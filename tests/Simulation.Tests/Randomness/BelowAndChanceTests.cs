@@ -165,7 +165,7 @@ public class BelowAndChanceTests
     private static KeyedRandom NewRandom() => new(WorldSeed.FromText(Seed));
 
     private static RollKey KeyOf(ulong subject) =>
-        new(new RollPurpose(StableHash.OfText("prueba.enteros")), subject);
+        new(new RollPurpose(StableHash.OfText("test.integers")), subject);
 
     private static List<(RollKey Key, uint Index)> SampleRolls() =>
         Enumerable.Range(0, SampleSize)

@@ -8,50 +8,50 @@ namespace TheGrass.Simulation.Tests.Content;
 
 public class ValidationPipelineTests
 {
-    private const string Resources = "recursos";
-    private const string Recipes = "recetas";
-    private const string Buildings = "edificios";
-    private const string Trades = "oficios";
+    private const string Resources = "resources";
+    private const string Recipes = "recipes";
+    private const string Buildings = "buildings";
+    private const string Trades = "trades";
 
-    private const string ValidResources = """[ { "id": "lena" }, { "id": "agua" } ]""";
-    private const string BrokenResources = """[ { "id": "lena", "color": 1 } ]""";
+    private const string ValidResources = """[ { "id": "firewood" }, { "id": "water" } ]""";
+    private const string BrokenResources = """[ { "id": "firewood", "color": 1 } ]""";
 
     // CA-RC010-1
     [Fact]
     public void Validate_ReferenceToAnAbsentId_NamesFileLineKeyAndId()
     {
-        var recipes = Table(Recipes, Reference("insumo", Resources), """
+        var recipes = Table(Recipes, Reference("input", Resources), """
             [
-              { "id": "pan",
-                "insumo": "trigo" }
+              { "id": "bread",
+                "input": "wheat" }
             ]
             """);
 
         var error = Assert.Single(Validate(ResourceTable(), recipes));
 
         Assert.Equal(
-            "recetas.jsonc:5 [recetas.pan.insumo] the ID 'trigo' does not exist in the table 'recursos'", error.ToString());
+            "recipes.jsonc:5 [recipes.bread.input] the ID 'wheat' does not exist in the table 'resources'", error.ToString());
     }
 
     // CA-RC010-1
     [Fact]
     public void Validate_ReferencesToExistingIds_GivesNoErrors()
     {
-        var recipes = Table(Recipes, Reference("insumo", Resources), """[ { "id": "pan", "insumo": "agua" } ]""");
+        var recipes = Table(Recipes, Reference("input", Resources), """[ { "id": "bread", "input": "water" } ]""");
 
         Assert.Empty(Validate(ResourceTable(), recipes));
     }
 
     // CA-RC010-1: ids are compared exactly.
     [Theory]
-    [InlineData("Agua")]
+    [InlineData("Water")]
     [InlineData("agu")]
     [InlineData("")]
     public void Validate_ReferenceThatAlmostMatches_IsAnError(string id)
     {
-        var recipes = Table(Recipes, Reference("insumo", Resources), $$"""[ { "id": "pan", "insumo": "{{id}}" } ]""");
+        var recipes = Table(Recipes, Reference("input", Resources), $$"""[ { "id": "bread", "input": "{{id}}" } ]""");
 
-        Assert.Equal(["recetas.pan.insumo"], Keys(Validate(ResourceTable(), recipes)));
+        Assert.Equal(["recipes.bread.input"], Keys(Validate(ResourceTable(), recipes)));
     }
 
     // CA-RC010-1
@@ -59,37 +59,37 @@ public class ValidationPipelineTests
     public void Validate_BrokenReferencesInListsAndNestedObjects_AreAllReported()
     {
         const string Fields = """
-            "salidas": { "type": "array", "items": { "type": "string", "x-ref": "recursos" } },
-            "coste": { "type": "object", "properties": { "de": { "$ref": "#/$defs/recurso" } } }
+            "outputs": { "type": "array", "items": { "type": "string", "x-ref": "resources" } },
+            "cost": { "type": "object", "properties": { "de": { "$ref": "#/$defs/resource" } } }
             """;
-        const string Definitions = """ "recurso": { "type": "string", "x-ref": "recursos" } """;
+        const string Definitions = """ "resource": { "type": "string", "x-ref": "resources" } """;
         var recipes = Table(Recipes, Fields, """
             [
-              { "id": "pan", "salidas": [ "lena", "miga" ] },
-              { "id": "sopa", "coste": { "de": "sal" } }
+              { "id": "bread", "outputs": [ "firewood", "crumb" ] },
+              { "id": "soup", "cost": { "de": "salt" } }
             ]
             """, Definitions);
 
         Assert.Equal(
-            ["4 recetas.pan.salidas.1", "5 recetas.sopa.coste.de"],
+            ["4 recipes.bread.outputs.1", "5 recipes.soup.cost.de"],
             Validate(ResourceTable(), recipes).Select(error => $"{error.Line} {error.Key}"));
     }
 
     // CA-RC010-1: the names of a map may be references too.
     [Theory]
-    [InlineData("""{ "type": "string", "x-ref": "recursos" }""")]
-    [InlineData("""{ "$ref": "#/$defs/recurso" }""")]
+    [InlineData("""{ "type": "string", "x-ref": "resources" }""")]
+    [InlineData("""{ "$ref": "#/$defs/resource" }""")]
     public void Validate_ReferenceInTheNamesOfAMap_IsChecked(string names)
     {
-        const string Definitions = """ "recurso": { "type": "string", "x-ref": "recursos" } """;
-        var recipes = Table(Recipes, $$""" "coste": { "type": "object", "propertyNames": {{names}} } """, """
-            [ { "id": "pan",
-                "coste": { "lena": 1,
-                           "trigo": 2 } } ]
+        const string Definitions = """ "resource": { "type": "string", "x-ref": "resources" } """;
+        var recipes = Table(Recipes, $$""" "cost": { "type": "object", "propertyNames": {{names}} } """, """
+            [ { "id": "bread",
+                "cost": { "firewood": 1,
+                           "wheat": 2 } } ]
             """, Definitions);
 
         Assert.Equal(
-            ["5 recetas.pan.coste.trigo"],
+            ["5 recipes.bread.cost.wheat"],
             Validate(ResourceTable(), recipes).Select(error => $"{error.Line} {error.Key}"));
     }
 
@@ -97,95 +97,95 @@ public class ValidationPipelineTests
     [Fact]
     public void Validate_ReferenceWithinTheSameTable_IsChecked()
     {
-        var recipes = Table(Recipes, Reference("antes", Recipes), """
-            [ { "id": "pan" }, { "id": "sopa", "antes": "pan" }, { "id": "gachas", "antes": "masa" } ]
+        var recipes = Table(Recipes, Reference("before", Recipes), """
+            [ { "id": "bread" }, { "id": "soup", "before": "bread" }, { "id": "porridge", "before": "mass" } ]
             """);
 
-        Assert.Equal(["recetas.gachas.antes"], Keys(Validate(recipes)));
+        Assert.Equal(["recipes.porridge.before"], Keys(Validate(recipes)));
     }
 
     // CA-RC010-1: where several targets are written for one value, one of them must have the id.
     [Theory]
-    [InlineData("lena", 0)]
-    [InlineData("casa", 0)]
-    [InlineData("nada", 1)]
+    [InlineData("firewood", 0)]
+    [InlineData("house", 0)]
+    [InlineData("nothing", 1)]
     public void Validate_ReferenceWithAlternativeTargets_AcceptsAnIdOfAnyOfThem(string id, int errors)
     {
         const string Field = """
-            "uso": { "anyOf": [
-              { "type": "string", "x-ref": "recursos" },
-              { "type": "string", "x-ref": "edificios" } ] }
+            "use": { "anyOf": [
+              { "type": "string", "x-ref": "resources" },
+              { "type": "string", "x-ref": "buildings" } ] }
             """;
-        var recipes = Table(Recipes, Field, $$"""[ { "id": "pan", "uso": "{{id}}" } ]""");
-        var buildings = Table(Buildings, string.Empty, """[ { "id": "casa" } ]""");
+        var recipes = Table(Recipes, Field, $$"""[ { "id": "bread", "use": "{{id}}" } ]""");
+        var buildings = Table(Buildings, string.Empty, """[ { "id": "house" } ]""");
 
         var found = Validate(ResourceTable(), buildings, recipes);
 
         Assert.Equal(errors, found.Count);
-        Assert.All(found, error => Assert.Contains("'edificios', 'recursos'", error.Reason, StringComparison.Ordinal));
+        Assert.All(found, error => Assert.Contains("'buildings', 'resources'", error.Reason, StringComparison.Ordinal));
     }
 
     // TD-108
     [Theory]
-    [InlineData("""{ "type": "array", "contains": { "type": "string", "x-ref": "recursos" } }""", """["nada"]""", "recetas.pan.uso.0")]
-    [InlineData("""{ "type": "array", "prefixItems": [{ "type": "string" }], "unevaluatedItems": { "type": "string", "x-ref": "recursos" } }""", """["libre", "nada"]""", "recetas.pan.uso.1")]
-    [InlineData("""{ "type": "object", "unevaluatedProperties": { "type": "string", "x-ref": "recursos" } }""", """{ "a": "nada" }""", "recetas.pan.uso.a")]
+    [InlineData("""{ "type": "array", "contains": { "type": "string", "x-ref": "resources" } }""", """["nothing"]""", "recipes.bread.use.0")]
+    [InlineData("""{ "type": "array", "prefixItems": [{ "type": "string" }], "unevaluatedItems": { "type": "string", "x-ref": "resources" } }""", """["free", "nothing"]""", "recipes.bread.use.1")]
+    [InlineData("""{ "type": "object", "unevaluatedProperties": { "type": "string", "x-ref": "resources" } }""", """{ "a": "nothing" }""", "recipes.bread.use.a")]
     public void Validate_ReferenceInsideAListOrAMap_IsChecked(string field, string value, string key)
     {
-        var recipes = Table(Recipes, $"\"uso\": {field}", $$"""[ { "id": "pan", "uso": {{value}} } ]""");
+        var recipes = Table(Recipes, $"\"use\": {field}", $$"""[ { "id": "bread", "use": {{value}} } ]""");
 
         Assert.Equal([key], Keys(Validate(ResourceTable(), recipes)));
     }
 
     // TD-109
     [Theory]
-    [InlineData("\"ninguno\"", 0)]
-    [InlineData("\"lena\"", 0)]
-    [InlineData("\"nada\"", 1)]
+    [InlineData("\"none\"", 0)]
+    [InlineData("\"firewood\"", 0)]
+    [InlineData("\"nothing\"", 1)]
     public void Validate_ReferenceOfAnAlternative_IsNotAskedOfAValueOfAnother(string value, int errors)
     {
         const string Field = """
-            "uso": { "anyOf": [ { "type": "string", "x-ref": "recursos" }, { "const": "ninguno" } ] }
+            "use": { "anyOf": [ { "type": "string", "x-ref": "resources" }, { "const": "none" } ] }
             """;
-        var recipes = Table(Recipes, Field, $$"""[ { "id": "pan", "uso": {{value}} } ]""");
+        var recipes = Table(Recipes, Field, $$"""[ { "id": "bread", "use": {{value}} } ]""");
 
         Assert.Equal(errors, Validate(ResourceTable(), recipes).Count);
     }
 
     // TD-109: only the branch that holds for the entry says what its field refers to.
     [Theory]
-    [InlineData("recurso", "lena", 0)]
-    [InlineData("recurso", "casa", 1)]
-    [InlineData("edificio", "casa", 0)]
-    [InlineData("edificio", "lena", 1)]
-    [InlineData("libre", "nada", 0)]
+    [InlineData("resource", "firewood", 0)]
+    [InlineData("resource", "house", 1)]
+    [InlineData("building", "house", 0)]
+    [InlineData("building", "firewood", 1)]
+    [InlineData("free", "nothing", 0)]
     public void Validate_ReferenceOfADiscriminatedBranch_FollowsTheBranchThatHolds(string kind, string id, int errors)
     {
         const string Field = """
-            "uso": { "type": "object", "oneOf": [
-              { "properties": { "tipo": { "const": "recurso" }, "de": { "type": "string", "x-ref": "recursos" } } },
-              { "properties": { "tipo": { "const": "edificio" }, "de": { "type": "string", "x-ref": "edificios" } } },
-              { "properties": { "tipo": { "const": "libre" }, "de": { "type": "string" } } } ] }
+            "use": { "type": "object", "oneOf": [
+              { "properties": { "type": { "const": "resource" }, "de": { "type": "string", "x-ref": "resources" } } },
+              { "properties": { "type": { "const": "building" }, "de": { "type": "string", "x-ref": "buildings" } } },
+              { "properties": { "type": { "const": "free" }, "de": { "type": "string" } } } ] }
             """;
-        var recipes = Table(Recipes, Field, $$"""[ { "id": "pan", "uso": { "tipo": "{{kind}}", "de": "{{id}}" } } ]""");
-        var buildings = Table(Buildings, string.Empty, """[ { "id": "casa" } ]""");
+        var recipes = Table(Recipes, Field, $$"""[ { "id": "bread", "use": { "type": "{{kind}}", "de": "{{id}}" } } ]""");
+        var buildings = Table(Buildings, string.Empty, """[ { "id": "house" } ]""");
 
         Assert.Equal(errors, Validate(ResourceTable(), buildings, recipes).Count);
     }
 
     // CA-RC010-3: a reference to a table that does not exist is a fault of the schema.
     [Theory]
-    [InlineData("""{ "type": "string", "x-ref": "recursoss" }""", "the table 'recursoss' does not exist")]
+    [InlineData("""{ "type": "string", "x-ref": "resourcess" }""", "the table 'resourcess' does not exist")]
     [InlineData("""{ "type": "string", "x-ref": 3 }""", "'x-ref' must be the name of a table")]
     [InlineData("""{ "type": "string", "x-ref": "" }""", "'x-ref' must be the name of a table")]
-    [InlineData("""{ "type": "array", "x-ref": "recursos" }""", "'x-ref' only applies to a field of type 'string'")]
+    [InlineData("""{ "type": "array", "x-ref": "resources" }""", "'x-ref' only applies to a field of type 'string'")]
     public void Validate_MalformedReferenceMark_IsAnErrorOfTheSchema(string field, string reason)
     {
-        var recipes = Table(Recipes, $"\"insumo\": {field}", """[ { "id": "pan" } ]""");
+        var recipes = Table(Recipes, $"\"input\": {field}", """[ { "id": "bread" } ]""");
 
         var error = Assert.Single(Validate(ResourceTable(), recipes));
 
-        Assert.Equal(("recetas.schema.json", "recetas.insumo", reason), (error.File, error.Key, error.Reason));
+        Assert.Equal(("recipes.schema.json", "recipes.input", reason), (error.File, error.Key, error.Reason));
         Assert.NotNull(error.Line);
     }
 
@@ -202,14 +202,14 @@ public class ValidationPipelineTests
         [
             new Probe("zeta", run),
             new Probe("beta", run, after: ["zeta"]),
-            new Probe("alfa", run),
+            new Probe("alpha", run),
             new Probe("Omega", run),
         ];
 
         ValidationPipeline.Validate([ResourceTable()], [validators[a], validators[b], validators[c], validators[d]]);
 
         // Ties are broken by the ordinal order of the ids: capitals first.
-        Assert.Equal(["Omega", "alfa", "zeta", "beta"], run);
+        Assert.Equal(["Omega", "alpha", "zeta", "beta"], run);
     }
 
     // CA-RC010-2
@@ -247,14 +247,14 @@ public class ValidationPipelineTests
         var failure = Assert.Throws<InvalidOperationException>(() => ValidationPipeline.Validate(
             [ResourceTable()],
             [
-                new Probe("libre", run),
-                new Probe("uno", run, after: ["dos"]),
-                new Probe("dos", run, after: ["tres"]),
-                new Probe("tres", run, after: ["uno"]),
-                new Probe("detras", run, after: ["uno"]),
+                new Probe("free", run),
+                new Probe("one", run, after: ["two"]),
+                new Probe("two", run, after: ["three"]),
+                new Probe("three", run, after: ["one"]),
+                new Probe("behind", run, after: ["one"]),
             ]));
 
-        Assert.Equal("cycle between validators: 'dos' -> 'tres' -> 'uno' -> 'dos'", failure.Message);
+        Assert.Equal("cycle between validators: 'one' -> 'two' -> 'three' -> 'one'", failure.Message);
         Assert.Empty(run);
     }
 
@@ -263,9 +263,9 @@ public class ValidationPipelineTests
     public void Validate_ValidatorAfterItself_IsACycle()
     {
         var failure = Assert.Throws<InvalidOperationException>(
-            () => ValidationPipeline.Validate([ResourceTable()], [new Probe("uno", [], after: ["uno"])]));
+            () => ValidationPipeline.Validate([ResourceTable()], [new Probe("one", [], after: ["one"])]));
 
-        Assert.Equal("cycle between validators: 'uno' -> 'uno'", failure.Message);
+        Assert.Equal("cycle between validators: 'one' -> 'one'", failure.Message);
     }
 
     // CA-RC010-3
@@ -275,9 +275,9 @@ public class ValidationPipelineTests
         var run = new List<string>();
 
         var failure = Assert.Throws<InvalidOperationException>(() => ValidationPipeline.Validate(
-            [ResourceTable()], [new Probe("a", run), new Probe("puestos", run, reads: [Resources, "atributos"])]));
+            [ResourceTable()], [new Probe("a", run), new Probe("posts", run, reads: [Resources, "atributos"])]));
 
-        Assert.Equal("the validator 'puestos' reads the table 'atributos', which does not exist", failure.Message);
+        Assert.Equal("the validator 'posts' reads the table 'atributos', which does not exist", failure.Message);
         Assert.Empty(run);
     }
 
@@ -286,9 +286,9 @@ public class ValidationPipelineTests
     public void Validate_ValidatorAfterAnUnknownOne_FailsNamingBoth()
     {
         var failure = Assert.Throws<InvalidOperationException>(
-            () => ValidationPipeline.Validate([ResourceTable()], [new Probe("a", [], after: ["nadie"])]));
+            () => ValidationPipeline.Validate([ResourceTable()], [new Probe("a", [], after: ["nobody"])]));
 
-        Assert.Equal("the validator 'a' goes after 'nadie', which does not exist", failure.Message);
+        Assert.Equal("the validator 'a' goes after 'nobody', which does not exist", failure.Message);
     }
 
     // CA-RC010-3: without unique ids there is no order to give.
@@ -307,22 +307,22 @@ public class ValidationPipelineTests
     {
         var run = new List<string>();
         var resources = Table(Resources, string.Empty, BrokenResources);
-        var recipes = Table(Recipes, Reference("insumo", Resources), """[ { "id": "pan", "insumo": "nada" } ]""");
-        var buildings = Table(Buildings, Reference("oficio", Trades), """[ { "id": "casa", "oficio": "nadie" } ]""");
-        var trades = Table(Trades, string.Empty, """[ { "id": "tejedor" } ]""");
+        var recipes = Table(Recipes, Reference("input", Resources), """[ { "id": "bread", "input": "nothing" } ]""");
+        var buildings = Table(Buildings, Reference("trade", Trades), """[ { "id": "house", "trade": "nobody" } ]""");
+        var trades = Table(Trades, string.Empty, """[ { "id": "weaver" } ]""");
 
         var errors = ValidationPipeline.Validate(
             [resources, recipes, buildings, trades],
             [
-                new Probe("de_recursos", run, reads: [Resources]),
-                new Probe("de_ambos", run, reads: [Recipes, Resources]),
-                new Probe("de_recetas", run, reads: [Recipes]),
-                new Probe("de_oficios", run, reads: [Trades], after: ["de_recursos"]),
+                new Probe("de_resources", run, reads: [Resources]),
+                new Probe("de_both", run, reads: [Recipes, Resources]),
+                new Probe("de_recipes", run, reads: [Recipes]),
+                new Probe("de_trades", run, reads: [Trades], after: ["de_resources"]),
             ]);
 
         // The broken reference of 'edificios' is reported, and its being broken stops nobody here.
-        Assert.Equal(["recursos.lena.color", "edificios.casa.oficio"], Keys(errors));
-        Assert.Equal(["de_recetas", "de_oficios"], run);
+        Assert.Equal(["resources.firewood.color", "buildings.house.trade"], Keys(errors));
+        Assert.Equal(["de_recipes", "de_trades"], run);
     }
 
     // CA-RC010-4
@@ -330,9 +330,9 @@ public class ValidationPipelineTests
     public void Validate_SchemaErrorsInTheTableThatRefers_LeaveItsReferencesUnchecked()
     {
         var recipes = Table(
-            Recipes, Reference("insumo", Resources), """[ { "id": "pan", "insumo": "nada", "color": 1 } ]""");
+            Recipes, Reference("input", Resources), """[ { "id": "bread", "input": "nothing", "color": 1 } ]""");
 
-        Assert.Equal(["recetas.pan.color"], Keys(Validate(ResourceTable(), recipes)));
+        Assert.Equal(["recipes.bread.color"], Keys(Validate(ResourceTable(), recipes)));
     }
 
     // CA-RC010-4: a table with broken references is not fit for the cross checks either.
@@ -340,13 +340,13 @@ public class ValidationPipelineTests
     public void Validate_TableWithABrokenReference_StopsTheCrossChecksThatReadIt()
     {
         var run = new List<string>();
-        var recipes = Table(Recipes, Reference("insumo", Resources), """[ { "id": "pan", "insumo": "nada" } ]""");
+        var recipes = Table(Recipes, Reference("input", Resources), """[ { "id": "bread", "input": "nothing" } ]""");
 
         ValidationPipeline.Validate(
             [ResourceTable(), recipes],
-            [new Probe("de_recetas", run, reads: [Recipes]), new Probe("de_recursos", run, reads: [Resources])]);
+            [new Probe("de_recipes", run, reads: [Recipes]), new Probe("de_resources", run, reads: [Resources])]);
 
-        Assert.Equal(["de_recursos"], run);
+        Assert.Equal(["de_resources"], run);
     }
 
     // CA-RC010-4
@@ -358,10 +358,10 @@ public class ValidationPipelineTests
 
         var errors = ValidationPipeline.Validate(
             [ResourceTable(), recipes],
-            [new Probe("de_recetas", run, reads: [Recipes]), new Probe("de_recursos", run, reads: [Resources])]);
+            [new Probe("de_recipes", run, reads: [Recipes]), new Probe("de_resources", run, reads: [Resources])]);
 
-        Assert.Equal("recetas.schema.json", Assert.Single(errors).File);
-        Assert.Equal(["de_recursos"], run);
+        Assert.Equal("recipes.schema.json", Assert.Single(errors).File);
+        Assert.Equal(["de_resources"], run);
     }
 
     [Fact]
@@ -382,9 +382,9 @@ public class ValidationPipelineTests
     [Fact]
     public void Validate_SameInputInAnotherOrder_GivesTheSameErrorsInTheSameOrder()
     {
-        var recipes = Table(Recipes, Reference("insumo", Resources), """[ { "id": "pan", "insumo": "nada" } ]""");
-        var buildings = Table(Buildings, Reference("oficio", Trades), """[ { "id": "casa", "oficio": "nadie" } ]""");
-        var trades = Table(Trades, string.Empty, """[ { "id": "tejedor", "color": 1 } ]""");
+        var recipes = Table(Recipes, Reference("input", Resources), """[ { "id": "bread", "input": "nothing" } ]""");
+        var buildings = Table(Buildings, Reference("trade", Trades), """[ { "id": "house", "trade": "nobody" } ]""");
+        var trades = Table(Trades, string.Empty, """[ { "id": "weaver", "color": 1 } ]""");
         var resources = ResourceTable();
         Probe[] validators = [new("b", [], fails: true), new("a", [], fails: true)];
 
@@ -392,7 +392,7 @@ public class ValidationPipelineTests
         var second = ValidationPipeline.Validate([trades, buildings, recipes, resources], validators.Reverse().ToArray());
 
         // Schema errors first, then references, each by table name; the cross checks last.
-        Assert.Equal(["oficios.tejedor.color", "recetas.pan.insumo", "a", "b"], Keys(first));
+        Assert.Equal(["trades.weaver.color", "recipes.bread.input", "a", "b"], Keys(first));
         Assert.Equal(first.Select(error => error.ToString()), second.Select(error => error.ToString()));
     }
 
@@ -452,7 +452,7 @@ public class ValidationPipelineTests
         {
             Received = tables;
             run.Add(id);
-            return fails ? [new ContentError("prueba", null, id, "falla")] : [];
+            return fails ? [new ContentError("test", null, id, "fault")] : [];
         }
     }
 }

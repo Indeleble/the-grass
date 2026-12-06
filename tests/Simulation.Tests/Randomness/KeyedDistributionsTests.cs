@@ -37,10 +37,10 @@ public class KeyedDistributionsTests
         0x3FEA5F6531820DEEUL, 0x3FEDCD061395701FUL, 0x4045E34D9F35BE2EUL)]
     [InlineData(Seed, "lifecycle.death", 7UL, 365UL, 0UL, 0U, 70.0, 3.5,
         0x3FE6A97A319FDB82UL, 0x3FE18A079AACC684UL, 0x4049D3158223243CUL)]
-    [InlineData(Seed, "prueba.tres_palabras", 1UL, 2UL, 3UL, 0U, 0.25, 1.5,
-        0x3FC287439638C944UL, 0xBFF0F28240456BF0UL, 0x3FD8D35C9E4E3B7BUL)]
-    [InlineData(Seed, "prueba.limites", ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, uint.MaxValue, 4.5, 2.0,
-        0x3FC37A6D013CC640UL, 0xBFF06F3A8A392E81UL, 0x4018B2C31AFDE550UL)]
+    [InlineData(Seed, "test.three_words", 1UL, 2UL, 3UL, 0U, 0.25, 1.5,
+        0x3FE1B7CB98BE0DBCUL, 0x3FC14701EBDD3443UL, 0x3FC68A378B4DCD9BUL)]
+    [InlineData(Seed, "test.limits", ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, uint.MaxValue, 4.5, 2.0,
+        0x3FDD86645EA71BD0UL, 0xBFB8DADC4D54C574UL, 0x400FAA2285FE1635UL)]
     public void KeyedDraws_GoldenTable_MatchBitForBit(
         string seed, string purpose, ulong a, ulong b, ulong c, uint index, double scale, double shape,
         ulong unit, ulong normal, ulong weibull)
@@ -194,7 +194,7 @@ public class KeyedDistributionsTests
 
     private static RollPurpose PurposeOf(string text) => new(StableHash.OfText(text));
 
-    private static RollKey KeyOf(ulong subject) => new(PurposeOf("prueba.reales"), subject);
+    private static RollKey KeyOf(ulong subject) => new(PurposeOf("test.reals"), subject);
 
     private static List<(RollKey Key, uint Index)> SampleRolls() =>
         Enumerable.Range(0, SampleSize)

@@ -19,12 +19,12 @@ public sealed class TimeMarkTests : IDisposable
 
     private const string Integer = "\"type\": \"integer\", \"x-class\": \"natural\"";
 
-    private const string Time = "tiempo";
-    private const string TimeData = "partida/tiempo.jsonc";
-    private const string TimeSchema = "partida/tiempo.schema.json";
-    private const string Resources = "recursos";
-    private const string ResourceData = "recursos/recursos.jsonc";
-    private const string ResourceSchema = "recursos/recursos.schema.json";
+    private const string Time = "time";
+    private const string TimeData = "game/time.jsonc";
+    private const string TimeSchema = "game/time.schema.json";
+    private const string Resources = "resources";
+    private const string ResourceData = "resources/resources.jsonc";
+    private const string ResourceSchema = "resources/resources.schema.json";
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-time-mark-");
 
@@ -32,11 +32,11 @@ public sealed class TimeMarkTests : IDisposable
 
     // CA-RC029-1: every unit of time a name can end in.
     [Theory]
-    [InlineData("espera_s")]
-    [InlineData("jornada_h")]
-    [InlineData("consumo_m3_dia")]
-    [InlineData("plazo_dias")]
-    [InlineData("velocidad_m_s")]
+    [InlineData("wait_s")]
+    [InlineData("workday_h")]
+    [InlineData("consumption_m3_day")]
+    [InlineData("term_days")]
+    [InlineData("speed_m_s")]
     [InlineData("s_s")]
     public void Check_TimeFieldWithoutMark_IsAnError(string name)
     {
@@ -49,18 +49,18 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void Check_WorldTimeFieldWithoutMark_IsAnError()
     {
-        var report = Check("{ \"properties\": { \"tope_h_world\": { \"type\": \"integer\", \"x-class\": \"world\" } } }");
+        var report = Check("{ \"properties\": { \"cap_h_world\": { \"type\": \"integer\", \"x-class\": \"world\" } } }");
 
-        Assert.Equal([$"a.schema.json:1 [tope_h_world] {NoMark}"], Texts(report));
+        Assert.Equal([$"a.schema.json:1 [cap_h_world] {NoMark}"], Texts(report));
     }
 
     // CA-RC029-1: a list of numbers named with the unit, and a number brought by "$ref".
     [Theory]
-    [InlineData("{ \"properties\": { \"tramos_s\": { \"type\": \"array\", \"x-class\": \"natural\", \"items\": { \"type\": \"integer\" } } } }")]
-    [InlineData("{ \"properties\": { \"tramos_s\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { " + Integer + " } } }")]
+    [InlineData("{ \"properties\": { \"stretches_s\": { \"type\": \"array\", \"x-class\": \"natural\", \"items\": { \"type\": \"integer\" } } } }")]
+    [InlineData("{ \"properties\": { \"stretches_s\": { \"$ref\": \"#/$defs/d\" } }, \"$defs\": { \"d\": { " + Integer + " } } }")]
     public void Check_NestedTimeFieldWithoutMark_IsAnError(string schema)
     {
-        Assert.Equal([$"a.schema.json:1 [tramos_s] {NoMark}"], Texts(Check(schema)));
+        Assert.Equal([$"a.schema.json:1 [stretches_s] {NoMark}"], Texts(Check(schema)));
     }
 
     // CA-RC029-1: either mark is a declaration, wherever it holds for the field.
@@ -77,11 +77,11 @@ public sealed class TimeMarkTests : IDisposable
 
     // CA-RC029-1: the boundary. What does not end in a unit of time, or is not a number, needs no mark.
     [Theory]
-    [InlineData("\"dias_por_estacion\": { " + Integer + " }")]
-    [InlineData("\"pasos_por_s_max\": { " + Integer + " }")]
-    [InlineData("\"volumen_m3\": { " + Integer + " }")]
-    [InlineData("\"programas\": { " + Integer + " }")]
-    [InlineData("\"hora_inicio_h\": { \"type\": \"string\" }")]
+    [InlineData("\"days_per_season\": { " + Integer + " }")]
+    [InlineData("\"steps_per_s_max\": { " + Integer + " }")]
+    [InlineData("\"volume_m3\": { " + Integer + " }")]
+    [InlineData("\"programs\": { " + Integer + " }")]
+    [InlineData("\"hour_start_h\": { \"type\": \"string\" }")]
     public void Check_FieldThatIsNoAmountOfTime_AsksNoMark(string field)
     {
         Assert.Empty(Texts(Check($"{{ \"properties\": {{ {field} }} }}")));
@@ -103,22 +103,22 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void TryDuration_FieldMarkedAsARate_ThrowsSayingSo()
     {
-        var converter = Described("{ \"espera_s\": 1 }", "\"espera_s\": { \"x-flow\": true }");
+        var converter = Described("{ \"wait_s\": 1 }", "\"wait_s\": { \"x-flow\": true }");
 
-        var thrown = Assert.Throws<ArgumentException>(() => converter.TryDuration("/espera_s", out _, out _));
+        var thrown = Assert.Throws<ArgumentException>(() => converter.TryDuration("/wait_s", out _, out _));
 
-        Assert.Contains("'/espera_s' is marked as a rate, not a duration", thrown.Message, StringComparison.Ordinal);
+        Assert.Contains("'/wait_s' is marked as a rate, not a duration", thrown.Message, StringComparison.Ordinal);
     }
 
     // CA-RC029-2: the other way round.
     [Fact]
     public void TryRate_FieldMarkedAsADuration_ThrowsSayingSo()
     {
-        var converter = Described("{ \"espera_s\": 1 }", "\"espera_s\": { \"x-flow\": false }");
+        var converter = Described("{ \"wait_s\": 1 }", "\"wait_s\": { \"x-flow\": false }");
 
-        var thrown = Assert.Throws<ArgumentException>(() => converter.TryRate("/espera_s", out _, out _));
+        var thrown = Assert.Throws<ArgumentException>(() => converter.TryRate("/wait_s", out _, out _));
 
-        Assert.Contains("'/espera_s' is marked as a duration, not a rate", thrown.Message, StringComparison.Ordinal);
+        Assert.Contains("'/wait_s' is marked as a duration, not a rate", thrown.Message, StringComparison.Ordinal);
     }
 
     // CA-RC029-2: a rate is read exactly, in the units it is written in.
@@ -128,9 +128,9 @@ public sealed class TimeMarkTests : IDisposable
     [InlineData("-1.5e-1", -3L, 20L)]
     public void TryRate_FieldMarkedAsARate_GivesTheExactRatio(string number, long numerator, long denominator)
     {
-        var converter = Described($"{{ \"caudal_m3_h\": {number} }}", "\"caudal_m3_h\": { \"x-flow\": true }");
+        var converter = Described($"{{ \"flow_m3_h\": {number} }}", "\"flow_m3_h\": { \"x-flow\": true }");
 
-        Assert.True(converter.TryRate("/caudal_m3_h", out var rate, out _));
+        Assert.True(converter.TryRate("/flow_m3_h", out var rate, out _));
 
         Assert.Equal(new Ratio(numerator, denominator), rate);
     }
@@ -139,22 +139,22 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void TryRate_NotANumber_FailsWithFileAndKey()
     {
-        var converter = Described("{ \"caudal_m3_h\": \"1/2\" }", "\"caudal_m3_h\": { \"x-flow\": true }");
+        var converter = Described("{ \"flow_m3_h\": \"1/2\" }", "\"flow_m3_h\": { \"x-flow\": true }");
 
-        Assert.False(converter.TryRate("/caudal_m3_h", out _, out var error));
-        Assert.Equal(("a.jsonc", "caudal_m3_h", "must be a number"), (error.File, error.Key, error.Reason));
+        Assert.False(converter.TryRate("/flow_m3_h", out _, out var error));
+        Assert.Equal(("a.jsonc", "flow_m3_h", "must be a number"), (error.File, error.Key, error.Reason));
     }
 
     // CA-RC029-2: the mark of a list holds for its elements, also through "allOf", "$ref" and a map.
     [Theory]
-    [InlineData("\"tramos_s\": { \"x-flow\": false, \"items\": { } }")]
-    [InlineData("\"tramos_s\": { \"items\": { \"x-flow\": false } }")]
-    [InlineData("\"tramos_s\": { \"allOf\": [{ \"prefixItems\": [{ }, { \"$ref\": \"#/$defs/d\" }] }] }")]
+    [InlineData("\"stretches_s\": { \"x-flow\": false, \"items\": { } }")]
+    [InlineData("\"stretches_s\": { \"items\": { \"x-flow\": false } }")]
+    [InlineData("\"stretches_s\": { \"allOf\": [{ \"prefixItems\": [{ }, { \"$ref\": \"#/$defs/d\" }] }] }")]
     public void TryDuration_ElementOfAMarkedList_Converts(string property)
     {
-        var converter = Described("{ \"tramos_s\": [1, 2] }", property, "\"d\": { \"x-flow\": false }");
+        var converter = Described("{ \"stretches_s\": [1, 2] }", property, "\"d\": { \"x-flow\": false }");
 
-        Assert.True(converter.TryDuration("/tramos_s/1", out var duration, out _));
+        Assert.True(converter.TryDuration("/stretches_s/1", out var duration, out _));
         Assert.Equal(new Duration(2_000), duration);
     }
 
@@ -163,41 +163,41 @@ public sealed class TimeMarkTests : IDisposable
     public void TryDuration_FieldDeepInTheFile_FindsItsMark()
     {
         var converter = Described(
-            "{ \"grupos\": { \"a\": [ { \"espera_s\": 3 } ] } }",
-            "\"grupos\": { \"additionalProperties\": { \"items\": { \"properties\": { \"espera_s\": { \"x-flow\": false } } } } }");
+            "{ \"groups\": { \"a\": [ { \"wait_s\": 3 } ] } }",
+            "\"groups\": { \"additionalProperties\": { \"items\": { \"properties\": { \"wait_s\": { \"x-flow\": false } } } } }");
 
-        Assert.True(converter.TryDuration("/grupos/a/0/espera_s", out var duration, out _));
+        Assert.True(converter.TryDuration("/groups/a/0/wait_s", out var duration, out _));
         Assert.Equal(new Duration(3_000), duration);
     }
 
     // The manifest rule: no field with a unit of time is read without the schema saying what it is.
     [Theory]
-    [InlineData("\"espera_s\": { }")]
-    [InlineData("\"otro_s\": { \"x-flow\": false }")]
-    [InlineData("\"espera_s\": { \"x-flow\": false, \"allOf\": [{ \"x-flow\": true }] }")]
+    [InlineData("\"wait_s\": { }")]
+    [InlineData("\"other_s\": { \"x-flow\": false }")]
+    [InlineData("\"wait_s\": { \"x-flow\": false, \"allOf\": [{ \"x-flow\": true }] }")]
     public void TryDurationAndTryRate_FieldWithoutOneMark_Throw(string property)
     {
-        var converter = Described("{ \"espera_s\": 1 }", property);
+        var converter = Described("{ \"wait_s\": 1 }", property);
 
-        Assert.Throws<ArgumentException>(() => converter.TryDuration("/espera_s", out _, out _));
-        Assert.Throws<ArgumentException>(() => converter.TryRate("/espera_s", out _, out _));
+        Assert.Throws<ArgumentException>(() => converter.TryDuration("/wait_s", out _, out _));
+        Assert.Throws<ArgumentException>(() => converter.TryRate("/wait_s", out _, out _));
     }
 
     [Fact]
     public void TryDuration_DocumentWithoutSchema_Throws()
     {
-        var converter = new QuantityConverter("a.jsonc", Document("a.jsonc", "{ \"espera_s\": 1 }"));
+        var converter = new QuantityConverter("a.jsonc", Document("a.jsonc", "{ \"wait_s\": 1 }"));
 
-        Assert.Throws<ArgumentException>(() => converter.TryDuration("/espera_s", out _, out _));
+        Assert.Throws<ArgumentException>(() => converter.TryDuration("/wait_s", out _, out _));
     }
 
     // CA-RC029-2: whoever loads a file reads it with the marks of its schema, also one of another file.
     [Theory]
     [InlineData("{ \"type\": \"integer\", \"x-flow\": false }")]
-    [InlineData("{ \"$ref\": \"comun.schema.json#/$defs/espera\" }")]
+    [InlineData("{ \"$ref\": \"common.schema.json#/$defs/wait\" }")]
     public void Load_ParameterMarkedAsADuration_IsReadAsOne(string property)
     {
-        Write("partida/comun.schema.json", "{ \"$defs\": { \"espera\": { \"type\": \"integer\", \"x-flow\": false } } }");
+        Write("game/common.schema.json", "{ \"$defs\": { \"wait\": { \"type\": \"integer\", \"x-flow\": false } } }");
         WriteParameter(property);
         var read = new List<Duration>();
 
@@ -221,14 +221,14 @@ public sealed class TimeMarkTests : IDisposable
     [Fact]
     public void LoadWithMods_EntryAddedByAMod_IsReadWithTheMarksOfTheSchema()
     {
-        Write(ResourceData, "{ \"$schema\": \"recursos.schema.json\", \"schema_version\": 1, \"recursos\": [ { \"id\": \"agua\", \"espera_s\": 1 } ] }");
+        Write(ResourceData, "{ \"$schema\": \"resources.schema.json\", \"schema_version\": 1, \"resources\": [ { \"id\": \"water\", \"wait_s\": 1 } ] }");
         Write(ResourceSchema, """
             { "type": "object", "properties": {
               "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
-              "recursos": { "type": "array", "items": { "type": "object", "properties": {
-                "id": { "type": "string" }, "espera_s": { "type": "integer", "x-flow": false } } } } } }
+              "resources": { "type": "array", "items": { "type": "object", "properties": {
+                "id": { "type": "string" }, "wait_s": { "type": "integer", "x-flow": false } } } } } }
             """);
-        var source = new ContentFile("mod_a.jsonc", Document("mod_a.jsonc", "{ \"e\": { \"id\": \"mijo\", \"espera_s\": 5 } }"));
+        var source = new ContentFile("mod_a.jsonc", Document("mod_a.jsonc", "{ \"e\": { \"id\": \"millet\", \"wait_s\": 5 } }"));
         var mod = new SourcedLayer("mod_a", [new SourcedChange(Resources, LayerOperation.Add, source, "/e")]);
         var read = new List<Duration>();
         var table = TableBinding.Of(Resources, ResourceData, new SchemaMigrations(1), (entry, errors) =>
@@ -242,7 +242,7 @@ public sealed class TimeMarkTests : IDisposable
 
     private static Nothing ReadDuration(SourceEntry entry, ICollection<ContentError> errors, List<Duration> read)
     {
-        if (entry.Quantities.TryDuration($"{entry.EntryPointer}/espera_s", out var duration, out var error))
+        if (entry.Quantities.TryDuration($"{entry.EntryPointer}/wait_s", out var duration, out var error))
         {
             read.Add(duration);
         }
@@ -262,11 +262,11 @@ public sealed class TimeMarkTests : IDisposable
 
     private void WriteParameter(string property)
     {
-        Write(TimeData, "{ \"$schema\": \"tiempo.schema.json\", \"schema_version\": 1, \"espera_s\": 2 }");
+        Write(TimeData, "{ \"$schema\": \"time.schema.json\", \"schema_version\": 1, \"wait_s\": 2 }");
         Write(TimeSchema, $$"""
             { "type": "object", "properties": {
               "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
-              "espera_s": {{property}} } }
+              "wait_s": {{property}} } }
             """);
     }
 

@@ -11,7 +11,7 @@ public class StateHasherTests
     // Golden vectors from the same independent xxHash64 as CanonicalWriterTests.
     private const ulong WaterHash = 0x89BE0B2DD5C2593DUL; // long 5
     private const ulong SoilHash = 0xB7CA480E9B960D0EUL; // int 7
-    private const ulong TotalHash = 0xC6575FFE29D11B2BUL; // count 2, then (id, hash) in order
+    private const ulong TotalHash = 0x21107947F1386844UL; // count 2, then (id, hash) in order
     private const ulong NoSystemsHash = 0x3AEFA6FD5CF2DEB4UL; // count 0
 
     [Fact]
@@ -19,7 +19,7 @@ public class StateHasherTests
     {
         var result = new StateHasher([Soil(7), Water(5)]).Compute();
 
-        Assert.Equal([new SystemHash("agua", WaterHash), new SystemHash("suelo", SoilHash)], result.Systems);
+        Assert.Equal([new SystemHash("soil", SoilHash), new SystemHash("water", WaterHash)], result.Systems);
         Assert.Equal(TotalHash, result.Total);
     }
 
@@ -59,16 +59,16 @@ public class StateHasherTests
         water.Value = 6;
         var after = hasher.Compute();
 
-        Assert.NotEqual(before.Systems[0].Hash, after.Systems[0].Hash);
-        Assert.Equal(before.Systems[1], after.Systems[1]);
+        Assert.NotEqual(before.Systems[1].Hash, after.Systems[1].Hash);
+        Assert.Equal(before.Systems[0], after.Systems[0]);
         Assert.NotEqual(before.Total, after.Total);
     }
 
     [Fact]
     public void Compute_SameStateWithAnotherId_ChangesTheTotal()
     {
-        var one = new StateHasher([new FakeSystem("agua", 5)]).Compute();
-        var other = new StateHasher([new FakeSystem("suelo", 5)]).Compute();
+        var one = new StateHasher([new FakeSystem("water", 5)]).Compute();
+        var other = new StateHasher([new FakeSystem("soil", 5)]).Compute();
 
         Assert.Equal(one.Systems[0].Hash, other.Systems[0].Hash);
         Assert.NotEqual(one.Total, other.Total);
@@ -125,9 +125,9 @@ public class StateHasherTests
         Assert.ThrowsAny<ArgumentException>(() => new StateHasher([new FakeSystem(null!, 1)]));
     }
 
-    private static FakeSystem Water(long value) => new("agua", value);
+    private static FakeSystem Water(long value) => new("water", value);
 
-    private static FakeSystem Soil(int value) => new("suelo", value, narrow: true);
+    private static FakeSystem Soil(int value) => new("soil", value, narrow: true);
 
     private sealed class FakeSystem(string systemId, long value, bool narrow = false) : IHashableState
     {

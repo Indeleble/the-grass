@@ -12,12 +12,12 @@ namespace TheGrass.Simulation.Tests.Content;
 public sealed class ContentLoaderMessagesTests : IDisposable
 {
     private const string Mod = "mod_a";
-    private const string Resources = "recursos";
-    private const string ResourceData = "recursos/recursos.jsonc";
-    private const string ResourceSchema = "recursos/recursos.schema.json";
-    private const string Time = "tiempo";
-    private const string TimeData = "partida/tiempo.jsonc";
-    private const string TimeSchema = "partida/tiempo.schema.json";
+    private const string Resources = "resources";
+    private const string ResourceData = "resources/resources.jsonc";
+    private const string ResourceSchema = "resources/resources.schema.json";
+    private const string Time = "time";
+    private const string TimeData = "game/time.jsonc";
+    private const string TimeSchema = "game/time.schema.json";
 
     private const string TooDeep =
         "nested too deeply: a file allows at most 64 objects or lists inside one another, "
@@ -29,7 +29,7 @@ public sealed class ContentLoaderMessagesTests : IDisposable
           "properties": {
             "$schema": { "type": "string" },
             "schema_version": { "type": "integer" },
-            "recursos": { "type": "array", "items": {
+            "resources": { "type": "array", "items": {
               "type": "object", "properties": { "id": { "type": "string" } } } }
           }
         }
@@ -50,10 +50,10 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     public ContentLoaderMessagesTests()
     {
         Write(ResourceData, """
-            { "$schema": "recursos.schema.json", "schema_version": 1, "recursos": [ { "id": "agua" } ] }
+            { "$schema": "resources.schema.json", "schema_version": 1, "resources": [ { "id": "water" } ] }
             """);
         Write(ResourceSchema, Schema);
-        Write(TimeData, """{ "$schema": "tiempo.schema.json", "schema_version": 1 }""");
+        Write(TimeData, """{ "$schema": "time.schema.json", "schema_version": 1 }""");
         Write(TimeSchema, ParameterSchema);
     }
 
@@ -74,10 +74,10 @@ public sealed class ContentLoaderMessagesTests : IDisposable
 
     // CA-RC026-1
     [Theory]
-    [InlineData(".borrador.jsonc")]
-    [InlineData("partida/.borrador.jsonc")]
-    [InlineData(".copias/recursos.jsonc")]
-    [InlineData("partida/.copias/vieja/tiempo.jsonc")]
+    [InlineData(".draft.jsonc")]
+    [InlineData("game/.draft.jsonc")]
+    [InlineData(".copies/resources.jsonc")]
+    [InlineData("game/.copies/old/time.jsonc")]
     public void Load_UnclaimedJsoncFileUnderANameStartingWithADot_IsIgnored(string path)
     {
         Write(path, "{");
@@ -89,8 +89,8 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     [Fact]
     public void Load_HiddenUnclaimedJsoncFile_IsIgnored()
     {
-        Write("partida/oculto.jsonc", "{");
-        Hide("partida/oculto.jsonc");
+        Write("game/oculto.jsonc", "{");
+        Hide("game/oculto.jsonc");
 
         Assert.Equal(2, Loader().Load().Tables.Count);
     }
@@ -99,8 +99,8 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     [Fact]
     public void Load_UnclaimedJsoncFileInsideAHiddenFolder_IsIgnored()
     {
-        Write("copias/vieja/recursos.jsonc", "{");
-        Hide("copias");
+        Write("copies/old/resources.jsonc", "{");
+        Hide("copies");
 
         Assert.Equal(2, Loader().Load().Tables.Count);
     }
@@ -109,13 +109,13 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     [Fact]
     public void Load_OtherUnclaimedJsoncFiles_AreStillErrors()
     {
-        Write("recursos/recursos.copia.jsonc", "{}");
-        Write("partida.v2/notas.jsonc", "{}");
-        Write("nuevo.jsonc", "{}");
-        Write(".borrador.jsonc", "{}");
+        Write("resources/resources.copy.jsonc", "{}");
+        Write("game.v2/notes.jsonc", "{}");
+        Write("new.jsonc", "{}");
+        Write(".draft.jsonc", "{}");
 
         Assert.Equal(
-            ["nuevo.jsonc", "partida.v2/notas.jsonc", "recursos/recursos.copia.jsonc"],
+            ["game.v2/notes.jsonc", "new.jsonc", "resources/resources.copy.jsonc"],
             Failure().Errors.Select(error => error.File));
     }
 
@@ -123,12 +123,12 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     [Fact]
     public void Load_ContentFolderThatStartsWithADot_StillReportsItsUnclaimedFiles()
     {
-        Write(".datos/nuevo.jsonc", "{}");
+        Write(".data/new.jsonc", "{}");
 
         var failure = Assert.Throws<ContentLoadException>(
-            () => new ContentLoader(PathOf(".datos"), [], []).Load());
+            () => new ContentLoader(PathOf(".data"), [], []).Load());
 
-        Assert.Equal("nuevo.jsonc", Assert.Single(failure.Errors).File);
+        Assert.Equal("new.jsonc", Assert.Single(failure.Errors).File);
     }
 
     // CA-RC026-1: only files nothing reads are passed over.
@@ -156,7 +156,7 @@ public sealed class ContentLoaderMessagesTests : IDisposable
         Assert.Null(error.Line);
 
         // Like every error of composition, it names the entry by its id and not by its position.
-        Assert.StartsWith("recursos.mijo.extra.0.0.", error.Key, StringComparison.Ordinal);
+        Assert.StartsWith("resources.millet.extra.0.0.", error.Key, StringComparison.Ordinal);
     }
 
     // CA-RC026-2: the deepest entry that still fits.
@@ -192,10 +192,10 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     [Fact]
     public void LoadWithMods_ModThatChangesAParameterFile_IsToldItIsNotATable()
     {
-        var loaded = Loader(ModThatAdds(Time, """{ "id": "tiempo" }""")).LoadWithMods();
+        var loaded = Loader(ModThatAdds(Time, """{ "id": "time" }""")).LoadWithMods();
 
         var error = Assert.Single(Assert.Single(loaded.WithError).Errors);
-        Assert.Equal("'tiempo' is a parameter file, not a table", error.Reason);
+        Assert.Equal("'time' is a parameter file, not a table", error.Reason);
         Assert.Equal(1, error.Line);
     }
 
@@ -205,13 +205,13 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     {
         Write(ResourceSchema, Schema.Replace(
             "\"id\": { \"type\": \"string\" }",
-            "\"id\": { \"type\": \"string\" }, \"de\": { \"type\": \"string\", \"x-ref\": \"tiempo\" }",
+            "\"id\": { \"type\": \"string\" }, \"de\": { \"type\": \"string\", \"x-ref\": \"time\" }",
             StringComparison.Ordinal));
 
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal(
-            (ResourceSchema, "'tiempo' is a parameter file, not a table"),
+            (ResourceSchema, "'time' is a parameter file, not a table"),
             (error.File, error.Reason));
     }
 
@@ -219,14 +219,14 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     [Fact]
     public void LoadWithMods_ModThatChangesAnUnknownName_IsToldTheTableDoesNotExist()
     {
-        var loaded = Loader(ModThatAdds("cultivos", """{ "id": "x" }""")).LoadWithMods();
+        var loaded = Loader(ModThatAdds("crops", """{ "id": "x" }""")).LoadWithMods();
 
         var error = Assert.Single(Assert.Single(loaded.WithError).Errors);
-        Assert.Equal("the table 'cultivos' does not exist", error.Reason);
+        Assert.Equal("the table 'crops' does not exist", error.Reason);
     }
 
     private static string DeepEntry(int nestedLists) =>
-        $$"""{ "id": "mijo", "extra": {{new string('[', nestedLists)}}{{new string(']', nestedLists)}} }""";
+        $$"""{ "id": "millet", "extra": {{new string('[', nestedLists)}}{{new string(']', nestedLists)}} }""";
 
     private static SourcedLayer ModThatAdds(string table, string entry)
     {

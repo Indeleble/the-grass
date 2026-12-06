@@ -21,11 +21,11 @@ namespace TheGrass.Simulation.Tests.Content;
 /// </summary>
 public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : IDisposable
 {
-    private const string Mod = "mod_sintetico";
-    private const string Resources = "recursos";
-    private const string Recipes = "recetas";
-    private const string ResourceData = "recursos/recursos.jsonc";
-    private const string RecipeData = "procesos/recetas.jsonc";
+    private const string Mod = "mod_synthetic";
+    private const string Resources = "resources";
+    private const string Recipes = "recipes";
+    private const string ResourceData = "resources/resources.jsonc";
+    private const string RecipeData = "processes/recipes.jsonc";
 
     // From the acceptance criteria of the story: 1,000 entries and a mod with 1,000 changes.
     private const int EntriesPerTable = 500;
@@ -112,35 +112,35 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
 
     private void WriteBaseGame(bool branched)
     {
-        Write("recursos/recursos.schema.json", Schema(Resources, ResourceFields(branched), string.Empty));
-        Write("procesos/recetas.schema.json", Schema(Recipes, RecipeFields, branched ? RecipeBranches() : string.Empty));
+        Write("resources/resources.schema.json", Schema(Resources, ResourceFields(branched), string.Empty));
+        Write("processes/recipes.schema.json", Schema(Recipes, RecipeFields, branched ? RecipeBranches() : string.Empty));
         Write(ResourceData, DataFile(Resources, Enumerable.Range(0, EntriesPerTable).Select(Resource)));
         Write(RecipeData, DataFile(Recipes, Enumerable.Range(0, EntriesPerTable).Select(Recipe)));
     }
 
     private static string Resource(int index) =>
-        $$"""{ "id": "recurso_{{index}}", "masa_kg": 2.5, "apilado": {{index % 50}}, "etiquetas": ["a", "b"] }""";
+        $$"""{ "id": "resource_{{index}}", "mass_kg": 2.5, "stacked": {{index % 50}}, "tags": ["a", "b"] }""";
 
     private static string Recipe(int index) =>
         $$"""
-        { "id": "receta_{{index}}", "tipo": "tipo_{{index % RecipeKinds}}", "dato_{{index % RecipeKinds}}": 3,
-          "insumos": [ { "recurso": "recurso_{{index}}", "masa_kg": 1.25 },
-                       { "recurso": "recurso_{{(index + 1) % EntriesPerTable}}", "masa_kg": 0.5 } ] }
+        { "id": "recipe_{{index}}", "type": "type_{{index % RecipeKinds}}", "datum_{{index % RecipeKinds}}": 3,
+          "inputs": [ { "resource": "resource_{{index}}", "mass_kg": 1.25 },
+                       { "resource": "resource_{{(index + 1) % EntriesPerTable}}", "mass_kg": 0.5 } ] }
         """;
 
     private static IEnumerable<(LayerOperation Operation, string Entry)> ResourceChanges() =>
         Enumerable.Range(EntriesPerTable, AddedPerTable)
             .Select(index => (LayerOperation.Add, Resource(index)))
             .Concat(Enumerable.Range(0, PatchedPerTable)
-                .Select(index => (LayerOperation.Patch, $$"""{ "id": "recurso_{{index}}", "masa_kg": 3 }""")));
+                .Select(index => (LayerOperation.Patch, $$"""{ "id": "resource_{{index}}", "mass_kg": 3 }""")));
 
     private static IEnumerable<(LayerOperation Operation, string Entry)> RecipeChanges() =>
         Enumerable.Range(EntriesPerTable, AddedPerTable)
             .Select(index => (LayerOperation.Add, Recipe(index % EntriesPerTable)
-                .Replace($"receta_{index % EntriesPerTable}\"", $"receta_{index}\"", StringComparison.Ordinal)))
+                .Replace($"recipe_{index % EntriesPerTable}\"", $"recipe_{index}\"", StringComparison.Ordinal)))
             .Concat(Enumerable.Range(0, PatchedPerTable).Select(index => (
                 LayerOperation.Patch,
-                $$"""{ "id": "receta_{{index}}", "insumos": [ { "recurso": "recurso_{{EntriesPerTable}}", "masa_kg": 2 } ] }""")));
+                $$"""{ "id": "recipe_{{index}}", "inputs": [ { "resource": "resource_{{EntriesPerTable}}", "mass_kg": 2 } ] }""")));
 
     private static string ResourceFields(bool branched)
     {
@@ -148,27 +148,27 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
             ? """{ "anyOf": [ { "type": "integer", "maximum": 9 }, { "type": "integer", "minimum": 10 } ] }"""
             : """{ "type": "integer" }""";
         return $$"""
-            "masa_kg": { "type": "number", "minimum": 0 },
-            "apilado": {{stack}},
-            "etiquetas": { "type": "array", "items": { "type": "string" } }
+            "mass_kg": { "type": "number", "minimum": 0 },
+            "stacked": {{stack}},
+            "tags": { "type": "array", "items": { "type": "string" } }
             """;
     }
 
     private const string RecipeFields =
         """
-        "tipo": { "type": "string" },
-        "dato_0": { "type": "integer" }, "dato_1": { "type": "integer" },
-        "dato_2": { "type": "integer" }, "dato_3": { "type": "integer" },
-        "insumos": { "type": "array", "items": {
-          "type": "object", "additionalProperties": false, "required": ["recurso", "masa_kg"],
-          "properties": { "recurso": { "type": "string", "x-ref": "recursos" }, "masa_kg": { "type": "number" } } } }
+        "type": { "type": "string" },
+        "datum_0": { "type": "integer" }, "datum_1": { "type": "integer" },
+        "datum_2": { "type": "integer" }, "datum_3": { "type": "integer" },
+        "inputs": { "type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["resource", "mass_kg"],
+          "properties": { "resource": { "type": "string", "x-ref": "resources" }, "mass_kg": { "type": "number" } } } }
         """;
 
     // One branch per kind of recipe, each asking for its own key.
     private static string RecipeBranches()
     {
         var branches = Enumerable.Range(0, RecipeKinds).Select(kind =>
-            $$"""{ "properties": { "tipo": { "const": "tipo_{{kind}}" } }, "required": ["tipo", "dato_{{kind}}"] }""");
+            $$"""{ "properties": { "type": { "const": "type_{{kind}}" } }, "required": ["type", "datum_{{kind}}"] }""");
         return $", \"oneOf\": [ {string.Join(", ", branches)} ]";
     }
 
@@ -221,13 +221,13 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
     }
 
     private static MassRecord BuildResource(SourceEntry entry, ICollection<ContentError> errors) =>
-        new(MassAt(entry, $"{entry.EntryPointer}/masa_kg", errors));
+        new(MassAt(entry, $"{entry.EntryPointer}/mass_kg", errors));
 
     private static MassRecord BuildRecipe(SourceEntry entry, ICollection<ContentError> errors)
     {
-        var inputs = entry.Value["insumos"]!.AsArray();
+        var inputs = entry.Value["inputs"]!.AsArray();
         var total = Enumerable.Range(0, inputs.Count)
-            .Sum(index => MassAt(entry, $"{entry.EntryPointer}/insumos/{index}/masa_kg", errors).Grams);
+            .Sum(index => MassAt(entry, $"{entry.EntryPointer}/inputs/{index}/mass_kg", errors).Grams);
         return new MassRecord(new Mass(total));
     }
 

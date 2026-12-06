@@ -10,28 +10,28 @@ namespace TheGrass.Simulation.Tests.Content;
 
 public class SchemaMigrationTests
 {
-    private const string File = "recursos.jsonc";
+    private const string File = "resources.jsonc";
 
     // Version 1 called the mass 'peso_g' and had no unit.
     private const string Version1 = """
         {
-          "$schema": "recursos.schema.json",
+          "$schema": "resources.schema.json",
           "schema_version": 1,
           // comments do not travel to the tree
-          "recursos": [
-            { "id": "lena", "peso_g": 500 },
-            { "id": "adobe", "peso_g": 900 }
+          "resources": [
+            { "id": "firewood", "weight_g": 500 },
+            { "id": "adobe", "weight_g": 900 }
           ]
         }
         """;
 
     private const string Version2 = """
         {
-          "$schema": "recursos.schema.json",
+          "$schema": "resources.schema.json",
           "schema_version": 2,
-          "recursos": [
-            { "id": "lena", "unidad": "kg", "masa_g": 500 },
-            { "id": "adobe", "unidad": "kg", "masa_g": 900 }
+          "resources": [
+            { "id": "firewood", "unit": "kg", "mass_g": 500 },
+            { "id": "adobe", "unit": "kg", "mass_g": 900 }
           ]
         }
         """;
@@ -97,7 +97,7 @@ public class SchemaMigrationTests
 
         Assert.Equal(before, original.Root.ToJsonString());
         Assert.NotEqual(before, migrated.Root!.ToJsonString());
-        Assert.Equal(6, original.LineOf("/recursos/0/peso_g"));
+        Assert.Equal(6, original.LineOf("/resources/0/weight_g"));
     }
 
     // CA-RC007-3
@@ -159,14 +159,14 @@ public class SchemaMigrationTests
         var migrations = new SchemaMigrations(2);
         migrations.Register(1, root =>
         {
-            root["masa_kg"] = 2;
-            root["volumen_m3"] = 0.5;
+            root["mass_kg"] = 2;
+            root["volume_m3"] = 0.5;
         });
 
         var converter = new QuantityConverter(File, Migrate(migrations, WithVersion(1)));
 
-        Assert.True(converter.TryMass("/masa_kg", out var mass, out var massError), massError?.ToString());
-        Assert.True(converter.TryVolume("/volumen_m3", out var volume, out var volumeError), volumeError?.ToString());
+        Assert.True(converter.TryMass("/mass_kg", out var mass, out var massError), massError?.ToString());
+        Assert.True(converter.TryVolume("/volume_m3", out var volume, out var volumeError), volumeError?.ToString());
         Assert.Equal((2_000L, 500_000L), (mass.Grams, volume.CubicCentimetres));
     }
 
@@ -186,23 +186,23 @@ public class SchemaMigrationTests
     {
         const string text = """
             {
-              "$schema": "recursos.schema.json",
+              "$schema": "resources.schema.json",
               "schema_version": 1,
-              "recursos": [
-                { "id": "vieja" },
-                { "id": "lena",
-                  "peso_g": "mucha",
-                  "nota": null }
+              "resources": [
+                { "id": "old" },
+                { "id": "firewood",
+                  "weight_g": "much",
+                  "note": null }
               ]
             }
             """;
         const string schema = """
             {
               "properties": {
-                "materiales": { "items": { "properties": {
-                  "masa": { "properties": { "g": { "type": "integer" } } },
-                  "nota": { "type": "string" },
-                  "unidad": { "enum": ["kg"] }
+                "materials": { "items": { "properties": {
+                  "mass": { "properties": { "g": { "type": "integer" } } },
+                  "note": { "type": "string" },
+                  "unit": { "enum": ["kg"] }
                 } } },
                 "extra": { "items": { "type": "integer" } }
               }
@@ -211,15 +211,15 @@ public class SchemaMigrationTests
         var migrations = new SchemaMigrations(2);
         migrations.Register(1, root =>
         {
-            var list = root["recursos"]!.AsArray();
-            root.Remove("recursos");
+            var list = root["resources"]!.AsArray();
+            root.Remove("resources");
             list.RemoveAt(0);
             var entry = list[0]!.AsObject();
-            var weight = entry["peso_g"]!;
-            entry.Remove("peso_g");
-            entry["masa"] = new JsonObject { ["g"] = weight };
-            entry["unidad"] = "libra";
-            root["materiales"] = list;
+            var weight = entry["weight_g"]!;
+            entry.Remove("weight_g");
+            entry["mass"] = new JsonObject { ["g"] = weight };
+            entry["unit"] = "pound";
+            root["materials"] = list;
             root["extra"] = new JsonArray("x");
         });
 
@@ -229,9 +229,9 @@ public class SchemaMigrationTests
         Assert.Equal(
             [
                 (1, "extra.0"),
-                (6, "materiales.lena.unidad"),
-                (7, "materiales.lena.masa.g"),
-                (8, "materiales.lena.nota"),
+                (6, "materials.firewood.unit"),
+                (7, "materials.firewood.mass.g"),
+                (8, "materials.firewood.note"),
             ],
             errors.Select(error => (error.Line!.Value, error.Key)));
     }
@@ -243,17 +243,17 @@ public class SchemaMigrationTests
         var migrations = new SchemaMigrations(2);
         migrations.Register(1, root =>
         {
-            var list = root["recursos"]!.AsArray();
+            var list = root["resources"]!.AsArray();
             list.RemoveAt(0);
-            list.Add(new JsonObject { ["id"] = "nuevo/~" });
+            list.Add(new JsonObject { ["id"] = "new/~" });
         });
 
         var migrated = Migrate(migrations, Version1);
 
-        Assert.Equal(7, migrated.LineOf("/recursos/0"));
-        Assert.Equal(7, migrated.LineOf("/recursos/0/peso_g"));
-        Assert.Equal(5, migrated.LineOf("/recursos/1"));
-        Assert.Equal(5, migrated.LineOf("/recursos/1/id"));
+        Assert.Equal(7, migrated.LineOf("/resources/0"));
+        Assert.Equal(7, migrated.LineOf("/resources/0/weight_g"));
+        Assert.Equal(5, migrated.LineOf("/resources/1"));
+        Assert.Equal(5, migrated.LineOf("/resources/1/id"));
     }
 
     // TD-027: an error on a rewritten value, such as the version itself, points where the key is written.
@@ -261,12 +261,12 @@ public class SchemaMigrationTests
     public void LineOf_ValueRewrittenUnderTheSameName_KeepsItsLine()
     {
         var migrations = new SchemaMigrations(2);
-        migrations.Register(1, root => root["recursos"]![0]!["peso_g"] = null);
+        migrations.Register(1, root => root["resources"]![0]!["weight_g"] = null);
 
         var migrated = Migrate(migrations, Version1);
 
         Assert.Equal(3, migrated.LineOf("/schema_version"));
-        Assert.Equal(6, migrated.LineOf("/recursos/0/peso_g"));
+        Assert.Equal(6, migrated.LineOf("/resources/0/weight_g"));
     }
 
     // CA-RC018-1: the reason names the version of the file, not that of the step that failed.
@@ -295,16 +295,16 @@ public class SchemaMigrationTests
     // CA-RC018-1: what a step does with a file that lacks, or gives another shape to, what it expects.
     [Theory]
     [InlineData("{ \"schema_version\": 1 }")]
-    [InlineData("{ \"schema_version\": 1, \"recursos\": 7 }")]
-    [InlineData("{ \"schema_version\": 1, \"recursos\": [ null ] }")]
-    [InlineData("{ \"schema_version\": 1, \"recursos\": [ {} ], \"extra\": 0 }")]
+    [InlineData("{ \"schema_version\": 1, \"resources\": 7 }")]
+    [InlineData("{ \"schema_version\": 1, \"resources\": [ null ] }")]
+    [InlineData("{ \"schema_version\": 1, \"resources\": [ {} ], \"extra\": 0 }")]
     public void TryMigrate_StepOverAMalformedFile_ReturnsAnErrorWithTheFile(string text)
     {
         var migrations = new SchemaMigrations(2);
         migrations.Register(1, root =>
         {
-            var entry = root["recursos"]!.AsArray()[0]!.AsObject();
-            entry["masa_g"] = (long)entry["peso_g"]!;
+            var entry = root["resources"]!.AsArray()[0]!.AsObject();
+            entry["mass_g"] = (long)entry["weight_g"]!;
         });
 
         var succeeded = migrations.TryMigrate(File, Read(text), out var migrated, out var error);
@@ -320,7 +320,7 @@ public class SchemaMigrationTests
     public void TryMigrate_StepThatWritesAValueWithoutJsonForm_ReturnsAnErrorWithTheFile()
     {
         var migrations = new SchemaMigrations(2);
-        migrations.Register(1, root => root["masa_kg"] = double.NaN);
+        migrations.Register(1, root => root["mass_kg"] = double.NaN);
 
         var succeeded = migrations.TryMigrate(File, Read(WithVersion(1)), out var migrated, out var error);
 
@@ -335,11 +335,11 @@ public class SchemaMigrationTests
     public void TryMigrate_StepThatThrowsWithAMessageOfSeveralLines_GivesAReasonOfOneLine()
     {
         var migrations = new SchemaMigrations(2);
-        migrations.Register(1, _ => throw new InvalidOperationException("uno\r\ndos\ntres"));
+        migrations.Register(1, _ => throw new InvalidOperationException("one\r\ntwo\nthree"));
 
         Assert.False(migrations.TryMigrate(File, Read(WithVersion(1)), out _, out var error));
 
-        Assert.Equal("the migration from 'schema_version' 1 failed at step 1->2 (InvalidOperationException: uno dos tres)", error.Reason);
+        Assert.Equal("the migration from 'schema_version' 1 failed at step 1->2 (InvalidOperationException: one two three)", error.Reason);
     }
 
     // CA-RC018-2
@@ -377,12 +377,12 @@ public class SchemaMigrationTests
         var migrations = new SchemaMigrations(2);
         migrations.Register(1, root =>
         {
-            foreach (var entry in root["recursos"]!.AsArray().Select(node => node!.AsObject()))
+            foreach (var entry in root["resources"]!.AsArray().Select(node => node!.AsObject()))
             {
-                var mass = entry["peso_g"]!;
-                entry.Remove("peso_g");
-                entry["masa_g"] = mass;
-                entry["unidad"] = "kg";
+                var mass = entry["weight_g"]!;
+                entry.Remove("weight_g");
+                entry["mass_g"] = mass;
+                entry["unit"] = "kg";
             }
         });
         return migrations;
@@ -409,11 +409,11 @@ public class SchemaMigrationTests
 
     private static string ModelHash(JsoncDocument document)
     {
-        var entries = document.Root!["recursos"]!.AsArray().Select(node => new ContentEntry<MassDef>(
-            (string)node!["id"]!, new MassDef((string)node["unidad"]!, (long)node["masa_g"]!), "base"));
+        var entries = document.Root!["resources"]!.AsArray().Select(node => new ContentEntry<MassDef>(
+            (string)node!["id"]!, new MassDef((string)node["unit"]!, (long)node["mass_g"]!), "base"));
         var tables = new Dictionary<string, object>(StringComparer.Ordinal)
         {
-            ["recursos"] = new ContentTable<MassDef>(entries),
+            ["resources"] = new ContentTable<MassDef>(entries),
         };
         return ContentSet.Create(tables).Hash;
     }

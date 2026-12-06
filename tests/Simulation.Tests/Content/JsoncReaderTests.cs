@@ -5,7 +5,7 @@ namespace TheGrass.Simulation.Tests.Content;
 
 public class JsoncReaderTests
 {
-    private const string File = "recursos.jsonc";
+    private const string File = "resources.jsonc";
 
     private const string Commented = """
         // header comment
@@ -13,14 +13,14 @@ public class JsoncReaderTests
           "schema_version": 1, // trailing comment
           /* block comment
              over two lines */
-          "recursos": [
-            { "id": "lena", "etiquetas": ["madera", "combustible",], },
+          "resources": [
+            { "id": "firewood", "tags": ["wood", "fuel",], },
             {
-              "id": "agua",
-              "masa_kg":
+              "id": "water",
+              "mass_kg":
                 1.5,
               "potable": true,
-              "nota": null,
+              "note": null,
             },
           ],
         }
@@ -32,29 +32,29 @@ public class JsoncReaderTests
         var document = Read(Commented);
 
         var root = document.Root!;
-        var resources = root["recursos"]!.AsArray();
+        var resources = root["resources"]!.AsArray();
         Assert.Equal(1, root["schema_version"]!.GetValue<int>());
         Assert.Equal(2, resources.Count);
-        Assert.Equal("lena", resources[0]!["id"]!.GetValue<string>());
-        Assert.Equal(2, resources[0]!["etiquetas"]!.AsArray().Count);
-        Assert.Equal(1.5m, resources[1]!["masa_kg"]!.GetValue<decimal>());
+        Assert.Equal("firewood", resources[0]!["id"]!.GetValue<string>());
+        Assert.Equal(2, resources[0]!["tags"]!.AsArray().Count);
+        Assert.Equal(1.5m, resources[1]!["mass_kg"]!.GetValue<decimal>());
         Assert.True(resources[1]!["potable"]!.GetValue<bool>());
-        Assert.Null(resources[1]!["nota"]);
+        Assert.Null(resources[1]!["note"]);
     }
 
     // Pointers follow RFC 6901. A node is on the line where its value starts.
     [Theory]
     [InlineData("", 2)]
     [InlineData("/schema_version", 3)]
-    [InlineData("/recursos", 6)]
-    [InlineData("/recursos/0", 7)]
-    [InlineData("/recursos/0/id", 7)]
-    [InlineData("/recursos/0/etiquetas/1", 7)]
-    [InlineData("/recursos/1", 8)]
-    [InlineData("/recursos/1/id", 9)]
-    [InlineData("/recursos/1/masa_kg", 11)]
-    [InlineData("/recursos/1/potable", 12)]
-    [InlineData("/recursos/1/nota", 13)]
+    [InlineData("/resources", 6)]
+    [InlineData("/resources/0", 7)]
+    [InlineData("/resources/0/id", 7)]
+    [InlineData("/resources/0/tags/1", 7)]
+    [InlineData("/resources/1", 8)]
+    [InlineData("/resources/1/id", 9)]
+    [InlineData("/resources/1/mass_kg", 11)]
+    [InlineData("/resources/1/potable", 12)]
+    [InlineData("/resources/1/note", 13)]
     public void LineOf_AnyNode_ReturnsTheLineWhereItsValueStarts(string jsonPointer, int expectedLine)
     {
         var document = Read(Commented);
@@ -80,10 +80,10 @@ public class JsoncReaderTests
     [InlineData("// only a comment\n", 2, "$")]
     [InlineData("{}\n{}", 2, "$")]
     [InlineData("{\n  \"a\": 1\n  \"b\": 2\n}", 3, "$")]
-    [InlineData("{\n  \"lena\": {\n    \"masa_kg\" 1\n  }\n}", 3, "lena")]
-    [InlineData("{\n  \"lena\": {\n    \"masa_kg\": tru\n  }\n}", 3, "lena.masa_kg")]
-    [InlineData("{\n  \"lena\": {\n    \"nombre\": \"\\uD800\"\n  }\n}", 3, "lena.nombre")]
-    [InlineData("{\n  \"lista\": [1, 2 3]\n}", 2, "lista")]
+    [InlineData("{\n  \"firewood\": {\n    \"mass_kg\" 1\n  }\n}", 3, "firewood")]
+    [InlineData("{\n  \"firewood\": {\n    \"mass_kg\": tru\n  }\n}", 3, "firewood.mass_kg")]
+    [InlineData("{\n  \"firewood\": {\n    \"name\": \"\\uD800\"\n  }\n}", 3, "firewood.name")]
+    [InlineData("{\n  \"list\": [1, 2 3]\n}", 2, "list")]
     [InlineData("{\n  \"a\": 1 /* never closed\n}", 2, "$")]
     public void TryRead_SyntaxError_GivesOneErrorWithFileLineAndKey(string text, int line, string key)
     {
@@ -100,8 +100,8 @@ public class JsoncReaderTests
 
     [Theory]
     [InlineData("{\n  \"a\": 1,\n  \"a\": 2\n}", 3, "a")]
-    [InlineData("{\n  \"lena\": {\n    \"id\": 1,\n    \"id\": 1\n  }\n}", 4, "lena.id")]
-    [InlineData("{\n  \"lista\": [\n    {},\n    { \"id\": 1,\n      \"id\": 2 }\n  ]\n}", 5, "lista.1.id")]
+    [InlineData("{\n  \"firewood\": {\n    \"id\": 1,\n    \"id\": 1\n  }\n}", 4, "firewood.id")]
+    [InlineData("{\n  \"list\": [\n    {},\n    { \"id\": 1,\n      \"id\": 2 }\n  ]\n}", 5, "list.1.id")]
     [InlineData("{ \"a\": 1, \"\\u0061\": 2 }", 1, "a")]
     [InlineData("{\n  \"a\": {},\n  \"a\": [],\n  \"a\": 3,\n  broken", 3, "a")]
     public void TryRead_RepeatedKey_GivesOneErrorAtTheRepetition(string text, int line, string key)
@@ -125,9 +125,9 @@ public class JsoncReaderTests
     [Fact]
     public void ToString_ErrorWithoutLine_OmitsIt()
     {
-        var error = new ContentError(File, null, "lena", "motivo");
+        var error = new ContentError(File, null, "firewood", "reason");
 
-        Assert.Equal("recursos.jsonc [lena] motivo", error.ToString());
+        Assert.Equal("resources.jsonc [firewood] reason", error.ToString());
     }
 
     private static JsoncDocument Read(string text)

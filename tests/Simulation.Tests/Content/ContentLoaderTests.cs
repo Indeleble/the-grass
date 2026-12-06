@@ -12,39 +12,39 @@ namespace TheGrass.Simulation.Tests.Content;
 
 public sealed class ContentLoaderTests : IDisposable
 {
-    private const string Resources = "recursos";
-    private const string Recipes = "recetas";
-    private const string ResourceData = "recursos/recursos.jsonc";
-    private const string ResourceSchema = "recursos/recursos.schema.json";
-    private const string RecipeData = "procesos/recetas.jsonc";
-    private const string RecipeSchema = "procesos/recetas.schema.json";
+    private const string Resources = "resources";
+    private const string Recipes = "recipes";
+    private const string ResourceData = "resources/resources.jsonc";
+    private const string ResourceSchema = "resources/resources.schema.json";
+    private const string RecipeData = "processes/recipes.jsonc";
+    private const string RecipeSchema = "processes/recipes.schema.json";
 
     private const string ValidResources = """
-        { "$schema": "recursos.schema.json", "schema_version": 1,
-          "recursos": [
-            { "id": "lena", "masa_kg": 2.5 },
-            { "id": "agua", "masa_kg": 1 }
+        { "$schema": "resources.schema.json", "schema_version": 1,
+          "resources": [
+            { "id": "firewood", "mass_kg": 2.5 },
+            { "id": "water", "mass_kg": 1 }
           ] }
         """;
 
     private const string CommentedResources = """
         // The base resources.
-        { "$schema": "recursos.schema.json", "schema_version": 1,
-          "recursos": [
+        { "$schema": "resources.schema.json", "schema_version": 1,
+          "resources": [
             /* wood */
-            { "id": "lena", "masa_kg": 2.5, }, // trailing comma
-            { "id": "agua", "masa_kg": 1 },
+            { "id": "firewood", "mass_kg": 2.5, }, // trailing comma
+            { "id": "water", "mass_kg": 1 },
           ],
         }
         """;
 
     private const string ValidRecipes = """
-        { "$schema": "recetas.schema.json", "schema_version": 1,
-          "recetas": [ { "id": "pan", "insumo": "agua" } ] }
+        { "$schema": "recipes.schema.json", "schema_version": 1,
+          "recipes": [ { "id": "bread", "input": "water" } ] }
         """;
 
-    private const string ResourceFields = """ "masa_kg": { "type": "number" } """;
-    private const string RecipeFields = """ "insumo": { "type": "string", "x-ref": "recursos" } """;
+    private const string ResourceFields = """ "mass_kg": { "type": "number" } """;
+    private const string RecipeFields = """ "input": { "type": "string", "x-ref": "resources" } """;
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-content-");
 
@@ -60,9 +60,9 @@ public sealed class ContentLoaderTests : IDisposable
 
         var resources = Assert.IsAssignableFrom<IContentTable<ResourceRecord>>(content.Tables[Resources]);
         var recipes = Assert.IsAssignableFrom<IContentTable<RecipeRecord>>(content.Tables[Recipes]);
-        Assert.Equal(new Mass(2500), resources.Get(resources.IdOf("lena")).Mass);
-        Assert.Equal("agua", recipes.Get(recipes.IdOf("pan")).Input);
-        Assert.Equal(ContentLoader.BaseOrigin, recipes.OriginOf(recipes.IdOf("pan")));
+        Assert.Equal(new Mass(2500), resources.Get(resources.IdOf("firewood")).Mass);
+        Assert.Equal("water", recipes.Get(recipes.IdOf("bread")).Input);
+        Assert.Equal(ContentLoader.BaseOrigin, recipes.OriginOf(recipes.IdOf("bread")));
     }
 
     // CA-RC011-1: the hash is the compound one, with the base game as the only layer.
@@ -74,11 +74,11 @@ public sealed class ContentLoaderTests : IDisposable
         {
             [Resources] = new ContentTable<ResourceRecord>(
             [
-                new ContentEntry<ResourceRecord>("lena", new ResourceRecord(new Mass(2500)), ContentLoader.BaseOrigin),
-                new ContentEntry<ResourceRecord>("agua", new ResourceRecord(new Mass(1000)), ContentLoader.BaseOrigin),
+                new ContentEntry<ResourceRecord>("firewood", new ResourceRecord(new Mass(2500)), ContentLoader.BaseOrigin),
+                new ContentEntry<ResourceRecord>("water", new ResourceRecord(new Mass(1000)), ContentLoader.BaseOrigin),
             ]),
             [Recipes] = new ContentTable<RecipeRecord>(
-                [new ContentEntry<RecipeRecord>("pan", new RecipeRecord("agua"), ContentLoader.BaseOrigin)]),
+                [new ContentEntry<RecipeRecord>("bread", new RecipeRecord("water"), ContentLoader.BaseOrigin)]),
         };
 
         var content = Load();
@@ -91,9 +91,9 @@ public sealed class ContentLoaderTests : IDisposable
     public void Load_BrokenReference_IsAnError()
     {
         WriteValidContent();
-        Write(RecipeData, ValidRecipes.Replace("\"agua\"", "\"trigo\"", StringComparison.Ordinal));
+        Write(RecipeData, ValidRecipes.Replace("\"water\"", "\"wheat\"", StringComparison.Ordinal));
 
-        Assert.Equal(["procesos/recetas.jsonc:2 recetas.pan.insumo"], Places(Failure()));
+        Assert.Equal(["processes/recipes.jsonc:2 recipes.bread.input"], Places(Failure()));
     }
 
     // CA-RC011-1: and so are the cross checks.
@@ -126,15 +126,15 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         var current = Load().Hash;
-        Write(ResourceData, ValidResources.Replace("masa_kg", "peso_kg", StringComparison.Ordinal));
+        Write(ResourceData, ValidResources.Replace("mass_kg", "weight_kg", StringComparison.Ordinal));
         var migrations = new SchemaMigrations(2);
         migrations.Register(1, tree =>
         {
             foreach (var entry in tree[Resources]!.AsArray().Select(node => node!.AsObject()))
             {
-                var mass = entry["peso_kg"]!.DeepClone();
-                entry.Remove("peso_kg");
-                entry["masa_kg"] = mass;
+                var mass = entry["weight_kg"]!.DeepClone();
+                entry.Remove("weight_kg");
+                entry["mass_kg"] = mass;
             }
         });
 
@@ -179,11 +179,11 @@ public sealed class ContentLoaderTests : IDisposable
     public void Load_ErrorsInTwoFiles_ReportsBoth()
     {
         WriteValidContent();
-        Write(ResourceData, ValidResources.Replace("2.5", "\"mucha\"", StringComparison.Ordinal));
-        Write(RecipeData, ValidRecipes.Replace("\"pan\"", "7", StringComparison.Ordinal));
+        Write(ResourceData, ValidResources.Replace("2.5", "\"much\"", StringComparison.Ordinal));
+        Write(RecipeData, ValidRecipes.Replace("\"bread\"", "7", StringComparison.Ordinal));
 
         Assert.Equal(
-            ["procesos/recetas.jsonc:2 recetas.0.id", "recursos/recursos.jsonc:3 recursos.lena.masa_kg"],
+            ["processes/recipes.jsonc:2 recipes.0.id", "resources/resources.jsonc:3 resources.firewood.mass_kg"],
             Places(Failure()));
     }
 
@@ -193,12 +193,12 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         Write(ResourceData, "{");
-        Write(RecipeData, ValidRecipes.Replace("\"agua\"", "7", StringComparison.Ordinal));
+        Write(RecipeData, ValidRecipes.Replace("\"water\"", "7", StringComparison.Ordinal));
 
         var errors = Failure().Errors;
 
         Assert.Equal([ResourceData, RecipeData], errors.Select(error => error.File));
-        Assert.Equal("recetas.pan.insumo", errors[1].Key);
+        Assert.Equal("recipes.bread.input", errors[1].Key);
     }
 
     // CA-RC011-3
@@ -209,7 +209,7 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         File.Delete(PathOf(absent));
-        Write(RecipeData, ValidRecipes.Replace("\"agua\"", "7", StringComparison.Ordinal));
+        Write(RecipeData, ValidRecipes.Replace("\"water\"", "7", StringComparison.Ordinal));
 
         var errors = Failure().Errors;
 
@@ -223,10 +223,10 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         Write(ResourceData, ValidResources.Replace("\"schema_version\": 1", "\"schema_version\": 9", StringComparison.Ordinal));
-        Write(RecipeData, ValidRecipes.Replace("\"agua\"", "7", StringComparison.Ordinal));
+        Write(RecipeData, ValidRecipes.Replace("\"water\"", "7", StringComparison.Ordinal));
 
         Assert.Equal(
-            ["recursos/recursos.jsonc:1 schema_version", "procesos/recetas.jsonc:2 recetas.pan.insumo"],
+            ["resources/resources.jsonc:1 schema_version", "processes/recipes.jsonc:2 recipes.bread.input"],
             Places(Failure()));
     }
 
@@ -235,7 +235,7 @@ public sealed class ContentLoaderTests : IDisposable
     public void Load_SchemaWithAnInvalidExpression_NamesTheSchemaFile()
     {
         WriteValidContent();
-        Write(RecipeSchema, Schema(Recipes, """ "insumo": { "type": "string", "pattern": "(" } """));
+        Write(RecipeSchema, Schema(Recipes, """ "input": { "type": "string", "pattern": "(" } """));
 
         Assert.Equal(RecipeSchema, Assert.Single(Failure().Errors).File);
     }
@@ -246,10 +246,10 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         Write(ResourceData, ValidResources.Replace("2.5", "0.0005", StringComparison.Ordinal));
-        Write(RecipeData, ValidRecipes.Replace("\"agua\"", "7", StringComparison.Ordinal));
+        Write(RecipeData, ValidRecipes.Replace("\"water\"", "7", StringComparison.Ordinal));
 
         Assert.Equal(
-            ["procesos/recetas.jsonc:2 recetas.pan.insumo", "recursos/recursos.jsonc:3 recursos.lena.masa_kg"],
+            ["processes/recipes.jsonc:2 recipes.bread.input", "resources/resources.jsonc:3 resources.firewood.mass_kg"],
             Places(Failure()));
     }
 
@@ -258,26 +258,26 @@ public sealed class ContentLoaderTests : IDisposable
     public void Load_RepeatedId_NamesTheLineOfTheSecond()
     {
         WriteValidContent();
-        Write(ResourceData, ValidResources.Replace("\"id\": \"agua\"", "\"id\": \"lena\"", StringComparison.Ordinal));
-        Write(RecipeData, ValidRecipes.Replace("\"agua\"", "\"lena\"", StringComparison.Ordinal));
+        Write(ResourceData, ValidResources.Replace("\"id\": \"water\"", "\"id\": \"firewood\"", StringComparison.Ordinal));
+        Write(RecipeData, ValidRecipes.Replace("\"water\"", "\"firewood\"", StringComparison.Ordinal));
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal("recursos/recursos.jsonc:4 [recursos.lena.id] repeated ID", error.ToString());
+        Assert.Equal("resources/resources.jsonc:4 [resources.firewood.id] repeated ID", error.ToString());
     }
 
     // CA-RC011-3
     [Theory]
-    [InlineData("""{ "masa_kg": 1 }""", "recursos.0.id")]
-    [InlineData("""{ "id": 7, "masa_kg": 1 }""", "recursos.0.id")]
-    [InlineData("""{ "id": "", "masa_kg": 1 }""", "recursos.0.id")]
-    [InlineData("7", "recursos.0")]
+    [InlineData("""{ "mass_kg": 1 }""", "resources.0.id")]
+    [InlineData("""{ "id": 7, "mass_kg": 1 }""", "resources.0.id")]
+    [InlineData("""{ "id": "", "mass_kg": 1 }""", "resources.0.id")]
+    [InlineData("7", "resources.0")]
     public void Load_EntryWithoutATextIdThatTheSchemaLetsThrough_IsAnError(string entry, string key)
     {
         WriteValidContent();
         Write(ResourceSchema, """{ "type": "object" }""");
-        Write(ResourceData, $$"""{ "$schema": "x", "schema_version": 1, "recursos": [ {{entry}} ] }""");
-        Write(RecipeData, """{ "$schema": "x", "schema_version": 1, "recetas": [] }""");
+        Write(ResourceData, $$"""{ "$schema": "x", "schema_version": 1, "resources": [ {{entry}} ] }""");
+        Write(RecipeData, """{ "$schema": "x", "schema_version": 1, "recipes": [] }""");
 
         var error = Assert.Single(Failure().Errors);
 
@@ -294,7 +294,7 @@ public sealed class ContentLoaderTests : IDisposable
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal($"{RecipeData}:1 [recetas] the table's entry list is missing", error.ToString());
+        Assert.Equal($"{RecipeData}:1 [recipes] the table's entry list is missing", error.ToString());
     }
 
     // CA-RC011-3: an id the typed table rejects is an error of the file, not a crash.
@@ -302,7 +302,7 @@ public sealed class ContentLoaderTests : IDisposable
     public void Load_MalformedIdThatTheSchemaLetsThrough_IsAnError()
     {
         WriteValidContent();
-        Write(ResourceData, ValidResources.Replace("\"lena\"", "\"Leña\"", StringComparison.Ordinal));
+        Write(ResourceData, ValidResources.Replace("\"firewood\"", "\"Leña\"", StringComparison.Ordinal));
 
         var error = Assert.Single(Failure().Errors);
 
@@ -313,29 +313,29 @@ public sealed class ContentLoaderTests : IDisposable
     // CA-RC011-3: the cross checks and the references may not meet a table without its entry ids.
     [Theory]
     [InlineData("")]
-    [InlineData(""", "recursos": 7""")]
-    [InlineData(""", "recursos": [ 7 ]""")]
-    [InlineData(""", "recursos": [ { "masa_kg": 1 } ]""")]
-    [InlineData(""", "recursos": [ { "id": "agua" }, { "id": "agua" } ]""")]
+    [InlineData(""", "resources": 7""")]
+    [InlineData(""", "resources": [ 7 ]""")]
+    [InlineData(""", "resources": [ { "mass_kg": 1 } ]""")]
+    [InlineData(""", "resources": [ { "id": "water" }, { "id": "water" } ]""")]
     public void Load_TableWithoutItsEntryIdsThatTheSchemaLetsThrough_SkipsWhatDependsOnIt(string list)
     {
         WriteValidContent();
         Write(ResourceSchema, """{ "type": "object" }""");
         Write(ResourceData, $$"""{ "$schema": "x", "schema_version": 1 {{list}} }""");
-        ICrossValidator[] validators = [new IdIndex("de_recursos", Resources), new IdIndex("de_recetas", Recipes)];
+        ICrossValidator[] validators = [new IdIndex("de_resources", Resources), new IdIndex("de_recipes", Recipes)];
 
         var failure = Assert.Throws<ContentLoadException>(() => Loader(Bindings(), validators).Load());
 
-        Assert.Equal([ResourceData, "de_recetas"], failure.Errors.Select(error => error.File));
+        Assert.Equal([ResourceData, "de_recipes"], failure.Errors.Select(error => error.File));
     }
 
     // CA-RC011-3: readable JSON that is no JSON Schema.
     [Theory]
     [InlineData("""{ "type": 5 }""")]
-    [InlineData("""{ "type": "texto" }""")]
+    [InlineData("""{ "type": "text" }""")]
     [InlineData("""{ "required": "id" }""")]
     [InlineData("""{ "properties": 5 }""")]
-    [InlineData("""{ "properties": { "recursos": { "minimum": "uno" } } }""")]
+    [InlineData("""{ "properties": { "resources": { "minimum": "one" } } }""")]
     [InlineData("5")]
     [InlineData("[]")]
     [InlineData("null")]
@@ -343,7 +343,7 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         Write(ResourceSchema, schema);
-        Write(RecipeData, ValidRecipes.Replace("\"agua\"", "7", StringComparison.Ordinal));
+        Write(RecipeData, ValidRecipes.Replace("\"water\"", "7", StringComparison.Ordinal));
 
         var errors = Failure().Errors;
 
@@ -462,12 +462,12 @@ public sealed class ContentLoaderTests : IDisposable
             Recipes,
             RecipeData,
             new SchemaMigrations(1),
-            (entry, _) => new RecipeRecord(entry.Value["insumo"]!.GetValue<string>())),
+            (entry, _) => new RecipeRecord(entry.Value["input"]!.GetValue<string>())),
     ];
 
     private static ResourceRecord BuildResource(SourceEntry entry, ICollection<ContentError> errors)
     {
-        if (!entry.Quantities.TryMass($"{entry.EntryPointer}/masa_kg", out var mass, out var error))
+        if (!entry.Quantities.TryMass($"{entry.EntryPointer}/mass_kg", out var mass, out var error))
         {
             errors.Add(error);
         }
@@ -530,15 +530,15 @@ public sealed class ContentLoaderTests : IDisposable
 
     private sealed class Rejection : ICrossValidator
     {
-        public const string Reason = "rechazado";
+        public const string Reason = "rejected";
 
-        public string Id => "rechazo";
+        public string Id => "rejection";
 
         public IReadOnlyList<string> Reads => [Resources, Recipes];
 
         public IReadOnlyList<string> RunsAfter => [];
 
         public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables) =>
-            [new ContentError(tables[Recipes].File, null, "recetas", Reason)];
+            [new ContentError(tables[Recipes].File, null, "recipes", Reason)];
     }
 }

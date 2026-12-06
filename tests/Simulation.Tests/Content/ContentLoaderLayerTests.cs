@@ -14,29 +14,29 @@ public sealed class ContentLoaderLayerTests : IDisposable
 {
     private const string ModA = "mod_a";
     private const string ModB = "mod_b";
-    private const string Resources = "recursos";
-    private const string Recipes = "recetas";
-    private const string ResourceData = "recursos/recursos.jsonc";
-    private const string ResourceSchema = "recursos/recursos.schema.json";
-    private const string RecipeData = "procesos/recetas.jsonc";
-    private const string RecipeSchema = "procesos/recetas.schema.json";
+    private const string Resources = "resources";
+    private const string Recipes = "recipes";
+    private const string ResourceData = "resources/resources.jsonc";
+    private const string ResourceSchema = "resources/resources.schema.json";
+    private const string RecipeData = "processes/recipes.jsonc";
+    private const string RecipeSchema = "processes/recipes.schema.json";
     private const long HeaviestGrams = 100_000;
 
     private const string BaseResources = """
-        { "$schema": "recursos.schema.json", "schema_version": 1,
-          "recursos": [
-            { "id": "lena", "masa_kg": 2.5 },
-            { "id": "agua", "masa_kg": 1 }
+        { "$schema": "resources.schema.json", "schema_version": 1,
+          "resources": [
+            { "id": "firewood", "mass_kg": 2.5 },
+            { "id": "water", "mass_kg": 1 }
           ] }
         """;
 
     private const string BaseRecipes = """
-        { "$schema": "recetas.schema.json", "schema_version": 1,
-          "recetas": [ { "id": "pan", "insumo": "agua" } ] }
+        { "$schema": "recipes.schema.json", "schema_version": 1,
+          "recipes": [ { "id": "bread", "input": "water" } ] }
         """;
 
-    private const string ResourceFields = """ "masa_kg": { "type": "number" } """;
-    private const string RecipeFields = """ "insumo": { "type": "string", "x-ref": "recursos" } """;
+    private const string ResourceFields = """ "mass_kg": { "type": "number" } """;
+    private const string RecipeFields = """ "input": { "type": "string", "x-ref": "resources" } """;
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-layers-");
 
@@ -56,33 +56,33 @@ public sealed class ContentLoaderLayerTests : IDisposable
     {
         var broken = Mod(
             ModA,
-            Add(ModA, Resources, """{ "id": "barro", "masa_kg": 3 }"""),
-            Add(ModA, Recipes, """{ "id": "sopa", "insumo": "nada" }"""));
+            Add(ModA, Resources, """{ "id": "mud", "mass_kg": 3 }"""),
+            Add(ModA, Recipes, """{ "id": "soup", "input": "nothing" }"""));
         var good = Mod(
             ModB,
-            Add(ModB, Resources, """{ "id": "mijo", "masa_kg": 4 }"""),
-            Add(ModB, Recipes, """{ "id": "gachas", "insumo": "mijo" }"""));
+            Add(ModB, Resources, """{ "id": "millet", "mass_kg": 4 }"""),
+            Add(ModB, Recipes, """{ "id": "porridge", "input": "millet" }"""));
 
         var loaded = Load(broken, good);
 
         var rejected = Assert.Single(loaded.WithError);
         Assert.Equal(ModA, rejected.Origin);
         var error = Assert.Single(rejected.Errors);
-        Assert.Equal((ModA, null, "recetas.sopa.insumo"), (error.File, error.Line, error.Key));
-        Assert.False(Has(ResourceTable(loaded), "barro"));
-        Assert.False(Has(RecipeTable(loaded), "sopa"));
+        Assert.Equal((ModA, null, "recipes.soup.input"), (error.File, error.Line, error.Key));
+        Assert.False(Has(ResourceTable(loaded), "mud"));
+        Assert.False(Has(RecipeTable(loaded), "soup"));
         var recipes = RecipeTable(loaded);
-        Assert.Equal("mijo", recipes.Get(recipes.IdOf("gachas")).Input);
-        Assert.Equal("agua", recipes.Get(recipes.IdOf("pan")).Input);
-        Assert.Equal(ModB, recipes.OriginOf(recipes.IdOf("gachas")));
-        Assert.Equal(ContentLoader.BaseOrigin, recipes.OriginOf(recipes.IdOf("pan")));
+        Assert.Equal("millet", recipes.Get(recipes.IdOf("porridge")).Input);
+        Assert.Equal("water", recipes.Get(recipes.IdOf("bread")).Input);
+        Assert.Equal(ModB, recipes.OriginOf(recipes.IdOf("porridge")));
+        Assert.Equal(ContentLoader.BaseOrigin, recipes.OriginOf(recipes.IdOf("bread")));
     }
 
     // CA-RC021-1: a patch of one table is judged against the others too.
     [Fact]
     public void LoadWithMods_PatchThatBreaksAReference_LeavesTheBaseGameAsItWas()
     {
-        var broken = Mod(ModA, Patch(ModA, Recipes, """{ "id": "pan", "insumo": "nada" }"""));
+        var broken = Mod(ModA, Patch(ModA, Recipes, """{ "id": "bread", "input": "nothing" }"""));
 
         var loaded = Load(broken);
 
@@ -94,8 +94,8 @@ public sealed class ContentLoaderLayerTests : IDisposable
     [Fact]
     public void LoadWithMods_ModThatBreaksACrossCheck_IsLeftOut()
     {
-        var heavy = Mod(ModA, Patch(ModA, Resources, """{ "id": "lena", "masa_kg": 101 }"""));
-        var light = Mod(ModB, Patch(ModB, Resources, """{ "id": "agua", "masa_kg": 100 }"""));
+        var heavy = Mod(ModA, Patch(ModA, Resources, """{ "id": "firewood", "mass_kg": 101 }"""));
+        var light = Mod(ModB, Patch(ModB, Resources, """{ "id": "water", "mass_kg": 100 }"""));
 
         var loaded = Loader([heavy, light], new MaximumMass()).LoadWithMods();
 
@@ -104,9 +104,9 @@ public sealed class ContentLoaderLayerTests : IDisposable
         var error = Assert.Single(rejected.Errors);
         Assert.Equal((ModA, null, MaximumMass.Reason), (error.File, error.Line, error.Reason));
         var resources = ResourceTable(loaded);
-        Assert.Equal(new Mass(2_500), resources.Get(resources.IdOf("lena")).Mass);
-        Assert.Equal(new Mass(HeaviestGrams), resources.Get(resources.IdOf("agua")).Mass);
-        Assert.Equal(ModB, resources.OriginOf(resources.IdOf("agua")));
+        Assert.Equal(new Mass(2_500), resources.Get(resources.IdOf("firewood")).Mass);
+        Assert.Equal(new Mass(HeaviestGrams), resources.Get(resources.IdOf("water")).Mass);
+        Assert.Equal(ModB, resources.OriginOf(resources.IdOf("water")));
     }
 
     // CA-RC021-1: an entry that breaks its schema is reported where the mod wrote it (ADR-0007, question 1).
@@ -114,22 +114,22 @@ public sealed class ContentLoaderLayerTests : IDisposable
     public void LoadWithMods_ModEntryThatBreaksItsSchema_NamesItsFileAndLine()
     {
         var bad = Mod(ModA, Add(ModA, Resources, """
-            { "id": "mijo",
-              "masa_kg": "mucha" }
+            { "id": "millet",
+              "mass_kg": "much" }
             """));
 
         var loaded = Load(bad);
 
         var error = Assert.Single(Assert.Single(loaded.WithError).Errors);
-        Assert.Equal(($"{ModA}.jsonc", 2, "recursos.mijo.masa_kg"), (error.File, error.Line, error.Key));
+        Assert.Equal(($"{ModA}.jsonc", 2, "resources.millet.mass_kg"), (error.File, error.Line, error.Key));
     }
 
     // CA-RC021-1: invalid base data blocks the game, with or without mods.
     [Fact]
     public void LoadWithMods_InvalidBaseGame_Throws()
     {
-        Write(RecipeData, BaseRecipes.Replace("\"agua\"", "\"nada\"", StringComparison.Ordinal));
-        var repair = Mod(ModA, Add(ModA, Resources, """{ "id": "nada", "masa_kg": 1 }"""));
+        Write(RecipeData, BaseRecipes.Replace("\"water\"", "\"nothing\"", StringComparison.Ordinal));
+        var repair = Mod(ModA, Add(ModA, Resources, """{ "id": "nothing", "mass_kg": 1 }"""));
 
         var failure = Assert.Throws<ContentLoadException>(() => Load(repair));
 
@@ -143,26 +143,26 @@ public sealed class ContentLoaderLayerTests : IDisposable
     {
         var schema = Schema(Recipes, RecipeFields).Replace(
             "\"type\": \"object\",\n",
-            "\"$id\": \"https://thegrass.test/recetas_con_mods\", \"type\": \"object\",\n",
+            "\"$id\": \"https://thegrass.test/recipes_with_mods\", \"type\": \"object\",\n",
             StringComparison.Ordinal);
         Assert.Contains("$id\": \"https", schema, StringComparison.Ordinal);
         Write(RecipeSchema, schema);
-        var first = Mod(ModA, Add(ModA, Recipes, """{ "id": "sopa", "insumo": "agua" }"""));
-        var broken = Mod("mod_c", Add("mod_c", Recipes, """{ "id": "te", "insumo": "nada" }"""));
-        var second = Mod(ModB, Add(ModB, Recipes, """{ "id": "gachas", "insumo": "lena" }"""));
+        var first = Mod(ModA, Add(ModA, Recipes, """{ "id": "soup", "input": "water" }"""));
+        var broken = Mod("mod_c", Add("mod_c", Recipes, """{ "id": "te", "input": "nothing" }"""));
+        var second = Mod(ModB, Add(ModB, Recipes, """{ "id": "porridge", "input": "firewood" }"""));
 
         var loaded = Load(first, broken, second);
         var again = Load(first, broken, second);
 
         Assert.Equal(["mod_c"], loaded.WithError.Select(layer => layer.Origin));
-        Assert.True(Has(RecipeTable(loaded), "gachas"));
+        Assert.True(Has(RecipeTable(loaded), "porridge"));
         Assert.Equal(loaded.Content.Hash, again.Content.Hash);
     }
 
     // CA-RC021-2
     [Theory]
-    [InlineData(LayerOperation.Add, """{ "id": "mijo", "masa_kg": 0.0005 }""", "recursos.mijo.masa_kg")]
-    [InlineData(LayerOperation.Patch, """{ "id": "lena", "masa_kg": 2.5001 }""", "recursos.lena.masa_kg")]
+    [InlineData(LayerOperation.Add, """{ "id": "millet", "mass_kg": 0.0005 }""", "resources.millet.mass_kg")]
+    [InlineData(LayerOperation.Patch, """{ "id": "firewood", "mass_kg": 2.5001 }""", "resources.firewood.mass_kg")]
     public void LoadWithMods_QuantityThatIsNotExact_PutsTheModInError(LayerOperation operation, string entry, string key)
     {
         var loaded = Load(Mod(ModA, Change(ModA, operation, Resources, entry)));
@@ -177,8 +177,8 @@ public sealed class ContentLoaderLayerTests : IDisposable
     [Fact]
     public void LoadWithMods_MalformedIdThatTheSchemaLetsThrough_PutsTheModInError()
     {
-        var malformed = Mod(ModA, Add(ModA, Resources, """{ "id": "Leña", "masa_kg": 1 }"""));
-        var good = Mod(ModB, Add(ModB, Resources, """{ "id": "mijo", "masa_kg": 4 }"""));
+        var malformed = Mod(ModA, Add(ModA, Resources, """{ "id": "Leña", "mass_kg": 1 }"""));
+        var good = Mod(ModB, Add(ModB, Resources, """{ "id": "millet", "mass_kg": 4 }"""));
 
         var loaded = Load(malformed, good);
 
@@ -187,15 +187,15 @@ public sealed class ContentLoaderLayerTests : IDisposable
         var error = Assert.Single(rejected.Errors);
         Assert.Equal((ModA, null), (error.File, error.Line));
         Assert.Contains("Leña", error.Reason, StringComparison.Ordinal);
-        Assert.True(Has(ResourceTable(loaded), "mijo"));
+        Assert.True(Has(ResourceTable(loaded), "millet"));
     }
 
     // CA-RC021-3
     [Fact]
     public void LoadWithMods_SameModsInAnotherOrder_GivesAnotherHash()
     {
-        var first = Mod(ModA, Add(ModA, Resources, """{ "id": "barro", "masa_kg": 3 }"""));
-        var second = Mod(ModB, Add(ModB, Resources, """{ "id": "mijo", "masa_kg": 4 }"""));
+        var first = Mod(ModA, Add(ModA, Resources, """{ "id": "mud", "mass_kg": 3 }"""));
+        var second = Mod(ModB, Add(ModB, Resources, """{ "id": "millet", "mass_kg": 4 }"""));
 
         var forward = Load(first, second);
         var backward = Load(second, first);
@@ -212,15 +212,15 @@ public sealed class ContentLoaderLayerTests : IDisposable
         {
             [Resources] = new ContentTable<ResourceRecord>(
             [
-                new ContentEntry<ResourceRecord>("lena", new ResourceRecord(new Mass(2_500)), ContentLoader.BaseOrigin),
-                new ContentEntry<ResourceRecord>("agua", new ResourceRecord(new Mass(1_000)), ContentLoader.BaseOrigin),
-                new ContentEntry<ResourceRecord>("mijo", new ResourceRecord(new Mass(4_000)), ModA),
+                new ContentEntry<ResourceRecord>("firewood", new ResourceRecord(new Mass(2_500)), ContentLoader.BaseOrigin),
+                new ContentEntry<ResourceRecord>("water", new ResourceRecord(new Mass(1_000)), ContentLoader.BaseOrigin),
+                new ContentEntry<ResourceRecord>("millet", new ResourceRecord(new Mass(4_000)), ModA),
             ]),
             [Recipes] = new ContentTable<RecipeRecord>(
-                [new ContentEntry<RecipeRecord>("pan", new RecipeRecord("agua"), ContentLoader.BaseOrigin)]),
+                [new ContentEntry<RecipeRecord>("bread", new RecipeRecord("water"), ContentLoader.BaseOrigin)]),
         };
 
-        var loaded = Load(Mod(ModA, Add(ModA, Resources, """{ "id": "mijo", "masa_kg": 4 }""")));
+        var loaded = Load(Mod(ModA, Add(ModA, Resources, """{ "id": "millet", "mass_kg": 4 }""")));
 
         Assert.Equal(ContentSet.Create(expected, [ContentLoader.BaseOrigin, ModA]).Hash, loaded.Content.Hash);
     }
@@ -240,7 +240,7 @@ public sealed class ContentLoaderLayerTests : IDisposable
     public void LoadWithMods_SchemaThatCannotTakeLayers_NamesTheSchemaFile()
     {
         Write(ResourceSchema, """{ "type": "object" }""");
-        var mod = Mod(ModA, Add(ModA, Resources, """{ "id": "mijo", "masa_kg": 4 }"""));
+        var mod = Mod(ModA, Add(ModA, Resources, """{ "id": "millet", "mass_kg": 4 }"""));
 
         var failure = Assert.Throws<ContentLoadException>(() => Load(mod));
 
@@ -257,9 +257,9 @@ public sealed class ContentLoaderLayerTests : IDisposable
     {
         Write(ResourceSchema, Schema(Resources, ResourceFields).Replace(
             "\"properties\": {\n",
-            "\"anyOf\": [ { \"properties\": { \"recursos\": { \"maxItems\": 9 } } } ],\n\"properties\": {\n",
+            "\"anyOf\": [ { \"properties\": { \"resources\": { \"maxItems\": 9 } } } ],\n\"properties\": {\n",
             StringComparison.Ordinal));
-        SourcedLayer[] mods = withMods ? [Mod(ModA, Add(ModA, Resources, """{ "id": "mijo", "masa_kg": 4 }"""))] : [];
+        SourcedLayer[] mods = withMods ? [Mod(ModA, Add(ModA, Resources, """{ "id": "millet", "mass_kg": 4 }"""))] : [];
 
         var failure = Assert.Throws<ContentLoadException>(() => Load(mods));
 
@@ -271,7 +271,7 @@ public sealed class ContentLoaderLayerTests : IDisposable
     [Theory]
     [InlineData("""{ "type": "object" }""")]
     [InlineData("""{ "properties": """)]
-    [InlineData("""{ "properties": { "recursos": { "items": { "type": 3 } } } }""")]
+    [InlineData("""{ "properties": { "resources": { "items": { "type": 3 } } } }""")]
     public void TryBuild_UnusableSchemaWithAFile_NamesTheFile(string schema)
     {
         var table = new LayeredTable(Resources, schema, _ => new object(), ResourceSchema);
@@ -289,11 +289,11 @@ public sealed class ContentLoaderLayerTests : IDisposable
     [InlineData(LayerOperation.Patch)]
     public void LoadWithMods_ChangeWithoutIdThatTheSchemaLetsThrough_NamesItsLine(LayerOperation operation)
     {
-        Write(ResourceSchema, """{ "type": "object", "properties": { "recursos": { "items": { } } } }""");
+        Write(ResourceSchema, """{ "type": "object", "properties": { "resources": { "items": { } } } }""");
         var file = File(ModA, """
             [
-              { "id": "mijo", "masa_kg": 4 },
-              { "masa_kg": 4 }
+              { "id": "millet", "mass_kg": 4 },
+              { "mass_kg": 4 }
             ]
             """);
         var mod = Mod(
@@ -313,7 +313,7 @@ public sealed class ContentLoaderLayerTests : IDisposable
     {
         var layer = new ContentLayer(ModA,
         [
-            new ContentChange(LayerOperation.Add, new JsonObject { ["id"] = "mijo" }),
+            new ContentChange(LayerOperation.Add, new JsonObject { ["id"] = "millet" }),
             new ContentChange(LayerOperation.Add, []),
             new ContentChange(LayerOperation.Patch, new JsonObject { ["id"] = 7 }),
         ]);
@@ -338,15 +338,15 @@ public sealed class ContentLoaderLayerTests : IDisposable
     {
         Write(ResourceSchema, Schema(Resources, ResourceFields + """, "extra": {} """));
         var nested = new string('[', nestedLists) + new string(']', nestedLists);
-        var deep = Mod(ModA, Add(ModA, Resources, $$"""{ "id": "barro", "masa_kg": 3, "extra": {{nested}} }"""));
-        var good = Mod(ModB, Add(ModB, Resources, """{ "id": "mijo", "masa_kg": 4 }"""));
+        var deep = Mod(ModA, Add(ModA, Resources, $$"""{ "id": "mud", "mass_kg": 3, "extra": {{nested}} }"""));
+        var good = Mod(ModB, Add(ModB, Resources, """{ "id": "millet", "mass_kg": 4 }"""));
 
         var loaded = Load(deep, good);
 
         Assert.Equal(leftOut ? [ModA] : [], loaded.WithError.Select(layer => layer.Origin));
         Assert.All(loaded.WithError, layer => Assert.NotEmpty(layer.Errors));
-        Assert.Equal(!leftOut, Has(ResourceTable(loaded), "barro"));
-        Assert.True(Has(ResourceTable(loaded), "mijo"));
+        Assert.Equal(!leftOut, Has(ResourceTable(loaded), "mud"));
+        Assert.True(Has(ResourceTable(loaded), "millet"));
     }
 
     // Determinism
@@ -355,8 +355,8 @@ public sealed class ContentLoaderLayerTests : IDisposable
     {
         SourcedLayer[] mods =
         [
-            Mod(ModA, Add(ModA, Recipes, """{ "id": "sopa", "insumo": "nada" }"""), Add(ModA, Recipes, """{ "id": "te", "insumo": "no" }""")),
-            Mod(ModB, Add(ModB, Resources, """{ "id": "mijo", "masa_kg": 4 }""")),
+            Mod(ModA, Add(ModA, Recipes, """{ "id": "soup", "input": "nothing" }"""), Add(ModA, Recipes, """{ "id": "te", "input": "no" }""")),
+            Mod(ModB, Add(ModB, Resources, """{ "id": "millet", "mass_kg": 4 }""")),
         ];
 
         var first = Load(mods);
@@ -390,12 +390,12 @@ public sealed class ContentLoaderLayerTests : IDisposable
             Recipes,
             RecipeData,
             new SchemaMigrations(1),
-            (entry, _) => new RecipeRecord(entry.Value["insumo"]!.GetValue<string>())),
+            (entry, _) => new RecipeRecord(entry.Value["input"]!.GetValue<string>())),
     ];
 
     private static ResourceRecord BuildResource(SourceEntry entry, ICollection<ContentError> errors)
     {
-        if (!entry.Quantities.TryMass($"{entry.EntryPointer}/masa_kg", out var mass, out var error))
+        if (!entry.Quantities.TryMass($"{entry.EntryPointer}/mass_kg", out var mass, out var error))
         {
             errors.Add(error);
         }
@@ -457,9 +457,9 @@ public sealed class ContentLoaderLayerTests : IDisposable
     /// <summary>No resource of the composed table may be heavier than the fixture allows.</summary>
     private sealed class MaximumMass : ICrossValidator
     {
-        public const string Reason = "demasiado pesado";
+        public const string Reason = "too_much heavy";
 
-        public string Id => "masa_maxima";
+        public string Id => "mass_max";
 
         public IReadOnlyList<string> Reads => [Resources];
 
@@ -470,8 +470,8 @@ public sealed class ContentLoaderLayerTests : IDisposable
             var data = tables[Resources];
             var list = data.Document.Root![Resources]!.AsArray();
             return from index in Enumerable.Range(0, list.Count)
-                   where list[index]!["masa_kg"]!.GetValue<double>() > HeaviestGrams / 1_000.0
-                   let line = data.Document.LineOf($"/{Resources}/{index}/masa_kg")
+                   where list[index]!["mass_kg"]!.GetValue<double>() > HeaviestGrams / 1_000.0
+                   let line = data.Document.LineOf($"/{Resources}/{index}/mass_kg")
                    select new ContentError(data.File, line, Resources, Reason);
         }
     }

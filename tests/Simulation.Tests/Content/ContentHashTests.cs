@@ -12,7 +12,7 @@ public class ContentHashTests
 {
     // Computed outside the implementation: SHA-256 over little-endian int64 counts, numbers and
     // double bits, with every text as its int64 UTF-8 byte length followed by the bytes.
-    private const string GoldenHash = "de0cd85a78699e8fbde0f3b4afb60a5f37a4244c21f5b539cae29e114cd50995";
+    private const string GoldenHash = "fd16074635bc153251c096087a9f7f12de5f7d7347707b2311c13339affc83bd";
 
     private const string NoTablesHash = "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc";
 
@@ -65,7 +65,7 @@ public class ContentHashTests
     public void Hash_OneValueChanges_Changes(string name, long amount, double factor)
     {
         var changed = Resources().Select(entry =>
-            entry.TextId == "lena" ? entry with { Value = new SampleDef(name, amount, factor) } : entry);
+            entry.TextId == "firewood" ? entry with { Value = new SampleDef(name, amount, factor) } : entry);
 
         var set = SetOf(("crops", Table(Crops())), ("resources", Table(changed)));
 
@@ -76,7 +76,7 @@ public class ContentHashTests
     public void Hash_OneIdChanges_Changes()
     {
         var renamed = Resources().Select(entry =>
-            entry.TextId == "lena" ? entry with { TextId = "lenb" } : entry);
+            entry.TextId == "firewood" ? entry with { TextId = "lenb" } : entry);
 
         var set = SetOf(("crops", Table(Crops())), ("resources", Table(renamed)));
 
@@ -86,7 +86,7 @@ public class ContentHashTests
     [Fact]
     public void Hash_EntryMovedToAnotherTable_Changes()
     {
-        var entry = Entry("lena", "Wood", 1, 1.0);
+        var entry = Entry("firewood", "Wood", 1, 1.0);
 
         var first = SetOf(("crops", Table([entry])), ("resources", Table([])));
         var second = SetOf(("crops", Table([])), ("resources", Table([entry])));
@@ -174,11 +174,11 @@ public class ContentHashTests
     [Fact]
     public void Hash_EntryThatCannotBeWritten_FailsNamingIt()
     {
-        var table = new ContentTable<int>([new ContentEntry<int>("lena", 1, "base")]);
+        var table = new ContentTable<int>([new ContentEntry<int>("firewood", 1, "base")]);
 
         var error = Assert.Throws<InvalidOperationException>(() => SetOf(("resources", table)));
 
-        Assert.Contains("'lena'", error.Message, StringComparison.Ordinal);
+        Assert.Contains("'firewood'", error.Message, StringComparison.Ordinal);
     }
 
     private static string HashOfRatio(string text) => HashOf(new RatioDef(Ratio.ParseDecimal(text)));
@@ -197,12 +197,12 @@ public class ContentHashTests
     private static ContentEntry<SampleDef> Entry(string textId, string name, long amount, double factor) =>
         new(textId, new SampleDef(name, amount, factor), "base");
 
-    private static ContentEntry<SampleDef>[] Crops() => [Entry("maiz", "Maíz", -2, 1.5)];
+    private static ContentEntry<SampleDef>[] Crops() => [Entry("corn", "Maíz", -2, 1.5)];
 
     private static ContentEntry<SampleDef>[] Resources() =>
     [
         Entry("adobe", "Adobe", 600, 0.25),
-        Entry("lena", "Wood", long.MaxValue, 0.0),
+        Entry("firewood", "Wood", long.MaxValue, 0.0),
     ];
 
     private sealed record SampleDef(string Name, long Amount, double Factor) : IContentRecord

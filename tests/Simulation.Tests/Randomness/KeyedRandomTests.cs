@@ -25,8 +25,8 @@ public class KeyedRandomTests
     [InlineData("", Founder, 1UL, 0UL, 0UL, 0U, 0xF345A8B02ED312DAUL)]
     [InlineData("Valle del Año", Founder, 1UL, 0UL, 0UL, 0U, 0xD2FB298C106F75EAUL)]
     [InlineData(Seed, "lifecycle.death", 7UL, 365UL, 0UL, 0U, 0xB54BD18CFEDC15E9UL)]
-    [InlineData(Seed, "prueba.tres_palabras", 1UL, 2UL, 3UL, 0U, 0x250E872C7192885EUL)]
-    [InlineData(Seed, "prueba.limites", ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, uint.MaxValue, 0x26F4DA02798C837CUL)]
+    [InlineData(Seed, "test.three_words", 1UL, 2UL, 3UL, 0U, 0x8DBE5CC5F06DE14CUL)]
+    [InlineData(Seed, "test.limits", ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, uint.MaxValue, 0x7619917A9C6F421BUL)]
     public void Bits_GoldenTable_MatchesBitForBit(
         string seed, string purpose, ulong a, ulong b, ulong c, uint index, ulong expected)
     {
@@ -57,9 +57,9 @@ public class KeyedRandomTests
 
     // Normalizing and trimming belong to the input layer (ADR-0009 D7).
     [Theory]
-    [InlineData("valle", " valle ")]
+    [InlineData("valley", " valley ")]
     [InlineData("Año", "Año")]
-    [InlineData("valle", "Valle")]
+    [InlineData("valley", "Valley")]
     public void FromText_DoesNotNormalizeTheSeedText(string first, string second)
     {
         var firstSeed = WorldSeed.FromText(first);
@@ -221,7 +221,7 @@ public class KeyedRandomTests
     private static ulong RollVarying(string component, uint variant)
     {
         var seed = component == "seed" ? $"{Seed}-{variant}" : Seed;
-        var purpose = component == "purpose" ? $"prueba.proposito_{variant}" : Founder;
+        var purpose = component == "purpose" ? $"test.purpose_{variant}" : Founder;
         var key = new RollKey(
             PurposeOf(purpose),
             component == "a" ? variant : 0UL,

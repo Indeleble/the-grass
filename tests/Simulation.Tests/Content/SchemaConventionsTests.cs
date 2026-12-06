@@ -12,47 +12,47 @@ public class SchemaConventionsTests
 
     private const string FourViolations = """
         {
-          "x-owner": "necesidades",
+          "x-owner": "needs",
           "properties": {
-            "consumo_m3_dia": { "type": "number", "x-flow": true },
-            "limite_lena_m3": { "type": "integer", "x-class": "world" },
-            "lena_inicial_m3_world": { "type": "integer", "x-class": "natural" },
-            "reserva_world_m3": { "type": "integer", "x-class": "world" }
+            "consumption_m3_day": { "type": "number", "x-flow": true },
+            "limit_firewood_m3": { "type": "integer", "x-class": "world" },
+            "firewood_initial_m3_world": { "type": "integer", "x-class": "natural" },
+            "reserve_world_m3": { "type": "integer", "x-class": "world" }
           }
         }
         """;
 
     private const string Correct = """
         {
-          "x-owner": "necesidades",
+          "x-owner": "needs",
           "properties": {
             "$schema": { "type": "string" },
             "schema_version": { "type": "integer" },
-            "jornada_max_h": { "type": "integer", "x-class": "natural", "x-flow": false },
+            "workday_max_h": { "type": "integer", "x-class": "natural", "x-flow": false },
             // 'world' inside a name is only a suffix when it closes it
-            "paso_mundo_s": { "type": "integer", "x-class": "natural", "x-flow": false },
-            "limite_lena_m3_world": { "type": "number", "x-class": "world" },
-            "plantas_max_world": { "$ref": "#/$defs/recuento" },
-            "nombre": { "type": "string" },
-            "activo": { "type": "boolean" },
-            "unidad": { "enum": ["kg", "l"] },
-            "recursos": { "type": "array", "items": { "$ref": "#/$defs/recurso" } }
+            "world_step_s": { "type": "integer", "x-class": "natural", "x-flow": false },
+            "limit_firewood_m3_world": { "type": "number", "x-class": "world" },
+            "plants_max_world": { "$ref": "#/$defs/count" },
+            "name": { "type": "string" },
+            "active": { "type": "boolean" },
+            "unit": { "enum": ["kg", "l"] },
+            "resources": { "type": "array", "items": { "$ref": "#/$defs/resource" } }
           },
           "$defs": {
-            "recuento": { "type": "integer", "x-class": "world" },
+            "count": { "type": "integer", "x-class": "world" },
             // A recursive definition must not hang the check
-            "recurso": {
+            "resource": {
               "type": "object",
               "properties": {
-                "masa_g": { "type": "integer", "x-class": "natural" },
-                "partes": { "type": "array", "items": { "$ref": "#/$defs/recurso" } },
-                "arbol": { "$ref": "#/$defs/arbol" }
+                "mass_g": { "type": "integer", "x-class": "natural" },
+                "parts": { "type": "array", "items": { "$ref": "#/$defs/resource" } },
+                "tree": { "$ref": "#/$defs/tree" }
               }
             },
-            "arbol": { "type": "array", "items": { "$ref": "#/$defs/arbol" } }
+            "tree": { "type": "array", "items": { "$ref": "#/$defs/tree" } }
           },
-          "if": { "properties": { "jornada_max_h": { "const": 8 } } },
-          "then": { "properties": { "nombre": { "minLength": 1 } } }
+          "if": { "properties": { "workday_max_h": { "const": 8 } } },
+          "then": { "properties": { "name": { "minLength": 1 } } }
         }
         """;
 
@@ -65,10 +65,10 @@ public class SchemaConventionsTests
         Assert.False(report.Passed);
         Assert.Equal(
             [
-                $"a.schema.json:4 [consumo_m3_dia] {NoClass}",
-                "a.schema.json:6 [lena_inicial_m3_world] the name ends in '_world' but 'x-class' is 'natural'",
-                "a.schema.json:5 [limite_lena_m3] 'x-class' is 'world': the name must end in '_world'",
-                "a.schema.json:7 [reserva_world_m3] '_world' goes last, after the unit",
+                $"a.schema.json:4 [consumption_m3_day] {NoClass}",
+                "a.schema.json:6 [firewood_initial_m3_world] the name ends in '_world' but 'x-class' is 'natural'",
+                "a.schema.json:5 [limit_firewood_m3] 'x-class' is 'world': the name must end in '_world'",
+                "a.schema.json:7 [reserve_world_m3] '_world' goes last, after the unit",
             ],
             Texts(report));
     }
@@ -78,7 +78,7 @@ public class SchemaConventionsTests
     [InlineData("\"n_s\": { \"type\": \"integer\" }")]
     [InlineData("\"n_s\": { \"type\": [\"null\", \"number\"] }")]
     [InlineData("\"n_s\": { \"const\": 3 }")]
-    [InlineData("\"n_s\": { \"enum\": [\"nada\", 2] }")]
+    [InlineData("\"n_s\": { \"enum\": [\"nothing\", 2] }")]
     [InlineData("\"n_s\": { \"anyOf\": [{ \"type\": \"null\" }, { \"type\": \"integer\" }] }")]
     [InlineData("\"n_s\": { \"type\": \"array\", \"items\": { \"type\": \"integer\" } }")]
     [InlineData("\"n_s\": { \"type\": \"array\", \"prefixItems\": [{ \"type\": \"integer\" }] }")]
@@ -119,7 +119,7 @@ public class SchemaConventionsTests
     // TD-108: a block outside "$defs" is only reached through "$ref", and what it nests counts too.
     [Theory]
     [InlineData("{ \"properties\": { \"a\": { \"$ref\": \"#/definitions/d\" } }, \"definitions\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } }", "definitions.d.n_s")]
-    [InlineData("{ \"properties\": { \"a\": { \"$ref\": \"#/piezas/uno\" } }, \"piezas\": { \"uno\": { \"items\": { \"$ref\": \"#/piezas/dos\" } }, \"dos\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } }", "piezas.dos.n_s")]
+    [InlineData("{ \"properties\": { \"a\": { \"$ref\": \"#/pieces/one\" } }, \"pieces\": { \"one\": { \"items\": { \"$ref\": \"#/pieces/two\" } }, \"two\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } }", "pieces.two.n_s")]
     [InlineData("{ \"$defs\": { \"d\": { \"$ref\": \"#/definitions/e\" } }, \"definitions\": { \"e\": { \"properties\": { \"n_s\": { \"type\": \"integer\" } } } } }", "definitions.e.n_s")]
     public void Check_NumberInABlockOutsideDefs_IsReported(string schema, string key)
     {
@@ -133,7 +133,7 @@ public class SchemaConventionsTests
     public void Check_RecursiveBlockOutsideDefs_IsWalkedOnce()
     {
         const string Recursive = "{ \"properties\": { \"a\": { \"$ref\": \"#/definitions/d\" }, \"b\": { \"$ref\": \"#/definitions/d\" } }, "
-            + "\"definitions\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\" }, \"hijo\": { \"$ref\": \"#/definitions/d\" } } } } }";
+            + "\"definitions\": { \"d\": { \"properties\": { \"n_s\": { \"type\": \"integer\" }, \"child\": { \"$ref\": \"#/definitions/d\" } } } } }";
 
         var report = Check(Schema("a.schema.json", Recursive));
 
@@ -143,15 +143,15 @@ public class SchemaConventionsTests
     [Fact]
     public void Check_UnknownClass_IsReported()
     {
-        var report = Check(Schema("a.schema.json", "{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-class\": \"otra\" } } }"));
+        var report = Check(Schema("a.schema.json", "{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-class\": \"another\" } } }"));
 
         Assert.Equal(["a.schema.json:1 [n_s] 'x-class' must be 'natural' or 'world'"], Texts(report));
     }
 
     // A reference that cannot be followed would let a number go unchecked.
     [Theory]
-    [InlineData("otro.schema.json#/$defs/d")]
-    [InlineData("#/$defs/ausente")]
+    [InlineData("other.schema.json#/$defs/d")]
+    [InlineData("#/$defs/absent")]
     public void Check_ReferenceThatCannotBeFollowed_IsReported(string reference)
     {
         var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ \"n\": {{ \"$ref\": \"{reference}\" }} }} }}"));
@@ -163,7 +163,7 @@ public class SchemaConventionsTests
     [Fact]
     public void Check_CorrectSchemas_PassesAndTellsHowManyItWalked()
     {
-        var report = Check(Schema("a.schema.json", Correct), Schema("b.schema.json", "{ \"x-owner\": \"trabajo\" }"));
+        var report = Check(Schema("a.schema.json", Correct), Schema("b.schema.json", "{ \"x-owner\": \"work\" }"));
 
         Assert.Empty(Texts(report));
         Assert.True(report.Passed);

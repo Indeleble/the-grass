@@ -12,28 +12,28 @@ namespace TheGrass.Simulation.Tests.Content;
 public sealed class SchemaReferenceTests : IDisposable
 {
     private const string Mod = "mod_a";
-    private const string Resources = "recursos";
-    private const string ResourceData = "recursos/recursos.jsonc";
-    private const string ResourceSchema = "recursos/recursos.schema.json";
-    private const string Time = "tiempo";
-    private const string TimeData = "partida/tiempo.jsonc";
-    private const string TimeSchema = "partida/tiempo.schema.json";
-    private const string Shared = "comun/medidas.schema.json";
-    private const string Other = "comun/otras.schema.json";
-    private const string ToShared = "../comun/medidas.schema.json";
+    private const string Resources = "resources";
+    private const string ResourceData = "resources/resources.jsonc";
+    private const string ResourceSchema = "resources/resources.schema.json";
+    private const string Time = "time";
+    private const string TimeData = "game/time.jsonc";
+    private const string TimeSchema = "game/time.schema.json";
+    private const string Shared = "common/measures.schema.json";
+    private const string Other = "common/others.schema.json";
+    private const string ToShared = "../common/measures.schema.json";
 
     // The line numbers matter: tests assert them.
     private const string SharedDefinitions = """
         {
           "$defs": {
-            "paso": { "type": "integer", "minimum": 1 }
+            "step": { "type": "integer", "minimum": 1 }
           }
         }
         """;
 
     private const string BaseResources = """
-        { "$schema": "recursos.schema.json", "schema_version": 1,
-          "recursos": [ { "id": "agua" } ] }
+        { "$schema": "resources.schema.json", "schema_version": 1,
+          "resources": [ { "id": "water" } ] }
         """;
 
     private const string ResourceItems = """{ "type": "object", "properties": { "id": { "type": "string" } } }""";
@@ -45,7 +45,7 @@ public sealed class SchemaReferenceTests : IDisposable
         Write(ResourceData, BaseResources);
         Write(ResourceSchema, TableSchema(ResourceItems));
         Write(Shared, SharedDefinitions);
-        WriteTime($$"""{ "$ref": "{{ToShared}}#/$defs/paso" }""", "1");
+        WriteTime($$"""{ "$ref": "{{ToShared}}#/$defs/step" }""", "1");
     }
 
     public void Dispose() => _root.Delete(recursive: true);
@@ -83,11 +83,11 @@ public sealed class SchemaReferenceTests : IDisposable
     {
         Write(Shared, """
             { "$defs": {
-              "paso": { "allOf": [ { "$ref": "#/$defs/interno" }, { "$ref": "otras.schema.json#/$defs/positivo" } ] },
-              "interno": { "type": "integer" } } }
+              "step": { "allOf": [ { "$ref": "#/$defs/internal" }, { "$ref": "others.schema.json#/$defs/positive" } ] },
+              "internal": { "type": "integer" } } }
             """);
-        Write(Other, """{ "$defs": { "positivo": { "minimum": 1 } } }""");
-        WriteTime($$"""{ "$ref": "{{ToShared}}#/$defs/paso" }""", value, """ "interno": { "type": "string" } """);
+        Write(Other, """{ "$defs": { "positive": { "minimum": 1 } } }""");
+        WriteTime($$"""{ "$ref": "{{ToShared}}#/$defs/step" }""", value, """ "internal": { "type": "string" } """);
 
         if (fails)
         {
@@ -103,7 +103,7 @@ public sealed class SchemaReferenceTests : IDisposable
     [Fact]
     public void Load_ReferenceThatNamesItsOwnFile_IsFollowed()
     {
-        WriteTime("""{ "$ref": "tiempo.schema.json#/$defs/paso" }""", "1", """ "paso": { "type": "integer" } """);
+        WriteTime("""{ "$ref": "time.schema.json#/$defs/step" }""", "1", """ "step": { "type": "integer" } """);
 
         Assert.Contains(Time, Loader().Load().Tables.Keys);
     }
@@ -115,12 +115,12 @@ public sealed class SchemaReferenceTests : IDisposable
     public void LoadWithMods_EntryOfATableDescribedInAnotherFile_IsValidatedAgainstIt(string size, int rejected)
     {
         Write(Shared, """
-            { "$defs": { "recurso": { "type": "object", "properties": {
-              "id": { "type": "string" }, "talla": { "type": "integer", "minimum": 1 } } } } }
+            { "$defs": { "resource": { "type": "object", "properties": {
+              "id": { "type": "string" }, "size": { "type": "integer", "minimum": 1 } } } } }
             """);
-        Write(ResourceSchema, TableSchema($$"""{ "$ref": "{{ToShared}}#/$defs/recurso" }"""));
+        Write(ResourceSchema, TableSchema($$"""{ "$ref": "{{ToShared}}#/$defs/resource" }"""));
         WriteTime("""{ "type": "integer" }""", "1");
-        var mod = ModThatAdds($$"""{ "id": "mijo", "talla": {{size}} }""");
+        var mod = ModThatAdds($$"""{ "id": "millet", "size": {{size}} }""");
 
         var loaded = Loader(mod).LoadWithMods();
 
@@ -129,22 +129,22 @@ public sealed class SchemaReferenceTests : IDisposable
 
     // CA-RC028-2: guards that already held while no reference between files was followed.
     [Theory]
-    [InlineData("ausente.schema.json#/$defs/paso")]
-    [InlineData("../comun/medidas.schema.json#/$defs/ausente")]
-    [InlineData("../comun/medidas.schema.json#ancla")]
-    [InlineData("../comun/MEDIDAS.schema.json#/$defs/paso")]
-    [InlineData("..\\\\comun\\\\medidas.schema.json#/$defs/paso")]
-    [InlineData("/comun/medidas.schema.json#/$defs/paso")]
-    [InlineData("../../fuera.schema.json#/$defs/paso")]
-    [InlineData("../../data/comun/medidas.schema.json#/$defs/paso")]
-    [InlineData("file:///comun/medidas.schema.json#/$defs/paso")]
-    [InlineData("https://example.invalid/paso.schema.json")]
-    [InlineData("//example.invalid/paso.schema.json")]
-    [InlineData("../comun/a<b.schema.json")]
+    [InlineData("absent.schema.json#/$defs/step")]
+    [InlineData("../common/measures.schema.json#/$defs/absent")]
+    [InlineData("../common/measures.schema.json#ancla")]
+    [InlineData("../common/MEDIDAS.schema.json#/$defs/step")]
+    [InlineData("..\\\\common\\\\measures.schema.json#/$defs/step")]
+    [InlineData("/common/measures.schema.json#/$defs/step")]
+    [InlineData("../../outside.schema.json#/$defs/step")]
+    [InlineData("../../data/common/measures.schema.json#/$defs/step")]
+    [InlineData("file:///common/measures.schema.json#/$defs/step")]
+    [InlineData("https://example.invalid/step.schema.json")]
+    [InlineData("//example.invalid/step.schema.json")]
+    [InlineData("../common/a<b.schema.json")]
     public void Load_ReferenceThatCannotBeFollowed_IsAnErrorOfItsSchema(string reference)
     {
         // Next to the content folder: there to be found by whoever leaves it.
-        File.WriteAllText(Path.Combine(_root.FullName, "fuera.schema.json"), SharedDefinitions);
+        File.WriteAllText(Path.Combine(_root.FullName, "outside.schema.json"), SharedDefinitions);
         WriteTime($$"""{ "$ref": "{{reference}}" }""", "1");
 
         var error = Assert.Single(Failure().Errors);
@@ -158,31 +158,31 @@ public sealed class SchemaReferenceTests : IDisposable
 
     // CA-RC028-2: a broken reference written in the other file is an error of that file, used or not.
     [Theory]
-    [InlineData("ausente.schema.json")]
-    [InlineData("#/$defs/paso_ausente")]
+    [InlineData("absent.schema.json")]
+    [InlineData("#/$defs/step_absent")]
     public void Load_BrokenReferenceInTheOtherFile_IsAnErrorOfThatFile(string reference)
     {
         Write(Shared, $$"""
             { "$defs": {
-              "paso": { "type": "integer" },
-              "sin_uso": { "$ref": "{{reference}}" } } }
+              "step": { "type": "integer" },
+              "sin_use": { "$ref": "{{reference}}" } } }
             """);
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal($"{Shared}:3 $defs.sin_uso", $"{error.File}:{error.Line} {error.Key}");
+        Assert.Equal($"{Shared}:3 $defs.sin_use", $"{error.File}:{error.Line} {error.Key}");
         Assert.Contains(reference, error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC028-2: back to the schema of the data, and between two other files.
     [Theory]
-    [InlineData("../partida/tiempo.schema.json#/$defs/local", Shared)]
-    [InlineData("otras.schema.json#/$defs/vuelta", Other)]
+    [InlineData("../game/time.schema.json#/$defs/local", Shared)]
+    [InlineData("others.schema.json#/$defs/lap", Other)]
     public void Load_CycleBetweenFiles_IsAnErrorOfTheFileThatClosesIt(string next, string closing)
     {
-        Write(Shared, $$"""{ "$defs": { "paso": { "type": "integer" }, "sigue": { "$ref": "{{next}}" } } }""");
-        Write(Other, """{ "$defs": { "vuelta": { "$ref": "medidas.schema.json#/$defs/paso" } } }""");
-        WriteTime($$"""{ "$ref": "{{ToShared}}#/$defs/paso" }""", "1", """ "local": { "type": "integer" } """);
+        Write(Shared, $$"""{ "$defs": { "step": { "type": "integer" }, "follows": { "$ref": "{{next}}" } } }""");
+        Write(Other, """{ "$defs": { "lap": { "$ref": "measures.schema.json#/$defs/step" } } }""");
+        WriteTime($$"""{ "$ref": "{{ToShared}}#/$defs/step" }""", "1", """ "local": { "type": "integer" } """);
 
         var error = Assert.Single(Failure().Errors);
 
@@ -209,8 +209,8 @@ public sealed class SchemaReferenceTests : IDisposable
     // CA-RC028-2: the other file cannot be read as a schema.
     [Theory]
     [InlineData("{")]
-    [InlineData("""{ "$defs": { "paso": { "type": 5 } } }""")]
-    [InlineData("""{ "$defs": { "paso": { "patternProperties": { "(": {} } } } }""")]
+    [InlineData("""{ "$defs": { "step": { "type": 5 } } }""")]
+    [InlineData("""{ "$defs": { "step": { "patternProperties": { "(": {} } } } }""")]
     public void Load_OtherFileThatIsNoSchema_IsAnErrorOfThatFile(string text)
     {
         Write(Shared, text);
@@ -222,7 +222,7 @@ public sealed class SchemaReferenceTests : IDisposable
     [Fact]
     public void Load_ReferenceToAnotherFileUnderItsOwnId_IsAnError()
     {
-        WriteTime($$"""{ "$id": "https://example.invalid/x", "$ref": "{{ToShared}}#/$defs/paso" }""", "1");
+        WriteTime($$"""{ "$id": "https://example.invalid/x", "$ref": "{{ToShared}}#/$defs/step" }""", "1");
 
         var error = Assert.Single(Failure().Errors);
 
@@ -234,8 +234,8 @@ public sealed class SchemaReferenceTests : IDisposable
     [Fact]
     public void Load_ReferenceThroughAListOfAnotherFile_IsAnErrorOfItsSchema()
     {
-        const string Reference = ToShared + "#/$defs/paso/allOf/0";
-        Write(Shared, """{ "$defs": { "paso": { "allOf": [ { "type": "integer" } ] } } }""");
+        const string Reference = ToShared + "#/$defs/step/allOf/0";
+        Write(Shared, """{ "$defs": { "step": { "allOf": [ { "type": "integer" } ] } } }""");
         WriteTime($$"""{ "$ref": "{{Reference}}" }""", "1");
 
         var error = Assert.Single(Failure().Errors);
@@ -248,11 +248,11 @@ public sealed class SchemaReferenceTests : IDisposable
     [Fact]
     public void Load_InvalidPatternInTheOtherFile_DoesNotBlameAnotherKeyword()
     {
-        Write(Shared, """{ "$defs": { "paso": { "pattern": "(" } } }""");
+        Write(Shared, """{ "$defs": { "step": { "pattern": "(" } } }""");
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal((Shared, "$defs.paso"), (error.File, error.Key));
+        Assert.Equal((Shared, "$defs.step"), (error.File, error.Key));
         Assert.Equal("invalid expression in the schema (()", error.Reason);
     }
 
@@ -260,17 +260,17 @@ public sealed class SchemaReferenceTests : IDisposable
     [Fact]
     public void Load_ListRuleUnderAConditionInAnotherFile_IsAnErrorOfThatFile()
     {
-        Write(Shared, """{ "$defs": { "regla": { "anyOf": [ { "properties": { "recursos": { "maxItems": 5 } } } ] } } }""");
+        Write(Shared, """{ "$defs": { "rule": { "anyOf": [ { "properties": { "resources": { "maxItems": 5 } } } ] } } }""");
         Write(ResourceSchema, $$"""
-            { "type": "object", "allOf": [ { "$ref": "{{ToShared}}#/$defs/regla" } ], "properties": {
+            { "type": "object", "allOf": [ { "$ref": "{{ToShared}}#/$defs/rule" } ], "properties": {
               "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
-              "recursos": { "type": "array", "items": {{ResourceItems}} } } }
+              "resources": { "type": "array", "items": {{ResourceItems}} } } }
             """);
         WriteTime("""{ "type": "integer" }""", "1");
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal((Shared, "$defs.regla.anyOf"), (error.File, error.Key));
+        Assert.Equal((Shared, "$defs.rule.anyOf"), (error.File, error.Key));
         Assert.Null(error.Line);
     }
 
@@ -278,8 +278,8 @@ public sealed class SchemaReferenceTests : IDisposable
     [Fact]
     public void Load_CitationOfAnAbsentEntryDescribedInAnotherFile_IsAnError()
     {
-        Write(Shared, """{ "$defs": { "recurso": { "type": "string", "x-ref": "recursos" } } }""");
-        WriteTime($$"""{ "$ref": "{{ToShared}}#/$defs/recurso" }""", "\"trigo\"");
+        Write(Shared, """{ "$defs": { "resource": { "type": "string", "x-ref": "resources" } } }""");
+        WriteTime($$"""{ "$ref": "{{ToShared}}#/$defs/resource" }""", "\"wheat\"");
 
         Assert.Equal([$"{TimeData}:2 extra"], Places(Failure()));
     }
@@ -290,13 +290,13 @@ public sealed class SchemaReferenceTests : IDisposable
     {
         Write(Shared, """
             { "$defs": {
-              "paso": { "type": "integer" },
-              "cita": { "type": "string", "x-ref": "ausentes" } } }
+              "step": { "type": "integer" },
+              "cite": { "type": "string", "x-ref": "absent" } } }
             """);
         Write(ResourceSchema, TableSchema(
-            $$"""{ "type": "object", "properties": { "talla": { "$ref": "{{ToShared}}#/$defs/paso" } } }"""));
+            $$"""{ "type": "object", "properties": { "size": { "$ref": "{{ToShared}}#/$defs/step" } } }"""));
 
-        Assert.Equal([$"{Shared}:3 $defs.cita"], Places(Failure()));
+        Assert.Equal([$"{Shared}:3 $defs.cite"], Places(Failure()));
     }
 
     // CA-RC028-3: "x-class"; a field takes the class of the definition it brings from another file.
@@ -308,8 +308,8 @@ public sealed class SchemaReferenceTests : IDisposable
     {
         var report = SchemaConventions.Check(
         [
-            Schema("a.schema.json", """{ "properties": { "n_s": { "$ref": "comun.schema.json#/$defs/n" } } }"""),
-            Schema("comun.schema.json", $$"""{ "$defs": { "n": {{definition}} } }"""),
+            Schema("a.schema.json", """{ "properties": { "n_s": { "$ref": "common.schema.json#/$defs/n" } } }"""),
+            Schema("common.schema.json", $$"""{ "$defs": { "n": {{definition}} } }"""),
         ]);
 
         Assert.Equal(expected is null ? [] : [expected], Places(report));
@@ -321,15 +321,15 @@ public sealed class SchemaReferenceTests : IDisposable
     {
         var report = SchemaConventions.Check(
         [
-            Schema("a.schema.json", """{ "properties": { "b": { "$ref": "comun.schema.json#/$defs/bloque" } } }"""),
-            Schema("comun.schema.json", """
+            Schema("a.schema.json", """{ "properties": { "b": { "$ref": "common.schema.json#/$defs/block" } } }"""),
+            Schema("common.schema.json", """
                 { "$defs": {
-                  "bloque": { "type": "object", "properties": {
+                  "block": { "type": "object", "properties": {
                     "n_s": { "type": "integer" } } } } }
                 """),
         ]);
 
-        Assert.Equal(["comun.schema.json:3 $defs.bloque.n_s"], Places(report));
+        Assert.Equal(["common.schema.json:3 $defs.block.n_s"], Places(report));
     }
 
     // CA-RC028-3: the header of a data schema stays a header when another file brings it in.
@@ -338,10 +338,10 @@ public sealed class SchemaReferenceTests : IDisposable
     {
         var report = SchemaConventions.Check(
         [
-            Schema("a.schema.json", """{ "properties": { "t": { "$ref": "b.schema.json#/$defs/texto" } } }"""),
+            Schema("a.schema.json", """{ "properties": { "t": { "$ref": "b.schema.json#/$defs/text" } } }"""),
             Schema("b.schema.json", """
                 { "properties": { "schema_version": { "type": "integer" } },
-                  "$defs": { "texto": { "type": "string" } } }
+                  "$defs": { "text": { "type": "string" } } }
                 """),
         ]);
 
@@ -369,15 +369,15 @@ public sealed class SchemaReferenceTests : IDisposable
 
     // CA-RC028-3: "x-cites" brought from another file.
     [Theory]
-    [InlineData("a.paso", 0)]
-    [InlineData("a.ausente", 1)]
+    [InlineData("a.step", 0)]
+    [InlineData("a.absent", 1)]
     public void CheckOwnership_CitationDescribedInAnotherFile_IsVerified(string cited, int errors)
     {
         var schema = Schema("a.schema.json", """
-            { "x-owner": "a", "properties": { "paso": { }, "k": { "$ref": "comun.schema.json#/$defs/cita" } } }
+            { "x-owner": "a", "properties": { "step": { }, "k": { "$ref": "common.schema.json#/$defs/cite" } } }
             """);
-        var shared = Schema("comun.schema.json", """
-            { "x-owner": "comun", "$defs": { "cita": { "type": "string", "x-cites": true } } }
+        var shared = Schema("common.schema.json", """
+            { "x-owner": "common", "$defs": { "cite": { "type": "string", "x-cites": true } } }
             """);
         var data = new DataFile(Schema("a.jsonc", $$"""{ "k": "{{cited}}" }"""), schema);
 
@@ -394,31 +394,31 @@ public sealed class SchemaReferenceTests : IDisposable
         var report = ParameterOwnership.Check(
         [
             Schema("a.schema.json", """
-                { "x-owner": "a", "properties": { "k": { "$ref": "comun.schema.json#/$defs/cita" } } }
+                { "x-owner": "a", "properties": { "k": { "$ref": "common.schema.json#/$defs/cite" } } }
                 """),
-            Schema("comun.schema.json", """
-                { "x-owner": "comun",
-                  "$defs": { "cita": { "type": "integer", "x-cites": true } } }
+            Schema("common.schema.json", """
+                { "x-owner": "common",
+                  "$defs": { "cite": { "type": "integer", "x-cites": true } } }
                 """),
         ], []);
 
-        Assert.Equal(["comun.schema.json:2 $defs.cita"], Places(report));
+        Assert.Equal(["common.schema.json:2 $defs.cite"], Places(report));
     }
 
     // CA-RC028-3: the owner; two systems that bring in the same parameter both declare it.
     [Fact]
     public void CheckOwnership_ParameterBroughtInByTwoSystems_IsRepeated()
     {
-        const string Brings = """ "allOf": [ { "$ref": "comun.schema.json#/$defs/campos" } ] }""";
+        const string Brings = """ "allOf": [ { "$ref": "common.schema.json#/$defs/fields" } ] }""";
         var report = ParameterOwnership.Check(
         [
             Schema("a.schema.json", """{ "x-owner": "a",""" + Brings),
             Schema("b.schema.json", """{ "x-owner": "b",""" + Brings),
-            Schema("comun.schema.json", """{ "x-owner": "comun", "$defs": { "campos": { "properties": { "paso_s": { } } } } }"""),
+            Schema("common.schema.json", """{ "x-owner": "common", "$defs": { "fields": { "properties": { "step_s": { } } } } }"""),
         ], []);
 
         var error = Assert.Single(report.Errors);
-        Assert.Equal(("b.schema.json", "paso_s"), (error.File, error.Key));
+        Assert.Equal(("b.schema.json", "step_s"), (error.File, error.Key));
         Assert.Contains("a.schema.json", error.Reason, StringComparison.Ordinal);
     }
 
@@ -444,7 +444,7 @@ public sealed class SchemaReferenceTests : IDisposable
         $$"""
         { "type": "object", "properties": {
           "$schema": { "type": "string" }, "schema_version": { "type": "integer" },
-          "recursos": { "type": "array", "items": {{items}} } } }
+          "resources": { "type": "array", "items": {{items}} } } }
         """;
 
     private void WriteTime(string extraSchema, string extraValue, string definitions = "")
@@ -458,7 +458,7 @@ public sealed class SchemaReferenceTests : IDisposable
     }
 
     private void WriteData(string extraValue) => Write(TimeData, $$"""
-        { "$schema": "tiempo.schema.json", "schema_version": 1,
+        { "$schema": "time.schema.json", "schema_version": 1,
           "extra": {{extraValue}} }
         """);
 

@@ -8,7 +8,7 @@ namespace TheGrass.Simulation.Tests.Commands;
 
 public class CommandTypeRegistryTests
 {
-    private const string TransferId = "recursos.traspaso";
+    private const string TransferId = "resources.transfer";
     private const long MaxAmount = 1_000;
 
     [Fact]
@@ -60,10 +60,10 @@ public class CommandTypeRegistryTests
         var registry = RegistryWithTransfer();
 
         var error = Assert.Throws<InvalidOperationException>(
-            () => registry.Register<FakeTransfer, FakeOwner>(Declaration("recursos.otro"), Accept));
+            () => registry.Register<FakeTransfer, FakeOwner>(Declaration("resources.other"), Accept));
 
-        Assert.Contains("'recursos.otro'", error.Message, StringComparison.Ordinal);
-        Assert.Throws<KeyNotFoundException>(() => registry.Get("recursos.otro"));
+        Assert.Contains("'resources.other'", error.Message, StringComparison.Ordinal);
+        Assert.Throws<KeyNotFoundException>(() => registry.Get("resources.other"));
     }
 
     [Fact]
@@ -73,10 +73,10 @@ public class CommandTypeRegistryTests
         registry.Close();
 
         var error = Assert.Throws<InvalidOperationException>(
-            () => registry.Register<FakeOther, FakeOwner>(Declaration("recursos.otro"), AcceptOther));
+            () => registry.Register<FakeOther, FakeOwner>(Declaration("resources.other"), AcceptOther));
 
-        Assert.Contains("'recursos.otro'", error.Message, StringComparison.Ordinal);
-        Assert.Throws<KeyNotFoundException>(() => registry.Get("recursos.otro"));
+        Assert.Contains("'resources.other'", error.Message, StringComparison.Ordinal);
+        Assert.Throws<KeyNotFoundException>(() => registry.Get("resources.other"));
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public class CommandTypeRegistryTests
 
     [Theory]
     [InlineData(TransferId)]
-    [InlineData("suelo.aplicar_enmienda")]
+    [InlineData("soil.apply_amendment")]
     [InlineData("a1._2")]
     public void Register_WellFormedTextId_IsAccepted(string textId)
     {
@@ -150,20 +150,20 @@ public class CommandTypeRegistryTests
     // '/', ':', '`' and '{' sit right next to the allowed ranges.
     [Theory]
     [InlineData("")]
-    [InlineData("Recursos.traspaso")]
-    [InlineData("recursos")]
-    [InlineData("recursos.tras paso")]
-    [InlineData("recursos.añadir")]
-    [InlineData(".traspaso")]
-    [InlineData("recursos.")]
-    [InlineData("recursos.traspaso.otro")]
-    [InlineData("recursos.traspaso\n")]
-    [InlineData("recursos.tras-paso")]
-    [InlineData("recursos.a/")]
-    [InlineData("recursos.a:")]
-    [InlineData("recursos.a`")]
-    [InlineData("recursos.a{")]
-    [InlineData("recursos.a٣")]
+    [InlineData("Resources.transfer")]
+    [InlineData("resources")]
+    [InlineData("resources.after step")]
+    [InlineData("resources.añadir")]
+    [InlineData(".transfer")]
+    [InlineData("resources.")]
+    [InlineData("resources.transfer.other")]
+    [InlineData("resources.transfer\n")]
+    [InlineData("resources.after-step")]
+    [InlineData("resources.a/")]
+    [InlineData("resources.a:")]
+    [InlineData("resources.a`")]
+    [InlineData("resources.a{")]
+    [InlineData("resources.a٣")]
     public void Register_MalformedTextId_FailsNamingIt(string textId)
     {
         var registry = new CommandTypeRegistry();
@@ -214,8 +214,8 @@ public class CommandTypeRegistryTests
     private static CommandTypeRegistry RegistryWithTransfer()
     {
         var content = new ContentTable<string>(
-            [new ContentEntry<string>("agua", "agua", "base"), new ContentEntry<string>("lena", "lena", "base")]);
-        int[] knownIds = [content.IdOf("agua"), content.IdOf("lena")];
+            [new ContentEntry<string>("water", "water", "base"), new ContentEntry<string>("firewood", "firewood", "base")]);
+        int[] knownIds = [content.IdOf("water"), content.IdOf("firewood")];
         var registry = new CommandTypeRegistry();
 
         // The check closes over loaded content only: it has no way to reach any state.

@@ -19,10 +19,10 @@ public class LayerComposerTests
         var entries = Compose(Base(), AddsReplacesAndPatches());
 
         Assert.Equal(["w", "x", "y", "z"], entries.Select(entry => entry.TextId));
-        AssertEntry("""{ "id": "w", "masa_g": 1 }""", entries, "w");
-        AssertEntry("""{ "id": "x", "masa_g": 40 }""", entries, "x");
-        AssertEntry("""{ "id": "y", "masa_g": 20 }""", entries, "y");
-        AssertEntry("""{ "id": "z", "masa_g": 30, "potable": true }""", entries, "z");
+        AssertEntry("""{ "id": "w", "mass_g": 1 }""", entries, "w");
+        AssertEntry("""{ "id": "x", "mass_g": 40 }""", entries, "x");
+        AssertEntry("""{ "id": "y", "mass_g": 20 }""", entries, "y");
+        AssertEntry("""{ "id": "z", "mass_g": 30, "potable": true }""", entries, "z");
     }
 
     // CA-RC008-1
@@ -44,20 +44,20 @@ public class LayerComposerTests
     public void TryCompose_PatchWithAList_ReplacesTheWholeList()
     {
         var entries = Compose(
-            Layer(BaseOrigin, Add("""{ "id": "z", "etiquetas": ["madera", "seca"] }""")),
-            Layer(ModOrigin, Patch("""{ "id": "z", "etiquetas": ["verde"] }""")));
+            Layer(BaseOrigin, Add("""{ "id": "z", "tags": ["wood", "dry"] }""")),
+            Layer(ModOrigin, Patch("""{ "id": "z", "tags": ["green"] }""")));
 
-        AssertEntry("""{ "id": "z", "etiquetas": ["verde"] }""", entries, "z");
+        AssertEntry("""{ "id": "z", "tags": ["green"] }""", entries, "z");
     }
 
     // CA-RC008-2
     [Theory]
-    [InlineData("""{ "id": "z", "potable": null }""", """{ "id": "z", "masa_g": 3 }""")]
-    [InlineData("""{ "id": "z", "color": null }""", """{ "id": "z", "masa_g": 3, "potable": true }""")]
+    [InlineData("""{ "id": "z", "potable": null }""", """{ "id": "z", "mass_g": 3 }""")]
+    [InlineData("""{ "id": "z", "color": null }""", """{ "id": "z", "mass_g": 3, "potable": true }""")]
     public void TryCompose_PatchWithNull_RemovesTheKeyIfItIsThere(string patch, string expected)
     {
         var entries = Compose(
-            Layer(BaseOrigin, Add("""{ "id": "z", "masa_g": 3, "potable": true }""")),
+            Layer(BaseOrigin, Add("""{ "id": "z", "mass_g": 3, "potable": true }""")),
             Layer(ModOrigin, Patch(patch)));
 
         AssertEntry(expected, entries, "z");
@@ -66,18 +66,18 @@ public class LayerComposerTests
     // CA-RC008-2: RFC 7396 merges objects at any depth.
     [Theory]
     [InlineData(
-        """{ "id": "z", "uso": { "calor": 2, "humo": null } }""",
-        """{ "id": "z", "uso": { "calor": 2, "luz": 5 } }""")]
+        """{ "id": "z", "use": { "heat": 2, "smoke": null } }""",
+        """{ "id": "z", "use": { "heat": 2, "light": 5 } }""")]
     [InlineData(
-        """{ "id": "z", "uso": 7 }""",
-        """{ "id": "z", "uso": 7 }""")]
+        """{ "id": "z", "use": 7 }""",
+        """{ "id": "z", "use": 7 }""")]
     [InlineData(
-        """{ "id": "z", "nuevo": { "a": 1, "b": null } }""",
-        """{ "id": "z", "uso": { "calor": 1, "humo": 9, "luz": 5 }, "nuevo": { "a": 1 } }""")]
+        """{ "id": "z", "new": { "a": 1, "b": null } }""",
+        """{ "id": "z", "use": { "heat": 1, "smoke": 9, "light": 5 }, "new": { "a": 1 } }""")]
     public void TryCompose_PatchWithAnObject_MergesItKeyByKey(string patch, string expected)
     {
         var entries = Compose(
-            Layer(BaseOrigin, Add("""{ "id": "z", "uso": { "calor": 1, "humo": 9, "luz": 5 } }""")),
+            Layer(BaseOrigin, Add("""{ "id": "z", "use": { "heat": 1, "smoke": 9, "light": 5 } }""")),
             Layer(ModOrigin, Patch(patch)));
 
         AssertEntry(expected, entries, "z");
@@ -88,10 +88,10 @@ public class LayerComposerTests
     public void TryCompose_Replace_KeepsNothingOfTheOldEntry()
     {
         var entries = Compose(
-            Layer(BaseOrigin, Add("""{ "id": "y", "masa_g": 2, "potable": true }""")),
-            Layer(ModOrigin, Replace("""{ "id": "y", "masa_g": 20 }""")));
+            Layer(BaseOrigin, Add("""{ "id": "y", "mass_g": 2, "potable": true }""")),
+            Layer(ModOrigin, Replace("""{ "id": "y", "mass_g": 20 }""")));
 
-        AssertEntry("""{ "id": "y", "masa_g": 20 }""", entries, "y");
+        AssertEntry("""{ "id": "y", "mass_g": 20 }""", entries, "y");
     }
 
     // RFC 7396: a list is a value, so what it holds is taken as written.
@@ -99,10 +99,10 @@ public class LayerComposerTests
     public void TryCompose_PatchWithANullInsideAList_KeepsIt()
     {
         var entries = Compose(
-            Layer(BaseOrigin, Add("""{ "id": "z", "etiquetas": ["madera"] }""")),
-            Layer(ModOrigin, Patch("""{ "id": "z", "etiquetas": ["verde", null] }""")));
+            Layer(BaseOrigin, Add("""{ "id": "z", "tags": ["wood"] }""")),
+            Layer(ModOrigin, Patch("""{ "id": "z", "tags": ["green", null] }""")));
 
-        AssertEntry("""{ "id": "z", "etiquetas": ["verde", null] }""", entries, "z");
+        AssertEntry("""{ "id": "z", "tags": ["green", null] }""", entries, "z");
     }
 
     // Only a patch gives null a meaning of its own.
@@ -111,7 +111,7 @@ public class LayerComposerTests
     [InlineData(LayerOperation.Replace, "z")]
     public void TryCompose_NullInAnAddOrAReplace_KeepsTheKey(LayerOperation operation, string id)
     {
-        var entry = $$"""{ "id": "{{id}}", "masa_g": null }""";
+        var entry = $$"""{ "id": "{{id}}", "mass_g": null }""";
 
         var entries = Compose(Base(), Layer(ModOrigin, Change(operation, entry)));
 
@@ -124,11 +124,11 @@ public class LayerComposerTests
     {
         var entries = Compose(Layer(
             ModOrigin,
-            Add("""{ "id": "x", "masa_g": 1, "potable": true }"""),
-            Patch("""{ "id": "x", "masa_g": 2 }"""),
-            Patch("""{ "id": "x", "masa_g": 3 }""")));
+            Add("""{ "id": "x", "mass_g": 1, "potable": true }"""),
+            Patch("""{ "id": "x", "mass_g": 2 }"""),
+            Patch("""{ "id": "x", "mass_g": 3 }""")));
 
-        AssertEntry("""{ "id": "x", "masa_g": 3, "potable": true }""", entries, "x");
+        AssertEntry("""{ "id": "x", "mass_g": 3, "potable": true }""", entries, "x");
     }
 
     // The other way round, the patch has nothing to patch yet.
@@ -144,12 +144,12 @@ public class LayerComposerTests
     // CA-RC008-3
     [Theory]
     [InlineData(LayerOperation.Add, "w", "add")]
-    [InlineData(LayerOperation.Replace, "ausente", "replace")]
-    [InlineData(LayerOperation.Patch, "ausente", "patch")]
+    [InlineData(LayerOperation.Replace, "absent", "replace")]
+    [InlineData(LayerOperation.Patch, "absent", "patch")]
     public void TryCompose_OperationThatDoesNotFitTheId_FailsNamingTheIdAndTheLayer(
         LayerOperation operation, string id, string operationName)
     {
-        var change = Change(operation, $$"""{ "id": "{{id}}", "masa_g": 5 }""");
+        var change = Change(operation, $$"""{ "id": "{{id}}", "mass_g": 5 }""");
 
         var error = Assert.Single(Errors(Base(), Layer(ModOrigin, change)));
 
@@ -167,20 +167,20 @@ public class LayerComposerTests
         var composed = LayerComposer.TryCompose(
             [
                 Base(),
-                Layer(ModOrigin, Add("""{ "id": "w" }"""), Patch("""{ "id": "ausente" }""")),
-                Layer("mod_b", Replace("""{ "id": "otro" }""")),
+                Layer(ModOrigin, Add("""{ "id": "w" }"""), Patch("""{ "id": "absent" }""")),
+                Layer("mod_b", Replace("""{ "id": "other" }""")),
             ],
             out var entries,
             out var errors);
 
         Assert.False(composed);
         Assert.Empty(entries);
-        Assert.Equal(["mod_a w", "mod_a ausente", "mod_b otro"], errors.Select(error => $"{error.File} {error.Key}"));
+        Assert.Equal(["mod_a w", "mod_a absent", "mod_b other"], errors.Select(error => $"{error.File} {error.Key}"));
     }
 
     // CA-RC008-3: without a text 'id' there is no target to name.
     [Theory]
-    [InlineData("""{ "masa_g": 5 }""")]
+    [InlineData("""{ "mass_g": 5 }""")]
     [InlineData("""{ "id": null }""")]
     [InlineData("""{ "id": 5 }""")]
     [InlineData("""{ "id": "" }""")]
@@ -201,10 +201,10 @@ public class LayerComposerTests
     {
         var entries = Compose(
             Base(),
-            Layer(first, Patch($$"""{ "id": "z", "masa_g": {{firstMass}} }""")),
-            Layer(last, Patch($$"""{ "id": "z", "masa_g": {{lastMass}} }""")));
+            Layer(first, Patch($$"""{ "id": "z", "mass_g": {{firstMass}} }""")),
+            Layer(last, Patch($$"""{ "id": "z", "mass_g": {{lastMass}} }""")));
 
-        Assert.Equal(lastMass, (int)Find(entries, "z").Value["masa_g"]!);
+        Assert.Equal(lastMass, (int)Find(entries, "z").Value["mass_g"]!);
         Assert.Equal(last, Find(entries, "z").Origin);
     }
 
@@ -233,15 +233,15 @@ public class LayerComposerTests
 
     private static ContentLayer Base() => Layer(
         BaseOrigin,
-        Add("""{ "id": "w", "masa_g": 1 }"""),
-        Add("""{ "id": "y", "masa_g": 2, "potable": false }"""),
-        Add("""{ "id": "z", "masa_g": 3, "potable": true }"""));
+        Add("""{ "id": "w", "mass_g": 1 }"""),
+        Add("""{ "id": "y", "mass_g": 2, "potable": false }"""),
+        Add("""{ "id": "z", "mass_g": 3, "potable": true }"""));
 
     private static ContentLayer AddsReplacesAndPatches() => Layer(
         ModOrigin,
-        Add("""{ "id": "x", "masa_g": 40 }"""),
-        Replace("""{ "id": "y", "masa_g": 20 }"""),
-        Patch("""{ "id": "z", "masa_g": 30 }"""));
+        Add("""{ "id": "x", "mass_g": 40 }"""),
+        Replace("""{ "id": "y", "mass_g": 20 }"""),
+        Patch("""{ "id": "z", "mass_g": 30 }"""));
 
     private static ContentLayer Layer(string origin, params ContentChange[] changes) => new(origin, changes);
 

@@ -12,14 +12,14 @@ public class ResourceDefinitionTests
 {
     private static readonly Mass OneKilogram = new(1_000);
 
-    private static readonly string[] UnsortedIds = ["tierra", "lena", "piedra"];
+    private static readonly string[] UnsortedIds = ["earth", "firewood", "stone"];
 
     [Fact]
     public void Create_UnknownUnit_IsRejectedNamingTheResourceAndTheField()
     {
-        var error = Assert.Throws<FormatException>(() => ResourceDefinition.Create("piedra", "toneladas", OneKilogram));
+        var error = Assert.Throws<FormatException>(() => ResourceDefinition.Create("stone", "tons", OneKilogram));
 
-        Assert.Contains("piedra", error.Message, StringComparison.Ordinal);
+        Assert.Contains("stone", error.Message, StringComparison.Ordinal);
         Assert.Contains("field 'unit'", error.Message, StringComparison.Ordinal);
     }
 
@@ -28,16 +28,16 @@ public class ResourceDefinitionTests
     [InlineData(-1_000L)]
     public void Create_MassPerUnitNotPositive_IsRejectedNamingTheResourceAndTheField(long grams)
     {
-        var error = Assert.Throws<ArgumentException>(() => ResourceDefinition.Create("piedra", "m3", new Mass(grams)));
+        var error = Assert.Throws<ArgumentException>(() => ResourceDefinition.Create("stone", "m3", new Mass(grams)));
 
-        Assert.Contains("piedra", error.Message, StringComparison.Ordinal);
+        Assert.Contains("stone", error.Message, StringComparison.Ordinal);
         Assert.Contains("field 'mass_per_unit_kg'", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Create_MassPerUnitOfOneGram_IsAccepted()
     {
-        var resource = ResourceDefinition.Create("piedra", "m3", new Mass(1));
+        var resource = ResourceDefinition.Create("stone", "m3", new Mass(1));
 
         Assert.Equal(new Mass(1), resource.MassPerUnit);
         Assert.Equal(ResourceUnit.CubicMetre, resource.Unit);
@@ -49,16 +49,16 @@ public class ResourceDefinitionTests
     [InlineData(2_000L)]
     public void Create_KilogramResourceWithAnotherMass_IsRejectedNamingTheResourceAndTheField(long grams)
     {
-        var error = Assert.Throws<ArgumentException>(() => ResourceDefinition.Create("comida", "kg", new Mass(grams)));
+        var error = Assert.Throws<ArgumentException>(() => ResourceDefinition.Create("food", "kg", new Mass(grams)));
 
-        Assert.Contains("comida", error.Message, StringComparison.Ordinal);
+        Assert.Contains("food", error.Message, StringComparison.Ordinal);
         Assert.Contains("field 'mass_per_unit_kg'", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Create_KilogramResourceWithMassOne_IsAccepted()
     {
-        var resource = ResourceDefinition.Create("comida", "kg", OneKilogram);
+        var resource = ResourceDefinition.Create("food", "kg", OneKilogram);
 
         Assert.Equal(ResourceUnit.Kilogram, resource.Unit);
     }
@@ -87,7 +87,7 @@ public class ResourceDefinitionTests
     [InlineData("m³")]
     [InlineData(" kg")]
     [InlineData("")]
-    [InlineData("fanega")]
+    [InlineData("bushel")]
     public void Parse_AnyOtherText_IsAFormatError(string text)
     {
         Assert.Throws<FormatException>(() => ResourceUnits.Parse(text));
@@ -144,7 +144,7 @@ public class ResourceDefinitionTests
     [InlineData("m3", 600_000L, 0L, 0L)]
     public void MassOf_WholeGrams_HasNoRemainder(string unit, long gramsPerUnit, long quantity, long grams)
     {
-        var resource = ResourceDefinition.Create("recurso", unit, new Mass(gramsPerUnit));
+        var resource = ResourceDefinition.Create("resource", unit, new Mass(gramsPerUnit));
 
         var mass = ResourceMass.Of(resource, quantity);
 
@@ -155,7 +155,7 @@ public class ResourceDefinitionTests
     public void MassOf_FractionOfAGram_IsDeclaredAsRemainder()
     {
         // 3 cm3 at 600.001 kg/m3 weigh 3 * 600001 / 1000000 = 1.800003 g.
-        var resource = ResourceDefinition.Create("madera", "m3", new Mass(600_001));
+        var resource = ResourceDefinition.Create("wood", "m3", new Mass(600_001));
 
         var mass = ResourceMass.Of(resource, 3);
 
@@ -165,7 +165,7 @@ public class ResourceDefinitionTests
     [Fact]
     public void MassOf_ProductBeyondLongWithAResultThatFits_IsExact()
     {
-        var resource = ResourceDefinition.Create("piedra", "m3", new Mass(2_600_000));
+        var resource = ResourceDefinition.Create("stone", "m3", new Mass(2_600_000));
 
         var mass = ResourceMass.Of(resource, 1_000_000_000_000_000);
 
@@ -175,7 +175,7 @@ public class ResourceDefinitionTests
     [Fact]
     public void MassOf_ResultBeyondLong_Overflows()
     {
-        var resource = ResourceDefinition.Create("piedra", "piece", new Mass(2));
+        var resource = ResourceDefinition.Create("stone", "piece", new Mass(2));
 
         Assert.Throws<OverflowException>(() => ResourceMass.Of(resource, long.MaxValue));
     }
@@ -183,7 +183,7 @@ public class ResourceDefinitionTests
     [Fact]
     public void MassOf_NegativeQuantity_IsRejected()
     {
-        var resource = ResourceDefinition.Create("piedra", "m3", OneKilogram);
+        var resource = ResourceDefinition.Create("stone", "m3", OneKilogram);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => ResourceMass.Of(resource, -1));
     }
@@ -194,18 +194,18 @@ public class ResourceDefinitionTests
         var forward = TableOf(Entries());
         var backward = TableOf(Entries().Reverse());
 
-        Assert.Equal("lena", backward.TextIdOf(0));
-        Assert.Equal("piedra", backward.TextIdOf(1));
-        Assert.Equal("tierra", backward.TextIdOf(2));
-        Assert.Equal(forward.IdOf("tierra"), backward.IdOf("tierra"));
+        Assert.Equal("earth", backward.TextIdOf(0));
+        Assert.Equal("firewood", backward.TextIdOf(1));
+        Assert.Equal("stone", backward.TextIdOf(2));
+        Assert.Equal(forward.IdOf("earth"), backward.IdOf("earth"));
         Assert.Equal(HashOf(forward), HashOf(backward));
     }
 
     [Fact]
     public void Hash_TagsAndAttributesDeclaredInAnotherOrder_IsTheSame()
     {
-        var one = Soil(["relleno", "construccion"], [Substrate("limo", "arcilla"), Ph(9)]);
-        var other = Soil(["construccion", "relleno"], [Ph(9), Substrate("arcilla", "limo")]);
+        var one = Soil(["fill", "construction"], [Substrate("silt", "clay"), Ph(9)]);
+        var other = Soil(["construction", "fill"], [Ph(9), Substrate("clay", "silt")]);
 
         Assert.Equal(HashOf(one), HashOf(other));
     }
@@ -215,17 +215,17 @@ public class ResourceDefinitionTests
     {
         ResourceDefinition[] variants =
         [
-            Soil(["relleno"], [Substrate("limo"), Ph(9)]),
-            Soil(["construccion"], [Substrate("limo"), Ph(9)]),
-            Soil(["relleno"], [Substrate("arcilla"), Ph(9)]),
-            Soil(["relleno"], [Substrate("limo"), Ph(8)]),
-            Soil(["relleno"], [Substrate("limo")]),
-            Soil(["relleno"], [Substrate("limo"), new ContinuousAttributeDefinition("ph", 4, 9)]),
-            Soil(["relleno"], [Substrate("limo"), new ContinuousAttributeDefinition("mo_pct", 3, 9)]),
-            Soil(["relleno"], [new DiscreteAttributeDefinition("origen", ["limo"]), Ph(9)]),
-            ResourceDefinition.Create("tierra", "m3", OneKilogram),
-            ResourceDefinition.Create("tierra", "l", OneKilogram),
-            ResourceDefinition.Create("tierra", "m3", new Mass(1_001)),
+            Soil(["fill"], [Substrate("silt"), Ph(9)]),
+            Soil(["construction"], [Substrate("silt"), Ph(9)]),
+            Soil(["fill"], [Substrate("clay"), Ph(9)]),
+            Soil(["fill"], [Substrate("silt"), Ph(8)]),
+            Soil(["fill"], [Substrate("silt")]),
+            Soil(["fill"], [Substrate("silt"), new ContinuousAttributeDefinition("ph", 4, 9)]),
+            Soil(["fill"], [Substrate("silt"), new ContinuousAttributeDefinition("mo_pct", 3, 9)]),
+            Soil(["fill"], [new DiscreteAttributeDefinition("origin", ["silt"]), Ph(9)]),
+            ResourceDefinition.Create("earth", "m3", OneKilogram),
+            ResourceDefinition.Create("earth", "l", OneKilogram),
+            ResourceDefinition.Create("earth", "m3", new Mass(1_001)),
         ];
 
         Assert.Equal(variants.Length, variants.Select(HashOf).Distinct(StringComparer.Ordinal).Count());
@@ -234,23 +234,23 @@ public class ResourceDefinitionTests
     [Fact]
     public void Definition_ListsChangedByTheCaller_DoesNotChange()
     {
-        var tags = new List<string> { "relleno" };
-        var values = new List<string> { "limo" };
-        var resource = Soil(tags, [new DiscreteAttributeDefinition("sustrato", values)]);
+        var tags = new List<string> { "fill" };
+        var values = new List<string> { "silt" };
+        var resource = Soil(tags, [new DiscreteAttributeDefinition("substrate", values)]);
         var hash = HashOf(resource);
 
-        tags.Add("construccion");
-        values.Add("arcilla");
+        tags.Add("construction");
+        values.Add("clay");
 
         Assert.Equal(hash, HashOf(resource));
     }
 
-    private static DiscreteAttributeDefinition Substrate(params string[] values) => new("sustrato", values);
+    private static DiscreteAttributeDefinition Substrate(params string[] values) => new("substrate", values);
 
     private static ContinuousAttributeDefinition Ph(double maximum) => new("ph", 3, maximum);
 
     private static ResourceDefinition Soil(IEnumerable<string> tags, IEnumerable<ResourceAttributeDefinition> attributes) =>
-        ResourceDefinition.Create("tierra", "m3", OneKilogram) with { Tags = [.. tags], Attributes = [.. attributes] };
+        ResourceDefinition.Create("earth", "m3", OneKilogram) with { Tags = [.. tags], Attributes = [.. attributes] };
 
     private static IEnumerable<ContentEntry<ResourceDefinition>> Entries() => UnsortedIds.Select(
         id => new ContentEntry<ResourceDefinition>(id, ResourceDefinition.Create(id, "m3", OneKilogram), "base"));
@@ -262,5 +262,5 @@ public class ResourceDefinitionTests
         ContentSet.Create(new Dictionary<string, object> { ["resources"] = table }).Hash;
 
     private static string HashOf(ResourceDefinition resource) =>
-        HashOf(TableOf([new ContentEntry<ResourceDefinition>("tierra", resource, "base")]));
+        HashOf(TableOf([new ContentEntry<ResourceDefinition>("earth", resource, "base")]));
 }

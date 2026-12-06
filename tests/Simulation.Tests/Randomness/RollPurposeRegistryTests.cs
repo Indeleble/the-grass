@@ -11,7 +11,7 @@ public class RollPurposeRegistryTests
 {
     private const string Founder = "game.founder";
     private const string Death = "lifecycle.death";
-    private const string Walk = "ocio.preferencia_paseo";
+    private const string Walk = "leisure.walk_preference";
 
     [Fact]
     public void Validate_SameTextDeclaredTwice_FailsNamingBothIds()
@@ -63,9 +63,9 @@ public class RollPurposeRegistryTests
 
     [Theory]
     [InlineData(Founder)]
-    [InlineData("prueba.tres_palabras")]
+    [InlineData("test.three_words")]
     [InlineData("a.b")]
-    [InlineData("agua2.paso_3")]
+    [InlineData("water2.step_3")]
     [InlineData("game.founder@2")]
     [InlineData("game.founder@10")]
     public void Validate_TextWithThePurposeForm_IsAccepted(string textId)
@@ -104,9 +104,9 @@ public class RollPurposeRegistryTests
     [Fact]
     public void Bits_AfterAddingAContentIdAndAPurpose_DoesNotChangeEarlierRolls()
     {
-        var before = RollOverContent([Founder, Death], ["fuerza", "memoria"]);
+        var before = RollOverContent([Founder, Death], ["strength", "memory"]);
 
-        var after = RollOverContent([Walk, Founder, Death], ["astucia", "fuerza", "memoria"]);
+        var after = RollOverContent([Walk, Founder, Death], ["cunning", "strength", "memory"]);
 
         Assert.All(before, roll => Assert.Equal(roll.Value, after[roll.Key]));
     }
@@ -151,7 +151,7 @@ public class RollPurposeRegistryTests
     [Fact]
     public void Validate_SeveralMalformedTextsInAnyOrder_GivesTheSameMessage()
     {
-        string[] textIds = ["Zeta", "Alfa"];
+        string[] textIds = ["Zeta", "Alpha"];
 
         var forward = Assert.Throws<ArgumentException>(() => RollPurposeRegistry.Validate(textIds));
         var backward = Assert.Throws<ArgumentException>(
@@ -162,7 +162,7 @@ public class RollPurposeRegistryTests
 
     [Theory]
     [InlineData("a", "n")]
-    [InlineData("0_mod", "tres_palabras")]
+    [InlineData("0_mod", "three_words")]
     [InlineData("a", "n@2")]
     public void DeclareForMod_IdAndNameWithTheirForms_DeclaresThePrefixedPurpose(string modId, string name)
     {

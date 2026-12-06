@@ -13,35 +13,35 @@ namespace TheGrass.Simulation.Tests.Content;
 /// <summary>What the loader says of the errors it finds in a file after migrating it (TD-073).</summary>
 public sealed class MigratedFileErrorTests : IDisposable
 {
-    private const string Resources = "recursos";
-    private const string Tools = "herramientas";
-    private const string ResourceData = "recursos/recursos.jsonc";
-    private const string ToolData = "recursos/herramientas.jsonc";
+    private const string Resources = "resources";
+    private const string Tools = "tools";
+    private const string ResourceData = "resources/resources.jsonc";
+    private const string ToolData = "resources/tools.jsonc";
     private const int CurrentVersion = 3;
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-migrated-");
 
     public MigratedFileErrorTests()
     {
-        Write("recursos/recursos.schema.json", Schema(Resources));
-        Write("recursos/herramientas.schema.json", Schema(Tools));
-        Write(ToolData, Data(Tools, CurrentVersion, """{ "id": "azada", "masa_kg": 2 }"""));
+        Write("resources/resources.schema.json", Schema(Resources));
+        Write("resources/tools.schema.json", Schema(Tools));
+        Write(ToolData, Data(Tools, CurrentVersion, """{ "id": "hoe", "mass_kg": 2 }"""));
     }
 
     public void Dispose() => _folder.Delete(recursive: true);
 
     // CA-RC022-3: whichever step finds the error, and the line and key stay those of before.
     [Theory]
-    [InlineData("\"mucha\"", "invalid type")]
+    [InlineData("\"much\"", "invalid type")]
     [InlineData("0.0005", "not a multiple of the minimum unit")]
     [InlineData("999", TooHeavy.Reason)]
     public void Load_ErrorInAMigratedFile_SaysTheVersionItWasMigratedFrom(string weight, string found)
     {
-        Write(ResourceData, Data(Resources, 1, $$"""{ "id": "lena", "peso_kg": {{weight}} }"""));
+        Write(ResourceData, Data(Resources, 1, $$"""{ "id": "firewood", "weight_kg": {{weight}} }"""));
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal((ResourceData, 3, "recursos.lena.masa_kg"), (error.File, error.Line, error.Key));
+        Assert.Equal((ResourceData, 3, "resources.firewood.mass_kg"), (error.File, error.Line, error.Key));
         Assert.StartsWith(found, error.Reason, StringComparison.Ordinal);
         Assert.EndsWith("; the file was migrated from 'schema_version' 1", error.Reason, StringComparison.Ordinal);
     }
@@ -50,7 +50,7 @@ public sealed class MigratedFileErrorTests : IDisposable
     [Fact]
     public void Load_ErrorInAFileMigratedFromALaterVersion_SaysThatVersion()
     {
-        Write(ResourceData, Data(Resources, 2, """{ "id": "lena", "masa_kg": "mucha" }"""));
+        Write(ResourceData, Data(Resources, 2, """{ "id": "firewood", "mass_kg": "much" }"""));
 
         var error = Assert.Single(Failure().Errors);
 
@@ -61,12 +61,12 @@ public sealed class MigratedFileErrorTests : IDisposable
     [Fact]
     public void Load_ErrorsInAMigratedAndACurrentFile_OnlyMarksTheMigratedOne()
     {
-        Write(ResourceData, Data(Resources, 1, """{ "id": "lena", "peso_kg": "mucha" }"""));
-        Write(ToolData, Data(Tools, CurrentVersion, """{ "id": "azada", "masa_kg": "poca" }"""));
+        Write(ResourceData, Data(Resources, 1, """{ "id": "firewood", "weight_kg": "much" }"""));
+        Write(ToolData, Data(Tools, CurrentVersion, """{ "id": "hoe", "mass_kg": "little" }"""));
 
         var errors = Failure().Errors;
 
-        Assert.Equal([ToolData, ResourceData], errors.Select(error => error.File).Order(StringComparer.Ordinal));
+        Assert.Equal([ResourceData, ToolData], errors.Select(error => error.File).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("migr", errors.Single(error => error.File == ToolData).Reason, StringComparison.Ordinal);
         Assert.Contains("was migrated from", errors.Single(error => error.File == ResourceData).Reason, StringComparison.Ordinal);
     }
@@ -77,18 +77,18 @@ public sealed class MigratedFileErrorTests : IDisposable
     {
         // Both tables come from one file here: the one the constructor writes would be left unclaimed.
         File.Delete(Path.Combine(_folder.FullName, ToolData));
-        Write("recursos/todo.schema.json", """
+        Write("resources/todo.schema.json", """
             { "type": "object", "properties": {
-              "recursos": { "type": "array", "items": { "properties": { "masa_kg": { "type": "number" } } } },
-              "herramientas": { "type": "array" } } }
+              "resources": { "type": "array", "items": { "properties": { "mass_kg": { "type": "number" } } } },
+              "tools": { "type": "array" } } }
             """);
-        Write("recursos/todo.jsonc", """
+        Write("resources/todo.jsonc", """
             { "$schema": "todo.schema.json", "schema_version": 1,
-              "recursos": [ { "id": "lena", "peso_kg": "mucha" } ],
-              "herramientas": [ { "id": "azada", "masa_kg": 2 } ] }
+              "resources": [ { "id": "firewood", "weight_kg": "much" } ],
+              "tools": [ { "id": "hoe", "mass_kg": 2 } ] }
             """);
 
-        var errors = Failure("recursos/todo.jsonc", "recursos/todo.jsonc").Errors;
+        var errors = Failure("resources/todo.jsonc", "resources/todo.jsonc").Errors;
 
         Assert.NotEmpty(errors);
         Assert.All(errors, error => Assert.EndsWith(
@@ -114,7 +114,7 @@ public sealed class MigratedFileErrorTests : IDisposable
     {
         var text = $$"""
             { "$schema": "x.schema.json", "schema_version": {{version}},
-              "jornada_max_h": 8 }
+              "workday_max_h": 8 }
             """;
         Assert.True(JsoncReader.TryRead(file, text, out var document, out var error), error?.ToString());
         var migrations = new SchemaMigrations(CurrentVersion);
@@ -145,9 +145,9 @@ public sealed class MigratedFileErrorTests : IDisposable
         {
             foreach (var entry in root[Resources]!.AsArray().Select(node => node!.AsObject()))
             {
-                var mass = entry["peso_kg"]!;
-                entry.Remove("peso_kg");
-                entry["masa_kg"] = mass;
+                var mass = entry["weight_kg"]!;
+                entry.Remove("weight_kg");
+                entry["mass_kg"] = mass;
             }
         });
         migrations.Register(2, _ => { });
@@ -157,7 +157,7 @@ public sealed class MigratedFileErrorTests : IDisposable
     private static MassRecord BuildRecord(SourceEntry entry, ICollection<ContentError> errors)
     {
         // The renamed key keeps no line of its own: the entry is written in one line.
-        if (!entry.Quantities.TryMass($"{entry.EntryPointer}/masa_kg", out var mass, out var error))
+        if (!entry.Quantities.TryMass($"{entry.EntryPointer}/mass_kg", out var mass, out var error))
         {
             errors.Add(error);
         }
@@ -174,7 +174,7 @@ public sealed class MigratedFileErrorTests : IDisposable
             "schema_version": { "type": "integer" },
             "{{table}}": { "type": "array", "items": {
               "type": "object", "additionalProperties": false,
-              "properties": { "id": { "type": "string" }, "masa_kg": { "type": "number" } } } }
+              "properties": { "id": { "type": "string" }, "mass_kg": { "type": "number" } } } }
           }
         }
         """;
@@ -202,11 +202,11 @@ public sealed class MigratedFileErrorTests : IDisposable
     /// <summary>A cross check that builds its errors itself, as that of a system may.</summary>
     private sealed class TooHeavy : ICrossValidator
     {
-        public const string Reason = "demasiado pesado";
+        public const string Reason = "too_much heavy";
 
         private const double MaximumKilograms = 100;
 
-        public string Id => "masa_maxima";
+        public string Id => "mass_max";
 
         public IReadOnlyList<string> Reads => [Resources];
 
@@ -217,11 +217,11 @@ public sealed class MigratedFileErrorTests : IDisposable
             var data = tables[Resources];
             var list = data.Document.Root![Resources]!.AsArray();
             return from index in Enumerable.Range(0, list.Count)
-                   where list[index]!["masa_kg"] is JsonValue value
+                   where list[index]!["mass_kg"] is JsonValue value
                        && value.TryGetValue<double>(out var kilograms)
                        && kilograms > MaximumKilograms
-                   let line = data.Document.LineOf($"/{Resources}/{index}/masa_kg")
-                   select new ContentError(data.File, line, "recursos.lena.masa_kg", Reason);
+                   let line = data.Document.LineOf($"/{Resources}/{index}/mass_kg")
+                   select new ContentError(data.File, line, "resources.firewood.mass_kg", Reason);
         }
     }
 }

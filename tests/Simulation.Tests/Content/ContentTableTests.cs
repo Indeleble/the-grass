@@ -11,8 +11,8 @@ public class ContentTableTests
 {
     [Theory]
     [InlineData("adobe", 0, 30, "mod_a")]
-    [InlineData("agua", 1, 20, "mod_b")]
-    [InlineData("lena", 2, 10, "base")]
+    [InlineData("firewood", 1, 10, "base")]
+    [InlineData("water", 2, 20, "mod_b")]
     public void Lookups_KnownEntry_ReturnItsData(string textId, int expectedId, int value, string origin)
     {
         var table = SampleTable();
@@ -62,21 +62,21 @@ public class ContentTableTests
     {
         var table = SampleTable();
 
-        var error = Assert.Throws<KeyNotFoundException>(() => table.IdOf("piedra"));
+        var error = Assert.Throws<KeyNotFoundException>(() => table.IdOf("stone"));
 
-        Assert.Contains("'piedra'", error.Message, StringComparison.Ordinal);
+        Assert.Contains("'stone'", error.Message, StringComparison.Ordinal);
     }
 
     // '/', ':', '`', '{', '@' and '[' sit right next to the allowed ranges and the upper case one.
     [Theory]
     [InlineData("")]
-    [InlineData("Lena")]
+    [InlineData("Firewood")]
     [InlineData("lenA")]
     [InlineData("le-na")]
     [InlineData("le na")]
-    [InlineData("lena.")]
+    [InlineData("firewood.")]
     [InlineData("leña")]
-    [InlineData("lena٣")]
+    [InlineData("firewood٣")]
     [InlineData("a/")]
     [InlineData("a:")]
     [InlineData("a`")]
@@ -85,7 +85,7 @@ public class ContentTableTests
     [InlineData("a[")]
     public void Construction_MalformedTextId_FailsNamingIt(string textId)
     {
-        var error = Assert.Throws<ArgumentException>(() => TableOf("agua", textId));
+        var error = Assert.Throws<ArgumentException>(() => TableOf("water", textId));
 
         Assert.Contains($"'{textId}'", error.Message, StringComparison.Ordinal);
     }
@@ -107,23 +107,23 @@ public class ContentTableTests
     [Fact]
     public void Construction_RepeatedTextId_FailsNamingIt()
     {
-        var error = Assert.Throws<ArgumentException>(() => TableOf("lena", "agua", "lena"));
+        var error = Assert.Throws<ArgumentException>(() => TableOf("firewood", "water", "firewood"));
 
-        Assert.Contains("'lena'", error.Message, StringComparison.Ordinal);
+        Assert.Contains("'firewood'", error.Message, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData("lena", "agua", "adobe")]
-    [InlineData("lena", "adobe", "agua")]
-    [InlineData("agua", "lena", "adobe")]
-    [InlineData("agua", "adobe", "lena")]
-    [InlineData("adobe", "lena", "agua")]
-    [InlineData("adobe", "agua", "lena")]
+    [InlineData("firewood", "water", "adobe")]
+    [InlineData("firewood", "adobe", "water")]
+    [InlineData("water", "firewood", "adobe")]
+    [InlineData("water", "adobe", "firewood")]
+    [InlineData("adobe", "firewood", "water")]
+    [InlineData("adobe", "water", "firewood")]
     public void IdOf_AnyInsertionOrder_AssignsTheSameIntegers(string first, string second, string third)
     {
         var table = TableOf(first, second, third);
 
-        Assert.Equal(["adobe", "agua", "lena"], TextIdsOf(table, 3));
+        Assert.Equal(["adobe", "firewood", "water"], TextIdsOf(table, 3));
     }
 
     // A culture sort would put "a_b" before "a1"; the ordinal one does not.
@@ -141,8 +141,8 @@ public class ContentTableTests
         var other = new ContentTable<int>(
         [
             new ContentEntry<int>("adobe", 1, "base"),
-            new ContentEntry<int>("lena", 99, "mod_z"),
-            new ContentEntry<int>("agua", 50, "base"),
+            new ContentEntry<int>("firewood", 99, "mod_z"),
+            new ContentEntry<int>("water", 50, "base"),
         ]);
 
         Assert.Equal(TextIdsOf(SampleTable(), 3), TextIdsOf(other, 3));
@@ -153,18 +153,18 @@ public class ContentTableTests
     {
         var source = new List<ContentEntry<int>>
         {
-            new("lena", 10, "base"),
-            new("agua", 20, "base"),
+            new("firewood", 10, "base"),
+            new("water", 20, "base"),
         };
         var table = new ContentTable<int>(source);
 
         source[0] = new ContentEntry<int>("adobe", 30, "mod_a");
-        source.Add(new ContentEntry<int>("piedra", 40, "mod_a"));
+        source.Add(new ContentEntry<int>("stone", 40, "mod_a"));
         source.RemoveAt(1);
 
-        Assert.Equal(["agua", "lena"], TextIdsOf(table, 2));
-        Assert.Equal(20, table.Get(0));
-        Assert.Equal(10, table.Get(1));
+        Assert.Equal(["firewood", "water"], TextIdsOf(table, 2));
+        Assert.Equal(10, table.Get(0));
+        Assert.Equal(20, table.Get(1));
         Assert.Equal("base", table.OriginOf(1));
         Assert.Throws<KeyNotFoundException>(() => table.IdOf("adobe"));
     }
@@ -222,8 +222,8 @@ public class ContentTableTests
     {
         return new ContentTable<int>(
         [
-            new ContentEntry<int>("lena", 10, "base"),
-            new ContentEntry<int>("agua", 20, "mod_b"),
+            new ContentEntry<int>("firewood", 10, "base"),
+            new ContentEntry<int>("water", 20, "mod_b"),
             new ContentEntry<int>("adobe", 30, "mod_a"),
         ]);
     }

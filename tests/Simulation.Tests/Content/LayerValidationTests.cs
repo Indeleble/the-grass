@@ -13,36 +13,36 @@ public class LayerValidationTests
     private const string BaseOrigin = "base";
     private const string ModA = "mod_a";
     private const string ModB = "mod_b";
-    private const string TableName = "recursos";
+    private const string TableName = "resources";
 
     private const string Schema = """
         {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "required": ["$schema", "schema_version", "recursos", "ajuste"],
+          "required": ["$schema", "schema_version", "resources", "adjustment"],
           "additionalProperties": false,
           "properties": {
             "$schema": { "type": "string" },
             "schema_version": { "type": "integer" },
-            "ajuste": { "type": "integer" },
-            "recursos": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "$ref": "#/$defs/recurso" } }
+            "adjustment": { "type": "integer" },
+            "resources": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "$ref": "#/$defs/resource" } }
           },
           "$defs": {
-            "recurso": {
+            "resource": {
               "type": "object",
-              "required": ["id", "masa_g"],
+              "required": ["id", "mass_g"],
               "additionalProperties": false,
               "properties": {
                 "id": { "type": "string" },
-                "masa_g": { "type": "integer", "minimum": 1 },
-                "uso": {
+                "mass_g": { "type": "integer", "minimum": 1 },
+                "use": {
                   "type": "object",
-                  "required": ["calor"],
-                  "properties": { "calor": { "type": "integer" }, "humo": { "type": "integer" } }
+                  "required": ["heat"],
+                  "properties": { "heat": { "type": "integer" }, "smoke": { "type": "integer" } }
                 },
-                "partes": {
+                "parts": {
                   "type": "array",
-                  "items": { "type": "object", "required": ["peso_g"], "properties": { "peso_g": { "type": "integer" } } }
+                  "items": { "type": "object", "required": ["weight_g"], "properties": { "weight_g": { "type": "integer" } } }
                 }
               }
             }
@@ -52,8 +52,8 @@ public class LayerValidationTests
 
     private const string BaseEntries = """
         [
-          { "id": "lena", "masa_g": 5, "uso": { "calor": 3, "humo": 1 } },
-          { "id": "agua", "masa_g": 7 }
+          { "id": "firewood", "mass_g": 5, "use": { "heat": 3, "smoke": 1 } },
+          { "id": "water", "mass_g": 7 }
         ]
         """;
 
@@ -65,8 +65,8 @@ public class LayerValidationTests
     {
         var bad = Layer(ModA, LayerOperation.Add, """
             [
-              { "id": "piedra",
-                "masa_g": 0 }
+              { "id": "stone",
+                "mass_g": 0 }
             ]
             """);
 
@@ -75,7 +75,7 @@ public class LayerValidationTests
         var layer = Assert.Single(withError);
         Assert.Equal(ModA, layer.Origin);
         var error = Assert.Single(layer.Errors);
-        Assert.StartsWith("mod_a.jsonc:3 [recursos.piedra.masa_g] value below the minimum", error.ToString());
+        Assert.StartsWith("mod_a.jsonc:3 [resources.stone.mass_g] value below the minimum", error.ToString());
     }
 
     // CA-RC009-1
@@ -83,13 +83,13 @@ public class LayerValidationTests
     public void TryBuild_LayerWithAnInvalidEntry_AppliesNoneOfItAndAllTheOthers()
     {
         var bad = Layer(ModA, LayerOperation.Add, """
-            [ { "id": "barro", "masa_g": 2 }, { "id": "piedra", "masa_g": 0 } ]
+            [ { "id": "mud", "mass_g": 2 }, { "id": "stone", "mass_g": 0 } ]
             """);
-        var good = Layer(ModB, LayerOperation.Add, """[ { "id": "mijo", "masa_g": 4 } ]""");
+        var good = Layer(ModB, LayerOperation.Add, """[ { "id": "millet", "mass_g": 4 } ]""");
 
         var (content, withError) = Build(Base(), bad, good);
 
-        Assert.Equal(["agua", "lena", "mijo"], Ids(content));
+        Assert.Equal(["firewood", "millet", "water"], Ids(content));
         Assert.Equal([ModA], withError.Select(layer => layer.Origin));
     }
 
@@ -99,25 +99,25 @@ public class LayerValidationTests
     {
         var bad = Layer(ModA, LayerOperation.Add, """
             [
-              { "id": "barro" },
-              { "id": "piedra", "masa_g": 0 }
+              { "id": "mud" },
+              { "id": "stone", "mass_g": 0 }
             ]
             """);
 
         var (_, withError) = Build(Base(), bad);
 
         Assert.Equal(
-            ["2 recursos.barro.masa_g", "3 recursos.piedra.masa_g"],
+            ["2 resources.mud.mass_g", "3 resources.stone.mass_g"],
             Assert.Single(withError).Errors.Select(error => $"{error.Line} {error.Key}"));
     }
 
     // CA-RC009-1: a patch is partial, but what it does say must fit.
     [Theory]
-    [InlineData("""[ { "id": "lena", "masa_g": "mucha" } ]""", "recursos.lena.masa_g")]
-    [InlineData("""[ { "id": "lena", "color": 1 } ]""", "recursos.lena.color")]
-    [InlineData("""[ { "id": "lena", "uso": { "humo": "poco" } } ]""", "recursos.lena.uso.humo")]
-    [InlineData("""[ { "id": "lena", "partes": [ { } ] } ]""", "recursos.lena.partes.0.peso_g")]
-    [InlineData("""[ { "masa_g": 3 } ]""", "recursos.0.id")]
+    [InlineData("""[ { "id": "firewood", "mass_g": "much" } ]""", "resources.firewood.mass_g")]
+    [InlineData("""[ { "id": "firewood", "color": 1 } ]""", "resources.firewood.color")]
+    [InlineData("""[ { "id": "firewood", "use": { "smoke": "little" } } ]""", "resources.firewood.use.smoke")]
+    [InlineData("""[ { "id": "firewood", "parts": [ { } ] } ]""", "resources.firewood.parts.0.weight_g")]
+    [InlineData("""[ { "mass_g": 3 } ]""", "resources.0.id")]
     public void TryBuild_InvalidPatch_ReportsItsLine(string entries, string key)
     {
         var (_, withError) = Build(Base(), Layer(ModA, LayerOperation.Patch, entries));
@@ -129,10 +129,10 @@ public class LayerValidationTests
     }
 
     [Theory]
-    [InlineData("""[ { "id": "lena", "masa_g": 9 } ]""")]
-    [InlineData("""[ { "id": "lena", "uso": { "humo": 2 } } ]""")]
-    [InlineData("""[ { "id": "lena", "uso": null } ]""")]
-    [InlineData("""[ { "id": "lena", "uso": { "humo": null } } ]""")]
+    [InlineData("""[ { "id": "firewood", "mass_g": 9 } ]""")]
+    [InlineData("""[ { "id": "firewood", "use": { "smoke": 2 } } ]""")]
+    [InlineData("""[ { "id": "firewood", "use": null } ]""")]
+    [InlineData("""[ { "id": "firewood", "use": { "smoke": null } } ]""")]
     public void TryBuild_ValidPatch_IsApplied(string entries)
     {
         var (_, withError) = Build(Base(), Layer(ModA, LayerOperation.Patch, entries));
@@ -142,15 +142,15 @@ public class LayerValidationTests
 
     // CA-RC009-1: a null removes a key only in a patch.
     [Theory]
-    [InlineData(LayerOperation.Add, "barro")]
-    [InlineData(LayerOperation.Replace, "lena")]
+    [InlineData(LayerOperation.Add, "mud")]
+    [InlineData(LayerOperation.Replace, "firewood")]
     public void TryBuild_NullOutsideAPatch_IsAnError(LayerOperation operation, string id)
     {
-        var layer = Layer(ModA, operation, $$"""[ { "id": "{{id}}", "masa_g": 3, "uso": null } ]""");
+        var layer = Layer(ModA, operation, $$"""[ { "id": "{{id}}", "mass_g": 3, "use": null } ]""");
 
         var (_, withError) = Build(Base(), layer);
 
-        Assert.Equal($"recursos.{id}.uso", Assert.Single(Assert.Single(withError).Errors).Key);
+        Assert.Equal($"resources.{id}.use", Assert.Single(Assert.Single(withError).Errors).Key);
     }
 
     // CA-RC009-1: the target of a change must exist.
@@ -158,20 +158,20 @@ public class LayerValidationTests
     public void TryBuild_ChangeToAnUnknownTable_ReportsItsLine()
     {
         var file = File(ModA, """[ { "id": "x" } ]""");
-        var layer = new SourcedLayer(ModA, [new SourcedChange("cultivos", LayerOperation.Add, file, "/0")]);
+        var layer = new SourcedLayer(ModA, [new SourcedChange("crops", LayerOperation.Add, file, "/0")]);
 
         var (_, withError) = Build(Base(), layer);
 
         var error = Assert.Single(Assert.Single(withError).Errors);
         Assert.Equal(1, error.Line);
-        Assert.Contains("cultivos", error.Reason);
+        Assert.Contains("crops", error.Reason);
     }
 
     // CA-RC009-2
     [Theory]
-    [InlineData("""[ { "id": "lena", "masa_g": null } ]""", "recursos.lena.masa_g")]
-    [InlineData("""[ { "id": "lena", "uso": { "calor": null } } ]""", "recursos.lena.uso.calor")]
-    [InlineData("""[ { "id": "agua", "uso": { "humo": 2 } } ]""", "recursos.agua.uso.calor")]
+    [InlineData("""[ { "id": "firewood", "mass_g": null } ]""", "resources.firewood.mass_g")]
+    [InlineData("""[ { "id": "firewood", "use": { "heat": null } } ]""", "resources.firewood.use.heat")]
+    [InlineData("""[ { "id": "water", "use": { "smoke": 2 } } ]""", "resources.water.use.heat")]
     public void TryBuild_ValidPatchWithAnInvalidResult_NamesTheOriginWithoutALine(string entries, string key)
     {
         var (content, withError) = Build(Base(), Layer(ModA, LayerOperation.Patch, entries));
@@ -182,15 +182,15 @@ public class LayerValidationTests
         Assert.Equal(ModA, error.File);
         Assert.Null(error.Line);
         Assert.Equal(key, error.Key);
-        Assert.Equal(["agua", "lena"], Ids(content));
+        Assert.Equal(["firewood", "water"], Ids(content));
     }
 
     // CA-RC009-2: a rule of the whole list is only known once composed.
     [Fact]
     public void TryBuild_LayerThatOverflowsTheList_NamesTheOriginWithoutALine()
     {
-        var first = Layer(ModA, LayerOperation.Add, """[ { "id": "a", "masa_g": 1 }, { "id": "b", "masa_g": 1 } ]""");
-        var second = Layer(ModB, LayerOperation.Add, """[ { "id": "c", "masa_g": 1 } ]""");
+        var first = Layer(ModA, LayerOperation.Add, """[ { "id": "a", "mass_g": 1 }, { "id": "b", "mass_g": 1 } ]""");
+        var second = Layer(ModB, LayerOperation.Add, """[ { "id": "c", "mass_g": 1 } ]""");
 
         var (content, withError) = Build(Base(), first, second);
 
@@ -199,15 +199,15 @@ public class LayerValidationTests
         var error = Assert.Single(layer.Errors);
         Assert.Null(error.Line);
         Assert.Equal(TableName, error.Key);
-        Assert.Equal(["a", "agua", "b", "lena"], Ids(content));
+        Assert.Equal(["a", "b", "firewood", "water"], Ids(content));
     }
 
     // CA-RC009-2: the layer that breaks the entry is blamed, not a later one that also touches it.
     [Fact]
     public void TryBuild_LaterLayerOnABrokenEntry_BlamesOnlyTheOneThatBrokeIt()
     {
-        var breaks = Layer(ModA, LayerOperation.Patch, """[ { "id": "lena", "masa_g": null } ]""");
-        var innocent = Layer(ModB, LayerOperation.Patch, """[ { "id": "lena", "uso": { "humo": 2 } } ]""");
+        var breaks = Layer(ModA, LayerOperation.Patch, """[ { "id": "firewood", "mass_g": null } ]""");
+        var innocent = Layer(ModB, LayerOperation.Patch, """[ { "id": "firewood", "use": { "smoke": 2 } } ]""");
 
         var (_, withError) = Build(Base(), breaks, innocent);
 
@@ -218,31 +218,31 @@ public class LayerValidationTests
     [Fact]
     public void TryBuild_LayerThatDependsOnARejectedOne_IsRejectedToo()
     {
-        var rejected = Layer(ModA, LayerOperation.Add, """[ { "id": "barro", "masa_g": 2 }, { "id": "x" } ]""");
-        var dependent = Layer(ModB, LayerOperation.Patch, """[ { "id": "barro", "masa_g": 3 } ]""");
+        var rejected = Layer(ModA, LayerOperation.Add, """[ { "id": "mud", "mass_g": 2 }, { "id": "x" } ]""");
+        var dependent = Layer(ModB, LayerOperation.Patch, """[ { "id": "mud", "mass_g": 3 } ]""");
 
         var (content, withError) = Build(Base(), rejected, dependent);
 
         Assert.Equal([ModA, ModB], withError.Select(layer => layer.Origin));
         Assert.Null(withError[1].Errors[0].Line);
-        Assert.Equal(["agua", "lena"], Ids(content));
+        Assert.Equal(["firewood", "water"], Ids(content));
     }
 
     // CA-RC009-1: the layer is left out of every table, not only of the one that fails.
     [Fact]
     public void TryBuild_LayerThatFailsInOneTable_IsNotAppliedToTheOthersEither()
     {
-        const string Other = "cultivos";
+        const string Other = "crops";
         LayeredTable[] tables = [Table(), new(Other, Schema.Replace(TableName, Other), TypedTable)];
         var baseGame = Merge(Base(), Layer(BaseOrigin, LayerOperation.Add, BaseEntries, Other));
         var half = Merge(
-            Layer(ModA, LayerOperation.Add, """[ { "id": "mijo", "masa_g": 4 } ]"""),
-            Layer(ModA, LayerOperation.Patch, """[ { "id": "lena", "masa_g": null } ]""", Other));
+            Layer(ModA, LayerOperation.Add, """[ { "id": "millet", "mass_g": 4 } ]"""),
+            Layer(ModA, LayerOperation.Patch, """[ { "id": "firewood", "mass_g": null } ]""", Other));
 
         Assert.True(LayerValidator.TryBuild(tables, [baseGame, half], out var content, out var withError));
 
         Assert.Equal([ModA], withError.Select(layer => layer.Origin));
-        Assert.Equal(["agua", "lena"], Ids(content));
+        Assert.Equal(["firewood", "water"], Ids(content));
     }
 
     // Layers are made of entries: what the schema asks of the header of a file does not reach them.
@@ -265,12 +265,12 @@ public class LayerValidationTests
 
     // CA-RC009-3
     [Theory]
-    [InlineData(LayerOperation.Add, """[ { "id": "agua", "masa_g": 0 }, { "id": "lena", "masa_g": 1 } ]""")]
-    [InlineData(LayerOperation.Add, """[ { "id": "agua", "masa_g": 1 } ]""")]
-    [InlineData(LayerOperation.Replace, """[ { "id": "agua", "masa_g": 1 } ]""")]
+    [InlineData(LayerOperation.Add, """[ { "id": "water", "mass_g": 0 }, { "id": "firewood", "mass_g": 1 } ]""")]
+    [InlineData(LayerOperation.Add, """[ { "id": "water", "mass_g": 1 } ]""")]
+    [InlineData(LayerOperation.Replace, """[ { "id": "water", "mass_g": 1 } ]""")]
     public void TryBuild_InvalidBaseGame_GivesNoContent(LayerOperation operation, string entries)
     {
-        var good = Layer(ModA, LayerOperation.Add, """[ { "id": "mijo", "masa_g": 4 } ]""");
+        var good = Layer(ModA, LayerOperation.Add, """[ { "id": "millet", "mass_g": 4 } ]""");
 
         var built = LayerValidator.TryBuild(
             [Table()], [Layer(BaseOrigin, operation, entries), good], out var content, out var withError);
@@ -283,12 +283,12 @@ public class LayerValidationTests
 
     // CA-RC009-4
     [Theory]
-    [InlineData("lena", "lena")]
-    [InlineData("lena", "agua")]
+    [InlineData("firewood", "firewood")]
+    [InlineData("firewood", "water")]
     public void TryBuild_SameLayersInAnotherOrder_GivesAnotherHash(string firstId, string secondId)
     {
-        var first = Layer(ModA, LayerOperation.Patch, $$"""[ { "id": "{{firstId}}", "masa_g": 10 } ]""");
-        var second = Layer(ModB, LayerOperation.Patch, $$"""[ { "id": "{{secondId}}", "masa_g": 20 } ]""");
+        var first = Layer(ModA, LayerOperation.Patch, $$"""[ { "id": "{{firstId}}", "mass_g": 10 } ]""");
+        var second = Layer(ModB, LayerOperation.Patch, $$"""[ { "id": "{{secondId}}", "mass_g": 20 } ]""");
 
         var (forward, _) = Build(Base(), first, second);
         var (backward, _) = Build(Base(), second, first);
@@ -300,7 +300,7 @@ public class LayerValidationTests
     [Fact]
     public void TryBuild_LayerWithErrors_StaysOutOfTheHash()
     {
-        var bad = Layer(ModA, LayerOperation.Add, """[ { "id": "piedra" } ]""");
+        var bad = Layer(ModA, LayerOperation.Add, """[ { "id": "stone" } ]""");
 
         var (with, _) = Build(Base(), bad);
         var (without, _) = Build(Base());
@@ -327,8 +327,8 @@ public class LayerValidationTests
         SourcedLayer[] layers =
         [
             Base(),
-            Layer(ModA, LayerOperation.Add, """[ { "id": "b" }, { "id": "a", "masa_g": 0, "z": 1 } ]"""),
-            Layer(ModB, LayerOperation.Patch, """[ { "id": "lena", "masa_g": 8 } ]"""),
+            Layer(ModA, LayerOperation.Add, """[ { "id": "b" }, { "id": "a", "mass_g": 0, "z": 1 } ]"""),
+            Layer(ModB, LayerOperation.Patch, """[ { "id": "firewood", "mass_g": 8 } ]"""),
         ];
 
         var (first, firstErrors) = Build(layers);
@@ -340,50 +340,50 @@ public class LayerValidationTests
 
     // Rules of an entry that a patch, read on its own, seems to break. The base game meets them all.
     private const string MinimumOfNames = """
-        "allOf": [ { "properties": { "uso": { "minProperties": 2 } } } ]
+        "allOf": [ { "properties": { "use": { "minProperties": 2 } } } ]
         """;
 
     private const string NamesThatGoTogether = """
-        "allOf": [ { "properties": { "uso": { "dependentRequired": { "humo": ["calor"] } } } } ]
+        "allOf": [ { "properties": { "use": { "dependentRequired": { "smoke": ["heat"] } } } } ]
         """;
 
     private const string Conditional = """
-        "if": { "properties": { "uso": false } },
-        "then": { "properties": { "masa_g": { "minimum": 6 } } }
+        "if": { "properties": { "use": false } },
+        "then": { "properties": { "mass_g": { "minimum": 6 } } }
         """;
 
     private const string Alternatives = """
         "oneOf": [
-          { "required": ["uso"], "properties": { "uso": { "properties": { "calor": { "const": 3 } } } } },
-          { "properties": { "uso": { "properties": { "calor": { "const": 0 } } } } }
+          { "required": ["use"], "properties": { "use": { "properties": { "heat": { "const": 3 } } } } },
+          { "properties": { "use": { "properties": { "heat": { "const": 0 } } } } }
         ]
         """;
 
     // CA-RC025-1 (TD-106)
     [Theory]
-    [InlineData(MinimumOfNames, """[ { "id": "lena", "uso": { "humo": 2 } } ]""", "\"humo\":2")]
-    [InlineData(NamesThatGoTogether, """[ { "id": "lena", "uso": { "humo": 2 } } ]""", "\"humo\":2")]
-    [InlineData(Conditional, """[ { "id": "lena", "masa_g": 4 } ]""", "\"masa_g\":4")]
-    [InlineData(Alternatives, """[ { "id": "lena", "uso": { "humo": 2 } } ]""", "\"humo\":2")]
+    [InlineData(MinimumOfNames, """[ { "id": "firewood", "use": { "smoke": 2 } } ]""", "\"smoke\":2")]
+    [InlineData(NamesThatGoTogether, """[ { "id": "firewood", "use": { "smoke": 2 } } ]""", "\"smoke\":2")]
+    [InlineData(Conditional, """[ { "id": "firewood", "mass_g": 4 } ]""", "\"mass_g\":4")]
+    [InlineData(Alternatives, """[ { "id": "firewood", "use": { "smoke": 2 } } ]""", "\"smoke\":2")]
     public void TryBuild_ValidPatchUnderRulesOfTheWholeEntry_IsApplied(string rules, string entries, string patched)
     {
         var (content, withError) = BuildWith(WithEntryRules(rules), Base(), Layer(ModA, LayerOperation.Patch, entries));
 
         Assert.Empty(Describe(withError));
         var resources = Assert.IsType<ContentTable<Resource>>(content.Tables[TableName]);
-        Assert.Contains(patched, resources.Get(resources.IdOf("lena")).Json);
+        Assert.Contains(patched, resources.Get(resources.IdOf("firewood")).Json);
     }
 
     // CA-RC025-1: what is really wrong keeps its line, and nothing else is blamed.
     [Fact]
     public void TryBuild_InvalidPatchUnderRulesOfTheWholeEntry_ReportsOnlyWhatIsWrong()
     {
-        var patch = Layer(ModA, LayerOperation.Patch, """[ { "id": "lena", "masa_g": "mucha", "uso": { "humo": 2 } } ]""");
+        var patch = Layer(ModA, LayerOperation.Patch, """[ { "id": "firewood", "mass_g": "much", "use": { "smoke": 2 } } ]""");
 
         var (_, withError) = BuildWith(WithEntryRules(NamesThatGoTogether), Base(), patch);
 
         var error = Assert.Single(Assert.Single(withError).Errors);
-        Assert.Equal((1, "recursos.lena.masa_g"), (error.Line, error.Key));
+        Assert.Equal((1, "resources.firewood.mass_g"), (error.Line, error.Key));
     }
 
     // CA-RC025-1: an invalid entry elsewhere in the layer does not bring the valid patch down with it.
@@ -391,12 +391,12 @@ public class LayerValidationTests
     public void TryBuild_ValidPatchNextToAnInvalidEntry_IsNotReported()
     {
         var layer = Merge(
-            Layer(ModA, LayerOperation.Patch, """[ { "id": "lena", "uso": { "humo": 2 } } ]"""),
-            Layer(ModA, LayerOperation.Add, """[ { "id": "barro", "masa_g": 0 } ]"""));
+            Layer(ModA, LayerOperation.Patch, """[ { "id": "firewood", "use": { "smoke": 2 } } ]"""),
+            Layer(ModA, LayerOperation.Add, """[ { "id": "mud", "mass_g": 0 } ]"""));
 
         var (_, withError) = BuildWith(WithEntryRules(NamesThatGoTogether), Base(), layer);
 
-        Assert.Equal(["recursos.barro.masa_g"], Assert.Single(withError).Errors.Select(error => error.Key));
+        Assert.Equal(["resources.mud.mass_g"], Assert.Single(withError).Errors.Select(error => error.Key));
     }
 
     // CA-RC025-1: if the layer cannot be composed, the reason is told.
@@ -404,24 +404,24 @@ public class LayerValidationTests
     public void TryBuild_PatchUnderRulesOfTheWholeEntryNextToAnAbsentId_NamesTheAbsentId()
     {
         var layer = Layer(ModA, LayerOperation.Patch, """
-            [ { "id": "lena", "uso": { "humo": 2 } }, { "id": "nada" } ]
+            [ { "id": "firewood", "use": { "smoke": 2 } }, { "id": "nothing" } ]
             """);
 
         var (_, withError) = BuildWith(WithEntryRules(NamesThatGoTogether), Base(), layer);
 
-        Assert.Contains(Assert.Single(withError).Errors, error => error.Key == "nada");
+        Assert.Contains(Assert.Single(withError).Errors, error => error.Key == "nothing");
     }
 
     // CA-RC025-2 (TD-107)
     [Theory]
     [InlineData("""{ "type": "object" }""")]
     [InlineData("""{ "properties": { } }""")]
-    [InlineData("""{ "properties": { "recursos": { "type": "array" } } }""")]
-    [InlineData("""{ "properties": { "recursos": { "$ref": "#/$defs/lista" } }, "$defs": { "lista": { "items": { } } } }""")]
+    [InlineData("""{ "properties": { "resources": { "type": "array" } } }""")]
+    [InlineData("""{ "properties": { "resources": { "$ref": "#/$defs/list" } }, "$defs": { "list": { "items": { } } } }""")]
     [InlineData("""{ "properties": [ ] }""")]
     [InlineData("""[ ]""")]
     [InlineData("""{ "properties": """)]
-    [InlineData("""{ "properties": { "recursos": { "items": { "type": 3 } } } }""")]
+    [InlineData("""{ "properties": { "resources": { "items": { "type": 3 } } } }""")]
     public void TryBuild_SchemaOfAnotherShape_GivesAnErrorThatNamesTheTable(string schema)
     {
         var built = LayerValidator.TryBuild(
@@ -440,7 +440,7 @@ public class LayerValidationTests
     [Fact]
     public void TryBuild_SchemaWithAnExpressionThatDoesNotCompile_GivesNoLine()
     {
-        var schema = Schema.Replace("\"humo\": { \"type\": \"integer\" }", "\"humo\": { \"patternProperties\": { \"(\": { } } }");
+        var schema = Schema.Replace("\"smoke\": { \"type\": \"integer\" }", "\"smoke\": { \"patternProperties\": { \"(\": { } } }");
 
         var built = LayerValidator.TryBuild(
             [new LayeredTable(TableName, schema, TypedTable)], [Base()], out _, out var withError);
@@ -454,7 +454,7 @@ public class LayerValidationTests
     public void TryBuild_SchemaWithAnId_TakesTheBaseGame()
     {
         const string dialect = "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",";
-        var schema = Schema.Replace(dialect, $"{dialect} \"$id\": \"https://thegrass.test/recursos\",");
+        var schema = Schema.Replace(dialect, $"{dialect} \"$id\": \"https://thegrass.test/resources\",");
         var table = new LayeredTable(TableName, schema, TypedTable);
 
         var (_, first) = BuildWith(table, Base());
@@ -467,11 +467,11 @@ public class LayerValidationTests
     [Fact]
     public void TryBuild_EntryThatIsNoObject_ReportsItsLine()
     {
-        const string schema = """{ "properties": { "recursos": { "items": { } } } }""";
+        const string schema = """{ "properties": { "resources": { "items": { } } } }""";
 
         var built = LayerValidator.TryBuild(
             [new LayeredTable(TableName, schema, TypedTable)],
-            [Layer(BaseOrigin, LayerOperation.Add, """[ "lena" ]""")],
+            [Layer(BaseOrigin, LayerOperation.Add, """[ "firewood" ]""")],
             out _,
             out var withError);
 
@@ -482,32 +482,32 @@ public class LayerValidationTests
     // CA-RC025-2: what the root asks of a file, however it is written, is not asked of a layer.
     [Theory]
     [InlineData("""
-        "allOf": [ { "required": ["ajuste"] } ]
+        "allOf": [ { "required": ["adjustment"] } ]
         """)]
     [InlineData("""
-        "if": { "required": ["schema_version"] }, "then": { "required": ["ajuste"] }
+        "if": { "required": ["schema_version"] }, "then": { "required": ["adjustment"] }
         """)]
     [InlineData("""
-        "anyOf": [ { "required": ["ajuste"] }, { "patternProperties": { "^aju": { "type": "integer" } } } ]
+        "anyOf": [ { "required": ["adjustment"] }, { "patternProperties": { "^aju": { "type": "integer" } } } ]
         """)]
     [InlineData("""
-        "oneOf": [ { "properties": { "ajuste": { "const": 1 } } }, { "properties": { "ajuste": { "const": 2 } } } ]
+        "oneOf": [ { "properties": { "adjustment": { "const": 1 } } }, { "properties": { "adjustment": { "const": 2 } } } ]
         """)]
     [InlineData("""
-        "not": { "properties": { "ajuste": { "const": 1 } } }
+        "not": { "properties": { "adjustment": { "const": 1 } } }
         """)]
     [InlineData("""
-        "$ref": "#/$defs/raiz"
+        "$ref": "#/$defs/root"
         """)]
     [InlineData("""
-        "minProperties": 4, "dependentRequired": { "recursos": ["ajuste"] }
+        "minProperties": 4, "dependentRequired": { "resources": ["adjustment"] }
         """)]
     [InlineData("""
-        "dependentSchemas": { "recursos": { "required": ["ajuste"] } }
+        "dependentSchemas": { "resources": { "required": ["adjustment"] } }
         """)]
     // TD-119: these say nothing of the list. It was already there to close, or never reaches "unevaluated".
     [InlineData("""
-        "anyOf": [ { "required": ["ajuste"] }, { "unevaluatedProperties": false } ]
+        "anyOf": [ { "required": ["adjustment"] }, { "unevaluatedProperties": false } ]
         """)]
     [InlineData("""
         "anyOf": [ { "additionalProperties": true, "unevaluatedProperties": { "maxItems": 3 } } ]
@@ -522,52 +522,52 @@ public class LayerValidationTests
     // TD-119: layers cannot be held to such a rule, so the schema may not write it there.
     [Theory]
     [InlineData("""
-        "if": { "required": ["ajuste"] }, "then": { "properties": { "recursos": { "minItems": 9 } } }
+        "if": { "required": ["adjustment"] }, "then": { "properties": { "resources": { "minItems": 9 } } }
         """, "then")]
     [InlineData("""
-        "if": { "required": ["ajuste"] }, "else": { "properties": { "recursos": { "minItems": 9 } } }
+        "if": { "required": ["adjustment"] }, "else": { "properties": { "resources": { "minItems": 9 } } }
         """, "else")]
     [InlineData("""
-        "if": { "properties": { "recursos": { "minItems": 3 } } }, "then": { "required": ["ajuste"] }
+        "if": { "properties": { "resources": { "minItems": 3 } } }, "then": { "required": ["adjustment"] }
         """, "if")]
     [InlineData("""
-        "anyOf": [ { "required": ["ajuste"] }, { "properties": { "recursos": { "minItems": 9 } } } ]
+        "anyOf": [ { "required": ["adjustment"] }, { "properties": { "resources": { "minItems": 9 } } } ]
         """, "anyOf")]
     [InlineData("""
-        "oneOf": [ { "properties": { "recursos": { "maxItems": 3 } } } ]
+        "oneOf": [ { "properties": { "resources": { "maxItems": 3 } } } ]
         """, "oneOf")]
     [InlineData("""
-        "not": { "properties": { "recursos": { "minItems": 3 } } }
+        "not": { "properties": { "resources": { "minItems": 3 } } }
         """, "not")]
     [InlineData("""
-        "dependentSchemas": { "ajuste": { "properties": { "recursos": { "maxItems": 3 } } } }
+        "dependentSchemas": { "adjustment": { "properties": { "resources": { "maxItems": 3 } } } }
         """, "dependentSchemas")]
     [InlineData("""
-        "allOf": [ { "anyOf": [ { "properties": { "recursos": { "maxItems": 3 } } } ] } ]
+        "allOf": [ { "anyOf": [ { "properties": { "resources": { "maxItems": 3 } } } ] } ]
         """, "anyOf")]
     [InlineData("""
-        "anyOf": [ { "allOf": [ { "not": { "properties": { "recursos": { "maxItems": 1 } } } } ] } ]
+        "anyOf": [ { "allOf": [ { "not": { "properties": { "resources": { "maxItems": 1 } } } } ] } ]
         """, "anyOf")]
     [InlineData("""
-        "not": { "if": { "properties": { "recursos": { "maxItems": 1 } } }, "then": false }
+        "not": { "if": { "properties": { "resources": { "maxItems": 1 } } }, "then": false }
         """, "not")]
     [InlineData("""
-        "anyOf": [ { "$ref": "#/$defs/lista_corta" } ]
+        "anyOf": [ { "$ref": "#/$defs/list_short" } ]
         """, "anyOf")]
     [InlineData("""
-        "anyOf": [ { "patternProperties": { "^rec": { "maxItems": 3 } } } ]
+        "anyOf": [ { "patternProperties": { "^res": { "maxItems": 3 } } } ]
         """, "anyOf")]
     [InlineData("""
-        "anyOf": [ { "properties": { "recursos": false } }, { "required": ["ajuste"] } ]
+        "anyOf": [ { "properties": { "resources": false } }, { "required": ["adjustment"] } ]
         """, "anyOf")]
     [InlineData("""
         "oneOf": [ { "additionalProperties": { "maxItems": 3 } } ]
         """, "oneOf")]
     [InlineData("""
-        "anyOf": [ { "unevaluatedProperties": { "maxItems": 3 } }, { "required": ["ajuste"] } ]
+        "anyOf": [ { "unevaluatedProperties": { "maxItems": 3 } }, { "required": ["adjustment"] } ]
         """, "anyOf")]
     [InlineData("""
-        "if": { "required": ["ajuste"] }, "then": { "allOf": [ { "unevaluatedProperties": { "maxItems": 3 } } ] }
+        "if": { "required": ["adjustment"] }, "then": { "allOf": [ { "unevaluatedProperties": { "maxItems": 3 } } ] }
         """, "then")]
     public void TryBuild_ListRuleUnderARootCondition_IsAnErrorOfTheSchema(string rules, string keyword)
     {
@@ -575,7 +575,7 @@ public class LayerValidationTests
         table = table with
         {
             SchemaText = table.SchemaText.Replace(
-                "\"$defs\": {", "\"$defs\": { \"lista_corta\": { \"properties\": { \"recursos\": { \"maxItems\": 3 } } },"),
+                "\"$defs\": {", "\"$defs\": { \"list_short\": { \"properties\": { \"resources\": { \"maxItems\": 3 } } },"),
         };
 
         var built = LayerValidator.TryBuild([table], [Base()], out _, out var withError);
@@ -595,27 +595,27 @@ public class LayerValidationTests
     public void TryBuild_ListRuleUnderAllOfAtTheRoot_IsStillEnforced()
     {
         const string rules = """
-            "allOf": [ { "properties": { "recursos": { "maxItems": 2 } } } ]
+            "allOf": [ { "properties": { "resources": { "maxItems": 2 } } } ]
             """;
 
         var (_, withError) = BuildWith(
-            WithRootRules(rules), Base(), Layer(ModA, LayerOperation.Add, """[ { "id": "mijo", "masa_g": 4 } ]"""));
+            WithRootRules(rules), Base(), Layer(ModA, LayerOperation.Add, """[ { "id": "millet", "mass_g": 4 } ]"""));
 
         Assert.Equal([TableName], Assert.Single(withError).Errors.Select(error => error.Key));
     }
 
     private static LayeredTable WithEntryRules(string rules)
     {
-        const string place = "\"required\": [\"id\", \"masa_g\"],";
+        const string place = "\"required\": [\"id\", \"mass_g\"],";
         return new LayeredTable(TableName, Schema.Replace(place, $"{rules.Trim()}, {place}"), TypedTable);
     }
 
     private static LayeredTable WithRootRules(string rules)
     {
-        const string place = "\"required\": [\"$schema\", \"schema_version\", \"recursos\", \"ajuste\"],";
+        const string place = "\"required\": [\"$schema\", \"schema_version\", \"resources\", \"adjustment\"],";
         var schema = Schema
             .Replace(place, $"{rules.Trim()}, {place}")
-            .Replace("\"$defs\": {", "\"$defs\": { \"raiz\": { \"required\": [\"ajuste\"] },");
+            .Replace("\"$defs\": {", "\"$defs\": { \"root\": { \"required\": [\"adjustment\"] },");
         return new LayeredTable(TableName, schema, TypedTable);
     }
 

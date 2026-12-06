@@ -21,7 +21,7 @@ public class SchemaValidatorTests
 
     // CA-RC004-2
     [Theory]
-    [InlineData("{ \"type\": \"object\", \"required\": [\"masa_g\"] }", "{}", "required key is missing", "masa_g")]
+    [InlineData("{ \"type\": \"object\", \"required\": [\"mass_g\"] }", "{}", "required key is missing", "mass_g")]
     [InlineData("{ \"properties\": { \"a\": { \"type\": \"string\" } } }", "{ \"a\": 1 }", "invalid type", "\"string\"")]
     [InlineData("{ \"properties\": { \"a\": { \"enum\": [\"kg\"] } } }", "{ \"a\": \"l\" }", "value outside the allowed set", "enum")]
     [InlineData("{ \"properties\": { \"a\": { \"minimum\": 3 } } }", "{ \"a\": 2 }", "value below the minimum", "at least 3")]
@@ -88,17 +88,17 @@ public class SchemaValidatorTests
 
     // CA-RC004-3: required of every file, whatever its schema says.
     [Theory]
-    [InlineData("{\n \"schema_version\": 1 }", "recursos.jsonc:1 [$schema] '$schema' is missing")]
-    [InlineData("{\n \"$schema\": 3, \"schema_version\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
-    [InlineData("{\n \"$schema\": \"\", \"schema_version\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
-    [InlineData("{\n \"$schema\": \"s\" }", "recursos.jsonc:1 [schema_version] 'schema_version' is missing, an integer")]
-    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": \"1\" }", "recursos.jsonc:2 [schema_version] 'schema_version' must be an integer")]
-    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": 1.5 }", "recursos.jsonc:2 [schema_version] 'schema_version' must be an integer")]
-    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": 1.0 }", "recursos.jsonc:2 [schema_version] 'schema_version' must be an integer")]
-    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": null }", "recursos.jsonc:2 [schema_version] 'schema_version' must be an integer")]
-    [InlineData("\n[]", "recursos.jsonc:2 [$] the file must be an object with '$schema' and 'schema_version'")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1 }", "recursos.jsonc:1 [schema_version] 'schema_version' is missing, an integer")]
-    [InlineData("null", "recursos.jsonc:1 [$] the file must be an object with '$schema' and 'schema_version'")]
+    [InlineData("{\n \"schema_version\": 1 }", "resources.jsonc:1 [$schema] '$schema' is missing")]
+    [InlineData("{\n \"$schema\": 3, \"schema_version\": 1 }", "resources.jsonc:2 [$schema] '$schema' must be a non-empty text")]
+    [InlineData("{\n \"$schema\": \"\", \"schema_version\": 1 }", "resources.jsonc:2 [$schema] '$schema' must be a non-empty text")]
+    [InlineData("{\n \"$schema\": \"s\" }", "resources.jsonc:1 [schema_version] 'schema_version' is missing, an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": \"1\" }", "resources.jsonc:2 [schema_version] 'schema_version' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": 1.5 }", "resources.jsonc:2 [schema_version] 'schema_version' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": 1.0 }", "resources.jsonc:2 [schema_version] 'schema_version' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"schema_version\": null }", "resources.jsonc:2 [schema_version] 'schema_version' must be an integer")]
+    [InlineData("\n[]", "resources.jsonc:2 [$] the file must be an object with '$schema' and 'schema_version'")]
+    [InlineData("{ \"$schema\": \"s\",\n \"version_schema\": 1 }", "resources.jsonc:1 [schema_version] 'schema_version' is missing, an integer")]
+    [InlineData("null", "resources.jsonc:1 [$] the file must be an object with '$schema' and 'schema_version'")]
     public void Validate_HeaderMissingOrWrong_IsAnError(string text, string expected)
     {
         var error = Assert.Single(Validate("{}", text));
@@ -109,7 +109,7 @@ public class SchemaValidatorTests
     [Fact]
     public void Validate_HeaderAlsoRejectedByTheSchema_ReportsEachKeyOnce()
     {
-        var errors = Validate(SchemaFixtures.Schema, "{ \"schema_version\": \"1\", \"recursos\": [] }");
+        var errors = Validate(SchemaFixtures.Schema, "{ \"schema_version\": \"1\", \"resources\": [] }");
 
         Assert.Equal(["$schema", "schema_version"], errors.Select(error => error.Key));
     }

@@ -14,31 +14,31 @@ namespace TheGrass.Simulation.Tests.Content;
 public sealed class ParameterLoadingTests : IDisposable
 {
     private const string Mod = "mod_a";
-    private const string Resources = "recursos";
-    private const string ResourceData = "recursos/recursos.jsonc";
-    private const string ResourceSchema = "recursos/recursos.schema.json";
-    private const string Time = "tiempo";
-    private const string TimeData = "partida/tiempo.jsonc";
-    private const string TimeSchema = "partida/tiempo.schema.json";
+    private const string Resources = "resources";
+    private const string ResourceData = "resources/resources.jsonc";
+    private const string ResourceSchema = "resources/resources.schema.json";
+    private const string Time = "time";
+    private const string TimeData = "game/time.jsonc";
+    private const string TimeSchema = "game/time.schema.json";
 
     private const string BaseResources = """
-        { "$schema": "recursos.schema.json", "schema_version": 1,
-          "recursos": [ { "id": "agua", "masa_kg": 1 } ] }
+        { "$schema": "resources.schema.json", "schema_version": 1,
+          "resources": [ { "id": "water", "mass_kg": 1 } ] }
         """;
 
     private const string BaseTime = """
-        { "$schema": "tiempo.schema.json", "schema_version": 1,
-          "paso_s": 60,
-          "carga_max_kg": 2.5,
-          "recurso_inicial": "agua" }
+        { "$schema": "time.schema.json", "schema_version": 1,
+          "step_s": 60,
+          "load_max_kg": 2.5,
+          "resource_initial": "water" }
         """;
 
-    private const string ResourceFields = """ "id": { "type": "string" }, "masa_kg": { "type": "number" } """;
+    private const string ResourceFields = """ "id": { "type": "string" }, "mass_kg": { "type": "number" } """;
 
     private const string TimeFields = """
-        "paso_s": { "type": "integer", "minimum": 1 },
-        "carga_max_kg": { "type": "number" },
-        "recurso_inicial": { "type": "string", "x-ref": "recursos" }
+        "step_s": { "type": "integer", "minimum": 1 },
+        "load_max_kg": { "type": "number" },
+        "resource_initial": { "type": "string", "x-ref": "resources" }
         """;
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-parameters-");
@@ -60,7 +60,7 @@ public sealed class ParameterLoadingTests : IDisposable
         var content = Loader().Load();
 
         var table = Assert.IsAssignableFrom<IContentTable<TimeRecord>>(content.Tables[Time]);
-        Assert.Equal(new TimeRecord(60, new Mass(2500), "agua"), table.Get(table.IdOf(Time)));
+        Assert.Equal(new TimeRecord(60, new Mass(2500), "water"), table.Get(table.IdOf(Time)));
         Assert.Equal(ContentLoader.BaseOrigin, table.OriginOf(table.IdOf(Time)));
     }
 
@@ -88,13 +88,13 @@ public sealed class ParameterLoadingTests : IDisposable
     public void Load_ParameterFileOfAnEarlierSchemaVersion_IsMigrated()
     {
         var current = Loader().Load().Hash;
-        Write(TimeData, BaseTime.Replace("paso_s", "tick_s", StringComparison.Ordinal));
+        Write(TimeData, BaseTime.Replace("step_s", "tick_s", StringComparison.Ordinal));
         var migrations = new SchemaMigrations(2);
         migrations.Register(1, tree =>
         {
             var step = tree["tick_s"]!.DeepClone();
             tree.Remove("tick_s");
-            tree["paso_s"] = step;
+            tree["step_s"] = step;
         });
 
         Assert.Equal(current, Loader(migrations: migrations).Load().Hash);
@@ -105,11 +105,11 @@ public sealed class ParameterLoadingTests : IDisposable
     public void Load_ParameterOutOfItsSchema_IsAnErrorAlongWithThoseOfTheTables()
     {
         Write(TimeData, BaseTime.Replace("60", "0", StringComparison.Ordinal));
-        Write(ResourceData, BaseResources.Replace("1 }", "\"mucha\" }", StringComparison.Ordinal));
+        Write(ResourceData, BaseResources.Replace("1 }", "\"much\" }", StringComparison.Ordinal));
 
         // Those of schema go by the name of what they bind: 'recursos' before 'tiempo'.
         Assert.Equal(
-            [$"{ResourceData}:2 recursos.agua.masa_kg", $"{TimeData}:2 paso_s"],
+            [$"{ResourceData}:2 resources.water.mass_kg", $"{TimeData}:2 step_s"],
             Places(Failure()));
     }
 
@@ -119,28 +119,28 @@ public sealed class ParameterLoadingTests : IDisposable
     {
         Write(TimeData, BaseTime.Replace("2.5", "0.0005", StringComparison.Ordinal));
 
-        Assert.Equal([$"{TimeData}:3 carga_max_kg"], Places(Failure()));
+        Assert.Equal([$"{TimeData}:3 load_max_kg"], Places(Failure()));
     }
 
     // CA-RC023-1: the references of a parameter file are checked like any other.
     [Fact]
     public void Load_ParameterThatCitesAnAbsentEntry_IsAnError()
     {
-        Write(TimeData, BaseTime.Replace("\"agua\"", "\"trigo\"", StringComparison.Ordinal));
+        Write(TimeData, BaseTime.Replace("\"water\"", "\"wheat\"", StringComparison.Ordinal));
 
-        Assert.Equal([$"{TimeData}:4 recurso_inicial"], Places(Failure()));
+        Assert.Equal([$"{TimeData}:4 resource_initial"], Places(Failure()));
     }
 
     // CA-RC023-1: it has no entries, so nothing can cite one of them.
     [Fact]
     public void Load_ReferenceToAParameterFile_IsAnErrorOfTheSchema()
     {
-        Write(ResourceSchema, TableSchema(ResourceFields + """, "de": { "type": "string", "x-ref": "tiempo" } """));
+        Write(ResourceSchema, TableSchema(ResourceFields + """, "de": { "type": "string", "x-ref": "time" } """));
 
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal(ResourceSchema, error.File);
-        Assert.Equal("'tiempo' is a parameter file, not a table", error.Reason);
+        Assert.Equal("'time' is a parameter file, not a table", error.Reason);
     }
 
     // CA-RC023-1: the cross checks read it by its name.
@@ -151,7 +151,7 @@ public sealed class ParameterLoadingTests : IDisposable
 
         var error = Assert.Single(Failure(new WithinTheLoad()).Errors);
 
-        Assert.Equal((ResourceData, "recursos.agua"), (error.File, error.Key));
+        Assert.Equal((ResourceData, "resources.water"), (error.File, error.Key));
     }
 
     // TD-122: whoever loads cannot forget the checks of a binding.
@@ -163,24 +163,24 @@ public sealed class ParameterLoadingTests : IDisposable
 
         var error = Assert.Single(Assert.Throws<ContentLoadException>(() => loader.Load()).Errors);
 
-        Assert.Equal((ResourceData, "recursos.agua"), (error.File, error.Key));
+        Assert.Equal((ResourceData, "resources.water"), (error.File, error.Key));
     }
 
     // TD-122: and it judges the mods like any other.
     [Fact]
     public void LoadWithMods_ModThatBreaksACheckOfABinding_IsLeftOut()
     {
-        var mod = ModThatAdds(Resources, """{ "id": "piedra", "masa_kg": 9 }""");
+        var mod = ModThatAdds(Resources, """{ "id": "stone", "mass_kg": 9 }""");
 
         var loaded = LoaderOf(TimeBinding().CheckedBy(new WithinTheLoad()), mod).LoadWithMods();
 
-        Assert.Equal("recursos.piedra", Assert.Single(Assert.Single(loaded.WithError).Errors).Key);
+        Assert.Equal("resources.stone", Assert.Single(Assert.Single(loaded.WithError).Errors).Key);
     }
 
     // TD-122: typing may count on the checks of its binding, so a file they could not judge is not typed.
     [Theory]
     [InlineData("{")]
-    [InlineData("""{ "$schema": "recursos", "schema_version": 1, "recursos": [ { "masa_kg": 1 } ] }""")]
+    [InlineData("""{ "$schema": "resources", "schema_version": 1, "resources": [ { "mass_kg": 1 } ] }""")]
     public void Load_ParameterFileWhoseCheckCannotRun_IsNotTyped(string brokenResources)
     {
         Write(ResourceData, brokenResources);
@@ -226,14 +226,14 @@ public sealed class ParameterLoadingTests : IDisposable
     [Fact]
     public void LoadWithMods_ModOfATable_KeepsTheParameters()
     {
-        var mod = ModThatAdds(Resources, """{ "id": "mijo", "masa_kg": 2 }""");
+        var mod = ModThatAdds(Resources, """{ "id": "millet", "mass_kg": 2 }""");
 
         var loaded = Loader(mods: [mod]).LoadWithMods();
 
         Assert.Empty(loaded.WithError);
         var table = Assert.IsAssignableFrom<IContentTable<TimeRecord>>(loaded.Content.Tables[Time]);
         Assert.Equal(60, table.Get(table.IdOf(Time)).StepSeconds);
-        var expected = ExpectedTables(new ContentEntry<ResourceRecord>("mijo", new ResourceRecord(new Mass(2000)), Mod));
+        var expected = ExpectedTables(new ContentEntry<ResourceRecord>("millet", new ResourceRecord(new Mass(2000)), Mod));
         Assert.Equal(ContentSet.Create(expected, [ContentLoader.BaseOrigin, Mod]).Hash, loaded.Content.Hash);
     }
 
@@ -241,12 +241,12 @@ public sealed class ParameterLoadingTests : IDisposable
     [Fact]
     public void LoadWithMods_ModThatBreaksACrossCheckWithTheParameters_IsLeftOut()
     {
-        var mod = ModThatAdds(Resources, """{ "id": "piedra", "masa_kg": 9 }""");
+        var mod = ModThatAdds(Resources, """{ "id": "stone", "mass_kg": 9 }""");
 
         var loaded = Loader(mods: [mod], validators: [new WithinTheLoad()]).LoadWithMods();
 
         var rejected = Assert.Single(loaded.WithError);
-        Assert.Equal("recursos.piedra", Assert.Single(rejected.Errors).Key);
+        Assert.Equal("resources.stone", Assert.Single(rejected.Errors).Key);
         Assert.Equal(
             ContentSet.Create(ExpectedTables(), [ContentLoader.BaseOrigin]).Hash, loaded.Content.Hash);
     }
@@ -255,7 +255,7 @@ public sealed class ParameterLoadingTests : IDisposable
     [Fact]
     public void LoadWithMods_ModThatChangesAParameterFile_IsLeftOut()
     {
-        var mod = ModThatAdds(Time, """{ "id": "tiempo", "paso_s": 1 }""");
+        var mod = ModThatAdds(Time, """{ "id": "time", "step_s": 1 }""");
 
         var loaded = Loader(mods: [mod]).LoadWithMods();
 
@@ -268,16 +268,16 @@ public sealed class ParameterLoadingTests : IDisposable
     [Fact]
     public void Load_UnclaimedJsoncFiles_AreErrorsThatNameThemAlongWithTheOthers()
     {
-        Write("zonas.jsonc", "{}");
-        Write("partida/nueva/olvidado.JSONC", "{}");
-        Write("partida/notas.md", "not content");
-        Write("partida/suelto.schema.json", "{}");
+        Write("zones.jsonc", "{}");
+        Write("game/new/forgotten.JSONC", "{}");
+        Write("game/notes.md", "not content");
+        Write("game/loose.schema.json", "{}");
         Write(TimeData, BaseTime.Replace("60", "0", StringComparison.Ordinal));
 
         var errors = Failure().Errors;
 
-        Assert.Equal([TimeData, "partida/nueva/olvidado.JSONC", "zonas.jsonc"], errors.Select(error => error.File));
-        Assert.Equal("zonas.jsonc [$] no loader reads this file", errors[2].ToString());
+        Assert.Equal([TimeData, "game/new/forgotten.JSONC", "zones.jsonc"], errors.Select(error => error.File));
+        Assert.Equal("zones.jsonc [$] no loader reads this file", errors[2].ToString());
     }
 
     // CA-RC023-2: looking for unclaimed files needs a folder; without it, the bound ones are just absent.
@@ -295,14 +295,14 @@ public sealed class ParameterLoadingTests : IDisposable
 
     // CA-RC023-3
     [Theory]
-    [InlineData("#/$defs/ausente")]
+    [InlineData("#/$defs/absent")]
     [InlineData("#ancla")]
-    [InlineData("otro.schema.json#/$defs/paso")]
-    [InlineData("https://example.invalid/paso.schema.json")]
+    [InlineData("other.schema.json#/$defs/step")]
+    [InlineData("https://example.invalid/step.schema.json")]
     public void Load_SchemaWithAReferenceThatLeadsNowhere_IsAnErrorOfItsFile(string reference)
     {
         Write(TimeSchema, ParameterSchema(TimeFields + $$""", "extra": { "$ref": "{{reference}}" }"""));
-        Write(TimeData, BaseTime.Replace("\"paso_s\"", "\"extra\": 1, \"paso_s\"", StringComparison.Ordinal));
+        Write(TimeData, BaseTime.Replace("\"step_s\"", "\"extra\": 1, \"step_s\"", StringComparison.Ordinal));
 
         var error = Assert.Single(Failure().Errors);
 
@@ -315,7 +315,7 @@ public sealed class ParameterLoadingTests : IDisposable
     [Fact]
     public void Load_ReferenceThatNoDataReaches_IsAnErrorToo()
     {
-        Write(ResourceSchema, TableSchema(ResourceFields + """, "extra": { "$ref": "#/$defs/ausente" } """));
+        Write(ResourceSchema, TableSchema(ResourceFields + """, "extra": { "$ref": "#/$defs/absent" } """));
 
         Assert.Equal(ResourceSchema, Assert.Single(Failure().Errors).File);
     }
@@ -324,7 +324,7 @@ public sealed class ParameterLoadingTests : IDisposable
     [Fact]
     public void Load_BrokenReferenceAndUnreadableData_ReportsBoth()
     {
-        Write(TimeSchema, ParameterSchema(TimeFields + """, "extra": { "$ref": "#/$defs/ausente" } """));
+        Write(TimeSchema, ParameterSchema(TimeFields + """, "extra": { "$ref": "#/$defs/absent" } """));
         Write(TimeData, "{");
 
         Assert.Equal([TimeData, TimeSchema], Failure().Errors.Select(error => error.File));
@@ -332,12 +332,12 @@ public sealed class ParameterLoadingTests : IDisposable
 
     // CA-RC023-3: also where the walk of the schema does not go.
     [Theory]
-    [InlineData("""{ "not": { "$ref": "#/$defs/ausente" } }""")]
-    [InlineData("""{ "if": { "$ref": "#/$defs/ausente" }, "then": { } }""")]
+    [InlineData("""{ "not": { "$ref": "#/$defs/absent" } }""")]
+    [InlineData("""{ "if": { "$ref": "#/$defs/absent" }, "then": { } }""")]
     public void Load_BrokenReferenceInAConditionalKeyword_IsAnErrorOfItsFile(string field)
     {
         Write(TimeSchema, ParameterSchema(TimeFields + $$""", "extra": {{field}}"""));
-        Write(TimeData, BaseTime.Replace("\"paso_s\"", "\"extra\": 1, \"paso_s\"", StringComparison.Ordinal));
+        Write(TimeData, BaseTime.Replace("\"step_s\"", "\"extra\": 1, \"step_s\"", StringComparison.Ordinal));
 
         var error = Assert.Single(Failure().Errors);
 
@@ -348,33 +348,33 @@ public sealed class ParameterLoadingTests : IDisposable
     // CA-RC023-3: a subschema with its own "$id" starts its references anew, so one that the root
     // could satisfy leads nowhere from there.
     [Theory]
-    [InlineData("""{ "$id": "https://example.invalid/extra", "$ref": "#/$defs/paso" }""")]
-    [InlineData("""{ "$id": "https://example.invalid/extra", "allOf": [ { "$ref": "#/$defs/paso" } ] }""")]
+    [InlineData("""{ "$id": "https://example.invalid/extra", "$ref": "#/$defs/step" }""")]
+    [InlineData("""{ "$id": "https://example.invalid/extra", "allOf": [ { "$ref": "#/$defs/step" } ] }""")]
     public void Load_ReferenceUnderASubschemaWithItsOwnId_IsAnErrorOfItsFile(string field)
     {
         Write(TimeSchema, SchemaWithADefinition(field));
-        Write(TimeData, BaseTime.Replace("\"paso_s\"", "\"extra\": 1, \"paso_s\"", StringComparison.Ordinal));
+        Write(TimeData, BaseTime.Replace("\"step_s\"", "\"extra\": 1, \"step_s\"", StringComparison.Ordinal));
 
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal((TimeSchema, "extra"), (error.File, error.Key));
-        Assert.Equal("cannot follow '$ref' inside the schema (#/$defs/paso)", error.Reason);
+        Assert.Equal("cannot follow '$ref' inside the schema (#/$defs/step)", error.Reason);
     }
 
     // CA-RC023-3: the "$id" of the file itself changes nothing.
     [Fact]
     public void Load_ReferenceInASchemaWithAnId_IsFollowed()
     {
-        Write(TimeSchema, SchemaWithADefinition("""{ "$ref": "#/$defs/paso" }""")
-            .Replace("\"required\"", "\"$id\": \"https://example.invalid/tiempo\", \"required\"", StringComparison.Ordinal));
-        Write(TimeData, BaseTime.Replace("\"paso_s\"", "\"extra\": 1, \"paso_s\"", StringComparison.Ordinal));
+        Write(TimeSchema, SchemaWithADefinition("""{ "$ref": "#/$defs/step" }""")
+            .Replace("\"required\"", "\"$id\": \"https://example.invalid/time\", \"required\"", StringComparison.Ordinal));
+        Write(TimeData, BaseTime.Replace("\"step_s\"", "\"extra\": 1, \"step_s\"", StringComparison.Ordinal));
 
         Assert.Contains(Time, Loader().Load().Tables.Keys);
     }
 
     private static string SchemaWithADefinition(string extraField) =>
         ParameterSchema(TimeFields + $$""", "extra": {{extraField}}""")
-            .Replace("\"required\"", "\"$defs\": { \"paso\": { \"type\": \"integer\" } }, \"required\"", StringComparison.Ordinal);
+            .Replace("\"required\"", "\"$defs\": { \"step\": { \"type\": \"integer\" } }, \"required\"", StringComparison.Ordinal);
 
     private static string TableSchema(string fields) =>
         $$"""
@@ -383,7 +383,7 @@ public sealed class ParameterLoadingTests : IDisposable
           "properties": {
             "$schema": { "type": "string" },
             "schema_version": { "type": "integer" },
-            "recursos": { "type": "array", "items": {
+            "resources": { "type": "array", "items": {
               "type": "object", "properties": { {{fields}} } } }
           }
         }
@@ -394,7 +394,7 @@ public sealed class ParameterLoadingTests : IDisposable
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["paso_s"],
+          "required": ["step_s"],
           "properties": {
             "$schema": { "type": "string" },
             "schema_version": { "type": "integer" },
@@ -407,20 +407,20 @@ public sealed class ParameterLoadingTests : IDisposable
     {
         [Resources] = new ContentTable<ResourceRecord>(
         [
-            new ContentEntry<ResourceRecord>("agua", new ResourceRecord(new Mass(1000)), ContentLoader.BaseOrigin),
+            new ContentEntry<ResourceRecord>("water", new ResourceRecord(new Mass(1000)), ContentLoader.BaseOrigin),
             .. added,
         ]),
         [Time] = new ContentTable<TimeRecord>(
-            [new ContentEntry<TimeRecord>(Time, new TimeRecord(60, new Mass(2500), "agua"), ContentLoader.BaseOrigin)]),
+            [new ContentEntry<TimeRecord>(Time, new TimeRecord(60, new Mass(2500), "water"), ContentLoader.BaseOrigin)]),
     };
 
     private static ResourceRecord BuildResource(SourceEntry entry, ICollection<ContentError> errors) =>
-        new(MassOf(entry, "masa_kg", errors));
+        new(MassOf(entry, "mass_kg", errors));
 
     private static TimeRecord BuildTime(SourceEntry entry, ICollection<ContentError> errors) => new(
-        entry.Value["paso_s"]!.GetValue<long>(),
-        MassOf(entry, "carga_max_kg", errors),
-        entry.Value["recurso_inicial"]!.GetValue<string>());
+        entry.Value["step_s"]!.GetValue<long>(),
+        MassOf(entry, "load_max_kg", errors),
+        entry.Value["resource_initial"]!.GetValue<string>());
 
     private static Mass MassOf(SourceEntry entry, string field, ICollection<ContentError> errors)
     {
@@ -487,7 +487,7 @@ public sealed class ParameterLoadingTests : IDisposable
     /// <summary>No resource weighs more than the load a parameter allows.</summary>
     private sealed class WithinTheLoad : ICrossValidator
     {
-        public string Id => "carga";
+        public string Id => "load";
 
         public IReadOnlyList<string> Reads => [Resources, Time];
 
@@ -495,13 +495,13 @@ public sealed class ParameterLoadingTests : IDisposable
 
         public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables)
         {
-            var limit = tables[Time].Document.Root!["carga_max_kg"]!.GetValue<double>();
+            var limit = tables[Time].Document.Root!["load_max_kg"]!.GetValue<double>();
             var file = tables[Resources].File;
             return tables[Resources].Document.Root![Resources]!.AsArray()
                 .Select(entry => entry!.AsObject())
-                .Where(entry => entry["masa_kg"]!.GetValue<double>() > limit)
+                .Where(entry => entry["mass_kg"]!.GetValue<double>() > limit)
                 .Select(entry => new ContentError(
-                    file, null, $"{Resources}.{entry["id"]!.GetValue<string>()}", "pesa demasiado"));
+                    file, null, $"{Resources}.{entry["id"]!.GetValue<string>()}", "weighs too_much"));
         }
     }
 }
