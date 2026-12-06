@@ -169,7 +169,7 @@ public sealed class ContentLoaderLayerTests : IDisposable
 
         var error = Assert.Single(Assert.Single(loaded.WithError).Errors);
         Assert.Equal((ModA, null, key), (error.File, error.Line, error.Key));
-        Assert.Equal("no es múltiplo de la unidad mínima", error.Reason);
+        Assert.Equal("not a multiple of the minimum unit", error.Reason);
         Assert.Equal(BaseHash(), loaded.Content.Hash);
     }
 
@@ -322,8 +322,8 @@ public sealed class ContentLoaderLayerTests : IDisposable
 
         Assert.Equal(
             [
-                "«anadir» en la capa «mod_a», cambio 2: la entrada necesita un «id» de texto no vacío",
-                "«parchear» en la capa «mod_a», cambio 3: la entrada necesita un «id» de texto no vacío",
+                "'anadir' in layer 'mod_a', change 2: the entry needs a non-empty text 'id'",
+                "'parchear' in layer 'mod_a', change 3: the entry needs a non-empty text 'id'",
             ],
             errors.Select(error => error.Reason));
     }

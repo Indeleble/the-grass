@@ -13,9 +13,9 @@ namespace TheGrass.Simulation.Tests.Datos;
 public sealed class TimeMarkTests : IDisposable
 {
     private const string NoMark =
-        "falta «x-flujo» en un campo que acaba en una unidad de tiempo: true si es una tasa, false si es una duración";
+        "'x-flujo' is missing on a field that ends in a unit of time: true for a rate, false for a duration";
 
-    private const string BothMarks = "«x-flujo» está como true y como false: el campo es una tasa o una duración";
+    private const string BothMarks = "'x-flujo' is set as both true and false: the field is a rate or a duration";
 
     private const string Integer = "\"type\": \"integer\", \"x-clase\": \"natural\"";
 
@@ -45,7 +45,7 @@ public sealed class TimeMarkTests : IDisposable
         Assert.Equal([$"a.schema.json:1 [{name}] {NoMark}"], Texts(report));
     }
 
-    // CA-RC029-1: «_mundo» goes after the unit and does not hide it.
+    // CA-RC029-1: '_mundo' goes after the unit and does not hide it.
     [Fact]
     public void Check_WorldTimeFieldWithoutMark_IsAnError()
     {
@@ -142,7 +142,7 @@ public sealed class TimeMarkTests : IDisposable
         var converter = Described("{ \"caudal_m3_h\": \"1/2\" }", "\"caudal_m3_h\": { \"x-flujo\": true }");
 
         Assert.False(converter.TryRate("/caudal_m3_h", out _, out var error));
-        Assert.Equal(("a.jsonc", "caudal_m3_h", "debe ser un número"), (error.File, error.Key, error.Reason));
+        Assert.Equal(("a.jsonc", "caudal_m3_h", "must be a number"), (error.File, error.Key, error.Reason));
     }
 
     // CA-RC029-2: the mark of a list holds for its elements, also through "allOf", "$ref" and a map.

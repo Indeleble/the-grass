@@ -12,7 +12,7 @@ public class SchemaMigrationTests
 {
     private const string File = "recursos.jsonc";
 
-    // Version 1 called the mass «peso_g» and had no unit.
+    // Version 1 called the mass 'peso_g' and had no unit.
     private const string Version1 = """
         {
           "$schema": "recursos.schema.json",
@@ -102,11 +102,11 @@ public class SchemaMigrationTests
 
     // CA-RC007-3
     [Theory]
-    [InlineData(4, "«version_esquema» 4 es posterior a la conocida: se espera la 3")]
-    [InlineData(9999999999, "«version_esquema» 9999999999 es posterior a la conocida: se espera la 3")]
-    [InlineData(1, "no hay migración desde «version_esquema» 1: se espera la 3")]
-    [InlineData(0, "no hay migración desde «version_esquema» 0: se espera la 3")]
-    [InlineData(-1, "no hay migración desde «version_esquema» -1: se espera la 3")]
+    [InlineData(4, "'version_esquema' 4 is newer than the known one: expected 3")]
+    [InlineData(9999999999, "'version_esquema' 9999999999 is newer than the known one: expected 3")]
+    [InlineData(1, "there is no migration from 'version_esquema' 1: expected 3")]
+    [InlineData(0, "there is no migration from 'version_esquema' 0: expected 3")]
+    [InlineData(-1, "there is no migration from 'version_esquema' -1: expected 3")]
     public void TryMigrate_VersionThatCannotReachTheCurrentOne_FailsNamingFileAndBothVersions(
         long fileVersion, string reason)
     {
@@ -131,7 +131,7 @@ public class SchemaMigrationTests
         var succeeded = migrations.TryMigrate(File, Read(WithVersion(1)), out _, out var error);
 
         Assert.False(succeeded);
-        Assert.Equal("no hay migración desde «version_esquema» 1: se espera la 3", error!.Reason);
+        Assert.Equal("there is no migration from 'version_esquema' 1: expected 3", error!.Reason);
         Assert.Equal(0, applied);
     }
 
@@ -288,7 +288,7 @@ public class SchemaMigrationTests
                 File,
                 2,
                 "version_esquema",
-                $"la migración desde «version_esquema» {fileVersion} ha fallado en el paso 2→3 (InvalidOperationException: boom)"),
+                $"the migration from 'version_esquema' {fileVersion} failed at step 2->3 (InvalidOperationException: boom)"),
             error);
     }
 
@@ -312,7 +312,7 @@ public class SchemaMigrationTests
         Assert.False(succeeded);
         Assert.Null(migrated);
         Assert.Equal((File, 1, "version_esquema"), (error!.File, error.Line!.Value, error.Key));
-        Assert.StartsWith("la migración desde «version_esquema» 1 ha fallado en el paso 1→2 (", error.Reason, StringComparison.Ordinal);
+        Assert.StartsWith("the migration from 'version_esquema' 1 failed at step 1->2 (", error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC018-1: a value that cannot be written only fails once the step has returned, so no step is blamed.
@@ -327,7 +327,7 @@ public class SchemaMigrationTests
         Assert.False(succeeded);
         Assert.Null(migrated);
         Assert.Equal(File, error!.File);
-        Assert.StartsWith("la migración desde «version_esquema» 1 ha fallado (", error.Reason, StringComparison.Ordinal);
+        Assert.StartsWith("the migration from 'version_esquema' 1 failed (", error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC018-1: an error is one line, even when the message of the exception is not.
@@ -339,7 +339,7 @@ public class SchemaMigrationTests
 
         Assert.False(migrations.TryMigrate(File, Read(WithVersion(1)), out _, out var error));
 
-        Assert.Equal("la migración desde «version_esquema» 1 ha fallado en el paso 1→2 (InvalidOperationException: uno dos tres)", error.Reason);
+        Assert.Equal("the migration from 'version_esquema' 1 failed at step 1->2 (InvalidOperationException: uno dos tres)", error.Reason);
     }
 
     // CA-RC018-2

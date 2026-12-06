@@ -20,8 +20,8 @@ public sealed class ContentLoaderMessagesTests : IDisposable
     private const string TimeSchema = "partida/tiempo.schema.json";
 
     private const string TooDeep =
-        "anidado demasiado: un archivo admite como mucho 64 objetos o listas uno dentro de otro, "
-        + "contando su raíz y, en una tabla, la lista de entradas";
+        "nested too deeply: a file allows at most 64 objects or lists inside one another, "
+        + "counting its root and, in a table, the entry list";
 
     private const string Schema = """
         {
@@ -195,7 +195,7 @@ public sealed class ContentLoaderMessagesTests : IDisposable
         var loaded = Loader(ModThatAdds(Time, """{ "id": "tiempo" }""")).LoadWithMods();
 
         var error = Assert.Single(Assert.Single(loaded.WithError).Errors);
-        Assert.Equal("«tiempo» es un archivo de parámetros, no una tabla", error.Reason);
+        Assert.Equal("'tiempo' is a parameter file, not a table", error.Reason);
         Assert.Equal(1, error.Line);
     }
 
@@ -211,7 +211,7 @@ public sealed class ContentLoaderMessagesTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal(
-            (ResourceSchema, "«tiempo» es un archivo de parámetros, no una tabla"),
+            (ResourceSchema, "'tiempo' is a parameter file, not a table"),
             (error.File, error.Reason));
     }
 
@@ -222,7 +222,7 @@ public sealed class ContentLoaderMessagesTests : IDisposable
         var loaded = Loader(ModThatAdds("cultivos", """{ "id": "x" }""")).LoadWithMods();
 
         var error = Assert.Single(Assert.Single(loaded.WithError).Errors);
-        Assert.Equal("la tabla «cultivos» no existe", error.Reason);
+        Assert.Equal("the table 'cultivos' does not exist", error.Reason);
     }
 
     private static string DeepEntry(int nestedLists) =>

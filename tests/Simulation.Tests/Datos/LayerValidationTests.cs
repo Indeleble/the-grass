@@ -75,7 +75,7 @@ public class LayerValidationTests
         var layer = Assert.Single(withError);
         Assert.Equal(ModA, layer.Origin);
         var error = Assert.Single(layer.Errors);
-        Assert.StartsWith("mod_a.jsonc:3 [recursos.piedra.masa_g] valor menor que el mínimo", error.ToString());
+        Assert.StartsWith("mod_a.jsonc:3 [recursos.piedra.masa_g] value below the minimum", error.ToString());
     }
 
     // CA-RC009-1
@@ -584,8 +584,8 @@ public class LayerValidationTests
         var error = Assert.Single(Assert.Single(withError).Errors);
         Assert.Equal(TableName, error.File);
         Assert.Equal(
-            $"el esquema de la tabla «{TableName}» no se puede usar: la regla de la lista bajo «{keyword}» en la raíz "
-            + "no se aplica a las capas: escríbela en «properties» o bajo «allOf»",
+            $"the schema of table '{TableName}' cannot be used: the list rule under '{keyword}' at the root "
+            + "does not apply to layers: write it in 'properties' or under 'allOf'",
             error.Reason);
         Assert.NotNull(error.Line);
     }

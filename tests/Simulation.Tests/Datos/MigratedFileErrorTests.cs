@@ -32,8 +32,8 @@ public sealed class MigratedFileErrorTests : IDisposable
 
     // CA-RC022-3: whichever step finds the error, and the line and key stay those of before.
     [Theory]
-    [InlineData("\"mucha\"", "tipo no válido")]
-    [InlineData("0.0005", "no es múltiplo de la unidad mínima")]
+    [InlineData("\"mucha\"", "invalid type")]
+    [InlineData("0.0005", "not a multiple of the minimum unit")]
     [InlineData("999", TooHeavy.Reason)]
     public void Load_ErrorInAMigratedFile_SaysTheVersionItWasMigratedFrom(string weight, string found)
     {
@@ -43,7 +43,7 @@ public sealed class MigratedFileErrorTests : IDisposable
 
         Assert.Equal((ResourceData, 3, "recursos.lena.masa_kg"), (error.File, error.Line, error.Key));
         Assert.StartsWith(found, error.Reason, StringComparison.Ordinal);
-        Assert.EndsWith("; el archivo se migró desde «version_esquema» 1", error.Reason, StringComparison.Ordinal);
+        Assert.EndsWith("; the file was migrated from 'version_esquema' 1", error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC022-3: the version is that of the file, not that of the last step.
@@ -54,7 +54,7 @@ public sealed class MigratedFileErrorTests : IDisposable
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.EndsWith("; el archivo se migró desde «version_esquema» 2", error.Reason, StringComparison.Ordinal);
+        Assert.EndsWith("; the file was migrated from 'version_esquema' 2", error.Reason, StringComparison.Ordinal);
     }
 
     // CA-RC022-3: only the errors of the migrated file say so.
@@ -92,13 +92,13 @@ public sealed class MigratedFileErrorTests : IDisposable
 
         Assert.NotEmpty(errors);
         Assert.All(errors, error => Assert.EndsWith(
-            "; el archivo se migró desde «version_esquema» 1", error.Reason, StringComparison.Ordinal));
+            "; the file was migrated from 'version_esquema' 1", error.Reason, StringComparison.Ordinal));
     }
 
     // CA-RC022-3: the line of the file an error cites is that of its migrated tree too.
     [Theory]
-    [InlineData(1, "parámetro repetido: ya está en a.jsonc:2, que se migró desde «version_esquema» 1")]
-    [InlineData(CurrentVersion, "parámetro repetido: ya está en a.jsonc:2")]
+    [InlineData(1, "repeated parameter: already in a.jsonc:2, which was migrated from 'version_esquema' 1")]
+    [InlineData(CurrentVersion, "repeated parameter: already in a.jsonc:2")]
     public void Check_ParameterRepeatedFromAMigratedFile_SaysThatOneWasMigrated(int firstVersion, string expected)
     {
         var first = Parameters("a.jsonc", firstVersion);
@@ -137,7 +137,7 @@ public sealed class MigratedFileErrorTests : IDisposable
         return Assert.Throws<ContentLoadException>(() => loader.Load());
     }
 
-    // Version 1 called the mass «peso_kg»; version 2 differs from the current one in nothing else.
+    // Version 1 called the mass 'peso_kg'; version 2 differs from the current one in nothing else.
     private static SchemaMigrations Migrations()
     {
         var migrations = new SchemaMigrations(CurrentVersion);

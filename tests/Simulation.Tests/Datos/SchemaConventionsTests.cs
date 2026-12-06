@@ -8,7 +8,7 @@ namespace TheGrass.Simulation.Tests.Datos;
 
 public class SchemaConventionsTests
 {
-    private const string NoClass = "falta «x-clase» («natural» o «mundo») en un campo numérico";
+    private const string NoClass = "'x-clase' ('natural' or 'mundo') is missing on a numeric field";
 
     private const string FourViolations = """
         {
@@ -29,7 +29,7 @@ public class SchemaConventionsTests
             "$schema": { "type": "string" },
             "version_esquema": { "type": "integer" },
             "jornada_max_h": { "type": "integer", "x-clase": "natural", "x-flujo": false },
-            // «mundo» inside a name is only a suffix when it closes it
+            // 'mundo' inside a name is only a suffix when it closes it
             "paso_mundo_s": { "type": "integer", "x-clase": "natural", "x-flujo": false },
             "limite_lena_m3_mundo": { "type": "number", "x-clase": "mundo" },
             "plantas_max_mundo": { "$ref": "#/$defs/recuento" },
@@ -66,9 +66,9 @@ public class SchemaConventionsTests
         Assert.Equal(
             [
                 $"a.schema.json:4 [consumo_m3_dia] {NoClass}",
-                "a.schema.json:6 [lena_inicial_m3_mundo] el nombre acaba en «_mundo» pero «x-clase» es «natural»",
-                "a.schema.json:5 [limite_lena_m3] «x-clase» es «mundo»: el nombre debe acabar en «_mundo»",
-                "a.schema.json:7 [reserva_mundo_m3] «_mundo» va al final, tras la unidad",
+                "a.schema.json:6 [lena_inicial_m3_mundo] the name ends in '_mundo' but 'x-clase' is 'natural'",
+                "a.schema.json:5 [limite_lena_m3] 'x-clase' is 'mundo': the name must end in '_mundo'",
+                "a.schema.json:7 [reserva_mundo_m3] '_mundo' goes last, after the unit",
             ],
             Texts(report));
     }
@@ -145,7 +145,7 @@ public class SchemaConventionsTests
     {
         var report = Check(Schema("a.schema.json", "{ \"properties\": { \"n_s\": { \"type\": \"integer\", \"x-clase\": \"otra\" } } }"));
 
-        Assert.Equal(["a.schema.json:1 [n_s] «x-clase» debe ser «natural» o «mundo»"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [n_s] 'x-clase' must be 'natural' or 'mundo'"], Texts(report));
     }
 
     // A reference that cannot be followed would let a number go unchecked.
@@ -156,7 +156,7 @@ public class SchemaConventionsTests
     {
         var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ \"n\": {{ \"$ref\": \"{reference}\" }} }} }}"));
 
-        Assert.Equal([$"a.schema.json:1 [n] no se puede seguir «$ref» dentro del esquema ({reference})"], Texts(report));
+        Assert.Equal([$"a.schema.json:1 [n] cannot follow '$ref' inside the schema ({reference})"], Texts(report));
     }
 
     // CA-RC005-4
@@ -198,7 +198,7 @@ public class SchemaConventionsTests
         // Mark and class written in two parts that always apply are named at both places.
         Assert.NotEmpty(errors);
         Assert.All(errors, error => Assert.Equal(
-            "un flujo («x-flujo») va en unidades naturales: «x-clase» debe ser «natural»", error.Reason));
+            "a flow ('x-flujo') is in natural units: 'x-clase' must be 'natural'", error.Reason));
     }
 
     // CA-RC019-1: the boundary.
@@ -219,7 +219,7 @@ public class SchemaConventionsTests
     {
         var report = Check(Schema("a.schema.json", $"{{ \"properties\": {{ \"n_s\": {{ \"type\": \"integer\", \"x-clase\": \"natural\", \"x-flujo\": {mark} }} }} }}"));
 
-        Assert.Equal(["a.schema.json:1 [n_s] «x-flujo» debe ser true o false"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [n_s] 'x-flujo' must be true or false"], Texts(report));
     }
 
     // CA-RC019-6
@@ -277,7 +277,7 @@ public class SchemaConventionsTests
 
         var report = Check(Schema("a.schema.json", $"{{ {Base}, \"then\": {{ \"properties\": {{ \"n_s\": {refinement} }} }} }}"));
 
-        Assert.Equal(["a.schema.json:1 [n_s] «x-clase» es «mundo»: el nombre debe acabar en «_mundo»"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [n_s] 'x-clase' is 'mundo': the name must end in '_mundo'"], Texts(report));
     }
 
     private static ConventionReport Check(params ContentFile[] schemas) => SchemaConventions.Check(schemas);

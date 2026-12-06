@@ -214,7 +214,7 @@ public sealed class ContentLoaderTests : IDisposable
         var errors = Failure().Errors;
 
         Assert.Equal([absent, RecipeData], errors.Select(error => error.File));
-        Assert.Equal("falta el archivo", errors[0].Reason);
+        Assert.Equal("the file is missing", errors[0].Reason);
     }
 
     // CA-RC011-3
@@ -263,7 +263,7 @@ public sealed class ContentLoaderTests : IDisposable
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal("recursos/recursos.jsonc:4 [recursos.lena.id] ID repetido", error.ToString());
+        Assert.Equal("recursos/recursos.jsonc:4 [recursos.lena.id] repeated ID", error.ToString());
     }
 
     // CA-RC011-3
@@ -282,7 +282,7 @@ public sealed class ContentLoaderTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal(key, error.Key);
-        Assert.Equal("la entrada necesita un «id» de texto no vacío", error.Reason);
+        Assert.Equal("the entry needs a non-empty text 'id'", error.Reason);
     }
 
     // CA-RC011-3
@@ -294,7 +294,7 @@ public sealed class ContentLoaderTests : IDisposable
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal($"{RecipeData}:1 [recetas] falta la lista de entradas de la tabla", error.ToString());
+        Assert.Equal($"{RecipeData}:1 [recetas] the table's entry list is missing", error.ToString());
     }
 
     // CA-RC011-3: an id the typed table rejects is an error of the file, not a crash.
@@ -348,7 +348,7 @@ public sealed class ContentLoaderTests : IDisposable
         var errors = Failure().Errors;
 
         Assert.Equal([RecipeData, ResourceSchema], errors.Select(error => error.File));
-        Assert.StartsWith("el archivo no es un JSON Schema válido (", errors[1].Reason, StringComparison.Ordinal);
+        Assert.StartsWith("the file is not a valid JSON Schema (", errors[1].Reason, StringComparison.Ordinal);
     }
 
     // CA-RC011-3: the fault of the schema does not wait for its data file to be readable.
@@ -387,13 +387,13 @@ public sealed class ContentLoaderTests : IDisposable
     {
         WriteValidContent();
         byte[] mark = withByteOrderMark ? [0xEF, 0xBB, 0xBF] : [];
-        // «ñ» as a single byte, as Windows-1252 writes it, inside a comment.
+        // 'ñ' as a single byte, as Windows-1252 writes it, inside a comment.
         File.WriteAllBytes(
             PathOf(ResourceData), [.. mark, .. "// le"u8, 0xF1, .. "a\n"u8, .. Encoding.UTF8.GetBytes(ValidResources)]);
 
         var error = Assert.Single(Failure().Errors);
 
-        Assert.Equal($"{ResourceData} [$] el archivo no está en UTF-8", error.ToString());
+        Assert.Equal($"{ResourceData} [$] the file is not in UTF-8", error.ToString());
     }
 
     // CA-RC011-3

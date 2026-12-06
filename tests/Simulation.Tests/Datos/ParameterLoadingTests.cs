@@ -107,7 +107,7 @@ public sealed class ParameterLoadingTests : IDisposable
         Write(TimeData, BaseTime.Replace("60", "0", StringComparison.Ordinal));
         Write(ResourceData, BaseResources.Replace("1 }", "\"mucha\" }", StringComparison.Ordinal));
 
-        // Those of schema go by the name of what they bind: «recursos» before «tiempo».
+        // Those of schema go by the name of what they bind: 'recursos' before 'tiempo'.
         Assert.Equal(
             [$"{ResourceData}:2 recursos.agua.masa_kg", $"{TimeData}:2 paso_s"],
             Places(Failure()));
@@ -140,7 +140,7 @@ public sealed class ParameterLoadingTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal(ResourceSchema, error.File);
-        Assert.Equal("«tiempo» es un archivo de parámetros, no una tabla", error.Reason);
+        Assert.Equal("'tiempo' is a parameter file, not a table", error.Reason);
     }
 
     // CA-RC023-1: the cross checks read it by its name.
@@ -219,7 +219,7 @@ public sealed class ParameterLoadingTests : IDisposable
     {
         File.Delete(PathOf(TimeData));
 
-        Assert.Equal($"{TimeData} [$] falta el archivo", Assert.Single(Failure().Errors).ToString());
+        Assert.Equal($"{TimeData} [$] the file is missing", Assert.Single(Failure().Errors).ToString());
     }
 
     // CA-RC023-1 with the layers of story 021.
@@ -277,7 +277,7 @@ public sealed class ParameterLoadingTests : IDisposable
         var errors = Failure().Errors;
 
         Assert.Equal([TimeData, "partida/nueva/olvidado.JSONC", "zonas.jsonc"], errors.Select(error => error.File));
-        Assert.Equal("zonas.jsonc [$] ningún cargador lee este archivo", errors[2].ToString());
+        Assert.Equal("zonas.jsonc [$] no loader reads this file", errors[2].ToString());
     }
 
     // CA-RC023-2: looking for unclaimed files needs a folder; without it, the bound ones are just absent.
@@ -290,7 +290,7 @@ public sealed class ParameterLoadingTests : IDisposable
         _folder.Create(); // for Dispose
 
         Assert.Equal([ResourceSchema, ResourceData, TimeSchema, TimeData], errors.Select(error => error.File));
-        Assert.All(errors, error => Assert.Equal("falta el archivo", error.Reason));
+        Assert.All(errors, error => Assert.Equal("the file is missing", error.Reason));
     }
 
     // CA-RC023-3
@@ -307,7 +307,7 @@ public sealed class ParameterLoadingTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal((TimeSchema, "extra"), (error.File, error.Key));
-        Assert.Equal($"no se puede seguir «$ref» dentro del esquema ({reference})", error.Reason);
+        Assert.Equal($"cannot follow '$ref' inside the schema ({reference})", error.Reason);
         Assert.NotNull(error.Line);
     }
 
@@ -358,7 +358,7 @@ public sealed class ParameterLoadingTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal((TimeSchema, "extra"), (error.File, error.Key));
-        Assert.Equal("no se puede seguir «$ref» dentro del esquema (#/$defs/paso)", error.Reason);
+        Assert.Equal("cannot follow '$ref' inside the schema (#/$defs/paso)", error.Reason);
     }
 
     // CA-RC023-3: the "$id" of the file itself changes nothing.

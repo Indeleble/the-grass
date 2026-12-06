@@ -92,7 +92,7 @@ public class JsoncReaderTests
         Assert.Equal(File, error.File);
         Assert.Equal(line, error.Line);
         Assert.Equal(key, error.Key);
-        Assert.StartsWith("sintaxis no válida (", error.Reason, System.StringComparison.Ordinal);
+        Assert.StartsWith("invalid syntax (", error.Reason, System.StringComparison.Ordinal);
         Assert.StartsWith($"{File}:{line} [{key}] sintaxis", error.ToString(), System.StringComparison.Ordinal);
         // The library counts lines from 0: only the line of the message is shown.
         Assert.DoesNotContain("LineNumber", error.Reason, System.StringComparison.Ordinal);
@@ -108,7 +108,7 @@ public class JsoncReaderTests
     {
         var error = ReadError(text);
 
-        Assert.Equal($"{File}:{line} [{key}] clave repetida", error.ToString());
+        Assert.Equal($"{File}:{line} [{key}] repeated key", error.ToString());
     }
 
     [Theory]

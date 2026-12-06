@@ -21,12 +21,12 @@ public class SchemaValidatorTests
 
     // CA-RC004-2
     [Theory]
-    [InlineData("{ \"type\": \"object\", \"required\": [\"masa_g\"] }", "{}", "falta la clave obligatoria", "masa_g")]
-    [InlineData("{ \"properties\": { \"a\": { \"type\": \"string\" } } }", "{ \"a\": 1 }", "tipo no válido", "\"string\"")]
-    [InlineData("{ \"properties\": { \"a\": { \"enum\": [\"kg\"] } } }", "{ \"a\": \"l\" }", "valor fuera del conjunto permitido", "enum")]
-    [InlineData("{ \"properties\": { \"a\": { \"minimum\": 3 } } }", "{ \"a\": 2 }", "valor menor que el mínimo", "at least 3")]
-    [InlineData("{ \"properties\": { \"$schema\": {}, \"version_esquema\": {} }, \"additionalProperties\": false }", "{ \"a\": 2 }", "clave no permitida", "false schema")]
-    [InlineData("{ \"properties\": { \"a\": { \"minLength\": 3 } } }", "{ \"a\": \"x\" }", "no cumple la regla «minLength» del esquema", "3")]
+    [InlineData("{ \"type\": \"object\", \"required\": [\"masa_g\"] }", "{}", "required key is missing", "masa_g")]
+    [InlineData("{ \"properties\": { \"a\": { \"type\": \"string\" } } }", "{ \"a\": 1 }", "invalid type", "\"string\"")]
+    [InlineData("{ \"properties\": { \"a\": { \"enum\": [\"kg\"] } } }", "{ \"a\": \"l\" }", "value outside the allowed set", "enum")]
+    [InlineData("{ \"properties\": { \"a\": { \"minimum\": 3 } } }", "{ \"a\": 2 }", "value below the minimum", "at least 3")]
+    [InlineData("{ \"properties\": { \"$schema\": {}, \"version_esquema\": {} }, \"additionalProperties\": false }", "{ \"a\": 2 }", "key not allowed", "false schema")]
+    [InlineData("{ \"properties\": { \"a\": { \"minLength\": 3 } } }", "{ \"a\": \"x\" }", "does not meet the rule 'minLength' of the schema", "3")]
     public void Validate_SchemaKeywordFails_GivesSpanishReasonAndKeepsTechnicalText(
         string schema, string members, string reason, string technicalFragment)
     {
@@ -50,7 +50,7 @@ public class SchemaValidatorTests
     {
         var errors = Validate("{ \"properties\": { \"a\": { \"type\": \"integer\", \"minimum\": 1 } } }", WithHeader("{ \"a\": 0.5 }"));
 
-        Assert.Equal(["tipo no válido", "valor menor que el mínimo"], errors.Select(ReasonWithoutTechnicalText));
+        Assert.Equal(["invalid type", "value below the minimum"], errors.Select(ReasonWithoutTechnicalText));
     }
 
     // Branches that do not apply are not errors of the file (SP-5, first pass).
@@ -72,7 +72,7 @@ public class SchemaValidatorTests
         var error = Assert.Single(Validate("{ \"properties\": { \"a\": { \"not\": { \"type\": \"integer\" } } } }", WithHeader("{ \"a\": 1 }")));
 
         Assert.Equal("a", error.Key);
-        Assert.Equal("no cumple el esquema (/properties/a)", error.Reason);
+        Assert.Equal("does not meet the schema (/properties/a)", error.Reason);
     }
 
     [Fact]
@@ -88,16 +88,16 @@ public class SchemaValidatorTests
 
     // CA-RC004-3: required of every file, whatever its schema says.
     [Theory]
-    [InlineData("{\n \"version_esquema\": 1 }", "recursos.jsonc:1 [$schema] falta «$schema»")]
-    [InlineData("{\n \"$schema\": 3, \"version_esquema\": 1 }", "recursos.jsonc:2 [$schema] «$schema» debe ser un texto no vacío")]
-    [InlineData("{\n \"$schema\": \"\", \"version_esquema\": 1 }", "recursos.jsonc:2 [$schema] «$schema» debe ser un texto no vacío")]
-    [InlineData("{\n \"$schema\": \"s\" }", "recursos.jsonc:1 [version_esquema] falta «version_esquema», un número entero")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": \"1\" }", "recursos.jsonc:2 [version_esquema] «version_esquema» debe ser un número entero")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1.5 }", "recursos.jsonc:2 [version_esquema] «version_esquema» debe ser un número entero")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1.0 }", "recursos.jsonc:2 [version_esquema] «version_esquema» debe ser un número entero")]
-    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": null }", "recursos.jsonc:2 [version_esquema] «version_esquema» debe ser un número entero")]
-    [InlineData("\n[]", "recursos.jsonc:2 [$] el archivo debe ser un objeto con «$schema» y «version_esquema»")]
-    [InlineData("null", "recursos.jsonc:1 [$] el archivo debe ser un objeto con «$schema» y «version_esquema»")]
+    [InlineData("{\n \"version_esquema\": 1 }", "recursos.jsonc:1 [$schema] '$schema' is missing")]
+    [InlineData("{\n \"$schema\": 3, \"version_esquema\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
+    [InlineData("{\n \"$schema\": \"\", \"version_esquema\": 1 }", "recursos.jsonc:2 [$schema] '$schema' must be a non-empty text")]
+    [InlineData("{\n \"$schema\": \"s\" }", "recursos.jsonc:1 [version_esquema] 'version_esquema' is missing, un número entero")]
+    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": \"1\" }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1.5 }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": 1.0 }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
+    [InlineData("{ \"$schema\": \"s\",\n \"version_esquema\": null }", "recursos.jsonc:2 [version_esquema] 'version_esquema' must be an integer")]
+    [InlineData("\n[]", "recursos.jsonc:2 [$] the file must be an object with '$schema' and 'version_esquema'")]
+    [InlineData("null", "recursos.jsonc:1 [$] the file must be an object with '$schema' and 'version_esquema'")]
     public void Validate_HeaderMissingOrWrong_IsAnError(string text, string expected)
     {
         var error = Assert.Single(Validate("{}", text));
@@ -141,7 +141,7 @@ public class SchemaValidatorTests
 
         var error = Assert.Single(Validate(Schema, WithHeader(members), SchemaFile));
 
-        Assert.Equal("a.schema.json:2 [k] expresión no válida en «patternProperties» («(»)", error.ToString());
+        Assert.Equal("a.schema.json:2 [k] invalid expression in 'patternProperties' ('(')", error.ToString());
     }
 
     // CA-RC019-5: in places the walk of the schema does not enter, the validator is the one that finds it.
@@ -154,7 +154,7 @@ public class SchemaValidatorTests
         var error = Assert.Single(Validate(schema, WithHeader("{ \"a\": \"x\" }"), SchemaFile));
 
         Assert.Equal((SchemaFile, "$"), (error.File, error.Key));
-        Assert.StartsWith("expresión no válida en el esquema (", error.Reason, StringComparison.Ordinal);
+        Assert.StartsWith("invalid expression in the schema (", error.Reason, StringComparison.Ordinal);
     }
 
     // Without the name of the schema file, the file says which one it follows.

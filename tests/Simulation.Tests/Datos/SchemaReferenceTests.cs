@@ -151,7 +151,7 @@ public sealed class SchemaReferenceTests : IDisposable
 
         Assert.Equal((TimeSchema, "extra"), (error.File, error.Key));
         Assert.Equal(
-            $"no se puede seguir «$ref» dentro del esquema ({reference.Replace("\\\\", "\\", StringComparison.Ordinal)})",
+            $"cannot follow '$ref' inside the schema ({reference.Replace("\\\\", "\\", StringComparison.Ordinal)})",
             error.Reason);
         Assert.NotNull(error.Line);
     }
@@ -241,7 +241,7 @@ public sealed class SchemaReferenceTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal((TimeSchema, "extra"), (error.File, error.Key));
-        Assert.Equal($"no se puede seguir «$ref» dentro del esquema ({Reference})", error.Reason);
+        Assert.Equal($"cannot follow '$ref' inside the schema ({Reference})", error.Reason);
     }
 
     // CA-RC028-2: the reason speaks of the keyword that is written.
@@ -253,7 +253,7 @@ public sealed class SchemaReferenceTests : IDisposable
         var error = Assert.Single(Failure().Errors);
 
         Assert.Equal((Shared, "$defs.paso"), (error.File, error.Key));
-        Assert.Equal("expresión no válida en el esquema (()", error.Reason);
+        Assert.Equal("invalid expression in the schema (()", error.Reason);
     }
 
     // CA-RC028-3: a rule of the list that layers could not be held to, written in another file.

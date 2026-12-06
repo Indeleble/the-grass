@@ -30,7 +30,7 @@ public class ValidationPipelineTests
         var error = Assert.Single(Validate(ResourceTable(), recipes));
 
         Assert.Equal(
-            "recetas.jsonc:5 [recetas.pan.insumo] el ID «trigo» no existe en la tabla «recursos»", error.ToString());
+            "recetas.jsonc:5 [recetas.pan.insumo] the ID 'trigo' does not exist en the table 'recursos'", error.ToString());
     }
 
     // CA-RC010-1
@@ -122,7 +122,7 @@ public class ValidationPipelineTests
         var found = Validate(ResourceTable(), buildings, recipes);
 
         Assert.Equal(errors, found.Count);
-        Assert.All(found, error => Assert.Contains("«edificios», «recursos»", error.Reason, StringComparison.Ordinal));
+        Assert.All(found, error => Assert.Contains("'edificios', 'recursos'", error.Reason, StringComparison.Ordinal));
     }
 
     // TD-108
@@ -175,10 +175,10 @@ public class ValidationPipelineTests
 
     // CA-RC010-3: a reference to a table that does not exist is a fault of the schema.
     [Theory]
-    [InlineData("""{ "type": "string", "x-ref": "recursoss" }""", "la tabla «recursoss» no existe")]
-    [InlineData("""{ "type": "string", "x-ref": 3 }""", "«x-ref» debe ser el nombre de una tabla")]
-    [InlineData("""{ "type": "string", "x-ref": "" }""", "«x-ref» debe ser el nombre de una tabla")]
-    [InlineData("""{ "type": "array", "x-ref": "recursos" }""", "«x-ref» solo vale en un campo de tipo «string»")]
+    [InlineData("""{ "type": "string", "x-ref": "recursoss" }""", "the table 'recursoss' does not exist")]
+    [InlineData("""{ "type": "string", "x-ref": 3 }""", "'x-ref' must be the name of a table")]
+    [InlineData("""{ "type": "string", "x-ref": "" }""", "'x-ref' must be the name of a table")]
+    [InlineData("""{ "type": "array", "x-ref": "recursos" }""", "'x-ref' only applies to a field of type 'string'")]
     public void Validate_MalformedReferenceMark_IsAnErrorOfTheSchema(string field, string reason)
     {
         var recipes = Table(Recipes, $"\"insumo\": {field}", """[ { "id": "pan" } ]""");
@@ -254,7 +254,7 @@ public class ValidationPipelineTests
                 new Probe("detras", run, after: ["uno"]),
             ]));
 
-        Assert.Equal("ciclo entre validadores: «dos» → «tres» → «uno» → «dos»", failure.Message);
+        Assert.Equal("cycle between validators: 'dos' -> 'tres' -> 'uno' -> 'dos'", failure.Message);
         Assert.Empty(run);
     }
 
@@ -265,7 +265,7 @@ public class ValidationPipelineTests
         var failure = Assert.Throws<InvalidOperationException>(
             () => ValidationPipeline.Validate([ResourceTable()], [new Probe("uno", [], after: ["uno"])]));
 
-        Assert.Equal("ciclo entre validadores: «uno» → «uno»", failure.Message);
+        Assert.Equal("cycle between validators: 'uno' -> 'uno'", failure.Message);
     }
 
     // CA-RC010-3
@@ -277,7 +277,7 @@ public class ValidationPipelineTests
         var failure = Assert.Throws<InvalidOperationException>(() => ValidationPipeline.Validate(
             [ResourceTable()], [new Probe("a", run), new Probe("puestos", run, reads: [Resources, "atributos"])]));
 
-        Assert.Equal("el validador «puestos» lee la tabla «atributos», que no existe", failure.Message);
+        Assert.Equal("the validator 'puestos' lee the table 'atributos', which does not exist", failure.Message);
         Assert.Empty(run);
     }
 
@@ -288,7 +288,7 @@ public class ValidationPipelineTests
         var failure = Assert.Throws<InvalidOperationException>(
             () => ValidationPipeline.Validate([ResourceTable()], [new Probe("a", [], after: ["nadie"])]));
 
-        Assert.Equal("el validador «a» va después de «nadie», que no existe", failure.Message);
+        Assert.Equal("the validator 'a' goes after 'nadie', which does not exist", failure.Message);
     }
 
     // CA-RC010-3: without unique ids there is no order to give.
@@ -298,7 +298,7 @@ public class ValidationPipelineTests
         var failure = Assert.Throws<InvalidOperationException>(
             () => ValidationPipeline.Validate([ResourceTable()], [new Probe("a", []), new Probe("a", [])]));
 
-        Assert.Equal("hay dos validadores con el ID «a»", failure.Message);
+        Assert.Equal("there are two validators with the ID 'a'", failure.Message);
     }
 
     // CA-RC010-4
@@ -320,7 +320,7 @@ public class ValidationPipelineTests
                 new Probe("de_oficios", run, reads: [Trades], after: ["de_recursos"]),
             ]);
 
-        // The broken reference of «edificios» is reported, and its being broken stops nobody here.
+        // The broken reference of 'edificios' is reported, and its being broken stops nobody here.
         Assert.Equal(["recursos.lena.color", "edificios.casa.oficio"], Keys(errors));
         Assert.Equal(["de_recetas", "de_oficios"], run);
     }

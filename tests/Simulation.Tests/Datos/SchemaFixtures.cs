@@ -69,16 +69,16 @@ internal static class SchemaFixtures
 
     public static readonly string[] TenErrorsExpected =
     [
-        "recursos.jsonc:6 [recursos.lena.masa_g] tipo no válido",
-        "recursos.jsonc:7 [recursos.agua.unidad] valor fuera del conjunto permitido",
-        "recursos.jsonc:8 [recursos.agua.masa_g] valor menor que el mínimo",
-        "recursos.jsonc:10 [recursos.piedra.masa_g] valor mayor que el máximo",
-        "recursos.jsonc:11 [recursos.adobe.unidad] falta la clave obligatoria",
-        "recursos.jsonc:13 [recursos.adobe.masa_k] clave no permitida",
-        "recursos.jsonc:15 [recursos.mijo.potable] tipo no válido",
-        "recursos.jsonc:16 [recursos.mijo.etiquetas.1] tipo no válido",
+        "recursos.jsonc:6 [recursos.lena.masa_g] invalid type",
+        "recursos.jsonc:7 [recursos.agua.unidad] value outside the allowed set",
+        "recursos.jsonc:8 [recursos.agua.masa_g] value below the minimum",
+        "recursos.jsonc:10 [recursos.piedra.masa_g] value above the maximum",
+        "recursos.jsonc:11 [recursos.adobe.unidad] required key is missing",
+        "recursos.jsonc:13 [recursos.adobe.masa_k] key not allowed",
+        "recursos.jsonc:15 [recursos.mijo.potable] invalid type",
+        "recursos.jsonc:16 [recursos.mijo.etiquetas.1] invalid type",
         // An entry without an ID is named by its position.
-        "recursos.jsonc:17 [recursos.5.id] falta la clave obligatoria",
-        "recursos.jsonc:17 [recursos.5.masa_g] tipo no válido",
+        "recursos.jsonc:17 [recursos.5.id] required key is missing",
+        "recursos.jsonc:17 [recursos.5.masa_g] invalid type",
     ];
 }

@@ -55,7 +55,7 @@ public class ParameterOwnershipTests
         var report = Check([other, Read("necesidades.schema.json", NeedsSchema)]);
 
         Assert.Equal(
-            ["trabajo.schema.json:4 [jornada_max_h] parámetro repetido: ya está en necesidades.schema.json:6"],
+            ["trabajo.schema.json:4 [jornada_max_h] repeated parameter: already in necesidades.schema.json:6"],
             Texts(report));
     }
 
@@ -69,7 +69,7 @@ public class ParameterOwnershipTests
 
         var report = Check([needs], second, first);
 
-        Assert.Equal(["b.jsonc:4 [jornada_max_h] parámetro repetido: ya está en a.jsonc:3"], Texts(report));
+        Assert.Equal(["b.jsonc:4 [jornada_max_h] repeated parameter: already in a.jsonc:3"], Texts(report));
     }
 
     // The entries of a table have fields, not parameters.
@@ -104,7 +104,7 @@ public class ParameterOwnershipTests
     {
         var report = Check([Read("a.schema.json", schema)]);
 
-        Assert.Equal(["a.schema.json:1 [x-duena] el esquema no declara su sistema dueño"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [x-duena] the schema does not declare its owner system"], Texts(report));
     }
 
     // CA-RC005-3: the cited key exists.
@@ -131,7 +131,7 @@ public class ParameterOwnershipTests
     {
         var report = CheckWork(member);
 
-        Assert.Equal([$"oficios.jsonc:2 [{field}] la clave citada «{cited}» no existe"], Texts(report));
+        Assert.Equal([$"oficios.jsonc:2 [{field}] the cited key '{cited}' does not exist"], Texts(report));
     }
 
     // CA-RC005-4
@@ -173,7 +173,7 @@ public class ParameterOwnershipTests
     {
         var report = Check([Read("a.schema.json", $"{{ \"x-duena\": \"a\", {members} }}")]);
 
-        Assert.Equal([$"a.schema.json:1 [{key}] «x-cita» solo vale en un campo de tipo «string»"], Texts(report));
+        Assert.Equal([$"a.schema.json:1 [{key}] 'x-cita' only applies to a field of type 'string'"], Texts(report));
     }
 
     // CA-RC019-4: the boundary. The type may be written in another part that always applies.
@@ -195,7 +195,7 @@ public class ParameterOwnershipTests
     {
         var report = Check([Read("a.schema.json", $"{{ \"x-duena\": \"a\", \"properties\": {{ \"k\": {{ \"type\": \"string\", \"x-cita\": {mark} }} }} }}")]);
 
-        Assert.Equal(["a.schema.json:1 [k] «x-cita» debe ser true o false"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [k] 'x-cita' must be true or false"], Texts(report));
     }
 
     // CA-RC019-5: the data walks through the broken pattern, which is where it used to throw.
@@ -208,8 +208,8 @@ public class ParameterOwnershipTests
 
         Assert.Equal(
             [
-                "a.jsonc:1 [k.ab] la clave citada «x.y» no existe",
-                "a.schema.json:2 [k] expresión no válida en «patternProperties» («(»)",
+                "a.jsonc:1 [k.ab] the cited key 'x.y' does not exist",
+                "a.schema.json:2 [k] invalid expression in 'patternProperties' ('(')",
             ],
             Texts(report));
     }
@@ -220,7 +220,7 @@ public class ParameterOwnershipTests
     {
         var report = Check([Read("a.schema.json", "{ \"x-duena\": \"a\", \"$defs\": { \"d\": { \"patternProperties\": { \"[\": {} } } } }")]);
 
-        Assert.Equal(["a.schema.json:1 [$defs.d] expresión no válida en «patternProperties» («[»)"], Texts(report));
+        Assert.Equal(["a.schema.json:1 [$defs.d] invalid expression in 'patternProperties' ('[')"], Texts(report));
     }
 
     // TD-108
@@ -233,7 +233,7 @@ public class ParameterOwnershipTests
     {
         var report = CheckField(field, value);
 
-        Assert.Equal([$"a.jsonc:1 [{key}] la clave citada «x.y» no existe"], Texts(report));
+        Assert.Equal([$"a.jsonc:1 [{key}] the cited key 'x.y' does not exist"], Texts(report));
     }
 
     // TD-108: the boundary. What the schema evaluates elsewhere, or does not match "contains", is no citation.
@@ -279,7 +279,7 @@ public class ParameterOwnershipTests
     {
         var report = CheckField(field, value);
 
-        Assert.Equal([$"a.jsonc:1 [{key}] la clave citada «x.y» no existe"], Texts(report));
+        Assert.Equal([$"a.jsonc:1 [{key}] the cited key 'x.y' does not exist"], Texts(report));
     }
 
     // A boolean subschema describes its member or element as much as an object does.
@@ -297,7 +297,7 @@ public class ParameterOwnershipTests
     {
         var report = CheckField("""{ "type": "array", "prefixItems": [true, { "type": "string", "x-cita": true }] }""", """["libre", "x.y"]""");
 
-        Assert.Equal(["a.jsonc:1 [k.1] la clave citada «x.y» no existe"], Texts(report));
+        Assert.Equal(["a.jsonc:1 [k.1] the cited key 'x.y' does not exist"], Texts(report));
     }
 
     // TD-109: the branch is judged with the references of its own file, whatever "$id" the file takes.

@@ -13,7 +13,7 @@ public sealed class DataFolderTests
 {
     private const string SchemaExtension = ".schema.json";
 
-    // Every binding of the base game: a «.jsonc» of data/ without one makes the load fail. So every table
+    // Every binding of the base game: a '.jsonc' of data/ without one makes the load fail. So every table
     // of data/ also has its schema checked for list rules under a root condition (TD-119).
     [Fact]
     public void DataFolder_LoadedWithItsBindings_HasNoErrors()

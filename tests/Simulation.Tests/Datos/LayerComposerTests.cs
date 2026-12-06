@@ -178,7 +178,7 @@ public class LayerComposerTests
         Assert.Equal(["mod_a w", "mod_a ausente", "mod_b otro"], errors.Select(error => $"{error.File} {error.Key}"));
     }
 
-    // CA-RC008-3: without a text «id» there is no target to name.
+    // CA-RC008-3: without a text 'id' there is no target to name.
     [Theory]
     [InlineData("""{ "masa_g": 5 }""")]
     [InlineData("""{ "id": null }""")]
