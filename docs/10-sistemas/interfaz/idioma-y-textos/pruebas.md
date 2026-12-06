@@ -13,7 +13,7 @@ relacionados: [./especificacion.md]
 | CA-01 | GIVEN los idiomas `en` y `es` instalados y un mod con un tercero WHEN se abre Opciones → Juego THEN el selector lista los tres, cada uno con el nombre de su archivo de idioma | Regla 2 | captura |
 | CA-02 | GIVEN una partida en curso con un aviso abierto WHEN el jugador cambia de idioma THEN las pantallas, el aviso y el historial se recomponen al instante, sin reiniciar, y el hash de estado y el de datos no cambian | Reglas 2 y casos 13 | automático |
 | CA-03 | GIVEN un primer arranque sin ajuste y el idioma del sistema `es` WHEN arranca el juego THEN usa `es` sin preguntar; con un idioma del sistema que el juego no tiene usa `en` | Regla 3; caso 14 | automático |
-| CA-04 | GIVEN el idioma del sistema `es-MX` WHEN se elige el idioma por defecto THEN se usa `es` | Regla 3 | automático |
+| CA-04 | GIVEN el idioma del sistema `es-MX` WHEN se elige el idioma por defecto THEN se usa `es`; con `pt_BR` y un idioma `pt-BR` instalado se usa `pt-BR`, y con solo `pt` se usa `pt` (el código de carpeta `pt_BR` se normaliza a `pt-BR`) | Regla 3 | automático |
 | CA-05 | GIVEN una clave ausente, vacía o `#, fuzzy` en `es` y presente en `en` WHEN se muestra THEN sale el texto en inglés sin marca y hay un diagnóstico | Regla 4; caso 1 | automático |
 | CA-06 | GIVEN una clave ausente en `es` y en `en` WHEN se muestra THEN sale `⟦clave⟧`, hay un diagnóstico y no se lanza ninguna excepción | Regla 4; caso 2 | automático |
 | CA-07 | GIVEN dos idiomas cuyos `language.fallback` forman un ciclo WHEN arranca el juego THEN ambos se rechazan, no salen en el selector y el motivo aparece en el diagnóstico | Caso 3 | automático |
@@ -22,10 +22,10 @@ relacionados: [./especificacion.md]
 | CA-10 | GIVEN un mod con una entrada de significado incorrecto (plural sin `other`, o un parámetro que el juego no entrega) WHEN se carga THEN la entrada se descarta, se usa el texto anterior y la fila del mod muestra una advertencia; un archivo mal formado marca el mod entero | Regla 14; casos 7 y 16 | automático |
 | CA-11 | GIVEN un colono mujer y otro hombre con el mismo suceso («ha muerto») WHEN se compone la frase en español THEN la mujer y el hombre concuerdan con su sexo, y en inglés no cambia la forma | Regla 7 | automático |
 | CA-12 | GIVEN un colono con nombre de la lista neutra WHEN se compone una frase THEN concuerda con su sexo, no usa la rama `other` | Regla 7 | automático |
-| CA-13 | GIVEN un aviso sobre tres colonos de ambos sexos WHEN se compone en español THEN la frase no contiene concordancia de género con ningún colono | Regla 7; caso 9 | automático |
+| CA-13 | GIVEN un aviso sobre tres colonos de ambos sexos WHEN se compone en español THEN la plantilla de grupo no usa `X_sex` ni ningún adjetivo o participio concertado con «colonos» (comprobación estructural sobre la plantilla); un grupo de un solo colono usa la misma plantilla | Regla 7; caso 9 | automático |
 | CA-14 | GIVEN un colono cuyo sexo no se puede obtener WHEN se compone su frase THEN usa la rama `other` y no concuerda | Regla 7; caso 8 | automático |
 | CA-15 | GIVEN un colono llamado `O'Neil {x}` WHEN se compone una frase con su nombre THEN el nombre sale tal cual, sin interpretarse como parte de la frase | Caso 10 | automático |
-| CA-16 | GIVEN el panel del colono WHEN se abre el de cualquier colono THEN muestra su sexo y en ningún texto aparece su orientación | Regla 7 | automático + captura |
+| CA-16 | GIVEN el panel del colono WHEN se abre el de cualquier colono THEN muestra su sexo, y en `data/locale/` no existe ninguna clave que mencione la orientación (comprobación sobre las claves) | Regla 7 | automático + captura |
 | CA-17 | GIVEN el idioma activo `es` o `en` y cualquier formato de número del sistema WHEN se muestra 1234.5 THEN se escribe `1,234.5` | Regla 9 | automático |
 | CA-18 | GIVEN el día 12 de primavera a las 14:30 WHEN se muestra la fecha THEN sale «Día 12, Primavera · 14:30» en `es` y «Day 12, Spring · 14:30» en `en`, sea cual sea el formato de hora del sistema | Regla 11 | automático |
 | CA-19 | GIVEN una cantidad con unidad WHEN se muestra THEN usa el símbolo SI sin traducir y un espacio que no se parte entre número y unidad | Reglas 6 y 10 | automático |
@@ -40,5 +40,9 @@ relacionados: [./especificacion.md]
 | CA-28 | GIVEN los textos de `en` WHEN se pasa la lista de ortografías americanas conocidas (color, center, meter…) THEN no hay ninguna coincidencia | Regla 5 | automático |
 | CA-29 | GIVEN el historial de avisos con varios avisos WHEN se cambia de idioma THEN todos se recomponen en el nuevo idioma | Regla 2; caso 13 | automático |
 | CA-30 | GIVEN la fila «Idioma» del selector WHEN se recorre con teclado y mando THEN se puede elegir sin ratón | Requisitos de interfaz | captura |
+| CA-31 | GIVEN el recurso agua (femenino con «el») y el recurso leña WHEN se componen en español las frases con un nombre de contenido («agotada», cantidades) THEN ninguna frase lleva artículo delante del nombre («Agua agotada», «Leña agotada») y una clave `<clave>.article`, si existe, es la única fuente de un artículo | Regla 8 | automático |
+| CA-32 | GIVEN un idioma elegido distinto del por defecto WHEN el jugador pulsa Restablecer en Opciones → Juego THEN el idioma vuelve al de la regla 3 (el del sistema o inglés) y el ajuste guardado se borra | Regla 2 | automático |
+| CA-33 | GIVEN un mod que declara un idioma cuyo respaldo cierra un ciclo con otro idioma WHEN arranca el juego THEN ese mod se marca con error, su aportación al respaldo se ignora y los idiomas del juego base siguen disponibles | Caso 3 | automático |
+| CA-34 | GIVEN la fecha del día 12 de primavera del año 3 WHEN se muestra la fecha corta y el panel de calendario THEN la fecha corta no lleva año y el panel muestra «Año 3» / «Year 3» | Regla 11 | automático |
 
 Sin criterios pendientes de preguntas abiertas: las decisiones de CA-03, CA-04 y CA-26 las confirmó el usuario el 2026-12-06.
