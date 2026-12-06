@@ -94,7 +94,7 @@ Estado de la especificación leído de las cabeceras.
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice (en el MVP: menú de opciones, alto contraste, reducir movimiento y volúmenes general y de avisos) | aprobado (2026-11-30; propagado ADR-0012 el 2026-12-02) | guardado, tiempo, ciclo de luz, cámara y controles, capas de información, avisos; ModApi (ADR-0021, aprobado el 2026-12-03; sin propagar) |
 | 48 | interfaz/ciclo-de-luz | Presentación | MVP | aprobado (2026-11-26) | tiempo; clima (débil: día cubierto) |
 | 49 | colonos/transporte | Núcleo | MVP | aprobado (2026-11-29; subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
-| 50 | interfaz/idioma-y-textos | Presentación | MVP | aprobado (2026-12-06; subsistema nuevo, decisión del usuario del 2026-12-05; revisión independiente y 6 decisiones del 2026-12-06; sin propagar a opciones y mods, avisos y tiempo) | opciones y mods, avisos, ciclo de vida (sexo y nombres), tiempo (débil: fecha y hora); ADR-0027 |
+| 50 | interfaz/idioma-y-textos | Presentación | MVP | aprobado (2026-12-06; subsistema nuevo, decisión del usuario del 2026-12-05; revisión independiente y 6 decisiones del 2026-12-06; propagado a opciones y mods, avisos y tiempo el 2026-12-06) | opciones y mods, avisos, ciclo de vida (sexo y nombres), tiempo (débil: fecha y hora); ADR-0027 |
 
 ### Partes aplazadas dentro de un subsistema
 

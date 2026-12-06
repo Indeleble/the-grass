@@ -13,7 +13,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 
 ## En curso
 - Hecha la migración de identificadores a inglés (ADR-0026, historias `registro-de-contenido` 032 a 037): código, datos y tests de `Content`, tiempo, azar y recursos. Quedan en español solo los nombres de lo que aún no tiene código (se aplican al implementarlo).
-- `interfaz/idioma-y-textos`: especificación en borrador, revisada de forma independiente (NEEDS REVISION → corregida y decididas sus 6 preguntas el 2026-12-06); falta tu aprobación y propagar a `opciones-y-mods`, `avisos` y `tiempo`.
+- `interfaz/idioma-y-textos`: especificación en borrador, revisada de forma independiente (NEEDS REVISION → corregida y decididas sus 6 preguntas el 2026-12-06); **aprobada el 2026-12-06 y propagada** a `opciones-y-mods`, `avisos` y `tiempo` (`production/informes/cambios-de-diseno/impacto-2026-12-06-idioma-y-textos.md`). Falta la especificación del ux-designer de la fila del selector y de la marca de advertencia.
 - Spike del motor para ADR-0027: CONCLUYENTE, todo PASS en el editor y en el exportado (`docs/30-investigacion/spike-traduccion-motor.md`); pendiente la nota posterior en ADR-0027 (admin).
 - Sesiones vivas y reclamos: `powershell -NoProfile -File "C:\GameDev\The Grass\tools\reclamos.ps1" -Accion listar`.
 

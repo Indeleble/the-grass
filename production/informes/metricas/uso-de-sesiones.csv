@@ -1,3 +1,5 @@
 fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_usd,duracion_s,subagentes
 2026-12-06 11:10,revision-idioma,sonnet,38,36,95354,1399136,24020,0.7616,180,0
 2026-12-06 11:10,spike-traduccion,opus,42,70,103823,2970866,32541,2.0759,350,0
+2026-12-06 11:23,admin-nota-adr27,sonnet,12,14,39887,259836,3205,0.2176,24,0
+2026-12-06 11:28,admin-propagar-idioma,sonnet,42,26,73504,824966,11243,0.4890,77,0
