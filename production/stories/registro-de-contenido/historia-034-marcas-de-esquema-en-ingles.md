@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [x] CA-RC034-1: las cuatro marcas y el valor `world` se leen con su nombre inglés y las viejas fallan con un error en inglés que nombra archivo, línea y clave. — `SchemaConventionsTests`, `ParameterOwnershipTests`
 - [x] CA-RC034-2: el sufijo `_world` y la heurística de `_per_`/tiempo funcionan como antes con las claves nuevas. — `SchemaConventionsTests`, `TimeMarkTests`
-- [x] CA-RC034-3: los símbolos `unit` y `deg` se convierten; `ud` y `grado` se rechazan. — `QuantityConverterTests`
+- [x] CA-RC034-3: los símbolos `unit` y `deg` se convierten; `ud` y `grado` dejan de ser símbolos (no rechazo: pasan a ser palabras corrientes de un nombre). — `QuantityConverterTests`
 - [x] CA-RC034-4: los textos de error nombran las marcas nuevas. — `ContentLoaderMessagesTests`
 - [x] CA-RC034-5: `tiempo.schema.json` usa las marcas nuevas y `data/` sigue validando. — `DataFolderTests`
 
