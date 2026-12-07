@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using TheGrass.Simulation.Geometry;
 using Xunit;
 
@@ -376,6 +377,39 @@ public class CurveModesTests
     {
         Assert.Equal(Tangent.Along(Origin, new Mm2(3, -4)), Tangent.Along(Origin, new Mm2(3_000, -4_000)));
     }
+
+    // The hand written integers behind those decisions, against BigInteger.
+
+    [Fact]
+    public void TheWideProducts_MatchBigInteger()
+    {
+        var random = new Random(20261207);
+        for (var i = 0; i < 10_000; i++)
+        {
+            var (a, b, c) = (Wide(random, 100), Wide(random, 90), Wide(random, 60));
+
+            var product = UInt256.Product(a, b).Times(c);
+
+            var actual = ((BigInteger)product.High << 128) + (BigInteger)product.Low;
+            Assert.Equal((BigInteger)a * (BigInteger)b * (BigInteger)c, actual);
+        }
+    }
+
+    [Fact]
+    public void TheIntegerRoot_IsRoundedDown()
+    {
+        var random = new Random(20261207);
+        for (var i = 0; i < 10_000; i++)
+        {
+            var side = Wide(random, 49) + 1;
+
+            Assert.Equal((Int128)side, Exact.Root(side * side));
+            Assert.Equal((Int128)(side - 1), Exact.Root((side * side) - 1));
+        }
+    }
+
+    private static UInt128 Wide(Random random, int bits) =>
+        new UInt128((ulong)random.NextInt64(), (ulong)random.NextInt64()) >> (128 - bits);
 
     // Performance: the ghost calls these every frame.
 
