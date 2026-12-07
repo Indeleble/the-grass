@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-07 · Entradas: 152 (36 abiertas, 79 cerradas, 37 aceptadas)
+Última actualización: 2026-12-07 · Entradas: 154 (38 abiertas, 79 cerradas, 37 aceptadas)
 
 **Triaje del 2026-12-04** (aprobado por el usuario). Prioridad: **Alta** = antes de un disparador; **Media** = en una historia ya asignada; **Espera** = hasta que ocurra su disparador.
 
@@ -159,3 +159,5 @@
 | TD-150 | Calidad de código | `TextCulture` (historia 007) valida y normaliza el código de carpeta por su cuenta, igual que `LanguageCode`: un cambio de la regla de normalización hay que hacerlo en dos sitios. Aceptada: sugerencia 1 de la revisión. | src/Presentation/Text/TextCulture.cs | S | Bajo | Espera | Abierta | 2026-12-07 | Disparador: la próxima historia que toque `TextCulture.cs` (origen: textos-traducibles 014) |
 | TD-151 | Calidad de código | La regla «flecha ≤ media cuerda» vive en `ArcSampling.ChordCount` y la historia 003 (CA-GEO003-2) también la necesita: dos copias que pueden divergir. Unificarla en un predicado al hacer la 003. Aceptada: sugerencia 1 de la revisión. | src/Simulation/Geometry/ArcSampling.cs | S | Bajo | Media | Abierta | 2026-12-07 | Disparador: historia geometria-compartida 003 (origen: geometria-compartida 005) |
 | TD-152 | Rendimiento | `WritePointsAtSpacing` recorre la polilínea dos veces (contar y escribir): doble coste en el perfil de caminos, sin medir. Aceptada: sugerencia 3 de la revisión. | src/Simulation/Geometry/ArcSampling.cs | S | Bajo | Espera | Abierta | 2026-12-07 | Disparador: medición del fantasma de obra (origen: geometria-compartida 005) |
+| TD-153 | Test | El tipo de `{x_gender}`/`{x_sex}` se deduce del texto inglés: un `{x_sex}` sobre un número no se detecta. Aceptada: sugerencia 1 de la revisión. | tests/Presentation.Tests/Text/LocaleCoverageTests.cs | S | Bajo | Espera | Abierta | 2026-12-07 | Disparador: tabla de tipos de parámetro de texto (origen: textos-traducibles 012) |
+| TD-154 | Test | La forma solo se comprueba en `ui.*.label` y `ui.*.button`: una etiqueta sin ese sufijo, un título o una descripción emergente no se revisan. Aceptada: sugerencia 2 de la revisión. | tests/Presentation.Tests/Text/LocaleStyleTests.cs | S | Bajo | Espera | Abierta | 2026-12-07 | Disparador: fijar los sufijos con las primeras claves `ui.*` (origen: textos-traducibles 012) |
