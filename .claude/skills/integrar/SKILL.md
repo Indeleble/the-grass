@@ -19,6 +19,7 @@ Integra la rama `sesion/<nombre>` en `main` según `.claude/rules/sesiones.md`. 
 - Los archivos cambiados están dentro de los reclamos de la sesión (`tools/reclamos.ps1 -Accion listar`) y ninguno es de los reservados a la principal. Si alguno se sale, enséñalo y pregunta antes de seguir.
 - El informe de la sesión: si el usuario no lo ha pegado, pídeselo.
 - Si toca `src/`, `tests/`, `tools/` o `data/`: el historial de la rama muestra el test antes que la implementación (CLAUDE.md).
+- Si toca `src/ModApi/` o `tests/Simulation.Tests/Architecture/modapi-surface.txt`: `powershell -NoProfile -File "C:\GameDev\The Grass\tools\comprobar-superficie-modapi.ps1" -Desde main -Hasta sesion/<nombre>` (ADR-0021 D6; TD-105). Si sale con 1, para: la versión no corresponde al cambio de superficie.
 
 ## 2. Fusionar
 - `git merge --no-ff sesion/<nombre> -m "Integra la sesión <nombre>: <resumen>"`, con las líneas de atribución de commit vigentes.

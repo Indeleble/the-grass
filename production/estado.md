@@ -8,7 +8,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 - **Código en `main`:** `dotnet test TheGrass.sln` en verde, 2977 tests de Simulation y 442 de Presentation (2026-12-07). Las tres listas de nombres (ciclo-de-vida 002) están revisadas y aceptadas.
 - **ADR aprobados:** 28 (0001 a 0028); ninguno en borrador. 0014, 0015, 0017, 0018, 0019 y 0028 aprobados el 2026-12-07, sin pasar `/architecture-review`; sus preguntas abiertas llevan disparador. Lista: `docs/40-decisiones/README.md`.
 - **Manifiesto de control:** versión 2026-12-07e (`docs/20-arquitectura/manifiesto-de-control.md`).
-- **Deuda técnica:** `production/informes/deuda-tecnica.md` (137 entradas, 22 abiertas; cada una con su historia o su disparador).
+- **Deuda técnica:** `production/informes/deuda-tecnica.md` (137 entradas, 21 abiertas; cada una con su historia o su disparador).
 - **Última push a `origin`:** 9dbb79b. Lo posterior no está subido.
 
 ## En curso
