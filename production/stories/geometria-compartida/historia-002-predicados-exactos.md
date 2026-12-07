@@ -1,7 +1,7 @@
 # Historia 002: Predicados enteros exactos
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -60,13 +60,13 @@ N/A — implementar contra los criterios de aceptación
 - Implementada y revisada en la misma sesión, sin subagentes (encargo).
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada — izquierda = +1, vista en el mapa (este +X, sur +Z), como la flecha de los arcos]`
-- `[PREGUNTA: aplicada la recomendada — el orden angular es antihorario en el mapa y empieza en el este; empezar por el tramo de menor id (ADR-0016 D4) lo hace quien ordena]`
-- `[PREGUNTA: aplicada la recomendada — «vector nulo» lanza en Side, CompareAngularOrder y CompareBetween; Orientation de puntos coincidentes da 0]`
-- `[PREGUNTA: aplicada la recomendada — Locate con menos de tres vértices lanza ArgumentException]`
-- `[PREGUNTA: aplicada la recomendada — diferencias cuyo producto no cabe en long (muy fuera del mapa) lanzan OverflowException, nunca un signo erróneo]`
-- `[PREGUNTA: aplicada la recomendada — default(IntegerAngle) lanza InvalidOperationException al comparar]`
-- `[PREGUNTA: aplicada la recomendada — par entero escalado por 2^30 (valor técnico), con seno mínimo 1 en los extremos del rango; FromDegrees recibe Ratio, como GeometryTolerance]`
+- Decidido (2026-12-07): izquierda = +1, vista en el mapa (este +X, sur +Z), como la flecha de los arcos.
+- Decidido (2026-12-07): el orden angular es antihorario en el mapa y empieza en el este; empezar por el tramo de menor id (ADR-0016 D4) lo hace quien ordena.
+- Decidido (2026-12-07): un vector nulo lanza excepción en `Side`, `CompareAngularOrder` y `CompareBetween`; `Orientation` con puntos coincidentes da 0.
+- Decidido (2026-12-07): `Locate` con menos de tres vértices lanza `ArgumentException`.
+- Decidido (2026-12-07): si el cálculo no cabe en `long` (muy fuera del mapa), `OverflowException`, nunca un signo erróneo.
+- Decidido (2026-12-07): comparar con un `IntegerAngle` sin convertir (`default`) lanza `InvalidOperationException`.
+- Decidido (2026-12-07): par entero escalado por 2^30 (valor técnico, justificado en un comentario), con seno mínimo 1 en los extremos del rango; `FromDegrees` recibe `Ratio`, como `GeometryTolerance`.
 
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-001-puntos-en-milimetros-y-redondeo.md; production/stories/numeros-exactos/historia-008-detmath-trig-potencias-conversion.md
@@ -82,3 +82,12 @@ N/A — implementar contra los criterios de aceptación
 Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: Predicates.cs, IntegerAngle.cs, PredicatesTests.cs
 1. En la rejilla de milímetro no existen dos ramas a 30° o 20° justos: el punto redondeado puede quedar un pelo por debajo (5 000 000, 2 886 751 da «más estrecho») y `pruebas.md` de trazado dice que el límite de 30° «se admite» — Consecuencia: un trazo puesto justo en el límite puede salir `union_angulo` — Propuesta: deuda (disparador: la historia que aplica los límites de unión, 009 o 010; decidir allí si hay margen)
 2. `CompareBetween` y `CompareAngularOrder` reciben nodo y extremo en `Mm2`; la tangente exacta de un arco no cabe en un `Mm2` — Consecuencia: en ramas curvas (CU-08) se compararía una tangente redondeada — Propuesta: deuda (disparador: la historia de uniones con arcos; añadir entonces la sobrecarga con vector `long` si hace falta)
+
+Registradas como deuda al cerrar: sugerencia 1 → TD-156; sugerencia 2 → TD-157.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 7 de 7 (aplazados: ninguno) · **Desviaciones**: soak aplazado porque no existe SimCli (decisión del usuario) · **Evidencias**: `tests/Simulation.Tests/Geometry/PredicatesTests.cs`; tras `git merge main`, build sin warnings, `dotnet format --verify-no-changes` sin cambios y `dotnet test TheGrass.sln` con 3189 de Simulation y 491 de Presentation en verde
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias»: se quedan, 2026-12-07.
