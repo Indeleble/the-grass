@@ -1,0 +1,12 @@
+# rutasc-campos rutasc-campos --size 8000 --r casas=350 --modo estimate --dilate 2 --set tec_cauce_modo=1 --out C:\GameDev\The Grass\.claude\worktrees\spike-rutas-c\prototypes\spike-rutas-c\scripts\..\resultados\c1-campos-8km-350.txt
+# 2026-12-07 10:06 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=8000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+world: W=4000 cells=16000000 gen_ms=6199 start=(2000,1999) wet=246952 floodable=514400 road_cells=9945 footbridge_cells=1111 new_road_cells=491 wall_faces=1890 buildings=416 dilate=2
+house fields: houses=350 mode=1 radius_m=250 shift_stagger=15 leisure_stagger=15 radio_casas_m=400
+rutas params: delay=270 radius_m=1000 count_cap=200 work_cap=0 work_unit_lb_ms=0 block=8 cadence=15 flood=600-750-900 max_mm=600 road_step=500 mud=0.6
+house field: window=251x251 cells bytes_per_field=315005 copy_bytes_per_field=504008 reached_cells% p50=97.6 min=94.9
+per field (all passes): copy_ms p50=0.073 p99=0.160 max=12.298 | build_ms p50=6.735 p99=7.757 max=9.801
+rebuild all 350 houses: cpu_total_ms median [min–max]=2400.274 [2396.687–2414.315] | wall_ms threads=1: 2370.419 [2359.819–2374.348] = 284 steps at 50x | wall_ms threads=2: 1279.102 [1219.749–1315.036] = 153 steps at 50x | wall_ms threads=4: 738.814 [736.765–784.050] = 89 steps at 50x | wall_ms threads=16: 247.353 [245.994–256.804] = 30 steps at 50x
+daily change copies (12 shared + 350 houses, sequential, fresh buffers): ms median [min–max]=29.621 [28.381–54.762]
+memory MB: route_grid=112.0 sectors=30.0 shared_fields(12)=60.1 house_fields(350)=110.3 cache~=2.0 TOTAL=314.4 | with the pair (mode 2)=424.7 | copies in flight after the daily change: shared=96.2 houses=176.4 TOTAL+copies=587.0
+memory: gc_heap_bytes=1181582352 peak_working_set=1449648128
