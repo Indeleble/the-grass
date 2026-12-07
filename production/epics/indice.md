@@ -12,12 +12,12 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 0 | 15 | 2 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 1 | 16 (1) | 0 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 14 | 2 | 1 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 1 | 14 | 2 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 2 | 13 | 2 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 1 | 12 | 5 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 26 | 7 | 14 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 12 | 8 | 2 | Lista |
-| **Total** | | | **255** | **109** | **128 (6)** | **18** | |
+| **Total** | | | **255** | **110** | **127 (6)** | **18** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -88,7 +88,7 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 
 ## Historias tras aprobar ADR-0014, 0015, 0017, 0018, 0019 y 0028 (2026-12-07)
 - `[PREGUNTA: aplicada la recomendada: las reservas se separan de entidades 011 en la 017]`
-- `[PREGUNTA: aplicada la recomendada: el coste del paso va en geometria-compartida 016 junto a sus primitivas, no en la épica de rutas]`
+- `[decisión del usuario, 2026-12-07: el coste del paso va en geometria-compartida 016 junto a sus primitivas, no en la épica de rutas]`
 - `[PREGUNTA: aplicada la recomendada: el dibujo de montones tiene historias en recursos-y-materiales (017 y 018) hasta que exista la épica de render de instancias]`
 - Lo que piden ADR-0019 y ADR-0028 no tiene historia: sus épicas (luz y entorno; trabajo, logística y necesidades) no existen.
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
