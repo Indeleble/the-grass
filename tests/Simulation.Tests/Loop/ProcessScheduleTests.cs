@@ -17,6 +17,14 @@ namespace TheGrass.Simulation.Tests.Loop;
 
 public class ProcessScheduleTests
 {
+    // ADR-0014 D3: the processes that route, so the grid and the fields are fresh before them.
+    private static readonly string[] RouteReaders =
+        ["logistics.posts", "worksites.posts", "work.assign", "needs.step", "settler_transport.step"];
+
+    // ADR-0015 D2: the processes that read the indexes of another system.
+    private static readonly string[] IndexReaders =
+        ["logistics.posts", "worksites.posts", "work.assign", "needs.step", "logistics.trips"];
+
     // CA-B005-1 (CA-23g a): the rescue id sorts before the other two, so only its anchor can put it last.
     [Fact]
     public void Build_WaterRiverAndAnchoredRescueRegisteredInReverse_RunsInDeclaredOrder()
@@ -427,6 +435,10 @@ public class ProcessScheduleTests
         PerStep("buildings.waterlogged", after: ["water.publish"]),
         PerStep("buildings.publish", after: ["buildings.waterlogged"], before: ["needs.step"]),
         PerStep("roads.underwater", after: ["water.publish"]),
+        PerStep("roads.route_grid", after: ["water.publish", "roads.underwater"], before: RouteReaders),
+        PerStep("settler_transport.invalidate", after: ["roads.route_grid"], before: RouteReaders),
+        PerStep("storage.indexes", after: ["water.publish", "buildings.publish"], before: IndexReaders),
+        PerStep("resources.indexes", after: ["water.publish", "buildings.publish"], before: IndexReaders),
         PerStep("worksites.posts", after: ["water.publish", "roads.underwater"], before: ["work.assign"]),
         PerStep("logistics.posts", before: ["work.assign"]),
         PerStep("zones.allocation", before: ["work.assign"]),
