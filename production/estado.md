@@ -27,8 +27,8 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 ## Siguiente
 1. Historias listas para `/dev-story`: entidades 011 (índices por trozo y por clave; permiso de carpetas concedido el 2026-12-07), geometría-compartida 016 (primitivas del paso) y bucle-y-hash 028 (lista dorada). Entidades 011 desbloquea tres historias más.
 2. Crear las épicas propuestas por `historias-post-adr` (rutas-y-conectividad, colonos-transporte, caminos, trabajo-y-asignación, almacenamiento-y-logística, render-del-terreno, render-de-instancias, luz-y-entorno) y las ya citadas como bloqueo (rejilla del terreno, agua, vegetación, zonas, avisos).
-3. Revisión de arquitectura de los seis ADR aprobados: sesión `revision-adr-aprobados` (`docs/20-arquitectura/revision-arquitectura-2026-12-07.md`).
-4. Pendientes de propagación: nota en ADR-0002 con `storage.indexes` y `resources.indexes`; `trazabilidad.md`; comprobar `WaterChunkSummary` (ADR-0001 y 0010); pregunta 10 de `colonos/transporte`.
+3. Revisión de arquitectura de los seis ADR (CONCERNS, `docs/20-arquitectura/revision-arquitectura-2026-12-07.md`): notas aplicadas con las decisiones R16 a R24; manifiesto 2026-12-07c. SP-6c (campo local de la casa) en curso: va antes de la primera historia de rutas.
+4. Preguntas que siguen abiertas: qué tiempo mide la escalera de degradación con VSync o límite de fotogramas (antes de programar `DegradationPolicy`); duración de la medida de fps del primer arranque; mods 0,1 ms sin medir con mods reales.
 5. Deuda de textos 009, 010, 011 y 014 por anotar en el registro.
 5. `SimCli` (no existe todavía): lo necesitan el soak y las simulaciones.
 
