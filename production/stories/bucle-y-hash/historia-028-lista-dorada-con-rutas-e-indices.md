@@ -24,8 +24,8 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] CA-B028-1: GIVEN los descriptores de prueba con los cuatro procesos y sus aristas (ADR-0014 D3, ADR-0015 D2) WHEN se construye el orden en cualquier orden de registro THEN no hay ciclo y la fase 2 coincide con la lista dorada nueva (19 procesos).
-- [ ] CA-B028-2: en esa lista, `roads.route_grid` va antes que `settler_transport.invalidate`, y los dos y los de índices antes que `work.assign` y `needs.step`; `roads.rescue` sigue el último.
+- [x] CA-B028-1: GIVEN los descriptores de prueba con los cuatro procesos y sus aristas (ADR-0014 D3, ADR-0015 D2) WHEN se construye el orden en cualquier orden de registro THEN no hay ciclo y la fase 2 coincide con la lista dorada nueva (19 procesos). — `Build_FakeProcessesWithTheEdgesOfTheDesign_MatchTheGoldenListInAnyRegistrationOrder`
+- [x] CA-B028-2: en esa lista, `roads.route_grid` va antes que `settler_transport.invalidate`, y los dos y los de índices antes que `work.assign` y `needs.step`; `roads.rescue` sigue el último. — `Build_RouteAndIndexProcessesOfTheDesign_RunBeforeAssignmentAndNeeds`
 
 ## Notas de implementación
 - Solo cambian los descriptores y la lista dorada de `ProcessScheduleTests`; no hay código de producción. Los procesos reales los registra cada dueño.
@@ -53,7 +53,13 @@ Build_RouteAndIndexProcessesOfTheDesign_RunBeforeAssignmentAndNeeds [FAIL]
   Assert.Contains() Failure: Item not found in collection
   Not found: "roads.route_grid"
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → Simulation.Tests 3045 y Presentation.Tests 442 superados, 0 con error · `dotnet build` sin warnings · `dotnet format --verify-no-changes` limpio.
+
+## Desviaciones
+- Soak aplazado: no existe SimCli (decisión del usuario). La historia no cambia código de producción.
+- Manifiesto actualizado de 2026-12-07 a 2026-12-07e al empezar; sus cambios no tocan las reglas de la historia.
+- La tercera nota de implementación está superada: ADR-0002 ya tiene la nota del 2026-12-07 con las filas de `storage.indexes` y `resources.indexes`, iguales a ADR-0015 D2.
+- `/story-readiness` no consta ejecutado.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-005-orden-de-procesos.md (Hecha)
