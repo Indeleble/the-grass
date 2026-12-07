@@ -24,12 +24,12 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-GEO003-1: GIVEN cuerda c, flecha f y r_min WHEN se comprueba c²/4 + f² ≥ 2·|f|·r_min THEN el límite exacto se admite y 1 mm más cerrado no; flecha 0 (recta) siempre vale.
-- [ ] CA-GEO003-2: `Stroke` válido: al menos 2 puntos y exactamente puntos − 1 primitivas; |flecha| ≤ media cuerda; dos puntos consecutivos iguales o cualquier incumplimiento lanzan `ArgumentException` (confirmado por el usuario, 2026-12-05: tipo y puntos coincidentes).
-- [ ] CA-GEO003-3: `Anchor` con tipo Ninguno no lleva id; Nodo o Tramo con id ≤ 0 lanza `ArgumentOutOfRangeException`; `default(Anchor)` = Ninguno; `default(Primitive)` = recta.
-- [ ] CA-GEO003-4: un `Stroke` es inmutable: cambiar los arrays de origen no lo cambia.
-- [ ] Determinismo: todo entero.
-- [ ] Rendimiento: sin impacto.
+- [x] CA-GEO003-1: GIVEN cuerda c, flecha f y r_min WHEN se comprueba c²/4 + f² ≥ 2·|f|·r_min THEN el límite exacto se admite y 1 mm más cerrado no; flecha 0 (recta) siempre vale. — `AnArc_IsAdmittedDownToTheExactMinimumRadius`, `ALine_IsAdmittedWhateverTheMinimumRadius`, `TheMinimumRadius_IsExactForAnyIntegers`
+- [x] CA-GEO003-2: `Stroke` válido: al menos 2 puntos y exactamente puntos − 1 primitivas; |flecha| ≤ media cuerda; dos puntos consecutivos iguales o cualquier incumplimiento lanzan `ArgumentException` (confirmado por el usuario, 2026-12-05: tipo y puntos coincidentes). — `AStroke_*`, `ASagitta*`, `TwoConsecutivePointsAtTheSamePosition_AreRejected`, `AnEarlierPositionRepeatedLater_IsAdmitted`
+- [x] CA-GEO003-3: `Anchor` con tipo Ninguno no lleva id; Nodo o Tramo con id ≤ 0 lanza `ArgumentOutOfRangeException`; `default(Anchor)` = Ninguno; `default(Primitive)` = recta. — `TheDefaultAnchor_IsNoneWithoutId`, `AnAnchorToAnEntity_KeepsItsKindAndId`, `AnInconsistentAnchor_IsRejected`, `TheDefaultPrimitive_IsALine`
+- [x] CA-GEO003-4: un `Stroke` es inmutable: cambiar los arrays de origen no lo cambia. — `AStroke_DoesNotChangeWithItsSourceArrays`
+- [x] Determinismo: todo entero. — `GeometryArchitectureTests`
+- [x] Rendimiento: sin impacto. — nada llama todavía a estos tipos
 
 ## Notas de implementación
 - Un arco de más de 180° se parte en dos antes de construir el trazo.
@@ -59,7 +59,14 @@ StrokeTests.AnArc_IsAdmittedDownToTheExactMinimumRadius(...): System.NotImplemen
 StrokeTests.ASagittaOverHalfTheChord_IsRejected(...): Expected ArgumentException, Actual NotImplementedException
 ```
 El único que pasa es `TheDefaultPrimitive_IsALine`: `default` de un struct no ejecuta código; fija el criterio, no puede estar en rojo.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`: Simulation 3129/3129 y Presentation 442/442; `dotnet build` sin warnings; `dotnet format --verify-no-changes` limpio.
+**Soak**: aplazado, no existe SimCli (respuesta del usuario; desviación). Esta historia no añade estado ni procesos.
+**Decisiones propias**:
+- `[PREGUNTA: aplicada la recomendada: un ancla `None` con id distinto de 0, o un tipo de ancla desconocido, lanza `ArgumentOutOfRangeException`]` (`Anchor.cs`).
+- Una flecha mayor que media cuerda lanza `ArgumentOutOfRangeException` (subtipo de `ArgumentException`, con `sagittaMm` como parámetro), porque es la que lanza `ArcSampling.ChordCount` (`Stroke.cs`). TD-151 queda resuelta sin tocar `ArcSampling.cs`: la regla está escrita una sola vez.
+- Dos puntos consecutivos coinciden si coincide su posición, aunque difieran ancla o altura; repetir una posición no consecutiva (trazo cerrado) vale.
+- `ArcRadius.IsAtLeast` compara en `Int128` (el ADR dice `long`): exacto para cualquier entero de entrada. No comprueba el límite de media cuerda ni el signo de `minRadiusMm` (llega de `data/`).
+- `StrokePoint` vive en `Stroke.cs`, con ancla `None` y sin altura por defecto.
 
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-001-puntos-en-milimetros-y-redondeo.md
