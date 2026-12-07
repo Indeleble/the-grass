@@ -2,8 +2,8 @@
 titulo: ADR-0014 — Rutas, conectividad y desplazamiento de colonos
 sistema: transversal
 estado: borrador
-fecha: 2026-12-06
-relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/capas.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/glosario-de-identificadores.md, docs/30-investigacion/spike-rutas.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/colonos/transporte/especificacion.md, docs/10-sistemas/colonos/ocio/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/mundo/terraformacion/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0016-geometria-compartida.md, docs/40-decisiones/adr-0022-avisos.md, docs/40-decisiones/adr-0026-identificadores-en-ingles.md, docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md, docs/40-decisiones/adr-0028-asignacion-con-rutas.md, docs/20-arquitectura/revision-arquitectura-2026-12-06.md, production/informes/decisiones-2026-12-05.md]
+fecha: 2026-12-07
+relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/capas.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/glosario-de-identificadores.md, docs/30-investigacion/spike-rutas.md, docs/30-investigacion/spike-rutas-b.md, production/informes/decisiones-2026-12-07.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/colonos/transporte/especificacion.md, docs/10-sistemas/colonos/ocio/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/mundo/terraformacion/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0016-geometria-compartida.md, docs/40-decisiones/adr-0022-avisos.md, docs/40-decisiones/adr-0026-identificadores-en-ingles.md, docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md, docs/40-decisiones/adr-0028-asignacion-con-rutas.md, docs/20-arquitectura/revision-arquitectura-2026-12-06.md, production/informes/decisiones-2026-12-05.md]
 sustituye:
 ---
 
@@ -13,14 +13,16 @@ Sesión sin usuario delante (`sesion/adr-0014`): donde la skill pide confirmaci�
 
 **Corregido el 2026-12-06 (`sesion/corregir-adr`)** tras la revisión de arquitectura independiente ([`revision-arquitectura-2026-12-06.md`](../20-arquitectura/revision-arquitectura-2026-12-06.md): B2, I1, I3 e I5) y las decisiones del usuario del mismo día (novena ronda de `production/informes/decisiones-2026-12-05.md`: U2, U3 y SP-6b antes de aprobar). Lo que el usuario decidió va marcado «decidido por el usuario, 2026-12-06»; lo demás sigue como `[PREGUNTA: aplicada la recomendada …]`. Sigue en borrador.
 
+**Corregido el 2026-12-07 (`sesion/corregir-adr-spikes`)** con los resultados de SP-6b ([`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md), parcial) y las decisiones del usuario de la ronda 11 ([`decisiones-2026-12-07.md`](../../production/informes/decisiones-2026-12-07.md): R1, R2, R3, R8 y R9), marcadas «decidido por el usuario, 2026-12-07 (R#)». Sigue en borrador: se aprueba junto con ADR-0015, 0017, 0018, 0019 y 0028.
+
 ## Resumen
 Todo lo que mueve a un colono (necesidades, trabajo, acarreo, ocio) necesita rutas de menor tiempo sobre una rejilla de 4 a 16 millones de celdas con coste por sentido, saber en O(1) si hay ruta, y hacerlo dentro del presupuesto del paso con 1.000 colonos y con resultado idéntico con 1 y N hilos y tras guardar y cargar. Se propone, en `Simulation` y sin Godot: una rejilla de rutas derivada con coste entero por paso y sentido, conectividad por sectores de 16 × 16 con regiones y zonas, A* entero dentro de un pasillo de sectores, campos de flujo para los destinos compartidos, caché por par de celdas que nunca cambia un resultado, y una cola determinista con presupuesto por paso. Cualquier cambio de la rejilla de rutas (de coste o de transitabilidad) vacía la caché y devuelve a pendiente los campos afectados; el coste de camino que otro sistema no puede leer de un campo se pide por comando.
 
 ## Fecha de la decisión
-Pendiente (borrador del 2026-12-06).
+Pendiente (borrador del 2026-12-06, corregido el 2026-12-07).
 
 ## Última verificación
-2026-12-06: contrastado con los ADR 0002, 0003, 0004, 0006, 0008, 0010, 0012, 0016 y 0022 aprobados, con el spike SP-6 (PARCIAL, 2026-12-03) y con la decisión G1 del usuario del 2026-12-05. La navegación de Godot 4.7 (alternativa descartada) se contrastó con Context7. Mismo día, segunda pasada: contrastado con la revisión de arquitectura del 2026-12-06, con ADR-0015 (borrador, ya sin la parte de rutas) y con ADR-0028 (borrador nuevo: asignación con rutas).
+2026-12-06: contrastado con los ADR 0002, 0003, 0004, 0006, 0008, 0010, 0012, 0016 y 0022 aprobados, con el spike SP-6 (PARCIAL, 2026-12-03) y con la decisión G1 del usuario del 2026-12-05. La navegación de Godot 4.7 (alternativa descartada) se contrastó con Context7. Mismo día, segunda pasada: contrastado con la revisión de arquitectura del 2026-12-06, con ADR-0015 (borrador, ya sin la parte de rutas) y con ADR-0028 (borrador nuevo: asignación con rutas). 2026-12-07: contrastado con SP-6b (parcial: cumplen los criterios 3 y 6; no cumplen el 4, el 5 y el reparto 2 + 1 + 1) y con las decisiones R1 a R9 del usuario.
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
@@ -50,7 +52,7 @@ Pendiente (borrador del 2026-12-06).
 | Capa | Núcleo |
 | APIs de Godot usadas | Ninguna |
 | Verificación | Context7 (`/godotengine/godot-docs/4.7`), solo para la alternativa 6: `AStarGrid2D` pondera **por punto** (`set_point_weight_scale`: «de un vecino a este punto») y `_compute_cost(from, to)` devuelve `float`; `NavigationServer3D` aplica los cambios al final del fotograma de física y sus costes son `travel_cost` y `enter_cost` por región. Ninguna de las dos da enteros, muros en caras ni independencia del fotograma |
-| Qué probar antes de dar por buena la decisión | SP-6b (ver «Spike»), antes de aprobar: los criterios 3 a 6. Nada de D7, D8 (presupuesto por trabajo) ni D11 está medido en SP-6 con las reglas de determinismo de D12 ni con la invalidación por cualquier cambio |
+| Qué probar antes de dar por buena la decisión | SP-6b hecho (2026-12-07): criterios 3 y 6 cumplidos; 4 y 5 no, resueltos con R1 y R2. Queda: el criterio 4 con las salidas de R1 aplicadas (primera historia de rutas o una medida corta) y repetir todo en el equipo de referencia cuando exista (R3) |
 
 ## Dependencias entre ADRs
 | Campo | Valor |
@@ -58,7 +60,7 @@ Pendiente (borrador del 2026-12-06).
 | Depende de | ADR-0002 (fases, orden de procesos, hilos, hash, crédito de tiempo), ADR-0003 (comandos e intenciones), ADR-0004 (enteros, `DetMath`), ADR-0006 (tabla de colonos, columnas adjuntas), ADR-0007 (parámetros), ADR-0008 (celda, caras, trozos, `TerrainChangeSet`, `ITerrainReader`), ADR-0010 (recorrido publicado, bandas del agua), ADR-0012 (qué se guarda), ADR-0016 (red y primitivas del paso, D10), ADR-0026 (identificadores). Todos aprobados |
 | Permite | ADR-0028 (asignación con rutas, borrador: usa el coste de camino, la cota inferior, la petición de coste por comando y la llegada de D10 y D11), ADR-0022 D4 y D5 (dejan de esperar), ADR-0018 D11 (borrador: el dibujo del colono usa el bit `OnDeck`; requisito TR-render-004 propuesto). ADR-0015 (índices, reservas y cobertura) ya **no** depende de este ADR: su parte de rutas pasó a ADR-0028 (decidido por el usuario, 2026-12-06, U5) |
 | Bloquea | Las historias de rutas, conectividad, movimiento de colonos, islas y destinos inalcanzables; la historia de las primitivas del paso de la épica `geometria-compartida`; D4 y D5 de avisos; ADR-0028 |
-| Nota de orden | **SP-6b se hace antes de aprobar este ADR** (decidido por el usuario, 2026-12-06): mide los criterios 3 a 6 con la invalidación de D3, D7 y D11 y la carga de ADR-0015 y ADR-0028. Orden: ADR-0015 (puede aprobarse antes) → SP-6b → este ADR → ADR-0028 |
+| Nota de orden | SP-6b, que se hacía antes de aprobar este ADR (decidido por el usuario, 2026-12-06), está hecho (2026-12-07). Este ADR se aprueba junto con ADR-0015 y ADR-0028; las salidas de R1 cambian colonos/trabajo y colonos/ocio (aprobadas), que pasan antes por `/propagate-design-change` |
 
 ## Contexto
 ### Problema
@@ -71,7 +73,8 @@ Pendiente (borrador del 2026-12-06).
 ### Restricciones (técnicas, de rendimiento, de las premisas)
 - `Simulation` sin Godot; sin `float` en el estado (ADR-0004); recorrido en orden de id y prohibido recorrer un `Dictionary` (ADR-0006).
 - La rejilla solo cambia en la fase 1; el `TerrainChangeSet` se lee en la fase 2 (ADR-0008 D7). Los cambios de estado ajeno van por comando al paso siguiente (ADR-0003).
-- Presupuesto P9 de ADR-0002: paso normal p99 ≤ 4 ms con 1.000 colonos sin contar el agua; a 50x un paso dura 8,3 ms reales. **Reparto provisional de esos 4 ms (decidido por el usuario, 2026-12-06, U3): 2 ms de rutas + 1 ms de índices, reservas y asignación (ADR-0015 y ADR-0028) + 1 ms del resto y de los mods**; los pasos de frontera (cambio de turno, frontera de franja, crecida general) llevan un tope propio, como el cierre del día. El reparto definitivo se decide tras SP-6b.
+- Presupuesto P9 de ADR-0002: paso normal p99 ≤ 4 ms con 1.000 colonos sin contar el agua; a 50x un paso dura 8,3 ms reales. El reparto 2 + 1 + 1 (U3, 2026-12-06) **no se cumple** en SP-6b (rutas p99 35–55 ms sin las salidas de R1; índices y asignación 0,25 ms). **Reparto provisional que propone SP-6b: rutas 3 ms + índices, reservas y asignación (ADR-0015 y ADR-0028) 0,5 ms + resto y mods 0,5 ms, válido solo con las salidas de R1** `[PREGUNTA: aplicada la recomendada — 3 + 0,5 + 0,5 provisional; el definitivo lo decide el usuario (pendiente en la ronda 11)]`. Los pasos de frontera llevan tope propio (R9, D8).
+- **Equipo de referencia (decidido por el usuario, 2026-12-07, R3):** provisionalmente, el portátil de los spikes (i7-13700HX, 24 hilos lógicos). Los presupuestos de este ADR usan sus cifras y son **provisionales** hasta medir en otro equipo; ADR-0002 P9 sigue sin equipo definitivo.
 - Lo derivable no entra en el hash ni en el guardado y lleva su test «reconstruido = incremental» (ADR-0002 D11, ADR-0012).
 - Especificaciones aprobadas: ruta de menor tiempo F2, sin congestión en el MVP, una intención vigente por colono, cola de rutas con tope en `data/` y orden «primero las que ya esperaban; entre iguales, por identificador de colono» (colonos/transporte, reglas 3, 4 y 15); zona conectada, tierra firme, isla y rescate (caminos, regla 8).
 - **Decisión del usuario ya tomada (2026-12-05, G1):** una diagonal junto a una celda ocupada sin muro **sí** se permite.
@@ -93,6 +96,17 @@ Pendiente (borrador del 2026-12-06).
 7. **Reparto de los 4 ms** (U3): p99 de rutas, de índices y asignación y del resto por separado y sumados, en el paso normal y en los pasos de frontera; número de pasos de frontera por día y coste de cada clase (turno, franja, crecida general).
 
 Resultado esperado: confirmar o corregir D6 (tolerancia), D7, D8 y D11, y dar al usuario las cifras del reparto definitivo y del tope de los pasos de frontera. Si el criterio 4 falla con todo lo anterior, se abre la pregunta 9 (pico del ocio).
+
+**Resultado de SP-6b** ([`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md), **parcial**, 2026-12-06; portátil i7-13700HX, equipo de referencia provisional por R3; valle de 4 km de SP-6, jornada sintética con 1.000 colonos, 26.946 peticiones de ruta y 15.350 de coste al día):
+1. **Determinismo: PASS.** Hash `E7D22F81A04BA2B2` con 1, 4, 8, 16 y 24 hilos, en dos procesos, y el mismo a 50x con esperas reales a los campos. **Condición nueva:** el A* del grafo de regiones desempata por la **celda semilla** de cada región (menor índice), no por su identificador, que depende del historial de ediciones (D12).
+2. **Invalidación: PASS** en guardar y cargar (5 cortes, rejilla y campos reconstruidos idénticos; 0 diferencias en 6.985 aciertos de caché). La caché acierta el 29 % (6 % sin cambios) y se vacía 22 veces al día. El control negativo (vaciar solo por transitabilidad) **no es sensible** en esta jornada: la regla de D7 se sostiene por el argumento. **Copia de la ventana: FAIL** frente a ≤ 1 ms: necesita la cota (8 B/celda), cuesta 1,4–2,3 ms por campo de 1 km y hasta 11–34 ms con recolección de memoria.
+3. **Tope por trabajo nominal: FAIL.** Sin tope, p99 de rutas 55 ms (35 con dilatación 1) y espera ≤ 7 pasos; con cualquier tope por trabajo, p99 ≥ 2,8 ms y la cola diverge (5.000–9.000 pendientes al final del día). Una búsqueda larga cuesta más que el presupuesto y el trabajo cargado a aciertos y duplicados multiplica por ≈ 10 el trabajo nominal. La fase secuencial del pasillo cuesta 5,7 ms p99.
+4. **Pasillo mejorado: FAIL** frente a máximo ≤ 15 %. Mejor máximo: 20,2 % (modelo exacto por sentido, dilatación 2); mediana ≤ 1,4 %. El modelo exacto cuesta 1,5 s por cierre del día y 0,3–1,3 s por lectura de la lámina con crecida: **inviable**.
+5. **Campos con retraso fijo: PASS** con 180 pasos y 2 hilos de fondo (0 esperas en 3 pasadas). Con crecida, ningún campo junto al río es usable.
+6. **Carga conjunta:** índices y asignación p99 0,22–0,28 ms; cobertura en el cambio de turno 3,2–4,8 ms; peticiones de coste 15.350 al día (ver ADR-0015 y ADR-0028).
+7. **Reparto 2 + 1 + 1: FAIL** por las rutas. Pasos de frontera al día: 1 de cambio diario, 2 de turno, 7 de franja y 20 de crecida general.
+
+Lo que la arquitectura garantiza por construcción (determinismo, guardar y cargar, campos en paso fijo) se cumple; lo que depende del coste de cada búsqueda larga y del número de búsquedas en los picos, no. Las decisiones del usuario de la ronda 11 (R1, R2, R8, R9) responden a eso y se aplican abajo.
 
 ## Decisión
 Doce decisiones. Las que llevan `[PREGUNTA]` presentan la recomendada; sus alternativas están en «Alternativas consideradas».
@@ -154,7 +168,7 @@ La invalidación va en un proceso propio y **antes de todo consumidor** porque `
 - **«No hay ruta»** = zonas distintas. Se comprueba **antes de toda búsqueda**, también en la consulta de coste (D11). No hay caché negativa.
 - **Tierra firme:** cada zona lleva su número de sitios; la tierra firme es la mayor y, en empate, la de menor identificador (caminos, regla 8).
 - **Actualización:** con las listas de D3, se rehacen las regiones de los sectores tocados y se reetiqueta el grafo. Partir la tierra firme: 1,7 ms a 4 km y 3,8 ms a 8 km (medido). Añadir pasos une zonas por conjuntos disjuntos; solo quitar una arista o partir una región obliga a reetiquetar (sin medir).
-- **Edición masiva** (una crecida que cambia de banda cientos de sectores a la vez: 20–30 ms medidos): **decidido por el usuario, 2026-12-06 (U3):** se aplica entera en el paso en que ocurre y ese paso es un **paso de frontera**, con tope propio y número máximo por día, como el cierre del día (ADR-0002 D6, P1), fuera del p99 de 4 ms. La cifra del tope y el número máximo se fijan tras SP-6b (punto 7) y se anotan en `rendimiento.md` con una nota posterior en ADR-0002. Repartirla en varios pasos dejaría pasos con zonas falsas (búsquedas que recorren un componente entero o rutas por el agua). Ocurre como mucho en una lectura de la lámina de cada 15 pasos.
+- **Edición masiva** (una crecida que cambia de banda cientos de sectores a la vez: 20–30 ms medidos): **decidido por el usuario, 2026-12-06 (U3):** se aplica entera en el paso en que ocurre y ese paso es un **paso de frontera**, con tope propio y número máximo por día, como el cierre del día (ADR-0002 D6, P1), fuera del p99 de 4 ms. **Cifra (decidido por el usuario, 2026-12-07, R9, como propuesta provisional): crecida general ≤ 200 ms a 4 km, como mucho una por lectura de la lámina (≤ 20 por día de crecida), sin modelo exacto de aristas** (medido en SP-6b: 29–180 ms con el modelo SP-6 o el estimado, de ellos 6–15 ms de conectividad; con aristas exactas, 290–634 ms a 4 km y hasta 1,3 s a 8 km). Se anota en `rendimiento.md` con una nota posterior en ADR-0002. Repartirla en varios pasos dejaría pasos con zonas falsas (búsquedas que recorren un componente entero o rutas por el agua). Ocurre como mucho en una lectura de la lámina de cada 15 pasos.
 - **Vecindad de sitios para avisos (ADR-0022 D5) y borde de una isla (caminos, regla 8):** `[PREGUNTA: aplicada la recomendada — la vecindad geométrica de 8, sin mirar muros ni transitabilidad, recorrida en orden de índice de sitio]`. Los sitios Inundados no se pueden pisar, así que la vecindad «de pasos» no sirve para unir inundaciones.
 - **Huella de una isla (ADR-0022 D4):** caminos la calcula cuando la isla aparece, recorriendo las regiones de su zona, y la guarda como tramos por fila; la entrega en el `End`. Coste proporcional al tamaño de la isla, una vez por isla.
 - **Qué sale de `Simulation`:** `ZoneOf` es una consulta interna; la etiqueta de zona por sitio **no se publica a la vista** (es derivada y cambia de valor al reetiquetar). Lo que la vista necesita para el contorno de una isla es su huella: caminos publica la lista de islas vivas con su huella por tramos de fila en la copia por paso, solo cuando cambia (es «el estado que publica caminos» de ADR-0022 D8; lo dibuja ADR-0018 D6; pide nota en ADR-0010).
@@ -163,16 +177,17 @@ La invalidación va en un proceso propio y **antes de todo consumidor** porque `
 ### D6. Algoritmo de ruta (TR-cam-001, TR-ctrans-002)
 `[PREGUNTA: aplicada la recomendada — A* entero dentro de un pasillo de sectores, con campos de flujo para los destinos compartidos (D11)]`
 - **A\* entero** sobre los nodos de D2 y D4, con heurística octil por el coste mínimo teórico por milímetro (admisible y consistente), sin reabrir nodos cerrados y con los nodos de búsqueda en páginas de 16 × 16 pedidas según se tocan, un buscador por hilo de trabajo.
-- **Pasillo:** para rutas de dos sectores o más, primero A* sobre el grafo de regiones y después A* de celdas restringido a los sectores del pasillo, dilatado 1. Rutas más cortas: A* sin pasillo.
-- **Exceso de coste: punto sin cerrar.** El pasillo medido en SP-6 da una mediana ≤ 2,3 % sobre el óptimo, pero un máximo del 13 al 36 %. La especificación aprobada dice «la ruta de menor tiempo» (colonos/transporte, regla 3). `[PREGUNTA: aplicada la recomendada — aceptar una ruta casi óptima con tolerancia en los criterios (mediana ≤ 5 %, máximo ≤ 15 %) y mejorar el pasillo con costes de región por sentido antes de dar la decisión por buena; exige una nota en colonos/transporte, regla 3, por `/propagate-design-change`]`. Si el pasillo mejorado no cumple el máximo, se ensancha o se cae en la alternativa 2.
+- **Pasillo:** para rutas de dos sectores o más, primero A* sobre el grafo de regiones (desempate por celda semilla, D12) y después A* de celdas restringido a los sectores del pasillo dilatado. Rutas más cortas: A* sin pasillo.
+- **Tolerancia (decidido por el usuario, 2026-12-07, R2): ruta casi óptima con exceso máximo ≤ 25 % y mediana ≤ 5 %** frente a A* sin pasillo (medido en SP-6b: mediana ≤ 1,4 %, máximo 20,2–23,2 % con los modelos por sentido). **Sin HPA\* por sentido** (alternativa 3 descartada) y **sin modelo exacto de aristas** (R9: 1,5–5,6 s por cierre del día y 0,3–1,3 s por lectura de la lámina). La especificación aprobada dice «la ruta de menor tiempo» (colonos/transporte, regla 3): pide una nota por `/propagate-design-change`.
+- **Modelo de arista y dilatación del pasillo.** Sin el modelo exacto, solo cumple el máximo del 25 % en todas las clases medidas el **modelo estimado por sentido con dilatación 2** (máximo 23,2 % a 300 m; mediana ≤ 2,9 %; O(1) por arista, ≈ 1–8 ms de aristas por edición, como SP-6). El modelo de SP-6 con dilatación 2 se queda en 25,6 % (1 km) y con dilatación 1 llega al 36,4 %. Coste: la dilatación 2 casi duplica cada búsqueda larga (1 km: 9,3 ms frente a 5,0). `[PREGUNTA: aplicada la recomendada — modelo estimado por sentido (distancia entre celdas representativas × cuartil bajo de la lentitud × Tobler de su pendiente) con dilatación 2; la dilatación vive en `data/` (`route_corridor_dilation`)]`.
 - Las rutas servidas por un campo (D11) son óptimas dentro del radio del campo.
 
 ### D7. Caché y reutilización (TR-ctrans-001, TR-ctrans-002)
 `[PREGUNTA: aplicada la recomendada — caché por par de celdas, vaciada entera con cada cambio]` (la forma de la caché sigue abierta; **cuándo se vacía está decidido por el usuario, 2026-12-06, U2**).
-- Clave: (nodo de origen, nodo de destino). Valor: coste y vértices de giro. Sirve a cualquier colono porque la ruta no depende de él. 63 % de aciertos y 1,5 MB al día en SP-6 (medido con el vaciado antiguo, solo por transitabilidad: SP-6b repite la medida).
+- Clave: (nodo de origen, nodo de destino). Valor: coste y vértices de giro. Sirve a cualquier colono porque la ruta no depende de él. 63 % de aciertos y 1,5 MB al día en SP-6 con el vaciado antiguo; 29 % con el vaciado por cualquier cambio (SP-6b), ≤ 6.624 entradas.
 - **Se vacía entera con cualquier cambio de un byte de la rejilla de rutas**, de transitabilidad o solo de coste: `settler_transport.invalidate` la vacía en todo paso en que alguna de las tres listas de D3 no esté vacía o que sea el `DailyChangeStep`. Así una entrada es siempre exactamente lo que devolvería una búsqueda nueva, y tras guardar y cargar (caché vacía) la búsqueda da la misma ruta. Vaciar solo lo que toca un sector cambiado no es exacto (alternativa 2): un cambio de coste lejos puede cambiar la mejor ruta entre dos celdas que no pasan por él.
-- **Coste aceptado, a medir en SP-6b (punto 2):** con crecida, la caché se vacía en cada lectura de la lámina que cambie alguna banda (cada `road_sheet_cadence_steps`), y con obras, en cada paso con un tramo terminado.
-- **Regla dura (D12): la caché no cambia ningún resultado ni ningún instante.** Un acierto devuelve la misma ruta que la búsqueda y consume el mismo presupuesto nominal (D8). Por eso puede estar fuera del hash y del guardado y empezar vacía tras cargar.
+- **Coste aceptado, medido en SP-6b:** con crecida, la caché se vacía en cada lectura de la lámina que cambie alguna banda (cada `road_sheet_cadence_steps`), y con obras, en cada paso con un tramo terminado: 22 vaciados al día y un 29 % de aciertos de lo que no sirve un campo (6 % en un día sin cambios, porque los campos sirven casi todo). Validación directa: 6.985 aciertos comparados con una búsqueda nueva, 0 diferencias. La caché pesa poco; los campos, mucho. **Confirmada.** El control negativo (vaciar solo por transitabilidad) no cambió el hash en esa jornada: la regla se sostiene por el argumento de arriba, no por esa medida (falta una jornada sensible; ver «Riesgos»).
+- **Regla dura (D12): la caché no cambia ningún resultado ni ningún instante.** Un acierto devuelve la misma ruta que la búsqueda y cuenta igual en el presupuesto (D8). Por eso puede estar fuera del hash y del guardado y empezar vacía tras cargar.
 - **No se reutilizan trozos de otras rutas** (la subruta X→B de una ruta A→B): con costes iguales puede no ser la que daría la búsqueda desde X, y el resultado dependería de qué había en la caché.
 - Duplicados dentro del mismo lote: se resuelven una vez (fase secuencial de D8).
 
@@ -182,20 +197,30 @@ La invalidación va en un proceso propio y **antes de todo consumidor** porque `
   - **de coste**, de otro sistema (D11): solicitante (ordinal del tipo de solicitante, id), etiqueta que el solicitante elige, origen, destino, paso de entrada. Entra solo por el comando `settler_transport.request_path_cost`, que colonos/transporte aplica en la fase 1: **nadie más escribe en la cola**.
 - **Orden de la cola: (paso de entrada, ordinal del tipo de solicitante, id del solicitante, etiqueta).** Los colonos tienen el ordinal 0: entre peticiones de ruta el orden sigue siendo «paso de entrada y, entre iguales, id de colono» (colonos/transporte, regla 15, sin cambios), y a igual paso de entrada las rutas de los colonos van antes que las peticiones de coste. El ordinal de los demás solicitantes es el de su tipo de entidad (el mismo que ADR-0015 D8 usa para ordenar ids de tablas distintas). La prioridad entre motivos ya la resuelve la intención vigente (regla 2); la cola no reordena por motivo.
 - **Lote del paso en tres fases** (medido en SP-6, mismo hash con 1, 8 y 24 hilos):
-  1. secuencial, en orden de cola: zona (D5), campo (D11), caché y duplicados; se cierra el lote con el presupuesto;
+  1. secuencial, en orden de cola: zona (D5), campo (D11), caché y duplicados; se cierra el lote con el presupuesto (el pasillo ya no se calcula aquí: se calcula en la fase 2 solo para lo que se busca, porque calcularlo para todo el lote costaba 5,7 ms p99 en SP-6b y solo lo exigía el trabajo nominal);
   2. en paralelo, por bloques contiguos de tamaño fijo (no por número de hilos, ADR-0002 D6), un buscador por hilo;
   3. secuencial, en orden de cola: escribir la caché, entregar la ruta al colono, escribir las respuestas de coste (D11) y publicar.
-- **Presupuesto.** `[PREGUNTA: aplicada la recomendada — tope por trabajo nominal además del tope por número]`
-  - `routes_max_per_step` (el `rutas_max_por_paso` de la regla 15) se mantiene como tope por número. Cuenta rutas y peticiones de coste.
-  - Se añade `route_work_max_per_step`: cada petición carga un **trabajo nominal**, función pura de la petición y del estado. El lote se cierra cuando la suma pasa del tope. Las búsquedas **no se interrumpen ni se reanudan**: no hay búsquedas a medias que guardar.
-  - **Qué es el trabajo nominal:** el número de sectores del pasillo de la petición (fijo y pequeño si la sirve un campo o si es de un solo sector). Para que no dependa de la caché, **el pasillo se calcula en la fase secuencial para todas las peticiones del lote, también para las que aciertan en la caché**: ese coste (un A* sobre el grafo de regiones por petición) lo mide SP-6b (punto 3). Si pesa demasiado, la salida es un trabajo nominal de O(1): la cota inferior de D11 dividida por una constante de `data/`.
-  - **Duplicados de un mismo lote:** cada petición carga su trabajo nominal entero, aunque la búsqueda se haga una sola vez. Así el cierre del lote depende solo de la cola, no de cuántas coinciden.
-  - El trabajo nominal **no depende de la caché** (D12): un acierto carga lo mismo que una búsqueda.
-  - Sin medir. SP-6 demostró que con el tope por número ninguna configuración cumple a la vez p99 ≤ 2 ms y espera ≤ 10 pasos.
-- **Presupuesto objetivo de rutas:** **decidido por el usuario, 2026-12-06 (U3), como provisional: p99 ≤ 2 ms por paso** dentro del reparto 2 + 1 + 1 de los 4 ms de ADR-0002 P9, con 1.000 colonos en el equipo de referencia; el definitivo se decide tras SP-6b. `[PREGUNTA: aplicada la recomendada — espera máxima en la cola ≤ 10 pasos]` (criterio de SP-6, sin confirmar).
-- **Pasos de frontera (U3):** el cambio de turno, la frontera de franja y la crecida general (D5) no cuentan en ese p99: llevan tope propio y número máximo por día, que se fijan tras SP-6b. En esos pasos el lote de rutas sigue cerrándose con sus dos topes; lo que cambia es el total admitido del paso.
-- **Espera a un campo** (D11): si un campo no ha terminado en su paso fijo, la simulación espera. Es tiempo real perdido, no pasos (el mismo criterio que el atraso del agua), y tampoco cuenta en el p99: `flow_field_delay_steps` se fija con margen medido para que no ocurra (SP-6b, punto 5) y SimCli cuenta las veces y los ms.
-- **El pico del ocio** (4.000 paseos distintos al acabar la jornada, sin caché ni campo posibles) es lo que más pesa. Si con el tope por trabajo no se cumple el objetivo, quedan tres salidas que **no son de este ADR** porque cambian diseño aprobado o presupuestos aprobados: desfase por colono en el inicio del turno o del ocio (colonos/trabajo, colonos/ocio), paseo que elige su tramo sobre un campo local de la casa (colonos/ocio) o aceptar el presupuesto solo hasta 5x y perder tiempo real a 50x (ADR-0002 P9). Ver «Preguntas abiertas», 9.
+- **Presupuesto.** `[PREGUNTA: aplicada la recomendada — solo el tope por número; sin tope por trabajo nominal]`
+  - `routes_max_per_step` (el `rutas_max_por_paso` de la regla 15) es el tope del lote. Cuenta rutas y peticiones de coste; un acierto de caché, un duplicado o una petición servida por campo cuenta uno, igual que una búsqueda (D12). Las búsquedas **no se interrumpen ni se reanudan** (decidido por el usuario, 2026-12-07, R1: D8 no cambia): no hay búsquedas a medias que guardar.
+  - **El tope por trabajo nominal (`route_work_max_per_step`) se retira:** SP-6b lo refutó. Con cualquier tope por trabajo la cola diverge (5.000–9.000 peticiones pendientes al final del día; demandas de logística esperando 900–990 pasos) y el p99 no baja de 2,8 ms, porque una búsqueda larga sola (5–20 ms) ya pasa del presupuesto y el trabajo cargado a aciertos y duplicados es ≈ 10 veces el real. Queda en «Alternativas» (con trabajo O(1)) por si la medida con R1 lo pide.
+  - El pico se quita en origen con las salidas de R1 (abajo), no con el presupuesto.
+- **Presupuesto objetivo de rutas:** p99 ≤ **3 ms** por paso con 1.000 colonos, dentro del reparto provisional 3 + 0,5 + 0,5 (ver «Restricciones»; sustituye al p99 ≤ 2 ms de U3, que SP-6b no cumple), en el portátil de referencia provisional (R3). **Sin medir con las salidas de R1**: sin ellas, el p99 es 35–55 ms. `[PREGUNTA: aplicada la recomendada — espera máxima en la cola ≤ 10 pasos]` (medido sin tope: ≤ 7 pasos).
+- **Pasos de frontera (U3; cifras decididas por el usuario, 2026-12-07, R9, como propuestas provisionales):** no cuentan en ese p99; cada clase lleva tope propio y número máximo por día:
+
+  | Clase | Al día (jornada SP-6b) | Tope | Medido en SP-6b (sin modelo exacto) |
+  |---|---|---|---|
+  | Cambio diario (`DailyChangeStep`) | 1 | ≤ 25 ms | 14–20 ms (copiar 12 ventanas) |
+  | Cambio de turno | 2 | índices ≤ 5 ms + el lote de rutas con su tope | índices 3,2–4,8 ms; rutas 0,6 ms (157–180 si coincide con la crecida) |
+  | Frontera de franja | 7 | índices ≤ 5 ms + el lote de rutas con su tope | índices ≤ 4,8 ms; rutas 0,3–270 ms (coinciden con el ocio y la crecida) |
+  | Crecida general (≥ 64 sectores) | ≤ 20 por día de crecida, una por lectura de la lámina | ≤ 200 ms a 4 km | 29–180 ms (conectividad 6–15) |
+
+  El cierre del día (fase 3) sigue con su tope de 50 ms de ADR-0002: con el modelo estimado, sus costes diarios midieron 2–4 ms de aristas + 14–65 ms de barro, **por encima de 50 ms en el peor caso** (ver «Riesgos»); el recálculo de aristas exacto (1,5 s) no cabe y por eso no se usa (R9). Los picos del turno y la franja que hoy pasan del tope son los del pico de R1, que se quita en origen.
+- **Espera a un campo** (D11): si un campo no ha terminado en su paso fijo, la simulación espera. Es tiempo real perdido, no pasos (el mismo criterio que el atraso del agua), y tampoco cuenta en el p99: `flow_field_delay_steps` se fija con margen medido para que no ocurra (270 pasos con 2 hilos de fondo, R8; ver D11) y SimCli cuenta las veces y los ms.
+- **Salidas al pico (decidido por el usuario, 2026-12-07, R1): desfase por colono en el inicio del turno y del ocio + paseo sobre un campo local de la casa.** El pico domina: pasos 1081–1084 del ocio (lotes de 200, 235–274 ms), 844–845 de la vuelta al trabajo (84–91 ms). Las dos salidas cambian especificaciones aprobadas y **quedan como propuesta pendiente de `/propagate-design-change`** (ver «Propagaciones»); este ADR no las edita:
+  - **Desfase por colono:** cada colono empieza su turno y su ocio en un paso propio dentro de una ventana corta, en vez de todos en el paso de la frontera, para que las peticiones lleguen repartidas a la cola. El desfase es función pura del colono y del estado (sin azar global; si usa azar, con propósito propio y semilla inyectada, ADR-0002). `[PREGUNTA: aplicada la recomendada — desfase fijo por colono (su identificador módulo la ventana) y ventana en `data/` (`shift_stagger_steps`, `leisure_stagger_steps`); su valor, con colonos/trabajo y colonos/ocio]`.
+  - **Paseo sobre un campo local de la casa:** el paseo elige su tramo leyendo un campo de coste de radio acotado (`radio_max_m` del ocio) alrededor de la casa, sin pedir una ruta a la cola; como un campo de D11, se construye desde una copia, es usable en un paso fijo y vuelve a pendiente con cualquier cambio en su ventana. `[PREGUNTA: forma del campo local — por casa o por grupo de casas cercanas, cuándo se construye y cuánta memoria; lo fija la historia tras la propagación, con medida]`.
+  - **Peticiones de coste de logística:** no se tocan (R1). Su peso en la cola es de ADR-0028.
+  - **No adoptadas en R1:** búsquedas reanudables entre pasos (D8 no cambia) y presupuesto solo hasta 5x (quedan en «Alternativas»).
 - Mientras espera, el colono se queda donde está o sigue su ruta anterior si el destino no ha cambiado (regla 15).
 
 ### D9. Ruta con terreno cambiante (TR-cam-002, TR-terra-006)
@@ -219,10 +244,11 @@ La invalidación va en un proceso propio y **antes de todo consumidor** porque `
 - Un **campo** es un Dijkstra desde un destino sobre una ventana de radio `flow_field_radius` (en `data/`): coste en ms y dirección por celda. Dos por destino («hacia» y «desde») porque el coste depende del sentido. Seguir el campo da la ruta óptima; leerlo da el coste de camino F4 en ≈ 4 ns (medido).
 - **Qué destinos llevan campo** lo declara el tipo en `data/` (`shared_destination`): comedores, almacenes y las fuentes de necesidades que ADR-0028 confirme. Memoria medida: 5 MB por campo de 1 km; 60 MB con 12.
 - **Disponibilidad determinista.** Un campo se construye fuera del paso (156 ms el de 1 km) en un hilo de trabajo, pero **es usable a partir de un paso fijo** `p + flow_field_delay_steps`, nunca «cuando termine»: si no ha terminado, la simulación lo espera (el mismo patrón que la lámina del agua, ADR-0002 D3; ver D8, «Espera a un campo»). Hasta ese paso se usa la búsqueda normal. El paso `p` de cada campo (pendiente o usable) es estado.
-- **Se construye desde una copia.** En el paso `p`, después de `roads.route_grid`, colonos/transporte toma una **copia inmutable de la ventana** de la rejilla de rutas (sus bytes y sus nodos de tablero) tal como quedó en ese paso; el hilo de trabajo solo lee esa copia, nunca la rejilla viva, que se sigue escribiendo en la fase 2 de cada paso. La copia de una ventana de 1 km de radio son unos 7 MB: su coste dentro del paso lo mide SP-6b (punto 2).
+- **`flow_field_delay_steps` = 270 con 2 hilos de fondo para campos (decidido por el usuario, 2026-12-07, R8).** Medido en SP-6b a 50x: con 180 pasos y 2 hilos, 0 esperas en las 3 pasadas; 270 es 180 × 1,5 de margen. Lo que fija el valor es rehacer los 12 campos a la vez tras el cierre del día y tras una lectura de la lámina con crecida (≈ 150–250 ms cada uno), no un campo suelto. El número de hilos de fondo vive en `data/` (`flow_field_worker_threads`) y no cambia ningún resultado (D12). Coste: los campos están pendientes ≈ 760 de 1.440 pasos en un día con crecida y las búsquedas suben ≈ 11 %.
+- **Se construye desde una copia.** En el paso `p`, después de `roads.route_grid`, colonos/transporte toma una **copia inmutable de la ventana** de la rejilla de rutas (sus bytes y sus nodos de tablero) tal como quedó en ese paso; el hilo de trabajo solo lee esa copia, nunca la rejilla viva, que se sigue escribiendo en la fase 2 de cada paso. **La copia lleva también la cota** (la pendiente del paso la necesita y no está en los 7 B/celda de D3): 8 B/celda, unos 8 MB por ventana de 1 km. Medido en SP-6b: 1,4–2,3 ms por campo y hasta 11–34 ms cuando salta la recolección de memoria; las 12 del cambio diario, 17 ms (dentro de su tope de frontera); las del camino terminado, 23–28 ms **en un paso normal**. No cumple el ≤ 1 ms propuesto. Por eso **las copias usan búferes reutilizados, sin asignar memoria en el paso**, y, si aun así no caben, se reparten con un tope de copias por paso (el campo sigue pendiente mientras tanto, que es estado). Ninguna de las dos cosas está medida (ver «Riesgos»).
 - **Invalidación por cualquier cambio.** En `settler_transport.invalidate`: si alguna celda de la lista «celdas cambiadas» de D3 (transitabilidad **o solo coste**) cae dentro de la ventana, el campo, esté pendiente o usable, **vuelve a pendiente con un paso `p` nuevo y una copia nueva**; la construcción en curso se descarta. En el `DailyChangeStep` vuelven a pendiente **todos**. Mientras un campo está pendiente, todo lo que serviría va por búsqueda.
 - **Por qué cargar no cambia la partida:** al terminar la fase 2, un campo vivo (pendiente o usable con paso `p`) no ha visto ningún cambio en su ventana desde `p`; por tanto la ventana de la rejilla reconstruida al cargar es byte a byte la copia de `p`, y el campo reconstruido es el mismo. La única excepción es el cierre del día (fase 3), y en el paso siguiente todos los campos vuelven a pendiente antes de que nadie los lea, se haya cargado o no. Al cargar, los campos usables se reconstruyen antes de seguir y los pendientes conservan su paso.
-- **Coste aceptado, a medir en SP-6b:** tras cada cierre del día con barro o sendero nuevo y tras cada lectura de la lámina con crecida, los campos tocados se rehacen (156 ms cada uno fuera del paso). Si `flow_field_delay_steps` es mayor que `road_sheet_cadence_steps`, un campo junto al río no llega a ser usable mientras dure la crecida.
+- **Coste aceptado, medido en SP-6b:** tras cada cierre del día con barro o sendero nuevo y tras cada lectura de la lámina con crecida, los campos tocados se rehacen (≈ 150–250 ms cada uno fuera del paso): 12 por el cierre, 240 por la lámina (20 lecturas × 12) y 12 por el camino terminado en la jornada. Como `flow_field_delay_steps` (270) ≫ `road_sheet_cadence_steps` (15), **ningún campo junto al río es usable mientras dura la crecida** (ya pasaba con 30): todo lo que servirían va por búsqueda. Se acepta (SP-6b, D11 confirmada).
 - **Consulta de coste de camino** (colonos/transporte, regla 8), `IPathCost.Query`, **pura de verdad: no encola ni escribe nada.** Devuelve: zonas distintas → infinito; destino con campo usable y origen en su ventana → el coste leído; si no → `NoField` («no se puede leer; hay que pedirlo»).
 - **Cota inferior del coste** (lo pide ADR-0028 D2), `IPathCost.LowerBoundMs`, pura y O(1): distancia octil entre los dos nodos (2000 y 2828 mm por paso) por el **coste mínimo teórico por milímetro**. Es la misma función que la heurística de D6. El mínimo por milímetro se calcula **una vez al cargar los datos** y es función solo de ellos: el mejor factor de superficie de `data/` (también los de mods, tableros incluidos) con agua y vegetación en su mejor valor, por el mínimo de `tobler_inv`, entre `v_base`, redondeado hacia abajo. Todo coste que devuelva este ADR, óptimo (campo) o de pasillo, es mayor o igual que la cota. Un nodo de tablero usa la celda sobre la que está. No depende del estado: no entra en el hash.
 - **Petición de coste: por comando.** Quien recibe `NoField` y quiere el coste emite el comando **`settler_transport.request_path_cost`** (origen Sistema, ADR-0003) con su identidad de solicitante (tipo, id), una etiqueta suya, origen y destino. Colonos/transporte lo aplica en la fase 1 del paso siguiente y lo mete en su cola (D8). Es la única vía: **ningún otro sistema escribe en la cola** (ADR-0003 D6). `[PREGUNTA: aplicada la recomendada — nunca una búsqueda síncrona dentro del proceso de otro sistema]`.
@@ -233,9 +259,10 @@ La invalidación va en un proceso propio y **antes de todo consumidor** porque `
 `[PREGUNTA: aplicada la recomendada — clave (f, identificador de nodo) y orden fijo de vecinos]`
 - **Montículo con clave (f, id de nodo)**; vecinos en orden fijo; un nodo solo cambia de padre con mejora estricta de `g`. Es lo medido en SP-6 y cumple «empates por identificador de celda» (colonos/transporte, regla 13). La ruta queda definida por el algoritmo, no por una propiedad declarativa.
 - En un campo, a igual coste gana el vecino de menor id.
+- **En el A\* del grafo de regiones (pasillo, D6) se desempata por la celda semilla de cada región** (su menor índice de nodo), nunca por el identificador de región, que depende del historial de ediciones: tras guardar y cargar las regiones se renumeran y el pasillo cambiaría. Condición nueva hallada en SP-6b (criterio 3); con ella, mismo hash en los 5 cortes de guardar y cargar.
 - **Cuatro reglas que hacen que guardar y cargar no cambie la partida:**
   1. la caché devuelve exactamente lo que devolvería la búsqueda, porque se vacía con cualquier cambio de la rejilla (D7);
-  2. el presupuesto se carga por trabajo nominal, igual con acierto que sin él (D8);
+  2. el presupuesto cuenta cada petición igual, acierte en la caché o no (D8);
   3. qué mecanismo sirve una petición (campo o búsqueda) depende solo del estado, nunca de cuándo acabó un hilo (D11);
   4. un campo vivo es siempre el que saldría de la rejilla vigente: se construye desde una copia y cualquier cambio en su ventana lo devuelve a pendiente (D11).
 - Sin azar. Sin `float`. Ningún `Dictionary` se recorre: la caché solo se consulta por clave.
@@ -255,8 +282,8 @@ fase 2   roads.route_grid · rejilla de rutas ──► pasos cerrados · pasos 
          work.assign → needs.step ──► IPathCost: Query (campo | NoField) · LowerBoundMs
             │                          (NoField → emiten el comando de petición de coste)
          settler_transport.step
-            ├─ 1 cola (estado) ─ lote: secuencial (zona, campo, caché, pasillo, presupuesto)
-            │                          paralelo  (A* en pasillo, un buscador por hilo)
+            ├─ 1 cola (estado) ─ lote: secuencial (zona, campo, caché, duplicados, tope por número)
+            │                          paralelo  (pasillo y A* en pasillo, un buscador por hilo)
             │                          secuencial (caché, ruta al colono, respuestas de coste)
             └─ 2 avance: tiempo del paso por la ruta (estado) → llegada (columna), travesías
          logistics.trips ──► lee respuestas de coste y llegada
@@ -320,9 +347,10 @@ public readonly record struct ZoneId(int Value);     // least site index of the 
 - **Debe:** la invalidación (`settler_transport.invalidate`) correr después de `roads.route_grid` y antes de todo proceso que lea un campo.
 - **Debe:** el lote de rutas resolverse en tres fases (secuencial, paralelo, secuencial) con bloques de tamaño fijo.
 - **Debe:** vaciarse la caché y volver a pendiente los campos de la ventana con cualquier cambio de un byte de la rejilla de rutas, también de solo coste y en el cierre del día.
-- **Debe:** construirse cada campo desde una copia inmutable de su ventana tomada en el paso de la petición.
+- **Debe:** construirse cada campo desde una copia inmutable de su ventana (con la cota, 8 B/celda) tomada en el paso de la petición, en búferes reutilizados.
+- **Debe:** desempatarse el A* del grafo de regiones por la celda semilla de cada región, no por su identificador.
 - **Debe:** la cota inferior ser función solo de los datos cargados y no superar nunca un coste devuelto (test de propiedades con datos aleatorios).
-- **Debe:** los parámetros (`routes_max_per_step`, `route_work_max_per_step`, `flow_field_radius`, `flow_field_delay_steps`, dilatación del pasillo) vivir en `data/`.
+- **Debe:** los parámetros (`routes_max_per_step`, `flow_field_radius`, `flow_field_delay_steps`, `flow_field_worker_threads`, `route_corridor_dilation`) vivir en `data/`.
 - **No debe nunca:** depender un resultado o un instante de si una entrada estaba en la caché o de cuándo terminó un hilo.
 - **No debe nunca:** lanzarse una búsqueda síncrona desde el proceso de otro sistema; se pide con el comando `settler_transport.request_path_cost`.
 - **No debe nunca:** escribir otro sistema en la cola, en la llegada ni en las respuestas de coste de colonos/transporte; `IPathCost` no escribe nada.
@@ -336,21 +364,22 @@ public readonly record struct ZoneId(int Value);     // least site index of the 
 Por punto abierto. La primera de cada uno es la recomendada, ya descrita en «Decisión».
 
 ### Algoritmo de ruta (D6)
-- **1. A\* en pasillo de sectores + campos (recomendada).** 4 ms/km, lineal con la distancia; mediana de exceso ≤ 2,3 %. Contra: máximo de exceso del 13–36 % con el pasillo medido; hay que mejorarlo y medirlo.
+- **1. A\* en pasillo de sectores + campos (recomendada).** 4 ms/km, lineal con la distancia; mediana de exceso ≤ 2,3 %. Contra: máximo de exceso del 13–36 % con el pasillo de SP-6; con costes por sentido y dilatación 2, 20–23 % (SP-6b), dentro de la tolerancia del 25 % (R2).
+- **1b. Costes de región exactos por sentido** (A* por arista). El mejor máximo medido (20,2 %). Descartada con medida (R9): 1,5 s a 4 km y 5,6 s a 8 km por cierre del día con barro; 0,3–1,3 s por lectura de la lámina con crecida.
 - **2. A\* sin jerarquía + caché + campos.** Óptimo y más simple (cumple la regla 3 al pie de la letra). Contra: 39 ms de mediana a 1 km y 168 ms a 2 km; p99 por paso de 34 ms con 24 hilos. No cabe.
-- **3. HPA\* completo con costes precalculados entre entradas, por sentido.** Acotaría el exceso. Contra: cada cambio de barro, sendero o camino recalcula aristas; sin medir.
+- **3. HPA\* completo con costes precalculados entre entradas, por sentido.** Acotaría el exceso. Contra: cada cambio de barro, sendero o camino recalcula aristas (el modelo exacto de SP-6b, de coste parecido, no cabe). Descartada por el usuario (R2, 2026-12-07).
 - **4. Sectores de 32.** Ediciones y crecida más baratas (7 ms frente a 27 a 4 km). Contra: pasillos más anchos, sin medir en rutas; deja de coincidir con el trozo de ADR-0008.
 - **5. JPS.** Descartada con medida: exige coste uniforme; del 4 al 54 % de sus rutas cruzan un muro o un paso prohibido.
 - **6. Navegación de Godot (`AStarGrid2D`, `NavigationServer3D`).** Descartada por premisa (`Simulation` no referencia Godot) y, verificado con Context7, por modelo: peso por punto y coste en `float`, sin muros en caras; el servidor de navegación sincroniza los cambios con el fotograma de física, no con el paso de mundo.
 
 ### Caché y reutilización (D7)
-- **1. Par de celdas, vaciado completo con cualquier cambio (recomendada; el cuándo, decidido en U2).** Trivialmente correcta. La tasa de aciertos con este vaciado está sin medir (SP-6b).
+- **1. Par de celdas, vaciado completo con cualquier cambio (recomendada; el cuándo, decidido en U2).** Trivialmente correcta. Medida en SP-6b: 29 % de aciertos, 22 vaciados al día, 0 diferencias.
 - **2. Invalidación por sectores:** solo caen las rutas que pasan por un sector tocado. Más aciertos tras una obra pequeña. Contra: una ruta que no pasa por el sector puede dejar de ser la mejor (se abre un atajo o baja un coste), así que para ser exacta hay que vaciar igual cuando un paso **se abre** o se abarata; sin medir.
 - **Invalidación solo por transitabilidad** (lo que decía este borrador antes de la revisión): más aciertos. Descartada (B2): tras un cambio de coste a mitad del día, una entrada ya no es lo que daría la búsqueda, y guardar y cargar cambia la partida.
 - **Guardar el paso de construcción de cada entrada y reconstruir con la rejilla de entonces** (U2 b): exige guardar rejillas pasadas. No viable.
 - **Aplazar todos los cambios de coste al cierre del día** (U2 c): cambia `logistica/caminos` y deja colonos andando a la velocidad vieja sobre un vado crecido.
 - **3. Reutilizar subrutas.** Más aciertos. Contra: rompe la regla «la caché no cambia el resultado» en los empates; descartada.
-- **4. Sin caché, solo campos.** Menos piezas. Contra: pierde el 63 % de aciertos medido (acarreos repetidos entre los mismos pares).
+- **4. Sin caché, solo campos.** Menos piezas. Contra: pierde el 29 % de aciertos medido en SP-6b (acarreos repetidos entre los mismos pares).
 
 ### Conectividad (D5)
 - **1. Sectores de 16 con regiones y zonas (recomendada).** Medida: 1,7–3,8 ms al partir la tierra firme.
@@ -360,12 +389,13 @@ Por punto abierto. La primera de cada uno es la recomendada, ya descrita en «De
 - **Vecindad para avisos — de 4** en vez de 8: inundaciones que se tocan en diagonal serían dos avisos. Contra: no coincide con la vecindad de los pasos.
 
 ### Presupuesto por paso (D8)
-- **1. Tope por trabajo nominal + tope por número (recomendada).** Acota el peor paso sin interrumpir búsquedas. Contra: sin medir; añade un parámetro a la regla 15.
-- **2. Solo tope por número (lo que dice la regla 15).** Medido: no cumple p99 ≤ 2 ms y espera ≤ 10 pasos a la vez en los picos.
-- **3. Búsquedas que se reanudan** en el paso siguiente (la 8a literal de SP-6). Aprovecha el presupuesto al nodo. Contra: los frentes abiertos serían estado que guardar (decenas de MB), o guardar y cargar cambiaría la partida.
-- **4. Desfase por colono** en turno y ocio. Quita el pico en origen. Contra: cambia colonos/trabajo y colonos/ocio (aprobadas; O8 dice que todos deciden en el paso en que entran).
-- **5. Paseo sobre un campo local de la casa**, sin búsqueda. Quita el mayor consumidor. Contra: cambia colonos/ocio (F3 elige un sitio y pide una ruta).
-- **6. Presupuesto solo hasta 5x.** No toca el diseño. Contra: a 50x se pierde tiempo real en cada pico (regla 11 de tiempo); revisa P9.
+- **1. Solo tope por número (lo que dice la regla 15) + salidas de R1 (recomendada).** Sin parámetro nuevo; la cola no diverge (sin tope por trabajo, espera ≤ 7 pasos en SP-6b). Contra: sin las salidas de R1, p99 de 35–55 ms; con ellas, sin medir.
+- **2. Tope por trabajo nominal + tope por número** (la recomendada de este borrador hasta SP-6b). Refutada con medida: con cualquier tope (8 a 128 sectores) la cola diverge y el p99 no baja de 2,8 ms; calcular el pasillo de todo el lote cuesta 5,7 ms p99. Variante con trabajo O(1) (cota inferior entre una constante): fase secuencial 0,005 ms, pero la cola diverge igual (5.345–8.955 pendientes) y no cargar entero a aciertos y duplicados choca con la regla 2 de D12.
+- **3. Búsquedas que se reanudan** en el paso siguiente (la 8a literal de SP-6). Aprovecha el presupuesto al nodo. Contra: los frentes abiertos serían estado que guardar (decenas de MB), o guardar y cargar cambiaría la partida. No adoptada (R1: D8 no cambia).
+- **4. Desfase por colono** en turno y ocio. Quita el pico en origen. Contra: cambia colonos/trabajo y colonos/ocio (aprobadas; O8 dice que todos deciden en el paso en que entran). **Adoptada (R1, 2026-12-07)**, como propuesta de cambio.
+- **5. Paseo sobre un campo local de la casa**, sin búsqueda. Quita el mayor consumidor. Contra: cambia colonos/ocio (F3 elige un sitio y pide una ruta). **Adoptada (R1, 2026-12-07)**, como propuesta de cambio.
+- **6. Presupuesto solo hasta 5x.** No toca el diseño. Contra: a 50x se pierde tiempo real en cada pico (regla 11 de tiempo); revisa P9. No adoptada (R1).
+- **7. Menos peticiones de coste de logística** (rondas más pequeñas o elegir porteador solo con la cota). Contra: cambia logística, regla 7. No adoptada (R1: no se tocan); ver ADR-0028.
 
 ### Ruta con terreno cambiante (D9)
 - **1. Filtro por sectores sobre las rutas en curso (recomendada).** Sin estructura extra; coste O(colonos en camino) solo en los pasos con cambios.
@@ -374,7 +404,7 @@ Por punto abierto. La primera de cada uno es la recomendada, ya descrita en «De
 - **4. No replanificar; el colono se para al topar.** Mínimo. Contra: contradice la regla 3 (se recalcula cuando un paso de la ruta deja de ser transitable) y se ve mal.
 
 ### Desempate (D12)
-- **1. (f, id de nodo) (recomendada).** Medida, hash idéntico con 1, 8 y 24 hilos.
+- **1. (f, id de nodo) (recomendada), y celda semilla en el grafo de regiones.** Medida, hash idéntico con 1, 8 y 24 hilos (SP-6) y con 1–24 hilos, dos procesos y 5 cortes de guardar y cargar (SP-6b).
 - **2. (f, h, id):** prefiere el nodo más cercano al destino, menos expansiones en llano. Contra: sin medir; cambia las rutas respecto a SP-6.
 - **3. Ruta canónica declarativa** (la menor en orden lexicográfico de nodos entre las de igual coste). Independiente del algoritmo. Contra: más cara y sin beneficio mientras haya una sola implementación.
 
@@ -401,32 +431,37 @@ Por punto abierto. La primera de cada uno es la recomendada, ya descrita en «De
 - Sin dependencias nuevas ni API del motor.
 
 ### Negativas (costes aceptados)
-- Ruta casi óptima, no óptima, fuera de los campos: pide una nota en una especificación aprobada.
+- Ruta casi óptima, no óptima, fuera de los campos (hasta un 25 % más lenta en algún par; mediana ≤ 5 %): pide una nota en una especificación aprobada.
+- La dilatación 2 del pasillo casi duplica el coste de cada búsqueda larga.
+- El pico se quita cambiando dos especificaciones aprobadas (R1): turno y ocio dejan de empezar para todos en el mismo paso, y el paseo deja de pedir ruta.
 - Un acierto de caché ahorra CPU pero no espera en la cola (regla 2 de D12).
-- Los campos cuestan 5 MB por destino y un retraso fijo antes de servir.
-- Una crecida general cuesta un paso de 20–30 ms (paso de frontera).
+- Los campos cuestan 5 MB por destino y un retraso fijo de 270 pasos (4,5 h de mundo) antes de servir; con crecida, los del río no sirven.
+- Una crecida general cuesta un paso de frontera de hasta 200 ms a 4 km (29–180 ms medidos), hasta 20 al día de crecida.
 - La caché se vacía y los campos tocados se rehacen con cada cambio de coste, no solo de transitabilidad: menos aciertos y más búsquedas en días de obra, de barro y de crecida.
 - Una petición de coste tarda un paso más (el del comando) que la de un colono.
 - Dos procesos más en la lista dorada de ADR-0002 D4.
 - Cuatro mecanismos (pasillo, campos, caché, cola) con sus cuatro tests de equivalencia.
 
 ## Riesgos
-- El presupuesto por trabajo no basta para el pico del ocio → medir primero (criterio 4); si falla, decisión de diseño de la pregunta 9.
-- El pasillo mejorado no baja el exceso máximo → ensanchar el pasillo con coste medido o alternativa 2 solo para rutas cortas.
-- Las cifras son de una máquina de 24 hilos → repetir M4 y M5 en el equipo de referencia (criterio 3).
+- **Las salidas de R1 están sin medir** y el p99 de rutas sin ellas es 35–55 ms, frente a 3 ms → el criterio 4 se mide con R1 aplicado (primera historia de rutas o una medida corta sobre el prototipo de SP-6b) antes de cerrar el reparto. Si no basta, quedan las alternativas 3, 6 y 7 de D8, todas con decisión del usuario.
+- La propagación de R1 a colonos/trabajo y colonos/ocio puede cambiar la forma del desfase o del paseo → este ADR se ajusta a lo que salga de `/propagate-design-change`.
+- La dilatación 2 sube el p99 de las rutas largas (55 frente a 35 ms en la jornada sin R1) → se mide con R1; si pesa, dilatación 1 con el modelo estimado y una tolerancia revisada (máximo medido 31 %), con decisión del usuario.
+- El cierre del día con barro midió hasta 65 ms (14–65 ms de barro), por encima de los 50 ms de ADR-0002 → medir en la historia de `roads.daily`; salida: repartir el barro en el cierre o subir su tope (decisión del usuario, nota en ADR-0002).
+- Las copias de ventana dentro de un paso normal (camino terminado: 23–28 ms; recolección de memoria: hasta 34 ms) → búferes reutilizados y tope de copias por paso (D11); sin medir.
+- La regla de D7 (vaciar con cambios de solo coste) no la probó una jornada sensible → test con un cambio de solo coste que altere una ruta repetida (pendiente de SP-6b).
+- Las cifras son de una máquina de 24 hilos, referencia provisional (R3) → repetir los criterios 3 a 5 y los pasos de frontera en otro equipo cuando exista.
 - El número de destinos con campo crece con la colonia y supera la memoria → tope de memoria en los criterios; radio menor o menos tipos declarados.
-- Un campo que no termina a tiempo detiene la simulación un instante → `flow_field_delay_steps` con margen medido; contador en SimCli.
-- Con crecida, los campos junto al agua se reinician en cada lectura de la lámina y no llegan a servir; la caché se vacía cada pocos pasos → SP-6b (punto 2) mide cuánto sube el trabajo de búsqueda. Salidas, todas con decisión del usuario: retraso de campo menor que la cadencia de la lámina, o las de la pregunta 9.
-- La copia de la ventana (≈ 7 MB) pesa dentro del paso cuando varios campos se reinician a la vez → SP-6b; salida: repartir las copias con un tope por paso (el campo sigue pendiente mientras tanto, que es estado).
-- Las peticiones de coste de la asignación compiten con las rutas de los colonos en la cola → van detrás a igual paso de entrada (D8) y ADR-0028 limita cuántas emite por demanda; se mide junto en SP-6b (punto 6).
+- Un campo que no termina a tiempo detiene la simulación un instante → `flow_field_delay_steps` = 270 con 2 hilos (R8), 1,5 veces el menor retraso sin esperas medido; contador en SimCli. En un equipo con menos núcleos, revisar con la medida.
+- Con crecida, los campos junto al agua se reinician en cada lectura de la lámina y no llegan a servir; la caché se vacía cada pocos pasos. Medido: 13.728 peticiones al día van por búsqueda porque su campo está pendiente. Aceptado (D11).
+- Las peticiones de coste de la asignación compiten con las rutas de los colonos en la cola (15.350 al día, el 57 % del número de peticiones de ruta) → van detrás a igual paso de entrada (D8); sin tope por trabajo esperan ≤ 7 pasos en la cola. R1 no las toca; su número es de ADR-0028.
 - El filtro de D9 con muchas rutas largas y cambios frecuentes del agua → medir en el soak con crecidas.
 - Dos superficies sin medir ni prototipar → primera historia con test de propiedades (nadie pasa del tablero al suelo de debajo).
 - El bit `OnDeck` cambia la posición publicada → nota en ADR-0010 (Propagaciones).
 
 ## Rendimiento
-- **CPU por paso:** objetivo provisional p99 ≤ 2 ms de rutas con 1.000 colonos, dentro del reparto 2 + 1 + 1 de los 4 ms de ADR-0002 P9 (U3; definitivo tras SP-6b). Los pasos de frontera (turno, franja, crecida general) y la espera a un campo van aparte, con tope propio. Medido hoy: 95 % de los pasos sin trabajo de rutas con campos; picos de 50–80 ms con un hilo y tope por número. Conectividad por edición: 0,2–3,8 ms; crecida: 20–30 ms.
-- **Memoria:** ≈ 96 MB a 4 km y ≈ 197 MB a 8 km (rejilla de rutas, sectores, 12 campos, caché), más 7–13 MB por buscador.
-- **Carga:** construir sectores 101 ms a 4 km y 396 ms a 8 km; campos, 156 ms cada uno en paralelo.
+- **CPU por paso:** objetivo provisional p99 ≤ 3 ms de rutas con 1.000 colonos, dentro del reparto provisional 3 + 0,5 + 0,5 de los 4 ms de ADR-0002 P9, válido solo con las salidas de R1 (pendiente de decisión definitiva) y en el portátil de referencia provisional (R3). Los pasos de frontera y la espera a un campo van aparte, con los topes de R9 (D8). Medido en SP-6b sin las salidas de R1: p99 35–55 ms con 4 hilos (154 ms con 1; no escala más allá de 4 hilos porque domina el pico del ocio). Conectividad por edición: 0,2–3,8 ms; crecida general: 29–180 ms.
+- **Memoria:** ≈ 96 MB a 4 km y ≈ 197 MB a 8 km (rejilla de rutas, sectores, 12 campos, caché), más 7–13 MB por buscador. SP-6b: rejilla 28 MB, sectores 7,5 MB, campos 12 × 5 MB, copias en vuelo hasta 12 × 8 MB y caché ≤ 6.624 entradas a 4 km; a 8 km, 112 + 30 MB.
+- **Carga:** construir sectores 101 ms a 4 km y 396 ms a 8 km; campos, 150–250 ms cada uno en paralelo.
 - **Guardado:** cola y rutas en curso, del orden de 200 B por colono en camino; la llegada (≈ 24 B por colono), las respuestas de coste del paso y tres números (`RouteGridStep`, `DailyChangeStep` y el paso de cada campo).
 
 ## Determinismo y mods
@@ -439,10 +474,12 @@ No hay código de rutas en `src/`. El prototipo `prototypes/spike-rutas/` no pas
 ## Criterios de validación
 1. Tests de propiedades del paso: ningún paso cruza una cara con muro; la diagonal existe si y solo si las cuatro caras de la esquina están libres; la diagonal junto a una celda ocupada sin muro existe (G1); transitabilidad simétrica.
 2. «Reconstruido = incremental» para rejilla de rutas, regiones, zonas (con su etiqueta canónica) y campos, tras secuencias aleatorias de ediciones con semilla inyectada.
-3. Jornada de SP-6 repetida en el equipo de referencia con 1.000 colonos: mismo hash con 1 y N hilos.
-4. Misma jornada con el presupuesto de D8: p99 de rutas ≤ 2 ms por paso y espera máxima ≤ 10 pasos (o los valores que el usuario fije en la pregunta 8).
-5. Exceso de coste frente a A* sin pasillo: mediana ≤ 5 % y máximo ≤ 15 % en las clases de 100 m a 5 km.
-6. Guardar, cargar y seguir da el mismo hash a las 24:00 que sin guardar (caché vacía y campos reconstruidos al cargar), con el corte en cada uno de estos puntos: a mitad de un pico; en el paso siguiente a un cambio de solo coste (cambio de banda vadeable, camino terminado) con un campo usable sobre la celda; en el paso del cierre del día con barro; con un campo pendiente; con peticiones de coste en la cola y respuestas sin leer.
+3. Jornada de SP-6 con 1.000 colonos: mismo hash con 1 y N hilos. **Cumplido en SP-6b** (1–24 hilos, dos procesos, y a 50x con esperas a los campos), en el portátil de referencia provisional (R3); se repite si cambia el equipo de referencia.
+4. Misma jornada con las salidas de R1 aplicadas y el presupuesto de D8: p99 de rutas ≤ 3 ms por paso (reparto provisional) y espera máxima ≤ 10 pasos, sin que la cola crezca de un día al siguiente. **Sin medir con R1**; sin R1 falla (SP-6b).
+5. Exceso de coste frente a A* sin pasillo: mediana ≤ 5 % y **máximo ≤ 25 %** (R2) en las clases de 100 m a 5 km. Medido en SP-6b con el modelo estimado y dilatación 2: máximo 23,2 %, mediana ≤ 2,9 %.
+6. Guardar, cargar y seguir da el mismo hash a las 24:00 que sin guardar (caché vacía y campos reconstruidos al cargar), con el corte en cada uno de estos puntos: a mitad de un pico; en el paso siguiente a un cambio de solo coste (cambio de banda vadeable, camino terminado) con un campo usable sobre la celda; en el paso del cierre del día con barro; con un campo pendiente; con peticiones de coste en la cola y respuestas sin leer. **Cumplido en SP-6b** (5 cortes; 0 diferencias en rejilla, campos y 6.985 aciertos). Falta una jornada en que un cambio de solo coste altere una ruta repetida (control negativo sensible).
+6b. Pasos de frontera dentro de los topes de R9: cambio diario ≤ 25 ms; turno y franja, índices ≤ 5 ms; crecida general ≤ 200 ms a 4 km y como mucho una por lectura de la lámina. Medido en SP-6b sin R1: cumplen el cambio diario y la crecida (modelo estimado); turno y franja, sí los índices; las rutas de esos pasos, no (el pico de R1).
+6c. Con `flow_field_delay_steps` = 270 y 2 hilos de fondo, 0 esperas a campos en la jornada a 50x (SP-6b: 0 con 180).
 7. Partir la tierra firme ≤ 4 ms a 8 km; «no hay ruta» sin ninguna expansión.
 8. Memoria de rutas ≤ 256 MB a 8 km.
 9. Ningún colono pasa del tablero al suelo de debajo ni al revés; uno que cruza una pasarela que se corta termina de cruzar.
@@ -452,27 +489,32 @@ No hay código de rutas en `src/`. El prototipo `prototypes/spike-rutas/` no pas
 
 ## Propagaciones
 Para la sesión principal, al aprobar:
-- **ADR-0002 (aprobado; nota posterior, no se toca aquí):** dos filas nuevas en la lista dorada de D4 (`roads.route_grid` y `settler_transport.invalidate`, con las aristas de la tabla de D3) y, por U3, el reparto provisional 2 + 1 + 1 y el tope propio de los pasos de frontera.
+- **ADR-0002 (aprobado; nota posterior, no se toca aquí):** dos filas nuevas en la lista dorada de D4 (`roads.route_grid` y `settler_transport.invalidate`, con las aristas de la tabla de D3); el reparto provisional de los 4 ms (3 + 0,5 + 0,5, válido con R1, pendiente de decisión definitiva); los topes de los pasos de frontera (R9: cambio diario ≤ 25 ms; turno y franja, índices ≤ 5 ms; crecida general ≤ 200 ms a 4 km, una por lectura de la lámina); el portátil como equipo de referencia provisional (R3, P9 sigue abierta); y el riesgo del cierre del día con barro (hasta 65 ms frente a 50).
+- **`colonos/trabajo` y `colonos/ocio` (aprobadas) — propuesta pendiente de `/propagate-design-change` (R1, 2026-12-07), no se editan aquí:**
+  - colonos/trabajo: el inicio del turno se desfasa por colono dentro de una ventana corta (`shift_stagger_steps`), en vez de que todos decidan en el paso de la frontera;
+  - colonos/ocio: el inicio del ocio se desfasa igual (`leisure_stagger_steps`; cambia O8: «todos deciden en el paso en que entran»), y el paseo elige su tramo sobre un campo local de la casa en vez de pedir una ruta (cambia F3).
+- **`rendimiento.md`:** cifras de SP-6b, reparto provisional y topes de frontera.
 - **ADR-0003:** registrar el comando `settler_transport.request_path_cost` (origen Sistema). No cambia ninguna decisión.
 - **Registro TR:** TR-cam-001, 002, 003, 005, 007, TR-ctrans-001, 002, 003, TR-ocio-002, 003, TR-nec-003 → resueltos por ADR-0014 (TR-nec-003: el reparto, a ADR-0028); TR-cam-008 → resuelto; TR-terra-006 ya figura resuelto. TR-trab-005: el dato (llegada) aquí, su uso en ADR-0028.
-- **`colonos/transporte`:** regla 3 («menor tiempo» → con la tolerancia de D6, si se acepta); regla 15 y Parámetros (segundo tope `route_work_max_per_step`, si se acepta); pregunta 9 (valor de `rutas_max_por_paso`).
+- **`colonos/transporte`:** regla 3 («menor tiempo» → ruta casi óptima con exceso máximo ≤ 25 %, R2); regla 15 sin segundo tope (el tope por trabajo se retira); pregunta 9 (valor de `rutas_max_por_paso`).
 - **`logistica/caminos`:** «Pendiente de arquitectura», Rutas y «Huella de isla y etiqueta de zona» → resueltos aquí; posición con bit de tablero.
 - **`interfaz/avisos` y ADR-0022:** nota posterior: D4 y D5 ya pueden implementarse; vecindad geométrica de 8.
 - **ADR-0010:** nota posterior: el marco del colono lleva el bit de superficie para que la vista tome la altura del tablero (lo usa ADR-0018 D11; requisito TR-render-004 propuesto); y la copia por paso lleva la lista de islas vivas con su huella, copiada solo cuando cambia (D5; lo usa ADR-0018 D6).
 - **`colonos/transporte`, intención «ir a»:** lleva la entidad de destino (tipo, id) además del sitio (D10).
 - **ADR-0016:** nota posterior: D10 confirmada, con G1.
 - **ADR-0004:** nota posterior: Tobler por tabla derivada.
-- **Glosario de identificadores:** `routes_max_per_step`, `route_work_max_per_step`, `flow_field_radius`, `flow_field_delay_steps`, `shared_destination`, `max_walkable_slope`, `min_clearance`, `road_sheet_cadence_steps`, los procesos `roads.route_grid` y `settler_transport.invalidate` y el comando `settler_transport.request_path_cost`.
-- **`vision-general.md`, `capas.md`, `rendimiento.md`:** estado de la fila 13 y cifras de SP-6; SP-6b con los siete puntos de «Spike»; en `capas.md`, las columnas nuevas de colonos/transporte (llegada, respuestas de coste) y los dos números de caminos.
+- **Glosario de identificadores:** `routes_max_per_step`, `flow_field_radius`, `flow_field_delay_steps`, `flow_field_worker_threads`, `route_corridor_dilation`, `shift_stagger_steps`, `leisure_stagger_steps` (estos dos, si la propagación de R1 los confirma), `shared_destination`, `max_walkable_slope`, `min_clearance`, `road_sheet_cadence_steps`, los procesos `roads.route_grid` y `settler_transport.invalidate` y el comando `settler_transport.request_path_cost`.
+- **`vision-general.md`, `capas.md`, `rendimiento.md`:** estado de la fila 13 y cifras de SP-6 y SP-6b; en `capas.md`, las columnas nuevas de colonos/transporte (llegada, respuestas de coste) y los dos números de caminos.
 
 ## Revisión previa (sin subagentes, por las reglas de la sesión)
 - **Lente de Godot y C#:** no se usa ninguna API del motor; la alternativa de navegación de Godot se contrastó con Context7 y se descarta. Estructuras `unmanaged` y arrays, coherentes con ADR-0006. Riesgo anotado: presión de memoria de los buscadores por hilo.
 - **Lente de arquitectura:** cubre los trece TR encargados (TR-nec-003 sin el reparto, que va a ADR-0028). No contradice ningún ADR aprobado; pide cinco notas posteriores. Veredicto propio: **CONCERNS** (D7, D8 y D11 sin medir con las reglas de D12; exceso del pasillo sin cerrar). No sustituye a `/architecture-review`.
 - **Sincronía con las especificaciones:** dos diferencias que hay que resolver con `/propagate-design-change` si se aceptan las recomendadas: (1) «ruta de menor tiempo» frente a ruta casi óptima (D6); (2) un solo tope `rutas_max_por_paso` frente a dos topes (D8). Los identificadores de parámetros están en inglés (ADR-0026) y las especificaciones los citan aún en español: el glosario los empareja.
 - **Revisión independiente (2026-12-06, CONCERNS para este ADR):** corregidos B2 (invalidación por cualquier cambio, copia de la ventana, proceso de invalidación antes de los consumidores), I3.1 a I3.3 (cota inferior, llegada, peticiones de coste por comando y respuestas publicadas), I5 (tabla de procesos e identificadores en inglés) y las dos precisiones del trabajo nominal. I1 queda con el reparto provisional de U3. Sigue sin medir: D7, D8 y D11 (SP-6b).
+- **Corrección del 2026-12-07 (SP-6b y ronda 11):** D7 y D11 medidos y confirmados; D5 y D12 con el desempate por celda semilla; D6 con la tolerancia del 25 % (R2); D8 sin tope por trabajo y con las salidas de R1; topes de frontera (R9). Veredicto propio: **CONCERNS** (criterio 4 sin medir con R1; reparto definitivo pendiente; cierre del día con barro por encima de 50 ms en el peor caso).
 
 ## Recomendación
-Hacer SP-6b (decidido por el usuario) y aprobar después, con sus cifras: D1 a D5, D9, D10 y D12 con las recomendadas (están medidas o son consecuencia directa de las especificaciones), y D6 (tolerancia), D7, D8 y D11 según los criterios 3 a 6. La pregunta 9 (pico del ocio) solo se abre si el criterio 4 falla.
+SP-6b está hecho (2026-12-07). Aprobar junto con ADR-0015 y ADR-0028, después de pasar R1 por `/propagate-design-change` (colonos/trabajo y colonos/ocio): D1 a D5, D7, D9, D10, D11 y D12 están medidos o decididos; D6 con la tolerancia del 25 % (R2) y el modelo estimado con dilatación 2; D8 con solo el tope por número y las salidas de R1. El criterio 4 queda como condición de la primera historia de rutas (medir con R1 antes de cerrar el reparto definitivo).
 
 ## Decisión del usuario
 El ADR sigue **sin aprobar**. Decidido hasta ahora:
@@ -481,19 +523,28 @@ El ADR sigue **sin aprobar**. Decidido hasta ahora:
 - **2026-12-06, U3:** reparto provisional 2 + 1 + 1 ms dentro de los 4 ms de ADR-0002 P9 y tope propio para los pasos de frontera, crecida general incluida (D5, D8); el definitivo, tras SP-6b.
 - **2026-12-06:** SP-6b antes de aprobar este ADR.
 - **2026-12-06, U5:** la parte de ADR-0015 que depende de este ADR pasa a ADR-0028.
+- **2026-12-07, R1:** salidas al pico: desfase por colono en turno y ocio + paseo sobre un campo local de la casa (propuesta de cambio a colonos/trabajo y colonos/ocio); D8 sin búsquedas reanudables; las peticiones de coste de logística no se tocan.
+- **2026-12-07, R2:** tolerancia máxima del pasillo 25 %; sin HPA* por sentido.
+- **2026-12-07, R3:** equipo de referencia provisional: el portátil; presupuestos provisionales.
+- **2026-12-07, R8:** 2 hilos de fondo para campos y `flow_field_delay_steps` = 270.
+- **2026-12-07, R9:** topes de los pasos de frontera, como propuestas provisionales; sin modelo exacto de aristas.
+- Pendiente (ronda 11): el reparto definitivo de los 4 ms.
 
 ## Preguntas abiertas
 Cada una con la recomendada primero. Sin usuario delante: aplicada la recomendada en el texto.
 
 1. `[PREGUNTA: aplicada la recomendada]` **Algoritmo de ruta (D6).** A* entero en pasillo de sectores + campos / A* sin jerarquía (óptimo, no cabe) / HPA* con costes precalculados (sin medir) / sectores de 32 (sin medir en rutas).
-2. `[PREGUNTA: aplicada la recomendada]` **Tolerancia de la ruta (D6).** Aceptar ruta casi óptima (mediana ≤ 5 %, máximo ≤ 15 %) con pasillo mejorado y nota en colonos/transporte, regla 3 / exigir la óptima siempre (alternativa 2, no cabe en el presupuesto).
+2. **Tolerancia de la ruta (D6). Decidido por el usuario, 2026-12-07 (R2):** ruta casi óptima con máximo ≤ 25 % (mediana ≤ 5 %), sin HPA* por sentido; nota en colonos/transporte, regla 3.
+   - 2b. `[PREGUNTA: aplicada la recomendada]` **Modelo de arista y dilatación del pasillo (D6).** Estimado por sentido con dilatación 2 (único sin modelo exacto que cumple el 25 %: 23,2 %) / modelo de SP-6 con dilatación 2 (25,6 %, falla por poco) / dilatación 1, más barata (máximo 31–36 %, no cumple).
 3. `[PREGUNTA: aplicada la recomendada]` **Caché y reutilización (D7).** Par de celdas con vaciado completo y sin subrutas / invalidación por sectores (no es exacta con cambios de coste) / sin caché. **Cuándo se vacía: decidido por el usuario, 2026-12-06 (U2):** con cualquier cambio de la rejilla de rutas.
 4. `[PREGUNTA: aplicada la recomendada]` **Conectividad por componentes (D5).** Sectores de 16 con regiones y zona = menor índice de sitio / reetiquetar la rejilla entera / conjuntos disjuntos sobre celdas.
-5. **Edición masiva de conectividad (D5). Decidido por el usuario, 2026-12-06 (U3):** entera en su paso, que es un paso de frontera con tope propio y número máximo por día. Queda por fijar la cifra, tras SP-6b.
+5. **Edición masiva de conectividad (D5). Decidido por el usuario, 2026-12-06 (U3):** entera en su paso, que es un paso de frontera con tope propio y número máximo por día. **Cifra decidida el 2026-12-07 (R9), provisional:** ≤ 200 ms a 4 km, una por lectura de la lámina.
 6. `[PREGUNTA: aplicada la recomendada]` **Vecindad para avisos y borde de isla (D5).** Geométrica de 8 / de 4.
-7. `[PREGUNTA: aplicada la recomendada]` **Presupuesto por paso (D8).** Tope por trabajo nominal además del tope por número / solo por número (medido: no cumple) / búsquedas que se reanudan (sus frentes serían estado). Dentro de la recomendada: trabajo nominal = sectores del pasillo, calculado también para los aciertos de caché / cota inferior entre una constante (O(1), menos fino).
-8. **Objetivo de rutas (D8). Decidido por el usuario, 2026-12-06 (U3), como provisional:** p99 ≤ 2 ms por paso dentro del reparto 2 + 1 + 1; el definitivo, tras SP-6b. `[PREGUNTA: aplicada la recomendada]` Espera máxima en la cola: ≤ 10 pasos / otro valor.
-9. `[PREGUNTA]` **Pico del ocio, solo si el criterio 4 falla (D8).** Recomendada: paseo sobre un campo local de la casa (cambia colonos/ocio) / desfase por colono en turno y ocio (cambia colonos/trabajo y ocio) / presupuesto solo hasta 5x (revisa P9). No se aplica ninguna: son cambios de diseño.
+7. `[PREGUNTA: aplicada la recomendada]` **Presupuesto por paso (D8).** Solo el tope por número, con las salidas de R1 / tope por trabajo nominal (refutado en SP-6b: la cola diverge) / trabajo O(1) (la cola diverge igual). Las búsquedas reanudables quedan fuera (R1).
+8. **Objetivo de rutas (D8).** El p99 ≤ 2 ms de U3 (2026-12-06) no se cumple (SP-6b). `[PREGUNTA: aplicada la recomendada — reparto provisional 3 + 0,5 + 0,5 que propone SP-6b, válido solo con R1; el definitivo, pendiente del usuario (ronda 11) y de medir con R1]`. `[PREGUNTA: aplicada la recomendada]` Espera máxima en la cola: ≤ 10 pasos / otro valor (medido sin tope: ≤ 7).
+9. **Pico del ocio (D8). Decidido por el usuario, 2026-12-07 (R1):** desfase por colono en turno y ocio + paseo sobre un campo local de la casa. Cambian colonos/trabajo y colonos/ocio: propuesta pendiente de `/propagate-design-change`.
+   - 9b. `[PREGUNTA: aplicada la recomendada]` **Forma del desfase.** Fijo por colono (id módulo la ventana) con la ventana en `data/` / sorteado con semilla y propósito propio.
+   - 9c. `[PREGUNTA]` **Forma del campo local de la casa.** Por casa o por grupo de casas, cuándo se construye y su memoria: con la propagación y una medida.
 10. `[PREGUNTA: aplicada la recomendada]` **Ruta con terreno cambiante (D9).** Filtro por sectores sobre las rutas en curso, defensa al andar / índice inverso sector → colonos / replanificar a todos.
 11. `[PREGUNTA: aplicada la recomendada]` **Desempate determinista (D12).** (f, id de nodo) con orden fijo de vecinos / (f, h, id) / ruta canónica declarativa.
 12. `[PREGUNTA: aplicada la recomendada]` **Reservas de camino (D12).** Ninguna (sin congestión en el MVP) / capacidad por paso o tramo (invalida caché y campos).
@@ -506,5 +557,9 @@ Cada una con la recomendada primero. Sin usuario delante: aplicada la recomendad
 19. `[PREGUNTA: aplicada la recomendada]` **Cambios diarios de coste (D3, D11).** En el paso siguiente al cierre del día vuelven a pendiente todos los campos (un número de estado, sin lista) / solo los de las ventanas tocadas (exige guardar la lista de celdas cambiadas del cierre).
 20. `[PREGUNTA: aplicada la recomendada]` **Orden de la cola con peticiones de coste (D8).** (paso de entrada, ordinal del tipo de solicitante, id, etiqueta), con los colonos primero / cola aparte con su propio tope.
 21. `[PREGUNTA: aplicada la recomendada]` **Vida de una respuesta de coste (D11).** Hasta el siguiente `settler_transport.step` (una ocasión de lectura por proceso) / hasta que el solicitante la retire por comando.
+22. **Hilos de fondo y retraso de los campos (D11). Decidido por el usuario, 2026-12-07 (R8):** 2 hilos, `flow_field_delay_steps` = 270.
+23. **Equipo de referencia. Decidido por el usuario, 2026-12-07 (R3), provisional:** el portátil. `[PREGUNTA]` El equipo definitivo de ADR-0002 P9 sigue sin definir.
+24. `[PREGUNTA: aplicada la recomendada]` **Copia de la ventana (D11).** Búferes reutilizados y, si no basta, tope de copias por paso / aceptar las copias del camino terminado (23–28 ms) como paso de frontera.
+25. `[PREGUNTA]` **Cierre del día con barro (D8):** midió hasta 65 ms frente al tope de 50 ms de ADR-0002. Repartir el barro / subir el tope / medir antes en la historia de `roads.daily`.
 
 ## Notas posteriores
