@@ -33,6 +33,7 @@
 
 ## Notas de implementación
 - La misma función la usan fantasma y evaluador.
+- Sentido de la flecha (decidido, 2026-12-07; historia 005, `ArcSampling`): positiva a la izquierda de la marcha, con este +X y sur +Z; yendo al este, el arco se abomba hacia −Z.
 
 ## Fuera de alcance
 - Historia 006: trazo libre. Trazado libre de acequias: bloqueado (historia 014).
@@ -41,13 +42,13 @@
 - src/Simulation/Geometry/CurveModes.cs
 - src/Simulation/Geometry/ArcFromTangent.cs
 - src/Simulation/Geometry/FittedPart.cs
-- tests/Simulation.Tests/Geometria/CurveModesTests.cs
+- tests/Simulation.Tests/Geometry/CurveModesTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
