@@ -1,13 +1,13 @@
 # Historia 008: Concordancia: contenido, colonos y grupos
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-008-concordancia-contenido-colonos-grupos
-> **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Rama**: sesion/dev-textos-008
+> **Versión del manifiesto**: 2026-12-06d
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 7 y 8; casos límite 6, 8 y 9
@@ -58,7 +58,9 @@ N/A — implementar contra los criterios de aceptación. Fronteras: colono con n
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~AgreementTests`, con solo las firmas (constructores con `NotImplementedException`): 40 fallan y 1 pasa (`Types_DefaultSexIsUnknown`, que solo comprueba el orden del enum).
+- `Ca31_TheArticleKeyIsNeverInsertedByTheComposer`, `Ca14_AnUnknownSexUsesTheOtherBranch`, `PluralName_…`: `System.NotImplementedException`.
+- `Ca14_AnAbsentSettlerUsesTheOtherBranch` (`Expected: "Ha muerto alguien"`) y `Ca14_ASettlerGivenOnlyAsTextUsesTheOtherBranch` (`Expected: "Alex ha muerto"`): la aserción, porque nadie entrega `settler_sex`.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
