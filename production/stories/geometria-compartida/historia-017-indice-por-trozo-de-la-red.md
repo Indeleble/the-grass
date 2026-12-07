@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio; el del imán y los pilares se mide en la herramienta de caminos.
 
 ## Criterios de aceptación
-- [ ] CA-GEO017-1: GIVEN polilíneas muestreadas al azar (semilla fija) WHEN se dan de alta THEN cada tramo está en todos los trozos que toca su eje y en ningún otro, incluido un eje sobre el borde entre dos trozos y uno que cruza una esquina.
-- [ ] CA-GEO017-2: tras altas, cambios y bajas aleatorias, el índice es igual al construido desde cero.
-- [ ] CA-GEO017-3: GIVEN un punto y un radio en mm THEN el tramo más cercano hallado con el índice es el mismo que recorriendo toda la red (empate: menor id), y sin ninguno dentro del radio no hay resultado.
-- [ ] Determinismo: independiente del orden de alta.
+- [x] CA-GEO017-1: GIVEN polilíneas muestreadas al azar (semilla fija) WHEN se dan de alta THEN cada tramo está en todos los trozos que toca su eje y en ningún otro, incluido un eje sobre el borde entre dos trozos y uno que cruza una esquina. — `RandomSampledAxes_AreInEveryChunkTheyTouchAndInNoOther`, `AxisAlongTheBorderOfTwoChunks_IsInBoth`, `AxisThroughACorner_IsInTheFourChunksThatShareIt`
+- [x] CA-GEO017-2: tras altas, cambios y bajas aleatorias, el índice es igual al construido desde cero. — `RandomChanges_LeaveTheSameIndexAsBuildingItFromScratch`
+- [x] CA-GEO017-3: GIVEN un punto y un radio en mm THEN el tramo más cercano hallado con el índice es el mismo que recorriendo toda la red (empate: menor id), y sin ninguno dentro del radio no hay resultado. — `NearestWithTheIndex_IsTheNearestOfTheWholeNetwork`, `EquallyCloseStretches_TheLowerIdWins`, `StretchInAnotherChunk_IsFoundUpToTheRadiusIncluded`
+- [x] Determinismo: independiente del orden de alta. — `OrderOfAddition_DoesNotChangeTheIndex`
 
 ## Notas de implementación
 - Reutiliza `ChunkIndex<TId>` de entidades 011; no crea otra estructura.
@@ -54,6 +54,31 @@ Con error ...NetworkChunkIndexTests.NearestWithTheIndex_IsTheNearestOfTheWholeNe
 Con error! - Con error: 27, Superado: 0, Omitido: 0, Total: 27
 ```
 **Verde final** (lo rellena /dev-story):
+```
+dotnet test TheGrass.sln
+Simulation.Tests: 3318 superados, 0 con error · Presentation.Tests: 491 superados, 0 con error
+dotnet build: 0 advertencias · dotnet format --verify-no-changes: sin cambios
+```
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada: el trozo incluye sus bordes; un eje sobre un borde o por una esquina está en todos los trozos que lo comparten]`
+- `[PREGUNTA: aplicada la recomendada: un vértice fuera del mapa se rechaza (ArgumentOutOfRangeException) y el índice no cambia]`
+- `ChunkIndex<TId>` admite cada id en un solo trozo: la clave es el par privado (tramo `long`, trozo). No hace falta `IEntityId<T>` ni tocar `ChunkIndex`.
+- El índice da candidatos (`CandidatesNear`) y quien consulta llama a `AxisQueries.ClosestPointOnAxis`; no hay otro método de «más cercano».
+- El índice guarda una copia del eje de cada tramo, para entregar los candidatos y no depender del búfer del que lo dio de alta.
+- Alta repetida, o cambio o baja de un tramo que no está: `InvalidOperationException`, como `ChunkIndex`.
+
+## Desviaciones
+- Soak aplazado: no existe SimCli (decisión del usuario).
+- Ruta de test corregida de `Geometria/` a `Geometry/`.
+- Sin subagentes (ahorro de tokens): implementó y revisó la misma sesión.
+
+## Revisión de código
+Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: NetworkChunkIndex.cs, NetworkChunkIndexTests.cs
+1. `CandidatesNear` reserva memoria en cada consulta (conjunto, iterador y arreglo) — Consecuencia: el imán, si consulta en cada fotograma, genera basura — Propuesta: deuda (disparador: primera historia de la herramienta de caminos, que mide imán y pilares).
+2. Una cuerda recta larga en diagonal comprueba todos los trozos de su rectángulo envolvente (hasta el mapa entero); sin medir — Consecuencia: posible pico al cargar o editar tramos muy largos — Propuesta: deuda (disparador: la red de caminos como estado).
+3. El índice copia la polilínea que el dueño de la red probablemente también guarde — Consecuencia: memoria doble de los ejes — Propuesta: deuda (disparador: la red de caminos como estado).
+4. Un arco junto al borde cuya flecha salga del mapa hace que `Add` lance — Consecuencia: si el evaluador no lo rechaza antes, el comando falla al aplicarse — Propuesta: deuda (disparador: evaluador de caminos).
 
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-005-muestreo-de-arcos.md; production/stories/geometria-compartida/historia-009-punto-del-eje-mas-cercano.md; production/stories/entidades/historia-011-indices-espaciales-y-reservas.md
