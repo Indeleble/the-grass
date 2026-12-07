@@ -34,7 +34,20 @@ public sealed class EntityTable<TId> : RowTable
     /// </summary>
     public ReadOnlySpan<TId> Ids => _ids.Values;
 
-    /// <summary>Like <see cref="RowTable.AddColumn"/>, with <paramref name="width"/> values per row.</summary>
+    public int BlockRows
+    {
+        get => throw new NotImplementedException();
+        init => throw new NotImplementedException();
+    }
+
+    public int PartitionCount => throw new NotImplementedException();
+
+    public (int Start, int End) PartitionRows(int partition) => throw new NotImplementedException();
+
+    public StructuralChangeBuffer<TId, TAddition> BeginPartitionedChanges<TAddition>() =>
+        throw new NotImplementedException();
+
+    /// <summary>Like <see cref="RowTable.AddColumn"/>, with<paramref name="width"/> values per row.</summary>
     public WideColumn<T> AddWideColumn<T>(string ownerSystemId, int width, T initialValue = default)
         where T : struct
     {

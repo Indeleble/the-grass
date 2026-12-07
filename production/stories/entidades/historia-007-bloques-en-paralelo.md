@@ -1,13 +1,13 @@
 # Historia 007: Bloques fijos de filas en paralelo
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/entidades-007-bloques-en-paralelo
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-entidades-007
+> **Versión del manifiesto**: 2026-12-06d
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), dispersión diaria; criterios de ADR-0006
@@ -45,7 +45,11 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con solo las firmas, `dotnet test TheGrass.sln --filter "FullyQualifiedName~PartitionedTableTests"` falla en los tests nuevos de `PartitionedTableTests` por la razón esperada:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Entities.EntityTable`1.set_BlockRows(Int32 value)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
