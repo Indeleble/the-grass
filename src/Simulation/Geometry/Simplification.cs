@@ -47,7 +47,7 @@ internal static class Simplification
     private static int FurthestOutside(ReadOnlySpan<Mm2> span, int toleranceMm)
     {
         var (start, end) = (span[0], span[^1]);
-        var lengthSquared = Int128.Max(SquaredDistance(start, end), 1);
+        var lengthSquared = Int128.Max(Leg.Between(start, end).LengthSquared, 1);
 
         // Every distance is squared and times the squared length, so that none needs a root or a division.
         var worst = (Int128)toleranceMm * toleranceMm * lengthSquared;
@@ -75,24 +75,16 @@ internal static class Simplification
         var along = (px * dx) + (pz * dz);
         if (along <= 0)
         {
-            return SquaredDistance(start, point) * lengthSquared;
+            return Leg.Between(start, point).LengthSquared * lengthSquared;
         }
 
         if (along >= (dx * dx) + (dz * dz))
         {
-            return SquaredDistance(end, point) * lengthSquared;
+            return Leg.Between(end, point).LengthSquared * lengthSquared;
         }
 
         var across = (px * dz) - (pz * dx);
 
         return across * across;
-    }
-
-    private static Int128 SquaredDistance(Mm2 first, Mm2 second)
-    {
-        Int128 dx = (long)second.X - first.X;
-        Int128 dz = (long)second.Z - first.Z;
-
-        return (dx * dx) + (dz * dz);
     }
 }
