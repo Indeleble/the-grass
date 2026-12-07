@@ -138,6 +138,18 @@ public class PoReaderTests
         Assert.Empty(result.Translated);
     }
 
+    [Theory]
+    [InlineData("msgstr[0] \"x\"", 2)]
+    [InlineData("msgstr \"x\"", 1)]
+    [InlineData("", 2)]
+    public void Read_MultiLineMsgidPlural_ErrorsCiteTheMsgidKey(string ending, int errorCount)
+    {
+        var result = Read(WithHeader("msgid \"ui.a\"", "msgid_plural \"\"", "\"ui.as\"", ending));
+
+        Assert.Equal(errorCount, result.Errors.Count);
+        Assert.All(result.Errors, e => Assert.Equal("ui.a", e.Key));
+    }
+
     [Fact]
     public void Read_MsgstrIndex_IsAnError()
     {
