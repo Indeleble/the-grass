@@ -6,8 +6,9 @@ namespace TheGrass.Simulation.Entities;
 /// <summary>
 /// Identity inside one table; every table declares its own id struct, so a reference to one table
 /// cannot be used on another. <c>default</c> is 0 and means "none" (ADR-0006, D1).
+/// Ids order by <see cref="Value"/>, so that any of them can key a derived index (ADR-0015).
 /// </summary>
-public interface IEntityId<TSelf>
+public interface IEntityId<TSelf> : IEquatable<TSelf>, IComparable<TSelf>
     where TSelf : unmanaged, IEntityId<TSelf>
 {
     long Value { get; }

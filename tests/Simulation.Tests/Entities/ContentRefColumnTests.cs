@@ -145,6 +145,8 @@ public sealed class ContentRefColumnTests
     private readonly record struct HolderId(long Value) : IEntityId<HolderId>
     {
         public static HolderId FromValue(long value) => new(value);
+
+        public int CompareTo(HolderId other) => Value.CompareTo(other.Value);
     }
 
     // Numbers the entries as listed, which the real table never does.
