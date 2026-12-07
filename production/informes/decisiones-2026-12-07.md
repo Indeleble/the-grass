@@ -9,7 +9,8 @@ Fuentes: `docs/30-investigacion/spike-rutas-b.md` y `spike-render.md`. Los ADR 0
 
 | # | Decisión | Elegido | Efecto |
 |---|---|---|---|
-| R1 | Salidas al pico de rutas (ADR-0014 pregunta 9) | **Solo desfase por colono** en turno y ocio | Insuficiente según la ficha: «hace falta al menos una más» (campo local de la casa para el paseo, búsquedas reanudables o menos peticiones de coste). Queda abierta una segunda salida; sin ella ningún reparto de 4 ms cumple. |
+| R1 | Salidas al pico de rutas (ADR-0014 pregunta 9) | **Desfase por colono** en turno y ocio **+ paseo sobre un campo local de la casa** (segunda salida, elegida después) | Cambian colonos/trabajo y colonos/ocio (aprobadas): se tratan como propuesta con `/propagate-design-change`. D8 no cambia (sin búsquedas reanudables). Las peticiones de coste de logística no se tocan. |
+| R9 | Cifras de frontera (SP-6b) | **Aprobadas como propuestas provisionales** | Cambio diario ≤ 25 ms; turno y franja: índices ≤ 5 ms; crecida general ≤ 200 ms a 4 km, como mucho una por lectura de la lámina; sin modelo exacto de aristas. |
 | R2 | Pasillo mejorado (D6) | Tolerancia máxima **25 %** | Se fija como criterio; mediana ≤ 1,4 %. Sin HPA* por sentido. |
 | R3 | Equipo de referencia | **El portátil, provisional** | Presupuestos con las cifras del portátil, marcadas provisionales, hasta tener otro equipo. ADR-0002 P9 sigue sin equipo definitivo. |
 | R4 | Bloque de plantas (ADR-0018 D1) | **128 m** | `instance_block_size_m` = 128; CPU del motor 0,3 ms. |
@@ -18,4 +19,4 @@ Fuentes: `docs/30-investigacion/spike-rutas-b.md` y `spike-render.md`. Los ADR 0
 | R7 | Tonemap (ADR-0019 D7) | **Marcas dibujadas después del procesado** | Se puede usar filmic o ACES en el mundo; las marcas van sin tonemap. |
 | R8 | Hilos de fondo para campos (ADR-0014) | **2 hilos, `flow_field_delay_steps` = 270** | Medido sin esperas con 180 pasos; 270 deja margen. |
 
-Pendiente de decisión: la segunda salida de R1; revisión visual de capturas T3, I7, I8, L3, L5 y L6; pasos de frontera (cambio diario ≤ 25 ms, crecida ≤ 200 ms) y reparto de los 4 ms.
+Pendiente de decisión: revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
