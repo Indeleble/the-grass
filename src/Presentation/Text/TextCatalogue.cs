@@ -57,13 +57,8 @@ public sealed class TextCatalogue : ITextCatalogue
             return MissingKey(key.Value);
         }
 
-        if (TryCompose(foundIn, pattern, arguments, out var text, out var error))
-        {
-            return text;
-        }
-
-        Report(TextDiagnosticKind.CompositionFailed, foundIn, key.Value, error, TextSeverity.Error);
-        return Marked(key.Value);
+        var completed = AgreementArguments.Complete(arguments, SexParametersOf(pattern), ContentNameOf);
+        return ComposeOrMark(foundIn, key.Value, pattern, completed);
     }
 
     public IReadOnlyDictionary<TextKey, string> StaticTexts(string language)
@@ -143,6 +138,42 @@ public sealed class TextCatalogue : ITextCatalogue
             error = exception.Message;
             return false;
         }
+    }
+
+    private string ComposeOrMark(string language, string key, string pattern, TextArguments arguments)
+    {
+        if (TryCompose(language, pattern, arguments, out var text, out var error))
+        {
+            return text;
+        }
+
+        Report(TextDiagnosticKind.CompositionFailed, language, key, error, TextSeverity.Error);
+        return Marked(key);
+    }
+
+    // Parsed only when the pattern mentions the suffix, which few phrases do.
+    private IEnumerable<string> SexParametersOf(string pattern) =>
+        pattern.Contains(ReservedSuffixes.Sex, StringComparison.Ordinal) ? _collector.Collect(pattern).Parameters : [];
+
+    // The gender is read from the language that gave the name; a missing name shows its marked key, never the bare ID.
+    private ContentName ContentNameOf(ContentArgument content, object count)
+    {
+        var key = content.NameKey;
+        if (!TryResolve(Language, key, out var pattern, out var foundIn))
+        {
+            return new ContentName(MissingKey(key), AgreementArguments.Other);
+        }
+
+        var name = ComposeOrMark(foundIn, key, pattern, TextArguments.Of((AgreementArguments.Count, count)));
+        return new ContentName(name, GenderOf(foundIn, key));
+    }
+
+    private string GenderOf(string language, string nameKey)
+    {
+        var gender = _texts[language].TryGetValue(nameKey + GenderSuffix, out var declared) ? declared.Trim() : null;
+        return gender is not null && gender != AgreementArguments.NoGenders && _metadata[language].Genders.Contains(gender)
+            ? gender
+            : AgreementArguments.Other;
     }
 
     private CultureInfo CultureOf(string language)
