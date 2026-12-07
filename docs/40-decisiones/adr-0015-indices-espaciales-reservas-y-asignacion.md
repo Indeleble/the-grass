@@ -496,3 +496,4 @@ Aprobar junto con ADR-0014 y ADR-0028 (SP-6b ya está hecho), tras confirmar P1 
 
 ## Notas posteriores
 - **2026-12-07 (admin; `revision-arquitectura-2026-12-07.md`, H5; no cambia ninguna decisión D# ni el texto anterior).** Donde el criterio 8 dice «SP-6b … 0,25 ms y 3,2–4,8 ms; cumple», se lee **medido solo en parte**: SP-6b dio esas cifras con una carga sintética que **no incluía** la búsqueda por anillos (D1), las tablas de reservas (D3) ni F1 real, y el «paso sin cambios < 50 µs» **no se midió**. Se repite con los procesos reales en la primera historia que los implemente.
+- **2026-12-07 (admin; decisión del usuario R23; no cambia ninguna decisión D# ni el texto anterior).** Con la salida desfasada de R1, el tope de **5 ms de índices** (R9) vale para **cada paso de la ventana entera de desfase (15 pasos)** del turno y del ocio, que es de frontera. El reparto de los 4 ms no cambia; los mods tienen 0,1 ms dentro del «resto» (nota de la misma fecha en ADR-0002).
