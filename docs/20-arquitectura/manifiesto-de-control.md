@@ -2,7 +2,7 @@
 titulo: Manifiesto de control
 sistema: transversal
 estado: borrador
-fecha: 2026-12-04
+fecha: 2026-12-07
 relacionados:
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
   - docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md
@@ -17,7 +17,13 @@ relacionados:
   - docs/40-decisiones/adr-0011-presentacion-sin-godot.md
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
+  - docs/40-decisiones/adr-0014-rutas-y-campos-de-flujo.md
+  - docs/40-decisiones/adr-0015-indices-y-asignacion.md
   - docs/40-decisiones/adr-0016-geometria-compartida.md
+  - docs/40-decisiones/adr-0017-terreno-visible.md
+  - docs/40-decisiones/adr-0018-instancias.md
+  - docs/40-decisiones/adr-0019-luz-clima-visual-y-degradacion.md
+  - docs/40-decisiones/adr-0028-consulta-de-coste-y-llegada.md
   - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
   - docs/40-decisiones/adr-0021-modapi-y-mods.md
   - docs/40-decisiones/adr-0022-avisos.md
@@ -35,8 +41,8 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-06d (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
-> **ADRs incluidos (22, todos aprobados):** 0001 a 0013, 0016 y 0020 a 0027 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
+> **Versión del manifiesto:** 2026-12-07 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **ADRs incluidos (28, todos aprobados):** 0001 a 0028 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
 > **Migración a inglés hecha el 2026-12-06** (`registro-de-contenido` 032 a 037, integradas): el código y los datos de `Content`, el tiempo del mundo, el azar y los tests ya usan los nombres en inglés. Quedan en español **solo** los nombres de lo que aún no tiene código (bucle de avisos, mods, guardado y parámetros de Núcleo): se aplican al implementarlos, con la tabla «Nombres de lo que aún no tiene código» de Globales. Al citar reglas más abajo, un nombre en español entre paréntesis o sin él que figure en esa tabla se lee como su equivalente inglés.
@@ -51,7 +57,7 @@ relacionados:
 ### Alcance y puerta (decisiones del usuario, 2026-12-02)
 - **Puerta parcial:** se pueden abrir las épicas de la **Base**; los ADR de Núcleo siguen en paralelo (revisión, decisión 7).
 - **Mods en el MVP:** registro de contenido con parches, tipos numéricos y contratos `0.x` en `ModApi` y anfitrión mínimo en `Simulation` con mods de prueba en la solución; **sin cargador, carpeta de mods ni gestor** (revisión, decisión 6; A-0021 D12).
-- **Sin ADR aprobado no se programa:** rutas (0014), índices y asignación (0015), render (0017–0019). Este manifiesto no tiene reglas propias de ellos (`CLAUDE.md`).
+- **Sin ADR aprobado no se programa** (`CLAUDE.md`). Desde el 2026-12-07 están aprobados también rutas (0014), índices y asignación (0015), render (0017–0019) y la consulta de coste y llegada (0028).
 - **Historias bloqueadas por medida:** ninguna de acequias ni compuertas: S-7d cumple ≤ 10 % con 2.000 (TFx) y S-7e midió la pérdida local (compuerta GR) — fuente: A-0020 (notas 2026-12-03). La medida de TFx sin acequias se repite en la historia.
 
 ### Idioma e identificadores (A-0026, aprobado el 2026-12-06; TR-idioma-001)
@@ -102,7 +108,8 @@ Qué va en `data/locale/` y los idiomas de referencia y respaldo, en `CLAUDE.md`
 - **xUnit** en tests (A-0011, `capas.md`). **GodotSharp** solo en `Game` y `WaterGpu` (A-0001 D13).
 - BCL para lo demás: xxHash64 propio (A-0005), compresión `System.IO.Compression` (A-0012), `System.Reflection.Metadata` en el test de arquitectura (A-0004) y en la inspección de mods, y `AssemblyLoadContext` y `AssemblyDependencyResolver` en el cargador (A-0021).
 - **MessageFormat 8.0.0** (MIT según su repositorio; el `.nuspec` no declara licencia), solo en `TheGrass.Presentation` y con versión fijada (la 8.0.0 cambió su API pública): elegida y con permiso del usuario concedido (A-0027, N2); **añadida el 2026-12-06 por la historia textos-traducibles 003**: `PackageReference` con `Version="[8.0.0]"` solo en `src/Presentation/Presentation.csproj`, sin dependencias transitivas en net8.0; el `.nupkg` no lleva licencia y la MIT sale del `LICENSE` del repositorio `jeffijoe/messageformat.net` en el commit `dae6f0b05094893f4f5e51ec46a0f0d68ba9ed54`. **Verificada por spike** (2026-12-06, `spike-icu-messageformat`): 2,5–2,9 µs por frase, MIT según el repositorio, plurales CLDR correctos, salida independiente de la cultura de la máquina con cultura explícita; el validador de Presentation (A-0027 D9) es obligatorio porque la librería compone sin error `date`, `time`, `selectordinal`, `offset`, `percent`, `currency` y `#`. Comprobar versión, API y licencia al añadirla. Se descartan ICU4N (sin `MessageFormat` público) e icu.net (sin parámetros con nombre y binarios nativos) — fuente: A-0027 («Librería ICU»)
-- Sin ECS (A-0006). Terrain3D no tiene ADR que lo apruebe (pendiente A-0017). Cualquier otra dependencia, se pregunta.
+- **Terrain3D 1.1.0**, solo en `Game` y detrás de `ITerrainView` (A-0017).
+- Sin ECS (A-0006). Cualquier otra dependencia, se pregunta.
 
 ### Referencias entre ensamblados
 | Ensamblado | Puede referenciar | Nunca |
@@ -122,7 +129,7 @@ Carpetas nuevas **autorizadas** por el usuario (las crea la historia que las use
 Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3, A-0025 D5, A-0027 D7. `src/Presentation` y `tests/Presentation.Tests` existen desde el 2026-12-05 (bucle-y-hash 014). `src/WaterGpu` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
 
 ### Presupuestos de rendimiento
-Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Laptop). **Sin presupuesto aprobado** para el fotograma completo ni para la memoria total y de GPU (R-04, `rendimiento.md`). Las cifras por sistema están en su sección.
+Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Laptop). **Fotograma:** 60 fps en esa máquina (referencia provisional) y ≥ 30 fps en la GPU mínima, nivel GTX 1660 (decisiones R3, R6 y R10). **Sin presupuesto aprobado** para la memoria total y de GPU (R-04, `rendimiento.md`). Las cifras por sistema están en su sección.
 
 ### APIs de Godot y del motor sin verificar
 - Modelo de hilos de render: el `RenderingDevice` principal puede exigir `RenderingServer.CallOnRenderThread` — A-0001 (nota, M1).
@@ -132,7 +139,8 @@ Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Lap
 - Hilo .NET propio con Godot mono al cerrar o recargar la partida — A-0002.
 - JsonSchema.Net y sus transitivas dentro de Godot mono y del juego exportado; `data/` fuera del `.pck` — A-0007.
 - Vectores dorados de `DetMath` y del azar en otra CPU x64, en ARM64 y en el juego exportado — A-0004, A-0005.
-- Terrain3D con 4.7.2 mono (importación, `update_maps`, colisión, altura en centro o vértice) — A-0008, A-0009.
+- Terrain3D con 4.7.2 mono: importación y colisión — A-0008, A-0009. La subida por regiones con `Edited` está comprobada (SP-8) y la altura va en el centro de la celda — A-0017.
+- Cómo dibujar las marcas después del tonemap en Godot 4.7 (si no vale, tonemap lineal) — A-0019, decisión R7.
 - Ruta de la carpeta de datos del jugador — A-0012. `Presentation` (net8) enlazada desde `Game` — A-0011.
 - Núcleos de canales en el dispositivo principal con render y activación dispersa; coste de un `ChannelEdit` con TF — A-0020.
 - Desmontar un `.pck`; leer su tabla sin montarlo; `AssemblyDependencyResolver` sin `.deps.json`; `project.binary` y cachés de un `.pck` de `--export-pack` con `replace_files = false`; Linux y macOS — A-0021.
@@ -261,6 +269,12 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Trazo de acequia a caras:** E2 sobre la polilínea del trazo canónico (arcos hasta 10 mm), cadena 4-conexa con la regla de ida y vuelta, largo por cara `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm, sin largo mínimo ni fusión; solo en `GridResolve` — fuente: A-0020 D2, A-0016 (nota 2026-12-03)
 - **Límites y tolerancias de `data/`, convertidos a enteros al cargar** — fuente: A-0016
 
+**Índices y reservas (valen para todo sistema)**
+- **Todo índice es derivado, con un constructor desde cero y su test «reconstruido = incremental»** — fuente: A-0015
+- **Índice espacial por trozo de 16 × 16 con ids ascendentes; búsqueda por anillos con su condición de parada; clave total que acaba en el id y distancias al cuadrado en `long`** — fuente: A-0015
+- **Los índices se refrescan en el punto declarado** (`storage.indexes` y `resources.indexes` para los de otro sistema) **y solo cuando algo cambia; cachés exactas, con invalidación declarada; memoria de trabajo reutilizada (0 asignaciones por paso)** — fuente: A-0015
+- **Reservas en la tabla de su dueño, con hash y guardado y causas de liberación cerradas; las de otro sistema se piden por comando, en orden de prioridad** — fuente: A-0015
+
 ### Prohibido
 - **Nunca Godot ni tipos del motor**; la simulación no conoce velocidades, fps ni opciones: el planificador es de `Presentation` — fuente: A-0001, A-0002 D8
 - **Nunca llamar a Godot, al `RenderingDevice` o al solver de GPU desde el hilo de simulación** — fuente: A-0002
@@ -296,6 +310,8 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Nunca un espacio de nombres, carpeta o tipo `Game` dentro de `Simulation`** (usar el nombre del subsistema, p. ej. `Time`, `Saves`, o `GameSession`) — fuente: A-0026 (Q1)
 - **Nunca guardar como diferencias con el terreno generado** (ahorra < 1 %) **ni como semilla + registro de comandos** (cargar exigiría repetir la partida) — fuente: A-0012 D5, A-0003
 - **Nunca `float` ni trascendentes en `Simulation.Geometry` ni en un evaluador; nunca decidir con ángulos o distancias de trascendentes; nunca Bézier ni splines como forma canónica** — fuente: A-0016
+- **Nunca un recorrido completo donde hay índice; nunca elegir por orden de llegada o con tolerancias; nunca copiar en un índice los datos de elegibilidad de otro sistema** — fuente: A-0015
+- **Nunca reservas que caducan; nunca escribir la tabla de reservas de otro ni publicar peticiones en la fase 2; nunca leer la memoria de trabajo de otro paso ni el aforo de una zona a media franja** — fuente: A-0015
 
 ### Límites de rendimiento
 - **Paso normal sin agua:** p99 ≤ 4 ms (1.000 colonos) — fuente: A-0002 P9
@@ -382,6 +398,22 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Inundaciones incrementales** a partir de los sitios que entran y salen (los publica hidrología) — fuente: A-0022 D5
 - **Catálogo en `data/avisos/`** (`data/ui/alerts/`); un crítico sin señal en el mundo no valida; procesos `avisos.resolver`, `avisos.inundaciones` y `avisos.reinicio_estacion` = `alerts.resolve`, `alerts.floods` y `alerts.season_reset`; parámetros `histeresis_resolucion_dias` y `pasos_por_dia` = `resolution_hysteresis_days` y `steps_per_day` — fuente: A-0022 D1, D9 y nota 2026-12-06
 
+**Rutas (`Simulation.Routing`)**
+- **`ZoneOf` antes de cualquier búsqueda o consulta de coste** — fuente: A-0014, A-0028
+- **Coste de paso entero, en ms; `tobler_inv` con `DetMath.Exp`; cota inferior pura a partir de datos y nunca por encima del coste** — fuente: A-0014
+- **Caché, rejilla de rutas, conectividad y campos son derivados** («reconstruido = incremental»), fuera del hash y del guardado — fuente: A-0014
+- **Con hash y guardado:** cola, rutas en curso, llegada, respuestas de coste, `Unreachable`, paso `p` de cada campo, `RouteGridStep` y `DailyChangeStep` — fuente: A-0014
+- **`settler_transport.invalidate` va después de `roads.route_grid` y antes de quien lee campos** — fuente: A-0014
+- **El lote va en tres fases:** secuencial, paralela por bloques fijos y secuencial; desempate del A* del grafo de regiones por celda semilla — fuente: A-0014
+- **Cualquier byte que cambie en la rejilla de rutas vacía la caché y reinicia los campos de la ventana; los campos se construyen desde una copia inmutable de la ventana** (8 B por celda) en búferes reutilizados — fuente: A-0014
+- **`routes_max_per_step`, `flow_field_radius`, `flow_field_delay_steps` (270), `flow_field_worker_threads` (2) y `route_corridor_dilation` (2) en `data/`** — fuente: A-0014
+
+**Consulta de coste y llegada (trabajo, necesidades, logística y ocio)**
+- **El coste se pide por comando** (`settler_transport.request_path_cost`) **y la respuesta se copia en el mismo paso; las comparaciones hechas son estado** — fuente: A-0028, A-0014
+- **La selección por cota da lo mismo que la completa cuando no caduca** — fuente: A-0028
+- **`path_cost_requests_per_round` (4), `path_cost_rounds_max` (3) y `path_cost_requests_per_step_max` en `data/`** — fuente: A-0028
+- **El trabajo usa la llegada que publica el transporte** — fuente: A-0028
+
 ### Prohibido
 - **Nunca otra rejilla del agua (8 m, refinado, red 1D) ni obstáculos como muro infinito** — fuente: A-0001, A-0008
 - **Nunca deducir que hay canal del ancho efectivo; nunca calcular el largo de cara por celda, primitiva o largo mínimo; nunca encender la diagonal de E2** — fuente: A-0020
@@ -397,6 +429,9 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Nunca lluvia como lámina × fracción en `double`; nunca entregar una tormenta de otro día; clima nunca escribe la entrada del agua** — fuente: A-0023
 - **Nunca publicar previsiones ni márgenes en un aviso; un emisor nunca lee ni escribe el registro; nada que decida aparición o fin depende de reloj real, velocidad, opciones o `Presentation`** — fuente: A-0022
 - **Nunca recalcular todas las inundaciones en cada evaluación ni resolver una publicación al emitirla** — fuente: A-0022
+- **Nunca un resultado que dependa de un acierto de caché o del momento de un hilo; nunca el hilo de campos lee la rejilla viva** — fuente: A-0014
+- **Nunca una búsqueda síncrona pedida por otro sistema, ni que otro escriba la cola, la llegada o las respuestas; nunca búsquedas reanudables ni reutilizar subcaminos; nunca recorrer `Dictionary`/`HashSet`; nunca dar un paso sin comprobar que se puede pasar** — fuente: A-0014
+- **Nunca una petición de coste por pareja, escribir en colonos o transporte, buscar dentro de `work.assign`, `needs.step` o `logistics.trips`, recalcular o tolerar el coste, ni comprobar la llegada por posición cada paso** — fuente: A-0028
 
 ### Límites de rendimiento
 - **Agua:** 4 ms de GPU por fotograma a 60 fps; 10 ms repartiendo una tormenta (en `data/`) — fuente: A-0001 D14
@@ -408,6 +443,9 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Generación 4 km:** 60 s en total (5 generación, 5 vista, 50 asentamiento); pico ≤ 512 MB; hueco de cancelación ≤ 500 ms — fuente: A-0009 D12, D13
 - **Microclima 4 km:** foto ≤ 6 ms en paralelo y ≤ 15 ms en un hilo (≤ 20 ms a 8 km, provisional); publicación ≤ 0,1 ms — fuente: A-0023 D5
 - **Avisos (provisional):** `avisos.resolver` ≤ 0,005 ms vacío y ≤ 0,1 ms con 100 publicaciones; inundaciones ≤ 5 ms con 10⁵ sitios; etiquetas ≤ 8 MB a 4 km — fuente: A-0022
+- **Reparto del paso normal (provisional):** rutas p99 ≤ 3 ms, índices y asignación ≤ 0,5 ms, resto 0,5 ms — fuente: A-0014, A-0015; decisión R11
+- **Rutas:** espera en la cola ≤ 10 pasos; exceso sobre el óptimo con mediana ≤ 5 % y máximo ≤ 25 %; memoria ≤ 256 MB a 8 km — fuente: A-0014; decisiones R2 y R12
+- **Pasos de frontera:** cambio de día ≤ 25 ms; índices de turno y franja ≤ 5 ms; inundación general ≤ 200 ms a 4 km, una vez por lectura de la lámina — fuente: A-0014, A-0015; decisión R9
 
 ---
 
@@ -522,6 +560,14 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Lista, historial (con su tope), nuevo/visitado/descartado y F1 de avisos, a partir de los sucesos; se guardan en la sección `presentacion`** — fuente: A-0022 D6
 - **Recorte y normalización NFC de la semilla**, compartidos con SimCli — fuente: A-0009 D7
 
+**Terreno, instancias, luz y clima (la lógica, aquí; `Game` solo la aplica)**
+- **Las alturas salen de `TerrainHeightSampler`; lo visible se construye solo desde `ViewMirror`, publicaciones inmutables e `IPresentationView`** — fuente: A-0017
+- **Las listas de instancias se arman aquí; la variación sale del hash del id; reconstruir un bloque da lo mismo que construirlo entero; el cursor y el relleno salen del mismo `LayerRaster`** — fuente: A-0018
+- **Posición interpolada, clip y fase del colono, y contorno de la isla desde la huella publicada, se deciden aquí** — fuente: A-0018
+- **`LightCycleModel` con TDD y reloj inyectado; el filtro y el seguidor se congelan fuera de la partida en marcha** — fuente: A-0019
+- **Solo `DegradationPolicy` calcula el nivel de degradación (escalera de nueve peldaños); el tiempo de fotograma sale de una marca propia del fotograma entero** — fuente: A-0019
+- **Clima del día, con versión estática para reducir movimiento** — fuente: A-0019
+
 **Textos (`src/Presentation/Text/`, carpeta autorizada; A-0027)**
 - **Compone toda frase** con `ITextCatalogue` (`SelectLanguage`, `Text`, `Format`, `StaticTexts`): recibe de `Game` entradas `TextEntry` (el mapeo desde `PoEntry` es de `Game`), es el único ensamblado que referencia MessageFormat y no lee archivos — fuente: A-0027 D7, «Interfaces»
 - **Respaldo por clave:** idioma activo → `language.fallback` (sin ciclos) → `en`; `en` completo; clave que falta también en `en`: `⟦clave⟧` y un diagnóstico, nunca texto vacío ni excepción; parámetro que falta en ejecución: `⟦clave⟧` y diagnóstico — fuente: A-0027 D3, D9
@@ -545,10 +591,14 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Nunca entregar la vista previa por retrollamada fuera del hilo principal** — fuente: A-0016
 - **Nunca decidir si un aviso es nuevo ni generar comandos al visitarlo o descartarlo** — fuente: A-0022
 - **Nunca valores de diseño en el código** — fuente: A-0011, `CLAUDE.md`
+- **Nunca leer estructuras derivadas de la simulación, usar un generador de azar ni retener un span de una publicación** — fuente: A-0018
+- **Nunca reconstruir por fotograma lo que basta con un parámetro global, ocultar una marca crítica ni degradar las marcas; nunca fallar la carga por un aspecto que falta** — fuente: A-0018
+- **Nunca una segunda escalera de degradación ni degradar el tope del sol, la curva, el filtro, la noche o las marcas; nunca relámpagos ni destellos** — fuente: A-0019
 
 ### Límites de rendimiento
 - **Fantasma** ≤ 2 ms p95 por fotograma; **captura** ≤ 0,5 ms; **consulta** p95 < 100 ms (provisionales) — fuente: A-0016
 - **Textos:** componer solo cuando cambia un modelo de vista, nunca por paso de simulación; sin presupuesto en ms (sin medir) — fuente: A-0027 («Rendimiento»)
+- **Fantasma** ≤ 1 ms de CPU p95 en el dibujo del terreno — fuente: A-0017
 
 ---
 
@@ -578,7 +628,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Capa fina:** traduce eventos del motor a `IPresentationInput` y `IPresentationView` a nodos, render, audio y archivos — fuente: A-0011
 - **Crea el solver de GPU y lo inyecta; enlaza `Content` con `Simulation` al arrancar** — fuente: A-0001 D13, A-0007
 - **Todas las llamadas al solver de GPU desde el hilo principal**, atendiendo la cola del agua; el principal nunca espera bloqueado a la simulación sin atenderla — fuente: A-0002 D7
-- **Toma y devuelve las publicaciones; sube trozos al render con tope por fotograma** (valor de A-0017) — fuente: A-0010
+- **Toma y devuelve las publicaciones; sube trozos al render con tope por fotograma** (`terrain_upload_regions_per_frame_max` = 2 y `terrain_uploads_per_frame_max` = 32), sin descartar trozos sucios — fuente: A-0010, A-0017
 - **El agua visible se dibuja desde las texturas del solver** — fuente: A-0010 D9
 - **Entrega `CameraFrame` cada fotograma; el picking va contra la rejilla, no contra la física** — fuente: A-0011
 - **Recorta y normaliza la semilla (por `Presentation`) y genera en una tarea de fondo** — fuente: A-0009 D7, D12
@@ -593,6 +643,12 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Convierte milímetros a `float` solo al dibujar** — fuente: A-0010 (nota), A-0016 D1
 - **Un sonido de aviso por paso; las marcas del mundo salen del estado de caminos, no de los avisos** — fuente: A-0022 D1, D8
 - **Todo lo visible se verifica con captura revisada por el usuario** — fuente: A-0011, `game.md`
+- **Todo acceso al terreno va por `ITerrainView`; solo el adaptador nombra Terrain3D**, y él crea el `Terrain3DTextureAsset` plano — fuente: A-0017
+- **Subida del terreno:** escribir en la imagen de la región, marcar `Edited`, ordenar por visibilidad y un solo `UpdateMaps` por mapa; al regenerar se reconstruye entero; mm a `float` respecto de un origen local — fuente: A-0017
+- **Instancias por `RenderingServer`, en bloques de `instance_block_size_m` (128), con tope `instance_block_rebuilds_per_frame_max`;** `Game` solo sube los lotes: formato del `MultiMesh` antes que la cuenta, AABB propio y rango de visibilidad con umbrales en píxeles; la degradación solo cambia los rangos — fuente: A-0018; decisión R4
+- **Marcas sin sombreado ni niebla** — fuente: A-0018
+- **Aplica `LightState` tal cual; exposición fija, tono como color de la luz y sombras apagadas sin luz directa** — fuente: A-0019
+- **Las marcas se dibujan después del posproceso, el agua y la lluvia; las críticas en dos pases** (si el mecanismo no vale en Godot 4.7, tonemap lineal) — fuente: A-0019; decisión R7
 
 ### Prohibido
 - **Nunca lógica de decisión** (qué hace un gesto, qué valida una vista previa, cuántos destellos hay) — fuente: A-0011
@@ -603,10 +659,17 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Nunca borrar, mover o sustituir un guardado fuera de `AtomicFileWrite`; nunca un nombre de archivo de guardado como nombre visible** — fuente: A-0025
 - **Nunca un tipo de `src/Game` con el prefijo `Game` para algo que no sea la partida** (el prefijo `Game` se reserva a lo que se refiere a la partida, p. ej. `GameRollPurposes`, fuera de `src/Game`) — fuente: A-0026 (Q1)
 - **Nunca cargar ensamblados de mod por su cuenta; nunca montar un `.pck` con rutas ajenas, scripts o librerías nativas, ni instanciar escenas de un mod; nunca devolver a la simulación el tiempo medido de un mod** — fuente: A-0021
+- **Nunca física o colisión para la altura o el picking; nunca actualizar todas las regiones ni `SetHeight`/`SetColor` píxel a píxel; nunca leer la rejilla de trabajo, calcular formas o reglas ni devolver un `float` a la simulación** — fuente: A-0017
+- **Nunca un nodo por planta, montón, colono o icono; nunca la F2 en un shader** — fuente: A-0018
+- **Nunca mover el sol a saltos, calcular la luz en `Game` o en un shader, recalcular la radiancia del cielo cada fotograma ni dejar que el agua o la lluvia tapen las marcas** — fuente: A-0019
 
 ### Límites de rendimiento
 - **Coste de la simulación en el hilo principal** ≤ 0,5 ms por fotograma — fuente: A-0002 P9
 - **En tormenta**, el agua hasta 10 ms; el resto (≥ 6 ms) para render e interfaz, sin medir — fuente: A-0002, A-0001 D14
+- **Fotogramas:** 60 fps en el equipo de referencia (portátil, provisional) y ≥ 30 fps en la GPU mínima (nivel GTX 1660) — fuente: decisiones R3, R6 y R10
+- **Terreno:** subidas ≤ 2 ms de CPU, ≤ 2 ms de GPU, VRAM ≤ 512 MB y construcción de la vista ≤ 5 s — fuente: A-0017
+- **Instancias:** CPU del motor ≤ 1,5 ms p99 — fuente: A-0018
+- **Luz y clima:** sombras ≤ 2,5 ms, cielo ≤ 1 ms, clima ≤ 1 ms — fuente: A-0019
 
 ---
 
@@ -689,6 +752,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
 
 ## Cambios por versión
+- **2026-12-07 (actualización incremental, seis ADR aprobados):** entran ADR-0014 (rutas), 0015 (índices y reservas), 0017 (terreno visible), 0018 (instancias), 0019 (luz, clima visual y degradación) y 0028 (coste de ruta y llegada), con las decisiones R1 a R12. Reglas nuevas en la Base (índices y reservas), el Núcleo (rutas, coste y llegada), `Presentation` y `Game`; Terrain3D 1.1.0 pasa a librería aprobada; presupuestos de fotograma y reparto del paso. Ninguna regla anterior se quita ni cambia de sentido. Solo se leyeron las pautas, decisiones y presupuestos de los seis; el resto se conserva. Las historias que guardan una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-06d (actualización incremental, notas a ADR aprobados):** cambia un mandato: `pt_BR` se normaliza a `pt-BR` antes de crear el `CultureInfo` (A-0027, nota 2026-12-06), con test. Aclaraciones sin mandato nuevo: `RemoveTranslation` antes de `AddTranslation` (ya estaba, ahora con su porqué); «APIs sin verificar» ya no lista como pendiente lo que las notas de A-0027 dan por comprobado (contradecía a «Librerías aprobadas»); sin cambios por A-0021 (`user://mods/` pasa físicamente a `%APPDATA%\The Grass\mods\`, nota 2026-12-06) ni por las notas de A-0025 y A-0026. Roce anotado: la marca `⟦clave⟧` contra el test de restos de A-0026 (la historia usa escapes o excepción; [PREGUNTA] sin decidir). Las historias que guardan la 2026-12-06c se actualizan al ejecutarse `/dev-story`.
 - **2026-12-06c (actualización incremental):** cambia un mandato. `{x, number, integer}` sale de las construcciones ICU admitidas (A-0027 D4, segunda nota posterior 2026-12-06, decisión del usuario «Opción 1a»): `{x, number}` con un entero ya agrupa los miles y la librería no agrupa con `integer`; el validador lo rechaza. `Game`: al recomponer un idioma activo hay que llamar a `PropagateNotification(NotificationTranslationChanged)` desde la raíz. Globales: MessageFormat 8.0.0 verificada por spike (2,5–2,9 µs por frase, MIT según el repositorio). Las historias que guardan la 2026-12-06b se actualizan al ejecutarse `/dev-story`.
 - **2026-12-06b (regeneración completa):** primera regeneración entera desde el 2026-12-03; los 22 ADR aprobados (0001 a 0013, 0016, 0020 a 0027) con sus notas posteriores. **Cambian mandatos** (por eso sube la versión): (1) ficha del colono: sexo, orientación y nombre se sortean en ese orden con `lifecycle.sex`, `lifecycle.orientation` y `lifecycle.name` y se guardan, y `gestante` desaparece (A-0005, nota 2026-12-06); (2) `IContentTable<T>` con `Count` y `Contains` (A-0007, nota 2026-12-05, antes no recogida); (3) los textos no entran en el hash ni en el guardado, y la simulación publica el sexo de cada colono también de los fallecidos (A-0027 D5, D10); (4) los `.po` de un mod entran en su huella y la herencia del género se diagnostica (A-0027 D8); (5) nombres de sección y campo del guardado, del manifiesto de mod y de la superficie de `ModApi` en inglés (A-0026 R4, R6); (6) tests nuevos: cobertura y coherencia de textos, sin literales, sin restos en español, `Game`, vectores dorados con referencia independiente; (7) `Game`: carpeta de usuario propia, barrido de temporales y textos. **Reglas movidas de capa:** las de A-0025, A-0026 y A-0027, que estaban solo en Globales, se reparten ahora entre `Simulation` (Base), `Content` (nueva sección `src/Content/Saves/` y `src/Content/Locale/`), `Presentation` (`src/Presentation/Text/`), `ModApi`, `Game`, SimCli y tests; Globales conserva solo lo transversal. **Nuevo en Globales:** tabla «Nombres vigentes y su equivalente», que enlaza cada nombre en español vigente en código con su inglés de A-0026; la tabla de referencias entre ensamblados autoriza las tres carpetas nuevas y `tests/Presentation.Tests`. **Quitadas:** ninguna regla. De los ADR 0001 a 0024 solo se releyeron sus notas posteriores del 2026-12-04 al 2026-12-06 y la de A-0007 del 2026-12-05; las demás reglas se conservan del manifiesto anterior, derivadas de sus secciones de mandatos en las versiones previas.
