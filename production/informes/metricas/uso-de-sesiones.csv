@@ -73,3 +73,4 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-07 21:00,dev-recursos-007,sonnet,32,28,45342,627656,5375,0.2979,42,0
 2026-12-07 21:00,dev-entidades-009,sonnet,41,28,80334,781672,7434,0.4739,51,0
 2026-12-07 21:00,dev-geometria-005,sonnet,57,52,115166,1962720,38509,1.0421,432,0
+2026-12-07 21:11,dev-geometria-005,sonnet,47,28,78327,854521,10266,0.5015,120,0

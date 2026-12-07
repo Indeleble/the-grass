@@ -33,6 +33,8 @@
 
 ## Notas de implementación
 - Un arco de más de 180° se parte en dos antes de construir el trazo.
+- Sentido de la flecha (decidido, 2026-12-07; historia 005, `ArcSampling`): positiva a la izquierda de la marcha, con este +X y sur +Z; yendo al este, el arco se abomba hacia −Z.
+- La regla |flecha| ≤ media cuerda ya está en `ArcSampling.ChordCount`: unificarla en un solo predicado (TD-151).
 
 ## Fuera de alcance
 - Historias 004 y 006: modos de curva y ajuste libre. Estado de la red: épica de caminos.
@@ -42,13 +44,13 @@
 - src/Simulation/Geometry/Anchor.cs
 - src/Simulation/Geometry/Primitive.cs
 - src/Simulation/Geometry/ArcRadius.cs
-- tests/Simulation.Tests/Geometria/StrokeTests.cs
+- tests/Simulation.Tests/Geometry/StrokeTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
