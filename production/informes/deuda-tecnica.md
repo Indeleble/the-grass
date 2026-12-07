@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-07 · Entradas: 142 (26 abiertas, 79 cerradas, 37 aceptadas)
+Última actualización: 2026-12-07 · Entradas: 143 (27 abiertas, 79 cerradas, 37 aceptadas)
 
 **Triaje del 2026-12-04** (aprobado por el usuario). Prioridad: **Alta** = antes de un disparador; **Media** = en una historia ya asignada; **Espera** = hasta que ocurra su disparador.
 
@@ -149,3 +149,4 @@
 | TD-140 | Arquitectura | Falta calcular la pendiente en ‰ a partir de las dos cotas (ADR-0016 D10) y su redondeo no está decidido. Ningún criterio de la historia la pedía. Aceptada: sugerencia 3 de la revisión. | src/Simulation/Geometry/StepGeometry.cs | S | Medio | Espera | Abierta | 2026-12-07 | Disparador: épica de rutas (origen: geometria-compartida 016) |
 | TD-141 | Arquitectura | `IWallFaces` solo habla de muros y ADR-0014 D2 corta también con pared de roca: si quien la implemente no incluye la roca en la consulta, las rutas la atravesarán. Aceptada: sugerencia 4 de la revisión. | src/Simulation/Geometry/StepGeometry.cs | S | Medio | Espera | Abierta | 2026-12-07 | Disparador: historia que implemente `IWallFaces` (origen: geometria-compartida 016) |
 | TD-142 | Arquitectura | El lado de la celda (`CellSizeMm`, y su diagonal) es privado de `StepGeometry`, y ADR-0008 D1 quiere que lo dé la rejilla: quedarán dos copias cuando exista. Aceptada: sugerencia 5 de la revisión. | src/Simulation/Geometry/StepGeometry.cs | S | Medio | Espera | Abierta | 2026-12-07 | Disparador: primera historia de la rejilla (origen: geometria-compartida 016) |
+| TD-143 | Arquitectura | El diagrama de ADR-0015 pone `storage.indexes` y `resources.indexes` antes de `zones.allocation`, pero ni la tabla D2 ni la nota de ADR-0002 declaran esa arista: hoy el orden sale bien solo porque `zones` es el último alfabéticamente, y el reparto podría leer índices sin refrescar. Aceptada: sugerencia 1 de la revisión. | tests/Simulation.Tests/Loop/ProcessScheduleTests.cs | S | Medio | Espera | Abierta | 2026-12-07 | Disparador: registrar `zones.allocation` o los procesos reales de índices (origen: bucle-y-hash 028) |
