@@ -283,14 +283,16 @@ public class CurveModesTests
     // Boundaries (ADR-0016 D2): decided in exact integers, whichever way the curve leaves. Every case is
     // exactly on its limit, where a rounded tangent falls on either side.
 
-    [Fact]
-    public void AtAnyDeparture_AnArcOfExactlyTheMinimumRadius_IsNotAdjusted()
+    // The larger size, a radius of up to a thousand kilometres, needs products wider than 128 bits.
+    [Theory]
+    [InlineData(600)]
+    [InlineData(600_000)]
+    public void AtAnyDeparture_AnArcOfExactlyTheMinimumRadius_IsNotAdjusted(int times)
     {
         var wrong = new List<string>();
         foreach (var (x, z, length) in WholeLengthDirections())
         {
             // A quarter turn to the left whose radius is a whole number of times the length of the direction.
-            var times = 600;
             var end = new Mm2(times * (x + z), times * (z - x));
             var limits = Limits with { MinRadiusMm = times * length };
 
@@ -344,6 +346,16 @@ public class CurveModesTests
         }
 
         Assert.Empty(wrong);
+    }
+
+    [Fact]
+    public void AnArcOpenedPastTheEdgeOfTheGrid_ThrowsInsteadOfWrappingRound()
+    {
+        var start = new Mm2(int.MaxValue - 1_000, 0);
+        var end = new Mm2(int.MaxValue - 500, -500);
+        var departure = Tangent.Along(Origin, new Mm2(1_000, 0));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => CurveModes.FromTangent(start, departure, end, Limits));
     }
 
     [Theory]
