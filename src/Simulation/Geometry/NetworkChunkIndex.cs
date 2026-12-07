@@ -84,16 +84,14 @@ public sealed class NetworkChunkIndex
         ArgumentOutOfRangeException.ThrowIfNegative(radiusMm);
 
         var found = new SortedSet<long>();
-        var columns = ChunksTouching((long)point.X - radiusMm, (long)point.X + radiusMm, _chunks.ChunksX);
-        var rows = ChunksTouching((long)point.Z - radiusMm, (long)point.Z + radiusMm, _chunks.ChunksZ);
-        for (var z = rows.First; z <= rows.Last; z++)
+        var square = ChunksTouching(
+            ((long)point.X - radiusMm, (long)point.X + radiusMm),
+            ((long)point.Z - radiusMm, (long)point.Z + radiusMm));
+        foreach (var (x, z) in square)
         {
-            for (var x = columns.First; x <= columns.Last; x++)
+            foreach (var entry in _chunks.InChunk(ChunkAt(x, z)))
             {
-                foreach (var entry in _chunks.InChunk(ChunkAt(x, z)))
-                {
-                    found.Add(entry.SegmentId);
-                }
+                found.Add(entry.SegmentId);
             }
         }
 
@@ -148,16 +146,14 @@ public sealed class NetworkChunkIndex
 
     private void AddChunksOfChord(Mm2 start, Mm2 end, SortedSet<int> touched)
     {
-        var columns = ChunksTouching(Math.Min(start.X, end.X), Math.Max(start.X, end.X), _chunks.ChunksX);
-        var rows = ChunksTouching(Math.Min(start.Z, end.Z), Math.Max(start.Z, end.Z), _chunks.ChunksZ);
-        for (var z = rows.First; z <= rows.Last; z++)
+        var bounds = ChunksTouching(
+            (Math.Min(start.X, end.X), Math.Max(start.X, end.X)),
+            (Math.Min(start.Z, end.Z), Math.Max(start.Z, end.Z)));
+        foreach (var (x, z) in bounds)
         {
-            for (var x = columns.First; x <= columns.Last; x++)
+            if (LineCrosses(start, end, x, z))
             {
-                if (LineCrosses(start, end, x, z))
-                {
-                    touched.Add(ChunkAt(x, z));
-                }
+                touched.Add(ChunkAt(x, z));
             }
         }
     }
@@ -176,12 +172,27 @@ public sealed class NetworkChunkIndex
         return Math.Abs(sides) < 4;
     }
 
-    // The chunks along one axis that share a point with the range, borders included, kept on the map.
-    private (int First, int Last) ChunksTouching(long from, long to, int count)
+    // The chunks that share a point with a rectangle, borders included, kept on the map. By rows.
+    private IEnumerable<(int X, int Z)> ChunksTouching((long From, long To) x, (long From, long To) z)
+    {
+        var columns = Along(x, _chunks.ChunksX);
+        var rows = Along(z, _chunks.ChunksZ);
+        for (var row = rows.First; row <= rows.Last; row++)
+        {
+            for (var column = columns.First; column <= columns.Last; column++)
+            {
+                yield return (column, row);
+            }
+        }
+    }
+
+    private (int First, int Last) Along((long From, long To) range, int count)
     {
         long side = _chunks.ChunkSideMm;
 
-        return ((int)Math.Clamp((from - 1) / side, 0, count - 1), (int)Math.Clamp(to / side, 0, count - 1));
+        return (
+            (int)Math.Clamp((range.From - 1) / side, 0, count - 1),
+            (int)Math.Clamp(range.To / side, 0, count - 1));
     }
 
     private int ChunkAt(int x, int z) => (z * _chunks.ChunksX) + x;
