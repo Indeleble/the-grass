@@ -1,7 +1,7 @@
 # Historia 012: Cobertura de `es`, ortografía y claves sin orientación
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Presentación (pruebas de datos)
 > **Tipo**: Datos
 > **Estimación**: S
@@ -47,12 +47,12 @@
 - tests/Presentation.Tests/Text/Fixtures/capitalised-words.txt
 - tests/Presentation.Tests/Presentation.Tests.csproj (referencia a `Content`, ADR-0027 D7)
 
-## Decisiones aplicadas (sesión sin ventana, pendientes de confirmar)
-1. [PREGUNTA: aplicada la recomendada — añadir en `Presentation.Tests.csproj` la referencia a `Content` y reclamar el archivo desde la sesión; ADR-0027 D7 y el manifiesto la permiten y sin ella no se leen los PO con el lector del juego]
-2. [PREGUNTA: aplicada la recomendada — no hay tabla de tipos de parámetro: `{x_gender}`/`{x_sex}` se da por entregado si `en` tiene `{x}` en esa clave]
-3. [PREGUNTA: aplicada la recomendada — categorías de plural: toda declarada debe poder salir de la librería y toda la que salga con 0–999 debe estar declarada; `many` de `es` queda opcional]
-4. [PREGUNTA: aplicada la recomendada — la forma se comprueba estricta (cualquier palabra capitalizada tras la primera) con nombres propios en `Fixtures/capitalised-words.txt`; «frases de avisos y motivos» = `alerts.*.body` y `reasons.*`]
-5. [PREGUNTA: aplicada la recomendada — `meter`, `program` y `orientation` se prohíben sin matices; si hace falta el sentido válido (contador, programa informático, orientación de un edificio) se ajusta la lista]
+## Decisiones aplicadas
+1. Decidido (2026-12-07): `Presentation.Tests.csproj` referencia `Content`; ADR-0027 D7 y el manifiesto la permiten y sin ella no se leen los PO con el lector del juego.
+2. Decidido (2026-12-07): no hay tabla de tipos de parámetro; `{x_gender}`/`{x_sex}` se acepta si `en` tiene `{x}` en esa clave.
+3. Decidido (2026-12-07): toda categoría de plural declarada debe poder salir de la librería y toda la que salga con 0–999 debe estar declarada; `many` en `es` es opcional.
+4. Decidido (2026-12-07): en etiquetas y botones se rechaza toda palabra capitalizada tras la primera salvo las de `Fixtures/capitalised-words.txt`; terminan en punto `alerts.*.body` y `reasons.*`.
+5. Decidido (2026-12-07): `meter`, `program` y `orientation` se prohíben sin matices.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación. Fronteras: clave con `msgstr` vacío en `es`, `.gender` ausente en un nombre de `es`, `colour` (válido) frente a `color`, la palabra `centred` (válida) frente a `center`.
@@ -71,10 +71,10 @@ N/A — implementar contra los criterios de aceptación. Fronteras: clave con `m
 - Desbloquea: 016
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica.)
+- [x] /revisar-codigo aprobado.
 
 ## Revisión de código
 Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `LocaleCoverageTests.cs`, `LocaleStyleTests.cs`, `Fixtures/*.txt`, `Presentation.Tests.csproj`
@@ -83,3 +83,13 @@ Revisión en la misma sesión que implementó, sin contexto limpio. Corregido du
 2. La forma solo se comprueba en claves `ui.*.label` y `ui.*.button` — Consecuencia: una etiqueta sin ese sufijo, un título o una descripción emergente no se revisan — Propuesta: deuda (disparador: primera historia que añada claves `ui.*`: fijar los sufijos).
 3. La expansión de ramas ICU no entiende llaves entre apóstrofos — Consecuencia: un texto con `'{'` podría dar un falso positivo de forma — Propuesta: descartar mientras no exista ese texto.
 4. `LocaleCoverageTests.cs` pasa de unas 300 líneas con tres tipos — Consecuencia: ninguna — Propuesta: descartar; separar `LocaleData` si crece.
+
+Decidido (2026-12-07): 1 → TD-153; 2 → TD-154; 3 y 4 descartadas.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 6 de 6 (la línea «Sexo» del panel queda fuera de alcance) · **Desviaciones**: ninguna · **Evidencias**: `LocaleCoverageTests.cs` y `LocaleStyleTests.cs`; tras traer `main`, Presentation 491/491 y Simulation 3084/3084, build sin warnings y format limpio. Soak: no aplica (no cambia la simulación).
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Historia 016**: no declara la 012 como dependencia; las suyas (002, 005 y 008) están hechas y sigue `Lista`.
+
+## Decisiones fuera del diseño
+- Las cinco de «Decisiones aplicadas» · se quedan, 2026-12-07
