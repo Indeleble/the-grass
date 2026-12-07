@@ -9,13 +9,12 @@ namespace TheGrass.Presentation.Text;
 public sealed record Quantity
 {
     // The most decimals a System.Decimal can be rounded to.
-    internal const int MaxDecimals = 28;
+    private const int MaxDecimals = 28;
 
     public Quantity(decimal value, string unitSymbol, int decimals)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(unitSymbol);
-        ArgumentOutOfRangeException.ThrowIfNegative(decimals);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(decimals, MaxDecimals);
+        EnsureShowable(decimals);
         Value = value;
         UnitSymbol = unitSymbol;
         Decimals = decimals;
@@ -26,6 +25,12 @@ public sealed record Quantity
     public string UnitSymbol { get; }
 
     public int Decimals { get; }
+
+    internal static void EnsureShowable(int decimals)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(decimals);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(decimals, MaxDecimals);
+    }
 }
 
 /// <summary>Writes amounts in the active language: metric only, SI symbols never translated (ADR-0027 D4).</summary>
@@ -70,8 +75,7 @@ public sealed class QuantityFormatter
     /// <summary>A unit that is not SI ("pieces", "days"): its name is a plural phrase that receives <c>count</c>.</summary>
     public string FormatCounted(TextKey unitName, decimal value, int decimals)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(decimals);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(decimals, Quantity.MaxDecimals);
+        Quantity.EnsureShowable(decimals);
 
         // Rounded before the plural category is chosen, so the form agrees with the number shown.
         return _catalogue.Format(unitName, TextArguments.Of(("count", Round(value, decimals))));
