@@ -31,7 +31,7 @@
 - [ ] Rendimiento: aplicar es proporcional a los trozos sucios.
 
 ## Notas de implementación
-- `ViewMirror` de ADR-0010 «Interfaces». `TryTakeDirtyForRender` y el tope de subidas por fotograma quedan **bloqueados por ADR-0017** (sin escribir): no se implementan aquí.
+- `ViewMirror` de ADR-0010 «Interfaces». `TryTakeDirtyForRender` y el tope de subidas por fotograma quedan fuera de esta historia (ADR-0017, aprobado el 2026-12-07): no se implementan aquí.
 
 ## Fuera de alcance
 - Terrain3D y render (ADR-0017).

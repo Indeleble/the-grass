@@ -1,7 +1,7 @@
 # Historia 020: Árboles pendientes y reintento diario
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Bloqueada — ADR-0015 sin escribir (TR-ciclo-004: coste barato del reintento con zona vacía); depende de la 019
+> **Estado**: Bloqueada — depende de la 019; ADR-0015 aprobado (2026-12-07) ya no bloquea
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -13,9 +13,9 @@
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 19 (pendientes), reglas 21 y 23 de casos (5, 23, 25)
 **Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-41, CA-42, CA-72, CA-75
 **Requisitos**: TR-ciclo-004 (sin ADR aprobado), TR-ciclo-006
-**ADR**: ADR-0015 (**sin escribir**); ADR-0012 (estado: aprobado)
+**ADR**: ADR-0015 (estado: aprobado); ADR-0012 (estado: aprobado)
 **Resumen del ADR**: la lista de pendientes es estado que se guarda; su reintento diario debe ser barato aunque no haya zona.
-**Versión del ADR**: ADR-0012 2026-12-02 · ADR-0015 no existe
+**Versión del ADR**: ADR-0012 2026-12-02 · ADR-0015 2026-12-07
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:

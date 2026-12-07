@@ -26,8 +26,8 @@ Fuera de esta épica: la interfaz del colono (panel, lista, resumen, «replantar
 | ADR-0022 | Avisos: emitir al búfer con `IAlertSink`, un tipo informativo | aprobado |
 | ADR-0026 | Identificadores técnicos en inglés; glosario | aprobado |
 | ADR-0027 | Textos por clave; el sexo del colono se publica para la concordancia (D5) | aprobado |
-| ADR-0015 | Índices espaciales y a escala (búsqueda del sitio funerario) | **en borrador** ([ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)) |
-| ADR-0014 | Primitivas de pasos y desplazamiento | **en borrador** ([ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md)); esta épica no desplaza a nadie, no lo necesita |
+| ADR-0015 | Índices espaciales y a escala (búsqueda del sitio funerario) | aprobado ([ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)) |
+| ADR-0014 | Primitivas de pasos y desplazamiento | aprobado ([ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md)); esta épica no desplaza a nadie, no lo necesita |
 
 ## Requisitos
 | TR-ID | Requisito | ADR (✅ aprobado / ❌ sin ADR aprobado) |
@@ -35,16 +35,16 @@ Fuera de esta épica: la interfaz del colono (panel, lista, resumen, «replantar
 | TR-ciclo-001 | Tiradas por clave para muerte, pareja, concepción, sexo, orientación, nombre y especie | ✅ ADR-0005 |
 | TR-ciclo-002 | Edad exacta durante siglos | ✅ ADR-0004 |
 | TR-ciclo-003 | Almacenamiento de fichas (cientos de vivos, miles de fallecidos) | ✅ ADR-0006, ADR-0012 |
-| TR-ciclo-004 | Búsqueda del sitio funerario: coste por muerte y por reintento, índice de candidatas | ❌ sin ADR aprobado (ADR-0015 en borrador) |
+| TR-ciclo-004 | Búsqueda del sitio funerario: coste por muerte y por reintento, índice de candidatas | ✅ ADR-0015 D1 |
 | TR-ciclo-005 | Orden en la fase 3: trabajo → atributos → ciclo de vida → necesidades | ✅ ADR-0002 |
 | TR-ciclo-006 | Guardado de gestaciones y árboles pendientes; mods que cambian tablas | ✅ ADR-0012 |
 | TR-ciclo-007 | Origen y secuencia de `morir` y `nacer` | ✅ ADR-0003 |
-| TR-ciclo-008 | Punto de plantado dentro de la celda y `distancia_min_m` | ❌ sin ADR aprobado (estado `activo`; ADR-0015 en borrador) |
+| TR-ciclo-008 | Punto de plantado dentro de la celda y `distancia_min_m` | ✅ ADR-0015 D1 |
 | TR-idioma-001 | Identificadores técnicos solo en inglés | ✅ ADR-0026 |
 | TR-idioma-002 | Textos por clave (estado y causa como clave y parámetros; sexo publicado) | ✅ ADR-0027 |
 | TR-datos-001 | Todo valor de balance en `data/` con esquema | ✅ ADR-0007 |
 
-Requisitos cubiertos por ADRs aprobados: 7 de 9 propios (TR-ciclo-001 a 003, 005 a 007 y los de idioma y datos). Sin cubrir: TR-ciclo-004 y TR-ciclo-008. Sus historias (018 a 021) nacen **bloqueadas**; la 022 espera a la épica de avisos.
+Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desde el 2026-12-07, ADR-0015). Las historias 018 a 021 siguen **bloqueadas** por las épicas de vegetación y zonas; la 022 espera a la épica de avisos.
 
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
@@ -66,22 +66,22 @@ Requisitos cubiertos por ADRs aprobados: 7 de 9 propios (TR-ciclo-001 a 003, 005
 | 015 | [Condiciones y sorteo de concepción](../stories/ciclo-de-vida/historia-015-condiciones-y-sorteo-de-concepcion.md) | Lógica | Lista | 0005, 0002 |
 | 016 | [Gestación y parto](../stories/ciclo-de-vida/historia-016-gestacion-y-parto.md) | Lógica | Lista | 0003, 0004 |
 | 017 | [Aplicar el nacimiento](../stories/ciclo-de-vida/historia-017-aplicar-nacimiento.md) | Integración | Lista | 0003, 0006 |
-| 018 | [Sitio y especie del árbol](../stories/ciclo-de-vida/historia-018-sitio-y-especie-del-arbol.md) | Lógica | Bloqueada (ADR-0015) | 0005, 0015 |
-| 019 | [Plantado al morir](../stories/ciclo-de-vida/historia-019-plantado-al-morir.md) | Integración | Bloqueada (ADR-0015) | 0003, 0015 |
-| 020 | [Pendientes y reintento](../stories/ciclo-de-vida/historia-020-pendientes-y-reintento.md) | Integración | Bloqueada (ADR-0015) | 0003, 0015 |
-| 021 | [Replantar y sitio funerario](../stories/ciclo-de-vida/historia-021-replantar-y-sitio-funerario.md) | Integración | Bloqueada (ADR-0015) | 0003, 0015 |
+| 018 | [Sitio y especie del árbol](../stories/ciclo-de-vida/historia-018-sitio-y-especie-del-arbol.md) | Lógica | Bloqueada (vegetación y zonas) | 0005, 0015 |
+| 019 | [Plantado al morir](../stories/ciclo-de-vida/historia-019-plantado-al-morir.md) | Integración | Bloqueada (018; vegetación y zonas) | 0003, 0015 |
+| 020 | [Pendientes y reintento](../stories/ciclo-de-vida/historia-020-pendientes-y-reintento.md) | Integración | Bloqueada (019) | 0003, 0015 |
+| 021 | [Replantar y sitio funerario](../stories/ciclo-de-vida/historia-021-replantar-y-sitio-funerario.md) | Integración | Bloqueada (019 y 020) | 0003, 0015 |
 | 022 | [Aviso `settler_died`](../stories/ciclo-de-vida/historia-022-aviso-colono-fallecido.md) | Integración | Bloqueada (épica de avisos sin crear) | 0022 |
 | 023 | [Publicación de los datos del colono](../stories/ciclo-de-vida/historia-023-publicacion-de-datos-del-colono.md) | Integración | Lista | 0010, 0027 |
 | 024 | [Guardado del ciclo de vida](../stories/ciclo-de-vida/historia-024-guardado-del-ciclo-de-vida.md) | Integración | Lista | 0012 |
 | 025 | [La velocidad no cambia el resultado](../stories/ciclo-de-vida/historia-025-invariancia-y-semillas.md) | Integración | Lista | 0002, 0005 |
 | 026 | [Calibración con soak](../stories/ciclo-de-vida/historia-026-calibracion-con-soak.md) | Integración | Lista (el soak espera a SimCli) | 0002 |
 
-Orden recomendado: 001 → 003 (002 en paralelo; la 003 carga las dos) → 004 → 005 → 006 → 007 → 008 → 009 → 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 023 → 024 → 025 → 026; 018 a 022 cuando se levanten sus bloqueos. Las historias que dependen de épicas de Núcleo sin crear (atributos, necesidades, trabajo, vegetación, zonas, avisos) usan puertos mínimos de esta épica con dobles; la 018 a 022 sí esperan, porque el sitio y el plantado no se pueden probar sin la vegetación y las zonas reales ni sin ADR-0015.
+Orden recomendado: 001 → 003 (002 en paralelo; la 003 carga las dos) → 004 → 005 → 006 → 007 → 008 → 009 → 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 023 → 024 → 025 → 026; 018 a 022 cuando se levanten sus bloqueos. Las historias que dependen de épicas de Núcleo sin crear (atributos, necesidades, trabajo, vegetación, zonas, avisos) usan puertos mínimos de esta épica con dobles; la 018 a 022 sí esperan, porque el sitio y el plantado no se pueden probar sin la vegetación y las zonas reales.
 
 Casos sin historia aquí: CA-65 a CA-69 y CA-77 (Presentación e interfaz de colonos); CA-76 y CA-78 (zonas); CA-81 solo en su parte de este sistema (017; la prioridad del hijo para la plaza es de necesidades); CA-82 está retirado.
 
 ## Bloqueos
-- **ADR-0015 (en borrador, [ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)):** TR-ciclo-004 (coste de buscar sitio por muerte y por reintento, índice de candidatas) y TR-ciclo-008 (punto de plantado y `distancia_min_m`). Bloquea 018 a 021. El usuario debe aprobarlo.
+- **ADR-0015 (aprobado el 2026-12-07, [ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)):** ya no bloquea; resuelve TR-ciclo-004 (coste de buscar sitio por muerte y por reintento, índice de candidatas) y TR-ciclo-008 (punto de plantado y `distancia_min_m`).
 - **Dependencias de épicas de Núcleo sin crear:** vegetación (viabilidad, celda libre, `plantar`, estado del árbol), zonas (tercer tipo Bosque de difuntos), avisos (catálogo; 022). Las historias 018 a 021 también las esperan; 022 espera a la de avisos.
 - **ADR-0014:** no se usa; esta épica no desplaza a nadie ni mueve posiciones (la colocación del nacido y la retirada del difunto son comandos a transporte).
 - **SimCli (bucle-y-hash 012):** sin él, 026 se cierra sin soak anotado como desviación (feedback de cierre sin soak, 2026-12-04) y se queda con un criterio pendiente.

@@ -1,7 +1,7 @@
 # Historia 019: Plantado al morir
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Bloqueada — ADR-0015 sin escribir (TR-ciclo-004 y TR-ciclo-008); depende de la 018 y de las épicas de vegetación y zonas
+> **Estado**: Bloqueada — depende de la 018 y de las épicas de vegetación y zonas; ADR-0015 aprobado (2026-12-07) ya no bloquea
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -13,9 +13,9 @@
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 3, 8 y 19, casos 5 y 12
 **Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-37, CA-71, CA-79
 **Requisitos**: TR-ciclo-004 (sin ADR aprobado), TR-ciclo-008 (sin ADR aprobado), TR-ciclo-007
-**ADR**: ADR-0015 (**sin escribir**); ADR-0003 (estado: aprobado)
+**ADR**: ADR-0015 (estado: aprobado); ADR-0003 (estado: aprobado)
 **Resumen del ADR**: el plantado es el comando `plantar(especie, celda, etiqueta = difunto)` aplicado por vegetación en la fase 1 siguiente; el índice de candidatas y el punto de plantado dependen de ADR-0015.
-**Versión del ADR**: ADR-0003 2026-11-30 · ADR-0015 no existe
+**Versión del ADR**: ADR-0003 2026-11-30 · ADR-0015 2026-12-07
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:

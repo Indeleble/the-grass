@@ -1,7 +1,7 @@
 # Historia 011: Índices espaciales y de reservas sobre las tablas
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Bloqueada — ADR-0015 sin aprobar: `/architecture-decision aprobar ADR-0015`
+> **Estado**: Lista — ADR-0015 aprobado (2026-12-07); sus criterios y archivos siguen provisionales y se fijan antes de `/dev-story`
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -13,9 +13,9 @@
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), consultas por posición
 **Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-20
 **Requisitos**: TR-veg-001 (parte)
-**ADR**: ADR-0015 (sin aprobar); ADR-0006 D3 (estado: aprobado)
-**Resumen del ADR**: pendiente de ADR-0015.
-**Versión del ADR**: ADR-0006 2026-12-01; ADR-0015 pendiente
+**ADR**: ADR-0015 (estado: aprobado); ADR-0006 D3 (estado: aprobado)
+**Resumen del ADR**: por redactar a partir de ADR-0015 (aprobado).
+**Versión del ADR**: ADR-0006 2026-12-01; ADR-0015 2026-12-07
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
@@ -24,7 +24,7 @@
 - Límite: los de ADR-0015.
 
 ## Criterios de aceptación
-*Provisionales; se fijan al aprobar ADR-0015.*
+*Provisionales; ADR-0015 ya está aprobado y se fijan antes de `/dev-story`.*
 - [ ] CA-E011-1: los índices espaciales y de reservas reconstruidos son iguales a los incrementales.
 
 ## Notas de implementación

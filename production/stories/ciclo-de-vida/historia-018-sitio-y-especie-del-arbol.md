@@ -1,7 +1,7 @@
 # Historia 018: Sitio y especie del árbol del difunto
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Bloqueada — ADR-0015 sin escribir (TR-ciclo-004 y TR-ciclo-008): `/architecture-decision` lo redacta y el usuario lo aprueba; además esperan las épicas de vegetación y zonas
+> **Estado**: Bloqueada — las épicas de vegetación y zonas (sin crear); ADR-0015 aprobado (2026-12-07) ya no bloquea
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -13,9 +13,9 @@
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 19 y 20, F7, casos 6, 24 y 26
 **Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-38, CA-39, CA-40, CA-73, CA-74
 **Requisitos**: TR-ciclo-004 (sin ADR aprobado), TR-ciclo-008 (sin ADR aprobado), TR-ciclo-001
-**ADR**: ADR-0015 — índices espaciales y a escala (**sin escribir**); ADR-0005 (estado: aprobado)
-**Resumen del ADR**: sin ADR-0015 no hay decisión sobre el índice de candidatas ni el punto de plantado dentro de la celda; ADR-0005 da la elección ponderada exacta.
-**Versión del ADR**: ADR-0005 2026-11-30 · ADR-0015 no existe
+**ADR**: ADR-0015 — índices espaciales y a escala (estado: aprobado); ADR-0005 (estado: aprobado)
+**Resumen del ADR**: ADR-0015 D1 decide el índice de candidatas y el punto de plantado dentro de la celda; ADR-0005 da la elección ponderada exacta.
+**Versión del ADR**: ADR-0005 2026-11-30 · ADR-0015 2026-12-07
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:

@@ -31,7 +31,7 @@
 - [ ] Rendimiento: lineal en los candidatos dados.
 
 ## Notas de implementación
-- El índice espacial que acota candidatos a escala está **bloqueado por ADR-0015**: la función recibe la lista de candidatos.
+- El índice espacial que acota candidatos a escala queda fuera de esta historia (ADR-0015, aprobado el 2026-12-07): la función recibe la lista de candidatos.
 
 ## Fuera de alcance
 - Imán en píxeles: Presentación.

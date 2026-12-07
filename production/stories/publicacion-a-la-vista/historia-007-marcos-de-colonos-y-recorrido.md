@@ -34,7 +34,7 @@
 
 ## Notas de implementación
 - Nota de ADR-0010 del 2026-12-02: x y z en `int32` de milímetro; el instante en `int` de ms. Tope 16 como constante técnica con comentario.
-- El contenido real de las rutas (quién lo llena, simplificación sobre las celdas de la ruta) está **bloqueado por ADR-0014** (sin escribir): aquí el publicador es sintético.
+- El contenido real de las rutas (quién lo llena, simplificación sobre las celdas de la ruta) queda fuera de esta historia (ADR-0014, aprobado el 2026-12-07; épica de `colonos/transporte`): aquí el publicador es sintético.
 - Necesidades, puesto y actividad se añaden con sus sistemas.
 
 ## Fuera de alcance

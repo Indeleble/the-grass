@@ -27,9 +27,9 @@ Fuera de esta épica: el fantasma, la consulta en su hilo (`IPreviewExecutor`), 
 | TR-trazado-009 | E1 (celdas) y E2 (caras) con el mismo cálculo | ✅ ADR-0016 D5, ADR-0020 D2 |
 | TR-trazado-010 | Vista previa pura, motivos estables, versión del estado (parte de dominio: evaluador y huella) | ✅ ADR-0016 D7, D8 |
 | TR-trazado-012 | Ajuste del trazo libre con radio mínimo | ✅ ADR-0016 D3, ADR-0020 D2 |
-| TR-cam-008 | Red, muestreo, geometría del paso y pilares | ✅ parcial ADR-0016 D3, D4, D10; ❌ uso del paso en el coste de ruta (ADR-0014 en borrador) |
+| TR-cam-008 | Red, muestreo, geometría del paso y pilares | ✅ ADR-0016 D3, D4, D10; uso del paso en el coste de ruta, ADR-0014 D2 |
 
-TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de terraformación. TR-trazado-007 (dibujo del fantasma, ADR-0017 en borrador) es de Presentación.
+TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de terraformación. TR-trazado-007 (dibujo del fantasma, ADR-0017, aprobado) es de Presentación.
 
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
@@ -55,9 +55,9 @@ Sin historia (límite de 15): primitivas del paso y su coste de ruta (ADR-0014);
 ## Bloqueos
 - **Desbloqueada (S-7d, 2026-12-03):** la historia de acequias (014). La carga de estrés de 2.000 acequias cuesta +2,9 % con TFx (≤ 10 %; nota posterior de ADR-0020); la historia repite la medida sin acequias.
 - **Compuertas:** no tienen historia aquí. S-7e decidió la compuerta de fondo GR; el usuario pide **S-7f** (en curso: Courant al reabrir y depósito profundo) antes de las historias del agua.
-- **Bloqueado (ADR-0014, en borrador; [ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md)):** primitivas del paso y su uso en el coste de ruta (TR-cam-008; D10 dice «a confirmar en ADR-0014»). El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) las confirma con 8 vecinos, pero deja abierta la diagonal junto a una celda ocupada sin muro. `[decisión del usuario, 2026-12-05: se permite; se recogerá en ADR-0014]` `[PREGUNTA: aplicada la recomendada: la historia de las primitivas del paso nace bloqueada hasta aprobar ADR-0014]`
-- **Bloqueado (ADR-0015, en borrador; [ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)):** índice espacial por trozo a escala para las consultas sobre la red; el SP-6 aporta a ADR-0015, no lo decide.
-- **Bloqueado (ADR-0017, en borrador; [ADR-0017](../../docs/40-decisiones/adr-0017-render-del-terreno.md)):** dibujo del fantasma, del plano y de los caminos (TR-trazado-007).
+- **Desbloqueado, sin historia todavía (ADR-0014, aprobado el 2026-12-07; [ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md)):** primitivas del paso y su uso en el coste de ruta (TR-cam-008; D10 dice «a confirmar en ADR-0014»). El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) las confirma con 8 vecinos, pero deja abierta la diagonal junto a una celda ocupada sin muro. `[decisión del usuario, 2026-12-05: se permite; se recogerá en ADR-0014]` `[PREGUNTA: aplicada la recomendada: la historia de las primitivas del paso nace bloqueada hasta aprobar ADR-0014]`
+- **Desbloqueado, sin historia todavía (ADR-0015, aprobado el 2026-12-07; [ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)):** índice espacial por trozo a escala para las consultas sobre la red.
+- **Desbloqueado, va en la épica de Presentación (ADR-0017, aprobado el 2026-12-07; [ADR-0017](../../docs/40-decisiones/adr-0017-render-del-terreno.md)):** dibujo del fantasma, del plano y de los caminos (TR-trazado-007).
 - **Dependencia de Núcleo:** `WorldCapture` y los lectores de la captura necesitan la rejilla del terreno (`ITerrainReader`, ADR-0008), cuya épica no está creada; esas historias nacen bloqueadas. `[PREGUNTA: aplicada la recomendada: el contrato de lectura y los lectores de captura se quedan en esta épica y esperan a la rejilla]`
 - **Sin medir:** coste del fantasma y de la consulta (criterios 4 y 5 de ADR-0016); se miden en la primera historia de la herramienta de caminos (Presentación).
 

@@ -1,7 +1,7 @@
 # Historia 021: Replantar y sitio funerario
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Bloqueada — ADR-0015 sin escribir (TR-ciclo-004 y TR-ciclo-008); depende de 019 y 020
+> **Estado**: Bloqueada — depende de 019 y 020; ADR-0015 aprobado (2026-12-07) ya no bloquea
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -13,9 +13,9 @@
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 18, 21 y 22, casos 7 y 8
 **Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-43, CA-44, CA-45, CA-46
 **Requisitos**: TR-ciclo-004 (sin ADR aprobado), TR-ciclo-008 (sin ADR aprobado), TR-ciclo-007
-**ADR**: ADR-0015 (**sin escribir**); ADR-0003 (estado: aprobado)
+**ADR**: ADR-0015 (estado: aprobado); ADR-0003 (estado: aprobado)
 **Resumen del ADR**: la orden del jugador entra en el registro de órdenes y se valida al aplicarse; el sitio funerario sigue el estado del árbol de vegetación.
-**Versión del ADR**: ADR-0003 2026-11-30 · ADR-0015 no existe
+**Versión del ADR**: ADR-0003 2026-11-30 · ADR-0015 2026-12-07
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:

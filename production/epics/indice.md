@@ -1,6 +1,6 @@
 # Índice de épicas
 
-Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
+Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
 
 | Épica | Capa | Subsistema | Historias | Hechas | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
 |---|---|---|---|---|---|---|---|
@@ -11,13 +11,13 @@ Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versione
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 27 | 8 | 19 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 1 | 16 (1) | 0 | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 16 | 13 | 2 | 1 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 16 | 13 | 3 | 0 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 1 | 13 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 26 | 7 | 14 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 12 | 8 | 2 | Lista |
-| **Total** | | | **246** | **108** | **128 (6)** | **12** | |
+| **Total** | | | **246** | **108** | **129 (6)** | **11** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -31,13 +31,13 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 3 | registro-de-contenido | 1 | — |
 | 4 | comandos | 1, 3 | — |
 | 5 | bucle-y-hash | 1–4 | — |
-| 6 | publicacion-a-la-vista | 5 | ADR-0014 y 0017 (partes sin historia) |
+| 6 | publicacion-a-la-vista | 5 | — (ADR-0014 y 0017 aprobados; sus partes siguen sin historia) |
 | 7 | guardado-y-carga | 3–5 | — (la 009 se desbloqueó el 2026-12-06: ADR-0025) |
-| 8 | entidades | 5, 7 | 011: ADR-0015 |
+| 8 | entidades | 5, 7 | — (011 desbloqueada: ADR-0015) |
 | 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 015: rejilla |
-| 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua, ADR-0015; 014: agua |
+| 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua; 014: agua |
 | 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | 008: ciclo de vida |
-| 12 | ciclo-de-vida | 1–5, 8 (entidades); azar y bucle; ADR-0015 para 018 a 021 | 018 a 021: ADR-0015; 022: épica de avisos |
+| 12 | ciclo-de-vida | 1–5, 8 (entidades); azar y bucle; vegetación y zonas para 018 a 021 | 018 a 021: épicas de vegetación y zonas; 022: épica de avisos |
 | 13 | textos-traducibles | 3 (registro de contenido); ADR-0027 y especificación idioma-y-textos aprobados | 021 y 022: `pantallas.md` en borrador y épica de opciones-y-mods |
 
 Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.

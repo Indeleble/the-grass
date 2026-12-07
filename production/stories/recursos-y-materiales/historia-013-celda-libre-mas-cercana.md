@@ -1,7 +1,7 @@
 # Historia 013: Celda libre más cercana y plantas retiradas por una obra
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Bloqueada — rejilla del terreno y agua (épicas de Núcleo sin crear); ADR-0015 sin escribir (búsqueda sin límite de distancia con índice espacial)
+> **Estado**: Bloqueada — rejilla del terreno y agua (épicas de Núcleo sin crear); ADR-0015 aprobado (2026-12-07) ya no bloquea
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
@@ -13,7 +13,7 @@
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), regla 9
 **Pruebas**: `docs/10-sistemas/produccion/recursos-y-materiales/pruebas.md`, CA-18c, CA-18f, CA-18g, CA-21b, CA-21d
 **Requisitos**: TR-recur-001
-**ADR**: ADR-0003 (aprobado); ADR-0008 (aprobado); ADR-0015 (sin escribir)
+**ADR**: ADR-0003 (aprobado); ADR-0008 (aprobado); ADR-0015 (aprobado)
 **Resumen del ADR**: la ocupación y la altura salen de la rejilla; el índice espacial a escala es de ADR-0015.
 **Versión del ADR**: 2026-12-01
 **Ensamblado**: Simulation

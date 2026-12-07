@@ -1,5 +1,5 @@
 # Épica: Tablas de entidades
-> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (13 hechas, 2 listas, 1 bloqueada) · **Manifiesto**: 2026-12-04c · **Orden**: 8
+> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (13 hechas, 3 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 8
 > **Especificación**: transversal; requisitos de colonos, vegetación, edificios, almacenamiento, cultivos y procesos (aprobadas) · **Módulo**: almacenamiento de entidades (`TheGrass.Simulation`)
 
 ## Visión general
@@ -21,7 +21,7 @@ Mecanismo común de tablas propias: columna `Id` creciente en `long`, columnas a
 TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-001 usan este mecanismo y se cierran en la épica de su sistema.
 
 ## Bloqueos
-- **Bloqueado ([ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md), en borrador):** índices espaciales sobre las tablas (parte de TR-veg-001) e índices de reservas y asignación.
+- **Desbloqueado ([ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md), aprobado el 2026-12-07):** índices espaciales sobre las tablas (parte de TR-veg-001) e índices de reservas y asignación.
 - ADR-0021 (aprobado) no bloquea: un mod no escribe tablas ni adjunta columnas; la 012 fija las reglas de los lectores.
 
 ## Historias
@@ -37,7 +37,7 @@ TR-veg-001, trab-004, atrib-003, ciclo-003, alm-001, cult-001, proc-001 y rec-00
 | 008 | [Exportación canónica](../stories/entidades/historia-008-exportacion-canonica.md) · M | Lógica | Hecha | 0006, 0002, 0012 |
 | 009 | [Importación y continuidad](../stories/entidades/historia-009-importacion-y-continuidad.md) · M | Integración | Lista | 0006, 0012 |
 | 010 | [Escala y soak](../stories/entidades/historia-010-escala-y-soak.md) · M | Integración | Lista | 0006 |
-| 011 | [Índices espaciales y reservas](../stories/entidades/historia-011-indices-espaciales-y-reservas.md) · M | Lógica | Bloqueada (ADR-0015) | 0015, 0006 |
+| 011 | [Índices espaciales y reservas](../stories/entidades/historia-011-indices-espaciales-y-reservas.md) · M | Lógica | Lista | 0015, 0006 |
 | 012 | [Mods y tablas: reglas de los lectores](../stories/entidades/historia-012-tablas-y-mods.md) · S | Lógica | Hecha | 0021, 0006 |
 | 013 | [Robustez de las tablas](../stories/entidades/historia-013-robustez-de-las-tablas.md) · S · deuda, antes de la 005 | Lógica | Hecha | 0006 |
 | 014 | [Lectura protegida de las tablas hijas](../stories/entidades/historia-014-lectura-protegida-de-tablas-hijas.md) · S · deuda, antes de que otro sistema lea una tabla hija | Lógica | Hecha | 0006 |

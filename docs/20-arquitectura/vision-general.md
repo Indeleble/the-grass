@@ -122,6 +122,8 @@ tests/*      ──▶        ▲   ▲
 > **Actualizado 2026-12-04 (2):** S-7g hecho (PARCIAL); queda SP-8.
 >
 > **Actualizado 2026-12-07:** SP-6b ([`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md)) y SP-8 ([`spike-render.md`](../30-investigacion/spike-render.md)) hechos, los dos PARCIALES. ADR-0014, 0015, 0017 a 0019 y 0028 siguen **en borrador, con sus spikes hechos**, corregidos con las decisiones R1 a R9.
+>
+> **Actualizado 2026-12-07 (2):** el usuario **aprueba ADR-0014, 0015, 0017, 0018, 0019 y 0028** (decisiones R1 a R12). Manifiesto de control, versión 2026-12-07. Cuenta del registro: **274 resueltos, 18 parciales, 5 `activo` y 1 `[PREGUNTA]`** de 298 vigentes.
 
 Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-03 después, sin bloquearlos. Los spikes los redacta Opus (memoria: Opus en spikes).
 
@@ -164,12 +166,12 @@ Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-
 | [0011](../40-decisiones/adr-0011-presentacion-sin-godot.md) | Presentación sin Godot (notas: SimCli referencia `Presentation`; hilo de trabajo de la vista previa) | aprobado |
 | [0012](../40-decisiones/adr-0012-guardado-y-carga.md) | Guardado y carga | aprobado |
 | [0013](../40-decisiones/adr-0013-humedad-y-acuifero.md) | Humedad del suelo y acuífero (nota: hash por solver) | aprobado |
-| [0014](../40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md) | Rutas, conectividad y desplazamiento de colonos (SP-6 y SP-6b hechos) | borrador |
-| [0015](../40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md) | Índices espaciales, reservas y asignación a escala (SP-6b hecho) | borrador |
-| [0017](../40-decisiones/adr-0017-render-del-terreno.md) | Render del terreno y de sus ediciones (SP-8 hecho) | borrador |
-| [0018](../40-decisiones/adr-0018-render-de-instancias.md) | Render de instancias (SP-8 hecho) | borrador |
-| [0019](../40-decisiones/adr-0019-luz-sombras-y-entorno.md) | Luz, sombras y entorno (SP-8 hecho) | borrador |
-| [0028](../40-decisiones/adr-0028-asignacion-con-rutas.md) | Asignación con rutas: coste de camino y llegada del colono (SP-6b hecho) | borrador |
+| [0014](../40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md) | Rutas, conectividad y desplazamiento de colonos (SP-6 y SP-6b hechos) | aprobado |
+| [0015](../40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md) | Índices espaciales, reservas y asignación a escala (SP-6b hecho) | aprobado |
+| [0017](../40-decisiones/adr-0017-render-del-terreno.md) | Render del terreno y de sus ediciones (SP-8 hecho) | aprobado |
+| [0018](../40-decisiones/adr-0018-render-de-instancias.md) | Render de instancias (SP-8 hecho) | aprobado |
+| [0019](../40-decisiones/adr-0019-luz-sombras-y-entorno.md) | Luz, sombras y entorno (SP-8 hecho) | aprobado |
+| [0028](../40-decisiones/adr-0028-asignacion-con-rutas.md) | Asignación con rutas: coste de camino y llegada del colono (SP-6b hecho) | aprobado |
 | [0016](../40-decisiones/adr-0016-geometria-compartida.md) | Geometría compartida entre simulación y herramientas (aprobado el 2026-12-02, D1–D10) | aprobado |
 | [0020](../40-decisiones/adr-0020-canales-y-obras-hidraulicas.md) | Canales y obras hidráulicas en el solver del agua (notas posteriores: núcleo TFx de S-7d, compuerta de fondo GR de S-7e y estabilidad de S-7f y S-7g) | aprobado |
 | [0021](../40-decisiones/adr-0021-modapi-y-mods.md) | `TheGrass.ModApi`, carga y aislamiento de mods | aprobado |
@@ -183,7 +185,7 @@ Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-
 ## ADRs necesarios (fase 7)
 Numeración propuesta (la fija `/architecture-decision`). Modelo según la política del usuario: **Fable 5.2** para los de mucho alcance (ECS, bucle de pasos y determinismo, agua/acuífero en GPU, guardado, ModApi y mods); **Opus** para los de alcance medio; **Sonnet** para convenciones y formatos menores.
 
-Estado a 2026-12-02: las filas 1 a 12 (ADR-0002 a 0013) están **escritas y aprobadas**; el reparto de TR de sus tablas es el previsto al planificar y, donde difiera, manda el «Requisitos que cubre» de cada ADR. **2026-12-02 (2):** también la fila 15 (ADR-0016), aprobada. **2026-12-03:** aprobadas las filas 19 a 22 (ADR-0020 a 0023) y ADR-0024 (fuera de la numeración prevista; secuencia de creación, TR-partida-002). Pendientes: ADR-0014, 0015 y 0017 a 0019, **ya escritos y en borrador** (revisión del 2026-12-06: CONCERNS); SP-6 hecho (PARCIAL) para 0014 y 0015; SP-8 pendiente. 2026-12-06: aprobados ADR-0025 (archivos de guardado), ADR-0026 (identificadores en inglés) y ADR-0027 (traducción). SP-8 debe incluir los 22 puntos de medida que piden ADR-0017 (7), ADR-0018 (7) y ADR-0019 (8). **2026-12-07:** SP-6b y SP-8 hechos (PARCIALES); ADR-0014, 0015, 0017 a 0019 y 0028 (parte de la asignación que depende de rutas, separada de 0015) siguen en borrador, sin aprobar.
+Estado a 2026-12-02: las filas 1 a 12 (ADR-0002 a 0013) están **escritas y aprobadas**; el reparto de TR de sus tablas es el previsto al planificar y, donde difiera, manda el «Requisitos que cubre» de cada ADR. **2026-12-02 (2):** también la fila 15 (ADR-0016), aprobada. **2026-12-03:** aprobadas las filas 19 a 22 (ADR-0020 a 0023) y ADR-0024 (fuera de la numeración prevista; secuencia de creación, TR-partida-002). Pendientes: ADR-0014, 0015 y 0017 a 0019, **ya escritos y en borrador** (revisión del 2026-12-06: CONCERNS); SP-6 hecho (PARCIAL) para 0014 y 0015; SP-8 pendiente. 2026-12-06: aprobados ADR-0025 (archivos de guardado), ADR-0026 (identificadores en inglés) y ADR-0027 (traducción). SP-8 debe incluir los 22 puntos de medida que piden ADR-0017 (7), ADR-0018 (7) y ADR-0019 (8). **2026-12-07:** SP-6b y SP-8 hechos (PARCIALES); ADR-0014, 0015, 0017 a 0019 y 0028 (parte de la asignación que depende de rutas, separada de 0015) siguen en borrador, sin aprobar. Ese mismo día el usuario los aprobó: no queda ningún ADR de la lista pendiente.
 
 ### Antes de programar nada (Base y Núcleo; el bloque fundacional primero)
 | # | ADR | TR que cubre | Spike previo | Modelo |
@@ -301,15 +303,15 @@ Decisiones del usuario (2026-12-02) y dónde están aplicadas:
 | 4 | Barro de caminos con la H del mismo día (foto de ADR-0013) | `logistica/caminos` (propagado el 2026-12-02); `determinismo.md` §2.2 |
 | 5 | TR-terra-011: su resto pasa a ADR-0016 | ADR-0016 D9 (aprobado); registro TR (`resuelto`); `mundo/terraformacion` |
 | 6 | Mods en el MVP: solo el registro de contenido con parches y la frontera de ModApi, sin cargador | Decisión pendiente 13 de este documento, cerrada |
-| 7 | Puerta parcial: se empiezan las épicas de la Base en cuanto el conflicto 1 esté aplicado y el manifiesto de control hecho. Los ADR de Núcleo siguen en paralelo: 0022, 0023 y 0016 sin spike; después SP-6, 0014 y 0015; también 0020 en parte | Conflicto 1, aplicado; ADR-0016 y 0020 a 0024, aprobados; manifiesto hecho (2026-12-03). **Puerta parcial abierta**; SP-6 hecho; faltan ADR-0014 y 0015 |
+| 7 | Puerta parcial: se empiezan las épicas de la Base en cuanto el conflicto 1 esté aplicado y el manifiesto de control hecho. Los ADR de Núcleo siguen en paralelo: 0022, 0023 y 0016 sin spike; después SP-6, 0014 y 0015; también 0020 en parte | Conflicto 1, aplicado; ADR-0016 y 0020 a 0024, aprobados; manifiesto hecho (2026-12-03). **Puerta parcial abierta**; SP-6 hecho; ADR-0014 y 0015 aprobados (2026-12-07) |
 
 Lo que la revisión deja abierto y no es decisión del usuario:
 - **Motor (M1 a M3):** modelo de hilos de render, driver y tamaño del búfer de transferencia del adaptador de GPU, sin verificar en 4.7.2; registrado como TR-agua-022.
 - **M7:** la licencia de JsonSchema.Net hay que comprobarla antes de la primera historia de datos (nota en ADR-0007).
 - **M8:** cerrada por ADR-0021 D1 y D7: los tipos numéricos viven en `ModApi` y el azar llega por `IModRandom`.
-- **Presupuesto del fotograma completo y de memoria total y de GPU:** sin aprobar (TR-render-003; medido en parte por SP-8, lo propone ADR-0017, borrador).
+- **Presupuesto del fotograma completo y de memoria total y de GPU:** TR-render-003 queda `parcial` (medido en parte por SP-8; ADR-0017, aprobado, y las decisiones R6 y R10 fijan los fotogramas; falta la memoria total y de GPU).
 - **`partida/guardado`:** aprobada el 2026-12-03, con el guardado mínimo (guardar, cargar, borrar y autoguardado) en el MVP. Formato del MVP decidido el 2026-12-03 (nota de ADR-0012; TR-guardado-006, 008 y 010).
-- **Puerta de arquitectura a producción (`/gate-check`): todavía no.** Faltan los ADR de Núcleo (0014 y 0015) y `tools/SimCli`.
+- **Puerta de arquitectura a producción (`/gate-check`): todavía no.** Los ADR de Núcleo ya están aprobados; faltan `tools/SimCli` y pasar `/architecture-review` a ADR-0014, 0015, 0017 a 0019 y 0028.
 
 ## Revisión (fase 9, 2026-11-30)
 Lanzados a la vez, sin editar archivos.
