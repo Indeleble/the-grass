@@ -280,6 +280,90 @@ public class CurveModesTests
         Assert.Throws<ArgumentOutOfRangeException>(() => fit[1]);
     }
 
+    // Boundaries (ADR-0016 D2): decided in exact integers, whichever way the curve leaves. Every case is
+    // exactly on its limit, where a rounded tangent falls on either side.
+
+    [Fact]
+    public void AtAnyDeparture_AnArcOfExactlyTheMinimumRadius_IsNotAdjusted()
+    {
+        var wrong = new List<string>();
+        foreach (var (x, z, length) in WholeLengthDirections())
+        {
+            // A quarter turn to the left whose radius is a whole number of times the length of the direction.
+            var times = 600;
+            var end = new Mm2(times * (x + z), times * (z - x));
+            var limits = Limits with { MinRadiusMm = times * length };
+
+            var fit = CurveModes.FromTangent(Origin, Tangent.Along(Origin, new Mm2(x, z)), end, limits);
+
+            if (fit.Count != 1 || fit[0].IsAdjusted || fit[0].End != end)
+            {
+                wrong.Add($"({x}, {z})");
+            }
+        }
+
+        Assert.Empty(wrong);
+    }
+
+    [Fact]
+    public void AtAnyDeparture_AnEndExactlyAbeam_IsHalfATurnInOneArc()
+    {
+        var wrong = new List<string>();
+        foreach (var (x, z, _) in WholeLengthDirections())
+        {
+            var end = new Mm2(1_000 * z, -1_000 * x);
+
+            var fit = CurveModes.FromTangent(Origin, Tangent.Along(Origin, new Mm2(x, z)), end, Limits);
+
+            if (fit.Count != 1 || fit[0].End != end)
+            {
+                wrong.Add($"({x}, {z})");
+            }
+        }
+
+        Assert.Empty(wrong);
+    }
+
+    [Fact]
+    public void AtAnyDeparture_AnEndExactlyTheToleranceOffTheTangent_IsAnArc()
+    {
+        var wrong = new List<string>();
+        foreach (var (x, z, length) in WholeLengthDirections())
+        {
+            // 997 times along the direction and one length of it to the left.
+            var end = new Mm2((997 * x) + z, (997 * z) - x);
+            var limits = Limits with { ToleranceMm = length };
+
+            var fit = CurveModes.FromTangent(Origin, Tangent.Along(Origin, new Mm2(x, z)), end, limits);
+
+            if (fit.Count != 1 || fit[0].Primitive.SagittaMm == 0)
+            {
+                wrong.Add($"({x}, {z})");
+            }
+        }
+
+        Assert.Empty(wrong);
+    }
+
+    [Theory]
+    [InlineData(10, 2)]
+    [InlineData(11, 1)]
+    public void ArmsThatDifferByTheToleranceOrMore_GiveTwoArcs(int toleranceMm, int parts)
+    {
+        // Arms of 5000 and 5010 mm.
+        var limits = new CurveLimits(MinRadiusMm: 1_000, toleranceMm);
+
+        var fit = CurveModes.ThreePoints(Origin, new Mm2(3_000, -4_000), new Mm2(8_010, -4_000), limits);
+
+        Assert.Equal(parts, fit.Count);
+    }
+
+    [Fact]
+    public void ATangent_DoesNotDependOnHowFarItsPointsAre()
+    {
+        Assert.Equal(Tangent.Along(Origin, new Mm2(3, -4)), Tangent.Along(Origin, new Mm2(3_000, -4_000)));
+    }
+
     // Performance: the ghost calls these every frame.
 
     [Fact]
@@ -298,6 +382,22 @@ public class CurveModesTests
         }
 
         Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+    }
+
+    // Directions whose length is a whole number, from the Pythagorean triples, in all four quadrants.
+    private static IEnumerable<(int X, int Z, int Length)> WholeLengthDirections()
+    {
+        for (var m = 2; m <= 30; m++)
+        {
+            for (var n = 1; n < m; n++)
+            {
+                var (a, b, length) = ((m * m) - (n * n), 2 * m * n, (m * m) + (n * n));
+                yield return (a, b, length);
+                yield return (-b, a, length);
+                yield return (-a, -b, length);
+                yield return (b, -a, length);
+            }
+        }
     }
 
     private static List<FittedPart> Parts(CurveFit fit)
