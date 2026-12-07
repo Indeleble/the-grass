@@ -1,13 +1,13 @@
 # Historia 003: Trazo canónico de rectas y arcos y radio mínimo
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-003-trazos-rectas-y-arcos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-003
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), reglas 1 y 2
@@ -51,7 +51,14 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Geometry.StrokeTests"` con solo las firmas:
+```
+Con error! - Con error: 44, Superado: 1, Omitido: 0, Total: 45
+StrokeTests.AStroke_DoesNotChangeWithItsSourceArrays: System.NotImplementedException (Stroke..ctor)
+StrokeTests.AnArc_IsAdmittedDownToTheExactMinimumRadius(...): System.NotImplementedException (ArcRadius.IsAtLeast)
+StrokeTests.ASagittaOverHalfTheChord_IsRejected(...): Expected ArgumentException, Actual NotImplementedException
+```
+El único que pasa es `TheDefaultPrimitive_IsALine`: `default` de un struct no ejecuta código; fija el criterio, no puede estar en rojo.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
