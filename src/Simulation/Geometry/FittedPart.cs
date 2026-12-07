@@ -7,13 +7,37 @@ namespace TheGrass.Simulation.Geometry;
 public readonly record struct FittedPart(Mm2 End, Primitive Primitive, bool IsAdjusted);
 
 /// <summary>What a curve mode gives: its parts in order, or no solution.</summary>
+/// <remarks>A value with room for two parts, the most any mode needs, so that the ghost does not allocate.</remarks>
 public readonly record struct CurveFit
 {
+    private readonly FittedPart _first;
+    private readonly FittedPart _second;
+
+    private CurveFit(FittedPart first, FittedPart second, int count)
+    {
+        _first = first;
+        _second = second;
+        Count = count;
+    }
+
     public static CurveFit NoSolution => default;
 
-    public int Count => throw new NotImplementedException();
+    public int Count { get; }
 
-    public bool HasSolution => throw new NotImplementedException();
+    public bool HasSolution => Count > 0;
 
-    public FittedPart this[int index] => throw new NotImplementedException();
+    /// <exception cref="ArgumentOutOfRangeException">There is no part at the index.</exception>
+    public FittedPart this[int index]
+    {
+        get
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(index);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
+
+            return index == 0 ? _first : _second;
+        }
+    }
+
+    internal CurveFit Followed(FittedPart part) =>
+        Count == 0 ? new(part, default, 1) : new(_first, part, 2);
 }
