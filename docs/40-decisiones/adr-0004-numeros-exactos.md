@@ -400,3 +400,4 @@ Sin agentes (sesión sin subagentes por ahorro de tokens); las dos revisiones la
   4. **Azar, relojes y hash por proceso** (amplían ADR-0005): `RandomNumberGenerator`, `DateTimeOffset`, `Stopwatch`, `TimeProvider` y `System.HashCode`, enteros; `Environment.TickCount64`; y `GetHashCode` sobre textos también a través de `StringComparer` o `EqualityComparer<string>`.
 
   La lista vigente y completa es la de `tests/Simulation.Tests/Arquitectura/ForbiddenApiScanner.cs`. La exención de `float32` no cambia.
+- **2026-12-07 (admin, ADR-0014 aprobado; sin cambiar el texto anterior).** La forma del `exp` de Tobler, que este ADR dejó a ADR-0014, es una **tabla derivada en memoria** de 2.001 entradas (pendiente en ‰, de −1000 a 1000) construida al cargar con `DetMath.Exp`, no una curva en `data/` (ADR-0014 D2).
