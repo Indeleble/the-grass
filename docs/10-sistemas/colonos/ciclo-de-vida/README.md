@@ -7,7 +7,8 @@ Infancia, adolescencia, adultez, madurez, vejez y muerte probabilística; empare
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | aprobado | 2026-11-29 | 0 |
-| [Pruebas](pruebas.md) | aprobado | 2026-11-29 | — |
+| [Especificación](especificacion.md) | aprobado | 2026-12-06 | 0 |
+| [Pruebas](pruebas.md) | aprobado | 2026-12-06 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-28 | — |
+| [Propuesta: sexo, orientación y nombres](propuesta-sexo-y-orientacion-2026-12-06.md) | borrador | 2026-12-06 | 0 |
 <!-- indice:fin -->

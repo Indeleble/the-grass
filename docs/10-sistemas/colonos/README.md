@@ -8,7 +8,7 @@ Hasta unos cientos de colonos simulados como individuos: atributos, ciclo de vid
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
 | [atributos-y-habilidades/](atributos-y-habilidades/README.md) | 1 aprobado · 2 borrador | 2026-11-26 | 3 (1 y 2 aplazadas; 4 de otra especificación) |
-| [ciclo-de-vida/](ciclo-de-vida/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 (la `[PREGUNTA]` del README, decidida, es texto manual) |
+| [ciclo-de-vida/](ciclo-de-vida/README.md) | 2 aprobado · 2 borrador | 2026-12-06 | 0 (la `[PREGUNTA]` del README, decidida, es texto manual) |
 | [necesidades/](necesidades/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 |
 | [trabajo/](trabajo/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 |
 | [salud/](salud/README.md) | sin documentos | | 0 |

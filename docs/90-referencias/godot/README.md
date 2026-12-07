@@ -5,5 +5,5 @@ Ficha de la versión del motor (Godot 4.7.2 mono, C#) y del SDK de .NET que exig
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Ficha de versión del motor](version.md) | borrador | 2026-11-20 | 0 |
+| [Ficha de versión del motor](version.md) | borrador | 2026-12-03 | 0 |
 <!-- indice:fin -->

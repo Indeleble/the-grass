@@ -11,5 +11,5 @@ Canales, acequias, compuertas, diques, embalses, cisternas, pozos, norias y shad
 |---|---|---|---|
 | [Especificación](especificacion.md) | aprobado | 2026-11-30 | 0 |
 | [Pruebas](pruebas.md) | aprobado | 2026-11-30 | — |
-| [Revisiones](revisiones.md) | borrador | 2026-11-30 | — |
+| [Revisiones](revisiones.md) | sin cabecera | — | — |
 <!-- indice:fin -->

@@ -8,15 +8,17 @@ Estado: en construcción. Existen el registro TR, la visión general y los docum
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
 | [Visión general](vision-general.md) | borrador | 2026-12-04 | 5 |
-| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) (299 TR, 297 vigentes) | borrador | 2026-12-05 | 9 |
-| [Glosario de identificadores](glosario-de-identificadores.md) | borrador | 2026-12-05 | 0 |
-| [Manifiesto de control](manifiesto-de-control.md) | borrador | 2026-12-04 | 0 |
-| [Ensamblados, capas y dueños](capas.md) | borrador | 2026-12-03 | 1 |
+| [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) (298 TR vigentes) | borrador | 2026-12-07 | 3 |
+| [Trazabilidad TR → ADR](trazabilidad.md) (anterior a la aprobación del 2026-12-07) | borrador | 2026-12-06 | 0 |
+| [Glosario de identificadores](glosario-de-identificadores.md) | borrador | 2026-12-07 | 0 |
+| [Manifiesto de control](manifiesto-de-control.md) | borrador | 2026-12-07 | 0 |
+| [Ensamblados, capas y dueños](capas.md) | borrador | 2026-12-07 | 1 |
 | [Bucle de pasos, comandos y determinismo](determinismo.md) | borrador | 2026-12-03 | 3 |
 | [Datos, registro de contenido y ajustes](datos.md) | borrador | 2026-12-03 | 1 |
 | [Rejilla del terreno y generación](rejilla-del-terreno.md) | borrador | 2026-12-03 | 1 |
-| [Escalas y presupuestos de rendimiento](rendimiento.md) | borrador | 2026-12-04 | 2 |
+| [Escalas y presupuestos de rendimiento](rendimiento.md) | borrador | 2026-12-07 | 2 |
 | [Mods y TheGrass.ModApi](mods.md) | borrador | 2026-12-03 | 1 |
 | [Diseño técnico del núcleo del agua](agua-nucleo.md) | borrador | 2026-12-04 | 5 |
 | [Revisión de arquitectura 2026-12-02](revision-arquitectura-2026-12-02.md) | borrador | 2026-12-02 | 0 (7 decididas en el propio informe) |
+| [Revisión de arquitectura 2026-12-06](revision-arquitectura-2026-12-06.md) | borrador | 2026-12-06 | 0 (con la recomendada aplicada) |
 <!-- indice:fin -->

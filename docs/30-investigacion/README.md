@@ -40,5 +40,6 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Spike — validación del remedio de estabilidad del agua (S-7g)](spike-remedio-agua.md) | borrador | 2026-12-04 | 5 |
 | [Spike — carga de mods (SP-10)](spike-mods.md) | borrador | 2026-12-03 | 5 |
 | [Spike — traducción en el motor (ADR-0027)](spike-traduccion-motor.md) | borrador | 2026-12-06 | 0 |
+| [Spike — librería ICU MessageFormat (ADR-0027 N2)](spike-icu-messageformat.md) | borrador | 2026-12-06 | 2 |
 | [Análisis de los huecos TR-guardado-006 y TR-partida-002](analisis-huecos-guardado-partida.md) | borrador | 2026-12-03 | 0 |
 <!-- indice:fin -->
