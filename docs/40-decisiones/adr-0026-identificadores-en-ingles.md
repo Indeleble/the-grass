@@ -176,7 +176,7 @@ Del resto de nombres nuevos, la única coincidencia está en los tests: `Datos` 
 | sistema de pega `prueba.*` | `test.*` (ya hay `test.rejection`) |
 | datos de pega: `recursos`, `recurso`, `lena`, `agua`, `madera`, `etiquetas`, `masa_g`, `potable` | `resources`, `resource`, `firewood`, `water`, `wood`, `tags`, `mass_g`, `potable` |
 | comandos de pega `recursos.traspaso`, `recursos.otro`, `suelo.aplicar_enmienda` | `resources.transfer`, `resources.other`, `soil.apply_amendment` |
-| lista dorada de procesos de `ProcessScheduleTests` (31 IDs) | ver la tabla siguiente |
+| lista dorada de procesos de `ProcessScheduleTests` (32 IDs) | ver la tabla siguiente |
 
 **Procesos** (ADR-0002 D3 y D4, ADR-0022 D2; hoy solo en la lista dorada del test)
 | Español | Inglés | Español | Inglés |
@@ -413,3 +413,4 @@ Cerradas el 2026-12-05 («Cuarta ronda»):
   2. **Roce con ADR-0027 D3.** El test de restos de M-6 falla con literales no ASCII en `src/`; la marca `⟦clave⟧` será un literal de `src/Presentation`. Hoy no hay ninguno; la historia que lo introduzca escribe la marca con escapes o añade una excepción al test (ver la nota del 2026-12-06 de ADR-0027). [PREGUNTA: sin decidir cuál.]
   3. **Citas en español.** `agua.publicacion` ya se cita como `water.publish` (R10); ADR-0014 (borrador) aún lo cita en español y lo corrige quien lo reclame.
 - **2026-12-07 (admin; `revision-arquitectura-2026-12-07.md`, M1; sin tocar el texto anterior).** La tabla «Procesos» no tiene los cuatro procesos de los ADR aprobados el 2026-12-07: `roads.route_grid` y `settler_transport.invalidate` (ADR-0014 D3), `storage.indexes` y `resources.indexes` (ADR-0015 D2). Se leen como parte de ella; sus filas completas están en las notas del 2026-12-07 de ADR-0002. El «ADR-0014 (borrador)» del punto 3 anterior queda sin efecto: está aprobado.
+- **2026-12-07 (admin; corrección de recuento aprobada por el usuario; no cambia ninguna decisión).** La fila de tests de la lista dorada decía «31 IDs» y la tabla «Procesos» lista **32**: se corrige la cifra. Con los cuatro procesos de la nota anterior son **36**, los que tiene `ProcessScheduleTests`.

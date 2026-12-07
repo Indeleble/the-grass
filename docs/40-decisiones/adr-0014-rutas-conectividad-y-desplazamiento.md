@@ -144,8 +144,8 @@ Doce decisiones. Las marcadas como asumidas presentan la recomendada; sus altern
 
 | Proceso | Fase | Dueño | Después de | Antes de | Nuevo |
 |---|---|---|---|---|---|
-| `roads.route_grid` | 2 | caminos | `water.publish`, `roads.underwater` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `settler_transport.step` | **Sí**: falta en la lista dorada de ADR-0002 D4 (pasa de 31 a 32) |
-| `settler_transport.invalidate` | 2 | colonos/transporte | `roads.route_grid` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `settler_transport.step` | **Sí** (de 32 a 33). Vacía la caché (D7), devuelve campos a pendiente y toma sus copias (D11), encola las rutas cortadas y reevalúa los Inalcanzables (D9) |
+| `roads.route_grid` | 2 | caminos | `water.publish`, `roads.underwater` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `settler_transport.step` | **Sí**: falta en la lista dorada de ADR-0002 D4 (pasa de 32 a 33) |
+| `settler_transport.invalidate` | 2 | colonos/transporte | `roads.route_grid` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `settler_transport.step` | **Sí** (de 33 a 34). Vacía la caché (D7), devuelve campos a pendiente y toma sus copias (D11), encola las rutas cortadas y reevalúa los Inalcanzables (D9) |
 | `settler_transport.step` | 2 | colonos/transporte | `needs.step` (ya declarado) | `logistics.trips` (ya declarado) | No. Dentro, en orden fijo: (1) lote de rutas y de peticiones de coste (D8), (2) avance y llegada (D10) |
 | `roads.daily` | 3 | caminos | — (ya declarado) | — | No. Añade: aplicar los costes diarios a la rejilla de rutas y anotar `DailyChangeStep` |
 | `roads.rescue` | 2 | caminos | ancla `último` (ya declarado) | — | No |
@@ -611,3 +611,4 @@ Decididas por el usuario o asumidas al aprobar (2026-12-07); se conservan con su
 
      Es un presupuesto que se **comprueba al medir**: no corta ni aplaza búsquedas (D8 no cambia) y no entra en las reglas de la simulación. Los topes generales de R9 se mantienen (25 ms el cambio diario, 200 ms la crecida general). Se fijan definitivos cuando haya hardware objetivo.
   5. **Estado del criterio 4: «tope propio provisional», no cumplido en sentido estricto.** El reparto 3 + 0,5 + 0,5 (R11) sigue sin cerrar. Quedan fuera de los topes o por encima de ellos, según la misma ficha: el paso 780 (frontera de franja) midió 220 ms; con 500 colonos el comedor llegó a 213 ms; los pasos de porteadores de un día sin cambios llegan a 12–22 ms; y la ventana de vuelta al trabajo con crecida (840–854, frontera por R23) mide 79–121 ms por paso sin tope de rutas en ms. `[PREGUNTA]` ¿Esos cuatro casos necesitan tope propio o mayor? Cómo se reconoce en la medida el tipo de cada paso lo fija la primera historia de rutas.
+- **2026-12-07 (admin; corrección de recuento aprobada por el usuario; no cambia ninguna decisión D#).** La lista dorada de ADR-0002 D4 tenía 32 procesos, no 31: en la tabla de procesos de D3, las dos filas nuevas la llevan **de 32 a 33** y **de 33 a 34**. Se corrigen esas cifras.

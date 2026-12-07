@@ -141,7 +141,7 @@ Las decisiones D1 a D9 están escritas con la opción recomendada aplicada, salv
 | `storage.indexes` | 2 | almacenamiento | huecos por (recurso, prioridad, id) y el hueco publicado de D4 | `water.publish`, `buildings.publish` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `logistics.trips` | **Sí** |
 | `resources.indexes` | 2 | recursos | existencias libres por recurso; reservas por objetivo y por titular | `water.publish`, `buildings.publish` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `logistics.trips` | **Sí** |
 
-  Los dos faltan en la lista dorada de ADR-0002 D4 (hoy 31 procesos): las filas las añade la sesión principal con una nota posterior en ADR-0002 (ver «Migración»). Entre sí no tienen arista: los ordena el desempate ordinal del identificador. Como las existencias y las reservas solo cambian por comando en la fase 1 (recursos, regla 14), lo que estos procesos dejan vale para toda la fase 2.
+  Los dos faltan en la lista dorada de ADR-0002 D4 (hoy 32 procesos): las filas las añade la sesión principal con una nota posterior en ADR-0002 (ver «Migración»). Entre sí no tienen arista: los ordena el desempate ordinal del identificador. Como las existencias y las reservas solo cambian por comando en la fase 1 (recursos, regla 14), lo que estos procesos dejan vale para toda la fase 2.
 - **Contadores por evento** (elementos que no son almacenamiento por zona, TR-zonas-002; contenido por zona): el mismo patrón con una suma en vez de un arreglo.
 - **Oráculo:** todo índice tiene una función que lo construye desde cero recorriendo las tablas. Es la que se usa al cargar y la que compara el test «reconstruido = incremental».
 - Un `Dictionary` puede acompañar al arreglo para la búsqueda puntual; no se recorre nunca.
@@ -503,3 +503,4 @@ Aprobar junto con ADR-0014 y ADR-0028 (SP-6b ya está hecho), tras confirmar P1 
   - **Posiciones.** Donde «Interfaces» dice `CellPoint`, se lee `Mm2`: la implementación y la historia 011 usan `Mm2` para el origen de `NearestSearch` y para la posición de cada candidato.
   - **Ids.** `ChunkIndex<TId>` y `KeyedIndex<TKey,TId>` exigen `IEquatable<TId>` e `IComparable<TId>` sobre `TId`, y desde TD-137 `IEntityId<T>` exige los dos. Cada id nuevo declara `CompareTo` y, si es público, los cuatro operadores `<`, `<=`, `>` y `>=` (CA1036).
   - **Reparto y construcción.** Las reservas (D3) se separan en la historia 017 de entidades. El lado del trozo lo pasa quien construye el índice.
+- **2026-12-07 (admin; corrección de recuento aprobada por el usuario; no cambia ninguna decisión D#).** D2 decía que la lista dorada tenía «hoy 31 procesos»; eran **32**. Se corrige la cifra. Con los dos de ADR-0014 y los dos de este ADR son 36.

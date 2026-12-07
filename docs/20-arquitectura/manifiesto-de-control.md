@@ -42,7 +42,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-07e (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-07f (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (28, todos aprobados):** 0001 a 0028 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
@@ -77,7 +77,7 @@ Ya migrados y vigentes en inglés (`schema_version`, `x-class`, `x-flow`, `x-own
 | Nombre en español (aún sin código) | Equivalente (A-0026) | Dónde se cita aquí |
 |---|---|---|
 | `anadir_a`, `quitar_de` | `add_to`, `remove_from` | `Content` |
-| procesos `avisos.resolver`, `avisos.inundaciones`, `avisos.reinicio_estacion`, `agua.paso`… (lista dorada de 35; los cuatro del 2026-12-07 ya nacen en inglés) | `alerts.resolve`, `alerts.floods`, `alerts.season_reset`, `water.step`… (tabla «Procesos» de A-0026) | Base (bucle), Núcleo |
+| procesos `avisos.resolver`, `avisos.inundaciones`, `avisos.reinicio_estacion`, `agua.paso`… (lista dorada de 36; los cuatro del 2026-12-07 ya nacen en inglés) | `alerts.resolve`, `alerts.floods`, `alerts.season_reset`, `water.step`… (tabla «Procesos» de A-0026) | Base (bucle), Núcleo |
 | `fallo_de_mod`, `data/partida/mods`, `presupuesto_operaciones_por_llamada` | `mod_failure`, `data/game/mods`, `operation_budget_per_call` | Base (mods) |
 | manifiesto de mod: `nombre`, `autor`, `descripcion`, `requiere`, `version_min`, `ensamblado` | `name`, `author`, `description`, `requires`, `min_version`, `assembly` | `Content` (mods) |
 | secciones y campos del guardado: `registro-ordenes`, `terreno-instantanea`, `version_formato`, `version_metadatos`, `terreno_autonomo`, `partida_id`, `user://partidas/` | `command-log`, `terrain-snapshot`, `format_version`, `metadata_version`, `standalone_terrain`, `game_id`, `user://saves/` | Base (guardado) |
@@ -781,6 +781,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 11. [PREGUNTA] **Carpeta de `data/` del catálogo de aspectos** (A-0018 D9) y **`delta_fotograma_max_s` con 30 fps** (A-0019): se preguntan en la primera historia que los toque.
 
 ## Cambios por versión
+- **2026-12-07f (corrección de recuento, aprobada por el usuario):** la lista dorada de procesos es de **36**, no de 35 (32 de la tabla «Procesos» de A-0026 más los cuatro del 2026-12-07); la cifra de la entrada 2026-12-07b se lee igual. Notas del 2026-12-07 en ADR-0002, 0014, 0015 y 0026. Ninguna regla cambia.
 - **2026-12-07e (actualización por partes; SP-6d y decisiones R28 a R34):** notas del 2026-12-07 de ADR-0002, 0014 y 0015. **Quitadas:** la salida desfasada del ocio (`leisure_stagger_steps`) y la exigencia de SP-6d antes de las historias de rutas. **Nuevo:** topes de frontera provisionales por tipo de búsqueda en `data/`. **Cambia:** el ocio general de adultos elige entre los 4 puntos más cercanos; la ventana de desfase de frontera es solo la del turno; el criterio 4 de ADR-0014 queda en «tope propio provisional». Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-07d (actualización por partes; SP-6c y decisiones R25 a R27):** notas del 2026-12-07 de ADR-0002, 0014 y 0015. **Quitadas:** el campo local de la casa (en el reparto del paso normal) y la exigencia de SP-6c antes de la primera historia de rutas. **Nuevo:** elección cercana del ocio, con radio y candidatos pendientes de SP-6d; campos de flujo solo de destino compartido (R8 no cambia); copias de ventana repartidas en varios pasos; SP-6d antes de las historias de rutas. **Cambia:** el reparto 3 + 0,5 + 0,5 queda reabierto y el criterio 4 de ADR-0014 consta sin cumplir. Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-07c (actualización incremental):** recoge reglas de las notas del 2026-12-07 de ADR-0004, 0010, 0011, 0016 y 0022 que faltaban (tabla de Tobler; diagonal junto a celda ocupada sin muro; `ZoneOf` y vecindad de 8 en avisos; `OnDeck`, islas publicadas, cota del agua y estado visual de plantas; superficie de `IPresentationView` e `IPresentationInput`) y las decisiones R15 y R21 a R24. **Cambia:** la escalera de degradación decide con el tiempo del fotograma entero y no con la API del viewport; la ventana de desfase es de frontera; mods, 0,1 ms; objetivo de fotogramas en «Gráficos»; preguntas 7, 8 y 10. Carpetas autorizadas, en `capas.md`. **Quitadas:** ninguna regla. Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
