@@ -1,13 +1,13 @@
 # Historia 009: Punto del eje más cercano (`ClosestPointOnAxis`)
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/geometria-compartida-009-punto-del-eje-mas-cercano
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-009
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), pilares junto a un camino
@@ -19,8 +19,8 @@
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: distancias comparadas al cuadrado en enteros; derivados con `GeoRound`.
-- Prohibido: píxeles o `double` en la firma pública.
+- Obligatorio: distancias comparadas al cuadrado en enteros; derivados con `+ − × ÷` y `Sqrt`, redondeados con `GeoRound`; identificadores `long`.
+- Prohibido: píxeles o `double` en la firma pública; `float` y trascendentes en `Simulation.Geometry`.
 - Límite: —
 
 ## Criterios de aceptación
@@ -38,14 +38,16 @@
 
 ## Archivos
 - src/Simulation/Geometry/AxisQueries.cs
-- tests/Simulation.Tests/Geometria/AxisQueriesTests.cs
+- tests/Simulation.Tests/Geometry/AxisQueriesTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story): con solo las firmas, `dotnet test TheGrass.sln --filter "FullyQualifiedName~AxisQueriesTests"`: fallan los 26 casos, todos por `System.NotImplementedException` en `AxisQueries.ClosestPointOnAxis`. Por ejemplo:
+- `PointBesideAStretch_…(x: 1000, z: -200, …)`: `System.NotImplementedException : The method or operation is not implemented.`
+- `NegativeMaximumDistance_Throws`: `Expected: typeof(System.ArgumentOutOfRangeException) · Actual: typeof(System.NotImplementedException)`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
