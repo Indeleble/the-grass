@@ -4,6 +4,10 @@ using TheGrass.ModApi.Numerics;
 namespace TheGrass.Simulation.Geometry;
 
 /// <summary>A stretch of road that may hold the closest point: its identifier and its sampled axis.</summary>
+/// <param name="Polyline">
+/// The whole axis of the stretch, from its first vertex, never a piece of it: the length along is measured
+/// from the first vertex given, so the pillars would get a wrong one from a piece.
+/// </param>
 public readonly record struct AxisCandidate(long SegmentId, ReadOnlyMemory<Mm2> Polyline);
 
 /// <summary>A point on the axis of a stretch, as seen from the point that was asked about.</summary>
