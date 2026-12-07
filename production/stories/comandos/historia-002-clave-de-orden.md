@@ -71,6 +71,12 @@ EmitterTableTests.Create_EmptyModId_Fails: Expected System.ArgumentException, Ac
 - Versión del manifiesto actualizada de 2026-12-03c a 2026-12-07f; las reglas de la clave no cambian.
 - Implementada por la propia sesión, sin subagente.
 
+## Revisión de código
+Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CommandKey.cs`, `EmitterTable.cs` y sus tests
+1. El índice de un mod cambia al añadir o quitar otro mod que vaya antes en orden ordinal (D4), pero ADR-0003 («Determinismo y mods») dice que las claves de los demás emisores no cambian — Consecuencia: si el guardado escribe el índice y se carga con otros mods, un comando pendiente o un contador de secuencia puede pasar a otro mod — Propuesta: deuda (disparador: historias comandos 013 y 014: guardar el ID de texto del emisor, no el índice) y nota admin en el ADR.
+2. CA-15e queda cubierto solo en el orden de la clave; la aplicación real con distinto orden de llegada y el hash en k + 1.000 no se pueden probar sin cola — Consecuencia: el criterio de `pruebas.md` puede darse por cubierto sin estarlo — Propuesta: deuda (disparador: historia comandos 003 o la que monte el bucle con comandos).
+3. `CommandKeyTests.cs`, `CompareTo_ValuesOutOfAnyRange_OrdersThemWithoutThrowing`: una línea pasa de 120 caracteres — Consecuencia: ninguna — Propuesta: descartar.
+
 ## Dependencias
 - Depende de: production/stories/comandos/historia-001-tipos-de-comando-y-forma.md
 - Desbloquea: historia 003 de esta épica
