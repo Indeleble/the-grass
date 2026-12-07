@@ -1,13 +1,13 @@
 # Historia 010: Pseudoidioma
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/textos-traducibles-010-pseudoidioma
+> **Rama**: sesion/dev-textos-010
 > **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), regla 12 y «Fórmulas»
@@ -48,7 +48,10 @@ N/A — implementar contra los criterios de aceptación. Fronteras: longitud 0, 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~PseudoLanguageTests`, 37 casos, con solo firmas. Fallan 34:
+- `PseudoLength_*` y `Translate_*`: `System.NotImplementedException : The method or operation is not implemented.`
+- `Constructor_MarginOutOfRange_Throws` (-1, 201): el constructor vacío no lanza.
+- Pasan 3, que son guardas y no prueban comportamiento: `Constructor_MarginOnTheBounds_IsAccepted` (0, 200) y `Generator_ExposesNoLanguageCodeNorMetadata`.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
