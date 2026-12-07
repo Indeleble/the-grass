@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Simulation.Numerics;
 
 namespace TheGrass.Simulation.Entities;
 
@@ -12,6 +13,7 @@ public sealed class EntityTable<TId> : RowTable
     private const long FirstId = 1;
 
     private readonly ColumnStorage<TId> _ids = new();
+    private readonly int _blockRows;
 
     public EntityTable()
         : this(FirstId)
@@ -34,18 +36,40 @@ public sealed class EntityTable<TId> : RowTable
     /// </summary>
     public ReadOnlySpan<TId> Ids => _ids.Values;
 
+    /// <summary>
+    /// Rows of each partition, fixed by whoever creates the table (ADR-0006, D7). A technical constant,
+    /// not state: it never depends on the number of threads. A table without it has no partitions.
+    /// </summary>
     public int BlockRows
     {
-        get => throw new NotImplementedException();
-        init => throw new NotImplementedException();
+        get => _blockRows;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+            _blockRows = value;
+        }
     }
 
-    public int PartitionCount => throw new NotImplementedException();
+    /// <summary>Blocks of <see cref="BlockRows"/> rows, the last one maybe shorter.</summary>
+    public int PartitionCount => _blockRows > 0
+        ? PartitionedSum.PartitionCount(Count, _blockRows)
+        : throw new InvalidOperationException("The table was created without BlockRows, so it has no partitions.");
 
-    public (int Start, int End) PartitionRows(int partition) => throw new NotImplementedException();
+    /// <summary>The rows of a partition, from <c>Start</c> up to but not including <c>End</c>.</summary>
+    public (int Start, int End) PartitionRows(int partition)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(partition);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(partition, PartitionCount);
 
-    public StructuralChangeBuffer<TId, TAddition> BeginPartitionedChanges<TAddition>() =>
-        throw new NotImplementedException();
+        var start = partition * _blockRows;
+        return (start, start + Math.Min(_blockRows, Count - start));
+    }
+
+    /// <summary>
+    /// Starts a section by partitions. The owner of the table asks for its adds and removals through
+    /// the returned buffer; <typeparamref name="TAddition"/> is what it needs to fill a new row.
+    /// </summary>
+    public StructuralChangeBuffer<TId, TAddition> BeginPartitionedChanges<TAddition>() => new(this);
 
     /// <summary>Like <see cref="RowTable.AddColumn"/>, with<paramref name="width"/> values per row.</summary>
     public WideColumn<T> AddWideColumn<T>(string ownerSystemId, int width, T initialValue = default)
@@ -87,6 +111,8 @@ public sealed class EntityTable<TId> : RowTable
     /// <summary>All or nothing: if a column cannot take the row, the table is left as it was.</summary>
     public TId Add()
     {
+        // Before reserving: growing the id column would move it under the partitions that read it.
+        EnsureNoOpenSection();
         var following = checked(NextId + 1);
         var id = TId.FromValue(NextId);
 

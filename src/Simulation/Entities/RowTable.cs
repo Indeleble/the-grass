@@ -17,6 +17,9 @@ public abstract class RowTable
     private readonly List<IAttachedColumn> _attached = [];
     private bool _isColumnRegistryClosed;
 
+    // Only changes before the partitions of a section start and after they end.
+    private bool _isSectionOpen;
+
     private protected RowTable()
     {
     }
@@ -53,6 +56,7 @@ public abstract class RowTable
     /// <summary>Marking a row twice is a single removal. No row moves until <see cref="Compact"/>.</summary>
     public void MarkRemoved(int row)
     {
+        EnsureNoOpenSection();
         if (IsRemoved(row))
         {
             return;
@@ -68,6 +72,8 @@ public abstract class RowTable
     /// </summary>
     public void Compact()
     {
+        EnsureNoOpenSection();
+
         // Counted even without marks, so compacting inside a traversal fails whatever the data.
         StructureVersion++;
         if (MarkedCount == 0)
@@ -93,6 +99,24 @@ public abstract class RowTable
         if (MarkedCount != 0)
         {
             throw new InvalidOperationException($"{MarkedCount} rows are still marked for removal.");
+        }
+    }
+
+    /// <summary>Starts a section by partitions: until it ends no row appears, is marked or moves.</summary>
+    internal void BeginSection()
+    {
+        EnsureNoOpenSection();
+        _isSectionOpen = true;
+    }
+
+    internal void EndSection() => _isSectionOpen = false;
+
+    private protected void EnsureNoOpenSection()
+    {
+        if (_isSectionOpen)
+        {
+            throw new InvalidOperationException(
+                "The table is in a section by partitions; ask for the change in the buffer of the partition (ADR-0006, D7).");
         }
     }
 
