@@ -8,7 +8,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 - **Código en `main`:** `dotnet test TheGrass.sln` en verde, 3045 tests de Simulation y 442 de Presentation (2026-12-07). Las tres listas de nombres (ciclo-de-vida 002) están revisadas y aceptadas.
 - **ADR aprobados:** 28 (0001 a 0028); ninguno en borrador. 0014, 0015, 0017, 0018, 0019 y 0028 aprobados el 2026-12-07, sin pasar `/architecture-review`; sus preguntas abiertas llevan disparador. Lista: `docs/40-decisiones/README.md`.
 - **Manifiesto de control:** versión 2026-12-07e (`docs/20-arquitectura/manifiesto-de-control.md`).
-- **Deuda técnica:** `production/informes/deuda-tecnica.md` (143 entradas, 27 abiertas; cada una con su historia o su disparador).
+- **Deuda técnica:** `production/informes/deuda-tecnica.md` (150 entradas, 34 abiertas; cada una con su historia o su disparador).
 - **Última push a `origin`:** 9dbb79b. Lo posterior no está subido.
 
 ## En curso
@@ -29,7 +29,6 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 2. Crear las épicas propuestas por `historias-post-adr` (rutas-y-conectividad, colonos-transporte, caminos, trabajo-y-asignación, almacenamiento-y-logística, render-del-terreno, render-de-instancias, luz-y-entorno) y las ya citadas como bloqueo (rejilla del terreno, agua, vegetación, zonas, avisos).
 3. Revisión de arquitectura de los seis ADR (CONCERNS, `docs/20-arquitectura/revision-arquitectura-2026-12-07.md`): notas aplicadas con las decisiones R16 a R24. SP-6c (negativo) y SP-6d (parcial) hechos y propagados (ADR-0014/0002/0015, TR, manifiesto 2026-12-07e): R25 (ocio cerca de donde está el colono, N = 4, sin campos de casa ni desfase del ocio) resuelve el pico del ocio; las búsquedas de ≈ 1 km son pasos de frontera con tope propio provisional (R34), así que el criterio 4 de ADR-0014 no se cumple en sentido estricto. Queda por decidir si cuatro casos medidos fuera de esos topes necesitan otro (nota de ADR-0014, punto 5); topes definitivos con hardware objetivo.
 4. Preguntas que siguen abiertas: qué tiempo mide la escalera de degradación con VSync o límite de fotogramas (antes de programar `DegradationPolicy`); duración de la medida de fps del primer arranque; mods 0,1 ms sin medir con mods reales.
-5. Deuda de textos 009, 010, 011 y 014 por anotar en el registro.
 5. `SimCli` (no existe todavía): lo necesitan el soak y las simulaciones.
 
 ## Herramientas para agentes
