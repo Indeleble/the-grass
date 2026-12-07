@@ -442,3 +442,4 @@ Aprobar. Las decisiones están confirmadas; solo P8 y P11 siguen abiertas como c
   |---|---|---|---|
   | `roads.route_grid` | caminos | `water.publish`, `roads.underwater` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `settler_transport.step` |
   | `settler_transport.invalidate` | colonos/transporte | `roads.route_grid` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `settler_transport.step` |
+- **2026-12-07 (admin; sin cambiar el texto anterior).** ADR-0014 está **aprobado** (2026-12-07): las dos filas de la nota anterior entran en la lista dorada de D4.
