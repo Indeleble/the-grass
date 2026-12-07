@@ -311,7 +311,8 @@ public class CurveModesTests
         var wrong = new List<string>();
         foreach (var (x, z, _) in WholeLengthDirections())
         {
-            var end = new Mm2(1_000 * z, -1_000 * x);
+            // Far enough for the shortest direction, of 5, to stay over the minimum radius.
+            var end = new Mm2(2_000 * z, -2_000 * x);
 
             var fit = CurveModes.FromTangent(Origin, Tangent.Along(Origin, new Mm2(x, z)), end, Limits);
 
