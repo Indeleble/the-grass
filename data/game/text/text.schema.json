@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "text",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text_growth_margin_pct"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "text_growth_margin_pct": {
+      "description": "How much longer than English a text may be for every screen to still hold it. Safe range: 20 to 100.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200,
+      "x-class": "natural"
+    }
+  }
+}

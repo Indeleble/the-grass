@@ -1,0 +1,23 @@
+# Metadata of the English language (ADR-0027 D3). English is the reference and the fallback of the rest.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# The name of the language, written in the language itself.
+msgid "language.name"
+msgstr "English"
+
+# Grammatical genders, separated by spaces.
+msgid "language.genders"
+msgstr "none"
+
+# CLDR plural categories, separated by spaces.
+msgid "language.plural_categories"
+msgstr "one other"
+
+msgid "language.decimal_separator"
+msgstr "."
+
+msgid "language.group_separator"
+msgstr ","

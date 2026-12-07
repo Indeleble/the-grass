@@ -1,13 +1,13 @@
 # Historia 011: `language.po` de `en` y `es` y margen de crecimiento
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/textos-traducibles-011-language-po-y-margen-de-crecimiento
-> **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Rama**: sesion/dev-textos-011
+> **Versión del manifiesto**: 2026-12-06d
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 1, 5, 9, 12; «Parámetros»
@@ -24,10 +24,10 @@
 - Límite: sin textos de otros sistemas (los escribe la historia de contenido de cada uno).
 
 ## Criterios de aceptación
-- [ ] `data/locale/en/language.po` y `data/locale/es/language.po` existen con `language.name` «English» y «Español», `language.genders` (`none` en `en`; `masculine feminine` en `es`), `language.plural_categories` (`one other` en ambos), `decimal_separator` `.` y `group_separator` `,` en ambos (regla 9), sin `language.fallback`; el lector de PO (001) los lee sin error y los validadores de 004 los dan por buenos.
-- [ ] CA-17 (datos): los separadores de `en` y `es` son iguales y producen `1,234.5` al componer con la historia 007.
+- [x] `data/locale/en/language.po` y `data/locale/es/language.po` existen con `language.name` «English» y «Español», `language.genders` (`none` en `en`; `masculine feminine` en `es`), `language.plural_categories` (`one other` en ambos), `decimal_separator` `.` y `group_separator` `,` en ambos (regla 9), sin `language.fallback`; el lector de PO (001) los lee sin error y los validadores de 004 los dan por buenos.
+- [x] CA-17 (datos): los separadores de `en` y `es` son iguales y producen `1,234.5` al componer con la historia 007.
 - [ ] Parámetro `text_growth_margin_pct` = 40 en `data/game/text/text.jsonc`, con `text.schema.json` (entero 0–200; valor inicial 40, rango seguro 20–100) y clave de ID estable en inglés; el esquema rechaza un valor fuera de 0–200 o un decimal (regla de datos de ADR-0007).
-- [ ] Margen de crecimiento: el código no contiene el 40 (test que busca el literal en `src/Presentation/Text/`).
+- [x] Margen de crecimiento: el código no contiene el 40 (test que busca el literal en `src/Presentation/Text/`).
 - [ ] Un test de datos carga ambos `language.po` reales y el JSONC con el flujo de `Content` (no un duplicado de fixture).
 
 ## Notas de implementación
@@ -51,8 +51,37 @@ N/A — implementar contra los criterios de aceptación. Fronteras: margen 0 y 2
 ## Evidencias
 **Tipo**: Datos · **Exigido**:
 - Datos: el esquema valida los archivos de `data/` y un test los carga con el flujo real; sin esquema ni test no se cierra.
-**Fallo inicial** (lo rellena /dev-story): —
-**Verde final** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~BaseLanguageDataTests"` → 12 con error, 1 superado (13).
+- 7 de esquema (`TextSchema_*`): `DirectoryNotFoundException` en `data\game\text\text.schema.json` (no existe).
+- 5 de idiomas (`BaseLocale_*`, `BaseLanguage_Metadata_*`, `BaseLanguage_ComposedNumber_*`): no existe `data/locale/`.
+- El superado es `PresentationText_Code_DoesNotContainTheInitialMargin`: guarda de regresión, pasa desde el principio por definición.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → 277 de Presentation y 2906 de Simulation, 0 con error · `dotnet build` 0 advertencias · `dotnet format --verify-no-changes` sin cambios. **Sin `text.jsonc`** (ver «Bloqueo»).
+
+## Bloqueo (2026-12-07, sesión dev-textos-011)
+Falta `data/game/text/text.jsonc`: criterios 3 (solo el esquema está hecho y probado) y 5 (solo los `language.po`).
+- **Motivo:** `ContentLoader` rechaza todo `.jsonc` de `data/` sin binding. Con el archivo puesto fallan 7 tests (comprobado y retirado): `DataFolderTests` (1), `LifecycleDataTests` (2), `NamesDataTests` (2) y `WorldTimeDataTests` (2). El arreglo toca archivos fuera de las rutas reclamadas y de «## Archivos».
+- **Propuesta** [PREGUNTA: recomendada, no aplicada porque sale de las rutas]:
+  1. `src/Content/TextBinding.cs` nuevo, como `WorldTimeBinding`: nombre `text`, ruta `game/text/text.jsonc`, `SchemaMigrations(1)`, y un registro tipado con el margen. La 017 ya cuenta con que lo cargue `Content`.
+  2. Registrarlo en `DataFolderTests.LoadBaseGame` (cubre `Lifecycle` y `Names`) y en `WorldTimeDataTests.Binding_Names_AreTheEnglishOnes`, que tiene su propia lista.
+  3. Crear `data/game/text/text.jsonc` (contenido abajo) y, en `BaseLanguageDataTests`, sustituir el registro `Unread` por el binding real y añadir el test que carga el valor 40 de `data/`.
+- **A decidir con el punto 1:** registrado en el mismo `ContentSet`, un parámetro de presentación entra en el hash del contenido. ADR-0007 (punto 11) pide el mismo cargador para datos de presentación y solo deja fuera del hash los ajustes del jugador. [PREGUNTA: recomendada, dejarlo dentro del hash]
+
+```jsonc
+// Parameters of the player's texts (docs/10-sistemas/interfaz/idioma-y-textos). The presentation reads them.
+{
+  "$schema": "text.schema.json",
+  "schema_version": 1,
+
+  // Longest a translation may be over English, in percent, for every screen to still hold it.
+  "text_growth_margin_pct": 40,
+}
+```
+
+## Revisión de código
+Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS (de lo hecho; la hizo la misma sesión, sin contexto limpio) · Archivos: `language.po` (en, es), `text.schema.json`, `BaseLanguageDataTests.cs`
+Automáticas OK · ADR-0007 y ADR-0027 cumplidos · TDD: `test` antes que `feat` · Godot: N/A.
+1. El rango seguro 20–100 solo está en la `description` del esquema; nada avisa si un valor sale de él — Consecuencia: ninguna (la especificación pide validar 0–200) — Propuesta: descartar.
+2. La guarda del literal 40 solo salta las líneas que empiezan por `//`: un 40 en un comentario al final de línea o de bloque la haría fallar — Consecuencia: un fallo falso a quien escriba en `src/Presentation/Text/` — Propuesta: deuda (disparador: primer fallo falso).
 
 ## Dependencias
 - Depende de: `historia-001-lector-de-po.md`, `historia-004-validador-de-metadatos-y-respaldo.md`
