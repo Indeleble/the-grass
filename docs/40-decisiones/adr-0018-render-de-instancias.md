@@ -2,8 +2,8 @@
 titulo: ADR-0018 — Render de instancias
 sistema: transversal
 estado: borrador
-fecha: 2026-12-06
-relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/30-investigacion/spike-terreno-agua-caminos.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/produccion/recoleccion/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/produccion/zonas/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0017-render-del-terreno.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0022-avisos.md]
+fecha: 2026-12-07
+relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/30-investigacion/spike-terreno-agua-caminos.md, docs/30-investigacion/spike-render.md, production/informes/decisiones-2026-12-07.md, docs/10-sistemas/ecologia/vegetacion/especificacion.md, docs/10-sistemas/produccion/recoleccion/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/produccion/zonas/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0017-render-del-terreno.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0022-avisos.md]
 sustituye:
 ---
 
@@ -11,19 +11,21 @@ sustituye:
 
 **Corregido el 2026-12-06 (`sesion/corregir-adr`)** tras la revisión de arquitectura independiente ([`revision-arquitectura-2026-12-06.md`](../20-arquitectura/revision-arquitectura-2026-12-06.md): I2, I4 y el hueco de los colonos) y las decisiones del usuario del mismo día (novena ronda de `production/informes/decisiones-2026-12-05.md`): **U8**, el render de los colonos se decide aquí, como una instancia más (D11 nueva; requisito TR-render-004 propuesto); **U7**, SP-8 se hace antes de aprobar ADR-0017, ADR-0018 y ADR-0019, que se aprueban juntos; **U4**, las instancias tienen su escalón de degradación (D12 nueva). Corregido además: ADR-0014 ya existe en borrador y **no publica** una etiqueta de zona; el contorno de islas (D6) se dibuja con la huella de cada isla viva. Lo decidido va marcado «decidido por el usuario, 2026-12-06»; lo demás sigue como `[PREGUNTA: aplicada la recomendada …]`. Sigue en borrador.
 
+**Corregido el 2026-12-07 (`sesion/corregir-adr-spikes`)** con los resultados de SP-8 ([`spike-render.md`](../30-investigacion/spike-render.md), parcial) y las decisiones del usuario de la ronda 11 ([`decisiones-2026-12-07.md`](../../production/informes/decisiones-2026-12-07.md): R3 y R4). Cambian D1 (bloques de 128 m, nodos o servidor), D2 (LOD dentro del lote), D11 (cifras de los colonos) y D12 (el objetivo de la degradación está en la CPU del motor). Sigue en borrador: se aprueba junto con ADR-0017 y ADR-0019.
+
 ## Resumen
-El valle restaurado tiene cientos de miles de plantas, cientos de montones y de edificios, miles de subzonas y, con una capa abierta, un dato por celda en todo el mapa. Se propone un único mecanismo de lotes por bloques de vista (`MultiMesh` con rangos de visibilidad), cuyas listas de instancias calcula `Presentation` sin Godot y sube `Game`, más dos mecanismos de superficie para lo que se define por celdas (contornos de zonas y de islas, relleno de capas), un lote de iconos sin sombreado y un lote global para los colonos, animados en el sombreador. Los puntos con alternativa quedan como `[PREGUNTA]` con la recomendada aplicada; las cifras dependen del spike de render (SP-8).
+El valle restaurado tiene cientos de miles de plantas, cientos de montones y de edificios, miles de subzonas y, con una capa abierta, un dato por celda en todo el mapa. Se propone un único mecanismo de lotes por bloques de vista (`MultiMesh` con rangos de visibilidad), cuyas listas de instancias calcula `Presentation` sin Godot y sube `Game`, más dos mecanismos de superficie para lo que se define por celdas (contornos de zonas y de islas, relleno de capas), un lote de iconos sin sombreado y un lote global para los colonos, animados en el sombreador. Los puntos con alternativa quedan como `[PREGUNTA]` con la recomendada aplicada. SP-8 midió las cifras (parcial): con greybox, las instancias cuestan muy poca GPU y lo que pesa es la CPU del motor al dibujar los lotes, que decide el tamaño de bloque.
 
 ## Fecha de la decisión
-Pendiente (borrador del 2026-12-06).
+Pendiente (borrador del 2026-12-06, corregido el 2026-12-07).
 
 ## Última verificación
-2026-12-06: contrastado con los ADR 0010, 0011, 0021 y 0022 aprobados, con ADR-0017 (borrador de esta misma sesión) y con la documentación de Godot 4.7 por Context7 (`MultiMesh`, rangos de visibilidad, `lod_bias`, materiales).
+2026-12-06: contrastado con los ADR 0010, 0011, 0021 y 0022 aprobados, con ADR-0017 (borrador de esta misma sesión) y con la documentación de Godot 4.7 por Context7 (`MultiMesh`, rangos de visibilidad, `lod_bias`, materiales). 2026-12-07: contrastado con SP-8 (medido en el portátil, Godot 4.7.2 mono) y con R3 y R4.
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
 |-----------------|-----------|------------------------|
-| TR-veg-007 | Render de la vegetación: MultiMesh por trozos con rango de visibilidad, escenas reales cerca, generador procedural del nopal con caché, LOD o billboards y cambio de estación de las caducifolias | D1 (lotes por bloque), D2 (niveles por distancia, variantes con caché, estación, herbácea). **Parcial hasta SP-8**: el coste a 10⁵–10⁶ plantas no está medido |
+| TR-veg-007 | Render de la vegetación: MultiMesh por trozos con rango de visibilidad, escenas reales cerca, generador procedural del nopal con caché, LOD o billboards y cambio de estación de las caducifolias | D1 (lotes por bloque), D2 (niveles por distancia, variantes con caché, estación, herbácea). Coste a 10⁵–10⁶ plantas medido en SP-8; **el salto entre niveles espera la revisión de capturas** (I7) |
 | TR-rec-006 | Frutos por instancia (MultiMesh) con cambio por día, no por fotograma | D3 |
 | TR-recur-007 | Aspecto de los recursos (icono, pila) enlazado desde `data/` y técnica para dibujar cientos de montones | D4 (montones), D9 (catálogo de aspectos) |
 | TR-alm-005 | Dibujo de las pilas por recurso y su escalonado, con la técnica de los montones | D4 |
@@ -31,7 +33,7 @@ Pendiente (borrador del 2026-12-06).
 | TR-zonas-009 | Dibujo del contorno de zonas y subzonas (malla, rejilla o textura de índice) y su presupuesto | D6 |
 | TR-avisos-008 | Coste de render del contorno de islas grandes y de muchos iconos a distancia | D6 (contorno de islas), D7 (iconos) |
 | TR-capas-002 | Textura de datos por vista, resolución y agrupación F2 (GPU o CPU); flechas y etiquetas instanciadas por bloques | D8 |
-| TR-render-004 (**propuesto**; el alta en el registro la hace la sesión principal) | Render de los colonos: 500 vivos con margen ×2, animación, niveles por distancia, sombras y altura sobre tablero | D11. **Parcial hasta SP-8** |
+| TR-render-004 (**propuesto**; el alta en el registro la hace la sesión principal) | Render de los colonos: 500 vivos con margen ×2, animación, niveles por distancia, sombras y altura sobre tablero | D11. Cifras medidas en SP-8; **que la animación se lea espera la revisión de capturas** (I8) |
 | TR-render-003 (de ADR-0017) | Presupuesto del fotograma repartido | D12: qué degradan las instancias en su escalón de la escalera de ADR-0019 D6 |
 | Premisas | `Game` solo presenta; `Presentation` sin Godot y con TDD; contenido en `data/`; mods de recursos | D1, D9, Pautas |
 
@@ -45,7 +47,8 @@ No cubre: el terreno, los caminos, las acequias y el fantasma (ADR-0017); sombra
 | Capa | Presentación |
 | APIs de Godot usadas | `MultiMesh` (`instance_count`, `buffer`, `use_colors`, `use_custom_data`, `custom_aabb`), `MultiMeshInstance3D` o instancias de `RenderingServer`, rangos de visibilidad de `GeometryInstance3D` (`visibility_range_begin`/`end`, márgenes, modo de fundido), `lod_bias`, `cast_shadow`, `ShaderMaterial` (datos por instancia, sin sombreado, sin niebla, tamaño fijo en pantalla), `ImageTexture` para texturas de datos, `Label3D` para etiquetas |
 | Verificación | **Context7 (Godot 4.7, 2026-12-06):** `MultiMesh.instance_count` borra y redimensiona los búferes al cambiarlo, y el formato (`use_colors`, `use_custom_data`) hay que fijarlo antes; `custom_aabb` evita recalcular la caja en ejecución; color y dato propio por instancia (`set_instance_color` exige `use_colors` y el color de vértice como albedo; `set_instance_custom_data`); existe `set_buffer_interpolated`. Los rangos de visibilidad valen para **cualquier** `GeometryInstance3D`, incluidos `MultiMeshInstance3D`, `Label3D` y `Sprite3D`; se configuran **por nodo** (no por instancia de un `MultiMesh`); los márgenes hacen de histéresis o de distancia de fundido según el modo; `visibility_parent` existe para la jerarquía. `lod_bias` existe en `GeometryInstance3D`. `BaseMaterial3D`: sin sombreado, `no_depth_test`, `disable_fog`, tamaño fijo en pantalla (`FLAG_FIXED_SIZE`). **Sin verificar:** `visible_instance_count`; subir el `buffer` entero desde C# sin copias intermedias y su coste; si el LOD automático de malla se aplica dentro de un `MultiMesh` y con qué distancia; el punto desde el que se mide la distancia del rango de visibilidad en un `MultiMesh` con `custom_aabb`; el coste de miles de instancias de `RenderingServer` con rango de visibilidad frente a nodos; el recorte por caja de un `MultiMesh` entero (se dibuja o no todo el lote) |
-| Qué probar antes de dar por buena la decisión | SP-8 (ver «Spike») |
+| Medido en SP-8 (2026-12-07) | Instancias de `RenderingServer` frente a nodos `MultiMeshInstance3D`: misma CPU al dibujar (1,17 frente a 1,18 ms con 23.814 lotes) y crearlas 0,2 s frente a 134 s. El LOD automático de malla **sí** actúa dentro de un `MultiMesh` (428 → 383 → 257 triángulos por instancia a 15 m, 300 m y 2 km), con el nivel elegido para el lote entero por su caja. Fuera del rango de visibilidad el lote no se dibuja. La CPU del motor al dibujar crece con el número de lotes: es lo que fija el tamaño de bloque |
+| Qué probar antes de dar por buena la decisión | SP-8 hecho (parcial). Queda: la revisión visual del usuario (I7, salto entre niveles; I8, animación de los colonos; I9, degradación); el arte real; edificios y montones; otro equipo de referencia cuando exista (R3) |
 
 ## Dependencias entre ADRs
 | Campo | Valor |
@@ -54,7 +57,7 @@ No cubre: el terreno, los caminos, las acequias y el fantasma (ADR-0017); sombra
 | Referencias cruzadas con borradores | **ADR-0017** (borrador): altura de la réplica (su D2), malla de superposición (su D10), tabla del fotograma (su D11). **ADR-0019** (borrador): distancia y coste de las sombras (su D5), escalera de degradación (su D6), marcas sin sombreado (su D7), viento y «reducir movimiento» (su D9). Los dos citan a este. **Los tres se aprueban en la misma tanda.** **ADR-0014** (borrador): la huella de las islas vivas la calcula caminos (su D5) y el bit `OnDeck` de la posición del colono (su D4) da la altura sobre un tablero. ADR-0014 **no publica etiqueta de zona por sitio** y este ADR no la usa |
 | Permite | ADR-0019 (qué proyecta sombra y a qué distancia) |
 | Bloquea | Las historias de dibujo de vegetación, recolección, montones y pilas, edificios, zonas, colonos, marcas de avisos y capas de información |
-| Nota de orden | No bloquea la Base ni la simulación. **SP-8 se hace antes de aprobarlo, y se aprueba junto con ADR-0017 y ADR-0019** (decidido por el usuario, 2026-12-06, U7). El contorno de islas (parte de D6) y la altura del colono sobre un tablero (parte de D11) no se implementan antes de aprobarse ADR-0014; lo demás no depende de él. Pide notas en ADR-0010 (islas vivas con su huella; bit de superficie del colono) y en ADR-0011 (superficie ampliada de `IPresentationView`, una sola para los tres ADR) |
+| Nota de orden | No bloquea la Base ni la simulación. **SP-8 se hace antes de aprobarlo, y se aprueba junto con ADR-0017 y ADR-0019** (decidido por el usuario, 2026-12-06, U7). SP-8 está hecho (2026-12-07). El contorno de islas (parte de D6) y la altura del colono sobre un tablero (parte de D11) no se implementan antes de aprobarse ADR-0014; lo demás no depende de él. Pide notas en ADR-0010 (islas vivas con su huella; bit de superficie del colono) y en ADR-0011 (superficie ampliada de `IPresentationView`, una sola para los tres ADR) |
 
 ## Contexto
 ### Problema
@@ -66,7 +69,7 @@ Hay que dibujar muchas cosas pequeñas que cambian poco (plantas, montones, edif
 - **ADR-0011:** elección de vista, clases, paletas y agrupación F2 son de `Presentation`; textura de datos, sombreadores, flechas y etiquetas instanciadas, de `Game`. Nada de lógica de decisión en `Game`.
 - **Especificaciones:** vegetación pide por planta especie, posición, tamaño S, etapa, estrés σ, estado, fracción restante si está muerta, si rebrota e identificador, y por celda la herbácea (altura, biomasa seca) y la estación; recolección, el estado de fruta por instancia y por día; recursos, un montón por celda, con un escalón máximo de aspecto; zonas, el contorno solo cuando está abierto; capas, F2 con clase más frecuente y orden de empate de `data/` («ningún azar de la presentación»), flechas estáticas en el MVP y `celdas_min_px_capa`; avisos y ciclo de luz, marcas sin sombreado, las críticas siempre encima y con trazo distinto en la parte tapada.
 - **Cámara:** «lo que se ve a cada distancia se decide en píxeles de pantalla, no en metros».
-- **Reparto del fotograma** (ADR-0017 D11, hipótesis corregida el 2026-12-06): instancias, colonos incluidos, 3 ms de GPU y 1,5 ms de CPU del hilo principal; **2,4 ms de GPU en tormenta** (objetivo sin medir), porque a 50x con lluvia el margen es de 0,5 ms y en tormenta, de 0.
+- **Reparto del fotograma** (ADR-0017 D11): la hipótesis daba a las instancias, colonos incluidos, 3 ms de GPU y 1,5 ms de CPU del hilo principal, y 2,4 ms de GPU en tormenta. **Medido en SP-8** (greybox, vista media, portátil): 0,06 ms de GPU y 0,14 ms de CPU propia (colonos) + 1,23 ms de CPU del motor (lotes de plantas en bloques de 64 m). El margen de GPU a 50x es de 9,85 ms con lluvia y de 5,6 en tormenta.
 - **Colonos:** 500 vivos con margen ×2 (`rendimiento.md`); llegan en la copia por paso con marco y recorrido, y `Presentation` los interpola entre pasos (ADR-0010 D7); la cámara puede seguir a uno.
 
 ### Spike
@@ -81,20 +84,31 @@ Sin spike. El del terreno no midió instancias. **SP-8 (render) se hace antes de
 8. Colonos (D11): 1.000 colonos animados por sombreador en un lote reescrito cada fotograma, ms de GPU y de CPU a distancia mínima y media, con y sin sombra; y que la animación por textura se lee (captura).
 9. Degradación (D12): ms de GPU que ahorra acortar los umbrales de nivel con 10⁵ plantas, y si se nota (captura).
 
+**Resultado de SP-8** ([`spike-render.md`](../30-investigacion/spike-render.md), **parcial**, 2026-12-06; portátil con RTX 4070 Laptop, referencia provisional por R3; greybox; vistas cerca, media (1.000 m a 15°) y lejos):
+1. **I1 PASS en mediana:** 10⁵ plantas en bloques de 64 m, GPU 0,07 / 0,10 / 0,00 ms (cerca, media, lejos); CPU del motor +0,75 / +1,10 / +0,13, **p99 1,59 en la media** (se pasa de 1,5 por 0,09). Bloques de 32 m: CPU del motor 3,2 / **5,5** ms (FAIL). **Bloques de 128 m: 0,22 / 0,29 ms con la misma GPU.** 10⁶ plantas: GPU 0,46–0,60; CPU 0,27 / 0,36 con 128 m (0,75 / 1,06 con 64 m). Crear: 33 ms (128 m) o 88 ms (64 m).
+2. **I2 PASS:** reconstruir un bloque de 64 m con 252 plantas, 39,7 µs (p99 63,5): 15,7 bloques por ms en p99.
+3. **I3:** nodos y servidor cuestan lo mismo al dibujar; crear con nodos, 670 veces más.
+4. **I4:** el LOD de malla actúa dentro del lote, por lote entero.
+5. **I5 PASS:** 5.000 iconos y el contorno de una isla de 1 km², 0,21 ms en la media y 0,07 lejos.
+6. **I6 PASS:** capa en todo el mapa 0,14 ms de GPU; cambiar `k`, 1,6 ms de mediana (2,6 máximo).
+7. **I7 NO VERIFICADO:** el salto entre niveles necesita el ojo del usuario.
+8. **I8 PASS en cifras:** 1.000 colonos, 0,14 ms de CPU (p99 0,24) con sombra, 0,04–0,06 ms de GPU; que la animación se lea, **no verificado**.
+9. **I9 FAIL en ahorro de GPU:** el factor 0,8 ahorra 0,01–0,02 ms (0,6: 0,03–0,05), no 0,6 ms; **lo que baja es la CPU del motor (−0,35 ms en el escalón 8)**.
+
 ## Decisión
 `[PREGUNTA]` en todos los puntos con alternativa: el usuario decide. Cada punto dice su recomendada, que es la aplicada en el borrador.
 
 ### D1. Mecanismo común: lotes por bloque de vista
-- **Bloque de vista:** el mapa se divide en bloques cuadrados de `instance_block_size_m`, múltiplo del trozo de 32 m. Provisional **64 m** (2 × 2 trozos): unos 3.900 bloques a 4 km. Es un dato de presentación; lo ajusta SP-8. `[PREGUNTA: aplicada la recomendada — bloques de 64 m; ver P2]`
+- **Bloque de vista: `instance_block_size_m` = 128 m (decidido por el usuario, 2026-12-07, R4)**, múltiplo del trozo de 32 m (4 × 4 trozos): unos 1.000 bloques a 4 km. Es un dato de presentación. **Por qué:** el tamaño de bloque decide la **CPU del motor** al dibujar (recorte y envío de lotes), no la GPU, que es la misma. Medido en SP-8 con 10⁵ plantas en la vista media: 32 m, 5,5 ms (no cabe); 64 m, 1,10 ms (p99 1,59, por encima de 1,5); **128 m, 0,29 ms** (0,36 con 10⁶). Coste: el cambio de nivel es por bloque de 128 m y reconstruir un bloque cuesta unas 4 veces más (≈ 0,16–0,5 ms con 10⁶ plantas; caben 2 por ms).
 - **Lote:** dentro de un bloque, un `MultiMesh` por **clave de aspecto** (malla, material) y **nivel de distancia**. Cada lote lleva su caja fijada a mano (`custom_aabb`) y su rango de visibilidad; el rango es por lote, no por instancia, y por eso el bloque es la unidad de LOD.
 - **Quién hace qué:**
   - `Presentation` (sin Godot, con TDD): a partir de la réplica y de las publicaciones construye, por bloque sucio, la **lista de instancias** de cada lote: posición (metros, `float`, relativa al origen del bloque), giro, escala y cuatro valores de dato propio. Decide la clave de aspecto, la variante y el nivel. La altura sale de `TerrainHeightSampler` (ADR-0017 D2).
   - `Game`: mantiene los lotes y sube el búfer entero de cada lista que cambia. No decide nada.
 - **Sin azar de presentación:** el giro, la variante y cualquier variación de una instancia salen de un hash de su identificador estable, nunca de un generador.
-- **Tope por fotograma:** como mucho `instance_block_rebuilds_per_frame_max` bloques reconstruidos por fotograma (dato de presentación, provisional 2), primero los visibles y cercanos. Un bloque pendiente sigue dibujado con su contenido anterior.
+- **Tope por fotograma:** como mucho `instance_block_rebuilds_per_frame_max` bloques reconstruidos por fotograma (dato de presentación, provisional 2, que con bloques de 128 m caben en ≈ 1 ms con 10⁶ plantas, por extrapolación de SP-8), primero los visibles y cercanos. Un bloque pendiente sigue dibujado con su contenido anterior.
 - **Bloque sucio:** cuando cambia la versión de uno de sus trozos en la capa de plantas, cuando cambia un montón, un edificio o una obra de dentro, o cuando sube al render un trozo de relieve de dentro (las alturas cambian).
 - **Conjunto reutilizable:** los `MultiMesh` y sus búferes se toman de un conjunto por tamaño; cambiar `instance_count` borra el búfer, así que un lote solo se redimensiona cuando no cabe.
-- **Nodos o servidor:** **recomendada: instancias directas de `RenderingServer`**, sin un nodo por lote, por el número de lotes (miles). `[PREGUNTA: aplicada la recomendada — RenderingServer directo; ver P3]`
+- **Nodos o servidor:** **recomendada: instancias directas de `RenderingServer`**, sin un nodo por lote. **Confirmada por SP-8 (I3):** al dibujar cuestan lo mismo que los nodos `MultiMeshInstance3D` (1,17 frente a 1,18 ms de CPU del motor con 23.814 lotes), pero crearlos tarda 0,2 s frente a 134 s. `[PREGUNTA: aplicada la recomendada — RenderingServer directo; ver P3]`
 
 ### D2. Vegetación
 - **Niveles por distancia** (rangos de visibilidad con margen de fundido), con los umbrales en datos de presentación y expresados en **píxeles de alto de la planta en pantalla**, que `Presentation` convierte a metros con el campo de visión y la resolución del fotograma:
@@ -102,6 +116,7 @@ Sin spike. El del terreno no midió instancias. **SP-8 (render) se hace antes de
   2. **Media:** malla simplificada.
   3. **Lejos:** dos planos cruzados con la silueta (impostor).
   4. **Más allá:** nada por planta; la cobertura se lee en el tinte del terreno (abajo).
+  - **LOD de malla dentro del lote (medido en SP-8, I4):** una malla con LOD generados baja sola de 428 a 383 y 257 triángulos por instancia (15 m, 300 m, 2 km) dentro de un `MultiMesh`; el motor elige el nivel para el lote entero, por su caja. Sirve para afinar dentro de cada nivel; los niveles siguen siendo mallas distintas.
 - **Sin escenas reales cerca** en el MVP: todas las plantas son instancias de lote a cualquier distancia; el movimiento del viento va en el sombreador. La selección y el resalte de una planta se dibujan aparte (D7). `[PREGUNTA: aplicada la recomendada — sin escenas reales, todo en lotes; ver P4]`
 - **Estado visual cuantizado:** para que un bloque no quede sucio cada día por el crecimiento, lo que la vista usa del tamaño S es un **escalón** (`plant_size_steps`, dato de presentación, provisional 8 por etapa); la lista de un bloque solo cambia cuando una planta cruza un escalón, cambia de etapa o de estado, nace o desaparece. Si la capa publicada lleva S continuo, la cuantización la hace `Presentation` al comparar.
 - **Dato propio por instancia** (cuatro valores): estrés σ, fracción restante (muerta) o rebrote, estado de fruta (D3) y un valor de variación por hash. El sombreador los convierte en color, caída de hoja y aspecto seco.
@@ -172,13 +187,13 @@ Cada nivel de cada aspecto declara si proyecta sombra. Por defecto: sí en el ni
 - **Sombra:** solo el nivel cercano (D10).
 - **Selección, resalte y seguimiento:** malla aparte sin sombreado (D7); el colono seguido por la cámara usa la misma posición interpolada que la cámara.
 - **«Reducir movimiento»:** no congela a los colonos: su movimiento es información de juego, no ambiente. `[PREGUNTA: aplicada la recomendada — los colonos se animan también con «reducir movimiento»; ver P16]`
-- **Presupuesto:** dentro de los 3 ms de GPU y 1,5 ms de CPU de las instancias; la lista y el búfer de 1.000 colonos, ≤ 0,3 ms de CPU por fotograma (provisional, SP-8 punto 8).
-- **Sin verificar:** el coste de reescribir el búfer cada fotograma desde C#; la importación de texturas de animación por vértices (formato y precisión); si `set_buffer_interpolated` ahorra algo aquí.
+- **Presupuesto:** dentro de la parte de instancias; la lista y el búfer de 1.000 colonos, ≤ 0,3 ms de CPU por fotograma. **Medido en SP-8 (I8):** 0,14 ms de CPU (p99 0,24) con sombra, reescribiendo el búfer cada fotograma desde C#; GPU 0,06 ms cerca con sombra (0,04 sin ella), 0,05 en la media. En la vista cerca, 30 colonos en el nivel cercano, 631 en el medio y 339 en el lejano.
+- **Sin verificar:** que la animación se lea (capturas `i8-colonos-cerca-*`, revisión del usuario); la importación de texturas de animación por vértices con arte real (formato y precisión); si `set_buffer_interpolated` ahorra algo aquí.
 
 ### D12. Degradación de las instancias (escalón 8 de ADR-0019 D6)
 - **Qué se degrada:** un factor `instance_level_distance_scale` (dato de presentación; 1 en normal y un valor degradado, provisional 0,8) multiplica los rangos de visibilidad de todos los niveles de plantas, montones, edificios y colonos: cada nivel pasa al siguiente antes y el nivel lejano desaparece antes (la cobertura sigue en el tinte del terreno). Solo cambia rangos (`SetRanges`): no reconstruye ningún bloque.
 - **Qué no se degrada nunca:** marcas, iconos, contornos, capas de información, selección y resalte, ni el punto lejano de los colonos.
-- **Objetivo:** de 3 a 2,4 ms de GPU (columna de tormenta de ADR-0017 D11), **sin medir** (SP-8, punto 9). Si el terreno no puede degradarse (ADR-0017 D11), sus 0,3 ms salen de aquí con un valor degradado menor.
+- **Objetivo (corregido con SP-8): la CPU del motor al dibujar, no la GPU.** La hipótesis era bajar de 3 a 2,4 ms de GPU; las instancias cuestan 0,06 ms de GPU con greybox y el factor 0,8 ahorra 0,01–0,02 ms (0,6: 0,03–0,05). Lo que el escalón sí baja es la **CPU del motor**: −0,35 ms en la escalera de SP-8 (de 1,56 a 0,95 ms la escalera entera). Con bloques de 128 m (D1) la CPU del motor de partida ya es menor (0,29 ms), así que el ahorro absoluto también lo será; el escalón queda como seguridad para una GPU o una CPU modestas y para el arte real. El valor degradado sigue provisional (0,8).
 - **Quién decide:** `DegradationPolicy` de ADR-0019 D6. Este ADR solo define qué hace el escalón; `Presentation` aplica el factor al convertir píxeles a metros.
 
 `[PREGUNTA: aplicada la recomendada — un único factor sobre los umbrales de nivel; ver P17]`
@@ -273,11 +288,12 @@ public interface IInstanceBatcher
 
 ## Alternativas consideradas
 ### D1. Unidad de lote
-- **1 (recomendada): bloques de 64 m con un `MultiMesh` por aspecto y nivel.** Pros: recorte y LOD por bloque; reconstrucción local; pocos miles de lotes. Contras: el cambio de nivel es por bloque entero (se nota un frente de cambio; se mitiga con fundido); muchas claves por bloque si hay muchas especies.
-- **2: bloques del tamaño del trozo (32 m).** LOD más fino y reconstrucciones más baratas; cuatro veces más lotes (unos 15.600 bloques a 4 km).
-- **3: bloques de 128–256 m.** Menos lotes; LOD basto (plantas completas a 200 m o impostores a 60 m) y reconstrucciones caras.
+- **1 (elegida, R4): bloques de 128 m con un `MultiMesh` por aspecto y nivel.** Pros: recorte y LOD por bloque; reconstrucción local; CPU del motor 0,29 ms con 10⁵ plantas (SP-8). Contras: el cambio de nivel es por bloque de 128 m (frente de cambio más ancho; se mitiga con fundido); reconstrucción unas 4 veces más cara que con 64 m.
+- **1b: bloques de 64 m** (la recomendada antes de SP-8). Medido: CPU del motor 1,10 ms (p99 1,59) en la vista media con 10⁵ plantas, justo por encima de 1,5.
+- **2: bloques del tamaño del trozo (32 m).** LOD más fino y reconstrucciones más baratas; medido: CPU del motor 5,5 ms en la vista media. Descartada.
+- **3: bloques de 256 m.** Menos lotes; LOD basto y reconstrucciones caras; sin medir.
 - **4: un `MultiMesh` global por aspecto**, con las instancias ordenadas y el nivel resuelto en el sombreador. Un solo lote por especie; sin recorte ni rangos de visibilidad, y cualquier cambio reescribe un búfer de megabytes.
-- **Nodos frente a `RenderingServer`:** los nodos son más cómodos de depurar en el editor; con miles de lotes añaden coste de árbol de escena. Se puede empezar con nodos si SP-8 dice que no se nota.
+- **Nodos frente a `RenderingServer`:** los nodos son más cómodos de depurar en el editor. SP-8: misma CPU al dibujar, pero crear 23.814 lotes con nodos tarda 134 s frente a 0,2 s. Con bloques de 128 m hay menos lotes, pero crearlos con nodos sigue fuera de los 5 s de carga.
 
 ### D2. Vegetación cercana
 - **1 (recomendada): todo en lotes.** Un solo camino, sin trasiego de nodos al mover la cámara. Contra: animación limitada al sombreador.
@@ -307,7 +323,7 @@ public interface IInstanceBatcher
 - **5: ADR aparte tras SP-8** (opción (b) de U8). Descartada por el usuario.
 
 ### D12. Degradación de las instancias
-- **1 (recomendada): un factor sobre los umbrales de nivel.** Un dato, sin reconstrucciones. Contra: el frente de cambio de nivel se acerca a la cámara.
+- **1 (recomendada): un factor sobre los umbrales de nivel.** Un dato, sin reconstrucciones. Contra: el frente de cambio de nivel se acerca a la cámara; en GPU ahorra casi nada (SP-8: 0,01–0,05 ms), su efecto útil es la CPU del motor (−0,35 ms).
 - **2: quitar el nivel lejano (impostores) entero.** Ahorro mayor y brusco: las laderas pierden las plantas de golpe.
 - **3: reducir la densidad** (dibujar una fracción de las plantas por hash). Conserva la distancia; reconstruye todos los bloques al entrar y salir del escalón y cambia lo que el jugador cuenta a la vista.
 
@@ -330,7 +346,7 @@ public interface IInstanceBatcher
 - Las marcas críticas no se pierden nunca.
 
 ### Negativas (costes aceptados)
-- El cambio de nivel de detalle es por bloque: puede verse un frente a 64 m de paso.
+- El cambio de nivel de detalle es por bloque: puede verse un frente a 128 m de paso.
 - La variedad visual de las plantas es finita (variantes × giro × escala).
 - Sin escenas reales, la animación de una planta cercana es solo de sombreador.
 - El crecimiento se ve a escalones de tamaño.
@@ -338,25 +354,24 @@ public interface IInstanceBatcher
 - Tres caminos de dibujo (lotes, iconos, superposición) que mantener.
 
 ## Riesgos
-- 10⁶ plantas no caben en 3 ms de GPU → SP-8; mitigaciones: bloques más grandes de lejos (jerarquía con `visibility_parent`), umbral lejano más corto, tinte del terreno antes.
-- El `MultiMesh` se recorta entero o no se recorta bien con caja a mano → SP-8, punto 1; la caja se calcula con la altura máxima del bloque.
-- La reconstrucción de búferes desde C# copia de más y supera 1 ms → SP-8, punto 2; búferes reutilizados y tope por fotograma.
-- A 50x, el cierre del día ensucia muchos bloques a la vez (cada 12 s reales) → la cuantización por escalones y el tope reparten la carga; la cola se mide en SP-8.
-- El salto entre nivel medio e impostor se nota → fundido por margen y captura (SP-8, punto 7).
-- El LOD automático de malla no actúa en `MultiMesh` → los niveles ya son mallas distintas; no se depende de él.
+- 10⁶ plantas con el arte real no caben → SP-8 con greybox: 0,46–0,60 ms de GPU y 0,27–0,36 ms de CPU del motor con bloques de 128 m; el arte real multiplica la GPU. Mitigaciones: bloques más grandes de lejos (jerarquía con `visibility_parent`), umbral lejano más corto, tinte del terreno antes.
+- La reconstrucción de un bloque de 128 m (≈ 4 veces la de 64 m) no cabe en el tope de 2 por fotograma con 10⁶ plantas → extrapolado, ≈ 0,16–0,5 ms cada uno; medir en la primera historia; bajar el tope a 1.
+- A 50x, el cierre del día ensucia muchos bloques a la vez (cada 12 s reales) → la cuantización por escalones y el tope reparten la carga; la cola no se midió en SP-8.
+- El salto entre nivel medio e impostor se nota, más con bloques de 128 m → fundido por margen y **capturas de SP-8 (I7) pendientes del usuario**.
 - La malla de superposición no existe o cambia (ADR-0017 P12) → D6 y D8 pasarían al sombreador del terreno; mismos datos.
 - ADR-0014 (borrador, espera a SP-6b) tarda en aprobarse → el contorno de islas y la altura sobre tablero esperan; el contorno de zonas y el resto de D11 no dependen de él.
 - ADR-0010 no acepta publicar las islas vivas con su huella → alternativa D6-4 (huella de los avisos), con nota en ADR-0022 D8.
-- La animación por textura de vértices no da la calidad que pide el art-director de cerca → SP-8, punto 8 y captura; alternativa D11-2 solo para el colono seleccionado o seguido.
-- Reescribir el lote de colonos cada fotograma cuesta más de 0,3 ms desde C# → SP-8, punto 8; búfer reutilizado y `set_buffer_interpolated` si sirve.
-- El escalón de D12 no ahorra los 0,6 ms de la tormenta → SP-8, punto 9; valor degradado menor, o decisión del usuario sobre los 60 fps en tormenta a 50x (ADR-0017 P15).
+- La animación por textura de vértices no da la calidad que pide el art-director de cerca → capturas de SP-8 (I8) pendientes del usuario; alternativa D11-2 solo para el colono seleccionado o seguido.
+- El escalón de D12 apenas ahorra GPU (SP-8) → su objetivo pasa a la CPU del motor (D12); en GPU, el fotograma lo decide el agua (ADR-0017 D11).
+- **Las cifras son greybox y de un solo equipo** (portátil, referencia provisional por R3), sin edificios ni montones → repetir con el arte real y en otro equipo.
 - TR-render-004 no está dado de alta → propuesto en «Propagaciones»; D11 no se aprueba sin él.
 
 ## Rendimiento
-- **GPU (hipótesis, tabla corregida de ADR-0017 D11):** 3 ms para todas las instancias, colonos incluidos, en la máquina de referencia; 2,4 ms con el escalón de D12 (tormenta), sin medir; iconos, contornos y capas dentro del 1 ms de interfaz.
-- **CPU del hilo principal (provisional, 1,5 ms en total):** ≤ 1 ms de reconstrucciones de bloques y del lote de colonos por fotograma (colonos ≤ 0,3 ms); ≤ 0,5 ms de agrupación de iconos y de capas en régimen (F2 completo solo al cambiar de nivel, repartido si pasa de 2 ms).
+Medido en SP-8 en el portátil (referencia provisional, R3), greybox:
+- **GPU:** instancias (plantas y colonos) 0,06 ms en la vista media con lluvia; 10⁵ plantas 0,07–0,10 ms y 10⁶, 0,46–0,60; colonos 0,04–0,06; iconos y contorno de isla 0,07–0,21; capa en todo el mapa 0,14. Muy por debajo de la hipótesis de 3 ms; el arte real costará más.
+- **CPU del hilo principal (provisional, 1,5 ms en total):** CPU del motor al dibujar los lotes 0,29 ms (10⁵) y 0,36 ms (10⁶) con bloques de 128 m; colonos 0,14 ms (p99 0,24); reconstrucción de bloques ≤ 1 ms por fotograma (tope de D1); cambiar el nivel de agrupación de una capa, 1,6 ms de mediana (2,6 máximo, fuera del régimen).
 - **Memoria:** 64 B por instancia (transformación más dato propio, en `float`): 6,4 MB con 10⁵ plantas y 64 MB con 10⁶, más la lista de `Presentation`; textura de capa 4 MB a 4 km; índice de zonas 2 B por celda en los trozos visibles.
-- **Carga:** construir todos los bloques al cargar entra en los ≤ 5 s de construcción de la vista (ADR-0009 D13); con 10⁵ plantas, a medir.
+- **Carga:** construir todos los bloques al cargar entra en los ≤ 5 s de construcción de la vista (ADR-0009 D13): 10⁶ plantas en bloques de 128 m, 33 ms (SP-8).
 - **Guardado:** nada.
 
 ## Determinismo y mods
@@ -366,7 +381,7 @@ No afecta al determinismo: todo es derivado de publicaciones y no vuelve a la si
 No hay código previo de instancias en `src/Game`.
 
 ## Criterios de validación
-1. Con 10⁵ plantas a 4 km, 60 fps en la máquina de referencia a distancia mínima, media y `distancia_max_m`; con 10⁶, cifra medida y decisión del usuario sobre la degradación.
+1. Con 10⁵ y 10⁶ plantas a 4 km en bloques de 128 m, CPU del motor al dibujar ≤ 1,5 ms en p99 y 60 fps en el equipo de referencia (provisional, R3) a distancia mínima, media y `distancia_max_m`. SP-8 con greybox: 0,22–0,36 ms; cumple.
 2. Test en `Presentation`: la lista de un bloque reconstruido es igual a la de la reconstrucción completa; dos ejecuciones dan las mismas listas (sin azar).
 3. Un día de crecimiento con 10⁵ plantas ensucia menos del 10 % de los bloques (cuantización), y la cola de reconstrucción se vacía antes del siguiente cierre a 50x.
 4. Captura: cambio de nivel sin salto visible; caducifolia en invierno distinguible de una planta muerta (art-director y usuario).
@@ -377,29 +392,31 @@ No hay código previo de instancias en `src/Game`.
 9. Un aspecto ausente da diagnóstico y reserva visible, sin fallo.
 10. Colonos: con 1.000 colonos, dentro de la parte de instancias del fotograma; test en `Presentation` de que la fase de andar depende solo de la distancia recorrida (misma fase a 1x y a 50x, congelada en pausa) y de que el nivel y la variante son deterministas; captura de un colono sobre una pasarela a la altura del tablero.
 11. Contorno de islas: test en `Presentation` de que la textura de índice de un trozo coincide con la huella publicada, y de que no se recalcula si la versión no cambia.
-12. Degradación: con el escalón 8 activo no se reconstruye ningún bloque (test) y las instancias caben en su cifra de tormenta (SP-8).
+12. Degradación: con el escalón 8 activo no se reconstruye ningún bloque (test) y la CPU del motor al dibujar baja (SP-8: −0,35 ms con bloques de 64 m); sin diferencia molesta a la vista (capturas `i9-*`, revisión del usuario).
 
 ## Propagaciones
 Para la sesión principal; no se aplican aquí.
-- **Registro TR:** TR-rec-006, TR-recur-007, TR-alm-005, TR-edif-006, TR-zonas-009 y TR-capas-002 pasan a `resuelto` al aprobar; TR-veg-007 y TR-avisos-008, a `parcial` hasta SP-8 (y hasta ADR-0014 el contorno de islas).
-- **Alta de TR-render-004 (propuesta; decidido por el usuario, 2026-12-06, U8; el registro lo edita la sesión principal).** Texto propuesto: «TR-render-004 — Render de los colonos: 500 vivos con margen ×2, dibujados como instancias en la posición interpolada entre pasos, con animación acorde a la actividad y a la velocidad real a cualquier velocidad de juego, niveles por distancia en píxeles sin que el colono desaparezca de lejos, sombra solo de cerca y altura correcta sobre tableros; dentro de la parte de instancias del fotograma. Origen: `colonos/transporte`, `interfaz/camara-y-controles`, `rendimiento.md`. ADR: ADR-0018 D11. Estado: `parcial` hasta SP-8.»
+- **Registro TR:** TR-rec-006, TR-recur-007, TR-alm-005, TR-edif-006, TR-zonas-009 y TR-capas-002 pasan a `resuelto` al aprobar; TR-veg-007 y TR-avisos-008, a `resuelto` con las cifras de SP-8 cuando el usuario revise las capturas de I7 (y el contorno de islas, cuando se apruebe ADR-0014).
+- **Alta de TR-render-004 (propuesta; decidido por el usuario, 2026-12-06, U8; el registro lo edita la sesión principal).** Texto propuesto: «TR-render-004 — Render de los colonos: 500 vivos con margen ×2, dibujados como instancias en la posición interpolada entre pasos, con animación acorde a la actividad y a la velocidad real a cualquier velocidad de juego, niveles por distancia en píxeles sin que el colono desaparezca de lejos, sombra solo de cerca y altura correcta sobre tableros; dentro de la parte de instancias del fotograma. Origen: `colonos/transporte`, `interfaz/camara-y-controles`, `rendimiento.md`. ADR: ADR-0018 D11. Estado: `parcial` hasta la revisión de las capturas de SP-8 (I8).»
 - **ADR-0010** (nota posterior): (1) la copia por paso lleva la lista de islas vivas con su huella por tramos de fila, copiada solo cuando cambia (D6); (2) el marco del colono lleva el bit de superficie `OnDeck` (D11; ya lo pide ADR-0014); (3) confirmar que el «estado visual» de las plantas publicado por trozo lleva lo que pide D2 (especie, posición, S, etapa, σ, estado, fracción, rebrote, fruta, identificador) y la herbácea por celda.
 - **ADR-0011** (nota posterior única para ADR-0017, 0018 y 0019, al aprobarlos): `IPresentationView` gana de este ADR las listas de instancias por bloque sucio (`BlockInstances`), las de colonos por fotograma (`SettlerInstances`), los rangos por lote, los iconos agrupados (`IconRecord`), las etiquetas del mundo, la textura de índice (zonas e islas) y el `LayerRaster` de la capa activa.
-- **`vision-general.md`:** tabla de APIs (`MultiMeshInstance3D` por trozos pasa a «verificada con Context7» en lo listado arriba; el resto, SP-8); SP-8 con los nueve puntos de «Spike».
+- **`vision-general.md`:** tabla de APIs (`MultiMesh` con `RenderingServer` y LOD de malla dentro del lote: medidos en SP-8).
+- **`rendimiento.md`:** cifras de instancias de SP-8 y bloque de 128 m (R4).
 - **Especificaciones** (`vegetacion`, `recoleccion`, `recursos-y-materiales`, `almacenamiento`, `edificios`, `zonas`, `avisos`, `capas-de-informacion`): su «Pendiente de arquitectura» de render queda resuelto al aprobar. Vegetación dice «escenas reales solo cerca»: si se aprueba P4 (a), es un cambio de redacción en su presupuesto visual.
-- **Datos de presentación nuevos** (nombres provisionales): `instance_block_size_m`, `instance_block_rebuilds_per_frame_max`, `plant_size_steps`, `variants_per_species`, `icon_merge_px`, `world_labels_max`, `instance_level_distance_scale` (normal y degradado), umbrales de nivel en píxeles (también los de los colonos) y el catálogo de aspectos.
+- **Datos de presentación nuevos** (nombres provisionales): `instance_block_size_m` (128), `instance_block_rebuilds_per_frame_max`, `plant_size_steps`, `variants_per_species`, `icon_merge_px`, `world_labels_max`, `instance_level_distance_scale` (normal y degradado), umbrales de nivel en píxeles (también los de los colonos) y el catálogo de aspectos.
 
 ## Revisión previa (sin subagentes, por las reglas de la sesión)
 - **Godot y C#:** `MultiMesh` por bloques con rangos de visibilidad es el uso que documenta el motor para HLOD; subir búferes enteros y evitar nodos por objeto es idiomático. Riesgo que falta medir: el coste de las llamadas desde C# al subir búferes.
 - **Coherencia con la arquitectura:** respeta ADR-0010 (solo publicaciones, sin retener spans) y ADR-0011 (decisión en `Presentation`). Se cita con tres ADR en borrador (0017, 0019 y 0014): dicho en Dependencias.
 - **Revisión independiente (2026-12-06; NOT ASSESSED en cifras, CONCERNS en diseño):** corregidos I4 (ADR-0014 ya escrito; contorno de islas con la huella y no con una etiqueta que nadie publica; referencia cruzada con ADR-0019), I2 (c) (qué degradan las instancias, D12) y el hueco de los colonos (D11, con TR-render-004 propuesto). Sigue sin medir todo lo que espera a SP-8.
+- **Corrección del 2026-12-07 (SP-8 y ronda 11):** D1 con bloques de 128 m (R4) y `RenderingServer` confirmado; D2 con el LOD de malla dentro del lote; D11 medido; D12 con el objetivo en la CPU del motor. Veredicto propio: **CONCERNS** menores (capturas I7, I8 e I9 sin revisar; greybox; un solo equipo).
 - **Sincronía con las especificaciones:** NOT ASSESSED en detalle (lectura por secciones). Diferencia conocida: «escenas reales cerca» de vegetación frente a P4 (a).
 
 ## Preguntas abiertas
-Sin usuario delante: en cada una queda aplicada la recomendada (primera opción), salvo las que el usuario decidió el 2026-12-06 (P1 y dónde se deciden los colonos).
+Sin usuario delante: en cada una queda aplicada la recomendada (primera opción), salvo las que el usuario decidió el 2026-12-06 (P1 y dónde se deciden los colonos) y el 2026-12-07 (P2).
 1. **P1. Decidido por el usuario, 2026-12-06 (U7):** SP-8 antes de aprobar, y ADR-0017, 0018 y 0019 se aprueban juntos.
-2. **P2 (D1).** `[PREGUNTA: aplicada la recomendada — bloques de 64 m]` (a) 64 m; (b) 32 m, el trozo; (c) 128–256 m; (d) un lote global por aspecto.
-3. **P3 (D1).** `[PREGUNTA: aplicada la recomendada — RenderingServer directo]` (a) instancias de `RenderingServer`; (b) nodos `MultiMeshInstance3D`.
+2. **P2 (D1). Decidido por el usuario, 2026-12-07 (R4):** bloques de 128 m (CPU del motor 0,3 ms frente a 1,59 de p99 con 64 m).
+3. **P3 (D1).** `[PREGUNTA: aplicada la recomendada — RenderingServer directo]` (a) instancias de `RenderingServer` (SP-8: misma CPU al dibujar, 670 veces más rápido de crear); (b) nodos `MultiMeshInstance3D`.
 4. **P4 (D2).** `[PREGUNTA: aplicada la recomendada — sin escenas reales, todo en lotes]` (a) todo en lotes; (b) escenas reales cerca de la cámara, como apunta la especificación de vegetación.
 5. **P5 (D2).** `[PREGUNTA: aplicada la recomendada — variantes fijas con caché]` (a) pocas variantes por especie y etapa, elegidas por hash; (b) una malla generada por planta.
 6. **P6 (D2).** `[PREGUNTA: aplicada la recomendada — herbácea como tinte del terreno]` (a) tinte en el MVP; (b) briznas instanciadas cerca de la cámara desde el principio.
@@ -413,12 +430,18 @@ Sin usuario delante: en cada una queda aplicada la recomendada (primera opción)
 14. **P14 (D11). Dónde se decide: decidido por el usuario, 2026-12-06 (U8):** en este ADR, como una instancia más, con el alta de TR-render-004. `[PREGUNTA: aplicada la recomendada — animación por textura de vértices en el sombreador]` (a) lote global con animación por textura de vértices; (b) escenas con esqueleto cerca y lote de lejos; (c) impostores a toda distancia.
 15. **P15 (D11).** `[PREGUNTA: aplicada la recomendada — de lejos, punto de tamaño fijo]` (a) más allá del umbral el colono es un punto de tamaño fijo en pantalla; (b) desaparece como las plantas; (c) el punto solo con una capa o una opción activa. Es también una decisión de diseño de interfaz.
 16. **P16 (D11).** `[PREGUNTA: aplicada la recomendada — los colonos se animan también con «reducir movimiento»]` (a) se animan siempre; (b) con la opción, se desplazan sin ciclo de paso.
-17. **P17 (D12).** `[PREGUNTA: aplicada la recomendada — un único factor sobre los umbrales de nivel]` (a) factor sobre los umbrales; (b) quitar el nivel lejano; (c) reducir la densidad.
+17. **P17 (D12).** `[PREGUNTA: aplicada la recomendada — un único factor sobre los umbrales de nivel, con el objetivo en la CPU del motor]` (a) factor sobre los umbrales; (b) quitar el nivel lejano; (c) reducir la densidad.
+18. **P18. Equipo de referencia. Decidido por el usuario, 2026-12-07 (R3), provisional:** el portátil. `[PREGUNTA]` El equipo definitivo de ADR-0002 P9 sigue sin definir.
+19. `[PREGUNTA]` **P19. Revisión visual** de las capturas de SP-8: I7 (salto entre niveles), I8 (animación de los colonos), I9 (degradación). Pendiente del usuario.
 
 ## Decisión del usuario
 El ADR sigue **sin aprobar**. Decidido el 2026-12-06 (novena ronda de `production/informes/decisiones-2026-12-05.md`):
 - **U8:** el render de los colonos se decide en este ADR, como una instancia más (D11), con el alta de TR-render-004.
 - **U7:** SP-8 antes de aprobar ADR-0017, 0018 y 0019, los tres juntos.
 - **U4:** la tabla del fotograma (ADR-0017 D11) lleva una columna de tormenta con lo que degradan las instancias (D12).
+
+Decidido el 2026-12-07 (ronda 11, `production/informes/decisiones-2026-12-07.md`):
+- **R3:** equipo de referencia provisional, el portátil.
+- **R4:** `instance_block_size_m` = 128 (D1, P2); CPU del motor 0,3 ms.
 
 ## Notas posteriores
