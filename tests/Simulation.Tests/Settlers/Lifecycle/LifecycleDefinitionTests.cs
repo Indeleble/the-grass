@@ -117,6 +117,67 @@ public sealed class LifecycleDefinitionTests : IDisposable
         Assert.NotNull(Load(data, Names()));
     }
 
+    // TD-126: the bounds that close the table of mortality are of data/, not of the code.
+    [Theory]
+    [InlineData("mortality_end_min_age_years", 100)]
+    [InlineData("mortality_end_min_rate_per_year", 1)]
+    public void BaseData_MortalityEndBound_HasTheValueOfTheSpecification(string bound, int expected)
+    {
+        Assert.Equal(expected, Parameters()[bound]!.GetValue<decimal>());
+    }
+
+    [Theory]
+    [InlineData("mortality_end_min_age_years", 101)]
+    [InlineData("mortality_end_min_rate_per_year", 1.5)]
+    public void Load_MortalityEndBoundRaisedInData_RejectsTheBaseTable(string bound, double written)
+    {
+        var data = Parameters();
+        data[bound] = written;
+
+        AssertRejected(data, Names(), "mortality_by_age");
+    }
+
+    [Theory]
+    [InlineData("mortality_end_min_age_years", "age_years", 90)]
+    [InlineData("mortality_end_min_rate_per_year", "rate_per_year", 0.5)]
+    public void Load_MortalityEndBoundLoweredInData_AcceptsATableThatEndsThere(string bound, string key, double written)
+    {
+        var data = Parameters();
+        data[bound] = written;
+        data["mortality_by_age"]![10]![key] = written;
+
+        Assert.NotNull(Load(data, Names()));
+    }
+
+    // A bound of 0 would let a life without end through; above the range of the table, nothing could meet it.
+    [Theory]
+    [InlineData("mortality_end_min_age_years", 0)]
+    [InlineData("mortality_end_min_age_years", 151)]
+    [InlineData("mortality_end_min_rate_per_year", 0)]
+    [InlineData("mortality_end_min_rate_per_year", 6)]
+    public void Load_MortalityEndBoundOutOfItsRange_IsRejectedByName(string bound, int written)
+    {
+        var data = Parameters();
+        data[bound] = written;
+
+        AssertRejected(data, Names(), bound);
+    }
+
+    [Theory]
+    [InlineData("mortality_end_min_age_years")]
+    [InlineData("mortality_end_min_rate_per_year")]
+    public void Load_WithoutAMortalityEndBound_IsRejectedByName(string bound)
+    {
+        var data = Parameters();
+        data.Remove(bound);
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(data, Names()));
+
+        Assert.Contains(
+            failure.Errors,
+            error => error.Key.Contains(bound, StringComparison.Ordinal) || error.Reason.Contains(bound, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Load_UnknownFuneraryTree_IsRejectedByName()
     {
