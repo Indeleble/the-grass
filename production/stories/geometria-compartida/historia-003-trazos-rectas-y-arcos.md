@@ -68,6 +68,11 @@ El único que pasa es `TheDefaultPrimitive_IsALine`: `default` de un struct no e
 - `ArcRadius.IsAtLeast` compara en `Int128` (el ADR dice `long`): exacto para cualquier entero de entrada. No comprueba el límite de media cuerda ni el signo de `minRadiusMm` (llega de `data/`).
 - `StrokePoint` vive en `Stroke.cs`, con ancla `None` y sin altura por defecto.
 
+## Revisión de código
+Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: Stroke.cs, Anchor.cs, Primitive.cs, ArcRadius.cs, StrokeTests.cs
+1. `Stroke` comprueba la media cuerda llamando a `ArcSampling.ChordCount` por su excepción; convendría un predicado con nombre en `ArcSampling`, usado por ambos — Consecuencia: al depurar un trazo rechazado, el error dice `sagittaMm` y no qué primitiva falla, y se calculan de más las mitades de cada arco (coste sin medir) — Propuesta: deuda (disparador: la próxima historia que toque `ArcSampling.cs`)
+2. El glosario de identificadores no recoge trazo (`stroke`), ancla (`anchor`), flecha (`sagitta`) ni tramo (`segment`), y ADR-0026 pide añadir lo que falte; no se añadió por estar fuera de los reclamos — Consecuencia: otra historia puede nombrar «tramo» de otra forma — Propuesta: arreglar ahora (lo escribe la sesión principal al integrar)
+
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-001-puntos-en-milimetros-y-redondeo.md
 - Desbloquea: historias 004, 005, 006, 013
