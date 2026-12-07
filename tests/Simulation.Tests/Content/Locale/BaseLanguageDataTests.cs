@@ -11,12 +11,12 @@ using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content.Locale;
 
-/// <summary>The real language files of the base game and the schema of the text parameters (story 011).</summary>
+/// <summary>The real language files of the base game and its text parameters (story 011).</summary>
 public sealed class BaseLanguageDataTests : IDisposable
 {
     private const string Origin = ContentLoader.BaseOrigin;
     private const string Margin = "text_growth_margin_pct";
-    private const string DataPath = "game/text/text.jsonc";
+    private const string DataPath = TextBinding.DataPath;
     private const string SchemaPath = "game/text/text.schema.json";
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-text-");
@@ -90,6 +90,43 @@ public sealed class BaseLanguageDataTests : IDisposable
         Assert.Equal((DataPath, Margin), (error.File, error.Key));
     }
 
+    [Fact]
+    public void TextBinding_Names_AreTheEnglishOnes()
+    {
+        Assert.Equal("text", TextBinding.Name);
+        Assert.Equal("game/text/text.jsonc", TextBinding.DataPath);
+    }
+
+    // The initial value of the specification, read from the real data/ of the base game.
+    [Fact]
+    public void BaseData_TextGrowthMargin_IsTheInitialOne()
+    {
+        var content = DataFolderTests.LoadBaseGame();
+
+        Assert.Equal(40, ParametersOf(content).GrowthMarginPct);
+    }
+
+    // An integer may be written as '40.0' and the schema accepts it.
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("40.0", 40)]
+    [InlineData("200", 200)]
+    public void TextBinding_WrittenMargin_IsTyped(string written, int expected)
+    {
+        var content = LoadMargin(written);
+
+        Assert.Equal(expected, ParametersOf(content).GrowthMarginPct);
+    }
+
+    // ADR-0007 point 11: presentation data takes part in the content hash.
+    [Fact]
+    public void TextBinding_ChangedMargin_GivesAnotherContentHash()
+    {
+        var before = LoadMargin("40").Hash;
+
+        Assert.NotEqual(before, LoadMargin("41").Hash);
+    }
+
     // The margin is data: a guard so that no code writes its initial value down.
     [Fact]
     public void PresentationText_Code_DoesNotContainTheInitialMargin()
@@ -132,17 +169,14 @@ public sealed class BaseLanguageDataTests : IDisposable
               "{{Margin}}": {{written}}
             }
             """);
-        var binding = ParameterBinding.Of("text", DataPath, new SchemaMigrations(1), (_, _) => new Unread());
-        return new ContentLoader(_folder.FullName, [], [], parameters: [binding]).Load();
+        return new ContentLoader(_folder.FullName, [], [], parameters: [TextBinding.Parameters]).Load();
+    }
+
+    private static TextParameters ParametersOf(ContentSet content)
+    {
+        var table = Assert.IsAssignableFrom<IContentTable<TextParameters>>(content.Tables[TextBinding.Name]);
+        return table.Get(table.IdOf(TextBinding.Name));
     }
 
     private string PathOf(string relative) => Path.Combine(_folder.FullName, relative);
-
-    // Only the schema is under test: no code of the game types these parameters yet.
-    private sealed record Unread : IContentRecord
-    {
-        public void WriteCanonical(ContentHashWriter writer)
-        {
-        }
-    }
 }
