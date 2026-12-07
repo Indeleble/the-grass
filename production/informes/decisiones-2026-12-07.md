@@ -19,4 +19,8 @@ Fuentes: `docs/30-investigacion/spike-rutas-b.md` y `spike-render.md`. Los ADR 0
 | R7 | Tonemap (ADR-0019 D7) | **Marcas dibujadas después del procesado** | Se puede usar filmic o ACES en el mundo; las marcas van sin tonemap. |
 | R8 | Hilos de fondo para campos (ADR-0014) | **2 hilos, `flow_field_delay_steps` = 270** | Medido sin esperas con 180 pasos; 270 deja margen. |
 
-Pendiente de decisión: revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
+| R10 | Modelo de GPU mínima (ADR-0017 P13) | **Confirmada la propuesta** | Mínima del nivel de una GTX 1660 (≈ 0,45× la 4070 Laptop) con ≥ 30 fps en todo; recomendada RTX 3060 / RX 6600; 60 fps en la referencia. Estimación por proporción publicada, sin medir. |
+| R11 | Reparto de los 4 ms (ADR-0002 P9) | **Fijado como provisional** | Rutas 3 + índices 0,5 + resto 0,5, a medir con la primera historia de rutas; si el criterio 4 falla con R1 aplicado, se reabre. |
+| R12 | Mediana del exceso de ruta (D6) | **≤ 5 %** | Se conserva el criterio de ADR-0014; el 1,4 % era una medida con el modelo exacto descartado. El máximo sigue en 25 % (R2). |
+
+Pendiente de decisión (ya sin R10 a R12): revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
