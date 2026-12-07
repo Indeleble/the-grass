@@ -25,22 +25,20 @@ public readonly record struct LanguageCode
             ?? throw new ArgumentException($"'{value}' is not a valid language code.", nameof(value));
     }
 
-    private LanguageCode(string normalised, bool _) => _value = normalised;
-
     public string Value => _value ?? throw new InvalidOperationException("The default LanguageCode is not a language.");
 
     public static bool TryCreate(string? value, out LanguageCode code)
     {
-        var normalised = value is null ? null : Normalise(value);
-        code = normalised is null ? default : new LanguageCode(normalised, true);
-        return normalised is not null;
+        var valid = value is not null && Normalise(value) is not null;
+        code = valid ? new LanguageCode(value!) : default;
+        return valid;
     }
 
     /// <summary>The code without its last subtag: the region goes before the script, the script before the language.</summary>
     public bool TryGetParent(out LanguageCode parent)
     {
         var cut = Value.LastIndexOf(Separator);
-        parent = cut < 0 ? default : new LanguageCode(Value[..cut], true);
+        parent = cut < 0 ? default : new LanguageCode(Value[..cut]);
         return cut >= 0;
     }
 
