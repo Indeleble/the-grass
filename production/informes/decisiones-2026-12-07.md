@@ -1,0 +1,21 @@
+---
+titulo: Decisiones del 2026-12-07 tras SP-6b y SP-8
+estado: borrador
+fecha: 2026-12-07
+---
+# Decisiones del usuario tras SP-6b y SP-8 (ronda 11)
+
+Fuentes: `docs/30-investigacion/spike-rutas-b.md` y `spike-render.md`. Los ADR 0014, 0015, 0017, 0018, 0019 y 0028 siguen en borrador: estas decisiones se aplican en ellos al corregirlos, antes de aprobarlos.
+
+| # | Decisión | Elegido | Efecto |
+|---|---|---|---|
+| R1 | Salidas al pico de rutas (ADR-0014 pregunta 9) | **Solo desfase por colono** en turno y ocio | Insuficiente según la ficha: «hace falta al menos una más» (campo local de la casa para el paseo, búsquedas reanudables o menos peticiones de coste). Queda abierta una segunda salida; sin ella ningún reparto de 4 ms cumple. |
+| R2 | Pasillo mejorado (D6) | Tolerancia máxima **25 %** | Se fija como criterio; mediana ≤ 1,4 %. Sin HPA* por sentido. |
+| R3 | Equipo de referencia | **El portátil, provisional** | Presupuestos con las cifras del portátil, marcadas provisionales, hasta tener otro equipo. ADR-0002 P9 sigue sin equipo definitivo. |
+| R4 | Bloque de plantas (ADR-0018 D1) | **128 m** | `instance_block_size_m` = 128; CPU del motor 0,3 ms. |
+| R5 | Escalón de degradación del terreno (ADR-0017 P15) | **Se conserva** | Ahorra ≤ 0,27 ms; se mantiene por si pesa más en una GPU modesta. (La recomendada era quitarlo.) |
+| R6 | GPU mínima (ADR-0017 P13) | **Fijar y aceptar 30 fps** como mínimo | Opción (c): GPU mínima menor que la estimada (≥ 0,75× la 4070 Laptop) con 30 fps aceptables. Falta fijar el modelo concreto y los fps objetivo por escalón al corregir ADR-0017. |
+| R7 | Tonemap (ADR-0019 D7) | **Marcas dibujadas después del procesado** | Se puede usar filmic o ACES en el mundo; las marcas van sin tonemap. |
+| R8 | Hilos de fondo para campos (ADR-0014) | **2 hilos, `flow_field_delay_steps` = 270** | Medido sin esperas con 180 pasos; 270 deja margen. |
+
+Pendiente de decisión: la segunda salida de R1; revisión visual de capturas T3, I7, I8, L3, L5 y L6; pasos de frontera (cambio diario ≤ 25 ms, crecida ≤ 200 ms) y reparto de los 4 ms.
