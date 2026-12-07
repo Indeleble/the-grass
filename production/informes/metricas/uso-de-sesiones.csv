@@ -47,3 +47,5 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-07 08:58,dev-textos-011b,sonnet,62,44,96899,1713689,19304,0.7521,306,0
 2026-12-07 09:07,admin-propagar-r1,sonnet,143,56,319839,5499045,54807,2.3774,343,0
 2026-12-07 09:18,admin-aprobar-adr,sonnet,427,98,505474,7786638,105826,4.0319,672,0
+2026-12-07 09:36,historias-post-adr,sonnet,87,36,278666,3017079,53834,1.9548,331,0
+2026-12-07 09:36,admin-indexar-propagaciones,sonnet,137,62,214527,4178621,47009,1.7462,333,0
