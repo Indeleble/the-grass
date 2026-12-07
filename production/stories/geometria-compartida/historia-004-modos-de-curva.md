@@ -1,13 +1,13 @@
 # Historia 004: Curva tangente, curva de tres puntos y apertura al radio mínimo
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-004-modos-de-curva
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-004
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), regla 2
@@ -49,7 +49,11 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Geometry.CurveModesTests"` con solo las firmas:
+```
+Con error! - Con error: 37, Superado: 0, Omitido: 0, Total: 37
+37 System.NotImplementedException: Tangent.Along (19), CurveModes.ThreePoints (14), Tangent.AtEndOf (4)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
