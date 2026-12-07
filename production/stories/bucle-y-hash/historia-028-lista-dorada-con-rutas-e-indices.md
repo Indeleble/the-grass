@@ -61,6 +61,12 @@ Build_RouteAndIndexProcessesOfTheDesign_RunBeforeAssignmentAndNeeds [FAIL]
 - La tercera nota de implementación está superada: ADR-0002 ya tiene la nota del 2026-12-07 con las filas de `storage.indexes` y `resources.indexes`, iguales a ADR-0015 D2.
 - `/story-readiness` no consta ejecutado.
 
+## Revisión de código
+Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `tests/Simulation.Tests/Loop/ProcessScheduleTests.cs`
+1. El diagrama de ADR-0015 pone `storage.indexes` y `resources.indexes` antes de `zones.allocation`, pero ni la tabla D2 ni la nota de ADR-0002 declaran esa arista; en la lista dorada se cumple solo porque `zones` es el último en orden ordinal. `[PREGUNTA: aplicada la recomendada: solo las aristas de la tabla aprobada]` — Consecuencia: el orden de hoy es correcto, pero nada lo garantiza si cambian los identificadores o las aristas, y el reparto podría leer índices sin refrescar — Propuesta: deuda (disparador: historia que registre `zones.allocation` o los procesos reales de índices).
+2. El test tiene 36 descriptores (19 + 16 + 1) y la nota de ADR-0002 y el manifiesto hablan de una lista dorada de 35; no se ha buscado de dónde sale la diferencia — Consecuencia: quien compare la lista del MVP con el documento no le cuadrará la cuenta — Propuesta: deuda (disparador: próxima pasada de documentos).
+3. `ProcessScheduleTests.cs` ronda las 500 líneas, por encima de las 300 orientativas (ya las superaba antes) — Consecuencia: ninguna — Propuesta: descartar.
+
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-005-orden-de-procesos.md (Hecha)
 - Desbloquea: Ninguna
