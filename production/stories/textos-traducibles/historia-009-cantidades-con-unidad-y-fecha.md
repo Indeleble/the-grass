@@ -1,7 +1,7 @@
 # Historia 009: Cantidades con unidad y fecha del mundo
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -76,7 +76,27 @@ Commits: test `68983f2` → feat `dc23225` → refactor `2635997`.
 - Desbloquea: 012, 015
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia la simulación ni `data/`.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: nada visible todavía.)
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `QuantityFormatter.cs`, `WorldDate.cs`, `WorldDateFormatter.cs` y sus dos archivos de test
+Comprobaciones automáticas OK · ADR-0027 COMPLIANT · Arquitectura CLEAN · TDD OK · Godot N/A. Hecha por la propia sesión, sin revisor aparte (sin subagentes).
+1. `WorldDateFormatter.cs` repite la marca `⟦clave⟧` de `TextCatalogue` y lleva su propia lista de diagnósticos (`TextCatalogue.cs` quedaba fuera de las rutas reclamadas) — Consecuencia: quien lea solo `TextCatalogue.Diagnostics` no ve las horas fuera de rango — Propuesta: deuda (disparador: primera historia que lea los diagnósticos desde `Game` o que cambie `TextCatalogue`).
+2. `QuantityFormatter` recibe los metadatos de idioma aparte del catálogo y crea sus culturas — Consecuencia: si las dos listas no coinciden (por ejemplo, un pseudoidioma añadido solo al catálogo), `Format` lanza `KeyNotFoundException` — Propuesta: deuda (disparador: enlace en `Game` del catálogo y los formateadores, o integración de textos 010).
+3. En `FormatCounted`, las cifras que se ven las pone `{count, number}` del patrón, no `decimals`, que solo redondea; solo probado con 0 decimales y con 3.45 a 1 — Consecuencia: una pantalla que pida «3.0 piezas» puede ver «3 piezas» — Propuesta: deuda (disparador: primera unidad contada con decimales).
+4. `WorldDate` tiene 5 parámetros (umbral orientativo: 4) — Consecuencia: ninguna; la firma la fija el criterio — Propuesta: descartar.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Evidencias**: `tests/Presentation.Tests/Text/QuantityFormatterTests.cs` (CA-19, unidad no SI, `Quantity`) y `WorldDateFormatterTests.cs` (CA-18, CA-34, fuera de rango, `WorldDate`)
+**Desviaciones** (ADVISORY):
+- Cierre sin `/soak-test`: no existe SimCli; además la historia no toca `src/Simulation` ni `data/`.
+- Manifiesto: la historia cita 2026-12-06c y el vigente es 2026-12-06d; las reglas de textos de `TheGrass.Presentation` se contrastaron con el vigente.
+- El «`.po` de prueba propio» son entradas `TextEntry` en memoria dentro de los tests, no un archivo.
+- Las claves `ui.calendar.*` y `seasons.<id>.name` y la lista de símbolos admitidos aún no existen en `data/`: las escriben sus historias de contenido.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las seis de «Decisiones propias» · se quedan [PREGUNTA: aplicada la recomendada — sin usuario delante], 2026-12-07.
