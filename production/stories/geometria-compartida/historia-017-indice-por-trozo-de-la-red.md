@@ -1,11 +1,11 @@
 # Historia 017: Índice por trozo de la red y candidatos para el punto del eje
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/geometria-compartida-017-indice-por-trozo-de-la-red
+> **Rama**: sesion/dev-geometria-017
 > **Versión del manifiesto**: 2026-12-07f
 > **Última actualización**: 2026-12-07
 
@@ -38,7 +38,7 @@
 
 ## Archivos
 - src/Simulation/Geometry/NetworkChunkIndex.cs
-- tests/Simulation.Tests/Geometria/NetworkChunkIndexTests.cs
+- tests/Simulation.Tests/Geometry/NetworkChunkIndexTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -46,6 +46,13 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+```
+dotnet test TheGrass.sln --filter "FullyQualifiedName~NetworkChunkIndexTests"
+Con error ...NetworkChunkIndexTests.RandomSampledAxes_AreInEveryChunkTheyTouchAndInNoOther
+Con error ...NetworkChunkIndexTests.NearestWithTheIndex_IsTheNearestOfTheWholeNetwork
+   System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error: 27, Superado: 0, Omitido: 0, Total: 27
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
