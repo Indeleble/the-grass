@@ -45,3 +45,4 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-07 08:52,dev-textos-009,sonnet,76,36,130826,1520862,33349,1.0090,419,0
 2026-12-07 08:52,dev-textos-014,sonnet,66,36,124672,1461911,30229,0.9472,444,0
 2026-12-07 08:58,dev-textos-011b,sonnet,62,44,96899,1713689,19304,0.7521,306,0
+2026-12-07 09:07,admin-propagar-r1,sonnet,143,56,319839,5499045,54807,2.3774,343,0

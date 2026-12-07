@@ -17,6 +17,8 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 - Spike del motor para ADR-0027: CONCLUYENTE, todo PASS en el editor y en el exportado (`docs/30-investigacion/spike-traduccion-motor.md`); pendiente la nota posterior en ADR-0027 (admin).
 - Sesiones vivas y reclamos: `powershell -NoProfile -File "C:\GameDev\The Grass\tools\reclamos.ps1" -Accion listar`.
 
+- SP-6b (rutas) y SP-8 (render y luz) hechos, resultado parcial, medidos en el portátil (referencia provisional). ADR 0014, 0015, 0017, 0018, 0019 y 0028 corregidos con la ronda 11 (`production/informes/decisiones-2026-12-07.md`); siguen en borrador. R1 propagado a colonos/trabajo, ocio, transporte y logística.
+
 ## Decisiones recientes (todas en `production/informes/decisiones-2026-12-05.md`)
 - Idioma: técnico solo en inglés británico; juego traducible (PO + ICU, `data/locale/<lang>/`), inglés y español.
 - Colonos con sexo y orientación (cambio aplicado en `colonos/ciclo-de-vida`, `partida/inicio-y-fin` y el panel del colono).
