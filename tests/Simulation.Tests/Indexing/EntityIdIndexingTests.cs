@@ -46,6 +46,19 @@ public sealed class EntityIdIndexingTests
         Assert.Equal(expected, int.Sign(comparison));
     }
 
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 2)]
+    [InlineData(3, 2)]
+    public void The_comparison_operators_of_settler_ids_agree_with_their_values(long left, long right)
+    {
+        var (first, second) = (new SettlerId(left), new SettlerId(right));
+
+        Assert.Equal(
+            (left < right, left <= right, left > right, left >= right),
+            (first < second, first <= second, first > second, first >= second));
+    }
+
     // Compiles only while every entity id can be the id of an index (TD-137).
     private static ChunkIndex<TId> IndexOfAnyEntity<TId>()
         where TId : unmanaged, IEntityId<TId> => new(chunksX: 1, chunksZ: 1, chunkSideMm: 1);
