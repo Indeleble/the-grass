@@ -1,13 +1,13 @@
 # Historia 028: Lista dorada de procesos con rutas e índices
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/bucle-y-hash-028-lista-dorada-con-rutas-e-indices
-> **Versión del manifiesto**: 2026-12-07
-> **Última actualización**: —
+> **Rama**: sesion/dev-bucle-028
+> **Versión del manifiesto**: 2026-12-07e
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), orden de los procesos
@@ -43,7 +43,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en verde, con el fallo inicial de la lista nueva.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): lista dorada nueva de 19 procesos, sin los cuatro descriptores.
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~ProcessScheduleTests"` → Con error: 2, Superado: 41, Total: 43.
+```
+Build_FakeProcessesWithTheEdgesOfTheDesign_MatchTheGoldenListInAnyRegistrationOrder [FAIL]
+  Assert.Equal() Failure: Collections differ at index 0
+  Expected: "water.inputs"   Actual: "logistics.posts"
+Build_RouteAndIndexProcessesOfTheDesign_RunBeforeAssignmentAndNeeds [FAIL]
+  Assert.Contains() Failure: Item not found in collection
+  Not found: "roads.route_grid"
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
