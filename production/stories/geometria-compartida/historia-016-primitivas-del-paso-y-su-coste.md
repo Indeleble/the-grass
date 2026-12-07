@@ -1,7 +1,7 @@
 # Historia 016: Primitivas del paso y su coste en milisegundos
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -89,7 +89,17 @@ Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StepGeome
 - Desbloquea: rejilla de rutas (épica de rutas, sin crear)
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: nada visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 5 de 5 (ninguno aplazado) · **Desviaciones**: soak aplazado porque no existe SimCli (decisión del usuario, 2026-12-07); las demás, en «Desviaciones» · **Evidencias**: `StepGeometryTests`, `StepCostTests`; 3044 tests de Simulation y 442 de Presentation, build sin avisos y formato correcto; sin soak ni capturas
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (las cinco, en deuda: TD-138 a TD-142) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Los 8 pasos van en orden de índice de celda: NO, N, NE, O, E, SO, S, SE (`StepGeometry.cs`) · se queda, 2026-12-07
+- Un empate de 0,5 ms redondea hacia arriba (`StepCost.cs`) · se queda, 2026-12-07
+- El coste recibe el sentido del paso, no una longitud (`StepCost.cs`) · se queda, 2026-12-07
+- 2000 y 2828 mm son constantes de `StepGeometry`, justificadas en comentario como valor técnico interno, hasta que la rejilla fije el lado de celda (TD-142) · se queda, 2026-12-07
