@@ -1,13 +1,13 @@
 # Historia 016: Primitivas del paso y su coste en milisegundos
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-016-primitivas-del-paso-y-su-coste
-> **Versión del manifiesto**: 2026-12-07
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-016
+> **Versión del manifiesto**: 2026-12-07e
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), regla 8 y F1
@@ -44,7 +44,7 @@
 - src/Simulation/Geometry/StepGeometry.cs
 - src/Simulation/Routing/ToblerTable.cs
 - src/Simulation/Routing/StepCost.cs
-- tests/Simulation.Tests/Geometria/StepGeometryTests.cs
+- tests/Simulation.Tests/Geometry/StepGeometryTests.cs
 - tests/Simulation.Tests/Routing/StepCostTests.cs
 
 ## Casos de prueba
@@ -52,7 +52,15 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~StepGeometryTests|FullyQualifiedName~StepCostTests"` con solo firmas:
+```
+StepGeometryTests.WithoutWalls_EveryStepIsOpen [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.
+StepCostTests.SlopeOutsideTheTable_Throws(slopePermille: 1001) [FAIL]
+  Expected: typeof(System.ArgumentOutOfRangeException)  Actual: typeof(System.NotImplementedException)
+StepCostTests.NonPositiveBaseSpeed_Throws(baseSpeed: 0) [FAIL]  (el constructor vacío no lanza)
+Con error! - Con error: 67, Superado: 0, Omitido: 0, Total: 67 - TheGrass.Simulation.Tests.dll
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
