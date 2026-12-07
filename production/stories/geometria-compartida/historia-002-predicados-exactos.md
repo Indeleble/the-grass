@@ -1,13 +1,13 @@
 # Historia 002: Predicados enteros exactos
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-002-predicados-exactos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-002
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (estado: aprobado), «Geometría de uniones robusta»
@@ -41,14 +41,17 @@
 ## Archivos
 - src/Simulation/Geometry/Predicates.cs
 - src/Simulation/Geometry/IntegerAngle.cs
-- tests/Simulation.Tests/Geometria/PredicatesTests.cs
+- tests/Simulation.Tests/Geometry/PredicatesTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~Geometry.PredicatesTests"`, con solo las firmas:
+`Con error: 60, Superado: 0, Total: 60`. Motivo en todos: `System.NotImplementedException` en `Predicates` o `IntegerAngle` (en los `Assert.Throws`, «Actual: typeof(System.NotImplementedException)»).
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
