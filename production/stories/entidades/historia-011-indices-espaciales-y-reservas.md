@@ -33,12 +33,12 @@
 
 ## Notas de implementación
 - Nombres de partida, de «Interfaces» de ADR-0015: `ChunkIndex<TId>`, `NearestSearch` con `ICandidateFilter<TId>`, `KeyedIndex<TKey, TId>` con `IKeySource<TKey, TId>`, `StepScratch<T>`.
-- El índice no conoce las tablas ni la rejilla: quien posee la posición llama a `Add`, `Remove` y `Move` (ADR-0015 D1); el número de trozos y su lado en mm llegan al construirlo. `[PREGUNTA: aplicada la recomendada: sin esperar a la épica de la rejilla; el lado del trozo lo pasa quien construye el índice]`
+- El índice no conoce las tablas ni la rejilla: quien posee la posición llama a `Add`, `Remove` y `Move` (ADR-0015 D1); el número de trozos y su lado en mm llegan al construirlo. Decidido (2026-12-07): sin esperar a la épica de la rejilla; el lado del trozo lo pasa quien construye el índice.
 - La búsqueda recibe la posición de cada candidato por el filtro, en `Mm2`; termina solo cuando ningún trozo sin visitar puede mejorar al mejor.
 - Contadores por trozo y zona, «pista de anillo vacío» y búsqueda sobre celdas: con su primer consumidor.
 - Carpetas nuevas `src/Simulation/Indexing/` y `tests/Simulation.Tests/Indexing/` (el espacio de nombres lo fija ADR-0015): piden permiso del usuario.
-- `[PREGUNTA: aplicada la recomendada: las reservas (D3) se separan en la historia 017; esta se queda con D1, D2 y D9 y conserva su nombre de archivo]`
-- `[PREGUNTA: aplicada la recomendada: los tipos de excepción de CA-E011-1 y 4, que ADR-0015 no fija]`
+- Decidido (2026-12-07): las reservas (D3) se separan en la historia 017; esta se queda con D1, D2 y D9 y conserva su nombre de archivo.
+- Decidido (2026-12-07): los tipos de excepción de CA-E011-1 y 4, que ADR-0015 no fija, son los implementados.
 
 ## Fuera de alcance
 - Tablas de reservas (historia 017).
