@@ -1,5 +1,5 @@
 # Épica: Textos traducibles (idioma y textos)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (8 hechas, 12 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (11 hechas, 9 listas, 2 bloqueadas; la 011 en curso) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada; `pruebas.md`: CA-01 a CA-34) · **Módulo**: textos (`TheGrass.Content` · `TheGrass.Presentation` · `TheGrass.Game`)
 
 ## Visión general
@@ -49,12 +49,12 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 006 | [Catálogo: respaldo por clave y `⟦clave⟧`](../stories/textos-traducibles/historia-006-catalogo-con-respaldo-por-clave.md) | Lógica | Hecha | 0027 |
 | 007 | [Cultura explícita y composición con parámetros](../stories/textos-traducibles/historia-007-cultura-explicita-y-composicion.md) | Lógica | Hecha | 0027 |
 | 008 | [Concordancia: contenido, colonos y grupos](../stories/textos-traducibles/historia-008-concordancia-contenido-colonos-grupos.md) | Lógica | Hecha | 0027 |
-| 009 | [Cantidades con unidad y fecha del mundo](../stories/textos-traducibles/historia-009-cantidades-con-unidad-y-fecha.md) | Lógica | Lista | 0027 |
-| 010 | [Pseudoidioma](../stories/textos-traducibles/historia-010-pseudoidioma.md) | Lógica | Lista | 0027 |
-| 011 | [`language.po` de `en` y `es` y margen de crecimiento](../stories/textos-traducibles/historia-011-language-po-y-margen-de-crecimiento.md) | Datos | Lista | 0027, 0007 |
+| 009 | [Cantidades con unidad y fecha del mundo](../stories/textos-traducibles/historia-009-cantidades-con-unidad-y-fecha.md) | Lógica | Hecha | 0027 |
+| 010 | [Pseudoidioma](../stories/textos-traducibles/historia-010-pseudoidioma.md) | Lógica | Hecha | 0027 |
+| 011 | [`language.po` de `en` y `es` y margen de crecimiento](../stories/textos-traducibles/historia-011-language-po-y-margen-de-crecimiento.md) | Datos | En curso (falta el binding de `text.jsonc`) | 0027, 0007 |
 | 012 | [Cobertura de `es`, ortografía y claves sin orientación](../stories/textos-traducibles/historia-012-cobertura-y-estilo-de-textos.md) | Datos | Lista | 0027 |
 | 013 | [Sin literales en escenas ni en código](../stories/textos-traducibles/historia-013-sin-literales.md) | Lógica | Lista | 0027 |
-| 014 | [Elección de idioma: defecto, guardado ausente y Restablecer](../stories/textos-traducibles/historia-014-eleccion-de-idioma.md) | Lógica | Lista | 0027 |
+| 014 | [Elección de idioma: defecto, guardado ausente y Restablecer](../stories/textos-traducibles/historia-014-eleccion-de-idioma.md) | Lógica | Hecha | 0027 |
 | 015 | [Cambio de idioma sin tocar la simulación](../stories/textos-traducibles/historia-015-cambio-de-idioma-sin-tocar-la-simulacion.md) | Integración | Lista | 0027, 0022 |
 | 016 | [Advertencias de textos por mod y recorrido con mods](../stories/textos-traducibles/historia-016-advertencias-de-textos-por-mod.md) | Integración | Lista | 0027, 0021 |
 | 017 | [`Game`: lectura de carpetas y arranque de textos](../stories/textos-traducibles/historia-017-game-arranque-de-textos.md) | Integración | Lista | 0027, 0011 |
