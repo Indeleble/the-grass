@@ -17,13 +17,13 @@ relacionados:
   - docs/40-decisiones/adr-0011-presentacion-sin-godot.md
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
-  - docs/40-decisiones/adr-0014-rutas-y-campos-de-flujo.md
-  - docs/40-decisiones/adr-0015-indices-y-asignacion.md
+  - docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md
+  - docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md
   - docs/40-decisiones/adr-0016-geometria-compartida.md
-  - docs/40-decisiones/adr-0017-terreno-visible.md
-  - docs/40-decisiones/adr-0018-instancias.md
-  - docs/40-decisiones/adr-0019-luz-clima-visual-y-degradacion.md
-  - docs/40-decisiones/adr-0028-consulta-de-coste-y-llegada.md
+  - docs/40-decisiones/adr-0017-render-del-terreno.md
+  - docs/40-decisiones/adr-0018-render-de-instancias.md
+  - docs/40-decisiones/adr-0019-luz-sombras-y-entorno.md
+  - docs/40-decisiones/adr-0028-asignacion-con-rutas.md
   - docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md
   - docs/40-decisiones/adr-0021-modapi-y-mods.md
   - docs/40-decisiones/adr-0022-avisos.md
