@@ -1,5 +1,5 @@
 # Épica: Comandos
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (1 hecha, 14 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (2 hechas, 13 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (órdenes y repetición) y requisitos de comando de las especificaciones aprobadas · **Módulo**: comandos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -37,7 +37,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Tipos de comando, registro y forma](../stories/comandos/historia-001-tipos-de-comando-y-forma.md) · M | Lógica | Hecha | 0003, 0007 |
-| 002 | [`CommandKey`: orden total](../stories/comandos/historia-002-clave-de-orden.md) · S | Lógica | Lista | 0003 |
+| 002 | [`CommandKey`: orden total](../stories/comandos/historia-002-clave-de-orden.md) · S | Lógica | Hecha | 0003 |
 | 003 | [Cola y emisores](../stories/comandos/historia-003-cola-y-emisores.md) · M | Lógica | Lista | 0003 |
 | 004 | [Resultados, rechazos y diagnóstico](../stories/comandos/historia-004-resultados-y-rechazos.md) · S | Lógica | Lista | 0003 |
 | 005 | [Atomicidad entre dueños](../stories/comandos/historia-005-atomicidad-entre-duenos.md) · S | Lógica | Lista | 0003 |
