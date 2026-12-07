@@ -1,13 +1,13 @@
 # Historia 007: Existencias libres, reservadas, comprometidas y reservables (F3)
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — recursos 005 (sitios y lotes) no está hecha; a su vez espera guardado-y-carga 001 y 002 (`ISavableState`)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/recursos-y-materiales-007-existencias-f3
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), regla 7 y F3
@@ -42,13 +42,13 @@
 - src/Simulation/Resources/Stock.cs
 - src/Simulation/Resources/StockQueries.cs
 - src/Simulation/Resources/ResourceState.cs
-- tests/Simulation.Tests/Recursos/StockTests.cs
+- tests/Simulation.Tests/Resources/StockTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Recursos/`, escrito antes que la implementación y en verde.
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Resources/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 

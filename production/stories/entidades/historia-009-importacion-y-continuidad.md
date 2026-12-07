@@ -1,13 +1,13 @@
 # Historia 009: Importar una tabla y seguir como si nada
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — no existen `ICanonicalReader` (comandos 013) ni `ISavableState` (guardado-y-carga 002)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/entidades-009-importacion-y-continuidad
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), carga; criterios de ADR-0006
@@ -55,6 +55,7 @@ N/A — implementar contra los criterios de aceptación
 ## Dependencias
 - Depende de: production/stories/entidades/historia-006-indices-derivados.md; historia-008-exportacion-canonica.md; production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md
 - Desbloquea: historia 010 de esta épica
+- **Bloqueo (2026-12-07, /dev-story, fase 2):** de las cuatro dependencias, 006 y 008 están `Hecha`; comandos 013 y guardado-y-carga 002 no, y sus tipos no están en `src/`. Cadena que falta, en orden: comandos 008 y 009 → comandos 013 → guardado-y-carga 001 → guardado-y-carga 002 → esta. guardado-y-carga 002 pide además permiso para crear `src/Simulation/Saving/` (su historia lo da por no concedido). No se escribe un lector propio: está fuera del alcance y el de la 013 es el único.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
