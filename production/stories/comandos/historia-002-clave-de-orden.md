@@ -1,13 +1,13 @@
 # Historia 002: `CommandKey`: el orden total de aplicación
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-002-clave-de-orden
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-comandos-002
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 10 (orden total por origen, no por llegada)
@@ -48,7 +48,13 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~Commands.CommandKeyTests|FullyQualifiedName~Commands.EmitterTableTests"` con solo las firmas:
+```
+Con error! - Con error: 28, Superado: 0, Omitido: 0, Total: 28 - TheGrass.Simulation.Tests.dll
+CommandKeyTests.Default_IsTheFirstKeyPossible: System.NotImplementedException (CommandKey.CompareTo)
+EmitterTableTests.Indices_OneModMore_LeaveTheSystemsAsTheyWere: System.NotImplementedException (EmitterTable..ctor)
+EmitterTableTests.Create_EmptyModId_Fails: Expected System.ArgumentException, Actual System.NotImplementedException
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
