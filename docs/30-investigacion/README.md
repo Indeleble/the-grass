@@ -30,6 +30,7 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Spike — guardado (SP-9)](spike-guardado.md) | borrador | 2026-12-01 | — |
 | [Spike — rutas a escala (SP-6)](spike-rutas.md) | borrador | 2026-12-03 | 4 |
 | [Spike — Rutas a escala, segunda iteración (SP-6b)](spike-rutas-b.md) | borrador | 2026-12-06 | 8 |
+| [Spike — Campo local de la casa a escala (SP-6c)](spike-rutas-c.md) | borrador | 2026-12-07 | 8 |
 | [Spike — Render del terreno, instancias, luz y sombras (SP-8)](spike-render.md) | borrador | 2026-12-06 | 6 |
 | [Spike — canales de cara en la esquina (S-7)](spike-esquina-canales.md) | borrador | 2026-12-03 | 2 |
 | [Spike — coste de los canales de cara (S-7b)](spike-coste-canales.md) | borrador | 2026-12-03 | 2 |

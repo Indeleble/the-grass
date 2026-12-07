@@ -208,7 +208,7 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 ## Rutas y pasos de frontera (SP-6b; provisionales, en el portátil)
 Fuente: [`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md) (PARCIAL), ADR-0014, 0015 y 0028 (aprobados) y notas de ADR-0002 del 2026-12-07. Criterios de tiempo juzgados con 4 hilos.
 
-**Reparto provisional** del p99 ≤ 4 ms del paso normal (R11): **rutas 3 + índices 0,5 + resto 0,5**. Vale solo con las salidas de R1 (salida desfasada en turno y ocio y paseo sobre un campo local de la casa), **sin medir**. Se mide con la primera historia de rutas; si el criterio 4 de ADR-0014 falla con R1 aplicado, se reabre. El reparto definitivo está pendiente.
+**Reparto provisional** del p99 ≤ 4 ms del paso normal (R11): **rutas 3 + índices 0,5 + resto 0,5**. **Reabierto hasta SP-6d** (R26, 2026-12-07): SP-6c ([`spike-rutas-c.md`](../30-investigacion/spike-rutas-c.md), negativo) descartó el campo local de la casa y el criterio 4 de ADR-0014 **sigue sin cumplir**. Salidas vigentes: salida desfasada en turno y ocio (R1) y elección del ocio cerca de donde está el colono (R25), esta sin medir. El reparto definitivo está pendiente.
 
 | Qué | Medido en SP-6b (sin R1) |
 |---|---|

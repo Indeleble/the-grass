@@ -126,6 +126,8 @@ tests/*      ──▶        ▲   ▲
 > **Actualizado 2026-12-07 (2):** el usuario **aprueba ADR-0014, 0015, 0017, 0018, 0019 y 0028** (decisiones R1 a R12). Manifiesto de control, versión 2026-12-07. Cuenta del registro: **274 resueltos, 18 parciales, 5 `activo` y 1 `[PREGUNTA]`** de 298 vigentes.
 >
 > **Actualizado 2026-12-07 (3):** revisión de arquitectura de los seis ADR (`revision-arquitectura-2026-12-07.md`, CONCERNS) aplicada con notas posteriores. Cuenta del registro: **271 resueltos, 22 parciales, 5 `activo` y 1 `[PREGUNTA]`** de 299 vigentes (alta de TR-ocio-009). Antes de la primera historia de rutas se hace SP-6c (campo local de la casa, R17).
+>
+> **Actualizado 2026-12-07 (4):** SP-6c hecho, **negativo**. R25 quita el campo local de la casa (el ocio se elige cerca de donde está el colono), TR-ocio-009 queda `obsoleto` y el reparto de los 4 ms se reabre hasta SP-6d (R26). Cuenta del registro: **271 resueltos, 21 parciales, 5 `activo` y 1 `[PREGUNTA]`** de 298 vigentes.
 
 Orden del paquete: R-01 y R-04 primero (R-04 ya cerrado por ADR-0001); R-02 y R-03 después, sin bloquearlos. Los spikes los redacta Opus (memoria: Opus en spikes).
 

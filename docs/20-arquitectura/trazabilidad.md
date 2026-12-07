@@ -12,7 +12,7 @@ relacionados:
 
 # Trazabilidad de requisitos técnicos (TR → ADR)
 
-Documento **derivado**: lo regenera `/architecture-review` en cada revisión; no se edita a mano. Última regeneración: 2026-12-07, **regeneración admin** (no es una revisión nueva), para aplicar los cambios de estado y el alta de `revision-arquitectura-2026-12-07.md` (CONCERNS).
+Documento **derivado**: lo regenera `/architecture-review` en cada revisión; no se edita a mano. Última regeneración: 2026-12-07, **regeneración admin** (no es una revisión nueva), para aplicar los cambios de estado y el alta de `revision-arquitectura-2026-12-07.md` (CONCERNS) y, después, la baja de TR-ocio-009 (R25, tras SP-6c).
 
 **Cómo se calcula.** El estado de cada fila sale de la columna «Estado» de `requisitos-tecnicos.md`; los ADR de cada grupo, de la sección «Requisitos que cubre» de los 28 ADR (los 28 aprobados). El origen y el texto de cada requisito están en el registro y no se repiten aquí.
 
@@ -25,11 +25,11 @@ Documento **derivado**: lo regenera `/architecture-review` en cada revisión; no
 | ❓ Sin evaluar | — |
 
 ## Resumen de cobertura
-299 TR vigentes (301 filas; TR-tiempo-007 y TR-terra-007, sustituidos).
+298 TR vigentes (301 filas; TR-tiempo-007 y TR-terra-007, sustituidos; TR-ocio-009, obsoleto).
 
 | ✅ | 🟡 | ⚠️ | ❌ | ❓ |
 |---|---|---|---|---|
-| 271 (90,6 %) | 0 | 22 (7,4 %) | 6 (2,0 %) | 0 |
+| 271 (90,9 %) | 0 | 21 (7,0 %) | 6 (2,0 %) | 0 |
 
 ## Matriz por sistema
 Entre paréntesis, los ADR que citan algún TR del grupo. Los rangos son inclusivos.
@@ -64,7 +64,7 @@ Entre paréntesis, los ADR que citan algún TR del grupo. Los rangos son inclusi
 | ctrans | 001, 002, 004, 005 (0003, 0010, 0014) | — | 003 (0014) | — |
 | clima | 001–005, 007 (0002, 0004, 0005, 0012, 0023) | — | 006 (0019) | — |
 | atrib | 001–004 (0004, 0005, 0006, 0007) | — | — | — |
-| ocio | 001, 003–006, 008 (0002, 0004, 0012, 0014, 0015) | — | 002, 007, 009 | — |
+| ocio | 001, 003–006, 008 (0002, 0004, 0012, 0014, 0015) | — | 002, 007 | — |
 | ltrans | 001–004, 006 (0002, 0003, 0012, 0015, 0028) | — | — | 005 |
 | ohid | 001–003 (0003, 0008, 0020) | — | — | — |
 | riego | 001–003 (0012, 0015, 0020) | — | — | — |
@@ -81,7 +81,7 @@ Entre paréntesis, los ADR que citan algún TR del grupo. Los rangos son inclusi
 Notas de la matriz:
 - **✅ por nota posterior**, sin fila en «Requisitos que cubre»: agua-023 y agua-024 (ADR-0001), ohid-003 (ADR-0020), guardado-006, 008, 010 y 012 (ADR-0012, ADR-0021).
 - **TR-zonas-001 y 004** dependen de dos ADR para estar `resuelto`: ADR-0008 (capas por celda) y ADR-0015 D1 (consulta por zona y Bosque de difuntos), que los cita en una fila compartida con TR-veg-001.
-- **TR-ocio-009** (alta del 2026-12-07) no está en el «Requisitos que cubre» de ningún ADR: lo cubre en parte ADR-0014 (D8, D11 y su nota posterior).
+- **TR-ocio-009** (alta y baja del 2026-12-07) es `obsoleto`: R25 quita el campo local de la casa tras SP-6c. No cuenta en la matriz.
 - **TR-terra-006** (resuelto por ADR-0008) aparece también en ADR-0014 (invalidación de rutas).
 
 ## Aprobados el 2026-12-07
@@ -94,12 +94,11 @@ Notas de la matriz:
 | 0019 Luz, sombras y entorno | luz-001 a 006; render-003; clima-006 |
 | 0028 Asignación con rutas | ltrans-002; nec-003; trab-005 |
 
-## Parciales (⚠️ 22)
+## Parciales (⚠️ 21)
 | TR | ADR que cubre una parte | Qué falta | Dónde se cierra |
 |---|---|---|---|
-| ctrans-003 | 0014 | Criterio 4 sin medir con las salidas de R1 | Primera historia de rutas |
-| ocio-002 | 0014 | Pico del ocio con R1, sin medir | Primera historia de rutas |
-| ocio-009 | 0014 | Forma, memoria y coste a escala del campo local de la casa | SP-6c, antes de la primera historia de rutas (R17) |
+| ctrans-003 | 0014 | Criterio 4 sin cumplir (SP-6c); R25 sin medir | SP-6d, antes de las historias de rutas (R26) |
+| ocio-002 | 0014 | Pico del ocio sin cubrir (SP-6c); elección cercana de R25 sin medir | SP-6d, antes de las historias de rutas (R26) |
 | luz-005 | 0019 | Reflejo del agua de noche sin revisar (L5) | Primera historia de luz y sombras |
 | render-001 | 0017 | Costuras sin revisar en capturas | Historia de render del terreno |
 | render-003 | 0017, 0018, 0019 | GPU mínima estimada sin medir (R10); equipo de referencia provisional | Cuando haya otro equipo |
@@ -137,3 +136,4 @@ Ninguno pide un ADR nuevo.
 | 2026-12-06 | 297 | 220 | 53 | 18 | 6 | 74,1 % | 22 / 27 | CONCERNS |
 | 2026-12-07 | 298 | 274 | 0 | 18 | 6 | 91,9 % | 28 / 28 | Sin revisión (regeneración admin) |
 | 2026-12-07 (2) | 299 | 271 | 0 | 22 | 6 | 90,6 % | 28 / 28 | CONCERNS (revisión; regeneración admin) |
+| 2026-12-07 (3) | 298 | 271 | 0 | 21 | 6 | 90,9 % | 28 / 28 | Sin revisión (regeneración admin; R25) |
