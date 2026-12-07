@@ -186,6 +186,28 @@ public class StrokeFittingTests
         Assert.Equal([new Primitive(0), new Primitive(879), new Primitive(0)], fit.Stroke.Primitives.ToArray());
     }
 
+    // Recorded from the implementation: pins the biarcs, which are not worked out by hand.
+    [Fact]
+    public void Fit_ADrawnS_GivesTheGoldenStroke()
+    {
+        int[] heights =
+        [
+            0, 2_296, 4_243, 5_543, 6_000, 5_543, 4_243, 2_296, 0,
+            -2_296, -4_243, -5_543, -6_000, -5_543, -4_243, -2_296, 0,
+        ];
+
+        var fit = Fit(heights.Select((z, i) => new Mm2(i * 2_500, z)).ToArray());
+
+        Assert.Equal(
+            "0,0 5000,4243 7417,5446 10000,6000 12572,5427 15000,4243 18855,1146 22500,-2296 24881,-4168 "
+            + "27500,-5543 29994,-5845 32500,-5543 36457,-3225 40000,0",
+            string.Join(" ", Positions(fit).Select(point => $"{point.X},{point.Z}")));
+        Assert.Equal(
+            [-333, -27, -140, -145, -10, -258, 161, -29, 164, 89, 63, 359, -122],
+            fit.Stroke.Primitives.ToArray().Select(primitive => primitive.SagittaMm));
+        Assert.All(Adjusted(fit), Assert.False);
+    }
+
     private static FittedStroke Fit(Mm2[] samples)
     {
         var fit = StrokeFitting.Fit(samples, Limits);

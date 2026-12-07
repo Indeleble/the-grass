@@ -28,10 +28,11 @@ public sealed class FittedStroke
 
 /// <summary>Turns the samples of the cursor into lines and tangent arcs (ADR-0016 D3).</summary>
 /// <remarks>
-/// The samples are simplified. A vertex that is left is smooth when the circle through it and its neighbours
-/// stays within the tolerance of both legs: the curve goes through it with biarcs. Otherwise it is a kink,
-/// rounded with the minimum radius and marked as adjusted. A kink with no room for that radius is dropped,
-/// and so is the sharper of two that do not leave room for each other. Both ends of the stroke never move.
+/// The samples are simplified. The curve goes through each vertex that is left, along the tangent of the
+/// circle through it and its neighbours, while it stays within the tolerance of the legs. A vertex where it
+/// cannot is a kink, rounded with the minimum radius and marked as adjusted. A kink with no room for that
+/// radius is dropped, and so is the sharper of two that leave no room for each other. Both ends of the stroke
+/// never move.
 /// </remarks>
 public static class StrokeFitting
 {
@@ -44,22 +45,10 @@ public static class StrokeFitting
             return null;
         }
 
-        var vertices = new List<Vertex>();
-        foreach (var point in Simplification.Simplify(distinct.ToArray(), limits.StrokeToleranceMm))
-        {
-            vertices.Add(new Vertex(point));
-        }
+        // Two equal points are a stroke that came back before straying from where it started.
+        var points = Simplification.Simplify(distinct.ToArray(), limits.StrokeToleranceMm);
 
-        // Each failed attempt drops a vertex or turns a smooth one into a kink, so this ends.
-        while (HasLength(vertices))
-        {
-            if (new Attempt(vertices, limits).Build() is { } fitted)
-            {
-                return fitted;
-            }
-        }
-
-        return null;
+        return points.Count == 2 && points[0] == points[1] ? null : new Fitting(points, limits).Run();
     }
 
     private static List<Mm2> Distinct(ReadOnlySpan<Mm2> samples, int toleranceMm)
@@ -77,171 +66,201 @@ public static class StrokeFitting
         return distinct;
     }
 
-    private static bool HasLength(List<Vertex> vertices) =>
-        vertices.Count > 2 || (vertices.Count == 2 && vertices[0].Point != vertices[1].Point);
-
-    // A vertex of the simplified stroke. What a failed attempt learns is written on it.
+    // A vertex of the simplified stroke, with what has been worked out about it.
     private sealed class Vertex(Mm2 point)
     {
         public Mm2 Point { get; } = point;
 
-        public bool IsForcedKink { get; set; }
+        public bool IsKink { get; set; }
 
         /// <summary>A vertex was dropped between this one and the next.</summary>
         public bool HasDroppedAfter { get; set; }
+
+        /// <summary>Whether the next two are up to date with the neighbours.</summary>
+        public bool IsKnown { get; set; }
+
+        /// <summary>The tangent of the curve through the vertex; none at an end or a kink.</summary>
+        public Tangent? Smooth { get; set; }
+
+        public Fillet? Fillet { get; set; }
     }
 
-    // The arc that rounds a kink: how far from the vertex it starts and ends, along each leg.
-    private readonly record struct Fillet(long Reach, Mm2 Start, FittedPart Arc);
-
-    private sealed class Attempt
+    // Builds the stroke one leg at a time. A leg that cannot be built changes a vertex, and only what that
+    // vertex touches is built again: each change drops a vertex or makes a kink, so it ends.
+    private sealed class Fitting
     {
-        // Technical values: the arc of a kink aims just over the minimum, and grows by one part in 512 while
-        // rounding to the grid leaves it under, or turned away from a leg.
-        private const int GridMarginMm = 1;
-        private const int GrowthShift = 9;
-
         // Technical value: two arcs that meet on a leg could cross by the rounding of their ends.
         private const int LegMarginMm = 2;
 
+        // Technical value: what rounding to the grid can add to the distance of a curve from its leg.
+        private const int GridMarginMm = 1;
+
+        // A change of a vertex reaches the legs from two before it.
+        private const int LegsTouchedBefore = 2;
+
         private readonly List<Vertex> _vertices;
         private readonly FreeStrokeLimits _limits;
-        private readonly Tangent?[] _smooth;
-        private readonly Fillet?[] _fillets;
-        private readonly List<StrokePoint> _points = [];
-        private readonly List<Primitive> _primitives = [];
-        private readonly List<bool> _adjusted = [];
+        private readonly List<FittedPart> _parts = [];
+
+        // For each leg built, how many parts there were before it and which way they were going.
+        private readonly List<(int Parts, Tangent Heading)> _marks = [];
         private Tangent _heading;
 
-        public Attempt(List<Vertex> vertices, FreeStrokeLimits limits)
+        public Fitting(List<Mm2> points, FreeStrokeLimits limits)
         {
-            _vertices = vertices;
+            _vertices = points.ConvertAll(point => new Vertex(point));
             _limits = limits;
-            _smooth = new Tangent?[vertices.Count];
-            _fillets = new Fillet?[vertices.Count];
         }
 
         private int MinRadiusMm => _limits.Curve.MinRadiusMm;
 
-        private Mm2 Position => _points[^1].Position;
+        private Mm2 Position => _parts.Count == 0 ? _vertices[0].Point : _parts[^1].End;
 
-        /// <summary>The stroke, or null after changing the vertices so that the next attempt differs.</summary>
-        public FittedStroke? Build()
+        public FittedStroke? Run()
         {
-            if (!TryRoundKinks() || !TryMakeRoom())
+            var leg = 0;
+            while (leg < _vertices.Count - 1)
             {
-                return null;
+                _marks.RemoveRange(leg, _marks.Count - leg);
+                _marks.Add((_parts.Count, _heading));
+                leg = TryAddLeg(leg, out var changed) ? leg + 1 : Rewind(changed);
             }
 
-            _points.Add(new StrokePoint(_vertices[0].Point));
-            for (var i = 0; i < _vertices.Count - 1; i++)
-            {
-                if (!TryAddLeg(i))
-                {
-                    return null;
-                }
-            }
-
-            return new FittedStroke(new Stroke(_points.ToArray(), _primitives.ToArray()), _adjusted.ToArray());
+            return _parts.Count == 0 ? null : Result();
         }
 
-        private bool TryRoundKinks()
+        private FittedStroke Result()
         {
-            for (var i = 1; i < _vertices.Count - 1; i++)
+            var points = new StrokePoint[_parts.Count + 1];
+            var primitives = new Primitive[_parts.Count];
+            var adjusted = new bool[_parts.Count];
+            points[0] = new StrokePoint(_vertices[0].Point);
+            for (var i = 0; i < _parts.Count; i++)
             {
-                _smooth[i] = _vertices[i].IsForcedKink ? null : SmoothTangent(i);
-                if (_smooth[i] is not null)
-                {
-                    continue;
-                }
+                points[i + 1] = new StrokePoint(_parts[i].End);
+                primitives[i] = _parts[i].Primitive;
+                adjusted[i] = _parts[i].IsAdjusted;
+            }
 
-                _fillets[i] = RoundKink(i);
-                if (_fillets[i] is null)
-                {
-                    Drop(i);
+            return new FittedStroke(new Stroke(points, primitives), adjusted);
+        }
 
-                    return false;
-                }
+        private int Rewind(int changed)
+        {
+            var leg = Math.Max(0, changed - LegsTouchedBefore);
+            (var parts, _heading) = _marks[leg];
+            _parts.RemoveRange(parts, _parts.Count - parts);
+
+            return leg;
+        }
+
+        // Both ends worked out, and room on the leg for the arcs of both.
+        private bool TryPrepare(int i, out int changed)
+        {
+            changed = i;
+            if (!TryKnow(i))
+            {
+                return false;
+            }
+
+            changed = i + 1;
+            if (!TryKnow(i + 1))
+            {
+                return false;
+            }
+
+            var (from, to) = (_vertices[i], _vertices[i + 1]);
+            if (from.Fillet is { } first && to.Fillet is { } second
+                && first.Reach + second.Reach + LegMarginMm > Leg.Between(from.Point, to.Point).Length())
+            {
+                changed = first.Reach >= second.Reach ? i : i + 1;
+                Drop(changed);
+
+                return false;
             }
 
             return true;
         }
 
-        // The tangent of the circle through the vertex and its neighbours, if it stays close to both legs.
-        private Tangent? SmoothTangent(int i)
+        // What goes from the vertex, or from the arc that rounds it, to the next one and round it.
+        private bool TryAddLeg(int i, out int changed)
         {
-            var (before, point, after) = (_vertices[i - 1].Point, _vertices[i].Point, _vertices[i + 1].Point);
+            if (!TryPrepare(i, out changed))
+            {
+                return false;
+            }
+
+            var (from, to) = (_vertices[i], _vertices[i + 1]);
+            var chord = Leg.Between(from.Point, to.Point);
+            var target = to.Fillet?.Start ?? to.Point;
+            if (from.Smooth is null && to.Smooth is null)
+            {
+                Add(new FittedPart(target, new Primitive(0), from.HasDroppedAfter));
+                _heading = chord.Heading();
+            }
+            else if (!TryAddCurve(i, target, chord))
+            {
+                changed = MakeKink(i, chord);
+
+                return false;
+            }
+
+            // Whatever came before ends where the arc of the kink starts.
+            if (to.Fillet is { } fillet)
+            {
+                Add(fillet.Arc);
+            }
+
+            return true;
+        }
+
+        // Works out whether the vertex is smooth or a kink. A kink that cannot be rounded is dropped.
+        private bool TryKnow(int i)
+        {
+            var vertex = _vertices[i];
+            if (vertex.IsKnown || i == 0 || i == _vertices.Count - 1)
+            {
+                return true;
+            }
+
+            var (before, after) = (_vertices[i - 1].Point, _vertices[i + 1].Point);
+            vertex.Smooth = vertex.IsKink ? null : CircleTangent(before, vertex.Point, after);
+            vertex.Fillet = vertex.Smooth is null
+                ? Fillet.Round(before, vertex.Point, after, MinRadiusMm)
+                : null;
+            vertex.IsKnown = vertex.Smooth is not null || vertex.Fillet is not null;
+            if (!vertex.IsKnown)
+            {
+                Drop(i);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        // The tangent at the middle one of the circle through three points, if the way goes forward there.
+        private static Tangent? CircleTangent(Mm2 before, Mm2 point, Mm2 after)
+        {
             var (arriving, leaving) = (Leg.Between(before, point), Leg.Between(point, after));
             var x = (arriving.X * leaving.LengthSquared) + (leaving.X * arriving.LengthSquared);
             var z = (arriving.Z * leaving.LengthSquared) + (leaving.Z * arriving.LengthSquared);
-            if (x == 0 && z == 0)
-            {
-                return null;
-            }
+            var isForward = (x * arriving.X) + (z * arriving.Z) > 0 && (x * leaving.X) + (z * leaving.Z) > 0;
 
-            return StaysClose(point, before, Biarc.Heading(-x, -z)) && StaysClose(point, after, Biarc.Heading(x, z))
-                ? Biarc.Heading(x, z)
-                : null;
+            return isForward ? Biarc.Heading(x, z) : null;
         }
 
-        private bool StaysClose(Mm2 from, Mm2 to, Tangent departure) =>
-            Biarc.Arc(from, to, departure, 0) is { } arc
-            && Math.Abs(arc.Primitive.SagittaMm) <= _limits.StrokeToleranceMm;
-
-        private Fillet? RoundKink(int i)
+        // Only a smooth vertex can bend a leg. Of two, the one that bends it more.
+        private int MakeKink(int i, Leg chord)
         {
-            var point = _vertices[i].Point;
-            var arriving = Leg.Between(_vertices[i - 1].Point, point);
-            var leaving = Leg.Between(point, _vertices[i + 1].Point);
-            var across = Int128.Abs(((Int128)arriving.X * leaving.Z) - ((Int128)arriving.Z * leaving.X));
-            var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
+            var (from, to) = (_vertices[i], _vertices[i + 1]);
+            var isNext = from.Smooth is not { } first
+                || (to.Smooth is { } second && Biarc.BendsMore(second, first, chord));
+            var changed = isNext ? i + 1 : i;
+            _vertices[changed].IsKink = true;
+            _vertices[changed].IsKnown = false;
 
-            // The reach is the radius times the tangent of half the turn: across / (lengths + along).
-            var divisor = Exact.Root((UInt128)(arriving.LengthSquared * leaving.LengthSquared)) + along;
-            var room = Math.Min(arriving.Length(), leaving.Length());
-            var departure = Biarc.Heading(arriving.X, arriving.Z);
-            var arrival = Biarc.Heading(leaving.X, leaving.Z);
-            for (long radius = MinRadiusMm + GridMarginMm; divisor > 0; radius += Math.Max(1, radius >> GrowthShift))
-            {
-                var reach = ((radius * across) + divisor - 1) / divisor;
-                if (reach > room || reach == 0)
-                {
-                    break;
-                }
-
-                var start = arriving.Along(point, -(long)reach);
-                var end = leaving.Along(point, (long)reach);
-                if (Biarc.Arc(start, end, departure, MinRadiusMm) is { } arc
-                    && Biarc.ArrivesAlong(start, arc, arrival)
-                    && Biarc.ArrivesAlong(end, new FittedPart(start, new Primitive(-arc.Primitive.SagittaMm), false),
-                        Biarc.Reversed(departure)))
-                {
-                    return new Fillet((long)reach, start, arc with { IsAdjusted = true });
-                }
-            }
-
-            return null;
-        }
-
-        private bool TryMakeRoom()
-        {
-            for (var i = 1; i < _vertices.Count - 2; i++)
-            {
-                if (_fillets[i] is not { } first || _fillets[i + 1] is not { } second)
-                {
-                    continue;
-                }
-
-                var length = Leg.Between(_vertices[i].Point, _vertices[i + 1].Point).Length();
-                if (first.Reach + second.Reach + LegMarginMm > length)
-                {
-                    Drop(first.Reach >= second.Reach ? i : i + 1);
-
-                    return false;
-                }
-            }
-
-            return true;
+            return changed;
         }
 
         private void Drop(int i)
@@ -252,97 +271,96 @@ public static class StrokeFitting
             // Without the vertex, a stroke that went out and back has its neighbours on one point.
             if (_vertices[i - 1].Point == _vertices[i].Point)
             {
+                _vertices[i - 1].HasDroppedAfter = true;
                 _vertices.RemoveAt(i < _vertices.Count - 1 ? i : i - 1);
             }
+
+            for (var k = Math.Max(0, i - 1); k <= Math.Min(i, _vertices.Count - 1); k++)
+            {
+                _vertices[k].IsKnown = false;
+                _vertices[k].Smooth = null;
+                _vertices[k].Fillet = null;
+            }
         }
 
-        // What goes from the vertex, or from the arc that rounds it, to the next one and round it.
-        private bool TryAddLeg(int i)
+        // Adds the curve of a leg with at least one smooth end, if it can be built and stays close to the leg.
+        private bool TryAddCurve(int i, Mm2 target, Leg chord)
         {
-            var next = i + 1;
-            var target = _fillets[next]?.Start ?? _vertices[next].Point;
-            var chord = Biarc.Heading(
-                (long)_vertices[next].Point.X - _vertices[i].Point.X,
-                (long)_vertices[next].Point.Z - _vertices[i].Point.Z);
-            var isAdjusted = _vertices[i].HasDroppedAfter;
-            if (_smooth[i] is null && _smooth[next] is null)
+            var from = _vertices[i];
+            var isFreeEnd = i == 0 || i + 1 == _vertices.Count - 1;
+            var fit = isFreeEnd ? OneArc(i, target, chord) : TwoArcs(i, target, chord);
+            if (isFreeEnd && !(fit.HasSolution && StaysClose(fit, from.Point, chord)))
             {
-                Add(new FittedPart(target, new Primitive(0), isAdjusted));
-                _heading = chord;
-            }
-            else if (!TryAddCurve(i, target, chord, isAdjusted))
-            {
-                // Only a smooth vertex can bend the leg: it becomes a kink in the next attempt.
-                _vertices[_smooth[next] is null ? i : next].IsForcedKink = true;
-
-                return false;
+                // A drawing that straightens towards its end bends less than one arc would.
+                fit = TwoArcs(i, target, chord);
             }
 
-            // Whatever came before ends where the arc of the kink starts.
-            if (_fillets[next] is { } fillet)
-            {
-                Add(fillet.Arc);
-            }
-
-            return true;
-        }
-
-        private bool TryAddCurve(int i, Mm2 target, Tangent chord, bool isAdjusted)
-        {
-            var next = i + 1;
-            if (i == 0)
-            {
-                // Nothing fixes how the stroke starts: one arc, found backwards from where it has to arrive.
-                return TryAddStart(target, _smooth[next]!.Value, isAdjusted);
-            }
-
-            var departure = _smooth[i] is null ? chord : _heading;
-            if (next == _vertices.Count - 1)
-            {
-                return Biarc.Arc(Position, target, departure, MinRadiusMm) is { } last
-                    && Add(last, isAdjusted);
-            }
-
-            if (!Biarc.TryJoin((Position, departure), (target, _smooth[next] ?? chord), MinRadiusMm, out var fit))
+            if (!fit.HasSolution || !StaysClose(fit, from.Point, chord))
             {
                 return false;
             }
 
             for (var part = 0; part < fit.Count; part++)
             {
-                Add(fit[part], isAdjusted);
+                Add(fit[part] with { IsAdjusted = from.HasDroppedAfter });
             }
 
             return true;
         }
 
-        private bool TryAddStart(Mm2 target, Tangent arrival, bool isAdjusted)
+        // Nothing fixes how the stroke starts or ends: one arc, from the side that is fixed.
+        private CurveFit OneArc(int i, Mm2 target, Leg chord)
         {
-            if (Biarc.Arc(target, Position, Biarc.Reversed(arrival), MinRadiusMm) is not { } reversed)
+            if (i == 0)
             {
-                return false;
+                // A first leg that curves has a smooth vertex after it: found backwards from there.
+                var backwards = Biarc.Reversed(_vertices[1].Smooth!.Value);
+
+                return Biarc.Arc(target, Position, backwards, MinRadiusMm) is { } first
+                    ? CurveFit.NoSolution.Followed(Biarc.Backwards(target, first))
+                    : CurveFit.NoSolution;
             }
 
-            var sagitta = -reversed.Primitive.SagittaMm;
+            var departure = _vertices[i].Smooth is null ? chord.Heading() : _heading;
 
-            return Add(new FittedPart(target, new Primitive(sagitta), false), isAdjusted);
+            return Biarc.Arc(Position, target, departure, MinRadiusMm) is { } last
+                ? CurveFit.NoSolution.Followed(last)
+                : CurveFit.NoSolution;
         }
 
-        private bool Add(FittedPart part, bool isAdjusted) => Add(part with { IsAdjusted = isAdjusted });
+        // Where an end of the leg has no tangent of its own, that of the leg.
+        private CurveFit TwoArcs(int i, Mm2 target, Leg chord)
+        {
+            var (from, to) = (_vertices[i], _vertices[i + 1]);
+            var departure = i == 0 || from.Smooth is null ? chord.Heading() : _heading;
 
-        private bool Add(FittedPart part)
+            return Biarc.Join((Position, departure), (target, to.Smooth ?? chord.Heading()), MinRadiusMm);
+        }
+
+        private bool StaysClose(CurveFit fit, Mm2 origin, Leg chord)
+        {
+            var reach = _limits.StrokeToleranceMm + GridMarginMm;
+            for (var part = 0; part < fit.Count; part++)
+            {
+                if (Math.Abs(fit[part].Primitive.SagittaMm) > reach)
+                {
+                    return false;
+                }
+            }
+
+            return fit.Count == 1
+                || chord.Heading().IsAlmostOnLine(SubMmVector.Between(origin, fit[0].End), reach);
+        }
+
+        private void Add(FittedPart part)
         {
             // Shorter than the grid, it adds nothing.
-            if (part.End != Position)
+            var start = Position;
+            if (part.End != start)
             {
-                var start = Position;
-                _points.Add(new StrokePoint(part.End));
-                _primitives.Add(part.Primitive);
-                _adjusted.Add(part.IsAdjusted);
+                _parts.Add(part);
                 _heading = Tangent.AtEndOf(start, part.End, part.Primitive.SagittaMm);
             }
-
-            return true;
         }
     }
 }

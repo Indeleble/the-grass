@@ -11,6 +11,8 @@ internal readonly record struct Leg(long X, long Z)
 
     public long Length() => (long)Exact.Root((UInt128)LengthSquared);
 
+    public Tangent Heading() => Biarc.Heading(X, Z);
+
     /// <summary>The point at that distance from the origin along the leg, on the grid.</summary>
     public Mm2 Along(Mm2 origin, long distance)
     {
@@ -19,6 +21,48 @@ internal readonly record struct Leg(long X, long Z)
         return new(
             Exact.ToGrid(origin.X + Exact.Rounded((Int128)X * distance, length)),
             Exact.ToGrid(origin.Z + Exact.Rounded((Int128)Z * distance, length)));
+    }
+}
+
+/// <summary>The arc that rounds a kink, from a point of one leg to a point of the next.</summary>
+/// <param name="Reach">How far from the kink it starts and ends, along each leg.</param>
+internal readonly record struct Fillet(long Reach, Mm2 Start, FittedPart Arc)
+{
+    // Technical values: the arc aims just over the minimum radius, and grows by one part in 512 while
+    // rounding to the grid leaves it under, or turned away from a leg.
+    private const int GridMarginMm = 1;
+    private const int GrowthShift = 9;
+
+    /// <summary>The arc of the minimum radius that rounds the kink, or null when the legs are too short.</summary>
+    public static Fillet? Round(Mm2 before, Mm2 kink, Mm2 after, int minRadiusMm)
+    {
+        var (arriving, leaving) = (Leg.Between(before, kink), Leg.Between(kink, after));
+        var across = Int128.Abs(((Int128)arriving.X * leaving.Z) - ((Int128)arriving.Z * leaving.X));
+        var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
+
+        // The reach is the radius times the tangent of half the turn: across / (lengths + along).
+        var divisor = Exact.Root((UInt128)(arriving.LengthSquared * leaving.LengthSquared)) + along;
+        var room = Math.Min(arriving.Length(), leaving.Length());
+        var (departure, arrival) = (arriving.Heading(), leaving.Heading());
+        for (long radius = minRadiusMm + GridMarginMm; divisor > 0; radius += Math.Max(1, radius >> GrowthShift))
+        {
+            var reach = ((radius * across) + divisor - 1) / divisor;
+            if (reach > room || reach == 0)
+            {
+                break;
+            }
+
+            var start = arriving.Along(kink, -(long)reach);
+            var end = leaving.Along(kink, (long)reach);
+            if (Biarc.Arc(start, end, departure, minRadiusMm) is { } arc
+                && Biarc.ArrivesAlong(start, arc, arrival)
+                && Biarc.ArrivesAlong(end, Biarc.Backwards(start, arc), Biarc.Reversed(departure)))
+            {
+                return new Fillet((long)reach, start, arc with { IsAdjusted = true });
+            }
+        }
+
+        return null;
     }
 }
 
@@ -45,9 +89,21 @@ internal static class Biarc
         return Tangent.Along(Origin, new Mm2((int)x, (int)z));
     }
 
+    /// <summary>The same direction the other way round.</summary>
+    public static Tangent Reversed(Tangent tangent)
+    {
+        var direction = ComponentsOf(tangent);
+
+        return Heading(-direction.X, -direction.Z);
+    }
+
+    /// <summary>The same arc walked from its end to its start.</summary>
+    public static FittedPart Backwards(Mm2 start, in FittedPart part) =>
+        new(start, new Primitive(-part.Primitive.SagittaMm), part.IsAdjusted);
+
     /// <summary>
     /// The arc that leaves the start along the tangent and ends at the end, with its sagitta to the nearest
-    /// millimetre. Null when it would be half a turn or more, or tighter than the minimum radius.
+    /// millimetre. Null when it would be over half a turn, or tighter than the minimum radius.
     /// </summary>
     public static FittedPart? Arc(Mm2 start, Mm2 end, Tangent departure, int minRadiusMm)
     {
@@ -93,25 +149,26 @@ internal static class Biarc
         return ahead > 0 && Int128.Abs(arrival.Left(direction)) * Leg.Between(start, part.End).Length() <= 2 * ahead;
     }
 
-    /// <summary>The same direction the other way round.</summary>
-    public static Tangent Reversed(Tangent tangent)
+    /// <summary>Whether the first tangent turns further away from the line than the second.</summary>
+    public static bool BendsMore(Tangent first, Tangent second, Leg line)
     {
-        var direction = ComponentsOf(tangent);
+        var along = new SubMmVector(line.X, line.Z);
 
-        return Heading(-direction.X, -direction.Z);
+        // The tangents of both angles, cross-multiplied.
+        return UInt256.Product(Absolute(second.Left(along)), Absolute(first.Ahead(along)))
+            .IsLessThan(UInt256.Product(Absolute(first.Left(along)), Absolute(second.Ahead(along))));
     }
 
     /// <summary>
     /// Two tangent arcs from the start, leaving along one tangent, to the end, arriving along the other, with
-    /// control legs of equal length. False when they cannot be built.
+    /// control legs of equal length. No solution when they cannot be built.
     /// </summary>
-    public static bool TryJoin(
-        (Mm2 Point, Tangent Tangent) from, (Mm2 Point, Tangent Tangent) to, int minRadiusMm, out CurveFit fit)
+    public static CurveFit Join(
+        (Mm2 Point, Tangent Tangent) from, (Mm2 Point, Tangent Tangent) to, int minRadiusMm)
     {
-        fit = CurveFit.NoSolution;
-        if (Middle(from, to) is not { } ideal)
+        if (Middle(from, to) is not { } ideal || !Through(from, to.Point, ideal, minRadiusMm).HasSolution)
         {
-            return false;
+            return CurveFit.NoSolution;
         }
 
         // Rounding turns the arrival: of the grid points around the ideal one, the nearest that arrives well.
@@ -121,62 +178,56 @@ internal static class Biarc
             {
                 for (var z = -ring; z <= ring; z++)
                 {
-                    if (Math.Max(Math.Abs(x), Math.Abs(z)) == ring
-                        && TryJoinAt(from, to, new Mm2(ideal.X + x, ideal.Z + z), minRadiusMm, out fit))
+                    if (Math.Max(Math.Abs(x), Math.Abs(z)) != ring)
                     {
-                        return true;
+                        continue;
+                    }
+
+                    var middle = new Mm2(ideal.X + x, ideal.Z + z);
+                    var fit = Through(from, to.Point, middle, minRadiusMm);
+                    if (fit.HasSolution
+                        && ArrivesAlong(fit.Count == 1 ? from.Point : fit[0].End, fit[fit.Count - 1], to.Tangent))
+                    {
+                        return fit;
                     }
                 }
             }
         }
 
-        return false;
+        return CurveFit.NoSolution;
     }
 
-    private static bool TryJoinAt(
-        (Mm2 Point, Tangent Tangent) from,
-        (Mm2 Point, Tangent Tangent) to,
-        Mm2 middle,
-        int minRadiusMm,
-        out CurveFit fit)
+    // The two arcs that meet at the middle. The second leaves as the first arrives on the grid, so that
+    // rounding the middle leaves no kink there.
+    private static CurveFit Through((Mm2 Point, Tangent Tangent) from, Mm2 end, Mm2 middle, int minRadiusMm)
     {
-        fit = CurveFit.NoSolution;
-        var departure = from.Tangent;
-        var start = from.Point;
-        if (middle != from.Point && middle != to.Point)
+        var fit = CurveFit.NoSolution;
+        var (start, departure) = from;
+        if (middle != start && middle != end)
         {
             if (Arc(start, middle, departure, minRadiusMm) is not { } first)
             {
-                return false;
+                return CurveFit.NoSolution;
             }
 
-            // The second leaves as the first arrives on the grid, so that rounding the middle leaves no kink.
             fit = fit.Followed(first);
             departure = Tangent.AtEndOf(start, middle, first.Primitive.SagittaMm);
             start = middle;
         }
 
-        if (Arc(start, to.Point, departure, minRadiusMm) is not { } second
-            || !ArrivesAlong(start, second, to.Tangent))
-        {
-            return false;
-        }
-
-        fit = fit.Followed(second);
-
-        return true;
+        return Arc(start, end, departure, minRadiusMm) is { } second ? fit.Followed(second) : CurveFit.NoSolution;
     }
 
-    // Where the arcs meet: halfway between the control points, which lie at the same distance d from each end
-    // and 2 d from each other.
+    // Halfway between the control points, which lie at the same distance d from each end and 2 d from each
+    // other.
     private static Mm2? Middle((Mm2 Point, Tangent Tangent) from, (Mm2 Point, Tangent Tangent) to)
     {
         var chord = Leg.Between(from.Point, to.Point);
         var first = UnitOf(from.Tangent);
         var last = UnitOf(to.Tangent);
         var sum = ((Int128)chord.X * (first.X + last.X)) + ((Int128)chord.Z * (first.Z + last.Z));
-        var difference = new Leg(first.X - last.X, first.Z - last.Z).LengthSquared;
-        var root = Exact.Root((UInt128)((sum * sum) + (difference * chord.LengthSquared)));
+        var difference = new Leg(first.X - last.X, first.Z - last.Z);
+        var root = Exact.Root((UInt128)((sum * sum) + (difference.LengthSquared * chord.LengthSquared)));
 
         // d = chord^2 / (sum + root): the form of the root that still holds when both tangents are the same.
         var divisor = sum + root;
@@ -186,9 +237,8 @@ internal static class Biarc
         }
 
         var reach = chord.LengthSquared * UnitLength * SubMmVector.Unit / divisor;
-        var scale = (Int128)UnitLength;
-        var x = (chord.X * SubMmVector.Unit) + ((first.X - last.X) * reach / scale);
-        var z = (chord.Z * SubMmVector.Unit) + ((first.Z - last.Z) * reach / scale);
+        var x = (chord.X * SubMmVector.Unit) + (difference.X * reach / UnitLength);
+        var z = (chord.Z * SubMmVector.Unit) + (difference.Z * reach / UnitLength);
 
         return new Mm2(
             Exact.ToGrid(from.Point.X + Exact.Rounded(x, 2 * SubMmVector.Unit)),
@@ -208,4 +258,6 @@ internal static class Biarc
     // How far the tangent goes along each axis: its components.
     private static SubMmVector ComponentsOf(Tangent tangent) =>
         new((long)tangent.Ahead(new SubMmVector(1, 0)), (long)tangent.Ahead(new SubMmVector(0, 1)));
+
+    private static UInt128 Absolute(Int128 value) => (UInt128)Int128.Abs(value);
 }
