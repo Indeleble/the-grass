@@ -143,7 +143,7 @@ internal static partial class ModApiReaderRules
     }
 
     private static bool IsOwnStruct(Type type, Assembly owner) =>
-        type.IsValueType && !type.IsByRefLike
+        type.IsValueType && !type.IsByRefLike && !type.IsGenericParameter
             && (type.Assembly == owner || type.Assembly == typeof(ModApiInfo).Assembly);
 
     private static bool ContentsAreValues(Type type, Assembly owner, HashSet<Type> seen)
