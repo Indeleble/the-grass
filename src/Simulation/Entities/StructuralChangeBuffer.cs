@@ -114,15 +114,13 @@ public sealed class StructuralChangeBuffer<TId, TAddition> : IDisposable
 public sealed class PartitionChanges<TAddition>
 {
     private readonly int _tableRows;
-    private readonly List<int> _removals = [];
-    private readonly List<TAddition> _additions = [];
     private bool _isClosed;
 
     internal PartitionChanges(int tableRows) => _tableRows = tableRows;
 
-    internal List<int> Removals => _removals;
+    internal List<int> Removals { get; } = [];
 
-    internal List<TAddition> Additions => _additions;
+    internal List<TAddition> Additions { get; } = [];
 
     /// <summary>Asks to remove a row of the table; asking twice is a single removal.</summary>
     public void MarkRemoved(int row)
@@ -130,14 +128,14 @@ public sealed class PartitionChanges<TAddition>
         EnsureOpen();
         ArgumentOutOfRangeException.ThrowIfNegative(row);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, _tableRows);
-        _removals.Add(row);
+        Removals.Add(row);
     }
 
     /// <summary>Asks for a new entity; its id is issued when the changes are applied.</summary>
     public void Add(TAddition addition)
     {
         EnsureOpen();
-        _additions.Add(addition);
+        Additions.Add(addition);
     }
 
     internal void Close() => _isClosed = true;

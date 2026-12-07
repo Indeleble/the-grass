@@ -71,7 +71,7 @@ public sealed class EntityTable<TId> : RowTable
     /// </summary>
     public StructuralChangeBuffer<TId, TAddition> BeginPartitionedChanges<TAddition>() => new(this);
 
-    /// <summary>Like <see cref="RowTable.AddColumn"/>, with<paramref name="width"/> values per row.</summary>
+    /// <summary>Like <see cref="RowTable.AddColumn"/>, with <paramref name="width"/> values per row.</summary>
     public WideColumn<T> AddWideColumn<T>(string ownerSystemId, int width, T initialValue = default)
         where T : struct
     {
