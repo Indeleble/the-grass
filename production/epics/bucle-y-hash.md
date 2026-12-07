@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 27 (8 hechas; 19 listas: 18 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 28 (8 hechas; 20 listas: 19 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -35,7 +35,7 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 
 ## Bloqueos
 - Sin bloqueos por ADR-0021 (aprobado): el anfitrión y los mods de prueba van en el MVP (023 y 024); el presupuesto de operaciones, en el vertical slice (025).
-- **No bloquea, pero queda sin medir hasta SP-6 y ADR-0014/0015:** coste por paso con rutas y asignación reales.
+- **No bloquea, pero queda sin medir** (ADR-0014 y 0015 aprobados el 2026-12-07, con reparto provisional del paso): coste por paso con rutas y asignación reales.
 - **Permiso del usuario:** `tools/SimCli`, `src/Presentation` y `tests/Presentation.Tests` son nuevos.
 
 ## Historias
@@ -68,6 +68,7 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 025 | [Presupuesto de operaciones y observador](../stories/bucle-y-hash/historia-025-presupuesto-de-operaciones.md) · M · vertical slice | Integración | Lista | 0021 |
 | 026 | [Deuda del orden de procesos](../stories/bucle-y-hash/historia-026-deuda-del-orden-de-procesos.md) · S · deuda, antes de la 006 | Lógica | Hecha | 0002 |
 | 027 | [Deuda del calendario](../stories/bucle-y-hash/historia-027-deuda-del-calendario.md) · S · deuda, antes de la 004 | Lógica | Hecha | 0002, 0004 |
+| 028 | [Lista dorada con rutas e índices](../stories/bucle-y-hash/historia-028-lista-dorada-con-rutas-e-indices.md) · S | Lógica | Lista | 0002, 0014, 0015 |
 
 Notas de la división (2026-12-03):
 - La numeración no es el orden estricto: la 001 va pronto (la esperan comandos 012 y 013); la 011 espera a comandos 013.

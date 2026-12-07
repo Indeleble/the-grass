@@ -1,5 +1,5 @@
 # Épica: Publicación de la simulación a la vista
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (15 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 6
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (15 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 6
 > **Especificación**: transversal; `partida/tiempo`, `partida/inicio-y-fin` (y `pantallas.md`), `interfaz/capas-de-informacion` (aprobadas) · **Módulo**: publicación (`TheGrass.Simulation.Publication`; réplica en `TheGrass.Presentation`)
 
 ## Visión general
@@ -12,6 +12,8 @@ Publicación inmutable por paso en la fase 7: conjunto de 8 búferes con fusión
 | ADR-0011 | La lógica de presentación sin Godot vive en `TheGrass.Presentation` | aprobado |
 | ADR-0002 D7 | Hilo de simulación y publicación | aprobado |
 | ADR-0016 D2 | Posiciones publicadas en enteros de milímetro | aprobado |
+| ADR-0017 D3 | Tope de subidas de trozos al render por fotograma | aprobado |
+| ADR-0018 D11, ADR-0014 D4 | Bit `OnDeck` en el marco del colono (nota de ADR-0010 del 2026-12-07) | aprobado |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -44,12 +46,14 @@ TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y
 | 013 | [Interpolación del colono](../stories/publicacion-a-la-vista/historia-013-interpolacion-del-colono.md) | Lógica | Lista | 0010 |
 | 014 | [Interpolación de hora y estación](../stories/publicacion-a-la-vista/historia-014-interpolacion-de-hora-y-estacion.md) | Lógica | Lista | 0010 |
 | 015 | [Refresco limitado](../stories/publicacion-a-la-vista/historia-015-refresco-limitado.md) | Lógica | Lista | 0010 |
+| 016 | [Tope de subidas al render](../stories/publicacion-a-la-vista/historia-016-tope-de-subidas-al-render.md) | Lógica | Bloqueada (012) | 0017, 0010 |
+| 017 | [Bit de tablero en el marco del colono](../stories/publicacion-a-la-vista/historia-017-bit-de-tablero-en-el-marco-del-colono.md) | Lógica | Bloqueada (007) | 0010, 0014, 0018 |
 
-Sin historia todavía (ADR-0014 y 0017 aprobados el 2026-12-07; falta crearlas o esperan a otra épica): tope de subidas al render por fotograma (ADR-0017); contenido de las rutas de colonos (ADR-0014); publicador de capas por código (aplazado por ADR-0021 D7); criterio 3 de ADR-0010 (vegetación) y criterio 10 (agua).
+Sin historia (esperan a otra épica): contenido de las rutas de colonos (ADR-0014; colonos/transporte); islas vivas con su huella (caminos), cota máxima del agua por trozo (agua) y estado visual de las plantas (vegetación), de la nota de ADR-0010 del 2026-12-07; publicador de capas por código (aplazado por ADR-0021 D7); criterio 3 de ADR-0010 (vegetación) y criterio 10 (agua).
 
 ## Bloqueos
 - **Sin historia (ADR-0014, aprobado el 2026-12-07; [ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md); espera a la épica de `colonos/transporte`):** el contenido de las rutas publicadas de colonos (`PathVertex` tiene tipo; quién lo llena, no).
-- **Desbloqueado, sin historia todavía (ADR-0017, aprobado el 2026-12-07; [ADR-0017](../../docs/40-decisiones/adr-0017-render-del-terreno.md)):** tope de subidas al render por fotograma y su valor.
+- **Con historia (ADR-0017, aprobado el 2026-12-07; [ADR-0017](../../docs/40-decisiones/adr-0017-render-del-terreno.md)):** tope de subidas al render por fotograma (016, espera a la 012). El archivo de datos con sus valores llega con la épica de render del terreno.
 - ADR-0021 (aprobado) no bloquea: las capas y columnas de un mod son datos sobre campos ya publicados y llegan con el cargador (vertical slice, épicas de capas y panel); el publicador por código queda aplazado (TR-capas-004, TR-panel-003).
 - **Permiso del usuario:** `src/Presentation` y `tests/Presentation.Tests` son nuevos.
 
