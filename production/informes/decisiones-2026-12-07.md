@@ -27,4 +27,14 @@ Fuentes: `docs/30-investigacion/spike-rutas-b.md` y `spike-render.md`. Los ADR 0
 | R14 | Pilas por celda de montón (ADR-0018 D4 frente a recursos) | **Se mantiene el tope de tres** | No cambia ninguna especificación; una celda con más de tres recursos distintos sigue la regla del ADR. |
 | R15 | Carpetas nuevas de código | **Permiso concedido** | `src/Simulation/Indexing/`, `src/Simulation/Routing/`, `src/Presentation/Instances/` y `src/Game/Instances/`, cada una con su carpeta de tests. |
 
+Revisión de arquitectura de los seis ADR (`docs/20-arquitectura/revision-arquitectura-2026-12-07.md`, CONCERNS; 9 importantes y 7 menores). Decisiones del usuario:
+
+| # | Hallazgo | Elegido | Efecto |
+|---|---|---|---|
+| R16 | H1: el agua tiene presupuesto fijo en ms y en la GPU mínima cae su velocidad | **El agua escala con el fps objetivo** | Se acepta que el agua vaya más lenta en equipos débiles; hay que definir cuánto en ADR-0017 D11 (nota posterior). |
+| R17 | H4: el campo local de la casa sostiene el reparto y no tiene TR | **Medir antes de la primera historia de rutas** | Spike corto SP-6c a escala de 1.000 colonos y alta de TR-ocio-009; si falla, se reabre el reparto de 4 ms. |
+| R18 | H7: cómo conoce el juego su fps objetivo | **Opción del jugador con valor inicial detectado** | Fila nueva en `opciones-y-mods` (30 o 60 fps); el primer arranque propone uno según el equipo. |
+| R19 | H8: «en el sitio» (ADR-0028 D1) y puestos de acarreo | **Se deja para la historia de asignación** | ADR-0028 D1 queda como está. |
+| R20 | H9: CPU mínima y memoria de rutas a 8 km (326–350 MB frente a 256) | **CPU mínima provisional y memoria a medir** | Nivel provisional de 6 núcleos / 12 hilos de hace unos 4 años (Ryzen 5 3600 / i5-10400); la memoria de rutas a 8 km se limita a 4 km hasta medirla o se sube su tope con una nota. |
+
 Pendiente de decisión (ya sin R10 a R12): revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
