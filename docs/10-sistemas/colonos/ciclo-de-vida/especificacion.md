@@ -2,7 +2,7 @@
 titulo: Ciclo de vida
 sistema: colonos/ciclo-de-vida
 estado: aprobado
-fecha: 2026-12-06
+fecha: 2026-12-07
 relacionados:
   - docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md
   - docs/00-vision/descripcion-del-juego.md
@@ -254,15 +254,17 @@ Los valores iniciales son propuestas; su lugar es `data/` (Parámetros). `dias_n
 
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
-| `riesgo_por_edad` | tabla | tasa 0–5 por año; edades crecientes desde 0; la última ≥ 100 y con tasa ≥ 1 | 1/año natural | data/ | Propuesta: 0 → 0,030; 1 → 0,010; 5 → 0,004; 14 → 0,002; 30 → 0,003; 45 → 0,008; 55 → 0,025; 65 → 0,070; 75 → 0,180; 85 → 0,400; 100 → 1,000 |
+| `riesgo_por_edad` | tabla | tasa 0–5 por año; edades crecientes desde 0; la última ≥ `mortality_end_min_age_years` y con tasa ≥ `mortality_end_min_rate_per_year` | 1/año natural | data/ | Propuesta: 0 → 0,030; 1 → 0,010; 5 → 0,004; 14 → 0,002; 30 → 0,003; 45 → 0,008; 55 → 0,025; 65 → 0,070; 75 → 0,180; 85 → 0,400; 100 → 1,000 |
 | Salud_efectiva | real | 1–100 | puntos | atributos, F1 | De cada colono, con el declive de su edad |
 | `salud_referencia` | real | 1–100 | puntos | data/ | Propuesta: 50 (la media de la población; atributos, F3) |
 | `pendiente_riesgo_salud` | real | 0–2 | — | data/ | Propuesta: 1 (un 1 % más de riesgo por punto de Salud por debajo de la referencia) |
 | `factor_salud_min`, `factor_salud_max` | real | 0,1–1 · 1–5 | — | data/ | Propuesta: 0,5 y 2 |
 | `factor_riesgo_carencia` | real | 1–10 | — | data/ | Propuesta: 3 |
 | `riesgo_extra_anual` | real | ≥ 0 | 1/año | colonos/salud | Cero en el MVP |
+| `mortality_end_min_age_years` | real | 1–150 | años | data/ | Base: 100; edad mínima del último punto de `riesgo_por_edad` |
+| `mortality_end_min_rate_per_year` | real | > 0 y ≤ 5 | 1/año natural | data/ | Base: 1; tasa mínima del último punto de `riesgo_por_edad` |
 
-**Rango de salida:** ≥ 0; sin tope. El tramo final de la tabla (≥ 1 por año a los 100) hace finita la vida.
+**Rango de salida:** ≥ 0; sin tope. El tramo final de la tabla (con los valores base, ≥ 1 por año a los 100) hace finita la vida.
 **Ejemplo:** 65 años, Salud efectiva 31,5 (innato 50 con declive: atributos, F1), sin carencias: 0,070 × (1 + 18,5/100) × 1 = 0,083 por año. Con hambre: 0,249.
 
 ### F3. Probabilidad de morir en un día
@@ -396,7 +398,7 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 - las edades de `etapas` crecen desde 0; `capacidad_laboral` está entre 0 y 1; hay una etapa con capacidad 0 desde la edad 0 (infancia);
 - el inicio de la madurez y de la vejez son los de atributos (`edad_inicio_declive_anios`, `edad_declive_fuerte_anios`): no se declaran aquí;
 - `riesgo_por_edad` y `fertilidad_por_edad` tienen edades estrictamente crecientes, y la primera es 0 (riesgo) o `≥ 0` (fertilidad);
-- la última tasa de `riesgo_por_edad` es ≥ 1 y su última edad ≥ 100 (la vida es finita);
+- la última tasa de `riesgo_por_edad` es ≥ `mortality_end_min_rate_per_year` y su última edad ≥ `mortality_end_min_age_years` (la vida es finita). Los dos mínimos son parámetros de `data/` y un dato o un mod puede bajarlos de 1 y de 100 (decisión del usuario, 2026-12-07);
 - `factor_salud_min` ≤ 1 ≤ `factor_salud_max`;
 - `edad_pareja_min_anios` ≥ `edad_fin_adolescencia_anios`;
 - `especies_funerarias` existe en la lista de especies de vegetación y tiene al menos una;
@@ -424,6 +426,8 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 | `edad_fin_adolescencia_anios` | 17 | 15–25 | Capacidad reducida demasiado tiempo | Sin etapa intermedia | F1; `edad_pareja_min_anios` |
 | `capacidad_laboral` adolescencia | 0,7 | 0–1 | El adolescente no se nota | Un adolescente no sirve | Trabajo |
 | `riesgo_por_edad` | F2 | 0–5 por año | Mortalidad disparada: la colonia se apaga | Nadie muere de viejo: sin generaciones | F3; F8; salud |
+| `mortality_end_min_age_years` | 100 | 1–150 | Se rechazan tablas de riesgo que acaban antes | La tabla puede acabar muy pronto y su última tasa vale para siempre | F2; `riesgo_por_edad` |
+| `mortality_end_min_rate_per_year` | 1 | > 0 y ≤ 5 | Se exige una tasa final muy alta: nadie pasa mucho del último punto | Vidas muy largas más allá del último punto | F2; `riesgo_por_edad` |
 | `salud_referencia` | 50 | 1–100 | La Salud media aumenta el riesgo de todos | La Salud media lo reduce | F2; atributos F3 |
 | `pendiente_riesgo_salud` | 1 | 0–2 | La Salud decide quién muere | La Salud no importa | F2 |
 | `factor_salud_min` / `_max` | 0,5 / 2 | 0,1–1 / 1–5 | La Salud decide quién muere | La Salud no importa | F2 |
