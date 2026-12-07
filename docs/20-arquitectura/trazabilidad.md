@@ -5,13 +5,14 @@ estado: borrador
 fecha: 2026-12-07
 relacionados:
   - docs/20-arquitectura/requisitos-tecnicos.md
+  - docs/20-arquitectura/revision-arquitectura-2026-12-07.md
   - docs/20-arquitectura/revision-arquitectura-2026-12-06.md
   - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
 ---
 
 # Trazabilidad de requisitos técnicos (TR → ADR)
 
-Documento **derivado**: lo regenera `/architecture-review` en cada revisión; no se edita a mano. Última regeneración: 2026-12-07, en sesión admin y **sin revisión de arquitectura** (sin veredicto), para recoger la aprobación de ADR-0014, 0015, 0017, 0018, 0019 y 0028.
+Documento **derivado**: lo regenera `/architecture-review` en cada revisión; no se edita a mano. Última regeneración: 2026-12-07, **regeneración admin** (no es una revisión nueva), para aplicar los cambios de estado y el alta de `revision-arquitectura-2026-12-07.md` (CONCERNS).
 
 **Cómo se calcula.** El estado de cada fila sale de la columna «Estado» de `requisitos-tecnicos.md`; los ADR de cada grupo, de la sección «Requisitos que cubre» de los 28 ADR (los 28 aprobados). El origen y el texto de cada requisito están en el registro y no se repiten aquí.
 
@@ -24,11 +25,11 @@ Documento **derivado**: lo regenera `/architecture-review` en cada revisión; no
 | ❓ Sin evaluar | — |
 
 ## Resumen de cobertura
-298 TR vigentes (300 filas; TR-tiempo-007 y TR-terra-007, sustituidos).
+299 TR vigentes (301 filas; TR-tiempo-007 y TR-terra-007, sustituidos).
 
 | ✅ | 🟡 | ⚠️ | ❌ | ❓ |
 |---|---|---|---|---|
-| 274 (91,9 %) | 0 | 18 (6,0 %) | 6 (2,0 %) | 0 |
+| 271 (90,6 %) | 0 | 22 (7,4 %) | 6 (2,0 %) | 0 |
 
 ## Matriz por sistema
 Entre paréntesis, los ADR que citan algún TR del grupo. Los rangos son inclusivos.
@@ -48,7 +49,7 @@ Entre paréntesis, los ADR que citan algún TR del grupo. Los rangos son inclusi
 | determinismo | 001–006 (0001, 0002, 0004, 0005, 0006, 0013, 0026) | — | — | — |
 | trazado | 001–012 (0003, 0011, 0016, 0017, 0020) | — | — | — |
 | camara | 001–007 (0002, 0007, 0010, 0011, 0017) | — | — | — |
-| luz | 001–003, 005–007 (0007, 0011, 0019) | — | 004 | — |
+| luz | 001–003, 006, 007 (0007, 0011, 0019) | — | 004, 005 | — |
 | suelo | 001, 003, 005, 006 (0002, 0003, 0004, 0008) | — | 002, 004, 007 | — |
 | veg | 001, 003–006, 008 (0002, 0003, 0005, 0006, 0012, 0015) | — | 002, 007 | — |
 | alm | 001–006 (0004, 0006, 0007, 0012, 0015, 0018) | — | — | — |
@@ -60,10 +61,10 @@ Entre paréntesis, los ADR que citan algún TR del grupo. Los rangos son inclusi
 | edif | 001–004, 006–008 (0003, 0004, 0007, 0008, 0012, 0015, 0018, 0021) | — | — | 005 |
 | rec | 001–007 (0006, 0007, 0012, 0015, 0018) | — | — | — |
 | min | 001–007 (0003, 0007, 0008, 0015, 0017) | — | — | — |
-| ctrans | 001–005 (0003, 0010, 0014) | — | — | — |
+| ctrans | 001, 002, 004, 005 (0003, 0010, 0014) | — | 003 (0014) | — |
 | clima | 001–005, 007 (0002, 0004, 0005, 0012, 0023) | — | 006 (0019) | — |
 | atrib | 001–004 (0004, 0005, 0006, 0007) | — | — | — |
-| ocio | 001–006, 008 (0002, 0004, 0012, 0014, 0015) | — | 007 | — |
+| ocio | 001, 003–006, 008 (0002, 0004, 0012, 0014, 0015) | — | 002, 007, 009 | — |
 | ltrans | 001–004, 006 (0002, 0003, 0012, 0015, 0028) | — | — | 005 |
 | ohid | 001–003 (0003, 0008, 0020) | — | — | — |
 | riego | 001–003 (0012, 0015, 0020) | — | — | — |
@@ -79,27 +80,32 @@ Entre paréntesis, los ADR que citan algún TR del grupo. Los rangos son inclusi
 
 Notas de la matriz:
 - **✅ por nota posterior**, sin fila en «Requisitos que cubre»: agua-023 y agua-024 (ADR-0001), ohid-003 (ADR-0020), guardado-006, 008, 010 y 012 (ADR-0012, ADR-0021).
-- **TR-zonas-001 y 004** están `resuelto` en el registro desde la aprobación de ADR-0015, que no los tiene como fila propia en «Requisitos que cubre».
+- **TR-zonas-001 y 004** dependen de dos ADR para estar `resuelto`: ADR-0008 (capas por celda) y ADR-0015 D1 (consulta por zona y Bosque de difuntos), que los cita en una fila compartida con TR-veg-001.
+- **TR-ocio-009** (alta del 2026-12-07) no está en el «Requisitos que cubre» de ningún ADR: lo cubre en parte ADR-0014 (D8, D11 y su nota posterior).
 - **TR-terra-006** (resuelto por ADR-0008) aparece también en ADR-0014 (invalidación de rutas).
 
 ## Aprobados el 2026-12-07
 | ADR | TR que cita en «Requisitos que cubre» |
 |---|---|
 | 0014 Rutas, conectividad y desplazamiento | cam-001, 002, 003, 005, 007, 008; ctrans-001, 002, 003; ocio-002, 003; nec-003; terra-006; trab-005 |
-| 0015 Índices, reservas y asignación | alm-003; ltrans-001; rec-002, 003, 004, 007; min-002, 003, 004; proc-006; cam-006; trab-001, 006; obras-002; ciclo-004, 008; zonas-002, 005; edif-004; riego-001; ocio-001, 008; veg-001 |
+| 0015 Índices, reservas y asignación | alm-003; ltrans-001; rec-002, 003, 004, 007; min-002, 003, 004; proc-006; cam-006; trab-001, 006; obras-002; ciclo-004, 008; zonas-001, 002, 004, 005; edif-004; riego-001; ocio-001, 008; veg-001 |
 | 0017 Render del terreno | render-001, 003; terra-001; cam-004; min-007; trazado-007; camara-006 |
 | 0018 Render de instancias | veg-007; rec-006; recur-007; alm-005; edif-006; zonas-009; avisos-008; capas-002; render-003, 004 |
 | 0019 Luz, sombras y entorno | luz-001 a 006; render-003; clima-006 |
 | 0028 Asignación con rutas | ltrans-002; nec-003; trab-005 |
 
-## Parciales (⚠️ 18)
+## Parciales (⚠️ 22)
 | TR | ADR que cubre una parte | Qué falta | Dónde se cierra |
 |---|---|---|---|
+| ctrans-003 | 0014 | Criterio 4 sin medir con las salidas de R1 | Primera historia de rutas |
+| ocio-002 | 0014 | Pico del ocio con R1, sin medir | Primera historia de rutas |
+| ocio-009 | 0014 | Forma, memoria y coste a escala del campo local de la casa | SP-6c, antes de la primera historia de rutas (R17) |
+| luz-005 | 0019 | Reflejo del agua de noche sin revisar (L5) | Primera historia de luz y sombras |
 | render-001 | 0017 | Costuras sin revisar en capturas | Historia de render del terreno |
 | render-003 | 0017, 0018, 0019 | GPU mínima estimada sin medir (R10); equipo de referencia provisional | Cuando haya otro equipo |
 | render-004 | 0018 | Animación de los colonos sin revisar en capturas (I8) | Revisión del usuario |
 | veg-007 | 0018 | Salto entre niveles sin revisar en capturas (I7) | Revisión del usuario |
-| avisos-008 | 0018 | Capturas sin revisar (I7) y contorno de islas sin implementar | Historia de avisos |
+| avisos-008 | 0018 | Contorno de islas sin implementar (medido en SP-8, I5) | Historia de avisos |
 | luz-004 | 0019 | Pasada tras el tonemap (R7) sin verificar en Godot 4.7 | Historia de luz |
 | clima-006 | 0019 | Escarcha, reverberación y polvo sin medir | Historia de presentación del clima |
 | suelo-002, 004, 007 | 0002, 0007, 0013 | Integración, archivo de datos y coste medido | Historia de suelo |
@@ -130,3 +136,4 @@ Ninguno pide un ADR nuevo.
 | 2026-12-02 | 281 | 171 | 0 | 27 | 83 | 60,9 % | 13 / 13 | FAIL (cobertura del Núcleo) |
 | 2026-12-06 | 297 | 220 | 53 | 18 | 6 | 74,1 % | 22 / 27 | CONCERNS |
 | 2026-12-07 | 298 | 274 | 0 | 18 | 6 | 91,9 % | 28 / 28 | Sin revisión (regeneración admin) |
+| 2026-12-07 (2) | 299 | 271 | 0 | 22 | 6 | 90,6 % | 28 / 28 | CONCERNS (revisión; regeneración admin) |
