@@ -62,4 +62,12 @@ Preguntas 19 a 21 de colonos/ocio tras R25 (recomendadas, 2026-12-07; por reflej
 | R29 | A quién afecta R25 | **Solo el ocio general de adultos**; el laboral sigue junto a la caseta y los niños cerca de casa |
 | R30 | Radio (250 m) y número de candidatos (6) | Pendientes de SP-6d (R26) |
 
+SP-6d (`docs/30-investigacion/spike-rutas-d.md`, **parcial**: R25 con los sitios más cercanos resuelve el pico del ocio, 5,7–7,7 ms en el peor paso con N ≤ 4; el p99 de la jornada sigue en 37–40 ms por búsquedas de ≈ 1 km que ningún campo sirve). Decisiones del usuario (todas las recomendadas):
+
+| # | Tema | Elegido | Efecto |
+|---|---|---|---|
+| R31 | P99 restante de rutas (comedor de las 13:00 con crecida 139–197 ms, tráfico de la crecida 38–48 ms, camino terminado 60 ms, porteadores 11,4 ms) | **Pasos de frontera con presupuesto propio** | Esos pasos salen del criterio 4 (que se mide en pasos normales) y tienen tope propio por tipo; las cifras medidas superan los 25 ms de R9 en varios casos, así que los topes quedan como propuesta provisional y el reparto 3 + 0,5 + 0,5 sigue reabierto hasta fijarlos. |
+| R32 | Candidatos del ocio (R25) | **N = 4** (los 4 sitios más cercanos con el índice por trozo; el radio es solo un tope) | Radio y N dejan de estar «pendientes de SP-6d». |
+| R33 | `leisure_stagger_steps` | **Se quita para el ocio**; el desfase del turno (`shift_stagger_steps`) se mantiene | Sin desfase el pico del ocio es de 4,1 ms. |
+
 Pendiente de decisión (ya sin R10 a R12): revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
