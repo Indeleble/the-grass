@@ -616,7 +616,7 @@ Salen de la primera `/design-review` (`revisiones.md`). Las tres primeras bloque
 28. **Decisión del usuario, 2026-11-30 (C-B4, opción a).** Trabajo no emite «ir al puesto» para los puestos de acarreo (regla 20).
 
 ### Cambios por el pico de rutas (R1, 2026-12-07)
-Decidido por el usuario: la salida al turno y el inicio del ocio se desfasan por colono (ADR-0014 D8; regla 20). Impacto: `production/informes/cambios-de-diseno/impacto-2026-12-07-pico-de-rutas-r1.md`. Quedan sin decidir:
+Decidido por el usuario: la salida al turno y el inicio del ocio se desfasan por colono (ADR-0014 D8; regla 20). Desde R33 (2026-12-07) el ocio ya no desfasa su salida; el desfase del turno (`shift_stagger_steps`) se mantiene. Impacto: `production/informes/cambios-de-diseno/impacto-2026-12-07-pico-de-rutas-r1.md`. Quedan sin decidir:
 
 29. `[PREGUNTA: aplicada la recomendada]` **Forma y valor del desfase** (regla 20). Aplicado: retraso fijo por colono (identificador módulo la ventana), solo hacia después del inicio de la franja, con `shift_stagger_steps` = 15 sin medir; las horas en el sitio siguen contando según la regla 15, así que quien sale más tarde trabaja algo menos. Alternativas: que salga antes para llegar a su hora (mueve el servicio anterior); retraso sorteado con semilla (mismo reparto, más azar); compensar las horas perdidas.
 30. `[PREGUNTA: aplicada la recomendada]` **Porteadores.** Aplicado: sus viajes no se desfasan (R1 no toca `logistica/transporte`). Alternativa: aplicar el mismo paso de salida al primer viaje de la franja, si la medida con R1 lo pide.
