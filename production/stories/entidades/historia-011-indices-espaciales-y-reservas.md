@@ -1,13 +1,13 @@
 # Historia 011: Índice por trozo, búsqueda del más cercano, índice por clave y memoria de trabajo
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/entidades-011-indices-espaciales-y-reservas
-> **Versión del manifiesto**: 2026-12-07
-> **Última actualización**: 2026-12-07 (reescrita con ADR-0015 aprobado)
+> **Rama**: sesion/dev-entidades-011
+> **Versión del manifiesto**: 2026-12-07e
+> **Última actualización**: 2026-12-07 (/dev-story)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), consultas por posición; `docs/10-sistemas/produccion/recoleccion/especificacion.md` (estado: aprobado), regla 6
@@ -58,7 +58,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Indexing/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~Simulation.Tests.Indexing"`, con solo las firmas:
+```
+Con error TheGrass.Simulation.Tests.Indexing.StepScratchTests.Rent_Zero_ReturnsAnEmptySpan
+   System.NotImplementedException : The method or operation is not implemented.
+Con error TheGrass.Simulation.Tests.Indexing.KeyedIndexTests.Refresh_WithoutMarks_DoesNotCallTheSource
+   System.NotImplementedException : The method or operation is not implemented.
+Con error TheGrass.Simulation.Tests.Indexing.ChunkIndexTests.Constructor_NonPositiveSize_Throws(chunksX: 1, chunksZ: 1, chunkSideMm: 0)
+   Expected: typeof(System.ArgumentOutOfRangeException) · Actual: typeof(System.NotImplementedException)
+Con error! - Con error: 41, Superado: 0, Omitido: 0, Total: 41
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
