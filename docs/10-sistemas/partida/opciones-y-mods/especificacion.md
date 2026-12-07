@@ -2,14 +2,14 @@
 titulo: Opciones y mods
 sistema: partida/opciones-y-mods
 estado: aprobado
-fecha: 2026-12-06
-relacionados: [docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md, docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/10-sistemas/partida/guardado/especificacion.md]
+fecha: 2026-12-07
+relacionados: [docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md, docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/inicio-y-fin/especificacion.md, docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/interfaz/ciclo-de-luz/especificacion.md, docs/10-sistemas/interfaz/camara-y-controles/especificacion.md, docs/10-sistemas/mundo/clima/especificacion.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/10-sistemas/partida/guardado/especificacion.md, docs/40-decisiones/adr-0019-luz-sombras-y-entorno.md]
 ---
 
 # Opciones y mods
 
 ## Resumen
-Lo que el jugador ajusta fuera de la simulación: un **menú de opciones** (juego, controles, accesibilidad, gráficos, sonido) y un **gestor de mods** que lista, activa, ordena y comprueba los mods de datos, de recursos y de código. Las opciones son del jugador, no de la partida: no cambian el resultado de la simulación y no entran en el hash de estado. Los mods sí son de la partida: un guardado registra qué mods y qué versiones se usaron, y al cargar se comparan con los instalados. En el MVP entra solo lo que las especificaciones aprobadas ya piden a este subsistema (pausa automática, luz fija, alto contraste, patrón de las capas, reducir movimiento, volumen de los avisos y el menú que los aloja); el resto queda en «Partes aplazadas».
+Lo que el jugador ajusta fuera de la simulación: un **menú de opciones** (juego, controles, accesibilidad, gráficos, sonido) y un **gestor de mods** que lista, activa, ordena y comprueba los mods de datos, de recursos y de código. Las opciones son del jugador, no de la partida: no cambian el resultado de la simulación y no entran en el hash de estado. Los mods sí son de la partida: un guardado registra qué mods y qué versiones se usaron, y al cargar se comparan con los instalados. En el MVP entra solo lo que las especificaciones aprobadas ya piden a este subsistema (pausa automática, luz fija, alto contraste, patrón de las capas, reducir movimiento, volumen de los avisos, objetivo de fotogramas y el menú que los aloja); el resto queda en «Partes aplazadas».
 
 > **Referencia rápida** — Capa: `Presentación` · Prioridad: `Vertical slice (parte MVP: opciones que piden las aprobadas)` · Depende de: `partida/tiempo, interfaz/capas-de-informacion, interfaz/avisos, interfaz/ciclo-de-luz, interfaz/camara-y-controles, mundo/clima; débil: partida/guardado, partida/inicio-y-fin, produccion/recursos-y-materiales` · Pilares: `Condiciones, no órdenes; el estado del mundo se ve en el mundo (principio transversal)`
 
@@ -97,6 +97,7 @@ Abre el menú y lo deja a su gusto sin que el valle se entere: más contraste, m
 25. **Gráficos** (aplazado, con las líneas ya fijadas). Calidad de las sombras, distancia de visión, resolución de render, pantalla completa, VSync y límite de fotogramas. Los valores de calidad no pueden cambiar lo que el jugador **lee** (los estados críticos, el agua y los colonos se ven con cualquier calidad; `interfaz/ciclo-de-luz`, regla 10). Dependen del spike R-06 (equipo de referencia).
 26. **Guardado automático** (la regla es de `partida/guardado`, reglas 13 a 16). Interruptor «Guardado automático» en la sección «Juego», activado por defecto (`autoguardado_activo_defecto`, dueño guardado). Es una opción del jugador (regla 3): no se guarda con la partida. Desactivarlo no borra los automáticos que ya existen. En el MVP no se eligen aquí el intervalo ni el número de ranuras.
 27. **Idioma** (la regla es de `interfaz/idioma-y-textos`, reglas 2, 3 y 15). Fila «Idioma» en la sección «Juego»: un selector con los idiomas instalados, cada uno escrito en su propio nombre («English», «Español»), también los que traen los mods activos. El cambio es inmediato (regla 4), se guarda en el archivo de ajustes del jugador (regla 3: por instalación, fuera de la partida y del hash) y no cambia el resultado de la simulación. Sin ajuste guardado rige el idioma por defecto de idioma-y-textos (regla 3). Si el idioma guardado ya no existe, se usa el por defecto sin borrar el ajuste (regla 15 de idioma-y-textos). «Restablecer» de la sección devuelve el idioma al por defecto y borra el ajuste guardado.
+28. **Objetivo de fotogramas** (decisión del usuario, 2026-12-07, R18; lo piden ADR-0017 D11 y ADR-0019 D6). Fila «Objetivo de fotogramas» en la sección «Juego»: un selector con **30 o 60** fps. En el primer arranque, sin ajuste guardado, el juego **propone** el valor según el equipo; el jugador lo puede cambiar cuando quiera y el cambio es inmediato (regla 4). De él salen los umbrales de la degradación del render (ADR-0019 D6) y el presupuesto del agua por fotograma (R16): en un equipo débil el agua va más lenta, pero se pierde tiempo real, no pasos, así que el resultado de la simulación no cambia (regla 3). No es el límite de fotogramas de la regla 25. `[PREGUNTA: propuesta sin confirmar]` La sección («Juego», porque «Gráficos» está aplazada), la fase (MVP), cómo se detecta el equipo, el valor si no se puede detectar (`target_fps_default`, 60) y que «Restablecer» vuelva al valor detectado.
 
 ### Estados y transiciones
 Estado de una opción: **Valor por defecto** → **Valor del jugador** (al cambiarla) → **Valor por defecto** (al restablecer). Casilla especial de la luz fija: Libre → En enfriamiento (tras aceptar un cambio) → Libre (pasado `enfriamiento_luz_fija_s`), con la marca «se aplica al reanudar/cargar» mientras haya un cambio sin aplicar.
@@ -109,6 +110,7 @@ Estado de un mod: **Desactivado** ↔ **Activo** (solo en el menú principal), c
 | partida/tiempo | Opción de pausa automática; orden de Pausar al abrir el menú | Estado de tiempo; enfriamiento de la pausa |
 | interfaz/ciclo-de-luz | Opción de luz fija; textos de la casilla; mensaje al cargar | Si la casilla está en enfriamiento y cuánto le queda; la condición del mensaje |
 | interfaz/capas-de-informacion | Paleta, patrón y reducir movimiento | Listas de clases y de paletas por vista; `delta_color_min_cvd` |
+| Render y agua (ADR-0019 D6; ADR-0017 D11) | Objetivo de fotogramas (regla 28) | — |
 | interfaz/avisos | Volumen de los avisos, pausa automática | Aviso informativo del fallo de un mod |
 | interfaz/camara-y-controles | Asignación por defecto (lectura); opciones de cámara (aplazadas) | Acciones y teclas de los mods; validación de conflictos |
 | mundo/clima | Reducir movimiento | Lista de señales de movimiento |
@@ -171,6 +173,7 @@ Todo valor de balance o de diseño vive en `data/`. Los valores iniciales de las
 | `patron_capas_defecto` | verdadero | bool | — | — | Regla 11 |
 | `paleta_defecto` | `defecto` | `defecto` / `alto_contraste` | — | — | Regla 10 |
 | `reducir_movimiento_defecto` | falso | bool | — | — | Regla 12 |
+| `target_fps_default` `[PREGUNTA: propuesta]` | 60 | 30 / 60 | Menos margen en equipos débiles | Imagen menos fluida | Regla 28 (solo si no se puede detectar el equipo) |
 | `volumen_general_defecto` | 0,8 | 0–1 | Más fuerte | Más bajo | Regla 13 |
 | `volumen_avisos_defecto` | 0,8 | 0–1 | Más fuerte | Más bajo | Regla 13 |
 | `volumen_ambiente_defecto` | 0,6 | 0–1 | Más fuerte | Más bajo | Regla 13 (aplazado) |
@@ -187,7 +190,7 @@ Los cuatro parámetros de mods son técnicos, viven en `data/partida/mods`, y un
 
 De otros sistemas (solo referencia): `autoguardado_activo_defecto` (guardado); `enfriamiento_luz_fija_s`, `hora_luz_fija` (ciclo de luz); `enfriamiento_pausa_auto_dias`, `guarda_reanudar_tras_pausa_auto_ms` (tiempo); `texto_min_px`, `delta_color_min_cvd` (avisos y capas); asignación de acciones por defecto (camara-y-controles).
 
-Validación: los cuatro parámetros de mods, mayores que 0; volúmenes en 0–1; `contraste_texto_alto_min` ≥ 4,5; `paleta_defecto` ∈ {`defecto`, `alto_contraste`}; cada opción de un mod con su identificador único y su valor por defecto en rango.
+Validación: los cuatro parámetros de mods, mayores que 0; volúmenes en 0–1; `contraste_texto_alto_min` ≥ 4,5; `paleta_defecto` ∈ {`defecto`, `alto_contraste`}; `target_fps_default` ∈ {30, 60}; cada opción de un mod con su identificador único y su valor por defecto en rango.
 
 ## Requisitos visuales y sonoros
 - La paleta de alto contraste tiene una captura aprobada por el art-director para cada vista de capa, la leyenda, el cuadro del cursor y las marcas de avisos, en las tres simulaciones de daltonismo.
@@ -220,7 +223,7 @@ Validación: los cuatro parámetros de mods, mayores que 0; volúmenes en 0–1;
 7. **Borrador `partida/inicio-y-fin/pantallas.md` (otra sesión):** su dependencia con este subsistema pasa de «En redacción» a «Borrador», y su línea de aplazados «selección de mods en la creación» se resuelve aquí: los mods se gestionan en el menú principal (regla 16), no en la creación.
 
 ## Partes aplazadas
-- **MVP** (imprescindible: lo que piden las aprobadas): menú de opciones con pausa (reglas 1–5); pausa automática (7); guardado automático (26); luz fija con sus textos y mensaje (9); alto contraste (10); patrón (11); reducir movimiento (12); volumen general y de avisos (13); controles en solo lectura (24); restablecer (5).
+- **MVP** (imprescindible: lo que piden las aprobadas): menú de opciones con pausa (reglas 1–5); pausa automática (7); guardado automático (26); luz fija con sus textos y mensaje (9); alto contraste (10); patrón (11); reducir movimiento (12); volumen general y de avisos (13); controles en solo lectura (24); restablecer (5); objetivo de fotogramas (28).
 - **Vertical slice** (prioridad del mapa): gestor de mods completo (14–23), registro de mods en el guardado y diálogo de carga (19–20), volúmenes de ambiente y música, y archivo de ajustes con diagnóstico (caso 1).
 - **Aplazado** (sin fecha): reasignación de teclas y opciones de cámara (sensibilidad, invertir ejes, borde, campo de visión), gráficos (25), perfiles de jugador, escala de la interfaz y tamaño del texto del jugador, perfiles de mods (conjuntos guardados) y sincronización con una tienda de mods.
 - En el MVP, sin gestor de mods: la partida se crea con los datos base y sin mods. (Decisión del usuario, 2026-11-30: sin gestor en el MVP; el soporte técnico de mods lo decide arquitectura.)
@@ -232,4 +235,6 @@ Validación: los cuatro parámetros de mods, mayores que 0; volúmenes en 0–1;
 - Registro de opciones y de acciones de los mods con identificadores estables, y su validación al arrancar.
 
 ## Preguntas abiertas
-Ninguna. Las 11 decisiones que se habían aplicado como recomendadas (reglas 1, 2, 8, 9, 12, 13, 16, 20, 21, 23 y «Partes aplazadas») las aceptó el usuario el 2026-11-30 y están registradas en su texto.
+- `[PREGUNTA]` Regla 28 (objetivo de fotogramas, R18): sección «Juego», fase MVP, cómo se detecta el equipo, `target_fps_default` = 60 si no se puede detectar y «Restablecer» al valor detectado. Decidido por el usuario: que es opción del jugador, 30 o 60, con valor inicial detectado.
+
+Las 11 decisiones que se habían aplicado como recomendadas (reglas 1, 2, 8, 9, 12, 13, 16, 20, 21, 23 y «Partes aplazadas») las aceptó el usuario el 2026-11-30 y están registradas en su texto.

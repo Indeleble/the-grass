@@ -2,7 +2,7 @@
 titulo: Pruebas — Opciones y mods
 sistema: partida/opciones-y-mods
 estado: aprobado
-fecha: 2026-12-06
+fecha: 2026-12-07
 relacionados: [./especificacion.md]
 ---
 
@@ -15,8 +15,8 @@ Fase: **MVP** = parte imprescindible; **VS** = Vertical slice; **Dif** = aplazad
 | CA-01 | GIVEN una partida en curso WHEN se abre el menú de opciones THEN el tiempo pasa a En pausa; al cerrarlo sigue En pausa y no se reanuda solo | Regla 2 | automático | MVP |
 | CA-02 | GIVEN el menú principal WHEN se abre el menú de opciones THEN no se pide ninguna pausa al tiempo (Detenido) | Caso 12 | automático | MVP |
 | CA-03 | GIVEN una partida con la opción X cambiada WHEN se guarda y se carga con otra partida THEN X conserva el valor del jugador y el hash de estado de la simulación no cambia respecto a la opción por defecto | Regla 3 | automático | MVP |
-| CA-04 | GIVEN dos ejecuciones con la misma semilla y distintas opciones (paleta, patrón, reducir movimiento, volumen, luz fija, pausa automática) WHEN corre el mismo número de pasos THEN el hash de estado es idéntico | Regla 3 | automático (soak con semilla fija) | MVP |
-| CA-05 | GIVEN una instalación nueva WHEN se leen las opciones THEN todas tienen el valor de `data/` y el código no contiene esos literales | Regla 5; Parámetros | automático | MVP |
+| CA-04 | GIVEN dos ejecuciones con la misma semilla y distintas opciones (paleta, patrón, reducir movimiento, volumen, luz fija, pausa automática, objetivo de fotogramas) WHEN corre el mismo número de pasos THEN el hash de estado es idéntico | Regla 3 | automático (soak con semilla fija) | MVP |
+| CA-05 | GIVEN una instalación nueva WHEN se leen las opciones THEN todas tienen el valor de `data/` (salvo el objetivo de fotogramas, que se detecta: CA-70) y el código no contiene esos literales | Regla 5; Parámetros | automático | MVP |
 | CA-06 | GIVEN el archivo de ajustes ausente, ilegible o con valor fuera de rango WHEN arranca el juego THEN se usan los valores por defecto, se muestra el mensaje y el archivo ilegible no se borra | Caso 1 | automático | MVP |
 | CA-07 | GIVEN un archivo con una opción que ya no existe y sin una nueva WHEN se lee THEN la retirada se ignora y la nueva toma su valor por defecto | Regla 6 | automático | MVP |
 | CA-08 | GIVEN «Restablecer» en una sección WHEN se confirma THEN solo esa sección vuelve a sus valores por defecto; sin confirmar no cambia | Regla 5 | automático | MVP |
@@ -81,6 +81,8 @@ Fase: **MVP** = parte imprescindible; **VS** = Vertical slice; **Dif** = aplazad
 | CA-67 | GIVEN los parámetros de mods de `data/partida/mods` WHEN arranca la validación THEN un valor no positivo se rechaza nombrándolo; cambiar un presupuesto de operaciones cambia el hash de `data/` y cambiar `aviso_tiempo_llamada_ms` o `mod_sin_respuesta_s` no | Parámetros; ADR-0021 D8 | automático | VS |
 | CA-68 | Los de `interfaz/idioma-y-textos` **CA-01** (selector «Idioma» en Opciones → Juego con el nombre propio de cada idioma, también los de mods) y **CA-32** («Restablecer» devuelve el idioma al por defecto y borra el ajuste) se comprueban en esta pantalla; no se repiten aquí | Reglas 5 y 27; idioma-y-textos reglas 2 y 3 | según idioma-y-textos | MVP |
 | CA-69 | Los de `interfaz/idioma-y-textos` **CA-09** y **CA-10** (marca de advertencia en la fila del mod con el detalle de los fallos de textos al pasar el cursor) se comprueban en el gestor de mods; no se repiten aquí | Regla 22; idioma-y-textos regla 14 | según idioma-y-textos | VS |
+| CA-70 | GIVEN una instalación sin ajuste guardado WHEN arranca el juego THEN «Objetivo de fotogramas» muestra 30 o 60 según el equipo detectado (con un doble de la detección), y `target_fps_default` si no se puede detectar `[PREGUNTA: propuesta]` | Regla 28; R18 | automático | MVP |
+| CA-71 | GIVEN el selector WHEN el jugador elige el otro valor THEN solo ofrece 30 y 60, se aplica al instante, se conserva al reiniciar aunque la detección diga otra cosa y el hash de estado no cambia; «Restablecer» de «Juego» vuelve al valor detectado `[PREGUNTA: propuesta]` | Reglas 3, 5 y 28; R18 | automático | MVP |
 
 ## Notas
 - Los criterios CA-15, CA-16, CA-19, CA-20, CA-23, CA-27 y CA-57 se verifican con captura (godot-mcp-runtime) y revisión del usuario; los umbrales los fija el ux-designer con simulación de daltonismo.
