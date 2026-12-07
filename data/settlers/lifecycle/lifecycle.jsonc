@@ -18,7 +18,9 @@
   "adolescence_end_age_years": 17,
 
   // Yearly risk of death by age (F2): linear interpolation, constant after the last point.
-  // The last point must be 100 years or more with a rate of 1 or more, so that life is finite.
+  // So that life is finite, the last point must reach at least this age and at least this rate.
+  "mortality_end_min_age_years": 100,
+  "mortality_end_min_rate_per_year": 1,
   "mortality_by_age": [
     { "age_years": 0, "rate_per_year": 0.030 },
     { "age_years": 1, "rate_per_year": 0.010 },

@@ -28,11 +28,6 @@ public static class LifecycleBinding
     private const string MortalityTable = "mortality_by_age";
     private const string AgeKey = "age_years";
 
-    // A table of risk that never reaches certain death would make a life without end. The specification fixes
-    // where it must have reached it: a validity bound of the table, not a balance value.
-    private const int LastMortalityAgeYearsAtLeast = 100;
-    private const int CertainDeathRate = 1;
-
     /// <summary>The names of the three lists.</summary>
     public static ParameterBinding Names =>
         ParameterBinding.Of(NamesName, NamesDataPath, new SchemaMigrations(1), (root, _) => TypedNames(root.Value));
@@ -180,20 +175,22 @@ public static class LifecycleBinding
             }
         }
 
+        // A table of risk that ends too soon or too low would make a life without end.
         public IEnumerable<ContentError> MortalityEndsInCertainDeath()
         {
             var last = values[MortalityTable]!.AsArray().Count - 1;
             var point = values[MortalityTable]![last]!;
-            if (point[AgeKey]!.GetValue<decimal>() < LastMortalityAgeYearsAtLeast)
+            if (point[AgeKey]!.GetValue<decimal>() < Value("mortality_end_min_age_years"))
             {
                 yield return report.At(
-                    $"/{MortalityTable}/{last}/{AgeKey}", $"the last '{AgeKey}' must be {LastMortalityAgeYearsAtLeast} or more");
+                    $"/{MortalityTable}/{last}/{AgeKey}", $"the last '{AgeKey}' must not be less than 'mortality_end_min_age_years'");
             }
 
-            if (point["rate_per_year"]!.GetValue<decimal>() < CertainDeathRate)
+            if (point["rate_per_year"]!.GetValue<decimal>() < Value("mortality_end_min_rate_per_year"))
             {
                 yield return report.At(
-                    $"/{MortalityTable}/{last}/rate_per_year", $"the last 'rate_per_year' must be {CertainDeathRate} or more");
+                    $"/{MortalityTable}/{last}/rate_per_year",
+                    "the last 'rate_per_year' must not be less than 'mortality_end_min_rate_per_year'");
             }
         }
 
