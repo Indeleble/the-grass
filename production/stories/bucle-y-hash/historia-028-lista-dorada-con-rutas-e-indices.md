@@ -1,7 +1,7 @@
 # Historia 028: Lista dorada de procesos con rutas e índices
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -60,11 +60,12 @@ Build_RouteAndIndexProcessesOfTheDesign_RunBeforeAssignmentAndNeeds [FAIL]
 - Manifiesto actualizado de 2026-12-07 a 2026-12-07e al empezar; sus cambios no tocan las reglas de la historia.
 - La tercera nota de implementación está superada: ADR-0002 ya tiene la nota del 2026-12-07 con las filas de `storage.indexes` y `resources.indexes`, iguales a ADR-0015 D2.
 - `/story-readiness` no consta ejecutado.
+- Sin commit `feat(...)`: no hay código de producción y el commit del verde va como `test(...)`. Decidido (2026-12-07).
 
 ## Revisión de código
 Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `tests/Simulation.Tests/Loop/ProcessScheduleTests.cs`
-1. El diagrama de ADR-0015 pone `storage.indexes` y `resources.indexes` antes de `zones.allocation`, pero ni la tabla D2 ni la nota de ADR-0002 declaran esa arista; en la lista dorada se cumple solo porque `zones` es el último en orden ordinal. `[PREGUNTA: aplicada la recomendada: solo las aristas de la tabla aprobada]` — Consecuencia: el orden de hoy es correcto, pero nada lo garantiza si cambian los identificadores o las aristas, y el reparto podría leer índices sin refrescar — Propuesta: deuda (disparador: historia que registre `zones.allocation` o los procesos reales de índices).
-2. El test tiene 36 descriptores (19 + 16 + 1) y la nota de ADR-0002 y el manifiesto hablan de una lista dorada de 35; no se ha buscado de dónde sale la diferencia — Consecuencia: quien compare la lista del MVP con el documento no le cuadrará la cuenta — Propuesta: deuda (disparador: próxima pasada de documentos).
+1. El diagrama de ADR-0015 pone `storage.indexes` y `resources.indexes` antes de `zones.allocation`, pero ni la tabla D2 ni la nota de ADR-0002 declaran esa arista; en la lista dorada se cumple solo porque `zones` es el último en orden ordinal. Decidido (2026-12-07): solo las aristas de la tabla aprobada, sin la de `zones.allocation` del diagrama. — Consecuencia: el orden de hoy es correcto, pero nada lo garantiza si cambian los identificadores o las aristas, y el reparto podría leer índices sin refrescar — Propuesta: deuda (disparador: historia que registre `zones.allocation` o los procesos reales de índices).
+2. El test tiene 36 descriptores (19 + 16 + 1) y la nota de ADR-0002 y el manifiesto hablan de una lista dorada de 35 — Consecuencia: quien compare la lista del MVP con el documento no le cuadrará la cuenta. Resuelto al cerrar (2026-12-07): no hay descriptor auxiliar; es un error de recuento de los documentos. La tabla «Procesos» de ADR-0026 dice 31 IDs y lista 32 (los mismos que el test de la historia 005), así que con los cuatro nuevos son 36. Corregirlo es de la sesión principal.
 3. `ProcessScheduleTests.cs` ronda las 500 líneas, por encima de las 300 orientativas (ya las superaba antes) — Consecuencia: ninguna — Propuesta: descartar.
 
 ## Dependencias
@@ -72,7 +73,14 @@ Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `tests/Si
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 2 de 2 (aplazados: ninguno) · **Desviaciones**: soak aplazado (no existe SimCli); sin commit `feat(...)` · **Evidencias**: `ProcessScheduleTests`; 3045 tests de Simulation y 442 de Presentation en verde, build sin warnings y formato limpio (2026-12-07)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (1: deuda TD-143; 2: error de recuento en documentos; 3: descartada) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Los descriptores de prueba declaran solo las aristas de la tabla aprobada, sin la de `zones.allocation` del diagrama de ADR-0015 (`ProcessScheduleTests.DesignProcesses`) · se queda, 2026-12-07
