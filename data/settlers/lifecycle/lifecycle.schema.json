@@ -8,6 +8,8 @@
     "childhood_end_age_years",
     "adolescence_end_age_years",
     "mortality_by_age",
+    "mortality_end_min_age_years",
+    "mortality_end_min_rate_per_year",
     "health_reference_points",
     "health_risk_slope",
     "health_factor_min",
@@ -89,6 +91,8 @@
         }
       }
     },
+    "mortality_end_min_age_years": { "type": "number", "minimum": 1, "maximum": 150, "x-class": "natural" },
+    "mortality_end_min_rate_per_year": { "type": "number", "exclusiveMinimum": 0, "maximum": 5, "x-class": "natural" },
     "health_reference_points": { "type": "number", "minimum": 1, "maximum": 100, "x-class": "natural" },
     "health_risk_slope": { "type": "number", "minimum": 0, "maximum": 2, "x-class": "natural" },
     "health_factor_min": { "type": "number", "minimum": 0.1, "maximum": 1, "x-class": "natural" },
