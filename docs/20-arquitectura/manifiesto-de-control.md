@@ -42,7 +42,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-07b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-07c (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (28, todos aprobados):** 0001 a 0028 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
@@ -126,7 +126,7 @@ Qué va en `data/locale/` y los idiomas de referencia y respaldo, en `CLAUDE.md`
 | Mod de código | `TheGrass.ModApi`, BCL, sus dependencias privadas | Godot, cualquier otro `TheGrass.*` |
 | `tests/Presentation.Tests` | `Presentation`, `Simulation`, `ModApi`; `Content` solo para probar el recorrido entero de los textos | Godot |
 
-Carpetas nuevas **autorizadas** por el usuario (las crea la historia que las use, no antes): `src/Content/Saves/` (A-0025 D5, A1), `src/Content/Locale/` y `src/Presentation/Text/` (A-0027 D7, N11). Cualquier otra carpeta, proyecto o referencia nueva, se pregunta (`CLAUDE.md`).
+Carpetas nuevas **autorizadas** por el usuario (las crea la historia que las use, no antes): `src/Content/Saves/` (A-0025 D5, A1), `src/Content/Locale/` y `src/Presentation/Text/` (A-0027 D7, N11). Las carpetas de índices, rutas e instancias autorizadas el 2026-12-07 (R15) están en `capas.md`. Cualquier otra carpeta, proyecto o referencia nueva, se pregunta (`CLAUDE.md`).
 
 Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3, A-0025 D5, A-0027 D7. `src/Presentation` y `tests/Presentation.Tests` existen desde el 2026-12-05 (bucle-y-hash 014). `src/WaterGpu` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
 
@@ -234,6 +234,10 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Cada dueño publica solo lo suyo** con `IStatePublisher`, fase 7, orden ordinal de ID, en la forma A (copia), B (inmutable por referencia), C (trozo con versión) o D (GPU) según cadencia declarada en `data/` y tamaño — fuente: A-0010 D3, D4
 - **El hash es el mismo con y sin publicación y con cualquier `ViewInterest`** — fuente: A-0010 D8
 - **`PathVertex` y toda posición publicada en enteros de milímetro** (`int32` desde la esquina (0, 0)) — fuente: A-0010 (notas 2026-12-02), A-0016 D2
+- **El marco del colono publica el bit de superficie `OnDeck`** (la vista toma de él la altura del tablero) — fuente: A-0010 (nota 2026-12-07), A-0014 D4, A-0018 D11
+- **La copia por paso publica la lista de islas vivas con su huella** por tramos de fila, copiada solo cuando cambia — fuente: A-0010 (nota 2026-12-07), A-0014 D5, A-0018 D6
+- **La cota máxima de la superficie del agua se publica por trozo**, como columna de forma A (para la cámara) — fuente: A-0010 (nota 2026-12-07), A-0017 D12
+- **El estado visual de las plantas por trozo** da especie, posición, S, etapa, σ, estado, fracción restante, rebrote, fruta e identificador, además de la herbácea por celda; su historia comprueba que cabe en la forma C — fuente: A-0010 (nota 2026-12-07), A-0018 D2
 
 **Hash**
 - **Todo sistema con estado implementa `IHashableState` en su primera historia**, con test de doble ejecución — fuente: A-0002 D11
@@ -400,11 +404,14 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Lista e historial de avisos se guardan en `presentacion`**, fuera del hash; la sección de estado `avisos` lleva vivos, huellas e inundaciones — fuente: A-0022 D6, D7 y nota de A-0012; decisión del usuario, 2026-12-03
 - **F2 en pasos enteros; tablas ordenadas; entidades por id y contenido por ordinal** — fuente: A-0022 D2, D3
 - **Inundaciones incrementales** a partir de los sitios que entran y salen (los publica hidrología) — fuente: A-0022 D5
+- **La etiqueta de zona de un sitio es `ZoneOf`; la vecindad de sitios es la geométrica de 8**, sin mirar muros ni transitabilidad, recorrida en orden de índice de sitio — fuente: A-0022 D4, D5 y nota 2026-12-07, A-0014 D5
 - **Catálogo en `data/avisos/`** (`data/ui/alerts/`); un crítico sin señal en el mundo no valida; procesos `avisos.resolver`, `avisos.inundaciones` y `avisos.reinicio_estacion` = `alerts.resolve`, `alerts.floods` y `alerts.season_reset`; parámetros `histeresis_resolucion_dias` y `pasos_por_dia` = `resolution_hysteresis_days` y `steps_per_day` — fuente: A-0022 D1, D9 y nota 2026-12-06
 
 **Rutas (`Simulation.Routing`)**
 - **`ZoneOf` antes de cualquier búsqueda o consulta de coste** — fuente: A-0014, A-0028
 - **Coste de paso entero, en ms; `tobler_inv` con `DetMath.Exp`; cota inferior pura a partir de datos y nunca por encima del coste** — fuente: A-0014
+- **`tobler_inv` es una tabla derivada en memoria de 2.001 entradas** (pendiente en ‰, de −1000 a 1000), construida al cargar con `DetMath.Exp`; nunca una curva en `data/` — fuente: A-0014 D2, A-0004 (nota 2026-12-07)
+- **La diagonal junto a una celda ocupada sin muro se permite** en las primitivas del paso (no confundir con la diagonal de E2 de `GridResolve`, apagada) — fuente: A-0016 D10 y nota 2026-12-07, A-0014 D2
 - **Caché, rejilla de rutas, conectividad y campos son derivados** («reconstruido = incremental»), fuera del hash y del guardado — fuente: A-0014
 - **Con hash y guardado:** cola, rutas en curso, llegada, respuestas de coste, `Unreachable`, paso `p` de cada campo, `RouteGridStep` y `DailyChangeStep` — fuente: A-0014
 - **`settler_transport.invalidate` va después de `roads.route_grid` y antes de quien lee campos** — fuente: A-0014
@@ -453,7 +460,7 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Reparto del paso normal (provisional):** rutas p99 ≤ 3 ms, índices y asignación ≤ 0,5 ms, resto 0,5 ms. Vale solo con las salidas de R1 (salida desfasada y campo local de la casa), sin medir (SP-6c). Índices y asignación están medidos solo en parte: se repite con los procesos reales — fuente: A-0014, A-0015, decisión R11; notas 2026-12-07 de A-0002, A-0014 y A-0015
 - **Rutas:** espera en la cola ≤ 10 pasos; exceso sobre el óptimo con mediana ≤ 5 % y máximo ≤ 25 % (la clase de 5 km, sin medir con dilatación 2) — fuente: A-0014 y nota 2026-12-07; decisiones R2 y R12
 - **Memoria de rutas:** criterio ≤ 256 MB a 8 km, **ni cumplido ni comprobado** (la revisión suma ≈ 326–350 MB con 4 hilos, sin los campos locales); se limita a mapas de 4 km hasta medirla a 8 km, o se sube el tope con una nota — fuente: A-0014 (nota 2026-12-07, H9, R20)
-- **Pasos de frontera:** cambio de día ≤ 25 ms; índices de turno y franja ≤ 5 ms; inundación general ≤ 200 ms a 4 km, una vez por lectura de la lámina. Con la salida desfasada, qué pasos de la ventana de turno y ocio son de frontera está **por redefinir** — fuente: A-0014 y nota 2026-12-07, A-0015; decisión R9
+- **Pasos de frontera:** cambio de día ≤ 25 ms; índices de turno y franja ≤ 5 ms; inundación general ≤ 200 ms a 4 km, una vez por lectura de la lámina. Con la salida desfasada, **la ventana entera de desfase (15 pasos) del turno y del ocio es de frontera**, con tope de 5 ms de índices. **Mods: 0,1 ms** dentro del 0,5 «resto» del reparto de 4 ms — fuente: A-0014, A-0015 y A-0002 (notas 2026-12-07); decisiones R9 y R23
 
 ---
 
@@ -573,9 +580,10 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Las listas de instancias se arman aquí; la variación sale del hash del id; reconstruir un bloque da lo mismo que construirlo entero; el cursor y el relleno salen del mismo `LayerRaster`** — fuente: A-0018
 - **Posición interpolada, clip y fase del colono, y contorno de la isla desde la huella publicada, se deciden aquí** — fuente: A-0018
 - **`LightCycleModel` con TDD y reloj inyectado; el filtro y el seguidor se congelan fuera de la partida en marcha** — fuente: A-0019
-- **Solo `DegradationPolicy` calcula el nivel de degradación (escalera de nueve peldaños), con umbrales que salen del fps objetivo; el tiempo de fotograma sale de una marca propia del fotograma entero** — fuente: A-0019 D6
+- **Solo `DegradationPolicy` calcula el nivel de degradación (escalera de nueve peldaños), con histéresis y umbrales que salen del fps objetivo; decide con el tiempo del fotograma entero que mide `Game`, nunca con la API del viewport** — fuente: A-0019 D6 y nota 2026-12-07 (R22)
+- **`IPresentationView` lleva** los planos de recorte (`ClipPlanes`) y las marcas por celda de `ToolPreview`; las instancias por bloque sucio (`BlockInstances`), los colonos por fotograma (`SettlerInstances`), los rangos por lote, los iconos agrupados (`IconRecord`), las etiquetas del mundo, la textura de índice (zonas e islas) y el `LayerRaster`; y `LightState`, `ShadowPlan`, `WeatherView` (con `MotionScale`) y el nivel de degradación. **`IPresentationInput` lleva el tiempo de fotograma que mide `Game`** — fuente: A-0011 (nota 2026-12-07), A-0019 (nota R22)
 - **Clima del día, con versión estática para reducir movimiento** — fuente: A-0019
-- **El objetivo de fotogramas es una opción del jugador, 30 o 60**, con un valor inicial que el juego detecta y propone en el primer arranque (cómo se detecta, sin fijar) — fuente: A-0019 (nota 2026-12-07, R18)
+- **El objetivo de fotogramas es una opción del jugador, 30 o 60** (sección «Gráficos», MVP), con un valor inicial medido unos segundos en el primer arranque, 60 si no se puede medir; «Restablecer» vuelve al detectado — fuente: A-0019 (nota 2026-12-07, R18), `partida/opciones-y-mods` regla 28 (R24)
 
 **Textos (`src/Presentation/Text/`, carpeta autorizada; A-0027)**
 - **Compone toda frase** con `ITextCatalogue` (`SelectLanguage`, `Text`, `Format`, `StaticTexts`): recibe de `Game` entradas `TextEntry` (el mapeo desde `PoEntry` es de `Game`), es el único ensamblado que referencia MessageFormat y no lee archivos — fuente: A-0027 D7, «Interfaces»
@@ -762,13 +770,14 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 4. Cerrada (decisión del usuario, 2026-12-03). **Lista e historial de avisos:** en `presentacion` (A-0022 D6; nota posterior de A-0012).
 5. Cerrada (decisión del usuario, 2026-12-03). **`AlertId` de una inundación:** el registro de inundaciones va indexado por sitio y paso; la fase 6 enlaza el aviso.
 6. Cerrada (decisión del usuario, 2026-12-03). **Tipo del id:** `long` (A-0006 D1).
-7. [PREGUNTA] **Canales de pintura del terreno** (herbácea, escarcha, reverberación): sin vía, cuantización ni presupuesto; se cierran y miden en la primera historia de terreno (A-0017, 0018 y 0019, notas 2026-12-07).
-8. [PREGUNTA] **Suma del paso:** parte de los mods dentro de los 4 ms (en la práctica quedan ≈ 0,1 ms) y qué pasos de la ventana son de frontera; además, las copias de ventana en un paso normal no tienen tope. Disparador: medida del criterio 4 de ADR-0014 (A-0002, nota 2026-12-07).
+7. [PREGUNTA] **Canales de pintura del terreno** (herbácea, escarcha, reverberación): cada uno con cuota y tope propios y la herbácea diaria repartida en varios fotogramas (R21); cifras, cuantización y forma de subida, sin fijar: se miden en la primera historia de terreno (A-0017, 0018 y 0019, notas 2026-12-07).
+8. [PREGUNTA] **Suma del paso:** las copias de ventana en un paso normal no tienen tope (la parte de los mods y los pasos de frontera quedaron decididos, R23). Disparador: medida del criterio 4 de ADR-0014 (A-0002, nota 2026-12-07).
 9. [PREGUNTA] **Sin valor o sin identificador:** `routes_max_per_step`, `path_cost_requests_per_step_max` y los valores de ronda de necesidades (A-0014 y A-0028, notas 2026-12-07).
-10. [PREGUNTA] **Señal de la escalera de degradación:** la revisión propone el mayor de la marca de GPU y la duración real del fotograma; sin decidir, historia de `DegradationPolicy` (A-0019, nota 2026-12-07).
+10. [PREGUNTA] **Medida del tiempo de fotograma** (la señal es el fotograma entero, R22): con sincronía vertical o límite de fotogramas, la duración se queda en el intervalo del objetivo y los umbrales provisionales no sirven. Historia de `DegradationPolicy` (A-0019, nota 2026-12-07).
 11. [PREGUNTA] **Carpeta de `data/` del catálogo de aspectos** (A-0018 D9) y **`delta_fotograma_max_s` con 30 fps** (A-0019): se preguntan en la primera historia que los toque.
 
 ## Cambios por versión
+- **2026-12-07c (actualización incremental):** recoge reglas de las notas del 2026-12-07 de ADR-0004, 0010, 0011, 0016 y 0022 que faltaban (tabla de Tobler; diagonal junto a celda ocupada sin muro; `ZoneOf` y vecindad de 8 en avisos; `OnDeck`, islas publicadas, cota del agua y estado visual de plantas; superficie de `IPresentationView` e `IPresentationInput`) y las decisiones R15 y R21 a R24. **Cambia:** la escalera de degradación decide con el tiempo del fotograma entero y no con la API del viewport; la ventana de desfase es de frontera; mods, 0,1 ms; objetivo de fotogramas en «Gráficos»; preguntas 7, 8 y 10. Carpetas autorizadas, en `capas.md`. **Quitadas:** ninguna regla. Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-07b (actualización incremental, notas del 2026-12-07 tras `revision-arquitectura-2026-12-07.md`):** notas de ADR-0001, 0002, 0014, 0015, 0017, 0018, 0019, 0026 y 0028 (R16 a R20; H1 a H5, H7 a H9, M1 a M4 y M6). **Nuevo:** clave de la cola de rutas con clase de petición; cuatro procesos de fase 2 (lista dorada de 35); hilos de fondo de campos y espera sin perder pasos; cota máxima del agua en `WaterChunkSummary`; objetivo de fotogramas 30 o 60; SP-6c antes de la primera historia de rutas; tests de rutas (hash y 5 cortes con el modelo estimado) y de degradación; preguntas 7 a 11. **Cambia:** `flow_field_worker_threads` sale de `data/` (configuración del anfitrión); el presupuesto del agua escala con el fps objetivo; el criterio de memoria de rutas a 8 km deja de darse por vigente sin más; CPU mínima provisional; cierre del día con barro, 69 ms; criterios medidos solo en parte, anotados. **Quitadas:** ninguna regla. Historias que guardan la 2026-12-07 (todas abiertas, no se editan): `bucle-y-hash` 028; `entidades` 011 y 017; `geometria-compartida` 016 y 017; `publicacion-a-la-vista` 016 y 017; `recursos-y-materiales` 016, 017 y 018. Las demás historias guardan versiones anteriores. Todas se actualizan al ejecutarse `/dev-story`.
 - **2026-12-07 (actualización incremental, seis ADR aprobados):** entran ADR-0014 (rutas), 0015 (índices y reservas), 0017 (terreno visible), 0018 (instancias), 0019 (luz, clima visual y degradación) y 0028 (coste de ruta y llegada), con las decisiones R1 a R12. Reglas nuevas en la Base (índices y reservas), el Núcleo (rutas, coste y llegada), `Presentation` y `Game`; Terrain3D 1.1.0 pasa a librería aprobada; presupuestos de fotograma y reparto del paso. Ninguna regla anterior se quita ni cambia de sentido. Solo se leyeron las pautas, decisiones y presupuestos de los seis; el resto se conserva. Las historias que guardan una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-06d (actualización incremental, notas a ADR aprobados):** cambia un mandato: `pt_BR` se normaliza a `pt-BR` antes de crear el `CultureInfo` (A-0027, nota 2026-12-06), con test. Aclaraciones sin mandato nuevo: `RemoveTranslation` antes de `AddTranslation` (ya estaba, ahora con su porqué); «APIs sin verificar» ya no lista como pendiente lo que las notas de A-0027 dan por comprobado (contradecía a «Librerías aprobadas»); sin cambios por A-0021 (`user://mods/` pasa físicamente a `%APPDATA%\The Grass\mods\`, nota 2026-12-06) ni por las notas de A-0025 y A-0026. Roce anotado: la marca `⟦clave⟧` contra el test de restos de A-0026 (la historia usa escapes o excepción; [PREGUNTA] sin decidir). Las historias que guardan la 2026-12-06c se actualizan al ejecutarse `/dev-story`.
