@@ -24,10 +24,12 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-C002-1: GIVEN claves que difieren en un solo campo WHEN se comparan THEN manda, en este orden, paso, etapa (`Terrain` antes), instante, origen (jugador, sistema, mod), emisor y secuencia; barajar la lista y ordenarla da siempre la misma secuencia (CA-15e).
-- [ ] CA-C002-2: GIVEN los ID de emisor «a», «Z» y «b» en cualquier orden de alta THEN los índices siguen la comparación ordinal («Z», «a», «b»); GIVEN un mod más THEN las claves de los sistemas no cambian; GIVEN un ID repetido THEN `InvalidOperationException`.
-- [ ] CA-C002-3 (tipo de valor): `default(CommandKey)` es paso 0, `Terrain`, instante 0, jugador, emisor 0, secuencia 0; la clave no valida rangos (lo hace la emisión) ni lanza excepciones; un emisor con ID `""` → `ArgumentException`. (confirmado por el usuario, 2026-12-05: la clave no valida y el default es la primera clave posible)
-- [ ] Determinismo: el orden no depende de la cultura, de hilos ni del orden de carga.
+- [x] CA-C002-1: GIVEN claves que difieren en un solo campo WHEN se comparan THEN manda, en este orden, paso, etapa (`Terrain` antes), instante, origen (jugador, sistema, mod), emisor y secuencia; barajar la lista y ordenarla da siempre la misma secuencia (CA-15e).
+- [x] CA-C002-2: GIVEN los ID de emisor «a», «Z» y «b» en cualquier orden de alta THEN los índices siguen la comparación ordinal («Z», «a», «b»); GIVEN un mod más THEN las claves de los sistemas no cambian; GIVEN un ID repetido THEN `InvalidOperationException`.
+- [x] CA-C002-3 (tipo de valor): `default(CommandKey)` es paso 0, `Terrain`, instante 0, jugador, emisor 0, secuencia 0; la clave no valida rangos (lo hace la emisión) ni lanza excepciones; un emisor con ID `""` → `ArgumentException`. (confirmado por el usuario, 2026-12-05: la clave no valida y el default es la primera clave posible)
+- [x] Determinismo: el orden no depende de la cultura, de hilos ni del orden de carga.
+
+Cobertura: CA-C002-1, `CommandKeyTests.CompareTo_*` y `Sort_ShuffledKeys_AlwaysGivesTheSameSequence`; CA-C002-2, `EmitterTableTests.Indices_*` y `Create_Repeated*`; CA-C002-3, `CommandKeyTests.Default_IsTheFirstKeyPossible`, `CompareTo_ValuesOutOfAnyRange_*` y `EmitterTableTests.Create_Empty*`; determinismo, `Sort_UnderAnyCulture_*`, `Indices_UnderAnyCulture_*` e `Indices_AnyRegistrationOrder_*` (hilos: la clave es un valor y la tabla es inmutable, sin test propio).
 
 ## Notas de implementación
 - `CommandKey` es un `readonly record struct` que implementa `IComparable<CommandKey>`; las firmas son las de «Interfaces» de ADR-0003.
@@ -55,7 +57,19 @@ CommandKeyTests.Default_IsTheFirstKeyPossible: System.NotImplementedException (C
 EmitterTableTests.Indices_OneModMore_LeaveTheSystemsAsTheyWere: System.NotImplementedException (EmitterTable..ctor)
 EmitterTableTests.Create_EmptyModId_Fails: Expected System.ArgumentException, Actual System.NotImplementedException
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation 3217 de 3217 y Presentation 491 de 491; `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios.
+
+**Decisiones propias** (2026-12-07, sesión sin usuario):
+- [PREGUNTA: aplicada la recomendada — `EmitterTable` se construye de una vez con las dos listas de ID, inmutable, con `OfSystem` y `OfMod`; no hay alta y cierre.]
+- [PREGUNTA: aplicada la recomendada — un mismo ID puede ser de un sistema y de un mod (dos espacios, notas de implementación); repetido dentro de uno es `InvalidOperationException`.]
+- [PREGUNTA: aplicada la recomendada — preguntar por un ID que no está en la tabla es `KeyNotFoundException`, como en `CommandTypeRegistry`.]
+- [PREGUNTA: aplicada la recomendada — solo se rechaza el ID nulo o vacío; la forma del ID la valida quien lo declara.]
+- `CommandKey` define `<`, `<=`, `>` y `>=` porque el analizador CA1036 lo exige.
+
+**Desviaciones**:
+- /soak-test aplazado: SimCli no existe (decisión del usuario, 2026-12-04).
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-07f; las reglas de la clave no cambian.
+- Implementada por la propia sesión, sin subagente.
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-001-tipos-de-comando-y-forma.md
