@@ -74,6 +74,39 @@ public class StrokeFittingTests
         AssertBuildableAndTangent(fit);
     }
 
+    [Fact]
+    public void Fit_AStrokeThatEndsGoingOutAndBack_IsAdjusted()
+    {
+        var corner = new Mm2(0, 0);
+        var samples = Path(new Mm2(0, 20_000), corner, new Mm2(20_000, 0), corner);
+
+        var fit = Fit(samples);
+
+        Assert.Equal([new Mm2(0, 20_000), corner], Positions(fit));
+        Assert.True(fit.IsAdjusted(0));
+    }
+
+    // The ends of the ranges of radio_curva_min_m and tolerancia_trazo_libre_m.
+    [Theory]
+    [InlineData(1_000, 100)]
+    [InlineData(1_000, 2_000)]
+    [InlineData(50_000, 100)]
+    [InlineData(50_000, 2_000)]
+    public void Fit_AtTheEndsOfTheDataRanges_IsBuildableAndTangent(int minRadiusMm, int toleranceMm)
+    {
+        var limits = new FreeStrokeLimits(new CurveLimits(minRadiusMm, ToleranceMm: 1), toleranceMm);
+        var random = new Random(11);
+        for (var attempt = 0; attempt < 600; attempt++)
+        {
+            var fit = StrokeFitting.Fit(RandomWalk(random, 1 << (6 + (attempt % 12))), limits);
+
+            if (fit is not null)
+            {
+                AssertBuildableAndTangent(fit, minRadiusMm);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(20_000)]
     [InlineData(60_000)]
@@ -318,13 +351,13 @@ public class StrokeFittingTests
         return (chord * chord / (8 * sagitta)) + (sagitta / 2);
     }
 
-    private static void AssertBuildableAndTangent(FittedStroke fit)
+    private static void AssertBuildableAndTangent(FittedStroke fit, int minRadiusMm = MinRadiusMm)
     {
         var points = Positions(fit);
         for (var i = 0; i < fit.Stroke.Primitives.Length; i++)
         {
             Assert.True(
-                ArcRadius.IsAtLeast(points[i], points[i + 1], fit.Stroke.Primitives[i].SagittaMm, MinRadiusMm),
+                ArcRadius.IsAtLeast(points[i], points[i + 1], fit.Stroke.Primitives[i].SagittaMm, minRadiusMm),
                 $"Too tight from {points[i]} to {points[i + 1]}: {fit.Stroke.Primitives[i]}");
         }
 
