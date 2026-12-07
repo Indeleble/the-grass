@@ -1,5 +1,4 @@
 using System;
-using TheGrass.ModApi.Numerics;
 
 namespace TheGrass.Simulation.Geometry;
 
@@ -21,16 +20,16 @@ public static class CurveModes
             return CurveFit.NoSolution;
         }
 
-        var (x, z) = Vector(start, end);
-        var ahead = departure.Ahead(x, z);
-        if (Math.Abs(departure.Left(x, z)) < limits.ToleranceMm)
+        var chord = SubMmVector.Between(start, end);
+        var ahead = departure.Ahead(chord);
+        if (departure.IsAlmostOnLine(chord, limits.ToleranceMm))
         {
             // Straight behind, no arc gets there.
             return ahead > 0 ? Line(end) : CurveFit.NoSolution;
         }
 
         return ahead >= 0
-            ? Chain(start, [new RequestedArc(departure, x, z)], limits)
+            ? Chain(start, [new RequestedArc(departure, chord)], limits)
             : OverHalfATurn(start, end, departure, limits);
     }
 
@@ -44,18 +43,17 @@ public static class CurveModes
             return CurveFit.NoSolution;
         }
 
-        var overall = Tangent.Along(start, end);
-        var (controlX, controlZ) = Vector(start, control);
-        if (Math.Abs(overall.Left(controlX, controlZ)) >= limits.ToleranceMm)
+        var chord = SubMmVector.Between(start, end);
+        var toControl = SubMmVector.Between(start, control);
+        if (!Tangent.Along(start, end).IsAlmostOnLine(toControl, limits.ToleranceMm))
         {
             return Bent(start, control, end, limits);
         }
 
         // Outside the ends, the curve would have to double back.
-        var along = overall.Ahead(controlX, controlZ);
-        var (x, z) = Vector(start, end);
+        var along = ((Int128)toControl.X * chord.X) + ((Int128)toControl.Z * chord.Z);
 
-        return along > 0 && along < Length(x, z) ? Line(end) : CurveFit.NoSolution;
+        return along > 0 && along < (Int128)chord.LengthSquared ? Line(end) : CurveFit.NoSolution;
     }
 
     // Two arcs that meet at the incentre of the three points, where both run parallel to the line from start
@@ -63,48 +61,63 @@ public static class CurveModes
     private static CurveFit Bent(Mm2 start, Mm2 control, Mm2 end, CurveLimits limits)
     {
         var departure = Tangent.Along(start, control);
-        var (x, z) = Vector(start, end);
-        var (controlX, controlZ) = Vector(start, control);
-        var first = Length(controlX, controlZ);
-        var second = Length(x - controlX, z - controlZ);
-        if (Math.Abs(first - second) < limits.ToleranceMm)
+        var chord = SubMmVector.Between(start, end);
+        var toControl = SubMmVector.Between(start, control);
+        if (AreAlmostEqual(toControl, chord - toControl, limits.ToleranceMm))
         {
-            return Chain(start, [new RequestedArc(departure, x, z)], limits);
+            return Chain(start, [new RequestedArc(departure, chord)], limits);
         }
 
-        var length = Length(x, z);
-        var perimeter = first + second + length;
-        var joinX = ((length * controlX) + (first * x)) / perimeter;
-        var joinZ = ((length * controlZ) + (first * z)) / perimeter;
-        var overall = Tangent.Along(start, end);
+        Int128 first = toControl.Length();
+        Int128 length = chord.Length();
+        var perimeter = first + (chord - toControl).Length() + length;
+        var join = new SubMmVector(
+            (long)Exact.Rounded((length * toControl.X) + (first * chord.X), perimeter),
+            (long)Exact.Rounded((length * toControl.Z) + (first * chord.Z), perimeter));
 
-        return Chain(
-            start,
-            [new RequestedArc(departure, joinX, joinZ), new RequestedArc(overall, x - joinX, z - joinZ)],
-            limits);
+        return TwoArcs(start, end, departure, join, limits);
     }
 
     // Split at its middle, where the arc runs parallel to its chord.
     private static CurveFit OverHalfATurn(Mm2 start, Mm2 end, Tangent departure, CurveLimits limits)
     {
-        var (x, z) = Vector(start, end);
-        var chord = Length(x, z);
-        var sagitta = -chord * (chord - departure.Ahead(x, z)) / (2 * departure.Left(x, z));
-        var middleX = (x / 2) + (z * sagitta / chord);
-        var middleZ = (z / 2) - (x * sagitta / chord);
+        var chord = SubMmVector.Between(start, end);
+        var left = departure.Left(chord);
+        var reach = (chord.Length() * departure.Length()) - departure.Ahead(chord);
+        var middleX = Exact.Rounded((chord.X * left) - (chord.Z * reach), 2 * left);
+        var middleZ = Exact.Rounded((chord.Z * left) + (chord.X * reach), 2 * left);
 
         // Almost straight behind, the circle is so large that its middle is off the grid.
-        if (!IsOnGrid(start.X + middleX) || !IsOnGrid(start.Z + middleZ))
+        if (!IsOnGrid(start.X, middleX) || !IsOnGrid(start.Z, middleZ))
         {
             return CurveFit.NoSolution;
         }
 
-        var parallel = Tangent.Along(start, end);
+        return TwoArcs(start, end, departure, new SubMmVector((long)middleX, (long)middleZ), limits);
+    }
 
-        return Chain(
+    // Both ways of needing two arcs join them where the curve runs parallel to the line from start to end.
+    private static CurveFit TwoArcs(
+        Mm2 start, Mm2 end, Tangent departure, SubMmVector join, CurveLimits limits) =>
+        Chain(
             start,
-            [new RequestedArc(departure, middleX, middleZ), new RequestedArc(parallel, x - middleX, z - middleZ)],
+            [
+                new RequestedArc(departure, join),
+                new RequestedArc(Tangent.Along(start, end), SubMmVector.Between(start, end) - join),
+            ],
             limits);
+
+    // |a - b| < t without roots: a^2 + b^2 - t^2 < 2 a b, squared when the left side is not already negative.
+    private static bool AreAlmostEqual(SubMmVector first, SubMmVector second, int toleranceMm)
+    {
+        var firstSquared = first.LengthSquared;
+        var secondSquared = second.LengthSquared;
+        var tolerance = (UInt128)toleranceMm * SubMmVector.Unit;
+        var excess = (Int128)(firstSquared + secondSquared) - (Int128)(tolerance * tolerance);
+
+        return excess < 0
+            || UInt256.Product((UInt128)excess, (UInt128)excess)
+                .IsLessThan(UInt256.Product(4 * firstSquared, secondSquared));
     }
 
     // Each arc starts where the previous one ended on the grid. Where each one has to end is followed off the
@@ -113,12 +126,13 @@ public static class CurveModes
     {
         var fit = CurveFit.NoSolution;
         var from = start;
-        var (askedX, askedZ) = ((double)start.X, (double)start.Z);
+        var (askedX, askedZ) = (start.X * SubMmVector.Unit, start.Z * SubMmVector.Unit);
         foreach (var arc in arcs)
         {
-            askedX += arc.X;
-            askedZ += arc.Z;
-            var askedEnd = new Mm2(GeoRound.ToInt32(askedX), GeoRound.ToInt32(askedZ));
+            askedX += arc.Chord.X;
+            askedZ += arc.Chord.Z;
+            var askedEnd = new Mm2(
+                (int)Exact.Rounded(askedX, SubMmVector.Unit), (int)Exact.Rounded(askedZ, SubMmVector.Unit));
             if (ArcFromTangent.Fit(from, askedEnd, arc, limits.MinRadiusMm) is not { } part)
             {
                 return CurveFit.NoSolution;
@@ -126,7 +140,7 @@ public static class CurveModes
 
             if (part.IsAdjusted)
             {
-                (askedX, askedZ) = (part.End.X, part.End.Z);
+                (askedX, askedZ) = (part.End.X * SubMmVector.Unit, part.End.Z * SubMmVector.Unit);
             }
 
             // An arc shorter than the grid adds nothing.
@@ -152,9 +166,11 @@ public static class CurveModes
         return (dx * dx) + (dz * dz) < tolerance * tolerance;
     }
 
-    private static (double X, double Z) Vector(Mm2 from, Mm2 to) => ((double)to.X - from.X, (double)to.Z - from.Z);
+    private static bool IsOnGrid(int start, Int128 offset)
+    {
+        var position = ((Int128)start * SubMmVector.Unit) + offset;
 
-    private static double Length(double x, double z) => DetMath.Sqrt((x * x) + (z * z));
-
-    private static bool IsOnGrid(double value) => value > int.MinValue && value < int.MaxValue;
+        return position > (Int128)int.MinValue * SubMmVector.Unit
+            && position < (Int128)int.MaxValue * SubMmVector.Unit;
+    }
 }
