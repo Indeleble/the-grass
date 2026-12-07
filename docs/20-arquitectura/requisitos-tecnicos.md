@@ -114,6 +114,12 @@ Cobertura: la calcula `/architecture-review` buscando cada TR-ID en la sección 
 > - **TR-idioma-001 a 005** nuevos, `resuelto`: los decide ADR-0026 (001) y ADR-0027 (002 a 005), aprobados el 2026-12-06. **TR-guardado-007** pasa de `parcial` a `resuelto` con ADR-0025.
 > - **Cuenta sobre la columna «Estado» (299 filas, 2 sustituidas, 297 vigentes): 220 `resuelto`, 18 `parcial` y 59 sin ADR (31 `activo` y 28 `[PREGUNTA]`).** (2026-12-06: TR-avisos-007 pasa a `resuelto`; se anotan datos-007, guardado-009 y 011, agua-022, recur-006 y opciones-002 sin cambiar su estado. TR-render-004, alta posterior, no está en esta cuenta.)
 >
+> **2026-12-07, SP-6b, SP-8 y decisiones R1 a R9 (ningún estado ni fila cambia; la cuenta sigue igual).** Lo que pasaría si se aprueban los ADR en borrador:
+> - **Propuesto por ADR-0014 (borrador):** TR-cam-001, 002, 003, 005, 007, 008; TR-ctrans-001, 002, 003; TR-ocio-002, 003; TR-nec-003 (el reparto, por ADR-0028); TR-trab-005 (el dato de llegada; su uso, ADR-0028).
+> - **Propuesto por ADR-0017 (borrador):** TR-terra-001, TR-cam-004, TR-min-007, TR-trazado-007, TR-camara-006, TR-render-001 y TR-render-003 (este, solo parcial mientras falte el modelo de GPU mínima).
+> - **Propuesto por ADR-0018 (borrador):** TR-rec-006, TR-recur-007, TR-alm-005, TR-edif-006, TR-zonas-009, TR-capas-002, TR-veg-007 y TR-avisos-008.
+> - **Propuesto por ADR-0019 (borrador):** TR-luz-003, 004, 005 y TR-clima-006 (parcial).
+>
 > Valores de «Estado»: `activo` = requisito vigente sin ADR; `resuelto` = un ADR aprobado decide todo lo que pide (sigue vigente: falta implementarlo y probarlo; lo que el ADR deja como criterio de validación sin medir no lo reabre); `parcial` = un ADR aprobado decide una parte y la fila dice qué falta (`parcial [PREGUNTA]` si lo que falta es una decisión sin tomar); `[PREGUNTA]` = sin decidir; `sustituido por TR-…`.
 
 **Estado de la lista:** borrador, al día a 2026-12-04. Las 36 especificaciones del MVP están aprobadas (2026-11-30), y `partida/guardado` desde el 2026-12-03; hay 19 ADR aprobados (0001 a 0013, 0016 y 0020 a 0024); una fila cambia solo por un ADR nuevo, una revisión de arquitectura o `/propagate-design-change`. Falta el barrido de requisitos nuevos en las 36 especificaciones que la revisión del 2026-12-02 dejó sin hacer (NOT ASSESSED). Lo que sigue es el historial de cómo se formó la lista.

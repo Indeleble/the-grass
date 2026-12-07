@@ -105,6 +105,22 @@ Nombres derivados con la convención de ADR-0026 al implementar los datos y la d
 | álamo / taray (IDs provisionales hasta el catálogo de vegetación) | `poplar` / `tamarisk` |
 | listas de nombres: mujer, hombre, neutra | `female_names`, `male_names`, `neutral_names` (conjunto `lifecycle_names`) |
 
+## Parámetros de rutas y de render (2026-12-07)
+Salen de ADR-0014, 0017 y 0019 (en borrador) y de la decisión R1. Los de ADR sin aprobar son provisionales.
+
+| Qué es | Identificador | Origen |
+|---|---|---|
+| hilos de fondo que construyen los campos de flujo | `flow_field_worker_threads` | ADR-0014 D11 (borrador) |
+| dilatación del pasillo de sectores de una ruta | `route_corridor_dilation` | ADR-0014 D6 (borrador) |
+| tope de regiones del terreno subidas por fotograma | `terrain_upload_regions_per_frame_max` | ADR-0017 D3 (borrador) |
+| tamaño de malla del terreno al degradar | `terrain_degraded_mesh_size` | ADR-0017 D11 (borrador) |
+| niveles de detalle del terreno al degradar | `terrain_degraded_mesh_lods` | ADR-0017 D11 (borrador) |
+| tonemap del mundo (las marcas se dibujan después) | `world_tonemap` | ADR-0019 D7 (borrador), R7 |
+| ventana de salida desfasada al empezar el turno | `shift_stagger_steps` | `colonos/trabajo`, regla 20 (R1) |
+| ventana de salida desfasada al empezar el ocio | `leisure_stagger_steps` | `colonos/ocio`, regla 8 (R1) |
+
+Retirados, no se usan: `route_work_max_per_step` (SP-6b lo refutó) y `road_detail_distance_scale` (no ahorra nada, SP-8).
+
 ## Preguntas abiertas
 
 Ninguna.

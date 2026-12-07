@@ -50,8 +50,10 @@ relacionados:
 > **Actualizado 2026-12-03 con S-7d y S-7e:** el criterio de 2.000 acequias se cumple con TFx y la compuerta de fondo GR tiene su coste medido (notas posteriores de ADR-0020). S-7f, en curso.
 >
 > **Actualizado 2026-12-04 con S-7f y S-7g:** coste del remedio de estabilidad del agua, aceptado por el usuario (sección «Estabilidad del núcleo del agua»).
+>
+> **Actualizado 2026-12-07 con SP-6b, SP-8 y las decisiones R1 a R9:** secciones «Rutas y pasos de frontera» y «Fotograma y GPU mínima». ADR-0014 y 0017 a 0019 siguen en borrador. El portátil es el **equipo de referencia provisional** (R3).
 
-Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; la GPU mínima y el reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
+Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; el modelo concreto de la GPU mínima, el reparto definitivo de los 4 ms del paso y la aprobación del reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
 
 ## Escalas de diseño
 | Magnitud | Valor | Origen |
@@ -176,7 +178,7 @@ Ningún spike los ha medido: el prototipo `geometria-uniones` solo midió la for
 | Memoria de una captura | ~0,4–1,2 MB (100–300 trozos × 4 capas × 1 KB) más la columna completa de esos trozos; sin crecer en 1.000 consultas seguidas | — | Plano de 1 km |
 | Hilo de simulación | Sin coste por paso nuevo: publicar la red y las caras solo al editar, y un `CanApply` por comando en la fase 1 | Hilo de simulación | — |
 
-Los 2 ms del fantasma y los 0,5 ms de la captura salen del «resto ≥ 6 ms para render e interfaz» del hilo principal en tormenta (tabla siguiente): compiten con el render, que SP-8 aún no ha medido.
+Los 2 ms del fantasma y los 0,5 ms de la captura salen del «resto ≥ 6 ms para render e interfaz» del hilo principal en tormenta (tabla siguiente): compiten con el render (SP-8, sección «Fotograma y GPU mínima»).
 
 ## Presupuestos del hilo de simulación (ADR-0002, P9; 1.000 colonos en el equipo de referencia)
 | Qué | Presupuesto | Notas |
@@ -185,10 +187,47 @@ Los 2 ms del fantasma y los 0,5 ms de la captura salen del «resto ≥ 6 ms para
 | Cierre del día con 10⁵ plantas | ≤ 50 ms de simulación (fases 3 y 5); la publicación del cierre (fase 7) tiene sus 10 ms aparte | 1 hilo: 50–55 ms; paralelizado con particiones fijas (D6) baja con los hilos |
 | Efecto del cierre a 50x | 6 pasos de retraso una vez cada 12 s reales (0,4 % de tiempo real) | Pierde tiempo real, no pasos |
 | Coste de la simulación en el hilo principal | ≤ 0,5 ms por fotograma | Planificar, drenar colas, intercambiar publicaciones |
-| Hilo principal en tormenta | agua hasta 10 ms (4 ms en régimen normal); resto ≥ 6 ms para render e interfaz | ADR-0001 D14; el render lo mide SP-8 |
+| Hilo principal en tormenta | agua hasta 10 ms (4 ms en régimen normal); resto ≥ 6 ms para render e interfaz | ADR-0001 D14; el render, medido en SP-8 |
 | Pasos autorizados pendientes | T = máx(1, ⌈2 × pasos_por_s / 60⌉) (4 a 50x) | ADR-0002 D8 (P5) |
 
 Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de ADR-0002): se repite en el equipo de referencia.
+
+## Rutas y pasos de frontera (SP-6b; provisionales, en el portátil)
+Fuente: [`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md) (PARCIAL), ADR-0014 (borrador) y nota de ADR-0002 del 2026-12-07. Criterios de tiempo juzgados con 4 hilos.
+
+**Reparto provisional** del p99 ≤ 4 ms del paso normal: **rutas 3 + índices 0,5 + resto 0,5**. Vale solo con las salidas de R1 (salida desfasada en turno y ocio y paseo sobre un campo local de la casa), **sin medir**. El reparto definitivo está pendiente.
+
+| Qué | Medido en SP-6b (sin R1) |
+|---|---|
+| Rutas por paso, p99 | 35–55 ms con 4 hilos (154 ms con 1); frente a 3 ms: **no cumple** |
+| Determinismo; guardar y cargar | mismo hash con 1–24 hilos; 5 cortes sin diferencias |
+| Exceso de ruta (modelo estimado, dilatación 2) | máximo 23,2 %, mediana ≤ 2,9 % (tolerancia: máximo 25 %, R2) |
+| Campos con retraso fijo | sin esperas con 180 pasos y 2 hilos de fondo; se fijan **270 pasos** (R8) |
+| Memoria de rutas | ≈ 96 MB a 4 km y ≈ 197 MB a 8 km, más 7–13 MB por buscador |
+
+**Pasos de frontera** (R9, propuestas provisionales; no cuentan en el p99):
+
+| Clase | Al día | Tope | Medido |
+|---|---|---|---|
+| Cambio diario | 1 | ≤ 25 ms | 14–20 ms |
+| Cambio de turno | 2 | índices ≤ 5 ms + el lote de rutas con su tope | índices 3,2–4,8 ms |
+| Frontera de franja | 7 | índices ≤ 5 ms + el lote de rutas con su tope | índices ≤ 4,8 ms |
+| Crecida general (≥ 64 sectores) | ≤ 20 en un día de crecida, una por lectura de la lámina | ≤ 200 ms a 4 km | 29–180 ms |
+
+**Riesgo:** el cierre del día con barro midió hasta 65 ms (14–65 ms de barro más 2–4 ms de aristas), por encima de los 50 ms de simulación; se mide en la historia de `roads.daily`.
+
+## Fotograma y GPU mínima (SP-8; provisionales, en el portátil, greybox)
+Fuente: [`spike-render.md`](../30-investigacion/spike-render.md) (PARCIAL) y ADR-0017 D11 (borrador). 1080p, vista media; el agua no se ejecutó en el mismo fotograma: se suman las cifras de SP-7b y ADR-0001.
+
+| Medida | 50x con lluvia | Tormenta |
+|---|---|---|
+| GPU del render | 1,15 ms | 1,00 ms (0,94 con toda la degradación) |
+| GPU con el agua sumada (5,6 / 10 ms) | 6,75 ms | 11,0 ms |
+| CPU del fotograma (1,85 medido + 4 de hipótesis) | ≈ 5,9 ms (p99 ≈ 7,1) | — |
+
+- **El agua decide la GPU mínima:** es el 83 % de la GPU con lluvia y el 91 % en tormenta. La escalera de degradación ahorra 0,24 ms de GPU y 0,6 ms de CPU del motor.
+- **GPU mínima** (R6, decidido): menor que la estimada por SP-8 (≥ 0,75 veces la RTX 4070 Laptop), con **30 fps** aceptables como mínimo. El modelo concreto y los fps por escalón de equipo están **sin fijar**; ADR-0017 P13 (borrador) propone nivel GTX 1660 (≈ 0,45 veces; estimado, sin medir).
+- Sin medir: el solver en el mismo fotograma, edificios, montones, arte real y `Presentation`.
 
 ## Lo que falta medir
 | Qué | TR | Spike |
@@ -196,7 +235,7 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 | ~~Coste por paso de colonos y cierre del día~~ (medido con carga sintética; repetir con rutas y asignación reales y en el equipo de referencia) | TR-nec-001, TR-veg-003, TR-clima-004, TR-tiempo-004 | SP-2 hecho; SP-6 |
 | ~~Almacenamiento de entidades~~ (SP-3 hecho; decisión: tablas propias) | TR-veg-001, TR-atrib-003 | SP-3 hecho |
 | Viaje encadenado: pérdida de tiempo en tramos de 10–100 m con logística real (objetivo 0 %) | TR-ltrans-003 | escenario de SimCli (ADR-0002, criterio 11) |
-| Rutas con la cola por paso y caché | TR-ctrans-001 a 003, TR-ocio-002 | SP-6 |
+| ~~Rutas con la cola por paso y caché~~ (SP-6, SP-6b). Faltan: p99 con las salidas de R1, una jornada sensible a un cambio de solo coste, el cierre con barro y otro equipo | TR-ctrans-001 a 003, TR-ocio-002 | ADR-0014, criterio 4 |
 | ~~Humedad y acuífero~~ (SP-7 y SP-7b). Faltan: vertido de la lluvia pendiente fundido en la entrada de lluvia (≤ 5 %), tope del hueco, caras cerradas, 8 km y otra GPU | TR-agua-009 | ADR-0013, primera historia |
 | Coste del paso diario de suelo y reparto de los 50 ms del cierre | TR-suelo-007 | primera historia |
 | Foto del microclima: coste con vegetación y agua reales, y con obras en todo el mapa; tolerancia del valle | TR-clima-003 | primera historia del microclima (ADR-0023, criterios 3, 5 y 6) |
@@ -205,7 +244,7 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 | Canales con el núcleo real, activación dispersa y render; repetir sin acequias TFx frente a TF; coste de un `ChannelEdit` con TF | TR-agua-015 | historia de acequias; ADR-0020, criterios 1 y 5 |
 | ~~Courant al reabrir una compuerta y oscilación de un depósito profundo~~ (S-7f, S-7g; remedio adoptado). Faltan: tormenta repartida en horas y a 4 km con el remedio en la GPU, y otras máquinas | TR-agua-024 | primera historia del agua |
 | Tamaño del búfer de transferencia de la GPU con la lámina de 16 MB y la foto de H de 8 MB | TR-agua-022 | primera historia del agua |
-| Render: terreno a 8 km, vegetación, sombras, presupuesto del fotograma | TR-render-001, 003; TR-veg-007; TR-luz-003 | SP-8 |
+| ~~Render: terreno a 8 km, vegetación, sombras, presupuesto del fotograma~~ (SP-8, greybox). Faltan: revisión de capturas, arte real, edificios y montones, el agua en el mismo fotograma, la GPU mínima y otro equipo | TR-render-001, 003; TR-veg-007; TR-luz-003 | ADR-0017 a 0019 |
 | ~~Guardado y carga~~ (SP-9, estado sintético). Faltan: partida real, parada con la lectura de la GPU, hash del pie y memoria | TR-guardado-004 | ADR-0012, criterios 6–8 |
 | ~~Generación en CPU~~ (SP-1, SP-1b). Faltan: días de G, importación en Terrain3D y otra máquina | TR-mapa-002 | ADR-0009, SP-8 |
 
@@ -216,6 +255,6 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 - Si algo no cabe, se baja la resolución o la cadencia, con tolerancia declarada (microclima en rejilla gruesa), nunca el efecto local.
 
 ## Preguntas abiertas
-1. [PREGUNTA] GPU mínima, reparto del fotograma del render y hardware objetivo (decisión 12, R-04). El portátil de ADR-0001 es la referencia de los presupuestos de ADR-0002, 0009, 0012 y 0013, y de los provisionales de ADR-0016 (que remite aquí para la máquina de referencia). No hay presupuesto aprobado del fotograma completo ni de memoria total y de GPU (revisión del 2026-12-02).
+1. [PREGUNTA] Modelo concreto de la GPU mínima y fps por escalón (R6 fija que se aceptan 30 fps), reparto definitivo de los 4 ms del paso y equipo de referencia definitivo (decisión 12, R-04; provisional el portátil, R3). El portátil de ADR-0001 es la referencia de los presupuestos de ADR-0002, 0009, 0012 y 0013, y de los provisionales de ADR-0016 (que remite aquí para la máquina de referencia). No hay presupuesto aprobado del fotograma completo ni de memoria total y de GPU (revisión del 2026-12-02).
 2. Cerrada (decisión del usuario, 2026-11-30): 500 colonos vivos con margen ×2 (conflicto C4).
 3. [PREGUNTA] Qué velocidad máxima debe sostener la colonia objetivo (tiempo, pregunta 3).

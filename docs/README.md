@@ -1,5 +1,5 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-12-04 (tras el spike S-7f, TR-agua-024, el manifiesto 2026-12-04 y la compuerta sobre conducto). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-12-04 (tras el spike S-7f, TR-agua-024, el manifiesto 2026-12-04 y la compuerta sobre conducto); actualizado en parte el 2026-12-07 (colonos/trabajo, ocio y transporte, SP-6b y SP-8; recuentos sin recalcular). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
@@ -41,12 +41,12 @@ Cuenta los 182 documentos con cabecera YAML (los README no la llevan). Aprobados
 | [colonos](10-sistemas/colonos/README.md) | atributos-y-habilidades | [aprobado](10-sistemas/colonos/atributos-y-habilidades/especificacion.md) | [borrador](10-sistemas/colonos/atributos-y-habilidades/pruebas.md) | — | — | 3 (1 y 2 aplazadas; 4 de otra especificación) |
 | | ciclo-de-vida | [aprobado](10-sistemas/colonos/ciclo-de-vida/especificacion.md) | [aprobado](10-sistemas/colonos/ciclo-de-vida/pruebas.md) | — | — | 0 (todas decididas) |
 | | necesidades | [aprobado](10-sistemas/colonos/necesidades/especificacion.md) | [aprobado](10-sistemas/colonos/necesidades/pruebas.md) | — | — | 0 (19 y 20 resueltas el 2026-11-29) |
-| | trabajo | [aprobado](10-sistemas/colonos/trabajo/especificacion.md) | [aprobado](10-sistemas/colonos/trabajo/pruebas.md) | — | — | 0 (todas decididas el 2026-11-29) |
+| | trabajo | [aprobado](10-sistemas/colonos/trabajo/especificacion.md) | [aprobado](10-sistemas/colonos/trabajo/pruebas.md) | — | — | 2 (R1, aplicadas las recomendadas, 2026-12-07) |
 | | salud | pendiente | pendiente | — | — | 0 |
 | | nutricion | pendiente | pendiente | — | — | 0 |
 | | animo | pendiente | pendiente | — | — | 0 |
-| | ocio | [aprobado](10-sistemas/colonos/ocio/especificacion.md) | [aprobado](10-sistemas/colonos/ocio/pruebas.md) | — | — | 0 (14 y 15 decididas el 2026-11-29) |
-| | transporte | [aprobado](10-sistemas/colonos/transporte/especificacion.md) | [aprobado](10-sistemas/colonos/transporte/pruebas.md) | — | — | 1 (en el README) |
+| | ocio | [aprobado](10-sistemas/colonos/ocio/especificacion.md) | [aprobado](10-sistemas/colonos/ocio/pruebas.md) | — | — | 2 (R1, aplicadas las recomendadas, 2026-12-07) |
+| | transporte | [aprobado](10-sistemas/colonos/transporte/especificacion.md) | [aprobado](10-sistemas/colonos/transporte/pruebas.md) | — | — | 3 (una en el README; dos aplicadas las recomendadas) |
 | [produccion](10-sistemas/produccion/README.md) | recursos-y-materiales | [aprobado](10-sistemas/produccion/recursos-y-materiales/especificacion.md) | [borrador](10-sistemas/produccion/recursos-y-materiales/pruebas.md) | — | — | 0 |
 | | zonas | [aprobado](10-sistemas/produccion/zonas/especificacion.md) | [aprobado](10-sistemas/produccion/zonas/pruebas.md) | — | — | 0 |
 | | procesos-y-subproductos | [aprobado](10-sistemas/produccion/procesos-y-subproductos/especificacion.md) | [aprobado](10-sistemas/produccion/procesos-y-subproductos/pruebas.md) | — | — | 0 |
@@ -144,6 +144,8 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Spike — humedad y acuífero, medición (SP-7b)](30-investigacion/spike-humedad-acuifero-b.md): borrador
 - [Spike — guardado (SP-9)](30-investigacion/spike-guardado.md): borrador
 - [Spike — rutas a escala (SP-6)](30-investigacion/spike-rutas.md): borrador, resultado parcial, 4 preguntas
+- [Spike — rutas a escala, segunda iteración (SP-6b)](30-investigacion/spike-rutas-b.md): borrador, resultado parcial, 8 preguntas (varias cerradas por R1, R2, R8 y R9)
+- [Spike — render del terreno, instancias, luz y sombras (SP-8)](30-investigacion/spike-render.md): borrador, resultado parcial, 6 preguntas (varias cerradas por R4 a R7)
 - [Spike — canales de cara en la esquina (S-7)](30-investigacion/spike-esquina-canales.md): borrador, resultado parcial, 2 preguntas
 - [Spike — coste de los canales de cara (S-7b)](30-investigacion/spike-coste-canales.md): borrador, suficiente para ADR-0020, 2 preguntas
 - [Spike — acequias con trazado libre (S-7c)](30-investigacion/spike-acequias-libres.md): borrador, suficiente para ADR-0020, 1 pregunta (cerrada en ADR-0020)
