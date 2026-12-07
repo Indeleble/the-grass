@@ -23,4 +23,8 @@ Fuentes: `docs/30-investigacion/spike-rutas-b.md` y `spike-render.md`. Los ADR 0
 | R11 | Reparto de los 4 ms (ADR-0002 P9) | **Fijado como provisional** | Rutas 3 + índices 0,5 + resto 0,5, a medir con la primera historia de rutas; si el criterio 4 falla con R1 aplicado, se reabre. |
 | R12 | Mediana del exceso de ruta (D6) | **≤ 5 %** | Se conserva el criterio de ADR-0014; el 1,4 % era una medida con el modelo exacto descartado. El máximo sigue en 25 % (R2). |
 
+| R13 | Aprobación de los seis ADR (0014, 0015, 0017, 0018, 0019 y 0028) | **Aprobados juntos** | Aprobados el 2026-12-07 por el usuario, con las preguntas menores asumidas y con disparador. |
+| R14 | Pilas por celda de montón (ADR-0018 D4 frente a recursos) | **Se mantiene el tope de tres** | No cambia ninguna especificación; una celda con más de tres recursos distintos sigue la regla del ADR. |
+| R15 | Carpetas nuevas de código | **Permiso concedido** | `src/Simulation/Indexing/`, `src/Simulation/Routing/`, `src/Presentation/Instances/` y `src/Game/Instances/`, cada una con su carpeta de tests. |
+
 Pendiente de decisión (ya sin R10 a R12): revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.

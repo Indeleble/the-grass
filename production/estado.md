@@ -4,7 +4,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 
 ## Dónde estamos
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
-- **Historias:** 108 hechas de 246 (ciclo-de-vida 001 a 006 y 008; entidades 007 y 012; textos-traducibles 001 a 011 y 014; guardado 009; mediciones 031 y 016) (nuevas épicas: ciclo-de-vida con 26 y textos-traducibles con 22; guardado-y-carga 009 hecha). Tabla por épica: `production/epics/indice.md`.
+- **Historias:** 108 hechas de 255 (ciclo-de-vida 001 a 006 y 008; entidades 007 y 012; textos-traducibles 001 a 011 y 014; guardado 009; mediciones 031 y 016) (nuevas épicas: ciclo-de-vida con 26 y textos-traducibles con 22; guardado-y-carga 009 hecha). Tabla por épica: `production/epics/indice.md`.
 - **Código en `main`:** `dotnet test TheGrass.sln` en verde, 2912 tests de Simulation y 442 de Presentation (2026-12-07). Las tres listas de nombres (ciclo-de-vida 002) están revisadas y aceptadas.
 - **ADR aprobados:** 28 (0001 a 0028); ninguno en borrador. 0014, 0015, 0017, 0018, 0019 y 0028 aprobados el 2026-12-07, sin pasar `/architecture-review`; sus preguntas abiertas llevan disparador. Lista: `docs/40-decisiones/README.md`.
 - **Manifiesto de control:** versión 2026-12-07 (`docs/20-arquitectura/manifiesto-de-control.md`).
@@ -25,10 +25,11 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 - Guardado: `%APPDATA%\The Grass\saves`, `.tgsave`, escritura atómica (ADR-0025).
 
 ## Siguiente
-1. Aprobar `interfaz/idioma-y-textos` tras su revisión y propagar a `opciones-y-mods`, `avisos` y `tiempo`.
-2. Crear la épica de ciclo de vida con sexo y orientación y la historia de `Game` para la carpeta de usuario.
-3. Historias de datos de ciclo de vida: listas de nombres (unas 30 por lista, para revisar) y probabilidades.
-4. Mediciones pendientes con la máquina libre: entidades 016 y registro-de-contenido 031.
+1. Historias listas para `/dev-story`: entidades 011 (índices por trozo y por clave; permiso de carpetas concedido el 2026-12-07), geometría-compartida 016 (primitivas del paso) y bucle-y-hash 028 (lista dorada). Entidades 011 desbloquea tres historias más.
+2. Crear las épicas propuestas por `historias-post-adr` (rutas-y-conectividad, colonos-transporte, caminos, trabajo-y-asignación, almacenamiento-y-logística, render-del-terreno, render-de-instancias, luz-y-entorno) y las ya citadas como bloqueo (rejilla del terreno, agua, vegetación, zonas, avisos).
+3. Revisión de arquitectura de los seis ADR aprobados: sesión `revision-adr-aprobados` (`docs/20-arquitectura/revision-arquitectura-2026-12-07.md`).
+4. Pendientes de propagación: nota en ADR-0002 con `storage.indexes` y `resources.indexes`; `trazabilidad.md`; comprobar `WaterChunkSummary` (ADR-0001 y 0010); pregunta 10 de `colonos/transporte`.
+5. Deuda de textos 009, 010, 011 y 014 por anotar en el registro.
 5. `SimCli` (no existe todavía): lo necesitan el soak y las simulaciones.
 
 ## Herramientas para agentes
