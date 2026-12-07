@@ -301,6 +301,8 @@ public sealed class EntityTableTests
         public long Value { get; }
 
         public static FirstId FromValue(long value) => new(value);
+
+        public int CompareTo(FirstId other) => Value.CompareTo(other.Value);
     }
 
     private readonly record struct SecondId : IEntityId<SecondId>
@@ -310,5 +312,7 @@ public sealed class EntityTableTests
         public long Value { get; }
 
         public static SecondId FromValue(long value) => new(value);
+
+        public int CompareTo(SecondId other) => Value.CompareTo(other.Value);
     }
 }

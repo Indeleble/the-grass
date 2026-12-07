@@ -402,6 +402,8 @@ public sealed class DerivedIndexTests
         public long Value { get; }
 
         public static PostId FromValue(long value) => new(value);
+
+        public int CompareTo(PostId other) => Value.CompareTo(other.Value);
     }
 
     private readonly record struct BuildingId : IEntityId<BuildingId>
@@ -411,6 +413,8 @@ public sealed class DerivedIndexTests
         public long Value { get; }
 
         public static BuildingId FromValue(long value) => new(value);
+
+        public int CompareTo(BuildingId other) => Value.CompareTo(other.Value);
     }
 
     private sealed class FailingColumn : IAttachedColumn

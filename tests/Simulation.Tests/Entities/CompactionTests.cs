@@ -325,5 +325,7 @@ public sealed class CompactionTests
         public long Value { get; }
 
         public static Id FromValue(long value) => new(value);
+
+        public int CompareTo(Id other) => Value.CompareTo(other.Value);
     }
 }

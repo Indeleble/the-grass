@@ -11,6 +11,16 @@ public readonly record struct SettlerId : IEntityId<SettlerId>
     public long Value { get; }
 
     public static SettlerId FromValue(long value) => new(value);
+
+    public int CompareTo(SettlerId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(SettlerId left, SettlerId right) => left.Value < right.Value;
+
+    public static bool operator >(SettlerId left, SettlerId right) => left.Value > right.Value;
+
+    public static bool operator <=(SettlerId left, SettlerId right) => left.Value <= right.Value;
+
+    public static bool operator >=(SettlerId left, SettlerId right) => left.Value >= right.Value;
 }
 
 public enum Sex
