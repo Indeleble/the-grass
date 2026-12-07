@@ -2,8 +2,8 @@
 titulo: ADR-0015 — Índices espaciales, reservas y asignación a escala
 sistema: transversal
 estado: borrador
-fecha: 2026-12-06
-relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/determinismo.md, docs/30-investigacion/spike-bucle-entidades.md, docs/30-investigacion/spike-rutas.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md, docs/40-decisiones/adr-0016-geometria-compartida.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/logistica/transporte/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/produccion/recoleccion/especificacion.md, docs/10-sistemas/produccion/mineria/especificacion.md, docs/10-sistemas/produccion/zonas/especificacion.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/produccion/procesos-y-subproductos/especificacion.md, docs/10-sistemas/construccion/obras/especificacion.md, production/epics/entidades.md, docs/40-decisiones/adr-0028-asignacion-con-rutas.md, docs/20-arquitectura/revision-arquitectura-2026-12-06.md, production/informes/decisiones-2026-12-05.md]
+fecha: 2026-12-07
+relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/vision-general.md, docs/20-arquitectura/rendimiento.md, docs/20-arquitectura/determinismo.md, docs/30-investigacion/spike-bucle-entidades.md, docs/30-investigacion/spike-rutas.md, docs/30-investigacion/spike-rutas-b.md, production/informes/decisiones-2026-12-07.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0008-rejilla-del-terreno.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md, docs/40-decisiones/adr-0016-geometria-compartida.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/logistica/transporte/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/produccion/recoleccion/especificacion.md, docs/10-sistemas/produccion/mineria/especificacion.md, docs/10-sistemas/produccion/zonas/especificacion.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/produccion/procesos-y-subproductos/especificacion.md, docs/10-sistemas/construccion/obras/especificacion.md, production/epics/entidades.md, docs/40-decisiones/adr-0028-asignacion-con-rutas.md, docs/20-arquitectura/revision-arquitectura-2026-12-06.md, production/informes/decisiones-2026-12-05.md]
 sustituye:
 ---
 
@@ -16,6 +16,8 @@ sustituye:
 
 Lo decidido por el usuario va marcado «decidido por el usuario, 2026-12-06»; lo demás sigue como `[PREGUNTA: aplicada la recomendada …]`. Sigue en borrador.
 
+**Corregido el 2026-12-07 (`sesion/corregir-adr-spikes`)** con las cifras de SP-6b ([`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md), comprobaciones 6 y 7) y las decisiones del usuario de la ronda 11 ([`decisiones-2026-12-07.md`](../../production/informes/decisiones-2026-12-07.md): R3 y R9). Cambian D9, P9, el rendimiento, los riesgos y el criterio 8. Sigue en borrador: se aprueba junto con ADR-0014, 0017, 0018, 0019 y 0028.
+
 ## Resumen
 Trabajo, logística, recolección, minería, zonas, obras, ciclo de vida y ocio necesitan responder en cada paso a «qué hay cerca», «qué está libre» y «quién hace qué» con 500 colonos (medido con 1.000), miles de puestos y 10⁵ plantas, sin recorrer el mundo y con el mismo resultado en cualquier máquina. Se propone un juego pequeño de mecanismos comunes de `Simulation`: un índice espacial por trozo de 16 × 16 celdas, índices por clave mantenidos por evento, reservas como tablas de estado con liberación explícita (y por comando entre sistemas), asignación voraz exacta por clases de puestos, memoria de trabajo reutilizada por paso y una regla única de desempate por clave total. Lo que necesita el coste de camino o la llegada del colono (porteadores a viajes, fuente de una necesidad, «en el sitio») está en ADR-0028. **Borrador: salvo lo marcado como decidido, las decisiones llevan la opción recomendada aplicada y esperan al usuario.**
 
@@ -23,7 +25,7 @@ Trabajo, logística, recolección, minería, zonas, obras, ciclo de vida y ocio 
 Sin decidir. Redacción: 2026-12-06 (sesión sin usuario; recomendadas aplicadas).
 
 ## Última verificación
-2026-12-06: contrastado con ADR-0002, 0003, 0004, 0006, 0008 y 0016 aprobados, con SP-2/SP-3 (`spike-bucle-entidades.md`) y con SP-6 (`spike-rutas.md`, PARCIAL). No usa APIs de Godot. Segunda pasada del mismo día: contrastado con la revisión de arquitectura, con `recursos-y-materiales` (regla 14 y CA-16), ADR-0003 D6 y la historia 008 de recursos, que D3 ya respeta sin cambios. Tras la partición, **este ADR no usa nada de ADR-0014**.
+2026-12-06: contrastado con ADR-0002, 0003, 0004, 0006, 0008 y 0016 aprobados, con SP-2/SP-3 (`spike-bucle-entidades.md`) y con SP-6 (`spike-rutas.md`, PARCIAL). No usa APIs de Godot. Segunda pasada del mismo día: contrastado con la revisión de arquitectura, con `recursos-y-materiales` (regla 14 y CA-16), ADR-0003 D6 y la historia 008 de recursos, que D3 ya respeta sin cambios. Tras la partición, **este ADR no usa nada de ADR-0014**. 2026-12-07: contrastado con SP-6b (carga conjunta con rutas) y con R3 y R9.
 
 ## Requisitos que cubre
 | TR-ID o premisa | Requisito | Cómo lo cubre este ADR |
@@ -64,7 +66,7 @@ Sin decidir. Redacción: 2026-12-06 (sesión sin usuario; recomendadas aplicadas
 | Capa | Base (mecanismos: índice por trozo, índice por clave, tabla de reservas, memoria de trabajo); Núcleo y Funcionalidad (su uso en cada sistema) |
 | APIs de Godot usadas | Ninguna |
 | Verificación | No aplica. .NET 8: arrays, `Span<T>`, `ArrayPool<T>`, structs `unmanaged` |
-| Qué probar antes de dar por buena la decisión | Los criterios de validación 1 a 9; el coste no está medido por ningún spike (D9) |
+| Qué probar antes de dar por buena la decisión | Los criterios de validación 1 a 9. El coste lo midió SP-6b con carga sintética (D9): cabe en el paso normal; la cobertura del cambio de turno pasa del tope provisional de 3 ms y entra en el de R9 (5 ms) |
 
 ## Dependencias entre ADRs
 | Campo | Valor |
@@ -72,7 +74,7 @@ Sin decidir. Redacción: 2026-12-06 (sesión sin usuario; recomendadas aplicadas
 | Depende de | ADR-0002 (fases, orden de procesos, hash), ADR-0003 (comandos, dueño único), ADR-0004 (enteros y `double` deterministas), ADR-0006 (tablas, índices derivados), ADR-0008 (trozo de 16 × 16, capas de zona, `TerrainChangeSet`), ADR-0012 (guardado del estado nuevo), ADR-0016 (red y huellas). **Todos aprobados.** Ya no depende de ADR-0014 (decidido por el usuario, 2026-12-06, U5) |
 | Permite | ADR-0028 (asignación con rutas: usa los índices de D2, la clave de D8 y las reservas de D3); las épicas de trabajo, logística, recolección, minería, zonas y obras en lo que publican o asignan sin coste de camino |
 | Bloquea | entidades 011; recursos-y-materiales 013 (junto con rejilla y agua); el índice por trozo de la red de geometria-compartida; ADR-0028 |
-| Nota de orden | **Se puede aprobar antes que ADR-0014** (U5): todas sus dependencias están aprobadas. Su coste se mide igualmente en SP-6b, junto con rutas (D9). Orden: este ADR → SP-6b → ADR-0014 → ADR-0028 |
+| Nota de orden | Podía aprobarse antes que ADR-0014 (U5): todas sus dependencias están aprobadas. SP-6b ya está hecho (2026-12-07); se aprueba junto con ADR-0014 y ADR-0028 |
 
 ## Contexto
 ### Problema
@@ -92,13 +94,18 @@ Hecho sin estructura, cada una es un producto: 1.000 colonos × 3.000 puestos so
 - **ADR-0004:** cantidades y tiempos en `long`; los `double` son deterministas con `DetMath`.
 - **Especificaciones:** trabajo F4 exige que «el resultado no depende del orden en que se procesen los colonos» y que una caché «dé exactamente lo mismo que evaluar al momento»; recolección y logística desempatan por «menor identificador».
 - **Especificación aprobada de recursos:** «las existencias cambian por comando […] nunca dentro de la fase del sistema que causa el cambio» (regla 14); dos consumidores que reservan lo mismo en un paso se atienden en el orden de los comandos (CA-16). La historia 008 (Reservas, Lista) lo implementa así.
-- **Presupuestos:** paso normal p99 ≤ 4 ms sin el agua, con 1.000 colonos (ADR-0002 P9). Reparto provisional decidido por el usuario (2026-12-06, U3): 2 ms de rutas + **1 ms de índices, reservas y asignación (este ADR y ADR-0028)** + 1 ms del resto y de los mods; los pasos de frontera llevan tope propio.
+- **Presupuestos:** paso normal p99 ≤ 4 ms sin el agua, con 1.000 colonos (ADR-0002 P9). Reparto provisional decidido por el usuario (2026-12-06, U3): 2 ms de rutas + **1 ms de índices, reservas y asignación (este ADR y ADR-0028)** + 1 ms del resto y de los mods; los pasos de frontera llevan tope propio. SP-6b propone un reparto provisional 3 + **0,5** + 0,5, válido solo con las salidas al pico de ADR-0014 (R1); el definitivo está pendiente del usuario (D9). Equipo de referencia provisional: el portátil de los spikes (decidido por el usuario, 2026-12-07, R3).
 
 ### Spike
 - **SP-2/SP-3** (`docs/30-investigacion/spike-bucle-entidades.md`, concluyente): paso sintético de 22–38 µs con 1.000 colonos; acceso por fila 2,6 ns; recorrido 1,2 ns por planta; **no incluye asignación ni índices** («es el suelo del coste, no su techo»). El control «primero que llega» dio hashes distintos según el almacenamiento: confirma la regla de la clave.
 - **SP-6** (`docs/30-investigacion/spike-rutas.md`, PARCIAL): el coste de camino F4 a un destino compartido (comedor, almacén) se lee de un campo de flujo en ≈ 4 ns; la alcanzabilidad es una comparación de componentes (≈ 20 ns); una ruta a un destino no compartido cuesta 1–10 ms. Conclusión: «la asignación no debe pedir F4 a muchos candidatos no compartidos en un mismo paso» (ahora asunto de ADR-0028).
 - **Ningún spike ha medido** el índice espacial, las reservas ni la asignación. Las estructuras propuestas son derivadas (se pueden cambiar sin tocar el hash ni los guardados), así que este ADR no pide un spike propio para aprobarse.
 - **SP-6b** (segunda iteración del spike de rutas, que el usuario decidió hacer antes de aprobar ADR-0014) incluye en su jornada la carga de este ADR: cobertura por clases en los cambios de turno y recuento en las fronteras de franja, para decidir el reparto definitivo de los 4 ms (ADR-0014, «Spike», puntos 6 y 7). No condiciona la aprobación de este ADR; sí puede corregir D9.
+- **Resultado de SP-6b** ([`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md), comprobación 6; portátil i7-13700HX, carga sintética de Anegado, índices por clave, necesidades y logística con 1.000 colonos, 60 clases y 3.000 puestos, montículo `PriorityQueue` de C#):
+  - **Paso normal: PASS.** Índices y asignación p99 **0,22–0,28 ms** (0,25 de referencia) en todas las configuraciones, frente a ≤ 1 ms.
+  - **Cambio de turno: FAIL frente al tope provisional de 3 ms.** Cobertura con los 1.000 colonos libres: **3,2 ms** (paso 420) y **3,3–4,8 ms** (paso 840). Cabe en el tope de 5 ms que el usuario fijó después (R9).
+  - **Frontera de franja:** recuento de zonas < 0,4 ms; índices del paso ≤ 4,8 ms cuando coincide con otro pico.
+  - No mide: la carga real de las especificaciones (es sintética), ni los colonos andando.
 
 ## Decisión
 Las decisiones D1 a D9 están escritas con la opción recomendada aplicada, salvo las que el usuario ya decidió (D3 entre sistemas, la partición y el presupuesto provisional); cada una nombra sus alternativas, que se detallan en «Alternativas consideradas» y se repiten en «Preguntas abiertas».
@@ -191,7 +198,8 @@ Las decisiones D1 a D9 están escritas con la opción recomendada aplicada, salv
 ### D9. Memoria de trabajo por paso, hilos y presupuesto
 - **Memoria de trabajo:** `[PREGUNTA: aplicada la recomendada — búferes propios de cada proceso, reutilizados (P7)]` las estructuras que solo viven dentro de un paso (candidatos, montículos, listas de comandos por emitir) son búferes del proceso que las usa, vaciados al empezar y reutilizados. No son estado, no se guardan y no se leen en el paso siguiente. En régimen estable un paso no reserva memoria gestionada.
 - **Hilos:** los procesos de este ADR corren en serie en el hilo de simulación. Si una medida lo pide, se paralelizan con las particiones fijas de ADR-0006 D7 y búferes combinados en orden de partición; nunca de otro modo.
-- **Presupuesto: decidido por el usuario, 2026-12-06 (U3), como provisional.** Dentro del reparto 2 + 1 + 1 de los 4 ms del paso normal (ADR-0002 P9), índices, reservas y asignación de todos los sistemas (este ADR y ADR-0028) tienen **≤ 1 ms p99** con 1.000 colonos, 3.000 puestos, 300 almacenamientos y 10⁵ plantas. Los **pasos de frontera** (frontera de franja y cambio de turno: recuento y cobertura masiva) no cuentan en ese p99: llevan **tope propio y número máximo por día**, como el cierre del día. `[PREGUNTA: aplicada la recomendada — tope de 3 ms para los pasos de frontera de este ADR, hasta que SP-6b dé la cifra (P9)]`. Nadie lo ha medido: lo mide SP-6b junto con las rutas (los picos coinciden a las 06:00 y a las 14:00) y, después, la primera historia de cada mecanismo y SimCli. El reparto definitivo y el tope los decide el usuario tras SP-6b; la sesión principal los anota en `rendimiento.md` con una nota posterior en ADR-0002.
+- **Presupuesto del paso normal.** Índices, reservas y asignación de todos los sistemas (este ADR y ADR-0028), con 1.000 colonos, 3.000 puestos, 300 almacenamientos y 10⁵ plantas: **≤ 1 ms p99** por U3 (2026-12-06, provisional). SP-6b midió **0,25 ms p99** (0,22–0,28) con carga sintética y propone bajar la parte a **0,5 ms** dentro de un reparto 3 + 0,5 + 0,5 que solo vale con las salidas al pico de ADR-0014 (R1). `[PREGUNTA: aplicada la recomendada — 0,5 ms p99, provisional; el reparto definitivo lo decide el usuario (pendiente en la ronda 11)]`. Las cifras son del portátil, equipo de referencia provisional (R3).
+- **Pasos de frontera (decidido por el usuario, 2026-12-07, R9, como propuesta provisional):** en el cambio de turno y en la frontera de franja, **índices ≤ 5 ms** (más el lote de rutas con sus topes, que es de ADR-0014). No cuentan en el p99 del paso normal y su número por día lo fijan las especificaciones (2 turnos y 7 franjas en la jornada de SP-6b). Sustituye al tope provisional de 3 ms de este borrador, que la cobertura no cumplía (3,2–4,8 ms medidos con 1.000 colonos libres). El margen es pequeño (4,8 frente a 5): si la carga real lo supera, la salida es la alternativa 10 (repartir la cobertura con tope, cambia F4) o un montículo propio en vez de `PriorityQueue`. La sesión principal anota los topes en `rendimiento.md` con una nota posterior en ADR-0002.
 - **Parámetros:** los tamaños iniciales de búfer y el lado del trozo son constantes técnicas (el segundo, de ADR-0008). Todo tope que cambie el resultado de la partida (por ejemplo, un máximo de rutas pedidas por asignación) va a `data/`.
 
 ### Diagrama
@@ -376,7 +384,7 @@ Era la recomendada de este borrador hasta la revisión del 2026-12-06. **Descart
 ### Otras opciones de presupuesto (U3)
 - **Fijar ya 2 + 1 + 1 y exigir ≤ 2 ms en los pasos de recuento:** 2 + 2 + 0,4 = 4,4 ms; sigue sin caber del todo.
 - **Subir P9 a 6 ms:** a 50x deja 2,3 ms de margen por paso; cambia un presupuesto aprobado.
-- **Elegida por el usuario:** reparto provisional, pasos de frontera con tope propio y decisión tras SP-6b (D9).
+- **Elegida por el usuario:** reparto provisional, pasos de frontera con tope propio y decisión tras SP-6b (D9). Tras SP-6b, el usuario fijó los topes de frontera (R9: índices ≤ 5 ms en turno y franja); el reparto definitivo sigue pendiente.
 
 ## Consecuencias
 ### Positivas
@@ -394,7 +402,8 @@ Era la recomendada de este borrador hasta la revisión del 2026-12-06. **Descart
 - Una reserva entre sistemas se ve un paso después de pedirla, y entre sistemas emisores distintos manda el orden fijo de emisores, no una prioridad de diseño (D3).
 - Dos procesos más en la lista dorada de ADR-0002 D4.
 - Dos productores con la misma pila pueden llevar más de lo que cabe (D4).
-- El presupuesto de D9 no está medido.
+- El presupuesto de D9 está medido solo con carga sintética y en el portátil (SP-6b, R3).
+- En el cambio de turno la cobertura queda cerca de su tope (3,2–4,8 ms frente a 5).
 
 ## Riesgos
 - **F1 llega a depender de algo propio del puesto (distancia, edificio)** → las clases se parten y el coste vuelve hacia el producto. Mitigación: el oráculo sigue valiendo; se mide el número de clases en el soak.
@@ -402,14 +411,15 @@ Era la recomendada de este borrador hasta la revisión del 2026-12-06. **Descart
 - **Un evento olvidado deja un índice viejo** → test «reconstruido = incremental» en cada historia y comprobación periódica en el soak (reconstruir y comparar cada N días).
 - **Una obra de mucha prioridad pierde existencias frente a otro sistema emisor** que va antes en el orden fijo de ADR-0003 (necesidades, un mod) → es el límite aceptado en U1; si un playtest lo muestra como problema, la salida es la variante (c) de la alternativa 7, con cambio de la regla 14 de recursos.
 - **Un sistema emite sus reservas en un orden que no es su prioridad** (recorre por id y no por clave) → pauta «debe» y test por sistema: dos titulares, existencias para uno, gana el de más prioridad.
-- **Los picos de cobertura coinciden con los de rutas** (06:00, 14:00; SP-6) → por eso los pasos de frontera llevan tope propio (U3) y SP-6b mide las dos cargas juntas; con esas cifras el usuario fija el reparto definitivo.
+- **Los picos de cobertura coinciden con los de rutas** (06:00, 14:00; SP-6) → los pasos de frontera llevan tope propio (U3; R9: índices ≤ 5 ms). SP-6b midió las dos cargas juntas: la cobertura cabe (3,2–4,8 ms) y lo que pasa del tope del paso son las rutas, que ADR-0014 resuelve con las salidas de R1. El desfase por colono de R1 también reparte la cobertura del turno en varios pasos, lo que la abarata, si colonos/trabajo lo adopta.
+- **La cobertura con carga real pasa de 5 ms** (más clases, más colonos libres a la vez, otro equipo) → medir en la primera historia de D5 con el oráculo; salidas: montículo propio en vez de `PriorityQueue`, paralelizar por niveles de prioridad con particiones fijas (D9) o la alternativa 10 (cambia F4, decisión del usuario).
 - Los riesgos de la asignación por coste de camino (ADR-0014 cambia, costes de dos mecanismos, oleadas de reelección, peticiones de coste en la cola) están ahora en ADR-0028.
 - **Una especificación lee la capacidad de una zona a media franja** → deja de ser derivable y habría que guardarla. Mitigación: pauta «no debe nunca» y revisión en `/architecture-review`.
 - **Búsqueda id → fila de plantas en la consulta espacial** (búsqueda binaria, ADR-0006 P5) → si pesa, índice derivado id → fila de plantas, que ADR-0006 P5 ya prevé.
 - **8 km:** 62.500 trozos y hasta 10⁷ plantas (80 MB de ids) → sin medir; se revisa con la escala de la versión completa.
 
 ## Rendimiento
-- **CPU:** presupuesto provisional de D9 (≤ 1 ms p99 dentro del reparto 2 + 1 + 1, compartido con ADR-0028; pasos de frontera con tope propio, 3 ms hasta que SP-6b dé la cifra). Estimaciones propias, sin medir: refresco de índices proporcional a las marcas; cobertura O(L × K × log); búsqueda por anillos proporcional a los trozos visitados por sus entidades (1,2 ns por candidato recorrido, SP-3); Anegado, decenas de µs.
+- **CPU:** presupuesto provisional de D9 (0,5 ms p99 en el paso normal, compartido con ADR-0028, dentro del reparto provisional 3 + 0,5 + 0,5; pasos de frontera: índices ≤ 5 ms, R9). **Medido en SP-6b** (portátil, carga sintética): 0,22–0,28 ms p99 en el paso normal; cobertura del cambio de turno 3,2–4,8 ms; recuento de franja < 0,4 ms. Estimaciones propias por mecanismo, sin medir por separado: refresco de índices proporcional a las marcas; cobertura O(L × K × log); búsqueda por anillos proporcional a los trozos visitados por sus entidades (1,2 ns por candidato recorrido, SP-3); Anegado, decenas de µs.
 - **Memoria:** 8 B por entidad en el índice por trozo más la cabecera por trozo: ≈ 1 MB con 10⁵ plantas, ≈ 8 MB con 10⁶, ≈ 80 MB con 10⁷. Índices por clave y reservas: < 1 MB. Caché de idoneidad: 1.000 colonos × K clases × 8 B.
 - **Carga:** reconstruir todos los índices al cargar; con 10⁶ plantas es una pasada de inserción ordenada (ya llegan en orden de id): estimado en decenas de ms, a medir contra el presupuesto de carga de ADR-0012.
 - **Guardado:** se añaden las tablas de reservas (decenas de bytes por reserva viva; cientos de reservas) y la rejilla de paseo (62.500 celdas a 8 km por los bytes que fije ocio).
@@ -436,7 +446,7 @@ No hay código que migrar: `src/Simulation` no tiene todavía índices espaciale
 5. **Reservas:** ninguna huérfana al final de ningún paso en el soak; cada causa de liberación de la lista tiene su test; dos solicitantes del mismo objetivo en el mismo paso se resuelven por clave dentro del sistema dueño y **por el orden de los comandos entre sistemas** (CA-16 de recursos); dos obras con existencias para una sola: reserva la de más prioridad, porque obras emitió su comando antes.
 6. **Continuidad:** N días seguidos = N/2 + exportar + importar + N/2 con reservas vivas y comandos de reserva pendientes en el corte, incluido un corte a media franja.
 7. **1 frente a N hilos:** mismo hash con 1, 4 y 24 hilos.
-8. **Coste:** con 1.000 colonos, 3.000 puestos, 300 almacenamientos y 10⁵ plantas en el equipo de referencia, la suma de los procesos de este ADR y de ADR-0028 cumple D9 (o el reparto que el usuario fije tras SP-6b); un paso sin cambios cuesta menos de 50 µs en ellos.
+8. **Coste:** con 1.000 colonos, 3.000 puestos, 300 almacenamientos y 10⁵ plantas en el equipo de referencia, la suma de los procesos de este ADR y de ADR-0028 cumple D9: p99 ≤ 0,5 ms en el paso normal (o la parte del reparto definitivo que fije el usuario) e índices ≤ 5 ms en el cambio de turno y la frontera de franja (R9); un paso sin cambios cuesta menos de 50 µs en ellos. SP-6b, con carga sintética en el portátil (R3): 0,25 ms y 3,2–4,8 ms; cumple.
 9. **Memoria de trabajo:** 0 bytes gestionados reservados por paso en régimen estable (medido en un test con 1.000 pasos).
 10. **Soak:** `/soak-test` con semilla fija sin cambio de hash, con la comprobación periódica de índices activada.
 
@@ -445,6 +455,7 @@ Sin agentes (sesión sin ventana y sin subagentes, por las reglas de ahorro); la
 - **C# y separación Simulation/Game:** solo arrays, `Span<T>` y structs de .NET 8; nada de Godot. Sin bloqueos. Notas pasadas a Riesgos: búsqueda id → fila de plantas, índice desfasado por evento olvidado.
 - **Coherencia con la arquitectura:** cubre la fila 14 de `vision-general.md` con sus 24 TR, más el reparto de TR-nec-003. No contradice ADR-0006 (índices derivados, ids y no filas, sin recorrer `Dictionary`), ADR-0008 (misma unidad de trozo; no añade capas), ADR-0002 (procesos declarados; reservas en el hash) ni ADR-0003 (libera el dueño; lo ajeno por comando). El punto que esta revisión previa dejó señalado (las peticiones publicadas de D3) lo confirmó la revisión independiente como bloqueo (B1) y está corregido: por comando.
 - **Revisión independiente (2026-12-06; FAIL en D3, CONCERNS en el resto):** corregidos B1 (U1), I5 (tabla de procesos con identificadores en inglés), G9 (pauta de `DetMath` para la idoneidad) y, con la partición (U5), I3 entero, que pasa a ADR-0014 y ADR-0028. I1 queda con el reparto provisional de U3. Sigue sin medir: el presupuesto de D9.
+- **Corrección del 2026-12-07:** D9 medido en SP-6b (carga sintética) y topes de frontera de R9. Queda pendiente el reparto definitivo de los 4 ms.
 - **Sincronía con ADR-0014 (borrador):** ya no hay dependencia; lo que usaba su contrato está en ADR-0028.
 - **Sincronía con las especificaciones:** se leyeron trabajo F1 y F4, logística regla 7, recolección regla 6, recursos regla 8, necesidades regla 12 y las secciones «Pendiente de arquitectura» de los sistemas citados; se usan sus términos (libre, reservado, comprometido, sitio apartado, cabeza de la cola). **Aviso:** D5 afirma que nada decide con la capacidad de una zona a media franja; trabajo dice «se calculan al leerse y no se guardan», y no se comprobó regla por regla. NOT ASSESSED para el resto de cada especificación, para minería, riego, ciclo de vida y ocio más allá de su «Pendiente», y para el glosario de identificadores (no tiene entradas de estos nombres).
 
@@ -462,17 +473,20 @@ Con la recomendada aplicada en el texto, salvo las que el usuario decidió el 20
 - **P7.** `[PREGUNTA: aplicada la recomendada — búferes propios de cada proceso]` Estructuras que viven un paso: **(a) búferes del proceso, reutilizados**; (b) memoria nueva en cada paso; (c) arena común del paso.
 - **P7b.** `[PREGUNTA: aplicada la recomendada — evaluar todos los edificios cada paso]` Anegado: **(a) todos los edificios cada paso con su anillo precalculado** (estimado en decenas de µs); (b) solo los de trozos con agua cambiada.
 - **P8.** `[PREGUNTA: aplicada la recomendada — mínimo de una clave total]` Desempate: **(a) clave total con los criterios de la especificación en enteros y los ids al final, sin tolerancias**; (b) azar con semilla en los empates (cambia las especificaciones que dicen «menor identificador»).
-- **P9. Decidido por el usuario, 2026-12-06 (U3), como provisional:** ≤ 1 ms p99 dentro del reparto 2 + 1 + 1 de los 4 ms de ADR-0002 P9; pasos de frontera con tope propio; el definitivo, tras SP-6b. `[PREGUNTA: aplicada la recomendada — 3 ms]` Tope de los pasos de frontera de este ADR mientras no haya cifra de SP-6b: **(a) 3 ms**; (b) sin cifra hasta SP-6b.
+- **P9. Decidido por el usuario, 2026-12-06 (U3), como provisional:** ≤ 1 ms p99 dentro del reparto 2 + 1 + 1 de los 4 ms de ADR-0002 P9; pasos de frontera con tope propio. **Tope de los pasos de frontera: decidido por el usuario, 2026-12-07 (R9), como propuesta provisional:** índices ≤ 5 ms en el cambio de turno y la frontera de franja (sustituye a la recomendada de 3 ms, que la cobertura no cumplía). `[PREGUNTA: aplicada la recomendada — 0,5 ms p99 en el paso normal, reparto 3 + 0,5 + 0,5 de SP-6b]` Parte de este ADR y de ADR-0028 en el reparto definitivo: **(a) 0,5 ms** (medido 0,25); (b) mantener 1 ms.
 - **P10.** Trasladada a ADR-0028 (su pregunta 5).
 - **P11. Decidido por el usuario, 2026-12-06 (U5):** se parte el ADR. Aquí quedan D1 a D4, D5 sin la llegada y D7 a D9, que se pueden aprobar antes que ADR-0014; D6 y la llegada de D5 pasan a ADR-0028, que depende de ADR-0014 y de este.
 
 ## Recomendación
-Aprobar ya, sin esperar a SP-6b ni a ADR-0014, tras confirmar P1 a P5, P7, P7b y P8: todas las dependencias están aprobadas y el bloqueo de la revisión (D3) está resuelto por U1. P3 y P5 son las que más condicionan el código. Desbloquea entidades 011. El presupuesto de D9 queda provisional hasta SP-6b.
+Aprobar junto con ADR-0014 y ADR-0028 (SP-6b ya está hecho), tras confirmar P1 a P5, P7, P7b y P8: todas las dependencias están aprobadas y el bloqueo de la revisión (D3) está resuelto por U1. P3 y P5 son las que más condicionan el código. Desbloquea entidades 011. El presupuesto de D9 está medido (SP-6b) y queda provisional hasta el reparto definitivo.
 
 ## Decisión del usuario
 El ADR sigue **sin aprobar**. Decidido el 2026-12-06 (novena ronda de `production/informes/decisiones-2026-12-05.md`):
 - **U1:** reservas entre sistemas por comando; la prioridad es el orden de emisión del consumidor (D3, P3b).
 - **U3:** presupuesto provisional de 1 ms dentro del reparto 2 + 1 + 1 y tope propio de los pasos de frontera; decisión definitiva tras SP-6b (D9, P9).
+- **2026-12-07, R3:** equipo de referencia provisional, el portátil.
+- **2026-12-07, R9:** índices ≤ 5 ms en el cambio de turno y la frontera de franja (propuesta provisional).
+- Pendiente (ronda 11): el reparto definitivo de los 4 ms.
 - **U5:** partición; D6 y la llegada de D5 pasan a ADR-0028 (P11).
 
 ## Notas posteriores
