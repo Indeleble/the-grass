@@ -38,9 +38,9 @@
 - Lectores concretos y fachadas de comandos. Carga de mods.
 
 ## Archivos
-- tests/Simulation.Tests/Arquitectura/ModApiReaderRulesTests.cs
-- tests/Simulation.Tests/Arquitectura/ModApiReaderFixtures.cs
-- tests/Simulation.Tests/Arquitectura/ModApiReaderRules.cs (el comprobador, aparte como `ModApiSurface.cs`)
+- tests/Simulation.Tests/Architecture/ModApiReaderRulesTests.cs
+- tests/Simulation.Tests/Architecture/ModApiReaderFixtures.cs
+- tests/Simulation.Tests/Architecture/ModApiReaderRules.cs (el comprobador, aparte como `ModApiSurface.cs`)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
