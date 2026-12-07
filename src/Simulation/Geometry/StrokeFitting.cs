@@ -271,8 +271,12 @@ public static class StrokeFitting
             // Without the vertex, a stroke that went out and back has its neighbours on one point.
             if (_vertices[i - 1].Point == _vertices[i].Point)
             {
-                _vertices[i - 1].HasDroppedAfter = true;
-                _vertices.RemoveAt(i < _vertices.Count - 1 ? i : i - 1);
+                var repeated = i < _vertices.Count - 1 ? i : i - 1;
+                _vertices.RemoveAt(repeated);
+                if (repeated > 0)
+                {
+                    _vertices[repeated - 1].HasDroppedAfter = true;
+                }
             }
 
             for (var k = Math.Max(0, i - 1); k <= Math.Min(i, _vertices.Count - 1); k++)
