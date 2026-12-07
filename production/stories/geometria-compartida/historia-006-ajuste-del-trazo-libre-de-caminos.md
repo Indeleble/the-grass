@@ -1,13 +1,13 @@
 # Historia 006: Ajuste del trazo libre de caminos
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/geometria-compartida-006-ajuste-del-trazo-libre-de-caminos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-006
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (estado: aprobado), trazo libre y «Pendiente de arquitectura»
@@ -43,14 +43,19 @@
 - src/Simulation/Geometry/StrokeFitting.cs
 - src/Simulation/Geometry/Simplification.cs
 - src/Simulation/Geometry/Biarc.cs
-- tests/Simulation.Tests/Geometria/StrokeFittingTests.cs
+- tests/Simulation.Tests/Geometry/StrokeFittingTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter StrokeFittingTests`, con solo las firmas.
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Geometry.StrokeFitting.Fit(...)
+Con error! - Con error: 22, Superado: 0, Total: 22 - TheGrass.Simulation.Tests.dll
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
