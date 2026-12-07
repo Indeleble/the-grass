@@ -211,6 +211,19 @@ public class CurveModesTests
         Assert.True(solved > 7_900, $"Only {solved} cases had a solution.");
     }
 
+    [Fact]
+    public void ACurveWithNothingAdjusted_EndsExactlyWhereAsked_WhenTheArcsMeetHalfWayBetweenMillimetres()
+    {
+        // A triangle of sides 4, 13 and 15 times 1001 mm: its incentre is at (1001, -1501.5).
+        var control = new Mm2(-5_005, -12_012);
+        var end = new Mm2(4_004, 0);
+
+        var parts = Parts(CurveModes.ThreePoints(Origin, control, end, Limits with { MinRadiusMm = 1_000 }));
+
+        Assert.All(parts, part => Assert.False(part.IsAdjusted));
+        Assert.Equal(end, parts[^1].End);
+    }
+
     // CA-GEO004-4
 
     [Theory]
