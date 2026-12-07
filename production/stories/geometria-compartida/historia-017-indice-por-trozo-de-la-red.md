@@ -1,13 +1,13 @@
 # Historia 017: Índice por trozo de la red y candidatos para el punto del eje
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Bloqueada — geometria-compartida 005 y 009 y entidades 011 no están hechas
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: historia/geometria-compartida-017-indice-por-trozo-de-la-red
-> **Versión del manifiesto**: 2026-12-07
-> **Última actualización**: —
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), pilares y uniones junto a un camino
