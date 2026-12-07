@@ -1,4 +1,4 @@
-// SPIKE — NO PARA PRODUCCIÓN / Pregunta: SP-6b ¿cumplen D3, D6, D7, D8, D11 y D12 de ADR-0014 los criterios 3 a 6 y el reparto 2+1+1? / Fecha: 2026-12-06
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: SP-6c ¿cabe el campo local de la casa (ADR-0014 D8, R1) en el reparto 3+0,5+0,5, el retraso de 270 pasos, el cambio diario de 25 ms y 256 MB? / Fecha: 2026-12-07 (copiado de SP-6b, 2026-12-06)
 // One synthetic day with the rules of ADR-0014 (D3 lists, D5 connectivity, D7 cache emptied on any change, D8 queue with count and
 // nominal-work caps and three-phase batches in fixed blocks, D9 replans, D10 routes as state, D11 fields from window copies usable at a
 // fixed step, cost requests by command) plus the ADR-0015/0028 load. State (hash and save) is in St; everything else is derived.
@@ -50,8 +50,9 @@ public sealed class St
 
 public sealed class FSlot
 {
-    public int Dest; public bool To; public int X0, Y0, FW, FH;
+    public int Dest; public bool To; public int X0, Y0, FW, FH, Radius; public bool House;
     public volatile int Gen; public Field? Live; public Task<Field?>? Build;
+    public long SubmitTs, FinishTs;   // SP-6c: build latency (wall time of this machine, never simulation input)
     public bool Contains(int c, int W) { int x = c % W - X0, y = c / W - Y0; return (uint)x < (uint)FW && (uint)y < (uint)FH; }
 }
 
@@ -63,20 +64,25 @@ public sealed class FieldBuilder : IDisposable
         th = Enumerable.Range(0, Math.Max(1, n)).Select(i => new Thread(() => { foreach (var a in jobs.GetConsumingEnumerable()) a(); }) { IsBackground = true, Name = "field-" + i }).ToArray();
         foreach (var t in th) t.Start();
     }
-    public Task<Field?> Submit(WindowCopy w, int dest, bool to, Func<bool> stale)
+    public Task<Field?> Submit(WindowCopy w, int dest, bool to, Func<bool> stale, Action<long>? done = null)
     {
         var tcs = new TaskCompletionSource<Field?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        jobs.Add(() => { try { tcs.SetResult(stale() ? null : Field.BuildFromCopy(w, dest, to, new Heap(), stale)); } catch (Exception ex) { tcs.SetException(ex); } });
+        jobs.Add(() =>
+        {
+            try { var f = stale() ? null : Field.BuildFromCopy(w, dest, to, heap.Value!, stale); done?.Invoke(Stopwatch.GetTimestamp()); tcs.SetResult(f); }
+            catch (Exception ex) { tcs.SetException(ex); }
+        });
         return tcs.Task;
     }
+    readonly ThreadLocal<Heap> heap = new(() => new Heap());
     public void Dispose() { jobs.CompleteAdding(); foreach (var t in th) t.Join(); }
 }
 
 /// <summary>Per-step measurements (wall time of this machine; never simulation input).</summary>
 public struct StepM
 {
-    public double Routes, Idx, Sheet, Wait, Copy, Phase1, Phase2, Conn, ConnEdge, Replan, Close;
-    public int Batch, Work, Frontier;   // Frontier bits: 1 daily, 2 shift, 4 band, 8 general flood
+    public double Routes, Idx, Sheet, Wait, Copy, Phase1, Phase2, Conn, ConnEdge, Replan, Close, Leisure;
+    public int Batch, Work, Frontier, HousePend, SharedPend;   // Frontier bits: 1 daily, 2 shift, 4 band, 8 general flood
 }
 
 public sealed class DayStats
@@ -90,6 +96,11 @@ public sealed class DayStats
     public double CloseMudMs, CloseEdgeMs; public int CloseMudCells; public int SheetReadings, GeneralFloods, MaxDirtySectors;
     public long CacheEntriesMax; public ulong Hash;
     public List<int> WaitsRoute = new();
+    // SP-6c: house-local fields and leisure legs
+    public int HPendDaily, HPendSheet, HPendRoad, HPendMaxPerChange;
+    public int LeisLegs, LeisHouse, LeisAway, LeisPending, LeisOutside, LeisDiscard, LeisQueueNoMode;
+    public List<double> LatHouseMs = new(), LatSharedMs = new();
+    public long HouseFieldBytes, HouseFieldsUsableEnd;
 }
 
 public sealed class Router2 : IDisposable
@@ -98,6 +109,9 @@ public sealed class Router2 : IDisposable
     readonly List<Req>[] day; readonly List<int> newRoad, bridges; readonly HashSet<int> pileDst = new();
     readonly Dictionary<long, int[]> cache = new();
     readonly FSlot[] slots; readonly FieldBuilder builder; readonly int radius;
+    readonly Dictionary<long, int> sharedIdx = new(); readonly int nShared; readonly int[] houseFrom, houseTo;   // looked up by key, never iterated
+    readonly int[] secStamp; readonly List<int>?[] secCells; readonly int[] leisStamp;
+    readonly List<int> pathA = new(), pathB = new();
     readonly Searcher seq; readonly ConcurrentBag<Searcher> pool = new();
     readonly Assign15 a15; Xs idxRng;
     public St S; public DayStats D = new();
@@ -107,19 +121,31 @@ public sealed class Router2 : IDisposable
     public Router2(Env env, List<Req>[] dayReqs, int threads, int fieldThreads, double paceMs, EdgeMode mode, St? state = null, Sectors? sec = null)
     {
         e = env; g = env.G; rp = env.Rp; day = dayReqs; this.threads = threads; this.paceMs = paceMs;
-        newRoad = env.NewRoad; bridges = env.Bridges; radius = rp.flow_field_radius_m / 2;
+        newRoad = env.NewRoad; bridges = env.Bridges; radius = rp.flow_field_radius_m / 2; int hr = rp.house_field_radius_m / 2;
         foreach (var l in day) foreach (var r in l) if (r.Motive == 3 && !env.C.Almacen.Contains(r.Dst) && !env.C.Work.Contains(r.Dst)) pileDst.Add(r.Dst);
         Sec = sec ?? new Sectors(g, 16, mode);
         seq = new Searcher(g);
         var dests = env.C.Comedor.Concat(env.C.Almacen).ToList();
-        slots = new FSlot[dests.Count * 2];
+        var sl = new List<FSlot>();
+        FSlot NewSlot(int d, bool to, int r, bool house)
+        {
+            int dx = d % g.W, dy = d / g.W; var s = new FSlot { Dest = d, To = to, Radius = r, House = house };
+            s.X0 = Math.Max(0, dx - r); s.Y0 = Math.Max(0, dy - r); s.FW = Math.Min(g.W, dx + r + 1) - s.X0; s.FH = Math.Min(g.W, dy + r + 1) - s.Y0;
+            return s;
+        }
         for (int i = 0; i < dests.Count; i++)
-            for (int t = 0; t < 2; t++)
+            for (int t = 0; t < 2; t++) { sharedIdx[((long)dests[i] << 1) | (t == 0 ? 1L : 0L)] = sl.Count; sl.Add(NewSlot(dests[i], t == 0, radius, false)); }
+        nShared = sl.Count;
+        int nh = env.C.Home.Count; houseFrom = Enumerable.Repeat(-1, nh).ToArray(); houseTo = Enumerable.Repeat(-1, nh).ToArray();
+        if (rp.house_field_mode >= 1)
+            for (int h = 0; h < nh; h++)
             {
-                int d = dests[i], dx = d % g.W, dy = d / g.W; var s = new FSlot { Dest = d, To = t == 0 };
-                s.X0 = Math.Max(0, dx - radius); s.Y0 = Math.Max(0, dy - radius); s.FW = Math.Min(g.W, dx + radius + 1) - s.X0; s.FH = Math.Min(g.W, dy + radius + 1) - s.Y0;
-                slots[i * 2 + t] = s;
+                houseFrom[h] = sl.Count; sl.Add(NewSlot(env.C.Home[h], false, hr, true));
+                if (rp.house_field_mode >= 2) { houseTo[h] = sl.Count; sl.Add(NewSlot(env.C.Home[h], true, hr, true)); }
             }
+        slots = sl.ToArray();
+        D.FieldPendingSteps = new int[slots.Length]; D.FieldPendingFloodSteps = new int[slots.Length];
+        secStamp = Enumerable.Repeat(-1, Sec.NS).ToArray(); secCells = new List<int>?[Sec.NS]; leisStamp = Enumerable.Repeat(-1, rp.colonos).ToArray();
         builder = new FieldBuilder(fieldThreads);
         a15 = new Assign15(g, env.C, 15); idxRng = new Xs(77);
         int n = rp.colonos;
@@ -129,7 +155,7 @@ public sealed class Router2 : IDisposable
             Unreach = new bool[n], UnSrc = new int[n], UnDst = new int[n], FieldP = new int[slots.Length], FieldUsable = new bool[slots.Length],
             ChooseSince = Enumerable.Repeat(-1, n).ToArray(), ChooseAsk0 = new int[n], ChooseAsk1 = new int[n], ChooseCost0 = new int[n], ChooseCost1 = new int[n],
             PorterBusyUntil = new int[n], DailyChangeStep = 0, ChooseSrc = new int[n],
-            PorterPos = Enumerable.Range(0, n).Select(i => env.C.Home[(i / 4) % env.C.Home.Count]).ToArray(),
+            PorterPos = Enumerable.Range(0, n).Select(i => env.C.HomeOf(i)).ToArray(),
         };
     }
 
@@ -139,9 +165,10 @@ public sealed class Router2 : IDisposable
     void Pend(int i, int step, StepM m)
     {
         var s = slots[i]; int gen = ++s.Gen; S.FieldP[i] = step; S.FieldUsable[i] = false; s.Live = null;
-        var t0 = Stopwatch.GetTimestamp(); var w = new WindowCopy(g, s.Dest, radius); double cms = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        var t0 = Stopwatch.GetTimestamp(); var w = new WindowCopy(g, s.Dest, s.Radius); double cms = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         D.CopyBytes += w.Bytes; D.CopyMaxMs = Math.Max(D.CopyMaxMs, cms);
-        s.Build = builder.Submit(w, s.Dest, s.To, () => s.Gen != gen);
+        s.SubmitTs = Stopwatch.GetTimestamp(); s.FinishTs = 0;
+        s.Build = builder.Submit(w, s.Dest, s.To, () => s.Gen != gen, ts => { if (s.Gen == gen) Volatile.Write(ref s.FinishTs, ts); });
     }
 
     /// <summary>Load: usable fields are rebuilt now from the reconstructed grid; pending ones keep their step and copy the window now.</summary>
@@ -150,13 +177,13 @@ public sealed class Router2 : IDisposable
         int diffs = 0;
         for (int i = 0; i < slots.Length; i++)
         {
-            var s = slots[i]; int gen = ++s.Gen; var w = new WindowCopy(g, s.Dest, radius);
+            var s = slots[i]; int gen = ++s.Gen; var w = new WindowCopy(g, s.Dest, s.Radius); s.SubmitTs = Stopwatch.GetTimestamp(); s.FinishTs = 0;
             if (S.FieldUsable[i])
             {
                 s.Live = Field.BuildFromCopy(w, s.Dest, s.To, new Heap());
                 if (reference != null && (reference[i] == null || !s.Live!.SameAs(reference[i]!))) diffs++;
             }
-            else s.Build = builder.Submit(w, s.Dest, s.To, () => s.Gen != gen);
+            else s.Build = builder.Submit(w, s.Dest, s.To, () => s.Gen != gen, ts => { if (s.Gen == gen) Volatile.Write(ref s.FinishTs, ts); });
         }
         return diffs;
     }
@@ -171,11 +198,37 @@ public sealed class Router2 : IDisposable
             var s = slots[i]; var t0 = Stopwatch.GetTimestamp();
             if (!s.Build!.IsCompleted) { D.FieldWaits++; s.Build.Wait(); double w = Stopwatch.GetElapsedTime(t0).TotalMilliseconds; m.Wait += w; D.FieldWaitMs += w; D.FieldWaitMaxMs = Math.Max(D.FieldWaitMaxMs, w); }
             s.Live = s.Build.Result ?? throw new InvalidOperationException("field build discarded but still current");
+            long fin = Volatile.Read(ref s.FinishTs); if (fin == 0) fin = Stopwatch.GetTimestamp();
+            double lat = (fin - s.SubmitTs) * 1000.0 / Stopwatch.Frequency; (s.House ? D.LatHouseMs : D.LatSharedMs).Add(lat);
             S.FieldUsable[i] = true;
         }
     }
 
-    int SlotOf(int dest, bool to) { for (int i = 0; i < slots.Length; i++) if (slots[i].Dest == dest && slots[i].To == to) return i; return -1; }
+    /// <summary>Shared-destination slot (D11) by key; house fields are read only by leisure (SP-6c).</summary>
+    int SlotOf(int dest, bool to) => sharedIdx.TryGetValue(((long)dest << 1) | (to ? 1L : 0L), out int i) ? i : -1;
+
+    /// <summary>Changed cells bucketed by sector, so that each field tests only the sectors of its window (exact per cell).</summary>
+    void BucketChanged(List<int> changed, int k)
+    {
+        foreach (int c in changed)
+        {
+            int s = Sec.SecOf(c);
+            if (secStamp[s] != k) { secStamp[s] = k; (secCells[s] ??= new List<int>()).Clear(); }
+            secCells[s]!.Add(c);
+        }
+    }
+
+    bool Touched(FSlot f, int k)
+    {
+        int sh = Sec.Shift, sx0 = f.X0 >> sh, sx1 = (f.X0 + f.FW - 1) >> sh, sy0 = f.Y0 >> sh, sy1 = (f.Y0 + f.FH - 1) >> sh;
+        for (int sy = sy0; sy <= sy1; sy++)
+            for (int sx = sx0; sx <= sx1; sx++)
+            {
+                int s = sy * Sec.SW + sx; if (secStamp[s] != k) continue;
+                foreach (int c in secCells[s]!) if (f.Contains(c, g.W)) return true;
+            }
+        return false;
+    }
 
     /// <summary>IPathCost.Query: zones differ → -2 (infinite); usable "to" field of b with a in its window → cost; else -1 (NoField).</summary>
     int Query(int a, int b)
@@ -232,15 +285,16 @@ public sealed class Router2 : IDisposable
         if (anyChange || k == S.DailyChangeStep)
         {
             if (!rp.control_vaciado_solo_transitabilidad || lost.Count > 0 || regained.Count > 0) { cache.Clear(); D.CacheClears++; }
-            var tcp = Stopwatch.GetTimestamp();
+            var tcp = Stopwatch.GetTimestamp(); bool daily = k == S.DailyChangeStep;
+            if (!daily) BucketChanged(changed!, k);
             for (int i = 0; i < slots.Length; i++)
             {
-                bool hit = k == S.DailyChangeStep;
-                if (!hit) foreach (int c in changed!) if (slots[i].Contains(c, g.W)) { hit = true; break; }
-                if (!hit) continue;
+                if (!daily && !Touched(slots[i], k)) continue;
                 Pend(i, k, m);
-                if (k == S.DailyChangeStep) D.FieldPendDaily++; else if (reading) D.FieldPendSheet++; else D.FieldPendRoad++;
+                if (slots[i].House) { m.HousePend++; if (daily) D.HPendDaily++; else if (reading) D.HPendSheet++; else D.HPendRoad++; }
+                else { m.SharedPend++; if (daily) D.FieldPendDaily++; else if (reading) D.FieldPendSheet++; else D.FieldPendRoad++; }
             }
+            D.HPendMaxPerChange = Math.Max(D.HPendMaxPerChange, m.HousePend);
             m.Copy = Stopwatch.GetElapsedTime(tcp).TotalMilliseconds;
         }
         if (lost.Count > 0)
@@ -274,12 +328,15 @@ public sealed class Router2 : IDisposable
         // ---- settler_transport.step: phase 1 commands + this step's requests, batch in three phases
         long ts2 = Stopwatch.GetTimestamp();
         S.Responses.Clear();
+        double routesL = 0;
+        { long tle = Stopwatch.GetTimestamp(); LeisureStep(k); m.Leisure = Stopwatch.GetElapsedTime(tle).TotalMilliseconds; routesL = m.Leisure; }
+        long ts3 = Stopwatch.GetTimestamp();
         arrivalQ.Clear(); arrivalQ.AddRange(S.NextCommands); S.NextCommands.Clear();
-        foreach (var r in day[k]) if (!(r.Motive == 1 && e.C.Comedor.Contains(r.Dst))) arrivalQ.Add(new QE { Enq = k, Ord = 0, Id = r.Col, Src = r.Src, Dst = r.Dst, Motive = r.Motive });
+        foreach (var r in day[k]) if (!(r.Motive == 1 && e.C.Comedor.Contains(r.Dst)) && !(r.Motive == 4 && leisStamp[r.Col] == k)) arrivalQ.Add(new QE { Enq = k, Ord = 0, Id = r.Col, Src = r.Src, Dst = r.Dst, Motive = r.Motive });
         arrivalQ.Sort((x, y) => x.Ord != y.Ord ? x.Ord.CompareTo(y.Ord) : x.Id != y.Id ? x.Id.CompareTo(y.Id) : x.Label.CompareTo(y.Label));
         foreach (var q in arrivalQ) { var qq = q; qq.Enq = k; Enqueue(qq); }
         Batch(k, ref m);
-        double routesB = Stopwatch.GetElapsedTime(ts2).TotalMilliseconds;
+        double routesB = Stopwatch.GetElapsedTime(ts3).TotalMilliseconds + (ts3 - ts2) * 1000.0 / Stopwatch.Frequency - routesL;   // leisure measured apart
 
         // ---- logistics.trips: porters for loose piles (lower bound and rounds of cost requests)
         long tl = Stopwatch.GetTimestamp();
@@ -317,6 +374,52 @@ public sealed class Router2 : IDisposable
         }
         return false;
     }
+
+    // ------------------------------------------------------------------ colonos/ocio rule 10.5 (SP-6c): legs read the house-local field
+    int HomeIdx(int col) => (int)((long)col * e.C.Home.Count / rp.colonos);
+
+    void LeisureStep(int k)
+    {
+        foreach (var r in day[k])
+        {
+            if (r.Motive != 4) continue;
+            D.LeisLegs++;
+            if (rp.house_field_mode == 0) { D.LeisQueueNoMode++; continue; }
+            int hi = HomeIdx(r.Col), home = e.C.Home[hi], fi = houseFrom[hi]; var from = slots[fi];
+            bool atHome = r.Src == home; int cost;
+            if (rp.house_field_mode == 1)
+            {
+                if (!atHome) { D.LeisAway++; continue; }
+                if (!S.FieldUsable[fi]) { D.LeisPending++; continue; }
+                if (!from.Contains(r.Dst, g.W)) { D.LeisOutside++; continue; }
+                cost = from.Live!.Cost(g, r.Dst);
+                if (cost < 0) { D.LeisDiscard++; leisStamp[r.Col] = k; continue; }
+                from.Live.Extract(g, r.Dst, pathA);
+            }
+            else
+            {
+                int ti = houseTo[hi]; var to = slots[ti];
+                if (!from.Contains(r.Src, g.W)) { D.LeisAway++; continue; }
+                if (!from.Contains(r.Dst, g.W)) { D.LeisOutside++; continue; }
+                if (!S.FieldUsable[fi] || (!atHome && !S.FieldUsable[ti])) { D.LeisPending++; continue; }
+                int c2 = from.Live!.Cost(g, r.Dst), c1 = atHome ? 0 : to.Live!.Cost(g, r.Src);
+                if (c2 < 0 || c1 < 0) { D.LeisDiscard++; leisStamp[r.Col] = k; continue; }
+                cost = c1 + c2; from.Live.Extract(g, r.Dst, pathB);
+                if (atHome) { pathA.Clear(); pathA.AddRange(pathB); }
+                else { to.Live!.Extract(g, r.Src, pathA); pathA.RemoveAt(pathA.Count - 1); pathA.AddRange(pathB); }   // A → home → B
+            }
+            leisStamp[r.Col] = k; D.LeisHouse++;
+            int old = S.PendingIdx[r.Col]; if (old >= 0) { var o = S.Queue[old]; o.Dead = true; S.Queue[old] = o; S.PendingIdx[r.Col] = -1; }
+            var v = Bench.Vertices(pathA, cost, false);
+            S.Unreach[r.Col] = false; S.Route[r.Col] = v; S.RouteSrc[r.Col] = r.Src; S.RouteDst[r.Col] = r.Dst; S.RouteEnd[r.Col] = k + Math.Max(1, cost / 60000);
+            ulong vh = 0; for (int x = 2; x < v.Length; x++) vh = vh * 1099511628211UL + (uint)v[x];
+            S.Hash = XxHash64.Of4(S.Hash, 0x4C00000000000000UL | (uint)r.Col, (ulong)(uint)v[0], vh, (ulong)k);
+        }
+    }
+
+    public long HouseFieldBytesLive() { long b = 0; for (int i = nShared; i < slots.Length; i++) if (slots[i].Live != null) b += slots[i].Live!.Bytes; return b; }
+    public int HouseFieldsUsable() { int n = 0; for (int i = nShared; i < slots.Length; i++) if (S.FieldUsable[i]) n++; return n; }
+    public int SlotCount => slots.Length; public int SharedCount => nShared;
 
     void Enqueue(QE q)
     {

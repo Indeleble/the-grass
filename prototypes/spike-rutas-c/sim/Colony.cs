@@ -28,6 +28,9 @@ public sealed class Colony
         return set.ToList();
     }
 
+    /// <summary>SP-6c: colonists spread evenly over the houses (≈ 2.9 per house with 1,000 and 350).</summary>
+    public int HomeOf(int col) => Home[(int)((long)col * Home.Count / P.colonos)];
+
     public List<int> FootbridgeCells() { var l = new List<int>(); for (int c = 0; c < G.N; c++) if (G.Road[c] == 2) l.Add(c); return l; }
 
     public Colony(Nav g, int startCell, ulong seed)
@@ -117,25 +120,26 @@ public sealed class Colony
     {
         int n = P.colonos; var day = new List<Req>[1440]; for (int i = 0; i < 1440; i++) day[i] = new List<Req>();
         var pos = new int[n]; var home = new int[n]; var work = new int[n]; var com = new int[n]; var porter = new bool[n];
+        int shiftStag = Math.Max(1, P.shift_stagger_steps), leisStag = Math.Max(1, P.leisure_stagger_steps);
         for (int i = 0; i < n; i++)
         {
-            home[i] = Home[(i / 4) % Home.Count]; work[i] = Work[rng.Int(Work.Count)]; com[i] = Comedor[(i / 4) % Comedor.Count];
+            home[i] = HomeOf(i); work[i] = Work[rng.Int(Work.Count)]; com[i] = Comedor[(i / 4) % Comedor.Count];
             porter[i] = i % P.porteador_cada == 0; pos[i] = home[i];
         }
         void Go(int step, int i, int dst, byte motive) { if (dst < 0 || dst == pos[i]) return; day[step].Add(new Req(i, pos[i], dst, motive)); pos[i] = dst; }
         void All(int step, Func<int, int> dst, byte motive) { for (int i = 0; i < n; i++) Go(step, i, dst(i), motive); }
 
         All(360, i => com[i], 1);
-        All(420, i => work[i], 2);
+        for (int i = 0; i < n; i++) Go(420 + i % shiftStag, i, work[i], 2);   // SP-6c: shift stagger of R1 (colonos/trabajo rule 20)
         Haul(421, 780);
         All(780, i => com[i], 1);
-        All(840, i => work[i], 2);
+        for (int i = 0; i < n; i++) Go(840 + i % shiftStag, i, work[i], 2);
         Haul(841, 1080);
-        // leisure: four legs around home, the first for everybody in the same step (the peak of colonos/ocio)
+        // leisure: four legs around home; SP-6c: the first one at the colonist's own leave step (R1, colonos/ocio rule 8)
         var next = new int[n];
-        All(1080, i => RandomWalkable(home[i] % G.W, home[i] / G.W, P.paseo_radio_min_m, P.paseo_radio_max_m), 4);
+        for (int i = 0; i < n; i++) Go(1080 + i % leisStag, i, RandomWalkable(home[i] % G.W, home[i] / G.W, P.paseo_radio_min_m, P.paseo_radio_max_m), 4);
         var legs = new int[n];
-        for (int i = 0; i < n; i++) next[i] = 1080 + 8 + rng.Int(18);
+        for (int i = 0; i < n; i++) next[i] = 1080 + i % leisStag + 8 + rng.Int(18);
         for (int step = 1081; step < 1200; step++)
             for (int i = 0; i < n; i++)
                 if (next[i] == step && legs[i] < 3) { Go(step, i, RandomWalkable(home[i] % G.W, home[i] / G.W, P.paseo_radio_min_m, P.paseo_radio_max_m), 4); legs[i]++; next[i] = step + 8 + rng.Int(18); }
@@ -145,7 +149,7 @@ public sealed class Colony
 
         void Haul(int from, int to)
         {
-            var t = new int[n]; for (int i = 0; i < n; i++) t[i] = from + rng.Int(5);
+            var t = new int[n]; for (int i = 0; i < n; i++) t[i] = from + i % shiftStag + rng.Int(5);   // a porter starts after its own staggered shift entry
             for (int step = from; step < to; step++)
                 for (int i = 0; i < n; i++)
                 {

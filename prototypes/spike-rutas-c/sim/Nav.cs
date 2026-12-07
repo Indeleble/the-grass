@@ -64,6 +64,11 @@ public sealed class RP
     public int[] pasos_turno { get; set; } = [420, 840];
     public int[] pasos_franja { get; set; } = [360, 420, 780, 840, 1080, 1200, 1260];
     public bool control_vaciado_solo_transitabilidad { get; set; } = false;
+    // SP-6c: the house-local field of colonos/ocio rule 10.5 (ADR-0014 D8, R1) and the stagger of R1
+    public int house_field_mode { get; set; } = 1;          // 0 none, 1 one "from" field per house, 2 "to" + "from" pair (legs A→home→B)
+    public int house_field_radius_m { get; set; } = 250;     // radio_max_m of general_tarde
+    public int shift_stagger_steps { get; set; } = 15;       // colonos/trabajo rule 20 (1 = no stagger)
+    public int leisure_stagger_steps { get; set; } = 15;     // colonos/ocio rule 8 (1 = no stagger)
     public bool validar_cache { get; set; } = false;   // every cache hit is compared with a fresh search (D7, D12 rule 1)   // negative control: the SP-6 rule (cache kept on cost-only changes)
 }
 

@@ -55,6 +55,10 @@ Reglas de medida: Release, .NET 8, calentamiento (un día entero sin medir en el
 
 Lo que no está en la lista va a «Pendiente».
 
+**Cambios a la lista antes de medir** (2026-12-07, tras las pruebas de humo del prototipo, sin tocar ningún umbral):
+1. Comprobación 5: la prueba de humo confirma que en la jornada sintética **ningún tramo de paseo sale de casa** (el primero sale del puesto; los siguientes, del destino anterior), así que el modo 1 sirve 0 tramos por construcción. Se mantiene el modo 1 como el juzgado y **se da también veredicto al modo 2** con los mismos umbrales (es la lectura de la regla 10.5, «fuera de él … se pide ruta», que sirve todo tramo dentro del campo).
+2. Comprobación 5: se añaden como dato los modos 1 y 2 en la jornada **sin cambios** (`--sin-cambios`: sin barro, camino ni crecida), porque con la crecida de la jornada (pasos 600–900) los campos de las casas junto al río están pendientes hasta ≈ 1.170, después del inicio del ocio (1.080).
+
 ## Plan
 1. Copia del prototipo (hecho). Parámetros nuevos: `casas`, `radio_casas_m`, `house_field_mode`, `house_field_radius_m`, `shift_stagger_steps`, `leisure_stagger_steps`.
 2. Campos de casa como ranuras de D11 (misma copia, construcción, disponibilidad, invalidación y restauración al cargar); búsqueda de ranura por clave; invalidación por sectores tocados (exacta por celda dentro del sector).
