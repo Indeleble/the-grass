@@ -8,16 +8,16 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 32 | 6 (4) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 15 | 1 | 14 | 0 | Lista |
-| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 27 | 8 | 19 (1) | 0 | Lista |
-| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
+| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 8 | 20 (1) | 0 | Lista |
+| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 0 | 15 | 2 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 1 | 16 (1) | 0 | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 16 | 13 | 3 | 0 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 1 | 13 | 1 | Lista |
-| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 17 | 13 | 3 | 1 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 1 | 14 | 2 | Lista |
+| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 1 | 12 | 5 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 26 | 7 | 14 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 12 | 8 | 2 | Lista |
-| **Total** | | | **246** | **108** | **129 (6)** | **11** | |
+| **Total** | | | **255** | **108** | **129 (6)** | **18** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -31,11 +31,11 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 3 | registro-de-contenido | 1 | — |
 | 4 | comandos | 1, 3 | — |
 | 5 | bucle-y-hash | 1–4 | — |
-| 6 | publicacion-a-la-vista | 5 | — (ADR-0014 y 0017 aprobados; sus partes siguen sin historia) |
+| 6 | publicacion-a-la-vista | 5 | 016: la 012; 017: la 007 |
 | 7 | guardado-y-carga | 3–5 | — (la 009 se desbloqueó el 2026-12-06: ADR-0025) |
-| 8 | entidades | 5, 7 | — (011 desbloqueada: ADR-0015) |
-| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 015: rejilla |
-| 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua; 014: agua |
+| 8 | entidades | 5, 7 | 017: las 009 y 011 |
+| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 015: rejilla; 017: sus 005 y 009 y entidades 011 |
+| 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua; 014: agua; 016: sus 007 y 008 y entidades 011; 017 y 018: épica de render de instancias |
 | 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | 008: ciclo de vida |
 | 12 | ciclo-de-vida | 1–5, 8 (entidades); azar y bucle; vegetación y zonas para 018 a 021 | 018 a 021: épicas de vegetación y zonas; 022: épica de avisos |
 | 13 | textos-traducibles | 3 (registro de contenido); ADR-0027 y especificación idioma-y-textos aprobados | 021 y 022: `pantallas.md` en borrador y épica de opciones-y-mods |
@@ -45,6 +45,7 @@ Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). 
 Entre historias hay cruces que no siguen el orden de las épicas:
 - numeros-exactos: 001 → 013 → 012 → 002 a 010 → 011 (la 003 depende de la 012).
 - comandos 012 y 013 esperan a bucle-y-hash 001; bucle-y-hash 006, 008, 010 y 011 esperan a comandos.
+- entidades 011 desbloquea geometria-compartida 017 y recursos-y-materiales 016 y, con la 009, entidades 017.
 - comandos 014 y entidades 009 esperan a `guardado-y-carga/historia-002-contrato-isavablestate.md`.
 - guardado-y-carga 001 endurece el lector canónico que crea comandos 013.
 - Mods en el MVP: numeros-exactos 011 → azar 008 y comandos 015 → bucle-y-hash 023 → 024; entidades 012 tras la 023.
@@ -54,7 +55,7 @@ Entre historias hay cruces que no siguen el orden de las épicas:
 Los números de «Depende de» son los de la columna «Orden». `[PREGUNTA: aplicada la recomendada: las dependencias se deducen de los módulos y los ADR de cada épica; /create-stories las confirma]`
 
 ## Permisos del usuario pendientes
-Carpetas y proyectos nuevos que piden las historias, además de los que anota cada épica: `src/ModApi/Numerics/` (numeros-exactos 013), `src/Simulation/Mods/` (azar 008, comandos 015), `tests/TestMods/` (bucle-y-hash 024), `src/Content/Mods/` (registro-de-contenido 014) y `src/Game/Mods/` (017).
+Carpetas y proyectos nuevos que piden las historias, además de los que anota cada épica: `src/ModApi/Numerics/` (numeros-exactos 013), `src/Simulation/Mods/` (azar 008, comandos 015), `tests/TestMods/` (bucle-y-hash 024), `src/Content/Mods/` (registro-de-contenido 014) y `src/Game/Mods/` (017). Por las historias del 2026-12-07: `src/Simulation/Indexing/` (entidades 011), `src/Simulation/Routing/` (geometria-compartida 016), `src/Presentation/Instances/` (recursos 017) y `src/Game/Instances/` (recursos 018), con sus carpetas de tests.
 
 ## Decisiones aplicadas sin el usuario (2026-12-03)
 Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas).
@@ -84,6 +85,13 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: la validación del .pck en Game se verifica por la ruta crítica del exportado]`
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: guardado-y-carga 015 no espera a la 009 (temporal y renombrado)]`
 - `[decisión del usuario, 2026-12-03: confirmada la recomendada: ID o versión de mod mal formados en la cabecera lanzan InvalidDataException]`
+
+## Historias tras aprobar ADR-0014, 0015, 0017, 0018, 0019 y 0028 (2026-12-07)
+- `[PREGUNTA: aplicada la recomendada: las reservas se separan de entidades 011 en la 017]`
+- `[PREGUNTA: aplicada la recomendada: el coste del paso va en geometria-compartida 016 junto a sus primitivas, no en la épica de rutas]`
+- `[PREGUNTA: aplicada la recomendada: el dibujo de montones tiene historias en recursos-y-materiales (017 y 018) hasta que exista la épica de render de instancias]`
+- Lo que piden ADR-0019 y ADR-0028 no tiene historia: sus épicas (luz y entorno; trabajo, logística y necesidades) no existen.
+- Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Siguiente paso
 71 historias cerradas e integradas (2026-12-05, sin soak hasta que exista SimCli, que es bucle-y-hash 012). Las historias de deuda creadas hasta ahora están hechas; quedan 16 deudas abiertas, todas con disparador (`production/informes/deuda-tecnica.md`). `data/` tiene su primer contenido (`data/partida/tiempo/`). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar. Los spikes S-7f y S-7g están hechos (TR-agua-024 resuelto). Sigue pendiente TR-guardado-007 (guardado-y-carga 009).

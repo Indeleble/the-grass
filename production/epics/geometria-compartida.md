@@ -1,5 +1,5 @@
 # Épica: Geometría compartida del dominio
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (1 hecha, 13 listas, 1 bloqueada) · **Manifiesto**: 2026-12-04c · **Orden**: 9
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (1 hecha, 14 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 9
 > **Especificación**: transversal; `interfaz/herramientas-de-trazado` (`especificacion.md` y `extension.md`), `logistica/caminos` y `mundo/terraformacion` (aprobadas) · **Módulo**: geometría y vista previa (`TheGrass.Simulation.Geometry` y `TheGrass.Simulation.Preview`)
 
 ## Visión general
@@ -17,6 +17,8 @@ Fuera de esta épica: el fantasma, la consulta en su hilo (`IPreviewExecutor`), 
 | ADR-0008 D1, D2, D4 | Celda, caras, trozos e `ITerrainReader` | aprobado |
 | ADR-0010 D3, D8 | Lo que lee un evaluador se publica; `ViewInterest` | aprobado |
 | ADR-0020 D1, D2 | Acequia de trazado libre: resolución a caras con largo `T/n` | aprobado |
+| ADR-0014 D2 | Vecindad de 8, muros y coste del paso | aprobado |
+| ADR-0015 D1 | Índice por trozo para las consultas sobre la red | aprobado |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -49,14 +51,17 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 013 | [Evaluador, evaluación y huella](../stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md) | Integración | Lista | 0016, 0003 |
 | 014 | [Acequias: del trazo a las caras](../stories/geometria-compartida/historia-014-acequias-caras-y-uniones.md) | Lógica | Lista | 0016, 0020 |
 | 015 | [Captura y lectores](../stories/geometria-compartida/historia-015-captura-y-lectores.md) | Integración | Bloqueada (rejilla del terreno) | 0016, 0010 |
+| 016 | [Primitivas del paso y su coste](../stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md) | Lógica | Lista | 0014, 0016 |
+| 017 | [Índice por trozo de la red](../stories/geometria-compartida/historia-017-indice-por-trozo-de-la-red.md) | Lógica | Bloqueada (005, 009, entidades 011) | 0015, 0016, 0008 |
 
-Sin historia (límite de 15): primitivas del paso y su coste de ruta (ADR-0014); índice espacial a escala de la red (ADR-0015); enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; compuertas (su historia es de obras hidráulicas; S-7e hecho); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
+Sin historia: enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; compuertas (su historia es de obras hidráulicas; S-7e hecho); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
 
 ## Bloqueos
 - **Desbloqueada (S-7d, 2026-12-03):** la historia de acequias (014). La carga de estrés de 2.000 acequias cuesta +2,9 % con TFx (≤ 10 %; nota posterior de ADR-0020); la historia repite la medida sin acequias.
 - **Compuertas:** no tienen historia aquí. S-7e decidió la compuerta de fondo GR; el usuario pide **S-7f** (en curso: Courant al reabrir y depósito profundo) antes de las historias del agua.
-- **Desbloqueado, sin historia todavía (ADR-0014, aprobado el 2026-12-07; [ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md)):** primitivas del paso y su uso en el coste de ruta (TR-cam-008; D10 dice «a confirmar en ADR-0014»). El SP-6 (`docs/30-investigacion/spike-rutas.md`, PARCIAL) las confirma con 8 vecinos, pero deja abierta la diagonal junto a una celda ocupada sin muro. `[decisión del usuario, 2026-12-05: se permite; se recogerá en ADR-0014]` `[PREGUNTA: aplicada la recomendada: la historia de las primitivas del paso nace bloqueada hasta aprobar ADR-0014]`
-- **Desbloqueado, sin historia todavía (ADR-0015, aprobado el 2026-12-07; [ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)):** índice espacial por trozo a escala para las consultas sobre la red.
+- **Con historia (ADR-0014, aprobado el 2026-12-07; [ADR-0014](../../docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md)):** primitivas del paso y su coste (016, lista), con la diagonal junto a una celda ocupada sin muro permitida (G1). La rejilla de rutas y lo que la usa son de la épica de rutas, sin crear.
+- **Con historia (ADR-0015, aprobado el 2026-12-07; [ADR-0015](../../docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md)):** índice por trozo para las consultas sobre la red (017).
+- **Permiso del usuario:** `src/Simulation/Routing/` y `tests/Simulation.Tests/Routing/` son nuevos (016).
 - **Desbloqueado, va en la épica de Presentación (ADR-0017, aprobado el 2026-12-07; [ADR-0017](../../docs/40-decisiones/adr-0017-render-del-terreno.md)):** dibujo del fantasma, del plano y de los caminos (TR-trazado-007).
 - **Dependencia de Núcleo:** `WorldCapture` y los lectores de la captura necesitan la rejilla del terreno (`ITerrainReader`, ADR-0008), cuya épica no está creada; esas historias nacen bloqueadas. `[PREGUNTA: aplicada la recomendada: el contrato de lectura y los lectores de captura se quedan en esta épica y esperan a la rejilla]`
 - **Sin medir:** coste del fantasma y de la consulta (criterios 4 y 5 de ADR-0016); se miden en la primera historia de la herramienta de caminos (Presentación).
