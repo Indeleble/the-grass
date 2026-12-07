@@ -21,7 +21,7 @@
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: empate por menor identificador.
 - Prohibido: radio máximo de búsqueda.
-- Límite: a fijar con ADR-0015.
+- Límite: índices y asignación ≤ 0,5 ms p99 por paso, compartidos (ADR-0015 D9, provisional).
 
 ## Criterios de aceptación
 - [ ] CA-18c: se salta huella de obra, camino, edificio, acopio, encargo sin terminar y agua visible (lámina ≥ `profundidad_visible_min_m`); la más cercana en línea recta, empate por menor id.
@@ -29,7 +29,7 @@
 - [ ] CA-21b y CA-21d: nunca sobre un montón con agua ni sobre un almacenamiento.
 - [ ] CA-REC013-4: sin ninguna celda libre en el mapa, el montón se queda en su origen.
 - [ ] Determinismo: mismo resultado con y sin índice.
-- [ ] Rendimiento: a fijar con ADR-0015.
+- [ ] Rendimiento: búsqueda por anillos sin recorrer todo el mapa cuando hay una celda libre cercana (ADR-0015 D1); se anota su coste.
 
 ## Notas de implementación
 - La regla 9 mide en línea recta: no espera a ADR-0014.
