@@ -1,7 +1,7 @@
 # Historia 005: Muestreo de arcos por mitades sucesivas
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -57,15 +57,15 @@ Con error: 38, Superado: 0, Total: 38
 Segundo ciclo (hallado en la revisión): `PointsAtSpacing_DoNotRepeatAnEndThatIsRepeatedInThePolyline` falló con el final emitido dos veces (test `5a8a95eb`) y pasa con el arreglo.
 
 ## Desviaciones
-- La historia 003 (trazos) no está hecha. El muestreo no usa sus tipos: recibe `Mm2` de inicio y fin y la flecha en `int`, que es la forma del arco de ADR-0016 D3. `[PREGUNTA: aplicada la recomendada: seguir sin esperar a la 003]`
-- /soak-test aplazado: no existe SimCli (respuesta del usuario).
+- Se implementó con la historia 003 (trazos) sin hacer. El muestreo no usa sus tipos: solo necesita inicio, fin y flecha (`Mm2` e `int`), que es la forma del arco que fija ADR-0016 D3. Decidido (2026-12-07).
+- /soak-test aplazado: no existe SimCli. Decidido (2026-12-07).
 - La ruta de tests de la historia (`Geometria/`) se corrige a `Geometry/`.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada]` «Izquierda» de la flecha positiva, con este +X y sur +Z (ADR-0008 D4): yendo hacia el este, el arco se abomba hacia −Z. La 003 y la 004 deben usar la misma.
-- `[PREGUNTA: aplicada la recomendada]` Los puntos a paso incluyen el primer vértice y el último (el último tramo puede ser más corto); un paso que redondea sobre el final no lo repite.
-- `[PREGUNTA: aplicada la recomendada]` La flecha ≤ 10 mm se mide en el arco exacto; el redondeo de los vértices puede añadir hasta 0,71 mm.
-- `[PREGUNTA: aplicada la recomendada]` Una flecha mayor que media cuerda lanza `ArgumentOutOfRangeException`; búfer pequeño o menos de dos vértices, `ArgumentException`.
+- Decidido (2026-12-07): la flecha positiva va a la izquierda, con este +X y sur +Z (ADR-0008 D4): yendo hacia el este, el arco se abomba hacia −Z. La 003 y la 004 deben usar lo mismo.
+- Decidido (2026-12-07): los puntos a paso incluyen el primer vértice y el último (el último tramo puede ser más corto); un paso que redondea sobre el final no lo repite.
+- Decidido (2026-12-07): la flecha ≤ 10 mm se mide sobre el arco exacto; el redondeo de los vértices puede añadir hasta 0,71 mm.
+- Decidido (2026-12-07): una flecha mayor que media cuerda lanza `ArgumentOutOfRangeException`; búfer pequeño o menos de dos vértices, `ArgumentException`.
 - API: `ChordCount`, `WriteVertices`, `CountPointsAtSpacing` y `WritePointsAtSpacing` (las dos de recuento sirven para dimensionar el búfer).
 - El número de cuerdas se decide con versenos en coma fija de 60 bits (`Int128`), sin raíces.
 - Los vértices se calculan siempre desde el extremo menor en (x, z), para que CA-GEO005-3 sea exacto.
@@ -76,12 +76,21 @@ Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `ArcSampl
 2. `WalkAtSpacing` pasa de las ~30 líneas y usa el búfer vacío como modo «solo contar» — Consecuencia: ninguna hoy; cuesta algo más leerlo — Propuesta: descartar
 3. `WritePointsAtSpacing` recorre la polilínea dos veces (contar y escribir) — Consecuencia: doble coste en el perfil de caminos, sin medir — Propuesta: deuda (disparador: medida del fantasma, ≤ 2 ms)
 
+Decidido (2026-12-07): 1 → TD-151; 3 → TD-152; 2 → descartada.
+
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-003-trazos-rectas-y-arcos.md
 - Desbloquea: historias 008, 009, 010
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: soak aplazado (no existe SimCli); implementada con la 003 sin hacer · **Evidencias**: `tests/Simulation.Tests/Geometry/ArcSamplingTests.cs`; tras traer `main`, build sin warnings, 3084 tests de Simulation y 442 de Presentation en verde y formato sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» (sentido de la flecha, puntos a paso, medida de los 10 mm y excepciones) · se quedan, 2026-12-07
