@@ -171,8 +171,8 @@ internal static class ArcFromTangent
         var unit = (Int128)SubMmVector.Unit << ScaleBits;
 
         return new Mm2(
-            (int)Exact.Rounded((start.X * unit) + (arc.Chord.X * scale), unit),
-            (int)Exact.Rounded((start.Z * unit) + (arc.Chord.Z * scale), unit));
+            Exact.ToGrid(Exact.Rounded((start.X * unit) + (arc.Chord.X * scale), unit)),
+            Exact.ToGrid(Exact.Rounded((start.Z * unit) + (arc.Chord.Z * scale), unit)));
     }
 
     // From the middle of the chord to the middle of the arc, positive to the left of the chord, towards zero.
@@ -187,7 +187,7 @@ internal static class ArcFromTangent
 
         Int128 chord = vector.Length();
         var reach = (chord * departure.Length()) + Int128.Max(0, departure.Ahead(vector));
-        var sagitta = (int)(-chord * left / (2 * SubMmVector.Unit * reach));
+        var sagitta = Exact.ToGrid(-chord * left / (2 * SubMmVector.Unit * reach));
 
         // The roots are rounded down: at half a turn that can leave it a millimetre over half the chord.
         var fourSagittaSquared = 4 * (Int128)sagitta * sagitta * SubMmVector.Unit * SubMmVector.Unit;
@@ -229,6 +229,16 @@ internal static class Exact
         return Int128.Abs(remainder) * 2 >= Int128.Abs(divisor)
             ? quotient + (Int128.Sign(dividend) * Int128.Sign(divisor))
             : quotient;
+    }
+
+    /// <summary>The way back to the grid: a conversion from <see cref="Int128"/> alone would wrap round.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value does not fit in an int.</exception>
+    public static int ToGrid(Int128 value)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, int.MinValue);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(value, int.MaxValue);
+
+        return (int)value;
     }
 
     /// <summary>The square root rounded down, of values under 2^100.</summary>

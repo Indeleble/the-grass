@@ -132,7 +132,8 @@ public static class CurveModes
             askedX += arc.Chord.X;
             askedZ += arc.Chord.Z;
             var askedEnd = new Mm2(
-                (int)Exact.Rounded(askedX, SubMmVector.Unit), (int)Exact.Rounded(askedZ, SubMmVector.Unit));
+                Exact.ToGrid(Exact.Rounded(askedX, SubMmVector.Unit)),
+                Exact.ToGrid(Exact.Rounded(askedZ, SubMmVector.Unit)));
             if (ArcFromTangent.Fit(from, askedEnd, arc, limits.MinRadiusMm) is not { } part)
             {
                 return CurveFit.NoSolution;
