@@ -1,7 +1,7 @@
 # Historia 009: Punto del eje más cercano (`ClosestPointOnAxis`)
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -54,12 +54,12 @@ N/A — implementar contra los criterios de aceptación
 - /soak-test aplazado: no existe SimCli (decisión del usuario).
 - Ruta de tests corregida: `Geometria/` → `Geometry/`.
 
-## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] Firma: `AxisPoint? ClosestPointOnAxis(Mm2, ReadOnlySpan<AxisCandidate>, int maxDistanceMm)`; `null` es «ninguno». `AxisCandidate(long SegmentId, ReadOnlyMemory<Mm2> Polyline)`.
-- [PREGUNTA: aplicada la recomendada] La distancia máxima es inclusiva; negativa lanza `ArgumentOutOfRangeException`.
-- [PREGUNTA: aplicada la recomendada] Un eje de menos de dos vértices lanza `ArgumentException` (como `ArcSampling`); un vértice repetido se admite.
-- [PREGUNTA: aplicada la recomendada] El máximo y los empates se deciden con el pie ya redondeado al milímetro (ADR-0016 D2): dos distancias geométricamente iguales pueden diferir por el redondeo y entonces gana la menor en enteros, no el menor identificador.
-- [PREGUNTA: aplicada la recomendada] La longitud acumulada es `int` en mm: se acumula sin redondear por cuerda y pasa una vez por `GeoRound`.
+## Decisiones fuera del diseño
+- Decidido (2026-12-07): firma `AxisPoint? ClosestPointOnAxis(Mm2, ReadOnlySpan<AxisCandidate>, int maxDistanceMm)`; `null` es «ninguno». `AxisCandidate(long SegmentId, ReadOnlyMemory<Mm2> Polyline)`.
+- Decidido (2026-12-07): la distancia máxima es inclusiva; negativa lanza `ArgumentOutOfRangeException`.
+- Decidido (2026-12-07): un eje de menos de dos vértices lanza `ArgumentException` (como `ArcSampling`); un vértice repetido se admite.
+- Decidido (2026-12-07): el máximo y los empates se deciden con el pie ya redondeado al milímetro (ADR-0016 D2): dos distancias geométricamente iguales pueden diferir por el redondeo y entonces gana la menor en enteros, no el menor identificador.
+- Decidido (2026-12-07): la longitud acumulada es `int` en mm: se acumula sin redondear por cuerda y pasa una vez por `GeoRound`.
 
 ## Revisión de código
 Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `AxisQueries.cs`, `AxisQueriesTests.cs`
@@ -67,12 +67,18 @@ Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `AxisQuer
 2. La tercera clave de `IsBetter` (longitud entre candidatos con el mismo id) no tiene test propio; solo actúa si un id llega dos veces con ejes distintos, que no es una entrada válida — Consecuencia: ninguna — Propuesta: descartar
 3. `EachCandidate_IsReadOnce` mide la linealidad por las lecturas del eje — Consecuencia: un refactor que lo lea dos veces romperá el test sin dejar de ser lineal — Propuesta: descartar
 
+Resolución (usuario, 2026-12-07): la 1, resuelta en `01e3ab9f`; la 2 y la 3, descartadas.
+
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-005-muestreo-de-arcos.md; production/stories/geometria-compartida/historia-002-predicados-exactos.md
 - Desbloquea: imán (Presentación) y pilares (caminos)
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 5 de 5 · **Desviaciones**: /soak-test aplazado, no existe SimCli (decisión del usuario) · **Evidencias**: `tests/Simulation.Tests/Geometry/AxisQueriesTests.cs`; tras traer `main` y documentar `AxisCandidate`, build sin warnings, 3243 tests de Simulation y 491 de Presentation en verde y `dotnet format --verify-no-changes` sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
