@@ -11,8 +11,6 @@ namespace TheGrass.Presentation.Tests.Text;
 /// <summary>Spelling, forbidden subjects and the form rules of style (specification, rules 5 to 7).</summary>
 public class LocaleStyleTests
 {
-    private static readonly string[] Languages = ["en", "es"];
-
     [Fact]
     public void Ca28_TheEnglishTextsHaveNoAmericanSpelling() =>
         AssertNone(LocaleStyle.AmericanSpellings(LocaleData.Base().All("en")));
@@ -35,8 +33,12 @@ public class LocaleStyleTests
     }
 
     [Fact]
-    public void Ca16_NoKeyOrTextMentionsOrientation() =>
-        AssertNone(LocaleStyle.OrientationMentions(Languages.SelectMany(LocaleData.Base().All)));
+    public void Ca16_NoKeyOrTextMentionsOrientation()
+    {
+        var data = LocaleData.Base();
+
+        AssertNone(LocaleStyle.OrientationMentions(data.Languages.SelectMany(data.All)));
+    }
 
     [Theory]
     [InlineData("ui.settler.orientation", "x")]
@@ -51,8 +53,12 @@ public class LocaleStyleTests
         AssertNone(LocaleStyle.OrientationMentions([Entry("ui.settler.sex.label", "Sexo")]));
 
     [Fact]
-    public void Style_TheBaseTextsKeepTheirForm() =>
-        AssertNone(Languages.SelectMany(language => LocaleStyle.FormViolations(LocaleData.Base().All(language))).ToList());
+    public void Style_TheBaseTextsKeepTheirForm()
+    {
+        var data = LocaleData.Base();
+
+        AssertNone(LocaleStyle.FormViolations(data.Languages.SelectMany(data.All)));
+    }
 
     [Theory]
     [InlineData("ui.options.title.label", "Opciones Del Juego")]

@@ -141,6 +141,8 @@ internal sealed class LocaleData
 
     public IReadOnlyList<string> FormErrors => _formErrors;
 
+    public IEnumerable<string> Languages => _translated.Keys.Order(StringComparer.Ordinal);
+
     public IReadOnlyDictionary<string, IReadOnlyList<TextEntry>> Translated =>
         _translated.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<TextEntry>)pair.Value, StringComparer.Ordinal);
 
