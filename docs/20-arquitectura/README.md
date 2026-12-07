@@ -2,7 +2,7 @@
 
 Plano técnico de The Grass: requisitos técnicos (registro TR), capas y dueños, flujo de datos, fronteras de la API y decisiones (ADR). Sale de la descripción del juego y de las especificaciones aprobadas; nunca al revés.
 
-Estado: en construcción. Existen el registro TR, la visión general y los documentos temáticos (capas, determinismo, datos, rejilla del terreno, rendimiento, mods y núcleo del agua), la revisión de arquitectura del 2026-12-02 y el manifiesto de control, todos en borrador. Hay 19 ADR aprobados (0001 a 0013, 0016 y 0020 a 0024, en `docs/40-decisiones/`); faltan 0014, 0015 y 0017 a 0019. La puerta parcial está abierta para las épicas de la Base.
+Estado: en construcción. Existen el registro TR, la visión general y los documentos temáticos (capas, determinismo, datos, rejilla del terreno, rendimiento, mods y núcleo del agua), la revisión de arquitectura del 2026-12-02 y el manifiesto de control, todos en borrador. Hay 28 ADR aprobados (0001 a 0028, en `docs/40-decisiones/`). La puerta parcial está abierta para las épicas de la Base.
 
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
