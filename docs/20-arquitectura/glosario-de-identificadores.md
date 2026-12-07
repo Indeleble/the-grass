@@ -2,7 +2,7 @@
 titulo: Glosario de identificadores
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-05
+fecha: 2026-12-07
 relacionados:
   - docs/40-decisiones/adr-0026-identificadores-en-ingles.md
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -106,20 +106,50 @@ Nombres derivados con la convención de ADR-0026 al implementar los datos y la d
 | listas de nombres: mujer, hombre, neutra | `female_names`, `male_names`, `neutral_names` (conjunto `lifecycle_names`) |
 
 ## Parámetros de rutas y de render (2026-12-07)
-Salen de ADR-0014, 0017 y 0019 (en borrador) y de la decisión R1. Los de ADR sin aprobar son provisionales.
+Salen de ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados el 2026-12-07) y de la decisión R1. Los datos de presentación de 0017 a 0019 tienen nombre provisional en su ADR.
 
 | Qué es | Identificador | Origen |
 |---|---|---|
-| hilos de fondo que construyen los campos de flujo | `flow_field_worker_threads` | ADR-0014 D11 (borrador) |
-| dilatación del pasillo de sectores de una ruta | `route_corridor_dilation` | ADR-0014 D6 (borrador) |
-| tope de regiones del terreno subidas por fotograma | `terrain_upload_regions_per_frame_max` | ADR-0017 D3 (borrador) |
-| tamaño de malla del terreno al degradar | `terrain_degraded_mesh_size` | ADR-0017 D11 (borrador) |
-| niveles de detalle del terreno al degradar | `terrain_degraded_mesh_lods` | ADR-0017 D11 (borrador) |
-| tonemap del mundo (las marcas se dibujan después) | `world_tonemap` | ADR-0019 D7 (borrador), R7 |
+| tope de rutas y peticiones de coste del lote de un paso (antes `rutas_max_por_paso`) | `routes_max_per_step` | ADR-0014 D8 |
+| radio de la ventana de un campo de flujo | `flow_field_radius` | ADR-0014 D11 |
+| pasos fijos hasta que un campo es usable | `flow_field_delay_steps` | ADR-0014 D11, R8 |
+| hilos de fondo que construyen los campos de flujo | `flow_field_worker_threads` | ADR-0014 D11 |
+| dilatación del pasillo de sectores de una ruta | `route_corridor_dilation` | ADR-0014 D6 |
+| tipo de destino que lleva campo de flujo | `shared_destination` | ADR-0014 D11, ADR-0028 |
+| pendiente máxima transitable | `max_walkable_slope` | ADR-0014 D2 |
+| altura libre mínima bajo un tablero | `min_clearance` | ADR-0014 D4 |
+| cadencia en pasos con que caminos lee la lámina | `road_sheet_cadence_steps` | ADR-0014 D3 |
+| bit de superficie: el colono va sobre un tablero | `OnDeck` | ADR-0014 D4 |
+| proceso: actualizar la rejilla de rutas | `roads.route_grid` | ADR-0014 D3 |
+| proceso: invalidar caché y campos de rutas | `settler_transport.invalidate` | ADR-0014 D3 |
+| comando: pedir un coste de camino | `settler_transport.request_path_cost` | ADR-0014 D8 y D11 |
+| proceso: refrescar los índices de almacenamiento | `storage.indexes` | ADR-0015 D2 |
+| proceso: refrescar los índices de recursos | `resources.indexes` | ADR-0015 D2 |
+| peticiones de coste por ronda | `path_cost_requests_per_round` | ADR-0028 D3 |
+| rondas máximas de una demanda | `path_cost_rounds_max` | ADR-0028 D3 |
+| tope de peticiones de coste por paso | `path_cost_requests_per_step_max` | ADR-0028 D3 |
+| tope de regiones del terreno subidas por fotograma | `terrain_upload_regions_per_frame_max` | ADR-0017 D3 |
+| tope de trozos del terreno subidos por fotograma | `terrain_uploads_per_frame_max` | ADR-0017 D3 |
+| tamaño de malla del terreno al degradar | `terrain_degraded_mesh_size` | ADR-0017 D11 |
+| niveles de detalle del terreno al degradar | `terrain_degraded_mesh_lods` | ADR-0017 D11 |
+| lado del bloque de vista de las instancias (128 m) | `instance_block_size_m` | ADR-0018 D1, R4 |
+| bloques reconstruidos como mucho por fotograma | `instance_block_rebuilds_per_frame_max` | ADR-0018 D1 |
+| escalones de tamaño visual de una planta | `plant_size_steps` | ADR-0018 |
+| variantes de malla por especie y etapa | `variants_per_species` | ADR-0018 |
+| distancia en píxeles para agrupar marcas | `icon_merge_px` | ADR-0018 |
+| etiquetas del mundo visibles como mucho | `world_labels_max` | ADR-0018 |
+| factor de los rangos de nivel de las instancias | `instance_level_distance_scale` | ADR-0018 D12 |
+| energía del motor que equivale a la luz de mediodía | `light_energy_at_noon` | ADR-0019 D1 |
+| distancia mínima de sombra y factor de distancia | `shadow_distance_min_m`, `shadow_distance_scale` | ADR-0019 D5 |
+| tope de partículas de lluvia | `rain_particles_max` | ADR-0019 |
+| parámetros del polvo (prefijo) | `dust_*` | ADR-0019 |
+| presupuesto de GPU del clima | `weather_budget_ms` | ADR-0019 |
+| tonemap del mundo (las marcas se dibujan después) | `world_tonemap` | ADR-0019 D7, R7 |
+| escalera de degradación: suavizado, umbrales y tiempos de bajada y subida | `degradation_smoothing_s`, `degradation_down_ms`, `degradation_down_hold_s`, `degradation_up_ms`, `degradation_up_hold_s` | ADR-0019 D6 |
 | ventana de salida desfasada al empezar el turno | `shift_stagger_steps` | `colonos/trabajo`, regla 20 (R1) |
 | ventana de salida desfasada al empezar el ocio | `leisure_stagger_steps` | `colonos/ocio`, regla 8 (R1) |
 
-Retirados, no se usan: `route_work_max_per_step` (SP-6b lo refutó) y `road_detail_distance_scale` (no ahorra nada, SP-8).
+Retirados, **no usar**: `route_work_max_per_step` (SP-6b lo refutó), `road_detail_distance_scale` (no ahorra nada, SP-8), `terrain_lod_distance_scale` (retirado en ADR-0017) y `rutas_max_por_paso` (sustituido por `routes_max_per_step`).
 
 ## Preguntas abiertas
 
