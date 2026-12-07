@@ -168,6 +168,100 @@ Nombres que las especificaciones de trazado y caminos y ADR-0016 citan en españ
 | motivo de rechazo: ángulo entre ramas de una unión por debajo del mínimo | `union_angulo` | `junction_angle` |
 | parámetro: ángulo mínimo entre ramas de una unión, en grados. Aún no existe en `data/`; el margen de los límites de 30° y 20° lo decide la historia que los aplique (TD-156) | `union_angulo_min_grados` | `junction_min_angle_deg` |
 
+## Caminos y trazado (nombres de las especificaciones, 2026-12-07)
+Nombres que las especificaciones aprobadas de caminos y de herramientas de trazado (con su extensión) y ADR-0016 y 0017 todavía citan en español. Son los que usan las historias que creen datos y código; los documentos aprobados no se cambian. Solo se fijan nombres, no valores. `union_angulo` y `union_angulo_min_grados` están en «Límites de las uniones»; `cadencia_lamina_caminos_pasos` y `dias_por_estacion`, en ADR-0026. Los nombres de otros sistemas llevan el dueño en «Dónde se cita»: la historia de ese sistema los usa tal cual.
+
+En la columna «Dónde se cita»: C = `logistica/caminos`; T = `interfaz/herramientas-de-trazado` (especificación y pruebas); E = su extensión; A16 y A17 = ADR-0016 y ADR-0017.
+
+### Motivos, avisos y notas
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `union_ramas` | `junction_branches` | T |
+| `union_sobre_cruce` | `junction_on_crossing` | T |
+| `separacion_nodos` | `node_spacing` | T |
+| `anillo_minimo` | `min_ring` | T |
+| `ajuste_terreno` | `terrain_adjustment` | T |
+| `radio_minimo` (camino) | `min_radius` [PREGUNTA: aplicada la recomendada un código por documento; alternativa: un solo `min_curve_radius` para `radio_minimo` y `radio_curva_min`] | T |
+| `radio_curva_min` (acequia) | `min_curve_radius` | E |
+| `limite_jugador` | `player_limit` | T |
+| `pendiente_max` | `max_slope` | T |
+| `solape` | `overlap` | T |
+| `altura_pilar` | `pillar_height` | T |
+| `pendiente_tablero` | `deck_slope` | T |
+| `pasarela_sobre_ocupado` | `footbridge_over_occupied` [PREGUNTA: aplicada la recomendada `footbridge` para «pasarela»; alternativa: `walkway`] | T |
+| `pilares_recolocados` | `pillars_repositioned` | T |
+| `tablero_corta_terreno` | `deck_cuts_terrain` | T |
+| `pasarela_se_perdera` | `footbridge_will_be_lost` | T |
+| `agua_sobre_tablero` | `water_over_deck` | T |
+| `camino_cortado` | `road_cut_off` [PREGUNTA: aplicada la recomendada `cut_off`, que no se confunde con el corte de tierra (`cut`); alternativa: `road_severed`] | C |
+| `intransitable_ahora` | `impassable_now` | T |
+| `muro_sin_apoyo` | `wall_without_support` | T |
+| `acopio_corta_camino` | `stockpile_blocks_road` [PREGUNTA: aplicada la recomendada `stockpile` para «acopio» (`pile` es «montón»); alternativa: `depot`] | T |
+| `bordes_se_cortan` | `edges_intersect` | T |
+| `separacion_bordes` | `edge_spacing` | T |
+| `talud` | `slope_too_steep` | T |
+| `talud_no_cabe` | `batter_does_not_fit` [PREGUNTA: aplicada la recomendada `batter` para «talud»; alternativa: `side_slope`] | T |
+| `altura_muro` | `wall_height` | T |
+| `sin_desnivel` | `no_height_difference` | T |
+| `sin_tierra` | `no_earth` | T |
+| `ancho_llano` | `flat_width` | T |
+| `tramo_sin_excavar` | `segment_not_excavated` | T |
+| `conexion_agua` | `water_connection` | T |
+| `columna_bloqueada_acequia` | `column_locked_by_ditch` | T |
+| `destino_no_suelto` | `destination_not_loose` | T |
+| `material_insuficiente` | `insufficient_material` | T |
+| `manda_camino_existente` | `existing_road_prevails` | T |
+| `sin_sendero` | `no_trail` [PREGUNTA: aplicada la recomendada `trail` para «sendero»; alternativa: `footpath`] | T |
+| `ya_empezado` | `already_started` | T |
+| `ya_cerrando` | `already_closing` | T |
+| `lo_hecho_se_queda` (texto de la ficha) | `done_work_remains` | T |
+| `en_reemplazo_sigue_abierto` (etiqueta) | `being_replaced_still_open` | T |
+| `cortado` (estado) | `cut_off` | T |
+| `hueco` (marca de un tramo) | `gap` | T |
+| `union_T` (anuncio) | `t_junction` | T |
+| `union_nodo{n→n+1}` (anuncio) | `node_junction{n→n+1}` | T |
+| `prolongar` (anuncio) | `extend` | T |
+| `cerrar_anillo` (anuncio) | `close_ring` | T |
+| `no_se_puede_unir` (anuncio) | `cannot_join` | T |
+| `cara_ocupada` | `face_occupied` | E, A16 |
+| `cara_con_canal` | `face_has_channel` | E, A16 |
+| `profundidad_max_acequia` | `max_ditch_depth` | E |
+| `conducto_no_admitido` | `conduit_not_allowed` | E |
+| `solera_no_sube` | `invert_cannot_rise` [PREGUNTA: aplicada la recomendada `invert` para «solera» (término de hidráulica); alternativa: `bed`] | E |
+| `tramo_bajo_agua` | `segment_underwater` | E |
+
+Las pruebas nombran además avisos que **no existen** (se comprueba que no salen): `margen_escaso`, `nacera_cortada`, `crecida`, `nivel_estacional`, `relleno_dique`, `cauce_redistribuye`, `cauce_en_terraza`, `luz_maxima` y `extremo_fuera_de_orilla_seca`. No se crean identificadores para ellos.
+
+### Parámetros de uniones y geometría
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `union_ramas_max` | `max_junction_branches` | C, T, A16 |
+| `union_distancia_min_m` | `min_junction_distance_m` | C, T, A16 |
+| `union_radio_esquina_m` | `junction_corner_radius_m` | C, T, A16 |
+| `union_tangente_max_m` | `max_junction_tangent_m` | C, T, A16 |
+| `union_rampa_m` | `junction_ramp_m` | C, A16 |
+| `separacion_nodos_min_m` | `min_node_spacing_m` | C, T, A16 |
+| `radio_curva_min_m` | `min_curve_radius_m` | C, T, A16 |
+| `radio_curva_min_acequia_m` (de obras hidráulicas; ADR-0026) | `min_ditch_curve_radius_m` | T, E, A16 |
+| `longitud_suavizado_m` | `smoothing_length_m` | C |
+| `ajuste_terreno_max_m` | `max_terrain_adjustment_m` | C, T |
+| `tolerancia_geometrica_m` | `geometric_tolerance_m` | T, E, A16 |
+| `tolerancia_trazo_libre_m` | `freehand_stroke_tolerance_m` | T, E, A16 |
+| `tolerancia_muestreo` (valor técnico interno, 10 mm) | `sampling_tolerance_mm` | A16 |
+| `tamano_tramo_m` (de terraformación) | `segment_size_m` | A16, A17 |
+
+`junction_min_angle_deg`, ya fijado el mismo día, no sigue el orden `[min_|max_]…` de ADR-0026; los cuatro nombres de unión de arriba sí. [PREGUNTA: aplicada la recomendada el orden de ADR-0026 y no tocar la fila ya fijada; alternativa: renombrarla a `min_junction_angle_deg` antes de que exista en `data/`]
+
 ## Preguntas abiertas
 
-Ninguna.
+Las marcadas arriba como `[PREGUNTA]` en «Caminos y trazado», todas con la opción recomendada aplicada:
+1. `radio_minimo` y `radio_curva_min`: dos códigos (`min_radius`, `min_curve_radius`) o uno solo.
+2. «pasarela»: `footbridge` o `walkway`.
+3. «cortado»: `cut_off` o `severed`.
+4. «acopio»: `stockpile` o `depot`.
+5. «talud»: `batter` o `side_slope`.
+6. «sendero»: `trail` o `footpath`.
+7. «solera»: `invert` o `bed`.
+8. Orden de `junction_min_angle_deg`: dejarlo o renombrarlo a `min_junction_angle_deg`.
