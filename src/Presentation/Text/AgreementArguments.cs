@@ -15,7 +15,17 @@ internal static class AgreementArguments
 {
     public const string Other = "other";
 
+    public const string Female = "female";
+
+    public const string Male = "male";
+
+    // ADR-0027 D5: a language without grammatical genders declares the single value 'none'.
+    public const string NoGenders = "none";
+
     public const string Count = "count";
+
+    // ADR-0027 D5: the three fixed values of a settler's sex, the same in every language.
+    public static IReadOnlyList<string> SexValues { get; } = [Female, Male, Other];
 
     public static TextArguments Complete(
         TextArguments arguments,

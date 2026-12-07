@@ -24,13 +24,6 @@ public sealed class EntryValidator(
     private const string English = "en";
     private const string MetadataPrefix = "language.";
     private const string GenderSuffix = ".gender";
-    private const string Other = "other";
-
-    // ADR-0027 D5: a language without grammatical genders declares the single value 'none'.
-    private const string NoGenders = "none";
-
-    // ADR-0027 D5: the three fixed values of a settler's sex, the same in every language.
-    private static readonly string[] SexValues = ["female", "male", Other];
 
     // Key tables that are not content: the others are '<table>.<id>.name' content names (ADR-0027 D2).
     private static readonly HashSet<string> NonContentTables =
@@ -69,7 +62,7 @@ public sealed class EntryValidator(
         return segments is [var table, _, "name"] && !NonContentTables.Contains(table);
     }
 
-    private static bool HasGenders(LanguageMetadata language) => language.Genders.Any(gender => gender != NoGenders);
+    private static bool HasGenders(LanguageMetadata language) => language.Genders.Any(gender => gender != AgreementArguments.NoGenders);
 
     private sealed class Run(EntryValidator owner, IReadOnlyList<TextEntry> english)
     {
@@ -199,11 +192,11 @@ public sealed class EntryValidator(
             }
             else if (ReservedSuffixes.EndsWithGender(branches.Variable))
             {
-                CheckAllowed(language, entry, branches, [.. language.Genders, Other], TextDiagnosticKind.InvalidGenderBranch);
+                CheckAllowed(language, entry, branches, [.. language.Genders, AgreementArguments.Other], TextDiagnosticKind.InvalidGenderBranch);
             }
             else if (ReservedSuffixes.EndsWithSex(branches.Variable))
             {
-                CheckAllowed(language, entry, branches, SexValues, TextDiagnosticKind.InvalidSexBranch);
+                CheckAllowed(language, entry, branches, AgreementArguments.SexValues, TextDiagnosticKind.InvalidSexBranch);
             }
         }
 

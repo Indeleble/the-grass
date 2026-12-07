@@ -14,9 +14,6 @@ public sealed class TextCatalogue : ITextCatalogue
     private const string MetadataPrefix = "language.";
     private const string GenderSuffix = ".gender";
 
-    // ADR-0027 D5: a language without grammatical genders declares the single value 'none'.
-    private const string NoGenders = "none";
-
     private readonly Dictionary<string, Dictionary<string, string>> _texts;
     private readonly Dictionary<string, LanguageMetadata> _metadata;
     private readonly List<TextDiagnostic> _diagnostics = [];
@@ -174,7 +171,7 @@ public sealed class TextCatalogue : ITextCatalogue
     private string GenderOf(string language, string nameKey)
     {
         var gender = _texts[language].TryGetValue(nameKey + GenderSuffix, out var declared) ? declared.Trim() : null;
-        return gender is not null && gender != NoGenders && _metadata[language].Genders.Contains(gender)
+        return gender is not null && gender != AgreementArguments.NoGenders && _metadata[language].Genders.Contains(gender)
             ? gender
             : AgreementArguments.Other;
     }

@@ -29,11 +29,10 @@ public sealed record SettlerArgument
 
     public SettlerSex Sex { get; }
 
-    // ADR-0027 D5: the three fixed values, the same in every language.
     internal string SexValue => Sex switch
     {
-        SettlerSex.Female => "female",
-        SettlerSex.Male => "male",
+        SettlerSex.Female => AgreementArguments.Female,
+        SettlerSex.Male => AgreementArguments.Male,
         _ => AgreementArguments.Other,
     };
 }
