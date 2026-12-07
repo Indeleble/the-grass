@@ -1,7 +1,7 @@
 # Historia 004: Curva tangente, curva de tres puntos y apertura al radio mínimo
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -59,11 +59,11 @@ Segundo rojo (commit de test aparte, antes del `feat`), un defecto visto al impl
 **Segunda vuelta, decisiones exactas** (2026-12-07). Rojo con el código en `double` (`a2462f28`), 3 de 44: `AtAnyDeparture_*` (radio justo en el mínimo, final justo de costado, final justo a la tolerancia) — `Assert.Empty() Failure: Collection was not empty`. El caso de costado pedía además, por error del test, un radio bajo el mínimo en la dirección (3, 4); corregido en `1af46803`. Rojo del desbordamiento (`d0445bd6`): `Assert.Throws() Failure: No exception was thrown`.
 **Verde de la segunda vuelta**: `dotnet test TheGrass.sln`: Simulation 3237/3237 y Presentation 491/491; build sin warnings; formato limpio. Los vectores dorados no cambian.
 **Soak**: aplazado, no existe SimCli (respuesta del usuario; desviación). Esta historia no añade estado ni procesos.
-**Decisiones propias** (/story-done pregunta si se quedan):
-- (Confirmado por el usuario, 2026-12-07) Tres puntos: la curva sale hacia el control y llega desde él; no pasa por él. Dos arcos que se juntan en el incentro del triángulo (allí van paralelos a la recta inicio–final); con brazos iguales, uno solo (`CurveModes.cs`).
-- (Confirmado por el usuario, 2026-12-07) Un arco demasiado cerrado conserva su dirección de salida y su ángulo de giro y crece; su final, y lo que venga detrás, se desplazan, así que la curva ya no acaba en el clic. Solo se marca «ajustada» la parte abierta, no la desplazada (`ArcFromTangent.cs`, `CurveModes.cs`).
-- [PREGUNTA: aplicada la recomendada, partir en dos] Curva tangente con el final por detrás pero fuera de la recta: arco de más de media vuelta, en dos partes. Si es tan casi recta que el círculo se sale de la rejilla `int`: «sin solución». No hay un tope menor.
-- [PREGUNTA: aplicada la recomendada, «sin solución»] Tres puntos alineados: con el control entre los extremos, recta; fuera de ellos, «sin solución».
+**Decisiones propias** (se quedan todas, ver «Decisiones fuera del diseño»):
+- Decidido (2026-12-07): Tres puntos: la curva sale hacia el control y llega desde él; no pasa por él. Dos arcos que se juntan en el incentro del triángulo (allí van paralelos a la recta inicio–final); con brazos iguales, uno solo (`CurveModes.cs`).
+- Decidido (2026-12-07): Un arco demasiado cerrado conserva su dirección de salida y su ángulo de giro y crece; su final, y lo que venga detrás, se desplazan, así que la curva ya no acaba en el clic. Solo se marca «ajustada» la parte abierta, no la desplazada (`ArcFromTangent.cs`, `CurveModes.cs`).
+- Decidido (2026-12-07): Curva tangente con el final por detrás pero fuera de la recta: arco de más de media vuelta, en dos partes. Si es tan casi recta que el círculo se sale de la rejilla `int`: «sin solución». No hay un tope menor.
+- Decidido (2026-12-07): Tres puntos alineados: con el control entre los extremos, recta; fuera de ellos, «sin solución».
 - «Mismo punto» y «colineal»: a menos de `ToleranceMm` (estrictamente), que el llamante saca de `tolerancia_geometrica_m`; el radio mínimo, de `radio_curva_min_m` (`CurveLimits`). No se añade nada a `data/`.
 - La tangente de salida es un tipo `Tangent` (de una recta o del final de un arco), no un punto.
 - La flecha se redondea hacia cero y, si la rejilla deja el radio justo por debajo, 1 mm más plana. El arco abierto apunta a radio mínimo + 1 mm (valor técnico).
@@ -94,7 +94,19 @@ Segunda revisión (2026-12-07, solo lo cambiado desde `00ee7d47`; misma sesión,
 - Desbloquea: historia 006
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: nada visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: soak aplazado porque no existe SimCli (decisión del usuario) · **Evidencias**: `CurveModesTests`; tras traer `main`, `dotnet test TheGrass.sln` con Simulation 3291/3291 y Presentation 491/491, build sin warnings y formato limpio
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Sugerencias**: 1 y 2 resueltas; 3 → TD-160; 4 → TD-161; 5 ya es TD-155; 7 (glosario) la escribe la sesión principal; 8 → TD-162; 9 → TD-163; 10 → TD-164; descartadas 6, 11, 12 y 13
+
+## Decisiones fuera del diseño
+- Tres puntos: la curva sale hacia el control y no pasa por él; brazos iguales, un arco; si no, dos (`CurveModes.cs`) · se queda, 2026-12-07
+- Curva demasiado cerrada: mantiene salida y giro, crece y ya no acaba en el clic; solo se marca «ajustada» la parte abierta (`ArcFromTangent.cs`, `CurveModes.cs`) · se queda, 2026-12-07
+- Final por detrás y fuera de la recta: arco de más de media vuelta en dos partes (`CurveModes.cs`) · se queda, 2026-12-07
+- Tres puntos alineados: control entre los extremos, recta; fuera, «sin solución» (`CurveModes.cs`) · se queda, 2026-12-07
+- Las demás de «Evidencias» (tolerancia estricta, `Tangent`, redondeo de la flecha, aritmética entera, `CurveFit`) · se quedan, 2026-12-07
