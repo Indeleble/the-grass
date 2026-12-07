@@ -5,7 +5,7 @@
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: sesion/dev-textos-011
+> **Rama**: sesion/dev-textos-011 y sesion/dev-textos-011b
 > **Versión del manifiesto**: 2026-12-06d
 > **Última actualización**: 2026-12-07
 
@@ -55,6 +55,8 @@ N/A — implementar contra los criterios de aceptación. Fronteras: margen 0 y 2
 - 7 de esquema (`TextSchema_*`): `DirectoryNotFoundException` en `data\game\text\text.schema.json` (no existe).
 - 5 de idiomas (`BaseLocale_*`, `BaseLanguage_Metadata_*`, `BaseLanguage_ComposedNumber_*`): no existe `data/locale/`.
 - El superado es `PresentationText_Code_DoesNotContainTheInitialMargin`: guarda de regresión, pasa desde el principio por definición.
+**Fallo inicial del binding** (sesión dev-textos-011b): `dotnet test TheGrass.sln --filter "FullyQualifiedName~BaseLanguageDataTests|FullyQualifiedName~DataFolderTests|FullyQualifiedName~Binding_Names_AreTheEnglishOnes"` → 14 con error, 9 superados (23).
+- Todos por `System.NotImplementedException` en `TextBinding.get_Parameters()` (`BaseData_TextGrowthMargin_IsTheInitialOne`, `TextBinding_*`, `TextSchema_*`, `DataFolder_LoadedWithItsBindings_HasNoErrors`, `WorldTimeDataTests.Binding_Names_AreTheEnglishOnes`).
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → 277 de Presentation y 2906 de Simulation, 0 con error · `dotnet build` 0 advertencias · `dotnet format --verify-no-changes` sin cambios. **Sin `text.jsonc`** (ver «Bloqueo»).
 
 ## Bloqueo (2026-12-07, sesión dev-textos-011)
