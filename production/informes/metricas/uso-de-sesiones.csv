@@ -49,3 +49,5 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-07 09:18,admin-aprobar-adr,sonnet,427,98,505474,7786638,105826,4.0319,672,0
 2026-12-07 09:36,historias-post-adr,sonnet,87,36,278666,3017079,53834,1.9548,331,0
 2026-12-07 09:36,admin-indexar-propagaciones,sonnet,137,62,214527,4178621,47009,1.7462,333,0
+2026-12-07 09:36,revision-adr-aprobados,fable,64,56,336598,6416272,61063,9.1118,623,0
+2026-12-07 09:45,admin-notas-pendientes,sonnet,53,40,127681,1863090,18673,0.8838,120,0
