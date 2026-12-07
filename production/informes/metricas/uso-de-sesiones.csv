@@ -69,3 +69,4 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-07 18:37,dev-geometria-016,sonnet,45,28,68028,733238,8708,0.4326,114,0
 2026-12-07 19:06,dev-bucle-028,sonnet,43,44,98811,1456864,17253,0.7135,241,0
 2026-12-07 19:31,dev-bucle-028,sonnet,48,34,86358,991081,11065,0.5553,131,0
+2026-12-07 20:12,admin-recuento,sonnet,35,20,61968,545142,7199,0.3744,48,0
