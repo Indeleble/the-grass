@@ -12,12 +12,12 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 0 | 15 | 2 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 1 | 16 (1) | 0 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 14 | 2 | 1 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 6 | 9 | 2 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 7 | 9 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 1 | 12 | 5 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 26 | 7 | 14 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 13 | 7 | 2 | Lista |
-| **Total** | | | **255** | **117** | **120 (6)** | **18** | |
+| **Total** | | | **255** | **118** | **120 (6)** | **17** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
@@ -34,7 +34,7 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 6 | publicacion-a-la-vista | 5 | 016: la 012; 017: la 007 |
 | 7 | guardado-y-carga | 3–5 | — (la 009 se desbloqueó el 2026-12-06: ADR-0025) |
 | 8 | entidades | 5, 7 | 017: la 009 |
-| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 015: rejilla; 017: su 009 |
+| 9 | geometria-compartida | 1, 3, 4, 6, 8; rejilla (Núcleo, sin épica) para la captura | 015: rejilla |
 | 10 | recursos-y-materiales | 1, 3, 4, 5, 7, 8; rejilla y agua (Núcleo, sin épica) para los montones | 013: rejilla, agua; 014: agua; 016: sus 007 y 008 y entidades 011; 017 y 018: épica de render de instancias |
 | 11 | estado-de-la-partida | 2, 4, 5, 6, 7; generación y ciclo de vida para la creación completa | 008: ciclo de vida |
 | 12 | ciclo-de-vida | 1–5, 8 (entidades); azar y bucle; vegetación y zonas para 018 a 021 | 018 a 021: épicas de vegetación y zonas; 022: épica de avisos |
