@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Presentation\Presentation.csproj" />
+    <!-- Only the tests may join both ends: the locale tests read the real PO files (ADR-0027 D7). -->
+    <ProjectReference Include="..\..\src\Content\Content.csproj" />
   </ItemGroup>
 
 </Project>
