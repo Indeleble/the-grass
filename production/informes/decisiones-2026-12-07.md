@@ -54,4 +54,12 @@ SP-6c (`docs/30-investigacion/spike-rutas-c.md`, **negativo**: el campo local de
 | R26 | Medir R25 | **Spike corto SP-6d** antes de las historias de rutas | Pico del ocio con elección cercana y rutas acotadas; si falla, se estudia otra salida (frontera, búsquedas reanudables o campos por puesto). El reparto 3 + 0,5 + 0,5 queda reabierto hasta entonces. |
 | R27 | Cambio diario (30,7–35,6 ms frente a 25) | **Búferes reutilizados y copia repartida en varios pasos** | Se mantiene el tope de 25 ms (R9). |
 
+Preguntas 19 a 21 de colonos/ocio tras R25 (recomendadas, 2026-12-07; por reflejar en la especificación en la próxima sesión admin):
+
+| # | Tema | Elegido |
+|---|---|---|
+| R28 | «Donde está» el colono al elegir su ocio | **Posición al empezar el paseo, fija durante él** |
+| R29 | A quién afecta R25 | **Solo el ocio general de adultos**; el laboral sigue junto a la caseta y los niños cerca de casa |
+| R30 | Radio (250 m) y número de candidatos (6) | Pendientes de SP-6d (R26) |
+
 Pendiente de decisión (ya sin R10 a R12): revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
