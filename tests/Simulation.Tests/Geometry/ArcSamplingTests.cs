@@ -190,6 +190,14 @@ public class ArcSamplingTests
         Assert.Equal([new(0, 0), new(1_000, 1_000), new(2_000, 0)], points);
     }
 
+    [Fact]
+    public void PointsAtSpacing_DoNotRepeatAnEndThatIsRepeatedInThePolyline()
+    {
+        var points = PointsAtSpacing([new(0, 0), new(1_000, 1_000), new(2_000, 0), new(2_000, 0)], 1_414);
+
+        Assert.Equal([new(0, 0), new(1_000, 1_000), new(2_000, 0)], points);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
