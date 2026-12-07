@@ -1,7 +1,7 @@
 # Historia 011: `language.po` de `en` y `es` y margen de crecimiento
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
@@ -77,7 +77,16 @@ Automáticas OK · ADR-0007 y ADR-0027 cumplidos · TDD: `test` antes que `feat`
 - Desbloquea: 010 (valor real), 012, 013, 017
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Desviación: SimCli no existe todavía.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 5 de 5 · **Desviaciones**: sin soak (no existe SimCli; cambia `data/` y el hash del contenido); `WorldTimeDataTests.cs` está en `tests/Simulation.Tests/Time/`, no en la ruta reclamada al repartir (`Content/`), y la sesión reclamó la real · **Evidencias**: `BaseLanguageDataTests`, `DataFolderTests`, `WorldTimeDataTests.Binding_Names_AreTheEnglishOnes`; commits `43c67a6` → `df841dc` y `f1a0619` → `8d35fee`
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- El margen de crecimiento entra en el hash del contenido (`src/Content/TextBinding.cs`) · se queda, decisión del usuario, 2026-12-07
+- El parámetro vive en `data/game/text/` · se queda, permiso del usuario, 2026-12-07
+- El tipo `TextParameters` vive en `Content`, junto a su binding · [PREGUNTA: aplicada la recomendada, se queda; ver la sugerencia 3 de la revisión]
