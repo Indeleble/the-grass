@@ -96,6 +96,8 @@ Nombres derivados con la convención de ADR-0026 al implementar los datos y la d
 | capacidad de trabajo | `work_capacity` |
 | fin de la infancia y de la adolescencia (años) | `childhood_end_age_years`, `adolescence_end_age_years` |
 | mortalidad por edad; tasa por año; edad en años | `mortality_by_age`, `rate_per_year`, `age_years` |
+| edad mínima (años) de la última entrada de la tabla de mortalidad; rango 1 a 150, base 100 | `mortality_end_min_age_years` |
+| tasa anual mínima de la última entrada de la tabla de mortalidad; rango >0 a 5, base 1 | `mortality_end_min_rate_per_year` |
 | fertilidad (por edad) | `fertility` |
 | puntos de referencia de salud; pendiente del riesgo; factor de salud mínimo y máximo | `health_reference_points`, `health_risk_slope`, `health_factor_min`, `health_factor_max` |
 | factor de riesgo por carencia | `deprivation_risk_factor` |
