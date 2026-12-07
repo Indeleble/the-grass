@@ -113,7 +113,7 @@ Salen de ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados el 2026-12-07) y de 
 | tope de rutas y peticiones de coste del lote de un paso (antes `rutas_max_por_paso`) | `routes_max_per_step` | ADR-0014 D8 |
 | radio de la ventana de un campo de flujo | `flow_field_radius` | ADR-0014 D11 |
 | pasos fijos hasta que un campo es usable | `flow_field_delay_steps` | ADR-0014 D11, R8 |
-| hilos de fondo que construyen los campos de flujo | `flow_field_worker_threads` | ADR-0014 D11 |
+| hilos de fondo que construyen los campos de flujo (configuración del anfitrión, no de `data/`) | `flow_field_worker_threads` | ADR-0014 D11 y su nota del 2026-12-07; ADR-0002 D6 |
 | dilatación del pasillo de sectores de una ruta | `route_corridor_dilation` | ADR-0014 D6 |
 | tipo de destino que lleva campo de flujo | `shared_destination` | ADR-0014 D11, ADR-0028 |
 | pendiente máxima transitable | `max_walkable_slope` | ADR-0014 D2 |
@@ -148,6 +148,7 @@ Salen de ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados el 2026-12-07) y de 
 | escalera de degradación: suavizado, umbrales y tiempos de bajada y subida | `degradation_smoothing_s`, `degradation_down_ms`, `degradation_down_hold_s`, `degradation_up_ms`, `degradation_up_hold_s` | ADR-0019 D6 |
 | ventana de salida desfasada al empezar el turno | `shift_stagger_steps` | `colonos/trabajo`, regla 20 (R1) |
 | ventana de salida desfasada al empezar el ocio | `leisure_stagger_steps` | `colonos/ocio`, regla 8 (R1) |
+| objetivo de fotogramas si no se puede detectar el equipo (propuesta sin confirmar) | `target_fps_default` | `partida/opciones-y-mods`, regla 28 (R18) |
 
 Retirados, **no usar**: `route_work_max_per_step` (SP-6b lo refutó), `road_detail_distance_scale` (no ahorra nada, SP-8), `terrain_lod_distance_scale` (retirado en ADR-0017) y `rutas_max_por_paso` (sustituido por `routes_max_per_step`).
 

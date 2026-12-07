@@ -120,6 +120,7 @@ Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcl
 | Presentación | Estado de herramientas (plano en curso, historial, imán, guías), cola de consultas de vista previa y sus capturas (`WorldCapture`), cámara, selección, filtro de luz, preferencias de sesión, ajustes del jugador | `ViewInterest` con la región de la herramienta abierta (no es comando ni estado) | Publicación de la simulación; `Simulation.Geometry` y evaluadores; comandos hacia ella |
 
 APIs de Godot por módulo de Presentación (estado de verificación en `vision-general.md`): `Camera3D` y rayo contra la rejilla de alturas (no contra la física; TR-camara-001), `InputMap` y eventos de entrada, `Control` para la interfaz, `DirectionalLight3D` y `Environment`, `MultiMeshInstance3D` y rangos de visibilidad, Terrain3D detrás de `ITerrainView`, `ProjectSettings.LoadResourcePack` para mods.
+Espacios de nombres compartidos dentro de `Simulation` (ADR-0014 D1, ADR-0015, ADR-0028): `Simulation.Routing` (lo usan caminos y colonos/transporte), `Simulation.Indexing` y `Simulation.Assignment`.
 
 ## Diagrama de dependencias (compilación)
 ```

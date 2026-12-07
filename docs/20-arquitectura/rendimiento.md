@@ -63,6 +63,8 @@ relacionados:
 > **Actualizado 2026-12-07 con SP-6b, SP-8 y las decisiones R1 a R9:** secciones «Rutas y pasos de frontera» y «Fotograma y GPU mínima». ADR-0014 y 0017 a 0019 siguen en borrador. El portátil es el **equipo de referencia provisional** (R3).
 >
 > **Actualizado 2026-12-07 (2) con ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados) y las decisiones R10 a R12** (`production/informes/decisiones-2026-12-07.md`): GPU mínima fijada (R10), reparto de los 4 ms fijado como provisional (R11) y mediana del exceso de ruta ≤ 5 % (R12). Sustituye a lo que la nota anterior daba como borrador.
+>
+> **Actualizado 2026-12-07 (3), revisión de arquitectura y decisiones R16 a R20:** CPU mínima **provisional** de 6 núcleos / 12 hilos de hace unos 4 años (Ryzen 5 3600 / i5-10400), sin medir; el presupuesto del agua escala con el fps objetivo (30 o 60, opción del jugador), y la velocidad del agua por escalón de GPU se define en la primera historia de agua; la memoria de rutas a 8 km (≈ 326–350 MB frente a 256) limita las rutas a 4 km hasta medirla o subir el tope. El detalle, en las notas posteriores de ADR-0002, 0014, 0017 y 0019.
 
 Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR. Siguen abiertos el equipo de referencia definitivo, la medida de la GPU mínima y el reparto definitivo de los 4 ms del paso (decisión 12 de `vision-general.md`; TR-render-003, `parcial`).
 
