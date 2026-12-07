@@ -1,13 +1,13 @@
 # Historia 011: Índice por trozo, búsqueda del más cercano, índice por clave y memoria de trabajo
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/dev-entidades-011
 > **Versión del manifiesto**: 2026-12-07e
-> **Última actualización**: 2026-12-07 (/dev-story)
+> **Última actualización**: 2026-12-07 (/story-done)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (estado: aprobado), consultas por posición; `docs/10-sistemas/produccion/recoleccion/especificacion.md` (estado: aprobado), regla 6
@@ -99,9 +99,9 @@ Con error! - Con error: 41, Superado: 0, Omitido: 0, Total: 41
 - La sesión reclamó además este archivo de historia: no estaba en los reclamos y el hook impedía actualizarlo.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada: «dar de alta un id que ya está» (CA-E011-1) es en cualquier trozo, no solo en el mismo]` (`ChunkIndex.Add`).
-- `[PREGUNTA: aplicada la recomendada: el «constructor desde cero» es la API pública (índice nuevo y Add o MarkDirty de todo), sin fábrica aparte]`.
-- `[PREGUNTA: aplicada la recomendada: Rent devuelve el span puesto a cero]` (`StepScratch.Rent`).
+- `[decisión del usuario, 2026-12-07: confirmada la recomendada: «dar de alta un id que ya está» (CA-E011-1) falla en cualquier trozo, no solo en el mismo]` (`ChunkIndex.Add`).
+- `[decisión del usuario, 2026-12-07: confirmada la recomendada: el «constructor desde cero» es la API pública (índice nuevo y Add o MarkDirty de todo), sin fábrica aparte]`.
+- `[decisión del usuario, 2026-12-07: confirmada la recomendada: Rent devuelve el span puesto a cero]` (`StepScratch.Rent`).
 - Mover un id a su propio trozo no hace nada, pero exige que esté en él.
 - Los trozos se numeran por filas (`z × ChunksX + x`, ADR-0008 D1); un origen fuera del mapa vale.
 - El refresco fusiona los cambios en una lista de reserva y las intercambia (dos copias de las claves en memoria).
@@ -113,12 +113,22 @@ Hecha por la misma sesión que implementó, sin contexto limpio ni subagentes (l
 2. Los ids de tabla (`SettlerId`) no implementan `IComparable<TId>`, que los índices piden — Consecuencia: el primer consumidor tiene que añadirlo a su id (no compila sin él) — Propuesta: deuda (disparador: primer consumidor; decidir entonces si lo exige `IEntityId`).
 3. `KeyedIndex.Refresh` perdería una marca hecha desde dentro de `IKeySource.TryGetKey` — Consecuencia: ninguna con fuentes que solo leen; una que marque dejaría el índice atrasado sin error — Propuesta: descartar, salvo que aparezca una fuente que escriba.
 
+Resolución (usuario, 2026-12-07): 1 → TD-136 · 2 → TD-137 · 3 → descartada mientras las fuentes de claves solo lean, sin deuda.
+
 ## Dependencias
 - Depende de: production/stories/entidades/historia-006-indices-derivados.md (Hecha)
 - Desbloquea: historia 017 de esta épica; `production/stories/geometria-compartida/historia-017-indice-por-trozo-de-la-red.md`; `production/stories/recursos-y-materiales/historia-016-indices-de-existencias-y-reservas.md`
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: nada visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 6 de 6 (el presupuesto conjunto de 0,5 ms p99 se mide con sus consumidores) · **Desviaciones**: soak aplazado porque no existe SimCli (decisión del usuario); las de «Desviaciones» · **Evidencias**: `tests/Simulation.Tests/Indexing/`; al cerrar, build sin warnings, 2953 tests de Simulation y 442 de Presentation en verde, formato OK
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las tres confirmadas en «Decisiones propias» · se quedan, 2026-12-07.
+- Mover a su propio trozo no hace nada y numeración de trozos por filas (`ChunkIndex`) · anotadas en «Decisiones propias».
