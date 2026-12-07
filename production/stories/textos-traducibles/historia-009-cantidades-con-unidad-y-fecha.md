@@ -1,13 +1,13 @@
 # Historia 009: Cantidades con unidad y fecha del mundo
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-009-cantidades-con-unidad-y-fecha
+> **Rama**: sesion/dev-textos-009
 > **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 6, 9, 10 y 11
@@ -53,7 +53,13 @@ N/A — implementar contra los criterios de aceptación. Fronteras: 00:00, 23:59
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): 2026-12-07, `dotnet test TheGrass.sln --filter "FullyQualifiedName~QuantityFormatterTests|FullyQualifiedName~WorldDateFormatterTests"` con solo las firmas. Compila sin warnings y los tests nuevos fallan por falta de implementación:
+```
+WorldDateFormatterTests.Ca18_AShortDateHasNoTime(language: "en") [FAIL]  System.NotImplementedException (WorldDateFormatter..ctor)
+QuantityFormatterTests.NonSiUnit_DaysArePluralToo(value: 1) [FAIL]       System.NotImplementedException (QuantityFormatter..ctor)
+QuantityFormatterTests.Types_TheDecimalsShownAreWithinWhatADecimalHolds [FAIL]  Expected ArgumentOutOfRangeException, Actual NotImplementedException (Quantity..ctor)
+WorldDateFormatterTests.Types_ADateOutOfRangeCannotBeBuilt [FAIL]        NotImplementedException en SeasonId..ctor (TypeInitializationException del campo estático Spring)
+```
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
