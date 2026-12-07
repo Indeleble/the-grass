@@ -1,7 +1,7 @@
 # Historia 003: Trazo canónico de rectas y arcos y radio mínimo
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -62,9 +62,9 @@ El único que pasa es `TheDefaultPrimitive_IsALine`: `default` de un struct no e
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`: Simulation 3129/3129 y Presentation 442/442; `dotnet build` sin warnings; `dotnet format --verify-no-changes` limpio.
 **Soak**: aplazado, no existe SimCli (respuesta del usuario; desviación). Esta historia no añade estado ni procesos.
 **Decisiones propias**:
-- `[PREGUNTA: aplicada la recomendada: un ancla `None` con id distinto de 0, o un tipo de ancla desconocido, lanza `ArgumentOutOfRangeException`]` (`Anchor.cs`).
-- Una flecha mayor que media cuerda lanza `ArgumentOutOfRangeException` (subtipo de `ArgumentException`, con `sagittaMm` como parámetro), porque es la que lanza `ArcSampling.ChordCount` (`Stroke.cs`). TD-151 queda resuelta sin tocar `ArcSampling.cs`: la regla está escrita una sola vez.
-- Dos puntos consecutivos coinciden si coincide su posición, aunque difieran ancla o altura; repetir una posición no consecutiva (trazo cerrado) vale.
+- Decidido (2026-12-07): un ancla `None` con id distinto de 0, o un tipo de ancla desconocido, lanza `ArgumentOutOfRangeException` (`Anchor.cs`).
+- Decidido (2026-12-07): una flecha mayor que media cuerda lanza `ArgumentOutOfRangeException` (subtipo de `ArgumentException`, con `sagittaMm` como parámetro), porque es la que lanza `ArcSampling.ChordCount` (`Stroke.cs`). TD-151 queda resuelta sin tocar `ArcSampling.cs`: la regla está escrita una sola vez.
+- Decidido (2026-12-07): dos puntos consecutivos coinciden si coincide su posición, aunque difieran ancla o altura; repetir una posición no consecutiva (trazo cerrado) vale.
 - `ArcRadius.IsAtLeast` compara en `Int128` (el ADR dice `long`): exacto para cualquier entero de entrada. No comprueba el límite de media cuerda ni el signo de `minRadiusMm` (llega de `data/`).
 - `StrokePoint` vive en `Stroke.cs`, con ancla `None` y sin altura por defecto.
 
@@ -78,7 +78,21 @@ Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: Stroke.cs
 - Desbloquea: historias 004, 005, 006, 013
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: nada visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Evidencias**: `StrokeTests` y `GeometryArchitectureTests`; tras traer `main`, build sin warnings, formato limpio, Simulation 3129/3129 y Presentation 491/491
+**Desviaciones** (aceptadas por el usuario):
+- Soak aplazado: no existe SimCli.
+- Menor, respecto a ADR-0016: `ArcRadius` compara en `Int128` y el ADR dice `long`. El ADR no se ha editado.
+
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sugerencia 1 → TD-155; sugerencia 2, glosario: la escribe la sesión principal al integrar) · **Captura revisada por**: N/A
+**Deuda**: TD-151 resuelta (`Stroke` usa `ArcSampling.ChordCount`); TD-155 abierta.
+
+## Decisiones fuera del diseño
+- Ancla `None` con id distinto de 0, o tipo de ancla desconocido: `ArgumentOutOfRangeException` (`Anchor.cs`) · se queda, 2026-12-07
+- Flecha mayor que media cuerda: `ArgumentOutOfRangeException` (`Stroke.cs`) · se queda, 2026-12-07
+- Dos puntos consecutivos coinciden por posición, aunque cambien ancla o altura; un trazo cerrado vale (`Stroke.cs`) · se queda, 2026-12-07
