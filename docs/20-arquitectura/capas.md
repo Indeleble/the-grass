@@ -2,7 +2,7 @@
 titulo: Arquitectura — ensamblados, capas y dueños
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-06
+fecha: 2026-12-07
 relacionados:
   - docs/40-decisiones/adr-0025-archivos-de-guardado.md
   - docs/40-decisiones/adr-0026-identificadores-en-ingles.md
@@ -23,6 +23,12 @@ relacionados:
   - docs/40-decisiones/adr-0012-guardado-y-carga.md
   - docs/40-decisiones/adr-0013-humedad-y-acuifero.md
   - docs/40-decisiones/adr-0016-geometria-compartida.md
+  - docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md
+  - docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md
+  - docs/40-decisiones/adr-0017-render-del-terreno.md
+  - docs/40-decisiones/adr-0018-render-de-instancias.md
+  - docs/40-decisiones/adr-0019-luz-sombras-y-entorno.md
+  - docs/40-decisiones/adr-0028-asignacion-con-rutas.md
   - docs/20-arquitectura/revision-arquitectura-2026-12-02.md
   - docs/00-vision/descripcion-del-juego.md
 ---
@@ -41,6 +47,8 @@ relacionados:
 
 > **Actualizado 2026-12-06 con ADR-0025, 0026 y 0027 (aprobados):** `Content` escribe los guardados con `AtomicFileWrite` (carpeta nueva `src/Content/Saves/`, ADR-0025 D5) y lee los PO del juego y de los mods (carpeta nueva `src/Content/Locale/`, ADR-0027 N3 y N11); `Presentation` valida y compone los textos (carpeta nueva `src/Presentation/Text/`) y es el único que referencia la librería ICU, que añade la primera historia que la use (ADR-0027 N2 y N11); `Simulation` y `ModApi` no llevan textos, claves de idioma, rutas ni carpetas. Los identificadores técnicos que cite este documento van en inglés (ADR-0026); los que quedan en español en este documento se pasarán a inglés en la pasada de su sistema.
 
+> **Actualizado 2026-12-07 con ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados):** ningún ensamblado nuevo. Una dependencia de terceros nueva, **Terrain3D 1.1.0** (complemento de Godot, solo en `Game`, detrás de `ITerrainView`; ADR-0017 D1). Rutas, índices y asignación van en `Simulation`; el render se reparte entre `Presentation` (qué se dibuja: listas, niveles, luz, degradación) y `Game` (dibujo). Estado nuevo de caminos y de colonos/transporte en la tabla de dueños.
+
 Fase 3 de `/create-architecture`. Los ensamblados están decididos por los ADR citados. Mods en el MVP (decisión 13 de `vision-general.md`, cerrada el 2026-12-02): solo el registro de contenido con parches y la frontera de `ModApi`, sin cargador.
 
 ## Ensamblados (premisa)
@@ -51,7 +59,7 @@ Fase 3 de `/create-architecture`. Los ensamblados están decididos por los ADR c
 | `TheGrass.Content` (`src/Content`, ADR-0007; la crea la primera historia de datos, con permiso del usuario) | Lectura de `data/` y de los mods de datos (JSONC), migración por versión de esquema, validación con JsonSchema.Net 7.4.0 (única dependencia externa del proyecto), composición de capas y parches; construye el `ContentSet` tipado e inmutable; **cargador de mods sin Godot** (`TheGrass.Content.Mods`: carpetas, manifiesto, versiones y orden, huella, inspección y carga del ensamblado en su contexto; ADR-0021 D2 a D5; llega en el vertical slice); **escritura atómica de los guardados** (`src/Content/Saves/`: `AtomicFileWrite`, temporales, barrido y saneado de nombres; todo guardado a disco, del juego o de SimCli, pasa por ella; `Game` decide la carpeta, cuándo se barre y qué mensaje se enseña; ADR-0025 D5); **lector de los PO** del juego y de los mods (`src/Content/Locale/`: lector propio del subconjunto de ADR-0027 D3, valida la forma, funde las capas por clave y entrega por idioma una lista de entradas en tipos de la BCL; no interpreta patrones ICU ni compone; ADR-0027) | `Simulation` y `ModApi` (solo los tipos que construye), JsonSchema.Net | Godot, `Game`, `WaterGpu`, `Presentation` |
 | `TheGrass.WaterGpu` (`src/WaterGpu`, ADR-0001 D13; se crea con la primera historia del agua) | Solo `GpuWaterSolver : IWaterSolver` y sus sombreadores | `Simulation` (el contrato), GodotSharp | `data/`, reglas, decisiones de subpasos |
 | `TheGrass.Presentation` (`src/Presentation`, ADR-0011; la crea la primera historia que la use, con permiso del usuario) | Lógica de presentación probable sin Godot: estado de las herramientas, historial e imán; cámara, selección y gestos con tiempo inyectado; curva de luz y filtro; modelo de vista del panel y la lista; estado del menú de opciones; recorte y normalización NFC de la semilla (ADR-0009 D7, la usa también SimCli); punto bajo el cursor, guías de alineación, cola de consultas de vista previa y su **hilo de trabajo** (`IPreviewExecutor`, con versión en línea para tests; ADR-0016 D7): es el único hilo propio de `Presentation`, solo toca capturas inmutables de lo publicado y ejecuta evaluadores puros de `Simulation`; el resto sigue en el hilo principal; **textos** (`src/Presentation/Text/`: recibe las entradas de `Content`, valida patrones, plurales, géneros y metadatos y compone con `ITextCatalogue`; es el único ensamblado que referencia la librería ICU, que añade la primera historia que la use; no lee archivos; ADR-0027) | `Simulation` (lectura, comandos, `Simulation.Geometry` y evaluadores), `ModApi`, la librería ICU | Godot, `Content`, `Game` |
-| `TheGrass.Game` (`src/Game`) | Escenas, nodos, render, entrada, audio, archivo de ajustes, ruta `user://mods`, validación y montaje de los `.pck`, gestor de mods, confirmación de código y diagnósticos (no carga ensamblados por su cuenta); enlaza `Content` con `Simulation` al arrancar; enlaza también `Content` (PO) con `Presentation` (textos) y pinta (ADR-0027) | Todo lo anterior y GodotSharp | — |
+| `TheGrass.Game` (`src/Game`) | Escenas, nodos, render, entrada, audio, archivo de ajustes, ruta `user://mods`, validación y montaje de los `.pck`, gestor de mods, confirmación de código y diagnósticos (no carga ensamblados por su cuenta); enlaza `Content` con `Simulation` al arrancar; enlaza también `Content` (PO) con `Presentation` (textos) y pinta (ADR-0027); adaptador de terreno con Terrain3D 1.1.0, único que lo nombra (ADR-0017 D1) | Todo lo anterior, GodotSharp y el complemento Terrain3D | — |
 | `tools/SimCli` (por crear) | Simulación sin ventana: semilla, días, hash (total y por sistema), coste por paso; ejecutor en línea con `CpuWaterSolver` | `Simulation`, `Content`, `Presentation` (solo para la normalización de la semilla) | Godot, `WaterGpu` |
 | `tests/Simulation.Tests` (existe) y `tests/Presentation.Tests` (ADR-0011, por crear) | xUnit; el test de arquitectura impide referenciar Godot desde `Simulation`, `ModApi` y `Presentation` | Lo que prueban | — |
 
@@ -95,8 +103,8 @@ Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcl
 | edificios | Edificios, etapas, huellas | Capacidades, cota elevada por celda (al agua), Anegado | Obras, zonas, agua |
 | recolección, minería | Áreas, reservas de planta o celda, hueco pendiente | Puestos, kilos o volumen producidos (comandos a recursos y a la rejilla) | Vegetación, rejilla, zonas, trabajo |
 | logística/transporte | Demandas, viajes, cargas en la mano | Puestos de acarreo | Almacenamiento, recursos, colonos/transporte |
-| caminos | Red (nodos y tramos con sus primitivas enteras: solo eso es estado; polilínea, polígonos, celdas e índice por trozo son derivados, ADR-0016 D3), uso, barro, estados, φ por paso y sentido, componentes | Coste por sitio y sentido, zona conectada en O(1), avisos de corte, red con sus piezas como objeto inmutable publicado (nota de ADR-0010) | Rejilla, agua (bandas; H del mismo día para el barro), obras, geometría |
-| colonos/transporte | Posición (celda + fracción), rutas, cola de rutas | Posición, estado «anda», comando de colocación | Caminos, atributos (velocidad) |
+| caminos | Red (nodos y tramos con sus primitivas enteras: solo eso es estado; polilínea, polígonos, celdas e índice por trozo son derivados, ADR-0016 D3), uso, barro, estados, φ por paso y sentido, componentes; rejilla de rutas (derivada) y los números `RouteGridStep` y `DailyChangeStep` (estado, ADR-0014 D3) | Coste por sitio y sentido, zona conectada en O(1), avisos de corte, red con sus piezas como objeto inmutable publicado (nota de ADR-0010) | Rejilla, agua (bandas; H del mismo día para el barro), obras, geometría |
+| colonos/transporte | Posición (celda + fracción y bit `OnDeck`), rutas, cola de rutas, caché y campos (derivados), llegada y respuestas de coste (ADR-0014) | Posición, estado «anda», llegada, respuestas de coste, comando de colocación y `settler_transport.request_path_cost` | Caminos, atributos (velocidad) |
 | atributos | Valores innatos, ganancia, declive, último día de práctica | Valor efectivo al leer, habilidad base | Horas por puesto (trabajo), edad (ciclo de vida) |
 | necesidades | Niveles, horas de agotamiento, plazas, servicio en curso, jornada del día | Estado de cada necesidad, demanda de servicio | Recursos, clima (frío), agua visible |
 | trabajo | Puestos, asignaciones, fijaciones, cupos, horas de hoy | Puesto y motivo por colono (texto traducible) | Zonas, obras, atributos, necesidades, colonos/transporte |
@@ -130,9 +138,9 @@ Base:           tiempo/bucle · comandos · azar · números exactos · geometr�
 Ensamblados (compilación; A ──▶ B = «A referencia a B»):
   ModApi ◀── Simulation ◀── Content (JsonSchema.Net; cargador de mods)      Simulation ↛ Content
   mods de código ──▶ ModApi (y nada más del juego)
-  Presentation ──▶ Simulation (lectura, comandos, Simulation.Geometry, evaluadores), ModApi
+  Presentation ──▶ Simulation (lectura, comandos, Simulation.Geometry, evaluadores), ModApi, librería ICU/MessageFormat (solo Presentation; ADR-0027)
   WaterGpu     ──▶ Simulation (contrato IWaterSolver), GodotSharp
-  Game         ──▶ Presentation, Content, WaterGpu, Simulation, ModApi, GodotSharp
+  Game         ──▶ Presentation, Content, WaterGpu, Simulation, ModApi, GodotSharp, Terrain3D 1.1.0 (complemento; ADR-0017)
   SimCli       ──▶ Simulation, Content, Presentation (solo la normalización de la semilla, ADR-0009 D7)
   Game y SimCli enlazan Content con Simulation al arrancar
 
