@@ -1,13 +1,13 @@
 # Historia 005: Muestreo de arcos por mitades sucesivas
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/geometria-compartida-005-muestreo-de-arcos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-005
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), «Pendiente de arquitectura»
@@ -39,14 +39,20 @@
 
 ## Archivos
 - src/Simulation/Geometry/ArcSampling.cs
-- tests/Simulation.Tests/Geometria/ArcSamplingTests.cs
+- tests/Simulation.Tests/Geometry/ArcSamplingTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story): con solo las firmas, `dotnet test TheGrass.sln --filter "FullyQualifiedName~ArcSamplingTests"`:
+```
+TheChordCount_ChangesAtTheTolerance(sagittaMm: 40, chords: 4): System.NotImplementedException
+PointsAtSpacing_AreRoundedFromTheExactPosition: System.NotImplementedException
+ABufferTooSmallForTheVertices_Throws: Actual typeof(System.NotImplementedException)
+Con error: 38, Superado: 0, Total: 38
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
