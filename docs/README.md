@@ -86,8 +86,8 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 ## Arquitectura
 - [Arquitectura](20-arquitectura/README.md): índice de la carpeta
 - [Visión general](20-arquitectura/vision-general.md): borrador, 5 preguntas abiertas
-- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 9 preguntas abiertas; 292 TR vigentes: 213 resueltos, 19 parciales y 60 sin ADR
-- [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-04b, sin preguntas abiertas
+- [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 9 preguntas abiertas; 298 TR vigentes: 274 resueltos, 18 parciales y 6 sin ADR
+- [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-07, sin preguntas abiertas
 - [Ensamblados, capas y dueños](20-arquitectura/capas.md): borrador, 1 pregunta abierta
 - [Bucle de pasos, comandos y determinismo](20-arquitectura/determinismo.md): borrador, 3 preguntas abiertas
 - [Datos, registro de contenido y ajustes](20-arquitectura/datos.md): borrador, 1 pregunta abierta
@@ -112,12 +112,21 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [ADR-0011 — Presentación sin Godot](40-decisiones/adr-0011-presentacion-sin-godot.md): aprobado
 - [ADR-0012 — Guardado y carga](40-decisiones/adr-0012-guardado-y-carga.md): aprobado
 - [ADR-0013 — Humedad del suelo y acuífero](40-decisiones/adr-0013-humedad-y-acuifero.md): aprobado, 1 (percolación en trozos de dos tramos)
+- [ADR-0014 — Rutas, conectividad y desplazamiento de colonos](40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md): aprobado, 6
+- [ADR-0015 — Índices espaciales, reservas y asignación a escala](40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md): aprobado, 1
 - [ADR-0016 — Geometría compartida](40-decisiones/adr-0016-geometria-compartida.md): aprobado
+- [ADR-0017 — Render del terreno y de sus ediciones](40-decisiones/adr-0017-render-del-terreno.md): aprobado, 2
+- [ADR-0018 — Render de instancias](40-decisiones/adr-0018-render-de-instancias.md): aprobado, 2
+- [ADR-0019 — Luz, sombras y entorno](40-decisiones/adr-0019-luz-sombras-y-entorno.md): aprobado, 3
 - [ADR-0020 — Canales y obras hidráulicas](40-decisiones/adr-0020-canales-y-obras-hidraulicas.md): aprobado
 - [ADR-0021 — ModApi, carga y aislamiento de mods](40-decisiones/adr-0021-modapi-y-mods.md): aprobado
 - [ADR-0022 — Avisos: dónde viven, identidad y registro](40-decisiones/adr-0022-avisos.md): aprobado
 - [ADR-0023 — Microclima: resolución, radios grandes y foto diaria](40-decisiones/adr-0023-microclima.md): aprobado
 - [ADR-0024 — Secuencia de creación de la partida](40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md): aprobado
+- [ADR-0025 — Archivos de guardado](40-decisiones/adr-0025-archivos-de-guardado.md): aprobado
+- [ADR-0026 — Identificadores técnicos en inglés y migración](40-decisiones/adr-0026-identificadores-en-ingles.md): aprobado
+- [ADR-0027 — Textos traducibles](40-decisiones/adr-0027-traduccion.md): aprobado
+- [ADR-0028 — Asignación con rutas](40-decisiones/adr-0028-asignacion-con-rutas.md): aprobado, 1
 
 ## Investigación
 - [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador
@@ -172,7 +181,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 9. **Fechas de cabecera**: varios documentos modificados después conservan su fecha anterior (entre ellos las especificaciones y ADR con propagaciones o notas del 2026-12-01 al 03). El índice sigue las cabeceras.
 10. **`revisiones.md` sin cabecera YAML** (3): `agua/obras-hidraulicas`, `agua/riego` e `interfaz/capas-de-informacion`.
 11. **Propagaciones de ADR-0020 y ADR-0021**: aplicadas en obras hidráulicas y riego; las de extensión de trazado, hidrología, opciones y mods y avisos, sin comprobar en esta pasada.
-12. **ADR pendientes**: 0014, 0015 y 0017 a 0019 no existen todavía.
+12. **ADR**: los 28 (0001 a 0028) están aprobados desde el 2026-12-07. Las cifras de «Estado general» son de una pasada anterior y no se han recontado.
 
 Cabeceras: los 181 documentos tienen `estado` válido (ninguno `sustituido`). Enlaces: los de las tablas de los README de carpeta y las rutas de `relacionados:` apuntan a archivos existentes; los del texto manual no se han verificado en esta pasada.
 <!-- indice:fin -->
