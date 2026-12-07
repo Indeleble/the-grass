@@ -46,4 +46,12 @@ Preguntas que dejó la aplicación de la revisión (todas con la recomendada, 20
 | R23 | H9: mods y pasos de frontera | **Mods 0,1 ms dentro del 0,5 «resto»**; la ventana entera de desfase (15 pasos) es de frontera con tope de 5 ms de índices | El reparto sigue en 4 ms. |
 | R24 | Regla 28 de opciones-y-mods (objetivo de fps) | **Sección Gráficos, fase MVP**, medición corta al primer arranque, 60 fps si no se puede y Restablecer vuelve al valor detectado | Se escribe en la especificación y su pruebas.md. |
 
+SP-6c (`docs/30-investigacion/spike-rutas-c.md`, **negativo**: el campo local de la casa no sostiene el reparto y no quita el pico del ocio, porque el primer tramo del ocio sale del puesto de trabajo y no de casa). Decisiones del usuario:
+
+| # | Tema | Elegido | Efecto |
+|---|---|---|---|
+| R25 | Salida al pico del ocio (sustituye el campo local de R1) | **El colono elige su ocio entre los sitios a distancia aceptable de donde está (su puesto) y se quitan los campos de casa** | Cambia F3 de colonos/ocio (distancia medida desde su posición actual, no desde casa); ADR-0014 pierde el campo local de la casa; el desfase por colono de R1 se mantiene. R8 (2 hilos, retraso 270) sigue valiendo para los campos de destino compartido. |
+| R26 | Medir R25 | **Spike corto SP-6d** antes de las historias de rutas | Pico del ocio con elección cercana y rutas acotadas; si falla, se estudia otra salida (frontera, búsquedas reanudables o campos por puesto). El reparto 3 + 0,5 + 0,5 queda reabierto hasta entonces. |
+| R27 | Cambio diario (30,7–35,6 ms frente a 25) | **Búferes reutilizados y copia repartida en varios pasos** | Se mantiene el tope de 25 ms (R9). |
+
 Pendiente de decisión (ya sin R10 a R12): revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
