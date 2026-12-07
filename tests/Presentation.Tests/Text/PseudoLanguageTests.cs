@@ -173,7 +173,12 @@ public class PseudoLanguageTests
             new("qa", "Test", null, '.', ',', ["none"], ["one", "other"]),
         ];
 
-        return new EntryValidator("base", new Dictionary<string, IReadOnlyDictionary<string, ParameterKind>>())
+        var signatures = new Dictionary<string, IReadOnlyDictionary<string, ParameterKind>>
+        {
+            ["ui.test"] = new Dictionary<string, ParameterKind> { ["who"] = ParameterKind.Settler },
+        };
+
+        return new EntryValidator("base", signatures)
             .Validate(languages, metadata)
             .Diagnostics;
     }
