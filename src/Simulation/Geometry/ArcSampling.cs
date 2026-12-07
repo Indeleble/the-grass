@@ -138,13 +138,14 @@ public static class ArcSampling
             var from = Point.Of(polyline[i - 1]);
             var to = Point.Of(polyline[i]);
             var length = from.DistanceTo(to);
+            var reachesEnd = polyline[i..].IndexOfAnyExcept(polyline[^1]) < 0;
 
             for (; target < travelled + length; target += spacingMm)
             {
                 var point = from.Towards(to, (target - travelled) / length).Rounded();
 
                 // A step of the last chord that rounds onto the end is the end, added once below.
-                if (i < polyline.Length - 1 || point != polyline[^1])
+                if (!reachesEnd || point != polyline[^1])
                 {
                     Add(points, ref count, point);
                 }
