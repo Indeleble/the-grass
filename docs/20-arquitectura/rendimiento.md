@@ -208,7 +208,7 @@ Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de A
 ## Rutas y pasos de frontera (SP-6b; provisionales, en el portátil)
 Fuente: [`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md) (PARCIAL), ADR-0014, 0015 y 0028 (aprobados) y notas de ADR-0002 del 2026-12-07. Criterios de tiempo juzgados con 4 hilos.
 
-**Reparto provisional** del p99 ≤ 4 ms del paso normal (R11): **rutas 3 + índices 0,5 + resto 0,5**. **Reabierto hasta SP-6d** (R26, 2026-12-07): SP-6c ([`spike-rutas-c.md`](../30-investigacion/spike-rutas-c.md), negativo) descartó el campo local de la casa y el criterio 4 de ADR-0014 **sigue sin cumplir**. Salidas vigentes: salida desfasada en turno y ocio (R1) y elección del ocio cerca de donde está el colono (R25), esta sin medir. El reparto definitivo está pendiente.
+**Reparto provisional** del p99 ≤ 4 ms del paso normal (R11): **rutas 3 + índices 0,5 + resto 0,5**. **Sigue reabierto** en su parte de rutas (2026-12-07). SP-6c ([`spike-rutas-c.md`](../30-investigacion/spike-rutas-c.md), negativo) descartó el campo local de la casa; SP-6d ([`spike-rutas-d.md`](../30-investigacion/spike-rutas-d.md), parcial) resuelve el pico del ocio (≤ 7,7 ms, con los 4 puntos más cercanos y sin desfase del ocio) y confirma los índices, pero el p99 de rutas en pasos normales es 37–40 ms. El criterio 4 de ADR-0014 queda en **«tope propio provisional»** (R34), no cumplido en sentido estricto. El desfase de salida es solo el del turno (R33). Reparto definitivo, cuando haya hardware objetivo.
 
 | Qué | Medido en SP-6b (sin R1) |
 |---|---|
@@ -227,6 +227,15 @@ Fuente: [`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md) (PARCIAL), AD
 | Cambio de turno | 2 | índices ≤ 5 ms + el lote de rutas con su tope | índices 3,2–4,8 ms |
 | Frontera de franja | 7 | índices ≤ 5 ms + el lote de rutas con su tope | índices ≤ 4,8 ms |
 | Crecida general (≥ 64 sectores) | ≤ 20 en un día de crecida, una por lectura de la lámina | ≤ 200 ms a 4 km | 29–180 ms |
+
+**Topes propios por tipo de búsqueda** (R31 y R34, provisionales; en `data/`, `route_boundary_step_budget_ms`; se comprueban al medir y no cortan búsquedas):
+
+| Tipo de paso | Tope | Medido en SP-6d (4 hilos, portátil) |
+|---|---|---|
+| Comedor de las 13:00 con crecida | ≤ 200 ms | 139–197 ms (el paso 780, frontera de franja, 220) |
+| Tráfico durante la crecida | ≤ 60 ms | 38–48 ms |
+| Camino terminado | ≤ 80 ms | 60 ms |
+| Porteadores | ≤ 20 ms | 11,4 ms (p99 de un día sin cambios; pasos de hasta 22) |
 
 **Riesgo:** el cierre del día con barro midió hasta 65 ms (14–65 ms de barro más 2–4 ms de aristas), por encima de los 50 ms de simulación; se mide en la historia de `roads.daily`.
 

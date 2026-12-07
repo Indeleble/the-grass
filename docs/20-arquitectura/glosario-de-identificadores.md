@@ -147,6 +147,8 @@ Salen de ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados el 2026-12-07) y de 
 | tonemap del mundo (las marcas se dibujan después) | `world_tonemap` | ADR-0019 D7, R7 |
 | escalera de degradación: suavizado, umbrales y tiempos de bajada y subida | `degradation_smoothing_s`, `degradation_down_ms`, `degradation_down_hold_s`, `degradation_up_ms`, `degradation_up_hold_s` | ADR-0019 D6 |
 | ventana de salida desfasada al empezar el turno | `shift_stagger_steps` | `colonos/trabajo`, regla 20 (R1) |
+| puntos de paseo más cercanos entre los que elige el ocio general de un adulto (4) | `leisure_nearest_candidates` | `colonos/ocio`, regla 10 (R32) |
+| reintentos de un tramo de ocio sin ruta dentro de su tope | `leisure_retries_max` | `colonos/ocio`, regla 10 (SP-6d) |
 | tope provisional en ms de un paso de frontera de rutas, por tipo de búsqueda (presupuesto de medida) | `route_boundary_step_budget_ms` | ADR-0014, nota del 2026-12-07 (R34) |
 | tipos de paso de frontera: comedor con crecida, tráfico de la crecida, camino terminado, porteadores | `canteen_during_flood`, `flood_traffic`, `road_completed`, `haulers` | ADR-0014, nota del 2026-12-07 (R34) |
 | objetivo de fotogramas si no se puede detectar el equipo (propuesta sin confirmar) | `target_fps_default` | `partida/opciones-y-mods`, regla 28 (R18) |

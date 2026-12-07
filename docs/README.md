@@ -158,6 +158,8 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Spike — guardado (SP-9)](30-investigacion/spike-guardado.md): borrador
 - [Spike — rutas a escala (SP-6)](30-investigacion/spike-rutas.md): borrador, resultado parcial, 4 preguntas
 - [Spike — rutas a escala, segunda iteración (SP-6b)](30-investigacion/spike-rutas-b.md): borrador, resultado parcial, 8 preguntas (varias cerradas por R1, R2, R8 y R9)
+- [Spike — campo local de la casa a escala (SP-6c)](30-investigacion/spike-rutas-c.md): borrador, resultado negativo, 8 preguntas
+- [Spike — ocio elegido cerca de donde está el colono (SP-6d)](30-investigacion/spike-rutas-d.md): borrador, resultado parcial, 10 preguntas (varias cerradas por R31 a R34)
 - [Spike — render del terreno, instancias, luz y sombras (SP-8)](30-investigacion/spike-render.md): borrador, resultado parcial, 6 preguntas (varias cerradas por R4 a R7)
 - [Spike — canales de cara en la esquina (S-7)](30-investigacion/spike-esquina-canales.md): borrador, resultado parcial, 2 preguntas
 - [Spike — coste de los canales de cara (S-7b)](30-investigacion/spike-coste-canales.md): borrador, suficiente para ADR-0020, 2 preguntas
