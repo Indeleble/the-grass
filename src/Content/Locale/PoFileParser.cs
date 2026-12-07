@@ -10,7 +10,7 @@ internal sealed record PoRawEntry(int Line, string Key, string Text, bool IsFuzz
 /// <summary>Splits a PO text into raw entries and reports syntax errors without stopping at the first one.</summary>
 internal sealed class PoFileParser
 {
-    private enum Field { None, Context, Msgid, Msgstr }
+    private enum Field { None, Context, Msgid, MsgidPlural, Msgstr }
 
     private const string FuzzyWord = "fuzzy";
 
@@ -127,8 +127,7 @@ internal sealed class PoFileParser
                 StartContext(line);
                 break;
             case "msgid_plural":
-                OpenIfClosed(line);
-                _problems.Add((line, PoMessages.MsgidPluralNotAllowed));
+                StartMsgidPlural(line);
                 break;
             default:
                 OpenIfClosed(line);
@@ -168,9 +167,19 @@ internal sealed class PoFileParser
         AppendQuoted(line, rest);
     }
 
+    private void StartMsgidPlural(int line)
+    {
+        OpenIfClosed(line);
+        _problems.Add((line, PoMessages.MsgidPluralNotAllowed));
+        if (_field == Field.Msgid)
+        {
+            _field = Field.MsgidPlural;
+        }
+    }
+
     private void StartMsgstr(int line, string rest)
     {
-        if (_field != Field.Msgid)
+        if (_field is not (Field.Msgid or Field.MsgidPlural))
         {
             CloseEntry();
             OpenIfClosed(line);
@@ -183,7 +192,7 @@ internal sealed class PoFileParser
 
     private void Continue(int line, string content)
     {
-        if (_field is Field.Msgid or Field.Msgstr)
+        if (_field is Field.Msgid or Field.MsgidPlural or Field.Msgstr)
         {
             AppendQuoted(line, content);
             return;
@@ -201,7 +210,11 @@ internal sealed class PoFileParser
             return;
         }
 
-        (_field == Field.Msgid ? _key : _text).Append(value);
+        // A plural is only checked for syntax: its entry is always rejected, so its text is never needed.
+        if (_field != Field.MsgidPlural)
+        {
+            (_field == Field.Msgid ? _key : _text).Append(value);
+        }
     }
 
     private void OpenIfClosed(int line)
@@ -222,7 +235,7 @@ internal sealed class PoFileParser
             return;
         }
 
-        if (_field == Field.Msgid)
+        if (_field is Field.Msgid or Field.MsgidPlural)
         {
             _problems.Add((_entryLine, PoMessages.MsgidWithoutMsgstr));
         }
