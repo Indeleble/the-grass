@@ -147,10 +147,11 @@ Salen de ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados el 2026-12-07) y de 
 | tonemap del mundo (las marcas se dibujan después) | `world_tonemap` | ADR-0019 D7, R7 |
 | escalera de degradación: suavizado, umbrales y tiempos de bajada y subida | `degradation_smoothing_s`, `degradation_down_ms`, `degradation_down_hold_s`, `degradation_up_ms`, `degradation_up_hold_s` | ADR-0019 D6 |
 | ventana de salida desfasada al empezar el turno | `shift_stagger_steps` | `colonos/trabajo`, regla 20 (R1) |
-| ventana de salida desfasada al empezar el ocio | `leisure_stagger_steps` | `colonos/ocio`, regla 8 (R1) |
+| tope provisional en ms de un paso de frontera de rutas, por tipo de búsqueda (presupuesto de medida) | `route_boundary_step_budget_ms` | ADR-0014, nota del 2026-12-07 (R34) |
+| tipos de paso de frontera: comedor con crecida, tráfico de la crecida, camino terminado, porteadores | `canteen_during_flood`, `flood_traffic`, `road_completed`, `haulers` | ADR-0014, nota del 2026-12-07 (R34) |
 | objetivo de fotogramas si no se puede detectar el equipo (propuesta sin confirmar) | `target_fps_default` | `partida/opciones-y-mods`, regla 28 (R18) |
 
-Retirados, **no usar**: `route_work_max_per_step` (SP-6b lo refutó), `road_detail_distance_scale` (no ahorra nada, SP-8), `terrain_lod_distance_scale` (retirado en ADR-0017) y `rutas_max_por_paso` (sustituido por `routes_max_per_step`).
+Retirados, **no usar**: `route_work_max_per_step` (SP-6b lo refutó), `road_detail_distance_scale` (no ahorra nada, SP-8), `terrain_lod_distance_scale` (retirado en ADR-0017), `leisure_stagger_steps` (el ocio no se desfasa, R33) y `rutas_max_por_paso` (sustituido por `routes_max_per_step`).
 
 ## Preguntas abiertas
 

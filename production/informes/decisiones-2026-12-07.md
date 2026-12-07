@@ -70,4 +70,10 @@ SP-6d (`docs/30-investigacion/spike-rutas-d.md`, **parcial**: R25 con los sitios
 | R32 | Candidatos del ocio (R25) | **N = 4** (los 4 sitios más cercanos con el índice por trozo; el radio es solo un tope) | Radio y N dejan de estar «pendientes de SP-6d». |
 | R33 | `leisure_stagger_steps` | **Se quita para el ocio**; el desfase del turno (`shift_stagger_steps`) se mantiene | Sin desfase el pico del ocio es de 4,1 ms. |
 
+Topes de frontera de R31 (decisión del usuario, 2026-12-07, «Apruebo» a la recomendada):
+
+| # | Tema | Elegido | Efecto |
+|---|---|---|---|
+| R34 | Tope propio de cada tipo de paso de frontera (R31) | **Provisionales, en `data/` (no en código), por encima de lo medido en SP-6d**: comedor de las 13:00 con crecida **200 ms** (medido 139–197), tráfico de la crecida **60 ms** (38–48), camino terminado **80 ms** (60), porteadores **20 ms** (11,4) | R9 mantiene 25 y 200 ms como topes generales. Se fijan definitivos cuando haya hardware objetivo. El criterio 4 de ADR-0014 queda como **«tope propio provisional»**, no cumplido en sentido estricto. Identificador: `route_boundary_step_budget_ms`. |
+
 Pendiente de decisión (ya sin R10 a R12): revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
