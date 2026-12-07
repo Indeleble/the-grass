@@ -66,13 +66,14 @@ public static class CurveModes
         var (x, z) = Vector(start, end);
         var (controlX, controlZ) = Vector(start, control);
         var first = Length(controlX, controlZ);
-        if (Math.Abs(first - Length(x - controlX, z - controlZ)) < limits.ToleranceMm)
+        var second = Length(x - controlX, z - controlZ);
+        if (Math.Abs(first - second) < limits.ToleranceMm)
         {
             return Chain(start, [new RequestedArc(departure, x, z)], limits);
         }
 
         var length = Length(x, z);
-        var perimeter = first + Length(x - controlX, z - controlZ) + length;
+        var perimeter = first + second + length;
         var joinX = ((length * controlX) + (first * x)) / perimeter;
         var joinZ = ((length * controlZ) + (first * z)) / perimeter;
         var overall = Tangent.Along(start, end);
