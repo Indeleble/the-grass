@@ -1,13 +1,13 @@
 # Historia 011: `language.po` de `en` y `es` y margen de crecimiento
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/textos-traducibles-011-language-po-y-margen-de-crecimiento
-> **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Rama**: sesion/dev-textos-011
+> **Versión del manifiesto**: 2026-12-06d
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 1, 5, 9, 12; «Parámetros»
@@ -51,7 +51,10 @@ N/A — implementar contra los criterios de aceptación. Fronteras: margen 0 y 2
 ## Evidencias
 **Tipo**: Datos · **Exigido**:
 - Datos: el esquema valida los archivos de `data/` y un test los carga con el flujo real; sin esquema ni test no se cierra.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~BaseLanguageDataTests"` → 12 con error, 1 superado (13).
+- 7 de esquema (`TextSchema_*`): `DirectoryNotFoundException` en `data\game\text\text.schema.json` (no existe).
+- 5 de idiomas (`BaseLocale_*`, `BaseLanguage_Metadata_*`, `BaseLanguage_ComposedNumber_*`): no existe `data/locale/`.
+- El superado es `PresentationText_Code_DoesNotContainTheInitialMargin`: guarda de regresión, pasa desde el principio por definición.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
