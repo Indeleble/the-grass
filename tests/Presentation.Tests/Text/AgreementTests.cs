@@ -326,7 +326,12 @@ public class AgreementTests
         var catalogue = new TextCatalogue(
             new Dictionary<string, IReadOnlyList<TextEntry>>
             {
-                ["en"] = [Entry(Death.Value, "{settler} has died"), Entry("resources.firewood.name", "Firewood")],
+                ["en"] =
+                [
+                    Entry(Death.Value, "{settler} has died"),
+                    Entry("resources.firewood.name", "Firewood"),
+                    Entry(Stock.Value, "{resource}|{resource_gender}"),
+                ],
                 ["es"] = spanish,
             },
             [Meta("en", ["none"]), Meta("es", genders)]);
