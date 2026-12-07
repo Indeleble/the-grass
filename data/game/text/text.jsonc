@@ -1,0 +1,8 @@
+// Parameters of the player's texts (docs/10-sistemas/interfaz/idioma-y-textos). The presentation reads them.
+{
+  "$schema": "text.schema.json",
+  "schema_version": 1,
+
+  // Longest a translation may be over English, in percent, for every screen to still hold it.
+  "text_growth_margin_pct": 40,
+}
