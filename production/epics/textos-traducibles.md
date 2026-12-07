@@ -1,5 +1,5 @@
 # Épica: Textos traducibles (idioma y textos)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (20 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (8 hechas, 12 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada; `pruebas.md`: CA-01 a CA-34) · **Módulo**: textos (`TheGrass.Content` · `TheGrass.Presentation` · `TheGrass.Game`)
 
 ## Visión general
@@ -48,7 +48,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 005 | [Validador de entradas: huecos, plurales, género y sexo](../stories/textos-traducibles/historia-005-validador-de-entradas.md) | Lógica | Hecha | 0027 |
 | 006 | [Catálogo: respaldo por clave y `⟦clave⟧`](../stories/textos-traducibles/historia-006-catalogo-con-respaldo-por-clave.md) | Lógica | Hecha | 0027 |
 | 007 | [Cultura explícita y composición con parámetros](../stories/textos-traducibles/historia-007-cultura-explicita-y-composicion.md) | Lógica | Hecha | 0027 |
-| 008 | [Concordancia: contenido, colonos y grupos](../stories/textos-traducibles/historia-008-concordancia-contenido-colonos-grupos.md) | Lógica | Lista | 0027 |
+| 008 | [Concordancia: contenido, colonos y grupos](../stories/textos-traducibles/historia-008-concordancia-contenido-colonos-grupos.md) | Lógica | Hecha | 0027 |
 | 009 | [Cantidades con unidad y fecha del mundo](../stories/textos-traducibles/historia-009-cantidades-con-unidad-y-fecha.md) | Lógica | Lista | 0027 |
 | 010 | [Pseudoidioma](../stories/textos-traducibles/historia-010-pseudoidioma.md) | Lógica | Lista | 0027 |
 | 011 | [`language.po` de `en` y `es` y margen de crecimiento](../stories/textos-traducibles/historia-011-language-po-y-margen-de-crecimiento.md) | Datos | Lista | 0027, 0007 |

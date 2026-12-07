@@ -4,8 +4,8 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 
 ## Dónde estamos
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
-- **Historias:** 101 hechas de 246 (ciclo-de-vida 001 a 006 y 008; textos-traducibles 001 a 007; guardado 009; mediciones 031 y 016) (nuevas épicas: ciclo-de-vida con 26 y textos-traducibles con 22; guardado-y-carga 009 hecha). Tabla por épica: `production/epics/indice.md`.
-- **Código en `main`:** `dotnet test TheGrass.sln` en verde, 2829 tests de Simulation y 236 de Presentation (2026-12-06). Las tres listas de nombres (ciclo-de-vida 002) están revisadas y aceptadas.
+- **Historias:** 104 hechas de 246 (ciclo-de-vida 001 a 006 y 008; entidades 007 y 012; textos-traducibles 001 a 008; guardado 009; mediciones 031 y 016) (nuevas épicas: ciclo-de-vida con 26 y textos-traducibles con 22; guardado-y-carga 009 hecha). Tabla por épica: `production/epics/indice.md`.
+- **Código en `main`:** `dotnet test TheGrass.sln` en verde, 2893 tests de Simulation y 277 de Presentation (2026-12-07). Las tres listas de nombres (ciclo-de-vida 002) están revisadas y aceptadas.
 - **ADR aprobados:** 22 (0001 a 0013, 0016 y 0020 a 0027). En borrador, con sus preguntas por decidir: 0014 (17), 0015 (15), 0017, 0018 y 0019 (9); ninguno ha pasado `/architecture-review`. Lista: `docs/40-decisiones/README.md`.
 - **Manifiesto de control:** versión 2026-12-06b (`docs/20-arquitectura/manifiesto-de-control.md`).
 - **Deuda técnica:** `production/informes/deuda-tecnica.md` (123 entradas, 12 abiertas; cada una con su historia o su disparador).

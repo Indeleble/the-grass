@@ -11,13 +11,13 @@ Manifiesto de control: **2026-12-06b** (las historias sin empezar citan versione
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 27 | 8 | 19 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 15 | 0 | 15 | 0 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 1 | 16 (1) | 0 | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 16 | 11 | 4 | 1 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 16 | 13 | 2 | 1 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 15 | 1 | 13 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 15 | 1 | 12 | 2 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 26 | 7 | 14 | 5 | Lista |
-| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 7 | 13 | 2 | Lista |
-| **Total** | | | **246** | **101** | **135 (6)** | **12** | |
+| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 22 | 8 | 12 | 2 | Lista |
+| **Total** | | | **246** | **104** | **132 (6)** | **12** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
