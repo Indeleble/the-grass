@@ -1,13 +1,13 @@
 # Historia 012: Mods y tablas: reglas de los lectores de `ModApi`
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/entidades-012-tablas-y-mods
+> **Rama**: sesion/dev-entidades-012
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), mods de código
@@ -46,7 +46,13 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~ModApiReaderRulesTests`, con el comprobador solo en firmas:
+```
+ModApiReaderRulesTests.ModApi_Readers_OnlyHandOutValues [FAIL]
+ModApiReaderRulesTests.ReaderViolations_BrokenRule_NamesTheMember(IListFixtureReader, "Ids") [FAIL]
+ModApiReaderRulesTests.LifecycleViolations_DirectLifecycleOrStorage_NamesTheMember(ICreatingFixture, …) [FAIL]
+System.NotImplementedException : The method or operation is not implemented.
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
