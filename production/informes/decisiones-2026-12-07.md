@@ -37,4 +37,13 @@ Revisión de arquitectura de los seis ADR (`docs/20-arquitectura/revision-arquit
 | R19 | H8: «en el sitio» (ADR-0028 D1) y puestos de acarreo | **Se deja para la historia de asignación** | ADR-0028 D1 queda como está. |
 | R20 | H9: CPU mínima y memoria de rutas a 8 km (326–350 MB frente a 256) | **CPU mínima provisional y memoria a medir** | Nivel provisional de 6 núcleos / 12 hilos de hace unos 4 años (Ryzen 5 3600 / i5-10400); la memoria de rutas a 8 km se limita a 4 km hasta medirla o se sube su tope con una nota. |
 
+Preguntas que dejó la aplicación de la revisión (todas con la recomendada, 2026-12-07):
+
+| # | Tema | Elegido | Efecto |
+|---|---|---|---|
+| R21 | H2: vía de los canales de herbácea diaria, escarcha y reverberación | **Cuota y tope propios por canal** en ADR-0017 D3 | La herbácea diaria se reparte en varios fotogramas; se mide en la primera historia de terreno. |
+| R22 | H7: señal de la escalera de degradación (ADR-0019 D6) | **Tiempo del fotograma entero medido por el juego**, con histéresis, frente al fps objetivo | No depende de la API del viewport. |
+| R23 | H9: mods y pasos de frontera | **Mods 0,1 ms dentro del 0,5 «resto»**; la ventana entera de desfase (15 pasos) es de frontera con tope de 5 ms de índices | El reparto sigue en 4 ms. |
+| R24 | Regla 28 de opciones-y-mods (objetivo de fps) | **Sección Gráficos, fase MVP**, medición corta al primer arranque, 60 fps si no se puede y Restablecer vuelve al valor detectado | Se escribe en la especificación y su pruebas.md. |
+
 Pendiente de decisión (ya sin R10 a R12): revisión visual de capturas T3, I7, I8, L3, L5 y L6; reparto definitivo de los 4 ms (la propuesta provisional del spike es rutas 3 + índices 0,5 + resto 0,5, que vale solo con las salidas de R1); modelo de GPU concreto de R6.
