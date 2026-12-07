@@ -2,7 +2,7 @@
 titulo: Arquitectura — escalas y presupuestos de rendimiento
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-04
+fecha: 2026-12-07
 relacionados:
   - docs/30-investigacion/spike-estabilidad-agua.md
   - docs/30-investigacion/spike-remedio-agua.md
@@ -31,6 +31,15 @@ relacionados:
   - docs/10-sistemas/partida/tiempo/especificacion.md
   - docs/10-sistemas/colonos/transporte/especificacion.md
   - docs/00-vision/descripcion-del-juego.md
+  - docs/30-investigacion/spike-rutas-b.md
+  - docs/30-investigacion/spike-render.md
+  - docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md
+  - docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md
+  - docs/40-decisiones/adr-0017-render-del-terreno.md
+  - docs/40-decisiones/adr-0018-render-de-instancias.md
+  - docs/40-decisiones/adr-0019-luz-sombras-y-entorno.md
+  - docs/40-decisiones/adr-0028-asignacion-con-rutas.md
+  - production/informes/decisiones-2026-12-07.md
 ---
 
 # Escalas y presupuestos de rendimiento
@@ -52,8 +61,10 @@ relacionados:
 > **Actualizado 2026-12-04 con S-7f y S-7g:** coste del remedio de estabilidad del agua, aceptado por el usuario (sección «Estabilidad del núcleo del agua»).
 >
 > **Actualizado 2026-12-07 con SP-6b, SP-8 y las decisiones R1 a R9:** secciones «Rutas y pasos de frontera» y «Fotograma y GPU mínima». ADR-0014 y 0017 a 0019 siguen en borrador. El portátil es el **equipo de referencia provisional** (R3).
+>
+> **Actualizado 2026-12-07 (2) con ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados) y las decisiones R10 a R12** (`production/informes/decisiones-2026-12-07.md`): GPU mínima fijada (R10), reparto de los 4 ms fijado como provisional (R11) y mediana del exceso de ruta ≤ 5 % (R12). Sustituye a lo que la nota anterior daba como borrador.
 
-Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR; el modelo concreto de la GPU mínima, el reparto definitivo de los 4 ms del paso y la aprobación del reparto del fotograma siguen abiertos (decisión 12 de `vision-general.md`, TR-render-003).
+Reúne lo medido y lo que falta medir. Ninguna cifra objetivo es vinculante hasta su ADR. Siguen abiertos el equipo de referencia definitivo, la medida de la GPU mínima y el reparto definitivo de los 4 ms del paso (decisión 12 de `vision-general.md`; TR-render-003, `parcial`).
 
 ## Escalas de diseño
 | Magnitud | Valor | Origen |
@@ -183,7 +194,7 @@ Los 2 ms del fantasma y los 0,5 ms de la captura salen del «resto ≥ 6 ms para
 ## Presupuestos del hilo de simulación (ADR-0002, P9; 1.000 colonos en el equipo de referencia)
 | Qué | Presupuesto | Notas |
 |---|---|---|
-| Paso normal, sin contar el agua | p99 ≤ 4 ms | Medido ≤ 0,4 ms con carga sintética; el margen es para rutas, asignación y mods |
+| Paso normal, sin contar el agua | p99 ≤ 4 ms | Medido ≤ 0,4 ms con carga sintética; el margen es para rutas, índices y resto: reparto provisional 3 + 0,5 + 0,5 ms (R11) |
 | Cierre del día con 10⁵ plantas | ≤ 50 ms de simulación (fases 3 y 5); la publicación del cierre (fase 7) tiene sus 10 ms aparte | 1 hilo: 50–55 ms; paralelizado con particiones fijas (D6) baja con los hilos |
 | Efecto del cierre a 50x | 6 pasos de retraso una vez cada 12 s reales (0,4 % de tiempo real) | Pierde tiempo real, no pasos |
 | Coste de la simulación en el hilo principal | ≤ 0,5 ms por fotograma | Planificar, drenar colas, intercambiar publicaciones |
@@ -193,19 +204,20 @@ Los 2 ms del fantasma y los 0,5 ms de la captura salen del «resto ≥ 6 ms para
 Con 4–8 hilos, el cierre de 10⁶ plantas puede acercarse a 50 ms (riesgo de ADR-0002): se repite en el equipo de referencia.
 
 ## Rutas y pasos de frontera (SP-6b; provisionales, en el portátil)
-Fuente: [`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md) (PARCIAL), ADR-0014 (borrador) y nota de ADR-0002 del 2026-12-07. Criterios de tiempo juzgados con 4 hilos.
+Fuente: [`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md) (PARCIAL), ADR-0014, 0015 y 0028 (aprobados) y notas de ADR-0002 del 2026-12-07. Criterios de tiempo juzgados con 4 hilos.
 
-**Reparto provisional** del p99 ≤ 4 ms del paso normal: **rutas 3 + índices 0,5 + resto 0,5**. Vale solo con las salidas de R1 (salida desfasada en turno y ocio y paseo sobre un campo local de la casa), **sin medir**. El reparto definitivo está pendiente.
+**Reparto provisional** del p99 ≤ 4 ms del paso normal (R11): **rutas 3 + índices 0,5 + resto 0,5**. Vale solo con las salidas de R1 (salida desfasada en turno y ocio y paseo sobre un campo local de la casa), **sin medir**. Se mide con la primera historia de rutas; si el criterio 4 de ADR-0014 falla con R1 aplicado, se reabre. El reparto definitivo está pendiente.
 
 | Qué | Medido en SP-6b (sin R1) |
 |---|---|
 | Rutas por paso, p99 | 35–55 ms con 4 hilos (154 ms con 1); frente a 3 ms: **no cumple** |
 | Determinismo; guardar y cargar | mismo hash con 1–24 hilos; 5 cortes sin diferencias |
-| Exceso de ruta (modelo estimado, dilatación 2) | máximo 23,2 %, mediana ≤ 2,9 % (tolerancia: máximo 25 %, R2) |
+| Exceso de ruta (modelo estimado, dilatación 2) | máximo 23,2 %, mediana ≤ 2,9 % (tolerancia: máximo 25 %, R2; mediana ≤ 5 %, R12) |
 | Campos con retraso fijo | sin esperas con 180 pasos y 2 hilos de fondo; se fijan **270 pasos** (R8) |
 | Memoria de rutas | ≈ 96 MB a 4 km y ≈ 197 MB a 8 km, más 7–13 MB por buscador |
+| Índices y asignación, paso normal (ADR-0015 y 0028, frente a 0,5 ms) | 0,22–0,28 ms p99; cobertura del cambio de turno 3,2–4,8 ms; recuento de franja < 0,4 ms |
 
-**Pasos de frontera** (R9, propuestas provisionales; no cuentan en el p99):
+**Pasos de frontera** (R9, topes provisionales; no cuentan en el p99):
 
 | Clase | Al día | Tope | Medido |
 |---|---|---|---|
@@ -217,7 +229,7 @@ Fuente: [`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md) (PARCIAL), AD
 **Riesgo:** el cierre del día con barro midió hasta 65 ms (14–65 ms de barro más 2–4 ms de aristas), por encima de los 50 ms de simulación; se mide en la historia de `roads.daily`.
 
 ## Fotograma y GPU mínima (SP-8; provisionales, en el portátil, greybox)
-Fuente: [`spike-render.md`](../30-investigacion/spike-render.md) (PARCIAL) y ADR-0017 D11 (borrador). 1080p, vista media; el agua no se ejecutó en el mismo fotograma: se suman las cifras de SP-7b y ADR-0001.
+Fuente: [`spike-render.md`](../30-investigacion/spike-render.md) (PARCIAL), ADR-0017 D11, ADR-0018 y ADR-0019 (aprobados). 1080p, vista media; el agua no se ejecutó en el mismo fotograma: se suman las cifras de SP-7b y ADR-0001.
 
 | Medida | 50x con lluvia | Tormenta |
 |---|---|---|
@@ -225,9 +237,34 @@ Fuente: [`spike-render.md`](../30-investigacion/spike-render.md) (PARCIAL) y ADR
 | GPU con el agua sumada (5,6 / 10 ms) | 6,75 ms | 11,0 ms |
 | CPU del fotograma (1,85 medido + 4 de hipótesis) | ≈ 5,9 ms (p99 ≈ 7,1) | — |
 
+**GPU por parte** (ADR-0017 D11; el solver del agua va aparte):
+
+| Parte | 50x con lluvia (ms) | Tormenta, escalón 0 → 9 (ms) |
+|---|---|---|
+| Superficie del agua | 0,11 | 0,11 |
+| Terreno, caminos y acequias | 0,51 | 0,41 → 0,42 |
+| Instancias (plantas y colonos; sin edificios ni montones) | 0,06 | 0,06 → 0,01 |
+| Sombras | 0,18 | 0 |
+| Cielo, niebla y procesado | 0,05 | 0,05 |
+| Clima (lluvia) | 0,02 | 0,07 → 0,04 |
+| Interfaz, marcas, fantasma y capas | 0,12 | 0,14 → 0,18 |
+| Fondo (viewport vacío) | 0,08 | 0,08 |
+
+La CPU del motor de la tabla de D11 se midió con bloques de plantas de 64 m. Con los **128 m** decididos (R4, `instance_block_size_m`), dibujar los lotes cuesta 0,29 ms con 10⁵ plantas y 0,36 ms con 10⁶; los colonos, 0,14 ms (p99 0,24); las instancias tienen 1,5 ms provisionales de CPU del hilo principal (ADR-0018, «Rendimiento»). Sombras: 0,17–0,38 ms de GPU con el sol girando, techo 2,5 ms; cielo, niebla y procesado, techo 1 ms; clima, techo 1 ms (ADR-0019).
+
+
 - **El agua decide la GPU mínima:** es el 83 % de la GPU con lluvia y el 91 % en tormenta. La escalera de degradación ahorra 0,24 ms de GPU y 0,6 ms de CPU del motor.
-- **GPU mínima** (R6, decidido): menor que la estimada por SP-8 (≥ 0,75 veces la RTX 4070 Laptop), con **30 fps** aceptables como mínimo. El modelo concreto y los fps por escalón de equipo están **sin fijar**; ADR-0017 P13 (borrador) propone nivel GTX 1660 (≈ 0,45 veces; estimado, sin medir).
+- **GPU mínima** (R6 y R10; ADR-0017 D11): **nivel de una GTX 1660** (≈ 0,45 veces la RTX 4070 Laptop) con **≥ 30 fps** en todo; recomendada RTX 3060 / RX 6600; 60 fps en la de referencia. Estimación por proporción publicada, **sin medir**. En la mínima, la tormenta a 50x queda al borde de los 30 fps y el margen solo puede salir del agua o de subir la mínima.
+- El escalón de degradación del terreno se conserva (R5).
 - Sin medir: el solver en el mismo fotograma, edificios, montones, arte real y `Presentation`.
+
+| Escalón de equipo | GPU (frente a la RTX 4070 Laptop) | 1x sin lluvia | 50x con lluvia | 50x en tormenta | fps objetivo |
+|---|---|---|---|---|---|
+| Referencia (provisional, R3) | RTX 4070 Laptop (1,0×) | ≈ 8,5 ms | ≈ 10,1 ms | ≈ 14,5 ms | 60 en todo |
+| Recomendada | RTX 3060 de escritorio / RX 6600 (≈ 0,75–0,9×) | ≈ 9,4–11,3 ms | ≈ 11,2–13,5 ms | ≈ 16,1–19,3 ms | 60; en tormenta a 50x se admite bajar hasta 30 |
+| Mínima | nivel GTX 1660 (≈ 0,45×) | ≈ 18,9 ms | ≈ 22,4 ms | ≈ 32,2 ms | ≥ 30 en todo |
+
+Tiempos estimados con el render con arte real en 4,5 ms en el portátil (ADR-0017 D11).
 
 ## Lo que falta medir
 | Qué | TR | Spike |
@@ -244,7 +281,7 @@ Fuente: [`spike-render.md`](../30-investigacion/spike-render.md) (PARCIAL) y ADR
 | Canales con el núcleo real, activación dispersa y render; repetir sin acequias TFx frente a TF; coste de un `ChannelEdit` con TF | TR-agua-015 | historia de acequias; ADR-0020, criterios 1 y 5 |
 | ~~Courant al reabrir una compuerta y oscilación de un depósito profundo~~ (S-7f, S-7g; remedio adoptado). Faltan: tormenta repartida en horas y a 4 km con el remedio en la GPU, y otras máquinas | TR-agua-024 | primera historia del agua |
 | Tamaño del búfer de transferencia de la GPU con la lámina de 16 MB y la foto de H de 8 MB | TR-agua-022 | primera historia del agua |
-| ~~Render: terreno a 8 km, vegetación, sombras, presupuesto del fotograma~~ (SP-8, greybox). Faltan: revisión de capturas, arte real, edificios y montones, el agua en el mismo fotograma, la GPU mínima y otro equipo | TR-render-001, 003; TR-veg-007; TR-luz-003 | ADR-0017 a 0019 |
+| ~~Render: terreno a 8 km, vegetación, sombras, presupuesto del fotograma~~ (SP-8, greybox). Faltan: revisión de capturas, arte real, edificios y montones, el agua en el mismo fotograma, medir la GPU mínima (R10) y otro equipo | TR-render-001, 003; TR-veg-007; TR-luz-003 | ADR-0017 a 0019 |
 | ~~Guardado y carga~~ (SP-9, estado sintético). Faltan: partida real, parada con la lectura de la GPU, hash del pie y memoria | TR-guardado-004 | ADR-0012, criterios 6–8 |
 | ~~Generación en CPU~~ (SP-1, SP-1b). Faltan: días de G, importación en Terrain3D y otra máquina | TR-mapa-002 | ADR-0009, SP-8 |
 
@@ -255,6 +292,6 @@ Fuente: [`spike-render.md`](../30-investigacion/spike-render.md) (PARCIAL) y ADR
 - Si algo no cabe, se baja la resolución o la cadencia, con tolerancia declarada (microclima en rejilla gruesa), nunca el efecto local.
 
 ## Preguntas abiertas
-1. [PREGUNTA] Modelo concreto de la GPU mínima y fps por escalón (R6 fija que se aceptan 30 fps), reparto definitivo de los 4 ms del paso y equipo de referencia definitivo (decisión 12, R-04; provisional el portátil, R3). El portátil de ADR-0001 es la referencia de los presupuestos de ADR-0002, 0009, 0012 y 0013, y de los provisionales de ADR-0016 (que remite aquí para la máquina de referencia). No hay presupuesto aprobado del fotograma completo ni de memoria total y de GPU (revisión del 2026-12-02).
+1. [PREGUNTA] Equipo de referencia definitivo (decisión 12, R-04; provisional el portátil, R3), medida de la GPU mínima (modelo fijado por R10, estimado) y reparto definitivo de los 4 ms del paso (provisional, R11). El portátil de ADR-0001 es la referencia de los presupuestos de ADR-0002, 0009, 0012 y 0013, y de los provisionales de ADR-0016 (que remite aquí para la máquina de referencia). El reparto del fotograma de ADR-0017 D11 es una medida en greybox, provisional; no hay presupuesto aprobado de memoria total y de GPU (revisión del 2026-12-02).
 2. Cerrada (decisión del usuario, 2026-11-30): 500 colonos vivos con margen ×2 (conflicto C4).
 3. [PREGUNTA] Qué velocidad máxima debe sostener la colonia objetivo (tiempo, pregunta 3).
