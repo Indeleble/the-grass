@@ -160,6 +160,14 @@ Salen de ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados el 2026-12-07) y de 
 
 Retirados, **no usar**: `route_work_max_per_step` (SP-6b lo refutó), `road_detail_distance_scale` (no ahorra nada, SP-8), `terrain_lod_distance_scale` (retirado en ADR-0017), `leisure_stagger_steps` (el ocio no se desfasa, R33) y `rutas_max_por_paso` (sustituido por `routes_max_per_step`).
 
+## Límites de las uniones (2026-12-07)
+Nombres que las especificaciones de trazado y caminos y ADR-0016 citan en español.
+
+| Qué es | Nombre en los documentos | Identificador |
+|---|---|---|
+| motivo de rechazo: ángulo entre ramas de una unión por debajo del mínimo | `union_angulo` | `junction_angle` |
+| parámetro: ángulo mínimo entre ramas de una unión, en grados. Aún no existe en `data/`; el margen de los límites de 30° y 20° lo decide la historia que los aplique (TD-156) | `union_angulo_min_grados` | `junction_min_angle_deg` |
+
 ## Preguntas abiertas
 
 Ninguna.
