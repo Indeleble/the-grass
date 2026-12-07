@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using TheGrass.Presentation.Text;
 using Xunit;
 
@@ -83,14 +85,147 @@ public class LocaleStyleTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
 }
 
-internal static class LocaleStyle
+internal static partial class LocaleStyle
 {
-    public static IReadOnlyList<string> AmericanSpellings(IEnumerable<TextEntry> english) =>
-        throw new NotImplementedException();
+    /// <summary>Only the texts are read, so a literal quoted in a translator's note never counts.</summary>
+    public static IReadOnlyList<string> AmericanSpellings(IEnumerable<TextEntry> english)
+    {
+        var words = WordList("american-spellings.txt");
+        return
+        [
+            .. english.SelectMany(entry => Found(entry.Text, words)
+                .Select(word => $"{entry.File}:{entry.Line}: '{entry.Key}' uses the American spelling '{word}'")),
+        ];
+    }
 
-    public static IReadOnlyList<string> OrientationMentions(IEnumerable<TextEntry> entries) =>
-        throw new NotImplementedException();
+    public static IReadOnlyList<string> OrientationMentions(IEnumerable<TextEntry> entries)
+    {
+        var words = WordList("orientation-terms.txt");
+        return
+        [
+            .. entries
+                .Where(entry => Found(entry.Key, words).Any() || Found(entry.Text, words).Any())
+                .Select(entry => $"{entry.File}:{entry.Line}: '{entry.Key}' mentions sexual orientation"),
+        ];
+    }
 
-    public static IReadOnlyList<string> FormViolations(IEnumerable<TextEntry> entries) =>
-        throw new NotImplementedException();
+    /// <summary>
+    /// Rule 6, only where the form decides: labels and buttons carry one initial capital and no final full stop;
+    /// the sentences of alerts and reasons end with one. Everything else is left to text review.
+    /// </summary>
+    public static IReadOnlyList<string> FormViolations(IEnumerable<TextEntry> entries)
+    {
+        var properNouns = WordList("capitalised-words.txt").ToHashSet(StringComparer.Ordinal);
+        var violations = new List<string>();
+        foreach (var entry in entries.Where(entry => entry.Text.Length > 0))
+        {
+            var problems = Variants(entry.Text).SelectMany(shown => ProblemsOf(entry.Key, shown.Trim(), properNouns));
+            violations.AddRange(problems.Distinct().Select(problem => $"{entry.File}:{entry.Line}: '{entry.Key}' {problem}"));
+        }
+
+        return violations;
+    }
+
+    private static IEnumerable<string> ProblemsOf(string key, string shown, HashSet<string> properNouns)
+    {
+        if (IsLabelOrButton(key))
+        {
+            return LabelProblems(shown, properNouns);
+        }
+
+        return IsSentence(key) && !SentenceEnd().IsMatch(shown) ? ["is a sentence without a final full stop"] : [];
+    }
+
+    private static bool IsLabelOrButton(string key) =>
+        key.StartsWith("ui.", StringComparison.Ordinal)
+        && (key.EndsWith(".label", StringComparison.Ordinal) || key.EndsWith(".button", StringComparison.Ordinal));
+
+    private static bool IsSentence(string key) =>
+        key.StartsWith("reasons.", StringComparison.Ordinal)
+        || (key.StartsWith("alerts.", StringComparison.Ordinal) && key.EndsWith(".body", StringComparison.Ordinal));
+
+    private static IEnumerable<string> LabelProblems(string shown, HashSet<string> properNouns)
+    {
+        if (shown.EndsWith('.'))
+        {
+            yield return "ends with a full stop";
+        }
+
+        var start = shown.TakeWhile(character => !char.IsLetterOrDigit(character)).Count();
+        if (start < shown.Length && char.IsLower(shown[start]))
+        {
+            yield return "does not start with a capital";
+        }
+
+        // A capital followed by a lower-case letter is a capitalised word; 'SI' or 'A' are not.
+        foreach (var word in Word().Matches(shown).Where(match => match.Index > start).Select(match => match.Value))
+        {
+            if (char.IsUpper(word[0]) && word.Any(char.IsLower) && !properNouns.Contains(word))
+            {
+                yield return $"capitalises '{word}'";
+            }
+        }
+    }
+
+    // Every text a pattern can show: each branch of a plural or select, and a digit in place of any other hole.
+    private static IEnumerable<string> Variants(string pattern)
+    {
+        var open = pattern.IndexOf('{', StringComparison.Ordinal);
+        var close = open < 0 ? -1 : ClosingBrace(pattern, open);
+        if (close < 0)
+        {
+            return [pattern];
+        }
+
+        var branches = Blocks(pattern[(open + 1)..close]).ToList();
+        IEnumerable<string> shown = branches.Count > 0 ? branches : ["0"];
+        return shown.SelectMany(text => Variants(pattern[..open] + text + pattern[(close + 1)..]));
+    }
+
+    private static IEnumerable<string> Blocks(string body)
+    {
+        for (var open = body.IndexOf('{', StringComparison.Ordinal); open >= 0; open = body.IndexOf('{', open + 1))
+        {
+            var close = ClosingBrace(body, open);
+            if (close < 0)
+            {
+                yield break;
+            }
+
+            yield return body[(open + 1)..close];
+            open = close;
+        }
+    }
+
+    private static int ClosingBrace(string text, int open)
+    {
+        var depth = 0;
+        for (var index = open; index < text.Length; index++)
+        {
+            depth += text[index] switch { '{' => 1, '}' => -1, _ => 0 };
+            if (depth == 0)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    private static IEnumerable<string> Found(string text, IEnumerable<string> words) => words.Where(word =>
+        Regex.IsMatch(text, $@"(?<!\p{{L}}){Regex.Escape(word)}(?!\p{{L}})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+
+    // The lists are read from the source tree: they grow without touching the tests.
+    private static string[] WordList(string name) =>
+    [
+        .. File.ReadAllLines(Path.Combine(LocaleData.RepositoryRoot(), "tests", "Presentation.Tests", "Text", "Fixtures", name))
+            .Select(line => line.Trim())
+            .Where(line => line.Length > 0 && line[0] != '#'),
+    ];
+
+    [GeneratedRegex(@"\p{L}+")]
+    private static partial Regex Word();
+
+    [GeneratedRegex(@"[.?!][”»')]*$")]
+    private static partial Regex SentenceEnd();
 }
