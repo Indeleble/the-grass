@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0028 — Asignación con rutas (coste de camino y llegada del colono)
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-07
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/revision-arquitectura-2026-12-06.md, docs/20-arquitectura/rendimiento.md, docs/30-investigacion/spike-rutas.md, docs/30-investigacion/spike-rutas-b.md, production/informes/decisiones-2026-12-07.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0004-numeros-exactos.md, docs/40-decisiones/adr-0006-entidades.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md, docs/40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md, docs/40-decisiones/adr-0026-identificadores-en-ingles.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md, docs/10-sistemas/colonos/transporte/especificacion.md, docs/10-sistemas/logistica/transporte/especificacion.md, production/informes/decisiones-2026-12-05.md]
 sustituye:
@@ -9,15 +9,17 @@ sustituye:
 
 # ADR-0028 — Asignación con rutas (coste de camino y llegada del colono)
 
-Sesión sin usuario delante (`sesion/corregir-adr`). **Nace de partir ADR-0015** (decidido por el usuario, 2026-12-06, U5, novena ronda de `production/informes/decisiones-2026-12-05.md`): recoge lo que dependía de ADR-0014, es decir, la antigua D6 de ADR-0015 (porteadores y fuentes por coste de camino) y la llegada de su D5 («en el sitio»). Donde había alternativa se ha escrito la recomendada, marcada `[PREGUNTA: aplicada la recomendada …]` y repetida en «Preguntas abiertas». Recoge también los puntos I3.2 a I3.4 de la [revisión de arquitectura del 2026-12-06](../20-arquitectura/revision-arquitectura-2026-12-06.md).
+**Aprobado por el usuario el 2026-12-07**, junto con ADR-0014, 0015, 0017, 0018 y 0019.
 
-**Corregido el 2026-12-07 (`sesion/corregir-adr-spikes`)** con las cifras de SP-6b ([`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md), comprobaciones 3, 6 y 7) y las decisiones del usuario de la ronda 11 ([`decisiones-2026-12-07.md`](../../production/informes/decisiones-2026-12-07.md): R1, R3 y R9). Cambian el spike, D3 (valores de ronda revisados), D6 (presupuesto), riesgos, rendimiento y criterios. Sigue en borrador: se aprueba junto con ADR-0014, 0015, 0017, 0018 y 0019.
+Redactado sin usuario delante (`sesion/corregir-adr`). **Nace de partir ADR-0015** (decidido por el usuario, 2026-12-06, U5, novena ronda de `production/informes/decisiones-2026-12-05.md`): recoge lo que dependía de ADR-0014, es decir, la antigua D6 de ADR-0015 (porteadores y fuentes por coste de camino) y la llegada de su D5 («en el sitio»). Donde había alternativa se ha escrito la recomendada, marcada «asumida por el usuario al aprobar (2026-12-07)» y listada en «Preguntas resueltas». Recoge también los puntos I3.2 a I3.4 de la [revisión de arquitectura del 2026-12-06](../20-arquitectura/revision-arquitectura-2026-12-06.md).
+
+**Corregido el 2026-12-07 (`sesion/corregir-adr-spikes`)** con las cifras de SP-6b ([`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md), comprobaciones 3, 6 y 7) y las decisiones del usuario de la ronda 11 ([`decisiones-2026-12-07.md`](../../production/informes/decisiones-2026-12-07.md): R1, R3 y R9). Cambian el spike, D3 (valores de ronda revisados), D6 (presupuesto), riesgos, rendimiento y criterios.
 
 ## Resumen
 Tres sistemas eligen «el más cercano por camino» o necesitan saber que un colono ya llegó: logística (porteador para un viaje), necesidades (fuente de una necesidad) y trabajo («en el sitio»). Se propone que ninguno lance rutas ni haga pruebas espaciales: leen el coste de un campo de flujo cuando lo hay; si no, ordenan a los candidatos por una cota inferior pura y piden pocos costes **por comando**, en rondas de tamaño fijo y con caducidad; y leen la llegada del colono de una columna que escribe colonos/transporte. Todo el contrato de rutas es de ADR-0014; los índices, las reservas y la clave de desempate, de ADR-0015.
 
 ## Fecha de la decisión
-Pendiente (borrador del 2026-12-06, corregido el 2026-12-07).
+2026-12-07, aprobado por el usuario (borrador del 2026-12-06, corregido el 2026-12-07).
 
 ## Última verificación
 2026-12-06: contrastado con ADR-0014 (borrador, corregido el mismo día: D5, D8, D10, D11 e interfaces) y ADR-0015 (borrador, partido el mismo día: D2, D3, D8, D9), con ADR-0002, 0003, 0004, 0006 y 0012 aprobados y con SP-6 (PARCIAL). No usa APIs de Godot. 2026-12-07: contrastado con SP-6b y con ADR-0014 y ADR-0015 corregidos el mismo día (tolerancia del pasillo 25 %, sin tope por trabajo en la cola, reparto provisional 3 + 0,5 + 0,5).
@@ -44,7 +46,7 @@ Pendiente (borrador del 2026-12-06, corregido el 2026-12-07).
 ## Dependencias entre ADRs
 | Campo | Valor |
 |---|---|
-| Depende de | **ADR-0014 (borrador):** `ZoneOf` (D5), cola y su orden (D8), llegada (D10), campos, `IPathCost.Query`, `IPathCost.LowerBoundMs`, comando `settler_transport.request_path_cost` y tabla de respuestas (D11). **ADR-0015 (borrador):** índices por clave (D2), reservas por comando (D3), clave de desempate (D8), memoria de trabajo y presupuesto (D9). Aprobados: ADR-0002 (orden de procesos, hash), ADR-0003 (comandos), ADR-0004 (enteros), ADR-0006 (tablas), ADR-0012 (guardado del estado nuevo) |
+| Depende de | **ADR-0014 (aprobado):** `ZoneOf` (D5), cola y su orden (D8), llegada (D10), campos, `IPathCost.Query`, `IPathCost.LowerBoundMs`, comando `settler_transport.request_path_cost` y tabla de respuestas (D11). **ADR-0015 (aprobado):** índices por clave (D2), reservas por comando (D3), clave de desempate (D8), memoria de trabajo y presupuesto (D9). Aprobados: ADR-0002 (orden de procesos, hash), ADR-0003 (comandos), ADR-0004 (enteros), ADR-0006 (tablas), ADR-0012 (guardado del estado nuevo) |
 | Permite | Las historias de asignación de viajes (logística), de elección de fuente (necesidades) y de presencia en el puesto (trabajo) |
 | Bloquea | Esas mismas historias |
 | Nota de orden | **No se puede aprobar antes que ADR-0014 ni que ADR-0015.** Orden decidido por el usuario: ADR-0015 → SP-6b → ADR-0014 → este ADR. SP-6b está hecho; los tres se aprueban juntos |
@@ -60,8 +62,8 @@ Pendiente (borrador del 2026-12-06, corregido el 2026-12-07).
 - **ADR-0003 D6:** única vía de escritura entre dueños, el comando; se aplica en la fase 1 del paso siguiente.
 - **ADR-0002 D4:** `work.assign` → `needs.step` → `settler_transport.step` → `logistics.trips`. Trabajo y necesidades corren **antes** que colonos/transporte; logística, después.
 - **ADR-0014 D12:** qué mecanismo sirve un coste (campo o búsqueda) depende solo del estado. Nunca una búsqueda síncrona en el proceso de otro sistema.
-- **ADR-0014 D6:** el coste de una búsqueda es casi óptimo (tolerancia propuesta: mediana ≤ 5 %, máximo ≤ 15 %), no óptimo.
-- **Presupuesto (U3, provisional):** este ADR comparte con ADR-0015 el 1 ms de «índices, reservas y asignación»; sus peticiones de coste cuentan en los 2 ms de rutas. SP-6b propone el reparto provisional 3 + 0,5 + 0,5 (rutas, índices y asignación, resto), válido solo con las salidas al pico de ADR-0014 (R1); el definitivo está pendiente del usuario. Equipo de referencia provisional: el portátil (R3).
+- **ADR-0014 D6:** el coste de una búsqueda es casi óptimo (tolerancia decidida: mediana ≤ 5 %, R12; máximo ≤ 25 %, R2), no óptimo.
+- **Presupuesto (U3, provisional):** este ADR comparte con ADR-0015 el 1 ms de «índices, reservas y asignación»; sus peticiones de coste cuentan en los 2 ms de rutas. SP-6b propone el reparto provisional 3 + 0,5 + 0,5 (rutas, índices y asignación, resto), válido solo con las salidas al pico de ADR-0014 (R1), que el usuario fijó como provisional (2026-12-07, R11). Equipo de referencia provisional: el portátil (R3).
 
 ### Spike
 Sin spike propio. SP-6 (PARCIAL) midió la lectura de un campo (≈ 4 ns) y la comparación de zonas (≈ 20 ns). **SP-6b**, que el usuario decidió hacer antes de aprobar ADR-0014, mide lo que aquí falta (ADR-0014, «Spike», punto 6): cuántas peticiones de coste genera la asignación en la jornada sintética, cuánto esperan en la cola junto a las rutas de los colonos y cuántas rondas hacen falta por demanda.
@@ -77,7 +79,7 @@ Sin spike propio. SP-6 (PARCIAL) midió la lectura de un campo (≈ 4 ns) y la c
 Seis decisiones.
 
 ### D1. «En el sitio»: trabajo lee la llegada (TR-trab-005)
-`[PREGUNTA: aplicada la recomendada — llegada escrita por colonos/transporte (antes P5b de ADR-0015)]`
+`[asumida por el usuario al aprobar (2026-12-07) — llegada escrita por colonos/transporte (antes P5b de ADR-0015)]`
 - Colonos/transporte escribe en su columna de **llegada** (ADR-0014 D10: entidad de destino como (tipo, id), nodo y paso de llegada) cuando el colono completa una intención, y la borra cuando el colono da el primer paso de otra ruta o recibe un comando de colocación. Es estado suyo; trabajo solo lee.
 - **Un colono está en el sitio** si su llegada nombra la entidad de su puesto (el edificio, la obra o la zona donde trabaja). No hay prueba espacial por paso ni segunda definición de «llegar».
 - **Cuándo lo ve trabajo:** `work.assign` corre antes que `settler_transport.step`, así que ve la llegada en el paso siguiente al de llegar. Ese paso de retraso es fijo e igual para todos.
@@ -85,7 +87,7 @@ Seis decisiones.
 - El encadenado con los servicios de necesidades (la intención de necesidad sustituye a la vigente y quien la emitió la reemite) ya es contrato de `colonos/transporte`.
 
 ### D2. Porteadores a viajes: campo si existe; si no, cota inferior (TR-ltrans-002)
-`[PREGUNTA: aplicada la recomendada — campo si existe; si no, cota inferior y pocas peticiones (antes P6 de ADR-0015)]`
+`[asumida por el usuario al aprobar (2026-12-07) — campo si existe; si no, cota inferior y pocas peticiones (antes P6 de ADR-0015)]`
 - **Por evento:** `logistics.trips` asigna solo si hay demandas ejecutables sin porteador y porteadores libres.
 - **Orden:** las demandas, por (nivel, paso de nacimiento, id) (ADR-0015 D2). Para cada una, el porteador libre de menor coste de camino a su origen y, en empate, de menor id (logística, regla 7; clave de ADR-0015 D8). Un porteador asignado a una demanda deja de ser candidato de las siguientes en el mismo paso.
 - **Antes de cualquier coste:** se descartan los porteadores de otra zona conectada que el origen (`ZoneOf`, O(1)).
@@ -94,7 +96,7 @@ Seis decisiones.
 - **Coste = el que devuelve ADR-0014**, sea óptimo (campo) o casi óptimo (pasillo). Este ADR no lo recalcula ni lo corrige.
 
 ### D3. Ritmo de la selección por cota: rondas de tamaño fijo y caducidad
-`[PREGUNTA: aplicada la recomendada — rondas de `path_cost_requests_per_round` candidatos y como mucho `path_cost_rounds_max` rondas]`
+`[asumida por el usuario al aprobar (2026-12-07) — rondas de `path_cost_requests_per_round` candidatos y como mucho `path_cost_rounds_max` rondas]`
 Una demanda cuyo mejor candidato no se puede decidir solo con costes leídos pasa a **«en asignación»** (estado de logística) y sigue este ciclo:
 1. **Ronda.** Se ordenan los candidatos sin coste por (cota inferior, id) y se emite una petición de coste (D4) para los `path_cost_requests_per_round` primeros (dato de `data/`; provisional 4). No se pide de uno en uno: cada respuesta tarda al menos un paso.
 2. **Espera.** La demanda espera a que estén **todas** las respuestas de la ronda. Mientras tanto no reserva a nadie: los candidatos siguen libres para demandas anteriores en el orden.
@@ -103,9 +105,9 @@ Una demanda cuyo mejor candidato no se puede decidir solo con costes leídos pas
    - Si no, y quedan rondas: otra ronda con los siguientes.
    - Si no quedan candidatos con coste ni sin él: la demanda vuelve a esperar a un evento (porteador libre).
 4. **Caducidad.** Tras `path_cost_rounds_max` rondas (dato de `data/`; provisional 3) sin cumplir `m.coste ≤ c`, **gana `m`** si existe. Acota los pasos que una demanda puede pasar comparando mientras cambian los porteadores libres. En ese caso el elegido puede no ser el de menor coste entre todos: es una tolerancia declarada, del mismo orden que la del coste de pasillo (ADR-0014 D6), y pide la misma nota en logística, regla 7.
-- **Si la rejilla de rutas cambia a mitad de una comparación** `[PREGUNTA: aplicada la recomendada — no se reinicia]`: cada respuesta lleva el `RouteGridStep` con que se calculó (ADR-0014 D11) y vale tal cual; solo se comprueba de nuevo la zona en el cierre. Es la misma regla que siguen los colonos (un cambio de coste cuenta en la siguiente planificación; colonos/transporte, regla 3). Reiniciar con cada cambio sería exacto en un instante, pero con crecida la rejilla cambia cada pocos pasos y la demanda no se asignaría nunca.
+- **Si la rejilla de rutas cambia a mitad de una comparación** `[asumida por el usuario al aprobar (2026-12-07) — no se reinicia]`: cada respuesta lleva el `RouteGridStep` con que se calculó (ADR-0014 D11) y vale tal cual; solo se comprueba de nuevo la zona en el cierre. Es la misma regla que siguen los colonos (un cambio de coste cuenta en la siguiente planificación; colonos/transporte, regla 3). Reiniciar con cada cambio sería exacto en un instante, pero con crecida la rejilla cambia cada pocos pasos y la demanda no se asignaría nunca.
 - **Tope por paso:** `logistics.trips` emite como mucho `path_cost_requests_per_step_max` peticiones por paso (dato de `data/`); las demandas que no caben empiezan su ronda en el paso siguiente, en su orden.
-- **Valores revisados con SP-6b.** Las peticiones de coste de logística **no se tocan** (decidido por el usuario, 2026-12-07, R1): no se adoptan rondas más pequeñas ni el porteador elegido solo por la cota. `[PREGUNTA: aplicada la recomendada — se mantienen `path_cost_requests_per_round` = 4 y `path_cost_rounds_max` = 3 (provisionales en `data/`)]`: con ellos, sin tope por trabajo en la cola, todas las demandas se asignan, la cola no espera más de 7 pasos y la caducidad acota cada demanda a ≤ 12 peticiones (≈ 8 de media). Bajar las rondas a 2 recortaría peticiones a costa de más elecciones por caducidad (más tolerancia en la regla 7); subir el tamaño de ronda, al revés. Ninguna de las dos está medida. Lo que queda como **riesgo** es la espera de una demanda (100 pasos, ver «Riesgos»), hasta separar en la medida la cola de la falta de porteadores.
+- **Valores revisados con SP-6b.** Las peticiones de coste de logística **no se tocan** (decidido por el usuario, 2026-12-07, R1): no se adoptan rondas más pequeñas ni el porteador elegido solo por la cota. `[asumida por el usuario al aprobar (2026-12-07) — se mantienen `path_cost_requests_per_round` = 4 y `path_cost_rounds_max` = 3 (provisionales en `data/`)]`: con ellos, sin tope por trabajo en la cola, todas las demandas se asignan, la cola no espera más de 7 pasos y la caducidad acota cada demanda a ≤ 12 peticiones (≈ 8 de media). Bajar las rondas a 2 recortaría peticiones a costa de más elecciones por caducidad (más tolerancia en la regla 7); subir el tamaño de ronda, al revés. Ninguna de las dos está medida. Lo que queda como **riesgo** es la espera de una demanda (100 pasos, ver «Riesgos»), hasta separar en la medida la cola de la falta de porteadores.
 
 ### D4. Peticiones de coste: por comando, con respuesta publicada
 - Una petición de coste es el comando **`settler_transport.request_path_cost`** de ADR-0014 D11 (origen Sistema), con el solicitante (tipo y id de la demanda, o del colono que elige fuente), una etiqueta (el ordinal del candidato dentro de la comparación), el origen y el destino. **Ningún sistema de este ADR escribe en la cola de rutas.**
@@ -114,7 +116,7 @@ Una demanda cuyo mejor candidato no se puede decidir solo con costes leídos pas
 - Las peticiones compiten con las rutas de los colonos por el presupuesto de la cola, detrás de ellas a igual paso de entrada (ADR-0014 D8).
 
 ### D5. Fuente de una necesidad (TR-nec-003, reparto)
-`[PREGUNTA: aplicada la recomendada — sin estructura propia; índice de existencias, clave y la reserva por comando de la especificación (antes P10 de ADR-0015)]`
+`[asumida por el usuario al aprobar (2026-12-07) — sin estructura propia; índice de existencias, clave y la reserva por comando de la especificación (antes P10 de ADR-0015)]`
 - **Candidatas:** del índice por clave de existencias libres por recurso (`resources.indexes`, ADR-0015 D2). Se descartan las de otra zona conectada que el colono.
 - **Elección:** la de menor (coste de camino, id) (ADR-0015 D8). El coste se lee del campo si la fuente es de un tipo `shared_destination` y su campo es usable; si no, cota inferior y rondas como en D3, con la comparación en el estado de necesidades («eligiendo fuente») y sus propios valores de ronda en `data/`.
 - **Reparto:** cuando muchos colonos piden lo mismo en un paso, cada uno elige sobre lo publicado al empezar la fase 2 y **reserva por comando** (ADR-0015 D3); recursos aplica los comandos en el orden total de ADR-0003 y el que llega sin existencias vuelve a elegir en el paso siguiente (necesidades, regla 12, sin cambios). El agua no se reserva (regla 13).
@@ -247,9 +249,9 @@ Lo que decía el borrador anterior (`IPathCost.Query` devolvía `Pending` «por 
 - Las peticiones de coste son muchas: ≈ 15.000 al día en la jornada sintética, más de la mitad del número de peticiones de ruta.
 
 ## Riesgos
-- **ADR-0014 cambia antes de aprobarse** (sigue en borrador) → este ADR se revisa al aprobarlo; la salida con cambio de diseño es el porteador por línea recta.
+- **ADR-0014 se sustituye** (si el criterio 4 falla con R1 aplicado) → este ADR se revisa; la salida con cambio de diseño es el porteador por línea recta.
 - **Costes de dos mecanismos en una misma comparación:** un candidato con coste de campo (óptimo) y otro con coste de pasillo (hasta un 25 % por encima, tolerancia decidida en R2) → puede ganar el que no es el más cercano de verdad. Es determinista y no rompe la cota. Va con la tolerancia de ADR-0014 D6.
-- **Muchos colonos eligen la misma fuente en el mismo paso** y todos menos los primeros reeligen al paso siguiente (regla 12) → oleadas de reelección a la hora de comer. Se mide en el soak. El desfase por colono de R1 (ADR-0014 D8) las reparte, si colonos/trabajo y colonos/ocio lo adoptan.
+- **Muchos colonos eligen la misma fuente en el mismo paso** y todos menos los primeros reeligen al paso siguiente (regla 12) → oleadas de reelección a la hora de comer. Se mide en el soak. El desfase por colono de R1 (ADR-0014 D8) reparte el turno y el ocio (propagado a colonos/trabajo y colonos/ocio el 2026-12-07), pero no las franjas de servicio de comida.
 - **Las peticiones de coste compiten con las rutas de los colonos** en una cola que no cumple en los picos sin las salidas de R1 → orden detrás de los colonos (ADR-0014 D8), tope por paso (D3) y sin tope por trabajo en la cola (con él, SP-6b vio demandas de 900–990 pasos). Medido: ≤ 7 pasos en la cola. Si el criterio 4 de ADR-0014 falla con R1, las salidas con cambio de diseño son rondas más pequeñas o el porteador por cota (logística, regla 7), que R1 no adoptó.
 - **Una ronda no se completa** porque la cola va cargada, o la demanda espera mucho → **medido en SP-6b: espera máxima de una demanda 100 pasos** (frente a ≤ 10 propuestos), sin separar la cola de la falta de porteadores libres. Primero se separan las dos esperas en la medida (primera historia de `logistics.trips` o SimCli). Si la cola pesa: cerrar la ronda con lo recibido tras N pasos (otro dato de `data/`) o bajar `path_cost_rounds_max`, con decisión del usuario.
 - **Las cifras son de carga sintética en el portátil** (equipo de referencia provisional, R3) → se repiten con la carga real en el soak.
@@ -282,13 +284,15 @@ No hay código que migrar. Documentos que conviene poner al día (sesión princi
 - **Sincronía con las especificaciones:** logística regla 7 y necesidades reglas 12 y 13 leídas a través del borrador anterior de ADR-0015; NOT ASSESSED para el resto de cada especificación.
 
 ## Preguntas abiertas
-Las cinco primeras con la recomendada aplicada en el texto; la 6, abierta. La primera opción de cada una es la recomendada.
-1. `[PREGUNTA: aplicada la recomendada — llegada escrita por colonos/transporte]` **«En el sitio» (D1).** (a) trabajo lee la llegada; (b) prueba espacial por colono y paso.
-2. `[PREGUNTA: aplicada la recomendada — campo si existe; si no, cota inferior y pocas peticiones]` **Porteador para un viaje (D2).** (a) lectura del campo, o cota inferior y peticiones de coste; (b) distancia en línea recta (cambia logística, regla 7); (c) un campo por origen (no cabe).
-3. `[PREGUNTA: aplicada la recomendada — rondas de 4 y como mucho 3 rondas, valores provisionales en `data/`; revisados con SP-6b y mantenidos]` **Ritmo y caducidad de la selección por cota (D3).** (a) rondas de tamaño fijo con caducidad (tolerancia declarada y nota en logística, regla 7); (b) rondas sin caducidad (exacto, sin cota de espera); (c) de uno en uno. Las peticiones de logística no se reducen por cambio de diseño (R1, 2026-12-07).
-6. `[PREGUNTA]` **Espera de una demanda (D3).** SP-6b midió 100 pasos sin separar la cola de la falta de porteadores. ¿Se acepta medirlo separado en la primera historia antes de tocar los valores de ronda, o se baja ya `path_cost_rounds_max`?
-4. `[PREGUNTA: aplicada la recomendada — no se reinicia]` **Cambio de la rejilla a mitad de una comparación (D3).** (a) las respuestas valen tal cual y se recomprueba la zona; (b) reiniciar con cualquier cambio; (c) reiniciar solo si algún paso dejó de poder darse.
-5. `[PREGUNTA: aplicada la recomendada — sin estructura propia]` **Reparto de TR-nec-003 (D5).** (a) índice de existencias, elección por (coste, id), reserva por comando y reelección al paso siguiente; campo solo en las fuentes `shared_destination`; (b) reservas de necesidades en lote (cambia la regla 12; contra U1); (c) todas las fuentes `shared_destination` (5 MB por campo).
+- `[PREGUNTA]` **Espera de una demanda** (6; D3). SP-6b midió 100 pasos sin separar la cola de la falta de porteadores. ¿Medirlo separado antes de tocar los valores de ronda o bajar `path_cost_rounds_max`? Disparador: primera historia de `logistics.trips` (criterio 6).
+
+## Preguntas resueltas
+Asumidas por el usuario al aprobar (2026-12-07). La primera opción de cada una es la elegida.
+1. `[asumida por el usuario al aprobar (2026-12-07) — llegada escrita por colonos/transporte]` **«En el sitio» (D1).** (a) trabajo lee la llegada; (b) prueba espacial por colono y paso.
+2. `[asumida por el usuario al aprobar (2026-12-07) — campo si existe; si no, cota inferior y pocas peticiones]` **Porteador para un viaje (D2).** (a) lectura del campo, o cota inferior y peticiones de coste; (b) distancia en línea recta (cambia logística, regla 7); (c) un campo por origen (no cabe).
+3. `[asumida por el usuario al aprobar (2026-12-07) — rondas de 4 y como mucho 3 rondas, valores provisionales en `data/`; revisados con SP-6b y mantenidos]` **Ritmo y caducidad de la selección por cota (D3).** (a) rondas de tamaño fijo con caducidad (tolerancia declarada y nota en logística, regla 7); (b) rondas sin caducidad (exacto, sin cota de espera); (c) de uno en uno. Las peticiones de logística no se reducen por cambio de diseño (R1, 2026-12-07).
+4. `[asumida por el usuario al aprobar (2026-12-07) — no se reinicia]` **Cambio de la rejilla a mitad de una comparación (D3).** (a) las respuestas valen tal cual y se recomprueba la zona; (b) reiniciar con cualquier cambio; (c) reiniciar solo si algún paso dejó de poder darse.
+5. `[asumida por el usuario al aprobar (2026-12-07) — sin estructura propia]` **Reparto de TR-nec-003 (D5).** (a) índice de existencias, elección por (coste, id), reserva por comando y reelección al paso siguiente; campo solo en las fuentes `shared_destination`; (b) reservas de necesidades en lote (cambia la regla 12; contra U1); (c) todas las fuentes `shared_destination` (5 MB por campo).
 
 ## Recomendación
 Aprobar junto con ADR-0015 y ADR-0014 (SP-6b hecho), con los valores de ronda mantenidos y la espera de una demanda como criterio de la primera historia de `logistics.trips` (pregunta 6). Las preguntas 3 y 4 son las que cambian el resultado de la partida.
@@ -298,7 +302,7 @@ Aprobar junto con ADR-0015 y ADR-0014 (SP-6b hecho), con los valores de ronda ma
 - **2026-12-06, U1 y U3:** reservas entre sistemas por comando; reparto provisional 2 + 1 + 1 ms.
 - **2026-12-07, R1:** las peticiones de coste de logística no se tocan (las salidas al pico son de ADR-0014).
 - **2026-12-07, R3 y R9:** equipo de referencia provisional, el portátil; índices ≤ 5 ms en el cambio de turno y la frontera de franja.
-- Pendiente (ronda 11): el reparto definitivo de los 4 ms.
-- **Aprobación del ADR:** pendiente; solo la da el usuario.
+- **2026-12-07, R11 y R12:** reparto 3 + 0,5 + 0,5 provisional; mediana del exceso de ruta ≤ 5 %.
+- **2026-12-07: aprobado** («Aprobar los seis»), asumiendo las recomendadas aplicadas.
 
 ## Notas posteriores
