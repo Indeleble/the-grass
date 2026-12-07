@@ -104,6 +104,9 @@ public class StrokeFittingTests
         var sides = fit.Stroke.Primitives.ToArray().Select(primitive => Math.Sign(primitive.SagittaMm)).ToList();
         Assert.Contains(1, sides);
         Assert.Contains(-1, sides);
+
+        // Its tightest turn has a radius of almost 13 m: there is no kink to round anywhere.
+        Assert.All(Adjusted(fit), Assert.False);
         AssertBuildableAndTangent(fit);
     }
 
