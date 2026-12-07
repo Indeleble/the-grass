@@ -86,6 +86,8 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | `prob_mujer`, `pesos_orientacion` | `female_probability`, `orientation_weights` |
 | listas de nombres (mujer, hombre, neutra) | `female_names`, `male_names`, `neutral_names` |
 | fertilidad por edad (mujer, hombre) | `female_fertility_by_age`, `male_fertility_by_age` |
+| trazo / ancla / flecha (de un arco) / tramo | `stroke` / `anchor` / `sagitta` / `segment` |
+| predicados exactos / ángulo entero / localización de un punto | `Predicates` / `IntegerAngle` / `PointLocation` |
 
 ## Términos de ciclo de vida (historias 001 a 003, 2026-12-06)
 Nombres derivados con la convención de ADR-0026 al implementar los datos y la definición de `colonos/ciclo-de-vida`.
