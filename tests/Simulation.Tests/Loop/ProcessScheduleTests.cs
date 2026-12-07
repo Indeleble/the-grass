@@ -17,6 +17,14 @@ namespace TheGrass.Simulation.Tests.Loop;
 
 public class ProcessScheduleTests
 {
+    // ADR-0014 D3: the processes that route, so the grid and the fields are fresh before them.
+    private static readonly string[] RouteReaders =
+        ["logistics.posts", "worksites.posts", "work.assign", "needs.step", "settler_transport.step"];
+
+    // ADR-0015 D2: the processes that read the indexes of another system.
+    private static readonly string[] IndexReaders =
+        ["logistics.posts", "worksites.posts", "work.assign", "needs.step", "logistics.trips"];
+
     // CA-B005-1 (CA-23g a): the rescue id sorts before the other two, so only its anchor can put it last.
     [Fact]
     public void Build_WaterRiverAndAnchoredRescueRegisteredInReverse_RunsInDeclaredOrder()
@@ -79,19 +87,24 @@ public class ProcessScheduleTests
         }
     }
 
-    // CA-B005-2: fake descriptors with the starting edges of ADR-0002 D4, against a golden list.
+    // CA-B005-2 and CA-B028-1: fake descriptors with the edges of ADR-0002 D4 and its later notes,
+    // against a golden list.
     [Fact]
     public void Build_FakeProcessesWithTheEdgesOfTheDesign_MatchTheGoldenListInAnyRegistrationOrder()
     {
         string[] perStep =
         [
-            "logistics.posts",
             "water.inputs",
             "water.step",
             "water.publish",
             "buildings.waterlogged",
             "buildings.publish",
+            "resources.indexes",
             "roads.underwater",
+            "roads.route_grid",
+            "settler_transport.invalidate",
+            "storage.indexes",
+            "logistics.posts",
             "worksites.posts",
             "zones.allocation",
             "work.assign",
@@ -129,6 +142,24 @@ public class ProcessScheduleTests
             Assert.Equal(daily, Ids(schedule.InPhase(StepPhase.Daily)));
             Assert.Equal(["alerts.resolve"], Ids(schedule.InPhase(StepPhase.Alerts)));
         }
+    }
+
+    // CA-B028-2: the relations that must hold even if the golden list is rewritten.
+    [Fact]
+    public void Build_RouteAndIndexProcessesOfTheDesign_RunBeforeAssignmentAndNeeds()
+    {
+        var order = IdsIn(StepPhase.PerStep, DesignProcesses());
+
+        AssertRunsBefore(order, "roads.route_grid", "settler_transport.invalidate");
+        string[] refreshes =
+            ["roads.route_grid", "settler_transport.invalidate", "storage.indexes", "resources.indexes"];
+        foreach (var refresh in refreshes)
+        {
+            AssertRunsBefore(order, refresh, "work.assign");
+            AssertRunsBefore(order, refresh, "needs.step");
+        }
+
+        Assert.Equal("roads.rescue", order[^1]);
     }
 
     [Fact]
@@ -404,6 +435,10 @@ public class ProcessScheduleTests
         PerStep("buildings.waterlogged", after: ["water.publish"]),
         PerStep("buildings.publish", after: ["buildings.waterlogged"], before: ["needs.step"]),
         PerStep("roads.underwater", after: ["water.publish"]),
+        PerStep("roads.route_grid", after: ["water.publish", "roads.underwater"], before: RouteReaders),
+        PerStep("settler_transport.invalidate", after: ["roads.route_grid"], before: RouteReaders),
+        PerStep("storage.indexes", after: ["water.publish", "buildings.publish"], before: IndexReaders),
+        PerStep("resources.indexes", after: ["water.publish", "buildings.publish"], before: IndexReaders),
         PerStep("worksites.posts", after: ["water.publish", "roads.underwater"], before: ["work.assign"]),
         PerStep("logistics.posts", before: ["work.assign"]),
         PerStep("zones.allocation", before: ["work.assign"]),
@@ -440,6 +475,16 @@ public class ProcessScheduleTests
         {
             yield return processes.Skip(shift).Concat(processes.Take(shift)).ToArray();
         }
+    }
+
+    // Presence is checked first: a missing id has index -1 and would pass as "earlier".
+    private static void AssertRunsBefore(string[] order, string earlier, string later)
+    {
+        Assert.Contains(earlier, order);
+        Assert.Contains(later, order);
+        Assert.True(
+            Array.IndexOf(order, earlier) < Array.IndexOf(order, later),
+            $"{earlier} must run before {later}.");
     }
 
     private static string[] Ids(IEnumerable<ProcessDescriptor> processes) =>
