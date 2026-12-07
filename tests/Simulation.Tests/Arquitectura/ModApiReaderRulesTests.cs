@@ -54,6 +54,7 @@ public class ModApiReaderRulesTests
     [InlineData(typeof(ISimulationTypeFixtureReader), "Emitter")]
     [InlineData(typeof(IFloatingPointFixtureReader), "Level")]
     [InlineData(typeof(IClassFixtureReader), "Find")]
+    [InlineData(typeof(IGenericFixtureReader), "Find")]
     [InlineData(typeof(ILeakyValueFixtureReader), "Find")]
     [InlineData(typeof(IOutArrayFixtureReader), "TryGet")]
     [InlineData(typeof(IRefReturnFixtureReader), "Day")]

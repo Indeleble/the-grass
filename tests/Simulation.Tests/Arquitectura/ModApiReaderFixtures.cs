@@ -132,6 +132,12 @@ public interface IEventFixtureReader
     event EventHandler Changed;
 }
 
+public interface IGenericFixtureReader
+{
+    T Find<T>(long id)
+        where T : struct;
+}
+
 public interface IMutableBaseFixture
 {
     long Day { get; set; }
