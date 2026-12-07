@@ -514,7 +514,7 @@ Mientras se use greybox, esto describe qué debe leerse, no el arte final.
 Resuelto por **ADR-0022** (aprobado el 2026-12-03): dónde viven los avisos (reparto entre simulación y presentación; Interacción con otros sistemas), la identidad y el identificador, F2, el registro de vivos, el registro de inundaciones (etiqueta por sitio en trozos y unión-búsqueda de inundaciones), el orden total de emisión, el formato de guardado (regla 20) y el contrato de los mods.
 
 Sigue pendiente:
-- **Islas e inundaciones:** la vecindad de sitios y la etiqueta de zona por sitio las da ADR-0014 (sin escribir); ADR-0022 D4 y D5 no se implementan antes.
+- **Islas e inundaciones:** la vecindad de sitios y la etiqueta de zona por sitio las da ADR-0014, aprobado (2026-12-07); ADR-0022 D4 y D5 no se implementan antes.
 - **Coste del registro de inundaciones:** se mide en la primera historia de `inundacion` con la tormenta de diseño (ADR-0022, criterio de validación 6).
 - **Registro de tramos cortados avisados** con su marca «avisado aislando»: es de caminos (su regla 16), que lo guarda; avisos solo lo lee.
 - **Mods:** la forma de la superficie de `TheGrass.ModApi` para declarar y emitir, y las causas de `fallo_de_mod`, las fija ADR-0021 (aprobado el 2026-12-03; D7 y D8). La validación de un tipo crítico (regla 2) ya está decidida.

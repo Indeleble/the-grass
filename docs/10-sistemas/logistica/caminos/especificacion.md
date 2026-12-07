@@ -614,7 +614,7 @@ Valores propuestos; se revisan con las especificaciones de colonos y transporte.
   - cómo se pinta;
   - piedras de los bordes, deterministas con semilla.
 - **Determinismo:** orden de aplicación de comandos, y `exp` de Tobler igual en todos los equipos (por ejemplo, tabla por pendiente).
-- **Huella de isla y etiqueta de zona** (ADR-0022 D4 y D5): cómo se publica la etiqueta de zona por sitio de forma barata y cómo se define la vecindad entre sitios que avisos usa también para las inundaciones. Las fija ADR-0014 (por escribir); D4 y D5 de ADR-0022 no se implementan antes.
+- **Huella de isla y etiqueta de zona** (ADR-0022 D4 y D5): cómo se publica la etiqueta de zona por sitio de forma barata y cómo se define la vecindad entre sitios que avisos usa también para las inundaciones. Las fija ADR-0014, aprobado (2026-12-07); D4 y D5 de ADR-0022 no se implementan antes.
 - **Guardado** de la red, el uso, el barro, el estado de agua de cada sitio, la espera bajo agua de cada obra de camino (por su histéresis), los estados, los avisos ya dados (islas, destinos, Cortado por estación y los sitios de las islas del agua avisadas en la estación) y los colonos que están cruzando un paso cortado.
 
 ## Preguntas abiertas
