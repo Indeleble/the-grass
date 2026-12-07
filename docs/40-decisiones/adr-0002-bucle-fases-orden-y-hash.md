@@ -443,3 +443,11 @@ Aprobar. Las decisiones están confirmadas; solo P8 y P11 siguen abiertas como c
   | `roads.route_grid` | caminos | `water.publish`, `roads.underwater` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `settler_transport.step` |
   | `settler_transport.invalidate` | colonos/transporte | `roads.route_grid` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `settler_transport.step` |
 - **2026-12-07 (admin; sin cambiar el texto anterior).** ADR-0014 está **aprobado** (2026-12-07): las dos filas de la nota anterior entran en la lista dorada de D4.
+- **2026-12-07 (admin; ADR-0015 D2, aprobado el 2026-12-07; sin cambiar el texto anterior).** Otros dos procesos nuevos de la lista dorada de D4, los dos en la fase 2, que refrescan los índices por clave que lee otro sistema:
+
+  | Proceso | Dueño | Después de | Antes de |
+  |---|---|---|---|
+  | `storage.indexes` | almacenamiento | `water.publish`, `buildings.publish` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `logistics.trips` |
+  | `resources.indexes` | recursos | `water.publish`, `buildings.publish` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `logistics.trips` |
+
+  Entre ellos no hay arista: los ordena el desempate ordinal del identificador (D4). ADR-0028 no añade procesos (D6).
