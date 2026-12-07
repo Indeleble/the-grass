@@ -451,3 +451,9 @@ Aprobar. Las decisiones están confirmadas; solo P8 y P11 siguen abiertas como c
   | `resources.indexes` | recursos | `water.publish`, `buildings.publish` | `logistics.posts`, `worksites.posts`, `work.assign`, `needs.step`, `logistics.trips` |
 
   Entre ellos no hay arista: los ordena el desempate ordinal del identificador (D4). ADR-0028 no añade procesos (D6).
+- **2026-12-07 (admin; `revision-arquitectura-2026-12-07.md`, M1, M4 y H9, y decisión del usuario R20; no cambia ninguna decisión ni texto anterior).**
+  - **Lista dorada:** con las cuatro filas de las notas anteriores, la revisión cuenta **35 procesos** (antes 31).
+  - **Espera a un campo (ADR-0014 D8 y D11):** si un campo no ha terminado en su paso fijo, la simulación espera; es tiempo real perdido, no pasos, y no cuenta en el p99. Los campos se construyen en **hilos de fondo que trabajan entre pasos**, sobre una copia inmutable: un patrón de hilos que D6 no describía. Su número es configuración del anfitrión (D6; nota de ADR-0014).
+  - **Cierre del día con barro:** el peor caso es **69 ms** (2–4 + 14–65), no 65.
+  - **CPU mínima provisional (R20; P9):** 6 núcleos / 12 hilos de hace unos 4 años (nivel Ryzen 5 3600 / i5-10400). Sin medir nada en ella.
+  - **Sin cerrar en la suma del paso (H9):** las copias de ventana en un paso normal (23–28 ms tras un camino) no tienen tope; los mods tienen en la práctica ≈ 0,1 ms del «resto y mods» (el resto midió 0,4 en SP-2, y ADR-0021 admite hasta ≈ 3,5 ms por llamada en el peor caso); `routes_max_per_step` no tiene valor; y con la salida desfasada de R1 los **pasos de frontera están por redefinir** (el turno es una ventana de pasos). `[PREGUNTA: parte de los mods dentro de los 4 ms y qué pasos de la ventana son de frontera]` Disparador común: la medida del criterio 4 de ADR-0014.

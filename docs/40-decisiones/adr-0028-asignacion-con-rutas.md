@@ -306,3 +306,7 @@ Aprobar junto con ADR-0015 y ADR-0014 (SP-6b hecho), con los valores de ronda ma
 - **2026-12-07: aprobado** («Aprobar los seis»), asumiendo las recomendadas aplicadas.
 
 ## Notas posteriores
+- **2026-12-07 (admin; `revision-arquitectura-2026-12-07.md`, H3, H8 y M6, y decisión del usuario R19; no cambia ninguna decisión D# ni el texto anterior).**
+  1. **H8 y R19 — «en el sitio» (D1).** La revisión señala dos casos que D1 no cubre (puestos de acarreo, donde `colonos/trabajo` dice «tener un viaje en curso», y desplazamientos dentro del propio puesto). **Decidido por el usuario: se deja para la historia de asignación; D1 queda como está.**
+  2. **H3 — orden de la cola (D4).** «Detrás de ellas a igual paso de entrada» lo garantiza la clase de petición que añade la nota del 2026-12-07 de ADR-0014 (ruta = 0, coste = 1), también cuando el solicitante es un colono.
+  3. **Preguntas abiertas que faltaban (M6):** `[PREGUNTA]` los valores de ronda de necesidades (D5) no tienen identificador, y `path_cost_requests_per_step_max` (D3) no tiene valor. Disparador: la primera historia de `needs.step` que elija fuente y la primera de `logistics.trips`.

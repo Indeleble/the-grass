@@ -450,3 +450,8 @@ Decidido el 2026-12-07 (ronda 11, `production/informes/decisiones-2026-12-07.md`
 - **R4:** `instance_block_size_m` = 128 (D1, P2); CPU del motor 0,3 ms.
 
 ## Notas posteriores
+- **2026-12-07 (admin; `revision-arquitectura-2026-12-07.md`, H2, H5, M3 y M6; no cambia ninguna decisión D# ni el texto anterior).**
+  1. **H2 — herbácea (D2).** D2 la sube «como un canal más de la pintura del terreno (ADR-0017 D3)», pero D3 de aquel ADR no tiene ese canal ni presupuesto, y la herbácea **no está cuantizada** (el tamaño de las plantas sí), así que cambia a diario en todo el mapa: ≈ 8 s de cola a 4 km y ≈ 32 s a 8 km, que a 50x no se vacía nunca. La cuantización y la vía quedan por fijar en la primera historia de terreno (nota de la misma fecha en ADR-0017).
+  2. **H5 — criterio 1.** «SP-8 con greybox: 0,22–0,36 ms; cumple» son **medianas** con bloques de 128 m; el criterio pide p99 y la ficha solo da p99 para bloques de 64 m. Se lee «medido en mediana; el p99 con 128 m se mide en la primera historia de vegetación».
+  3. **M3 — texto residual.** Donde este ADR dice que algo no se implementa o no se resuelve hasta que se apruebe ADR-0014: ADR-0014 está aprobado desde el 2026-12-07. Lo que falta del contorno de islas es implementarlo.
+  4. **Preguntas abiertas que faltaban (M6):** `[PREGUNTA]` carpeta de `data/` del catálogo de aspectos (D9). Disparador: la primera historia que lo cree (carpeta nueva: se pregunta al usuario).
