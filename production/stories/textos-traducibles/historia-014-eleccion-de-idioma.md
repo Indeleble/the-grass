@@ -1,13 +1,13 @@
 # Historia 014: Elección de idioma: defecto, guardado ausente y Restablecer
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-014-eleccion-de-idioma
-> **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Rama**: sesion/dev-textos-014
+> **Versión del manifiesto**: 2026-12-06d
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 2, 3 y 15; casos límite 14 y 15
@@ -55,7 +55,11 @@ N/A — implementar contra los criterios de aceptación. Fronteras: `es_MX`, `es
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~LanguageCodeTests|FullyQualifiedName~LanguageChooserTests"`, solo con firmas:
+- `LanguageCodeTests.Code_IsNormalisedToBcp47`: `System.NotImplementedException` en `LanguageCode..ctor`.
+- `LanguageCodeTests.InvalidCode_Throws`: `Expected: typeof(System.ArgumentException) · Actual: typeof(System.NotImplementedException)`.
+- `LanguageChooserTests.*`: `System.NotImplementedException` en `LanguageChooser..ctor`.
+- Resumen: `Con error: 54, Superado: 0, Total: 54`.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
