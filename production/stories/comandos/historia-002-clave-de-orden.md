@@ -1,7 +1,7 @@
 # Historia 002: `CommandKey`: el orden total de aplicación
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -60,11 +60,11 @@ EmitterTableTests.Create_EmptyModId_Fails: Expected System.ArgumentException, Ac
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation 3217 de 3217 y Presentation 491 de 491; `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios.
 
 **Decisiones propias** (2026-12-07, sesión sin usuario):
-- [PREGUNTA: aplicada la recomendada — `EmitterTable` se construye de una vez con las dos listas de ID, inmutable, con `OfSystem` y `OfMod`; no hay alta y cierre.]
-- [PREGUNTA: aplicada la recomendada — un mismo ID puede ser de un sistema y de un mod (dos espacios, notas de implementación); repetido dentro de uno es `InvalidOperationException`.]
-- [PREGUNTA: aplicada la recomendada — preguntar por un ID que no está en la tabla es `KeyNotFoundException`, como en `CommandTypeRegistry`.]
-- [PREGUNTA: aplicada la recomendada — solo se rechaza el ID nulo o vacío; la forma del ID la valida quien lo declara.]
-- `CommandKey` define `<`, `<=`, `>` y `>=` porque el analizador CA1036 lo exige.
+- Decidido (2026-12-07): `EmitterTable` se construye de una vez con las dos listas de ID, inmutable, con `OfSystem` y `OfMod`; no hay alta y cierre.
+- Decidido (2026-12-07): un mismo ID puede ser de un sistema y de un mod (dos espacios, notas de implementación); repetido dentro de uno es `InvalidOperationException`.
+- Decidido (2026-12-07): preguntar por un ID que no está en la tabla es `KeyNotFoundException`, como en `CommandTypeRegistry`.
+- Decidido (2026-12-07): solo se rechaza el ID nulo o vacío; la forma del ID la valida quien lo declara.
+- Decidido (2026-12-07): `CommandKey` define `<`, `<=`, `>` y `>=` porque el analizador CA1036 lo exige.
 
 **Desviaciones**:
 - /soak-test aplazado: SimCli no existe (decisión del usuario, 2026-12-04).
@@ -82,7 +82,18 @@ Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CommandK
 - Desbloquea: historia 003 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia nada visible)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-07 · **Criterios**: 4 de 4 (CA-15e solo en el orden de la clave, TD-159) · **Desviaciones**: /soak-test aplazado porque no existe SimCli (decisión del usuario) · **Evidencias**: `CommandKeyTests` y `EmitterTableTests`; Simulation 3217 de 3217 y Presentation 491 de 491
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (1 → TD-158, 2 → TD-159, 3 descartada) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- `EmitterTable` inmutable, construida de una vez, con `OfSystem` y `OfMod` (`EmitterTable.cs`) · se queda, 2026-12-07
+- Un mismo ID puede ser de un sistema y de un mod; repetido dentro de un grupo, `InvalidOperationException` (`EmitterTable.cs`) · se queda, 2026-12-07
+- Pedir un ID que no está lanza `KeyNotFoundException` (`EmitterTable.cs`) · se queda, 2026-12-07
+- Solo se rechaza un ID nulo o vacío (`EmitterTable.cs`) · se queda, 2026-12-07
+- `CommandKey` define `<`, `<=`, `>` y `>=` por CA1036 (`CommandKey.cs`) · se queda, 2026-12-07
