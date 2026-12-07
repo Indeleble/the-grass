@@ -1,0 +1,4 @@
+# Proper nouns that keep their capital inside a label or a button. One word per line, as written.
+English
+Español
+Spanish

@@ -1,0 +1,26 @@
+# Words about sexual orientation, in English and Spanish: no key or text may use them (CA-16).
+# One word per line; only whole words match, and '.' and '_' separate words inside a key.
+asexual
+asexuales
+bisexual
+bisexuales
+bisexuals
+gay
+gays
+heterosexual
+heterosexuales
+heterosexuals
+homosexual
+homosexuales
+homosexuals
+lesbian
+lesbiana
+lesbianas
+lesbians
+orientacion
+orientaciones
+orientación
+orientation
+orientations
+sexualidad
+sexuality

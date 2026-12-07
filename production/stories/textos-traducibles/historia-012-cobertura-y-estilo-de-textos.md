@@ -1,13 +1,13 @@
 # Historia 012: Cobertura de `es`, ortografía y claves sin orientación
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (pruebas de datos)
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/textos-traducibles-012-cobertura-y-estilo-de-textos
-> **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Rama**: sesion/dev-textos-012
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-07
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 1, 4, 5 y 7
@@ -51,7 +51,10 @@ N/A — implementar contra los criterios de aceptación. Fronteras: clave con `m
 ## Evidencias
 **Tipo**: Datos · **Exigido**:
 - Datos: test de `tests/` que carga los archivos reales de `data/locale/` y falla si falta algo.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): historia de solo tests: los comprobadores viven en los propios archivos de test, así que el rojo son los tests contra sus firmas vacías.
+- `dotnet test tests/Presentation.Tests/Presentation.Tests.csproj --filter "FullyQualifiedName~LocaleCoverageTests|FullyQualifiedName~LocaleStyleTests"`
+- `Con error! - Con error: 49, Superado: 0, Total: 49`
+- p. ej. `Ca24_SpanishHasEveryEnglishKeyAndEveryGender`: `System.NotImplementedException` en `LocaleData.Base()`; `Ca28_OnlyWholeAmericanWordsMatch`: `System.NotImplementedException` en `LocaleStyle.AmericanSpellings`.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
