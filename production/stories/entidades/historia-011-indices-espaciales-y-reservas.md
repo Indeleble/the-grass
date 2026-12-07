@@ -24,12 +24,12 @@
 - Límite: 0 bytes gestionados por paso en régimen estable.
 
 ## Criterios de aceptación
-- [ ] CA-E011-1: GIVEN un índice por trozo WHEN recibe secuencias aleatorias (semilla fija) de altas, bajas y cambios de trozo THEN `InChunk` devuelve en cada trozo los mismos ids, en orden ascendente, que un índice construido desde cero, y `CountIn` coincide. Dar de alta un id que ya está, o quitar o mover uno que no está en ese trozo, lanza `InvalidOperationException`; un trozo fuera del rango, `ArgumentOutOfRangeException`.
-- [ ] CA-E011-2: GIVEN candidatos al azar, con empates de distancia y con filtro WHEN se busca el más cercano por anillos THEN el ganador es el de la búsqueda exhaustiva (mínimo de distancia² en mm² y, en empate, menor id), también cuando está en un anillo posterior al del primer candidato hallado; sin candidatos que pasen el filtro devuelve `false` y `default`.
-- [ ] CA-E011-3: GIVEN un índice por clave WHEN se marcan ids (alta, cambio de clave o baja) y se refresca THEN `Keys` queda ordenado e igual al construido desde cero; solo se pide la clave de los ids marcados, en orden de id; un refresco sin marcas no llama a la fuente.
-- [ ] CA-E011-4: GIVEN la memoria de trabajo ya dimensionada WHEN se repiten 1.000 ciclos de `Reset`, `Rent`, búsqueda y refresco THEN el hilo no reserva memoria gestionada; `Rent` de una longitud negativa lanza `ArgumentOutOfRangeException` y `Rent(0)` devuelve un span vacío.
-- [ ] Determinismo: el resultado no depende del orden en que se dieron de alta o se marcaron los ids.
-- [ ] Rendimiento: se anota el coste de la búsqueda y del refresco; el presupuesto conjunto (0,5 ms p99) se mide cuando existan sus consumidores.
+- [x] CA-E011-1: GIVEN un índice por trozo WHEN recibe secuencias aleatorias (semilla fija) de altas, bajas y cambios de trozo THEN `InChunk` devuelve en cada trozo los mismos ids, en orden ascendente, que un índice construido desde cero, y `CountIn` coincide. Dar de alta un id que ya está, o quitar o mover uno que no está en ese trozo, lanza `InvalidOperationException`; un trozo fuera del rango, `ArgumentOutOfRangeException`.
+- [x] CA-E011-2: GIVEN candidatos al azar, con empates de distancia y con filtro WHEN se busca el más cercano por anillos THEN el ganador es el de la búsqueda exhaustiva (mínimo de distancia² en mm² y, en empate, menor id), también cuando está en un anillo posterior al del primer candidato hallado; sin candidatos que pasen el filtro devuelve `false` y `default`.
+- [x] CA-E011-3: GIVEN un índice por clave WHEN se marcan ids (alta, cambio de clave o baja) y se refresca THEN `Keys` queda ordenado e igual al construido desde cero; solo se pide la clave de los ids marcados, en orden de id; un refresco sin marcas no llama a la fuente.
+- [x] CA-E011-4: GIVEN la memoria de trabajo ya dimensionada WHEN se repiten 1.000 ciclos de `Reset`, `Rent`, búsqueda y refresco THEN el hilo no reserva memoria gestionada; `Rent` de una longitud negativa lanza `ArgumentOutOfRangeException` y `Rent(0)` devuelve un span vacío.
+- [x] Determinismo: el resultado no depende del orden en que se dieron de alta o se marcaron los ids.
+- [x] Rendimiento: se anota el coste de la búsqueda y del refresco; el presupuesto conjunto (0,5 ms p99) se mide cuando existan sus consumidores.
 
 ## Notas de implementación
 - Nombres de partida, de «Interfaces» de ADR-0015: `ChunkIndex<TId>`, `NearestSearch` con `ICandidateFilter<TId>`, `KeyedIndex<TKey, TId>` con `IKeySource<TKey, TId>`, `StepScratch<T>`.
@@ -52,6 +52,10 @@
 - src/Simulation/Indexing/StepScratch.cs
 - tests/Simulation.Tests/Indexing/ChunkIndexTests.cs
 - tests/Simulation.Tests/Indexing/KeyedIndexTests.cs
+- tests/Simulation.Tests/Indexing/NearestSearchTests.cs
+- tests/Simulation.Tests/Indexing/StepScratchTests.cs
+- tests/Simulation.Tests/Indexing/IndexingFakes.cs
+- tests/Simulation.Tests/Indexing/IndexingPerformanceTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -68,7 +72,46 @@ Con error TheGrass.Simulation.Tests.Indexing.ChunkIndexTests.Constructor_NonPosi
    Expected: typeof(System.ArgumentOutOfRangeException) · Actual: typeof(System.NotImplementedException)
 Con error! - Con error: 41, Superado: 0, Omitido: 0, Total: 41
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`: Simulation 2953 pasan, Presentation 442 pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK.
+- CA-E011-1: `ChunkIndexTests` · CA-E011-2: `NearestSearchTests` · CA-E011-3: `KeyedIndexTests` · CA-E011-4: `StepScratchTests` · Determinismo: los tres primeros comparan con órdenes barajados.
+
+**Coste** (`IndexingPerformanceTests`, explícito; Release, `DOTNET_TieredCompilation=0`, portátil; mapa de 4 km, 15.625 trozos):
+
+| Búsqueda | mediana | p99 |
+|---|---|---|
+| 100 entidades, todas elegibles | 0,8 µs | 3,7 µs |
+| 10⁵ entidades, todas elegibles | 0,9 µs | 1,7 µs |
+| 10⁵ entidades, 1 de cada 100 elegible | 2,8 µs | 13,7 µs |
+| 10⁵ entidades, ninguna elegible | 1,38 ms | 2,20 ms |
+
+| Refresco (entradas / marcas) | mediana | p99 | antes del refactor (p99) |
+|---|---|---|---|
+| 300 / 10 | 1,7 µs | 2,1 µs | 2,6 µs |
+| 3.000 / 10 | 8,6 µs | 11,3 µs | 78 µs |
+| 3.000 / 1.000 | 140 µs | 188 µs | 5,1 ms |
+| 10⁵ / 100 | 288 µs | 463 µs | 20 ms |
+
+**Soak**: aplazado, no existe SimCli (decisión del usuario, 2026-12-04). Nada de lo nuevo es estado ni tiene consumidor todavía.
+
+## Desviaciones
+- `NearestSearch` recibe el origen en `Mm2`, no en el `CellPoint` de «Interfaces» de ADR-0015 (no existe; los nombres del ADR son provisionales).
+- `ChunkIndex`, `NearestSearch` y `KeyedIndex` piden además `IEquatable<TId>`, para consultar `HashSet` y `Dictionary` sin reservar memoria.
+- La sesión reclamó además este archivo de historia: no estaba en los reclamos y el hook impedía actualizarlo.
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada: «dar de alta un id que ya está» (CA-E011-1) es en cualquier trozo, no solo en el mismo]` (`ChunkIndex.Add`).
+- `[PREGUNTA: aplicada la recomendada: el «constructor desde cero» es la API pública (índice nuevo y Add o MarkDirty de todo), sin fábrica aparte]`.
+- `[PREGUNTA: aplicada la recomendada: Rent devuelve el span puesto a cero]` (`StepScratch.Rent`).
+- Mover un id a su propio trozo no hace nada, pero exige que esté en él.
+- Los trozos se numeran por filas (`z × ChunksX + x`, ADR-0008 D1); un origen fuera del mapa vale.
+- El refresco fusiona los cambios en una lista de reserva y las intercambia (dos copias de las claves en memoria).
+
+## Revisión de código
+Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/Indexing/*`, `tests/Simulation.Tests/Indexing/*`
+Hecha por la misma sesión que implementó, sin contexto limpio ni subagentes (lo pedía el encargo). Comprobaciones OK · ADR conforme (dos desviaciones menores, arriba) · arquitectura limpia · TDD OK · Godot N/A · testable.
+1. Una búsqueda sin ningún candidato elegible recorre todo el mapa (1,4 a 2,2 ms con 10⁵ entidades) — Consecuencia: un consumidor que la repita por colono rompe los 0,5 ms p99 — Propuesta: deuda (disparador: primer consumidor de `NearestSearch`, que trae los contadores por trozo y la pista de anillo vacío de ADR-0015 D1).
+2. Los ids de tabla (`SettlerId`) no implementan `IComparable<TId>`, que los índices piden — Consecuencia: el primer consumidor tiene que añadirlo a su id (no compila sin él) — Propuesta: deuda (disparador: primer consumidor; decidir entonces si lo exige `IEntityId`).
+3. `KeyedIndex.Refresh` perdería una marca hecha desde dentro de `IKeySource.TryGetKey` — Consecuencia: ninguna con fuentes que solo leen; una que marque dejaría el índice atrasado sin error — Propuesta: descartar, salvo que aparezca una fuente que escriba.
 
 ## Dependencias
 - Depende de: production/stories/entidades/historia-006-indices-derivados.md (Hecha)
