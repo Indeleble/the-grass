@@ -1,4 +1,4 @@
-// SPIKE — NO PARA PRODUCCIÓN / Pregunta: SP-6c ¿cabe el campo local de la casa (ADR-0014 D8, R1) en el reparto 3+0,5+0,5, el retraso de 270 pasos, el cambio diario de 25 ms y 256 MB? / Fecha: 2026-12-07 (copiado de SP-6b, 2026-12-06)
+// SPIKE — NO PARA PRODUCCIÓN / Pregunta: SP-6d ¿cabe en el presupuesto de rutas el ocio elegido cerca de donde está el colono (R25), sin campos de casa? / Fecha: 2026-12-07 (copiado de SP-6c y SP-6b)
 // One synthetic day with the rules of ADR-0014 (D3 lists, D5 connectivity, D7 cache emptied on any change, D8 queue with count and
 // nominal-work caps and three-phase batches in fixed blocks, D9 replans, D10 routes as state, D11 fields from window copies usable at a
 // fixed step, cost requests by command) plus the ADR-0015/0028 load. State (hash and save) is in St; everything else is derived.
@@ -8,7 +8,7 @@ using Gen;
 
 namespace Rutas;
 
-public struct QE { public int Enq; public byte Ord; public int Id, Label, Src, Dst; public byte Motive; public bool Dead; }
+public struct QE { public int Enq; public byte Ord; public int Id, Label, Src, Dst; public byte Motive; public bool Dead; public int Bound; }   // SP-6d: Bound = disc radius in cells (0 = none)
 public struct Resp { public byte Ord; public int Id, Label, Cost, GridStep; }
 
 public sealed class Demand
@@ -30,6 +30,8 @@ public sealed class St
     public List<Resp> Responses = new();              // written by settler_transport.step in this step
     public int[] ChooseSince = [], ChooseAsk0 = [], ChooseAsk1 = [], ChooseCost0 = [], ChooseCost1 = [];   // needs: choosing among 2 canteens
     public List<Demand> Demands = new(); public int NextDemand; public int[] PorterBusyUntil = [], PorterPos = [], ChooseSrc = [];
+    // SP-6d leisure (colonos/ocio rules 8-10 with R25): where the colonist is, next decision step (-1 none, -2 waiting for its route), legs, tries, last rejected
+    public int[] LeisPos = [], LeisNext = [], LeisLegs = [], LeisTries = [], LeisFail = [];
     public ulong Hash = 1469598103934665603UL;
 
     public St Clone()
@@ -44,6 +46,7 @@ public sealed class St
         s.ChooseCost0 = (int[])ChooseCost0.Clone(); s.ChooseCost1 = (int[])ChooseCost1.Clone();
         s.Demands = Demands.Select(d => d.Clone()).ToList(); s.PorterBusyUntil = (int[])PorterBusyUntil.Clone();
         s.PorterPos = (int[])PorterPos.Clone(); s.ChooseSrc = (int[])ChooseSrc.Clone();
+        s.LeisPos = (int[])LeisPos.Clone(); s.LeisNext = (int[])LeisNext.Clone(); s.LeisLegs = (int[])LeisLegs.Clone(); s.LeisTries = (int[])LeisTries.Clone(); s.LeisFail = (int[])LeisFail.Clone();
         return s;   // route vertex arrays are immutable once written, so they are shared
     }
 }
@@ -82,7 +85,8 @@ public sealed class FieldBuilder : IDisposable
 public struct StepM
 {
     public double Routes, Idx, Sheet, Wait, Copy, Phase1, Phase2, Conn, ConnEdge, Replan, Close, Leisure;
-    public int Batch, Work, Frontier, HousePend, SharedPend;   // Frontier bits: 1 daily, 2 shift, 4 band, 8 general flood
+    public int Batch, Work, Frontier, HousePend, SharedPend;   // Frontier bits: 1 daily, 2 shift window (R23), 4 band, 8 general flood, 16 leisure window (R23)
+    public int FrontierSp6c, Searches, LeisSearches, LeisDecisions;   // SP-6d: FrontierSp6c = the single-step definition of SP-6b/6c
 }
 
 public sealed class DayStats
@@ -96,11 +100,11 @@ public sealed class DayStats
     public double CloseMudMs, CloseEdgeMs; public int CloseMudCells; public int SheetReadings, GeneralFloods, MaxDirtySectors;
     public long CacheEntriesMax; public ulong Hash;
     public List<int> WaitsRoute = new();
-    // SP-6c: house-local fields and leisure legs
-    public int HPendDaily, HPendSheet, HPendRoad, HPendMaxPerChange;
-    public int LeisLegs, LeisHouse, LeisAway, LeisPending, LeisOutside, LeisDiscard, LeisQueueNoMode;
+    // SP-6c build latency of the shared fields
     public List<double> LatHouseMs = new(), LatSharedMs = new();
-    public long HouseFieldBytes, HouseFieldsUsableEnd;
+    // SP-6d: leisure chosen around the position (R25), bounded routes
+    public int LeisDecisions, LeisRequested, LeisOk, LeisRejected, LeisRetries, LeisBackRejected, LeisNoCandidate, LeisCandidatesSum, LeisFallbacks, LeisFieldHits, LeisCacheHits, LeisDups, LeisKilled;
+    public List<double> LeisSearchMs = new(), LeisLegM = new();
 }
 
 public sealed class Router2 : IDisposable
@@ -109,8 +113,11 @@ public sealed class Router2 : IDisposable
     readonly List<Req>[] day; readonly List<int> newRoad, bridges; readonly HashSet<int> pileDst = new();
     readonly Dictionary<long, int[]> cache = new();
     readonly FSlot[] slots; readonly FieldBuilder builder; readonly int radius;
-    readonly Dictionary<long, int> sharedIdx = new(); readonly int nShared; readonly int[] houseFrom, houseTo;   // looked up by key, never iterated
-    readonly int[] secStamp; readonly List<int>?[] secCells; readonly int[] leisStamp;
+    readonly Dictionary<long, int> sharedIdx = new(); readonly int nShared;   // looked up by key, never iterated
+    readonly int[] secStamp; readonly List<int>?[] secCells;
+    // SP-6d: walk points (colonos/ocio rule 11), one per 16x16 chunk (32 m = lado_celda_paseo_m = the chunk of ADR-0008/0015); -1 none
+    readonly int[] walkPt; readonly int chunkW; readonly ulong leisSeed = XxHash64.OfText("ocio-sp6d");
+    readonly List<QE> leisQ = new(); readonly List<(long key, int pt)> cand = new();
     readonly List<int> pathA = new(), pathB = new();
     readonly Searcher seq; readonly ConcurrentBag<Searcher> pool = new();
     readonly Assign15 a15; Xs idxRng;
@@ -121,7 +128,7 @@ public sealed class Router2 : IDisposable
     public Router2(Env env, List<Req>[] dayReqs, int threads, int fieldThreads, double paceMs, EdgeMode mode, St? state = null, Sectors? sec = null)
     {
         e = env; g = env.G; rp = env.Rp; day = dayReqs; this.threads = threads; this.paceMs = paceMs;
-        newRoad = env.NewRoad; bridges = env.Bridges; radius = rp.flow_field_radius_m / 2; int hr = rp.house_field_radius_m / 2;
+        newRoad = env.NewRoad; bridges = env.Bridges; radius = rp.flow_field_radius_m / 2;
         foreach (var l in day) foreach (var r in l) if (r.Motive == 3 && !env.C.Almacen.Contains(r.Dst) && !env.C.Work.Contains(r.Dst)) pileDst.Add(r.Dst);
         Sec = sec ?? new Sectors(g, 16, mode);
         seq = new Searcher(g);
@@ -136,16 +143,10 @@ public sealed class Router2 : IDisposable
         for (int i = 0; i < dests.Count; i++)
             for (int t = 0; t < 2; t++) { sharedIdx[((long)dests[i] << 1) | (t == 0 ? 1L : 0L)] = sl.Count; sl.Add(NewSlot(dests[i], t == 0, radius, false)); }
         nShared = sl.Count;
-        int nh = env.C.Home.Count; houseFrom = Enumerable.Repeat(-1, nh).ToArray(); houseTo = Enumerable.Repeat(-1, nh).ToArray();
-        if (rp.house_field_mode >= 1)
-            for (int h = 0; h < nh; h++)
-            {
-                houseFrom[h] = sl.Count; sl.Add(NewSlot(env.C.Home[h], false, hr, true));
-                if (rp.house_field_mode >= 2) { houseTo[h] = sl.Count; sl.Add(NewSlot(env.C.Home[h], true, hr, true)); }
-            }
         slots = sl.ToArray();
         D.FieldPendingSteps = new int[slots.Length]; D.FieldPendingFloodSteps = new int[slots.Length];
-        secStamp = Enumerable.Repeat(-1, Sec.NS).ToArray(); secCells = new List<int>?[Sec.NS]; leisStamp = Enumerable.Repeat(-1, rp.colonos).ToArray();
+        secStamp = Enumerable.Repeat(-1, Sec.NS).ToArray(); secCells = new List<int>?[Sec.NS];
+        chunkW = (g.W + 15) >> 4; walkPt = WalkPoints();
         builder = new FieldBuilder(fieldThreads);
         a15 = new Assign15(g, env.C, 15); idxRng = new Xs(77);
         int n = rp.colonos;
@@ -156,7 +157,29 @@ public sealed class Router2 : IDisposable
             ChooseSince = Enumerable.Repeat(-1, n).ToArray(), ChooseAsk0 = new int[n], ChooseAsk1 = new int[n], ChooseCost0 = new int[n], ChooseCost1 = new int[n],
             PorterBusyUntil = new int[n], DailyChangeStep = 0, ChooseSrc = new int[n],
             PorterPos = Enumerable.Range(0, n).Select(i => env.C.HomeOf(i)).ToArray(),
+            LeisPos = Enumerable.Repeat(-1, n).ToArray(), LeisNext = Enumerable.Repeat(-1, n).ToArray(), LeisLegs = new int[n], LeisTries = new int[n],
+            LeisFail = Enumerable.Repeat(-1, n).ToArray(),
         };
+    }
+
+    /// <summary>Walk point of each chunk: the dry, walkable cell outside buildings nearest the chunk centre (ties by index). Computed once (daily step, rule 11).</summary>
+    int[] WalkPoints()
+    {
+        var pts = new int[chunkW * chunkW];
+        for (int cy = 0; cy < chunkW; cy++)
+            for (int cx = 0; cx < chunkW; cx++)
+            {
+                int best = -1, bestD = int.MaxValue;
+                for (int y = cy * 16; y < Math.Min(g.W, cy * 16 + 16); y++)
+                    for (int x = cx * 16; x < Math.Min(g.W, cx * 16 + 16); x++)
+                    {
+                        int c = y * g.W + x; if (g.SlowDry[c] == 0 || g.WaterDepth[c] > 0 || g.Occ[c] == 1) continue;
+                        int dx = 2 * x - (2 * cx * 16 + 15), dy = 2 * y - (2 * cy * 16 + 15), d = dx * dx + dy * dy;
+                        if (d < bestD) { bestD = d; best = c; }   // row-major scan: the first at equal distance has the lower index
+                    }
+                pts[cy * chunkW + cx] = best;
+            }
+        return pts;
     }
 
     public void Dispose() => builder.Dispose();
@@ -277,8 +300,13 @@ public sealed class Router2 : IDisposable
             if (reading && dirtyCount >= rp.crecida_general_min_sectores) { m.Frontier |= 8; D.GeneralFloods++; }
         }
         if (k == S.DailyChangeStep) { m.Frontier |= 1; S.RouteGridStep = k; }
-        if (Array.IndexOf(rp.pasos_turno, k) >= 0) m.Frontier |= 2;
+        bool shiftStep = Array.IndexOf(rp.pasos_turno, k) >= 0;
         if (Array.IndexOf(rp.pasos_franja, k) >= 0) m.Frontier |= 4;
+        m.FrontierSp6c = m.Frontier | (shiftStep ? 2 : 0);
+        // SP-6d, R23: the whole stagger window of the shift and of leisure is a frontier
+        int ss = Math.Max(1, rp.shift_stagger_steps), ls = Math.Max(1, rp.leisure_stagger_steps);
+        foreach (int t in rp.pasos_turno) if (k >= t && k < t + ss) m.Frontier |= 2;
+        if (k >= rp.leisure_start_step && k < rp.leisure_start_step + ls) m.Frontier |= 16;
 
         // ---- settler_transport.invalidate: cache, fields to pending with a new copy, replans (D9), unreachable re-evaluation
         bool anyChange = changed != null && changed.Count > 0;
@@ -291,10 +319,8 @@ public sealed class Router2 : IDisposable
             {
                 if (!daily && !Touched(slots[i], k)) continue;
                 Pend(i, k, m);
-                if (slots[i].House) { m.HousePend++; if (daily) D.HPendDaily++; else if (reading) D.HPendSheet++; else D.HPendRoad++; }
-                else { m.SharedPend++; if (daily) D.FieldPendDaily++; else if (reading) D.FieldPendSheet++; else D.FieldPendRoad++; }
+                m.SharedPend++; if (daily) D.FieldPendDaily++; else if (reading) D.FieldPendSheet++; else D.FieldPendRoad++;
             }
-            D.HPendMaxPerChange = Math.Max(D.HPendMaxPerChange, m.HousePend);
             m.Copy = Stopwatch.GetElapsedTime(tcp).TotalMilliseconds;
         }
         if (lost.Count > 0)
@@ -320,7 +346,7 @@ public sealed class Router2 : IDisposable
         a15.FloodedBuildings();
         int marks = 0; foreach (var r in day[k]) if (r.Motive == 3) marks++;
         a15.RefreshIndexes(marks, ref idxRng);
-        if ((m.Frontier & 2) != 0) a15.Coverage(rp.colonos);
+        if (shiftStep) a15.Coverage(rp.colonos);
         if ((m.Frontier & 4) != 0) a15.Recount();
         NeedsStep(k);
         double idxA = Stopwatch.GetElapsedTime(ti).TotalMilliseconds;
@@ -329,10 +355,10 @@ public sealed class Router2 : IDisposable
         long ts2 = Stopwatch.GetTimestamp();
         S.Responses.Clear();
         double routesL = 0;
-        { long tle = Stopwatch.GetTimestamp(); LeisureStep(k); m.Leisure = Stopwatch.GetElapsedTime(tle).TotalMilliseconds; routesL = m.Leisure; }
+        { long tle = Stopwatch.GetTimestamp(); LeisureStep(k, ref m); m.Leisure = Stopwatch.GetElapsedTime(tle).TotalMilliseconds; routesL = m.Leisure; }
         long ts3 = Stopwatch.GetTimestamp();
-        arrivalQ.Clear(); arrivalQ.AddRange(S.NextCommands); S.NextCommands.Clear();
-        foreach (var r in day[k]) if (!(r.Motive == 1 && e.C.Comedor.Contains(r.Dst)) && !(r.Motive == 4 && leisStamp[r.Col] == k)) arrivalQ.Add(new QE { Enq = k, Ord = 0, Id = r.Col, Src = r.Src, Dst = r.Dst, Motive = r.Motive });
+        arrivalQ.Clear(); arrivalQ.AddRange(S.NextCommands); S.NextCommands.Clear(); arrivalQ.AddRange(leisQ);
+        foreach (var r in day[k]) if (!(r.Motive == 1 && e.C.Comedor.Contains(r.Dst))) arrivalQ.Add(new QE { Enq = k, Ord = 0, Id = r.Col, Src = SrcOf(r, k), Dst = r.Dst, Motive = r.Motive });
         arrivalQ.Sort((x, y) => x.Ord != y.Ord ? x.Ord.CompareTo(y.Ord) : x.Id != y.Id ? x.Id.CompareTo(y.Id) : x.Label.CompareTo(y.Label));
         foreach (var q in arrivalQ) { var qq = q; qq.Enq = k; Enqueue(qq); }
         Batch(k, ref m);
@@ -375,50 +401,112 @@ public sealed class Router2 : IDisposable
         return false;
     }
 
-    // ------------------------------------------------------------------ colonos/ocio rule 10.5 (SP-6c): legs read the house-local field
-    int HomeIdx(int col) => (int)((long)col * e.C.Home.Count / rp.colonos);
+    // ------------------------------------------------------------------ colonos/ocio rules 8-10 with R25 (SP-6d): chosen around the position, bounded route
+    /// <summary>The canteen request that ends leisure leaves from where leisure left the colonist.</summary>
+    int SrcOf(Req r, int k) => k == rp.leisure_end_step && S.LeisPos[r.Col] >= 0 ? S.LeisPos[r.Col] : r.Src;
 
-    void LeisureStep(int k)
+    /// <summary>Keyed draw u(seed, colonist, step, purpose, j) in [0, 1) (colonos/ocio rule 17, F3): no sequential stream.</summary>
+    double U(int col, int k, int purpose, int j) => (XxHash64.Of4(leisSeed, (ulong)col, (ulong)k, (ulong)purpose, (ulong)j) >> 11) * (1.0 / (1UL << 53));
+
+    int BoundCells => (int)(rp.leisure_radius_m * rp.leisure_bound_factor / 2);
+
+    void LeisureStep(int k, ref StepM m)
     {
-        foreach (var r in day[k])
+        leisQ.Clear(); int n = rp.colonos;
+        if (k == rp.leisure_start_step)
         {
-            if (r.Motive != 4) continue;
-            D.LeisLegs++;
-            if (rp.house_field_mode == 0) { D.LeisQueueNoMode++; continue; }
-            int hi = HomeIdx(r.Col), home = e.C.Home[hi], fi = houseFrom[hi]; var from = slots[fi];
-            bool atHome = r.Src == home; int cost;
-            if (rp.house_field_mode == 1)
-            {
-                if (!atHome) { D.LeisAway++; continue; }
-                if (!S.FieldUsable[fi]) { D.LeisPending++; continue; }
-                if (!from.Contains(r.Dst, g.W)) { D.LeisOutside++; continue; }
-                cost = from.Live!.Cost(g, r.Dst);
-                if (cost < 0) { D.LeisDiscard++; leisStamp[r.Col] = k; continue; }
-                from.Live.Extract(g, r.Dst, pathA);
-            }
-            else
-            {
-                int ti = houseTo[hi]; var to = slots[ti];
-                if (!from.Contains(r.Src, g.W)) { D.LeisAway++; continue; }
-                if (!from.Contains(r.Dst, g.W)) { D.LeisOutside++; continue; }
-                if (!S.FieldUsable[fi] || (!atHome && !S.FieldUsable[ti])) { D.LeisPending++; continue; }
-                int c2 = from.Live!.Cost(g, r.Dst), c1 = atHome ? 0 : to.Live!.Cost(g, r.Src);
-                if (c2 < 0 || c1 < 0) { D.LeisDiscard++; leisStamp[r.Col] = k; continue; }
-                cost = c1 + c2; from.Live.Extract(g, r.Dst, pathB);
-                if (atHome) { pathA.Clear(); pathA.AddRange(pathB); }
-                else { to.Live!.Extract(g, r.Src, pathA); pathA.RemoveAt(pathA.Count - 1); pathA.AddRange(pathB); }   // A → home → B
-            }
-            leisStamp[r.Col] = k; D.LeisHouse++;
-            int old = S.PendingIdx[r.Col]; if (old >= 0) { var o = S.Queue[old]; o.Dead = true; S.Queue[old] = o; S.PendingIdx[r.Col] = -1; }
-            var v = Bench.Vertices(pathA, cost, false);
-            S.Unreach[r.Col] = false; S.Route[r.Col] = v; S.RouteSrc[r.Col] = r.Src; S.RouteDst[r.Col] = r.Dst; S.RouteEnd[r.Col] = k + Math.Max(1, cost / 60000);
-            ulong vh = 0; for (int x = 2; x < v.Length; x++) vh = vh * 1099511628211UL + (uint)v[x];
-            S.Hash = XxHash64.Of4(S.Hash, 0x4C00000000000000UL | (uint)r.Col, (ulong)(uint)v[0], vh, (ulong)k);
+            int ls = Math.Max(1, rp.leisure_stagger_steps);
+            for (int i = 0; i < n; i++) { S.LeisPos[i] = e.C.LeisureStartPos[i]; S.LeisNext[i] = k + i % ls; S.LeisLegs[i] = 0; S.LeisTries[i] = 0; S.LeisFail[i] = -1; }
+        }
+        if (k < rp.leisure_start_step || k >= rp.leisure_end_step) return;
+        for (int i = 0; i < n; i++)
+        {
+            if (S.LeisNext[i] != k) continue;
+            D.LeisDecisions++; m.LeisDecisions++;
+            int pos = S.LeisPos[i], dst = Choose(i, k, pos);
+            if (dst < 0) { S.LeisNext[i] = -1; D.LeisNoCandidate++; S.Hash = XxHash64.Of4(S.Hash, 0x4E, (ulong)i, 0, (ulong)k); continue; }   // back to the anchor
+            leisQ.Add(new QE { Enq = k, Ord = 0, Id = i, Src = pos, Dst = dst, Motive = 4, Bound = BoundCells });
+            S.LeisNext[i] = -2; D.LeisRequested++;
+            S.Hash = XxHash64.Of4(S.Hash, 0x4F, (ulong)i, (ulong)dst, (ulong)k);
         }
     }
 
-    public long HouseFieldBytesLive() { long b = 0; for (int i = nShared; i < slots.Length; i++) if (slots[i].Live != null) b += slots[i].Live!.Bytes; return b; }
-    public int HouseFieldsUsable() { int n = 0; for (int i = nShared; i < slots.Length; i++) if (S.FieldUsable[i]) n++; return n; }
+    /// <summary>Candidates around the position: N nearest walk points by the chunk index (leisure_pick 1) or N keyed draws in the ring (0, F3); then a keyed draw.</summary>
+    int Choose(int col, int k, int pos)
+    {
+        cand.Clear();
+        int px = pos % g.W, py = pos / g.W, rMax = rp.leisure_radius_m / 2, rMin = rp.leisure_rmin_m / 2, N = Math.Max(1, rp.leisure_candidates);
+        long rMax2 = (long)rMax * rMax, rMin2 = (long)rMin * rMin;
+        bool Ok(int pt) => pt >= 0 && pt != pos && pt != S.LeisFail[col] && Sec.Reachable(pos, pt);
+        if (rp.leisure_pick == 1)
+        {
+            // index per chunk (ADR-0015 D1): rings of chunks by Chebyshev distance, key (squared distance, cell); stops when no further ring can enter
+            int cx = px >> 4, cy = py >> 4;
+            for (int d = 0; ; d++)
+            {
+                long ringMin = d == 0 ? 0 : (long)(d - 1) * 16 + 1;   // lower bound (cells) of the distance from pos to any cell of ring d
+                if (ringMin * ringMin > rMax2) break;
+                if (cand.Count >= N && ringMin * ringMin > cand[N - 1].key >> 24) break;
+                for (int y = cy - d; y <= cy + d; y++)
+                {
+                    if ((uint)y >= (uint)chunkW) continue;
+                    int stepX = (y == cy - d || y == cy + d) ? 1 : 2 * d;
+                    for (int x = cx - d; x <= cx + d; x += stepX)
+                    {
+                        if ((uint)x >= (uint)chunkW) continue;
+                        int pt = walkPt[y * chunkW + x]; if (pt < 0) continue;
+                        long dx = pt % g.W - px, dy = pt / g.W - py, d2 = dx * dx + dy * dy;
+                        if (d2 < rMin2 || d2 > rMax2 || !Ok(pt)) continue;
+                        Insert((d2 << 24) | (uint)pt, pt, N);
+                    }
+                }
+            }
+        }
+        else
+        {
+            // F3 with the anchor at the position: N keyed draws uniform in the area of the ring [rMin, R]
+            for (int j = 0; j < N; j++)
+            {
+                double th = 2 * Math.PI * U(col, k, 1, 2 * j), r = Math.Sqrt(rMin2 + U(col, k, 1, 2 * j + 1) * (rMax2 - rMin2));
+                int x = px + (int)Math.Round(Math.Cos(th) * r), y = py + (int)Math.Round(Math.Sin(th) * r);
+                if ((uint)x >= (uint)g.W || (uint)y >= (uint)g.W) continue;
+                int pt = walkPt[(y >> 4) * chunkW + (x >> 4)];
+                if (!Ok(pt)) continue;
+                bool dup = false; foreach (var c in cand) if (c.pt == pt) { dup = true; break; }
+                if (!dup) cand.Add((j, pt));
+            }
+        }
+        D.LeisCandidatesSum += cand.Count;
+        if (cand.Count == 0) return -1;
+        int pick = (int)(U(col, k, 2, 0) * cand.Count);
+        return cand[Math.Min(pick, cand.Count - 1)].pt;
+    }
+
+    void Insert(long key, int pt, int n)
+    {
+        if (cand.Count >= n && key >= cand[n - 1].key) return;
+        int at = cand.Count; while (at > 0 && cand[at - 1].key > key) at--;
+        cand.Insert(at, (key, pt)); if (cand.Count > n) cand.RemoveAt(cand.Count - 1);
+    }
+
+    /// <summary>Phase 3: what leisure does with the answer to its leg (rule 9 and the rejection of R25).</summary>
+    void LeisureAnswer(int k, QE q, int[] v)
+    {
+        int i = q.Id; if (S.LeisNext[i] != -2) return;
+        if (ReferenceEquals(v, Unreach) || v[0] < 0)
+        {
+            D.LeisRejected++; S.LeisFail[i] = q.Dst; S.LeisTries[i]++;
+            if (S.LeisTries[i] <= rp.leisure_retries_max) { S.LeisNext[i] = k + 1; D.LeisRetries++; }
+            else { S.LeisNext[i] = -1; D.LeisBackRejected++; }   // back to the anchor: waits outside
+            return;
+        }
+        D.LeisOk++; D.LeisLegM.Add(Dist(q.Src, q.Dst));
+        S.LeisPos[i] = q.Dst; S.LeisLegs[i]++; S.LeisTries[i] = 0; S.LeisFail[i] = -1;
+        S.LeisNext[i] = S.LeisLegs[i] < rp.leisure_legs_max ? k + rp.leisure_stop_min_steps + (int)(U(i, k, 3, 0) * rp.leisure_stop_span_steps) : -1;
+    }
+
+    double Dist(int a, int b) { double dx = a % g.W - b % g.W, dy = a / g.W - b / g.W; return 2 * Math.Sqrt(dx * dx + dy * dy); }
+
     public int SlotCount => slots.Length; public int SharedCount => nShared;
 
     void Enqueue(QE q)
@@ -453,13 +541,14 @@ public sealed class Router2 : IDisposable
         foreach (var r in day[k])
         {
             if (r.Motive != 1 || !e.C.Comedor.Contains(r.Dst)) continue;
-            int c0 = Query(r.Src, e.C.Comedor[0]), c1 = Query(r.Src, e.C.Comedor[1]);
+            int src = SrcOf(r, k);
+            int c0 = Query(src, e.C.Comedor[0]), c1 = Query(src, e.C.Comedor[1]);
             S.ChooseSince[r.Col] = k; S.ChooseAsk0[r.Col] = 0; S.ChooseAsk1[r.Col] = 0; S.ChooseCost0[r.Col] = c0; S.ChooseCost1[r.Col] = c1;
-            S.ChooseSrc[r.Col] = r.Src;
+            S.ChooseSrc[r.Col] = src;
             if (c0 != -1 && c1 != -1) { ChooseCanteen(k, r.Col, c0, c1); continue; }
             // NoField: with two candidates both fit in one round; ask the ones without cost
-            if (c0 == -1) { S.ChooseAsk0[r.Col] = 1; S.ChooseCost0[r.Col] = int.MinValue; S.NextCommands.Add(new QE { Ord = 0, Id = r.Col, Label = 1, Src = r.Src, Dst = e.C.Comedor[0] }); D.CostRequestsNeeds++; }
-            if (c1 == -1) { S.ChooseAsk1[r.Col] = 1; S.ChooseCost1[r.Col] = int.MinValue; S.NextCommands.Add(new QE { Ord = 0, Id = r.Col, Label = 2, Src = r.Src, Dst = e.C.Comedor[1] }); D.CostRequestsNeeds++; }
+            if (c0 == -1) { S.ChooseAsk0[r.Col] = 1; S.ChooseCost0[r.Col] = int.MinValue; S.NextCommands.Add(new QE { Ord = 0, Id = r.Col, Label = 1, Src = src, Dst = e.C.Comedor[0] }); D.CostRequestsNeeds++; }
+            if (c1 == -1) { S.ChooseAsk1[r.Col] = 1; S.ChooseCost1[r.Col] = int.MinValue; S.NextCommands.Add(new QE { Ord = 0, Id = r.Col, Label = 2, Src = src, Dst = e.C.Comedor[1] }); D.CostRequestsNeeds++; }
         }
     }
 
@@ -552,20 +641,14 @@ public sealed class Router2 : IDisposable
             {
                 if (SharedPending(q.Src, q.Dst)) D.SearchBecausePending++;
                 it.K = Kind.Search;
-                if (unit > 0) it.Work = (int)Math.Max(1, (g.Octile(q.Src, q.Dst) + unit - 1) / unit);
-                else if (Sec.SecOf(q.Src) == Sec.SecOf(q.Dst)) it.Work = 1;
-                else
-                {
-                    var corr = corrPool.Count > 0 ? corrPool.Pop() : new List<int>();
-                    if (!seq.CorridorList(Sec, q.Src, q.Dst, Bench2.Dilate, corr)) corr.Clear();
-                    it.Corr = corr; it.Work = Math.Max(1, corr.Count);
-                }
-                long key = ((long)q.Src << 32) | (uint)q.Dst;
-                if (cache.TryGetValue(key, out var hit)) { it.K = Kind.Hit; it.Res = hit; D.CacheHits++; }
-                else if (owner.TryGetValue(key, out int o)) { it.K = Kind.Dup; it.Owner = o; D.Dups++; }
+                // SP-6d: the corridor is no longer computed here (ADR-0014 D8 as adopted): phase 2 computes it only for what is searched
+                it.Work = unit > 0 ? (int)Math.Max(1, (g.Octile(q.Src, q.Dst) + unit - 1) / unit) : 1;
+                long key = Key(q);
+                if (cache.TryGetValue(key, out var hit)) { it.K = Kind.Hit; it.Res = hit; D.CacheHits++; if (q.Motive == 4) D.LeisCacheHits++; }
+                else if (owner.TryGetValue(key, out int o)) { it.K = Kind.Dup; it.Owner = o; D.Dups++; if (q.Motive == 4) D.LeisDups++; }
                 else { owner[key] = items.Count; workIdx.Add(items.Count); }
             }
-            if (it.K == Kind.Field) workIdx.Add(items.Count);
+            if (it.K == Kind.Field) { workIdx.Add(items.Count); if (q.Motive == 4) D.LeisFieldHits++; }
             sumWork += it.Work; items.Add(it);
             int wait = k - q.Enq;
             if (q.Ord == 0 && q.Label == 0) { D.MaxWaitRoute = Math.Max(D.MaxWaitRoute, wait); D.WaitsRoute.Add(wait); } else D.MaxWaitCost = Math.Max(D.MaxWaitCost, wait);
@@ -578,6 +661,8 @@ public sealed class Router2 : IDisposable
         long t2 = Stopwatch.GetTimestamp();
         int bs = Math.Max(1, rp.batch_block_size), nb = (workIdx.Count + bs - 1) / bs;
         var itemsArr = items; var qArr = S.Queue;
+        if (itemMs.Length < items.Count) itemMs = new double[Math.Max(items.Count, 2 * itemMs.Length)];
+        var msArr = itemMs;
         if (threads <= 1 || nb <= 1) { var s = Rent(); for (int b = 0; b < nb; b++) Block(s, b); pool.Add(s); }
         else Parallel.For(0, nb, new ParallelOptions { MaxDegreeOfParallelism = threads }, Rent, (b, _, s) => { Block(s, b); return s; }, s => pool.Add(s));
         m.Phase2 = Stopwatch.GetElapsedTime(t2).TotalMilliseconds;
@@ -592,9 +677,16 @@ public sealed class Router2 : IDisposable
                 List<int>? none = null; var fresh = SearchRoute(seq, q, ref none); D.CacheChecked++;
                 if (!fresh.AsSpan().SequenceEqual(v)) D.CacheMismatch++;
             }
-            if (it.K == Kind.Search && !ReferenceEquals(v, Unreach)) cache[((long)q.Src << 32) | (uint)q.Dst] = v;
-            switch (it.K) { case Kind.Search: D.Searches++; break; case Kind.Field: D.FieldHits++; break; case Kind.Unreach: D.Unreachable++; break; }
-            if (q.Ord == 0 && q.Label == 0)
+            if (it.K == Kind.Search && !ReferenceEquals(v, Unreach)) cache[Key(q)] = v;
+            switch (it.K) { case Kind.Search: D.Searches++; m.Searches++; if (q.Motive == 4) { m.LeisSearches++; D.LeisSearchMs.Add(itemMs[j]); } break; case Kind.Field: D.FieldHits++; break; case Kind.Unreach: D.Unreachable++; break; }
+            if (q.Motive == 4 && q.Ord == 0 && q.Label == 0)
+            {
+                // leisure leg: delivered or rejected; a rejection is not the Unreachable state of transport (the colonist chooses again)
+                S.PendingIdx[q.Id] = -1;
+                if (!ReferenceEquals(v, Unreach) && v[0] >= 0) { S.Unreach[q.Id] = false; S.Route[q.Id] = v; S.RouteSrc[q.Id] = q.Src; S.RouteDst[q.Id] = q.Dst; S.RouteEnd[q.Id] = k + Math.Max(1, v[0] / 60000); }
+                LeisureAnswer(k, q, v);
+            }
+            else if (q.Ord == 0 && q.Label == 0)
             {
                 S.PendingIdx[q.Id] = -1;
                 if (ReferenceEquals(v, Unreach) || v[0] < 0) { S.Unreach[q.Id] = true; S.UnSrc[q.Id] = q.Src; S.UnDst[q.Id] = q.Dst; S.Route[q.Id] = null!; }
@@ -604,7 +696,6 @@ public sealed class Router2 : IDisposable
             ulong vh = 0; for (int x = 2; x < v.Length; x++) vh = vh * 1099511628211UL + (uint)v[x];
             S.Hash = XxHash64.Of4(S.Hash, ((ulong)q.Ord << 56) | ((ulong)(uint)q.Label << 24) | (uint)q.Id, (ulong)(uint)v[0], vh, (ulong)k);
         }
-        foreach (var it in items) if (it.Corr != null) corrPool.Push(it.Corr);
         items.Clear();
         if (S.Head > 4096 && S.Head * 2 > S.Queue.Count) Compact();
 
@@ -613,19 +704,57 @@ public sealed class Router2 : IDisposable
             for (int x = b * bs; x < Math.Min(workIdx.Count, (b + 1) * bs); x++)
             {
                 int j = workIdx[x]; var it = itemsArr[j]; var q = qArr[it.Qi];
+                long ti = Stopwatch.GetTimestamp();
                 if (it.K == Kind.Field)
                 {
                     var f = slots[it.Slot].Live!; bool to = slots[it.Slot].To; int c = to ? q.Src : q.Dst;
                     f.Extract(g, c, s.Path); it.Res = Bench.Vertices(s.Path, f.Cost(g, c), false);
                 }
                 else it.Res = SearchRoute(s, q, ref it.Corr);
+                msArr[j] = Stopwatch.GetElapsedTime(ti).TotalMilliseconds;
                 itemsArr[j] = it;
             }
         }
     }
 
+    double[] itemMs = new double[256];
+
+    /// <summary>Cache and duplicate key: (source, destination), with bit 30 of the destination marking a bounded leisure leg (cells &lt; 2^24).</summary>
+    static long Key(QE q) => ((long)q.Src << 32) | (uint)(q.Bound > 0 ? q.Dst | (1 << 30) : q.Dst);
+
+    /// <summary>SP-6d: leisure leg bounded to a disc of q.Bound cells around the origin: the D6 corridor cut to the disc; if it gives
+    /// no route, A* of cells inside the disc; no route inside the disc = rejection.</summary>
+    int[] SearchBounded(Searcher s, QE q, ref List<int>? corr)
+    {
+        int ox = q.Src % g.W, oy = q.Src / g.W, cost = -1;
+        if (Sec.SecOf(q.Src) != Sec.SecOf(q.Dst))
+        {
+            corr ??= new List<int>();
+            if (!s.CorridorList(Sec, q.Src, q.Dst, Bench2.Dilate, corr)) corr.Clear();
+            corr.RemoveAll(sc => !SecInDisc(sc, ox, oy, q.Bound));
+            if (corr.Count > 0) { s.StampList(Sec, corr); cost = s.AStar(q.Src, q.Dst, 100, true); }
+            if (cost < 0) Interlocked.Increment(ref D.LeisFallbacks);
+        }
+        if (cost < 0)
+        {
+            var disc = new List<int>();
+            int r = q.Bound, sx0 = Math.Max(0, (ox - r) >> Sec.Shift), sx1 = Math.Min(Sec.SW - 1, (ox + r) >> Sec.Shift), sy0 = Math.Max(0, (oy - r) >> Sec.Shift), sy1 = Math.Min(Sec.SW - 1, (oy + r) >> Sec.Shift);
+            for (int sy = sy0; sy <= sy1; sy++) for (int sx = sx0; sx <= sx1; sx++) { int sc = sy * Sec.SW + sx; if (SecInDisc(sc, ox, oy, r)) disc.Add(sc); }
+            s.StampList(Sec, disc); cost = s.AStar(q.Src, q.Dst, 100, true);
+        }
+        return cost < 0 ? Unreach : Bench.Vertices(s.Path, cost, false);
+    }
+
+    bool SecInDisc(int sc, int ox, int oy, int r)
+    {
+        int size = 1 << Sec.Shift, x0 = (sc % Sec.SW) << Sec.Shift, y0 = (sc / Sec.SW) << Sec.Shift;
+        long dx = Math.Max(0, Math.Max(x0 - ox, ox - (x0 + size - 1))), dy = Math.Max(0, Math.Max(y0 - oy, oy - (y0 + size - 1)));
+        return dx * dx + dy * dy <= (long)r * r;
+    }
+
     int[] SearchRoute(Searcher s, QE q, ref List<int>? corr)
     {
+        if (q.Bound > 0) return SearchBounded(s, q, ref corr);
         int cost;
         if (Sec.SecOf(q.Src) == Sec.SecOf(q.Dst)) cost = s.AStar(q.Src, q.Dst, 100, false);
         else

@@ -24,7 +24,6 @@ public static class Program
             case "rutasb-micro": Rutas.Bench2.Micro(a, p, log); break;
             case "rutasb-dia": Rutas.Bench2.Dia(a, p, log); break;
             case "rutasb-guardar": Rutas.Bench2.Guardar(a, p, log); break;
-            case "rutasc-campos": Rutas.Bench2.Campos(a, p, log); break;   // SP-6c
             default: log.Line("commands: gen rutas-micro rutas-campo rutas-conect rutas-jornada rutas-hilos"); break;
         }
         return 0;

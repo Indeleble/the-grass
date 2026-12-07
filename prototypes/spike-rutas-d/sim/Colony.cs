@@ -31,6 +31,9 @@ public sealed class Colony
     /// <summary>SP-6c: colonists spread evenly over the houses (≈ 2.9 per house with 1,000 and 350).</summary>
     public int HomeOf(int col) => Home[(int)((long)col * Home.Count / P.colonos)];
 
+    /// <summary>SP-6d: where each colonist is when its leisure band starts (its work cell; porters, wherever their last trip ended).</summary>
+    public int[] LeisureStartPos = [];
+
     public List<int> FootbridgeCells() { var l = new List<int>(); for (int c = 0; c < G.N; c++) if (G.Road[c] == 2) l.Add(c); return l; }
 
     public Colony(Nav g, int startCell, ulong seed)
@@ -126,6 +129,8 @@ public sealed class Colony
             home[i] = HomeOf(i); work[i] = Work[rng.Int(Work.Count)]; com[i] = Comedor[(i / 4) % Comedor.Count];
             porter[i] = i % P.porteador_cada == 0; pos[i] = home[i];
         }
+        // SP-6d: each colonist works at a walkable cell near the door of its workplace (a small exploitation zone), not on the door itself
+        for (int i = 0; i < n; i++) { int c = RandomWalkable(work[i] % G.W, work[i] / G.W, 0, P.puesto_dispersion_m); if (c >= 0) work[i] = c; }
         void Go(int step, int i, int dst, byte motive) { if (dst < 0 || dst == pos[i]) return; day[step].Add(new Req(i, pos[i], dst, motive)); pos[i] = dst; }
         void All(int step, Func<int, int> dst, byte motive) { for (int i = 0; i < n; i++) Go(step, i, dst(i), motive); }
 
@@ -134,16 +139,11 @@ public sealed class Colony
         Haul(421, 780);
         All(780, i => com[i], 1);
         for (int i = 0; i < n; i++) Go(840 + i % shiftStag, i, work[i], 2);
-        Haul(841, 1080);
-        // leisure: four legs around home; SP-6c: the first one at the colonist's own leave step (R1, colonos/ocio rule 8)
-        var next = new int[n];
-        for (int i = 0; i < n; i++) Go(1080 + i % leisStag, i, RandomWalkable(home[i] % G.W, home[i] / G.W, P.paseo_radio_min_m, P.paseo_radio_max_m), 4);
-        var legs = new int[n];
-        for (int i = 0; i < n; i++) next[i] = 1080 + i % leisStag + 8 + rng.Int(18);
-        for (int step = 1081; step < 1200; step++)
-            for (int i = 0; i < n; i++)
-                if (next[i] == step && legs[i] < 3) { Go(step, i, RandomWalkable(home[i] % G.W, home[i] / G.W, P.paseo_radio_min_m, P.paseo_radio_max_m), 4); legs[i]++; next[i] = step + 8 + rng.Int(18); }
-        All(1200, i => com[i], 1);
+        Haul(841, P.leisure_start_step);
+        // SP-6d: leisure is decided by the router (R25: around where the colonist is); here only where each one is when it starts.
+        // The canteen request of leisure_end_step leaves from where leisure left the colonist (the router overrides its source).
+        LeisureStartPos = (int[])pos.Clone(); _ = leisStag;
+        All(P.leisure_end_step, i => com[i], 1);
         All(1260, i => home[i], 1);
         return day;
 

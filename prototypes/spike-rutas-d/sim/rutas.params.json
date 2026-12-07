@@ -1,5 +1,5 @@
 {
-  "_nota": "SPIKE — NO PARA PRODUCCIÓN / SP-6c campo local de la casa / 2026-12-07. Valores de las especificaciones de caminos, colonos/transporte y ocio; los de la colonia son la carga sintética. SP-6c: 350 casas en 400 m, retraso 270 (R8).",
+  "_nota": "SPIKE — NO PARA PRODUCCIÓN / SP-6d ocio elegido cerca de donde está el colono (R25) / 2026-12-07. Valores de las especificaciones de caminos, colonos/transporte y ocio; los de la colonia son la carga sintética. Sin campos de casa; 350 casas en 400 m, retraso 270 (R8).",
   "velocidad_base_m_s": 1.2,
   "factor_camino_tierra": 1.25,
   "factor_sustrato": [0.9, 0.8, 0.9, 0.7, 0.9, 0.85],
@@ -25,8 +25,18 @@
   "paso_tormenta": 600,
   "paso_fin_tormenta": 900,
   "flow_field_delay_steps": 270,
-  "house_field_mode": 1,
-  "house_field_radius_m": 250,
   "shift_stagger_steps": 15,
-  "leisure_stagger_steps": 15
+  "leisure_stagger_steps": 15,
+  "leisure_pick": 1,
+  "leisure_radius_m": 200,
+  "leisure_candidates": 4,
+  "leisure_rmin_m": 30,
+  "leisure_bound_factor": 1.5,
+  "leisure_retries_max": 2,
+  "leisure_legs_max": 4,
+  "leisure_start_step": 1080,
+  "leisure_end_step": 1200,
+  "leisure_stop_min_steps": 8,
+  "leisure_stop_span_steps": 18,
+  "puesto_dispersion_m": 40
 }

@@ -55,6 +55,11 @@ Reglas de medida: Release, .NET 8, calentamiento (un día entero sin medir en el
 
 Lo que no está en la lista va a «Pendiente».
 
+**Cambios a la lista antes de medir** (2026-12-07, tras dos pruebas de humo de una pasada, `tmp/`, no conservadas; **ningún umbral cambia**):
+1. **Pasillo solo en la fase 2.** El prototipo de SP-6b/6c calculaba el pasillo de todo el lote en la fase 1 (también para aciertos de caché y duplicados). Se mide con lo que adopta ADR-0014 D8: el pasillo se calcula en la fase 2 y solo para lo que se busca. Las cifras no son, por eso, directamente comparables con las de SP-6c.
+2. **Dos configuraciones de dato** (R = 200, N = 4, `nearest`), porque la prueba de humo muestra que el ocio ya no domina el p99 normal (≈ 39 ms) y que lo dominan el comedor de las 13:00 (780–785) y la vuelta al trabajo (840–854) **durante la crecida**, cuando los campos compartidos de los comedores están pendientes: (a) **sin dispersión** en el puesto (`puesto_dispersion_m` = 0, como SP-6c), para separar su efecto en la caché; (b) **día sin cambios** (`--sin-cambios`: sin barro, camino ni crecida), para ver el p99 sin campos pendientes. Sin veredicto propio.
+3. **Lectura del barrido de R con `nearest`:** los puntos de paseo están cada 32 m, así que los N más cercanos quedan a 32–80 m sea cual sea R; con `nearest`, R solo actúa como tope. Con `ring`, R fija la longitud del tramo (≈ 0,7·R de mediana). Se mantiene el barrido completo.
+
 ## Plan
 1. Copia del prototipo de SP-6c (hecho) y retirada de los campos de casa.
 2. Ocio dinámico en el enrutador: estado del ocio por colono (posición, siguiente decisión, tramos, reintentos, último rechazado) en el hash y el guardado del prototipo; puntos de paseo e índice por trozo; elección `nearest` y `ring`; ruta acotada con disco de 1,5·R; rechazo y reintento.

@@ -64,10 +64,21 @@ public sealed class RP
     public int[] pasos_turno { get; set; } = [420, 840];
     public int[] pasos_franja { get; set; } = [360, 420, 780, 840, 1080, 1200, 1260];
     public bool control_vaciado_solo_transitabilidad { get; set; } = false;
-    // SP-6c: the house-local field of colonos/ocio rule 10.5 (ADR-0014 D8, R1) and the stagger of R1
-    public int house_field_mode { get; set; } = 1;          // 0 none, 1 one "from" field per house, 2 "to" + "from" pair (legs A→home→B)
-    public int house_field_radius_m { get; set; } = 250;     // radio_max_m of general_tarde
+    // SP-6c: the stagger of R1 (SP-6d: house-local fields removed, R25)
     public int shift_stagger_steps { get; set; } = 15;       // colonos/trabajo rule 20 (1 = no stagger)
+    // SP-6d: leisure chosen around where the colonist is (R25)
+    public int leisure_pick { get; set; } = 1;               // 0 ring (F3 with the anchor at the position), 1 N nearest walk points (index per chunk)
+    public int leisure_radius_m { get; set; } = 200;         // R
+    public int leisure_candidates { get; set; } = 4;         // N
+    public int leisure_rmin_m { get; set; } = 30;
+    public double leisure_bound_factor { get; set; } = 1.5;  // the bounded search stays within bound_factor * R of the origin
+    public int leisure_retries_max { get; set; } = 2;        // after a rejection, choose again (excluding it) up to this many times; then back to the anchor
+    public int leisure_legs_max { get; set; } = 4;
+    public int leisure_start_step { get; set; } = 1080;
+    public int leisure_end_step { get; set; } = 1200;        // the canteen of 20:00 ends the leisure band
+    public int leisure_stop_min_steps { get; set; } = 8;     // next leg after delivery: min + u * span
+    public int leisure_stop_span_steps { get; set; } = 18;
+    public double puesto_dispersion_m { get; set; } = 40;    // each colonist works at a cell within this distance of the door of its workplace
     public int leisure_stagger_steps { get; set; } = 15;     // colonos/ocio rule 8 (1 = no stagger)
     public bool validar_cache { get; set; } = false;   // every cache hit is compared with a fresh search (D7, D12 rule 1)   // negative control: the SP-6 rule (cache kept on cost-only changes)
 }
