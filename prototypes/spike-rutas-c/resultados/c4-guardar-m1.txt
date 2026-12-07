@@ -1,0 +1,12 @@
+# rutasb-guardar rutasb-guardar --hilos 4 --modo estimate --dilate 2 --set tec_cauce_modo=1 --out C:\GameDev\The Grass\.claude\worktrees\spike-rutas-c\prototypes\spike-rutas-c\scripts\..\resultados\c4-guardar-m1.txt
+# 2026-12-07 10:23 logical_processors=24 runtime=8.0.34 os=Win32NT server_gc=False gc_latency=Batch affinity=0xFFFFFF 64bit=True
+# params: size=4000 cauce_modo=1 lambda=80-160 set=tec_cauce_modo=1
+world: W=2000 cells=4000000 gen_ms=2279 start=(1000,999) wet=123742 floodable=259891 road_cells=9931 footbridge_cells=1125 new_road_cells=491 wall_faces=1890 buildings=416 dilate=2
+house fields: houses=350 mode=1 radius_m=250 shift_stagger=15 leisure_stagger=15 radio_casas_m=400
+rutas params: delay=270 radius_m=1000 count_cap=200 work_cap=0 work_unit_lb_ms=0 block=8 cadence=15 flood=600-750-900 max_mm=600 road_step=500 mud=0.6
+reference: hash=B45D3B14309ADE71
+cut step 0 (daily change step with mud): queue=0 cost_requests_in_queue=0 commands_for_next_step=0 unread_responses=0 fields pending=362 usable=0 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=B45D3B14309ADE71 same_as_reference=True
+cut step 1081 (middle of the leisure peak): queue=0 cost_requests_in_queue=0 commands_for_next_step=0 unread_responses=8 fields pending=232 usable=130 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=B45D3B14309ADE71 same_as_reference=True
+cut step 500 (cost-only change (road finished)): queue=0 cost_requests_in_queue=0 commands_for_next_step=32 unread_responses=32 fields pending=171 usable=191 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=B45D3B14309ADE71 same_as_reference=True
+cut step 601 (a field pending): queue=0 cost_requests_in_queue=0 commands_for_next_step=32 unread_responses=32 fields pending=171 usable=191 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=B45D3B14309ADE71 same_as_reference=True
+cut step 429 (cost requests queued and unread responses): queue=0 cost_requests_in_queue=0 commands_for_next_step=4 unread_responses=4 fields pending=0 usable=362 | grid_rebuilt_equal=True rebuilt_usable_fields_differ=0 | hash=B45D3B14309ADE71 same_as_reference=True
