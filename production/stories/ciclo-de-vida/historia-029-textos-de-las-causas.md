@@ -1,7 +1,7 @@
 # Historia 029: Textos de las causas de muerte
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -29,7 +29,7 @@
 - [x] GIVEN los PO WHEN corre la validación de idiomas THEN no hay claves que falten, repetidas ni mal formadas. — `TheBaseLocale_IsReadWithoutFormErrorsAndOffersEnglishAndSpanish`, `Ca24_SpanishHasEveryEnglishKeyAndEveryGender`
 
 ## Notas de implementación
-- `[PREGUNTA: aplicada la recomendada: la clave es reasons.lifecycle.<causa> (ADR-0027 D2, «avisos y motivos»), en un archivo nuevo lifecycle.po en cada idioma]`
+- Decidido (2026-12-08): la clave es `reasons.lifecycle.<causa>` (ADR-0027 D2, «avisos y motivos»), en `data/locale/{en,es}/lifecycle.po`.
 - Decidido (2026-12-08, usuario): esta historia se DESACOPLA de la 023. Los textos de las causas son claves en `data/locale/<lang>/lifecycle.po` y no necesitan la publicación del colono; la forma de la clave es `reasons.lifecycle.<causa>` (decidida en la propagación). Cuando la 023 o las historias 022 y 023 publiquen la causa como clave y parámetros, usarán estas claves; si fijaran otra forma, se ajusta entonces con una nota. La cadena anterior (013, 014 → 015 → 016 → 017 → 023) tenía seis historias de por medio.
 
 ## Fuera de alcance
@@ -72,6 +72,15 @@ El CHANGES REQUIRED anterior (suite en rojo) queda resuelto. Sin cambios obligat
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — No aplica: no toca la simulación.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — No aplica: ninguna pantalla muestra aún estos textos.
 - [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 (decisión del usuario, «Cerrar e integrar») · **Criterios**: 2 de 2 (aplazados: ninguno) · **Desviaciones**: la 029 se desacopló de la 023 por decisión del usuario; excepción de estilo para `reasons.lifecycle.*` (decisión 4 de textos-traducibles 012) · **Evidencias**: build sin warnings, format OK, `dotnet test TheGrass.sln` en tres pasadas (Simulation 3854/3854, Presentation 605/605); soak no aplica
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, autorrevisión de la misma sesión de desarrollo, sin contexto limpio · **Captura revisada por**: N/A
+**Deuda**: la sugerencia 1 de la revisión (impacto bajo) la registra la sesión principal en `production/informes/deuda-tecnica.md`.
+
+## Decisiones fuera del diseño
+- Los textos de las causas viven en `data/locale/{en,es}/lifecycle.po` con la clave `reasons.lifecycle.<causa>` (`natural_causes` «Natural causes»/«Causas naturales», `water_deprivation` «Thirst»/«Sed», `food_deprivation` «Hunger»/«Hambre», `heat_deprivation` «Cold»/«Frío») · se queda, 2026-12-08
+- `LocaleStyle.IsSentence` no trata `reasons.lifecycle.*` como frase y los textos no cambian (`tests/Presentation.Tests/Text/LocaleStyleTests.cs`; consta en la decisión 4 de textos-traducibles 012) · se queda, 2026-12-08
