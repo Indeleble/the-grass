@@ -99,6 +99,12 @@ public class NoLiteralsInCodeTests
     public void ALiteralGivenToATextProperty_Fails(string source) => Assert.Single(Scan(source).Findings);
 
     [Theory]
+    [InlineData("#region Player's texts\nlabel.Text = \"a\";\nvar initial = 'a';")]
+    [InlineData("#region The 12\" ruler\nlabel.Text = \"a\";")]
+    public void AnUnpairedQuoteInADirective_DoesNotHideTheNextLines(string source) =>
+        Assert.Equal(2, Assert.Single(Scan(source).Findings).Line);
+
+    [Theory]
     [InlineData("""// label.Text = "Aceptar";""")]
     [InlineData("""/* label.Text = "Aceptar"; */""")]
     [InlineData("""var help = "label.Text = \"a\"";""")]
