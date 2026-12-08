@@ -25,11 +25,11 @@
 - Límite: sin coste añadido apreciable (una comparación por colono y día).
 
 ## Criterios de aceptación
-- [ ] CA-01 y CA-07: GIVEN los `data/` base WHEN se cargan THEN `mortality_free_until_age_years` vale 30; a los 0 y 3 años el riesgo anual es 0 y a los 30, 40, 100 y 120 es el de siempre (0,003; 0,006333; 1,000; 1,000).
-- [ ] CA-95: GIVEN el umbral 30, Salud efectiva 1 y una carencia WHEN se calcula el riesgo a los 0, 14 y 29,99 años THEN vale exactamente 0; a los 30,0 vale 0,01341.
-- [ ] CA-96: GIVEN un colono de 20 años y riesgo extra 100 WHEN corre el paso diario THEN no se emite `die`; uno de 30 años con el mismo riesgo extra muere ese día (`p` = 1).
-- [ ] CA-97: GIVEN el umbral 0 THEN a los 0 y 3 años el riesgo vale 0,030 y 0,007; con el umbral 20, a los 19,999 vale 0 y a los 20, 0,002375.
-- [ ] CA-98 y CA-59: GIVEN un umbral negativo o mayor que la edad del último punto de `mortality_by_age` WHEN se cargan los datos THEN se rechazan con un error que nombra el parámetro; 0 y la edad del último punto se aceptan.
+- [x] CA-01 y CA-07: GIVEN los `data/` base WHEN se cargan THEN `mortality_free_until_age_years` vale 30; a los 0 y 3 años el riesgo anual es 0 y a los 30, 40, 100 y 120 es el de siempre (0,003; 0,006333; 1,000; 1,000). — `BaseData_Typed_ExposesTheMortalityFreeAge`, `BaseData_YearlyRisk_IsZeroBelowTheMortalityFreeAgeAndTheTableFromIt`
+- [x] CA-95: GIVEN el umbral 30, Salud efectiva 1 y una carencia WHEN se calcula el riesgo a los 0, 14 y 29,99 años THEN vale exactamente 0; a los 30,0 vale 0,01341. — `YearlyRisk_BelowTheMortalityFreeAge_IsExactlyZero`, `YearlyRisk_AtTheMortalityFreeAge_IsTheWholeFormula`
+- [x] CA-96: GIVEN un colono de 20 años y riesgo extra 100 WHEN corre el paso diario THEN no se emite `die`; uno de 30 años con el mismo riesgo extra muere ese día (`p` = 1). — `Run_WithAMortalityFreeAgeOf30_OnlyKillsFromThatAge`
+- [x] CA-97: GIVEN el umbral 0 THEN a los 0 y 3 años el riesgo vale 0,030 y 0,007; con el umbral 20, a los 19,999 vale 0 y a los 20, 0,002375. — `YearlyRisk_WithAnotherMortalityFreeAge_CutsThereAndNowhereElse`
+- [x] CA-98 y CA-59: GIVEN un umbral negativo o mayor que la edad del último punto de `mortality_by_age` WHEN se cargan los datos THEN se rechazan con un error que nombra el parámetro; 0 y la edad del último punto se aceptan. — `Load_NegativeMortalityFreeAge_IsRejectedByName`, `Load_MortalityFreeAgeAfterTheLastPoint_IsRejectedByNameNamingTheTable`, `Load_MortalityFreeAgeAtItsLimits_IsValid`
 
 ## Notas de implementación
 - El corte va en `DeathRisk.YearlyRisk`, antes de leer la tabla; F3 no cambia.
@@ -67,6 +67,17 @@ N/A — implementar contra los criterios de aceptación
 - `Load_MortalityFreeAge…` (CA-98, límites aceptados y «mayor que el último punto»), `…ChangesTheContentHash`: `[mortality_free_until_age_years] key not allowed`; `Load_WithoutTheMortalityFreeAge_…`: carga sin error.
 - Pasan ya en rojo, como control: los negativos (los rechaza el esquema por clave desconocida), CA-97 con umbral 0 y a los 20 años, y las edades de 30 o más.
 **Verde final** (lo rellena /dev-story):
+`dotnet test TheGrass.sln` → Simulation 3853 pasan, Presentation 598 pasan, 0 fallan (los de rendimiento, omitidos como siempre) · `dotnet build` sin avisos · `dotnet format TheGrass.sln --verify-no-changes` sin cambios.
+
+## Desviaciones y decisiones
+- Soak aplazado: no existe SimCli (decisión del usuario).
+- `schema_version` no sube ni hay migración, aunque `lifecycle.schema.json` gana una clave obligatoria (decisión del usuario, 2026-12-08: no hay archivos publicados).
+- Valor de balance nuevo (`mortality_free_until_age_years` = 30): revisado por el systems-designer (`revision-systems-designer-2026-12-08-muerte.md`, APPROVE WITH CHANGES; cifras a mano, las confirma el soak de la 026).
+- La huella del contenido cambia (el parámetro entra en `WriteCanonical`); ningún hash dorado la incluía.
+- CA-96 se prueba con la causa `risk`; `natural_causes` es de la 028.
+- `DieHandlerTests.cs` no se ha tocado: no construye la definición.
+- [PREGUNTA: aplicada la recomendada — `MortalityFreeUntilAgeYears` es el último parámetro del record y es opcional (0 = sin umbral), para no tocar `CreateFounderTests`, `SettlerAgeTests` ni `SettlerTraitsRollerTests`, fuera de los reclamos. La carga siempre lo exige.]
+- [PREGUNTA: aplicada la recomendada — el esquema limita el valor a 0–150 (la definición `age_years` de las tablas) y la regla cruzada de `Content` lo limita a la edad del último punto.]
 
 ## Dependencias
 - Depende de: 001, 003, 008, 010 (Hechas)
