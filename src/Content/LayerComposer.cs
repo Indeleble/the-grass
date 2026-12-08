@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using TheGrass.Simulation.Content;
 
@@ -58,11 +61,34 @@ public static class LayerComposer
                 : ErrorMessages.IdAbsent(operation, origin));
         }
 
-        var value = change.Operation == LayerOperation.Patch
-            ? MergePatch(current!.Value, change.Entry)
-            : (JsonObject)change.Entry.DeepClone();
+        var (value, notAList) = Result(change, current?.Value);
+        if (notAList is not null)
+        {
+            var reason = NotAListOfScalars(OperationName(change.Operation), origin);
+            return Rejection(origin, $"{id}.{notAList}", reason);
+        }
+
         composed[id] = new ContentEntry<JsonObject>(id, value, origin);
         return null;
+    }
+
+    /// <returns>
+    /// What the change makes of the entry; and, if it asks for a list where there is none, the field at fault.
+    /// </returns>
+    private static (JsonObject Value, string? NotAList) Result(ContentChange change, JsonObject? current)
+    {
+        switch (change.Operation)
+        {
+            case LayerOperation.Patch:
+                return (MergePatch(current, change.Entry), null);
+            case LayerOperation.AddTo:
+            case LayerOperation.RemoveFrom:
+                var value = (JsonObject)current!.DeepClone();
+                var lists = change.Entry.Where(member => member.Key != EntryListValidator.Id);
+                return (value, ChangeLists(value, lists, change.Operation));
+            default:
+                return ((JsonObject)change.Entry.DeepClone(), null);
+        }
     }
 
     // Errors of the composition name the origin and have no line (ADR-0007, question 1).
@@ -74,8 +100,110 @@ public static class LayerComposer
         LayerOperation.Add => "add",
         LayerOperation.Replace => "replace",
         LayerOperation.Patch => "patch",
+        LayerOperation.AddTo => "add_to",
+        LayerOperation.RemoveFrom => "remove_from",
         _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, null),
     };
+
+    private static string NotAListOfScalars(string operation, string layer) =>
+        $"'{operation}' in layer '{layer}': it needs a list of scalar values, both in the entry and in the change";
+
+    /// <summary>Objects are gone through name by name, as in a patch, down to the lists to change.</summary>
+    /// <returns>The first field that cannot be changed as a list; null if all of them have been.</returns>
+    private static string? ChangeLists(
+        JsonObject target, IEnumerable<KeyValuePair<string, JsonNode?>> changes, LayerOperation operation)
+    {
+        foreach (var (name, given) in changes)
+        {
+            if (ChangeField(target, name, given, operation) is { } path)
+            {
+                return path;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? ChangeField(JsonObject target, string name, JsonNode? given, LayerOperation operation)
+    {
+        // 'add_to' may be the first to write an optional list; there is nothing to remove from an absent one.
+        if (operation == LayerOperation.AddTo && target[name] is null)
+        {
+            target[name] = given is JsonObject ? new JsonObject() : new JsonArray();
+        }
+
+        if (given is JsonObject nested)
+        {
+            if (target[name] is not JsonObject inner)
+            {
+                return name;
+            }
+
+            return ChangeLists(inner, nested, operation) is { } path ? $"{name}.{path}" : null;
+        }
+
+        if (!IsListOfScalars(given, out var values) || !IsListOfScalars(target[name], out var list))
+        {
+            return name;
+        }
+
+        if (operation == LayerOperation.AddTo)
+        {
+            AppendAbsent(list, values);
+        }
+        else
+        {
+            RemovePresent(list, values);
+        }
+
+        return null;
+    }
+
+    // A scalar is a text, a number or a boolean: a null inside a list is none of them.
+    private static bool IsListOfScalars(JsonNode? node, [NotNullWhen(true)] out JsonArray? list)
+    {
+        list = node as JsonArray;
+        return list is not null && list.All(item => item is JsonValue);
+    }
+
+    private static void AppendAbsent(JsonArray list, JsonArray values)
+    {
+        var present = KeysOf(list);
+        foreach (var value in values)
+        {
+            if (present.Add(KeyOf(value!)))
+            {
+                list.Add(value!.DeepClone());
+            }
+        }
+    }
+
+    private static void RemovePresent(JsonArray list, JsonArray values)
+    {
+        var removed = KeysOf(values);
+        for (var index = list.Count - 1; index >= 0; index--)
+        {
+            if (removed.Contains(KeyOf(list[index]!)))
+            {
+                list.RemoveAt(index);
+            }
+        }
+    }
+
+    // Looked up in a set: comparing each value with each one grows with the product of the two lengths.
+    private static HashSet<string> KeysOf(JsonArray values) =>
+        values.Select(value => KeyOf(value!)).ToHashSet(StringComparer.Ordinal);
+
+    // Numbers are the same by value, however they are written: "G29" gives 1 and 1.0 the same text.
+    // A text keeps its quotes, so it is never taken for a number or a boolean.
+    private static string KeyOf(JsonNode scalar)
+    {
+        var written = scalar.ToJsonString();
+        return scalar.GetValueKind() == JsonValueKind.Number
+            && decimal.TryParse(written, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+                ? number.ToString("G29", CultureInfo.InvariantCulture)
+                : written;
+    }
 
     // RFC 7396: null removes a name, an object merges name by name and anything else, lists included, replaces.
     private static JsonObject MergePatch(JsonNode? target, JsonObject patch)

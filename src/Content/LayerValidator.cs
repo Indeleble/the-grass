@@ -179,14 +179,15 @@ public static class LayerValidator
 
     // An entry that is no object cannot be composed.
     private static bool CanBeSecondGuessed(SourcedLayer layer, List<Finding> findings) =>
-        findings.Any(finding => finding.FromPatch) && layer.Changes.All(change => change.WrittenEntry() is JsonObject);
+        findings.Any(finding => finding.FromPartialChange)
+        && layer.Changes.All(change => change.WrittenEntry() is JsonObject);
 
-    // A patch read on its own may seem to break a rule of the whole entry, such as "oneOf" or
-    // "minProperties". What the composed result does not break is dropped; the rest keeps its line.
+    // A partial change read on its own may seem to break a rule of the whole entry, such as "oneOf" or
+    // "minItems". What the composed result does not break is dropped; the rest keeps its line.
     private static IReadOnlyList<ContentError> Verdict(List<Finding> findings, List<Attempt> attempts)
     {
         var standing = findings
-            .Where(finding => !finding.FromPatch || !attempts.Any(attempt => attempt.Disproves(finding)))
+            .Where(finding => !finding.FromPartialChange || !attempts.Any(attempt => attempt.Disproves(finding)))
             .Select(finding => finding.Error)
             .ToList();
         if (standing.Count == 0)
@@ -205,21 +206,24 @@ public static class LayerValidator
     private static IEnumerable<Finding> EntryFindings(SourcedChange change, LayerTarget target)
     {
         var state = target.Tables.Find(state => state.Name == change.Table);
+
+        // 'patch', 'add_to' and 'remove_from' say only what changes: on its own, each is read as a patch.
+        var isPartial = change.Operation is LayerOperation.Patch or LayerOperation.AddTo or LayerOperation.RemoveFrom;
         IEnumerable<ContentError> errors = state is null
             ? [new ContentError(
                 change.Source.File,
                 change.Source.Document.LineOf(change.EntryPointer),
                 FileReport.RootKey,
                 ErrorMessages.NoSuchTable(change.Table, target.ParameterFiles))]
-            : state.Schema.ValidateEntry(change);
-        return errors.Select(error => new Finding(change.Table, change.Operation == LayerOperation.Patch, error));
+            : state.Schema.ValidateEntry(isPartial ? change with { Operation = LayerOperation.Patch } : change);
+        return errors.Select(error => new Finding(change.Table, isPartial, error));
     }
 
     /// <summary>What layers apply on, and the names they could mistake for one of its tables.</summary>
     private sealed record LayerTarget(List<TableState> Tables, IReadOnlySet<string> ParameterFiles);
 
     /// <summary>What one change, read on its own, seems to do wrong.</summary>
-    private sealed record Finding(string Table, bool FromPatch, ContentError Error);
+    private sealed record Finding(string Table, bool FromPartialChange, ContentError Error);
 
     private sealed record Attempt(
         string Table,

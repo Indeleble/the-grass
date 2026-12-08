@@ -16,6 +16,7 @@ public sealed class CommandQueue
     private readonly CommandTypeRegistry _types;
     private readonly EmitterTable _emitters;
     private readonly CommandOutcomes _outcomes = new();
+    private readonly PlayerCommandInbox _playerInbox;
 
     // Only looked up, never iterated.
     private readonly Dictionary<Type, Channel> _channelsByType = [];
@@ -32,12 +33,16 @@ public sealed class CommandQueue
     {
         _types = types;
         _emitters = emitters;
+        _playerInbox = new PlayerCommandInbox(this);
     }
 
     /// <summary>What the commands of the last <see cref="ApplyPending"/> gave.</summary>
     public ICommandOutcomes Outcomes => _outcomes;
 
     public RejectionCounters Rejections { get; } = new();
+
+    /// <summary>What the presentation is given: it never touches the queue itself.</summary>
+    public IPlayerCommandInbox PlayerInbox => _playerInbox;
 
     /// <summary>
     /// Gives a registered command type its owner. Throws <see cref="KeyNotFoundException"/> on a type that is
@@ -63,8 +68,9 @@ public sealed class CommandQueue
     public ICommandSink SinkForMod(string textId) => SinkOf(CommandOrigin.Mod, _emitters.OfMod(textId));
 
     /// <summary>
-    /// Applies, as phase 1 of <paramref name="step"/>, everything sent since the previous call. What a handler
-    /// sends meanwhile waits for the next one. A handler that throws is a defect that leaves the queue unusable.
+    /// Applies, as phase 1 of <paramref name="step"/>, everything sent since the previous call, after sealing
+    /// what the player's inbox holds. What a handler sends meanwhile waits for the next one. A handler that
+    /// throws is a defect that leaves the queue unusable.
     /// </summary>
     public void ApplyPending(long step)
     {
@@ -74,6 +80,7 @@ public sealed class CommandQueue
         }
 
         _isApplying = true;
+        _playerInbox.SealQueued();
         Seal();
         _outcomes.Clear();
         _applying.Sort();
@@ -87,18 +94,27 @@ public sealed class CommandQueue
         _isApplying = false;
     }
 
+    // Reads only what is fixed before the first step, so any thread may call it.
+    internal void CheckSendable<TCommand>(CommandOrigin origin, in TCommand command)
+        where TCommand : struct => Route(origin, in command);
+
     internal void Enqueue<TCommand>(CommandTicket ticket, in TCommand command)
         where TCommand : struct
     {
-        var declaration = _types.CheckShape(ticket.Origin, in command).Declaration;
-        if (!_channelsByType.TryGetValue(typeof(TCommand), out var channel))
-        {
-            throw new InvalidOperationException($"Command '{declaration.TextId}' has no handler.");
-        }
-
-        var slot = ((Channel<TCommand>)channel).Add(in command);
+        var (declaration, channel) = Route(ticket.Origin, in command);
+        var slot = channel.Add(in command);
         var key = new CommandKey(0, declaration.Stage, 0, ticket.Origin, ticket.Emitter, ticket.Sequence);
         _pending.Add(new Entry(key, channel, slot));
+    }
+
+    private (CommandDeclaration Declaration, Channel<TCommand> Channel) Route<TCommand>(
+        CommandOrigin origin, in TCommand command)
+        where TCommand : struct
+    {
+        var declaration = _types.CheckShape(origin, in command).Declaration;
+        return _channelsByType.TryGetValue(typeof(TCommand), out var channel)
+            ? (declaration, (Channel<TCommand>)channel)
+            : throw new InvalidOperationException($"Command '{declaration.TextId}' has no handler.");
     }
 
     private void Report(Channel channel, in CommandOutcome outcome)

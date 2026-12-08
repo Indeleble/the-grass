@@ -58,9 +58,9 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 007 | [Fundadores](../stories/ciclo-de-vida/historia-007-fundadores.md) | Integración | Hecha | 0003, 0005 |
 | 008 | [Riesgo anual y probabilidad diaria](../stories/ciclo-de-vida/historia-008-riesgo-anual-y-probabilidad-diaria.md) | Lógica | Hecha | 0004 |
 | 009 | [Comando `die` y su aplicación](../stories/ciclo-de-vida/historia-009-comando-morir.md) | Integración | Hecha | 0003, 0006 |
-| 010 | [Sorteo diario de muerte](../stories/ciclo-de-vida/historia-010-sorteo-diario-de-muerte.md) | Lógica | Lista | 0005, 0002 |
+| 010 | [Sorteo diario de muerte](../stories/ciclo-de-vida/historia-010-sorteo-diario-de-muerte.md) | Lógica | Hecha | 0005, 0002 |
 | 011 | [Muerte desde mods y comandos prohibidos](../stories/ciclo-de-vida/historia-011-morir-y-comandos-de-mods.md) | Integración | Lista | 0021, 0003 |
-| 012 | [Compatibilidad y candidatos](../stories/ciclo-de-vida/historia-012-compatibilidad-y-candidatos.md) | Lógica | Lista | 0005 |
+| 012 | [Compatibilidad y candidatos](../stories/ciclo-de-vida/historia-012-compatibilidad-y-candidatos.md) | Lógica | Hecha | 0005 |
 | 013 | [Formación de parejas y viudedad](../stories/ciclo-de-vida/historia-013-formacion-de-parejas-y-viudedad.md) | Lógica | Lista | 0005, 0002 |
 | 014 | [Fertilidad y probabilidad de concepción](../stories/ciclo-de-vida/historia-014-fertilidad-y-probabilidad-de-concepcion.md) | Lógica | Lista | 0004 |
 | 015 | [Condiciones y sorteo de concepción](../stories/ciclo-de-vida/historia-015-condiciones-y-sorteo-de-concepcion.md) | Lógica | Lista | 0005, 0002 |
