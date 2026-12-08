@@ -1,13 +1,13 @@
 # Historia 009: Traspasos con instante y viaje encadenado
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-009-instante-y-viaje-encadenado
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-comandos
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 12 (crédito de tiempo)
@@ -15,7 +15,7 @@
 **Requisitos**: TR-ltrans-003 (parte: traspasos en la fase 1)
 **ADR**: ADR-0003 — Comandos (estado: aprobado), D4, D6; ADR-0002 — Bucle, fases, orden y hash (estado: aprobado), D10
 **Resumen del ADR**: los traspasos de un viaje encadenado llevan `InstantMs` dentro del paso en que se aplican; se aplican por instante creciente tras los de instante 0 de su etapa; si uno se rechaza, los posteriores del mismo viaje se descartan.
-**Versión del ADR**: ADR-0003 2026-11-30; ADR-0002 2026-12-01
+**Versión del ADR**: ADR-0003 2026-12-08 (notas posteriores; no tocan el instante); ADR-0002 2026-12-01
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
@@ -47,7 +47,12 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter FullyQualifiedName~TimedCommandTests` → 10 fallan, 8 pasan.
+- `Apply_TimedAndUntimed_…`: Expected "note", Actual "late" (la clave lleva instante 0).
+- `Apply_SecondTransferOfATripRejected_…`: Expected "other", Actual "three" (no hay descarte).
+- `Emit_InstantOutsideTheStep_…` (−1, 60000) y `…FromAModCall_…`: No exception was thrown.
+- `Emit_InstantWithinTheStep_IsAccepted(59999)` Actual [0]; `Commit_…KeepTheirInstant` Actual [0, 0]; `Apply_EmittersInEitherOrder_…` (2 casos); `Register_TimedTypeWithoutTheWorldStep_Throws`.
+- Los 8 que pasan son guardas de lo que no debe cambiar (etapa `Terrain`, instante 0, tipo sin instante, lo que no se descarta, cero asignaciones).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

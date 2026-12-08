@@ -31,6 +31,14 @@ public sealed partial class CommandTypeRegistry
     private readonly Dictionary<string, Entry> _byTextId = new(StringComparer.Ordinal);
     private bool _isClosed;
 
+    /// <summary>A registry for a game without timed commands.</summary>
+    public CommandTypeRegistry()
+    {
+    }
+
+    /// <summary>A registry that also takes timed commands, whose instant has to fall within a step.</summary>
+    public CommandTypeRegistry(int worldStepSeconds) => _ = worldStepSeconds;
+
     /// <summary>
     /// Registers a command type with the check of its shape. Throws <see cref="ArgumentException"/> on a text
     /// id that is not <c>&lt;system&gt;.&lt;name&gt;</c> and on no allowed origin,
