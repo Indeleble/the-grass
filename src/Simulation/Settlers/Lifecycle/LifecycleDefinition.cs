@@ -26,7 +26,8 @@ public sealed record LifecycleDefinition(
     IReadOnlyList<AgePoint> MaleFertilityByAge,
     Ratio FemaleProbability,
     OrientationWeights Orientation,
-    FuneraryRules Funerary) : IContentRecord
+    FuneraryRules Funerary,
+    Ratio MortalityFreeUntilAgeYears = default) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {

@@ -1,11 +1,11 @@
 # Historia 027: Umbral de edad sin riesgo
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/ciclo-de-vida-027-umbral-de-edad-sin-riesgo
+> **Rama**: sesion/dev-ciclo-027
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-08
 
@@ -59,6 +59,13 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DeathRiskTests|FullyQualifiedName~LifecycleDefinitionTests|FullyQualifiedName~DailyDeathRollTests"` → 101 pruebas, 16 fallan (con solo la firma `MortalityFreeUntilAgeYears`, sin comportamiento):
+- `YearlyRisk_BelowTheMortalityFreeAge_IsExactlyZero` (CA-95, 4 casos): `Expected: 0/1 · Actual: 1341/10000` (edad 0).
+- `YearlyRisk_WithAnotherMortalityFreeAge_…(20, 19.999)` (CA-97): `Expected: 0 · Actual: 0,0023749374999999999`.
+- `Run_WithAMortalityFreeAgeOf30_OnlyKillsFromThatAge(20, 0)` (CA-96): muere con 20 años.
+- `BaseData_Typed_ExposesTheMortalityFreeAge` (CA-01): `Expected: 30/1 · Actual: 0/1`; `BaseData_YearlyRisk_…` a los 0 y 3 años (CA-07): `Expected: 0 · Actual: 0,030`.
+- `Load_MortalityFreeAge…` (CA-98, límites aceptados y «mayor que el último punto»), `…ChangesTheContentHash`: `[mortality_free_until_age_years] key not allowed`; `Load_WithoutTheMortalityFreeAge_…`: carga sin error.
+- Pasan ya en rojo, como control: los negativos (los rechaza el esquema por clave desconocida), CA-97 con umbral 0 y a los 20 años, y las edades de 30 o más.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

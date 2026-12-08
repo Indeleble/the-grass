@@ -97,6 +97,21 @@ public class DailyDeathRollTests
         Assert.Equal(3, world.Settlers.AliveCount);
     }
 
+    // CA-96: below the mortality-free age not even the extra risk is rolled; at it, the death is sure.
+    [Theory]
+    [InlineData(20, 0)]
+    [InlineData(30, 1)]
+    public void Run_WithAMortalityFreeAgeOf30_OnlyKillsFromThatAge(int ageYears, int expectedDeaths)
+    {
+        var world = new World(settlers: 1, extraYearlyRisk: SureDeath, ageYears: ageYears, mortalityFreeUntil: 30);
+
+        var drawn = world.Run(FirstDayClose);
+        world.ApplyPhaseOne(FirstDayClose);
+
+        Assert.Equal(Ids(expectedDeaths), drawn);
+        Assert.Equal(Ids(expectedDeaths), world.Deaths);
+    }
+
     // CA-18: three sure deaths, sent in id order and applied in phase 1 of the next step.
     [Fact]
     public void Run_WithThreeSureDeaths_SendsThemInIdOrderForTheNextStep()
@@ -255,7 +270,8 @@ public class DailyDeathRollTests
         private readonly ICommandSink _sink;
         private readonly LifecycleDailyProcess _process;
 
-        public World(int settlers, long extraYearlyRisk, ulong seed = Seed)
+        public World(
+            int settlers, long extraYearlyRisk, ulong seed = Seed, int ageYears = 30, int mortalityFreeUntil = 0)
         {
             var calendar = CalendarFromSixOClock();
             var types = new CommandTypeRegistry();
@@ -266,13 +282,21 @@ public class DailyDeathRollTests
             _process = new LifecycleDailyProcess(
                 Settlers,
                 calendar,
-                new DeathRisk(Definition(tableRisk: new Ratio(0, 1)), new FakeInputs(extraYearlyRisk)),
+                new DeathRisk(
+                    Definition(tableRisk: new Ratio(0, 1)) with
+                    {
+                        MortalityFreeUntilAgeYears = new Ratio(mortalityFreeUntil, 1),
+                    },
+                    new FakeInputs(extraYearlyRisk)),
                 new DailyDeathRoll(new KeyedRandom(new WorldSeed(seed)), Purposes()));
             for (var index = 0; index < settlers; index++)
             {
-                // Thirty natural years before the start of the game.
+                // Born that many natural years (1,461 / 4 days each) before the start of the game.
                 Settlers.Add(new NewSettler(
-                    Sex.Female, Orientation.Heterosexual, new NameRef(NameList.Female, 0), new Ratio(-21_915, 2)));
+                    Sex.Female,
+                    Orientation.Heterosexual,
+                    new NameRef(NameList.Female, 0),
+                    new Ratio(-1_461 * ageYears, 4)));
             }
         }
 

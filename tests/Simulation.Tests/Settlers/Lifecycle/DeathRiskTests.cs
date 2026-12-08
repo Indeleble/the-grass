@@ -84,10 +84,48 @@ public class DeathRiskTests
         Assert.Equal(new Ratio(1, 1), chance);
     }
 
+    // CA-95: below the threshold neither health, deprivation nor the extra risk count.
+    [Theory]
+    [InlineData("0", "0")]
+    [InlineData("14", "0")]
+    [InlineData("29.99", "0")]
+    [InlineData("29.99", "100")]
+    public void YearlyRisk_BelowTheMortalityFreeAge_IsExactlyZero(string age, string extra)
+    {
+        var risk = Build(health: "1", extra, deprivation: true, freeUntil: "30");
+
+        Assert.Equal(new Ratio(0, 1), risk.YearlyRisk(Someone, Ratio.ParseDecimal(age)));
+    }
+
+    // CA-95: a hard cut, with no ramp.
+    [Fact]
+    public void YearlyRisk_AtTheMortalityFreeAge_IsTheWholeFormula()
+    {
+        var risk = Build(health: "1", deprivation: true, freeUntil: "30");
+
+        Assert.Equal(0.01341, ToDouble(risk.YearlyRisk(Someone, new Ratio(30, 1))), Tolerance);
+    }
+
+    // CA-97: 0 turns the threshold off; one between two points keeps the interpolation of the table.
+    [Theory]
+    [InlineData("0", "0", 0.030)]
+    [InlineData("0", "3", 0.007)]
+    [InlineData("20", "19.999", 0)]
+    [InlineData("20", "20", 0.002375)]
+    public void YearlyRisk_WithAnotherMortalityFreeAge_CutsThereAndNowhereElse(
+        string freeUntil, string age, double expected)
+    {
+        var risk = Build(health: "50", freeUntil: freeUntil);
+
+        Assert.Equal(expected, ToDouble(risk.YearlyRisk(Someone, Ratio.ParseDecimal(age))), Tolerance);
+    }
+
     private static double ToDouble(Ratio value) => (double)value.Numerator / value.Denominator;
 
-    private static DeathRisk Build(string health, string extra = "0", bool deprivation = false) =>
-        new(Definition(), new FakeInputs(Signed(health), Ratio.ParseDecimal(extra), deprivation));
+    private static DeathRisk Build(string health, string extra = "0", bool deprivation = false, string freeUntil = "0") =>
+        new(
+            Definition() with { MortalityFreeUntilAgeYears = Ratio.ParseDecimal(freeUntil) },
+            new FakeInputs(Signed(health), Ratio.ParseDecimal(extra), deprivation));
 
     // Ratio.ParseDecimal reads unsigned digits only.
     private static Ratio Signed(string text)
