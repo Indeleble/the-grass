@@ -1,13 +1,13 @@
 # Historia 010: Sorteo diario de muerte
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-010-sorteo-diario-de-muerte
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/dev-ciclo-010
+> **Versión del manifiesto**: 2026-12-08a
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 10, F3, caso 12, requisito 3
@@ -47,6 +47,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter FullyQualifiedName~DailyDeathRollTests` — `Con error: 18, Superado: 0, Total: 18`. Todos por `System.NotImplementedException` en las firmas (`DailyDeathRoll.IsFatal`, `ClosingDay.Of`, `LifecycleDailyProcess.Run` y `.Descriptor`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
