@@ -35,6 +35,7 @@ public sealed record LifecycleDefinition(
         writer.WriteStages(Stages);
         writer.WriteRatios(ChildhoodEndAgeYears, AdolescenceEndAgeYears);
         writer.WritePoints(MortalityByAge);
+        writer.WriteRatio(MortalityFreeUntilAgeYears);
         writer.WriteRatios(Health.ReferencePoints, Health.Slope, Health.FactorMin, Health.FactorMax, DeprivationRiskFactor);
         writer.WriteRatios(Pairs.FormationRatePerYear, Pairs.MinAgeYears, Pairs.MaxAgeGapYears, Pairs.WidowhoodWaitYears);
         writer.WriteRatios(Conception.RatePerYear, Conception.GestationNaturalDays, Conception.PostpartumWaitYears);
