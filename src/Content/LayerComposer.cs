@@ -159,9 +159,10 @@ public static class LayerComposer
 
     private static void AppendAbsent(JsonArray list, JsonArray values)
     {
+        var present = KeysOf(list);
         foreach (var value in values)
         {
-            if (!list.Any(item => SameScalar(item!, value!)))
+            if (present.Add(KeyOf(value!)))
             {
                 list.Add(value!.DeepClone());
             }
@@ -170,24 +171,30 @@ public static class LayerComposer
 
     private static void RemovePresent(JsonArray list, JsonArray values)
     {
+        var removed = KeysOf(values);
         for (var index = list.Count - 1; index >= 0; index--)
         {
-            if (values.Any(value => SameScalar(list[index]!, value!)))
+            if (removed.Contains(KeyOf(list[index]!)))
             {
                 list.RemoveAt(index);
             }
         }
     }
 
-    // Numbers are the same by value, however they are written: 1 and 1.0 are one.
-    private static bool SameScalar(JsonNode first, JsonNode second) =>
-        NumberOf(first) is { } number ? number == NumberOf(second) : JsonNode.DeepEquals(first, second);
+    // Looked up in a set: comparing each value with each one grows with the product of the two lengths.
+    private static HashSet<string> KeysOf(JsonArray values) =>
+        values.Select(value => KeyOf(value!)).ToHashSet(StringComparer.Ordinal);
 
-    private static decimal? NumberOf(JsonNode node) =>
-        node.GetValueKind() == JsonValueKind.Number
-        && decimal.TryParse(node.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
-            ? number
-            : null;
+    // Numbers are the same by value, however they are written: "G29" gives 1 and 1.0 the same text.
+    // A text keeps its quotes, so it is never taken for a number or a boolean.
+    private static string KeyOf(JsonNode scalar)
+    {
+        var written = scalar.ToJsonString();
+        return scalar.GetValueKind() == JsonValueKind.Number
+            && decimal.TryParse(written, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+                ? number.ToString("G29", CultureInfo.InvariantCulture)
+                : written;
+    }
 
     // RFC 7396: null removes a name, an object merges name by name and anything else, lists included, replaces.
     private static JsonObject MergePatch(JsonNode? target, JsonObject patch)
