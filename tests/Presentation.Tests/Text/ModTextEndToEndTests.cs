@@ -223,6 +223,224 @@ public class ModTextEndToEndTests
         Assert.All(own, entry => Assert.StartsWith(data, entry.File, StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void CaT024_1_AModThatRemovesTheGendersOfABaseLanguage_IsDiscardedAndOnlyTheModIsListed()
+    {
+        var game = Load("genders_none");
+        game.Catalogue.SelectLanguage("es");
+
+        Assert.False(game.BlocksStartup);
+        Assert.Equal(["masculine", "feminine"], Language(game, "es").Genders);
+        var error = Assert.Single(Section(game, "genders_none").Errors);
+        Assert.Equal("InvalidGenders", error.Kind);
+        Assert.Equal("language.genders", error.Key);
+        Assert.EndsWith("language.po", error.File, StringComparison.Ordinal);
+        Assert.True(error.Line > 0);
+        Assert.All(game.Diagnostics, diagnostic => Assert.Equal("mod:genders_none", diagnostic.Origin));
+        Assert.Equal("Leña agotada", game.Catalogue.Format(Exhausted, Firewood()));
+    }
+
+    [Fact]
+    public void CaT024_1_AModThatAddsGendersToABaseLanguageWithoutThem_IsDiscarded()
+    {
+        using var mods = new TemporaryMods();
+        var gendered = mods.Add("gendered", "en", ("language.genders", "masculine feminine"));
+
+        var game = Load(gendered);
+
+        Assert.False(game.BlocksStartup);
+        Assert.Equal(["none"], Language(game, "en").Genders);
+        Assert.Equal("language.genders", Assert.Single(Section(game, "gendered").Errors).Key);
+    }
+
+    [Fact]
+    public void CaT024_2_AModWithAnInvalidSeparator_LosesItAndTheBaseLanguageStaysWhole()
+    {
+        var game = Load("bad_separator");
+        game.Catalogue.SelectLanguage("es");
+
+        Assert.False(game.BlocksStartup);
+        Assert.Equal('.', Language(game, "es").DecimalSeparator);
+        Assert.Equal("Jugar", game.Catalogue.Text(Play));
+        var error = Assert.Single(Section(game, "bad_separator").Errors);
+        Assert.Equal("InvalidDecimalSeparator", error.Kind);
+        Assert.Equal("language.decimal_separator", error.Key);
+        Assert.True(error.Line > 0);
+    }
+
+    [Theory]
+    [InlineData("language.group_separator", "ab", "InvalidGroupSeparator")]
+    [InlineData("language.decimal_separator", ",", "EqualSeparators")]
+    [InlineData("language.group_separator", ".", "EqualSeparators")]
+    [InlineData("language.plural_categories", "other", "InvalidPluralCategories")]
+    [InlineData("language.name", " ", "MissingName")]
+    [InlineData("language.genders", "feminine", "InvalidGenders")]
+    [InlineData("language.genders", "Neuter!", "InvalidGenders")]
+    public void CaT024_2_AnyWrongMetadataOfAMod_LeavesTheOneOfTheBaseGame(string key, string value, string kind)
+    {
+        using var mods = new TemporaryMods();
+        var wrong = mods.Add("wrong", "es", (key, value));
+
+        var game = Load(wrong);
+
+        Assert.False(game.BlocksStartup);
+        var spanish = Language(game, "es");
+        Assert.Equal("Español", spanish.Name);
+        Assert.Equal('.', spanish.DecimalSeparator);
+        Assert.Equal(',', spanish.GroupSeparator);
+        Assert.Equal(["masculine", "feminine"], spanish.Genders);
+        Assert.Equal(["one", "other"], spanish.PluralCategories);
+        var error = Assert.Single(Section(game, "wrong").Errors);
+        Assert.Equal(kind, error.Kind);
+        Assert.Equal(key, error.Key);
+    }
+
+    [Fact]
+    public void CaT024_2_AWrongValueOfALaterMod_KeepsTheValidOneOfTheEarlierMod()
+    {
+        using var mods = new TemporaryMods();
+        var first = mods.Add("first", "es", ("language.name", "Castellano"));
+        var second = mods.Add("second", "es", ("language.name", " "));
+
+        var game = Load(first, second);
+
+        Assert.Equal("Castellano", Language(game, "es").Name);
+        Assert.Equal("mod:second", Assert.Single(game.Report.Mods).Origin);
+    }
+
+    [Fact]
+    public void CaT024_2_AModThatDropsAPluralCategoryOfTheBaseGame_IsDiscarded()
+    {
+        var result = ValidateMetadata(
+            [("language.plural_categories", "one many other")],
+            [("language.plural_categories", "one other")]);
+
+        Assert.False(result.BlocksStartup);
+        Assert.Equal(["one", "many", "other"], result.Languages.Single(language => language.Code == "es").PluralCategories);
+        Assert.Equal(TextDiagnosticKind.InvalidPluralCategories, Assert.Single(result.Diagnostics).Kind);
+    }
+
+    [Fact]
+    public void AWrongValueOfTheBaseGame_StillBlocksUnderAValidOneOfAMod()
+    {
+        var result = ValidateMetadata(
+            [("language.plural_categories", "lots")],
+            [("language.plural_categories", "one other")]);
+
+        Assert.True(result.BlocksStartup);
+        Assert.Equal("base", Assert.Single(result.Diagnostics).Origin);
+    }
+
+    [Theory]
+    [InlineData("zz", TextDiagnosticKind.FallbackNotInstalled)]
+    [InlineData(" ", TextDiagnosticKind.EmptyFallback)]
+    [InlineData("es", TextDiagnosticKind.FallbackCycle)]
+    public void CaT024_2_AWrongFallbackOfAMod_LeavesTheFallbackOfTheBaseGame(string fallback, TextDiagnosticKind kind)
+    {
+        var result = ValidateMetadata([("language.fallback", "en")], [("language.fallback", fallback)]);
+
+        Assert.False(result.BlocksStartup);
+        Assert.Equal("en", result.Languages.Single(language => language.Code == "es").Fallback);
+        Assert.Equal(kind, Assert.Single(result.Diagnostics).Kind);
+    }
+
+    // Giving 'a' its fallback of the game back closes 'a -> b -> d -> a', which has to be broken too.
+    [Fact]
+    public void CaT024_2_ARestoredFallbackThatClosesAnotherModCycle_LeavesNoCycle()
+    {
+        static IReadOnlyList<TextEntry> Layered(string code, params (string Origin, string? Fallback)[] layers) =>
+        [
+            new("language.name", code, layers[0].Origin, code + "/language.po", 1),
+            new("language.genders", "none", layers[0].Origin, code + "/language.po", 2),
+            new("language.plural_categories", "one other", layers[0].Origin, code + "/language.po", 3),
+            new("language.decimal_separator", ".", layers[0].Origin, code + "/language.po", 4),
+            new("language.group_separator", ",", layers[0].Origin, code + "/language.po", 5),
+            .. layers.Where(layer => layer.Fallback is not null)
+                .Select(layer => new TextEntry("language.fallback", layer.Fallback!, layer.Origin, code + "/language.po", 6)),
+        ];
+
+        var result = new LanguageMetadataValidator("base").Validate(new Dictionary<string, IReadOnlyList<TextEntry>>
+        {
+            ["a"] = Layered("a", ("base", "b"), ("mod:m", "e")),
+            ["b"] = Layered("b", ("base", null), ("mod:m", "d")),
+            ["d"] = Layered("d", ("mod:m", "a")),
+            ["e"] = Layered("e", ("mod:m", "a")),
+        });
+
+        Assert.False(result.BlocksStartup);
+        Assert.Equal(["b", null, null, null], result.Languages.Select(language => language.Fallback));
+    }
+
+    [Fact]
+    public void CaT024_3_ANewLanguageWithWrongMetadata_IsTheOnlyOneLost()
+    {
+        var game = Load("broken_language", "alpha");
+
+        Assert.False(game.BlocksStartup);
+        Assert.Equal(["ca", "en", "es"], game.Languages.Select(language => language.Code));
+        var section = Assert.Single(game.Report.Mods);
+        Assert.Equal("mod:broken_language", section.Origin);
+        Assert.Equal("InvalidDecimalSeparator", Assert.Single(section.Errors).Kind);
+    }
+
+    [Fact]
+    public void CaT024_4_ValidMetadataOfAMod_IsAppliedAsBefore()
+    {
+        using var mods = new TemporaryMods();
+        var valid = mods.Add(
+            "valid",
+            "es",
+            ("language.decimal_separator", ","),
+            ("language.group_separator", "."),
+            ("language.genders", "masculine feminine neuter"));
+
+        var game = Load(valid);
+
+        var spanish = Language(game, "es");
+        Assert.Equal(',', spanish.DecimalSeparator);
+        Assert.Equal('.', spanish.GroupSeparator);
+        Assert.Equal(["masculine", "feminine", "neuter"], spanish.Genders);
+        Assert.Empty(game.Report.Mods);
+    }
+
+    [Fact]
+    public void CaT024_5_WithoutMods_TheMetadataAndTextsAreTheOnesOfTheGame()
+    {
+        var game = Load(Array.Empty<string>());
+        game.Catalogue.SelectLanguage("es");
+
+        Assert.Empty(game.Diagnostics);
+        Assert.Equal(["en", "es"], game.Languages.Select(language => language.Code));
+        Assert.Equal(["masculine", "feminine"], Language(game, "es").Genders);
+        Assert.Equal("Jugar", game.Catalogue.Text(Play));
+        Assert.Equal("Leña agotada", game.Catalogue.Format(Exhausted, Firewood()));
+    }
+
+    private static LanguageMetadata Language(Loaded game, string code) =>
+        Assert.Single(game.Languages, language => language.Code == code);
+
+    // Metadata a fixture cannot give: the base game of the fixtures has no fallback and no optional plural category.
+    private static LanguageMetadataResult ValidateMetadata((string Key, string Text)[] game, (string Key, string Text)[] mod)
+    {
+        static IEnumerable<TextEntry> Entries(string origin, string code, IEnumerable<(string Key, string Text)> values) =>
+            values.Select((value, line) => new TextEntry(value.Key, value.Text, origin, code + "/language.po", line + 1));
+
+        static IEnumerable<(string Key, string Text)> Complete(string name) =>
+        [
+            ("language.name", name),
+            ("language.genders", "none"),
+            ("language.plural_categories", "one other"),
+            ("language.decimal_separator", "."),
+            ("language.group_separator", ","),
+        ];
+
+        return new LanguageMetadataValidator("base").Validate(new Dictionary<string, IReadOnlyList<TextEntry>>
+        {
+            ["en"] = [.. Entries("base", "en", Complete("English"))],
+            ["es"] = [.. Entries("base", "es", Complete("Español").Concat(game)), .. Entries("mod:extra", "es", mod)],
+        });
+    }
+
     private static TextKey Key(string value) =>
         TextKey.TryCreate(value, out var key) ? key : throw new ArgumentException($"Invalid key '{value}'.", nameof(value));
 
