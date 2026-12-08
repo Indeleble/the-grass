@@ -320,6 +320,17 @@ public class ModTextEndToEndTests
         Assert.Equal(TextDiagnosticKind.InvalidPluralCategories, Assert.Single(result.Diagnostics).Kind);
     }
 
+    [Fact]
+    public void AWrongValueOfTheBaseGame_StillBlocksUnderAValidOneOfAMod()
+    {
+        var result = ValidateMetadata(
+            [("language.plural_categories", "lots")],
+            [("language.plural_categories", "one other")]);
+
+        Assert.True(result.BlocksStartup);
+        Assert.Equal("base", Assert.Single(result.Diagnostics).Origin);
+    }
+
     [Theory]
     [InlineData("zz", TextDiagnosticKind.FallbackNotInstalled)]
     [InlineData(" ", TextDiagnosticKind.EmptyFallback)]
