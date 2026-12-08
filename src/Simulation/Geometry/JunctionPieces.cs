@@ -7,7 +7,7 @@ namespace TheGrass.Simulation.Geometry;
 public readonly record struct JunctionBranch(long SegmentId, Mm2 End, int WidthMm, int SagittaMm = 0);
 
 /// <summary>The shape of the corners, taken from data/ and converted to millimetres by the caller.</summary>
-/// <param name="ToleranceMm">The geometric tolerance: how far off the line a branch end may be in line.</param>
+/// <param name="ToleranceMm">The geometric tolerance: what is closer than this is one point or one line.</param>
 public readonly record struct JunctionShape(int CornerRadiusMm, int MaxTangentMm, int ToleranceMm);
 
 /// <summary>The angle limits of a junction, taken from data/ and converted by the caller.</summary>

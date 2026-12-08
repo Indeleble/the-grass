@@ -36,6 +36,10 @@ public static class JunctionBuilder
             }
 
             corners[i] = corner;
+            if (corner.Reach == 0 && corner.NextReach == 0)
+            {
+                axes[(i + 1) % axes.Length].ShareRightEdgeStart(axes[i], shape.ToleranceMm);
+            }
         }
 
         return Cuts(axes, corners) is { } cuts ? Assemble(nodeId, axes, corners, cuts) : null;
@@ -134,52 +138,60 @@ public static class JunctionBuilder
             return null;
         }
 
-        var lengths = (Int128)axis.HeadingLength * next.HeadingLength;
+        // In line, or so nearly that the edges only meet far behind the node: one width tapers into the other.
+        var taper = Math.Abs(axis.WidthMm - next.WidthMm) / 2;
+        var straight = new Corner(taper, taper, 0);
+        var opening = new Opening(
+            (Int128)axis.HeadingLength * next.HeadingLength,
+            dot,
+            Int128.Abs(Predicates.Cross(axis.Node, axis.Heading, next.Heading)));
+        if (IsInLine(opening, Math.Max(axis.WidthMm, next.WidthMm), shape))
+        {
+            return straight;
+        }
+
         if (turn < 0)
         {
             // Over half a turn: the platform goes round the node, bulging away from it.
             var meanHalfWidth = ((double)axis.WidthMm + next.WidthMm) / 4;
 
-            return new(0, 0, GeoRound.ToInt32(-meanHalfWidth * (1 - HalfAngleSine(lengths, dot))));
-        }
-
-        // In line, or so nearly that the edges only meet far behind the node: one width tapers into the other.
-        var taper = Math.Abs(axis.WidthMm - next.WidthMm) / 2;
-        var straight = new Corner(taper, taper, 0);
-        if (turn == 0)
-        {
-            return straight;
+            return new(0, 0, GeoRound.ToInt32(-meanHalfWidth * (1 - opening.HalfAngleSine)));
         }
 
         // How far along each edge both meet: (other half width + own half width * cos) / sin.
-        var across = Int128.Abs(Predicates.Cross(axis.Node, axis.Heading, next.Heading));
-        var reach = Exact.Rounded((next.WidthMm * lengths) + ((Int128)axis.WidthMm * dot), 2 * across);
-        var nextReach = Exact.Rounded((axis.WidthMm * lengths) + ((Int128)next.WidthMm * dot), 2 * across);
+        var reach = MeetingDistance(opening, axis.WidthMm, next.WidthMm);
+        var nextReach = MeetingDistance(opening, next.WidthMm, axis.WidthMm);
 
         return Int128.Min(reach, nextReach) < -shape.MaxTangentMm
             ? straight
-            : Rounded(new(reach, nextReach, 0), shape, (lengths, dot, across));
+            : WithFillet(new(reach, nextReach, 0), opening, shape);
     }
 
+    // Opposite ways, so nearly that two roads of that width would have a corner within the tolerance. Both
+    // sides of the pair get the same answer: (half width + radius) * sin / 2 <= tolerance.
+    private static bool IsInLine(Opening opening, int widthMm, JunctionShape shape) =>
+        opening.Dot < 0
+        && (widthMm + (2L * shape.CornerRadiusMm)) * opening.Across <= 4 * shape.ToleranceMm * opening.Lengths;
+
+    private static Int128 MeetingDistance(Opening opening, int ownWidthMm, int otherWidthMm) => Exact.Rounded(
+        (ownWidthMm * opening.OnePlusCosine) + ((otherWidthMm - ownWidthMm) * opening.Lengths),
+        2 * opening.Across);
+
     // Moves both reaches out to where an arc of the corner radius touches the edges, within the maximum.
-    private static Corner Rounded(Corner sharp, JunctionShape shape, (Int128 Lengths, long Dot, Int128 Across) angle)
+    private static Corner WithFillet(Corner sharp, Opening opening, JunctionShape shape)
     {
-        var (lengths, dot, across) = angle;
         var tangent = Int128.Clamp(
-            Exact.Rounded(shape.CornerRadiusMm * (lengths + dot), across), 0, shape.MaxTangentMm);
+            Exact.Rounded(shape.CornerRadiusMm * opening.OnePlusCosine, opening.Across), 0, shape.MaxTangentMm);
         if (tangent == 0)
         {
             return sharp;
         }
 
-        var radius = (double)tangent * (double)across / (double)(lengths + dot);
-        var sagitta = GeoRound.ToInt32(radius * (1 - HalfAngleSine(lengths, dot)));
+        var radius = (double)tangent * (double)opening.Across / (double)opening.OnePlusCosine;
+        var sagitta = GeoRound.ToInt32(radius * (1 - opening.HalfAngleSine));
 
         return new(sharp.Reach + tangent, sharp.NextReach + tangent, sagitta);
     }
-
-    private static double HalfAngleSine(Int128 lengths, long dot) =>
-        DetMath.Sqrt((double)Int128.Max(lengths - dot, 0) / (double)(2 * lengths));
 
     // Where each strip starts: past the corners of both its edges. Null when that leaves no strip.
     private static long[]? Cuts(BranchAxis[] axes, Corner[] corners)
@@ -280,6 +292,18 @@ public static class JunctionBuilder
         Left = 1,
     }
 
+    // The angle between two ways, as the product of their lengths and their dot and cross products with it.
+    private readonly record struct Opening(Int128 Lengths, long Dot, Int128 Across)
+    {
+        // Near half a turn the lengths, rounded down, are too coarse to add to the dot product: the same
+        // value then comes from (L + D) (L - D) = across^2.
+        public Int128 OnePlusCosine =>
+            Dot >= 0 ? Lengths + Dot : Exact.Rounded(Across * Across, Lengths - Dot);
+
+        public double HalfAngleSine =>
+            DetMath.Sqrt((double)Int128.Max(Lengths - Dot, 0) / (double)(2 * Lengths));
+    }
+
     // How far from the node the corner ends on each of its two edges, and the bulge of its arc.
     private readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm);
 
@@ -288,6 +312,7 @@ public static class JunctionBuilder
     {
         private readonly Mm2[] _axis;
         private readonly long[] _lengths;
+        private Mm2? _sharedRightStart;
 
         public BranchAxis(Mm2 node, JunctionBranch branch)
         {
@@ -341,9 +366,26 @@ public static class JunctionBuilder
             ring.Add(PointAt(to, side));
         }
 
+        // Where the edge of the previous road meets this one at the node, both name one position: computed
+        // twice, rounding could leave two points that should be the same a millimetre apart.
+        public void ShareRightEdgeStart(BranchAxis previous, int toleranceMm)
+        {
+            var theirs = previous.PointAt(0, Side.Left);
+            var ours = PointAt(0, Side.Right);
+            if (Math.Abs(theirs.X - ours.X) <= toleranceMm && Math.Abs(theirs.Z - ours.Z) <= toleranceMm)
+            {
+                _sharedRightStart = theirs;
+            }
+        }
+
         // Half a width to one side of the axis. Up to the node, along the tangent, also behind it.
         public Mm2 PointAt(long distance, Side side)
         {
+            if (distance == 0 && side == Side.Right && _sharedRightStart is { } shared)
+            {
+                return shared;
+            }
+
             if (distance <= 0)
             {
                 return Offset(Node, Unit(Node, Heading), distance, side);
