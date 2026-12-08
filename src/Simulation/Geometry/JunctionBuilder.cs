@@ -42,19 +42,41 @@ public static class JunctionBuilder
     internal static JunctionPieces? FromRing(
         long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
     {
-        var corners = new Corner[ring.Length];
         var onTop = new bool[ring.Length];
         for (var i = 0; i < ring.Length; i++)
         {
+            onTop[i] = SideBySideRoads.AreOnTop(ring[i], ring[(i + 1) % ring.Length], shape.ToleranceMm);
+        }
+
+        if (CornersOf(ring, onTop, shape, innerHalfWidthMm) is not { } corners)
+        {
+            reason = JunctionLimits.AngleReason;
+
+            return null;
+        }
+
+        var pieces = Cuts(ring, corners) is { } cuts && Absorb(ring, onTop, corners, cuts, shape)
+            ? Assemble(platformId, ring, corners, cuts)
+            : null;
+        reason = pieces is null ? JunctionLimits.OverlapReason : null;
+
+        return pieces;
+    }
+
+    // The corner after each branch; null when two of them leave one node the same way. Roads on top of each
+    // other only have to clear the road between their nodes.
+    private static Corner[]? CornersOf(
+        BranchAxis[] ring, bool[] onTop, JunctionShape shape, int innerHalfWidthMm)
+    {
+        var corners = new Corner[ring.Length];
+        for (var i = 0; i < ring.Length; i++)
+        {
             var next = ring[(i + 1) % ring.Length];
-            onTop[i] = SideBySideRoads.AreOnTop(ring[i], next, shape.ToleranceMm);
             var found = onTop[i]
                 ? new Corner(innerHalfWidthMm, innerHalfWidthMm, 0)
                 : Between(ring[i], next, shape, innerHalfWidthMm);
             if (found is not { } corner)
             {
-                reason = JunctionLimits.AngleReason;
-
                 return null;
             }
 
@@ -65,12 +87,7 @@ public static class JunctionBuilder
             }
         }
 
-        var pieces = Cuts(ring, corners) is { } cuts && Absorb(ring, onTop, corners, cuts, shape)
-            ? Assemble(platformId, ring, corners, cuts)
-            : null;
-        reason = pieces is null ? JunctionLimits.OverlapReason : null;
-
-        return pieces;
+        return corners;
     }
 
     // Roads on top of each other start level and have one border, with no corner between them.
