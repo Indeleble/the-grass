@@ -96,13 +96,13 @@ internal sealed class PlayerCommandInbox(CommandQueue queue) : IPlayerCommandInb
     }
 
     // The cut at the start of a step: what is queued now is sealed with it.
-    internal void SealInto(CommandQueue target)
+    internal void SealQueued()
     {
         lock (_gate)
         {
             foreach (var order in _queued)
             {
-                order.SendTo(target);
+                order.SendTo(queue);
             }
 
             _queued.Clear();

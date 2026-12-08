@@ -80,7 +80,7 @@ public sealed class CommandQueue
         }
 
         _isApplying = true;
-        _playerInbox.SealInto(this);
+        _playerInbox.SealQueued();
         Seal();
         _outcomes.Clear();
         _applying.Sort();
