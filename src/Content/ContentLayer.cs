@@ -14,6 +14,12 @@ public enum LayerOperation
 
     /// <summary>'patch': a merge patch (RFC 7396) on an existing entry.</summary>
     Patch,
+
+    /// <summary>'add_to': values for lists of scalar values of an existing entry (ADR-0021, D12).</summary>
+    AddTo,
+
+    /// <summary>'remove_from': values to take out of lists of scalar values of an existing entry.</summary>
+    RemoveFrom,
 }
 
 /// <summary>One change to a table. Its target is named by the 'id' of <paramref name="Entry"/>.</summary>

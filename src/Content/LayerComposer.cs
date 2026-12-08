@@ -43,6 +43,11 @@ public static class LayerComposer
     private static ContentError? Apply(
         ContentChange change, int position, string origin, SortedDictionary<string, ContentEntry<JsonObject>> composed)
     {
+        if (change.Operation is LayerOperation.AddTo or LayerOperation.RemoveFrom)
+        {
+            throw new NotImplementedException();
+        }
+
         if (EntryListValidator.IdOf(change.Entry) is not { } id)
         {
             var reason = ErrorMessages.ChangeWithoutId(OperationName(change.Operation), origin, position);
