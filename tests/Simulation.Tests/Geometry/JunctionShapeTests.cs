@@ -248,6 +248,57 @@ public class JunctionShapeTests
         }
     }
 
+    // A road across a gentle curve at an angle, on either side of it. Tight curves are only covered at the
+    // right angle of CU-03.
+    [Theory]
+    [InlineData(20_000, 2_000, 2_000)]
+    [InlineData(20_000, 4_000, 1_500)]
+    [InlineData(50_000, 2_000, 1_500)]
+    [InlineData(50_000, 4_000, 4_000)]
+    public void Build_ObliqueRoadOnAGentleCurve_Partitions(int radiusMm, int curveWidthMm, int sideWidthMm)
+    {
+        var turn = 7_000.0 / radiusMm;
+        var sagitta = (int)Math.Round(radiusMm * (1 - Math.Cos(turn / 2)));
+        var east = (int)Math.Round(radiusMm * Math.Sin(turn));
+        var north = (int)Math.Round(radiusMm * (1 - Math.Cos(turn)));
+
+        foreach (var bearing in Enumerable.Range(40, 101).Concat(Enumerable.Range(220, 101)))
+        {
+            AssertPartition(Build(
+            [
+                new(1, new(Node.X + east, Node.Z - north), curveWidthMm, -sagitta),
+                new(2, new(Node.X - east, Node.Z - north), curveWidthMm, sagitta),
+                Straight(3, bearing, sideWidthMm, 7_000),
+            ]));
+        }
+    }
+
+    // I1 with curves, which may even cross each other further out: never an exception.
+    [Fact]
+    public void Build_AnyCurvedJunction_NeverThrows()
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var random = new Random(812);
+
+        for (var round = 0; round < 3_000; round++)
+        {
+            var branches = new JunctionBranch[random.Next(2, 6)];
+            for (var i = 0; i < branches.Length; i++)
+            {
+                var length = random.Next(3_000, 30_000);
+                branches[i] = new(
+                    i + 1,
+                    At(random.Next(0, 360), length),
+                    widths[random.Next(widths.Length)],
+                    random.Next(-length / 5, length / 5));
+            }
+
+            var failure = Record.Exception(() => JunctionBuilder.Build(NodeId, Node, branches, Shape));
+
+            Assert.True(failure is null, $"{string.Join("; ", branches)}: {failure}");
+        }
+    }
+
     // I1: never an exception nor a degenerate shape.
     [Theory]
     [InlineData(0, 90, 2_000)]
