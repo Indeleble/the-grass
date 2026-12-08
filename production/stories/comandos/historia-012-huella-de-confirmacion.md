@@ -1,12 +1,12 @@
 # Historia 012: Huella de confirmación
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-012-huella-de-confirmacion
-> **Versión del manifiesto**: 2026-12-03c
+> **Rama**: sesion/dev-comandos-012
+> **Versión del manifiesto**: 2026-12-08a
 > **Última actualización**: 2026-12-08
 
 > **Reescrita el 2026-12-08 (admin, decisión del usuario, opción A).** Hay **un solo tipo de huella**, `Preview/PlanFingerprint`, ya implementado en geometria-compartida 013. No se crea un tipo de huella en `Commands/`. Cambia CA-C012-3: la huella por defecto **no es válida y nunca coincide** (sustituye a la confirmación del 2026-12-05, «sin valor reservado»). Se ajustan archivos y dependencias.
@@ -50,7 +50,9 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ConfirmationFingerprintTests"` — 5 fallan y 3 pasan.
+- Fallan con `System.NotImplementedException` en `RejectionReasons.get_ResultChanged()`: `ResultChanged_IsAStableIdOutsideTheRangeOfTheOwners`, `PlayerCommand_WhenTheStateChangedSinceThePreview_IsRejectedWholeAsResultChanged` y los tres casos de `PlayerCommand_WithTheDefaultFingerprint_IsRejectedWholeAsResultChanged`.
+- Pasan desde el principio porque fijan comportamiento que ya existía (geometria-compartida 013 y comandos 004): `PlayerCommand_WhenTheStateDidNotChange_IsApplied`, `Fingerprint_OfAFixedEvaluation_IsTheGoldenValue` (valor capturado de la implementación) y `Confirming_AComputedFingerprint_DoesNotAllocate`.
 **Verde final** (lo rellena /dev-story):
 
 ## Preguntas abiertas
