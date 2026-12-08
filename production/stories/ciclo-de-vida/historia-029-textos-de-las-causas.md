@@ -1,11 +1,11 @@
 # Historia 029: Textos de las causas de muerte
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/ciclo-de-vida-029-textos-de-las-causas
+> **Rama**: sesion/dev-ciclo-029
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-08
 
@@ -45,7 +45,10 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que compruebe las claves en `en` y `es`, escrito antes que los datos y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests/Presentation.Tests.csproj --filter "FullyQualifiedName~Ca67"` — 5 fallan, 0 pasan:
+- `Ca67_EveryCauseOfDeathOfTheGame_HasAText`: `'reasons.lifecycle.natural_causes' is missing in 'en'` (y así las 4 causas en `en` y `es`).
+- `Ca67_ACauseOfDeath_HasItsTextInEnglishAndSpanish` (4 casos): `Assert.Single() Failure: The collection did not contain any matching items`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

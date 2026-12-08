@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Jeffijoe.MessageFormat;
 using TheGrass.Content.Locale;
 using TheGrass.Presentation.Text;
+using TheGrass.Simulation.Settlers.Lifecycle;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Text;
@@ -15,6 +17,8 @@ namespace TheGrass.Presentation.Tests.Text;
 public class LocaleCoverageTests
 {
     private const string Name = "msgid \"resources.firewood.name\"\nmsgstr ";
+
+    private static readonly string[] ShippedLanguages = ["en", "es"];
 
     [Fact]
     public void TheBaseLocale_IsReadWithoutFormErrorsAndOffersEnglishAndSpanish()
@@ -28,6 +32,40 @@ public class LocaleCoverageTests
 
     [Fact]
     public void Ca24_SpanishHasEveryEnglishKeyAndEveryGender() => AssertNone(LocaleCoverage.Missing(LocaleData.Base()));
+
+    [Theory]
+    [InlineData(DeathCauses.NaturalCauses, "Natural causes", "Causas naturales")]
+    [InlineData(DeathCauses.WaterDeprivation, "Thirst", "Sed")]
+    [InlineData(DeathCauses.FoodDeprivation, "Hunger", "Hambre")]
+    [InlineData(DeathCauses.HeatDeprivation, "Cold", "Frío")]
+    public void Ca67_ACauseOfDeath_HasItsTextInEnglishAndSpanish(string cause, string english, string spanish)
+    {
+        var translated = LocaleData.Base().Translated;
+        var key = ReasonKeyOf(cause);
+
+        Assert.Equal(english, Assert.Single(translated["en"], entry => entry.Key == key).Text);
+        Assert.Equal(spanish, Assert.Single(translated["es"], entry => entry.Key == key).Text);
+    }
+
+    // Read from the type, so that a cause added to the game cannot stay without a text.
+    [Fact]
+    public void Ca67_EveryCauseOfDeathOfTheGame_HasAText()
+    {
+        var causes = typeof(DeathCauses).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.IsLiteral && field.FieldType == typeof(string))
+            .Select(field => (string)field.GetRawConstantValue()!)
+            .ToList();
+        var translated = LocaleData.Base().Translated;
+
+        Assert.NotEmpty(causes);
+        AssertNone(
+        [
+            .. ShippedLanguages.SelectMany(language => causes
+                .Select(ReasonKeyOf)
+                .Where(key => translated[language].All(entry => entry.Key != key))
+                .Select(key => $"'{key}' is missing in '{language}'")),
+        ]);
+    }
 
     [Fact]
     public void Coherence_TheBaseLanguagesHaveNoHolePluralOrGenderError() =>
@@ -122,6 +160,8 @@ public class LocaleCoverageTests
 
         Assert.Contains("'es'", mismatch, StringComparison.Ordinal);
     }
+
+    private static string ReasonKeyOf(string cause) => $"reasons.lifecycle.{cause}";
 
     private static void AssertNone(IReadOnlyList<string> problems) =>
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
