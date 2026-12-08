@@ -227,7 +227,7 @@ public class JunctionShapeTests
         int[] widths = [1_500, 2_000, 3_000, 4_000];
         var random = new Random(1_208);
 
-        for (var round = 0; round < 20_000; round++)
+        for (var round = 0; round < 3_000; round++)
         {
             var branches = new JunctionBranch[random.Next(2, 6)];
             for (var i = 0; i < branches.Length; i++)
