@@ -25,8 +25,8 @@
 - Límite: sin impacto de rendimiento.
 
 ## Criterios de aceptación
-- [ ] GIVEN las cuatro causas del juego base WHEN se buscan sus textos THEN existen en `en` y `es` con estos valores: `natural_causes` «Natural causes» / «Causas naturales»; `water_deprivation` «Thirst» / «Sed»; `food_deprivation` «Hunger» / «Hambre»; `heat_deprivation` «Cold» / «Frío».
-- [ ] GIVEN los PO WHEN corre la validación de idiomas THEN no hay claves que falten, repetidas ni mal formadas.
+- [x] GIVEN las cuatro causas del juego base WHEN se buscan sus textos THEN existen en `en` y `es` con estos valores: `natural_causes` «Natural causes» / «Causas naturales»; `water_deprivation` «Thirst» / «Sed»; `food_deprivation` «Hunger» / «Hambre»; `heat_deprivation` «Cold» / «Frío». — `Ca67_ACauseOfDeath_HasItsTextInEnglishAndSpanish`, `Ca67_EveryCauseOfDeathOfTheGame_HasAText`
+- [x] GIVEN los PO WHEN corre la validación de idiomas THEN no hay claves que falten, repetidas ni mal formadas. — `TheBaseLocale_IsReadWithoutFormErrorsAndOffersEnglishAndSpanish`, `Ca24_SpanishHasEveryEnglishKeyAndEveryGender`
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: la clave es reasons.lifecycle.<causa> (ADR-0027 D2, «avisos y motivos»), en un archivo nuevo lifecycle.po en cada idioma]`
@@ -49,7 +49,21 @@ N/A — implementar contra los criterios de aceptación
 - `Ca67_EveryCauseOfDeathOfTheGame_HasAText`: `'reasons.lifecycle.natural_causes' is missing in 'en'` (y así las 4 causas en `en` y `es`).
 - `Ca67_ACauseOfDeath_HasItsTextInEnglishAndSpanish` (4 casos): `Assert.Single() Failure: The collection did not contain any matching items`.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): **NO HAY VERDE (INCOMPLETE).** `dotnet test TheGrass.sln`: Simulation 3854/3854; Presentation 602/603. `dotnet format --verify-no-changes` OK. Falla `LocaleStyleTests.Style_TheBaseTextsKeepTheirForm`: `'reasons.lifecycle.<causa>' is a sentence without a final full stop` (las 4 causas en `en` y `es`).
+
+## Bloqueo
+La comprobación de estilo (textos 012, decisión 4 del 2026-12-07) exige punto final en todo `reasons.*`; esta historia fija «Thirst», «Sed», etc. sin punto y la clave `reasons.lifecycle.<causa>`. La especificación de idioma y textos (línea 49) solo pide punto «en frases completas de avisos y motivos», y estos textos no son frases. El arreglo toca `tests/Presentation.Tests/Text/LocaleStyleTests.cs`, que esta sesión no tiene reclamado.
+
+[PREGUNTA: sin aplicar] ¿Cómo se resuelve?
+- (a) **Recomendada:** en `LocaleStyle.IsSentence`, no tratar `reasons.lifecycle.*` como frase, y añadir ese caso a `Style_ARightFormOrOneThatFormCannotDecide_IsAccepted`. Los textos no cambian. Límite: una frase completa futura bajo ese prefijo no se comprobaría.
+- (b) Poner punto a los 8 textos: cambia los valores decididos y el criterio 1.
+- (c) Otra forma de clave: revierte la decidida (022 y 023 la citan).
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: CHANGES REQUIRED · Archivos: `data/locale/{en,es}/lifecycle.po`, `LocaleCoverageTests.cs`
+1. Obligatorio: la suite está en rojo por `Style_TheBaseTextsKeepTheirForm` (ver «Bloqueo») — Consecuencia: integrar la rama dejaría `main` en rojo — Propuesta: arreglar antes de integrar, opción (a).
+
+Sin más sugerencias. La duplicación de la lista de idiomas vista al revisar ya se corrigió (commit `refactor`).
 
 ## Dependencias
 - Depende de: 028 (la dependencia de la 023 se retiró el 2026-12-08, decisión del usuario)
