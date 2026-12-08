@@ -61,6 +61,13 @@ N/A — implementar contra los criterios de aceptación
 - Esta historia no tira azar: no declara ningún propósito. `conception` lo declarará la 015 (TD-130).
 - Dependencias 003, 006 y 008 hechas; versión del manifiesto puesta a 2026-12-08b. Sin `/story-readiness` previo.
 
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `ConceptionChance.cs`, `FertilityTable.cs`, `DeathRisk.cs`, `PartnerFormation.cs`, `ConceptionChanceTests.cs`
+Comprobaciones: build sin warnings, format y tests en verde · ADR-0004: COMPLIANT · arquitectura: CLEAN · TDD: OK · Godot: N/A. Revisada por la misma sesión que implementó (sin subagentes).
+1. `YearlyRate` (la usan muerte, pareja y concepción) vive en `DeathRisk.cs` para no pedir más archivos — Consecuencia: quien la busque no la encuentra por el nombre del archivo — Propuesta: deuda, moverla a su archivo (disparador: la próxima historia que toque `DeathRisk.cs`).
+2. La probabilidad es un `Ratio` exacto que multiplica dos fertilidades interpoladas: con edades de fundadores de muchos decimales (del orden de 6 o más) en los dos de la pareja, el resultado podría no caber en `long` — Consecuencia: excepción `checked` en el paso diario; con las edades en la rejilla del calendario o con pocos decimales no ocurre — Propuesta: deuda (disparador: la historia que sortee la edad de los fundadores).
+3. CA-92 de la historia y la nota de calibración de la especificación dicen que el hombre de 17 años tiene fertilidad 0; F5 y la tabla dan 0,5 — Consecuencia: quien calibre la natalidad inicial parte de un dato falso — Propuesta: corregir la nota de la especificación (sesión principal) si el usuario confirma F5.
+
 ## Dependencias
 - Depende de: 003, 006, 008 (la interpolación de tablas se comparte)
 - Desbloquea: 015
