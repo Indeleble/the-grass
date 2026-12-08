@@ -1,13 +1,13 @@
 # Historia 011: Los comandos de una llamada a un mod se retienen hasta que termina bien
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-011-retencion-por-llamada-de-mod
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-comandos-011
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 21
@@ -20,7 +20,8 @@
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: origen mod, emisor = ID del mod; un mod envía datos, no escribe estado.
-- Prohibido: depender del orden de carga de los mods.
+- Obligatorio: una llamada que falla (excepción o presupuesto de operaciones, aunque el mod capture la excepción) descarta sus comandos (A-0021 D8).
+- Prohibido: depender del orden de carga de los mods; registrar comandos de mods.
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
@@ -45,7 +46,12 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~ModCommandScopeTests`
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Commands.ModCommandScope.Open(CommandQueue queue, CommandTypeRegistry types, String modId)
+Con error! - Con error: 11, Superado: 0, Omitido: 0, Total: 11 - TheGrass.Simulation.Tests.dll
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
