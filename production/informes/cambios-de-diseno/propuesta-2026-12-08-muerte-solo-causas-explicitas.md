@@ -170,4 +170,13 @@ Decididas por el usuario el 2026-12-08 (todas, la recomendada):
 2. Decidido (2026-12-08): la causa `risk` se renombra a `natural_causes`, conservando el código 1 (apartado b).
 3. Decidido (2026-12-08): la ficha de una muerte por sorteo muestra solo «Causas naturales», sin «con carencia», por ahora (apartado b).
 
-**Siguiente paso:** revisión del systems-designer (apartado g); después, `/propagate-design-change` en modo admin.
+**Revisión del systems-designer (apartado g), hecha el 2026-12-08:** APPROVE WITH CHANGES, en `production/informes/cambios-de-diseno/revision-systems-designer-2026-12-08-muerte.md` (cifras calculadas a mano; las confirma el soak de la historia 026). Decididas por el usuario (2026-12-08, todas la recomendada):
+
+- P1: se acepta la esperanza de vida de unos 63 años; el soak la confirma.
+- P2: se mide antes de decidir la distancia entre vivir bien y con carencia; `deprivation_risk_factor` sigue en 3.
+- P3: sin rampa; corte en seco a los 30.
+- P4: cuando exista `colonos/salud`, cada enfermedad o accidente se sortea aparte con su propia causa a cualquier edad y desaparece `riesgo_extra_anual`. **Cambia la decisión 1 de arriba** para el futuro: en el MVP `riesgo_extra_anual` vale 0, así que no cambia nada ahora; el parámetro se retira cuando se especifique `colonos/salud` (N5).
+
+**Cambios pedidos por la revisión (se incorporan a la propagación):** CA-52 con rango de 0,3 a 1,5 años; CA-55 con suelo de 30 hijos; CA-100 con el arranque de CA-55 (12 fundadores, semilla 7) y la comprobación de causas; CA-96 con su caso complementario a los 30 años; CA-95 con el valor 0,01341; CA-99 en la lista de pendientes y el caso de un mod con un colono joven (CA-62); reescribir los casos 13 y 20 y F8; comentario en el `.jsonc` sobre los puntos de la tabla bajo el umbral; la historia 026 mide la distancia de edad media al morir entre colonia abastecida y con carencia permanente y no se cierra sin la épica de necesidades (N4).
+
+**Siguiente paso:** `/propagate-design-change` en modo admin.
