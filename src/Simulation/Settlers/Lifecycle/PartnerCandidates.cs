@@ -6,23 +6,27 @@ namespace TheGrass.Simulation.Settlers.Lifecycle;
 /// <summary>The settlers one settler may pair with (ciclo-de-vida, rule 13). It changes nothing.</summary>
 public sealed class PartnerCandidates(SettlerTable settlers, PairRules rules)
 {
+    /// <summary>Diagnostic, not state: it lets the cost be checked without a clock.</summary>
+    internal int SheetsWalkedByLastCollect { get; private set; }
+
     /// <summary>
     /// Replaces the content of <paramref name="candidates"/> with the candidates of <paramref name="seeker"/>,
     /// in id order. The seeker is taken to be available.
     /// </summary>
     /// <remarks>
-    /// One pass over all the sheets, the Deceased included, so it is meant for a draw that has come out and
-    /// not for every settler.
+    /// One pass over the living sheets, so it is meant for a draw that has come out and not for every
+    /// settler.
     /// </remarks>
     public void CollectFor(SettlerId seeker, Ratio counter, List<SettlerId> candidates)
     {
         candidates.Clear();
         var seekerRecord = settlers.Get(seeker);
+        SheetsWalkedByLastCollect = 0;
 
-        // Sheets are never removed, so the ids run from 1 to the count with no holes.
-        for (var value = 1L; value <= settlers.Count; value++)
+        foreach (var id in settlers.LivingIds)
         {
-            var other = settlers.Get(new SettlerId(value));
+            var other = settlers.Get(id);
+            SheetsWalkedByLastCollect++;
             if (other.Id != seeker && IsAvailable(other, counter) && CanPair(seekerRecord, other))
             {
                 candidates.Add(other.Id);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
@@ -27,6 +28,10 @@ public sealed class SettlerTable : IHashableState
     private readonly Column<Ratio> _deathAge;
     private readonly Column<int> _deathCause;
 
+    // Derived from _state, so neither hashed nor saved (ADR-0015, D2). It follows each change at once, with
+    // no refresh point: ids are issued in order and a settler dies once.
+    private readonly List<SettlerId> _living = [];
+
     public SettlerTable()
     {
         _sex = _table.AddColumn<Sex>(OwnerId);
@@ -47,7 +52,10 @@ public sealed class SettlerTable : IHashableState
 
     public int Count => _table.Count;
 
-    public int AliveCount { get; private set; }
+    public int AliveCount => _living.Count;
+
+    /// <summary>The living settlers in id order; valid until the next <see cref="Add"/> or death.</summary>
+    public ReadOnlySpan<SettlerId> LivingIds => CollectionsMarshal.AsSpan(_living);
 
     public SettlerId Add(NewSettler settler)
     {
@@ -59,7 +67,7 @@ public sealed class SettlerTable : IHashableState
         _birthCounter[row] = settler.BirthCounter;
         _mothers.SetOwner(row, settler.Mother);
         _fathers.SetOwner(row, settler.Father);
-        AliveCount++;
+        _living.Add(id);
         return id;
     }
 
@@ -105,7 +113,20 @@ public sealed class SettlerTable : IHashableState
         _deathCounter[row] = death.Counter;
         _deathAge[row] = death.AgeYears;
         _deathCause[row] = death.CauseCode;
-        AliveCount--;
+        _living.RemoveAt(_living.BinarySearch(id));
+    }
+
+    /// <summary>Builds the living index from the sheets, as a load has to.</summary>
+    internal void RebuildLivingIds()
+    {
+        _living.Clear();
+        for (var row = 0; row < _table.Count; row++)
+        {
+            if (_state[row] == LifecycleState.Alive)
+            {
+                _living.Add(_table.IdAt(row));
+            }
+        }
     }
 
     /// <summary>Children are not stored: they are the sheets that name this settler as a parent.</summary>
