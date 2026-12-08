@@ -14,8 +14,9 @@ internal static class JunctionCatalog
 
     public static readonly Mm2 Node = new(500_000, 500_000);
 
-    // union_radio_esquina_m = 2 and union_tangente_max_m = 3, the initial values of the specification.
-    public static readonly JunctionShape Shape = new(CornerRadiusMm: 2_000, MaxTangentMm: 3_000);
+    // union_radio_esquina_m = 2, union_tangente_max_m = 3 and tolerancia_geometrica_m = 0.001, the initial
+    // values of the specifications.
+    public static readonly JunctionShape Shape = new(CornerRadiusMm: 2_000, MaxTangentMm: 3_000, ToleranceMm: 1);
 
     private static readonly Dictionary<string, JunctionBranch[]> Cases = new()
     {

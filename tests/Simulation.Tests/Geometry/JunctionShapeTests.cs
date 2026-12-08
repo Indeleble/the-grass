@@ -185,6 +185,40 @@ public class JunctionShapeTests
         }
     }
 
+    // 345 and 165 degrees on the grid are in line but for the rounding of their ends.
+    [Fact]
+    public void Build_RoadInLineButForTheRounding_HasNoPlatform()
+    {
+        var junction = Build([Straight(1, 345, 1_500, 35_127), Straight(2, 165, 1_500, 18_210)]);
+
+        Assert.Equal(
+            [JunctionPieceKind.Strip, JunctionPieceKind.Strip],
+            junction.Pieces.ToArray().Select(piece => piece.Kind));
+        AssertPartition(junction);
+    }
+
+    // I1: the ghost also draws junctions over the limits, which must never throw.
+    [Fact]
+    public void Build_AnyJunctionAtAll_NeverThrows()
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var random = new Random(1_208);
+
+        for (var round = 0; round < 20_000; round++)
+        {
+            var branches = new JunctionBranch[random.Next(2, 6)];
+            for (var i = 0; i < branches.Length; i++)
+            {
+                branches[i] = Straight(
+                    i + 1, random.Next(0, 360), widths[random.Next(widths.Length)], random.Next(1_000, 40_000));
+            }
+
+            var failure = Record.Exception(() => JunctionBuilder.Build(NodeId, Node, branches, Shape));
+
+            Assert.True(failure is null, $"{string.Join("; ", branches)}: {failure}");
+        }
+    }
+
     // I1: never an exception nor a degenerate shape.
     [Theory]
     [InlineData(0, 90, 2_000)]
