@@ -1,7 +1,7 @@
 # Historia 024: Los metadatos de idioma erróneos de un mod no impiden el arranque (TD-216, cierra TD-200)
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -50,10 +50,10 @@ Si un mod trae metadatos de idioma (`language.po`: `language.genders`, separador
 `LocaleMerger.cs` y `EntryValidator.cs` no cambian: el mergedor ya conserva la entrada del juego base debajo de la del mod, y `EntryValidator` recibe los metadatos ya depurados.
 
 ## Decisiones propias
-1. **Qué es «incompatible»:** un mod puede añadir géneros o categorías de plural a un idioma del juego, no quitarlos; a un idioma sin géneros (`none`) no puede dárselos.
-2. [PREGUNTA: aplicada la recomendada] Con varios mods, un valor erróneo deja el último válido anterior (de otro mod o del juego), como en las entradas de texto. También en un idioma que solo traen mods.
-3. [PREGUNTA: aplicada la recomendada] Si los separadores en vigor quedan iguales, los de **todos** los mods de ese par vuelven a los del juego base, aunque uno de ellos fuera correcto por sí solo.
-4. [PREGUNTA: aplicada la recomendada] Un `language.fallback` erróneo de un mod (vacío, no instalado o en ciclo) devuelve el respaldo que declara el juego base, no «ninguno».
+1. **Qué es «incompatible»:** un mod puede añadir géneros o categorías de plural a un idioma del juego, no quitarlos; a un idioma sin géneros (`none`) no puede dárselos. Decidido (2026-12-08).
+2. Con varios mods, un valor erróneo deja el último válido anterior (de otro mod o del juego), como en las entradas de texto. También en un idioma que solo traen mods. Decidido (2026-12-08).
+3. Si los separadores en vigor quedan iguales, los de **todos** los mods de ese par vuelven a los del juego base, aunque uno de ellos fuera correcto por sí solo. Decidido (2026-12-08).
+4. Un `language.fallback` erróneo de un mod (vacío, no instalado o en ciclo) devuelve el respaldo que declara el juego base, no «ninguno». Decidido (2026-12-08).
 5. Sin tipos de diagnóstico nuevos: se reutilizan los de cada clave (`InvalidGenders`, `InvalidPluralCategories`, separadores, `MissingName`, respaldos) con el detalle. `TextDiagnostic.cs` no se toca.
 
 ## Casos de prueba
@@ -77,13 +77,28 @@ Criterios: CA-T024-1 `CaT024_1_*` · CA-T024-2 `CaT024_2_*` · CA-T024-3, 4 y 5 
 - Deuda que resuelve: TD-216 y, con ella, TD-200
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica.)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible.)
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible.)
+- [x] /revisar-codigo aprobado.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: LanguageMetadataValidator.cs y sus tests (revisión hecha por la misma sesión que implementó, sin contexto limpio)
 1. `LanguageMetadataValidator.cs` tiene 348 líneas (umbral ~300): sacar `LanguageReader` a su propio archivo — Consecuencia: cuesta más leerlo y cambiarlo — Propuesta: deuda (disparador: el próximo cambio en la validación de metadatos)
 2. `ModTextEndToEndTests.cs` pasa de 500 líneas y tiene casos que llaman solo al validador; irían en `LanguageMetadataValidatorTests.cs` (fuera de los reclamos) — Consecuencia: los tests de metadatos quedan repartidos en dos archivos — Propuesta: deuda (disparador: el próximo test de metadatos)
 3. Con dos mods cuyos separadores chocan, el informe también lista al que era correcto por sí solo (decisión propia 3) — Consecuencia: un autor ve en su mod un error que provoca otro — Propuesta: descartar salvo que el usuario quiera resolverlo por orden de carga
+
+Decidido (2026-12-08): 1 → TD-221; 2 → TD-222; 3 → descartada.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 5 de 5 · **Desviaciones**: ninguna bloqueante · **Evidencias**: `CaT024_1_*` a `CaT024_5_*` (`ModTextEndToEndTests.cs`) y `Merge_AModRedefinesLanguageMetadata_…` (`LocaleMergerTests.cs`); tras `git merge main` (sin cambios), build sin warnings, `dotnet format --verify-no-changes` limpio y tres pasadas de `dotnet test TheGrass.sln` en verde (598 Presentation, 3679 Simulation); soak no aplica
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (hecha por la sesión que implementó, sin contexto limpio) · **Captura revisada por**: N/A
+**Notas**: el presupuesto de 500 ms por mod no se midió en esta historia; la medida queda pendiente para la historia de carga de mods (TD-223).
+**Deuda**: resueltas TD-216 y TD-200; nuevas TD-221, TD-222 y TD-223.
+
+## Decisiones fuera del diseño
+- Un mod puede añadir géneros o categorías de plural a un idioma del juego, no quitarlos ni dar géneros a un idioma sin ellos (`LanguageMetadataValidator.cs`) · se queda, 2026-12-08
+- Con varios mods, un valor erróneo deja el último válido anterior (`LanguageMetadataValidator.cs`) · se queda, 2026-12-08
+- Separadores en vigor iguales: los de todos los mods vuelven a los del juego (`LanguageMetadataValidator.cs`) · se queda, 2026-12-08
+- Un respaldo erróneo de un mod devuelve el que declara el juego base (`LanguageMetadataValidator.cs`) · se queda, 2026-12-08
+- Pendiente de propagar: caso límite en `idioma-y-textos` y nota en ADR-0027 D9
