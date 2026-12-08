@@ -70,6 +70,7 @@ public class LocaleStyleTests
     [InlineData("alerts.death.body", "{settler} has died")]
     [InlineData("alerts.death.body", "{count, plural, one {One has died.} other {{count} have died}}")]
     [InlineData("reasons.work.no_tool", "No tool")]
+    [InlineData("reasons.work.no_tool", "{settler} has no tool for this job")]
     public void Style_AWrongForm_IsReported(string key, string text) =>
         Assert.NotEmpty(LocaleStyle.FormViolations([Entry(key, text)]));
 
@@ -82,6 +83,9 @@ public class LocaleStyleTests
     [InlineData("alerts.death.body", "{settler_sex, select, female {{settler} has died.} other {{settler} has died.}}")]
     [InlineData("alerts.death.title", "A death")]
     [InlineData("ui.options.help.tooltip", "Any form is left to text review.")]
+    // A cause of death is a short name that the death alert puts inside its own sentence, and rule 6 asks for a
+    // full stop only on complete sentences.
+    [InlineData("reasons.lifecycle.water_deprivation", "Thirst")]
     public void Style_ARightFormOrOneThatFormCannotDecide_IsAccepted(string key, string text) =>
         AssertNone(LocaleStyle.FormViolations([Entry(key, text)]));
 
