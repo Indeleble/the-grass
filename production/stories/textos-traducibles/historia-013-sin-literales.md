@@ -1,13 +1,13 @@
 # Historia 013: Sin literales en escenas ni en código
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (pruebas de arquitectura)
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-013-sin-literales
-> **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Rama**: sesion/dev-textos-013
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), regla 16 y «Requisitos visuales»; TR-idioma-005
@@ -50,7 +50,11 @@ N/A — implementar contra los criterios de aceptación. Fronteras: `text = ""` 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**:
 - Lógica: test xUnit en `tests/Presentation.Tests/Architecture/`, escrito antes que la implementación (el escáner) y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests/Presentation.Tests.csproj --filter "FullyQualifiedName~Tests.Architecture"` con los dos escáneres vacíos (no devuelven nada) → `Con error: 35, Superado: 22, Total: 57`. Los fixtures en línea contienen las violaciones y el escáner no las ve:
+- `ASampleWithALiteralAMissingKeyAndAValidKey_…` y `ASampleWithALiteralAConcatenationAndAValidKey_…`: se esperaban dos fallos y salen cero.
+- `EveryTextProperty_IsChecked`, `ALiteralGivenToATextProperty_Fails`, `AKeyThatIsNotAKnownEnglishKey_Fails`: `Assert.Single() Failure: The collection was empty`.
+- `EveryAcceptedCreation_StillExists`: `Remove from 'Accepted': (src/Presentation/Text/TextKey.cs, value), … "ui.calendar.year")`.
+- Los 22 que pasan son los casos que deben aceptarse y los dos recorridos del árbol real, que sin escáner no comprueban nada.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
