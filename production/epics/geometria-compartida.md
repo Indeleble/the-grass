@@ -1,5 +1,5 @@
 # Épica: Geometría compartida del dominio
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (11 hechas, 5 listas, 1 bloqueada) · **Manifiesto**: 2026-12-07 · **Orden**: 9
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (12 hechas, 4 listas, 1 bloqueada) · **Manifiesto**: 2026-12-07 · **Orden**: 9
 > **Especificación**: transversal; `interfaz/herramientas-de-trazado` (`especificacion.md` y `extension.md`), `logistica/caminos` y `mundo/terraformacion` (aprobadas) · **Módulo**: geometría y vista previa (`TheGrass.Simulation.Geometry` y `TheGrass.Simulation.Preview`)
 
 ## Visión general
@@ -48,7 +48,7 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 010 | [Unión de un nodo](../stories/geometria-compartida/historia-010-union-de-un-nodo.md) | Lógica | Hecha | 0016 |
 | 011 | [Uniones compuestas y límites](../stories/geometria-compartida/historia-011-uniones-compuestas-y-limites.md) | Lógica | Lista | 0016 |
 | 012 | [Cota de las uniones](../stories/geometria-compartida/historia-012-cota-de-las-uniones.md) | Lógica | Lista | 0016 |
-| 013 | [Evaluador, evaluación y huella](../stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md) | Integración | Lista | 0016, 0003 |
+| 013 | [Evaluador, evaluación y huella](../stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md) | Integración | Hecha | 0016, 0003 |
 | 014 | [Acequias: del trazo a las caras](../stories/geometria-compartida/historia-014-acequias-caras-y-uniones.md) | Lógica | Lista | 0016, 0020 |
 | 015 | [Captura y lectores](../stories/geometria-compartida/historia-015-captura-y-lectores.md) | Integración | Bloqueada (rejilla del terreno) | 0016, 0010 |
 | 016 | [Primitivas del paso y su coste](../stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md) | Lógica | Hecha | 0014, 0016 |

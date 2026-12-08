@@ -1,7 +1,7 @@
 # Historia 013: Contrato del evaluador de planos, evaluación y huella
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -96,7 +96,7 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simu
 
 Decidido (2026-12-08): las tres quedan como deuda, TD-204, TD-205 y TD-206.
 
-## Cierre pendiente (2026-12-08): BLOCKED
+## Primer intento de cierre (2026-12-08): BLOCKED, superado en el segundo
 Tras `git merge main`: build 0 avisos y formato correcto; `Presentation.Tests` 571 pasan y 2 omitidos; `Simulation.Tests` 3514 pasan y **1 falla**: `CommandQueueAllocationTests.EmitAndApply_InTheSteadyState_AllocatesNothing` (esperado 0 bytes, medidos 8160).
 
 | Ejecución de `Simulation.Tests` | Resultado |
@@ -112,7 +112,14 @@ Inferencia, sin confirmar: la medida de asignaciones del test es sensible a la c
 Con el test resuelto, el resto del cierre está comprobado: criterios cubiertos, test antes que implementación, alcance (4 archivos sin contar tests), revisión APPROVED WITH SUGGESTIONS y soak aplazado (no existe SimCli).
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Aplazado: no existe SimCli.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — No aplica: nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: todos (el de rendimiento no aplica) · **Desviaciones**: hecha sin comandos 012 y soak aplazado, aceptadas por el usuario.
+**Evidencias**: tras `git merge main` (geometría 010 y `AllocationProbe`), `dotnet build` 0 avisos, `dotnet format --verify-no-changes` correcto y `dotnet test TheGrass.sln` 3 veces seguidas en verde: 3673 de `Simulation.Tests` y 571 de `Presentation.Tests` (2 omitidos: TD-135 y TD-200) en cada una.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (TD-204, TD-205, TD-206) · **Captura**: N/A
+**Decisiones fuera del diseño**: las siete de su sección, se quedan (2026-12-08).
+**Propuesta pendiente**: reescribir comandos 012 (CA-C012-3) para que use `Preview/PlanFingerprint` y no cree `Commands/PreviewFootprint`.
