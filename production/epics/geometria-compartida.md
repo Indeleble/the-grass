@@ -1,5 +1,5 @@
 # Épica: Geometría compartida del dominio
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (8 hechas, 8 listas, 1 bloqueada) · **Manifiesto**: 2026-12-07 · **Orden**: 9
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (9 hechas, 7 listas, 1 bloqueada) · **Manifiesto**: 2026-12-07 · **Orden**: 9
 > **Especificación**: transversal; `interfaz/herramientas-de-trazado` (`especificacion.md` y `extension.md`), `logistica/caminos` y `mundo/terraformacion` (aprobadas) · **Módulo**: geometría y vista previa (`TheGrass.Simulation.Geometry` y `TheGrass.Simulation.Preview`)
 
 ## Visión general
@@ -41,7 +41,7 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 003 | [Trazos de rectas y arcos](../stories/geometria-compartida/historia-003-trazos-rectas-y-arcos.md) | Lógica | Hecha | 0016 |
 | 004 | [Modos de curva](../stories/geometria-compartida/historia-004-modos-de-curva.md) | Lógica | Hecha | 0016 |
 | 005 | [Muestreo de arcos](../stories/geometria-compartida/historia-005-muestreo-de-arcos.md) | Lógica | Hecha | 0016 |
-| 006 | [Ajuste del trazo libre de caminos](../stories/geometria-compartida/historia-006-ajuste-del-trazo-libre-de-caminos.md) | Lógica | Lista | 0016 |
+| 006 | [Ajuste del trazo libre de caminos](../stories/geometria-compartida/historia-006-ajuste-del-trazo-libre-de-caminos.md) | Lógica | Hecha | 0016 |
 | 007 | [Celdas de una forma (E1)](../stories/geometria-compartida/historia-007-celdas-de-una-forma-e1.md) | Lógica | Lista | 0016, 0008 |
 | 008 | [Supercubierta y huella de camino](../stories/geometria-compartida/historia-008-supercubierta-y-huella-de-camino.md) | Lógica | Lista | 0016 |
 | 009 | [Punto del eje más cercano](../stories/geometria-compartida/historia-009-punto-del-eje-mas-cercano.md) | Lógica | Hecha | 0016 |
