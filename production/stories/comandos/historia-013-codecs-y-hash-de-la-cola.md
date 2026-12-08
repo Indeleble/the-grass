@@ -34,6 +34,8 @@
 - El ID de texto del tipo se escribe, nunca el entero de carga; las referencias a contenido, según ADR-0006 P4 y ADR-0012 D1.
 - ADR-0002 solo define el escritor: el lector canónico (`ICanonicalReader`) se crea aquí, con la interfaz de ADR-0012 «Interfaces», y es el único: guardado-y-carga 001 lo endurece, no crea otro. (confirmado por el usuario, 2026-12-05)
 - Más de 6 archivos si el lector crece: parar y consultar.
+- TD-158 (comandos 003, 2026-12-08): la cola no conserva el ID de texto del emisor y `EmitterTable` no permite pasar de índice a ID. Esta historia o la 014 debe añadir esa consulta (CA-C013-5 la necesita).
+- TD-172 (comandos 003): las claves pendientes llevan `Step = 0` hasta aplicarse; no escribirlo como un paso real.
 
 ## Fuera de alcance
 - Historia 014: importar en un mundo nuevo. Formato del archivo: épica guardado-y-carga.
