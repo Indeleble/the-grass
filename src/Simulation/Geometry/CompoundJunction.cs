@@ -103,16 +103,26 @@ public sealed class CompoundJunction
             }
         }
 
-        var groups = new List<JunctionNode[]>();
+        return Collect(nodes, group);
+    }
+
+    private static List<JunctionNode[]> Collect(JunctionNode[] nodes, int[] group)
+    {
+        var members = new List<JunctionNode>[nodes.Length];
+        var groups = new List<List<JunctionNode>>();
         for (var i = 0; i < nodes.Length; i++)
         {
+            // The label of a group is its first node, so it is met before the rest of its members.
             if (group[i] == i)
             {
-                groups.Add(Array.FindAll(nodes, node => group[Array.IndexOf(nodes, node)] == i));
+                members[i] = [];
+                groups.Add(members[i]);
             }
+
+            members[group[i]].Add(nodes[i]);
         }
 
-        return groups;
+        return groups.ConvertAll(static list => list.ToArray());
     }
 
     private static bool AreClose(JunctionNode first, JunctionNode second, long distanceMm) =>
