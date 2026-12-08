@@ -1,5 +1,5 @@
 # Épica: Textos traducibles (idioma y textos)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (15 hechas, 5 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 23 (16 hechas, 5 listas, 2 bloqueadas; falta crear la 024) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada; `pruebas.md`: CA-01 a CA-34) · **Módulo**: textos (`TheGrass.Content` · `TheGrass.Presentation` · `TheGrass.Game`)
 
 ## Visión general
@@ -63,6 +63,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 020 | [`Game`: pseudoidioma en escena y nombre recortable](../stories/textos-traducibles/historia-020-game-pseudoidioma-y-nombre-recortable.md) | UI | Lista | 0027 |
 | 021 | [Fila «Idioma» y Restablecer en Opciones](../stories/textos-traducibles/historia-021-fila-idioma-y-restablecer.md) | UI | Bloqueada (pantalla y ajustes) | 0027 |
 | 022 | [Marca de advertencia de textos en el gestor de mods](../stories/textos-traducibles/historia-022-marca-de-advertencia-en-el-gestor-de-mods.md) | UI | Bloqueada (pantalla y gestor) | 0027, 0021 |
+| 023 | [Corrección del «texto anterior» y del arranque con mods](../stories/textos-traducibles/historia-023-correccion-del-texto-anterior-y-del-arranque-con-mods.md) | Integración | Hecha | 0027, 0021 |
 
 ### Cobertura de `pruebas.md`
 | CA | Historia | CA | Historia |
@@ -76,7 +77,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | CA-07 | 004 | CA-24 | 012 |
 | CA-08 | 002, 016 | CA-25 | 001, 006 |
 | CA-09 | 008, 016, 022 (captura) | CA-26 | 014 |
-| CA-10 | 005, 016 | CA-27 | 007 |
+| CA-10 | 005, 016, 023 | CA-27 | 007 |
 | CA-11 | 008 | CA-28 | 012 |
 | CA-12 | 008 | CA-29 | **Sin historia aquí:** el historial de avisos lo crea la épica de avisos, que debe citarlo; 015 deja el mecanismo y lo prueba con un modelo de vista de ejemplo |
 | CA-13 | 005, 008 | CA-30 | 021 |
@@ -90,7 +91,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 - **CA-29 y la fila «Sexo» del panel** (CA-16, parte de captura): pertenecen a las épicas de avisos y del panel del colono; esta épica deja los mecanismos (015, 008).
 - **Decisiones aplicadas con `[PREGUNTA]`** (sin usuario delante; el informe de la sesión las lista): ver las historias 003, 004, 005, 008, 009, 011, 013 (solo queda la del análisis textual), 017, 018, 019 y 020.
 - **CA-23 (código) parcial (013):** falta una historia, aún sin crear, que escriba `ui.calendar.date`, `date_time`, `time` y `year` en `data/locale/en` y `es` y quite sus 4 aceptaciones de `NoLiteralsInCodeTests.Accepted`. La épica no se cierra sin ella.
-- **CA-10 aplazado y bug de arranque (016):** falta la historia de corrección, aún sin crear (la crea la sesión principal): `LocaleMerger` conserva las entradas sustituidas y `EntryValidator` toma como referencia el inglés del juego base (TD-135 y TD-200, decidido el 2026-12-08). Va **antes de la 017** y antes de abrir la carga de mods. La épica no se cierra sin ella.
+- **Arranque con mods (023):** la 023 cumplió CA-10 y cerró TD-135; TD-200 queda cubierta solo en lo del inglés del juego base. Un mod con metadatos de idioma erróneos o incompatibles aún impide arrancar (TD-216). Falta la historia 024, aún sin crear (la crea la sesión principal): esos metadatos se descartan y quedan los del juego base (decidido el 2026-12-08). Va **antes de la 017** y antes de abrir la carga de mods. La épica no se cierra sin ella.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done
