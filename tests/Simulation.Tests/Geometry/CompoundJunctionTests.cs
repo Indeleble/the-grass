@@ -41,16 +41,122 @@ public class CompoundJunctionTests
         Assert.All(junctions, junction => AssertOnePlatform(junction, strips: 3));
     }
 
-    // CU-07: a T and an X 2 m apart. The road of the T leans away from the parallel one of the X, which two
-    // 4 m roads 2 m apart would otherwise cover.
-    [Fact]
-    public void Merge_TeeAndCrossTwoMetresApart_GivesOneJunctionOfFiveBranches()
+    // CU-07: a T and an X 2 m apart, all at right angles: two of the 4 m roads run on top of each other and
+    // are absorbed into one wider carriageway, still one strip per segment.
+    [Theory]
+    [InlineData(new double[] { 90 }, new double[] { 90, 270 })]
+    [InlineData(new double[] { 270 }, new double[] { 90, 270 })]
+    [InlineData(new double[] { 90, 270 }, new double[] { 90 })]
+    [InlineData(new double[] { 90, 270 }, new double[] { 270 })]
+    public void Merge_TeeAndCrossTwoMetresApart_GivesOneJunctionOfFiveBranches(double[] west, double[] east)
     {
-        var junction = Assert.Single(Merge(Road(4_000, (0, [135]), (2_000, [90, 270]))));
+        var junction = Assert.Single(Merge(Road(4_000, (0, west), (2_000, east))));
 
         Assert.Equal(5, junction.BranchCount);
         Assert.Null(junction.Cause);
         AssertOnePlatform(junction, strips: 5);
+    }
+
+    // The two northward roads, 2 m apart, make one 6 m carriageway split down the middle.
+    [Fact]
+    public void Merge_ParallelRoadsOnTopOfEachOther_ShareTheMiddleLineOfAWiderCarriageway()
+    {
+        var pieces = Assert.Single(Merge(Road(4_000, (0, [90]), (2_000, [90, 270])))).Pieces;
+
+        Assert.NotNull(pieces);
+        var farZ = Node.Z - LengthMm;
+        Assert.Equal(
+            [Node.X - 2_000, Node.X + 1_000],
+            StripPoints(pieces, 100).Where(point => point.Z == farZ).Select(point => point.X).Order());
+        Assert.Equal(
+            [Node.X + 1_000, Node.X + 4_000],
+            StripPoints(pieces, 101).Where(point => point.Z == farZ).Select(point => point.X).Order());
+    }
+
+    // Any heading, skew and length: a T and an X whose parallel roads run on top of each other are built.
+    [Fact]
+    public void Merge_AnyOverlappingParallelRoads_AreAbsorbedWithoutOverlappingPieces()
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var random = new Random(7_007);
+        var absorbed = 0;
+
+        for (var round = 0; round < 1_500; round++)
+        {
+            var widthMm = widths[random.Next(widths.Length)];
+            var apartMm = random.Next(MinNodeSpacingMm, 4_000);
+            var skew = random.Next(60, 121);
+            var offsetMm = apartMm * Math.Sin(skew * Math.PI / 180);
+            if (offsetMm > widthMm - 10)
+            {
+                continue;
+            }
+
+            var heading = random.Next(0, 360);
+            var shortMm = random.Next(10_000, 30_000);
+            var longMm = random.Next(2) == 0 ? shortMm : random.Next(10_000, 30_000);
+            var nodes = TeeAndCross(heading, widthMm, apartMm, skew, (shortMm, longMm));
+            var failure = Record.Exception(() =>
+            {
+                var junction = Assert.Single(Merge(nodes));
+                Assert.Null(junction.Cause);
+                AssertOnePlatform(junction, strips: 5);
+                AssertCoversItsNodes(junction, nodes);
+            });
+
+            Assert.True(
+                failure is null,
+                $"width {widthMm}, {apartMm} apart, skew {skew}, heading {heading}, lengths {shortMm} {longMm}: "
+                    + failure?.Message);
+            absorbed++;
+        }
+
+        Assert.True(absorbed > 300, $"Only {absorbed} overlapping pairs were tried.");
+    }
+
+    // Roads that converge, however little, are not parallel: they still cover each other.
+    [Fact]
+    public void Merge_AnyConvergingRoads_StillSayOverlap()
+    {
+        var random = new Random(2_007);
+
+        for (var round = 0; round < 300; round++)
+        {
+            var apartMm = random.Next(MinNodeSpacingMm, 3_500);
+            var lean = random.Next(1, 301) / 10.0;
+            var heading = random.Next(0, 360);
+            var nodes = TeeAndCross(heading, 4_000, apartMm, 90, (20_000, 20_000), lean);
+            var junction = Assert.Single(Merge(nodes));
+
+            Assert.True(
+                junction is { Pieces: null, Cause.Reason: "overlap" },
+                $"{apartMm} apart, leaning {lean}, heading {heading}: {junction.Cause}");
+        }
+    }
+
+    // CU-15: crossroads 6 m apart with 1.5 m branches are one junction, over the maximum of branches.
+    [Theory]
+    [InlineData(2, 6)]
+    [InlineData(3, 8)]
+    public void Merge_NarrowCrossroadsSixMetresApart_ExceedTheBranches(int crossings, int branches)
+    {
+        var junction = Assert.Single(Merge(Crossroads(crossings, 6_000)));
+
+        Assert.Equal(branches, junction.BranchCount);
+        Assert.Equal(new JunctionCause("junction_branches", branches, MaxBranches), junction.Cause);
+    }
+
+    // CU-15: 10 m and 50 m apart they are three X.
+    [Theory]
+    [InlineData(10_000)]
+    [InlineData(50_000)]
+    public void Merge_NarrowCrossroadsFarEnough_StaySeparate(int apartMm)
+    {
+        var junctions = Merge(Crossroads(3, apartMm));
+
+        Assert.Equal(3, junctions.Length);
+        Assert.All(junctions, junction => Assert.Null(junction.Cause));
+        Assert.All(junctions, junction => AssertOnePlatform(junction, strips: 4));
     }
 
     // CU-07: three alternate T within 5 m.
@@ -75,13 +181,17 @@ public class CompoundJunctionTests
         Assert.Equal(new JunctionCause("junction_branches", 6, MaxBranches), junction.Cause);
     }
 
-    // The distance is the sum of the core radii: 4,472 mm for each of these T.
+    // union_distancia_min_m: 10 m with 4 m branches and 8 m with 1.5 m ones; CA-95 with 3 m.
     [Theory]
-    [InlineData(8_943, 1)]
-    [InlineData(8_944, 2)]
-    public void Merge_FusesOnlyBelowTheSumOfTheCoreRadii(int apartMm, int expected)
+    [InlineData(4_000, 9_999, 1)]
+    [InlineData(4_000, 10_000, 2)]
+    [InlineData(1_500, 7_999, 1)]
+    [InlineData(1_500, 8_000, 2)]
+    [InlineData(3_000, 8_000, 1)]
+    [InlineData(3_000, 12_000, 2)]
+    public void Merge_FusesOnlyBelowTheMinimumJunctionDistance(int widthMm, int apartMm, int expected)
     {
-        Assert.Equal(expected, Merge(Road(4_000, (0, [90]), (apartMm, [270]))).Length);
+        Assert.Equal(expected, Merge(Road(widthMm, (0, [90]), (apartMm, [270]))).Length);
     }
 
     // A node of two branches is not a junction: it is never fused.
@@ -107,16 +217,6 @@ public class CompoundJunctionTests
             })]);
 
         Assert.Equal(2, Merge([first, second]).Length);
-    }
-
-    // Two parallel 4 m roads 2 m apart cover each other: no pieces, and the reason says why.
-    [Fact]
-    public void Merge_BranchesThatCoverEachOther_GiveOverlapAndNoPieces()
-    {
-        var junction = Assert.Single(Merge(Road(4_000, (0, [90]), (2_000, [90, 270]))));
-
-        Assert.Null(junction.Pieces);
-        Assert.Equal("overlap", junction.Cause?.Reason);
     }
 
     // CA-GEO011-4 across a fused junction: the angle is checked at every node.
@@ -297,6 +397,50 @@ public class CompoundJunctionTests
         }
 
         return nodes;
+    }
+
+    // A T (node 10) and an X (node 11) further along a main road that runs along the heading, with roads at
+    // the skew to it: segment 100 off the T and 101 beside it, 102 on the other side of the X. The lean
+    // turns the road of the T towards the one beside it.
+    private static JunctionNode[] TeeAndCross(
+        int heading, int widthMm, int apartMm, int skew, (int Tee, int Cross) lengths, double lean = 0)
+    {
+        var other = At(heading, apartMm);
+
+        return
+        [
+            new(10, Node,
+            [
+                Straight(1, heading + 180, widthMm),
+                new(2, other, widthMm),
+                Straight(100, heading + skew - lean, widthMm, lengths.Tee),
+            ]),
+            new(11, other,
+            [
+                new(2, Node, widthMm),
+                Moved(Straight(3, heading, widthMm), other),
+                Moved(Straight(101, heading + skew, widthMm, lengths.Cross), other),
+                Moved(Straight(102, heading + skew + 180, widthMm), other),
+            ]),
+        ];
+    }
+
+    // A road of 1.5 m that crosses others of the same width, evenly spaced.
+    private static JunctionNode[] Crossroads(int count, int apartMm) => Road(
+        1_500,
+        Enumerable.Range(0, count).Select(i => (i * apartMm, new double[] { 90, 270 })).ToArray());
+
+    private static JunctionBranch Moved(JunctionBranch branch, Mm2 from) => branch with
+    {
+        End = new(branch.End.X + from.X - Node.X, branch.End.Z + from.Z - Node.Z),
+    };
+
+    private static Mm2[] StripPoints(JunctionPieces pieces, long segmentId)
+    {
+        var strip = pieces.Pieces.ToArray()
+            .Single(piece => piece.Kind == JunctionPieceKind.Strip && piece.Id == segmentId);
+
+        return [.. strip.Contour.ToArray().Select(index => pieces.Vertices[index])];
     }
 
     private static JunctionNode[] RandomPair(Random random)
