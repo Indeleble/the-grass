@@ -1,13 +1,13 @@
 # Historia 010: Registro de dueños de entradas y salidas de recursos
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-010-registro-de-duenos-de-recursos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-comandos-010
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), regla 6; criterios de ADR-0003 (D10)
@@ -46,7 +46,13 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~StockFlowOwnersTests"`, solo con las firmas: los 29 casos de `StockFlowOwnersTests` fallan por `NotImplementedException`. Ejemplo:
+```
+Con error ...StockFlowOwnersTests.StockFlowId_NotOfTheForm_Fails(textId: "")
+  Assert.Throws() Failure: Exception type was not an exact match
+  Expected: typeof(System.ArgumentException)
+  Actual:   typeof(System.NotImplementedException)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
