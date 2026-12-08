@@ -1,7 +1,7 @@
 ---
 titulo: Propuesta — sin muerte por azar antes de los 30 años, solo causas explícitas
 sistema: colonos
-estado: borrador
+estado: aplicada
 fecha: 2026-12-08
 relacionados:
   - docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md
@@ -12,7 +12,7 @@ relacionados:
 
 # Propuesta de cambio de diseño: muerte solo por causas explícitas antes de los 30
 
-**Sin aplicar.** Pendiente de la revisión del usuario.
+**Aplicada el 2026-12-08** (aprobada por el usuario); ver «Aplicación», al final. Los apartados a a h se conservan como se propusieron; donde difieran, mandan las decisiones de «Preguntas abiertas».
 
 **Decidido por el usuario (2026-12-08):** no hay riesgo base de muerte por debajo de los 30 años. Toda muerte por debajo de esa edad viene de una causa explícita y visible. La tabla `mortality_by_age` solo actúa desde los 30.
 
@@ -179,4 +179,12 @@ Decididas por el usuario el 2026-12-08 (todas, la recomendada):
 
 **Cambios pedidos por la revisión (se incorporan a la propagación):** CA-52 con rango de 0,3 a 1,5 años; CA-55 con suelo de 30 hijos; CA-100 con el arranque de CA-55 (12 fundadores, semilla 7) y la comprobación de causas; CA-96 con su caso complementario a los 30 años; CA-95 con el valor 0,01341; CA-99 en la lista de pendientes y el caso de un mod con un colono joven (CA-62); reescribir los casos 13 y 20 y F8; comentario en el `.jsonc` sobre los puntos de la tabla bajo el umbral; la historia 026 mide la distancia de edad media al morir entre colonia abastecida y con carencia permanente y no se cierra sin la épica de necesidades (N4).
 
-**Siguiente paso:** `/propagate-design-change` en modo admin.
+## Aplicación (2026-12-08)
+
+- Ciclo de vida: `especificacion.md` y `pruebas.md` (CA-95 a CA-100 y los cambios pedidos por la revisión).
+- Necesidades: nota en la regla 19 y pregunta abierta 26. Atributos: sin cambio (no cita el riesgo de muerte de jóvenes).
+- Glosario: `mortality_free_until_age_years` y `natural_causes`.
+- Historias nuevas: ciclo-de-vida 027 (N1), 028 (N2) y 029 (N3). Actualizadas: 011, 022, 023 y 026.
+- Épica, índice de épicas y estado al día. Deuda: TD-249, TD-250 y TD-251.
+- Manifiesto de control: sin cambio (no recoge nada de la mortalidad).
+- **Sin hacer:** datos y código (027 a 029). **Pendientes sin crear:** N4, la épica de necesidades (`/create-epics`), y N5, la especificación de `colonos/salud` (`/design-system`), que además retira `riesgo_extra_anual`.

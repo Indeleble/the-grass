@@ -32,6 +32,7 @@
 ## Notas de implementación
 - La interfaz (panel, lista, filtros y teclado, CA-67 a CA-69) es de Presentación; esta historia entrega el dato.
 - Cadencia por dato en `data/settlers/lifecycle/lifecycle.jsonc` (clave `publication_cadence`; nombre por glosario).
+- **Actualización 2026-12-08:** la causa se publica como clave y parámetros, nunca como frase: `natural_causes` (antes `risk`), `water_deprivation`, `food_deprivation`, `heat_deprivation` o la de un mod. Forma recomendada de la clave: `reasons.lifecycle.<causa>` (ADR-0027 D2); los textos son de la historia 029. La ficha de una muerte por sorteo muestra solo «Causas naturales».
 
 ## Fuera de alcance
 - El panel y la lista de colonos (Presentación). Historia 022: aviso.

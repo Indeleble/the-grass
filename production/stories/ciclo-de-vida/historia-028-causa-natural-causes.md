@@ -1,0 +1,61 @@
+# Historia 028: Causa `natural_causes`
+
+> **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/ciclo-de-vida-028-causa-natural-causes
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 8 y 10, «Requisitos de interfaz» (ID de la causa)
+**Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-11
+**Origen**: `production/informes/cambios-de-diseno/propuesta-2026-12-08-muerte-solo-causas-explicitas.md` (N2)
+**Requisitos**: TR-ciclo-007, TR-idioma-001
+**ADR**: ADR-0003 — Comandos (estado: aprobado); ADR-0026 — Identificadores en inglés (estado: aprobado)
+**Resumen del ADR**: la muerte es un comando con la causa como ID de texto en inglés; el estado guarda su código interno, que no se renumera.
+**Versión del ADR**: ADR-0003 2026-11-30 · ADR-0026 2026-12-06
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: la causa `risk` pasa a `natural_causes` **conservando el código 1**; el sorteo diario la usa.
+- Prohibido: renumerar causas; dejar `risk` como alias (no hay guardados publicados); texto para el jugador en el código.
+- Límite: sin impacto de rendimiento.
+
+## Criterios de aceptación
+- [ ] CA-11: GIVEN `p` = 0,25 WHEN la tirada es 0,2499 THEN emite `die(settler, natural_causes)`; con 0,25 exacto y con 0,2501, no.
+- [ ] GIVEN `natural_causes` WHEN se pide su código THEN es 1; `water_deprivation`, `food_deprivation` y `heat_deprivation` siguen siendo 2, 3 y 4.
+- [ ] GIVEN un `die` con la causa `risk` WHEN se comprueba su forma THEN se rechaza como causa desconocida.
+
+## Notas de implementación
+- `DeathCauses.Risk` se renombra a `DeathCauses.NaturalCauses`.
+- El estado guarda el código: el hash no cambia.
+
+## Fuera de alcance
+- Historia 029: los textos. Historia 011: causas de mods.
+
+## Archivos
+- src/Simulation/Settlers/Lifecycle/DieCommand.cs
+- src/Simulation/Settlers/Lifecycle/LifecycleDailyProcess.cs
+- tests/Simulation.Tests/Settlers/Lifecycle/DailyDeathRollTests.cs
+- tests/Simulation.Tests/Settlers/Lifecycle/DieHandlerTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 009, 010 (Hechas). No comparte archivos de código con la 027, pero sí `DailyDeathRollTests.cs` (y quizá `DieHandlerTests.cs`): se hace después de ella, no en paralelo.
+- Desbloquea: 029
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

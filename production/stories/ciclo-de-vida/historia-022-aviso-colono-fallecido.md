@@ -30,6 +30,7 @@
 
 ## Notas de implementación
 - La entrada de catálogo vive en `data/ui/alerts/` (el glosario renombra `data/avisos/`); el texto, en `data/locale/` (ADR-0027); ambos son de la épica de avisos para su forma y de esta historia para su fila.
+- **Actualización 2026-12-08:** la causa que lleva el aviso es `natural_causes` (antes `risk`), una de las tres privaciones o la de un mod. Sus textos los crea la historia 029 (`natural_causes` «Causas naturales», `water_deprivation` «Sed», `food_deprivation` «Hambre», `heat_deprivation` «Frío»); el aviso solo lleva la causa como parámetro. Una muerte por sorteo no añade «con carencia».
 
 ## Fuera de alcance
 - La composición del texto y la zona de avisos (Presentación).

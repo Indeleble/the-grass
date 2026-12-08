@@ -1,11 +1,11 @@
 # Épica: Ciclo de vida (ficha civil, muerte, parejas, nacimientos y árbol del difunto)
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 26 (21 listas, 5 bloqueadas) · **Manifiesto**: 2026-12-06b · **Orden**: 12
-> **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (aprobada, 2026-12-06: sexo, orientación y tres listas de nombres) · **Módulo**: colonos / ciclo de vida (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Lifecycle/`)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 29 (24 listas o hechas, 5 bloqueadas) · **Manifiesto**: 2026-12-06b (027 a 029: 2026-12-08b) · **Orden**: 12
+> **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (aprobada, 2026-12-06: sexo, orientación y tres listas de nombres; 2026-12-08: muerte solo por causas explícitas antes de los 30) · **Módulo**: colonos / ciclo de vida (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Lifecycle/`)
 
 `[PREGUNTA: aplicada la recomendada: la capa es Núcleo, como dicen la especificación, capas.md (línea 67 y 103) y el manifiesto («TheGrass.Simulation — Núcleo»); el encargo decía «Funcionalidad». Si el usuario prefiere Funcionalidad, solo cambia la sección del manifiesto que citan las historias]`
 
 ## Visión general
-Ficha civil y reloj biológico de cada colono, dueño de la **edad**, el **nacimiento** y la **muerte**: identidad estable (id nunca reutilizado), sexo, orientación y nombre sorteados por clave al crear la ficha y guardados; edad como función del contador (no se guarda) y cinco etapas con su capacidad laboral; muerte por el comando único `morir` (privación determinista de necesidades, riesgo diario por edad, Salud y carencias, causas de mods); parejas formadas solas según compatibilidad por orientación, viudedad; concepción de una pareja de mujer y hombre, gestación, parto y comando `nacer`; árbol del difunto plantado en la zona Bosque de difuntos (sitio y especie por viabilidad, pendientes, replantar); extinción; publicación de los datos del colono (también de los fallecidos); guardado de fichas, parejas, gestaciones y pendientes.
+Ficha civil y reloj biológico de cada colono, dueño de la **edad**, el **nacimiento** y la **muerte**: identidad estable (id nunca reutilizado), sexo, orientación y nombre sorteados por clave al crear la ficha y guardados; edad como función del contador (no se guarda) y cinco etapas con su capacidad laboral; muerte por el comando único `morir` (privación determinista de necesidades, riesgo diario desde los 30 años por edad, Salud y carencias, causas de mods); parejas formadas solas según compatibilidad por orientación, viudedad; concepción de una pareja de mujer y hombre, gestación, parto y comando `nacer`; árbol del difunto plantado en la zona Bosque de difuntos (sitio y especie por viabilidad, pendientes, replantar); extinción; publicación de los datos del colono (también de los fallecidos); guardado de fichas, parejas, gestaciones y pendientes.
 
 Todo ocurre en el paso diario (fase 3) o al aplicarse un comando (fase 1): sin proceso por paso, coste O(colonos). Todo valor de balance, las tablas y las tres listas de nombres viven en `data/settlers/lifecycle/` (ADR-0007, ADR-0026); el texto que ve el jugador (estados, causas, avisos) es clave y parámetros (ADR-0027), con la única excepción de los nombres propios.
 
@@ -74,9 +74,12 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 023 | [Publicación de los datos del colono](../stories/ciclo-de-vida/historia-023-publicacion-de-datos-del-colono.md) | Integración | Lista | 0010, 0027 |
 | 024 | [Guardado del ciclo de vida](../stories/ciclo-de-vida/historia-024-guardado-del-ciclo-de-vida.md) | Integración | Lista | 0012 |
 | 025 | [La velocidad no cambia el resultado](../stories/ciclo-de-vida/historia-025-invariancia-y-semillas.md) | Integración | Lista | 0002, 0005 |
-| 026 | [Calibración con soak](../stories/ciclo-de-vida/historia-026-calibracion-con-soak.md) | Integración | Lista (el soak espera a SimCli) | 0002 |
+| 026 | [Calibración con soak](../stories/ciclo-de-vida/historia-026-calibracion-con-soak.md) | Integración | Lista (el soak espera a SimCli; no se cierra sin necesidades) | 0002 |
+| 027 | [Umbral de edad sin riesgo](../stories/ciclo-de-vida/historia-027-umbral-de-edad-sin-riesgo.md) | Lógica | Lista | 0007, 0004 |
+| 028 | [Causa `natural_causes`](../stories/ciclo-de-vida/historia-028-causa-natural-causes.md) | Lógica | Lista | 0003, 0026 |
+| 029 | [Textos de las causas de muerte](../stories/ciclo-de-vida/historia-029-textos-de-las-causas.md) | Datos | Lista (tras 028 y 023) | 0027 |
 
-Orden recomendado: 001 → 003 (002 en paralelo; la 003 carga las dos) → 004 → 005 → 006 → 007 → 008 → 009 → 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 023 → 024 → 025 → 026; 018 a 022 cuando se levanten sus bloqueos. Las historias que dependen de épicas de Núcleo sin crear (atributos, necesidades, trabajo, vegetación, zonas, avisos) usan puertos mínimos de esta épica con dobles; la 018 a 022 sí esperan, porque el sitio y el plantado no se pueden probar sin la vegetación y las zonas reales.
+Orden recomendado: 001 → 003 (002 en paralelo; la 003 carga las dos) → 004 → 005 → 006 → 007 → 008 → 009 → 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 023 → 024 → 025 → 026; 018 a 022 cuando se levanten sus bloqueos. Añadidas el 2026-12-08: 027 → 028 (antes de 011 y de 023) y 029 tras la 023; 027 y 028 van antes de la 026. Las historias que dependen de épicas de Núcleo sin crear (atributos, necesidades, trabajo, vegetación, zonas, avisos) usan puertos mínimos de esta épica con dobles; la 018 a 022 sí esperan, porque el sitio y el plantado no se pueden probar sin la vegetación y las zonas reales.
 
 Casos sin historia aquí: CA-65 a CA-69 y CA-77 (Presentación e interfaz de colonos); CA-76 y CA-78 (zonas); CA-81 solo en su parte de este sistema (017; la prioridad del hijo para la plaza es de necesidades); CA-82 está retirado.
 
@@ -92,5 +95,5 @@ Casos sin historia aquí: CA-65 a CA-69 y CA-77 (Presentación e interfaz de col
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done
 - Todos los casos de `colonos/ciclo-de-vida/pruebas.md` que tocan este módulo verificados (test o soak); CA-65 a CA-69, CA-76, CA-77 y CA-78 por sus épicas
-- Los criterios CA-51, CA-52, CA-55 a CA-58 con /soak-test sin regresiones cuando exista SimCli; la calibración se reescribe con las cifras medidas (especificación, «Calibración con sexo y orientación»)
+- Los criterios CA-51, CA-52, CA-55 a CA-58 y CA-100 con /soak-test sin regresiones cuando exista SimCli; la calibración se reescribe con las cifras medidas (especificación, «Calibración con sexo y orientación»)
 - Revisión del usuario de las tres listas de nombres

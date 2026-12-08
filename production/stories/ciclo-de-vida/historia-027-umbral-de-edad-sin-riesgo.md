@@ -1,0 +1,72 @@
+# Historia 027: Umbral de edad sin riesgo
+
+> **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/ciclo-de-vida-027-umbral-de-edad-sin-riesgo
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 10, F2, F3, caso 13, requisito 17, «Parámetros» (validación)
+**Pruebas**: `docs/10-sistemas/colonos/ciclo-de-vida/pruebas.md`, CA-95, CA-96, CA-97, CA-98, CA-07, CA-01, CA-59 (parte del umbral)
+**Origen**: `production/informes/cambios-de-diseno/propuesta-2026-12-08-muerte-solo-causas-explicitas.md` (N1)
+**Requisitos**: TR-datos-001, TR-ciclo-001
+**ADR**: ADR-0007 — Datos y convenciones (estado: aprobado); ADR-0004 — Números exactos (estado: aprobado)
+**Resumen del ADR**: el parámetro vive en `data/` con esquema, se valida al cargar y se convierte a una estructura tipada; la comparación de la edad con el umbral es exacta (`Ratio`).
+**Versión del ADR**: ADR-0007 2026-11-30 · ADR-0004 2026-11-30
+**Ensamblado**: Simulation, Content
+**APIs de Godot**: Ninguna (solo Simulation y Content)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: `mortality_free_until_age_years` en `data/` con esquema; por debajo (`edad < umbral`) el riesgo anual es exactamente 0, incluido el riesgo extra; desde el umbral, F2 como hoy; un valor fuera de rango se rechaza sin recortar, nombrando el parámetro.
+- Prohibido: el 30 escrito en el código; rampa o interpolación desde 0; quitar los puntos de la tabla que quedan por debajo del umbral; subir `schema_version`.
+- Límite: sin coste añadido apreciable (una comparación por colono y día).
+
+## Criterios de aceptación
+- [ ] CA-01 y CA-07: GIVEN los `data/` base WHEN se cargan THEN `mortality_free_until_age_years` vale 30; a los 0 y 3 años el riesgo anual es 0 y a los 30, 40, 100 y 120 es el de siempre (0,003; 0,006333; 1,000; 1,000).
+- [ ] CA-95: GIVEN el umbral 30, Salud efectiva 1 y una carencia WHEN se calcula el riesgo a los 0, 14 y 29,99 años THEN vale exactamente 0; a los 30,0 vale 0,01341.
+- [ ] CA-96: GIVEN un colono de 20 años y riesgo extra 100 WHEN corre el paso diario THEN no se emite `die`; uno de 30 años con el mismo riesgo extra muere ese día (`p` = 1).
+- [ ] CA-97: GIVEN el umbral 0 THEN a los 0 y 3 años el riesgo vale 0,030 y 0,007; con el umbral 20, a los 19,999 vale 0 y a los 20, 0,002375.
+- [ ] CA-98 y CA-59: GIVEN un umbral negativo o mayor que la edad del último punto de `mortality_by_age` WHEN se cargan los datos THEN se rechazan con un error que nombra el parámetro; 0 y la edad del último punto se aceptan.
+
+## Notas de implementación
+- El corte va en `DeathRisk.YearlyRisk`, antes de leer la tabla; F3 no cambia.
+- En `lifecycle.jsonc`, comentario junto a la tabla: los puntos por debajo del umbral (0, 1, 5 y 14 años) no actúan con el umbral 30 y se conservan para que un dato o un mod pueda bajarlo.
+- El parámetro entra en `LifecycleDefinition.WriteCanonical`: cambia la huella del contenido; si hay un hash dorado que la incluya, se actualiza y se anota.
+- `schema_version` no sube (decisión del usuario: no hay archivos publicados).
+- Cambio de valor de balance: revisado por el systems-designer (`production/informes/cambios-de-diseno/revision-systems-designer-2026-12-08-muerte.md`); anotarlo en el informe.
+- Los tests existentes que fuerzan una muerte con un colono de menos de 30 años se ajustan (edad de 30 o más, o umbral 0).
+
+## Fuera de alcance
+- Historia 028: el nombre de la causa. Historia 026: CA-100 y la cohorte estadística. `colonos/salud`: la retirada de `riesgo_extra_anual`.
+
+## Archivos
+- data/settlers/lifecycle/lifecycle.jsonc
+- data/settlers/lifecycle/lifecycle.schema.json
+- src/Simulation/Settlers/Lifecycle/LifecycleDefinition.cs
+- src/Simulation/Settlers/Lifecycle/DeathRisk.cs
+- src/Content/LifecycleBinding.cs
+- tests/Simulation.Tests/Settlers/Lifecycle/DeathRiskTests.cs
+- tests/Simulation.Tests/Settlers/Lifecycle/LifecycleDefinitionTests.cs
+- tests/Simulation.Tests/Settlers/Lifecycle/DailyDeathRollTests.cs (construye la definición a mano)
+- tests/Simulation.Tests/Settlers/Lifecycle/DieHandlerTests.cs (si construye la definición a mano)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 001, 003, 008, 010 (Hechas)
+- Desbloquea: 026 (CA-100); 028 va detrás para no tocar a la vez `DailyDeathRollTests.cs`
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

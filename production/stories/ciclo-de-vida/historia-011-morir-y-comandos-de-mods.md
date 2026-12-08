@@ -31,6 +31,7 @@
 ## Notas de implementación
 - Ocupa la fachada de comandos de `ModApi` que crea comandos 015; si esa fachada no cubre `die`, esta historia añade el tipo sin cambiar el contrato público versionado (si hace falta cambiarlo, se para y se consulta).
 - La causa nueva entra en el catálogo de causas (datos) sin texto; el texto de causa se publica como clave y parámetros (023).
+- **Actualización 2026-12-08** (muerte solo por causas explícitas): hoy `DeathCauses` es una lista cerrada con códigos fijos y `DieCommand` solo admite el origen `System`. La causa de un mod se **guarda por su ID de texto** (no por un código fijo), y la declaración de `DieCommand` debe admitir el origen `Mod`; esto toca `src/Simulation/Settlers/Lifecycle/DieCommand.cs` (y la ficha, si guarda la causa): comprobar el tope de archivos al empezar. Un mod puede matar a un colono de menos de 30 años (CA-99, parte de mods: probarlo con un colono de 20). La causa `risk` ya no existe: es `natural_causes` (028).
 
 ## Fuera de alcance
 - Salud real (`riesgo_extra_anual`); mods de datos de ciclo de vida (024, CA-90).
