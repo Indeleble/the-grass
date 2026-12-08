@@ -1,13 +1,13 @@
 # Historia 016: Gestación y parto (emitir `give_birth`)
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-016-gestacion-y-parto
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/cadena-ciclo
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 15 (fin) y 16, estados «Gestación (por pareja)», casos 2 a 4
@@ -47,6 +47,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~PregnancyTests`, con solo las firmas: `Con error: 20, Superado: 0, Total: 20`. Todos por `System.NotImplementedException` (`GiveBirthCommand.get_Declaration`, `CheckShape`, `PregnancyTable.Lose`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

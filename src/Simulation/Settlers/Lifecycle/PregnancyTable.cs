@@ -29,6 +29,12 @@ public sealed class PregnancyTable : IHashableState
     /// <summary>Throws <see cref="InvalidOperationException"/> if she is already pregnant.</summary>
     public void Start(SettlerId mother, Pregnancy pregnancy) => _pregnancies.Insert(mother, OnlyRow, pregnancy);
 
+    /// <summary>The women with a pregnancy under way, by id. Only valid until a pregnancy starts or ends.</summary>
+    public ReadOnlySpan<SettlerId> Mothers => throw new NotImplementedException();
+
+    /// <summary>Ends the pregnancy of the mother, if any, with no birth: there is no postpartum time.</summary>
+    public void Lose(SettlerId mother) => throw new NotImplementedException();
+
     /// <summary>The counter at which her last birth was sent; false if she never gave birth.</summary>
     public bool TryGetLastBirth(SettlerId mother, out Ratio counter) => TryRead(_lastBirths, mother, out counter);
 
