@@ -1,13 +1,13 @@
 # Historia 008: Registro de órdenes y repetición
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/comandos-008-registro-de-ordenes
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-comandos
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 8 y 10
@@ -15,7 +15,7 @@
 **Requisitos**: TR-tiempo-003
 **ADR**: ADR-0003 — Comandos (estado: aprobado), D5, D8, D11
 **Resumen del ADR**: solo las órdenes del jugador entran en el registro, al aplicarse, con paso, secuencia, comando y resultado; en una repetición el buzón lo alimenta el registro, orden por orden, en su paso.
-**Versión del ADR**: 2026-11-30
+**Versión del ADR**: 2026-11-30, con las notas posteriores hasta 2026-12-08
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~OrderLogTests"` → `Con error: 12, Superado: 0, Total: 12`, todos por `System.NotImplementedException` de las firmas vacías (p. ej. `Apply_OrdersAndCommandsOfASystemAndAMod_…`, `Replay_FromTheSameInitialState_…`, `Replay_ALogWhoseStepGoesBackOrSequenceDoesNotGrow_IsRefused`, que esperaba `InvalidOperationException`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

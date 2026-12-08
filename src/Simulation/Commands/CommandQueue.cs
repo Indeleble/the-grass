@@ -44,6 +44,8 @@ public sealed class CommandQueue
 
     public RejectionCounters Rejections { get; } = new();
 
+    public OrderLog OrderLog { get; } = new();
+
     /// <summary>What the presentation is given: it never touches the queue itself.</summary>
     public IPlayerCommandInbox PlayerInbox => _playerInbox;
 
