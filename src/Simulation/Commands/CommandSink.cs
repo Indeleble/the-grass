@@ -1,3 +1,5 @@
+using System;
+
 namespace TheGrass.Simulation.Commands;
 
 /// <summary>
@@ -21,13 +23,42 @@ public interface ICommandSink
 internal sealed class CommandSink(CommandQueue queue, CommandOrigin origin, EmitterId emitter) : ICommandSink
 {
     private long _lastSequence;
+    private ModCommandScope? _openCall;
 
     public CommandTicket Emit<TCommand>(in TCommand command)
         where TCommand : struct
     {
         var ticket = new CommandTicket(origin, emitter, checked(_lastSequence + 1));
-        queue.Enqueue(ticket, in command);
+        if (_openCall is null)
+        {
+            queue.Enqueue(ticket, in command);
+        }
+        else
+        {
+            _openCall.Hold(ticket, in command);
+        }
+
         _lastSequence = ticket.Sequence;
         return ticket;
+    }
+
+    // Returns the count to go back to if the call is discarded.
+    internal long StartHolding(ModCommandScope call)
+    {
+        if (_openCall is not null)
+        {
+            throw new InvalidOperationException("This mod already has a call open.");
+        }
+
+        _openCall = call;
+        return _lastSequence;
+    }
+
+    internal void StopHolding() => _openCall = null;
+
+    internal void StopHolding(long sequenceToGoBackTo)
+    {
+        _lastSequence = sequenceToGoBackTo;
+        StopHolding();
     }
 }
