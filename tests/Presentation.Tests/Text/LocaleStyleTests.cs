@@ -121,7 +121,8 @@ internal static partial class LocaleStyle
 
     /// <summary>
     /// Rule 6, only where the form decides: labels and buttons carry one initial capital and no final full stop;
-    /// the sentences of alerts and reasons end with one. Everything else is left to text review.
+    /// the sentences of alerts and reasons end with one (the causes of death are not sentences). Everything else is
+    /// left to text review.
     /// </summary>
     public static IReadOnlyList<string> FormViolations(IEnumerable<TextEntry> entries)
     {
@@ -150,8 +151,10 @@ internal static partial class LocaleStyle
         key.StartsWith("ui.", StringComparison.Ordinal)
         && (key.EndsWith(".label", StringComparison.Ordinal) || key.EndsWith(".button", StringComparison.Ordinal));
 
+    // 'reasons.lifecycle.*' holds the names of the causes of death, not sentences: the death alert takes one as a
+    // parameter of its own sentence.
     private static bool IsSentence(string key) =>
-        key.StartsWith("reasons.", StringComparison.Ordinal)
+        (key.StartsWith("reasons.", StringComparison.Ordinal) && !key.StartsWith("reasons.lifecycle.", StringComparison.Ordinal))
         || (key.StartsWith("alerts.", StringComparison.Ordinal) && key.EndsWith(".body", StringComparison.Ordinal));
 
     private static IEnumerable<string> LabelProblems(string shown, HashSet<string> properNouns)
