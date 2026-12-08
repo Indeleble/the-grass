@@ -1,7 +1,7 @@
 # Historia 007: Fundadores (`crear_colono_inicial`)
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -53,14 +53,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Desviaciones
 - Soak aplazado: no existe SimCli (respuesta del usuario).
-- Dependencias comandos 004 (resultados y rechazos) y 005 (atomicidad) siguen `Lista`. El comando y el manejador no las necesitan, pero hoy `CommandQueue` descarta el valor devuelto por `Apply` y los rechazos: el orquestador no podrá leer el id del fundador hasta comandos 004.
+- Las dependencias comandos 004 (resultados y rechazos) y 005 (atomicidad) figuraban `Lista` al implementar. Comandos 004 ya está integrada en `main`. La 005 sigue `Lista` y no afecta: solo trata la atomicidad de un comando que toca dos dueños, y este escribe únicamente en `SettlerTable`.
+- Dos desviaciones menores respecto a ADR-0003 (puntos 2 y 3 de la revisión de código): el comando aún no tiene códec (TD-191) y la edad negativa se comprueba en el constructor, no en la comprobación de forma del registro.
+- El id del fundador ya se puede leer desde el resultado (comandos 004): `Emit` devuelve el `CommandTicket` y, tras `ApplyPending`, `CommandQueue.Outcomes.TryGet` da en `ResultValue` el id que devuelve `Apply`, hasta la siguiente llamada a `ApplyPending`. Comprobado leyendo el código; ningún test de esta historia lo ejercita. Lo usará el orquestador (estado-de-la-partida 008).
 - TD-130 sin resolver: esta historia no arranca la población. Quien monte el arranque debe sumar `LifecycleRollPurposes.TextIds` al registro de propósitos y registrar `CreateFounderCommand.Declaration` y `CreateFounderHandler`.
 - Los innatos de atributos (regla 24) no son de esta historia.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada `lifecycle.create_founder`, como `lifecycle.die` y `lifecycle.sex`, en vez del ejemplo `settlers.create_founder` de las reglas de la historia.] (`CreateFounderCommand.cs`)
-- [PREGUNTA: aplicada la recomendada de rechazar la edad negativa al construir el comando (`ArgumentOutOfRangeException`), no en `Validate`.] (`CreateFounderCommand.cs`)
-- [PREGUNTA: aplicada la recomendada de que solo el origen Sistema pueda enviarlo; los mods no.] (`CreateFounderCommand.cs`)
+- Decidido (2026-12-08): el ID del comando es `lifecycle.create_founder`, como `lifecycle.die` y `lifecycle.sex`, en vez del ejemplo `settlers.create_founder` de las reglas de la historia. (`CreateFounderCommand.cs`)
+- Decidido (2026-12-08): la edad negativa lanza `ArgumentOutOfRangeException` al construir el comando, no se rechaza en `Validate`. (`CreateFounderCommand.cs`)
+- Decidido (2026-12-08): solo los sistemas pueden enviarlo; los mods no. (`CreateFounderCommand.cs`)
 - La edad es un `Ratio` en años y admite fracciones; no hay máximo (lo decide inicio y fin).
 - El id del nuevo colono se calcula como `Count + 1` antes de abrir la ficha, porque las tiradas van por id y `SettlerTable` no expone el siguiente.
 - El año natural medio se obtiene de `SettlerAge.YearsAt`, sin repetir la constante.
@@ -78,7 +80,16 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CreateFou
 - Desbloquea: `production/stories/estado-de-la-partida/historia-008-*.md` (orquestador); 009 en adelante
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 3 de 3 (aplazado: la parte del tercero «hace fallar la creación entera», a estado-de-la-partida 008) · **Desviaciones**: soak aplazado; dos menores respecto a ADR-0003; dependencias `Lista` al implementar (ver Desviaciones) · **Evidencias**: `CreateFounderTests`; tras traer `main`, 3458 tests de Simulation y 491 de Presentation en verde, build sin warnings y formato limpio
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · sugerencias 1, 2 y 5 a deuda (TD-190, TD-191 y TD-192); 3 y 4 descartadas · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- ID `lifecycle.create_founder` (`CreateFounderCommand.cs`) · se queda, 2026-12-08
+- Edad negativa: `ArgumentOutOfRangeException` al construir el comando (`CreateFounderCommand.cs`) · se queda, 2026-12-08
+- Solo los sistemas envían el comando; los mods no (`CreateFounderCommand.cs`) · se queda, 2026-12-08
