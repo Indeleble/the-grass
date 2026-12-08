@@ -1,13 +1,13 @@
 # Historia 013: Formación de parejas y viudedad
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-013-formacion-de-parejas-y-viudedad
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/cadena-ciclo
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 13 y 14, F4, estados «Pareja»
@@ -47,6 +47,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~PartnerFormationTests` — `Con error: 21, Superado: 0, Total: 21`. Todos por `System.NotImplementedException` en las firmas de `PartnerRoll` y `PartnerFormation`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
