@@ -164,6 +164,10 @@ CA-08, CA-09, CA-10 y CA-13 no cambian: usan 30 años o más. Los tests de códi
 
 ## Preguntas abiertas
 
-1. [PREGUNTA] `riesgo_extra_anual` por debajo del umbral (apartado a). Recomendada: tampoco actúa.
-2. [PREGUNTA] Nombre de la causa `risk` (apartado b). Recomendada: `natural_causes`.
-3. [PREGUNTA] Mostrar la carencia en una muerte por sorteo (apartado b). Recomendada: no, por ahora.
+Decididas por el usuario el 2026-12-08 (todas, la recomendada):
+
+1. Decidido (2026-12-08): `riesgo_extra_anual` tampoco actúa por debajo del umbral (apartado a); cada enfermedad o accidente emitirá su propia causa cuando exista `colonos/salud`.
+2. Decidido (2026-12-08): la causa `risk` se renombra a `natural_causes`, conservando el código 1 (apartado b).
+3. Decidido (2026-12-08): la ficha de una muerte por sorteo muestra solo «Causas naturales», sin «con carencia», por ahora (apartado b).
+
+**Siguiente paso:** revisión del systems-designer (apartado g); después, `/propagate-design-change` en modo admin.
