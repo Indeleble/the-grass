@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Indexing;
+using TheGrass.Simulation.Tests.Support;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Indexing;
@@ -60,16 +61,8 @@ public sealed class StepScratchTests
     public void ResetRentSearchAndRefresh_OnceSized_DoNotAllocate()
     {
         var step = new SteadyStep();
-        step.Run(0);
-        step.Run(1);
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var cycle = 0; cycle < Cycles; cycle++)
-        {
-            step.Run(cycle);
-        }
-
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, AllocationProbe.SteadyStateBytes(Cycles, step.Run));
     }
 
     /// <summary>One step of a process: scratch memory, a search and a refresh with keys that move.</summary>
