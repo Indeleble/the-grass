@@ -8,6 +8,7 @@
     "childhood_end_age_years",
     "adolescence_end_age_years",
     "mortality_by_age",
+    "mortality_free_until_age_years",
     "mortality_end_min_age_years",
     "mortality_end_min_rate_per_year",
     "health_reference_points",
@@ -90,6 +91,10 @@
           "rate_per_year": { "type": "number", "minimum": 0, "maximum": 5, "x-class": "natural" }
         }
       }
+    },
+    "mortality_free_until_age_years": {
+      "description": "No risk of death below this age; 0 turns it off. At most the age of the last point of mortality_by_age.",
+      "$ref": "#/$defs/age_years"
     },
     "mortality_end_min_age_years": { "type": "number", "minimum": 1, "maximum": 150, "x-class": "natural" },
     "mortality_end_min_rate_per_year": { "type": "number", "exclusiveMinimum": 0, "maximum": 5, "x-class": "natural" },

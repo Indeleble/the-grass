@@ -26,6 +26,7 @@ public static class LifecycleBinding
     private static readonly string[] StageOrder = ["childhood", "adolescence", "adulthood", "maturity", "old_age"];
 
     private const string MortalityTable = "mortality_by_age";
+    private const string MortalityFreeAge = "mortality_free_until_age_years";
     private const string AgeKey = "age_years";
 
     /// <summary>The names of the three lists.</summary>
@@ -77,7 +78,8 @@ public static class LifecycleBinding
                 read.Number("orientation_weights/heterosexual"),
                 read.Number("orientation_weights/homosexual"),
                 read.Number("orientation_weights/bisexual")),
-            new FuneraryRules(read.Number("funerary_min_viability"), TextsOf(root.Value, "funerary_species")));
+            new FuneraryRules(read.Number("funerary_min_viability"), TextsOf(root.Value, "funerary_species")),
+            read.Number(MortalityFreeAge));
     }
 
     private static LifeStageId StageOf(string id) => id switch
@@ -137,6 +139,7 @@ public static class LifecycleBinding
                 .Concat(rules.AgesIncrease("female_fertility_by_age"))
                 .Concat(rules.AgesIncrease("male_fertility_by_age"))
                 .Concat(rules.MortalityEndsInCertainDeath())
+                .Concat(rules.MortalityStartsWithinTheTable())
                 .Concat(rules.PairsStartAfterAdolescence())
                 .Concat(rules.SomeOrientationHasWeight())
                 .Concat(rules.FuneraryTreesExist(vegetationSpecies));
@@ -191,6 +194,17 @@ public static class LifecycleBinding
                 yield return report.At(
                     $"/{MortalityTable}/{last}/rate_per_year",
                     "the last 'rate_per_year' must not be less than 'mortality_end_min_rate_per_year'");
+            }
+        }
+
+        // So that the table, which is checked to end in death, still says how life ends.
+        public IEnumerable<ContentError> MortalityStartsWithinTheTable()
+        {
+            var lastAge = values[MortalityTable]!.AsArray()[^1]![AgeKey]!.GetValue<decimal>();
+            if (Value(MortalityFreeAge) > lastAge)
+            {
+                yield return report.At(
+                    $"/{MortalityFreeAge}", $"must not be greater than the last '{AgeKey}' of '{MortalityTable}'");
             }
         }
 

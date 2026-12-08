@@ -178,6 +178,100 @@ public sealed class LifecycleDefinitionTests : IDisposable
             error => error.Key.Contains(bound, StringComparison.Ordinal) || error.Reason.Contains(bound, StringComparison.Ordinal));
     }
 
+    // CA-01: the value of the specification, typed.
+    [Fact]
+    public void BaseData_Typed_ExposesTheMortalityFreeAge()
+    {
+        var definition = Typed<LifecycleDefinition>(Load(Parameters(), Names()), LifecycleBinding.Name);
+
+        Assert.Equal(new Ratio(30, 1), definition.MortalityFreeUntilAgeYears);
+    }
+
+    // CA-07, with the base data: average health and no deprivation.
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(3, 0)]
+    [InlineData(30, 0.003)]
+    [InlineData(40, 0.006333333333)]
+    [InlineData(100, 1.0)]
+    [InlineData(120, 1.0)]
+    public void BaseData_YearlyRisk_IsZeroBelowTheMortalityFreeAgeAndTheTableFromIt(int age, double expected)
+    {
+        var definition = Typed<LifecycleDefinition>(Load(Parameters(), Names()), LifecycleBinding.Name);
+
+        var risk = new DeathRisk(definition, new AverageHealth(definition)).YearlyRisk(new SettlerId(1), new Ratio(age, 1));
+
+        Assert.Equal(expected, (double)risk.Numerator / risk.Denominator, 9);
+    }
+
+    // CA-98, CA-59
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-0.01)]
+    public void Load_NegativeMortalityFreeAge_IsRejectedByName(double written)
+    {
+        var data = Parameters();
+        data["mortality_free_until_age_years"] = written;
+
+        AssertRejected(data, Names(), "mortality_free_until_age_years");
+    }
+
+    // The upper limit is the age of the last point of the table, not a fixed number.
+    [Theory]
+    [InlineData(100.5, 100)]
+    [InlineData(121, 120)]
+    public void Load_MortalityFreeAgeAfterTheLastPoint_IsRejectedByNameNamingTheTable(double written, int lastAge)
+    {
+        var data = Parameters();
+        data["mortality_by_age"]![10]!["age_years"] = lastAge;
+        data["mortality_free_until_age_years"] = written;
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(data, Names()));
+
+        Assert.Contains(
+            failure.Errors,
+            error => error.Key.Contains("mortality_free_until_age_years", StringComparison.Ordinal)
+                && error.Reason.Contains("'mortality_by_age'", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(0, 100)]
+    [InlineData(100, 100)]
+    [InlineData(120, 120)]
+    public void Load_MortalityFreeAgeAtItsLimits_IsValid(int written, int lastAge)
+    {
+        var data = Parameters();
+        data["mortality_by_age"]![10]!["age_years"] = lastAge;
+        data["mortality_free_until_age_years"] = written;
+
+        var definition = Typed<LifecycleDefinition>(Load(data, Names()), LifecycleBinding.Name);
+
+        Assert.Equal(new Ratio(written, 1), definition.MortalityFreeUntilAgeYears);
+    }
+
+    [Fact]
+    public void Load_WithoutTheMortalityFreeAge_IsRejectedByName()
+    {
+        var data = Parameters();
+        data.Remove("mortality_free_until_age_years");
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(data, Names()));
+
+        Assert.Contains(
+            failure.Errors,
+            error => error.Key.Contains("mortality_free_until_age_years", StringComparison.Ordinal)
+                || error.Reason.Contains("mortality_free_until_age_years", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Load_ADifferentMortalityFreeAge_ChangesTheContentHash()
+    {
+        var other = Parameters();
+        other["mortality_free_until_age_years"] = 29;
+
+        Assert.NotEqual(Load(Parameters(), Names()).Hash, Load(other, Names()).Hash);
+    }
+
     [Fact]
     public void Load_UnknownFuneraryTree_IsRejectedByName()
     {
@@ -365,5 +459,14 @@ public sealed class LifecycleDefinitionTests : IDisposable
         var failure = Assert.Throws<ContentLoadException>(() => Load(parameters, names, binding));
 
         Assert.Contains(failure.Errors, error => error.Key.Contains(name, StringComparison.Ordinal));
+    }
+
+    private sealed class AverageHealth(LifecycleDefinition definition) : IHealthInputs
+    {
+        public Ratio EffectiveHealth(SettlerId settler) => definition.Health.ReferencePoints;
+
+        public Ratio ExtraYearlyRisk(SettlerId settler) => new(0, 1);
+
+        public bool IsInDeprivation(SettlerId settler) => false;
     }
 }

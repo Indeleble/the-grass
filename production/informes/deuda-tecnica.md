@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-08 · Entradas: 248 (121 abiertas, 90 cerradas, 37 aceptadas)
+Última actualización: 2026-12-08 · Entradas: 249 (122 abiertas, 90 cerradas, 37 aceptadas)
 
 **Triaje del 2026-12-04** (aprobado por el usuario). Prioridad: **Alta** = antes de un disparador; **Media** = en una historia ya asignada; **Espera** = hasta que ocurra su disparador.
 
@@ -255,3 +255,4 @@
 | TD-249 | Diseño | Las horas letales de privación son «seguidas» y vuelven a 0 al salir de Agotada, y desde el 2026-12-08 son la única muerte posible antes de los 30: un colono que roce el agotamiento no muere nunca (necesidades, regla 19 y pregunta 26). | docs/10-sistemas/colonos/necesidades/especificacion.md | M | Medio | Espera | Abierta | 2026-12-08 | Disparador: la épica de necesidades (origen: propagación de muerte solo por causas explícitas) |
 | TD-250 | Diseño | `riesgo_extra_anual` debe desaparecer: cada enfermedad o accidente se sorteará aparte, con su causa y a cualquier edad. Mientras vale 0 no cambia nada; si alguien lo usa antes, un enfermo joven no muere y uno mayor sale como «Causas naturales». | src/Simulation/Settlers/Lifecycle/DeathRisk.cs, src/Simulation/Settlers/Lifecycle/IHealthInputs.cs | S | Bajo | Espera | Abierta | 2026-12-08 | Disparador: la especificación de `colonos/salud` (origen: propagación de muerte solo por causas explícitas) |
 | TD-251 | Datos | La distancia de edad media al morir entre vivir bien y con carencia baja de unos 17 a unos 10 años (cifras a mano): la carencia puede pesar demasiado poco. `deprivation_risk_factor` sigue en 3 hasta medirlo. | data/settlers/lifecycle/lifecycle.jsonc | S | Medio | Espera | Abierta | 2026-12-08 | Disparador: el soak de ciclo-de-vida 026 (origen: propagación de muerte solo por causas explícitas) |
+| TD-252 | Calidad de código | `LifecycleDefinition.MortalityFreeUntilAgeYears` es opcional (0): quien construya la definición a mano pierde el umbral sin ningún error y simularía muertes antes de los 30. Hacerlo obligatorio. | src/Simulation/Settlers/Lifecycle/LifecycleDefinition.cs | S | Bajo | Espera | Abierta | 2026-12-08 | Disparador: la próxima historia que toque `CreateFounderTests`, `SettlerAgeTests` o `SettlerTraitsRollerTests` (origen: ciclo-de-vida 027) |

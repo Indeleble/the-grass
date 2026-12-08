@@ -10,6 +10,7 @@ public sealed class DeathRisk
     private static readonly Ratio NaturalDaysPerYear = new(1_461, 4);
     private static readonly Ratio PerCent = new(100, 1);
     private static readonly Ratio One = new(1, 1);
+    private static readonly Ratio Zero = new(0, 1);
 
     private readonly LifecycleDefinition _definition;
     private readonly IHealthInputs _inputs;
@@ -22,9 +23,17 @@ public sealed class DeathRisk
         _inputs = inputs;
     }
 
-    /// <summary>F2: table risk times the health factor and the conditions factor, plus the extra risk.</summary>
+    /// <summary>
+    /// F2: table risk times the health factor and the conditions factor, plus the extra risk; nothing at all
+    /// below the mortality-free age.
+    /// </summary>
     public Ratio YearlyRisk(SettlerId settler, Ratio ageYears)
     {
+        if (ageYears < _definition.MortalityFreeUntilAgeYears)
+        {
+            return Zero;
+        }
+
         var scaled = RatioMath.Multiply(
             AgeTable.ValueAt(_definition.MortalityByAge, ageYears),
             RatioMath.Multiply(HealthFactor(settler), ConditionsFactor(settler)));
