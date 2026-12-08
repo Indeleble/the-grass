@@ -15,6 +15,7 @@ public sealed class CommandQueue
 {
     private readonly CommandTypeRegistry _types;
     private readonly EmitterTable _emitters;
+    private readonly CommandOutcomes _outcomes = new();
 
     // Only looked up, never iterated.
     private readonly Dictionary<Type, Channel> _channelsByType = [];
@@ -33,9 +34,10 @@ public sealed class CommandQueue
         _emitters = emitters;
     }
 
-    public ICommandOutcomes Outcomes => throw new NotImplementedException();
+    /// <summary>What the commands of the last <see cref="ApplyPending"/> gave.</summary>
+    public ICommandOutcomes Outcomes => _outcomes;
 
-    public RejectionCounters Rejections => throw new NotImplementedException();
+    public RejectionCounters Rejections { get; } = new();
 
     /// <summary>
     /// Gives a registered command type its owner. Throws <see cref="KeyNotFoundException"/> on a type that is
@@ -45,7 +47,7 @@ public sealed class CommandQueue
         where TCommand : struct
     {
         var declaration = _types.Get(typeof(TCommand)).Declaration;
-        var channel = new Channel<TCommand>(handler);
+        var channel = new Channel<TCommand>(declaration.TextId, handler);
         if (!_channelsByType.TryAdd(typeof(TCommand), channel))
         {
             throw new InvalidOperationException($"Command '{declaration.TextId}' already has a handler.");
@@ -73,12 +75,13 @@ public sealed class CommandQueue
 
         _isApplying = true;
         Seal();
+        _outcomes.Clear();
         _applying.Sort();
         foreach (var entry in _applying)
         {
             // The step is only known now: a pending command applies in whichever step comes next.
             var context = new CommandContext(entry.Key with { Step = step });
-            entry.Channel.Apply(entry.Slot, in context);
+            Report(entry.Channel, entry.Channel.Apply(entry.Slot, in context));
         }
 
         _isApplying = false;
@@ -96,6 +99,15 @@ public sealed class CommandQueue
         var slot = ((Channel<TCommand>)channel).Add(in command);
         var key = new CommandKey(0, declaration.Stage, 0, ticket.Origin, ticket.Emitter, ticket.Sequence);
         _pending.Add(new Entry(key, channel, slot));
+    }
+
+    private void Report(Channel channel, in CommandOutcome outcome)
+    {
+        _outcomes.Add(in outcome);
+        if (!outcome.Applied)
+        {
+            Rejections.Record(channel.CommandTextId, outcome.Ticket);
+        }
     }
 
     private CommandSink SinkOf(CommandOrigin origin, EmitterId emitter)
@@ -126,14 +138,17 @@ public sealed class CommandQueue
         public int CompareTo(Entry other) => Key.CompareTo(other.Key);
     }
 
-    private abstract class Channel
+    private abstract class Channel(string commandTextId)
     {
+        public string CommandTextId { get; } = commandTextId;
+
         public abstract void Seal();
 
-        public abstract void Apply(int slot, in CommandContext context);
+        public abstract CommandOutcome Apply(int slot, in CommandContext context);
     }
 
-    private sealed class Channel<TCommand>(ICommandHandler<TCommand> handler) : Channel
+    private sealed class Channel<TCommand>(string commandTextId, ICommandHandler<TCommand> handler)
+        : Channel(commandTextId)
         where TCommand : struct
     {
         private List<TCommand> _pending = [];
@@ -151,14 +166,15 @@ public sealed class CommandQueue
             _pending.Clear();
         }
 
-        public override void Apply(int slot, in CommandContext context)
+        public override CommandOutcome Apply(int slot, in CommandContext context)
         {
             // By reference to avoid a copy; safe because nothing is added to this buffer while it applies.
             ref readonly var command = ref CollectionsMarshal.AsSpan(_applying)[slot];
-            if (handler.Validate(in command, in context).IsValid)
-            {
-                handler.Apply(in command, in context);
-            }
+            var ticket = new CommandTicket(context.Key.Origin, context.Key.Emitter, context.Key.Sequence);
+            var result = handler.Validate(in command, in context);
+            return result.IsValid
+                ? new CommandOutcome(ticket, true, ReasonCode.None, handler.Apply(in command, in context))
+                : new CommandOutcome(ticket, false, result.Reason, 0);
         }
     }
 }
