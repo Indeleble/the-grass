@@ -1,13 +1,13 @@
 # Historia 007: Celdas de una forma (E1) por tramos de fila
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-007-celdas-de-una-forma-e1
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-007
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md` (estado: aprobado), resolución a celdas
@@ -42,14 +42,16 @@
 ## Archivos
 - src/Simulation/Geometry/GridResolve.cs
 - src/Simulation/Geometry/CellRowRun.cs
-- tests/Simulation.Tests/Geometria/ShapeCellsTests.cs
+- tests/Simulation.Tests/Geometry/ShapeCellsTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~ShapeCellsTests`, con `GridResolve.ShapeCells` solo firmada. Fallan los tests nuevos por la razón esperada:
+- `Triangle_WithAVertexInsideACell_...`, `CentreOnAWestOrNorthEdge_...`, `Runs_...`: `System.NotImplementedException : The method or operation is not implemented.`
+- `NegativeMapSize_Throws`: `Expected: typeof(System.ArgumentOutOfRangeException)  Actual: typeof(System.NotImplementedException)`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
