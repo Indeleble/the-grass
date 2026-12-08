@@ -2,7 +2,7 @@
 titulo: Manifiesto de control
 sistema: transversal
 estado: borrador
-fecha: 2026-12-07
+fecha: 2026-12-08
 relacionados:
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
   - docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md
@@ -42,7 +42,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-07f (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-08a (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (28, todos aprobados):** 0001 a 0028 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
@@ -596,6 +596,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Construcciones ICU admitidas solo:** `{x}`, `{x, number}`, `{x, plural, …}` (con `=N` entero) y `{x, select, …}`, con `other` obligatorio; todo lo demás (`date`, `time`, `currency`, `selectordinal`, `offset`) y **`#` son error**; parámetros con nombre en `[a-z0-9_]` — fuente: A-0027 D4
 - **Género y sexo:** por cada parámetro que es referencia a contenido entrega `X_gender` (`other` si el nombre no tiene género); por cada colono, `X_sex` con `female`, `male` u `other` (`other` solo sin dato); los sufijos `_gender` y `_sex` quedan reservados; un `.name` puede ser un patrón plural al que se pasa `count` — fuente: A-0027 D5
 - **Valida al arrancar el significado:** metadatos (`language.name`, respaldo, separadores, `language.genders`, `language.plural_categories`), cada `msgstr` recorrido entero incluidas las ramas anidadas, huecos (parámetros de una traducción ⊆ los de `en` más `X_gender` y `X_sex`), plurales (categorías CLDR declaradas, `other`; `en` y `es`: `one other`), géneros y sexo, y `en` con `name` en toda entrada de contenido; en el juego base, un error bloquea el arranque; en un mod, descarta solo esa entrada y queda en el diagnóstico — fuente: A-0027 D9
+- **Un mod nunca impide arrancar al juego base:** la referencia de huecos es el `en` del juego base (se descarta el `en` de un mod que pierde uno; una traducción puede omitirlos) y se usa el texto anterior; los metadatos de idioma erróneos o incompatibles de un mod se descartan y quedan los del juego base o el último válido anterior; en un idioma del juego un mod solo **añade** géneros o categorías de plural (nunca los quita ni da géneros a un idioma sin ellos) — fuente: A-0027 (nota 2026-12-08)
 - **Compone una vez por idioma los textos estáticos** (sin parámetros, con su respaldo resuelto) y los modelos de vista con parámetros; **al cambiar de idioma** cambia de catálogo y recompone sus modelos de vista y el historial de avisos, sin reiniciar — fuente: A-0027 D3, D6, D10
 - **Un mod que cambia un nombre sin redeclarar su `.gender` hereda el anterior** y se anota un diagnóstico — fuente: A-0027 D8 (N7)
 
@@ -781,6 +782,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 11. [PREGUNTA] **Carpeta de `data/` del catálogo de aspectos** (A-0018 D9) y **`delta_fotograma_max_s` con 30 fps** (A-0019): se preguntan en la primera historia que los toque.
 
 ## Cambios por versión
+- **2026-12-08a (actualización por partes; textos-traducibles 023 y 024):** nota del 2026-12-08 de ADR-0027. **Nuevo:** regla de `Presentation` «un mod nunca impide arrancar al juego base» (inglés de referencia y metadatos de idioma de un mod). Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-07f (corrección de recuento, aprobada por el usuario):** la lista dorada de procesos es de **36**, no de 35 (32 de la tabla «Procesos» de A-0026 más los cuatro del 2026-12-07); la cifra de la entrada 2026-12-07b se lee igual. Notas del 2026-12-07 en ADR-0002, 0014, 0015 y 0026. Ninguna regla cambia.
 - **2026-12-07e (actualización por partes; SP-6d y decisiones R28 a R34):** notas del 2026-12-07 de ADR-0002, 0014 y 0015. **Quitadas:** la salida desfasada del ocio (`leisure_stagger_steps`) y la exigencia de SP-6d antes de las historias de rutas. **Nuevo:** topes de frontera provisionales por tipo de búsqueda en `data/`. **Cambia:** el ocio general de adultos elige entre los 4 puntos más cercanos; la ventana de desfase de frontera es solo la del turno; el criterio 4 de ADR-0014 queda en «tope propio provisional». Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-07d (actualización por partes; SP-6c y decisiones R25 a R27):** notas del 2026-12-07 de ADR-0002, 0014 y 0015. **Quitadas:** el campo local de la casa (en el reparto del paso normal) y la exigencia de SP-6c antes de la primera historia de rutas. **Nuevo:** elección cercana del ocio, con radio y candidatos pendientes de SP-6d; campos de flujo solo de destino compartido (R8 no cambia); copias de ventana repartidas en varios pasos; SP-6d antes de las historias de rutas. **Cambia:** el reparto 3 + 0,5 + 0,5 queda reabierto y el criterio 4 de ADR-0014 consta sin cumplir. Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.

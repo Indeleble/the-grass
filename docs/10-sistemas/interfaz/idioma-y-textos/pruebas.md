@@ -2,7 +2,7 @@
 titulo: Pruebas — Idioma y textos
 sistema: interfaz/idioma-y-textos
 estado: borrador
-fecha: 2026-12-06
+fecha: 2026-12-08
 relacionados: [./especificacion.md]
 ---
 
@@ -44,5 +44,8 @@ relacionados: [./especificacion.md]
 | CA-32 | GIVEN un idioma elegido distinto del por defecto WHEN el jugador pulsa Restablecer en Opciones → Juego THEN el idioma vuelve al de la regla 3 (el del sistema o inglés) y el ajuste guardado se borra | Regla 2 | automático |
 | CA-33 | GIVEN un mod que declara un idioma cuyo respaldo cierra un ciclo con otro idioma WHEN arranca el juego THEN ese mod se marca con error, su aportación al respaldo se ignora y los idiomas del juego base siguen disponibles | Caso 3 | automático |
 | CA-34 | GIVEN la fecha del día 12 de primavera del año 3 WHEN se muestra la fecha corta y el panel de calendario THEN la fecha corta no lleva año y el panel muestra «Año 3» / «Year 3» | Regla 11 | automático |
+| CA-35 | GIVEN mods cuyo `language.po` quita géneros a un idioma del juego, se los da a uno sin géneros, quita una categoría de plural, trae un separador no válido o un respaldo erróneo WHEN arranca el juego THEN el juego arranca, esos metadatos se descartan y quedan los del juego base (o el último valor válido anterior), el informe del mod lo lista con archivo, línea y clave y ninguna frase del juego base se culpa; un mod que solo añade géneros o categorías de plural se aplica | Caso 17 | automático |
+
+> Nota 2026-12-08: CA-35 se añade con el caso límite 17 (metadatos de idioma erróneos de un mod; textos-traducibles 024).
 
 Sin criterios pendientes de preguntas abiertas: las decisiones de CA-03, CA-04 y CA-26 las confirmó el usuario el 2026-12-06.

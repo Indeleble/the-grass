@@ -2,7 +2,7 @@
 titulo: Idioma y textos
 sistema: interfaz/idioma-y-textos
 estado: aprobado
-fecha: 2026-12-06
+fecha: 2026-12-08
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/40-decisiones/adr-0027-traduccion.md
@@ -124,6 +124,7 @@ La longitud del pseudotexto se define con aritmética entera (el cociente con de
 14. **Si el idioma del sistema no está disponible:** se usa el inglés (regla 3).
 15. **Si el idioma guardado ya no existe:** regla 15.
 16. **Si una plantilla de un mod usa un parámetro que el juego no le pasa:** esa plantilla se descarta como las del caso 7 y se usa el texto anterior.
+17. **Si los metadatos de idioma de un mod son erróneos o incompatibles** (géneros, categorías de plural, separadores, respaldo): se descartan, quedan los del juego base, advertencia en su fila (regla 14) y el juego siempre arranca. En un idioma del juego, un mod solo puede **añadir** géneros o categorías de plural: no puede quitarlos ni dar géneros a un idioma que no los tiene. Un respaldo erróneo devuelve el del juego base. Con varios mods, un valor erróneo deja el último válido anterior. Si los separadores en vigor quedan iguales entre sí, los de todos los mods de ese par vuelven a los del juego base. Un idioma que solo traen mods y no tiene metadatos válidos no se ofrece (caso 4). *(Añadido el 2026-12-08, decisión del usuario al cerrar textos-traducibles 024; ADR-0027, nota del 2026-12-08.)*
 
 ## Dependencias
 | Especificación | Fuerza | Interfaz | Aprobada |
