@@ -1,13 +1,13 @@
 # Historia 010: Unión de caminos en un nodo, en forma canónica
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/geometria-compartida-010-union-de-un-nodo
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-010
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), regla 1; `interfaz/herramientas-de-trazado` (aprobada), «Geometría de uniones robusta»
@@ -41,15 +41,16 @@
 - src/Simulation/Geometry/JunctionBuilder.cs
 - src/Simulation/Geometry/JunctionPieces.cs
 - src/Simulation/Geometry/SharedVertexList.cs
-- tests/Simulation.Tests/Geometria/JunctionCatalog.cs
-- tests/Simulation.Tests/Geometria/JunctionShapeTests.cs
+- tests/Simulation.Tests/Geometry/JunctionCatalog.cs
+- tests/Simulation.Tests/Geometry/JunctionShapeTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+- `dotnet test TheGrass.sln --filter "FullyQualifiedName~JunctionShapeTests"`: **142 fallan, 0 pasan** (`System.NotImplementedException` en `JunctionBuilder.Build` y `FindNarrowAngle`; `AngleReason` vacío).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
