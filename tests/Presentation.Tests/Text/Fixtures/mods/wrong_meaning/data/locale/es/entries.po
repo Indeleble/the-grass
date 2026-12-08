@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# Plural without 'other'.
+msgid "ui.stock.count"
+msgstr "{count, plural, one {{count, number} unidad}}"
+
+# A parameter the game does not deliver.
+msgid "alerts.stock.empty"
+msgstr "{resource} {fantasma}"
+
+msgid "ui.menu.play.button"
+msgstr "Jugar ya"

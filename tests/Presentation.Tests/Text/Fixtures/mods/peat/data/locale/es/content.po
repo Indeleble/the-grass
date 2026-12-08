@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "resources.peat.name"
+msgstr "Turba"
+
+msgid "resources.peat.name.gender"
+msgstr "feminine"
