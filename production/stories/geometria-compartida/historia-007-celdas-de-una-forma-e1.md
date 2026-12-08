@@ -24,13 +24,13 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CE-43 (parte de dominio): GIVEN un triángulo con un vértice en una celda THEN las celdas son las que tienen el centro dentro; una forma sin ninguna celda da una lista vacía.
-- [ ] CA-GEO007-1: GIVEN un centro justo en un borde izquierdo o superior THEN entra; en uno derecho o inferior, no.
-- [ ] CA-GEO007-2: GIVEN formas adyacentes al azar (semilla) que comparten bordes THEN ninguna celda está en dos ni falta ninguna de la unión.
-- [ ] CA-GEO007-3: la salida va ordenada por (fila, x inicial) sin solapes; forma menor que una celda sin centros dentro: lista vacía.
-- [ ] CA-GEO007-4: menos de 3 vértices lanza `ArgumentException`; lo que cae fuera del mapa se recorta (confirmado por el usuario, 2026-12-05).
-- [ ] Determinismo: mismo polígono desde cualquier vértice inicial y sentido, mismas celdas.
-- [ ] Rendimiento: lineal en filas por aristas.
+- [x] CE-43 (parte de dominio): GIVEN un triángulo con un vértice en una celda THEN las celdas son las que tienen el centro dentro; una forma sin ninguna celda da una lista vacía. — `Triangle_WithAVertexInsideACell_...`, `ShapeWithoutAnyCentreInside_...`, `RandomPolygons_TakeEveryCentre...`
+- [x] CA-GEO007-1: GIVEN un centro justo en un borde izquierdo o superior THEN entra; en uno derecho o inferior, no. — `CentreOnAWestOrNorthEdge_...`, `CentreOnAVertex_...`, `ThinShape_...`
+- [x] CA-GEO007-2: GIVEN formas adyacentes al azar (semilla) que comparten bordes THEN ninguna celda está en dos ni falta ninguna de la unión. — `RandomShapesSharingEdges_...`
+- [x] CA-GEO007-3: la salida va ordenada por (fila, x inicial) sin solapes; forma menor que una celda sin centros dentro: lista vacía. — `Runs_...` (3), `ShapeWithoutAnyCentreInside_...`
+- [x] CA-GEO007-4: menos de 3 vértices lanza `ArgumentException`; lo que cae fuera del mapa se recorta (confirmado por el usuario, 2026-12-05). — `FewerThanThreeVertices_Throw`, `WhatFallsOutsideTheMap_IsCutOff`, `ShapeWhollyOutsideTheMap_...`
+- [x] Determinismo: mismo polígono desde cualquier vértice inicial y sentido, mismas celdas. — `SamePolygon_FromAnyStartAndEitherWayRound_...`
+- [x] Rendimiento: lineal en filas por aristas. — por lectura del código (más la ordenación de los cruces de cada fila); `LargestMap_UnderAHugeShape_...` cubre que las filas se recortan al mapa. Sin medición de tiempo.
 
 ## Notas de implementación
 - La celda de 2 m es la de ADR-0008 D1; constante de rejilla compartida, no literal repetido.
@@ -52,7 +52,22 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~ShapeCellsTests`, con `GridResolve.ShapeCells` solo firmada. Fallan los tests nuevos por la razón esperada:
 - `Triangle_WithAVertexInsideACell_...`, `CentreOnAWestOrNorthEdge_...`, `Runs_...`: `System.NotImplementedException : The method or operation is not implemented.`
 - `NegativeMapSize_Throws`: `Expected: typeof(System.ArgumentOutOfRangeException)  Actual: typeof(System.NotImplementedException)`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK · `dotnet test TheGrass.sln`: 3374 (Simulation) + 491 (Presentation), 0 fallan. En la primera pasada falló una vez `CurveModesTests.FittingACurve_DoesNotAllocate` (ajeno a esta historia); la segunda salió entera en verde.
+
+## Desviaciones y decisiones
+- Soak aplazado: no existe SimCli (respuesta del usuario).
+- Manifiesto actualizado de 2026-12-03c a 2026-12-07f; las reglas de la historia no cambian. Ruta de tests corregida a `Geometry/`.
+- Sin subagente programador (prompt de la sesión). `ArcSampling` y `Stroke` no hacen falta: E1 recibe un polígono. `Predicates.Locate` no sirve para el borde semiabierto; los tests lo usan como oráculo fuera del borde.
+- `StepGeometry.cs` conserva su propia constante `CellSizeMm = 2000` (fuera de los reclamos).
+- [PREGUNTA: aplicada la recomendada «`CellRowRun.LastX` incluido»]
+- [PREGUNTA: aplicada la recomendada «el tamaño del mapa entra como `cellsX` y `cellsZ`; negativo lanza `ArgumentOutOfRangeException`, 0 da lista vacía»]
+- [PREGUNTA: aplicada la recomendada «un polígono que se cruza a sí mismo usa par-impar, como `Predicates.Locate`»]
+- [PREGUNTA: aplicada la recomendada «dos tramos contiguos de una fila se funden en uno»]
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: GridResolve.cs, CellRowRun.cs, ShapeCellsTests.cs
+1. `StepGeometry.cs:33` repite `CellSizeMm = 2000`; debe usar `GridResolve.CellSizeMm` — Consecuencia: la nota «constante compartida, no literal repetido» queda a medias y hay dos sitios para el lado de celda — Propuesta: arreglar ahora (una línea, en un commit `refactor` aparte; necesita reclamar el archivo)
+2. La comprobación «al menos tres vértices» y su mensaje están en `GridResolve.ShapeCells` y en `Predicates.Locate` — Consecuencia: ninguna — Propuesta: descartar
 
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-002-predicados-exactos.md
