@@ -1,7 +1,7 @@
 # Historia 005: Atomicidad: un comando, una operación, aunque toque dos dueños
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -60,8 +60,8 @@ N/A — implementar contra los criterios de aceptación
 - Implementada en la rama de la cadena `sesion/cadena-comandos`, sin subagentes (decisión del usuario, 2026-12-08). `/story-readiness` no se ha ejecutado.
 - Soak aplazado: no existe SimCli (decisión del usuario).
 - CA-23h: (c2) y (d) no caben en esta historia. (c2) necesita el doble de avisos (épica de avisos); (d) necesita repetir la partida desde el registro (comandos 008, y el hash del estado).
-- [PREGUNTA: aplicada la recomendada] La comprobación del array sin inicializar va en la comprobación de forma del registro de tipos (`CommandTypeRegistry`, reclamado aparte), no en la cola: así corre antes que la comprobación propia del tipo y vale para toda emisión.
-- [PREGUNTA: aplicada la recomendada] Solo se miran los campos `ImmutableArray<T>` directos del comando; lo anidado queda para la comprobación del tipo.
+- Decidido (2026-12-08): la comprobación del array sin inicializar va en la comprobación de forma del registro de tipos (`CommandTypeRegistry`, reclamado aparte), no en la cola: así corre antes que la comprobación propia del tipo y vale para toda emisión.
+- Decidido (2026-12-08): solo se miran los campos `ImmutableArray<T>` directos del comando; lo anidado queda para la comprobación del tipo.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: IOwnerWriteAccess.cs, CommandTypeRegistry.cs, CommandAtomicityTests.cs
@@ -75,7 +75,23 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: IOwnerWri
 - Desbloquea: historia 006 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 (ninguno aplazado) · **Evidencias**: `CommandAtomicityTests`; tras traer `main` (ciclo-de-vida 029), build con 0 advertencias, format sin cambios y `dotnet test TheGrass.sln` en verde (Simulation 3911, Presentation 605; la rama incluye ya comandos 009, 008 y 015, sin cerrar)
+**Desviaciones** (aceptadas por el usuario, 2026-12-08):
+- Soak aplazado: no existe SimCli.
+- Implementada dentro de una cadena en la misma rama, con historias posteriores (009, 008 y 015) implementadas sin cerrar esta.
+- CA-C005-1 a 3 pasaron desde el principio y fijan el comportamiento con dobles; solo CA-C005-4 pedía código.
+- Incidencia de proceso: la sesión de desarrollo lanzó por error un proceso `python` vacío que se quedó colgado; se paró y no tocó ningún archivo.
+- CA-23h (c2) y (d) siguen sin historia dueña (TD-181).
+
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión, sin contexto limpio); sugerencias 1 y 2 → TD-253 y TD-254; la 3 no es deuda: es la historia comandos 006, que comprobará `IOwnerWriteAccess` · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Marcador `IOwnerWriteAccess` para las interfaces de escritura entre dueños (`src/Simulation/Commands/IOwnerWriteAccess.cs`) · se queda, 2026-12-05
+- La comprobación del array sin inicializar va en `CommandTypeRegistry`, antes que la comprobación propia del tipo (`src/Simulation/Commands/CommandTypeRegistry.cs`) · se queda, 2026-12-08
+- Solo se miran los campos `ImmutableArray<T>` directos del comando (mismo archivo) · se queda, 2026-12-08
