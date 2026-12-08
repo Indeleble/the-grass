@@ -50,7 +50,7 @@ public class DieHandlerTests
 
     // The codes are kept in the sheet, so they can never be renumbered.
     [Theory]
-    [InlineData("risk", 1)]
+    [InlineData("natural_causes", 1)]
     [InlineData("water_deprivation", 2)]
     [InlineData("food_deprivation", 3)]
     [InlineData("heat_deprivation", 4)]
@@ -75,7 +75,7 @@ public class DieHandlerTests
         world.Pair(child, partner);
         var before = world.Settlers.Get(child);
 
-        world.Die(child, DeathCauses.Risk, StepOfDeath);
+        world.Die(child, DeathCauses.NaturalCauses, StepOfDeath);
 
         var after = world.Settlers.Get(child);
         Assert.Equal(before with { State = after.State, Death = after.Death }, after);
@@ -90,7 +90,7 @@ public class DieHandlerTests
         var widowed = world.AddFounder();
         world.Pair(deceased, widowed);
 
-        world.Die(deceased, DeathCauses.Risk, StepOfDeath);
+        world.Die(deceased, DeathCauses.NaturalCauses, StepOfDeath);
 
         // Widowhood is read from this link and the counter of the death of the partner.
         Assert.True(world.Settlers.IsAlive(widowed));
@@ -119,13 +119,13 @@ public class DieHandlerTests
         world.Die(settler, DeathCauses.WaterDeprivation, StepOfDeath);
         var hash = world.Hash();
 
-        world.Die(settler, DeathCauses.Risk, StepOfDeath + 1);
+        world.Die(settler, DeathCauses.NaturalCauses, StepOfDeath + 1);
 
         Assert.Equal(hash, world.Hash());
         Assert.Single(world.Deaths);
         Assert.Equal(
             new CommandResult(IsValid: false, DieRejections.AlreadyDeceased),
-            world.Validate(settler, DeathCauses.Risk));
+            world.Validate(settler, DeathCauses.NaturalCauses));
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public class DieHandlerTests
         var settler = world.AddFounder();
         world.Die(settler, DeathCauses.WaterDeprivation, StepOfDeath);
 
-        world.Die(settler, DeathCauses.Risk, StepOfDeath + 1);
+        world.Die(settler, DeathCauses.NaturalCauses, StepOfDeath + 1);
 
         // The needs system is the only emitter of this world, so its index is 0.
         Assert.Equal(
@@ -150,7 +150,7 @@ public class DieHandlerTests
         var settler = world.AddFounder();
 
         world.Emit(settler, DeathCauses.HeatDeprivation);
-        world.Emit(settler, DeathCauses.Risk);
+        world.Emit(settler, DeathCauses.NaturalCauses);
         world.ApplyPhaseOne(StepOfDeath);
 
         Assert.Equal(
@@ -166,18 +166,19 @@ public class DieHandlerTests
         var hash = world.Hash();
         var unknown = new SettlerId(99);
 
-        world.Die(unknown, DeathCauses.Risk, StepOfDeath);
+        world.Die(unknown, DeathCauses.NaturalCauses, StepOfDeath);
 
         Assert.Equal(hash, world.Hash());
         Assert.Empty(world.Deaths);
         Assert.Equal(
             new CommandResult(IsValid: false, DieRejections.UnknownSettler),
-            world.Validate(unknown, DeathCauses.Risk));
+            world.Validate(unknown, DeathCauses.NaturalCauses));
     }
 
     [Theory]
     [InlineData("")]
-    [InlineData("Risk")]
+    [InlineData("risk")] // The former name of natural_causes: no alias is kept.
+    [InlineData("Natural_causes")]
     [InlineData("old_age")]
     public void Emit_WithACauseThatIsNotKnown_Throws(string causeId)
     {
@@ -192,7 +193,7 @@ public class DieHandlerTests
     {
         var world = new World();
 
-        Assert.Throws<ArgumentException>(() => world.Emit(default, DeathCauses.Risk));
+        Assert.Throws<ArgumentException>(() => world.Emit(default, DeathCauses.NaturalCauses));
     }
 
     // Not an order of the player, so it never enters the log of orders.
@@ -218,8 +219,8 @@ public class DieHandlerTests
         var first = world.AddFounder();
         var second = world.AddFounder();
 
-        world.Emit(first, DeathCauses.Risk);
-        world.Emit(second, DeathCauses.Risk);
+        world.Emit(first, DeathCauses.NaturalCauses);
+        world.Emit(second, DeathCauses.NaturalCauses);
         world.ApplyPhaseOne(StepOfDeath);
 
         Assert.Equal(
@@ -243,7 +244,7 @@ public class DieHandlerTests
         var first = world.AddFounder();
         var second = world.AddFounder();
         world.Pair(first, second);
-        world.Die(first, DeathCauses.Risk, StepOfDeath);
+        world.Die(first, DeathCauses.NaturalCauses, StepOfDeath);
         return world.Hash();
     }
 

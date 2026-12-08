@@ -1,11 +1,11 @@
 # Historia 028: Causa `natural_causes`
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/ciclo-de-vida-028-causa-natural-causes
+> **Rama**: sesion/dev-ciclo-028
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-08
 
@@ -47,7 +47,11 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con solo la firma `DeathCauses.NaturalCauses`,
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~DailyDeathRollTests|FullyQualifiedName~DieHandlerTests"` → 13 con error, 29 superados.
+- `DailyDeathRollTests.Run_WithASureDeath_SendsDieWithTheNaturalCausesCause` y `Run_WithAMortalityFreeAgeOf30_…(30, 1)`: `Expected: 0, Actual: 1` (`natural_causes` no tiene código y el sorteo aún emite `risk`).
+- `DieHandlerTests.Die_WithACauseOfTheBaseGame_StoresItsStableCode("natural_causes", 1)` y otros 9 que emiten la causa: `ArgumentException : … 'natural_causes' is not a cause of death`.
+- `DieHandlerTests.Emit_WithACauseThatIsNotKnown_Throws("risk")`: `No exception was thrown`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

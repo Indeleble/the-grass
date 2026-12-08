@@ -6,6 +6,7 @@ namespace TheGrass.Simulation.Settlers.Lifecycle;
 public static class DeathCauses
 {
     public const string Risk = "risk";
+    public const string NaturalCauses = "natural_causes";
     public const string WaterDeprivation = "water_deprivation";
     public const string FoodDeprivation = "food_deprivation";
     public const string HeatDeprivation = "heat_deprivation";
