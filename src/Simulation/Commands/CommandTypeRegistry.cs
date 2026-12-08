@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq.Expressions;
+using System.Reflection;
 using System.Text.RegularExpressions;
 
 namespace TheGrass.Simulation.Commands;
@@ -42,7 +44,8 @@ public sealed partial class CommandTypeRegistry
         RejectMalformed(declaration);
         RejectRepeated(declaration.TextId, typeof(TCommand));
 
-        var entry = new Entry(new CommandRegistration(declaration, typeof(TCommand), typeof(TOwner)), shapeCheck);
+        var registration = new CommandRegistration(declaration, typeof(TCommand), typeof(TOwner));
+        var entry = new Entry(registration, RejectingUnsetArrays(shapeCheck));
         _byType.Add(typeof(TCommand), entry);
         _byTextId.Add(declaration.TextId, entry);
     }
@@ -84,6 +87,40 @@ public sealed partial class CommandTypeRegistry
         return flaw is null
             ? entry.Registration
             : throw new ArgumentException($"Command '{declaration.TextId}' is malformed: {flaw}.", nameof(command));
+    }
+
+    // An array left at default is never a valid command, whatever its type: it is refused before the check of the
+    // type, which would crash on reading it. Only the command's own fields are looked at.
+    private static CommandShapeCheck<TCommand> RejectingUnsetArrays<TCommand>(CommandShapeCheck<TCommand> shapeCheck)
+        where TCommand : struct
+    {
+        var check = shapeCheck;
+        foreach (var field in typeof(TCommand).GetFields(
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+        {
+            if (field.FieldType.IsGenericType
+                && field.FieldType.GetGenericTypeDefinition() == typeof(ImmutableArray<>))
+            {
+                check = RequiringSet(field, check);
+            }
+        }
+
+        return check;
+    }
+
+    // Compiled at registration, so that reading the field at every emission neither reflects nor boxes.
+    private static CommandShapeCheck<TCommand> RequiringSet<TCommand>(
+        FieldInfo array, CommandShapeCheck<TCommand> next)
+        where TCommand : struct
+    {
+        var command = Expression.Parameter(typeof(TCommand).MakeByRefType());
+        var isDefault = Expression.Property(
+            Expression.Field(command, array), nameof(ImmutableArray<int>.IsDefault));
+        var isUnset = Expression.Lambda<FieldTest<TCommand>>(isDefault, command).Compile();
+
+        // The field behind a property is named <Property>k__BackingField.
+        var flaw = $"array '{array.Name.TrimStart('<').Split('>')[0]}' is unset";
+        return (in TCommand sent) => isUnset(in sent) ? flaw : next(in sent);
     }
 
     private void RejectIfClosed(string textId)
@@ -134,6 +171,8 @@ public sealed partial class CommandTypeRegistry
     // Lowercase ASCII, digits and '_' on both sides of one dot. \z, because $ accepts a final newline.
     [GeneratedRegex(@"\A[a-z0-9_]+\.[a-z0-9_]+\z", RegexOptions.CultureInvariant)]
     private static partial Regex TextIdForm();
+
+    private delegate bool FieldTest<TCommand>(in TCommand command);
 
     private sealed record Entry(CommandRegistration Registration, Delegate ShapeCheck);
 }
