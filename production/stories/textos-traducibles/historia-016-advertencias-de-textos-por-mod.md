@@ -1,13 +1,13 @@
 # Historia 016: Advertencias de textos por mod y recorrido con mods
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-016-advertencias-de-textos-por-mod
-> **Versión del manifiesto**: 2026-12-06c
-> **Última actualización**: —
+> **Rama**: sesion/dev-textos-016
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobado), reglas 14 y 4; casos límite 3, 5, 6, 7 y 16
@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación. Fronteras: tres mods co
 ## Evidencias
 **Tipo**: Integración · **Exigido**:
 - Integración: test xUnit que ejecuta el recorrido completo con mods de prueba y lo hace verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ModText"` con solo las firmas → `Con error: 21, Superado: 1, Total: 22`. Motivo: `System.NotImplementedException` en `ModTextReportBuilder.Add` y `ModTextReport.get_Mods`. El que pasa (`ThePoFilesOfAMod_AreInsideItsDataFolder`) solo comprueba la ruta de la huella sobre código ya existente.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias

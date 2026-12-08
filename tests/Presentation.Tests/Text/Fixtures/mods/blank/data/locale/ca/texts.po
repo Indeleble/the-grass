@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Language: ca\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#, fuzzy
+msgid "ui.menu.play.button"
+msgstr "Esborrany"
+
+msgid "ui.menu.quit.button"
+msgstr ""
