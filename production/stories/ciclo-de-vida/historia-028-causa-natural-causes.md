@@ -57,6 +57,10 @@ N/A — implementar contra los criterios de aceptación
 **Desviaciones**: soak aplazado (no existe SimCli).
 **Decisiones propias**: en los casos de causa desconocida, `"Risk"` (mayúscula) pasa a `"Natural_causes"` y se añade `"risk"`; CA-96 comprueba ahora también la causa (`DailyDeathRollTests.cs`).
 
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED · Archivos: `DieCommand.cs`, `LifecycleDailyProcess.cs`, `DailyDeathRollTests.cs`, `DieHandlerTests.cs`
+Sin cambios obligatorios ni sugerencias.
+
 ## Dependencias
 - Depende de: 009, 010 (Hechas). No comparte archivos de código con la 027, pero sí `DailyDeathRollTests.cs` (y quizá `DieHandlerTests.cs`): se hace después de ella, no en paralelo.
 - Desbloquea: 029
