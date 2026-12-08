@@ -160,6 +160,243 @@ Salen de ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados el 2026-12-07) y de 
 
 Retirados, **no usar**: `route_work_max_per_step` (SP-6b lo refutó), `road_detail_distance_scale` (no ahorra nada, SP-8), `terrain_lod_distance_scale` (retirado en ADR-0017), `leisure_stagger_steps` (el ocio no se desfasa, R33) y `rutas_max_por_paso` (sustituido por `routes_max_per_step`).
 
+## Límites de las uniones (2026-12-07)
+Nombres que las especificaciones de trazado y caminos y ADR-0016 citan en español.
+
+| Qué es | Nombre en los documentos | Identificador |
+|---|---|---|
+| motivo de rechazo: ángulo entre ramas de una unión por debajo del mínimo | `union_angulo` | `junction_angle` |
+| parámetro: ángulo mínimo entre ramas de una unión, en grados. Aún no existe en `data/`; el margen de los límites de 30° y 20° lo decide la historia que los aplique (TD-156) | `union_angulo_min_grados` | `junction_min_angle_deg` |
+
+## Caminos y trazado (nombres de las especificaciones, 2026-12-07)
+Nombres que las especificaciones aprobadas de caminos y de herramientas de trazado (con su extensión) y ADR-0016 y 0017 todavía citan en español. Son los que usan las historias que creen datos y código; los documentos aprobados no se cambian. Solo se fijan nombres, no valores. `union_angulo` y `union_angulo_min_grados` están en «Límites de las uniones»; `cadencia_lamina_caminos_pasos` y `dias_por_estacion`, en ADR-0026. Los nombres de otros sistemas llevan el dueño en «Dónde se cita»: la historia de ese sistema los usa tal cual.
+
+En la columna «Dónde se cita»: C = `logistica/caminos`; T = `interfaz/herramientas-de-trazado` (especificación y pruebas); E = su extensión; A16 y A17 = ADR-0016 y ADR-0017.
+
+### Motivos, avisos y notas
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `union_ramas` | `junction_branches` | T |
+| `union_sobre_cruce` | `junction_on_crossing` | T |
+| `separacion_nodos` | `node_spacing` | T |
+| `anillo_minimo` | `min_ring` | T |
+| `ajuste_terreno` | `terrain_adjustment` | T |
+| `radio_minimo` (camino) | `min_radius` [PREGUNTA: aplicada la recomendada un código por documento; alternativa: un solo `min_curve_radius` para `radio_minimo` y `radio_curva_min`] | T |
+| `radio_curva_min` (acequia) | `min_curve_radius` | E |
+| `limite_jugador` | `player_limit` | T |
+| `pendiente_max` | `max_slope` | T |
+| `solape` | `overlap` | T |
+| `altura_pilar` | `pillar_height` | T |
+| `pendiente_tablero` | `deck_slope` | T |
+| `pasarela_sobre_ocupado` | `footbridge_over_occupied` [PREGUNTA: aplicada la recomendada `footbridge` para «pasarela»; alternativa: `walkway`] | T |
+| `pilares_recolocados` | `pillars_repositioned` | T |
+| `tablero_corta_terreno` | `deck_cuts_terrain` | T |
+| `pasarela_se_perdera` | `footbridge_will_be_lost` | T |
+| `agua_sobre_tablero` | `water_over_deck` | T |
+| `camino_cortado` | `road_cut_off` [PREGUNTA: aplicada la recomendada `cut_off`, que no se confunde con el corte de tierra (`cut`); alternativa: `road_severed`] | C |
+| `intransitable_ahora` | `impassable_now` | T |
+| `muro_sin_apoyo` | `wall_without_support` | T |
+| `acopio_corta_camino` | `stockpile_blocks_road` [PREGUNTA: aplicada la recomendada `stockpile` para «acopio» (`pile` es «montón»); alternativa: `depot`] | T |
+| `bordes_se_cortan` | `edges_intersect` | T |
+| `separacion_bordes` | `edge_spacing` | T |
+| `talud` | `slope_too_steep` | T |
+| `talud_no_cabe` | `batter_does_not_fit` [PREGUNTA: aplicada la recomendada `batter` para «talud»; alternativa: `side_slope`] | T |
+| `altura_muro` | `wall_height` | T |
+| `sin_desnivel` | `no_height_difference` | T |
+| `sin_tierra` | `no_earth` | T |
+| `ancho_llano` | `flat_width` | T |
+| `tramo_sin_excavar` | `segment_not_excavated` | T |
+| `conexion_agua` | `water_connection` | T |
+| `columna_bloqueada_acequia` | `column_locked_by_ditch` | T |
+| `destino_no_suelto` | `destination_not_loose` | T |
+| `material_insuficiente` | `insufficient_material` | T |
+| `manda_camino_existente` | `existing_road_prevails` | T |
+| `sin_sendero` | `no_trail` [PREGUNTA: aplicada la recomendada `trail` para «sendero»; alternativa: `footpath`] | T |
+| `ya_empezado` | `already_started` | T |
+| `ya_cerrando` | `already_closing` | T |
+| `lo_hecho_se_queda` (texto de la ficha) | `done_work_remains` | T |
+| `en_reemplazo_sigue_abierto` (etiqueta) | `being_replaced_still_open` | T |
+| `cortado` (estado) | `cut_off` | T |
+| `hueco` (marca de un tramo) | `gap` | T |
+| `union_T` (anuncio) | `t_junction` | T |
+| `union_nodo{n→n+1}` (anuncio) | `node_junction{n→n+1}` | T |
+| `prolongar` (anuncio) | `extend` | T |
+| `cerrar_anillo` (anuncio) | `close_ring` | T |
+| `no_se_puede_unir` (anuncio) | `cannot_join` | T |
+| `cara_ocupada` | `face_occupied` | E, A16 |
+| `cara_con_canal` | `face_has_channel` | E, A16 |
+| `profundidad_max_acequia` | `max_ditch_depth` | E |
+| `conducto_no_admitido` | `conduit_not_allowed` | E |
+| `solera_no_sube` | `invert_cannot_rise` [PREGUNTA: aplicada la recomendada `invert` para «solera» (término de hidráulica); alternativa: `bed`] | E |
+| `tramo_bajo_agua` | `segment_underwater` | E |
+
+Las pruebas nombran además avisos que **no existen** (se comprueba que no salen): `margen_escaso`, `nacera_cortada`, `crecida`, `nivel_estacional`, `relleno_dique`, `cauce_redistribuye`, `cauce_en_terraza`, `luz_maxima` y `extremo_fuera_de_orilla_seca`. No se crean identificadores para ellos.
+
+### Parámetros de uniones y geometría
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `union_ramas_max` | `max_junction_branches` | C, T, A16 |
+| `union_distancia_min_m` | `min_junction_distance_m` | C, T, A16 |
+| `union_radio_esquina_m` | `junction_corner_radius_m` | C, T, A16 |
+| `union_tangente_max_m` | `max_junction_tangent_m` | C, T, A16 |
+| `union_rampa_m` | `junction_ramp_m` | C, A16 |
+| `separacion_nodos_min_m` | `min_node_spacing_m` | C, T, A16 |
+| `radio_curva_min_m` | `min_curve_radius_m` | C, T, A16 |
+| `radio_curva_min_acequia_m` (de obras hidráulicas; ADR-0026) | `min_ditch_curve_radius_m` | T, E, A16 |
+| `longitud_suavizado_m` | `smoothing_length_m` | C |
+| `ajuste_terreno_max_m` | `max_terrain_adjustment_m` | C, T |
+| `tolerancia_geometrica_m` | `geometric_tolerance_m` | T, E, A16 |
+| `tolerancia_trazo_libre_m` | `freehand_stroke_tolerance_m` | T, E, A16 |
+| `tolerancia_muestreo` (valor técnico interno, 10 mm) | `sampling_tolerance_mm` | A16 |
+| `tamano_tramo_m` (de terraformación) | `segment_size_m` | A16, A17 |
+
+`junction_min_angle_deg`, ya fijado el mismo día, no sigue el orden `[min_|max_]…` de ADR-0026; los cuatro nombres de unión de arriba sí. [PREGUNTA: aplicada la recomendada el orden de ADR-0026 y no tocar la fila ya fijada; alternativa: renombrarla a `min_junction_angle_deg` antes de que exista en `data/`]
+
+### Familias de parámetros
+
+Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» lleva `_per_<algo>` antes de su unidad (como `mass_per_unit_kg`); una velocidad o una pendiente en m/m es un cociente de símbolos (`_m_s`, `_m_m`), como lee `QuantityConverter`.
+
+**Anchos, longitudes y separaciones**
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `ancho_min_m` | `min_width_m` | C, T |
+| `ancho_max_m` | `max_width_m` | C, T |
+| `ancho_trazo_min_m` | `min_stroke_width_m` | T |
+| `ancho_trazo_max_m` | `max_stroke_width_m` | T |
+| `ancho_llano_min_m` | `min_flat_width_m` | T |
+| `ancho_talud_max_m` (de terraformación) | `max_batter_width_m` | T |
+| `ancho_cauce_m` (de hidrología) | `channel_width_m` | C |
+| `ancho_rambla_max_m` (de hidrología) | `max_wadi_width_m` | C |
+| `ancho_acequia_m` (de obras hidráulicas) | `ditch_width_m` | E |
+| `separacion_pilares_m` | `pillar_spacing_m` | C, T |
+| `separacion_bordes_min_m` | `min_edge_spacing_m` | T |
+| `radio_rescate_max_m` | `max_rescue_radius_m` | C |
+| `longitud_visible_guia_m` | `guide_visible_length_m` | T, E |
+| `paso_distancia_guia_m` | `guide_distance_step_m` | T, E |
+| `lado_min_m` / `lado_max_m` (de edificios) | `min_side_m` / `max_side_m` | E |
+| `alcance_humedad_lateral_m` (de hidrología) | `lateral_moisture_reach_m` | T, E |
+
+**Alturas, profundidades y márgenes**
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `altura_pilar_max_m` | `max_pillar_height_m` | C, T |
+| `altura_libre_min_m` (`min_clearance` en ADR-0014) | `min_clearance_m` [PREGUNTA: aplicada la recomendada la unidad al final en el campo de `data/` (ADR-0026); alternativa: `min_clearance`, como en la fila de ADR-0014] | C, T |
+| `altura_muro_max_m` (de terraformación) | `max_wall_height_m` | T |
+| `altura_escalon_min_m` / `altura_escalon_max_m` | `min_terrace_step_height_m` / `max_terrace_step_height_m` | T |
+| `paso_altura_m` | `height_step_m` | T, E |
+| `altura_max_shaduf_m` (de obras hidráulicas) | `max_shaduf_lift_height_m` | E |
+| `altura_vertido_m` (de obras hidráulicas) | `discharge_height_m` | E |
+| `margen_propuesta_pasarela_m` | `footbridge_proposal_margin_m` | T |
+| `profundidad_vadeable_max_m` | `max_wading_depth_m` | C, T |
+| `profundidad_visible_min_m` (de hidrología) | `min_visible_depth_m` | C, T, E |
+| `profundidad_cauce_m` (de hidrología) | `channel_depth_m` | C |
+| `profundidad_rambla_m` (de hidrología) | `wadi_depth_m` | C |
+| `profundidad_acequia_m` / `profundidad_max_acequia_m` (de obras hidráulicas) | `ditch_depth_m` / `max_ditch_depth_m` | E |
+| `profundidad_pozo_m` (de obras hidráulicas) | `well_depth_m` | E |
+| `desnivel_max_huella_m` (de edificios) | `max_footprint_height_difference_m` | E |
+| `histeresis_agua_m` | `water_hysteresis_m` | C, T |
+| `histeresis_bajo_agua_m` | `underwater_hysteresis_m` | C, T |
+| `exceso_barro_mm` | `mud_excess_mm` | C |
+
+**Ángulos y pendientes**
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `pendiente_max_grados` | `max_road_slope_deg` | C, T |
+| `pendiente_max_transitable_grados` (`max_walkable_slope` en ADR-0014) | `max_walkable_slope_deg` [PREGUNTA: aplicada la recomendada la unidad al final en el campo de `data/` (ADR-0026); alternativa: `max_walkable_slope`, como en la fila de ADR-0014] | C |
+| `angulo_talud_max_grados` (de terraformación) | `max_batter_angle_deg` | T |
+| `paso_angulo_grados` | `angle_step_deg` | T, E |
+| `captura_angulo_automatica_grados` | `auto_angle_snap_deg` | T, E |
+| `pendiente_trazado_defecto` (de obras hidráulicas; m/m) | `default_ditch_slope_m_m` | E |
+| `paso_pendiente_trazado_m_por_m` | `ditch_slope_step_m_m` | E |
+
+**Factores, fracciones, frenos y velocidad**
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `factor_superficie_camino` | `road_surface_factor` | C |
+| `factor_superficie_sustrato` | `substrate_surface_factor` | C |
+| `factor_barro` | `mud_factor` | C |
+| `factor_vado` (vadear; ya no hay vados) | `wading_factor` | C |
+| `factor_infiltracion_camino` | `road_infiltration_factor` | C |
+| `factor_calendario` | `calendar_factor` | C |
+| `freno_veg_max` | `max_vegetation_slowdown` | C |
+| `f_veg`, `f_*` (términos de la fórmula F1) | `vegetation_factor`, `*_factor` | C |
+| `fraccion_trabajo_desmantelar_pasarela` | `footbridge_dismantling_work_fraction` | C |
+| `nivel_pozo_seco_frac` (de obras hidráulicas) | `dry_well_level_fraction` | E |
+| `apertura_media` (de obras hidráulicas) | `half_opening_fraction` | E |
+| `velocidad_base_m_s` (de transporte de colonos) | `base_speed_m_s` | C |
+
+**Senderos, tiempos, trabajo y materiales**
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `umbral_sendero` | `trail_threshold` | C, T |
+| `umbral_borrado_sendero` | `trail_removal_threshold` | C |
+| `decaimiento_uso_dia` | `use_decay_per_day` | C |
+| `dias_secado_barro` | `mud_drying_days` | C |
+| `dias_atasco_aviso` (de obras) | `stall_alert_days` | T |
+| `hora_muestra_minima` / `hora_muestra_maxima` (de clima) | `min_sample_time_h` / `max_sample_time_h` | T |
+| `horas_camino_m2` | `road_work_per_m2_h` | C |
+| `horas_pasarela_m` | `footbridge_work_per_m_h` | C |
+| `horas_pilares_m2` | `pillar_work_per_m2_h` | C |
+| `horas_retirar_planta` | `plant_removal_h` | C |
+| `horas_preparar_acopio` | `stockpile_preparation_h` | T |
+| `madera_tablero_m3_por_m` | `deck_wood_per_m_m3` | C |
+| `madera_pilares_m3_por_m2` | `pillar_wood_per_m2_m3` | C |
+| `material_muro_camino` | `road_wall_material` | C, T |
+
+**Interfaz del trazado**
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `distancia_iman_px` | `snap_distance_px` | T, E, A16 |
+| `distancia_iman_max_m` | `max_snap_distance_m` | T, E |
+| `metros_por_pixel_max_trazado` | `max_layout_m_per_px` | T, E, A16 |
+| `activacion_automatica_perpendicular` | `auto_perpendicular_enabled` | T, E |
+| `umbral_arrastre_px` (de cámara y controles) | `drag_threshold_px` | T |
+| `area_min_m2` | `min_area_m2` | T, E |
+
+**Retirados por las especificaciones, no usar ni traducir:** `profundidad_hondonada_min_m`, `luz_pasarela_max_m`, `longitud_vado_max_m`, `altura_pasarela_min_m` y `altura_pasarela_max_m`.
+
+### Zonas y edificios (extensión de trazado)
+
+| Español | Inglés | Dónde se cita |
+|---|---|---|
+| `zona_no_contigua` | `zone_not_contiguous` | E |
+| `celda_de_otra_zona` | `cell_in_other_zone` | E |
+| `celda_con_contenido` | `cell_has_content` | E |
+| `zona_vacia` | `zone_empty` | E |
+| `zona_con_contenido` | `zone_has_content` | E |
+| `subzona_fuera` | `subzone_outside_zone` | E |
+| `subzona_solapa` | `subzone_overlaps` | E |
+| `subzona_sobre_edificio` | `subzone_over_building` | E |
+| `celda_no_exterior` | `cell_not_outdoor` | E |
+| `superficie_minima` (motivo) | `min_surface` | E |
+| `asignacion_incompatible` | `incompatible_assignment` | E |
+| `edificios_se_solapan` | `buildings_overlap` | E |
+| `huella_fuera_de_zona` | `footprint_outside_zone` | E |
+| `huella_ocupada` | `footprint_occupied` | E |
+| `medida_tipo` | `type_dimensions` | E |
+| `desnivel_huella` | `footprint_height_difference` | E |
+| `superficie_minima_m2` (subzona), `superficie_min_m2` (edificio) | `min_surface_m2` | E |
+| `m2_por_trabajador` | `area_per_worker_m2` | E |
+| `m2_por_plaza` / `m2_por_plaza_vivienda` | `area_per_place_m2` / `area_per_housing_place_m2` | E |
+| `tala` / `recoleccion` / `extraccion` / `cultivo` (tipos de zona de explotación) | `logging` / `gathering` / `extraction` / `farming` | E |
+
 ## Preguntas abiertas
 
-Ninguna.
+Las marcadas arriba como `[PREGUNTA]` en «Caminos y trazado», todas con la opción recomendada aplicada:
+1. `radio_minimo` y `radio_curva_min`: dos códigos (`min_radius`, `min_curve_radius`) o uno solo.
+2. «pasarela»: `footbridge` o `walkway`.
+3. «cortado»: `cut_off` o `severed`.
+4. «acopio»: `stockpile` o `depot`.
+5. «talud»: `batter` o `side_slope`.
+6. «sendero»: `trail` o `footpath`.
+7. «solera»: `invert` o `bed`.
+8. Orden de `junction_min_angle_deg`: dejarlo o renombrarlo a `min_junction_angle_deg`.
+9. `min_clearance_m` y `max_walkable_slope_deg` en `data/`, o sin unidad como las filas de ADR-0014.

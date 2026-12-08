@@ -27,6 +27,7 @@
 - [ ] CA-C014-1: GIVEN una cola con órdenes en cola (O1, O2), comandos de sistema pendientes y contadores WHEN se exporta e importa en un mundo nuevo THEN el hash del sistema coincide y hay 2 órdenes retirables.
 - [ ] CA-C014-2 (CA-15d, con dobles): GIVEN la partida cargada y otra que no se guardó WHEN avanzan los mismos pasos THEN O1 y O2 se aplican en el paso k + 1 en ese orden y el estado y el hash de la cola coinciden.
 - [ ] CA-C014-3 (parseo): `StateVersion` desconocida, secuencia pendiente mayor que el contador de su emisor o claves desordenadas → `InvalidDataException`, sin cambiar el mundo de destino.
+- [ ] CA-C014-4 (TD-158, añadido 2026-12-07): GIVEN una partida guardada con comandos y contadores de un mod WHEN se carga con otro conjunto de mods THEN los emisores se reconocen por su ID de texto: un mod ausente da el error ya previsto y ningún comando pasa a otro mod por el cambio de índices.
 - [ ] Determinismo: exportar dos veces el mismo estado da los mismos bytes.
 
 ## Notas de implementación
