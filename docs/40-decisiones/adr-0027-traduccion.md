@@ -2,7 +2,7 @@
 titulo: ADR-0027 — Textos traducibles
 sistema: transversal
 estado: aprobado
-fecha: 2026-12-06
+fecha: 2026-12-08
 relacionados: [production/informes/decisiones-2026-12-05.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/capas.md, docs/10-sistemas/interfaz/avisos/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md, docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md, docs/10-sistemas/partida/opciones-y-mods/especificacion.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0011-presentacion-sin-godot.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0022-avisos.md, docs/40-decisiones/adr-0026-identificadores-en-ingles.md]
 sustituye: nada
 ---
@@ -431,3 +431,12 @@ Cerradas el 2026-12-05 («Cuarta ronda», decisiones del usuario):
   2. **N12 cerrada.** La entrada «N12, abierta» de «Especificación que falta» y el encabezado «Abierta» de «Preguntas abiertas» quedan sin efecto: N12 se cerró el 2026-12-06 (S10) con «concuerda por su sexo». La especificación `interfaz/idioma-y-textos` ya no tiene esa pregunta pendiente.
   3. **Excepción de PO.** Los PO de `data/locale/` no se validan con JSON Schema sino por código (D9, N10); la excepción queda anotada en `.claude/rules/data.md` y en el manifiesto de control.
   4. **Roce con ADR-0026 (M-6).** La marca `⟦clave⟧` (D3) será un literal no ASCII en `src/Presentation`, y el test de restos de ADR-0026 falla con literales no ASCII en `src/`. La historia que la introduzca debe escribirla con escapes (`⟦`, `⟧`) o añadir una excepción justificada al test. [PREGUNTA: ¿escapes o excepción en el test? Sin decidir.]
+
+- **2026-12-08 (admin, cuarta nota; decisiones del usuario al cerrar textos-traducibles 023 y 024; precisa D9, sin tocar el texto ni las notas anteriores).**
+  1. **Inglés de un mod que pierde un hueco.** La reescritura `en` de un mod que pierde un hueco del inglés del juego base (p. ej. `{resource}`) se descarta: el inglés del juego base manda como referencia, no el ya fundido con los mods. Las traducciones sí pueden omitir huecos (D9, punto 3). `LocaleMerger` conserva las entradas sustituidas para poder usar el «texto anterior» (textos-traducibles 023; TD-135 y TD-200).
+  2. **Metadatos de idioma de un mod.** Los metadatos de `language.po` (géneros, categorías de plural, separadores, respaldo y demás) erróneos o incompatibles se descartan, quedan los del juego base, se anota en el informe del mod y el juego base siempre arranca (textos-traducibles 024; TD-216):
+     - En un idioma del juego, un mod solo puede **añadir** géneros o categorías de plural: no puede quitarlos ni dar géneros a un idioma que no los tiene.
+     - Un respaldo erróneo (vacío, no instalado o en ciclo) devuelve el que declara el juego base.
+     - Con varios mods, un valor erróneo deja el último válido anterior (de otro mod o del juego).
+     - Si los separadores en vigor quedan iguales entre sí, los de todos los mods de ese par vuelven a los del juego base.
+     - Un idioma que solo traen mods y tiene metadatos erróneos sin valor válido anterior queda inutilizable; los demás idiomas y mods no se ven afectados.
