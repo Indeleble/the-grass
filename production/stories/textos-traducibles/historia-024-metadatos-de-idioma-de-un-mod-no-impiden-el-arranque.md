@@ -27,11 +27,11 @@
 Si un mod trae metadatos de idioma (`language.po`: `language.genders`, separadores y demás claves de metadatos) erróneos o incompatibles con los del juego base, ESOS metadatos se descartan, quedan los del juego base, y el hecho sale en el informe del mod. El juego base siempre arranca.
 
 ## Criterios de aceptación
-- [ ] CA-T024-1 (TD-216): GIVEN un mod que cambia `language.genders` de `es` de «masculino, femenino» a `none` WHEN arranca el catálogo THEN el juego base arranca con los géneros del juego, los metadatos del mod se descartan y el informe del mod lo lista con archivo, línea y clave; ninguna frase del juego base se culpa.
-- [ ] CA-T024-2 (TD-216): GIVEN un mod cuyo separador (de listas, de decimales u otro metadato de idioma) no es válido WHEN arranca THEN ese separador se descarta, el idioma base sigue entero y disponible, y el informe lo lista.
-- [ ] CA-T024-3: GIVEN un mod que declara un idioma NUEVO (no existente en el juego base) con metadatos erróneos WHEN arranca THEN solo ese idioma queda inutilizable y marcado en el informe; los idiomas del juego base y los demás mods no se ven afectados.
-- [ ] CA-T024-4: GIVEN metadatos de idioma válidos de un mod que añaden una traducción a otro idioma WHEN arranca THEN se aplican como hoy (sin cambios de comportamiento).
-- [ ] CA-T024-5 (compatibilidad): GIVEN el juego sin mods WHEN se carga el catálogo THEN no cambia ningún texto ni el hash de los textos.
+- [x] CA-T024-1 (TD-216): GIVEN un mod que cambia `language.genders` de `es` de «masculino, femenino» a `none` WHEN arranca el catálogo THEN el juego base arranca con los géneros del juego, los metadatos del mod se descartan y el informe del mod lo lista con archivo, línea y clave; ninguna frase del juego base se culpa.
+- [x] CA-T024-2 (TD-216): GIVEN un mod cuyo separador (de listas, de decimales u otro metadato de idioma) no es válido WHEN arranca THEN ese separador se descarta, el idioma base sigue entero y disponible, y el informe lo lista.
+- [x] CA-T024-3: GIVEN un mod que declara un idioma NUEVO (no existente en el juego base) con metadatos erróneos WHEN arranca THEN solo ese idioma queda inutilizable y marcado en el informe; los idiomas del juego base y los demás mods no se ven afectados.
+- [x] CA-T024-4: GIVEN metadatos de idioma válidos de un mod que añaden una traducción a otro idioma WHEN arranca THEN se aplican como hoy (sin cambios de comportamiento).
+- [x] CA-T024-5 (compatibilidad): GIVEN el juego sin mods WHEN se carga el catálogo THEN no cambia ningún texto ni el hash de los textos.
 
 ## Notas de implementación
 - Archivo probable de la regla: `src/Presentation/Text/LanguageMetadataValidator.cs` (lo toca la validación de `genders`; `EntryValidator.cs` y `AgreementArguments.cs` también la usan). El descarte de los metadatos del mod y la conservación de los del juego base pueden ir en `src/Content/Locale/LocaleMerger.cs`. La sesión decide dónde en la primera lectura y lo anota.
@@ -43,10 +43,18 @@ Si un mod trae metadatos de idioma (`language.po`: `language.genders`, separador
 
 ## Archivos
 - src/Presentation/Text/LanguageMetadataValidator.cs
-- src/Content/Locale/LocaleMerger.cs
-- src/Presentation/Text/EntryValidator.cs
 - tests/Presentation.Tests/Text/ModTextEndToEndTests.cs
 - tests/Simulation.Tests/Content/Locale/LocaleMergerTests.cs
+- tests/Presentation.Tests/Text/Fixtures/mods/{genders_none,bad_separator,broken_language}/ (nuevos; reclamados por la sesión)
+
+`LocaleMerger.cs` y `EntryValidator.cs` no cambian: el mergedor ya conserva la entrada del juego base debajo de la del mod, y `EntryValidator` recibe los metadatos ya depurados.
+
+## Decisiones propias
+1. **Qué es «incompatible»:** un mod puede añadir géneros o categorías de plural a un idioma del juego, no quitarlos; a un idioma sin géneros (`none`) no puede dárselos.
+2. [PREGUNTA: aplicada la recomendada] Con varios mods, un valor erróneo deja el último válido anterior (de otro mod o del juego), como en las entradas de texto. También en un idioma que solo traen mods.
+3. [PREGUNTA: aplicada la recomendada] Si los separadores en vigor quedan iguales, los de **todos** los mods de ese par vuelven a los del juego base, aunque uno de ellos fuera correcto por sí solo.
+4. [PREGUNTA: aplicada la recomendada] Un `language.fallback` erróneo de un mod (vacío, no instalado o en ciclo) devuelve el respaldo que declara el juego base, no «ninguno».
+5. Sin tipos de diagnóstico nuevos: se reutilizan los de cada clave (`InvalidGenders`, `InvalidPluralCategories`, separadores, `MissingName`, respaldos) con el detalle. `TextDiagnostic.cs` no se toca.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -59,7 +67,8 @@ N/A — implementar contra los criterios de aceptación
 - CA-T024-2: `AModWithAnInvalidSeparator…` → `ArgumentException: Language 'es' is not installed` (el idioma base entero desaparece).
 - CA-T024-2: `AWrongFallbackOfAMod…` → `Expected: "en", Actual: null` (se pierde el respaldo del juego base).
 - Pasan desde el principio, como guardas de lo que no debe cambiar: CA-T024-3, 4, 5 y el test del mergedor (la entrada del juego base queda debajo de la del mod).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 598 (Presentation) + 3679 (Simulation) pasan, 0 fallan · build sin warnings · `dotnet format --verify-no-changes` sin cambios.
+Criterios: CA-T024-1 `CaT024_1_*` · CA-T024-2 `CaT024_2_*` · CA-T024-3, 4 y 5 `CaT024_3_*`, `CaT024_4_*`, `CaT024_5_*`. El presupuesto de 500 ms por mod no se ha medido (el coste sigue siendo lineal en las entradas).
 **Soak**: no aplica (no cambia la simulación).
 
 ## Dependencias
@@ -72,3 +81,9 @@ N/A — implementar contra los criterios de aceptación
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible.)
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: LanguageMetadataValidator.cs y sus tests (revisión hecha por la misma sesión que implementó, sin contexto limpio)
+1. `LanguageMetadataValidator.cs` tiene 348 líneas (umbral ~300): sacar `LanguageReader` a su propio archivo — Consecuencia: cuesta más leerlo y cambiarlo — Propuesta: deuda (disparador: el próximo cambio en la validación de metadatos)
+2. `ModTextEndToEndTests.cs` pasa de 500 líneas y tiene casos que llaman solo al validador; irían en `LanguageMetadataValidatorTests.cs` (fuera de los reclamos) — Consecuencia: los tests de metadatos quedan repartidos en dos archivos — Propuesta: deuda (disparador: el próximo test de metadatos)
+3. Con dos mods cuyos separadores chocan, el informe también lista al que era correcto por sí solo (decisión propia 3) — Consecuencia: un autor ve en su mod un error que provoca otro — Propuesta: descartar salvo que el usuario quiera resolverlo por orden de carga
