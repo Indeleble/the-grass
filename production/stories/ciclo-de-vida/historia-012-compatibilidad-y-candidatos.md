@@ -24,10 +24,10 @@
 - Límite: construir la lista de candidatos O(colonos) por sorteo que sale, no por colono; medido en 026.
 
 ## Criterios de aceptación
-- [ ] CA-85: GIVEN un colono que sortea pareja y un candidato de cada combinación de sexo y orientación WHEN se forma la lista THEN contiene exactamente los de la tabla de compatibilidad (36 combinaciones).
-- [ ] CA-86: GIVEN un colono cuyos únicos candidatos no son compatibles WHEN su tirada de pareja sale THEN no se forma pareja y no hay aviso.
-- [ ] CA-21: GIVEN candidatos de 17,0 y 16,999 años (compatibles) THEN el de 17,0 es elegible y el otro no; con diferencia de edad 15,0 años es elegible y con 15,001, no.
-- [ ] CA-22: GIVEN dos colonos con la misma madre, un padre y su hija o una abuela y su nieto (compatibles) THEN el otro no es candidato; dos primos sí; dos fundadores sin parentesco, sí.
+- [x] CA-85: GIVEN un colono que sortea pareja y un candidato de cada combinación de sexo y orientación WHEN se forma la lista THEN contiene exactamente los de la tabla de compatibilidad (36 combinaciones). — `CollectFor_OneCandidateOfEachCombination_ListsExactlyThoseOfTheTable`
+- [x] CA-86: GIVEN un colono cuyos únicos candidatos no son compatibles WHEN su tirada de pareja sale THEN no se forma pareja y no hay aviso. — `CollectFor_OnlyIncompatibleSettlers_IsEmptyAndPairsNobody` (aquí, lista vacía y ficha sin cambios; la tirada es de 013)
+- [x] CA-21: GIVEN candidatos de 17,0 y 16,999 años (compatibles) THEN el de 17,0 es elegible y el otro no; con diferencia de edad 15,0 años es elegible y con 15,001, no. — `CollectFor_ACandidateAtTheMinimumAge_...`, `CollectFor_AnAgeGapAtTheMaximum_...`
+- [x] CA-22: GIVEN dos colonos con la misma madre, un padre y su hija o una abuela y su nieto (compatibles) THEN el otro no es candidato; dos primos sí; dos fundadores sin parentesco, sí. — `CollectFor_SiblingsOfTheSameMother_...`, `..._AParentAndTheirChild_...`, `..._AGrandparentAndTheirGrandchild_...`, `..._Cousins_...`, `..._TwoFoundersWithoutParents_...`
 
 ## Notas de implementación
 - Un candidato cumple: Vivo, sin pareja, `edad ≥ edad_pareja_min_anios`, fuera del luto, diferencia de edad ≤ `diferencia_edad_max_anios`, sin parentesco impedido y compatible. La condición «no emparejado ya ese día» y la de sorteado para morir son del paso diario (013).
@@ -54,7 +54,19 @@ Con error ...PartnerCandidatesTests.CollectFor_OneCandidateOfEachCombination_Lis
 Con error ...PartnerCandidatesTests.CollectFor_AGreatGrandparentAndTheirDescendant_AreNotCandidates [FAIL]
    System.NotImplementedException : settlers.lifecycle PairRules { ... }
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`: 4.302 pasan (3.704 de Simulation y 598 de Presentation), 0 fallan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios. Commits: test `be2a1c94` → feat `c923306f` (sin refactor).
+
+## Desviaciones
+- Soak aplazado: no existe SimCli (respuesta del prompt, 2026-12-08).
+- Manifiesto actualizado de 2026-12-06b a 2026-12-08a; las reglas de la historia no cambian.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada — los medio hermanos (comparten solo madre o solo padre) cuentan como hermanos] (`KinshipCheck.cs`).
+- [PREGUNTA: aplicada la recomendada — ascendientes y descendientes sin límite de generaciones, como dice la regla 13, y no solo hasta el abuelo de las notas] (`KinshipCheck.cs`). El recorrido se poda por fecha de nacimiento, así que lo acota la diferencia de edad.
+- `CollectFor` rellena la lista que le da quien llama (la vacía antes) y da por disponible al que sortea; comprobarlo es del paso diario (013).
+
+## Coste
+- Por tirada que sale: una pasada por todas las fichas, fallecidos incluidos, con búsqueda binaria por ficha: O(n log n). Parentesco: acotado por la diferencia de edad. Sin índice de `Indexing`: exigiría que `SettlerTable` marcase los cambios, fuera de los reclamos. Sin medir; se mide en 026.
 
 ## Dependencias
 - Depende de: 005, 006
@@ -65,3 +77,9 @@ Con error ...PartnerCandidatesTests.CollectFor_AGreatGrandparentAndTheirDescenda
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: OrientationCompatibility.cs, KinshipCheck.cs, PartnerCandidates.cs, PartnerCandidatesTests.cs
+1. `CollectFor` recorre todas las fichas (también fallecidos) pidiendo cada una por id, y supone ids de 1 a `Count` (como `CreateFounderHandler`) — Consecuencia: el coste crece con los muertos acumulados, O(n log n) frente al O(colonos) de la historia — Propuesta: deuda (disparador: medición de 026; entonces, recorrido por filas o índice de disponibles con `Indexing`).
+2. La condición de disponibilidad (vivo, edad mínima, sin pareja, luto) es privada y 013 la necesita para el que sortea — Consecuencia: 013 podría duplicarla — Propuesta: deuda (disparador: 013; hacerla pública con su test).
+3. CA-86 solo se comprueba hasta la lista vacía — Consecuencia: nada verifica todavía que la tirada con lista vacía no forme pareja — Propuesta: deuda (disparador: 013).
