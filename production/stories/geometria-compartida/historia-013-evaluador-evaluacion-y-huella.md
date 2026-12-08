@@ -122,4 +122,4 @@ Con el test resuelto, el resto del cierre está comprobado: criterios cubiertos,
 **Evidencias**: tras `git merge main` (geometría 010 y `AllocationProbe`), `dotnet build` 0 avisos, `dotnet format --verify-no-changes` correcto y `dotnet test TheGrass.sln` 3 veces seguidas en verde: 3673 de `Simulation.Tests` y 571 de `Presentation.Tests` (2 omitidos: TD-135 y TD-200) en cada una.
 **Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (TD-204, TD-205, TD-206) · **Captura**: N/A
 **Decisiones fuera del diseño**: las siete de su sección, se quedan (2026-12-08).
-**Propuesta pendiente**: reescribir comandos 012 (CA-C012-3) para que use `Preview/PlanFingerprint` y no cree `Commands/PreviewFootprint`.
+**Propuesta pendiente**: reescribir comandos 012 (CA-C012-3) para que use `Preview/PlanFingerprint` y no cree `Commands/PreviewFootprint`. — Hecha el 2026-12-08 (admin).
