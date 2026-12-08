@@ -30,7 +30,8 @@ public static class JunctionBuilder
         var corners = new Corner[axes.Length];
         for (var i = 0; i < axes.Length; i++)
         {
-            if (Between(axes[i], axes[(i + 1) % axes.Length], shape) is not { } corner)
+            var next = axes[(i + 1) % axes.Length];
+            if (Between(axes[i], next, shape) is not { } corner)
             {
                 return null;
             }
@@ -38,7 +39,7 @@ public static class JunctionBuilder
             corners[i] = corner;
             if (corner.Reach == 0 && corner.NextReach == 0)
             {
-                axes[(i + 1) % axes.Length].ShareRightEdgeStart(axes[i], shape.ToleranceMm);
+                next.ShareRightEdgeStart(axes[i], shape.ToleranceMm);
             }
         }
 
@@ -152,10 +153,7 @@ public static class JunctionBuilder
 
         if (turn < 0)
         {
-            // Over half a turn: the platform goes round the node, bulging away from it.
-            var meanHalfWidth = ((double)axis.WidthMm + next.WidthMm) / 4;
-
-            return new(0, 0, GeoRound.ToInt32(-meanHalfWidth * (1 - opening.HalfAngleSine)));
+            return AroundTheNode(opening, axis.WidthMm, next.WidthMm);
         }
 
         // How far along each edge both meet: (other half width + own half width * cos) / sin.
@@ -172,6 +170,14 @@ public static class JunctionBuilder
     private static bool IsInLine(Opening opening, int widthMm, JunctionShape shape) =>
         opening.Dot < 0
         && (widthMm + (2L * shape.CornerRadiusMm)) * opening.Across <= 4 * shape.ToleranceMm * opening.Lengths;
+
+    // Over half a turn: the platform goes round the node, bulging away from it.
+    private static Corner AroundTheNode(Opening opening, int widthMm, int nextWidthMm)
+    {
+        var meanHalfWidth = ((double)widthMm + nextWidthMm) / 4;
+
+        return new(0, 0, GeoRound.ToInt32(-meanHalfWidth * (1 - opening.HalfAngleSine)));
+    }
 
     private static Int128 MeetingDistance(Opening opening, int ownWidthMm, int otherWidthMm) => Exact.Rounded(
         (ownWidthMm * opening.OnePlusCosine) + ((otherWidthMm - ownWidthMm) * opening.Lengths),
@@ -224,12 +230,12 @@ public static class JunctionBuilder
 
         for (var i = 0; i < axes.Length; i++)
         {
-            pieces.Add(new(axes[i].SegmentId, JunctionPieceKind.Strip, vertices.Contour(StripRing(axes[i], cuts[i]))));
+            var strip = vertices.Contour(StripRing(axes[i], cuts[i]));
+            pieces.Add(new(axes[i].SegmentId, JunctionPieceKind.Strip, strip));
         }
 
         pieces.Sort(static (first, second) => (first.Id, first.Kind).CompareTo((second.Id, second.Kind)));
-        var contours = pieces.ConvertAll(static piece => piece.Contour.ToArray());
-        var outline = vertices.Border(contours);
+        var outline = vertices.Border(pieces.ConvertAll(static piece => piece.Contour.ToArray()));
 
         return new(vertices.ToArray(), [.. pieces], outline);
     }
@@ -242,13 +248,14 @@ public static class JunctionBuilder
         for (var i = 0; i < axes.Length; i++)
         {
             var previous = corners[(i + axes.Length - 1) % axes.Length];
-            var next = (i + 1) % axes.Length;
-            axes[i].AddEdge(ring, (long)previous.NextReach, cuts[i], Side.Right);
-            axes[i].AddEdge(ring, cuts[i], (long)corners[i].Reach, Side.Left);
+            var next = axes[(i + 1) % axes.Length];
+            var reach = (long)corners[i].Reach;
+            axes[i].AddEdge(ring, (long)previous.NextReach, cuts[i], BranchSide.Right);
+            axes[i].AddEdge(ring, cuts[i], reach, BranchSide.Left);
             AddArc(
                 ring,
-                axes[i].PointAt((long)corners[i].Reach, Side.Left),
-                axes[next].PointAt((long)corners[i].NextReach, Side.Right),
+                axes[i].PointAt(reach, BranchSide.Left),
+                next.PointAt((long)corners[i].NextReach, BranchSide.Right),
                 corners[i].SagittaMm);
         }
 
@@ -258,8 +265,8 @@ public static class JunctionBuilder
     private static List<Mm2> StripRing(BranchAxis axis, long cut)
     {
         var ring = new List<Mm2>();
-        axis.AddEdge(ring, cut, axis.Length, Side.Right);
-        axis.AddEdge(ring, axis.Length, cut, Side.Left);
+        axis.AddEdge(ring, cut, axis.Length, BranchSide.Right);
+        axis.AddEdge(ring, axis.Length, cut, BranchSide.Left);
 
         return ring;
     }
@@ -267,7 +274,7 @@ public static class JunctionBuilder
     private static void AddArc(List<Mm2> ring, Mm2 start, Mm2 end, int sagittaMm)
     {
         // Rounding the ends to the grid may leave the chord a hair short for the sagitta.
-        var halfChord = (int)(Exact.Root((UInt128)Predicates.Dot(start, end, end)) / 2);
+        var halfChord = (int)(BranchAxis.LengthBetween(start, end) / 2);
         var sagitta = Math.Clamp(sagittaMm, -halfChord, halfChord);
         var arc = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
         ArcSampling.WriteVertices(start, end, sagitta, arc);
@@ -285,13 +292,6 @@ public static class JunctionBuilder
         return twice != 0;
     }
 
-    // The sign of the offset to the left of the way out of the node.
-    private enum Side
-    {
-        Right = -1,
-        Left = 1,
-    }
-
     // The angle between two ways, as the product of their lengths and their dot and cross products with it.
     private readonly record struct Opening(Int128 Lengths, long Dot, Int128 Across)
     {
@@ -306,149 +306,158 @@ public static class JunctionBuilder
 
     // How far from the node the corner ends on each of its two edges, and the bulge of its arc.
     private readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm);
+}
 
-    // A branch seen from its node: the way it leaves and its sampled axis, with whole lengths along it.
-    private sealed class BranchAxis
+/// <summary>The sign of the offset to the left of the way out of a node.</summary>
+internal enum BranchSide
+{
+    Right = -1,
+    Left = 1,
+}
+
+/// <summary>A branch seen from its node: the way it leaves and its sampled axis, with whole lengths.</summary>
+internal sealed class BranchAxis
+{
+    private readonly Mm2[] _axis;
+    private readonly long[] _lengths;
+    private Mm2? _sharedRightStart;
+
+    public BranchAxis(Mm2 node, JunctionBranch branch)
     {
-        private readonly Mm2[] _axis;
-        private readonly long[] _lengths;
-        private Mm2? _sharedRightStart;
+        Node = node;
+        SegmentId = branch.SegmentId;
+        WidthMm = branch.WidthMm;
+        Heading = HeadingOf(node, branch);
+        HeadingLength = LengthBetween(node, Heading);
 
-        public BranchAxis(Mm2 node, JunctionBranch branch)
+        _axis = new Mm2[ArcSampling.ChordCount(node, branch.End, branch.SagittaMm) + 1];
+        ArcSampling.WriteVertices(node, branch.End, branch.SagittaMm, _axis);
+        _lengths = new long[_axis.Length];
+        for (var i = 1; i < _axis.Length; i++)
         {
-            Node = node;
-            SegmentId = branch.SegmentId;
-            WidthMm = branch.WidthMm;
-            Heading = HeadingOf(node, branch);
-            HeadingLength = (long)Exact.Root((UInt128)Predicates.Dot(node, Heading, Heading));
+            _lengths[i] = _lengths[i - 1] + LengthBetween(_axis[i - 1], _axis[i]);
+        }
+    }
 
-            _axis = new Mm2[ArcSampling.ChordCount(node, branch.End, branch.SagittaMm) + 1];
-            ArcSampling.WriteVertices(node, branch.End, branch.SagittaMm, _axis);
-            _lengths = new long[_axis.Length];
-            for (var i = 1; i < _axis.Length; i++)
+    public Mm2 Node { get; }
+
+    public long SegmentId { get; }
+
+    public int WidthMm { get; }
+
+    /// <summary>A point on the tangent at the node, about a chord away: the end itself for a line.</summary>
+    public Mm2 Heading { get; }
+
+    public long HeadingLength { get; }
+
+    public long Length => _lengths[^1];
+
+    /// <summary>The distance in whole millimetres, rounded down.</summary>
+    public static long LengthBetween(Mm2 from, Mm2 to) =>
+        (long)Exact.Root((UInt128)Predicates.Dot(from, to, to));
+
+    /// <summary>The heading moved sideways by the tolerance on each axis: to the left with +1.</summary>
+    public Mm2 Opened(int toLeft, int toleranceMm) => new(
+        Heading.X + (toleranceMm * Math.Sign(toLeft * ((long)Heading.Z - Node.Z))),
+        Heading.Z - (toleranceMm * Math.Sign(toLeft * ((long)Heading.X - Node.X))));
+
+    /// <summary>The edge from one distance to the other, either way, through the vertices in between.</summary>
+    public void AddEdge(List<Mm2> ring, long from, long to, BranchSide side)
+    {
+        ring.Add(PointAt(from, side));
+        var step = from < to ? 1 : -1;
+        for (var i = step > 0 ? 1 : _axis.Length - 2; i > 0 && i < _axis.Length - 1; i += step)
+        {
+            if (_lengths[i] > Math.Min(from, to) && _lengths[i] < Math.Max(from, to))
             {
-                _lengths[i] = _lengths[i - 1]
-                    + (long)Exact.Root((UInt128)Predicates.Dot(_axis[i - 1], _axis[i], _axis[i]));
+                ring.Add(PointAt(_lengths[i], side));
             }
         }
 
-        public Mm2 Node { get; }
+        ring.Add(PointAt(to, side));
+    }
 
-        public long SegmentId { get; }
-
-        public int WidthMm { get; }
-
-        // A point on the tangent at the node, about a chord away: the end itself for a line.
-        public Mm2 Heading { get; }
-
-        public long HeadingLength { get; }
-
-        public long Length => _lengths[^1];
-
-        // The heading moved sideways by the tolerance on each axis: to the left with +1, to the right with -1.
-        public Mm2 Opened(int toLeft, int toleranceMm) => new(
-            Heading.X + (toleranceMm * Math.Sign(toLeft * ((long)Heading.Z - Node.Z))),
-            Heading.Z - (toleranceMm * Math.Sign(toLeft * ((long)Heading.X - Node.X))));
-
-        // The edge from one distance to the other, either way, through the vertices of the axis in between.
-        public void AddEdge(List<Mm2> ring, long from, long to, Side side)
+    // Where the edge of the previous road meets this one at the node, both name one position: computed twice,
+    // rounding could leave two points that should be the same a millimetre apart.
+    public void ShareRightEdgeStart(BranchAxis previous, int toleranceMm)
+    {
+        var theirs = previous.PointAt(0, BranchSide.Left);
+        var ours = PointAt(0, BranchSide.Right);
+        if (Math.Abs(theirs.X - ours.X) <= toleranceMm && Math.Abs(theirs.Z - ours.Z) <= toleranceMm)
         {
-            ring.Add(PointAt(from, side));
-            var step = from < to ? 1 : -1;
-            for (var i = step > 0 ? 1 : _axis.Length - 2; i > 0 && i < _axis.Length - 1; i += step)
-            {
-                if (_lengths[i] > Math.Min(from, to) && _lengths[i] < Math.Max(from, to))
-                {
-                    ring.Add(PointAt(_lengths[i], side));
-                }
-            }
+            _sharedRightStart = theirs;
+        }
+    }
 
-            ring.Add(PointAt(to, side));
+    /// <summary>Half a width to one side of the axis. Up to the node, along the tangent, also behind it.</summary>
+    public Mm2 PointAt(long distance, BranchSide side)
+    {
+        if (distance == 0 && side == BranchSide.Right && _sharedRightStart is { } shared)
+        {
+            return shared;
         }
 
-        // Where the edge of the previous road meets this one at the node, both name one position: computed
-        // twice, rounding could leave two points that should be the same a millimetre apart.
-        public void ShareRightEdgeStart(BranchAxis previous, int toleranceMm)
+        if (distance <= 0)
         {
-            var theirs = previous.PointAt(0, Side.Left);
-            var ours = PointAt(0, Side.Right);
-            if (Math.Abs(theirs.X - ours.X) <= toleranceMm && Math.Abs(theirs.Z - ours.Z) <= toleranceMm)
-            {
-                _sharedRightStart = theirs;
-            }
+            return Offset(Node, Unit(Node, Heading), distance, side);
         }
 
-        // Half a width to one side of the axis. Up to the node, along the tangent, also behind it.
-        public Mm2 PointAt(long distance, Side side)
+        if (distance >= Length)
         {
-            if (distance == 0 && side == Side.Right && _sharedRightStart is { } shared)
-            {
-                return shared;
-            }
-
-            if (distance <= 0)
-            {
-                return Offset(Node, Unit(Node, Heading), distance, side);
-            }
-
-            if (distance >= Length)
-            {
-                return Offset(_axis[^1], Unit(_axis[^2], _axis[^1]), 0, side);
-            }
-
-            var found = Array.BinarySearch(_lengths, distance);
-            if (found >= 0)
-            {
-                // On a vertex, across the mean way of the two chords that meet there.
-                var before = Unit(_axis[found - 1], _axis[found]);
-                var after = Unit(_axis[found], _axis[found + 1]);
-
-                return Offset(_axis[found], Normalised(before.X + after.X, before.Z + after.Z), 0, side);
-            }
-
-            var next = ~found;
-
-            return Offset(
-                _axis[next - 1], Unit(_axis[next - 1], _axis[next]), distance - _lengths[next - 1], side);
+            return Offset(_axis[^1], Unit(_axis[^2], _axis[^1]), 0, side);
         }
 
-        private static Mm2 HeadingOf(Mm2 node, JunctionBranch branch)
+        var found = Array.BinarySearch(_lengths, distance);
+        if (found >= 0)
         {
-            if (branch.SagittaMm == 0)
-            {
-                Predicates.RequireDirection(node, branch.End, nameof(branch));
+            // On a vertex, across the mean way of the two chords that meet there.
+            var before = Unit(_axis[found - 1], _axis[found]);
+            var after = Unit(_axis[found], _axis[found + 1]);
 
-                return branch.End;
-            }
-
-            // The way the arc arrives at the node when walked from its end, turned round.
-            var arrival = Tangent.AtEndOf(branch.End, node, -branch.SagittaMm);
-            var chord = Exact.Root((UInt128)Predicates.Dot(node, branch.End, branch.End));
-            var length = arrival.Length();
-
-            return new(
-                Exact.ToGrid(node.X - Exact.Rounded(arrival.Ahead(new(1, 0)) * chord, length)),
-                Exact.ToGrid(node.Z - Exact.Rounded(arrival.Ahead(new(0, 1)) * chord, length)));
+            return Offset(_axis[found], Normalised(before.X + after.X, before.Z + after.Z), 0, side);
         }
 
-        private static (double X, double Z) Unit(Mm2 from, Mm2 to) =>
-            Normalised((double)to.X - from.X, (double)to.Z - from.Z);
+        var next = ~found;
 
-        private static (double X, double Z) Normalised(double x, double z)
+        return Offset(_axis[next - 1], Unit(_axis[next - 1], _axis[next]), distance - _lengths[next - 1], side);
+    }
+
+    private static Mm2 HeadingOf(Mm2 node, JunctionBranch branch)
+    {
+        if (branch.SagittaMm == 0)
         {
-            var length = DetMath.Sqrt((x * x) + (z * z));
+            Predicates.RequireDirection(node, branch.End, nameof(branch));
 
-            return (x / length, z / length);
+            return branch.End;
         }
 
-        private Mm2 Offset(Mm2 from, (double X, double Z) way, long along, Side side)
-        {
-            var across = (int)side * (WidthMm / 2.0);
+        // The way the arc arrives at the node when walked from its end, turned round.
+        var arrival = Tangent.AtEndOf(branch.End, node, -branch.SagittaMm);
+        var chord = LengthBetween(node, branch.End);
+        var length = arrival.Length();
 
-            // South is +Z, so the left of a way (x, z) is (z, -x).
-            return new(
-                GeoRound.ToInt32(from.X + (way.X * along) + (way.Z * across)),
-                GeoRound.ToInt32(from.Z + (way.Z * along) - (way.X * across)));
-        }
+        return new(
+            Exact.ToGrid(node.X - Exact.Rounded(arrival.Ahead(new(1, 0)) * chord, length)),
+            Exact.ToGrid(node.Z - Exact.Rounded(arrival.Ahead(new(0, 1)) * chord, length)));
+    }
+
+    private static (double X, double Z) Unit(Mm2 from, Mm2 to) =>
+        Normalised((double)to.X - from.X, (double)to.Z - from.Z);
+
+    private static (double X, double Z) Normalised(double x, double z)
+    {
+        var length = DetMath.Sqrt((x * x) + (z * z));
+
+        return (x / length, z / length);
+    }
+
+    private Mm2 Offset(Mm2 from, (double X, double Z) way, long along, BranchSide side)
+    {
+        var across = (int)side * (WidthMm / 2.0);
+
+        // South is +Z, so the left of a way (x, z) is (z, -x).
+        return new(
+            GeoRound.ToInt32(from.X + (way.X * along) + (way.Z * across)),
+            GeoRound.ToInt32(from.Z + (way.Z * along) - (way.X * across)));
     }
 }
