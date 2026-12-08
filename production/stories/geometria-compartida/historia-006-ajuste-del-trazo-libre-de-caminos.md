@@ -1,13 +1,13 @@
 # Historia 006: Ajuste del trazo libre de caminos
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
 > **Rama**: sesion/dev-geometria-006
 > **Versión del manifiesto**: 2026-12-07f
-> **Última actualización**: 2026-12-07
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (estado: aprobado), trazo libre y «Pendiente de arquitectura»
@@ -61,12 +61,12 @@ Con error! - Con error: 22, Superado: 0, Total: 22 - TheGrass.Simulation.Tests.d
 - El vector dorado `Fit_ADrawnS_GivesTheGoldenStroke` está grabado de la implementación (el del ángulo recto está calculado a mano y es anterior a ella).
 - Medida orientativa (Release, equipo de desarrollo, trazo de 1 km y 4.000 muestras, sonda temporal no guardada, antes de los dos últimos commits): suave 1,75 ms; con ruido de ±0,3 m 4,5 ms; temblor de ±0,6 m en cada muestra 17 ms.
 
-**Decisiones propias** (`[PREGUNTA: aplicada la recomendada …]`):
-1. [PREGUNTA: aplicada la recomendada] Qué es un quiebro: la curva pasa por cada vértice simplificado, con la tangente del círculo por él y sus vecinos, mientras no se aparte de sus tramos más que `tolerancia_trazo_libre_m`; donde no puede (o no cumple el radio), es un quiebro y se redondea con el radio mínimo. Sin parámetro nuevo de ángulo.
-2. [PREGUNTA: aplicada la recomendada] Un quiebro sin sitio para el radio mínimo se quita (de dos que se estorban, el más cerrado); los extremos del trazo no se mueven y lo que lo sustituye queda «ajustado». No se abre el arco como en los modos de curva, porque desplazaría el resto del trazo.
-3. [PREGUNTA: aplicada la recomendada] Todo quiebro redondeado queda «ajustado», aunque el arco no se aparte más que la tolerancia (lo pide CA-GEO006-2 con 45°).
-4. [PREGUNTA: aplicada la recomendada] «Tangencia ≤ 1 mm»: en cada junta, el cambio de dirección equivale como mucho a 1 mm de flecha de la más corta de las dos partes.
-5. [PREGUNTA: aplicada la recomendada] «Misma muestra»: a menos de `tolerancia_geometrica_m` de la anterior; un trazo que vuelve a su inicio sin apartarse más que la tolerancia es «sin trazo».
+**Decisiones propias**:
+1. Decidido (2026-12-08). Qué es un quiebro: la curva pasa por cada vértice simplificado, con la tangente del círculo por él y sus vecinos, mientras no se aparte de sus tramos más que `tolerancia_trazo_libre_m`; donde no puede (o no cumple el radio), es un quiebro y se redondea con el radio mínimo. Sin parámetro nuevo de ángulo.
+2. Decidido (2026-12-08). Un quiebro sin sitio para el radio mínimo se quita (de dos que se estorban, el más cerrado); los extremos del trazo no se mueven y lo que lo sustituye queda «ajustado». No se abre el arco como en los modos de curva, porque desplazaría el resto del trazo.
+3. Decidido (2026-12-08). Todo quiebro redondeado queda «ajustado», aunque el arco no se aparte más que la tolerancia (lo pide CA-GEO006-2 con 45°).
+4. Decidido (2026-12-08). «Tangencia ≤ 1 mm»: en cada junta, el cambio de dirección equivale como mucho a 1 mm de flecha de la más corta de las dos partes.
+5. Decidido (2026-12-08). «Misma muestra»: a menos de `tolerancia_geometrica_m` de la anterior; un trazo que vuelve a su inicio sin apartarse más que la tolerancia es «sin trazo».
 6. Tipos nuevos: `FreeStrokeLimits(CurveLimits, StrokeToleranceMm)` y `FittedStroke` (`Stroke` más `IsAdjusted(i)`); `Fit` devuelve `null` cuando no hay trazo.
 7. Redondeo en enteros (`Exact`), sin `double` ni `GeoRound`, como en la historia 004; la flecha va al milímetro más cercano (en los modos de curva, hacia cero) para cumplir la tangencia.
 
@@ -86,7 +86,20 @@ Hecha por la misma sesión que implementó, sin agente de contexto limpio.
 - Desbloquea: herramienta de caminos (Presentación)
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: solo Simulation.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 6 de 6 (el de rendimiento no tiene presupuesto propio; el coste se anota en TD-171)
+**Desviaciones** (aceptadas por el usuario, 2026-12-08):
+- Soak aplazado: no existe SimCli.
+- De proceso: dos ediciones de código se hicieron con `sed`, contra `.claude/rules/shell.md`; resultado verificado con build, formato y tests.
+- Redondeo en enteros en vez de `GeoRound`, que el manifiesto pide (decisión propia 7, como en la historia 004; TD-163).
+
+**Evidencias**: tras traer `main` (956cec5f), build sin warnings, `dotnet format --verify-no-changes` limpio y `dotnet test TheGrass.sln` en verde (Simulation 3346/3346, Presentation 491/491). El historial muestra cada `test` antes que su `feat`.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sugerencias 1 a 3 como TD-169 a TD-171; 4 y 5 descartadas) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Decisiones propias 1 a 5 de «Evidencias» (`StrokeFitting.cs`, `Biarc.cs`, `Simplification.cs`) · se quedan, 2026-12-08.
