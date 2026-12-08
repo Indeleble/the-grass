@@ -1,4 +1,3 @@
-using System;
 using TheGrass.Simulation.Commands;
 
 namespace TheGrass.Simulation.Settlers.Lifecycle;
@@ -11,13 +10,36 @@ public static class DeathCauses
     public const string FoodDeprivation = "food_deprivation";
     public const string HeatDeprivation = "heat_deprivation";
 
-    public static int CodeOf(string? causeId) => throw new NotImplementedException();
+    /// <summary>What <see cref="CodeOf"/> answers for a cause it does not know.</summary>
+    public const int NoCode = 0;
+
+    /// <summary>The number a sheet keeps for a cause.</summary>
+    // Internal values that enter the state: they are never renumbered nor derived from what is loaded.
+    public static int CodeOf(string? causeId) => causeId switch
+    {
+        Risk => 1,
+        WaterDeprivation => 2,
+        FoodDeprivation => 3,
+        HeatDeprivation => 4,
+        _ => NoCode,
+    };
 }
 
 /// <summary><c>lifecycle.die</c>: the only way a settler dies (ciclo-de-vida, rule 8).</summary>
 public readonly record struct DieCommand(SettlerId Settler, string CauseId) : ICommand<SettlerTable>
 {
-    public static CommandDeclaration Declaration => throw new NotImplementedException();
+    public static CommandDeclaration Declaration { get; } =
+        new("lifecycle.die", Version: 1, ApplyStage.General, [CommandOrigin.System]);
 
-    public static string? CheckShape(in DieCommand command) => throw new NotImplementedException();
+    public static string? CheckShape(in DieCommand command)
+    {
+        if (command.Settler == default)
+        {
+            return "it names no settler";
+        }
+
+        return DeathCauses.CodeOf(command.CauseId) == DeathCauses.NoCode
+            ? $"'{command.CauseId}' is not a cause of death"
+            : null;
+    }
 }
