@@ -13,8 +13,29 @@ namespace TheGrass.Simulation.Geometry;
 /// </param>
 public readonly record struct JunctionCause(string Reason, long First, long Second);
 
+/// <summary>A point of the curve: how far apart two junctions of roads that wide must be to stay two.</summary>
+public readonly record struct JunctionDistancePoint(int WidthMm, int DistanceMm);
+
+/// <summary>
+/// The minimum distance between two junctions by the width of their roads: linear between the points of
+/// data/ and level beyond the first and the last. Immutable.
+/// </summary>
+public sealed class JunctionDistanceCurve
+{
+    private readonly JunctionDistancePoint[] _points;
+
+    /// <exception cref="ArgumentException">No points, or widths that do not increase.</exception>
+    public JunctionDistanceCurve(ReadOnlySpan<JunctionDistancePoint> points) => _points = points.ToArray();
+
+    public ReadOnlySpan<JunctionDistancePoint> Points => _points;
+
+    /// <summary>For two junctions whose widest roads are these: the mean of their two distances.</summary>
+    public long Between(int firstWidthMm, int secondWidthMm) => throw new NotImplementedException();
+}
+
 /// <summary>The limits of a junction, taken from data/ and converted by the caller (ADR-0016 D4).</summary>
-public readonly record struct JunctionLimits(JunctionAngleLimits Angles, int MaxBranches, int MinNodeSpacingMm)
+public readonly record struct JunctionLimits(
+    JunctionAngleLimits Angles, int MaxBranches, int MinNodeSpacingMm, JunctionDistanceCurve MinDistance)
 {
     public const string AngleReason = "junction_angle";
 

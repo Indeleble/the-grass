@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Tests.Content;
 using Xunit;
 using static TheGrass.Simulation.Tests.Geometry.JunctionCatalog;
 
@@ -360,6 +363,19 @@ public class CompoundJunctionTests
         Assert.Equal(tooMany ? new JunctionCause("junction_branches", count, MaxBranches) : null, cause);
     }
 
+    // The curve of data/: 8 m with 1.5 m roads, 10 m with 4 m ones, level outside and linear between.
+    [Theory]
+    [InlineData(1_000, 1_000, 8_000)]
+    [InlineData(1_500, 1_500, 8_000)]
+    [InlineData(3_000, 3_000, 9_200)]
+    [InlineData(4_000, 4_000, 10_000)]
+    [InlineData(6_000, 6_000, 10_000)]
+    [InlineData(1_500, 4_000, 9_000)]
+    public void MinDistance_FollowsTheCurveOfData(int firstWidthMm, int secondWidthMm, long expectedMm)
+    {
+        Assert.Equal(expectedMm, Limits().MinDistance.Between(firstWidthMm, secondWidthMm));
+    }
+
     internal static JunctionLimits Limits() => new(
         new(
             IntegerAngle.FromDegrees(new Ratio(30, 1)),
@@ -367,7 +383,16 @@ public class CompoundJunctionTests
             NarrowRoadMaxWidthMm: 3_000,
             ToleranceMm: 1),
         MaxBranches,
-        MinNodeSpacingMm);
+        MinNodeSpacingMm,
+        MinDistanceOfData());
+
+    private static JunctionDistanceCurve MinDistanceOfData()
+    {
+        var table = (IContentTable<RoadJunctionParameters>)DataFolderTests.LoadBaseGame()
+            .Tables[RoadJunctionBinding.Name];
+
+        return table.Get(table.IdOf(RoadJunctionBinding.Name)).MinDistance;
+    }
 
     private static CompoundJunction[] Merge(JunctionNode[] nodes) =>
         CompoundJunction.Merge(nodes, Shape, Limits());
