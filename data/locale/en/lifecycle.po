@@ -1,0 +1,21 @@
+# Texts of the settler life cycle (ADR-0027 D2: 'reasons.<system>.<reason>').
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Cause of death shown on the sheet of a settler who has died.
+msgid "reasons.lifecycle.natural_causes"
+msgstr "Natural causes"
+
+#. Cause of death: lack of water.
+msgid "reasons.lifecycle.water_deprivation"
+msgstr "Thirst"
+
+#. Cause of death: lack of food.
+msgid "reasons.lifecycle.food_deprivation"
+msgstr "Hunger"
+
+#. Cause of death: lack of heat.
+msgid "reasons.lifecycle.heat_deprivation"
+msgstr "Cold"
