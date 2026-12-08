@@ -1,0 +1,8 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "menu"
+msgid "ui.menu.quit.button"
+msgstr "Salir"

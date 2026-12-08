@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Language: ca\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "ui.menu.play.button"
+msgstr "Alpha"
+
+msgid "ui.menu.quit.button"
+msgstr "Surt (alpha)"

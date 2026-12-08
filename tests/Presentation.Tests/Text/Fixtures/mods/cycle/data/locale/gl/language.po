@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: gl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "language.name"
+msgstr "Galego"
+
+msgid "language.fallback"
+msgstr "es"
+
+msgid "language.genders"
+msgstr "masculine feminine"
+
+msgid "language.plural_categories"
+msgstr "one other"
+
+msgid "language.decimal_separator"
+msgstr "."
+
+msgid "language.group_separator"
+msgstr ","

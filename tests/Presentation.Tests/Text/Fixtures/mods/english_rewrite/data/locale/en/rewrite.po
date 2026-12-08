@@ -1,0 +1,8 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# Valid on its own: it simply does not use the '{resource}' slot of the base phrase.
+msgid "alerts.stock.empty"
+msgstr "Out of stock"

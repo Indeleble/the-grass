@@ -1,5 +1,5 @@
 # Épica: Textos traducibles (idioma y textos)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (14 hechas, 6 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (15 hechas, 5 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada; `pruebas.md`: CA-01 a CA-34) · **Módulo**: textos (`TheGrass.Content` · `TheGrass.Presentation` · `TheGrass.Game`)
 
 ## Visión general
@@ -56,7 +56,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 013 | [Sin literales en escenas ni en código](../stories/textos-traducibles/historia-013-sin-literales.md) | Lógica | Hecha | 0027 |
 | 014 | [Elección de idioma: defecto, guardado ausente y Restablecer](../stories/textos-traducibles/historia-014-eleccion-de-idioma.md) | Lógica | Hecha | 0027 |
 | 015 | [Cambio de idioma sin tocar la simulación](../stories/textos-traducibles/historia-015-cambio-de-idioma-sin-tocar-la-simulacion.md) | Integración | Lista | 0027, 0022 |
-| 016 | [Advertencias de textos por mod y recorrido con mods](../stories/textos-traducibles/historia-016-advertencias-de-textos-por-mod.md) | Integración | Lista | 0027, 0021 |
+| 016 | [Advertencias de textos por mod y recorrido con mods](../stories/textos-traducibles/historia-016-advertencias-de-textos-por-mod.md) | Integración | Hecha | 0027, 0021 |
 | 017 | [`Game`: lectura de carpetas y arranque de textos](../stories/textos-traducibles/historia-017-game-arranque-de-textos.md) | Integración | Lista | 0027, 0011 |
 | 018 | [`Game`: entrega al motor y refresco de controles](../stories/textos-traducibles/historia-018-game-entrega-al-motor-y-refresco.md) | Integración | Lista | 0027 |
 | 019 | [`Game`: tipografía y glifos](../stories/textos-traducibles/historia-019-game-tipografia-y-glifos.md) | Integración | Lista | 0027 |
@@ -90,6 +90,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 - **CA-29 y la fila «Sexo» del panel** (CA-16, parte de captura): pertenecen a las épicas de avisos y del panel del colono; esta épica deja los mecanismos (015, 008).
 - **Decisiones aplicadas con `[PREGUNTA]`** (sin usuario delante; el informe de la sesión las lista): ver las historias 003, 004, 005, 008, 009, 011, 013 (solo queda la del análisis textual), 017, 018, 019 y 020.
 - **CA-23 (código) parcial (013):** falta una historia, aún sin crear, que escriba `ui.calendar.date`, `date_time`, `time` y `year` en `data/locale/en` y `es` y quite sus 4 aceptaciones de `NoLiteralsInCodeTests.Accepted`. La épica no se cierra sin ella.
+- **CA-10 aplazado y bug de arranque (016):** falta la historia de corrección, aún sin crear (la crea la sesión principal): `LocaleMerger` conserva las entradas sustituidas y `EntryValidator` toma como referencia el inglés del juego base (TD-135 y TD-200, decidido el 2026-12-08). Va **antes de la 017** y antes de abrir la carga de mods. La épica no se cierra sin ella.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done
