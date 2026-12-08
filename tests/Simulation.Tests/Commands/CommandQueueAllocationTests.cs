@@ -1,6 +1,6 @@
-using System;
 using System.Diagnostics;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Tests.Support;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Commands;
@@ -8,7 +8,6 @@ namespace TheGrass.Simulation.Tests.Commands;
 public class CommandQueueAllocationTests(ITestOutputHelper output)
 {
     private const int CommandsPerStep = 1_000;
-    private const int WarmUpSteps = 4;
     private const int MeasuredSteps = 100;
 
     [Fact]
@@ -24,37 +23,39 @@ public class CommandQueueAllocationTests(ITestOutputHelper output)
         queue.RegisterHandler<Large>(owner);
         var first = queue.SinkForSystem("first");
         var second = queue.SinkForSystem("second");
-        Run(queue, first, second, WarmUpSteps);
+        var steps = 0;
+        void Step(int step)
+        {
+            RunStep(queue, first, second, step);
+            steps++;
+        }
 
-        var appliedBefore = owner.Applied;
-        var clock = new Stopwatch();
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        clock.Start();
-        Run(queue, first, second, MeasuredSteps);
-        clock.Stop();
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        var allocated = AllocationProbe.SteadyStateBytes(MeasuredSteps, Step);
 
-        var applied = owner.Applied - appliedBefore;
-        Assert.Equal(MeasuredSteps * CommandsPerStep, applied);
+        Assert.Equal(steps * CommandsPerStep, owner.Applied);
         Assert.Equal(0, allocated);
 
         // Written down for the story; no assertion, because wall-clock time depends on the machine.
-        output.WriteLine($"{clock.Elapsed.TotalNanoseconds / applied:F0} ns per command (emit, sort and apply)");
+        var clock = Stopwatch.StartNew();
+        for (var step = 0; step < MeasuredSteps; step++)
+        {
+            RunStep(queue, first, second, step);
+        }
+
+        var nanoseconds = clock.Elapsed.TotalNanoseconds / (MeasuredSteps * CommandsPerStep);
+        output.WriteLine($"{nanoseconds:F0} ns per command (emit, sort and apply)");
     }
 
     // Two emitters sending in turns, so that sorting has real work: the keys do not arrive in order.
-    private static void Run(CommandQueue queue, ICommandSink first, ICommandSink second, int steps)
+    private static void RunStep(CommandQueue queue, ICommandSink first, ICommandSink second, int step)
     {
-        for (var step = 0; step < steps; step++)
+        for (var pair = 0; pair < CommandsPerStep / 2; pair++)
         {
-            for (var pair = 0; pair < CommandsPerStep / 2; pair++)
-            {
-                second.Emit(new Large(pair, pair, pair, pair));
-                first.Emit(new Small(pair));
-            }
-
-            queue.ApplyPending(step);
+            second.Emit(new Large(pair, pair, pair, pair));
+            first.Emit(new Small(pair));
         }
+
+        queue.ApplyPending(step);
     }
 
     private static void Declare<TCommand>(CommandTypeRegistry types, string textId)
