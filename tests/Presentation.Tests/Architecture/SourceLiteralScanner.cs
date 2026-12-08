@@ -242,14 +242,16 @@ internal static partial class SourceLiteralScanner
                 : EndOfQuoted(content, open + 1, '"');
         }
 
+        // Never past the end of the line: a directive ('#region Player's') may hold an unpaired quote.
         private static int EndOfQuoted(string content, int index, char quote)
         {
-            while (index < content.Length && content[index] != quote)
+            while (index < content.Length && content[index] != quote && content[index] != '\n')
             {
                 index += content[index] == '\\' ? 2 : 1;
             }
 
-            return Math.Min(index + 1, content.Length);
+            var closed = index < content.Length && content[index] == quote;
+            return Math.Min(closed ? index + 1 : index, content.Length);
         }
 
         private static int EndOfVerbatim(string content, int index)
