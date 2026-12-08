@@ -24,10 +24,10 @@
 - Límite: O(colonos) por paso diario, medido en 026.
 
 ## Criterios de aceptación
-- [ ] CA-11: GIVEN `p` = 0,25 WHEN la tirada es 0,2499 THEN emite `die(settler, risk)`; con 0,25 exacto y con 0,2501, no.
-- [ ] CA-12 y CA-54: GIVEN el mismo mundo y la semilla S WHEN se invierte el orden de la lista de colonos THEN mueren los mismos el mismo día; con semillas distintas la lista difiere y con la misma, dos ejecuciones son idénticas.
-- [ ] CA-18: GIVEN tres colonos con `p` = 1 el mismo día WHEN corre el paso diario THEN se emiten tres `die` ordenados por id, se aplican en la fase 1 siguiente y el aviso (022) los agrupa.
-- [ ] CA-50 (muerte): GIVEN el primer día parcial con inicio a las 06:00 WHEN se calcula `p` con riesgo 0,003 THEN usa 4,565625 días naturales: 0,0000375.
+- [x] CA-11: GIVEN `p` = 0,25 WHEN la tirada es 0,2499 THEN emite `die(settler, risk)`; con 0,25 exacto y con 0,2501, no. — `IsFatal_WithAChanceOfAQuarter_…`, `Run_WithASureDeath_SendsDieWithTheRiskCause`
+- [x] CA-12 y CA-54: GIVEN el mismo mundo y la semilla S WHEN se invierte el orden de la lista de colonos THEN mueren los mismos el mismo día; con semillas distintas la lista difiere y con la misma, dos ejecuciones son idénticas. — `Dies_WithTheSettlersInReverseOrder_…`, `Run_TwiceWithTheSameSeed_…`, `Run_WithAnotherSeed_…`
+- [x] CA-18: GIVEN tres colonos con `p` = 1 el mismo día WHEN corre el paso diario THEN se emiten tres `die` ordenados por id, se aplican en la fase 1 siguiente y el aviso (022) los agrupa. — `Run_WithThreeSureDeaths_…` (el aviso, en 022)
+- [x] CA-50 (muerte): GIVEN el primer día parcial con inicio a las 06:00 WHEN se calcula `p` con riesgo 0,003 THEN usa 4,565625 días naturales: 0,0000375. — `ClosingDay_OfAPartialFirstDay_…`, `Run_UsesTheChanceAndTheNumberOfTheDayThatCloses`
 
 ## Notas de implementación
 - El sorteo recorre solo Vivos por id ascendente; los sorteados para morir ese día quedan marcados para excluirlos de pareja, concepción y parto (013, 015, 016; C17).
@@ -49,6 +49,27 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story):
 `dotnet test TheGrass.sln --filter FullyQualifiedName~DailyDeathRollTests` — `Con error: 18, Superado: 0, Total: 18`. Todos por `System.NotImplementedException` en las firmas (`DailyDeathRoll.IsFatal`, `ClosingDay.Of`, `LifecycleDailyProcess.Run` y `.Descriptor`).
 **Verde final** (lo rellena /dev-story):
+`dotnet test TheGrass.sln` — Simulation 3697 y Presentation 598 en verde, 0 fallos, 0 omitidos. Build con 0 advertencias; `dotnet format --verify-no-changes` sin cambios. Commits: test `99f2ec33` → feat `f7ba1c16` (sin refactor).
+
+## Desviaciones
+- [PREGUNTA: aplicada la recomendada, seguir asumiendo el riesgo] `bucle-y-hash` 006 y 009 siguen `Lista` (005 `Hecha`; 008 y 009 de ciclo de vida, `Hecha`). No hay contexto de paso: `LifecycleDailyProcess.Run(completedSteps, sink)` deriva él la fecha y los días naturales con `ClosingDay`, y todavía no lo llama ningún bucle. Al llegar 006/009 hay que conectarlo.
+- Soak aplazado: no existe SimCli (decisión del usuario).
+- CA-18: el aviso agrupado es de la historia 022 y no se prueba aquí.
+- CA-12: se prueba sobre la tirada (`DailyDeathRoll`), porque el proceso no recibe una lista que invertir: recorre la tabla por id.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] Clave de la tirada: A = id del colono, B = número del día de juego **desde 1**, C = 0 (`DailyDeathRoll.PurposeId`). Queda congelada en cuanto haya guardados.
+- [PREGUNTA: aplicada la recomendada] La edad del sorteo es la del final del día que se cierra (`ClosingDay.Counter`).
+- [PREGUNTA: aplicada la recomendada] Propósito `lifecycle.death` declarado en `DailyDeathRoll`, no en `LifecycleRollPurposes.TextIds` (fuera de los reclamos).
+- `lifecycle.daily` declara solo «después de `attributes.daily`», como la lista dorada; «antes de necesidades» lo declara `needs.daily`.
+- `Run` devuelve los sorteados para morir, en orden de id, para 013, 015 y 016 (C17).
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DailyDeathRoll.cs, LifecycleDailyProcess.cs, DailyDeathRollTests.cs
+1. El proceso deriva la fecha del cierre desde `completedSteps` y no la recibe del contexto del paso (ADR-0002 D5, desviación menor); nada comprueba que ese número cierre un día — Consecuencia: si quien lo conecte pasa el índice del paso (k) en vez de los terminados (k + 1), la parte del primer día y las edades salen algo cortas sin ningún error — Propuesta: deuda (disparador: bucle-y-hash 009, o la historia que llame a `Run`).
+2. `Run` recorre los id de 1 a `Count` porque `SettlerTable` no ofrece sus id; incluye a los fallecidos y busca cada ficha entera — Consecuencia: el coste crece con los muertos acumulados, no solo con los vivos — Propuesta: deuda (disparador: medición de la historia 026).
+3. `lifecycle.death` no está en `LifecycleRollPurposes.TextIds` — Consecuencia: quien monte el registro de arranque solo con esa lista verá `KeyNotFoundException` al crear `DailyDeathRoll` — Propuesta: deuda (disparador: TD-130).
+4. `lifecycle.daily` va «después de `attributes.daily`», que aún no existe — Consecuencia: `ProcessSchedule.Build` falla si se registra sin atributos — Propuesta: deuda (disparador: la historia que monte la lista real de procesos).
 
 ## Dependencias
 - Depende de: 008, 009; `production/stories/bucle-y-hash/` (005, 006, 009)
