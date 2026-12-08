@@ -305,7 +305,7 @@ public class ModTextEndToEndTests
         var game = Load(first, second);
 
         Assert.Equal("Castellano", Language(game, "es").Name);
-        Assert.Equal("second", Assert.Single(game.Report.Mods).Origin["mod:".Length..]);
+        Assert.Equal("mod:second", Assert.Single(game.Report.Mods).Origin);
     }
 
     [Fact]
@@ -337,7 +337,7 @@ public class ModTextEndToEndTests
     [Fact]
     public void CaT024_2_ARestoredFallbackThatClosesAnotherModCycle_LeavesNoCycle()
     {
-        static IReadOnlyList<TextEntry> Language(string code, params (string Origin, string? Fallback)[] layers) =>
+        static IReadOnlyList<TextEntry> Layered(string code, params (string Origin, string? Fallback)[] layers) =>
         [
             new("language.name", code, layers[0].Origin, code + "/language.po", 1),
             new("language.genders", "none", layers[0].Origin, code + "/language.po", 2),
@@ -350,10 +350,10 @@ public class ModTextEndToEndTests
 
         var result = new LanguageMetadataValidator("base").Validate(new Dictionary<string, IReadOnlyList<TextEntry>>
         {
-            ["a"] = Language("a", ("base", "b"), ("mod:m", "e")),
-            ["b"] = Language("b", ("base", null), ("mod:m", "d")),
-            ["d"] = Language("d", ("mod:m", "a")),
-            ["e"] = Language("e", ("mod:m", "a")),
+            ["a"] = Layered("a", ("base", "b"), ("mod:m", "e")),
+            ["b"] = Layered("b", ("base", null), ("mod:m", "d")),
+            ["d"] = Layered("d", ("mod:m", "a")),
+            ["e"] = Layered("e", ("mod:m", "a")),
         });
 
         Assert.False(result.BlocksStartup);
