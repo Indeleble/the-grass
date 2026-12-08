@@ -1,13 +1,13 @@
 # Historia 014: Fertilidad y probabilidad de concepción
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/ciclo-de-vida-014-fertilidad-y-probabilidad-de-concepcion
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/cadena-ciclo
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), F5 y F6, casos 19 y 31
@@ -46,6 +46,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ConceptionChanceTests` — `Con error: 25, Superado: 0, Total: 25`. Todos por `System.NotImplementedException` en las firmas de `ConceptionChance` y `FertilityTable`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
