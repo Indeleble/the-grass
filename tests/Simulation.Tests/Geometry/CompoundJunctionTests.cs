@@ -117,6 +117,50 @@ public class CompoundJunctionTests
         Assert.True(absorbed > 300, $"Only {absorbed} overlapping pairs were tried.");
     }
 
+    // Three T in a row with roads of any widths and lengths: a run of roads on top of each other. Whatever
+    // cannot be absorbed says overlap; what is built never overlaps.
+    [Fact]
+    public void Merge_AnyRunOfRoadsOfMixedWidths_PartitionsOrSaysOverlap()
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var random = new Random(3_007);
+        var absorbed = 0;
+
+        for (var round = 0; round < 1_500; round++)
+        {
+            var nodes = Road(
+                widths[random.Next(widths.Length)],
+                (0, [90]), (random.Next(2_000, 3_000), [90]), (random.Next(4_000, 6_000), [90]));
+            for (var i = 0; i < nodes.Length; i++)
+            {
+                var spur = nodes[i].Branches[^1];
+                nodes[i].Branches[^1] = spur with
+                {
+                    End = new(spur.End.X, Node.Z - random.Next(8_000, 30_000)),
+                    WidthMm = widths[random.Next(widths.Length)],
+                };
+            }
+
+            var failure = Record.Exception(() =>
+            {
+                var junction = Assert.Single(Merge(nodes));
+                if (junction.Pieces is not { } pieces)
+                {
+                    Assert.Equal("overlap", junction.Cause?.Reason);
+                    return;
+                }
+
+                AssertOnePlatform(junction, strips: 5);
+                AssertCoversItsNodes(junction, nodes);
+                absorbed += SharesABorder(pieces, 100, 101) || SharesABorder(pieces, 101, 102) ? 1 : 0;
+            });
+
+            Assert.True(failure is null, $"round {round}: {failure?.Message}");
+        }
+
+        Assert.True(absorbed > 200, $"Only {absorbed} runs were absorbed.");
+    }
+
     // Roads that converge, however little, are not parallel: they still cover each other.
     [Fact]
     public void Merge_AnyConvergingRoads_StillSayOverlap()
@@ -467,6 +511,9 @@ public class CompoundJunctionTests
 
         return [.. strip.Contour.ToArray().Select(index => pieces.Vertices[index])];
     }
+
+    private static bool SharesABorder(JunctionPieces pieces, long first, long second) =>
+        StripPoints(pieces, first).Intersect(StripPoints(pieces, second)).Count() > 1;
 
     private static JunctionNode[] RandomPair(Random random)
     {
