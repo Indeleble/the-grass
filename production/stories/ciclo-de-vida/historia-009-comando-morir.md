@@ -1,13 +1,13 @@
 # Historia 009: Comando `die` y su aplicación
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-009-comando-morir
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/dev-ciclo-009
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 2, 3, 8, 9 y 23, casos 1, 2, 3 y 9
@@ -48,7 +48,12 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde; /soak-test si cambia la simulación (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~DieHandlerTests"`, con solo las firmas:
+```
+Die_OnALivingSettler_AppliesOnlyInPhaseOneOfTheNextStep [FAIL]
+  System.NotImplementedException at DieCommand.get_Declaration()
+Con error! - Con error: 20, Superado: 0, Omitido: 0, Total: 20
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
