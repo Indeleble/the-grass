@@ -1,13 +1,13 @@
 # Historia 013: Contrato del evaluador de planos, evaluación y huella
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-013-evaluador-evaluacion-y-huella
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-013
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (estado: aprobado), regla 4 (vista previa y confirmación)
@@ -35,6 +35,17 @@
 - `IPlanEvaluator<TPlan>`, `PlanEvaluation` de ADR-0016 «Interfaces»; `IWorldReaders` queda como interfaz que cada dueño amplía; `WorldCapture` es la historia 015.
 - Los planos propios no aplicados llegan en la petición (D8).
 
+## Decidido (2026-12-08)
+Decisión del usuario (opción A):
+- Hay **un solo tipo de huella**, `Preview/PlanFingerprint`, en `src/Simulation/Preview/`. No se crea `Commands/PreviewFootprint`.
+- La huella por defecto (`default(PlanFingerprint)`) **no es válida y nunca coincide**: un comando sin huella no se aplica por accidente (CA-GEO013-3 vale tal cual).
+- El rechazo del comando por huella no coincidente se prueba aquí con un manejador falso en los tests, con lo que ya existe en `Commands/`. Comandos 012 se reescribe después (cambia CA-C012-3).
+
+## Desviaciones
+- Se hizo **sin la historia comandos 012 hecha**, por decisión del usuario (2026-12-08).
+- `/soak-test` aplazado: no existe SimCli.
+- Tests en `tests/Simulation.Tests/Geometry/`, no en `Geometria/` (código en inglés).
+
 ## Fuera de alcance
 - Evaluadores concretos y `IPreviewExecutor`.
 
@@ -51,6 +62,14 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~PlanEvaluationTests"` con solo las firmas:
+```
+Con error! - Con error: 28, Superado: 8, Omitido: 0, Total: 36 - TheGrass.Simulation.Tests.dll
+System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Simulation.Preview.PlanReason..ctor(String code, Int32[] parameters)
+  at TheGrass.Simulation.Preview.PlanEvaluation.AddPart(PlanPartClass partClass, PlanReason[] reasons)
+```
+Los 8 que pasan son los de arquitectura (CA-GEO013-4 y operaciones exactas): la regla está en el propio test, se prueba contra sus fixtures y en `Simulation` todavía no hay ningún evaluador.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
