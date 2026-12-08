@@ -28,8 +28,8 @@ public class PlayerCommandInboxTests
 
         Assert.Equal([1, 3], game.Values());
         Assert.All(game.Applied, applied => Assert.Equal(StepK + 1, applied.Key.Step));
-        Assert.Equal([first.Sequence, first.Sequence + 2], game.Applied.Select(applied => applied.Key.Sequence));
-        Assert.Equal(first.Sequence + 2, third.Sequence);
+        Assert.Equal([first.Sequence, first.Sequence + 1], game.Applied.Select(applied => applied.Key.Sequence));
+        Assert.Equal(third, game.OutcomeOf(third).Ticket);
         Assert.False(game.Queue.Outcomes.TryGet(second, out _));
     }
 
@@ -49,6 +49,30 @@ public class PlayerCommandInboxTests
         never.Queue.ApplyPending(StepK);
 
         Assert.Equal(never.Values(), withdrawing.Values());
+    }
+
+    // CA-15c: the player's counter is part of what is saved, so a withdrawn order must not move it. It shows in
+    // the key of the next order.
+    [Fact]
+    public void Withdraw_AnOrder_LeavesTheKeysAndTheCounterOfNeverHavingGivenIt()
+    {
+        var withdrawing = new FakeGame();
+        withdrawing.Inbox.Submit(new Order(1));
+        var withdrawn = withdrawing.Inbox.Submit(new Order(2));
+        withdrawing.Inbox.Submit(new Order(3));
+        withdrawing.Inbox.TryWithdraw(withdrawn);
+        var never = new FakeGame();
+        never.Inbox.Submit(new Order(1));
+        never.Inbox.Submit(new Order(3));
+
+        foreach (var game in new[] { withdrawing, never })
+        {
+            game.Queue.ApplyPending(StepK);
+            game.Inbox.Submit(new Order(4));
+            game.Queue.ApplyPending(StepK + 1);
+        }
+
+        Assert.Equal(never.Applied, withdrawing.Applied);
     }
 
     // CA-C007-2 (CA-15g)
