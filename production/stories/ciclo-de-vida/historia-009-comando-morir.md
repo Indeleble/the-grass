@@ -71,6 +71,14 @@ Con error! - Con error: 20, Superado: 0, Omitido: 0, Total: 20
 - El orden «por identificador» de CA-47 lo da quien emite (secuencia en orden de id, historia 010): la cola ordena por emisor y secuencia.
 - El dueño del comando (`ICommand<TOwner>`) es `SettlerTable`.
 
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DieCommand.cs, DieHandler.cs, ExtinctionState.cs, DieHandlerTests.cs
+1. `IDeathEvents` se llama dentro de `Apply` y nada dice que quien escuche solo puede escribir su propio estado o emitir comandos (ADR-0003 D6) — Consecuencia: un oyente podría escribir estado ajeno o hacer fallar un `Apply` que no puede fallar — Propuesta: deuda (disparador: primer oyente real, historia 019 o la de necesidades).
+2. `DieRejections` numera sus motivos 1 y 2 sin espacio propio; otros comandos con el mismo dueño (007) pueden repetirlos — Consecuencia: si la presentación busca el texto solo por número, mostraría el motivo equivocado — Propuesta: deuda (disparador: integración de 007 o primer texto de rechazo).
+3. Las causas base y sus códigos están en el código; la 011 prevé un catálogo de causas en datos (`DieCauseCatalogue.cs`) — Consecuencia: dos fuentes de causas si la 011 no absorbe `DeathCauses`; los códigos 1 a 4 deben conservarse — Propuesta: deuda (disparador: historia 011).
+4. `DieCommand` no tiene códec (ADR-0003 D11; no existe aún `ICommandCodec`) — Consecuencia: la cola pendiente con un `die` no se podrá guardar — Propuesta: deuda (disparador: comandos 013).
+5. `lifecycle.die` y las cuatro causas no están en el glosario de identificadores (fuera de los reclamos) — Consecuencia: otra sesión podría nombrarlos distinto — Propuesta: arreglar al integrar (principal).
+
 ## Dependencias
 - Depende de: 004, 007; `production/stories/comandos/` (001 a 005, 010)
 - Desbloquea: 010, 011, 013, 016, 019, 022
