@@ -1,7 +1,7 @@
 # Historia 007: Buzón del jugador: sellado por paso, retirada y lotes
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -56,12 +56,12 @@ Batch_WithAMalformedOrder_IsNeverDelivered: System.NotImplementedException (Comm
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation 3693 de 3693 y Presentation 598 de 598; `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios (2026-12-08).
 **El test de concurrencia**: su primera versión (lotes de 32) pasaba también con la entrega rota (un cierre por orden en vez de uno por lote). Se reforzó con lotes de 4.096 después de la implementación; contra esa rotura falló (2 de 50 lotes partidos entre pasos) y con el código bueno pasa.
 
-**Decisiones propias** (2026-12-08, sesión sin usuario):
-- [PREGUNTA: aplicada la recomendada] el corte lo da `CommandQueue.ApplyPending` al empezar, y el buzón se pide a la cola (`CommandQueue.PlayerInbox`); no hay una llamada de corte aparte que el bucle pueda olvidar.
-- [PREGUNTA: aplicada la recomendada] en un lote, `Add` no da tique: `Deliver` numera y devuelve los tiques, para que las secuencias sean consecutivas (`PlayerCommandBatch.cs`).
-- [PREGUNTA: aplicada la recomendada] `IPlayerCommandInbox.QueuedCount` (no está en la interfaz de ADR-0003) cuenta las órdenes en cola, una por comando, también dentro de un lote.
-- [PREGUNTA: aplicada la recomendada] un lote con una orden que no se puede enviar queda inservible: `Add` y `Deliver` lanzan `InvalidOperationException`, y entregar dos veces también.
-- [PREGUNTA: aplicada la recomendada] una orden de un lote sin sellar se puede retirar suelta; las demás siguen en cola.
+**Decisiones propias** (2026-12-08, sesión sin usuario; confirmadas después por el usuario):
+- Decidido (2026-12-08): el corte lo da `CommandQueue.ApplyPending` al empezar, y el buzón se pide a la cola (`CommandQueue.PlayerInbox`); no hay una llamada de corte aparte que el bucle pueda olvidar.
+- Decidido (2026-12-08): en un lote, `Add` no da tique: `Deliver` numera y devuelve los tiques, para que las secuencias sean consecutivas (`PlayerCommandBatch.cs`).
+- Decidido (2026-12-08): `IPlayerCommandInbox.QueuedCount` (no está en la interfaz de ADR-0003) es parte de la API y cuenta las órdenes en cola, una por comando (no por plano), también dentro de un lote.
+- Decidido (2026-12-08): un lote con una orden que no se puede enviar queda inservible: `Add` y `Deliver` lanzan `InvalidOperationException`, y entregar dos veces también.
+- Decidido (2026-12-08): una orden de un lote sin sellar se puede retirar suelta; las demás siguen en cola.
 - El jugador es el emisor 0 fijo: nada de lo que guarda el buzón depende del índice de mods (TD-158).
 
 **Desviaciones**:
@@ -84,7 +84,19 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `PlayerCo
 - Desbloquea: historia 008 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 (decisión del usuario: «Cerrar, recomendadas») · **Criterios**: 4 de 4 (aplazados: ninguno) · **Evidencias**: `tests/Simulation.Tests/Commands/PlayerCommandInboxTests.cs`; en el cierre, `dotnet build` sin warnings, `dotnet format --verify-no-changes` sin cambios y `dotnet test TheGrass.sln` en tres pasadas (Simulation 3693 y Presentation 598, sin fallos ni omitidos).
+**Desviaciones**:
+- Soak aplazado: no existe SimCli.
+- De proceso: el test de concurrencia (CA-C007-3) se reforzó después de la implementación (commit 0c1bb3f4), porque su primera versión pasaba aunque se rompiera a propósito la entrega del lote; el reforzado falla con esa rotura y pasa con el código bueno.
+- CA-23h (c1) va con la historia comandos 008 (TD-181).
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Deuda**: sugerencias 1 a 5 → TD-224 a TD-228; la 6 descartada · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las cinco de «Decisiones propias» (`PlayerCommandInbox.cs`, `PlayerCommandBatch.cs`, `CommandQueue.cs`) · se quedan, 2026-12-08
+- Pendiente: nota posterior en ADR-0003 con `QueuedCount` y con que el sellado lo hace `ApplyPending` (la escribe la sesión principal).
