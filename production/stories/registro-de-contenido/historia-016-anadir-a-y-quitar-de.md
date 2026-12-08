@@ -24,14 +24,32 @@
 - Límite: 500 ms por mod (a confirmar).
 
 ## Criterios de aceptación
-- [ ] CA-RC016-1: GIVEN una entrada con la lista [a, b] y una capa con `add_to` [b, c, d] THEN queda [a, b, c, d] y la entrada tiene como origen la capa.
-- [ ] CA-RC016-2: GIVEN `remove_from` [a, z] THEN se quita `a` y `z` se ignora.
-- [ ] CA-RC016-3: GIVEN cualquiera de las dos sobre un campo que no es lista de escalares, o sobre un ID ausente THEN error de validación con archivo y clave. `[decisión del usuario, 2026-12-03: confirmada la recomendada: sobre un ID ausente es error, como parchear]`
-- [ ] Determinismo: mismas capas en el mismo orden, mismo resultado y mismo hash.
-- [ ] Rendimiento: ver historia 011.
+- [x] CA-RC016-1: GIVEN una entrada con la lista [a, b] y una capa con `add_to` [b, c, d] THEN queda [a, b, c, d] y la entrada tiene como origen la capa.
+- [x] CA-RC016-2: GIVEN `remove_from` [a, z] THEN se quita `a` y `z` se ignora.
+- [x] CA-RC016-3: GIVEN cualquiera de las dos sobre un campo que no es lista de escalares, o sobre un ID ausente THEN error de validación con archivo y clave. `[decisión del usuario, 2026-12-03: confirmada la recomendada: sobre un ID ausente es error, como parchear]`
+- [x] Determinismo: mismas capas en el mismo orden, mismo resultado y mismo hash.
+- [x] Rendimiento: ver historia 011. Medido aparte (ver Evidencias).
+
+Tests (`ListLayerOperationTests`): CA-1 `TryCompose_AddTo_*`; CA-2 `TryCompose_RemoveFrom*`; CA-3 `TryCompose_ListChangeOfAnAbsentId_IsAnError`, `TryCompose_ListChangeOfWhatIsNoListOfScalars_IsAnError` y `TryBuild_ListChangeThatDoesNotFit_PutsTheModInError`; determinismo `TryBuild_SameListLayersTwice_GivesTheSameContentAndHash`.
 
 ## Notas de implementación
 - La sintaxis en el archivo de capa la fija esta historia junto al esquema de capas (ADR-0021 D12).
+- Sintaxis fijada: el cambio es un objeto con el `id` de la entrada y, bajo el nombre de cada lista, los valores que se añaden o se quitan: `{ "id": "firewood", "tags": ["b", "c"] }`. Una lista dentro de un objeto se escribe anidada, como en `patch`. Cómo declara el archivo de un mod la operación y la tabla sigue sin decidir: no existe aún el lector de archivos de mod.
+
+## Decisiones propias
+1. `[PREGUNTA: aplicada la recomendada — misma forma que `patch` (id + listas, con objetos anidados). Alternativa: una ruta de campo y su lista de valores por cambio ({ "id", "field": "use.seasons", "values": [...] })]`
+2. `[PREGUNTA: aplicada la recomendada — add_to sobre una lista que la entrada no tiene la crea (el esquema juzga el resultado), para que dos mods puedan añadir a una lista opcional sin pisarse. Alternativa: error, y crearla con patch]`
+3. `[PREGUNTA: aplicada la recomendada — remove_from sobre una lista que la entrada no tiene es error, como un ID ausente; así se ven las erratas en el nombre del campo. Alternativa: ignorarlo]`
+4. `[PREGUNTA: aplicada la recomendada — los números se comparan por valor (1 y 1.0 son el mismo); un texto nunca es igual a un número ni a un booleano. Alternativa: comparar como están escritos]`
+5. `remove_from` quita todas las apariciones de cada valor; `add_to` no repite un valor dado dos veces. Una lista que se queda vacía se conserva como `[]` y la juzga el esquema.
+6. Nombres `add_to` y `remove_from`: no son decisión propia, los fija ADR-0026 (tabla de equivalencias) y el manifiesto.
+
+## Desviaciones
+- La ruta de tests de la historia (`tests/Simulation.Tests/Datos/`) no existe: se usa `tests/Simulation.Tests/Content/`.
+- El mensaje de error nuevo está en `LayerComposer` y no en `ErrorMessages.cs`, que quedaba fuera de los reclamos de la sesión.
+- Para no tocar `LayerTableSchema.cs` (fuera de los reclamos), `LayerValidator` le pide que lea `add_to` y `remove_from` como un `patch`.
+- `/soak-test` aplazado: SimCli no existe (respuesta dada para esta sesión).
+- No consta un `/story-readiness` previo de esta historia en la sesión.
 
 ## Fuera de alcance
 - Orden efectivo (014).
@@ -51,7 +69,24 @@ N/A — implementar contra los criterios de aceptación
 - `Con error: 31, Superado: 0, Total: 31`.
 - 22 casos: `System.NotImplementedException` (los de `TryCompose_*`).
 - 9 casos (`TryBuild_*`): la capa de lista se leía como entrada completa (`Assert.Empty() Failure`, `Assert.DoesNotContain() Failure` por `required key is missing`, `Assert.Contains() Failure`).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 3710 (Simulation) + 598 (Presentation) pasan, 0 fallan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios.
+
+**Medida de coste** (test temporal, no commiteado; Release, mejor de 15; componer 200 entradas con un mod que cambia las 200):
+
+| Lista / valores | `patch` | `add_to` | `remove_from` |
+|---|---|---|---|
+| 5 / 3, textos | 0,50 ms | 1,01 ms | 0,90 ms |
+| 50 / 20, textos | 0,41 ms | 4,16 ms | 3,79 ms |
+| 50 / 20, números | 0,49 ms | 5,69 ms | 5,00 ms |
+
+La primera implementación (comparar cada valor con cada uno) daba 47 ms en el último caso; el refactor la hizo lineal. `add`, `replace` y `patch` no ganan coste. Presupuesto: 500 ms por mod.
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ContentLayer.cs, LayerComposer.cs, LayerValidator.cs, ListLayerOperationTests.cs
+1. El mensaje `NotAListOfScalars` vive en `LayerComposer` y los demás en `ErrorMessages` — Consecuencia: quien revise o cambie los textos para modders puede saltárselo — Propuesta: arreglar al integrar, o deuda (disparador: la próxima historia que toque `ErrorMessages.cs`)
+2. `LayerValidator.EntryFindings` disfraza `add_to`/`remove_from` de `patch` para llamar a `LayerTableSchema.ValidateEntry` — Consecuencia: si `ValidateEntry` gana algo propio de `patch`, se aplicará también a las listas sin que se vea — Propuesta: deuda (disparador: la próxima historia que toque `LayerTableSchema.cs`; que reciba «es parcial»)
+3. `LayerComposer` junta componer capas y operar sobre listas (unas 220 líneas) — Consecuencia: ninguna hoy — Propuesta: deuda (disparador: una operación de capa más; extraer las listas a su archivo)
+4. Un valor que no es lista, cuando el esquema no lo detecta solo, da un error con el ID del mod y la clave pero sin archivo ni línea, como el resto de errores de composición (ADR-0007, pregunta 1) — Consecuencia: el modder busca el cambio por su clave — Propuesta: descartar
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-009-validacion-de-capas.md
