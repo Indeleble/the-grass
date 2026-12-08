@@ -90,6 +90,7 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | predicados exactos / ángulo entero / localización de un punto | `Predicates` / `IntegerAngle` / `PointLocation` |
 | tangente / ajuste de curva / parte ajustada / ajustada | `tangent` / `curve fit` / `fitted part` / `adjusted` |
 | trazo libre / redondeo de esquina / quiebro / tramo recto de un ajuste / biarco | `free stroke` / `fillet` / `kink` / `leg` / `biarc` |
+| entrada o salida de existencias (de un recurso) | `stock flow` (`StockFlowId`, `StockFlowOwners`) |
 
 ## Términos de ciclo de vida (historias 001 a 003, 2026-12-06)
 Nombres derivados con la convención de ADR-0026 al implementar los datos y la definición de `colonos/ciclo-de-vida`.
