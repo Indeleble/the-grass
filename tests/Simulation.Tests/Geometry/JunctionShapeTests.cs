@@ -197,6 +197,29 @@ public class JunctionShapeTests
         AssertPartition(junction);
     }
 
+    // Bends too slight for a corner, and slight ones that still have one, down to widths a millimetre apart.
+    [Theory]
+    [InlineData(1_500, 1_500)]
+    [InlineData(4_000, 4_000)]
+    [InlineData(2_000, 2_001)]
+    [InlineData(4_000, 1_500)]
+    public void Build_AlmostStraightRoad_Partitions(int firstWidthMm, int secondWidthMm)
+    {
+        for (var offMm = -400; offMm <= 400; offMm++)
+        {
+            foreach (var lengthMm in (int[])[3_700, 35_000])
+            {
+                var behind = At(196, lengthMm);
+
+                AssertPartition(Build(
+                [
+                    Straight(1, 16, firstWidthMm, 30_000),
+                    new JunctionBranch(2, new(behind.X, behind.Z + offMm), secondWidthMm),
+                ]));
+            }
+        }
+    }
+
     // I1: the ghost also draws junctions over the limits, which must never throw.
     [Fact]
     public void Build_AnyJunctionAtAll_NeverThrows()
@@ -213,7 +236,13 @@ public class JunctionShapeTests
                     i + 1, random.Next(0, 360), widths[random.Next(widths.Length)], random.Next(1_000, 40_000));
             }
 
-            var failure = Record.Exception(() => JunctionBuilder.Build(NodeId, Node, branches, Shape));
+            var failure = Record.Exception(() =>
+            {
+                if (JunctionBuilder.Build(NodeId, Node, branches, Shape) is { } junction)
+                {
+                    AssertPartition(junction);
+                }
+            });
 
             Assert.True(failure is null, $"{string.Join("; ", branches)}: {failure}");
         }
@@ -359,6 +388,8 @@ public class JunctionShapeTests
             sum += TwiceArea(polygon);
         }
 
+        // One single loop: a border in two would repeat the vertices of one of them.
+        Assert.Equal(outline.Length, outline.Distinct().Count());
         AssertSimpleAndAnticlockwise(outline);
         Assert.Equal(TwiceArea(outline), sum);
     }
