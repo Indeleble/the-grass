@@ -22,6 +22,11 @@ public sealed class TextCatalogue : ITextCatalogue
     private readonly MessageComposer _composer = new();
     private readonly Dictionary<string, CultureInfo> _cultures = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Entries of a key follow each other in load order and the last one is in force. Pass
+    /// <see cref="EntryValidationResult.Accepted"/>: <paramref name="discarded"/> removes every entry of a key,
+    /// the earlier texts included.
+    /// </summary>
     public TextCatalogue(
         IReadOnlyDictionary<string, IReadOnlyList<TextEntry>> languages,
         IReadOnlyList<LanguageMetadata> metadata,
