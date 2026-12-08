@@ -42,7 +42,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-08a (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-08b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (28, todos aprobados):** 0001 a 0028 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
@@ -185,6 +185,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Todo comando del jugador nacido de una vista previa lleva huella**; si no coincide se rechaza entero — fuente: A-0003 D7
 - **Solo se registran las órdenes del jugador**, con su resultado; los rechazos de sistemas se cuentan por tipo y emisor — fuente: A-0003 D5
 - **Las órdenes entran por el buzón del jugador**; un lote no se parte entre pasos — fuente: A-0003 D8
+- **La secuencia del jugador se asigna al sellar (`ApplyPending`)**; retirar no consume secuencia ni deja hueco; el número del tique es propio del buzón, no se guarda ni entra en el hash; las órdenes en cola se guardan en orden y sin secuencia, con el contador de claves — fuente: A-0003 (nota 2026-12-08)
 
 **Creación de la partida**
 - **Solo por el orquestador de `Simulation`**, con pasos en orden fijo `validacion` → `generacion` → `asentamiento` → `campamento` → `fundadores` → entrega; el orquestador rechaza una lista incompleta o desordenada — fuente: A-0024 D1
@@ -782,6 +783,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 11. [PREGUNTA] **Carpeta de `data/` del catálogo de aspectos** (A-0018 D9) y **`delta_fotograma_max_s` con 30 fps** (A-0019): se preguntan en la primera historia que los toque.
 
 ## Cambios por versión
+- **2026-12-08b (actualización por partes; TD-224):** nota del 2026-12-08 de ADR-0003. **Nuevo:** regla de comandos «la secuencia del jugador se asigna al sellar» (tique propio del buzón; guardado de las órdenes en cola). Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-08a (actualización por partes; textos-traducibles 023 y 024):** nota del 2026-12-08 de ADR-0027. **Nuevo:** regla de `Presentation` «un mod nunca impide arrancar al juego base» (inglés de referencia y metadatos de idioma de un mod). Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-07f (corrección de recuento, aprobada por el usuario):** la lista dorada de procesos es de **36**, no de 35 (32 de la tabla «Procesos» de A-0026 más los cuatro del 2026-12-07); la cifra de la entrada 2026-12-07b se lee igual. Notas del 2026-12-07 en ADR-0002, 0014, 0015 y 0026. Ninguna regla cambia.
 - **2026-12-07e (actualización por partes; SP-6d y decisiones R28 a R34):** notas del 2026-12-07 de ADR-0002, 0014 y 0015. **Quitadas:** la salida desfasada del ocio (`leisure_stagger_steps`) y la exigencia de SP-6d antes de las historias de rutas. **Nuevo:** topes de frontera provisionales por tipo de búsqueda en `data/`. **Cambia:** el ocio general de adultos elige entre los 4 puntos más cercanos; la ventana de desfase de frontera es solo la del turno; el criterio 4 de ADR-0014 queda en «tope propio provisional». Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.

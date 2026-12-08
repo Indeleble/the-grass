@@ -25,12 +25,14 @@
 
 ## Criterios de aceptación
 - [x] CA-C007-1 (CA-15c): GIVEN tres órdenes O1, O2, O3 sin sellar WHEN se retira O2 y empieza el paso k + 1 THEN se aplican O1 y O3 en ese orden, selladas con k + 1, y el estado es el de haber dado solo O1 y O3; las secuencias conservan el hueco. — `Withdraw_TheMiddleOfThreeQueuedOrders_…`, `Withdraw_AnOrder_LeavesTheStateOfNeverHavingGivenIt`
+  - **SUPERADO en parte (2026-12-08, decisión del usuario; TD-224):** «las secuencias conservan el hueco» ya no vale. La secuencia del jugador se asigna al sellar y una retirada no consume secuencia ni deja hueco (ADR-0003, nota 2026-12-08). El resto del criterio sigue.
 - [x] CA-C007-2 (CA-15g): GIVEN una orden dada durante el paso k THEN queda sellada con k + 1 solo cuando ese paso empieza; hasta entonces se cuenta como en cola y se puede retirar; ya sellada, `TryWithdraw` devuelve falso. — `Submit_DuringStepK_…`, `Withdraw_AnOrderAlreadySealedButNotYetApplied_ReturnsFalse`
 - [x] CA-C007-3: GIVEN un lote de N órdenes entregado mientras otro hilo vacía el buzón THEN las N entran en el mismo paso, con secuencias consecutivas y cada una con su resultado. — `Deliver_ABatch_…`, `Deliver_WhileAnotherThreadDrainsTheInbox_NeverSplitsABatchBetweenSteps`
 - [x] CA-C007-4 (tipo de valor): `TryWithdraw(default)` y la segunda retirada del mismo tique devuelven falso sin excepción; añadir a un lote ya entregado → `InvalidOperationException`; un lote vacío no deja nada; una orden con forma inválida lanza `ArgumentException` y, dentro de un lote, el lote no se entrega. (confirmado por el usuario, 2026-12-05) — `Withdraw_TheDefaultTicketOrTheSameOneTwice_…`, `Batch_AlreadyDelivered_…`, `Deliver_AnEmptyBatch_…`, `Submit_AnOrderThatCannotBeSent_…`, `Batch_WithAMalformedOrder_IsNeverDelivered`
 
 ## Notas de implementación
 - La secuencia del jugador se asigna al confirmar (D4). En pausa nada se vacía: nadie llama al corte.
+  - **SUPERADA (2026-12-08, decisión del usuario; TD-224):** la secuencia se asigna al sellar, en `ApplyPending`; el tique lleva un número propio del buzón (ADR-0003, nota 2026-12-08). Lo de la pausa sigue.
 
 ## Fuera de alcance
 - Historia 008: registro. La marca visual de «en cola» es de Presentación; CA-15d es de la historia 014.
@@ -99,4 +101,4 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `PlayerCo
 
 ## Decisiones fuera del diseño
 - Las cinco de «Decisiones propias» (`PlayerCommandInbox.cs`, `PlayerCommandBatch.cs`, `CommandQueue.cs`) · se quedan, 2026-12-08
-- Pendiente: nota posterior en ADR-0003 con `QueuedCount` y con que el sellado lo hace `ApplyPending` (la escribe la sesión principal).
+- Pendiente: nota posterior en ADR-0003 con `QueuedCount` y con que el sellado lo hace `ApplyPending` (la escribe la sesión principal). **Hecho** (2026-12-08): ADR-0003, nota 2026-12-08.
