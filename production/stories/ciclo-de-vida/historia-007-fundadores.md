@@ -1,13 +1,13 @@
 # Historia 007: Fundadores (`crear_colono_inicial`)
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/ciclo-de-vida-007-fundadores
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/dev-ciclo-007
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 24, requisito 14, caso 22
@@ -45,7 +45,10 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde; /soak-test si cambia la simulación (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~CreateFounderTests"` → 11 de 11 fallan con las firmas vacías:
+- 10 con `System.NotImplementedException` (`CreateFounderCommand.Declaration` o `CreateFounderHandler`).
+- `CreateFounder_NegativeAge_CannotEvenBeBuilt`: `Assert.Throws() Failure: No exception was thrown / Expected: typeof(System.ArgumentOutOfRangeException)`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
