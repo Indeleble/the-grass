@@ -139,8 +139,9 @@ public class PlayerCommandInboxTests
     [Fact]
     public void Deliver_WhileAnotherThreadDrainsTheInbox_NeverSplitsABatchBetweenSteps()
     {
-        const int Batches = 500;
-        const int BatchSize = 32;
+        // Large batches: with small ones the cut almost never falls inside one, and a split would go unnoticed.
+        const int Batches = 50;
+        const int BatchSize = 4_096;
         var game = new FakeGame();
         var delivered = new List<CommandTicket>();
         using var start = new Barrier(2);
@@ -157,7 +158,7 @@ public class PlayerCommandInboxTests
                     var batch = game.Inbox.BeginBatch();
                     for (var order = 0; order < BatchSize; order++)
                     {
-                        batch.Add(new Order(order));
+                        batch.Add(new Order(1));
                     }
 
                     delivered.AddRange(batch.Deliver());
