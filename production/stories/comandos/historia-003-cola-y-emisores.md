@@ -78,6 +78,15 @@ CommandQueueTests.Apply_SystemAndModArrivingInEitherOrder_AppliesTheSystemFirst:
 - Implementada por la propia sesión, sin subagente.
 - CA-23h solo en (a), como pide la historia, y sin hash: se comprueba el estado del dueño falso. CA-15e sin orden del jugador (historia 007) ni hash en k + 1.000 (TD-159 sigue abierta en esa parte).
 
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CommandQueue.cs`, `CommandSink.cs`, `ICommandHandler.cs` y sus tests · Revisada por la misma sesión que la implementó, sin contexto limpio.
+1. Las claves pendientes llevan `Step = 0` hasta que se aplican (`CommandQueue.Enqueue`) — Consecuencia: si el guardado y el hash escriben la clave tal cual, quien los lea creerá que el comando es del paso 0 — Propuesta: deuda (disparador: historia comandos 013).
+2. Quien tenga la `CommandQueue`, que es pública, puede pedir el sink de otro emisor o llamar a `ApplyPending` — Consecuencia: «no puede emitir en nombre de otro» solo se cumple si a los sistemas se les inyecta `ICommandSink`, y Game podría tocar la cola — Propuesta: deuda (disparador: historia comandos 006, test de arquitectura).
+3. Un tipo registrado sin manejador solo se detecta al emitirlo — Consecuencia: un olvido de montaje salta a mitad de partida y no al arrancar — Propuesta: deuda (disparador: la historia que monte el arranque con la cola).
+4. Si un manejador lanza, `_isApplying` queda a verdadero y la llamada siguiente dice que se aplica un comando desde otro (`CommandQueue.ApplyPending`) — Consecuencia: quien depure puede ver un mensaje que tapa el error original — Propuesta: deuda (disparador: la historia del bucle, que decide qué hacer con esa excepción).
+5. El coste medido (599 ns por comando) es de una sola pasada corta — Consecuencia: con miles de comandos por paso no se sabe cuánto del presupuesto de la fase 1 gasta la cola — Propuesta: deuda (disparador: historia comandos 009 o el primer /perf-profile del bucle).
+6. El test del desbordamiento depende por reflexión del nombre del campo `_lastSequence` — Consecuencia: renombrarlo rompe el test — Propuesta: deuda (disparador: historia comandos 014).
+
 ## Dependencias
 - Depende de: production/stories/comandos/historia-002-clave-de-orden.md
 - Desbloquea: historias 004, 005, 007, 009 y 011 de esta épica
