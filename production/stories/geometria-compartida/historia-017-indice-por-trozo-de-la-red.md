@@ -1,13 +1,13 @@
 # Historia 017: Índice por trozo de la red y candidatos para el punto del eje
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: sesion/dev-geometria-017
 > **Versión del manifiesto**: 2026-12-07f
-> **Última actualización**: 2026-12-07
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), pilares y uniones junto a un camino
@@ -31,7 +31,7 @@
 
 ## Notas de implementación
 - Reutiliza `ChunkIndex<TId>` de entidades 011; no crea otra estructura.
-- `[PREGUNTA: aplicada la recomendada: se indexa por el eje, no por el ancho; quien consulta suma el medio ancho al radio]`
+- Decidido (2026-12-08): se indexa por el eje, no por el ancho; quien consulta suma el medio ancho al radio.
 
 ## Fuera de alcance
 - La red de caminos como estado y su evaluador (épica de caminos); el imán (Presentación); canales (obras hidráulicas).
@@ -61,9 +61,9 @@ dotnet build: 0 advertencias · dotnet format --verify-no-changes: sin cambios
 ```
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada: el trozo incluye sus bordes; un eje sobre un borde o por una esquina está en todos los trozos que lo comparten]`
-- `[PREGUNTA: aplicada la recomendada: un vértice fuera del mapa se rechaza (ArgumentOutOfRangeException) y el índice no cambia]`
-- `ChunkIndex<TId>` admite cada id en un solo trozo: la clave es el par privado (tramo `long`, trozo). No hace falta `IEntityId<T>` ni tocar `ChunkIndex`.
+- Decidido (2026-12-08): el trozo incluye sus bordes; un eje sobre un borde o por una esquina está en todos los trozos que lo comparten.
+- Decidido (2026-12-08): un vértice fuera del mapa se rechaza (`ArgumentOutOfRangeException`) y el índice no cambia.
+- Decidido (2026-12-08): `ChunkIndex<TId>` admite cada id en un solo trozo, así que la clave es el par privado (tramo `long`, trozo), sin `IEntityId<T>` ni tocar `ChunkIndex`.
 - El índice da candidatos (`CandidatesNear`) y quien consulta llama a `AxisQueries.ClosestPointOnAxis`; no hay otro método de «más cercano».
 - El índice guarda una copia del eje de cada tramo, para entregar los candidatos y no depender del búfer del que lo dio de alta.
 - Alta repetida, o cambio o baja de un tramo que no está: `InvalidOperationException`, como `ChunkIndex`.
@@ -80,12 +80,25 @@ Fecha: 2026-12-07 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: NetworkCh
 3. El índice copia la polilínea que el dueño de la red probablemente también guarde — Consecuencia: memoria doble de los ejes — Propuesta: deuda (disparador: la red de caminos como estado).
 4. Un arco junto al borde cuya flecha salga del mapa hace que `Add` lance — Consecuencia: si el evaluador no lo rechaza antes, el comando falla al aplicarse — Propuesta: deuda (disparador: evaluador de caminos).
 
+Las cuatro sugerencias pasan a deuda (2026-12-08): TD-165 a TD-168.
+
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-005-muestreo-de-arcos.md; production/stories/geometria-compartida/historia-009-punto-del-eje-mas-cercano.md; production/stories/entidades/historia-011-indices-espaciales-y-reservas.md
 - Desbloquea: evaluador de caminos y pilares (épica de caminos, sin crear)
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 (ninguno aplazado) · **Desviaciones**: soak aplazado porque no existe SimCli (decisión del usuario) · **Evidencias**: `NetworkChunkIndexTests`; tras traer `main`, 3318 tests de Simulation y 491 de Presentation en verde, build sin advertencias y formato sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+Todas se quedan (2026-12-08).
+- Se indexa el eje, no el ancho (`NetworkChunkIndex`).
+- El trozo incluye sus bordes (`NetworkChunkIndex.Along`, `LineCrosses`).
+- Un vértice fuera del mapa se rechaza y el índice no cambia (`NetworkChunkIndex.StretchOf`).
+- Clave privada (tramo, trozo), sin `IEntityId<T>` (`NetworkChunkIndex.Entry`).
