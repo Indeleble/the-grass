@@ -65,7 +65,7 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ModComman
 ## Desviaciones
 - /soak-test aplazado: no existe SimCli (respuesta dada por el usuario).
 - Proceso: el duodécimo test (un envío rechazado no reutiliza secuencias) se añadió en la revisión, después de la implementación; se comprobó que falla si se invierte el orden dentro de `Commit`.
-- Suite en rojo al cerrar (2026-12-08, tras traer `main`): 3.446 de 3.447 en Simulation. Falla `StepScratchTests.ResetRentSearchAndRefresh_OnceSized_DoNotAllocate` (TD-189), ajeno a esta historia: también falla sin sus 12 tests y pasa si se ejecuta solo. [PREGUNTA: aplicada la recomendada: se cierra la historia y el test se trata aparte, antes de integrar]
+- Suite en rojo al cerrar (2026-12-08, tras traer `main`): 3.446 de 3.447 en Simulation. Falla `StepScratchTests.ResetRentSearchAndRefresh_OnceSized_DoNotAllocate` (TD-189), ajeno a esta historia: también falla sin sus 12 tests y pasa si se ejecuta solo. Decidido (2026-12-08): se cierra la historia y el test se trata aparte. Comprobado por la principal al integrar: en `main`, con la 011 integrada, la suite completa pasa 3 de 3 (3447 tests); el fallo fue del entorno del worktree bajo carga. TD-189 sigue abierta con disparador «si falla en `main`».
 
 ## Decisiones propias
 - Decidido (2026-12-08): API: `ModCommandScope.Open(queue, types, modId)` + `Commit()`; descartar es `Dispose()` sin `Commit()` (así una excepción dentro de `using` descarta sola).
@@ -78,7 +78,7 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ModComman
 - Desbloquea: historia 015 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (build e historial, sí; un test ajeno en rojo, TD-189)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (en `main`, tras integrar: 3447 de 3447 en 3 pasadas; el fallo de TD-189 fue del worktree bajo carga)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia nada visible)
 - [x] /revisar-codigo aprobado.
