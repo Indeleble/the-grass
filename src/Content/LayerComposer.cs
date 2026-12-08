@@ -61,25 +61,34 @@ public static class LayerComposer
                 : ErrorMessages.IdAbsent(operation, origin));
         }
 
-        JsonObject value;
-        if (change.Operation is LayerOperation.AddTo or LayerOperation.RemoveFrom)
+        var (value, notAList) = Result(change, current?.Value);
+        if (notAList is not null)
         {
-            value = (JsonObject)current!.Value.DeepClone();
-            var lists = change.Entry.Where(member => member.Key != EntryListValidator.Id);
-            if (ChangeLists(value, lists, change.Operation) is { } path)
-            {
-                return Rejection(origin, $"{id}.{path}", NotAListOfScalars(OperationName(change.Operation), origin));
-            }
-        }
-        else
-        {
-            value = change.Operation == LayerOperation.Patch
-                ? MergePatch(current!.Value, change.Entry)
-                : (JsonObject)change.Entry.DeepClone();
+            var reason = NotAListOfScalars(OperationName(change.Operation), origin);
+            return Rejection(origin, $"{id}.{notAList}", reason);
         }
 
         composed[id] = new ContentEntry<JsonObject>(id, value, origin);
         return null;
+    }
+
+    /// <returns>
+    /// What the change makes of the entry; and, if it asks for a list where there is none, the field at fault.
+    /// </returns>
+    private static (JsonObject Value, string? NotAList) Result(ContentChange change, JsonObject? current)
+    {
+        switch (change.Operation)
+        {
+            case LayerOperation.Patch:
+                return (MergePatch(current, change.Entry), null);
+            case LayerOperation.AddTo:
+            case LayerOperation.RemoveFrom:
+                var value = (JsonObject)current!.DeepClone();
+                var lists = change.Entry.Where(member => member.Key != EntryListValidator.Id);
+                return (value, ChangeLists(value, lists, change.Operation));
+            default:
+                return ((JsonObject)change.Entry.DeepClone(), null);
+        }
     }
 
     // Errors of the composition name the origin and have no line (ADR-0007, question 1).
