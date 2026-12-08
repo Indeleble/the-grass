@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Tests.Support;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Geometry;
@@ -418,17 +419,14 @@ public class CurveModesTests
     {
         var control = new Mm2(8_000, 0);
         var end = new Mm2(8_000, -6_000);
-        _ = CurveModes.FromTangent(Origin, East, end, Limits);
-        _ = CurveModes.ThreePoints(Origin, control, end, Limits);
-        var before = GC.GetAllocatedBytesForCurrentThread();
 
-        for (var i = 0; i < 100; i++)
+        var allocated = AllocationProbe.SteadyStateBytes(100, pass =>
         {
             _ = CurveModes.FromTangent(Origin, East, end, Limits);
             _ = CurveModes.ThreePoints(Origin, control, end, Limits);
-        }
+        });
 
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+        Assert.Equal(0, allocated);
     }
 
     // Directions whose length is a whole number, from the Pythagorean triples, in all four quadrants.

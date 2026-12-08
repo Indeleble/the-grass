@@ -91,6 +91,9 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | tangente / ajuste de curva / parte ajustada / ajustada | `tangent` / `curve fit` / `fitted part` / `adjusted` |
 | trazo libre / redondeo de esquina / quiebro / tramo recto de un ajuste / biarco | `free stroke` / `fillet` / `kink` / `leg` / `biarc` |
 | entrada o salida de existencias (de un recurso) | `stock flow` (`StockFlowId`, `StockFlowOwners`) |
+| comando de fundador / comando de morir | `lifecycle.create_founder` / `lifecycle.die` |
+| causas de muerte (riesgo, sed, hambre, calor) | `risk`, `water_deprivation`, `food_deprivation`, `heat_deprivation` |
+| huella de un plano (confirmación) / evaluación de un plano / parte / motivo | `PlanFingerprint` / `PlanEvaluation` / `PlanPart` / `PlanReason` (la «huella» de celdas ocupadas es otra cosa: `footprint`) |
 
 ## Términos de ciclo de vida (historias 001 a 003, 2026-12-06)
 Nombres derivados con la convención de ADR-0026 al implementar los datos y la definición de `colonos/ciclo-de-vida`.
