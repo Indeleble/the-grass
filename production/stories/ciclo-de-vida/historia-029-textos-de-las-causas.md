@@ -30,7 +30,7 @@
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: la clave es reasons.lifecycle.<causa> (ADR-0027 D2, «avisos y motivos»), en un archivo nuevo lifecycle.po en cada idioma]`
-- La 023 publica la causa como clave y parámetros: se usa la misma forma de clave que ella publique; si ya fijó otra, manda la de la 023 y se anota.
+- Decidido (2026-12-08, usuario): esta historia se DESACOPLA de la 023. Los textos de las causas son claves en `data/locale/<lang>/lifecycle.po` y no necesitan la publicación del colono; la forma de la clave es `reasons.lifecycle.<causa>` (decidida en la propagación). Cuando la 023 o las historias 022 y 023 publiquen la causa como clave y parámetros, usarán estas claves; si fijaran otra forma, se ajusta entonces con una nota. La cadena anterior (013, 014 → 015 → 016 → 017 → 023) tenía seis historias de por medio.
 
 ## Fuera de alcance
 - El aviso `settler_died` (022) y la ficha del difunto (Presentación). Causas de mods (011): el texto lo trae el mod.
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 028, 023
+- Depende de: 028 (la dependencia de la 023 se retiró el 2026-12-08, decisión del usuario)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
