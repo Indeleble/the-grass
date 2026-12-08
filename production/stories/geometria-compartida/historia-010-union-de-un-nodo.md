@@ -1,7 +1,7 @@
 # Historia 010: Unión de caminos en un nodo, en forma canónica
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -24,7 +24,7 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [x] CA-GEO010-1: GIVEN T, X, Y, estrella, lateral y anchos distintos WHEN se construyen THEN la suma de áreas de las piezas = área del contorno, en enteros (I9). — `Build_PiecesPartitionTheOutline` y los barridos `Build_*_Partitions` (ver la limitación en la revisión de código)
+- [x] CA-GEO010-1: GIVEN T, X, Y, estrella, lateral y anchos distintos WHEN se construyen THEN la suma de áreas de las piezas = área del contorno, en enteros (I9). — `Build_PiecesPartitionTheOutline` y los barridos `Build_*_Partitions` (con una excepción aplazada a la 011: camino oblicuo por el interior de una curva cerrada, TD-210)
 - [x] CA-GEO010-2: cada arista interior se usa dos veces en sentidos opuestos. — `Build_UsesEachInteriorEdgeTwiceInOppositeWays`
 - [x] CA-GEO010-3: las mismas ramas en cualquier orden dan las mismas piezas y vértices. — `Build_DoesNotDependOnTheOrderOfTheBranches`
 - [x] CA-GEO010-4: menos de 2 ramas o un ancho ≤ 0 lanzan `ArgumentException` (confirmado por el usuario, 2026-12-05). — `Build_FewerThanTwoBranches_Throws`, `Build_WidthNotPositive_Throws`
@@ -59,10 +59,10 @@ N/A — implementar contra los criterios de aceptación
 ## Desviaciones y decisiones propias
 - Ruta de tests corregida: `Geometria/` → `Geometry/`. Manifiesto: 2026-12-07f (el vigente).
 - Sin subagentes (encargo): implementó la propia sesión.
-- [PREGUNTA: aplicada la recomendada, margen de TD-156] Una pareja bajo el mínimo se admite si abrir cada extremo la tolerancia geométrica (1 mm) la lleva al mínimo. Alternativa: restar un margen angular fijo (p. ej. 0,05°) al convertir `junction_min_angle_deg` al cargar.
-- [PREGUNTA: aplicada la recomendada, límites en esta historia] «Fuera de alcance» deja los límites a la 011, pero el encargo pide aplicar aquí el margen: se añade solo la comprobación de ángulo (`FindNarrowAngle`, motivo `junction_angle`). Ramas máximas, causas con parámetros y compuestas siguen en la 011. Alternativa: quitarla de aquí y llevarla a `JunctionLimits.cs`.
-- [PREGUNTA: aplicada la recomendada, unión que no cabe] `Build` devuelve `null` si dos ramas salen en la misma dirección o una esquina llega al final de una rama. Falta el código de motivo para el evaluador (I1). Alternativa: devolverlo ya.
-- [PREGUNTA: aplicada la recomendada, cambio de ancho en línea] Un ancho pasa al otro en un trapecio de largo igual a la diferencia de semianchos; igual si los bordes solo se encuentran más atrás que `union_tangente_max_m`. Alternativa: otra forma, definida en la especificación.
+- Decidido (2026-12-08), margen de 30° y 20° (TD-156): una pareja bajo el mínimo se admite si abrir cada extremo la tolerancia geométrica (1 mm) la lleva al mínimo.
+- Decidido (2026-12-08), límite de ángulo en esta historia: aunque «Fuera de alcance» deja los límites a la 011, la comprobación de ángulo (`FindNarrowAngle`, motivo `junction_angle`) vive aquí y la 011 la traslada a `JunctionLimits.cs` (TD-212). Ramas máximas, causas con parámetros y compuestas siguen en la 011.
+- Decidido (2026-12-08), unión que no cabe: `Build` devuelve `null` si dos ramas salen en la misma dirección o una esquina llega al final de una rama. El código de motivo para el evaluador (I1) queda como deuda (TD-211).
+- Decidido (2026-12-08), cambio de ancho en línea: es una transición en trapecio, de largo igual a la diferencia de semianchos; igual si los bordes solo se encuentran más atrás que `union_tangente_max_m`.
 - «En línea»: la esquina quedaría dentro de la tolerancia geométrica; entonces no hay plataforma.
 - El ángulo mínimo se comprueba en todas las parejas de ramas, no solo en las contiguas. Dos ramas del mismo tramo lanzan `ArgumentException`.
 - Los 20° y el ancho de 3 m llegan en `JunctionAngleLimits`; sus claves de `data/` no existen ni están en el glosario.
@@ -82,7 +82,20 @@ Comprobaciones automáticas OK · ADR-0016: DRIFT (punto 0) · Arquitectura CLEA
 - Desbloquea: historias 011 y 012
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — aplazado: no existe SimCli
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A (solo Simulation)
+- [ ] /revisar-codigo aprobado. — CHANGES REQUIRED; el usuario acepta el punto 0 y lo aplaza a la 011
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Veredicto**: COMPLETE WITH NOTES, por decisión del usuario de cerrar aceptando la desviación · **Criterios**: 5 de 6 (aplazado: rendimiento, se mide en la herramienta)
+**Desviaciones**:
+- La autorrevisión dio CHANGES REQUIRED por el punto 0 (camino oblicuo por el interior de una curva cerrada, radio 5,5–10 m: piezas solapadas). Sin esta decisión, /story-done daría BLOCKED. El usuario lo aplaza a la historia 011 (uniones junto a curvas, CU-08), que es donde se tratan las uniones junto a curvas; a 90° (CU-03) y con radios de 20 y 50 m pasa (TD-210).
+- Soak sin ejecutar: no existe SimCli.
+**Evidencias**: tras traer `main`, build con 0 advertencias, `dotnet format --verify-no-changes` sin cambios y 3633 tests de Simulation y 571 de Presentation en verde (2 omitidos).
+**Revisión**: /revisar-codigo CHANGES REQUIRED (autorrevisión), aceptado y aplazado · **Captura revisada por**: N/A
+**Deuda**: TD-210 a TD-215; cerradas TD-156 y TD-157.
+
+## Decisiones fuera del diseño
+- Margen de ángulo, límite de ángulo en esta historia, `null` cuando no cabe y trapecio en el cambio de ancho (ver «Desviaciones y decisiones propias») · se quedan, 2026-12-08
+- Sin confirmar con el usuario: la definición de «en línea», el ángulo mínimo entre todas las parejas de ramas y la `ArgumentException` con dos ramas del mismo tramo (ver arriba) · quedan como están implementadas
