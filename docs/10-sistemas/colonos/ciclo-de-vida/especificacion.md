@@ -2,7 +2,7 @@
 titulo: Ciclo de vida
 sistema: colonos/ciclo-de-vida
 estado: aprobado
-fecha: 2026-12-07
+fecha: 2026-12-08
 relacionados:
   - docs/10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md
   - docs/00-vision/descripcion-del-juego.md
@@ -23,7 +23,7 @@ relacionados:
 # Ciclo de vida
 
 ## Resumen
-Cada colono nace, crece por cinco etapas (infancia, adolescencia, adultez, madurez y vejez) y muere. La edad es una función del calendario. La muerte llega por dos vías: la privación prolongada que dicta `colonos/necesidades` (determinista) y un riesgo diario que depende de la edad, de la Salud del colono y de si pasa carencias. La esperanza de vida no es un número: sale de esas condiciones (con los valores propuestos, unos 56 años). Cada colono nace con un sexo (mujer u hombre) y una orientación (heterosexual, homosexual o bisexual). Los adultos sin pareja se emparejan solos, cada uno según su orientación; las parejas de una mujer fértil y un hombre conciben si no pasan carencias y hay sitio para el hijo, y el hijo nace tras una gestación. Por cada difunto se planta un árbol de una especie viable en la zona **Bosque de difuntos**, un tercer tipo de zona que delimita el jugador (decisión del usuario, 2026-11-27); si el árbol muere, el árbol muerto o su tocón dejan ver el sitio y el jugador puede replantarlo. Los bosques funerarios no tienen bonus propio: sus efectos son los de los árboles que viven. El jugador no actúa sobre nadie: crea las condiciones (comida, casas con plazas libres, agua cerca, un bosque de difuntos donde el árbol prospere) y ve el resultado en la colonia y en el paisaje.
+Cada colono nace, crece por cinco etapas (infancia, adolescencia, adultez, madurez y vejez) y muere. La edad es una función del calendario. La muerte llega por dos vías: la privación prolongada que dicta `colonos/necesidades` (determinista) y, desde los 30 años, un riesgo diario que depende de la edad, de la Salud del colono y de si pasa carencias. Antes de esa edad solo se muere por una causa explícita y visible (decisión del usuario, 2026-12-08). La esperanza de vida no es un número: sale de esas condiciones (con los valores propuestos, unos 63 años). Cada colono nace con un sexo (mujer u hombre) y una orientación (heterosexual, homosexual o bisexual). Los adultos sin pareja se emparejan solos, cada uno según su orientación; las parejas de una mujer fértil y un hombre conciben si no pasan carencias y hay sitio para el hijo, y el hijo nace tras una gestación. Por cada difunto se planta un árbol de una especie viable en la zona **Bosque de difuntos**, un tercer tipo de zona que delimita el jugador (decisión del usuario, 2026-11-27); si el árbol muere, el árbol muerto o su tocón dejan ver el sitio y el jugador puede replantarlo. Los bosques funerarios no tienen bonus propio: sus efectos son los de los árboles que viven. El jugador no actúa sobre nadie: crea las condiciones (comida, casas con plazas libres, agua cerca, un bosque de difuntos donde el árbol prospere) y ve el resultado en la colonia y en el paisaje.
 
 > **Referencia rápida** — Capa: `Núcleo` · Prioridad: `MVP` · Depende de: `partida/tiempo, colonos/atributos-y-habilidades, colonos/necesidades (fuertes); ecologia/vegetacion (fuerte, para el árbol del difunto); produccion/zonas (fuerte, para la zona Bosque de difuntos: propuesta de tercer tipo de zona, ni urbana ni de explotación); interfaz/avisos (débil); colonos/trabajo, colonos/salud, colonos/animo, partida/inicio-y-fin, partida/guardado (contratos provisionales)` · Pilares: `Pilar 5. Una comunidad de generaciones; Pilar 1. El ecosistema es la infraestructura; Pilar 2. Condiciones, no órdenes; Pilar 3. Nada desaparece; Principio transversal. El estado del mundo se ve en el mundo`
 
@@ -77,10 +77,10 @@ Referencias: Banished (la población nace de la comida y las casas) y la comunid
 7. **Edad en que se deja de ser niño.** `edad_fin_infancia_anios` (14) es el dueño único del número que necesidades llama `edad_adulta_anios` (su F1 y su requisito 6): confirma el valor provisional de necesidades. Se propone que necesidades deje de tener el parámetro y lea la etapa (Requisitos para otros sistemas).
 
 **C. La muerte**
-8. **Un solo camino.** Toda muerte es el comando `morir(colono, causa)`, que este sistema atiende en la fase 1 de un paso. Lo emiten `colonos/necesidades` (privación, regla 9) y este sistema (riesgo, regla 10); `colonos/salud` lo hará con enfermedad y accidentes. Al aplicarse: el colono pasa a Fallecido con esa fecha, edad y causa; si estaba embarazada, la gestación se pierde; si tenía pareja, esta queda viuda (regla 14); se libera su plaza, su puesto y sus reservas (cada sistema reacciona al evento de muerte: para necesidades, su caso 7); se emite el plantado de su árbol (regla 19); y si era el último colono vivo, la colonia se extingue (regla 23). Si el colono ya es Fallecido, el comando se rechaza sin cambiar nada (error de su emisor, tiempo, regla 10); no da aviso.
+8. **Un solo camino.** Toda muerte es el comando `morir(colono, causa)`, que este sistema atiende en la fase 1 de un paso. Lo emiten `colonos/necesidades` (privación, regla 9) y este sistema (sorteo, regla 10, con la causa `natural_causes`); `colonos/salud` lo hará con enfermedad y accidentes. Un mod de código puede emitirlo con su propia causa a cualquier edad. Al aplicarse: el colono pasa a Fallecido con esa fecha, edad y causa; si estaba embarazada, la gestación se pierde; si tenía pareja, esta queda viuda (regla 14); se libera su plaza, su puesto y sus reservas (cada sistema reacciona al evento de muerte: para necesidades, su caso 7); se emite el plantado de su árbol (regla 19); y si era el último colono vivo, la colonia se extingue (regla 23). Si el colono ya es Fallecido, el comando se rechaza sin cambiar nada (error de su emisor, tiempo, regla 10); no da aviso.
 9. **Privación** (contrato de necesidades, regla 19). Recibe el comando con la necesidad como causa (`privacion_agua`, `privacion_comida`, `privacion_calor`) y lo aplica. En el MVP es **determinista**: no hay azar en esa muerte (decisión del usuario, 2026-11-27, pregunta 7). Las horas de agotamiento y su umbral son de necesidades.
-10. **Riesgo diario de muerte** (la «muerte probabilística» de §6). En el paso diario (fase 3) y en orden de identificador, cada colono Vivo sortea una muerte con la probabilidad `p` de F3, derivada de su **riesgo anual** (F2): una tabla por edad, modulada por su **Salud efectiva** (atributos, F1: contrato de atributos) y por si pasa **carencias** (decisión del usuario, 2026-11-27, pregunta 8), más el riesgo extra que entregue `colonos/salud` (cero en el MVP). El sorteo usa una tirada derivada de la clave (semilla, colono, día, propósito `muerte`), nunca de un flujo secuencial, así que no depende del orden. Si sale muerte, el sistema emite `morir(colono, riesgo)`.
-11. **La esperanza de vida es emergente.** No hay edad máxima ni esperanza de vida en `data/`: se mide (F8). Cambia con la Salud (herencia y declive), con las carencias (comida, agua, calor, descanso), y cambiará con enfermedades y accidentes de salud. La interfaz muestra la edad media al morir de los fallecidos (dato pasado), nunca una esperanza proyectada (regla 25).
+10. **Riesgo diario de muerte** (la «muerte probabilística» de §6). En el paso diario (fase 3) y en orden de identificador, cada colono Vivo sortea una muerte con la probabilidad `p` de F3, derivada de su **riesgo anual** (F2): una tabla por edad, modulada por su **Salud efectiva** (atributos, F1: contrato de atributos) y por si pasa **carencias** (decisión del usuario, 2026-11-27, pregunta 8), más el riesgo extra que entregue `colonos/salud` (cero en el MVP). **Por debajo de `mortality_free_until_age_years` (30) el riesgo anual es 0** (F2): ningún colono más joven muere en este sorteo, ni con Salud mala, ni con carencias, ni con riesgo extra (decisión del usuario, 2026-12-08). El sorteo usa una tirada derivada de la clave (semilla, colono, día, propósito `muerte`), nunca de un flujo secuencial, así que no depende del orden. Si sale muerte, el sistema emite `morir(colono, natural_causes)`.
+11. **La esperanza de vida es emergente.** No hay edad máxima ni esperanza de vida en `data/`: se mide (F8). Cambia con las muertes por privación a cualquier edad; desde los 30, además, con la Salud (herencia y declive) y con las carencias (comida, agua, calor, descanso); y cambiará con enfermedades y accidentes de salud. La interfaz muestra la edad media al morir de los fallecidos (dato pasado), nunca una esperanza proyectada (regla 25).
 
 **D. Parejas y nacimientos**
 12. **Sexo y orientación** (decisión del usuario, 2026-12-05; sustituye a la de la pregunta 5). Al crear la ficha de un colono (al nacer o al crear a los fundadores) se fijan:
@@ -137,7 +137,7 @@ Referencias: Banished (la población nace de la comida y las casas) y la comunid
 
 | Estado | Condición | Qué pasa | Pasa a |
 |---|---|---|---|
-| Vivo | Nació (o es fundador) y no ha muerto | Envejece con el contador; sorteo diario de muerte; puede emparejarse y, si es mujer, gestar | Fallecido, al aplicarse `morir` |
+| Vivo | Nació (o es fundador) y no ha muerto | Envejece con el contador; sorteo diario de muerte desde los 30 años (regla 10); puede emparejarse y, si es mujer, gestar | Fallecido, al aplicarse `morir` |
 | Fallecido | Se aplicó `morir` | Ficha congelada, sin posición ni plaza; árbol del difunto | — |
 
 **Pareja (por colono Vivo, adulto)**
@@ -217,7 +217,7 @@ Provisionales: cada sistema los confirma al especificarse (o al propagar).
 16. Añadir al catálogo `colono_fallecido` (informativo): emisor `colonos/ciclo-de-vida`, regla 26; identidad: el colono; causa: la de la muerte; punto de vista: el sitio del árbol, o el hogar del difunto si aún no hay árbol; señal en el mundo: la plántula del árbol; agrupación por día.
 
 **A `colonos/salud`** (sin especificar)
-17. Entrega un `riesgo_extra_anual` por colono (tasa por año natural, ≥ 0) que se suma al de F2, y emite `morir(colono, causa)` solo a través de este sistema; no mata directamente.
+17. Emite `morir(colono, causa)` solo a través de este sistema; no mata directamente. En el MVP entrega un `riesgo_extra_anual` por colono (tasa por año natural, ≥ 0; vale 0) que se suma al de F2 y que, como el resto del sorteo, no actúa por debajo de `mortality_free_until_age_years`. **Paso futuro** (decisión del usuario, 2026-12-08): cuando se especifique `colonos/salud`, cada enfermedad o accidente se sortea aparte, con su propia causa y a cualquier edad, y `riesgo_extra_anual` desaparece.
 
 **A `colonos/animo`** (sin especificar)
 18. Lee la familia de cada difunto, la fecha de muerte y el estado del árbol (de vegetación) para el duelo y el ritual. Los bosques funerarios dan lo que dan los árboles vivos: sin contador propio (regla 18).
@@ -244,9 +244,12 @@ Los valores iniciales son propuestas; su lugar es `data/` (Parámetros). `dias_n
 **Ejemplo:** fundador de 30 años: `contador_nacimiento = −10.957,5`. A los 365,25 días naturales de empezar la partida, tiene 31 años.
 
 ### F2. Riesgo anual de muerte
-`riesgo_anual = tabla_riesgo(edad) × factor_salud × factor_condiciones + riesgo_extra_anual`
+- Si `edad < mortality_free_until_age_years`: `riesgo_anual = 0`.
+- En otro caso: `riesgo_anual = tabla_riesgo(edad) × factor_salud × factor_condiciones + riesgo_extra_anual`.
 
-`tabla_riesgo(edad)` es la interpolación lineal de la tabla `riesgo_por_edad` de `data/`, constante más allá del último punto.
+El corte es en seco, sin rampa: con los valores base, a los 29,99 años el riesgo es 0 y a los 30,0 es el de la tabla (decisión del usuario, 2026-12-08).
+
+`tabla_riesgo(edad)` es la interpolación lineal de la tabla `riesgo_por_edad` de `data/`, constante más allá del último punto. Los puntos por debajo del umbral se conservan: no hacen nada con el umbral 30, pero actúan si un dato o un mod lo baja; con un umbral entre dos puntos se usa la interpolación normal.
 
 `factor_salud = clamp(1 + pendiente_riesgo_salud × (salud_referencia − Salud_efectiva) / 100, factor_salud_min, factor_salud_max)`
 
@@ -260,7 +263,8 @@ Los valores iniciales son propuestas; su lugar es `data/` (Parámetros). `dias_n
 | `pendiente_riesgo_salud` | real | 0–2 | — | data/ | Propuesta: 1 (un 1 % más de riesgo por punto de Salud por debajo de la referencia) |
 | `factor_salud_min`, `factor_salud_max` | real | 0,1–1 · 1–5 | — | data/ | Propuesta: 0,5 y 2 |
 | `factor_riesgo_carencia` | real | 1–10 | — | data/ | Propuesta: 3 |
-| `riesgo_extra_anual` | real | ≥ 0 | 1/año | colonos/salud | Cero en el MVP |
+| `riesgo_extra_anual` | real | ≥ 0 | 1/año | colonos/salud | Cero en el MVP; se retira al especificar salud (requisito 17) |
+| `mortality_free_until_age_years` | real | 0 a la edad del último punto de `riesgo_por_edad` | años | data/ | Base: 30; por debajo no hay sorteo de muerte. 0 lo desactiva |
 | `mortality_end_min_age_years` | real | 1–150 | años | data/ | Base: 100; edad mínima del último punto de `riesgo_por_edad` |
 | `mortality_end_min_rate_per_year` | real | > 0 y ≤ 5 | 1/año natural | data/ | Base: 1; tasa mínima del último punto de `riesgo_por_edad` |
 
@@ -322,7 +326,7 @@ Sea `Z` el conjunto de celdas de las zonas Bosque de difuntos (regla 19; todas l
 **Ejemplo:** la mejor celda de la zona tiene v 0,9 (chopo) y 0,6 (taray): se elige esa celda; el sorteo reparte chopo 0,9 / 1,5 = 60 % y taray 40 %. Una celda de v 0,95 fuera de toda zona no se considera.
 
 ### F8. Esperanza de vida (calibración y consulta de ayer)
-Con la Salud efectiva igual a la referencia, sin carencias, el riesgo de la tabla integra una supervivencia: 0,98 a 1 año, 0,93 a 14, 0,89 a 30, 0,82 a 45, 0,70 a 55, 0,43 a 65, 0,12 a 75, 0,007 a 85. La esperanza de vida al nacer sale de unos **56 a 57 años** y a los 16 años quedan unos 45 más. De los que llegan a 16, el 88 % llega a 46 (la maestría de atributos, F4 de atributos). Con el declive de la Salud (atributos, F1) la esperanza baja medio año o un año. Es una calibración de diseño aproximada (trapecios): el soak la mide en una **cohorte** (CA-51), como edad media al morir de sus miembros. En una colonia que crece, la edad media al morir de los fallecidos queda por debajo de esta cifra (hay más jóvenes expuestos), y la interfaz muestra ese dato pasado (regla 25), no la esperanza de vida.
+Con la Salud efectiva igual a la referencia, sin carencias y con el umbral 30, el riesgo integra una supervivencia: 1 hasta los 30 años, 0,92 a 45, 0,78 a 55, 0,49 a 65, 0,14 a 75, 0,008 a 85. La esperanza de vida al nacer sale de unos **63 años** y a los 16 años quedan unos 47 más. De los que llegan a 16, el 91 % llega a 46 (la maestría de atributos, F4 de atributos). Con el declive de la Salud (atributos, F1) la esperanza baja medio año o un año. Con carencia permanente (×3 desde los 30) la edad media al morir es de unos 53 años: la distancia con una colonia abastecida es de unos 10 años (antes del umbral, unos 17) y la mide el soak antes de decidir si `factor_riesgo_carencia` cambia. Es una calibración de diseño aproximada (trapecios, a mano; 2026-12-08): el soak la mide en una **cohorte** (CA-51), como edad media al morir de sus miembros. En una colonia que crece, la edad media al morir de los fallecidos queda por debajo de esta cifra (hay más jóvenes expuestos), y la interfaz muestra ese dato pasado (regla 25), no la esperanza de vida.
 
 ## Casos límite
 1. **Si un colono muere en el mismo paso por dos vías** (privación en la fase 1 y riesgo en la fase 3 del paso anterior): el primer `morir` aplicado lo mata; el segundo se rechaza por ya Fallecido, sin cambiar nada.
@@ -337,14 +341,14 @@ Con la Salud efectiva igual a la referencia, sin carencias, el riesgo de la tabl
 10. **Si quedan solo niños:** la colonia no está extinta (D4). Sin tutores (no hay cuidado de niños en el MVP) viven como los demás; sin comida, mueren por privación; al alcanzar la adolescencia trabajan. Llegarán a adultos y se emparejarán si hay candidatos compatibles. Si todos son parientes impedidos entre sí (hermanos), no se forman parejas y la colonia se apaga por vejez: es la consecuencia de la regla 13 con la decisión de la pregunta 9 (2026-11-27). Lo mismo si entre los que quedan no hay ninguna pareja posible de mujer y hombre compatibles.
 11. **Si un colono es muy viejo (por encima del último punto de la tabla):** el riesgo se queda en el valor del último punto (≥ 1 por año): con riesgo 1 por año, la probabilidad diaria es 1/60 por día de juego y la de morir dentro del año, 1 − (59/60)^60 ≈ 63 %.
 12. **Si hay muchas muertes el mismo día (una hambruna, por ejemplo):** los comandos se aplican por identificador, uno por colono; los árboles se eligen en ese orden, así que el primero elige primero el mejor sitio; las celdas de los `plantar` ya emitidos ese paso no son candidatas para los siguientes (C16). Es determinista. El aviso `colono_fallecido` es uno solo con todos (regla 26).
-13. **Si los datos de la tabla de riesgo dejan un riesgo 0 en una edad:** es válido (rango 0–5); el colono no muere por riesgo a esa edad.
+13. **Si el riesgo es 0 a una edad** (por debajo de `mortality_free_until_age_years`, o porque la tabla vale 0 ahí, que es válido: rango 0–5): el colono no muere por sorteo a esa edad, tenga la Salud, las carencias o el riesgo extra que tenga. Sigue muriendo por privación (regla 9) o por la causa que emita un mod (regla 8).
 14. **Si un fundador de 14 a 16 años es adolescente:** trabaja con capacidad 0,7 (regla 6) y aún no se empareja (regla 5); el rango de edades de B (16 a 45) no lo incluye en el MVP.
 15. **Si cambia la hora de inicio (`hora_inicio_h`):** el primer día es parcial (tiempo, regla 3); `dias_naturales_del_dia` ya lo recoge: el sorteo de muerte, pareja y concepción del primer día usa la parte del día que cuenta, no un día entero.
 16. **Si se carga una partida con un mod que cambia la tabla de riesgo, de fertilidad o las etapas:** los valores nuevos mandan desde la carga (propuesta; → ADR de guardado y mods); las gestaciones en curso conservan su fecha de parto. Un mod que cambie `prob_mujer`, `pesos_orientacion` o las listas de nombres solo afecta a los colonos que se creen después de la carga; los existentes conservan sexo, orientación y nombre (depende de la pregunta 4).
 17. **Si un mod añade una etapa o cambia el número de etapas:** las etapas de la regla 5 son una lista de `data/` con identificador, edad de inicio y `capacidad_laboral`. Las de madurez y vejez leen los números de atributos; el mod no puede mover esos dos sin cambiar atributos.
 18. **Si el jugador sube el número de plazas libres en una vivienda:** la regla 15 (3) deja de bloquear la concepción para quien vive allí. Es el vínculo con la construcción.
 19. **Si una pareja no cumple la regla 15 de forma permanente (por ejemplo, la gestante nunca pasa de la franja fértil, o la pareja es del mismo sexo):** no concibe; no hay evento ni aviso (regla 25).
-20. **Estrategias degeneradas.** El jugador no actúa sobre el sistema, así que no puede explotarlo directamente. Las plazas libres vacías «solo para criar» no son una trampa: hace falta construir. La natalidad sin comida lleva a la muerte por privación de los niños (la carencia triplica su riesgo y la privación los mata): el mercado de colonos baratos no existe. La población está limitada por la comida, el agua, el calor y las plazas, no por un tope: D2 (hasta unos cientos) lo vigila el soak.
+20. **Estrategias degeneradas.** El jugador no actúa sobre el sistema, así que no puede explotarlo directamente. Las plazas libres vacías «solo para criar» no son una trampa: hace falta construir. La natalidad sin comida lleva a la muerte por privación de los niños (la carencia ya no les sube ningún riesgo antes de los 30; los mata la privación): el mercado de colonos baratos no existe. La población está limitada por la comida, el agua, el calor y las plazas, no por un tope: D2 (hasta unos cientos) lo vigila el soak.
 21. **Partidas muy largas:** la ficha de un fallecido crece sin límite durante siglos de juego: el ADR decide cómo se guarda y si se archiva (Pendiente de arquitectura). El identificador entero y la edad son holgados.
 22. **Primer día de la partida:** los fundadores están Vivos con su edad; ninguno está emparejado ni gestando. El primer sorteo de pareja es el del primer paso diario.
 23. **Si se borra o se reduce una zona Bosque de difuntos con árboles dentro:** los árboles ya plantados siguen (son de vegetación) y los difuntos conservan su sitio y su árbol; solo cambian las candidatas de los siguientes. El replantado de un difunto cuyo árbol muere fuera de toda zona usa las zonas actuales (regla 22).
@@ -399,6 +403,7 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 - el inicio de la madurez y de la vejez son los de atributos (`edad_inicio_declive_anios`, `edad_declive_fuerte_anios`): no se declaran aquí;
 - `riesgo_por_edad` y `fertilidad_por_edad` tienen edades estrictamente crecientes, y la primera es 0 (riesgo) o `≥ 0` (fertilidad);
 - la última tasa de `riesgo_por_edad` es ≥ `mortality_end_min_rate_per_year` y su última edad ≥ `mortality_end_min_age_years` (la vida es finita). Los dos mínimos son parámetros de `data/` y un dato o un mod puede bajarlos de 1 y de 100 (decisión del usuario, 2026-12-07);
+- `mortality_free_until_age_years` está entre 0 y la edad del último punto de `riesgo_por_edad`; negativo o mayor se rechaza nombrando el parámetro (la vida sigue siendo finita);
 - `factor_salud_min` ≤ 1 ≤ `factor_salud_max`;
 - `edad_pareja_min_anios` ≥ `edad_fin_adolescencia_anios`;
 - `especies_funerarias` existe en la lista de especies de vegetación y tiene al menos una;
@@ -426,6 +431,7 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 | `edad_fin_adolescencia_anios` | 17 | 15–25 | Capacidad reducida demasiado tiempo | Sin etapa intermedia | F1; `edad_pareja_min_anios` |
 | `capacidad_laboral` adolescencia | 0,7 | 0–1 | El adolescente no se nota | Un adolescente no sirve | Trabajo |
 | `riesgo_por_edad` | F2 | 0–5 por año | Mortalidad disparada: la colonia se apaga | Nadie muere de viejo: sin generaciones | F3; F8; salud |
+| `mortality_free_until_age_years` | 30 | 0 a la edad del último punto de la tabla | Nadie muere de viejo hasta muy tarde: sin generaciones | Vuelve la muerte por azar de niños y jóvenes | F2; F8; `riesgo_por_edad` |
 | `mortality_end_min_age_years` | 100 | 1–150 | Se rechazan tablas de riesgo que acaban antes | La tabla puede acabar muy pronto y su última tasa vale para siempre | F2; `riesgo_por_edad` |
 | `mortality_end_min_rate_per_year` | 1 | > 0 y ≤ 5 | Se exige una tasa final muy alta: nadie pasa mucho del último punto | Vidas muy largas más allá del último punto | F2; `riesgo_por_edad` |
 | `salud_referencia` | 50 | 1–100 | La Salud media aumenta el riesgo de todos | La Salud media lo reduce | F2; atributos F3 |
@@ -452,7 +458,7 @@ El mapa de sistemas lista, en su fila 12, atributos, necesidades y tiempo; falta
 - La natalidad esperada es parecida, pero con más varianza entre partidas (depende del reparto de sexos). **El soak debe volver a medirla** (CA-55, CA-57) y este texto de calibración se reescribe con sus cifras.
 - **Efecto de la edad del hombre (S7):** con los valores propuestos, los fundadores de 16 a 45 años tienen fertilidad 1 desde los 18 y 0 a los 16 y 17, así que casi no cambia la natalidad inicial. Sí cambia en la colonia vieja: una pareja con un hombre de más de 50 años concibe cada vez menos y deja de hacerlo a los 65, aunque la mujer sea fértil (antes solo contaba la mujer).
 
-**Para los modders:** la tabla de riesgo, las dos de fertilidad, las etapas, las especies funerarias, las tres listas de nombres, `prob_mujer` y `pesos_orientacion` son datos. Los valores de sexo y de orientación no: son una lista cerrada. Un mod de código puede emitir `morir` (nuevas causas) a través de `TheGrass.ModApi`, sin escribir el estado.
+**Para los modders:** la tabla de riesgo, `mortality_free_until_age_years`, las dos de fertilidad, las etapas, las especies funerarias, las tres listas de nombres, `prob_mujer` y `pesos_orientacion` son datos. Los valores de sexo y de orientación no: son una lista cerrada. Un mod de código puede emitir `morir` (nuevas causas) a través de `TheGrass.ModApi`, sin escribir el estado.
 
 ## Requisitos visuales y sonoros
 - **La edad se ve** (atributos, requisito 8): al menos niño, adulto y anciano se distinguen por la silueta o la postura, no solo por el color (un cuerpo más pequeño, un cuerpo erguido, un cuerpo algo encorvado y más lento). Los adolescentes y la madurez pueden reutilizar la del adulto en el greybox.
@@ -467,6 +473,15 @@ Casi todo es consulta. La única acción del jugador es «replantar» (regla 22)
 - Nombre, **sexo**, edad en años enteros, etapa en texto, estado (Vivo, o Fallecido con la fecha, la edad y la causa).
 - Los padres, la pareja y los hijos, enlazados, **también los fallecidos** (atributos, requisito 9).
 - Se muestra el sexo y no la orientación (decisión del usuario, 2026-12-06, S5). Los textos sobre un colono concuerdan con su sexo (ADR-0027 D5). Sin diferencia de silueta por sexo en el greybox (S9).
+- **Causa de muerte** (decisión del usuario, 2026-12-08). La ficha del difunto y el aviso `colono_fallecido` reciben la causa como parámetro. Los textos van en `data/locale/<lang>/` (ADR-0027), nunca en el código; la forma de la clave la fija la historia. Una muerte por sorteo muestra solo «Causas naturales», aunque una carencia le triplicara el riesgo. Textos:
+
+  | ID de causa | `en` | `es` |
+  |---|---|---|
+  | `natural_causes` | Natural causes | Causas naturales |
+  | `water_deprivation` | Thirst | Sed |
+  | `food_deprivation` | Hunger | Hambre |
+  | `heat_deprivation` | Cold | Frío |
+
 - «Embarazada», si procede, sin fecha de parto (regla 25; decisión del usuario, 2026-11-27, pregunta 5).
 - Si es un difunto, su árbol: el estado (vivo, muerto, tocón, sin árbol, pendiente) y un acceso a él. Es una consulta, no una marca en el mundo.
 
@@ -580,6 +595,9 @@ Nacen de la revisión; no reabren las preguntas 1 a 15. **Las cuatro están deci
 20. **Decidido por el usuario (2026-11-30): el campamento exige plaza libre para concebir, con `plazas_campamento`** (E-A10, regla 15.3). El parámetro es de `partida/inicio-y-fin` (regla 5; valor 12, provisional hasta el soak, su pregunta abierta 1); este sistema solo lo lee. Sin plaza libre en el campamento, no concibe quien tiene allí su hogar.
     - **(a, recomendada)** De las que pueden gestar y cumplen las condiciones 15.1 y 15.2 con fertilidad mayor que 0, la de menor identificador.
     - (b) Siempre la de menor identificador; si no cumple, la pareja no concibe ese día.
+
+## Cambios posteriores
+- **2026-12-08, muerte solo por causas explícitas antes de los 30** (decisión del usuario; `production/informes/cambios-de-diseno/propuesta-2026-12-08-muerte-solo-causas-explicitas.md`, con revisión del systems-designer). Cambian el resumen, las reglas 8, 10 y 11, la tabla de estados, el requisito 17, F2, F8, los casos 13 y 20, los parámetros y su validación (`mortality_free_until_age_years`) y los requisitos de interfaz (textos de la causa). La causa `risk` pasa a `natural_causes`. F3 no cambia. Las cifras están calculadas a mano y las confirma el soak (CA-51, CA-52, CA-100).
 
 ## Propuestas de propagación (para la sesión principal)
 Nada de esto se ha editado aquí: los documentos afectados están aprobados o son compartidos. Va por `/propagate-design-change`.

@@ -2,7 +2,7 @@
 titulo: Necesidades
 sistema: colonos/necesidades
 estado: aprobado
-fecha: 2026-11-29
+fecha: 2026-12-08
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -136,6 +136,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
     - El descanso agotado impide trabajar (decisión del usuario, 2026-11-27): el colono no está disponible para su puesto y, en cualquier franja que no sea `dormir`, termina el servicio que tuviera empezado (regla 28), vuelve a su hogar y **duerme hasta que su descanso supera `umbral_carencia`**; entonces retoma lo que le toca en la franja vigente. Mientras tanto no atiende otras necesidades (con los valores propuestos, desde 0 hasta superar 15: 1,2 h con plaza, 15 / 12,5, y 2 h al raso, 15 / 7,5; ver CA-58).
     - El agua, la comida y el calor agotados no impiden trabajar por sí mismos, pero acumulan **horas de agotamiento** (regla 19).
 19. **Privación letal** (decisión del usuario, 2026-11-27). Las necesidades que `data/` marca como `letal` (agua, comida y calor) llevan por colono las horas seguidas que lleva agotadas, **contadas en pasos**: al terminar cada paso con el nivel en 0 se suma uno. Si pasan de `horas_agotado_letal` («más de», no «al llegar a»: `pasos × paso_mundo_s > horas_agotado_letal × 3.600`; con 72 h y pasos de 60 s, el paso 4.321), este sistema emite a `colonos/ciclo-de-vida` el comando de muerte por privación (con la necesidad como causa). Si el colono sale de Agotada, las horas vuelven a 0. No hay azar: la muerte por privación es determinista (decisión del usuario, 2026-11-29, pregunta 7 de `colonos/ciclo-de-vida`): el umbral no se convierte en un riesgo.
+    - **Nota (2026-12-08, muerte solo por causas explícitas; decisión del usuario).** Por debajo de los 30 años `colonos/ciclo-de-vida` ya no sortea muertes: en el MVP la privación es la **única** causa de muerte de un colono joven (aparte de las que emita un mod). Con esta regla, las horas son «seguidas» y vuelven a 0 al salir de Agotada, así que un reparto que deje a los colonos rozando el agotamiento los mantiene vivos indefinidamente. La regla no cambia; ver Preguntas abiertas, 26.
 20. **Sin predicciones** (criterio del usuario, 2026-11-25). Este sistema publica lo que ya pasa: niveles, estados, existencias, consumo ya hecho. Ningún texto, panel o aviso dice cuánto durará la comida, la leña o el agua, ni cuándo se agotará algo («para 12 días»). El jugador deduce el ritmo viendo la pila bajar (principio transversal).
 
 **E. Ritmo y orden**
@@ -567,6 +568,8 @@ Todo es consulta; el jugador no tiene acciones en este sistema. Textos de claves
 
 ## Preguntas abiertas
 Las 16 primeras, resueltas por el usuario el 2026-11-27 (la recomendación). La primera revisión (D1 a D11) también la resolvió el usuario el 2026-11-27, con la recomendación en todas y aplicada en el texto (ver `revisiones.md`). Las preguntas 17 y 18, derivadas de esas decisiones, las resolvió el usuario el 2026-11-27 (abajo). Las preguntas 19 y 20, derivadas de la jornada por edificio (2026-11-28), quedaron resueltas el 2026-11-29 (J1 y la recomendada).
+
+26. **[PREGUNTA] Abierta (2026-12-08), para cuando se revise esta especificación: ¿deben las horas letales seguir siendo «seguidas»?** (regla 19). Desde que la privación es la única muerte posible antes de los 30 (`colonos/ciclo-de-vida`), salir un momento de Agotada pone las horas a 0 y una carencia crónica no mata a un joven. Hasta que se decida, la regla 19 vale como está.
 
 25. **Resuelta (decisión del usuario, 2026-12-03): agua bebida por un colono que muere antes de conocerse lo servido** (regla 13; ADR-0020 D7). Confirmada la recomendada: el agua servida se aporta igualmente en el primer paso diario posterior, a la celda del hogar que tenía.
 

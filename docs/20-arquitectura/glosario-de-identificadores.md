@@ -2,7 +2,7 @@
 titulo: Glosario de identificadores
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-07
+fecha: 2026-12-08
 relacionados:
   - docs/40-decisiones/adr-0026-identificadores-en-ingles.md
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -96,7 +96,7 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | motivo común de rechazo «el resultado ha cambiado» | `RejectionReasons.ResultChanged` (`ReasonCode` negativo; los de cada dueño, positivos) |
 | número de comandos en cola del buzón del jugador | `QueuedCount` (`PlayerCommandInbox`) |
 | distancia mínima de fusión de uniones por ancho / datos de uniones de caminos | `min_junction_distance_by_width` / `road_junctions` (`data/logistics/roads/junctions.jsonc`) |
-| causas de muerte (riesgo, sed, hambre, calor) | `risk`, `water_deprivation`, `food_deprivation`, `heat_deprivation` |
+| causas de muerte (causas naturales, sed, hambre, frío) | `natural_causes` (sustituye a `risk` desde el 2026-12-08, con el mismo código 1), `water_deprivation`, `food_deprivation`, `heat_deprivation` |
 | huella de un plano (confirmación) / evaluación de un plano / parte / motivo | `PlanFingerprint` / `PlanEvaluation` / `PlanPart` / `PlanReason` (la «huella» de celdas ocupadas es otra cosa: `footprint`) |
 
 ## Términos de ciclo de vida (historias 001 a 003, 2026-12-06)
@@ -110,6 +110,7 @@ Nombres derivados con la convención de ADR-0026 al implementar los datos y la d
 | mortalidad por edad; tasa por año; edad en años | `mortality_by_age`, `rate_per_year`, `age_years` |
 | edad mínima (años) de la última entrada de la tabla de mortalidad; rango 1 a 150, base 100 | `mortality_end_min_age_years` |
 | tasa anual mínima de la última entrada de la tabla de mortalidad; rango >0 a 5, base 1 | `mortality_end_min_rate_per_year` |
+| edad (años) por debajo de la cual no hay sorteo de muerte; rango 0 a la edad de la última entrada de la tabla, base 30 (2026-12-08) | `mortality_free_until_age_years` |
 | fertilidad (por edad) | `fertility` |
 | puntos de referencia de salud; pendiente del riesgo; factor de salud mínimo y máximo | `health_reference_points`, `health_risk_slope`, `health_factor_min`, `health_factor_max` |
 | factor de riesgo por carencia | `deprivation_risk_factor` |
