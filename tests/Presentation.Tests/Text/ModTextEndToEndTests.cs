@@ -83,6 +83,14 @@ public class ModTextEndToEndTests
         Assert.Equal("Leña agotada", game.Catalogue.Format(Exhausted, Firewood()));
     }
 
+    [Fact(Skip = "Known bug: EntryValidator takes the merged 'en' as reference, so the base 'es' entry gets blamed and blocks start-up (outside story 016).")]
+    public void AModRewritingAnEnglishPhraseWithoutASlot_DoesNotBlockTheBaseGame()
+    {
+        var game = Load("english_rewrite");
+
+        Assert.False(game.BlocksStartup);
+    }
+
     [Fact]
     public void Ca10_AMalformedFile_LeavesTheWholeModOutAndTheBaseGameIntact()
     {
