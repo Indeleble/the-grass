@@ -48,10 +48,45 @@ public sealed class DataFolderTests
         Assert.Empty(report.Errors);
     }
 
+    // The curve is read by width, which the schema cannot ask to be in order.
+    [Theory]
+    [InlineData("4, \"distance_m\": 10", "1.5, \"distance_m\": 8")]
+    [InlineData("4, \"distance_m\": 8", "4, \"distance_m\": 10")]
+    public void RoadJunctions_WidthsThatDoNotIncrease_AreRejected(string first, string second)
+    {
+        var folder = Directory.CreateTempSubdirectory("thegrass-junctions-");
+        try
+        {
+            var data = Path.Combine(folder.FullName, RoadJunctionBinding.DataPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(data)!);
+            File.Copy(
+                Path.Combine(Find(), Path.ChangeExtension(RoadJunctionBinding.DataPath, SchemaExtension)),
+                Path.ChangeExtension(data, SchemaExtension));
+            File.WriteAllText(
+                data,
+                $$"""
+                {
+                  "$schema": "junctions.schema.json",
+                  "schema_version": 1,
+                  "min_junction_distance_by_width": [{ "width_m": {{first}} }, { "width_m": {{second}} }]
+                }
+                """);
+            var loader = new ContentLoader(folder.FullName, [], [], parameters: [RoadJunctionBinding.Parameters]);
+
+            var error = Assert.Single(Assert.Throws<ContentLoadException>(() => loader.Load()).Errors);
+
+            Assert.Equal(RoadJunctionBinding.DataPath, error.File);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     internal static ContentSet LoadBaseGame() =>
         new ContentLoader(
             Find(), [], [],
-            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, TextBinding.Parameters]).Load();
+            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, TextBinding.Parameters, RoadJunctionBinding.Parameters]).Load();
 
     /// <summary>The data/ folder of the source tree that contains the build output.</summary>
     internal static string Find()

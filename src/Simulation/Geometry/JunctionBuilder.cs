@@ -11,83 +11,133 @@ namespace TheGrass.Simulation.Geometry;
 /// </remarks>
 public static class JunctionBuilder
 {
-    /// <summary>Reason code of a pair of branches closer than the minimum angle.</summary>
-    public const string AngleReason = "junction_angle";
-
     /// <summary>
-    /// The pieces of the junction, or null when the platform does not fit on its branches: two of them leave
-    /// the same way or a corner reaches the end of one. The angle limits are not checked here, so that a
-    /// junction over them can still be drawn.
+    /// The pieces of the junction, or null when it cannot be drawn. The angle limits are not checked here, so
+    /// that a junction over them can still be drawn.
     /// </summary>
     /// <exception cref="ArgumentException">
     /// Fewer than two branches, a width that is not positive, two branches of one segment, a branch ending on
     /// the node or a sagitta longer than half its chord.
     /// </exception>
     public static JunctionPieces? Build(
-        long nodeId, Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape)
+        long nodeId, Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape) =>
+        Build(nodeId, node, branches, shape, out _);
+
+    /// <summary>
+    /// The same, also saying why there are no pieces: <see cref="JunctionLimits.AngleReason"/> when two
+    /// branches leave the same way, and <see cref="JunctionLimits.OverlapReason"/> when a corner reaches the
+    /// end of a branch or the pieces would cover each other.
+    /// </summary>
+    public static JunctionPieces? Build(
+        long nodeId, Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape, out string? reason)
     {
         var axes = AnticlockwiseFromLowest(node, AxesOf(node, branches));
-        var corners = new Corner[axes.Length];
-        for (var i = 0; i < axes.Length; i++)
+
+        return FromRing(nodeId, axes, shape, innerHalfWidthMm: 0, out reason);
+    }
+
+    /// <summary>
+    /// The pieces round branches given anticlockwise, each from its own node: one platform and a strip each.
+    /// </summary>
+    internal static JunctionPieces? FromRing(
+        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
+    {
+        var onTop = new bool[ring.Length];
+        for (var i = 0; i < ring.Length; i++)
         {
-            var next = axes[(i + 1) % axes.Length];
-            if (Between(axes[i], next, shape) is not { } corner)
+            onTop[i] = SideBySideRoads.AreOnTop(ring[i], ring[(i + 1) % ring.Length], shape.ToleranceMm);
+        }
+
+        if (CornersOf(ring, onTop, shape, innerHalfWidthMm) is not { } corners)
+        {
+            reason = JunctionLimits.AngleReason;
+
+            return null;
+        }
+
+        var pieces = Cuts(ring, corners) is { } cuts && Absorb(ring, onTop, corners, cuts, shape)
+            ? Assemble(platformId, ring, corners, cuts)
+            : null;
+        reason = pieces is null ? JunctionLimits.OverlapReason : null;
+
+        return pieces;
+    }
+
+    // The corner after each branch; null when two of them leave one node the same way. Roads on top of each
+    // other only have to clear the road between their nodes.
+    private static Corner[]? CornersOf(
+        BranchAxis[] ring, bool[] onTop, JunctionShape shape, int innerHalfWidthMm)
+    {
+        var corners = new Corner[ring.Length];
+        for (var i = 0; i < ring.Length; i++)
+        {
+            var next = ring[(i + 1) % ring.Length];
+            var found = onTop[i]
+                ? new Corner(innerHalfWidthMm, innerHalfWidthMm, 0)
+                : Between(ring[i], next, shape, innerHalfWidthMm);
+            if (found is not { } corner)
             {
                 return null;
             }
 
             corners[i] = corner;
-            if (corner.Reach == 0 && corner.NextReach == 0)
+            if (ring[i].Node == next.Node && corner.Reach == 0 && corner.NextReach == 0)
             {
-                next.ShareRightEdgeStart(axes[i], shape.ToleranceMm);
+                next.ShareRightEdgeStart(ring[i], shape.ToleranceMm);
             }
         }
 
-        return Cuts(axes, corners) is { } cuts ? Assemble(nodeId, axes, corners, cuts) : null;
+        return corners;
     }
 
-    /// <summary>
-    /// The first pair of segments, by identifier, whose branches are closer than their minimum angle, or null.
-    /// A pair that opening each end by the tolerance would bring up to the minimum is allowed, because no end
-    /// on the grid is exactly at 30 or 20 degrees.
-    /// </summary>
-    /// <exception cref="ArgumentException">The branches that <see cref="Build"/> rejects.</exception>
-    public static (long First, long Second)? FindNarrowAngle(
-        Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionAngleLimits limits)
+    // Roads on top of each other start level and have one border, with no corner between them.
+    private static bool Absorb(
+        BranchAxis[] ring, bool[] onTop, Corner[] corners, long[] cuts, JunctionShape shape)
     {
-        var axes = AxesOf(node, branches);
+        if (!SideBySideRoads.Join(ring, onTop, cuts, shape.ToleranceMm))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < ring.Length; i++)
+        {
+            if (onTop[i])
+            {
+                corners[i] = new(cuts[i], cuts[(i + 1) % ring.Length], 0);
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>How far from the node its platform reaches, however short its branches are.</summary>
+    internal static long CoreRadius(Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape)
+    {
+        var axes = AnticlockwiseFromLowest(node, AxesOf(node, branches));
+        long radius = 0;
         for (var i = 0; i < axes.Length; i++)
         {
-            for (var j = i + 1; j < axes.Length; j++)
+            var next = (i + 1) % axes.Length;
+            if (Between(axes[i], axes[next], shape, innerHalfWidthMm: 0) is { } corner)
             {
-                var narrowRoads = Math.Max(axes[i].WidthMm, axes[j].WidthMm) <= limits.NarrowRoadMaxWidthMm;
-                var minimum = narrowRoads ? limits.NarrowRoadMinimum : limits.Minimum;
-                if (!IsWideEnough(axes[i], axes[j], minimum, limits.ToleranceMm))
-                {
-                    return (axes[i].SegmentId, axes[j].SegmentId);
-                }
+                radius = Math.Max(radius, CornerPointRadius(corner.Reach, axes[i].WidthMm));
+                radius = Math.Max(radius, CornerPointRadius(corner.NextReach, axes[next].WidthMm));
             }
         }
 
-        return null;
+        return radius;
     }
 
-    private static bool IsWideEnough(BranchAxis first, BranchAxis second, IntegerAngle minimum, int toleranceMm)
+    // The distance to the point of an edge level with the end of a corner.
+    private static long CornerPointRadius(Int128 reach, int widthMm)
     {
-        var node = first.Node;
-        if (minimum.CompareBetween(node, first.Heading, second.Heading) >= 0)
-        {
-            return true;
-        }
+        var along = Int128.Max(reach, 0);
 
-        var turn = Predicates.Orientation(node, first.Heading, second.Heading);
-
-        return turn != 0
-            && minimum.CompareBetween(node, first.Opened(-turn, toleranceMm), second.Opened(turn, toleranceMm)) >= 0;
+        return (long)Exact.Root((UInt128)((along * along) + ((Int128)widthMm * widthMm / 4)));
     }
 
     // Sorted by segment identifier.
-    private static BranchAxis[] AxesOf(Mm2 node, ReadOnlySpan<JunctionBranch> branches)
+    internal static BranchAxis[] AxesOf(Mm2 node, ReadOnlySpan<JunctionBranch> branches)
     {
         if (branches.Length < 2)
         {
@@ -115,7 +165,7 @@ public static class JunctionBuilder
         return axes;
     }
 
-    private static BranchAxis[] AnticlockwiseFromLowest(Mm2 node, BranchAxis[] axes)
+    internal static BranchAxis[] AnticlockwiseFromLowest(Mm2 node, BranchAxis[] axes)
     {
         var lowest = axes[0];
         Array.Sort(axes, (first, second) =>
@@ -129,14 +179,21 @@ public static class JunctionBuilder
         return [.. axes[start..], .. axes[..start]];
     }
 
-    // The corner from the left edge of a branch to the right edge of the next one anticlockwise.
-    private static Corner? Between(BranchAxis axis, BranchAxis next, JunctionShape shape)
+    // The corner from the left edge of a branch to the right edge of the next one anticlockwise. The two may
+    // leave different nodes of a fused junction, joined by a road of the given half width. Null when they
+    // leave one node the same way.
+    private static Corner? Between(BranchAxis axis, BranchAxis next, JunctionShape shape, int innerHalfWidthMm)
     {
-        var turn = Predicates.Orientation(axis.Node, axis.Heading, next.Heading);
-        var dot = Predicates.Dot(axis.Node, axis.Heading, next.Heading);
+        // The way of the next branch, seen from the node of this one.
+        var nextWay = new Mm2(
+            next.Heading.X - next.Node.X + axis.Node.X, next.Heading.Z - next.Node.Z + axis.Node.Z);
+        var turn = Predicates.Orientation(axis.Node, axis.Heading, nextWay);
+        var dot = Predicates.Dot(axis.Node, axis.Heading, nextWay);
+        var oneNode = axis.Node == next.Node;
         if (turn == 0 && dot > 0)
         {
-            return null;
+            // Side by side out of two nodes: straight across, level with the edge of the road between them.
+            return oneNode ? null : new Corner(innerHalfWidthMm, innerHalfWidthMm, 0);
         }
 
         // In line, or so nearly that the edges only meet far behind the node: one width tapers into the other.
@@ -145,7 +202,7 @@ public static class JunctionBuilder
         var opening = new Opening(
             (Int128)axis.HeadingLength * next.HeadingLength,
             dot,
-            Int128.Abs(Predicates.Cross(axis.Node, axis.Heading, next.Heading)));
+            Int128.Abs(Predicates.Cross(axis.Node, axis.Heading, nextWay)));
         if (IsInLine(opening, Math.Max(axis.WidthMm, next.WidthMm), shape))
         {
             return straight;
@@ -153,16 +210,36 @@ public static class JunctionBuilder
 
         if (turn < 0)
         {
-            return AroundTheNode(opening, axis.WidthMm, next.WidthMm);
+            return oneNode ? AroundTheNode(opening, axis.WidthMm, next.WidthMm) : new Corner(0, 0, 0);
         }
 
         // How far along each edge both meet: (other half width + own half width * cos) / sin.
-        var reach = MeetingDistance(opening, axis.WidthMm, next.WidthMm);
-        var nextReach = MeetingDistance(opening, next.WidthMm, axis.WidthMm);
+        var (shift, nextShift) = Shifts(axis, next.Node, nextWay, next.HeadingLength);
+        var reach = MeetingDistance(opening, axis.WidthMm, next.WidthMm) + shift;
+        var nextReach = MeetingDistance(opening, next.WidthMm, axis.WidthMm) + nextShift;
+        var farthestBehind = shape.MaxTangentMm + BranchAxis.LengthBetween(axis.Node, next.Node);
 
-        return Int128.Min(reach, nextReach) < -shape.MaxTangentMm
+        return Int128.Min(reach, nextReach) < -farthestBehind
             ? straight
             : WithFillet(new(reach, nextReach, 0), opening, shape);
+    }
+
+    // How much farther along each edge they meet because the next one leaves another node: with D from one
+    // node to the other, cross(D, next) / cross(own, next) ways of this one and cross(D, own) / the same of
+    // the next. Nothing for one node.
+    private static (Int128 Own, Int128 Next) Shifts(
+        BranchAxis axis, Mm2 nextNode, Mm2 nextWay, long nextLength)
+    {
+        Int128 across = Predicates.Cross(axis.Node, axis.Heading, nextWay);
+        var sign = Int128.Sign(across);
+
+        return (
+            Exact.Rounded(
+                sign * (Int128)Predicates.Cross(axis.Node, nextNode, nextWay) * axis.HeadingLength,
+                sign * across),
+            Exact.Rounded(
+                sign * (Int128)Predicates.Cross(axis.Node, nextNode, axis.Heading) * nextLength,
+                sign * across));
     }
 
     // Opposite ways, so nearly that two roads of that width would have a corner within the tolerance. Both
@@ -218,14 +295,14 @@ public static class JunctionBuilder
         return cuts;
     }
 
-    private static JunctionPieces Assemble(long nodeId, BranchAxis[] axes, Corner[] corners, long[] cuts)
+    private static JunctionPieces? Assemble(long platformId, BranchAxis[] axes, Corner[] corners, long[] cuts)
     {
         var vertices = new SharedVertexList();
         var pieces = new List<JunctionPiece>(axes.Length + 1);
         var platform = PlatformRing(axes, corners, cuts);
         if (HasArea(platform))
         {
-            pieces.Add(new(nodeId, JunctionPieceKind.Platform, vertices.Contour(platform)));
+            pieces.Add(new(platformId, JunctionPieceKind.Platform, vertices.Contour(platform)));
         }
 
         for (var i = 0; i < axes.Length; i++)
@@ -235,9 +312,12 @@ public static class JunctionBuilder
         }
 
         pieces.Sort(static (first, second) => (first.Id, first.Kind).CompareTo((second.Id, second.Kind)));
-        var outline = vertices.Border(pieces.ConvertAll(static piece => piece.Contour.ToArray()));
+        var contours = pieces.ConvertAll(static piece => piece.Contour.ToArray());
+        var positions = vertices.ToArray();
 
-        return new(vertices.ToArray(), [.. pieces], outline);
+        return JunctionOverlap.IsPartition(positions, contours)
+            ? new(positions, [.. pieces], vertices.Border(contours))
+            : null;
     }
 
     // Anticlockwise round the node: up the right edge of each branch, across its cut, back down its left edge
@@ -265,8 +345,11 @@ public static class JunctionBuilder
     private static List<Mm2> StripRing(BranchAxis axis, long cut)
     {
         var ring = new List<Mm2>();
-        axis.AddEdge(ring, cut, axis.Length, BranchSide.Right);
-        axis.AddEdge(ring, axis.Length, cut, BranchSide.Left);
+        axis.AddSide(ring, cut, BranchSide.Right);
+        var left = new List<Mm2>();
+        axis.AddSide(left, cut, BranchSide.Left);
+        left.Reverse();
+        ring.AddRange(left);
 
         return ring;
     }
@@ -308,6 +391,7 @@ public static class JunctionBuilder
     private readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm);
 }
 
+
 /// <summary>The sign of the offset to the left of the way out of a node.</summary>
 internal enum BranchSide
 {
@@ -321,10 +405,13 @@ internal sealed class BranchAxis
     private readonly Mm2[] _axis;
     private readonly long[] _lengths;
     private Mm2? _sharedRightStart;
+    private (long Cut, Mm2[] Points)? _rightBorder;
+    private (long Cut, Mm2[] Points)? _leftBorder;
 
     public BranchAxis(Mm2 node, JunctionBranch branch)
     {
         Node = node;
+        IsStraight = branch.SagittaMm == 0;
         SegmentId = branch.SegmentId;
         WidthMm = branch.WidthMm;
         Heading = HeadingOf(node, branch);
@@ -340,6 +427,8 @@ internal sealed class BranchAxis
     }
 
     public Mm2 Node { get; }
+
+    public bool IsStraight { get; }
 
     public long SegmentId { get; }
 
@@ -389,22 +478,60 @@ internal sealed class BranchAxis
         }
     }
 
+    /// <summary>
+    /// Gives one side of the strip a border shared with a road on top of this one: these points, from the cut
+    /// outwards, instead of the edge.
+    /// </summary>
+    public void ShareBorder(BranchSide side, long cut, Mm2[] points)
+    {
+        if (side == BranchSide.Right)
+        {
+            _rightBorder = (cut, points);
+        }
+        else
+        {
+            _leftBorder = (cut, points);
+        }
+    }
+
+    /// <summary>One side of the strip, from the cut outwards.</summary>
+    public void AddSide(List<Mm2> ring, long cut, BranchSide side)
+    {
+        if (BorderOn(side) is { } border)
+        {
+            ring.AddRange(border.Points);
+        }
+        else
+        {
+            AddEdge(ring, cut, Length, side);
+        }
+    }
+
+    /// <summary>A point of a straight branch: how far from the node and how far to its left.</summary>
+    public Mm2 Beside(long distance, double toLeftMm) => Offset((Node.X, Node.Z), WayAt(0), distance, toLeftMm);
+
     /// <summary>Half a width to one side of the axis. Up to the node, along the tangent, also behind it.</summary>
     public Mm2 PointAt(long distance, BranchSide side)
     {
+        if (BorderOn(side) is { } border && distance == border.Cut)
+        {
+            return border.Points[0];
+        }
+
         if (distance == 0 && side == BranchSide.Right && _sharedRightStart is { } shared)
         {
             return shared;
         }
 
+        var toLeft = (int)side * (WidthMm / 2.0);
         if (distance <= 0)
         {
-            return Offset((Node.X, Node.Z), WayAt(0), distance, side);
+            return Beside(distance, toLeft);
         }
 
         if (distance >= Length)
         {
-            return Offset((_axis[^1].X, _axis[^1].Z), WayAt(_axis.Length - 1), 0, side);
+            return Offset((_axis[^1].X, _axis[^1].Z), WayAt(_axis.Length - 1), 0, toLeft);
         }
 
         var found = Array.BinarySearch(_lengths, distance);
@@ -418,8 +545,11 @@ internal sealed class BranchAxis
             before.X + ((after.X - before.X) * fraction), before.Z + ((after.Z - before.Z) * fraction));
 
         return Offset(
-            (a.X + (((double)b.X - a.X) * fraction), a.Z + (((double)b.Z - a.Z) * fraction)), way, 0, side);
+            (a.X + (((double)b.X - a.X) * fraction), a.Z + (((double)b.Z - a.Z) * fraction)), way, 0, toLeft);
     }
+
+    private (long Cut, Mm2[] Points)? BorderOn(BranchSide side) =>
+        side == BranchSide.Right ? _rightBorder : _leftBorder;
 
     // The way of the road at a vertex of its axis: the tangent at the node, the last chord at the end and the
     // mean of the two chords that meet at any other.
@@ -470,13 +600,11 @@ internal sealed class BranchAxis
         return (x / length, z / length);
     }
 
-    private Mm2 Offset((double X, double Z) from, (double X, double Z) way, long along, BranchSide side)
+    private static Mm2 Offset((double X, double Z) from, (double X, double Z) way, long along, double toLeft)
     {
-        var across = (int)side * (WidthMm / 2.0);
-
         // South is +Z, so the left of a way (x, z) is (z, -x).
         return new(
-            GeoRound.ToInt32(from.X + (way.X * along) + (way.Z * across)),
-            GeoRound.ToInt32(from.Z + (way.Z * along) - (way.X * across)));
+            GeoRound.ToInt32(from.X + (way.X * along) + (way.Z * toLeft)),
+            GeoRound.ToInt32(from.Z + (way.Z * along) - (way.X * toLeft)));
     }
 }

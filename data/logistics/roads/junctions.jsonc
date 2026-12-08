@@ -1,0 +1,13 @@
+// Road junctions (docs/10-sistemas/logistica/caminos, rule 1). Provisional values from a prototype.
+{
+  "$schema": "junctions.schema.json",
+  "schema_version": 1,
+
+  // Two junctions joined by a road and closer than this are one. By the widest road of each junction: linear
+  // between the points, level beyond them, and the mean of the two when they differ. The points are the
+  // sum of the two core radii that the specification quotes: about 8 m with 1.5 m roads, 10 m with 4 m.
+  "min_junction_distance_by_width": [
+    { "width_m": 1.5, "distance_m": 8 },
+    { "width_m": 4, "distance_m": 10 },
+  ],
+}

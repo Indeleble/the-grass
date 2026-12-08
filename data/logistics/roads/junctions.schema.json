@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "roads",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["min_junction_distance_by_width"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "min_junction_distance_by_width": {
+      "description": "Points of a curve. The loader also checks that the widths increase.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["width_m", "distance_m"],
+        "properties": {
+          "width_m": { "type": "number", "minimum": 0.001, "maximum": 100, "x-class": "natural" },
+          "distance_m": { "type": "number", "minimum": 0, "maximum": 1000, "x-class": "natural" }
+        }
+      }
+    }
+  }
+}
