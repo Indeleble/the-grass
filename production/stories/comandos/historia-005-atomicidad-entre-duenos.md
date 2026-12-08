@@ -1,13 +1,13 @@
 # Historia 005: Atomicidad: un comando, una operación, aunque toque dos dueños
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-005-atomicidad-entre-duenos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-comandos
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md` (estado: aprobado), regla 46; criterios de ADR-0003 (D6)
@@ -15,7 +15,7 @@
 **Requisitos**: TR-trazado-011 (parte: comando atómico)
 **ADR**: ADR-0003 — Comandos (estado: aprobado), D6
 **Resumen del ADR**: el manejador valida todo sin mutar y solo entonces aplica; la operación que toca dos dueños es del dueño de la operación, que recibe por constructor la interfaz estrecha de escritura del otro con el par `Can…`/`Apply…`; un plano de zonas o acequias es un comando que se acepta o rechaza entero.
-**Versión del ADR**: 2026-11-30
+**Versión del ADR**: 2026-12-08 (notas posteriores revisadas: ninguna cambia D6)
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
@@ -46,7 +46,10 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CommandAtomicityTests"` → 4 con error, 10 superados.
+- `Emit_WithAnUnsetArray_ThrowsAndLeavesNothingQueuedNorSpendsASequence`, `Emit_WithAnUnsetArrayAfterASetOne_Throws`, `Submit_WithAnUnsetArray_ThrowsAndQueuesNothing`: `Assert.Throws() Failure: No exception was thrown` (se esperaba `ArgumentException`).
+- `Emit_WithAnUnsetArray_NeverHandsItToTheShapeCheckOfTheType`: se esperaba `ArgumentException`, llegó `NullReferenceException` desde la comprobación de forma del tipo.
+- Los tests de CA-C005-1 a 3 (y el del array vacío) pasan desde el principio: la cola de las historias 003 y 004 ya permite el patrón; fijan el comportamiento con dobles. Solo CA-C005-4 pide código nuevo, además del marcador (que entra como firma con el test).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
