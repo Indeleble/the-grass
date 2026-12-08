@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Hashing;
@@ -90,6 +92,39 @@ public class SettlerTableTests
         Assert.False(table.IsAlive(first));
         Assert.Equal(1, table.AliveCount);
         Assert.Equal(2, table.Count);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void LivingIds_AfterRandomAddsAndDeaths_MatchTheIndexRebuiltFromTheSheets(int seed)
+    {
+        var random = new Random(seed);
+        var table = new SettlerTable();
+        var expected = new List<SettlerId>();
+
+        for (var step = 0; step < 500; step++)
+        {
+            if (expected.Count == 0 || random.Next(3) > 0)
+            {
+                expected.Add(table.Add(Founder()));
+            }
+            else
+            {
+                var at = random.Next(expected.Count);
+                table.MarkDeceased(expected[at], Death());
+                expected.RemoveAt(at);
+            }
+
+            Assert.Equal(expected, table.LivingIds.ToArray());
+            Assert.Equal(expected.Count, table.AliveCount);
+        }
+
+        table.RebuildLivingIds();
+
+        Assert.Equal(expected, table.LivingIds.ToArray());
+        Assert.Equal(expected.Count, table.AliveCount);
     }
 
     [Fact]

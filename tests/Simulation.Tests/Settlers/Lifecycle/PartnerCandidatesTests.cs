@@ -219,6 +219,28 @@ public class PartnerCandidatesTests
         Assert.Equal([first, second, third], candidates);
     }
 
+    // Steps are counted instead of time, so the cost is checked without a clock.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1_000)]
+    public void CollectFor_HoweverManyHaveDied_WalksOnlyTheLivingSheets(int deaths)
+    {
+        var seeker = Woman(30_000);
+        for (var index = 0; index < deaths; index++)
+        {
+            Die(Man(30_000), Now);
+        }
+
+        var living = Man(30_000);
+        var partnerCandidates = new PartnerCandidates(_settlers, Rules(MaxGap));
+        var candidates = new List<SettlerId>();
+
+        partnerCandidates.CollectFor(seeker, Now, candidates);
+
+        Assert.Equal([living], candidates);
+        Assert.Equal(2, partnerCandidates.SheetsWalkedByLastCollect);
+    }
+
     private void AssertNeverCandidates(SettlerId one, SettlerId other)
     {
         Assert.DoesNotContain(other, CandidatesFor(one, WidestGap));
