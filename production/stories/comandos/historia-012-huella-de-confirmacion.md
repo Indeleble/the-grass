@@ -26,10 +26,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-C012-1: GIVEN un evaluador falso (clase y motivo por parte, coste) WHEN se evalúa dos veces el mismo estado THEN la huella es la misma; si cambia una clase, un motivo, el coste o el orden de las partes, cambia.
-- [ ] CA-C012-2: GIVEN un comando confirmado con huella y un estado que cambia antes de aplicarse THEN se rechaza entero con el motivo «el resultado ha cambiado» y nada cambia; sin cambio, se aplica.
-- [ ] CA-C012-3 (tipo de valor): GIVEN un comando nacido de vista previa con `default(PlanFingerprint)` WHEN se aplica, sea cual sea la evaluación, THEN se rechaza entero y nada cambia: la huella por defecto no es válida y nunca coincide, así un comando sin huella no se aplica por accidente. La confirmación compara con `PlanFingerprint.Matches`, nunca con `==`. Vector dorado de una evaluación fija.
-- [ ] Rendimiento: sin asignaciones por huella en régimen estable; se anota el coste.
+- [x] CA-C012-1: GIVEN un evaluador falso (clase y motivo por parte, coste) WHEN se evalúa dos veces el mismo estado THEN la huella es la misma; si cambia una clase, un motivo, el coste o el orden de las partes, cambia. — `PlanEvaluationTests` (013): `Fingerprint_OfTheSamePlanAndReadings_IsTheSame`, `Fingerprint_ChangesWithTheStructuralPart`
+- [x] CA-C012-2: GIVEN un comando confirmado con huella y un estado que cambia antes de aplicarse THEN se rechaza entero con el motivo «el resultado ha cambiado» y nada cambia; sin cambio, se aplica. — `PlayerCommand_WhenTheStateChangedSinceThePreview_…`, `PlayerCommand_WhenTheStateDidNotChange_IsApplied`, `ResultChanged_IsAStableIdOutsideTheRangeOfTheOwners`
+- [x] CA-C012-3 (tipo de valor): GIVEN un comando nacido de vista previa con `default(PlanFingerprint)` WHEN se aplica, sea cual sea la evaluación, THEN se rechaza entero y nada cambia: la huella por defecto no es válida y nunca coincide, así un comando sin huella no se aplica por accidente. La confirmación compara con `PlanFingerprint.Matches`, nunca con `==`. Vector dorado de una evaluación fija. — `PlayerCommand_WithTheDefaultFingerprint_…`, `Fingerprint_OfAFixedEvaluation_IsTheGoldenValue`
+- [ ] Rendimiento: sin asignaciones por huella en régimen estable; se anota el coste. — **No cumplido** (coste anotado en «Desviaciones»): comparar no asigna (`Confirming_AComputedFingerprint_DoesNotAllocate`), calcular con `PlanEvaluation.Fingerprint()` sí.
 
 ## Notas de implementación
 - Se reutilizan `PlanFingerprint` y `PlanEvaluation.Fingerprint()` de `src/Simulation/Preview/` (geometria-compartida 013); la función y el escritor son los del estado (xxHash64 sobre `ICanonicalWriter`).
@@ -42,8 +42,8 @@
 - Cambiar `PlanFingerprint` o `PlanEvaluation`.
 
 ## Archivos
-- src/Simulation/Commands/ (solo lo que falte del motivo de rechazo común)
-- tests/Simulation.Tests/Commands/ConfirmationFingerprintTests.cs
+- src/Simulation/Commands/RejectionReasons.cs (nuevo)
+- tests/Simulation.Tests/Commands/ConfirmationFingerprintTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -53,10 +53,28 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ConfirmationFingerprintTests"` — 5 fallan y 3 pasan.
 - Fallan con `System.NotImplementedException` en `RejectionReasons.get_ResultChanged()`: `ResultChanged_IsAStableIdOutsideTheRangeOfTheOwners`, `PlayerCommand_WhenTheStateChangedSinceThePreview_IsRejectedWholeAsResultChanged` y los tres casos de `PlayerCommand_WithTheDefaultFingerprint_IsRejectedWholeAsResultChanged`.
 - Pasan desde el principio porque fijan comportamiento que ya existía (geometria-compartida 013 y comandos 004): `PlayerCommand_WhenTheStateDidNotChange_IsApplied`, `Fingerprint_OfAFixedEvaluation_IsTheGoldenValue` (valor capturado de la implementación) y `Confirming_AComputedFingerprint_DoesNotAllocate`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 3687 (Simulation) y 598 (Presentation) pasan, 0 fallan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` limpio.
+
+## Desviaciones
+- **Criterio de rendimiento sin cumplir.** `PlanEvaluation.Fingerprint()` crea un `CanonicalWriter` y ordena los motivos con LINQ. Medido en Release, un motivo por parte y un coste (medición temporal, no queda en los tests): 1 parte, 760 B y 1,2 µs; 100 partes, 39 264 B y 116 µs; 1000 partes, 417 600 B y 485 µs. Corregirlo exige cambiar `src/Simulation/Preview/PlanEvaluation.cs`, que está fuera de alcance y sin reclamar.
+- Soak aplazado: no existe SimCli (respuesta del usuario).
+- `/story-readiness` no consta ejecutado. La versión del manifiesto se actualizó de 2026-12-03c a 2026-12-08a; la regla que cita la historia no cambia.
+- Sin subagente implementador (indicación del prompt): lo hizo la propia sesión.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada — `RejectionReasons.ResultChanged` es `ReasonCode(-1)`: los motivos comunes son negativos y los de cada dueño, positivos, para que no choquen.]
+- [PREGUNTA: aplicada la recomendada — solo se aporta el motivo; sin una función común que compare la huella y devuelva el `CommandResult`, hasta que haya un manejador real.]
 
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada — motivo de rechazo común en `Commands/` (ver «Notas de implementación»).]
+- [PREGUNTA] Rendimiento: ¿(a) se quitan las asignaciones de `PlanEvaluation.Fingerprint()` en una tarea que sí pueda tocar `Preview/`, o (b) se cambia el criterio para que exija solo la comparación y la huella se calcule con asignaciones (es una consulta por confirmación, no por paso) y se anote como deuda con TD-205? Recomendada: (b). Sin aplicar: cambiar un criterio de aceptación es del usuario.
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS (los dos archivos; el criterio de rendimiento sigue abierto) · Archivos: RejectionReasons.cs, ConfirmationFingerprintTests.cs
+1. `PlanEvaluation.Fingerprint()` asigna (cifras en «Desviaciones») — Consecuencia: basura en cada vista previa y en cada confirmación de un plano grande — Propuesta: deuda (disparador: la medición de la consulta < 100 ms, junto a TD-205)
+2. `FakeRoadHandler` de `PlanEvaluationTests` declara su propio «el resultado ha cambiado» como `ReasonCode(1)` — Consecuencia: un dueño que lo copie dará un motivo que la presentación no reconoce — Propuesta: deuda (disparador: la próxima historia que toque ese archivo)
+3. Nada obliga a un dueño a usar `RejectionReasons.ResultChanged`, a comparar con `Matches` ni a declarar motivos positivos — Consecuencia: un dueño real podría aplicar un comando sin huella o chocar con un motivo común — Propuesta: deuda (disparador: el primer manejador real con vista previa)
+4. `Confirming_AComputedFingerprint_DoesNotAllocate` solo cubre `Matches` sobre un valor — Consecuencia: ninguna, pero no demuestra el criterio de rendimiento — Propuesta: descartar
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-004-resultados-y-rechazos.md; production/stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md; production/stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md (Hecha)
