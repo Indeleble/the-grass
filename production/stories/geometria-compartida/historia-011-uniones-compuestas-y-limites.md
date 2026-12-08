@@ -24,7 +24,8 @@
 - Límite: `union_ramas_max`.
 
 ## Criterios de aceptación
-- [ ] CU-07: dos T a 3 m en lados opuestos, ramas de 4 m, se fusionan en una compuesta de 4 ramas; a 10 m con ramas de 1,5 m quedan separadas; una T y una X a 2 m, compuesta de 5 ramas; dos nodos a menos de `separacion_nodos_min_m` sin enganche dan la causa `separacion_nodos`. **Parcial:** la T y la X a 2 m solo se cumplen si la rama de la T se aparta (probado a 135°); con las tres ramas a 90° dos calzadas de 4 m paralelas a 2 m se pisan y se da `overlap` (ver Preguntas). El resto, en `CompoundJunctionTests`.
+- [x] CU-07: dos T a 3 m en lados opuestos, ramas de 4 m, se fusionan en una compuesta de 4 ramas; a 10 m con ramas de 1,5 m quedan separadas; una T y una X a 2 m con todas las ramas a 90°, compuesta de 5 ramas (las dos calzadas que se pisan se absorben); dos nodos a menos de `separacion_nodos_min_m` sin enganche dan la causa `separacion_nodos`. — `Merge_TeeAndCrossTwoMetresApart_*`, `Merge_ParallelRoadsOnTopOfEachOther_*`, `Merge_AnyOverlappingParallelRoads_*`, `Merge_AnyRunOfRoadsOfMixedWidths_*`, `Merge_AnyConvergingRoads_StillSayOverlap`
+- [x] CU-15: uniones X a 6 m con ramas de 1,5 m se fusionan y dan `union_ramas`; a 10 m y a 50 m quedan separadas. — `Merge_NarrowCrossroads*`, `Merge_FusesOnlyBelowTheMinimumJunctionDistance`, `MinDistance_FollowsTheCurveOfData`
 - [x] CU-08: unión junto a una curva: se aplican los límites con la tangente en el nodo. — `CheckAngles_CurvedBranch_IsMeasuredAlongItsTangent`, `Build_RoadAtAnAngleOnATightCurve_PartitionsOrSaysOverlap`
 - [x] CA-GEO011-3: reconstruir da los mismos identificadores de pieza; en un plano sin confirmar son provisionales por posición. — `Merge_Twice_GivesTheSamePieceIdentifiers`, `ProvisionalId_FollowsThePositionInThePlan_AfterAnyExistingIdentifier`
 - [x] CA-GEO011-4: exactamente en el límite (ángulo, ramas) se admite; un paso más allá da su causa con parámetros enteros. — `CheckAngles_*`, `CheckBranchCount_*`
@@ -43,6 +44,13 @@
 - src/Simulation/Geometry/JunctionLimits.cs
 - tests/Simulation.Tests/Geometry/CompoundJunctionTests.cs
 - tests/Simulation.Tests/Geometry/JunctionShapeTests.cs
+- src/Content/RoadJunctionBinding.cs
+- data/logistics/roads/junctions.jsonc
+- data/logistics/roads/junctions.schema.json
+- tests/Simulation.Tests/Content/DataFolderTests.cs (registro del enlace)
+- tests/Simulation.Tests/Time/WorldTimeDataTests.cs (registro del enlace)
+
+Seis archivos sin contar tests (el límite). El enlace de carga era obligado: un `.jsonc` de `data/` sin enlace hace fallar la carga.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -53,7 +61,11 @@ N/A — implementar contra los criterios de aceptación
 - Tests de `CompoundJunction` y `JunctionLimits`: `System.NotImplementedException` (solo firmas).
 - TD-210, `Build_RoadAtAnAngleOnATightCurve_PartitionsOrSaysOverlap`: `r=9989 curve=3000 side=4000 at 51, 10342: The edges ... cross.`
 - TD-210, `Build_AnyCurvedJunction_NeverThrowsNorOverlaps`: `The edges ... cross.`
-**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 3702 (Simulation) y 598 (Presentation) pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
+**Fallo inicial de la segunda vuelta** (2026-12-08):
+- `90cbbab5`, 11 fallos: CU-07 daba `JunctionCause { Reason = overlap }`; CU-15 daba 2 y 3 uniones en vez de 1; con 9,999 m, 7,999 m y 8 m (3 m de ancho) daba 2 uniones en vez de 1.
+- `0d13532e`, 9 fallos: `NotImplementedException` en las firmas de la curva y de su enlace.
+
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 3724 (Simulation) y 598 (Presentation) pasan, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` sin cambios.
 
 **Causa de TD-210** (sondeo con semilla 210, 9000 T sobre curva de 5,5–10 m, lateral de 8–20 m; antes del cambio): 4134 daban piezas solapadas y 38 ninguna pieza. Ninguna de las 4712 en las que las dos calzadas se separan antes de 6 m fallaba: no es el cálculo de la esquina, sino que la calle lateral vuelve a pisar la curva (o el entorno de su otro extremo) más lejos. Ahora esas uniones no dan piezas y dicen `overlap`. No se ha añadido otro algoritmo de esquina.
 
@@ -62,12 +74,21 @@ N/A — implementar contra los criterios de aceptación
 - Sin `/story-readiness` previo.
 - TD-213 y TD-214 tenían como disparador tocar `JunctionBuilder.cs` y no se han hecho (piden un archivo no reclamado o quedan fuera de la historia).
 
+## Decisiones del usuario (2026-12-08)
+1. CU-07 se cumple tal como está escrito: las dos calzadas paralelas que se pisan se absorben en una más ancha.
+2. CU-15 se cumple: la distancia de fusión sale de `data/`.
+3. Solo se fusionan uniones unidas directamente por un tramo.
+4. `overlap` cuando la esquina no cabe o la lateral vuelve a pisar la curva (TD-210).
+5. Identificadores provisionales desde 2^62.
+
+**Absorción:** dos ramas rectas, paralelas (con la holgura del redondeo), de nodos distintos, cuyas calzadas se tocan o se pisan y que sobresalen cada una por su lado. El borde común va por el centro de la franja compartida; cada tramo conserva su tira; si una rama es más corta, la otra recupera su ancho donde aquella termina.
+
+**Distancia de fusión:** `min_junction_distance_by_width`: puntos (1,5 m → 8 m) y (4 m → 10 m), lineal entre ellos y plana fuera. Se toma el ancho mayor de cada unión y, si difieren, la media de las dos distancias. Con 3 m: 8 + (3 − 1,5) × 2 / 2,5 = 9,2 m (CA-95: 8 m fusiona, 12 m no). La distancia final es la mayor entre esta, la suma de los núcleos dibujados (ángulos agudos) y `separacion_nodos_min_m`.
+
 ## Preguntas (aplicada la recomendada)
-1. [PREGUNTA: aplicada la recomendada `overlap` para la T y la X a 2 m con todas las ramas de 4 m a 90°] CU-07 dice «Limpia», pero dos calzadas paralelas de 4 m a 2 m se pisan (CU-06 llama a eso solape). Alternativa: que la plataforma compuesta las absorba como una calzada más ancha (algoritmo nuevo).
-2. [PREGUNTA: aplicada la recomendada `union_distancia_min_m` calculada de la forma (distancia del nodo al punto más lejano del núcleo)] Da 8,9 m con ramas de 4 m y 5,7 m con 1,5 m, no los ≈10 y 8 m citados. Con eso, CU-15 «separados 6 m, ramas de 1,5 m» no se fusiona, contra lo que espera. Alternativa: tabla o factor en `data/`.
-3. [PREGUNTA: aplicada la recomendada fusionar solo uniones unidas directamente por un tramo] Dos uniones sin tramo entre ellas, o separadas por un nodo de 2 ramas, no se fusionan.
-4. [PREGUNTA: aplicada la recomendada `overlap` cuando una esquina no cabe en una rama o la calle lateral vuelve a pisar la curva] CU-08 dice «Limpia si cumple los límites de la regla 1»; esto añade el solape. Alternativa: otro código.
-5. [PREGUNTA: aplicada la recomendada identificadores provisionales desde 2^62] Así el nodo existente conserva el nombre de la unión compuesta.
+1. [PREGUNTA: aplicada la recomendada una curva por ancho en `data/`] Alternativa: un margen único sobre el núcleo dibujado, que no da a la vez los 10 m y los 8 m.
+2. [PREGUNTA: aplicada la recomendada absorber también cuando las calzadas solo se tocan] CU-06 llama solape a las bandas que se tocan entre dos caminos sin unión. Alternativa: `overlap` también dentro de una unión compuesta.
+3. [PREGUNTA: aplicada la recomendada `overlap` cuando la calzada estrecha queda entera dentro de la ancha] Alternativa: absorberla dejando su tira sin parte propia.
 
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-010-union-de-un-nodo.md
@@ -85,4 +106,10 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: JunctionB
 2. `Merge` no comprueba `node_spacing`; hay que llamar a `CheckNodeSpacing` aparte — Consecuencia: el evaluador que lo olvide admite nodos a menos de 2 m — Propuesta: deuda (disparador: evaluador de caminos).
 3. `JunctionOverlap` compara todas las aristas entre sí en cada unión, y `Merge` muestrea los arcos de cada nodo tres veces (amplía TD-214) — Consecuencia: coste sin medir en el fantasma (2 ms) — Propuesta: deuda (disparador: medición del fantasma).
 4. `JunctionBuilder.cs` (unas 540 líneas) y `CompoundJunction.cs` (unas 320) pasan de 300; `JunctionOverlap` merece archivo propio; `Between` pasa de 30 líneas y `Draw` y `FromRing` de 4 parámetros (amplía TD-213) — Consecuencia: cuesta más leerlo — Propuesta: deuda (disparador: próxima historia que toque estos archivos).
-5. Las preguntas 1 y 2 chocan con filas de `pruebas.md` (CU-07, CU-15) — Consecuencia: el evaluador de caminos no podrá cumplirlas tal como están — Propuesta: decidir antes de crear sus historias.
+5. ~~Las preguntas 1 y 2 chocan con CU-07 y CU-15~~ — Resuelta en la segunda vuelta.
+
+Fecha: 2026-12-08 (segunda vuelta) · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: JunctionBuilder.cs, CompoundJunction.cs, JunctionLimits.cs, RoadJunctionBinding.cs, junctions.jsonc y su esquema (misma sesión que implementó, sin revisor aparte)
+6. La tira absorbida llega estrechada al final del tramo, y la unión de su otro extremo la dibuja con el ancho entero — Consecuencia: las dos uniones no casan en ese tramo (malla, huella y celdas) — Propuesta: deuda (disparador: evaluador de caminos o malla de caminos).
+7. Se absorbe sin límite de longitud; la regla «Junto a un camino» da solape a dos superficies que se tocan fuera de una unión — Consecuencia: el evaluador puede admitir desde una unión compuesta lo que rechaza sin ella — Propuesta: deuda (disparador: evaluador de caminos).
+8. `CompoundJunction.cs` (unas 480 líneas, con `SideBySideRoads` dentro) y `JunctionBuilder.cs` (unas 620) pasan de 300; `Absorb` y `FromRing` tienen 5 parámetros (amplía la 4) — Consecuencia: cuesta más leerlo — Propuesta: deuda (disparador: próxima historia que toque estos archivos; `SideBySideRoads` a su archivo).
+9. `min_junction_distance_by_width` no está en el glosario y la especificación sigue diciendo «calculado» — Consecuencia: especificación y datos dicen cosas distintas — Propuesta: arreglar en la principal (glosario y `/propagate-design-change`, con revisión del systems-designer como pide `data.md`).
