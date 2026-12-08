@@ -65,6 +65,14 @@ N/A — implementar contra los criterios de aceptación
 - El id del nuevo colono se calcula como `Count + 1` antes de abrir la ficha, porque las tiradas van por id y `SettlerTable` no expone el siguiente.
 - El año natural medio se obtiene de `SettlerAge.YearsAt`, sin repetir la constante.
 
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CreateFounderCommand.cs, CreateFounderHandler.cs, CreateFounderTests.cs
+1. `CreateFounderHandler.Apply` deduce el id como `Count + 1` para sortear los rasgos antes de abrir la ficha — Consecuencia: si `SettlerTable` cambiara su numeración, los rasgos saldrían de la clave de otro id sin ningún error en el código (solo lo vería el test de tiradas) — Propuesta: deuda (exponer `SettlerTable.NextId`; disparador: ciclo-de-vida 017, que necesita lo mismo al nacer)
+2. El comando no tiene códec, que ADR-0003 exige a todo comando; `ICommandCodec` aún no existe — Consecuencia: no se podría guardar con la cola pendiente (en la creación se entrega vacía) — Propuesta: deuda (disparador: comandos 013)
+3. La edad negativa se comprueba en el constructor y no en la comprobación de forma del registro (ADR-0003 D2) — Consecuencia: ninguna; tampoco llega a la cola y `default` es edad 0, válida — Propuesta: descartar
+4. Una edad absurdamente grande desborda dentro de `Apply`, que según ADR-0003 D6 no puede fallar — Consecuencia: ninguna en la práctica; la creación falla entera igualmente (ADR-0024 D4) y las edades vienen de `data/` — Propuesta: descartar
+5. `CreateFounderTests` repite la `LifecycleDefinition` y las listas de nombres de prueba de `SettlerTraitsRollerTests` — Consecuencia: un campo nuevo en la definición obliga a cambiar los dos — Propuesta: deuda (disparador: el próximo test de ciclo de vida que necesite una definición)
+
 ## Dependencias
 - Depende de: 004, 005, 006; `production/stories/comandos/` (001 a 005)
 - Desbloquea: `production/stories/estado-de-la-partida/historia-008-*.md` (orquestador); 009 en adelante
