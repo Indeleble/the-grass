@@ -24,10 +24,10 @@
 - Límite: fase 1 dentro del paso normal (p99 ≤ 4 ms en total, ADR-0002 P9).
 
 ## Criterios de aceptación
-- [ ] CA-C003-1: GIVEN un comando emitido en el paso k, también desde un manejador durante la fase 1 de k, THEN no se aplica en k y se aplica en la fase 1 de k + 1.
-- [ ] CA-C003-2: GIVEN dos comandos de sistema C1 (borra el nodo N de un dueño falso) y C2 (une un camino a N) emitidos en ese orden, y las mismas emisiones con los emisores registrados o invocados en otro orden, WHEN se aplican THEN C1 se aplica y C2 se rechaza sin cambiar el estado, igual en todas las ejecuciones (CA-23h a, CA-15e).
-- [ ] CA-C003-3: GIVEN un sink de un emisor WHEN emite en varios pasos THEN su secuencia crece de 1 en 1, empieza en 1 y no se reinicia; no puede emitir en nombre de otro; en el desbordamiento de `long` lanza `OverflowException`; `default(CommandTicket)` (secuencia 0) no corresponde a ningún comando. (confirmado por el usuario, 2026-12-05: la secuencia empieza en 1)
-- [ ] Rendimiento: 0 asignaciones por comando de tamaño fijo en régimen estable (ADR-0003, «Criterios de validación»); el coste por comando se anota.
+- [x] CA-C003-1: GIVEN un comando emitido en el paso k, también desde un manejador durante la fase 1 de k, THEN no se aplica en k y se aplica en la fase 1 de k + 1.
+- [x] CA-C003-2: GIVEN dos comandos de sistema C1 (borra el nodo N de un dueño falso) y C2 (une un camino a N) emitidos en ese orden, y las mismas emisiones con los emisores registrados o invocados en otro orden, WHEN se aplican THEN C1 se aplica y C2 se rechaza sin cambiar el estado, igual en todas las ejecuciones (CA-23h a, CA-15e).
+- [x] CA-C003-3: GIVEN un sink de un emisor WHEN emite en varios pasos THEN su secuencia crece de 1 en 1, empieza en 1 y no se reinicia; no puede emitir en nombre de otro; en el desbordamiento de `long` lanza `OverflowException`; `default(CommandTicket)` (secuencia 0) no corresponde a ningún comando. (confirmado por el usuario, 2026-12-05: la secuencia empieza en 1)
+- [x] Rendimiento: 0 asignaciones por comando de tamaño fijo en régimen estable (ADR-0003, «Criterios de validación»); el coste por comando se anota.
 
 ## Notas de implementación
 - `Validate` valida todo sin mutar y solo entonces `Apply`; búferes tipados por tipo de comando, sin boxing, reutilizados entre pasos, con un índice ordenado de claves.
@@ -57,7 +57,26 @@ CommandQueueAllocationTests.EmitAndApply_InTheSteadyState_AllocatesNothing: Syst
 CommandQueueTests.RegisterHandler_Twice_Throws: System.NotImplementedException (CommandQueue..ctor)
 CommandQueueTests.Apply_SystemAndModArrivingInEitherOrder_AppliesTheSystemFirst: System.NotImplementedException (CommandQueue..ctor)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation 3368 de 3368 y Presentation 491 de 491; `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios. Sin commit de refactor.
+**Coste por comando** (2026-12-08, `-c Release`, 1.000 comandos por paso, dos emisores alternos): 599 ns entre emitir, ordenar y aplicar, con 0 B asignados. Es una sola pasada corta en este equipo, no un banco de pruebas.
+
+**El ID de texto del emisor (TD-158)**: la cola no lo necesita para ordenar ni para aplicar, y no guarda ni escribe nada fuera de la ejecución; el índice del mod solo aparece en `CommandKey` y `CommandTicket`, en memoria. Las historias 013 y 014 **sí** lo necesitarán: los sinks se piden por ID de texto (`SinkForSystem`, `SinkForMod`), pero hoy no se conserva ni `EmitterTable` ofrece la búsqueda inversa (índice → ID). Una de las dos tiene que añadirla.
+
+**Decisiones propias** (2026-12-08, sesión sin usuario):
+- [PREGUNTA: aplicada la recomendada: los manejadores se registran en la cola (`CommandQueue.RegisterHandler`), no en `CommandTypeRegistry`]
+- [PREGUNTA: aplicada la recomendada: el paso de la clave se pone al aplicar; lo pendiente se aplica en la siguiente llamada a `ApplyPending`, sea cual sea su número (sirve también para las rondas de la creación, ADR-0024)]
+- [PREGUNTA: aplicada la recomendada: un comando que no se puede enviar (forma, origen o sin manejador) lanza, no se encola y no gasta secuencia; sin manejador es `InvalidOperationException`]
+- [PREGUNTA: aplicada la recomendada: `ApplyPending` desde un manejador lanza `InvalidOperationException`; un manejador que lanza deja la cola inservible]
+- [PREGUNTA: aplicada la recomendada: pedir dos veces el sink de un emisor devuelve el mismo, con un solo contador]
+- [PREGUNTA: aplicada la recomendada: no hay sink del jugador; llega con el buzón (historia 007)]
+- [PREGUNTA: aplicada la recomendada: el test del desbordamiento fija el contador por reflexión, hasta que la historia 014 dé una forma de restaurarlo]
+- Supresión de CA1711 en `CommandQueue`: el nombre lo fijan la historia y ADR-0003 D3.
+
+**Desviaciones**:
+- /soak-test aplazado: SimCli no existe (decisión del usuario, 2026-12-04).
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-07f; las reglas de comandos de esta capa no cambian. ADR-0003 releído con sus notas hasta el 2026-12-07.
+- Implementada por la propia sesión, sin subagente.
+- CA-23h solo en (a), como pide la historia, y sin hash: se comprueba el estado del dueño falso. CA-15e sin orden del jugador (historia 007) ni hash en k + 1.000 (TD-159 sigue abierta en esa parte).
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-002-clave-de-orden.md
