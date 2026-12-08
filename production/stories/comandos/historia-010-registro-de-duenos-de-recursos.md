@@ -64,6 +64,13 @@ Con error ...StockFlowOwnersTests.StockFlowId_NotOfTheForm_Fails(textId: "")
 - [PREGUNTA: aplicada la recomendada — no se exige que la parte `<sistema>` del tipo coincida con el sistema dueño.]
 - [PREGUNTA: aplicada la recomendada — consultar antes de `Close()` está permitido.]
 
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StockFlowOwners.cs, StockFlowId.cs, StockFlowOwnersTests.cs (autorrevisión en la sesión que implementó, sin subagentes)
+1. `Check` acepta un entero de recurso que no existe si el tipo está declarado «para todos» (`StockFlowOwners.cs`, `OwnerOf`) — Consecuencia: si recursos no valida el ID antes, crearía existencias de un recurso inexistente — Propuesta: deuda (disparador: primera historia de recursos que aplique cambios; comprobar `IContentTable.Contains`).
+2. `Check` busca el tipo por una clave de texto en cada cambio (`StockFlowId` envuelve un `string`) — Consecuencia: coste de hash por traspaso, sin medir; roza la regla de no buscar por texto en bucles — Propuesta: deuda (disparador: la misma historia; si pesa, numerar los tipos al cerrar).
+3. La forma `<system>.<name>` repite la expresión de `CommandTypeRegistry.TextIdForm` — Consecuencia: si cambia la forma de los IDs hay que tocar dos sitios — Propuesta: deuda (disparador: próxima historia que toque `CommandTypeRegistry.cs`, fuera de los reclamos de esta).
+4. CA-23h, citado en «Pruebas», no se cubre aquí: pide la cola y la fase 1 — Consecuencia: ninguna si lo recoge la historia de aplicación de comandos — Propuesta: la principal comprueba qué historia lo tiene.
+
 ## Dependencias
 - Depende de: production/stories/comandos/historia-001-tipos-de-comando-y-forma.md; production/stories/registro-de-contenido/historia-001-registro-por-id.md
 - Desbloquea: épica recursos-y-materiales
