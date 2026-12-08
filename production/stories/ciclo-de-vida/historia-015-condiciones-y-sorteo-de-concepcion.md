@@ -1,13 +1,13 @@
 # Historia 015: Condiciones y sorteo de concepción
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-015-condiciones-y-sorteo-de-concepcion
-> **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Rama**: sesion/cadena-ciclo
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 15 (condiciones 1 a 4), casos 18, 19, 27 y 31
@@ -48,6 +48,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Lifecycle/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ConceptionRollTests` — `Con error: 31, Superado: 3, Total: 34`. Los 31 fallan por `System.NotImplementedException` en las firmas de `ConceptionStep.Run`, `ConceptionRoll.Conceives` y `PregnancyTable`. Los 3 que pasan son la frontera 0,0074 / 0,0075 de CA-26, que usa la comparación `PartnerRoll.IsBelow` ya existente (013).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
