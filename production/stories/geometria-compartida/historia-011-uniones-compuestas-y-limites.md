@@ -1,13 +1,13 @@
 # Historia 011: Uniones compuestas, identificadores estables y límites como causas
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-011-uniones-compuestas-y-limites
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-geometria-011
+> **Versión del manifiesto**: 2026-12-08a
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), regla 1
@@ -41,14 +41,18 @@
 - src/Simulation/Geometry/JunctionBuilder.cs
 - src/Simulation/Geometry/CompoundJunction.cs
 - src/Simulation/Geometry/JunctionLimits.cs
-- tests/Simulation.Tests/Geometria/CompoundJunctionTests.cs
+- tests/Simulation.Tests/Geometry/CompoundJunctionTests.cs
+- tests/Simulation.Tests/Geometry/JunctionShapeTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
-**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometry/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~CompoundJunctionTests|FullyQualifiedName~JunctionShapeTests"`
+- Tests de `CompoundJunction` y `JunctionLimits`: `System.NotImplementedException` (solo firmas).
+- TD-210, `Build_RoadAtAnAngleOnATightCurve_PartitionsOrSaysOverlap`: `r=9989 curve=3000 side=4000 at 51, 10342: The edges ... cross.`
+- TD-210, `Build_AnyCurvedJunction_NeverThrowsNorOverlaps`: `The edges ... cross.`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

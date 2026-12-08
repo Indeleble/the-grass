@@ -46,6 +46,16 @@ public static class JunctionBuilder
         return Cuts(axes, corners) is { } cuts ? Assemble(nodeId, axes, corners, cuts) : null;
     }
 
+    /// <summary>The same, also saying why there are no pieces.</summary>
+    public static JunctionPieces? Build(
+        long nodeId, Mm2 node, ReadOnlySpan<JunctionBranch> branches, JunctionShape shape, out string? reason)
+    {
+        // Signature only: no reason yet.
+        reason = null;
+
+        return Build(nodeId, node, branches, shape);
+    }
+
     /// <summary>
     /// The first pair of segments, by identifier, whose branches are closer than their minimum angle, or null.
     /// A pair that opening each end by the tolerance would bring up to the minimum is allowed, because no end

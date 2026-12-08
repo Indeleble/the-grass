@@ -1,0 +1,302 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Geometry;
+using Xunit;
+using static TheGrass.Simulation.Tests.Geometry.JunctionCatalog;
+
+namespace TheGrass.Simulation.Tests.Geometry;
+
+// Story geometria-compartida 011: nearby junctions fused into one, stable identifiers and limits as causes.
+// The junctions sit on a straight main road that runs eastwards from the catalogue node.
+public class CompoundJunctionTests
+{
+    // union_ramas_max = 5 and separacion_nodos_min_m = 2, the initial values of the specification.
+    private const int MaxBranches = 5;
+    private const int MinNodeSpacingMm = 2_000;
+
+    // CU-07: two T on opposite sides 3 m apart, 4 m wide.
+    [Fact]
+    public void Merge_TwoTeesThreeMetresApart_GivesOneJunctionOfFourBranches()
+    {
+        var junction = Assert.Single(Merge(Road(4_000, (0, [90]), (3_000, [270]))));
+
+        Assert.Equal([10L, 11L], junction.NodeIds.ToArray());
+        Assert.Equal(10L, junction.Id);
+        Assert.Equal(4, junction.BranchCount);
+        Assert.Null(junction.Cause);
+        AssertOnePlatform(junction, strips: 4);
+    }
+
+    // CU-07: 10 m apart with 1.5 m branches they stay apart.
+    [Fact]
+    public void Merge_TwoNarrowTeesTenMetresApart_StaySeparate()
+    {
+        var junctions = Merge(Road(1_500, (0, [90]), (10_000, [270])));
+
+        Assert.Equal([10L, 11L], junctions.Select(junction => junction.Id));
+        Assert.All(junctions, junction => Assert.Equal(3, junction.BranchCount));
+        Assert.All(junctions, junction => Assert.Null(junction.Cause));
+        Assert.All(junctions, junction => AssertOnePlatform(junction, strips: 3));
+    }
+
+    // CU-07: a T and an X 2 m apart. The road of the T leans away from the parallel one of the X, which two
+    // 4 m roads 2 m apart would otherwise cover.
+    [Fact]
+    public void Merge_TeeAndCrossTwoMetresApart_GivesOneJunctionOfFiveBranches()
+    {
+        var junction = Assert.Single(Merge(Road(4_000, (0, [135]), (2_000, [90, 270]))));
+
+        Assert.Equal(5, junction.BranchCount);
+        Assert.Null(junction.Cause);
+        AssertOnePlatform(junction, strips: 5);
+    }
+
+    // CU-07: three alternate T within 5 m.
+    [Fact]
+    public void Merge_ThreeAlternateTeesWithinFiveMetres_GivesFiveBranches()
+    {
+        var junction = Assert.Single(Merge(Road(4_000, (0, [90]), (2_500, [270]), (5_000, [90]))));
+
+        Assert.Equal(5, junction.BranchCount);
+        Assert.Null(junction.Cause);
+        AssertOnePlatform(junction, strips: 5);
+    }
+
+    // CU-07: four alternate T within 8 m are one junction of six branches.
+    [Fact]
+    public void Merge_FourAlternateTeesWithinEightMetres_ExceedsTheBranches()
+    {
+        var junction = Assert.Single(
+            Merge(Road(4_000, (0, [90]), (2_667, [270]), (5_333, [90]), (8_000, [270]))));
+
+        Assert.Equal(6, junction.BranchCount);
+        Assert.Equal(new JunctionCause("junction_branches", 6, MaxBranches), junction.Cause);
+    }
+
+    // The distance is the sum of the core radii: 4,472 mm for each of these T.
+    [Theory]
+    [InlineData(8_943, 1)]
+    [InlineData(8_944, 2)]
+    public void Merge_FusesOnlyBelowTheSumOfTheCoreRadii(int apartMm, int expected)
+    {
+        Assert.Equal(expected, Merge(Road(4_000, (0, [90]), (apartMm, [270]))).Length);
+    }
+
+    // A node of two branches is not a junction: it is never fused.
+    [Fact]
+    public void Merge_NodeOfTwoBranches_IsNotFused()
+    {
+        var junctions = Merge(Road(4_000, (0, [90]), (3_000, [])));
+
+        Assert.Equal([10L, 11L], junctions.Select(junction => junction.Id));
+    }
+
+    [Fact]
+    public void Merge_JunctionsWithoutARoadBetweenThem_AreNotFused()
+    {
+        var first = Road(4_000, (0, [90]))[0];
+        var second = new JunctionNode(
+            20,
+            new(Node.X, Node.Z + 5_000),
+            [.. first.Branches.Select(branch => branch with
+            {
+                SegmentId = branch.SegmentId + 500,
+                End = new(branch.End.X, Node.Z + 5_000 + (Node.Z + 5_000 - branch.End.Z)),
+            })]);
+
+        Assert.Equal(2, Merge([first, second]).Length);
+    }
+
+    // Two parallel 4 m roads 2 m apart cover each other: no pieces, and the reason says why.
+    [Fact]
+    public void Merge_BranchesThatCoverEachOther_GiveOverlapAndNoPieces()
+    {
+        var junction = Assert.Single(Merge(Road(4_000, (0, [90]), (2_000, [90, 270]))));
+
+        Assert.Null(junction.Pieces);
+        Assert.Equal("overlap", junction.Cause?.Reason);
+    }
+
+    // CA-GEO011-4 across a fused junction: the angle is checked at every node.
+    [Fact]
+    public void Merge_NarrowAngleAtTheSecondNode_GivesItsCause()
+    {
+        var junction = Assert.Single(Merge(Road(2_000, (0, [90]), (3_000, [195]))));
+
+        Assert.Equal("junction_angle", junction.Cause?.Reason);
+    }
+
+    // CA-GEO011-3.
+    [Fact]
+    public void Merge_Twice_GivesTheSamePieceIdentifiers()
+    {
+        var nodes = Road(4_000, (0, [90]), (3_000, [270]));
+
+        Assert.Equal(PieceIds(Merge(nodes)), PieceIds(Merge(nodes)));
+    }
+
+    // CA-GEO011-3: provisional identifiers follow the position in the plan and come after every real one, so
+    // that a fused junction keeps the identifier of the node that already exists.
+    [Fact]
+    public void ProvisionalId_FollowsThePositionInThePlan_AfterAnyExistingIdentifier()
+    {
+        var provisional = CompoundJunction.ProvisionalId(0);
+        var nodes = Road(4_000, (0, [90]), (3_000, [270]));
+        nodes[0] = nodes[0] with { Id = provisional };
+
+        Assert.Equal(provisional + 1, CompoundJunction.ProvisionalId(1));
+        Assert.True(provisional > int.MaxValue);
+        Assert.Equal(11L, Assert.Single(Merge(nodes)).Id);
+        Assert.Throws<ArgumentOutOfRangeException>(() => CompoundJunction.ProvisionalId(-1));
+    }
+
+    // Determinism: the order of the nodes and of their branches does not matter.
+    [Fact]
+    public void Merge_DoesNotDependOnTheOrderOfTheInput()
+    {
+        var nodes = Road(4_000, (0, [90]), (2_500, [270]), (5_000, [90]));
+        var shuffled = nodes.Reverse()
+            .Select(node => node with { Branches = [.. node.Branches.Reverse()] })
+            .ToArray();
+
+        Assert.Equal(Describe(Merge(nodes)), Describe(Merge(shuffled)));
+    }
+
+    // Any run of T along a road, at any angle and spacing: a partition round every node, or overlap.
+    [Fact]
+    public void Merge_AnyRunOfTees_PartitionsOrSaysOverlap()
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var random = new Random(11_011);
+        var fused = 0;
+
+        for (var round = 0; round < 600; round++)
+        {
+            var stops = new (int AtMm, double[] Spurs)[random.Next(2, 4)];
+            var atMm = 0;
+            for (var i = 0; i < stops.Length; i++)
+            {
+                var side = random.Next(2) * 180;
+                stops[i] = (atMm, [side + random.Next(45, 136)]);
+                atMm += random.Next(MinNodeSpacingMm, 9_000);
+            }
+
+            var widthMm = widths[random.Next(widths.Length)];
+            var failure = Record.Exception(() =>
+            {
+                foreach (var junction in Merge(Road(widthMm, stops)))
+                {
+                    if (junction.Pieces is not { } pieces)
+                    {
+                        Assert.Equal("overlap", junction.Cause?.Reason);
+                        continue;
+                    }
+
+                    JunctionShapeTests.AssertPartition(pieces);
+                    fused += junction.NodeIds.Length > 1 ? 1 : 0;
+                }
+            });
+
+            Assert.True(failure is null, $"width {widthMm}: {Show(stops)}: {failure?.Message}");
+        }
+
+        Assert.True(fused > 200, $"Only {fused} fused junctions were built.");
+    }
+
+    // CU-07: two nodes closer than the minimum spacing are a cause; at exactly the spacing they are not.
+    [Theory]
+    [InlineData(1_000, true)]
+    [InlineData(1_999, true)]
+    [InlineData(2_000, false)]
+    public void CheckNodeSpacing_CloserThanTheMinimum_GivesThePair(int apartMm, bool tooClose)
+    {
+        var cause = Limits().CheckNodeSpacing(Road(2_000, (0, [90]), (apartMm, [270])));
+
+        Assert.Equal(tooClose ? new JunctionCause("node_spacing", 10, 11) : null, cause);
+    }
+
+    // CA-GEO011-4.
+    [Theory]
+    [InlineData(MaxBranches, false)]
+    [InlineData(MaxBranches + 1, true)]
+    public void CheckBranchCount_OverTheMaximum_GivesCountAndMaximum(int count, bool tooMany)
+    {
+        var cause = Limits().CheckBranchCount(count);
+
+        Assert.Equal(tooMany ? new JunctionCause("junction_branches", count, MaxBranches) : null, cause);
+    }
+
+    internal static JunctionLimits Limits() => new(
+        new(
+            IntegerAngle.FromDegrees(new Ratio(30, 1)),
+            IntegerAngle.FromDegrees(new Ratio(20, 1)),
+            NarrowRoadMaxWidthMm: 3_000,
+            ToleranceMm: 1),
+        MaxBranches,
+        MinNodeSpacingMm);
+
+    private static CompoundJunction[] Merge(JunctionNode[] nodes) =>
+        CompoundJunction.Merge(nodes, Shape, Limits());
+
+    // Nodes 10, 11... eastwards along a main road, segments 1, 2... between them and 100, 101... off it.
+    private static JunctionNode[] Road(int widthMm, params (int AtMm, double[] Spurs)[] stops)
+    {
+        var nodes = new JunctionNode[stops.Length];
+        var spurId = 100;
+        for (var i = 0; i < stops.Length; i++)
+        {
+            var position = new Mm2(Node.X + stops[i].AtMm, Node.Z);
+            var west = i > 0 ? Node.X + stops[i - 1].AtMm : position.X - LengthMm;
+            var east = i < stops.Length - 1 ? Node.X + stops[i + 1].AtMm : position.X + LengthMm;
+            List<JunctionBranch> branches =
+            [
+                new(i + 1, new(west, Node.Z), widthMm),
+                new(i + 2, new(east, Node.Z), widthMm),
+            ];
+            foreach (var bearing in stops[i].Spurs)
+            {
+                var end = At(bearing);
+                branches.Add(new(spurId++, new(end.X + stops[i].AtMm, end.Z), widthMm));
+            }
+
+            nodes[i] = new(10 + i, position, [.. branches]);
+        }
+
+        return nodes;
+    }
+
+    // One platform named after the junction and one strip per outer branch, round every node.
+    private static void AssertOnePlatform(CompoundJunction junction, int strips)
+    {
+        var pieces = Assert.IsType<JunctionPieces>(junction.Pieces);
+        var platform = Assert.Single(
+            pieces.Pieces.ToArray(), piece => piece.Kind == JunctionPieceKind.Platform);
+
+        Assert.Equal(junction.Id, platform.Id);
+        Assert.Equal(strips + 1, pieces.Pieces.Length);
+        JunctionShapeTests.AssertPartition(pieces);
+    }
+
+    private static (long Id, JunctionPieceKind Kind)[] PieceIds(CompoundJunction[] junctions) => junctions
+        .SelectMany(junction => junction.Pieces!.Pieces.ToArray())
+        .Select(piece => (piece.Id, piece.Kind))
+        .ToArray();
+
+    private static string[] Describe(CompoundJunction[] junctions) => junctions
+        .Select(junction => string.Join(
+            "|",
+            junction.Id,
+            junction.BranchCount,
+            junction.Cause,
+            string.Join(";", junction.Pieces!.Vertices.ToArray()),
+            string.Join(
+                ";",
+                junction.Pieces.Pieces.ToArray()
+                    .Select(piece => $"{piece.Id} {piece.Kind} {string.Join(",", piece.Contour.ToArray())}"))))
+        .ToArray();
+
+    private static string Show((int AtMm, double[] Spurs)[] stops) =>
+        string.Join("; ", stops.Select(stop => $"{stop.AtMm} at {string.Join(",", stop.Spurs)}"));
+}

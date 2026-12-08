@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using Xunit;
@@ -12,8 +11,6 @@ namespace TheGrass.Simulation.Tests.Geometry;
 // Story geometria-compartida 010: the junction of one node.
 public class JunctionShapeTests
 {
-    private const int NarrowRoadMaxWidthMm = 3_000;
-
     public static TheoryData<string> CaseNames => new(Names);
 
     // CA-GEO010-1 (I9): simple anticlockwise pieces inside a simple border of the very same area.
@@ -168,7 +165,7 @@ public class JunctionShapeTests
                 branches[i] = Straight(id, random.Next(0, 360), widths[random.Next(widths.Length)], 40_000);
             }
 
-            if (JunctionBuilder.FindNarrowAngle(Node, branches, Limits()) is not null)
+            if (Limits().CheckAngles(Node, branches) is not null)
             {
                 continue;
             }
@@ -273,9 +270,61 @@ public class JunctionShapeTests
         }
     }
 
-    // I1 with curves, which may even cross each other further out: never an exception.
+    // TD-210: a road at an angle inside or outside a tight curve may run back into it further out. Then there
+    // are no pieces and the reason is overlap; when the two surfaces part within 6 m there are always pieces.
     [Fact]
-    public void Build_AnyCurvedJunction_NeverThrows()
+    public void Build_RoadAtAnAngleOnATightCurve_PartitionsOrSaysOverlap()
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var random = new Random(210);
+
+        for (var round = 0; round < 900; round++)
+        {
+            var radiusMm = random.Next(5_500, 10_001);
+            var curveWidthMm = widths[random.Next(widths.Length)];
+            var sideWidthMm = widths[random.Next(widths.Length)];
+            var bearing = random.Next(30, 151) + (random.Next(2) * 180);
+            var lengthMm = random.Next(8_000, 20_000);
+            var branches = OnQuarterCircles(radiusMm, curveWidthMm, Straight(3, bearing, sideWidthMm, lengthMm));
+            var parts = LastTouchMm(radiusMm, (curveWidthMm + sideWidthMm) / 2, bearing, lengthMm) < 6_000;
+
+            var junction = JunctionBuilder.Build(NodeId, Node, branches, Shape, out var reason);
+
+            var failure = Record.Exception(() =>
+            {
+                if (junction is null)
+                {
+                    Assert.False(parts, "The surfaces part early, so the platform fits.");
+                    Assert.Equal("overlap", reason);
+
+                    return;
+                }
+
+                Assert.Null(reason);
+                AssertPartition(junction);
+            });
+
+            Assert.True(
+                failure is null,
+                $"r={radiusMm} curve={curveWidthMm} side={sideWidthMm} at {bearing}, {lengthMm}: {failure?.Message}");
+        }
+    }
+
+    // TD-211.
+    [Theory]
+    [InlineData(0, "junction_angle")]
+    [InlineData(5, "overlap")]
+    public void Build_PlatformThatDoesNotFit_SaysWhy(double second, string expected)
+    {
+        JunctionBranch[] branches = [Straight(1, 0, 2_000), Straight(2, second, 2_000), Straight(3, 180, 2_000)];
+
+        Assert.Null(JunctionBuilder.Build(NodeId, Node, branches, Shape, out var reason));
+        Assert.Equal(expected, reason);
+    }
+
+    // I1 with curves, which may even cross each other further out: never an exception nor overlapping pieces.
+    [Fact]
+    public void Build_AnyCurvedJunction_NeverThrowsNorOverlaps()
     {
         int[] widths = [1_500, 2_000, 3_000, 4_000];
         var random = new Random(812);
@@ -293,7 +342,13 @@ public class JunctionShapeTests
                     random.Next(-length / 5, length / 5));
             }
 
-            var failure = Record.Exception(() => JunctionBuilder.Build(NodeId, Node, branches, Shape));
+            var failure = Record.Exception(() =>
+            {
+                if (JunctionBuilder.Build(NodeId, Node, branches, Shape) is { } junction)
+                {
+                    AssertPartition(junction);
+                }
+            });
 
             Assert.True(failure is null, $"{string.Join("; ", branches)}: {failure}");
         }
@@ -345,19 +400,13 @@ public class JunctionShapeTests
         Assert.Throws<ArgumentException>(() => JunctionBuilder.Build(NodeId, Node, branches, Shape));
     }
 
-    [Fact]
-    public void AngleReason_IsTheOneOfTheGlossary()
-    {
-        Assert.Equal("junction_angle", JunctionBuilder.AngleReason);
-    }
-
     // TD-156: no branch end on the millimetre grid is at exactly the limit, so the limit allows for it.
     [Theory]
     [InlineData(30, 4_000, 2_000)]
     [InlineData(30, 4_000, LengthMm)]
     [InlineData(20, 3_000, 2_000)]
     [InlineData(20, 3_000, LengthMm)]
-    public void FindNarrowAngle_BranchesPlacedAtTheLimit_AreAllowedAtAnyBearing(
+    public void CheckAngles_BranchesPlacedAtTheLimit_AreAllowedAtAnyBearing(
         int degrees, int widthMm, int lengthMm)
     {
         for (var bearing = 0; bearing < 360; bearing++)
@@ -368,7 +417,7 @@ public class JunctionShapeTests
                 Straight(2, bearing + degrees, widthMm, lengthMm),
             ];
 
-            Assert.Null(JunctionBuilder.FindNarrowAngle(Node, branches, Limits()));
+            Assert.Null(Limits().CheckAngles(Node, branches));
         }
     }
 
@@ -378,7 +427,7 @@ public class JunctionShapeTests
     [InlineData(25, 3_001, 2_000)]
     [InlineData(25, 2_000, 3_001)]
     [InlineData(0, 2_000, 2_000)]
-    public void FindNarrowAngle_BelowTheLimit_GivesThePair(double degrees, int firstWidthMm, int secondWidthMm)
+    public void CheckAngles_BelowTheLimit_GivesThePair(double degrees, int firstWidthMm, int secondWidthMm)
     {
         JunctionBranch[] branches =
         [
@@ -387,25 +436,57 @@ public class JunctionShapeTests
             Straight(3, 0, firstWidthMm),
         ];
 
-        Assert.Equal((3L, 7L), JunctionBuilder.FindNarrowAngle(Node, branches, Limits()));
+        Assert.Equal(new JunctionCause("junction_angle", 3, 7), Limits().CheckAngles(Node, branches));
     }
 
     // CU-08: the limits take the tangent of the curve at the node, 0 degrees here, not its chord at 45.
     [Fact]
-    public void FindNarrowAngle_CurvedBranch_IsMeasuredAlongItsTangent()
+    public void CheckAngles_CurvedBranch_IsMeasuredAlongItsTangent()
     {
         var curve = Get("CU-03 radius 10 inside")[0];
 
-        Assert.Null(JunctionBuilder.FindNarrowAngle(Node, [curve, Straight(2, 60, 4_000)], Limits()));
+        Assert.Null(Limits().CheckAngles(Node, [curve, Straight(2, 60, 4_000)]));
         Assert.Equal(
-            (1L, 2L), JunctionBuilder.FindNarrowAngle(Node, [curve, Straight(2, 25, 4_000)], Limits()));
+            new JunctionCause("junction_angle", 1, 2),
+            Limits().CheckAngles(Node, [curve, Straight(2, 25, 4_000)]));
     }
 
-    private static JunctionAngleLimits Limits() => new(
-        IntegerAngle.FromDegrees(new Ratio(30, 1)),
-        IntegerAngle.FromDegrees(new Ratio(20, 1)),
-        NarrowRoadMaxWidthMm,
-        ToleranceMm: 1);
+    private static JunctionLimits Limits() => CompoundJunctionTests.Limits();
+
+    // The road along a circle of the catalogue, a quarter of a turn each way, and one more branch.
+    private static JunctionBranch[] OnQuarterCircles(int radiusMm, int widthMm, JunctionBranch side)
+    {
+        var sagitta = (int)Math.Round(radiusMm * (1 - Math.Cos(Math.PI / 4)));
+
+        return
+        [
+            new(1, new(Node.X + radiusMm, Node.Z - radiusMm), widthMm, -sagitta),
+            new(2, new(Node.X - radiusMm, Node.Z - radiusMm), widthMm, sagitta),
+            side,
+        ];
+    }
+
+    // How far along the straight road its axis is still closer than separationMm to the curved one.
+    private static int LastTouchMm(int radiusMm, int separationMm, int bearing, int lengthMm)
+    {
+        var radians = bearing * Math.PI / 180;
+        var last = 0;
+        for (var along = 0; along <= lengthMm; along += 50)
+        {
+            // North of the node, and mirrored to the eastern quarter whose centre is (0, radius).
+            var east = Math.Abs(along * Math.Cos(radians));
+            var north = (along * Math.Sin(radians)) - radiusMm;
+            var distance = north <= 0
+                ? Math.Abs(Math.Sqrt((east * east) + (north * north)) - radiusMm)
+                : Math.Sqrt(((east - radiusMm) * (east - radiusMm)) + (north * north));
+            if (distance < separationMm)
+            {
+                last = along;
+            }
+        }
+
+        return last;
+    }
 
     private static List<(int From, int To)> Edges(int[] contour) =>
         contour.Select((from, i) => (from, contour[(i + 1) % contour.Length])).ToList();
@@ -425,7 +506,7 @@ public class JunctionShapeTests
             .ToArray();
     }
 
-    private static void AssertPartition(JunctionPieces junction)
+    internal static void AssertPartition(JunctionPieces junction)
     {
         var vertices = junction.Vertices.ToArray();
         var outline = junction.Outline.ToArray().Select(index => vertices[index]).ToArray();
