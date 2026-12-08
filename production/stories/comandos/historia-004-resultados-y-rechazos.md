@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-C004-1: GIVEN un comando aplicado y otro rechazado en el paso k THEN su emisor consulta durante k el resultado de cada uno (con el `ResultValue` que devolvió `Apply` y el motivo del rechazo); en k + 1 `TryGet` devuelve falso.
-- [ ] CA-C004-2: GIVEN rechazos de un comando de sistema y de uno de mod THEN el contador sube en la entrada (tipo, emisor) correspondiente y solo en ella; los rechazos del jugador no cuentan ahí (CA-23h b).
-- [ ] CA-C004-3: GIVEN un dueño falso con un plano empezado WHEN llega el comando de cancelarlo THEN se rechaza con su motivo y el estado no cambia (CA de TR-trazado-005: lo confirmado se revierte con otra orden que se puede rechazar).
-- [ ] Determinismo: resultados y contadores no entran en el estado; con ellos o sin consultarlos la aplicación es la misma.
+- [x] CA-C004-1: GIVEN un comando aplicado y otro rechazado en el paso k THEN su emisor consulta durante k el resultado de cada uno (con el `ResultValue` que devolvió `Apply` y el motivo del rechazo); en k + 1 `TryGet` devuelve falso. — `TryGet_DuringTheStepOfTheCommand_…`, `TryGet_InTheNextStep_…`
+- [x] CA-C004-2: GIVEN rechazos de un comando de sistema y de uno de mod THEN el contador sube en la entrada (tipo, emisor) correspondiente y solo en ella; los rechazos del jugador no cuentan ahí (CA-23h b). — `Rejections_OfASystemCommand_…`, `Rejections_ByTypeAndEmitter_…`, `Rejections_OfAPlayerCommand_…`
+- [x] CA-C004-3: GIVEN un dueño falso con un plano empezado WHEN llega el comando de cancelarlo THEN se rechaza con su motivo y el estado no cambia (CA de TR-trazado-005: lo confirmado se revierte con otra orden que se puede rechazar). — `Cancel_PlanAlreadyStarted_…`, `Cancel_PlanNotStarted_…`
+- [x] Determinismo: resultados y contadores no entran en el estado; con ellos o sin consultarlos la aplicación es la misma. — `Apply_WithOrWithoutReadingOutcomesAndCounters_…`
 
 ## Notas de implementación
 - El motivo es un ID estable declarado por el dueño; el texto lo pone la presentación. Un `CommandOutcome` rechazado lleva `ResultValue` 0.
@@ -48,7 +48,16 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~CommandOutcomeTests"` — 10 con error, 0 superados. Todos con `System.NotImplementedException` en las firmas (`CommandQueue.get_Outcomes()`, `get_Rejections()`).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation 3435, Presentation 491, 0 con error; `dotnet build` con 0 advertencias; `dotnet format --verify-no-changes` sin cambios. `CommandQueueAllocationTests` sigue en 0 asignaciones.
+
+## Desviaciones y decisiones
+- Soak aplazado: no existe SimCli (decisión del usuario).
+- Manifiesto: la historia pasa de 2026-12-03c a 2026-12-07f (indicado por el usuario).
+- CA-23h: cubierta (b), con el contador de diagnóstico como «sumidero de errores». (c1), (c2) y (d) no se cubren: no existen todavía el registro de órdenes (comandos 008), el doble de avisos ni la repetición de una partida.
+- [PREGUNTA: aplicada la recomendada] Los resultados se borran al empezar cada `ApplyPending`. En las rondas de la creación (ADR-0024 D2, todas en el paso 0) solo se ven los de la última ronda: estado-de-la-partida 004 debe mirarlos tras cada ronda.
+- [PREGUNTA: aplicada la recomendada] `RejectionCounters` solo se lee con `Entries()`, ordenado por ID de tipo (ordinal), origen y emisor; acumula toda la ejecución, no se guarda ni se reinicia.
+- [PREGUNTA: aplicada la recomendada] Los resultados de las órdenes del jugador también se pueden consultar durante el paso (los usará comandos 008); solo el contador las excluye.
+- Un comando aplicado lleva `ReasonCode.None` aunque el dueño devuelva otro motivo con `IsValid`.
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-003-cola-y-emisores.md
