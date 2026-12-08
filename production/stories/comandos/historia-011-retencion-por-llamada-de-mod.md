@@ -52,7 +52,15 @@ System.NotImplementedException : The method or operation is not implemented.
    at TheGrass.Simulation.Commands.ModCommandScope.Open(CommandQueue queue, CommandTypeRegistry types, String modId)
 Con error! - Con error: 11, Superado: 0, Omitido: 0, Total: 11 - TheGrass.Simulation.Tests.dll
 ```
-**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 3.436 (Simulation) y 491 (Presentation), 0 fallos; build sin warnings; `dotnet format --verify-no-changes` sin cambios.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 3.437 (Simulation) y 491 (Presentation), 0 fallos; build sin warnings; `dotnet format --verify-no-changes` sin cambios.
+
+El test `Commit_RefusedByAGameThatLacksAHandler_…` se añadió en la revisión, después del `feat`; se comprobó que falla con el orden contrario en `Commit` (esperaba 3, daba 1).
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ModCommandScope.cs, CommandSink.cs, ModCommandScopeTests.cs
+1. La falta de manejador solo salta en `Commit` y deja enviados los comandos anteriores; `Open` además pide el registro aparte, que podría no ser el de la cola. — Consecuencia: con el juego mal cableado, una llamada entra a medias — Propuesta: deuda (disparador: comandos 004 integrada; la cola ofrece comprobar sin encolar y `Open` deja de pedir el registro)
+2. Cada comando retenido es un objeto, y cada llamada crea su lista. — Consecuencia: basura en la fase 4 si los mods emiten mucho; hoy no hay mods — Propuesta: deuda (disparador: anfitrión de mods o bucle-y-hash 025, midiendo)
+3. Fuera de una llamada, el sink de un mod encola directo. — Consecuencia: un mod que guarde su sink y emita fuera de la llamada se salta la retención — Propuesta: deuda (disparador: comandos 015)
 
 ## Desviaciones
 - /soak-test aplazado: no existe SimCli (respuesta dada por el usuario).
