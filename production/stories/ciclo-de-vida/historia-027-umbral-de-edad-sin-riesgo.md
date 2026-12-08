@@ -79,6 +79,13 @@ N/A — implementar contra los criterios de aceptación
 - [PREGUNTA: aplicada la recomendada — `MortalityFreeUntilAgeYears` es el último parámetro del record y es opcional (0 = sin umbral), para no tocar `CreateFounderTests`, `SettlerAgeTests` ni `SettlerTraitsRollerTests`, fuera de los reclamos. La carga siempre lo exige.]
 - [PREGUNTA: aplicada la recomendada — el esquema limita el valor a 0–150 (la definición `age_years` de las tablas) y la regla cruzada de `Content` lo limita a la edad del último punto.]
 
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DeathRisk.cs, LifecycleDefinition.cs, LifecycleBinding.cs, lifecycle.jsonc, lifecycle.schema.json
+1. `LifecycleDefinition.MortalityFreeUntilAgeYears` es opcional (0): quien construya la definición a mano pierde el umbral sin error de compilación — Consecuencia: un test o un llamador futuro simularía muertes antes de los 30; hoy la única construcción de producción es `LifecycleBinding` — Propuesta: deuda (disparador: la próxima historia que toque `CreateFounderTests`, `SettlerAgeTests` o `SettlerTraitsRollerTests`: hacerlo obligatorio).
+2. Tres dobles de `IHealthInputs` parecidos en los tests (`DeathRiskTests`, `DailyDeathRollTests`, `LifecycleDefinitionTests`) — Consecuencia: ninguna en el juego — Propuesta: descartar.
+
+Corregido durante la revisión: el comentario de `MortalityStartsWithinTheTable` daba un motivo falso (commit aparte).
+
 ## Dependencias
 - Depende de: 001, 003, 008, 010 (Hechas)
 - Desbloquea: 026 (CA-100); 028 va detrás para no tocar a la vez `DailyDeathRollTests.cs`
