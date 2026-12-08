@@ -1,7 +1,7 @@
 # Historia 004: Resultados, rechazos y contador de diagnóstico
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -54,9 +54,10 @@ N/A — implementar contra los criterios de aceptación
 - Soak aplazado: no existe SimCli (decisión del usuario).
 - Manifiesto: la historia pasa de 2026-12-03c a 2026-12-07f (indicado por el usuario).
 - CA-23h: cubierta (b), con el contador de diagnóstico como «sumidero de errores». (c1), (c2) y (d) no se cubren: no existen todavía el registro de órdenes (comandos 008), el doble de avisos ni la repetición de una partida.
-- [PREGUNTA: aplicada la recomendada] Los resultados se borran al empezar cada `ApplyPending`. En las rondas de la creación (ADR-0024 D2, todas en el paso 0) solo se ven los de la última ronda: estado-de-la-partida 004 debe mirarlos tras cada ronda.
-- [PREGUNTA: aplicada la recomendada] `RejectionCounters` solo se lee con `Entries()`, ordenado por ID de tipo (ordinal), origen y emisor; acumula toda la ejecución, no se guarda ni se reinicia.
-- [PREGUNTA: aplicada la recomendada] Los resultados de las órdenes del jugador también se pueden consultar durante el paso (los usará comandos 008); solo el contador las excluye.
+- Decidido (2026-12-08): los resultados se borran al empezar cada `ApplyPending`. En las rondas de la creación (ADR-0024 D2, todas en el paso 0) solo se ven los de la última ronda: estado-de-la-partida 004 debe mirarlos tras cada ronda.
+- Decidido (2026-12-08): `RejectionCounters` solo se lee con `Entries()`, ordenado por ID de tipo (ordinal), origen y emisor; acumula toda la ejecución, no se guarda ni se reinicia.
+- Decidido (2026-12-08): los resultados de las órdenes del jugador también se pueden consultar durante el paso (los usará comandos 008); solo el contador las excluye.
+- Cambio en `CommandQueue.cs`, que luego tocan las historias 005, 007 y 009: propiedades `Outcomes` y `Rejections`, borrado de los resultados al empezar `ApplyPending`, método `Report`, y `Channel.Apply` devuelve el resultado.
 - Un comando aplicado lleva `ReasonCode.None` aunque el dueño devuelva otro motivo con `IsValid`.
 
 ## Revisión de código
@@ -70,7 +71,16 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Ar
 - Desbloquea: historias 008 y 012 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: soak aplazado porque no existe SimCli (decisión del usuario); de CA-23h solo queda cubierta la parte (b) · **Evidencias**: `tests/Simulation.Tests/Commands/CommandOutcomeTests.cs`; Simulation 3435 y Presentation 491 en verde, build sin warnings y formato sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (autorrevisión; sugerencias en TD-184, TD-185 y TD-181) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Los resultados se borran al empezar cada `ApplyPending`; en la creación de la partida solo se ven los de la última ronda (`CommandQueue.cs`) · se queda, 2026-12-08
+- Los contadores solo se leen con `Entries()` en orden estable, acumulan toda la ejecución y no se guardan (`RejectionCounters.cs`) · se queda, 2026-12-08
+- Los resultados de las órdenes del jugador se pueden consultar durante el paso; solo el contador las excluye (`CommandQueue.cs`, `RejectionCounters.cs`) · se queda, 2026-12-08
