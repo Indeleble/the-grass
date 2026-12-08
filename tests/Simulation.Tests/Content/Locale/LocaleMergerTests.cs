@@ -101,6 +101,18 @@ public sealed class LocaleMergerTests : IDisposable
         Assert.Equal(expected, string.Join('|', StackOf(set, "en", "ui.a")));
     }
 
+    // Presentation falls back to the entry of the game when it discards the language metadata of a mod (CA-T024-1).
+    [Fact]
+    public void Merge_AModRedefinesLanguageMetadata_TheEntryOfTheGameStaysBelowWithItsOrigin()
+    {
+        var game = Layer(Game, "game", LanguageFile("es"));
+        var mod = Layer(ModA, "a", Ui("es", "language.name", "mod name"));
+
+        var entries = LocaleMerger.Merge([game, mod]).Languages["es"].Where(entry => entry.Key == "language.name");
+
+        Assert.Equal([(Game, "es"), (ModA, "mod name")], entries.Select(entry => (entry.Origin, entry.Text)));
+    }
+
     [Fact]
     public void Merge_TheSameLayersTwice_GivesTheSameEntriesInTheSameOrder()
     {

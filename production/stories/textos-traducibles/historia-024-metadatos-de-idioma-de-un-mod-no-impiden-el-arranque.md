@@ -1,11 +1,11 @@
 # Historia 024: Los metadatos de idioma erróneos de un mod no impiden el arranque (TD-216, cierra TD-200)
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/textos-traducibles-024-metadatos-de-idioma-de-un-mod
+> **Rama**: sesion/dev-textos-024
 > **Versión del manifiesto**: 2026-12-07f
 > **Última actualización**: 2026-12-08
 
@@ -54,6 +54,11 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Presentation.Tests/Text/` y `tests/Simulation.Tests/Content/Locale/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~CaT024|FullyQualifiedName~TheEntryOfTheGameStaysBelow"` — Presentation: 16 fallan, 3 pasan; Simulation: 1 pasa.
+- CA-T024-1: `AModThatRemovesTheGendersOfABaseLanguage…` → `Assert.False() Expected: False, Actual: True` (el arranque queda bloqueado).
+- CA-T024-2: `AModWithAnInvalidSeparator…` → `ArgumentException: Language 'es' is not installed` (el idioma base entero desaparece).
+- CA-T024-2: `AWrongFallbackOfAMod…` → `Expected: "en", Actual: null` (se pierde el respaldo del juego base).
+- Pasan desde el principio, como guardas de lo que no debe cambiar: CA-T024-3, 4, 5 y el test del mergedor (la entrada del juego base queda debajo de la del mod).
 **Verde final** (lo rellena /dev-story):
 **Soak**: no aplica (no cambia la simulación).
 
