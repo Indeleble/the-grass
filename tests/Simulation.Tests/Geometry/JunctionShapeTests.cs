@@ -150,6 +150,41 @@ public class JunctionShapeTests
         }
     }
 
+    // Any junction within the limits of the specification: up to five branches, 30 degrees or more apart
+    // (20 between narrow roads), of any width from 1.5 to 4 m.
+    [Fact]
+    public void Build_AnyJunctionWithinTheLimits_Partitions()
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var random = new Random(20_261_208);
+        var built = 0;
+
+        while (built < 500)
+        {
+            var branches = new JunctionBranch[random.Next(2, 6)];
+            for (var i = 0; i < branches.Length; i++)
+            {
+                var id = random.Next(1, 1_000) * 10 + i;
+                branches[i] = Straight(id, random.Next(0, 360), widths[random.Next(widths.Length)], 40_000);
+            }
+
+            if (JunctionBuilder.FindNarrowAngle(Node, branches, Limits()) is not null)
+            {
+                continue;
+            }
+
+            built++;
+            try
+            {
+                AssertPartition(Build(branches));
+            }
+            catch (Exception failure)
+            {
+                Assert.Fail($"{string.Join("; ", branches)}: {failure.Message}");
+            }
+        }
+    }
+
     // I1: never an exception nor a degenerate shape.
     [Theory]
     [InlineData(0, 90, 2_000)]
