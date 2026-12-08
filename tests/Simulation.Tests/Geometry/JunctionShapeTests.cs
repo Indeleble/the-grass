@@ -257,7 +257,7 @@ public class JunctionShapeTests
     [InlineData(50_000, 4_000, 4_000)]
     public void Build_ObliqueRoadOnAGentleCurve_Partitions(int radiusMm, int curveWidthMm, int sideWidthMm)
     {
-        var turn = 7_000.0 / radiusMm;
+        var turn = 10_000.0 / radiusMm;
         var sagitta = (int)Math.Round(radiusMm * (1 - Math.Cos(turn / 2)));
         var east = (int)Math.Round(radiusMm * Math.Sin(turn));
         var north = (int)Math.Round(radiusMm * (1 - Math.Cos(turn)));
@@ -268,7 +268,7 @@ public class JunctionShapeTests
             [
                 new(1, new(Node.X + east, Node.Z - north), curveWidthMm, -sagitta),
                 new(2, new(Node.X - east, Node.Z - north), curveWidthMm, sagitta),
-                Straight(3, bearing, sideWidthMm, 7_000),
+                Straight(3, bearing, sideWidthMm, 10_000),
             ]));
         }
     }
