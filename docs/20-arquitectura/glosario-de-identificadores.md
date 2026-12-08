@@ -92,6 +92,10 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | trazo libre / redondeo de esquina / quiebro / tramo recto de un ajuste / biarco | `free stroke` / `fillet` / `kink` / `leg` / `biarc` |
 | entrada o salida de existencias (de un recurso) | `stock flow` (`StockFlowId`, `StockFlowOwners`) |
 | comando de fundador / comando de morir | `lifecycle.create_founder` / `lifecycle.die` |
+| sorteo diario de muerte / proceso diario del ciclo de vida | `lifecycle.death` (propósito de azar) / `lifecycle.daily` |
+| motivo común de rechazo «el resultado ha cambiado» | `RejectionReasons.ResultChanged` (`ReasonCode` negativo; los de cada dueño, positivos) |
+| número de comandos en cola del buzón del jugador | `QueuedCount` (`PlayerCommandInbox`) |
+| distancia mínima de fusión de uniones por ancho / datos de uniones de caminos | `min_junction_distance_by_width` / `road_junctions` (`data/logistics/roads/junctions.jsonc`) |
 | causas de muerte (riesgo, sed, hambre, calor) | `risk`, `water_deprivation`, `food_deprivation`, `heat_deprivation` |
 | huella de un plano (confirmación) / evaluación de un plano / parte / motivo | `PlanFingerprint` / `PlanEvaluation` / `PlanPart` / `PlanReason` (la «huella» de celdas ocupadas es otra cosa: `footprint`) |
 
