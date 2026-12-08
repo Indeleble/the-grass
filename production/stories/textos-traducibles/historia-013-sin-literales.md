@@ -1,7 +1,7 @@
 # Historia 013: Sin literales en escenas ni en código
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Presentación (pruebas de arquitectura)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -34,11 +34,15 @@
 - [PREGUNTA: aplicada la recomendada] El análisis del código es textual (expresiones sobre el archivo) y no añade Roslyn ni otra dependencia al proyecto de tests; si resulta frágil, una historia posterior propondrá un analizador de Roslyn.
 - Las claves de `en` salen del lector real de PO (historia 001).
 - Los `.tscn` se leen como texto: propiedades `clave = "valor"` en secciones `[node …]`.
-- [PREGUNTA: aplicada la recomendada — el árbol real ya incumple el criterio de claves en 6 sitios. Se aceptan uno a uno en `NoLiteralsInCodeTests.Accepted` (archivo y expresión), y `EveryAcceptedCreation_StillExists` falla si una entrada sobra: `value` en `TextKey.cs` y `key` en `TextCatalogue.cs` (claves que vienen de los PO), y `ui.calendar.date`, `date_time`, `time` y `year` en `WorldDateFormatter.cs` (sin texto en `data/locale`). No se ha tocado `data/` ni `src/`. Quien escriba esos textos quita sus entradas.]
-- [PREGUNTA: aplicada la recomendada — «carpeta de depuración» es cualquier carpeta llamada `Debug`; la marca es el comentario exacto `// text-literal-ok: debug` en la línea donde empieza la asignación o la creación.]
-- [PREGUNTA: aplicada la recomendada — «constante conocida» es una `const string` del mismo archivo cuyo valor es clave de `en`.]
-- [PREGUNTA: aplicada la recomendada — a una propiedad de texto no se le asigna ningún literal, ni siquiera una clave válida; se admite `""`. `nameof` cuenta como literal.]
-- [PREGUNTA: aplicada la recomendada — en las escenas también se revisan los elementos de menú (`popup/item_0/text`).]
+- Decidido (2026-12-08): el árbol real ya incumple el criterio de claves en 6 sitios. Se aceptan uno a uno en `NoLiteralsInCodeTests.Accepted` (archivo y expresión), y `EveryAcceptedCreation_StillExists` falla si una entrada sobra: `value` en `TextKey.cs` y `key` en `TextCatalogue.cs` (usos internos legítimos: claves que vienen de los PO), y `ui.calendar.date`, `date_time`, `time` y `year` en `WorldDateFormatter.cs` (sin texto en `en`). No se ha tocado `data/` ni `src/`.
+- Decidido (2026-12-08): valen las claves del código (`ui.calendar.date`, `date_time`, `time`, `year`).
+- Decidido (2026-12-08): «carpeta de depuración» es cualquier carpeta llamada `Debug`; la marca es el comentario exacto `// text-literal-ok: debug` en la línea donde empieza la asignación o la creación.
+- Decidido (2026-12-08): «constante conocida» es una `const string` del mismo archivo cuyo valor es clave de `en`.
+- Decidido (2026-12-08): a una propiedad de texto no se le asigna ningún literal, ni siquiera una clave válida; se admite `""`. `nameof` cuenta como literal.
+- Decidido (2026-12-08): en las escenas también se revisan los textos de los menús (`popup/item_0/text`).
+
+## Criterio aplazado
+- **CA-23 (código), parte de `ui.calendar.*`.** Historia dueña: una historia futura, **aún sin crear**, que escriba los textos `ui.calendar.date`, `date_time`, `time` y `year` en `data/locale/en` y `es` y quite sus 4 entradas de `NoLiteralsInCodeTests.Accepted` (el test falla si quedan y ya no hacen falta). Las otras 2 aceptaciones (`TextKey.cs`, `TextCatalogue.cs`) se quedan.
 
 ## Fuera de alcance
 - Análisis de `Simulation` y `ModApi` (ya los cubre el test de arquitectura de ADR-0011; esta historia no los toca).
@@ -68,10 +72,10 @@ N/A — implementar contra los criterios de aceptación. Fronteras: `text = ""` 
 - Desbloquea: 018, 020
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica: no toca la simulación.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica: solo tests.)
+- [x] /revisar-codigo aprobado.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los 4 de `tests/Presentation.Tests/Architecture/` (revisión hecha por la misma sesión, sin subagente)
@@ -80,3 +84,12 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los 4 de 
 3. Las dos aceptaciones permanentes valen para cualquier `value` de `TextKey.cs` y cualquier `key` de `TextCatalogue.cs` — Consecuencia: otra clave construida en esos archivos con ese nombre de variable no se detecta — Propuesta: descartar
 4. Las excepciones de depuración solo se ven con `--logger "console;verbosity=detailed"` — Consecuencia: nadie las revisa en una ejecución normal; hoy no hay ninguna — Propuesta: deuda (disparador: primera marca `text-literal-ok`)
 5. `SourceLiteralScanner.cs` pasa de 300 líneas contando la clase anidada `MaskedSource` — Consecuencia: ninguna — Propuesta: descartar (separarla añade un archivo fuera de la historia)
+
+Decidido (2026-12-08): 1, 2 y 4 a deuda (TD-197, TD-198, TD-199); 3 y 5 descartadas.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 4 de 5 (aplazado: CA-23 código, parcial; ver «Criterio aplazado») · **Desviaciones**: las 6 aceptaciones de la lista cerrada; ningún archivo fuera de `## Archivos` · **Evidencias**: tras traer `main`, `dotnet test TheGrass.sln` → 550 (Presentation) y 3479 (Simulation) en verde; build sin warnings; format limpio; soak no aplica
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las seis decisiones marcadas «Decidido (2026-12-08)» en «Notas de implementación» · se quedan, 2026-12-08

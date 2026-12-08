@@ -1,5 +1,5 @@
 # Épica: Textos traducibles (idioma y textos)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (13 hechas, 7 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 22 (14 hechas, 6 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada; `pruebas.md`: CA-01 a CA-34) · **Módulo**: textos (`TheGrass.Content` · `TheGrass.Presentation` · `TheGrass.Game`)
 
 ## Visión general
@@ -53,7 +53,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 010 | [Pseudoidioma](../stories/textos-traducibles/historia-010-pseudoidioma.md) | Lógica | Hecha | 0027 |
 | 011 | [`language.po` de `en` y `es` y margen de crecimiento](../stories/textos-traducibles/historia-011-language-po-y-margen-de-crecimiento.md) | Datos | Hecha | 0027, 0007 |
 | 012 | [Cobertura de `es`, ortografía y claves sin orientación](../stories/textos-traducibles/historia-012-cobertura-y-estilo-de-textos.md) | Datos | Hecha | 0027 |
-| 013 | [Sin literales en escenas ni en código](../stories/textos-traducibles/historia-013-sin-literales.md) | Lógica | Lista | 0027 |
+| 013 | [Sin literales en escenas ni en código](../stories/textos-traducibles/historia-013-sin-literales.md) | Lógica | Hecha | 0027 |
 | 014 | [Elección de idioma: defecto, guardado ausente y Restablecer](../stories/textos-traducibles/historia-014-eleccion-de-idioma.md) | Lógica | Hecha | 0027 |
 | 015 | [Cambio de idioma sin tocar la simulación](../stories/textos-traducibles/historia-015-cambio-de-idioma-sin-tocar-la-simulacion.md) | Integración | Lista | 0027, 0022 |
 | 016 | [Advertencias de textos por mod y recorrido con mods](../stories/textos-traducibles/historia-016-advertencias-de-textos-por-mod.md) | Integración | Lista | 0027, 0021 |
@@ -88,7 +88,8 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 ## Bloqueos
 - **021 y 022 (UI):** dependen de la pantalla del ux-designer (`pantallas.md` de `partida/opciones-y-mods`, en curso), de la épica de opciones y mods (archivo de ajustes del jugador y gestor de mods), que aún no existe. La lógica que necesitan está en 014 y 016, que no esperan.
 - **CA-29 y la fila «Sexo» del panel** (CA-16, parte de captura): pertenecen a las épicas de avisos y del panel del colono; esta épica deja los mecanismos (015, 008).
-- **Decisiones aplicadas con `[PREGUNTA]`** (sin usuario delante; el informe de la sesión las lista): ver las historias 003, 004, 005, 008, 009, 011, 013, 017, 018, 019 y 020.
+- **Decisiones aplicadas con `[PREGUNTA]`** (sin usuario delante; el informe de la sesión las lista): ver las historias 003, 004, 005, 008, 009, 011, 013 (solo queda la del análisis textual), 017, 018, 019 y 020.
+- **CA-23 (código) parcial (013):** falta una historia, aún sin crear, que escriba `ui.calendar.date`, `date_time`, `time` y `year` en `data/locale/en` y `es` y quite sus 4 aceptaciones de `NoLiteralsInCodeTests.Accepted`. La épica no se cierra sin ella.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done
