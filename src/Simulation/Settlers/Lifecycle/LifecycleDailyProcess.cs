@@ -50,7 +50,7 @@ public sealed class LifecycleDailyProcess(
             var settler = settlers.Get(new SettlerId(value));
             if (settler.State == LifecycleState.Alive && Dies(settler, day))
             {
-                commands.Emit(new DieCommand(settler.Id, DeathCauses.Risk));
+                commands.Emit(new DieCommand(settler.Id, DeathCauses.NaturalCauses));
                 drawn.Add(settler.Id);
             }
         }
