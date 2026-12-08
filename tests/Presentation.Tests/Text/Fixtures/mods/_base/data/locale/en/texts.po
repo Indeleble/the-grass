@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "resources.firewood.name"
+msgstr "Firewood"
+
+msgid "alerts.stock.empty"
+msgstr "{resource} exhausted"
+
+msgid "ui.stock.count"
+msgstr "{count, plural, one {{count, number} piece} other {{count, number} pieces}}"
+
+msgid "ui.menu.play.button"
+msgstr "Play"

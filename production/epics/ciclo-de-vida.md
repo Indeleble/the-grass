@@ -55,9 +55,9 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 004 | [Ficha del colono, tabla y hash](../stories/ciclo-de-vida/historia-004-ficha-del-colono-y-tabla.md) | Lógica | Hecha | 0006, 0002 |
 | 005 | [Sexo, orientación y nombre por clave](../stories/ciclo-de-vida/historia-005-sexo-orientacion-y-nombre.md) | Lógica | Hecha | 0005 |
 | 006 | [Edad, etapas y capacidad laboral](../stories/ciclo-de-vida/historia-006-edad-etapas-y-capacidad-laboral.md) | Lógica | Hecha | 0004 |
-| 007 | [Fundadores](../stories/ciclo-de-vida/historia-007-fundadores.md) | Integración | Lista | 0003, 0005 |
+| 007 | [Fundadores](../stories/ciclo-de-vida/historia-007-fundadores.md) | Integración | Hecha | 0003, 0005 |
 | 008 | [Riesgo anual y probabilidad diaria](../stories/ciclo-de-vida/historia-008-riesgo-anual-y-probabilidad-diaria.md) | Lógica | Hecha | 0004 |
-| 009 | [Comando `die` y su aplicación](../stories/ciclo-de-vida/historia-009-comando-morir.md) | Integración | Lista | 0003, 0006 |
+| 009 | [Comando `die` y su aplicación](../stories/ciclo-de-vida/historia-009-comando-morir.md) | Integración | Hecha | 0003, 0006 |
 | 010 | [Sorteo diario de muerte](../stories/ciclo-de-vida/historia-010-sorteo-diario-de-muerte.md) | Lógica | Lista | 0005, 0002 |
 | 011 | [Muerte desde mods y comandos prohibidos](../stories/ciclo-de-vida/historia-011-morir-y-comandos-de-mods.md) | Integración | Lista | 0021, 0003 |
 | 012 | [Compatibilidad y candidatos](../stories/ciclo-de-vida/historia-012-compatibilidad-y-candidatos.md) | Lógica | Lista | 0005 |

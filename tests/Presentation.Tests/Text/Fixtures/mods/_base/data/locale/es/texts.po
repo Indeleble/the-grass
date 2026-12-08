@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "resources.firewood.name"
+msgstr "Leña"
+
+msgid "resources.firewood.name.gender"
+msgstr "feminine"
+
+msgid "alerts.stock.empty"
+msgstr "{resource} {resource_gender, select, feminine {agotada} other {agotado}}"
+
+msgid "ui.stock.count"
+msgstr "{count, plural, one {{count, number} pieza} other {{count, number} piezas}}"
+
+msgid "ui.menu.play.button"
+msgstr "Jugar"
