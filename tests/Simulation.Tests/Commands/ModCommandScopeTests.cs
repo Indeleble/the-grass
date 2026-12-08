@@ -141,6 +141,21 @@ public class ModCommandScopeTests
     }
 
     [Fact]
+    public void Commit_RefusedByAGameThatLacksAHandler_DoesNotReuseTheNumbersAlreadySent()
+    {
+        var game = new FakeGame();
+        var sink = game.Sink(ModA);
+
+        Assert.Throws<InvalidOperationException>(() => game.Call(ModA, open =>
+        {
+            open.Emit(new Note(1));
+            open.Emit(new Orphan(2));
+        }));
+
+        Assert.Equal(3L, sink.Emit(new Note(3)).Sequence);
+    }
+
+    [Fact]
     public void Commit_OnACallAlreadyClosed_Throws()
     {
         var game = new FakeGame();
@@ -220,6 +235,9 @@ public class ModCommandScopeTests
 
     private readonly record struct SystemOnly(int Value) : ICommand<FakeOwner>;
 
+    // Registered but with no handler: a game wired wrongly.
+    private readonly record struct Orphan(int Value) : ICommand<FakeOwner>;
+
     private sealed class FakeGame : ICommandHandler<Note>, ICommandHandler<SystemOnly>
     {
         private readonly CommandTypeRegistry _types = new();
@@ -228,6 +246,7 @@ public class ModCommandScopeTests
         {
             Declare<Note>("journal.note", CommandOrigin.Mod);
             Declare<SystemOnly>("journal.system_only", CommandOrigin.System);
+            Declare<Orphan>("journal.orphan", CommandOrigin.Mod);
             _types.Close();
 
             Emitters = new EmitterTable([], [ModB, ModA]);
