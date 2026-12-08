@@ -1,7 +1,7 @@
 # Historia 016: Advertencias de textos por mod y recorrido con mods
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [x] CA-08: GIVEN dos mods que definen el mismo idioma WHEN se cargan THEN se funden por clave y gana el último en el orden de carga (recorrido completo `Content` → catálogo); invertir el orden invierte el ganador; una entrada `#, fuzzy` o vacía del último no sustituye a nada.
 - [x] CA-09 (diagnóstico): GIVEN un mod que cambia el nombre de un recurso sin repetir su género WHEN se carga THEN el texto de las frases usa el género anterior y el informe del mod contiene una advertencia «género heredado» con la clave y el archivo.
-- [ ] CA-10: GIVEN un mod con una entrada de significado incorrecto (plural sin `other`, o un parámetro que el juego no entrega) WHEN se carga THEN esa entrada se descarta, se usa el texto anterior y el informe del mod la lista con archivo, línea y clave; un archivo mal formado marca el mod entero con error y el juego base queda intacto.
+- [ ] **(APLAZADO a la historia de corrección, TD-135)** CA-10: GIVEN un mod con una entrada de significado incorrecto (plural sin `other`, o un parámetro que el juego no entrega) WHEN se carga THEN esa entrada se descarta, se usa el texto anterior y el informe del mod la lista con archivo, línea y clave; un archivo mal formado marca el mod entero con error y el juego base queda intacto.
 - [x] CA-33: GIVEN un mod que declara un idioma cuyo respaldo cierra un ciclo con otro WHEN arranca THEN ese mod se marca con error, su aportación al respaldo se ignora y los idiomas del juego base siguen disponibles en el selector; el motivo sale en el informe.
 - [x] Informe por mod: GIVEN varios mods WHEN se pide el informe THEN `ModTextReport` agrupa por mod advertencias (`Warning`) y errores (`Error`) en orden de carga, sin duplicados, con mensajes en inglés fijo (no se traducen, CA-25) y un resumen de «fallos de textos: N» para el gestor de mods; un mod sin fallos no aparece.
 - [x] Contenido de un mod sin nombre en `en`: GIVEN un contenido de un mod con `name` solo en `es` WHEN se carga THEN no bloquea el mod; se ve `⟦clave⟧` y queda en el informe como advertencia (D8).
@@ -57,9 +57,9 @@ N/A — implementar contra los criterios de aceptación. Fronteras: tres mods co
 **Cobertura**: CA-08, CA-09, CA-33 y contenido sin `en` en `ModTextEndToEndTests`; informe por mod y tipo de valor en `ModTextReportTests`. **CA-10 queda sin marcar**: descarte, informe y archivo mal formado están cubiertos; «se usa el texto anterior» no se cumple (`Ca10_ADiscardedEntry_ShowsTheEarlierText`, omitido; sin `Skip` falla: esperado «1 pieza», obtenido «1 piece»).
 
 ## Decisiones propias y desviaciones
-- [PREGUNTA: TD-135. Recomendada **B**: `LocaleMerger` conserva las entradas sustituidas y la validación y el catálogo caen a la anterior (es lo que piden el caso límite 7 y CA-10). **No aplicada**: toca `src/Content/Locale/`, `EntryValidator` y `TextCatalogue`, fuera de los reclamos. Alternativa A: dejar el respaldo por idioma (ADR-0027 D9 dice «se usa el respaldo») y corregir la especificación y CA-10; con A, una entrada `en` rota por un mod se ve como `⟦clave⟧`.]
-- [PREGUNTA: aplicada la recomendada. El resumen «fallos de textos: N» es el número `ModTextSection.FailureCount` (errores + advertencias); la frase la compone la 022 con claves de `data/locale/`.]
-- [PREGUNTA: aplicada la recomendada. Un origen que no esté en el orden de carga se informa al final en vez de perderse; un diagnóstico sin origen (los de ejecución del catálogo) no entra en el informe.]
+- Decidido (2026-12-08): TD-135 y el bug de arranque (TD-200), opción **B**. `LocaleMerger` conservará las entradas sustituidas y `EntryValidator` usará como referencia el inglés del juego base, no el ya fundido con los mods. Toca `src/Content/Locale/`, `EntryValidator` y `TextCatalogue`: va en una historia de corrección nueva, en sesión aparte, que crea la sesión principal.
+- Decidido (2026-12-08): el resumen «fallos de textos: N» es solo el número `ModTextSection.FailureCount` (errores + advertencias); la frase la compone la 022 con claves de `data/locale/`.
+- Decidido (2026-12-08): un mod que no esté en el orden de carga se informa al final en vez de perderse; un diagnóstico sin origen (los de ejecución del catálogo) no entra en el informe.
 - Presentation no ve `Content`: el informe recibe los avisos de `Content` como `ModTextIssue`; el mapeo desde `LocaleNotice` está hoy solo en el test.
 - Bug encontrado, no arreglado (fuera de reclamos): un mod que reescribe en `en` una frase sin uno de sus huecos hace que la entrada `es` **del juego base** dé `UnknownParameter` y bloquee el arranque (`AModRewritingAnEnglishPhraseWithoutASlot_DoesNotBlockTheBaseGame`, omitido).
 - Versión del manifiesto actualizada de 2026-12-06c a 2026-12-07f.
@@ -74,12 +74,27 @@ Sugerencias:
 2. `ModTextIssue.Kind` es texto y junta dos enumerados — Consecuencia: la 022 elegiría la línea comparando cadenas y un renombrado no daría error — Propuesta: deuda (disparador: textos-traducibles 022).
 3. `FailureCount` cuenta dos fallos del mismo tipo y clave con distinto detalle; `pantallas.md` §2 (borrador) los muestra una vez — Consecuencia: el número puede superar las líneas visibles — Propuesta: deuda (disparador: textos-traducibles 022).
 
+Resolución (2026-12-08, decisión del usuario): los obligatorios A (TD-200) y B (TD-135) pasan a la historia de corrección; el veredicto de la revisión no cambia. Sugerencias 1, 2 y 3 anotadas como TD-201, TD-202 y TD-203.
+
 ## Dependencias
 - Depende de: `historia-002-fusion-por-capas-y-descubrimiento.md`, `historia-005-validador-de-entradas.md`, `historia-008-concordancia-contenido-colonos-grupos.md`
 - Desbloquea: 017, 022
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No aplica: no la toca.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica: sin parte visible.)
+- [ ] /revisar-codigo aprobado. (CHANGES REQUIRED; obligatorios aplazados por decisión del usuario.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Veredicto de /story-done**: BLOCKED, cerrada igualmente por decisión del usuario aceptando las desviaciones · **Criterios**: 6 de 7 (aplazado: CA-10, «se usa el texto anterior», TD-135, a la historia de corrección)
+**Desviaciones**: CA-10 aplazado; /revisar-codigo CHANGES REQUIRED con sus dos obligatorios fuera de los archivos de la historia (TD-135 y TD-200).
+**Tests omitidos** (se quedan así hasta la historia de corrección, en `tests/Presentation.Tests/Text/ModTextEndToEndTests.cs`):
+- `Ca10_ADiscardedEntry_ShowsTheEarlierText` → TD-135
+- `AModRewritingAnEnglishPhraseWithoutASlot_DoesNotBlockTheBaseGame` → TD-200
+**Evidencias** (tras `git merge main`): build sin warnings; `dotnet test TheGrass.sln` → Simulation 3479 pasan, Presentation 571 pasan y 2 omitidos; `dotnet format --verify-no-changes` limpio; `test(…)` (858dcfed) antes que `feat(…)` (9b5e7ccf).
+**Revisión**: /revisar-codigo CHANGES REQUIRED · **Captura revisada por**: N/A · **Soak**: N/A
+
+## Decisiones fuera del diseño
+- «Fallos de textos: N» es solo el número (`ModTextSection.FailureCount`) (`src/Presentation/Text/ModTextReport.cs`) · se queda, 2026-12-08
+- Un mod fuera del orden de carga se informa al final; los diagnósticos sin origen no entran en el informe (`src/Presentation/Text/ModTextReportBuilder.cs`) · se queda, 2026-12-08
