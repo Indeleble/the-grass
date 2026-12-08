@@ -1,5 +1,5 @@
 # Épica: Comandos
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (3 hechas, 12 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (4 hechas, 11 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (órdenes y repetición) y requisitos de comando de las especificaciones aprobadas · **Módulo**: comandos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -45,7 +45,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | 007 | [Buzón del jugador](../stories/comandos/historia-007-buzon-del-jugador.md) · M | Lógica | Lista | 0003 |
 | 008 | [Registro de órdenes y repetición](../stories/comandos/historia-008-registro-de-ordenes.md) · M | Lógica | Lista | 0003 |
 | 009 | [Instante y viaje encadenado](../stories/comandos/historia-009-instante-y-viaje-encadenado.md) · S | Lógica | Lista | 0003, 0002 |
-| 010 | [Dueños de entradas y salidas de recursos](../stories/comandos/historia-010-registro-de-duenos-de-recursos.md) · S | Lógica | Lista | 0003, 0007 |
+| 010 | [Dueños de entradas y salidas de recursos](../stories/comandos/historia-010-registro-de-duenos-de-recursos.md) · S | Lógica | Hecha | 0003, 0007 |
 | 011 | [Retención por llamada de mod](../stories/comandos/historia-011-retencion-por-llamada-de-mod.md) · S | Lógica | Lista | 0003 |
 | 012 | [Huella de confirmación](../stories/comandos/historia-012-huella-de-confirmacion.md) · S | Lógica | Lista | 0003, 0002 |
 | 013 | [Códecs y la cola en el hash](../stories/comandos/historia-013-codecs-y-hash-de-la-cola.md) · M | Lógica | Lista | 0003, 0002 |

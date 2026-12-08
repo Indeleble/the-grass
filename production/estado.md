@@ -4,11 +4,11 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 
 ## Dónde estamos
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
-- **Historias:** 121 hechas de 255 (comandos 002 y 003; bucle-y-hash 028; geometría-compartida 002, 003, 004, 005, 006, 009, 016 y 017; ciclo-de-vida 001 a 006 y 008; entidades 007, 011 y 012; textos-traducibles 001 a 012 y 014; guardado 009; mediciones 031 y 016) (nuevas épicas: ciclo-de-vida con 26 y textos-traducibles con 22; guardado-y-carga 009 hecha). Tabla por épica: `production/epics/indice.md`.
-- **Código en `main`:** `dotnet test TheGrass.sln` en verde, 3368 tests de Simulation y 491 de Presentation (2026-12-08). Las tres listas de nombres (ciclo-de-vida 002) están revisadas y aceptadas.
+- **Historias:** 122 hechas de 255 (comandos 002, 003 y 010; bucle-y-hash 028; geometría-compartida 002, 003, 004, 005, 006, 009, 016 y 017; ciclo-de-vida 001 a 006 y 008; entidades 007, 011 y 012; textos-traducibles 001 a 012 y 014; guardado 009; mediciones 031 y 016) (nuevas épicas: ciclo-de-vida con 26 y textos-traducibles con 22; guardado-y-carga 009 hecha). Tabla por épica: `production/epics/indice.md`.
+- **Código en `main`:** `dotnet test TheGrass.sln` en verde, 3397 tests de Simulation y 491 de Presentation (2026-12-08). Las tres listas de nombres (ciclo-de-vida 002) están revisadas y aceptadas.
 - **ADR aprobados:** 28 (0001 a 0028); ninguno en borrador. 0014, 0015, 0017, 0018, 0019 y 0028 aprobados el 2026-12-07, sin pasar `/architecture-review`; sus preguntas abiertas llevan disparador. Lista: `docs/40-decisiones/README.md`.
 - **Manifiesto de control:** versión 2026-12-07f (`docs/20-arquitectura/manifiesto-de-control.md`).
-- **Deuda técnica:** `production/informes/deuda-tecnica.md` (177 entradas, 60 abiertas; cada una con su historia o su disparador).
+- **Deuda técnica:** `production/informes/deuda-tecnica.md` (181 entradas, 64 abiertas; cada una con su historia o su disparador).
 - **Última push a `origin`:** 9dbb79b. Lo posterior no está subido.
 
 ## En curso
