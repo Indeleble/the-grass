@@ -24,9 +24,9 @@
 - Límite: 12 fundadores; sin impacto de rendimiento.
 
 ## Criterios de aceptación
-- [ ] CA-02: GIVEN un fundador de 30 años WHEN se crea THEN su `contador_nacimiento` es −10.957,5 días naturales (± 1e-9), no tiene padres ni pareja, está Vivo, su sexo y su orientación salen de las tiradas por clave `lifecycle.sex` y `lifecycle.orientation`, y su nombre, de la lista que le toca.
-- [ ] GIVEN 12 fundadores creados WHEN se crean en cualquier orden de llamada THEN cada uno recibe ids consecutivos por el orden del comando y la misma ficha (caso 22: ninguno emparejado ni gestando).
-- [ ] Un fundador con edad negativa se rechaza con `ArgumentOutOfRangeException`; el comando rechazado hace fallar la creación entera (ADR-0024).
+- [x] CA-02: GIVEN un fundador de 30 años WHEN se crea THEN su `contador_nacimiento` es −10.957,5 días naturales (± 1e-9), no tiene padres ni pareja, está Vivo, su sexo y su orientación salen de las tiradas por clave `lifecycle.sex` y `lifecycle.orientation`, y su nombre, de la lista que le toca. — `CreateFounder_AgedThirty_…`, `…_IsAliveWithoutParentsOrPartner`, `…_TraitsComeFromTheRollsKeyedByTheNewId`
+- [x] GIVEN 12 fundadores creados WHEN se crean en cualquier orden de llamada THEN cada uno recibe ids consecutivos por el orden del comando y la misma ficha (caso 22: ninguno emparejado ni gestando). — `…_TwelveSentInAnyCallOrder_GivesTheSameSheetsByCommandOrder`
+- [x] Un fundador con edad negativa se rechaza con `ArgumentOutOfRangeException`; el comando rechazado hace fallar la creación entera (ADR-0024). — `…_NegativeAge_CannotEvenBeBuilt` (la excepción; el fallo de la creación entera lo prueba el orquestador, estado-de-la-partida 008)
 
 ## Notas de implementación
 - El orquestador de creación (ADR-0024, épica estado-de-la-partida 008) llama a este comando; esta historia solo ofrece el comando y su manejador.
@@ -49,7 +49,21 @@ N/A — implementar contra los criterios de aceptación
 - 10 con `System.NotImplementedException` (`CreateFounderCommand.Declaration` o `CreateFounderHandler`).
 - `CreateFounder_NegativeAge_CannotEvenBeBuilt`: `Assert.Throws() Failure: No exception was thrown / Expected: typeof(System.ArgumentOutOfRangeException)`.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → Simulation 3436 y Presentation 491 pasan, 0 fallan; `dotnet build` sin warnings; `dotnet format --verify-no-changes` limpio.
+
+## Desviaciones
+- Soak aplazado: no existe SimCli (respuesta del usuario).
+- Dependencias comandos 004 (resultados y rechazos) y 005 (atomicidad) siguen `Lista`. El comando y el manejador no las necesitan, pero hoy `CommandQueue` descarta el valor devuelto por `Apply` y los rechazos: el orquestador no podrá leer el id del fundador hasta comandos 004.
+- TD-130 sin resolver: esta historia no arranca la población. Quien monte el arranque debe sumar `LifecycleRollPurposes.TextIds` al registro de propósitos y registrar `CreateFounderCommand.Declaration` y `CreateFounderHandler`.
+- Los innatos de atributos (regla 24) no son de esta historia.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada `lifecycle.create_founder`, como `lifecycle.die` y `lifecycle.sex`, en vez del ejemplo `settlers.create_founder` de las reglas de la historia.] (`CreateFounderCommand.cs`)
+- [PREGUNTA: aplicada la recomendada de rechazar la edad negativa al construir el comando (`ArgumentOutOfRangeException`), no en `Validate`.] (`CreateFounderCommand.cs`)
+- [PREGUNTA: aplicada la recomendada de que solo el origen Sistema pueda enviarlo; los mods no.] (`CreateFounderCommand.cs`)
+- La edad es un `Ratio` en años y admite fracciones; no hay máximo (lo decide inicio y fin).
+- El id del nuevo colono se calcula como `Count + 1` antes de abrir la ficha, porque las tiradas van por id y `SettlerTable` no expone el siguiente.
+- El año natural medio se obtiene de `SettlerAge.YearsAt`, sin repetir la constante.
 
 ## Dependencias
 - Depende de: 004, 005, 006; `production/stories/comandos/` (001 a 005)
