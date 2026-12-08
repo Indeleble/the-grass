@@ -28,6 +28,7 @@
 - [ ] CA-C013-2: GIVEN una cola con comandos pendientes de jugador, sistema y mod y órdenes selladas THEN `WriteState` escribe contadores y comandos en orden de clave; dos ejecuciones dan el mismo hash, y cambiar una secuencia o un campo lo cambia.
 - [ ] CA-C013-3 (parseo): ID de tipo desconocido, versión mayor que la registrada, datos truncados o número de elementos negativo → `InvalidDataException` que nombra el tipo cuando se conoce; una versión anterior soportada se lee; el comando `default` de cada tipo hace ida y vuelta salvo que su forma lo prohíba. (confirmado por el usuario, 2026-12-05: excepciones)
 - [ ] CA-C013-4: el registro de órdenes (paso, secuencia, comando, resultado) hace ida y vuelta.
+- [ ] CA-C013-5 (TD-158, añadido 2026-12-07): GIVEN comandos y contadores pendientes de un mod WHEN se escribe la cola THEN el emisor se escribe con su ID de texto, no con el índice de `EmitterTable`; cargar con un mod más o menos no cambia de dueño ningún comando ni contador (ADR-0003, nota del 2026-12-07).
 
 ## Notas de implementación
 - El ID de texto del tipo se escribe, nunca el entero de carga; las referencias a contenido, según ADR-0006 P4 y ADR-0012 D1.
