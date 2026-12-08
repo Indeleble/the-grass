@@ -1,7 +1,7 @@
 # Historia 028: Causa `natural_causes`
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -66,7 +66,17 @@ Sin cambios obligatorios ni sugerencias.
 - Desbloquea: 029
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia nada visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 («Cierra así») · **Criterios**: 3 de 3 (aplazados: ninguno) · **Desviaciones**: soak aplazado, no existe SimCli · **Evidencias**: `DailyDeathRollTests` y `DieHandlerTests`; tras `git merge main` (sin cambios), build sin warnings, format OK y tres pasadas de `dotnet test TheGrass.sln` con 3854 de Simulation y 598 de Presentation en verde; `0dc92973` (test) antes que `2a288d68` (feat)
+**Revisión**: /revisar-codigo APPROVED, sin sugerencias; es autorrevisión de la misma sesión que implementó, sin contexto limpio · **Captura revisada por**: N/A
+**Deuda nueva**: ninguna
+
+## Decisiones fuera del diseño
+- El caso de causa desconocida `"Risk"` pasa a `"Natural_causes"` (`DieHandlerTests.cs`) · se queda, 2026-12-08
+- Se añade `"risk"` como causa rechazada (`DieHandlerTests.cs`) · se queda, 2026-12-08
+- CA-96 comprueba también la causa (`DailyDeathRollTests.cs`) · se queda, 2026-12-08
