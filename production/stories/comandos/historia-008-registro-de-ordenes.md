@@ -1,7 +1,7 @@
 # Historia 008: Registro de órdenes y repetición
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -54,11 +54,11 @@ N/A — implementar contra los criterios de aceptación
 
 ## Desviaciones y decisiones
 - Soak aplazado: no existe SimCli (decisión del usuario).
-- CA-23h: (c1) cubierta (el registro no contiene comandos de sistema, aplicados ni rechazados). (d) solo con el estado de los dobles: el hash del estado es de bucle-y-hash 022. (c2) es de la épica de avisos.
+- CA-23h: (c1) cubierta (el registro no contiene comandos de sistema, aplicados ni rechazados). (d) solo con el estado de los dobles: el hash del estado es de bucle-y-hash 022. (c2) sigue sin historia dueña: necesita la épica de avisos (TD-181).
 - TD-158: el registro no guarda emisor (el jugador es único) ni tique; guarda `CommandKey.Sequence`.
 - Orden descartada con su viaje: queda registrada como rechazada (`RejectionReasons.TripDiscarded`). Hoy ninguna orden del jugador lleva instante.
-- [PREGUNTA: aplicada la recomendada] El registro se ordena por (paso, secuencia), es decir, como se dieron las órdenes, y no como se aplicaron. Solo difieren si en un paso hay órdenes de etapas (o instantes) distintas. Así la repetición devuelve las mismas secuencias y se cumple «la secuencia crece».
-- [PREGUNTA: aplicada la recomendada] `OrderLogReplay.FeedStep` lanza `InvalidOperationException` si quedó sin entregar una orden de un paso anterior.
+- Decidido (2026-12-08): el registro se ordena por (paso, secuencia), es decir, como se dieron las órdenes, y no como se aplicaron. Solo difieren si en un paso hay órdenes de etapas (o instantes) distintas. Así la repetición devuelve las mismas secuencias y se cumple «la secuencia crece».
+- Decidido (2026-12-08): `OrderLogReplay.FeedStep` lanza `InvalidOperationException` si quedó sin entregar una orden de un paso anterior (se saltó un paso que tenía órdenes).
 - El registro no guarda el ID de texto del tipo de comando: la 013 lo saca de `CommandTypeRegistry` por el tipo.
 
 ## Dependencias
@@ -66,10 +66,10 @@ N/A — implementar contra los criterios de aceptación
 - Desbloquea: historia 013 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible)
+- [x] /revisar-codigo aprobado.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: OrderLog.cs, OrderLogReplay.cs, CommandQueue.cs, OrderLogTests.cs (revisión en la misma sesión, sin especialistas)
@@ -77,3 +77,11 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: OrderLog.
 2. La repetición no comprueba que el resultado y la secuencia obtenidos sean los registrados — Consecuencia: una repetición desde otro estado inicial diverge sin avisar — Propuesta: deuda (disparador: bucle-y-hash 022, que compara el hash)
 3. Nada impide que la presentación entregue órdenes durante una repetición — Consecuencia: se mezclan con las del registro y desplazan sus secuencias — Propuesta: deuda (disparador: la historia que conecte la repetición al bucle)
 4. `LoggedOrder<TCommand>` compara por referencia los `ImmutableArray` del comando — Consecuencia: un registro leído de disco no sería «igual» al original aunque lo sea — Propuesta: deuda (disparador: comandos 013: comparar la ida y vuelta por los bytes del códec)
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 · **Desviaciones**: soak aplazado (no existe SimCli); implementada dentro de una cadena, con las historias anteriores sin cerrar en ese momento (aceptada por el usuario); CA-23h (d) solo compara el estado de los dobles (el hash queda para bucle-y-hash 022) y (c2) sigue sin dueña · **Evidencias**: `OrderLogTests` (12 casos); `dotnet build` sin warnings, `dotnet format --verify-no-changes` sin cambios y `dotnet test TheGrass.sln` con 3911 de Simulation y 605 de Presentation en verde
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión, sin contexto limpio); sugerencias 1 a 4 anotadas como TD-257 a TD-260 · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- El registro se ordena por (paso, secuencia), como se dieron las órdenes y no como se aplicaron (`OrderLog.Add`) · se queda, 2026-12-08
+- La repetición lanza `InvalidOperationException` si se salta un paso que tenía órdenes (`OrderLogReplay.FeedStep`) · se queda, 2026-12-08
