@@ -139,3 +139,4 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-08 19:01,deuda-224,sonnet,43,22,89617,624953,13029,0.5513,288,0
 2026-12-08 19:01,deuda-235,sonnet,51,30,82764,894161,14533,0.5659,304,0
 2026-12-08 19:23,admin-muerte,sonnet,69,44,133759,1819087,23939,0.9564,163,0
+2026-12-08 19:36,admin-propaga-muerte,sonnet,121,34,201288,2089609,37561,1.3898,220,0
