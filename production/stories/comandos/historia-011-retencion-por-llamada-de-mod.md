@@ -1,7 +1,7 @@
 # Historia 011: Los comandos de una llamada a un mod se retienen hasta que termina bien
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -64,11 +64,13 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ModComman
 
 ## Desviaciones
 - /soak-test aplazado: no existe SimCli (respuesta dada por el usuario).
+- Proceso: el duodécimo test (un envío rechazado no reutiliza secuencias) se añadió en la revisión, después de la implementación; se comprobó que falla si se invierte el orden dentro de `Commit`.
+- Suite en rojo al cerrar (2026-12-08, tras traer `main`): 3.446 de 3.447 en Simulation. Falla `StepScratchTests.ResetRentSearchAndRefresh_OnceSized_DoNotAllocate` (TD-189), ajeno a esta historia: también falla sin sus 12 tests y pasa si se ejecuta solo. [PREGUNTA: aplicada la recomendada: se cierra la historia y el test se trata aparte, antes de integrar]
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] API: `ModCommandScope.Open(queue, types, modId)` + `Commit()`; descartar es `Dispose()` sin `Commit()` (así una excepción dentro de `using` descarta sola).
-- [PREGUNTA: aplicada la recomendada] Mientras la llamada está abierta, el sink del mod retiene; fuera de una llamada sigue encolando directo, como en la 003. Que un mod no pueda emitir fuera de una llamada queda para el anfitrión y la 015.
-- [PREGUNTA: aplicada la recomendada] No se toca `CommandQueue.cs` (reclamado por la 004). Consecuencia: la forma se comprueba al emitir (por eso `Open` recibe el registro), pero la falta de manejador solo salta en `Commit`, y puede dejar la llamada a medias. Solo ocurre con el juego mal cableado.
+- Decidido (2026-12-08): API: `ModCommandScope.Open(queue, types, modId)` + `Commit()`; descartar es `Dispose()` sin `Commit()` (así una excepción dentro de `using` descarta sola).
+- Decidido (2026-12-08): Mientras la llamada está abierta, el sink del mod retiene; fuera de una llamada sigue encolando directo, como en la 003. Que un mod no pueda emitir fuera de una llamada queda para el anfitrión y la 015.
+- Decidido (2026-12-08): No se toca `CommandQueue.cs` (reclamado por la 004). Consecuencia: la forma se comprueba al emitir (por eso `Open` recibe el registro), pero la falta de manejador solo salta en `Commit`, y puede dejar la llamada a medias. Solo ocurre con el juego mal cableado.
 - `Commit` en una llamada ya terminada → `InvalidOperationException`; `Dispose` repetido o tardío no hace nada.
 
 ## Dependencias
@@ -76,7 +78,16 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ModComman
 - Desbloquea: historia 015 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (build e historial, sí; un test ajeno en rojo, TD-189)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia nada visible)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 · **Desviaciones**: soak aplazado, un test añadido tras la implementación y un test ajeno en rojo (ver «Desviaciones») · **Evidencias**: `ModCommandScopeTests` (12 tests, en verde); build sin warnings y `dotnet format --verify-no-changes` sin cambios; 491 tests de Presentation en verde
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (deuda TD-186 a TD-188) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- API `ModCommandScope.Open(queue, types, modId)` y `Commit()`; descartar es salir del `using` sin `Commit()` (`ModCommandScope.cs`) · se queda, 2026-12-08
+- Fuera de una llamada, el sink del mod encola directo (`CommandSink.cs`) · se queda, 2026-12-08
+- No se tocó `CommandQueue.cs`, reclamado entonces por la 004 · se queda, 2026-12-08
