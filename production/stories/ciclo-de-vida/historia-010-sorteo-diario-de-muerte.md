@@ -1,7 +1,7 @@
 # Historia 010: Sorteo diario de muerte
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -52,15 +52,15 @@ N/A — implementar contra los criterios de aceptación
 `dotnet test TheGrass.sln` — Simulation 3697 y Presentation 598 en verde, 0 fallos, 0 omitidos. Build con 0 advertencias; `dotnet format --verify-no-changes` sin cambios. Commits: test `99f2ec33` → feat `f7ba1c16` (sin refactor).
 
 ## Desviaciones
-- [PREGUNTA: aplicada la recomendada, seguir asumiendo el riesgo] `bucle-y-hash` 006 y 009 siguen `Lista` (005 `Hecha`; 008 y 009 de ciclo de vida, `Hecha`). No hay contexto de paso: `LifecycleDailyProcess.Run(completedSteps, sink)` deriva él la fecha y los días naturales con `ClosingDay`, y todavía no lo llama ningún bucle. Al llegar 006/009 hay que conectarlo.
+- Decidido (2026-12-08): se sigue sin `bucle-y-hash` 006 y 009, que siguen `Lista` (005 `Hecha`; 008 y 009 de ciclo de vida, `Hecha`); los criterios se prueban sin el bucle. No hay contexto de paso: `LifecycleDailyProcess.Run(completedSteps, sink)` deriva él la fecha y los días naturales con `ClosingDay`, y todavía no lo llama ningún bucle. Al llegar 006/009 hay que conectarlo.
 - Soak aplazado: no existe SimCli (decisión del usuario).
 - CA-18: el aviso agrupado es de la historia 022 y no se prueba aquí.
 - CA-12: se prueba sobre la tirada (`DailyDeathRoll`), porque el proceso no recibe una lista que invertir: recorre la tabla por id.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] Clave de la tirada: A = id del colono, B = número del día de juego **desde 1**, C = 0 (`DailyDeathRoll.PurposeId`). Queda congelada en cuanto haya guardados.
-- [PREGUNTA: aplicada la recomendada] La edad del sorteo es la del final del día que se cierra (`ClosingDay.Counter`).
-- [PREGUNTA: aplicada la recomendada] Propósito `lifecycle.death` declarado en `DailyDeathRoll`, no en `LifecycleRollPurposes.TextIds` (fuera de los reclamos).
+- Decidido (2026-12-08, confirmado expresamente por el usuario): clave de la tirada: A = id del colono, B = número del día de juego **desde 1**, C = 0 (`DailyDeathRoll.PurposeId`). No se podrá cambiar cuando haya guardados.
+- Decidido (2026-12-08): la edad del sorteo es la del final del día que se cierra (`ClosingDay.Counter`).
+- Decidido (2026-12-08): el propósito `lifecycle.death` se declara en `DailyDeathRoll`, no en `LifecycleRollPurposes.TextIds`, porque ese archivo estaba fuera de los reclamos (TD-130).
 - `lifecycle.daily` declara solo «después de `attributes.daily`», como la lista dorada; «antes de necesidades» lo declara `needs.daily`.
 - `Run` devuelve los sorteados para morir, en orden de id, para 013, 015 y 016 (C17).
 
@@ -76,7 +76,16 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DailyDeat
 - Desbloquea: 013, 015, 016, 025
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Aplazado: no existe SimCli (desviación).
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: nada visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 (el aviso agrupado de CA-18 queda para la historia 022) · **Desviaciones**: soak aplazado (no existe SimCli); implementada con `bucle-y-hash` 006 y 009 sin `Hecha`, así que ningún bucle llama todavía a `LifecycleDailyProcess` (aceptada por el usuario) · **Evidencias**: `DailyDeathRollTests`; tras fusionar `main`, build con 0 advertencias, `dotnet format --verify-no-changes` sin cambios y tres pasadas de `dotnet test TheGrass.sln` con 3719 de Simulation y 598 de Presentation en verde, sin omitidos
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sugerencias en TD-232, TD-233, TD-130 y TD-234) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Clave de la tirada: id del colono y día de juego desde 1 (`DailyDeathRoll`) · se queda, 2026-12-08
+- La edad del sorteo es la del final del día (`ClosingDay.Counter`) · se queda, 2026-12-08
+- `lifecycle.death` declarado en `DailyDeathRoll` · se queda, 2026-12-08
