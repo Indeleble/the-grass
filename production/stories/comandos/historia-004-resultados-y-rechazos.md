@@ -59,6 +59,12 @@ N/A — implementar contra los criterios de aceptación
 - [PREGUNTA: aplicada la recomendada] Los resultados de las órdenes del jugador también se pueden consultar durante el paso (los usará comandos 008); solo el contador las excluye.
 - Un comando aplicado lleva `ReasonCode.None` aunque el dueño devuelva otro motivo con `IsValid`.
 
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `CommandOutcomes.cs`, `RejectionCounters.cs`, `CommandQueue.cs`, `CommandOutcomeTests.cs`
+1. `RejectionCount` nombra al emisor por su índice y `EmitterTable` no permite volver al ID de texto — Consecuencia: SimCli no podrá decir qué sistema o mod acumula los rechazos — Propuesta: deuda (disparador: bucle-y-hash 012)
+2. `CommandQueueAllocationTests` solo mide comandos aplicados, no rechazados — Consecuencia: una asignación por rechazo pasaría sin verse — Propuesta: deuda (disparador: la próxima historia que reclame ese test)
+3. CA-23h (c1), (c2) y (d) siguen sin cubrir — Consecuencia: TD-181 podría darse por cerrada con solo (b) — Propuesta: deuda (disparador: (c1) comandos 008; (c2) épica de avisos; (d) bucle-y-hash, repetición de partida)
+
 ## Dependencias
 - Depende de: production/stories/comandos/historia-003-cola-y-emisores.md
 - Desbloquea: historias 008 y 012 de esta épica
