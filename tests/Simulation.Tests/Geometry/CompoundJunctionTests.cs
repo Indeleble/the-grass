@@ -186,7 +186,8 @@ public class CompoundJunctionTests
             var widthMm = widths[random.Next(widths.Length)];
             var failure = Record.Exception(() =>
             {
-                foreach (var junction in Merge(Road(widthMm, stops)))
+                var nodes = Road(widthMm, stops);
+                foreach (var junction in Merge(nodes))
                 {
                     if (junction.Pieces is not { } pieces)
                     {
@@ -195,6 +196,7 @@ public class CompoundJunctionTests
                     }
 
                     JunctionShapeTests.AssertPartition(pieces);
+                    AssertCoversItsNodes(junction, nodes);
                     fused += junction.NodeIds.Length > 1 ? 1 : 0;
                 }
             });
@@ -203,6 +205,36 @@ public class CompoundJunctionTests
         }
 
         Assert.True(fused > 200, $"Only {fused} fused junctions were built.");
+    }
+
+    // I1 with two nodes joined by a straight or curved road in any direction, and any other branches: never
+    // an exception, overlapping pieces or a node left out of its platform.
+    [Fact]
+    public void Merge_AnyTwoNodes_NeverThrowsNorOverlaps()
+    {
+        var random = new Random(1_111);
+
+        for (var round = 0; round < 1_500; round++)
+        {
+            var nodes = RandomPair(random);
+            var failure = Record.Exception(() =>
+            {
+                foreach (var junction in Merge(nodes))
+                {
+                    if (junction.Pieces is { } pieces)
+                    {
+                        JunctionShapeTests.AssertPartition(pieces);
+                        AssertCoversItsNodes(junction, nodes);
+                    }
+                    else
+                    {
+                        Assert.NotNull(junction.Cause);
+                    }
+                }
+            });
+
+            Assert.True(failure is null, $"round {round}: {failure}");
+        }
     }
 
     // CU-07: two nodes closer than the minimum spacing are a cause; at exactly the spacing they are not.
@@ -267,7 +299,59 @@ public class CompoundJunctionTests
         return nodes;
     }
 
-    // One platform named after the junction and one strip per outer branch, round every node.
+    private static JunctionNode[] RandomPair(Random random)
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var apart = random.Next(MinNodeSpacingMm, 9_000);
+        var other = At(random.Next(0, 360), apart);
+        var sagitta = random.Next(2) * random.Next(-apart / 6, apart / 6);
+        var shared = widths[random.Next(widths.Length)];
+        var nodes = new JunctionNode[2];
+        for (var n = 0; n < nodes.Length; n++)
+        {
+            var from = n == 0 ? Node : other;
+            var to = n == 0 ? other : Node;
+            List<JunctionBranch> branches = [new(1, to, shared, n == 0 ? sagitta : -sagitta)];
+            var extra = random.Next(2, 4);
+            for (var i = 0; i < extra; i++)
+            {
+                var end = At(random.Next(0, 360), random.Next(6_000, 30_000));
+                var moved = new Mm2(end.X + from.X - Node.X, end.Z + from.Z - Node.Z);
+                branches.Add(new((10 * (n + 1)) + i, moved, widths[random.Next(widths.Length)]));
+            }
+
+            nodes[n] = new(10 + n, from, [.. branches]);
+        }
+
+        return nodes;
+    }
+
+    // A node is inside when a ray eastwards from it crosses the outline an odd number of times.
+    private static void AssertCoversItsNodes(CompoundJunction junction, JunctionNode[] nodes)
+    {
+        if (junction.NodeIds.Length < 2)
+        {
+            return;
+        }
+
+        var pieces = junction.Pieces!;
+        var outline = pieces.Outline.ToArray().Select(index => pieces.Vertices[index]).ToArray();
+        foreach (var node in nodes.Where(node => junction.NodeIds.Contains(node.Id)))
+        {
+            var point = node.Position;
+            var crossings = outline.Where((a, i) =>
+            {
+                var b = outline[(i + 1) % outline.Length];
+
+                return (a.Z > point.Z) != (b.Z > point.Z)
+                    && a.X + ((double)(b.X - a.X) * (point.Z - a.Z) / (b.Z - a.Z)) > point.X;
+            }).Count();
+
+            Assert.True(crossings % 2 == 1, $"The platform leaves node {node.Id} out.");
+        }
+    }
+
+    // One platform named after the junction and one strip per outer branch.
     private static void AssertOnePlatform(CompoundJunction junction, int strips)
     {
         var pieces = Assert.IsType<JunctionPieces>(junction.Pieces);
