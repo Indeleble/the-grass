@@ -39,6 +39,8 @@
 - data/locale/en/lifecycle.po
 - data/locale/es/lifecycle.po
 - tests/Presentation.Tests/Text/LocaleCoverageTests.cs
+- tests/Presentation.Tests/Text/LocaleStyleTests.cs
+- production/stories/textos-traducibles/historia-012-cobertura-y-estilo-de-textos.md (excepción en la decisión 4)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -49,28 +51,27 @@ N/A — implementar contra los criterios de aceptación
 - `Ca67_EveryCauseOfDeathOfTheGame_HasAText`: `'reasons.lifecycle.natural_causes' is missing in 'en'` (y así las 4 causas en `en` y `es`).
 - `Ca67_ACauseOfDeath_HasItsTextInEnglishAndSpanish` (4 casos): `Assert.Single() Failure: The collection did not contain any matching items`.
 
-**Verde final** (lo rellena /dev-story): **NO HAY VERDE (INCOMPLETE).** `dotnet test TheGrass.sln`: Simulation 3854/3854; Presentation 602/603. `dotnet format --verify-no-changes` OK. Falla `LocaleStyleTests.Style_TheBaseTextsKeepTheirForm`: `'reasons.lifecycle.<causa>' is a sentence without a final full stop` (las 4 causas en `en` y `es`).
+**Fallo inicial de la excepción de estilo** (commit `54f9fd99`): `dotnet test tests/Presentation.Tests/Presentation.Tests.csproj --filter "FullyQualifiedName~LocaleStyleTests.Style_"` — 2 fallan, 18 pasan:
+- `Style_ARightFormOrOneThatFormCannotDecide_IsAccepted("reasons.lifecycle.water_deprivation", "Thirst")`: `is a sentence without a final full stop`.
+- `Style_TheBaseTextsKeepTheirForm`: lo mismo para las 4 causas en `en` y `es`.
 
-## Bloqueo
-La comprobación de estilo (textos 012, decisión 4 del 2026-12-07) exige punto final en todo `reasons.*`; esta historia fija «Thirst», «Sed», etc. sin punto y la clave `reasons.lifecycle.<causa>`. La especificación de idioma y textos (línea 49) solo pide punto «en frases completas de avisos y motivos», y estos textos no son frases. El arreglo toca `tests/Presentation.Tests/Text/LocaleStyleTests.cs`, que esta sesión no tiene reclamado.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`, tres pasadas — Simulation 3854/3854 y Presentation 605/605 en las tres. `dotnet build` sin warnings y `dotnet format --verify-no-changes` OK. Soak: no aplica.
 
-[PREGUNTA: sin aplicar] ¿Cómo se resuelve?
-- (a) **Recomendada:** en `LocaleStyle.IsSentence`, no tratar `reasons.lifecycle.*` como frase, y añadir ese caso a `Style_ARightFormOrOneThatFormCannotDecide_IsAccepted`. Los textos no cambian. Límite: una frase completa futura bajo ese prefijo no se comprobaría.
-- (b) Poner punto a los 8 textos: cambia los valores decididos y el criterio 1.
-- (c) Otra forma de clave: revierte la decidida (022 y 023 la citan).
+## Desbloqueo
+Decidido (2026-12-08, usuario): opción (a). Los textos no cambian; `LocaleStyle.IsSentence` no trata `reasons.lifecycle.*` como frase (la especificación `idioma-y-textos` solo pide punto final en frases completas).
 
 ## Revisión de código
-Fecha: 2026-12-08 · Veredicto: CHANGES REQUIRED · Archivos: `data/locale/{en,es}/lifecycle.po`, `LocaleCoverageTests.cs`
-1. Obligatorio: la suite está en rojo por `Style_TheBaseTextsKeepTheirForm` (ver «Bloqueo») — Consecuencia: integrar la rama dejaría `main` en rojo — Propuesta: arreglar antes de integrar, opción (a).
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `data/locale/{en,es}/lifecycle.po`, `LocaleCoverageTests.cs`, `LocaleStyleTests.cs`
+1. La excepción cubre todo el prefijo `reasons.lifecycle.*`: una frase completa futura bajo él no se comprueba — Consecuencia: el jugador podría ver un motivo de ciclo de vida sin punto final sin que falle ningún test — Propuesta: deuda (disparador: primera clave `reasons.lifecycle.*` que no sea el nombre de una causa de muerte).
 
-Sin más sugerencias. La duplicación de la lista de idiomas vista al revisar ya se corrigió (commit `refactor`).
+El CHANGES REQUIRED anterior (suite en rojo) queda resuelto. Sin cambios obligatorios.
 
 ## Dependencias
 - Depende de: 028 (la dependencia de la 023 se retiró el 2026-12-08, decisión del usuario)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
