@@ -1,5 +1,5 @@
 # Épica: Registro de contenido y validación de `data/`
-> **Capa**: Base · **Estado**: Lista · **Historias**: 31 (22 hechas; 9 listas: 5 del MVP y 4 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
+> **Capa**: Base · **Estado**: Lista · **Historias**: 38 (33 hechas; 5 listas: 2 del MVP y 3 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 3
 > **Especificación**: transversal; requisitos de la descripción (D17), `CLAUDE.md` y las secciones «Pendiente de arquitectura» de las especificaciones aprobadas · **Módulo**: registro de contenido (`TheGrass.Simulation` y `TheGrass.Content`)
 
 ## Visión general
@@ -48,7 +48,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 013 | [Carga en Godot y en el juego exportado](../stories/registro-de-contenido/historia-013-carga-en-godot-y-exportado.md) · M | Integración | Lista | 0007 |
 | 014 | [Manifiesto, orden y huella de mods](../stories/registro-de-contenido/historia-014-manifiesto-orden-y-huella-de-mods.md) · L · vertical slice | Integración | Lista | 0021, 0007 |
 | 015 | [Inspección y contexto de carga; `ModApi` 1.0.0](../stories/registro-de-contenido/historia-015-inspeccion-y-contexto-de-carga.md) · L · vertical slice | Integración | Lista | 0021 |
-| 016 | [`anadir_a` y `quitar_de`](../stories/registro-de-contenido/historia-016-anadir-a-y-quitar-de.md) · S · vertical slice | Lógica | Lista | 0021, 0007 |
+| 016 | [`add_to` y `remove_from`](../stories/registro-de-contenido/historia-016-anadir-a-y-quitar-de.md) · S · vertical slice | Lógica | Hecha | 0021, 0007 |
 | 017 | [`.pck` de mods](../stories/registro-de-contenido/historia-017-pck-de-mods.md) · L · vertical slice | Integración | Lista | 0021 |
 | 018 | [Errores en las migraciones](../stories/registro-de-contenido/historia-018-errores-en-las-migraciones.md) · S · deuda, antes de la 011 | Lógica | Hecha | 0007 |
 | 019 | [Huecos en las comprobaciones de esquemas](../stories/registro-de-contenido/historia-019-comprobaciones-de-esquemas.md) · M · deuda, antes de bucle-y-hash 004 | Lógica | Hecha | 0007 |

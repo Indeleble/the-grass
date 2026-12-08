@@ -1,7 +1,7 @@
 # Historia 016: Operaciones `add_to` y `remove_from` sobre listas
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso — vertical slice (ADR-0021 D12)
+> **Estado**: Hecha — vertical slice (ADR-0021 D12)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -37,10 +37,10 @@ Tests (`ListLayerOperationTests`): CA-1 `TryCompose_AddTo_*`; CA-2 `TryCompose_R
 - Sintaxis fijada: el cambio es un objeto con el `id` de la entrada y, bajo el nombre de cada lista, los valores que se añaden o se quitan: `{ "id": "firewood", "tags": ["b", "c"] }`. Una lista dentro de un objeto se escribe anidada, como en `patch`. Cómo declara el archivo de un mod la operación y la tabla sigue sin decidir: no existe aún el lector de archivos de mod.
 
 ## Decisiones propias
-1. `[PREGUNTA: aplicada la recomendada — misma forma que `patch` (id + listas, con objetos anidados). Alternativa: una ruta de campo y su lista de valores por cambio ({ "id", "field": "use.seasons", "values": [...] })]`
-2. `[PREGUNTA: aplicada la recomendada — add_to sobre una lista que la entrada no tiene la crea (el esquema juzga el resultado), para que dos mods puedan añadir a una lista opcional sin pisarse. Alternativa: error, y crearla con patch]`
-3. `[PREGUNTA: aplicada la recomendada — remove_from sobre una lista que la entrada no tiene es error, como un ID ausente; así se ven las erratas en el nombre del campo. Alternativa: ignorarlo]`
-4. `[PREGUNTA: aplicada la recomendada — los números se comparan por valor (1 y 1.0 son el mismo); un texto nunca es igual a un número ni a un booleano. Alternativa: comparar como están escritos]`
+1. Decidido (2026-12-08): la sintaxis es la misma que la de `patch` (`id` y listas, con objetos anidados): `{ "id": "firewood", "tags": ["b", "c"] }`.
+2. Decidido (2026-12-08): `add_to` sobre una lista que la entrada no tiene la crea y el esquema juzga el resultado; así dos mods pueden añadir a una lista opcional sin pisarse.
+3. Decidido (2026-12-08): `remove_from` sobre una lista que la entrada no tiene es error, como un ID ausente; así se ven las erratas en el nombre del campo.
+4. Decidido (2026-12-08): los números se comparan por valor (`1` es igual a `1.0`); un texto nunca es igual a un número ni a un booleano.
 5. `remove_from` quita todas las apariciones de cada valor; `add_to` no repite un valor dado dos veces. Una lista que se queda vacía se conserva como `[]` y la juzga el esquema.
 6. Nombres `add_to` y `remove_from`: no son decisión propia, los fija ADR-0026 (tabla de equivalencias) y el manifiesto.
 
@@ -50,6 +50,8 @@ Tests (`ListLayerOperationTests`): CA-1 `TryCompose_AddTo_*`; CA-2 `TryCompose_R
 - Para no tocar `LayerTableSchema.cs` (fuera de los reclamos), `LayerValidator` le pide que lea `add_to` y `remove_from` como un `patch`.
 - `/soak-test` aplazado: SimCli no existe (respuesta dada para esta sesión).
 - No consta un `/story-readiness` previo de esta historia en la sesión.
+- No hay un test propio de las dos operaciones a través de `ContentLoader` con mods; usan el mismo camino de capas que sí se prueba.
+- Cómo declara el archivo de un mod la operación y la tabla sigue sin decidir, porque aún no hay lector de archivos de mod (TD-241).
 
 ## Fuera de alcance
 - Orden efectivo (014).
@@ -93,7 +95,18 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ContentLa
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. Aplazado: SimCli no existe.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. No aplica: no cambia lo visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 5 de 5 (aplazados: ninguno) · **Desviaciones**: soak aplazado (no existe SimCli) y las de `## Desviaciones` · **Evidencias**: `ListLayerOperationTests`; tras `git merge main`, build sin warnings, `dotnet format --verify-no-changes` sin cambios y `dotnet test TheGrass.sln` en verde en tres pasadas (3775 de Simulation y 598 de Presentation, sin omitidos)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sugerencias 1 a 3: TD-238 a TD-240; la 4, descartada) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Sintaxis de `add_to` y `remove_from` igual que la de `patch` (`LayerComposer.cs`) · se queda, 2026-12-08
+- `add_to` crea la lista que no existe (`LayerComposer.cs`) · se queda, 2026-12-08
+- `remove_from` sobre una lista que no existe es error (`LayerComposer.cs`) · se queda, 2026-12-08
+- Los números se comparan por valor (`LayerComposer.cs`) · se queda, 2026-12-08
+- `remove_from` quita todas las apariciones, `add_to` no repite y una lista vacía se conserva como `[]` (`LayerComposer.cs`) · se queda con el cierre «recomendadas»; no se preguntó por separado
