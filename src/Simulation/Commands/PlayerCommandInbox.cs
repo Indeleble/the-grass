@@ -14,7 +14,9 @@ public interface IPlayerCommandInbox
     int QueuedCount { get; }
 
     /// <summary>
-    /// Queues an order. One that cannot be sent throws and spends no sequence number.
+    /// Queues an order. One that cannot be sent throws and spends no number. The sequence of the ticket names
+    /// the order for <see cref="TryWithdraw"/> and for its outcome; it is not the sequence of its
+    /// <see cref="CommandKey"/>, which is given at sealing so that a withdrawn order leaves no gap.
     /// </summary>
     CommandTicket Submit<TCommand>(in TCommand command)
         where TCommand : struct;
@@ -32,8 +34,13 @@ internal sealed class PlayerCommandInbox(CommandQueue queue) : IPlayerCommandInb
 
     private readonly object _gate = new();
 
-    // In order of sequence, because both are given under the lock.
+    // In order of arrival.
     private readonly List<PlayerOrder> _queued = [];
+
+    // Only names orders while the game runs: it is neither state nor part of any key.
+    private long _lastTicket;
+
+    // The player's sequence counter, which is state: only a sealed order moves it.
     private long _lastSequence;
 
     public int QueuedCount
@@ -78,7 +85,7 @@ internal sealed class PlayerCommandInbox(CommandQueue queue) : IPlayerCommandInb
         return new PlayerOrder<TCommand>(command);
     }
 
-    // Under a single lock, so that no cut falls between two of them and their sequences are consecutive.
+    // Under a single lock, so that no cut falls between two of them and their numbers are consecutive.
     internal ImmutableArray<CommandTicket> Accept(IReadOnlyList<PlayerOrder> orders)
     {
         var tickets = ImmutableArray.CreateBuilder<CommandTicket>(orders.Count);
@@ -86,7 +93,7 @@ internal sealed class PlayerCommandInbox(CommandQueue queue) : IPlayerCommandInb
         {
             foreach (var order in orders)
             {
-                order.Ticket = new CommandTicket(CommandOrigin.Player, _player, checked(++_lastSequence));
+                order.Ticket = new CommandTicket(CommandOrigin.Player, _player, checked(++_lastTicket));
                 _queued.Add(order);
                 tickets.Add(order.Ticket);
             }
@@ -102,7 +109,7 @@ internal sealed class PlayerCommandInbox(CommandQueue queue) : IPlayerCommandInb
         {
             foreach (var order in _queued)
             {
-                order.SendTo(queue);
+                order.SendTo(queue, checked(++_lastSequence));
             }
 
             _queued.Clear();
@@ -114,11 +121,11 @@ internal abstract class PlayerOrder
 {
     public CommandTicket Ticket { get; set; }
 
-    public abstract void SendTo(CommandQueue queue);
+    public abstract void SendTo(CommandQueue queue, long sequence);
 }
 
 internal sealed class PlayerOrder<TCommand>(TCommand command) : PlayerOrder
     where TCommand : struct
 {
-    public override void SendTo(CommandQueue queue) => queue.Enqueue(Ticket, in command);
+    public override void SendTo(CommandQueue queue, long sequence) => queue.Enqueue(Ticket, sequence, in command);
 }
