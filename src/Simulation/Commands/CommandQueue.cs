@@ -88,7 +88,7 @@ public sealed class CommandQueue
         {
             // The step is only known now: a pending command applies in whichever step comes next.
             var context = new CommandContext(entry.Key with { Step = step });
-            Report(entry.Channel, entry.Channel.Apply(entry.Slot, in context));
+            Report(entry.Channel, entry.Channel.Apply(entry.Slot, entry.Ticket, in context));
         }
 
         _isApplying = false;
@@ -98,13 +98,17 @@ public sealed class CommandQueue
     internal void CheckSendable<TCommand>(CommandOrigin origin, in TCommand command)
         where TCommand : struct => Route(origin, in command);
 
+    // A system or a mod numbers its command as it sends it, so its ticket and its key agree.
     internal void Enqueue<TCommand>(CommandTicket ticket, in TCommand command)
+        where TCommand : struct => Enqueue(ticket, ticket.Sequence, in command);
+
+    internal void Enqueue<TCommand>(CommandTicket ticket, long sequence, in TCommand command)
         where TCommand : struct
     {
         var (declaration, channel) = Route(ticket.Origin, in command);
         var slot = channel.Add(in command);
-        var key = new CommandKey(0, declaration.Stage, 0, ticket.Origin, ticket.Emitter, ticket.Sequence);
-        _pending.Add(new Entry(key, channel, slot));
+        var key = new CommandKey(0, declaration.Stage, 0, ticket.Origin, ticket.Emitter, sequence);
+        _pending.Add(new Entry(key, ticket, channel, slot));
     }
 
     private (CommandDeclaration Declaration, Channel<TCommand> Channel) Route<TCommand>(
@@ -149,7 +153,8 @@ public sealed class CommandQueue
     }
 
     // One element of the ordered index of keys; the command itself stays in the buffer of its type.
-    private readonly record struct Entry(CommandKey Key, Channel Channel, int Slot) : IComparable<Entry>
+    private readonly record struct Entry(CommandKey Key, CommandTicket Ticket, Channel Channel, int Slot)
+        : IComparable<Entry>
     {
         public int CompareTo(Entry other) => Key.CompareTo(other.Key);
     }
@@ -160,7 +165,7 @@ public sealed class CommandQueue
 
         public abstract void Seal();
 
-        public abstract CommandOutcome Apply(int slot, in CommandContext context);
+        public abstract CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context);
     }
 
     private sealed class Channel<TCommand>(string commandTextId, ICommandHandler<TCommand> handler)
@@ -182,11 +187,10 @@ public sealed class CommandQueue
             _pending.Clear();
         }
 
-        public override CommandOutcome Apply(int slot, in CommandContext context)
+        public override CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context)
         {
             // By reference to avoid a copy; safe because nothing is added to this buffer while it applies.
             ref readonly var command = ref CollectionsMarshal.AsSpan(_applying)[slot];
-            var ticket = new CommandTicket(context.Key.Origin, context.Key.Emitter, context.Key.Sequence);
             var result = handler.Validate(in command, in context);
             return result.IsValid
                 ? new CommandOutcome(ticket, true, ReasonCode.None, handler.Apply(in command, in context))
