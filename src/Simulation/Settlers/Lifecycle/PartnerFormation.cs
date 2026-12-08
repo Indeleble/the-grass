@@ -47,9 +47,6 @@ public sealed class PartnerRoll
 /// <summary>The pairing part of the daily step (ciclo-de-vida, rule 13 and F4).</summary>
 public sealed class PartnerFormation(SettlerTable settlers, Calendar calendar, PairRules rules, PartnerRoll roll)
 {
-    private static readonly Ratio Zero = new(0, 1);
-    private static readonly Ratio One = new(1, 1);
-
     private readonly PartnerCandidates _partnerCandidates = new(settlers, rules);
 
     // Reused between draws; it holds nothing from one day to the next, so it is not state.
@@ -79,13 +76,8 @@ public sealed class PartnerFormation(SettlerTable settlers, Calendar calendar, P
     }
 
     /// <summary>F4: the chance of looking for a partner in a day of that many natural days, at most 1.</summary>
-    internal Ratio DailyChance(Ratio naturalDaysOfTheDay)
-    {
-        // The years that go by from counter 0 to that many days: the length of the day in years.
-        var years = SettlerAge.YearsAt(naturalDaysOfTheDay, Zero);
-        var chance = RatioMath.Multiply(rules.FormationRatePerYear, years);
-        return chance > One ? One : chance;
-    }
+    internal Ratio DailyChance(Ratio naturalDaysOfTheDay) =>
+        YearlyRate.DailyChance(rules.FormationRatePerYear, naturalDaysOfTheDay);
 
     private void PairWithACandidate(SettlerId seeker, in ClosingDay day, IReadOnlyList<SettlerId> drawnToDie)
     {

@@ -3,11 +3,26 @@ using TheGrass.ModApi.Numerics;
 
 namespace TheGrass.Simulation.Settlers.Lifecycle;
 
+/// <summary>The chance in a day of something that happens at a yearly rate (ciclo-de-vida, F3 to F5).</summary>
+internal static class YearlyRate
+{
+    private static readonly Ratio One = new(1, 1);
+    private static readonly Ratio Zero = new(0, 1);
+
+    /// <summary>The rate times the length of the day in years, at most 1.</summary>
+    internal static Ratio DailyChance(Ratio ratePerYear, Ratio naturalDaysOfTheDay)
+    {
+        // The years that go by from counter 0 to that many days: the length of the day in years.
+        var years = SettlerAge.YearsAt(naturalDaysOfTheDay, Zero);
+        var chance = RatioMath.Multiply(ratePerYear, years);
+        return chance > One ? One : chance;
+    }
+}
+
 /// <summary>Yearly risk of death and the chance of dying in a day (ciclo-de-vida, F2 and F3).</summary>
 public sealed class DeathRisk
 {
-    // Universal constants: the mean natural year is 1,461 / 4 days (as in SettlerAge) and health moves in per cent.
-    private static readonly Ratio NaturalDaysPerYear = new(1_461, 4);
+    // Universal constants: health moves in per cent.
     private static readonly Ratio PerCent = new(100, 1);
     private static readonly Ratio One = new(1, 1);
     private static readonly Ratio Zero = new(0, 1);
@@ -41,12 +56,8 @@ public sealed class DeathRisk
     }
 
     /// <summary>F3: the chance of dying in a day of <paramref name="naturalDaysOfTheDay"/> natural days, at most 1.</summary>
-    public Ratio DailyChance(SettlerId settler, Ratio ageYears, Ratio naturalDaysOfTheDay)
-    {
-        var chance = RatioMath.Divide(
-            RatioMath.Multiply(YearlyRisk(settler, ageYears), naturalDaysOfTheDay), NaturalDaysPerYear);
-        return chance > One ? One : chance;
-    }
+    public Ratio DailyChance(SettlerId settler, Ratio ageYears, Ratio naturalDaysOfTheDay) =>
+        YearlyRate.DailyChance(YearlyRisk(settler, ageYears), naturalDaysOfTheDay);
 
     private Ratio HealthFactor(SettlerId settler)
     {
