@@ -5,7 +5,7 @@ namespace TheGrass.Simulation.Settlers.Lifecycle;
 /// <summary>The causes of death of the base game.</summary>
 public static class DeathCauses
 {
-    public const string Risk = "risk";
+    public const string NaturalCauses = "natural_causes";
     public const string WaterDeprivation = "water_deprivation";
     public const string FoodDeprivation = "food_deprivation";
     public const string HeatDeprivation = "heat_deprivation";
@@ -17,7 +17,7 @@ public static class DeathCauses
     // Internal values that enter the state: they are never renumbered nor derived from what is loaded.
     public static int CodeOf(string? causeId) => causeId switch
     {
-        Risk => 1,
+        NaturalCauses => 1,
         WaterDeprivation => 2,
         FoodDeprivation => 3,
         HeatDeprivation => 4,

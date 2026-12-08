@@ -70,9 +70,9 @@ public class DailyDeathRollTests
         Assert.InRange(forward.Count, 1, Crowd - 1);
     }
 
-    // CA-11 (emission): the death is sent as lifecycle.die with the cause "risk".
+    // CA-11 (emission): the death is sent as lifecycle.die with the cause "natural_causes".
     [Fact]
-    public void Run_WithASureDeath_SendsDieWithTheRiskCause()
+    public void Run_WithASureDeath_SendsDieWithTheNaturalCausesCause()
     {
         var world = new World(settlers: 1, extraYearlyRisk: SureDeath);
 
@@ -81,7 +81,7 @@ public class DailyDeathRollTests
 
         var record = world.Settlers.Get(new SettlerId(1));
         Assert.Equal(LifecycleState.Deceased, record.State);
-        Assert.Equal(DeathCauses.CodeOf(DeathCauses.Risk), record.Death.CauseCode);
+        Assert.Equal(DeathCauses.CodeOf(DeathCauses.NaturalCauses), record.Death.CauseCode);
     }
 
     [Fact]
@@ -110,6 +110,10 @@ public class DailyDeathRollTests
 
         Assert.Equal(Ids(expectedDeaths), drawn);
         Assert.Equal(Ids(expectedDeaths), world.Deaths);
+        Assert.All(
+            world.Deaths,
+            settler => Assert.Equal(
+                DeathCauses.CodeOf(DeathCauses.NaturalCauses), world.Settlers.Get(settler).Death.CauseCode));
     }
 
     // CA-18: three sure deaths, sent in id order and applied in phase 1 of the next step.
@@ -312,7 +316,7 @@ public class DailyDeathRollTests
 
         public void Die(SettlerId settler, long step)
         {
-            _sink.Emit(new DieCommand(settler, DeathCauses.Risk));
+            _sink.Emit(new DieCommand(settler, DeathCauses.NaturalCauses));
             ApplyPhaseOne(step);
         }
 
