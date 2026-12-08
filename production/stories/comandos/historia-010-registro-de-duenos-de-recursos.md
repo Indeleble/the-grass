@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-C010-1: GIVEN dos declaraciones del mismo par (tipo, recurso), o una «para todos» y otra de un recurso concreto del mismo tipo, en cualquier orden, THEN error de arranque (`InvalidOperationException`) que nombra tipo, recurso y los dos dueños.
-- [ ] CA-C010-2: GIVEN un cambio sin tipo, con un tipo no declarado o de un emisor que no es el dueño THEN la consulta lo rechaza con su motivo; del dueño declarado, lo acepta.
-- [ ] CA-C010-3: GIVEN un recurso añadido por datos y una declaración «para todos» THEN queda cubierto sin cambiar código.
-- [ ] Tipo de valor: tipo de entrada o salida vacío o fuera de `<sistema>.<nombre>` → `ArgumentException`; declarar con el registro cerrado → `InvalidOperationException`; `default` del identificador de tipo = «sin tipo», siempre rechazado. (confirmado por el usuario, 2026-12-05)
+- [x] CA-C010-1: GIVEN dos declaraciones del mismo par (tipo, recurso), o una «para todos» y otra de un recurso concreto del mismo tipo, en cualquier orden, THEN error de arranque (`InvalidOperationException`) que nombra tipo, recurso y los dos dueños. (`Declare_SamePairTwice_…`, `Declare_ResourceAfterEveryResource_…`, `DeclareForEveryResource_AfterResource_…`, `DeclareForEveryResource_Twice_…`)
+- [x] CA-C010-2: GIVEN un cambio sin tipo, con un tipo no declarado o de un emisor que no es el dueño THEN la consulta lo rechaza con su motivo; del dueño declarado, lo acepta. (`Check_…`)
+- [x] CA-C010-3: GIVEN un recurso añadido por datos y una declaración «para todos» THEN queda cubierto sin cambiar código. (`Check_ResourceAddedByData_…`)
+- [x] Tipo de valor (`StockFlowId_NotOfTheForm_Fails`, `Declare_ClosedRegistry_Fails`, `Check_NoType_…`): tipo de entrada o salida vacío o fuera de `<sistema>.<nombre>` → `ArgumentException`; declarar con el registro cerrado → `InvalidOperationException`; `default` del identificador de tipo = «sin tipo», siempre rechazado. (confirmado por el usuario, 2026-12-05)
 
 ## Notas de implementación
 - Declaraciones en código, no en `data/`. La declaración de dueños por un mod está aplazada a la segunda tanda (ADR-0021 D7).
@@ -53,7 +53,16 @@ Con error ...StockFlowOwnersTests.StockFlowId_NotOfTheForm_Fails(textId: "")
   Expected: typeof(System.ArgumentException)
   Actual:   typeof(System.NotImplementedException)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build TheGrass.sln` (0 advertencias), `dotnet format TheGrass.sln --verify-no-changes` (sin cambios) y `dotnet test TheGrass.sln`: Simulation 3375 y Presentation 491, 0 fallos. Soak: **aplazado** (no existe SimCli; respuesta del usuario).
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada — el recurso se declara por su ID de texto y se consulta por el entero del registro de contenido; el registro recibe `IContentTable.IdOf`.]
+- [PREGUNTA: aplicada la recomendada — el dueño es un sistema de `EmitterTable` y la consulta recibe (origen, emisor); jugador y mods nunca son dueños (la declaración por mods está aplazada, ADR-0021 D7).]
+- [PREGUNTA: aplicada la recomendada — los motivos son el enum `StockFlowVerdict` (`MissingType`, `Undeclared`, `NotOwner`, `Accepted`; el `default` rechaza); recursos los traducirá a `ReasonCode` en su épica.]
+- [PREGUNTA: aplicada la recomendada — `Undeclared` cubre también un tipo declarado solo para otros recursos.]
+- [PREGUNTA: aplicada la recomendada — repetir una declaración con el mismo sistema también es error.]
+- [PREGUNTA: aplicada la recomendada — no se exige que la parte `<sistema>` del tipo coincida con el sistema dueño.]
+- [PREGUNTA: aplicada la recomendada — consultar antes de `Close()` está permitido.]
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-001-tipos-de-comando-y-forma.md; production/stories/registro-de-contenido/historia-001-registro-por-id.md
