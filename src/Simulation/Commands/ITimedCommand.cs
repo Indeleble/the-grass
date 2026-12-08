@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace TheGrass.Simulation.Commands;
 
 /// <summary>
@@ -26,4 +28,30 @@ public interface ITimedCommand
     /// step are discarded.
     /// </summary>
     TripId Trip { get; }
+}
+
+internal delegate (int InstantMs, TripId Trip) TimingReader<TCommand>(in TCommand command)
+    where TCommand : struct;
+
+internal static class CommandTiming<TCommand>
+    where TCommand : struct
+{
+    /// <summary>Reads the instant and trip of a command of this type; null for a type that is not timed.</summary>
+    public static readonly TimingReader<TCommand>? Read =
+        typeof(ITimedCommand).IsAssignableFrom(typeof(TCommand)) ? CommandTiming.ReaderOf<TCommand>() : null;
+}
+
+internal static class CommandTiming
+{
+    // Bound by reflection, once per type: whoever handles commands cannot demand ITimedCommand of its type
+    // parameter, and casting to the interface would box the command at every emission.
+    public static TimingReader<TCommand> ReaderOf<TCommand>()
+        where TCommand : struct =>
+        typeof(CommandTiming)
+            .GetMethod(nameof(ReadTimed), BindingFlags.Static | BindingFlags.NonPublic)!
+            .MakeGenericMethod(typeof(TCommand))
+            .CreateDelegate<TimingReader<TCommand>>();
+
+    private static (int InstantMs, TripId Trip) ReadTimed<TCommand>(in TCommand command)
+        where TCommand : struct, ITimedCommand => (command.InstantMs, command.Trip);
 }

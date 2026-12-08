@@ -25,10 +25,12 @@ public delegate string? CommandShapeCheck<TCommand>(in TCommand command)
 public sealed partial class CommandTypeRegistry
 {
     private const int FirstVersion = 1;
+    private const int MillisecondsPerSecond = 1_000;
 
     // Only looked up, never iterated.
     private readonly Dictionary<Type, Entry> _byType = [];
     private readonly Dictionary<string, Entry> _byTextId = new(StringComparer.Ordinal);
+    private readonly int? _stepMilliseconds;
     private bool _isClosed;
 
     /// <summary>A registry for a game without timed commands.</summary>
@@ -37,13 +39,15 @@ public sealed partial class CommandTypeRegistry
     }
 
     /// <summary>A registry that also takes timed commands, whose instant has to fall within a step.</summary>
-    public CommandTypeRegistry(int worldStepSeconds) => _ = worldStepSeconds;
+    public CommandTypeRegistry(int worldStepSeconds) =>
+        _stepMilliseconds = checked(worldStepSeconds * MillisecondsPerSecond);
 
     /// <summary>
     /// Registers a command type with the check of its shape. Throws <see cref="ArgumentException"/> on a text
     /// id that is not <c>&lt;system&gt;.&lt;name&gt;</c> and on no allowed origin,
     /// <see cref="ArgumentOutOfRangeException"/> on a version below 1 and
-    /// <see cref="InvalidOperationException"/> on a repeated id or type and once closed.
+    /// <see cref="InvalidOperationException"/> on a repeated id or type, on a timed type in a registry without a
+    /// world step and once closed.
     /// </summary>
     public void Register<TCommand, TOwner>(CommandDeclaration declaration, CommandShapeCheck<TCommand> shapeCheck)
         where TCommand : struct, ICommand<TOwner>
@@ -53,7 +57,8 @@ public sealed partial class CommandTypeRegistry
         RejectRepeated(declaration.TextId, typeof(TCommand));
 
         var registration = new CommandRegistration(declaration, typeof(TCommand), typeof(TOwner));
-        var entry = new Entry(registration, RejectingUnsetArrays(shapeCheck));
+        var check = RejectingUnsetArrays(RejectingInstantOutsideStep(declaration.TextId, shapeCheck));
+        var entry = new Entry(registration, check);
         _byType.Add(typeof(TCommand), entry);
         _byTextId.Add(declaration.TextId, entry);
     }
@@ -73,7 +78,8 @@ public sealed partial class CommandTypeRegistry
 
     /// <summary>
     /// Checks the shape of a command an emitter of <paramref name="origin"/> is about to send, without reading
-    /// any state. A failure is a programming error of the emitter and throws <see cref="ArgumentException"/>.
+    /// any state. A failure is a programming error of the emitter and throws <see cref="ArgumentException"/>, or
+    /// <see cref="ArgumentOutOfRangeException"/> for an instant outside the step.
     /// </summary>
     public CommandRegistration CheckShape<TCommand>(CommandOrigin origin, in TCommand command)
         where TCommand : struct
@@ -95,6 +101,30 @@ public sealed partial class CommandTypeRegistry
         return flaw is null
             ? entry.Registration
             : throw new ArgumentException($"Command '{declaration.TextId}' is malformed: {flaw}.", nameof(command));
+    }
+
+    private CommandShapeCheck<TCommand> RejectingInstantOutsideStep<TCommand>(
+        string textId, CommandShapeCheck<TCommand> next)
+        where TCommand : struct
+    {
+        var timing = CommandTiming<TCommand>.Read;
+        if (timing is null)
+        {
+            return next;
+        }
+
+        var limit = _stepMilliseconds ?? throw new InvalidOperationException(
+            $"Command '{textId}' is timed, and this registry was given no world step.");
+
+        // Thrown here rather than returned as a flaw, so that the caller learns it is a matter of range.
+        return (in TCommand command) =>
+        {
+            var instant = timing(in command).InstantMs;
+            return instant >= 0 && instant < limit
+                ? next(in command)
+                : throw new ArgumentOutOfRangeException(
+                    nameof(command), instant, $"Command '{textId}' needs an instant from 0 to {limit - 1} ms.");
+        };
     }
 
     // An array left at default is never a valid command, whatever its type: it is refused before the check of the
