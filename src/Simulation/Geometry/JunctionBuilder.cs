@@ -399,27 +399,46 @@ internal sealed class BranchAxis
 
         if (distance <= 0)
         {
-            return Offset(Node, Unit(Node, Heading), distance, side);
+            return Offset((Node.X, Node.Z), WayAt(0), distance, side);
         }
 
         if (distance >= Length)
         {
-            return Offset(_axis[^1], Unit(_axis[^2], _axis[^1]), 0, side);
+            return Offset((_axis[^1].X, _axis[^1].Z), WayAt(_axis.Length - 1), 0, side);
         }
 
         var found = Array.BinarySearch(_lengths, distance);
-        if (found >= 0)
-        {
-            // On a vertex, across the mean way of the two chords that meet there.
-            var before = Unit(_axis[found - 1], _axis[found]);
-            var after = Unit(_axis[found], _axis[found + 1]);
+        var from = found >= 0 ? found : ~found - 1;
+        var fraction = (double)(distance - _lengths[from]) / (_lengths[from + 1] - _lengths[from]);
+        var (a, b) = (_axis[from], _axis[from + 1]);
+        var (before, after) = (WayAt(from), WayAt(from + 1));
 
-            return Offset(_axis[found], Normalised(before.X + after.X, before.Z + after.Z), 0, side);
+        // The way turns evenly along the chord, so that the edge on the inside of a curve never folds back.
+        var way = Normalised(
+            before.X + ((after.X - before.X) * fraction), before.Z + ((after.Z - before.Z) * fraction));
+
+        return Offset(
+            (a.X + (((double)b.X - a.X) * fraction), a.Z + (((double)b.Z - a.Z) * fraction)), way, 0, side);
+    }
+
+    // The way of the road at a vertex of its axis: the tangent at the node, the last chord at the end and the
+    // mean of the two chords that meet at any other.
+    private (double X, double Z) WayAt(int vertex)
+    {
+        if (vertex == 0)
+        {
+            return Unit(Node, Heading);
         }
 
-        var next = ~found;
+        var before = Unit(_axis[vertex - 1], _axis[vertex]);
+        if (vertex == _axis.Length - 1)
+        {
+            return before;
+        }
 
-        return Offset(_axis[next - 1], Unit(_axis[next - 1], _axis[next]), distance - _lengths[next - 1], side);
+        var after = Unit(_axis[vertex], _axis[vertex + 1]);
+
+        return Normalised(before.X + after.X, before.Z + after.Z);
     }
 
     private static Mm2 HeadingOf(Mm2 node, JunctionBranch branch)
@@ -451,7 +470,7 @@ internal sealed class BranchAxis
         return (x / length, z / length);
     }
 
-    private Mm2 Offset(Mm2 from, (double X, double Z) way, long along, BranchSide side)
+    private Mm2 Offset((double X, double Z) from, (double X, double Z) way, long along, BranchSide side)
     {
         var across = (int)side * (WidthMm / 2.0);
 
