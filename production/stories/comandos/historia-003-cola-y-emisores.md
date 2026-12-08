@@ -1,13 +1,13 @@
 # Historia 003: La cola y los emisores: aplicar en la fase 1 del paso siguiente
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/comandos-003-cola-y-emisores
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-comandos-003
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 10 y 12
@@ -50,7 +50,13 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~Commands.CommandQueue"` con solo las firmas:
+```
+Con error! - Con error: 22, Superado: 0, Omitido: 0, Total: 22 - TheGrass.Simulation.Tests.dll
+CommandQueueAllocationTests.EmitAndApply_InTheSteadyState_AllocatesNothing: System.NotImplementedException (CommandQueue..ctor)
+CommandQueueTests.RegisterHandler_Twice_Throws: System.NotImplementedException (CommandQueue..ctor)
+CommandQueueTests.Apply_SystemAndModArrivingInEitherOrder_AppliesTheSystemFirst: System.NotImplementedException (CommandQueue..ctor)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
