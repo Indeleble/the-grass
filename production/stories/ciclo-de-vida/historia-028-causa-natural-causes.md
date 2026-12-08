@@ -25,9 +25,9 @@
 - Límite: sin impacto de rendimiento.
 
 ## Criterios de aceptación
-- [ ] CA-11: GIVEN `p` = 0,25 WHEN la tirada es 0,2499 THEN emite `die(settler, natural_causes)`; con 0,25 exacto y con 0,2501, no.
-- [ ] GIVEN `natural_causes` WHEN se pide su código THEN es 1; `water_deprivation`, `food_deprivation` y `heat_deprivation` siguen siendo 2, 3 y 4.
-- [ ] GIVEN un `die` con la causa `risk` WHEN se comprueba su forma THEN se rechaza como causa desconocida.
+- [x] CA-11: GIVEN `p` = 0,25 WHEN la tirada es 0,2499 THEN emite `die(settler, natural_causes)`; con 0,25 exacto y con 0,2501, no. — `DailyDeathRollTests.IsFatal_WithAChanceOfAQuarter_IsTrueOnlyStrictlyBelowIt` y `Run_WithASureDeath_SendsDieWithTheNaturalCausesCause`
+- [x] GIVEN `natural_causes` WHEN se pide su código THEN es 1; `water_deprivation`, `food_deprivation` y `heat_deprivation` siguen siendo 2, 3 y 4. — `DieHandlerTests.Die_WithACauseOfTheBaseGame_StoresItsStableCode`
+- [x] GIVEN un `die` con la causa `risk` WHEN se comprueba su forma THEN se rechaza como causa desconocida. — `DieHandlerTests.Emit_WithACauseThatIsNotKnown_Throws("risk")`
 
 ## Notas de implementación
 - `DeathCauses.Risk` se renombra a `DeathCauses.NaturalCauses`.
@@ -52,7 +52,10 @@ N/A — implementar contra los criterios de aceptación
 - `DailyDeathRollTests.Run_WithASureDeath_SendsDieWithTheNaturalCausesCause` y `Run_WithAMortalityFreeAgeOf30_…(30, 1)`: `Expected: 0, Actual: 1` (`natural_causes` no tiene código y el sorteo aún emite `risk`).
 - `DieHandlerTests.Die_WithACauseOfTheBaseGame_StoresItsStableCode("natural_causes", 1)` y otros 9 que emiten la causa: `ArgumentException : … 'natural_causes' is not a cause of death`.
 - `DieHandlerTests.Emit_WithACauseThatIsNotKnown_Throws("risk")`: `No exception was thrown`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → Simulation 3854 y Presentation 598 superados, 0 con error · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK.
+
+**Desviaciones**: soak aplazado (no existe SimCli).
+**Decisiones propias**: en los casos de causa desconocida, `"Risk"` (mayúscula) pasa a `"Natural_causes"` y se añade `"risk"`; CA-96 comprueba ahora también la causa (`DailyDeathRollTests.cs`).
 
 ## Dependencias
 - Depende de: 009, 010 (Hechas). No comparte archivos de código con la 027, pero sí `DailyDeathRollTests.cs` (y quizá `DieHandlerTests.cs`): se hace después de ella, no en paralelo.
