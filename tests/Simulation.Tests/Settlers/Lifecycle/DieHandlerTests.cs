@@ -129,6 +129,21 @@ public class DieHandlerTests
     }
 
     [Fact]
+    public void Die_OnADeceasedSettler_CountsAsAnErrorOfItsEmitter()
+    {
+        var world = new World();
+        var settler = world.AddFounder();
+        world.Die(settler, DeathCauses.WaterDeprivation, StepOfDeath);
+
+        world.Die(settler, DeathCauses.Risk, StepOfDeath + 1);
+
+        // The needs system is the only emitter of this world, so its index is 0.
+        Assert.Equal(
+            [new RejectionCount("lifecycle.die", CommandOrigin.System, new EmitterId(0), 1)],
+            world.Rejections);
+    }
+
+    [Fact]
     public void Die_TwiceInTheSameStep_TheFirstOneApplied()
     {
         var world = new World();
@@ -262,6 +277,8 @@ public class DieHandlerTests
         public ExtinctionState Extinction { get; }
 
         public List<PublishedDeath> Deaths { get; } = [];
+
+        public IReadOnlyList<RejectionCount> Rejections => _queue.Rejections.Entries();
 
         public SettlerId AddFounder() => Settlers.Add(NewSettler());
 
