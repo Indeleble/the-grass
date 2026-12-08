@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using TheGrass.ModApi;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 
@@ -147,13 +148,11 @@ public interface IInheritingFixtureReader : IMutableBaseFixture;
 
 public interface ICollectionFixtureReader : IEnumerable<long>;
 
-public readonly record struct CommandTicket(long Value);
-
 public interface IEntityCommandsFixture
 {
-    CommandTicket Create(string typeId);
+    ModCommandTicket Create(string typeId);
 
-    CommandTicket Destroy(long entityId);
+    ModCommandTicket Destroy(long entityId);
 }
 
 public interface ICreatingFixture
@@ -168,7 +167,7 @@ public interface IDestroyingFixture
 
 public interface IAttachingFixture
 {
-    CommandTicket AttachData(long entityId);
+    ModCommandTicket AttachData(long entityId);
 }
 
 public interface IColumnFixture

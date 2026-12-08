@@ -1,13 +1,13 @@
 # Historia 015: Comandos de mod por `ModApi`: ticket y resultado
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/comandos-015-comandos-en-modapi
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-comandos
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 21 y «Pendiente de arquitectura»
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más /soak-test.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ModCommandBridgeTests|FullyQualifiedName~ModApi_SurfaceMatchesTheGoldenList"` → `Con error: 14, Superado: 0`. Los 13 casos de `ModCommandBridgeTests`: `System.NotImplementedException` en el puente vacío. `ModApi_SurfaceMatchesTheGoldenList`: la lista dorada dice 0.3.0 y `ModApiInfo.Version` seguía en 0.2.1 (con la lista antigua: «The public surface changed but ModApiInfo.Version is still 0.2.1»).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
