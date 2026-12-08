@@ -39,6 +39,8 @@ public sealed class CommandQueue
 
     public RejectionCounters Rejections { get; } = new();
 
+    public IPlayerCommandInbox PlayerInbox => throw new NotImplementedException();
+
     /// <summary>
     /// Gives a registered command type its owner. Throws <see cref="KeyNotFoundException"/> on a type that is
     /// not registered and <see cref="InvalidOperationException"/> on a second handler.
