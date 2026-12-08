@@ -1,7 +1,7 @@
 # Historia 003: La cola y los emisores: aplicar en la fase 1 del paso siguiente
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -62,14 +62,14 @@ CommandQueueTests.Apply_SystemAndModArrivingInEitherOrder_AppliesTheSystemFirst:
 
 **El ID de texto del emisor (TD-158)**: la cola no lo necesita para ordenar ni para aplicar, y no guarda ni escribe nada fuera de la ejecución; el índice del mod solo aparece en `CommandKey` y `CommandTicket`, en memoria. Las historias 013 y 014 **sí** lo necesitarán: los sinks se piden por ID de texto (`SinkForSystem`, `SinkForMod`), pero hoy no se conserva ni `EmitterTable` ofrece la búsqueda inversa (índice → ID). Una de las dos tiene que añadirla.
 
-**Decisiones propias** (2026-12-08, sesión sin usuario):
-- [PREGUNTA: aplicada la recomendada: los manejadores se registran en la cola (`CommandQueue.RegisterHandler`), no en `CommandTypeRegistry`]
-- [PREGUNTA: aplicada la recomendada: el paso de la clave se pone al aplicar; lo pendiente se aplica en la siguiente llamada a `ApplyPending`, sea cual sea su número (sirve también para las rondas de la creación, ADR-0024)]
-- [PREGUNTA: aplicada la recomendada: un comando que no se puede enviar (forma, origen o sin manejador) lanza, no se encola y no gasta secuencia; sin manejador es `InvalidOperationException`]
-- [PREGUNTA: aplicada la recomendada: `ApplyPending` desde un manejador lanza `InvalidOperationException`; un manejador que lanza deja la cola inservible]
-- [PREGUNTA: aplicada la recomendada: pedir dos veces el sink de un emisor devuelve el mismo, con un solo contador]
-- [PREGUNTA: aplicada la recomendada: no hay sink del jugador; llega con el buzón (historia 007)]
-- [PREGUNTA: aplicada la recomendada: el test del desbordamiento fija el contador por reflexión, hasta que la historia 014 dé una forma de restaurarlo]
+**Decisiones propias** (2026-12-08, sesión sin usuario; confirmadas por el usuario):
+- Decidido (2026-12-08): los manejadores se registran en la cola (`CommandQueue.RegisterHandler`), no en `CommandTypeRegistry`.
+- Decidido (2026-12-08): el paso de la clave se pone al aplicar; lo pendiente se aplica en la siguiente llamada a `ApplyPending`, sea cual sea su número (sirve también para las rondas de la creación, ADR-0024).
+- Decidido (2026-12-08): un comando que no se puede enviar (forma, origen o sin manejador) lanza, no se encola y no gasta secuencia; sin manejador es `InvalidOperationException`.
+- Decidido (2026-12-08): `ApplyPending` desde un manejador lanza `InvalidOperationException`; un manejador que lanza deja la cola inservible.
+- Decidido (2026-12-08): pedir dos veces el sink de un emisor devuelve el mismo, con un solo contador.
+- Decidido (2026-12-08): no hay sink del jugador; llega con el buzón (historia 007).
+- Decidido (2026-12-08): el test del desbordamiento fija el contador por reflexión, hasta que la historia 014 dé una forma de restaurarlo.
 - Supresión de CA1711 en `CommandQueue`: el nombre lo fijan la historia y ADR-0003 D3.
 
 **Desviaciones**:
@@ -92,7 +92,14 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CommandQ
 - Desbloquea: historias 004, 005, 007, 009 y 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia nada visible)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: /soak-test aplazado porque no existe SimCli; desviación menor: se suprime el aviso CA1711 en `CommandQueue` porque el nombre lo fijan la historia y ADR-0003 · **Evidencias**: `CommandQueueTests` y `CommandQueueAllocationTests`; al cerrar, Simulation 3368 de 3368 y Presentation 491 de 491, build sin warnings y formato sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (las seis pasan a deuda, TD-172 a TD-177) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las siete de «Decisiones propias» (`CommandQueue`, `CommandSink` y sus tests) · se quedan, 2026-12-08
