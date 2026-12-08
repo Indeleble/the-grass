@@ -58,8 +58,15 @@ N/A — implementar contra los criterios de aceptación
 - La pareja se escribe en `SettlerTable` dentro del propio paso (estado propio del sistema), sin comando: así el emparejado ya no sortea ni es candidato ese día.
 - Propósitos `lifecycle.partner` y `lifecycle.partner_pick` declarados en `PartnerRoll`, con clave (colono, día). Aún no hay arranque que los registre (TD-130).
 - TD-236 resuelta: `PartnerCandidates.IsAvailable` es pública y la usa quien sortea; el luto pasa a `WidowhoodRule` (refactor en commit aparte, anterior al test).
-- Dependencias 009, 010 y 012 `Hecha`; manifiesto actualizado a 2026-12-08b (su único cambio desde la versión de la historia que afecta a esta capa: ninguno).
+- Dependencias 009, 010 y 012 `Hecha`; versión del manifiesto puesta a 2026-12-08b (una búsqueda de reglas de ciclo de vida y parejas en el vigente no da ninguna que cambie las de la historia).
 - Sin `/story-readiness` previo.
+
+## Revisión de código
+Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `PartnerFormation.cs`, `WidowhoodRule.cs`, `PartnerCandidates.cs`, `PartnerFormationTests.cs`
+Comprobaciones: build sin warnings, format y tests en verde · ADR-0002 y ADR-0005: COMPLIANT · arquitectura: CLEAN · TDD: OK · Godot: N/A. Revisada por la misma sesión que implementó (sin subagentes).
+1. «Cuántos años dura el día» se calcula de dos formas (`DeathRisk` divide por su constante; `PartnerFormation.DailyChance` usa `SettlerAge.YearsAt(días, 0)`) y la 014 necesita lo mismo — Consecuencia: una tercera copia de F3/F4/F5 — Propuesta: deuda (disparador: historia ciclo-de-vida 014).
+2. Nadie llama todavía a `PartnerFormation.Run` — Consecuencia: en el juego no se forman parejas hasta que el paso diario lo llame tras las muertes, con los mismos `completedSteps` y la lista de sorteados — Propuesta: deuda junto a TD-232 (disparador: historia bucle-y-hash 009).
+3. `lifecycle.partner` y `lifecycle.partner_pick` no los registra ningún arranque — Consecuencia: el primer arranque que construya `PartnerRoll` sin declararlos falla — Propuesta: deuda, añadir a TD-130.
 
 ## Dependencias
 - Depende de: 009, 010, 012
