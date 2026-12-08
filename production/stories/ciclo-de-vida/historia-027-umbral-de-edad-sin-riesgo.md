@@ -1,7 +1,7 @@
 # Historia 027: Umbral de edad sin riesgo
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -76,8 +76,8 @@ N/A — implementar contra los criterios de aceptación
 - La huella del contenido cambia (el parámetro entra en `WriteCanonical`); ningún hash dorado la incluía.
 - CA-96 se prueba con la causa `risk`; `natural_causes` es de la 028.
 - `DieHandlerTests.cs` no se ha tocado: no construye la definición.
-- [PREGUNTA: aplicada la recomendada — `MortalityFreeUntilAgeYears` es el último parámetro del record y es opcional (0 = sin umbral), para no tocar `CreateFounderTests`, `SettlerAgeTests` ni `SettlerTraitsRollerTests`, fuera de los reclamos. La carga siempre lo exige.]
-- [PREGUNTA: aplicada la recomendada — el esquema limita el valor a 0–150 (la definición `age_years` de las tablas) y la regla cruzada de `Content` lo limita a la edad del último punto.]
+- Decidido (2026-12-08): `MortalityFreeUntilAgeYears` es el último parámetro del record y es opcional (0 = sin umbral), para no tocar `CreateFounderTests`, `SettlerAgeTests` ni `SettlerTraitsRollerTests`, fuera de los reclamos. La carga de datos siempre lo exige.
+- Decidido (2026-12-08): el esquema limita el valor a 0–150 (la definición `age_years` de las tablas) y la regla cruzada de `Content` lo limita a la edad del último punto de la tabla.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DeathRisk.cs, LifecycleDefinition.cs, LifecycleBinding.cs, lifecycle.jsonc, lifecycle.schema.json
@@ -91,7 +91,22 @@ Corregido durante la revisión: el comentario de `MortalityStartsWithinTheTable`
 - Desbloquea: 026 (CA-100); 028 va detrás para no tocar a la vez `DailyDeathRollTests.cs`
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 («Cierra así», decisión del usuario) · **Criterios**: 5 de 5 (aplazados: ninguno) · **Veredicto**: COMPLETE WITH NOTES
+**Desviaciones aceptadas por el usuario**:
+- Sin soak: no existe SimCli. Las cifras de F8 las calculó a mano el systems-designer y las confirma el soak de la historia 026.
+- El esquema gana una clave obligatoria sin migración ni subida de `schema_version`, aunque ADR-0007 las pediría: decisión del usuario de no subirla mientras no haya archivos publicados.
+- CA-96 se prueba con la causa `risk`; `natural_causes` llega con la historia 028.
+
+**Evidencias**: tras `git merge main` (ya al día), `dotnet build` sin avisos, `dotnet format --verify-no-changes` sin cambios y tres pasadas de `dotnet test TheGrass.sln` con 3853 tests de Simulation y 598 de Presentation en verde. Soak y capturas: ninguno.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sugerencia 1 → TD-252; sugerencia 2 descartada) · **Captura revisada por**: N/A
+**Desbloquea**: la historia 028.
+
+## Decisiones fuera del diseño
+- Campo `MortalityFreeUntilAgeYears` opcional en `LifecycleDefinition`, obligatorio en los datos (`LifecycleDefinition.cs`, `lifecycle.schema.json`) · se queda, 2026-12-08
+- Límites del umbral: 0–150 en el esquema y hasta la edad del último punto de la tabla en `Content` (`LifecycleBinding.cs`) · se queda, 2026-12-08

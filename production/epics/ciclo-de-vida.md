@@ -75,8 +75,8 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 024 | [Guardado del ciclo de vida](../stories/ciclo-de-vida/historia-024-guardado-del-ciclo-de-vida.md) | Integración | Lista | 0012 |
 | 025 | [La velocidad no cambia el resultado](../stories/ciclo-de-vida/historia-025-invariancia-y-semillas.md) | Integración | Lista | 0002, 0005 |
 | 026 | [Calibración con soak](../stories/ciclo-de-vida/historia-026-calibracion-con-soak.md) | Integración | Lista (el soak espera a SimCli; no se cierra sin necesidades) | 0002 |
-| 027 | [Umbral de edad sin riesgo](../stories/ciclo-de-vida/historia-027-umbral-de-edad-sin-riesgo.md) | Lógica | Lista | 0007, 0004 |
-| 028 | [Causa `natural_causes`](../stories/ciclo-de-vida/historia-028-causa-natural-causes.md) | Lógica | Lista | 0003, 0026 |
+| 027 | [Umbral de edad sin riesgo](../stories/ciclo-de-vida/historia-027-umbral-de-edad-sin-riesgo.md) | Lógica | Hecha (sin soak) | 0007, 0004 |
+| 028 | [Causa `natural_causes`](../stories/ciclo-de-vida/historia-028-causa-natural-causes.md) | Lógica | Lista (desbloqueada: 027 hecha) | 0003, 0026 |
 | 029 | [Textos de las causas de muerte](../stories/ciclo-de-vida/historia-029-textos-de-las-causas.md) | Datos | Lista (tras 028 y 023) | 0027 |
 
 Orden recomendado: 001 → 003 (002 en paralelo; la 003 carga las dos) → 004 → 005 → 006 → 007 → 008 → 009 → 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 023 → 024 → 025 → 026; 018 a 022 cuando se levanten sus bloqueos. Añadidas el 2026-12-08: 027 → 028 (antes de 011 y de 023) y 029 tras la 023; 027 y 028 van antes de la 026. Las historias que dependen de épicas de Núcleo sin crear (atributos, necesidades, trabajo, vegetación, zonas, avisos) usan puertos mínimos de esta épica con dobles; la 018 a 022 sí esperan, porque el sitio y el plantado no se pueden probar sin la vegetación y las zonas reales.
