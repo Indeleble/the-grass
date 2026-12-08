@@ -18,8 +18,6 @@ public class LocaleCoverageTests
 {
     private const string Name = "msgid \"resources.firewood.name\"\nmsgstr ";
 
-    private static readonly string[] ShippedLanguages = ["en", "es"];
-
     [Fact]
     public void TheBaseLocale_IsReadWithoutFormErrorsAndOffersEnglishAndSpanish()
     {
@@ -60,7 +58,7 @@ public class LocaleCoverageTests
         Assert.NotEmpty(causes);
         AssertNone(
         [
-            .. ShippedLanguages.SelectMany(language => causes
+            .. LocaleCoverage.Shipped.SelectMany(language => causes
                 .Select(ReasonKeyOf)
                 .Where(key => translated[language].All(entry => entry.Key != key))
                 .Select(key => $"'{key}' is missing in '{language}'")),
@@ -265,7 +263,7 @@ internal static partial class LocaleCoverage
     private const string English = "en";
 
     // The languages the game ships with (CLAUDE.md, «Idioma»): both must be complete.
-    private static readonly string[] Shipped = [English, "es"];
+    internal static readonly string[] Shipped = [English, "es"];
 
     /// <summary>Texts and '.gender' entries that a shipped language lacks, each with the file to look at.</summary>
     public static IReadOnlyList<string> Missing(LocaleData data)
