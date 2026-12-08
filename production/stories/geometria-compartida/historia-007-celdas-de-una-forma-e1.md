@@ -1,7 +1,7 @@
 # Historia 007: Celdas de una forma (E1) por tramos de fila
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -58,11 +58,13 @@ N/A — implementar contra los criterios de aceptación
 - Soak aplazado: no existe SimCli (respuesta del usuario).
 - Manifiesto actualizado de 2026-12-03c a 2026-12-07f; las reglas de la historia no cambian. Ruta de tests corregida a `Geometry/`.
 - Sin subagente programador (prompt de la sesión). `ArcSampling` y `Stroke` no hacen falta: E1 recibe un polígono. `Predicates.Locate` no sirve para el borde semiabierto; los tests lo usan como oráculo fuera del borde.
-- `StepGeometry.cs` conserva su propia constante `CellSizeMm = 2000` (fuera de los reclamos).
-- [PREGUNTA: aplicada la recomendada «`CellRowRun.LastX` incluido»]
-- [PREGUNTA: aplicada la recomendada «el tamaño del mapa entra como `cellsX` y `cellsZ`; negativo lanza `ArgumentOutOfRangeException`, 0 da lista vacía»]
-- [PREGUNTA: aplicada la recomendada «un polígono que se cruza a sí mismo usa par-impar, como `Predicates.Locate`»]
-- [PREGUNTA: aplicada la recomendada «dos tramos contiguos de una fila se funden en uno»]
+- `StepGeometry.cs` conserva su propia constante `CellSizeMm = 2000` (fuera de los reclamos): TD-182.
+- El criterio de rendimiento solo está comprobado leyendo el código, sin medir tiempos: deuda de medición, TD-183.
+- Incidencia aislada ajena: `CurveModesTests.FittingACurve_DoesNotAllocate` falló una vez; la sesión principal midió 0 fallos en 30 ejecuciones aisladas y 0 en 5 pasadas de la suite completa.
+- Decidido (2026-12-08): `CellRowRun.LastX` va incluido en el tramo.
+- Decidido (2026-12-08): el tamaño del mapa entra como `cellsX` y `cellsZ`; negativo lanza `ArgumentOutOfRangeException`, 0 da lista vacía.
+- Decidido (2026-12-08): un polígono que se cruza a sí mismo usa la regla par-impar, como `Predicates.Locate`.
+- Decidido (2026-12-08): dos tramos contiguos de una fila se funden en uno.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: GridResolve.cs, CellRowRun.cs, ShapeCellsTests.cs
@@ -74,7 +76,17 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: GridResol
 - Desbloquea: historia 008; comandos de zona
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Aplazado: no existe SimCli.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A, no cambia lo visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 (decisión del usuario, «Cerrar, recomendadas») · **Criterios**: 7 de 7 (rendimiento solo por lectura del código) · **Desviaciones**: soak aplazado (no existe SimCli); rendimiento sin medir (TD-183); constante de celda repetida en `StepGeometry.cs` (TD-182) · **Evidencias**: `ShapeCellsTests`; tras `git merge main`, build sin warnings, `dotnet format --verify-no-changes` OK y `dotnet test TheGrass.sln` con 3425 (Simulation) + 491 (Presentation), 0 fallan
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (sugerencia 1 → TD-182; sugerencia 2 descartada) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- `CellRowRun.LastX` incluido en el tramo (`CellRowRun.cs`) · se queda, 2026-12-08
+- Tamaño del mapa como `cellsX` y `cellsZ`; negativo lanza, 0 da lista vacía (`GridResolve.cs`) · se queda, 2026-12-08
+- Polígono que se cruza: regla par-impar (`GridResolve.cs`) · se queda, 2026-12-08
+- Tramos contiguos de una fila fundidos (`GridResolve.cs`) · se queda, 2026-12-08
