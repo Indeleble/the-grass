@@ -6,7 +6,11 @@ using System.Linq;
 namespace TheGrass.Content.Locale;
 
 /// <summary>Finds the languages of every layer and merges them by (language, key); the last layer wins (ADR-0027 D8).</summary>
-/// <remarks>A layer with any form error is left out whole: a mod with an error does not load (ADR-0027 N8); the caller blocks start-up when the base game has one.</remarks>
+/// <remarks>
+/// A replaced entry is not dropped: the entries of a key follow each other in load order and the last one is in force,
+/// so that an entry later discarded for its meaning leaves the earlier text (idioma-y-textos, edge case 7).
+/// A layer with any form error is left out whole: a mod with an error does not load (ADR-0027 N8); the caller blocks start-up when the base game has one.
+/// </remarks>
 public static class LocaleMerger
 {
     private const string LanguageFileName = "language.po";
@@ -17,7 +21,7 @@ public static class LocaleMerger
 
     public static LocaleSet Merge(IReadOnlyList<LocaleLayer> layers)
     {
-        var merged = new Dictionary<string, Dictionary<string, PoEntry>>(StringComparer.Ordinal);
+        var merged = new Dictionary<string, Dictionary<string, List<PoEntry>>>(StringComparer.Ordinal);
         var notices = new List<LocaleNotice>();
         var offered = OfferedLanguages(layers);
         foreach (var layer in layers)
@@ -81,7 +85,7 @@ public static class LocaleMerger
     private static void MergeLayer(
         string origin,
         Dictionary<string, List<PoEntry>> languages,
-        Dictionary<string, Dictionary<string, PoEntry>> merged,
+        Dictionary<string, Dictionary<string, List<PoEntry>>> merged,
         List<LocaleNotice> notices)
     {
         foreach (var language in OrdinalSorted(languages.Keys))
@@ -89,7 +93,7 @@ public static class LocaleMerger
             var entries = languages[language];
             if (!merged.TryGetValue(language, out var current))
             {
-                current = new Dictionary<string, PoEntry>(StringComparer.Ordinal);
+                current = new Dictionary<string, List<PoEntry>>(StringComparer.Ordinal);
                 merged[language] = current;
             }
 
@@ -105,22 +109,33 @@ public static class LocaleMerger
 
             foreach (var entry in entries)
             {
-                current[entry.Key] = entry;
+                Stack(current, entry);
             }
         }
     }
 
-    private static bool KeepsEarlierGender(string key, HashSet<string> ownKeys, Dictionary<string, PoEntry> current) =>
+    private static void Stack(Dictionary<string, List<PoEntry>> current, PoEntry entry)
+    {
+        if (!current.TryGetValue(entry.Key, out var stack))
+        {
+            stack = [];
+            current[entry.Key] = stack;
+        }
+
+        stack.Add(entry);
+    }
+
+    private static bool KeepsEarlierGender(string key, HashSet<string> ownKeys, Dictionary<string, List<PoEntry>> current) =>
         key.EndsWith(NameSuffix, StringComparison.Ordinal)
         && !ownKeys.Contains(key + GenderSuffix)
         && current.ContainsKey(key + GenderSuffix);
 
-    private static Dictionary<string, IReadOnlyList<PoEntry>> Sorted(Dictionary<string, Dictionary<string, PoEntry>> merged)
+    private static Dictionary<string, IReadOnlyList<PoEntry>> Sorted(Dictionary<string, Dictionary<string, List<PoEntry>>> merged)
     {
         var result = new Dictionary<string, IReadOnlyList<PoEntry>>(StringComparer.Ordinal);
         foreach (var language in OrdinalSorted(merged.Where(pair => pair.Value.Count > 0).Select(pair => pair.Key)))
         {
-            var entries = merged[language].Values.OrderBy(entry => entry.Key, StringComparer.Ordinal).ToArray();
+            var entries = OrdinalSorted(merged[language].Keys).SelectMany(key => merged[language][key]).ToArray();
             result[language] = Array.AsReadOnly(entries);
         }
 

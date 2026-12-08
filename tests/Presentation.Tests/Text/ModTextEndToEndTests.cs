@@ -73,7 +73,7 @@ public class ModTextEndToEndTests
         Assert.Equal("Jugar ya", game.Catalogue.Text(Play));
     }
 
-    [Fact(Skip = "TD-135: LocaleMerger keeps only the winning entry, so the replaced text is lost (src/Content, outside story 016).")]
+    [Fact]
     public void Ca10_ADiscardedEntry_ShowsTheEarlierText()
     {
         var game = Load("wrong_meaning");
@@ -83,11 +83,69 @@ public class ModTextEndToEndTests
         Assert.Equal("Leña agotada", game.Catalogue.Format(Exhausted, Firewood()));
     }
 
-    [Fact(Skip = "Known bug: EntryValidator takes the merged 'en' as reference, so the base 'es' entry gets blamed and blocks start-up (outside story 016).")]
+    [Fact]
     public void AModRewritingAnEnglishPhraseWithoutASlot_DoesNotBlockTheBaseGame()
     {
         var game = Load("english_rewrite");
 
+        Assert.False(game.BlocksStartup);
+    }
+
+    [Fact]
+    public void AnEnglishRewriteWithoutASlot_IsDiscardedAndOnlyTheModIsBlamed()
+    {
+        var game = Load("english_rewrite");
+
+        var error = Assert.Single(Section(game, "english_rewrite").Errors);
+
+        Assert.Equal("alerts.stock.empty", error.Key);
+        Assert.EndsWith("rewrite.po", error.File, StringComparison.Ordinal);
+        Assert.True(error.Line > 0);
+        Assert.All(game.Diagnostics, diagnostic => Assert.Equal("mod:english_rewrite", diagnostic.Origin));
+        Assert.Equal("Firewood exhausted", game.Catalogue.Format(Exhausted, Firewood()));
+    }
+
+    [Fact]
+    public void AnEnglishRewriteWithAParameterTheGameDoesNotDeliver_IsDiscarded()
+    {
+        using var mods = new TemporaryMods();
+        var ghost = mods.Add("ghost", "en", ("alerts.stock.empty", "{resource} {ghost}"));
+
+        var game = Load(ghost);
+
+        Assert.Equal("alerts.stock.empty", Assert.Single(Section(game, "ghost").Errors).Key);
+        Assert.Equal("Firewood exhausted", game.Catalogue.Format(Exhausted, Firewood()));
+        Assert.False(game.BlocksStartup);
+    }
+
+    // A key only mods have has no game text to be compared with, so one English rewrite never discards another.
+    [Fact]
+    public void TwoModsRewritingAnEnglishKeyOfTheirOwn_AreNotComparedWithEachOther()
+    {
+        using var mods = new TemporaryMods();
+        var first = mods.Add("first", "en", ("ui.mod.greeting", "Hello {name}"));
+        var second = mods.Add("second", "en", ("ui.mod.greeting", "Hello"));
+
+        var game = Load(first, second);
+
+        Assert.Empty(game.Report.Mods);
+        Assert.Equal("Hello", game.Catalogue.Text(Key("ui.mod.greeting")));
+    }
+
+    [Theory]
+    [InlineData("{count, number} fichas", "{count, plural, one {rota}}", "1 fichas")]
+    [InlineData("{count} {ghost}", "{count, plural, one {rota}}", "1 pieza")]
+    public void ADiscardedEntryOfTheLastMod_ShowsTheEarlierModAndThenTheBaseGame(string earlier, string last, string expected)
+    {
+        using var mods = new TemporaryMods();
+        var first = mods.Add("first", "es", ("ui.stock.count", earlier));
+        var second = mods.Add("second", "es", ("ui.stock.count", last));
+
+        var game = Load(first, second);
+        game.Catalogue.SelectLanguage("es");
+
+        Assert.Equal(expected, game.Catalogue.Format(Pieces, TextArguments.Of(("count", 1))));
+        Assert.Equal("ui.stock.count", Assert.Single(Section(game, "second").Errors).Key);
         Assert.False(game.BlocksStartup);
     }
 
@@ -173,11 +231,13 @@ public class ModTextEndToEndTests
     private static ModTextSection Section(Loaded game, string mod) =>
         Assert.Single(game.Report.Mods, section => section.Origin == "mod:" + mod);
 
+    private static Loaded Load(params string[] mods) => Load(mods.Select(Layer).ToArray());
+
     // The same steps the game layer follows: it is the only one that sees both Content and Presentation.
-    private static Loaded Load(params string[] mods)
+    private static Loaded Load(params LocaleLayer[] mods)
     {
         const string baseOrigin = "base";
-        var layers = mods.Select(Layer).Prepend(Layer("_base")).ToList();
+        var layers = mods.Prepend(Layer("_base")).ToList();
         var set = LocaleMerger.Merge(layers);
         var entries = set.Languages.ToDictionary(
             language => language.Key,
@@ -198,10 +258,11 @@ public class ModTextEndToEndTests
             .Build();
 
         return new Loaded(
-            new TextCatalogue(entries, metadata.Languages, meaning.Discarded),
+            new TextCatalogue(meaning.Accepted, metadata.Languages),
             metadata.Languages,
             report,
-            metadata.BlocksStartup || meaning.BlocksStartup);
+            metadata.BlocksStartup || meaning.BlocksStartup,
+            [.. metadata.Diagnostics, .. meaning.Diagnostics]);
     }
 
     private static ModTextIssue Issue(LocaleNotice notice) => new(
@@ -233,5 +294,24 @@ public class ModTextEndToEndTests
         TextCatalogue Catalogue,
         IReadOnlyList<LanguageMetadata> Languages,
         ModTextReport Report,
-        bool BlocksStartup);
+        bool BlocksStartup,
+        IReadOnlyList<TextDiagnostic> Diagnostics);
+
+    // Mods written for one test, for the combinations the shared fixtures do not have.
+    private sealed class TemporaryMods : IDisposable
+    {
+        private readonly string _root = Path.Combine(Path.GetTempPath(), "mod-texts-" + Guid.NewGuid().ToString("N"));
+
+        public LocaleLayer Add(string name, string language, params (string Key, string Text)[] entries)
+        {
+            var locale = Path.Combine(_root, name);
+            var folder = Directory.CreateDirectory(Path.Combine(locale, language)).FullName;
+            var header = $"msgid \"\"\nmsgstr \"\"\n\"Language: {language}\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\n";
+            var body = string.Concat(entries.Select(entry => $"msgid \"{entry.Key}\"\nmsgstr \"{entry.Text}\"\n\n"));
+            File.WriteAllText(Path.Combine(folder, "texts.po"), header + body);
+            return new LocaleLayer("mod:" + name, locale);
+        }
+
+        public void Dispose() => Directory.Delete(_root, recursive: true);
+    }
 }

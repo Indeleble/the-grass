@@ -5,9 +5,12 @@ using System.Linq;
 namespace TheGrass.Presentation.Text;
 
 /// <summary>Result of validating the meaning of every entry (ADR-0027 D9, points 2 to 6).</summary>
+/// <param name="Discarded">The keys with at least one discarded entry; an earlier entry of the key may still be in force.</param>
+/// <param name="Accepted">The entries that were not discarded, in their order: what the catalogue is built from.</param>
 public sealed record EntryValidationResult(
     IReadOnlyList<TextDiagnostic> Diagnostics,
-    IReadOnlySet<(string Language, string Key)> Discarded)
+    IReadOnlySet<(string Language, string Key)> Discarded,
+    IReadOnlyDictionary<string, IReadOnlyList<TextEntry>> Accepted)
 {
     public bool BlocksStartup => Diagnostics.Any(diagnostic => diagnostic.BlocksStartup);
 }
@@ -15,7 +18,8 @@ public sealed record EntryValidationResult(
 /// <summary>
 /// Validates patterns, holes, plurals, genders and sex. <paramref name="signatures"/> maps a text key to the kind of
 /// each of its parameters; a parameter not listed is plain. In the base game an error blocks the start; in a mod it
-/// drops only that entry (ADR-0027 D9).
+/// drops only that entry (ADR-0027 D9). Holes are compared with the English of the base game, never with a mod's
+/// rewrite of it, so that no mod can make a base phrase wrong.
 /// </summary>
 public sealed class EntryValidator(
     string baseOrigin,
@@ -48,10 +52,16 @@ public sealed class EntryValidator(
             }
         }
 
-        return new EntryValidationResult(run.Diagnostics, run.Discarded);
+        return new EntryValidationResult(run.Diagnostics, run.Discarded, run.Without(languages));
     }
 
     private bool IsBase(string origin) => string.Equals(origin, baseOrigin, StringComparison.Ordinal);
+
+    private EnglishReference ReferenceOf(IGrouping<string, TextEntry> english)
+    {
+        var original = english.LastOrDefault(entry => IsBase(entry.Origin));
+        return new EnglishReference(_collector.Collect((original ?? english.Last()).Text), original is not null);
+    }
 
     private IReadOnlyDictionary<string, ParameterKind>? KindsOf(string key) =>
         signatures.TryGetValue(key, out var kinds) ? kinds : null;
@@ -64,16 +74,28 @@ public sealed class EntryValidator(
 
     private static bool HasGenders(LanguageMetadata language) => language.Genders.Any(gender => gender != AgreementArguments.NoGenders);
 
+    // The English phrase a key is compared with: the one of the base game or, for a key only mods have, the winning one.
+    private sealed record EnglishReference(PatternShape Shape, bool FromBase);
+
     private sealed class Run(EntryValidator owner, IReadOnlyList<TextEntry> english)
     {
-        private readonly Dictionary<string, PatternShape> _englishShapes =
+        private readonly Dictionary<string, EnglishReference> _references =
             english.Where(entry => !entry.Key.StartsWith(MetadataPrefix, StringComparison.Ordinal))
                 .GroupBy(entry => entry.Key, StringComparer.Ordinal)
-                .ToDictionary(group => group.Key, group => owner._collector.Collect(group.Last().Text), StringComparer.Ordinal);
+                .ToDictionary(group => group.Key, owner.ReferenceOf, StringComparer.Ordinal);
+
+        // By instance: two layers may hold equal texts and only one of them be wrong.
+        private readonly HashSet<TextEntry> _rejected = new(ReferenceEqualityComparer.Instance);
 
         public List<TextDiagnostic> Diagnostics { get; } = [];
 
         public HashSet<(string Language, string Key)> Discarded { get; } = [];
+
+        public Dictionary<string, IReadOnlyList<TextEntry>> Without(IReadOnlyDictionary<string, IReadOnlyList<TextEntry>> languages) =>
+            languages.ToDictionary(
+                language => language.Key,
+                language => (IReadOnlyList<TextEntry>)language.Value.Where(entry => !_rejected.Contains(entry)).ToArray(),
+                StringComparer.Ordinal);
 
         public void CheckLanguage(LanguageMetadata language, IReadOnlyList<TextEntry> entries)
         {
@@ -110,7 +132,7 @@ public sealed class EntryValidator(
                 return;
             }
 
-            if (language.Code != English && !_englishShapes.ContainsKey(entry.Key))
+            if (language.Code != English && !_references.ContainsKey(entry.Key))
             {
                 Report(language, entry, TextDiagnosticKind.MissingEnglishName, "the English text has no such name", discard: false);
             }
@@ -144,22 +166,55 @@ public sealed class EntryValidator(
 
         private void CheckParameters(LanguageMetadata language, TextEntry entry, PatternShape shape)
         {
+            var reference = ReferenceFor(entry);
+            CheckDelivered(language, entry, shape, reference);
+            if (language.Code == English && reference is { FromBase: true } && !owner.IsBase(entry.Origin))
+            {
+                CheckKeepsHoles(language, entry, shape, reference.Shape);
+            }
+        }
+
+        private void CheckDelivered(LanguageMetadata language, TextEntry entry, PatternShape shape, EnglishReference? reference)
+        {
             var delivered = DeliveredExtras(entry.Key);
-            _englishShapes.TryGetValue(entry.Key, out var reference);
+
+            // English texts of a key only mods have are not compared with each other: none of them is the original.
+            var original = language.Code != English || reference is { FromBase: true } ? reference?.Shape : null;
             foreach (var name in shape.Parameters.Order(StringComparer.Ordinal).Where(name => !delivered.Contains(name)))
             {
                 if (ReservedSuffixes.TryGetStem(name, out var stem))
                 {
-                    var known = shape.Parameters.Contains(stem) || reference?.Parameters.Contains(stem) == true;
-                    var kind = known ? TextDiagnosticKind.UnknownParameter : TextDiagnosticKind.ReservedSuffix;
-                    Error(language, entry, kind, $"parameter '{name}' is not delivered for '{stem}'");
+                    Error(language, entry, SuffixErrorKind(stem, shape, reference?.Shape), $"parameter '{name}' is not delivered for '{stem}'");
                 }
-                else if (reference is not null && language.Code != English && !reference.Parameters.Contains(name))
+                else if (original is not null && !original.Parameters.Contains(name))
                 {
                     Error(language, entry, TextDiagnosticKind.UnknownParameter, $"parameter '{name}' does not exist in the English text");
                 }
             }
         }
+
+        private static TextDiagnosticKind SuffixErrorKind(string stem, PatternShape shape, PatternShape? english) =>
+            shape.Parameters.Contains(stem) || english?.Parameters.Contains(stem) == true
+                ? TextDiagnosticKind.UnknownParameter
+                : TextDiagnosticKind.ReservedSuffix;
+
+        // A translation may leave a hole out (ADR-0027 D9, point 3); a rewrite of the English original may not (CA-T023-1).
+        private void CheckKeepsHoles(LanguageMetadata language, TextEntry entry, PatternShape shape, PatternShape original)
+        {
+            var missing = original.Parameters
+                .Where(name => !ReservedSuffixes.TryGetStem(name, out _) && !shape.Parameters.Contains(name))
+                .Order(StringComparer.Ordinal);
+            foreach (var name in missing)
+            {
+                Error(language, entry, TextDiagnosticKind.UnknownParameter, $"parameter '{name}' of the English text of the game is missing");
+            }
+        }
+
+        // A base entry is only ever compared with base English: what a mod adds cannot make it wrong.
+        private EnglishReference? ReferenceFor(TextEntry entry) =>
+            _references.TryGetValue(entry.Key, out var reference) && (reference.FromBase || !owner.IsBase(entry.Origin))
+                ? reference
+                : null;
 
         private HashSet<string> DeliveredExtras(string key)
         {
@@ -236,6 +291,7 @@ public sealed class EntryValidator(
             if (discard && !isBase)
             {
                 Discarded.Add((language.Code, entry.Key));
+                _rejected.Add(entry);
             }
         }
     }
