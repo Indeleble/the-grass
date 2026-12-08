@@ -1,7 +1,7 @@
 # Historia 012: Compatibilidad y candidatos de pareja
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -59,10 +59,11 @@ Con error ...PartnerCandidatesTests.CollectFor_AGreatGrandparentAndTheirDescenda
 ## Desviaciones
 - Soak aplazado: no existe SimCli (respuesta del prompt, 2026-12-08).
 - Manifiesto actualizado de 2026-12-06b a 2026-12-08a; las reglas de la historia no cambian.
+- Coste: la historia pedía O(colonos) y la implementación recorre todas las fichas (fallecidos incluidos) en O(n log n) por cada sorteo que sale. No usa `TheGrass.Simulation.Indexing` porque `SettlerTable` tendría que marcar los cambios y está fuera de los reclamos. No hay búsquedas O(n) por candidato. Aceptada (2026-12-08), TD-235.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada — los medio hermanos (comparten solo madre o solo padre) cuentan como hermanos] (`KinshipCheck.cs`).
-- [PREGUNTA: aplicada la recomendada — ascendientes y descendientes sin límite de generaciones, como dice la regla 13, y no solo hasta el abuelo de las notas] (`KinshipCheck.cs`). El recorrido se poda por fecha de nacimiento, así que lo acota la diferencia de edad.
+- Decidido (2026-12-08): quienes comparten solo madre o solo padre cuentan como hermanos y no pueden emparejarse (`KinshipCheck.cs`).
+- Decidido (2026-12-08): ascendientes y descendientes se impiden sin límite de generaciones, como dice la regla 13, aunque las notas de implementación solo mencionaban hasta el abuelo (`KinshipCheck.cs`). El recorrido se poda por fecha de nacimiento, así que lo acota la diferencia de edad.
 - `CollectFor` rellena la lista que le da quien llama (la vacía antes) y da por disponible al que sortea; comprobarlo es del paso diario (013).
 
 ## Coste
@@ -73,13 +74,24 @@ Con error ...PartnerCandidatesTests.CollectFor_AGreatGrandparentAndTheirDescenda
 - Desbloquea: 013
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: OrientationCompatibility.cs, KinshipCheck.cs, PartnerCandidates.cs, PartnerCandidatesTests.cs
 1. `CollectFor` recorre todas las fichas (también fallecidos) pidiendo cada una por id, y supone ids de 1 a `Count` (como `CreateFounderHandler`) — Consecuencia: el coste crece con los muertos acumulados, O(n log n) frente al O(colonos) de la historia — Propuesta: deuda (disparador: medición de 026; entonces, recorrido por filas o índice de disponibles con `Indexing`).
 2. La condición de disponibilidad (vivo, edad mínima, sin pareja, luto) es privada y 013 la necesita para el que sortea — Consecuencia: 013 podría duplicarla — Propuesta: deuda (disparador: 013; hacerla pública con su test).
 3. CA-86 solo se comprueba hasta la lista vacía — Consecuencia: nada verifica todavía que la tirada con lista vacía no forme pareja — Propuesta: deuda (disparador: 013).
+
+Decidido (2026-12-08): las tres van a deuda (TD-235, TD-236 y TD-237).
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 (CA-86 comprobado hasta la lista vacía; la tirada se prueba en 013, TD-237) · **Desviaciones**: soak aplazado (no existe SimCli); coste O(n log n) frente a O(colonos) (TD-235) · **Evidencias**: `PartnerCandidatesTests`; tras `git merge main`, 3744 tests de Simulation y 598 de Presentation en verde en tres pasadas, build sin warnings y formato sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Los medio hermanos cuentan como hermanos (`KinshipCheck.cs`) · se queda, 2026-12-08
+- Parentesco en línea directa sin límite de generaciones (`KinshipCheck.cs`) · se queda, 2026-12-08
+- `CollectFor` da por disponible a quien sortea (`PartnerCandidates.cs`) · contrato para 013, cubierto por TD-236
