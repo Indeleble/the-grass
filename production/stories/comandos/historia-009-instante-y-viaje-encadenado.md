@@ -1,7 +1,7 @@
 # Historia 009: Traspasos con instante y viaje encadenado
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -60,26 +60,46 @@ N/A — implementar contra los criterios de aceptación
 
 ## Desviaciones y decisiones
 - Soak aplazado: no existe SimCli (decisión del usuario).
-- CA-23h: (c2) y (d) siguen sin cubrir. (d) no cabe aquí: no hay repetición desde el registro (comandos 008) ni hash del estado en esta historia.
+- CA-23h: (c2) y (d) siguen sin cubrir aquí. (d) no cabe: falta repetir la partida desde el registro y comparar el hash; la cubre comandos 008. (c2) sigue sin historia dueña.
 - TD-158: no se guarda nada nuevo. Instante y viaje salen del propio comando; los viajes rotos viven solo dentro de `ApplyPending`.
-- [PREGUNTA: aplicada la recomendada] El viaje es `TripId(long)`, con `TripId.None` (valor por defecto) = «no es parte de ningún viaje»: su rechazo no descarta nada.
-- [PREGUNTA: aplicada la recomendada] Un viaje se identifica por (origen, emisor, `TripId`): un mod no puede romper el viaje de un sistema ni de otro mod.
-- [PREGUNTA: aplicada la recomendada] El traspaso descartado tiene resultado consultable (no aplicado, `RejectionReasons.TripDiscarded` = −2), no se valida y no suma en el contador de rechazos (solo suma el que rompió el viaje).
-- [PREGUNTA: aplicada la recomendada] El descarte dura la fase 1 en curso: en el paso siguiente el mismo `TripId` vuelve a valer.
-- [PREGUNTA: aplicada la recomendada] `paso_mundo_s` se inyecta como `CommandTypeRegistry(int worldStepSeconds)`; un registro sin él rechaza al arrancar un tipo `ITimedCommand`.
+- Decidido (2026-12-08): el viaje es `TripId(long)`, con `TripId.None` (valor por defecto) = «no es parte de ningún viaje»: su rechazo no descarta nada.
+- Decidido (2026-12-08): un viaje se identifica por (origen, emisor, `TripId`): un mod no puede romper el viaje de un sistema ni de otro mod.
+- Decidido (2026-12-08): el traspaso descartado tiene resultado consultable (no aplicado, `RejectionReasons.TripDiscarded` = −2), no se valida y no suma en el contador de rechazos (solo suma el que rompió el viaje).
+- Decidido (2026-12-08): el descarte dura la fase 1 en curso: en el paso siguiente el mismo `TripId` vuelve a valer.
+- Decidido (2026-12-08): `paso_mundo_s` se inyecta como `CommandTypeRegistry(int worldStepSeconds)`; un registro sin él rechaza al arrancar un tipo `ITimedCommand`.
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-003-cola-y-emisores.md
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ITimedCommand.cs, CommandQueue.cs, CommandTypeRegistry.cs, RejectionReasons.cs, TimedCommandTests.cs (revisión en la misma sesión, sin especialistas)
 1. A igual instante y mismo emisor ordena la secuencia, es decir, el orden de emisión; todos los colonos comparten emisor — Consecuencia: si transporte los recorre en orden inestable, la partida deja de ser determinista — Propuesta: deuda (disparador: primera historia de colonos/transporte que emita traspasos: iterar colonos en orden estable, con test)
 2. La unicidad de `TripId` entre los colonos de un emisor no la comprueba la cola — Consecuencia: dos colonos con el mismo número se descartan los traspasos entre sí — Propuesta: deuda (mismo disparador: el contador de viajes es estado del sistema, no del colono suelto)
 3. Las interfaces de ADR-0003 solo declaran `InstantMs`; el código añade `Trip` (confirmado el 2026-12-05) — Consecuencia: quien lea solo el ADR no sabrá que existe — Propuesta: nota posterior en ADR-0003 (principal, modo admin)
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 (ninguno aplazado) · **Evidencias**: `TimedCommandTests`; en la punta de la rama, build con 0 advertencias, format sin cambios y `dotnet test TheGrass.sln` en verde en la segunda pasada (Simulation 3911, Presentation 605); en la primera falló `CompactionTests.Compact_InSteadyState_DoesNotAllocate`, ajeno a la historia (TD-189). La rama incluye ya comandos 008 y 015, sin cerrar
+**Desviaciones** (aceptadas por el usuario, 2026-12-08):
+- Soak aplazado: no existe SimCli.
+- Implementada dentro de una cadena en la misma rama, con la 005 implementada y sin cerrar en ese momento.
+- CA-23h: (d) la cubre comandos 008; (c2) sigue sin historia dueña (TD-181).
+
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión, sin contexto limpio); sugerencias 1 y 2 → TD-255 y TD-256; la 3 no es deuda de código: es una propuesta de nota posterior en ADR-0003 (modo admin) · **Captura revisada por**: N/A
+
+**Propuesta pendiente (principal, modo admin)**: nota posterior en ADR-0003: `ITimedCommand` declara `Trip` además de `InstantMs`, y la cola descarta los traspasos posteriores del viaje rechazado.
+
+## Decisiones fuera del diseño
+- `ITimedCommand` añade `Trip` y el descarte lo hace la cola (`src/Simulation/Commands/ITimedCommand.cs`, `CommandQueue.cs`) · se queda, 2026-12-05
+- Un instante fuera de [0, paso) lanza `ArgumentOutOfRangeException` al emitir, también dentro de la llamada de un mod (`CommandTypeRegistry.cs`) · se queda, 2026-12-05
+- `TripId.None` significa «sin viaje»: su rechazo no descarta nada (`ITimedCommand.cs`) · se queda, 2026-12-08
+- Un viaje se identifica por origen, emisor y `TripId` (`CommandQueue.cs`) · se queda, 2026-12-08
+- El traspaso descartado deja resultado consultable (`TripDiscarded`), no se valida y no suma rechazos (`CommandQueue.cs`, `RejectionReasons.cs`) · se queda, 2026-12-08
+- El descarte dura solo la fase 1 en curso (`CommandQueue.cs`) · se queda, 2026-12-08
+- La duración del paso se inyecta con `CommandTypeRegistry(int worldStepSeconds)`; sin ella, registrar un tipo con instante falla al arrancar (`CommandTypeRegistry.cs`) · se queda, 2026-12-08
