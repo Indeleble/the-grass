@@ -1,7 +1,7 @@
 # Historia 011: Uniones compuestas, identificadores estables y límites como causas
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -73,6 +73,12 @@ N/A — implementar contra los criterios de aceptación
 - Soak aplazado: no existe SimCli.
 - Sin `/story-readiness` previo.
 - TD-213 y TD-214 tenían como disparador tocar `JunctionBuilder.cs` y no se han hecho (piden un archivo no reclamado o quedan fuera de la historia).
+- Reclamos de más: además de `data/`, la sesión reclamó `src/Content/RoadJunctionBinding.cs`, `tests/Simulation.Tests/Content/DataFolderTests.cs` y `tests/Simulation.Tests/Time/WorldTimeDataTests.cs` (sin el enlace, un `.jsonc` nuevo hace fallar la carga de `data/`). La historia queda con 6 archivos de código sin contar tests, en el límite.
+- La especificación de caminos (regla 1 y tabla de parámetros) aún dice que `union_distancia_min_m` es calculada; ahora es un dato de `data/`. Pendiente de `/propagate-design-change` en la principal.
+
+## Pendiente
+- Revisión del systems-designer de los valores nuevos de `data/logistics/roads/junctions.jsonc` (8 m, 10 m y su interpolación), como pide `.claude/rules/data.md`. No está hecha (TD-248).
+- Glosario (`min_junction_distance_by_width`, `road_junctions`): lo escribe la principal.
 
 ## Decisiones del usuario (2026-12-08)
 1. CU-07 se cumple tal como está escrito: las dos calzadas paralelas que se pisan se absorben en una más ancha.
@@ -85,20 +91,20 @@ N/A — implementar contra los criterios de aceptación
 
 **Distancia de fusión:** `min_junction_distance_by_width`: puntos (1,5 m → 8 m) y (4 m → 10 m), lineal entre ellos y plana fuera. Se toma el ancho mayor de cada unión y, si difieren, la media de las dos distancias. Con 3 m: 8 + (3 − 1,5) × 2 / 2,5 = 9,2 m (CA-95: 8 m fusiona, 12 m no). La distancia final es la mayor entre esta, la suma de los núcleos dibujados (ángulos agudos) y `separacion_nodos_min_m`.
 
-## Preguntas (aplicada la recomendada)
-1. [PREGUNTA: aplicada la recomendada una curva por ancho en `data/`] Alternativa: un margen único sobre el núcleo dibujado, que no da a la vez los 10 m y los 8 m.
-2. [PREGUNTA: aplicada la recomendada absorber también cuando las calzadas solo se tocan] CU-06 llama solape a las bandas que se tocan entre dos caminos sin unión. Alternativa: `overlap` también dentro de una unión compuesta.
-3. [PREGUNTA: aplicada la recomendada `overlap` cuando la calzada estrecha queda entera dentro de la ancha] Alternativa: absorberla dejando su tira sin parte propia.
+## Preguntas de la segunda vuelta (resueltas)
+1. Decidido (2026-12-08): la distancia de fusión es una curva por ancho en `data/`. Alternativa descartada: un margen único sobre el núcleo dibujado, que no da a la vez los 10 m y los 8 m.
+2. Decidido (2026-12-08): también se absorben las calzadas que solo se tocan. Alternativa descartada: `overlap` como en CU-06.
+3. Decidido (2026-12-08): si la calzada estrecha queda entera dentro de la ancha, da `overlap`. Alternativa descartada: absorberla dejando su tira sin parte propia.
 
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-010-union-de-un-nodo.md
 - Desbloquea: evaluador de caminos
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Aplazado: no existe SimCli.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia lo visible.
+- [x] /revisar-codigo aprobado.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: JunctionBuilder.cs, CompoundJunction.cs, JunctionLimits.cs (misma sesión que implementó, sin revisor aparte)
@@ -113,3 +119,16 @@ Fecha: 2026-12-08 (segunda vuelta) · Veredicto: APPROVED WITH SUGGESTIONS · Ar
 7. Se absorbe sin límite de longitud; la regla «Junto a un camino» da solape a dos superficies que se tocan fuera de una unión — Consecuencia: el evaluador puede admitir desde una unión compuesta lo que rechaza sin ella — Propuesta: deuda (disparador: evaluador de caminos).
 8. `CompoundJunction.cs` (unas 480 líneas, con `SideBySideRoads` dentro) y `JunctionBuilder.cs` (unas 620) pasan de 300; `Absorb` y `FromRing` tienen 5 parámetros (amplía la 4) — Consecuencia: cuesta más leerlo — Propuesta: deuda (disparador: próxima historia que toque estos archivos; `SideBySideRoads` a su archivo).
 9. `min_junction_distance_by_width` no está en el glosario y la especificación sigue diciendo «calculado» — Consecuencia: especificación y datos dicen cosas distintas — Propuesta: arreglar en la principal (glosario y `/propagate-design-change`, con revisión del systems-designer como pide `data.md`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 7 de 7 (aplazados: ninguno) · **Desviaciones**: soak aplazado (no existe SimCli), sin `/story-readiness`, reclamos de más, especificación de caminos sin propagar y revisión del systems-designer pendiente · **Evidencias**: `CompoundJunctionTests` y `JunctionShapeTests`; tras `git merge main`, `dotnet test TheGrass.sln` da 3820 (Simulation) y 598 (Presentation) en verde, sin omitidos, en tres pasadas; build sin warnings y format sin cambios
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (misma sesión que implementó) · **Captura revisada por**: N/A
+**Deuda**: cerradas TD-210, TD-211 y TD-212; ampliadas TD-213 y TD-214; nuevas TD-242 a TD-248
+
+## Decisiones fuera del diseño
+- Solo se fusionan uniones unidas directamente por un tramo (`CompoundJunction.cs`) · se queda, 2026-12-08
+- `overlap` cuando la esquina no cabe o la lateral vuelve a pisar la curva, aunque CU-08 solo cita los límites de la regla 1 (`JunctionBuilder.cs`) · se queda, 2026-12-08
+- Identificadores provisionales desde 2^62 (`CompoundJunction.cs`) · se queda, 2026-12-08
+- La distancia de fusión es una curva por ancho (`data/logistics/roads/junctions.jsonc`) · se queda, 2026-12-08
+- También se absorben las calzadas que solo se tocan (`CompoundJunction.cs`) · se queda, 2026-12-08
+- La calzada estrecha entera dentro de la ancha da `overlap` (`CompoundJunction.cs`) · se queda, 2026-12-08
