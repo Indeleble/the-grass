@@ -32,6 +32,7 @@
 
 ## Notas de implementación
 - La creación del hijo y las muertes son de ciclo de vida.
+- (2026-12-08) Esta historia **no** es el orquestador de la creación. Lo que ciclo-de-vida 007 le atribuye («un rechazo hace fallar la creación entera» y leer el id del fundador con `Outcomes.TryGet` tras `ApplyPending`) es de la historia 004.
 
 ## Fuera de alcance
 - Pantalla del resumen.

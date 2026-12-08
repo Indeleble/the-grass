@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/estado-de-la-partida-004-orquestador-de-la-creacion
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), reglas 4 y 9
@@ -31,6 +31,7 @@
 - [ ] CA-EST004-3: GIVEN un manejador que emite otro comando THEN se aplica en una ronda posterior antes de entregar; GIVEN un bucle THEN la creación falla al llegar al máximo de rondas.
 - [ ] CA-EST004-4: misma semilla, tamaño y datos dan la misma secuencia de comandos y el mismo hash.
 - [ ] CA-EST004-5: un comando rechazado hace que aplicar lo pendiente devuelva falso y no haya entrega.
+- [ ] CA-EST004-6 (añadido el 2026-12-08): GIVEN una creación con varias rondas de comandos, todas en el paso 0, y un rechazo en una ronda que no es la última WHEN se aplica lo pendiente THEN el rechazo se detecta tras esa ronda, la creación falla y no hay entrega; los resultados de cada ronda se pueden leer antes de la siguiente. Motivo: cada `ApplyPending` borra los resultados anteriores (`CommandQueue.Outcomes`, comandos 004).
 - [ ] CA-04: test de arquitectura: la creación no usa `DateTime` ni `Random`, y el punto de aplicación solo lo usa la creación.
 - [ ] Determinismo: es objeto de la historia.
 - [ ] Rendimiento: a fijar con los pasos reales.
@@ -38,6 +39,8 @@
 ## Notas de implementación
 - Cada paso es una interfaz inyectada; los reales llegan con sus épicas. Interfaces internas: ADR-0024 «Interfaces».
 - El máximo de rondas es una constante técnica con comentario.
+- (2026-12-08) Los resultados (`CommandQueue.Outcomes`) se miran **después de cada ronda**, nunca al final: cada `ApplyPending` los borra al empezar.
+- (2026-12-08) Esta historia es el orquestador: le tocan «un rechazo hace fallar la creación entera» (aplazado desde ciclo-de-vida 007) y la lectura de los resultados de un paso. El id de un fundador se lee con `Outcomes.TryGet(ticket)` (`ResultValue`) tras el `ApplyPending` de su ronda; el paso real de fundadores llega con su épica. ciclo-de-vida 007 los atribuye a «estado-de-la-partida 008», que es el resumen del final: la referencia correcta es esta historia.
 - El hilo de fondo (D3) lo pone `Game`; aquí corre en línea, con el mismo resultado.
 
 ## Fuera de alcance

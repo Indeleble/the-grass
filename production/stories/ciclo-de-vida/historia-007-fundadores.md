@@ -79,6 +79,8 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CreateFou
 - Depende de: 004, 005, 006; `production/stories/comandos/` (001 a 005)
 - Desbloquea: `production/stories/estado-de-la-partida/historia-008-*.md` (orquestador); 009 en adelante
 
+> **Corrección 2026-12-08 (admin):** donde esta historia dice «estado-de-la-partida 008» como orquestador, es la **004** (`historia-004-orquestador-de-la-creacion.md`); la 008 es el resumen del final.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
