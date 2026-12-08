@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Hashing;
 
 namespace TheGrass.Simulation.Preview;
 
+/// <summary>What a part of a plan allows. A buildable part with a reason is one with a warning.</summary>
 public enum PlanPartClass : byte
 {
     Buildable = 0,
@@ -11,41 +14,104 @@ public enum PlanPartClass : byte
     NotBuildable = 2,
 }
 
+/// <summary>A stable text code and the numbers the presentation puts in its message.</summary>
 public sealed class PlanReason
 {
-    public PlanReason(string code, params int[] parameters) => throw new NotImplementedException();
-
-    public string Code => throw new NotImplementedException();
-
-    public ImmutableArray<int> Parameters => throw new NotImplementedException();
-}
-
-public sealed class PlanPart
-{
-    internal PlanPart()
+    public PlanReason(string code, params int[] parameters)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        Code = code;
+        Parameters = [.. parameters];
     }
 
-    public PlanPartClass Class => throw new NotImplementedException();
+    public string Code { get; }
 
-    public ImmutableArray<PlanReason> Reasons => throw new NotImplementedException();
+    public ImmutableArray<int> Parameters { get; }
 }
 
+/// <summary>One part of a plan, with the structural reasons of its class.</summary>
+public sealed class PlanPart
+{
+    internal PlanPart(PlanPartClass partClass, ImmutableArray<PlanReason> reasons)
+    {
+        Class = partClass;
+        Reasons = reasons;
+    }
+
+    public PlanPartClass Class { get; }
+
+    public ImmutableArray<PlanReason> Reasons { get; }
+}
+
+/// <summary>How much of an item, work included, the plan needs, in the base unit of that item.</summary>
 public readonly record struct PlanCost(string ItemId, long Amount);
 
+/// <summary>
+/// What an evaluator says about a plan. Parts and costs are structural and make the fingerprint; notes tell how
+/// things are today (water, stock) and never do (ADR-0016 D8).
+/// </summary>
 public sealed class PlanEvaluation
 {
-    public IReadOnlyList<PlanPart> Parts => throw new NotImplementedException();
+    private readonly List<PlanPart> _parts = [];
+    private readonly List<PlanReason> _notes = [];
+    private readonly SortedDictionary<string, long> _costs = new(StringComparer.Ordinal);
 
-    public IReadOnlyList<PlanReason> Notes => throw new NotImplementedException();
+    /// <summary>In the order of the plan.</summary>
+    public IReadOnlyList<PlanPart> Parts => _parts.AsReadOnly();
 
-    public IReadOnlyList<PlanCost> Costs => throw new NotImplementedException();
+    public IReadOnlyList<PlanReason> Notes => _notes.AsReadOnly();
 
-    public void AddPart(PlanPartClass partClass, params PlanReason[] reasons) => throw new NotImplementedException();
+    /// <summary>One total per item, in ordinal order of their ids.</summary>
+    public IReadOnlyList<PlanCost> Costs => _costs.Select(cost => new PlanCost(cost.Key, cost.Value)).ToList();
 
-    public void AddNote(PlanReason note) => throw new NotImplementedException();
+    public void AddPart(PlanPartClass partClass, params PlanReason[] reasons) =>
+        _parts.Add(new PlanPart(partClass, [.. reasons]));
 
-    public void AddCost(string itemId, long amount) => throw new NotImplementedException();
+    public void AddNote(PlanReason note) => _notes.Add(note);
 
-    public PlanFingerprint Fingerprint() => throw new NotImplementedException();
+    /// <summary>Adds to the total of the item; adding nothing leaves no trace.</summary>
+    public void AddCost(string itemId, long amount)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(itemId);
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        if (amount > 0)
+        {
+            _costs[itemId] = checked(_costs.GetValueOrDefault(itemId) + amount);
+        }
+    }
+
+    /// <summary>The hash of the structural part, with the writer and function of the state (ADR-0002 D11).</summary>
+    public PlanFingerprint Fingerprint()
+    {
+        var writer = new CanonicalWriter();
+        WriteParts(writer);
+        WriteCosts(writer);
+        return new PlanFingerprint(writer.ComputeHash());
+    }
+
+    private void WriteParts(CanonicalWriter writer)
+    {
+        writer.WriteCount(_parts.Count);
+        foreach (var part in _parts)
+        {
+            writer.Write((byte)part.Class);
+            writer.WriteCount(part.Reasons.Length);
+
+            // Sorted, so that the order in which an evaluator checks its rules does not matter.
+            foreach (var code in part.Reasons.Select(reason => reason.Code).Order(StringComparer.Ordinal))
+            {
+                writer.Write(code);
+            }
+        }
+    }
+
+    private void WriteCosts(CanonicalWriter writer)
+    {
+        writer.WriteCount(_costs.Count);
+        foreach (var (itemId, amount) in _costs)
+        {
+            writer.Write(itemId);
+            writer.Write(amount);
+        }
+    }
 }
