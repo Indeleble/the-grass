@@ -197,7 +197,7 @@ public static class LifecycleBinding
             }
         }
 
-        // A mortality-free age beyond the table would also make a life without end.
+        // So that the table, which is checked to end in death, still says how life ends.
         public IEnumerable<ContentError> MortalityStartsWithinTheTable()
         {
             var lastAge = values[MortalityTable]!.AsArray()[^1]![AgeKey]!.GetValue<decimal>();
