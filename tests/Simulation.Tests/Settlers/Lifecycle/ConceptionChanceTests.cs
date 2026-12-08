@@ -35,7 +35,7 @@ public class ConceptionChanceTests
     // CA-92: the fertility of the man scales the chance; 57.5 is half way down his table.
     [Theory]
     [InlineData("57.5", 3, 800)]
-    [InlineData("17", 3, 800)] // [PREGUNTA] F5 interpolates: half fertile, not zero as the story says
+    [InlineData("17", 3, 800)] // F5 interpolates his table too: half fertile at 17, not zero
     [InlineData("16", 0, 1)]
     [InlineData("10", 0, 1)]
     [InlineData("65", 0, 1)]
