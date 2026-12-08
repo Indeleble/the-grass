@@ -10,6 +10,8 @@ public sealed record EntryValidationResult(
     IReadOnlySet<(string Language, string Key)> Discarded)
 {
     public bool BlocksStartup => Diagnostics.Any(diagnostic => diagnostic.BlocksStartup);
+
+    public IReadOnlyDictionary<string, IReadOnlyList<TextEntry>> Accepted => throw new NotImplementedException();
 }
 
 /// <summary>

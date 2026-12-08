@@ -50,8 +50,12 @@ public sealed class LocaleMergerTests : IDisposable
         return (language, "ui.po", Header(language) + body);
     }
 
+    // Replaced entries stay below the winner, so the text in force is the last one of the key.
     private static string TextOf(LocaleSet set, string language, string key) =>
-        set.Languages[language].Single(entry => entry.Key == key).Text;
+        set.Languages[language].Last(entry => entry.Key == key).Text;
+
+    private static string[] StackOf(LocaleSet set, string language, string key) =>
+        set.Languages[language].Where(entry => entry.Key == key).Select(entry => entry.Text).ToArray();
 
     // --- CA-08: merge by key ---
 
@@ -76,9 +80,61 @@ public sealed class LocaleMergerTests : IDisposable
         var modA = Layer(ModA, "a", Ui("en", "ui.a", "from a"));
         var modB = Layer(ModB, "b", Ui("en", "ui.a", "from b"));
 
-        var entry = LocaleMerger.Merge([game, modA, modB]).Languages["en"].Single(e => e.Key == "ui.a");
+        var entry = LocaleMerger.Merge([game, modA, modB]).Languages["en"].Last(e => e.Key == "ui.a");
 
         Assert.Equal(ModB, entry.Origin);
+    }
+
+    // --- Replaced entries (CA-T023-3 and CA-T023-4) ---
+
+    [Theory]
+    [InlineData(false, "game|from a|from b")]
+    [InlineData(true, "game|from b|from a")]
+    public void Merge_ReplacedEntries_AreKeptBelowTheWinnerInLoadOrder(bool swapped, string expected)
+    {
+        var game = Layer(Game, "game", LanguageFile("en"), Ui("en", "ui.a", "game"));
+        var modA = Layer(ModA, "a", Ui("en", "ui.a", "from a"));
+        var modB = Layer(ModB, "b", Ui("en", "ui.a", "from b"));
+
+        var set = LocaleMerger.Merge(swapped ? [game, modB, modA] : [game, modA, modB]);
+
+        Assert.Equal(expected, string.Join('|', StackOf(set, "en", "ui.a")));
+    }
+
+    [Fact]
+    public void Merge_TheSameLayersTwice_GivesTheSameEntriesInTheSameOrder()
+    {
+        var game = Layer(Game, "game", LanguageFile("en"), Ui("en", "ui.b", "game b", "ui.a", "game a"));
+        var modA = Layer(ModA, "a", Ui("en", "ui.b", "a b", "ui.a", "a a"));
+        var modB = Layer(ModB, "b", Ui("en", "ui.a", "b a"));
+
+        var first = LocaleMerger.Merge([game, modA, modB]).Languages["en"];
+        var second = LocaleMerger.Merge([game, modA, modB]).Languages["en"];
+
+        Assert.Equal(first, second);
+        Assert.Equal(["en", "game a", "a a", "b a", "game b", "a b"], first.Select(entry => entry.Text));
+    }
+
+    [Fact]
+    public void Merge_ModWithAFormError_LeavesNothingInTheStack()
+    {
+        var game = Layer(Game, "game", LanguageFile("en"), Ui("en", "ui.a", "game"));
+        var broken = Layer(ModA, "a", Ui("en", "ui.a", "from a", "Bad Key", "x"));
+        var good = Layer(ModB, "b", Ui("en", "ui.a", "from b"));
+
+        var set = LocaleMerger.Merge([game, broken, good]);
+
+        Assert.Equal(["game", "from b"], StackOf(set, "en", "ui.a"));
+    }
+
+    [Fact]
+    public void Merge_OnlyTheBaseGame_HasOneEntryPerKey()
+    {
+        var game = Layer(Game, "game", LanguageFile("en"), Ui("en", "ui.b", "b", "ui.a", "a"));
+
+        var keys = LocaleMerger.Merge([game]).Languages["en"].Select(entry => entry.Key);
+
+        Assert.Equal(["language.name", "ui.a", "ui.b"], keys);
     }
 
     [Fact]

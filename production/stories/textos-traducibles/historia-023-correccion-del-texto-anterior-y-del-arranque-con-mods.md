@@ -1,11 +1,11 @@
 # Historia 023: Corrección del «texto anterior» (TD-135) y del arranque con mods (TD-200)
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-023-correccion-texto-anterior
+> **Rama**: sesion/dev-textos-023
 > **Versión del manifiesto**: 2026-12-07f
 > **Última actualización**: 2026-12-08
 
@@ -55,6 +55,11 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Presentation.Tests/Text/` y `tests/Simulation.Tests/Content/Locale/`, escrito antes que la implementación (los dos tests omitidos se reactivan primero y deben fallar por la razón esperada) y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ModTextEndToEndTests"`, con los dos `Skip` quitados y sin tocar el código (11 pasan, 2 fallan):
+- `AModRewritingAnEnglishPhraseWithoutASlot_DoesNotBlockTheBaseGame`: `Assert.False() Failure — Expected: False, Actual: True` (el juego base no arranca).
+- `Ca10_ADiscardedEntry_ShowsTheEarlierText`: `Expected: "1 pieza", Actual: "1 piece"`.
+
+Con los tests nuevos y solo la firma `EntryValidationResult.Accepted`: 4 de `LocaleMergerTests` fallan (`Expected: "game|from a|from b", Actual: "from b"`) y 17 de `ModTextEndToEndTests` con `NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 **Soak**: no aplica (no cambia la simulación).
 
