@@ -1,13 +1,13 @@
 # Historia 004: Resultados, rechazos y contador de diagnóstico
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-004-resultados-y-rechazos
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/dev-comandos-004
+> **Versión del manifiesto**: 2026-12-07f
+> **Última actualización**: 2026-12-08
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 8 y 10
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~CommandOutcomeTests"` — 10 con error, 0 superados. Todos con `System.NotImplementedException` en las firmas (`CommandQueue.get_Outcomes()`, `get_Rejections()`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

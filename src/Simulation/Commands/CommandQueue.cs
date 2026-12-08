@@ -33,6 +33,10 @@ public sealed class CommandQueue
         _emitters = emitters;
     }
 
+    public ICommandOutcomes Outcomes => throw new NotImplementedException();
+
+    public RejectionCounters Rejections => throw new NotImplementedException();
+
     /// <summary>
     /// Gives a registered command type its owner. Throws <see cref="KeyNotFoundException"/> on a type that is
     /// not registered and <see cref="InvalidOperationException"/> on a second handler.
