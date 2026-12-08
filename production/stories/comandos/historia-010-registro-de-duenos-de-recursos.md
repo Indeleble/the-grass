@@ -1,7 +1,7 @@
 # Historia 010: Registro de dueños de entradas y salidas de recursos
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -56,13 +56,13 @@ Con error ...StockFlowOwnersTests.StockFlowId_NotOfTheForm_Fails(textId: "")
 **Verde final** (lo rellena /dev-story): `dotnet build TheGrass.sln` (0 advertencias), `dotnet format TheGrass.sln --verify-no-changes` (sin cambios) y `dotnet test TheGrass.sln`: Simulation 3375 y Presentation 491, 0 fallos. Soak: **aplazado** (no existe SimCli; respuesta del usuario).
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada — el recurso se declara por su ID de texto y se consulta por el entero del registro de contenido; el registro recibe `IContentTable.IdOf`.]
-- [PREGUNTA: aplicada la recomendada — el dueño es un sistema de `EmitterTable` y la consulta recibe (origen, emisor); jugador y mods nunca son dueños (la declaración por mods está aplazada, ADR-0021 D7).]
-- [PREGUNTA: aplicada la recomendada — los motivos son el enum `StockFlowVerdict` (`MissingType`, `Undeclared`, `NotOwner`, `Accepted`; el `default` rechaza); recursos los traducirá a `ReasonCode` en su épica.]
-- [PREGUNTA: aplicada la recomendada — `Undeclared` cubre también un tipo declarado solo para otros recursos.]
-- [PREGUNTA: aplicada la recomendada — repetir una declaración con el mismo sistema también es error.]
-- [PREGUNTA: aplicada la recomendada — no se exige que la parte `<sistema>` del tipo coincida con el sistema dueño.]
-- [PREGUNTA: aplicada la recomendada — consultar antes de `Close()` está permitido.]
+- Decidido (2026-12-08): el recurso se declara por su ID de texto y se consulta por el entero del registro de contenido; el registro recibe `IContentTable.IdOf`.
+- Decidido (2026-12-08): el dueño es un sistema de `EmitterTable` y la consulta recibe (origen, emisor); jugador y mods nunca son dueños (la declaración por mods está aplazada, ADR-0021 D7).
+- Decidido (2026-12-08): los motivos son el enum `StockFlowVerdict` (`MissingType`, `Undeclared`, `NotOwner`, `Accepted`; el `default` rechaza); recursos los traducirá a `ReasonCode` en su épica.
+- Decidido (2026-12-08): `Undeclared` cubre también un tipo declarado solo para otros recursos.
+- Decidido (2026-12-08): repetir una declaración con el mismo sistema también es error.
+- Decidido (2026-12-08): no se exige que la parte `<system>` del tipo coincida con el sistema dueño.
+- Decidido (2026-12-08): consultar antes de `Close()` está permitido.
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StockFlowOwners.cs, StockFlowId.cs, StockFlowOwnersTests.cs (autorrevisión en la sesión que implementó, sin subagentes)
@@ -76,7 +76,14 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StockFlow
 - Desbloquea: épica recursos-y-materiales
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible)
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-08 · **Criterios**: 4 de 4 (ninguno aplazado) · **Desviaciones**: soak aplazado porque no existe SimCli (decisión del usuario, 2026-12-08); CA-23h, citado en «Pruebas», no se cubre aquí (TD-181) · **Evidencias**: `StockFlowOwnersTests`; tras traer `main`, build con 0 advertencias, format sin cambios y tests en verde (Simulation 3397, Presentation 491)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (autorrevisión); sugerencias 1 a 4 → TD-178 a TD-181 · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las siete de «Decisiones propias» (`StockFlowOwners.cs`) · se quedan, 2026-12-08
