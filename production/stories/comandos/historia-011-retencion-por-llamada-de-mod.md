@@ -25,10 +25,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-C011-1: GIVEN una llamada falsa que emite dos comandos y termina bien THEN los dos entran en la cola del paso siguiente, con origen mod y su emisor.
-- [ ] CA-C011-2: GIVEN una llamada que emite y lanza una excepción, o que el llamante marca como excedida, THEN ninguno entra, el estado no cambia y los comandos de otros mods del mismo paso se aplican.
-- [ ] CA-C011-3: GIVEN una llamada descartada THEN no consume secuencia: la siguiente emisión del mod sigue en la cuenta anterior; abrir una llamada con otra abierta del mismo mod → `InvalidOperationException`. (confirmado por el usuario, 2026-12-05: lo descartado no consume secuencia)
-- [ ] Determinismo: una excepción determinista de un mod da la misma cola en dos ejecuciones.
+- [x] CA-C011-1: GIVEN una llamada falsa que emite dos comandos y termina bien THEN los dos entran en la cola del paso siguiente, con origen mod y su emisor. — `Commit_CallThatEndsWell_AppliesBothCommandsInTheNextStepAsItsMod`, `Emit_WhileTheCallIsOpen_KeepsTheCommandOutOfTheQueue`
+- [x] CA-C011-2: GIVEN una llamada que emite y lanza una excepción, o que el llamante marca como excedida, THEN ninguno entra, el estado no cambia y los comandos de otros mods del mismo paso se aplican. — `Dispose_CallThatThrows_…`, `Dispose_CallThatTheCallerDoesNotCommit_…`
+- [x] CA-C011-3: GIVEN una llamada descartada THEN no consume secuencia: la siguiente emisión del mod sigue en la cuenta anterior; abrir una llamada con otra abierta del mismo mod → `InvalidOperationException`. (confirmado por el usuario, 2026-12-05: lo descartado no consume secuencia) — `Dispose_DiscardedCall_SpendsNoSequence`, `Open_WithACallAlreadyOpenForTheSameMod_…`
+- [x] Determinismo: una excepción determinista de un mod da la misma cola en dos ejecuciones. — `Call_WithADeterministicFailure_…`
 
 ## Notas de implementación
 - ADR-0021 D8 (aprobado): lo que descarta es una excepción o el presupuesto de operaciones agotado, no el tiempo, y no hay suspensión. El presupuesto es de bucle-y-hash 025 (vertical slice): aquí el llamante solo decide confirmar o descartar.
@@ -52,7 +52,16 @@ System.NotImplementedException : The method or operation is not implemented.
    at TheGrass.Simulation.Commands.ModCommandScope.Open(CommandQueue queue, CommandTypeRegistry types, String modId)
 Con error! - Con error: 11, Superado: 0, Omitido: 0, Total: 11 - TheGrass.Simulation.Tests.dll
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 3.436 (Simulation) y 491 (Presentation), 0 fallos; build sin warnings; `dotnet format --verify-no-changes` sin cambios.
+
+## Desviaciones
+- /soak-test aplazado: no existe SimCli (respuesta dada por el usuario).
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] API: `ModCommandScope.Open(queue, types, modId)` + `Commit()`; descartar es `Dispose()` sin `Commit()` (así una excepción dentro de `using` descarta sola).
+- [PREGUNTA: aplicada la recomendada] Mientras la llamada está abierta, el sink del mod retiene; fuera de una llamada sigue encolando directo, como en la 003. Que un mod no pueda emitir fuera de una llamada queda para el anfitrión y la 015.
+- [PREGUNTA: aplicada la recomendada] No se toca `CommandQueue.cs` (reclamado por la 004). Consecuencia: la forma se comprueba al emitir (por eso `Open` recibe el registro), pero la falta de manejador solo salta en `Commit`, y puede dejar la llamada a medias. Solo ocurre con el juego mal cableado.
+- `Commit` en una llamada ya terminada → `InvalidOperationException`; `Dispose` repetido o tardío no hace nada.
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-003-cola-y-emisores.md
