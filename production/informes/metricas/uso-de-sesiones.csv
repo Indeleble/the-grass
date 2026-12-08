@@ -113,3 +113,4 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-08 10:38,dev-ciclo-009,sonnet,57,28,98972,892539,14244,0.6276,242,0
 2026-12-08 10:43,dev-textos-013,sonnet,39,22,58787,559694,10153,0.3927,135,0
 2026-12-08 10:45,dev-textos-016,sonnet,43,26,63250,724932,12443,0.4500,154,0
+2026-12-08 10:48,dev-geometria-013,sonnet,38,30,82284,862149,12028,0.5357,507,0
