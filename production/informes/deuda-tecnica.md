@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-08 · Entradas: 203 (86 abiertas, 80 cerradas, 37 aceptadas)
+Última actualización: 2026-12-08 · Entradas: 206 (89 abiertas, 80 cerradas, 37 aceptadas)
 
 **Triaje del 2026-12-04** (aprobado por el usuario). Prioridad: **Alta** = antes de un disparador; **Media** = en una historia ya asignada; **Espera** = hasta que ocurra su disparador.
 
@@ -210,3 +210,6 @@
 | TD-201 | Arquitectura | La conversión de los avisos de `Content` (`LocaleNotice` → `ModTextIssue`) solo existe en el test; `Game` tendrá que hacerla. Si la omite, faltan en el informe los archivos mal formados y el género heredado. Aceptada: sugerencia 1 de la revisión. | tests/Presentation.Tests/Text/ModTextEndToEndTests.cs | S | Medio | Media | Abierta | 2026-12-08 | Disparador: historia textos-traducibles 017 (origen: textos-traducibles 016) |
 | TD-202 | Calidad de código | `ModTextIssue.Kind` es texto libre y no un enumerado: la pantalla elegiría la línea comparando cadenas y un renombrado no daría error. Aceptada: sugerencia 2 de la revisión. | src/Presentation/Text/ModTextReport.cs | S | Bajo | Espera | Abierta | 2026-12-08 | Disparador: historia textos-traducibles 022 (origen: textos-traducibles 016) |
 | TD-203 | Calidad de código | `FailureCount` cuenta dos fallos del mismo tipo y clave con distinto detalle: el número puede ser mayor que las líneas que muestre la pantalla. Aceptada: sugerencia 3 de la revisión. | src/Presentation/Text/ModTextReport.cs | S | Bajo | Espera | Abierta | 2026-12-08 | Disparador: historia textos-traducibles 022 (origen: textos-traducibles 016) |
+| TD-204 | Test | El test de arquitectura no detecta métodos que mutan en una interfaz de lectura ni un evaluador que convierta `world` a una clase concreta: un evaluador así podría escribir en el estado desde la vista previa. Aceptada: sugerencia 1 de la revisión. | tests/Simulation.Tests/Geometry/PlanEvaluationTests.cs | M | Alto | Alta | Abierta | 2026-12-08 | Disparador: el primer evaluador concreto (origen: geometria-compartida 013) |
+| TD-205 | Rendimiento | `AddCost` busca por texto en cada llamada y el coste en planos grandes está sin medir. Aceptada: sugerencia 2 de la revisión. | src/Simulation/Preview/PlanEvaluation.cs | S | Medio | Espera | Abierta | 2026-12-08 | Disparador: la medición de la consulta < 100 ms (origen: geometria-compartida 013) |
+| TD-206 | Arquitectura | La forma canónica de la huella no tiene versión: si cambia, una repetición antigua rechazaría sus planos. Aceptada: sugerencia 3 de la revisión. | src/Simulation/Preview/PlanEvaluation.cs | S | Medio | Espera | Abierta | 2026-12-08 | Disparador: el registro de órdenes, historia comandos 008 (origen: geometria-compartida 013) |

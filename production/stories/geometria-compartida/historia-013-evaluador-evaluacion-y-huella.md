@@ -73,14 +73,15 @@ Los 8 que pasan son los de arquitectura (CA-GEO013-4 y operaciones exactas): la 
 **Verde final** (lo rellena /dev-story):
 `dotnet build` 0 avisos · `dotnet format --verify-no-changes` correcto · `dotnet test TheGrass.sln`: 3461 pasan, 0 fallan.
 
-## Decisiones aplicadas sin usuario
-1. [PREGUNTA: aplicada la recomendada] La comparación que confirma un plano es `PlanFingerprint.Matches`; la igualdad de .NET (`==`) sigue siendo reflexiva, así que `default == default` es cierto aunque `Matches` sea falso.
-2. [PREGUNTA: aplicada la recomendada] Una parte admite varios motivos; en la huella van ordenados por código, para que no cuente el orden en que el evaluador comprueba sus reglas.
-3. [PREGUNTA: aplicada la recomendada] El código de motivo es un ID de texto (vacío o en blanco lanza), distinto de `Commands.ReasonCode` (entero), que es el motivo de rechazo de un comando.
-4. [PREGUNTA: aplicada la recomendada] El coste son pares (ID de texto, `long` en la unidad base), con el trabajo como un ítem más; se suman por ítem, se ordenan por ID, un 0 no deja rastro y un negativo lanza.
-5. [PREGUNTA: aplicada la recomendada] Las notas de hoy son de la evaluación entera, no de una parte.
-6. [PREGUNTA: aplicada la recomendada] `IWorldReaders` nace vacía y cada dueño le añade miembros. El evaluador falso de los tests no puede hacerlo y usa una interfaz derivada con una conversión.
-7. [PREGUNTA: aplicada la recomendada] Test de arquitectura estricto: un evaluador solo recibe y guarda `IWorldReaders` o interfaces `I…Reader(s)` sin `set` ni eventos (los parámetros de `data/` también llegan por una); sus campos estáticos son constantes o de solo lectura.
+## Decisiones fuera del diseño
+Las siete se quedan. Decidido (2026-12-08).
+1. La comparación que confirma un plano es `PlanFingerprint.Matches`; la igualdad de .NET (`==`) sigue siendo reflexiva, así que `default == default` es cierto aunque `Matches` sea falso.
+2. Una parte admite varios motivos; en la huella van ordenados por código, para que no cuente el orden en que el evaluador comprueba sus reglas.
+3. El código de motivo es un ID de texto (vacío o en blanco lanza), distinto de `Commands.ReasonCode` (entero), que es el motivo de rechazo de un comando.
+4. El coste son pares (ID de texto, `long` en la unidad base), con el trabajo como un ítem más; se suman por ítem, se ordenan por ID, un 0 no deja rastro y un negativo lanza.
+5. Las notas de hoy son de la evaluación entera, no de una parte.
+6. `IWorldReaders` nace vacía y cada dueño le añade miembros. El evaluador falso de los tests no puede hacerlo y usa una interfaz derivada con una conversión.
+7. Test de arquitectura estricto: un evaluador solo recibe y guarda `IWorldReaders` o interfaces `I…Reader(s)` sin `set` ni eventos (los parámetros de `data/` también llegan por una); sus campos estáticos son constantes o de solo lectura.
 
 ## Dependencias
 - Depende de: épicas comandos (huella de confirmación) y bucle-y-hash (función y escritor del hash); production/stories/geometria-compartida/historia-003-trazos-rectas-y-arcos.md
@@ -92,6 +93,23 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simu
 1. El test de arquitectura reconoce una interfaz de lectura por el nombre, los `set` y los eventos: no ve métodos que mutan, lo que devuelven sus miembros ni un evaluador que convierta `world` a una clase concreta — Consecuencia: un evaluador podría escribir en el estado desde la vista previa sin que falle ningún test — Propuesta: deuda (disparador: primer evaluador concreto o primer miembro de `IWorldReaders`)
 2. `AddCost` busca por texto en un `SortedDictionary` en cada llamada — Consecuencia: coste de más en planos de miles de partes, sin medir — Propuesta: deuda (disparador: medición de la consulta < 100 ms)
 3. La forma canónica de la huella no tiene versión y el registro de órdenes la guardará — Consecuencia: si cambia la codificación, una repetición antigua rechaza sus planos — Propuesta: deuda (disparador: historia del registro y repetición de órdenes)
+
+Decidido (2026-12-08): las tres quedan como deuda, TD-204, TD-205 y TD-206.
+
+## Cierre pendiente (2026-12-08): BLOCKED
+Tras `git merge main`: build 0 avisos y formato correcto; `Presentation.Tests` 571 pasan y 2 omitidos; `Simulation.Tests` 3514 pasan y **1 falla**: `CommandQueueAllocationTests.EmitAndApply_InTheSteadyState_AllocatesNothing` (esperado 0 bytes, medidos 8160).
+
+| Ejecución de `Simulation.Tests` | Resultado |
+|---|---|
+| Suite completa (3 veces) | falla las 3 |
+| Sin `PlanEvaluationTests` (2 veces) | 3479 de 3479 las 2 |
+| Solo ese test | pasa |
+| Tests de comandos y `PlanEvaluationTests` | 178 de 178 |
+| Suite completa con `DOTNET_TieredCompilation=0` (1 vez) | 3515 de 3515 |
+
+Inferencia, sin confirmar: la medida de asignaciones del test es sensible a la compilación por niveles del runtime, y los tests de esta historia cambian cuándo ocurre. El código de la 013 no toca `Commands/`.
+
+Con el test resuelto, el resto del cierre está comprobado: criterios cubiertos, test antes que implementación, alcance (4 archivos sin contar tests), revisión APPROVED WITH SUGGESTIONS y soak aplazado (no existe SimCli).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
