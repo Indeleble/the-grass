@@ -14,8 +14,6 @@ namespace TheGrass.Simulation.Tests.Geometry;
 // (ADR-0016 D7 and D8, ADR-0003 D7).
 public class PlanEvaluationTests
 {
-    private const long Step = 12;
-
     // CA-GEO013-1
     [Fact]
     public void Evaluate_OnTheStateAndOnACaptureOfIt_GivesTheSameEvaluationAndFingerprint()
@@ -442,6 +440,8 @@ internal sealed class FakeRoadHandler(FakeRoadState state) : ICommandHandler<Bui
 
 internal sealed class FakeRoadGame
 {
+    private const long AnyStep = 12;
+
     private readonly CommandQueue _queue;
 
     public FakeRoadGame()
@@ -462,7 +462,7 @@ internal sealed class FakeRoadGame
     public void Send(FakePlan plan, PlanFingerprint seen)
     {
         _queue.SinkForSystem("roads").Emit(new BuildFakeRoad(plan, seen));
-        _queue.ApplyPending(step: 12);
+        _queue.ApplyPending(AnyStep);
     }
 }
 
