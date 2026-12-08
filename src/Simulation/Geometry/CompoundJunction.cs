@@ -56,8 +56,9 @@ public sealed class CompoundJunction
     }
 
     /// <summary>
-    /// The junctions of the nodes, by identifier. Two junctions joined by a road and closer than the sum of
-    /// their core radii (never less than the node spacing) are one. Ends of roads give none.
+    /// The junctions of the nodes, by identifier. Two junctions joined by a road are one when closer than the
+    /// minimum distance for their widths, than the sum of the radii of their drawn cores or than the node
+    /// spacing. Ends of roads give none.
     /// </summary>
     /// <exception cref="ArgumentException">The branches that <see cref="JunctionBuilder"/> rejects.</exception>
     public static CompoundJunction[] Merge(
@@ -66,7 +67,7 @@ public sealed class CompoundJunction
         var sorted = nodes.ToArray();
         Array.Sort(sorted, static (first, second) => first.Id.CompareTo(second.Id));
         var junctions = new List<CompoundJunction>();
-        foreach (var group in Groups(sorted, shape, limits.MinNodeSpacingMm))
+        foreach (var group in Groups(sorted, shape, limits))
         {
             if (group.Length > 1 || group[0].Branches.Length > 1)
             {
@@ -78,7 +79,7 @@ public sealed class CompoundJunction
     }
 
     // The nodes of each junction, kept in identifier order.
-    private static List<JunctionNode[]> Groups(JunctionNode[] nodes, JunctionShape shape, int minSpacingMm)
+    private static List<JunctionNode[]> Groups(JunctionNode[] nodes, JunctionShape shape, JunctionLimits limits)
     {
         var radii = Array.ConvertAll(
             nodes,
@@ -96,7 +97,7 @@ public sealed class CompoundJunction
             for (var j = i + 1; j < nodes.Length; j++)
             {
                 if (radii[i] is { } first && radii[j] is { } second
-                    && AreClose(nodes[i], nodes[j], Math.Max(first + second, minSpacingMm)))
+                    && AreClose(nodes[i], nodes[j], FusingDistance(nodes[i], nodes[j], first + second, limits)))
                 {
                     Join(group, i, j);
                 }
@@ -123,6 +124,24 @@ public sealed class CompoundJunction
         }
 
         return groups.ConvertAll(static list => list.ToArray());
+    }
+
+    // The drawn cores still count: sharp angles reach further than data/ asks, and two platforms must never
+    // run into each other.
+    private static long FusingDistance(
+        JunctionNode first, JunctionNode second, long drawnCoresMm, JunctionLimits limits) => Math.Max(
+        Math.Max(drawnCoresMm, limits.MinNodeSpacingMm),
+        limits.MinDistance.Between(WidestOf(first), WidestOf(second)));
+
+    private static int WidestOf(JunctionNode node)
+    {
+        var width = 0;
+        foreach (var branch in node.Branches)
+        {
+            width = Math.Max(width, branch.WidthMm);
+        }
+
+        return width;
     }
 
     private static bool AreClose(JunctionNode first, JunctionNode second, long distanceMm) =>

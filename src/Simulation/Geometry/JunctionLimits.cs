@@ -25,12 +25,47 @@ public sealed class JunctionDistanceCurve
     private readonly JunctionDistancePoint[] _points;
 
     /// <exception cref="ArgumentException">No points, or widths that do not increase.</exception>
-    public JunctionDistanceCurve(ReadOnlySpan<JunctionDistancePoint> points) => _points = points.ToArray();
+    public JunctionDistanceCurve(ReadOnlySpan<JunctionDistancePoint> points)
+    {
+        if (points.IsEmpty)
+        {
+            throw new ArgumentException("The curve has at least one point.", nameof(points));
+        }
+
+        for (var i = 1; i < points.Length; i++)
+        {
+            if (points[i].WidthMm <= points[i - 1].WidthMm)
+            {
+                throw new ArgumentException("The widths of the curve increase.", nameof(points));
+            }
+        }
+
+        _points = points.ToArray();
+    }
 
     public ReadOnlySpan<JunctionDistancePoint> Points => _points;
 
     /// <summary>For two junctions whose widest roads are these: the mean of their two distances.</summary>
-    public long Between(int firstWidthMm, int secondWidthMm) => throw new NotImplementedException();
+    public long Between(int firstWidthMm, int secondWidthMm) => (At(firstWidthMm) + At(secondWidthMm)) / 2;
+
+    private long At(int widthMm)
+    {
+        var above = 0;
+        while (above < _points.Length && _points[above].WidthMm <= widthMm)
+        {
+            above++;
+        }
+
+        if (above == 0 || above == _points.Length)
+        {
+            return _points[Math.Max(above - 1, 0)].DistanceMm;
+        }
+
+        var (from, to) = (_points[above - 1], _points[above]);
+
+        return from.DistanceMm
+            + ((long)(widthMm - from.WidthMm) * (to.DistanceMm - from.DistanceMm) / (to.WidthMm - from.WidthMm));
+    }
 }
 
 /// <summary>The limits of a junction, taken from data/ and converted by the caller (ADR-0016 D4).</summary>
