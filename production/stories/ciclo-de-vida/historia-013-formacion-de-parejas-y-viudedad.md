@@ -1,13 +1,13 @@
 # Historia 013: Formación de parejas y viudedad
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/cadena-ciclo
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-08
+> **Última actualización**: 2026-12-09
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 13 y 14, F4, estados «Pareja»
@@ -53,27 +53,36 @@ N/A — implementar contra los criterios de aceptación
 `dotnet test TheGrass.sln` — Simulation 3875 pasan, Presentation 598, 0 fallan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK. Soak aplazado: no existe SimCli.
 
 ## Decisiones propias y desviaciones
-- [PREGUNTA: aplicada la recomendada — CA-23, «lista de entrada invertida»] La tabla de colonos siempre se recorre por id y no se puede invertir; la única lista de entrada del paso es la de sorteados para morir, y es esa la que se prueba invertida.
-- [PREGUNTA: aplicada la recomendada — quién llama] `PartnerFormation.Run(completedSteps, drawnToDie)` es un paso aparte: no se conecta dentro de `LifecycleDailyProcess` (fuera de los archivos de la historia) y aún no lo llama ningún bucle. Quien lo conecte le pasa los mismos `completedSteps` (TD-232) y la lista que devuelve `LifecycleDailyProcess.Run`.
+- Decidido (2026-12-09), CA-23 «lista invertida»: la tabla de colonos siempre se recorre por id y no se puede invertir; la única lista de entrada del paso es la de sorteados para morir, y es esa la que se prueba invertida.
+- Decidido (2026-12-09), quién llama: `PartnerFormation.Run(completedSteps, drawnToDie)` es un paso aparte: no se conecta dentro de `LifecycleDailyProcess` (fuera de los archivos de la historia) y aún no lo llama ningún bucle. Quien lo conecte le pasa los mismos `completedSteps` (TD-232) y la lista que devuelve `LifecycleDailyProcess.Run`.
 - La pareja se escribe en `SettlerTable` dentro del propio paso (estado propio del sistema), sin comando: así el emparejado ya no sortea ni es candidato ese día.
 - Propósitos `lifecycle.partner` y `lifecycle.partner_pick` declarados en `PartnerRoll`, con clave (colono, día). Aún no hay arranque que los registre (TD-130).
 - TD-236 resuelta: `PartnerCandidates.IsAvailable` es pública y la usa quien sortea; el luto pasa a `WidowhoodRule` (refactor en commit aparte, anterior al test).
 - Dependencias 009, 010 y 012 `Hecha`; versión del manifiesto puesta a 2026-12-08b (una búsqueda de reglas de ciclo de vida y parejas en el vigente no da ninguna que cambie las de la historia).
 - Sin `/story-readiness` previo.
+- Cerrada dentro de una cadena de cuatro cierres (013 a 016) autorizada por el usuario el 2026-12-09, con las historias posteriores implementadas sin cerrar (desviación aceptada).
 
 ## Revisión de código
 Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `PartnerFormation.cs`, `WidowhoodRule.cs`, `PartnerCandidates.cs`, `PartnerFormationTests.cs`
-Comprobaciones: build sin warnings, format y tests en verde · ADR-0002 y ADR-0005: COMPLIANT · arquitectura: CLEAN · TDD: OK · Godot: N/A. Revisada por la misma sesión que implementó (sin subagentes).
-1. «Cuántos años dura el día» se calcula de dos formas (`DeathRisk` divide por su constante; `PartnerFormation.DailyChance` usa `SettlerAge.YearsAt(días, 0)`) y la 014 necesita lo mismo — Consecuencia: una tercera copia de F3/F4/F5 — Propuesta: deuda (disparador: historia ciclo-de-vida 014).
-2. Nadie llama todavía a `PartnerFormation.Run` — Consecuencia: en el juego no se forman parejas hasta que el paso diario lo llame tras las muertes, con los mismos `completedSteps` y la lista de sorteados — Propuesta: deuda junto a TD-232 (disparador: historia bucle-y-hash 009).
-3. `lifecycle.partner` y `lifecycle.partner_pick` no los registra ningún arranque — Consecuencia: el primer arranque que construya `PartnerRoll` sin declararlos falla — Propuesta: deuda, añadir a TD-130.
+Comprobaciones: build sin warnings, format y tests en verde · ADR-0002 y ADR-0005: COMPLIANT · arquitectura: CLEAN · TDD: OK · Godot: N/A. Revisada por la misma sesión que implementó (sin subagentes y sin contexto limpio: autorrevisión).
+1. «Cuántos años dura el día» se calculaba de dos formas (`DeathRisk` divide por su constante; `PartnerFormation.DailyChance` usa `SettlerAge.YearsAt(días, 0)`) y la 014 necesita lo mismo — Consecuencia: una tercera copia de F3/F4/F5 — Resuelta: la 014 la unificó en `YearlyRate`; anotada como TD-265 ya cerrada.
+2. Nadie llama todavía a `PartnerFormation.Run` — Consecuencia: en el juego no se forman parejas hasta que el paso diario lo llame tras las muertes, con los mismos `completedSteps` y la lista de sorteados — Deuda: TD-266 (junto a TD-232; disparador: historia bucle-y-hash 009).
+3. `lifecycle.partner` y `lifecycle.partner_pick` no los registra ningún arranque — Consecuencia: el primer arranque que construya `PartnerRoll` sin declararlos falla — Deuda: añadido a TD-130.
 
 ## Dependencias
 - Depende de: 009, 010, 012
 - Desbloquea: 015
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli; desviación aceptada.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado. (APPROVED WITH SUGGESTIONS, autorrevisión.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-09 · **Criterios**: 4 de 4 · **Desviaciones**: soak aplazado (no existe SimCli); implementada dentro de una cadena, con las historias posteriores implementadas sin cerrar; revisión de la misma sesión, sin contexto limpio · **Evidencias**: tests `PartnerFormationTests` (fallo inicial 21 de 21; verde final en Evidencias)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- Las parejas se forman en el paso diario, por orden de id, con las tiradas `lifecycle.partner` y `lifecycle.partner_pick` (`PartnerFormation.cs`) · se queda, 2026-12-09
+- `PartnerFormation` es un paso aparte, no conectado en `LifecycleDailyProcess` (`PartnerFormation.cs`) · se queda, 2026-12-09
+- CA-23: se invierte la lista de sorteados para morir, no la tabla (`PartnerFormationTests.cs`) · se queda, 2026-12-09

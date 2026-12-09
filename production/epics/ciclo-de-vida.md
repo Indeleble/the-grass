@@ -61,7 +61,7 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 010 | [Sorteo diario de muerte](../stories/ciclo-de-vida/historia-010-sorteo-diario-de-muerte.md) | Lógica | Hecha | 0005, 0002 |
 | 011 | [Muerte desde mods y comandos prohibidos](../stories/ciclo-de-vida/historia-011-morir-y-comandos-de-mods.md) | Integración | Lista | 0021, 0003 |
 | 012 | [Compatibilidad y candidatos](../stories/ciclo-de-vida/historia-012-compatibilidad-y-candidatos.md) | Lógica | Hecha | 0005 |
-| 013 | [Formación de parejas y viudedad](../stories/ciclo-de-vida/historia-013-formacion-de-parejas-y-viudedad.md) | Lógica | Lista | 0005, 0002 |
+| 013 | [Formación de parejas y viudedad](../stories/ciclo-de-vida/historia-013-formacion-de-parejas-y-viudedad.md) | Lógica | Hecha (sin soak) | 0005, 0002 |
 | 014 | [Fertilidad y probabilidad de concepción](../stories/ciclo-de-vida/historia-014-fertilidad-y-probabilidad-de-concepcion.md) | Lógica | Lista | 0004 |
 | 015 | [Condiciones y sorteo de concepción](../stories/ciclo-de-vida/historia-015-condiciones-y-sorteo-de-concepcion.md) | Lógica | Lista | 0005, 0002 |
 | 016 | [Gestación y parto](../stories/ciclo-de-vida/historia-016-gestacion-y-parto.md) | Lógica | Lista | 0003, 0004 |
