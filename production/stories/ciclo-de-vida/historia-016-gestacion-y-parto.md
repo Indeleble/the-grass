@@ -1,13 +1,13 @@
 # Historia 016: Gestación y parto (emitir `give_birth`)
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/cadena-ciclo
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-08
+> **Última actualización**: 2026-12-09
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), reglas 15 (fin) y 16, estados «Gestación (por pareja)», casos 2 a 4
@@ -53,8 +53,8 @@ N/A — implementar contra los criterios de aceptación
 Cobertura: CA-31 `Run_FromAConception_…`, `Run_SendsTheBirthOnceTheCounterReachesTheEnd`; CA-35 `Run_WithADeceasedMother_…`, `Run_WithADeceasedFather_…`; CA-80 `Run_WithAMotherDrawnToDie_…`, `…BeforeTheEnd_…`. La parte de gestación de CA-17 y CA-35 que la 009 dejó aplazada queda cubierta aquí.
 
 ## Decisiones propias y desviaciones
-- [PREGUNTA: aplicada la recomendada — campos del comando] `GiveBirthCommand(Father, Mother, BirthCounter)`, sin campo de hijo: su id lo da quien aplica (nota de implementación), aunque la especificación escriba `nacer(hijo, padre, madre, contador)`.
-- [PREGUNTA: aplicada la recomendada — cuándo se pierde la gestación] La borra el paso diario (gestante Fallecida o sorteada), no la muerte: `DieHandler` no cambia. Entre una muerte y el siguiente cierre la fila sigue en la tabla.
+- Decidido (2026-12-09), campos del comando: `GiveBirthCommand(Father, Mother, BirthCounter)`, sin campo de hijo: su id lo da quien aplica (nota de implementación), aunque la especificación escriba `nacer(hijo, padre, madre, contador)`.
+- Decidido (2026-12-09), cuándo se pierde la gestación: la borra el paso diario (gestante Fallecida o sorteada), no la muerte: `DieHandler` no cambia. Entre una muerte y el siguiente cierre la fila sigue en la tabla.
 - El último parto se anota al emitir; una gestación perdida no abre posparto ni borra el anterior.
 - Los partos salen por el menor id entre madre y padre de la concepción.
 - Origen solo Sistema, fase General; padre o madre ausentes, o iguales, son error de forma.
@@ -63,7 +63,7 @@ Cobertura: CA-31 `Run_FromAConception_…`, `Run_SendsTheBirthOnceTheCounterReac
 
 ## Para la historia 017
 - **Muertes antes que nacimientos no está garantizado.** La cola ordena por emisor (orden ordinal) y secuencia. Las muertes del sorteo salen del mismo emisor antes que los partos, pero las de privación salen de necesidades, y `needs` va después de `lifecycle`: un `give_birth` se aplicaría antes que la muerte de la madre (CA-36, CA-80, C17). Hay que decidirlo en la 017.
-- [PREGUNTA] «Pareja disuelta» (caso 4) no puede significar «padre Fallecido»: el caso 2 y CA-35 exigen que ese hijo nazca. Recomendada: rechazar solo si la madre no está Viva o algún padre no existe; no mirar la pareja actual.
+- Decidido por el usuario (2026-12-09): «pareja disuelta» (caso 4) NO significa «padre Fallecido»: el caso 2 y CA-35 exigen que ese hijo nazca. El nacimiento se rechaza solo si la madre no está Viva o falta la ficha de algún padre; no se mira la pareja actual.
 - El hijo toma `BirthCounter` del comando, no del paso de aplicación; los ids siguen el orden de llegada, que ya es el de las parejas.
 - `GiveBirthCommand` tiene que registrarse (`CommandTypeRegistry.Register`) y su manejador en la cola.
 - Orden del paso diario para quien lo monte: muertes → parejas → concepción → `BirthEmitter.Run`, con los mismos `completedSteps`, la lista de sorteados y el sumidero de ciclo de vida.
@@ -76,14 +76,24 @@ Comprobaciones: build sin warnings, format y tests en verde · ADR-0003, 0004 y 
 3. `GiveBirthCommand` no tiene códec (ADR-0003 D11) — Consecuencia: la cola pendiente con un parto no se podrá guardar — Propuesta: deuda, ampliar TD-196 (disparador: comandos 013).
 4. La gestación de una Fallecida sigue en la tabla hasta el cierre — Consecuencia: quien publique «Embarazada» podría mostrarlo en una muerta — Propuesta: deuda (disparador: historia 023).
 5. `PregnancyTests` repite dobles y preparación de `ConceptionRollTests` — Consecuencia: un cambio en `LifecycleDefinition` hay que hacerlo dos veces — Propuesta: deuda (disparador: historia 017).
-6. `lifecycle.give_birth` no está en el glosario de identificadores — Consecuencia: otra sesión podría nombrarlo distinto — Propuesta: arreglar al integrar (principal).
+6. `lifecycle.give_birth` no está en el glosario de identificadores — Consecuencia: otra sesión podría nombrarlo distinto — Propuesta: arreglar al integrar (principal). Ya hecho en main.
+
+Deuda: sugerencias 1 a 5 → TD-272, TD-273, TD-196 (ampliada), TD-274 y TD-275. La 6 no genera deuda.
 
 ## Dependencias
 - Depende de: 009, 010, 015
 - Desbloquea: 017
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado. (APPROVED WITH SUGGESTIONS.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-09 · **Criterios**: 3 de 3 · **Desviaciones**: soak aplazado (sin SimCli); implementada dentro de una cadena; 3 archivos de código y 1 de test (máximo 6) · **Evidencias**: `dotnet test TheGrass.sln` (2026-12-09): Simulation 4011, 0 fallos; build sin warnings; format sin cambios; test (`5027b8b0`) antes que implementación (`c97145b6`).
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, autorrevisión de la misma sesión sin contexto limpio · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- `GiveBirthCommand` sin campo de hijo (`GiveBirthCommand.cs`) · se queda, 2026-12-09
+- La gestación perdida la borra el paso diario, no la muerte (`BirthEmitter.cs`) · se queda, 2026-12-09
+- Último parto anotado al emitir; partos por el menor id entre madre y padre (`BirthEmitter.cs`) · se queda, 2026-12-09

@@ -64,7 +64,7 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 013 | [Formación de parejas y viudedad](../stories/ciclo-de-vida/historia-013-formacion-de-parejas-y-viudedad.md) | Lógica | Hecha (sin soak) | 0005, 0002 |
 | 014 | [Fertilidad y probabilidad de concepción](../stories/ciclo-de-vida/historia-014-fertilidad-y-probabilidad-de-concepcion.md) | Lógica | Hecha (sin soak) | 0004 |
 | 015 | [Condiciones y sorteo de concepción](../stories/ciclo-de-vida/historia-015-condiciones-y-sorteo-de-concepcion.md) | Lógica | Hecha (sin soak) | 0005, 0002 |
-| 016 | [Gestación y parto](../stories/ciclo-de-vida/historia-016-gestacion-y-parto.md) | Lógica | Lista | 0003, 0004 |
+| 016 | [Gestación y parto](../stories/ciclo-de-vida/historia-016-gestacion-y-parto.md) | Lógica | Hecha (sin soak) | 0003, 0004 |
 | 017 | [Aplicar el nacimiento](../stories/ciclo-de-vida/historia-017-aplicar-nacimiento.md) | Integración | Lista | 0003, 0006 |
 | 018 | [Sitio y especie del árbol](../stories/ciclo-de-vida/historia-018-sitio-y-especie-del-arbol.md) | Lógica | Bloqueada (vegetación y zonas) | 0005, 0015 |
 | 019 | [Plantado al morir](../stories/ciclo-de-vida/historia-019-plantado-al-morir.md) | Integración | Bloqueada (018; vegetación y zonas) | 0003, 0015 |
