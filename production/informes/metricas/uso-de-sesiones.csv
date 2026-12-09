@@ -172,3 +172,5 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-09 12:38,dev-necesidades-001,sonnet,16,22,39684,398156,4274,0.2413,219,0
 2026-12-09 12:42,dev-necesidades-001,sonnet,15,22,32068,376732,2805,0.1940,195,0
 2026-12-09 15:45,dev-necesidades-001,sonnet,43,28,57541,724879,10234,0.4050,214,0
+2026-12-09 16:24,dev-necesidades-002,sonnet,78,92,103894,3910792,26397,1.0708,681,0
+2026-12-09 16:50,dev-necesidades-002,sonnet,36,32,65309,853489,10905,0.4557,236,0
