@@ -120,6 +120,7 @@ Nombres derivados con la convención de ADR-0026 al implementar los datos y la d
 | álamo / taray (IDs provisionales hasta el catálogo de vegetación) | `poplar` / `tamarisk` |
 | listas de nombres: mujer, hombre, neutra | `female_names`, `male_names`, `neutral_names` (conjunto `lifecycle_names`) |
 | comando de parto (lo emite el paso diario con el padre de la concepción) | `lifecycle.give_birth` |
+| factor de consumo del niño (agua y comida; necesidades) / si el desgaste depende de la edad | `child_consumption_factor` / `scales_with_age` |
 | propósitos de azar: formación de parejas (candidato y elección) y concepción | `lifecycle.partner`, `lifecycle.partner_pick`, `lifecycle.conception` |
 
 ## Términos de comandos en `ModApi` (historias comandos 009 y 015, 2026-12-09)
