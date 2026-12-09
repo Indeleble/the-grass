@@ -1,7 +1,7 @@
 # Historia 004: Estados, urgencia y rendimiento
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -48,8 +48,9 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit 10deef37, `dotnet test --filter NeedStateTests`: 23 de 24 en rojo con `NotImplementedException` en `NeedStates.StateOf`/`Lowest` y `WorkEfficiency.FactorOf` (esqueletos); solo pasaba el test del puerto.
+**Verde final** (lo rellena /dev-story): commit 225deb9b; 24/24 de `NeedStateTests`; `dotnet test TheGrass.sln` 4092 superados, 0 fallos; `dotnet format --verify-no-changes` limpio. Autorrevisión (/revisar-codigo) hecha sin hallazgos. Soak aplazado (no existe SimCli, desviación anotada).
+**Notas**: CA-56 (horas de práctica) no tiene API en esta historia: el rendimiento solo se publica por `IWorkEfficiencySource`; las horas de práctica no se tocan y lo comprobará atributos al consumirlo.
 
 ## Dependencias
 - Depende de: 001, 002
