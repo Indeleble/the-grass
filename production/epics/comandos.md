@@ -1,5 +1,5 @@
 # Épica: Comandos
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (8 hechas, 7 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
+> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (11 hechas, 4 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (órdenes y repetición) y requisitos de comando de las especificaciones aprobadas · **Módulo**: comandos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -40,17 +40,17 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | 002 | [`CommandKey`: orden total](../stories/comandos/historia-002-clave-de-orden.md) · S | Lógica | Hecha | 0003 |
 | 003 | [Cola y emisores](../stories/comandos/historia-003-cola-y-emisores.md) · M | Lógica | Hecha | 0003 |
 | 004 | [Resultados, rechazos y diagnóstico](../stories/comandos/historia-004-resultados-y-rechazos.md) · S | Lógica | Hecha | 0003 |
-| 005 | [Atomicidad entre dueños](../stories/comandos/historia-005-atomicidad-entre-duenos.md) · S | Lógica | Lista | 0003 |
+| 005 | [Atomicidad entre dueños](../stories/comandos/historia-005-atomicidad-entre-duenos.md) · S | Lógica | Hecha | 0003 |
 | 006 | [Test de arquitectura de comandos](../stories/comandos/historia-006-test-arquitectura-comandos.md) · S | Lógica | Lista | 0003 |
 | 007 | [Buzón del jugador](../stories/comandos/historia-007-buzon-del-jugador.md) · M | Lógica | Hecha | 0003 |
-| 008 | [Registro de órdenes y repetición](../stories/comandos/historia-008-registro-de-ordenes.md) · M | Lógica | Lista | 0003 |
-| 009 | [Instante y viaje encadenado](../stories/comandos/historia-009-instante-y-viaje-encadenado.md) · S | Lógica | Lista | 0003, 0002 |
+| 008 | [Registro de órdenes y repetición](../stories/comandos/historia-008-registro-de-ordenes.md) · M | Lógica | Hecha | 0003 |
+| 009 | [Instante y viaje encadenado](../stories/comandos/historia-009-instante-y-viaje-encadenado.md) · S | Lógica | Hecha | 0003, 0002 |
 | 010 | [Dueños de entradas y salidas de recursos](../stories/comandos/historia-010-registro-de-duenos-de-recursos.md) · S | Lógica | Hecha | 0003, 0007 |
 | 011 | [Retención por llamada de mod](../stories/comandos/historia-011-retencion-por-llamada-de-mod.md) · S | Lógica | Hecha | 0003 |
 | 012 | [Huella de confirmación](../stories/comandos/historia-012-huella-de-confirmacion.md) · S | Lógica | Hecha | 0003, 0002 |
 | 013 | [Códecs y la cola en el hash](../stories/comandos/historia-013-codecs-y-hash-de-la-cola.md) · M | Lógica | Lista | 0003, 0002 |
 | 014 | [Guardar y cargar la cola](../stories/comandos/historia-014-guardar-y-cargar-la-cola.md) · S | Integración | Lista | 0012, 0003 |
-| 015 | [Comandos de mod: ticket y resultado](../stories/comandos/historia-015-comandos-en-modapi.md) · M | Integración | Lista | 0021, 0003 |
+| 015 | [Comandos de mod: ticket y resultado](../stories/comandos/historia-015-comandos-en-modapi.md) · M | Integración | Hecha | 0021, 0003 |
 
 Notas de la división (2026-12-03):
 - Las historias 012 y 013 esperan a la 001 de bucle-y-hash (escritor canónico); la 014, al contrato `ISavableState` (`production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`); la 015, a numeros-exactos 011.

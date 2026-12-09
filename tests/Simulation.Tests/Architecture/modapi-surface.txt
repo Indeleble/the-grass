@@ -1,10 +1,35 @@
-# version 0.2.1
+# version 0.3.0
+TheGrass.ModApi.ICommandResults method abstract System.Boolean TryGet(TheGrass.ModApi.ModCommandTicket ticket, out TheGrass.ModApi.ModCommandResult result)
+TheGrass.ModApi.ICommandResults type interface
 TheGrass.ModApi.IModRandom method abstract System.Boolean Chance(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 numerator, System.UInt64 denominator, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom method abstract System.UInt64 Below(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 bound, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom method abstract System.UInt64 Bits(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom type interface
 TheGrass.ModApi.ModApiInfo field const System.String Version
 TheGrass.ModApi.ModApiInfo type static class
+TheGrass.ModApi.ModCommandResult constructor (System.Boolean Applied, System.String ReasonId, System.Int64 ResultValue)
+TheGrass.ModApi.ModCommandResult method System.Boolean Equals(TheGrass.ModApi.ModCommandResult other)
+TheGrass.ModApi.ModCommandResult method System.Void Deconstruct(out System.Boolean Applied, out System.String ReasonId, out System.Int64 ResultValue)
+TheGrass.ModApi.ModCommandResult method static System.Boolean op_Equality(TheGrass.ModApi.ModCommandResult left, TheGrass.ModApi.ModCommandResult right)
+TheGrass.ModApi.ModCommandResult method static System.Boolean op_Inequality(TheGrass.ModApi.ModCommandResult left, TheGrass.ModApi.ModCommandResult right)
+TheGrass.ModApi.ModCommandResult method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.ModCommandResult method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.ModCommandResult method virtual System.String ToString()
+TheGrass.ModApi.ModCommandResult property System.Boolean Applied { get; init; }
+TheGrass.ModApi.ModCommandResult property System.Int64 ResultValue { get; init; }
+TheGrass.ModApi.ModCommandResult property System.String ReasonId { get; init; }
+TheGrass.ModApi.ModCommandResult type readonly struct : System.IEquatable`1[TheGrass.ModApi.ModCommandResult]
+TheGrass.ModApi.ModCommandTicket constructor (System.String ModId, System.Int64 Sequence)
+TheGrass.ModApi.ModCommandTicket method System.Boolean Equals(TheGrass.ModApi.ModCommandTicket other)
+TheGrass.ModApi.ModCommandTicket method System.Void Deconstruct(out System.String ModId, out System.Int64 Sequence)
+TheGrass.ModApi.ModCommandTicket method static System.Boolean op_Equality(TheGrass.ModApi.ModCommandTicket left, TheGrass.ModApi.ModCommandTicket right)
+TheGrass.ModApi.ModCommandTicket method static System.Boolean op_Inequality(TheGrass.ModApi.ModCommandTicket left, TheGrass.ModApi.ModCommandTicket right)
+TheGrass.ModApi.ModCommandTicket method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.ModCommandTicket method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.ModCommandTicket method virtual System.String ToString()
+TheGrass.ModApi.ModCommandTicket property System.Int64 Sequence { get; init; }
+TheGrass.ModApi.ModCommandTicket property System.String ModId { get; init; }
+TheGrass.ModApi.ModCommandTicket type readonly struct : System.IEquatable`1[TheGrass.ModApi.ModCommandTicket]
 TheGrass.ModApi.ModRollPurpose constructor (System.UInt64 Hash)
 TheGrass.ModApi.ModRollPurpose method System.Boolean Equals(TheGrass.ModApi.ModRollPurpose other)
 TheGrass.ModApi.ModRollPurpose method System.Void Deconstruct(out System.UInt64 Hash)
