@@ -73,7 +73,10 @@ public sealed record NeedsDefinition(
     int WorkdayDefaultStartSecond,
     int WorkdayDefaultEndSecond,
     Ratio MealFractionBeforeBreak,
-    Ratio ChildConsumptionFactor = default) : IContentRecord
+    Ratio ChildConsumptionFactor = default,
+    Ratio ComfortTemperatureCelsius = default,
+    Ratio WarmthWearPerDegreeHour = default,
+    Ratio ShelterlessWarmthFactor = default) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {
@@ -84,7 +87,9 @@ public sealed record NeedsDefinition(
             need.WriteCanonical(writer);
         }
 
-        writer.WriteRatios(InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak, ChildConsumptionFactor);
+        writer.WriteRatios(
+            InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak, ChildConsumptionFactor,
+            ComfortTemperatureCelsius, WarmthWearPerDegreeHour, ShelterlessWarmthFactor);
         writer.WriteInteger(WorkdayDefaultStartSecond);
         writer.WriteInteger(WorkdayDefaultEndSecond);
     }

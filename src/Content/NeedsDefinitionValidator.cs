@@ -117,7 +117,10 @@ public static class NeedsDefinitionValidator
                 SecondOfDay(root.Value["workday_default_start_time_h"]!),
                 SecondOfDay(root.Value["workday_default_end_time_h"]!),
                 read.Number("/meal_fraction_before_break"),
-                read.Number("/child_consumption_factor"));
+                read.Number("/child_consumption_factor"),
+                read.Number("/comfort_temperature_c"),
+                read.Number("/warmth_wear_per_degree_h"),
+                read.Number("/shelterless_warmth_factor"));
         }
 
         private static NeedDefinition Need(JsonObject need, int index, Reader read)

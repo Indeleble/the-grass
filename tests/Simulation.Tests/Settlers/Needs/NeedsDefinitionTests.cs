@@ -87,6 +87,16 @@ public sealed class NeedsDefinitionTests : IDisposable
     }
 
     [Fact]
+    public void BaseData_Warmth_HasTheProposedComfortWearAndOpenAirFactor()
+    {
+        var needs = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName);
+
+        Assert.Equal(Ratio.ParseDecimal("10"), needs.ComfortTemperatureCelsius);
+        Assert.Equal(Ratio.ParseDecimal("0.6"), needs.WarmthWearPerDegreeHour);
+        Assert.Equal(Ratio.ParseDecimal("1.5"), needs.ShelterlessWarmthFactor);
+    }
+
+    [Fact]
     public void BaseData_ChildhoodEnd_IsNotCopiedIntoNeeds()
     {
         var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), NeedsDefinitionValidator.NeedsDataPath));
