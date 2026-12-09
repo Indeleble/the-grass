@@ -163,3 +163,5 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-09 08:35,cadena-ciclo,sonnet,31,26,50616,648237,7504,0.3424,141,0
 2026-12-09 08:37,cadena-ciclo,sonnet,38,30,59299,842457,9426,0.4158,175,0
 2026-12-09 08:40,cadena-ciclo,sonnet,33,24,59014,636090,9133,0.3910,167,0
+2026-12-09 09:18,dev-comandos-016,sonnet,49,46,72994,1292803,13417,0.5555,342,0
+2026-12-09 09:30,dev-comandos-016,sonnet,30,28,44884,663884,6340,0.3094,145,0
