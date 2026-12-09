@@ -1,7 +1,7 @@
 # Historia 003: Calor, frío y refugio (F4)
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -50,8 +50,18 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit 73846680, `WarmthWearTests` en rojo por aserción con un esqueleto que no desgasta: p. ej. calor 100 en vez de 95,8 (CA-08), 14.400 pasos en vez de 2.235 (CA-76 sin leña), 961 en vez de 500 (CA-44).
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` 4.084 + 605 tests en verde; `dotnet format --verify-no-changes` limpio.
+
+## Notas de cierre (/dev-story)
+- CA-05 (calor 32,8 del niño de 13 años, parcial de la historia 002): cerrado aquí con `Worn_SixteenHoursAwakeAtThreeDegrees_LeaveThirtyTwoPointEight`.
+- CA-76: solo la mitad sin leña (calor 0 en el paso 2.235); la mitad con leña (0,8208 m³) depende de la quema, historia 007.
+- Datos nuevos en `needs.jsonc`: `comfort_temperature_c` 10, `warmth_wear_per_degree_h` 0,6, `shelterless_warmth_factor` 1,5 (valores de la especificación F4; sin cambio de balance). Esquema versión 1 sin migración: las tres claves son obligatorias.
+- `IHomeColdSource.HomeMinimumCelsiusOf` es la entrada del arnés hasta la épica del clima. Dormido el calor no baja, con plaza o al raso (CA-76 lo exige).
+- TD-277 (validador de ~410 líneas): no dividido. Dividirlo exige crear archivos nuevos en `src/Content/` que no están reclamados; queda para la principal.
+- Test de datos `BaseData_Warmth_...` escrito junto con la implementación, no antes (desviación menor del TDD).
+- Soak aplazado (no existe SimCli).
+- Autorrevisión (/revisar-codigo, en la misma sesión): sin Godot en `Simulation`; sin números de diseño en el código; aritmética exacta con `Ratio`; sin azar ni orden dependiente; O(1) por colono y paso. Sin hallazgos.
 
 ## Dependencias
 - Depende de: 001, 002
