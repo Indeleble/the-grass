@@ -27,7 +27,7 @@
 - [x] CA-02: GIVEN un adulto con agua 100 WHEN pasan 24 h sin servirse THEN el agua vale 4 (± 1e-6); con comida 100, 52. (`Worn_AnAdultForADayWithoutServing_LosesTheDailyWear`)
 - [x] CA-03: GIVEN un adulto con agua 100 WHEN pasa un paso de 60 s THEN baja 0,066667, y 60 pasos bajan 4: no depende de partir la hora. (`Worn_OneStepOfSixtySeconds_…`, `Worn_SixtyStepsOfSixtySeconds_…`)
 - [x] CA-04: GIVEN un niño de 13,0 años y un adulto de 14,0 años con comida 100 WHEN pasan 24 h THEN 76 y 52; con 13,999 años la comida baja 0,016667 en un paso de 60 s y con 14,0, 0,033333 (corregido el 2026-12-09 junto con `pruebas.md`: F1 da la mitad de lo que decía antes). (`Worn_FoodForADay_…`, `Worn_OneStepAroundTheEndOfChildhood_…`)
-- [ ] CA-05 y CA-14: GIVEN un niño con plaza (descanso 100, calor 100, `Tmin_hogar` 3 °C) y un adulto despiertos 16 h THEN el descanso vale 36 en los dos y el calor 32,8 en el niño: el factor del niño solo toca agua y comida. **Parcial:** descanso 36 en los dos y calor sin desgaste fijo cubiertos aquí (`Worn_RestForSixteenHoursAwake_…`, `Worn_WarmthWithoutFixedWear_…`); el calor de 32,8 depende de F4 (historia 003).
+- [x] CA-05 y CA-14 (cerrados por la historia 003: calor de 32,8): GIVEN un niño con plaza (descanso 100, calor 100, `Tmin_hogar` 3 °C) y un adulto despiertos 16 h THEN el descanso vale 36 en los dos y el calor 32,8 en el niño: el factor del niño solo toca agua y comida. **Parcial:** descanso 36 en los dos y calor sin desgaste fijo cubiertos aquí (`Worn_RestForSixteenHoursAwake_…`, `Worn_WarmthWithoutFixedWear_…`); el calor de 32,8 depende de F4 (historia 003).
 - [x] Determinismo: misma entrada, mismo nivel en cualquier orden de colonos. (`Worn_TwoSettlersOfDifferentAge_DoNotDependOnTheOrderOfTheCalls`)
 - [x] Rendimiento: O(N) por paso, sin asignaciones por colono. Por construcción (`Ratio` por valor, O(1) por colono); sin test de asignaciones.
 
@@ -71,7 +71,7 @@ N/A — implementar contra los criterios de aceptación
 - [x] /revisar-codigo aprobado. Autorrevisión de la misma sesión que implementó, sin contexto limpio.
 
 ## Notas de cierre
-**Cerrada**: 2026-12-09 · **Criterios**: 5 de 6 (CA-05 y CA-14 parcial: el calor de 32,8 espera a la historia 003) · **Desviaciones**: soak aplazado (sin SimCli); `ISettlerAgeSource` sin implementación real todavía; 4 archivos de código (el validador de datos se reclamó durante la historia) · **Evidencias**: `dotnet test TheGrass.sln` 4.068 + 605 en verde, `dotnet format --verify-no-changes` limpio, fallo inicial en `2fa55b50` y `298f873e`
+**Cerrada**: 2026-12-09 · **Criterios**: 6 de 6 (CA-05 y CA-14: el calor de 32,8 se cerró en la historia 003) · **Desviaciones**: soak aplazado (sin SimCli); `ISettlerAgeSource` sin implementación real todavía; 4 archivos de código (el validador de datos se reclamó durante la historia) · **Evidencias**: `dotnet test TheGrass.sln` 4.068 + 605 en verde, `dotnet format --verify-no-changes` limpio, fallo inicial en `2fa55b50` y `298f873e`
 **Revisión**: /revisar-codigo APPROVED (autorrevisión de la misma sesión que implementó, sin contexto limpio) · **Captura revisada por**: N/A
 Pendiente anotado: la implementación real de `ISettlerAgeSource` sobre el estado de ciclo de vida la hará la historia que cablee el paso diario, junto a TD-232 (ampliada en la deuda). TD-278 resuelta: `NeedsWear` usa un cero explícito `new(0, 1)` y nada depende de `default(Ratio)`.
 ## Decisiones fuera del diseño

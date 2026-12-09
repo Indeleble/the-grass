@@ -1,7 +1,7 @@
 # Historia 003: Calor, frío y refugio (F4)
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-09)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,14 +24,14 @@
 - Límite: O(N) por día.
 
 ## Criterios de aceptación
-- [ ] CA-08 y CA-09: GIVEN un colono con plaza y `Tmin_hogar` 3 °C WHEN pasa 1 h despierto THEN el calor baja 4,2; con 10 °C o más no baja; con 9 °C baja 0,6.
-- [ ] CA-10: GIVEN un colono sin plaza WHEN pasa 1 h despierto con 3 °C THEN baja 6,3; con −5 °C, 13,5.
-- [ ] CA-44: GIVEN `Tmin_hogar` −10 °C con plaza y calor 100 a las 06:00 WHEN pasan 500 pasos sin servirse THEN llega a 0 (12 puntos por hora).
-- [ ] CA-74 y CA-79: GIVEN 10 °C o más (también 12 °C) WHEN pasa un día o 30 días sin leña THEN no hay pendiente nocturno, el calor vale 100, no hay avisos ni horas de agotamiento ni muerte.
-- [ ] CA-76: GIVEN 12 colonos al raso con 6,2 °C y 1 m³ de leña WHEN pasan 5 días THEN la leña consumida más Σ(nivel_inicial − nivel_final)/6.000 vale 0,8208 m³; sin leña, el calor llega a 0 en el paso 2.235.
-- [ ] CA-100: GIVEN dos hogares en la misma celda de microclima y un tercero en la vecina WHEN se calcula el frío THEN los dos primeros usan la misma `Tmin_hogar` y el tercero la de su celda.
-- [ ] Determinismo: sin azar; mismo resultado en cualquier orden.
-- [ ] Rendimiento: O(N) por día.
+- [x] CA-08 y CA-09: GIVEN un colono con plaza y `Tmin_hogar` 3 °C WHEN pasa 1 h despierto THEN el calor baja 4,2; con 10 °C o más no baja; con 9 °C baja 0,6.
+- [x] CA-10: GIVEN un colono sin plaza WHEN pasa 1 h despierto con 3 °C THEN baja 6,3; con −5 °C, 13,5.
+- [x] CA-44: GIVEN `Tmin_hogar` −10 °C con plaza y calor 100 a las 06:00 WHEN pasan 500 pasos sin servirse THEN llega a 0 (12 puntos por hora).
+- [x] CA-74 y CA-79: GIVEN 10 °C o más (también 12 °C) WHEN pasa un día o 30 días sin leña THEN no hay pendiente nocturno, el calor vale 100, no hay avisos ni horas de agotamiento ni muerte.
+- [ ] CA-76 (parcial: la mitad sin leña, calor 0 en el paso 2.235, cumplida aquí; la mitad con leña, 0,8208 m³, es de la historia 007): GIVEN 12 colonos al raso con 6,2 °C y 1 m³ de leña WHEN pasan 5 días THEN la leña consumida más Σ(nivel_inicial − nivel_final)/6.000 vale 0,8208 m³; sin leña, el calor llega a 0 en el paso 2.235.
+- [x] CA-100: GIVEN dos hogares en la misma celda de microclima y un tercero en la vecina WHEN se calcula el frío THEN los dos primeros usan la misma `Tmin_hogar` y el tercero la de su celda.
+- [x] Determinismo: sin azar; mismo resultado en cualquier orden.
+- [x] Rendimiento: O(N) por día.
 
 ## Notas de implementación
 - La temperatura mínima es una entrada del arnés (doble de clima) hasta que exista la épica del clima.
@@ -58,10 +58,14 @@ N/A — implementar contra los criterios de aceptación
 - CA-76: solo la mitad sin leña (calor 0 en el paso 2.235); la mitad con leña (0,8208 m³) depende de la quema, historia 007.
 - Datos nuevos en `needs.jsonc`: `comfort_temperature_c` 10, `warmth_wear_per_degree_h` 0,6, `shelterless_warmth_factor` 1,5 (valores de la especificación F4; sin cambio de balance). Esquema versión 1 sin migración: las tres claves son obligatorias.
 - `IHomeColdSource.HomeMinimumCelsiusOf` es la entrada del arnés hasta la épica del clima. Dormido el calor no baja, con plaza o al raso (CA-76 lo exige).
-- TD-277 (validador de ~410 líneas): no dividido. Dividirlo exige crear archivos nuevos en `src/Content/` que no están reclamados; queda para la principal.
-- Test de datos `BaseData_Warmth_...` escrito junto con la implementación, no antes (desviación menor del TDD).
-- Soak aplazado (no existe SimCli).
-- Autorrevisión (/revisar-codigo, en la misma sesión): sin Godot en `Simulation`; sin números de diseño en el código; aritmética exacta con `Ratio`; sin azar ni orden dependiente; O(1) por colono y paso. Sin hallazgos.
+- TD-277 (validador de ~410 líneas, umbral 300): no dividido, porque exige archivos nuevos en `src/Content/` sin reclamar. Decisión del usuario: queda como deuda con disparador la historia necesidades 006.
+- El calor no baja durmiendo, con plaza o al raso, porque CA-76 lo exige (calor 0 en el paso 2.235). El bucle sin tope del test con el esqueleto ya está acotado.
+- **Desviación de TDD aceptada por el usuario (2026-12-09)**: el test de datos de las tres claves (`BaseData_Warmth_...`) se escribió junto con la implementación, no antes.
+- Soak aplazado (no existe SimCli; desviación aceptada).
+
+## Cierre (/story-done)
+**Cerrada**: 2026-12-09 · **Veredicto**: APPROVED · **Criterios**: 7 de 8 marcados (CA-76 parcial: mitad con leña en la 007) · **Desviaciones**: TDD en el test de datos; soak aplazado; `/revisar-codigo` no pasado: autorrevisión en línea de la misma sesión que implementó, sin contexto limpio · **Evidencias**: `dotnet test TheGrass.sln` 4.084 + 605 en verde, formato limpio, fallo inicial en `73846680`.
+- Autorrevisión: sin Godot en `Simulation`; sin números de diseño en el código; aritmética exacta con `Ratio`; sin azar ni orden dependiente; O(1) por colono y paso. Sin hallazgos.
 
 ## Dependencias
 - Depende de: 001, 002
