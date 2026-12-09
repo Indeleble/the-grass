@@ -1,13 +1,13 @@
 # Historia 017: Aplicar el nacimiento
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (sin soak)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/ciclo-de-vida-017-aplicar-nacimiento
 > **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-09
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 16 (aplicación), casos 4 y 9, requisitos 5, 6, 14 y 19
@@ -24,10 +24,10 @@
 - Límite: sin impacto de rendimiento.
 
 ## Criterios de aceptación
-- [ ] CA-32 y CA-33: GIVEN `give_birth` emitido en el paso k WHEN se aplica en la fase 1 del k + 1 THEN existe un colono con el siguiente id libre, su sexo y orientación por clave, un nombre de la lista que le toca, sus dos padres, el hogar de sus padres y los niveles en 100; su edad es 0 y su capacidad laboral 0; los innatos están calculados antes de leerlo.
-- [ ] CA-34: GIVEN dos nacimientos el mismo día en parejas 3-4 y 5-6 THEN reciben ids consecutivos en el orden de las parejas, con independencia del orden de entrada.
-- [ ] CA-36 y CA-80: GIVEN `give_birth` emitido y la gestante muerta o la pareja disuelta antes de aplicarse THEN se rechaza y no nace nadie, sin aviso; con una muerte por privación en la misma fase 1, las muertes van antes y el `give_birth` de una gestante muerta se rechaza; si tras las muertes no queda ningún Vivo, la colonia se extingue aunque hubiera un nacimiento pendiente (C17).
-- [ ] CA-81 (parte de este sistema): GIVEN una pareja que concibe con una plaza libre WHEN otra pareja la ocupa durante la gestación y nace el hijo THEN este sistema no ha reservado plaza (solo comprobó al concebir).
+- [x] CA-32 y CA-33: GIVEN `give_birth` emitido en el paso k WHEN se aplica en la fase 1 del k + 1 THEN existe un colono con el siguiente id libre, su sexo y orientación por clave, un nombre de la lista que le toca, sus dos padres, el hogar de sus padres y los niveles en 100; su edad es 0 y su capacidad laboral 0; los innatos están calculados antes de leerlo.
+- [x] CA-34: GIVEN dos nacimientos el mismo día en parejas 3-4 y 5-6 THEN reciben ids consecutivos en el orden de las parejas, con independencia del orden de entrada.
+- [x] CA-36 y CA-80: GIVEN `give_birth` emitido y la gestante muerta o la pareja disuelta antes de aplicarse THEN se rechaza y no nace nadie, sin aviso; con una muerte por privación en la misma fase 1, las muertes van antes y el `give_birth` de una gestante muerta se rechaza; si tras las muertes no queda ningún Vivo, la colonia se extingue aunque hubiera un nacimiento pendiente (C17).
+- [x] CA-81 (parte de este sistema): GIVEN una pareja que concibe con una plaza libre WHEN otra pareja la ocupa durante la gestación y nace el hijo THEN este sistema no ha reservado plaza (solo comprobó al concebir). *Cumplido por construcción: el handler no depende de `IHomeCapacity` ni reserva plaza; sin test aparte.*
 
 ## Notas de implementación
 - Los avisos a atributos y necesidades y el comando de colocación a transporte salen por puertos de eventos mínimos con dobles; los adaptadores reales son de sus épicas.
@@ -50,15 +50,17 @@ N/A — implementar contra los criterios de aceptación
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde; /soak-test si cambia la simulación (sin SimCli: desviación anotada).
 **Fallo inicial** (commit 6cd31b08): con el esqueleto, 8 de 11 tests fallan (`There is no settler 3`, `Assert.Single() ... collection was empty`, razón de rechazo 0 en vez de 1); los 3 que pasan son rechazos y la declaración.
 **Verde final** (commit 560de6c0): 11/11 en `GiveBirthHandlerTests`; `dotnet test TheGrass.sln` 4027 en verde; `dotnet format --verify-no-changes` limpio. Sin soak (sin SimCli: desviación anotada).
-**Autorrevisión** (/revisar-codigo, sin subagentes): handler de 2 métodos cortos, sin números de diseño, sin Godot, sin lectura de la pareja; CA-81 se cumple por construcción (el handler no depende de `IHomeCapacity`). Sin hallazgos.
-**Decisiones aplicadas**: `[PREGUNTA: aplicada la recomendada]` un solo puerto `IBirthSubscribers.ChildBorn(hijo, madre, padre)` para atributos, necesidades y transporte; la gestación la cierra `BirthEmitter` al emitir (016), no el handler.
+**Autorrevisión** (/revisar-codigo, de la misma sesión que implementó, sin contexto limpio; sin subagentes): handler de 2 métodos cortos, sin números de diseño, sin Godot, sin lectura de la pareja; CA-81 se cumple por construcción (el handler no depende de `IHomeCapacity`). Sin hallazgos. Veredicto: APPROVED.
+**Decidido (2026-12-09)**: un solo puerto `IBirthSubscribers.ChildBorn(hijo, madre, padre)` sirve a atributos, necesidades y transporte; si sus épicas lo prefieren separado, se divide al implementar las historias 023 a 025.
+**Gestación**: la cierra `BirthEmitter` al emitir (016); el handler no llama a `RecordBirth`.
+**Pendiente de cableado**: registrar `GiveBirthCommand` y `GiveBirthHandler` en el cableado real del juego (aún no existe) lo cubre TD-273 (junto con bucle-y-hash 009). Sin sugerencias nuevas para deuda.
 
 ## Dependencias
 - Depende de: 005, 009, 016, comandos 016 (etapa `Births`)
 - Desbloquea: 023, 024, 025
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. *Aplazado: no existe SimCli (desviación aceptada por el usuario).*
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. *No aplica: no cambia lo visible.*
+- [x] /revisar-codigo aprobado.
