@@ -17,7 +17,8 @@
       "lethal": true,
       "lethal_exhausted_h": 72,
       "source": { "kind": "water" },
-      "service_duration_h": 0.1
+      "service_duration_h": 0.1,
+      "scales_with_age": true
     },
     {
       "id": "food",
@@ -30,7 +31,8 @@
       "lethal": true,
       "lethal_exhausted_h": 192,
       "source": { "kind": "resource_tag", "name": "food_item" },
-      "service_duration_h": 0.3
+      "service_duration_h": 0.3,
+      "scales_with_age": true
     },
     {
       // Rest is not served: it is recovered by sleeping, and it never kills.
@@ -64,6 +66,10 @@
 
   // Level of every need of a settler who is born or starts the game.
   "initial_level": 100,
+
+  // Multiplier of the wear of the needs that scale with age while the settler is in childhood. The end of
+  // childhood is owned by the life cycle: it is read from there, never copied.
+  "child_consumption_factor": 0.5,
 
   // Levels of rest recovered per hour of sleep with a place to live.
   "rest_recovery_per_h": 12.5,

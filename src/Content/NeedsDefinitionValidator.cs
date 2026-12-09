@@ -116,7 +116,8 @@ public static class NeedsDefinitionValidator
                 read.Number($"/{WorkdayMax}"),
                 SecondOfDay(root.Value["workday_default_start_time_h"]!),
                 SecondOfDay(root.Value["workday_default_end_time_h"]!),
-                read.Number("/meal_fraction_before_break"));
+                read.Number("/meal_fraction_before_break"),
+                read.Number("/child_consumption_factor"));
         }
 
         private static NeedDefinition Need(JsonObject need, int index, Reader read)
@@ -135,7 +136,8 @@ public static class NeedsDefinitionValidator
                 Level("shortage_factor"),
                 read.Optional(need, pointer, "lethal_exhausted_h"),
                 SourceOf(need),
-                read.Optional(need, pointer, "service_duration_h") ?? default);
+                read.Optional(need, pointer, "service_duration_h") ?? default,
+                need["scales_with_age"]?.GetValue<bool>() ?? false);
         }
     }
 

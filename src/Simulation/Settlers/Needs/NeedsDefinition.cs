@@ -47,7 +47,8 @@ public sealed record NeedDefinition(
     Ratio ShortageFactor,
     Ratio? LethalExhaustedHours,
     NeedSource Source,
-    Ratio ServiceDurationHours)
+    Ratio ServiceDurationHours,
+    bool ScalesWithAge = false)
 {
     internal void WriteCanonical(ContentHashWriter writer)
     {
@@ -56,6 +57,7 @@ public sealed record NeedDefinition(
         writer.WriteRatios(WearPerHour, ServiceThreshold, UrgentThreshold, ShortageThreshold, ShortageFactor, ServiceDurationHours);
         writer.WriteInteger(LethalExhaustedHours.HasValue ? 1 : 0);
         writer.WriteRatio(LethalExhaustedHours ?? default);
+        writer.WriteInteger(ScalesWithAge ? 1 : 0);
         writer.WriteInteger((int)Source.Kind);
         writer.WriteText(Source.Name);
     }
@@ -70,7 +72,8 @@ public sealed record NeedsDefinition(
     Ratio WorkdayMaxHours,
     int WorkdayDefaultStartSecond,
     int WorkdayDefaultEndSecond,
-    Ratio MealFractionBeforeBreak) : IContentRecord
+    Ratio MealFractionBeforeBreak,
+    Ratio ChildConsumptionFactor = default) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {
@@ -81,7 +84,7 @@ public sealed record NeedsDefinition(
             need.WriteCanonical(writer);
         }
 
-        writer.WriteRatios(InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak);
+        writer.WriteRatios(InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak, ChildConsumptionFactor);
         writer.WriteInteger(WorkdayDefaultStartSecond);
         writer.WriteInteger(WorkdayDefaultEndSecond);
     }
