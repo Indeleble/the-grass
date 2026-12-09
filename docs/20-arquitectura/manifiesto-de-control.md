@@ -177,7 +177,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **El estado de otro sistema cambia solo por comando** — fuente: A-0003
 - **Comando = `readonly record struct` inmutable sin lógica**, en el namespace de su dueño, con `ICommand<TOwner>`, ID de texto, versión y códec a mano sobre el escritor canónico — fuente: A-0003 D1, D11
 - **Validar forma al emitir y estado al aplicar (el dueño)**; `Validate` no muta, `Apply` no falla; se aplica entero o nada — fuente: A-0003 D2, D6
-- **Una sola cola ordenada por (paso, etapa, instante, origen, emisor, secuencia)**; etapas `Terrain` y `General`; origen jugador → sistemas → mods; instante ≠ 0 solo en tipos `ITimedCommand` — fuente: A-0003 D3, D4
+- **Una sola cola ordenada por (paso, etapa, instante, origen, emisor, secuencia)**; etapas `Terrain`, `General` y `Births` (esta última solo `lifecycle.give_birth`; nota de ADR-0003 del 2026-12-09); origen jugador → sistemas → mods; instante ≠ 0 solo en tipos `ITimedCommand` — fuente: A-0003 D3, D4
 - **Emisión en orden determinista**; cada emisor tiene su `ICommandSink` y su contador de secuencia guardado — fuente: A-0003 D4, D10
 - **Cantidades de comando en `long` de unidad mínima y referencias como IDs** — fuente: A-0003
 - **Recursos es el dueño único de las cantidades**; rechaza toda entrada o salida sin tipo o cuyo emisor no sea su dueño declarado; dos dueños del mismo par fallan al arrancar — fuente: A-0003 D6, D10

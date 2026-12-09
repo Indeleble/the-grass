@@ -1,5 +1,5 @@
 # Épica: Comandos
-> **Capa**: Base · **Estado**: Lista · **Historias**: 15 (11 hechas, 4 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
+> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (12 hechas, 4 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (órdenes y repetición) y requisitos de comando de las especificaciones aprobadas · **Módulo**: comandos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -51,6 +51,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | 013 | [Códecs y la cola en el hash](../stories/comandos/historia-013-codecs-y-hash-de-la-cola.md) · M | Lógica | Lista | 0003, 0002 |
 | 014 | [Guardar y cargar la cola](../stories/comandos/historia-014-guardar-y-cargar-la-cola.md) · S | Integración | Lista | 0012, 0003 |
 | 015 | [Comandos de mod: ticket y resultado](../stories/comandos/historia-015-comandos-en-modapi.md) · M | Integración | Hecha | 0021, 0003 |
+| 016 | [Etapa de nacimientos](../stories/comandos/historia-016-etapa-de-nacimientos.md) · S | Lógica | Lista | 0003 |
 
 Notas de la división (2026-12-03):
 - Las historias 012 y 013 esperan a la 001 de bucle-y-hash (escritor canónico); la 014, al contrato `ISavableState` (`production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`); la 015, a numeros-exactos 011.
