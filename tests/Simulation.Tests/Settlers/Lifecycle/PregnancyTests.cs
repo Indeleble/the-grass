@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Randomness;
@@ -228,7 +229,20 @@ public class PregnancyTests
     {
         Assert.Equal("lifecycle.give_birth", GiveBirthCommand.Declaration.TextId);
         Assert.Equal([CommandOrigin.System], GiveBirthCommand.Declaration.Origins);
-        Assert.Equal(ApplyStage.General, GiveBirthCommand.Declaration.Stage);
+        Assert.Equal(ApplyStage.Births, GiveBirthCommand.Declaration.Stage);
+    }
+
+    // CA-C016-3: the list of the types of the Births stage is fixed, as the one of Terrain is.
+    [Fact]
+    public void BirthsStage_IsDeclaredByGiveBirthAlone()
+    {
+        var declarations = typeof(GiveBirthCommand).Assembly.GetTypes()
+            .Select(type => type.GetProperty("Declaration", BindingFlags.Public | BindingFlags.Static))
+            .Where(property => property?.PropertyType == typeof(CommandDeclaration))
+            .Select(property => (CommandDeclaration)property!.GetValue(null)!)
+            .Where(declaration => declaration.Stage == ApplyStage.Births);
+
+        Assert.Equal(["lifecycle.give_birth"], declarations.Select(declaration => declaration.TextId));
     }
 
     [Theory]

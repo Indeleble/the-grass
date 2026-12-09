@@ -1,7 +1,7 @@
 # Historia 016: Etapa de nacimientos
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -53,8 +53,13 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit, escrito antes que la implementación y en verde; /soak-test si cambia la simulación (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `test(comandos-016)`): 4 tests en rojo de 100 en las cuatro clases tocadas: `Register_BirthsStageForAnotherType_FailsNamingTheId` (2 casos: «No exception was thrown»), `PregnancyTests.Declaration_IsSentBySystemsOnly` (esperaba `Births`, daba `General`) y `BirthsStage_IsDeclaredByGiveBirthAlone` (lista vacía en lugar de `lifecycle.give_birth`). Los tests de clave y de cola pasan con solo el valor del enum (la clave ya compara por byte).
+**Verde final**: `dotnet test TheGrass.sln` 2026-12-09: Simulation.Tests 4016 y Presentation.Tests 605, 0 fallos; `dotnet format --verify-no-changes` limpio. Soak: desviación anotada (no existe SimCli).
+
+## Revisión de código
+Fecha: 2026-12-09 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión que implementó, sin contexto limpio) · Archivos: CommandOrigin.cs, CommandTypeRegistry.cs, GiveBirthCommand.cs y sus tests
+1. La lista fija de la etapa `Terrain` que cita el ADR no tiene test ni comprobación en el registro (solo existe la de `Births`) — Consecuencia: un tipo de mod podría declarar `Terrain` sin que nada falle — Propuesta: deuda (disparador: primera historia que declare un tipo `Terrain`)
+2. El id `lifecycle.give_birth` está como constante en `CommandTypeRegistry` y como literal en `GiveBirthCommand` — Consecuencia: ninguna mientras el test de lista los cruce (lo hace) — Propuesta: descartar
 
 ## Dependencias
 - Depende de: 002, 003, 009 (esta misma épica, hechas); ciclo-de-vida 016 (hecha, `GiveBirthCommand`)

@@ -24,6 +24,7 @@ public delegate string? CommandShapeCheck<TCommand>(in TCommand command)
 /// <summary>The command types of a game, registered at start-up and closed before the first step.</summary>
 public sealed partial class CommandTypeRegistry
 {
+    private const string BirthsTypeId = "lifecycle.give_birth";
     private const int FirstVersion = 1;
     private const int MillisecondsPerSecond = 1_000;
 
@@ -44,7 +45,8 @@ public sealed partial class CommandTypeRegistry
 
     /// <summary>
     /// Registers a command type with the check of its shape. Throws <see cref="ArgumentException"/> on a text
-    /// id that is not <c>&lt;system&gt;.&lt;name&gt;</c> and on no allowed origin,
+    /// id that is not <c>&lt;system&gt;.&lt;name&gt;</c>, on no allowed origin and on the Births stage for any type
+    /// but <c>lifecycle.give_birth</c>,
     /// <see cref="ArgumentOutOfRangeException"/> on a version below 1 and
     /// <see cref="InvalidOperationException"/> on a repeated id or type, on a timed type in a registry without a
     /// world step and once closed.
@@ -54,6 +56,7 @@ public sealed partial class CommandTypeRegistry
     {
         RejectIfClosed(declaration.TextId);
         RejectMalformed(declaration);
+        RejectBirthsStageForOthers(declaration);
         RejectRepeated(declaration.TextId, typeof(TCommand));
 
         var registration = new CommandRegistration(declaration, typeof(TCommand), typeof(TOwner));
@@ -188,6 +191,17 @@ public sealed partial class CommandTypeRegistry
         {
             throw new ArgumentException(
                 $"Command '{declaration.TextId}' allows no origin, so nobody could send it.", nameof(declaration));
+        }
+    }
+
+    // The list of the Births stage is closed (ADR-0003 D4): a technical id, not a balance value.
+    private static void RejectBirthsStageForOthers(CommandDeclaration declaration)
+    {
+        if (declaration.Stage == ApplyStage.Births && declaration.TextId != BirthsTypeId)
+        {
+            throw new ArgumentException(
+                $"Command '{declaration.TextId}' cannot declare the Births stage: only '{BirthsTypeId}' can.",
+                nameof(declaration));
         }
     }
 
