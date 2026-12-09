@@ -74,7 +74,7 @@ Estado de la especificación leído de las cabeceras.
 | 27 | ecologia/estado-ecologico | Funcionalidad | Vertical slice | sin especificación | suelo, vegetación, fauna, clima, hidrología |
 | 28 | colonos/nutricion | Funcionalidad | Vertical slice | sin especificación | recursos |
 | 29 | produccion/cocina | Funcionalidad | Vertical slice | sin especificación | procesos, nutrición |
-| 30 | colonos/salud | Funcionalidad | Vertical slice | sin especificación | necesidades, nutrición, edificios, clima (humo y polvo), procesos (residuos), atributos (Salud efectiva) |
+| 30 | colonos/salud | Funcionalidad | Vertical slice | borrador (2026-12-09; núcleo, prevención y herboristería; enfermería y hospital aplazados) | necesidades, nutrición, edificios, clima (humo y polvo), procesos (residuos), atributos (Salud efectiva) |
 | 31 | colonos/animo | Funcionalidad | Vertical slice («primera versión» de D30 = vertical slice; decisión del usuario, 2026-11-30) | sin especificación | necesidades, edificios, estado ecológico |
 | 32 | produccion/herramientas | Funcionalidad | Vertical slice | sin especificación | recursos, procesos, trabajo, atributos (Destreza) |
 | 33 | progresion/investigacion | Funcionalidad | Vertical slice | sin especificación | trabajo, atributos, edificios |

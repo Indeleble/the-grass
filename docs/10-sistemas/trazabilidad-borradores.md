@@ -110,7 +110,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | cooking.md | ## Categorías de Nutrientes | colonos/nutricion | pendiente | |
 | cooking.md | ### El Bonus de Variedad | colonos/nutricion | pendiente | |
 | cooking.md | ## Dieta Semanal y Deficiencias | colonos/nutricion | pendiente | C15: cifras distintas en medicine.md |
-| cooking.md | ### Carencias por categoría prolongada | colonos/nutricion, colonos/salud | pendiente | |
+| cooking.md | ### Carencias por categoría prolongada | colonos/nutricion, colonos/salud | pendiente | salud (2026-12-09): aplazado con nutrición (enfermedades por carencia, Alpha) |
 | cooking.md | ## Sistema de Recetas | produccion/cocina | pendiente | |
 | cooking.md | ### Cómo funcionan las recetas | produccion/cocina | pendiente | |
 | cooking.md | ### Descubrimiento de Recetas | produccion/cocina | pendiente | |
@@ -133,7 +133,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | cooking.md | ## El Cocinero | produccion/cocina, colonos/trabajo | pendiente | |
 | cooking.md | ## Alimentos Especiales y Eventos | produccion/cocina | pendiente | |
 | cooking.md | ### Festín de Cosecha | colonos/ocio, produccion/cocina | aplazado (visión completa de colonos/ocio) | evento social (D31; antes aplazado por D9) |
-| cooking.md | ### Alimentos Medicinales | colonos/salud, produccion/cocina | pendiente | |
+| cooking.md | ### Alimentos Medicinales | colonos/salud, produccion/cocina | pendiente | salud (2026-12-09): aplazado (alimentos con efecto medicinal habitual, con cocina y nutrición) |
 | cooking.md | ## Notas de Implementación Futura | descartado (descripción §9) | descartado | adicciones al alcohol fuera de alcance |
 | descripcion-propuesta.md | # The Grass: propuesta de descripción del juego | contexto | contexto | copia de la descripción; la fuente es descripcion-del-juego.md |
 | descripcion-propuesta.md | ## 1. Premisa y fantasía | contexto | contexto | |
@@ -170,7 +170,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | ecology.md | ### Compostaje | mundo/suelo, produccion/procesos-y-subproductos | pendiente | residuos no recogidos: se acumulan in situ (D33); suelo: fichas de compost, humus, estiércol y ceniza incluidas (F4; borrador 2026-11-27); el proceso y la vermicultura, pendientes para procesos |
 | ecology.md | ### Biomas Objetivo y Compatibilidad de Especies | ecologia/vegetacion | incluido | C14 cerrada para vegetación por D38: los biomas no son entidades; la compatibilidad es la viabilidad de cada especie en cada sitio (F3; borrador 2026-11-27) |
 | ecology.md | ## La Dicotomía Ecológica: Carbón y Vapor | energia/vapor-y-carbon | pendiente | leña y carbón vegetal; el mineral, ampliación futura (D35) |
-| ecology.md | ### Impactos del Carbón / Vapor | energia/vapor-y-carbon, colonos/salud | pendiente | impacto local (D14); humo local (D32); cenizas in situ (D33) |
+| ecology.md | ### Impactos del Carbón / Vapor | energia/vapor-y-carbon, colonos/salud | pendiente | impacto local (D14); humo local (D32); cenizas in situ (D33). salud (2026-12-09): el humo y el polvo entran como `aire_local` (F2, contrato provisional sin dueño); el resto, con energía |
 | ecology.md | ### La Decisión que Nunca Termina | energia/vapor-y-carbon | pendiente | |
 | ecology.md | ## Bosques Funerarios | colonos/ciclo-de-vida, ecologia/reforestacion | pendiente | detalle (D15, D28). C-9: sin «+10 de biodiversidad» plano, el efecto sale de los árboles vivos; especie viable, puede morir, sitio marcado y replantable (D36) |
 | ecology.md | ## Fauna Auxiliar y Biodiversidad Animal | ecologia/fauna | pendiente | |
@@ -229,34 +229,34 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | logistics.md | ### Rutas fijas | aplazado (D1) | aplazado | |
 | logistics.md | ### Infraestructura en el mapa global (avanzado) | aplazado (D1) | aplazado | |
 | logistics.md | ## Notas de Implementación Futura | descartado (descripción §9) | descartado | comercio fuera de alcance |
-| medicine.md | ## Concepto Central | colonos/salud | pendiente | |
-| medicine.md | ## Dos Conceptos de Salud | colonos/salud | pendiente | |
-| medicine.md | ### Atributo Salud (1–100) — capacidad innata | colonos/atributos-y-habilidades, colonos/salud | pendiente | atributos: incluido en la parte de atributos (Salud efectiva, 2026-11-26) |
-| medicine.md | ### Estado de Salud Actual — condición día a día | colonos/salud | pendiente | |
-| medicine.md | ## Factores de Riesgo | colonos/salud | pendiente | |
-| medicine.md | ### Lo que aumenta el riesgo de enfermar | colonos/salud, construccion/edificios | pendiente | edificios: incluido (borrador 2026-11-27, regla 9: publica superficie, plazas y ocupación; el efecto es de salud); hacinamiento → vivienda. C-3: el «agua de fuente contaminada» no existe (D12, D13); queda la falta de acceso al agua. Residuos acumulados y humo o polvo locales sí (D32, D33) |
-| medicine.md | ### Lo que reduce el riesgo de enfermar | colonos/salud | pendiente | |
-| medicine.md | ## Tipos de Afecciones | colonos/salud | pendiente | |
-| medicine.md | ### Lesiones (traumáticas) | colonos/salud | pendiente | |
-| medicine.md | ### Enfermedades Infecciosas | colonos/salud | pendiente | C-3: la infección gastrointestinal viene de alimento en mal estado o higiene local, no de agua contaminada (D12, D13) |
-| medicine.md | ### Enfermedades Crónicas y Ocupacionales | colonos/salud | pendiente | |
-| medicine.md | ### Enfermedades por Carencia Nutricional | colonos/salud, colonos/nutricion | pendiente | C15 |
-| medicine.md | ## Propagación y Epidemias | colonos/salud | pendiente | |
-| medicine.md | ### Cuarentena | colonos/salud | pendiente | C-2: la cuarentena por colono roza §9 (sin microgestión); la especificación prefiere una política por zona o edificio (pilar 2) y deja lo individual como excepción |
-| medicine.md | ### Escenario de epidemia | colonos/salud | pendiente | |
-| medicine.md | ## Infraestructura Médica | colonos/salud | pendiente | |
-| medicine.md | ### Sin infraestructura (early game) | colonos/salud | pendiente | |
-| medicine.md | ### Zona de enfermería (mid early game) | colonos/salud | pendiente | |
-| medicine.md | ### Hospital (mid-late game) | colonos/salud | pendiente | |
-| medicine.md | ### Letrina e Higiene | colonos/salud | pendiente | sin agua contaminada (D13) |
-| medicine.md | ## Herboristería y Plantas Medicinales | colonos/salud | pendiente | |
-| medicine.md | ### Plantas disponibles en el oasis inicial | colonos/salud, ecologia/vegetacion | pendiente | vegetación: las especies del MVP (tomillo, romero, etc.) existen como plantas; su uso medicinal queda fuera del MVP y es de colonos/salud |
+| medicine.md | ## Concepto Central | colonos/salud | incluido | salud: Visión general (borrador 2026-12-09) |
+| medicine.md | ## Dos Conceptos de Salud | colonos/salud | incluido | salud: Reglas 1 y 7, Estados |
+| medicine.md | ### Atributo Salud (1–100) — capacidad innata | colonos/atributos-y-habilidades, colonos/salud | incluido | atributos: incluido en la parte de atributos (Salud efectiva, 2026-11-26); salud lo lee (F2) |
+| medicine.md | ### Estado de Salud Actual — condición día a día | colonos/salud | incluido | salud: Reglas 1 y 7, Estados; los porcentajes de rendimiento pasan a datos por gravedad |
+| medicine.md | ## Factores de Riesgo | colonos/salud | incluido | salud: Reglas 4, F2 |
+| medicine.md | ### Lo que aumenta el riesgo de enfermar | colonos/salud, construccion/edificios | incluido | edificios: incluido (borrador 2026-11-27, regla 9: publica superficie, plazas y ocupación; el efecto es de salud); hacinamiento → vivienda. C-3: el «agua de fuente contaminada» no existe (D12, D13); queda la falta de acceso al agua. Residuos acumulados y humo o polvo locales sí (D32, D33). salud (2026-12-09): dieta, hacinamiento, higiene, aire y frío en F2; aplazados la zoonosis y la baja biodiversidad con plagas |
+| medicine.md | ### Lo que reduce el riesgo de enfermar | colonos/salud | incluido | salud: dieta, letrina, Salud alta y temperatura (F2); aplazados los alimentos medicinales habituales y el entorno verde |
+| medicine.md | ## Tipos de Afecciones | colonos/salud | incluido | salud: catálogo de seis en datos (Regla 2, Parámetros) |
+| medicine.md | ### Lesiones (traumáticas) | colonos/salud | incluido | salud: `wound`, `burn`, `fracture` (la herida profunda y la hemorragia son las gravedades grave y crítica de `wound`); aplazada la luxación |
+| medicine.md | ### Enfermedades Infecciosas | colonos/salud | incluido | C-3: la infección gastrointestinal viene de alimento en mal estado o higiene local, no de agua contaminada (D12, D13). salud: tres infecciosas; infección de herida como complicación (Regla 5); el brote es efecto del contagio |
+| medicine.md | ### Enfermedades Crónicas y Ocupacionales | colonos/salud | aplazado | Alpha, con nutrición y herramientas |
+| medicine.md | ### Enfermedades por Carencia Nutricional | colonos/salud, colonos/nutricion | aplazado | C15; con `colonos/nutricion` |
+| medicine.md | ## Propagación y Epidemias | colonos/salud | incluido | salud: Regla 9, F5 |
+| medicine.md | ### Cuarentena | colonos/salud | incluido | C-2: la cuarentena por colono roza §9 (sin microgestión); la especificación prefiere una política por zona o edificio (pilar 2) y deja lo individual como excepción. salud: Regla 10, política por edificio o zona |
+| medicine.md | ### Escenario de epidemia | colonos/salud | incluido | salud: aviso de brote informativo al superar el umbral (estado actual, no predicción) |
+| medicine.md | ## Infraestructura Médica | colonos/salud | incluido | salud: sin infraestructura, letrina e higiene; enfermería y hospital aplazados |
+| medicine.md | ### Sin infraestructura (early game) | colonos/salud | incluido | salud: descansan en casa (Regla 8) |
+| medicine.md | ### Zona de enfermería (mid early game) | colonos/salud | aplazado | Alpha (mapa de sistemas) |
+| medicine.md | ### Hospital (mid-late game) | colonos/salud | aplazado | Visión completa (mapa de sistemas) |
+| medicine.md | ### Letrina e Higiene | colonos/salud | incluido | sin agua contaminada (D13). salud: Reglas 4 y 11, F2; aplazadas la fosa séptica y el desagüe |
+| medicine.md | ## Herboristería y Plantas Medicinales | colonos/salud | incluido | salud: recurso `remedy` y proceso de preparación, simplificado |
+| medicine.md | ### Plantas disponibles en el oasis inicial | colonos/salud, ecologia/vegetacion | incluido | vegetación: las especies del MVP (tomillo, romero, etc.) existen como plantas; su uso medicinal es de colonos/salud (2026-12-09: materia prima de `remedy`, sin efecto propio por planta) |
 | medicine.md | ### Plantas descubribles en expedición | aplazado (D22) | aplazado | M-7: la amapola (MD-12) roza las adicciones fuera de alcance (§9); si vuelve, sin mecánica de adicción |
-| medicine.md | ### Preparación de remedios | colonos/salud | pendiente | |
-| medicine.md | ## El Médico | colonos/salud, colonos/trabajo | pendiente | |
-| medicine.md | ## Relación con Otros Sistemas | colonos/salud | pendiente | agua: D13; exploración: D22 |
-| medicine.md | ## Decisiones de Diseño Tomadas | colonos/salud | pendiente | lo que choque con D5 o D13 lo decide la descripción. M-7: MD-12 amapola, sin adicciones (§9) |
-| medicine.md | ## Demografía y Esperanza de Vida | colonos/ciclo-de-vida | pendiente | |
+| medicine.md | ### Preparación de remedios | colonos/salud | incluido | salud: un proceso, un recurso `remedy`; infusión, cataplasma y tintura aplazadas |
+| medicine.md | ## El Médico | colonos/salud, colonos/trabajo | aplazado | Alpha, con la enfermería |
+| medicine.md | ## Relación con Otros Sistemas | colonos/salud | incluido | agua: D13; exploración: D22. salud: Interacción con otros sistemas |
+| medicine.md | ## Decisiones de Diseño Tomadas | colonos/salud | incluido | lo que choque con D5 o D13 lo decide la descripción. M-7: MD-12 amapola, sin adicciones (§9): descartada. MD-09 herbario y MD-13 expediciones: aplazadas (D22) |
+| medicine.md | ## Demografía y Esperanza de Vida | colonos/ciclo-de-vida | pendiente | de ciclo de vida (esperanza de vida emergente, regla 11); salud solo aporta las causas |
 | medicine.md | ### Punto de Partida | colonos/ciclo-de-vida, partida/inicio-y-fin | pendiente | 12 colonos. C-3: la esperanza de vida inicial no se explica por «contaminación residual» (D32) |
 | medicine.md | ### Factores que Determinan la Esperanza de Vida | colonos/ciclo-de-vida | pendiente | C-3: se quita la «contaminación residual»; el entorno actúa por humo y polvo locales, higiene y residuos (D32, D33) |
 | medicine.md | ### Rango de Juego | colonos/ciclo-de-vida | pendiente | |
@@ -312,7 +312,7 @@ Actualizado el 2026-11-21 (tarde) con las correcciones de `docs/30-investigacion
 | tools.md | #### Construcción | produccion/herramientas, construccion/obras | pendiente | |
 | tools.md | #### Artesanía y manufactura | produccion/herramientas, produccion/procesos-y-subproductos | pendiente | |
 | tools.md | #### Caza y exploración | produccion/herramientas | pendiente | la exploración está aplazada (D22); la caza no tiene subsistema propio |
-| tools.md | #### Medicina | produccion/herramientas, colonos/salud | pendiente | |
+| tools.md | #### Medicina | produccion/herramientas, colonos/salud | pendiente | salud (2026-12-09): aplazado (instrumental médico, con la enfermería en Alpha) |
 | tools.md | ## Evolución Tecnológica: Material × Diseño | produccion/herramientas, progresion/tecnologias | pendiente | |
 | tools.md | ### Tiers de material | produccion/herramientas | pendiente | |
 | tools.md | ### Tiers de diseño (desbloqueados por árbol tecnológico) | produccion/herramientas | pendiente | |

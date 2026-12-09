@@ -7,6 +7,6 @@ Riesgo ambiental, enfermedad y accidentes, las amenazas del juego. Prevención (
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| Especificación | pendiente | — | — |
-| Pruebas | pendiente | — | — |
+| [Especificación](especificacion.md) | borrador | 2026-12-09 | 11 |
+| [Pruebas](pruebas.md) | borrador | 2026-12-09 | — |
 <!-- indice:fin -->
