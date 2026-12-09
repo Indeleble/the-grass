@@ -1,7 +1,7 @@
 # Historia 017: Aplicar el nacimiento
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -48,8 +48,10 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde; /soak-test si cambia la simulación (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit 6cd31b08): con el esqueleto, 8 de 11 tests fallan (`There is no settler 3`, `Assert.Single() ... collection was empty`, razón de rechazo 0 en vez de 1); los 3 que pasan son rechazos y la declaración.
+**Verde final** (commit 560de6c0): 11/11 en `GiveBirthHandlerTests`; `dotnet test TheGrass.sln` 4027 en verde; `dotnet format --verify-no-changes` limpio. Sin soak (sin SimCli: desviación anotada).
+**Autorrevisión** (/revisar-codigo, sin subagentes): handler de 2 métodos cortos, sin números de diseño, sin Godot, sin lectura de la pareja; CA-81 se cumple por construcción (el handler no depende de `IHomeCapacity`). Sin hallazgos.
+**Decisiones aplicadas**: `[PREGUNTA: aplicada la recomendada]` un solo puerto `IBirthSubscribers.ChildBorn(hijo, madre, padre)` para atributos, necesidades y transporte; la gestación la cierra `BirthEmitter` al emitir (016), no el handler.
 
 ## Dependencias
 - Depende de: 005, 009, 016, comandos 016 (etapa `Births`)
