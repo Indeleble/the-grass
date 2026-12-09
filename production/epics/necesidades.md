@@ -1,5 +1,5 @@
 # Épica: Necesidades de los colonos (niveles, horario, servicios, calor mínimo y muerte por privación)
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (0 hechas, 17 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (1 hecha, 16 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
 > **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (aprobada, 2026-12-08) · **Módulo**: colonos / necesidades (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Needs/`)
 
 ## Visión general
@@ -52,7 +52,7 @@ Cobertura: 11 de 11 por ADRs aprobados.
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Datos y validación de las necesidades](../stories/necesidades/historia-001-datos-y-validacion.md) · M | Datos | Lista | 0007, 0026 |
+| 001 | [Datos y validación de las necesidades](../stories/necesidades/historia-001-datos-y-validacion.md) · M | Datos | Hecha (2026-12-09; CA-01, CA-26 y CA-62 parciales: TD-279) | 0007, 0026 |
 | 002 | [Desgaste de agua, comida y descanso (F1)](../stories/necesidades/historia-002-desgaste-agua-comida-descanso.md) · S | Lógica | Lista | 0004, 0002 |
 | 003 | [Calor, frío y refugio (F4)](../stories/necesidades/historia-003-calor-frio-y-refugio.md) · M | Lógica | Lista | 0004, 0023 |
 | 004 | [Estados, urgencia y rendimiento](../stories/necesidades/historia-004-estados-urgencia-y-rendimiento.md) · S | Lógica | Lista | 0004 |
@@ -70,7 +70,9 @@ Cobertura: 11 de 11 por ADRs aprobados.
 | 016 | [Determinismo y soak de veinte años](../stories/necesidades/historia-016-determinismo-y-soak.md) · M | Lógica | Lista | 0002, 0004 |
 | 017 | [Presentación: colonos, leña y panel](../stories/necesidades/historia-017-presentacion.md) · M | UI | Lista | 0010, 0027 |
 
-Revisión del qa-tester: no hecha (ahorro de tokens); los casos de prueba de cada historia dicen «N/A — implementar contra los criterios de aceptación». Carpetas nuevas pendientes de permiso del usuario: `src/Simulation/Settlers/Needs/`, `tests/Simulation.Tests/Settlers/Needs/` y `data/settlers/needs/`.
+Revisión del qa-tester: no hecha (ahorro de tokens); los casos de prueba de cada historia dicen «N/A — implementar contra los criterios de aceptación». Carpetas nuevas `src/Simulation/Settlers/Needs/`, `tests/Simulation.Tests/Settlers/Needs/` y `data/settlers/needs/`: permiso concedido por el usuario el 2026-12-09.
+
+**Lección para el reparto (historia 001):** cada historia que añade datos debe registrar su binding en `DataFolderTests.LoadBaseGame` y en `WorldTimeDataTests`, y reclamar esos archivos.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done

@@ -1,0 +1,16 @@
+// The default schedule of the colony (docs/10-sistemas/colonos/necesidades, rule 5).
+// It covers the 24 h with no overlap; the night crosses midnight. A slot is [start, end).
+{
+  "$schema": "schedule.schema.json",
+  "schema_version": 1,
+  "slots": [
+    { "id": "night", "start_time_h": "22:00", "end_time_h": "06:00", "activity": "sleep", "covers": ["rest"] },
+    { "id": "morning", "start_time_h": "06:00", "end_time_h": "07:30", "activity": "service", "covers": ["water", "food", "warmth"] },
+    { "id": "work_morning", "start_time_h": "07:30", "end_time_h": "12:00", "activity": "work", "covers": [] },
+    { "id": "midday", "start_time_h": "12:00", "end_time_h": "13:30", "activity": "service", "covers": ["water", "food"] },
+    { "id": "work_afternoon", "start_time_h": "13:30", "end_time_h": "17:00", "activity": "work", "covers": [] },
+    { "id": "afternoon", "start_time_h": "17:00", "end_time_h": "19:00", "activity": "free", "covers": ["water"] },
+    { "id": "dinner", "start_time_h": "19:00", "end_time_h": "20:00", "activity": "service", "covers": ["food", "water"] },
+    { "id": "evening", "start_time_h": "20:00", "end_time_h": "22:00", "activity": "free", "covers": ["warmth"] }
+  ]
+}

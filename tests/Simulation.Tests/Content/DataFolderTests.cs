@@ -5,6 +5,7 @@ using System.Linq;
 using TheGrass.Content;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Tests.Settlers.Lifecycle;
+using TheGrass.Simulation.Tests.Settlers.Needs;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
@@ -86,7 +87,7 @@ public sealed class DataFolderTests
     internal static ContentSet LoadBaseGame() =>
         new ContentLoader(
             Find(), [], [],
-            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, TextBinding.Parameters, RoadJunctionBinding.Parameters]).Load();
+            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters]).Load();
 
     /// <summary>The data/ folder of the source tree that contains the build output.</summary>
     internal static string Find()

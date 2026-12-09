@@ -1,0 +1,80 @@
+// The needs of settlers and the parameters of the workday (docs/10-sistemas/colonos/necesidades).
+// Levels run from 0 (exhausted) to 100 (covered). Values are natural units: per natural day, hour or service.
+{
+  "$schema": "needs.schema.json",
+  "schema_version": 1,
+
+  // The order of declaration is the tie-break between needs: water, food, rest, warmth.
+  "needs": [
+    {
+      "id": "water",
+      "kind": "level",
+      "wear_per_h": 4,
+      "service_threshold": 90,
+      "urgent_threshold": 30,
+      "shortage_threshold": 15,
+      "shortage_factor": 0.6,
+      "lethal": true,
+      "lethal_exhausted_h": 72,
+      "source": { "kind": "water" },
+      "service_duration_h": 0.1
+    },
+    {
+      "id": "food",
+      "kind": "level",
+      "wear_per_h": 2,
+      "service_threshold": 90,
+      "urgent_threshold": 30,
+      "shortage_threshold": 15,
+      "shortage_factor": 0.6,
+      "lethal": true,
+      "lethal_exhausted_h": 192,
+      "source": { "kind": "resource_tag", "name": "food_item" },
+      "service_duration_h": 0.3
+    },
+    {
+      // Rest is not served: it is recovered by sleeping, and it never kills.
+      "id": "rest",
+      "kind": "level",
+      "wear_per_h": 4,
+      "service_threshold": 90,
+      "urgent_threshold": 30,
+      "shortage_threshold": 15,
+      "shortage_factor": 0.7,
+      "lethal": false,
+      "source": { "kind": "activity", "name": "sleep" }
+    },
+    {
+      // Warmth wears with the cold of the day, not at a fixed rate (story 004), so its fixed wear is 0.
+      "id": "warmth",
+      "kind": "level",
+      "wear_per_h": 0,
+      "service_threshold": 90,
+      "urgent_threshold": 30,
+      "shortage_threshold": 15,
+      "shortage_factor": 0.7,
+      "lethal": true,
+      "lethal_exhausted_h": 72,
+      "source": { "kind": "resource_tag", "name": "fuel" },
+      "service_duration_h": 0.25
+    },
+    // A condition is had or not: it has no level.
+    { "id": "shelter", "kind": "condition" }
+  ],
+
+  // Level of every need of a settler who is born or starts the game.
+  "initial_level": 100,
+
+  // Levels of rest recovered per hour of sleep with a place to live.
+  "rest_recovery_per_h": 12.5,
+
+  // Cap on hours of work of a workday, the meal break not counted. Work reads it; it is not copied.
+  "workday_max_h": 10,
+
+  // The workday of a building without its own: the work is this interval less the meal slot.
+  "workday_default_start_time_h": "09:00",
+  "workday_default_end_time_h": "18:30",
+
+  // Part of the hours of work that goes before the meal.
+  "meal_fraction_before_break": 0.5625
+}

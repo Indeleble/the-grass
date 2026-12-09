@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using TheGrass.Content;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Settlers.Needs;
+using TheGrass.Simulation.Tests.Content;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Settlers.Needs;
+
+/// <summary>The needs data against its schema and its rules (story necesidades-001: CA-01, CA-26, CA-28, CA-98).</summary>
+public sealed class NeedsDefinitionTests : IDisposable
+{
+    private const int SecondsPerHour = 3600;
+
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-needs-");
+
+    public void Dispose() => _folder.Delete(recursive: true);
+
+    [Fact]
+    public void BaseData_Needs_AreFourWithALevelAndTheShelterCondition()
+    {
+        var needs = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName).Needs;
+
+        Assert.Equal(["water", "food", "rest", "warmth", "shelter"], needs.Select(need => need.TextId));
+        Assert.Equal([0, 1, 2, 3, 4], needs.Select(need => need.Id));
+        Assert.Equal(
+            [NeedKind.Level, NeedKind.Level, NeedKind.Level, NeedKind.Level, NeedKind.Condition],
+            needs.Select(need => need.Kind));
+    }
+
+    [Fact]
+    public void BaseData_Sources_AreWaterTheTagsOfFoodAndFuelAndSleep()
+    {
+        var needs = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName).Needs;
+
+        Assert.Equal(
+            [
+                new NeedSource(NeedSourceKind.Water, string.Empty),
+                new NeedSource(NeedSourceKind.ResourceTag, "food_item"),
+                new NeedSource(NeedSourceKind.Activity, "sleep"),
+                new NeedSource(NeedSourceKind.ResourceTag, "fuel"),
+                new NeedSource(NeedSourceKind.None, string.Empty),
+            ],
+            needs.Select(need => need.Source));
+    }
+
+    [Fact]
+    public void BaseData_Schedule_HasTheEightSlotsOfRule5()
+    {
+        var slots = Typed<ScheduleDefinition>(LoadBase(), NeedsDefinitionValidator.ScheduleName).Slots;
+
+        Assert.Equal(
+            ["night", "morning", "work_morning", "midday", "work_afternoon", "afternoon", "dinner", "evening"],
+            slots.Select(slot => slot.TextId));
+        Assert.Equal(
+            [SlotActivity.Sleep, SlotActivity.Service, SlotActivity.Work, SlotActivity.Service, SlotActivity.Work,
+                SlotActivity.Free, SlotActivity.Service, SlotActivity.Free],
+            slots.Select(slot => slot.Activity));
+        Assert.Equal(22 * SecondsPerHour, slots[0].StartSecond);
+        Assert.Equal(6 * SecondsPerHour, slots[0].EndSecond);
+        Assert.Equal(["water", "food"], slots[3].Covers);
+    }
+
+    [Fact]
+    public void BaseData_WorkdayParameters_HaveTheirProposedValues()
+    {
+        var needs = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName);
+
+        Assert.Equal(Ratio.ParseDecimal("10"), needs.WorkdayMaxHours);
+        Assert.Equal(9 * SecondsPerHour, needs.WorkdayDefaultStartSecond);
+        Assert.Equal((18 * SecondsPerHour) + (SecondsPerHour / 2), needs.WorkdayDefaultEndSecond);
+        Assert.Equal(Ratio.ParseDecimal("0.5625"), needs.MealFractionBeforeBreak);
+    }
+
+    [Fact]
+    public void BaseData_WorkdayMaxHours_HasASingleOwnerInData()
+    {
+        var owners = Directory
+            .EnumerateFiles(DataFolderTests.Find(), "*.jsonc", SearchOption.AllDirectories)
+            .Count(path => File.ReadAllText(path).Contains("\"workday_max_h\"", StringComparison.Ordinal));
+
+        Assert.Equal(1, owners);
+    }
+
+    [Fact]
+    public void Load_TwiceTheSameData_GivesTheSameContentHash()
+    {
+        Assert.Equal(LoadBase().Hash, LoadBase().Hash);
+    }
+
+    [Fact]
+    public void Load_ScheduleWithTwentyThreeHoursCovered_IsRejectedNamingTheSlot()
+    {
+        var schedule = Schedule();
+        Slot(schedule, "evening")["end_time_h"] = "21:00";
+
+        AssertRejected(Needs(), schedule, "'evening'");
+    }
+
+    [Fact]
+    public void Load_SlotsThatOverlap_AreRejectedNamingTheSlot()
+    {
+        var schedule = Schedule();
+        Slot(schedule, "evening")["end_time_h"] = "22:30";
+
+        AssertRejected(Needs(), schedule, "'evening'");
+    }
+
+    [Fact]
+    public void Load_ScheduleWithoutSleep_IsRejected()
+    {
+        var schedule = Schedule();
+        Slot(schedule, "night")["activity"] = "free";
+
+        AssertRejected(Needs(), schedule, "sleep");
+    }
+
+    [Fact]
+    public void Load_SlotThatCoversANeedThatDoesNotExist_IsRejectedNamingBoth()
+    {
+        var schedule = Schedule();
+        Slot(schedule, "morning")["covers"] = new JsonArray("water", "thirst");
+
+        AssertRejected(Needs(), schedule, "'morning'", "'thirst'");
+    }
+
+    [Fact]
+    public void Load_LimitThatIsNotAMultipleOfTheWorldStep_IsRejectedNamingTheSlot()
+    {
+        var time = Time();
+        time["world_step_s"] = 900;
+        var schedule = Schedule();
+        Slot(schedule, "morning")["end_time_h"] = "07:20";
+        Slot(schedule, "work_morning")["start_time_h"] = "07:20";
+
+        AssertRejected(Needs(), schedule, [.. NeedsDataBindings.ProposedBandLimits, (7 * SecondsPerHour) + 1200], time, "'morning'", "world_step_s");
+    }
+
+    [Theory]
+    [InlineData(4, 0, false)]
+    [InlineData(5, 49, false)]
+    [InlineData(5, 50, true)]
+    [InlineData(7, 0, true)]
+    public void Load_SleepOfThisLength_IsAcceptedOnlyIfItSustainsRest(int hours, int minutes, bool accepted)
+    {
+        var schedule = Schedule();
+        var start = TimeSpan.FromHours(6) - new TimeSpan(hours, minutes, 0);
+        var written = start < TimeSpan.Zero ? start + TimeSpan.FromHours(24) : start;
+        var text = $"{(int)written.TotalHours:00}:{written.Minutes:00}";
+        Slot(schedule, "night")["start_time_h"] = text;
+        Slot(schedule, "evening")["end_time_h"] = text;
+        var limits = (int[])[.. NeedsDataBindings.ProposedBandLimits, (int)written.TotalSeconds];
+
+        if (accepted)
+        {
+            Assert.NotNull(Load(Needs(), schedule, limits, Time()));
+        }
+        else
+        {
+            AssertRejected(Needs(), schedule, limits, Time(), "'night'", "rest");
+        }
+    }
+
+    [Fact]
+    public void Load_UrgentThresholdNotAboveShortage_IsRejectedNamingTheNeed()
+    {
+        var needs = Needs();
+        NeedAt(needs, "water")["urgent_threshold"] = 15;
+
+        AssertRejected(needs, Schedule(), "'water'", "urgent_threshold");
+    }
+
+    [Fact]
+    public void Load_ServiceDurationNotAlignedToTheWorldStep_IsRejectedNamingTheNeed()
+    {
+        var needs = Needs();
+        NeedAt(needs, "water")["service_duration_h"] = 0.0201;
+
+        AssertRejected(needs, Schedule(), "'water'", "service_duration_h");
+    }
+
+    [Fact]
+    public void Load_LethalNeedWithoutHours_IsRejectedNamingTheNeed()
+    {
+        var needs = Needs();
+        NeedAt(needs, "food").Remove("lethal_exhausted_h");
+
+        AssertRejected(needs, Schedule(), "'food'", "lethal_exhausted_h");
+    }
+
+    [Fact]
+    public void Load_EndOfAfternoonWorkMovedWithoutMovingTheTimeBand_IsRejected()
+    {
+        var schedule = Schedule();
+        Slot(schedule, "work_afternoon")["end_time_h"] = "16:00";
+        Slot(schedule, "afternoon")["start_time_h"] = "16:00";
+
+        AssertRejected(Needs(), schedule, "'work_afternoon'");
+    }
+
+    [Fact]
+    public void Load_EndOfAfternoonWorkMovedAlongWithTheTimeBand_IsAccepted()
+    {
+        var schedule = Schedule();
+        Slot(schedule, "work_afternoon")["end_time_h"] = "16:00";
+        Slot(schedule, "afternoon")["start_time_h"] = "16:00";
+        int[] limits = [.. NeedsDataBindings.ProposedBandLimits, 16 * SecondsPerHour];
+
+        Assert.NotNull(Load(Needs(), schedule, limits, Time()));
+    }
+
+    [Fact]
+    public void Load_DefaultWorkdayLongerThanTheMaximum_IsRejectedNamingTheParameter()
+    {
+        var needs = Needs();
+        needs["workday_default_end_time_h"] = "21:30";
+
+        AssertRejected(needs, Schedule(), "workday_max_h");
+    }
+
+    [Theory]
+    [InlineData("8", true)]
+    [InlineData("10", true)]
+    [InlineData("10.1", false)]
+    [InlineData("0", false)]
+    public void CheckWorkdayHours_AgainstTheMaximum_AcceptsUpToIt(string hours, bool accepted)
+    {
+        var needs = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName);
+
+        var error = NeedsDefinitionValidator.CheckWorkdayHours(needs, Ratio.ParseDecimal(hours));
+
+        Assert.Equal(accepted, error is null);
+        Assert.True(accepted || error!.Key.Contains("workday_max_h", StringComparison.Ordinal), error?.ToString());
+    }
+
+    private static T Typed<T>(ContentSet content, string name) =>
+        Assert.IsAssignableFrom<IContentTable<T>>(content.Tables[name]).Get(0);
+
+    private ContentSet LoadBase() => Load(Needs(), Schedule(), NeedsDataBindings.ProposedBandLimits, Time());
+
+    private static JsonObject Needs() => Read(NeedsDefinitionValidator.NeedsDataPath);
+
+    private static JsonObject Schedule() => Read(NeedsDefinitionValidator.ScheduleDataPath);
+
+    private static JsonObject Time() => Read(WorldTimeBinding.DataPath);
+
+    private static JsonObject Read(string relative)
+    {
+        var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), relative));
+        Assert.True(JsoncReader.TryRead(relative, text, out var document, out var error), error?.ToString());
+        return document.Root!.AsObject();
+    }
+
+    private static JsonObject Slot(JsonObject schedule, string id) =>
+        schedule["slots"]!.AsArray().Select(slot => slot!.AsObject()).Single(slot => (string)slot["id"]! == id);
+
+    private static JsonObject NeedAt(JsonObject needs, string id) =>
+        needs["needs"]!.AsArray().Select(need => need!.AsObject()).Single(need => (string)need["id"]! == id);
+
+    private ContentSet Load(JsonObject needs, JsonObject schedule, IReadOnlyList<int> limits, JsonObject time)
+    {
+        Write(NeedsDefinitionValidator.NeedsDataPath, needs);
+        Write(NeedsDefinitionValidator.ScheduleDataPath, schedule);
+        Write(WorldTimeBinding.DataPath, time);
+        return new ContentLoader(
+            _folder.FullName, [], [],
+            parameters:
+            [
+                WorldTimeBinding.Parameters, NeedsDataBindings.Needs, NeedsDefinitionValidator.Schedule(limits),
+            ]).Load();
+    }
+
+    private void AssertRejected(JsonObject needs, JsonObject schedule, params string[] mentioned) =>
+        AssertRejected(needs, schedule, NeedsDataBindings.ProposedBandLimits, Time(), mentioned);
+
+    private void AssertRejected(
+        JsonObject needs, JsonObject schedule, IReadOnlyList<int> limits, JsonObject time, params string[] mentioned)
+    {
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, schedule, limits, time));
+
+        foreach (var text in mentioned)
+        {
+            Assert.Contains(failure.Errors, error => (error.Key + " " + error.Reason).Contains(text, StringComparison.Ordinal));
+        }
+    }
+
+    // Each data file goes with its schema, as the loader finds them.
+    private void Write(string relative, JsonObject data)
+    {
+        var schema = Path.ChangeExtension(relative, ".schema.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(_folder.FullName, relative))!);
+        File.Copy(Path.Combine(DataFolderTests.Find(), schema), Path.Combine(_folder.FullName, schema), overwrite: true);
+        File.WriteAllText(Path.Combine(_folder.FullName, relative), data.ToJsonString());
+    }
+}
