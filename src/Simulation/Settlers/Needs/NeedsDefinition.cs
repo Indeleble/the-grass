@@ -87,7 +87,9 @@ public sealed record NeedsDefinition(
             need.WriteCanonical(writer);
         }
 
-        writer.WriteRatios(InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak, ChildConsumptionFactor);
+        writer.WriteRatios(
+            InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak, ChildConsumptionFactor,
+            ComfortTemperatureCelsius, WarmthWearPerDegreeHour, ShelterlessWarmthFactor);
         writer.WriteInteger(WorkdayDefaultStartSecond);
         writer.WriteInteger(WorkdayDefaultEndSecond);
     }

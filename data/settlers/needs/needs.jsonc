@@ -47,7 +47,7 @@
       "source": { "kind": "activity", "name": "sleep" }
     },
     {
-      // Warmth wears with the cold of the day, not at a fixed rate (story 004), so its fixed wear is 0.
+      // Warmth wears with the cold of the day, not at a fixed rate (see below), so its fixed wear is 0.
       "id": "warmth",
       "kind": "level",
       "wear_per_h": 0,
@@ -70,6 +70,13 @@
   // Multiplier of the wear of the needs that scale with age while the settler is in childhood. The end of
   // childhood is owned by the life cycle: it is read from there, never copied.
   "child_consumption_factor": 0.5,
+
+  // Warmth wears with the cold of the day (F4): cold = max(0, comfort - the minimum temperature at the home).
+  "comfort_temperature_c": 10,
+  // Points of warmth lost per hour per degree of cold, with a place to live.
+  "warmth_wear_per_degree_h": 0.6,
+  // Multiplier of that wear for a settler without a place to live.
+  "shelterless_warmth_factor": 1.5,
 
   // Levels of rest recovered per hour of sleep with a place to live.
   "rest_recovery_per_h": 12.5,

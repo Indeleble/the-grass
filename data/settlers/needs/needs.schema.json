@@ -7,6 +7,9 @@
     "needs",
     "initial_level",
     "child_consumption_factor",
+    "comfort_temperature_c",
+    "warmth_wear_per_degree_h",
+    "shelterless_warmth_factor",
     "rest_recovery_per_h",
     "workday_max_h",
     "workday_default_start_time_h",
@@ -96,6 +99,28 @@
     },
     "initial_level": { "$ref": "#/$defs/level" },
     "child_consumption_factor": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
+    "comfort_temperature_c": {
+      "description": "Above this minimum temperature a settler feels no cold.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 25,
+      "x-class": "natural"
+    },
+    "warmth_wear_per_degree_h": {
+      "description": "Points of warmth lost per hour per degree of cold, with a place to live.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5,
+      "x-class": "natural",
+      "x-flow": true
+    },
+    "shelterless_warmth_factor": {
+      "description": "Multiplier of the warmth wear for a settler without a place to live.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3,
+      "x-class": "natural"
+    },
     "rest_recovery_per_h": {
       "type": "number",
       "minimum": 1,
