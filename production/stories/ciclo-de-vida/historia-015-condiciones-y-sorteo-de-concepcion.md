@@ -1,13 +1,13 @@
 # Historia 015: Condiciones y sorteo de concepción
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/cadena-ciclo
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-08
+> **Última actualización**: 2026-12-09
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 15 (condiciones 1 a 4), casos 18, 19, 27 y 31
@@ -56,9 +56,11 @@ N/A — implementar contra los criterios de aceptación
 Cobertura: CA-26 `IsBelow_WithTheChanceOfCa26…`, `Run_UsesTheRollOfTheMother…`, `Run_WhenTheyConceive…`; CA-27 `Run_WithTheMotherInDeprivation…`, `Run_WithOnlyTheFather…`; CA-28 `Run_ConceivesOnlyWithAFreePlaceAtHome`; CA-30 `Run_AfterABirth…`; CA-29 `Run_WithACoupleWithNoChance…`; CA-87 `Run_ForTenYearsWithTwoWomen…`; CA-91 `Run_ForThirtyYearsWithOnlyMen…`; CA-94 `Run_WithOneOfThemDrawnToDie…`.
 
 ## Decisiones propias y desviaciones
-- [PREGUNTA: aplicada la recomendada — puerto de necesidades] No se crea un puerto nuevo: la condición 2 usa `IHealthInputs.IsInDeprivation`, que ya significa «alguna necesidad En carencia o Agotada al cierre del día».
-- [PREGUNTA: aplicada la recomendada — puerto de hogares] `IHomeCapacity.FreePlacesAtHome(colono)` devuelve plazas libres; distinguir vivienda de campamento (y restar de `camp_slots`) es de quien lo implemente.
-- Propósito `lifecycle.conception`: el registro exige `<sistema>.<propósito>` (ADR-0005); la tabla de nombres del manifiesto dice `conception` a secas. Anotado en TD-130.
+- Decidido (2026-12-09), puerto de necesidades: no se crea un puerto nuevo: la condición 2 usa `IHealthInputs.IsInDeprivation`, que ya significa «alguna necesidad En carencia o Agotada al cierre del día».
+- Decidido (2026-12-09), puerto de hogares: `IHomeCapacity.FreePlacesAtHome(colono)` devuelve plazas libres; distinguir vivienda de campamento (y restar de `camp_slots`) es de quien lo implemente.
+- Decidido por el usuario (2026-12-09): el propósito de azar es `lifecycle.conception`; el registro lo exige así (`<sistema>.<propósito>`, ADR-0005) y el manifiesto ya está corregido en main. Anotado en TD-130.
+- Archivos: 4 de código (máximo 6); `PregnancyTable.cs` está adelantado desde la 016.
+- Desviaciones aceptadas: soak aplazado (no existe SimCli); implementada dentro de una cadena de cierres; la revisión de código la hizo la misma sesión que implementó, sin contexto limpio.
 - `PregnancyTable.cs` se crea aquí (recomendación de la 014): una gestación por madre (padre y contador de fin) y el contador de su último parto. Tiene su propio identificador de hash, `settlers.lifecycle.pregnancies`.
 - La parte diaria es `ConceptionStep`, en `ConceptionRoll.cs`, como `PartnerFormation`. No recibe sumidero de comandos: no puede avisar de nada.
 - CA-26: no se inyecta la tirada en el paso diario; la frontera se prueba sobre la comparación en enteros y, aparte, que el paso usa la tirada (gestante, día).
@@ -85,7 +87,16 @@ Comprobaciones: build sin warnings, format y tests en verde · ADR-0005 y ADR-00
 - Desbloquea: 016
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
+- [x] /revisar-codigo aprobado. (APPROVED WITH SUGGESTIONS.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-09 · **Criterios**: 4 de 4 · **Desviaciones**: soak aplazado (sin SimCli); implementada dentro de una cadena; `PregnancyTable.cs` adelantado de la 016; 4 archivos de código · **Evidencias**: `dotnet test TheGrass.sln` (2026-12-09): Simulation 4011, Presentation 605, 0 fallos; build sin warnings; format sin cambios; test (`3acc8d11`) antes que implementación (`daf981f9`).
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, autorrevisión de la misma sesión sin contexto limpio · **Captura revisada por**: N/A
+Deuda: sugerencias 1 a 3 → TD-269, TD-270 y TD-271; las 4 y 5 se descartan (6 parámetros del constructor de `ConceptionStep`; dos clases miran quién es la mujer); TD-130 ampliada con `lifecycle.conception`.
+## Decisiones fuera del diseño
+- `IHealthInputs.IsInDeprivation` para las necesidades; `IHomeCapacity` devuelve plazas libres (`ConceptionConditions.cs`, `IHomeCapacity.cs`) · se queda, 2026-12-09
+- Propósito `lifecycle.conception` (`ConceptionRoll.PurposeId`) · se queda, 2026-12-09
+- `PregnancyTable` adelantada con identificador de hash `settlers.lifecycle.pregnancies` · se queda, 2026-12-09
