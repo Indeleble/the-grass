@@ -1,5 +1,5 @@
 # Épica: Necesidades de los colonos (niveles, horario, servicios, calor mínimo y muerte por privación)
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: sin crear — `/create-stories necesidades` · **Manifiesto**: 2026-12-08b · **Orden**: 14
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (0 hechas, 17 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
 > **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (aprobada, 2026-12-08) · **Módulo**: colonos / necesidades (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Needs/`)
 
 ## Visión general
@@ -25,6 +25,8 @@ Fuera de esta épica: la elección de la fuente más cercana y el reparto cuando
 | ADR-0026 | Identificadores técnicos en inglés; glosario | aprobado |
 | ADR-0027 | Textos por clave | aprobado |
 
+Además, ADR-0023 (microclima por celda: el frío del día de cada hogar) gobierna el cálculo del frío de la historia 003 y ADR-0010 la presentación de la 017.
+
 ## Requisitos
 | TR-ID | Requisito | ADR (✅ aprobado / ❌ sin ADR aprobado) |
 |---|---|---|
@@ -46,6 +48,29 @@ Cobertura: 11 de 11 por ADRs aprobados.
 - **Hecho y usable:** números exactos, azar, registro de contenido, comandos (con etapa `Births` y `lifecycle.die`), bucle y hash, entidades, ciclo de vida (consume `IHealthInputs`; la muerte por privación cierra CA-99 de su `pruebas.md` y la historia 026 de ciclo de vida, que no se cierra sin esta épica).
 - **Sin épica (las historias que los necesiten nacerán bloqueadas, con dobles hasta entonces):** hidrología (agua visible como fuente), almacenamiento (comida, leña y ceniza), clima (el frío del calor mínimo), edificios (vivienda y plazas), trabajo (jornada y horas), transporte de colonos (desplazarse a la fuente), avisos (iconos de hambre y sed).
 - Recursos y materiales (épica 10): la ceniza y la comida genérica son recursos de esa épica.
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | [Datos y validación de las necesidades](../stories/necesidades/historia-001-datos-y-validacion.md) · M | Datos | Lista | 0007, 0026 |
+| 002 | [Desgaste de agua, comida y descanso (F1)](../stories/necesidades/historia-002-desgaste-agua-comida-descanso.md) · S | Lógica | Lista | 0004, 0002 |
+| 003 | [Calor, frío y refugio (F4)](../stories/necesidades/historia-003-calor-frio-y-refugio.md) · M | Lógica | Lista | 0004, 0023 |
+| 004 | [Estados, urgencia y rendimiento](../stories/necesidades/historia-004-estados-urgencia-y-rendimiento.md) · S | Lógica | Lista | 0004 |
+| 005 | [Horario, franjas y jornada configurable](../stories/necesidades/historia-005-horario-franjas-y-jornada.md) · M | Lógica | Lista | 0007, 0003 |
+| 006 | [Servicio de agua, comida y descanso (F2) y escala k](../stories/necesidades/historia-006-servicio-agua-comida-descanso.md) · M | Lógica | Lista | 0004, 0003 |
+| 007 | [Quema de leña y ceniza](../stories/necesidades/historia-007-quema-de-lena-y-ceniza.md) · M | Lógica | Lista | 0003, 0004 |
+| 008 | [Decisión de servicio por franja y urgencia](../stories/necesidades/historia-008-decision-de-servicio.md) · L | Lógica | Lista | 0002, 0014 |
+| 009 | [Elección de fuente, reservas y reparto](../stories/necesidades/historia-009-fuente-reservas-y-reparto.md) · L | Integración | Lista | 0014, 0015, 0028 |
+| 010 | [Extracción de agua y saldo diferido](../stories/necesidades/historia-010-extraccion-de-agua.md) · M | Integración | Lista | 0003, 0004 |
+| 011 | [Plazas de vivienda, campamento y descanso agotado](../stories/necesidades/historia-011-plazas-campamento-y-descanso-agotado.md) · M | Lógica | Lista | 0002, 0006 |
+| 012 | [Muerte por privación y lectura para ciclo de vida](../stories/necesidades/historia-012-muerte-por-privacion.md) · M | Integración | Lista | 0003, 0002 |
+| 013 | [Avisos de carencia y textos](../stories/necesidades/historia-013-avisos-de-carencia-y-textos.md) · M | Integración | Lista | 0022, 0027 |
+| 014 | [Nacimiento, muerte y horas de trabajo](../stories/necesidades/historia-014-nacimiento-muerte-y-horas-de-trabajo.md) · S | Integración | Lista | 0003, 0006 |
+| 015 | [Órdenes del jugador, auditoría de comandos, guardado y mods](../stories/necesidades/historia-015-ordenes-auditoria-guardado-y-mods.md) · M | Integración | Lista | 0012, 0021 |
+| 016 | [Determinismo y soak de veinte años](../stories/necesidades/historia-016-determinismo-y-soak.md) · M | Lógica | Lista | 0002, 0004 |
+| 017 | [Presentación: colonos, leña y panel](../stories/necesidades/historia-017-presentacion.md) · M | UI | Lista | 0010, 0027 |
+
+Revisión del qa-tester: no hecha (ahorro de tokens); los casos de prueba de cada historia dicen «N/A — implementar contra los criterios de aceptación». Carpetas nuevas pendientes de permiso del usuario: `src/Simulation/Settlers/Needs/`, `tests/Simulation.Tests/Settlers/Needs/` y `data/settlers/needs/`.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done

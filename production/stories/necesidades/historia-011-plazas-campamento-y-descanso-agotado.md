@@ -1,0 +1,63 @@
+# Historia 011: Plazas de vivienda, campamento y descanso agotado
+
+> **Épica**: necesidades (`production/epics/necesidades.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/necesidades-011-plazas-campamento-y-descanso-agotado
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), reglas 16 y 18, casos 5 y 6
+**Pruebas**: `docs/10-sistemas/colonos/necesidades/pruebas.md`, casos CA-18, CA-24, CA-25, CA-57, CA-58 y CA-95
+**Requisitos**: TR-nec-001
+**ADR**: ADR-0002 — Bucle, fases, orden y hash (estado: aprobado); ADR-0006 — Tablas propias de entidades (estado: aprobado)
+**Resumen del ADR**: la asignación de plazas corre en el paso diario (fase 3) tras aplicar las demoliciones de la fase 1; tablas propias con id creciente.
+**Versión del ADR**: vigentes al 2026-12-09
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: la asignación es por identificador de colono; nadie pierde una plaza que tiene; un colono sin plaza duerme al raso en el campamento.
+- Prohibido: asignación manual por el jugador (regla 25).
+- Límite: O(colonos) por día.
+
+## Criterios de aceptación
+- [ ] CA-24 y CA-25: GIVEN 3 viviendas de 4 plazas y 13 colonos sin plaza WHEN se asignan en el paso diario THEN los 12 primeros tienen plaza por identificador y el 13 queda al raso; al aparecer una vivienda nueva nadie pierde la suya y el 13 recibe una; si se demuele la de los colonos 1 a 4 se aplica primero la demolición (fase 1) y después la asignación.
+- [ ] CA-95: GIVEN 12 colonos, 5 sin vivienda WHEN se lee «colonos sin plaza» del resumen THEN vale 5 y no cambia con las plazas de trabajo.
+- [ ] CA-18: GIVEN un colono sin plaza que empieza con descanso 100 a las 06:00 del día 1 WHEN pasan los días THEN vale 76 a las 06:00 del día 7, 16 a las 22:00 del día 6 y a las 21:15 del día 7 entra En carencia.
+- [ ] CA-57 y CA-58: GIVEN un colono con descanso 0 fuera de `dormir` WHEN pasan los pasos THEN termina el servicio empezado, vuelve a su hogar y duerme; con plaza el descanso vale 15,0 al terminar el paso 72 y sigue durmiendo el 73, retomando su franja en el 74; al raso (7,5 puntos por hora) vale 15,0 al terminar el paso 120.
+- [ ] Determinismo: la asignación es la misma en cualquier orden de recorrido.
+- [ ] Rendimiento: O(colonos) por día.
+
+## Notas de implementación
+- Las plazas las publica edificios (regla 9 de edificios); aquí se leen por un puerto con doble.
+Todo valor nuevo va a `data/` (`needs.jsonc` → `factor_descanso_al_raso`, `umbral_descanso_agotado_forzado`).
+
+## Fuera de alcance
+- Historia 014: los efectos del nacimiento y de la muerte sobre las plazas.
+
+## Archivos
+- src/Simulation/Settlers/Needs/ShelterAssignment.cs
+- src/Simulation/Settlers/Needs/ExhaustedRest.cs
+- src/Simulation/Settlers/Needs/IHousingPlaces.cs
+- tests/Simulation.Tests/Settlers/Needs/ShelterAssignmentTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 002, 006, 008
+- Desbloquea: 014
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

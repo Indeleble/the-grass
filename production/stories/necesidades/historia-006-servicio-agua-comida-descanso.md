@@ -1,0 +1,62 @@
+# Historia 006: Servicio de agua, comida y descanso (F2) y escala k
+
+> **Épica**: necesidades (`production/epics/necesidades.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/necesidades-006-servicio-agua-comida-descanso
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), reglas 14, 16, 21 y 23, F2 y F6
+**Pruebas**: `docs/10-sistemas/colonos/necesidades/pruebas.md`, casos CA-06, CA-07, CA-15, CA-16, CA-17, CA-89, CA-90 y CA-96
+**Requisitos**: TR-nec-002, TR-nec-005
+**ADR**: ADR-0004 — Números exactos (estado: aprobado); ADR-0003 — Comandos (estado: aprobado)
+**Resumen del ADR**: una sola operación indivisible de recursos por servicio; cantidades exactas; las existencias iniciales aplican `k` una sola vez.
+**Versión del ADR**: vigentes al 2026-12-09
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: el servicio calcula la cantidad con F2 y la escala `k`; el comando retira `k × cantidad natural` sin multiplicar la existencia.
+- Prohibido: aplicar `k` a valores de `data/`.
+- Límite: O(1) por servicio.
+
+## Criterios de aceptación
+- [ ] CA-06 y CA-07: GIVEN un adulto con agua 60 en una fuente con agua de sobra WHEN bebe THEN toma 1,25 l y su agua vale 100; con comida 70 consume 0,9375 kg y con comida 40, 1 kg (el tope) y pasa a 72.
+- [ ] CA-15, CA-16 y CA-17: GIVEN descanso 36 y plaza durante `noche` THEN vale 100; si llega a su hogar a las 02:00 vale 70; sin plaza duerme 8 h y vale 96.
+- [ ] CA-89 y CA-90: GIVEN `k` = 6,0875 y un adulto con comida 70 WHEN come THEN retira 5,7070 kg y su nivel pasa a 100; 12 adultos con 3.287 kg consumen 109,6 kg por día (± 1 %) y la comida se agota hacia el día 31.
+- [ ] CA-96: GIVEN `lena_inicial_campamento_m3` = 1 y `dias_comida_inicial` = 30 WHEN se crean las existencias iniciales THEN se aplica `k` una sola vez (6,0875 m³ y 3.287 kg con 12 colonos) y ningún valor de `data/` lleva `k` aplicado.
+- [ ] Determinismo: sin azar.
+- [ ] Rendimiento: O(1) por servicio.
+
+## Notas de implementación
+- El servicio es un comando de recursos «consumido por una necesidad» con emisor `colonos/necesidades` (TR-nec-005); el efecto en el nivel se aplica al llegar el comando (fase 1 del paso siguiente).
+Todo valor nuevo va a `data/` (`needs.jsonc` → `*_pts_por_unidad`, `kg_max_comida`, `descanso_pts_por_h`).
+
+## Fuera de alcance
+- Historia 007: la leña. Historia 009: elegir de dónde se sirve. Historia 010: el agua que sale de hidrología.
+
+## Archivos
+- src/Simulation/Settlers/Needs/NeedService.cs
+- src/Simulation/Settlers/Needs/FlowScale.cs
+- tests/Simulation.Tests/Settlers/Needs/NeedServiceTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 001, 002, 004
+- Desbloquea: 007, 008, 009, 010
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

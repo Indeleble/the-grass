@@ -1,0 +1,62 @@
+# Historia 010: Extracción de agua y saldo diferido
+
+> **Épica**: necesidades (`production/epics/necesidades.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/necesidades-010-extraccion-de-agua
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), regla 13 y regla 21, casos 4
+**Pruebas**: `docs/10-sistemas/colonos/necesidades/pruebas.md`, casos CA-29, CA-30, CA-59 y CA-101
+**Requisitos**: TR-nec-002, TR-nec-005
+**ADR**: ADR-0003 — Comandos (estado: aprobado); ADR-0004 — Números exactos (estado: aprobado)
+**Resumen del ADR**: el agua se extrae por comando a hidrología, que responde con lo servido; el aporte de vuelta al valle va a la celda del hogar en el paso diario.
+**Versión del ADR**: vigentes al 2026-12-09
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: la extracción es una petición a hidrología y el nivel sube por lo recibido; el aporte del día va a la celda del hogar que tenía el colono.
+- Prohibido: crear agua; escribir en el estado de hidrología.
+- Límite: O(colonos que beben) por paso.
+
+## Criterios de aceptación
+- [ ] CA-29: GIVEN un adulto que bebe 3 l en un día completo WHEN se cierra el día THEN hay extracciones por 3,0 l y, en el paso diario, un aporte de 3,0 l a la celda de su hogar emitido por este sistema.
+- [ ] CA-30: GIVEN una celda con 1,5 l y tres colonos que piden 1,5, 1,0 y 0,5 l WHEN se aplican las extracciones THEN cada uno recibe la misma fracción (0,5) de lo que pidió, sus niveles suben 24, 16 y 8 y ninguno es rechazado; con la celda a 0 los tres reciben 0 y eligen de nuevo en el paso siguiente.
+- [ ] CA-59: GIVEN un colono que decide beber en `t` WHEN se aplica THEN el nivel sube en la fase 1 de `t + 1`; con `factor_calendario` 1x, 5x o 50x el agua baja 4 puntos por cada 24 h de mundo sin escalar.
+- [ ] CA-101: GIVEN un doble de hidrología que devuelve lo servido R pasos después, con la extracción emitida justo antes del paso diario WHEN corre ese paso THEN el nivel aún no ha subido, el colono no pide otra vez y el aporte no incluye esos 1,5 l; al llegar la respuesta sube el nivel y los 1,5 l van en el aporte del paso diario siguiente (también si el colono murió, a la celda que tenía).
+- [ ] Determinismo: el reparto proporcional no depende del orden.
+- [ ] Rendimiento: sin impacto esperado — acotado por los que beben.
+
+## Notas de implementación
+- Contrato con hidrología (W11 y CA-15h): se usa un doble hasta que exista su épica.
+Todo valor nuevo va a `data/` (`needs.jsonc` → tope de extracción por servicio).
+
+## Fuera de alcance
+- Historia 009: la elección de la celda; historia 006: la cantidad de la sed.
+
+## Archivos
+- src/Simulation/Settlers/Needs/WaterExtraction.cs
+- src/Simulation/Settlers/Needs/IWaterSource.cs
+- tests/Simulation.Tests/Settlers/Needs/WaterExtractionTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más `/soak-test` si cambia la simulación (sin SimCli: desviación anotada).
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 006, 009; hidrología (épica sin crear: doble)
+- Desbloquea: 016
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

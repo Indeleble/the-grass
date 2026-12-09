@@ -1,0 +1,68 @@
+# Historia 001: Datos y validación de las necesidades
+
+> **Épica**: necesidades (`production/epics/necesidades.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Datos
+> **Estimación**: M
+> **Rama**: historia/necesidades-001-datos-y-validacion
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: —
+
+## Contexto
+**Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), reglas 1, 5, 14 y 15 y «Parámetros»
+**Pruebas**: `docs/10-sistemas/colonos/necesidades/pruebas.md`, casos CA-01, CA-26, CA-28, CA-62 y CA-98
+**Requisitos**: TR-nec-004, TR-datos-001, TR-idioma-001
+**ADR**: ADR-0007 — Datos y convenciones (estado: aprobado); ADR-0026 — Identificadores en inglés (estado: aprobado)
+**Resumen del ADR**: los datos viven en `data/` en JSONC con esquema, IDs de texto estables y validación al arrancar (con el orden de validación cruzada con las franjas de tiempo); el código define comportamientos, no valores.
+**Versión del ADR**: vigentes al 2026-12-09 (la fecha de cada uno se lee al revisar)
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: todo valor de balance en `data/` con esquema junto al archivo; IDs de texto convertidos a enteros al cargar; claves e identificadores en inglés.
+- Prohibido: valores de diseño en el código; lógica en los datos.
+- Límite: la validación corre solo al arrancar.
+
+## Criterios de aceptación
+- [ ] CA-01: GIVEN los `data/` propuestos WHEN se cargan THEN hay cuatro necesidades con nivel y la condición refugio con IDs estables, el horario tiene las ocho franjas, `lena` lleva la etiqueta `combustible` con 6.000 puntos/m³ y `comida` la etiqueta `alimento`.
+- [ ] CA-26: GIVEN un horario con 23 h cubiertas, solapes, sin `dormir`, límites no múltiplos de `paso_mundo_s`, `dormir` de 4 h o de 5 h 49 min, `umbral_urgente` ≤ `umbral_carencia`, `duracion_servicio_h` mal alineada o un `combustible` sin `calor_pts_por_unidad` WHEN se validan THEN cada uno se rechaza con un mensaje que nombra la franja o el parámetro; `dormir` de 5 h 50 min o de 7 h se acepta.
+- [ ] CA-28: GIVEN el horario propuesto y las franjas de `partida/tiempo` WHEN se validan juntos THEN los límites de `dormir` y `trabajo` coinciden; si se mueve el fin de `trabajo_tarde` a 16:00 sin mover la franja de tiempo, se rechaza.
+- [ ] CA-62: GIVEN el catálogo del MVP WHEN se cargan `comida` y `ceniza` THEN `comida` es kg con masa 1 y etiqueta `alimento`, `ceniza` es m³ con masa 600 kg/m³ y etiqueta `enmienda`, y ningún tipo de almacenamiento admite `ceniza`.
+- [ ] CA-98: GIVEN una jornada de 10 h y otra de 10,1 h con `jornada_max_h` = 10 WHEN se validan THEN la primera se acepta y la segunda se rechaza con un mensaje que nombra el parámetro; la de 8 h valida.
+- [ ] Tipo de valor o parseo: cada error de datos lanza el error de validación del registro de contenido con el ID de la franja o del parámetro; ningún valor tiene un `default` silencioso.
+- [ ] Determinismo: sin azar; la carga es idéntica en todas las ejecuciones.
+- [ ] Rendimiento: sin impacto esperado — solo corre al arrancar.
+
+## Notas de implementación
+- Sigue las pautas de ADR-0007: esquema junto al archivo, validación cruzada en el orden del TR-nec-004 (primero tiempo, después necesidades) y conversión de IDs de texto a enteros.
+- `jornada_max_h` tiene un solo dueño (TR-datos-005; N-A3): trabajo y necesidades lo leen, no lo copian; un test comprueba que no hay claves duplicadas.
+- Nombres de clave y de ID en inglés británico (ADR-0026): `water`, `food`, `rest`, `warmth`, `shelter`, `fuel`, `food_item`…; los nombres exactos los fija la historia contra el glosario.
+- Carpetas nuevas: `data/settlers/needs/`, `src/Simulation/Settlers/Needs/` y `tests/Simulation.Tests/Settlers/Needs/` requieren el permiso del usuario antes de crearlas.
+Todo valor nuevo va a `data/` (`data/settlers/needs/needs.jsonc`, `schedule.jsonc` → claves con unidad en el nombre).
+
+## Fuera de alcance
+- Historia 002 a 005: el comportamiento que usa estos datos.
+
+## Archivos
+- data/settlers/needs/needs.jsonc, schedule.jsonc y su esquema (esquema junto al archivo)
+- src/Simulation/Settlers/Needs/NeedsDefinition.cs
+- src/Simulation/Settlers/Needs/NeedsDefinitionValidator.cs
+- tests/Simulation.Tests/Settlers/Needs/NeedsDefinitionTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación
+
+## Evidencias
+**Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: épicas registro-de-contenido, azar-determinista, numeros-exactos (hechas o en curso) y `recursos-y-materiales` (el catálogo de `comida`, `lena` y `ceniza`)
+- Desbloquea: 002, 003, 004, 005
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
