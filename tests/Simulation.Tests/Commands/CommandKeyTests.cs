@@ -26,12 +26,13 @@ public class CommandKeyTests
         Key(2, ApplyStage.General, 10, CommandOrigin.System, 2, 5), // emitter
         Key(2, ApplyStage.General, 10, CommandOrigin.System, 2, 6), // sequence
         Key(2, ApplyStage.General, 10, CommandOrigin.Mod, 0, 0), // origin
+        Key(2, ApplyStage.Births, 0, CommandOrigin.Player, 0, 0), // stage
     ];
 
     public static TheoryData<string, CommandKey> LaterInOneField => new()
     {
         { "step", Middle with { Step = 6 } },
-        { "stage", Middle with { Stage = (ApplyStage)2 } },
+        { "stage", Middle with { Stage = ApplyStage.Births } },
         { "instant", Middle with { InstantMs = 101 } },
         { "origin", Middle with { Origin = CommandOrigin.Mod } },
         { "emitter", Middle with { Emitter = new EmitterId(4) } },

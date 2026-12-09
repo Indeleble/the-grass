@@ -153,6 +153,23 @@ public class CommandQueueTests
         Assert.Equal(ApplyStage.Terrain, game.Applied[0].Key.Stage);
     }
 
+    // CA-C016-1: the birth is emitted first by an earlier emitter and still applies last.
+    [Fact]
+    public void Apply_BirthsStage_GoesAfterEveryGeneralCommandWhateverTheEmissionOrder()
+    {
+        var game = new FakeGame();
+        var lifecycle = game.System("roads");
+        var needs = game.System("demolition");
+        lifecycle.Emit(new Birth(4));
+        needs.Emit(new Note(1));
+        needs.Emit(new Dig(3));
+
+        game.Queue.ApplyPending(StepK);
+
+        Assert.Equal(["dig 3", "note 1", "birth 4"], game.Log());
+        Assert.Equal(ApplyStage.Births, game.Applied[2].Key.Stage);
+    }
+
     [Fact]
     public void Emit_AcrossSteps_NumbersEachEmitterFromOneWithoutRestarting()
     {
@@ -277,6 +294,8 @@ public class CommandQueueTests
 
     private readonly record struct Dig(int Depth) : ICommand<FakeOwner>;
 
+    private readonly record struct Birth(int Child) : ICommand<FakeOwner>;
+
     private readonly record struct Countdown(int Left) : ICommand<FakeOwner>;
 
     private readonly record struct Reenter(long Step) : ICommand<FakeOwner>;
@@ -290,6 +309,7 @@ public class CommandQueueTests
     private sealed class FakeGame :
         ICommandHandler<Note>,
         ICommandHandler<Dig>,
+        ICommandHandler<Birth>,
         ICommandHandler<Countdown>,
         ICommandHandler<Reenter>,
         ICommandHandler<RemoveNode>,
@@ -300,6 +320,7 @@ public class CommandQueueTests
             var types = new CommandTypeRegistry();
             Declare<Note>(types, "journal.note", CommandOrigin.System, CommandOrigin.Mod);
             Declare<Dig>(types, "terrain.dig", ApplyStage.Terrain, CommandOrigin.System);
+            Declare<Birth>(types, "lifecycle.give_birth", ApplyStage.Births, CommandOrigin.System);
             Declare<Countdown>(types, "journal.count_down", CommandOrigin.System);
             Declare<Reenter>(types, "journal.reenter", CommandOrigin.System);
             Declare<RemoveNode>(types, "roads.remove_node", CommandOrigin.System);
@@ -311,6 +332,7 @@ public class CommandQueueTests
             Queue = new CommandQueue(types, Emitters);
             Queue.RegisterHandler<Note>(this);
             Queue.RegisterHandler<Dig>(this);
+            Queue.RegisterHandler<Birth>(this);
             Queue.RegisterHandler<Countdown>(this);
             Queue.RegisterHandler<Reenter>(this);
             Queue.RegisterHandler<RemoveNode>(this);
@@ -340,6 +362,10 @@ public class CommandQueueTests
         public CommandResult Validate(in Dig command, in CommandContext context) => Valid();
 
         public long Apply(in Dig command, in CommandContext context) => Record($"dig {command.Depth}", context);
+
+        public CommandResult Validate(in Birth command, in CommandContext context) => Valid();
+
+        public long Apply(in Birth command, in CommandContext context) => Record($"birth {command.Child}", context);
 
         public CommandResult Validate(in Countdown command, in CommandContext context) => Valid();
 

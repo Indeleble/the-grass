@@ -202,6 +202,33 @@ public class CommandTypeRegistryTests
         Assert.Contains($"'{TransferId}'", error.Message, StringComparison.Ordinal);
     }
 
+    // CA-C016-3
+    [Theory]
+    [InlineData("resources.transfer")]
+    [InlineData("author_mod.give_birth")]
+    public void Register_BirthsStageForAnotherType_FailsNamingTheId(string textId)
+    {
+        var registry = new CommandTypeRegistry();
+
+        var error = Assert.Throws<ArgumentException>(
+            () => registry.Register<FakeTransfer, FakeOwner>(
+                Declaration(textId, 1, ApplyStage.Births, CommandOrigin.Mod), Accept));
+
+        Assert.Contains($"'{textId}'", error.Message, StringComparison.Ordinal);
+        Assert.Throws<KeyNotFoundException>(() => registry.Get(textId));
+    }
+
+    [Fact]
+    public void Register_BirthsStageForGiveBirth_IsAccepted()
+    {
+        var registry = new CommandTypeRegistry();
+
+        registry.Register<FakeTransfer, FakeOwner>(
+            Declaration("lifecycle.give_birth", 1, ApplyStage.Births, CommandOrigin.System), Accept);
+
+        Assert.Equal(ApplyStage.Births, registry.Get("lifecycle.give_birth").Declaration.Stage);
+    }
+
     [Fact]
     public void Defaults_MeanPlayerFirstEmitterAndNoReason()
     {
