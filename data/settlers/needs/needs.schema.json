@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "needs",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "needs",
+    "initial_level",
+    "rest_recovery_per_h",
+    "workday_max_h",
+    "workday_default_start_time_h",
+    "workday_default_end_time_h",
+    "meal_fraction_before_break"
+  ],
+  "$defs": {
+    "time_of_day": {
+      "description": "'hh:mm' from 00:00 to 24:00. The loader also checks that it is a multiple of the world step.",
+      "type": "string",
+      "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
+    },
+    "level": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
+    "source": {
+      "description": "Where a need with a level is served from: water, a resource tag or an activity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["water", "resource_tag", "activity"] },
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+      }
+    },
+    "need": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "kind": { "enum": ["level", "condition"] },
+        "wear_per_h": {
+          "description": "Levels lost per hour; 0 for a need that wears with something else (warmth wears with the cold).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "x-class": "natural",
+          "x-flow": true
+        },
+        "service_threshold": { "type": "number", "minimum": 50, "maximum": 100, "x-class": "natural" },
+        "urgent_threshold": { "type": "number", "minimum": 10, "maximum": 60, "x-class": "natural" },
+        "shortage_threshold": { "type": "number", "minimum": 1, "maximum": 50, "x-class": "natural" },
+        "shortage_factor": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
+        "lethal": { "type": "boolean" },
+        "lethal_exhausted_h": {
+          "description": "Hours exhausted before it kills; required when the need is lethal.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2000,
+          "x-class": "natural",
+          "x-flow": false
+        },
+        "source": { "$ref": "#/$defs/source" },
+        "service_duration_h": {
+          "description": "Required unless the need is served by an activity.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 1,
+          "x-class": "natural",
+          "x-flow": false
+        }
+      },
+      "if": { "properties": { "kind": { "const": "level" } } },
+      "then": {
+        "required": [
+          "wear_per_h",
+          "service_threshold",
+          "urgent_threshold",
+          "shortage_threshold",
+          "shortage_factor",
+          "lethal",
+          "source"
+        ]
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "needs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/need" }
+    },
+    "initial_level": { "$ref": "#/$defs/level" },
+    "rest_recovery_per_h": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 40,
+      "x-class": "natural",
+      "x-flow": true
+    },
+    "workday_max_h": {
+      "description": "The only owner of the cap on hours of work of a workday; work reads it from here.",
+      "type": "number",
+      "minimum": 8,
+      "maximum": 12,
+      "x-class": "natural",
+      "x-flow": false
+    },
+    "workday_default_start_time_h": { "$ref": "#/$defs/time_of_day" },
+    "workday_default_end_time_h": { "$ref": "#/$defs/time_of_day" },
+    "meal_fraction_before_break": { "type": "number", "minimum": 0.25, "maximum": 0.75, "x-class": "natural" }
+  }
+}

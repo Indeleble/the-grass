@@ -241,10 +241,7 @@ public sealed class NeedsDefinitionTests : IDisposable
     private static T Typed<T>(ContentSet content, string name) =>
         Assert.IsAssignableFrom<IContentTable<T>>(content.Tables[name]).Get(0);
 
-    private static ContentSet LoadBase() =>
-        new ContentLoader(
-            DataFolderTests.Find(), [], [],
-            parameters: [WorldTimeBinding.Parameters, NeedsDataBindings.Needs, NeedsDataBindings.Schedule]).Load();
+    private ContentSet LoadBase() => Load(Needs(), Schedule(), NeedsDataBindings.ProposedBandLimits, Time());
 
     private static JsonObject Needs() => Read(NeedsDefinitionValidator.NeedsDataPath);
 

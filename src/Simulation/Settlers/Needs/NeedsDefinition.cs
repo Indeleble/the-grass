@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Settlers.Lifecycle;
 
 namespace TheGrass.Simulation.Settlers.Needs;
 
@@ -46,7 +47,19 @@ public sealed record NeedDefinition(
     Ratio ShortageFactor,
     Ratio? LethalExhaustedHours,
     NeedSource Source,
-    Ratio ServiceDurationHours);
+    Ratio ServiceDurationHours)
+{
+    internal void WriteCanonical(ContentHashWriter writer)
+    {
+        writer.WriteText(TextId);
+        writer.WriteInteger((int)Kind);
+        writer.WriteRatios(WearPerHour, ServiceThreshold, UrgentThreshold, ShortageThreshold, ShortageFactor, ServiceDurationHours);
+        writer.WriteInteger(LethalExhaustedHours.HasValue ? 1 : 0);
+        writer.WriteRatio(LethalExhaustedHours ?? default);
+        writer.WriteInteger((int)Source.Kind);
+        writer.WriteText(Source.Name);
+    }
+}
 
 /// <summary>The needs and the parameters of the schedule that are not slots, typed from <c>needs.jsonc</c>.</summary>
 /// <remarks>It is only obtained from the content loader, which validates it. The needs keep their order of declaration.</remarks>
@@ -59,7 +72,19 @@ public sealed record NeedsDefinition(
     int WorkdayDefaultEndSecond,
     Ratio MealFractionBeforeBreak) : IContentRecord
 {
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteInteger(Needs.Count);
+        foreach (var need in Needs)
+        {
+            need.WriteCanonical(writer);
+        }
+
+        writer.WriteRatios(InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak);
+        writer.WriteInteger(WorkdayDefaultStartSecond);
+        writer.WriteInteger(WorkdayDefaultEndSecond);
+    }
 }
 
 /// <summary>A slot of the default schedule; the times are exact seconds of the world day.</summary>
@@ -69,5 +94,17 @@ public sealed record ScheduleSlot(
 /// <summary>The default schedule of the colony, typed from <c>schedule.jsonc</c>.</summary>
 public sealed record ScheduleDefinition(IReadOnlyList<ScheduleSlot> Slots) : IContentRecord
 {
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteInteger(Slots.Count);
+        foreach (var slot in Slots)
+        {
+            writer.WriteText(slot.TextId);
+            writer.WriteInteger(slot.StartSecond);
+            writer.WriteInteger(slot.EndSecond);
+            writer.WriteInteger((int)slot.Activity);
+            writer.WriteTexts(slot.Covers);
+        }
+    }
 }
