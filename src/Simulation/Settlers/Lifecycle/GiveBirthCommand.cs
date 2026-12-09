@@ -11,7 +11,7 @@ public readonly record struct GiveBirthCommand(SettlerId Father, SettlerId Mothe
     : ICommand<SettlerTable>
 {
     public static CommandDeclaration Declaration { get; } =
-        new("lifecycle.give_birth", Version: 1, ApplyStage.General, [CommandOrigin.System]);
+        new("lifecycle.give_birth", Version: 1, ApplyStage.Births, [CommandOrigin.System]);
 
     public static string? CheckShape(in GiveBirthCommand command)
     {
