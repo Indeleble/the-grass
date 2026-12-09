@@ -15,9 +15,9 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 13 | 3 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 1 | 12 | 5 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 0 | 7 | 1 | Lista |
-| [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 18 | 6 | 5 | Lista |
+| [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 19 | 5 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 24 | 17 | 5 | 2 | Lista |
-| **Total** | | | **261** | **151** | **93 (5)** | **17** | |
+| **Total** | | | **261** | **152** | **92 (5)** | **17** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
