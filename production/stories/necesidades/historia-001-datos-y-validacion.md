@@ -1,7 +1,7 @@
 # Historia 001: Datos y validación de las necesidades
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: M
@@ -54,8 +54,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit `fe00ca91`: 25 tests en rojo; el validador era un esqueleto (`NotImplementedException`) y no existían `data/settlers/needs/*` (`DirectoryNotFoundException`).
+**Verde final** (lo rellena /dev-story): commit `18881d26`: los 25 tests de `Settlers.Needs` en verde, `dotnet format --verify-no-changes` limpio. **Bloqueo abierto**: `tests/Simulation.Tests/Content/DataFolderTests.cs` (`LoadBaseGame`) debe registrar `NeedsDataBindings.Needs` y `NeedsDataBindings.Schedule`; sin eso, los tests que cargan todo `data/` (geometría de cruces, `LifecycleDataTests` del hash) fallan con «no loader reads this file». Ese archivo no estaba reclamado ni permitido: queda para la principal.
+
+**Decisiones aplicadas** (`[PREGUNTA: aplicada la recomendada …]`):
+- Binding y reglas en un solo archivo (`src/Content/NeedsDefinitionValidator.cs`), como `LifecycleBinding.cs`, para quedar en 6 archivos.
+- Las franjas de `partida/tiempo` llegan por parámetro (`Schedule(timeBandLimitsSeconds)`); los tests usan los límites propuestos (06:00, 07:30, 12:00, 13:30, 17:00, 22:00).
+- Etiquetas en inglés: `food_item` (alimento) y `fuel` (combustible).
+- `wear_per_h` del calor = 0 (su desgaste depende del frío del día: historia 004).
+
+**Fuera de esta historia, para la épica de recursos** (catálogo de `comida`, `lena` y `ceniza` aún no existe en `data/`): de CA-01, que `lena` lleve `combustible` con 6.000 puntos/m³ y `comida` `alimento`; de CA-26, el `combustible` sin `calor_pts_por_unidad`; y CA-62 entero (`comida` y `ceniza`, y que ningún almacenamiento admita `ceniza`).
 
 ## Dependencias
 - Depende de: épicas registro-de-contenido, azar-determinista, numeros-exactos (hechas o en curso) y `recursos-y-materiales` (el catálogo de `comida`, `lena` y `ceniza`)
