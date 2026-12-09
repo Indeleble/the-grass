@@ -32,6 +32,8 @@
 ## Notas de implementación
 - Los avisos a atributos y necesidades y el comando de colocación a transporte salen por puertos de eventos mínimos con dobles; los adaptadores reales son de sus épicas.
 - El sitio de la prioridad del hijo para la plaza (requisito 10) es de necesidades.
+- Decidido por el usuario (2026-12-09): «pareja disuelta» NO significa «padre muerto» (CA-35 exige que ese hijo nazca). El nacimiento se rechaza solo si la madre no vive o falta la ficha de algún padre; no se mira la pareja actual.
+- [PREGUNTA] Cómo se garantizan las muertes antes que los nacimientos (CA-36, CA-80, C17; TD-272): la cola ordena por nombre del emisor y `needs` va detrás de `lifecycle`, así que una muerte por privación se aplicaría después del `give_birth`. Decidir en esta historia.
 
 ## Fuera de alcance
 - Historia 023: publicar el hijo. Atributos: los innatos.

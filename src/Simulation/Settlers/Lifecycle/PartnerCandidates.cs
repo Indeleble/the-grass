@@ -34,23 +34,11 @@ public sealed class PartnerCandidates(SettlerTable settlers, PairRules rules)
         }
     }
 
-    private bool IsAvailable(in SettlerRecord settler, Ratio counter) =>
+    /// <summary>Alive, old enough and free to pair: what both the seeker and a candidate must be.</summary>
+    public bool IsAvailable(in SettlerRecord settler, Ratio counter) =>
         settler.State == LifecycleState.Alive
         && SettlerAge.YearsAt(counter, settler.BirthCounter) >= rules.MinAgeYears
-        && IsFreeToPair(settler.Partner, counter);
-
-    // The link to a deceased partner stays on the sheet: the mourning is counted from that death (rule 14).
-    private bool IsFreeToPair(SettlerId partner, Ratio counter)
-    {
-        if (partner == default)
-        {
-            return true;
-        }
-
-        var record = settlers.Get(partner);
-        return record.State == LifecycleState.Deceased
-            && SettlerAge.YearsAt(counter, record.Death.Counter) >= rules.WidowhoodWaitYears;
-    }
+        && WidowhoodRule.IsFreeToPair(settlers, settler.Partner, counter, rules.WidowhoodWaitYears);
 
     private bool CanPair(in SettlerRecord seeker, in SettlerRecord other) =>
         OrientationCompatibility.AreCompatible(seeker.Sex, seeker.Orientation, other.Sex, other.Orientation)
