@@ -78,6 +78,23 @@ public sealed class NeedsDefinitionTests : IDisposable
     }
 
     [Fact]
+    public void BaseData_ChildConsumption_HalvesWaterAndFoodOnly()
+    {
+        var needs = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName);
+
+        Assert.Equal(Ratio.ParseDecimal("0.5"), needs.ChildConsumptionFactor);
+        Assert.Equal([true, true, false, false, false], needs.Needs.Select(need => need.ScalesWithAge));
+    }
+
+    [Fact]
+    public void BaseData_ChildhoodEnd_IsNotCopiedIntoNeeds()
+    {
+        var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), NeedsDefinitionValidator.NeedsDataPath));
+
+        Assert.DoesNotContain("childhood_end", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void BaseData_WorkdayMaxHours_HasASingleOwnerInData()
     {
         var owners = Directory

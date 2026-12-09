@@ -47,7 +47,8 @@ public sealed record NeedDefinition(
     Ratio ShortageFactor,
     Ratio? LethalExhaustedHours,
     NeedSource Source,
-    Ratio ServiceDurationHours)
+    Ratio ServiceDurationHours,
+    bool ScalesWithAge = false)
 {
     internal void WriteCanonical(ContentHashWriter writer)
     {
@@ -70,7 +71,8 @@ public sealed record NeedsDefinition(
     Ratio WorkdayMaxHours,
     int WorkdayDefaultStartSecond,
     int WorkdayDefaultEndSecond,
-    Ratio MealFractionBeforeBreak) : IContentRecord
+    Ratio MealFractionBeforeBreak,
+    Ratio ChildConsumptionFactor = default) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {
