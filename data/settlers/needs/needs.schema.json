@@ -6,6 +6,7 @@
   "required": [
     "needs",
     "initial_level",
+    "child_consumption_factor",
     "rest_recovery_per_h",
     "workday_max_h",
     "workday_default_start_time_h",
@@ -57,6 +58,10 @@
           "x-class": "natural",
           "x-flow": false
         },
+        "scales_with_age": {
+          "description": "True when the wear is multiplied by 'child_consumption_factor' during childhood.",
+          "type": "boolean"
+        },
         "source": { "$ref": "#/$defs/source" },
         "service_duration_h": {
           "description": "Required unless the need is served by an activity.",
@@ -90,6 +95,7 @@
       "items": { "$ref": "#/$defs/need" }
     },
     "initial_level": { "$ref": "#/$defs/level" },
+    "child_consumption_factor": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
     "rest_recovery_per_h": {
       "type": "number",
       "minimum": 1,

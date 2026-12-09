@@ -57,6 +57,7 @@ public sealed record NeedDefinition(
         writer.WriteRatios(WearPerHour, ServiceThreshold, UrgentThreshold, ShortageThreshold, ShortageFactor, ServiceDurationHours);
         writer.WriteInteger(LethalExhaustedHours.HasValue ? 1 : 0);
         writer.WriteRatio(LethalExhaustedHours ?? default);
+        writer.WriteInteger(ScalesWithAge ? 1 : 0);
         writer.WriteInteger((int)Source.Kind);
         writer.WriteText(Source.Name);
     }
@@ -83,7 +84,7 @@ public sealed record NeedsDefinition(
             need.WriteCanonical(writer);
         }
 
-        writer.WriteRatios(InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak);
+        writer.WriteRatios(InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak, ChildConsumptionFactor);
         writer.WriteInteger(WorkdayDefaultStartSecond);
         writer.WriteInteger(WorkdayDefaultEndSecond);
     }
