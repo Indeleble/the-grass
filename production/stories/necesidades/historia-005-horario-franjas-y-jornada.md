@@ -1,7 +1,7 @@
 # Historia 005: Horario, franjas y jornada configurable
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -50,8 +50,9 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit `test(necesidades-005)`: 43 tests de `DayScheduleTests` en rojo con `NotImplementedException` (esqueletos mínimos).
+**Verde final** (lo rellena /dev-story): 43/43 en verde; `dotnet test TheGrass.sln` completo en verde (Simulation 4111, Presentation 605); `dotnet format --verify-no-changes` limpio. Soak aplazado (no existe SimCli, desviación anotada). Autorrevisión (/revisar-codigo) hecha por la propia sesión.
+**Decisión aplicada** `[PREGUNTA: aplicada la recomendada]`: un edificio con puesto y sin jornada configurada sigue las franjas derivadas de 09:00–18:30 (regla 5/5b), no la tabla del colono sin puesto; CA-85 y CA-87 dicen «horario por defecto» y chocan con la regla 5.
 
 ## Dependencias
 - Depende de: 001; comandos (épica, hecha)
