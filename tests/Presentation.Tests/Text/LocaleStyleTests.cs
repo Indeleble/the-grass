@@ -70,6 +70,7 @@ public class LocaleStyleTests
     [InlineData("alerts.death.body", "{settler} has died")]
     [InlineData("alerts.death.body", "{count, plural, one {One has died.} other {{count} have died}}")]
     [InlineData("reasons.work.no_tool", "No tool")]
+    [InlineData("reasons.work.no_tool", "{settler} has no tool for this job")]
     public void Style_AWrongForm_IsReported(string key, string text) =>
         Assert.NotEmpty(LocaleStyle.FormViolations([Entry(key, text)]));
 
@@ -82,6 +83,9 @@ public class LocaleStyleTests
     [InlineData("alerts.death.body", "{settler_sex, select, female {{settler} has died.} other {{settler} has died.}}")]
     [InlineData("alerts.death.title", "A death")]
     [InlineData("ui.options.help.tooltip", "Any form is left to text review.")]
+    // A cause of death is a short name that the death alert puts inside its own sentence, and rule 6 asks for a
+    // full stop only on complete sentences.
+    [InlineData("reasons.lifecycle.water_deprivation", "Thirst")]
     public void Style_ARightFormOrOneThatFormCannotDecide_IsAccepted(string key, string text) =>
         AssertNone(LocaleStyle.FormViolations([Entry(key, text)]));
 
@@ -117,7 +121,8 @@ internal static partial class LocaleStyle
 
     /// <summary>
     /// Rule 6, only where the form decides: labels and buttons carry one initial capital and no final full stop;
-    /// the sentences of alerts and reasons end with one. Everything else is left to text review.
+    /// the sentences of alerts and reasons end with one (the causes of death are not sentences). Everything else is
+    /// left to text review.
     /// </summary>
     public static IReadOnlyList<string> FormViolations(IEnumerable<TextEntry> entries)
     {
@@ -146,8 +151,10 @@ internal static partial class LocaleStyle
         key.StartsWith("ui.", StringComparison.Ordinal)
         && (key.EndsWith(".label", StringComparison.Ordinal) || key.EndsWith(".button", StringComparison.Ordinal));
 
+    // 'reasons.lifecycle.*' holds the names of the causes of death, not sentences: the death alert takes one as a
+    // parameter of its own sentence.
     private static bool IsSentence(string key) =>
-        key.StartsWith("reasons.", StringComparison.Ordinal)
+        (key.StartsWith("reasons.", StringComparison.Ordinal) && !key.StartsWith("reasons.lifecycle.", StringComparison.Ordinal))
         || (key.StartsWith("alerts.", StringComparison.Ordinal) && key.EndsWith(".body", StringComparison.Ordinal));
 
     private static IEnumerable<string> LabelProblems(string shown, HashSet<string> properNouns)

@@ -25,6 +25,9 @@ public sealed class CommandQueue
     // In the order of registration; it only matters that every channel is sealed.
     private readonly List<Channel> _channels = [];
 
+    // The chained trips that had a rejection in the phase 1 under way. Only looked up, never iterated.
+    private readonly HashSet<(CommandOrigin, EmitterId, TripId)> _brokenTrips = [];
+
     private List<Entry> _pending = [];
     private List<Entry> _applying = [];
     private bool _isApplying;
@@ -40,6 +43,9 @@ public sealed class CommandQueue
     public ICommandOutcomes Outcomes => _outcomes;
 
     public RejectionCounters Rejections { get; } = new();
+
+    /// <summary>The player's orders, with what each one gave.</summary>
+    public OrderLog OrderLog { get; } = new();
 
     /// <summary>What the presentation is given: it never touches the queue itself.</summary>
     public IPlayerCommandInbox PlayerInbox => _playerInbox;
@@ -83,12 +89,11 @@ public sealed class CommandQueue
         _playerInbox.SealQueued();
         Seal();
         _outcomes.Clear();
+        _brokenTrips.Clear();
         _applying.Sort();
         foreach (var entry in _applying)
         {
-            // The step is only known now: a pending command applies in whichever step comes next.
-            var context = new CommandContext(entry.Key with { Step = step });
-            Report(entry.Channel, entry.Channel.Apply(entry.Slot, entry.Ticket, in context));
+            Apply(in entry, step);
         }
 
         _isApplying = false;
@@ -107,8 +112,43 @@ public sealed class CommandQueue
     {
         var (declaration, channel) = Route(ticket.Origin, in command);
         var slot = channel.Add(in command);
-        var key = new CommandKey(0, declaration.Stage, 0, ticket.Origin, ticket.Emitter, sequence);
-        _pending.Add(new Entry(key, ticket, channel, slot));
+        var (instantMs, trip) = CommandTiming<TCommand>.Read?.Invoke(in command) ?? default;
+        var key = new CommandKey(0, declaration.Stage, instantMs, ticket.Origin, ticket.Emitter, sequence);
+        _pending.Add(new Entry(key, ticket, channel, slot, trip));
+    }
+
+    private void Apply(in Entry entry, long step)
+    {
+        // The step is only known now: a pending command applies in whichever step comes next.
+        var key = entry.Key with { Step = step };
+        var trip = (entry.Ticket.Origin, entry.Ticket.Emitter, entry.Trip);
+        var outcome = _brokenTrips.Contains(trip) ? Discard(entry.Ticket) : AskOwner(in entry, new CommandContext(key));
+        if (!outcome.Applied && entry.Trip != TripId.None)
+        {
+            _brokenTrips.Add(trip);
+        }
+
+        // Only what comes from outside the simulation is logged (ADR-0003 D5).
+        if (key.Origin == CommandOrigin.Player)
+        {
+            OrderLog.Add(entry.Channel.Logged(entry.Slot, in key, in outcome));
+        }
+    }
+
+    // What a broken trip had left is discarded without asking its owner, and is not counted as a rejection of its
+    // own: the diagnostic is the one transfer that broke the trip (ADR-0003 D4).
+    private CommandOutcome Discard(CommandTicket ticket)
+    {
+        var outcome = new CommandOutcome(ticket, false, RejectionReasons.TripDiscarded, 0);
+        _outcomes.Add(in outcome);
+        return outcome;
+    }
+
+    private CommandOutcome AskOwner(in Entry entry, in CommandContext context)
+    {
+        var outcome = entry.Channel.Apply(entry.Slot, entry.Ticket, in context);
+        Report(entry.Channel, in outcome);
+        return outcome;
     }
 
     private (CommandDeclaration Declaration, Channel<TCommand> Channel) Route<TCommand>(
@@ -153,7 +193,8 @@ public sealed class CommandQueue
     }
 
     // One element of the ordered index of keys; the command itself stays in the buffer of its type.
-    private readonly record struct Entry(CommandKey Key, CommandTicket Ticket, Channel Channel, int Slot)
+    private readonly record struct Entry(
+        CommandKey Key, CommandTicket Ticket, Channel Channel, int Slot, TripId Trip)
         : IComparable<Entry>
     {
         public int CompareTo(Entry other) => Key.CompareTo(other.Key);
@@ -166,6 +207,9 @@ public sealed class CommandQueue
         public abstract void Seal();
 
         public abstract CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context);
+
+        // Asked of the channel because only it knows the type of the command.
+        public abstract LoggedOrder Logged(int slot, in CommandKey key, in CommandOutcome outcome);
     }
 
     private sealed class Channel<TCommand>(string commandTextId, ICommandHandler<TCommand> handler)
@@ -186,6 +230,10 @@ public sealed class CommandQueue
             (_pending, _applying) = (_applying, _pending);
             _pending.Clear();
         }
+
+        public override LoggedOrder Logged(int slot, in CommandKey key, in CommandOutcome outcome) =>
+            new LoggedOrder<TCommand>(
+                key.Step, key.Sequence, _applying[slot], new(outcome.Applied, outcome.Reason, outcome.ResultValue));
 
         public override CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context)
         {

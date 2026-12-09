@@ -119,6 +119,16 @@ Nombres derivados con la convención de ADR-0026 al implementar los datos y la d
 | especie funeraria; viabilidad mínima | `funerary_species`, `funerary_min_viability` |
 | álamo / taray (IDs provisionales hasta el catálogo de vegetación) | `poplar` / `tamarisk` |
 | listas de nombres: mujer, hombre, neutra | `female_names`, `male_names`, `neutral_names` (conjunto `lifecycle_names`) |
+| comando de parto (lo emite el paso diario con el padre de la concepción) | `lifecycle.give_birth` |
+| propósitos de azar: formación de parejas (candidato y elección) y concepción | `lifecycle.partner`, `lifecycle.partner_pick`, `lifecycle.conception` |
+
+## Términos de comandos en `ModApi` (historias comandos 009 y 015, 2026-12-09)
+
+| Español | Inglés |
+|---|---|
+| ticket de un comando emitido por un mod (mod + secuencia) / su resultado | `ModCommandTicket` / `ModCommandResult` |
+| lectura de resultados desde un mod | `ICommandResults` |
+| motivos comunes: resultado cambiado / traspaso descartado | `result_changed` / `trip_discarded` |
 
 ## Parámetros de rutas y de render (2026-12-07)
 Salen de ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados el 2026-12-07) y de la decisión R1. Los datos de presentación de 0017 a 0019 tienen nombre provisional en su ADR.

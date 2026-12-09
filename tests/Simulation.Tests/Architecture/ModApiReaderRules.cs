@@ -13,9 +13,6 @@ internal static partial class ModApiReaderRules
 {
     private const BindingFlags PublicMembers = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public;
 
-    // A method that returns this only asks: the change happens when the host applies the command.
-    private const string CommandReceipt = "CommandTicket";
-
     // The values of D7. Floating point is left out on purpose: the simulation state is exact.
     private static readonly Type[] PlainValues =
     [
@@ -72,8 +69,9 @@ internal static partial class ModApiReaderRules
     {
         var verb = Words(method.Name).FirstOrDefault() ?? string.Empty;
 
+        // A method that returns a ticket only asks: the change happens when the host applies the command.
         return AttachVerbs.Contains(verb)
-            || (LifecycleVerbs.Contains(verb) && method.ReturnType.Name != CommandReceipt);
+            || (LifecycleVerbs.Contains(verb) && method.ReturnType != typeof(ModCommandTicket));
     }
 
     private static IEnumerable<string> Words(string name) => Word().Matches(name).Select(match => match.Value);

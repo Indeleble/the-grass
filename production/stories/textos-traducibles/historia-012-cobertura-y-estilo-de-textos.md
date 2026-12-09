@@ -51,7 +51,7 @@
 1. Decidido (2026-12-07): `Presentation.Tests.csproj` referencia `Content`; ADR-0027 D7 y el manifiesto la permiten y sin ella no se leen los PO con el lector del juego.
 2. Decidido (2026-12-07): no hay tabla de tipos de parámetro; `{x_gender}`/`{x_sex}` se acepta si `en` tiene `{x}` en esa clave.
 3. Decidido (2026-12-07): toda categoría de plural declarada debe poder salir de la librería y toda la que salga con 0–999 debe estar declarada; `many` en `es` es opcional.
-4. Decidido (2026-12-07): en etiquetas y botones se rechaza toda palabra capitalizada tras la primera salvo las de `Fixtures/capitalised-words.txt`; terminan en punto `alerts.*.body` y `reasons.*`.
+4. Decidido (2026-12-07): en etiquetas y botones se rechaza toda palabra capitalizada tras la primera salvo las de `Fixtures/capitalised-words.txt`; terminan en punto `alerts.*.body` y `reasons.*`. Excepción (2026-12-08, usuario; ciclo-de-vida 029): `reasons.lifecycle.*` no se trata como frase, porque son nombres cortos de causas de muerte que el aviso usa como parámetro dentro de una frase.
 5. Decidido (2026-12-07): `meter`, `program` y `orientation` se prohíben sin matices.
 
 ## Casos de prueba

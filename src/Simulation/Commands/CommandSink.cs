@@ -25,6 +25,11 @@ internal sealed class CommandSink(CommandQueue queue, CommandOrigin origin, Emit
     private long _lastSequence;
     private ModCommandScope? _openCall;
 
+    internal EmitterId Emitter => emitter;
+
+    /// <summary>True while a call of this mod is open.</summary>
+    internal bool IsHolding => _openCall is not null;
+
     public CommandTicket Emit<TCommand>(in TCommand command)
         where TCommand : struct
     {
