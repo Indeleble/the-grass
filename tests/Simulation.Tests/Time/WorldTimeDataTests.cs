@@ -7,6 +7,7 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Tests.Content;
 using TheGrass.Simulation.Tests.Settlers.Lifecycle;
+using TheGrass.Simulation.Tests.Settlers.Needs;
 using TheGrass.Simulation.Time;
 using Xunit;
 
@@ -70,7 +71,7 @@ public sealed class WorldTimeDataTests : IDisposable
         // The id of the step rules is only seen by a validator that must run after them.
         var content = new ContentLoader(
             DataFolderTests.Find(), [], [new RunsAfterStepRules()],
-            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, TextBinding.Parameters, RoadJunctionBinding.Parameters]).Load();
+            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters]).Load();
 
         Assert.NotNull(content);
     }
