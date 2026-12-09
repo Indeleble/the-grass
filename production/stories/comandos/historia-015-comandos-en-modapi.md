@@ -1,13 +1,13 @@
 # Historia 015: Comandos de mod por `ModApi`: ticket y resultado
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/cadena-comandos
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-08
+> **Última actualización**: 2026-12-09
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), regla 21 y «Pendiente de arquitectura»
@@ -59,11 +59,11 @@ N/A — implementar contra los criterios de aceptación
 **Soak**: aplazado (no existe SimCli).
 
 ## Decisiones de implementación
-- `[PREGUNTA: aplicada la recomendada — nombres ModCommandTicket y ModCommandResult]`: `CommandTicket` y `CommandResult` ya existen en `Simulation.Commands` con otro significado; se sigue el patrón de `ModRollPurpose`. `ICommandResults` conserva su nombre.
-- `[PREGUNTA: aplicada la recomendada — el ticket es (ModId, Sequence), no el long Value del esbozo de ADR-0021]`: nombra al emisor por su ID de texto (se puede guardar aunque cambie la lista de mods) y así el ticket de otro mod da falso.
-- `[PREGUNTA: aplicada la recomendada — el puente recibe la tabla ReasonCode → ID de texto]`: los motivos comunes son `result_changed` y `trip_discarded`; aplicado, `ReasonId` es vacío; un motivo sin texto lanza `InvalidOperationException`.
-- `[PREGUNTA: aplicada la recomendada — Emit y TryGet lanzan fuera de una llamada]` (ADR-0021 D7). Cubre TD-188 en la vía de los mods.
-- `[PREGUNTA: aplicada la recomendada — el ticket de una llamada descartada se reutiliza]`: lo descartado no consume secuencia (comandos 011), así que el mod debe olvidar esos tickets; está dicho en la documentación del tipo.
+- **Decidido (2026-12-09)** — nombres `ModCommandTicket` y `ModCommandResult`: `CommandTicket` y `CommandResult` ya existen en `Simulation.Commands` con otro significado; se sigue el patrón de `ModRollPurpose`. `ICommandResults` conserva su nombre.
+- **Decidido (2026-12-09)** — el ticket es `(ModId, Sequence)`, no el `long Value` del esbozo de ADR-0021: nombra al emisor por su ID de texto (se puede guardar aunque cambie la lista de mods) y así el ticket de otro mod da falso.
+- **Decidido (2026-12-09)** — el puente recibe la tabla `ReasonCode` → ID de texto: los motivos comunes son `result_changed` y `trip_discarded`; aplicado, `ReasonId` es vacío; un motivo sin texto lanza `InvalidOperationException`.
+- **Decidido (2026-12-09)** — `Emit` y `TryGet` lanzan fuera de una llamada (ADR-0021 D7). Cubre TD-188 en la vía de los mods.
+- **Decidido (2026-12-09)** — el ticket de una llamada descartada se reutiliza: lo descartado no consume secuencia (comandos 011), así que el mod debe olvidar esos tickets; está dicho en la documentación del tipo.
 - Fuera de la lista de la historia: `CommandSink.cs` (dos miembros internos), versión de `ModApi` y las reglas de arquitectura, que reconocen ahora el tipo real `ModCommandTicket`.
 
 ## Revisión de código
@@ -73,13 +73,25 @@ Fecha: 2026-12-08 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ICommandR
 3. La guarda de «fuera de una llamada» no detecta otro hilo mientras la llamada está abierta (ADR-0021 D7). — Consecuencia: un mod con hilos propios podría emitir en un orden no determinista — Propuesta: deuda (disparador: bucle-y-hash 023)
 4. `result_changed` y `trip_discarded` están escritos en el puente, lejos de `RejectionReasons`. — Consecuencia: un motivo común nuevo sin su texto lanzaría al leerlo un mod — Propuesta: deuda (disparador: el próximo motivo común)
 
+Las cuatro sugerencias pasan a deuda: TD-261 a TD-264 (`production/informes/deuda-tecnica.md`).
+
 ## Dependencias
 - Depende de: production/stories/comandos/historia-011-retencion-por-llamada-de-mod.md; historia-004-resultados-y-rechazos.md; production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md
 - Condición previa: permiso del usuario para la carpeta `src/Simulation/Mods/`.
 - Desbloquea: production/stories/bucle-y-hash/historia-023-suscriptores-de-mod.md; las fachadas de edificios y obras
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [x] /revisar-codigo aprobado. (APPROVED WITH SUGGESTIONS)
+
+## Notas de cierre
+**Cerrada**: 2026-12-09 · **Criterios**: 6 de 6 · **Desviaciones**: soak aplazado (no existe SimCli); implementada dentro de la cadena de cierres `sesion/cadena-comandos`; 6 archivos de código si se cuentan `CommandSink.cs` y la versión de `ModApi` (máximo respetado) · **Evidencias**: `dotnet test TheGrass.sln` 3911 de Simulación en verde (2026-12-09); fallo inicial y verde final arriba; `comprobar-superficie-modapi.ps1` (solo añade, 0.2.1 -> 0.3.0)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión que implementó, sin contexto limpio) · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- Nombres `ModCommandTicket` y `ModCommandResult` (`src/ModApi/ICommandResults.cs`) · se queda, 2026-12-09
+- Ticket `(ModId, Sequence)` (`src/ModApi/ICommandResults.cs`) · se queda, 2026-12-09
+- Tabla de motivo a ID de texto en el puente; si se aplicó, `ReasonId` vacío (`src/Simulation/Mods/ModCommandBridge.cs`) · se queda, 2026-12-09
+- `Emit` y `TryGet` lanzan fuera de una llamada (`src/Simulation/Mods/ModCommandBridge.cs`) · se queda, 2026-12-09
+- El ticket de una llamada descartada se reutiliza; el mod debe olvidarlo (`src/Simulation/Mods/ModCommandBridge.cs`) · se queda, 2026-12-09
