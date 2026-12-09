@@ -135,7 +135,7 @@ public sealed class NeedsWearTests
         [
             Level(0, "water", "4", scales: true),
             Level(1, "food", "2", scales: true),
-            Level(2, "rest", "4", scales: false),
+            Level(2, "rest", "4", scales: false) with { Source = new NeedSource(NeedSourceKind.Activity, "sleep") },
             Level(3, "warmth", "0", scales: false),
             new NeedDefinition(
                 4, "shelter", NeedKind.Condition, default, default, default, default, default, null,
