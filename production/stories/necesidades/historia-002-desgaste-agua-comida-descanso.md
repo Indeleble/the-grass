@@ -1,7 +1,7 @@
 # Historia 002: Desgaste de agua, comida y descanso (F1)
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -49,8 +49,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit `298f873e` (`NeedsWearTests`, 14 tests, esqueleto de `NeedsWear` que lanza `NotImplementedException`): los 14 fallan por esa razón. Antes, commit `2fa55b50`: `BaseData_ChildConsumption_HalvesWaterAndFoodOnly` falla con el factor en 0 en vez de 0,5.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` 4.068 + 605 en verde; `dotnet format --verify-no-changes` limpio. Commit `804fd7b5`.
+
+## Informe de implementación
+- **Estado**: Implementada (sin cerrar; sin soak: no existe SimCli, desviación anotada). Autorrevisión `/revisar-codigo` hecha en línea: sin hallazgos bloqueantes; un paréntesis de claridad aplicado en commit aparte.
+- **Datos** (`needs.jsonc` y su esquema, versión de esquema 1 sin migración: campos nuevos): `child_consumption_factor` (0,5) y `scales_with_age` por necesidad (agua y comida). `edad_fin_infancia_anios` no se copia: se lee de ciclo de vida (`childhood_end_age_years`) mediante `LifeStageResolver`. Hash de contenido de necesidades cambia.
+- **Código**: `NeedsWear.Worn(needId, level, settler, asleep)` con `Ratio` exacto, `dt_h` inyectado, O(1) por colono y sin asignaciones; `ISettlerAgeSource` es el puerto de la edad. Se tocaron además `NeedsDefinition.cs` y `NeedsDefinitionValidator.cs` (este último reclamado por la sesión durante la historia; 4 archivos de código en total).
+- **TD-278** (`default(Ratio)` vale 0/1): ya vale 0/1 por diseño de `Ratio`; aun así `NeedsWear` usa un cero explícito `new(0, 1)` y los tests no dependen de él. No se arregla nada más.
+- **CA-05 / CA-14, calor**: el calor de 32,8 (F4) es de la historia 003; aquí solo se prueba que el factor del niño no toca el descanso y que el calor sin desgaste fijo no cambia. Descanso: 36 tras 16 h despierto, igual en niño y adulto; dormido no baja.
+- **[PREGUNTA: aplicada la recomendada, F1 manda]** CA-04 de `pruebas.md` dice que un paso de 60 s resta 0,033333 (niño) y 0,066667 (adulto) de comida, pero F1 y sus propias cifras de 24 h (76 y 52) dan 0,016667 y 0,033333. Los tests usan los valores de F1 (exactos: 1/60 y 1/30). Hay que corregir `pruebas.md` (CA-04) vía propagación.
 
 ## Dependencias
 - Depende de: 001
