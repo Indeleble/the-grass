@@ -21,7 +21,7 @@ public sealed class NeedsWear(
     public Ratio Worn(int needId, Ratio level, SettlerId settler, bool asleep)
     {
         var need = needs.Needs[needId];
-        if (need.Kind != NeedKind.Level || IsRecoveredBySleeping(need) && asleep)
+        if (need.Kind != NeedKind.Level || (IsRecoveredBySleeping(need) && asleep))
         {
             return level;
         }
