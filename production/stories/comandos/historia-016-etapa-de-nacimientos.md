@@ -1,7 +1,7 @@
 # Historia 016: Etapa de nacimientos
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final**: `dotnet test TheGrass.sln` 2026-12-09: Simulation.Tests 4016 y Presentation.Tests 605, 0 fallos; `dotnet format --verify-no-changes` limpio. Soak: desviación anotada (no existe SimCli).
 
 ## Revisión de código
-Fecha: 2026-12-09 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: CommandOrigin.cs, CommandTypeRegistry.cs, GiveBirthCommand.cs y sus tests
+Fecha: 2026-12-09 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión que implementó, sin contexto limpio) · Archivos: CommandOrigin.cs, CommandTypeRegistry.cs, GiveBirthCommand.cs y sus tests
 1. La lista fija de la etapa `Terrain` que cita el ADR no tiene test ni comprobación en el registro (solo existe la de `Births`) — Consecuencia: un tipo de mod podría declarar `Terrain` sin que nada falle — Propuesta: deuda (disparador: primera historia que declare un tipo `Terrain`)
 2. El id `lifecycle.give_birth` está como constante en `CommandTypeRegistry` y como literal en `GiveBirthCommand` — Consecuencia: ninguna mientras el test de lista los cruce (lo hace) — Propuesta: descartar
 
