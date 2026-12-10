@@ -29,4 +29,8 @@ public sealed record InitialTerrain
 
     /// <summary>The bits of <see cref="CellOccupancy"/>.</summary>
     public required ReadOnlyMemory<byte> Occupancy { get; init; }
+
+    /// <summary>The strata the map starts with over the original material, such as the rock of the outcrops.
+    /// Cells come in any order; the rows of one cell, from bottom to top.</summary>
+    public IReadOnlyList<FillStratumRow> FillStrata { get; init; } = [];
 }

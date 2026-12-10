@@ -1,11 +1,11 @@
 # Historia 004: Columna de estratos
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-004-columna-de-estratos
+> **Rama**: sesion/cadena-rejilla-2
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -24,11 +24,11 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] GIVEN una celda con referencia 100 000 u, techo del fondo 97 000 u y superficie 98 000 u sin pila WHEN se lee la columna THEN la capa restante es 1000 u y el techo del fondo 97 000 u.
-- [ ] GIVEN esa celda con superficie 103 000 u y un estrato X de 5000 u en la pila WHEN se lee THEN de arriba abajo hay X 5000, capa 1000 y fondo: rellenar no resucita lo excavado.
-- [ ] GIVEN estratos iniciales de afloramiento (roca apoyada en su base) WHEN se lee THEN aparecen en la pila de sus celdas y la capa bajo ellos es 0 si el techo del fondo es igual a la referencia.
-- [ ] GIVEN las mismas filas dadas de alta en otro orden WHEN se recorren THEN salen en el mismo orden (celda, de abajo arriba).
-- [ ] Rendimiento: sin impacto esperado — búsqueda binaria por celda y 16 por trozo.
+- [x] GIVEN una celda con referencia 100 000 u, techo del fondo 97 000 u y superficie 98 000 u sin pila WHEN se lee la columna THEN la capa restante es 1000 u y el techo del fondo 97 000 u. — `Column_WithoutFills_ShowsWhatIsLeftOfTheOriginalMaterial`
+- [x] GIVEN esa celda con superficie 103 000 u y un estrato X de 5000 u en la pila WHEN se lee THEN de arriba abajo hay X 5000, capa 1000 y fondo: rellenar no resucita lo excavado. — `Column_WithAFillOverADugCell_DoesNotBringBackWhatWasDug`, `Column_ListsTheFillsFromTopToBottom`
+- [x] GIVEN estratos iniciales de afloramiento (roca apoyada en su base) WHEN se lee THEN aparecen en la pila de sus celdas y la capa bajo ellos es 0 si el techo del fondo es igual a la referencia. — `Column_OfAnOutcrop_HasItsRockInThePileAndNoTopLayerUnderIt`
+- [x] GIVEN las mismas filas dadas de alta en otro orden WHEN se recorren THEN salen en el mismo orden (celda, de abajo arriba). — `FillStrata_OfRowsGivenInAnyCellOrder_ComeByCellAndFromBottomToTop` (ver decisión 1)
+- [x] Rendimiento: sin impacto esperado — búsqueda binaria por celda y 16 por trozo. — por construcción (`FillStrata.Of`, `ChunkRows`); sin medición
 
 ## Notas de implementación
 - `T = superficie − Σ espesores de la pila`; capa restante `= max(0, min(T, referencia F3) − techo del fondo)`; techo actual del fondo `= min(T, techo del fondo)`. Todo en enteros.
@@ -41,12 +41,13 @@
 - Historia 005: excavar y rellenar.
 
 ## Archivos
-- src/Simulation/World/Terrain/FillStratumRow.cs
-- src/Simulation/World/Terrain/FillStrata.cs
-- src/Simulation/World/Terrain/StrataColumnView.cs
+- src/Simulation/World/Terrain/FillStrata.cs (nuevo; incluye `FillStratumRow`)
+- src/Simulation/World/Terrain/ChunkRows.cs (nuevo)
+- src/Simulation/World/Terrain/StrataColumnView.cs (nuevo)
 - src/Simulation/World/Terrain/TerrainGrid.cs
 - src/Simulation/World/Terrain/ITerrainReader.cs
-- tests/Simulation.Tests/World/Terrain/StrataColumnTests.cs
+- src/Simulation/World/Terrain/InitialTerrain.cs
+- tests/Simulation.Tests/World/Terrain/StrataColumnTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -54,7 +55,32 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~StrataColumnTests"` con esqueletos: `Con error: 25, Superado: 0, Total: 25`.
+- `Column_*`, `FillStrata_*`, `ChangingTheSourceRows_*`: `System.NotImplementedException` en `TerrainGrid.Column` y `TerrainGrid.FillStrata`.
+- `FillFromTop_OutsideThePile_IsRefused` y `FillStrata_BeyondTheMap_AreRefused`: `Assert.Throws() Failure: Exception type was not an exact match` (llega `NotImplementedException`).
+- `FillRowThatDoesNotFitTheTerrain_IsRefused` (4 casos): `Assert.Throws() Failure: No exception was thrown`.
 **Verde final** (lo rellena /dev-story):
+`dotnet test TheGrass.sln`: Simulation 4817/4817 y Presentation 605/605. `dotnet build` con 0 avisos y `dotnet format --verify-no-changes` limpio.
+
+## Desviaciones
+- Soak aplazado: no existe SimCli.
+- `FillStratumRow` va dentro de `FillStrata.cs` (no en un archivo propio) para que `ChunkRows.cs` quepa en los 6 archivos; se añade `InitialTerrain.cs`, que no estaba en la lista.
+- No se usa `ChildTable` de `Entities`: su padre 0 significa «ninguno» y la celda 0 existe.
+- El trozo es `TerrainChunk` (el de la historia 003), no el `ChunkIndex` que propone ADR-0008.
+
+## Decisiones propias
+1. `[PREGUNTA: aplicada la recomendada]` La fila no guarda posición: dentro de una celda, el orden de alta es de abajo arriba; «otro orden» del criterio 4 es el orden entre celdas.
+2. `[PREGUNTA: aplicada la recomendada]` Los estratos iniciales entran por `InitialTerrain.FillStrata`, opcional y vacío por defecto.
+3. `[PREGUNTA: aplicada la recomendada]` Se rechazan al construir las filas fuera del mapa, con espesor ≤ 0 o con un sustrato sin ID.
+4. `[PREGUNTA: aplicada la recomendada]` Los estratos iniciales iguales y contiguos no se fusionan; la fusión al apilar es de la historia 005.
+5. La lectura por trozo (`ITerrainReader.FillStrata`, `ChunkRows`) entra aquí: ADR-0008 la define y ninguna otra historia la recoge.
+6. La rejilla sigue sin guardar los IDs de sustrato (TD-328): la columna no los necesita.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión (misma sesión que implementó, sin revisor aparte) · Archivos: los de «Archivos»
+Build, formato y tests OK · ADR-0008 conforme · Arquitectura limpia · TDD: test (8900cdb7) antes que feat (e491de24), refactor aparte (2988cb59) · Cambios obligatorios: ninguno.
+1. `FillStrata.Push` inserta en su sitio: filas iniciales dadas con las celdas desordenadas cuestan tiempo cuadrático — Consecuencia: carga lenta si la generación entrega muchos afloramientos desordenados; en orden de celda es lineal — Propuesta: deuda (disparador: la historia de generación que escriba los afloramientos).
+2. Dos filas iniciales iguales y contiguas quedan sin fusionar, y la historia 005 fusiona al apilar — Consecuencia: dos caminos podrían dar el mismo terreno con filas y hash distintos — Propuesta: arreglar en la historia 005 (decidir si la fusión vive en `Push`).
 
 ## Dependencias
 - Depende de: historia 003
