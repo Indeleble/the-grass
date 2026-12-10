@@ -5,21 +5,21 @@ namespace TheGrass.Simulation.Publication;
 /// <summary>The only way to write into a publication. Values are copied, never referenced.</summary>
 public sealed class PublicationWriter
 {
-    private readonly StepPublication _target;
+    private readonly PublicationPool _pool;
 
-    internal PublicationWriter(StepPublication target) => _target = target;
+    internal PublicationWriter(PublicationPool pool) => _pool = pool;
 
     /// <summary>
-    /// Appends a copy of <paramref name="row"/> to the section of its type. Throws
+    /// Appends a copy of <paramref name="row"/> to the state rows of its type. Throws
     /// <see cref="InvalidOperationException"/> if the publication is sealed.
     /// </summary>
     public void Add<T>(in T row)
-        where T : unmanaged => _target.Add(in row);
+        where T : unmanaged => _pool.Writing.Add(in row);
 
     /// <summary>
     /// Appends something that happened in this step. Unlike a row, which is state and is replaced by the next step,
-    /// it is kept when steps are merged.
+    /// it is kept when steps are merged. Throws <see cref="InvalidOperationException"/> if the publication is sealed.
     /// </summary>
     public void AddEvent<T>(in T row)
-        where T : unmanaged => throw new NotImplementedException();
+        where T : unmanaged => _pool.Writing.AddEvent(in row);
 }

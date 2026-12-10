@@ -8,20 +8,16 @@ namespace TheGrass.Simulation.Publication;
 public sealed class PublisherRegistry : IStepPublisher
 {
     private readonly List<IStatePublisher> _publishers = [];
+    private readonly PublicationPool _pool = new();
     private readonly PublicationWriter _writer;
 
     public PublisherRegistry()
     {
-        _writer = new PublicationWriter(Latest);
+        _writer = new PublicationWriter(_pool);
     }
 
-    /// <summary>
-    /// The sealed publication of the last step. There is a single buffer, which the next step writes again.
-    /// </summary>
-    public StepPublication Latest { get; } = new();
-
     /// <summary>Where the main thread takes the publications from.</summary>
-    public ISimulationView View => throw new NotImplementedException();
+    public ISimulationView View => _pool;
 
     /// <summary>
     /// Throws <see cref="InvalidOperationException"/> if a publisher with the same id is already registered.
@@ -52,12 +48,12 @@ public sealed class PublisherRegistry : IStepPublisher
     public void Publish(in StepContext context)
     {
         var publish = new PublishContext(context);
-        Latest.Open(context.Step);
+        _pool.Open(context.Step);
         foreach (var publisher in _publishers)
         {
             publisher.Publish(in publish, _writer);
         }
 
-        Latest.Seal();
+        _pool.Submit();
     }
 }

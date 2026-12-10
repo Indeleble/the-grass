@@ -1,13 +1,97 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
 namespace TheGrass.Simulation.Publication;
 
-/// <summary>The fixed set of publication buffers shared by the simulation and the view.</summary>
+/// <summary>
+/// The fixed set of publication buffers shared by the simulation and the view (ADR-0010 D2). A buffer is free, being
+/// written, ready or held by the view. The simulation always owns the one it writes, so it never waits: with no free
+/// buffer to take next, it keeps its own and merges the following step into it.
+/// </summary>
+/// <remarks>
+/// <see cref="Open"/> and <see cref="Submit"/> belong to the simulation thread; the view side may run on another one.
+/// The lock only covers moving buffers between the collections.
+/// </remarks>
 internal sealed class PublicationPool : ISimulationView
 {
-    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication) =>
-        throw new NotImplementedException();
+    // Technical size, not balance: it covers the four steps the simulation may be ahead at top speed, the two the view
+    // holds to interpolate and the one being written (ADR-0010 D2).
+    private const int BufferCount = 8;
 
-    public void Release(StepPublication publication) => throw new NotImplementedException();
+    private readonly object _gate = new();
+    private readonly Queue<StepPublication> _ready = new(BufferCount);
+    private readonly Stack<StepPublication> _free = new(BufferCount);
+    private readonly HashSet<StepPublication> _held = new(BufferCount);
+
+    // True while the buffer being written holds steps the view cannot get yet.
+    private bool _merging;
+
+    public PublicationPool()
+    {
+        for (var i = 1; i < BufferCount; i++)
+        {
+            _free.Push(new StepPublication());
+        }
+    }
+
+    public StepPublication Writing { get; private set; } = new();
+
+    /// <summary>Opens the buffer being written for <paramref name="step"/>.</summary>
+    public void Open(long step)
+    {
+        if (_merging)
+        {
+            Writing.Merge(step);
+        }
+        else
+        {
+            Writing.Open(step);
+        }
+    }
+
+    /// <summary>Closes the step and hands the buffer over to the view, if there is another one to write next.</summary>
+    public void Submit()
+    {
+        lock (_gate)
+        {
+            Writing.Seal();
+            _merging = !_free.TryPop(out var next);
+            if (next is not null)
+            {
+                _ready.Enqueue(Writing);
+                Writing = next;
+            }
+        }
+    }
+
+    public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
+    {
+        lock (_gate)
+        {
+            if (!_ready.TryDequeue(out publication))
+            {
+                return false;
+            }
+
+            publication.AllowReading();
+            _held.Add(publication);
+            return true;
+        }
+    }
+
+    public void Release(StepPublication publication)
+    {
+        lock (_gate)
+        {
+            if (!_held.Remove(publication))
+            {
+                throw new InvalidOperationException(
+                    "The view does not hold this publication: it was already released or it comes from elsewhere.");
+            }
+
+            publication.ForbidReading();
+            _free.Push(publication);
+        }
+    }
 }
