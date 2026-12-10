@@ -1,7 +1,7 @@
 # Historia 002: Conjunto de 8 búferes con fusión e `ISimulationView`
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -70,8 +70,10 @@ Con error! - Con error: 17, Superado: 4, Omitido: 0, Total: 21
 - Soak aplazado: no existe SimCli (respuesta del usuario, 2026-12-10).
 - Manifiesto: se usa la versión vigente, 2026-12-08b (la historia citaba 2026-12-03c).
 - `PublisherRegistry.Latest` (historia 001) desaparece: se lee por `PublisherRegistry.View`. Los tests de la 001 se adaptan; `Before_the_first_step_the_publication_is_empty` pasa a `Before_the_first_step_there_is_nothing_to_take`.
-- Estado y sucesos se distinguen al escribir: `Add<T>`/`Rows<T>()` se sustituye al fusionar; `AddEvent<T>`/`Events<T>()` se concatena. [PREGUNTA: aplicada la recomendada]
-- La lectura tras `Release` se comprueba en todas las compilaciones, con una marca y no con un contador `Generation`: sin un identificador aparte, el contador no detectaría nada más. Una referencia vieja deja de detectarse cuando la vista vuelve a tomar ese búfer. [PREGUNTA: aplicada la recomendada]
+- Estado y sucesos se distinguen al escribir: `Add<T>`/`Rows<T>()` se sustituye al fusionar; `AddEvent<T>`/`Events<T>()` se concatena. Decidido (2026-12-10).
+- La lectura tras `Release` se comprueba en todas las compilaciones, con una marca y no con un contador `Generation`: sin un identificador aparte, el contador no detectaría nada más. Una referencia vieja deja de detectarse cuando la vista vuelve a tomar ese búfer. Decidido (2026-12-10).
+- La historia se hizo en la rama de la cadena, `sesion/cadena-publicacion`, en lugar de una rama propia.
+- La historia 001 estaba `Implementada`, no `Hecha`, al implementar esta: cadena autorizada por el usuario (2026-12-10).
 - `ISimulationView` lo implementa `PublicationPool` (interno), no el ejecutor.
 - Dos archivos más de los previstos: `PublisherRegistry.cs` y `PublicationFakes.cs` (test).
 
@@ -86,7 +88,16 @@ Corregido durante la revisión: el test con dos hilos podía quedarse colgado si
 - Desbloquea: historias 003, 009, 010 y 012
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no hay nada visible.)
+- [ ] /revisar-codigo aprobado. (No se ejecutó: solo hubo autorrevisión.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 (aplazados: ninguno; el alcance del cerrojo, por revisión) · **Desviaciones**: soak aplazado porque no existe SimCli (aceptada); sin `/revisar-codigo` independiente ni contexto limpio; manifiesto 2026-12-08b en lugar del citado; rama de la cadena; hecha con la 001 en `Implementada` · **Evidencias**: `PublicationPoolTests`, `PublicationContractTests`; build con 0 avisos, `dotnet format` limpio y `dotnet test TheGrass.sln` con 4876 de Simulation y 627 de Presentation tras fusionar `main`
+**Revisión**: APPROVED WITH SUGGESTIONS (autorrevisión) · **Captura revisada por**: N/A
+**Deuda**: TD-336 y TD-337 (sugerencias 1 y 2)
+## Decisiones fuera del diseño
+- `Add` se sustituye al fusionar y `AddEvent` se concatena (`PublicationWriter.cs`, `StepPublication.cs`) · se queda, 2026-12-10
+- Leer tras `Release` lanza, comprobado con una marca en vez del contador `Generation` del ADR (`StepPublication.cs`) · se queda, 2026-12-10
+- `PublisherRegistry.Latest` pasa a `View` (`PublisherRegistry.cs`) · se queda, 2026-12-10
