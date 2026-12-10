@@ -1,0 +1,8 @@
+// Water core (docs/20-arquitectura/agua-nucleo.md). The terrain grid reads the chunk side too (ADR-0008 D5).
+{
+  "$schema": "core.schema.json",
+  "schema_version": 1,
+
+  // Side of the square chunk, in cells, shared by the water and every layer of the terrain.
+  "chunk_side_cells": 16,
+}

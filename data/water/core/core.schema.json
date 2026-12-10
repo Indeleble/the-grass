@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "water",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["chunk_side_cells"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "chunk_side_cells": {
+      "description": "Side of the square chunk, in cells. Only 16 is supported: the water solver and the saved games are built on it.",
+      "type": "integer",
+      "const": 16,
+      "x-class": "natural"
+    }
+  }
+}

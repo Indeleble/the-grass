@@ -1,0 +1,32 @@
+using System;
+using System.Collections.Generic;
+
+namespace TheGrass.Simulation.World.Terrain;
+
+/// <summary>
+/// The terrain as map generation hands it to the grid: one value per cell, by rows (ADR-0008 D1 and D3).
+/// The grid copies every array.
+/// </summary>
+public sealed record InitialTerrain
+{
+    public required GridShape Shape { get; init; }
+
+    /// <summary>The text IDs the substrate layers point into.</summary>
+    public required IReadOnlyList<string> SubstrateIds { get; init; }
+
+    /// <summary>In units of <see cref="Elevation"/>.</summary>
+    public required ReadOnlyMemory<int> Surface { get; init; }
+
+    /// <summary>The fixed reference of F3: derived by generation, so it is never saved.</summary>
+    public required ReadOnlyMemory<int> ReferenceSurface { get; init; }
+
+    public required ReadOnlyMemory<byte> TopLayerSubstrate { get; init; }
+
+    public required ReadOnlyMemory<byte> BottomSubstrate { get; init; }
+
+    /// <summary>The top of the bottom layer, in units of <see cref="Elevation"/>.</summary>
+    public required ReadOnlyMemory<int> BottomTop { get; init; }
+
+    /// <summary>The bits of <see cref="CellOccupancy"/>.</summary>
+    public required ReadOnlyMemory<byte> Occupancy { get; init; }
+}
