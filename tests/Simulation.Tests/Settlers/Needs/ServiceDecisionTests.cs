@@ -287,6 +287,44 @@ public sealed class ServiceDecisionTests
         Assert.Empty(world.Supply.Consumed);
     }
 
+    // The night fire counts as pending level (rules 15 and 28.3, TD-290).
+    [Theory]
+    [InlineData(20, "0", false)]
+    [InlineData(20, "33.6", true)]
+    [InlineData(17, "33.6", false)]
+    public void Run_WarmthFullWithANightPending_GoesToTheFireOnlyInASlotThatCoversWarmth(
+        int hour, string pending, bool goes)
+    {
+        var world = new World();
+
+        var activity = world.Decision.Run(Settler, At(hour), NightOf(pending), Levels());
+
+        Assert.Equal(goes ? Destination.Source(Warmth) : Destination.Home, activity.Destination);
+    }
+
+    [Fact]
+    public void Run_ArrivingForTheNightFire_BurnsWhatThePendingCosts()
+    {
+        var world = new World();
+        world.Decision.Run(Settler, At(20), NightOf("33.6"), Levels());
+        world.Arrive(Destination.Source(Warmth));
+
+        world.Decision.Run(Settler, At(20, 1), NightOf("33.6"), Levels());
+
+        // 33.6 points of firewood at 6000 per m³.
+        Assert.Equal(Number("0.0056"), Assert.Single(world.Fuel.Burns).Fuel);
+    }
+
+    private static SettlerDay NightOf(string pending) => new(
+        Colony,
+        HasPost: false,
+        Night: new NightWarmth(new NightFire(Needs, Warmth, Colony, new SameCold()), Number(pending)));
+
+    private sealed class SameCold : IHomeColdSource
+    {
+        public Ratio HomeMinimumCelsiusOf(SettlerId settler) => Number("3");
+    }
+
     [Fact]
     public void Run_ASettlerStillWalking_DoesNotConsumeNorRepeatTheOrder()
     {

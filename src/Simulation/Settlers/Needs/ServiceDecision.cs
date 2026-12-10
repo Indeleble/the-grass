@@ -23,11 +23,18 @@ public interface IReachableSources
 public sealed record ServiceDecisionPorts(
     NeedService Service, FuelBurning Fuel, ISettlerMovement Movement, IReachableSources Sources);
 
+/// <summary>The night fire of a settler (necesidades, rule 15).</summary>
+/// <param name="Fire">Built on the schedule of the settler, whose slots decide when warmth is served.</param>
+/// <param name="Pending">The points still to pay, as stored since the start of the slot.</param>
+public readonly record struct NightWarmth(NightFire Fire, Ratio Pending);
+
 /// <summary>What other systems say of the day of a settler.</summary>
 /// <param name="Schedule">The default schedule, or the one derived from the workday of its post.</param>
 /// <param name="HasPost">Whether it has a post.</param>
 /// <param name="PostIsIdle">A generic in leisure: it keeps the post but there is nothing to do there.</param>
-public readonly record struct SettlerDay(DaySchedule Schedule, bool HasPost, bool PostIsIdle = false);
+/// <param name="Night">Absent when no night fire is owed.</param>
+public readonly record struct SettlerDay(
+    DaySchedule Schedule, bool HasPost, bool PostIsIdle = false, NightWarmth? Night = null);
 
 /// <summary>
 /// Which need a settler attends to and where its activity takes it, decided every step with the levels at
