@@ -1,7 +1,7 @@
 # Historia 009: Pasos diarios y diferidos
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,10 +24,10 @@
 - Límite: cierre del día ≤ 50 ms de simulación.
 
 ## Criterios de aceptación
-- [ ] CA-23d (a, f, g) y CA-07: los pasos diarios corren en su orden en el paso que cierra el día y leen los días naturales hasta las 24:00; una tasa de 7 mm por día natural suma 639,1875 mm por estación con 15, 10 y 90 días.
-- [ ] CA-46b: el primer anuncio trae 4,565625 días naturales y los demás 6,0875; el año 1 suma 363,728125.
-- [ ] CA-61: un diario diferido del día d corre en la fase 3 del paso R del día d + 1 con la foto del último paso de d (doble de agua) y la fecha de d; uno no diferido corre en el paso que cierra.
-- [ ] CA-B009-1: el diferido pendiente aparece en `WriteState`; R ≤ 0 o ≥ pasos del día → `ArgumentOutOfRangeException`.
+- [x] CA-23d (a, f, g) y CA-07: los pasos diarios corren en su orden en el paso que cierra el día y leen los días naturales hasta las 24:00; una tasa de 7 mm por día natural suma 639,1875 mm por estación con 15, 10 y 90 días. — `Run_ClosingStep_RunsTheDailyStepsInOrderAndEachReadsThePrevious`, `Run_FirstCloseOfAGameFromSix_DailyStepsReadTheNaturalDaysUpToMidnight`, `Run_SlowRateOverASeason_AddsUpToTheSameForAnySeasonLength`
+- [x] CA-46b: el primer anuncio trae 4,565625 días naturales y los demás 6,0875; el año 1 suma 363,728125. — `Run_FirstYearFromSix_AnnouncesTheNaturalDaysOfEachClosedDay`
+- [x] CA-61: un diario diferido del día d corre en la fase 3 del paso R del día d + 1 con la foto del último paso de d (doble de agua) y la fecha de d; uno no diferido corre en el paso que cierra. — `Run_DeferredDailyStep_RunsRStepsAfterTheCloseAndThePlainOneInTheClose`, `Run_DeferredDailyStep_ReadsThePhotographAndTheDateOfTheClosedDay`, `Run_DeferredStepAfterTheFirstShortDay_ReadsTheDaysThatCloseAdded`, `Run_DeferredStep_AnnouncesNothingToTheOtherPhases`, `Run_DeferredStepAfterTheLastDayOfAYear_ReadsTheSeasonAndYearChangesFromTheState`
+- [x] CA-B009-1: el diferido pendiente aparece en `WriteState`; R ≤ 0 o ≥ pasos del día → `ArgumentOutOfRangeException`. — `WriteState_AfterTheCloseAndBeforeTheDeferredStep_HoldsThePendingDay`, `WriteState_TwoRunsOfTheSameGame_GiveTheSameHash`, `DeferredDayState_DelayOutsideTheDay_Throws`
 
 ## Notas de implementación
 - De la 026 (2026-12-05): TD-083 a TD-087 se resuelven allí, así que las notas de TD-086, TD-087, TD-047 y TD-049 de abajo quedan atendidas (las dos últimas, en la 027). Las cadencias por fase y la regla de aristas están en la nota de ADR-0002 del 2026-12-05. La lista dorada de `ProcessScheduleTests` declara `avisos.inundaciones` y `avisos.reinicio_estacion` como `DayClose`, y ADR-0002 los hace diferidos: al corregirlo, `avisos.inundaciones` necesita un proceso diferido de hidrología con otro identificador; `caminos.reinicio_estacion` también tendrá que ser diferido.
@@ -43,7 +43,9 @@
 - src/Simulation/Loop/DailyScheduler.cs
 - src/Simulation/Loop/DeferredDayState.cs
 - src/Simulation/Loop/SimulationStep.cs
+- src/Simulation/Loop/StepContext.cs (solo documentación)
 - tests/Simulation.Tests/Loop/DailyStepTests.cs
+- tests/Simulation.Tests/Loop/SimulationStepTests.cs (el diferido sin estado pasa de `NotSupportedException` a `ArgumentException`)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -56,6 +58,36 @@ N/A — implementar contra los criterios de aceptación
 - `SimulationStepTests.Constructor_DeferredDayCloseProcessWithoutItsState_ThrowsNamingIt`: `Expected: typeof(System.ArgumentException) / Actual: typeof(System.NotSupportedException)`.
 - Los tests de CA-23d (a, f, g), CA-07 y CA-46b pasan ya en rojo: ese comportamiento lo entregaron las historias 006 y 007; quedan como tests de aceptación.
 **Verde final** (lo rellena /dev-story):
+`dotnet test TheGrass.sln` → 4344 (Simulation) y 605 (Presentation) superados, 0 con error; `dotnet build` sin advertencias; `dotnet format --verify-no-changes` limpio.
+
+**Desviaciones**: /soak-test aplazado (no existe SimCli). Se trabaja con el manifiesto vigente, no con el 2026-12-03c de la cabecera. La lista dorada de `ProcessScheduleTests` sigue declarando `alerts.floods` como `DayClose` cuando ADR-0002 la hace diferida (nota de arriba): no se toca, porque corregirla exige dar nombre a un proceso diferido de hidrología y no lo pide ningún criterio.
+
+**Decisiones propias**:
+- El punto de registro de los pasos diarios es el que ya había: la lista de procesos de `SimulationStep`, con fase `Daily` y sus aristas `After`/`Before`. No se cablea ningún proceso concreto.
+- R entra con `DeferredDayState(time, delaySteps)`, que el llamante pasa a `SimulationStep` (quinto parámetro opcional) y registra en el hash. Un proceso diferido sin ese estado falla al construir.
+- Id del estado en el hash: `loop.deferred_day`. Guarda el paso en que se suelta y el anuncio entero; R no se escribe (es de `data/`).
+- El anuncio del paso diferido solo lo leen los procesos diferidos: los suscriptores y las demás fases no reciben el cierre dos veces.
+
+**Deuda del disparador de esta historia** (ninguna queda resuelta; no hay todavía raíz de composición):
+
+| TD | Estado tras la 009 |
+|---|---|
+| TD-232 | Lista para cablear: un proceso `Daily` recibe en `context.CompletedSteps` los pasos terminados. Faltan `ISettlerAgeSource` real, `SetWorkdayCommand` y `DayScheduleBook.StartNewDay()`. |
+| TD-266 | Lista para cablear (proceso diario de ciclo de vida, tras las muertes). |
+| TD-269 | Lista para cablear, tras parejas. |
+| TD-273 | Lista para cablear, tras concepción; faltan registrar `GiveBirthCommand` y su handler. |
+| TD-285 | Lista para cablear, pero va en el proceso de necesidades de la fase 2 (`PerStep`), no en el diario. |
+| TD-287 | No lista: antes hay que cambiar `DieHandler` para admitir varios suscriptores (fuera de las rutas de esta sesión). |
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la sesión que implementó, sin contexto limpio) · Archivos: `DailyScheduler.cs`, `DeferredDayState.cs`, `SimulationStep.cs`, `StepContext.cs`, `DailyStepTests.cs`
+
+Build, format y tests: OK. ADR-0002 D5: conforme. Arquitectura: sin Godot, sin azar, sin iteración no ordenada, sin números de diseño. TDD: test (`f661f0d9`) antes que implementación (`a18f00b2`). Godot: N/A. Cambios obligatorios: ninguno.
+
+1. El constructor de `SimulationStep` tiene cinco parámetros (umbral 4), para que un diferido sin estado falle al construir. — Consecuencia: ninguna. — Propuesta: descartar.
+2. Nada comprueba que el `DeferredDayState` se haya creado con el mismo `WorldTimeParameters` que el paso, ni que se registre en el `StateHasher`. — Consecuencia: la raíz de composición podría dejar el diferido fuera del hash. — Propuesta: deuda (disparador: la historia que escriba la raíz de composición).
+3. Si se reanuda con `StepCount` entre un cierre y su diferido sin importar el pendiente, ese diferido no corre. — Consecuencia: una partida cargada perdería un paso de hidrología. — Propuesta: deuda (disparador: guardado-y-carga; ya está en «Fuera de alcance»).
+4. La lista dorada declara `alerts.floods` como `DayClose` y ADR-0002 la hace diferida. — Consecuencia: la lista dorada no describe el orden real. — Propuesta: deuda (disparador: primera historia de hidrología o de avisos que escriba su proceso diario).
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md; historia-007-anuncios-y-fase-del-reloj.md
