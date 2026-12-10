@@ -1,7 +1,7 @@
 # Historia 011: Hash del mundo y ejecutor en línea
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-B011-1: GIVEN un mundo de sistemas falsos WHEN se avanzan dos días en línea THEN hay un hash tras la fase 6 de cada paso que termina a las 12:00 y a las 24:00, y a petición en cualquier paso.
-- [ ] CA-B011-2: el hash del mundo incluye el contador de pasos, la cola y secuencias, el diferido pendiente y `DetMath.Version`; cambiar cualquiera lo cambia.
-- [ ] CA-B011-3 (CA-15): dos ejecuciones con las mismas órdenes registradas dan hashes idénticos hasta k + 1.000.
-- [ ] Rendimiento: coste del hash anotado; no corre fuera de los puntos fijados.
+- [x] CA-B011-1: GIVEN un mundo de sistemas falsos WHEN se avanzan dos días en línea THEN hay un hash tras la fase 6 de cada paso que termina a las 12:00 y a las 24:00, y a petición en cualquier paso. — `Authorize_TwoDays_HashesTheStepsThatEndAtNoonAndAtMidnight`, `Authorize_UpToNoon_HashesTheStateThatPhaseSixLeft`, `HashState_BetweenAnyTwoSteps_FollowsTheState`
+- [x] CA-B011-2: el hash del mundo incluye el contador de pasos, la cola y secuencias, el diferido pendiente y `DetMath.Version`; cambiar cualquiera lo cambia. — `ComputeHash_OfAWorld_NamesEveryPartOfItsState`, `…_ClockPart_…`, `…_WithAnotherStepCounter_…`, `…_WithACommandPending_…`, `…_AfterACommandOfAnEmitterHasApplied_…`, `…_WithADeferredDayPending_…`
+- [x] CA-B011-3 (CA-15): dos ejecuciones con las mismas órdenes registradas dan hashes idénticos hasta k + 1.000. — `Authorize_ReplayingTheOrderLog_GivesTheSameHashesUpToAThousandStepsLater`
+- [x] Rendimiento: coste del hash anotado; no corre fuera de los puntos fijados. — `Authorize_TwoDays_WritesTheStateOnlyOnTheHashPoints`; coste en «Verde final»
 
 ## Notas de implementación
 - `ISimulationRunner` según las firmas de ADR-0002; el ejecutor en línea ejecuta los pasos autorizados al llamar.
@@ -40,6 +40,7 @@
 - src/Simulation/Loop/ISimulationRunner.cs
 - src/Simulation/Loop/InlineSimulationRunner.cs
 - src/Simulation/Loop/SimulationWorld.cs
+- src/Simulation/Loop/SimulationStep.cs (expone al mundo la cola, el diferido y la fecha de un paso)
 - tests/Simulation.Tests/Loop/InlineRunnerHashTests.cs
 
 ## Casos de prueba
@@ -48,7 +49,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde; /soak-test cuando exista SimCli.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter InlineRunnerHashTests` con los esqueletos: `Con error: 12, Superado: 0, Total: 12`. Todos por `System.NotImplementedException` (en `InlineSimulationRunner.Authorize` o `SimulationWorld.ComputeHash`).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`: Simulation 4747 y Presentation 605 en verde, 0 fallan (las pruebas de rendimiento marcadas como omitidas siguen omitidas); build sin warnings; `dotnet format --verify-no-changes` limpio.
+**Coste del hash** (medición temporal en Release, no versionada, en el equipo de desarrollo): 0,30 ms por MiB de estado escrito con `Write(long)` (media de 100 hashes). El coste real depende de los bytes de cada sistema, aún sin mundo completo que medir.
+
+## Desviaciones
+- Soak aplazado: no existe SimCli (historia 012).
+- Versión del manifiesto: la historia citaba 2026-12-03c; se aplica la vigente, 2026-12-08b.
+- Rama `sesion/cadena-hash` (cadena 010 → 011) en lugar de la propia de la historia.
+- `StepResult` lleva además `StateHash? Hash` respecto a las firmas provisionales de ADR-0002.
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada]` El hash de un punto fijo va en `StepResult.Hash` (total y por sistema), para que SimCli no lo recalcule.
+- `[PREGUNTA: aplicada la recomendada]` `StepResult.HasNewCriticalAlert` es siempre `false` y el ejecutor no se detiene por avisos hasta que exista el sistema de avisos.
+- `[PREGUNTA: aplicada la recomendada]` Id nuevo en el hash: `loop.clock` (contador de pasos y `DetMath.Version`); la cola entra como `commands` y el diferido como `loop.deferred_day`.
+- `SimulationWorld` añade por sí mismo contador, cola y diferido; quien lo compone solo pasa los sistemas y mods.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md; historia-009-pasos-diarios-y-diferidos.md; historia-010-particiones-fijas.md; production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; production/stories/numeros-exactos/historia-007-detmath-exp-log.md
@@ -58,4 +72,10 @@ N/A — implementar contra los criterios de aceptación
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `ISimulationRunner.cs`, `InlineSimulationRunner.cs`, `SimulationWorld.cs`, `SimulationStep.cs`, `InlineRunnerHashTests.cs` (autorrevisión de la sesión que implementó, sin contexto limpio)
+1. La parada tras un paso con aviso crítico nuevo (ADR-0002 D8) no está: `HasNewCriticalAlert` es siempre `false` — Consecuencia: el juego no podría pausar solo — Propuesta: deuda (disparador: historia de `alerts.resolve`).
+2. `SimulationWorld` se fía de que quien lo compone pase todos los sistemas y mods; uno olvidado queda fuera del hash sin error — Consecuencia: una divergencia suya no se vería en el soak — Propuesta: deuda (disparador: historia 012, que compone el primer mundo real).
+3. La semilla y `world_step_s` influyen en el futuro y no están en la lista de ADR-0002 D11 ni en el hash — Consecuencia: dos partidas que solo difieran en eso coinciden en el hash hasta que algún estado cambie — Propuesta: deuda (disparador: historia 012).
