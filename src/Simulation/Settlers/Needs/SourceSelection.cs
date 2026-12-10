@@ -16,7 +16,7 @@ public sealed record ServiceAmounts(NeedService Service, FuelBurning Fuel, FlowS
 /// </summary>
 public sealed class SourceSelection(
     NeedsDefinition needs, ServiceAmounts amounts, INeedSources sources, INeedReservations stock)
-    : IReachableSources, IDrinkers, IHashableState, IDeathEvents
+    : IReachableSources, IDrinkers, IHashableState, IDeathEvents, INeedShortfalls
 {
     private const long NoBuilding = -1;
 
@@ -54,6 +54,8 @@ public sealed class SourceSelection(
 
         return false;
     }
+
+    public bool LacksSource(SettlerId settler, int needId) => throw new NotImplementedException();
 
     public bool Claim(in SourceClaim claim)
     {

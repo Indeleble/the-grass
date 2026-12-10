@@ -1,13 +1,13 @@
 # Historia 013: Avisos de carencia y textos
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/necesidades-013-avisos-de-carencia-y-textos
+> **Rama**: sesion/cadena-necesidades
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), reglas 20 y 24, casos 1 y 2, D10
@@ -48,7 +48,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde (arnés con avisos), más `/soak-test` si cambia la simulación (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NeedAlert|FullyQualifiedName~LacksSource"`, con esqueletos que lanzan `NotImplementedException`, sin tipos de aviso en `data/` y sin textos:
+```
+Con error: 40, Superado: 8, Total: 48
+26 System.NotImplementedException : The method or operation is not implemented.   (NeedAlerts, LacksSource)
+11 Assert.Single() Failure: The collection did not contain any matching items     (claves de texto ausentes)
+ 2 Assert.NotEmpty() Failure: Collection was empty                                (CA-39, sin textos)
+ 1 Expected: NeedAlertType { TextId = settler_shortage, Severity = Critical }
+   Actual:   NeedAlertType { TextId = , Severity = Informative }
+```
+Los 8 que pasan son los casos de `Ca39_APrediction_IsRecognised`, que prueban el detector del propio test.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

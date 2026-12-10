@@ -89,6 +89,23 @@ public sealed record FuelRules(
     }
 }
 
+/// <summary>Whether an alert pauses the game or only informs.</summary>
+public enum NeedAlertSeverity
+{
+    Informative,
+    Critical,
+}
+
+public sealed record NeedAlertType(string TextId, NeedAlertSeverity Severity);
+
+/// <summary>The alert types this system publishes (necesidades, rule 24).</summary>
+public sealed record NeedAlertTypes(NeedAlertType Shortage, NeedAlertType OutOfStock)
+{
+    /// <summary>For a definition built without alert types.</summary>
+    public static NeedAlertTypes None { get; } = new(
+        new NeedAlertType(string.Empty, default), new NeedAlertType(string.Empty, default));
+}
+
 /// <summary>The needs and the parameters of the schedule that are not slots, typed from <c>needs.jsonc</c>.</summary>
 /// <remarks>It is only obtained from the content loader, which validates it. The needs keep their order of declaration.</remarks>
 public sealed record NeedsDefinition(
@@ -106,6 +123,8 @@ public sealed record NeedsDefinition(
     Ratio ShelterlessRestFactor = default) : IContentRecord
 {
     public FuelRules Burning { get; init; } = FuelRules.None;
+
+    public NeedAlertTypes AlertTypes { get; init; } = NeedAlertTypes.None;
 
     public void WriteCanonical(ContentHashWriter writer)
     {
