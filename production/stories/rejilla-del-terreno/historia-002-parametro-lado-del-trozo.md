@@ -1,7 +1,7 @@
 # Historia 002: Parámetro del lado del trozo
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -24,10 +24,10 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] GIVEN `data/water/core/core.jsonc` con `chunk_side_cells` = 16 WHEN se carga el contenido THEN el parámetro tipado vale 16 y el archivo cumple su esquema.
-- [ ] GIVEN `chunk_side_cells` distinto de 16, ausente o no entero WHEN se carga THEN la carga falla con un error que nombra el archivo y el campo.
-- [ ] El parámetro entra en la forma canónica del hash de datos.
-- [ ] Rendimiento: sin impacto esperado — se lee una vez.
+- [x] GIVEN `data/water/core/core.jsonc` con `chunk_side_cells` = 16 WHEN se carga el contenido THEN el parámetro tipado vale 16 y el archivo cumple su esquema. — `BaseData_ChunkSide_IsSixteenCells`, `Load_ChunkSideOfSixteen_IsAccepted`, `DataFolderTests`
+- [x] GIVEN `chunk_side_cells` distinto de 16, ausente o no entero WHEN se carga THEN la carga falla con un error que nombra el archivo y el campo. — `Load_ChunkSideOtherThanSixteen_IsRejectedByName`, `Load_WithoutChunkSide_IsRejectedByName`
+- [x] El parámetro entra en la forma canónica del hash de datos. — `ContentHash_AnotherChunkSide_Differs`
+- [x] Rendimiento: sin impacto esperado — se lee una vez. — sin medición
 
 ## Notas de implementación
 - **Decisión del usuario (2026-12-10):** el lado del trozo es un parámetro de `data/`, no una constante; la carga valida que valga 16.
@@ -42,6 +42,8 @@
 - data/water/core/core.schema.json
 - src/Content/WaterCoreBinding.cs
 - tests/Simulation.Tests/Content/WaterCoreDataTests.cs
+- tests/Simulation.Tests/Content/DataFolderTests.cs (lista de parámetros del juego base)
+- tests/Simulation.Tests/Time/WorldTimeDataTests.cs (lista de parámetros)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -53,6 +55,20 @@ N/A — implementar contra los criterios de aceptación.
 - `WaterCoreDataTests.Load_*`, `BaseData_ChunkSide_IsSixteenCells`, `ContentHash_AnotherChunkSide_Differs`, `DataFolder_LoadedWithItsBindings_HasNoErrors`, `WorldTimeDataTests.Binding_Names_AreTheEnglishOnes`: `System.NotImplementedException`.
 - `WaterCoreDataTests.Binding_Names_AreTheEnglishOnes`: `Assert.Equal() Failure: Strings differ`.
 **Verde final** (lo rellena /dev-story):
+`dotnet test TheGrass.sln`: 4757 (Simulation) + 605 (Presentation) pasan, 0 fallan. `dotnet build` sin avisos; `dotnet format --verify-no-changes` limpio.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] Nombre de los parámetros en el `ContentSet`: `water_core`; dueño en el esquema (`x-owner`): `water`.
+- [PREGUNTA: aplicada la recomendada] El valor 16 se fija con `const` en `core.schema.json`, no en C#.
+- [PREGUNTA: aplicada la recomendada] `16.0` se acepta como 16, igual que en los demás enteros de `data/`.
+
+## Desviaciones
+- /soak-test aplazado: no existe SimCli. El hash de datos cambia al entrar el archivo nuevo.
+- /story-readiness no se ejecutó antes de implementar.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED · Autorrevisión en la sesión que implementó, sin subagentes ni contexto limpio.
+Archivos: `WaterCoreBinding.cs`, `core.jsonc`, `core.schema.json`, `WaterCoreDataTests.cs`. ADR-0007, 0008 D5/D12 y 0026: cumple. Sin cambios obligatorios ni sugerencias.
 
 ## Dependencias
 - Depende de: Ninguna
