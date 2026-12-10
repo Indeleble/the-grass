@@ -1,7 +1,7 @@
 # Historia 008: Decisión de servicio por franja y urgencia
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -57,13 +57,14 @@ N/A — implementar contra los criterios de aceptación
 - Soak aplazado: no existe SimCli.
 - El test `Run_ArrivingForWarmth_AsksForFuelOnceAndNotForAnAmount` se añadió durante la fase verde, en el mismo commit que la implementación (su fallo previo: `ArgumentException` «Need 'warmth' is not served by an amount»).
 - El destino es lógico (hogar, puesto, fuente de la necesidad N), no el nodo y la entidad de ADR-0014 D10: los resuelven la historia 009 y la épica de transporte.
+- CA-53: el test comprueba que no se levanta ni bebe, pero no la bajada de agua de 0,666667 (es desgaste, no decisión).
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada — el calor no se sirve con `NeedService` (no tiene puntos por unidad: dependen del combustible); al llegar se avisa al puerto `IFuelService`, que implementa la historia 007 o su integración.]
-- [PREGUNTA: aplicada la recomendada — el desempate entre varias necesidades es por nivel y luego por orden de declaración (regla 28.2), no por `NeedStates.Lowest` (que ordena primero por estado).]
-- [PREGUNTA: aplicada la recomendada — con descanso agotado se vuelve a casa a dormir; el umbral para despertar (`umbral_carencia`, regla 18) es de la historia 011: hoy se despierta en cuanto el descanso deja de ser 0.]
-- [PREGUNTA: aplicada la recomendada — la urgencia en trabajo vale también para colonos sin puesto y genéricos en ocio.]
-- [PREGUNTA: aplicada la recomendada — la duración del servicio se redondea hacia arriba a pasos enteros.]
+- Decidido (2026-12-10): el calor no se sirve con `NeedService` (no tiene puntos por unidad: dependen del combustible); al llegar se avisa al puerto `IFuelService`, que implementa la historia 007 o su integración.
+- Decidido (2026-12-10): entre varias necesidades gana el nivel más bajo y después el orden de declaración (regla 28.2), no `NeedStates.Lowest` (que ordena primero por estado).
+- Decidido (2026-12-10): con descanso agotado el colono duerme en casa y hoy se despierta en cuanto el descanso deja de ser 0; el umbral para despertar (`umbral_carencia`, regla 18) queda para la historia 011.
+- Decidido (2026-12-10): la urgencia durante el trabajo vale también para colonos sin puesto y genéricos en ocio.
+- Decidido (2026-12-10): la duración del servicio se redondea hacia arriba a pasos enteros.
 
 ## Dependencias
 - Depende de: 002, 004, 005, 006
@@ -73,12 +74,21 @@ N/A — implementar contra los criterios de aceptación
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica.)
-- [x] /revisar-codigo aprobado (autorrevisión, con sugerencias).
+- [x] Revisión de código aprobada (autorrevisión en línea, con sugerencias; el skill `/revisar-codigo` no se ejecutó).
 
 ## Revisión de código
-Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión, sin contexto limpio) · Archivos: ServiceDecision.cs, SettlerActivity.cs, ISettlerMovement.cs
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión en línea de la misma sesión que implementó, sin contexto limpio y sin pasar el skill `/revisar-codigo`; aceptada por el usuario el 2026-12-10) · Archivos: ServiceDecision.cs, SettlerActivity.cs, ISettlerMovement.cs
 Build, format y tests OK · ADR-0002 y ADR-0014: conforme, con desviación menor (destino lógico) · Arquitectura: CLEAN · TDD: OK, salvo el test del calor (ver Desviaciones) · Godot: N/A.
 1. El agua se pide otra vez a los 6 pasos si hidrología aún no ha respondido (saldo diferido, regla 13). — Consecuencia: extracciones repetidas y más agua de la debida cuando exista hidrología. — Propuesta: deuda (disparador: historia 009).
 2. El fuego de la noche (regla 15: servirse de calor con nivel > 90 y pendiente > 0) no entra en la elección. — Consecuencia: la velada no quema la leña de la noche. — Propuesta: deuda (disparador: integración de la historia 007).
 3. `SlotAt` repite `DaySchedule.SlotAt` porque este asigna un enumerador y no estaba reclamado. — Consecuencia: dos búsquedas de franja que mantener. — Propuesta: deuda (disparador: próxima historia que toque `DaySchedule.cs`: pasar allí el bucle por índice).
 4. Un horario cuyas listas `Covers` no salgan de la definición por defecto lanza `KeyNotFoundException`. — Consecuencia: ninguna hoy (`WorkdayDerivation` las conserva); afectaría a un horario creado de otra forma. — Propuesta: descartar.
+
+Al cerrar (2026-12-10): la 1 es TD-291 (con `IReachableSources` sin implementación), la 2 es TD-290, la 3 es TD-292 y la 4 se descarta. Se añade TD-289 (unificar `IFuelService` con `IFuelBurnSupply` de la historia 007).
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 (aplazados: ninguno; CA-53 sin la bajada de agua) · **Desviaciones**: soak aplazado (NOT ASSESSED, no existe SimCli); test del calor escrito en la fase verde, en el commit de la implementación; destino lógico; CA-53 parcial; revisión sin contexto limpio · **Evidencias**: `tests/Simulation.Tests/Settlers/Needs/ServiceDecisionTests.cs`
+**Revisión**: autorrevisión APPROVED WITH SUGGESTIONS (sin el skill `/revisar-codigo`) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las cinco de «Decisiones propias» (`ServiceDecision.cs`) · se quedan, 2026-12-10
