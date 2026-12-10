@@ -120,7 +120,7 @@ public class SubscriberPhaseTests
         var step = world.Build(
             CloseOfDayOne,
             Mod("a", (change, _, commands) => commands.Emit(new Note("a", change))),
-            System("roads", (change, _, commands) => commands.Emit(new Note("roads", change))));
+            GameSystem("roads", (change, _, commands) => commands.Emit(new Note("roads", change))));
 
         step.Run();
         Assert.Empty(world.Journal.Applied);
@@ -185,7 +185,7 @@ public class SubscriberPhaseTests
     {
         var world = new FakeWorld();
         var step = world.Build(
-            CloseOfDayOne, System("roads", (_, _, _) => throw new InvalidOperationException("broken")));
+            CloseOfDayOne, GameSystem("roads", (_, _, _) => throw new InvalidOperationException("broken")));
 
         Assert.Throws<InvalidOperationException>(step.Run);
         Assert.Empty(world.Errors.Reported);
@@ -212,7 +212,7 @@ public class SubscriberPhaseTests
     private static FakeSubscriber Mod(string id, Action<CalendarChange, StepContext, ICommandSink> body) =>
         new(id, CommandOrigin.Mod, body);
 
-    private static FakeSubscriber System(string id, Action<CalendarChange, StepContext, ICommandSink> body) =>
+    private static FakeSubscriber GameSystem(string id, Action<CalendarChange, StepContext, ICommandSink> body) =>
         new(id, CommandOrigin.System, body);
 
     private sealed class FakeSubscriber(
