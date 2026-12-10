@@ -100,15 +100,30 @@ public sealed class TerrainGrid : ITerrainReader
 
     internal int SubstrateCount { get; }
 
-    // Only the editor calls these, once it has checked the whole edit.
-    internal void Lay(FillStratumRow row)
+    // Only the editor calls these, once it has checked the whole edit. Cells come in ascending order, and
+    // the pile is rearranged once per edit rather than once per cell.
+    internal void Lay(ReadOnlySpan<FillStratumRow> laid)
     {
-        _surface[row.Cell.Value] = checked(_surface[row.Cell.Value] + row.Thickness);
-        _fillStrata.Stack(row);
+        foreach (var row in laid)
+        {
+            _surface[row.Cell.Value] = checked(_surface[row.Cell.Value] + row.Thickness);
+        }
+
+        _fillStrata.Stack(laid);
+    }
+
+    internal void Dig(ReadOnlySpan<CellThickness> changes, MaterialTally tally)
+    {
+        foreach (var (cell, units) in changes)
+        {
+            DigCell(cell, units, tally);
+        }
+
+        _fillStrata.DropEmptied();
     }
 
     // The pile goes first, from the top; then what is left of the top layer; then the bottom layer.
-    internal void Dig(CellIndex cell, int units, MaterialTally tally)
+    private void DigCell(CellIndex cell, int units, MaterialTally tally)
     {
         var topLayerBefore = Column(cell).TopLayerThickness;
         var fromPile = _fillStrata.TakeFromTop(cell, units, tally);

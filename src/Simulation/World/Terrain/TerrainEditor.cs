@@ -20,20 +20,29 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
     public ImmutableArray<MaterialVolume> Apply(in TerrainEdit edit)
     {
         var tally = new MaterialTally();
-        foreach (var (cell, units) in InCanonicalOrder(edit.Cells))
+        var cells = InCanonicalOrder(edit.Cells);
+        if (edit.IsFill)
         {
-            if (edit.IsFill)
-            {
-                grid.Lay(new FillStratumRow(cell, edit.Substrate, units, edit.HasSoil));
-                tally.Add(edit.Substrate, edit.HasSoil, units);
-            }
-            else
-            {
-                grid.Dig(cell, units, tally);
-            }
+            Lay(edit, cells, tally);
+        }
+        else
+        {
+            grid.Dig(cells, tally);
         }
 
         return tally.ToVolumes();
+    }
+
+    private void Lay(in TerrainEdit edit, CellThickness[] cells, MaterialTally tally)
+    {
+        var laid = new FillStratumRow[cells.Length];
+        for (var i = 0; i < cells.Length; i++)
+        {
+            laid[i] = new FillStratumRow(cells[i].Cell, edit.Substrate, cells[i].Units, edit.HasSoil);
+            tally.Add(edit.Substrate, edit.HasSoil, cells[i].Units);
+        }
+
+        grid.Lay(laid);
     }
 
     private static CellThickness[] InCanonicalOrder(ReadOnlyMemory<CellThickness> cells)
