@@ -8,7 +8,7 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 33 | 5 (3) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 16 | 13 | 3 | 0 | Lista |
-| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 9 | 19 (1) | 0 | Lista |
+| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 13 | 15 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 0 | 15 | 2 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 1 | 16 (1) | 0 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 14 | 2 | 1 | Lista |
@@ -18,7 +18,7 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 19 | 5 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 24 | 17 | 5 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 11 | 6 | 0 | Lista |
-| **Total** | | | **278** | **165** | **96 (5)** | **17** | |
+| **Total** | | | **278** | **169** | **92 (5)** | **17** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
