@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Settlers.Lifecycle;
 
@@ -11,8 +14,19 @@ public interface IReachableSources
     bool HasReachableSource(SettlerId settler, int needId);
 }
 
+/// <summary>
+/// The service of a need that no single amount covers, because what each unit gives depends on the fuel.
+/// </summary>
+public interface IFuelService
+{
+    void Burn(SettlerId settler, int needId, Ratio level);
+}
+
 /// <summary>What the decision reads and writes outside itself.</summary>
-public sealed record ServiceDecisionPorts(NeedService Service, ISettlerMovement Movement, IReachableSources Sources);
+/// <param name="Service">Serves the needs whose points per unit are data.</param>
+/// <param name="Fuel">Serves the others.</param>
+public sealed record ServiceDecisionPorts(
+    NeedService Service, IFuelService Fuel, ISettlerMovement Movement, IReachableSources Sources);
 
 /// <summary>What other systems say of the day of a settler.</summary>
 /// <param name="Schedule">The default schedule, or the one derived from the workday of its post.</param>
@@ -22,10 +36,33 @@ public readonly record struct SettlerDay(DaySchedule Schedule, bool HasPost, boo
 
 /// <summary>
 /// Which need a settler attends to and where its activity takes it, decided every step with the levels at
-/// the start of the step (necesidades, rules 10, 11 and 28).
+/// the start of the step (necesidades, rules 10, 11 and 28). A step of a settler costs O(needs) and the search
+/// of its row; it only allocates the first time a settler is seen.
 /// </summary>
 public sealed class ServiceDecision : IHashableState, IDeathEvents
 {
+    private const int NoNeed = -1;
+
+    // A universal constant, for the duration of a service, which data gives in hours.
+    private const int SecondsPerHour = 3_600;
+
+    private readonly NeedsDefinition _needs;
+    private readonly NeedStates _states;
+    private readonly ServiceDecisionPorts _ports;
+
+    // By need id; 0 for what is not served by going to a source.
+    private readonly int[] _serviceSteps;
+
+    // The need that sleeping recovers, or none.
+    private readonly int _restNeed;
+
+    // By the list of a slot, because the schedules of a workday keep the lists of the default one; this spares
+    // searching by text in every step. Only looked up, never iterated.
+    private readonly Dictionary<IReadOnlyList<string>, bool[]> _covered = new(ReferenceEqualityComparer.Instance);
+
+    // One row per settler.
+    private readonly ChildTable<SettlerId, SettlerActivity> _activities = new();
+
     public ServiceDecision(
         NeedsDefinition needs, ScheduleDefinition schedule, ServiceDecisionPorts ports, int worldStepSeconds)
     {
@@ -33,6 +70,16 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         ArgumentNullException.ThrowIfNull(schedule);
         ArgumentNullException.ThrowIfNull(ports);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(worldStepSeconds);
+        _needs = needs;
+        _states = new NeedStates(needs);
+        _ports = ports;
+        _serviceSteps = [.. needs.Needs.Select(need => StepsOfService(need, worldStepSeconds))];
+        _restNeed = needs.Needs.FirstOrDefault(need => need.Source.Kind == NeedSourceKind.Activity)?.Id ?? NoNeed;
+        foreach (var slot in schedule.Slots)
+        {
+            _covered[slot.Covers] =
+                [.. needs.Needs.Select(need => slot.Covers.Contains(need.TextId, StringComparer.Ordinal))];
+        }
     }
 
     public string SystemId => "settlers.needs.activity";
@@ -42,10 +89,158 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     /// <param name="secondOfDay">The second of the day at the start of the step.</param>
     /// <param name="day">Its schedule and post.</param>
     /// <param name="levels">The level of each need at the start of the step, by need id.</param>
-    public SettlerActivity Run(SettlerId settler, int secondOfDay, in SettlerDay day, ReadOnlySpan<Ratio> levels) =>
-        throw new NotImplementedException();
+    public SettlerActivity Run(SettlerId settler, int secondOfDay, in SettlerDay day, ReadOnlySpan<Ratio> levels)
+    {
+        var rows = _activities.RowsOf(settler);
+        var previous = rows.IsEmpty ? default : rows[0];
+        var next = Decide(settler, previous, day, SlotAt(day.Schedule, secondOfDay), levels);
+        if (next.Destination != previous.Destination)
+        {
+            _ports.Movement.HeadTo(settler, next.Destination);
+        }
 
-    public void SettlerDied(SettlerId settler) => throw new NotImplementedException();
+        Store(settler, next);
+        return next;
+    }
 
-    public void WriteState(ICanonicalWriter writer) => throw new NotImplementedException();
+    public void SettlerDied(SettlerId settler) => _activities.RemoveParent(settler);
+
+    public void WriteState(ICanonicalWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        TableExport.WriteRows(writer, _activities);
+        foreach (var activity in _activities.Rows)
+        {
+            writer.Write((int)activity.Kind);
+            writer.Write((int)activity.Destination.Kind);
+            writer.Write(activity.Destination.NeedId);
+            writer.Write(activity.ServiceStepsLeft);
+        }
+    }
+
+    private static int StepsOfService(NeedDefinition need, int worldStepSeconds)
+    {
+        if (need.Kind != NeedKind.Level || need.Source.Kind is not (NeedSourceKind.Water or NeedSourceKind.ResourceTag))
+        {
+            return 0;
+        }
+
+        // Rounded up: a service is not shorter than its duration.
+        var seconds = checked((int)need.ServiceDurationHours.FloorOf(SecondsPerHour));
+        return (seconds + worldStepSeconds - 1) / worldStepSeconds;
+    }
+
+    // DaySchedule.SlotAt walks the list through its interface, which allocates an enumerator in every step.
+    private static ScheduleSlot SlotAt(DaySchedule schedule, int secondOfDay)
+    {
+        var slots = schedule.Slots;
+        for (var index = 0; index < slots.Count; index++)
+        {
+            if (DaySchedule.OffsetFrom(slots[index].StartSecond, secondOfDay) < DaySchedule.DurationOf(slots[index]))
+            {
+                return slots[index];
+            }
+        }
+
+        return schedule.SlotAt(secondOfDay);
+    }
+
+    private static SettlerActivity AtItsPlace(SlotActivity slot, in SettlerDay day) => slot switch
+    {
+        SlotActivity.Sleep => new SettlerActivity(ActivityKind.Sleep, Destination.Home, 0),
+        SlotActivity.Work when day is { HasPost: true, PostIsIdle: false } =>
+            new SettlerActivity(ActivityKind.Work, Destination.Post, 0),
+        _ => new SettlerActivity(ActivityKind.Free, Destination.Home, 0),
+    };
+
+    // A service that has started is finished and one being walked to is not changed (rule 28.1); only exhausted
+    // rest cuts them (rule 18).
+    private SettlerActivity Decide(
+        SettlerId settler,
+        SettlerActivity previous,
+        in SettlerDay day,
+        ScheduleSlot slot,
+        ReadOnlySpan<Ratio> levels)
+    {
+        if (IsRestExhausted(levels))
+        {
+            return new SettlerActivity(ActivityKind.Sleep, Destination.Home, 0);
+        }
+
+        if (previous.ServiceStepsLeft > 1)
+        {
+            return previous with { ServiceStepsLeft = previous.ServiceStepsLeft - 1 };
+        }
+
+        var need = previous.ServingNeedId;
+        var stillWalking = previous.ServiceStepsLeft == 0
+            && need != NoNeed
+            && _ports.Sources.HasReachableSource(settler, need);
+        if (!stillWalking)
+        {
+            need = Choose(settler, slot, levels);
+        }
+
+        return need == NoNeed ? AtItsPlace(slot.Activity, day) : Attend(settler, need, levels[need]);
+    }
+
+    private SettlerActivity Attend(SettlerId settler, int needId, Ratio level)
+    {
+        var source = Destination.Source(needId);
+        if (!_ports.Movement.HasArrived(settler, source))
+        {
+            return new SettlerActivity(ActivityKind.Service, source, 0);
+        }
+
+        if (_needs.Needs[needId].PointsPerUnit.Numerator > 0)
+        {
+            _ports.Service.Serve(settler, needId, level);
+        }
+        else
+        {
+            _ports.Fuel.Burn(settler, needId, level);
+        }
+
+        return new SettlerActivity(ActivityKind.Service, source, _serviceSteps[needId]);
+    }
+
+    // The lowest level first; a tie keeps the need declared first (rule 28.2).
+    private int Choose(SettlerId settler, ScheduleSlot slot, ReadOnlySpan<Ratio> levels)
+    {
+        var covered = _covered[slot.Covers];
+        var chosen = NoNeed;
+        for (var id = 0; id < _serviceSteps.Length; id++)
+        {
+            if (_serviceSteps[id] > 0
+                && IsDue(id, levels[id], slot.Activity, covered[id])
+                && (chosen == NoNeed || levels[id] < levels[chosen])
+                && _ports.Sources.HasReachableSource(settler, id))
+            {
+                chosen = id;
+            }
+        }
+
+        return chosen;
+    }
+
+    // Rule 10 in a slot that covers the need, rule 11 in a slot of work.
+    private bool IsDue(int needId, Ratio level, SlotActivity activity, bool covered) =>
+        (covered && level <= _needs.Needs[needId].ServiceThreshold)
+        || (activity == SlotActivity.Work && _states.StateOf(needId, level) != NeedState.Covered);
+
+    private bool IsRestExhausted(ReadOnlySpan<Ratio> levels) =>
+        _restNeed != NoNeed && _states.StateOf(_restNeed, levels[_restNeed]) == NeedState.Exhausted;
+
+    private void Store(SettlerId settler, SettlerActivity activity)
+    {
+        var rows = _activities.RowsOf(settler);
+        if (rows.IsEmpty)
+        {
+            _activities.Insert(settler, 0, activity);
+        }
+        else
+        {
+            rows[0] = activity;
+        }
+    }
 }

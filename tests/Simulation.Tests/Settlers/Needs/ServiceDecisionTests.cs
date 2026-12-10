@@ -270,6 +270,19 @@ public sealed class ServiceDecisionTests
     }
 
     [Fact]
+    public void Run_ArrivingForWarmth_AsksForFuelOnceAndNotForAnAmount()
+    {
+        var world = new World();
+        world.Run(At(20), Levels(warmth: "50"));
+        world.Arrive(Destination.Source(Warmth));
+
+        world.RunSteps(At(20, 1), 3, Levels(warmth: "50"));
+
+        Assert.Equal([(Settler, Warmth, Number("50"))], world.Fuel.Burnt);
+        Assert.Empty(world.Supply.Consumed);
+    }
+
+    [Fact]
     public void Run_ASettlerStillWalking_DoesNotConsumeNorRepeatTheOrder()
     {
         var world = new World();
@@ -430,8 +443,10 @@ public sealed class ServiceDecisionTests
             Movement = new RecordingMovement(record);
             var service = new NeedService(Needs, new FlowScale(Number("1")), Supply, new Ratio(1, 60));
             Decision = new ServiceDecision(
-                Needs, Schedule, new ServiceDecisionPorts(service, Movement, Sources), StepSeconds);
+                Needs, Schedule, new ServiceDecisionPorts(service, Fuel, Movement, Sources), StepSeconds);
         }
+
+        public RecordingFuel Fuel { get; } = new();
 
         public RecordingMovement Movement { get; }
 
@@ -491,6 +506,13 @@ public sealed class ServiceDecisionTests
         public List<NeedConsumption> Consumed { get; } = [];
 
         public void Consume(in NeedConsumption consumption) => Consumed.Add(consumption);
+    }
+
+    private sealed class RecordingFuel : IFuelService
+    {
+        public List<(SettlerId, int, Ratio)> Burnt { get; } = [];
+
+        public void Burn(SettlerId settler, int needId, Ratio level) => Burnt.Add((settler, needId, level));
     }
 
     private sealed class ReachableDouble : IReachableSources
