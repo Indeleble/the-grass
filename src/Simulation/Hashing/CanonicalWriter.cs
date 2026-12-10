@@ -9,8 +9,8 @@ namespace TheGrass.Simulation.Hashing;
 /// <summary>In-memory <see cref="ICanonicalWriter"/>: little-endian, fixed width (ADR-0002 D11).</summary>
 public sealed class CanonicalWriter : ICanonicalWriter
 {
-    // Strict: a lenient encoder would turn different invalid texts into the same bytes.
-    private static readonly UTF8Encoding Utf8 = new(
+    // Strict: a lenient encoder would turn different invalid texts into the same bytes. The reader decodes with it too.
+    internal static readonly UTF8Encoding StrictUtf8 = new(
         encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     private readonly ArrayBufferWriter<byte> _buffer = new();
@@ -63,9 +63,9 @@ public sealed class CanonicalWriter : ICanonicalWriter
         ArgumentNullException.ThrowIfNull(value);
 
         // Counting first rejects invalid text before anything is written.
-        var length = Utf8.GetByteCount(value);
+        var length = StrictUtf8.GetByteCount(value);
         Write(length);
-        _buffer.Advance(Utf8.GetBytes(value, _buffer.GetSpan(length)));
+        _buffer.Advance(StrictUtf8.GetBytes(value, _buffer.GetSpan(length)));
     }
 
     public void Write(ReadOnlySpan<byte> value) => _buffer.Write(value);

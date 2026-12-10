@@ -25,6 +25,9 @@ public interface ICanonicalReader
     /// <summary>Fills the whole of <paramref name="destination"/>.</summary>
     void ReadBytes(Span<byte> destination);
 
-    /// <summary>Reads the number of elements that goes in front of a collection.</summary>
+    /// <summary>
+    /// Reads the number of elements that goes in front of a collection. Never more than the bytes left, so the caller
+    /// can reserve room for them: every element takes at least a byte.
+    /// </summary>
     int ReadCount();
 }
