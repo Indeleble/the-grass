@@ -1,0 +1,35 @@
+# Épica: Generación del mapa
+> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories generacion-del-mapa`
+> **Especificación**: `docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md` · **Módulo**: Generación (en `src/Simulation`, valores en `data/mundo/`)
+> **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
+
+## Visión general
+Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relieve (laderas, terrazas, lecho seco, cauce y meandros), columna de estratos, mapa estático del agua, afloramientos, vegetación inicial y punto de inicio viable. Determinista, nunca falla con datos validados y entrega el terreno a hidrología.
+
+## ADRs que la gobiernan
+| ADR | Resumen de la decisión | Estado |
+|---|---|---|
+| ADR-0009 | Esqueleto analítico en C# puro, fases puras por trozo y remate global, regeneración de un trozo con el registro de correcciones | aprobado |
+| ADR-0008 | Rejilla del terreno donde se escribe el resultado | aprobado |
+| ADR-0005 | Azar determinista por clave | aprobado |
+| ADR-0007, ADR-0021 | Sustratos y rasgos como datos; mods | aprobado |
+
+## Requisitos
+| TR-ID | Requisito | ADR |
+|---|---|---|
+| TR-mapa-002 | Generación en 60 s o menos para 4 km | ✅ ADR-0009 D13 (días de G y Terrain3D con ventana sin medir) |
+| TR-mapa-003 | Determinismo e independencia del orden | ✅ ADR-0009 D6, D7 |
+| TR-mapa-004 | Segundo plano con progreso y cancelación | ✅ ADR-0009 D12 |
+| TR-mapa-006 | Sustratos y rasgos por datos | ✅ ADR-0007, ADR-0021 |
+| TR-mapa-007 | Datos expuestos, registro de correcciones, ganchos de prueba | ✅ ADR-0009 D11 |
+| TR-mapa-008 | Técnica del esqueleto | ✅ ADR-0009 D1 a D5, D14 |
+| TR-mapa-009 | Sin funciones trascendentes en las comparaciones | ✅ ADR-0009 D6, D9 |
+| TR-mapa-010 | El agua asentada no entra en el hash del valle | ✅ ADR-0009 D11 |
+
+## Dependencias
+- Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).
+
+## Definición de hecho de la épica
+- Todas las historias cerradas con /story-done.
+- Casos de `docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md` verificados; los que dependan de hidrología o vegetación quedan anotados como pendientes.
+- /soak-test sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).

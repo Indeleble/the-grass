@@ -18,6 +18,9 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 19 | 5 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 24 | 17 | 5 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 3 | 0 | Lista |
+| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | sin crear | 0 | 0 | 0 | Lista |
+| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | sin crear | 0 | 0 | 0 | Lista |
+| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | sin crear | 0 | 0 | 0 | Lista |
 | **Total** | | | **278** | **176** | **85 (5)** | **17** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
@@ -41,6 +44,9 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 12 | ciclo-de-vida | 1–5, 8 (entidades); azar y bucle; vegetación y zonas para 018 a 021 | 018 a 021: épicas de vegetación y zonas; 022: épica de avisos |
 | 13 | textos-traducibles | 3 (registro de contenido); ADR-0027 y especificación idioma-y-textos aprobados | 021 y 022: `pantallas.md` en borrador y épica de opciones-y-mods |
 | 14 | necesidades | 1–5, 8, 10 (recursos), 12 (ciclo de vida); hidrología, almacenamiento, clima, edificios, trabajo y transporte de colonos (Núcleo, sin épica) | historias que lean agua, almacenamiento, clima, vivienda, jornada o desplazamiento: con dobles hasta que existan esas épicas |
+| 15 | rejilla-del-terreno | 1, 3–5, 7, 8 | — |
+| 16 | generacion-del-mapa | 2, 15; hidrología y vegetación (sin épica) | agua asentada y vegetación inicial: con dobles |
+| 17 | render-del-terreno-y-camara | 6 (001 y 011), 15, 16 | Terrain3D: permiso antes de añadirlo |
 
 Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
