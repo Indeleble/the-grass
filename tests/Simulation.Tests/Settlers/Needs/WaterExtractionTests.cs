@@ -387,8 +387,6 @@ public sealed class WaterExtractionTests
 
         public List<(long Cell, long Units)> Deposits { get; } = [];
 
-        public IEnumerable<long> Cells => _cells.Keys;
-
         public void Fill(long cell, long units) => _cells[cell] = units;
 
         public void Withdraw(in WaterWithdrawal withdrawal)
