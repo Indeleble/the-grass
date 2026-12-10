@@ -19,7 +19,7 @@ public sealed partial class CommandQueue
     private readonly CommandOutcomes _outcomes = new();
     private readonly PlayerCommandInbox _playerInbox;
 
-    // Only looked up, never iterated.
+    // Only looked up, never iterated, but for restoring the count of every sink, where the order does not matter.
     private readonly Dictionary<Type, Channel> _channelsByType = [];
     private readonly Dictionary<(CommandOrigin, EmitterId), CommandSink> _sinks = [];
 
