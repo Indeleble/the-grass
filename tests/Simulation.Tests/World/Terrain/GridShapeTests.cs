@@ -165,7 +165,7 @@ public class GridShapeTests
 
     // A guard, not a driver: it holds from the first skeleton on.
     [Fact]
-    public void TerrainGrid_UsesNoFloatingPoint()
+    public void TerrainModule_UsesNoFloatingPoint()
     {
         const string prefix = "TheGrass.Simulation.World.Terrain.";
         var simulation = Assembly.Load("TheGrass.Simulation");
