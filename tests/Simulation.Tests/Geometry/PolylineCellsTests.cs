@@ -44,6 +44,16 @@ public class PolylineCellsTests
             cells.OrderBy(cell => cell.X).ThenBy(cell => cell.Z));
     }
 
+    // A segment nearer to north-south is walked row by row, so that both sides advance together.
+    [Fact]
+    public void SegmentAlongAMeridianGridLine_AdvancesRowByRow()
+    {
+        GridCell[] expected = [new(0, 0), new(1, 0), new(0, 1), new(1, 1), new(0, 2), new(1, 2)];
+
+        Assert.Equal(expected, Resolve(new(2000, 1000), new(2000, 5000)));
+        Assert.Equal(expected.Reverse(), Resolve(new(2000, 5000), new(2000, 1000)));
+    }
+
     [Fact]
     public void RandomSegments_TakeExactlyTheCellsTheyTouch()
     {
