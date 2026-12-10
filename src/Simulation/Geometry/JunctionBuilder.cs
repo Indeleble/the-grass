@@ -315,8 +315,14 @@ public static class JunctionBuilder
         var contours = pieces.ConvertAll(static piece => piece.Contour.ToArray());
         var positions = vertices.ToArray();
 
+        var branches = new BranchCut[axes.Length];
+        for (var i = 0; i < axes.Length; i++)
+        {
+            branches[i] = new(axes[i], cuts[i]);
+        }
+
         return JunctionOverlap.IsPartition(positions, contours)
-            ? new(positions, [.. pieces], vertices.Border(contours))
+            ? new(positions, [.. pieces], vertices.Border(contours), branches)
             : null;
     }
 
@@ -440,6 +446,17 @@ internal sealed class BranchAxis
     public long HeadingLength { get; }
 
     public long Length => _lengths[^1];
+
+    /// <summary>How far along the axis from the node the point of it closest to this one is.</summary>
+    public long DistanceAlong(Mm2 point)
+    {
+        var closest = AxisQueries.ClosestPointOnAxis(point, [new(SegmentId, _axis)], int.MaxValue);
+        long along = closest!.Value.LengthAlongMm;
+
+        // The chord lengths here are rounded down and a vertex of the far end is rounded to the grid, so it
+        // may read a millimetre short of the end.
+        return along >= Length - 1 ? Length : along;
+    }
 
     /// <summary>The distance in whole millimetres, rounded down.</summary>
     public static long LengthBetween(Mm2 from, Mm2 to) =>

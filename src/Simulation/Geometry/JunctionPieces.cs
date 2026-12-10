@@ -23,6 +23,9 @@ public enum JunctionPieceKind
     Strip,
 }
 
+/// <summary>A branch and how far from its node its strip starts.</summary>
+internal readonly record struct BranchCut(BranchAxis Axis, long Cut);
+
 /// <summary>One polygon of a junction.</summary>
 public sealed class JunctionPiece
 {
@@ -54,12 +57,18 @@ public sealed class JunctionPieces
     private readonly JunctionPiece[] _pieces;
     private readonly int[] _outline;
 
-    internal JunctionPieces(Mm2[] vertices, JunctionPiece[] pieces, int[] outline)
+    private readonly BranchCut[] _branches;
+
+    internal JunctionPieces(Mm2[] vertices, JunctionPiece[] pieces, int[] outline, BranchCut[] branches)
     {
         _vertices = vertices;
         _pieces = pieces;
         _outline = outline;
+        _branches = branches;
     }
+
+    /// <summary>The branches the strips were cut from, for what is worked out along their axes.</summary>
+    internal ReadOnlySpan<BranchCut> Branches => _branches;
 
     public ReadOnlySpan<Mm2> Vertices => _vertices;
 

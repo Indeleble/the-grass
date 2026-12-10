@@ -22,8 +22,11 @@ public sealed class DaySchedule(IReadOnlyList<ScheduleSlot> slots)
     /// <summary>The slot that holds the second. The slots are a handful, so this does not grow with the colony.</summary>
     public ScheduleSlot SlotAt(int secondOfDay)
     {
-        foreach (var slot in Slots)
+        // By index: walking the list through its interface allocates an enumerator for every settler in every
+        // step (24 bytes per call, seen in the allocation test of this class).
+        for (var index = 0; index < Slots.Count; index++)
         {
+            var slot = Slots[index];
             if (OffsetFrom(slot.StartSecond, secondOfDay) < DurationOf(slot))
             {
                 return slot;

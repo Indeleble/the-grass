@@ -129,6 +129,19 @@ public sealed class NeedsDefinitionTests : IDisposable
         AssertRejected(needs, Schedule(), "'food'", removed);
     }
 
+    // TD-281: without both, it would load and then fail when served.
+    [Theory]
+    [InlineData("water")]
+    [InlineData("food")]
+    public void Load_ASourceServedByAmountWithoutPointsNorCap_IsRejectedNamingTheNeed(string id)
+    {
+        var needs = Needs();
+        NeedAt(needs, id).Remove("points_per_unit");
+        NeedAt(needs, id).Remove("max_units_per_service");
+
+        AssertRejected(needs, Schedule(), $"'{id}'", "points_per_unit");
+    }
+
     // Story necesidades-007: the natural values of F2 and F5.
     [Fact]
     public void BaseData_Burning_HasTheCapTheAshAndThePointsOfFirewood()

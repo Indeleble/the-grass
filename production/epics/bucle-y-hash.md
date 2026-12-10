@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 28 (9 hechas; 19 listas: 18 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 28 (13 hechas; 15 listas: 14 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -46,10 +46,10 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 003 | [Días naturales y factor de calendario](../stories/bucle-y-hash/historia-003-dias-naturales-y-factor.md) · S | Lógica | Hecha | 0002, 0004 |
 | 004 | [Datos de tiempo del mundo](../stories/bucle-y-hash/historia-004-datos-de-tiempo-del-mundo.md) · M | Datos | Hecha | 0002, 0007 |
 | 005 | [Descriptores y orden de procesos](../stories/bucle-y-hash/historia-005-orden-de-procesos.md) · M | Lógica | Hecha | 0002 |
-| 006 | [Fases del paso](../stories/bucle-y-hash/historia-006-fases-del-paso.md) · M | Integración | Lista | 0002, 0003 |
-| 007 | [Anuncios y fase del reloj](../stories/bucle-y-hash/historia-007-anuncios-y-fase-del-reloj.md) · S | Lógica | Lista | 0002 |
-| 008 | [Suscriptores externos](../stories/bucle-y-hash/historia-008-suscriptores-externos.md) · S | Integración | Lista | 0002, 0003 |
-| 009 | [Pasos diarios y diferidos](../stories/bucle-y-hash/historia-009-pasos-diarios-y-diferidos.md) · M | Lógica | Lista | 0002 |
+| 006 | [Fases del paso](../stories/bucle-y-hash/historia-006-fases-del-paso.md) · M | Integración | Hecha | 0002, 0003 |
+| 007 | [Anuncios y fase del reloj](../stories/bucle-y-hash/historia-007-anuncios-y-fase-del-reloj.md) · S | Lógica | Hecha | 0002 |
+| 008 | [Suscriptores externos](../stories/bucle-y-hash/historia-008-suscriptores-externos.md) · S | Integración | Hecha | 0002, 0003 |
+| 009 | [Pasos diarios y diferidos](../stories/bucle-y-hash/historia-009-pasos-diarios-y-diferidos.md) · M | Lógica | Hecha | 0002 |
 | 010 | [Particiones fijas](../stories/bucle-y-hash/historia-010-particiones-fijas.md) · M | Lógica | Lista | 0002, 0004 |
 | 011 | [Hash del mundo y ejecutor en línea](../stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md) · M | Integración | Lista | 0002 |
 | 012 | [`tools/SimCli` mínimo](../stories/bucle-y-hash/historia-012-simcli.md) · M | Integración | Lista | 0002, 0007, 0009, 0011 |
