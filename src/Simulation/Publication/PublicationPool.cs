@@ -89,8 +89,12 @@ internal sealed class PublicationPool : ISimulationView
                 throw new InvalidOperationException(
                     "The view does not hold this publication: it was already released or it comes from elsewhere.");
             }
+        }
 
-            publication.ForbidReading();
+        // Outside the lock: it may give large arrays back. Nobody else can reach the buffer until it is free.
+        publication.ForbidReading();
+        lock (_gate)
+        {
             _free.Push(publication);
         }
     }

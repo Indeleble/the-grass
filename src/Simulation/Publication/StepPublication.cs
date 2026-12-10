@@ -14,6 +14,10 @@ public sealed class StepPublication
     private readonly Dictionary<Type, IPublicationColumn> _state = [];
     private readonly Dictionary<Type, IPublicationColumn> _events = [];
 
+    // References to immutable objects are state too; the dirty chunks are united instead.
+    private readonly Dictionary<Type, IPublicationColumn> _shared = [];
+    private readonly ChunkDeltaSet _chunks = new();
+
     // Closed until a step opens it, so that nothing is written outside phase 7.
     private bool _sealed = true;
 
@@ -43,14 +47,18 @@ public sealed class StepPublication
 
     /// <summary>Immutable objects of one type referenced at <see cref="Step"/>, in the order they were shared.</summary>
     public ReadOnlySpan<TSnapshot> Shared<TSnapshot>()
-        where TSnapshot : SharedSnapshot => throw new NotImplementedException();
+        where TSnapshot : SharedSnapshot =>
+        Readable(_shared).TryGetValue(typeof(TSnapshot), out var column)
+            ? ((SharedColumn<TSnapshot>)column).Snapshots
+            : [];
 
     /// <summary>Dirty chunks of every step in it, by layer and chunk index.</summary>
-    public ChunkDeltaSet Chunks => throw new NotImplementedException();
+    public ChunkDeltaSet Chunks => Readable(_chunks);
 
     internal void Open(long step)
     {
         Clear(_events);
+        _chunks.Clear();
         Merge(step);
         _firstStep = step;
     }
@@ -59,6 +67,7 @@ public sealed class StepPublication
     internal void Merge(long step)
     {
         Clear(_state);
+        Clear(_shared);
         _step = step;
         _sealed = false;
     }
@@ -69,11 +78,46 @@ public sealed class StepPublication
     internal void AddEvent<T>(in T row)
         where T : unmanaged => Append(_events, in row);
 
-    internal void Seal() => _sealed = true;
+    internal void Share<TSnapshot>(TSnapshot snapshot)
+        where TSnapshot : SharedSnapshot
+    {
+        ThrowIfSealed();
+        if (!_shared.TryGetValue(typeof(TSnapshot), out var column))
+        {
+            column = new SharedColumn<TSnapshot>();
+            _shared.Add(typeof(TSnapshot), column);
+        }
 
-    internal void AllowReading() => _released = false;
+        ((SharedColumn<TSnapshot>)column).Add(snapshot);
+    }
 
-    internal void ForbidReading() => _released = true;
+    internal void AddChunk<T>(LayerId layer, int chunkIndex, long version, ReadOnlySpan<T> values)
+        where T : unmanaged
+    {
+        ThrowIfSealed();
+        _chunks.Put(layer, chunkIndex, version, values);
+    }
+
+    internal void Seal()
+    {
+        _chunks.SortHeaders();
+        _sealed = true;
+    }
+
+    internal void AllowReading()
+    {
+        _released = false;
+        _chunks.Released = false;
+    }
+
+    internal void ForbidReading()
+    {
+        _released = true;
+        _chunks.Released = true;
+
+        // The view is done with the immutable objects: a large one may take its array back now.
+        Clear(_shared);
+    }
 
     private static void Clear(Dictionary<Type, IPublicationColumn> columns)
     {
@@ -96,12 +140,7 @@ public sealed class StepPublication
     private void Append<T>(Dictionary<Type, IPublicationColumn> columns, in T row)
         where T : unmanaged
     {
-        // Checked in every build: it costs one branch and a write into a sealed publication is always a defect.
-        if (_sealed)
-        {
-            throw new InvalidOperationException($"The publication of step {_step} is sealed and cannot be written.");
-        }
-
+        ThrowIfSealed();
         if (!columns.TryGetValue(typeof(T), out var column))
         {
             column = new PublicationColumn<T>();
@@ -109,5 +148,14 @@ public sealed class StepPublication
         }
 
         ((PublicationColumn<T>)column).Add(in row);
+    }
+
+    // Checked in every build: it costs one branch and a write into a sealed publication is always a defect.
+    private void ThrowIfSealed()
+    {
+        if (_sealed)
+        {
+            throw new InvalidOperationException($"The publication of step {_step} is sealed and cannot be written.");
+        }
     }
 }

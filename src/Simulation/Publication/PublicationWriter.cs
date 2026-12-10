@@ -2,7 +2,10 @@ using System;
 
 namespace TheGrass.Simulation.Publication;
 
-/// <summary>The only way to write into a publication. Values are copied, never referenced.</summary>
+/// <summary>
+/// The only way to write into a publication. Rows, events and chunks are copied; only immutable objects are
+/// referenced.
+/// </summary>
 public sealed class PublicationWriter
 {
     private readonly PublicationPool _pool;
@@ -23,11 +26,20 @@ public sealed class PublicationWriter
     public void AddEvent<T>(in T row)
         where T : unmanaged => _pool.Writing.AddEvent(in row);
 
-    /// <summary>References an immutable object without copying it.</summary>
+    /// <summary>
+    /// References an immutable object without copying it. Like a row, it is state: the next step replaces it, so it is
+    /// shared again in every step that has it. Throws <see cref="InvalidOperationException"/> if the publication is
+    /// sealed or the owner has retired the object.
+    /// </summary>
     public void Share<TSnapshot>(TSnapshot snapshot)
-        where TSnapshot : SharedSnapshot => throw new NotImplementedException();
+        where TSnapshot : SharedSnapshot => _pool.Writing.Share(snapshot);
 
-    /// <summary>Copies the full contents of a dirty chunk of a layer.</summary>
+    /// <summary>
+    /// Copies the full contents of a chunk that this step has edited, with the step of that edit. Merged steps keep
+    /// the newest contents of each chunk. Throws <see cref="ArgumentException"/> if <paramref name="values"/> is not
+    /// a whole chunk, and <see cref="InvalidOperationException"/> if the layer had values of another type or the
+    /// publication is sealed.
+    /// </summary>
     public void AddChunk<T>(LayerId layer, int chunkIndex, long version, ReadOnlySpan<T> values)
-        where T : unmanaged => throw new NotImplementedException();
+        where T : unmanaged => _pool.Writing.AddChunk(layer, chunkIndex, version, values);
 }
