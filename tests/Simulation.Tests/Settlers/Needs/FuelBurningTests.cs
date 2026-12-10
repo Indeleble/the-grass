@@ -139,6 +139,18 @@ public sealed class FuelBurningTests
         Assert.Equal(Number("0"), FireWith("3").PendingAtStartOf(Slot(slot), Settler, hasPlace: true));
     }
 
+    // A mod schedule may let the sleep cover warmth too: the slot before it is still the last one awake.
+    [Fact]
+    public void PendingAtStartOf_BeforeASleepThatCoversWarmthToo_IsStillPaid()
+    {
+        var slots = Schedule.Slots
+            .Select(slot => slot.TextId == "night" ? slot with { Covers = ["rest", "warmth"] } : slot)
+            .ToList();
+        var fire = new NightFire(Needs, Warmth, new DaySchedule(slots), new SameCold(Number("3")));
+
+        Assert.Equal(Number("33.6"), fire.PendingAtStartOf(Slot("evening"), Settler, hasPlace: true));
+    }
+
     [Fact]
     public void PendingAtStartOf_TheEveningWithoutAPlace_IsHalfAsMuchAgain()
     {
