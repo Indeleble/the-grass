@@ -45,8 +45,29 @@ public static class GridResolve
         return [.. runs];
     }
 
-    public static GridCell[] PolylineCells(ReadOnlySpan<Mm2> polyline, int cellsX, int cellsZ) =>
-        throw new NotImplementedException();
+    /// <summary>
+    /// The cells of the map that the polyline crosses (supercover): those whose closed square it touches, in
+    /// order of advance and each once. A polyline that never leaves its first point gives the cell of it.
+    /// </summary>
+    /// <remarks>The reversed polyline gives the reversed list, also where it comes back over a cell: the walk
+    /// always goes the same way round and the result is turned afterwards. The only exception is a polyline equal
+    /// to its own reverse, which cannot differ from it. Linear in the length inside the map.</remarks>
+    /// <param name="cellsX">Columns of the map; what falls outside it is cut off.</param>
+    /// <param name="cellsZ">Rows of the map.</param>
+    /// <exception cref="ArgumentException">No vertices.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A negative size of the map.</exception>
+    public static GridCell[] PolylineCells(ReadOnlySpan<Mm2> polyline, int cellsX, int cellsZ)
+    {
+        if (polyline.IsEmpty)
+        {
+            throw new ArgumentException("A polyline has at least one vertex.", nameof(polyline));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(cellsX);
+        ArgumentOutOfRangeException.ThrowIfNegative(cellsZ);
+
+        return new Supercover(cellsX, cellsZ).Walk(polyline);
+    }
 
     // The rows whose centres are between the north end of the polygon, included, and its south end, excluded.
     private static (int First, int End) RowsReached(ReadOnlySpan<Mm2> polygon, int cellsZ)
