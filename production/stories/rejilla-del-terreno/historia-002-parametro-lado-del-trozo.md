@@ -1,0 +1,62 @@
+# Historia 002: Parámetro del lado del trozo
+
+> **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Datos
+> **Estimación**: S
+> **Rama**: historia/rejilla-del-terreno-002-parametro-lado-del-trozo
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
+
+## Contexto
+**Especificación**: no tiene propia; `docs/40-decisiones/adr-0008-rejilla-del-terreno.md`, D5 y D12
+**Pruebas**: criterios de validación de ADR-0008
+**Requisitos**: TR-mapa-001 (el texto está en `docs/20-arquitectura/requisitos-tecnicos.md` y se lee al revisar)
+**ADR**: ADR-0007 — Datos y convenciones (estado: aprobado); ADR-0008; ADR-0026 (nombres en inglés)
+**Resumen del ADR**: el lado del trozo es común al terreno y al agua y se lee de los datos del agua; los datos van en JSONC con esquema.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Content
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: trozo común de 16 × 16.
+- Prohibido: identificadores en español en `data/` o `src/`.
+- Límite: sin impacto.
+
+## Criterios de aceptación
+- [ ] GIVEN `data/water/core/core.jsonc` con `chunk_side_cells` = 16 WHEN se carga el contenido THEN el parámetro tipado vale 16 y el archivo cumple su esquema.
+- [ ] GIVEN `chunk_side_cells` distinto de 16, ausente o no entero WHEN se carga THEN la carga falla con un error que nombra el archivo y el campo.
+- [ ] El parámetro entra en la forma canónica del hash de datos.
+- [ ] Rendimiento: sin impacto esperado — se lee una vez.
+
+## Notas de implementación
+- **Decisión del usuario (2026-12-10):** el lado del trozo es un parámetro de `data/`, no una constante; la carga valida que valga 16.
+- [PREGUNTA: aplicada la recomendada] Ruta `data/water/core/core.jsonc` y clave `chunk_side_cells`: el ADR dice `data/agua/` y `lado_trozo_celdas`, y ADR-0026 los pasa a inglés; el nombre del archivo no estaba fijado.
+- Seguir el patrón de `src/Content/RoadJunctionBinding.cs`. Aquí solo entra este parámetro; los demás del agua los añaden sus historias.
+
+## Fuera de alcance
+- Los demás parámetros del agua (`agua-nucleo.md`).
+
+## Archivos
+- data/water/core/core.jsonc
+- data/water/core/core.schema.json
+- src/Content/WaterCoreBinding.cs
+- tests/Simulation.Tests/Content/WaterCoreDataTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde, y el del parámetro escrito antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: Ninguna
+- Desbloquea: historia 003
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

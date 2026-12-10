@@ -1,5 +1,5 @@
 # Épica: Rejilla del terreno
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: sin crear — `/create-stories rejilla-del-terreno`
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 11
 > **Especificación**: no tiene propia; la gobiernan `docs/40-decisiones/adr-0008-rejilla-del-terreno.md` y `docs/20-arquitectura/rejilla-del-terreno.md` · **Módulo**: Terreno (`TerrainGrid`, en `src/Simulation`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 
@@ -24,6 +24,21 @@ La rejilla única de 2 m que leen y escriben el terreno, el agua y casi todos lo
 | TR-terra-002 | Entidades sobre la rejilla con guardado e invalidación | ✅ ADR-0008 D6 |
 | TR-terra-006 | Invalidación al cambiar un tramo | ✅ ADR-0008 D7 |
 | TR-terra-010 | Columna de estratos compartida con suelo y minería | ✅ ADR-0008 D3 |
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | Forma de la rejilla e índices | Lógica | Lista | ADR-0008 |
+| 002 | Parámetro del lado del trozo | Datos | Lista | ADR-0007, ADR-0008 |
+| 003 | Capas densas y lectura por trozo | Lógica | Lista | ADR-0008 |
+| 004 | Columna de estratos | Lógica | Lista | ADR-0008 |
+| 005 | Excavar y rellenar con volumen exacto | Lógica | Lista | ADR-0008, ADR-0003, ADR-0004 |
+| 006 | Cambios del paso y versiones por trozo | Integración | Lista | ADR-0008, ADR-0002 |
+| 007 | Subidas de cota y cota efectiva | Lógica | Lista | ADR-0008 |
+| 008 | Canales por cara, ocupación y bloqueo | Lógica | Lista | ADR-0008, ADR-0020 |
+| 009 | Huellas de entidades e índice por trozo | Lógica | Lista | ADR-0008, ADR-0006, ADR-0015 |
+| 010 | Hash de la rejilla | Lógica | Lista | ADR-0008, ADR-0002 |
+| 011 | Guardado por trozos editados | Integración | Lista | ADR-0012, ADR-0008 |
 
 ## Dependencias
 - Bucle de pasos, comandos, registro de contenido, guardado y entidades (Base). Desbloquea geometria-compartida 015, recursos 013, generación del mapa y render del terreno.
