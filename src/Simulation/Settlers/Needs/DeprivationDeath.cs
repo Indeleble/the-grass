@@ -49,7 +49,7 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         ArgumentNullException.ThrowIfNull(commands);
         if (!IsExhaustedOfALethalNeed(levels))
         {
-            _exhaustedSteps.RemoveParent(settler);
+            Forget(settler);
             return;
         }
 
@@ -73,7 +73,7 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         }
     }
 
-    public void SettlerDied(SettlerId settler) => _exhaustedSteps.RemoveParent(settler);
+    public void SettlerDied(SettlerId settler) => Forget(settler);
 
     public void WriteState(ICanonicalWriter writer)
     {
@@ -112,6 +112,15 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         }
 
         return false;
+    }
+
+    // Most settlers have no rows, and removing none from the table still moves the rows after them.
+    private void Forget(SettlerId settler)
+    {
+        if (!_exhaustedSteps.RowsOf(settler).IsEmpty)
+        {
+            _exhaustedSteps.RemoveParent(settler);
+        }
     }
 
     private Span<long> StepsOf(SettlerId settler)
