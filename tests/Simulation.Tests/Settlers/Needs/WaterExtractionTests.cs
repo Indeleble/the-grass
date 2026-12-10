@@ -21,6 +21,9 @@ public sealed class WaterExtractionTests
     private const int Water = 0;
     private const int Food = 1;
     private const int StepSeconds = 60;
+
+    // A drink of 0.1 h takes six steps.
+    private const int ServiceSteps = 6;
     private const long Pond = 7;
     private const long Home = 40;
 
@@ -83,7 +86,7 @@ public sealed class WaterExtractionTests
         Assert.Equal(["64", "84", "92"], Enumerable.Range(1, 3).Select(id => Text(world.WaterOf(id))));
     }
 
-    // CA-30: nothing is created and everyone chooses again in the next step.
+    // CA-30: nothing is created and everyone chooses again in the step after the service ends.
     [Fact]
     public void Receive_AnEmptyCell_RaisesNoLevelAndEveryoneAsksAgain()
     {
@@ -93,12 +96,12 @@ public sealed class WaterExtractionTests
         world.Settler(2, water: "68");
 
         world.Drink(At(12));
-        var afterTheFirst = (world.WaterOf(1), world.WaterOf(2));
-        world.Step(At(12, 3));
-        world.Step(At(12, 4));
+        var afterTheFirst = (world.WaterOf(1), world.WaterOf(2), world.Hydrology.Withdrawals.Count);
+        world.Step(At(12, 7));
+        world.Step(At(12, 8));
         world.Extraction.DepositDay();
 
-        Assert.Equal((Number("40"), Number("68")), afterTheFirst);
+        Assert.Equal((Number("40"), Number("68"), 2), afterTheFirst);
         Assert.Equal(4, world.Hydrology.Withdrawals.Count);
         Assert.Empty(world.Hydrology.Deposits);
     }
@@ -127,25 +130,28 @@ public sealed class WaterExtractionTests
     [Fact]
     public void DepositDay_AnAnswerStillPending_LeavesItForTheNextDayWithoutAskingAgain()
     {
-        var world = new World(answerDelaySteps: 3);
+        // The answer takes longer than the service, so the settler is free to choose while it waits.
+        var world = new World(answerDelaySteps: 8);
         world.Hydrology.Fill(Pond, 1000);
         world.Settler(1, water: "40");
-        world.Step(At(23, 58));
-        world.Step(At(23, 59));
+        world.Step(At(12));
+        world.Step(At(12, 1));
 
         world.Extraction.DepositDay();
         var firstDay = world.Hydrology.Deposits.ToList();
-        var levelAtTheDailyStep = world.WaterOf(1);
-        for (var step = 0; step < 3; step++)
+        for (var step = 2; step < 10; step++)
         {
-            world.Step(At(0, step));
+            world.Step(At(12, step));
         }
 
+        var levelWhileWaiting = world.WaterOf(1);
+        var withdrawalsWhileWaiting = world.Hydrology.Withdrawals.Count;
+        world.Step(At(12, 10));
         world.Extraction.DepositDay();
 
         Assert.Empty(firstDay);
-        Assert.Equal(Number("40"), levelAtTheDailyStep);
-        Assert.Single(world.Hydrology.Withdrawals);
+        Assert.Equal(Number("40"), levelWhileWaiting);
+        Assert.Equal(1, withdrawalsWhileWaiting);
         Assert.Equal(Number("88"), world.WaterOf(1));
         Assert.Equal([(Home, 15L)], world.Hydrology.Deposits);
     }
@@ -163,7 +169,7 @@ public sealed class WaterExtractionTests
         world.Die(1);
         world.Homes.Move(1, 99);
         world.Extraction.DepositDay();
-        for (var step = 2; step < 5; step++)
+        for (var step = 2; step < 6; step++)
         {
             world.Step(At(12, step));
         }
@@ -253,6 +259,7 @@ public sealed class WaterExtractionTests
         var pending = world.Hash();
         world.Step(At(12, 2));
         world.Step(At(12, 3));
+        world.Step(At(12, 4));
         var answered = world.Hash();
         world.Extraction.DepositDay();
         var carrying = world.Hash();
@@ -348,12 +355,13 @@ public sealed class WaterExtractionTests
             Extraction.SendWithdrawals(Selection);
         }
 
-        // Goes to the water, drinks on arrival and gets the answer in the step after.
+        // Goes to the water, drinks on arrival, gets the answer in the step after and finishes the service.
         public void Drink(int second)
         {
-            Step(second);
-            Step(second + StepSeconds);
-            Step(second + (2 * StepSeconds));
+            for (var step = 0; step <= ServiceSteps; step++)
+            {
+                Step(second + (step * StepSeconds));
+            }
         }
 
         public void Die(int id)
