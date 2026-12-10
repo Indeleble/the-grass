@@ -4,6 +4,7 @@ using System.Linq;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
@@ -270,7 +271,7 @@ public sealed class ServiceDecisionTests
     }
 
     [Fact]
-    public void Run_ArrivingForWarmth_AsksForFuelOnceAndNotForAnAmount()
+    public void Run_ArrivingForWarmth_BurnsTheFuelOfItsSourceOnceAndNothingElse()
     {
         var world = new World();
         world.Run(At(20), Levels(warmth: "50"));
@@ -278,8 +279,50 @@ public sealed class ServiceDecisionTests
 
         world.RunSteps(At(20, 1), 3, Levels(warmth: "50"));
 
-        Assert.Equal([(Settler, Warmth, Number("50"))], world.Fuel.Burnt);
+        var burn = Assert.Single(world.Fuel.Burns);
+        // 50 points of firewood at 6000 per m³, and its ash at 0.02.
+        Assert.Equal(
+            new FuelBurn(Settler, "firewood", new Ratio(1, 120), "ash", new Ratio(1, 6000), ReachableDouble.Pile),
+            burn);
         Assert.Empty(world.Supply.Consumed);
+    }
+
+    // The night fire counts as pending level (rules 15 and 28.3, TD-290).
+    [Theory]
+    [InlineData(20, "0", false)]
+    [InlineData(20, "33.6", true)]
+    [InlineData(17, "33.6", false)]
+    public void Run_WarmthFullWithANightPending_GoesToTheFireOnlyInASlotThatCoversWarmth(
+        int hour, string pending, bool goes)
+    {
+        var world = new World();
+
+        var activity = world.Decision.Run(Settler, At(hour), NightOf(pending), Levels());
+
+        Assert.Equal(goes ? Destination.Source(Warmth) : Destination.Home, activity.Destination);
+    }
+
+    [Fact]
+    public void Run_ArrivingForTheNightFire_BurnsWhatThePendingCosts()
+    {
+        var world = new World();
+        world.Decision.Run(Settler, At(20), NightOf("33.6"), Levels());
+        world.Arrive(Destination.Source(Warmth));
+
+        world.Decision.Run(Settler, At(20, 1), NightOf("33.6"), Levels());
+
+        // 33.6 points of firewood at 6000 per m³.
+        Assert.Equal(Number("0.0056"), Assert.Single(world.Fuel.Burns).Fuel);
+    }
+
+    private static SettlerDay NightOf(string pending) => new(
+        Colony,
+        HasPost: false,
+        Night: new NightWarmth(new NightFire(Needs, Warmth, Colony, new SameCold()), Number(pending)));
+
+    private sealed class SameCold : IHomeColdSource
+    {
+        public Ratio HomeMinimumCelsiusOf(SettlerId settler) => Number("3");
     }
 
     [Fact]
@@ -442,8 +485,9 @@ public sealed class ServiceDecisionTests
         {
             Movement = new RecordingMovement(record);
             var service = new NeedService(Needs, new FlowScale(Number("1")), Supply, new Ratio(1, 60));
+            var burning = new FuelBurning(Needs, new FlowScale(Number("1")), Fuel);
             Decision = new ServiceDecision(
-                Needs, Schedule, new ServiceDecisionPorts(service, Fuel, Movement, Sources), StepSeconds);
+                Needs, Schedule, new ServiceDecisionPorts(service, burning, Movement, Sources), StepSeconds);
         }
 
         public RecordingFuel Fuel { get; } = new();
@@ -508,17 +552,34 @@ public sealed class ServiceDecisionTests
         public void Consume(in NeedConsumption consumption) => Consumed.Add(consumption);
     }
 
-    private sealed class RecordingFuel : IFuelService
+    private sealed class RecordingFuel : IFuelBurnSupply
     {
-        public List<(SettlerId, int, Ratio)> Burnt { get; } = [];
+        public List<FuelBurn> Burns { get; } = [];
 
-        public void Burn(SettlerId settler, int needId, Ratio level) => Burnt.Add((settler, needId, level));
+        public void Burn(in FuelBurn burn) => Burns.Add(burn);
     }
 
     private sealed class ReachableDouble : IReachableSources
     {
         public HashSet<int> Unreachable { get; } = [];
 
+        public static Mm2 Pile { get; } = new(8000, 16000);
+
         public bool HasReachableSource(SettlerId settler, int needId) => !Unreachable.Contains(needId);
+
+        public BurnSite SiteOf(SettlerId settler, int needId) =>
+            new(settler, Needs.Burning.Fuels.Single(fuel => fuel.ResourceId == "firewood"), Pile);
+
+        public bool Claim(in SourceClaim claim) => false;
+
+        public bool CanServe(SettlerId settler, int needId) => true;
+
+        public void Served(SettlerId settler, int needId)
+        {
+        }
+
+        public void Abandon(SettlerId settler)
+        {
+        }
     }
 }
