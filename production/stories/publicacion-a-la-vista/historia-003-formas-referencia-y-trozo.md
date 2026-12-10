@@ -1,7 +1,7 @@
 # Historia 003: Formas «referencia inmutable» y «trozo con versión»
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -68,9 +68,10 @@ Con error! - Con error: 17, Superado: 0, Omitido: 0, Total: 17
 - Manifiesto: se usa la versión vigente, 2026-12-08b (la historia citaba 2026-12-03c).
 - La historia 002 estaba `Implementada`, no `Hecha`: cadena autorizada por el usuario (2026-12-10).
 - Un archivo más de los previstos: `PublicationPool.cs`. `Release` deja de usar las referencias dentro del cerrojo, que solo cubre mover búferes.
-- Forma B: el objeto hereda de `SharedSnapshot` y cuenta referencias: la del dueño (hasta `Retire`) y la de cada publicación. El dueño lo vuelve a compartir en cada paso (`Share`); se lee con `Shared<T>()`, por su tipo declarado y en el orden de escritura. [PREGUNTA: aplicada la recomendada]
-- Un objeto B con array del conjunto (`PooledSnapshot<T>`) no se puede retener después de devolver sus publicaciones: leerlo lanza. La nota «los objetos B se pueden retener» vale para los demás. [PREGUNTA: aplicada la recomendada]
-- Forma C: `AddChunk<T>` admite cualquier tipo sin gestionar (las capas de ADR-0008 no son todas `int32`); una capa no cambia de tipo. `LayerId` es un entero definido aquí; la rejilla debe usar este. [PREGUNTA: aplicada la recomendada]
+- Forma B: el objeto hereda de `SharedSnapshot` y cuenta referencias: la del dueño (hasta `Retire`) y la de cada publicación. El dueño lo vuelve a compartir en cada paso (`Share`); se lee con `Shared<T>()`, por su tipo declarado y en el orden de escritura. Decidido (2026-12-10).
+- Un objeto B con array del conjunto (`PooledSnapshot<T>`) no se puede retener después de devolver sus publicaciones: leerlo lanza. La nota «los objetos B se pueden retener» vale para los demás. Decidido (2026-12-10).
+- Forma C: `AddChunk<T>` admite cualquier tipo sin gestionar (las capas de ADR-0008 no son todas `int32`); una capa no cambia de tipo. `LayerId` es un entero definido aquí; la rejilla debe usar este. Decidido (2026-12-10).
+- La historia se hizo en la rama de la cadena, `sesion/cadena-publicacion`, en lugar de una rama propia.
 - La versión de cada trozo la da su dueño; el publicador solo escribe los trozos editados en el paso.
 - `FullSnapshot`, el paso de origen de una foto y la réplica quedan para las historias 004 y 012.
 
@@ -85,7 +86,16 @@ Build, formato y tests en verde; ADR-0010 y ADR-0008 cumplidos; Simulation sin G
 - Desbloquea: historias 004, 005, 012
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no hay nada visible.)
+- [ ] /revisar-codigo aprobado. (No se ejecutó: solo hubo autorrevisión.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 (aplazados: ninguno; el coste proporcional a los trozos sucios, por revisión; la medición a 50x es de la historia 010) · **Desviaciones**: soak aplazado porque no existe SimCli (aceptada); sin `/revisar-codigo` independiente ni contexto limpio; manifiesto 2026-12-08b en lugar del citado; rama de la cadena; hecha con la 002 en `Implementada` · **Evidencias**: `PublicationShapesTests`; build con 0 avisos, `dotnet format` limpio y `dotnet test TheGrass.sln` con 4876 de Simulation y 627 de Presentation tras fusionar `main`
+**Revisión**: APPROVED WITH SUGGESTIONS (autorrevisión) · **Captura revisada por**: N/A
+**Deuda**: TD-338 y TD-339 (sugerencias 1 y 2)
+## Decisiones fuera del diseño
+- Cada objeto compartido cuenta referencias (`SharedSnapshot.cs`) · se queda, 2026-12-10
+- Un objeto con array reutilizable no se puede conservar tras devolver sus publicaciones (`SharedSnapshot.cs`) · se queda, 2026-12-10
+- Los trozos admiten cualquier tipo de valor y `LayerId` se define aquí (`ChunkDeltaSet.cs`) · se queda, 2026-12-10
