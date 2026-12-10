@@ -430,13 +430,7 @@ public class TerrainEditTests
             var laid = Applied(editor, Lay(Earth, false, cells));
 
             Assert.Equal([Material(Earth, false, 60)], laid);
-            var rows = new List<FillStratumRow>();
-            foreach (var row in grid.FillStrata(new TerrainChunk(0)))
-            {
-                rows.Add(row);
-            }
-
-            Assert.Equal([Row(0, 10), Row(17, 20), Row(200, 30)], rows);
+            Assert.Equal([Row(0, 10), Row(17, 20), Row(200, 30)], TableOf(grid));
 
             // The editor sorts a copy: the edit of the caller stays as it was.
             Assert.Equal(given, cells);
