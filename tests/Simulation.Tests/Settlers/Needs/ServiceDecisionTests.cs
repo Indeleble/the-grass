@@ -363,18 +363,48 @@ public sealed class ServiceDecisionTests
         Assert.Equal((ActivityKind.Service, Water), (activity.Kind, activity.ServingNeedId));
     }
 
+    // CA-57.
     [Fact]
-    public void Run_RestExhaustedDuringAService_EndsItAndSleepsAtHome()
+    public void Run_RestExhaustedDuringAService_EndsItAndThenSleepsAtHome()
     {
         var world = new World();
         world.Run(At(12), Levels(food: "50"));
         world.Arrive(Destination.Source(Food));
         world.Run(At(12, 1), Levels(food: "50"));
 
-        var activity = world.Run(At(12, 2), Levels(food: "50", rest: "0"));
+        var serving = world.Run(At(12, 2), Levels(food: "50", rest: "0"));
+        var after = world.RunSteps(At(12, 3), FoodSteps - 1, Levels(rest: "0"));
 
+        Assert.Equal((ActivityKind.Service, Destination.Source(Food), FoodSteps - 1),
+            (serving.Kind, serving.Destination, serving.ServiceStepsLeft));
         Assert.Equal((ActivityKind.Sleep, Destination.Home, 0),
-            (activity.Kind, activity.Destination, activity.ServiceStepsLeft));
+            (after.Kind, after.Destination, after.ServiceStepsLeft));
+    }
+
+    // CA-58.
+    [Fact]
+    public void Run_RestRunOutAtWork_SleepsUntilAboveTheShortageThresholdAndThenWorks()
+    {
+        var world = new World();
+        world.Run(At(8), Levels(rest: "0"), hasPost: true);
+
+        var atThreshold = world.Run(At(8, 1), Levels(rest: "15"), hasPost: true);
+        var above = world.Run(At(8, 2), Levels(rest: "15.001"), hasPost: true);
+
+        Assert.Equal((ActivityKind.Sleep, Destination.Home), (atThreshold.Kind, atThreshold.Destination));
+        Assert.Equal((ActivityKind.Work, Destination.Post), (above.Kind, above.Destination));
+    }
+
+    [Fact]
+    public void Run_RestExhaustedOnTheWayToASource_GivesItUpAndFreesWhatItReserved()
+    {
+        var world = new World();
+        world.Run(At(12), Levels(food: "50"));
+
+        var activity = world.Run(At(12, 1), Levels(food: "50", rest: "0"));
+
+        Assert.Equal((ActivityKind.Sleep, Destination.Home), (activity.Kind, activity.Destination));
+        Assert.Equal([Settler], world.Sources.Abandoned);
     }
 
     [Fact]
@@ -578,8 +608,8 @@ public sealed class ServiceDecisionTests
         {
         }
 
-        public void Abandon(SettlerId settler)
-        {
-        }
+        public List<SettlerId> Abandoned { get; } = [];
+
+        public void Abandon(SettlerId settler) => Abandoned.Add(settler);
     }
 }
