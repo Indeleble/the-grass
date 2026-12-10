@@ -55,7 +55,7 @@ public sealed class CommandCodecs(CommandTypeRegistry types)
         where TCommand : struct => ((Entry<TCommand>)Of(typeof(TCommand))).Write(in command, writer);
 
     /// <summary>Reads a command of whichever type was written, boxed: it is only done when loading.</summary>
-    public object Read(ICanonicalReader reader) => ReadTextId(reader).ReadBoxed(reader);
+    public object Read(ICanonicalReader reader) => ReadEntry(reader).ReadBoxed(reader);
 
     /// <summary>The player's orders, each as step, sequence, command and result.</summary>
     public void WriteOrderLog(IReadOnlyList<LoggedOrder> orders, ICanonicalWriter writer)
@@ -82,7 +82,7 @@ public sealed class CommandCodecs(CommandTypeRegistry types)
         {
             var step = reader.ReadInt64();
             var sequence = reader.ReadInt64();
-            orders.Add(ReadTextId(reader).ReadOrder(reader, step, sequence));
+            orders.Add(ReadEntry(reader).ReadOrder(reader, step, sequence));
         }
 
         return orders;
@@ -96,7 +96,8 @@ public sealed class CommandCodecs(CommandTypeRegistry types)
             : throw new InvalidOperationException(
                 $"Command '{types.Get(commandType).Declaration.TextId}' has no codec.");
 
-    private Entry ReadTextId(ICanonicalReader reader)
+    // The codec of the type whose text id comes next.
+    private Entry ReadEntry(ICanonicalReader reader)
     {
         var textId = reader.ReadString();
         return _byTextId.TryGetValue(textId, out var entry)
