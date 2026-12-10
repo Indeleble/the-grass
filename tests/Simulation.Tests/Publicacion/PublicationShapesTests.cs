@@ -72,7 +72,7 @@ public class PublicationShapesTests
 
         Assert.Equal(
             [new ChunkHeader(Heights, 3, 1), new ChunkHeader(Heights, 7, 1)],
-            Identities(publication.Chunks));
+            publication.Chunks.Headers.ToArray());
         Assert.Equal(Filled(200), Values(publication.Chunks, 0));
         Assert.Equal(Filled(100), Values(publication.Chunks, 1));
     }
@@ -135,7 +135,7 @@ public class PublicationShapesTests
         Assert.Equal(8, merged.FirstStep);
         Assert.Equal(
             [new ChunkHeader(Heights, 1, 9), new ChunkHeader(Heights, 5, 9)],
-            Identities(merged.Chunks));
+            merged.Chunks.Headers.ToArray());
         Assert.Equal(Filled(300), Values(merged.Chunks, 0));
         Assert.Equal(Filled(200), Values(merged.Chunks, 1));
     }
@@ -334,9 +334,6 @@ public class PublicationShapesTests
         PooledSnapshot.Build<int, int>(pool, 1_000, value, static (span, filled) => span.Fill(filled));
 
     private static int[] Filled(int value) => [.. Enumerable.Repeat(value, ChunkDeltaSet.ValuesPerChunk)];
-
-    private static ChunkHeader[] Identities(ChunkDeltaSet chunks) =>
-        [.. chunks.Headers.ToArray().Select(h => new ChunkHeader(h.Layer, h.ChunkIndex, h.Version))];
 
     private static int[] Values(ChunkDeltaSet chunks, int position) =>
         chunks.Values<int>(chunks.Headers[position]).ToArray();
