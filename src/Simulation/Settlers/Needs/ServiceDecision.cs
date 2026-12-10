@@ -192,7 +192,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         }
         else
         {
-            throw new NotImplementedException();
+            _ports.Fuel.Burn(_ports.Sources.SiteOf(settler, needId), new WarmthStatus(level, default));
         }
 
         return new SettlerActivity(ActivityKind.Service, source, _serviceSteps[needId]);
