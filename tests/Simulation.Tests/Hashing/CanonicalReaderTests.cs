@@ -22,6 +22,7 @@ public class CanonicalReaderTests
         writer.Write("río");
         writer.Write([1, 2, 3]);
         writer.WriteCount(2);
+        writer.Write([4, 5]); // the elements: a count never exceeds the bytes behind it
         var reader = new CanonicalReader(writer.WrittenBytes.ToArray());
         var bytes = new byte[3];
 
