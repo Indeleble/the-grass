@@ -1,6 +1,6 @@
 // Map generation (docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, "Parameters"; ADR-0009).
-// Proposed values for a 4 km map; they are revisited after the joint spike. Restrictions between them
-// are checked apart (F4).
+// Proposed values for a 4 km map; they are revisited after the joint spike. The schema checks each range
+// alone; the restrictions between parameters (F4) are not part of it.
 {
   "$schema": "map_generation.schema.json",
   "schema_version": 1,
