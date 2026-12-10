@@ -1,11 +1,11 @@
 # Historia 005: Excavar y rellenar con volumen exacto
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-005-excavar-y-rellenar
+> **Rama**: sesion/cadena-rejilla-2
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -53,7 +53,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~TerrainEdit"`, con `TerrainEditor` sin implementar e `ITerrainEditor` sin heredar de `IOwnerWriteAccess`.
+
+```
+Con error TerrainEditTests.CanApply_AnAcceptableEdit_ChangesNothing
+  System.NotImplementedException : 256
+    at TheGrass.Simulation.World.Terrain.TerrainEditor.CanApply(...)
+Con error TerrainEditorArchitectureTests.ITerrainEditor_IsAnOwnerWriteAccess
+  Assert.True() Failure — Expected: True, Actual: False
+Con error! - Con error: 28, Superado: 2, Omitido: 0, Total: 30
+```
+
+Los 2 que pasan en rojo son la búsqueda de arquitectura (aún nadie pide el editor) y el test que comprueba la propia búsqueda.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
