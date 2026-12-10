@@ -1,13 +1,13 @@
 # Historia 010: Particiones fijas e `IPartitionRunner`
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-010-particiones-fijas
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-hash
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 10
@@ -46,7 +46,15 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~PartitionRunnerTests"` — build sin warnings con esqueletos que solo lanzan `NotImplementedException`; fallan las pruebas nuevas por esa razón:
+```
+LowestKeyPerTarget_TwoPartitionsClaimOneTarget_TheLowerKeyWins [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.  (PartitionBuffers`1..ctor)
+Run_AnyThreadCount_RunsEveryPartitionExactlyOnce(threadCount: 1) [FAIL]
+  System.NotImplementedException : The method or operation is not implemented.  (PartitionRunner..ctor)
+Constructor_FewerThanOneThread_Throws(threadCount: 0) [FAIL]
+  Expected: typeof(System.ArgumentOutOfRangeException)  Actual: typeof(System.NotImplementedException)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
