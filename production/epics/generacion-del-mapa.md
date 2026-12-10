@@ -33,7 +33,7 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 002 | Parámetros de generación y rangos | Datos | Lista | ADR-0009, ADR-0007 |
 | 003 | Restricciones entre parámetros | Datos | Lista | ADR-0009 |
 | 004 | Especies provisionales | Datos | Lista | ADR-0007, ADR-0009 |
-| 005 | Normalizar la semilla | Lógica | Lista | ADR-0009 |
+| 005 | Normalizar la semilla | Lógica | Hecha | ADR-0009 |
 | 006 | Fases, progreso y cancelación | Lógica | Lista | ADR-0009, ADR-0005 |
 | 007 | Eje del valle y cauce | Lógica | Lista | ADR-0009, ADR-0004 |
 | 008 | Bandas y terrazas | Lógica | Lista | ADR-0009 |

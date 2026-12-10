@@ -1,7 +1,7 @@
 # Historia 005: Normalizar la semilla en la capa de entrada
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [x] CA-15a: «  valle-1 » y «valle-1» dan el mismo texto; un carácter compuesto y su forma descompuesta, también. — `Normalise_SurroundingWhiteSpace_IsRemoved`, `Normalise_EquivalentSequences_GiveTheSameNfcText`
 - [x] Mayúsculas y espacios interiores se conservan. — `Normalise_CaseAndInnerSpaces_AreKept`
-- [x] `null` lanza `ArgumentNullException`; un texto vacío tras recortar, `ArgumentException` [PREGUNTA: aplicada la recomendada]. — `Normalise_Null_Throws`, `Normalise_NothingLeftAfterTrimming_Throws`
+- [x] `null` lanza `ArgumentNullException`; un texto vacío tras recortar, `ArgumentException`. Decidido (2026-12-10). — `Normalise_Null_Throws`, `Normalise_NothingLeftAfterTrimming_Throws`
 
 ## Notas de implementación
 - No hay longitud máxima: el límite es del campo de la pantalla.
@@ -60,7 +60,7 @@ Con error! - Con error: 22, Superado: 0, Omitido: 0, Total: 22
 
 `dotnet test TheGrass.sln`: Presentation 627 pasan, Simulation 4701 pasan, 0 fallan (los tests de rendimiento salen como omitidos). `dotnet build` con 0 advertencias y `dotnet format --verify-no-changes` limpio.
 
-**Decisiones propias** [PREGUNTA: aplicada la recomendada]:
+**Decisiones propias**. Decidido (2026-12-10):
 - Nombre `SeedText.Normalise`, en `TheGrass.Presentation.Input`.
 - Primero recorta y después normaliza (el orden en que lo dice D7).
 - «Espacios en blanco» es la propiedad Unicode `White_Space` (la de `string.Trim`): U+200B y U+FEFF se conservan.
@@ -79,7 +79,27 @@ Build, formato y tests en verde; conforme con ADR-0009 D7; sin Godot, sin litera
 - Desbloquea: pantalla de creación y SimCli
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia la simulación)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible)
+- [ ] /revisar-codigo aprobado. (solo autorrevisión; ver Notas de cierre)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 (autorizada por el usuario) · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 3 de 3 (aplazados: ninguno)
+**Evidencias**: `dotnet build` sin warnings; `dotnet test TheGrass.sln` en verde (Presentation 627, Simulation 4838; rendimiento omitidos); `dotnet format --verify-no-changes` limpio; test (f5a0dd6a) antes que implementación (259e323d); soak N/A; captura N/A.
+**Alcance**: 2 archivos, los de `## Archivos`. Manifiesto 2026-12-08b, vigente.
+**Desviaciones** (ADVISORY):
+- Revisión: APPROVED WITH SUGGESTIONS por autorrevisión de la misma sesión, sin contexto limpio ni `/revisar-codigo` independiente.
+- No consta que se pasara `/story-readiness`.
+- Sugerencia 1 de la revisión anotada como deuda: TD-333.
+
+**Revisión**: autorrevisión, APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+Todas se quedan (aceptadas por el usuario, 2026-12-10), en `src/Presentation/Input/SeedText.cs`:
+- `null` lanza `ArgumentNullException`; un texto vacío tras recortar, `ArgumentException`.
+- Nombre `SeedText.Normalise`, en `TheGrass.Presentation.Input`.
+- Primero recorta y después normaliza.
+- «Espacios en blanco» es la propiedad Unicode `White_Space`: U+200B y U+FEFF se conservan.
+- NFC, no NFKC: ligaduras y superíndices se conservan.
+- Un sustituto UTF-16 suelto lanza `ArgumentException`, no se repara.
