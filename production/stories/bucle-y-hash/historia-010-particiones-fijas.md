@@ -1,7 +1,7 @@
 # Historia 010: Particiones fijas e `IPartitionRunner`
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -66,7 +66,7 @@ Constructor_FewerThanOneThread_Throws(threadCount: 0) [FAIL]
 - Una excepción no corta la sección: se ejecutan todas las particiones y se lanza la de menor índice, con su tipo original (`PartitionRunner.cs`).
 - Con N hilos, el hilo que llama trabaja como uno más; se crean N − 1 (`PartitionRunner.cs`).
 - Lanzar una sección desde dentro de otra → `InvalidOperationException` con cualquier número de hilos; tras `Dispose`, `ObjectDisposedException` (`PartitionRunner.cs`).
-- Los ganadores de un conflicto salen en orden de clave; a igual clave gana la partición menor (`PartitionBuffers.cs`). [PREGUNTA: aplicada la recomendada]
+- Los ganadores de un conflicto salen en orden de clave; a igual clave gana la partición menor (`PartitionBuffers.cs`). Decidido (2026-12-10)
 - La clave es un tipo de valor (número o tupla de números), para excluir texto ordenado según el idioma del equipo (`PartitionBuffers.cs`).
 
 ## Dependencias
@@ -77,9 +77,18 @@ Constructor_FewerThanOneThread_Throws(threadCount: 0) [FAIL]
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado, ver Desviaciones)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (no aplica)
-- [x] /revisar-codigo aprobado. (autorrevisión)
+- [ ] /revisar-codigo aprobado. (solo autorrevisión, ver Notas de cierre)
 
 ## Revisión de código
 Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión (la misma sesión que implementó, sin contexto limpio) · Archivos: `IPartitionRunner.cs`, `PartitionRunner.cs`, `PartitionBuffers.cs`, `PartitionRunnerTests.cs`
 1. `StepContext` no expone `IPartitionRunner` — Consecuencia: el primer proceso que quiera paralelizar tendrá que añadirlo — Propuesta: deuda (disparador: primera sección en paralelo de un proceso, épica entidades).
 2. `PartitionBuffers<T>` no se reutiliza y `Combine` crea una lista en cada llamada — Consecuencia: ninguna mientras no haya usuarios; sin medir — Propuesta: descartar hasta que un perfil lo señale.
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: soak aplazado (no existe SimCli, aceptada); sin `/revisar-codigo` independiente (aceptada); rama de la cadena `sesion/cadena-hash`; `StepContext` sin `IPartitionRunner` (TD-329) · **Evidencias**: `PartitionRunnerTests`; build sin warnings, 4838 tests de Simulation y 605 de Presentation en verde y format limpio con `main` traído
+**Revisión**: autorrevisión sin contexto limpio, APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- A igual clave gana la partición menor y los ganadores salen en orden de clave (`PartitionBuffers.cs`) · se queda, 2026-12-10
+- Una excepción no corta la sección y se lanza la de la partición menor (`PartitionRunner.cs`) · se queda (confirmada el 2026-12-05)
+- Una sección dentro de otra lanza `InvalidOperationException`; tras `Dispose`, `ObjectDisposedException` (`PartitionRunner.cs`) · se queda, 2026-12-10
+- La clave de conflicto es un tipo de valor, nunca texto (`PartitionBuffers.cs`) · se queda, 2026-12-10

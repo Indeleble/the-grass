@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-10 · Entradas: 325 (183 abiertas, 105 cerradas, 37 aceptadas)
+Última actualización: 2026-12-10 · Entradas: 326 (184 abiertas, 105 cerradas, 37 aceptadas)
 
 **Triaje del 2026-12-04** (aprobado por el usuario). Prioridad: **Alta** = antes de un disparador; **Media** = en una historia ya asignada; **Espera** = hasta que ocurra su disparador.
 
@@ -332,3 +332,4 @@
 | TD-326 | Test | El test monta tres de los seis oyentes de muerte de `NeedsLifecycleEvents`: nada detecta que el bucle olvide uno. Aceptada: sugerencia 3 de la revisión. | tests/Simulation.Tests/Settlers/Needs/NeedsLifecycleEventsTests.cs | S | Medio | Espera | Abierta | 2026-12-10 | Disparador: la historia que cablee necesidades en el bucle (origen: necesidades 014) |
 | TD-327 | Arquitectura | Nada de la aplicación carga aún el contenido: quien lo haga en `Game` o SimCli debe incluir `WaterCoreBinding.Parameters`, o `data/water/core/core.jsonc` no tendrá enlace y faltará el lado del trozo. | src/Content/WaterCoreBinding.cs, data/water/core/core.jsonc | S | Medio | Espera | Abierta | 2026-12-10 | Disparador: la primera carga de contenido de la aplicación (origen: rejilla-del-terreno 002) |
 | TD-328 | Arquitectura | `TerrainGrid` valida la lista de IDs de sustrato pero no la conserva, y el hash y la exportación la necesitan (ADR-0008 D3, D10, D11): sin ella se hashearía o guardaría el entero de carga. Aceptada: sugerencia 1 de la autorrevisión. | src/Simulation/World/Terrain/TerrainGrid.cs | S | Medio | Media | Abierta | 2026-12-10 | Disparador: historia rejilla-del-terreno 010 (origen: rejilla-del-terreno 003) |
+| TD-329 | Arquitectura | `StepContext` no expone `IPartitionRunner` aunque ADR-0002 lo incluye: ningún proceso puede paralelizar todavía. Aceptada: sugerencia 1 de la autorrevisión. | src/Simulation/Loop/SimulationStep.cs, src/Simulation/Loop/IPartitionRunner.cs | S | Medio | Espera | Abierta | 2026-12-10 | Disparador: el primer proceso que quiera paralelizar, épica de entidades (origen: bucle-y-hash 010) |

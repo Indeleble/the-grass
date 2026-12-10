@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 28 (13 hechas; 15 listas: 14 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 28 (14 hechas; 14 listas: 14 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -50,7 +50,7 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 007 | [Anuncios y fase del reloj](../stories/bucle-y-hash/historia-007-anuncios-y-fase-del-reloj.md) · S | Lógica | Hecha | 0002 |
 | 008 | [Suscriptores externos](../stories/bucle-y-hash/historia-008-suscriptores-externos.md) · S | Integración | Hecha | 0002, 0003 |
 | 009 | [Pasos diarios y diferidos](../stories/bucle-y-hash/historia-009-pasos-diarios-y-diferidos.md) · M | Lógica | Hecha | 0002 |
-| 010 | [Particiones fijas](../stories/bucle-y-hash/historia-010-particiones-fijas.md) · M | Lógica | Lista | 0002, 0004 |
+| 010 | [Particiones fijas](../stories/bucle-y-hash/historia-010-particiones-fijas.md) · M | Lógica | Hecha | 0002, 0004 |
 | 011 | [Hash del mundo y ejecutor en línea](../stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md) · M | Integración | Lista | 0002 |
 | 012 | [`tools/SimCli` mínimo](../stories/bucle-y-hash/historia-012-simcli.md) · M | Integración | Lista | 0002, 0007, 0009, 0011 |
 | 013 | [Ejecutor en hilo propio](../stories/bucle-y-hash/historia-013-ejecutor-en-hilo-propio.md) · M | Integración | Lista | 0002 |
