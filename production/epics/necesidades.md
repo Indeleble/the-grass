@@ -1,5 +1,5 @@
 # Épica: Necesidades de los colonos (niveles, horario, servicios, calor mínimo y muerte por privación)
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (7 hechas, 10 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (8 hechas, 9 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
 > **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (aprobada, 2026-12-08) · **Módulo**: colonos / necesidades (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Needs/`)
 
 ## Visión general
@@ -59,7 +59,7 @@ Cobertura: 11 de 11 por ADRs aprobados.
 | 005 | [Horario, franjas y jornada configurable](../stories/necesidades/historia-005-horario-franjas-y-jornada.md) · M | Lógica | Hecha (2026-12-09; sin soak: no existe SimCli; CA-52 parcial: horas de trabajo en 014 y 015; cableado en TD-232) | 0007, 0003 |
 | 006 | [Servicio de agua, comida y descanso (F2) y escala k](../stories/necesidades/historia-006-servicio-agua-comida-descanso.md) · M | Lógica | Hecha (2026-12-10; sin soak: no existe SimCli; CA-96 parcial: existencias iniciales en inicio-y-fin) | 0004, 0003 |
 | 007 | [Quema de leña y ceniza](../stories/necesidades/historia-007-quema-de-lena-y-ceniza.md) · M | Lógica | Lista | 0003, 0004 |
-| 008 | [Decisión de servicio por franja y urgencia](../stories/necesidades/historia-008-decision-de-servicio.md) · L | Lógica | Lista | 0002, 0014 |
+| 008 | [Decisión de servicio por franja y urgencia](../stories/necesidades/historia-008-decision-de-servicio.md) · L | Lógica | Hecha (2026-12-10; sin soak: no existe SimCli; CA-53 parcial: la bajada de agua es desgaste; destino lógico, TD-289 a TD-292) | 0002, 0014 |
 | 009 | [Elección de fuente, reservas y reparto](../stories/necesidades/historia-009-fuente-reservas-y-reparto.md) · L | Integración | Lista | 0014, 0015, 0028 |
 | 010 | [Extracción de agua y saldo diferido](../stories/necesidades/historia-010-extraccion-de-agua.md) · M | Integración | Lista | 0003, 0004 |
 | 011 | [Plazas de vivienda, campamento y descanso agotado](../stories/necesidades/historia-011-plazas-campamento-y-descanso-agotado.md) · M | Lógica | Lista | 0002, 0006 |
