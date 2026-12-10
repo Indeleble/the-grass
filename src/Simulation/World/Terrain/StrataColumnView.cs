@@ -8,17 +8,28 @@ namespace TheGrass.Simulation.World.Terrain;
 /// </summary>
 public readonly ref struct StrataColumnView
 {
-    public int FillCount => throw new NotImplementedException();
+    private readonly ReadOnlySpan<FillStratumRow> _fills;
 
-    public byte TopLayerSubstrate => throw new NotImplementedException();
+    internal StrataColumnView(ReadOnlySpan<FillStratumRow> fillsBottomToTop) => _fills = fillsBottomToTop;
+
+    public int FillCount => _fills.Length;
+
+    public byte TopLayerSubstrate { get; internal init; }
 
     /// <summary>In units of <see cref="Elevation"/>; zero when nothing is left.</summary>
-    public int TopLayerThickness => throw new NotImplementedException();
+    public int TopLayerThickness { get; internal init; }
 
-    public byte BottomSubstrate => throw new NotImplementedException();
+    public byte BottomSubstrate { get; internal init; }
 
-    public Elevation BottomTop => throw new NotImplementedException();
+    public Elevation BottomTop { get; internal init; }
 
     /// <summary>The fill at a depth, where zero is the one on top.</summary>
-    public FillStratumRow FillFromTop(int depth) => throw new NotImplementedException();
+    /// <exception cref="ArgumentOutOfRangeException">A depth outside the pile.</exception>
+    public FillStratumRow FillFromTop(int depth)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(depth);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(depth, _fills.Length);
+
+        return _fills[_fills.Length - 1 - depth];
+    }
 }

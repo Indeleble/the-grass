@@ -18,9 +18,11 @@ public sealed class TerrainGrid : ITerrainReader
     private readonly byte[] _bottomSubstrate;
     private readonly int[] _bottomTop;
     private readonly byte[] _occupancy;
+    private readonly FillStrata _fillStrata = new();
 
     /// <exception cref="ArgumentException">A layer that does not have one value per cell, a list of IDs that
-    /// is too long or has a blank or repeated one, or a substrate beyond that list.</exception>
+    /// is too long or has a blank or repeated one, a substrate beyond that list, or a fill off the map or
+    /// without thickness.</exception>
     public TerrainGrid(InitialTerrain terrain)
     {
         ArgumentNullException.ThrowIfNull(terrain);
@@ -36,6 +38,12 @@ public sealed class TerrainGrid : ITerrainReader
 
         ThrowIfBeyondTheIds(_topLayerSubstrate, terrain.SubstrateIds.Count, nameof(terrain.TopLayerSubstrate));
         ThrowIfBeyondTheIds(_bottomSubstrate, terrain.SubstrateIds.Count, nameof(terrain.BottomSubstrate));
+
+        foreach (var row in terrain.FillStrata)
+        {
+            ThrowIfDoesNotFit(row, terrain.SubstrateIds.Count);
+            _fillStrata.Push(row);
+        }
     }
 
     public GridShape Shape { get; }
@@ -44,9 +52,29 @@ public sealed class TerrainGrid : ITerrainReader
 
     public CellOccupancy Occupancy(CellIndex cell) => (CellOccupancy)_occupancy[cell.Value];
 
-    public StrataColumnView Column(CellIndex cell) => throw new NotImplementedException();
+    // The base never changes: what was dug is derived from the surface and the pile (ADR-0008 D3).
+    public StrataColumnView Column(CellIndex cell)
+    {
+        var fills = _fillStrata.Of(cell);
+        var originalTop = _surface[cell.Value];
+        foreach (var fill in fills)
+        {
+            originalTop = checked(originalTop - fill.Thickness);
+        }
 
-    public ChunkRows<FillStratumRow> FillStrata(TerrainChunk chunk) => throw new NotImplementedException();
+        var bottomTop = _bottomTop[cell.Value];
+        var topLayer = checked(Math.Min(originalTop, _referenceSurface[cell.Value]) - bottomTop);
+
+        return new StrataColumnView(fills)
+        {
+            TopLayerSubstrate = _topLayerSubstrate[cell.Value],
+            TopLayerThickness = Math.Max(0, topLayer),
+            BottomSubstrate = _bottomSubstrate[cell.Value],
+            BottomTop = new Elevation(Math.Min(originalTop, bottomTop)),
+        };
+    }
+
+    public ChunkRows<FillStratumRow> FillStrata(TerrainChunk chunk) => _fillStrata.In(Shape, chunk);
 
     public void CopyChunk<T>(TerrainChunk chunk, DenseLayer<T> layer, Span<T> destination)
         where T : unmanaged
@@ -89,6 +117,16 @@ public sealed class TerrainGrid : ITerrainReader
         }
 
         return source.ToArray();
+    }
+
+    private void ThrowIfDoesNotFit(FillStratumRow row, int idCount)
+    {
+        if (row.Cell.Value >= Shape.CellCount || row.Thickness <= 0 || row.Substrate >= idCount)
+        {
+            throw new ArgumentException(
+                $"A fill does not fit a map of {Shape.CellCount} cells and {idCount} substrates: {row}.",
+                nameof(row));
+        }
     }
 
     private static void ThrowIfIdsAreNotValid(IReadOnlyList<string> ids)
