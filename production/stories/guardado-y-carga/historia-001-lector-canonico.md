@@ -1,13 +1,13 @@
 # Historia 001: Lector canónico: rechazos y valores límite
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/guardado-y-carga-001-lector-canonico
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-guardado
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), «Pendiente de arquitectura»
@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Guardado/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-10, `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~Guardado.CanonicalReaderTests"` → `Pruebas totales: 44 · Correcto: 30 · Incorrecto: 14`. Los 14, «Assert.Throws() Failure: No exception was thrown · Expected: InvalidDataException»: `ReadDouble_NotFinite_IsInvalidData` (5), `ReadBoolean_OtherThanZeroOrOne_IsInvalidData` (2), `ReadCount_AboveTheBytesLeft_IsInvalidData` (2) y `ReadString_NotValidUtf8_IsInvalidData` (5). Los otros 30 caracterizan lo que el lector de comandos 013 ya cumplía.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
