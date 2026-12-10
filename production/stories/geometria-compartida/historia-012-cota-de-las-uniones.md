@@ -1,7 +1,7 @@
 # Historia 012: Cota de la plataforma y rampas de las ramas
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,12 +24,12 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-GEO012-1: GIVEN una ladera THEN la plataforma es horizontal de lado y en rampa en el sentido de la ladera; en llano, horizontal.
-- [ ] CA-GEO012-2: los vértices compartidos tienen una sola altura; cada rama llega a la plataforma en `union_rampa_m` sin salto.
-- [ ] CA-42 (parte de dominio): GIVEN una unión con un camino existente THEN manda su cota y se informa `manda_camino_existente`.
-- [ ] CA-GEO012-4: `union_rampa_m` ≤ 0 lanza `ArgumentOutOfRangeException`.
-- [ ] Determinismo: alturas iguales en dos construcciones.
-- [ ] Rendimiento: sin presupuesto propio.
+- [x] CA-GEO012-1: GIVEN una ladera THEN la plataforma es horizontal de lado y en rampa en el sentido de la ladera; en llano, horizontal. — `Of_FlatGround_GivesALevelPlatform`, `Of_Hillside_PutsThePlatformOnAPlaneSlopingWithTheGround`, `HeightAt_AcrossTheSlope_IsLevel`
+- [x] CA-GEO012-2: los vértices compartidos tienen una sola altura; cada rama llega a la plataforma en `union_rampa_m` sin salto. — `Of_AnyJunction_GivesOneHeightPerSharedVertex`, `HeightOnStrip_AlongTheRamp_…WithoutAJump`, `Of_BranchShorterThanTheRamp_…`
+- [x] CA-42 (parte de dominio): GIVEN una unión con un camino existente THEN manda su cota y se informa `manda_camino_existente`. — `Of_JunctionWithAnExistingRoad_TakesItsHeightAndSaysSo` (código `existing_road_prevails`)
+- [x] CA-GEO012-4: `union_rampa_m` ≤ 0 lanza `ArgumentOutOfRangeException`. — `Of_RampNotPositiveOrNegativeMaximumRise_Throws`
+- [x] Determinismo: alturas iguales en dos construcciones. — `Of_Twice_GivesTheSameHeights`
+- [x] Rendimiento: sin presupuesto propio.
 
 ## Notas de implementación
 - Las alturas del terreno llegan como entrada: no se lee la rejilla.
@@ -38,9 +38,10 @@
 - Rasante y cortes: caminos y terraformación.
 
 ## Archivos
-- src/Simulation/Geometry/JunctionElevation.cs
+- src/Simulation/Geometry/JunctionElevation.cs (nuevo)
 - src/Simulation/Geometry/JunctionBuilder.cs
-- tests/Simulation.Tests/Geometria/JunctionElevationTests.cs
+- src/Simulation/Geometry/JunctionPieces.cs
+- tests/Simulation.Tests/Geometry/JunctionElevationTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -53,7 +54,29 @@ System.NotImplementedException : The method or operation is not implemented.
   at TheGrass.Simulation.Geometry.JunctionElevation.Of(...) JunctionElevation.cs
 Con error! - Con error: 76, Superado: 0, Omitido: 0, Total: 76
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` (2026-12-10): Simulation 4363 y Presentation 605, 0 fallos; build sin warnings; `dotnet format --verify-no-changes` limpio. Commits: test `6cee0648` → feat `a7e3506e`.
+
+## Desviaciones
+- Soak aplazado: no existe SimCli.
+- Los tests van en `tests/Simulation.Tests/Geometry/` (como el resto), no en `Geometria/`.
+- Un archivo más de los previstos: `JunctionPieces.cs` guarda el eje y el corte de cada rama.
+- El plano se calcula en enteros exactos, no en `double` como dice ADR-0016 D4.
+- Manifiesto 2026-12-08b (la historia nació con 2026-12-03c).
+
+## Decisiones
+- [PREGUNTA: aplicada la recomendada] El terreno entra como un plano en el nodo (cota y subida por millón hacia +X y +Z); lo ajusta quien lee la rejilla.
+- [PREGUNTA: aplicada la recomendada] La plataforma limita su pendiente a la máxima del tipo (caminos, regla 1, U1), acortando la subida en la misma dirección.
+- [PREGUNTA: aplicada la recomendada] Con un camino existente manda su cota en el nodo; la inclinación sigue siendo la del terreno. El motivo se informa siempre que hay camino existente.
+- [PREGUNTA: aplicada la recomendada] La rampa es lineal desde el corte de la rama; en una rama más corta que `union_rampa_m` se acorta para llegar al perfil en su extremo.
+- [PREGUNTA: aplicada la recomendada] El perfil propio de cada rama llega por `IBranchProfile` (rasante y cortes quedan fuera).
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión (la misma sesión que implementó) · Archivos: JunctionElevation, JunctionBuilder, JunctionPieces
+1. Las tiras no tienen vértices donde acaba la rampa — Consecuencia: una malla que solo interpole `VertexHeights` reparte la rampa por toda la tira — Propuesta: deuda (disparador: malla de caminos; debe subdividir y llamar a `HeightOnStrip`).
+2. Un vértice compartido por dos tiras absorbidas toma la cota de la primera — Consecuencia: `HeightOnStrip` de la otra puede dar otra cota en ese punto — Propuesta: deuda, junto a TD-245.
+3. Cada unión hace su rampa sin mirar la del otro extremo del tramo — Consecuencia: en un tramo más corto que los dos cortes y las dos rampas, las cotas intermedias pueden no casar — Propuesta: deuda (disparador: evaluador de caminos).
+4. `junction_ramp_m` no está en `data/logistics/roads/junctions.jsonc` — Consecuencia: el evaluador no tiene de dónde leerlo — Propuesta: deuda (disparador: carga de las uniones en el evaluador).
+5. `JunctionBuilder.cs` supera las 600 líneas (ya las superaba) — Consecuencia: cuesta de leer — Propuesta: deuda (sacar `BranchAxis` a su archivo en un commit de refactor).
 
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-010-union-de-un-nodo.md
