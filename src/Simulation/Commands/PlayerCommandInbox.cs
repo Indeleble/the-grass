@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using TheGrass.Simulation.Hashing;
 
 namespace TheGrass.Simulation.Commands;
 
@@ -102,6 +103,30 @@ internal sealed class PlayerCommandInbox(CommandQueue queue) : IPlayerCommandInb
         return tickets.MoveToImmutable();
     }
 
+    // The orders still queued, in order and without a number: they have none until they are sealed.
+    internal void WriteQueued(CommandCodecs codecs, ICanonicalWriter writer)
+    {
+        lock (_gate)
+        {
+            writer.WriteCount(_queued.Count);
+            foreach (var order in _queued)
+            {
+                order.Write(codecs, writer);
+            }
+        }
+    }
+
+    // What a save held. The orders get a new ticket: the one they had is not saved.
+    internal void Restore(long lastSequence, IReadOnlyList<PlayerOrder> orders)
+    {
+        lock (_gate)
+        {
+            _lastSequence = lastSequence;
+            _queued.Clear();
+            Accept(orders);
+        }
+    }
+
     // The cut at the start of a step: what is queued now is sealed with it.
     internal void SealQueued()
     {
@@ -122,10 +147,14 @@ internal abstract class PlayerOrder
     public CommandTicket Ticket { get; set; }
 
     public abstract void SendTo(CommandQueue queue, long sequence);
+
+    public abstract void Write(CommandCodecs codecs, ICanonicalWriter writer);
 }
 
 internal sealed class PlayerOrder<TCommand>(TCommand command) : PlayerOrder
     where TCommand : struct
 {
     public override void SendTo(CommandQueue queue, long sequence) => queue.Enqueue(Ticket, sequence, in command);
+
+    public override void Write(CommandCodecs codecs, ICanonicalWriter writer) => codecs.Write(in command, writer);
 }

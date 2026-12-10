@@ -1,5 +1,5 @@
 # Épica: Guardado y carga (contrato y guardado mínimo)
-> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (15 listas: 14 del MVP y 1 del vertical slice; 1 bloqueada) · **Manifiesto**: 2026-12-04c · **Orden**: 7
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (3 hechas, 14 listas: 13 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 7
 > **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (aprobada; lo visible va en una épica de Presentación) · **Módulo**: guardado (`TheGrass.Simulation`)
 
 ## Visión general
@@ -38,8 +38,8 @@ El estado de cada sistema (mapa-005, terra-009, agua-008, veg-006, rec-001, cult
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Lector canónico: rechazos](../stories/guardado-y-carga/historia-001-lector-canonico.md) | Lógica | Lista | 0012, 0002 |
-| 002 | [Contrato ISavableState](../stories/guardado-y-carga/historia-002-contrato-isavablestate.md) | Lógica | Lista | 0012 |
+| 001 | [Lector canónico: rechazos](../stories/guardado-y-carga/historia-001-lector-canonico.md) | Lógica | Hecha | 0012, 0002 |
+| 002 | [Contrato ISavableState](../stories/guardado-y-carga/historia-002-contrato-isavablestate.md) | Lógica | Hecha | 0012 |
 | 003 | [IDs de contenido y ausentes](../stories/guardado-y-carga/historia-003-ids-de-contenido-y-ausentes.md) | Lógica | Lista | 0012, 0007 |
 | 004 | [Continuidad en memoria](../stories/guardado-y-carga/historia-004-continuidad-en-memoria.md) | Integración | Lista | 0012, 0002, 0003 |
 | 005 | [Carga que construye un mundo nuevo](../stories/guardado-y-carga/historia-005-carga-que-construye-un-mundo-nuevo.md) | Integración | Lista | 0012 |
