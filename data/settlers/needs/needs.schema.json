@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "needs",
+    "alerts",
     "initial_level",
     "child_consumption_factor",
     "comfort_temperature_c",
@@ -42,6 +43,15 @@
           "maximum": 50000,
           "x-class": "natural"
         }
+      }
+    },
+    "alert": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "severity"],
+      "properties": {
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "severity": { "enum": ["critical", "informative"] }
       }
     },
     "source": {
@@ -130,6 +140,15 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/need" }
+    },
+    "alerts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shortage", "out_of_stock"],
+      "properties": {
+        "shortage": { "$ref": "#/$defs/alert" },
+        "out_of_stock": { "$ref": "#/$defs/alert" }
+      }
     },
     "initial_level": { "$ref": "#/$defs/level" },
     "child_consumption_factor": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },

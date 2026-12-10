@@ -70,6 +70,13 @@
     { "id": "shelter", "kind": "condition" }
   ],
 
+  // The alerts this system publishes: a shortage of a need, which pauses the game, and an urgent need with
+  // nowhere to serve it, which only informs. They move to the catalogue of alerts once it exists.
+  "alerts": {
+    "shortage": { "type": "settler_shortage", "severity": "critical" },
+    "out_of_stock": { "type": "out_of_stock", "severity": "informative" }
+  },
+
   // Level of every need of a settler who is born or starts the game.
   "initial_level": 100,
 

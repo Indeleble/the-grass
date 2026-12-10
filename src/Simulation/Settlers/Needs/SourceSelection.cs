@@ -16,7 +16,7 @@ public sealed record ServiceAmounts(NeedService Service, FuelBurning Fuel, FlowS
 /// </summary>
 public sealed class SourceSelection(
     NeedsDefinition needs, ServiceAmounts amounts, INeedSources sources, INeedReservations stock)
-    : IReachableSources, IHashableState, IDeathEvents
+    : IReachableSources, IDrinkers, IHashableState, IDeathEvents, INeedShortfalls
 {
     private const long NoBuilding = -1;
 
@@ -33,7 +33,7 @@ public sealed class SourceSelection(
     public bool HasReachableSource(SettlerId settler, int needId)
     {
         // Its level has not risen yet: asking again would draw the same water twice.
-        if (!UsesStock(needId) && !_awaitingWater.RowsOf(settler).IsEmpty)
+        if (IsAwaitingWater(settler, needId))
         {
             return false;
         }
@@ -54,6 +54,10 @@ public sealed class SourceSelection(
 
         return false;
     }
+
+    // A drink that has not been answered had a source, whatever HasReachableSource says meanwhile.
+    public bool LacksSource(SettlerId settler, int needId) =>
+        !IsAwaitingWater(settler, needId) && !HasReachableSource(settler, needId);
 
     public bool Claim(in SourceClaim claim)
     {
@@ -160,6 +164,9 @@ public sealed class SourceSelection(
     }
 
     private bool UsesStock(int needId) => needs.Needs[needId].Source.Kind != NeedSourceKind.Water;
+
+    private bool IsAwaitingWater(SettlerId settler, int needId) =>
+        !UsesStock(needId) && !_awaitingWater.RowsOf(settler).IsEmpty;
 
     private bool IsAvailable(int needId, in SupplyPoint candidate) =>
         UsesStock(needId) ? candidate.Free.Numerator > 0 : candidate.Water != WaterState.Dry;

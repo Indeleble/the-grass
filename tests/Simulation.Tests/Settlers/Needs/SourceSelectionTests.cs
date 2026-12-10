@@ -163,6 +163,30 @@ public sealed class SourceSelectionTests
         Assert.Equal(2, world.Stock.Drunk);
     }
 
+    // Story necesidades-013: for the alerts, a drink not yet answered is not a lack of water.
+    [Fact]
+    public void LacksSource_WaterNotYetAnswered_IsNotALackOfWater()
+    {
+        var world = new World();
+        world.Stock.AddWater(1, WaterState.Wet, 100);
+        world.Settler(1, water: "40");
+
+        Drink(world, At(12));
+
+        Assert.False(world.LacksSource(1, Water));
+    }
+
+    [Theory]
+    [InlineData("0", true)]
+    [InlineData("5", false)]
+    public void LacksSource_AStorage_DependsOnItsFreeStock(string free, bool lacks)
+    {
+        var world = new World();
+        world.Stock.AddStorage(1, Food, free);
+
+        Assert.Equal(lacks, world.LacksSource(1, Food));
+    }
+
     [Fact]
     public void WriteState_AnAnswerOfWaterStillPending_IsPartOfTheHash()
     {
@@ -524,6 +548,8 @@ public sealed class SourceSelectionTests
         public SettlerActivity ActivityOf(int id) => _activities[id];
 
         public void WaterAnswered(int id) => _selection.WaterAnswered(new SettlerId(id));
+
+        public bool LacksSource(int id, int need) => _selection.LacksSource(new SettlerId(id), need);
 
         public PlacedSource? PlaceOf(int id) => _selection.PlaceOf(new SettlerId(id));
 

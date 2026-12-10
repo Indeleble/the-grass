@@ -1,5 +1,5 @@
 # Épica: Necesidades de los colonos (niveles, horario, servicios, calor mínimo y muerte por privación)
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (11 hechas, 6 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (14 hechas, 3 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
 > **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (aprobada, 2026-12-08) · **Módulo**: colonos / necesidades (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Needs/`)
 
 ## Visión general
@@ -61,11 +61,11 @@ Cobertura: 11 de 11 por ADRs aprobados.
 | 007 | [Quema de leña y ceniza](../stories/necesidades/historia-007-quema-de-lena-y-ceniza.md) · M | Lógica | Hecha (2026-12-10; sin soak: no existe SimCli; CA-11, CA-33 y CA-93 parciales: celda de la ceniza y masa con recursos; TD-293 a TD-296) | 0003, 0004 |
 | 008 | [Decisión de servicio por franja y urgencia](../stories/necesidades/historia-008-decision-de-servicio.md) · L | Lógica | Hecha (2026-12-10; sin soak: no existe SimCli; CA-53 parcial: la bajada de agua es desgaste; destino lógico, TD-289 a TD-292) | 0002, 0014 |
 | 009 | [Elección de fuente, reservas y reparto](../stories/necesidades/historia-009-fuente-reservas-y-reparto.md) · L | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; rendimiento parcial: sin medida en ms; TD-297 a TD-299) | 0014, 0015, 0028 |
-| 010 | [Extracción de agua y saldo diferido](../stories/necesidades/historia-010-extraccion-de-agua.md) · M | Integración | Lista | 0003, 0004 |
+| 010 | [Extracción de agua y saldo diferido](../stories/necesidades/historia-010-extraccion-de-agua.md) · M | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; sin cablear; CA-30 parcial; TD-319 a TD-321) | 0003, 0004 |
 | 011 | [Plazas de vivienda, campamento y descanso agotado](../stories/necesidades/historia-011-plazas-campamento-y-descanso-agotado.md) · M | Lógica | Hecha (2026-12-10; sin soak: no existe SimCli; sin cablear en el bucle; TD-300 a TD-302) | 0002, 0006 |
 | 012 | [Muerte por privación y lectura para ciclo de vida](../stories/necesidades/historia-012-muerte-por-privacion.md) · M | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; CA-99 de ciclo de vida parcial: la parte del mod en ciclo de vida 011) | 0003, 0002 |
-| 013 | [Avisos de carencia y textos](../stories/necesidades/historia-013-avisos-de-carencia-y-textos.md) · M | Integración | Lista | 0022, 0027 |
-| 014 | [Nacimiento, muerte y horas de trabajo](../stories/necesidades/historia-014-nacimiento-muerte-y-horas-de-trabajo.md) · S | Integración | Lista | 0003, 0006 |
+| 013 | [Avisos de carencia y textos](../stories/necesidades/historia-013-avisos-de-carencia-y-textos.md) · M | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; sin cablear; rendimiento sin medir; desviación de ADR-0022; TD-322 a TD-324) | 0022, 0027 |
+| 014 | [Nacimiento, muerte y horas de trabajo](../stories/necesidades/historia-014-nacimiento-muerte-y-horas-de-trabajo.md) · S | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; sin cablear; CA-43 parcial: horas en trabajo; TD-325 y TD-326) | 0003, 0006 |
 | 015 | [Órdenes del jugador, auditoría de comandos, guardado y mods](../stories/necesidades/historia-015-ordenes-auditoria-guardado-y-mods.md) · M | Integración | Lista | 0012, 0021 |
 | 016 | [Determinismo y soak de veinte años](../stories/necesidades/historia-016-determinismo-y-soak.md) · M | Lógica | Lista | 0002, 0004 |
 | 017 | [Presentación: colonos, leña y panel](../stories/necesidades/historia-017-presentacion.md) · M | UI | Lista | 0010, 0027 |

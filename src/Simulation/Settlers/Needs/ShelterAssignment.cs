@@ -12,11 +12,11 @@ namespace TheGrass.Simulation.Settlers.Needs;
 /// Who has a place in which dwelling (necesidades, rule 16). The daily step costs O(s log s + d log d) for s
 /// settlers and d dwellings, and only allocates when either grows.
 /// </summary>
-public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState
+public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState, IDeathEvents
 {
     private const int NoDwelling = 0;
 
-    // One row per settler seen: its dwelling, or none. Rows are never removed here.
+    // One row per settler seen: its dwelling, or none. A row is only removed when its settler dies.
     private readonly ChildTable<SettlerId, int> _dwellings = new();
 
     // Buffers of a run, kept so that it does not allocate. Neither state nor read between runs.
@@ -57,6 +57,21 @@ public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState
         }
     }
 
+    /// <summary>
+    /// A newborn takes a free place of the dwelling of its mother, or else of its father, before the next daily
+    /// run gives it to anyone else (rule 16). With none free, it has no place until that run.
+    /// </summary>
+    // [PREGUNTA: aplicada la recomendada — with the parents in two dwellings, the mother's goes first]
+    // It costs O(d + s) per birth, for d dwellings and s settlers: births are a few a day at most.
+    public void PlaceNewborn(SettlerId child, SettlerId mother, SettlerId father)
+    {
+        var dwelling = HasFreePlace(DwellingOf(mother)) ? DwellingOf(mother) : DwellingOf(father);
+        Store(child, HasFreePlace(dwelling) ? dwelling : NoDwelling);
+    }
+
+    /// <summary>Its place is free at once.</summary>
+    public void SettlerDied(SettlerId settler) => _dwellings.RemoveParent(settler);
+
     /// <returns>The building where the settler has its place, or 0 if it has none and sleeps at the camp.</returns>
     public int DwellingOf(SettlerId settler)
     {
@@ -83,6 +98,31 @@ public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState
         ArgumentNullException.ThrowIfNull(writer);
         TableExport.WriteRows(writer, _dwellings);
         writer.WriteBlock<int>(_dwellings.Rows);
+    }
+
+    // A dwelling that is no longer published offers none.
+    private bool HasFreePlace(int dwelling)
+    {
+        if (dwelling == NoDwelling)
+        {
+            return false;
+        }
+
+        var taken = 0;
+        foreach (var other in _dwellings.Rows)
+        {
+            taken += other == dwelling ? 1 : 0;
+        }
+
+        foreach (ref readonly var published in housing.Dwellings)
+        {
+            if (published.BuildingId == dwelling)
+            {
+                return published.Places > taken;
+            }
+        }
+
+        return false;
     }
 
     // Every place of every dwelling, by building id; each settler that keeps or takes one is subtracted.

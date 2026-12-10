@@ -1,0 +1,54 @@
+# Texts of the needs of settlers and of their alerts (ADR-0027 D2). They only say what is already happening.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Name of a need, as an alert gives it.
+msgid "needs.water.name"
+msgstr "Water"
+
+msgid "needs.food.name"
+msgstr "Food"
+
+msgid "needs.rest.name"
+msgstr "Rest"
+
+msgid "needs.warmth.name"
+msgstr "Heat"
+
+#. Text of the icon over a settler who is going without water.
+msgid "needs.water.shortage"
+msgstr "Thirst"
+
+#. Text of the icon over a settler who is going without food.
+msgid "needs.food.shortage"
+msgstr "Hunger"
+
+#. Text of the icon over a settler who is going without rest.
+msgid "needs.rest.shortage"
+msgstr "Exhaustion"
+
+#. Text of the icon over a settler who is going without heat.
+msgid "needs.warmth.shortage"
+msgstr "Cold"
+
+#. Title of the alert about settlers going without a need.
+msgid "alerts.settler_shortage.title"
+msgstr "Settlers going without"
+
+#. 'need' is the name of the need; 'count' is the number of settlers affected.
+msgid "alerts.settler_shortage.body"
+msgstr "{count, plural, one {{count, number} settler is going without: {need}.} other {{count, number} settlers are going without: {need}.}}"
+
+#. Title of the alert about settlers who need something that is nowhere within reach.
+msgid "alerts.out_of_stock.title"
+msgstr "Nothing within reach"
+
+#. 'need' is the name of the need; 'count' is the number of settlers affected.
+msgid "alerts.out_of_stock.body"
+msgstr "{count, plural, one {{count, number} settler has nothing within reach for: {need}.} other {{count, number} settlers have nothing within reach for: {need}.}}"
+
+#. Cause of a shortage of water.
+msgid "reasons.needs.no_water"
+msgstr "There is no visible water within reach."
