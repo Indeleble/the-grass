@@ -8,6 +8,9 @@ namespace TheGrass.Content;
 /// <summary>The rules between the values of the needs.</summary>
 internal sealed class NeedsRules : ICrossValidator
 {
+    // Not a design value: the tag whose behaviour is burning, where what a unit gives is data of each fuel.
+    private const string FuelTag = "fuel";
+
     public string Id => "needs.rules";
 
     public IReadOnlyList<string> Reads => [NeedsDefinitionValidator.NeedsName, WorldTimeBinding.Name];
@@ -58,11 +61,23 @@ internal sealed class NeedsRules : ICrossValidator
             yield return report.At(pointer, $"need '{id}': 'points_per_unit' and 'max_units_per_service' go together");
         }
 
+        if (IsServedByAmount(need["source"]!.AsObject()) && !need.ContainsKey("points_per_unit"))
+        {
+            yield return report.At(pointer, $"need '{id}': 'points_per_unit' and 'max_units_per_service' are required for a source of water or of a resource");
+        }
+
         foreach (var error in SourceErrors(report, need, pointer, id, step))
         {
             yield return error;
         }
     }
+
+    private static bool IsServedByAmount(JsonObject source) => TextOf(source, "kind") switch
+    {
+        "water" => true,
+        "resource_tag" => !source.ContainsKey("name") || TextOf(source, "name") != FuelTag,
+        _ => false,
+    };
 
     private static IEnumerable<ContentError> SourceErrors(FileReport report, JsonObject need, string pointer, string id, int step)
     {
