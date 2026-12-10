@@ -1,13 +1,13 @@
 # Historia 012: Cota de la plataforma y rampas de las ramas
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/geometria-compartida-012-cota-de-las-uniones
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-geometria
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), regla 1 (U1)
@@ -47,7 +47,12 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con solo las firmas, `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~JunctionElevationTests"` (2026-12-10):
+```
+System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Simulation.Geometry.JunctionElevation.Of(...) JunctionElevation.cs
+Con error! - Con error: 76, Superado: 0, Omitido: 0, Total: 76
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
