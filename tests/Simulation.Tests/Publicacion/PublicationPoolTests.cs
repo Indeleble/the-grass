@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
@@ -172,7 +171,6 @@ public class PublicationPoolTests
     {
         const int Steps = 5_000;
         var registry = Recording();
-        using var finished = new ManualResetEventSlim();
         var events = new List<long>();
 
         var simulation = Task.Run(
@@ -182,12 +180,11 @@ public class PublicationPoolTests
                 {
                     registry.Publish(ContextOf(step));
                 }
-
-                finished.Set();
             },
             TestContext.Current.CancellationToken);
 
-        while (!finished.IsSet)
+        // Waits for the task and not for a signal from it, so that a failing publication does not hang the test.
+        while (!simulation.IsCompleted)
         {
             Drain(registry.View, events);
         }
