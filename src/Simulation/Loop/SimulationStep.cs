@@ -18,10 +18,15 @@ public sealed class SimulationStep
     private readonly IStepPublisher? _publisher;
 
     // Resolved once, so that a step neither orders nor allocates anything for its processes.
-    private readonly Dictionary<StepPhase, ScheduledProcess[]> _phases;
+    private readonly Dictionary<StepPhase, (ProcessDescriptor Descriptor, IStepProcess Process)[]> _phases;
+    private readonly DailyScheduler _daily;
 
     private long _completedSteps;
 
+    /// <summary>
+    /// <paramref name="deferred"/> is needed if a process is deferred: without it this throws
+    /// <see cref="ArgumentException"/>. It is state, so the caller also hands it to the hash.
+    /// </summary>
     public SimulationStep(
         WorldTimeParameters time,
         CommandQueue commands,
@@ -34,6 +39,7 @@ public sealed class SimulationStep
         _commands = commands;
         _publisher = publisher;
         _phases = InOrder(processes);
+        _daily = new DailyScheduler(_phases[StepPhase.Daily], deferred);
     }
 
     /// <summary>Steps completed. Set it to resume a game; it adds a step when phase 2 ends.</summary>
@@ -69,7 +75,7 @@ public sealed class SimulationStep
             NaturalDays = NaturalDays.At(_calendar, _completedSteps),
             Announcement = context.ClosesDay ? Announce(context.StartDate, end) : null,
         };
-        RunPhase(StepPhase.Daily, in context);
+        _daily.Run(in context);
         RunPhase(StepPhase.Subscribers, in context);
 
         context = context with { Date = end };
@@ -119,37 +125,24 @@ public sealed class SimulationStep
     {
         foreach (var scheduled in _phases[phase])
         {
-            if (scheduled.Cadence == Cadence.EveryStep || context.ClosesDay)
+            if (scheduled.Descriptor.Cadence == Cadence.EveryStep || context.ClosesDay)
             {
                 scheduled.Process.Run(in context);
             }
         }
     }
 
-    private static Dictionary<StepPhase, ScheduledProcess[]> InOrder(IEnumerable<IStepProcess> processes)
+    private static Dictionary<StepPhase, (ProcessDescriptor Descriptor, IStepProcess Process)[]> InOrder(
+        IEnumerable<IStepProcess> processes)
     {
         var declared = processes.Select(process => (process.Descriptor, Process: process)).ToList();
-        RejectDeferred(declared.Select(entry => entry.Descriptor));
         var schedule = ProcessSchedule.Build(declared.Select(entry => entry.Descriptor));
         var byId = declared.ToDictionary(entry => entry.Descriptor.Id, entry => entry.Process, StringComparer.Ordinal);
 
         return Enum.GetValues<StepPhase>().ToDictionary(
             phase => phase,
             phase => schedule.InPhase(phase)
-                .Select(descriptor => new ScheduledProcess(descriptor.Cadence, byId[descriptor.Id]))
+                .Select(descriptor => (descriptor, byId[descriptor.Id]))
                 .ToArray());
     }
-
-    // The deferred step is not run yet, and a process that never runs must not pass unnoticed.
-    private static void RejectDeferred(IEnumerable<ProcessDescriptor> descriptors)
-    {
-        var deferred = descriptors.FirstOrDefault(process => process.Cadence == Cadence.DeferredDayClose);
-        if (deferred is not null)
-        {
-            throw new NotSupportedException(
-                $"Process '{deferred.Id}' declares {deferred.Cadence}, which the step does not run yet.");
-        }
-    }
-
-    private readonly record struct ScheduledProcess(Cadence Cadence, IStepProcess Process);
 }
