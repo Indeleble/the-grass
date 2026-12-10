@@ -1,13 +1,13 @@
 # Historia 013: Códecs de comando y la cola en el hash
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/comandos-013-codecs-y-hash-de-la-cola
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-guardado
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 8, 10 y 12 (guardado de la cola)
@@ -22,6 +22,7 @@
 - Obligatorio: códec a mano sobre el escritor canónico; todo sistema con estado implementa `IHashableState` con test de doble ejecución; entra en el hash la cola y las secuencias.
 - Prohibido: meter en el hash resultados o contadores de diagnóstico; IDs enteros de carga en lo exportado.
 - Límite: sin presupuesto propio.
+- (manifiesto 2026-12-08b) La secuencia del jugador se asigna al sellar; el número del tique no se guarda ni entra en el hash; las órdenes en cola se guardan en orden y sin secuencia, con el contador de claves.
 
 ## Criterios de aceptación
 - [ ] CA-C013-1: GIVEN cada tipo registrado (falsos, incluido uno de tamaño variable y uno con instante) WHEN se escribe y se lee THEN se obtiene un comando igual; un test falla si un tipo registrado no tiene códec.
@@ -53,7 +54,9 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-10, build sin avisos y, con esqueletos,
+`dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~CanonicalReaderTests|FullyQualifiedName~CommandCodecTests|FullyQualifiedName~CommandQueueStateTests"`
+→ `Con error: 38, Superado: 0, Total: 38`. Todos por `System.NotImplementedException` (en los `Assert.Throws`, «Expected: InvalidDataException · Actual: NotImplementedException»).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
