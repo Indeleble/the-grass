@@ -89,12 +89,10 @@ public sealed class TerrainGrid : ITerrainReader
         }
 
         var source = (T[])ArrayOf(layer.Id);
-        var firstRow = chunk.Value / Shape.ChunksX * side;
-        var firstColumn = chunk.Value % Shape.ChunksX * side;
+        var firstCell = ChunkCells.FirstOf(Shape, chunk);
         for (var row = 0; row < side; row++)
         {
-            var start = ((firstRow + row) * Shape.WidthCells) + firstColumn;
-            source.AsSpan(start, side).CopyTo(destination[(row * side)..]);
+            source.AsSpan(firstCell + (row * Shape.WidthCells), side).CopyTo(destination[(row * side)..]);
         }
     }
 

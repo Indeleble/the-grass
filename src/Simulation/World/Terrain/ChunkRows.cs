@@ -27,7 +27,7 @@ public readonly ref struct ChunkRows<TRow>
         _rows = rows;
         _side = shape.ChunkSideCells;
         _mapWidth = shape.WidthCells;
-        _firstCell = (chunk.Value / shape.ChunksX * _side * _mapWidth) + (chunk.Value % shape.ChunksX * _side);
+        _firstCell = ChunkCells.FirstOf(shape, chunk);
     }
 
     public Enumerator GetEnumerator() => new(this);
@@ -69,6 +69,19 @@ public readonly ref struct ChunkRows<TRow>
 
         private readonly bool IsInRun(int row) =>
             _run >= 0 && row < _chunk._cells.Length && _chunk._cells[row] < FirstCellOfRun + _chunk._side;
+    }
+}
+
+/// <summary>Where the cells of a chunk lie among those of the map, shared by dense and sparse layers.
+/// </summary>
+internal static class ChunkCells
+{
+    /// <summary>The index of the north-west cell of the chunk.</summary>
+    public static int FirstOf(GridShape shape, TerrainChunk chunk)
+    {
+        var side = shape.ChunkSideCells;
+
+        return (chunk.Value / shape.ChunksX * side * shape.WidthCells) + (chunk.Value % shape.ChunksX * side);
     }
 }
 
