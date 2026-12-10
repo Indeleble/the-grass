@@ -1,7 +1,7 @@
 # Historia 002: Parámetros de generación y sus rangos
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
@@ -66,10 +66,10 @@ MapGenerationDataTests.ContentHash_TheSameValues_IsTheSame
 
 ## Decisiones propias
 - Claves en inglés derivadas con ADR-0026 (faltan en el glosario); las de ancho y fondo de cauce y rambla son las del glosario.
-- Los `tec_*` van en el bloque `technical_shape`, con signo y tipo como única validación `[PREGUNTA: aplicada la recomendada — el ADR no da rangos]`.
-- `map_size_m` solo admite 4000 en el MVP `[PREGUNTA: aplicada la recomendada]`.
-- `water_thread_reading_distance_m` (de render) va en el mismo registro que el resto de la tabla `[PREGUNTA: aplicada la recomendada]`.
-- `max_nopal_patch_plants_world`: extremo inferior 841 (el del mínimo); «no menor que el mínimo» queda para V23 (historia 003) `[PREGUNTA: aplicada la recomendada]`.
+- Los `tec_*` van en el bloque `technical_shape`, con signo y tipo como única validación (el ADR no da rangos). Decidido (2026-12-10).
+- `map_size_m` solo admite 4000 en el MVP. Decidido (2026-12-10).
+- `water_thread_reading_distance_m` (de render) va en el mismo registro que el resto de la tabla. Decidido (2026-12-10).
+- `max_nopal_patch_plants_world`: extremo inferior 841 (el del mínimo); «no menor que el mínimo» queda para V23 (historia 003). Decidido (2026-12-10).
 - Las tres cuentas de plantas son de clase `world` (sufijo `_world`); los volúmenes de roca, madera y leña se guardan como `Volume` (cm³).
 
 ## Revisión de código
@@ -87,4 +87,15 @@ Build, format y tests OK · ADR-0007, ADR-0009 D14 y ADR-0026: cumplidos · Simu
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [x] /revisar-codigo aprobado (autorrevisión, con sugerencias).
+- [ ] /revisar-codigo aprobado (no ejecutado: solo autorrevisión sin contexto limpio; ver Notas de cierre).
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 3 de 3 (aplazados: ninguno) · **Desviaciones**: sin soak (no existe SimCli); sin `/revisar-codigo` independiente · **Evidencias**: `MapGenerationDataTests`; `dotnet test TheGrass.sln` con 5267 de Simulation y 627 de Presentation en verde; build sin warnings y format limpio
+**Revisión**: autorrevisión de la misma sesión, APPROVED WITH SUGGESTIONS (sugerencias 1 y 2 anotadas en la historia 003; la 3 se descarta) · **Captura revisada por**: N/A
+**Cierre**: autorizado por el usuario el 2026-12-10.
+
+## Decisiones fuera del diseño
+- Signo y tipo como única validación de los `tec_*` (`map_generation.schema.json`) · se queda, 2026-12-10
+- `map_size_m` solo admite 4000 (`map_generation.schema.json`) · se queda, 2026-12-10
+- La distancia de lectura del hilo de agua va con los parámetros de generación (`map_generation.jsonc`) · se queda, 2026-12-10
+- `max_nopal_patch_plants_world` mínimo 841; la relación con el mínimo, en la 003 · se queda, 2026-12-10
