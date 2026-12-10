@@ -516,8 +516,8 @@ public sealed class ServiceDecisionTests
             Movement = new RecordingMovement(record);
             var service = new NeedService(Needs, new FlowScale(Number("1")), Supply, new Ratio(1, 60));
             var burning = new FuelBurning(Needs, new FlowScale(Number("1")), Fuel);
-            Decision = new ServiceDecision(
-                Needs, Schedule, new ServiceDecisionPorts(service, burning, Movement, Sources), StepSeconds);
+            var ports = new ServiceDecisionPorts(service, burning, Movement, Sources, new ExhaustedRest(Needs));
+            Decision = new ServiceDecision(Needs, Schedule, ports, StepSeconds);
         }
 
         public RecordingFuel Fuel { get; } = new();
