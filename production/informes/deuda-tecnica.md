@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-10 · Entradas: 324 (182 abiertas, 105 cerradas, 37 aceptadas)
+Última actualización: 2026-12-10 · Entradas: 325 (183 abiertas, 105 cerradas, 37 aceptadas)
 
 **Triaje del 2026-12-04** (aprobado por el usuario). Prioridad: **Alta** = antes de un disparador; **Media** = en una historia ya asignada; **Espera** = hasta que ocurra su disparador.
 

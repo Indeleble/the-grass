@@ -35,6 +35,7 @@
 - `StrataColumnView` es un `readonly ref struct`, de arriba abajo.
 - El alta inserta en su sitio y la baja compacta en orden. Usar las tablas de `src/Simulation/Entities` si encajan.
 - `mo_pct` y `ph` de los estratos enterrados los añade `mundo/suelo`; aquí la fila solo lleva la marca de suelo.
+- La rejilla no conserva la lista de IDs de sustrato (TD-328, disparador: historia 010). Si la columna necesita dar IDs de texto, se guarda aquí y se cierra la deuda.
 
 ## Fuera de alcance
 - Historia 005: excavar y rellenar.

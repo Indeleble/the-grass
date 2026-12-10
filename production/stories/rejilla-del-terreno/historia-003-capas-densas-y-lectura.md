@@ -1,7 +1,7 @@
 # Historia 003: Capas densas iniciales y lectura por trozo
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -70,10 +70,10 @@ Con error!  - Con error: 35, Superado: 0, Omitido: 0, Total: 35
 `dotnet test TheGrass.sln`: 4792 (Simulation) + 605 (Presentation) pasan, 0 fallan. `dotnet build --no-incremental` sin avisos; `dotnet format --verify-no-changes` limpio.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] `InitialTerrain` es un `record` con la forma, la lista de IDs y los seis arreglos como `ReadOnlyMemory`; la referencia de F3 se llama `ReferenceSurface`.
-- [PREGUNTA: aplicada la recomendada] La lista de IDs de sustrato se rechaza también si tiene más de 256, un ID en blanco o repetido.
-- [PREGUNTA: aplicada la recomendada] Bits de `CellOccupancy`: `NoSowing` = 1, `NoBuilding` = 2, `ChannelCell` = 4; los bits desconocidos no se rechazan.
-- [PREGUNTA: aplicada la recomendada] `CopyChunk` admite un destino mayor (escribe solo sus primeras 256 posiciones); con uno menor o con `default(DenseLayer<T>)` lanza `ArgumentException`; con un trozo fuera del mapa, `ArgumentOutOfRangeException`.
+- Decidido (2026-12-10): `InitialTerrain` es un `record` con la forma, la lista de IDs y los seis arreglos como `ReadOnlyMemory`; la referencia de F3 se llama `ReferenceSurface`.
+- Decidido (2026-12-10): la lista de IDs de sustrato se rechaza también si tiene más de 256, un ID en blanco o repetido.
+- Decidido (2026-12-10): bits de `CellOccupancy`: `NoSowing` = 1, `NoBuilding` = 2, `ChannelCell` = 4; los bits desconocidos no se rechazan.
+- Decidido (2026-12-10): `CopyChunk` admite un destino mayor (escribe solo sus primeras 256 posiciones); con uno menor o con `default(DenseLayer<T>)` lanza `ArgumentException`; con un trozo fuera del mapa, `ArgumentOutOfRangeException`.
 - `ITerrainReader` tiene solo `Shape`, `Surface`, `Occupancy` y `CopyChunk`; el resto de las interfaces de ADR-0008 llega con sus historias. El trozo es `TerrainChunk` (historia 001).
 
 ## Desviaciones
@@ -91,7 +91,20 @@ Archivos: `TerrainGrid.cs`, `ITerrainReader.cs`, `InitialTerrain.cs`, `DenseLaye
 - Desbloquea: historias 004 a 009; generación del mapa
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 5 de 5 · **Veredicto**: COMPLETE WITH NOTES · **Evidencias**: `dotnet test TheGrass.sln` 4792 (Simulation) + 605 (Presentation), 0 fallan; `dotnet build` 0 avisos; `dotnet format --verify-no-changes` limpio; test `e01c07b3` antes que feat `fc721277`.
+**Desviaciones** (aceptadas por el usuario, 2026-12-10):
+- Sin `/revisar-codigo` independiente: solo la autorrevisión, sin contexto limpio (APPROVED WITH SUGGESTIONS).
+- /soak-test aplazado: no existe SimCli.
+- `/story-readiness` no se ejecutó.
+
+**Deuda**: TD-328 (la rejilla no conserva la lista de IDs de sustrato; disparador, historia 010).
+**Revisión**: /revisar-codigo no ejecutada (autorrevisión) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» · se quedan, decidido (2026-12-10)
