@@ -1,7 +1,7 @@
 # Historia 013: Códecs de comando y la cola en el hash
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,11 +25,11 @@
 - (manifiesto 2026-12-08b) La secuencia del jugador se asigna al sellar; el número del tique no se guarda ni entra en el hash; las órdenes en cola se guardan en orden y sin secuencia, con el contador de claves.
 
 ## Criterios de aceptación
-- [ ] CA-C013-1: GIVEN cada tipo registrado (falsos, incluido uno de tamaño variable y uno con instante) WHEN se escribe y se lee THEN se obtiene un comando igual; un test falla si un tipo registrado no tiene códec.
-- [ ] CA-C013-2: GIVEN una cola con comandos pendientes de jugador, sistema y mod y órdenes selladas THEN `WriteState` escribe contadores y comandos en orden de clave; dos ejecuciones dan el mismo hash, y cambiar una secuencia o un campo lo cambia.
-- [ ] CA-C013-3 (parseo): ID de tipo desconocido, versión mayor que la registrada, datos truncados o número de elementos negativo → `InvalidDataException` que nombra el tipo cuando se conoce; una versión anterior soportada se lee; el comando `default` de cada tipo hace ida y vuelta salvo que su forma lo prohíba. (confirmado por el usuario, 2026-12-05: excepciones)
-- [ ] CA-C013-4: el registro de órdenes (paso, secuencia, comando, resultado) hace ida y vuelta.
-- [ ] CA-C013-5 (TD-158, añadido 2026-12-07): GIVEN comandos y contadores pendientes de un mod WHEN se escribe la cola THEN el emisor se escribe con su ID de texto, no con el índice de `EmitterTable`; cargar con un mod más o menos no cambia de dueño ningún comando ni contador (ADR-0003, nota del 2026-12-07).
+- [x] CA-C013-1: GIVEN cada tipo registrado (falsos, incluido uno de tamaño variable y uno con instante) WHEN se escribe y se lee THEN se obtiene un comando igual; un test falla si un tipo registrado no tiene códec.
+- [x] CA-C013-2: GIVEN una cola con comandos pendientes de jugador, sistema y mod y órdenes selladas THEN `WriteState` escribe contadores y comandos en orden de clave; dos ejecuciones dan el mismo hash, y cambiar una secuencia o un campo lo cambia.
+- [x] CA-C013-3 (parseo): ID de tipo desconocido, versión mayor que la registrada, datos truncados o número de elementos negativo → `InvalidDataException` que nombra el tipo cuando se conoce; una versión anterior soportada se lee; el comando `default` de cada tipo hace ida y vuelta salvo que su forma lo prohíba. (confirmado por el usuario, 2026-12-05: excepciones)
+- [x] CA-C013-4: el registro de órdenes (paso, secuencia, comando, resultado) hace ida y vuelta.
+- [x] CA-C013-5 (TD-158, añadido 2026-12-07): GIVEN comandos y contadores pendientes de un mod WHEN se escribe la cola THEN el emisor se escribe con su ID de texto, no con el índice de `EmitterTable`; cargar con un mod más o menos no cambia de dueño ningún comando ni contador (ADR-0003, nota del 2026-12-07).
 
 ## Notas de implementación
 - El ID de texto del tipo se escribe, nunca el entero de carga; las referencias a contenido, según ADR-0006 P4 y ADR-0012 D1.
@@ -46,8 +46,10 @@
 - src/Simulation/Commands/CommandQueueState.cs
 - src/Simulation/Hashing/ICanonicalReader.cs
 - src/Simulation/Hashing/CanonicalReader.cs
+- src/Simulation/Commands/CommandQueue.cs (añadido: `partial`, contadores e ID de texto por emisor)
 - tests/Simulation.Tests/Commands/CommandCodecTests.cs
 - tests/Simulation.Tests/Commands/CommandQueueStateTests.cs
+- tests/Simulation.Tests/Hashing/CanonicalReaderTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -57,14 +59,36 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story): 2026-12-10, build sin avisos y, con esqueletos,
 `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~CanonicalReaderTests|FullyQualifiedName~CommandCodecTests|FullyQualifiedName~CommandQueueStateTests"`
 → `Con error: 38, Superado: 0, Total: 38`. Todos por `System.NotImplementedException` (en los `Assert.Throws`, «Expected: InvalidDataException · Actual: NotImplementedException»).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): 2026-12-10, `dotnet test TheGrass.sln` → 4.307 de Simulation y 605 de Presentation, 0 fallos; build sin avisos; `dotnet format --verify-no-changes` limpio.
+**Criterios → tests**: C013-1 `CommandCodecTests.WriteThenRead_*`, `Write_ARegisteredTypeWithoutACodec_ThrowsNamingIt`, `CommandQueueStateTests.WriteState_WithAHandledTypeWithoutACodec_ThrowsNamingIt` · C013-2 `CommandQueueStateTests.WriteState_*`, `Hash_*` · C013-3 `CommandCodecTests.Read_*`, `CheckShape_*`, `CanonicalReaderTests` · C013-4 `*OrderLog*` · C013-5 `WriteState_OfTheSameModWithAnotherSetOfMods_WritesTheSameBytes` (solo la escritura; cargar es CA-C014-4).
+
+## Desviaciones
+- `/soak-test` aplazado: no existe SimCli (decisión del usuario).
+- Versión del manifiesto actualizada de 2026-12-03c a 2026-12-08b (la vigente).
+- Un archivo más que los de la lista (`CommandQueue.cs`); son 5 de código, dentro de 6.
+
+## Decisiones propias
+- Los códecs se apuntan en `CommandCodecs`, aparte de `CommandTypeRegistry`; un tipo con manejador y sin códec hace fallar `WriteState` aunque no haya ninguno pendiente.
+- `[PREGUNTA: aplicada la recomendada — las órdenes en cola del buzón, sin sellar, no entran en el hash: llegan de fuera en cualquier momento de tiempo real; la 014 las exporta]`.
+- `[PREGUNTA: aplicada la recomendada — de la clave se escriben origen, emisor y secuencia; etapa e instante se deducen del comando y el paso no se conoce (TD-172)]`.
+- La cola anota ella el último número y el ID de texto de cada emisor, sin tocar `CommandSink`, el buzón ni `EmitterTable`.
+- `SystemId` = `commands`. El registro de órdenes no entra en el hash (ADR-0012 D4 lo pone en sección aparte).
+- El lector no rechaza todavía `NaN`, un `bool` distinto de 0/1, UTF-8 no válido ni un contador mayor que los bytes restantes: son los criterios de guardado-y-carga 001.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `ICommandCodec.cs`, `CommandQueueState.cs`, `CommandQueue.cs`, `CanonicalReader.cs`, `ICanonicalReader.cs`
+Sin cambios obligatorios. Aplicado en la propia revisión: renombrado `ReadTextId` → `ReadEntry`.
+1. Los cuatro comandos reales (`CreateFounder`, `Die`, `GiveBirth`, `SetWorkday`) no tienen códec — Consecuencia: el primer mundo que junte la cola con sus manejadores falla al calcular el hash — Propuesta: deuda (disparador: bucle-y-hash 011).
+2. El contador de secuencia está dos veces (sink o buzón, y la cola) — Consecuencia: si la 014 restaura solo uno, el hash y los tiques divergen tras cargar — Propuesta: arreglar en la 014 (restaurar ambos o dejar un solo dueño).
+3. `CommandQueueState.cs` contiene una parte `partial` de `CommandQueue` (para no pasar de 6 archivos) y la clase suma unas 360 líneas — Consecuencia: cuesta encontrar el código — Propuesta: deuda (disparador: siguiente historia que toque la cola).
+4. Un códec cuyo constructor valide (por ejemplo `Ratio` en `GiveBirth`) lanzaría otra excepción que `InvalidDataException` con datos corruptos — Consecuencia: la carga rompería en lugar de rechazar — Propuesta: arreglar al escribir esos códecs (misma deuda que la 1).
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-008-registro-de-ordenes.md; production/stories/comandos/historia-009-instante-y-viaje-encadenado.md; production/stories/bucle-y-hash/historia-001-escritor-canonico-y-hash.md
 - Desbloquea: historia 014 de esta épica; production/stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md; production/stories/guardado-y-carga/historia-001-lector-canonico.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (no cambia nada visible)
+- [x] /revisar-codigo aprobado. (autorrevisión, con sugerencias)
