@@ -1,7 +1,7 @@
 # Historia 014: Exportar e importar la cola: las órdenes siguen en cola tras cargar
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -66,9 +66,9 @@ Un test del rojo estaba mal (el rechazo de datos cortados pasaba por el ayudante
 
 ## Decisiones propias
 - Lo exportado es lo del hash y, detrás, las órdenes en cola (número y comandos). `StateVersion` = 1.
-- `[PREGUNTA: aplicada la recomendada — un mod o sistema guardado que esta partida no tiene hace fallar ImportState con InvalidDataException que lo nombra (envuelve el KeyNotFoundException de EmitterTable); el bloqueo con diálogo de la regla 20 es de guardado-y-carga 014]`.
-- `[PREGUNTA: aplicada la recomendada — no se añade al buzón una forma de listar los tiques de las órdenes cargadas (API pública que ningún ADR fija): hoy la presentación no puede retirarlas tras cargar. La añade la historia de presentación de la cola]`.
-- `[PREGUNTA: aplicada la recomendada — un comando pendiente de origen jugador es dato corrupto: entre pasos no puede haber ninguno]`.
+- Decidido (2026-12-10): un mod o sistema guardado que esta partida no tiene hace fallar `ImportState` con `InvalidDataException` que lo nombra (envuelve el `KeyNotFoundException` de `EmitterTable`); el bloqueo con diálogo de la regla 20 es de guardado-y-carga 014.
+- Decidido (2026-12-10): no se añade al buzón una forma de listar los tiques de las órdenes cargadas (API pública que ningún ADR fija): hoy la presentación no puede retirarlas tras cargar. La añade la historia de presentación de la cola.
+- Decidido (2026-12-10): un comando pendiente de origen jugador es dato corrupto: entre pasos no puede haber ninguno.
 - La copia de `CaptureForSave` son los bytes ya escritos: la cola tiene pocos comandos.
 
 ## Revisión de código
@@ -87,4 +87,14 @@ La sugerencia 2 de comandos 013 (contador duplicado) queda resuelta: al cargar s
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (no cambia nada visible)
-- [x] /revisar-codigo aprobado. (autorrevisión, con sugerencias)
+- [ ] /revisar-codigo aprobado. (no ejecutado: autorrevisión sin contexto limpio, APPROVED WITH SUGGESTIONS)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 5 de 5 (aplazados: ninguno) · **Desviaciones**: `/soak-test` NOT ASSESSED (no existe SimCli, aceptada); sin `/revisar-codigo` (autorrevisión); 3 archivos más que los de la lista (5 de código); el test de comandos con instante (`ApplyPending_AfterLoadingTimedCommands_*`) no tuvo rojo; un test del rojo estaba mal y se corrigió en su commit; un `refactor` entre el rojo y el `feat` · **Evidencias**: `Commands/CommandQueueSaveTests`; en el cierre, build sin avisos, `dotnet test TheGrass.sln` 4.623 + 605 sin fallos y formato limpio
+**Revisión**: autorrevisión, APPROVED WITH SUGGESTIONS (en deuda: TD-314, TD-315 y TD-316) · **Captura revisada por**: N/A
+**Verdict**: COMPLETE WITH NOTES (cierre autorizado por el usuario el 2026-12-10)
+
+## Decisiones fuera del diseño
+- La falta de un mod o sistema guardado lanza `InvalidDataException` con su nombre (`CommandQueue.ImportState`) · se queda, 2026-12-10
+- Un pendiente de origen jugador es dato corrupto (`CommandQueueSaving.cs`) · se queda, 2026-12-10
+- Los tiques de las órdenes cargadas se dejan para la historia de presentación de la cola (`PlayerCommandInbox`) · se queda, 2026-12-10
