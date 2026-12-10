@@ -43,6 +43,7 @@
 - src/Simulation/Saving/SaveCoordinator.cs
 - src/Simulation/Saving/SaveMode.cs
 - src/Simulation/Saving/StateSectionSet.cs
+- src/Simulation/Saving/SnapshotArena.cs (añadido 2026-12-10: implementación real de `ISnapshotArena`, que guardado-y-carga 002 declara en `ISaveSnapshot.cs`)
 - tests/Simulation.Tests/Guardado/ContinuityTests.cs
 - tests/Simulation.Tests/Guardado/FakeWorld.cs
 

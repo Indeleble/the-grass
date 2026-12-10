@@ -1,7 +1,7 @@
 # Historia 002: Contrato `ISavableState` y arnés de ida y vuelta
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -64,10 +64,10 @@ N/A — implementar contra los criterios de aceptación
 - Implementada y revisada por la misma sesión, sin subagentes (petición del usuario).
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada — ADR-0012 usa `ISnapshotArena` sin definirla: se declara en `ISaveSnapshot.cs` con una sola operación, `ReadOnlyMemory<T> Copy<T>(ReadOnlySpan<T>)` para tipos sin referencias. La arena real la crea la historia 004, que debe sumar su archivo a la lista]`.
-- `[PREGUNTA: aplicada la recomendada — `ILoadContext.Header` no se declara hasta que exista `SaveHeader` (historia 006), en vez de crear un tipo vacío]`.
-- `[PREGUNTA: aplicada la recomendada — `ExportState` es un método por defecto de la interfaz (de la viva y de la copia) que llama a `WriteState`, como dice ADR-0012 D1; quien lo sustituya debe hacerlo en las dos, y el arnés lo comprueba]`.
-- `[PREGUNTA: aplicada la recomendada — la comprobación de versión es común: `system.ThrowIfUnreadable(savedStateVersion, oldestReadable)`; cada sistema declara la más antigua que lee]`.
+- Decidido (2026-12-10): ADR-0012 usa `ISnapshotArena` sin definirla: se declara en `ISaveSnapshot.cs` con una sola operación, `ReadOnlyMemory<T> Copy<T>(ReadOnlySpan<T>)`, para tipos sin referencias. La arena real la crea la historia 004, que ya la tiene en su lista de archivos.
+- Decidido (2026-12-10): `ILoadContext.Header` se declara en la historia 006, cuando exista `SaveHeader`, en vez de crear un tipo vacío.
+- Decidido (2026-12-10): `ExportState` es un método por defecto de la interfaz (de la viva y de la copia) que escribe lo mismo que `WriteState`, como dice ADR-0012 D1; quien lo sustituya debe hacerlo en las dos, y el arnés lo comprueba.
+- Decidido (2026-12-10): la comprobación de versión es común, `system.ThrowIfUnreadable(savedStateVersion, oldestReadable)`, y cada sistema declara la versión más antigua que lee.
 
 ## Revisión de código
 Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `Saving/ISavableState.cs`, `Saving/ISaveSnapshot.cs`, `Saving/ILoadContext.cs`, tests de `Guardado`
@@ -84,4 +84,15 @@ Comprobaciones OK; ADR-0012 D1 conforme (desviación menor: `ILoadContext` sin `
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (no cambia nada visible)
-- [x] /revisar-codigo aprobado. (autorrevisión, con sugerencias)
+- [ ] /revisar-codigo aprobado. (no ejecutado: autorrevisión sin contexto limpio, APPROVED WITH SUGGESTIONS)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: `/soak-test` NOT ASSESSED (no existe SimCli, aceptada); sin `/revisar-codigo` (autorrevisión); `ILoadContext` sin `Header` (historia 006) · **Evidencias**: `Guardado/SavableStateContractTests` y el arnés `SavableStateRoundTrip`; en el cierre, build sin avisos, `dotnet test TheGrass.sln` 4.623 + 605 sin fallos y formato limpio
+**Revisión**: autorrevisión, APPROVED WITH SUGGESTIONS (1 en deuda: TD-318; 2 descartada) · **Captura revisada por**: N/A
+**Verdict**: COMPLETE WITH NOTES (cierre autorizado por el usuario el 2026-12-10)
+
+## Decisiones fuera del diseño
+- `ISnapshotArena` con una sola operación `Copy<T>` (`ISaveSnapshot.cs`) · se queda, 2026-12-10
+- `ILoadContext.Header` se declara en la historia 006 · se queda, 2026-12-10
+- `ExportState` escribe por defecto lo mismo que `WriteState` (`ISavableState.cs`, `ISaveSnapshot.cs`) · se queda, 2026-12-10
+- Cada sistema declara la versión más antigua que lee (`ThrowIfUnreadable`) · se queda, 2026-12-10
