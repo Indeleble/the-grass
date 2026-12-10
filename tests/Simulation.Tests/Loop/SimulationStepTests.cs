@@ -209,12 +209,12 @@ public class SimulationStepTests
     }
 
     [Fact]
-    public void Constructor_DeferredDayCloseProcess_ThrowsNamingIt()
+    public void Constructor_DeferredDayCloseProcessWithoutItsState_ThrowsNamingIt()
     {
         var world = new FakeWorld();
         var deferred = new FakeProcess("water.daily", StepPhase.Daily, _ => { }, Cadence.DeferredDayClose);
 
-        var error = Assert.Throws<NotSupportedException>(() => world.Build(deferred));
+        var error = Assert.Throws<ArgumentException>(() => world.Build(deferred));
 
         Assert.Contains("water.daily", error.Message, StringComparison.Ordinal);
     }

@@ -1,13 +1,13 @@
 # Historia 009: Pasos diarios y diferidos
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-009-pasos-diarios-y-diferidos
+> **Rama**: sesion/cadena-bucle
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 4 y 12 (paso diario diferido)
@@ -51,6 +51,10 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~DailyStepTests|FullyQualifiedName~SimulationStepTests"` → 13 con error, 26 superados.
+- `DailyStepTests.Run_DeferredDailyStep_*`, `Run_DeferredStep*`, `WriteState_*`, `DeferredDayState_DelayOutsideTheDay_Throws` (12 casos): `System.NotImplementedException` en `DeferredDayState..ctor`.
+- `SimulationStepTests.Constructor_DeferredDayCloseProcessWithoutItsState_ThrowsNamingIt`: `Expected: typeof(System.ArgumentException) / Actual: typeof(System.NotSupportedException)`.
+- Los tests de CA-23d (a, f, g), CA-07 y CA-46b pasan ya en rojo: ese comportamiento lo entregaron las historias 006 y 007; quedan como tests de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

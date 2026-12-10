@@ -26,7 +26,8 @@ public sealed class SimulationStep
         WorldTimeParameters time,
         CommandQueue commands,
         IEnumerable<IStepProcess> processes,
-        IStepPublisher? publisher = null)
+        IStepPublisher? publisher = null,
+        DeferredDayState? deferred = null)
     {
         _calendar = new Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay);
         _stepSeconds = time.WorldStepSeconds;
