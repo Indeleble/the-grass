@@ -1,11 +1,11 @@
 # Historia 005: Normalizar la semilla en la capa de entrada
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/generacion-del-mapa-005-normalizar-la-semilla
+> **Rama**: sesion/dev-semilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -44,6 +44,18 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Presentation.Tests/Presentation.Tests.csproj --filter "FullyQualifiedName~SeedTextTests"`, con `SeedText.Normalise` como esqueleto:
+
+```
+Normalise_EquivalentSequences_GiveTheSameNfcText(...) [FAIL]
+   System.NotImplementedException : The method or operation is not implemented.
+Normalise_Null_Throws [FAIL]
+   Expected: typeof(System.ArgumentNullException)
+   Actual:   typeof(System.NotImplementedException)
+Con error! - Con error: 22, Superado: 0, Omitido: 0, Total: 22
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
