@@ -1,13 +1,13 @@
 # Historia 012: Muerte por privación y lectura para ciclo de vida
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/necesidades-012-muerte-por-privacion
+> **Rama**: sesion/dev-necesidades-012
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), regla 19, casos 10 y D4/D7; `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md`, reglas 8 y 9 (causas de privación)
@@ -51,7 +51,13 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más `/soak-test` si cambia la simulación (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~DeprivationDeathTests`, con los esqueletos de `DeprivationDeath` y `HealthInputs`: fallan los tests nuevos.
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at ...DeprivationDeath.Run(SettlerId settler, ReadOnlySpan`1 levels, ICommandSink commands)
+Run_WaterExhaustedFromTheFirstStep_SendsTheDeathAtStep4321 [FAIL]
+New_ALethalNeedWithoutACauseOfDeath_Throws: Assert.Throws() Failure: No exception was thrown
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
