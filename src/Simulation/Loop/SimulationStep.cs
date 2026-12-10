@@ -46,6 +46,9 @@ public sealed class SimulationStep
         }
     }
 
+    /// <summary>What climate does in phase 5; without it nothing but the clock changes there.</summary>
+    public IClockAndClimatePhase? Climate { get; init; }
+
     /// <summary>Runs the next step.</summary>
     public void Run()
     {

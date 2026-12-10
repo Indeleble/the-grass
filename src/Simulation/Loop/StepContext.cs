@@ -14,6 +14,7 @@ namespace TheGrass.Simulation.Loop;
 /// <param name="CompletedSteps">Step counter as the phase reads it: it includes this step from phase 3.</param>
 /// <param name="NaturalDays">Natural days that <paramref name="CompletedSteps"/> are worth.</param>
 /// <param name="ClosesDay">True if the step ends at 24:00.</param>
+/// <param name="Announcement">The day close that time announces, from phase 3 of the step that closes it.</param>
 public readonly record struct StepContext(
     long Step,
     long StepSeconds,
@@ -21,4 +22,5 @@ public readonly record struct StepContext(
     WorldDate Date,
     long CompletedSteps,
     Ratio NaturalDays,
-    bool ClosesDay);
+    bool ClosesDay,
+    DayAnnouncement? Announcement = null);
