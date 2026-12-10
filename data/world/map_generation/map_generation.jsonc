@@ -1,0 +1,103 @@
+// Map generation (docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, "Parameters"; ADR-0009).
+// Proposed values for a 4 km map; they are revisited after the joint spike. Restrictions between them
+// are checked apart (F4).
+{
+  "$schema": "map_generation.schema.json",
+  "schema_version": 1,
+
+  // River and channel.
+  // Only 4 km is offered in the MVP. [PREGUNTA: aplicada la recomendada — the MVP range is the single value 4000]
+  "map_size_m": 4000,
+  "max_height_m": 150, // Total relief.
+  "max_channel_to_centre_distance_m": 400,
+  "min_river_to_corner_distance_m": 600,
+  "river_straight_edge_length_m": 50,
+  "max_sinuosity": 1.5,
+  "min_channel_gradient": 0.0005,
+  "channel_width_m": 3,
+  "channel_depth_m": 0.5,
+  "max_crossing_bank_slope_deg": 5,
+  "min_crossing_reach_m": 20,
+  // Read by the presentation. [PREGUNTA: aplicada la recomendada — it stays with the rest of the table]
+  "water_thread_reading_distance_m": 800,
+
+  // Valley bands.
+  "dry_bed_width_m": 120,
+  "floodplain_width_m": 250, // Maximum on each side; none on the outer bank of the start curve.
+  "floodplain_height_above_channel_m": 1,
+  "sand_strip_width_m": 20,
+  "terrace_levels": 2,
+  "terrace_step_height_m": 4,
+  "terrace_width_m": 250,
+  "max_terrace_slope_deg": 2, // Local detail only: the net fall is min_drainage_slope_deg.
+  "min_scarp_slope_deg": 12,
+  "max_natural_slope_deg": 20,
+  "min_drainage_slope_deg": 0.3, // Also the net fall of the terraces and of the start flat.
+  "min_hillside_width_m": 200,
+
+  // Meanders, pond and wadis.
+  "abandoned_meanders": 2, // Besides the one of the pond.
+  "meander_depth_m": 1.5,
+  "meander_radius_m": 45,
+  "meander_width_m": 6,
+  "pond_depth_m": 1,
+  "side_wadis": 6,
+  "max_wadi_width_m": 8,
+  "wadi_depth_m": 1,
+  "min_wadi_gradient": 0.002,
+  "min_wadi_to_start_flat_distance_m": 30,
+
+  // Outcrops.
+  // Provisional: to be set by measuring the haul of the first stone wall.
+  "max_outcrop_to_start_distance_m": 800,
+  "min_outcrop_volume_m3": 300,
+  "max_outcrop_volume_m3": 2000,
+  "min_start_outcrop_volume_m3": 800,
+  "outcrops_per_km2": 1.5,
+
+  // Start point.
+  "max_pond_to_start_distance_m": 500,
+  "max_start_slope_deg": 3,
+  "start_flat_radius_m": 60,
+  "max_start_to_centre_distance_m": 600,
+  "min_start_terrace_height_m": 3,
+  "finishing_blend_width_m": 30,
+
+  // Starting vegetation. Volumes are natural; counts are already in world terms.
+  "min_start_timber_m3": 6,
+  "min_start_firewood_m3": 7,
+  "max_start_plants_world": 240,
+  "max_start_plant_density_per_ha": 15,
+  "min_nopal_patch_plants_world": 974,
+  // [PREGUNTA: aplicada la recomendada — 1500; the lower end of its range is that of the minimum, 841,
+  // and "not below the minimum" is checked with the restrictions]
+  "max_nopal_patch_plants_world": 1500,
+  "nopal_patch_radius_m": 300,
+  // [PREGUNTA: aplicada la recomendada — 60 per ha]
+  "max_nopal_patch_density_per_ha": 60,
+  "start_vegetation_radius_m": 300,
+  "scattered_xerophytes_per_ha": 2,
+  "riparian_width_m": 6,
+  "riparian_density_per_ha": 10,
+
+  // Technical shape of the skeleton (ADR-0009 D2, D4). Changing any of them changes the valley and raises
+  // the version of the generator (D14).
+  // [PREGUNTA: aplicada la recomendada — the ADR gives no safe ranges, so only sign and type are checked]
+  "technical_shape": {
+    "tec_min_curve_radius_m": 1200,
+    "tec_min_channel_wavelength_m": 40,
+    "tec_max_channel_wavelength_m": 80,
+    "tec_min_channel_omega_rad": 0.85,
+    "tec_max_channel_omega_rad": 1.10,
+    "tec_channel_margin_m": 2,
+    "tec_channel_straight_apex_length_m": 200,
+    "tec_max_start_curve_radius_m": 3000,
+    "tec_floodplain_transition_m": 900,
+    "tec_meander_aperture_deg": 200,
+    "tec_pond_aperture_deg": 150,
+    "tec_pond_apex_distance_m": 100,
+    "tec_pond_centre_axis_distance_m": 6,
+    "tec_target_scarp_slope_deg": 14,
+    "tec_noise_mask_ramp_m": 15,
+  },
+}
