@@ -69,7 +69,7 @@ internal static class SavableStateRoundTrip
         return writer.WrittenBytes.ToArray();
     }
 
-    private sealed class CopyingArena : ISnapshotArena
+    public sealed class CopyingArena : ISnapshotArena
     {
         public ReadOnlyMemory<TValue> Copy<TValue>(ReadOnlySpan<TValue> source)
             where TValue : unmanaged => source.ToArray();

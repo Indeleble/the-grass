@@ -75,7 +75,7 @@ public class SavableStateContractTests
     {
         var ledger = Ledger();
         var hashed = Hashed(ledger);
-        var snapshot = ledger.CaptureForSave(new ArrayArena());
+        var snapshot = ledger.CaptureForSave(new CopyingArena());
 
         ledger.Add(group: 3, amount: 30);
         ledger.Remove(1);
@@ -299,10 +299,4 @@ public class SavableStateContractTests
     }
 
     private readonly record struct Entry(int Id, int Group, long Amount);
-
-    private sealed class ArrayArena : ISnapshotArena
-    {
-        public ReadOnlyMemory<T> Copy<T>(ReadOnlySpan<T> source)
-            where T : unmanaged => source.ToArray();
-    }
 }
