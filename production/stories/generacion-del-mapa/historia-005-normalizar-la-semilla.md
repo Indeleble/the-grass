@@ -1,7 +1,7 @@
 # Historia 005: Normalizar la semilla en la capa de entrada
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -24,9 +24,9 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] CA-15a: «  valle-1 » y «valle-1» dan el mismo texto; un carácter compuesto y su forma descompuesta, también.
-- [ ] Mayúsculas y espacios interiores se conservan.
-- [ ] `null` lanza `ArgumentNullException`; un texto vacío tras recortar, `ArgumentException` [PREGUNTA: aplicada la recomendada].
+- [x] CA-15a: «  valle-1 » y «valle-1» dan el mismo texto; un carácter compuesto y su forma descompuesta, también. — `Normalise_SurroundingWhiteSpace_IsRemoved`, `Normalise_EquivalentSequences_GiveTheSameNfcText`
+- [x] Mayúsculas y espacios interiores se conservan. — `Normalise_CaseAndInnerSpaces_AreKept`
+- [x] `null` lanza `ArgumentNullException`; un texto vacío tras recortar, `ArgumentException` [PREGUNTA: aplicada la recomendada]. — `Normalise_Null_Throws`, `Normalise_NothingLeftAfterTrimming_Throws`
 
 ## Notas de implementación
 - No hay longitud máxima: el límite es del campo de la pantalla.
@@ -57,6 +57,22 @@ Con error! - Con error: 22, Superado: 0, Omitido: 0, Total: 22
 ```
 
 **Verde final** (lo rellena /dev-story):
+
+`dotnet test TheGrass.sln`: Presentation 627 pasan, Simulation 4701 pasan, 0 fallan (los tests de rendimiento salen como omitidos). `dotnet build` con 0 advertencias y `dotnet format --verify-no-changes` limpio.
+
+**Decisiones propias** [PREGUNTA: aplicada la recomendada]:
+- Nombre `SeedText.Normalise`, en `TheGrass.Presentation.Input`.
+- Primero recorta y después normaliza (el orden en que lo dice D7).
+- «Espacios en blanco» es la propiedad Unicode `White_Space` (la de `string.Trim`): U+200B y U+FEFF se conservan.
+- NFC, no NFKC: ligaduras y superíndices se conservan.
+- Un texto con un sustituto UTF-16 suelto lanza `ArgumentException`, no se repara.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión, sin contexto limpio) · Commits: f5a0dd6a (test), 259e323d (feat) · Archivos: `SeedText.cs`, `SeedTextTests.cs`
+
+Build, formato y tests en verde; conforme con ADR-0009 D7; sin Godot, sin literales visibles y sin números de diseño; test antes que la implementación; Godot y C#: N/A.
+
+1. Con `InvariantGlobalization` activado, .NET documenta que `string.Normalize` devuelve el texto sin cambios. Hoy ni `src/` ni `tools/` lo activan (los tests cubren solo el proceso de test). — Consecuencia: si SimCli o el juego exportado lo activan, una semilla descompuesta da otro valle sin ningún error. — Propuesta: deuda (disparador: la primera historia en la que SimCli o `Game` llamen a `SeedText.Normalise`).
 
 ## Dependencias
 - Depende de: Ninguna
