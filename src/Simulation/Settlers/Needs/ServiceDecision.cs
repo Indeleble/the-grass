@@ -8,15 +8,6 @@ using TheGrass.Simulation.Settlers.Lifecycle;
 
 namespace TheGrass.Simulation.Settlers.Needs;
 
-/// <summary>Whether a settler can reach a source of a need; which one it is, is not decided here.</summary>
-public interface IReachableSources
-{
-    bool HasReachableSource(SettlerId settler, int needId);
-
-    /// <summary>Which fuel the settler burns for the need, and where.</summary>
-    BurnSite SiteOf(SettlerId settler, int needId);
-}
-
 /// <summary>What the decision reads and writes outside itself.</summary>
 /// <param name="Service">Serves the needs whose points per unit are data.</param>
 /// <param name="Fuel">Serves the others, because what each unit gives depends on the fuel.</param>

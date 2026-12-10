@@ -569,5 +569,13 @@ public sealed class ServiceDecisionTests
 
         public BurnSite SiteOf(SettlerId settler, int needId) =>
             new(settler, Needs.Burning.Fuels.Single(fuel => fuel.ResourceId == "firewood"), Pile);
+
+        public bool Claim(in SourceClaim claim) => false;
+
+        public bool CanServe(SettlerId settler, int needId) => true;
+
+        public void Abandon(SettlerId settler)
+        {
+        }
     }
 }
