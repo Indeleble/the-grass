@@ -1,0 +1,34 @@
+using System;
+
+namespace TheGrass.Simulation.Publication;
+
+internal interface IPublicationColumn
+{
+    void Clear();
+}
+
+/// <summary>
+/// Rows of one section of a publication, in a reused array that only grows (ADR-0010 «Interfaces»): a span cannot be
+/// a field of a class, so it is built from the array and the count on each read.
+/// </summary>
+internal sealed class PublicationColumn<T> : IPublicationColumn
+    where T : unmanaged
+{
+    private T[] _rows = [];
+    private int _count;
+
+    public ReadOnlySpan<T> Rows => new(_rows, 0, _count);
+
+    public void Add(in T row)
+    {
+        if (_count == _rows.Length)
+        {
+            Array.Resize(ref _rows, Math.Max(1, _rows.Length * 2));
+        }
+
+        _rows[_count] = row;
+        _count++;
+    }
+
+    public void Clear() => _count = 0;
+}
