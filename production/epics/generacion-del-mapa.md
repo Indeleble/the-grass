@@ -1,5 +1,5 @@
 # Épica: Generación del mapa
-> **Capa**: Base · **Estado**: Lista · **Historias**: sin crear — `/create-stories generacion-del-mapa`
+> **Capa**: Base · **Estado**: Lista · **Historias**: 22
 > **Especificación**: `docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md` · **Módulo**: Generación (en `src/Simulation`, valores en `data/mundo/`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 
@@ -25,6 +25,32 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | TR-mapa-008 | Técnica del esqueleto | ✅ ADR-0009 D1 a D5, D14 |
 | TR-mapa-009 | Sin funciones trascendentes en las comparaciones | ✅ ADR-0009 D6, D9 |
 | TR-mapa-010 | El agua asentada no entra en el hash del valle | ✅ ADR-0009 D11 |
+
+## Historias
+| # | Historia | Tipo | Estado | ADR |
+|---|---|---|---|---|
+| 001 | Catálogo de sustratos | Datos | Lista | ADR-0007, ADR-0021 |
+| 002 | Parámetros de generación y rangos | Datos | Lista | ADR-0009, ADR-0007 |
+| 003 | Restricciones entre parámetros | Datos | Lista | ADR-0009 |
+| 004 | Especies provisionales | Datos | Lista | ADR-0007, ADR-0009 |
+| 005 | Normalizar la semilla | Lógica | Lista | ADR-0009 |
+| 006 | Fases, progreso y cancelación | Lógica | Lista | ADR-0009, ADR-0005 |
+| 007 | Eje del valle y cauce | Lógica | Lista | ADR-0009, ADR-0004 |
+| 008 | Bandas y terrazas | Lógica | Lista | ADR-0009 |
+| 009 | Zona de inicio | Lógica | Lista | ADR-0009 |
+| 010 | Ramblas y meandros | Lógica | Lista | ADR-0009 |
+| 011 | Ruido, recorte e hilos | Lógica | Lista | ADR-0009 |
+| 012 | Drenaje y registro | Lógica | Lista | ADR-0009 |
+| 013 | Afloramientos y roca | Lógica | Lista | ADR-0009 |
+| 014 | Forma del valle y estratos | Lógica | Lista | ADR-0009, ADR-0008 |
+| 015 | Mapa estático del agua | Lógica | Lista | ADR-0009 |
+| 016 | Vegetación de arranque | Lógica | Lista | ADR-0009 |
+| 017 | Dispersas, ribera y nopalera | Lógica | Lista | ADR-0009 |
+| 018 | Entrega, hash y trozo suelto | Integración | Lista | ADR-0009 |
+| 019 | Garantías sobre 100 semillas | Lógica | Lista | ADR-0009 |
+| 020 | Volcado a la rejilla | Integración | Lista | ADR-0009, ADR-0008 |
+| 021 | Asentamiento del agua | Integración | Bloqueada (hidrología) | ADR-0009, ADR-0001 |
+| 022 | Barrido y tiempo | Integración | Bloqueada (SimCli, vista, 021) | ADR-0009 |
 
 ## Dependencias
 - Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).

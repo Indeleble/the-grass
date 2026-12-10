@@ -1,0 +1,57 @@
+# Historia 020: Volcado del valle a la rejilla del terreno
+
+> **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: historia/generacion-del-mapa-020-volcado-a-la-rejilla
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
+
+## Contexto
+**Especificación**: `especificacion.md` de generación (aprobado), regla 9 («entrega»)
+**Pruebas**: criterios de validación de ADR-0008 y ADR-0009
+**Requisitos**: TR-mapa-001, TR-mapa-007
+**ADR**: ADR-0009 D11; ADR-0008 D2, D3, D10 (aprobados)
+**Resumen del ADR**: la generación entrega alturas, base de la columna, referencia de F3 y afloramientos; la rejilla es su dueña a partir de ahí.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: `TerrainGrid` es el único dueño.
+- Prohibido: modificar la base de la columna tras generar.
+- Límite: memoria densa ≤ 128 MB a 4 km.
+
+## Criterios de aceptación
+- [ ] GIVEN un valle generado WHEN se crea la rejilla THEN alturas, columna y sustratos de cada celda coinciden con el mapa generado.
+- [ ] Los afloramientos entran como estratos iniciales de la pila, apoyados en su base.
+- [ ] Guardar y volver a cargar regenerando el valle da el mismo hash (si la rejilla 011 está hecha).
+
+## Notas de implementación
+- La referencia de F3 es la superficie inicial, salvo en afloramientos (la base de la roca).
+
+## Fuera de alcance
+- Vista del terreno.
+
+## Archivos
+- src/Simulation/MapGeneration/TerrainHandOff.cs
+- tests/Simulation.Tests/MapGeneration/TerrainHandOffTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/rejilla-del-terreno/historia-004-columna-de-estratos.md; historia 018
+- Desbloquea: render del terreno
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
