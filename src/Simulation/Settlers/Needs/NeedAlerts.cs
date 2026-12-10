@@ -53,6 +53,9 @@ public sealed class NeedAlerts : IHashableState, IDeathEvents
     private readonly Group?[] _shortage;
     private readonly Group?[] _outOfStock;
 
+    // Every group of both, in publication order.
+    private readonly Group[] _groups;
+
     public NeedAlerts(NeedsDefinition needs, INeedShortfalls shortfalls)
     {
         ArgumentNullException.ThrowIfNull(needs);
@@ -66,6 +69,7 @@ public sealed class NeedAlerts : IHashableState, IDeathEvents
         _outOfStock = [.. needs.Needs.Select(need => need.Source.Kind is NeedSourceKind.Water or NeedSourceKind.ResourceTag
             ? new Group(new NeedAlertKey(NeedAlertKind.OutOfStock, need.Id))
             : null)];
+        _groups = [.. _shortage.Concat(_outOfStock).OfType<Group>()];
     }
 
     public string SystemId => "settlers.needs.alerts";
@@ -108,7 +112,7 @@ public sealed class NeedAlerts : IHashableState, IDeathEvents
 
     public void SettlerDied(SettlerId settler)
     {
-        foreach (var group in Groups())
+        foreach (var group in _groups)
         {
             group.Set(settler, false);
         }
@@ -117,13 +121,11 @@ public sealed class NeedAlerts : IHashableState, IDeathEvents
     public void WriteState(ICanonicalWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        foreach (var group in Groups())
+        foreach (var group in _groups)
         {
             group.WriteState(writer);
         }
     }
-
-    private IEnumerable<Group> Groups() => _shortage.Concat(_outOfStock).OfType<Group>();
 
     // Only a shortage of water has a cause: some settler of it has no visible water within reach.
     private bool CauseOf(int need)
