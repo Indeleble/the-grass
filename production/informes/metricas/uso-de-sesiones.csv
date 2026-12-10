@@ -219,3 +219,4 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-10 18:50,dev-semilla,sonnet,41,34,90458,1147344,11892,0.5956,300,0
 2026-12-10 18:45,cadena-publicacion,sonnet,88,48,150426,2389338,43332,1.2741,757,0
 2026-12-10 18:50,cadena-rejilla,sonnet,69,22,116489,992055,17674,0.7419,434,0
+2026-12-10 19:00,cadena-hash,sonnet,59,20,87008,701779,13729,0.5555,409,0
