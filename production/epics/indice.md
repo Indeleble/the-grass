@@ -8,8 +8,8 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 33 | 5 (3) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 16 | 15 | 1 | 0 | Lista |
-| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 13 | 15 (1) | 0 | Lista |
-| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 0 | 15 | 2 | Lista |
+| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 15 | 13 (1) | 0 | Lista |
+| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 3 | 12 | 2 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 3 | 14 (1) | 0 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 14 | 2 | 1 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 15 | 1 | 1 | Lista |
@@ -19,9 +19,9 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 24 | 17 | 5 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 3 | 0 | Lista |
 | [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 3 | 8 | 0 | Lista |
-| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 0 | 20 | 2 | Lista |
+| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 1 | 19 | 2 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | sin crear | 0 | 0 | 0 | Lista |
-| **Total** | | | **311** | **179** | **113 (5)** | **19** | |
+| **Total** | | | **311** | **185** | **107 (5)** | **19** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
