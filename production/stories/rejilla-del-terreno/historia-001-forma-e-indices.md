@@ -1,11 +1,11 @@
 # Historia 001: Forma de la rejilla e índices
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/rejilla-del-terreno-001-forma-e-indices
+> **Rama**: sesion/cadena-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -54,7 +54,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~World.Terrain.GridShapeTests"` con esqueletos (compila):
+
+```
+CellIndex_IsRowMajor_BothWays, ChunksAreNumberedByRows, CellOfAPosition_…, OwnFaces_…, Counts_FollowTheShape, Defaults_…:
+  System.NotImplementedException : The method or operation is not implemented.
+CellOutsideTheMap_IsRefused, PositionOutsideTheMap_IsRefused, IndexBeyondTheMap_IsRefused:
+  Expected: ArgumentOutOfRangeException · Actual: NotImplementedException
+SizeThatIsNotPositive_…, SideThatIsNotAMultiple…, MapWhoseFaces…, NegativeIndex_IsRefused:
+  Assert.Throws() Failure: No exception was thrown
+Con error: 40, Superado: 2, Total: 42
+```
+Superan desde el rojo `TerrainGrid_UsesNoFloatingPoint` (guardia) y `Elevation_CanBeBelowZero`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
