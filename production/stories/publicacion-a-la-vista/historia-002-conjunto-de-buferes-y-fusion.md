@@ -1,13 +1,13 @@
 # Historia 002: Conjunto de 8 búferes con fusión e `ISimulationView`
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/publicacion-a-la-vista-002-conjunto-de-buferes-y-fusion
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-publicacion
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), «Vista» y caso límite de 50x
@@ -51,7 +51,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~Publicacion`, con solo las firmas: 17 de 21 fallan con `System.NotImplementedException` (en `PublisherRegistry.get_View` o `PublicationWriter.AddEvent`; `Writing_into_a_sealed_publication_throws` espera `InvalidOperationException` y recibe esa). Los 4 que pasan son de la historia 001 y no usan nada nuevo.
+```
+Con error ...PublicationPoolTests.Releasing_a_publication_the_view_does_not_hold_throws
+  System.NotImplementedException : The method or operation is not implemented.
+    at ...PublicationWriter.AddEvent[T](T& row)
+Con error ...PublicationContractTests.Before_the_first_step_there_is_nothing_to_take
+  System.NotImplementedException : The method or operation is not implemented.
+    at ...PublisherRegistry.get_View()
+Con error! - Con error: 17, Superado: 4, Omitido: 0, Total: 21
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

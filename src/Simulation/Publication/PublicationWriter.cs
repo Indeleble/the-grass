@@ -15,4 +15,11 @@ public sealed class PublicationWriter
     /// </summary>
     public void Add<T>(in T row)
         where T : unmanaged => _target.Add(in row);
+
+    /// <summary>
+    /// Appends something that happened in this step. Unlike a row, which is state and is replaced by the next step,
+    /// it is kept when steps are merged.
+    /// </summary>
+    public void AddEvent<T>(in T row)
+        where T : unmanaged => throw new NotImplementedException();
 }

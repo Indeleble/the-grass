@@ -29,6 +29,10 @@ public sealed class StepPublication
         where T : unmanaged =>
         _columns.TryGetValue(typeof(T), out var column) ? ((PublicationColumn<T>)column).Rows : [];
 
+    /// <summary>Events of one type, of every step in it, in step order.</summary>
+    public ReadOnlySpan<T> Events<T>()
+        where T : unmanaged => throw new NotImplementedException();
+
     internal void Open(long step)
     {
         foreach (var column in _columns.Values)

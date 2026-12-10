@@ -1,18 +1,15 @@
 using System;
 using System.Collections.Generic;
-using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Tests.Support;
-using TheGrass.Simulation.Time;
 using Xunit;
+using static TheGrass.Simulation.Tests.Publicacion.PublicationFakes;
 
 namespace TheGrass.Simulation.Tests.Publicacion;
 
 public class PublicationContractTests
 {
-    private const int StepSeconds = 60;
-
     [Fact]
     public void Publishers_are_called_in_ordinal_order_of_their_id_whatever_the_registration_order()
     {
@@ -42,10 +39,11 @@ public class PublicationContractTests
 
         Step(registry, completedSteps: 41).Run();
 
+        var publication = Take(registry.View);
         Assert.Equal([42L], steps);
-        Assert.Equal(42, registry.Latest.Step);
-        Assert.Equal(42, registry.Latest.FirstStep);
-        Assert.Equal([1, 2], registry.Latest.Rows<int>().ToArray());
+        Assert.Equal(42, publication.Step);
+        Assert.Equal(42, publication.FirstStep);
+        Assert.Equal([1, 2], publication.Rows<int>().ToArray());
     }
 
     [Fact]
@@ -76,7 +74,7 @@ public class PublicationContractTests
 
         source[0] = 99;
 
-        Assert.Equal([5, 6], registry.Latest.Rows<int>().ToArray());
+        Assert.Equal([5, 6], Take(registry.View).Rows<int>().ToArray());
     }
 
     [Fact]
@@ -88,7 +86,8 @@ public class PublicationContractTests
         registry.Publish(ContextOf(1));
 
         Assert.Throws<InvalidOperationException>(() => kept!.Add(1));
-        Assert.True(registry.Latest.Rows<int>().IsEmpty);
+        Assert.Throws<InvalidOperationException>(() => kept!.AddEvent(1));
+        Assert.True(Take(registry.View).Rows<int>().IsEmpty);
     }
 
     [Fact]
@@ -107,21 +106,21 @@ public class PublicationContractTests
             }
         }));
         registry.Publish(ContextOf(1));
+        registry.View.Release(Take(registry.View));
 
         registry.Publish(ContextOf(2));
 
-        Assert.True(registry.Latest.Rows<int>().IsEmpty);
-        Assert.Equal([2.5], registry.Latest.Rows<double>().ToArray());
+        var publication = Take(registry.View);
+        Assert.True(publication.Rows<int>().IsEmpty);
+        Assert.Equal([2.5], publication.Rows<double>().ToArray());
     }
 
     [Fact]
-    public void Before_the_first_step_the_publication_is_empty()
+    public void Before_the_first_step_there_is_nothing_to_take()
     {
-        var latest = new PublisherRegistry().Latest;
+        var view = new PublisherRegistry().View;
 
-        Assert.Equal(0, latest.Step);
-        Assert.Equal(0, latest.FirstStep);
-        Assert.True(latest.Rows<int>().IsEmpty);
+        Assert.False(view.TryTakeNext(out _));
     }
 
     [Fact]
@@ -157,9 +156,6 @@ public class PublicationContractTests
     private static FakePublisher Writing(string id, int value) =>
         new(id, (in PublishContext _, PublicationWriter writer) => writer.Add(value));
 
-    private static StepContext ContextOf(int step) =>
-        new(step, StepSeconds, default, default, step - 1, default, ClosesDay: false);
-
     private static List<StepContext> Observe(IStepPublisher? publisher)
     {
         var seen = new List<StepContext>();
@@ -170,35 +166,5 @@ public class PublicationContractTests
         }
 
         return seen;
-    }
-
-    private static SimulationStep Step(
-        IStepPublisher? publisher, long completedSteps, params IStepProcess[] processes)
-    {
-        var types = new CommandTypeRegistry();
-        types.Close();
-        var time = new WorldTimeParameters(StepSeconds, 2_400, 30, 0);
-
-        return new SimulationStep(time, new CommandQueue(types, new EmitterTable([], [])), processes, publisher)
-        {
-            StepCount = completedSteps,
-        };
-    }
-
-    private delegate void PublishAction(in PublishContext context, PublicationWriter writer);
-
-    private sealed class FakePublisher(string id, PublishAction body) : IStatePublisher
-    {
-        public string PublisherId { get; } = id;
-
-        public void Publish(in PublishContext context, PublicationWriter writer) => body(context, writer);
-    }
-
-    private sealed class RecordingProcess(List<StepContext> seen) : IStepProcess
-    {
-        public ProcessDescriptor Descriptor { get; } =
-            new("test.record", StepPhase.PerStep, Cadence.EveryStep, [], []);
-
-        public void Run(in StepContext context) => seen.Add(context);
     }
 }

@@ -20,6 +20,9 @@ public sealed class PublisherRegistry : IStepPublisher
     /// </summary>
     public StepPublication Latest { get; } = new();
 
+    /// <summary>Where the main thread takes the publications from.</summary>
+    public ISimulationView View => throw new NotImplementedException();
+
     /// <summary>
     /// Throws <see cref="InvalidOperationException"/> if a publisher with the same id is already registered.
     /// </summary>
