@@ -72,14 +72,19 @@ public sealed class SimulationStep
         RunPhase(StepPhase.Subscribers, in context);
 
         context = context with { Date = end };
+        RunClockAndClimate(in context);
+        RunPhase(StepPhase.Alerts, in context);
+        _publisher?.Publish(in context);
+    }
+
+    private void RunClockAndClimate(in StepContext context)
+    {
         if (context.ClosesDay)
         {
             Climate?.StartNewDay(in context);
         }
 
         RunPhase(StepPhase.ClockAndClimate, in context);
-        RunPhase(StepPhase.Alerts, in context);
-        _publisher?.Publish(in context);
     }
 
     /// <param name="closed">Date of the day that the step being run closes.</param>
