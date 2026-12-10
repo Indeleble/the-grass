@@ -93,7 +93,8 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     {
         var rows = _activities.RowsOf(settler);
         var previous = rows.IsEmpty ? default : rows[0];
-        var next = Decide(settler, previous, day, SlotAt(day.Schedule, secondOfDay), levels);
+        var slot = SlotAt(day.Schedule, secondOfDay);
+        var next = Attending(settler, previous, slot, levels) ?? AtItsPlace(slot.Activity, day);
         if (next.Destination != previous.Destination)
         {
             _ports.Movement.HeadTo(settler, next.Destination);
@@ -130,7 +131,8 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         return (seconds + worldStepSeconds - 1) / worldStepSeconds;
     }
 
-    // DaySchedule.SlotAt walks the list through its interface, which allocates an enumerator in every step.
+    // DaySchedule.SlotAt walks the list through its interface, which allocates an enumerator for every settler
+    // in every step (seen in the allocation test of this class).
     private static ScheduleSlot SlotAt(DaySchedule schedule, int secondOfDay)
     {
         var slots = schedule.Slots;
@@ -155,12 +157,9 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
 
     // A service that has started is finished and one being walked to is not changed (rule 28.1); only exhausted
     // rest cuts them (rule 18).
-    private SettlerActivity Decide(
-        SettlerId settler,
-        SettlerActivity previous,
-        in SettlerDay day,
-        ScheduleSlot slot,
-        ReadOnlySpan<Ratio> levels)
+    // Null when there is nothing to attend to.
+    private SettlerActivity? Attending(
+        SettlerId settler, SettlerActivity previous, ScheduleSlot slot, ReadOnlySpan<Ratio> levels)
     {
         if (IsRestExhausted(levels))
         {
@@ -181,7 +180,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
             need = Choose(settler, slot, levels);
         }
 
-        return need == NoNeed ? AtItsPlace(slot.Activity, day) : Attend(settler, need, levels[need]);
+        return need == NoNeed ? null : Attend(settler, need, levels[need]);
     }
 
     private SettlerActivity Attend(SettlerId settler, int needId, Ratio level)
