@@ -29,6 +29,7 @@ public sealed class TerrainGrid : ITerrainReader
         ThrowIfIdsAreNotValid(terrain.SubstrateIds);
 
         Shape = terrain.Shape;
+        SubstrateCount = terrain.SubstrateIds.Count;
         _surface = CopyOf(terrain.Surface, nameof(terrain.Surface));
         _referenceSurface = CopyOf(terrain.ReferenceSurface, nameof(terrain.ReferenceSurface));
         _topLayerSubstrate = CopyOf(terrain.TopLayerSubstrate, nameof(terrain.TopLayerSubstrate));
@@ -63,12 +64,13 @@ public sealed class TerrainGrid : ITerrainReader
         }
 
         var bottomTop = _bottomTop[cell.Value];
-        var topLayer = checked(Math.Min(originalTop, _referenceSurface[cell.Value]) - bottomTop);
+        // In long: a cell dug very deep lies further below the bottom top than an int holds.
+        var topLayer = (long)Math.Min(originalTop, _referenceSurface[cell.Value]) - bottomTop;
 
         return new StrataColumnView(fills)
         {
             TopLayerSubstrate = _topLayerSubstrate[cell.Value],
-            TopLayerThickness = Math.Max(0, topLayer),
+            TopLayerThickness = checked((int)Math.Max(0, topLayer)),
             BottomSubstrate = _bottomSubstrate[cell.Value],
             BottomTop = new Elevation(Math.Min(originalTop, bottomTop)),
         };
@@ -94,6 +96,27 @@ public sealed class TerrainGrid : ITerrainReader
         {
             source.AsSpan(firstCell + (row * Shape.WidthCells), side).CopyTo(destination[(row * side)..]);
         }
+    }
+
+    internal int SubstrateCount { get; }
+
+    // Only the editor calls these, once it has checked the whole edit.
+    internal void Lay(FillStratumRow row)
+    {
+        _surface[row.Cell.Value] = checked(_surface[row.Cell.Value] + row.Thickness);
+        _fillStrata.Stack(row);
+    }
+
+    // The pile goes first, from the top; then what is left of the top layer; then the bottom layer.
+    internal void Dig(CellIndex cell, int units, MaterialTally tally)
+    {
+        var topLayerBefore = Column(cell).TopLayerThickness;
+        var fromPile = _fillStrata.TakeFromTop(cell, units, tally);
+        _surface[cell.Value] = checked(_surface[cell.Value] - units);
+        var fromTopLayer = topLayerBefore - Column(cell).TopLayerThickness;
+
+        tally.Add(_topLayerSubstrate[cell.Value], hasSoil: true, fromTopLayer);
+        tally.Add(_bottomSubstrate[cell.Value], hasSoil: false, units - fromPile - fromTopLayer);
     }
 
     private Array ArrayOf(DenseLayerId layer) => layer switch
