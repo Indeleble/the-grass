@@ -13,9 +13,7 @@ public interface ISaveSnapshot
     void WriteState(ICanonicalWriter writer);
 
     /// <summary>The bytes the live system would have exported when the copy was taken.</summary>
-    void ExportState(ICanonicalWriter writer)
-    {
-    }
+    void ExportState(ICanonicalWriter writer) => WriteState(writer);
 }
 
 /// <summary>Where <see cref="ISavableState.CaptureForSave"/> puts its copies.</summary>
