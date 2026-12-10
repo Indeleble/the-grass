@@ -1,0 +1,107 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Nodes;
+using static TheGrass.Content.NeedsJson;
+
+namespace TheGrass.Content;
+
+/// <summary>The rules between the values of the needs.</summary>
+internal sealed class NeedsRules : ICrossValidator
+{
+    public string Id => "needs.rules";
+
+    public IReadOnlyList<string> Reads => [NeedsDefinitionValidator.NeedsName, WorldTimeBinding.Name];
+
+    public IReadOnlyList<string> RunsAfter => ["time.step"];
+
+    public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables)
+    {
+        var data = tables[NeedsDefinitionValidator.NeedsName];
+        var report = new FileReport(data.File, data.Document);
+        var step = (int)NumberOf(tables[WorldTimeBinding.Name].Document.Root!, "world_step_s");
+        var root = data.Document.Root!.AsObject();
+        return Objects(root, "needs")
+            .Select((need, index) => (need, pointer: $"/needs/{index}"))
+            .SelectMany(entry => NeedErrors(report, entry.need, entry.pointer, step))
+            .Concat(DuplicateIds(report, root))
+            .Concat(WorkdayTimesOnTheStep(report, root, step));
+    }
+
+    private static IEnumerable<ContentError> NeedErrors(FileReport report, JsonObject need, string pointer, int step)
+    {
+        if (TextOf(need, "kind") != "level")
+        {
+            yield break;
+        }
+
+        var id = TextOf(need, "id");
+        var shortage = NumberOf(need, "shortage_threshold");
+        var urgent = NumberOf(need, "urgent_threshold");
+        if (urgent <= shortage)
+        {
+            yield return report.At($"{pointer}/urgent_threshold", $"need '{id}': 'urgent_threshold' must be greater than 'shortage_threshold'");
+        }
+
+        if (NumberOf(need, "service_threshold") < urgent)
+        {
+            yield return report.At($"{pointer}/service_threshold", $"need '{id}': 'service_threshold' must not be less than 'urgent_threshold'");
+        }
+
+        if (need["lethal"]!.GetValue<bool>() && !need.ContainsKey("lethal_exhausted_h"))
+        {
+            yield return report.At($"{pointer}/lethal", $"need '{id}': 'lethal_exhausted_h' is required when 'lethal' is true");
+        }
+
+        if (need.ContainsKey("points_per_unit") != need.ContainsKey("max_units_per_service"))
+        {
+            yield return report.At(pointer, $"need '{id}': 'points_per_unit' and 'max_units_per_service' go together");
+        }
+
+        foreach (var error in SourceErrors(report, need, pointer, id, step))
+        {
+            yield return error;
+        }
+    }
+
+    private static IEnumerable<ContentError> SourceErrors(FileReport report, JsonObject need, string pointer, string id, int step)
+    {
+        var source = need["source"]!.AsObject();
+        var kind = TextOf(source, "kind");
+        if ((kind == "water") == source.ContainsKey("name"))
+        {
+            yield return report.At($"{pointer}/source", $"need '{id}': a source of kind '{kind}' {(kind == "water" ? "has no" : "needs a")} 'name'");
+        }
+
+        if (kind == "activity")
+        {
+            yield break;
+        }
+
+        if (!need.ContainsKey("service_duration_h"))
+        {
+            yield return report.At(pointer, $"need '{id}': 'service_duration_h' is required for a need that is not served by an activity");
+        }
+        else if ((NumberOf(need, "service_duration_h") * SecondsPerHour) % step != 0)
+        {
+            yield return report.At($"{pointer}/service_duration_h", $"need '{id}': 'service_duration_h' must be a multiple of 'world_step_s'");
+        }
+    }
+
+    private static IEnumerable<ContentError> DuplicateIds(FileReport report, JsonObject root) =>
+        Objects(root, "needs")
+            .Select((need, index) => (id: TextOf(need, "id"), index))
+            .GroupBy(entry => entry.id)
+            .SelectMany(group => group.Skip(1))
+            .Select(entry => report.At($"/needs/{entry.index}/id", $"need '{entry.id}' is declared more than once"));
+
+    private static IEnumerable<ContentError> WorkdayTimesOnTheStep(FileReport report, JsonObject root, int step)
+    {
+        foreach (var name in new[] { "workday_default_start_time_h", "workday_default_end_time_h" })
+        {
+            if (SecondOfDay(root[name]!) % step != 0)
+            {
+                yield return report.At($"/{name}", $"'{name}' must be a multiple of 'world_step_s'");
+            }
+        }
+    }
+}

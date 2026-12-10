@@ -11,6 +11,7 @@
     "warmth_wear_per_degree_h",
     "shelterless_warmth_factor",
     "rest_recovery_per_h",
+    "shelterless_rest_factor",
     "workday_max_h",
     "workday_default_start_time_h",
     "workday_default_end_time_h",
@@ -66,6 +67,19 @@
           "type": "boolean"
         },
         "source": { "$ref": "#/$defs/source" },
+        "points_per_unit": {
+          "description": "Levels given back by one unit (litre, kg) of what serves the need; goes with the cap.",
+          "type": "number",
+          "minimum": 5,
+          "maximum": 100,
+          "x-class": "natural"
+        },
+        "max_units_per_service": {
+          "description": "Natural cap of one service, in units (litre, kg) of what serves the need.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "x-class": "natural"
+        },
         "service_duration_h": {
           "description": "Required unless the need is served by an activity.",
           "type": "number",
@@ -128,6 +142,7 @@
       "x-class": "natural",
       "x-flow": true
     },
+    "shelterless_rest_factor": { "type": "number", "minimum": 0.3, "maximum": 1, "x-class": "natural" },
     "workday_max_h": {
       "description": "The only owner of the cap on hours of work of a workday; work reads it from here.",
       "type": "number",
