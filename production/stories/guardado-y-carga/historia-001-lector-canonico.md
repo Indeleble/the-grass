@@ -1,7 +1,7 @@
 # Historia 001: Lector canónico: rechazos y valores límite
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -63,7 +63,7 @@ N/A — implementar contra los criterios de aceptación
 - Un segundo commit de test antes del `feat`: un test de la 013 escribía un contador 2 sin elementos detrás, que CA-GUA001-3 obliga a rechazar. Solo cambian sus datos.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada — «contador mayor que los bytes restantes» se aplica en ReadCount: todo elemento de una colección ocupa al menos un byte; un elemento de cero bytes no se podría leer]`.
+- Decidido (2026-12-10): «contador mayor que los bytes restantes» se aplica en `ReadCount`: cada elemento de una colección ocupa al menos un byte; un elemento de cero bytes no se podría leer.
 
 ## Revisión de código
 Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `CanonicalReader.cs`, `CanonicalWriter.cs`, `ICanonicalReader.cs`
@@ -80,4 +80,12 @@ Comprobaciones OK; ADR-0012 y ADR-0002 D11 conformes (el formato no cambia); sim
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (no cambia nada visible)
-- [x] /revisar-codigo aprobado. (autorrevisión, con sugerencias)
+- [ ] /revisar-codigo aprobado. (no ejecutado: autorrevisión sin contexto limpio, APPROVED WITH SUGGESTIONS)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: `/soak-test` NOT ASSESSED (no existe SimCli, aceptada); sin `/revisar-codigo` (autorrevisión); `CanonicalWriter.cs` añadido (3 de código); un segundo commit de test antes del `feat` · **Evidencias**: `Guardado/CanonicalReaderTests`, `Hashing/CanonicalReaderTests`; en el cierre, build sin avisos, `dotnet test TheGrass.sln` 4.623 + 605 sin fallos y formato limpio
+**Revisión**: autorrevisión, APPROVED WITH SUGGESTIONS (1 en deuda: TD-317; 2 descartada) · **Captura revisada por**: N/A
+**Verdict**: COMPLETE WITH NOTES (cierre autorizado por el usuario el 2026-12-10)
+
+## Decisiones fuera del diseño
+- Cada elemento de una colección ocupa al menos un byte (`CanonicalReader.ReadCount`) · se queda, 2026-12-10
