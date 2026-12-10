@@ -32,6 +32,7 @@
 ## Notas de implementación
 - Orden: altura (`int32` little-endian, orden canónico), lista de IDs de sustrato (comparación ordinal), pila, subidas y canales.
 - No entran la base de la columna, la referencia de F3, el índice de entidades, el bloqueo ni la ocupación derivada.
+- **TD-328** (de la historia 003): `TerrainGrid` valida la lista de IDs de sustrato pero no la conserva. Esta historia tiene que guardarla para escribir los IDs y no el entero de carga (ADR-0008 D3, D11); la exportación de la 011 la necesita igual (D10).
 
 ## Fuera de alcance
 - Historia 011: exportar e importar.
