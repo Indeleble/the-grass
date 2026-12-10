@@ -1,18 +1,114 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace TheGrass.Simulation.World.Terrain;
 
-/// <summary>The only owner of the layers of the terrain (ADR-0008 D8).</summary>
+/// <summary>
+/// The only owner of the layers of the terrain (ADR-0008 D8): one dense array per layer, by rows (D9).
+/// </summary>
 public sealed class TerrainGrid : ITerrainReader
 {
-    public TerrainGrid(InitialTerrain terrain) => throw new NotImplementedException();
+    // A substrate is a byte in memory (ADR-0008 D3).
+    private const int MaxSubstrates = byte.MaxValue + 1;
 
-    public GridShape Shape => throw new NotImplementedException();
+    private readonly int[] _surface;
+    private readonly int[] _referenceSurface;
+    private readonly byte[] _topLayerSubstrate;
+    private readonly byte[] _bottomSubstrate;
+    private readonly int[] _bottomTop;
+    private readonly byte[] _occupancy;
 
-    public Elevation Surface(CellIndex cell) => throw new NotImplementedException();
+    /// <exception cref="ArgumentException">A layer that does not have one value per cell, a list of IDs that
+    /// is too long or has a blank or repeated one, or a substrate beyond that list.</exception>
+    public TerrainGrid(InitialTerrain terrain)
+    {
+        ArgumentNullException.ThrowIfNull(terrain);
+        ThrowIfIdsAreNotValid(terrain.SubstrateIds);
 
-    public CellOccupancy Occupancy(CellIndex cell) => throw new NotImplementedException();
+        Shape = terrain.Shape;
+        _surface = CopyOf(terrain.Surface, nameof(terrain.Surface));
+        _referenceSurface = CopyOf(terrain.ReferenceSurface, nameof(terrain.ReferenceSurface));
+        _topLayerSubstrate = CopyOf(terrain.TopLayerSubstrate, nameof(terrain.TopLayerSubstrate));
+        _bottomSubstrate = CopyOf(terrain.BottomSubstrate, nameof(terrain.BottomSubstrate));
+        _bottomTop = CopyOf(terrain.BottomTop, nameof(terrain.BottomTop));
+        _occupancy = CopyOf(terrain.Occupancy, nameof(terrain.Occupancy));
+
+        ThrowIfBeyondTheIds(_topLayerSubstrate, terrain.SubstrateIds.Count, nameof(terrain.TopLayerSubstrate));
+        ThrowIfBeyondTheIds(_bottomSubstrate, terrain.SubstrateIds.Count, nameof(terrain.BottomSubstrate));
+    }
+
+    public GridShape Shape { get; }
+
+    public Elevation Surface(CellIndex cell) => new(_surface[cell.Value]);
+
+    public CellOccupancy Occupancy(CellIndex cell) => (CellOccupancy)_occupancy[cell.Value];
 
     public void CopyChunk<T>(TerrainChunk chunk, DenseLayer<T> layer, Span<T> destination)
-        where T : unmanaged => throw new NotImplementedException();
+        where T : unmanaged
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(chunk.Value, Shape.ChunkCount, nameof(chunk));
+
+        var side = Shape.ChunkSideCells;
+        if (destination.Length < side * side)
+        {
+            throw new ArgumentException(
+                $"A chunk has {side * side} cells and the destination {destination.Length}.", nameof(destination));
+        }
+
+        var source = (T[])ArrayOf(layer.Id);
+        var firstRow = chunk.Value / Shape.ChunksX * side;
+        var firstColumn = chunk.Value % Shape.ChunksX * side;
+        for (var row = 0; row < side; row++)
+        {
+            var start = ((firstRow + row) * Shape.WidthCells) + firstColumn;
+            source.AsSpan(start, side).CopyTo(destination[(row * side)..]);
+        }
+    }
+
+    private Array ArrayOf(DenseLayerId layer) => layer switch
+    {
+        DenseLayerId.Surface => _surface,
+        DenseLayerId.TopLayerSubstrate => _topLayerSubstrate,
+        DenseLayerId.BottomSubstrate => _bottomSubstrate,
+        DenseLayerId.BottomTop => _bottomTop,
+        DenseLayerId.Occupancy => _occupancy,
+        _ => throw new ArgumentException("The handle names no layer of the grid.", nameof(layer)),
+    };
+
+    private T[] CopyOf<T>(ReadOnlyMemory<T> source, string layer)
+    {
+        if (source.Length != Shape.CellCount)
+        {
+            throw new ArgumentException(
+                $"{layer} has {source.Length} values and the map {Shape.CellCount} cells.", layer);
+        }
+
+        return source.ToArray();
+    }
+
+    private static void ThrowIfIdsAreNotValid(IReadOnlyList<string> ids)
+    {
+        if (ids.Count > MaxSubstrates)
+        {
+            throw new ArgumentException($"{ids.Count} substrates and at most {MaxSubstrates} fit a byte.", nameof(ids));
+        }
+
+        if (ids.Any(string.IsNullOrWhiteSpace) || ids.Distinct(StringComparer.Ordinal).Count() != ids.Count)
+        {
+            throw new ArgumentException("A substrate ID is blank or repeated.", nameof(ids));
+        }
+    }
+
+    private static void ThrowIfBeyondTheIds(byte[] substrates, int idCount, string layer)
+    {
+        for (var cell = 0; cell < substrates.Length; cell++)
+        {
+            if (substrates[cell] >= idCount)
+            {
+                throw new ArgumentException(
+                    $"Cell {cell} has substrate {substrates[cell]} and there are {idCount} IDs.", layer);
+            }
+        }
+    }
 }
