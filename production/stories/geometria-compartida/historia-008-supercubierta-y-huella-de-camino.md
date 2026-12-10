@@ -1,7 +1,7 @@
 # Historia 008: Supercubierta de una polilínea y huella de un camino en celdas
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -34,7 +34,7 @@
 ## Notas de implementación
 - Qué cuenta como «celda del camino» lo define caminos: aquí solo la función.
 - «Atraviesa» = la polilínea toca el cuadrado cerrado de la celda (en una esquina entran las cuatro; sobre una línea de la rejilla, las de los dos lados). Una polilínea de un solo punto da la celda al este y al sur.
-- `[PREGUNTA: aplicada la recomendada, orden de las celdas repetidas]` El recorrido va siempre en un sentido canónico y el resultado se invierte si hace falta: así invertir la polilínea invierte la lista también cuando se cruza consigo misma. En ese caso la celda repetida ocupa el sitio que le da el sentido canónico. Excepción: una polilínea igual a su inversa (ida y vuelta) da la misma lista en los dos sentidos.
+- Decidido (2026-12-10), orden de las celdas repetidas: el recorrido va siempre en un sentido canónico y el resultado se invierte si hace falta: así invertir la polilínea invierte la lista también cuando se cruza consigo misma. En ese caso la celda repetida ocupa el sitio que le da el sentido canónico. Excepción: una polilínea igual a su inversa (ida y vuelta) da la misma lista en los dos sentidos.
 
 ## Fuera de alcance
 - Ocupación como estado: épica de caminos.
@@ -63,10 +63,16 @@ N/A — implementar contra los criterios de aceptación
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica.)
-- [x] /revisar-codigo aprobado.
+- [ ] /revisar-codigo aprobado. (No ejecutado: autorrevisión en línea, aceptada por el usuario.)
 
 ## Revisión de código
 Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión, sin contexto limpio) · Archivos: GridResolve.cs, Supercover.cs, PathFootprint.cs, GridCell.cs, PolylineCellsTests.cs
 1. `PathFootprint.Cells` cuesta filas × aristas por polígono (`ShapeCells`) y ordena los tramos (n log n); solo es lineal en la longitud si los polígonos llegan por pieza, y esto no está medido — Consecuencia: la huella de un camino largo dado como un solo polígono puede salirse del presupuesto del fantasma — Propuesta: deuda (disparador: antes del evaluador de caminos).
 2. Con `polygons` y `axes` vacíos, un tamaño de mapa negativo no se rechaza, contra lo que dice el comentario XML — Consecuencia: ninguna — Propuesta: descartar.
 3. El registro `Supercover.Segment` tiene 5 campos (umbral orientativo: 4 parámetros); es solo un dato privado — Consecuencia: ninguna — Propuesta: descartar.
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 (el de rendimiento cubre la supercubierta; la huella, TD-303) · **Desviaciones**: soak aplazado porque no existe SimCli (NOT ASSESSED, aceptada); `Supercover.cs` y `GridCell.cs` no estaban previstos (4 archivos de código); sin `/revisar-codigo` · **Evidencias**: `tests/Simulation.Tests/Geometry/PolylineCellsTests.cs`; test `e231c415` antes de feat `cfb23159`, más un test posterior `fa5e73fd`; al cerrar, con `main` fusionado: build sin warnings, 4417 + 605 en verde, `dotnet format` limpio
+**Revisión**: APPROVED WITH SUGGESTIONS (autorrevisión en línea, sin contexto limpio ni skill `/revisar-codigo`) · **Captura revisada por**: N/A
+## Decisiones fuera del diseño
+- En una polilínea que se cruza consigo misma, el orden de las celdas repetidas lo fija un sentido canónico; al invertir la polilínea se invierte la lista (`Supercover.cs`) · se queda, 2026-12-10

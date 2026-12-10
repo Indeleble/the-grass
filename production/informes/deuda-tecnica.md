@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-10 · Entradas: 299 (159 abiertas, 103 cerradas, 37 aceptadas)
+Última actualización: 2026-12-10 · Entradas: 300 (160 abiertas, 103 cerradas, 37 aceptadas)
 
 **Triaje del 2026-12-04** (aprobado por el usuario). Prioridad: **Alta** = antes de un disparador; **Media** = en una historia ya asignada; **Espera** = hasta que ocurra su disparador.
 
@@ -306,3 +306,4 @@
 | TD-300 | Corrección | La asignación de plazas no junta a las familias (regla 16 de necesidades, «si ciclo-de-vida lo publica»): se asigna solo por identificador y padres e hijos pueden dormir en viviendas distintas. Decidido el 2026-12-10. | src/Simulation/Settlers/Needs/ShelterAssignment.cs | M | Medio | Media | Abierta | 2026-12-10 | Disparador: historia ciclo-de-vida 023 (publicación de datos del colono) (origen: necesidades 011) |
 | TD-301 | Corrección | `ExhaustedRest` exige una necesidad de fuente `activity`: unos datos de mod sin necesidad de sueño fallan al arrancar la partida. Aceptada: sugerencia 2 de la revisión. | src/Simulation/Settlers/Needs/ExhaustedRest.cs | S | Medio | Media | Abierta | 2026-12-10 | Disparador: historia necesidades 015, mods (origen: necesidades 011) |
 | TD-302 | Arquitectura | `ShelterAssignment` y `ExhaustedRest` entran en el hash pero no se importan de un guardado: al cargar se perderían las plazas y el sueño forzado. Aceptada: sugerencia 3 de la revisión. | src/Simulation/Settlers/Needs/ShelterAssignment.cs, src/Simulation/Settlers/Needs/ExhaustedRest.cs | S | Medio | Media | Abierta | 2026-12-10 | Disparador: historia necesidades 015, guardado (origen: necesidades 011) |
+| TD-303 | Rendimiento | `PathFootprint.Cells` solo es lineal en la longitud si los polígonos llegan por pieza: con uno solo cuesta filas × aristas, sin medir, y la huella de un camino largo puede salirse del presupuesto del fantasma. Aceptada: sugerencia 1 de la revisión. | src/Simulation/Geometry/PathFootprint.cs | S | Medio | Media | Abierta | 2026-12-10 | Disparador: antes del evaluador de caminos (origen: geometria-compartida 008) |
