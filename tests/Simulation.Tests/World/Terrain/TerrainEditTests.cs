@@ -218,6 +218,59 @@ public class TerrainEditTests
         Assert.Equal([Row(5, 20)], Pile(grid, 5));
     }
 
+    private static List<FillStratumRow> TableOf(TerrainGrid grid)
+    {
+        var rows = new List<FillStratumRow>();
+        foreach (var row in grid.FillStrata(new TerrainChunk(0)))
+        {
+            rows.Add(row);
+        }
+
+        return rows;
+    }
+
+    // Piles of cells 1, 3 and 5, so that the edited cells fall before, between, on and after them.
+    private static InitialTerrain WithScatteredPiles()
+    {
+        var surfaces = Filled(Reference);
+        surfaces[1] = Reference + 150;
+        surfaces[3] = Reference + 200;
+        surfaces[5] = Reference + 300;
+
+        return Flat() with
+        {
+            Surface = surfaces,
+            FillStrata = [Row(1, 100), Row(1, 50, Rock), Row(3, 200), Row(5, 300, Rock)],
+        };
+    }
+
+    [Fact]
+    public void Apply_AFillOfSeveralCells_KeepsTheTableSortedAroundTheOtherPiles()
+    {
+        var grid = new TerrainGrid(WithScatteredPiles());
+
+        Applied(new TerrainEditor(grid), Lay(Earth, false, On(6, 4), On(0, 1), On(2, 2), On(3, 3), On(5, 5)));
+
+        Assert.Equal(
+            [
+                Row(0, 1), Row(1, 100), Row(1, 50, Rock), Row(2, 2), Row(3, 203), Row(5, 300, Rock), Row(5, 5),
+                Row(6, 4),
+            ],
+            TableOf(grid));
+    }
+
+    [Fact]
+    public void Apply_ADigOfSeveralCells_DropsOnlyTheEmptiedStrata()
+    {
+        var grid = new TerrainGrid(WithScatteredPiles());
+
+        var taken = Applied(new TerrainEditor(grid), Dig(On(5, 300), On(1, 120), On(2, 10)));
+
+        Assert.Equal([Row(1, 30), Row(3, 200)], TableOf(grid));
+        Assert.Equal(
+            [Material(Top, true, 10), Material(Rock, false, 350), Material(Earth, false, 70)], taken);
+    }
+
     private const int BlockedCell = 9;
 
     // A map with one cell of a ditch (N1) and one that is only closed to building and sowing.
