@@ -50,6 +50,16 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+TD-292 (antes de tocar `DaySchedule.cs`), `dotnet test TheGrass.sln --filter "FullyQualifiedName~SlotAt_InEverySlotOfTheDay"`:
+```
+SlotAt_InEverySlotOfTheDay_DoesNotAllocate [FAIL]  Assert.Equal() Failure: Expected: 0  Actual: 57600
+```
+Historia, `dotnet test TheGrass.sln --filter "FullyQualifiedName~ShelterAssignmentTests"`:
+```
+System.NotImplementedException   (en ShelterAssignment y ExhaustedRest)
+Con error!  - Con error: 19, Superado: 0, Total: 19
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
