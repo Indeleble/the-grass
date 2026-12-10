@@ -35,7 +35,17 @@ internal static class NeedsTyping
                 TextOf(root.Value.AsObject(), "ash_resource"),
                 [.. Objects(root.Value, "fuels").Select((fuel, index) => new FuelDefinition(
                     TextOf(fuel, "resource"), read.Number($"/fuels/{index}/warmth_points_per_unit")))]),
+            AlertTypes = AlertTypesOf(root.Value["alerts"]!),
         };
+    }
+
+    private static NeedAlertTypes AlertTypesOf(JsonNode alerts)
+    {
+        static NeedAlertType Type(JsonObject alert) => new(
+            TextOf(alert, "type"),
+            TextOf(alert, "severity") == "critical" ? NeedAlertSeverity.Critical : NeedAlertSeverity.Informative);
+
+        return new NeedAlertTypes(Type(alerts["shortage"]!.AsObject()), Type(alerts["out_of_stock"]!.AsObject()));
     }
 
     public static ScheduleDefinition Schedule(SourceEntry root, ICollection<ContentError> errors) =>

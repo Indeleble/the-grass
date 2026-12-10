@@ -1,0 +1,66 @@
+# Textos de las necesidades de los colonos y de sus avisos (ADR-0027 D2). Solo dicen lo que ya pasa.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Name of a need, as an alert gives it.
+msgid "needs.water.name"
+msgstr "Agua"
+
+msgid "needs.water.name.gender"
+msgstr "feminine"
+
+msgid "needs.food.name"
+msgstr "Comida"
+
+msgid "needs.food.name.gender"
+msgstr "feminine"
+
+msgid "needs.rest.name"
+msgstr "Descanso"
+
+msgid "needs.rest.name.gender"
+msgstr "masculine"
+
+msgid "needs.warmth.name"
+msgstr "Calor"
+
+msgid "needs.warmth.name.gender"
+msgstr "masculine"
+
+#. Text of the icon over a settler who is going without water.
+msgid "needs.water.shortage"
+msgstr "Sed"
+
+#. Text of the icon over a settler who is going without food.
+msgid "needs.food.shortage"
+msgstr "Hambre"
+
+#. Text of the icon over a settler who is going without rest.
+msgid "needs.rest.shortage"
+msgstr "Agotamiento"
+
+#. Text of the icon over a settler who is going without heat.
+msgid "needs.warmth.shortage"
+msgstr "Frío"
+
+#. Title of the alert about settlers going without a need.
+msgid "alerts.settler_shortage.title"
+msgstr "Colonos en carencia"
+
+#. 'need' is the name of the need; 'count' is the number of settlers affected.
+msgid "alerts.settler_shortage.body"
+msgstr "{count, plural, one {{count, number} colono pasa carencia: {need}.} other {{count, number} colonos pasan carencia: {need}.}}"
+
+#. Title of the alert about settlers who need something that is nowhere within reach.
+msgid "alerts.out_of_stock.title"
+msgstr "Sin existencias al alcance"
+
+#. 'need' is the name of the need; 'count' is the number of settlers affected.
+msgid "alerts.out_of_stock.body"
+msgstr "{count, plural, one {{count, number} colono no tiene nada al alcance para: {need}.} other {{count, number} colonos no tienen nada al alcance para: {need}.}}"
+
+#. Cause of a shortage of water.
+msgid "reasons.needs.no_water"
+msgstr "No hay agua visible al alcance."

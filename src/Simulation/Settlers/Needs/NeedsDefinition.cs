@@ -104,6 +104,14 @@ public sealed record NeedAlertTypes(NeedAlertType Shortage, NeedAlertType OutOfS
     /// <summary>For a definition built without alert types.</summary>
     public static NeedAlertTypes None { get; } = new(
         new NeedAlertType(string.Empty, default), new NeedAlertType(string.Empty, default));
+
+    internal void WriteCanonical(ContentHashWriter writer)
+    {
+        writer.WriteText(Shortage.TextId);
+        writer.WriteInteger((int)Shortage.Severity);
+        writer.WriteText(OutOfStock.TextId);
+        writer.WriteInteger((int)OutOfStock.Severity);
+    }
 }
 
 /// <summary>The needs and the parameters of the schedule that are not slots, typed from <c>needs.jsonc</c>.</summary>
@@ -141,6 +149,7 @@ public sealed record NeedsDefinition(
         writer.WriteInteger(WorkdayDefaultStartSecond);
         writer.WriteInteger(WorkdayDefaultEndSecond);
         Burning.WriteCanonical(writer);
+        AlertTypes.WriteCanonical(writer);
     }
 }
 

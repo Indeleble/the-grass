@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
@@ -35,26 +38,176 @@ public interface INeedShortfalls
     bool LacksSource(SettlerId settler, int needId);
 }
 
+/// <summary>
+/// The settlers in shortage of each need, and the urgent ones with nowhere to serve it (necesidades, rules 20 and
+/// 24). It publishes what is already happening, and only when who is affected or the cause changes. A settler costs
+/// O(needs) a step, and only the urgent ones ask for a source.
+/// </summary>
 public sealed class NeedAlerts : IHashableState, IDeathEvents
 {
-    private readonly NeedsDefinition _needs;
+    private readonly NeedStates _states;
     private readonly INeedShortfalls _shortfalls;
+    private readonly NeedSourceKind[] _sources;
+
+    // By need id; null for a condition, and out of stock also for what is not served from a source.
+    private readonly Group?[] _shortage;
+    private readonly Group?[] _outOfStock;
 
     public NeedAlerts(NeedsDefinition needs, INeedShortfalls shortfalls)
     {
-        _needs = needs;
+        ArgumentNullException.ThrowIfNull(needs);
+        ArgumentNullException.ThrowIfNull(shortfalls);
+        _states = new NeedStates(needs);
         _shortfalls = shortfalls;
+        _sources = [.. needs.Needs.Select(need => need.Source.Kind)];
+        _shortage = [.. needs.Needs.Select(need => need.Kind == NeedKind.Level
+            ? new Group(new NeedAlertKey(NeedAlertKind.Shortage, need.Id))
+            : null)];
+        _outOfStock = [.. needs.Needs.Select(need => need.Source.Kind is NeedSourceKind.Water or NeedSourceKind.ResourceTag
+            ? new Group(new NeedAlertKey(NeedAlertKind.OutOfStock, need.Id))
+            : null)];
     }
 
     public string SystemId => "settlers.needs.alerts";
 
     /// <summary>One step of a living settler, with the levels it ends the step with.</summary>
-    public void Observe(SettlerId settler, ReadOnlySpan<Ratio> levels) => throw new NotImplementedException();
+    public void Observe(SettlerId settler, ReadOnlySpan<Ratio> levels)
+    {
+        for (var need = 0; need < _shortage.Length; need++)
+        {
+            if (_shortage[need] is not { } shortage)
+            {
+                continue;
+            }
 
-    /// <summary>Once per step, after every settler has been observed.</summary>
-    public void Publish(INeedAlertSink sink) => throw new NotImplementedException();
+            var state = _states.StateOf(need, levels[need]);
+            shortage.Set(settler, state >= NeedState.Deprived);
 
-    public void SettlerDied(SettlerId settler) => throw new NotImplementedException();
+            // Still without a source once in shortage, so the alert outlasts the urgent state.
+            _outOfStock[need]?.Set(
+                settler, state >= NeedState.Urgent && _shortfalls.LacksSource(settler, need));
+        }
+    }
 
-    public void WriteState(ICanonicalWriter writer) => throw new NotImplementedException();
+    /// <summary>Once per step, after every settler: shortages first, each kind by need id.</summary>
+    public void Publish(INeedAlertSink sink)
+    {
+        ArgumentNullException.ThrowIfNull(sink);
+
+        // The shortages read the changes of the other kind, so they go first.
+        for (var need = 0; need < _shortage.Length; need++)
+        {
+            _shortage[need]?.PublishTo(sink, CauseOf(need));
+        }
+
+        foreach (var group in _outOfStock)
+        {
+            group?.PublishTo(sink, lacksWater: false);
+        }
+    }
+
+    public void SettlerDied(SettlerId settler)
+    {
+        foreach (var group in Groups())
+        {
+            group.Set(settler, false);
+        }
+    }
+
+    public void WriteState(ICanonicalWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        foreach (var group in Groups())
+        {
+            group.WriteState(writer);
+        }
+    }
+
+    private IEnumerable<Group> Groups() => _shortage.Concat(_outOfStock).OfType<Group>();
+
+    // Only a shortage of water has a cause: some settler of it has no visible water within reach.
+    private bool CauseOf(int need)
+    {
+        if (_sources[need] != NeedSourceKind.Water
+            || _shortage[need] is not { } shortage
+            || _outOfStock[need] is not { } missing)
+        {
+            return false;
+        }
+
+        // Neither list has changed, so neither has the answer.
+        return shortage.Changed || missing.Changed ? shortage.SharesASettlerWith(missing) : shortage.LacksWater;
+    }
+
+    private sealed class Group(NeedAlertKey key)
+    {
+        // By ascending id.
+        private readonly List<SettlerId> _settlers = [];
+        private bool _published;
+
+        public bool Changed { get; private set; }
+
+        public bool LacksWater { get; private set; }
+
+        public void Set(SettlerId settler, bool affected)
+        {
+            var index = _settlers.BinarySearch(settler);
+            if (affected && index < 0)
+            {
+                _settlers.Insert(~index, settler);
+                Changed = true;
+            }
+            else if (!affected && index >= 0)
+            {
+                _settlers.RemoveAt(index);
+                Changed = true;
+            }
+        }
+
+        public bool SharesASettlerWith(Group other)
+        {
+            foreach (var settler in _settlers)
+            {
+                if (other._settlers.BinarySearch(settler) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public void PublishTo(INeedAlertSink sink, bool lacksWater)
+        {
+            if (!Changed && lacksWater == LacksWater)
+            {
+                return;
+            }
+
+            (Changed, LacksWater) = (false, lacksWater);
+            if (_settlers.Count > 0)
+            {
+                _published = true;
+                sink.Appear(key, CollectionsMarshal.AsSpan(_settlers), lacksWater);
+            }
+            else if (_published)
+            {
+                _published = false;
+                sink.Resolve(key);
+            }
+        }
+
+        public void WriteState(ICanonicalWriter writer)
+        {
+            writer.WriteCount(_settlers.Count);
+            foreach (var settler in _settlers)
+            {
+                writer.Write(settler.Value);
+            }
+
+            writer.Write(_published);
+            writer.Write(Changed);
+            writer.Write(LacksWater);
+        }
+    }
 }
