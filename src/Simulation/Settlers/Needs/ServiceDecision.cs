@@ -214,19 +214,31 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
             return new SettlerActivity(ActivityKind.Service, source, 0);
         }
 
+        Use(settler, needId, new WarmthStatus(level, pending));
+        return new SettlerActivity(ActivityKind.Service, source, _serviceSteps[needId]);
+    }
+
+    // The pending of the status only matters to what is burnt.
+    private void Use(SettlerId settler, int needId, WarmthStatus status)
+    {
         if (_needs.Needs[needId].PointsPerUnit.Numerator > 0)
         {
-            _ports.Service.Serve(settler, needId, level);
+            _ports.Service.Serve(settler, needId, status.Level);
         }
         else
         {
-            var warmth = new WarmthStatus(level, pending);
-            _ports.Fuel.Burn(_ports.Sources.SiteOf(settler, needId), warmth);
+            var site = _ports.Sources.SiteOf(settler, needId);
+            if (_ports.Fuel.NaturalAmount(site.Fuel, status).Numerator == 0)
+            {
+                // The night fire is no longer owed: nothing will take what was reserved for it (rule 15).
+                _ports.Sources.Abandon(settler);
+                return;
+            }
+
+            _ports.Fuel.Burn(site, status);
         }
 
         _ports.Sources.Served(settler, needId);
-
-        return new SettlerActivity(ActivityKind.Service, source, _serviceSteps[needId]);
     }
 
     // The lowest level first; a tie keeps the need declared first (rule 28.2).
