@@ -1,13 +1,13 @@
 # Historia 011: Plazas de vivienda, campamento y descanso agotado
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/necesidades-011-plazas-campamento-y-descanso-agotado
+> **Rama**: sesion/dev-necesidades-011
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), reglas 16 y 18, casos 5 y 6
