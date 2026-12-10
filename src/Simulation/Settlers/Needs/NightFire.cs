@@ -14,6 +14,9 @@ namespace TheGrass.Simulation.Settlers.Needs;
 /// <param name="cold">Where the minimum temperature of the day at a home is read.</param>
 public sealed class NightFire(NeedsDefinition needs, int warmthNeedId, DaySchedule schedule, IHomeColdSource cold)
 {
+    // A universal constant of the clock.
+    private const int SecondsPerHour = 3600;
+
     // The top of the scale of every level (necesidades, rule 2).
     private static readonly Ratio Full = new(100, 1);
 
@@ -21,9 +24,6 @@ public sealed class NightFire(NeedsDefinition needs, int warmthNeedId, DaySchedu
 
     // The wear of F4 taken a second at a time, so that a long sleep does not stop it at an empty level.
     private readonly WarmthWear _wearPerSecond = new(needs, cold, new Ratio(1, SecondsPerHour));
-
-    // A universal constant of the clock.
-    private const int SecondsPerHour = 3600;
 
     /// <summary>Worked out once, when the slot starts.</summary>
     /// <returns>
@@ -60,17 +60,13 @@ public sealed class NightFire(NeedsDefinition needs, int warmthNeedId, DaySchedu
             return null;
         }
 
+        // It ends: at the latest it comes round to the slot it started from, which covers warmth.
         var next = schedule.SlotAt(slot.EndSecond);
-        for (var seen = 1; seen < schedule.Slots.Count && !Covers(next); seen++)
+        while (next.Activity != SlotActivity.Sleep && !Covers(next))
         {
-            if (next.Activity == SlotActivity.Sleep)
-            {
-                return next;
-            }
-
             next = schedule.SlotAt(next.EndSecond);
         }
 
-        return null;
+        return next.Activity == SlotActivity.Sleep ? next : null;
     }
 }
