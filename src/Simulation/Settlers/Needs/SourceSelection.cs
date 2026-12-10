@@ -16,7 +16,7 @@ public sealed record ServiceAmounts(NeedService Service, FuelBurning Fuel, FlowS
 /// </summary>
 public sealed class SourceSelection(
     NeedsDefinition needs, ServiceAmounts amounts, INeedSources sources, INeedReservations stock)
-    : IReachableSources, IHashableState, IDeathEvents
+    : IReachableSources, IDrinkers, IHashableState, IDeathEvents
 {
     private const long NoBuilding = -1;
 

@@ -1,13 +1,13 @@
 # Historia 010: Extracción de agua y saldo diferido
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/necesidades-010-extraccion-de-agua
+> **Rama**: sesion/cadena-necesidades
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), regla 13 y regla 21, casos 4
@@ -48,7 +48,12 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más `/soak-test` si cambia la simulación (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter WaterExtractionTests` (esqueleto sin comportamiento):
+```
+System.NotImplementedException : The method or operation is not implemented.
+  at WaterExtraction.SendWithdrawals(IDrinkers drinkers) (y Consume, Receive, SettlerDied, DepositDay)
+Con error: 16, Superado: 0, Omitido: 0, Total: 16
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
