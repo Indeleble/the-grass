@@ -25,7 +25,7 @@ public sealed class SimulationStep
 
     /// <summary>
     /// <paramref name="deferred"/> is needed if a process is deferred: without it this throws
-    /// <see cref="ArgumentException"/>. It is state, so the caller also hands it to the hash.
+    /// <see cref="ArgumentException"/>. It is state: <see cref="SimulationWorld"/> adds it to the hash by itself.
     /// </summary>
     public SimulationStep(
         WorldTimeParameters time,
