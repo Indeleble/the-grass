@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
@@ -34,6 +35,9 @@ internal static class SavableStateRoundTrip
         Assert.Equal(hashed, Hashed(snapshot));
         Assert.Equal(exported, Exported(snapshot));
 
+        AssertRejects(target, exported, original.StateVersion + 1, context);
+        AssertRejects(target, exported, savedStateVersion: 0, context);
+
         Load(target, exported, original.StateVersion, context);
         Assert.Equal(hashed, Hashed(target));
         Assert.Equal(exported, Exported(target));
@@ -52,6 +56,15 @@ internal static class SavableStateRoundTrip
         target.ImportState(reader, savedStateVersion, context);
         Assert.Equal(EndMarker, reader.ReadInt64());
         target.RebuildDerived(context);
+    }
+
+    // A version the system cannot read fails the load and names the system (ADR-0012 D10).
+    private static void AssertRejects(
+        ISavableState target, byte[] exported, int savedStateVersion, ILoadContext? context)
+    {
+        var error = Assert.Throws<InvalidDataException>(() => target.ImportState(
+            new CanonicalReader(exported), savedStateVersion, context ?? new NoContentContext()));
+        Assert.Contains(target.SystemId, error.Message, StringComparison.Ordinal);
     }
 
     public static byte[] Hashed(IHashableState state) => Written(state.WriteState);
