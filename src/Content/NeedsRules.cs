@@ -52,6 +52,11 @@ internal sealed class NeedsRules : ICrossValidator
             yield return report.At($"{pointer}/lethal", $"need '{id}': 'lethal_exhausted_h' is required when 'lethal' is true");
         }
 
+        if (need.ContainsKey("points_per_unit") != need.ContainsKey("max_units_per_service"))
+        {
+            yield return report.At(pointer, $"need '{id}': 'points_per_unit' and 'max_units_per_service' go together");
+        }
+
         foreach (var error in SourceErrors(report, need, pointer, id, step))
         {
             yield return error;

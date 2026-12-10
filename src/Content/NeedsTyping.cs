@@ -26,7 +26,8 @@ internal static class NeedsTyping
             read.Number("/child_consumption_factor"),
             read.Number("/comfort_temperature_c"),
             read.Number("/warmth_wear_per_degree_h"),
-            read.Number("/shelterless_warmth_factor"));
+            read.Number("/shelterless_warmth_factor"),
+            read.Number("/shelterless_rest_factor"));
     }
 
     public static ScheduleDefinition Schedule(SourceEntry root, ICollection<ContentError> errors) =>
@@ -49,7 +50,9 @@ internal static class NeedsTyping
             read.Optional(need, pointer, "lethal_exhausted_h"),
             SourceOf(need),
             read.Optional(need, pointer, "service_duration_h") ?? default,
-            need["scales_with_age"]?.GetValue<bool>() ?? false);
+            need["scales_with_age"]?.GetValue<bool>() ?? false,
+            read.Optional(need, pointer, "points_per_unit") ?? default,
+            read.Optional(need, pointer, "max_units_per_service") ?? default);
     }
 
     private static ScheduleSlot Slot(JsonObject slot) => new(

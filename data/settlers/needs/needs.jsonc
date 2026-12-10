@@ -18,6 +18,9 @@
       "lethal_exhausted_h": 72,
       "source": { "kind": "water" },
       "service_duration_h": 0.1,
+      // Of a unit of what serves the need: here a litre of water.
+      "points_per_unit": 32,
+      "max_units_per_service": 1.5,
       "scales_with_age": true
     },
     {
@@ -32,6 +35,9 @@
       "lethal_exhausted_h": 192,
       "source": { "kind": "resource_tag", "name": "food_item" },
       "service_duration_h": 0.3,
+      // A kilogram of food.
+      "points_per_unit": 32,
+      "max_units_per_service": 1,
       "scales_with_age": true
     },
     {
@@ -80,6 +86,8 @@
 
   // Levels of rest recovered per hour of sleep with a place to live.
   "rest_recovery_per_h": 12.5,
+  // Multiplier of that recovery for a settler without a place to live.
+  "shelterless_rest_factor": 0.6,
 
   // Cap on hours of work of a workday, the meal break not counted. Work reads it; it is not copied.
   "workday_max_h": 10,
