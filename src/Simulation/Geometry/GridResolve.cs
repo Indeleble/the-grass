@@ -45,6 +45,9 @@ public static class GridResolve
         return [.. runs];
     }
 
+    public static GridCell[] PolylineCells(ReadOnlySpan<Mm2> polyline, int cellsX, int cellsZ) =>
+        throw new NotImplementedException();
+
     // The rows whose centres are between the north end of the polygon, included, and its south end, excluded.
     private static (int First, int End) RowsReached(ReadOnlySpan<Mm2> polygon, int cellsZ)
     {
