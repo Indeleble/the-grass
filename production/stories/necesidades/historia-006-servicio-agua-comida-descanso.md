@@ -1,13 +1,13 @@
 # Historia 006: Servicio de agua, comida y descanso (F2) y escala k
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/dev-necesidades-006
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), reglas 14, 16, 21 y 23, F2 y F6
@@ -24,12 +24,12 @@
 - Límite: O(1) por servicio.
 
 ## Criterios de aceptación
-- [ ] CA-06 y CA-07: GIVEN un adulto con agua 60 en una fuente con agua de sobra WHEN bebe THEN toma 1,25 l y su agua vale 100; con comida 70 consume 0,9375 kg y con comida 40, 1 kg (el tope) y pasa a 72.
-- [ ] CA-15, CA-16 y CA-17: GIVEN descanso 36 y plaza durante `noche` THEN vale 100; si llega a su hogar a las 02:00 vale 70; sin plaza duerme 8 h y vale 96.
-- [ ] CA-89 y CA-90: GIVEN `k` = 6,0875 y un adulto con comida 70 WHEN come THEN retira 5,7070 kg y su nivel pasa a 100; 12 adultos con 3.287 kg consumen 109,6 kg por día (± 1 %) y la comida se agota hacia el día 31.
-- [ ] CA-96: GIVEN `lena_inicial_campamento_m3` = 1 y `dias_comida_inicial` = 30 WHEN se crean las existencias iniciales THEN se aplica `k` una sola vez (6,0875 m³ y 3.287 kg con 12 colonos) y ningún valor de `data/` lleva `k` aplicado.
-- [ ] Determinismo: sin azar.
-- [ ] Rendimiento: O(1) por servicio.
+- [x] CA-06 y CA-07: GIVEN un adulto con agua 60 en una fuente con agua de sobra WHEN bebe THEN toma 1,25 l y su agua vale 100; con comida 70 consume 0,9375 kg y con comida 40, 1 kg (el tope) y pasa a 72. — `Serve_AnAdultWithSixtyOfWater_…`, `Serve_Food_…`
+- [x] CA-15, CA-16 y CA-17: GIVEN descanso 36 y plaza durante `noche` THEN vale 100; si llega a su hogar a las 02:00 vale 70; sin plaza duerme 8 h y vale 96. — `Slept_…` (3 tests, en el arnés: no hay transporte)
+- [x] CA-89 y CA-90: GIVEN `k` = 6,0875 y un adulto con comida 70 WHEN come THEN retira 5,7070 kg y su nivel pasa a 100; 12 adultos con 3.287 kg consumen 109,6 kg por día (± 1 %) y la comida se agota hacia el día 31. — `Serve_FoodWithTheCalendarFactor_…`, `FoodOfTwelveAdults_…` (arnés)
+- [x] CA-96: GIVEN `lena_inicial_campamento_m3` = 1 y `dias_comida_inicial` = 30 WHEN se crean las existencias iniciales THEN se aplica `k` una sola vez (6,0875 m³ y 3.287 kg con 12 colonos) y ningún valor de `data/` lleva `k` aplicado. — `InitialStocks_ApplyTheCalendarFactorOnce`, `BaseData_Service_…` (la creación real de existencias es de inicio-y-fin, ver Desviaciones)
+- [x] Determinismo: sin azar. — `Feed_TwiceTheSameColony_EatsExactlyTheSame`
+- [x] Rendimiento: O(1) por servicio. — por construcción (acceso por índice, sin recorridos ni búsquedas)
 
 ## Notas de implementación
 - El servicio es un comando de recursos «consumido por una necesidad» con emisor `colonos/necesidades` (TR-nec-005); el efecto en el nivel se aplica al llegar el comando (fase 1 del paso siguiente).
@@ -39,9 +39,17 @@ Todo valor nuevo va a `data/` (`needs.jsonc` → `*_pts_por_unidad`, `kg_max_com
 - Historia 007: la leña. Historia 009: elegir de dónde se sirve. Historia 010: el agua que sale de hidrología.
 
 ## Archivos
+Cambio funcional (5 de código y 2 de datos):
 - src/Simulation/Settlers/Needs/NeedService.cs
 - src/Simulation/Settlers/Needs/FlowScale.cs
-- tests/Simulation.Tests/Settlers/Needs/NeedServiceTests.cs
+- src/Simulation/Settlers/Needs/NeedsDefinition.cs
+- src/Content/NeedsTyping.cs
+- src/Content/NeedsRules.cs
+- data/settlers/needs/needs.jsonc y needs.schema.json (`points_per_unit`, `max_units_per_service`, `shelterless_rest_factor`)
+- tests/Simulation.Tests/Settlers/Needs/NeedServiceTests.cs y NeedsDefinitionTests.cs
+
+Refactor aparte (TD-277, deuda; cuenta fuera del límite de 6):
+- src/Content/NeedsDefinitionValidator.cs → más NeedsJson.cs, NeedsTyping.cs, NeedsRules.cs y NeedsScheduleRules.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -60,7 +68,26 @@ Assert.Throws() Failure: No exception was thrown                        (punto o
 Assert.Equal() Failure: Values differ                                   (factor_descanso_al_raso sin leer)
 ```
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`: 4174 de simulación y 605 de presentación pasan, 0 fallan; build sin warnings; `dotnet format --verify-no-changes` limpio. El refactor de TD-277 se comprobó antes con los tests de 001 a 005 en verde. Commits: refactor `d69d79a0` → test `d838b96b` → feat `e9a4a498`.
+
+**Desviaciones**
+- `/soak-test` aplazado: no existe SimCli (decisión del usuario, 2026-12-04).
+- Recursos aún no tiene comandos: el servicio sale por el puerto `IServiceSupply` (con doble en los tests), con emisor `needs` y flujo `needs.consumption`.
+- CA-96: `lena_inicial_campamento_m3` y `dias_comida_inicial` no están en `data/` (son de inicio-y-fin). El test prueba que `FlowScale` aplica `k` una vez a las cantidades naturales.
+- La leña (`calor_pts_por_unidad`, `m3_max_quema`) queda para la historia 007.
+
+**Decisiones propias** [PREGUNTA: aplicada la recomendada]
+1. El puerto lleva la cantidad como `Ratio` exacta en la unidad del recurso (l, kg), ya con `k`; el paso a unidades mínimas con `RationalAccumulator` lo hace quien posee la existencia.
+2. Puntos y tope son campos por necesidad (`points_per_unit`, `max_units_per_service`), no `agua_*`/`comida_*` sueltos; van juntos o ninguno.
+3. `NeedService` no mira `service_threshold`: cuándo y de dónde se sirve es de la historia 009.
+4. `Served` no recorta lo consumido a lo pedido, solo el nivel a 100.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión, sin segundo lector) · Archivos: NeedService, FlowScale, NeedsDefinition, src/Content/Needs*
+Comprobaciones OK · TDD OK · arquitectura limpia · Godot N/A · ADR-0003 y ADR-0004 sin violación (ver 1).
+1. El manifiesto pide repartir `k` con `RationalAccumulator`; aquí `k` se multiplica exacto y no se pierde resto, pero el redondeo a unidades mínimas queda sin escribir — Consecuencia: si el adaptador de recursos trunca, la ceniza y el consumo derivan — Propuesta: deuda (disparador: adaptador de `IServiceSupply`, historia 009 o comandos de recursos).
+2. Si el adaptador entrega menos que lo pedido por redondeo (5.707 g de 5.707,03), el nivel queda en 99,99… y no en 100 — Consecuencia: ninguna visible; CA-89 se cumple con la cantidad exacta — Propuesta: deuda (mismo disparador).
+3. Nada exige puntos y tope a una fuente de agua o de comida; un mod que quite los dos falla al servir (`ArgumentException`) y no al cargar — Consecuencia: error en partida con un mod mal escrito — Propuesta: deuda (disparador: historia 009).
 
 ## Dependencias
 - Depende de: 001, 002, 004

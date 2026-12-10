@@ -203,6 +203,7 @@ public sealed class NeedServiceTests
     }
 
     // A colony of 12 adults that eats at 07:00, 13:00 and 20:00 from a single stock, in steps of one hour.
+    // The hours of the loop count from 06:00, the start of a game, so those are the hours 1, 7 and 14.
     private static (List<Ratio> EatenByDay, int DayTheFoodRanOut) Feed(Ratio factor, string stockKg, int days)
     {
         var granary = new Granary(Number(stockKg));
