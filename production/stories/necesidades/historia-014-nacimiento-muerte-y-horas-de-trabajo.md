@@ -1,13 +1,13 @@
 # Historia 014: Nacimiento, muerte y horas de trabajo
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/necesidades-014-nacimiento-muerte-y-horas-de-trabajo
+> **Rama**: sesion/cadena-necesidades
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), casos 7, 8 y 16, reglas 11 y 28
@@ -54,14 +54,14 @@ N/A — implementar contra los criterios de aceptación
 **Desviaciones**: `/soak-test` aplazado (no existe SimCli). CA-43: la interrupción para beber ya la hacía la 008; el test la fija. Quien cuenta las horas es trabajo (sin implementar): aquí se comprueba que los pasos del servicio no tienen actividad `Work`.
 
 ## Decisiones de la implementación
-- [PREGUNTA: aplicada la recomendada — con los padres en dos viviendas, el recién nacido toma la plaza libre de la de la madre y, si no hay, la de la del padre]
+- Decidido (2026-12-10): el recién nacido va a la vivienda de la madre y, sin plaza libre en ella, a la del padre.
 - La plaza del recién nacido se asigna al nacer, no en el paso diario, para que nadie se la quite (regla 16).
 - Las filas de niveles de los fallecidos se conservan (niveles congelados); las de plaza se borran.
 
-## Cableado pendiente (bucle de simulación)
+## Para cablear
 - `NeedsLifecycleEvents` es el `IBirthSubscribers` y el `IDeathEvents` de necesidades. En `others` van `ServiceDecision`, `SourceSelection`, `ExhaustedRest`, `DeprivationDeath`, `WaterExtraction` y `NeedAlerts`.
-- Los fundadores no publican nacimiento: hay que llamar a `NeedLevels.Add` al crearlos.
 - `NeedLevels` va en el hash (`IHashableState`) y es el `INeedLevelSource`.
+- Los fundadores no publican nacimiento: hay que llamar a `NeedLevels.Add` al crearlos (TD-325).
 
 ## Revisión de código
 Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: NeedsLifecycleEvents, NeedLevels, ShelterAssignment y sus tests
@@ -75,7 +75,16 @@ Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Ar
 - Desbloquea: 016
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Aplazado: no existe SimCli (desviación aceptada).
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia lo visible.
+- [ ] /revisar-codigo aprobado. — No ejecutada: solo autorrevisión de la sesión que implementó, sin contexto limpio.
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 (CA-43 parcial: las horas las contará trabajo; aquí solo se comprueba que los pasos del servicio no son `Work`) · **Desviaciones**: sin soak (no existe SimCli); revisión sin contexto limpio ni `/revisar-codigo`; `NeedLevels.cs` no estaba previsto en la historia · **Evidencias**: `NeedsLifecycleEventsTests`; tras `git merge main`, 4.701 tests de simulación y 605 de presentación en verde, build sin warnings y formato limpio; en el historial, `55127be4` (test) antes que `607c0509` (feat). Deuda: TD-325, TD-326 y TD-318 (los niveles no se cargan de un guardado).
+**Revisión**: autorrevisión APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- El recién nacido va a la vivienda de la madre y, sin plaza, a la del padre (`ShelterAssignment.cs`) · se queda, 2026-12-10
+- La plaza del recién nacido se asigna al nacer, no en el paso diario (`NeedsLifecycleEvents.cs`) · se queda, 2026-12-10
+- Los niveles de los fallecidos se conservan congelados; sus plazas se borran (`NeedLevels.cs`) · se queda, 2026-12-10

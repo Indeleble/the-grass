@@ -44,6 +44,18 @@ Todo valor nuevo va a `data/` (sin valores nuevos).
 - src/Simulation/Settlers/Needs/NeedsCommandAudit.cs
 - tests/Simulation.Tests/Settlers/Needs/NeedsSavableStateTests.cs
 
+Con estado en el hash y sin guardar todavía (TD-318; añadidos el 2026-12-10):
+- src/Simulation/Settlers/Needs/DeprivationDeath.cs
+- src/Simulation/Settlers/Needs/ServiceDecision.cs
+- src/Simulation/Settlers/Needs/ExhaustedRest.cs
+- src/Simulation/Settlers/Needs/ShelterAssignment.cs
+- src/Simulation/Settlers/Needs/SourceSelection.cs
+- src/Simulation/Settlers/Needs/NeedLevels.cs
+- src/Simulation/Settlers/Needs/WaterExtraction.cs
+- src/Simulation/Settlers/Needs/NeedAlerts.cs
+
+Son 10 archivos sin contar tests, por encima del límite de 6: antes de `/dev-story` hay que dividir la historia o pedir permiso al usuario.
+
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
