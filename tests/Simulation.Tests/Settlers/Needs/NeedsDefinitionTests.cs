@@ -96,6 +96,41 @@ public sealed class NeedsDefinitionTests : IDisposable
         Assert.Equal(Ratio.ParseDecimal("1.5"), needs.ShelterlessWarmthFactor);
     }
 
+    // Story necesidades-006: the natural values of F2, without the calendar factor (CA-96).
+    [Fact]
+    public void BaseData_Service_HasTheNaturalPointsAndCapsOfWaterAndFoodOnly()
+    {
+        var needs = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName).Needs;
+
+        Assert.Equal(
+            [Number("32"), Number("32"), default, default, default],
+            needs.Select(need => need.PointsPerUnit));
+        Assert.Equal(
+            [Number("1.5"), Number("1"), default, default, default],
+            needs.Select(need => need.MaxUnitsPerService));
+    }
+
+    [Fact]
+    public void BaseData_Rest_RecoversAtSixTenthsWithoutAPlaceToLive()
+    {
+        var needs = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName);
+
+        Assert.Equal(Number("0.6"), needs.ShelterlessRestFactor);
+    }
+
+    [Theory]
+    [InlineData("points_per_unit")]
+    [InlineData("max_units_per_service")]
+    public void Load_PointsOrCapOfAServiceAlone_IsRejectedNamingTheNeed(string removed)
+    {
+        var needs = Needs();
+        NeedAt(needs, "food").Remove(removed);
+
+        AssertRejected(needs, Schedule(), "'food'", removed);
+    }
+
+    private static Ratio Number(string text) => Ratio.ParseDecimal(text);
+
     [Fact]
     public void BaseData_ChildhoodEnd_IsNotCopiedIntoNeeds()
     {

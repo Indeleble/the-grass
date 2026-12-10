@@ -48,13 +48,16 @@ public sealed record NeedDefinition(
     Ratio? LethalExhaustedHours,
     NeedSource Source,
     Ratio ServiceDurationHours,
-    bool ScalesWithAge = false)
+    bool ScalesWithAge = false,
+    Ratio PointsPerUnit = default,
+    Ratio MaxUnitsPerService = default)
 {
     internal void WriteCanonical(ContentHashWriter writer)
     {
         writer.WriteText(TextId);
         writer.WriteInteger((int)Kind);
         writer.WriteRatios(WearPerHour, ServiceThreshold, UrgentThreshold, ShortageThreshold, ShortageFactor, ServiceDurationHours);
+        writer.WriteRatios(PointsPerUnit, MaxUnitsPerService);
         writer.WriteInteger(LethalExhaustedHours.HasValue ? 1 : 0);
         writer.WriteRatio(LethalExhaustedHours ?? default);
         writer.WriteInteger(ScalesWithAge ? 1 : 0);
@@ -76,7 +79,8 @@ public sealed record NeedsDefinition(
     Ratio ChildConsumptionFactor = default,
     Ratio ComfortTemperatureCelsius = default,
     Ratio WarmthWearPerDegreeHour = default,
-    Ratio ShelterlessWarmthFactor = default) : IContentRecord
+    Ratio ShelterlessWarmthFactor = default,
+    Ratio ShelterlessRestFactor = default) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {
@@ -89,7 +93,7 @@ public sealed record NeedsDefinition(
 
         writer.WriteRatios(
             InitialLevel, RestRecoveryPerHour, WorkdayMaxHours, MealFractionBeforeBreak, ChildConsumptionFactor,
-            ComfortTemperatureCelsius, WarmthWearPerDegreeHour, ShelterlessWarmthFactor);
+            ComfortTemperatureCelsius, WarmthWearPerDegreeHour, ShelterlessWarmthFactor, ShelterlessRestFactor);
         writer.WriteInteger(WorkdayDefaultStartSecond);
         writer.WriteInteger(WorkdayDefaultEndSecond);
     }

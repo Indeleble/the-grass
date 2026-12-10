@@ -1,5 +1,5 @@
 # Épica: Necesidades de los colonos (niveles, horario, servicios, calor mínimo y muerte por privación)
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (5 hechas, 12 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (6 hechas, 11 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
 > **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (aprobada, 2026-12-08) · **Módulo**: colonos / necesidades (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Needs/`)
 
 ## Visión general
@@ -57,7 +57,7 @@ Cobertura: 11 de 11 por ADRs aprobados.
 | 003 | [Calor, frío y refugio (F4)](../stories/necesidades/historia-003-calor-frio-y-refugio.md) · M | Lógica | Hecha (2026-12-09; sin soak: no existe SimCli; CA-76 parcial: mitad con leña en la 007) | 0004, 0023 |
 | 004 | [Estados, urgencia y rendimiento](../stories/necesidades/historia-004-estados-urgencia-y-rendimiento.md) · S | Lógica | Hecha (2026-12-09; sin soak: no existe SimCli; CA-56 parcial: horas de práctica en atributos) | 0004 |
 | 005 | [Horario, franjas y jornada configurable](../stories/necesidades/historia-005-horario-franjas-y-jornada.md) · M | Lógica | Hecha (2026-12-09; sin soak: no existe SimCli; CA-52 parcial: horas de trabajo en 014 y 015; cableado en TD-232) | 0007, 0003 |
-| 006 | [Servicio de agua, comida y descanso (F2) y escala k](../stories/necesidades/historia-006-servicio-agua-comida-descanso.md) · M | Lógica | Lista | 0004, 0003 |
+| 006 | [Servicio de agua, comida y descanso (F2) y escala k](../stories/necesidades/historia-006-servicio-agua-comida-descanso.md) · M | Lógica | Hecha (2026-12-10; sin soak: no existe SimCli; CA-96 parcial: existencias iniciales en inicio-y-fin) | 0004, 0003 |
 | 007 | [Quema de leña y ceniza](../stories/necesidades/historia-007-quema-de-lena-y-ceniza.md) · M | Lógica | Lista | 0003, 0004 |
 | 008 | [Decisión de servicio por franja y urgencia](../stories/necesidades/historia-008-decision-de-servicio.md) · L | Lógica | Lista | 0002, 0014 |
 | 009 | [Elección de fuente, reservas y reparto](../stories/necesidades/historia-009-fuente-reservas-y-reparto.md) · L | Integración | Lista | 0014, 0015, 0028 |
