@@ -171,7 +171,7 @@ public sealed class ShelterAssignmentTests
         var level = Needs.InitialLevel;
         var levels = new List<Ratio> { level };
         var start = At(6);
-        for (var step = 0; step < At7(21, 15); step++)
+        for (var step = 0; step < StepsToDay7(21, 15); step++)
         {
             var asleep = Colony.ActivityAt((start + (step * 60)) % DaySchedule.DaySeconds) == SlotActivity.Sleep;
             level = asleep
@@ -182,8 +182,8 @@ public sealed class ShelterAssignmentTests
 
         Assert.Equal(Number("76"), levels[6 * StepsPerDay]);
         Assert.Equal(Number("16"), levels[(5 * StepsPerDay) + (16 * StepsPerHour)]);
-        Assert.NotEqual(NeedState.Deprived, states.StateOf(Rest, levels[At7(21, 14)]));
-        Assert.Equal(NeedState.Deprived, states.StateOf(Rest, levels[At7(21, 15)]));
+        Assert.NotEqual(NeedState.Deprived, states.StateOf(Rest, levels[StepsToDay7(21, 14)]));
+        Assert.Equal(NeedState.Deprived, states.StateOf(Rest, levels[StepsToDay7(21, 15)]));
     }
 
     // CA-58: the level is that at the start of each step.
@@ -291,7 +291,8 @@ public sealed class ShelterAssignmentTests
     private static int At(int hour, int minute = 0) => (hour * 3600) + (minute * 60);
 
     // Steps from 06:00 of day 1 to the time of day 7.
-    private static int At7(int hour, int minute) => (6 * StepsPerDay) + ((hour - 6) * StepsPerHour) + minute;
+    private static int StepsToDay7(int hour, int minute) =>
+        (6 * StepsPerDay) + ((hour - 6) * StepsPerHour) + minute;
 
     private static Ratio[] Levels(Ratio? water = null, Ratio? food = null, Ratio? rest = null)
     {

@@ -36,7 +36,7 @@ public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState
     /// <param name="living">The living settlers, in any order.</param>
     public void Run(ReadOnlySpan<SettlerId> living)
     {
-        SortByBuildingId(housing.Dwellings);
+        LoadFreePlaces(housing.Dwellings);
         _settlers.Clear();
         _settlers.AddRange(living);
         _settlers.Sort(static (left, right) => left.Value.CompareTo(right.Value));
@@ -85,7 +85,8 @@ public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState
         writer.WriteBlock<int>(_dwellings.Rows);
     }
 
-    private void SortByBuildingId(ReadOnlySpan<Dwelling> dwellings)
+    // Every place of every dwelling, by building id; each settler that keeps or takes one is subtracted.
+    private void LoadFreePlaces(ReadOnlySpan<Dwelling> dwellings)
     {
         _free.Clear();
         _free.AddRange(dwellings);
