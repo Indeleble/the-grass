@@ -35,7 +35,7 @@
 - `ElevationEdits` y `ChannelEdits` para el agua salen de este conjunto; construirlos es de la épica del agua.
 
 ## Fuera de alcance
-- Publicación a la vista (ADR-0010) y consumidores.
+- Publicación a la vista (ADR-0010) y consumidores. Quien publique los trozos del terreno usa `LayerId` y `AddChunk<T>` de `TheGrass.Simulation.Publication` (publicación 003), sin definir otro identificador de capa.
 
 ## Archivos
 - src/Simulation/World/Terrain/TerrainChangeSet.cs
