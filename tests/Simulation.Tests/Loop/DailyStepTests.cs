@@ -156,6 +156,27 @@ public class DailyStepTests
         Assert.Equal([(FirstShortDaySteps + Delay, new Ratio(1_461, 320))], read);
     }
 
+    [Fact]
+    public void Run_DeferredStepAfterTheLastDayOfAYear_ReadsTheSeasonAndYearChangesFromTheState()
+    {
+        var state = State(Delay);
+        var read = new List<DayAnnouncement>();
+        var step = Build(
+            (4L * DaysPerSeason * StepsPerDay) - 1,
+            0,
+            state,
+            Deferred("water.states", context => read.Add(context.Announcement!.Value)));
+
+        step.Run();
+        var pending = new StateHasher([state]).Compute().Total;
+        Run(step, Delay);
+
+        var announcement = Assert.Single(read);
+        Assert.Equal(new SeasonChange(Season.Winter, Season.Spring), announcement.SeasonChange);
+        Assert.Equal(new YearChange(1, 2), announcement.YearChange);
+        Assert.NotEqual(pending, new StateHasher([state]).Compute().Total);
+    }
+
     // The announcement of the deferred step is for its processes only: subscribers would get the close twice.
     [Fact]
     public void Run_DeferredStep_AnnouncesNothingToTheOtherPhases()
