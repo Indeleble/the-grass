@@ -90,6 +90,9 @@ public interface IReachableSources
     /// <summary>Which fuel the settler burns for the need, and where.</summary>
     BurnSite SiteOf(SettlerId settler, int needId);
 
+    /// <summary>The consumption of a service has been sent.</summary>
+    void Served(SettlerId settler, int needId);
+
     /// <summary>The settler gives up a service it was walking to.</summary>
     void Abandon(SettlerId settler);
 }

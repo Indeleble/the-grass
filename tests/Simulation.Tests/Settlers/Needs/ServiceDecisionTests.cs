@@ -574,6 +574,10 @@ public sealed class ServiceDecisionTests
 
         public bool CanServe(SettlerId settler, int needId) => true;
 
+        public void Served(SettlerId settler, int needId)
+        {
+        }
+
         public void Abandon(SettlerId settler)
         {
         }

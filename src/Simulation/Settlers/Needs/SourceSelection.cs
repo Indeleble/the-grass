@@ -74,6 +74,13 @@ public sealed class SourceSelection(
         ? new BurnSite(settler, needs.Burning.Fuels[choice.Fuel], choice.Point)
         : throw new InvalidOperationException($"Settler {settler.Value} has no source for need {needId}.");
 
+    public void Served(SettlerId settler, int needId)
+    {
+    }
+
+    /// <summary>Hydrology has answered what the settler drank, even if nothing.</summary>
+    public void WaterAnswered(SettlerId settler) => throw new NotImplementedException();
+
     public void Abandon(SettlerId settler)
     {
         var rows = _choices.RowsOf(settler);

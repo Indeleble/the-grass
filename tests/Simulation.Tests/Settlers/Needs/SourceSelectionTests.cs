@@ -143,6 +143,43 @@ public sealed class SourceSelectionTests
         Assert.Equal([Destination.Source(Water), Destination.Source(Water)], world.Movement.HeadingsOf(1));
     }
 
+    // Deferred balance (rule 13, TD-291): what was drunk is known some water steps later.
+    [Fact]
+    public void Claim_WaterNotYetAnswered_IsNotAskedForAgain()
+    {
+        var world = new World();
+        world.Stock.AddWater(1, WaterState.Wet, 100);
+        world.Settler(1, water: "40");
+
+        Drink(world, At(12));
+        world.Steps(At(12, 2), 20);
+        var drunkWhileWaiting = world.Stock.Drunk;
+        var waiting = world.ActivityOf(1).Destination;
+        world.WaterAnswered(1);
+        Drink(world, At(12, 22));
+
+        Assert.Equal(1, drunkWhileWaiting);
+        Assert.Equal(Destination.Home, waiting);
+        Assert.Equal(2, world.Stock.Drunk);
+    }
+
+    [Fact]
+    public void WriteState_AnAnswerOfWaterStillPending_IsPartOfTheHash()
+    {
+        var waiting = new World();
+        var answered = new World();
+        foreach (var world in new[] { waiting, answered })
+        {
+            world.Stock.AddWater(1, WaterState.Wet, 100);
+            world.Settler(1, water: "40");
+            Drink(world, At(12));
+        }
+
+        answered.WaterAnswered(1);
+
+        Assert.NotEqual(waiting.Hash(), answered.Hash());
+    }
+
     // CA-69.
     [Fact]
     public void Reservations_AreAppliedInTheStepAfterTheDecision()
@@ -379,6 +416,14 @@ public sealed class SourceSelectionTests
         return (world.Stock.Log, world.Hash());
     }
 
+    // Goes to the water and drinks on arrival.
+    private static void Drink(World world, int second)
+    {
+        world.Step(second);
+        world.Arrive(1, Water);
+        world.Step(second + StepSeconds);
+    }
+
     private static int At(int hour, int minute = 0) => (hour * 3600) + (minute * 60);
 
     private static Ratio Number(string text) => Ratio.ParseDecimal(text);
@@ -454,6 +499,8 @@ public sealed class SourceSelectionTests
         public void ArriveWhereItGoes(int id) => Movement.Arrive(new SettlerId(id), _activities[id].Destination);
 
         public SettlerActivity ActivityOf(int id) => _activities[id];
+
+        public void WaterAnswered(int id) => _selection.WaterAnswered(new SettlerId(id));
 
         public PlacedSource? PlaceOf(int id) => _selection.PlaceOf(new SettlerId(id));
 
@@ -592,11 +639,17 @@ public sealed class SourceSelectionTests
         public void Consume(in NeedConsumption consumption)
         {
             // The water drunk is not reserved and its answer comes from hydrology.
-            if (consumption.NeedId != Water)
+            if (consumption.NeedId == Water)
+            {
+                Drunk++;
+            }
+            else
             {
                 Take((int)consumption.Settler.Value);
             }
         }
+
+        public int Drunk { get; private set; }
 
         public void Burn(in FuelBurn burn) => Take((int)burn.Settler.Value);
 
