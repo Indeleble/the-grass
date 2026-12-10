@@ -37,7 +37,9 @@ public interface INeedSources
     /// <returns>False when there is no path.</returns>
     bool TryGetCost(in CostOrigin origin, int needId, long sourceId, out long costMs);
 
-    /// <summary>The workers' buildings, or the camp, of the zone of its post; empty when there are none.</summary>
+    /// <summary>
+    /// The workers' buildings, or the camp, of the zone of its post, by ascending id; empty when there are none.
+    /// </summary>
     ReadOnlySpan<long> MealPlacesOf(SettlerId settler);
 
     /// <returns>False when there is no path from the post to the building.</returns>

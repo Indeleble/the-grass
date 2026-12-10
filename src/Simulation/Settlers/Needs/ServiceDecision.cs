@@ -91,7 +91,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         var rows = _activities.RowsOf(settler);
         var previous = rows.IsEmpty ? default : rows[0];
         var slot = SlotAt(day.Schedule, secondOfDay);
-        var now = new Moment(settler, secondOfDay, day, slot);
+        var now = new Moment(settler, secondOfDay, day, slot, previous.Destination);
         var next = Attending(now, previous, levels) ?? AtItsPlace(slot.Activity, day);
         if (next.Destination != previous.Destination)
         {
@@ -163,6 +163,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     {
         if (IsRestExhausted(levels))
         {
+            GiveUp(now.Settler, previous, NoNeed);
             return new SettlerActivity(ActivityKind.Sleep, Destination.Home, 0);
         }
 
@@ -180,14 +181,35 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
             need = Choose(now, levels);
         }
 
-        return need == NoNeed ? null : Attend(now, need, levels[need]);
+        GiveUp(now.Settler, previous, need);
+        return need == NoNeed ? null : Attend(now, need, levels[need], fresh: !stillWalking);
     }
 
-    private SettlerActivity Attend(in Moment now, int needId, Ratio level)
+    // A service being walked to that is left for something else frees what it had reserved (rule 29).
+    private void GiveUp(SettlerId settler, SettlerActivity previous, int nextNeed)
+    {
+        var walkingTo = previous.ServiceStepsLeft == 0 ? previous.ServingNeedId : NoNeed;
+        if (walkingTo != NoNeed && walkingTo != nextNeed)
+        {
+            _ports.Sources.Abandon(settler);
+        }
+    }
+
+    private SettlerActivity Attend(in Moment now, int needId, Ratio level, bool fresh)
     {
         var settler = now.Settler;
         var source = Destination.Source(needId);
-        if (!_ports.Movement.HasArrived(settler, source))
+        var pending = now.Day.Night?.Pending ?? default;
+        var moved = _ports.Sources.Claim(
+            new SourceClaim(settler, needId, level, fresh, pending, IsMealAtWork(now, needId)));
+
+        // Run only sends a new destination; the same need from another place has to be sent here.
+        if (moved && now.Heading == source)
+        {
+            _ports.Movement.HeadTo(settler, source);
+        }
+
+        if (moved || !_ports.Movement.HasArrived(settler, source) || !_ports.Sources.CanServe(settler, needId))
         {
             return new SettlerActivity(ActivityKind.Service, source, 0);
         }
@@ -198,7 +220,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         }
         else
         {
-            var warmth = new WarmthStatus(level, now.Day.Night?.Pending ?? default);
+            var warmth = new WarmthStatus(level, pending);
             _ports.Fuel.Burn(_ports.Sources.SiteOf(settler, needId), warmth);
         }
 
@@ -235,6 +257,24 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         && now.Day.Night is { } night
         && night.Fire.ServesAt(now.SecondOfDay, new WarmthStatus(level, night.Pending));
 
+    // Rule 12: the food of a service slot between two slots of work is eaten by the post.
+    private bool IsMealAtWork(in Moment now, int needId)
+    {
+        var need = _needs.Needs[needId];
+        if (!now.Day.HasPost
+            || now.Slot.Activity != SlotActivity.Service
+            || need.Source.Kind != NeedSourceKind.ResourceTag
+            || IsServedByFuel(need)
+            || !_covered[now.Slot.Covers][needId])
+        {
+            return false;
+        }
+
+        var justBefore = (now.Slot.StartSecond + DaySchedule.DaySeconds - 1) % DaySchedule.DaySeconds;
+        return SlotAt(now.Day.Schedule, justBefore).Activity == SlotActivity.Work
+            && SlotAt(now.Day.Schedule, now.Slot.EndSecond).Activity == SlotActivity.Work;
+    }
+
     private bool IsRestExhausted(ReadOnlySpan<Ratio> levels) =>
         _restNeed != NoNeed && _states.StateOf(_restNeed, levels[_restNeed]) == NeedState.Exhausted;
 
@@ -251,5 +291,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         }
     }
 
-    private readonly record struct Moment(SettlerId Settler, int SecondOfDay, SettlerDay Day, ScheduleSlot Slot);
+    // The settler being decided and where it was heading before this step.
+    private readonly record struct Moment(
+        SettlerId Settler, int SecondOfDay, SettlerDay Day, ScheduleSlot Slot, Destination Heading);
 }
