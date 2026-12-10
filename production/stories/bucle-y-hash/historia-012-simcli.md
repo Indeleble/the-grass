@@ -32,6 +32,9 @@
 ## Notas de implementación
 - La semilla es un texto que `Simulation` no normaliza. Mientras no exista `Presentation` con el recorte y la normalización NFC, SimCli pasa el argumento tal cual y solo admite ASCII sin espacios. (confirmado por el usuario, 2026-12-05: se enlaza el normalizador compartido cuando exista)
 - Sin sistemas reales todavía: el mundo es el reloj, la cola y los datos cargados.
+- Deuda a resolver aquí, por ser quien compone el primer mundo real (origen: historia 011):
+  - TD-331: un sistema que no se pase a `SimulationWorld` queda fuera del hash sin error.
+  - TD-332: la semilla y `world_step_s` no entran en el hash ni están en la lista de ADR-0002 D11. Cambiar la lista del ADR requiere aprobación.
 
 ## Fuera de alcance
 - Agua, mods reales, generación.

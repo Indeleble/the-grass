@@ -1,11 +1,11 @@
 # Historia 001: Forma de la rejilla e índices
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/rejilla-del-terreno-001-forma-e-indices
+> **Rama**: sesion/cadena-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -24,12 +24,12 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] GIVEN un mapa de 2000 × 2000 celdas y trozos de lado 16 WHEN se pide el índice de la celda (x, y) THEN es `y × ancho + x`, y las dos caras propias de la celda `i` son `2i` (este) y `2i + 1` (sur).
-- [ ] GIVEN una posición en milímetros dentro del mapa WHEN se pide su celda THEN es la división entera entre `CellSizeMm` = 2000 en cada eje; (0, 0) y (1999, 1999) son la celda 0, (2000, 0) es la celda 1, y fuera del mapa es un error.
-- [ ] GIVEN un lado de mapa que no es múltiplo del lado del trozo, o un tamaño no positivo, WHEN se crea la forma THEN se rechaza.
-- [ ] Tipo de valor: los índices fuera de rango lanzan `ArgumentOutOfRangeException` [PREGUNTA: aplicada la excepción que usa el resto del código]; `default` de `CellIndex`, `FaceIndex` y `Elevation` es la celda 0, la cara este de la celda 0 y la cota 0.
-- [ ] Determinismo: sin coma flotante.
-- [ ] Rendimiento: sin impacto esperado — aritmética de índices.
+- [x] GIVEN un mapa de 2000 × 2000 celdas y trozos de lado 16 WHEN se pide el índice de la celda (x, y) THEN es `y × ancho + x`, y las dos caras propias de la celda `i` son `2i` (este) y `2i + 1` (sur). — `CellIndex_IsRowMajor_BothWays`, `CellIndex_OnARectangle_UsesTheWidth`, `OwnFaces_OfACell_AreEastThenSouth`
+- [x] GIVEN una posición en milímetros dentro del mapa WHEN se pide su celda THEN es la división entera entre `CellSizeMm` = 2000 en cada eje; (0, 0) y (1999, 1999) son la celda 0, (2000, 0) es la celda 1, y fuera del mapa es un error. — `CellOfAPosition_IsTheIntegerDivisionOfEachAxis`, `PositionOutsideTheMap_IsRefused`
+- [x] GIVEN un lado de mapa que no es múltiplo del lado del trozo, o un tamaño no positivo, WHEN se crea la forma THEN se rechaza. — `SideThatIsNotAMultipleOfTheChunkSide_IsRefused`, `SizeThatIsNotPositive_IsRefused`
+- [x] Tipo de valor: los índices fuera de rango lanzan `ArgumentOutOfRangeException` (Decidido (2026-12-10): la excepción que usa el resto del código); `default` de `CellIndex`, `FaceIndex` y `Elevation` es la celda 0, la cara este de la celda 0 y la cota 0. — `NegativeIndex_IsRefused`, `CellOutsideTheMap_IsRefused`, `IndexBeyondTheMap_IsRefused`, `Defaults_AreTheFirstCellItsEastFaceAndLevelZero`
+- [x] Determinismo: sin coma flotante. — `TerrainModule_UsesNoFloatingPoint`
+- [x] Rendimiento: sin impacto esperado — aritmética de índices. — revisión de código
 
 ## Notas de implementación
 - El lado de la celda es una constante técnica en el código (`CellSizeMm = 2000`), con comentario que cite ADR-0001 D1.
@@ -54,15 +54,55 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~World.Terrain.GridShapeTests"` con esqueletos (compila):
+
+```
+CellIndex_IsRowMajor_BothWays, ChunksAreNumberedByRows, CellOfAPosition_…, OwnFaces_…, Counts_FollowTheShape, Defaults_…:
+  System.NotImplementedException : The method or operation is not implemented.
+CellOutsideTheMap_IsRefused, PositionOutsideTheMap_IsRefused, IndexBeyondTheMap_IsRefused:
+  Expected: ArgumentOutOfRangeException · Actual: NotImplementedException
+SizeThatIsNotPositive_…, SideThatIsNotAMultiple…, MapWhoseFaces…, NegativeIndex_IsRefused:
+  Assert.Throws() Failure: No exception was thrown
+Con error: 40, Superado: 2, Total: 42
+```
+Superan desde el rojo `TerrainGrid_UsesNoFloatingPoint` (guardia) y `Elevation_CanBeBelowZero`.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation.Tests 4743 y Presentation.Tests 605, 0 fallan (los de rendimiento, omitidos como siempre); `dotnet build` 0 avisos; `dotnet format --verify-no-changes` limpio. Commits: test `9622ffc8` → feat `726b93c6` → refactor `0f33b43f` (tras él, `GridShapeTests` 42 de 42).
+
+**Desviaciones**:
+- /soak-test aplazado: no existe SimCli.
+- El índice de trozo se llama `TerrainChunk` (ADR-0008 propone `ChunkIndex`, que ya es `Indexing.ChunkIndex<TId>`).
+
+**Decisiones propias** · Decidido (2026-12-10):
+- `CellSizeMm` no se repite: se usa `GridResolve.CellSizeMm`, que ya lleva el comentario de ADR-0001 D1.
+- Un lado que no es múltiplo del trozo lanza `ArgumentException`; un tamaño no positivo, `ArgumentOutOfRangeException`.
+- Se rechaza el mapa cuyas caras no caben en un `int` (más de `int.MaxValue / 2` celdas).
+- `CellIndex`, `FaceIndex` y `TerrainChunk` rechazan negativos al construirse; la cota máxima la comprueba `GridShape`.
+- `GridShape` añade `CellCount`, `FaceCount`, `ChunksX`, `ChunksZ`, `ChunkCount` y `ChunkOf`.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `World/Terrain/*.cs`, `GridShapeTests.cs` (autorrevisión en la misma sesión, sin subagentes)
+1. El test guardia nombraba `TerrainGrid`, que aún no existe — Consecuencia: confunde al leer — Propuesta: arreglar ahora (hecho, `0f33b43f`)
+2. `CellContaining` al este o al sur del mapa nombra el parámetro `cell` y no `position` en la excepción — Consecuencia: ninguna — Propuesta: descartar
 
 ## Dependencias
 - Depende de: Ninguna
 - Desbloquea: historias 002 y 003
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 · **Veredicto**: COMPLETE WITH NOTES · **Evidencias**: `dotnet test TheGrass.sln` 4792 (Simulation) + 605 (Presentation), 0 fallan; `dotnet build` 0 avisos; `dotnet format --verify-no-changes` limpio; test `9622ffc8` antes que feat `726b93c6`.
+**Desviaciones** (aceptadas por el usuario, 2026-12-10):
+- Sin `/revisar-codigo` independiente: solo la autorrevisión, sin contexto limpio (APPROVED WITH SUGGESTIONS).
+- /soak-test aplazado: no existe SimCli.
+- `TerrainChunk` en lugar de `ChunkIndex` (ADR-0008 lo daba como nombre propuesto).
+- `/story-readiness` no se ejecutó.
+
+**Revisión**: /revisar-codigo no ejecutada (autorrevisión) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias»; en particular, se reutiliza `GridResolve.CellSizeMm` · se quedan, decidido (2026-12-10)

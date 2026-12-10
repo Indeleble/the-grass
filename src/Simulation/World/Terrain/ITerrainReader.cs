@@ -1,0 +1,20 @@
+using System;
+
+namespace TheGrass.Simulation.World.Terrain;
+
+/// <summary>Read-only access to the terrain grid for any process (ADR-0008 D8).</summary>
+public interface ITerrainReader
+{
+    GridShape Shape { get; }
+
+    Elevation Surface(CellIndex cell);
+
+    CellOccupancy Occupancy(CellIndex cell);
+
+    /// <summary>Copies the square of a chunk, row by row, to the start of the destination.</summary>
+    /// <exception cref="ArgumentException">A destination shorter than the cells of a chunk, or no layer.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
+    void CopyChunk<T>(TerrainChunk chunk, DenseLayer<T> layer, Span<T> destination)
+        where T : unmanaged;
+}

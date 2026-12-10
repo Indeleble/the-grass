@@ -1,0 +1,57 @@
+# Historia 021: Asentamiento del agua
+
+> **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
+> **Estado**: Bloqueada — hidrología y el solver del agua no existen todavía
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/generacion-del-mapa-021-asentamiento-del-agua
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
+
+## Contexto
+**Especificación**: `especificacion.md` de generación (aprobado), regla 9
+**Pruebas**: `pruebas.md` de generación, CA-19a, CA-19b, CA-19c y CA-28
+**Requisitos**: TR-mapa-010, TR-mapa-002
+**ADR**: ADR-0009 D13; ADR-0001 D12 (aprobados)
+**Resumen del ADR**: método no explícito y después unos días del solver, con el número en datos.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: el asentamiento es de hidrología.
+- Prohibido: el agua asentada en el hash del valle.
+- Límite: el resto de los 60 s.
+
+## Criterios de aceptación
+- [ ] CA-19a, CA-19b y CA-19c con el doble o la hidrología real.
+- [ ] CA-28: el agua no cambia el terreno ni el mapa estático.
+
+## Notas de implementación
+- Se revisa cuando exista la épica de hidrología.
+
+## Fuera de alcance
+- El solver.
+
+## Archivos
+- src/Simulation/MapGeneration/IWaterSettling.cs
+- src/Simulation/MapGeneration/MapGenerator.cs
+- tests/Simulation.Tests/MapGeneration/WaterSettlingTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: historia 018; épica de hidrología (sin crear)
+- Desbloquea: Ninguna
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
