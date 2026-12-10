@@ -282,6 +282,22 @@ public sealed class DayScheduleTests
         Assert.Equal(10 * SecondsPerHour, book.ScheduleFor(7).SecondsOf(SlotActivity.Work));
     }
 
+    // TD-292: it is asked for every settler in every step.
+    [Fact]
+    public void SlotAt_InEverySlotOfTheDay_DoesNotAllocate()
+    {
+        var schedule = Derivation().ColonySchedule;
+        schedule.SlotAt(At(0));
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var second = 0; second < DaySeconds; second += StepSeconds)
+        {
+            schedule.SlotAt(second);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
     private static T Typed<T>(ContentSet content, string name) =>
         Assert.IsAssignableFrom<IContentTable<T>>(content.Tables[name]).Get(0);
 

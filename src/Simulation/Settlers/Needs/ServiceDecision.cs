@@ -11,8 +11,9 @@ namespace TheGrass.Simulation.Settlers.Needs;
 /// <summary>What the decision reads and writes outside itself.</summary>
 /// <param name="Service">Serves the needs whose points per unit are data.</param>
 /// <param name="Fuel">Serves the others, because what each unit gives depends on the fuel.</param>
+/// <param name="Rest">Holds the settlers whose rest ran out; it is hashed and told of deaths on its own.</param>
 public sealed record ServiceDecisionPorts(
-    NeedService Service, FuelBurning Fuel, ISettlerMovement Movement, IReachableSources Sources);
+    NeedService Service, FuelBurning Fuel, ISettlerMovement Movement, IReachableSources Sources, ExhaustedRest Rest);
 
 /// <summary>The night fire of a settler (necesidades, rule 15).</summary>
 /// <param name="Fire">Built on the schedule of the settler, whose slots decide when warmth is served.</param>
@@ -46,9 +47,6 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     // By need id; 0 for what is not served by going to a source.
     private readonly int[] _serviceSteps;
 
-    // The need that sleeping recovers, or none.
-    private readonly int _restNeed;
-
     // The need served by burning fuel, which has no points per unit of its own; or none.
     private readonly int _warmthNeed;
 
@@ -70,7 +68,6 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         _states = new NeedStates(needs);
         _ports = ports;
         _serviceSteps = [.. needs.Needs.Select(need => StepsOfService(need, worldStepSeconds))];
-        _restNeed = needs.Needs.FirstOrDefault(need => need.Source.Kind == NeedSourceKind.Activity)?.Id ?? NoNeed;
         _warmthNeed = needs.Needs.FirstOrDefault(IsServedByFuel)?.Id ?? NoNeed;
         foreach (var slot in schedule.Slots)
         {
@@ -90,9 +87,11 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     {
         var rows = _activities.RowsOf(settler);
         var previous = rows.IsEmpty ? default : rows[0];
-        var slot = SlotAt(day.Schedule, secondOfDay);
+        var slot = day.Schedule.SlotAt(secondOfDay);
         var now = new Moment(settler, secondOfDay, day, slot, previous.Destination);
-        var next = Attending(now, previous, levels) ?? AtItsPlace(slot.Activity, day);
+        var next = Resting(settler, previous, levels)
+            ?? Attending(now, previous, levels)
+            ?? AtItsPlace(slot.Activity, day);
         if (next.Destination != previous.Destination)
         {
             _ports.Movement.HeadTo(settler, next.Destination);
@@ -129,22 +128,6 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         return (seconds + worldStepSeconds - 1) / worldStepSeconds;
     }
 
-    // DaySchedule.SlotAt walks the list through its interface, which allocates an enumerator for every settler
-    // in every step (seen in the allocation test of this class).
-    private static ScheduleSlot SlotAt(DaySchedule schedule, int secondOfDay)
-    {
-        var slots = schedule.Slots;
-        for (var index = 0; index < slots.Count; index++)
-        {
-            if (DaySchedule.OffsetFrom(slots[index].StartSecond, secondOfDay) < DaySchedule.DurationOf(slots[index]))
-            {
-                return slots[index];
-            }
-        }
-
-        return schedule.SlotAt(secondOfDay);
-    }
-
     private static SettlerActivity AtItsPlace(SlotActivity slot, in SettlerDay day) => slot switch
     {
         SlotActivity.Sleep => new SettlerActivity(ActivityKind.Sleep, Destination.Home, 0),
@@ -156,17 +139,22 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     private static bool IsServedByFuel(NeedDefinition need) =>
         need.Source.Kind == NeedSourceKind.ResourceTag && need.PointsPerUnit.Numerator == 0;
 
-    // A service that has started is finished and one being walked to is not changed (rule 28.1); only exhausted
-    // rest cuts them (rule 18).
+    // Null when its rest does not hold it. Otherwise it leaves whatever it was walking to (rule 18).
+    private SettlerActivity? Resting(SettlerId settler, SettlerActivity previous, ReadOnlySpan<Ratio> levels)
+    {
+        var resting = _ports.Rest.Override(settler, previous, levels);
+        if (resting is not null)
+        {
+            GiveUp(settler, previous, NoNeed);
+        }
+
+        return resting;
+    }
+
+    // A service that has started is finished and one being walked to is not changed (rule 28.1).
     // Null when there is nothing to attend to.
     private SettlerActivity? Attending(in Moment now, SettlerActivity previous, ReadOnlySpan<Ratio> levels)
     {
-        if (IsRestExhausted(levels))
-        {
-            GiveUp(now.Settler, previous, NoNeed);
-            return new SettlerActivity(ActivityKind.Sleep, Destination.Home, 0);
-        }
-
         if (previous.ServiceStepsLeft > 1)
         {
             return previous with { ServiceStepsLeft = previous.ServiceStepsLeft - 1 };
@@ -285,12 +273,9 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         }
 
         var justBefore = (now.Slot.StartSecond + DaySchedule.DaySeconds - 1) % DaySchedule.DaySeconds;
-        return SlotAt(now.Day.Schedule, justBefore).Activity == SlotActivity.Work
-            && SlotAt(now.Day.Schedule, now.Slot.EndSecond).Activity == SlotActivity.Work;
+        return now.Day.Schedule.ActivityAt(justBefore) == SlotActivity.Work
+            && now.Day.Schedule.ActivityAt(now.Slot.EndSecond) == SlotActivity.Work;
     }
-
-    private bool IsRestExhausted(ReadOnlySpan<Ratio> levels) =>
-        _restNeed != NoNeed && _states.StateOf(_restNeed, levels[_restNeed]) == NeedState.Exhausted;
 
     private void Store(SettlerId settler, SettlerActivity activity)
     {

@@ -463,8 +463,8 @@ public sealed class SourceSelectionTests
             Service = new NeedService(Needs, scale, Stock, new Ratio(1, 60));
             var burning = new FuelBurning(Needs, scale, Stock);
             _selection = new SourceSelection(Needs, new ServiceAmounts(Service, burning, scale), Stock, Stock);
-            _decision = new ServiceDecision(
-                Needs, Schedule, new ServiceDecisionPorts(Service, burning, Movement, _selection), StepSeconds);
+            var ports = new ServiceDecisionPorts(Service, burning, Movement, _selection, new ExhaustedRest(Needs));
+            _decision = new ServiceDecision(Needs, Schedule, ports, StepSeconds);
         }
 
         public Warehouses Stock { get; } = new();
