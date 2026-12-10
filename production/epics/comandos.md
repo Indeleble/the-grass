@@ -1,5 +1,5 @@
 # Épica: Comandos
-> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (13 hechas, 3 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
+> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (15 hechas, 1 lista, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (órdenes y repetición) y requisitos de comando de las especificaciones aprobadas · **Módulo**: comandos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -48,8 +48,8 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | 010 | [Dueños de entradas y salidas de recursos](../stories/comandos/historia-010-registro-de-duenos-de-recursos.md) · S | Lógica | Hecha | 0003, 0007 |
 | 011 | [Retención por llamada de mod](../stories/comandos/historia-011-retencion-por-llamada-de-mod.md) · S | Lógica | Hecha | 0003 |
 | 012 | [Huella de confirmación](../stories/comandos/historia-012-huella-de-confirmacion.md) · S | Lógica | Hecha | 0003, 0002 |
-| 013 | [Códecs y la cola en el hash](../stories/comandos/historia-013-codecs-y-hash-de-la-cola.md) · M | Lógica | Lista | 0003, 0002 |
-| 014 | [Guardar y cargar la cola](../stories/comandos/historia-014-guardar-y-cargar-la-cola.md) · S | Integración | Lista | 0012, 0003 |
+| 013 | [Códecs y la cola en el hash](../stories/comandos/historia-013-codecs-y-hash-de-la-cola.md) · M | Lógica | Hecha | 0003, 0002 |
+| 014 | [Guardar y cargar la cola](../stories/comandos/historia-014-guardar-y-cargar-la-cola.md) · S | Integración | Hecha | 0012, 0003 |
 | 015 | [Comandos de mod: ticket y resultado](../stories/comandos/historia-015-comandos-en-modapi.md) · M | Integración | Hecha | 0021, 0003 |
 | 016 | [Etapa de nacimientos](../stories/comandos/historia-016-etapa-de-nacimientos.md) · S | Lógica | Hecha | 0003 |
 
