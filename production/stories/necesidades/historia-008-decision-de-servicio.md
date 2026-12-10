@@ -1,13 +1,13 @@
 # Historia 008: Decisión de servicio por franja y urgencia
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/necesidades-008-decision-de-servicio
+> **Rama**: sesion/dev-necesidades-008
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), reglas 10, 11, 21 y 28
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~ServiceDecisionTests` con los esqueletos: los tests de `ServiceDecisionTests` (CA-19 a CA-83, determinismo, hash, muerte y sin asignaciones) fallan con `System.NotImplementedException` en `ServiceDecision.Run` o en `ServiceDecision.WriteState`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
