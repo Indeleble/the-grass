@@ -40,7 +40,15 @@ public sealed class SimulationStep
         _publisher = publisher;
         _phases = InOrder(processes);
         _daily = new DailyScheduler(_phases[StepPhase.Daily], deferred);
+        Deferred = deferred;
     }
+
+    // The state of the loop itself, for the world that hashes it.
+    internal CommandQueue Commands => _commands;
+
+    internal DeferredDayState? Deferred { get; }
+
+    internal WorldDate DateAt(long stepCount) => _calendar.DateAt(stepCount);
 
     /// <summary>Steps completed. Set it to resume a game; it adds a step when phase 2 ends.</summary>
     public long StepCount
