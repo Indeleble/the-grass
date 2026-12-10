@@ -1,13 +1,13 @@
 # Historia 007: Anuncios de calendario y fase del reloj y del clima
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: historia/bucle-y-hash-007-anuncios-y-fase-del-reloj
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 12
@@ -47,8 +47,12 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con el esqueleto (sin anuncio en el contexto, sin llamar al clima y `Changes` vacío), 16 de 23 casos de `AnnouncementTests` en rojo. Los 7 que pasaban son negativos (sin anuncio en fases 1 y 2 y en un paso sin cierre, controles del clima registrado como proceso) y lecturas de la fecha que ya daba la 006.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` 4313 (Simulation) + 605 (Presentation), sin fallos; `dotnet format --verify-no-changes` limpio.
+**Desviaciones**: /soak-test aplazado (no existe SimCli). Se trabaja con el manifiesto vigente (2026-12-08b), no con el 2026-12-03c de la cabecera. Dos archivos más que los previstos: `StepContext.cs` (lleva el anuncio) y `Time/Calendar.cs` (pasos por día). `Partitions` del `StepContext` de ADR-0002 sigue sin añadirse.
+**Decisiones de implementación**:
+- [PREGUNTA: aplicada la recomendada] La fase 5 tiene dos vías: el hueco `IClockAndClimatePhase` para clima (propiedad `Climate` del paso) y los procesos declarados en `ClockAndClimate`, que la 006 y ADR-0002 D4 admiten y se mantienen.
+- El anuncio va en el contexto desde la fase 3 hasta el final del paso. El de estación y el de año son partes opcionales de `DayAnnouncement`, y `Changes` da el orden de entrega (día, estación, año) para la historia 008.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-003-dias-naturales-y-factor.md; historia-006-fases-del-paso.md
@@ -59,3 +63,7 @@ N/A — implementar contra los criterios de aceptación
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión, sin subagentes) · Archivos: `DayAnnouncement.cs`, `IClockAndClimatePhase.cs`, `SimulationStep.cs`, `StepContext.cs`, `Calendar.cs`, `AnnouncementTests.cs`
+1. Un proceso declarado en la fase `ClockAndClimate` puede escribir estado, y el manifiesto dice que clima es lo único que cambia en la fase 5 — Consecuencia: otro sistema podría cambiar ahí sin que nada lo avise — Propuesta: deuda (disparador: primer proceso declarado en `ClockAndClimate`, o la historia de clima, que decide si queda una sola vía).
