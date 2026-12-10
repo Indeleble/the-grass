@@ -244,7 +244,10 @@ public class CommandQueueSaveTests
         target.Inbox.Submit(new CreateNode(61));
         var before = target.Exported();
 
-        var error = Assert.Throws<InvalidDataException>(() => target.Load(saved, version));
+        // Not through Load, whose end marker would stand in for the bytes cut off. The queue asks nothing of the
+        // load context.
+        var error = Assert.Throws<InvalidDataException>(
+            () => target.State.ImportState(new CanonicalReader(saved), version, context: null!));
 
         Assert.Equal(before, target.Exported());
         return error;
