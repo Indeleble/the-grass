@@ -1,7 +1,7 @@
 # Historia 013: Códecs de comando y la cola en el hash
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -69,8 +69,8 @@ N/A — implementar contra los criterios de aceptación
 
 ## Decisiones propias
 - Los códecs se apuntan en `CommandCodecs`, aparte de `CommandTypeRegistry`; un tipo con manejador y sin códec hace fallar `WriteState` aunque no haya ninguno pendiente.
-- `[PREGUNTA: aplicada la recomendada — las órdenes en cola del buzón, sin sellar, no entran en el hash: llegan de fuera en cualquier momento de tiempo real; la 014 las exporta]`.
-- `[PREGUNTA: aplicada la recomendada — de la clave se escriben origen, emisor y secuencia; etapa e instante se deducen del comando y el paso no se conoce (TD-172)]`.
+- Decidido (2026-12-10): las órdenes en cola del buzón, sin sellar, no entran en el hash: llegan de fuera en cualquier momento de tiempo real; la 014 las exporta.
+- Decidido (2026-12-10): de la clave de cada pendiente se escriben origen, emisor y secuencia; etapa e instante se deducen del comando y el paso no se conoce (TD-172).
 - La cola anota ella el último número y el ID de texto de cada emisor, sin tocar `CommandSink`, el buzón ni `EmitterTable`.
 - `SystemId` = `commands`. El registro de órdenes no entra en el hash (ADR-0012 D4 lo pone en sección aparte).
 - El lector no rechaza todavía `NaN`, un `bool` distinto de 0/1, UTF-8 no válido ni un contador mayor que los bytes restantes: son los criterios de guardado-y-carga 001.
@@ -91,4 +91,13 @@ Sin cambios obligatorios. Aplicado en la propia revisión: renombrado `ReadTextI
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (aplazado: no existe SimCli)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (no cambia nada visible)
-- [x] /revisar-codigo aprobado. (autorrevisión, con sugerencias)
+- [ ] /revisar-codigo aprobado. (no ejecutado: autorrevisión sin contexto limpio, APPROVED WITH SUGGESTIONS)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 5 de 5 (aplazados: ninguno) · **Desviaciones**: `/soak-test` NOT ASSESSED (no existe SimCli, aceptada); sin `/revisar-codigo` (autorrevisión de la sesión que implementó); `CommandQueue.cs` añadido a los archivos (5 de código) · **Evidencias**: `CommandCodecTests`, `CommandQueueStateTests`, `Hashing/CanonicalReaderTests`; en el cierre, build sin avisos, `dotnet test TheGrass.sln` 4.623 + 605 sin fallos y formato limpio
+**Revisión**: autorrevisión, APPROVED WITH SUGGESTIONS (1, 3 y 4 en deuda: TD-314 y TD-315; 2 resuelta en la 014) · **Captura revisada por**: N/A
+**Verdict**: COMPLETE WITH NOTES (cierre autorizado por el usuario el 2026-12-10)
+
+## Decisiones fuera del diseño
+- Las órdenes del buzón sin sellar no entran en el hash (`CommandQueueState`) · se queda, 2026-12-10
+- De la clave de cada pendiente solo se escriben origen, emisor y secuencia (`CommandQueue.WriteState`) · se queda, 2026-12-10
