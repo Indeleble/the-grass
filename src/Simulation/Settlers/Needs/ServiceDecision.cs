@@ -87,7 +87,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     {
         var rows = _activities.RowsOf(settler);
         var previous = rows.IsEmpty ? default : rows[0];
-        var slot = SlotAt(day.Schedule, secondOfDay);
+        var slot = day.Schedule.SlotAt(secondOfDay);
         var now = new Moment(settler, secondOfDay, day, slot, previous.Destination);
         var next = Resting(settler, previous, levels)
             ?? Attending(now, previous, levels)
@@ -126,22 +126,6 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         // Rounded up: a service is not shorter than its duration.
         var seconds = checked((int)need.ServiceDurationHours.FloorOf(SecondsPerHour));
         return (seconds + worldStepSeconds - 1) / worldStepSeconds;
-    }
-
-    // DaySchedule.SlotAt walks the list through its interface, which allocates an enumerator for every settler
-    // in every step (seen in the allocation test of this class).
-    private static ScheduleSlot SlotAt(DaySchedule schedule, int secondOfDay)
-    {
-        var slots = schedule.Slots;
-        for (var index = 0; index < slots.Count; index++)
-        {
-            if (DaySchedule.OffsetFrom(slots[index].StartSecond, secondOfDay) < DaySchedule.DurationOf(slots[index]))
-            {
-                return slots[index];
-            }
-        }
-
-        return schedule.SlotAt(secondOfDay);
     }
 
     private static SettlerActivity AtItsPlace(SlotActivity slot, in SettlerDay day) => slot switch
@@ -289,8 +273,8 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         }
 
         var justBefore = (now.Slot.StartSecond + DaySchedule.DaySeconds - 1) % DaySchedule.DaySeconds;
-        return SlotAt(now.Day.Schedule, justBefore).Activity == SlotActivity.Work
-            && SlotAt(now.Day.Schedule, now.Slot.EndSecond).Activity == SlotActivity.Work;
+        return now.Day.Schedule.ActivityAt(justBefore) == SlotActivity.Work
+            && now.Day.Schedule.ActivityAt(now.Slot.EndSecond) == SlotActivity.Work;
     }
 
     private void Store(SettlerId settler, SettlerActivity activity)
