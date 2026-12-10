@@ -1,7 +1,7 @@
 # Historia 012: Muerte por privación y lectura para ciclo de vida
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -28,7 +28,7 @@
 - [x] CA-35: GIVEN comida 0 durante 11.520 pasos (192 h) THEN no hay comando; en el 11.521 sí; con descanso 0 durante 500 h no se emite ninguno. — `Run_FoodExhausted_SendsTheDeathAtStep11521`, `Run_RestExhaustedFiveHundredHours_SendsNothing`
 - [x] CA-36: GIVEN agua 0 durante 2.400 pasos que bebe y sale de Agotada WHEN vuelve a 0 THEN el contador empieza en 0 y el comando llega 4.321 pasos después de volver a 0. — `Run_WaterExhaustedDrunkAndExhaustedAgain_CountsFromZero`
 - [x] CA-45 y CA-92: GIVEN calor 0 en un colono con plaza o al raso sin leña THEN el comando se emite 4.320 pasos después de llegar a 0 (paso 6.229, o 5.273 al raso); las horas letales no se escalan con `k`. — `Run_WarmthWornOutWithoutWood_SendsTheDeath4320StepsLater`, `Run_StepsOfTwoMinutes_SendTheDeathAfterTheSameHours`
-- [ ] CA-99 de ciclo de vida: GIVEN un colono de 20 años que supera las horas letales de agua, comida o calor WHEN se aplica la muerte THEN muere con la causa de esa necesidad; y GIVEN un mod que emite `morir` sobre un colono de 20 años THEN muere con la causa del mod. — Parte de privación cubierta (`Die_ASettlerOfTwentyPastTheLethalHours_DiesWithTheCauseOfThatNeed`); la parte del mod es de ciclo de vida 011.
+- [ ] **(parcial)** CA-99 de ciclo de vida: GIVEN un colono de 20 años que supera las horas letales de agua, comida o calor WHEN se aplica la muerte THEN muere con la causa de esa necesidad; y GIVEN un mod que emite `morir` sobre un colono de 20 años THEN muere con la causa del mod. — Parte de privación cubierta (`Die_ASettlerOfTwentyPastTheLethalHours_DiesWithTheCauseOfThatNeed`); la parte del mod espera a ciclo de vida 011: `lifecycle.die` admite hoy solo sistemas y cuatro causas fijas.
 - [x] Este sistema implementa `IHealthInputs.IsInDeprivation` para el sorteo de ciclo de vida. Cuenta toda necesidad con nivel, descanso incluido (F2 de ciclo de vida, aprobada), no solo agua, comida y calor. — `IsInDeprivation_ANeedAtALevel_AnswersForDeprivedOrExhausted`
 - [x] Determinismo: el contador es entero y la causa no depende del orden. — `Run_SettlersInEitherOrder_LeaveTheSameDeathsAndHash`, `Run_TwoNeedsDueAtTheSameStep_SendsOneDeathForTheOneDeclaredFirst`
 - [x] Rendimiento: O(agotados) por paso. — Por construcción: solo los agotados tienen filas (`Hash_ASettlerThatLeftExhaustion_EqualsThatOfAnEmptyCounter`); sin medición.
@@ -63,14 +63,14 @@ New_ALethalNeedWithoutACauseOfDeath_Throws: Assert.Throws() Failure: No exceptio
 **Soak**: aplazado, no existe SimCli (desviación aceptada por el usuario).
 
 ## Desviaciones y decisiones
-- `IsInDeprivation` incluye el descanso: F2 de ciclo de vida (aprobada) y la interfaz `IHealthInputs` dicen «toda necesidad con nivel»; el criterio de esta historia decía agua, comida o calor. [PREGUNTA: aplicada la recomendada — seguir la especificación aprobada]
-- Dos necesidades que vencen en el mismo paso emiten una sola muerte, con la declarada primero. [PREGUNTA: aplicada la recomendada]
-- Una necesidad letal sin causa de muerte (de un mod) se rechaza al construir `DeprivationDeath`. [PREGUNTA: aplicada la recomendada — fallar en alto en vez de no matar]
+- `IsInDeprivation` incluye el descanso: F2 de ciclo de vida (aprobada) y la interfaz `IHealthInputs` dicen «toda necesidad con nivel»; el criterio de esta historia decía agua, comida o calor. Decidido (2026-12-10): se sigue la especificación aprobada.
+- Dos necesidades que vencen en el mismo paso emiten una sola muerte, con la declarada primero. Decidido (2026-12-10).
+- Una necesidad letal sin causa de muerte (de un mod) da error al construir `DeprivationDeath`. Decidido (2026-12-10).
 - `HealthInputs` lee niveles y salud efectiva de dos puertos nuevos (`INeedLevelSource`, `IEffectiveHealthSource`), sin implementación todavía; el riesgo extra es 0.
 - Nada llama aún a `DeprivationDeath.Run` ni lo suscribe a las muertes: no existe el proceso de necesidades de la fase 2.
 
 ## Revisión de código
-Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la sesión que implementó) · Archivos: `DeprivationDeath.cs`, `HealthInputs.cs`, `DeprivationDeathTests.cs`
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión en línea de la misma sesión que implementó, sin contexto limpio) · Archivos: `DeprivationDeath.cs`, `HealthInputs.cs`, `DeprivationDeathTests.cs`
 1. El validador admite `lethal: false` con `lethal_exhausted_h`, y `NeedDefinition` no guarda `lethal` — Consecuencia: un mod así mataría con esa necesidad (los datos base no) — Propuesta: deuda (disparador: próximo cambio de `NeedsDefinitionValidator.cs`).
 2. Las causas de muerte son un conjunto cerrado y se asignan por el ID de la necesidad — Consecuencia: un mod con una necesidad letal propia pasa el validador y falla al construir — Propuesta: deuda (disparador: ciclo-de-vida 011).
 3. El proceso de necesidades debe llamar a `Run` tras el desgaste, una vez por colono vivo y paso, y `SettlerDied` debe recibir las muertes (`DieHandler` admite un solo suscriptor) — Consecuencia: sin ello no hay muerte por privación, o quedan contadores de difuntos en el hash — Propuesta: deuda (disparador: historia que monta el proceso de necesidades).
@@ -81,7 +81,16 @@ Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la 
 - Desbloquea: ciclo-de-vida 026 (cierre), 016
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Aplazado: no existe SimCli (desviación aceptada).
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: no cambia lo visible.
+- [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 7 de 8 (CA-99 de ciclo de vida parcial: la parte del mod, en ciclo de vida 011) · **Desviaciones**: sin soak (no existe SimCli); revisión sin contexto limpio · **Evidencias**: `DeprivationDeathTests`; tras `git merge main`, 4.204 tests de simulación y 605 de presentación en verde, build sin warnings y formato limpio. Deuda: TD-283 a TD-288.
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (autorrevisión) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- `IsInDeprivation` cuenta también el descanso (`HealthInputs.cs`) · se queda, 2026-12-10
+- Dos necesidades que vencen en el mismo paso: una sola muerte, la declarada primero (`DeprivationDeath.cs`) · se queda, 2026-12-10
+- Una necesidad letal sin causa da error al construir (`DeprivationDeath.cs`) · se queda, 2026-12-10

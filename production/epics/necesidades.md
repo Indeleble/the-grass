@@ -1,5 +1,5 @@
 # Épica: Necesidades de los colonos (niveles, horario, servicios, calor mínimo y muerte por privación)
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (6 hechas, 11 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 17 (7 hechas, 10 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-08b · **Orden**: 14
 > **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (aprobada, 2026-12-08) · **Módulo**: colonos / necesidades (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Needs/`)
 
 ## Visión general
@@ -63,7 +63,7 @@ Cobertura: 11 de 11 por ADRs aprobados.
 | 009 | [Elección de fuente, reservas y reparto](../stories/necesidades/historia-009-fuente-reservas-y-reparto.md) · L | Integración | Lista | 0014, 0015, 0028 |
 | 010 | [Extracción de agua y saldo diferido](../stories/necesidades/historia-010-extraccion-de-agua.md) · M | Integración | Lista | 0003, 0004 |
 | 011 | [Plazas de vivienda, campamento y descanso agotado](../stories/necesidades/historia-011-plazas-campamento-y-descanso-agotado.md) · M | Lógica | Lista | 0002, 0006 |
-| 012 | [Muerte por privación y lectura para ciclo de vida](../stories/necesidades/historia-012-muerte-por-privacion.md) · M | Integración | Lista | 0003, 0002 |
+| 012 | [Muerte por privación y lectura para ciclo de vida](../stories/necesidades/historia-012-muerte-por-privacion.md) · M | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; CA-99 de ciclo de vida parcial: la parte del mod en ciclo de vida 011) | 0003, 0002 |
 | 013 | [Avisos de carencia y textos](../stories/necesidades/historia-013-avisos-de-carencia-y-textos.md) · M | Integración | Lista | 0022, 0027 |
 | 014 | [Nacimiento, muerte y horas de trabajo](../stories/necesidades/historia-014-nacimiento-muerte-y-horas-de-trabajo.md) · S | Integración | Lista | 0003, 0006 |
 | 015 | [Órdenes del jugador, auditoría de comandos, guardado y mods](../stories/necesidades/historia-015-ordenes-auditoria-guardado-y-mods.md) · M | Integración | Lista | 0012, 0021 |
