@@ -4,6 +4,7 @@ using System.Linq;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
@@ -270,7 +271,7 @@ public sealed class ServiceDecisionTests
     }
 
     [Fact]
-    public void Run_ArrivingForWarmth_AsksForFuelOnceAndNotForAnAmount()
+    public void Run_ArrivingForWarmth_BurnsTheFuelOfItsSourceOnceAndNothingElse()
     {
         var world = new World();
         world.Run(At(20), Levels(warmth: "50"));
@@ -278,7 +279,11 @@ public sealed class ServiceDecisionTests
 
         world.RunSteps(At(20, 1), 3, Levels(warmth: "50"));
 
-        Assert.Equal([(Settler, Warmth, Number("50"))], world.Fuel.Burnt);
+        var burn = Assert.Single(world.Fuel.Burns);
+        // 50 points of firewood at 6000 per m³, and its ash at 0.02.
+        Assert.Equal(
+            new FuelBurn(Settler, "firewood", new Ratio(1, 120), "ash", new Ratio(1, 6000), ReachableDouble.Pile),
+            burn);
         Assert.Empty(world.Supply.Consumed);
     }
 
@@ -442,8 +447,9 @@ public sealed class ServiceDecisionTests
         {
             Movement = new RecordingMovement(record);
             var service = new NeedService(Needs, new FlowScale(Number("1")), Supply, new Ratio(1, 60));
+            var burning = new FuelBurning(Needs, new FlowScale(Number("1")), Fuel);
             Decision = new ServiceDecision(
-                Needs, Schedule, new ServiceDecisionPorts(service, Fuel, Movement, Sources), StepSeconds);
+                Needs, Schedule, new ServiceDecisionPorts(service, burning, Movement, Sources), StepSeconds);
         }
 
         public RecordingFuel Fuel { get; } = new();
@@ -508,17 +514,22 @@ public sealed class ServiceDecisionTests
         public void Consume(in NeedConsumption consumption) => Consumed.Add(consumption);
     }
 
-    private sealed class RecordingFuel : IFuelService
+    private sealed class RecordingFuel : IFuelBurnSupply
     {
-        public List<(SettlerId, int, Ratio)> Burnt { get; } = [];
+        public List<FuelBurn> Burns { get; } = [];
 
-        public void Burn(SettlerId settler, int needId, Ratio level) => Burnt.Add((settler, needId, level));
+        public void Burn(in FuelBurn burn) => Burns.Add(burn);
     }
 
     private sealed class ReachableDouble : IReachableSources
     {
         public HashSet<int> Unreachable { get; } = [];
 
+        public static Mm2 Pile { get; } = new(8000, 16000);
+
         public bool HasReachableSource(SettlerId settler, int needId) => !Unreachable.Contains(needId);
+
+        public BurnSite SiteOf(SettlerId settler, int needId) =>
+            new(settler, Needs.Burning.Fuels.Single(fuel => fuel.ResourceId == "firewood"), Pile);
     }
 }

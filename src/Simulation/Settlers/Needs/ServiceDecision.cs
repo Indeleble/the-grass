@@ -12,21 +12,16 @@ namespace TheGrass.Simulation.Settlers.Needs;
 public interface IReachableSources
 {
     bool HasReachableSource(SettlerId settler, int needId);
-}
 
-/// <summary>
-/// The service of a need that no single amount covers, because what each unit gives depends on the fuel.
-/// </summary>
-public interface IFuelService
-{
-    void Burn(SettlerId settler, int needId, Ratio level);
+    /// <summary>Which fuel the settler burns for the need, and where.</summary>
+    BurnSite SiteOf(SettlerId settler, int needId);
 }
 
 /// <summary>What the decision reads and writes outside itself.</summary>
 /// <param name="Service">Serves the needs whose points per unit are data.</param>
-/// <param name="Fuel">Serves the others.</param>
+/// <param name="Fuel">Serves the others, because what each unit gives depends on the fuel.</param>
 public sealed record ServiceDecisionPorts(
-    NeedService Service, IFuelService Fuel, ISettlerMovement Movement, IReachableSources Sources);
+    NeedService Service, FuelBurning Fuel, ISettlerMovement Movement, IReachableSources Sources);
 
 /// <summary>What other systems say of the day of a settler.</summary>
 /// <param name="Schedule">The default schedule, or the one derived from the workday of its post.</param>
@@ -197,7 +192,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         }
         else
         {
-            _ports.Fuel.Burn(settler, needId, level);
+            throw new NotImplementedException();
         }
 
         return new SettlerActivity(ActivityKind.Service, source, _serviceSteps[needId]);

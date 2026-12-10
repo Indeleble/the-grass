@@ -1,13 +1,13 @@
 # Historia 009: Elección de fuente, reservas y reparto
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L
-> **Rama**: historia/necesidades-009-fuente-reservas-y-reparto
+> **Rama**: sesion/dev-necesidades-009
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (estado: aprobado), reglas 12, 28.5 y 29, casos 1, 3 y 7
