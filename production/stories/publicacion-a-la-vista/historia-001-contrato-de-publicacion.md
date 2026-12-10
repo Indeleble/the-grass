@@ -1,13 +1,13 @@
 # Historia 001: Contrato de publicación, publicadores por dueño y publicación inmutable
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/publicacion-a-la-vista-001-contrato-de-publicacion
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-publicacion
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md` (estado: aprobado), regla 13; `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobado), «Vista»
@@ -50,7 +50,19 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~PublicationContractTests`, con solo las firmas: 9 de 9 fallan con `System.NotImplementedException` en `PublisherRegistry.Register` (línea 17) o `PublisherRegistry.get_Latest` (línea 12).
+```
+Con error ...PublicationContractTests.Publishers_are_called_in_ordinal_order_of_their_id_whatever_the_registration_order
+Con error ...PublicationContractTests.The_publication_of_a_step_carries_its_number_and_what_each_publisher_wrote_in_order
+Con error ...PublicationContractTests.Registering_a_second_publisher_with_the_same_id_fails_naming_it
+Con error ...PublicationContractTests.A_written_publication_does_not_change_when_the_source_state_changes
+Con error ...PublicationContractTests.Writing_into_a_sealed_publication_throws
+Con error ...PublicationContractTests.A_publication_holds_only_the_rows_of_its_own_step
+Con error ...PublicationContractTests.Before_the_first_step_the_publication_is_empty
+Con error ...PublicationContractTests.Publishing_does_not_change_what_the_steps_see
+Con error ...PublicationContractTests.Publishing_allocates_nothing_once_the_buffer_has_grown
+Pruebas totales: 9 · Incorrecto: 9
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
