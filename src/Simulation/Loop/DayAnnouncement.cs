@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Time;
@@ -32,6 +33,18 @@ public readonly record struct DayAnnouncement(
     SeasonChange? SeasonChange,
     YearChange? YearChange)
 {
+    // Shared, so that announcing allocates nothing.
+    private static readonly IReadOnlyList<CalendarChange> DayOnly =
+        Array.AsReadOnly([CalendarChange.Day]);
+
+    private static readonly IReadOnlyList<CalendarChange> DayAndSeason =
+        Array.AsReadOnly([CalendarChange.Day, CalendarChange.Season]);
+
+    private static readonly IReadOnlyList<CalendarChange> DaySeasonAndYear =
+        Array.AsReadOnly([CalendarChange.Day, CalendarChange.Season, CalendarChange.Year]);
+
     /// <summary>The announcements this close makes, in the order they are delivered.</summary>
-    public IReadOnlyList<CalendarChange> Changes => SeasonChange is null ? [] : [];
+    public IReadOnlyList<CalendarChange> Changes =>
+        // A year only ends where its last season does.
+        YearChange is not null ? DaySeasonAndYear : SeasonChange is not null ? DayAndSeason : DayOnly;
 }

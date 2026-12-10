@@ -62,6 +62,8 @@ public sealed class Calendar
 
     internal Ratio NaturalDaysPerStep { get; }
 
+    internal long StepsPerDay => SecondsPerDay / _worldStepSeconds;
+
     /// <summary>The date after <paramref name="stepCount"/> steps since the start of the game.</summary>
     public WorldDate DateAt(long stepCount)
     {

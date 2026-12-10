@@ -66,14 +66,34 @@ public sealed class SimulationStep
         {
             CompletedSteps = _completedSteps,
             NaturalDays = NaturalDays.At(_calendar, _completedSteps),
+            Announcement = context.ClosesDay ? Announce(context.StartDate, end) : null,
         };
         RunPhase(StepPhase.Daily, in context);
         RunPhase(StepPhase.Subscribers, in context);
 
         context = context with { Date = end };
+        if (context.ClosesDay)
+        {
+            Climate?.StartNewDay(in context);
+        }
+
         RunPhase(StepPhase.ClockAndClimate, in context);
         RunPhase(StepPhase.Alerts, in context);
         _publisher?.Publish(in context);
+    }
+
+    /// <param name="closed">Date of the day that the step being run closes.</param>
+    /// <param name="opened">Date the step ends at, which is the first of the next day.</param>
+    private DayAnnouncement Announce(WorldDate closed, WorldDate opened)
+    {
+        // The first day of a game is shorter: it only holds the steps since the start (partida/tiempo, rule 3).
+        var stepsOfTheDay = Math.Min(_completedSteps, _calendar.StepsPerDay);
+
+        return new DayAnnouncement(
+            closed,
+            NaturalDays.At(_calendar, stepsOfTheDay),
+            opened.Season == closed.Season ? null : new SeasonChange(closed.Season, opened.Season),
+            opened.Year == closed.Year ? null : new YearChange(closed.Year, opened.Year));
     }
 
     private StepContext StartContext(long step, bool closesDay)
