@@ -1,11 +1,11 @@
 # Historia 006: Servicio de agua, comida y descanso (F2) y escala k
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/necesidades-006-servicio-agua-comida-descanso
+> **Rama**: sesion/dev-necesidades-006
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: —
 
@@ -49,6 +49,17 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Settlers/Needs/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Settlers.Needs.NeedServiceTests|FullyQualifiedName~Settlers.Needs.NeedsDefinitionTests"`: 23 fallan, 28 pasan (los de 001 a 005). Fallan los 18 de `NeedServiceTests` y los 5 nuevos de `NeedsDefinitionTests`:
+
+```
+System.NotImplementedException : NeedsDefinition { ... ShelterlessRestFactor = Ratio { Numerator = 0, Denominator = 1 } } ...FlowScale ...
+Assert.Throws() Failure: Exception type was not an exact match          (descanso: NotImplementedException)
+Assert.Equal() Failure: Collections differ                              (puntos y topes sin leer)
+Assert.Throws() Failure: No exception was thrown                        (punto o tope sueltos, x2)
+Assert.Equal() Failure: Values differ                                   (factor_descanso_al_raso sin leer)
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

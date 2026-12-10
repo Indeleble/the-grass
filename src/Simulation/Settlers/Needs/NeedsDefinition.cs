@@ -48,7 +48,9 @@ public sealed record NeedDefinition(
     Ratio? LethalExhaustedHours,
     NeedSource Source,
     Ratio ServiceDurationHours,
-    bool ScalesWithAge = false)
+    bool ScalesWithAge = false,
+    Ratio PointsPerUnit = default,
+    Ratio MaxUnitsPerService = default)
 {
     internal void WriteCanonical(ContentHashWriter writer)
     {
@@ -76,7 +78,8 @@ public sealed record NeedsDefinition(
     Ratio ChildConsumptionFactor = default,
     Ratio ComfortTemperatureCelsius = default,
     Ratio WarmthWearPerDegreeHour = default,
-    Ratio ShelterlessWarmthFactor = default) : IContentRecord
+    Ratio ShelterlessWarmthFactor = default,
+    Ratio ShelterlessRestFactor = default) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {
