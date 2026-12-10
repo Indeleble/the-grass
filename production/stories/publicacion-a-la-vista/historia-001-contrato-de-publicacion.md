@@ -1,7 +1,7 @@
 # Historia 001: Contrato de publicación, publicadores por dueño y publicación inmutable
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -69,9 +69,10 @@ Pruebas totales: 9 · Incorrecto: 9
 ## Desviaciones y decisiones propias
 - Soak aplazado: no existe SimCli (respuesta del usuario, 2026-12-10).
 - Manifiesto: se usa la versión vigente, 2026-12-08b (la historia citaba 2026-12-03c).
-- `PublisherId` es `string` y se ordena con `CompareOrdinal`: el `ContentId` del esbozo de ADR-0010 no existe en el código. [PREGUNTA: aplicada la recomendada]
-- Escritura por tipo de fila, `PublicationWriter.Add<T>` y `StepPublication.Rows<T>()` con `T : unmanaged`: cada historia añade su sección sin tocar el sobre, y los valores son siempre copias. Las propiedades con nombre del ADR pueden apoyarse en ello. [PREGUNTA: aplicada la recomendada]
-- Escribir en una publicación sellada lanza en todas las compilaciones, no solo en depuración. [PREGUNTA: aplicada la recomendada]
+- `PublisherId` es `string` y se ordena con `CompareOrdinal`: el `ContentId` del esbozo de ADR-0010 no existe en el código. Decidido (2026-12-10).
+- Escritura por tipo de fila, `PublicationWriter.Add<T>` y `StepPublication.Rows<T>()` con `T : unmanaged`: cada historia añade su sección sin tocar el sobre, y los valores son siempre copias. Las propiedades con nombre del ADR pueden apoyarse en ello. Decidido (2026-12-10).
+- Escribir en una publicación sellada lanza en todas las compilaciones, no solo en depuración. Decidido (2026-12-10).
+- La historia se hizo en la rama de la cadena, `sesion/cadena-publicacion`, en lugar de una rama propia.
 - Hay un solo búfer (`PublisherRegistry.Latest`), que el paso siguiente reescribe, hasta el conjunto de la historia 002.
 - Un archivo más de los previstos: `PublicationColumn.cs`. `PublishContext` va en `IStatePublisher.cs`.
 
@@ -88,7 +89,16 @@ Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión (mis
 - Desbloquea: historias 002 a 009 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no hay nada visible.)
+- [ ] /revisar-codigo aprobado. (No se ejecutó: solo hubo autorrevisión.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: soak aplazado porque no existe SimCli (aceptada); sin `/revisar-codigo` independiente ni contexto limpio; manifiesto 2026-12-08b en lugar del citado; rama de la cadena · **Evidencias**: `PublicationContractTests`; build con 0 avisos, `dotnet format` limpio y `dotnet test TheGrass.sln` con 4876 de Simulation y 627 de Presentation tras fusionar `main`
+**Revisión**: APPROVED WITH SUGGESTIONS (autorrevisión) · **Captura revisada por**: N/A
+**Deuda**: TD-334 y TD-335 (sugerencias 1 y 2)
+## Decisiones fuera del diseño
+- `PublisherId` es `string` (`IStatePublisher.cs`) · se queda, 2026-12-10
+- Escritura `Add<T>` y lectura `Rows<T>()`, solo valores copiados (`PublicationWriter.cs`, `StepPublication.cs`) · se queda, 2026-12-10
+- Escribir en una publicación sellada lanza en todas las compilaciones (`PublicationWriter.cs`) · se queda, 2026-12-10

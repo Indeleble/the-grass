@@ -31,7 +31,7 @@ TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | [Contrato de publicación](../stories/publicacion-a-la-vista/historia-001-contrato-de-publicacion.md) | Lógica | Lista | 0010 |
+| 001 | [Contrato de publicación](../stories/publicacion-a-la-vista/historia-001-contrato-de-publicacion.md) | Lógica | Hecha | 0010 |
 | 002 | [Conjunto de búferes y fusión](../stories/publicacion-a-la-vista/historia-002-conjunto-de-buferes-y-fusion.md) | Lógica | Lista | 0010, 0002 |
 | 003 | [Formas referencia y trozo](../stories/publicacion-a-la-vista/historia-003-formas-referencia-y-trozo.md) | Lógica | Lista | 0010 |
 | 004 | [Interés de la vista y capas diarias](../stories/publicacion-a-la-vista/historia-004-interes-de-la-vista-y-capas-diarias.md) | Lógica | Lista | 0010 |

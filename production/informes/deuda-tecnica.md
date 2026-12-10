@@ -1,5 +1,5 @@
 # Registro de deuda técnica
-Última actualización: 2026-12-10 · Entradas: 330 (188 abiertas, 105 cerradas, 37 aceptadas)
+Última actualización: 2026-12-10 · Entradas: 332 (190 abiertas, 105 cerradas, 37 aceptadas)
 
 **Triaje del 2026-12-04** (aprobado por el usuario). Prioridad: **Alta** = antes de un disparador; **Media** = en una historia ya asignada; **Espera** = hasta que ocurra su disparador.
 
@@ -337,3 +337,5 @@
 | TD-331 | Arquitectura | Un sistema que no se pase a `SimulationWorld` queda fuera del hash sin error: su divergencia no se vería en el soak. Aceptada: sugerencia 2 de la autorrevisión. | src/Simulation/Loop/SimulationWorld.cs | S | Medio | Media | Abierta | 2026-12-10 | production/stories/bucle-y-hash/historia-012-simcli.md (origen: bucle-y-hash 011) |
 | TD-332 | Arquitectura | La semilla y `world_step_s` influyen en el futuro y no entran en el hash ni están en la lista de ADR-0002 D11: dos partidas que solo difieran en eso coinciden hasta que cambie algún estado. Aceptada: sugerencia 3 de la autorrevisión. | src/Simulation/Loop/SimulationWorld.cs | S | Medio | Media | Abierta | 2026-12-10 | production/stories/bucle-y-hash/historia-012-simcli.md (origen: bucle-y-hash 011) |
 | TD-333 | Corrección | Si SimCli o `Game` activan `InvariantGlobalization`, .NET deja de normalizar sin avisar (`string.Normalize` devuelve el texto igual) y una semilla descompuesta da otro valle; los tests solo cubren el proceso de test. Aceptada: sugerencia 1 de la autorrevisión. | src/Presentation/Input/SeedText.cs | S | Medio | Espera | Abierta | 2026-12-10 | Disparador: la primera historia que llame a `SeedText.Normalise` desde SimCli o `Game` (origen: generacion-del-mapa 005) |
+| TD-334 | Corrección | `Rows<T>()` junta en una sección todo lo escrito con el mismo tipo de fila: dos publicadores (p. ej. un mod) que usen un tipo genérico como `int` mezclan sus filas. Aceptada: sugerencia 1 de la autorrevisión. | src/Simulation/Publication/StepPublication.cs, src/Simulation/Publication/PublicationWriter.cs | S | Medio | Espera | Abierta | 2026-12-10 | Disparador: publicadores de mods, ADR-0021 (origen: publicacion-a-la-vista 001) |
+| TD-335 | Corrección | `PublisherId` no se valida (vacío o nulo): un mod con ID vacío se registraría y se ordenaría el primero. Aceptada: sugerencia 2 de la autorrevisión. | src/Simulation/Publication/PublisherRegistry.cs | S | Medio | Espera | Abierta | 2026-12-10 | Disparador: publicadores de mods, ADR-0021 (origen: publicacion-a-la-vista 001) |
