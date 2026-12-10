@@ -321,6 +321,22 @@ public class TerrainEditTests
         Assert.Equal(TerrainEditReasons.ElevationOutOfRange, reason);
     }
 
+    // Whatever is accepted must apply: the derived thickness of the layers must not overflow either.
+    [Fact]
+    public void Apply_DownToTheLowestElevation_DoesNotFail()
+    {
+        var grid = new TerrainGrid(Flat());
+        var editor = new TerrainEditor(grid);
+        const int first = int.MaxValue;
+        const int rest = (int)(Reference - (long)int.MinValue - first);
+
+        Applied(editor, Dig(On(0, first)));
+        var taken = Applied(editor, Dig(On(0, rest)));
+
+        Assert.Equal([Material(Bottom, false, rest)], taken);
+        AssertCell(grid, 0, int.MinValue, topLayer: 0, bottomTop: int.MinValue);
+    }
+
     [Fact]
     public void CanApply_AnAcceptableEdit_ChangesNothing()
     {
