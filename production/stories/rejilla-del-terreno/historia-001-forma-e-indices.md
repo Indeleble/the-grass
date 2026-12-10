@@ -1,7 +1,7 @@
 # Historia 001: Forma de la rejilla e índices
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -27,7 +27,7 @@
 - [x] GIVEN un mapa de 2000 × 2000 celdas y trozos de lado 16 WHEN se pide el índice de la celda (x, y) THEN es `y × ancho + x`, y las dos caras propias de la celda `i` son `2i` (este) y `2i + 1` (sur). — `CellIndex_IsRowMajor_BothWays`, `CellIndex_OnARectangle_UsesTheWidth`, `OwnFaces_OfACell_AreEastThenSouth`
 - [x] GIVEN una posición en milímetros dentro del mapa WHEN se pide su celda THEN es la división entera entre `CellSizeMm` = 2000 en cada eje; (0, 0) y (1999, 1999) son la celda 0, (2000, 0) es la celda 1, y fuera del mapa es un error. — `CellOfAPosition_IsTheIntegerDivisionOfEachAxis`, `PositionOutsideTheMap_IsRefused`
 - [x] GIVEN un lado de mapa que no es múltiplo del lado del trozo, o un tamaño no positivo, WHEN se crea la forma THEN se rechaza. — `SideThatIsNotAMultipleOfTheChunkSide_IsRefused`, `SizeThatIsNotPositive_IsRefused`
-- [x] Tipo de valor: los índices fuera de rango lanzan `ArgumentOutOfRangeException` [PREGUNTA: aplicada la excepción que usa el resto del código]; `default` de `CellIndex`, `FaceIndex` y `Elevation` es la celda 0, la cara este de la celda 0 y la cota 0. — `NegativeIndex_IsRefused`, `CellOutsideTheMap_IsRefused`, `IndexBeyondTheMap_IsRefused`, `Defaults_AreTheFirstCellItsEastFaceAndLevelZero`
+- [x] Tipo de valor: los índices fuera de rango lanzan `ArgumentOutOfRangeException` (Decidido (2026-12-10): la excepción que usa el resto del código); `default` de `CellIndex`, `FaceIndex` y `Elevation` es la celda 0, la cara este de la celda 0 y la cota 0. — `NegativeIndex_IsRefused`, `CellOutsideTheMap_IsRefused`, `IndexBeyondTheMap_IsRefused`, `Defaults_AreTheFirstCellItsEastFaceAndLevelZero`
 - [x] Determinismo: sin coma flotante. — `TerrainModule_UsesNoFloatingPoint`
 - [x] Rendimiento: sin impacto esperado — aritmética de índices. — revisión de código
 
@@ -72,7 +72,7 @@ Superan desde el rojo `TerrainGrid_UsesNoFloatingPoint` (guardia) y `Elevation_C
 - /soak-test aplazado: no existe SimCli.
 - El índice de trozo se llama `TerrainChunk` (ADR-0008 propone `ChunkIndex`, que ya es `Indexing.ChunkIndex<TId>`).
 
-**Decisiones propias** [PREGUNTA: aplicada la recomendada]:
+**Decisiones propias** · Decidido (2026-12-10):
 - `CellSizeMm` no se repite: se usa `GridResolve.CellSizeMm`, que ya lleva el comentario de ADR-0001 D1.
 - Un lado que no es múltiplo del trozo lanza `ArgumentException`; un tamaño no positivo, `ArgumentOutOfRangeException`.
 - Se rechaza el mapa cuyas caras no caben en un `int` (más de `int.MaxValue / 2` celdas).
@@ -89,7 +89,20 @@ Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `World/Te
 - Desbloquea: historias 002 y 003
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia lo visible.)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 · **Veredicto**: COMPLETE WITH NOTES · **Evidencias**: `dotnet test TheGrass.sln` 4792 (Simulation) + 605 (Presentation), 0 fallan; `dotnet build` 0 avisos; `dotnet format --verify-no-changes` limpio; test `9622ffc8` antes que feat `726b93c6`.
+**Desviaciones** (aceptadas por el usuario, 2026-12-10):
+- Sin `/revisar-codigo` independiente: solo la autorrevisión, sin contexto limpio (APPROVED WITH SUGGESTIONS).
+- /soak-test aplazado: no existe SimCli.
+- `TerrainChunk` en lugar de `ChunkIndex` (ADR-0008 lo daba como nombre propuesto).
+- `/story-readiness` no se ejecutó.
+
+**Revisión**: /revisar-codigo no ejecutada (autorrevisión) · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias»; en particular, se reutiliza `GridResolve.CellSizeMm` · se quedan, decidido (2026-12-10)
