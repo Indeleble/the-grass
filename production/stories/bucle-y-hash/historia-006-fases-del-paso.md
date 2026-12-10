@@ -1,13 +1,13 @@
 # Historia 006: Las fases del paso y su contexto
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/bucle-y-hash-006-fases-del-paso
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 12
@@ -50,8 +50,10 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde; /soak-test cuando exista SimCli.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con `SimulationStep.Run()` vacío, 20 de 21 casos de `SimulationStepTests` en rojo (listas vacías, estado y fecha sin avanzar, constructor que no lanza). El de doble ejecución pasaba porque dos historias vacías son iguales; lo cubre `Run_History_IsTheExpectedOne`.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` 4290 (Simulation) + 605 (Presentation), sin fallos; `dotnet format --verify-no-changes` limpio.
+**Coste del bucle vacío**: 0,86 µs por paso y 0 B por paso (Release, 1.000.000 de pasos sin procesos, test temporal no guardado).
+**Desviaciones**: /soak-test aplazado (no existe SimCli). Un archivo más que los previstos: `src/Simulation/Loop/IStepPublisher.cs` (fase 7). `Anunciamiento` y `Partitions` del `StepContext` de ADR-0002 no se añaden (historias posteriores). La cadencia diferida se rechaza al construir el paso hasta que exista su ejecución.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-002-reloj-y-calendario.md; historia-005-orden-de-procesos.md; production/stories/comandos/historia-004-resultados-y-rechazos.md
@@ -62,3 +64,7 @@ N/A — implementar contra los criterios de aceptación
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `SimulationStep.cs`, `StepContext.cs`, `IStepProcess.cs`, `IStepPublisher.cs`, `SimulationStepTests.cs`
+1. Un proceso declarado en la fase `Commands` se ejecuta tras aplicar la cola; ni ADR-0002 D2 lo prevé ni hay test — Consecuencia: un proceso podría escribir estado en la fase 1 sin que nada lo avise — Propuesta: deuda (disparador: primer proceso declarado en `Commands`, o historia 009).
