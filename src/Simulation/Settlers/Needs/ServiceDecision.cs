@@ -58,6 +58,9 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     // The need that sleeping recovers, or none.
     private readonly int _restNeed;
 
+    // The need served by burning fuel, which has no points per unit of its own; or none.
+    private readonly int _warmthNeed;
+
     // By the list of a slot, because the schedules of a workday keep the lists of the default one; this spares
     // searching by text in every step. Only looked up, never iterated.
     private readonly Dictionary<IReadOnlyList<string>, bool[]> _covered = new(ReferenceEqualityComparer.Instance);
@@ -77,6 +80,7 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         _ports = ports;
         _serviceSteps = [.. needs.Needs.Select(need => StepsOfService(need, worldStepSeconds))];
         _restNeed = needs.Needs.FirstOrDefault(need => need.Source.Kind == NeedSourceKind.Activity)?.Id ?? NoNeed;
+        _warmthNeed = needs.Needs.FirstOrDefault(IsServedByFuel)?.Id ?? NoNeed;
         foreach (var slot in schedule.Slots)
         {
             _covered[slot.Covers] =
@@ -96,7 +100,8 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         var rows = _activities.RowsOf(settler);
         var previous = rows.IsEmpty ? default : rows[0];
         var slot = SlotAt(day.Schedule, secondOfDay);
-        var next = Attending(settler, previous, slot, levels) ?? AtItsPlace(slot.Activity, day);
+        var now = new Moment(settler, secondOfDay, day, slot);
+        var next = Attending(now, previous, levels) ?? AtItsPlace(slot.Activity, day);
         if (next.Destination != previous.Destination)
         {
             _ports.Movement.HeadTo(settler, next.Destination);
@@ -157,11 +162,13 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         _ => new SettlerActivity(ActivityKind.Free, Destination.Home, 0),
     };
 
+    private static bool IsServedByFuel(NeedDefinition need) =>
+        need.Source.Kind == NeedSourceKind.ResourceTag && need.PointsPerUnit.Numerator == 0;
+
     // A service that has started is finished and one being walked to is not changed (rule 28.1); only exhausted
     // rest cuts them (rule 18).
     // Null when there is nothing to attend to.
-    private SettlerActivity? Attending(
-        SettlerId settler, SettlerActivity previous, ScheduleSlot slot, ReadOnlySpan<Ratio> levels)
+    private SettlerActivity? Attending(in Moment now, SettlerActivity previous, ReadOnlySpan<Ratio> levels)
     {
         if (IsRestExhausted(levels))
         {
@@ -176,17 +183,18 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         var need = previous.ServingNeedId;
         var stillWalking = previous.ServiceStepsLeft == 0
             && need != NoNeed
-            && _ports.Sources.HasReachableSource(settler, need);
+            && _ports.Sources.HasReachableSource(now.Settler, need);
         if (!stillWalking)
         {
-            need = Choose(settler, slot, levels);
+            need = Choose(now, levels);
         }
 
-        return need == NoNeed ? null : Attend(settler, need, levels[need]);
+        return need == NoNeed ? null : Attend(now, need, levels[need]);
     }
 
-    private SettlerActivity Attend(SettlerId settler, int needId, Ratio level)
+    private SettlerActivity Attend(in Moment now, int needId, Ratio level)
     {
+        var settler = now.Settler;
         var source = Destination.Source(needId);
         if (!_ports.Movement.HasArrived(settler, source))
         {
@@ -199,23 +207,24 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         }
         else
         {
-            _ports.Fuel.Burn(_ports.Sources.SiteOf(settler, needId), new WarmthStatus(level, default));
+            var warmth = new WarmthStatus(level, now.Day.Night?.Pending ?? default);
+            _ports.Fuel.Burn(_ports.Sources.SiteOf(settler, needId), warmth);
         }
 
         return new SettlerActivity(ActivityKind.Service, source, _serviceSteps[needId]);
     }
 
     // The lowest level first; a tie keeps the need declared first (rule 28.2).
-    private int Choose(SettlerId settler, ScheduleSlot slot, ReadOnlySpan<Ratio> levels)
+    private int Choose(in Moment now, ReadOnlySpan<Ratio> levels)
     {
-        var covered = _covered[slot.Covers];
+        var covered = _covered[now.Slot.Covers];
         var chosen = NoNeed;
         for (var id = 0; id < _serviceSteps.Length; id++)
         {
             if (_serviceSteps[id] > 0
-                && IsDue(id, levels[id], slot.Activity, covered[id])
+                && (IsDue(id, levels[id], now.Slot.Activity, covered[id]) || OwesNightFire(now, id, levels[id]))
                 && (chosen == NoNeed || levels[id] < levels[chosen])
-                && _ports.Sources.HasReachableSource(settler, id))
+                && _ports.Sources.HasReachableSource(now.Settler, id))
             {
                 chosen = id;
             }
@@ -228,6 +237,12 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
     private bool IsDue(int needId, Ratio level, SlotActivity activity, bool covered) =>
         (covered && level <= _needs.Needs[needId].ServiceThreshold)
         || (activity == SlotActivity.Work && _states.StateOf(needId, level) != NeedState.Covered);
+
+    // Rules 15 and 28.3: the night fire counts as pending level, even with a full one.
+    private bool OwesNightFire(in Moment now, int needId, Ratio level) =>
+        needId == _warmthNeed
+        && now.Day.Night is { } night
+        && night.Fire.ServesAt(now.SecondOfDay, new WarmthStatus(level, night.Pending));
 
     private bool IsRestExhausted(ReadOnlySpan<Ratio> levels) =>
         _restNeed != NoNeed && _states.StateOf(_restNeed, levels[_restNeed]) == NeedState.Exhausted;
@@ -244,4 +259,6 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
             rows[0] = activity;
         }
     }
+
+    private readonly record struct Moment(SettlerId Settler, int SecondOfDay, SettlerDay Day, ScheduleSlot Slot);
 }
