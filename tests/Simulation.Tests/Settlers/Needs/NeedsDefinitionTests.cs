@@ -129,6 +129,29 @@ public sealed class NeedsDefinitionTests : IDisposable
         AssertRejected(needs, Schedule(), "'food'", removed);
     }
 
+    // Story necesidades-007: the natural values of F2 and F5.
+    [Fact]
+    public void BaseData_Burning_HasTheCapTheAshAndThePointsOfFirewood()
+    {
+        var burning = Typed<NeedsDefinition>(LoadBase(), NeedsDefinitionValidator.NeedsName).Burning;
+
+        Assert.Equal(Number("0.01"), burning.MaxFuelPerBurn);
+        Assert.Equal(Number("0.02"), burning.AshPerFuelVolume);
+        Assert.Equal("ash", burning.AshResourceId);
+        Assert.Equal([new FuelDefinition("firewood", Number("6000"))], burning.Fuels);
+    }
+
+    [Fact]
+    public void Load_FuelDeclaredTwice_IsRejectedNamingIt()
+    {
+        var needs = Needs();
+        var fuels = needs["fuels"]?.AsArray();
+        Assert.NotNull(fuels);
+        fuels.Add(fuels[0]!.DeepClone());
+
+        AssertRejected(needs, Schedule(), "'firewood'");
+    }
+
     private static Ratio Number(string text) => Ratio.ParseDecimal(text);
 
     [Fact]

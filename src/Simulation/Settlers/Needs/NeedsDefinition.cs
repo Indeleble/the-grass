@@ -66,6 +66,29 @@ public sealed record NeedDefinition(
     }
 }
 
+/// <summary>A resource that covers warmth when burnt (necesidades, rule 15).</summary>
+public sealed record FuelDefinition(string ResourceId, Ratio WarmthPointsPerUnit);
+
+/// <summary>How fuel is burnt and what it leaves (necesidades, F2 and F5). Amounts are natural, in m³.</summary>
+public sealed record FuelRules(
+    Ratio MaxFuelPerBurn, Ratio AshPerFuelVolume, string AshResourceId, IReadOnlyList<FuelDefinition> Fuels)
+{
+    /// <summary>For a definition built without fuels, which burns nothing.</summary>
+    public static FuelRules None { get; } = new(default, default, string.Empty, []);
+
+    internal void WriteCanonical(ContentHashWriter writer)
+    {
+        writer.WriteRatios(MaxFuelPerBurn, AshPerFuelVolume);
+        writer.WriteText(AshResourceId);
+        writer.WriteInteger(Fuels.Count);
+        foreach (var fuel in Fuels)
+        {
+            writer.WriteText(fuel.ResourceId);
+            writer.WriteRatio(fuel.WarmthPointsPerUnit);
+        }
+    }
+}
+
 /// <summary>The needs and the parameters of the schedule that are not slots, typed from <c>needs.jsonc</c>.</summary>
 /// <remarks>It is only obtained from the content loader, which validates it. The needs keep their order of declaration.</remarks>
 public sealed record NeedsDefinition(
@@ -82,6 +105,8 @@ public sealed record NeedsDefinition(
     Ratio ShelterlessWarmthFactor = default,
     Ratio ShelterlessRestFactor = default) : IContentRecord
 {
+    public FuelRules Burning { get; init; } = FuelRules.None;
+
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -96,6 +121,7 @@ public sealed record NeedsDefinition(
             ComfortTemperatureCelsius, WarmthWearPerDegreeHour, ShelterlessWarmthFactor, ShelterlessRestFactor);
         writer.WriteInteger(WorkdayDefaultStartSecond);
         writer.WriteInteger(WorkdayDefaultEndSecond);
+        Burning.WriteCanonical(writer);
     }
 }
 

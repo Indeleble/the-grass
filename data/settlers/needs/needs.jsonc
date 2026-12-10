@@ -84,6 +84,14 @@
   // Multiplier of that wear for a settler without a place to live.
   "shelterless_warmth_factor": 1.5,
 
+  // Warmth is served by burning fuel (F2 and F5). Cap of one burn, in m3 of fuel.
+  "max_fuel_per_burn_m3": 0.01,
+  // The ash a burn leaves in a loose pile, per volume of fuel burnt.
+  "ash_resource": "ash",
+  "ash_m3_per_fuel_m3": 0.02,
+  // Warmth points of one m3 of each fuel. They move to the resource once the catalogue of resources exists.
+  "fuels": [{ "resource": "firewood", "warmth_points_per_unit": 6000 }],
+
   // Levels of rest recovered per hour of sleep with a place to live.
   "rest_recovery_per_h": 12.5,
   // Multiplier of that recovery for a settler without a place to live.
