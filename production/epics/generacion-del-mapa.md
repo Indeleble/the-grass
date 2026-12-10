@@ -29,7 +29,7 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 ## Historias
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
-| 001 | Catálogo de sustratos | Datos | Lista | ADR-0007, ADR-0021 |
+| 001 | Catálogo de sustratos | Datos | Hecha | ADR-0007, ADR-0021 |
 | 002 | Parámetros de generación y rangos | Datos | Hecha | ADR-0009, ADR-0007 |
 | 003 | Restricciones entre parámetros | Datos | Lista | ADR-0009 |
 | 004 | Especies provisionales | Datos | Lista | ADR-0007, ADR-0009 |

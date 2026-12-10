@@ -1,7 +1,7 @@
 # Historia 001: Catálogo de sustratos
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
@@ -30,7 +30,7 @@
 - [x] Con 257 sustratos la carga falla. — `Load_OneSubstrateOverTheLimit_Fails`; si los pone un mod, se queda fuera el mod: `LoadWithMods_AModThatGoesOverTheLimit_IsLeftOut`
 
 ## Notas de implementación
-- [PREGUNTA: aplicada la recomendada] Ruta `data/world/substrates/substrates.jsonc`. Los valores hidráulicos salen de las especificaciones de suelo e hidrología; lo que no tenga valor allí se pregunta, no se inventa.
+- Decidido (2026-12-10): ruta `data/world/substrates/substrates.jsonc`. Los valores hidráulicos salen de las especificaciones de suelo e hidrología; lo que no tenga valor allí se pregunta, no se inventa.
 
 ## Fuera de alcance
 - Usar las propiedades hidráulicas (suelo e hidrología).
@@ -63,9 +63,9 @@ System.NotImplementedException : The method or operation is not implemented.
 ## Decisiones propias
 - Valores y rangos de las cinco propiedades: los de `mundo/suelo`, «Parámetros».
 - Nombres: `infiltration_k_mm_per_day`, `retention_mm_per_m`, `percolation_k_mm_per_day`, `lateral_k_mm_per_day`, `field_capacity_pct` (faltan en el glosario); IDs `rock`, `gravel`, `sand`, `silt`, `clay`.
-- Dueño de la tabla (`x-owner`): `soil` `[PREGUNTA: aplicada la recomendada]`.
+- Dueño de la tabla (`x-owner`): `soil`, la tabla del sistema de suelo. Decidido (2026-12-10).
 - Las propiedades se guardan como `Ratio` exacta (los flujos, en mm por día natural).
-- No se añade `angulo_talud_max_grados` por sustrato: la historia pide `type` y las cinco hidráulicas.
+- No se añade `angulo_talud_max_grados` por sustrato: la historia pide `type` y las cinco hidráulicas. Decidido (2026-12-10): será un campo de cada sustrato de este catálogo y lo añade la historia 003.
 
 ## Revisión de código
 Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión, sin contexto limpio) · Archivos: `substrates.jsonc` y su esquema, `SubstrateBinding.cs`, `Substrate.cs`, `SubstrateDataTests.cs`
@@ -81,4 +81,13 @@ Build, format y tests OK · ADR-0007 y ADR-0021: cumplidos (contenido por datos,
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [x] /revisar-codigo aprobado (autorrevisión, con sugerencias).
+- [ ] /revisar-codigo aprobado (no ejecutado: solo autorrevisión sin contexto limpio; ver Notas de cierre).
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 4 de 4 (aplazados: ninguno) · **Desviaciones**: sin soak (no existe SimCli); sin `/revisar-codigo` independiente · **Evidencias**: `SubstrateDataTests`; `dotnet test TheGrass.sln` con 5267 de Simulation y 627 de Presentation en verde; build sin warnings y format limpio
+**Revisión**: autorrevisión de la misma sesión, APPROVED WITH SUGGESTIONS (sugerencia 1, decidida y anotada en la historia 003; sugerencia 2, deuda TD-340) · **Captura revisada por**: N/A
+**Cierre**: autorizado por el usuario el 2026-12-10.
+
+## Decisiones fuera del diseño
+- Ruta `data/world/substrates/substrates.jsonc` y tabla del sistema de suelo (`x-owner: soil`) · se queda, 2026-12-10
+- El ángulo de talud máximo irá en este catálogo, no en una tabla de terraformación (historia 003) · decidido, 2026-12-10
