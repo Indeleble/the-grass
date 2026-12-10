@@ -1,7 +1,7 @@
 # Historia 013: Avisos de carencia y textos
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -29,7 +29,7 @@
 - [x] (`Ca81_*`) CA-81: GIVEN una necesidad de mod cuyo recurso fuente deja de existir WHEN corre THEN no puede servirla, su nivel baja y se dispara `sin_existencias` si está Urgente.
 - [x] (`Ca39_*`; no hay todavía claves de panel ni de resumen, llegan con la 017) CA-39: GIVEN todas las claves de aviso, panel y resumen de este sistema WHEN se analizan THEN ninguna contiene una predicción («se acabará», «quedan N días», «en N horas»…) en ningún idioma, y reciben solo niveles, estados, existencias, cantidades y consumo hecho.
 - [x] (`Determinism_*`) Determinismo: los avisos salen en orden de identificador.
-- [ ] Rendimiento: sin impacto esperado. (Sin medir; ver Revisión de código, 1.)
+- [ ] Rendimiento: sin impacto esperado. (Sin medir; TD-322.)
 
 ## Notas de implementación
 - Las claves van a `data/locale/<lang>/` en inglés (referencia) y español (ADR-0027); el texto no se escribe en el código.
@@ -67,10 +67,11 @@ Los 8 que pasan son los casos de `Ca39_APrediction_IsRecognised`, que prueban el
 ## Desviaciones
 - Sin soak (no existe SimCli).
 - El sistema de avisos no existe: `INeedAlertSink` es un puerto propio, no el `IAlertSink` de ADR-0022. La operación de fin se llama `Resolve` porque `End` incumple CA1716. La pausa, «Resuelto en espera» y la regla 13 de avisos solo están probados en el arnés.
-- 8 archivos sin contar tests (4 de código y 4 de datos y textos); el autorizado es hasta 6 de código. `NeedsDefinition.cs`, `NeedsTyping.cs`, `SourceSelection.cs` y el esquema no estaban en la lista de la historia.
+- 8 archivos sin contar tests (4 de código y 4 de datos y textos), por encima del límite de 6. `NeedsDefinition.cs`, `NeedsTyping.cs`, `SourceSelection.cs` y el esquema no estaban en la lista de la historia. Aceptado por el usuario (2026-12-10).
+- Los tipos de aviso y su gravedad están en `needs.jsonc` y no en `data/ui/alerts/` como dice ADR-0022. Aceptado por el usuario (2026-12-10); se mueven cuando exista la épica de avisos (TD-324). El ADR no se edita.
 
 ## Decisiones propias
-Todas son `[PREGUNTA: aplicada la recomendada …]`.
+Decidido (2026-12-10):
 1. Tipos de aviso en inglés `settler_shortage` y `out_of_stock`, con gravedad en `needs.jsonc` (lo pide la historia). El catálogo de ADR-0022 (`data/ui/alerts/`) debe quedarse con ellos cuando exista.
 2. `sin_existencias` se mantiene mientras el nivel esté en Urgente **o peor** y no haya fuente: no se resuelve al pasar a carencia.
 3. El sujeto del aviso es la necesidad, también en `sin_existencias`; ADR-0022 D3 dice recurso o agua. El adaptador lo traducirá cuando exista el catálogo de recursos.
@@ -88,7 +89,18 @@ Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: NeedAlert
 - Desbloquea: 017
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. — Aplazado: no existe SimCli (desviación aceptada).
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. — N/A: añade claves de texto que aún no muestra ninguna pantalla (historia 017).
+- [ ] /revisar-codigo aprobado. — No ejecutada: solo autorrevisión de la sesión que implementó, sin contexto limpio.
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 5 de 6 (rendimiento sin medir; CA-39 solo con las claves de aviso que hay: las de panel y resumen llegan con la 017; la pausa y «Resuelto en espera» de CA-37, en el arnés) · **Desviaciones**: sin soak (no existe SimCli); revisión sin contexto limpio ni `/revisar-codigo`; 8 archivos sin tests (límite 6); tipos de aviso en `needs.jsonc` y puerto `INeedAlertSink` en vez de lo que dice ADR-0022 (TD-324) · **Evidencias**: `NeedAlertsTests`, `NeedAlertTextsTests`, `SourceSelectionTests`; tras `git merge main`, 4.701 tests de simulación y 605 de presentación en verde, build sin warnings y formato limpio; en el historial, `27e0cd64` (test) antes que `fcd99e23` (feat). Deuda: TD-322 a TD-324.
+**Revisión**: autorrevisión APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+
+## Decisiones fuera del diseño
+- `out_of_stock` sigue activo de Urgente a carencia sin fuente (`NeedAlerts.cs`) · se queda, 2026-12-10
+- El sujeto del aviso es la necesidad, no el recurso o el agua (`NeedAlerts.cs`) · se queda, 2026-12-10
+- Causa «agua» si algún colono en carencia de agua no la tiene visible al alcance (`NeedAlerts.cs`) · se queda, 2026-12-10
+- Un trago sin respuesta de hidrología no cuenta como falta de agua (`SourceSelection.cs`) · se queda, 2026-12-10
+- Tipos `settler_shortage` y `out_of_stock` y claves `needs.<id>.name`, `needs.<id>.shortage`, `reasons.needs.no_water` (`needs.jsonc`, `needs.po`) · se queda, 2026-12-10
