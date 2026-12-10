@@ -1,7 +1,7 @@
 # Historia 009: Elección de fuente, reservas y reparto
 
 > **Épica**: necesidades (`production/epics/necesidades.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-10; APPROVED WITH SUGGESTIONS en autorrevisión, sin `/revisar-codigo`; sin soak: no existe SimCli; rendimiento parcial)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L
@@ -29,7 +29,7 @@
 - [x] CA-69, CA-70 y CA-71: GIVEN un colono que decide comer en `t` con 3 kg libres WHEN corren `t` y `t + 1` THEN las libres no cambian en `t` y bajan 1 kg en la fase 1 de `t + 1`; si muere o aborta, la reserva se libera sin consumir; con 0 kg durante 100 pasos no hay comandos ni movimiento, y al entrar 1 kg el colono decide en ese paso y la reserva se aplica en el siguiente.
 - [x] CA-80 y CA-82: GIVEN un almacenamiento con límite 0 o en retirada WHEN un colono quema leña THEN reserva en ambos; y GIVEN la franja `mediodia` y un colono con puesto en una zona con edificio de trabajadores THEN va al edificio más cercano a su puesto, la comida sale de la fuente más cercana a ese edificio y vuelve; un colono sin puesto elige la fuente más cercana a él.
 - [x] Determinismo: el orden de emisión de reservas es por nivel y después por identificador.
-- [ ] Rendimiento: la elección de fuente cumple el presupuesto de ADR-0014/0015 con 500 colonos. (Solo verificado el coste: consultas acotadas por los candidatos y ninguna ni asignaciones de memoria con la reserva en mano. Sin medida en ms: no hay SimCli ni coste de camino real.)
+- [ ] **(Parcial)** Rendimiento: la elección de fuente cumple el presupuesto de ADR-0014/0015 con 500 colonos. (Solo verificado que el coste está acotado con 500 colonos: consultas acotadas por los candidatos, y ni consultas ni asignaciones de memoria con la reserva en mano. Sin medida en ms: no hay SimCli ni coste de camino real.)
 
 ## Notas de implementación
 - Las reservas usan el mecanismo de recursos y almacenamiento de ADR-0015; hasta que existan sus épicas se usan dobles.
@@ -91,16 +91,17 @@ N/A — implementar contra los criterios de aceptación
 - No hay radio de búsqueda en `data/`: ni la especificación ni los ADR definen uno.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada]` El combustible es la única fuente sin `points_per_unit` y se reconoce por la etiqueta `fuel` (constante comentada en `NeedsRules`): cualquier otra fuente de agua o de recurso sin puntos falla al cargar.
-- `[PREGUNTA: aplicada la recomendada]` Comida de la jornada: si no hay edificio, o desde él no se llega a ninguna comida, se toma la más cercana al colono.
-- `[PREGUNTA: aplicada la recomendada]` Si al llegar al fuego ya no se debe nada (la franja acabó), se libera la reserva y no se quema.
+- Decidido (2026-12-10): el combustible es la única fuente sin `points_per_unit` y se reconoce por la etiqueta `fuel` (constante comentada en `NeedsRules`); cualquier otra fuente de agua o de recurso sin puntos falla al cargar.
+- Decidido (2026-12-10): comida de la jornada: si no hay edificio de trabajadores, o desde él no se llega a ninguna comida, se toma la fuente más cercana al colono.
+- Decidido (2026-12-10): si al llegar al fuego ya no se debe calor (la franja acabó), la reserva se libera y no se quema.
 - El colono que se queda sin existencias frente a otro de más prioridad sale hacia la fuente durante un paso y vuelve a elegir al siguiente (ADR-0028 D5).
 - `IReachableSources` crece (`Claim`, `CanServe`, `SiteOf`, `Served`, `Abandon`) y pasa a `INeedSources.cs`; `IFuelService` desaparece (TD-289).
 - `SettlerDay.Night` (`NightFire` del horario del colono y su pendiente): quien ejecuta a los colonos lo calcula al empezar la franja y lo guarda.
 
 ## Para cablear (sin historia todavía)
+El proceso de necesidades que lo conecte es el mismo de TD-285 (`DeprivationDeath`) y TD-232 (cableado del paso diario), con disparador en bucle-y-hash 009.
 - `SourceSelection.SendReservations()` una vez por paso, tras todos los `ServiceDecision.Run`.
-- Suscribir `SourceSelection.SettlerDied` además de `ServiceDecision.SettlerDied`, y añadir sus dos secciones al hash y al guardado.
+- Suscribir `SourceSelection.SettlerDied` además de `ServiceDecision.SettlerDied`, y añadir sus dos secciones al hash y al guardado. `DieHandler` admite hoy un solo suscriptor (TD-287).
 - El adaptador de hidrología llama a `WaterAnswered` siempre, también con 0.
 - Los adaptadores de `IServiceSupply` e `IFuelBurnSupply` consumen la reserva del colono (lo reservado, no lo pedido).
 - Transporte resuelve `Destination.Source` con `PlaceOf` (si trae `MealPlace`, va al edificio).
@@ -110,10 +111,17 @@ N/A — implementar contra los criterios de aceptación
 | Entrada | Estado |
 |---|---|
 | TD-289, TD-290, TD-291, TD-294, TD-281 | Resueltas |
-| TD-282 | **Sigue abierta**: el reparto con `RationalAccumulator` va en el adaptador de `IServiceSupply`, que no existe. Disparador: la historia de comandos de recursos |
+| TD-282 | **Sigue abierta**: el reparto con `RationalAccumulator` va en el adaptador de `IServiceSupply`, que no existe. Disparador: la historia de comandos de recursos que escriba ese adaptador |
+
+Deuda nueva:
+| Entrada | Qué | Disparador |
+|---|---|---|
+| TD-297 | Si se corta el camino a un almacenamiento ya reservado, nadie libera la reserva | La historia que integre transporte y rutas |
+| TD-298 | Faltan las rondas de coste de ADR-0028 D5 (consulta síncrona) | La épica de rutas o la integración con hidrología |
+| TD-299 | `ServiceDecision.cs` tiene 311 líneas | Próximo cambio del archivo (necesidades 011) |
 
 ## Revisión de código
-Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión, sin subagentes) · Archivos: SourceSelection, ReservationPlanner, INeedSources, ServiceDecision, NeedsRules
+Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión en línea de la sesión que implementó, sin contexto limpio, sin `/revisar-codigo` y sin subagentes) · Archivos: SourceSelection, ReservationPlanner, INeedSources, ServiceDecision, NeedsRules
 Build, formato y tests en verde. Arquitectura limpia (sin Godot, diccionarios solo consultados, sin números de diseño). TDD correcto. Manifiesto 2026-12-08b vigente. ADR: deriva en ADR-0028 D5 (sugerencia 2). Godot: N/A.
 1. Si se corta el camino a un almacenamiento ya reservado, `HasReachableSource` sigue dando verdadero — Consecuencia: el colono camina sin llegar y la reserva queda retenida — Propuesta: deuda (disparador: la historia que integre transporte y rutas).
 2. Faltan las rondas de coste de ADR-0028 D5 — Consecuencia: con el puerto de coste real, una respuesta pendiente no tiene cómo expresarse — Propuesta: deuda (disparador: el adaptador de `IPathCost`).
@@ -125,7 +133,7 @@ Build, formato y tests en verde. Arquitectura limpia (sin Godot, diccionarios so
 - Desbloquea: 010, 013, 016
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Al cierre, 2026-12-10: 4301 + 605 pasan.)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli; desviación aceptada por el usuario.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica: no cambia lo visible.)
+- [ ] /revisar-codigo aprobado. (No se pasó el skill: autorrevisión en línea de la misma sesión que implementó, sin contexto limpio. El usuario acepta el cierre con APPROVED WITH SUGGESTIONS el 2026-12-10.)
