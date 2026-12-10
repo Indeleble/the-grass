@@ -1,11 +1,11 @@
 # Historia 003: Capas densas iniciales y lectura por trozo
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-003-capas-densas-y-lectura
+> **Rama**: sesion/cadena-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -55,6 +55,17 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~TerrainGridLayersTests"` con solo firmas (`TerrainGrid` lanza `NotImplementedException`): 35 fallan de 35. 34 por la excepción del constructor y 1 por la aserción de memoria:
+```
+TerrainGridLayersTests.Surface_OfACell_IsTheGivenValue(cell: 0)
+  System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Simulation.World.Terrain.TerrainGrid..ctor(InitialTerrain terrain)
+TerrainGridLayersTests.DenseLayers_TakeFifteenBytesPerCell
+  Assert.Equal() Failure: Values differ
+  Expected: 15
+  Actual:   0
+Con error!  - Con error: 35, Superado: 0, Omitido: 0, Total: 35
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
