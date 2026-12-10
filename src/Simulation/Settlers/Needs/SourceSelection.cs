@@ -25,10 +25,19 @@ public sealed class SourceSelection(
 
     private readonly ReservationPlanner _planner = new();
 
+    // The settlers whose drink hydrology has not answered yet (rule 13, deferred balance); the row says nothing else.
+    private readonly ChildTable<SettlerId, bool> _awaitingWater = new();
+
     public string SystemId => "settlers.needs.sources";
 
     public bool HasReachableSource(SettlerId settler, int needId)
     {
+        // Its level has not risen yet: asking again would draw the same water twice.
+        if (!UsesStock(needId) && !_awaitingWater.RowsOf(settler).IsEmpty)
+        {
+            return false;
+        }
+
         if (UsesStock(needId) && stock.TryGetReserved(settler, needId, out _))
         {
             return true;
@@ -76,10 +85,14 @@ public sealed class SourceSelection(
 
     public void Served(SettlerId settler, int needId)
     {
+        if (!UsesStock(needId) && _awaitingWater.RowsOf(settler).IsEmpty)
+        {
+            _awaitingWater.Insert(settler, 0, true);
+        }
     }
 
     /// <summary>Hydrology has answered what the settler drank, even if nothing.</summary>
-    public void WaterAnswered(SettlerId settler) => throw new NotImplementedException();
+    public void WaterAnswered(SettlerId settler) => _awaitingWater.RemoveParent(settler);
 
     public void Abandon(SettlerId settler)
     {
@@ -112,6 +125,7 @@ public sealed class SourceSelection(
 
     public void SettlerDied(SettlerId settler)
     {
+        _awaitingWater.RemoveParent(settler);
         var rows = _choices.RowsOf(settler);
         if (rows.IsEmpty)
         {
@@ -141,6 +155,8 @@ public sealed class SourceSelection(
             writer.Write(choice.Point.X);
             writer.Write(choice.Point.Z);
         }
+
+        TableExport.WriteRows(writer, _awaitingWater);
     }
 
     private bool UsesStock(int needId) => needs.Needs[needId].Source.Kind != NeedSourceKind.Water;

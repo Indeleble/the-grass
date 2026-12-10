@@ -224,6 +224,8 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
             _ports.Fuel.Burn(_ports.Sources.SiteOf(settler, needId), warmth);
         }
 
+        _ports.Sources.Served(settler, needId);
+
         return new SettlerActivity(ActivityKind.Service, source, _serviceSteps[needId]);
     }
 
