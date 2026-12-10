@@ -1,0 +1,54 @@
+// Catalogue of substrates (generation rule 6; hydraulic values of mundo/suelo, "Parameters").
+// Flows are natural values per natural day; the simulation applies the world factor.
+// [PREGUNTA: aplicada la recomendada — the soil system owns the catalogue]
+{
+  "$schema": "substrates.schema.json",
+  "schema_version": 1,
+  "substrates": [
+    {
+      "id": "rock",
+      "type": "rock",
+      "infiltration_k_mm_per_day": 1,
+      "retention_mm_per_m": 5,
+      "percolation_k_mm_per_day": 0.5,
+      "lateral_k_mm_per_day": 0,
+      "field_capacity_pct": 50,
+    },
+    {
+      "id": "gravel",
+      "type": "soil",
+      "infiltration_k_mm_per_day": 500,
+      "retention_mm_per_m": 40,
+      "percolation_k_mm_per_day": 20,
+      "lateral_k_mm_per_day": 10,
+      "field_capacity_pct": 50,
+    },
+    {
+      "id": "sand",
+      "type": "soil",
+      "infiltration_k_mm_per_day": 300,
+      "retention_mm_per_m": 60,
+      "percolation_k_mm_per_day": 15,
+      "lateral_k_mm_per_day": 10,
+      "field_capacity_pct": 50,
+    },
+    {
+      "id": "silt",
+      "type": "soil",
+      "infiltration_k_mm_per_day": 50,
+      "retention_mm_per_m": 180,
+      "percolation_k_mm_per_day": 5,
+      "lateral_k_mm_per_day": 10,
+      "field_capacity_pct": 50,
+    },
+    {
+      "id": "clay",
+      "type": "soil",
+      "infiltration_k_mm_per_day": 10,
+      "retention_mm_per_m": 200,
+      "percolation_k_mm_per_day": 1,
+      "lateral_k_mm_per_day": 5,
+      "field_capacity_pct": 50,
+    },
+  ],
+}

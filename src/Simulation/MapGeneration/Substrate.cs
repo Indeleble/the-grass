@@ -29,7 +29,22 @@ public sealed record Substrate : IContentRecord
 
     public required Ratio FieldCapacityPct { get; init; }
 
-    public bool IsRock => throw new NotImplementedException();
+    public bool IsRock => Type == SubstrateType.Rock;
 
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteInteger((int)Type);
+        Write(writer, InfiltrationMmPerDay);
+        Write(writer, RetentionMmPerM);
+        Write(writer, PercolationMmPerDay);
+        Write(writer, LateralMmPerDay);
+        Write(writer, FieldCapacityPct);
+    }
+
+    private static void Write(ContentHashWriter writer, Ratio ratio)
+    {
+        writer.WriteInteger(ratio.Numerator);
+        writer.WriteInteger(ratio.Denominator);
+    }
 }
