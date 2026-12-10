@@ -1,7 +1,7 @@
 # Historia 012: Cota de la plataforma y rampas de las ramas
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -60,15 +60,15 @@ Con error! - Con error: 76, Superado: 0, Omitido: 0, Total: 76
 - Soak aplazado: no existe SimCli.
 - Los tests van en `tests/Simulation.Tests/Geometry/` (como el resto), no en `Geometria/`.
 - Un archivo más de los previstos: `JunctionPieces.cs` guarda el eje y el corte de cada rama.
-- El plano se calcula en enteros exactos, no en `double` como dice ADR-0016 D4.
+- El plano se calcula en enteros exactos, no en `double` como dice ADR-0016 D4. Pendiente de la sesión principal: decidir si D4 se anota (el ADR no se ha tocado).
 - Manifiesto 2026-12-08b (la historia nació con 2026-12-03c).
 
 ## Decisiones
-- [PREGUNTA: aplicada la recomendada] El terreno entra como un plano en el nodo (cota y subida por millón hacia +X y +Z); lo ajusta quien lee la rejilla.
-- [PREGUNTA: aplicada la recomendada] La plataforma limita su pendiente a la máxima del tipo (caminos, regla 1, U1), acortando la subida en la misma dirección.
-- [PREGUNTA: aplicada la recomendada] Con un camino existente manda su cota en el nodo; la inclinación sigue siendo la del terreno. El motivo se informa siempre que hay camino existente.
-- [PREGUNTA: aplicada la recomendada] La rampa es lineal desde el corte de la rama; en una rama más corta que `union_rampa_m` se acorta para llegar al perfil en su extremo.
-- [PREGUNTA: aplicada la recomendada] El perfil propio de cada rama llega por `IBranchProfile` (rasante y cortes quedan fuera).
+- Decidido (2026-12-10): el terreno entra como un plano en el nodo (cota y subida por millón hacia +X y +Z); lo ajusta quien lee la rejilla.
+- Decidido (2026-12-10): la plataforma limita su pendiente a la máxima del tipo (caminos, regla 1, U1), acortando la subida en la misma dirección.
+- Decidido (2026-12-10): con un camino existente manda su cota en el nodo; la inclinación sigue siendo la del terreno. El motivo se informa siempre que hay camino existente.
+- Decidido (2026-12-10): la rampa es lineal desde el corte de la rama; en una rama más corta que `union_rampa_m` se acorta para llegar al perfil en su extremo.
+- Decidido (2026-12-10): el perfil propio de cada rama lo aporta quien llama, por `IBranchProfile` (rasante y cortes quedan fuera).
 
 ## Revisión de código
 Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión (la misma sesión que implementó) · Archivos: JunctionElevation, JunctionBuilder, JunctionPieces
@@ -83,7 +83,18 @@ Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión (la 
 - Desbloquea: evaluador de caminos
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Aplazado: no existe SimCli.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No aplica.)
+- [ ] /revisar-codigo aprobado. (No ejecutado: autorrevisión en línea, aceptada por el usuario.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-10 · **Criterios**: 6 de 6 · **Desviaciones**: soak aplazado porque no existe SimCli (NOT ASSESSED, aceptada); `JunctionPieces.cs` no estaba previsto (3 archivos de código); plano en enteros exactos y no en `double` (ADR-0016 D4); sin `/revisar-codigo` · **Evidencias**: `tests/Simulation.Tests/Geometry/JunctionElevationTests.cs`; test `6cee0648` antes de feat `a7e3506e`; al cerrar, con `main` fusionado: build sin warnings, 4417 + 605 en verde, `dotnet format` limpio
+**Revisión**: APPROVED WITH SUGGESTIONS (autorrevisión en línea, sin contexto limpio ni skill `/revisar-codigo`) · **Captura revisada por**: N/A
+**Deuda de la revisión**: sugerencia 1, TD-304; 2, TD-305; 3, TD-306; 4, TD-307; 5, TD-247 (ya anotada).
+## Decisiones fuera del diseño
+- El terreno entra como un plano en el nodo (`JunctionElevation.cs`) · se queda, 2026-12-10
+- La plataforma no supera la pendiente máxima del tipo de camino (`JunctionElevation.cs`) · se queda, 2026-12-10
+- Con un camino existente se toma su cota y la inclinación es la del terreno (`JunctionElevation.cs`) · se queda, 2026-12-10
+- Rampa lineal, que se acorta en una rama corta (`JunctionElevation.cs`) · se queda, 2026-12-10
+- El perfil de cada rama lo aporta quien llama, `IBranchProfile` (`JunctionElevation.cs`) · se queda, 2026-12-10
