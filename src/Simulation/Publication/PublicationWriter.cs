@@ -22,4 +22,12 @@ public sealed class PublicationWriter
     /// </summary>
     public void AddEvent<T>(in T row)
         where T : unmanaged => _pool.Writing.AddEvent(in row);
+
+    /// <summary>References an immutable object without copying it.</summary>
+    public void Share<TSnapshot>(TSnapshot snapshot)
+        where TSnapshot : SharedSnapshot => throw new NotImplementedException();
+
+    /// <summary>Copies the full contents of a dirty chunk of a layer.</summary>
+    public void AddChunk<T>(LayerId layer, int chunkIndex, long version, ReadOnlySpan<T> values)
+        where T : unmanaged => throw new NotImplementedException();
 }

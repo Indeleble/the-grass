@@ -41,6 +41,13 @@ public sealed class StepPublication
     public ReadOnlySpan<T> Events<T>()
         where T : unmanaged => Column<T>(_events);
 
+    /// <summary>Immutable objects of one type referenced at <see cref="Step"/>, in the order they were shared.</summary>
+    public ReadOnlySpan<TSnapshot> Shared<TSnapshot>()
+        where TSnapshot : SharedSnapshot => throw new NotImplementedException();
+
+    /// <summary>Dirty chunks of every step in it, by layer and chunk index.</summary>
+    public ChunkDeltaSet Chunks => throw new NotImplementedException();
+
     internal void Open(long step)
     {
         Clear(_events);

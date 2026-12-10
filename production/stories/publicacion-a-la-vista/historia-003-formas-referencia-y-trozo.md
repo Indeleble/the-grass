@@ -1,13 +1,13 @@
 # Historia 003: Formas «referencia inmutable» y «trozo con versión»
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/publicacion-a-la-vista-003-formas-referencia-y-trozo
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-publicacion
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md` (estado: aprobado), regla 13 y «Pendiente de arquitectura»
@@ -50,7 +50,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter FullyQualifiedName~PublicationShapesTests`, con solo las firmas: fallan los 17, con `System.NotImplementedException` (en `PooledSnapshot.Build`, `PublicationWriter.AddChunk` o `PublicationWriter.Share`); los que esperan `ArgumentException` o `InvalidOperationException` reciben esa.
+```
+Con error ...PublicationShapesTests.A_pooled_array_returns_when_the_last_publication_that_references_it_is_released_and_not_before
+  System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Simulation.Publication.PooledSnapshot.Build[T,TState](...)
+Con error ...PublicationShapesTests.A_step_without_edits_carries_no_chunk
+  System.NotImplementedException : The method or operation is not implemented.
+     at TheGrass.Simulation.Publication.PublicationWriter.AddChunk[T](...)
+Con error! - Con error: 17, Superado: 0, Omitido: 0, Total: 17
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
