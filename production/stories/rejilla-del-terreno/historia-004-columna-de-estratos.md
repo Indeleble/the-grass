@@ -1,11 +1,11 @@
 # Historia 004: Columna de estratos
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-004-columna-de-estratos
+> **Rama**: sesion/cadena-rejilla-2
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -54,6 +54,10 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~StrataColumnTests"` con esqueletos: `Con error: 25, Superado: 0, Total: 25`.
+- `Column_*`, `FillStrata_*`, `ChangingTheSourceRows_*`: `System.NotImplementedException` en `TerrainGrid.Column` y `TerrainGrid.FillStrata`.
+- `FillFromTop_OutsideThePile_IsRefused` y `FillStrata_BeyondTheMap_AreRefused`: `Assert.Throws() Failure: Exception type was not an exact match` (llega `NotImplementedException`).
+- `FillRowThatDoesNotFitTheTerrain_IsRefused` (4 casos): `Assert.Throws() Failure: No exception was thrown`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

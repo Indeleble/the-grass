@@ -44,6 +44,10 @@ public sealed class TerrainGrid : ITerrainReader
 
     public CellOccupancy Occupancy(CellIndex cell) => (CellOccupancy)_occupancy[cell.Value];
 
+    public StrataColumnView Column(CellIndex cell) => throw new NotImplementedException();
+
+    public ChunkRows<FillStratumRow> FillStrata(TerrainChunk chunk) => throw new NotImplementedException();
+
     public void CopyChunk<T>(TerrainChunk chunk, DenseLayer<T> layer, Span<T> destination)
         where T : unmanaged
     {

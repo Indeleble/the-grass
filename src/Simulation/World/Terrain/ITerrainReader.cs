@@ -11,6 +11,12 @@ public interface ITerrainReader
 
     CellOccupancy Occupancy(CellIndex cell);
 
+    StrataColumnView Column(CellIndex cell);
+
+    /// <summary>The fills of the cells of a chunk, by cell and then from bottom to top.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
+    ChunkRows<FillStratumRow> FillStrata(TerrainChunk chunk);
+
     /// <summary>Copies the square of a chunk, row by row, to the start of the destination.</summary>
     /// <exception cref="ArgumentException">A destination shorter than the cells of a chunk, or no layer.
     /// </exception>
