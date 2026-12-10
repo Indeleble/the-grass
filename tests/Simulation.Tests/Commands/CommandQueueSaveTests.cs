@@ -76,6 +76,22 @@ public class CommandQueueSaveTests
         Assert.Equal(kept.Exported(), loaded.Exported());
     }
 
+    // CA-C014-2: pending commands with an instant keep their place, which follows from the command itself.
+    [Fact]
+    public void ApplyPending_AfterLoadingTimedCommands_KeepsTheirOrder()
+    {
+        var kept = new FakeGame();
+        kept.System("water").Emit(new Transfer(900, new TripId(1), 1));
+        kept.System("roads").Emit(new Transfer(100, new TripId(2), 2));
+        kept.System("roads").Emit(new CreateNode(3));
+        var loaded = new FakeGame();
+
+        loaded.Load(kept.Exported());
+
+        Assert.Equal(RunFrom(kept), RunFrom(loaded));
+        Assert.Equal([3, 2, 1], loaded.Applied);
+    }
+
     // CA-C014-2: the counters go on from where they were, for sinks made before and after loading.
     [Fact]
     public void Emit_AfterLoading_TakesTheNextSequenceOfItsEmitter()
@@ -286,6 +302,9 @@ public class CommandQueueSaveTests
 
     private readonly record struct CreateNode(int Node) : ICommand<FakeOwner>;
 
+    private readonly record struct Transfer(int InstantMs, TripId Trip, int Node)
+        : ICommand<FakeOwner>, ITimedCommand;
+
     private sealed class CreateNodeCodec : ICommandCodec<CreateNode>
     {
         public void Write(in CreateNode command, ICanonicalWriter writer) => writer.Write(command.Node);
@@ -293,24 +312,38 @@ public class CommandQueueSaveTests
         public CreateNode Read(ICanonicalReader reader, int version) => new(reader.ReadInt32());
     }
 
-    private sealed class FakeGame : ICommandHandler<CreateNode>
+    private sealed class TransferCodec : ICommandCodec<Transfer>
     {
+        public void Write(in Transfer command, ICanonicalWriter writer)
+        {
+            writer.Write(command.InstantMs);
+            writer.Write(command.Trip.Value);
+            writer.Write(command.Node);
+        }
+
+        public Transfer Read(ICanonicalReader reader, int version) =>
+            new(reader.ReadInt32(), new TripId(reader.ReadInt64()), reader.ReadInt32());
+    }
+
+    private sealed class FakeGame : ICommandHandler<CreateNode>, ICommandHandler<Transfer>
+    {
+        private const int WorldStepSeconds = 60;
+
         public FakeGame(string[]? mods = null)
         {
-            var types = new CommandTypeRegistry();
+            var types = new CommandTypeRegistry(WorldStepSeconds);
             types.Register<CreateNode, FakeOwner>(
-                new CommandDeclaration(
-                    "test.create_node",
-                    1,
-                    ApplyStage.General,
-                    [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]),
+                Declaration("test.create_node"),
                 (in CreateNode command) => command.Node < 0 ? "negative node" : null);
+            types.Register<Transfer, FakeOwner>(Declaration("test.transfer"), (in Transfer _) => null);
             types.Close();
 
             Queue = new CommandQueue(types, new EmitterTable(["water", "roads"], mods ?? []));
             Queue.RegisterHandler<CreateNode>(this);
+            Queue.RegisterHandler<Transfer>(this);
             Codecs = new CommandCodecs(types);
             Codecs.Add(new CreateNodeCodec());
+            Codecs.Add(new TransferCodec());
             State = new CommandQueueState(Queue, Codecs);
         }
 
@@ -342,5 +375,16 @@ public class CommandQueueSaveTests
             Applied.Add(command.Node);
             return 0;
         }
+
+        public CommandResult Validate(in Transfer command, in CommandContext context) => new(true, ReasonCode.None);
+
+        public long Apply(in Transfer command, in CommandContext context)
+        {
+            Applied.Add(command.Node);
+            return 0;
+        }
+
+        private static CommandDeclaration Declaration(string textId) =>
+            new(textId, 1, ApplyStage.General, [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
     }
 }
