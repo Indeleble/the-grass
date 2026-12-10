@@ -1,11 +1,11 @@
 # Historia 001: Catálogo de sustratos
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-001-catalogo-de-sustratos
+> **Rama**: sesion/cadena-generacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -47,7 +47,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~SubstrateDataTests"` → `Con error: 50, Superado: 1, Total: 51`. El que pasa es `Binding_Names_AreTheEnglishOnes` (constantes de la firma). Motivo:
+```
+System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Content.SubstrateBinding.get_Table()
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
