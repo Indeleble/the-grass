@@ -124,10 +124,20 @@ public sealed partial class CommandQueue
     {
         var (declaration, channel) = Route(ticket.Origin, in command);
         var slot = channel.Add(in command);
-        var (instantMs, trip) = CommandTiming<TCommand>.Read?.Invoke(in command) ?? default;
-        var key = new CommandKey(0, declaration.Stage, instantMs, ticket.Origin, ticket.Emitter, sequence);
+        var (key, trip) = KeyOf(declaration, ticket with { Sequence = sequence }, in command);
         _pending.Add(new Entry(key, ticket, channel, slot, trip));
         _lastSequences[(ticket.Origin, ticket.Emitter)] = sequence;
+    }
+
+    // The key of a command that has not applied yet: its step is not known, so it is 0.
+    private static (CommandKey Key, TripId Trip) KeyOf<TCommand>(
+        CommandDeclaration declaration, CommandTicket numbered, in TCommand command)
+        where TCommand : struct
+    {
+        var (instantMs, trip) = CommandTiming<TCommand>.Read?.Invoke(in command) ?? default;
+        var key = new CommandKey(
+            0, declaration.Stage, instantMs, numbered.Origin, numbered.Emitter, numbered.Sequence);
+        return (key, trip);
     }
 
     private void Apply(in Entry entry, long step)
@@ -229,6 +239,13 @@ public sealed partial class CommandQueue
 
         // Asked of the channel because only it knows the type of the command.
         public abstract LoggedOrder Logged(int slot, in CommandKey key, in CommandOutcome outcome);
+
+        // The three of a load, where the command comes boxed. The first two check that it can be sent.
+        public abstract CommandKey SavedKey(CommandQueue queue, CommandTicket numbered, object command);
+
+        public abstract PlayerOrder SavedOrder(PlayerCommandInbox inbox, object command);
+
+        public abstract void Enqueue(CommandQueue queue, CommandTicket ticket, object command);
     }
 
     private sealed class Channel<TCommand>(string commandTextId, ICommandHandler<TCommand> handler)
@@ -239,6 +256,19 @@ public sealed partial class CommandQueue
         private List<TCommand> _applying = [];
 
         public override Type CommandType => typeof(TCommand);
+
+        public override CommandKey SavedKey(CommandQueue queue, CommandTicket numbered, object command)
+        {
+            var typed = (TCommand)command;
+            var (declaration, _) = queue.Route(numbered.Origin, in typed);
+            return KeyOf(declaration, numbered, in typed).Key;
+        }
+
+        public override PlayerOrder SavedOrder(PlayerCommandInbox inbox, object command) =>
+            inbox.Prepare((TCommand)command);
+
+        public override void Enqueue(CommandQueue queue, CommandTicket ticket, object command) =>
+            queue.Enqueue(ticket, (TCommand)command);
 
         public override void WritePending(int slot, CommandCodecs codecs, ICanonicalWriter writer) =>
             codecs.Write(in CollectionsMarshal.AsSpan(_pending)[slot], writer);

@@ -6,8 +6,8 @@ namespace TheGrass.Simulation.Commands;
 
 /// <summary>
 /// What the command queue holds that affects the future (ADR-0003, TR-tiempo-014): the sequence counter of every
-/// emitter and the pending commands with their keys. The orders still queued in the player's inbox are not part of
-/// it, because they arrive from outside at any moment of real time. It is read between steps.
+/// emitter and the pending commands with their keys. The orders still queued in the player's inbox are saved but
+/// not hashed, because they arrive from outside at any moment of real time. It is read between steps.
 /// </summary>
 public sealed class CommandQueueState(CommandQueue queue, CommandCodecs codecs) : ISavableState
 {
@@ -20,12 +20,39 @@ public sealed class CommandQueueState(CommandQueue queue, CommandCodecs codecs) 
     /// </summary>
     public void WriteState(ICanonicalWriter writer) => queue.WriteState(writer, codecs);
 
-    public void ExportState(ICanonicalWriter writer) => throw new NotImplementedException();
+    public void ExportState(ICanonicalWriter writer) => queue.ExportState(writer, codecs);
 
-    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => throw new NotImplementedException();
+    // The queue holds a handful of commands, so the copy is its bytes.
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) =>
+        new Snapshot(Copy(WriteState, arena), Copy(ExportState, arena));
 
-    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context) =>
-        throw new NotImplementedException();
+    /// <summary>
+    /// Replaces counters, pending commands and queued orders, which get new tickets. On data it cannot load,
+    /// among them the commands of a mod this game does not have, throws <see cref="System.IO.InvalidDataException"/>
+    /// and changes nothing.
+    /// </summary>
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+    {
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+        queue.ImportState(reader, codecs);
+    }
 
-    public void RebuildDerived(ILoadContext context) => throw new NotImplementedException();
+    // Nothing is derived from the queue.
+    public void RebuildDerived(ILoadContext context)
+    {
+    }
+
+    private static ReadOnlyMemory<byte> Copy(Action<ICanonicalWriter> write, ISnapshotArena arena)
+    {
+        var writer = new CanonicalWriter();
+        write(writer);
+        return arena.Copy<byte>(writer.WrittenBytes);
+    }
+
+    private sealed class Snapshot(ReadOnlyMemory<byte> hashed, ReadOnlyMemory<byte> exported) : ISaveSnapshot
+    {
+        public void WriteState(ICanonicalWriter writer) => writer.Write(hashed.Span);
+
+        public void ExportState(ICanonicalWriter writer) => writer.Write(exported.Span);
+    }
 }
