@@ -151,6 +151,7 @@ public class SavableStateContractTests
     [InlineData(Defect.ImportLosesAmounts)]
     [InlineData(Defect.ImportLeavesBytesUnread)]
     [InlineData(Defect.SnapshotReadsTheLiveState)]
+    [InlineData(Defect.ImportReadsAnyVersion)]
     public void Check_OfABrokenSystem_Fails(Defect defect)
     {
         var original = Ledger(defect);
@@ -188,6 +189,7 @@ public class SavableStateContractTests
         ImportLosesAmounts,
         ImportLeavesBytesUnread,
         SnapshotReadsTheLiveState,
+        ImportReadsAnyVersion,
     }
 
     // Entries in id order, plus an index by group that is derived from them.
@@ -229,7 +231,11 @@ public class SavableStateContractTests
 
         public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
         {
-            this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+            if (defect != Defect.ImportReadsAnyVersion)
+            {
+                this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+            }
+
             _nextId = reader.ReadInt32();
             _entries.Clear();
             _byGroup.Clear();
