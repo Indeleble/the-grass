@@ -1,13 +1,13 @@
 # Historia 014: Exportar e importar la cola: las órdenes siguen en cola tras cargar
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/comandos-014-guardar-y-cargar-la-cola
-> **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Rama**: sesion/cadena-guardado
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-10
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 8 y 12; caso 10
@@ -47,7 +47,9 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Commands/`, escrito antes que la implementación y en verde, más /soak-test cuando exista SimCli.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-10, con `ExportState`, `CaptureForSave`, `ImportState` y `RebuildDerived` como esqueleto,
+`dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~CommandQueueSaveTests"`
+→ `Con error: 25, Superado: 0, Total: 25`: `System.NotImplementedException` en `CommandQueueState.ExportState`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
