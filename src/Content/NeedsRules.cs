@@ -24,6 +24,7 @@ internal sealed class NeedsRules : ICrossValidator
             .Select((need, index) => (need, pointer: $"/needs/{index}"))
             .SelectMany(entry => NeedErrors(report, entry.need, entry.pointer, step))
             .Concat(DuplicateIds(report, root))
+            .Concat(DuplicateFuels(report, root))
             .Concat(WorkdayTimesOnTheStep(report, root, step));
     }
 
@@ -88,11 +89,18 @@ internal sealed class NeedsRules : ICrossValidator
     }
 
     private static IEnumerable<ContentError> DuplicateIds(FileReport report, JsonObject root) =>
-        Objects(root, "needs")
-            .Select((need, index) => (id: TextOf(need, "id"), index))
-            .GroupBy(entry => entry.id)
-            .SelectMany(group => group.Skip(1))
-            .Select(entry => report.At($"/needs/{entry.index}/id", $"need '{entry.id}' is declared more than once"));
+        Repeated(root, "needs", "id")
+            .Select(entry => report.At($"/needs/{entry.Index}/id", $"need '{entry.Id}' is declared more than once"));
+
+    private static IEnumerable<ContentError> DuplicateFuels(FileReport report, JsonObject root) =>
+        Repeated(root, "fuels", "resource")
+            .Select(entry => report.At($"/fuels/{entry.Index}/resource", $"fuel '{entry.Id}' is declared more than once"));
+
+    private static IEnumerable<(string Id, int Index)> Repeated(JsonObject root, string list, string key) =>
+        Objects(root, list)
+            .Select((item, index) => (Id: TextOf(item, key), Index: index))
+            .GroupBy(entry => entry.Id)
+            .SelectMany(group => group.Skip(1));
 
     private static IEnumerable<ContentError> WorkdayTimesOnTheStep(FileReport report, JsonObject root, int step)
     {

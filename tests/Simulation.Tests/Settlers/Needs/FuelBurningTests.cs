@@ -277,7 +277,11 @@ public sealed class FuelBurningTests
         Assert.Equal(first.Levels, second.Levels);
     }
 
-    private static Ratio Number(string text) => Ratio.ParseDecimal(text);
+    // ParseDecimal takes no sign.
+    private static Ratio Number(string text) =>
+        text.StartsWith('-')
+            ? Subtract(new Ratio(0, 1), Ratio.ParseDecimal(text.AsSpan(1)))
+            : Ratio.ParseDecimal(text);
 
     private static Ratio Add(Ratio first, Ratio second) => Reduced(
         ((Int128)first.Numerator * second.Denominator) + ((Int128)second.Numerator * first.Denominator),
@@ -338,7 +342,9 @@ public sealed class FuelBurningTests
 
             Burns.Add(burn);
             FuelOut = Add(FuelOut, Granted);
-            AshInPiles = Add(AshInPiles, Multiply(Granted, Needs.Burning.AshPerFuelVolume));
+            // The ash of the request, in proportion to what was granted.
+            var share = Multiply(Granted, new Ratio(burn.Fuel.Denominator, burn.Fuel.Numerator));
+            AshInPiles = Add(AshInPiles, Multiply(burn.Ash, share));
         }
     }
 

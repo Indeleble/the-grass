@@ -10,6 +10,10 @@
     "comfort_temperature_c",
     "warmth_wear_per_degree_h",
     "shelterless_warmth_factor",
+    "max_fuel_per_burn_m3",
+    "ash_resource",
+    "ash_m3_per_fuel_m3",
+    "fuels",
     "rest_recovery_per_h",
     "shelterless_rest_factor",
     "workday_max_h",
@@ -24,6 +28,22 @@
       "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
     },
     "level": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural" },
+    "resource_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "fuel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "warmth_points_per_unit"],
+      "properties": {
+        "resource": { "$ref": "#/$defs/resource_id" },
+        "warmth_points_per_unit": {
+          "description": "Points of warmth given by one unit (m3) of the fuel.",
+          "type": "number",
+          "minimum": 500,
+          "maximum": 50000,
+          "x-class": "natural"
+        }
+      }
+    },
     "source": {
       "description": "Where a need with a level is served from: water, a resource tag or an activity.",
       "type": "object",
@@ -134,6 +154,26 @@
       "minimum": 1,
       "maximum": 3,
       "x-class": "natural"
+    },
+    "max_fuel_per_burn_m3": {
+      "description": "Natural cap of one burn, in m3 of fuel.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "x-class": "natural"
+    },
+    "ash_resource": { "$ref": "#/$defs/resource_id" },
+    "ash_m3_per_fuel_m3": {
+      "description": "Volume of ash left by a burn per volume of fuel burnt.",
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 0.1,
+      "x-class": "natural"
+    },
+    "fuels": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/fuel" }
     },
     "rest_recovery_per_h": {
       "type": "number",

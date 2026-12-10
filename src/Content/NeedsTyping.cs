@@ -27,7 +27,15 @@ internal static class NeedsTyping
             read.Number("/comfort_temperature_c"),
             read.Number("/warmth_wear_per_degree_h"),
             read.Number("/shelterless_warmth_factor"),
-            read.Number("/shelterless_rest_factor"));
+            read.Number("/shelterless_rest_factor"))
+        {
+            Burning = new FuelRules(
+                read.Number("/max_fuel_per_burn_m3"),
+                read.Number("/ash_m3_per_fuel_m3"),
+                TextOf(root.Value.AsObject(), "ash_resource"),
+                [.. Objects(root.Value, "fuels").Select((fuel, index) => new FuelDefinition(
+                    TextOf(fuel, "resource"), read.Number($"/fuels/{index}/warmth_points_per_unit")))]),
+        };
     }
 
     public static ScheduleDefinition Schedule(SourceEntry root, ICollection<ContentError> errors) =>

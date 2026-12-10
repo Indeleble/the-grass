@@ -75,6 +75,18 @@ public sealed record FuelRules(
 {
     /// <summary>For a definition built without fuels, which burns nothing.</summary>
     public static FuelRules None { get; } = new(default, default, string.Empty, []);
+
+    internal void WriteCanonical(ContentHashWriter writer)
+    {
+        writer.WriteRatios(MaxFuelPerBurn, AshPerFuelVolume);
+        writer.WriteText(AshResourceId);
+        writer.WriteInteger(Fuels.Count);
+        foreach (var fuel in Fuels)
+        {
+            writer.WriteText(fuel.ResourceId);
+            writer.WriteRatio(fuel.WarmthPointsPerUnit);
+        }
+    }
 }
 
 /// <summary>The needs and the parameters of the schedule that are not slots, typed from <c>needs.jsonc</c>.</summary>
@@ -109,6 +121,7 @@ public sealed record NeedsDefinition(
             ComfortTemperatureCelsius, WarmthWearPerDegreeHour, ShelterlessWarmthFactor, ShelterlessRestFactor);
         writer.WriteInteger(WorkdayDefaultStartSecond);
         writer.WriteInteger(WorkdayDefaultEndSecond);
+        Burning.WriteCanonical(writer);
     }
 }
 
