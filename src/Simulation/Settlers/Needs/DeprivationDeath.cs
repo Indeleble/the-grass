@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Settlers.Lifecycle;
+
+namespace TheGrass.Simulation.Settlers.Needs;
+
+/// <summary>
+/// Counts the steps each settler spends exhausted of each lethal need and sends <c>lifecycle.die</c> once, in the
+/// first step that goes past the lethal hours (necesidades, rule 19). Only exhausted settlers are kept.
+/// </summary>
+public sealed class DeprivationDeath : IHashableState, IDeathEvents
+{
+    private readonly NeedStates _states;
+    private readonly LethalNeed[] _lethal;
+
+    // The rows of a settler are in the order of _lethal.
+    private readonly ChildTable<SettlerId, long> _exhaustedSteps = new();
+
+    /// <param name="needs">The needs and their lethal hours, which are data.</param>
+    /// <param name="stepHours">The hours of a step of the world (dt_h), exact.</param>
+    public DeprivationDeath(NeedsDefinition needs, Ratio stepHours)
+    {
+        ArgumentNullException.ThrowIfNull(needs);
+        _states = new NeedStates(needs);
+        var lethal = new List<LethalNeed>();
+        foreach (var need in needs.Needs)
+        {
+            if (need.LethalExhaustedHours is { } hours)
+            {
+                lethal.Add(new LethalNeed(need.Id, CauseOf(need), FirstStepPast(hours, stepHours)));
+            }
+        }
+
+        _lethal = [.. lethal];
+    }
+
+    public string SystemId => "settlers.needs.exhaustion";
+
+    /// <summary>One step of a living settler, after the wear of its levels; once per settler and step.</summary>
+    /// <param name="settler">The settler.</param>
+    /// <param name="levels">The level of each need, by need id.</param>
+    /// <param name="commands">The sink of the needs system.</param>
+    public void Run(SettlerId settler, ReadOnlySpan<Ratio> levels, ICommandSink commands)
+    {
+        ArgumentNullException.ThrowIfNull(commands);
+        if (!IsExhaustedOfALethalNeed(levels))
+        {
+            Forget(settler);
+            return;
+        }
+
+        var steps = StepsOf(settler);
+        string? cause = null;
+        for (var row = 0; row < _lethal.Length; row++)
+        {
+            var need = _lethal[row];
+            steps[row] = IsExhausted(need, levels) ? steps[row] + 1 : 0;
+
+            // Two needs due at once send one death, for the one declared first.
+            if (steps[row] == need.DeathStep)
+            {
+                cause ??= need.CauseId;
+            }
+        }
+
+        if (cause is not null)
+        {
+            commands.Emit(new DieCommand(settler, cause));
+        }
+    }
+
+    public void SettlerDied(SettlerId settler) => Forget(settler);
+
+    public void WriteState(ICanonicalWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        TableExport.WriteRows(writer, _exhaustedSteps);
+        writer.WriteBlock<long>(_exhaustedSteps.Rows);
+    }
+
+    // The causes are a closed set of the life cycle, so a lethal need of a mod has none to give yet.
+    private static string CauseOf(NeedDefinition need) => need.TextId switch
+    {
+        "water" => DeathCauses.WaterDeprivation,
+        "food" => DeathCauses.FoodDeprivation,
+        "warmth" => DeathCauses.HeatDeprivation,
+        _ => throw new ArgumentException($"Need '{need.TextId}' is lethal but has no cause of death."),
+    };
+
+    // "More than" the lethal hours: the first whole step past them.
+    private static long FirstStepPast(Ratio hours, Ratio stepHours)
+    {
+        var steps = RatioMath.Divide(hours, stepHours);
+        return (steps.Numerator / steps.Denominator) + 1;
+    }
+
+    private bool IsExhausted(LethalNeed need, ReadOnlySpan<Ratio> levels) =>
+        _states.StateOf(need.NeedId, levels[need.NeedId]) == NeedState.Exhausted;
+
+    private bool IsExhaustedOfALethalNeed(ReadOnlySpan<Ratio> levels)
+    {
+        foreach (var need in _lethal)
+        {
+            if (IsExhausted(need, levels))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Most settlers have no rows, and removing none from the table still moves the rows after them.
+    private void Forget(SettlerId settler)
+    {
+        if (!_exhaustedSteps.RowsOf(settler).IsEmpty)
+        {
+            _exhaustedSteps.RemoveParent(settler);
+        }
+    }
+
+    private Span<long> StepsOf(SettlerId settler)
+    {
+        if (_exhaustedSteps.RowsOf(settler).IsEmpty)
+        {
+            for (var row = 0; row < _lethal.Length; row++)
+            {
+                _exhaustedSteps.Insert(settler, row, 0);
+            }
+        }
+
+        return _exhaustedSteps.RowsOf(settler);
+    }
+
+    private readonly record struct LethalNeed(int NeedId, string CauseId, long DeathStep);
+}

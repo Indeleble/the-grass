@@ -54,6 +54,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: 025, 027, 028; la épica de necesidades (sin crear: privación, CA-56, CA-99, CA-100); todas las historias de datos, muerte, parejas y nacimientos (001 a 017); SimCli (`production/stories/bucle-y-hash/historia-012-simcli.md`) para el soak
+- Cumplida (2026-12-10): necesidades 012 (muerte por privación) está hecha. Esta historia sigue abierta; en el juego la privación todavía no mata hasta cablear el proceso de necesidades (TD-285).
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
