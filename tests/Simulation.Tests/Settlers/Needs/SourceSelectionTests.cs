@@ -291,6 +291,24 @@ public sealed class SourceSelectionTests
         Assert.Equal(["reserve 1 0.005", "reserve 1 0.005"], world.Stock.Log);
     }
 
+    // Rule 15: what the slot ends without burning is not burnt, so it must not stay reserved.
+    [Fact]
+    public void Claim_TheNightFireIsNoLongerOwedOnArrival_ReleasesTheFirewood()
+    {
+        var world = new World();
+        world.Stock.AddStorage(1, Warmth, "1");
+        world.Settler(1);
+        world.Owe(1, "33.6");
+        world.Steps(At(21, 58), 2);
+
+        world.Owe(1, "0");
+        world.ArriveWhereItGoes(1);
+        world.Steps(At(22), 2);
+
+        Assert.Equal(Number("1"), world.Stock.Free(1));
+        Assert.Equal(Number("0"), world.Stock.ConsumedBy(1));
+    }
+
     // CA-82.
     [Fact]
     public void Claim_TheMealOfTheWorkday_IsEatenByThePostWithTheFoodNearestToThatBuilding()
@@ -435,6 +453,7 @@ public sealed class SourceSelectionTests
         private readonly List<int> _order = [];
         private readonly Dictionary<int, (Ratio[] Levels, bool HasPost)> _settlers = [];
         private readonly Dictionary<int, SettlerActivity> _activities = [];
+        private readonly Dictionary<int, NightWarmth> _nights = [];
         private readonly SourceSelection _selection;
         private readonly ServiceDecision _decision;
 
@@ -466,6 +485,9 @@ public sealed class SourceSelectionTests
             _settlers[id] = ([Number(water), Number(food), Number(rest), Number(warmth), Number("100")], hasPost);
         }
 
+        public void Owe(int id, string pending) =>
+            _nights[id] = new NightWarmth(new NightFire(Needs, Warmth, Colony, new Mild()), Number(pending));
+
         // Phase 1 applies what was asked the step before; then every settler decides.
         public void Step(int second)
         {
@@ -473,7 +495,8 @@ public sealed class SourceSelectionTests
             foreach (var id in _order)
             {
                 var (levels, hasPost) = _settlers[id];
-                _activities[id] = _decision.Run(new SettlerId(id), second, new SettlerDay(Colony, hasPost), levels);
+                var day = new SettlerDay(Colony, hasPost, Night: _nights.TryGetValue(id, out var night) ? night : null);
+                _activities[id] = _decision.Run(new SettlerId(id), second, day, levels);
             }
 
             _selection.SendReservations();
@@ -505,6 +528,11 @@ public sealed class SourceSelectionTests
         public PlacedSource? PlaceOf(int id) => _selection.PlaceOf(new SettlerId(id));
 
         public ulong Hash() => new StateHasher([_selection]).Compute().Total;
+    }
+
+    private sealed class Mild : IHomeColdSource
+    {
+        public Ratio HomeMinimumCelsiusOf(SettlerId settler) => Number("3");
     }
 
     private sealed class Walking : ISettlerMovement
