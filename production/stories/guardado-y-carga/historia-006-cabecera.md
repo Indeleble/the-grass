@@ -44,6 +44,7 @@
 ## Archivos
 - src/Simulation/Saving/SaveHeader.cs
 - src/Simulation/Saving/SaveHeaderCodec.cs
+- src/Simulation/Saving/ILoadContext.cs (añadido 2026-12-10: se le añade `Header`, que guardado-y-carga 002 dejó para esta historia)
 - tests/Simulation.Tests/Guardado/SaveHeaderTests.cs
 
 ## Casos de prueba

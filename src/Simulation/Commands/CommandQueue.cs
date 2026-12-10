@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using TheGrass.Simulation.Hashing;
 
 namespace TheGrass.Simulation.Commands;
 
@@ -11,19 +12,29 @@ namespace TheGrass.Simulation.Commands;
 /// one reused buffer per type, so that they are never boxed. It is not thread-safe.
 /// </summary>
 [SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "ADR-0003 D3.")]
-public sealed class CommandQueue
+public sealed partial class CommandQueue
 {
     private readonly CommandTypeRegistry _types;
     private readonly EmitterTable _emitters;
     private readonly CommandOutcomes _outcomes = new();
     private readonly PlayerCommandInbox _playerInbox;
 
-    // Only looked up, never iterated.
+    // Only looked up, never iterated, but for restoring the count of every sink, where the order does not matter.
     private readonly Dictionary<Type, Channel> _channelsByType = [];
     private readonly Dictionary<(CommandOrigin, EmitterId), CommandSink> _sinks = [];
 
     // In the order of registration; it only matters that every channel is sealed.
     private readonly List<Channel> _channels = [];
+
+    // The last sequence queued by each emitter, which between steps is the count of its sink or of the inbox. Both
+    // are state; they are only iterated in the order of the emitters.
+    private readonly Dictionary<(CommandOrigin Origin, EmitterId Emitter), long> _lastSequences = [];
+
+    // The player is not listed: it has no text id.
+    private readonly Dictionary<(CommandOrigin, EmitterId), string> _textIds = new()
+    {
+        [(CommandOrigin.Player, default)] = string.Empty,
+    };
 
     // The chained trips that had a rejection in the phase 1 under way. Only looked up, never iterated.
     private readonly HashSet<(CommandOrigin, EmitterId, TripId)> _brokenTrips = [];
@@ -68,10 +79,11 @@ public sealed class CommandQueue
     }
 
     /// <summary>The sink of a system, always the same one, so that it has a single counter.</summary>
-    public ICommandSink SinkForSystem(string textId) => SinkOf(CommandOrigin.System, _emitters.OfSystem(textId));
+    public ICommandSink SinkForSystem(string textId) =>
+        SinkOf(CommandOrigin.System, _emitters.OfSystem(textId), textId);
 
     /// <summary>The sink of a mod, always the same one, so that it has a single counter.</summary>
-    public ICommandSink SinkForMod(string textId) => SinkOf(CommandOrigin.Mod, _emitters.OfMod(textId));
+    public ICommandSink SinkForMod(string textId) => SinkOf(CommandOrigin.Mod, _emitters.OfMod(textId), textId);
 
     /// <summary>
     /// Applies, as phase 1 of <paramref name="step"/>, everything sent since the previous call, after sealing
@@ -112,9 +124,20 @@ public sealed class CommandQueue
     {
         var (declaration, channel) = Route(ticket.Origin, in command);
         var slot = channel.Add(in command);
-        var (instantMs, trip) = CommandTiming<TCommand>.Read?.Invoke(in command) ?? default;
-        var key = new CommandKey(0, declaration.Stage, instantMs, ticket.Origin, ticket.Emitter, sequence);
+        var (key, trip) = KeyOf(declaration, ticket with { Sequence = sequence }, in command);
         _pending.Add(new Entry(key, ticket, channel, slot, trip));
+        _lastSequences[(ticket.Origin, ticket.Emitter)] = sequence;
+    }
+
+    // The key of a command that has not applied yet: its step is not known, so it is 0.
+    private static (CommandKey Key, TripId Trip) KeyOf<TCommand>(
+        CommandDeclaration declaration, CommandTicket numbered, in TCommand command)
+        where TCommand : struct
+    {
+        var (instantMs, trip) = CommandTiming<TCommand>.Read?.Invoke(in command) ?? default;
+        var key = new CommandKey(
+            0, declaration.Stage, instantMs, numbered.Origin, numbered.Emitter, numbered.Sequence);
+        return (key, trip);
     }
 
     private void Apply(in Entry entry, long step)
@@ -170,12 +193,13 @@ public sealed class CommandQueue
         }
     }
 
-    private CommandSink SinkOf(CommandOrigin origin, EmitterId emitter)
+    private CommandSink SinkOf(CommandOrigin origin, EmitterId emitter, string textId)
     {
         if (!_sinks.TryGetValue((origin, emitter), out var sink))
         {
             sink = new CommandSink(this, origin, emitter);
             _sinks.Add((origin, emitter), sink);
+            _textIds.Add((origin, emitter), textId);
         }
 
         return sink;
@@ -204,12 +228,24 @@ public sealed class CommandQueue
     {
         public string CommandTextId { get; } = commandTextId;
 
+        public abstract Type CommandType { get; }
+
+        // Of a command not sealed yet.
+        public abstract void WritePending(int slot, CommandCodecs codecs, ICanonicalWriter writer);
+
         public abstract void Seal();
 
         public abstract CommandOutcome Apply(int slot, CommandTicket ticket, in CommandContext context);
 
         // Asked of the channel because only it knows the type of the command.
         public abstract LoggedOrder Logged(int slot, in CommandKey key, in CommandOutcome outcome);
+
+        // The three of a load, where the command comes boxed. The first two check that it can be sent.
+        public abstract CommandKey SavedKey(CommandQueue queue, CommandTicket numbered, object command);
+
+        public abstract PlayerOrder SavedOrder(PlayerCommandInbox inbox, object command);
+
+        public abstract void Enqueue(CommandQueue queue, CommandTicket ticket, object command);
     }
 
     private sealed class Channel<TCommand>(string commandTextId, ICommandHandler<TCommand> handler)
@@ -218,6 +254,24 @@ public sealed class CommandQueue
     {
         private List<TCommand> _pending = [];
         private List<TCommand> _applying = [];
+
+        public override Type CommandType => typeof(TCommand);
+
+        public override CommandKey SavedKey(CommandQueue queue, CommandTicket numbered, object command)
+        {
+            var typed = (TCommand)command;
+            var (declaration, _) = queue.Route(numbered.Origin, in typed);
+            return KeyOf(declaration, numbered, in typed).Key;
+        }
+
+        public override PlayerOrder SavedOrder(PlayerCommandInbox inbox, object command) =>
+            inbox.Prepare((TCommand)command);
+
+        public override void Enqueue(CommandQueue queue, CommandTicket ticket, object command) =>
+            queue.Enqueue(ticket, (TCommand)command);
+
+        public override void WritePending(int slot, CommandCodecs codecs, ICanonicalWriter writer) =>
+            codecs.Write(in CollectionsMarshal.AsSpan(_pending)[slot], writer);
 
         public int Add(in TCommand command)
         {

@@ -27,6 +27,9 @@ internal sealed class CommandSink(CommandQueue queue, CommandOrigin origin, Emit
 
     internal EmitterId Emitter => emitter;
 
+    // The count is state: it is set when a save is loaded.
+    internal void RestoreCount(long lastSequence) => _lastSequence = lastSequence;
+
     /// <summary>True while a call of this mod is open.</summary>
     internal bool IsHolding => _openCall is not null;
 
