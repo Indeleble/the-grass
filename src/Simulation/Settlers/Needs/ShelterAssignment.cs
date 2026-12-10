@@ -12,8 +12,12 @@ namespace TheGrass.Simulation.Settlers.Needs;
 /// Who has a place in which dwelling (necesidades, rule 16). The daily step costs O(s log s + d log d) for s
 /// settlers and d dwellings, and only allocates when either grows.
 /// </summary>
-public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState
+public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState, IDeathEvents
 {
+    public void PlaceNewborn(SettlerId child, SettlerId mother, SettlerId father) => _ = housing;
+
+    public void SettlerDied(SettlerId settler) => _ = housing;
+
     private const int NoDwelling = 0;
 
     // One row per settler seen: its dwelling, or none. Rows are never removed here.
