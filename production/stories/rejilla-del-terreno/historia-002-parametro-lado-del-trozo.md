@@ -1,11 +1,11 @@
 # Historia 002: Parámetro del lado del trozo
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/rejilla-del-terreno-002-parametro-lado-del-trozo
+> **Rama**: sesion/cadena-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -49,6 +49,9 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde, y el del parámetro escrito antes que la implementación.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~WaterCoreDataTests|FullyQualifiedName~DataFolderTests.DataFolder_LoadedWithItsBindings|FullyQualifiedName~Binding_Names_AreTheEnglishOnes"`, con el esqueleto vacío: 16 fallan, 1 pasa (`TextBinding_Names_AreTheEnglishOnes`, ajeno, que casa con el filtro).
+- `WaterCoreDataTests.Load_*`, `BaseData_ChunkSide_IsSixteenCells`, `ContentHash_AnotherChunkSide_Differs`, `DataFolder_LoadedWithItsBindings_HasNoErrors`, `WorldTimeDataTests.Binding_Names_AreTheEnglishOnes`: `System.NotImplementedException`.
+- `WaterCoreDataTests.Binding_Names_AreTheEnglishOnes`: `Assert.Equal() Failure: Strings differ`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
