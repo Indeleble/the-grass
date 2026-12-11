@@ -31,21 +31,21 @@
       "x-class": "natural"
     },
     "cfl_alpha": {
-      "description": "α: Courant number of the substep planner (ADR-0001 D8).",
+      "description": "alpha: Courant number of the substep planner (ADR-0001 D8).",
       "type": "number",
       "minimum": 0.1,
       "maximum": 1,
       "x-class": "natural"
     },
     "cfl_surface_factor": {
-      "description": "Factor on α for the surface flow only, never for channels or conduits (ADR-0001 D8).",
+      "description": "Factor on alpha for the surface flow only, never for channels or conduits (ADR-0001 D8).",
       "type": "number",
       "minimum": 0.1,
       "maximum": 1,
       "x-class": "natural"
     },
     "diffusion_theta": {
-      "description": "θ: weight of the de Almeida diffusion on every wet face of the surface flow (ADR-0001 D8).",
+      "description": "theta: weight of the de Almeida diffusion on every wet face of the surface flow (ADR-0001 D8).",
       "type": "number",
       "minimum": 0.5,
       "maximum": 1,
