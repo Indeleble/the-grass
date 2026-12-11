@@ -12,17 +12,34 @@ namespace TheGrass.Simulation.Mods;
 /// <summary>A mod that is already loaded, as the host receives it (ADR-0021 D2).</summary>
 public readonly record struct LoadedMod(string Id, string Version, IMod Instance);
 
+/// <summary>Where the host tells that a mod has failed; the game turns it into the <c>mod_failure</c> alert.</summary>
+public interface IModFailureSink
+{
+    /// <param name="modId">The mod that threw.</param>
+    /// <param name="day">The day of the game, counted from 1.</param>
+    void ModFailed(string modId, long day);
+}
+
+/// <summary>A mod threw while it was being initialised, so the game cannot start.</summary>
+public sealed class ModStartException(string modId, Exception inner)
+    : InvalidOperationException($"Mod '{modId}' could not start: {inner?.Message}", inner)
+{
+    public string ModId { get; } = modId;
+}
+
 /// <summary>What the host takes from the game it belongs to.</summary>
 /// <param name="Types">The registry of <paramref name="Commands"/>.</param>
 /// <param name="PurposeIds">The roll purposes of the game, which those of the mods must not collide with.</param>
 /// <param name="ReasonIds">Text ids of the rejection reasons of the commands that mods can send.</param>
+/// <param name="Failures">Told of every call of a mod that fails.</param>
 public sealed record ModHostGame(
     CommandQueue Commands,
     CommandTypeRegistry Types,
     KeyedRandom Random,
     IReadOnlyCollection<string> PurposeIds,
     WorldTimeParameters Time,
-    IReadOnlyDictionary<ReasonCode, string> ReasonIds);
+    IReadOnlyDictionary<ReasonCode, string> ReasonIds,
+    IModFailureSink Failures);
 
 /// <summary>
 /// The mods of one game (ADR-0021 D2): initialises them and announces to them in phase 4, announcement by

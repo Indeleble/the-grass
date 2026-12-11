@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más /soak-test.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Tests.Mods.Mod"` → 6 con error y 37 en verde: la excepción del mod sale del paso (`InvalidOperationException : The test mod fails on this step.`) y `Initialize` lanza la excepción cruda en vez de `ModStartException`. CA-B024-1 nace en verde (caracteriza el proyecto nuevo).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

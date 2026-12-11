@@ -236,7 +236,9 @@ public class ModHostTests
     {
         var game = new FakeGame(0, Mod("a", setup => setup.Subscribe((Announcement)99, _ => { })));
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => game.Host.Initialize(0));
+        var failure = Assert.Throws<ModStartException>(() => game.Host.Initialize(0));
+
+        Assert.IsType<ArgumentOutOfRangeException>(failure.InnerException);
     }
 
     [Fact]
@@ -383,9 +385,9 @@ public class ModHostTests
         public void Run(in StepContext context) => body();
     }
 
-    private sealed class FakeOwner;
+    internal sealed class FakeOwner;
 
-    private readonly record struct Order(long Value) : ICommand<FakeOwner>;
+    internal readonly record struct Order(long Value) : ICommand<FakeOwner>;
 
     private sealed class OrderCodec : ICommandCodec<Order>
     {
@@ -395,7 +397,7 @@ public class ModHostTests
     }
 
     // Keeps a total that depends on the order of the commands, so that the hash sees it.
-    private sealed class FakeSystem : IHashableState, ICommandHandler<Order>
+    internal sealed class FakeSystem : IHashableState, ICommandHandler<Order>
     {
         public long Total { get; private set; }
 
@@ -412,7 +414,14 @@ public class ModHostTests
         }
     }
 
-    private sealed class FakeGame
+    internal sealed class FakeFailures : IModFailureSink
+    {
+        public List<(string Mod, long Day)> Received { get; } = [];
+
+        public void ModFailed(string modId, long day) => Received.Add((modId, day));
+    }
+
+    internal sealed class FakeGame
     {
         public const string Seed = "mod host";
 
@@ -443,13 +452,16 @@ public class ModHostTests
                     new KeyedRandom(WorldSeed.FromText(Seed)),
                     [GameRollPurposes.Founder],
                     time,
-                    new Dictionary<ReasonCode, string>()),
+                    new Dictionary<ReasonCode, string>(),
+                    Failures),
                 mods);
             Step = new SimulationStep(time, queue, [.. processes, Host]) { StepCount = completedSteps };
             World = new SimulationWorld(Step, codecs, [System]);
         }
 
         public ModHost Host { get; }
+
+        public FakeFailures Failures { get; } = new();
 
         public SimulationStep Step { get; }
 
