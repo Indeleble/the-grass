@@ -34,6 +34,7 @@ public sealed class GameStateMachine(GameStatePublisher? publisher = null) : ISa
 
         Status = next;
         Summary = null;
+        Publish();
         return true;
     }
 
@@ -48,6 +49,7 @@ public sealed class GameStateMachine(GameStatePublisher? publisher = null) : ISa
 
         Status = GameStatus.Finished;
         Summary = summary;
+        Publish();
         return true;
     }
 
@@ -75,10 +77,10 @@ public sealed class GameStateMachine(GameStatePublisher? publisher = null) : ISa
         Summary = summary;
     }
 
-    // Nothing is derived from the status.
-    public void RebuildDerived(ILoadContext context)
-    {
-    }
+    // What the view reads is derived from the status, and only a load that every system accepted gets here.
+    public void RebuildDerived(ILoadContext context) => Publish();
+
+    private void Publish() => _publisher?.Publish(Status, Summary);
 
     private static bool IsTransition(GameStatus from, GameStatus to) => from switch
     {
