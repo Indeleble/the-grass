@@ -1,4 +1,4 @@
-# version 0.4.0
+# version 0.5.0
 TheGrass.ModApi.Announcement field const TheGrass.ModApi.Announcement DayClosed = 1
 TheGrass.ModApi.Announcement field const TheGrass.ModApi.Announcement SeasonClosed = 2
 TheGrass.ModApi.Announcement field const TheGrass.ModApi.Announcement Step = 0
@@ -28,6 +28,11 @@ TheGrass.ModApi.IModRandom method abstract System.Boolean Chance(TheGrass.ModApi
 TheGrass.ModApi.IModRandom method abstract System.UInt64 Below(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 bound, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom method abstract System.UInt64 Bits(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom type interface
+TheGrass.ModApi.IModSaveHook method abstract System.Byte[] Save()
+TheGrass.ModApi.IModSaveHook method abstract System.Void Load(System.Int32 stateVersion, System.ReadOnlySpan`1[System.Byte] data)
+TheGrass.ModApi.IModSaveHook property System.Int32 StateVersion { abstract get; }
+TheGrass.ModApi.IModSaveHook type interface
+TheGrass.ModApi.IModSetup method abstract System.Void RegisterSaveHook(TheGrass.ModApi.IModSaveHook hook)
 TheGrass.ModApi.IModSetup method abstract System.Void Subscribe(TheGrass.ModApi.Announcement kind, System.Action`1[TheGrass.ModApi.AnnouncementInfo] handler)
 TheGrass.ModApi.IModSetup method abstract TheGrass.ModApi.ModRollPurpose RegisterRollPurpose(System.String name)
 TheGrass.ModApi.IModSetup property System.String ModId { abstract get; }

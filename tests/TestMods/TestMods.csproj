@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Mods compiled against ModApi alone, to prove that a code mod needs nothing else (ADR-0021). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TheGrass.TestMods</AssemblyName>
+    <RootNamespace>TheGrass.TestMods</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ModApi\ModApi.csproj" />
+  </ItemGroup>
+
+</Project>

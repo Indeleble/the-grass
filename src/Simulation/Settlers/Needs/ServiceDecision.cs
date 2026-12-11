@@ -116,6 +116,16 @@ public sealed class ServiceDecision : IHashableState, IDeathEvents
         }
     }
 
+    internal void Import(ICanonicalReader reader, SavedIdMap savedNeeds) => SettlerRows.Read(
+        reader, _activities, from =>
+        {
+            var kind = (ActivityKind)from.ReadInt32();
+            var destination = (DestinationKind)from.ReadInt32();
+            var need = from.ReadInt32();
+            need = destination == DestinationKind.Source ? savedNeeds[need] : need;
+            return new SettlerActivity(kind, new Destination(destination, need), from.ReadInt32());
+        });
+
     private static int StepsOfService(NeedDefinition need, int worldStepSeconds)
     {
         if (need.Kind != NeedKind.Level || need.Source.Kind is not (NeedSourceKind.Water or NeedSourceKind.ResourceTag))

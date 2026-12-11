@@ -129,6 +129,21 @@ internal sealed class ModSetup(ModContext context) : IModSetup
         return context.RegisterRollPurpose(name);
     }
 
+    /// <summary>The hook this mod registered, or null when it has no state.</summary>
+    public IModSaveHook? SaveHook { get; private set; }
+
+    public void RegisterSaveHook(IModSaveHook hook)
+    {
+        RequireInitialize();
+        ArgumentNullException.ThrowIfNull(hook);
+        if (SaveHook is not null)
+        {
+            throw new InvalidOperationException($"Mod '{ModId}' registered two save hooks.");
+        }
+
+        SaveHook = hook;
+    }
+
     private void RequireInitialize()
     {
         if (!_isOpen)

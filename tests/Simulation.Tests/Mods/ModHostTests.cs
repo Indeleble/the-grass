@@ -7,6 +7,7 @@ using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Time;
 using Xunit;
 
@@ -236,7 +237,9 @@ public class ModHostTests
     {
         var game = new FakeGame(0, Mod("a", setup => setup.Subscribe((Announcement)99, _ => { })));
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => game.Host.Initialize(0));
+        var failure = Assert.Throws<ModStartException>(() => game.Host.Initialize(0));
+
+        Assert.IsType<ArgumentOutOfRangeException>(failure.InnerException);
     }
 
     [Fact]
@@ -383,9 +386,9 @@ public class ModHostTests
         public void Run(in StepContext context) => body();
     }
 
-    private sealed class FakeOwner;
+    internal sealed class FakeOwner;
 
-    private readonly record struct Order(long Value) : ICommand<FakeOwner>;
+    internal readonly record struct Order(long Value) : ICommand<FakeOwner>;
 
     private sealed class OrderCodec : ICommandCodec<Order>
     {
@@ -395,13 +398,29 @@ public class ModHostTests
     }
 
     // Keeps a total that depends on the order of the commands, so that the hash sees it.
-    private sealed class FakeSystem : IHashableState, ICommandHandler<Order>
+    internal sealed class FakeSystem : ISavableState, ICommandHandler<Order>
     {
         public long Total { get; private set; }
 
         public string SystemId => "fake.system";
 
+        public int StateVersion => 1;
+
         public void WriteState(ICanonicalWriter writer) => writer.Write(Total);
+
+        public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => new Copy(Total);
+
+        public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context) =>
+            Total = reader.ReadInt64();
+
+        public void RebuildDerived(ILoadContext context)
+        {
+        }
+
+        private sealed class Copy(long total) : ISaveSnapshot
+        {
+            public void WriteState(ICanonicalWriter writer) => writer.Write(total);
+        }
 
         public CommandResult Validate(in Order command, in CommandContext context) => new(true, ReasonCode.None);
 
@@ -412,7 +431,14 @@ public class ModHostTests
         }
     }
 
-    private sealed class FakeGame
+    internal sealed class FakeFailures : IModFailureSink
+    {
+        public List<(string Mod, long Day)> Received { get; } = [];
+
+        public void ModFailed(string modId, long day) => Received.Add((modId, day));
+    }
+
+    internal sealed class FakeGame
     {
         public const string Seed = "mod host";
 
@@ -443,13 +469,22 @@ public class ModHostTests
                     new KeyedRandom(WorldSeed.FromText(Seed)),
                     [GameRollPurposes.Founder],
                     time,
-                    new Dictionary<ReasonCode, string>()),
+                    new Dictionary<ReasonCode, string>(),
+                    Failures),
                 mods);
             Step = new SimulationStep(time, queue, [.. processes, Host]) { StepCount = completedSteps };
             World = new SimulationWorld(Step, codecs, [System]);
+            _codecs = codecs;
         }
 
+        private readonly CommandCodecs _codecs;
+
+        /// <summary>The world with the sections of the mods; only once they are initialised.</summary>
+        public SimulationWorld WorldWithMods() => new(Step, _codecs, [System, .. Host.SaveSections]);
+
         public ModHost Host { get; }
+
+        public FakeFailures Failures { get; } = new();
 
         public SimulationStep Step { get; }
 

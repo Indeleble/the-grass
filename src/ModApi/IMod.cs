@@ -28,6 +28,30 @@ public interface IModSetup
 
     /// <summary>Registers <c>mod:&lt;id&gt;/&lt;name&gt;</c> as a purpose of this mod.</summary>
     ModRollPurpose RegisterRollPurpose(string name);
+
+    /// <summary>Declares that this mod has state, which then enters the hash and the save. Only one per mod.</summary>
+    void RegisterSaveHook(IModSaveHook hook);
+}
+
+/// <summary>
+/// The state of a mod, as opaque bytes in the section <c>mod:&lt;id&gt;</c> of the save (ADR-0021 D9). Commands sent
+/// during either call are dropped.
+/// </summary>
+public interface IModSaveHook
+{
+    /// <summary>The version of what <see cref="Save"/> writes now.</summary>
+    int StateVersion { get; }
+
+    /// <summary>
+    /// Pure and canonical: the same state gives the same bytes. Called at a step boundary, also to hash the state.
+    /// </summary>
+    byte[] Save();
+
+    /// <summary>
+    /// Called once every mod has been initialised. Migrate older versions and throw on a later one: the load is then
+    /// refused.
+    /// </summary>
+    void Load(int stateVersion, ReadOnlySpan<byte> data);
 }
 
 /// <summary>The services of one mod. Using one outside a call of the game throws.</summary>

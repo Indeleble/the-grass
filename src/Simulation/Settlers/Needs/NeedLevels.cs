@@ -32,6 +32,37 @@ public sealed class NeedLevels(NeedsDefinition needs) : INeedLevelSource, IHasha
 
     ReadOnlySpan<Ratio> INeedLevelSource.LevelsOf(SettlerId settler) => LevelsOf(settler);
 
+    // A need the data adds to a game that did not have it starts at the initial level.
+    internal void Import(ICanonicalReader reader, SavedIdMap savedNeeds)
+    {
+        var keys = TableImport.ReadChildKeys<SettlerId>(reader);
+        foreach (var (settler, saved) in keys)
+        {
+            _levels.Insert(settler, savedNeeds[saved], SavedNeedsRules.ReadRatio(reader));
+        }
+
+        foreach (var need in needs.Needs)
+        {
+            if (!savedNeeds.Covers(need.Id))
+            {
+                AddToLoaded(need.Id, keys);
+            }
+        }
+    }
+
+    private void AddToLoaded(int needId, (SettlerId Parent, int Order)[] keys)
+    {
+        var previous = default(SettlerId);
+        foreach (var (settler, _) in keys)
+        {
+            if (settler != previous)
+            {
+                _levels.Insert(settler, needId, needs.InitialLevel);
+                previous = settler;
+            }
+        }
+    }
+
     public void WriteState(ICanonicalWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);

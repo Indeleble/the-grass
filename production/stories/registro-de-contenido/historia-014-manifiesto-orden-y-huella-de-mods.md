@@ -1,13 +1,13 @@
 # Historia 014: Carpeta y manifiesto de mods, orden de carga y huella
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista — vertical slice (ADR-0021 D12: en el MVP no hay cargador)
+> **Estado**: Implementada — vertical slice (ADR-0021 D12: en el MVP no hay cargador)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
 > **Rama**: historia/registro-de-contenido-014-manifiesto-orden-y-huella-de-mods
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), reglas 14 a 20, F1 y F2
@@ -24,13 +24,13 @@
 - Límite: 500 ms por mod (a confirmar).
 
 ## Criterios de aceptación
-- [ ] CA-RC014-1: GIVEN una carpeta de mods y una lista ordenada pasadas por parámetro THEN se descubre cada `<id>/mod.jsonc`; un manifiesto inválido, sin `id`, `nombre`, `version` o `modapi_min`, o con `id` distinto del nombre de la carpeta, deja el mod Con error con archivo y clave; el tipo (datos, recursos, código) se deduce de lo que trae.
-- [ ] CA-RC014-2 (F1): GIVEN `modapi_min` y `modapi_max_excl` (por defecto `modapi_min.mayor + 1`) y la versión de `ModApi` del juego THEN el mod fuera de rango queda Incompatible.
-- [ ] CA-RC014-3 (F2): GIVEN una lista con un mod antes que su dependencia THEN se mueve justo detrás de la última de ellas; un ciclo de `requiere` deja sus mods Incompatibles y fuera de la lista; una dependencia ausente, desactivada o por debajo de `version_min` deja al mod Incompatible, y también a los que dependen de él.
-- [ ] CA-RC014-4 (huella): GIVEN los archivos que el juego carga de un mod THEN la huella es SHA-256 sobre `(ruta relativa, longitud, SHA-256 de los bytes)` en orden ordinal de ruta; cambiar un comentario la cambia y un archivo que no se carga, no.
-- [ ] CA-RC014-5: GIVEN el orden efectivo THEN las capas de datos entran en el `ContentLoader` en ese orden (gana el último).
-- [ ] Determinismo: el resultado depende solo de la lista, de los manifiestos y de los bytes.
-- [ ] Rendimiento: manifiesto y huella dentro de los 500 ms por mod (se mide y se anota).
+- [x] CA-RC014-1: GIVEN una carpeta de mods y una lista ordenada pasadas por parámetro THEN se descubre cada `<id>/mod.jsonc`; un manifiesto inválido, sin `id`, `nombre`, `version` o `modapi_min`, o con `id` distinto del nombre de la carpeta, deja el mod Con error con archivo y clave; el tipo (datos, recursos, código) se deduce de lo que trae.
+- [x] CA-RC014-2 (F1): GIVEN `modapi_min` y `modapi_max_excl` (por defecto `modapi_min.mayor + 1`) y la versión de `ModApi` del juego THEN el mod fuera de rango queda Incompatible.
+- [x] CA-RC014-3 (F2): GIVEN una lista con un mod antes que su dependencia THEN se mueve justo detrás de la última de ellas; un ciclo de `requiere` deja sus mods Incompatibles y fuera de la lista; una dependencia ausente, desactivada o por debajo de `version_min` deja al mod Incompatible, y también a los que dependen de él.
+- [x] CA-RC014-4 (huella): GIVEN los archivos que el juego carga de un mod THEN la huella es SHA-256 sobre `(ruta relativa, longitud, SHA-256 de los bytes)` en orden ordinal de ruta; cambiar un comentario la cambia y un archivo que no se carga, no.
+- [x] CA-RC014-5: GIVEN el orden efectivo THEN las capas de datos entran en el `ContentLoader` en ese orden (gana el último).
+- [x] Determinismo: el resultado depende solo de la lista, de los manifiestos y de los bytes.
+- [x] Rendimiento: manifiesto y huella dentro de los 500 ms por mod. Medido solo con mods de prueba mínimos: los 39 casos suman 641 ms, arranque del esquema incluido. Sin medir con un mod grande.
 
 ## Notas de implementación
 - [PREGUNTA] ¿Podrán los mods cambiar archivos de parámetros sueltos? Hoy no pueden (historia 023); el usuario lo deja para más adelante (2026-12-05).
@@ -55,8 +55,8 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ModDiscoveryTests"` → 37 con error, todos `System.NotImplementedException`.
+**Verde final** (lo rellena /dev-story): mismo filtro → 39 de 39; `dotnet build TheGrass.sln` sin avisos; `dotnet format --verify-no-changes` limpio.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-009-validacion-de-capas.md; historia-011-cargador-de-contenido.md; historia-021-capas-de-mods-en-el-cargador.md; production/stories/numeros-exactos/historia-011-tipos-numericos-en-modapi.md (`ModApiInfo.Version`)
@@ -68,3 +68,15 @@ N/A — implementar contra los criterios de aceptación
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión (autorrevisión, /revisar-codigo, 2026-12-11)
+**Veredicto**: APROBADO CON SUGERENCIAS.
+- Arquitectura y determinismo: el cargador está en `Content`, sin Godot; el orden sale de la lista y de los manifiestos, y las rutas de la huella se ordenan de forma ordinal.
+- Excepción de tamaño: `ModManifest` tiene 6 parámetros posicionales; es un registro de datos.
+- Sugerencia (deuda): un archivo de un mod que no se puede leer (bloqueado, sin permiso) lanza `IOException` en vez de dejar el mod Con error. Disparador: historia 015 (cargador en el juego).
+- Archivos: 6 sin contar tests (los 5 de la historia y `src/Content/Content.csproj`, que embebe el esquema).
+
+### Decisiones aplicadas
+- [PREGUNTA: aplicada la recomendada] `mod.jsonc` lleva `$schema` y `schema_version` obligatorios, como `data/`.
+- [PREGUNTA: aplicada la recomendada] El id `base` se rechaza.
+- [PREGUNTA: aplicada la recomendada] Las dependencias privadas del ensamblado son todos los `.dll` de la carpeta del mod; entran en la huella.

@@ -55,6 +55,8 @@ public sealed class ExhaustedRest(NeedsDefinition needs) : IHashableState, IDeat
         TableExport.WriteRows(writer, _resting);
     }
 
+    internal void Import(ICanonicalReader reader) => SettlerRows.Read(reader, _resting, static _ => default);
+
     private bool Update(SettlerId settler, Ratio level)
     {
         var resting = IsResting(settler);
