@@ -21,13 +21,6 @@ internal interface IReliefNoise
 /// </summary>
 internal sealed class GradientNoise : IReliefNoise
 {
-    // The shape of the noise measured in spike SP-1b. It is not in data/ yet (ADR-0009 D14 puts it there).
-    // [PREGUNTA: aplicada la recomendada — constantes hasta que se pueda tocar data/ y su enlace]
-    private const double CoarsestSpacingM = 512;
-    private const int Octaves = 5;
-    private const double FineSpacingM = 8;
-    private const double CoarseSpread = 1.5;
-
     private const double CellM = GridResolve.CellSizeMm / 1000.0;
 
     // Brings the dot product of a unit gradient and an offset in the unit square to about [-1, 1].
@@ -41,22 +34,23 @@ internal sealed class GradientNoise : IReliefNoise
         (-1, 0), (-Diagonal, -Diagonal), (0, -1), (Diagonal, -Diagonal),
     ];
 
-    private readonly Lattice[] _coarse = new Lattice[Octaves];
+    private readonly Lattice[] _coarse;
     private readonly Lattice _fine;
     private readonly double _coarseScale;
 
-    public GradientNoise(Rolls rolls, int mapSizeM)
+    public GradientNoise(Rolls rolls, int mapSizeM, TechnicalShapeParameters shape)
     {
-        var (spacing, amplitude, total) = (CoarsestSpacingM, 1.0, 0.0);
-        for (var octave = 0; octave < Octaves; octave++)
+        _coarse = new Lattice[shape.NoiseOctaves];
+        var (spacing, amplitude, total) = (shape.NoiseCoarsestSpacingM, 1.0, 0.0);
+        for (var octave = 0; octave < _coarse.Length; octave++)
         {
             _coarse[octave] = new Lattice(rolls, (ulong)octave, spacing, mapSizeM);
             total += amplitude;
             (spacing, amplitude) = (spacing / 2, amplitude / 2);
         }
 
-        _fine = new Lattice(rolls, Octaves, FineSpacingM, mapSizeM);
-        _coarseScale = CoarseSpread / total;
+        _fine = new Lattice(rolls, (ulong)_coarse.Length, shape.NoiseFineSpacingM, mapSizeM);
+        _coarseScale = shape.NoiseCoarseSpread / total;
     }
 
     public NoiseSample Sample(int cellX, int cellY)

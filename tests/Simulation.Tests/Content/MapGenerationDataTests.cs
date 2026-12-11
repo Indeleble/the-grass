@@ -103,6 +103,15 @@ public sealed class MapGenerationDataTests : IDisposable
         new("tec_pond_centre_axis_distance_m", "6", "0", null, RealStep),
         new("tec_target_scarp_slope_deg", "14", null, null, RealStep),
         new("tec_noise_mask_ramp_m", "15", null, null, RealStep),
+        new("tec_meander_apex_clearance_m", "200", "0", null, RealStep),
+        new("tec_noise_coarsest_spacing_m", "512", "2", null, RealStep),
+        new("tec_noise_octaves", "5", "1", "8", "1"),
+        new("tec_noise_fine_spacing_m", "8", "2", null, RealStep),
+        new("tec_noise_coarse_spread", "1.5", null, null, RealStep),
+        new("tec_noise_floodplain_height_m", "0.25", "0", null, RealStep),
+        new("tec_noise_hillside_foot_height_m", "3", "0", null, RealStep),
+        new("tec_noise_plateau_height_m", "15", "0", null, RealStep),
+        new("tec_noise_fine_height_m", "0.08", "0", null, RealStep),
     ];
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-map-");
@@ -349,6 +358,15 @@ public sealed class MapGenerationDataTests : IDisposable
         PondCentreAxisDistanceM = 6,
         TargetScarpSlopeDeg = 14,
         NoiseMaskRampM = 15,
+        MeanderApexClearanceM = 200,
+        NoiseCoarsestSpacingM = 512,
+        NoiseOctaves = 5,
+        NoiseFineSpacingM = 8,
+        NoiseCoarseSpread = 1.5,
+        NoiseFloodplainHeightM = 0.25,
+        NoiseHillsideFootHeightM = 3,
+        NoisePlateauHeightM = 15,
+        NoiseFineHeightM = 0.08,
     };
 
     private static Volume CubicMetres(long cubicMetres) => new(cubicMetres * 1_000_000);

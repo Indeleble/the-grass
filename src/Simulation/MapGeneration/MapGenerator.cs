@@ -21,7 +21,9 @@ public sealed class MapGenerator : IMapGenerator
         var rolls = new MapGenRollPurposes(purposes);
         var relief = new ReliefStep(
             draft => new GradientNoise(
-                new Rolls(new KeyedRandom(draft.Seed), rolls.ForNoise), draft.Request.Data.River.MapSizeM),
+                new Rolls(new KeyedRandom(draft.Seed), rolls.ForNoise),
+                draft.Request.Data.River.MapSizeM,
+                draft.Request.Data.TechnicalShape),
             Environment.ProcessorCount);
         return new([new SkeletonStep(rolls, bankFlatWidthM), relief]);
     }

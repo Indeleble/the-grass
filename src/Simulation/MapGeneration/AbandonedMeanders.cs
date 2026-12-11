@@ -25,9 +25,6 @@ internal sealed class AbandonedMeanders
     // Spacing of the polyline of an arc: the side of a cell. Technical, not a design value.
     private const double SampleM = 2;
 
-    // How far, in arcs of the pond, the meanders stay from the vertex of the start curve, on both banks.
-    private const double ApexClearM = 200;
-
     private readonly double _halfWidth;
     private readonly double _floorOverValley;
 
@@ -72,8 +69,9 @@ internal sealed class AbandonedMeanders
         var landforms = data.Landforms;
         var radius = landforms.MeanderRadiusM;
         var reach = radius + landforms.MeanderWidthM;
+        var clear = data.TechnicalShape.MeanderApexClearanceM;
         var free = FreeStretches.Of(reach, axis.Line.Length - reach)
-            .Without(axis.ApexAbscissa - ApexClearM, axis.ApexAbscissa + ApexClearM);
+            .Without(axis.ApexAbscissa - clear, axis.ApexAbscissa + clear);
 
         var arcs = new AbandonedMeander[landforms.AbandonedMeanders];
         for (var i = 0; i < arcs.Length; i++)

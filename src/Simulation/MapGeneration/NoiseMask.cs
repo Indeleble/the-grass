@@ -9,12 +9,7 @@ namespace TheGrass.Simulation.MapGeneration;
 /// </summary>
 internal sealed class NoiseMask(MapSkeleton skeleton, MapGenerationData data, IReliefNoise noise)
 {
-    // Heights of the noise on each ground, as measured in spike SP-1b; same pending as in GradientNoise.
-    private const double FloodplainM = 0.25;
-    private const double HillsideFootM = 3;
-    private const double PlateauM = 15;
-    private const double FineM = 0.08;
-
+    private readonly TechnicalShapeParameters _shape = data.TechnicalShape;
     private readonly double _ramp = data.TechnicalShape.NoiseMaskRampM;
     private readonly double _hillsideWidth = data.Valley.MinHillsideWidthM;
     private readonly double _meanderRadius = data.Landforms.MeanderRadiusM;
@@ -43,13 +38,14 @@ internal sealed class NoiseMask(MapSkeleton skeleton, MapGenerationData data, IR
         var sample = noise.Sample(cellX, cellY);
         if (surface.Form == ValleyForm.Floodplain)
         {
-            return weight * FloodplainM * sample.Coarse;
+            return weight * _shape.NoiseFloodplainHeightM * sample.Coarse;
         }
 
         // The hillside grows from its foot into the plateau.
         var up = surface.Form == ValleyForm.Plateau ? 1 : Ease(surface.Clearance / _hillsideWidth);
-        var coarse = HillsideFootM + ((PlateauM - HillsideFootM) * up);
-        return weight * ((coarse * sample.Coarse) + (FineM * sample.Fine));
+        var foot = _shape.NoiseHillsideFootHeightM;
+        var coarse = foot + ((_shape.NoisePlateauHeightM - foot) * up);
+        return weight * ((coarse * sample.Coarse) + (_shape.NoiseFineHeightM * sample.Fine));
     }
 
     // How far the cell is from the nearest meander or wadi; as much as the ramp when none is near.

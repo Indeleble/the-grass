@@ -131,6 +131,15 @@ public static class MapGenerationBinding
         PondCentreAxisDistanceM = values.Real("tec_pond_centre_axis_distance_m"),
         TargetScarpSlopeDeg = values.Real("tec_target_scarp_slope_deg"),
         NoiseMaskRampM = values.Real("tec_noise_mask_ramp_m"),
+        MeanderApexClearanceM = values.Real("tec_meander_apex_clearance_m"),
+        NoiseCoarsestSpacingM = values.Real("tec_noise_coarsest_spacing_m"),
+        NoiseOctaves = values.Whole("tec_noise_octaves"),
+        NoiseFineSpacingM = values.Real("tec_noise_fine_spacing_m"),
+        NoiseCoarseSpread = values.Real("tec_noise_coarse_spread"),
+        NoiseFloodplainHeightM = values.Real("tec_noise_floodplain_height_m"),
+        NoiseHillsideFootHeightM = values.Real("tec_noise_hillside_foot_height_m"),
+        NoisePlateauHeightM = values.Real("tec_noise_plateau_height_m"),
+        NoiseFineHeightM = values.Real("tec_noise_fine_height_m"),
     };
 
     // One object of the file, already valid for its schema: only a number too fine for its unit is left to find.
