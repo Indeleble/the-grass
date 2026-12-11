@@ -51,6 +51,26 @@ public class ConservationRandomTests
             Assert.Single(game.Audit!.Check(game.Sites)));
     }
 
+    // CA-12, CA-REC010-2
+    [Fact]
+    public void Check_MoreSetAsideThanThereIs_IsNamedForTheStorageAndForTheTotals()
+    {
+        var game = new Game(audited: true);
+        var lot = game.StoneLot(1);
+        var storage = game.Sites.Ids[0];
+        game.Sites.Deposit(storage, lot);
+        game.Audit!.Entered(lot.Variant, 1);
+
+        game.Sites.Reset(storage, Hold.None(lot.Variant).WithReserved(5));
+
+        Assert.Equal(
+            [
+                new ConservationViolation(ConservationViolationKind.OverSetAside, "stone", lot.Variant),
+                new ConservationViolation(ConservationViolationKind.StockRange, "stone", lot.Variant),
+            ],
+            game.Audit.Check(game.Sites));
+    }
+
     // CA-REC010-3
     [Fact]
     public void Run_WithoutTheInstrumentation_GivesTheSameState()
@@ -81,7 +101,7 @@ public class ConservationRandomTests
         public Game(bool audited)
         {
             _state = new ResourceState(_catalogue);
-            Audit = audited ? new ConservationAudit() : null;
+            Audit = audited ? new ConservationAudit(_catalogue) : null;
             Sites.Audit = Audit;
             var types = new CommandTypeRegistry();
             ResourceCommands.Register(types);

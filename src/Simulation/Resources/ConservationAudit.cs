@@ -20,8 +20,11 @@ public readonly record struct ConservationViolation(
     ConservationViolationKind Kind, string Resource, LotVariant Variant);
 
 /// <summary>Checks F4 and the ranges of F3 by resource and variant, at the end of a phase.</summary>
-public sealed class ConservationAudit : IResourceAudit
+public sealed class ConservationAudit(TheGrass.Simulation.Content.IContentTable<ResourceDefinition> resources)
+    : IResourceAudit
 {
+    public string NameOf(int resource) => resources.TextIdOf(resource);
+
     public void Entered(LotVariant variant, long quantity) => throw new NotImplementedException();
 
     public void Left(LotVariant variant, long quantity) => throw new NotImplementedException();
