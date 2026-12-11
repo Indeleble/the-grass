@@ -25,7 +25,8 @@ public class CalendarInterpolationTests
 
         var publication = game.Publication(5);
 
-        Assert.Equal(calendar.DateAt(5), publication.Date);
+        var date = calendar.DateAt(5);
+        Assert.Equal(new PublishedDate(date.Year, (int)date.Season, date.Day, date.SecondOfDay), publication.Date);
     }
 
     [Theory]
@@ -95,8 +96,8 @@ public class CalendarInterpolationTests
         var before = StepInterpolation.Calendar(previous, current, 0.5);
         var midnight = StepInterpolation.Calendar(previous, current, 1);
 
-        Assert.Equal(new CalendarPhase(1, Season.Winter, 1, SecondsPerDay - 30), before);
-        Assert.Equal(new CalendarPhase(2, Season.Spring, 1, 0), midnight);
+        Assert.Equal(new CalendarPhase(1, (int)Season.Winter, 1, SecondsPerDay - 30), before);
+        Assert.Equal(new CalendarPhase(2, (int)Season.Spring, 1, 0), midnight);
     }
 
     [Fact]
@@ -152,7 +153,7 @@ public class CalendarInterpolationTests
     [Fact]
     public void ThePhaseGivesTheFractionOfTheDayAndOfTheSeason()
     {
-        var noonOfTheSecondDay = new CalendarPhase(1, Season.Summer, 2, SecondsPerDay / 2);
+        var noonOfTheSecondDay = new CalendarPhase(1, (int)Season.Summer, 2, SecondsPerDay / 2);
 
         Assert.Equal(0.5, noonOfTheSecondDay.DayFraction);
         Assert.Equal(0.375, noonOfTheSecondDay.SeasonPhase(daysPerSeason: 4));
@@ -178,11 +179,11 @@ public class CalendarInterpolationTests
     private static Calendar CalendarFrom(int startSecondOfDay) => new(StepSeconds, DaysPerSeason, startSecondOfDay);
 
     private static CalendarPhase PhaseOf(WorldDate date) =>
-        new(date.Year, date.Season, date.Day, date.SecondOfDay);
+        new(date.Year, (int)date.Season, date.Day, date.SecondOfDay);
 
     // World seconds since the first midnight.
     private static double Seconds(CalendarPhase phase) =>
-        ((((((phase.Year - 1) * 4) + (int)phase.Season) * DaysPerSeason) + phase.Day - 1) * (double)SecondsPerDay)
+        ((((((phase.Year - 1) * 4) + phase.SeasonIndex) * DaysPerSeason) + phase.Day - 1) * (double)SecondsPerDay)
         + phase.SecondOfDay;
 
     internal sealed class Game(Calendar calendar)

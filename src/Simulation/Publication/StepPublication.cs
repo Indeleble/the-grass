@@ -30,7 +30,7 @@ public sealed class StepPublication
     private bool _released;
     private long _step;
     private long _firstStep;
-    private WorldDate _date;
+    private PublishedDate _date;
 
     internal StepPublication()
     {
@@ -43,7 +43,7 @@ public sealed class StepPublication
     public long FirstStep => Readable(_firstStep);
 
     /// <summary>World date and time at the end of <see cref="Step"/>.</summary>
-    public WorldDate Date => Readable(_date);
+    public PublishedDate Date => Readable(_date);
 
     /// <summary>
     /// State rows of one type at <see cref="Step"/>, in the order they were written; empty if nobody wrote any.
@@ -87,7 +87,7 @@ public sealed class StepPublication
         _colonists.Clear();
         _pathVertices.Clear();
         _step = step;
-        _date = date;
+        _date = new PublishedDate(date.Year, (int)date.Season, date.Day, date.SecondOfDay);
         _sealed = false;
     }
 

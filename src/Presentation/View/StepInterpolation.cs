@@ -1,6 +1,5 @@
 using System;
 using TheGrass.Simulation.Publication;
-using TheGrass.Simulation.Time;
 
 namespace TheGrass.Presentation.View;
 
@@ -55,8 +54,8 @@ public static class StepInterpolation
             : PhaseOf(end, second - CalendarPhase.SecondsPerDay);
     }
 
-    private static CalendarPhase PhaseOf(WorldDate date, double secondOfDay) =>
-        new(date.Year, date.Season, date.Day, secondOfDay);
+    private static CalendarPhase PhaseOf(PublishedDate date, double secondOfDay) =>
+        new(date.Year, date.SeasonIndex, date.Day, secondOfDay);
 
     private static double Held(double fraction) =>
         double.IsNaN(fraction)
