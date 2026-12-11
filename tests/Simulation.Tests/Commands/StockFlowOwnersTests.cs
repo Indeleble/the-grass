@@ -245,6 +245,47 @@ public class StockFlowOwnersTests
         Assert.Throws<InvalidOperationException>(() => owners.Declare(Felled(), Wood, Vegetation));
     }
 
+    // The number of a type is its place in the ordinal order of the text ids (comandos 019).
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void KeyOf_AfterClosing_FollowsTheOrdinalOrderOfTheTextIdsAndNotTheDeclarations(bool felledFirst)
+    {
+        var owners = Owners(Resources(Wood));
+        foreach (var flow in felledFirst ? new[] { Felled(), Consumed() } : [Consumed(), Felled()])
+        {
+            owners.DeclareForEveryResource(flow, Vegetation);
+        }
+
+        owners.Close();
+
+        Assert.Equal(new StockFlowKey(1), owners.KeyOf(Consumed()));
+        Assert.Equal(new StockFlowKey(2), owners.KeyOf(Felled()));
+        Assert.Equal(Felled().TextId, owners.FlowOf(new StockFlowKey(2)).TextId);
+    }
+
+    [Fact]
+    public void KeyOf_NoType_IsTheDefaultAndNamesNoFlow()
+    {
+        var owners = Owners(Resources(Wood));
+        owners.Close();
+
+        Assert.Equal(default, owners.KeyOf(default));
+        Assert.Equal(default, owners.FlowOf(default));
+        Assert.Equal(default, owners.FlowOf(new StockFlowKey(7)));
+    }
+
+    [Fact]
+    public void KeyOf_BeforeClosingOrOfAnUndeclaredType_Fails()
+    {
+        var owners = Owners(Resources(Wood));
+        owners.DeclareForEveryResource(Felled(), Vegetation);
+
+        Assert.Throws<InvalidOperationException>(() => owners.KeyOf(Felled()));
+        owners.Close();
+        Assert.Throws<KeyNotFoundException>(() => owners.KeyOf(Consumed()));
+    }
+
     private static StockFlowId Felled() => new("vegetation.felled");
 
     private static StockFlowId Consumed() => new("processes.consumed");

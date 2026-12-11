@@ -1,11 +1,11 @@
 # Historia 017: La causa de muerte viaja como entero en `lifecycle.die`
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**:
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-11
 
@@ -51,8 +51,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation_Commands_BreakNoRule"`: Con error 1, `Actual: "DieCommand.CauseId: reference"` (la entrada ya no está en `KnownViolations`).
+**Verde final** (lo rellena /dev-story): mismo `dotnet test` con `--filter "FullyQualifiedName~Settlers|FullyQualifiedName~CommandRules"`: 794 correctas, 0 errores; build sin warnings.
+
+Criterios: CA-C017-1 `Simulation_Commands_BreakNoRuleBeyondTheKnownOnes` · CA-C017-2 `CheckShape_WithACodeThatIsNotKnown_Rejects`, `Emit_WithACauseThatIsNotKnown_Throws` · CA-C017-3 `Die_WithACauseOfTheBaseGame_StoresItsStableCode` y `DeprivationDeathTests`. Los tres cumplidos. Soak: aplazado (no hay línea base).
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DieCommand, DieHandler, LifecycleDailyProcess, DeprivationDeath
+1. `DeathCauses.IsKnown` repite el rango 1-4 de `CodeOf`/`IdOf` — Consecuencia: una quinta causa habría que añadirla en tres sitios — Propuesta: deuda (disparador: causas definidas en datos o de mods).
 
 ## Dependencias
 - Depende de: historia 006

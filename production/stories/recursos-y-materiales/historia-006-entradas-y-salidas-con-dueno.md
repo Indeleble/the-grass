@@ -84,3 +84,6 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los de ar
 ## Intento de cierre (2026-12-11): BLOCKED
 - Contradice ADR-0003 (un comando no lleva texto ni referencias): `resources.enter` lleva `Flow.TextId` y `Lot`, y `resources.leave` lleva `Flow.TextId` y `Variant`. Están fijados como excepciones en `CommandRulesTests.KnownViolations` (`2ade3276`). Contradecir un ADR bloquea (`/story-done`, fase 4) y aceptarlo es del usuario, igual que en comandos 006. Salidas: aceptar las excepciones y cerrar con deuda (TD-408), o cambiar los comandos en una historia propia.
 - Lo demás está en regla: CA-11, 11d, 06b, 05, 11b y determinismo con test; test `ff47010f` antes que feat `88a06a40`; build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-409; los códecs ya estaban en TD-378); soak aplazado.
+
+## Bloqueo resuelto (2026-12-11)
+- La historia comandos 019 (con la 018) quita el texto y las referencias de `resources.enter` y `resources.leave`: ya no contradicen ADR-0003 y `CommandRulesTests.KnownViolations` está vacía. El estado no se cambia: falta repetir `/story-done`.

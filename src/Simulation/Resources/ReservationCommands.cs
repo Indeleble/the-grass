@@ -98,9 +98,10 @@ public static class ReservationCommands
     internal static CommandDeclaration Declare(string textId) =>
         new(textId, Version: 1, ApplyStage.General, [CommandOrigin.System, CommandOrigin.Mod]);
 
-    internal static string? CheckAmount(LotVariant? variant, long quantity, CommitGroupId group)
+    internal static string? CheckAmount(LotVariant variant, long quantity, CommitGroupId group)
     {
-        if (variant is null)
+        // The default value names no resource: its vectors are not set.
+        if (variant.Discrete.IsDefault)
         {
             return "it names no variant";
         }
@@ -146,10 +147,11 @@ public static class ReservationCommands
     {
         public CommandResult Validate(in CancelReservationCommand command, in CommandContext context)
         {
-            var isStorage = sites.IsStorage(command.Site);
+            // A load carries what was set aside, so it may be given back on the way (rule 8).
+            var keeps = sites.KeepsSetAside(command.Site);
             return Accept(
-                isStorage,
-                isStorage && sites.CanUnreserve(command.Site, command.Variant, command.Quantity, command.Group));
+                keeps,
+                keeps && sites.CanUnreserve(command.Site, command.Variant, command.Quantity, command.Group));
         }
 
         public long Apply(in CancelReservationCommand command, in CommandContext context)
@@ -163,10 +165,10 @@ public static class ReservationCommands
     {
         public CommandResult Validate(in ReleaseCommitmentCommand command, in CommandContext context)
         {
-            var isStorage = sites.IsStorage(command.Site);
+            var keeps = sites.KeepsSetAside(command.Site);
             return Accept(
-                isStorage,
-                isStorage && sites.CommittedAt(command.Site, command.Variant, command.Group) >= command.Quantity);
+                keeps,
+                keeps && sites.CommittedAt(command.Site, command.Variant, command.Group) >= command.Quantity);
         }
 
         public long Apply(in ReleaseCommitmentCommand command, in CommandContext context)

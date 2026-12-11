@@ -31,7 +31,7 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         {
             if (need.LethalExhaustedHours is { } hours)
             {
-                lethal.Add(new LethalNeed(need.Id, CauseOf(need), FirstStepPast(hours, stepHours)));
+                lethal.Add(new LethalNeed(need.Id, DeathCauses.CodeOf(CauseOf(need)), FirstStepPast(hours, stepHours)));
             }
         }
 
@@ -54,7 +54,7 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         }
 
         var steps = StepsOf(settler);
-        string? cause = null;
+        int? cause = null;
         for (var row = 0; row < _lethal.Length; row++)
         {
             var need = _lethal[row];
@@ -63,13 +63,13 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
             // Two needs due at once send one death, for the one declared first.
             if (steps[row] == need.DeathStep)
             {
-                cause ??= need.CauseId;
+                cause ??= need.CauseCode;
             }
         }
 
-        if (cause is not null)
+        if (cause is { } code)
         {
-            commands.Emit(new DieCommand(settler, cause));
+            commands.Emit(new DieCommand(settler, code));
         }
     }
 
@@ -136,5 +136,5 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         return _exhaustedSteps.RowsOf(settler);
     }
 
-    private readonly record struct LethalNeed(int NeedId, string CauseId, long DeathStep);
+    private readonly record struct LethalNeed(int NeedId, int CauseCode, long DeathStep);
 }

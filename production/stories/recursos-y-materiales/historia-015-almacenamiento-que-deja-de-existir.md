@@ -1,11 +1,11 @@
 # Historia 015: Almacenamiento que deja de existir
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/recursos-y-materiales-015-almacenamiento-que-deja-de-existir
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -45,8 +45,18 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Recursos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-11, 10 de 11 con error: `resources.remove_storage` se registra pero el manejador rechaza todo y la forma solo mira que haya celdas.
+**Verde final** (lo rellena /dev-story): 2026-12-11, `dotnet test --filter Resources|CommandRules`: 248 correctas, 0 con error. SimCli y `/soak-test` aplazados: no hay línea base.
+
+**Criterios**: CA-22b `Remove_AStorageWithReservedAndCommitted_LeavesPilesWithNothingSetAside` (con F4 comprobada); CA-REC015-2 `Remove_AnEmptyStorage_LeavesNoPile` y `Remove_ASiteThatDoesNotExist_IsRejected`; determinismo `Remove_WithTheCellsInAnotherOrder_SharesTheSameWay` (`Apportion.Split` por índice de celda).
+
+**Decisiones**:
+- Comando `resources.remove_storage(almacenamiento, celdas)`; celdas repetidas o ninguna celda se rechazan por forma. Un sitio que no es almacenamiento se rechaza (`WrongKindOfSite`).
+- No se comprueba quién lo emite ni si las celdas están libres: lo decide quien destruye (especificación, «Casos límite»; regla 9). [PREGUNTA: aplicada la recomendada]
+- Se retiró de los tests el caso de celda negativa: `CellIndex` no permite construirla.
+
+## Revisión de código
+2026-12-11, autorrevisión (sin sesión aparte): **aprobada**. Operación entera en un comando, validada antes de cambiar nada; orden estable por celda y variante; sin números de diseño. Además de los archivos de la historia, `ResourceSites.Retire`.
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-009-traspasos-indivisibles.md; production/stories/numeros-exactos/historia-004-reparto-entero.md

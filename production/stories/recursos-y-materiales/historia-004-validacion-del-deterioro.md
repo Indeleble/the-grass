@@ -1,11 +1,11 @@
 # Historia 004: Validación del deterioro en el catálogo
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/recursos-y-materiales-004-validacion-del-deterioro
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -45,8 +45,19 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test de validación escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-11, 9 de 14 con error: el esquema rechaza `decay` como propiedad desconocida, así que fallan la aceptación y todos los casos que miran la clave del error (los otros 5 pasan todavía por ese mismo motivo).
+**Verde final** (lo rellena /dev-story): 2026-12-11, `dotnet test --filter Resources|CommandRules|Content`: 1719 correctas, 0 con error.
+
+**Criterios**: CA-24 y CA-REC004-2 en `DecayValidationTests` (14 casos); orden estable: el ciclo se cuenta una vez desde su primer ID ordinal; coste lineal (cada cadena se recorre una vez).
+
+**Decisiones**:
+- El esquema real es `data/resources/resources.schema.json`. Campos nuevos, opcionales: `decay.shelf_life_days`, `decay.into`, `decay.into_attributes[{id, value}]`. `schema_version` sigue en 1: un archivo anterior sigue siendo válido, no hay migración. Ningún valor de balance cambia.
+- `shelf_life_days` va como tasa (`x-flow: true`), en días naturales, como dice la regla 11; la regla 2 habla de días de juego. [PREGUNTA: aplicada la recomendada]
+- `DecayValidator` se llama desde `ResourceCrossValidator` (4 archivos sin contar tests), así no hay que registrarlo aparte.
+- El deterioro se valida pero no pasa a `ResourceDefinition` ni al hash del contenido: aplicarlo está fuera del MVP.
+
+## Revisión de código
+2026-12-11, autorrevisión (sin sesión aparte): **aprobada**. Solo `Content` y datos; errores en inglés con archivo y clave; recorridos en orden ordinal o de catálogo.
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-002-esquema-y-validacion-del-catalogo.md

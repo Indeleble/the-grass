@@ -1,11 +1,11 @@
 # Historia 019: Las entradas y salidas de recursos sin texto ni clases
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**:
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-11
 
@@ -54,8 +54,19 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation_Commands_BreakNoRule|FullyQualifiedName~StockFlowOwnersTests"`: Con error 5, Superado 29: `Simulation_Commands_BreakNoRuleBeyondTheKnownOnes` (lista vacía) y los cuatro `KeyOf_…` (`NotImplementedException`).
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Resources|FullyQualifiedName~CommandRules|FullyQualifiedName~StockFlow"`: 235 correctas, 0 errores; build sin warnings. Segundo ciclo (lote imposible): rojo `Apply_EntryOfALotThatCannotBe_IsRejected` 4 de 4, verde después.
+
+Criterios: CA-C019-1 `Simulation_Commands_BreakNoRuleBeyondTheKnownOnes` · CA-C019-2 `KeyOf_…` · CA-C019-3 `Apply_EntryOfALotWithContinuousAttributes_KeepsItsAmountAndSums` · CA-C019-4 `EntryAndExitTests` y `StockFlowOwnersTests` · CA-006 anotado en la historia 006. Soak aplazado. Archivos reales: los cinco de la lista más `ResourceState.cs` (6).
+
+**Desviaciones y decisiones:**
+- `[PREGUNTA: aplicada la recomendada]` Razón de rechazo nueva `ResourceFlowRejections.MalformedLot` (12): como el comando ya no lleva un `Lot`, puede describir uno imposible. Las razones anteriores no cambian.
+- `ResourceCommands.Handle` recibe `ResourceState` en lugar de `ResourceSites` (el manejador necesita el catálogo); `ResourceCommands.Entry` construye el comando desde un `Lot`.
+- Quien monte la partida tiene que llamar a `StockFlowOwners.Close()` antes de pedir `KeyOf`.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StockFlowId, StockFlowOwners, ResourceOwnership, ResourceCommands, Lot, ResourceState
+1. El manejador de entrada construye el lote dos veces (validar y aplicar), con asignaciones — Consecuencia: coste por entrada cuando haya producción continua — Propuesta: deuda (disparador: primera medición de rendimiento con producción por paso).
 
 ## Dependencias
 - Depende de: historia 018

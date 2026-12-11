@@ -74,7 +74,7 @@ public class StockTests
     [InlineData(SiteKind.Pile)]
     public void Total_OfWhatIsNotInStorage_IsZero(SiteKind kind)
     {
-        var site = Sites.Create(kind);
+        var site = Sites.CreateOfKind(kind);
 
         Sites.Deposit(site, Lot.Create(_catalogue, "wood", CubicMetres("4")));
 
@@ -125,7 +125,7 @@ public class StockTests
     [InlineData(SiteKind.Pile)]
     public void TryReserve_OutsideAStorage_IsRefused(SiteKind kind)
     {
-        var site = Sites.Create(kind);
+        var site = Sites.CreateOfKind(kind);
         Sites.Deposit(site, Stone(5));
 
         Assert.False(Sites.TryReserve(site, Stone(1).Variant, 1));

@@ -316,7 +316,7 @@ public class DailyDeathRollTests
 
         public void Die(SettlerId settler, long step)
         {
-            _sink.Emit(new DieCommand(settler, DeathCauses.NaturalCauses));
+            _sink.Emit(new DieCommand(settler, DeathCauses.CodeOf(DeathCauses.NaturalCauses)));
             ApplyPhaseOne(step);
         }
 

@@ -50,7 +50,7 @@ public class LotMixingTests
     [InlineData(SiteKind.Pile)]
     public void Deposit_SameVariantInAStorageOrAPile_JoinsTheLot(SiteKind kind)
     {
-        var site = _sites.Create(kind);
+        var site = _sites.CreateOfKind(kind);
         _sites.Deposit(site, Silt("with", CubicMetres("3"), 4_000, 6_000));
 
         _sites.Deposit(site, Silt("with", CubicMetres("2"), 4_000, 6_000));
@@ -162,7 +162,7 @@ public class LotMixingTests
     [Fact]
     public void TryWithdraw_TheWholeOfAPile_RemovesThePile()
     {
-        var pile = _sites.Create(SiteKind.Pile);
+        var pile = _sites.CreateOfKind(SiteKind.Pile);
         _sites.Deposit(pile, Stone(2));
 
         Assert.True(_sites.TryWithdraw(pile, Stone(1).Variant, 2, out _));

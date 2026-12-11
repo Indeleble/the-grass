@@ -1,11 +1,11 @@
 # Historia 009: Traspasos indivisibles entre almacenamiento, tránsito y obra
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
-> **Rama**: historia/recursos-y-materiales-009-traspasos-indivisibles
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -50,8 +50,24 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test`.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TransferTests"`: Con error 9, Superado 1 (los comandos de traspaso no tienen manejador; `Recovered_…` ya pasaba con `resources.enter`/`enter_loose`).
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Resources|FullyQualifiedName~CommandRules"`: 223 correctas, 0 errores; build sin warnings.
+
+Criterios (`TransferTests`): CA-17d `Transfer_FromReservedToConsumed_…` y `Leave_FromAReservation_…` · CA-17e `PickUp_FromACancelledWork_…` · CA-17c `Emptying_AStorage_…` · CA-17h `Cancel_AndRelease_DuringTheTrip_…` · CA-11c `Recovered_…` · CA-18d/18e `EnterTransit_NewEarthForAFarHeap_…` y `PickUpAndDeliver_ThroughPiles_…` · CA-REC009-5 `Transfer_ThatCannotBeDone_…` · determinismo: orden de la cola (`PickUp`/`Deliver` por comando) y `ExportThenImport_…`. CA-18d (a), en un almacenamiento del sitio, es `resources.enter`. Soak aplazado (también el exigido por el tipo Integración).
+
+Archivos reales (6): `TransferCommands.cs`, `TransferHandlers.cs`, `ResourceSites.cs`, `ResourceState.cs`, `ResourceCommands.cs`, `ReservationCommands.cs`. Los tests de nacimiento van en `TransferTests.cs`.
+
+**Desviaciones y decisiones** (`[PREGUNTA: aplicada la recomendada]` todas):
+- Un traspaso son dos operaciones indivisibles: `resources.pick_up` (almacenamiento, montón u obra → carga nueva) y `resources.deliver` (carga → almacenamiento, obra nueva o existente, o montón). `resources.enter_transit` hace nacer una carga.
+- Una carga puede guardar reserva y compromiso; `cancel_reservation` y `release_commitment` valen también sobre ella.
+- Al entregar parte de una carga, va primero lo reservado (antes lo que salió de libre), luego lo comprometido por grupo ascendente.
+- `resources.leave` admite `Reservation` para el modo de validación (de reservada a consumida).
+- Una carga que se queda vacía deja de existir; una obra vacía sigue hasta que su dueño decida.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los seis de arriba
+1. Cualquier sistema o mod puede mover cantidades: los traspasos no comprueban dueño, como las reservas — Consecuencia: un mod podría vaciar una obra ajena — Propuesta: deuda (disparador: primer comando de recursos en `ModApi`).
+2. Un `pick_up` crea una carga por comando; vaciar un almacenamiento son varios cargas — Consecuencia: ninguna — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md; production/stories/recursos-y-materiales/historia-008-reservas.md; production/stories/recursos-y-materiales/historia-012-montones-como-sitios.md

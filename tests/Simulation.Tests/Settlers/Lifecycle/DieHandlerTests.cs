@@ -188,6 +188,15 @@ public class DieHandlerTests
         Assert.Throws<ArgumentException>(() => world.Emit(settler, causeId));
     }
 
+    [Theory]
+    [InlineData(DeathCauses.NoCode)]
+    [InlineData(5)]
+    [InlineData(-1)]
+    public void CheckShape_WithACodeThatIsNotKnown_Rejects(int code)
+    {
+        Assert.NotNull(DieCommand.CheckShape(new DieCommand(new SettlerId(1), code)));
+    }
+
     [Fact]
     public void Emit_WithNoSettler_Throws()
     {
@@ -289,7 +298,8 @@ public class DieHandlerTests
             Settlers.SetPartner(second, first);
         }
 
-        public void Emit(SettlerId settler, string causeId) => _needs.Emit(new DieCommand(settler, causeId));
+        public void Emit(SettlerId settler, string causeId) =>
+            _needs.Emit(new DieCommand(settler, DeathCauses.CodeOf(causeId)));
 
         public void ApplyPhaseOne(long step) => _queue.ApplyPending(step);
 
@@ -300,7 +310,7 @@ public class DieHandlerTests
         }
 
         public CommandResult Validate(SettlerId settler, string causeId) =>
-            _handler.Validate(new DieCommand(settler, causeId), default);
+            _handler.Validate(new DieCommand(settler, DeathCauses.CodeOf(causeId)), default);
 
         public ulong Hash() => new StateHasher([Settlers]).Compute().Total;
 

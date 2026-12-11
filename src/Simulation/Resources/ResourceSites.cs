@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Resources;
 
@@ -32,7 +33,7 @@ public enum SiteKind : byte
 
 /// <summary>One site as it is copied out for the save and handed back by a load.</summary>
 internal sealed record SiteContents(
-    SiteId Id, SiteKind Kind, bool IsAvailable, ImmutableArray<Lot> Lots, ImmutableArray<Hold> Holds);
+    SiteId Id, SiteKind Kind, bool IsAvailable, ImmutableArray<Lot> Lots, ImmutableArray<Hold> Holds, CellIndex Cell);
 
 /// <summary>
 /// The lots of every site and what is set aside of them. Sites are kept in ascending id and lots in the order of
@@ -42,12 +43,16 @@ internal sealed record SiteContents(
 /// </summary>
 public sealed class ResourceSites
 {
+    private readonly LoosePiles _piles = new();
     private List<Site> _sites = [];
 
     // 0 means "none" (ADR-0006, D1), and an id is never reused.
     internal long NextId { get; private set; } = 1;
 
     internal StockIndex Stock { get; } = new();
+
+    /// <summary>Test instrumentation, none in a game: what entries and exits report to.</summary>
+    public IResourceAudit? Audit { get; set; }
 
     public IReadOnlyList<SiteId> Ids => [.. _sites.Select(site => site.Id)];
 
@@ -65,16 +70,79 @@ public sealed class ResourceSites
     public long CommittedAt(SiteId site, LotVariant variant, CommitGroupId group) =>
         Find(site).HoldOf(variant).CommittedBy(group);
 
+    /// <summary>The loose pile of the cell, if it has one.</summary>
+    public SiteId? PileAt(CellIndex cell) => _piles.At(cell);
+
+    public CellIndex CellOf(SiteId pile)
+    {
+        var holder = Find(pile);
+        return holder.Kind == SiteKind.Pile
+            ? holder.Cell
+            : throw new InvalidOperationException($"Site {pile.Value} is not a pile.");
+    }
+
+    /// <summary>
+    /// Leaves the lot in the pile of the cell, making one if there is none: any amount makes a pile. Whether the cell
+    /// is free is for whoever drops it to say (rule 9).
+    /// </summary>
+    internal SiteId DropOnPile(CellIndex cell, Lot lot)
+    {
+        var pile = _piles.At(cell) ?? CreatePile(cell);
+        Deposit(pile, lot);
+        return pile;
+    }
+
+    /// <summary>An empty pile, which only lasts until what makes it lands. Throws if the cell already has one.</summary>
+    internal SiteId CreatePile(CellIndex cell)
+    {
+        // The table refuses a taken cell before an id is spent.
+        _piles.Add(cell, new SiteId(NextId));
+        return Add(SiteKind.Pile, cell);
+    }
+
     internal bool IsStorage(SiteId site) => Exists(site) && KindOf(site) == SiteKind.Storage;
+
+    /// <summary>Whether amounts there may be reserved or committed: a storage, or a load that carries them.</summary>
+    internal bool KeepsSetAside(SiteId site) =>
+        Exists(site) && KindOf(site) is SiteKind.Storage or SiteKind.Transit;
+
+    internal Hold HoldAt(SiteId site, LotVariant variant) => Find(site).HoldOf(variant);
+
+    /// <summary>Everything the site has of the variant, set aside or not.</summary>
+    internal long AmountAt(SiteId site, LotVariant variant)
+    {
+        var holder = Find(site);
+        var at = IndexOf(holder.Lots, variant);
+        return at < 0 ? 0 : holder.Lots[at].Quantity;
+    }
+
+    /// <summary>The part of what is set aside of a lot that taking a reserved amount of a group carries.</summary>
+    internal Hold ReservationPart(SiteId site, LotVariant variant, long quantity, CommitGroupId group)
+    {
+        var fromCommitted = Math.Min(quantity, HoldAt(site, variant).TakenFrom(group));
+        return Hold.None(variant).WithReserved(quantity).WithFromCommitted(group, fromCommitted);
+    }
+
+    /// <summary>Takes a part of what is set aside of a lot out of the site, leaving the lot as it is.</summary>
+    internal void Unset(SiteId site, Hold part) => SetAside(Find(site), part.Variant, hold => hold.Minus(part));
+
+    /// <summary>Only on a lot that has that much free.</summary>
+    internal void Reset(SiteId site, Hold part) => SetAside(Find(site), part.Variant, hold => hold.Plus(part));
 
     /// <summary>What the site has of the variant that is neither reserved nor committed.</summary>
     internal long FreeAt(SiteId site, LotVariant variant) => FreeOf(Find(site), variant);
 
-    internal SiteId Create(SiteKind kind)
+    /// <summary>A site that is not a pile: a pile is of a cell, and only <see cref="DropOnPile"/> makes one.</summary>
+    internal SiteId Create(SiteKind kind) =>
+        kind == SiteKind.Pile
+            ? throw new ArgumentException("A pile is made by dropping a lot on a cell.", nameof(kind))
+            : Add(kind, default);
+
+    private SiteId Add(SiteKind kind, CellIndex cell)
     {
         var id = new SiteId(NextId);
         NextId = checked(NextId + 1);
-        _sites.Add(new Site(id, kind));
+        _sites.Add(new Site(id, kind, cell));
         return id;
     }
 
@@ -100,8 +168,8 @@ public sealed class ResourceSites
 
     /// <summary>
     /// Takes from what is neither reserved nor committed; false, changing nothing, if there is less than
-    /// <paramref name="quantity"/> of that. A pile left empty ceases to exist; any other site stays for its owner to
-    /// decide.
+    /// <paramref name="quantity"/> of that. A pile or a load left empty ceases to exist; any other site stays for its
+    /// owner to decide.
     /// </summary>
     internal bool TryWithdraw(SiteId site, LotVariant variant, long quantity, out Lot? withdrawn)
     {
@@ -116,12 +184,35 @@ public sealed class ResourceSites
         Count(holder, variant, -1);
         withdrawn = Take(holder.Lots, IndexOf(holder.Lots, variant), quantity);
         Count(holder, variant, 1);
-        if (holder.Kind == SiteKind.Pile && holder.Lots.Count == 0)
+        if (holder.Kind is SiteKind.Pile or SiteKind.Transit && holder.Lots.Count == 0)
         {
-            _sites.Remove(holder);
+            Remove(holder);
         }
 
         return true;
+    }
+
+    /// <summary>Takes out of the game a site that holds nothing any more, as its owner asks.</summary>
+    internal void Retire(SiteId site)
+    {
+        var holder = Find(site);
+        if (holder.Lots.Count != 0)
+        {
+            throw new InvalidOperationException($"Site {site.Value} still holds something.");
+        }
+
+        Remove(holder);
+    }
+
+    private void Remove(Site holder)
+    {
+        // Only a pile is in the table of cells: the cell of any other site says nothing and would name cell 0.
+        if (holder.Kind == SiteKind.Pile)
+        {
+            _piles.Remove(holder.Cell);
+        }
+
+        _sites.Remove(holder);
     }
 
     internal void SetAvailable(SiteId site, bool isAvailable)
@@ -207,7 +298,7 @@ public sealed class ResourceSites
     internal ImmutableArray<SiteContents> Copy() =>
         [
             .. _sites.Select(site => new SiteContents(
-                site.Id, site.Kind, site.IsAvailable, [.. site.Lots], [.. site.Holds])),
+                site.Id, site.Kind, site.IsAvailable, [.. site.Lots], [.. site.Holds], site.Cell)),
         ];
 
     /// <summary>Replaces everything with what a load has already checked. The totals wait for the rebuild.</summary>
@@ -216,6 +307,11 @@ public sealed class ResourceSites
         _sites = [.. sites.Select(Site.From)];
         NextId = nextId;
         Stock.Clear();
+        _piles.Clear();
+        foreach (var site in _sites.Where(site => site.Kind == SiteKind.Pile))
+        {
+            _piles.Add(site.Cell, site.Id);
+        }
     }
 
     internal void RebuildStock()
@@ -275,11 +371,14 @@ public sealed class ResourceSites
         return at >= 0 ? _sites[at] : throw new KeyNotFoundException($"There is no site {site.Value}.");
     }
 
-    private sealed class Site(SiteId id, SiteKind kind)
+    private sealed class Site(SiteId id, SiteKind kind, CellIndex cell)
     {
         public SiteId Id { get; } = id;
 
         public SiteKind Kind { get; } = kind;
+
+        /// <summary>Where a pile lies; it says nothing of any other site.</summary>
+        public CellIndex Cell { get; } = cell;
 
         public bool IsAvailable { get; set; } = true;
 
@@ -288,7 +387,7 @@ public sealed class ResourceSites
         /// <summary>In ascending variant, none of them empty.</summary>
         public List<Hold> Holds { get; private init; } = [];
 
-        public static Site From(SiteContents contents) => new(contents.Id, contents.Kind)
+        public static Site From(SiteContents contents) => new(contents.Id, contents.Kind, contents.Cell)
         {
             IsAvailable = contents.IsAvailable,
             Lots = [.. contents.Lots],

@@ -15,35 +15,30 @@ namespace TheGrass.Simulation.Resources;
 /// <param name="ResourceId">The load integer of the resource, which follows the ordinal order of its text id.</param>
 /// <param name="Discrete">The index of the value of each discrete attribute, in the order of the definition.</param>
 /// <param name="Continuous">The indexes, in the definition, of the continuous attributes carried; ascending.</param>
-public sealed record LotVariant(int ResourceId, ImmutableArray<int> Discrete, ImmutableArray<int> Continuous)
+public readonly record struct LotVariant(
+    int ResourceId, ImmutableArray<int> Discrete, ImmutableArray<int> Continuous)
     : IComparable<LotVariant>
 {
-    public bool Equals(LotVariant? other) => other is not null && CompareTo(other) == 0;
+    public bool Equals(LotVariant other) => CompareTo(other) == 0;
 
     // Only as wide as the resource: System.HashCode is seeded per process and forbidden in the simulation.
     public override int GetHashCode() => ResourceId;
 
-    public int CompareTo(LotVariant? other)
+    // The vectors of the default value are not set: a span of them is empty, so it compares like any other.
+    public int CompareTo(LotVariant other)
     {
-        if (other is null)
-        {
-            return 1;
-        }
-
         var order = ResourceId.CompareTo(other.ResourceId);
         order = order != 0 ? order : Discrete.AsSpan().SequenceCompareTo(other.Discrete.AsSpan());
         return order != 0 ? order : Continuous.AsSpan().SequenceCompareTo(other.Continuous.AsSpan());
     }
 
-    public static bool operator <(LotVariant left, LotVariant right) => Compare(left, right) < 0;
+    public static bool operator <(LotVariant left, LotVariant right) => left.CompareTo(right) < 0;
 
-    public static bool operator >(LotVariant left, LotVariant right) => Compare(left, right) > 0;
+    public static bool operator >(LotVariant left, LotVariant right) => left.CompareTo(right) > 0;
 
-    public static bool operator <=(LotVariant left, LotVariant right) => Compare(left, right) <= 0;
+    public static bool operator <=(LotVariant left, LotVariant right) => left.CompareTo(right) <= 0;
 
-    public static bool operator >=(LotVariant left, LotVariant right) => Compare(left, right) >= 0;
-
-    private static int Compare(LotVariant left, LotVariant right) => Comparer<LotVariant>.Default.Compare(left, right);
+    public static bool operator >=(LotVariant left, LotVariant right) => left.CompareTo(right) >= 0;
 }
 
 /// <summary>
@@ -74,7 +69,7 @@ public sealed class Lot
     public long Quantity { get; }
 
     /// <summary>Σ q·a of each continuous attribute, in the order of <see cref="LotVariant.Continuous"/>.</summary>
-    private ImmutableArray<Int128> Sums { get; }
+    internal ImmutableArray<Int128> Sums { get; }
 
     /// <summary>A lot of one resource; every discrete attribute needs a value, the continuous ones are optional.</summary>
     public static Lot Create(
@@ -125,6 +120,50 @@ public sealed class Lot
         var variant = new LotVariant(resourceId, values, [.. carried.Select(entry => entry.Attribute)]);
         return new Lot(definition, variant, quantity, [.. carried.Select(entry => entry.Sum)]);
     }
+
+    /// <summary>
+    /// The lot of a variant in load integers, as a command carries it, with the same checks as a new one; null if
+    /// there can be no such lot.
+    /// </summary>
+    internal static Lot? TryFromVariant(
+        IContentTable<ResourceDefinition> resources, LotVariant variant, long quantity, ImmutableArray<Int128> sums)
+    {
+        if (variant.ResourceId < 0 || variant.ResourceId >= resources.Count)
+        {
+            return null;
+        }
+
+        var definition = resources.Get(variant.ResourceId);
+        var attributes = definition.Attributes.OfType<DiscreteAttributeDefinition>().ToArray();
+        if (!IndexesExist(definition, attributes, variant) || sums.Length != variant.Continuous.Length)
+        {
+            return null;
+        }
+
+        var discrete = attributes
+            .Select((attribute, index) => (attribute.Id, attribute.Values[variant.Discrete[index]]))
+            .ToArray();
+        var continuous = variant.Continuous
+            .Select((attribute, position) => (definition.Attributes[attribute].Id, sums[position]))
+            .ToArray();
+        try
+        {
+            // Continuous indexes out of order would build a variant other than the one named.
+            var lot = FromSums(resources, variant.ResourceId, quantity, discrete, continuous);
+            return lot.Variant == variant ? lot : null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private static bool IndexesExist(
+        ResourceDefinition definition, DiscreteAttributeDefinition[] discrete, LotVariant variant) =>
+        variant.Discrete.Length == discrete.Length
+        && discrete.Select((attribute, index) => (uint)variant.Discrete[index] < (uint)attribute.Values.Length)
+            .All(exists => exists)
+        && variant.Continuous.All(index => (uint)index < (uint)definition.Attributes.Length);
 
     /// <summary>The discrete values and continuous sums as text, for the save.</summary>
     internal IEnumerable<(string Attribute, string Value)> DiscreteValues() =>

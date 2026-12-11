@@ -79,3 +79,6 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CommandRu
 - CA-C006-1 no se cumple: pide que ningún comando de `Simulation` falle y fallan seis. `CommandRulesTests.KnownViolations` fija ocho campos (`Variant` de `ReserveCommand`, `CancelReservationCommand`, `ReleaseCommitmentCommand` y `LeaveResourceCommand`; `Lot` de `EnterResourceCommand`; `Flow.TextId` de `EnterResourceCommand` y `LeaveResourceCommand`; `DieCommand.CauseId`). Las cuatro de «Decisiones de implementación» pasaron a estas al integrar la ronda 2 (`2ade3276`).
 - Un criterio de Lógica sin cumplir bloquea (`/story-done`, fase 3) y aceptar la desviación es del usuario. Salidas: aceptar las excepciones y cerrar con deuda, o cambiar los seis comandos en una historia propia.
 - Lo demás está en regla: CA-C006-2 y 3 cumplidos, test `a87401ce` antes que feat `a772f8c0`, build sin warnings y formato limpio.
+
+## Bloqueo resuelto (2026-12-11)
+- Las historias 017, 018 y 019 corrigen los seis comandos: `CommandRulesTests.KnownViolations` está vacía y `Simulation_Commands_BreakNoRuleBeyondTheKnownOnes` en verde, así que CA-C006-1 se cumple. El estado no se cambia: falta repetir `/story-done`.

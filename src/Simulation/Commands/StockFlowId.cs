@@ -4,6 +4,12 @@ using System.Text.RegularExpressions;
 namespace TheGrass.Simulation.Commands;
 
 /// <summary>
+/// The number of a type of entry or exit, which is what a command carries (ADR-0003 D1). The default value is
+/// "no type". <see cref="StockFlowOwners"/> assigns it when the declarations close.
+/// </summary>
+public readonly record struct StockFlowKey(int Value);
+
+/// <summary>
 /// A type of entry or exit of resources, as <c>&lt;system&gt;.&lt;name&gt;</c>. The default value is "no type",
 /// which no owner can declare and every check rejects.
 /// </summary>

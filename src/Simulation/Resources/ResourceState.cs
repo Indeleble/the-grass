@@ -4,8 +4,10 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Resources;
 
@@ -19,13 +21,18 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
     public string SystemId => ResourceTable;
 
-    public int StateVersion => 1;
+    // 2: a pile says its cell.
+    public int StateVersion => 2;
 
     private StockQueries? _stock;
 
     public ResourceSites Sites { get; } = new();
 
     public StockQueries Stock => _stock ??= new(Sites.Stock);
+
+    /// <summary>The lot a command describes; null if there can be no such lot.</summary>
+    internal Lot? LotOf(LotVariant variant, long quantity, ImmutableArray<Int128> sums) =>
+        Lot.TryFromVariant(resources, variant, quantity, sums);
 
     public void WriteState(ICanonicalWriter writer) => Write(writer, resources, Sites.NextId, Sites.Copy());
 
@@ -34,9 +41,12 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
     public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
     {
-        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+        // A pile of version 1 has no cell to be put back in, and no game was ever saved with it.
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 2);
         var nextId = reader.ReadInt64();
-        var resourceIds = context.ResolveContentIds(ResourceTable, ReadResourceTextIds(reader));
+        var textIds = ReadResourceTextIds(reader);
+        var resourceIds = context.ResolveContentIds(ResourceTable, textIds);
+        RequireEveryResource(textIds, resourceIds);
         var sites = ReadSites(reader, resourceIds, nextId);
 
         // Last, so that a load that fails changes nothing.
@@ -70,6 +80,11 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
         writer.Write(site.Id.Value);
         writer.Write((byte)site.Kind);
         writer.Write(site.IsAvailable);
+        if (site.Kind == SiteKind.Pile)
+        {
+            writer.Write(site.Cell.Value);
+        }
+
         writer.WriteCount(site.Lots.Length);
         foreach (var lot in site.Lots)
         {
@@ -138,11 +153,21 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
         return textIds;
     }
 
+    // The load rejects a missing id (ADR-0012 D11); no lot can be read without its resource.
+    private void RequireEveryResource(string[] textIds, int[] resourceIds)
+    {
+        var missing = textIds.Where((_, index) => resourceIds[index] == ContentRefColumn.None).ToArray();
+        Require(missing.Length == 0, $"this game has no resource '{string.Join("', '", missing)}'");
+    }
+
     private List<SiteContents> ReadSites(ICanonicalReader reader, int[] resourceIds, long nextId)
     {
         var count = reader.ReadCount();
         var sites = new List<SiteContents>(count);
         var previous = 0L;
+
+        // Only asked, never iterated.
+        var pileCells = new HashSet<CellIndex>();
         for (var i = 0; i < count; i++)
         {
             var id = reader.ReadInt64();
@@ -150,14 +175,27 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
             Require(id > previous && id < nextId && Enum.IsDefined(kind), "a site has a wrong id or kind");
             var isAvailable = reader.ReadBoolean();
             Require(isAvailable || kind == SiteKind.Storage, "only a storage can be unavailable");
+            var cell = kind == SiteKind.Pile ? ReadPileCell(reader, pileCells) : default;
             var lots = ReadLots(reader, resourceIds);
+            Require(kind != SiteKind.Pile || !lots.IsEmpty, "a pile has nothing in it");
             var holds = ReadHolds(reader, lots);
-            Require(holds.IsEmpty || kind == SiteKind.Storage, "only a storage can set amounts aside");
-            sites.Add(new SiteContents(new SiteId(id), kind, isAvailable, lots, holds));
+            Require(
+                holds.IsEmpty || kind is SiteKind.Storage or SiteKind.Transit,
+                "only a storage or a load can set amounts aside");
+            sites.Add(new SiteContents(new SiteId(id), kind, isAvailable, lots, holds, cell));
             previous = id;
         }
 
         return sites;
+    }
+
+    private CellIndex ReadPileCell(ICanonicalReader reader, HashSet<CellIndex> taken)
+    {
+        var value = reader.ReadInt32();
+        Require(value >= 0, "a pile is in no cell");
+        var cell = new CellIndex(value);
+        Require(taken.Add(cell), "two piles are in one cell");
+        return cell;
     }
 
     private ImmutableArray<Hold> ReadHolds(ICanonicalReader reader, ImmutableArray<Lot> lots)
@@ -170,7 +208,8 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
             var at = reader.ReadInt32();
             Require(at > previous && at < lots.Length, "an amount is set aside of no lot");
             var hold = ReadHold(reader, lots[at].Variant);
-            Require(!hold.IsEmpty && hold.Total <= lots[at].Quantity, "more is set aside than there is");
+            var setAside = hold.Reserved + SumOf(hold.Committed);
+            Require(!hold.IsEmpty && setAside <= lots[at].Quantity, "more is set aside than there is");
             holds.Add(hold);
             previous = at;
         }
@@ -182,9 +221,13 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
     {
         var reserved = reader.ReadInt64();
         var hold = new Hold(variant, reserved, ReadAmounts(reader), ReadAmounts(reader));
-        Require(reserved >= 0 && hold.ReservedFromFree >= 0, "a reserved amount is wrong");
+        Require(reserved >= 0 && SumOf(hold.FromCommitted) <= reserved, "a reserved amount is wrong");
         return hold;
     }
+
+    // Wider than what is saved: amounts of a corrupt file must not wrap round and pass as small ones.
+    private static Int128 SumOf(ImmutableArray<GroupAmount> amounts) =>
+        amounts.Aggregate(Int128.Zero, (sum, amount) => sum + amount.Quantity);
 
     private ImmutableArray<GroupAmount> ReadAmounts(ICanonicalReader reader)
     {

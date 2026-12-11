@@ -67,6 +67,36 @@
                 "max": { "type": "number", "minimum": -1000000, "maximum": 1000000, "x-class": "natural" }
               }
             }
+          },
+          "decay": {
+            "description": "What the resource turns into with time. Declared and checked; not applied yet.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["shelf_life_days", "into", "into_attributes"],
+            "properties": {
+              "shelf_life_days": {
+                "description": "Shelf life in natural days: it runs as a slow rate (rule 11 of resources).",
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000,
+                "x-class": "natural",
+                "x-flow": true
+              },
+              "into": { "type": "string", "x-ref": "resources" },
+              "into_attributes": {
+                "description": "The value of every discrete attribute of the resource it turns into.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "value"],
+                  "properties": {
+                    "id": { "type": "string", "x-ref": "resource_attributes" },
+                    "value": { "$ref": "#/$defs/text_id" }
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -1,11 +1,11 @@
 # Historia 018: La variante de lote es un valor en los comandos de reservas
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**:
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-11
 
@@ -54,8 +54,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation_Commands_BreakNoRule|FullyQualifiedName~ReservationTests"`: Con error 3, Superado 16: `Actual: "CancelReservationCommand.Variant: reference"`; `Variant_Default_ComparesWithoutFailing` → NullReferenceException; `Variant_OfTwoLotsAlike_…` → `IsValueType` falso.
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Resources|FullyQualifiedName~CommandRules"`: 199 correctas, 0 errores; build sin warnings.
+
+Criterios: CA-C018-1 `Simulation_Commands_BreakNoRuleBeyondTheKnownOnes` · CA-C018-2 `Variant_OfTwoLotsAlike_…` · CA-C018-3 `Emit_AMalformedCommand_Throws` · CA-C018-4 `ResourceStateRoundTripTests`, `ReservationTests` (sin cambios en la escritura). Archivos reales: `Lot.cs` y `ReservationCommands.cs`; los demás de la lista no necesitaron cambios. Soak aplazado.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED · Archivos: Lot.cs, ReservationCommands.cs
 
 ## Dependencias
 - Depende de: historia 006

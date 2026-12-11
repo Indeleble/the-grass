@@ -25,6 +25,8 @@ public static class DeathCauses
         _ => NoCode,
     };
 
+    public static bool IsKnown(int code) => code is >= 1 and <= 4;
+
     /// <summary>The text id of the cause a sheet keeps.</summary>
     public static string IdOf(int code) => code switch
     {
@@ -37,7 +39,7 @@ public static class DeathCauses
 }
 
 /// <summary><c>lifecycle.die</c>: the only way a settler dies (ciclo-de-vida, rule 8).</summary>
-public readonly record struct DieCommand(SettlerId Settler, string CauseId) : ICommand<SettlerTable>
+public readonly record struct DieCommand(SettlerId Settler, int CauseCode) : ICommand<SettlerTable>
 {
     public static CommandDeclaration Declaration { get; } =
         new("lifecycle.die", Version: 1, ApplyStage.General, [CommandOrigin.System]);
@@ -49,8 +51,8 @@ public readonly record struct DieCommand(SettlerId Settler, string CauseId) : IC
             return "it names no settler";
         }
 
-        return DeathCauses.CodeOf(command.CauseId) == DeathCauses.NoCode
-            ? $"'{command.CauseId}' is not a cause of death"
-            : null;
+        return DeathCauses.IsKnown(command.CauseCode)
+            ? null
+            : $"{command.CauseCode} is not a cause of death";
     }
 }

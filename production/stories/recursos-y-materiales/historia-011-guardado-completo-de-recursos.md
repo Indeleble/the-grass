@@ -1,11 +1,11 @@
 # Historia 011: Continuidad de recursos al guardar y cargar, e ID ausente
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/recursos-y-materiales-011-guardado-completo-de-recursos
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -46,8 +46,18 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test`.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-11, 4 de 10 con error: dos casos de CA-REC011-3 con sumas que desbordan (uno se aceptaba, otro lanzaba `OverflowException`), CA-REC011-2 (`IndexOutOfRangeException` sin nombrar el recurso) y CA-REC011-1 («two piles are in one cell»: vaciar una carga quitaba de la tabla el montón de la celda 0, fallo de la historia 009, corregido en un commit aparte con su test).
+**Verde final** (lo rellena /dev-story): 2026-12-11, `dotnet test --filter Resources|CommandRules`: 238 correctas, 0 con error. SimCli y `/soak-test` aplazados: no hay línea base.
+
+**Criterios**: CA-REC011-1 `SaveAndLoadHalfWay_GivesTheStateOfTheContinuousRun` (600 pasos, con reservas, cargas y montones al guardar); CA-REC011-2 `Load_WithoutResourcesTheSaveNames_IsRejectedNamingThemAndTheSystem`; CA-REC011-3 `Load_AWrongAmount_IsRejectedAsCorrupt` (8 casos). Los totales se reconstruyen en `RebuildDerived` y no se guardan.
+
+**Decisiones**:
+- No se crea `ResourceSaveCodec.cs`: la codificación ya vivía en `ResourceState` desde historias anteriores y separarla sería un refactor aparte.
+- Con un recurso ausente, `ResourceState` rechaza nombrando todos los suyos; la lista de todos los sistemas (CA-GUA005-3) la juntará la carga de la historia guardado-005. [PREGUNTA: aplicada la recomendada]
+- La continuidad se prueba sobre el estado de recursos y su cola vacía entre pasos; los comandos de recursos aún no tienen codec para guardar una cola pendiente.
+
+## Revisión de código
+2026-12-11, autorrevisión (sin sesión aparte): **aprobada**. Sin estado nuevo ni cambio de formato; errores en inglés; sumas de la carga en `Int128`. `ResourceState.cs` pasa de 300 líneas: candidato a separar el códec.
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-009-traspasos-indivisibles.md; production/stories/guardado-y-carga/historia-004-continuidad-en-memoria.md
