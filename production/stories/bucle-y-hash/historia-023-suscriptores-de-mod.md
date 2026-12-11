@@ -1,13 +1,13 @@
 # Historia 023: Anfitrión de mods: contratos y fase 4 por `ModApi`
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-023-suscriptores-de-mod
+> **Rama**: sesion/r1-bucle
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 12 (fase 4)
@@ -54,7 +54,10 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más /soak-test.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-11):
+- `dotnet test TheGrass.sln --filter "FullyQualifiedName~ModHostTests|FullyQualifiedName~ModApi_SurfaceMatchesTheGoldenList"`: 25 con error, 0 superados.
+- Los 24 de `ModHostTests`: `System.NotImplementedException : The method or operation is not implemented.`
+- `ModApi_SurfaceMatchesTheGoldenList`: `The public surface changed but ModApiInfo.Version is still 0.3.0.` (resuelto en el mismo commit subiendo a 0.4.0 y registrando la superficie).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
