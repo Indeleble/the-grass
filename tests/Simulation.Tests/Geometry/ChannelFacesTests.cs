@@ -104,7 +104,8 @@ public class ChannelFacesTests
     {
         var chain = Resolve(Lines((1000, 1000), (5000, 5000)));
 
-        Assert.Equal([1414, 1414, 1414, 1414], chain.Faces.Select(face => (int)face.LengthMm));
+        // T = round(4000 * sqrt 2) = 5657, shared as floor(T (k + 1) / 4) - floor(T k / 4).
+        Assert.Equal([1414, 1414, 1414, 1415], chain.Faces.Select(face => (int)face.LengthMm));
     }
 
     // CA-G014-5
