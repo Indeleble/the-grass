@@ -29,11 +29,15 @@ public sealed class ResourceCrossValidator : ICrossValidator
             .Select(substrate => Text(substrate, "id"))
             .ToHashSet(StringComparer.Ordinal);
 
-        return EntriesOf(catalogue, ResourceCatalogBinding.Name).SelectMany((resource, index) =>
-        {
-            var pointer = $"/{ResourceCatalogBinding.Name}/{index}";
-            return Mass(report, resource, pointer).Concat(Attributes(report, resource, pointer, declared, soils));
-        });
+        var resources = EntriesOf(catalogue, ResourceCatalogBinding.Name).ToList();
+
+        return resources
+            .SelectMany((resource, index) =>
+            {
+                var pointer = $"/{ResourceCatalogBinding.Name}/{index}";
+                return Mass(report, resource, pointer).Concat(Attributes(report, resource, pointer, declared, soils));
+            })
+            .Concat(DecayValidator.Validate(report, resources));
     }
 
     // A kilogram weighs a kilogram: a universal constant, not balance.
