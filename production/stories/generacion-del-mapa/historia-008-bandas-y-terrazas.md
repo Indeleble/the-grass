@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~ValleyProfileTests` → «Con error: 8, Superado: 0, Total: 8»: las firmas de `ChunkRelief` y `ReliefStep` lanzan `System.NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
