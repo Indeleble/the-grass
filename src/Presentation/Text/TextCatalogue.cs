@@ -47,16 +47,18 @@ public sealed class TextCatalogue : ITextCatalogue
     /// <summary>What went wrong while resolving texts, once per language and key; read by the game and the mod manager.</summary>
     public IReadOnlyList<TextDiagnostic> Diagnostics => _diagnostics;
 
-    public event Action? LanguageChanged
-    {
-        add => throw new NotImplementedException();
-        remove => throw new NotImplementedException();
-    }
+    public event Action? LanguageChanged;
 
     public void SelectLanguage(string language)
     {
         EnsureKnown(language);
+        if (language == Language)
+        {
+            return;
+        }
+
         Language = language;
+        NotifyLanguageChanged();
     }
 
     public string Text(TextKey key) => Format(key, default);
@@ -93,6 +95,29 @@ public sealed class TextCatalogue : ITextCatalogue
         }
 
         return result;
+    }
+
+    // One by one: a view that fails to recompose must not leave the others in the previous language.
+    private void NotifyLanguageChanged()
+    {
+        foreach (var subscriber in LanguageChanged?.GetInvocationList() ?? [])
+        {
+            try
+            {
+                ((Action)subscriber)();
+            }
+            catch (Exception exception)
+            {
+                _diagnostics.Add(new TextDiagnostic(
+                    TextDiagnosticKind.SubscriberFailed,
+                    string.Empty,
+                    string.Empty,
+                    0,
+                    string.Empty,
+                    $"a subscriber of the language change failed: {exception}",
+                    BlocksStartup: false));
+            }
+        }
     }
 
     private static Dictionary<string, string> TextsOf(
