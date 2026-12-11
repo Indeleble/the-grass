@@ -17,12 +17,208 @@ public readonly record struct UploadFocus(WorldPoint Pivot, WorldPoint VisibleMi
 /// </summary>
 public sealed class UploadScheduler
 {
+    private readonly UploadLimits _limits;
+    private readonly UploadLayout _layout;
+    private readonly int _regionsX;
+    private readonly int _regionCount;
+    private readonly bool[] _dirty;
+    private readonly int[] _batch;
+    private readonly int[] _picked;
+    private readonly int[] _inRegion;
+
     public UploadScheduler(UploadLimits limits, UploadLayout layout)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limits.RegionsPerFrameMax, nameof(limits));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limits.UploadsPerFrameMax, nameof(limits));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(layout.RegionSideChunks, nameof(layout));
+        if (layout.ChunksX % layout.RegionSideChunks != 0 || layout.ChunksZ % layout.RegionSideChunks != 0)
+        {
+            throw new ArgumentException(
+                $"Regions of {layout.RegionSideChunks} chunks do not divide a map of {layout.ChunksX} × {layout.ChunksZ}.",
+                nameof(layout));
+        }
+
+        _limits = limits;
+        _layout = layout;
+        _regionsX = layout.ChunksX / layout.RegionSideChunks;
+        _regionCount = _regionsX * (layout.ChunksZ / layout.RegionSideChunks);
+        _dirty = new bool[layout.ChunksX * layout.ChunksZ];
+        _batch = new int[limits.UploadsPerFrameMax];
+        _picked = new int[limits.RegionsPerFrameMax];
+        _inRegion = new int[layout.RegionSideChunks * layout.RegionSideChunks];
     }
 
-    public void MarkDirty(int chunkIndex) => throw new NotImplementedException();
+    /// <summary>Marks a chunk as changed; marking it again before it leaves changes nothing.</summary>
+    public void MarkDirty(int chunkIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(chunkIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(chunkIndex, _dirty.Length);
+        _dirty[chunkIndex] = true;
+    }
 
     /// <returns>The chunks to upload this frame; valid until the next call.</returns>
-    public ReadOnlySpan<int> NextBatch(in UploadFocus focus) => throw new NotImplementedException();
+    public ReadOnlySpan<int> NextBatch(in UploadFocus focus)
+    {
+        var count = 0;
+        var pickedCount = 0;
+        while (pickedCount < _limits.RegionsPerFrameMax && count < _limits.UploadsPerFrameMax)
+        {
+            var region = BestRegion(in focus, pickedCount);
+            if (region < 0)
+            {
+                break;
+            }
+
+            _picked[pickedCount++] = region;
+            count = TakeChunksOf(region, in focus, count);
+        }
+
+        return _batch.AsSpan(0, count);
+    }
+
+    // The region that goes next: in view before out of view, then nearest to the pivot, then lowest index.
+    private int BestRegion(in UploadFocus focus, int pickedCount)
+    {
+        var best = -1;
+        var bestRank = default(Rank);
+        for (var region = 0; region < _regionCount; region++)
+        {
+            if (IsPicked(region, pickedCount) || !TryRankOf(region, in focus, out var rank))
+            {
+                continue;
+            }
+
+            if (best < 0 || rank.Precedes(bestRank))
+            {
+                best = region;
+                bestRank = rank;
+            }
+        }
+
+        return best;
+    }
+
+    private bool IsPicked(int region, int pickedCount) => _picked.AsSpan(0, pickedCount).Contains(region);
+
+    private bool TryRankOf(int region, in UploadFocus focus, out Rank rank)
+    {
+        var side = _layout.RegionSideChunks;
+        var first = FirstChunkOf(region);
+        var anyDirty = false;
+        var anyVisible = false;
+        for (var cell = 0; cell < side * side; cell++)
+        {
+            var chunk = first + ((cell / side) * _layout.ChunksX) + (cell % side);
+            if (_dirty[chunk])
+            {
+                anyDirty = true;
+                anyVisible |= IsVisible(chunk, in focus);
+            }
+        }
+
+        rank = new Rank(anyVisible, DistanceSquaredToPivot(RegionCentre(region), in focus), region);
+        return anyDirty;
+    }
+
+    private WorldPoint RegionCentre(int region)
+    {
+        var side = _layout.RegionSideChunks;
+        return new WorldPoint(
+            ((region % _regionsX * side) + (side / 2f)) * _layout.ChunkSideMetres,
+            ((region / _regionsX * side) + (side / 2f)) * _layout.ChunkSideMetres);
+    }
+
+    private int TakeChunksOf(int region, in UploadFocus focus, int count)
+    {
+        var inRegion = CollectDirtyChunks(region);
+        SortByRank(_inRegion.AsSpan(0, inRegion), in focus);
+        foreach (var chunk in _inRegion.AsSpan(0, inRegion))
+        {
+            if (count == _limits.UploadsPerFrameMax)
+            {
+                break;
+            }
+
+            _batch[count++] = chunk;
+            _dirty[chunk] = false;
+        }
+
+        return count;
+    }
+
+    private int CollectDirtyChunks(int region)
+    {
+        var side = _layout.RegionSideChunks;
+        var first = FirstChunkOf(region);
+        var found = 0;
+        for (var cell = 0; cell < side * side; cell++)
+        {
+            var chunk = first + ((cell / side) * _layout.ChunksX) + (cell % side);
+            if (_dirty[chunk])
+            {
+                _inRegion[found++] = chunk;
+            }
+        }
+
+        return found;
+    }
+
+    // Insertion sort: a region holds few chunks, and it allocates nothing.
+    private void SortByRank(Span<int> chunks, in UploadFocus focus)
+    {
+        for (var next = 1; next < chunks.Length; next++)
+        {
+            var moving = chunks[next];
+            var movingRank = ChunkRank(moving, in focus);
+            var slot = next;
+            while (slot > 0 && movingRank.Precedes(ChunkRank(chunks[slot - 1], in focus)))
+            {
+                chunks[slot] = chunks[slot - 1];
+                slot--;
+            }
+
+            chunks[slot] = moving;
+        }
+    }
+
+    private Rank ChunkRank(int chunk, in UploadFocus focus) =>
+        new(IsVisible(chunk, in focus), DistanceSquaredToPivot(ChunkCentre(chunk), in focus), chunk);
+
+    private int FirstChunkOf(int region) =>
+        (region / _regionsX * _layout.RegionSideChunks * _layout.ChunksX) + (region % _regionsX * _layout.RegionSideChunks);
+
+    private WorldPoint ChunkCentre(int chunk) => new(
+        ((chunk % _layout.ChunksX) + 0.5f) * _layout.ChunkSideMetres,
+        ((chunk / _layout.ChunksX) + 0.5f) * _layout.ChunkSideMetres);
+
+    private bool IsVisible(int chunk, in UploadFocus focus)
+    {
+        var minX = chunk % _layout.ChunksX * _layout.ChunkSideMetres;
+        var minZ = chunk / _layout.ChunksX * _layout.ChunkSideMetres;
+        return minX < focus.VisibleMax.X && minX + _layout.ChunkSideMetres > focus.VisibleMin.X
+            && minZ < focus.VisibleMax.Z && minZ + _layout.ChunkSideMetres > focus.VisibleMin.Z;
+    }
+
+    private static float DistanceSquaredToPivot(WorldPoint point, in UploadFocus focus)
+    {
+        var x = point.X - focus.Pivot.X;
+        var z = point.Z - focus.Pivot.Z;
+        return (x * x) + (z * z);
+    }
+
+    // What decides the order of two things of the same kind: sight, then distance to the pivot, then index.
+    private readonly record struct Rank(bool InView, float DistanceSquared, int Index)
+    {
+        public bool Precedes(Rank other)
+        {
+            if (InView != other.InView)
+            {
+                return InView;
+            }
+
+            return DistanceSquared != other.DistanceSquared
+                ? DistanceSquared < other.DistanceSquared
+                : Index < other.Index;
+        }
+    }
 }
