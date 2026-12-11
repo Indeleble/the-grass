@@ -5,6 +5,7 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Tests.Resources;
@@ -64,6 +65,23 @@ internal sealed class RandomResourceGame
         var writer = new CanonicalWriter();
         _state.WriteState(writer);
         return writer.WrittenBytes.ToArray();
+    }
+
+    /// <summary>
+    /// Goes on from what was saved: the state is exported, imported into a new one and wired again. The commands
+    /// still to be drawn are the same as without it.
+    /// </summary>
+    public void SaveAndLoad()
+    {
+        var writer = new CanonicalWriter();
+        ((ISavableState)_state).ExportState(writer);
+
+        var loaded = new ResourceState(_catalogue);
+        var context = new CatalogueLoadContext(_catalogue);
+        loaded.ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), loaded.StateVersion, context);
+        loaded.RebuildDerived(context);
+        _state = loaded;
+        (_queue, _owners) = Wire(loaded);
     }
 
     public void Run(int commands, Action<long> atTheEndOfEachPhase)

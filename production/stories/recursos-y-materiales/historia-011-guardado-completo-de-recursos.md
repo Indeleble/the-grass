@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test`.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-11, 4 de 10 con error: dos casos de CA-REC011-3 con sumas que desbordan (uno se aceptaba, otro lanzaba `OverflowException`), CA-REC011-2 (`IndexOutOfRangeException` sin nombrar el recurso) y CA-REC011-1 («two piles are in one cell»: vaciar una carga quitaba de la tabla el montón de la celda 0, fallo de la historia 009, corregido en un commit aparte con su test).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
