@@ -11,6 +11,13 @@ public interface ITerrainReader
 
     CellOccupancy Occupancy(CellIndex cell);
 
+    /// <summary>The surface plus the rise of the obstacle on the cell, which is what water sees.</summary>
+    Elevation Effective(CellIndex cell);
+
+    /// <summary>The rises of the cells of a chunk, by cell.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
+    ChunkRows<ObstacleRiseRow> ObstacleRises(TerrainChunk chunk);
+
     StrataColumnView Column(CellIndex cell);
 
     /// <summary>The last step that changed a group of layers of the chunk; 0 if none has.</summary>

@@ -36,11 +36,16 @@ public readonly struct TerrainEdit
 
     public static TerrainEdit Fill(ReadOnlyMemory<CellThickness> cells, byte substrate, bool hasSoil) =>
         new(cells, true, substrate, hasSoil);
+
+    public static TerrainEdit ObstacleRise(ReadOnlyMemory<CellThickness> cells) =>
+        throw new NotImplementedException();
 }
 
 /// <summary>Why the terrain refuses an edit.</summary>
 public static class TerrainEditReasons
 {
+    public static ReasonCode RiseNegative => new(7);
+
     public static ReasonCode OffMap => new(1);
 
     public static ReasonCode CellBlocked => new(2);

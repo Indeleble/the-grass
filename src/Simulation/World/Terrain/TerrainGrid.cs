@@ -59,6 +59,10 @@ public sealed class TerrainGrid : ITerrainReader
 
     public CellOccupancy Occupancy(CellIndex cell) => (CellOccupancy)_occupancy[cell.Value];
 
+    public Elevation Effective(CellIndex cell) => throw new NotImplementedException();
+
+    public ChunkRows<ObstacleRiseRow> ObstacleRises(TerrainChunk chunk) => throw new NotImplementedException();
+
     // The base never changes: what was dug is derived from the surface and the pile (ADR-0008 D3).
     public StrataColumnView Column(CellIndex cell)
     {

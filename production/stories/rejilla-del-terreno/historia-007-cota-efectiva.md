@@ -5,7 +5,7 @@
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/rejilla-del-terreno-007-cota-efectiva
+> **Rama**: sesion/r1-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -49,7 +49,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~ObstacleRiseTests`, con solo las firmas:
+```
+Con error! - Con error: 14, Superado: 0, Total: 14
+System.NotImplementedException : at TerrainEdit.ObstacleRise(ReadOnlyMemory`1 cells)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
