@@ -35,6 +35,16 @@ try {
     if ([string]::IsNullOrEmpty($projectDir)) { $projectDir = $data.cwd }
     $projectNorm = ($projectDir -replace '\\', '/').TrimEnd('/')
 
+    # Record the edit for tests-al-terminar.ps1, before any filter below. A failure here
+    # must not stop the build.
+    try {
+        . (Join-Path $PSScriptRoot 'cambios-de-sesion.ps1')
+        Add-CambioDeSesion -SessionId $data.session_id -ProjectDir $projectDir -FilePath $filePath
+    }
+    catch {
+        [Console]::Error.WriteLine("compilar-y-formatear.ps1: no se pudo anotar el cambio: $_")
+    }
+
     $normalized = $filePath -replace '\\', '/'
     $name = [IO.Path]::GetFileName($normalized)
     $ext = [IO.Path]::GetExtension($normalized).ToLowerInvariant()
