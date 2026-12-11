@@ -1,13 +1,13 @@
 # Historia 006: Cabecera del archivo y lectura sin tocar el estado
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/guardado-y-carga-006-cabecera
+> **Rama**: sesion/r1-guardado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), regla 23
@@ -53,6 +53,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Guardado/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SaveHeaderTests"` → fallan los 25 casos con `System.NotImplementedException` en `SaveHeaderCodec.Write` / `ReadHeader` (los `Assert.Throws` esperaban `ArgumentException`, `InvalidDataException` o `UnsupportedSaveVersionException`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

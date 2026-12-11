@@ -91,6 +91,8 @@ internal static class SavableStateRoundTrip
     // For a system whose state refers to no content; one that does passes its own context.
     private sealed class NoContentContext : ILoadContext
     {
+        public SaveHeader Header => throw new NotSupportedException("This test gives no header.");
+
         public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds) =>
             throw new NotSupportedException($"This test gives no content table '{table}'.");
     }
