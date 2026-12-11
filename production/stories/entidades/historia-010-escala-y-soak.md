@@ -1,13 +1,13 @@
 # Historia 010: Escala con carga sintética y soak
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/entidades-010-escala-y-soak
+> **Rama**: main (sesión admin del 2026-12-11)
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), escala de colonos; criterios de ADR-0006
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en verde, informe de medidas y /soak-test.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~Entities.Scale"` con `SyntheticWorld` solo en firmas: `Con error: 5, Superado: 0, Total: 5`, los cinco con `System.NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
