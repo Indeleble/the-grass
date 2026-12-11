@@ -1,13 +1,13 @@
 # Historia 019: Guarda contra el reflejo y estado pedido
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-019-guarda-contra-el-reflejo
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 9 (guarda) y «Estados y transiciones»; caso 20
@@ -46,8 +46,23 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-11): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Presentation.Tests.Time"` → 45 fallan y 183 pasan (228), con `NotImplementedException` de `ResumeGuard` (el banco de pruebas lo construye) y de `StepPlanner.ChosenSpeed`.
+**Verde final** (2026-12-11): el mismo filtro, 228/228.
+
+**Alcance**:
+- CA-18d: cubiertos los casos que son acciones de tiempo; (k), (l) y (m) son de controles de la interfaz y quedan para esa épica.
+- CA-18g: solo la parte del planificador (estado pedido y velocidad elegida), como pide la historia.
+- Archivos tocados además de los previstos: `StepClock.cs` (abre la guarda al publicar y filtra la entrada) y `TimeControlState.cs` (instante, puntero y repetición en `TimeInput`).
+
+**Decisiones**:
+- Con `resume_guard_ms` = 0 no hay guarda, tampoco la del fotograma de publicación: CA-18d (i) exige que Espacio en el instante de la pausa reanude. `[PREGUNTA: aplicada la recomendada]`
+
+## Revisión de código
+Autorrevisión según `.claude/skills/revisar-codigo/SKILL.md` (2026-12-11). Veredicto: **APROBADA**.
+- Arquitectura: todo en `Presentation`, sin Godot, `DateTime` ni `Stopwatch`; los instantes llegan inyectados. Los dos plazos salen de `TimeSettings`.
+- TDD: commit de test anterior al de implementación.
+- Código limpio: `ResumeGuard` solo decide si una entrada que reanudaría actúa; saber si reanudaría es de `StepClock`, que tiene el estado pedido.
+- Excepción justificada: el constructor de `StepClock` pasa de 4 parámetros; son dependencias inyectadas, dos opcionales, y agruparlas no daría un concepto con nombre.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-018-pausa-automatica.md

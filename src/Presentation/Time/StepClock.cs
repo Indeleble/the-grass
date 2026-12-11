@@ -23,6 +23,9 @@ public sealed class StepClock
     private readonly Calendar _calendar;
     private readonly int? _stepCap;
     private readonly AutoPause? _autoPause;
+    private readonly ResumeGuard? _guard;
+
+    private TimeSpan _previousFrame;
 
     // Steps authorized and not published yet, in order.
     private readonly List<Stretch> _stretches = [];
@@ -52,6 +55,7 @@ public sealed class StepClock
         _calendar = calendar;
         _stepCap = stepCap;
         _autoPause = autoPause;
+        _guard = guard;
     }
 
     private bool IsRunning => _planner.Effective.Run == TimeRunState.Running;
@@ -81,6 +85,7 @@ public sealed class StepClock
             Take(input, now);
         }
 
+        _previousFrame = now;
         return [.. _published];
     }
 
@@ -153,8 +158,19 @@ public sealed class StepClock
             _planner.CompleteStep(pauses, anotherInProgress: _stretches.Count > 0);
             if (result.HasNewCriticalAlert)
             {
-                _autoPause?.Publish(result.Step, paused: _planner.Effective.Run == TimeRunState.AutoPaused);
+                PublishAlerts(stretch, now);
             }
+        }
+    }
+
+    private void PublishAlerts(Stretch stretch, TimeSpan now)
+    {
+        var paused = _planner.Effective.Run == TimeRunState.AutoPaused;
+        _autoPause?.Publish(stretch.Step, paused);
+        if (paused)
+        {
+            // Late if an earlier frame was already past the end of the stretch and could not show it.
+            _guard?.Open(stretch.End, now, late: _previousFrame >= stretch.End);
         }
     }
 
@@ -177,6 +193,11 @@ public sealed class StepClock
 
     private void Take(TimeInput input, TimeSpan now)
     {
+        if (input.IsRepeat || IsGuarded(input, now))
+        {
+            return;
+        }
+
         var wasRunning = IsRunning;
         _planner.Request(input);
 
@@ -195,6 +216,14 @@ public sealed class StepClock
             _planner.ApplyRequestNow();
             _nextStart = now;
         }
+    }
+
+    // The guard only holds back what would resume; the pause button and a manual pause go through.
+    private bool IsGuarded(TimeInput input, TimeSpan now)
+    {
+        var requested = _planner.Requested;
+        var resumes = requested.Run != TimeRunState.Running && requested.Apply(input).Run == TimeRunState.Running;
+        return resumes && _guard?.Blocks(input, now) == true;
     }
 
     private bool IsLagging(TimeSpan now) => _stretches.Any(stretch => stretch.Result is null && stretch.End <= now);

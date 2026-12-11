@@ -33,7 +33,7 @@ public sealed class StepPlanner
     public IReadOnlyList<Ratio> Speeds { get; }
 
     /// <summary>The speed of the last choice accepted: the one a resume goes to.</summary>
-    public int ChosenSpeed => throw new NotImplementedException();
+    public int ChosenSpeed => Requested.ChosenSpeed;
 
     /// <summary>True if what was asked still waits for the step in progress to end.</summary>
     public bool HasPendingRequest => Requested != Effective;
