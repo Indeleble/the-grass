@@ -1,7 +1,7 @@
 # Historia 004: Resolutor de acciones por niveles
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -46,7 +46,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Input/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ActionResolverTests"` — todos los tests de `TryResolve` fallan con `System.NotImplementedException` (firma vacía).
+**Lo que no cuadraba**: la historia no fija cómo se sabe qué teclas son «de movimiento» ni cuál es el nivel exclusivo: se inyecta el conjunto de teclas físicas de movimiento al construir y se añade `InputContext.ExclusiveLevel` (= 6, junto a los niveles 1 a 5 de la regla 15). La fila CA-34 de `pruebas.md` pide además que, con Ctrl, la tecla de letra Z (física W) deshaga y que, si no hay nada que deshacer, la cámara no se mueva.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
