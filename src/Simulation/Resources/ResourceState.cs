@@ -21,9 +21,11 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
     public int StateVersion => 1;
 
+    private StockQueries? _stock;
+
     public ResourceSites Sites { get; } = new();
 
-    public StockQueries Stock { get; } = new();
+    public StockQueries Stock => _stock ??= new(Sites.Stock);
 
     public void WriteState(ICanonicalWriter writer) => Write(writer, resources, Sites.NextId, Sites.Copy());
 
@@ -41,10 +43,7 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
         Sites.Replace(nextId, sites);
     }
 
-    // Nothing is derived yet.
-    public void RebuildDerived(ILoadContext context)
-    {
-    }
+    public void RebuildDerived(ILoadContext context) => Sites.RebuildStock();
 
     private static void Write(
         ICanonicalWriter writer,
@@ -70,12 +69,38 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
     {
         writer.Write(site.Id.Value);
         writer.Write((byte)site.Kind);
+        writer.Write(site.IsAvailable);
         writer.WriteCount(site.Lots.Length);
         foreach (var lot in site.Lots)
         {
             writer.Write(referenced.BinarySearch(lot.Variant.ResourceId));
             writer.Write(lot.Quantity);
             WriteAttributes(writer, lot);
+        }
+
+        WriteHolds(writer, site);
+    }
+
+    // A hold names its lot by the place the lot takes in the site.
+    private static void WriteHolds(ICanonicalWriter writer, SiteContents site)
+    {
+        writer.WriteCount(site.Holds.Length);
+        var at = 0;
+        foreach (var hold in site.Holds)
+        {
+            while (site.Lots[at].Variant != hold.Variant)
+            {
+                at++;
+            }
+
+            writer.Write(at);
+            writer.Write(hold.Reserved);
+            writer.WriteCount(hold.Committed.Length);
+            foreach (var amount in hold.Committed)
+            {
+                writer.Write(amount.Group.Value);
+                writer.Write(amount.Quantity);
+            }
         }
     }
 
@@ -117,11 +142,52 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
             var id = reader.ReadInt64();
             var kind = (SiteKind)reader.ReadByte();
             Require(id > previous && id < nextId && Enum.IsDefined(kind), "a site has a wrong id or kind");
-            sites.Add(new SiteContents(new SiteId(id), kind, ReadLots(reader, resourceIds)));
+            var isAvailable = reader.ReadBoolean();
+            Require(isAvailable || kind == SiteKind.Storage, "only a storage can be unavailable");
+            var lots = ReadLots(reader, resourceIds);
+            var holds = ReadHolds(reader, lots);
+            Require(holds.IsEmpty || kind == SiteKind.Storage, "only a storage can set amounts aside");
+            sites.Add(new SiteContents(new SiteId(id), kind, isAvailable, lots, holds));
             previous = id;
         }
 
         return sites;
+    }
+
+    private ImmutableArray<Hold> ReadHolds(ICanonicalReader reader, ImmutableArray<Lot> lots)
+    {
+        var count = reader.ReadCount();
+        var holds = ImmutableArray.CreateBuilder<Hold>(count);
+        var previous = -1;
+        for (var i = 0; i < count; i++)
+        {
+            var at = reader.ReadInt32();
+            Require(at > previous && at < lots.Length, "an amount is set aside of no lot");
+            var hold = ReadHold(reader, lots[at].Variant);
+            Require(!hold.IsEmpty && hold.Total <= lots[at].Quantity, "more is set aside than there is");
+            holds.Add(hold);
+            previous = at;
+        }
+
+        return holds.ToImmutable();
+    }
+
+    private Hold ReadHold(ICanonicalReader reader, LotVariant variant)
+    {
+        var reserved = reader.ReadInt64();
+        Require(reserved >= 0, "a reserved amount is negative");
+        var count = reader.ReadCount();
+        var committed = ImmutableArray.CreateBuilder<GroupAmount>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var amount = new GroupAmount(new CommitGroupId(reader.ReadInt64()), reader.ReadInt64());
+            Require(
+                amount.Quantity > 0 && (i == 0 || committed[i - 1].Group.Value < amount.Group.Value),
+                "the commitments of a lot are wrong");
+            committed.Add(amount);
+        }
+
+        return new Hold(variant, reserved, committed.ToImmutable());
     }
 
     private ImmutableArray<Lot> ReadLots(ICanonicalReader reader, int[] resourceIds)
