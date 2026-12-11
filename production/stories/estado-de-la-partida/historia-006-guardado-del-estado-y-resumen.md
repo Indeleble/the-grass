@@ -1,13 +1,13 @@
 # Historia 006: Resumen del final como dato y su guardado
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/estado-de-la-partida-006-guardado-del-estado-y-resumen
+> **Rama**: sesion/r1-estado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), reglas 12 y 13; caso 12
@@ -47,7 +47,22 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Partida/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Partida"` (2026-12-11), con solo las firmas: 37 fallan y 16 pasan (los de la 001 que no tocan Terminada). Fallan `FinishedGameStateTests` y los casos de Terminada de la 001 con `System.NotImplementedException` en `Summary`/`TryFinish` o con la aserción del criterio.
 **Verde final** (lo rellena /dev-story):
+2026-12-11: `dotnet build` sin warnings, `dotnet format --verify-no-changes` correcto, tests de `Partida/` 53 de 53. Suite completa al cerrar la cadena: 627 de `Presentation.Tests` y 5377 de `Simulation.Tests` pasan; falla 1, `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` (39 s con el equipo cargado por varias sesiones; ajeno, pasa en solitario).
+
+**Criterios**: CA-30 `ExportAndImport_GivesAFinishedGameWithTheSameSummary` · CA-EST006-2 `Summary_HasNoScoreAndOnlyTheAgreedFacts` · CA-EST006-3 `Summary_RejectsNegativeCountsAndEmptyNames`, `ImportState_ACorruptSummary_ThrowsAndChangesNothing`, `ImportState_ASummaryOutsideAFinishedGame_Throws`, `ImportState_AFinishedGameWithoutSummary_Throws`, `NoSummaryUntilTheGameIsFinished` · Determinismo `Summary_EntersTheHash`.
+
+**Desviaciones y decisiones**:
+- Soak aplazado (no existe SimCli).
+- `[PREGUNTA: aplicada la recomendada]` A Terminada solo se llega con su resumen (`TryFinish`); `TryChangeTo(Finished)` devuelve falso. Así no existe una Terminada sin resumen, tampoco al cargar. Obligó a ajustar el ayudante de `GameStateMachineTests` (001), en el commit de tests.
+- El nombre del último colono es texto ya resuelto, no la posición en las listas de `data/` (`NameRef`): lo pide el criterio «nombre vacío». La historia 008 tendrá que resolverlo.
+- `StateVersion` sigue en 1: todavía no existe ningún guardado escrito con el formato de la 001.
+- La fecha se guarda completa (`WorldDate`: año, estación, día y segundo del día).
+
+## Revisión de código
+Fecha: 2026-12-11 · Autorrevisión · Veredicto: APPROVED · Archivos: `GameSummary.cs`, `GameStateMachine.cs`, `FinishedGameStateTests.cs`
+Sin cambios obligatorios ni sugerencias: C# puro, resumen inmutable validado al construirlo y al cargar, carga atómica, test (4b1a0121) anterior a la implementación. `GameSummary.Write` y `Read` repiten el orden de campos, como en el resto de estados guardados.
 
 ## Dependencias
 - Depende de: production/stories/estado-de-la-partida/historia-001-maquina-de-estados.md

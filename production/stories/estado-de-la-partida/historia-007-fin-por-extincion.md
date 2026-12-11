@@ -1,7 +1,7 @@
 # Historia 007: Paso a Terminada al publicarse «Colonia extinta»
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — no existen los mecanismos de pausa ni de rechazo de órdenes (ver «Bloqueo»)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -33,6 +33,16 @@
 
 ## Notas de implementación
 - Un solo paso a Terminada aunque el hecho se repita. Cómo pide la pausa y cómo se rechazan órdenes usa los mecanismos de bucle y comandos; si no existen, se para y se consulta.
+
+## Bloqueo
+2026-12-11 (sesión `r1-estado`, sin usuario). No se ha escrito código ni tests: las notas mandan parar si faltan los mecanismos, y faltan los dos.
+
+1. **Pedir la pausa (CA-24, CA-27).** La simulación solo tiene `StepResult.HasNewCriticalAlert`, siempre falso hasta que exista el sistema de avisos, y la pausa la decide la presentación (ADR-0002 D8; historias bucle-y-hash 016 a 018 sin implementar). Hace falta decidir cómo lo dice la simulación; `StepResult` está en `src/Simulation/Loop/`, reclamado por `r1-bucle`.
+2. **Rechazar las órdenes que modifican el mundo en Terminada (CA-28).** La cola de comandos no tiene ninguna puerta común ni los tipos de comando declaran si modifican el mundo. Tocar `src/Simulation/Commands/` queda fuera de lo reclamado y ningún ADR lo cubre.
+
+`[PREGUNTA]` Recomendada para desbloquear: (a) la extinción es un aviso crítico (ADR-0022), así la pausa usa el mecanismo ya previsto sin enfriamiento especial en la simulación; (b) la declaración de cada comando dice si modifica el mundo y la cola rechaza esos con un motivo común mientras la partida esté Terminada.
+
+Lo que ya está listo para esta historia: `GameStateMachine.TryFinish(summary)` (historia 006). Falta exponer la causa `extinction`, que con un único final se deriva del estado.
 
 ## Fuera de alcance
 - Contenido del resumen (historia 008).

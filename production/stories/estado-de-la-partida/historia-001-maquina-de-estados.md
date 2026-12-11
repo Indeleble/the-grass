@@ -1,13 +1,13 @@
 # Historia 001: Máquina de estados de la partida
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/estado-de-la-partida-001-maquina-de-estados
+> **Rama**: sesion/r1-estado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), «Estados y transiciones», reglas 10 y 11
@@ -49,7 +49,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Partida/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~Partida"` (2026-12-11), con solo las firmas: fallan todos los casos de `GameStateMachineTests` con `System.NotImplementedException` en `Status`, `TryChangeTo` o `WriteState`.
 **Verde final** (lo rellena /dev-story):
+2026-12-11: `dotnet build` sin warnings, `dotnet format --verify-no-changes` correcto, `dotnet test TheGrass.sln` 5351 pasan y 1 falla: `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` (presupuesto de tiempo, 33 s con varias sesiones compitiendo por el equipo; ajeno a la historia y pasa en solitario).
+
+**Criterios**: CA-35 `FinishedGame_LeavesForANewGameOrTheMenu` · CA-EST001-2 `TryChangeTo_AcceptsOnlyTheTransitionsOfTheTable`, `TryChangeTo_AValueOutsideTheEnum_IsRejected` · CA-EST001-3 `NewMachine_HasNoGame_WhichIsTheDefaultStatus` · CA-EST001-4 `ExportAndImport_GivesTheSameStatusAndHash`, `ImportState_AnUnknownStatus_ThrowsAndChangesNothing` · Determinismo `SameTransitions_GiveTheSameBytes` · Rendimiento: sin trabajo por paso.
+
+**Desviaciones y decisiones**:
+- Soak aplazado (no existe SimCli).
+- `[PREGUNTA: aplicada la recomendada]` Carpeta `GameStatus/`, espacio de nombres `TheGrass.Simulation.Session`: con `TheGrass.Simulation.GameStatus` el nombre del espacio ocultaría el tipo `GameStatus` en todo el ensamblado.
+- `SystemId` = `game.status` (glosario: partida = `game`).
+
+## Revisión de código
+Fecha: 2026-12-11 · Autorrevisión · Veredicto: APPROVED · Archivos: `GameStatus.cs`, `GameStateMachine.cs`, `GameStateMachineTests.cs`
+Sin cambios obligatorios ni sugerencias: C# puro, sin azar ni colecciones, test (556c8964) anterior a la implementación.
 
 ## Dependencias
 - Depende de: production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md; épicas bucle-y-hash y comandos
