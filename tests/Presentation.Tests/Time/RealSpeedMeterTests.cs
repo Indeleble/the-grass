@@ -58,19 +58,19 @@ public sealed class RealSpeedMeterTests
             }
         }
 
-        public static MeterRig Full(int speed)
+        public static MeterRig Full(int speed, TimeSettings? settings = null)
         {
-            var rig = new MeterRig();
+            var rig = new MeterRig(settings);
             rig.Frame(Choose(speed));
-            rig.Seconds(5);
+            rig.Seconds(12);
             return rig;
         }
 
-        public static MeterRig Overloaded(int speed, double stepsPerFrame)
+        public static MeterRig Overloaded(int speed, double stepsPerFrame, TimeSettings? settings = null)
         {
-            var rig = Full(speed);
+            var rig = Full(speed, settings);
             rig.Rig.Runner.StepsPerFrame = stepsPerFrame;
-            rig.Seconds(5);
+            rig.Seconds(12);
             Assert.Equal(RealSpeedText.Value, rig.Text);
             return rig;
         }
@@ -78,7 +78,8 @@ public sealed class RealSpeedMeterTests
         /// <summary>The runner is fast again and the indicator has not hidden yet.</summary>
         public static MeterRig RecoveringAtOneTimes()
         {
-            var rig = Overloaded(OneTimes, 0.01);
+            // A long window keeps the indicator up for the steps that the test walks.
+            var rig = Overloaded(OneTimes, 0.01, Proposed() with { RealSpeedWindowSeconds = Number("10") });
             rig.Rig.Runner.StepsPerFrame = 1;
             rig.ToStepStart();
             rig.ToStepStart();

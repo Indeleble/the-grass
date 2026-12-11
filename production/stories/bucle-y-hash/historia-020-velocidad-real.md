@@ -1,13 +1,13 @@
 # Historia 020: Velocidad real e indicador
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-020-velocidad-real
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 11; caso 7
@@ -45,8 +45,24 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-11): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RealSpeedMeterTests"` → 15/15 fallan con `NotImplementedException`.
+**Verde final** (2026-12-11): `--filter "FullyQualifiedName~Presentation.Tests.Time"` → 243/243. Durante la implementación se corrigió el montaje de CA-21d (f, g): con ventana de 3 s el indicador ya se había ocultado; usa una de 10 s.
+
+**Alcance**:
+- Archivos: `RealSpeedMeter.cs`, `StepPlanner.cs` (duración de un paso sin empezarlo) y, además de los previstos, `RealSpeedIndicator.cs` (umbrales y ritmo del texto) y `StepClock.cs` (tiempo de mundo avanzado y debido).
+- El anfitrión llama a `Sample` después de cada `Frame`, en el mismo instante.
+- CA-21 comprueba con el doble que no se salta ningún paso; la igualdad de hash con una ejecución sin coste inflado es de la historia 022.
+
+**Decisiones**:
+- El medio segundo entre cambios de texto es un requisito de interfaz, no un dato de balance: constante con comentario.
+
+## Revisión de código
+Autorrevisión según `.claude/skills/revisar-codigo/SKILL.md` (2026-12-11). Veredicto: **APROBADA CON SUGERENCIAS**.
+- Arquitectura: todo en `Presentation`, sin Godot, `DateTime` ni `Stopwatch`; nada escribe en la simulación. Ventana y umbrales salen de `TimeSettings`.
+- TDD: commit de test anterior al de implementación.
+- Determinismo: los `double` solo miden para la pantalla; no deciden qué pasos se ejecutan.
+- Código limpio: medir (`RealSpeedMeter`) y decidir qué se enseña (`RealSpeedIndicator`) van separados.
+- Sugerencia: `Publish` suma toda la ventana en cada fotograma (unas 600 entradas con 10 s). Disparador: si el perfil del bucle en `Game` lo muestra, llevar sumas acumuladas.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md

@@ -19,6 +19,7 @@ public sealed class StepPlanner
         ArgumentNullException.ThrowIfNull(settings);
 
         Speeds = settings.Speeds;
+        WorldStepSeconds = worldStepSeconds;
         _timing = new StepTiming(settings.DayRealSeconds, new DaySlots(settings.Slots), worldStepSeconds);
         _referenceIndex = IndexOfReference(Speeds);
         Effective = Requested = new(TimeRunState.Stopped, _referenceIndex);
@@ -75,9 +76,15 @@ public sealed class StepPlanner
     public Ratio BeginStep(int secondOfDay)
     {
         _isStepping = true;
-        StepDuration = _timing.RealSecondsPerStep(secondOfDay, Speeds[Effective.ChosenSpeed]);
+        StepDuration = DurationAt(secondOfDay);
         return StepDuration;
     }
+
+    /// <returns>What a step at that second of the day lasts at the effective speed, without starting it.</returns>
+    public Ratio DurationAt(int secondOfDay) =>
+        _timing.RealSecondsPerStep(secondOfDay, Speeds[Effective.ChosenSpeed]);
+
+    public int WorldStepSeconds { get; }
 
     /// <summary>The step in progress ends: what was asked during it takes effect.</summary>
     /// <param name="pausesForAlert">The step raised a critical alert that pauses.</param>

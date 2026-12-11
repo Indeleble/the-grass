@@ -89,6 +89,55 @@ public sealed class StepClock
         return [.. _published];
     }
 
+    /// <summary>
+    /// The world time of the clock of steps minus what is pending (rule 11), in seconds since the first step:
+    /// the step whose stretch holds <paramref name="now"/> counts in part; with late steps, the first of them.
+    /// </summary>
+    public double AdvancedWorldSeconds(TimeSpan now)
+    {
+        var step = _nextStep;
+        var fraction = 0.0;
+        foreach (var stretch in _stretches)
+        {
+            if (stretch.End <= now && stretch.Result is null)
+            {
+                step = stretch.Step;
+                break;
+            }
+
+            if (stretch.Start <= now && now < stretch.End)
+            {
+                step = stretch.Step;
+                fraction = (double)(now - stretch.Start).Ticks / (stretch.End - stretch.Start).Ticks;
+                break;
+            }
+        }
+
+        return (step - 1 + fraction) * _planner.WorldStepSeconds;
+    }
+
+    /// <returns>The world seconds that F1 gives to a stretch of real time starting at a point of the world.</returns>
+    public double DueWorldSeconds(double fromWorldSeconds, TimeSpan elapsed)
+    {
+        double stepSeconds = _planner.WorldStepSeconds;
+        var position = fromWorldSeconds;
+        double left = elapsed.Ticks;
+        while (true)
+        {
+            var step = (long)(position / stepSeconds) + 1;
+            double duration = Ticks(_planner.DurationAt(SecondOfDay(step))).Ticks;
+            var end = step * stepSeconds;
+            var toEnd = (end - position) / stepSeconds * duration;
+            if (toEnd >= left)
+            {
+                return position + (left / duration * stepSeconds) - fromWorldSeconds;
+            }
+
+            left -= toEnd;
+            position = end;
+        }
+    }
+
     private void Execute(TimeSpan now)
     {
         if (!IsRunning || _planner.HasPendingRequest || IsHeldByAlert())
@@ -254,6 +303,8 @@ public sealed class StepClock
     private sealed class Stretch(long step, TimeSpan start, TimeSpan duration)
     {
         public long Step { get; } = step;
+
+        public TimeSpan Start { get; } = start;
 
         public TimeSpan End { get; } = start + duration;
 
