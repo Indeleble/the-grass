@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation_Commands_BreakNoRule|FullyQualifiedName~ReservationTests"`: Con error 3, Superado 16: `Actual: "CancelReservationCommand.Variant: reference"`; `Variant_Default_ComparesWithoutFailing` → NullReferenceException; `Variant_OfTwoLotsAlike_…` → `IsValueType` falso.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

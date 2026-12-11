@@ -30,6 +30,28 @@ public class ReservationTests
 
     private LotVariant Stone => Lot.Create(_catalogue, "stone", 1).Variant;
 
+    [Fact]
+    public void Variant_OfTwoLotsAlike_IsEqualOrdersTheSameAndKeepsItsDispersionCode()
+    {
+        var (first, second) = (Stone, Stone);
+
+        Assert.True(typeof(LotVariant).IsValueType);
+        Assert.Equal(first, second);
+        Assert.Equal(0, first.CompareTo(second));
+        Assert.Equal(first.ResourceId, first.GetHashCode());
+    }
+
+    // The default value has no vectors: comparing it must not fail (comandos 018).
+    [Fact]
+    public void Variant_Default_ComparesWithoutFailing()
+    {
+        LotVariant none = default!;
+
+        Assert.Equal(0, none.CompareTo(none));
+        Assert.True(none.CompareTo(Stone) <= 0);
+        Assert.NotEqual(none, Lot.Create(_catalogue, "wood", 1).Variant);
+    }
+
     [Theory]
     [InlineData(ReservationMode.AllOrNothing, 0, 7)]
     [InlineData(ReservationMode.Partial, 7, 0)]
@@ -242,7 +264,7 @@ public class ReservationTests
         Assert.Throws<ArgumentException>(
             () => sink.Emit(new ReserveCommand(storage, Stone, 0, ReservationMode.Partial, NoGroup)));
         Assert.Throws<ArgumentException>(
-            () => sink.Emit(new ReserveCommand(storage, null!, 1, ReservationMode.Partial, NoGroup)));
+            () => sink.Emit(new ReserveCommand(storage, default!, 1, ReservationMode.Partial, NoGroup)));
         Assert.Throws<ArgumentException>(() => sink.Emit(new ReserveCommand(storage, Stone, 1, default, NoGroup)));
         Assert.Throws<ArgumentException>(
             () => sink.Emit(new ReleaseCommitmentCommand(storage, Stone, 1, NoGroup)));

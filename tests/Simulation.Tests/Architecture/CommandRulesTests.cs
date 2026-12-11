@@ -14,14 +14,10 @@ public class CommandRulesTests
     // this list when its command carries an integer id or a value.]
     private static readonly string[] KnownViolations =
     [
-        "CancelReservationCommand.Variant: reference",
-        // The four of entries and exits met this rule only when both branches were joined (2026-12-11).
+        // The three of entries and exits met this rule only when both branches were joined (2026-12-11).
         "EnterResourceCommand.Flow.TextId: reference",
         "EnterResourceCommand.Lot: reference",
         "LeaveResourceCommand.Flow.TextId: reference",
-        "LeaveResourceCommand.Variant: reference",
-        "ReleaseCommitmentCommand.Variant: reference",
-        "ReserveCommand.Variant: reference",
     ];
 
     // The types of the Terrain stage (ADR-0003 D4): the systems of the terrain grid add theirs here.
