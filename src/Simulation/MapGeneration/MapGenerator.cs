@@ -11,8 +11,13 @@ namespace TheGrass.Simulation.MapGeneration;
 public sealed class MapGenerator : IMapGenerator
 {
     private readonly IReadOnlyList<IMapGenerationStep> _steps;
+    private readonly IReadOnlyList<string> _speciesIds;
 
-    internal MapGenerator(IReadOnlyList<IMapGenerationStep> steps) => _steps = steps;
+    internal MapGenerator(IReadOnlyList<IMapGenerationStep> steps, IReadOnlyList<string>? speciesIds = null)
+    {
+        _steps = steps;
+        _speciesIds = speciesIds ?? [];
+    }
 
     /// <summary>The generator of the game, with the steps written so far.</summary>
     /// <param name="bankFlatWidthM">"separacion_nodos_min_m" of logistics, which the roads own.</param>
@@ -28,7 +33,7 @@ public sealed class MapGenerator : IMapGenerator
                 draft.Request.Data.River.MapSizeM,
                 draft.Request.Data.TechnicalShape),
             Environment.ProcessorCount);
-        return new(
+        IMapGenerationStep[] steps =
         [
             new SkeletonStep(rolls, bankFlatWidthM),
             relief,
@@ -36,7 +41,8 @@ public sealed class MapGenerator : IMapGenerator
             new StrataStep(strata),
             new StaticWaterStep(),
             new VegetationStep(rolls, plants),
-        ]);
+        ];
+        return new(steps, plants.SpeciesIds);
     }
 
     private static ReadOnlySpan<MapGenerationPhase> WorkingPhases =>
@@ -61,8 +67,14 @@ public sealed class MapGenerator : IMapGenerator
         }
 
         progress?.Report(new MapGenerationProgress(MapGenerationPhase.Ready, 1, 1));
-        return new GeneratedMap(draft.Seed);
+        return new GeneratedMap(draft.Seed, ContentOf(draft));
     }
+
+    // Null for a generator without all its phases, which only tests build.
+    private ValleyContent? ContentOf(MapDraft draft) =>
+        draft is { Skeleton: { } skeleton, Relief: { } relief, Column: { } column, Water: { } water }
+            ? new ValleyContent(skeleton, relief, column, water, draft.Plants, _speciesIds)
+            : null;
 
     private static void Validate(MapGenerationRequest request)
     {

@@ -1,6 +1,5 @@
 using System;
 using System.Threading;
-using TheGrass.Simulation.Randomness;
 
 namespace TheGrass.Simulation.MapGeneration;
 
@@ -14,12 +13,4 @@ public interface IMapGenerator
         MapGenerationRequest request,
         IProgress<MapGenerationProgress>? progress,
         CancellationToken cancellation);
-}
-
-/// <summary>The immutable result of a generation (ADR-0009 D11). Later phases add their data.</summary>
-public sealed class GeneratedMap
-{
-    internal GeneratedMap(WorldSeed seed) => Seed = seed;
-
-    public WorldSeed Seed { get; }
 }
