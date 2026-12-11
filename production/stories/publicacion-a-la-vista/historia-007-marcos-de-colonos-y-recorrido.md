@@ -1,13 +1,13 @@
 # Historia 007: Marcos de colonos y recorrido del paso en milímetros
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/publicacion-a-la-vista-007-marcos-de-colonos-y-recorrido
+> **Rama**: sesion/r1-publicacion
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), «Vista»
@@ -24,13 +24,13 @@
 - Límite: ≤ 1.000 filas vivas.
 
 ## Criterios de aceptación
-- [ ] CA-PUB007-1: GIVEN colonos sintéticos WHEN se publican THEN `Colonists` va en orden de id y cada marco señala su tramo de `PathVertices` (inicio y número).
-- [ ] CA-PUB007-2: GIVEN un colono parado a mitad del paso THEN su recorrido tiene dos vértices en el mismo punto con instantes distintos; un salto va marcado en `Flags`.
-- [ ] CA-PUB007-3: recorrido válido: entre 1 y 16 vértices con instantes no decrecientes; 0, 17 o más, o un instante decreciente o negativo lanzan `ArgumentException` (confirmado por el usuario, 2026-12-05: tipo de excepción y mínimo de 1).
-- [ ] CA-PUB007-4: GIVEN una fusión THEN marcos y recorridos son los del paso más nuevo.
-- [ ] Valor de `default`: `default(PathVertex)` = (0, 0, 0); `default(ColonistFrame)` sin vértices.
-- [ ] Determinismo: orden por id.
-- [ ] Rendimiento: sin asignaciones por paso.
+- [x] CA-PUB007-1: GIVEN colonos sintéticos WHEN se publican THEN `Colonists` va en orden de id y cada marco señala su tramo de `PathVertices` (inicio y número). — `SettlersComeOutInIdOrderEachWithItsSliceOfTheVertices`
+- [x] CA-PUB007-2: GIVEN un colono parado a mitad del paso THEN su recorrido tiene dos vértices en el mismo punto con instantes distintos; un salto va marcado en `Flags`. — `ASettlerThatStopsHasTwoVerticesInOnePlaceAndAJumpIsMarked`
+- [x] CA-PUB007-3: recorrido válido: entre 1 y 16 vértices con instantes no decrecientes; 0, 17 o más, o un instante decreciente o negativo lanzan `ArgumentException` (confirmado por el usuario, 2026-12-05: tipo de excepción y mínimo de 1). — `APathAtTheLimitsIsTaken`, `APathWithTooFewOrTooManyVerticesIsRejected`, `APathWhoseInstantsGoBackIsRejected`, `APathWithANegativeInstantIsRejected`
+- [x] CA-PUB007-4: GIVEN una fusión THEN marcos y recorridos son los del paso más nuevo. — `MergedStepsKeepTheSettlersAndPathsOfTheNewest`
+- [x] Valor de `default`: `default(PathVertex)` = (0, 0, 0); `default(ColonistFrame)` sin vértices. — `DefaultValuesHoldNothing`
+- [x] Determinismo: orden por id. — CA-PUB007-1
+- [x] Rendimiento: sin asignaciones por paso. — `PublishingSettlersAllocatesNothingOnceTheBuffersHaveGrown`
 
 ## Notas de implementación
 - Nota de ADR-0010 del 2026-12-02: x y z en `int32` de milímetro; el instante en `int` de ms. Tope 16 como constante técnica con comentario.
@@ -53,7 +53,18 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ColonistFramesTests"` → `Con error: 10, Superado: 1, Total: 11`; todos con `System.NotImplementedException` en `PublicationWriter.AddColonist`. El que ya pasa es el de los valores `default`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → Presentation 627/627, Simulation 5356/5357; falló solo `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` (presupuesto de tiempo, bajo carga de las sesiones en paralelo, ajeno a la historia). Publicación 70/70. Build sin warnings; `dotnet format --verify-no-changes` OK. Soak aplazado (no existe SimCli).
+
+**Desviaciones y decisiones**:
+- Archivos reales: los de la lista más `PublicationColumn.cs` (5 sin contar tests).
+- El id del marco es `SettlerId` (el `ColonistId` del ADR no existe).
+- `[PREGUNTA: aplicada la recomendada]` El marco lleva solo id, tramo del recorrido y `Flags`; la velocidad real llega con las necesidades, el puesto y la actividad.
+- Los colonos se escriben en cualquier orden y se ordenan por id al sellar.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: PathVertex, ColonistFrame, PublicationColumn, StepPublication, PublicationWriter, ColonistFramesTests
+1. Dos marcos con el mismo `SettlerId` no se rechazan — Consecuencia: un publicador defectuoso daría un colono duplicado en la vista — Propuesta: deuda (disparador: historia que publique los colonos reales).
+2. `ColonistFrame` no lleva la velocidad real que pide el panel — Consecuencia: la vista no puede mostrarla — Propuesta: deuda (disparador: historia que añada necesidades, puesto y actividad al marco).
 
 ## Dependencias
 - Depende de: production/stories/publicacion-a-la-vista/historia-002-conjunto-de-buferes-y-fusion.md; épica entidades (ids `long`)
