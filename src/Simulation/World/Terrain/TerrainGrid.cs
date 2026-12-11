@@ -7,7 +7,7 @@ namespace TheGrass.Simulation.World.Terrain;
 /// <summary>
 /// The only owner of the layers of the terrain (ADR-0008 D8): one dense array per layer, by rows (D9).
 /// </summary>
-public sealed class TerrainGrid : ITerrainReader
+public sealed partial class TerrainGrid : ITerrainReader
 {
     // A substrate is a byte in memory (ADR-0008 D3).
     private const int MaxSubstrates = byte.MaxValue + 1;
