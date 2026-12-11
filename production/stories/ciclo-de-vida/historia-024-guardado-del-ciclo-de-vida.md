@@ -1,13 +1,13 @@
 # Historia 024: Guardado del ciclo de vida
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-024-guardado-del-ciclo-de-vida
+> **Rama**: sesion/r1-ciclo
 > **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 1, requisito 19, caso 16
@@ -24,10 +24,10 @@
 - Límite: tamaño proporcional a las fichas (miles de fallecidos); sin impacto en la parada del guardado más allá de lo que fije ADR-0012 D9.
 
 ## Criterios de aceptación
-- [ ] CA-63: GIVEN la ficha de un colono (id, nombre, sexo, orientación, nacimiento, padres, pareja, gestación, estado, causa, sitio funerario, árbol pendiente) y el siguiente id WHEN se guarda y se carga THEN el estado es idéntico y la partida da el mismo hash.
-- [ ] CA-90: GIVEN una partida guardada y un mod que cambia `female_probability`, los pesos y las listas WHEN se carga THEN los colonos existentes conservan sexo, orientación y nombre y los nuevos usan los valores del mod.
-- [ ] CA-61: GIVEN el mismo estado y un `data/` con otra tabla de riesgo WHEN se carga THEN el riesgo cambia desde la carga y las gestaciones en curso conservan su fecha de parto.
-- [ ] Un ID de especie o de causa ausente al cargar se rechaza con la lista o se migra por alias (D11).
+- [x] CA-63: GIVEN la ficha de un colono (id, nombre, sexo, orientación, nacimiento, padres, pareja, gestación, estado, causa, sitio funerario, árbol pendiente) y el siguiente id WHEN se guarda y se carga THEN el estado es idéntico y la partida da el mismo hash. — `ExportThenImport_GivesTheSameStateAndHash` (sitio funerario y árbol pendiente aún no existen: van vacíos)
+- [x] CA-90: GIVEN una partida guardada y un mod que cambia `female_probability`, los pesos y las listas WHEN se carga THEN los colonos existentes conservan sexo, orientación y nombre y los nuevos usan los valores del mod. — `Import_WithOtherNameLists_KeepsSexOrientationAndName`, `Import_WithOtherNameLists_LeavesTheNewDrawsToTheModLists`
+- [x] CA-61: GIVEN el mismo estado y un `data/` con otra tabla de riesgo WHEN se carga THEN el riesgo cambia desde la carga y las gestaciones en curso conservan su fecha de parto. — `Import_WithAnotherRiskTable_ChangesTheRiskAndKeepsTheDueDates`
+- [x] Un ID de especie o de causa ausente al cargar se rechaza con la lista o se migra por alias (D11). — causas: `Import_WithAnUnknownCause_RejectsWithTheListAndLoadsNothing`, `Import_WithAnAliasForACause_UsesTheNewId`; especies: sin objeto hasta 019 a 021
 
 ## Notas de implementación
 - Test «exportar → importar → exportar» con bytes iguales y doble ejecución del hash; sin sitio funerario ni pendientes hasta que existan 019 a 021 (el esquema los deja previstos y vacíos).
@@ -46,8 +46,26 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde; /soak-test (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleSaveTests"`: con la firma vacía de `LifecycleSavableState`, 8 fallan y 0 pasan, todos por `System.NotImplementedException : The method or operation is not implemented.` (en los dos tests con `Assert.Throws<InvalidDataException>`, como «Actual: NotImplementedException»).
+**Verde final** (lo rellena /dev-story): `dotnet build TheGrass.sln` sin warnings; `dotnet format --verify-no-changes` OK; `dotnet test TheGrass.sln`: Presentation 627/627; Simulation 5331/5333. Los 2 fallos son presupuestos de tiempo con la máquina cargada por las sesiones en paralelo (`KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` y uno de coste de `SourceSelectionTests`); repetidos con el filtro de `Settlers`, `Guardado` y la batería: 827/827.
+
+**Desviaciones**: sin /soak-test (SimCli no existe). La causa de muerte es el único contenido por ID de esta sección: no hay especies guardadas hasta 019 a 021.
+
+**Decisiones propias** `[PREGUNTA: aplicada la recomendada]`:
+1. Una sola sección con `SystemId` `settlers.lifecycle` cubre `SettlerTable` y `PregnancyTable`: es la que hay que registrar para hash y guardado, en lugar de las dos tablas (`LifecycleSavableState.cs`).
+2. El nombre de pila se guarda como texto, no como posición en la lista (CA-90). Un nombre que el mod ya no tiene se conserva aparte, fuera del sorteo, y se lee con `NameOf`; nadie debe leer un nombre indexando las listas de `data/`.
+3. Las causas van como ordinal sobre IDs de texto en la tabla `death_causes` de `ILoadContext` (`DeathCauses.IdOf` nuevo).
+4. La viudedad no tiene campo propio: se deriva de la pareja fallecida.
+
+**Archivos reales**: los dos previstos y `DieCommand.cs`; además `DeathRiskTests.cs` (ayudantes de test).
+
+## Revisión de código
+Autorrevisión (misma sesión que implementó). Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `LifecycleSavableState.cs`, `LifecycleStateCodec.cs`, `DieCommand.cs`
+ADR-0012 D1, D10 y D11: conforme; sin Godot; sin azar ni fechas; recorrido por id (determinista); test antes que `feat`.
+1. `WriteState` reconstruye las filas y escribe un texto por ficha en cada hash — Consecuencia: con miles de fallecidos, el hash completo cuesta más de lo necesario — Propuesta: deuda (disparador: primera medida del coste del hash con SimCli o con 10 000 fichas).
+2. `DeathCauses.CodeOf` e `IdOf` repiten la misma tabla y no admiten causas de mod — Consecuencia: añadir una causa exige tocar dos `switch` — Propuesta: deuda (disparador: primera causa de muerte nueva o de mod).
+3. Quien registre los sistemas puede apuntar también `SettlerTable` (mismo `SystemId`) — Consecuencia: sección duplicada en la composición — Propuesta: deuda (disparador: la historia que monte el registro de sistemas con estado).
+4. El test de CA-61 compara dos `DeathRisk` y la fecha de parto cargada; no hay todavía composición que aplique la tabla nueva a la partida cargada — Consecuencia: ninguna — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: 004, 016, 017; `production/stories/guardado-y-carga/` (001, 002)

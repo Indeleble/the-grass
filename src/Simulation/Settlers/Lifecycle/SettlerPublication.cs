@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Time;
+
+namespace TheGrass.Simulation.Settlers.Lifecycle;
+
+/// <summary>What changes from step to step of a living settler, one row each, in id order.</summary>
+public readonly record struct LivingSettlerRow(SettlerId Id, Ratio AgeYears, LifeStageId Stage, bool IsPregnant);
+
+/// <summary>Who a settler is. The name is a proper name, not a translatable text.</summary>
+public sealed record SettlerSheet(
+    SettlerId Id,
+    string Name,
+    Sex Sex,
+    Orientation Orientation,
+    SettlerId Mother,
+    SettlerId Father,
+    SettlerId Partner);
+
+/// <summary>The tree of a dead settler (ciclo-de-vida, rule 25).</summary>
+public enum FuneraryTreeState
+{
+    Alive,
+    Dead,
+    Stump,
+    None,
+    Pending,
+}
+
+/// <summary>The frozen sheet of a dead settler; the cause is a text key and the date a counter of natural days.</summary>
+public sealed record DeceasedSheet(
+    SettlerSheet Settler,
+    Ratio DiedAtCounter,
+    Ratio AgeAtDeathYears,
+    string CauseKey,
+    FuneraryTreeState Tree);
+
+/// <summary>The sheets of the living, in id order. Built again only when a sheet changes (ADR-0010 D4, shape B).</summary>
+public sealed class LivingSheets : SharedSnapshot
+{
+    internal LivingSheets(IReadOnlyList<SettlerSheet> sheets) => Sheets = sheets;
+
+    public IReadOnlyList<SettlerSheet> Sheets { get; }
+}
+
+/// <summary>The register of the dead, in id order. It only grows.</summary>
+public sealed class DeceasedRegister : SharedSnapshot
+{
+    internal DeceasedRegister(IReadOnlyList<DeceasedSheet> sheets) => Sheets = sheets;
+
+    public IReadOnlyList<DeceasedSheet> Sheets { get; }
+}
+
+/// <summary>What the life cycle publishes from.</summary>
+/// <param name="NameOf">The given name behind a reference.</param>
+public sealed record LifecycleViewSources(
+    SettlerTable Settlers,
+    PregnancyTable Pregnancies,
+    LifeStageResolver Stages,
+    Calendar Calendar,
+    Func<NameRef, string> NameOf);
+
+/// <summary>
+/// Publishes the data of the settlers (ciclo-de-vida, rule 25; ADR-0010 D3). No estimate of what is to come
+/// leaves from here: neither a due date nor a life expectancy.
+/// </summary>
+public sealed class SettlerPublication : IStatePublisher
+{
+    private const string CauseKeyPrefix = "reasons.lifecycle.";
+
+    private readonly LifecycleViewSources _sources;
+    private readonly LifecycleSummary _summary;
+
+    private LivingSheets? _living;
+    private DeceasedRegister? _deceased;
+    private long _revision = -1;
+
+    public SettlerPublication(LifecycleViewSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        _sources = sources;
+        _summary = new LifecycleSummary(sources.Settlers, sources.Calendar, sources.Stages);
+    }
+
+    public string PublisherId => _sources.Settlers.SystemId;
+
+    public void Publish(in PublishContext context, PublicationWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        var settlers = _sources.Settlers;
+        if (_revision != settlers.Revision)
+        {
+            Rebuild();
+        }
+
+        writer.Share(_living!);
+        writer.Share(_deceased!);
+
+        var counter = context.StepContext.NaturalDays;
+        foreach (var id in settlers.LivingIds)
+        {
+            var age = SettlerAge.YearsAt(counter, settlers.Get(id).BirthCounter);
+            writer.Add(new LivingSettlerRow(
+                id, age, _sources.Stages.StageAt(age), _sources.Pregnancies.IsPregnant(id)));
+        }
+
+        writer.Add(_summary.At(counter));
+    }
+
+    private void Rebuild()
+    {
+        var settlers = _sources.Settlers;
+        var living = new List<SettlerSheet>(settlers.AliveCount);
+        foreach (var id in settlers.LivingIds)
+        {
+            living.Add(SheetOf(settlers.Get(id)));
+        }
+
+        _living?.Retire();
+        _living = new LivingSheets(living);
+
+        // Sheets are never removed, so the register is out of date only if there are more dead than in it.
+        if (_deceased is null || _deceased.Sheets.Count != settlers.Count - settlers.AliveCount)
+        {
+            var grown = GrownRegister();
+            _deceased?.Retire();
+            _deceased = grown;
+        }
+
+        _revision = settlers.Revision;
+    }
+
+    // In id order, sharing the entries already built: a frozen sheet never changes.
+    private DeceasedRegister GrownRegister()
+    {
+        var settlers = _sources.Settlers;
+        var known = _deceased?.Sheets ?? [];
+        var sheets = new List<DeceasedSheet>(settlers.Count - settlers.AliveCount);
+        var next = 0;
+        for (var value = 1; value <= settlers.Count; value++)
+        {
+            var record = settlers.Get(new SettlerId(value));
+            if (record.State != LifecycleState.Deceased)
+            {
+                continue;
+            }
+
+            if (next < known.Count && known[next].Settler.Id == record.Id)
+            {
+                sheets.Add(known[next++]);
+            }
+            else
+            {
+                sheets.Add(FrozenSheetOf(record));
+            }
+        }
+
+        return new DeceasedRegister(sheets);
+    }
+
+    private SettlerSheet SheetOf(in SettlerRecord record) =>
+        new(
+            record.Id, _sources.NameOf(record.Name), record.Sex, record.Orientation,
+            record.Mother, record.Father, record.Partner);
+
+    // Funerary trees do not exist yet (stories 019 to 021): nobody has one.
+    private DeceasedSheet FrozenSheetOf(in SettlerRecord record) =>
+        new(
+            SheetOf(record), record.Death.Counter, record.Death.AgeYears,
+            CauseKeyPrefix + DeathCauses.IdOf(record.Death.CauseCode), FuneraryTreeState.None);
+}

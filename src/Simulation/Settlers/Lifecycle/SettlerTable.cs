@@ -54,6 +54,9 @@ public sealed class SettlerTable : IHashableState
 
     public int AliveCount => _living.Count;
 
+    /// <summary>Goes up with every change of a sheet, for whoever caches them; neither hashed nor saved.</summary>
+    public long Revision { get; private set; }
+
     /// <summary>The living settlers in id order; valid until the next <see cref="Add"/> or death.</summary>
     public ReadOnlySpan<SettlerId> LivingIds => CollectionsMarshal.AsSpan(_living);
 
@@ -68,6 +71,7 @@ public sealed class SettlerTable : IHashableState
         _mothers.SetOwner(row, settler.Mother);
         _fathers.SetOwner(row, settler.Father);
         _living.Add(id);
+        Revision++;
         return id;
     }
 
@@ -98,7 +102,11 @@ public sealed class SettlerTable : IHashableState
 
     public bool IsAlive(SettlerId id) => _table.TryGetRow(id, out var row) && _state[row] == LifecycleState.Alive;
 
-    public void SetPartner(SettlerId id, SettlerId partner) => _partner[RowOf(id)] = partner;
+    public void SetPartner(SettlerId id, SettlerId partner)
+    {
+        _partner[RowOf(id)] = partner;
+        Revision++;
+    }
 
     /// <summary>Freezes the sheet: nothing else of it changes afterwards, the partner included.</summary>
     public void MarkDeceased(SettlerId id, Death death)
@@ -114,6 +122,7 @@ public sealed class SettlerTable : IHashableState
         _deathAge[row] = death.AgeYears;
         _deathCause[row] = death.CauseCode;
         _living.RemoveAt(_living.BinarySearch(id));
+        Revision++;
     }
 
     /// <summary>Builds the living index from the sheets, as a load has to.</summary>

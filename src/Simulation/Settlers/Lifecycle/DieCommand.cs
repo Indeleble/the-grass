@@ -1,3 +1,4 @@
+using System;
 using TheGrass.Simulation.Commands;
 
 namespace TheGrass.Simulation.Settlers.Lifecycle;
@@ -22,6 +23,16 @@ public static class DeathCauses
         FoodDeprivation => 3,
         HeatDeprivation => 4,
         _ => NoCode,
+    };
+
+    /// <summary>The text id of the cause a sheet keeps.</summary>
+    public static string IdOf(int code) => code switch
+    {
+        1 => NaturalCauses,
+        2 => WaterDeprivation,
+        3 => FoodDeprivation,
+        4 => HeatDeprivation,
+        _ => throw new ArgumentOutOfRangeException(nameof(code), code, "There is no such cause of death."),
     };
 }
 
