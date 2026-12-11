@@ -22,7 +22,7 @@ internal sealed class FakeWorld
 
     private const int StartSecondOfDay = (24 * 3_600) - (ClosingStep * StepSeconds);
 
-    public FakeWorld()
+    public FakeWorld(params IHashableState[] extraSystems)
     {
         var time = new WorldTimeParameters(StepSeconds, 2_400, DaysPerSeason: 15, StartSecondOfDay);
         var types = new CommandTypeRegistry(StepSeconds);
@@ -40,7 +40,7 @@ internal sealed class FakeWorld
 
         Deferred = new DeferredDayState(time, Delay);
         var step = new SimulationStep(time, Queue, Stock.Processes(), deferred: Deferred);
-        World = new SimulationWorld(step, codecs, [Stock]);
+        World = new SimulationWorld(step, codecs, [Stock, .. extraSystems]);
         Runner = new InlineSimulationRunner(World);
         Coordinator = new SaveCoordinator(World);
     }
