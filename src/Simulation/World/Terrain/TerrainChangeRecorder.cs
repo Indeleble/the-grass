@@ -11,6 +11,7 @@ namespace TheGrass.Simulation.World.Terrain;
 public sealed class TerrainChangeRecorder : IStepProcess
 {
     private static readonly Comparison<CellIndex> ByCell = (left, right) => left.Value.CompareTo(right.Value);
+    private static readonly Comparison<FaceIndex> ByFace = (left, right) => left.Value.CompareTo(right.Value);
     private static readonly Comparison<TerrainChunk> ByChunk = (left, right) => left.Value.CompareTo(right.Value);
 
     private readonly GridShape _shape;
@@ -20,6 +21,7 @@ public sealed class TerrainChangeRecorder : IStepProcess
 
     // What changed since the last publication, with repeats and in the order of arrival.
     private readonly List<CellIndex> _cells = [];
+    private readonly List<FaceIndex> _faces = [];
     private readonly List<(TerrainChunk Chunk, TerrainLayerGroup Group)> _marks = [];
 
     internal TerrainChangeRecorder(GridShape shape)
@@ -45,6 +47,10 @@ public sealed class TerrainChangeRecorder : IStepProcess
         Changes.Cells.AddRange(_cells);
         SortWithoutRepeats(Changes.Cells, ByCell);
 
+        Changes.Faces.Clear();
+        Changes.Faces.AddRange(_faces);
+        SortWithoutRepeats(Changes.Faces, ByFace);
+
         Changes.Chunks.Clear();
         foreach (var (chunk, group) in _marks)
         {
@@ -55,6 +61,7 @@ public sealed class TerrainChangeRecorder : IStepProcess
         SortWithoutRepeats(Changes.Chunks, ByChunk);
 
         _cells.Clear();
+        _faces.Clear();
         _marks.Clear();
     }
 
@@ -78,6 +85,17 @@ public sealed class TerrainChangeRecorder : IStepProcess
         _cells.Add(cell);
         _marks.Add((_shape.ChunkOf(cell), TerrainLayerGroup.Relief));
     }
+
+    /// <summary>Notes a channel put, changed or removed; the chunk of a face is that of the cell that owns it.
+    /// </summary>
+    internal void FaceChanged(FaceIndex face, CellIndex owner)
+    {
+        _faces.Add(face);
+        _marks.Add((_shape.ChunkOf(owner), TerrainLayerGroup.Faces));
+    }
+
+    internal void OccupancyChanged(CellIndex cell) =>
+        _marks.Add((_shape.ChunkOf(cell), TerrainLayerGroup.Occupancy));
 
     private static void SortWithoutRepeats<T>(List<T> items, Comparison<T> order)
         where T : struct, IEquatable<T>

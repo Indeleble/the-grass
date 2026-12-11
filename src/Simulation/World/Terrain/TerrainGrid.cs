@@ -20,6 +20,7 @@ public sealed class TerrainGrid : ITerrainReader
     private readonly byte[] _occupancy;
     private readonly FillStrata _fillStrata = new();
     private readonly ObstacleRises _obstacleRises = new();
+    private readonly FaceChannels _channels;
 
     /// <exception cref="ArgumentException">A layer that does not have one value per cell, a list of IDs that
     /// is too long or has a blank or repeated one, a substrate beyond that list, or a fill off the map or
@@ -31,6 +32,7 @@ public sealed class TerrainGrid : ITerrainReader
 
         Shape = terrain.Shape;
         ChangeRecorder = new TerrainChangeRecorder(Shape);
+        _channels = new FaceChannels(Shape);
         SubstrateCount = terrain.SubstrateIds.Count;
         _surface = CopyOf(terrain.Surface, nameof(terrain.Surface));
         _referenceSurface = CopyOf(terrain.ReferenceSurface, nameof(terrain.ReferenceSurface));
@@ -64,11 +66,11 @@ public sealed class TerrainGrid : ITerrainReader
 
     public ChunkRows<ObstacleRiseRow> ObstacleRises(TerrainChunk chunk) => _obstacleRises.In(Shape, chunk);
 
-    public bool TryGetChannel(FaceIndex face, out FaceChannelRow channel) => throw new NotImplementedException();
+    public bool TryGetChannel(FaceIndex face, out FaceChannelRow channel) => _channels.TryGet(face, out channel);
 
-    public bool IsColumnLocked(CellIndex cell) => throw new NotImplementedException();
+    public bool IsColumnLocked(CellIndex cell) => _channels.Locks(cell);
 
-    public ChunkRows<FaceChannelRow> Channels(TerrainChunk chunk) => throw new NotImplementedException();
+    public ChunkRows<FaceChannelRow> Channels(TerrainChunk chunk) => _channels.In(chunk);
 
     // The base never changes: what was dug is derived from the surface and the pile (ADR-0008 D3).
     public StrataColumnView Column(CellIndex cell)
@@ -150,6 +152,55 @@ public sealed class TerrainGrid : ITerrainReader
                 ChangeRecorder.ReliefChanged(cell);
             }
         }
+    }
+
+    internal bool Separates(FaceIndex face) => _channels.Separates(face);
+
+    internal void SetChannels(ReadOnlySpan<FaceChannelRow> channels)
+    {
+        foreach (var channel in channels)
+        {
+            if (_channels.Set(channel))
+            {
+                NoteChannelChange(channel.Face);
+            }
+        }
+    }
+
+    internal void RemoveChannels(ReadOnlySpan<FaceIndex> faces)
+    {
+        foreach (var face in faces)
+        {
+            if (_channels.Remove(face))
+            {
+                NoteChannelChange(face);
+            }
+        }
+    }
+
+    private void NoteChannelChange(FaceIndex face)
+    {
+        var (owner, neighbour) = _channels.CellsOf(face);
+
+        ChangeRecorder.FaceChanged(face, owner);
+        RefreshChannelCell(owner);
+        RefreshChannelCell(neighbour);
+    }
+
+    // The bit is derived from the channels left around the cell, whatever order they came and went in.
+    private void RefreshChannelCell(CellIndex cell)
+    {
+        var occupancy = Occupancy(cell);
+        var refreshed = _channels.TakesUp(cell, _surface)
+            ? occupancy | CellOccupancy.ChannelCell
+            : occupancy & ~CellOccupancy.ChannelCell;
+        if (refreshed == occupancy)
+        {
+            return;
+        }
+
+        _occupancy[cell.Value] = (byte)refreshed;
+        ChangeRecorder.OccupancyChanged(cell);
     }
 
     // The pile goes first, from the top; then what is left of the top layer; then the bottom layer.

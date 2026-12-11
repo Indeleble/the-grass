@@ -1,3 +1,6 @@
+using System;
+using TheGrass.Simulation.Entities;
+
 namespace TheGrass.Simulation.World.Terrain;
 
 /// <summary>The channel of a face (ADR-0008 D4, ADR-0020 D1): there is one while its row exists, shut or not.
@@ -10,3 +13,150 @@ namespace TheGrass.Simulation.World.Terrain;
 /// <param name="IsConduit">One of the two faces of a conduit under a wall.</param>
 public readonly record struct FaceChannelRow(
     FaceIndex Face, ushort WidthCm, int BedUnits, ushort LengthMm, ushort OpeningPermille, bool IsConduit);
+
+/// <summary>
+/// The channels of the map: a sparse table with at most one row per face, sorted by face (ADR-0008 D4 and D9),
+/// and the arithmetic between a face and the two cells it separates.
+/// </summary>
+internal sealed class FaceChannels(GridShape shape)
+{
+    private const int FacesAroundACell = 4;
+
+    // The face of every row apart for the searches, and its owner cell for the reads by chunk.
+    private readonly ColumnStorage<int> _faces = new();
+    private readonly ColumnStorage<int> _cells = new();
+    private readonly ColumnStorage<FaceChannelRow> _rows = new();
+
+    public bool TryGet(FaceIndex face, out FaceChannelRow channel)
+    {
+        var exists = TryFind(face, out var at);
+        channel = exists ? _rows[at] : default;
+
+        return exists;
+    }
+
+    /// <returns>False if the face already had that very channel.</returns>
+    public bool Set(FaceChannelRow channel)
+    {
+        if (TryFind(channel.Face, out var at))
+        {
+            if (_rows[at] == channel)
+            {
+                return false;
+            }
+
+            _rows[at] = channel;
+
+            return true;
+        }
+
+        _faces.ReserveRow();
+        _cells.ReserveRow();
+        _rows.ReserveRow();
+        _faces.InsertAt(at, channel.Face.Value);
+        _cells.InsertAt(at, OwnerOf(channel.Face).Value);
+        _rows.InsertAt(at, channel);
+
+        return true;
+    }
+
+    /// <returns>False if the face had no channel.</returns>
+    public bool Remove(FaceIndex face)
+    {
+        if (!TryFind(face, out var at))
+        {
+            return false;
+        }
+
+        _faces.RemoveRange(at, 1);
+        _cells.RemoveRange(at, 1);
+        _rows.RemoveRange(at, 1);
+
+        return true;
+    }
+
+    public ChunkRows<FaceChannelRow> In(TerrainChunk chunk) => new(_cells.Values, _rows.Values, shape, chunk);
+
+    /// <summary>Whether one of the four faces of the cell has a channel (N1).</summary>
+    public bool Locks(CellIndex cell) => FindAround(cell, stackalloc FaceIndex[FacesAroundACell]) > 0;
+
+    /// <summary>Whether some channel around the cell takes it up: a channel takes the lower of its two cells,
+    /// and at the same elevation that of the lower index (N1).</summary>
+    public bool TakesUp(CellIndex cell, ReadOnlySpan<int> surface)
+    {
+        Span<FaceIndex> faces = stackalloc FaceIndex[FacesAroundACell];
+        var count = FindAround(cell, faces);
+        foreach (var face in faces[..count])
+        {
+            var (owner, neighbour) = CellsOf(face);
+            if (cell == (surface[neighbour.Value] < surface[owner.Value] ? neighbour : owner))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether the face is on the map and has a cell on both sides.</summary>
+    public bool Separates(FaceIndex face)
+    {
+        if (face.Value >= shape.FaceCount)
+        {
+            return false;
+        }
+
+        var position = shape.CellAt(OwnerOf(face));
+
+        return IsEast(face) ? position.X < shape.WidthCells - 1 : position.Z < shape.HeightCells - 1;
+    }
+
+    /// <summary>The two cells of a face that <see cref="Separates"/>, the lower index first.</summary>
+    public (CellIndex Owner, CellIndex Neighbour) CellsOf(FaceIndex face)
+    {
+        var owner = OwnerOf(face);
+
+        return (owner, new CellIndex(owner.Value + (IsEast(face) ? 1 : shape.WidthCells)));
+    }
+
+    // The inverse of the numbering of GridShape: two faces per cell, the east one first.
+    private CellIndex OwnerOf(FaceIndex face) => new(face.Value / (shape.FaceCount / shape.CellCount));
+
+    private bool IsEast(FaceIndex face) => face == shape.EastFace(OwnerOf(face));
+
+    // The faces of the cell that have a channel: its own two and one of the west and of the north neighbour.
+    private int FindAround(CellIndex cell, Span<FaceIndex> found)
+    {
+        var position = shape.CellAt(cell);
+        var count = 0;
+        Keep(shape.EastFace(cell), found, ref count);
+        Keep(shape.SouthFace(cell), found, ref count);
+        if (position.X > 0)
+        {
+            Keep(shape.EastFace(new CellIndex(cell.Value - 1)), found, ref count);
+        }
+
+        if (position.Z > 0)
+        {
+            Keep(shape.SouthFace(new CellIndex(cell.Value - shape.WidthCells)), found, ref count);
+        }
+
+        return count;
+    }
+
+    private void Keep(FaceIndex face, Span<FaceIndex> found, ref int count)
+    {
+        if (TryFind(face, out _))
+        {
+            found[count++] = face;
+        }
+    }
+
+    // Where the row of the face is, or where it would go.
+    private bool TryFind(FaceIndex face, out int at)
+    {
+        at = SortedKeys.FirstAtLeast(_faces.Values, face.Value);
+
+        return at < _faces.Count && _faces[at] == face.Value;
+    }
+}

@@ -16,10 +16,12 @@ public enum TerrainEditKind : byte
     Excavation,
     Fill,
     ObstacleRise,
+    ChannelPlacement,
+    ChannelRemoval,
 }
 
-/// <summary>An excavation, a fill or a change of obstacle rises over a set of cells, applied as a whole
-/// (ADR-0008 D6 and D7).</summary>
+/// <summary>An excavation, a fill or a change of obstacle rises over a set of cells, or a change of channels
+/// over a set of faces, applied as a whole (ADR-0008 D4, D6 and D7).</summary>
 public readonly struct TerrainEdit
 {
     private TerrainEdit(TerrainEditKind kind, ReadOnlyMemory<CellThickness> cells, byte substrate, bool hasSoil)
@@ -34,6 +36,12 @@ public readonly struct TerrainEdit
 
     /// <summary>In any order; the editor walks them by index.</summary>
     public ReadOnlyMemory<CellThickness> Cells { get; }
+
+    /// <summary>Of a channel placement, in any order.</summary>
+    public ReadOnlyMemory<FaceChannelRow> Channels { get; private init; }
+
+    /// <summary>Of a channel removal, in any order.</summary>
+    public ReadOnlyMemory<FaceIndex> Faces { get; private init; }
 
     /// <summary>Of the material laid by a fill.</summary>
     public byte Substrate { get; }
@@ -51,11 +59,12 @@ public readonly struct TerrainEdit
     public static TerrainEdit ObstacleRise(ReadOnlyMemory<CellThickness> cells) =>
         new(TerrainEditKind.ObstacleRise, cells, 0, false);
 
+    /// <param name="channels">For each face, the channel it ends with, whether it had one or not.</param>
     public static TerrainEdit ChannelPlacement(ReadOnlyMemory<FaceChannelRow> channels) =>
-        throw new NotImplementedException();
+        new(TerrainEditKind.ChannelPlacement, default, 0, false) { Channels = channels };
 
     public static TerrainEdit ChannelRemoval(ReadOnlyMemory<FaceIndex> faces) =>
-        throw new NotImplementedException();
+        new(TerrainEditKind.ChannelRemoval, default, 0, false) { Faces = faces };
 }
 
 /// <summary>Why the terrain refuses an edit.</summary>

@@ -20,17 +20,22 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
     public ImmutableArray<MaterialVolume> Apply(in TerrainEdit edit)
     {
         var tally = new MaterialTally();
-        var cells = InCanonicalOrder(edit.Cells);
         switch (edit.Kind)
         {
             case TerrainEditKind.Excavation:
-                grid.Dig(cells, tally);
+                grid.Dig(InCanonicalOrder(edit.Cells), tally);
                 break;
             case TerrainEditKind.Fill:
-                Lay(edit, cells, tally);
+                Lay(edit, InCanonicalOrder(edit.Cells), tally);
                 break;
-            default:
-                grid.SetRises(cells);
+            case TerrainEditKind.ObstacleRise:
+                grid.SetRises(InCanonicalOrder(edit.Cells));
+                break;
+            case TerrainEditKind.ChannelPlacement:
+                grid.SetChannels(InCanonicalOrder(edit.Channels));
+                break;
+            case TerrainEditKind.ChannelRemoval:
+                grid.RemoveChannels(InCanonicalOrder(edit.Faces));
                 break;
         }
 
@@ -60,7 +65,83 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
         return sorted;
     }
 
-    private ReasonCode ReasonToRefuse(in TerrainEdit edit)
+    private static FaceChannelRow[] InCanonicalOrder(ReadOnlyMemory<FaceChannelRow> channels)
+    {
+        var sorted = channels.ToArray();
+        Array.Sort(sorted, (left, right) => left.Face.Value.CompareTo(right.Face.Value));
+
+        return sorted;
+    }
+
+    private static FaceIndex[] InCanonicalOrder(ReadOnlyMemory<FaceIndex> faces)
+    {
+        var sorted = faces.ToArray();
+        Array.Sort(sorted, (left, right) => left.Value.CompareTo(right.Value));
+
+        return sorted;
+    }
+
+    private ReasonCode ReasonToRefuse(in TerrainEdit edit) => edit.Kind switch
+    {
+        TerrainEditKind.ChannelPlacement => ReasonToRefuseChannels(InCanonicalOrder(edit.Channels)),
+        TerrainEditKind.ChannelRemoval => ReasonToRefuseRemoval(InCanonicalOrder(edit.Faces)),
+        _ => ReasonToRefuseCells(edit),
+    };
+
+    private ReasonCode ReasonToRefuseChannels(FaceChannelRow[] channels)
+    {
+        for (var i = 0; i < channels.Length; i++)
+        {
+            // A repeated face is told from its first row, so that the arrival order does not change the reason.
+            var isRepeated = i + 1 < channels.Length && channels[i + 1].Face == channels[i].Face;
+            var reason = ReasonToRefuse(channels[i].Face, isRepeated);
+            if (reason != ReasonCode.None)
+            {
+                return reason;
+            }
+
+            if (!IsWellFormed(channels[i]))
+            {
+                return TerrainEditReasons.InvalidChannel;
+            }
+        }
+
+        return ReasonCode.None;
+    }
+
+    private ReasonCode ReasonToRefuseRemoval(FaceIndex[] faces)
+    {
+        for (var i = 0; i < faces.Length; i++)
+        {
+            var reason = ReasonToRefuse(faces[i], i + 1 < faces.Length && faces[i + 1] == faces[i]);
+            if (reason != ReasonCode.None)
+            {
+                return reason;
+            }
+        }
+
+        return ReasonCode.None;
+    }
+
+    private ReasonCode ReasonToRefuse(FaceIndex face, bool isRepeated)
+    {
+        if (isRepeated)
+        {
+            return TerrainEditReasons.RepeatedFace;
+        }
+
+        return grid.Separates(face) ? ReasonCode.None : TerrainEditReasons.OffMap;
+    }
+
+    private static bool IsWellFormed(in FaceChannelRow channel)
+    {
+        // Openings are thousandths (ADR-0020 D1), so this is fully open.
+        const int fullyOpen = 1000;
+
+        return channel.WidthCm > 0 && channel.LengthMm > 0 && channel.OpeningPermille <= fullyOpen;
+    }
+
+    private ReasonCode ReasonToRefuseCells(in TerrainEdit edit)
     {
         if (edit.Kind == TerrainEditKind.Fill && edit.Substrate >= grid.SubstrateCount)
         {
@@ -115,8 +196,8 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
             return TerrainEditReasons.ThicknessNotPositive;
         }
 
-        // The cell of a ditch is locked (N1).
-        if (grid.Occupancy(cell).HasFlag(CellOccupancy.ChannelCell))
+        // The cell a ditch takes up and the columns on both sides of it are locked (N1).
+        if (grid.Occupancy(cell).HasFlag(CellOccupancy.ChannelCell) || grid.IsColumnLocked(cell))
         {
             return TerrainEditReasons.CellBlocked;
         }
