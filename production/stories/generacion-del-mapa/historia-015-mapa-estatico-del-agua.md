@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `StaticWaterMapTests` en Release 4 de 7 con error (`NotImplementedException` de `StaticWaterMap.Of`; `ChannelBanks_AreFlatEnoughToCrossAnywhere` con orillas de más de 5° en las bocas de las ramblas de `valle-1` a `valle-3`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

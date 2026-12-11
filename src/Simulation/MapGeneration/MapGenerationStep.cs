@@ -23,4 +23,6 @@ internal sealed class MapDraft(MapGenerationRequest request)
     public MapRelief? Relief { get; set; }
 
     public ColumnBase? Column { get; set; }
+
+    public StaticWaterMap? Water { get; set; }
 }
