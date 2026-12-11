@@ -70,7 +70,7 @@ Aplica a `src/Game`:
 - Shaders (`.gdshader`): coste por píxel, divisiones por cero, `TIME` en vez de uniforms por fotograma.
 - UI: lee estado, no lo escribe; no reconstruye listas cada fotograma.
 
-Revisión con contexto limpio: si existe `.claude/agents/godot-csharp-specialist.md`, lanza **un** agente de ese tipo con los archivos y esta lista de la Fase 7. Si no existe, haz tú la fase. Verifica cada hallazgo del agente antes de darlo por bueno: archivo:línea, código citado, `VERIFIED` o `UNVERIFIED — afirmación del revisor`.
+La fase la hace la propia sesión (`.claude/rules/sesiones.md`: sin subagentes por defecto). Solo si el usuario o el prompt piden una revisión con contexto limpio, lanza **un** agente `godot-csharp-specialist` con los archivos y esta lista de la Fase 7, y verifica cada hallazgo antes de darlo por bueno: archivo:línea, código citado, `VERIFIED` o `UNVERIFIED — afirmación del revisor`.
 
 ## Fase 8: Testabilidad
 Con historia: ¿cada caso de `pruebas.md` y cada criterio tiene un camino de código testeable? ¿Hay algo oculto tras `private`/`internal` que un test necesitaría? ¿Hay casos límite nuevos sin test?
