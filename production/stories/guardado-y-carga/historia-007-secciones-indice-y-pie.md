@@ -1,13 +1,13 @@
 # Historia 007: Secciones, pie, índice y cola
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/guardado-y-carga-007-secciones-indice-y-pie
+> **Rama**: sesion/r2-guardado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), «Pendiente de arquitectura»
@@ -24,13 +24,13 @@
 - Límite: escritura en un solo pase.
 
 ## Criterios de aceptación
-- [ ] CA-GUA007-1: GIVEN secciones de varios sistemas WHEN se escriben y leen en un `Stream` en memoria THEN el orden y el contenido son los de D4 y el pie lleva el hash total y por sistema.
-- [ ] CA-GUA007-2: archivo sin cola válida: truncado, rechazo.
-- [ ] CA-GUA007-3: `presentacion` ausente o dañada: la carga sigue y se informa; `registro-ordenes` dañado: registro vacío y se informa.
-- [ ] CA-GUA007-4: dos secciones con el mismo ID fallan al escribir (`InvalidOperationException` (confirmado por el usuario, 2026-12-05)).
-- [ ] CA-GUA007-5: el índice guarda la posición absoluta de cada sección, de modo que un `metadatos` dañado (longitud incluida) no impide encontrar las demás.
-- [ ] Determinismo: dos guardados del mismo estado dan los mismos bytes.
-- [ ] Rendimiento: sin impacto por paso.
+- [x] CA-GUA007-1: GIVEN secciones de varios sistemas WHEN se escriben y leen en un `Stream` en memoria THEN el orden y el contenido son los de D4 y el pie lleva el hash total y por sistema. — `WrittenAndRead_KeepsTheContentAndTheHashes`, `Written_FollowsTheOrderOfTheDecision`
+- [x] CA-GUA007-2: archivo sin cola válida: truncado, rechazo. — `ATruncatedFile_IsRejected`
+- [x] CA-GUA007-3: `presentacion` ausente o dañada: la carga sigue y se informa; `registro-ordenes` dañado: registro vacío y se informa. — `ADamagedPresentation_IsLeftOutAndReported`, `ADamagedCommandLog_IsLeftOutAndReported`, `AMissingPresentation_IsReported`
+- [x] CA-GUA007-4: dos secciones con el mismo ID fallan al escribir (`InvalidOperationException` (confirmado por el usuario, 2026-12-05)). — `TwoSectionsWithTheSameId_CannotBeWritten`
+- [x] CA-GUA007-5: el índice guarda la posición absoluta de cada sección, de modo que un `metadatos` dañado (longitud incluida) no impide encontrar las demás. — `ADamagedMetadataBlock_DoesNotHideTheSections`
+- [x] Determinismo: dos guardados del mismo estado dan los mismos bytes. — `TwoSavesOfTheSameContent_GiveTheSameBytes`
+- [x] Rendimiento: sin impacto por paso.
 
 ## Notas de implementación
 - `Simulation` no interpreta los bytes de `presentacion`. La sección `terreno-instantanea` es de la épica del terreno (vertical slice) y el contenido de `mod:<id>`, de la historia 016.
@@ -49,8 +49,17 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Guardado/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~SaveFileLayoutTests`: los casos fallan con `System.NotImplementedException` (`SaveFileWriter.Write`, `SaveFileReader.Read`).
+**Verde final** (lo rellena /dev-story): 18/18 de `SaveFileLayoutTests`; 1071/1071 con los filtros `Guardado|Loop|Commands|Architecture`; `dotnet format --verify-no-changes` en verde. La batería completa se pasa al final de la sesión.
+
+## Desviaciones
+- [PREGUNTA: aplicada la recomendada] Los IDs de las secciones fuera del hash son `command-log` y `presentation` (ADR-0026).
+- [PREGUNTA: aplicada la recomendada] `metadatos` es una región propia del índice, sin verificar en esta capa: su marco (historia 011) lo verifica. El pie lleva su xxHash64 en el índice; si falla, el archivo es dañado.
+- [PREGUNTA: aplicada la recomendada] La cola son 16 bytes: posición del índice y su xxHash64.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SaveFileWriter, SaveFileReader, SectionIndex
+1. El escritor retiene en memoria cada sección completa antes de escribirla — Consecuencia: ninguna en el MVP (las secciones ya vienen en memoria) — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: production/stories/guardado-y-carga/historia-006-cabecera.md; production/stories/guardado-y-carga/historia-004-continuidad-en-memoria.md
