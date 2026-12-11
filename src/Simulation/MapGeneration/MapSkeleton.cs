@@ -63,6 +63,10 @@ internal sealed class MapSkeleton
 
     public StartPond Pond { get; private set; } = null!;
 
+    public AbandonedMeanders Meanders => throw new NotImplementedException();
+
+    public DryStreams Wadis => throw new NotImplementedException();
+
     public static MapSkeleton Build(ValleyAxis axis, RiverChannel channel, MapGenerationData data)
     {
         // The exit is high enough for the pond and the meanders to stay above zero (V18).

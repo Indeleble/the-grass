@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~LandformTests"` — 11 de 11 fallan con `System.NotImplementedException: The method or operation is not implemented.` (`MapSkeleton.Wadis`/`Meanders`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
