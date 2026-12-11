@@ -39,6 +39,11 @@ public sealed class ViewMirror
         Apply(publication.Chunks, _originStep);
     }
 
+    /// <summary>Raised for every chunk that <see cref="Apply(StepPublication)"/> copies into the replica.</summary>
+#pragma warning disable CS0067 // Stub of the red step: raised by the implementation.
+    public event Action<LayerId, int>? ChunkApplied;
+#pragma warning restore CS0067
+
     /// <returns>Step of the last edit of the chunk; zero without data.</returns>
     public long ChunkVersion(LayerId layer, int chunkIndex) =>
         _layers.TryGetValue(layer, out var found)

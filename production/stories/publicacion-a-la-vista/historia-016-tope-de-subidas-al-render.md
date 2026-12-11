@@ -1,7 +1,7 @@
 # Historia 016: Tope de subidas de trozos al render por fotograma
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Bloqueada — la historia 012 (réplica de la vista) no está hecha
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -48,7 +48,8 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/View/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "UploadSchedulerTests|ViewMirrorChunkEventTests"` — fallan con `System.NotImplementedException` (`MarkDirty`, `NextBatch`), con «Assert.Throws() Failure: No exception was thrown» (límites ≤ 0) y el evento `ViewMirror.ChunkApplied` no se dispara.
+**Lo que no cuadraba**: la historia figuraba `Bloqueada` por la 012 (réplica de la vista), que ya está en el código (`ViewMirror`, con sus tests en verde): cuenta como cumplida. `UploadScheduler` no puede saber qué trozos cambian sin un aviso de la réplica: se añade `ViewMirror.ChunkApplied` (el archivo ya figuraba en la historia).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
