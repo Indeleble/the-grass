@@ -1,13 +1,13 @@
 # Historia 014: Conjunto de mods y hash de `data/` al cargar
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/guardado-y-carga-014-mods-y-datos-al-cargar
+> **Rama**: sesion/r2-guardado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), regla 25; `partida/opciones-y-mods` (aprobada), reglas 19 y 20
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ModSetCheckTests`: fallan con `System.NotImplementedException` (`ModSetCheck.Compare`, `Accept`, `AcceptData`); los de la cabecera y la escritura, con `Assert.Throws() Failure: No exception was thrown`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
