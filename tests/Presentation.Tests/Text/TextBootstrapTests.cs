@@ -146,6 +146,36 @@ public sealed class TextBootstrapTests : IDisposable
         Assert.Equal(Greeting, Assert.Single(section.Errors).Key);
     }
 
+    [Fact]
+    public void ATextOfAModWithoutGlyph_IsAWarningOnTheModAndIsStillShown()
+    {
+        var mod = Mod("cyrillic", "es", Entry(Greeting, "Привет"), languageFile: false);
+
+        var startup = TextBootstrap.Load([BaseGame(), mod], _store, "es", codePoint => codePoint < 0x400);
+
+        Assert.False(startup.BlocksStartup);
+        Assert.Equal("Привет", Text(startup, Greeting));
+        var section = Assert.Single(startup.Report.Mods);
+        Assert.Empty(section.Errors);
+        Assert.Equal(6, section.Warnings.Count);
+        Assert.All(section.Warnings, warning => Assert.Equal("MissingGlyph", warning.Kind));
+        Assert.StartsWith(
+            "character without glyph in the game's typeface: U+041F",
+            section.Warnings[0].Detail,
+            StringComparison.Ordinal);
+        Assert.Equal(Greeting, section.Warnings[0].Key);
+    }
+
+    // The texts of the game are checked by CA-22, not reported at run time: the base game has no mod row.
+    [Fact]
+    public void ATextOfTheGameWithoutGlyph_AddsNoReport()
+    {
+        var startup = TextBootstrap.Load([BaseGame()], _store, "es", _ => false);
+
+        Assert.Empty(startup.Report.Mods);
+        Assert.False(startup.BlocksStartup);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

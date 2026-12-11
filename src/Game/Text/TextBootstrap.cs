@@ -42,7 +42,12 @@ public static class TextBootstrap
     }
 
     /// <param name="layers">The first layer is the base game.</param>
-    public static TextStartup Load(IReadOnlyList<LocaleLayer> layers, ILanguageSettingStore store, string? systemLanguage)
+    /// <param name="hasGlyph">Says whether the typeface of the game can draw a code point; without it none is checked.</param>
+    public static TextStartup Load(
+        IReadOnlyList<LocaleLayer> layers,
+        ILanguageSettingStore store,
+        string? systemLanguage,
+        Func<int, bool>? hasGlyph = null)
     {
         ArgumentNullException.ThrowIfNull(layers);
 
