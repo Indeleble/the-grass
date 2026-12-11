@@ -1,11 +1,29 @@
 using System;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 
 namespace TheGrass.Content;
 
 /// <summary>The parameters of the water core that the simulation reads.</summary>
 /// <param name="ChunkSideCells">Side of the square chunk that the water and the terrain grid share.</param>
-public sealed record WaterCoreParameters(int ChunkSideCells) : IContentRecord
+/// <param name="ReadDelaySteps">Steps the view lags behind the solver (R).</param>
+/// <param name="CflAlpha">Courant number of the solver (α).</param>
+/// <param name="CflSurfaceFactor">Factor on α for the surface flow.</param>
+/// <param name="DiffusionTheta">Weight of the de Almeida diffusion on the surface flow (θ).</param>
+/// <param name="ActivationPeriodSubsteps">Substeps between two activation passes.</param>
+/// <param name="MinSubsteps">Fewest substeps in a step.</param>
+/// <param name="GpuBudgetMsPerFrame">Milliseconds of GPU per frame for the water.</param>
+/// <param name="StormGpuBudgetMsPerFrame">The same, while a storm is on.</param>
+public sealed record WaterCoreParameters(
+    int ChunkSideCells,
+    int ReadDelaySteps,
+    Ratio CflAlpha,
+    Ratio CflSurfaceFactor,
+    Ratio DiffusionTheta,
+    int ActivationPeriodSubsteps,
+    int MinSubsteps,
+    Ratio GpuBudgetMsPerFrame,
+    Ratio StormGpuBudgetMsPerFrame) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {
@@ -28,5 +46,6 @@ public static class WaterCoreBinding
     public static ParameterBinding Parameters =>
         ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, _) => new WaterCoreParameters(
             // The schema has fixed it; an integer may still be written as '16.0', which only decimal reads.
-            (int)root.Value[ChunkSide]!.GetValue<decimal>()));
+            (int)root.Value[ChunkSide]!.GetValue<decimal>(),
+            default, default, default, default, default, default, default, default));
 }

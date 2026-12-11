@@ -1,7 +1,7 @@
 # Historia 001: Parámetros del solver en datos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -48,7 +48,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterCoreDataTests"` — fallan los tests de rango, de datos base y de rechazo por nombre con `[read_delay_steps] key not allowed (All values fail against the false schema)`: el esquema aún no admite los parámetros nuevos (`WaterCoreParameters` solo tiene firma; el binding rellena `default`).
+**Lo que no cuadraba con el código existente**: la historia lista cuatro archivos «nuevos», pero `data/water/core/*` y `WaterCoreBinding.cs` ya existían con `chunk_side_cells` (rejilla-del-terreno 002); esta historia los amplía.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
