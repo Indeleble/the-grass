@@ -243,7 +243,9 @@ public sealed class ResourceCatalogValidationTests : IDisposable
         Copy(SchemaPath);
         Copy(SubstrateBinding.DataPath);
         Copy(Path.ChangeExtension(SubstrateBinding.DataPath, ".schema.json"));
-        Write(UsesData, $$"""{ "schema_version": 1, "uses": [ { "id": "wall", "resource": "{{cited}}" } ] }""");
+        Write(UsesData, $$"""
+            { "$schema": "uses.schema.json", "schema_version": 1, "uses": [ { "id": "wall", "resource": "{{cited}}" } ] }
+            """);
         Write(UsesSchema, """
             { "type": "object", "properties": { "uses": { "type": "array", "items": { "type": "object",
               "properties": { "id": { "type": "string" }, "resource": { "type": "string", "x-ref": "resources" } } } } } }
