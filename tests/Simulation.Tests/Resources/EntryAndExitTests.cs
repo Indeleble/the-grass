@@ -185,6 +185,29 @@ public class EntryAndExitTests
         Assert.Equal(lot.Variant, stored.Variant);
     }
 
+    // A command carries the lot in parts, so what a lot could never be is rejected, not applied.
+    [Theory]
+    [InlineData(99, 0, 0)] // a resource that is not loaded
+    [InlineData(0, 2, 1)] // a discrete value past the list
+    [InlineData(0, 0, 0)] // a sum short
+    [InlineData(0, 0, 2)] // a sum too many
+    public void Apply_EntryOfALotThatCannotBe_IsRejected(int resource, int substrate, int sums)
+    {
+        var variant = Lot.Create(
+            _catalogue, "earth", 1, [("substrate", "clay"), ("soil", "with")], [("ph", 7_000)]).Variant;
+        var forged = variant with
+        {
+            ResourceId = resource == 0 ? variant.ResourceId : resource,
+            Discrete = [substrate, 0],
+        };
+
+        var ticket = _queue.SinkForSystem(Miner).Emit(new EnterResourceCommand(
+            Key(Excavated), _storage, forged, 1, [.. Enumerable.Repeat((Int128)7_000, sums)]));
+
+        AssertRejected(ResourceFlowRejections.MalformedLot, Apply(ticket));
+        Assert.Empty(_state.Sites.LotsOf(_storage));
+    }
+
     // CA-05: an amount of a command is a whole number of minimum units, and half a piece is none.
     [Fact]
     public void Amount_TwoAndAHalfPieces_CannotBeSentInACommand()

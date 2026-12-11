@@ -63,6 +63,8 @@ public static class ResourceFlowRejections
     public static ReasonCode NoSuchSite => new(10);
 
     public static ReasonCode DoesNotFit => new(11);
+
+    public static ReasonCode MalformedLot => new(12);
 }
 
 /// <summary>The registration of the commands of entries and exits.</summary>
