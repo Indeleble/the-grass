@@ -1,7 +1,7 @@
 # Historia 006: Petición, fases, progreso y cancelación
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,10 +24,10 @@
 - Límite: hueco de cancelación ≤ 500 ms.
 
 ## Criterios de aceptación
-- [ ] CA-18a: las fases se recorren en orden, sin saltos. CA-18c: cancelar en Relieve da Cancelado sin datos.
-- [ ] CA-18b: generar sobre un valle en Listo se rechaza.
-- [ ] CA-16: 3999, 4001, 0 y 8000 m se rechazan.
-- [ ] CA-15b y semilla larga: textos distintos dan semillas de 64 bits distintas; más de 64 caracteres no se recorta.
+- [x] CA-18a: las fases se recorren en orden, sin saltos. CA-18c: cancelar en Relieve da Cancelado sin datos. — `Run_UntilTheEnd_GoesThroughEveryPhaseInOrder`, `Run_CancelledDuringRelief_IsCancelledWithoutData`
+- [x] CA-18b: generar sobre un valle en Listo se rechaza. — `Run_OverAReadyValley_IsRejectedAndTheValleyDoesNotChange`
+- [x] CA-16: 3999, 4001, 0 y 8000 m se rechazan. — `Generate_ASizeTheMvpDoesNotOffer_IsRejected`
+- [x] CA-15b y semilla larga: textos distintos dan semillas de 64 bits distintas; más de 64 caracteres no se recorta. — `Generate_DifferentTexts_GiveDifferentSeeds`, `Generate_ASeedLongerThan64Characters_IsNotCutShort`
 
 ## Notas de implementación
 - Las fases entran como pasos inyectados, vacíos en esta historia; cada historia siguiente aporta el suyo.
@@ -41,6 +41,8 @@
 - src/Simulation/MapGeneration/MapGenerationPhase.cs
 - src/Simulation/MapGeneration/IMapGenerator.cs
 - src/Simulation/MapGeneration/MapGenerator.cs
+- src/Simulation/MapGeneration/MapGenerationStep.cs
+- src/Simulation/MapGeneration/ValleyGeneration.cs
 - tests/Simulation.Tests/MapGeneration/MapGeneratorPhaseTests.cs
 
 ## Casos de prueba
@@ -49,7 +51,20 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/MapGeneration/`, antes que la implementación.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~MapGeneratorPhaseTests` → «Con error: 17, Superado: 0, Total: 17». Cada uno falla con `System.NotImplementedException` en `MapGenerator..ctor`, por ejemplo `Run_UntilTheEnd_GoesThroughEveryPhaseInOrder`, `Run_CancelledDuringRelief_IsCancelledWithoutData` y `Generate_ASizeTheMvpDoesNotOffer_IsRejected`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test --filter "FullyQualifiedName~MapGenerat|FullyQualifiedName~Architecture"` → 795 pasan, 0 fallan; `dotnet format --verify-no-changes` y build sin warnings. La suite entera se pasa al final de la sesión (ver la historia 008). Línea base antes de tocar nada: 5324 pasan y falla `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` por tiempo (31,9 s, con otras sesiones compilando en la misma máquina).
+
+## Desviaciones y decisiones
+- La petición lleva el tamaño en metros (`MapSizeM`), no en celdas como el borrador de interfaces de ADR-0009: CA-16 rechaza 3999 m, que no es un número entero de celdas de 2 m. [PREGUNTA: aplicada la recomendada]
+- Archivos de más sobre la lista: `ValleyGeneration.cs` (el estado de una creación, para CA-18b y CA-18c; el generador sigue sin estado) y `MapGenerationStep.cs` (paso y borrador del valle). Son 6 de 6.
+- Cancelar lanza `OperationCanceledException` y deja la creación en `Cancelled`. [PREGUNTA: aplicada la recomendada]
+- Una semilla vacía se rechaza (especificación, «Casos límite»: la simulación no la admite).
+- El progreso cuenta pasos por fase; los «pesos fijos por fase» de ADR-0009 D12 quedan para quien pinte la barra. [PREGUNTA: aplicada la recomendada]
+- `/soak-test` aplazado (no existe SimCli).
+
+## Revisión de código
+Fecha: 2026-12-11 · Autorrevisión (misma sesión) · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/MapGeneration/*`, `MapGeneratorPhaseTests.cs`
+1. El constructor de `MapGenerator` es interno y no hay fábrica pública con los pasos reales — Consecuencia: `Game` y SimCli no pueden crear el generador — Propuesta: deuda (disparador: primera historia que genere un mapa fuera de los tests, 020 o 022).
+2. El progreso no incluye la fracción dentro de un paso ni los pesos por fase de ADR-0009 D12 — Consecuencia: la barra avanzará a saltos — Propuesta: deuda (disparador: historia de interfaz de «partida nueva»).
 
 ## Dependencias
 - Depende de: historia 002
