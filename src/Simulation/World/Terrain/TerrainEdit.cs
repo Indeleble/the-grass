@@ -50,12 +50,22 @@ public readonly struct TerrainEdit
     /// <param name="cells">For each cell, the rise it ends with, not what is added; 0 removes it.</param>
     public static TerrainEdit ObstacleRise(ReadOnlyMemory<CellThickness> cells) =>
         new(TerrainEditKind.ObstacleRise, cells, 0, false);
+
+    public static TerrainEdit ChannelPlacement(ReadOnlyMemory<FaceChannelRow> channels) =>
+        throw new NotImplementedException();
+
+    public static TerrainEdit ChannelRemoval(ReadOnlyMemory<FaceIndex> faces) =>
+        throw new NotImplementedException();
 }
 
 /// <summary>Why the terrain refuses an edit.</summary>
 public static class TerrainEditReasons
 {
     public static ReasonCode RiseNegative => new(7);
+
+    public static ReasonCode RepeatedFace => new(8);
+
+    public static ReasonCode InvalidChannel => new(9);
 
     public static ReasonCode OffMap => new(1);
 

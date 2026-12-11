@@ -5,7 +5,7 @@
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-008-canales-por-cara
+> **Rama**: sesion/r1-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -51,7 +51,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~FaceChannelTests`, con solo las firmas:
+```
+Con error! - Con error: 26, Superado: 0, Total: 26
+System.NotImplementedException : at TerrainEdit.ChannelPlacement(ReadOnlyMemory`1 channels)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

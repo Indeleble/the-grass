@@ -64,6 +64,12 @@ public sealed class TerrainGrid : ITerrainReader
 
     public ChunkRows<ObstacleRiseRow> ObstacleRises(TerrainChunk chunk) => _obstacleRises.In(Shape, chunk);
 
+    public bool TryGetChannel(FaceIndex face, out FaceChannelRow channel) => throw new NotImplementedException();
+
+    public bool IsColumnLocked(CellIndex cell) => throw new NotImplementedException();
+
+    public ChunkRows<FaceChannelRow> Channels(TerrainChunk chunk) => throw new NotImplementedException();
+
     // The base never changes: what was dug is derived from the surface and the pile (ADR-0008 D3).
     public StrataColumnView Column(CellIndex cell)
     {
