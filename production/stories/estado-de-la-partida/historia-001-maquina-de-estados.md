@@ -1,13 +1,13 @@
 # Historia 001: Máquina de estados de la partida
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/estado-de-la-partida-001-maquina-de-estados
+> **Rama**: sesion/r1-estado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), «Estados y transiciones», reglas 10 y 11
@@ -49,6 +49,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Partida/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~Partida"` (2026-12-11), con solo las firmas: fallan todos los casos de `GameStateMachineTests` con `System.NotImplementedException` en `Status`, `TryChangeTo` o `WriteState`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
