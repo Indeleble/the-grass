@@ -1,7 +1,7 @@
 # Historia 002: Altura del terreno en la vista (`TerrainHeightSampler`)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -44,7 +44,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/View/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainHeightSamplerTests"` — los tests de consulta fallan con `System.NotImplementedException` (firma vacía de `HeightAt`) y `Constructor_AReplicaOfAnotherSize_Throws` por aserción (no lanza).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
