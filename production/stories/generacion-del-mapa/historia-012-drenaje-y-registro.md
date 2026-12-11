@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FinishingTests"` — 21 de 21 fallan, todos con `System.NotImplementedException` (`DrainSteps.Of`, `Drainage`, `CorrectionLog.Add`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
