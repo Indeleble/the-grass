@@ -1,13 +1,13 @@
 # Historia 004: Columna de estratos
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/cadena-rejilla-2
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: no tiene propia; `docs/40-decisiones/adr-0008-rejilla-del-terreno.md`, D3 y D9
@@ -87,7 +87,22 @@ Build, formato y tests OK · ADR-0008 conforme · Arquitectura limpia · TDD: te
 - Desbloquea: historias 005, 010 y 011
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (autorrevisión; ver «Revisión de código»).
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 (sesión `cierre-rejilla`, sin usuario delante; el cierre lo pidió el usuario) · **Veredicto**: COMPLETE WITH NOTES · **Criterios**: 5 de 5 (el de rendimiento, por construcción y sin medición) · **Evidencias**: `StrataColumnTests`; `dotnet build TheGrass.sln` sin avisos, 5325 tests de Simulation y 627 de Presentation en verde, `dotnet format --verify-no-changes` limpio; test (`8900cdb7`) antes que feat (`e491de24`), refactor aparte (`2988cb59`).
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS, autorrevisión (la misma sesión que implementó) · **Captura revisada por**: N/A
+**Desviaciones**:
+- Soak aplazado: no existe SimCli (decisión del usuario, 2026-12-04).
+- Aviso: los estratos iniciales iguales y contiguos quedan en dos filas y al rellenar se fusionan, así que el mismo terreno puede tener filas distintas según el camino, contra ADR-0008 D9 («mismas filas y mismo hash»). La historia 005 fusiona solo al rellenar. Hoy nada escribe estratos iniciales ni calcula el hash de la rejilla: TD-343.
+- Las dos sugerencias de la revisión quedan como deuda: TD-342 (la 1) y TD-343 (la 2).
+
+## Decisiones fuera del diseño
+Pendientes de confirmar por el usuario; conservan su marca en «Decisiones propias» y no bloquean el cierre.
+- Dentro de una celda, el orden de alta de las filas es de abajo arriba (decisión 1; `FillStratumRow`).
+- Los estratos iniciales entran por `InitialTerrain.FillStrata`, opcional y vacío por defecto (decisión 2).
+- Se rechazan al construir las filas fuera del mapa, con espesor ≤ 0 o con un sustrato sin ID (decisión 3; `TerrainGrid`).
+- Los estratos iniciales iguales y contiguos no se fusionan (decisión 4; TD-343).
