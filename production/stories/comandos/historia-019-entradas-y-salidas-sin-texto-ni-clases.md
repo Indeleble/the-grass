@@ -1,0 +1,68 @@
+# Historia 019: Las entradas y salidas de recursos sin texto ni clases
+
+> **Épica**: comandos (`production/epics/comandos.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**:
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 12; especificación de recursos y materiales (aprobada), regla 6
+**Pruebas**: `docs/10-sistemas/partida/tiempo/pruebas.md`, CA-23e2
+**Requisitos**: TR-trazado-006
+**ADR**: ADR-0003 (aprobado), D1, D6 y D10
+**Resumen del ADR**: un comando es un valor sin texto ni referencias; cada tipo de entrada o salida tiene un dueño declarado al arrancar.
+**Versión del ADR**: 2026-11-30
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: los IDs de texto se convierten a enteros al arrancar, en orden estable.
+- Prohibido: que el orden de registro decida un número.
+- Límite: sin presupuesto propio.
+
+## Origen
+Tercera de tres correcciones de los seis comandos que incumplen CA-C006-1 (historia 006). Decisión del usuario del 2026-12-11: «historia de corrección para los seis».
+
+## Criterios de aceptación
+- [ ] CA-C019-1: `EnterResourceCommand` y `LeaveResourceCommand` no incumplen ninguna regla y `KnownViolations` queda vacía.
+- [ ] CA-C019-2: el tipo de entrada o salida viaja como un entero estable, que no depende del orden en que se declaran los dueños; el valor por defecto sigue siendo «sin tipo» y se rechaza.
+- [ ] CA-C019-3: la entrada de un lote conserva cantidad y sumas de los atributos continuos exactamente.
+- [ ] CA-C019-4: las razones de rechazo y los registros de entradas y salidas no cambian; los diagnósticos siguen nombrando el tipo por su ID de texto.
+- [ ] CA-006: la historia 006 puede marcar CA-C006-1 como cumplido.
+
+## Notas de implementación
+- `[PREGUNTA: aplicada la recomendada]` El entero se asigna al cerrar las declaraciones, en orden ordinal del ID de texto, como el resto de contenidos.
+- El comando de entrada lleva variante, cantidad y sumas; el manejador reconstruye el lote con las mismas comprobaciones.
+
+## Fuera de alcance
+- Los códecs de estos comandos para el guardado de la cola.
+
+## Archivos
+- src/Simulation/Commands/StockFlowId.cs
+- src/Simulation/Commands/StockFlowOwners.cs
+- src/Simulation/Resources/ResourceOwnership.cs
+- src/Simulation/Resources/ResourceCommands.cs
+- src/Simulation/Resources/Lot.cs
+- tests/Simulation.Tests/Architecture/CommandRulesTests.cs
+- tests/Simulation.Tests/Resources/ y los de comandos que declaren dueños
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: historia 018
+- Desbloquea: cierre de la 006; códecs de los comandos de recursos
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible.)
+- [ ] /revisar-codigo aprobado.

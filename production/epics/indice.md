@@ -7,7 +7,7 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 22 | 22 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 34 | 4 (3) | 0 | Lista |
-| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 16 | 15 | 0 | 0 | Lista |
+| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 19 | 15 | 3 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 17 | 11 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 10 | 5 | 2 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 11 | 6 (1) | 0 | Lista |
@@ -21,9 +21,9 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 11 | 0 | 0 | Lista |
 | [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 11 | 9 | 2 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | sin crear | 0 | 0 | 0 | Lista |
-| **Total** | | | **312** | **231** | **54 (5)** | **20** | |
+| **Total** | | | **315** | **231** | **57 (5)** | **20** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-11, tras el cierre de la ronda 2. Las columnas no suman 312 porque quedan **7 implementadas sin cerrar**: comandos 1 (006, BLOCKED), recursos-y-materiales 2 (002 NOT ASSESSED y 006 BLOCKED) y textos-traducibles 4 (017 y 018 NOT ASSESSED; 019 y 020 BLOCKED). El motivo está al final de cada historia.
+Cifras contadas en las cabeceras de las historias el 2026-12-11, tras el cierre de la ronda 2. Las columnas no suman 315 porque quedan **7 implementadas sin cerrar**: comandos 1 (006, BLOCKED), recursos-y-materiales 2 (002 NOT ASSESSED y 006 BLOCKED) y textos-traducibles 4 (017 y 018 NOT ASSESSED; 019 y 020 BLOCKED). El motivo está al final de cada historia.
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
