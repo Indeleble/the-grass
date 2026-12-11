@@ -43,8 +43,9 @@ public sealed record ModHostGame(
 
 /// <summary>
 /// The mods of one game (ADR-0021 D2): initialises them and announces to them in phase 4, announcement by
-/// announcement and, within each, in the ordinal order of their ids. One host per game. What a mod throws is not
-/// caught yet: it leaves the step unusable, and its commands of that call are dropped.
+/// announcement and, within each, in the ordinal order of their ids. One host per game. What a mod throws while
+/// being announced to drops the commands of that call and is told to <see cref="IModFailureSink"/>; the game goes on
+/// and the mod is called again (ADR-0021 D12). What it throws while being initialised stops the game from starting.
 /// </summary>
 public sealed class ModHost : IStepProcess
 {
@@ -52,6 +53,7 @@ public sealed class ModHost : IStepProcess
     private readonly CommandTypeRegistry _types;
     private readonly Calendar _calendar;
     private readonly ModClock _clock;
+    private readonly IModFailureSink _failures;
     private readonly (IMod Instance, ModSetup Setup, ModContext Context)[] _mods;
     private bool _isStarted;
     private bool _isReady;
@@ -64,6 +66,7 @@ public sealed class ModHost : IStepProcess
     {
         _commands = game.Commands;
         _types = game.Types;
+        _failures = game.Failures;
         _calendar = new Calendar(game.Time.WorldStepSeconds, game.Time.DaysPerSeason, game.Time.StartSecondOfDay);
         _clock = new ModClock(game.Time);
 
@@ -89,9 +92,7 @@ public sealed class ModHost : IStepProcess
         _clock.Set(completedSteps, _calendar.DateAt(completedSteps));
         foreach (var mod in _mods)
         {
-            using var call = Open(mod.Context);
-            mod.Setup.Initialize(mod.Instance);
-            call.Commit();
+            Start(mod.Instance, mod.Setup, mod.Context);
         }
 
         _isReady = true;
@@ -162,11 +163,46 @@ public sealed class ModHost : IStepProcess
             var handlers = mod.Setup.HandlersOf(info.Kind);
             for (var index = 0; index < handlers.Count; index++)
             {
-                using var call = Open(mod.Context);
-                handlers[index](info);
-                call.Commit();
+                Call(mod.Context, handlers[index], info);
             }
         }
+    }
+
+    private void Start(IMod instance, ModSetup setup, ModContext context)
+    {
+        using var call = Open(context);
+        try
+        {
+            setup.Initialize(instance);
+        }
+#pragma warning disable CA1031 // Whatever a mod throws has to come out naming it.
+        catch (Exception failure)
+#pragma warning restore CA1031
+        {
+            throw new ModStartException(context.ModId, failure);
+        }
+
+        call.Commit();
+    }
+
+    // Not committing is what drops what the mod sent before it threw. The commit is outside the try: if the queue
+    // refuses a command, that is a defect of the game and not of the mod.
+    private void Call(ModContext context, Action<AnnouncementInfo> handler, AnnouncementInfo info)
+    {
+        using var call = Open(context);
+        try
+        {
+            handler(info);
+        }
+#pragma warning disable CA1031 // A mod may throw anything and the game goes on (ADR-0021 D12).
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            _failures.ModFailed(context.ModId, _clock.Day);
+            return;
+        }
+
+        call.Commit();
     }
 
     private ModCommandScope Open(ModContext context) => ModCommandScope.Open(_commands, _types, context.ModId);
