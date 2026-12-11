@@ -36,7 +36,8 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
     }
 
     /// <param name="systems">In ordinal order of their ids.</param>
-    internal void Restore(IReadOnlyList<ISavableState> systems, ILoadContext context)
+    /// <param name="contextFor">Asked for a context right before each call to a system.</param>
+    internal void Restore(IReadOnlyList<ISavableState> systems, Func<ISavableState, ILoadContext> contextFor)
     {
         // Checked before importing anything, so that a save of other systems changes none.
         ThrowIfOtherSystems(systems);
@@ -44,12 +45,12 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
         for (var i = 0; i < systems.Count; i++)
         {
             var section = Sections[i];
-            systems[i].ImportState(new CanonicalReader(section.State), section.StateVersion, context);
+            systems[i].ImportState(new CanonicalReader(section.State), section.StateVersion, contextFor(systems[i]));
         }
 
         foreach (var system in systems)
         {
-            system.RebuildDerived(context);
+            system.RebuildDerived(contextFor(system));
         }
     }
 

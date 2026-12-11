@@ -41,5 +41,5 @@ public sealed class SaveCoordinator(SimulationWorld world)
     /// <see cref="System.IO.InvalidDataException"/> on sections it cannot load; the world is then unusable.
     /// </summary>
     public static void Restore(StateSectionSet save, SimulationWorld target, ILoadContext context) =>
-        save.Restore(target.SavableStates(), context);
+        save.Restore(target.SavableStates(), _ => context);
 }
