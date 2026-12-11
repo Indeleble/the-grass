@@ -1,7 +1,7 @@
 # Historia 019: Función de garantías sobre 100 semillas
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada (parcial: CA-27 aplazado)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -44,8 +44,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde sobre las 100 semillas.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `f11454ad`): `Guarantees_HoldOnTheSeedsOfTheSuite` falla con `valle-1: CA-05d (4): soft scarp 0,21 at (2519, 981)` y `valle-2: CA-05d (5)`; los gradientes extremos (CA-04b) fallan por lo mismo; el canal profundo (CA-27) falla con CA-04c (4), CA-05d (8) y CA-12f (8769).
+**Causa y arreglo** (commit `f1723156`): un escarpe bajo la pared de una rambla pierde el vecino empinado que lo hacía escarpe (el vecino queda en el registro de correcciones). `DryStreams.Carve` ahora marca como rambla el escarpe dentro de su huella. Cambia la salida con los mismos datos: `GeneratorVersion` 1 → 2 y hashes de referencia nuevos (`599026F4A57C6C0A`, `1F2E4CFD58A76328`).
+**Verde final**: semillas de la suite, CA-04b (gradientes 0,0002 y 0,005) y batería completa: 6446 + 1023 tests superados, 1 omitido (CA-27), build sin warnings.
+**Pendiente**: CA-27 (canal de 1 m de hondo y 6 m de ancho) queda con `Skip` y motivo. El canal es una caja a nivel de celda: el escalón de 1 m en 2 m (0,5) supera `pendiente_natural_max_grados` (CA-12f) y, si se rampan las orillas dentro del ancho del canal (V19), las orillas chocan con la conexión del estanque, que CA-07b exige al nivel del lecho (quedaron 6 celdas de CA-12f, 1 de CA-05d y CA-07b). Hace falta decidir la sección del canal profundo (y la conexión del estanque), no un retoque. `[PREGUNTA: aplazada, sin tocar criterios]`.
+**Barrido de 100 semillas**: no ejecutado aquí (`HundredSeeds_*` son `Explicit`; el barrido largo es de la 022).
+**Autorrevisión** (`/revisar-codigo`): arquitectura (solo Simulation, sin Godot), determinismo (sin azar nuevo; versión del generador subida), datos (sin números de diseño nuevos), TDD (test en `f11454ad` antes del arreglo `f1723156`), código limpio (cambio de 3 líneas con comentario del porqué). Sin hallazgos bloqueantes; la historia no queda completa por CA-27.
 
 ## Dependencias
 - Depende de: historia 018

@@ -84,7 +84,9 @@ internal sealed class DryStreams
 
             // Near its mouth the floor of a wadi may reach the flats it crosses: that ground is still its bed.
             var onFloor = surface.Form is ValleyForm.DryBed or ValleyForm.Floodplain && distance <= _halfFloor;
-            if (height < cut.Height || onFloor)
+            // A scarp cell under the wall of a wadi has lost the steep neighbour that made it a scarp: it is the wadi's.
+            var onScarp = surface.Form == ValleyForm.Scarp;
+            if (height < cut.Height || onFloor || onScarp)
             {
                 cut = new ProfileSample(Math.Min(height, cut.Height), ValleyForm.Wadi, 0);
             }
