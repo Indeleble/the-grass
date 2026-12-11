@@ -227,3 +227,5 @@ fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_us
 2026-12-10 19:21,cadena-publicacion,sonnet,61,20,112440,812588,16746,0.6985,449,0
 2026-12-10 19:13,cadena-rejilla-2,sonnet,88,52,164538,2927265,56107,1.5121,989,0
 2026-12-10 19:41,cadena-generacion,sonnet,52,28,95194,996305,15506,0.6355,407,0
+2026-12-11 08:54,cierre-rejilla,sonnet,49,32,126901,1049279,13240,0.7450,294,0
+2026-12-11 08:59,cierre-rejilla,sonnet,44,28,114858,900133,9702,0.6465,454,0
