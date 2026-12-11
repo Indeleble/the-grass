@@ -14,7 +14,8 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Content;
 
 /// <summary>
-/// Cost of loading content (ADR-0007, question 6). It times the machine, so it is explicit and the normal
+/// Cost of loading content (ADR-0007, question 6): synthetic tables of the size of the budget, together with the real
+/// catalogue of resources of data/ (recursos-y-materiales 002). It times the machine, so it is explicit and the normal
 /// run leaves it out. Build in Release and run the test executable once per method, so that its first round
 /// is the first load of the process, as at startup:
 /// <c>-explicit only -method TheGrass.Simulation.Tests.Content.ContentLoaderPerformanceTests.&lt;name&gt; -showLiveOutput</c>.
@@ -22,10 +23,13 @@ namespace TheGrass.Simulation.Tests.Content;
 public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : IDisposable
 {
     private const string Mod = "mod_synthetic";
-    private const string Resources = "resources";
+    // Not "resources", which is the name and the folder of the real catalogue.
+    private const string Materials = "materials";
     private const string Recipes = "recipes";
-    private const string ResourceData = "resources/resources.jsonc";
+    private const string MaterialData = "materials/materials.jsonc";
     private const string RecipeData = "processes/recipes.jsonc";
+
+    private static readonly string[] CatalogueFolders = ["resources", "world/substrates"];
 
     // From the acceptance criteria of the story: 1,000 entries and a mod with 1,000 changes.
     private const int EntriesPerTable = 500;
@@ -84,6 +88,8 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
             .Select(_ => Time(() => Loader([]).Load()).Milliseconds)
             .ToList();
 
+        // After the rounds, so that the first one stays the first load of the process.
+        Assert.Contains(ResourceCatalogBinding.Name, Loader([]).Load().Tables.Keys);
         Report($"base game, {2 * EntriesPerTable} entries, branched {branched}", rounds);
         Assert.True(rounds.Max() < MaximumBaseMilliseconds, $"slowest load: {rounds.Max():F0} ms");
     }
@@ -120,7 +126,7 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
     // Each mod adds its own entries and patches a different slice of the base game.
     private static ModSource[] ModSources(int index) =>
     [
-        ModFile(Resources, index, ResourceChanges(index)),
+        ModFile(Materials, index, MaterialChanges(index)),
         ModFile(Recipes, index, RecipeChanges(index)),
     ];
 
@@ -141,13 +147,26 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
 
     private void WriteBaseGame(bool branched)
     {
-        Write("resources/resources.schema.json", Schema(Resources, ResourceFields(branched), string.Empty));
+        Write("materials/materials.schema.json", Schema(Materials, MaterialFields(branched), string.Empty));
         Write("processes/recipes.schema.json", Schema(Recipes, RecipeFields, branched ? RecipeBranches() : string.Empty));
-        Write(ResourceData, DataFile(Resources, Enumerable.Range(0, EntriesPerTable).Select(Resource)));
+        Write(MaterialData, DataFile(Materials, Enumerable.Range(0, EntriesPerTable).Select(Material)));
         Write(RecipeData, DataFile(Recipes, Enumerable.Range(0, EntriesPerTable).Select(Recipe)));
+        CopyCatalogue();
     }
 
-    private static string Resource(int index) =>
+    private void CopyCatalogue()
+    {
+        var data = DataFolderTests.Find();
+        foreach (var folder in CatalogueFolders)
+        {
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(data, folder)))
+            {
+                Write(Path.GetRelativePath(data, file), File.ReadAllText(file));
+            }
+        }
+    }
+
+    private static string Material(int index) =>
         $$"""{ "id": "resource_{{index}}", "mass_kg": 2.5, "stacked": {{index % 50}}, "tags": ["a", "b"] }""";
 
     private static string Recipe(int index) =>
@@ -163,9 +182,9 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
     private static IEnumerable<int> PatchedIds(int mod) =>
         Enumerable.Range(mod * PatchedPerTable, PatchedPerTable).Select(id => id % EntriesPerTable);
 
-    private static IEnumerable<(LayerOperation Operation, string Entry)> ResourceChanges(int mod) =>
+    private static IEnumerable<(LayerOperation Operation, string Entry)> MaterialChanges(int mod) =>
         AddedIds(mod)
-            .Select(id => (LayerOperation.Add, Resource(id)))
+            .Select(id => (LayerOperation.Add, Material(id)))
             .Concat(PatchedIds(mod)
                 .Select(id => (LayerOperation.Patch, $$"""{ "id": "resource_{{id}}", "mass_kg": 3 }""")));
 
@@ -178,7 +197,7 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
                 LayerOperation.Patch,
                 $$"""{ "id": "recipe_{{id}}", "inputs": [ { "resource": "resource_{{EntriesPerTable}}", "mass_kg": 2 } ] }""")));
 
-    private static string ResourceFields(bool branched)
+    private static string MaterialFields(bool branched)
     {
         var stack = branched
             ? """{ "anyOf": [ { "type": "integer", "maximum": 9 }, { "type": "integer", "minimum": 10 } ] }"""
@@ -197,7 +216,7 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
         "datum_2": { "type": "integer" }, "datum_3": { "type": "integer" },
         "inputs": { "type": "array", "items": {
           "type": "object", "additionalProperties": false, "required": ["resource", "mass_kg"],
-          "properties": { "resource": { "type": "string", "x-ref": "resources" }, "mass_kg": { "type": "number" } } } }
+          "properties": { "resource": { "type": "string", "x-ref": "materials" }, "mass_kg": { "type": "number" } } } }
         """;
 
     // One branch per kind of recipe, each asking for its own key.
@@ -250,13 +269,16 @@ public sealed class ContentLoaderPerformanceTests(ITestOutputHelper output) : ID
     {
         TableBinding[] tables =
         [
-            TableBinding.Of(Resources, ResourceData, new SchemaMigrations(1), BuildResource),
+            TableBinding.Of(Materials, MaterialData, new SchemaMigrations(1), BuildMaterial),
             TableBinding.Of(Recipes, RecipeData, new SchemaMigrations(1), BuildRecipe),
+            SubstrateBinding.Table,
+            .. ResourceCatalogBinding.Tables,
+            ResourceCatalogBinding.ReturnForms,
         ];
-        return new ContentLoader(_folder.FullName, tables, [], mods);
+        return new ContentLoader(_folder.FullName, tables, [new ResourceCrossValidator()], mods);
     }
 
-    private static MassRecord BuildResource(SourceEntry entry, ICollection<ContentError> errors) =>
+    private static MassRecord BuildMaterial(SourceEntry entry, ICollection<ContentError> errors) =>
         new(MassAt(entry, $"{entry.EntryPointer}/mass_kg", errors));
 
     private static MassRecord BuildRecipe(SourceEntry entry, ICollection<ContentError> errors)
