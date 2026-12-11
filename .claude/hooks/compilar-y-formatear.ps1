@@ -4,6 +4,11 @@
 # A failure is fed back to Claude (decision "block"); PostToolUse cannot undo the edit.
 # Silent until the solution exists (/setup-engine) and for prototypes/, which are
 # outside the solution on purpose.
+#
+# Format-only mode (GRASS_HOOK_SOLO_FORMATO=1, set by tools/lanzar-sesion.ps1 -SoloFormato):
+# only the edited .cs file is formatted (whitespace rules of .editorconfig), without
+# loading or building the solution. Compile errors, warnings and analyser rules are left
+# to the build the session runs itself. Experiment under measurement, off by default.
 
 $ErrorActionPreference = 'Stop'
 
@@ -54,6 +59,24 @@ try {
     $ErrorActionPreference = 'Continue'
     # Stable English output so the summary filter does not depend on the OS language.
     $env:DOTNET_CLI_UI_LANGUAGE = 'en'
+
+    if ($env:GRASS_HOOK_SOLO_FORMATO -eq '1') {
+        if ($ext -ne '.cs') { exit 0 }
+        $before = (Get-FileHash -LiteralPath $filePath).Hash
+        $formatOutput = & dotnet format whitespace . --folder --include $relative 2>&1 | ForEach-Object { "$_" }
+        if ($LASTEXITCODE -ne 0) {
+            $summary = Get-Summary -Lines $formatOutput
+            Write-Feedback "dotnet format whitespace falla en ${relative}:`n$summary"
+        }
+        # The session has to know the file changed under it, or its next edit fails.
+        if ((Get-FileHash -LiteralPath $filePath).Hash -ne $before) {
+            @{ hookSpecificOutput = @{
+                    hookEventName     = 'PostToolUse'
+                    additionalContext = "El hook ha reformateado $relative. Leelo antes de volver a editarlo."
+                } } | ConvertTo-Json -Depth 5 -Compress
+        }
+        exit 0
+    }
 
     $buildOutput = & dotnet build $solution.Name -nologo -v q -warnaserror 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) {

@@ -2,7 +2,21 @@
 Lanza una sesión de Claude Code sin ventana (claude -p) y registra lo que consume.
 
 Uso (desde la sesión principal):
-  powershell -NoProfile -File "C:\GameDev\The Grass\tools\lanzar-sesion.ps1" -Nombre <sesion> -Prompt <archivo-del-prompt> -Salida <archivo-del-informe> [-Modelo sonnet|fable|opus|haiku] [-Admin]
+  powershell -NoProfile -File "C:\GameDev\The Grass\tools\lanzar-sesion.ps1" -Nombre <sesion> -Prompt <archivo-del-prompt> -Salida <archivo-del-informe> [-Modelo sonnet|fable|opus|haiku] [-Admin] [-SoloFormato]
+
+- Con -SoloFormato (experimento): el hook compilar-y-formatear.ps1 solo formatea el .cs editado, sin compilar la solución
+  (variable GRASS_HOOK_SOLO_FORMATO=1). La fila del CSV lleva la sesión como «<Nombre>+solo-formato». Sin el parámetro,
+  todo igual. El worktree tiene que tener la versión del hook que conoce el modo (sacado de main después de este cambio).
+
+  Cómo comparar con production\informes\metricas\uso-de-sesiones.csv:
+  1. Emparejar tareas parecidas (mismo tipo de historia y tamaño), con el mismo modelo y el mismo prompt salvo la tarea;
+     una de cada par con -SoloFormato. Al menos 3 pares, alternando cuál se lanza primero y con carga parecida de la
+     máquina (la duración incluye compilar y tests, y se alarga con sesiones a la vez).
+  2. Filtrar las filas: las del modo llevan «+solo-formato» en la columna sesion. Si una historia usa varias filas
+     (dev y revisión), sumarlas.
+  3. Comparar por par coste_usd, turnos y duracion_s (y cache_lectura, que explica el coste). Mirar la mediana de las
+     diferencias, no un par suelto.
+  4. Revisar además que no empeore el resultado: historia terminada, tests en verde y warnings que aparezcan tarde.
 
 - Sin -Admin: la sesión corre en su worktree .claude\worktrees\<Nombre> (hay que prepararlo antes con preparar-sesion.ps1 y reclamar sus rutas).
 - Con -Admin: corre en la raíz, en main y con GRASS_ADMIN=1 (modo admin: edita documentos aprobados). Solo la sesión principal.
@@ -15,7 +29,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Prompt,
     [Parameter(Mandatory = $true)][string]$Salida,
     [string]$Modelo = 'sonnet',
-    [switch]$Admin
+    [switch]$Admin,
+    [switch]$SoloFormato
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +50,8 @@ if ($Admin) {
 }
 if (-not (Test-Path -LiteralPath $dir)) { throw "No existe el directorio de la sesión: $dir" }
 $env:CLAUDE_CONFIG_DIR = 'C:\GameDev\.claude-grass'
+# Siempre se asigna, para que no se herede de la sesión que lanza.
+$env:GRASS_HOOK_SOLO_FORMATO = if ($SoloFormato) { '1' } else { '' }
 
 $inicio = Get-Date
 Push-Location $dir
@@ -45,6 +62,7 @@ try {
 } finally {
     Pop-Location
     $env:GRASS_ADMIN = ''
+    $env:GRASS_HOOK_SOLO_FORMATO = ''
 }
 
 try {
@@ -63,7 +81,7 @@ if ($r.subagent_stats -and $r.subagent_stats.spawned) { $subagentes = $r.subagen
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 $fila = @(
     $inicio.ToString('yyyy-MM-dd HH:mm'),
-    $Nombre,
+    $(if ($SoloFormato) { "$Nombre+solo-formato" } else { $Nombre }),
     $Modelo,
     $r.num_turns,
     $u.input_tokens,
