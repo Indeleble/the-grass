@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/MapGeneration/`, antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~RiverSkeletonTests` → todos fallan con `System.NotImplementedException` en `MapGenRollPurposes..ctor`, por ejemplo `Channel_EveryStep_DescendsAtLeastTheMinimumGradient`, `Channel_EntersAndLeavesByOppositeEdges` y `Axis_PassesNearTheCentreOfTheMap`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

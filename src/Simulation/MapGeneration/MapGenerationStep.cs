@@ -17,4 +17,6 @@ internal sealed class MapDraft(MapGenerationRequest request)
     public MapGenerationRequest Request { get; } = request;
 
     public WorldSeed Seed { get; } = WorldSeed.FromText(request.NormalizedSeedText);
+
+    public MapSkeleton? Skeleton { get; set; }
 }
