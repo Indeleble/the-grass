@@ -1,13 +1,13 @@
 # Historia 010: Hash de la rejilla
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/r2-rejilla
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: no tiene propia; `docs/40-decisiones/adr-0008-rejilla-del-terreno.md`, D3 y D11
@@ -83,3 +83,11 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainGr
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 4 de 4 · **Desviaciones**: soak aplazado (no existe SimCli); `FaceChannels.cs`, `FillStrata.cs` y `ObstacleRiseRow.cs` fuera de la lista (5 archivos, dentro del límite) · **Evidencias**: `TerrainHashTests`, medida en Release (mediana 5,26 ms); test `0aaffc64` antes que feat `acac094d`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó, APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-390; resueltas TD-328 y TD-343
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.
