@@ -56,6 +56,11 @@ public sealed class TerrainGrid : ITerrainReader
     /// <summary>The process that closes phase 1 for the terrain; it has to be in the schedule.</summary>
     public TerrainChangeRecorder ChangeRecorder { get; }
 
+    /// <summary>The entities that touch each chunk; their owners keep it up to date.</summary>
+    public FootprintIndex Footprints { get; } = new();
+
+    public ReadOnlySpan<FootprintOwner> EntitiesIn(TerrainChunk chunk) => Footprints.InChunk(chunk);
+
     public long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group) => ChangeRecorder.VersionOf(chunk, group);
 
     public Elevation Surface(CellIndex cell) => new(_surface[cell.Value]);

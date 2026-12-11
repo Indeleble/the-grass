@@ -1,11 +1,11 @@
 # Historia 009: Huellas de entidades e índice por trozo
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-009-entidades-sobre-la-rejilla
+> **Rama**: sesion/r2-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -50,6 +50,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test TheGrass.sln --filter FullyQualifiedName~FootprintIndexTests`, solo con firmas:
+```
+Con error!  - Con error: 11, Superado: 0, Total: 11
+System.NotImplementedException : The method or operation is not implemented.  (GridFootprint.OfCells/OfFaces, FootprintIndex.Remove)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
