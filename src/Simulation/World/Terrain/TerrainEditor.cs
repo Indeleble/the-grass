@@ -21,13 +21,17 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
     {
         var tally = new MaterialTally();
         var cells = InCanonicalOrder(edit.Cells);
-        if (edit.IsFill)
+        switch (edit.Kind)
         {
-            Lay(edit, cells, tally);
-        }
-        else
-        {
-            grid.Dig(cells, tally);
+            case TerrainEditKind.Excavation:
+                grid.Dig(cells, tally);
+                break;
+            case TerrainEditKind.Fill:
+                Lay(edit, cells, tally);
+                break;
+            default:
+                grid.SetRises(cells);
+                break;
         }
 
         return tally.ToVolumes();
@@ -58,7 +62,7 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
 
     private ReasonCode ReasonToRefuse(in TerrainEdit edit)
     {
-        if (edit.IsFill && edit.Substrate >= grid.SubstrateCount)
+        if (edit.Kind == TerrainEditKind.Fill && edit.Substrate >= grid.SubstrateCount)
         {
             return TerrainEditReasons.UnknownSubstrate;
         }
@@ -67,7 +71,7 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
         for (var i = 0; i < cells.Length; i++)
         {
             var isRepeated = i > 0 && cells[i - 1].Cell == cells[i].Cell;
-            var reason = isRepeated ? TerrainEditReasons.RepeatedCell : ReasonToRefuse(cells[i], edit.IsFill);
+            var reason = isRepeated ? TerrainEditReasons.RepeatedCell : ReasonToRefuse(cells[i], edit.Kind);
             if (reason != ReasonCode.None)
             {
                 return reason;
@@ -77,7 +81,7 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
         return ReasonCode.None;
     }
 
-    private ReasonCode ReasonToRefuse(CellThickness change, bool isFill)
+    private ReasonCode ReasonToRefuse(CellThickness change, TerrainEditKind kind)
     {
         var (cell, units) = change;
         if (cell.Value >= grid.Shape.CellCount)
@@ -85,6 +89,27 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
             return TerrainEditReasons.OffMap;
         }
 
+        return kind == TerrainEditKind.ObstacleRise
+            ? ReasonToRefuseRise(cell, units)
+            : ReasonToRefuseMove(cell, units, kind == TerrainEditKind.Fill);
+    }
+
+    // A rise leaves the ground as it is, so the cell of a ditch takes one: who may build there is for the
+    // owner of the obstacle to say.
+    private ReasonCode ReasonToRefuseRise(CellIndex cell, int rise)
+    {
+        if (rise < 0)
+        {
+            return TerrainEditReasons.RiseNegative;
+        }
+
+        return FitsAnElevation((long)grid.Surface(cell).Units + rise)
+            ? ReasonCode.None
+            : TerrainEditReasons.ElevationOutOfRange;
+    }
+
+    private ReasonCode ReasonToRefuseMove(CellIndex cell, int units, bool isFill)
+    {
         if (units <= 0)
         {
             return TerrainEditReasons.ThicknessNotPositive;
@@ -96,12 +121,15 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
             return TerrainEditReasons.CellBlocked;
         }
 
-        var surface = grid.Surface(cell).Units + (isFill ? (long)units : -(long)units);
+        var moved = isFill ? (long)units : -(long)units;
 
-        return surface is < int.MinValue or > int.MaxValue
-            ? TerrainEditReasons.ElevationOutOfRange
-            : ReasonCode.None;
+        // The rise stays on top: the effective elevation has to fit as well as the surface.
+        return FitsAnElevation(grid.Surface(cell).Units + moved) && FitsAnElevation(grid.Effective(cell).Units + moved)
+            ? ReasonCode.None
+            : TerrainEditReasons.ElevationOutOfRange;
     }
+
+    private static bool FitsAnElevation(long units) => units is >= int.MinValue and <= int.MaxValue;
 }
 
 /// <summary>The volume of each material an edit moves, in a fixed order: substrate and then soil.</summary>

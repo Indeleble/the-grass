@@ -68,11 +68,15 @@ public sealed class TerrainChangeRecorder : IStepProcess
     /// <summary>Notes a dig or a fill, which moves both the surface and the column of the cell.</summary>
     internal void ColumnChanged(CellIndex cell)
     {
-        var chunk = _shape.ChunkOf(cell);
+        ReliefChanged(cell);
+        _marks.Add((_shape.ChunkOf(cell), TerrainLayerGroup.Column));
+    }
 
+    /// <summary>Notes a change of the effective elevation of the cell.</summary>
+    internal void ReliefChanged(CellIndex cell)
+    {
         _cells.Add(cell);
-        _marks.Add((chunk, TerrainLayerGroup.Relief));
-        _marks.Add((chunk, TerrainLayerGroup.Column));
+        _marks.Add((_shape.ChunkOf(cell), TerrainLayerGroup.Relief));
     }
 
     private static void SortWithoutRepeats<T>(List<T> items, Comparison<T> order)

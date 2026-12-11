@@ -19,6 +19,7 @@ public sealed class TerrainGrid : ITerrainReader
     private readonly int[] _bottomTop;
     private readonly byte[] _occupancy;
     private readonly FillStrata _fillStrata = new();
+    private readonly ObstacleRises _obstacleRises = new();
 
     /// <exception cref="ArgumentException">A layer that does not have one value per cell, a list of IDs that
     /// is too long or has a blank or repeated one, a substrate beyond that list, or a fill off the map or
@@ -59,9 +60,9 @@ public sealed class TerrainGrid : ITerrainReader
 
     public CellOccupancy Occupancy(CellIndex cell) => (CellOccupancy)_occupancy[cell.Value];
 
-    public Elevation Effective(CellIndex cell) => throw new NotImplementedException();
+    public Elevation Effective(CellIndex cell) => new(checked(_surface[cell.Value] + _obstacleRises.Of(cell)));
 
-    public ChunkRows<ObstacleRiseRow> ObstacleRises(TerrainChunk chunk) => throw new NotImplementedException();
+    public ChunkRows<ObstacleRiseRow> ObstacleRises(TerrainChunk chunk) => _obstacleRises.In(Shape, chunk);
 
     // The base never changes: what was dug is derived from the surface and the pile (ADR-0008 D3).
     public StrataColumnView Column(CellIndex cell)
@@ -132,6 +133,17 @@ public sealed class TerrainGrid : ITerrainReader
         }
 
         _fillStrata.DropEmptied();
+    }
+
+    internal void SetRises(ReadOnlySpan<CellThickness> rises)
+    {
+        foreach (var (cell, rise) in rises)
+        {
+            if (_obstacleRises.Set(cell, rise))
+            {
+                ChangeRecorder.ReliefChanged(cell);
+            }
+        }
     }
 
     // The pile goes first, from the top; then what is left of the top layer; then the bottom layer.
