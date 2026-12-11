@@ -45,7 +45,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test de validación escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-11, 9 de 14 con error: el esquema rechaza `decay` como propiedad desconocida, así que fallan la aceptación y todos los casos que miran la clave del error (los otros 5 pasan todavía por ese mismo motivo).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
