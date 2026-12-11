@@ -13,6 +13,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The schema of mod.jsonc ships with the loader: a mod folder is not data/ of the game (ADR-0021 D4). -->
+    <EmbeddedResource Include="Mods\mod.schema.json" LogicalName="mod.schema.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Simulation\Simulation.csproj" />
     <ProjectReference Include="..\ModApi\ModApi.csproj" />
   </ItemGroup>
