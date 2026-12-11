@@ -1,10 +1,43 @@
-# version 0.3.0
+# version 0.4.0
+TheGrass.ModApi.Announcement field const TheGrass.ModApi.Announcement DayClosed = 1
+TheGrass.ModApi.Announcement field const TheGrass.ModApi.Announcement SeasonClosed = 2
+TheGrass.ModApi.Announcement field const TheGrass.ModApi.Announcement Step = 0
+TheGrass.ModApi.Announcement field const TheGrass.ModApi.Announcement YearClosed = 3
+TheGrass.ModApi.Announcement type enum : System.Int32
+TheGrass.ModApi.AnnouncementInfo constructor (TheGrass.ModApi.Announcement Kind, System.Int64 Step, System.Int64 Subject)
+TheGrass.ModApi.AnnouncementInfo method System.Boolean Equals(TheGrass.ModApi.AnnouncementInfo other)
+TheGrass.ModApi.AnnouncementInfo method System.Void Deconstruct(out TheGrass.ModApi.Announcement Kind, out System.Int64 Step, out System.Int64 Subject)
+TheGrass.ModApi.AnnouncementInfo method static System.Boolean op_Equality(TheGrass.ModApi.AnnouncementInfo left, TheGrass.ModApi.AnnouncementInfo right)
+TheGrass.ModApi.AnnouncementInfo method static System.Boolean op_Inequality(TheGrass.ModApi.AnnouncementInfo left, TheGrass.ModApi.AnnouncementInfo right)
+TheGrass.ModApi.AnnouncementInfo method virtual System.Boolean Equals(System.Object obj)
+TheGrass.ModApi.AnnouncementInfo method virtual System.Int32 GetHashCode()
+TheGrass.ModApi.AnnouncementInfo method virtual System.String ToString()
+TheGrass.ModApi.AnnouncementInfo property System.Int64 Step { get; init; }
+TheGrass.ModApi.AnnouncementInfo property System.Int64 Subject { get; init; }
+TheGrass.ModApi.AnnouncementInfo property TheGrass.ModApi.Announcement Kind { get; init; }
+TheGrass.ModApi.AnnouncementInfo type readonly struct : System.IEquatable`1[TheGrass.ModApi.AnnouncementInfo]
 TheGrass.ModApi.ICommandResults method abstract System.Boolean TryGet(TheGrass.ModApi.ModCommandTicket ticket, out TheGrass.ModApi.ModCommandResult result)
 TheGrass.ModApi.ICommandResults type interface
+TheGrass.ModApi.IMod method abstract System.Void Initialize(TheGrass.ModApi.IModSetup setup)
+TheGrass.ModApi.IMod type interface
+TheGrass.ModApi.IModContext property TheGrass.ModApi.ICommandResults Results { abstract get; }
+TheGrass.ModApi.IModContext property TheGrass.ModApi.IModRandom Random { abstract get; }
+TheGrass.ModApi.IModContext property TheGrass.ModApi.ITimeReader Time { abstract get; }
+TheGrass.ModApi.IModContext type interface
 TheGrass.ModApi.IModRandom method abstract System.Boolean Chance(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 numerator, System.UInt64 denominator, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom method abstract System.UInt64 Below(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 bound, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom method abstract System.UInt64 Bits(TheGrass.ModApi.ModRollPurpose purpose, System.UInt64 a = 0, System.UInt64 b = 0, System.UInt64 c = 0, System.UInt32 index = 0)
 TheGrass.ModApi.IModRandom type interface
+TheGrass.ModApi.IModSetup method abstract System.Void Subscribe(TheGrass.ModApi.Announcement kind, System.Action`1[TheGrass.ModApi.AnnouncementInfo] handler)
+TheGrass.ModApi.IModSetup method abstract TheGrass.ModApi.ModRollPurpose RegisterRollPurpose(System.String name)
+TheGrass.ModApi.IModSetup property System.String ModId { abstract get; }
+TheGrass.ModApi.IModSetup property TheGrass.ModApi.IModContext Context { abstract get; }
+TheGrass.ModApi.IModSetup type interface
+TheGrass.ModApi.ITimeReader property System.Int32 MaxStepsPerSecond { abstract get; }
+TheGrass.ModApi.ITimeReader property System.Int32 WorldStepSeconds { abstract get; }
+TheGrass.ModApi.ITimeReader property System.Int64 CurrentStep { abstract get; }
+TheGrass.ModApi.ITimeReader property System.Int64 Day { abstract get; }
+TheGrass.ModApi.ITimeReader type interface
 TheGrass.ModApi.ModApiInfo field const System.String Version
 TheGrass.ModApi.ModApiInfo type static class
 TheGrass.ModApi.ModCommandResult constructor (System.Boolean Applied, System.String ReasonId, System.Int64 ResultValue)

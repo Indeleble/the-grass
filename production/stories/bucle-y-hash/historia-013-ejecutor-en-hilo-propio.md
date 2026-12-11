@@ -1,13 +1,13 @@
 # Historia 013: Ejecutor en hilo propio
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-013-ejecutor-en-hilo-propio
+> **Rama**: sesion/r1-bucle
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 9 y 11
@@ -24,10 +24,10 @@
 - Límite: coste de la simulación en el hilo principal ≤ 0,5 ms (se mide con Game).
 
 ## Criterios de aceptación
-- [ ] CA-B013-1: las mismas órdenes en los mismos pasos, en línea y en hilo propio, dan los mismos hashes (criterio 3 de ADR-0002).
-- [ ] CA-B013-2: autorizar hasta k y retirar deja sin ejecutar solo los no empezados; el paso en curso termina; un resultado por paso ejecutado, en orden.
-- [ ] CA-B013-3: con un aviso crítico falso en el paso k no se ejecuta k + 1 aunque esté autorizado; una excepción en un proceso detiene el ejecutor y llega al anfitrión.
-- [ ] Tipo de valor: autorizar hacia atrás no hace nada; usar el ejecutor tras cerrarlo → `ObjectDisposedException`; `default(StepResult)` no se devuelve (`TryTakeResult` falso). (confirmado por el usuario, 2026-12-05)
+- [x] CA-B013-1: las mismas órdenes en los mismos pasos, en línea y en hilo propio, dan los mismos hashes (criterio 3 de ADR-0002). — `Authorize_SameOrdersAsInline_GivesTheSameHashes`
+- [x] CA-B013-2: autorizar hasta k y retirar deja sin ejecutar solo los no empezados; el paso en curso termina; un resultado por paso ejecutado, en orden. — `RevokeNotStarted_DuringAStep_EndsThatStepAndRunsNoMore`, `Authorize_AfterARevoke_Resumes`, `Authorize_UpToAStep_GivesOneResultPerStepInOrder`
+- [x] CA-B013-3: con un aviso crítico falso en el paso k no se ejecuta k + 1 aunque esté autorizado; una excepción en un proceso detiene el ejecutor y llega al anfitrión. — `Authorize_PastACriticalAlert_StopsAfterThatStep`, `Authorize_BeforeTheAlertIsTaken_DoesNothing`, `Authorize_AProcessThatThrows_StopsTheRunnerAndReachesTheHost`
+- [x] Tipo de valor: autorizar hacia atrás no hace nada; usar el ejecutor tras cerrarlo → `ObjectDisposedException`; `default(StepResult)` no se devuelve (`TryTakeResult` falso). (confirmado por el usuario, 2026-12-05) — `Authorize_UpToAStep_GivesOneResultPerStepInOrder`, `AnyUse_AfterDispose_Throws`
 
 ## Notas de implementación
 - El hash y el guardado se piden desde el anfitrión y se atienden entre dos pasos. La cola del agua es de la épica del agua.
@@ -39,6 +39,7 @@
 ## Archivos
 - src/Simulation/Loop/ThreadedSimulationRunner.cs
 - src/Simulation/Loop/ISimulationRunner.cs
+- src/Simulation/Loop/SimulationWorld.cs
 - tests/Simulation.Tests/Loop/ThreadedRunnerTests.cs
 
 ## Casos de prueba
@@ -46,8 +47,21 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde, sin dependencias de tiempo real; /soak-test.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-11): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ThreadedRunnerTests"` — 13 con error, 0 superados, todos `System.NotImplementedException : The method or operation is not implemented.`
+**Verde final** (2026-12-11): `dotnet test TheGrass.sln` — 5362 (Simulation) + 627 (Presentation), 0 con error; los 13 del ejecutor, repetidos 8 veces sin fallos. Build sin warnings y `dotnet format --verify-no-changes` sin cambios. Soak aplazado: no existe SimCli.
+
+## Desviaciones y decisiones
+- Soak no ejecutado (no existe SimCli).
+- Tras un paso con aviso crítico, `Authorize` no hace nada hasta que el anfitrión recoge ese resultado, para que una autorización dada antes de saberlo no reanude el mundo. [PREGUNTA: aplicada la recomendada]
+- El fallo de un paso llega como `InvalidOperationException` (con el original dentro) desde `Authorize`, `HashState` y, agotados los resultados, `TryTakeResult`; `RevokeNotStarted` no lanza. [PREGUNTA: aplicada la recomendada]
+- `HashState` aparca el hilo entre dos pasos y calcula en el hilo que lo pide, en vez de calcularlo el hilo de simulación como dice ADR-0002 D7: mismo estado y mismo hash.
+- La espera del agua entre dos pasos (D7) queda para la épica del agua.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: ThreadedSimulationRunner.cs, ISimulationRunner.cs, SimulationWorld.cs, ThreadedRunnerTests.cs
+Build, format y tests en verde; test antes que la implementación; ADR-0002 D7 y D8 cumplidos (ver la desviación de `HashState`); solo cruzan hilos datos bajo cerrojo.
+1. `InlineSimulationRunner` no para tras un aviso crítico (D8 dice «el ejecutor se detiene siempre») ni retiene el fallo — Consecuencia: ninguna hoy (no hay avisos); con avisos, SimCli seguiría de largo, que puede ser lo que se quiera — Propuesta: deuda (disparador: sistema de avisos con aviso crítico).
+2. El hilo no se ha probado dentro de Godot mono al cerrar o recargar (la historia lo marca «sin verificar») — Consecuencia: un cierre del editor podría dejar el hilo vivo si `Game` no llama a `Dispose` — Propuesta: deuda (disparador: primera historia de `Game` que cree el ejecutor).
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md

@@ -9,7 +9,7 @@ namespace TheGrass.Simulation.Loop;
 /// A step and everything of the state that enters its hash (ADR-0002 D11). Every runner goes through it, so that
 /// they all hash the same state on the same steps.
 /// </summary>
-public sealed class SimulationWorld
+public sealed class SimulationWorld : ISteppedWorld
 {
     // 12:00 of world time; with 24:00, the fixed points of the hash (partida/tiempo, CA-20).
     private const int Noon = 12 * 3_600;
@@ -37,6 +37,8 @@ public sealed class SimulationWorld
 
     /// <summary>The hash of the state as it is; call it between two steps.</summary>
     public StateHash ComputeHash() => _hasher.Compute();
+
+    StepResult ISteppedWorld.RunStep() => RunStep();
 
     internal StepResult RunStep()
     {

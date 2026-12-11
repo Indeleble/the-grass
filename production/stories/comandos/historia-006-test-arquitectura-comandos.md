@@ -33,6 +33,8 @@
 - De la revisión de la 001 (2026-12-05): `CommandTypeRegistry` no permite recorrer los tipos registrados; CA-C006-3 lo necesita, así que habrá que añadirlo aquí (un archivo más) o la comprobación no verá lo registrado.
 - Se amplía la infraestructura de `tests/Simulation.Tests/Arquitectura/` (épica numeros-exactos, historias 005 y 006); no se duplica el escáner.
 
+- Saltada en la sesión r1-bucle (2026-12-11), sin empezar: CA-C006-3 exige poder recorrer `CommandTypeRegistry` (`src/Simulation/Commands/CommandTypeRegistry.cs`), fuera de lo reclamado por la sesión. Además, el reclamo de los tests apuntaba a `tests/Simulation.Tests/Arquitectura/CommandRules*`, y la carpeta que existe es `tests/Simulation.Tests/Architecture/`. Al repartirla de nuevo hay que reclamar `src/Simulation/Commands/CommandTypeRegistry.cs` y `tests/Simulation.Tests/Architecture/CommandRules*`.
+
 ## Fuera de alcance
 - `ITerrainEditor` y evaluadores: épicas de rejilla y geometría.
 

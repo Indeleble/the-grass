@@ -11,6 +11,16 @@ namespace TheGrass.Simulation.Loop;
 /// </param>
 public readonly record struct StepResult(long Step, bool HasNewCriticalAlert, bool ClosedDay, StateHash? Hash);
 
+/// <summary>What a runner needs from the world it steps.</summary>
+internal interface ISteppedWorld
+{
+    long StepCount { get; }
+
+    StepResult RunStep();
+
+    StateHash ComputeHash();
+}
+
 /// <summary>
 /// Runs the steps the host authorizes. The inline and the threaded implementations give the same hash.
 /// </summary>
