@@ -1,11 +1,11 @@
 # Historia 017: `Game`: lectura de carpetas y arranque de textos
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación (`Game`)
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-017-game-arranque-de-textos
+> **Rama**: sesion/r2-textos
 > **Versión del manifiesto**: 2026-12-06c
 > **Última actualización**: —
 
@@ -24,11 +24,11 @@
 - Límite: textos del juego base dentro de los 2 s de carga y cada mod dentro de 500 ms.
 
 ## Criterios de aceptación
-- [ ] Arranque: GIVEN `data/locale/` del juego base y `user://mods/<id>/data/locale/` de los mods activos WHEN arranca el juego THEN `Content` lee y funde, `Game` mapea `PoEntry` → `TextEntry`, `Presentation` valida y el catálogo queda listo con el idioma elegido por la historia 014 (CA-03 de extremo a extremo, con el idioma del sistema leído de `OS.GetLocale()`).
-- [ ] CA-26 (arranque): GIVEN un ajuste guardado con un idioma que ya no está WHEN arranca THEN usa el idioma por defecto, el ajuste se conserva en el almacén y el juego no muestra diálogos.
-- [ ] CA-25: GIVEN un error de carga de datos (PO mal formado en el juego base) WHEN se informa THEN el mensaje está en inglés, con archivo, línea y clave, no pasa por `ITextCatalogue` y bloquea el arranque; en un mod marca el mod y el juego arranca.
+- [x] Arranque: GIVEN `data/locale/` del juego base y `user://mods/<id>/data/locale/` de los mods activos WHEN arranca el juego THEN `Content` lee y funde, `Game` mapea `PoEntry` → `TextEntry`, `Presentation` valida y el catálogo queda listo con el idioma elegido por la historia 014 (CA-03 de extremo a extremo, con el idioma del sistema leído de `OS.GetLocale()`). — `Ca03_*`, `Layers_*` y arranque headless; la lista de mods activos está vacía hasta que exista el cargador de mods.
+- [x] CA-26 (arranque): GIVEN un ajuste guardado con un idioma que ya no está WHEN arranca THEN usa el idioma por defecto, el ajuste se conserva en el almacén y el juego no muestra diálogos. — `Ca26_ASavedLanguageThatIsGone_*`
+- [x] CA-25: GIVEN un error de carga de datos (PO mal formado en el juego base) WHEN se informa THEN el mensaje está en inglés, con archivo, línea y clave, no pasa por `ITextCatalogue` y bloquea el arranque; en un mod marca el mod y el juego arranca. — `Ca25_*` (la salida del proceso en el motor no se ha ejercitado)
 - [ ] Medida de carga (criterio 5 de «Criterios de validación» del ADR): GIVEN `en` y `es` completos del juego base y un mod de ejemplo WHEN se mide el arranque de textos en el editor y en el exportado THEN queda registrado el tiempo de lectura + validación + construcción del catálogo, dentro de 2 s para el juego base y 500 ms por mod; si no se cumple, queda anotado como deuda con su historia.
-- [ ] Sin Godot en la lógica: GIVEN el enlace `Content` → `Presentation` THEN vive en una clase `TextBootstrap` sin tipos de Godot (solo el idioma del sistema entra como `string`), probada con xUnit; la parte con motor (`OS.GetLocale`, rutas `user://`) es un adaptador mínimo.
+- [x] Sin Godot en la lógica: GIVEN el enlace `Content` → `Presentation` THEN vive en una clase `TextBootstrap` sin tipos de Godot (solo el idioma del sistema entra como `string`), probada con xUnit; la parte con motor (`OS.GetLocale`, rutas `user://`) es un adaptador mínimo.
 
 ## Notas de implementación
 - [PREGUNTA: aplicada la recomendada] Si el proyecto de tests no puede referenciar `Game` (depende del SDK de Godot), `TextBootstrap` se prueba desde `tests/Presentation.Tests` con un `Content` y un almacén de ajuste simulados, y el adaptador con motor se verifica en ejecución (mismo criterio que la historia 018). No se crea un proyecto de tests nuevo sin preguntar.
@@ -43,7 +43,11 @@
 - src/Game/Text/TextBootstrap.cs
 - src/Game/Text/PoEntryMapper.cs
 - src/Game/Text/SystemLocaleProvider.cs
+- src/Game/Text/GameTexts.cs (autoload `Texts`; no estaba en la lista: sin él nada arranca)
+- src/Game/TheGrass.Game.csproj (referencia a `Content`)
+- src/Game/project.godot (autoload)
 - tests/Presentation.Tests/Text/TextBootstrapTests.cs
+- tests/Presentation.Tests/Presentation.Tests.csproj (compila como enlace las clases de `Game` sin motor)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación. Fronteras: carpeta `data/locale/` sin `en`, mod sin `language.po`, dos mods con el mismo idioma, sistema en `pt_BR` con solo `pt`.
@@ -52,7 +56,21 @@ N/A — implementar contra los criterios de aceptación. Fronteras: carpeta `dat
 **Tipo**: Integración · **Exigido**:
 - Integración: test xUnit del recorrido de `TextBootstrap` y registro de la medida de carga en el editor y en el exportado.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~TextBootstrapTests"` → `Con error: 15, Superado: 0, Total: 15`; todos con `System.NotImplementedException` en `TextBootstrap.Load`, `TextBootstrap.Layers` y `PoEntryMapper.ToTextEntries`.
-**Verde final** (lo rellena /dev-story): —
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests` → 656 de 656; build sin warnings; `dotnet format --verify-no-changes` sin cambios. En la solución entera, con ocho sesiones a la vez, fallaron por tiempo `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` y `PatternValidatorTests.ExamplePattern_ValidatesInUnder50MicrosecondsOnAverage` (ajenos a la historia).
+**Medida de carga** (editor, headless, solo juego base `en` + `es`): 989 ms el primer arranque, 126 ms el segundo; dentro de 2 s. Sin medir: mod de ejemplo (no hay cargador de mods) y exportado (no hay `export_presets.cfg`).
+
+## Desviaciones y decisiones
+- `Presentation.Tests` no referencia `Game` (el manifiesto prohíbe Godot en él): compila como enlace los `.cs` sin motor.
+- [PREGUNTA: aplicada la recomendada] Sin tabla de tipos de parámetro, `EntryValidator` recibe las firmas vacías.
+- [PREGUNTA: aplicada la recomendada] El ajuste de idioma dura una sesión (`SessionLanguageSetting`) hasta la historia 021.
+- [PREGUNTA: aplicada la recomendada] Un error del juego base se muestra con `OS.Alert` y el juego sale con código 1.
+- [PREGUNTA: aplicada la recomendada] Un juego base sin `en` también bloquea el arranque.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game/Text/*`, `TextBootstrapTests.cs`
+1. Defecto previo en `Presentation`: `EntryValidator.Validate` lanza `UnbalancedBracesException` si un patrón **inglés** está mal formado (al construir las referencias) — Consecuencia: un PO inglés mal escrito, también de un mod, deja el arranque sin textos y sin diagnóstico — Propuesta: arreglar ahora (historia de corrección en `src/Presentation`, fuera de los reclamos de esta sesión).
+2. Firmas de parámetros vacías en `TextBootstrap` — Consecuencia: el primer texto base con `{x_gender}` o `{x_sex}` bloquea el arranque — Propuesta: deuda (disparador: primer texto con esos sufijos en `data/locale/`).
+3. Los diagnósticos del catálogo en ejecución no se escriben en ningún registro — Consecuencia: una clave ausente solo se ve como `⟦clave⟧` — Propuesta: deuda (disparador: primera pantalla con textos).
 
 ## Dependencias
 - Depende de: `historia-002-fusion-por-capas-y-descubrimiento.md`, `historia-011-language-po-y-margen-de-crecimiento.md`, `historia-014-eleccion-de-idioma.md`, `historia-016-advertencias-de-textos-por-mod.md`
