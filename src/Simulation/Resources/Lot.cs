@@ -121,20 +121,49 @@ public sealed class Lot
         return new Lot(definition, variant, quantity, [.. carried.Select(entry => entry.Sum)]);
     }
 
-    /// <summary>The lot of a variant that already is in load integers, as a command carries it.</summary>
-    internal static Lot FromVariant(
+    /// <summary>
+    /// The lot of a variant in load integers, as a command carries it, with the same checks as a new one; null if
+    /// there can be no such lot.
+    /// </summary>
+    internal static Lot? TryFromVariant(
         IContentTable<ResourceDefinition> resources, LotVariant variant, long quantity, ImmutableArray<Int128> sums)
     {
+        if (variant.ResourceId < 0 || variant.ResourceId >= resources.Count)
+        {
+            return null;
+        }
+
         var definition = resources.Get(variant.ResourceId);
         var attributes = definition.Attributes.OfType<DiscreteAttributeDefinition>().ToArray();
+        if (!IndexesExist(definition, attributes, variant) || sums.Length != variant.Continuous.Length)
+        {
+            return null;
+        }
+
         var discrete = attributes
             .Select((attribute, index) => (attribute.Id, attribute.Values[variant.Discrete[index]]))
             .ToArray();
         var continuous = variant.Continuous
             .Select((attribute, position) => (definition.Attributes[attribute].Id, sums[position]))
             .ToArray();
-        return FromSums(resources, variant.ResourceId, quantity, discrete, continuous);
+        try
+        {
+            // Continuous indexes out of order would build a variant other than the one named.
+            var lot = FromSums(resources, variant.ResourceId, quantity, discrete, continuous);
+            return lot.Variant == variant ? lot : null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
     }
+
+    private static bool IndexesExist(
+        ResourceDefinition definition, DiscreteAttributeDefinition[] discrete, LotVariant variant) =>
+        variant.Discrete.Length == discrete.Length
+        && discrete.Select((attribute, index) => (uint)variant.Discrete[index] < (uint)attribute.Values.Length)
+            .All(exists => exists)
+        && variant.Continuous.All(index => (uint)index < (uint)definition.Attributes.Length);
 
     /// <summary>The discrete values and continuous sums as text, for the save.</summary>
     internal IEnumerable<(string Attribute, string Value)> DiscreteValues() =>

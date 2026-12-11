@@ -27,9 +27,9 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
     public StockQueries Stock => _stock ??= new(Sites.Stock);
 
-    /// <summary>The lot a command describes, with the same checks as a new one.</summary>
-    internal Lot LotOf(LotVariant variant, long quantity, ImmutableArray<Int128> sums) =>
-        Lot.FromVariant(resources, variant, quantity, sums);
+    /// <summary>The lot a command describes; null if there can be no such lot.</summary>
+    internal Lot? LotOf(LotVariant variant, long quantity, ImmutableArray<Int128> sums) =>
+        Lot.TryFromVariant(resources, variant, quantity, sums);
 
     public void WriteState(ICanonicalWriter writer) => Write(writer, resources, Sites.NextId, Sites.Copy());
 

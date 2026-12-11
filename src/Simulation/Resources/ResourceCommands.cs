@@ -122,6 +122,11 @@ public static class ResourceCommands
                 return Result(ResourceFlowRejections.NoSuchSite);
             }
 
+            if (state.LotOf(command.Variant, command.Quantity, command.Sums) is null)
+            {
+                return Result(ResourceFlowRejections.MalformedLot);
+            }
+
             var there = Sites.LotsOf(command.Site).FirstOrDefault(lot => lot.Variant == variant)?.Quantity ?? 0;
             return Result(
                 there > long.MaxValue - command.Quantity ? ResourceFlowRejections.DoesNotFit : ReasonCode.None);
@@ -129,7 +134,8 @@ public static class ResourceCommands
 
         public long Apply(in EnterResourceCommand command, in CommandContext context)
         {
-            Sites.Deposit(command.Site, state.LotOf(command.Variant, command.Quantity, command.Sums));
+            // Validate has just built the same lot.
+            Sites.Deposit(command.Site, state.LotOf(command.Variant, command.Quantity, command.Sums)!);
             return command.Quantity;
         }
     }
