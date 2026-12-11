@@ -1,18 +1,93 @@
 using System;
+using System.Collections.Generic;
 using TheGrass.Simulation.Loop;
 
 namespace TheGrass.Simulation.World.Terrain;
 
-/// <summary>Publishes, as phase 1 closes, what its commands changed.</summary>
+/// <summary>
+/// Notes what the commands change and, as phase 1 closes, publishes it and gives every touched chunk the number
+/// of the step as its version (ADR-0008 D7). The cost grows with what changed, never with the map.
+/// </summary>
 public sealed class TerrainChangeRecorder : IStepProcess
 {
-    internal TerrainChangeRecorder()
+    private static readonly Comparison<CellIndex> ByCell = (left, right) => left.Value.CompareTo(right.Value);
+    private static readonly Comparison<TerrainChunk> ByChunk = (left, right) => left.Value.CompareTo(right.Value);
+
+    private readonly GridShape _shape;
+
+    // One flat array of versions per group of layers.
+    private readonly long[][] _versions;
+
+    // What changed since the last publication, with repeats and in the order of arrival.
+    private readonly List<CellIndex> _cells = [];
+    private readonly List<(TerrainChunk Chunk, TerrainLayerGroup Group)> _marks = [];
+
+    internal TerrainChangeRecorder(GridShape shape)
     {
+        _shape = shape;
+        _versions = new long[Enum.GetValues<TerrainLayerGroup>().Length][];
+        for (var group = 0; group < _versions.Length; group++)
+        {
+            _versions[group] = new long[shape.ChunkCount];
+        }
     }
 
-    public ProcessDescriptor Descriptor => throw new NotImplementedException();
+    // Last in phase 1: no command applies after the set is published.
+    public ProcessDescriptor Descriptor { get; } =
+        new("terrain.changes", StepPhase.Commands, Cadence.EveryStep, [], [], Anchor.Last);
 
-    public TerrainChangeSet Changes => throw new NotImplementedException();
+    public TerrainChangeSet Changes { get; } = new();
 
-    public void Run(in StepContext context) => throw new NotImplementedException();
+    public void Run(in StepContext context)
+    {
+        Changes.Step = context.Step;
+        Changes.Cells.Clear();
+        Changes.Cells.AddRange(_cells);
+        SortWithoutRepeats(Changes.Cells, ByCell);
+
+        Changes.Chunks.Clear();
+        foreach (var (chunk, group) in _marks)
+        {
+            _versions[(int)group][chunk.Value] = context.Step;
+            Changes.Chunks.Add(chunk);
+        }
+
+        SortWithoutRepeats(Changes.Chunks, ByChunk);
+
+        _cells.Clear();
+        _marks.Clear();
+    }
+
+    internal long VersionOf(TerrainChunk chunk, TerrainLayerGroup group)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(chunk.Value, _shape.ChunkCount, nameof(chunk));
+
+        return _versions[(int)group][chunk.Value];
+    }
+
+    /// <summary>Notes a dig or a fill, which moves both the surface and the column of the cell.</summary>
+    internal void ColumnChanged(CellIndex cell)
+    {
+        var chunk = _shape.ChunkOf(cell);
+
+        _cells.Add(cell);
+        _marks.Add((chunk, TerrainLayerGroup.Relief));
+        _marks.Add((chunk, TerrainLayerGroup.Column));
+    }
+
+    private static void SortWithoutRepeats<T>(List<T> items, Comparison<T> order)
+        where T : struct, IEquatable<T>
+    {
+        items.Sort(order);
+        var kept = 0;
+        for (var at = 0; at < items.Count; at++)
+        {
+            if (kept == 0 || !items[at].Equals(items[kept - 1]))
+            {
+                items[kept++] = items[at];
+            }
+        }
+
+        items.RemoveRange(kept, items.Count - kept);
+    }
 }

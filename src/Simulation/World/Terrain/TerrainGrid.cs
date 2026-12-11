@@ -29,6 +29,7 @@ public sealed class TerrainGrid : ITerrainReader
         ThrowIfIdsAreNotValid(terrain.SubstrateIds);
 
         Shape = terrain.Shape;
+        ChangeRecorder = new TerrainChangeRecorder(Shape);
         SubstrateCount = terrain.SubstrateIds.Count;
         _surface = CopyOf(terrain.Surface, nameof(terrain.Surface));
         _referenceSurface = CopyOf(terrain.ReferenceSurface, nameof(terrain.ReferenceSurface));
@@ -50,9 +51,9 @@ public sealed class TerrainGrid : ITerrainReader
     public GridShape Shape { get; }
 
     /// <summary>The process that closes phase 1 for the terrain; it has to be in the schedule.</summary>
-    public TerrainChangeRecorder ChangeRecorder => throw new NotImplementedException();
+    public TerrainChangeRecorder ChangeRecorder { get; }
 
-    public long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group) => throw new NotImplementedException();
+    public long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group) => ChangeRecorder.VersionOf(chunk, group);
 
     public Elevation Surface(CellIndex cell) => new(_surface[cell.Value]);
 
@@ -112,6 +113,7 @@ public sealed class TerrainGrid : ITerrainReader
         foreach (var row in laid)
         {
             _surface[row.Cell.Value] = checked(_surface[row.Cell.Value] + row.Thickness);
+            ChangeRecorder.ColumnChanged(row.Cell);
         }
 
         _fillStrata.Stack(laid);
@@ -122,6 +124,7 @@ public sealed class TerrainGrid : ITerrainReader
         foreach (var (cell, units) in changes)
         {
             DigCell(cell, units, tally);
+            ChangeRecorder.ColumnChanged(cell);
         }
 
         _fillStrata.DropEmptied();
