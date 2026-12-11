@@ -61,7 +61,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más `/soak-test` si cambia la simulación (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter NeedsSavableStateTests` → 15 tests, 13 con `System.NotImplementedException` y 2 en verde de caracterización (`TheOnlyOrderOfNeedsIsTheWorkdayOfABuilding`, CA-61, y `AFuelOfAMod_CoversWarmthWithItsPoints`, CA-47): el comportamiento ya existía.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
