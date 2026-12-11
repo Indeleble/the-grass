@@ -51,6 +51,9 @@ public sealed class ResourceSites
 
     internal StockIndex Stock { get; } = new();
 
+    /// <summary>Test instrumentation, none in a game: what entries and exits report to.</summary>
+    public IResourceAudit? Audit { get; set; }
+
     public IReadOnlyList<SiteId> Ids => [.. _sites.Select(site => site.Id)];
 
     public bool Exists(SiteId site) => IndexOf(site) >= 0;

@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test`.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-11, 2 fallos y 1 en verde de 3: `ConservationAudit.Check` lanza `NotImplementedException` (CA-REC010-3 ya pasa: sin implementación no se acumula nada).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
