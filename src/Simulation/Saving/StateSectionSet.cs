@@ -19,10 +19,11 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
     public IReadOnlyList<StateSection> Sections { get; } = sections;
 
     /// <summary>Whether the game was finished when the state was taken.</summary>
-    public bool Finished { get; internal init; }
+    public bool Finished { get; private init; }
 
     /// <param name="systems">In ordinal order of their ids.</param>
-    internal static StateSectionSet Take(IReadOnlyList<ISavableState> systems, long step, SaveMode mode)
+    internal static StateSectionSet Take(
+        IReadOnlyList<ISavableState> systems, long step, SaveMode mode, bool finished)
     {
         var writers = mode == SaveMode.Frozen ? FromLiveState(systems) : FromCopies(systems);
         var writer = new CanonicalWriter();
@@ -35,7 +36,7 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
                 systems[i].SystemId, systems[i].StateVersion, writer.WrittenBytes.ToArray());
         }
 
-        return new StateSectionSet(step, sections);
+        return new StateSectionSet(step, sections) { Finished = finished };
     }
 
     /// <param name="systems">In ordinal order of their ids.</param>
