@@ -1,10 +1,32 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace TheGrass.Simulation.Saving;
 
 /// <summary>A mod the game was played with. Its load order is its position in <see cref="SaveHeader.Mods"/>.</summary>
-public sealed record SavedMod(string Id, string Version, ReadOnlyMemory<byte> Fingerprint);
+public sealed partial record SavedMod(string Id, string Version, ReadOnlyMemory<byte> Fingerprint)
+{
+    /// <summary>What is wrong with the id or the version of a mod (ADR-0021 D4), or null.</summary>
+    internal static string? FormError(string id, string version)
+    {
+        if (!IdForm().IsMatch(id))
+        {
+            return $"The mod id '{id}' is not made of lower case ASCII letters, digits and '_'.";
+        }
+
+        return VersionForm().IsMatch(version)
+            ? null
+            : $"The version '{version}' of mod '{id}' is not MAJOR.MINOR.PATCH.";
+    }
+
+    [GeneratedRegex(@"\A[a-z0-9_]+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex IdForm();
+
+    // No leading zeros, so that two majors are the same only if their texts are.
+    [GeneratedRegex(@"\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex VersionForm();
+}
 
 /// <summary>The version of one schema of <c>data/</c>.</summary>
 public sealed record SavedSchemaVersion(string Schema, int Version);

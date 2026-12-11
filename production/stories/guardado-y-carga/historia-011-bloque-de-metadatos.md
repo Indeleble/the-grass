@@ -1,13 +1,13 @@
 # Historia 011: Bloque `metadatos` con verificación y versión
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/guardado-y-carga-011-bloque-de-metadatos
+> **Rama**: sesion/r2-guardado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), contenido de `metadatos`, regla 23 y caso 14
@@ -24,12 +24,12 @@
 - Límite: leer la lista no carga la partida.
 
 ## Criterios de aceptación
-- [ ] CA-31 (parte de formato): GIVEN metadatos dañados y el resto sano THEN la lectura informa «sin datos» y la partida carga.
-- [ ] CA-25 (parte de formato): los campos de la tabla de `metadatos` se leen sin cargar la partida.
-- [ ] CA-GUA011-1: el bloque lleva `version_metadatos`, longitud, contenido canónico y xxHash64, e ida y vuelta sin cambios.
-- [ ] CA-GUA011-2: xxHash64 incorrecto, versión desconocida, longitud imposible o contenido que el lector canónico rechaza THEN «sin datos», sin excepción hacia la carga.
-- [ ] Determinismo: no entran en el hash.
-- [ ] Rendimiento: sin impacto por paso.
+- [x] CA-31 (parte de formato): GIVEN metadatos dañados y el resto sano THEN la lectura informa «sin datos» y la partida carga. — `DamagedMetadataInAFile_GivesNoDataAndTheGameLoads`
+- [x] CA-25 (parte de formato): los campos de la tabla de `metadatos` se leen sin cargar la partida. — `TheList_ReadsHeaderAndMetadataAndNothingElse`
+- [x] CA-GUA011-1: el bloque lleva `version_metadatos`, longitud, contenido canónico y xxHash64, e ida y vuelta sin cambios. — `ABlock_IsReadBackWithoutChanges`, `ABlock_HasVersionLengthContentAndHash`
+- [x] CA-GUA011-2: xxHash64 incorrecto, versión desconocida, longitud imposible o contenido que el lector canónico rechaza THEN «sin datos», sin excepción hacia la carga. — `AWrongHash_GivesNoData`, `AnUnknownVersion_GivesNoData`, `AnImpossibleLength_GivesNoData`, `ABlockCutShort_GivesNoData`, `ContentThatTheCanonicalReaderRejects_GivesNoData`, `AnUnknownKind_GivesNoData`
+- [x] Determinismo: no entran en el hash. (`SaveMetadata` no es estado: ningún `WriteState` lo ve.)
+- [x] Rendimiento: sin impacto por paso.
 
 ## Notas de implementación
 - `Simulation` no genera `partida_id` (TR-guardado-009).
@@ -48,8 +48,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Guardado/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~SaveMetadataTests`: fallan con `System.NotImplementedException` (`SaveMetadataCodec.Write`, `TryRead`).
+**Verde final** (lo rellena /dev-story): 174/174 con el filtro `Guardado`; `dotnet format --verify-no-changes` en verde.
+
+## Desviaciones
+- [PREGUNTA: aplicada la recomendada] Nombres en inglés (ADR-0026): `Name`, `Kind` (`Manual`/`Automatic`), `GameId`, `Year`, `SeasonId` (texto estable), `Day`, `SecondOfDay` (la `hora` de la tabla), `Population`.
+- [PREGUNTA: aplicada la recomendada] La miniatura no tiene campo en la versión 1; añadirla subirá `Version`.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SaveMetadata, SaveMetadataCodec
+1. Bytes de más dentro del contenido (tras `Population`) no se detectan — Consecuencia: ninguna; los cubre el xxHash64 — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: production/stories/guardado-y-carga/historia-006-cabecera.md; historia-007-secciones-indice-y-pie.md
