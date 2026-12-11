@@ -14,7 +14,7 @@ internal sealed class ManualTime : IRealTimeSource
 }
 
 /// <summary>A runner whose cost is a number of steps it may finish in each frame.</summary>
-internal sealed class FakeRunner : ISimulationRunner
+internal sealed class FakeRunner : ISimulationRunner, ICriticalAlertSource
 {
     private readonly Queue<StepResult> _results = [];
     private long _authorized;
@@ -43,6 +43,8 @@ internal sealed class FakeRunner : ISimulationRunner
     public bool TryTakeResult(out StepResult result) => _results.TryDequeue(out result);
 
     public ulong HashState() => (ulong)Done;
+
+    public IReadOnlyList<string> NewCriticalAlerts(long step) => Alerts.GetValueOrDefault(step, []);
 
     /// <summary>Does the work of one frame.</summary>
     public void Work()
@@ -83,9 +85,12 @@ internal sealed class ClockRig
     public ClockRig(TimeSettings? settings = null, int startSecondOfDay = 6 * 3_600, int? stepCap = null)
     {
         Planner = new StepPlanner(settings ?? Proposed(), StepSeconds);
-        Clock = new StepClock(Planner, Runner, Time, new Calendar(StepSeconds, 15, startSecondOfDay), stepCap);
+        AutoPause = new AutoPause(Runner, settings ?? Proposed(), StepSeconds);
+        Clock = new StepClock(Planner, Runner, Time, new Calendar(StepSeconds, 15, startSecondOfDay), stepCap, AutoPause);
         Planner.FinishSettling();
     }
+
+    public AutoPause AutoPause { get; }
 
     public ManualTime Time { get; } = new();
 

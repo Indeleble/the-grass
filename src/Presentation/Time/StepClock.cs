@@ -32,7 +32,12 @@ public sealed class StepClock
 
     /// <param name="stepCap">Most steps authorized and not finished; null for the one of ADR-0002 D8.</param>
     public StepClock(
-        StepPlanner planner, ISimulationRunner runner, IRealTimeSource time, Calendar calendar, int? stepCap = null)
+        StepPlanner planner,
+        ISimulationRunner runner,
+        IRealTimeSource time,
+        Calendar calendar,
+        int? stepCap = null,
+        AutoPause? autoPause = null)
     {
         ArgumentNullException.ThrowIfNull(planner);
         ArgumentNullException.ThrowIfNull(runner);
