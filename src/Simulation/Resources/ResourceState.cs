@@ -95,12 +95,18 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
             writer.Write(at);
             writer.Write(hold.Reserved);
-            writer.WriteCount(hold.Committed.Length);
-            foreach (var amount in hold.Committed)
-            {
-                writer.Write(amount.Group.Value);
-                writer.Write(amount.Quantity);
-            }
+            WriteAmounts(writer, hold.Committed);
+            WriteAmounts(writer, hold.FromCommitted);
+        }
+    }
+
+    private static void WriteAmounts(ICanonicalWriter writer, ImmutableArray<GroupAmount> amounts)
+    {
+        writer.WriteCount(amounts.Length);
+        foreach (var amount in amounts)
+        {
+            writer.Write(amount.Group.Value);
+            writer.Write(amount.Quantity);
         }
     }
 
@@ -175,19 +181,25 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
     private Hold ReadHold(ICanonicalReader reader, LotVariant variant)
     {
         var reserved = reader.ReadInt64();
-        Require(reserved >= 0, "a reserved amount is negative");
+        var hold = new Hold(variant, reserved, ReadAmounts(reader), ReadAmounts(reader));
+        Require(reserved >= 0 && hold.ReservedFromFree >= 0, "a reserved amount is wrong");
+        return hold;
+    }
+
+    private ImmutableArray<GroupAmount> ReadAmounts(ICanonicalReader reader)
+    {
         var count = reader.ReadCount();
-        var committed = ImmutableArray.CreateBuilder<GroupAmount>(count);
+        var amounts = ImmutableArray.CreateBuilder<GroupAmount>(count);
         for (var i = 0; i < count; i++)
         {
             var amount = new GroupAmount(new CommitGroupId(reader.ReadInt64()), reader.ReadInt64());
             Require(
-                amount.Quantity > 0 && (i == 0 || committed[i - 1].Group.Value < amount.Group.Value),
-                "the commitments of a lot are wrong");
-            committed.Add(amount);
+                amount.Quantity > 0 && (i == 0 || amounts[i - 1].Group.Value < amount.Group.Value),
+                "the amounts of a lot by group are wrong");
+            amounts.Add(amount);
         }
 
-        return new Hold(variant, reserved, committed.ToImmutable());
+        return amounts.ToImmutable();
     }
 
     private ImmutableArray<Lot> ReadLots(ICanonicalReader reader, int[] resourceIds)

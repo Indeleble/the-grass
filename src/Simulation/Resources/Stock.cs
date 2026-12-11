@@ -13,34 +13,58 @@ internal readonly record struct GroupAmount(CommitGroupId Group, long Quantity);
 
 /// <summary>
 /// What is set aside of the lot of one variant in one storage: reserved, and committed by group. It never changes.
-/// Reserved plus committed is never above the lot.
+/// Reserved plus committed is never above the lot. A reservation has no identity of its own; what is kept of it is
+/// how much of the reserved amount came out of each commitment, so that cancelling gives it back (rule 8).
 /// </summary>
 /// <param name="Committed">In ascending group, each above zero.</param>
-internal sealed record Hold(LotVariant Variant, long Reserved, ImmutableArray<GroupAmount> Committed)
+/// <param name="FromCommitted">The part of <paramref name="Reserved"/> taken from each group, ordered likewise.</param>
+internal sealed record Hold(
+    LotVariant Variant,
+    long Reserved,
+    ImmutableArray<GroupAmount> Committed,
+    ImmutableArray<GroupAmount> FromCommitted)
 {
-    public static Hold None(LotVariant variant) => new(variant, 0, []);
+    public static Hold None(LotVariant variant) => new(variant, 0, [], []);
 
     public long CommittedTotal => Committed.Sum(amount => amount.Quantity);
 
     public long Total => Reserved + CommittedTotal;
 
+    public long ReservedFromFree => Reserved - FromCommitted.Sum(amount => amount.Quantity);
+
     public bool IsEmpty => Reserved == 0 && Committed.IsEmpty;
 
-    public long CommittedBy(CommitGroupId group) =>
-        Committed.FirstOrDefault(amount => amount.Group == group).Quantity;
+    public long CommittedBy(CommitGroupId group) => Of(Committed, group);
+
+    public long TakenFrom(CommitGroupId group) => Of(FromCommitted, group);
 
     public Hold WithReserved(long change) => this with { Reserved = checked(Reserved + change) };
 
-    public Hold WithCommitted(CommitGroupId group, long change)
+    public Hold WithCommitted(CommitGroupId group, long change) =>
+        this with { Committed = Changed(Committed, group, change) };
+
+    public Hold WithFromCommitted(CommitGroupId group, long change) =>
+        this with { FromCommitted = Changed(FromCommitted, group, change) };
+
+    private static long Of(ImmutableArray<GroupAmount> amounts, CommitGroupId group) =>
+        amounts.FirstOrDefault(amount => amount.Group == group).Quantity;
+
+    private static ImmutableArray<GroupAmount> Changed(
+        ImmutableArray<GroupAmount> amounts, CommitGroupId group, long change)
     {
-        var quantity = checked(CommittedBy(group) + change);
-        var others = Committed.Where(amount => amount.Group != group);
+        if (change == 0)
+        {
+            return amounts;
+        }
+
+        var quantity = checked(Of(amounts, group) + change);
+        var others = amounts.Where(amount => amount.Group != group);
         if (quantity != 0)
         {
             others = others.Append(new GroupAmount(group, quantity));
         }
 
-        return this with { Committed = [.. others.OrderBy(amount => amount.Group.Value)] };
+        return [.. others.OrderBy(amount => amount.Group.Value)];
     }
 }
 

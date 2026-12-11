@@ -60,10 +60,12 @@ public sealed class ResourceSites
     /// <summary>Whether its owner lets what it holds be reserved.</summary>
     public bool IsAvailable(SiteId site) => Find(site).IsAvailable;
 
-    public long ReservedAt(SiteId site, LotVariant variant) => throw new NotImplementedException();
+    public long ReservedAt(SiteId site, LotVariant variant) => Find(site).HoldOf(variant).Reserved;
 
     public long CommittedAt(SiteId site, LotVariant variant, CommitGroupId group) =>
-        throw new NotImplementedException();
+        Find(site).HoldOf(variant).CommittedBy(group);
+
+    internal bool IsStorage(SiteId site) => Exists(site) && KindOf(site) == SiteKind.Storage;
 
     internal SiteId Create(SiteKind kind)
     {
@@ -133,20 +135,71 @@ public sealed class ResourceSites
     }
 
     /// <summary>False unless the site is an available storage with that much neither reserved nor committed.</summary>
-    internal bool TryReserve(SiteId site, LotVariant variant, long quantity)
+    internal bool TryReserve(SiteId site, LotVariant variant, long quantity) =>
+        Reserve(site, variant, quantity, ReservationMode.AllOrNothing, default) == quantity;
+
+    /// <summary>
+    /// Reserves for a consumer of <paramref name="group"/>, 0 for none, and returns how much it got: never more than
+    /// the group may reserve here, and nothing outside an available storage.
+    /// </summary>
+    internal long Reserve(
+        SiteId site, LotVariant variant, long quantity, ReservationMode mode, CommitGroupId group)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        var holder = Find(site);
+        if (holder.Kind != SiteKind.Storage || !holder.IsAvailable)
+        {
+            return 0;
+        }
+
+        var committed = holder.HoldOf(variant).CommittedBy(group);
+        var grant = ReservationGrant.Of(quantity, committed, FreeOf(holder, variant), mode);
+        if (grant.Total > 0)
+        {
+            SetAside(holder, variant, hold => hold
+                .WithReserved(grant.Total)
+                .WithCommitted(group, -grant.FromCommitted)
+                .WithFromCommitted(group, grant.FromCommitted));
+        }
+
+        return grant.Total;
+    }
+
+    /// <summary>What a consumer of the group may cancel: what came from its commitment and what came from free.</summary>
+    internal bool CanUnreserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group)
+    {
+        var hold = Find(site).HoldOf(variant);
+        return quantity <= hold.TakenFrom(group) + hold.ReservedFromFree;
+    }
+
+    /// <summary>Only after <see cref="CanUnreserve"/>.</summary>
+    internal void Unreserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group)
     {
         var holder = Find(site);
-        if (!holder.IsAvailable)
+        var toCommitment = Math.Min(quantity, holder.HoldOf(variant).TakenFrom(group));
+        SetAside(holder, variant, hold => hold
+            .WithReserved(-quantity)
+            .WithCommitted(group, toCommitment)
+            .WithFromCommitted(group, -toCommitment));
+    }
+
+    /// <summary>False unless the site is a storage with that much neither reserved nor committed.</summary>
+    internal bool TryCommit(SiteId site, LotVariant variant, CommitGroupId group, long quantity)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        var holder = Find(site);
+        if (holder.Kind != SiteKind.Storage || FreeOf(holder, variant) < quantity)
         {
             return false;
         }
 
-        return TrySetAside(holder, variant, quantity, hold => hold.WithReserved(quantity));
+        SetAside(holder, variant, hold => hold.WithCommitted(group, quantity));
+        return true;
     }
 
-    /// <summary>False unless the site is a storage with that much neither reserved nor committed.</summary>
-    internal bool TryCommit(SiteId site, LotVariant variant, CommitGroupId group, long quantity) =>
-        TrySetAside(Find(site), variant, quantity, hold => hold.WithCommitted(group, quantity));
+    /// <summary>Only when the group has that much committed here.</summary>
+    internal void ReleaseCommitment(SiteId site, LotVariant variant, CommitGroupId group, long quantity) =>
+        SetAside(Find(site), variant, hold => hold.WithCommitted(group, -quantity));
 
     internal ImmutableArray<SiteContents> Copy() =>
         [
@@ -171,18 +224,11 @@ public sealed class ResourceSites
         }
     }
 
-    private bool TrySetAside(Site holder, LotVariant variant, long quantity, Func<Hold, Hold> change)
+    private void SetAside(Site holder, LotVariant variant, Func<Hold, Hold> change)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
-        if (holder.Kind != SiteKind.Storage || FreeOf(holder, variant) < quantity)
-        {
-            return false;
-        }
-
         Count(holder, variant, -1);
         holder.Put(change(holder.HoldOf(variant)));
         Count(holder, variant, 1);
-        return true;
     }
 
     private static long FreeOf(Site site, LotVariant variant)
