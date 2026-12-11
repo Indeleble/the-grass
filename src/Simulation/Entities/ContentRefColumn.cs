@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Saving;
 
 namespace TheGrass.Simulation.Entities;
 
@@ -40,6 +41,9 @@ public static class ContentRefColumn
 
         WriteOrdinals(writer, references, referenced);
     }
+
+    public static int[] Read(ICanonicalReader reader, int rowCount, string table, ILoadContext context) =>
+        throw new NotImplementedException();
 
     private static int[] DistinctInOrderOfAppearance(ReadOnlySpan<int> references)
     {
