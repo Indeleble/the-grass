@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Tests.Content;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.SimCli;
+
+/// <summary>SimCli run as a process of its own, as /soak-test runs it (story bucle-y-hash 012).</summary>
+public sealed class SimCliProcessTests
+{
+    private const string TimingPrefix = "timing ";
+    private const string HashPrefix = "hash ";
+    private const string SystemPrefix = "system ";
+
+    // From 6:00, the day closes at 24:00: the first one is shorter than the second.
+    private const int StepsOfTwoDays = 1_080 + 1_440;
+
+    // CA-B012-1
+    [Fact]
+    public void Run_SameSeedInTwoProcesses_PrintsTheSameComparableLines()
+    {
+        var first = Run("--seed", "1", "--days", "2");
+        var second = Run("--seed", "1", "--days", "2");
+
+        Assert.Equal((0, string.Empty), (first.ExitCode, first.Error));
+        Assert.Equal(first.Comparable, second.Comparable);
+    }
+
+    // CA-B012-1: middle and end of each day, the hash of data/ and the list of mods.
+    [Fact]
+    public void Run_TwoDays_PrintsTheHashesOfNoonAndMidnightTheDataHashAndTheMods()
+    {
+        var run = Run("--seed", "1", "--days", "2");
+
+        Assert.Equal(
+            ["hash day=1 time=12:00 step=360", "hash day=1 time=24:00 step=1080",
+             "hash day=2 time=12:00 step=1800", "hash day=2 time=24:00 step=2520"],
+            run.Starting(HashPrefix).Select(WithoutTotal));
+        Assert.Equal(4, run.Starting(HashPrefix).Select(Total).Distinct().Count());
+        Assert.Contains($"data_hash: {DataFolderTests.LoadBaseGame().Hash}", run.Lines);
+        Assert.Contains("mods: none", run.Lines);
+        Assert.Empty(run.Starting(SystemPrefix));
+    }
+
+    [Fact]
+    public void Run_OneDay_StopsWhenTheFirstDayCloses()
+    {
+        var run = Run("--seed", "1", "--days", "1");
+
+        Assert.Equal(2, run.Starting(HashPrefix).Count);
+        Assert.StartsWith("hash day=1 time=24:00 step=1080", run.Starting(HashPrefix)[^1], StringComparison.Ordinal);
+    }
+
+    // The seed is prepared as the game prepares it (ADR-0009 D7).
+    [Fact]
+    public void Run_SeedWithOuterSpacesAndDecomposedLetters_IsTheTrimmedComposedSeed()
+    {
+        var typed = Run("--seed", "  valé ", "--days", "1");
+        var composed = Run("--seed", "valé", "--days", "1");
+
+        Assert.Equal(composed.Comparable, typed.Comparable);
+        var expected = WorldSeed.FromText("valé").Value.ToString("x16", CultureInfo.InvariantCulture);
+        Assert.Contains($"seed: valé world_seed={expected}", typed.Lines);
+    }
+
+    [Fact]
+    public void Run_AnotherSeed_PrintsAnotherSeedLine()
+    {
+        var first = Run("--seed", "1", "--days", "1");
+        var second = Run("--seed", "2", "--days", "1");
+
+        Assert.NotEqual(first.Starting("seed: "), second.Starting("seed: "));
+    }
+
+    // CA-B012-2
+    [Fact]
+    public void Run_HashEachStep_PrintsOneHashPerStep()
+    {
+        var run = Run("--seed", "1", "--days", "2", "--hash-each-step");
+        var plain = Run("--seed", "1", "--days", "2");
+
+        var hashes = run.Starting(HashPrefix);
+        Assert.Equal(StepsOfTwoDays, hashes.Count);
+        Assert.StartsWith("hash day=1 time=06:01 step=1 total=", hashes[0], StringComparison.Ordinal);
+        Assert.Subset(hashes.ToHashSet(), plain.Starting(HashPrefix).ToHashSet());
+    }
+
+    // CA-B012-2
+    [Fact]
+    public void Run_PerSystem_PrintsTheHashOfEachSystemAfterEachHash()
+    {
+        var run = Run("--seed", "1", "--days", "1", "--per-system");
+
+        var systems = run.Starting(SystemPrefix).Select(line => line.Split(' ')[1]);
+        Assert.Equal(["commands", "loop.clock", "commands", "loop.clock"], systems);
+    }
+
+    // CA-B012-2: with no system yet there is nothing to reject and no alert to print.
+    [Fact]
+    public void Run_WithNoCommandRejected_PrintsThatThereAreNone()
+    {
+        var run = Run("--seed", "1", "--days", "1");
+
+        Assert.Contains("rejections: none", run.Lines);
+    }
+
+    // Performance: total and per step, apart from the lines that are compared.
+    [Fact]
+    public void Run_AnyRun_PrintsTheTimeInTimingLines()
+    {
+        var run = Run("--seed", "1", "--days", "1");
+
+        var timing = Assert.Single(run.Lines, line => line.StartsWith(TimingPrefix, StringComparison.Ordinal));
+        Assert.Contains("total_ms=", timing, StringComparison.Ordinal);
+        Assert.Contains("per_step_us=", timing, StringComparison.Ordinal);
+    }
+
+    // CA-B012-3
+    [Theory]
+    [InlineData("--seed", "--days", "1")]
+    [InlineData("--days", "--seed", "1")]
+    [InlineData("--days", "--seed", "1", "--days", "0")]
+    [InlineData("--days", "--seed", "1", "--days", "-1")]
+    [InlineData("--days", "--seed", "1", "--days", "1.5")]
+    [InlineData("--days", "--seed", "1", "--days", "two")]
+    [InlineData("--days", "--seed", "1", "--days", "2147483648")]
+    [InlineData("--days", "--seed", "1", "--days")]
+    [InlineData("--seed", "--days", "1", "--seed")]
+    [InlineData("--seed", "--days", "1", "--seed", "   ")]
+    [InlineData("--speed", "--seed", "1", "--days", "1", "--speed")]
+    [InlineData("extra", "--seed", "1", "--days", "1", "extra")]
+    [InlineData("--seed", "--seed", "1", "--seed", "2", "--days", "1")]
+    [InlineData("--per-system", "--seed", "1", "--days", "1", "--per-system", "--per-system")]
+    [InlineData("--data", "--seed", "1", "--days", "1", "--data")]
+    public void Run_BadArguments_NamesTheArgumentAndFails(string named, params string[] arguments)
+    {
+        var run = Run(arguments);
+
+        Assert.NotEqual(0, run.ExitCode);
+        Assert.Contains($"'{named}'", run.Error, StringComparison.Ordinal);
+        Assert.Empty(run.Lines);
+    }
+
+    // CA-B012-3
+    [Fact]
+    public void Run_DataThatIsNotValid_ListsEveryErrorAndFails()
+    {
+        var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
+        try
+        {
+            Copy(DataFolderTests.Find(), folder.FullName);
+            File.WriteAllText(Path.Combine(folder.FullName, "game", "time", "time.jsonc"), "{");
+            File.WriteAllText(Path.Combine(folder.FullName, "water", "core", "core.jsonc"), "[");
+
+            var run = Run("--seed", "1", "--days", "1", "--data", folder.FullName);
+
+            Assert.NotEqual(0, run.ExitCode);
+            Assert.Contains("game/time/time.jsonc", run.Error, StringComparison.Ordinal);
+            Assert.Contains("water/core/core.jsonc", run.Error, StringComparison.Ordinal);
+            Assert.Empty(run.Lines);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Run_Help_PrintsEveryOptionAndSucceeds()
+    {
+        var run = Run("--help");
+
+        Assert.Equal(0, run.ExitCode);
+        var help = string.Join('\n', run.Lines);
+        Assert.All(
+            ["--seed", "--days", "--data", "--hash-each-step", "--per-system"],
+            option => Assert.Contains(option, help, StringComparison.Ordinal));
+    }
+
+    private static string WithoutTotal(string hashLine) =>
+        hashLine[..hashLine.IndexOf(" total=", StringComparison.Ordinal)];
+
+    private static string Total(string hashLine) =>
+        hashLine[hashLine.IndexOf(" total=", StringComparison.Ordinal)..];
+
+    private static void Copy(string from, string to)
+    {
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(to, Path.GetRelativePath(from, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target);
+        }
+    }
+
+    // The solution builds SimCli before the tests: it is run from its own output folder.
+    private static SimCliRun Run(params string[] arguments)
+    {
+        var root = Directory.GetParent(DataFolderTests.Find())!.FullName;
+        var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var program = Path.Combine(root, "tools", "SimCli", "bin", configuration, "net8.0", "TheGrass.SimCli.dll");
+        var start = new ProcessStartInfo("dotnet")
+        {
+            WorkingDirectory = root,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        start.ArgumentList.Add(program);
+        foreach (var argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using var process = Process.Start(start)!;
+        var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
+        var output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r'));
+        return new SimCliRun(process.ExitCode, [.. lines], error.GetAwaiter().GetResult());
+    }
+
+    private sealed record SimCliRun(int ExitCode, IReadOnlyList<string> Lines, string Error)
+    {
+        public IReadOnlyList<string> Comparable =>
+            [.. Lines.Where(line => !line.StartsWith(TimingPrefix, StringComparison.Ordinal))];
+
+        public IReadOnlyList<string> Starting(string prefix) =>
+            [.. Lines.Where(line => line.StartsWith(prefix, StringComparison.Ordinal))];
+    }
+}

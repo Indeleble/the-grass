@@ -1,13 +1,13 @@
 # Historia 012: `tools/SimCli` mínimo
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-012-simcli
+> **Rama**: main (sesión admin del 2026-12-11)
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 10
@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit que lanza el proceso, escrito antes que la implementación y en verde; /soak-test.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~SimCliProcessTests"` con `Program.Main` en `NotImplementedException`: `Con error: 26, Superado: 0, Total: 26`. SimCli no imprime nada, p. ej. `Run_HashEachStep_PrintsOneHashPerStep: Expected: 2520 · Actual: 0` y `Run_PerSystem_...: Actual: []`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

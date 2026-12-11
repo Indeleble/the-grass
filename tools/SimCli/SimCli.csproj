@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Headless simulation (ADR-0002 D7): pure C#, never Godot nor WaterGpu. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TheGrass.SimCli</AssemblyName>
+    <RootNamespace>TheGrass.SimCli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Simulation\Simulation.csproj" />
+    <ProjectReference Include="..\..\src\ModApi\ModApi.csproj" />
+    <ProjectReference Include="..\..\src\Content\Content.csproj" />
+    <!-- Only to prepare the seed as the game does (ADR-0009 D7). -->
+    <ProjectReference Include="..\..\src\Presentation\Presentation.csproj" />
+  </ItemGroup>
+
+</Project>
