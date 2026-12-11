@@ -12,6 +12,9 @@ public sealed class PublicationWriter
 
     internal PublicationWriter(PublicationPool pool) => _pool = pool;
 
+    // Set while a step is published again: its events and chunks have already been delivered.
+    internal bool StateOnly { get; set; }
+
     /// <summary>
     /// Appends a copy of <paramref name="row"/> to the state rows of its type. Throws
     /// <see cref="InvalidOperationException"/> if the publication is sealed.
@@ -24,7 +27,13 @@ public sealed class PublicationWriter
     /// it is kept when steps are merged. Throws <see cref="InvalidOperationException"/> if the publication is sealed.
     /// </summary>
     public void AddEvent<T>(in T row)
-        where T : unmanaged => _pool.Writing.AddEvent(in row);
+        where T : unmanaged
+    {
+        if (!StateOnly)
+        {
+            _pool.Writing.AddEvent(in row);
+        }
+    }
 
     /// <summary>
     /// References an immutable object without copying it. Like a row, it is state: the next step replaces it, so it is
@@ -41,5 +50,11 @@ public sealed class PublicationWriter
     /// publication is sealed.
     /// </summary>
     public void AddChunk<T>(LayerId layer, int chunkIndex, long version, ReadOnlySpan<T> values)
-        where T : unmanaged => _pool.Writing.AddChunk(layer, chunkIndex, version, values);
+        where T : unmanaged
+    {
+        if (!StateOnly)
+        {
+            _pool.Writing.AddChunk(layer, chunkIndex, version, values);
+        }
+    }
 }

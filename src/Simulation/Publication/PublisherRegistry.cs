@@ -10,6 +10,11 @@ public sealed class PublisherRegistry : IStepPublisher
     private readonly List<IStatePublisher> _publishers = [];
     private readonly PublicationPool _pool = new();
     private readonly PublicationWriter _writer;
+    private readonly LayerSnapshots _layers = new();
+
+    // What the last step published and for which interest, to publish it again between steps.
+    private StepContext? _lastStep;
+    private ViewInterest _publishedInterest = ViewInterest.None;
 
     public PublisherRegistry()
     {
@@ -46,16 +51,40 @@ public sealed class PublisherRegistry : IStepPublisher
     }
 
     /// <summary>Throws <see cref="InvalidOperationException"/> if the layer already has an owner.</summary>
-    public void Register(IDailyLayerSource source) => throw new NotImplementedException();
+    public void Register(IDailyLayerSource source) => _layers.Register(source);
 
     /// <summary>
     /// Publishes the last step again, between two steps, if the view has changed its interest since: a paused game
     /// runs no phase 7. It carries the state only, and no events or chunks, which that step already delivered. Returns
     /// false if there was nothing to publish. It belongs to the simulation thread.
     /// </summary>
-    public bool PublishBetweenSteps() => throw new NotImplementedException();
+    public bool PublishBetweenSteps()
+    {
+        var interest = _pool.Interest;
+        if (_lastStep is not { } last || (ReferenceEquals(interest, _publishedInterest) && !_pool.HoldsUnsent))
+        {
+            return false;
+        }
+
+        _writer.StateOnly = true;
+        Write(in last, interest);
+        _writer.StateOnly = false;
+        return true;
+    }
 
     public void Publish(in StepContext context)
+    {
+        if (context.ClosesDay)
+        {
+            _layers.Discard();
+        }
+
+        _lastStep = context;
+        Write(in context, _pool.Interest);
+    }
+
+    // The interest is read once per publication, so that the whole of it is built for the same one.
+    private void Write(in StepContext context, ViewInterest interest)
     {
         var publish = new PublishContext(context);
         _pool.Open(context.Step);
@@ -64,6 +93,8 @@ public sealed class PublisherRegistry : IStepPublisher
             publisher.Publish(in publish, _writer);
         }
 
+        _layers.Share(interest, context.Step, _writer);
+        _publishedInterest = interest;
         _pool.Submit();
     }
 }
