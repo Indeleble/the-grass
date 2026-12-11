@@ -1,7 +1,7 @@
 # Historia 001: Publicador del terreno (alturas y sustrato visible)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerrainPublisherTests"` — «Con error: 9, Superado: 1, Total: 10». Los 9 fallan con `System.NotImplementedException` en `TerrainPublisher.Publish` (firma vacía); el que pasa es `Layers_HaveDifferentIds` (ids distintos, trivial).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
