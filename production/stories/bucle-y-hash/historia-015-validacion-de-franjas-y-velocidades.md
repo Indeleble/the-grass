@@ -1,11 +1,11 @@
 # Historia 015: Datos de franjas y velocidades y su validación
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-015-validacion-de-franjas-y-velocidades
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -51,8 +51,28 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema y las validaciones cruzadas, en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TimeSettingsValidatorTests"` → 78 de 78 con error (`NotImplementedException` en `TimeSettingsValidator.Validate`).
+**Verde final** (lo rellena /dev-story): `--filter "FullyQualifiedName~Presentation.Tests.Time"` → 133 correctas.
+
+## Estado a 2026-12-11 (sesión r3-tiempo): falta el dato y su enlace
+Hecho: `TimeSettings` y `TimeSettingsValidator` (CA-30, 31, 32, 35, 35b, 35c y 21e; decimales a milésimas; todos los errores en una pasada).
+
+**No hecho:** el archivo de `data/`, su esquema, su enlace de carga y el parseo desde texto. Un `.jsonc` nuevo en `data/` sin enlace hace fallar toda carga (`ContentLoader.Unclaimed`), así que exige a la vez tocar `src/Content/` (enlace como tabla de presentación, `TableBinding.Presentation`, fuera del hash), `tools/SimCli/Program.cs` y `tests/Simulation.Tests/Content/DataFolderTests.cs`: nada de ello está reclamado por la sesión y SimCli no se podía cambiar. Para la principal (rutas en inglés, ADR-0026): `data/game/time/presentation.jsonc` y su esquema, con estos valores de la especificación:
+
+```
+day_real_s 600 · slot_min_real_s 1 · max_step_real_s 1 · speeds 0.1, 0.25, 1, 5, 50
+day_slots 22:00-06:00 0.06 · 06:00-07:30 1 · 07:30-12:00 0.6 · 12:00-13:30 1 · 13:30-17:00 0.6 · 17:00-22:00 1
+auto_pause_by_default true · auto_pause_cooldown_days 2 · resume_guard_ms 500 · guard_notice_s 2
+real_speed_window_s 3 · real_speed_show_frac 0.9 · real_speed_hide_frac 0.95 · balance_tolerance_frac 0.02
+```
+
+Decisiones propias:
+- Los rangos seguros de la especificación están como constantes del validador (`[PREGUNTA: aplicada la recomendada]`: cuando exista el esquema, decidir si se quedan en los dos sitios).
+- `balance_tolerance_frac` se valida aquí porque está en la tabla de CA-35c, aunque no lo use la presentación.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `src/Presentation/Time/{TimeSettings,TimeSettingsValidator}.cs`
+1. Mensajes sin archivo ni línea: el validador recibe valores ya tipados. — Consecuencia: un modder no ve la línea del dato erróneo. — Propuesta: deuda (disparador: al escribir el enlace de carga).
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-014-duraciones-reales-y-franjas.md; production/stories/registro-de-contenido/historia-012-datos-de-presentacion.md

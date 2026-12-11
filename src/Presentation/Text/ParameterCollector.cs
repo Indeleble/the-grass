@@ -71,7 +71,8 @@ internal sealed class ParameterCollector
             requests = new PatternParser().Parse(new StringBuilder(text));
             return true;
         }
-        catch (MessageFormatterException)
+        // The library's exceptions do not share a base (MessageFormatExceptionsTests).
+        catch (Exception exception) when (exception is MessageFormatterException or UnbalancedBracesException)
         {
             requests = [];
             return false;

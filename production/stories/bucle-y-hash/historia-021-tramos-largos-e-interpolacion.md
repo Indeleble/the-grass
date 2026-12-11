@@ -1,13 +1,13 @@
 # Historia 021: Tramos largos, modo adaptativo y fracción de interpolación
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-021-tramos-largos-e-interpolacion
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 7 y 11 y «Estados» (tramos largos); `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), regla 21
@@ -46,8 +46,23 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-11): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~LongStretchTests"` → 13 fallan con `NotImplementedException` y 3 pasan (el tramo corto sigue esperando a su fin y los dos casos de fase de CA-53 ya se cumplían con el reloj de la 017).
+**Verde final** (2026-12-11): `--filter "FullyQualifiedName~Presentation.Tests.Time"` → 259/259. Se corrigió una cuenta del test de entrada y salida del modo adaptativo: el fotograma que frena todavía avanza al ritmo anterior.
+
+**Alcance**:
+- Archivos: los tres previstos más `StepPlanner.cs` (velocidad en curso y límite), `RealSpeedMeter.cs` (compara con la adaptativa, regla 21) y `ClockStretch.cs` (refactor posterior).
+- `n_adaptativo` y el día real se inyectan en `AdaptiveMode`; leerlos de `data/` es de la historia que cargue los parámetros de cámara.
+- Queda fuera `transicion_adaptativo_s` (suavizado de la entrada y salida): no está en los criterios; es de la épica de cámara.
+
+**Decisiones**:
+- CA-53 dice que la fase no difiere más que un fotograma a 5x, pero de noche 1x avanza más deprisa que 5x (unas 22 frente a 12 horas de mundo en segundos por fotograma). El test usa el mayor de los dos fotogramas. `[PREGUNTA: aplicada la recomendada]`
+
+## Revisión de código
+Autorrevisión según `.claude/skills/revisar-codigo/SKILL.md` (2026-12-11). Veredicto: **APROBADA CON SUGERENCIAS**.
+- Arquitectura: todo en `Presentation`, sin Godot, `DateTime` ni `Stopwatch`; nada escribe en la simulación: cambia el reloj de pasos, no los pasos.
+- TDD: commit de test anterior al de implementación.
+- Código limpio: `ClockStretch` se separa de `StepClock` en un commit de refactor. `StepClock` queda algo por encima de 300 líneas: es el único dueño del orden dentro del fotograma.
+- Sugerencia: partir `StepClock` (progreso y tiempo de mundo, que usan la vista y el medidor) si vuelve a crecer. Disparador: la próxima historia que lo toque.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md

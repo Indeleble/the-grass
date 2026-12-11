@@ -1,11 +1,11 @@
 # Historia 017: Reloj de pasos: lote, tope y atraso
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
-> **Rama**: historia/bucle-y-hash-017-reloj-de-pasos-y-tope
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -47,8 +47,23 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde; /soak-test no cambia (no toca la simulación).
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `--filter "FullyQualifiedName~StepClockTests"` → 10 de 10 con error (`NotImplementedException` en `StepClock`).
+**Verde final** (lo rellena /dev-story): `--filter "FullyQualifiedName~Presentation.Tests.Time"` → 185 correctas.
+**Pendiente antes de integrar** (batería completa, 2026-12-11): falla `ArchitectureTests.Presentation_ReadsNoWorkingStateOfTheSimulation` (`tests/Simulation.Tests/ArchitectureTests.cs`). El reloj de pasos nombra `Loop.ISimulationRunner`, `Loop.StepResult`, `Time.Calendar` y `Time.WorldDate`, y el test solo admite `Publication`, `Commands` y los ids (ADR-0010, criterio 9; ADR-0011). ADR-0002 (D7 y D8) pone el planificador en presentación, sobre `ISimulationRunner`. El test está fuera de lo reclamado por esta sesión y no se ha tocado. `[PREGUNTA: recomendada, no aplicada: que el test admita esos cuatro tipos, nombrados uno a uno]`
+
+Criterios: CA-16b, CA-16c, CA-22, CA-22b (parte del tope; la cámara es de interfaz) y CA-24 con `StepClockTests`. El «ejecutor en línea» de CA-24 es un doble que se comporta como él.
+
+Tras ver el rojo se corrigieron tres tests por artefactos del doble (varios pasos por fotograma a 50x y trabajo hecho antes de procesar la tecla).
+
+Decisiones propias:
+- `StepClock` es una clase aparte que usa el `StepPlanner` de la 016.
+- CA-16b y CA-22 usan un día de 240 s (300 pasos/s, como el criterio); CA-24 se hace a 5x para que un paso dure dos fotogramas.
+- Un paso se da por atrasado cuando no tiene resultado y su tramo ya terminó; solo entonces Pausar o Elegir velocidad hacen efecto en el fotograma.
+- Un paso ya empezado que se intentó retirar se publica en cuanto llega su resultado.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `src/Presentation/Time/{StepClock,IRealTimeSource,StepPlanner}.cs`
+1. Tras un parón largo, el atraso se recorre tramo a tramo. — Consecuencia: minutos de suspensión a 50x cuestan decenas de miles de iteraciones en un fotograma. — Propuesta: deuda (disparador: al medir el bucle en `Game`).
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-016-estados-pausa-y-velocidades.md; historia-013-ejecutor-en-hilo-propio.md
