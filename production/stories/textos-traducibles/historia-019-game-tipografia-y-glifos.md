@@ -1,11 +1,11 @@
 # Historia 019: `Game`: tipografía y glifos
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación (`Game`)
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/textos-traducibles-019-game-tipografia-y-glifos
+> **Rama**: sesion/r2-textos
 > **Versión del manifiesto**: 2026-12-06c
 > **Última actualización**: —
 
@@ -24,11 +24,11 @@
 - Límite: la comprobación corre en un script de ejecución o prueba headless, no en cada fotograma.
 
 ## Criterios de aceptación
-- [ ] CA-22: GIVEN la tipografía del juego WHEN se comprueban todos los caracteres de todos los textos de `en` y `es` THEN todos tienen glifo; si falta alguno, el fallo lista el carácter (con su punto de código), la clave y el idioma.
-- [ ] CA-22 (nombres): GIVEN las tres listas de nombres de colonos (`colonos/ciclo-de-vida`) WHEN se comprueban sus caracteres THEN todos tienen glifo. **Esta parte se activa cuando existan los archivos de las listas en `data/`**; hasta entonces se prueba con una lista de ejemplo que incluye `ñ`, `á`, `ü` y `ç`, y queda anotado en la historia de la lista de nombres (`[PREGUNTA]` para la principal: la historia de datos de nombres debe citar esta).
-- [ ] Texto sin glifo de un mod: GIVEN el texto de un mod con un carácter sin glifo (por ejemplo cirílico) WHEN se carga THEN no es un error de carga ni se oculta el texto; el diagnóstico de la fila del mod (historia 016) lo lista como advertencia: «character without glyph in the game's typeface» (inglés fijo) y el mod puede traer su tipografía.
-- [ ] Tipografía fijada: GIVEN el tema del juego THEN la fuente es la configurada (`ThemeDB`/tema del proyecto) y no depende de la del sistema operativo.
-- [ ] Función pura: `GlyphCoverageChecker.Missing(IEnumerable<TextEntry>, Func<int,bool> hasGlyph)` devuelve los puntos de código sin glifo (test xUnit con un predicado falso); el adaptador de motor llama a `Font.HasChar`.
+- [x] CA-22: GIVEN la tipografía del juego WHEN se comprueban todos los caracteres de todos los textos de `en` y `es` THEN todos tienen glifo; si falta alguno, el fallo lista el carácter (con su punto de código), la clave y el idioma.
+- [x] CA-22 (nombres): GIVEN las tres listas de nombres de colonos (`colonos/ciclo-de-vida`) WHEN se comprueban sus caracteres THEN todos tienen glifo. **Esta parte se activa cuando existan los archivos de las listas en `data/`**; hasta entonces se prueba con una lista de ejemplo que incluye `ñ`, `á`, `ü` y `ç`, y queda anotado en la historia de la lista de nombres (`[PREGUNTA]` para la principal: la historia de datos de nombres debe citar esta).
+- [x] Texto sin glifo de un mod: GIVEN el texto de un mod con un carácter sin glifo (por ejemplo cirílico) WHEN se carga THEN no es un error de carga ni se oculta el texto; el diagnóstico de la fila del mod (historia 016) lo lista como advertencia: «character without glyph in the game's typeface» (inglés fijo) y el mod puede traer su tipografía.
+- [x] Tipografía fijada: GIVEN el tema del juego THEN la fuente es la configurada (`ThemeDB`/tema del proyecto) y no depende de la del sistema operativo.
+- [x] Función pura: `GlyphCoverageChecker.Missing(IEnumerable<TextEntry>, Func<int,bool> hasGlyph)` devuelve los puntos de código sin glifo (test xUnit con un predicado falso); el adaptador de motor llama a `Font.HasChar`.
 
 ## Notas de implementación
 - Un carácter de control (`\n`, `\t`) y el espacio sin separación (U+00A0, usado entre número y unidad) cuentan: deben tener glifo o resolverse como espacio.
@@ -40,7 +40,9 @@
 ## Archivos
 - src/Game/Text/GlyphCoverageChecker.cs
 - src/Game/Text/FontGlyphProbe.cs
-- tests/Presentation.Tests/Text/GlyphCoverageCheckerTests.cs
+- src/Game/Text/TextBootstrap.cs (advertencia en la fila del mod)
+- src/Game/Text/GameTexts.cs (fija la tipografía y pasa el predicado)
+- tests/Presentation.Tests/Text/GlyphCoverageCheckerTests.cs, TextBootstrapTests.cs, Presentation.Tests.csproj
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación. Fronteras: `ñ`, `Ñ`, `¿`, `¡`, «», “”, `·`, U+00A0, `⟦`/`⟧` (las marcas de clave ausente).
@@ -48,8 +50,30 @@ N/A — implementar contra los criterios de aceptación. Fronteras: `ñ`, `Ñ`, 
 ## Evidencias
 **Tipo**: Integración · **Exigido**:
 - Integración: test xUnit de la función pura y ejecución con el MCP de Godot de la comprobación real sobre la tipografía del juego; registro adjunto.
-**Fallo inicial** (lo rellena /dev-story): —
-**Verde final** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests` → 8 casos de `GlyphCoverageCheckerTests` y `ATextOfAModWithoutGlyph_IsAWarningOnTheModAndIsStillShown` con `System.NotImplementedException` o sin advertencia.
+**Verde final** (lo rellena /dev-story): 677 de 677; build sin warnings; format sin cambios.
+**Comprobación sobre la tipografía real** (editor, headless, sonda temporal borrada; en lugar de `run_script` del MCP):
+```
+probe font: FontFile 'Open Sans SemiBold' 'SemiBold' systemFallback=False label uses it=Open Sans SemiBold
+probe CA-22 en: 22 texts, 464 characters, 0 missing
+probe CA-22 es: 26 texts, 502 characters, 0 missing
+probe sample 'Íñigo Begoña Agüero Lourenço Álvaro': missing 
+probe sample 'ñÑ¿¡«»“”· ': missing 
+probe sample '⟦⟧': missing U+27E6 U+27E7
+probe sample 'Привет': missing 
+probe sample '中': missing U+4E2D
+```
+
+## Desviaciones y decisiones
+- [PREGUNTA: aplicada la recomendada] La tipografía del juego es la integrada en el motor y se le desactiva el respaldo del sistema operativo (venía activado).
+- [PREGUNTA] A la tipografía le faltan `⟦` y `⟧`: una clave ausente se ve con dos recuadros hexadecimales en lugar de las marcas. Opciones: tipografía propia o de apoyo (arte), o cambiar las marcas (especificación).
+- El ejemplo de la historia, cirílico, sí tiene glifo en Open Sans; un carácter sin glifo es, por ejemplo, `中`.
+- [PREGUNTA] La historia de datos de las listas de nombres de colonos debe citar CA-22.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game/Text/{GlyphCoverageChecker,FontGlyphProbe,TextBootstrap,GameTexts}.cs`
+1. CA-22 sobre la tipografía real no es un test automático, solo la ejecución anotada — Consecuencia: un texto nuevo con un carácter sin glifo no hace fallar nada — Propuesta: deuda (disparador: cuando haya prueba headless del motor en `/smoke-check`).
+2. `TextBootstrap.cs` acumula el arranque, los errores y las advertencias (unas 170 líneas) — Consecuencia: ninguna — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: `historia-011-language-po-y-margen-de-crecimiento.md`, `historia-017-game-arranque-de-textos.md`, `historia-018-game-entrega-al-motor-y-refresco.md`
