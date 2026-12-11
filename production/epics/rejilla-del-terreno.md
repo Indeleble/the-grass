@@ -32,7 +32,7 @@ La rejilla única de 2 m que leen y escriben el terreno, el agua y casi todos lo
 | 002 | Parámetro del lado del trozo | Datos | Hecha | ADR-0007, ADR-0008 |
 | 003 | Capas densas y lectura por trozo | Lógica | Hecha | ADR-0008 |
 | 004 | Columna de estratos | Lógica | Hecha | ADR-0008 |
-| 005 | Excavar y rellenar con volumen exacto | Lógica | Lista | ADR-0008, ADR-0003, ADR-0004 |
+| 005 | Excavar y rellenar con volumen exacto | Lógica | Hecha | ADR-0008, ADR-0003, ADR-0004 |
 | 006 | Cambios del paso y versiones por trozo | Integración | Lista | ADR-0008, ADR-0002 |
 | 007 | Subidas de cota y cota efectiva | Lógica | Lista | ADR-0008 |
 | 008 | Canales por cara, ocupación y bloqueo | Lógica | Lista | ADR-0008, ADR-0020 |

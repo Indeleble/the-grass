@@ -1,13 +1,13 @@
 # Historia 005: Excavar y rellenar con volumen exacto
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/cadena-rejilla-2
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: no tiene propia; `docs/40-decisiones/adr-0008-rejilla-del-terreno.md`, D3, D7 y D8
@@ -109,3 +109,16 @@ Fecha: 2026-12-10 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión de l
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [x] /revisar-codigo aprobado (autorrevisión; ver «Revisión de código»).
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 6 de 6 (aplazados: ninguno) · **Desviaciones**: soak aplazado (no existe SimCli); rama `sesion/cadena-rejilla-2`; `Apply` devuelve los volúmenes (ver «Desviaciones») · **Evidencias**: `TerrainEditTests` y `TerrainEditorArchitectureTests`; build sin warnings, `dotnet format --verify-no-changes` limpio y `dotnet test TheGrass.sln` con 5325 de Simulation y 627 de Presentation en verde (2026-12-11); rendimiento: cifras de «Rendimiento» (el test explícito no se ha repetido en el cierre)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (autorrevisión de la misma sesión que implementó) · **Captura revisada por**: N/A
+**Sugerencias**: la 1 queda como deuda (TD-344); la 2 y la 3 no van a deuda, como propone la revisión.
+
+## Decisiones fuera del diseño
+Ninguna está confirmada por el usuario; el cierre se hace sin esa confirmación.
+- `Apply` devuelve los volúmenes movidos por sustrato y suelo, en cm³ y en ese orden; la capa superior cuenta como con suelo y el fondo sin él (`ITerrainEditor`, `MaterialTally`).
+- Una edición es una sola operación con un espesor por celda; devolver dos materiales son dos ediciones (`TerrainEdit`).
+- [PREGUNTA: aplicada la recomendada] Solo `CellOccupancy.ChannelCell` bloquea una celda; `NoBuilding` y `NoSowing` no impiden excavar ni rellenar (`TerrainEditor`).
+- Motivos de rechazo de `TerrainEditReasons`; se informa el de la primera celda por índice (`TerrainEditor`).
+- Solo se fusiona al rellenar con una edición; los estratos iniciales se guardan como vienen (`FillStrata`).

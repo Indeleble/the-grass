@@ -18,10 +18,10 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 19 | 5 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 24 | 17 | 5 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 3 | 0 | Lista |
-| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 4 | 7 | 0 | Lista |
+| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 5 | 6 | 0 | Lista |
 | [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 3 | 17 | 2 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | sin crear | 0 | 0 | 0 | Lista |
-| **Total** | | | **311** | **188** | **104 (5)** | **19** | |
+| **Total** | | | **311** | **189** | **103 (5)** | **19** | |
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 
