@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter FullyQualifiedName~GameStatePublishingTests` → `Con error: 5, Superado: 4, Total: 9`. `Every_transition_is_in_the_channel_when_the_change_returns`, `The_state_written_for_the_hash_is_the_same_with_and_without_readers` y `A_loaded_game_is_in_the_channel` (Creating, InProgress, Finished): «Assert.Equal() Failure: Expected: Creating/InProgress/Finished, Actual: NoGame». Los 4 que pasaban comprueban que algo no publica.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

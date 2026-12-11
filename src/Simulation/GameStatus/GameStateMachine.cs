@@ -9,8 +9,10 @@ namespace TheGrass.Simulation.Session;
 /// The status of the game, which changes only through the transitions of the specification. It has a summary if and
 /// only if it is <see cref="GameStatus.Finished"/>.
 /// </summary>
-public sealed class GameStateMachine : ISavableState
+public sealed class GameStateMachine(GameStatePublisher? publisher = null) : ISavableState
 {
+    private readonly GameStatePublisher? _publisher = publisher;
+
     public GameStatus Status { get; private set; }
 
     public GameSummary? Summary { get; private set; }
