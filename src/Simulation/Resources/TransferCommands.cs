@@ -87,6 +87,19 @@ public readonly record struct EnterTransitResourceCommand(
         ReservationCommands.CheckAmount(command.Variant, command.Quantity, command.Group);
 }
 
+/// <summary>
+/// <c>resources.remove_storage</c>: a storage ceases to exist and what it kept is left in piles over the cells its
+/// owner names, in one operation. What was reserved or committed there stops being so (rule 7).
+/// </summary>
+public readonly record struct RemoveStorageCommand(SiteId Storage, ImmutableArray<CellIndex> Cells)
+    : ICommand<ResourceState>
+{
+    public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.remove_storage");
+
+    public static string? CheckShape(in RemoveStorageCommand command) =>
+        command.Cells.IsDefaultOrEmpty ? "it names no cell" : null;
+}
+
 /// <summary>The registration of the commands that move amounts between sites.</summary>
 public static class TransferCommands
 {
@@ -99,6 +112,8 @@ public static class TransferCommands
             DeliverResourceCommand.Declaration, DeliverResourceCommand.CheckShape);
         types.Register<EnterTransitResourceCommand, ResourceState>(
             EnterTransitResourceCommand.Declaration, EnterTransitResourceCommand.CheckShape);
+        types.Register<RemoveStorageCommand, ResourceState>(
+            RemoveStorageCommand.Declaration, RemoveStorageCommand.CheckShape);
     }
 
     /// <summary>The command that brings that lot in as a load.</summary>
@@ -116,5 +131,6 @@ public static class TransferCommands
         queue.RegisterHandler(new PickUpHandler(state.Sites));
         queue.RegisterHandler(new DeliverHandler(state.Sites));
         queue.RegisterHandler(new EnterTransitHandler(state, ownership));
+        queue.RegisterHandler(new RemoveStorageHandler(state.Sites));
     }
 }

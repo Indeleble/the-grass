@@ -188,6 +188,14 @@ internal sealed class DeliverHandler(ResourceSites sites) : ICommandHandler<Deli
     }
 }
 
+internal sealed class RemoveStorageHandler(ResourceSites sites) : ICommandHandler<RemoveStorageCommand>
+{
+    public CommandResult Validate(in RemoveStorageCommand command, in CommandContext context) =>
+        new(false, ReasonCode.None);
+
+    public long Apply(in RemoveStorageCommand command, in CommandContext context) => sites.NextId;
+}
+
 internal sealed class EnterTransitHandler(ResourceState state, ResourceOwnership ownership)
     : ICommandHandler<EnterTransitResourceCommand>
 {

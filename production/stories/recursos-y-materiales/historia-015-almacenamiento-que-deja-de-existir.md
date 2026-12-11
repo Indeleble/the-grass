@@ -45,7 +45,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Recursos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-11, 10 de 11 con error: `resources.remove_storage` se registra pero el manejador rechaza todo y la forma solo mira que haya celdas.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
