@@ -14,7 +14,8 @@ public class BindingValidatorTests
         [
             new("pause"), new("move_forward"), new("move_back"), new("select"), new("follow"), new("stop_follow"),
             new("toggle_magnet"), new("plan_mode"), new("move_node"), new("undo"), new("slow_speed"),
-            new("tools_mark"), new("terrain_mark"), new("back"), new("open_menu", HasButton: true),
+            new("tools_mark", HasButton: true), new("terrain_mark", HasButton: true), new("back", HasButton: true),
+            new("open_menu", HasButton: true),
         ],
         [
             new("global", 1), new("camera", 2), new("selection", 3), new("tools", 3), new("terrain", 3),
@@ -29,7 +30,7 @@ public class BindingValidatorTests
         ],
         new HashSet<string>
         {
-            "Space", "KeyW", "KeyS", "Digit1", "mouse_left", "Escape", "g", "i", "m", "z", "k", "w", "r",
+            "Space", "KeyW", "KeyS", "Digit1", "mouse_left", "Escape", "g", "i", "m", "z", "k", "w", "r", "x",
         });
 
     private static readonly KeyboardLayout Qwerty = Layout("qwerty", ("KeyW", "w"), ("KeyZ", "z"), ("KeyY", "y"));
@@ -186,13 +187,12 @@ public class BindingValidatorTests
     [Fact]
     public void Validate_ALetterThatAKeyboardLayoutDoesNotHave_NamesTheLayoutAndTheAction()
     {
-        var bindings = Base().Append(new InputBinding("tools_mark", "tools", "k", KeyBasis.Letter)).ToArray();
-        var withoutK = Layouts.Select(layout => layout with { Name = layout.Name }).ToArray();
+        // 'x' is a known input that no key of the three layouts writes.
+        var bindings = Base().Append(new InputBinding("tools_mark", "tools", "x", KeyBasis.Letter)).ToArray();
 
-        // The layouts of this test write no 'k' on any key.
-        var faults = BindingValidator.Validate(Catalogue, bindings, withoutK);
+        var faults = BindingValidator.Validate(Catalogue, bindings, Layouts);
 
-        Assert.Equal(withoutK.Length, faults.Count);
+        Assert.Equal(Layouts.Length, faults.Count);
         Assert.All(faults, fault => Assert.Contains("tools_mark", fault, StringComparison.Ordinal));
     }
 
@@ -251,7 +251,7 @@ public class BindingValidatorTests
 
     private static KeyboardLayout Layout(string name, params (string Physical, string Letter)[] keys) =>
         new(name, keys.ToDictionary(key => key.Physical, key => key.Letter)
-            .Concat(new Dictionary<string, string> { ["KeyG"] = "g", ["KeyI"] = "i", ["KeyM"] = "m", ["KeyS"] = "s", ["KeyR"] = "r" })
+            .Concat(new Dictionary<string, string> { ["KeyG"] = "g", ["KeyI"] = "i", ["KeyM"] = "m", ["KeyS"] = "s", ["KeyR"] = "r", ["KeyK"] = "k" })
             .ToDictionary(pair => pair.Key, pair => pair.Value));
 
     // The base bindings: valid on their own in every layout.
