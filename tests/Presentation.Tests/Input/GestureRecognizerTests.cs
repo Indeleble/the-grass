@@ -231,7 +231,7 @@ public class GestureRecognizerTests
         _recognizer.Press(PointerButton.Right, Origin, KeyModifiers.None);
         _recognizer.Move(new(30, 10));
 
-        var wheel = _recognizer.Wheel(0.5f, KeyModifiers.Ctrl);
+        var wheel = GestureRecognizer.Wheel(0.5f, KeyModifiers.Ctrl);
 
         Assert.Equal(GestureKind.Wheel, wheel.Kind);
         Assert.Equal(0.5f, wheel.Amount);
