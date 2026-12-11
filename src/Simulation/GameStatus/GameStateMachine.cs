@@ -10,6 +10,10 @@ public sealed class GameStateMachine : ISavableState
 {
     public GameStatus Status { get; private set; }
 
+    public GameSummary? Summary => throw new NotImplementedException();
+
+    public bool TryFinish(GameSummary summary) => throw new NotImplementedException();
+
     public string SystemId => "game.status";
 
     public int StateVersion => 1;

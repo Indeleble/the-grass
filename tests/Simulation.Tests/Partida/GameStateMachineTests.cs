@@ -63,7 +63,7 @@ public class GameStateMachineTests
         var before = SavableStateRoundTrip.Hashed(machine);
         var inTable = Table.Contains((from, to));
 
-        Assert.Equal(inTable, machine.TryChangeTo(to));
+        Assert.Equal(inTable, Change(machine, to));
 
         Assert.Equal(inTable ? to : from, machine.Status);
         Assert.Equal(inTable, !before.SequenceEqual(SavableStateRoundTrip.Hashed(machine)));
@@ -126,11 +126,17 @@ public class GameStateMachineTests
         var machine = new GameStateMachine();
         foreach (var step in PathTo(status))
         {
-            Assert.True(machine.TryChangeTo(step));
+            Assert.True(Change(machine, step));
         }
 
         return machine;
     }
+
+    // A game only ends with its summary (historia 006).
+    private static bool Change(GameStateMachine machine, GameStatus to) =>
+        to == GameStatus.Finished
+            ? machine.TryFinish(FinishedGameStateTests.Sample())
+            : machine.TryChangeTo(to);
 
     private static IEnumerable<GameStatus> PathTo(GameStatus status) => status switch
     {
@@ -141,5 +147,5 @@ public class GameStateMachineTests
     };
 
     private static void ChangeToAnyOther(GameStateMachine machine) =>
-        Assert.True(machine.TryChangeTo(Table.First(pair => pair.From == machine.Status).To));
+        Assert.True(Change(machine, Table.First(pair => pair.From == machine.Status).To));
 }
