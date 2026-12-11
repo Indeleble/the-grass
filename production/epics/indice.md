@@ -16,12 +16,12 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 4 | 9 | 5 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 2 | 4 | 2 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 21 | 3 | 5 | Lista |
-| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 24 | 18 | 4 | 2 | Lista |
+| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 18 | 5 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 3 | 0 | Lista |
 | [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 8 | 3 | 0 | Lista |
 | [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 6 | 14 | 2 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | sin crear | 0 | 0 | 0 | Lista |
-| **Total** | | | **311** | **213** | **77 (5)** | **21** | |
+| **Total** | | | **312** | **213** | **78 (5)** | **21** | |
 
 Cifras contadas en las cabeceras de las historias el 2026-12-11, tras cerrar toda la ronda 1: no quedan historias implementadas sin cerrar.
 
