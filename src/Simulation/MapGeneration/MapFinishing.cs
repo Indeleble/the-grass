@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Randomness;
 
 namespace TheGrass.Simulation.MapGeneration;
 
@@ -52,6 +55,10 @@ internal static class MapFinishing
     }
 }
 
+/// <summary>
+/// In this order (ADR-0009 D5): drainage, the outcrops on the drained ground, drainage again, the correction log
+/// and the marking of rock.
+/// </summary>
 /// <param name="bankFlatWidthM">As in <see cref="SkeletonStep"/>.</param>
 internal sealed class FinishingStep(MapGenRollPurposes purposes, double bankFlatWidthM) : IMapGenerationStep
 {
@@ -59,19 +66,42 @@ internal sealed class FinishingStep(MapGenRollPurposes purposes, double bankFlat
 
     public void Run(MapDraft draft, CancellationToken cancellation)
     {
-        ArgumentNullException.ThrowIfNull(purposes);
-        var (relief, data) = (draft.Relief!, draft.Request.Data);
-        var pieces = MapFinishing.Pieces(draft.Skeleton!, data, relief, bankFlatWidthM);
+        var (relief, data, skeleton) = (draft.Relief!, draft.Request.Data, draft.Skeleton!);
+        var pieces = MapFinishing.Pieces(skeleton, data, relief, bankFlatWidthM);
         cancellation.ThrowIfCancellationRequested();
 
+        var steps = DrainSteps.Of(data.Valley.MinDrainageSlopeDeg);
+        var drainage = new Drainage(relief.SideCells, steps);
         var heights = (int[])relief.Heights.Clone();
-        new Drainage(relief.SideCells, DrainSteps.Of(data.Valley.MinDrainageSlopeDeg))
-            .Fill(heights, relief.Forms, pieces, cancellation);
+        drainage.Fill(heights, relief.Forms, pieces, cancellation);
 
-        draft.Relief = relief with
+        var rolls = new Rolls(new KeyedRandom(draft.Seed), purposes.ForOutcrops);
+        var domes = Outcrops.Place(skeleton, data, relief, rolls);
+        var forms = (ValleyForm[])relief.Forms.Clone();
+        var raised = (int[])relief.Heights.Clone();
+        foreach (var (cell, rise) in domes.SelectMany(dome => dome))
         {
-            Heights = heights,
-            Corrections = CorrectionLog.Add(relief.Corrections, relief.Heights, heights, CorrectionKind.Drainage),
-        };
+            heights[cell] += rise;
+            raised[cell] += rise;
+            forms[cell] = ValleyForm.Outcrop;
+        }
+
+        // The domes dam the ground behind them. Filling the pocket may raise a cell under one, even the start one:
+        // that raises its base, and the rock over the base stays as it was.
+        drainage.Fill(heights, forms, pieces, cancellation);
+
+        var log = CorrectionLog.Add(relief.Corrections, relief.Heights, raised, CorrectionKind.Outcrop);
+        log = CorrectionLog.Add(log, raised, heights, CorrectionKind.Drainage);
+        var rock = new RockMarking(relief.SideCells, data.Valley.MaxNaturalSlopeDeg).Mark(heights, forms, pieces);
+
+        skeleton.Outcrops = [.. domes.Select(dome => Standing(dome, heights))];
+        draft.Relief = relief with { Heights = heights, Forms = forms, Corrections = CorrectionLog.AddMarks(log, rock) };
+    }
+
+    private static Outcrop Standing(IReadOnlyList<DomeCell> dome, int[] heights)
+    {
+        var cells = dome.Select(c => new OutcropCell(c.Cell, heights[c.Cell] - c.Rise)).ToList();
+        var rise = dome.Sum(c => (long)c.Rise);
+        return new Outcrop(cells, new Volume(rise * Outcrops.CubicCentimetresPerUnit));
     }
 }

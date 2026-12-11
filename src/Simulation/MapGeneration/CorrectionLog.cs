@@ -22,20 +22,29 @@ internal static class CorrectionLog
     /// <summary>The rows there were, with one more for each cell whose height has changed.</summary>
     /// <param name="rows">Already in order.</param>
     public static IReadOnlyList<Correction> Add(
-        IReadOnlyList<Correction> rows, ReadOnlySpan<int> before, ReadOnlySpan<int> after, CorrectionKind kind)
+        IReadOnlyList<Correction> rows, int[] before, int[] after, CorrectionKind kind) =>
+        Merge(rows, before.Length, kind, cell => after[cell] == before[cell] ? null : after[cell] - before[cell]);
+
+    /// <summary>The rows there were, with a mark of rock for each cell marked.</summary>
+    public static IReadOnlyList<Correction> AddMarks(IReadOnlyList<Correction> rows, bool[] marked) =>
+        Merge(rows, marked.Length, CorrectionKind.RockMark, cell => marked[cell] ? 0 : null);
+
+    // The rows given are already in order, so one pass over the cells keeps it.
+    private static List<Correction> Merge(
+        IReadOnlyList<Correction> rows, int cells, CorrectionKind kind, Func<int, int?> deltaAt)
     {
         var all = new List<Correction>(rows.Count);
         var next = 0;
-        for (var cell = 0; cell < before.Length; cell++)
+        for (var cell = 0; cell < cells; cell++)
         {
             while (next < rows.Count && (rows[next].Cell, rows[next].Kind).CompareTo((cell, kind)) < 0)
             {
                 all.Add(rows[next++]);
             }
 
-            if (after[cell] != before[cell])
+            if (deltaAt(cell) is { } delta)
             {
-                all.Add(new Correction(cell, after[cell] - before[cell], kind));
+                all.Add(new Correction(cell, delta, kind));
             }
         }
 

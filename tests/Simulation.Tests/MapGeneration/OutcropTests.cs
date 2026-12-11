@@ -170,15 +170,14 @@ public sealed class OutcropTests
         var tangent = Math.Tan(Data.Valley.MaxNaturalSlopeDeg * Math.PI / 180);
         var along = tangent * CellM * UnitsPerMetre;
 
+        // The slope of a zone is taken between its own points (F1): two cells of earth.
+        bool Earth(int cell) => !RockMarking.IsRock(forms[cell]) && !rock.Contains(cell);
+
         var steep = new List<int>();
         for (var cell = 0; cell < heights.Length; cell++)
         {
-            if (RockMarking.IsRock(forms[cell]) || rock.Contains(cell))
-            {
-                continue;
-            }
-
-            if (Sides(cell, side).Any(next => Math.Abs(heights[next] - heights[cell]) > along))
+            if (Earth(cell)
+                && Sides(cell, side).Any(next => Earth(next) && Math.Abs(heights[next] - heights[cell]) > along))
             {
                 steep.Add(cell);
             }
@@ -220,8 +219,9 @@ public sealed class OutcropTests
     // A plane that rises along the columns at a slope.
     private static int[] Ramp(double slopeDeg)
     {
-        var step = Math.Tan(slopeDeg * Math.PI / 180) * CellM * UnitsPerMetre;
-        return [.. Enumerable.Range(0, Side * Side).Select(cell => (int)Math.Round(step * (cell % Side)))];
+        // A whole step, so that every pair of columns differs by the same amount.
+        var step = (int)Math.Floor(Math.Tan(slopeDeg * Math.PI / 180) * CellM * UnitsPerMetre);
+        return [.. Enumerable.Range(0, Side * Side).Select(cell => step * (cell % Side))];
     }
 
     private static bool[] Mark(int[] heights, ValleyForm[] forms, bool[] pieces) =>
