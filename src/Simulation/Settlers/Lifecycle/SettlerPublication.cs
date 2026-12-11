@@ -68,11 +68,106 @@ public sealed record LifecycleViewSources(
 /// </summary>
 public sealed class SettlerPublication : IStatePublisher
 {
+    private const string CauseKeyPrefix = "reasons.lifecycle.";
+
+    private readonly LifecycleViewSources _sources;
+    private readonly LifecycleSummary _summary;
+
+    private LivingSheets? _living;
+    private DeceasedRegister? _deceased;
+    private long _revision = -1;
+
     public SettlerPublication(LifecycleViewSources sources)
     {
+        ArgumentNullException.ThrowIfNull(sources);
+        _sources = sources;
+        _summary = new LifecycleSummary(sources.Settlers, sources.Calendar, sources.Stages);
     }
 
-    public string PublisherId => throw new NotImplementedException();
+    public string PublisherId => _sources.Settlers.SystemId;
 
-    public void Publish(in PublishContext context, PublicationWriter writer) => throw new NotImplementedException();
+    public void Publish(in PublishContext context, PublicationWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        var settlers = _sources.Settlers;
+        if (_revision != settlers.Revision)
+        {
+            Rebuild();
+        }
+
+        writer.Share(_living!);
+        writer.Share(_deceased!);
+
+        var counter = context.StepContext.NaturalDays;
+        foreach (var id in settlers.LivingIds)
+        {
+            var age = SettlerAge.YearsAt(counter, settlers.Get(id).BirthCounter);
+            writer.Add(new LivingSettlerRow(
+                id, age, _sources.Stages.StageAt(age), _sources.Pregnancies.IsPregnant(id)));
+        }
+
+        writer.Add(_summary.At(counter));
+    }
+
+    private void Rebuild()
+    {
+        var settlers = _sources.Settlers;
+        var living = new List<SettlerSheet>(settlers.AliveCount);
+        foreach (var id in settlers.LivingIds)
+        {
+            living.Add(SheetOf(settlers.Get(id)));
+        }
+
+        _living?.Retire();
+        _living = new LivingSheets(living);
+
+        // Sheets are never removed, so the register is out of date only if there are more dead than in it.
+        if (_deceased is null || _deceased.Sheets.Count != settlers.Count - settlers.AliveCount)
+        {
+            var grown = GrownRegister();
+            _deceased?.Retire();
+            _deceased = grown;
+        }
+
+        _revision = settlers.Revision;
+    }
+
+    // In id order, sharing the entries already built: a frozen sheet never changes.
+    private DeceasedRegister GrownRegister()
+    {
+        var settlers = _sources.Settlers;
+        var known = _deceased?.Sheets ?? [];
+        var sheets = new List<DeceasedSheet>(settlers.Count - settlers.AliveCount);
+        var next = 0;
+        for (var value = 1; value <= settlers.Count; value++)
+        {
+            var record = settlers.Get(new SettlerId(value));
+            if (record.State != LifecycleState.Deceased)
+            {
+                continue;
+            }
+
+            if (next < known.Count && known[next].Settler.Id == record.Id)
+            {
+                sheets.Add(known[next++]);
+            }
+            else
+            {
+                sheets.Add(FrozenSheetOf(record));
+            }
+        }
+
+        return new DeceasedRegister(sheets);
+    }
+
+    private SettlerSheet SheetOf(in SettlerRecord record) =>
+        new(
+            record.Id, _sources.NameOf(record.Name), record.Sex, record.Orientation,
+            record.Mother, record.Father, record.Partner);
+
+    // Funerary trees do not exist yet (stories 019 to 021): nobody has one.
+    private DeceasedSheet FrozenSheetOf(in SettlerRecord record) =>
+        new(
+            SheetOf(record), record.Death.Counter, record.Death.AgeYears,
+            CauseKeyPrefix + DeathCauses.IdOf(record.Death.CauseCode), FuneraryTreeState.None);
 }

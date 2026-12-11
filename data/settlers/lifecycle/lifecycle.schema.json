@@ -28,9 +28,11 @@
     "female_probability",
     "orientation_weights",
     "funerary_min_viability",
-    "funerary_species"
+    "funerary_species",
+    "publication_cadence"
   ],
   "$defs": {
+    "cadence": { "enum": ["step", "daily"] },
     "age_years": {
       "type": "number",
       "minimum": 0,
@@ -136,6 +138,20 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1 }
+    },
+    "publication_cadence": {
+      "description": "How often each published datum changes for the view: every step, or at most daily (ADR-0010 D6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "age", "stage", "pregnancy", "death", "summary"],
+      "properties": {
+        "identity": { "$ref": "#/$defs/cadence" },
+        "age": { "$ref": "#/$defs/cadence" },
+        "stage": { "$ref": "#/$defs/cadence" },
+        "pregnancy": { "$ref": "#/$defs/cadence" },
+        "death": { "$ref": "#/$defs/cadence" },
+        "summary": { "$ref": "#/$defs/cadence" }
+      }
     }
   }
 }
