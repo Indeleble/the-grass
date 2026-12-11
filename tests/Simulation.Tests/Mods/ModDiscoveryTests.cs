@@ -104,6 +104,24 @@ public sealed class ModDiscoveryTests : IDisposable
         Assert.Contains(Discover("base").Single().Errors, error => error.Key == "id");
     }
 
+    [Fact]
+    public void Discover_AModListedTwice_IsReadOnce()
+    {
+        WriteMod("alpha", Manifest("alpha"));
+
+        var plan = LoadOrder.Arrange(Discover("alpha", "alpha"), Game);
+
+        Assert.Equal(["alpha"], plan.Order.Select(mod => mod.Id));
+    }
+
+    [Fact]
+    public void Discover_AVersionThatIsNotThreeNumbers_IsInErrorNamingTheKey()
+    {
+        WriteMod("alpha", Manifest("alpha", modApiMin: "1.3"));
+
+        Assert.Contains(Discover("alpha").Single().Errors, error => error.Key == "modapi_min");
+    }
+
     // CA-RC014-2 (F1)
     [Theory]
     [InlineData("1.1.0", null, true)]
