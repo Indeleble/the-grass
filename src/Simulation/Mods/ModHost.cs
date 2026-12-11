@@ -55,7 +55,7 @@ public sealed class ModHost : IStepProcess
     private readonly Calendar _calendar;
     private readonly ModClock _clock;
     private readonly IModFailureSink _failures;
-    private readonly (IMod Instance, ModSetup Setup, ModContext Context)[] _mods;
+    private readonly (IMod Instance, string Version, ModSetup Setup, ModContext Context)[] _mods;
     private bool _isStarted;
     private bool _isReady;
 
@@ -123,7 +123,9 @@ public sealed class ModHost : IStepProcess
     /// <summary>
     /// The sections of the mods with state, which go with the systems of the world. Only once they are initialised.
     /// </summary>
-    public IReadOnlyList<ISavableState> SaveSections => throw new NotImplementedException();
+    public IReadOnlyList<ISavableState> SaveSections => _isReady
+        ? [.. _mods.Where(mod => mod.Setup.SaveHook is not null).Select(SectionOf)]
+        : throw new InvalidOperationException("The mods have to be initialised before they have state.");
 
     /// <summary>Where the typed facades of the game send the commands of a mod.</summary>
     public ModCommandBridge BridgeOf(string modId) =>
@@ -141,7 +143,14 @@ public sealed class ModHost : IStepProcess
         }
     }
 
-    private (IMod Instance, ModSetup Setup, ModContext Context) Prepare(
+    private ModSaveSection SectionOf((IMod Instance, string Version, ModSetup Setup, ModContext Context) mod) => new(
+        mod.Context.ModId,
+        mod.Version,
+        mod.Setup.SaveHook!,
+        new ModSectionHost(
+            () => Open(mod.Context), () => _failures.ModFailed(mod.Context.ModId, _clock.Day)));
+
+    private (IMod Instance, string Version, ModSetup Setup, ModContext Context) Prepare(
         LoadedMod mod, ModHostGame game, RollPurposeRegistry purposes)
     {
         var context = new ModContext(
@@ -150,7 +159,7 @@ public sealed class ModHost : IStepProcess
             _clock,
             new ModRandom(game.Random, purposes, mod.Id),
             new ModCommandBridge(_commands, mod.Id, game.ReasonIds));
-        return (mod.Instance, new ModSetup(context), context);
+        return (mod.Instance, mod.Version, new ModSetup(context), context);
     }
 
     private AnnouncementInfo InfoOf(CalendarChange change, in DayAnnouncement day, long step) => change switch
