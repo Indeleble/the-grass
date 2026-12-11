@@ -128,7 +128,32 @@ internal sealed class VegetationStep(MapGenRollPurposes purposes, VegetationCata
     {
         cancellation.ThrowIfCancellationRequested();
         var viability = new PlantViability(draft.Relief!, draft.Column!, draft.Water!, catalogue);
-        var rolls = new Rolls(new KeyedRandom(draft.Seed), purposes.ForStarterPlants);
-        draft.Plants = StarterVegetation.Place(draft.Request.Data, draft.Skeleton!, viability, catalogue, rolls);
+        var random = new KeyedRandom(draft.Seed);
+        var plants = new List<GeneratedPlant>(StarterVegetation.Place(
+            draft.Request.Data, draft.Skeleton!, viability, catalogue, new Rolls(random, purposes.ForStarterPlants)));
+        var ground = new PlantingGround(
+            draft.Request.Data, draft.Skeleton!, viability, catalogue, [.. plants.Select(plant => plant.Cell)]);
+
+        // In the order of the sets: each one only takes cells the ones before have left free.
+        Add(PricklyPearStand.Place(ground, new Rolls(random, purposes.ForPricklyPears)));
+        Add(RiparianVegetation.Place(ground, new Rolls(random, purposes.ForRiparian)));
+        cancellation.ThrowIfCancellationRequested();
+        Add(ScatteredVegetation.Place(ground, new Rolls(random, purposes.ForScattered)));
+        draft.Plants = plants;
+
+        void Add(IReadOnlyList<GeneratedPlant> placed)
+        {
+            plants.AddRange(placed);
+            ground.Taken.UnionWith(placed.Select(plant => plant.Cell));
+        }
     }
 }
+
+/// <summary>What the sets after the starter plants are placed with.</summary>
+/// <param name="Taken">The cells that already hold a plant.</param>
+internal sealed record PlantingGround(
+    MapGenerationData Data,
+    MapSkeleton Skeleton,
+    PlantViability Viability,
+    VegetationCatalogue Catalogue,
+    HashSet<int> Taken);

@@ -16,6 +16,9 @@ public sealed class MapGenRollPurposes
     public const string NoiseId = "mapgen.noise";
     public const string OutcropsId = "mapgen.outcrops";
     public const string StarterPlantsId = "mapgen.starter_plants";
+    public const string PricklyPearsId = "mapgen.prickly_pears";
+    public const string RiparianId = "mapgen.riparian";
+    public const string ScatteredId = "mapgen.scattered";
 
     public MapGenRollPurposes(RollPurposeRegistry registry)
     {
@@ -27,11 +30,17 @@ public sealed class MapGenRollPurposes
         ForNoise = registry.Get(NoiseId);
         ForOutcrops = registry.Get(OutcropsId);
         ForStarterPlants = registry.Get(StarterPlantsId);
+        ForPricklyPears = registry.Get(PricklyPearsId);
+        ForRiparian = registry.Get(RiparianId);
+        ForScattered = registry.Get(ScatteredId);
     }
 
     /// <summary>What the game declares to the registry.</summary>
     public static IReadOnlyList<string> TextIds { get; } =
-        [AxisId, ChannelId, MeandersId, WadisId, NoiseId, OutcropsId, StarterPlantsId];
+    [
+        AxisId, ChannelId, MeandersId, WadisId, NoiseId, OutcropsId, StarterPlantsId, PricklyPearsId, RiparianId,
+        ScatteredId,
+    ];
 
     internal RollPurpose ForAxis { get; }
 
@@ -46,6 +55,12 @@ public sealed class MapGenRollPurposes
     internal RollPurpose ForOutcrops { get; }
 
     internal RollPurpose ForStarterPlants { get; }
+
+    internal RollPurpose ForPricklyPears { get; }
+
+    internal RollPurpose ForRiparian { get; }
+
+    internal RollPurpose ForScattered { get; }
 }
 
 /// <summary>The rolls of one purpose. The words of the key are the piece and the quantity.</summary>

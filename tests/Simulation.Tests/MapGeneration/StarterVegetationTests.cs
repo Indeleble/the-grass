@@ -166,7 +166,7 @@ public sealed class StarterVegetationTests
     private static MapPoint CentreOf(int cell, int side) =>
         new(((cell % side) + 0.5) * CellM, ((cell / side) + 0.5) * CellM);
 
-    private static VegetationCatalogue LoadCatalogue()
+    internal static VegetationCatalogue LoadCatalogue()
     {
         var table = (IContentTable<PlantSpecies>)DataFolderTests.LoadBaseGame().Tables["species"];
         var ids = Enumerable.Range(0, table.Count).Select(table.TextIdOf).ToList();
