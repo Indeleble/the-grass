@@ -75,4 +75,7 @@ public sealed record SaveHeader
     public required long Step { get; init; }
 
     public required bool Finished { get; init; }
+
+    /// <summary>This header with the step and the mark of a finished game of a state that has been taken.</summary>
+    public SaveHeader StampedWith(StateSectionSet state) => throw new System.NotImplementedException();
 }
