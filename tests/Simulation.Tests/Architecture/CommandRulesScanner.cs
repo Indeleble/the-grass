@@ -50,7 +50,8 @@ internal static class CommandRulesScanner
     public static CommandTypeRegistry RegistryOf(IEnumerable<Type> commands)
     {
         var registry = new CommandTypeRegistry(AnyStepSeconds);
-        var register = typeof(CommandRulesScanner).GetMethod(nameof(Register), BindingFlags.NonPublic | BindingFlags.Static)!;
+        var register = typeof(CommandRulesScanner).GetMethod(
+            nameof(Register), BindingFlags.NonPublic | BindingFlags.Static)!;
         foreach (var command in commands)
         {
             var owner = command.GetInterfaces()
