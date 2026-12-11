@@ -57,7 +57,7 @@ public class TextCatalogueFallbackTests
 
         var text = catalogue.Text(Greeting);
 
-        Assert.Equal("⟦ui.menu.greeting⟧", text);
+        Assert.Equal("[[ui.menu.greeting]]", text);
         var diagnostic = Assert.Single(catalogue.Diagnostics);
         Assert.Equal(TextDiagnosticKind.MissingKey, diagnostic.Kind);
         Assert.False(diagnostic.BlocksStartup);
@@ -132,7 +132,7 @@ public class TextCatalogueFallbackTests
     {
         var catalogue = Catalogue(English(("language.name", "English")), Language("es"));
 
-        Assert.Equal("⟦language.name⟧", catalogue.Text(new TextKey("language.name")));
+        Assert.Equal("[[language.name]]", catalogue.Text(new TextKey("language.name")));
     }
 
     [Fact]
@@ -193,7 +193,7 @@ public class TextCatalogueFallbackTests
         var catalogue = Catalogue(English(), Language("es"));
 
         Assert.Equal(string.Empty, default(TextKey).Value);
-        Assert.Equal("⟦⟧", catalogue.Text(default));
+        Assert.Equal("[[]]", catalogue.Text(default));
         Assert.Single(catalogue.Diagnostics, d => d.Kind == TextDiagnosticKind.MissingKey);
     }
 

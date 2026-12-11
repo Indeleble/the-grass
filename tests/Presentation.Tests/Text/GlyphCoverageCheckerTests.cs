@@ -64,7 +64,7 @@ public class GlyphCoverageCheckerTests
     [Fact]
     public void TheCharactersOfBothLanguagesAndTheMarks_AreAskedOneByOne()
     {
-        const string Boundaries = "ñÑ¿¡«»“”·áüç⟦⟧";
+        const string Boundaries = "ñÑ¿¡«»“”·áüç[]";
 
         var missing = GlyphCoverageChecker.Missing([Entry(Boundaries)], _ => false);
 

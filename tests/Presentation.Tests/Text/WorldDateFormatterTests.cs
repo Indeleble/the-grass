@@ -101,7 +101,7 @@ public class WorldDateFormatterTests
     {
         var formatter = Formatter("en");
 
-        Assert.Equal("⟦ui.calendar.time⟧", formatter.Time(hour, minute));
+        Assert.Equal("[[ui.calendar.time]]", formatter.Time(hour, minute));
         var diagnostic = Assert.Single(formatter.Diagnostics);
         Assert.Equal("ui.calendar.time", diagnostic.Key);
         Assert.Equal(TextDiagnosticKind.CompositionFailed, diagnostic.Kind);
@@ -126,7 +126,7 @@ public class WorldDateFormatterTests
 
         var text = new WorldDateFormatter(catalogue).ShortDate(date);
 
-        Assert.Equal("Día 12, ⟦seasons.monsoon.name⟧", text);
+        Assert.Equal("Día 12, [[seasons.monsoon.name]]", text);
         var diagnostic = Assert.Single(catalogue.Diagnostics);
         Assert.Equal(TextDiagnosticKind.MissingKey, diagnostic.Kind);
         Assert.Equal("seasons.monsoon.name", diagnostic.Key);
