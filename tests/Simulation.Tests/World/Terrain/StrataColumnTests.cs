@@ -159,10 +159,11 @@ public class StrataColumnTests
     {
         const int lastOfFirstRow = ChunkSide - 1;
         const int lastCellOfChunk = (lastOfFirstRow * Width) + ChunkSide - 1;
+        // Strata of one cell alternate, since two equal ones that touch are one row.
         FillStratumRow[] expected =
         [
-            Row(0, 10), Row(0, 20), Row(lastOfFirstRow, 30), Row(Width, 40), Row(Width, 50),
-            Row(Width, 60), Row(lastCellOfChunk, 70),
+            Row(0, 10), Row(0, 20, hasSoil: true), Row(lastOfFirstRow, 30), Row(Width, 40),
+            Row(Width, 50, hasSoil: true), Row(Width, 60), Row(lastCellOfChunk, 70),
         ];
         int[][] cellOrders = [[0, 1, 2, 3, 4, 5, 6], [6, 3, 2, 4, 0, 5, 1], [3, 0, 4, 6, 1, 5, 2]];
 

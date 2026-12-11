@@ -75,6 +75,9 @@ internal sealed class FaceChannels(GridShape shape)
         return true;
     }
 
+    /// <summary>Every row, by face.</summary>
+    public ReadOnlySpan<FaceChannelRow> All => _rows.Values;
+
     public ChunkRows<FaceChannelRow> In(TerrainChunk chunk) => new(_cells.Values, _rows.Values, shape, chunk);
 
     /// <summary>Whether one of the four faces of the cell has a channel (N1).</summary>

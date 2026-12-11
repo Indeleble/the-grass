@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace TheGrass.Simulation.World.Terrain;
@@ -12,6 +13,7 @@ public sealed partial class TerrainGrid : ITerrainReader
     // A substrate is a byte in memory (ADR-0008 D3).
     private const int MaxSubstrates = byte.MaxValue + 1;
 
+    private readonly ReadOnlyCollection<string> _substrateIds;
     private readonly int[] _surface;
     private readonly int[] _referenceSurface;
     private readonly byte[] _topLayerSubstrate;
@@ -34,7 +36,7 @@ public sealed partial class TerrainGrid : ITerrainReader
         ChangeRecorder = new TerrainChangeRecorder(Shape);
         _channels = new FaceChannels(Shape);
         Footprints = new FootprintIndex(Shape);
-        SubstrateCount = terrain.SubstrateIds.Count;
+        _substrateIds = Array.AsReadOnly(terrain.SubstrateIds.ToArray());
         _surface = CopyOf(terrain.Surface, nameof(terrain.Surface));
         _referenceSurface = CopyOf(terrain.ReferenceSurface, nameof(terrain.ReferenceSurface));
         _topLayerSubstrate = CopyOf(terrain.TopLayerSubstrate, nameof(terrain.TopLayerSubstrate));
@@ -123,7 +125,7 @@ public sealed partial class TerrainGrid : ITerrainReader
         }
     }
 
-    internal int SubstrateCount { get; }
+    internal int SubstrateCount => _substrateIds.Count;
 
     // Only the editor calls these, once it has checked the whole edit. Cells come in ascending order, and
     // the pile is rearranged once per edit rather than once per cell.
