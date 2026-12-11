@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace TheGrass.Simulation.World.Terrain;
@@ -7,17 +8,19 @@ namespace TheGrass.Simulation.World.Terrain;
 /// <summary>
 /// The only owner of the layers of the terrain (ADR-0008 D8): one dense array per layer, by rows (D9).
 /// </summary>
-public sealed class TerrainGrid : ITerrainReader
+public sealed partial class TerrainGrid : ITerrainReader
 {
     // A substrate is a byte in memory (ADR-0008 D3).
     private const int MaxSubstrates = byte.MaxValue + 1;
 
+    private readonly ReadOnlyCollection<string> _substrateIds;
     private readonly int[] _surface;
     private readonly int[] _referenceSurface;
     private readonly byte[] _topLayerSubstrate;
     private readonly byte[] _bottomSubstrate;
     private readonly int[] _bottomTop;
     private readonly byte[] _occupancy;
+    private readonly EditedChunks _edited;
     private readonly FillStrata _fillStrata = new();
     private readonly ObstacleRises _obstacleRises = new();
     private readonly FaceChannels _channels;
@@ -33,7 +36,9 @@ public sealed class TerrainGrid : ITerrainReader
         Shape = terrain.Shape;
         ChangeRecorder = new TerrainChangeRecorder(Shape);
         _channels = new FaceChannels(Shape);
-        SubstrateCount = terrain.SubstrateIds.Count;
+        Footprints = new FootprintIndex(Shape);
+        _edited = new EditedChunks(Shape.ChunkCount);
+        _substrateIds = Array.AsReadOnly(terrain.SubstrateIds.ToArray());
         _surface = CopyOf(terrain.Surface, nameof(terrain.Surface));
         _referenceSurface = CopyOf(terrain.ReferenceSurface, nameof(terrain.ReferenceSurface));
         _topLayerSubstrate = CopyOf(terrain.TopLayerSubstrate, nameof(terrain.TopLayerSubstrate));
@@ -55,6 +60,11 @@ public sealed class TerrainGrid : ITerrainReader
 
     /// <summary>The process that closes phase 1 for the terrain; it has to be in the schedule.</summary>
     public TerrainChangeRecorder ChangeRecorder { get; }
+
+    /// <summary>The entities that touch each chunk; their owners keep it up to date.</summary>
+    public FootprintIndex Footprints { get; }
+
+    public ReadOnlySpan<FootprintOwner> EntitiesIn(TerrainChunk chunk) => Footprints.InChunk(chunk);
 
     public long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group) => ChangeRecorder.VersionOf(chunk, group);
 
@@ -117,7 +127,7 @@ public sealed class TerrainGrid : ITerrainReader
         }
     }
 
-    internal int SubstrateCount { get; }
+    internal int SubstrateCount => _substrateIds.Count;
 
     // Only the editor calls these, once it has checked the whole edit. Cells come in ascending order, and
     // the pile is rearranged once per edit rather than once per cell.
@@ -126,7 +136,7 @@ public sealed class TerrainGrid : ITerrainReader
         foreach (var row in laid)
         {
             _surface[row.Cell.Value] = checked(_surface[row.Cell.Value] + row.Thickness);
-            ChangeRecorder.ColumnChanged(row.Cell);
+            NoteColumnChange(row.Cell);
         }
 
         _fillStrata.Stack(laid);
@@ -137,7 +147,7 @@ public sealed class TerrainGrid : ITerrainReader
         foreach (var (cell, units) in changes)
         {
             DigCell(cell, units, tally);
-            ChangeRecorder.ColumnChanged(cell);
+            NoteColumnChange(cell);
         }
 
         _fillStrata.DropEmptied();
@@ -178,6 +188,13 @@ public sealed class TerrainGrid : ITerrainReader
         }
     }
 
+    // Digging and filling are what moves the surface away from the generated one.
+    private void NoteColumnChange(CellIndex cell)
+    {
+        _edited.Mark(Shape.ChunkOf(cell));
+        ChangeRecorder.ColumnChanged(cell);
+    }
+
     private void NoteChannelChange(FaceIndex face)
     {
         var (owner, neighbour) = _channels.CellsOf(face);
@@ -190,17 +207,22 @@ public sealed class TerrainGrid : ITerrainReader
     // The bit is derived from the channels left around the cell, whatever order they came and went in.
     private void RefreshChannelCell(CellIndex cell)
     {
+        if (SetChannelBit(cell))
+        {
+            ChangeRecorder.OccupancyChanged(cell);
+        }
+    }
+
+    /// <returns>False if the cell already had the bit as it should.</returns>
+    private bool SetChannelBit(CellIndex cell)
+    {
         var occupancy = Occupancy(cell);
         var refreshed = _channels.TakesUp(cell, _surface)
             ? occupancy | CellOccupancy.ChannelCell
             : occupancy & ~CellOccupancy.ChannelCell;
-        if (refreshed == occupancy)
-        {
-            return;
-        }
-
         _occupancy[cell.Value] = (byte)refreshed;
-        ChangeRecorder.OccupancyChanged(cell);
+
+        return refreshed != occupancy;
     }
 
     // The pile goes first, from the top; then what is left of the top layer; then the bottom layer.

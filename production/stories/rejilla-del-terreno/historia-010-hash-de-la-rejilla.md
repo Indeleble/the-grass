@@ -1,11 +1,11 @@
 # Historia 010: Hash de la rejilla
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-010-hash-de-la-rejilla
+> **Rama**: sesion/r2-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -24,10 +24,10 @@
 - Límite: hash de la rejilla, objetivo ≤ 10 ms a 4 km y ≤ 20 ms a 8 km.
 
 ## Criterios de aceptación
-- [ ] GIVEN el mismo estado disperso alcanzado por caminos distintos WHEN se escribe THEN los bytes y el hash son iguales.
-- [ ] GIVEN el contenido cargado con los sustratos en otro orden WHEN se escribe THEN los bytes y el hash son iguales.
-- [ ] GIVEN un cambio de una sola celda, fila de pila, subida o canal WHEN se escribe THEN el hash cambia.
-- [ ] Rendimiento: medir con 4 M de celdas y anotar la cifra frente a 10 ms.
+- [x] GIVEN el mismo estado disperso alcanzado por caminos distintos WHEN se escribe THEN los bytes y el hash son iguales.
+- [x] GIVEN el contenido cargado con los sustratos en otro orden WHEN se escribe THEN los bytes y el hash son iguales.
+- [x] GIVEN un cambio de una sola celda, fila de pila, subida o canal WHEN se escribe THEN el hash cambia.
+- [x] Rendimiento: medir con 4 M de celdas y anotar la cifra frente a 10 ms.
 
 ## Notas de implementación
 - Orden: altura (`int32` little-endian, orden canónico), lista de IDs de sustrato (comparación ordinal), pila, subidas y canales.
@@ -48,7 +48,31 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter FullyQualifiedName~TerrainHashTests`, solo con firmas:
+```
+Con error!  - Con error: 12, Superado: 0, Total: 12
+System.NotImplementedException : The method or operation is not implemented.  (SubstrateIds, WriteState)
+```
 **Verde final** (lo rellena /dev-story):
+
+Tests de `World.`, arquitectura, hash y guardado: 815 de 815. `dotnet format --verify-no-changes` sin cambios. La suite completa se repite al final de la sesión (ver historia 011).
+
+**Rendimiento**: hash de 4 M de celdas (sin pila, subidas ni canales), Release, `DOTNET_TieredCompilation=0`: mediana 5,26 ms, mínimo 4,06, máximo 39,92 (con otras sesiones compilando en la máquina). Objetivo ≤ 10 ms: cumple en la mediana.
+
+**Criterios**: caminos distintos → `Write_TheSamePile…`, `Write_RisesAndChannels…`, `Write_InitialStrata…`; sustratos en otro orden → `Write_SubstratesLoadedInAnotherOrder_…`; un solo cambio → `Hash_OneChange_Differs`; rendimiento → `Write_FourMillionCells` (explícito).
+
+**Decisiones propias** [PREGUNTA: aplicada la recomendada]:
+1. Id del sistema en el hash: `world.terrain`.
+2. Formato: altura; lista de sustratos (`ContentIdList`: contador y IDs en orden ordinal); pila (contador; celda, ordinal en un byte, espesor, suelo); subidas (contador; celda, subida); canales (contador; cara, ancho, lecho, largo, apertura, conducto), con ancho, largo y apertura como `int`.
+3. Entran todos los IDs de sustrato cargados, se usen o no: un mod que añade uno cambia el hash.
+4. Los bits de ocupación no entran: hoy solo cambia el de acequia, que se deriva de los canales.
+
+**Desviaciones**: soak aplazado (no existe SimCli). TD-328 resuelta (`TerrainGrid.SubstrateIds`) y TD-343 resuelta (`FillStrata.Push` une estratos iguales); por TD-343 se cambian los datos de un test de la historia 004 (`FillStrata_OfRowsGivenInAnyCellOrder_…`), que daba por hechas dos filas iguales contiguas.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainGridHashing.cs, TerrainGrid.cs, FillStrata.cs, ObstacleRiseRow.cs, FaceChannels.cs
+1. Los bits de ocupación que no sean el de acequia (no sembrar, no edificar) no entran en el hash ni en el guardado; hoy solo los pone la generación — Consecuencia: si un comando llega a cambiarlos, una partida cargada los pierde sin que el hash lo note — Propuesta: deuda (disparador: primera historia que cambie un bit de ocupación que no se derive).
 
 ## Dependencias
 - Depende de: historias 004, 007 y 008

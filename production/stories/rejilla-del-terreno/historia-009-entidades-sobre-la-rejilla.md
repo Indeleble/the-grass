@@ -1,11 +1,11 @@
 # Historia 009: Huellas de entidades e índice por trozo
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-009-entidades-sobre-la-rejilla
+> **Rama**: sesion/r2-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -24,11 +24,11 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] GIVEN una huella que toca dos trozos WHEN se da de alta THEN la entidad aparece en las dos listas, en orden ascendente de id y sin repetir.
-- [ ] GIVEN esa entidad dada de baja o movida WHEN se consulta THEN desaparece de los trozos que deja.
-- [ ] «Reconstruido = incremental» tras altas y bajas en cualquier orden.
-- [ ] Una huella vacía o fuera del mapa se rechaza con `ArgumentException` [PREGUNTA: aplicada la excepción del resto del código].
-- [ ] Rendimiento: sin recorridos del mapa.
+- [x] GIVEN una huella que toca dos trozos WHEN se da de alta THEN la entidad aparece en las dos listas, en orden ascendente de id y sin repetir.
+- [x] GIVEN esa entidad dada de baja o movida WHEN se consulta THEN desaparece de los trozos que deja.
+- [x] «Reconstruido = incremental» tras altas y bajas en cualquier orden.
+- [x] Una huella vacía o fuera del mapa se rechaza con `ArgumentException` [PREGUNTA: aplicada la excepción del resto del código].
+- [x] Rendimiento: sin recorridos del mapa.
 
 ## Notas de implementación
 - Reutilizar `Indexing.ChunkIndex<TId>` si sirve para huellas de varios trozos; si no, explicar por qué en el informe.
@@ -50,7 +50,30 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test TheGrass.sln --filter FullyQualifiedName~FootprintIndexTests`, solo con firmas:
+```
+Con error!  - Con error: 11, Superado: 0, Total: 11
+System.NotImplementedException : The method or operation is not implemented.  (GridFootprint.OfCells/OfFaces, FootprintIndex.Remove)
+```
 **Verde final** (lo rellena /dev-story):
+
+`dotnet test TheGrass.sln`: Presentation 641 de 641; Simulation 5697 de 5698. El que falla, `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget`, es un presupuesto de tiempo ajeno a la historia: repetido solo, pasa. Tests de `World.` tras el refactor: 194 de 194. `dotnet format --verify-no-changes` sin cambios.
+
+**Criterios**: dos trozos y orden → `Add_AFootprintOnTwoChunks_…`, `Add_SeveralEntities_…`; baja y movimiento → `Remove_…`, `Move_…`; reconstruido = incremental → `Rebuilt_…`; huella vacía o fuera → `Footprint_Empty_IsRejected`, `Add_AFootprintOffTheMap_…`; sin recorridos del mapa → por revisión (alta, baja y movimiento solo visitan los trozos de la huella; sin test de tiempo).
+
+**Decisiones propias** [PREGUNTA: aplicada la recomendada]:
+1. La entidad se identifica por `(Kind, Id)` (`FootprintOwner`): el id es por tabla (ADR-0006 D1). El orden es por `Kind` y luego `Id`.
+2. Una cara cuenta solo para el trozo de su celda dueña, como los canales (ADR-0008 D9).
+3. No se reutiliza `Indexing.ChunkIndex<TId>`: guarda cada id en un solo trozo.
+4. Dar de alta dos veces, o dar de baja o mover lo que no está, lanza `InvalidOperationException`; huella vacía o fuera del mapa, `ArgumentException`.
+5. Se escribe por `TerrainGrid.Footprints` (índice derivado, no pasa por `ITerrainEditor`) y se lee por `ITerrainReader.EntitiesIn`.
+
+**Desviaciones**: soak aplazado (no existe SimCli). Archivos: 6 sin tests (los 4 previstos más `GridShape.cs` y, en el refactor, `FaceChannels.cs`).
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: GridFootprint.cs, FootprintIndex.cs, TerrainGrid.cs, ITerrainReader.cs, GridShape.cs, FaceChannels.cs
+1. `FootprintOwner.Kind` es un `byte` libre, sin registro de tipos — Consecuencia: dos sistemas que elijan el mismo número chocan en el índice — Propuesta: deuda (disparador: primera historia que dé de alta una huella).
 
 ## Dependencias
 - Depende de: historia 003

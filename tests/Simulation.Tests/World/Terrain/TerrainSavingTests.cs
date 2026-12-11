@@ -1,0 +1,400 @@
+using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.World.Terrain;
+
+// Saving the grid as the edited chunks plus its sparse layers (ADR-0008 D10, ADR-0012 D1 and D5).
+public class TerrainSavingTests
+{
+    private const int ChunkSide = 16;
+    private const int MapSide = 3 * ChunkSide;
+    private const int Cells = MapSide * MapSide;
+    private const int Surface = 100_000;
+
+    private static readonly GridShape Shape = new(MapSide, MapSide, ChunkSide);
+
+    private static T[] Filled<T>(T value) => Enumerable.Repeat(value, Cells).ToArray();
+
+    // An outcrop of rock on cell 3, which digging can take away.
+    private static InitialTerrain Valley(string[]? substrates = null)
+    {
+        substrates ??= ["substrate.earth", "substrate.rock"];
+        var surface = Filled(Surface);
+        surface[3] += 500;
+
+        return new InitialTerrain
+        {
+            Shape = Shape,
+            SubstrateIds = substrates,
+            Surface = surface,
+            ReferenceSurface = Filled(Surface),
+            TopLayerSubstrate = Filled(Load(substrates, "substrate.earth")),
+            BottomSubstrate = Filled(Load(substrates, "substrate.rock")),
+            BottomTop = Filled(97_000),
+            Occupancy = Filled((byte)0),
+            FillStrata = [new(new CellIndex(3), Load(substrates, "substrate.rock"), 500, HasSoil: false)],
+        };
+    }
+
+    private static byte Load(string[] substrates, string id) => (byte)Array.IndexOf(substrates, id);
+
+    private static CellIndex Cell(int x, int z) => new((z * MapSide) + x);
+
+    private static CellThickness[] On(int units, params CellIndex[] cells) =>
+        cells.Select(cell => new CellThickness(cell, units)).ToArray();
+
+    private static FaceChannelRow Channel(CellIndex cell) =>
+        new(Shape.EastFace(cell), 30, 400, 2000, 1000, IsConduit: false);
+
+    private static void Apply(TerrainGrid grid, TerrainEdit edit)
+    {
+        var editor = new TerrainEditor(grid);
+
+        Assert.True(editor.CanApply(edit, out var reason), reason.ToString());
+        editor.Apply(edit);
+    }
+
+    // Digs away the outcrop, fills in chunk 4, and puts a rise and a channel on chunks without digging.
+    private static void Work(TerrainGrid grid)
+    {
+        Apply(grid, TerrainEdit.Excavation(On(700, new CellIndex(3))));
+        Apply(grid, TerrainEdit.Fill(On(300, Cell(20, 20), Cell(21, 20)), grid.TopSubstrate(), hasSoil: true));
+        Apply(grid, TerrainEdit.ObstacleRise(On(900, Cell(40, 2))));
+        Apply(grid, TerrainEdit.ChannelPlacement(new[] { Channel(Cell(15, 40)) }));
+    }
+
+    private static TerrainGrid Worked(string[]? substrates = null)
+    {
+        var grid = new TerrainGrid(Valley(substrates));
+        Work(grid);
+
+        return grid;
+    }
+
+    private static byte[] Written(Action<ICanonicalWriter> write)
+    {
+        var writer = new CanonicalWriter();
+        write(writer);
+
+        return writer.WrittenBytes.ToArray();
+    }
+
+    private static byte[] StateOf(TerrainGrid grid) => Written(grid.WriteState);
+
+    private static byte[] ExportOf(TerrainGrid grid) => Written(grid.ExportState);
+
+    private static void Import(TerrainGrid grid, byte[] saved, int version = 1)
+    {
+        var context = new SaveContext(grid.SubstrateIds);
+        grid.ImportState(new CanonicalReader(saved), version, context);
+        grid.RebuildDerived(context);
+    }
+
+    private static TerrainGrid Loaded(byte[] saved, string[]? substrates = null)
+    {
+        var grid = new TerrainGrid(Valley(substrates));
+        Import(grid, saved);
+
+        return grid;
+    }
+
+    // The saved form by hand: chunks, substrate list, fills, rises and channels.
+    private static byte[] Saved(
+        int[]? chunks = null, string[]? substrates = null, (int Cell, byte Substrate, int Thickness)[]? fills = null,
+        (int Cell, int Rise)[]? rises = null, int[]? faces = null) => Written(writer =>
+        {
+            SavedChunks(writer, chunks ?? []);
+            ContentIdList.Write(writer, substrates ?? ["substrate.earth", "substrate.rock"]);
+            SavedFills(writer, fills ?? []);
+            SavedRises(writer, rises ?? []);
+            SavedChannels(writer, faces ?? []);
+        });
+
+    private static void SavedChunks(ICanonicalWriter writer, int[] chunks)
+    {
+        writer.WriteCount(chunks.Length);
+        foreach (var chunk in chunks)
+        {
+            writer.Write(chunk);
+            for (var cell = 0; cell < ChunkSide * ChunkSide; cell++)
+            {
+                writer.Write(Surface);
+            }
+        }
+    }
+
+    private static void SavedFills(ICanonicalWriter writer, (int Cell, byte Substrate, int Thickness)[] fills)
+    {
+        writer.WriteCount(fills.Length);
+        foreach (var (cell, substrate, thickness) in fills)
+        {
+            writer.Write(cell);
+            writer.Write(substrate);
+            writer.Write(thickness);
+            writer.Write(false);
+        }
+    }
+
+    private static void SavedRises(ICanonicalWriter writer, (int Cell, int Rise)[] rises)
+    {
+        writer.WriteCount(rises.Length);
+        foreach (var (cell, rise) in rises)
+        {
+            writer.Write(cell);
+            writer.Write(rise);
+        }
+    }
+
+    private static void SavedChannels(ICanonicalWriter writer, int[] faces)
+    {
+        writer.WriteCount(faces.Length);
+        foreach (var face in faces)
+        {
+            writer.Write(face);
+            writer.Write(30);
+            writer.Write(400);
+            writer.Write(2000);
+            writer.Write(1000);
+            writer.Write(false);
+        }
+    }
+
+    [Fact]
+    public void ExportThenImport_OnTheSameInitialTerrain_GivesTheSameHash()
+    {
+        var grid = Worked();
+
+        var loaded = Loaded(ExportOf(grid));
+
+        Assert.Equal(StateOf(grid), StateOf(loaded));
+        Assert.Equal(new StateHasher([grid]).Compute().Total, new StateHasher([loaded]).Compute().Total);
+        Assert.Equal(ExportOf(grid), ExportOf(loaded));
+    }
+
+    [Fact]
+    public void Import_ThenRebuild_GivesTheDerivedOccupancyWithoutNotingChanges()
+    {
+        var grid = Worked();
+
+        var loaded = Loaded(ExportOf(grid));
+
+        Assert.All(Enumerable.Range(0, Cells).Select(cell => new CellIndex(cell)),
+            cell => Assert.Equal(grid.Occupancy(cell), loaded.Occupancy(cell)));
+        loaded.ChangeRecorder.Run(default);
+        Assert.Empty(loaded.ChangeRecorder.Changes.TouchedChunks.ToArray());
+    }
+
+    [Fact]
+    public void Export_OfUneditedTerrain_HasNoChunks()
+    {
+        var reader = new CanonicalReader(ExportOf(new TerrainGrid(Valley())));
+
+        Assert.Equal(0, reader.ReadCount());
+    }
+
+    [Fact]
+    public void Export_OfOneEditedChunk_HoldsOnlyItsElevations()
+    {
+        var grid = new TerrainGrid(Valley());
+        var untouched = ExportOf(grid);
+
+        Apply(grid, TerrainEdit.Excavation(On(50, Cell(20, 1))));
+        var exported = ExportOf(grid);
+
+        var reader = new CanonicalReader(exported);
+        Assert.Equal(1, reader.ReadCount());
+        Assert.Equal(1, reader.ReadInt32());
+        Assert.Equal(untouched.Length + (sizeof(int) * ((ChunkSide * ChunkSide) + 1)), exported.Length);
+    }
+
+    [Fact]
+    public void Export_OfRisesAndChannels_MarksNoChunk()
+    {
+        var grid = new TerrainGrid(Valley());
+        Apply(grid, TerrainEdit.ObstacleRise(On(900, Cell(40, 2))));
+        Apply(grid, TerrainEdit.ChannelPlacement(new[] { Channel(Cell(15, 40)) }));
+
+        Assert.Equal(0, new CanonicalReader(ExportOf(grid)).ReadCount());
+    }
+
+    [Fact]
+    public void Import_ALoadedGame_StillSavesItsEditedChunks()
+    {
+        var loaded = Loaded(ExportOf(Worked()));
+
+        Assert.Equal(2, new CanonicalReader(ExportOf(loaded)).ReadCount());
+    }
+
+    [Fact]
+    public void Import_WithTheSubstratesInAnotherOrder_GivesTheSameTerrain()
+    {
+        var grid = Worked();
+
+        var loaded = Loaded(ExportOf(grid), ["substrate.rock", "substrate.earth"]);
+
+        Assert.Equal(StateOf(grid), StateOf(loaded));
+    }
+
+    [Fact]
+    public void Import_AnIdThatIsMissing_IsRejected()
+    {
+        var saved = Saved(substrates: ["substrate.clay", "substrate.earth"]);
+
+        Assert.Throws<InvalidDataException>(() => Loaded(saved));
+    }
+
+    public static TheoryData<string> CorruptSaves => [
+        "chunk off the map", "chunk negative", "chunks repeated", "chunks unordered", "fills unordered",
+        "fill off the map", "fill without thickness", "fill of an unknown substrate", "rises unordered",
+        "rise of nothing", "channels unordered", "channel off the map", "truncated",
+    ];
+
+    [Theory]
+    [MemberData(nameof(CorruptSaves))]
+    public void Import_CorruptData_IsRejected(string corruption)
+    {
+        var saved = corruption switch
+        {
+            "chunk off the map" => Saved(chunks: [Shape.ChunkCount]),
+            "chunk negative" => Saved(chunks: [-1]),
+            "chunks repeated" => Saved(chunks: [2, 2]),
+            "chunks unordered" => Saved(chunks: [2, 1]),
+            "fills unordered" => Saved(fills: [(5, 0, 1), (4, 0, 1)]),
+            "fill off the map" => Saved(fills: [(Cells, 0, 1)]),
+            "fill without thickness" => Saved(fills: [(4, 0, 0)]),
+            "fill of an unknown substrate" => Saved(fills: [(4, 2, 1)]),
+            "rises unordered" => Saved(rises: [(5, 1), (5, 2)]),
+            "rise of nothing" => Saved(rises: [(5, 0)]),
+            "channels unordered" => Saved(faces: [10, 10]),
+            "channel off the map" => Saved(faces: [Shape.FaceCount]),
+            _ => Saved(fills: [(4, 0, 1)])[..^3],
+        };
+
+        Assert.Throws<InvalidDataException>(() => Loaded(saved));
+    }
+
+    // The row of the only channel ends the section: face, width, bed, length, opening and the conduit flag.
+    [Theory]
+    [InlineData(17, 0)]
+    [InlineData(17, 70_000)]
+    [InlineData(9, 0)]
+    [InlineData(5, 1_001)]
+    public void Import_AMalformedChannel_IsRejected(int fromTheEnd, int value)
+    {
+        var saved = Saved(faces: [10]);
+        BinaryPrimitives.WriteInt32LittleEndian(saved.AsSpan(saved.Length - fromTheEnd), value);
+
+        Assert.Throws<InvalidDataException>(() => Loaded(saved));
+    }
+
+    [Fact]
+    public void Import_AVersionItDoesNotKnow_IsRejected()
+    {
+        var saved = ExportOf(Worked());
+
+        Assert.Throws<InvalidDataException>(() => Import(new TerrainGrid(Valley()), saved, version: 2));
+    }
+
+    [Fact]
+    public void Import_IntoAnEditedGrid_Throws()
+    {
+        var saved = ExportOf(Worked());
+
+        Assert.Throws<InvalidOperationException>(() => Import(Worked(), saved));
+    }
+
+    [Fact]
+    public void CaptureForSave_ThenAChange_WritesTheStateOfBefore()
+    {
+        var grid = Worked();
+        var state = StateOf(grid);
+        var export = ExportOf(grid);
+
+        var copy = grid.CaptureForSave(new Arena());
+        Apply(grid, TerrainEdit.Excavation(On(80, Cell(1, 30), Cell(20, 20))));
+        Apply(grid, TerrainEdit.ObstacleRise(On(0, Cell(40, 2))));
+        Apply(grid, TerrainEdit.ChannelRemoval(new[] { Channel(Cell(15, 40)).Face }));
+
+        Assert.Equal(state, Written(copy.WriteState));
+        Assert.Equal(export, Written(copy.ExportState));
+    }
+
+    /// <summary>Cost of the copy and of the export with 5 % of the chunks edited at 4 km. It times the machine,
+    /// so it is explicit; run it like <see cref="TerrainEditPerformanceTests"/>.</summary>
+    [Fact(Explicit = true)]
+    public void CaptureAndExport_FivePercentOfTheChunks()
+    {
+        const int side = 2_000;
+        var shape = new GridShape(side, side, ChunkSide);
+        var levels = Enumerable.Repeat(Surface, side * side).ToArray();
+        var grid = new TerrainGrid(new InitialTerrain
+        {
+            Shape = shape,
+            SubstrateIds = ["substrate.earth"],
+            Surface = levels,
+            ReferenceSurface = levels,
+            TopLayerSubstrate = new byte[side * side],
+            BottomSubstrate = new byte[side * side],
+            BottomTop = levels,
+            Occupancy = new byte[side * side],
+        });
+        var oneCellPerChunk = Enumerable.Range(0, shape.ChunkCount / 20)
+            .Select(chunk => new CellIndex(
+                (chunk / shape.ChunksX * ChunkSide * side) + (chunk % shape.ChunksX * ChunkSide)))
+            .ToArray();
+        Apply(grid, TerrainEdit.Excavation(On(10, oneCellPerChunk)));
+        var arena = new Arena();
+        var writer = new CanonicalWriter();
+
+        double Median(Action measured)
+        {
+            // The first rounds warm the code up and grow the buffers.
+            var times = Enumerable.Range(0, 12).Select(_ =>
+            {
+                writer.Reset();
+                var watch = Stopwatch.StartNew();
+                measured();
+
+                return watch.Elapsed.TotalMilliseconds;
+            }).Skip(3).Order().ToArray();
+
+            return times[times.Length / 2];
+        }
+
+        var output = TestContext.Current.TestOutputHelper!;
+        output.WriteLine($"copy: median {Median(() => grid.CaptureForSave(arena)):F2} ms");
+        output.WriteLine($"export: median {Median(() => grid.ExportState(writer)):F2} ms");
+        output.WriteLine($"export size: {writer.WrittenBytes.Length} bytes");
+    }
+
+    private sealed class Arena : ISnapshotArena
+    {
+        public ReadOnlyMemory<T> Copy<T>(ReadOnlySpan<T> source)
+            where T : unmanaged => source.ToArray();
+    }
+
+    private sealed class SaveContext(IReadOnlyList<string> substrates) : ILoadContext
+    {
+        public SaveHeader Header => throw new NotSupportedException("The grid does not read the header.");
+
+        public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds)
+        {
+            Assert.Equal("substrates", table);
+
+            return savedTextIds.Select(id => substrates.ToList().IndexOf(id)).ToArray();
+        }
+    }
+}
+
+internal static class TerrainSavingTestExtensions
+{
+    public static byte TopSubstrate(this TerrainGrid grid) => grid.Column(new CellIndex(0)).TopLayerSubstrate;
+}

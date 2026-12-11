@@ -18,9 +18,25 @@ internal sealed class FillStrata
     private readonly ColumnStorage<int> _cells = new();
     private readonly ColumnStorage<FillStratumRow> _rows = new();
 
-    /// <summary>Lays the row on top of the pile of its cell.</summary>
+    /// <summary>Every row, by cell and then from bottom to top.</summary>
+    public ReadOnlySpan<FillStratumRow> All => _rows.Values;
+
+    public void Clear()
+    {
+        var count = _rows.Count;
+        _cells.RemoveRange(0, count);
+        _rows.RemoveRange(0, count);
+    }
+
+    /// <summary>Lays the row on top of the pile of its cell, joined to the stratum there if they are of the
+    /// same material, so that the same terrain has the same rows however it came to be.</summary>
     public void Push(FillStratumRow row)
     {
+        if (TryJoinTop(row))
+        {
+            return;
+        }
+
         var at = SortedKeys.FirstAtLeast(_cells.Values, row.Cell.Value + 1);
 
         _cells.ReserveRow();

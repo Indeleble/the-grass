@@ -54,7 +54,7 @@ internal sealed class FaceChannels(GridShape shape)
         _cells.ReserveRow();
         _rows.ReserveRow();
         _faces.InsertAt(at, channel.Face.Value);
-        _cells.InsertAt(at, OwnerOf(channel.Face).Value);
+        _cells.InsertAt(at, GridShape.CellOwning(channel.Face).Value);
         _rows.InsertAt(at, channel);
 
         return true;
@@ -74,6 +74,9 @@ internal sealed class FaceChannels(GridShape shape)
 
         return true;
     }
+
+    /// <summary>Every row, by face.</summary>
+    public ReadOnlySpan<FaceChannelRow> All => _rows.Values;
 
     public ChunkRows<FaceChannelRow> In(TerrainChunk chunk) => new(_cells.Values, _rows.Values, shape, chunk);
 
@@ -106,7 +109,7 @@ internal sealed class FaceChannels(GridShape shape)
             return false;
         }
 
-        var position = shape.CellAt(OwnerOf(face));
+        var position = shape.CellAt(GridShape.CellOwning(face));
 
         return IsEast(face) ? position.X < shape.WidthCells - 1 : position.Z < shape.HeightCells - 1;
     }
@@ -114,15 +117,12 @@ internal sealed class FaceChannels(GridShape shape)
     /// <summary>The two cells of a face that <see cref="Separates"/>, the lower index first.</summary>
     public (CellIndex Owner, CellIndex Neighbour) CellsOf(FaceIndex face)
     {
-        var owner = OwnerOf(face);
+        var owner = GridShape.CellOwning(face);
 
         return (owner, new CellIndex(owner.Value + (IsEast(face) ? 1 : shape.WidthCells)));
     }
 
-    // The inverse of the numbering of GridShape: two faces per cell, the east one first.
-    private CellIndex OwnerOf(FaceIndex face) => new(face.Value / (shape.FaceCount / shape.CellCount));
-
-    private bool IsEast(FaceIndex face) => face == shape.EastFace(OwnerOf(face));
+    private bool IsEast(FaceIndex face) => face == shape.EastFace(GridShape.CellOwning(face));
 
     // The faces of the cell that have a channel: its own two and one of the west and of the north neighbour.
     private int FindAround(CellIndex cell, Span<FaceIndex> found)

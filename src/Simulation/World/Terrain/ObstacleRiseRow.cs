@@ -1,3 +1,4 @@
+using System;
 using TheGrass.Simulation.Entities;
 
 namespace TheGrass.Simulation.World.Terrain;
@@ -15,6 +16,9 @@ internal sealed class ObstacleRises
 
     /// <summary>The rise of the cell; 0 if it has none.</summary>
     public int Of(CellIndex cell) => TryFind(cell, out var at) ? _rows[at].Rise : 0;
+
+    /// <summary>Every row, by cell.</summary>
+    public ReadOnlySpan<ObstacleRiseRow> All => _rows.Values;
 
     /// <summary>Sets the rise of the cell; 0 removes its row.</summary>
     /// <returns>False if the cell already had that rise.</returns>

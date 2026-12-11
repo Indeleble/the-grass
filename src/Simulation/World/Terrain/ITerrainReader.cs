@@ -31,6 +31,11 @@ public interface ITerrainReader
 
     StrataColumnView Column(CellIndex cell);
 
+    /// <summary>The entities whose footprint touches the chunk, ascending and without repeats. Derived, never
+    /// stored; valid until the next change of the index.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
+    ReadOnlySpan<FootprintOwner> EntitiesIn(TerrainChunk chunk);
+
     /// <summary>The last step that changed a group of layers of the chunk; 0 if none has.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
     long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group);
