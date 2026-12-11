@@ -85,3 +85,7 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los de ar
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Intento de cierre (2026-12-11): NOT ASSESSED
+- El criterio de rendimiento («dentro del presupuesto de carga de datos») no está medido: `ContentLoaderPerformanceTests` no incluye el catálogo. Lo resuelve medir la carga con el catálogo (o que el usuario acepte cerrar sin la medida).
+- Lo demás está en regla: CA-03, 03b, 04, REC002-4 y determinismo con test; test `b9190e5e` antes que feat `82f2c936`; build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-406 y TD-407); soak aplazado.

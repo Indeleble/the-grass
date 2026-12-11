@@ -81,3 +81,8 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Intento de cierre (2026-12-11): NOT ASSESSED
+- La medida de carga está incompleta: solo editor y juego base (989 ms y 126 ms). Faltan el mod de ejemplo (no hay cargador de mods) y el exportado (no hay `export_presets.cfg`). Lo resuelven esas dos piezas, o que el usuario acepte cerrar y dejar la medida como deuda con su historia.
+- Lo demás está en regla: resto de criterios cubiertos, test `2a984366` antes que feat `0856a0d8`, build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (el patrón inglés mal formado es la historia 025; deuda TD-410 y TD-411).
+- Al cerrarla hay que revisar las deudas con disparador en esta historia: TD-149, TD-201, TD-217, TD-218 y TD-219.

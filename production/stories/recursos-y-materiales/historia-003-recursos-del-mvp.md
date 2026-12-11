@@ -1,7 +1,7 @@
 # Historia 003: Recursos del MVP en `data/`
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
@@ -69,3 +69,11 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `data/res
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 4 de 4 (CA-10, CA-08d, CA-REC003-3 y determinismo); rendimiento sin impacto · **Desviaciones**: soak aplazado (no existe SimCli); CA-10 de `pruebas.md` dice que el residuo vegetal no tiene etiquetas y la regla 12 le pone `compostable` (pendiente de propagar); la historia 002, de la que depende, sigue sin cerrar · **Evidencias**: `MvpResourcesDataTests`, `DataFolderTests`; test `2dc6dd6b` antes que feat `13498a23`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó, APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-405
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones y decisiones propias», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

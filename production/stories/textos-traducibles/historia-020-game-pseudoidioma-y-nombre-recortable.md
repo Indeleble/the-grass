@@ -89,3 +89,7 @@ Hecha por la propia sesión, sin agente. El único cambio obligatorio (nombrar u
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Intento de cierre (2026-12-11): BLOCKED
+- CA-20 (captura) sin cumplir: no hay captura guardada ni revisada por el usuario (todavía no hay pantallas; la sesión vio una escena de ejemplo y no la guardó). Lo resuelve una captura de esa escena revisada por el usuario, o que el usuario decida aplazarla a la primera historia de pantalla.
+- Lo demás está en regla: resto de criterios cubiertos, test `897d277b` antes que feat `e961584b` (arreglo `a49daea8`), build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-414 a TD-417).

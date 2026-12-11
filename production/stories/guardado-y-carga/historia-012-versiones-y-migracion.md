@@ -1,7 +1,7 @@
 # Historia 012: Versión más nueva, anterior no admitida o archivo dañado
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -63,3 +63,11 @@ Sin sugerencias. Soak aplazado (no existe SimCli).
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 3 de 3, más determinismo y rendimiento · **Desviaciones**: soak aplazado (no existe SimCli); la salida del fallo inicial no se anotó (se ha comprobado que el commit del test, `3faca3af`, trae las dos firmas con `NotImplementedException`) · **Evidencias**: `FormatVersionTests`; test `3faca3af` antes que feat `04c50b5a`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó, APPROVED · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: ninguna nueva; TD-373 pasa a la historia 005
+
+## Decisiones fuera del diseño
+- ninguna

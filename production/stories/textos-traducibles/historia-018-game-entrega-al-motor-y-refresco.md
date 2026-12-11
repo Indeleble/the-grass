@@ -86,3 +86,7 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Intento de cierre (2026-12-11): NOT ASSESSED
+- La medida del coste de `PropagateNotification` está solo en el editor (unos 92 a 104 ms con 2000 etiquetas); falta el exportado (no hay `export_presets.cfg`). Lo resuelve medirlo, o que el usuario acepte cerrar con la medida del editor.
+- Lo demás está en regla: criterios cubiertos por `EngineLocaleCodeTests`, `TextBootstrapTests` y la ejecución anotada en el motor; test `8d24cab0` antes que feat `ad327a83`; build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-412; la sugerencia 2 se descarta).

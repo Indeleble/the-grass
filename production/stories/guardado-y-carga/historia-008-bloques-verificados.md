@@ -1,7 +1,7 @@
 # Historia 008: Bloques de 4 MB verificados
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -65,3 +65,11 @@ Fecha: 2026-12-11 · Veredicto: APPROVED · Archivos: BlockWriter, BlockReader, 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 3 de 3, más determinismo y rendimiento · **Desviaciones**: soak aplazado (no existe SimCli) · **Evidencias**: `BlockFormatTests`; test `204dd1ef` antes que feat `05fc1ade`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó, APPROVED · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: ninguna
+
+## Decisiones fuera del diseño
+- La de «Desviaciones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendiente de que el usuario la confirme; no bloquea.

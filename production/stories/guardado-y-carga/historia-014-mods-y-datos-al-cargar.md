@@ -1,7 +1,7 @@
 # Historia 014: Conjunto de mods y hash de `data/` al cargar
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -73,3 +73,11 @@ Fecha: 2026-12-11 (autorrevisión) · Veredicto: APPROVED WITH SUGGESTIONS · Ar
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 4 de 4, más determinismo y rendimiento · **Desviaciones**: soak aplazado (no existe SimCli); `ModSetCheck` e `ILoadDecisions` aún no los llama nadie (historia 005) · **Evidencias**: `ModSetCheckTests`; test `48be098e` antes que feat `09b28795`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó, APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-404
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.
