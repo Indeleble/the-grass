@@ -15,35 +15,30 @@ namespace TheGrass.Simulation.Resources;
 /// <param name="ResourceId">The load integer of the resource, which follows the ordinal order of its text id.</param>
 /// <param name="Discrete">The index of the value of each discrete attribute, in the order of the definition.</param>
 /// <param name="Continuous">The indexes, in the definition, of the continuous attributes carried; ascending.</param>
-public sealed record LotVariant(int ResourceId, ImmutableArray<int> Discrete, ImmutableArray<int> Continuous)
+public readonly record struct LotVariant(
+    int ResourceId, ImmutableArray<int> Discrete, ImmutableArray<int> Continuous)
     : IComparable<LotVariant>
 {
-    public bool Equals(LotVariant? other) => other is not null && CompareTo(other) == 0;
+    public bool Equals(LotVariant other) => CompareTo(other) == 0;
 
     // Only as wide as the resource: System.HashCode is seeded per process and forbidden in the simulation.
     public override int GetHashCode() => ResourceId;
 
-    public int CompareTo(LotVariant? other)
+    // The vectors of the default value are not set: a span of them is empty, so it compares like any other.
+    public int CompareTo(LotVariant other)
     {
-        if (other is null)
-        {
-            return 1;
-        }
-
         var order = ResourceId.CompareTo(other.ResourceId);
         order = order != 0 ? order : Discrete.AsSpan().SequenceCompareTo(other.Discrete.AsSpan());
         return order != 0 ? order : Continuous.AsSpan().SequenceCompareTo(other.Continuous.AsSpan());
     }
 
-    public static bool operator <(LotVariant left, LotVariant right) => Compare(left, right) < 0;
+    public static bool operator <(LotVariant left, LotVariant right) => left.CompareTo(right) < 0;
 
-    public static bool operator >(LotVariant left, LotVariant right) => Compare(left, right) > 0;
+    public static bool operator >(LotVariant left, LotVariant right) => left.CompareTo(right) > 0;
 
-    public static bool operator <=(LotVariant left, LotVariant right) => Compare(left, right) <= 0;
+    public static bool operator <=(LotVariant left, LotVariant right) => left.CompareTo(right) <= 0;
 
-    public static bool operator >=(LotVariant left, LotVariant right) => Compare(left, right) >= 0;
-
-    private static int Compare(LotVariant left, LotVariant right) => Comparer<LotVariant>.Default.Compare(left, right);
+    public static bool operator >=(LotVariant left, LotVariant right) => left.CompareTo(right) >= 0;
 }
 
 /// <summary>

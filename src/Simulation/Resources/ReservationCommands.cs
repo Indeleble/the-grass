@@ -98,9 +98,10 @@ public static class ReservationCommands
     internal static CommandDeclaration Declare(string textId) =>
         new(textId, Version: 1, ApplyStage.General, [CommandOrigin.System, CommandOrigin.Mod]);
 
-    internal static string? CheckAmount(LotVariant? variant, long quantity, CommitGroupId group)
+    internal static string? CheckAmount(LotVariant variant, long quantity, CommitGroupId group)
     {
-        if (variant is null)
+        // The default value names no resource: its vectors are not set.
+        if (variant.Discrete.IsDefault)
         {
             return "it names no variant";
         }
