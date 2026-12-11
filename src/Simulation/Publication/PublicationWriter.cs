@@ -15,12 +15,21 @@ public sealed class PublicationWriter
     // Set while a step is published again: its events and chunks have already been delivered.
     internal bool StateOnly { get; set; }
 
+    // Set while a full snapshot is built: only chunks are kept, and they go into it.
+    internal ChunkDeltaSet? WholeLayers { get; set; }
+
     /// <summary>
     /// Appends a copy of <paramref name="row"/> to the state rows of its type. Throws
     /// <see cref="InvalidOperationException"/> if the publication is sealed.
     /// </summary>
     public void Add<T>(in T row)
-        where T : unmanaged => _pool.Writing.Add(in row);
+        where T : unmanaged
+    {
+        if (WholeLayers is null)
+        {
+            _pool.Writing.Add(in row);
+        }
+    }
 
     /// <summary>
     /// Appends something that happened in this step. Unlike a row, which is state and is replaced by the next step,
@@ -29,7 +38,7 @@ public sealed class PublicationWriter
     public void AddEvent<T>(in T row)
         where T : unmanaged
     {
-        if (!StateOnly)
+        if (!StateOnly && WholeLayers is null)
         {
             _pool.Writing.AddEvent(in row);
         }
@@ -41,7 +50,13 @@ public sealed class PublicationWriter
     /// sealed or the owner has retired the object.
     /// </summary>
     public void Share<TSnapshot>(TSnapshot snapshot)
-        where TSnapshot : SharedSnapshot => _pool.Writing.Share(snapshot);
+        where TSnapshot : SharedSnapshot
+    {
+        if (WholeLayers is null)
+        {
+            _pool.Writing.Share(snapshot);
+        }
+    }
 
     /// <summary>
     /// Copies the full contents of a chunk that this step has edited, with the step of that edit. Merged steps keep
@@ -52,7 +67,11 @@ public sealed class PublicationWriter
     public void AddChunk<T>(LayerId layer, int chunkIndex, long version, ReadOnlySpan<T> values)
         where T : unmanaged
     {
-        if (!StateOnly)
+        if (WholeLayers is not null)
+        {
+            WholeLayers.Put(layer, chunkIndex, version, values);
+        }
+        else if (!StateOnly)
         {
             _pool.Writing.AddChunk(layer, chunkIndex, version, values);
         }

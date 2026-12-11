@@ -16,13 +16,50 @@ public class SnapshotArrayPools
 /// </summary>
 public sealed class FullSnapshot : SharedSnapshot
 {
-    internal FullSnapshot(long originStep)
+    internal FullSnapshot(long originStep, SnapshotArrayPools pools)
     {
         OriginStep = originStep;
+        Chunks = new ChunkDeltaSet(pools);
     }
 
     /// <summary>The replica applies only the chunks with a later version.</summary>
     public long OriginStep { get; }
 
-    public ChunkDeltaSet Chunks => throw new NotImplementedException();
+    /// <summary>Cannot be read once the view has released every publication that references the snapshot.</summary>
+    public ChunkDeltaSet Chunks { get; }
+
+    protected override void ReturnStorage() => Chunks.ReturnArrays();
+}
+
+/// <summary>
+/// Remembers what the view has asked for: one snapshot per request, kept until a publication that references it is on
+/// its way to the view.
+/// </summary>
+internal sealed class FullSnapshotRequest
+{
+    // True from the moment a request is met until the view stops asking.
+    private bool _met;
+
+    public FullSnapshot? Pending { get; private set; }
+
+    /// <summary>True if a snapshot has to be built for <paramref name="interest"/>.</summary>
+    public bool IsUnmet(ViewInterest interest)
+    {
+        _met &= interest.NeedsFullSnapshot;
+        return interest.NeedsFullSnapshot && !_met;
+    }
+
+    public void Meet(FullSnapshot snapshot)
+    {
+        // The view asked again before the previous one reached it: that one is of no use.
+        Pending?.Retire();
+        Pending = snapshot;
+        _met = true;
+    }
+
+    public void Delivered()
+    {
+        Pending?.Retire();
+        Pending = null;
+    }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 
 namespace TheGrass.Simulation.Publication;
@@ -28,16 +29,22 @@ public sealed class ChunkDeltaSet
     // sorted from it.
     private readonly Dictionary<(LayerId Layer, int ChunkIndex), (long Version, int Slot)> _dirty = [];
 
+    // Only the sets too large to be kept rent their values; the others grow their own arrays.
+    private readonly SnapshotArrayPools? _pools;
+
     private ChunkHeader[] _headers = [];
     private int _count;
 
-    internal ChunkDeltaSet()
+    internal ChunkDeltaSet(SnapshotArrayPools? pools = null)
     {
+        _pools = pools;
     }
 
     private interface IChunkStore
     {
         void Clear();
+
+        void ReturnArray();
     }
 
     /// <summary>One per dirty chunk, by layer and chunk index.</summary>
@@ -105,12 +112,22 @@ public sealed class ChunkDeltaSet
         }
     }
 
+    /// <summary>Gives the rented values back; nothing can be read afterwards.</summary>
+    internal void ReturnArrays()
+    {
+        Released = true;
+        foreach (var store in _stores.Values)
+        {
+            store.ReturnArray();
+        }
+    }
+
     private ChunkStore<T> StoreOf<T>(LayerId layer)
         where T : unmanaged
     {
         if (!_stores.TryGetValue(layer, out var store))
         {
-            store = new ChunkStore<T>();
+            store = new ChunkStore<T>(_pools?.ArraysOf<T>());
             _stores.Add(layer, store);
         }
 
@@ -127,7 +144,7 @@ public sealed class ChunkDeltaSet
     }
 
     // Chunk contents of one layer, in a reused array that only grows.
-    private sealed class ChunkStore<T> : IChunkStore
+    private sealed class ChunkStore<T>(ArrayPool<T>? pool) : IChunkStore
         where T : unmanaged
     {
         private T[] _values = [];
@@ -139,10 +156,40 @@ public sealed class ChunkDeltaSet
         {
             if ((_slots + 1) * ValuesPerChunk > _values.Length)
             {
-                Array.Resize(ref _values, Math.Max(ValuesPerChunk, _values.Length * 2));
+                Grow(Math.Max(ValuesPerChunk, _values.Length * 2));
             }
 
             return _slots++;
+        }
+
+        public void ReturnArray()
+        {
+            Return(_values);
+            _values = [];
+            _slots = 0;
+        }
+
+        private void Grow(int length)
+        {
+            if (pool is null)
+            {
+                Array.Resize(ref _values, length);
+                return;
+            }
+
+            var larger = pool.Rent(length);
+            _values.AsSpan(0, _slots * ValuesPerChunk).CopyTo(larger);
+            Return(_values);
+            _values = larger;
+        }
+
+        // The initial empty array was never rented.
+        private void Return(T[] values)
+        {
+            if (values.Length > 0)
+            {
+                pool?.Return(values);
+            }
         }
 
         public void Write(int slot, ReadOnlySpan<T> values) =>
