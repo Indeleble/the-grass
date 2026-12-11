@@ -59,6 +59,10 @@ public sealed class TableBinding
             return TableOf(typed, table, data.File, errors);
         });
 
+    public static TableBinding Presentation<T>(
+        string table, string dataPath, SchemaMigrations migrations, Func<SourceEntry, ICollection<ContentError>, T> build) =>
+        throw new NotImplementedException();
+
     /// <param name="data">The data file of the table, already valid for its schema.</param>
     /// <param name="errors">Receives what only typing the entries finds.</param>
     /// <param name="originOf">The origin of the entry with a text id.</param>

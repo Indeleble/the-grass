@@ -14,7 +14,10 @@ public sealed class ContentLoadException(IReadOnlyList<ContentError> errors) : E
 }
 
 /// <summary>The content of a load and the mods that were left out of it.</summary>
-public sealed record LoadedContent(ContentSet Content, IReadOnlyList<LayerWithError> WithError);
+public sealed record LoadedContent(ContentSet Content, IReadOnlyList<LayerWithError> WithError)
+{
+    public PresentationData Presentation => throw new NotImplementedException();
+}
 
 /// <summary>Reads, migrates, validates and types the content of a folder and its mods (ADR-0007).</summary>
 /// <param name="folder">

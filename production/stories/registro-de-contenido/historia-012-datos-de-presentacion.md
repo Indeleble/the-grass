@@ -1,7 +1,7 @@
 # Historia 012: Datos de presentación con el mismo cargador
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -49,7 +49,11 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Datos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~PresentationDataTests`
+```
+System.NotImplementedException : The method or operation is not implemented.   (13 de 13)
+Con error! - Con error: 13, Superado: 0, Total: 13
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
