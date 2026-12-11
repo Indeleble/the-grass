@@ -25,7 +25,7 @@ public sealed class MapGenerator : IMapGenerator
                 draft.Request.Data.River.MapSizeM,
                 draft.Request.Data.TechnicalShape),
             Environment.ProcessorCount);
-        return new([new SkeletonStep(rolls, bankFlatWidthM), relief]);
+        return new([new SkeletonStep(rolls, bankFlatWidthM), relief, new FinishingStep(bankFlatWidthM)]);
     }
 
     private static ReadOnlySpan<MapGenerationPhase> WorkingPhases =>
