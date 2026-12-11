@@ -60,8 +60,13 @@ public sealed class EntryValidator(
     private EnglishReference ReferenceOf(IGrouping<string, TextEntry> english)
     {
         var original = english.LastOrDefault(entry => IsBase(entry.Origin));
-        return new EnglishReference(_collector.Collect((original ?? english.Last()).Text), original is not null);
+        var winner = original is null ? english.LastOrDefault(IsValidPattern) : original;
+        var shape = winner is not null && IsValidPattern(winner) ? _collector.Collect(winner.Text) : null;
+        return new EnglishReference(shape, original is not null);
     }
+
+    private bool IsValidPattern(TextEntry entry) =>
+        _patterns.Validate(new PatternSource(entry.File, entry.Line, entry.Key), entry.Text).Count == 0;
 
     private IReadOnlyDictionary<string, ParameterKind>? KindsOf(string key) =>
         signatures.TryGetValue(key, out var kinds) ? kinds : null;
@@ -75,7 +80,8 @@ public sealed class EntryValidator(
     private static bool HasGenders(LanguageMetadata language) => language.Genders.Any(gender => gender != AgreementArguments.NoGenders);
 
     // The English phrase a key is compared with: the one of the base game or, for a key only mods have, the winning one.
-    private sealed record EnglishReference(PatternShape Shape, bool FromBase);
+    // Shape is null when that phrase is not a valid pattern: there is then nothing to compare holes with.
+    private sealed record EnglishReference(PatternShape? Shape, bool FromBase);
 
     private sealed class Run(EntryValidator owner, IReadOnlyList<TextEntry> english)
     {
@@ -168,9 +174,9 @@ public sealed class EntryValidator(
         {
             var reference = ReferenceFor(entry);
             CheckDelivered(language, entry, shape, reference);
-            if (language.Code == English && reference is { FromBase: true } && !owner.IsBase(entry.Origin))
+            if (language.Code == English && reference is { FromBase: true, Shape: { } original } && !owner.IsBase(entry.Origin))
             {
-                CheckKeepsHoles(language, entry, shape, reference.Shape);
+                CheckKeepsHoles(language, entry, shape, original);
             }
         }
 

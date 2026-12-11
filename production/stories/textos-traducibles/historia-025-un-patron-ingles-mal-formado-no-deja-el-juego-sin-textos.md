@@ -1,7 +1,7 @@
 # Historia 025: Un patrón inglés mal formado no deja el juego sin textos
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -54,7 +54,15 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~MalformedEnglishPatternTests"` → los casos de CA-T025-1 a -4 con llaves sin cerrar fallan con `Jeffijoe.MessageFormat.Parsing.UnbalancedBracesException` desde `ParameterCollector.TryParse` ← `EntryValidator.ReferenceOf`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Presentation.Tests.Text"` → 598 correctas, 0 con error; `dotnet format --verify-no-changes` sin cambios. La batería completa se ejecuta al final de la sesión.
+
+Criterios: CA-T025-1 a -4 con `MalformedEnglishPatternTests`; CA-T025-5 con la suite de textos existente, sin cambios en ella.
+
+Decisión propia: el inglés «no sirve de referencia» cuando el validador de patrones le encuentra cualquier problema, no solo cuando no se puede leer (`{n, select, other}` se lee pero está mal formado).
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión de la sesión) · Archivos: EntryValidator.cs, ParameterCollector.cs
+1. `ReferenceOf` valida otra vez los patrones ingleses que `CheckPattern` validará después. — Consecuencia: ninguna medible (solo al arrancar). — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: historias 005 y 017
