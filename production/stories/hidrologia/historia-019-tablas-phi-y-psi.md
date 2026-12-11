@@ -1,0 +1,58 @@
+# Historia 019: Tablas φ y ψ del cubo exponencial
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/hidrologia-019-tablas-phi-psi
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 17
+**Pruebas**: criterios de validación de ADR-0013
+**Requisitos**: TR-agua-017
+**ADR**: ADR-0013 — Humedad y acuífero (aprobado), D5; ADR-0004 (aprobado)
+**Resumen del ADR**: dos tablas enteras Q16, φ(x) = (1 − e^−x)/x y ψ(x) = (x − 1 + e^−x)/x², paso 2⁻⁸ en [0, 16), interpolación lineal, generadas con `DetMath.Exp`.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: vector dorado; consulta entera.
+- Prohibido: `Math.Exp`, `float`.
+- Límite: error ≤ 2⁻¹⁵.
+
+## Criterios de aceptación
+- [ ] Error máximo ≤ 2⁻¹⁵ en una malla fina de [0, 16); para x ≥ 16, φ ≈ ψ ≈ 1/x.
+- [ ] x = 0 da φ = 1 y ψ = 1/2 en Q16; un x negativo lanza `ArgumentOutOfRangeException`.
+- [ ] Vector dorado del contenido de las dos tablas.
+
+## Notas de implementación
+- Cambiar las tablas cambia el resultado: sube la versión (ADR-0004 D11).
+
+## Fuera de alcance
+- 020: el cubo.
+
+## Archivos
+- src/Simulation/Water/BucketTables.cs
+- tests/Simulation.Tests/Water/BucketTablesTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/numeros-exactos/historia-007-detmath-exp-log.md
+- Desbloquea: historia 020 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

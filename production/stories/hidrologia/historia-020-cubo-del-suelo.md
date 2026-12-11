@@ -1,0 +1,63 @@
+# Historia 020: Cubo del suelo: evaporación, plantas y percolación
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: L
+> **Rama**: historia/hidrologia-020-cubo-del-suelo
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), F3 y F4
+**Pruebas**: `pruebas.md` (en borrador), CA-10a, CA-10b, CA-10c, CA-10d, CA-10e, CA-10f, CA-13a, CA-13b, CA-13c, CA-13d, CA-45
+**Requisitos**: TR-agua-017
+**ADR**: ADR-0013 — Humedad y acuífero (aprobado), D5, D12
+**Resumen del ADR**: cubo exponencial por subpaso; la evaporación libre se aplica en cada subpaso con resto por celda.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: la misma aritmética entera que tendrá el sombreador.
+- Prohibido: `float`; subir los subpasos para ganar precisión.
+- Límite: sin presupuesto propio en la gemela.
+
+## Criterios de aceptación
+- [ ] CA-10a, CA-10b y CA-10f: valores de F3 (tolerancia: la del cubo exponencial frente a la referencia convergida; se fija en el test).
+- [ ] CA-10c a CA-10e: más vegetación nunca percola menos; sin percolación bajo la capacidad de campo ni con el acuífero lleno.
+- [ ] CA-13a a CA-13c y CA-45: evaporación libre o de suelo según haya lámina en ese subpaso; nunca negativa.
+- [ ] CA-13d: `cobertura_orilla` como media en `radio_orilla_m` de las celdas sin agua visible.
+
+## Notas de implementación
+- Cobertura, T_plantas y sombras llegan como argumentos (vegetación sin implementar).
+- CA-13d puede pasar a una historia aparte si no cabe.
+
+## Fuera de alcance
+- 021: lateral. 023: acuífero.
+
+## Archivos
+- src/Simulation/Water/SoilBucket.cs
+- src/Simulation/Water/OpenWaterEvaporation.cs
+- src/Simulation/Water/ShoreCover.cs
+- tests/Simulation.Tests/Water/SoilBucketTests.cs
+- tests/Simulation.Tests/Water/OpenWaterEvaporationTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/hidrologia/historia-017-capas-derivadas-del-suelo.md; historia-018-infiltracion-en-dos-clases.md; historia-019-tablas-phi-y-psi.md
+- Desbloquea: historia 021 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

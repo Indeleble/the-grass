@@ -1,0 +1,61 @@
+# Historia 023: Acuífero por tramos y descarga
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/hidrologia-023-acuifero
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 10 y F5
+**Pruebas**: `pruebas.md` (en borrador), CA-14a, CA-14c, CA-15j, CA-44, CA-21e
+**Requisitos**: TR-agua-017, TR-agua-018
+**ADR**: ADR-0013 — Humedad y acuífero (aprobado), D6
+**Resumen del ADR**: V por tramo en `long`, solución exacta con factores de `DetMath` aplicados en enteros; la descarga se vierte repartida por paso al día siguiente; factor por tramo sobre la percolación.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: balance exacto; resto por tramo.
+- Prohibido: estado del acuífero en `double`.
+- Límite: sin impacto esperado (pocos tramos).
+
+## Criterios de aceptación
+- [ ] CA-14c: tramos de 500 m a lo largo del cauce; cada celda al del punto más cercano.
+- [ ] CA-14a: V = 100.000 m³ y k = 0,01 descargan 995 m³ en un día natural (solución exacta, 1 − e^−0,01), a partes iguales entre las celdas de cauce y charca del tramo. `[PREGUNTA: aplicada la recomendada]` El ejemplo de la especificación dice 1.000 (paso explícito); ADR-0013 D6 fija la solución exacta.
+- [ ] CA-44 y CA-15j: V nunca pasa de V_max ni baja de 0; el exceso sale como descarga; los pozos se sirven en orden de identificador.
+- [ ] CA-21e: durante el asentamiento V no cambia.
+
+## Notas de implementación
+- La línea central del cauce y las celdas llegan como argumento. Los pozos son una lista de peticiones (obras hidráulicas sin implementar).
+
+## Fuera de alcance
+- El comando de pozos.
+
+## Archivos
+- src/Simulation/Water/Aquifer.cs
+- src/Simulation/Water/AquiferReaches.cs
+- src/Simulation/Water/ReachDischarge.cs
+- tests/Simulation.Tests/Water/AquiferTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/hidrologia/historia-011-datos-de-hidrologia.md
+- Desbloquea: historia 027 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

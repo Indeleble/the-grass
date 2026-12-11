@@ -1,0 +1,60 @@
+# Historia 007: Cotas editadas y obstáculos
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/hidrologia-007-cotas-editadas-y-obstaculos
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 15
+**Pruebas**: `pruebas.md` (en borrador), CA-19a, CA-19b, CA-19c, CA-19h
+**Requisitos**: TR-agua-011
+**ADR**: ADR-0001 — Método del agua (aprobado), D3; ADR-0008 — Rejilla del terreno (aprobado), D6, D7
+**Resumen del ADR**: el solver solo conoce la cota efectiva de la celda; cambia en la fase 1 y el agua responde desde el paso siguiente.
+**Versión del ADR**: 2026-11-29
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: una entrada por celda, en orden de índice.
+- Prohibido: obstáculos como muro infinito; recalcular el mapa entero al editar.
+- Límite: ≤ 0,1 ms de GPU con 10.000 celdas (S-5); aquí, coste proporcional a las celdas editadas.
+
+## Criterios de aceptación
+- [ ] De las celdas cambiadas de la rejilla salen las `ElevationEdits` con la cota efectiva (`ITerrainReader.Effective`), ordenadas y sin repetidas (CA-19a: dos órdenes de llegada, mismo estado).
+- [ ] CA-19b: el paso de agua que sigue a la fase 1 ya usa la cota nueva.
+- [ ] CA-19c: subir una celda con agua no la pierde: sale por las caras y el volumen se conserva.
+- [ ] CA-19h: ningún cambio de cota se rechaza por el agua que haya.
+
+## Notas de implementación
+- `[PREGUNTA: aplicada la recomendada]` CA-19c: la especificación dice que el agua desplazada sube la lámina de las celdas conectadas; `agua-nucleo.md` §7 la deja en la celda para que salga por las caras en los subpasos siguientes. Se aplica la segunda y el test comprueba el volumen y que al reposar la celda rellenada queda seca.
+
+## Fuera de alcance
+- Los edificios que suben la cota (construcción) y las pasarelas (caminos).
+
+## Archivos
+- src/Simulation/Water/WaterElevationEdits.cs
+- src/Simulation/Water/CpuWaterSolver.cs
+- tests/Simulation.Tests/Water/WaterElevationEditsTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/hidrologia/historia-004-gemela-nucleo-de-superficie.md; production/stories/rejilla-del-terreno/historia-006-cambios-del-paso.md; production/stories/rejilla-del-terreno/historia-007-cota-efectiva.md
+- Desbloquea: historia 013 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

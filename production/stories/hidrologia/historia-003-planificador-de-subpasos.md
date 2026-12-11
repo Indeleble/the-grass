@@ -1,0 +1,60 @@
+# Historia 003: Planificador de subpasos
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/hidrologia-003-planificador-de-subpasos
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`, el mismo de la historia 002).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 17
+**Pruebas**: `pruebas.md` (en borrador); criterios de validación de ADR-0001
+**Requisitos**: TR-agua-007, TR-agua-024
+**ADR**: ADR-0001 — Método del agua (aprobado), D5, D8 y notas del 2026-12-04
+**Resumen del ADR**: los subpasos del paso k salen solo del resumen k − R y de los parámetros.
+**Versión del ADR**: 2026-11-29 (con sus notas)
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: función pura; `DetMath` para la raíz.
+- Prohibido: reloj, fps o llegada de lecturas.
+- Límite: sin impacto esperado.
+
+## Criterios de aceptación
+- [ ] Con `h_max` el mayor `maxDepth` del resumen, Δt = `cfl_alpha` × `cfl_surface_factor` × lado / √(g × h_max) y N = techo(duración del paso / Δt), nunca menor que `min_substeps` (agua-nucleo §4).
+- [ ] Con todo seco (h_max = 0), N = `min_substeps`.
+- [ ] Mismo resumen y parámetros dan el mismo N; vector dorado con 3 láminas (0,05, 0,5 y 3 m).
+- [ ] La validación de datos rechaza `cfl_alpha` > 0,7 con un hietograma de menos de 1 h solo cuando exista el hietograma de clima: aquí se anota como pendiente.
+
+## Notas de implementación
+- g es una constante física en el código, con su comentario. El término de canal (SCp, ADR-0020 D4) lo añade obras hidráulicas.
+
+## Fuera de alcance
+- Historia 008: usar el resumen k − R.
+
+## Archivos
+- src/Simulation/Water/WaterSubstepPlanner.cs
+- src/Simulation/Water/WaterSolverParameters.cs
+- tests/Simulation.Tests/Water/WaterSubstepPlannerTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/hidrologia/historia-001-parametros-del-solver.md; historia-002-estado-y-contratos.md
+- Desbloquea: production/stories/hidrologia/historia-004-gemela-nucleo-de-superficie.md
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
