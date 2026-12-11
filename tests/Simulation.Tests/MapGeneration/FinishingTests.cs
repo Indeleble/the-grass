@@ -19,8 +19,6 @@ public sealed class FinishingTests
 
     private static readonly DrainSteps Steps = DrainSteps.Of(MapTestData.Base.Valley.MinDrainageSlopeDeg);
 
-    private static readonly Dictionary<string, Finished> Maps = [];
-
     [Fact]
     public void DrainSteps_RiseTheDrainageSlopeOverACellAndItsDiagonal()
     {
@@ -145,7 +143,7 @@ public sealed class FinishingTests
     [InlineData("valle-2")]
     public void WholeMap_HasNoSinkOutsideMeandersAndPond(string seed)
     {
-        var map = Of(seed);
+        var map = FinishedMaps.Of(seed);
 
         AssertNoSinks(map.After.Heights, map.After.Forms, map.After.SideCells);
     }
@@ -156,7 +154,7 @@ public sealed class FinishingTests
     {
         foreach (var seed in MapTestData.Seeds)
         {
-            var map = Finish(seed, null);
+            var map = FinishedMaps.Finish(seed, null);
             AssertNoSinks(map.After.Heights, map.After.Forms, map.After.SideCells);
             AssertPiecesKept(map);
         }
@@ -166,7 +164,7 @@ public sealed class FinishingTests
     [Fact]
     public void WholeMap_KeepsItsPieces()
     {
-        var map = Of("valle-1");
+        var map = FinishedMaps.Of("valle-1");
 
         var pieces = AssertPiecesKept(map);
 
@@ -180,13 +178,13 @@ public sealed class FinishingTests
     [Fact]
     public void WholeMap_LogHoldsEveryChange()
     {
-        var map = Of("valle-1");
+        var map = FinishedMaps.Of("valle-1");
         var rows = map.After.Corrections;
 
         var rebuilt = (int[])map.Before.Heights.Clone();
-        foreach (var row in rows.Where(r => r.Kind == CorrectionKind.Drainage))
+        foreach (var row in rows.Where(r => r.Kind != CorrectionKind.HeightClip))
         {
-            Assert.True(row.Delta > 0);
+            Assert.True(row.Kind == CorrectionKind.RockMark ? row.Delta == 0 : row.Delta > 0);
             rebuilt[row.Cell] += row.Delta;
         }
 
@@ -201,8 +199,8 @@ public sealed class FinishingTests
     [Fact]
     public void TwoNoises_TerracesAndScarpsDifferOnlyWhereLogged()
     {
-        var first = Finish("valle-1", new Waves(20));
-        var second = Finish("valle-1", new Waves(-20));
+        var first = FinishedMaps.Finish("valle-1", new Waves(20));
+        var second = FinishedMaps.Finish("valle-1", new Waves(-20));
         var logged = first.After.Corrections.Concat(second.After.Corrections).Select(r => r.Cell).ToHashSet();
 
         Assert.All(
@@ -216,7 +214,7 @@ public sealed class FinishingTests
     [Fact]
     public void BlendBandRoundTheStartFlat_IsNotSteeperThanTheNaturalSlope()
     {
-        var map = Of("valle-1");
+        var map = FinishedMaps.Of("valle-1");
         var data = MapTestData.Base;
         var start = map.Draft.Skeleton!.Start;
         var side = map.After.SideCells;
@@ -307,7 +305,7 @@ public sealed class FinishingTests
         Assert.Equal(0, sinks);
     }
 
-    private static bool[] AssertPiecesKept(Finished map)
+    private static bool[] AssertPiecesKept(FinishedMap map)
     {
         var pieces = MapFinishing.Pieces(
             map.Draft.Skeleton!, MapTestData.Base, map.Before, MapTestData.BankFlatWidthM);
@@ -318,48 +316,9 @@ public sealed class FinishingTests
         return pieces;
     }
 
-    private static Finished Of(string seed)
-    {
-        lock (Maps)
-        {
-            return Maps.TryGetValue(seed, out var map) ? map : Maps[seed] = Finish(seed, null);
-        }
-    }
-
-    private static Finished Finish(string seed, IReliefNoise? noise)
-    {
-        var purposes = new MapGenRollPurposes(RollPurposeRegistry.Validate(MapGenRollPurposes.TextIds));
-        var data = MapTestData.Base;
-        MapDraft? draft = null;
-        MapRelief? before = null;
-        var generator = new MapGenerator(
-        [
-            new SkeletonStep(purposes, MapTestData.BankFlatWidthM),
-            new ReliefStep(
-                d => noise ?? new GradientNoise(
-                    new Rolls(new KeyedRandom(d.Seed), purposes.ForNoise), data.River.MapSizeM, data.TechnicalShape),
-                Environment.ProcessorCount),
-            new Probe(MapGenerationPhase.Relief, d => before = d.Relief),
-            new FinishingStep(MapTestData.BankFlatWidthM),
-            new Probe(MapGenerationPhase.SettlingWater, d => draft = d),
-        ]);
-        generator.Generate(
-            new MapGenerationRequest(seed, data.River.MapSizeM, data), null, CancellationToken.None);
-        return new Finished(draft!, before!, draft!.Relief!);
-    }
-
-    private sealed record Finished(MapDraft Draft, MapRelief Before, MapRelief After);
-
     private sealed class Waves(double height) : IReliefNoise
     {
         public NoiseSample Sample(int cellX, int cellY) =>
             new(((cellX / 3) + cellY) % 2 == 0 ? height : height / 2, 0);
-    }
-
-    private sealed class Probe(MapGenerationPhase phase, Action<MapDraft> see) : IMapGenerationStep
-    {
-        public MapGenerationPhase Phase => phase;
-
-        public void Run(MapDraft draft, CancellationToken cancellation) => see(draft);
     }
 }

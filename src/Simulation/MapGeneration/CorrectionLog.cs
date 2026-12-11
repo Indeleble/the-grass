@@ -6,7 +6,11 @@ namespace TheGrass.Simulation.MapGeneration;
 internal enum CorrectionKind : byte
 {
     HeightClip,
+    Outcrop,
     Drainage,
+
+    /// <summary>The cell becomes rock; its delta is 0.</summary>
+    RockMark,
 }
 
 /// <summary>A row of the correction log (ADR-0009 D8). The delta is in units of height.</summary>

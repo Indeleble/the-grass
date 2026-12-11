@@ -53,12 +53,13 @@ internal static class MapFinishing
 }
 
 /// <param name="bankFlatWidthM">As in <see cref="SkeletonStep"/>.</param>
-internal sealed class FinishingStep(double bankFlatWidthM) : IMapGenerationStep
+internal sealed class FinishingStep(MapGenRollPurposes purposes, double bankFlatWidthM) : IMapGenerationStep
 {
     public MapGenerationPhase Phase => MapGenerationPhase.Finishing;
 
     public void Run(MapDraft draft, CancellationToken cancellation)
     {
+        ArgumentNullException.ThrowIfNull(purposes);
         var (relief, data) = (draft.Relief!, draft.Request.Data);
         var pieces = MapFinishing.Pieces(draft.Skeleton!, data, relief, bankFlatWidthM);
         cancellation.ThrowIfCancellationRequested();

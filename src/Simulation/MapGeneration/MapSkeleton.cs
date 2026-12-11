@@ -82,6 +82,9 @@ internal sealed class MapSkeleton
 
     public DryStreams Wadis { get; private set; } = null!;
 
+    /// <summary>Placed by the finishing, on the drained ground; the start one is the first.</summary>
+    public IReadOnlyList<Outcrop> Outcrops { get; set; } = [];
+
     public static MapSkeleton Build(ValleyAxis axis, RiverChannel channel, MapGenerationData data, LandformRolls rolls)
     {
         // The exit is high enough for the pond and the meanders to stay above zero (V18).

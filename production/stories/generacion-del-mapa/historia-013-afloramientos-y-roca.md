@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests -c Release --filter "FullyQualifiedName~OutcropTests|FullyQualifiedName~FinishingTests"` — 10 de 33 fallan: `NotImplementedException` en `RockMarking` (marcado y CA-12f) y ningún afloramiento (CA-08a y CA-08b).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
