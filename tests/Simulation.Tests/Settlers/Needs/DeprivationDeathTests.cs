@@ -294,7 +294,7 @@ public sealed class DeprivationDeathTests
         return (string.Join(';', deaths), world.Hash());
     }
 
-    private static DieCommand Death(string cause) => new(Settler, cause);
+    private static DieCommand Death(string cause) => new(Settler, DeathCauses.CodeOf(cause));
 
     private static Ratio[] Levels(
         string water = "100", string food = "100", string rest = "100", string warmth = "100") =>

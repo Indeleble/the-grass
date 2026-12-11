@@ -41,7 +41,7 @@ public sealed class DieHandler(SettlerTable settlers, Calendar calendar, IDeathE
     {
         var counter = NaturalDays.At(calendar, context.Key.Step);
         var age = SettlerAge.YearsAt(counter, settlers.Get(command.Settler).BirthCounter);
-        settlers.MarkDeceased(command.Settler, new Death(counter, age, DeathCauses.CodeOf(command.CauseId)));
+        settlers.MarkDeceased(command.Settler, new Death(counter, age, command.CauseCode));
         events.SettlerDied(command.Settler);
 
         // This command type declares no result value.

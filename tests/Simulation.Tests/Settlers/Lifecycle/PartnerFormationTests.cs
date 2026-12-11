@@ -338,7 +338,7 @@ public class PartnerFormationTests
 
         public void Die(SettlerId settler, long step)
         {
-            _queue.SinkForSystem(LifecycleSystem).Emit(new DieCommand(settler, DeathCauses.NaturalCauses));
+            _queue.SinkForSystem(LifecycleSystem).Emit(new DieCommand(settler, DeathCauses.CodeOf(DeathCauses.NaturalCauses)));
             _queue.ApplyPending(step);
         }
 

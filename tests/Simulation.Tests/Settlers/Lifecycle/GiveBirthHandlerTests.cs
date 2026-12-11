@@ -248,7 +248,7 @@ public class GiveBirthHandlerTests
         public void EmitBirth(SettlerId father, SettlerId mother) =>
             _sink.Emit(new GiveBirthCommand(father, mother, BirthCounter));
 
-        public void EmitDeath(SettlerId settler) => _sink.Emit(new DieCommand(settler, DeathCauses.NaturalCauses));
+        public void EmitDeath(SettlerId settler) => _sink.Emit(new DieCommand(settler, DeathCauses.CodeOf(DeathCauses.NaturalCauses)));
 
         public void EmitDueBirths() => _emitter.Run(FirstDayClose, [], _sink);
 
