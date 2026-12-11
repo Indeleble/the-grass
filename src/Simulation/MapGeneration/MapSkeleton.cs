@@ -11,20 +11,32 @@ public sealed class MapGenRollPurposes
 {
     public const string AxisId = "mapgen.axis";
     public const string ChannelId = "mapgen.channel";
+    public const string MeandersId = "mapgen.meanders";
+    public const string WadisId = "mapgen.wadis";
+    public const string NoiseId = "mapgen.noise";
 
     public MapGenRollPurposes(RollPurposeRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
         ForAxis = registry.Get(AxisId);
         ForChannel = registry.Get(ChannelId);
+        ForMeanders = registry.Get(MeandersId);
+        ForWadis = registry.Get(WadisId);
+        ForNoise = registry.Get(NoiseId);
     }
 
     /// <summary>What the game declares to the registry.</summary>
-    public static IReadOnlyList<string> TextIds { get; } = [AxisId, ChannelId];
+    public static IReadOnlyList<string> TextIds { get; } = [AxisId, ChannelId, MeandersId, WadisId, NoiseId];
 
     internal RollPurpose ForAxis { get; }
 
     internal RollPurpose ForChannel { get; }
+
+    internal RollPurpose ForMeanders { get; }
+
+    internal RollPurpose ForWadis { get; }
+
+    internal RollPurpose ForNoise { get; }
 }
 
 /// <summary>The rolls of one purpose. The words of the key are the piece and the quantity.</summary>
@@ -37,6 +49,9 @@ internal readonly record struct Rolls(KeyedRandom Random, RollPurpose Purpose)
 
     public bool Coin(ulong a, ulong b = 0) => Below(2, a, b) == 0;
 }
+
+/// <summary>The rolls of the shapes of the old river.</summary>
+internal readonly record struct LandformRolls(Rolls Meanders, Rolls Wadis);
 
 /// <summary>The global pieces fixed before any relief (ADR-0009 D1, phase 1).</summary>
 internal sealed class MapSkeleton
@@ -56,14 +71,32 @@ internal sealed class MapSkeleton
 
     public RiverChannel Channel { get; }
 
-    public static MapSkeleton Build(ValleyAxis axis, RiverChannel channel, MapGenerationData data)
+    // The start zone is set by Build, once the height of the valley is known: its pieces need the profile.
+    public StartPoint Start { get; private set; } = null!;
+
+    public StartBench Bench { get; private set; } = null!;
+
+    public StartPond Pond { get; private set; } = null!;
+
+    public AbandonedMeanders Meanders { get; private set; } = null!;
+
+    public DryStreams Wadis { get; private set; } = null!;
+
+    public static MapSkeleton Build(ValleyAxis axis, RiverChannel channel, MapGenerationData data, LandformRolls rolls)
     {
         // The exit is high enough for the pond and the meanders to stay above zero (V18).
         var landforms = data.Landforms;
         var exit = Math.Max(
             landforms.PondDepthM, landforms.MeanderDepthM - data.Valley.FloodplainHeightAboveChannelM);
 
-        return new MapSkeleton(axis, channel, exit, data.River.MinChannelGradient / SteepestRatio(channel));
+        var skeleton = new MapSkeleton(axis, channel, exit, data.River.MinChannelGradient / SteepestRatio(channel));
+        var profile = new ValleyProfile(skeleton, data);
+        skeleton.Start = StartPoint.Find(axis, profile, data);
+        skeleton.Bench = new StartBench(skeleton.Start.Centre, data.Start.StartFlatRadiusM);
+        skeleton.Pond = StartPond.Build(axis, data, profile.OuterIsPositive);
+        skeleton.Meanders = AbandonedMeanders.Place(profile, axis, data, rolls.Meanders);
+        skeleton.Wadis = DryStreams.Place(skeleton, profile, data, rolls.Wadis);
+        return skeleton;
     }
 
     /// <summary>Height of the valley at a distance along its axis; it falls towards the exit.</summary>
@@ -100,7 +133,9 @@ internal sealed class SkeletonStep(MapGenRollPurposes purposes, double bankFlatW
         var random = new KeyedRandom(draft.Seed);
         var axis = ValleyAxis.Build(data, new Rolls(random, purposes.ForAxis));
         cancellation.ThrowIfCancellationRequested();
-        var channel = RiverChannel.Build(axis, data, bankFlatWidthM, new Rolls(random, purposes.ForChannel));
-        draft.Skeleton = MapSkeleton.Build(axis, channel, data);
+        var channel = RiverChannel.Build(
+            axis, StartPond.ChannelData(data), bankFlatWidthM, new Rolls(random, purposes.ForChannel));
+        var landforms = new LandformRolls(new Rolls(random, purposes.ForMeanders), new Rolls(random, purposes.ForWadis));
+        draft.Skeleton = MapSkeleton.Build(axis, channel, data, landforms);
     }
 }

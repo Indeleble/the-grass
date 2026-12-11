@@ -1,18 +1,38 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.MapGeneration;
 
+internal enum CorrectionKind : byte
+{
+    HeightClip,
+}
+
+/// <summary>A row of the correction log (ADR-0009 D8). The delta is in units of height.</summary>
+internal readonly record struct Correction(int Cell, int Delta, CorrectionKind Kind);
+
 /// <summary>The cells of one chunk, row by row. Heights in units of 0.1 mm (ADR-0008 D2).</summary>
-internal sealed record ReliefCells(int[] Heights, ValleyForm[] Forms, byte[] Levels);
+internal sealed record ReliefCells(int[] Heights, ValleyForm[] Forms, byte[] Levels)
+{
+    /// <summary>What was changed in the chunk, by index of the cell on the map.</summary>
+    public IReadOnlyList<Correction> Corrections { get; init; } = [];
+}
 
 /// <summary>The relief of the whole map, a square of <see cref="SideCells"/> cells, row by row.</summary>
-internal sealed record MapRelief(int SideCells, int[] Heights, ValleyForm[] Forms, byte[] Levels);
+internal sealed record MapRelief(int SideCells, int[] Heights, ValleyForm[] Forms, byte[] Levels)
+{
+    /// <summary>The correction log, ordered by cell.</summary>
+    public IReadOnlyList<Correction> Corrections { get; init; } = [];
+}
 
 /// <summary>The relief of a chunk as a pure function of the skeleton and the data (ADR-0009 D1, D6).</summary>
-internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
+/// <param name="noise">The relief noise; without it, the ground is the bare shape of the valley.</param>
+internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, IReliefNoise? noise = null)
 {
     // The chunk of the terrain grid (ADR-0008 D5): technical, not a design value.
     public const int ChunkSideCells = 16;
@@ -27,11 +47,16 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
 
     private const double ChunkSideM = ChunkSideCells * CellSideM;
 
+    private readonly NoiseMask? _mask = noise is null ? null : new NoiseMask(skeleton, data, noise);
+    private readonly int _maxHeight = Units(data.River.MaxHeightM);
     private readonly ValleyProfile _profile = new(skeleton, data);
-    private readonly double _halfChannel = Math.Max(data.River.ChannelWidthM / 2, LeastHalfChannelCells * CellSideM);
+    private readonly double _halfChannel = HalfChannelOf(data);
     private readonly int _chunksPerSide = (int)(data.River.MapSizeM / ChunkSideM);
     private readonly ValleyProjection _axis = new(skeleton.Axis.Line);
     private readonly ValleyProjection _channel = new(skeleton.Channel.Line);
+
+    public static double HalfChannelOf(MapGenerationData data) =>
+        Math.Max(data.River.ChannelWidthM / 2, LeastHalfChannelCells * CellSideM);
 
     public static int SideCellsOf(MapGenerationData data) => (int)(data.River.MapSizeM / CellSideM);
 
@@ -60,6 +85,7 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
 
         const int count = ChunkSideCells * ChunkSideCells;
         var cells = new ReliefCells(new int[count], new ValleyForm[count], new byte[count]);
+        var corrections = new List<Correction>();
         for (var i = 0; i < count; i++)
         {
             var at = new MapPoint(
@@ -67,21 +93,52 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
             var onAxis = axis.Of(at);
             var inChannel = channel.Least <= _halfChannel && channel.Of(at).Distance <= _halfChannel;
 
-            // The channel is carved last, over the band it crosses; its bed is the height of the valley.
+            // The channel goes over whatever it crosses, then the pond, the meanders and the wadis over the
+            // bands, in the priority of rule 6; the bed of the channel is the height of the valley.
+            var ground = skeleton.ElevationAt(onAxis.Abscissa);
             var sample = inChannel
-                ? new ProfileSample(skeleton.ElevationAt(onAxis.Abscissa), ValleyForm.Channel, 0)
-                : _profile.At(onAxis);
+                ? new ProfileSample(ground, ValleyForm.Channel, 0)
+                : Carve(_profile.At(onAxis), at, ground);
 
-            cells.Heights[i] = (int)DetMath.ToInt64Checked(Math.Floor((sample.Height * UnitsPerMetre) + 0.5));
+            cells.Heights[i] = RoughHeight(sample, at, CellOf(chunk, i, SideCellsOf(data)), corrections);
             cells.Forms[i] = sample.Form;
             cells.Levels[i] = (byte)sample.Level;
         }
 
-        return cells;
+        return cells with { Corrections = corrections };
+    }
+
+    // The height with its noise, clipped to the maximum where the noise passes it: pieces are under it by V4.
+    private int RoughHeight(in ProfileSample sample, MapPoint at, int cell, List<Correction> corrections)
+    {
+        if (_mask is null)
+        {
+            return Units(sample.Height);
+        }
+
+        var side = SideCellsOf(data);
+        var offset = _mask.OffsetAt(sample, at, cell % side, cell / side);
+        var height = Units(sample.Height + offset);
+        if (offset == 0 || height <= _maxHeight)
+        {
+            return height;
+        }
+
+        corrections.Add(new Correction(cell, _maxHeight - height, CorrectionKind.HeightClip));
+        return _maxHeight;
+    }
+
+    private static int Units(double metres) =>
+        (int)DetMath.ToInt64Checked(Math.Floor((metres * UnitsPerMetre) + 0.5));
+
+    private ProfileSample Carve(in ProfileSample surface, MapPoint at, double ground)
+    {
+        var cut = skeleton.Meanders.Carve(skeleton.Wadis.Carve(surface, at, ground), at, ground);
+        return skeleton.Pond.Carve(cut, at, ground, _halfChannel);
     }
 }
 
-internal sealed class ReliefStep : IMapGenerationStep
+internal sealed class ReliefStep(Func<MapDraft, IReliefNoise> noiseOf, int threads) : IMapGenerationStep
 {
     public MapGenerationPhase Phase => MapGenerationPhase.Relief;
 
@@ -90,9 +147,13 @@ internal sealed class ReliefStep : IMapGenerationStep
         var data = draft.Request.Data;
         var side = ChunkRelief.SideCellsOf(data);
         var map = new MapRelief(side, new int[side * side], new ValleyForm[side * side], new byte[side * side]);
-        var relief = new ChunkRelief(draft.Skeleton!, data);
+        var relief = new ChunkRelief(draft.Skeleton!, data, noiseOf(draft));
         var chunks = side / ChunkRelief.ChunkSideCells * (side / ChunkRelief.ChunkSideCells);
-        for (var chunk = 0; chunk < chunks; chunk++)
+
+        // Each chunk writes only its own cells, so their order and the threads do not change the result.
+        var corrections = new IReadOnlyList<Correction>[chunks];
+        var options = new ParallelOptions { MaxDegreeOfParallelism = threads, CancellationToken = cancellation };
+        Parallel.For(0, chunks, options, chunk =>
         {
             var cells = relief.Compute(chunk);
             for (var i = 0; i < cells.Heights.Length; i++)
@@ -103,9 +164,9 @@ internal sealed class ReliefStep : IMapGenerationStep
                 map.Levels[cell] = cells.Levels[i];
             }
 
-            cancellation.ThrowIfCancellationRequested();
-        }
+            corrections[chunk] = cells.Corrections;
+        });
 
-        draft.Relief = map;
+        draft.Relief = map with { Corrections = [.. corrections.SelectMany(c => c).OrderBy(c => c.Cell)] };
     }
 }

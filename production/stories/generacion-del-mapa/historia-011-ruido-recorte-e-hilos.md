@@ -1,11 +1,11 @@
 # Historia 011: Ruido enmascarado, recorte e independencia de hilos
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-011-ruido-recorte-e-hilos
+> **Rama**: sesion/r2-generacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -24,9 +24,9 @@
 - Límite: parte de los 5 s.
 
 ## Criterios de aceptación
-- [ ] CA-05g (antes del remate): con dos ruidos distintos, terrazas y escarpes salen iguales.
-- [ ] CA-13e: nada libre supera `altura_max_m`, las piezas no cambian y el recorte queda anotado.
-- [ ] Mismas alturas con orden por filas, inverso y barajado, y con 1, 8 y N hilos.
+- [x] CA-05g (antes del remate): con dos ruidos distintos, terrazas y escarpes salen iguales. (`ReliefNoiseTests.TerracesAndScarps_AreTheSameWithTwoNoises`)
+- [x] CA-13e: nada libre supera `altura_max_m`, las piezas no cambian y el recorte queda anotado. (`FreeGroundOverTheMaximum_IsClippedAndLogged`, `ExactForms_AreNotTouchedByTheNoise`)
+- [x] Mismas alturas con orden por filas, inverso y barajado, y con 1, 8 y N hilos. (`Chunks_AreTheSameInAnyOrder`, `ReliefStep_GivesTheSameWithAnyNumberOfThreads`)
 
 ## Notas de implementación
 - El gancho entra por el constructor (`IReliefNoise`).
@@ -35,20 +35,37 @@
 - La parte «después del remate» de CA-05g (012).
 
 ## Archivos
-- src/Simulation/MapGeneration/IReliefNoise.cs
-- src/Simulation/MapGeneration/GradientNoise.cs
+- src/Simulation/MapGeneration/GradientNoise.cs (con `IReliefNoise`, para no pasar de 6)
 - src/Simulation/MapGeneration/NoiseMask.cs
 - src/Simulation/MapGeneration/ChunkRelief.cs
 - src/Simulation/MapGeneration/MapGenerator.cs
+- src/Simulation/MapGeneration/ValleyProfile.cs (distancia a las bandas exactas)
+- src/Simulation/MapGeneration/MapSkeleton.cs (propósito de azar `mapgen.noise`; 6 de 6)
 - tests/Simulation.Tests/MapGeneration/ReliefNoiseTests.cs
+- tests/Simulation.Tests/MapGeneration/ValleyProfileTests.cs (constructor de `ReliefStep`)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ReliefNoiseTests"` — 5 de 7 fallan (`System.NotImplementedException` en `GradientNoise..ctor`; `Assert.NotEmpty` sin recortes anotados; `Assert.True` sin ruido en el terreno libre). Pasan los 2 que son invariantes sin ruido (piezas sin cambios; mismo resultado por hilos).
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Presentation 641/641; Simulation 5719/5719 (las pruebas de rendimiento, omitidas por defecto). `dotnet format --verify-no-changes` sin cambios. Soak aplazado (sin SimCli).
+
+**Tiempo del relieve en Release** (esqueleto + relieve con ruido, 4 km; portátil de desarrollo, test temporal no versionado, 2026-12-11): todos los hilos 0,55 s la primera vez y 0,20–0,23 s después; 8 hilos 0,38 s; 1 hilo 1,61 s. Presupuesto de generación y remate: 5 s (ADR-0009 D13). Los 14 s vistos antes eran en Debug.
+
+## Decisiones propias
+1. `[PREGUNTA: aplicada la recomendada]` Amplitudes, escala y octavas del ruido (las de SP-1b: llanura 0,25 m, ladera 3 m, meseta 15 m, detalle 0,08 m; 512 m, 5 octavas, 8 m) quedan como constantes en `GradientNoise` y `NoiseMask`. ADR-0009 D14 las quiere en `data/`; `data/` y `src/Content` están fuera del reclamo de esta sesión.
+2. `[PREGUNTA: aplicada la recomendada]` La máscara vale 0 también en el lecho seco, los meandros y las ramblas (además de piezas, terrazas y escarpes), para que conserven su forma exacta (CA-04c, CA-07c).
+3. `[PREGUNTA: aplicada la recomendada]` La amplitud crece de 3 m al pie de la ladera a 15 m en la meseta; el detalle fino solo va en laderas y mesetas.
+4. `IReliefNoise.Sample` devuelve dos componentes (grueso y fino) en vez del `double` del borrador de interfaz del ADR-0009.
+5. El relieve corre en paralelo con `Environment.ProcessorCount` hilos; el registro de correcciones se ordena por celda.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: GradientNoise, NoiseMask, ChunkRelief, MapGenerator, ValleyProfile, MapSkeleton
+1. Constantes de forma del ruido en el código (decisión 1) — Consecuencia: no se ajustan desde `data/` ni por mods, y no entran en el hash del conjunto de datos — Propuesta: deuda (disparador: historia 012 o la primera que toque `data/world/map_generation`).
+2. En la franja de rampa junto a una rambla en ladera, el ruido puede dejar el terreno más bajo que el borde de la rambla — Consecuencia: depresiones junto a ramblas hasta el remate — Propuesta: comprobar en la 012 (drenaje).
+3. `ChunkRelief.Compute` pasa de 30 líneas — Consecuencia: ninguna — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: historia 010

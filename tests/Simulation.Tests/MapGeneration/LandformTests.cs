@@ -1,0 +1,254 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Simulation.MapGeneration;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.MapGeneration;
+
+/// <summary>Side wadis and abandoned meanders (generacion-del-mapa 010; rule 4 and F2).</summary>
+public sealed class LandformTests
+{
+    private const double CellM = 2;
+    private const double UnitsPerMetre = 10_000;
+    private const int WalkedSeeds = 20;
+
+    private static readonly MapGenerationData Data = MapTestData.Base;
+
+    private static readonly Lazy<IReadOnlyList<Valley>> Valleys =
+        new(() => [.. MapTestData.Seeds.Take(WalkedSeeds).Select(s => new Valley(s, Data))]);
+
+    private static double HalfWadi => Data.Landforms.MaxWadiWidthM / 2;
+
+    // CA-12h: as many wadis as the data asks for.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(6)]
+    [InlineData(12)]
+    public void Wadis_AreAsManyAsTheData(int wanted)
+    {
+        var data = Data with { Landforms = Data.Landforms with { SideWadis = wanted } };
+
+        Assert.All(MapTestData.Seeds, seed =>
+            Assert.Equal(wanted, MapTestData.Draft(seed, data).Skeleton!.Wadis.Streams.Count));
+    }
+
+    // CA-12h: none comes near the start flat and its blend.
+    [Fact]
+    public void Wadis_KeepAwayFromTheStartFlat()
+    {
+        var keep = Data.Start.StartFlatRadiusM + Data.Start.FinishingBlendWidthM
+            + Data.Landforms.MinWadiToStartFlatDistanceM;
+
+        Assert.All(MapTestData.Seeds, seed =>
+        {
+            var skeleton = MapTestData.Draft(seed).Skeleton!;
+            Assert.All(skeleton.Wadis.Streams, wadi => Assert.All(
+                Vertices(wadi.Line),
+                at => Assert.True(at.DistanceTo(skeleton.Start.Centre) - HalfWadi >= keep, seed)));
+        });
+    }
+
+    // CA-04c: every pair of the axis falls the minimum gradient, down to the channel across the dry bed.
+    [Fact]
+    public void Wadis_FallWithoutStoppingDownToTheBed()
+    {
+        Assert.All(Valleys.Value, valley => Assert.All(valley.Skeleton.Wadis.Streams, wadi =>
+        {
+            var line = wadi.Line;
+            var heights = Vertices(line).Select((at, i) => valley.Bed(wadi, i)).ToList();
+            for (var i = 0; i + 1 < line.Count; i++)
+            {
+                var run = line[i].DistanceTo(line[i + 1]);
+                Assert.True(
+                    heights[i] - heights[i + 1] >= Units(Data.Landforms.MinWadiGradient * run) - 1,
+                    $"{valley.Seed}: vertex {i} falls {heights[i] - heights[i + 1]}");
+            }
+
+            var forms = Vertices(line).Select(at => valley.At(at).Form).ToList();
+            Assert.Equal(ValleyForm.Channel, forms[^1]);
+            Assert.All(forms, form => Assert.True(
+                form is ValleyForm.Wadi or ValleyForm.Channel, $"{valley.Seed}: {form} on the axis"));
+            Assert.Contains(
+                Vertices(line),
+                at => valley.At(new MapPoint(at.X + (2 * CellM), at.Z)).Form == ValleyForm.DryBed
+                    || valley.At(new MapPoint(at.X, at.Z + (2 * CellM))).Form == ValleyForm.DryBed);
+        }));
+    }
+
+    // CA-04c: the terrain follows the bed of the axis.
+    [Fact]
+    public void WadiCells_OnTheAxis_AreAtItsBed()
+    {
+        var half = CellM / Math.Sqrt(2);
+        var tolerance = Units(Data.Landforms.WadiDepthM * half / HalfWadi);
+
+        Assert.All(Valleys.Value, valley => Assert.All(valley.Skeleton.Wadis.Streams, wadi => Assert.All(
+            Enumerable.Range(0, wadi.Line.Count - 1).Where(i => valley.At(wadi.Line[i]).Form == ValleyForm.Wadi),
+            i => Assert.InRange(valley.At(wadi.Line[i]).Height - valley.Bed(wadi, i), -tolerance, tolerance))));
+    }
+
+    // CA-07e: where the ground falls faster than the wadi must, the bed lies the depth under its sides.
+    [Fact]
+    public void Wadi_OnATerrace_IsItsDepthUnderTheSides()
+    {
+        var measured = 0;
+        Assert.All(Valleys.Value, valley => Assert.All(valley.Skeleton.Wadis.Streams, wadi =>
+        {
+            for (var i = 3; i + 3 < wadi.Line.Count; i++)
+            {
+                // Away from the edges of the terrace, where the cells of a scarp and of a terrace meet.
+                if (new[] { i - 2, i, i + 2 }.SelectMany(v => Sides(valley, wadi.Line, v))
+                    .Any(cell => cell.Form != ValleyForm.Terrace))
+                {
+                    continue;
+                }
+
+                var sides = Sides(valley, wadi.Line, i).ToList();
+                var depth = ((sides[0].Height + sides[1].Height) / 2) - valley.Bed(wadi, i);
+                Assert.InRange(
+                    depth, Units(Data.Landforms.WadiDepthM - 0.03), Units(Data.Landforms.WadiDepthM + 0.03));
+                measured++;
+            }
+        }));
+
+        Assert.True(measured > 100, $"only {measured} sections");
+    }
+
+    // CA-07c: exactly the meanders of the data, besides the pond.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(5)]
+    public void Meanders_AreAsManyAsTheData_ClosedAndAwayFromTheChannel(int wanted)
+    {
+        var data = Data with { Landforms = Data.Landforms with { AbandonedMeanders = wanted } };
+
+        Assert.All(MapTestData.Seeds.Take(WalkedSeeds), seed =>
+        {
+            var valley = new Valley(seed, data);
+            var arcs = valley.Skeleton.Meanders.Arcs;
+            Assert.Equal(wanted, arcs.Count);
+            Assert.All(arcs, arc =>
+            {
+                foreach (var (at, cell) in valley.Around(arc.Centre, data.Landforms.MeanderRadiusM + 10)
+                    .Where(c => c.Cell.Form == ValleyForm.AbandonedMeander))
+                {
+                    foreach (var beside in Beside(at).Select(valley.At))
+                    {
+                        Assert.NotEqual(ValleyForm.Channel, beside.Form);
+
+                        // The way out, if any, is over the bank of the channel.
+                        if (beside.Form != ValleyForm.AbandonedMeander)
+                        {
+                            Assert.True(
+                                beside.Height - valley.Ground(at) >= Units(data.River.ChannelDepthM), seed);
+                        }
+                    }
+                }
+            });
+        });
+    }
+
+    // CA-07d: the arc and its width, within the tolerance of the grid.
+    [Fact]
+    public void Meander_IsAnArcOfItsRadiusAndWidth()
+    {
+        var (radius, half) = (Data.Landforms.MeanderRadiusM, Data.Landforms.MeanderWidthM / 2);
+        var slack = CellM / Math.Sqrt(2);
+        var floor = Units(Data.Valley.FloodplainHeightAboveChannelM - Data.Landforms.MeanderDepthM);
+
+        Assert.All(Valleys.Value, valley => Assert.All(valley.Skeleton.Meanders.Arcs, arc =>
+        {
+            Assert.All(Vertices(arc.Line), at =>
+            {
+                Assert.InRange(at.DistanceTo(arc.Centre), radius - slack, radius + slack);
+                Assert.Equal(ValleyForm.AbandonedMeander, valley.At(at).Form);
+            });
+            Assert.All(
+                valley.Around(arc.Centre, radius + 10).Where(c => c.Cell.Form == ValleyForm.AbandonedMeander),
+                c =>
+                {
+                    Assert.InRange(c.At.DistanceTo(arc.Centre), radius - half - slack, radius + half + slack);
+                    Assert.InRange(c.Cell.Height - valley.Ground(c.At) - floor, -1, 1);
+                });
+        }));
+    }
+
+    // The two cells at the surface, square to the wadi at a vertex.
+    private static IEnumerable<Cell> Sides(Valley valley, Polyline line, int vertex)
+    {
+        var (a, b, at) = (line[vertex - 1], line[vertex + 1], line[vertex]);
+        var (x, z) = ((b.X - a.X) / a.DistanceTo(b), (b.Z - a.Z) / a.DistanceTo(b));
+        var aside = HalfWadi + CellM;
+        yield return valley.At(new MapPoint(at.X - (z * aside), at.Z + (x * aside)));
+        yield return valley.At(new MapPoint(at.X + (z * aside), at.Z - (x * aside)));
+    }
+
+    private static IEnumerable<MapPoint> Vertices(Polyline line) => Enumerable.Range(0, line.Count).Select(i => line[i]);
+
+    private static IEnumerable<MapPoint> Beside(MapPoint at) =>
+    [
+        new(at.X - CellM, at.Z), new(at.X + CellM, at.Z), new(at.X, at.Z - CellM), new(at.X, at.Z + CellM),
+    ];
+
+    private static int Units(double metres) => (int)Math.Floor((metres * UnitsPerMetre) + 0.5);
+
+    private sealed record Cell(int Height, ValleyForm Form);
+
+    private sealed class Valley
+    {
+        private readonly MapGenerationData _data;
+        private readonly ChunkRelief _relief;
+        private readonly ValleyProjection.Window _axis;
+        private readonly Dictionary<int, ReliefCells> _chunks = [];
+
+        public Valley(string seed, MapGenerationData data)
+        {
+            Seed = seed;
+            _data = data;
+            Skeleton = MapTestData.Draft(seed, data).Skeleton!;
+            _relief = new ChunkRelief(Skeleton, data);
+            var middle = data.River.MapSizeM / 2.0;
+            _axis = new ValleyProjection(Skeleton.Axis.Line).Over(new MapPoint(middle, middle), 2 * middle);
+        }
+
+        public string Seed { get; }
+
+        public MapSkeleton Skeleton { get; }
+
+        public int Ground(MapPoint at) => Units(Skeleton.ElevationAt(_axis.Of(Centre(at)).Abscissa));
+
+        public int Bed(DryStream wadi, int vertex) =>
+            Units(Skeleton.ElevationAt(_axis.Of(wadi.Line[vertex]).Abscissa) + wadi.Beds[vertex]);
+
+        public Cell At(MapPoint point)
+        {
+            var side = ChunkRelief.SideCellsOf(_data);
+            var (column, row) = ((int)(point.X / CellM), (int)(point.Z / CellM));
+            var chunk = ChunkRelief.ChunkOf(column, row, side);
+            if (!_chunks.TryGetValue(chunk, out var cells))
+            {
+                _chunks[chunk] = cells = _relief.Compute(chunk);
+            }
+
+            var index = ChunkRelief.IndexInChunk(column, row);
+            return new Cell(cells.Heights[index], cells.Forms[index]);
+        }
+
+        public IEnumerable<(MapPoint At, Cell Cell)> Around(MapPoint centre, double reach)
+        {
+            for (var z = Centre(centre).Z - reach; z <= centre.Z + reach; z += CellM)
+            {
+                for (var x = Centre(centre).X - reach; x <= centre.X + reach; x += CellM)
+                {
+                    var at = Centre(new MapPoint(x, z));
+                    yield return (at, At(at));
+                }
+            }
+        }
+
+        private static MapPoint Centre(MapPoint point) =>
+            new((Math.Floor(point.X / CellM) + 0.5) * CellM, (Math.Floor(point.Z / CellM) + 0.5) * CellM);
+    }
+}

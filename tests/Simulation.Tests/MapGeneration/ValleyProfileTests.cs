@@ -33,7 +33,7 @@ public sealed class ValleyProfileTests
     {
         Assert.All(Sections.Value, section =>
         {
-            var ranks = section.Cells.Select(Rank).ToList();
+            var ranks = section.Cells.Where(cell => !IsFeature(cell.Form)).Select(Rank).ToList();
 
             Assert.True(ranks.SequenceEqual(ranks.Order()), $"{section.Name}: {string.Join(' ', ranks.Distinct())}");
         });
@@ -139,7 +139,7 @@ public sealed class ValleyProfileTests
     {
         var draft = Whole("valle-1");
         var relief = draft.Relief!;
-        var alone = new ChunkRelief(draft.Skeleton!, Data);
+        var alone = new ChunkRelief(draft.Skeleton!, Data, new Silence());
         var side = relief.SideCells / ChunkRelief.ChunkSideCells;
 
         foreach (var chunk in new[] { 0, side - 1, side * side / 2, (side * side / 2) + 17, (side * side) - 1 }
@@ -167,7 +167,7 @@ public sealed class ValleyProfileTests
         var generator = new MapGenerator(
         [
             new SkeletonStep(purposes, MapTestData.BankFlatWidthM),
-            new ReliefStep(),
+            new ReliefStep(_ => new Silence(), 1),
             new Probe(seen => draft = seen),
         ]);
         generator.Generate(new MapGenerationRequest(seed, Data.River.MapSizeM, Data), null, CancellationToken.None);
@@ -308,6 +308,10 @@ public sealed class ValleyProfileTests
         Assert.InRange(cell.Height, Units(expected) - Tolerance, Units(expected) + Tolerance);
     }
 
+    // The cells CA-05a leaves out of the order.
+    private static bool IsFeature(ValleyForm form) => form is ValleyForm.PondConnection or ValleyForm.Pond
+        or ValleyForm.AbandonedMeander or ValleyForm.Wadi or ValleyForm.Outcrop;
+
     // The channel winds about the axis, so a perpendicular may cross dry bed before it: same rank.
     private static int Rank(Cell cell) => cell.Form switch
     {
@@ -333,6 +337,12 @@ public sealed class ValleyProfileTests
         bool AtApex,
         bool Outer,
         bool FullFloodplain);
+
+    // No noise: these tests measure the bare shape of the valley.
+    private sealed class Silence : IReliefNoise
+    {
+        public NoiseSample Sample(int cellX, int cellY) => default;
+    }
 
     private sealed class Probe(Action<MapDraft> see) : IMapGenerationStep
     {
