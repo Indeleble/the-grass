@@ -18,6 +18,7 @@ public class TerrainHeightSamplerTests
 
     private static readonly LayerId Relief = new(1);
     private static readonly GridShape Shape = new(MapSide, MapSide, ChunkSide);
+    private static readonly TerrainHeightLayout Layout = new(MapSide, MapSide, ChunkSide, CellSide);
 
     private readonly FakeGrid<int> _grid = new(Relief, Shape.ChunkCount);
     private readonly MirrorLayer<int> _mirrorLayer = new(Relief, Shape.ChunkCount);
@@ -30,7 +31,7 @@ public class TerrainHeightSamplerTests
     {
         _registry = Registry(_grid.Publish);
         _mirror = new ViewMirror(_mirrorLayer);
-        _sampler = new TerrainHeightSampler(_mirrorLayer, Shape, CellSide);
+        _sampler = new TerrainHeightSampler(_mirrorLayer, Layout);
     }
 
     [Fact]
@@ -129,7 +130,14 @@ public class TerrainHeightSamplerTests
     {
         var other = new MirrorLayer<int>(Relief, Shape.ChunkCount + 1);
 
-        Assert.Throws<ArgumentException>(() => new TerrainHeightSampler(other, Shape, CellSide));
+        Assert.Throws<ArgumentException>(() => new TerrainHeightSampler(other, Layout));
+    }
+
+    [Fact]
+    public void Constructor_AMapThatIsNotWholeChunks_Throws()
+    {
+        Assert.Throws<ArgumentException>(
+            () => new TerrainHeightSampler(_mirrorLayer, Layout with { WidthCells = MapSide + 1 }));
     }
 
     private static WorldPoint CentreOf(int x, int z) => new((x + 0.5f) * CellSide, (z + 0.5f) * CellSide);
