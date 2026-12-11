@@ -1,13 +1,13 @@
 # Historia 013: Ejecutor en hilo propio
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-013-ejecutor-en-hilo-propio
+> **Rama**: sesion/r1-bucle
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 9 y 11
@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Loop/`, escrito antes que la implementación y en verde, sin dependencias de tiempo real; /soak-test.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-11): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ThreadedRunnerTests"` — 13 con error, 0 superados, todos `System.NotImplementedException : The method or operation is not implemented.`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
