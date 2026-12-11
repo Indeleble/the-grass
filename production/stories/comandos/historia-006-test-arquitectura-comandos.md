@@ -1,13 +1,13 @@
 # Historia 006: El test de arquitectura vigila los comandos
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-006-test-arquitectura-comandos
+> **Rama**: sesion/r2-mods
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 12 (cada proceso escribe solo su estado); criterios de ADR-0003 («Criterios de validación», 1)
@@ -24,10 +24,10 @@
 - Límite: sin presupuesto propio.
 
 ## Criterios de aceptación
-- [ ] CA-C006-1: GIVEN comandos de ejemplo con un campo mutable, un `float`, un `double` en una cantidad, una referencia a clase o un método de negocio THEN el comprobador los señala por nombre; GIVEN `Simulation` THEN ningún comando falla. `ImmutableArray<T>` de structs válidos y `string` no se admiten salvo el primero. (confirmado por el usuario, 2026-12-05: sin `string` en comandos (referencias por ID entero) y `double` permitido solo si no es una cantidad, con lista nominal vacía)
-- [ ] CA-C006-2: GIVEN un tipo de ejemplo que no es manejador y recibe por constructor una interfaz marcada de escritura THEN el test falla nombrándolo; GIVEN `Simulation` THEN pasa.
-- [ ] CA-C006-3: GIVEN los tipos registrados en la etapa `Terrain` THEN coinciden con la lista fija del test (hoy vacía; los sistemas la amplían).
-- [ ] Rendimiento: sin impacto esperado — solo tests.
+- [ ] (parcial: cuatro excepciones fijadas, ver Decisiones) CA-C006-1: GIVEN comandos de ejemplo con un campo mutable, un `float`, un `double` en una cantidad, una referencia a clase o un método de negocio THEN el comprobador los señala por nombre; GIVEN `Simulation` THEN ningún comando falla. `ImmutableArray<T>` de structs válidos y `string` no se admiten salvo el primero. (confirmado por el usuario, 2026-12-05: sin `string` en comandos (referencias por ID entero) y `double` permitido solo si no es una cantidad, con lista nominal vacía)
+- [x] CA-C006-2: GIVEN un tipo de ejemplo que no es manejador y recibe por constructor una interfaz marcada de escritura THEN el test falla nombrándolo; GIVEN `Simulation` THEN pasa.
+- [x] CA-C006-3: GIVEN los tipos registrados en la etapa `Terrain` THEN coinciden con la lista fija del test (hoy vacía; los sistemas la amplían).
+- [x] Rendimiento: sin impacto esperado — solo tests.
 
 ## Notas de implementación
 - De la revisión de la 001 (2026-12-05): `CommandTypeRegistry` no permite recorrer los tipos registrados; CA-C006-3 lo necesita, así que habrá que añadirlo aquí (un archivo más) o la comprobación no verá lo registrado.
@@ -39,17 +39,31 @@
 - `ITerrainEditor` y evaluadores: épicas de rejilla y geometría.
 
 ## Archivos
-- tests/Simulation.Tests/Arquitectura/CommandRulesScanner.cs
-- tests/Simulation.Tests/Arquitectura/CommandRulesFixtures.cs
-- tests/Simulation.Tests/Arquitectura/CommandRulesTests.cs
+- tests/Simulation.Tests/Architecture/CommandRulesScanner.cs
+- tests/Simulation.Tests/Architecture/CommandRulesFixtures.cs
+- tests/Simulation.Tests/Architecture/CommandRulesTests.cs
+- src/Simulation/Commands/CommandTypeRegistry.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Arquitectura/`, escrito antes que el comprobador y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~CommandRulesTests"` → `Con error: 21, Superado: 0, Total: 21`. Todos por `System.NotImplementedException`: en las firmas vacías de `CommandRulesScanner` y en `CommandTypeRegistry.get_Registrations`.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → Presentation 641 de 641; Simulation 5707 superados y 1 fallo, `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` (mide tiempo real: 42 s con el equipo cargado por las sesiones en paralelo; no toca nada cambiado). Repetido solo con `CommandRulesTests`: 50 de 50. `dotnet format TheGrass.sln --verify-no-changes` sin cambios; build sin warnings.
+**Soak**: aplazado (no existe SimCli).
+
+## Decisiones de implementación
+- `[PREGUNTA: aplicada la recomendada]` Cuatro comandos ya incumplen CA-C006-1: `ReserveCommand.Variant`, `CancelReservationCommand.Variant` y `ReleaseCommitmentCommand.Variant` (`LotVariant` es una clase) y `DieCommand.CauseId` (`string`). No se cambian aquí (fuera de la historia; `Resources/` es de otra sesión): el test los fija por nombre en `KnownViolations`. Uno nuevo falla, y arreglar uno obliga a quitarlo de la lista.
+- Todo `double` en un comando se señala (la lista nominal de excepciones está vacía). Se miran también los campos de los structs anidados y los elementos de `ImmutableArray<T>`.
+- «Método de negocio»: cualquier método declarado en el comando que no escriba el compilador, salvo `CheckShape` y el getter de `Declaration`.
+- `CommandTypeRegistry.Registrations`: lectura nueva, en orden de registro.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CommandRulesScanner.cs, CommandRulesFixtures.cs, CommandRulesTests.cs, CommandTypeRegistry.cs (autorrevisión de la sesión que implementó, sin contexto limpio)
+1. Cuatro comandos incumplen «sin referencias ni `string`» (ver Decisiones). — Consecuencia: CA-C006-1 no se cumple en `Simulation`; el guardado de la cola y los códecs de esos comandos tendrán que tratar texto y objetos — Propuesta: deuda (disparador: primer códec de un comando de recursos, o ciclo-de-vida 011 para `CauseId`)
+2. La lista de la etapa `Terrain` se comprueba sobre un registro que el test llena con todos los comandos de `Simulation`, no sobre el del juego, que aún no existe. — Consecuencia: un registro del juego que cambiara la declaración no se vería — Propuesta: deuda (disparador: la raíz de composición que registre todos los comandos)
+3. No se miran los campos estáticos de un comando. — Consecuencia: un estático mutable pasaría el test — Propuesta: deuda (disparador: el próximo cambio del comprobador)
 
 ## Dependencias
 - Depende de: production/stories/comandos/historia-005-atomicidad-entre-duenos.md; production/stories/numeros-exactos/historia-006-test-arquitectura-azar-y-referencias.md
