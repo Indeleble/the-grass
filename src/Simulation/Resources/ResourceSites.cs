@@ -60,6 +60,11 @@ public sealed class ResourceSites
     /// <summary>Whether its owner lets what it holds be reserved.</summary>
     public bool IsAvailable(SiteId site) => Find(site).IsAvailable;
 
+    public long ReservedAt(SiteId site, LotVariant variant) => throw new NotImplementedException();
+
+    public long CommittedAt(SiteId site, LotVariant variant, CommitGroupId group) =>
+        throw new NotImplementedException();
+
     internal SiteId Create(SiteKind kind)
     {
         var id = new SiteId(NextId);
