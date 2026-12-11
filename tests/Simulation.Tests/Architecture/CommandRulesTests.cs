@@ -15,7 +15,6 @@ public class CommandRulesTests
     private static readonly string[] KnownViolations =
     [
         "CancelReservationCommand.Variant: reference",
-        "DieCommand.CauseId: reference",
         // The four of entries and exits met this rule only when both branches were joined (2026-12-11).
         "EnterResourceCommand.Flow.TextId: reference",
         "EnterResourceCommand.Lot: reference",

@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation_Commands_BreakNoRule"`: Con error 1, `Actual: "DieCommand.CauseId: reference"` (la entrada ya no está en `KnownViolations`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
