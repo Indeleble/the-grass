@@ -11,7 +11,29 @@ public interface ITerrainReader
 
     CellOccupancy Occupancy(CellIndex cell);
 
+    /// <summary>The surface plus the rise of the obstacle on the cell, which is what water sees.</summary>
+    Elevation Effective(CellIndex cell);
+
+    /// <returns>False if the face has no channel.</returns>
+    bool TryGetChannel(FaceIndex face, out FaceChannelRow channel);
+
+    /// <summary>Whether one of the four faces of the cell has a channel, which closes its column to digging
+    /// and filling. Derived, never stored.</summary>
+    bool IsColumnLocked(CellIndex cell);
+
+    /// <summary>The channels of the faces owned by the cells of a chunk, by face.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
+    ChunkRows<FaceChannelRow> Channels(TerrainChunk chunk);
+
+    /// <summary>The rises of the cells of a chunk, by cell.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
+    ChunkRows<ObstacleRiseRow> ObstacleRises(TerrainChunk chunk);
+
     StrataColumnView Column(CellIndex cell);
+
+    /// <summary>The last step that changed a group of layers of the chunk; 0 if none has.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
+    long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group);
 
     /// <summary>The fills of the cells of a chunk, by cell and then from bottom to top.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>

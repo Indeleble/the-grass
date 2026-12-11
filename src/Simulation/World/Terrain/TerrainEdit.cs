@@ -10,21 +10,38 @@ public readonly record struct CellThickness(CellIndex Cell, int Units);
 /// <summary>The material an edit took out of the terrain or laid on it, always as a positive amount.</summary>
 public readonly record struct MaterialVolume(byte Substrate, bool HasSoil, Volume Volume);
 
-/// <summary>An excavation or a fill of a set of cells, applied as a whole (ADR-0008 D7).</summary>
+/// <summary>What an edit does to its cells.</summary>
+public enum TerrainEditKind : byte
+{
+    Excavation,
+    Fill,
+    ObstacleRise,
+    ChannelPlacement,
+    ChannelRemoval,
+}
+
+/// <summary>An excavation, a fill or a change of obstacle rises over a set of cells, or a change of channels
+/// over a set of faces, applied as a whole (ADR-0008 D4, D6 and D7).</summary>
 public readonly struct TerrainEdit
 {
-    private TerrainEdit(ReadOnlyMemory<CellThickness> cells, bool isFill, byte substrate, bool hasSoil)
+    private TerrainEdit(TerrainEditKind kind, ReadOnlyMemory<CellThickness> cells, byte substrate, bool hasSoil)
     {
+        Kind = kind;
         Cells = cells;
-        IsFill = isFill;
         Substrate = substrate;
         HasSoil = hasSoil;
     }
 
+    public TerrainEditKind Kind { get; }
+
     /// <summary>In any order; the editor walks them by index.</summary>
     public ReadOnlyMemory<CellThickness> Cells { get; }
 
-    public bool IsFill { get; }
+    /// <summary>Of a channel placement, in any order.</summary>
+    public ReadOnlyMemory<FaceChannelRow> Channels { get; private init; }
+
+    /// <summary>Of a channel removal, in any order.</summary>
+    public ReadOnlyMemory<FaceIndex> Faces { get; private init; }
 
     /// <summary>Of the material laid by a fill.</summary>
     public byte Substrate { get; }
@@ -32,15 +49,33 @@ public readonly struct TerrainEdit
     /// <summary>Of the material laid by a fill.</summary>
     public bool HasSoil { get; }
 
-    public static TerrainEdit Excavation(ReadOnlyMemory<CellThickness> cells) => new(cells, false, 0, false);
+    public static TerrainEdit Excavation(ReadOnlyMemory<CellThickness> cells) =>
+        new(TerrainEditKind.Excavation, cells, 0, false);
 
     public static TerrainEdit Fill(ReadOnlyMemory<CellThickness> cells, byte substrate, bool hasSoil) =>
-        new(cells, true, substrate, hasSoil);
+        new(TerrainEditKind.Fill, cells, substrate, hasSoil);
+
+    /// <param name="cells">For each cell, the rise it ends with, not what is added; 0 removes it.</param>
+    public static TerrainEdit ObstacleRise(ReadOnlyMemory<CellThickness> cells) =>
+        new(TerrainEditKind.ObstacleRise, cells, 0, false);
+
+    /// <param name="channels">For each face, the channel it ends with, whether it had one or not.</param>
+    public static TerrainEdit ChannelPlacement(ReadOnlyMemory<FaceChannelRow> channels) =>
+        new(TerrainEditKind.ChannelPlacement, default, 0, false) { Channels = channels };
+
+    public static TerrainEdit ChannelRemoval(ReadOnlyMemory<FaceIndex> faces) =>
+        new(TerrainEditKind.ChannelRemoval, default, 0, false) { Faces = faces };
 }
 
 /// <summary>Why the terrain refuses an edit.</summary>
 public static class TerrainEditReasons
 {
+    public static ReasonCode RiseNegative => new(7);
+
+    public static ReasonCode RepeatedFace => new(8);
+
+    public static ReasonCode InvalidChannel => new(9);
+
     public static ReasonCode OffMap => new(1);
 
     public static ReasonCode CellBlocked => new(2);
