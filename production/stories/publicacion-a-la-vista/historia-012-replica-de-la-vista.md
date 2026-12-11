@@ -1,13 +1,13 @@
 # Historia 012: Réplica por trozo, igual a la publicación completa
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/publicacion-a-la-vista-012-replica-de-la-vista
+> **Rama**: sesion/r3-vista
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md` (estado: aprobado), regla 13
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ViewMirrorTests"` → `Con error: 15, Superado: 0`: `System.NotImplementedException` en `PublicationConsumer.Consume` y `ViewMirror.ChunkVersion`; el de capas repetidas, `Assert.Throws() Failure: No exception was thrown`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
