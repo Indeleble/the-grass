@@ -37,7 +37,20 @@ public sealed class PublicationWriter
     /// copy. Throws <see cref="InvalidOperationException"/> if no cadence is declared.
     /// </summary>
     public void Publish<TSnapshot>(PublicationCadence cadence, ICadencedDatum<TSnapshot> datum)
-        where TSnapshot : SharedSnapshot => throw new NotImplementedException();
+        where TSnapshot : SharedSnapshot
+    {
+        switch (cadence)
+        {
+            case PublicationCadence.Daily:
+                Share(datum.DailySnapshot);
+                break;
+            case PublicationCadence.PerStep:
+                datum.CopyTo(this);
+                break;
+            default:
+                throw new InvalidOperationException($"No publication cadence is declared: {cadence}.");
+        }
+    }
 
     /// <summary>
     /// Copies a living settler with the path it walks in the step, in any order of settlers. Throws

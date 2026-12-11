@@ -16,7 +16,20 @@ public enum PublicationCadence
 /// <summary>The cadences as the data writes them. Owners parse them once, when they load.</summary>
 public static class PublicationCadences
 {
-    public static PublicationCadence Parse(string text) => throw new NotImplementedException();
+    /// <summary>
+    /// Throws <see cref="ArgumentNullException"/> without a text, and <see cref="FormatException"/> unless it is
+    /// exactly <c>daily</c> or <c>per_step</c>.
+    /// </summary>
+    public static PublicationCadence Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return text switch
+        {
+            "daily" => PublicationCadence.Daily,
+            "per_step" => PublicationCadence.PerStep,
+            _ => throw new FormatException($"'{text}' is not a publication cadence: use 'daily' or 'per_step'."),
+        };
+    }
 }
 
 /// <summary>A datum of an owner that can be published in either form.</summary>
