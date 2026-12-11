@@ -16,10 +16,16 @@ public sealed class PublisherRegistry : IStepPublisher
     private StepContext? _lastStep;
     private ViewInterest _publishedInterest = ViewInterest.None;
 
-    public PublisherRegistry()
+    public PublisherRegistry(SnapshotArrayPools? pools = null)
     {
         _writer = new PublicationWriter(_pool);
+        _ = pools;
     }
+
+    /// <summary>
+    /// The step a created or loaded game stands at before running any, so that it can be published between steps.
+    /// </summary>
+    public void StandAt(in StepContext lastStep) => throw new NotImplementedException();
 
     /// <summary>Where the main thread takes the publications from.</summary>
     public ISimulationView View => _pool;

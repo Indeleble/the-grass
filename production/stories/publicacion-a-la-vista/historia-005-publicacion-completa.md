@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FullSnapshotTests"` → `Con error: 7, Superado: 2, Total: 9`: `Assert.Single() Failure: The collection was empty`, `Expected: 1 Actual: 0`, `NotImplementedException` en `StandAt`. Los 2 que ya pasan comprueban que un paso no construye nada y que no cambia el cálculo.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
