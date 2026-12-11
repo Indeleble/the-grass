@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheGrass.Simulation.Settlers.Lifecycle;
 
 namespace TheGrass.Simulation.Publication;
 
@@ -17,6 +18,10 @@ public sealed class StepPublication
     // References to immutable objects are state too; the dirty chunks are united instead.
     private readonly Dictionary<Type, IPublicationColumn> _shared = [];
     private readonly ChunkDeltaSet _chunks = new();
+
+    // Settlers have their own columns: they are sorted and their paths are sliced.
+    private readonly PublicationColumn<ColonistFrame> _colonists = new();
+    private readonly PublicationColumn<PathVertex> _pathVertices = new();
 
     // Closed until a step opens it, so that nothing is written outside phase 7.
     private bool _sealed = true;
@@ -46,10 +51,10 @@ public sealed class StepPublication
         where T : unmanaged => Column<T>(_events);
 
     /// <summary>Living settlers at <see cref="Step"/>, in id order.</summary>
-    public ReadOnlySpan<ColonistFrame> Colonists => throw new NotImplementedException();
+    public ReadOnlySpan<ColonistFrame> Colonists => Readable(_colonists).Rows;
 
     /// <summary>The paths of the step, which every <see cref="ColonistFrame"/> takes its slice of.</summary>
-    public ReadOnlySpan<PathVertex> PathVertices => throw new NotImplementedException();
+    public ReadOnlySpan<PathVertex> PathVertices => Readable(_pathVertices).Rows;
 
     /// <summary>Immutable objects of one type referenced at <see cref="Step"/>, in the order they were shared.</summary>
     public ReadOnlySpan<TSnapshot> Shared<TSnapshot>()
@@ -74,6 +79,8 @@ public sealed class StepPublication
     {
         Clear(_state);
         Clear(_shared);
+        _colonists.Clear();
+        _pathVertices.Clear();
         _step = step;
         _sealed = false;
     }
@@ -83,6 +90,17 @@ public sealed class StepPublication
 
     internal void AddEvent<T>(in T row)
         where T : unmanaged => Append(_events, in row);
+
+    internal void AddColonist(SettlerId id, ReadOnlySpan<PathVertex> path, ColonistFrameFlags flags)
+    {
+        ThrowIfSealed();
+        Check(path);
+        _colonists.Add(new ColonistFrame(id, _pathVertices.Count, (byte)path.Length, flags));
+        foreach (var vertex in path)
+        {
+            _pathVertices.Add(in vertex);
+        }
+    }
 
     internal void Share<TSnapshot>(TSnapshot snapshot)
         where TSnapshot : SharedSnapshot
@@ -107,6 +125,7 @@ public sealed class StepPublication
     internal void Seal()
     {
         _chunks.SortHeaders();
+        _colonists.Writable.Sort(static (first, second) => first.Id.CompareTo(second.Id));
         _sealed = true;
     }
 
@@ -123,6 +142,27 @@ public sealed class StepPublication
 
         // The view is done with the immutable objects: a large one may take its array back now.
         Clear(_shared);
+    }
+
+    private static void Check(ReadOnlySpan<PathVertex> path)
+    {
+        if (path.Length is 0 or > PathVertex.MaxPerPath)
+        {
+            throw new ArgumentException(
+                $"A path has from 1 to {PathVertex.MaxPerPath} vertices, not {path.Length}.", nameof(path));
+        }
+
+        var instant = 0;
+        foreach (var vertex in path)
+        {
+            if (vertex.InstantMs < instant)
+            {
+                throw new ArgumentException(
+                    "The instants of a path start at zero or later and never go back.", nameof(path));
+            }
+
+            instant = vertex.InstantMs;
+        }
     }
 
     private static void Clear(Dictionary<Type, IPublicationColumn> columns)

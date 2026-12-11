@@ -38,8 +38,13 @@ public sealed class PublicationWriter
     /// instants that start at zero or later and never go back, and <see cref="InvalidOperationException"/> if the
     /// publication is sealed.
     /// </summary>
-    public void AddColonist(SettlerId id, ReadOnlySpan<PathVertex> path, ColonistFrameFlags flags = default) =>
-        throw new NotImplementedException();
+    public void AddColonist(SettlerId id, ReadOnlySpan<PathVertex> path, ColonistFrameFlags flags = default)
+    {
+        if (WholeLayers is null)
+        {
+            _pool.Writing.AddColonist(id, path, flags);
+        }
+    }
 
     /// <summary>
     /// Appends something that happened in this step. Unlike a row, which is state and is replaced by the next step,
