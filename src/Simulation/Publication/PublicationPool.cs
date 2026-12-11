@@ -28,8 +28,11 @@ internal sealed class PublicationPool : ISimulationView
     // True while the buffer being written holds steps the view cannot get yet.
     private bool _merging;
 
-    public PublicationPool()
+    private readonly GameStateChannel _gameState;
+
+    public PublicationPool(GameStateChannel gameState)
     {
+        _gameState = gameState;
         for (var i = 1; i < BufferCount; i++)
         {
             _free.Push(new StepPublication());
@@ -42,6 +45,8 @@ internal sealed class PublicationPool : ISimulationView
     public StepPublication Writing { get; private set; } = new();
 
     public ViewInterest Interest => Volatile.Read(ref _interest);
+
+    public GameStatePublication GameState => _gameState.Current;
 
     /// <summary>True if the buffer being written holds something the view has not been given.</summary>
     public bool HoldsUnsent => _merging;
