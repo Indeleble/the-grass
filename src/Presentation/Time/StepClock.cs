@@ -70,6 +70,12 @@ public sealed class StepClock
         _published.Clear();
         TakeResults();
 
+        // The speed limit may have changed since the last frame: that rescales any stretch (ADR-0002 D9).
+        if (IsRunning && StretchInProgress(now) is { HeldAt: null } running && running.Speed != _planner.EffectiveSpeed)
+        {
+            Settle(running, now);
+        }
+
         // A change that takes effect with a publication lets the next steps run in this same frame.
         TimeControlState before;
         do
@@ -95,28 +101,30 @@ public sealed class StepClock
     /// </summary>
     public double AdvancedWorldSeconds(TimeSpan now)
     {
-        var step = _nextStep;
-        var fraction = 0.0;
-        foreach (var stretch in _stretches)
-        {
-            if (stretch.End <= now && stretch.Result is null)
-            {
-                step = stretch.Step;
-                break;
-            }
-
-            if (stretch.Start <= now && now < stretch.End)
-            {
-                step = stretch.Step;
-                fraction = (double)(now - stretch.Start).Ticks / (stretch.End - stretch.Start).Ticks;
-                break;
-            }
-        }
-
+        var (step, fraction) = ProgressAt(now);
         return (step - 1 + fraction) * _planner.WorldStepSeconds;
     }
 
-    public StretchProgress ProgressAt(TimeSpan now) => throw new NotImplementedException();
+    /// <returns>The step the view is walking towards and the fraction of its stretch that is done.</returns>
+    public StretchProgress ProgressAt(TimeSpan now)
+    {
+        foreach (var stretch in _stretches)
+        {
+            if (stretch.HeldAt is null && stretch.End <= now)
+            {
+                if (stretch.Result is null)
+                {
+                    return new(stretch.Step, 0);
+                }
+
+                continue;
+            }
+
+            return new(stretch.Step, InterpolationFraction.At(stretch.HeldAt ?? now, stretch.Start, stretch.Duration));
+        }
+
+        return new(_nextStep, 0);
+    }
 
     /// <returns>The world seconds that F1 gives to a stretch of real time starting at a point of the world.</returns>
     public double DueWorldSeconds(double fromWorldSeconds, TimeSpan elapsed)
@@ -151,7 +159,7 @@ public sealed class StepClock
         while (allowed-- > 0 && _nextStart <= now)
         {
             var duration = Ticks(_planner.BeginStep(SecondOfDay(_nextStep)));
-            var stretch = new Stretch(_nextStep, _nextStart, duration);
+            var stretch = new Stretch(_nextStep, _nextStart, duration, _planner.EffectiveSpeed);
             _stretches.Add(stretch);
             _nextStart += duration;
             _runner.Authorize(_nextStep++);
@@ -201,7 +209,9 @@ public sealed class StepClock
 
     private void Publish(TimeSpan now)
     {
-        while (_stretches.Count > 0 && _stretches[0] is { Result: { } result } stretch && now >= stretch.End)
+        while (_stretches.Count > 0
+            && _stretches[0] is { Result: { } result, HeldAt: null } stretch
+            && now >= stretch.End)
         {
             var pauses = Pauses(stretch);
             _stretches.RemoveAt(0);
@@ -250,9 +260,14 @@ public sealed class StepClock
         }
 
         var wasRunning = IsRunning;
+        var inProgress = StretchInProgress(now);
         _planner.Request(input);
 
-        if (IsRunning && !wasRunning)
+        if (inProgress is { IsLong: true })
+        {
+            Settle(inProgress, now);
+        }
+        else if (IsRunning && !wasRunning)
         {
             _nextStart = now;
         }
@@ -275,6 +290,27 @@ public sealed class StepClock
         var requested = _planner.Requested;
         var resumes = requested.Run != TimeRunState.Running && requested.Apply(input).Run == TimeRunState.Running;
         return resumes && _guard?.Blocks(input, now) == true;
+    }
+
+    // The stretch that started and has not ended, or the one a pause froze.
+    private Stretch? StretchInProgress(TimeSpan now) =>
+        _stretches.Count > 0 && _stretches[^1] is var last && (last.HeldAt is not null || now < last.End)
+            ? last
+            : null;
+
+    // A long stretch does not wait for its end: what was asked acts on it now (ADR-0002 D9).
+    private void Settle(Stretch stretch, TimeSpan now)
+    {
+        _planner.ApplyWithinStep();
+        if (!IsRunning)
+        {
+            stretch.HeldAt ??= now;
+            return;
+        }
+
+        var duration = Ticks(_planner.DurationAt(SecondOfDay(stretch.Step)));
+        stretch.Rescale(now, duration, _planner.EffectiveSpeed);
+        _nextStart = stretch.End;
     }
 
     private bool IsLagging(TimeSpan now) => _stretches.Any(stretch => stretch.Result is null && stretch.End <= now);
@@ -302,14 +338,36 @@ public sealed class StepClock
 
     private static TimeSpan Ticks(Ratio seconds) => TimeSpan.FromTicks(seconds.FloorOf(TimeSpan.TicksPerSecond));
 
-    private sealed class Stretch(long step, TimeSpan start, TimeSpan duration)
+    private sealed class Stretch(long step, TimeSpan start, TimeSpan duration, Ratio speed)
     {
+        // Latency is only bounded from this speed up (partida/tiempo, rule 11: long stretches).
+        private static readonly Ratio ReferenceSpeed = new(1, 1);
+
         public long Step { get; } = step;
 
-        public TimeSpan Start { get; } = start;
+        public TimeSpan Start { get; private set; } = start;
 
-        public TimeSpan End { get; } = start + duration;
+        public TimeSpan Duration { get; private set; } = duration;
+
+        public TimeSpan End => Start + Duration;
+
+        public Ratio Speed { get; private set; } = speed;
+
+        /// <summary>Instant at which a pause froze the stretch.</summary>
+        public TimeSpan? HeldAt { get; set; }
+
+        public bool IsLong => HeldAt is not null || Speed < ReferenceSpeed;
 
         public StepResult? Result { get; set; }
+
+        /// <summary>Keeps the fraction done and gives what is left the new duration.</summary>
+        public void Rescale(TimeSpan now, TimeSpan duration, Ratio speed)
+        {
+            var done = InterpolationFraction.At(HeldAt ?? now, Start, Duration);
+            Start = now - (duration * done);
+            Duration = duration;
+            Speed = speed;
+            HeldAt = null;
+        }
     }
 }

@@ -7,5 +7,7 @@ public readonly record struct StretchProgress(long Step, double Fraction);
 
 public static class InterpolationFraction
 {
-    public static double At(TimeSpan now, TimeSpan start, TimeSpan duration) => throw new NotImplementedException();
+    /// <returns>(t − s_k) / d_k, held between 0 and 1 (ADR-0002 D9).</returns>
+    public static double At(TimeSpan now, TimeSpan start, TimeSpan duration) =>
+        Math.Clamp((double)(now - start).Ticks / duration.Ticks, 0, 1);
 }

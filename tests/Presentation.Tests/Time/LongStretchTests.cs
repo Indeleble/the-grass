@@ -119,15 +119,19 @@ public sealed class LongStretchTests
         rig.Frames(300);
         var braked = Progress(rig);
 
+        // A step at 1x by day lasts 600 / 13.28 / 60 s. The frame that brakes still counts at that pace.
+        const double dayStepSeconds = 600.0 / 13.28 / 60;
         Assert.Equal(before.Step, braked.Step);
-        Assert.Equal(before.Fraction + (300 * FrameSeconds / AdaptiveStepSeconds), braked.Fraction, 0.01);
+        Assert.Equal(
+            before.Fraction + (FrameSeconds / dayStepSeconds) + (299 * FrameSeconds / AdaptiveStepSeconds),
+            braked.Fraction,
+            0.001);
 
         mode.Follow(isWalking: false);
         rig.Frame();
         Assert.InRange(Progress(rig).Fraction - braked.Fraction, 0, 0.05);
 
-        // A step at 1x by day lasts 600 / 13.28 / 60 s.
-        var rest = (1 - Progress(rig).Fraction) * (600.0 / 13.28 / 60) / FrameSeconds;
+        var rest = (1 - Progress(rig).Fraction) * dayStepSeconds / FrameSeconds;
         Assert.InRange(FramesToPublish(rig), rest - 2, rest + 2);
         Assert.Equal(Enumerable.Range(1, rig.Runner.Run.Count).Select(step => (long)step), rig.Runner.Run);
     }

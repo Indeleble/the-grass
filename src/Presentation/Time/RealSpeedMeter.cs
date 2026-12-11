@@ -17,6 +17,7 @@ public sealed class RealSpeedMeter
     private readonly Queue<Interval> _intervals = [];
 
     private TimeControlState _state;
+    private Ratio _speed;
     private TimeSpan _windowStart;
     private TimeSpan _lastSample;
     private double _position;
@@ -32,6 +33,7 @@ public sealed class RealSpeedMeter
         _window = TimeSpan.FromTicks(settings.RealSpeedWindowSeconds.FloorOf(TimeSpan.TicksPerSecond));
         _indicator = new(settings);
         _state = planner.Effective;
+        _speed = planner.EffectiveSpeed;
     }
 
     /// <summary>Null while there is no full window of running time.</summary>
@@ -42,7 +44,7 @@ public sealed class RealSpeedMeter
     /// <summary>To be called after every frame of the clock, at the instant of that frame.</summary>
     public void Sample(TimeSpan now)
     {
-        if (_planner.Effective != _state)
+        if (_planner.Effective != _state || _planner.EffectiveSpeed != _speed)
         {
             Restart(now);
             return;
@@ -64,6 +66,7 @@ public sealed class RealSpeedMeter
     private void Restart(TimeSpan now)
     {
         _state = _planner.Effective;
+        _speed = _planner.EffectiveSpeed;
         _intervals.Clear();
         RealSpeed = null;
         _windowStart = _lastSample = now;
@@ -109,11 +112,10 @@ public sealed class RealSpeedMeter
         }
 
         // A burst that recovers backlog never reads above the effective speed.
-        Ratio effective = _planner.Speeds[_state.ChosenSpeed];
-        var speed = (double)effective.Numerator / effective.Denominator;
-        var measured = speed * Math.Min(advanced / due, 1);
+        var effective = (double)_speed.Numerator / _speed.Denominator;
+        var measured = effective * Math.Min(advanced / due, 1);
         RealSpeed = measured;
-        _indicator.Evaluate(now, measured, effective);
+        _indicator.Evaluate(now, measured, _speed);
     }
 
     private readonly record struct Interval(TimeSpan End, double Advanced, double Due);

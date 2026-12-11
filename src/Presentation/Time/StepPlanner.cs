@@ -82,11 +82,25 @@ public sealed class StepPlanner
 
     /// <returns>What a step at that second of the day lasts at the effective speed, without starting it.</returns>
     public Ratio DurationAt(int secondOfDay) =>
-        _timing.RealSecondsPerStep(secondOfDay, Speeds[Effective.ChosenSpeed]);
+        _timing.RealSecondsPerStep(secondOfDay, EffectiveSpeed);
 
     public int WorldStepSeconds { get; }
 
-    public Ratio EffectiveSpeed => throw new NotImplementedException();
+    /// <summary>A ceiling for the speed of the steps; the chosen speed is not touched.</summary>
+    public Ratio? SpeedLimit { get; set; }
+
+    /// <summary>The speed at which the steps run: the effective one, under the limit.</summary>
+    public Ratio EffectiveSpeed
+    {
+        get
+        {
+            Ratio chosen = Speeds[Effective.ChosenSpeed];
+            return SpeedLimit is { } limit && limit < chosen ? limit : chosen;
+        }
+    }
+
+    /// <summary>What was asked takes effect while the step in progress goes on (a long stretch).</summary>
+    public void ApplyWithinStep() => Effective = Requested;
 
     /// <summary>The step in progress ends: what was asked during it takes effect.</summary>
     /// <param name="pausesForAlert">The step raised a critical alert that pauses.</param>
