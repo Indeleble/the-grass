@@ -1,13 +1,13 @@
 # Historia 006: Entradas y salidas por comando, con tipo y dueño declarado
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/recursos-y-materiales-006-entradas-y-salidas-con-dueno
+> **Rama**: sesion/r2-datos
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), reglas 6, 13 y 14
@@ -24,13 +24,13 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-11: entrada sin tipo, con tipo inexistente o emitida por quien no es dueño: las tres rechazadas, nada cambia y el error nombra comando y causa; salida sin tipo o con forma de devolución no listada, igual.
-- [ ] CA-11d: lo emitido por la interfaz o en nombre del jugador se rechaza.
-- [ ] CA-06b: salida de 0,5 con 0,3: rechazada, siguen 0,3.
-- [ ] CA-05: una entrada de 2,5 piezas por comando se rechaza.
-- [ ] CA-11b: 10 m³ iniciales antes del paso 0 entran; una entrada inicial después se rechaza.
-- [ ] Determinismo: orden de la cola de comandos.
-- [ ] Rendimiento: sin búsquedas por texto.
+- [x] CA-11: entrada sin tipo, con tipo inexistente o emitida por quien no es dueño: las tres rechazadas, nada cambia y el error nombra comando y causa; salida sin tipo o con forma de devolución no listada, igual. — `Apply_EntryWithoutType…`, `Apply_ExitWithoutTypeOrOwner…`, `Apply_Return_NeedsAFormOfTheList` (la causa es el `ReasonCode`; el comando, el contador de rechazos)
+- [x] CA-11d: lo emitido por la interfaz o en nombre del jugador se rechaza. — `Submit_EntryByThePlayer_IsRefused`, `Apply_EntryByAMod_IsRejected`
+- [x] CA-06b: salida de 0,5 con 0,3: rechazada, siguen 0,3. — `Apply_ExitOfMoreThanThereIs_IsRejectedWhole`
+- [x] CA-05: una entrada de 2,5 piezas por comando se rechaza. — `Amount_TwoAndAHalfPieces_CannotBeSentInACommand` (la cantidad de un comando es entera en unidades mínimas: no se puede ni escribir)
+- [x] CA-11b: 10 m³ iniciales antes del paso 0 entran; una entrada inicial después se rechaza. — `Apply_InitialEntry_OnlyEntersBeforeTheFirstStepOfTheGame`
+- [x] Determinismo: orden de la cola de comandos. — `Apply_CommandsOfOneStep_FollowTheOrderOfTheQueue`
+- [x] Rendimiento: sin búsquedas por texto. — el recurso va por entero; el tipo de cambio se busca por `StockFlowId`, como en el registro de comandos (sin medida)
 
 ## Notas de implementación
 - El registro de dueños (y el error de arranque por dos dueños) es de comandos 010: aquí solo se declaran los dueños de recursos y se rechaza con su consulta.
@@ -51,8 +51,25 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test`.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test … --filter EntryAndExitTests`: 29 de 29 fallan por `System.NotImplementedException` de las firmas (commit `ff47010f`, 2026-12-11).
+**Verde final** (lo rellena /dev-story): mismo filtro, 30 de 30. Batería completa: `Simulation.Tests` 5856 de 5856 y `Presentation.Tests` 641 de 641; `dotnet format --verify-no-changes` sin cambios (2026-12-11). `/soak-test` aplazado: no hay SimCli.
+
+## Archivos cambiados
+`data/resources/return_forms.jsonc` y su esquema, `src/Content/ResourceCatalogBinding.cs`, `src/Simulation/Resources/ResourceCommands.cs`, `ResourceOwnership.cs`, `ResourceSites.cs` (6) y sus tests (`EntryAndExitTests.cs`, `DataFolderTests.cs`, `WorldTimeDataTests.cs`).
+
+## Desviaciones y decisiones propias
+- Rutas en inglés (ADR-0026). Los manejadores van en `ResourceCommands.cs`, como en `ReservationCommands.cs`, y no en `ResourceCommandHandlers.cs`, para no pasar de 6 archivos.
+- Comandos `resources.enter` y `resources.leave`; orígenes Sistema y Mod.
+- [PREGUNTA: aplicada la recomendada] Cada tipo de cambio es `<sistema>.<nombre>` y se declara con una clase (extracción, producción, inicial, recuperación, consumo, devolución o transformación), que fija si entra o sale.
+- [PREGUNTA: aplicada la recomendada] «Antes del paso 0»: la entrada inicial se acepta solo si el comando se aplica en el paso 0.
+- [PREGUNTA: aplicada la recomendada] `resources.leave` saca solo lo libre; lo reservado o comprometido sale con los traspasos (009).
+- La forma de devolución viaja como entero de carga; los IDs son `terrain` y `atmosphere`.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los de arriba
+1. Los comandos `resources.enter` y `resources.leave` no tienen `ICommandCodec` (tampoco los de reservas) — Consecuencia: un guardado con uno pendiente, o una repetición, no puede escribirlo — Propuesta: deuda (disparador: primera historia de guardado que incluya la cola con comandos de recursos).
+2. Nada registra aún `ResourceCommands` ni `ResourceOwnership` fuera de los tests (no hay raíz de composición) — Consecuencia: ninguna hasta montar la partida — Propuesta: deuda (disparador: historia que arranque la simulación completa).
+3. `DataFolderTests` y `WorldTimeDataTests` repiten la lista de bindings del juego base — Consecuencia: cada tabla nueva obliga a tocar las dos — Propuesta: deuda (disparador: la próxima tabla nueva de `data/`).
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-005-sitios-lotes-y-mezcla.md; production/stories/comandos/historia-010-registro-de-duenos-de-recursos.md y la cola de comandos
