@@ -1,18 +1,36 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.MapGeneration;
 
+internal enum CorrectionKind : byte
+{
+    HeightClip,
+}
+
+/// <summary>A row of the correction log (ADR-0009 D8). The delta is in units of height.</summary>
+internal readonly record struct Correction(int Cell, int Delta, CorrectionKind Kind);
+
 /// <summary>The cells of one chunk, row by row. Heights in units of 0.1 mm (ADR-0008 D2).</summary>
-internal sealed record ReliefCells(int[] Heights, ValleyForm[] Forms, byte[] Levels);
+internal sealed record ReliefCells(int[] Heights, ValleyForm[] Forms, byte[] Levels)
+{
+    /// <summary>What was changed in the chunk, by index of the cell on the map.</summary>
+    public IReadOnlyList<Correction> Corrections { get; init; } = [];
+}
 
 /// <summary>The relief of the whole map, a square of <see cref="SideCells"/> cells, row by row.</summary>
-internal sealed record MapRelief(int SideCells, int[] Heights, ValleyForm[] Forms, byte[] Levels);
+internal sealed record MapRelief(int SideCells, int[] Heights, ValleyForm[] Forms, byte[] Levels)
+{
+    /// <summary>The correction log, ordered by cell.</summary>
+    public IReadOnlyList<Correction> Corrections { get; init; } = [];
+}
 
 /// <summary>The relief of a chunk as a pure function of the skeleton and the data (ADR-0009 D1, D6).</summary>
-internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
+/// <param name="noise">The relief noise; without it, the ground is the bare shape of the valley.</param>
+internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, IReliefNoise? noise = null)
 {
     // The chunk of the terrain grid (ADR-0008 D5): technical, not a design value.
     public const int ChunkSideCells = 16;
@@ -26,6 +44,8 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
     private const double LeastHalfChannelCells = 0.75;
 
     private const double ChunkSideM = ChunkSideCells * CellSideM;
+
+    internal IReliefNoise? Noise => noise;
 
     private readonly ValleyProfile _profile = new(skeleton, data);
     private readonly double _halfChannel = HalfChannelOf(data);
@@ -92,9 +112,13 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
     }
 }
 
-internal sealed class ReliefStep : IMapGenerationStep
+internal sealed class ReliefStep(Func<MapDraft, IReliefNoise> noiseOf, int threads) : IMapGenerationStep
 {
     public MapGenerationPhase Phase => MapGenerationPhase.Relief;
+
+    internal Func<MapDraft, IReliefNoise> NoiseOf => noiseOf;
+
+    internal int Threads => threads;
 
     public void Run(MapDraft draft, CancellationToken cancellation)
     {

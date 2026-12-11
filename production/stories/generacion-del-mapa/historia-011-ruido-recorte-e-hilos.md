@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ReliefNoiseTests"` — 5 de 7 fallan (`System.NotImplementedException` en `GradientNoise..ctor`; `Assert.NotEmpty` sin recortes anotados; `Assert.True` sin ruido en el terreno libre). Pasan los 2 que son invariantes sin ruido (piezas sin cambios; mismo resultado por hilos).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

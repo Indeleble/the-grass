@@ -13,6 +13,7 @@ public sealed class MapGenRollPurposes
     public const string ChannelId = "mapgen.channel";
     public const string MeandersId = "mapgen.meanders";
     public const string WadisId = "mapgen.wadis";
+    public const string NoiseId = "mapgen.noise";
 
     public MapGenRollPurposes(RollPurposeRegistry registry)
     {
@@ -21,10 +22,11 @@ public sealed class MapGenRollPurposes
         ForChannel = registry.Get(ChannelId);
         ForMeanders = registry.Get(MeandersId);
         ForWadis = registry.Get(WadisId);
+        ForNoise = registry.Get(NoiseId);
     }
 
     /// <summary>What the game declares to the registry.</summary>
-    public static IReadOnlyList<string> TextIds { get; } = [AxisId, ChannelId, MeandersId, WadisId];
+    public static IReadOnlyList<string> TextIds { get; } = [AxisId, ChannelId, MeandersId, WadisId, NoiseId];
 
     internal RollPurpose ForAxis { get; }
 
@@ -33,6 +35,8 @@ public sealed class MapGenRollPurposes
     internal RollPurpose ForMeanders { get; }
 
     internal RollPurpose ForWadis { get; }
+
+    internal RollPurpose ForNoise { get; }
 }
 
 /// <summary>The rolls of one purpose. The words of the key are the piece and the quantity.</summary>
