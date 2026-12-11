@@ -1,7 +1,7 @@
 # Historia 003: Catálogo de acciones y validación de la asignación
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -50,7 +50,14 @@ N/A — implementar contra los criterios de aceptación.
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Input/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BindingValidatorTests"` — los tests de `Validate` y `ThrowIfInvalid` fallan con `System.NotImplementedException` (firmas vacías); `TheInputTypes_HaveNoPublicWayToChangeTheAssignment` (CA-32) pasa ya porque los tipos solo tienen `init`.
 **Lo que no cuadraba**: la historia dice que la dependencia es `publicacion-a-la-vista/historia-011-ensamblado-presentation.md`; el ensamblado `Presentation` ya existe en el código. Los CA-30c y CA-30d (mods) quedan fuera, como dice la historia.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BindingValidatorTests"` — 20 pasan, 0 fallan · build sin warnings · format OK. Batería completa al final de la sesión. Soak N/A (solo Presentation).
+**Commits**: test `329fdabb` → test (fixture) `a0c2a973` → feat `36244bf4`. El fixture se corrigió porque tres acciones de prueba no tenían tecla ni botón; la corrección no cambia lo que prueba ningún test.
+**Criterios**: [x] CA-29 y CA-29b — `Validate_TheBaseBindings_HaveNoFaults`, `…AnActionWithAButtonAndNoBinding_IsValid` · [x] CA-30 y CA-30b — `…TheSameInputInTwoActionsOfTheSameLevelAndProfile_NamesBothActionsAndTheKey`, `…AnActionWithoutBindingOrButton…`, `…AnUnknownContext…`, `…AnUnknownInput…`, `…AnUnknownAction…` · [x] CA-31 — `…TheSameInputInContextsThatNeverShareAProfile_IsValid` · [x] CA-34c — `…APositionalKeyAndALetterOnTheSamePhysicalKeyOfALayout_…`, `…ThatCollisionInTheLayoutsThatDoNotHaveIt_IsValid`, `…CtrlZAndMovementOnTheSamePhysicalKey_AreNotACollision`, `…ALetterThatAKeyboardLayoutDoesNotHave_…` · [x] CA-32 — `TheInputTypes_HaveNoPublicWayToChangeTheAssignment` (reflexión sobre el espacio de nombres `TheGrass.Presentation.Input`; la arquitectura no tiene todavía un test global para esto).
+**Decisiones propias** `[PREGUNTA: aplicada la recomendada]`: (1) La entrada es texto (`"KeyW"`, `"m"`, `"mouse_left"`) con `KeyBasis` Position|Letter; la identidad es entrada + `KeyModifiers` (Ctrl, Mayús) + `InputGesture`. (2) Los perfiles se declaran con sus contextos (los de la historia 006 los leerán de `data/`); un conflicto es: dos acciones distintas, mismo nivel, mismo perfil y misma identidad; la misma acción en dos contextos no lo es. (3) Regla 20: se comprueba por distribución, en el mismo perfil y nivel y con los mismos modificadores y gesto, que una asignación por posición y otra por letra no caigan en la misma tecla física; una letra que la distribución no escribe es un fallo. (4) Los avisos son mensajes en inglés que nombran acción y tecla; `ThrowIfInvalid` lanza `InvalidOperationException` con todos. (5) `KeyboardLayout` lleva solo tecla física → letra; sus tablas van a `data/` en la historia 006.
+
+## Revisión de código
+Autorrevisión según `/revisar-codigo` (misma sesión): sin Godot, tipos inmutables sin API de reasignación (test), mensajes de error en inglés con acción y tecla, sin valores de diseño en el código, test antes que implementación. **Sin cambios obligatorios.**
+Sugerencia: `ReportConflicts` compara por pares dentro de cada perfil (cuadrático); con la asignación real (~150 acciones) sobra, pero solo se ejecuta al arrancar. Disparador: que la validación pase de 50 ms al cargar la asignación completa (historia 006).
 
 ## Dependencias
 - Depende de: production/stories/publicacion-a-la-vista/historia-011-ensamblado-presentation.md
