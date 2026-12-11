@@ -1,7 +1,7 @@
 # Historia 007: Subidas de cota y cota efectiva
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -24,10 +24,10 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] GIVEN una celda sin subida WHEN se lee `Effective` THEN es igual a `Surface`.
-- [ ] GIVEN una subida de 30 000 u aplicada por el editor WHEN se lee THEN `Effective` es superficie + 30 000 u, la superficie no cambia y la celda entra en el conjunto de cambios.
-- [ ] GIVEN esa subida quitada WHEN se lee THEN la celda vuelve a su cota y la fila desaparece.
-- [ ] Rendimiento: sin impacto esperado — búsqueda binaria.
+- [x] GIVEN una celda sin subida WHEN se lee `Effective` THEN es igual a `Surface`. (`Effective_ACellWithoutARise_IsItsSurface`)
+- [x] GIVEN una subida de 30 000 u aplicada por el editor WHEN se lee THEN `Effective` es superficie + 30 000 u, la superficie no cambia y la celda entra en el conjunto de cambios. (`Apply_ARise_LiftsTheEffectiveElevationAndNotTheSurface`)
+- [x] GIVEN esa subida quitada WHEN se lee THEN la celda vuelve a su cota y la fila desaparece. (`Apply_ARiseOfZero_RemovesTheRowAndPublishesTheCell`)
+- [x] Rendimiento: sin impacto esperado — búsqueda binaria.
 
 ## Notas de implementación
 - Los edificios y muros que piden las subidas son de sus épicas.
@@ -54,7 +54,18 @@ N/A — implementar contra los criterios de aceptación.
 Con error! - Con error: 14, Superado: 0, Total: 14
 System.NotImplementedException : at TerrainEdit.ObstacleRise(ReadOnlyMemory`1 cells)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 5346 + 627 superados; 1 fallo ajeno de tiempo (`KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget`, con otras sesiones cargando la máquina), que repetido solo pasa. Build sin warnings; `dotnet format --verify-no-changes` limpio.
+**Commits**: test `4e7922ee` → feat (siguiente en la rama). Sin refactor.
+**Desviaciones**: soak aplazado (no existe SimCli). Implementada por la propia sesión, sin agente. Además de los archivos listados cambia `TerrainChangeRecorder.cs` (para anotar la subida): 6 de producción.
+**Decisiones propias**:
+- [PREGUNTA: aplicada la recomendada] La edición fija la subida con la que queda la celda (no suma); 0 quita la fila (`TerrainEdit.ObstacleRise`). Dos entidades sobre la misma celda se pisan: decidir quién gana es de sus épicas.
+- [PREGUNTA: aplicada la recomendada] La celda de una acequia admite subida; quién puede construir ahí lo valida el dueño del obstáculo.
+- [PREGUNTA: aplicada la recomendada] Subida negativa se rechaza (`RiseNegative`); una subida que no cambia nada no se publica.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión de la misma sesión (sin contexto limpio ni especialista) · Archivos: `ObstacleRiseRow`, `TerrainEdit`, `TerrainEditor`, `TerrainGrid`, `ITerrainReader`, `TerrainChangeRecorder`
+1. La tabla inserta y borra fila a fila (n·m en una edición larga de muros). — Consecuencia: un tramo de muchas subidas con muchas ya puestas podría notarse. — Propuesta: deuda (disparador: la primera orden que suba cientos de celdas a la vez).
+2. La etapa `General` de los comandos de subida no la comprueba nadie todavía: no hay comandos. — Consecuencia: ninguna hoy. — Propuesta: descartar (lo fijan las historias de edificios y muros).
 
 ## Dependencias
 - Depende de: historia 006
