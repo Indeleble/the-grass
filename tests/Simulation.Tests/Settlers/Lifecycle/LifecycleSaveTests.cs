@@ -203,6 +203,8 @@ public class LifecycleSaveTests
 
         public Dictionary<string, string> Aliases { get; } = [];
 
+        public SaveHeader Header => throw new NotSupportedException("This test gives no header.");
+
         public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds)
         {
             Assert.Equal("death_causes", table);

@@ -49,6 +49,8 @@ internal static class ResourceFixtures
 /// <summary>Resolves the saved ids against a catalogue, as a load would.</summary>
 internal sealed class CatalogueLoadContext(IContentTable<ResourceDefinition> resources) : ILoadContext
 {
+    public SaveHeader Header => throw new System.NotSupportedException("This test gives no header.");
+
     public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds) =>
         savedTextIds.Select(resources.IdOf).ToArray();
 }
