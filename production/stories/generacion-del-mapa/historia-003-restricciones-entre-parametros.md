@@ -1,13 +1,13 @@
 # Historia 003: Restricciones entre parámetros del terreno
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-003-restricciones-entre-parametros
+> **Rama**: sesion/r2-datos
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), F4
@@ -24,8 +24,8 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] CA-20 para V1–V10, V12–V14, V17–V20 y V25–V27: con igualdad se acepta (salvo V6 y V20) y por el mínimo representable se rechaza con la restricción y los valores.
-- [ ] Los valores propuestos cumplen todas.
+- [x] CA-20 para V1–V10, V12–V14, V17–V20 y V25–V27: con igualdad se acepta (salvo V6 y V20) y por el mínimo representable se rechaza con la restricción y los valores. — `MapGenerationRulesTests` (`Load_AtTheBoundary_*`, `Load_OneStepPastTheBoundary_*`, V6, V20 y V8 en sus tests)
+- [x] Los valores propuestos cumplen todas. — `BaseData_ProposedValues_MeetEveryRestriction`, `DataFolder_LoadedWithItsBindings_HasNoErrors`
 
 ## Notas de implementación
 - V1 a V20 usan los derivados `ancho_escarpe`, `escarpe_lecho`, `w_inicio` y `w_inicio_max` de F4.
@@ -61,8 +61,28 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test --filter "MapGenerationRulesTests|SubstrateDataTests|DataFolderTests"` → 110 con error, 7 superados: `FileNotFoundException … data\logistics\roads\limits.schema.json`, `substrates.marl.max_batter_angle_deg key not allowed`, `NotImplementedException`.
+**Verde final**: `dotnet test TheGrass.sln` → 5748 + 641 superados, 0 con error; build sin warnings; `dotnet format --verify-no-changes` limpio. (En una pasada anterior falló una vez `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` por presupuesto de tiempo con la máquina cargada; solo y en la pasada final, verde.)
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada]` La comprobación `nopalera_plantas_max` ≥ `nopalera_plantas_min` va con V23, en la historia 004.
+- `[PREGUNTA: aplicada la recomendada]` V26 acepta la igualdad (amplitud exactamente 0), como pide el criterio, aunque el ADR-0009 dice «amplitud > 0».
+- `[PREGUNTA: aplicada la recomendada]` Las comparaciones se hacen a 4 decimales, para que una cota derivada se pueda cumplir justo.
+- `[PREGUNTA: aplicada la recomendada]` `limits.jsonc` lleva un bloque `dirt_road` hasta que los tipos de camino sean contenido.
+- `[PREGUNTA: aplicada la recomendada]` El campo nuevo del sustrato no sube `schema_version` ni lleva migración: no hay datos publicados.
+- «90 solo en roca; hasta 89 en tierra» se comprueba con las restricciones (error `V6`), porque el esquema no lo expresa.
+- Las restricciones van unidas al binding de la generación: cargarlo exige también `substrates` y `road_limits`.
+
+## Desviaciones
+- `RoadLimitParameters` y `RoadLimitsBinding` viven en `src/Content/MapGenerationRules.cs` para no pasar de los 8 archivos autorizados.
+- Rama `sesion/r2-datos` (sesión en paralelo). Soak: no cambia pasos de la simulación.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: MapGenerationRules.cs, MapGenerationBinding.cs, SubstrateBinding.cs, Substrate.cs, datos de caminos y sustratos
+1. `RoadLimitsBinding` y su registro comparten archivo con las restricciones — Consecuencia: quien haga caminos no los encontrará por nombre — Propuesta: deuda (disparador: primera historia de caminos que lea `limits.jsonc`).
+2. `MapGenerator.Create` sigue recibiendo `bankFlatWidthM` a mano; ya existe `RoadLimitParameters.MinNodeSpacingM` — Consecuencia: el generador podría usar un valor distinto del validado — Propuesta: deuda (disparador: historia que componga el generador con el contenido cargado).
+3. Falta la comprobación de caminos `pendiente_max_grados` ≤ `pendiente_max_transitable_grados` (no es de F4) — Consecuencia: un dato incoherente de caminos pasaría — Propuesta: deuda (disparador: historia de datos de caminos).
+4. `MapGenerationRules.cs` ronda las 300 líneas — Consecuencia: ninguna aún — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: historias 001 y 002
