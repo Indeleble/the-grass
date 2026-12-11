@@ -19,6 +19,13 @@ public static class ResourceCatalogBinding
     /// <summary>The data file of the three tables, relative to the content folder.</summary>
     public const string DataPath = "resources/resources.jsonc";
 
+    /// <summary>The closed list of forms in which an amount goes back to the world (rule 6).</summary>
+    public const string ReturnFormsName = "return_forms";
+
+    public const string ReturnFormsPath = "resources/return_forms.jsonc";
+
+    public static TableBinding ReturnForms => throw new System.NotImplementedException();
+
     public static IReadOnlyList<TableBinding> Tables =>
     [
         TableBinding.Of(TagsName, DataPath, new SchemaMigrations(1), (_, _) => new ResourceTag()),
