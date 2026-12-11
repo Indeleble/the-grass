@@ -45,6 +45,12 @@ public sealed class StepPublication
     public ReadOnlySpan<T> Events<T>()
         where T : unmanaged => Column<T>(_events);
 
+    /// <summary>Living settlers at <see cref="Step"/>, in id order.</summary>
+    public ReadOnlySpan<ColonistFrame> Colonists => throw new NotImplementedException();
+
+    /// <summary>The paths of the step, which every <see cref="ColonistFrame"/> takes its slice of.</summary>
+    public ReadOnlySpan<PathVertex> PathVertices => throw new NotImplementedException();
+
     /// <summary>Immutable objects of one type referenced at <see cref="Step"/>, in the order they were shared.</summary>
     public ReadOnlySpan<TSnapshot> Shared<TSnapshot>()
         where TSnapshot : SharedSnapshot =>

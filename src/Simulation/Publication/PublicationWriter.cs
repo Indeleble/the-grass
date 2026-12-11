@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Simulation.Settlers.Lifecycle;
 
 namespace TheGrass.Simulation.Publication;
 
@@ -30,6 +31,15 @@ public sealed class PublicationWriter
             _pool.Writing.Add(in row);
         }
     }
+
+    /// <summary>
+    /// Copies a living settler with the path it walks in the step, in any order of settlers. Throws
+    /// <see cref="ArgumentException"/> unless the path has from 1 to <see cref="PathVertex.MaxPerPath"/> vertices with
+    /// instants that start at zero or later and never go back, and <see cref="InvalidOperationException"/> if the
+    /// publication is sealed.
+    /// </summary>
+    public void AddColonist(SettlerId id, ReadOnlySpan<PathVertex> path, ColonistFrameFlags flags = default) =>
+        throw new NotImplementedException();
 
     /// <summary>
     /// Appends something that happened in this step. Unlike a row, which is state and is replaced by the next step,
