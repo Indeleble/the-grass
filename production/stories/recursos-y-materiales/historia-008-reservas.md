@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Tests.Resources.ReservationTests"` con solo las firmas: 16 de 16 fallan con `System.NotImplementedException : The method or operation is not implemented.`
 **Verde final** (lo rellena /dev-story): build sin warnings, `dotnet format --verify-no-changes` limpio, `dotnet test TheGrass.sln`: 627 (Presentation) + 5381 (Simulation) superados, 0 fallos. Soak aplazado (no existe SimCli).
 
-Commits: test `test(recursos-008)` → feat `c7d5b702`.
+Commits: test `180b81ef` → feat `c7d5b702`.
 
 **Decisiones propias**:
 - [PREGUNTA: aplicada la recomendada] Una reserva no tiene identidad propia: cada almacenamiento guarda lo reservado por variante y, de ello, lo que salió de cada compromiso. Se cancela por sitio, variante, grupo y cantidad. Se descartó identificarla por el ticket del comando porque el índice del emisor cambia al cambiar los mods cargados.

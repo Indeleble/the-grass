@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Tests.Resources.StockTests"` con solo las firmas: todos fallan con `System.NotImplementedException : The method or operation is not implemented.` (p. ej. `Queries_WithAReservationAndAnUnavailableStorage_SplitWhatThereIs`, `TryReserve_OutsideAStorage_IsRefused(kind: Pile)`).
 **Verde final** (lo rellena /dev-story): build sin warnings, `dotnet format --verify-no-changes` limpio, tests de `Resources` y de API prohibidas: 218 superados, 0 fallos. La suite entera se repite al final de la 008. Soak aplazado (no existe SimCli).
 
-Commits: test `test(recursos-007)` → feat `f91bf80f`.
+Commits: test `a324fe10` → feat `f91bf80f`.
 
 **Decisiones propias**:
 - [PREGUNTA: aplicada la recomendada] El comando con el que el dueño marca la disponibilidad se añade en la historia 008, junto con los de reservas; en la 007 es una escritura interna.
