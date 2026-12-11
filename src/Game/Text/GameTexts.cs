@@ -18,6 +18,7 @@ public partial class GameTexts : Node
 
     public override void _Ready()
     {
+        FontGlyphProbe.PinTypeface();
         var watch = Stopwatch.StartNew();
 
         // No mod loader yet: it will give the ids of the active mods, in load order (ADR-0021 D5).
