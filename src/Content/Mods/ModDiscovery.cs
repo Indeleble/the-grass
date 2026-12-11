@@ -36,7 +36,7 @@ public static class ModDiscovery
     {
         ArgumentNullException.ThrowIfNull(modsFolder);
         ArgumentNullException.ThrowIfNull(activeIds);
-        return [.. activeIds.Select(id => Read(Path.Combine(modsFolder, id), id))];
+        return [.. activeIds.Distinct(StringComparer.Ordinal).Select(id => Read(Path.Combine(modsFolder, id), id))];
     }
 
     private static DiscoveredMod Read(string folder, string id)
