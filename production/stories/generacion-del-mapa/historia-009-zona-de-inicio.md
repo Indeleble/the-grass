@@ -1,11 +1,11 @@
 # Historia 009: Zona de inicio: punto, rellano, charca y afloramiento
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/generacion-del-mapa-009-zona-de-inicio
+> **Rama**: sesion/r2-generacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~StartZoneTests"` — 14 de 14 fallan con `System.NotImplementedException: The method or operation is not implemented.` (`MapSkeleton.Start`/`Bench`, `StartPoint.Nearest`, `StartBench.Covers`/`IsDry`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

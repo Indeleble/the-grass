@@ -56,6 +56,10 @@ internal sealed class MapSkeleton
 
     public RiverChannel Channel { get; }
 
+    public StartPoint Start => throw new NotImplementedException();
+
+    public StartBench Bench => throw new NotImplementedException();
+
     public static MapSkeleton Build(ValleyAxis axis, RiverChannel channel, MapGenerationData data)
     {
         // The exit is high enough for the pond and the meanders to stay above zero (V18).
