@@ -1,13 +1,13 @@
 # Historia 004: Guardar en la frontera de paso y continuidad en memoria
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — el calendario no implementa `ISavableState` (ver «Bloqueo»)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
 > **Rama**: historia/guardado-y-carga-004-continuidad-en-memoria
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), reglas 9 y 20; `partida/tiempo` (aprobada), regla 8 y caso 10
@@ -35,6 +35,11 @@
 ## Notas de implementación
 - Sin formato de archivo: las secciones se guardan en memoria, una por `ISavableState`, en orden ordinal de `SystemId`. El formato en disco es de las historias 006 a 008 (bloqueadas).
 - Calendario y cola: sus dueños (épicas bucle-y-hash y comandos) implementan `ISavableState`; si sus historias no lo hacen, se para y se consulta.
+
+## Bloqueo (2026-12-11, sesión `r1-guardado`; sin código escrito)
+- La cola ya cumple (`CommandQueueState`). El calendario no: `loop.clock` (privado en `SimulationWorld`) y `loop.deferred_day` (`DeferredDayState`) son solo `IHashableState`, y ninguna historia de bucle-y-hash prevé exportarlos. La nota de implementación manda parar y consultar.
+- El contador de paso se puede restaurar con `SimulationStep.StepCount`, pero el diferido pendiente se perdería al cargar (TD-312).
+- La desbloquea: una tarea con reclamo en `src/Simulation/Loop/` que haga `ISavableState` el reloj y el diferido. [PREGUNTA: recomendado, historia propia antes de esta; alternativa, ampliar los archivos de esta historia.]
 
 ## Fuera de alcance
 - Historia 005: rechazo y sustitución del mundo. Historia 015: camino completo a disco.
