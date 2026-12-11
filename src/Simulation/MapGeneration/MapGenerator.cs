@@ -16,7 +16,8 @@ public sealed class MapGenerator : IMapGenerator
 
     /// <summary>The generator of the game, with the steps written so far.</summary>
     /// <param name="bankFlatWidthM">"separacion_nodos_min_m" of logistics, which the roads own.</param>
-    public static MapGenerator Create(RollPurposeRegistry purposes, double bankFlatWidthM)
+    /// <param name="strata">The substrates of the catalogue and the thickness of the layer.</param>
+    public static MapGenerator Create(RollPurposeRegistry purposes, double bankFlatWidthM, StrataParameters strata)
     {
         var rolls = new MapGenRollPurposes(purposes);
         var relief = new ReliefStep(
@@ -25,7 +26,13 @@ public sealed class MapGenerator : IMapGenerator
                 draft.Request.Data.River.MapSizeM,
                 draft.Request.Data.TechnicalShape),
             Environment.ProcessorCount);
-        return new([new SkeletonStep(rolls, bankFlatWidthM), relief, new FinishingStep(rolls, bankFlatWidthM)]);
+        return new(
+        [
+            new SkeletonStep(rolls, bankFlatWidthM),
+            relief,
+            new FinishingStep(rolls, bankFlatWidthM),
+            new StrataStep(strata),
+        ]);
     }
 
     private static ReadOnlySpan<MapGenerationPhase> WorkingPhases =>
