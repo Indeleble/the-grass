@@ -31,15 +31,15 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 |---|---|---|---|---|
 | 001 | Catálogo de sustratos | Datos | Hecha | ADR-0007, ADR-0021 |
 | 002 | Parámetros de generación y rangos | Datos | Hecha | ADR-0009, ADR-0007 |
-| 003 | Restricciones entre parámetros | Datos | Lista | ADR-0009 |
-| 004 | Especies provisionales | Datos | Lista | ADR-0007, ADR-0009 |
+| 003 | Restricciones entre parámetros | Datos | Hecha | ADR-0009 |
+| 004 | Especies provisionales | Datos | Hecha | ADR-0007, ADR-0009 |
 | 005 | Normalizar la semilla | Lógica | Hecha | ADR-0009 |
 | 006 | Fases, progreso y cancelación | Lógica | Hecha | ADR-0009, ADR-0005 |
 | 007 | Eje del valle y cauce | Lógica | Hecha | ADR-0009, ADR-0004 |
 | 008 | Bandas y terrazas | Lógica | Hecha | ADR-0009 |
-| 009 | Zona de inicio | Lógica | Lista | ADR-0009 |
-| 010 | Ramblas y meandros | Lógica | Lista | ADR-0009 |
-| 011 | Ruido, recorte e hilos | Lógica | Lista | ADR-0009 |
+| 009 | Zona de inicio | Lógica | Hecha | ADR-0009 |
+| 010 | Ramblas y meandros | Lógica | Hecha | ADR-0009 |
+| 011 | Ruido, recorte e hilos | Lógica | Hecha | ADR-0009 |
 | 012 | Drenaje y registro | Lógica | Lista | ADR-0009 |
 | 013 | Afloramientos y roca | Lógica | Lista | ADR-0009 |
 | 014 | Forma del valle y estratos | Lógica | Lista | ADR-0009, ADR-0008 |

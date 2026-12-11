@@ -1,5 +1,5 @@
 # Épica: Publicación de la simulación a la vista
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (8 hechas, 7 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 6
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (10 hechas, 5 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 6
 > **Especificación**: transversal; `partida/tiempo`, `partida/inicio-y-fin` (y `pantallas.md`), `interfaz/capas-de-informacion` (aprobadas) · **Módulo**: publicación (`TheGrass.Simulation.Publication`; réplica en `TheGrass.Presentation`)
 
 ## Visión general
@@ -36,10 +36,10 @@ TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y
 | 003 | [Formas referencia y trozo](../stories/publicacion-a-la-vista/historia-003-formas-referencia-y-trozo.md) | Lógica | Hecha | 0010 |
 | 004 | [Interés de la vista y capas diarias](../stories/publicacion-a-la-vista/historia-004-interes-de-la-vista-y-capas-diarias.md) | Lógica | Hecha | 0010 |
 | 005 | [Publicación completa](../stories/publicacion-a-la-vista/historia-005-publicacion-completa.md) | Lógica | Hecha | 0010 |
-| 006 | [Canal del estado de la partida](../stories/publicacion-a-la-vista/historia-006-canal-del-estado-de-la-partida.md) | Lógica | Lista | 0010 |
+| 006 | [Canal del estado de la partida](../stories/publicacion-a-la-vista/historia-006-canal-del-estado-de-la-partida.md) | Lógica | Hecha | 0010 |
 | 007 | [Marcos de colonos y recorrido](../stories/publicacion-a-la-vista/historia-007-marcos-de-colonos-y-recorrido.md) | Lógica | Hecha | 0010, 0016 |
 | 008 | [Cadencia declarada en datos](../stories/publicacion-a-la-vista/historia-008-cadencia-declarada-en-datos.md) | Lógica | Hecha | 0010, 0007 |
-| 009 | [Mismo hash con y sin publicación](../stories/publicacion-a-la-vista/historia-009-mismo-hash-con-y-sin-publicacion.md) | Integración | Lista | 0010, 0002 |
+| 009 | [Mismo hash con y sin publicación](../stories/publicacion-a-la-vista/historia-009-mismo-hash-con-y-sin-publicacion.md) | Integración | Hecha | 0010, 0002 |
 | 010 | [Coste de la publicación](../stories/publicacion-a-la-vista/historia-010-coste-de-la-publicacion.md) | Integración | Lista | 0010 |
 | 011 | [Ensamblado Presentation](../stories/publicacion-a-la-vista/historia-011-ensamblado-presentation.md) | Integración | Hecha | 0011 |
 | 012 | [Réplica de la vista](../stories/publicacion-a-la-vista/historia-012-replica-de-la-vista.md) | Integración | Lista | 0010, 0011 |

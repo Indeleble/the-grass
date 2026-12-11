@@ -1,5 +1,5 @@
 # Épica: Comandos
-> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (15 hechas, 1 lista, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
+> **Capa**: Base · **Estado**: Lista · **Historias**: 16 (15 hechas, 1 implementada sin cerrar, 0 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 4
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (órdenes y repetición) y requisitos de comando de las especificaciones aprobadas · **Módulo**: comandos (`TheGrass.Simulation`)
 
 ## Visión general
@@ -41,7 +41,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | 003 | [Cola y emisores](../stories/comandos/historia-003-cola-y-emisores.md) · M | Lógica | Hecha | 0003 |
 | 004 | [Resultados, rechazos y diagnóstico](../stories/comandos/historia-004-resultados-y-rechazos.md) · S | Lógica | Hecha | 0003 |
 | 005 | [Atomicidad entre dueños](../stories/comandos/historia-005-atomicidad-entre-duenos.md) · S | Lógica | Hecha | 0003 |
-| 006 | [Test de arquitectura de comandos](../stories/comandos/historia-006-test-arquitectura-comandos.md) · S | Lógica | Lista | 0003 |
+| 006 | [Test de arquitectura de comandos](../stories/comandos/historia-006-test-arquitectura-comandos.md) · S | Lógica | Implementada | 0003 |
 | 007 | [Buzón del jugador](../stories/comandos/historia-007-buzon-del-jugador.md) · M | Lógica | Hecha | 0003 |
 | 008 | [Registro de órdenes y repetición](../stories/comandos/historia-008-registro-de-ordenes.md) · M | Lógica | Hecha | 0003 |
 | 009 | [Instante y viaje encadenado](../stories/comandos/historia-009-instante-y-viaje-encadenado.md) · S | Lógica | Hecha | 0003, 0002 |

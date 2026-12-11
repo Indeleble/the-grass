@@ -7,23 +7,23 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 22 | 22 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | Hecha |
 | [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 34 | 4 (3) | 0 | Lista |
-| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 16 | 15 | 1 | 0 | Lista |
+| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 16 | 15 | 0 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 17 | 11 (1) | 0 | Lista |
-| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 8 | 7 | 2 | Lista |
-| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 5 | 11 (1) | 1 | Lista |
+| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 10 | 5 | 2 | Lista |
+| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 5 | 6 (1) | 0 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 14 | 2 | 1 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 15 | 1 | 1 | Lista |
-| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 4 | 9 | 5 | Lista |
-| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 2 | 4 | 2 | Lista |
+| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 4 | 6 | 5 | Lista |
+| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 3 | 3 | 2 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 21 | 3 | 5 | Lista |
-| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 18 | 5 | 2 | Lista |
+| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 18 | 1 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 3 | 0 | Lista |
-| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 8 | 3 | 0 | Lista |
-| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 6 | 14 | 2 | Lista |
+| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 11 | 0 | 0 | Lista |
+| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 11 | 9 | 2 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | sin crear | 0 | 0 | 0 | Lista |
-| **Total** | | | **312** | **213** | **78 (5)** | **21** | |
+| **Total** | | | **312** | **224** | **54 (5)** | **20** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-11, tras cerrar toda la ronda 1: no quedan historias implementadas sin cerrar.
+Cifras contadas en las cabeceras de las historias el 2026-12-11, tras cerrar parte de la ronda 2. Las columnas no suman 312 porque quedan **14 implementadas sin cerrar**: comandos 1 (006, bloqueada en el cierre), guardado-y-carga 6 (004, 007, 008, 011, 012 y 014), recursos-y-materiales 3 (002, 003 y 006) y textos-traducibles 4 (017 a 020).
 
 Con estas 11 quedan creadas las épicas de la Base y todas están divididas en historias.
 

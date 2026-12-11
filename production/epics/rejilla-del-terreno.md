@@ -36,9 +36,9 @@ La rejilla única de 2 m que leen y escriben el terreno, el agua y casi todos lo
 | 006 | Cambios del paso y versiones por trozo | Integración | Hecha | ADR-0008, ADR-0002 |
 | 007 | Subidas de cota y cota efectiva | Lógica | Hecha | ADR-0008 |
 | 008 | Canales por cara, ocupación y bloqueo | Lógica | Hecha | ADR-0008, ADR-0020 |
-| 009 | Huellas de entidades e índice por trozo | Lógica | Lista | ADR-0008, ADR-0006, ADR-0015 |
-| 010 | Hash de la rejilla | Lógica | Lista | ADR-0008, ADR-0002 |
-| 011 | Guardado por trozos editados | Integración | Lista | ADR-0012, ADR-0008 |
+| 009 | Huellas de entidades e índice por trozo | Lógica | Hecha | ADR-0008, ADR-0006, ADR-0015 |
+| 010 | Hash de la rejilla | Lógica | Hecha | ADR-0008, ADR-0002 |
+| 011 | Guardado por trozos editados | Integración | Hecha | ADR-0012, ADR-0008 |
 
 ## Dependencias
 - Bucle de pasos, comandos, registro de contenido, guardado y entidades (Base). Desbloquea geometria-compartida 015, recursos 013, generación del mapa y render del terreno.
