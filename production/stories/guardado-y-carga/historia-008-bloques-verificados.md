@@ -1,13 +1,13 @@
 # Historia 008: Bloques de 4 MB verificados
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/guardado-y-carga-008-bloques-verificados
+> **Rama**: sesion/r2-guardado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), «Pendiente de arquitectura»
@@ -24,11 +24,11 @@
 - Límite: sin presupuesto de tamaño en el MVP (se exige desde el vertical slice, con compresión).
 
 ## Criterios de aceptación
-- [ ] CA-GUA008-1: GIVEN secciones de 0, 4 MB y 4 MB + 1 byte WHEN se escriben y leen THEN el contenido crudo es idéntico.
-- [ ] CA-GUA008-2: cambiar un byte de cualquier bloque hace rechazar nombrando la sección (`InvalidDataException`).
-- [ ] CA-GUA008-3 (manifiesto de la sección): cada sección declara compresión y filtro; «ninguno» se admite y cualquier otro identificador se rechaza nombrando la sección.
-- [ ] Determinismo: mismos bytes para el mismo contenido.
-- [ ] Rendimiento: tamaño de bloque como constante técnica del formato, no en `data/`.
+- [x] CA-GUA008-1: GIVEN secciones de 0, 4 MB y 4 MB + 1 byte WHEN se escriben y leen THEN el contenido crudo es idéntico. — `ASection_IsReadBackAsItWasWritten`, `ASaveFile_KeepsSectionsOfEverySize`
+- [x] CA-GUA008-2: cambiar un byte de cualquier bloque hace rechazar nombrando la sección (`InvalidDataException`). — `AChangedByte_RejectsTheSectionByName`
+- [x] CA-GUA008-3 (manifiesto de la sección): cada sección declara compresión y filtro; «ninguno» se admite y cualquier otro identificador se rechaza nombrando la sección. — `ASection_DeclaresNoCompressionAndNoFilter`, `AnUnknownCompressionOrFilter_RejectsTheSectionByName`
+- [x] Determinismo: mismos bytes para el mismo contenido. — `TheSameContent_GivesTheSameBytes`
+- [x] Rendimiento: tamaño de bloque como constante técnica del formato, no en `data/`.
 
 ## Notas de implementación
 - xxHash64 propio (épica del azar).
@@ -46,8 +46,15 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Guardado/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~BlockFormatTests`: fallan con `System.NotImplementedException` (`BlockWriter.Write`, `BlockReader.Read`).
+**Verde final** (lo rellena /dev-story): 158/158 con el filtro `Guardado`; `dotnet format --verify-no-changes` en verde.
+
+## Desviaciones
+- Además de `BlockWriter` y `BlockReader` cambian `SectionIndex`, `SaveFileWriter` y `SaveFileReader` (5 archivos): el índice declara compresión, filtro y bloques por sección.
+- [PREGUNTA: aplicada la recomendada] Compresión y filtro son un byte; 0 es «ninguno». En una sección fuera del hash, un identificador desconocido cuenta como dañada (aviso, no rechazo).
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED · Archivos: BlockWriter, BlockReader, SectionIndex, SaveFileWriter, SaveFileReader
 
 ## Dependencias
 - Depende de: production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md; production/stories/azar-determinista/historia-001-hash-estable.md
