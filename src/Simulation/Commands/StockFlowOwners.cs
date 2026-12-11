@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 namespace TheGrass.Simulation.Commands;
@@ -24,8 +25,9 @@ public sealed class StockFlowOwners
     private readonly EmitterTable _emitters;
     private readonly Func<string, int> _resourceIdOf;
 
-    // Only looked up, never iterated.
+    // Looked up; only iterated to number the types, which sorts them first.
     private readonly Dictionary<StockFlowId, FlowDeclarations> _byFlow = [];
+    private ImmutableArray<StockFlowId> _inKeyOrder = [];
     private bool _isClosed;
 
     /// <param name="emitters">The systems that may own a flow.</param>
@@ -81,12 +83,38 @@ public sealed class StockFlowOwners
         declarations.ByResource.Add(resourceId, (resourceTextId, owner));
     }
 
-    /// <summary>Ends the declarations.</summary>
-    public void Close() => _isClosed = true;
+    /// <summary>Ends the declarations and numbers the types, in the ordinal order of their text ids.</summary>
+    public void Close()
+    {
+        _isClosed = true;
+        _inKeyOrder = [.. _byFlow.Keys.OrderBy(flow => flow.TextId, StringComparer.Ordinal)];
+    }
 
-    public StockFlowKey KeyOf(StockFlowId flow) => throw new NotImplementedException();
+    /// <summary>
+    /// The number of a declared type; no type has the default number. Throws <see cref="InvalidOperationException"/>
+    /// before closing and <see cref="KeyNotFoundException"/> on a type nobody declared.
+    /// </summary>
+    public StockFlowKey KeyOf(StockFlowId flow)
+    {
+        if (!_isClosed)
+        {
+            throw new InvalidOperationException("Stock flows have no number until the declarations are closed.");
+        }
 
-    public StockFlowId FlowOf(StockFlowKey key) => throw new NotImplementedException();
+        if (flow == default)
+        {
+            return default;
+        }
+
+        var index = _inKeyOrder.IndexOf(flow);
+        return index >= 0
+            ? new StockFlowKey(index + 1)
+            : throw new KeyNotFoundException($"Stock flow '{flow.TextId}' is not declared.");
+    }
+
+    /// <returns>The type with that number; the default value, "no type", if there is none.</returns>
+    public StockFlowId FlowOf(StockFlowKey key) =>
+        key.Value > 0 && key.Value <= _inKeyOrder.Length ? _inKeyOrder[key.Value - 1] : default;
 
     /// <summary>Whether the emitter of a change of stock owns its flow for that resource.</summary>
     public StockFlowVerdict Check(StockFlowId flow, int resourceId, CommandOrigin origin, EmitterId emitter)

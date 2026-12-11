@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
@@ -13,13 +14,18 @@ public sealed record ReturnForm : IContentRecord
     }
 }
 
-/// <summary><c>resources.enter</c>: a lot enters the game at a site, under a type of entry.</summary>
-public readonly record struct EnterResourceCommand(StockFlowId Flow, SiteId Site, Lot Lot) : ICommand<ResourceState>
+/// <summary>
+/// <c>resources.enter</c>: a lot enters the game at a site, under a type of entry. The lot travels as its variant,
+/// its amount and the sums of its continuous attributes; <see cref="ResourceCommands.Entry"/> takes them from one.
+/// </summary>
+public readonly record struct EnterResourceCommand(
+    StockFlowKey Flow, SiteId Site, LotVariant Variant, long Quantity, ImmutableArray<Int128> Sums)
+    : ICommand<ResourceState>
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.enter");
 
     public static string? CheckShape(in EnterResourceCommand command) =>
-        command.Lot is null ? "it names no lot" : null;
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, default);
 }
 
 /// <summary>
@@ -27,7 +33,7 @@ public readonly record struct EnterResourceCommand(StockFlowId Flow, SiteId Site
 /// the world names a form, the load integer of it. What is reserved or committed does not leave this way.
 /// </summary>
 public readonly record struct LeaveResourceCommand(
-    StockFlowId Flow, SiteId Site, LotVariant Variant, long Quantity, int? ReturnForm)
+    StockFlowKey Flow, SiteId Site, LotVariant Variant, long Quantity, int? ReturnForm)
     : ICommand<ResourceState>
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.leave");
@@ -71,22 +77,32 @@ public static class ResourceCommands
             LeaveResourceCommand.Declaration, LeaveResourceCommand.CheckShape);
     }
 
+    /// <summary>The command that brings that lot in.</summary>
+    public static EnterResourceCommand Entry(StockFlowKey flow, SiteId site, Lot lot)
+    {
+        ArgumentNullException.ThrowIfNull(lot);
+        return new EnterResourceCommand(flow, site, lot.Variant, lot.Quantity, lot.Sums);
+    }
+
     public static void Handle(
-        CommandQueue queue, ResourceSites sites, ResourceOwnership ownership, IContentTable<ReturnForm> returnForms)
+        CommandQueue queue, ResourceState state, ResourceOwnership ownership, IContentTable<ReturnForm> returnForms)
     {
         ArgumentNullException.ThrowIfNull(queue);
-        queue.RegisterHandler(new EnterHandler(sites, ownership));
-        queue.RegisterHandler(new LeaveHandler(sites, ownership, returnForms));
+        ArgumentNullException.ThrowIfNull(state);
+        queue.RegisterHandler(new EnterHandler(state, ownership));
+        queue.RegisterHandler(new LeaveHandler(state.Sites, ownership, returnForms));
     }
 
     private static CommandResult Result(ReasonCode reason) => new(reason == ReasonCode.None, reason);
 
-    private sealed class EnterHandler(ResourceSites sites, ResourceOwnership ownership)
+    private sealed class EnterHandler(ResourceState state, ResourceOwnership ownership)
         : ICommandHandler<EnterResourceCommand>
     {
+        private ResourceSites Sites => state.Sites;
+
         public CommandResult Validate(in EnterResourceCommand command, in CommandContext context)
         {
-            var variant = command.Lot.Variant;
+            var variant = command.Variant;
             var reason = ownership.Authorise(command.Flow, variant.ResourceId, context.Key, isEntry: true);
             if (reason != ReasonCode.None)
             {
@@ -99,20 +115,20 @@ public static class ResourceCommands
                 return Result(ResourceFlowRejections.GameAlreadyStarted);
             }
 
-            if (!sites.Exists(command.Site))
+            if (!Sites.Exists(command.Site))
             {
                 return Result(ResourceFlowRejections.NoSuchSite);
             }
 
-            var there = sites.LotsOf(command.Site).FirstOrDefault(lot => lot.Variant == variant)?.Quantity ?? 0;
+            var there = Sites.LotsOf(command.Site).FirstOrDefault(lot => lot.Variant == variant)?.Quantity ?? 0;
             return Result(
-                there > long.MaxValue - command.Lot.Quantity ? ResourceFlowRejections.DoesNotFit : ReasonCode.None);
+                there > long.MaxValue - command.Quantity ? ResourceFlowRejections.DoesNotFit : ReasonCode.None);
         }
 
         public long Apply(in EnterResourceCommand command, in CommandContext context)
         {
-            sites.Deposit(command.Site, command.Lot);
-            return command.Lot.Quantity;
+            Sites.Deposit(command.Site, state.LotOf(command.Variant, command.Quantity, command.Sums));
+            return command.Quantity;
         }
     }
 

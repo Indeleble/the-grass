@@ -58,18 +58,29 @@ public sealed class ResourceOwnership
     }
 
     /// <summary>The kind of a declared type.</summary>
-    internal ResourceChangeKind KindOf(StockFlowId flow) => _kinds[flow];
+    internal ResourceChangeKind KindOf(StockFlowKey type) => _kinds[_owners.FlowOf(type)];
 
     /// <returns>Why the emitter may not make this change; <see cref="ReasonCode.None"/> if it may.</returns>
-    internal ReasonCode Authorise(StockFlowId flow, int resourceId, CommandKey key, bool isEntry)
+    internal ReasonCode Authorise(StockFlowKey type, int resourceId, CommandKey key, bool isEntry)
     {
+        if (type == default)
+        {
+            return ResourceFlowRejections.MissingType;
+        }
+
+        // A number nobody has gives no flow, which is not the "no type" the command names.
+        var flow = _owners.FlowOf(type);
+        if (flow == default)
+        {
+            return ResourceFlowRejections.UnknownType;
+        }
+
         var verdict = _owners.Check(flow, resourceId, key.Origin, key.Emitter);
         return verdict switch
         {
-            StockFlowVerdict.MissingType => ResourceFlowRejections.MissingType,
             StockFlowVerdict.Undeclared => ResourceFlowRejections.UnknownType,
             StockFlowVerdict.NotOwner => ResourceFlowRejections.NotOwner,
-            _ => IsEntry(KindOf(flow)) == isEntry ? ReasonCode.None : ResourceFlowRejections.WrongDirection,
+            _ => IsEntry(_kinds[flow]) == isEntry ? ReasonCode.None : ResourceFlowRejections.WrongDirection,
         };
     }
 

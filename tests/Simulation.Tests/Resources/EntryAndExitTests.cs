@@ -29,6 +29,7 @@ public class EntryAndExitTests
     private readonly ResourceState _state;
     private readonly CommandQueue _queue;
     private readonly SiteId _storage;
+    private readonly StockFlowOwners _owners;
 
     public EntryAndExitTests()
     {
@@ -40,15 +41,17 @@ public class EntryAndExitTests
         var emitters = new EmitterTable([Miner, Needs, Scenario], ["mod_a"]);
         _queue = new CommandQueue(types, emitters);
 
-        var ownership = new ResourceOwnership(new StockFlowOwners(emitters, _catalogue.IdOf));
+        _owners = new StockFlowOwners(emitters, _catalogue.IdOf);
+        var ownership = new ResourceOwnership(_owners);
         ownership.Declare(Excavated, ResourceChangeKind.Extraction, Miner);
         ownership.Declare(Burnt, ResourceChangeKind.Consumption, Needs, "wood");
         ownership.Declare(Vented, ResourceChangeKind.Return, Needs);
         ownership.Declare(Initial, ResourceChangeKind.Initial, Scenario);
+        _owners.Close();
 
         var forms = new ContentTable<ReturnForm>(
             BaseForms.Select(id => new ContentEntry<ReturnForm>(id, new ReturnForm(), "base")));
-        ResourceCommands.Handle(_queue, _state.Sites, ownership, forms);
+        ResourceCommands.Handle(_queue, _state, ownership, forms);
     }
 
     [Fact]
@@ -164,9 +167,22 @@ public class EntryAndExitTests
     public void Apply_ToASiteThatDoesNotExist_IsRejected()
     {
         var ticket = _queue.SinkForSystem(Miner).Emit(
-            new EnterResourceCommand(Excavated, new SiteId(99), Stone("1")));
+            ResourceCommands.Entry(Key(Excavated), new SiteId(99), Stone("1")));
 
         AssertRejected(ResourceFlowRejections.NoSuchSite, Apply(ticket));
+    }
+
+    // CA-C019-3: what travels in the command is the whole lot.
+    [Fact]
+    public void Apply_EntryOfALotWithContinuousAttributes_KeepsItsAmountAndSums()
+    {
+        var lot = Lot.Create(_catalogue, "grain", 7, continuous: [("quality", 3_333)]);
+
+        Assert.True(Apply(Enter(Miner, Excavated, lot)).Applied);
+
+        var stored = Assert.Single(_state.Sites.LotsOf(_storage));
+        Assert.Equal((7L, (Int128)23_331), (stored.Quantity, stored.SumOf("quality")));
+        Assert.Equal(lot.Variant, stored.Variant);
     }
 
     // CA-05: an amount of a command is a whole number of minimum units, and half a piece is none.
@@ -181,7 +197,7 @@ public class EntryAndExitTests
     [InlineData(-1L)]
     public void Emit_ExitOfNothingOrLess_ThrowsAndQueuesNothing(long quantity)
     {
-        var command = new LeaveResourceCommand(Burnt, _storage, Variant("wood"), quantity, null);
+        var command = new LeaveResourceCommand(Key(Burnt), _storage, Variant("wood"), quantity, null);
 
         Assert.Throws<ArgumentException>(() => _queue.SinkForSystem(Needs).Emit(command));
     }
@@ -203,7 +219,7 @@ public class EntryAndExitTests
     [Fact]
     public void Submit_EntryByThePlayer_IsRefused()
     {
-        var command = new EnterResourceCommand(Excavated, _storage, Stone("1"));
+        var command = ResourceCommands.Entry(Key(Excavated), _storage, Stone("1"));
 
         Assert.Throws<ArgumentException>(() => { _queue.PlayerInbox.Submit(command); });
     }
@@ -211,7 +227,8 @@ public class EntryAndExitTests
     [Fact]
     public void Apply_EntryByAMod_IsRejected()
     {
-        var ticket = _queue.SinkForMod("mod_a").Emit(new EnterResourceCommand(Excavated, _storage, Stone("1")));
+        var ticket = _queue.SinkForMod("mod_a")
+            .Emit(ResourceCommands.Entry(Key(Excavated), _storage, Stone("1")));
 
         AssertRejected(ResourceFlowRejections.NotOwner, Apply(ticket));
         Assert.Equal(0, Stored("stone"));
@@ -252,6 +269,13 @@ public class EntryAndExitTests
 
     private static StockFlowId Flow(string? textId) => textId is null ? default : new StockFlowId(textId);
 
+    // A type nobody declared has no number of its own: any number past the declared ones stands for it.
+    private StockFlowKey Key(StockFlowId flow)
+    {
+        var declared = new[] { Excavated, Burnt, Vented, Initial };
+        return flow == default || declared.Contains(flow) ? _owners.KeyOf(flow) : new StockFlowKey(99);
+    }
+
     private static long Metres(string amount) => ResourceFixtures.CubicMetres(amount);
 
     private static void AssertRejected(ReasonCode reason, CommandOutcome outcome) =>
@@ -267,11 +291,11 @@ public class EntryAndExitTests
     private LotVariant Variant(string id) => Lot.Create(_catalogue, id, 1).Variant;
 
     private CommandTicket Enter(string system, StockFlowId flow, Lot lot) =>
-        _queue.SinkForSystem(system).Emit(new EnterResourceCommand(flow, _storage, lot));
+        _queue.SinkForSystem(system).Emit(ResourceCommands.Entry(Key(flow), _storage, lot));
 
     private CommandTicket Leave(string system, StockFlowId flow, string id, string amount, int? form = null) =>
         _queue.SinkForSystem(system).Emit(
-            new LeaveResourceCommand(flow, _storage, Variant(id), Metres(amount), form));
+            new LeaveResourceCommand(Key(flow), _storage, Variant(id), Metres(amount), form));
 
     private CommandOutcome Apply(CommandTicket ticket, long step = 1)
     {

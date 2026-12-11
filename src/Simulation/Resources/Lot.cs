@@ -69,7 +69,7 @@ public sealed class Lot
     public long Quantity { get; }
 
     /// <summary>Σ q·a of each continuous attribute, in the order of <see cref="LotVariant.Continuous"/>.</summary>
-    private ImmutableArray<Int128> Sums { get; }
+    internal ImmutableArray<Int128> Sums { get; }
 
     /// <summary>A lot of one resource; every discrete attribute needs a value, the continuous ones are optional.</summary>
     public static Lot Create(
@@ -119,6 +119,21 @@ public sealed class Lot
         var carried = ContinuousSums(definition, quantity, continuous);
         var variant = new LotVariant(resourceId, values, [.. carried.Select(entry => entry.Attribute)]);
         return new Lot(definition, variant, quantity, [.. carried.Select(entry => entry.Sum)]);
+    }
+
+    /// <summary>The lot of a variant that already is in load integers, as a command carries it.</summary>
+    internal static Lot FromVariant(
+        IContentTable<ResourceDefinition> resources, LotVariant variant, long quantity, ImmutableArray<Int128> sums)
+    {
+        var definition = resources.Get(variant.ResourceId);
+        var attributes = definition.Attributes.OfType<DiscreteAttributeDefinition>().ToArray();
+        var discrete = attributes
+            .Select((attribute, index) => (attribute.Id, attribute.Values[variant.Discrete[index]]))
+            .ToArray();
+        var continuous = variant.Continuous
+            .Select((attribute, position) => (definition.Attributes[attribute].Id, sums[position]))
+            .ToArray();
+        return FromSums(resources, variant.ResourceId, quantity, discrete, continuous);
     }
 
     /// <summary>The discrete values and continuous sums as text, for the save.</summary>
