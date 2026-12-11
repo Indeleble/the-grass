@@ -14,6 +14,8 @@ public partial class GameTexts : Node
 
     public TextStartup Startup { get; private set; } = null!;
 
+    public LanguageSwitcher Switcher { get; private set; } = null!;
+
     public override void _Ready()
     {
         var watch = Stopwatch.StartNew();
@@ -25,7 +27,11 @@ public partial class GameTexts : Node
         if (Startup.BlocksStartup)
         {
             Stop(Startup.Errors);
+            return;
         }
+
+        Switcher = new LanguageSwitcher(GetTree().Root);
+        Switcher.Deliver(Startup.Catalogue, Startup.Languages);
     }
 
     // 'data/' sits next to the exported executable (ADR-0007, decision 7); from the editor it is at the repository root.

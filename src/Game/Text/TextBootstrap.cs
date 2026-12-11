@@ -9,17 +9,16 @@ namespace TheGrass.Game.Text;
 
 /// <summary>The texts as they stand after start-up.</summary>
 /// <param name="Errors">Technical errors that block the start, in English; they never go through the catalogue.</param>
+/// <param name="Languages">The installed languages, by the code the catalogue knows each one by.</param>
 /// <param name="Report">What went wrong in the texts of each mod.</param>
 public sealed record TextStartup(
     TextCatalogue Catalogue,
     LanguageChooser Chooser,
+    IReadOnlyList<string> Languages,
     ModTextReport Report,
     IReadOnlyList<string> Errors)
 {
     public bool BlocksStartup => Errors.Count > 0;
-
-    /// <summary>The installed languages, by the code the catalogue knows each one by.</summary>
-    public IReadOnlyList<string> Languages => throw new NotImplementedException();
 }
 
 /// <summary>Takes the texts from <c>Content</c> to <c>Presentation</c>. No engine types: tests compile this file.</summary>
@@ -66,7 +65,7 @@ public static class TextBootstrap
             chooser.ApplyStartupLanguage();
         }
 
-        return new TextStartup(catalogue, chooser, report, errors);
+        return new TextStartup(catalogue, chooser, [.. metadata.Languages.Select(language => language.Code)], report, errors);
     }
 
     private static List<string> BlockingErrors(
