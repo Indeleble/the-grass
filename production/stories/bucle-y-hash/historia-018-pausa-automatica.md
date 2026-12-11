@@ -1,11 +1,11 @@
 # Historia 018: Pausa automática y enfriamiento
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-018-pausa-automatica
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -45,8 +45,19 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `--filter "FullyQualifiedName~AutoPauseTests"` → 15 de 15 con error (`NotImplementedException` en `AutoPause`).
+**Verde final** (lo rellena /dev-story): `--filter "FullyQualifiedName~Presentation.Tests.Time"` → 200 correctas.
+
+Criterios: CA-16, CA-18, CA-18b, -18b2, -18c, -18c2 y CA-19b con `AutoPauseTests`. La marca en pantalla y el historial son de avisos.
+
+Decisiones propias:
+- El enfriamiento se mide en pasos desde el paso de la pausa (`días × 86.400 / world_step_s`).
+- La fuente de avisos es la interfaz `ICriticalAlertSource` (claves de identidad por paso), declarada en `Presentation`; la implementará quien conecte los avisos.
+- Un aviso crítico que no va a pausar (opción desactivada o en enfriamiento) no detiene la autorización de pasos.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `src/Presentation/Time/{AutoPause,StepClock}.cs`
+1. Con el ejecutor en hilo propio, este se detiene tras cualquier aviso nuevo aunque no vaya a pausar; sigue cuando el reloj recoge el resultado. — Consecuencia: como mucho un fotograma de retraso en ese paso. — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md

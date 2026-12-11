@@ -22,6 +22,7 @@ public sealed class StepClock
     private readonly IRealTimeSource _time;
     private readonly Calendar _calendar;
     private readonly int? _stepCap;
+    private readonly AutoPause? _autoPause;
 
     // Steps authorized and not published yet, in order.
     private readonly List<Stretch> _stretches = [];
@@ -49,6 +50,7 @@ public sealed class StepClock
         _time = time;
         _calendar = calendar;
         _stepCap = stepCap;
+        _autoPause = autoPause;
     }
 
     private bool IsRunning => _planner.Effective.Run == TimeRunState.Running;
@@ -98,15 +100,18 @@ public sealed class StepClock
             _runner.Authorize(_nextStep++);
             TakeResults();
 
-            // Nothing runs after a step with a new critical alert until the host has seen it (D8).
-            if (stretch.Result is { HasNewCriticalAlert: true })
+            // Nothing runs after a step whose alert is going to pause (D8).
+            if (Pauses(stretch))
             {
                 return;
             }
         }
     }
 
-    private bool IsHeldByAlert() => _stretches.Any(stretch => stretch.Result is { HasNewCriticalAlert: true });
+    private bool IsHeldByAlert() => _stretches.Any(Pauses);
+
+    private bool Pauses(Stretch stretch) =>
+        stretch.Result is { HasNewCriticalAlert: true } && _autoPause?.WouldPause(stretch.Step) == true;
 
     // Real time is lost, never steps: the clock jumps and the next step is the same it would have been.
     private int LoseTheBacklogBeyondTheCap(TimeSpan now)
@@ -141,9 +146,14 @@ public sealed class StepClock
     {
         while (_stretches.Count > 0 && _stretches[0] is { Result: { } result } stretch && now >= stretch.End)
         {
+            var pauses = Pauses(stretch);
             _stretches.RemoveAt(0);
             _published.Add(result);
-            _planner.CompleteStep(anotherInProgress: _stretches.Count > 0);
+            _planner.CompleteStep(pauses, anotherInProgress: _stretches.Count > 0);
+            if (result.HasNewCriticalAlert)
+            {
+                _autoPause?.Publish(result.Step, paused: _planner.Effective.Run == TimeRunState.AutoPaused);
+            }
         }
     }
 
