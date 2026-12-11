@@ -185,6 +185,11 @@ public static class SaveHeaderCodec
                 nameof(mod));
         }
 
+        if (SavedMod.FormError(mod.Id, mod.Version) is { } error)
+        {
+            throw new ArgumentException(error, nameof(mod));
+        }
+
         writer.Write(mod.Id);
         writer.Write(mod.Version);
         writer.Write(mod.Fingerprint.Span);
@@ -196,7 +201,9 @@ public static class SaveHeaderCodec
         var version = reader.ReadString();
         var fingerprint = new byte[FingerprintBytes];
         reader.ReadBytes(fingerprint);
-        return new SavedMod(id, version, fingerprint);
+        return SavedMod.FormError(id, version) is { } error
+            ? throw new InvalidDataException(error)
+            : new SavedMod(id, version, fingerprint);
     }
 
     private static void WriteList<T>(CanonicalWriter writer, IEnumerable<T> items, Action<T> write)
