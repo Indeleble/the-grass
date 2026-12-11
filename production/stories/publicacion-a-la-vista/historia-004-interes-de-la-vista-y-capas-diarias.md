@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~ViewInterestTests"` → `Con error: 12, Superado: 0, Total: 12`; todos con `System.NotImplementedException` en `PublisherRegistry.Register(IDailyLayerSource)` (constructor del fixture).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

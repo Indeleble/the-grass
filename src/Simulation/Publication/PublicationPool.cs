@@ -65,6 +65,8 @@ internal sealed class PublicationPool : ISimulationView
         }
     }
 
+    public void SetInterest(ViewInterest interest) => throw new NotImplementedException();
+
     public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
     {
         lock (_gate)

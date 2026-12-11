@@ -13,4 +13,7 @@ public interface ISimulationView
     /// <see cref="InvalidOperationException"/> if the view does not hold it.
     /// </summary>
     void Release(StepPublication publication);
+
+    /// <summary>Replaces the interest of the view; phase 7 of the next step reads it.</summary>
+    void SetInterest(ViewInterest interest);
 }

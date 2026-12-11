@@ -45,6 +45,16 @@ public sealed class PublisherRegistry : IStepPublisher
         _publishers.Insert(position, publisher);
     }
 
+    /// <summary>Throws <see cref="InvalidOperationException"/> if the layer already has an owner.</summary>
+    public void Register(IDailyLayerSource source) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Publishes the last step again, between two steps, if the view has changed its interest since: a paused game
+    /// runs no phase 7. It carries the state only, and no events or chunks, which that step already delivered. Returns
+    /// false if there was nothing to publish. It belongs to the simulation thread.
+    /// </summary>
+    public bool PublishBetweenSteps() => throw new NotImplementedException();
+
     public void Publish(in StepContext context)
     {
         var publish = new PublishContext(context);
