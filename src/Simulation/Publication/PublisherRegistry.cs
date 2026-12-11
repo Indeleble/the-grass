@@ -18,7 +18,7 @@ public sealed class PublisherRegistry : IStepPublisher
     private StepContext? _lastStep;
     private ViewInterest _publishedInterest = ViewInterest.None;
 
-    public PublisherRegistry(SnapshotArrayPools? pools = null)
+    public PublisherRegistry(SnapshotArrayPools? pools = null, GameStateChannel? gameState = null)
     {
         _writer = new PublicationWriter(_pool);
         _arrays = pools ?? new SnapshotArrayPools();

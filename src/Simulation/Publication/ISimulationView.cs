@@ -14,6 +14,8 @@ public interface ISimulationView
     /// </summary>
     void Release(StepPublication publication);
 
+    GameStatePublication GameState { get; }
+
     /// <summary>Replaces the interest of the view; phase 7 of the next step reads it.</summary>
     void SetInterest(ViewInterest interest);
 }

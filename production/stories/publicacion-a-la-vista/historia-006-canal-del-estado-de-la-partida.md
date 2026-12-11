@@ -1,7 +1,7 @@
 # Historia 006: Canal del estado de la partida y del resumen final
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~GameStateChannelTests` → `Con error: 10, Superado: 0, Total: 10`. Todos con `System.NotImplementedException` (en `PublicationPool.get_GameState` y en el constructor de `GameStatePublication`); en los de validación, «Expected: ArgumentException, Actual: NotImplementedException».
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

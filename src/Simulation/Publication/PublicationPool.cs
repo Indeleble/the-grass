@@ -43,6 +43,8 @@ internal sealed class PublicationPool : ISimulationView
 
     public ViewInterest Interest => Volatile.Read(ref _interest);
 
+    public GameStatePublication GameState => throw new NotImplementedException();
+
     /// <summary>True if the buffer being written holds something the view has not been given.</summary>
     public bool HoldsUnsent => _merging;
 
