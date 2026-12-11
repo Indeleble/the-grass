@@ -10,9 +10,6 @@ namespace TheGrass.Simulation.MapGeneration;
 /// </summary>
 internal sealed class StartPond
 {
-    // Spacing of the polyline of the arc: the side of a cell. Technical, not a design value.
-    private const double SampleM = 2;
-
     private readonly Polyline _arc;
     private readonly MapPoint _centre;
     private readonly MapPoint _mouth;
@@ -54,26 +51,15 @@ internal sealed class StartPond
         var shape = data.TechnicalShape;
         var radius = data.Landforms.MeanderRadiusM;
         var abscissa = axis.ApexAbscissa + shape.PondApexDistanceM;
-        var side = outerIsPositive ? 1 : -1;
-        var centre = axis.PointAt(abscissa, side * shape.PondCentreAxisDistanceM);
-        var outward = Direction(axis.PointAt(abscissa), axis.PointAt(abscissa, side));
-        var downstream = Direction(axis.PointAt(abscissa - SampleM), axis.PointAt(abscissa + SampleM));
-
-        var half = shape.PondApertureDeg * Math.PI / 360;
-        var points = new MapPoint[(int)Math.Ceiling(2 * half * radius / SampleM) + 1];
-        for (var i = 0; i < points.Length; i++)
-        {
-            // DetMath takes angles from 0 to a full turn: the angle by its size and its side restored.
-            var angle = half * ((2.0 * i / (points.Length - 1)) - 1);
-            var (cos, sin) = (DetMath.Cos(Math.Abs(angle)), Math.CopySign(DetMath.Sin(Math.Abs(angle)), angle));
-            points[i] = new MapPoint(
-                centre.X + (radius * ((cos * outward.X) + (sin * downstream.X))),
-                centre.Z + (radius * ((cos * outward.Z) + (sin * downstream.Z))));
-        }
+        var arc = AbandonedMeanders.Arc(
+            axis,
+            abscissa,
+            outerIsPositive ? 1 : -1,
+            new ArcShape(shape.PondCentreAxisDistanceM, radius, shape.PondApertureDeg));
 
         // The end nearer the vertex drops straight to the channel, which here runs along the axis.
-        var mouth = axis.PointAt(abscissa - (radius * DetMath.Sin(half)));
-        return new StartPond(new Polyline(points), centre, mouth, data);
+        var mouth = axis.PointAt(abscissa - (radius * DetMath.Sin(shape.PondApertureDeg * Math.PI / 360)));
+        return new StartPond(arc.Line, arc.Centre, mouth, data);
     }
 
     /// <summary>The surface with the pond and its connection cut into it.</summary>
@@ -87,12 +73,12 @@ internal sealed class StartPond
         }
 
         var cut = surface;
-        if (ground < cut.Height && ToSegment(at, _arc[0], _mouth) <= halfChannel)
+        if (ground < cut.Height && Polyline.ToSegment(at, _arc[0], _mouth).Distance <= halfChannel)
         {
             cut = new ProfileSample(ground, ValleyForm.PondConnection, 0);
         }
 
-        var floor = ground - _depth + (Math.Max(ToArc(at) - _halfWidth, 0) * _wallTangent);
+        var floor = ground - _depth + (Math.Max(_arc.DistanceTo(at) - _halfWidth, 0) * _wallTangent);
         return floor < cut.Height ? new ProfileSample(floor, ValleyForm.Pond, 0) : cut;
     }
 
@@ -105,29 +91,4 @@ internal sealed class StartPond
     // How far the walls go from the floor of the pond up to the dry bed.
     private static double WallRun(MapGenerationData data) =>
         (data.Landforms.PondDepthM + data.River.ChannelDepthM) / WallTangent(data);
-
-    private static MapPoint Direction(MapPoint from, MapPoint to)
-    {
-        var length = from.DistanceTo(to);
-        return new MapPoint((to.X - from.X) / length, (to.Z - from.Z) / length);
-    }
-
-    private static double ToSegment(MapPoint point, MapPoint a, MapPoint b)
-    {
-        var (dx, dz) = (b.X - a.X, b.Z - a.Z);
-        var along = (((point.X - a.X) * dx) + ((point.Z - a.Z) * dz)) / ((dx * dx) + (dz * dz));
-        var t = Math.Clamp(along, 0, 1);
-        return point.DistanceTo(new MapPoint(a.X + (t * dx), a.Z + (t * dz)));
-    }
-
-    private double ToArc(MapPoint point)
-    {
-        var least = double.MaxValue;
-        for (var i = 0; i + 1 < _arc.Count; i++)
-        {
-            least = Math.Min(least, ToSegment(point, _arc[i], _arc[i + 1]));
-        }
-
-        return least;
-    }
 }
