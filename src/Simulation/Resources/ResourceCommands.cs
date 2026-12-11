@@ -117,9 +117,32 @@ public static class ResourceCommands
         ArgumentNullException.ThrowIfNull(state);
         queue.RegisterHandler(new EnterHandler(state, ownership));
         queue.RegisterHandler(new LeaveHandler(state.Sites, ownership, returnForms));
+        queue.RegisterHandler(new EnterLooseHandler(state, ownership));
     }
 
     private static CommandResult Result(ReasonCode reason) => new(reason == ReasonCode.None, reason);
+
+    // Whether the emitter may bring this in now, whatever the place it names.
+    private static ReasonCode AuthoriseEntry(
+        ResourceOwnership ownership, StockFlowKey flow, int resourceId, CommandKey key)
+    {
+        var reason = ownership.Authorise(flow, resourceId, key, isEntry: true);
+        if (reason != ReasonCode.None)
+        {
+            return reason;
+        }
+
+        // What a game starts with comes in with its first step, never later (rule 6c).
+        return ownership.KindOf(flow) == ResourceChangeKind.Initial && key.Step > 0
+            ? ResourceFlowRejections.GameAlreadyStarted
+            : ReasonCode.None;
+    }
+
+    private static bool Fits(ResourceSites sites, SiteId site, LotVariant variant, long quantity)
+    {
+        var there = sites.LotsOf(site).FirstOrDefault(lot => lot.Variant == variant)?.Quantity ?? 0;
+        return there <= long.MaxValue - quantity;
+    }
 
     private sealed class EnterHandler(ResourceState state, ResourceOwnership ownership)
         : ICommandHandler<EnterResourceCommand>
@@ -128,17 +151,10 @@ public static class ResourceCommands
 
         public CommandResult Validate(in EnterResourceCommand command, in CommandContext context)
         {
-            var variant = command.Variant;
-            var reason = ownership.Authorise(command.Flow, variant.ResourceId, context.Key, isEntry: true);
+            var reason = AuthoriseEntry(ownership, command.Flow, command.Variant.ResourceId, context.Key);
             if (reason != ReasonCode.None)
             {
                 return Result(reason);
-            }
-
-            // What a game starts with comes in with its first step, never later (rule 6c).
-            if (ownership.KindOf(command.Flow) == ResourceChangeKind.Initial && context.Key.Step > 0)
-            {
-                return Result(ResourceFlowRejections.GameAlreadyStarted);
             }
 
             if (!Sites.Exists(command.Site))
@@ -151,15 +167,47 @@ public static class ResourceCommands
                 return Result(ResourceFlowRejections.MalformedLot);
             }
 
-            var there = Sites.LotsOf(command.Site).FirstOrDefault(lot => lot.Variant == variant)?.Quantity ?? 0;
             return Result(
-                there > long.MaxValue - command.Quantity ? ResourceFlowRejections.DoesNotFit : ReasonCode.None);
+                Fits(Sites, command.Site, command.Variant, command.Quantity)
+                    ? ReasonCode.None
+                    : ResourceFlowRejections.DoesNotFit);
         }
 
         public long Apply(in EnterResourceCommand command, in CommandContext context)
         {
             // Validate has just built the same lot.
             Sites.Deposit(command.Site, state.LotOf(command.Variant, command.Quantity, command.Sums)!);
+            return command.Quantity;
+        }
+    }
+
+    private sealed class EnterLooseHandler(ResourceState state, ResourceOwnership ownership)
+        : ICommandHandler<EnterLooseResourceCommand>
+    {
+        private ResourceSites Sites => state.Sites;
+
+        public CommandResult Validate(in EnterLooseResourceCommand command, in CommandContext context)
+        {
+            var reason = AuthoriseEntry(ownership, command.Flow, command.Variant.ResourceId, context.Key);
+            if (reason != ReasonCode.None)
+            {
+                return Result(reason);
+            }
+
+            if (state.LotOf(command.Variant, command.Quantity, command.Sums) is null)
+            {
+                return Result(ResourceFlowRejections.MalformedLot);
+            }
+
+            return Result(
+                Sites.PileAt(command.Cell) is { } pile && !Fits(Sites, pile, command.Variant, command.Quantity)
+                    ? ResourceFlowRejections.DoesNotFit
+                    : ReasonCode.None);
+        }
+
+        public long Apply(in EnterLooseResourceCommand command, in CommandContext context)
+        {
+            Sites.DropOnPile(command.Cell, state.LotOf(command.Variant, command.Quantity, command.Sums)!);
             return command.Quantity;
         }
     }

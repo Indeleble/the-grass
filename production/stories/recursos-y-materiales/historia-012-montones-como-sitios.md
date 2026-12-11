@@ -1,11 +1,11 @@
 # Historia 012: Montones sueltos como sitios de una celda
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/recursos-y-materiales-012-montones-como-sitios
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -48,7 +48,20 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Recursos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~LoosePileTests"`: Con error 9, Superado 0 (`NotImplementedException`, `resources.enter_loose` sin manejador, el montón sin celda se puede crear y la versión 1 se lee).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Resources|FullyQualifiedName~CommandRules"`: 213 correctas, 0 errores; build sin warnings.
+
+Criterios (`LoosePileTests`): CA-18/18b `EnterLoose_AtACell_…` · CA-19 `EnterLoose_TwoResourcesInOneCell_…` · CA-20 `Pile_CarriedToACellWithAPile_…` · CA-09 `Pile_OfTheSmallestAmount_…` · determinismo `Piles_TakeTheirIds…` · rendimiento `PileAt_AmongThousandsOfPiles_…` (búsqueda binaria por celda). Soak aplazado.
+
+Archivos reales: `LoosePiles.cs`, `ResourceSites.cs`, `ResourceState.cs`, `ResourceCommands.cs` (4). Tests en `tests/Simulation.Tests/Resources/` (ADR-0026).
+
+**Desviaciones y decisiones:**
+- `[PREGUNTA: aplicada la recomendada]` Comando nuevo `resources.enter_loose`: sin él no hay forma de que un emisor haga nacer un montón por comando. Mismos tipos y dueños que `resources.enter`.
+- `[PREGUNTA: aplicada la recomendada]` El estado de recursos pasa a versión 2 (el montón guarda su celda) y no lee la 1: no hay partidas guardadas.
+- Recoger y dejar un montón por comando es la 009; aquí CA-20 se prueba con las operaciones internas.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: LoosePiles, ResourceSites, ResourceState, ResourceCommands
+1. `ResourceSites` pasa de las 300 líneas orientativas — Consecuencia: cuesta más leerla y la 009 le añadirá más — Propuesta: deuda (disparador: la próxima historia que le añada operaciones; separar reservas y compromisos).
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md; épica entidades

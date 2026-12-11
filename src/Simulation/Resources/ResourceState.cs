@@ -6,6 +6,7 @@ using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Resources;
 
@@ -19,7 +20,8 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
     public string SystemId => ResourceTable;
 
-    public int StateVersion => 1;
+    // 2: a pile says its cell.
+    public int StateVersion => 2;
 
     private StockQueries? _stock;
 
@@ -38,7 +40,8 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
     public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
     {
-        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+        // A pile of version 1 has no cell to be put back in, and no game was ever saved with it.
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 2);
         var nextId = reader.ReadInt64();
         var resourceIds = context.ResolveContentIds(ResourceTable, ReadResourceTextIds(reader));
         var sites = ReadSites(reader, resourceIds, nextId);
@@ -74,6 +77,11 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
         writer.Write(site.Id.Value);
         writer.Write((byte)site.Kind);
         writer.Write(site.IsAvailable);
+        if (site.Kind == SiteKind.Pile)
+        {
+            writer.Write(site.Cell.Value);
+        }
+
         writer.WriteCount(site.Lots.Length);
         foreach (var lot in site.Lots)
         {
@@ -147,6 +155,9 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
         var count = reader.ReadCount();
         var sites = new List<SiteContents>(count);
         var previous = 0L;
+
+        // Only asked, never iterated.
+        var pileCells = new HashSet<CellIndex>();
         for (var i = 0; i < count; i++)
         {
             var id = reader.ReadInt64();
@@ -154,14 +165,25 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
             Require(id > previous && id < nextId && Enum.IsDefined(kind), "a site has a wrong id or kind");
             var isAvailable = reader.ReadBoolean();
             Require(isAvailable || kind == SiteKind.Storage, "only a storage can be unavailable");
+            var cell = kind == SiteKind.Pile ? ReadPileCell(reader, pileCells) : default;
             var lots = ReadLots(reader, resourceIds);
+            Require(kind != SiteKind.Pile || !lots.IsEmpty, "a pile has nothing in it");
             var holds = ReadHolds(reader, lots);
             Require(holds.IsEmpty || kind == SiteKind.Storage, "only a storage can set amounts aside");
-            sites.Add(new SiteContents(new SiteId(id), kind, isAvailable, lots, holds));
+            sites.Add(new SiteContents(new SiteId(id), kind, isAvailable, lots, holds, cell));
             previous = id;
         }
 
         return sites;
+    }
+
+    private CellIndex ReadPileCell(ICanonicalReader reader, HashSet<CellIndex> taken)
+    {
+        var value = reader.ReadInt32();
+        Require(value >= 0, "a pile is in no cell");
+        var cell = new CellIndex(value);
+        Require(taken.Add(cell), "two piles are in one cell");
+        return cell;
     }
 
     private ImmutableArray<Hold> ReadHolds(ICanonicalReader reader, ImmutableArray<Lot> lots)

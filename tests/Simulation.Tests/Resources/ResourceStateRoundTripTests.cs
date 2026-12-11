@@ -82,7 +82,7 @@ public class ResourceStateRoundTripTests
     {
         var state = new ResourceState(catalogue);
         var storage = state.Sites.Create(SiteKind.Storage);
-        var pile = state.Sites.Create(SiteKind.Pile);
+        var pile = state.Sites.CreateOfKind(SiteKind.Pile);
         state.Sites.Create(SiteKind.Transit);
 
         state.Sites.Deposit(storage, Lot.Create(catalogue, "wood", 7));

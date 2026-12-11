@@ -206,7 +206,7 @@ public class ReservationTests
     [Fact]
     public void Commands_OnWhatIsNotAStorage_AreRejected()
     {
-        var pile = Sites.Create(SiteKind.Pile);
+        var pile = Sites.CreateOfKind(SiteKind.Pile);
         Sites.Deposit(pile, Lot.Create(_catalogue, "stone", 3));
         var missing = new SiteId(99);
 

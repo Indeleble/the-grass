@@ -4,6 +4,7 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Tests.Resources;
 
@@ -37,6 +38,10 @@ internal static class ResourceFixtures
         entries.AddRange(extraIds.Select(id => Entry(id, ResourceDefinition.Create(id, "m3", SomeMass))));
         return new ContentTable<ResourceDefinition>(entries);
     }
+
+    /// <summary>A new site of the kind; a pile needs a cell, and one test makes only one this way.</summary>
+    public static SiteId CreateOfKind(this ResourceSites sites, SiteKind kind) =>
+        kind == SiteKind.Pile ? sites.CreatePile(new CellIndex(0)) : sites.Create(kind);
 
     /// <summary>Cubic centimetres of an amount written in cubic metres.</summary>
     public static long CubicMetres(string amount) =>
