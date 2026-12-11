@@ -168,6 +168,22 @@ public class LoosePileTests
             new CanonicalReader(writer.WrittenBytes.ToArray()), 1, new CatalogueLoadContext(_catalogue)));
     }
 
+    // A load has no cell, so emptying it must not touch the pile of cell 0.
+    [Fact]
+    public void EmptyingALoad_LeavesThePileOfTheFirstCellInItsPlace()
+    {
+        var sites = new ResourceState(_catalogue).Sites;
+        var first = new CellIndex(0);
+        var pile = sites.DropOnPile(first, Lot.Create(_catalogue, "stone", 1));
+        var load = sites.Create(SiteKind.Transit);
+        sites.Deposit(load, Lot.Create(_catalogue, "stone", 1));
+
+        Assert.True(sites.TryWithdraw(load, Variant("stone"), 1, out _));
+
+        Assert.False(sites.Exists(load));
+        Assert.Equal(pile, sites.PileAt(first));
+    }
+
     private LotVariant Variant(string id) => Lot.Create(_catalogue, id, 1).Variant;
 
     private long TotalOfEverySite() => Sites.Ids.Sum(site => Sites.LotsOf(site).Sum(lot => lot.Quantity));
