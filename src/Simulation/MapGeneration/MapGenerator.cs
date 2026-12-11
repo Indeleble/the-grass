@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
+using TheGrass.Simulation.Randomness;
 
 namespace TheGrass.Simulation.MapGeneration;
 
@@ -12,6 +13,11 @@ public sealed class MapGenerator : IMapGenerator
     private readonly IReadOnlyList<IMapGenerationStep> _steps;
 
     internal MapGenerator(IReadOnlyList<IMapGenerationStep> steps) => _steps = steps;
+
+    /// <summary>The generator of the game, with the steps written so far.</summary>
+    /// <param name="bankFlatWidthM">"separacion_nodos_min_m" of logistics, which the roads own.</param>
+    public static MapGenerator Create(RollPurposeRegistry purposes, double bankFlatWidthM) =>
+        new([new SkeletonStep(new MapGenRollPurposes(purposes), bankFlatWidthM)]);
 
     private static ReadOnlySpan<MapGenerationPhase> WorkingPhases =>
     [

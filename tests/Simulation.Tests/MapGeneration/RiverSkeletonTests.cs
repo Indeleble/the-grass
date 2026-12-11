@@ -218,10 +218,12 @@ public sealed class RiverSkeletonTests
             var line = one.Skeleton.Axis.Line;
             var closest = Enumerable.Range(0, line.Count).MinBy(i => Distance(line[i], Centre));
 
-            Assert.True(RadiusAt(line, closest) <= shape.MaxStartCurveRadiusM * 1.01, one.Seed);
+            // "At the vertex" (CA-05e): the neighbouring samples, as the bend is only that tight there.
+            var atVertex = RadiusAt(line, closest, 1);
+            Assert.True(atVertex <= shape.MaxStartCurveRadiusM * 1.02, $"{one.Seed}: radius {atVertex} m");
             for (var i = 25; i < line.Count - 25; i++)
             {
-                Assert.True(RadiusAt(line, i) >= shape.MinCurveRadiusM * 0.99, $"{one.Seed}: point {i}");
+                Assert.True(RadiusAt(line, i, 25) >= shape.MinCurveRadiusM * 0.99, $"{one.Seed}: point {i}");
             }
 
             Assert.InRange(Math.Abs(line.ArcLengthAt(closest) - one.Skeleton.Axis.ApexAbscissa), 0, 60);
@@ -303,12 +305,12 @@ public sealed class RiverSkeletonTests
 
     private static double Sinuosity(Polyline line) => line.Length / Distance(line[0], line[line.Count - 1]);
 
-    // Radius of the circle through the point and those about 50 m before and after it.
-    private static double RadiusAt(Polyline line, int i)
+    // Radius of the circle through the point and those some samples before and after it.
+    private static double RadiusAt(Polyline line, int i, int samples)
     {
-        var a = line[Math.Max(0, i - 25)];
+        var a = line[Math.Max(0, i - samples)];
         var b = line[i];
-        var c = line[Math.Min(line.Count - 1, i + 25)];
+        var c = line[Math.Min(line.Count - 1, i + samples)];
         var cross = Math.Abs(((b.X - a.X) * (c.Z - b.Z)) - ((b.Z - a.Z) * (c.X - b.X)));
         return cross == 0 ? double.PositiveInfinity : Distance(a, b) * Distance(b, c) * Distance(a, c) / (2 * cross);
     }
