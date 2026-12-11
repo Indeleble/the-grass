@@ -1,13 +1,13 @@
 # Historia 003: Listas de IDs de texto, alias y política de ID ausente
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/guardado-y-carga-003-ids-de-contenido-y-ausentes
+> **Rama**: sesion/r1-guardado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), regla 25; `partida/opciones-y-mods` (aprobada), regla 20
@@ -50,6 +50,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Guardado/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~ContentIdResolutionTests"` → `Con error: 19, Superado: 0, Total: 19`. Motivo: `System.NotImplementedException` en las firmas de `ContentAliasTable`, `ContentIdList` y `ContentIdResolver` (los `Assert.Throws` esperaban `InvalidOperationException` / `InvalidDataException`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
