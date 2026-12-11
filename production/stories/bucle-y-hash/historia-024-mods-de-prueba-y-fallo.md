@@ -1,13 +1,13 @@
 # Historia 024: Mods de prueba contra `ModApi` y `fallo_de_mod`
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-024-mods-de-prueba-y-fallo
+> **Rama**: sesion/r3-nucleo
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/opciones-y-mods/especificacion.md` (estado: aprobado), reglas 17, 18, 20 y 21
@@ -24,12 +24,12 @@
 - Límite: sin presupuesto propio en el MVP.
 
 ## Criterios de aceptación
-- [ ] CA-B024-1: GIVEN los mods de prueba THEN su proyecto solo referencia `TheGrass.ModApi` y la BCL, comprobado por test.
-- [ ] CA-B024-2: GIVEN un mod que emite por el traductor de comandos y lanza en un anuncio THEN los comandos de esa llamada se descartan, los de otros mods se aplican y se notifica el fallo con (mod, día).
-- [ ] CA-B024-3: GIVEN ese mod en el anuncio siguiente THEN se le llama con normalidad.
-- [ ] CA-B024-4: GIVEN un mod cuyo `Initialize` lanza THEN la partida no empieza y el error nombra el mod.
-- [ ] Determinismo: dos ejecuciones con el mod que falla dan el mismo hash en cada paso.
-- [ ] Rendimiento: sin impacto esperado cuando ningún mod falla.
+- [x] CA-B024-1 (`TheTestMods_ReferenceOnlyModApiAndTheBaseLibrary`): GIVEN los mods de prueba THEN su proyecto solo referencia `TheGrass.ModApi` y la BCL, comprobado por test.
+- [x] CA-B024-2 (`Run_AModEmitsAndThrows_DropsItsCommandsKeepsTheOthersAndTellsTheFailure`, `Run_AFailureOnTheSecondDay_TellsThatDay`): GIVEN un mod que emite por el traductor de comandos y lanza en un anuncio THEN los comandos de esa llamada se descartan, los de otros mods se aplican y se notifica el fallo con (mod, día).
+- [x] CA-B024-3 (`Run_TheAnnouncementAfterAFailure_CallsTheModAsUsual`): GIVEN ese mod en el anuncio siguiente THEN se le llama con normalidad.
+- [x] CA-B024-4 (`Initialize_AModThrows_DoesNotStartTheGameAndNamesTheMod`): GIVEN un mod cuyo `Initialize` lanza THEN la partida no empieza y el error nombra el mod.
+- [x] Determinismo (`Run_WithAFailingMod_TwiceGivesTheSameHashInEveryStep`): dos ejecuciones con el mod que falla dan el mismo hash en cada paso.
+- [x] Rendimiento (un `try` sin coste cuando nada falla; sin medida): sin impacto esperado cuando ningún mod falla.
 
 ## Notas de implementación
 - La notificación sale por una interfaz interna del anfitrión (falsa en el test); la fila del aviso `fallo_de_mod` es de la épica de avisos (ADR-0022 D9). (confirmado por el usuario, 2026-12-05)
@@ -50,10 +50,18 @@
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
+## Desviaciones y decisiones
+- La interfaz de aviso es `IModFailureSink` (pública, de `Simulation`) y es un parámetro obligatorio de `ModHostGame`.
+- Un fallo en `Initialize` lanza `ModStartException`; se ha cambiado `Subscribe_AValueThatIsNotAnAnnouncement_Throws` para esperarla.
+- Un fallo de un commit (`9a1c4b74`) corrige una cuenta mal hecha del test.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED · Archivos: `ModHost.cs`, `tests/TestMods/`, `ModFailureTests.cs`
+
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más /soak-test.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Tests.Mods.Mod"` → 6 con error y 37 en verde: la excepción del mod sale del paso (`InvalidOperationException : The test mod fails on this step.`) y `Initialize` lanza la excepción cruda en vez de `ModStartException`. CA-B024-1 nace en verde (caracteriza el proyecto nuevo).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Tests.Mods.Mod"` → 43 pasan, 0 fallan (con los de arquitectura, 487); `dotnet build TheGrass.sln` sin warnings; formato limpio. Soak aplazado (sin línea base).
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-023-suscriptores-de-mod.md
