@@ -16,6 +16,9 @@ public partial class GameTexts : Node
 
     public LanguageSwitcher Switcher { get; private set; } = null!;
 
+    /// <summary>The catalogue in use: views compose their texts with this one.</summary>
+    public ITextCatalogue Catalogue { get; private set; } = null!;
+
     public override void _Ready()
     {
         FontGlyphProbe.PinTypeface();
@@ -32,7 +35,20 @@ public partial class GameTexts : Node
         }
 
         Switcher = new LanguageSwitcher(GetTree().Root);
-        Switcher.Deliver(Startup.Catalogue, Startup.Languages);
+        DeliverToEngine();
+    }
+
+    private void DeliverToEngine()
+    {
+        if (PseudoLanguageSwitch.IsRequested([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]))
+        {
+            Catalogue = PseudoLanguageSwitch.Create(Startup, PseudoLanguageSwitch.ReadMargin(DataFolder()));
+            Switcher.Deliver(Catalogue, [LanguageChain.English]);
+            return;
+        }
+
+        Catalogue = Startup.Catalogue;
+        Switcher.Deliver(Catalogue, Startup.Languages);
     }
 
     // 'data/' sits next to the exported executable (ADR-0007, decision 7); from the editor it is at the repository root.
