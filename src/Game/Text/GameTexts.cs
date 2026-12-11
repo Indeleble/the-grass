@@ -22,7 +22,7 @@ public partial class GameTexts : Node
 
         // No mod loader yet: it will give the ids of the active mods, in load order (ADR-0021 D5).
         var layers = TextBootstrap.Layers(DataFolder(), ProjectSettings.GlobalizePath("user://mods"), []);
-        Startup = TextBootstrap.Load(layers, new SessionLanguageSetting(), SystemLocaleProvider.Read());
+        Startup = TextBootstrap.Load(layers, new SessionLanguageSetting(), SystemLocaleProvider.Read(), FontGlyphProbe.HasGlyph);
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"texts: loaded in {watch.Elapsed.TotalMilliseconds:F1} ms"));
         if (Startup.BlocksStartup)
         {

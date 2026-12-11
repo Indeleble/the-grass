@@ -26,6 +26,8 @@ public static class TextBootstrap
 {
     private const string BaseOrigin = "base";
     private const string MissingEnglish = "base: the base game has no 'en' language in data/locale";
+    private const string MissingGlyphKind = "MissingGlyph";
+    private const string MissingGlyphDetail = "character without glyph in the game's typeface";
 
     // [PREGUNTA: aplicada la recomendada] The game has no table of parameter kinds yet and no text uses '_gender' or '_sex'.
     private static readonly Dictionary<string, IReadOnlyDictionary<string, ParameterKind>> Signatures = [];
@@ -60,6 +62,7 @@ public static class TextBootstrap
             .Add(set.Notices.Select(Issue))
             .Add(metadata.Diagnostics)
             .Add(meaning.Diagnostics)
+            .Add(hasGlyph is null ? [] : GlyphIssues(meaning.Accepted, hasGlyph))
             .Build();
         var errors = BlockingErrors(baseOrigin, set, metadata, [.. metadata.Diagnostics, .. meaning.Diagnostics]);
 
@@ -93,6 +96,21 @@ public static class TextBootstrap
 
         return errors;
     }
+
+    // A warning, not an error: the text is shown and the mod may bring its own typeface.
+    private static IEnumerable<ModTextIssue> GlyphIssues(
+        IReadOnlyDictionary<string, IReadOnlyList<TextEntry>> languages,
+        Func<int, bool> hasGlyph) =>
+        languages.OrderBy(language => language.Key, StringComparer.Ordinal)
+            .SelectMany(language => GlyphCoverageChecker.Missing(language.Value, hasGlyph)
+                .Select(missing => new ModTextIssue(
+                    missing.Entry.Origin,
+                    TextSeverity.Warning,
+                    MissingGlyphKind,
+                    missing.Entry.File,
+                    missing.Entry.Line,
+                    missing.Entry.Key,
+                    $"{MissingGlyphDetail}: {missing.Describe(language.Key)}")));
 
     private static ModTextIssue Issue(LocaleNotice notice) => new(
         notice.Origin,
