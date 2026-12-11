@@ -40,10 +40,10 @@ TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo c
 | 002 | [Esquema y validación](../stories/recursos-y-materiales/historia-002-esquema-y-validacion-del-catalogo.md) | Datos | Lista | 0007 |
 | 003 | [Recursos del MVP](../stories/recursos-y-materiales/historia-003-recursos-del-mvp.md) | Datos | Lista | 0007 |
 | 004 | [Validación del deterioro](../stories/recursos-y-materiales/historia-004-validacion-del-deterioro.md) | Datos | Lista | 0007 |
-| 005 | [Sitios, lotes y mezcla](../stories/recursos-y-materiales/historia-005-sitios-lotes-y-mezcla.md) | Lógica | Lista | 0004, 0006, 0012 |
+| 005 | [Sitios, lotes y mezcla](../stories/recursos-y-materiales/historia-005-sitios-lotes-y-mezcla.md) | Lógica | Hecha | 0004, 0006, 0012 |
 | 006 | [Entradas y salidas con dueño](../stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md) | Integración | Lista | 0003 |
-| 007 | [Existencias F3](../stories/recursos-y-materiales/historia-007-existencias-f3.md) | Lógica | Lista | 0003, 0004 |
-| 008 | [Reservas](../stories/recursos-y-materiales/historia-008-reservas.md) | Lógica | Lista | 0003 |
+| 007 | [Existencias F3](../stories/recursos-y-materiales/historia-007-existencias-f3.md) | Lógica | Hecha | 0003, 0004 |
+| 008 | [Reservas](../stories/recursos-y-materiales/historia-008-reservas.md) | Lógica | Hecha | 0003 |
 | 009 | [Traspasos indivisibles](../stories/recursos-y-materiales/historia-009-traspasos-indivisibles.md) | Integración | Lista | 0003 |
 | 010 | [Cuenta de conservación F4](../stories/recursos-y-materiales/historia-010-cuenta-de-conservacion-f4.md) | Integración | Lista | N/A |
 | 011 | [Guardado de recursos](../stories/recursos-y-materiales/historia-011-guardado-completo-de-recursos.md) | Integración | Lista | 0012 |

@@ -55,7 +55,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 012 | [Cobertura de `es`, ortografía y claves sin orientación](../stories/textos-traducibles/historia-012-cobertura-y-estilo-de-textos.md) | Datos | Hecha | 0027 |
 | 013 | [Sin literales en escenas ni en código](../stories/textos-traducibles/historia-013-sin-literales.md) | Lógica | Hecha | 0027 |
 | 014 | [Elección de idioma: defecto, guardado ausente y Restablecer](../stories/textos-traducibles/historia-014-eleccion-de-idioma.md) | Lógica | Hecha | 0027 |
-| 015 | [Cambio de idioma sin tocar la simulación](../stories/textos-traducibles/historia-015-cambio-de-idioma-sin-tocar-la-simulacion.md) | Integración | Lista | 0027, 0022 |
+| 015 | [Cambio de idioma sin tocar la simulación](../stories/textos-traducibles/historia-015-cambio-de-idioma-sin-tocar-la-simulacion.md) | Integración | Hecha | 0027, 0022 |
 | 016 | [Advertencias de textos por mod y recorrido con mods](../stories/textos-traducibles/historia-016-advertencias-de-textos-por-mod.md) | Integración | Hecha | 0027, 0021 |
 | 017 | [`Game`: lectura de carpetas y arranque de textos](../stories/textos-traducibles/historia-017-game-arranque-de-textos.md) | Integración | Lista | 0027, 0011 |
 | 018 | [`Game`: entrega al motor y refresco de controles](../stories/textos-traducibles/historia-018-game-entrega-al-motor-y-refresco.md) | Integración | Lista | 0027 |

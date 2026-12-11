@@ -71,8 +71,8 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 020 | [Pendientes y reintento](../stories/ciclo-de-vida/historia-020-pendientes-y-reintento.md) | Integración | Bloqueada (019) | 0003, 0015 |
 | 021 | [Replantar y sitio funerario](../stories/ciclo-de-vida/historia-021-replantar-y-sitio-funerario.md) | Integración | Bloqueada (019 y 020) | 0003, 0015 |
 | 022 | [Aviso `settler_died`](../stories/ciclo-de-vida/historia-022-aviso-colono-fallecido.md) | Integración | Bloqueada (épica de avisos sin crear) | 0022 |
-| 023 | [Publicación de los datos del colono](../stories/ciclo-de-vida/historia-023-publicacion-de-datos-del-colono.md) | Integración | Lista | 0010, 0027 |
-| 024 | [Guardado del ciclo de vida](../stories/ciclo-de-vida/historia-024-guardado-del-ciclo-de-vida.md) | Integración | Lista | 0012 |
+| 023 | [Publicación de los datos del colono](../stories/ciclo-de-vida/historia-023-publicacion-de-datos-del-colono.md) | Integración | Hecha | 0010, 0027 |
+| 024 | [Guardado del ciclo de vida](../stories/ciclo-de-vida/historia-024-guardado-del-ciclo-de-vida.md) | Integración | Hecha | 0012 |
 | 025 | [La velocidad no cambia el resultado](../stories/ciclo-de-vida/historia-025-invariancia-y-semillas.md) | Integración | Lista | 0002, 0005 |
 | 026 | [Calibración con soak](../stories/ciclo-de-vida/historia-026-calibracion-con-soak.md) | Integración | Lista (el soak espera a SimCli; no se cierra sin necesidades) | 0002 |
 | 027 | [Umbral de edad sin riesgo](../stories/ciclo-de-vida/historia-027-umbral-de-edad-sin-riesgo.md) | Lógica | Hecha (sin soak) | 0007, 0004 |
