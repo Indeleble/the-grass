@@ -1,13 +1,13 @@
 # Historia 012: Datos de presentación con el mismo cargador
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/registro-de-contenido-012-datos-de-presentacion
+> **Rama**: sesion/r1-varios
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), parámetros en `data/`
@@ -24,11 +24,11 @@
 - Límite: dentro de la carga de la historia 011.
 
 ## Criterios de aceptación
-- [ ] CA-RC012-1: GIVEN una tabla marcada como de presentación THEN se valida con los mismos pasos y errores que las de simulación y se entrega aparte del `ContentSet` de simulación.
-- [ ] CA-RC012-2: GIVEN una tabla de presentación que cita un ID de simulación THEN se valida; GIVEN una tabla de simulación que cita una de presentación THEN es un error.
-- [ ] CA-RC012-3: GIVEN el cambio de un valor de presentación THEN el hash del contenido de simulación no cambia.
-- [ ] Determinismo: la simulación no recibe datos de presentación.
-- [ ] Rendimiento: ver historia 011.
+- [x] CA-RC012-1: GIVEN una tabla marcada como de presentación THEN se valida con los mismos pasos y errores que las de simulación y se entrega aparte del `ContentSet` de simulación. — `LoadWithMods_PresentationTable_IsDeliveredApartFromTheContentSet`, `Load_WrongValuesInBothKindsOfTable_ReportsThemInTheSameWay`
+- [x] CA-RC012-2: GIVEN una tabla de presentación que cita un ID de simulación THEN se valida; GIVEN una tabla de simulación que cita una de presentación THEN es un error. — `Load_PresentationTableCitingAnUnknownSimulationId_IsAnError`, `Load_SimulationTableCitingAPresentationTable_IsAnErrorOfItsSchema`, `Load_ParameterFileCitingAPresentationTable_IsAnErrorOfItsSchema`
+- [x] CA-RC012-3: GIVEN el cambio de un valor de presentación THEN el hash del contenido de simulación no cambia. — `Load_ChangedPresentationValue_KeepsTheContentHash`, `Load_WithAndWithoutPresentationTables_GivesTheSameContentHash`, `LoadWithMods_ModOfPresentationDataAlone_KeepsTheContentHash`
+- [x] Determinismo: la simulación no recibe datos de presentación. — `ContentSet.Tables` no las incluye (primer test)
+- [x] Rendimiento: ver historia 011. — sin coste nuevo apreciable (una partición al final de la carga)
 
 ## Notas de implementación
 - De la 023 (2026-12-05): todo `.jsonc` de la carpeta de contenido tiene que tener cargador; los datos de presentación se enlazan en el mismo cargador o van en otra carpeta. La convención `.schema.json` está escrita en `ParameterBinding.cs` y en `TableBinding.cs`: unificarla si se tocan.
@@ -42,7 +42,17 @@
 ## Archivos
 - src/Content/ContentLoader.cs
 - src/Content/PresentationData.cs
-- tests/Simulation.Tests/Datos/PresentationDataTests.cs
+- src/Content/TableBinding.cs
+- src/Content/ValidationPipeline.cs
+- src/Content/ReferenceValidator.cs
+- src/Content/ErrorMessages.cs
+- tests/Simulation.Tests/Content/PresentationDataTests.cs (la ruta de la historia, `Datos/`, en inglés y en la carpeta existente; ADR-0026)
+
+## Desviaciones y decisiones
+- [PREGUNTA: aplicada la recomendada] Solo las **tablas** pueden marcarse como de presentación (`TableBinding.Presentation<T>`). Los archivos de parámetros sueltos de presentación (cámara, luz) no tienen marca todavía; la añade la historia que los necesite.
+- [PREGUNTA: aplicada la recomendada] Un mod cuyos cambios son todos de presentación no entra en el hash compuesto del contenido de simulación (si entrara, su sola presencia lo cambiaría, contra CA-RC012-3).
+- [PREGUNTA: aplicada la recomendada] Las tablas de presentación admiten capas de mod igual que las de simulación; un mod con un error en cualquiera de las dos se descarta entero.
+- Los registros de presentación no tienen que implementar `IContentRecord`: nunca se escriben en el hash.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -54,7 +64,9 @@ N/A — implementar contra los criterios de aceptación
 System.NotImplementedException : The method or operation is not implemented.   (13 de 13)
 Con error! - Con error: 13, Superado: 0, Total: 13
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`: 5.965 tests; 5.963 en la primera pasada y los 2 restantes, de presupuesto de tiempo y ajenos a la historia (`PatternValidatorTests.ExamplePattern_…`, `KeyedRandomStatisticsTests.Run_WholeBattery_…`, con otras sesiones compilando a la vez), en verde al repetirlos solos. Los 13 de `PresentationDataTests` en verde. `dotnet build` sin avisos y `dotnet format --verify-no-changes` correcto.
+
+**Refactor**: no hace falta.
 
 ## Dependencias
 - Depende de: production/stories/registro-de-contenido/historia-011-cargador-de-contenido.md
@@ -65,3 +77,11 @@ Con error! - Con error: 13, Superado: 0, Total: 13
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Autorrevisión (la misma sesión que implementó; sin agente de motor: no toca Godot).
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los seis de `src/Content` y `PresentationDataTests.cs`
+Comprobaciones: build, format y tests en verde (ver Evidencias). Arquitectura: `Simulation` no recibe nada nuevo y `Content` no referencia `Presentation`. ADR-0007 (Decisión 11): cumple. TDD: el commit del test es anterior al de la implementación.
+1. `ContentLoader.cs` ya pasaba de 300 líneas (325) y ahora tiene unas 335 — Consecuencia: ninguna hoy; cuesta más leerlo — Propuesta: deuda (disparador: la próxima historia que añada comportamiento al cargador).
+2. No hay marca de presentación para archivos de parámetros sueltos (`ParameterBinding`) — Consecuencia: quien cargue parámetros de cámara o luz como `ParameterBinding` los metería en el `ContentSet` y en su hash — Propuesta: deuda (disparador: primera historia que cargue parámetros de presentación).
+3. Un validador de una tabla o de un archivo de parámetros de simulación puede declarar en `Reads` una tabla de presentación; solo se impide la cita en datos (`x-ref`) — Consecuencia: un validador mal escrito haría depender la validez de la simulación de datos de presentación, sin cambiar su estado ni su hash — Propuesta: descartar mientras los validadores sean código propio.
