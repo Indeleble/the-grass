@@ -1,11 +1,11 @@
 # Historia 004: Guardar en la frontera de paso y continuidad en memoria
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Bloqueada — el calendario no implementa `ISavableState` (ver «Bloqueo»)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
-> **Rama**: historia/guardado-y-carga-004-continuidad-en-memoria
+> **Rama**: sesion/r2-guardado
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: 2026-12-11
 
@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~ContinuityTests`: los casos de `ContinuityTests` fallan con `System.NotImplementedException` (`RequestSave`, `Restore`, `SavableStates`, `ImportState`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

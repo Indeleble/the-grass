@@ -8,8 +8,17 @@ namespace TheGrass.Simulation.Loop;
 /// The day close that waits for its deferred daily steps (ADR-0002 D5): they run
 /// <c>delaySteps</c> steps after the one that closed the day, and what they wait for is state.
 /// </summary>
-public sealed class DeferredDayState : IHashableState
+public sealed class DeferredDayState : Saving.ISavableState
 {
+    public int StateVersion => 1;
+
+    public Saving.ISaveSnapshot CaptureForSave(Saving.ISnapshotArena arena) => throw new NotImplementedException();
+
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, Saving.ILoadContext context) =>
+        throw new NotImplementedException();
+
+    public void RebuildDerived(Saving.ILoadContext context) => throw new NotImplementedException();
+
     private readonly int _delaySteps;
     private Pending? _pending;
 

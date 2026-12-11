@@ -40,6 +40,8 @@ public sealed class SimulationWorld : ISteppedWorld
 
     StepResult ISteppedWorld.RunStep() => RunStep();
 
+    internal IReadOnlyList<Saving.ISavableState> SavableStates() => throw new System.NotImplementedException();
+
     internal StepResult RunStep()
     {
         _step.Run();
