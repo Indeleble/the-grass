@@ -33,6 +33,7 @@ public sealed class TerrainGrid : ITerrainReader
         Shape = terrain.Shape;
         ChangeRecorder = new TerrainChangeRecorder(Shape);
         _channels = new FaceChannels(Shape);
+        Footprints = new FootprintIndex(Shape);
         SubstrateCount = terrain.SubstrateIds.Count;
         _surface = CopyOf(terrain.Surface, nameof(terrain.Surface));
         _referenceSurface = CopyOf(terrain.ReferenceSurface, nameof(terrain.ReferenceSurface));
@@ -57,7 +58,7 @@ public sealed class TerrainGrid : ITerrainReader
     public TerrainChangeRecorder ChangeRecorder { get; }
 
     /// <summary>The entities that touch each chunk; their owners keep it up to date.</summary>
-    public FootprintIndex Footprints { get; } = new();
+    public FootprintIndex Footprints { get; }
 
     public ReadOnlySpan<FootprintOwner> EntitiesIn(TerrainChunk chunk) => Footprints.InChunk(chunk);
 

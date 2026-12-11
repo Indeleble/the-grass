@@ -80,6 +80,9 @@ public sealed record GridShape
 
     public FaceIndex SouthFace(CellIndex cell) => new(EastFace(cell).Value + 1);
 
+    // The inverse of the numbering of the faces: two per cell, the east one first.
+    internal static CellIndex CellOwning(FaceIndex face) => new(face.Value / FacesPerCell);
+
     public TerrainChunk ChunkOf(CellIndex cell)
     {
         var position = CellAt(cell);
