@@ -21,4 +21,6 @@ internal sealed class MapDraft(MapGenerationRequest request)
     public MapSkeleton? Skeleton { get; set; }
 
     public MapRelief? Relief { get; set; }
+
+    public ColumnBase? Column { get; set; }
 }

@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `StrataAssignmentTests` en Release 8 de 8 con error (`NotImplementedException` de `StrataAssignment.Assign`; la validación del catálogo no lanzaba `ArgumentException`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
