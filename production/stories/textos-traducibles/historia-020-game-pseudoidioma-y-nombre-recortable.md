@@ -1,11 +1,11 @@
 # Historia 020: `Game`: pseudoidioma en escena y nombre recortable
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación (`Game`)
 > **Tipo**: UI
 > **Estimación**: M
-> **Rama**: historia/textos-traducibles-020-game-pseudoidioma-y-nombre-recortable
+> **Rama**: sesion/r2-textos
 > **Versión del manifiesto**: 2026-12-06c
 > **Última actualización**: —
 
@@ -24,12 +24,12 @@
 - Límite: sin impacto en el paso de simulación.
 
 ## Criterios de aceptación
-- [ ] CA-20 (activación): GIVEN la opción de pruebas `--pseudo-language` (argumento de línea de comandos, no visible al jugador) WHEN arranca el juego THEN el catálogo usa el pseudoidioma (historia 010) con el margen real de `data/` y los controles se recomponen como en un cambio de idioma.
-- [ ] CA-20 (comprobación): GIVEN el pseudoidioma con `text_growth_margin_pct` = 40 WHEN se recorre cada pantalla existente THEN un comprobador de maquetación recorre el árbol de controles y no encuentra ningún `Control` visible que se superponga a otro ni salga del rectángulo de la pantalla; el fallo lista los dos controles y la pantalla; con ninguna pantalla todavía, el comprobador pasa en vacío y se prueba con una escena de ejemplo.
+- [x] CA-20 (activación): GIVEN la opción de pruebas `--pseudo-language` (argumento de línea de comandos, no visible al jugador) WHEN arranca el juego THEN el catálogo usa el pseudoidioma (historia 010) con el margen real de `data/` y los controles se recomponen como en un cambio de idioma.
+- [x] CA-20 (comprobación): GIVEN el pseudoidioma con `text_growth_margin_pct` = 40 WHEN se recorre cada pantalla existente THEN un comprobador de maquetación recorre el árbol de controles y no encuentra ningún `Control` visible que se superponga a otro ni salga del rectángulo de la pantalla; el fallo lista los dos controles y la pantalla; con ninguna pantalla todavía, el comprobador pasa en vacío y se prueba con una escena de ejemplo.
 - [ ] CA-20 (captura): GIVEN cada pantalla existente en pseudoidioma THEN hay una captura con godot-mcp-runtime revisada por el usuario; cada historia de UI posterior repite esta captura en su evidencia.
-- [ ] CA-21: GIVEN un nombre propio que no cabe en su control WHEN se muestra THEN se recorta con puntos suspensivos y la descripción emergente enseña el nombre completo; en una lista no se parte en dos líneas (control `TruncatedNameLabel`).
-- [ ] Pseudoidioma no visible: GIVEN el selector de idioma THEN el pseudoidioma no se ofrece (historia 010/014).
-- [ ] Lógica probable en xUnit: `LayoutOverlapChecker.Find(IEnumerable<Rect2Like>)` (rectángulos con índice) devuelve los pares que se solapan o salen del área; se prueba con rectángulos de ejemplo, sin motor.
+- [x] CA-21: GIVEN un nombre propio que no cabe en su control WHEN se muestra THEN se recorta con puntos suspensivos y la descripción emergente enseña el nombre completo; en una lista no se parte en dos líneas (control `TruncatedNameLabel`).
+- [x] Pseudoidioma no visible: GIVEN el selector de idioma THEN el pseudoidioma no se ofrece (historia 010/014).
+- [x] Lógica probable en xUnit: `LayoutOverlapChecker.Find(IEnumerable<Rect2Like>)` (rectángulos con índice) devuelve los pares que se solapan o salen del área; se prueba con rectángulos de ejemplo, sin motor.
 
 ## Notas de implementación
 - La comprobación de solapes y salidas se hace sobre rectángulos globales de controles visibles; los controles dentro de un `ScrollContainer` se comprueban contra el contenedor.
@@ -44,7 +44,9 @@
 - src/Game/Text/PseudoLanguageSwitch.cs
 - src/Game/Text/LayoutOverlapChecker.cs
 - src/Game/Text/TruncatedNameLabel.cs
-- tests/Presentation.Tests/Text/LayoutOverlapCheckerTests.cs
+- src/Game/Text/ControlTreeLayout.cs (recorre el árbol de controles)
+- src/Game/Text/GameTexts.cs y TextBootstrap.cs (activación y catálogo del pseudoidioma)
+- tests/Presentation.Tests/Text/LayoutOverlapCheckerTests.cs, PseudoLanguageSwitchTests.cs, Presentation.Tests.csproj
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación. Fronteras: dos controles que se tocan por el borde (no es solape), control parcialmente fuera, nombre de 40 caracteres, nombre con `{`.
@@ -52,8 +54,31 @@ N/A — implementar contra los criterios de aceptación. Fronteras: dos controle
 ## Evidencias
 **Tipo**: UI · **Exigido**:
 - UI: test xUnit de la función de solapes; captura con godot-mcp-runtime de cada pantalla en pseudoidioma, revisada por el usuario (CA-20 y CA-21).
-**Fallo inicial** (lo rellena /dev-story): —
-**Verde final** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests` filtrado a `LayoutOverlapCheckerTests` y `PseudoLanguageSwitchTests` → 20 de 20 con `System.NotImplementedException` (reproducido al reanudar la sesión, con los dos archivos de `src/` del commit `897d277b`).
+**Verde final** (lo rellena /dev-story): `Presentation.Tests` 697 de 697; batería completa de `Simulation.Tests`, 5686 de 5687, y el que falló (`ArchitectureTests.Game_NamesNoWorkingStateOfTheSimulation`: `PseudoLanguageSwitch` nombraba `TheGrass.Simulation.Content`) corregido, con `ArchitectureTests` 35 de 35 después. Build sin warnings; format sin cambios.
+**Ejecución en el motor** (escena de ejemplo temporal, borrada; sin MCP; con `--pseudo-language`, ventana de 1152×648):
+```
+probe viewport=(1152, 648) water='[Wátér]' chars=7
+probe name: width=150 lines=1 tooltipWhole=True text='Maximiliano Echevarría Güemes {the 4th}'
+probe layout problems: 0
+probe   screen 'Example': 'Out' leaves its area
+probe   screen 'Example': '@VBoxContainer@2/Water' overlaps 'Over'
+```
+Las dos últimas líneas son controles puestos a propósito encima y fuera. En la imagen (vista por la sesión, no guardada) se leían `[Wátér]`, `[Fóód]` y `[Réšt]`, y el nombre salía como «Maximiliano Eche...» en una línea. La descripción emergente se comprobó por su valor, sin pasar el ratón.
+**Captura revisada por el usuario**: pendiente. Todavía no hay ninguna pantalla del juego.
+
+## Desviaciones y decisiones
+- [PREGUNTA: aplicada la recomendada] El pseudoidioma es un catálogo aparte con solo `en` alargado: no aparece en el selector ni toca el catálogo del juego.
+- [PREGUNTA: aplicada la recomendada] Mientras `Game` no carga todo el contenido base, el margen se lee cargando solo `data/game/text/`.
+- Seis archivos en `src/`, más de los tres previstos.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game/Text/{PseudoLanguageSwitch,LayoutOverlapChecker,ControlTreeLayout,TruncatedNameLabel,GameTexts,TextBootstrap}.cs`
+Hecha por la propia sesión, sin agente. El único cambio obligatorio (nombrar un tipo de `Simulation` desde `Game`) está corregido.
+1. `ControlTreeLayout` solo salta los `CanvasItem` ocultos: un `CanvasLayer` o una `Window` ocultos se recorren — Consecuencia: falsos solapes en una pantalla con capas o ventanas emergentes — Propuesta: deuda (disparador: primera pantalla que las use).
+2. El recorrido del árbol no tiene test automático ni lo lanza nada — Consecuencia: una pantalla que se rompa en pseudoidioma no hace fallar nada — Propuesta: deuda (disparador: primera historia de pantalla).
+3. `PseudoLanguageSwitch.ReadMargin` repite el enlace de `TextBinding` — Consecuencia: un cambio en `text.jsonc` hay que seguirlo en dos sitios — Propuesta: deuda (disparador: `Game` carga el contenido base).
+4. `TextStartup.Catalogue` sigue accesible además de `GameTexts.Catalogue` — Consecuencia: una vista que use el primero no se vería en pseudoidioma — Propuesta: deuda (disparador: historia 021 o primera vista con texto compuesto).
 
 ## Dependencias
 - Depende de: `historia-010-pseudoidioma.md`, `historia-013-sin-literales.md`, `historia-018-game-entrega-al-motor-y-refresco.md`
