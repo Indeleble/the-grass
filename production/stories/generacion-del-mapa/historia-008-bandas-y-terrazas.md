@@ -1,7 +1,7 @@
 # Historia 008: Relieve base: bandas del valle y terrazas
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -75,3 +75,11 @@ Fecha: 2026-12-11 · Autorrevisión (misma sesión) · Veredicto: APPROVED WITH 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 3 de 3 · **Desviaciones**: soak aplazado (no existe SimCli); presupuesto de tiempo sin medir en Release · **Evidencias**: `ValleyProfileTests`; test `16c971f9` antes que feat `2b681c48`, refactor aparte `7ef4e726`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 1: 5687 de Simulation y 641 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-353, TD-354
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones y decisiones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

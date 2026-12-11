@@ -1,7 +1,7 @@
 # Historia 007: Eje del valle y cauce
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -79,3 +79,11 @@ Fecha: 2026-12-11 · Autorrevisión (misma sesión) · Veredicto: APPROVED WITH 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 5 de 5 · **Desviaciones**: soak aplazado (no existe SimCli); un test corregido tras el rojo (curvatura del inicio) · **Evidencias**: `RiverSkeletonTests`; test `bcd93944` antes que feat `db9cbdf5`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 1: 5687 de Simulation y 641 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-351, TD-352, TD-355
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones y decisiones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

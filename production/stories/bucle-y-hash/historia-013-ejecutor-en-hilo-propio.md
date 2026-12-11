@@ -1,7 +1,7 @@
 # Historia 013: Ejecutor en hilo propio
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -72,3 +72,14 @@ Build, format y tests en verde; test antes que la implementación; ADR-0002 D7 y
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 4 de 4 · **Desviaciones**: soak aplazado (no existe SimCli); `HashState` en el hilo que lo pide (pendiente, abajo); límite de 0,5 ms en el hilo principal sin medir (se mide con `Game`) · **Evidencias**: `ThreadedRunnerTests`; test `6a69abe8` antes que feat `416fabc1`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 1: 5687 de Simulation y 641 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-330 (ampliada), TD-356
+
+## Pendiente de confirmar
+- `[PREGUNTA]` `HashState` calcula el hash en el hilo que lo pide, parando el de simulación entre dos pasos; ADR-0002 D7 dice que lo atiende la simulación. El estado y el hash son los mismos. Falta que el usuario confirme si se acepta (con nota en el ADR) o se cambia.
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones y decisiones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.
