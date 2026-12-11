@@ -67,10 +67,12 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
             var onAxis = axis.Of(at);
             var inChannel = channel.Least <= _halfChannel && channel.Of(at).Distance <= _halfChannel;
 
-            // The channel is carved last, over the band it crosses; its bed is the height of the valley.
+            // The channel goes over whatever it crosses, then the pond over the bands; its bed is the height of
+            // the valley.
+            var ground = skeleton.ElevationAt(onAxis.Abscissa);
             var sample = inChannel
-                ? new ProfileSample(skeleton.ElevationAt(onAxis.Abscissa), ValleyForm.Channel, 0)
-                : _profile.At(onAxis);
+                ? new ProfileSample(ground, ValleyForm.Channel, 0)
+                : skeleton.Pond.Carve(_profile.At(onAxis), at, ground, _halfChannel);
 
             cells.Heights[i] = (int)DetMath.ToInt64Checked(Math.Floor((sample.Height * UnitsPerMetre) + 0.5));
             cells.Forms[i] = sample.Form;

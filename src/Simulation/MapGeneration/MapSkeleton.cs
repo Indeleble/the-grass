@@ -56,9 +56,12 @@ internal sealed class MapSkeleton
 
     public RiverChannel Channel { get; }
 
-    public StartPoint Start => throw new NotImplementedException();
+    // The start zone is set by Build, once the height of the valley is known: its pieces need the profile.
+    public StartPoint Start { get; private set; } = null!;
 
-    public StartBench Bench => throw new NotImplementedException();
+    public StartBench Bench { get; private set; } = null!;
+
+    public StartPond Pond { get; private set; } = null!;
 
     public static MapSkeleton Build(ValleyAxis axis, RiverChannel channel, MapGenerationData data)
     {
@@ -67,7 +70,12 @@ internal sealed class MapSkeleton
         var exit = Math.Max(
             landforms.PondDepthM, landforms.MeanderDepthM - data.Valley.FloodplainHeightAboveChannelM);
 
-        return new MapSkeleton(axis, channel, exit, data.River.MinChannelGradient / SteepestRatio(channel));
+        var skeleton = new MapSkeleton(axis, channel, exit, data.River.MinChannelGradient / SteepestRatio(channel));
+        var profile = new ValleyProfile(skeleton, data);
+        skeleton.Start = StartPoint.Find(axis, profile, data);
+        skeleton.Bench = new StartBench(skeleton.Start.Centre, data.Start.StartFlatRadiusM);
+        skeleton.Pond = StartPond.Build(axis, data, profile.OuterIsPositive);
+        return skeleton;
     }
 
     /// <summary>Height of the valley at a distance along its axis; it falls towards the exit.</summary>
@@ -104,7 +112,8 @@ internal sealed class SkeletonStep(MapGenRollPurposes purposes, double bankFlatW
         var random = new KeyedRandom(draft.Seed);
         var axis = ValleyAxis.Build(data, new Rolls(random, purposes.ForAxis));
         cancellation.ThrowIfCancellationRequested();
-        var channel = RiverChannel.Build(axis, data, bankFlatWidthM, new Rolls(random, purposes.ForChannel));
+        var channel = RiverChannel.Build(
+            axis, StartPond.ChannelData(data), bankFlatWidthM, new Rolls(random, purposes.ForChannel));
         draft.Skeleton = MapSkeleton.Build(axis, channel, data);
     }
 }

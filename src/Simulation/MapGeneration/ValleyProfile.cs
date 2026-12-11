@@ -1,5 +1,6 @@
 using System;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.MapGeneration;
 
@@ -35,6 +36,31 @@ internal sealed class ValleyProfile
         _drainTangent = Tangent(data.Valley.MinDrainageSlopeDeg);
         _hillsideRise = data.Valley.MinHillsideWidthM * _scarpTangent / EaseSteepness;
         _outerIsPositive = !BendsToPositive(skeleton.Axis);
+    }
+
+    /// <summary>The side of the axis that is the outer bank of the start curve.</summary>
+    public bool OuterIsPositive => _outerIsPositive;
+
+    /// <summary>On the outer bank, how far from the axis the first scarp reaches its terrace.</summary>
+    public double FirstScarpTop(double abscissa)
+    {
+        var bed = _valley.DryBedWidthM / 2;
+        var floodplain = FloodplainWidth(new Projection(bed, abscissa, _outerIsPositive));
+        var foot = Math.Min(_valley.FloodplainHeightAboveChannelM, _channelDepth + (floodplain * _scarpTangent));
+        var top = _valley.FloodplainHeightAboveChannelM + _valley.TerraceStepHeightM;
+        return bed + floodplain + ((top - foot) / _scarpTangent);
+    }
+
+    /// <summary>On the outer bank, how far from the axis the hillside begins.</summary>
+    public double HillsideStart(double abscissa)
+    {
+        var distance = FirstScarpTop(abscissa);
+        while (At(new Projection(distance, abscissa, _outerIsPositive)).Form < ValleyForm.Hillside)
+        {
+            distance += GridResolve.CellSizeMm / 1000.0;
+        }
+
+        return distance;
     }
 
     public ProfileSample At(in Projection cell)
