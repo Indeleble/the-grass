@@ -27,6 +27,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\Game\Text\TextBootstrap.cs" Link="Linked\TextBootstrap.cs" />
     <Compile Include="..\..\src\Game\Text\PoEntryMapper.cs" Link="Linked\PoEntryMapper.cs" />
+    <Compile Include="..\..\src\Game\Text\EngineLocaleCode.cs" Link="Linked\EngineLocaleCode.cs" />
   </ItemGroup>
 
 </Project>

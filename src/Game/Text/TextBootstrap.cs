@@ -17,6 +17,9 @@ public sealed record TextStartup(
     IReadOnlyList<string> Errors)
 {
     public bool BlocksStartup => Errors.Count > 0;
+
+    /// <summary>The installed languages, by the code the catalogue knows each one by.</summary>
+    public IReadOnlyList<string> Languages => throw new NotImplementedException();
 }
 
 /// <summary>Takes the texts from <c>Content</c> to <c>Presentation</c>. No engine types: tests compile this file.</summary>

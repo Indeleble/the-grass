@@ -70,6 +70,18 @@ public sealed class TextBootstrapTests : IDisposable
         Assert.Equal(["en", "es", "an"], startup.Chooser.Options.Select(option => option.Code.Value));
     }
 
+    // The engine gets one translation per installed language, asked by the code the catalogue knows it by.
+    [Fact]
+    public void TheInstalledLanguages_AreListedByTheCodeTheCatalogueKnows()
+    {
+        var mod = Mod("brazilian", "pt_BR", Metadata("Português"));
+
+        var startup = Load("es", BaseGame(), mod);
+
+        Assert.Equal(["en", "es", "pt_BR"], startup.Languages);
+        Assert.All(startup.Languages, language => Assert.NotEmpty(startup.Catalogue.StaticTexts(language)));
+    }
+
     [Fact]
     public void Ca26_ASavedLanguageThatIsGone_UsesTheDefaultAndKeepsTheSetting()
     {
