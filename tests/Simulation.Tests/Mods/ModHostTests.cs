@@ -7,6 +7,7 @@ using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Time;
 using Xunit;
 
@@ -397,13 +398,29 @@ public class ModHostTests
     }
 
     // Keeps a total that depends on the order of the commands, so that the hash sees it.
-    internal sealed class FakeSystem : IHashableState, ICommandHandler<Order>
+    internal sealed class FakeSystem : ISavableState, ICommandHandler<Order>
     {
         public long Total { get; private set; }
 
         public string SystemId => "fake.system";
 
+        public int StateVersion => 1;
+
         public void WriteState(ICanonicalWriter writer) => writer.Write(Total);
+
+        public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => new Copy(Total);
+
+        public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context) =>
+            Total = reader.ReadInt64();
+
+        public void RebuildDerived(ILoadContext context)
+        {
+        }
+
+        private sealed class Copy(long total) : ISaveSnapshot
+        {
+            public void WriteState(ICanonicalWriter writer) => writer.Write(total);
+        }
 
         public CommandResult Validate(in Order command, in CommandContext context) => new(true, ReasonCode.None);
 
@@ -457,7 +474,13 @@ public class ModHostTests
                 mods);
             Step = new SimulationStep(time, queue, [.. processes, Host]) { StepCount = completedSteps };
             World = new SimulationWorld(Step, codecs, [System]);
+            _codecs = codecs;
         }
+
+        private readonly CommandCodecs _codecs;
+
+        /// <summary>The world with the sections of the mods; only once they are initialised.</summary>
+        public SimulationWorld WorldWithMods() => new(Step, _codecs, [System, .. Host.SaveSections]);
 
         public ModHost Host { get; }
 

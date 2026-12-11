@@ -129,6 +129,8 @@ internal sealed class ModSetup(ModContext context) : IModSetup
         return context.RegisterRollPurpose(name);
     }
 
+    public void RegisterSaveHook(IModSaveHook hook) => throw new NotImplementedException();
+
     private void RequireInitialize()
     {
         if (!_isOpen)

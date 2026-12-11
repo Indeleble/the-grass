@@ -5,6 +5,7 @@ using TheGrass.ModApi;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Time;
 
 namespace TheGrass.Simulation.Mods;
@@ -118,6 +119,11 @@ public sealed class ModHost : IStepProcess
             Announce(InfoOf(change, in day, context.Step));
         }
     }
+
+    /// <summary>
+    /// The sections of the mods with state, which go with the systems of the world. Only once they are initialised.
+    /// </summary>
+    public IReadOnlyList<ISavableState> SaveSections => throw new NotImplementedException();
 
     /// <summary>Where the typed facades of the game send the commands of a mod.</summary>
     public ModCommandBridge BridgeOf(string modId) =>

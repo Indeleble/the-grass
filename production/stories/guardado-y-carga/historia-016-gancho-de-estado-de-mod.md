@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde, más /soak-test.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ModSaveHookTests"` → los 10 casos con `System.NotImplementedException` (`SaveSections` y `RegisterSaveHook` sin implementar).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
