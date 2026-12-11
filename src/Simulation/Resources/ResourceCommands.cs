@@ -45,10 +45,16 @@ public readonly record struct EnterLooseResourceCommand(
 
 /// <summary>
 /// <c>resources.leave</c>: an amount of a variant of a site leaves the game, under a type of exit. Only a return to
-/// the world names a form, the load integer of it. What is reserved or committed does not leave this way.
+/// the world names a form, the load integer of it. What is reserved leaves only when the command says it takes it
+/// from a reservation, of a group or of none; what is committed never leaves this way.
 /// </summary>
 public readonly record struct LeaveResourceCommand(
-    StockFlowKey Flow, SiteId Site, LotVariant Variant, long Quantity, int? ReturnForm)
+    StockFlowKey Flow,
+    SiteId Site,
+    LotVariant Variant,
+    long Quantity,
+    int? ReturnForm,
+    CommitGroupId? Reservation = null)
     : ICommand<ResourceState>
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.leave");

@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test`.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TransferTests"`: Con error 9, Superado 1 (los comandos de traspaso no tienen manejador; `Recovered_…` ya pasaba con `resources.enter`/`enter_loose`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
