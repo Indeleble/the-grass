@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.ModApi;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Loop;
@@ -24,25 +25,132 @@ public sealed record ModHostGame(
     IReadOnlyDictionary<ReasonCode, string> ReasonIds);
 
 /// <summary>
-/// The mods of one game (ADR-0021 D2): initialises them and announces to them in phase 4, always in the ordinal
-/// order of their ids. One host per game.
+/// The mods of one game (ADR-0021 D2): initialises them and announces to them in phase 4, announcement by
+/// announcement and, within each, in the ordinal order of their ids. One host per game. What a mod throws is not
+/// caught yet: it leaves the step unusable, and its commands of that call are dropped.
 /// </summary>
 public sealed class ModHost : IStepProcess
 {
+    private readonly CommandQueue _commands;
+    private readonly CommandTypeRegistry _types;
+    private readonly Calendar _calendar;
+    private readonly ModClock _clock;
+    private readonly (IMod Instance, ModSetup Setup, ModContext Context)[] _mods;
+    private bool _isStarted;
+    private bool _isReady;
+
     /// <summary>
     /// Throws <see cref="InvalidOperationException"/> on a mod listed twice and
     /// <see cref="KeyNotFoundException"/> on one that is not an emitter of the queue.
     /// </summary>
-    public ModHost(ModHostGame game, IEnumerable<LoadedMod> mods) => throw new NotImplementedException();
+    public ModHost(ModHostGame game, IEnumerable<LoadedMod> mods)
+    {
+        _commands = game.Commands;
+        _types = game.Types;
+        _calendar = new Calendar(game.Time.WorldStepSeconds, game.Time.DaysPerSeason, game.Time.StartSecondOfDay);
+        _clock = new ModClock(game.Time);
 
-    public ProcessDescriptor Descriptor => throw new NotImplementedException();
+        // A registry of its own, so that the purposes of the mods start from nothing in every game.
+        var purposes = RollPurposeRegistry.Validate(game.PurposeIds);
+        var ordered = mods.OrderBy(mod => mod.Id, StringComparer.Ordinal).ToArray();
+        RejectRepeated(ordered);
+        _mods = ordered.Select(mod => Prepare(mod, game, purposes)).ToArray();
+    }
+
+    public ProcessDescriptor Descriptor { get; } =
+        new("mods.host", StepPhase.Subscribers, Cadence.EveryStep, [], []);
 
     /// <summary>Calls every mod, once. <paramref name="completedSteps"/> is the step counter of the game.</summary>
-    public void Initialize(long completedSteps) => throw new NotImplementedException();
+    public void Initialize(long completedSteps)
+    {
+        if (_isStarted)
+        {
+            throw new InvalidOperationException("The mods of a game are initialised once.");
+        }
+
+        _isStarted = true;
+        _clock.Set(completedSteps, _calendar.DateAt(completedSteps));
+        foreach (var mod in _mods)
+        {
+            using var call = Open(mod.Context);
+            mod.Setup.Initialize(mod.Instance);
+            call.Commit();
+        }
+
+        _isReady = true;
+    }
 
     /// <summary>Phase 4 of a step.</summary>
-    public void Run(in StepContext context) => throw new NotImplementedException();
+    public void Run(in StepContext context)
+    {
+        if (!_isReady)
+        {
+            throw new InvalidOperationException("The mods have to be initialised before the first step.");
+        }
+
+        _clock.Set(context.Step, context.Date);
+        Announce(new AnnouncementInfo(Announcement.Step, context.Step, 0));
+        if (context.Announcement is not { } day)
+        {
+            return;
+        }
+
+        foreach (var change in day.Changes)
+        {
+            Announce(InfoOf(change, in day, context.Step));
+        }
+    }
 
     /// <summary>Where the typed facades of the game send the commands of a mod.</summary>
-    public ModCommandBridge BridgeOf(string modId) => throw new NotImplementedException();
+    public ModCommandBridge BridgeOf(string modId) =>
+        _mods.FirstOrDefault(mod => string.Equals(mod.Context.ModId, modId, StringComparison.Ordinal)).Context?.Bridge
+            ?? throw new KeyNotFoundException($"Mod '{modId}' is not in this game.");
+
+    private static void RejectRepeated(LoadedMod[] ordered)
+    {
+        for (var index = 1; index < ordered.Length; index++)
+        {
+            if (string.Equals(ordered[index - 1].Id, ordered[index].Id, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException($"Mod '{ordered[index].Id}' is listed twice.");
+            }
+        }
+    }
+
+    private (IMod Instance, ModSetup Setup, ModContext Context) Prepare(
+        LoadedMod mod, ModHostGame game, RollPurposeRegistry purposes)
+    {
+        var context = new ModContext(
+            mod.Id,
+            (CommandSink)_commands.SinkForMod(mod.Id),
+            _clock,
+            new ModRandom(game.Random, purposes, mod.Id),
+            new ModCommandBridge(_commands, mod.Id, game.ReasonIds));
+        return (mod.Instance, new ModSetup(context), context);
+    }
+
+    private AnnouncementInfo InfoOf(CalendarChange change, in DayAnnouncement day, long step) => change switch
+    {
+        CalendarChange.Day => new(Announcement.DayClosed, step, _clock.DayNumber(day.ClosedDate)),
+        CalendarChange.Season => new(Announcement.SeasonClosed, step, (long)day.SeasonChange!.Value.Outgoing),
+        CalendarChange.Year => new(Announcement.YearClosed, step, day.YearChange!.Value.Outgoing),
+        _ => throw new InvalidOperationException($"Calendar change {change} has no announcement."),
+    };
+
+    // Each handler is a call of its own: what one sends does not depend on how the next one ends.
+    private void Announce(AnnouncementInfo info)
+    {
+        foreach (var mod in _mods)
+        {
+            var handlers = mod.Setup.HandlersOf(info.Kind);
+            for (var index = 0; index < handlers.Count; index++)
+            {
+                using var call = Open(mod.Context);
+                handlers[index](info);
+                call.Commit();
+            }
+        }
+    }
+
+    private ModCommandScope Open(ModContext context) => ModCommandScope.Open(_commands, _types, context.ModId);
 }
