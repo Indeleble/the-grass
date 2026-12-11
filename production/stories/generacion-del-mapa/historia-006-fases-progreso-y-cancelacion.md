@@ -1,11 +1,11 @@
 # Historia 006: Petición, fases, progreso y cancelación
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-006-fases-progreso-y-cancelacion
+> **Rama**: sesion/r1-generacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/MapGeneration/`, antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~MapGeneratorPhaseTests` → «Con error: 17, Superado: 0, Total: 17». Cada uno falla con `System.NotImplementedException` en `MapGenerator..ctor`, por ejemplo `Run_UntilTheEnd_GoesThroughEveryPhaseInOrder`, `Run_CancelledDuringRelief_IsCancelledWithoutData` y `Generate_ASizeTheMvpDoesNotOffer_IsRejected`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
