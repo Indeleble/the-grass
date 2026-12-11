@@ -5,7 +5,10 @@ using TheGrass.Simulation.Geometry;
 namespace TheGrass.Simulation.MapGeneration;
 
 /// <summary>What the profile gives a cell: its height in metres, its form and its terrace level (0 outside).</summary>
-internal readonly record struct ProfileSample(double Height, ValleyForm Form, int Level);
+/// <param name="Clearance">
+/// On the ground that takes noise, how far the cell is from the nearest band that must stay exact.
+/// </param>
+internal readonly record struct ProfileSample(double Height, ValleyForm Form, int Level, double Clearance = 0);
 
 /// <summary>
 /// The cross-section of the valley, by bands of distance to its axis, over the height of the valley at that
@@ -78,7 +81,8 @@ internal sealed class ValleyProfile
             _valley.FloodplainHeightAboveChannelM, _channelDepth + (Math.Min(beyond, floodplain) * _scarpTangent));
         if (beyond <= floodplain)
         {
-            return new ProfileSample(ground + rising, ValleyForm.Floodplain, 0);
+            return new ProfileSample(
+                ground + rising, ValleyForm.Floodplain, 0, Math.Min(beyond, floodplain - beyond));
         }
 
         var above = Above(cell.Distance, bed + floodplain, rising);
@@ -109,11 +113,11 @@ internal sealed class ValleyProfile
         var t = (distance - from) / _valley.MinHillsideWidthM;
         if (t >= 1)
         {
-            return new ProfileSample(foot + _hillsideRise, ValleyForm.Plateau, 0);
+            return new ProfileSample(foot + _hillsideRise, ValleyForm.Plateau, 0, distance - from);
         }
 
         var ease = t * t * t * (10 + (t * ((6 * t) - 15)));
-        return new ProfileSample(foot + (_hillsideRise * ease), ValleyForm.Hillside, 0);
+        return new ProfileSample(foot + (_hillsideRise * ease), ValleyForm.Hillside, 0, distance - from);
     }
 
     // On the outer bank of the start curve the floodplain narrows to nothing (ADR-0009 D2).

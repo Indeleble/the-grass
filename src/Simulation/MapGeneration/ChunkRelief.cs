@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 
@@ -45,8 +47,8 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
 
     private const double ChunkSideM = ChunkSideCells * CellSideM;
 
-    internal IReliefNoise? Noise => noise;
-
+    private readonly NoiseMask? _mask = noise is null ? null : new NoiseMask(skeleton, data, noise);
+    private readonly int _maxHeight = Units(data.River.MaxHeightM);
     private readonly ValleyProfile _profile = new(skeleton, data);
     private readonly double _halfChannel = HalfChannelOf(data);
     private readonly int _chunksPerSide = (int)(data.River.MapSizeM / ChunkSideM);
@@ -83,6 +85,7 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
 
         const int count = ChunkSideCells * ChunkSideCells;
         var cells = new ReliefCells(new int[count], new ValleyForm[count], new byte[count]);
+        var corrections = new List<Correction>();
         for (var i = 0; i < count; i++)
         {
             var at = new MapPoint(
@@ -97,13 +100,36 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
                 ? new ProfileSample(ground, ValleyForm.Channel, 0)
                 : Carve(_profile.At(onAxis), at, ground);
 
-            cells.Heights[i] = (int)DetMath.ToInt64Checked(Math.Floor((sample.Height * UnitsPerMetre) + 0.5));
+            cells.Heights[i] = RoughHeight(sample, at, CellOf(chunk, i, SideCellsOf(data)), corrections);
             cells.Forms[i] = sample.Form;
             cells.Levels[i] = (byte)sample.Level;
         }
 
-        return cells;
+        return cells with { Corrections = corrections };
     }
+
+    // The height with its noise, clipped to the maximum where the noise passes it: pieces are under it by V4.
+    private int RoughHeight(in ProfileSample sample, MapPoint at, int cell, List<Correction> corrections)
+    {
+        if (_mask is null)
+        {
+            return Units(sample.Height);
+        }
+
+        var side = SideCellsOf(data);
+        var offset = _mask.OffsetAt(sample, at, cell % side, cell / side);
+        var height = Units(sample.Height + offset);
+        if (offset == 0 || height <= _maxHeight)
+        {
+            return height;
+        }
+
+        corrections.Add(new Correction(cell, _maxHeight - height, CorrectionKind.HeightClip));
+        return _maxHeight;
+    }
+
+    private static int Units(double metres) =>
+        (int)DetMath.ToInt64Checked(Math.Floor((metres * UnitsPerMetre) + 0.5));
 
     private ProfileSample Carve(in ProfileSample surface, MapPoint at, double ground)
     {
@@ -116,18 +142,18 @@ internal sealed class ReliefStep(Func<MapDraft, IReliefNoise> noiseOf, int threa
 {
     public MapGenerationPhase Phase => MapGenerationPhase.Relief;
 
-    internal Func<MapDraft, IReliefNoise> NoiseOf => noiseOf;
-
-    internal int Threads => threads;
-
     public void Run(MapDraft draft, CancellationToken cancellation)
     {
         var data = draft.Request.Data;
         var side = ChunkRelief.SideCellsOf(data);
         var map = new MapRelief(side, new int[side * side], new ValleyForm[side * side], new byte[side * side]);
-        var relief = new ChunkRelief(draft.Skeleton!, data);
+        var relief = new ChunkRelief(draft.Skeleton!, data, noiseOf(draft));
         var chunks = side / ChunkRelief.ChunkSideCells * (side / ChunkRelief.ChunkSideCells);
-        for (var chunk = 0; chunk < chunks; chunk++)
+
+        // Each chunk writes only its own cells, so their order and the threads do not change the result.
+        var corrections = new IReadOnlyList<Correction>[chunks];
+        var options = new ParallelOptions { MaxDegreeOfParallelism = threads, CancellationToken = cancellation };
+        Parallel.For(0, chunks, options, chunk =>
         {
             var cells = relief.Compute(chunk);
             for (var i = 0; i < cells.Heights.Length; i++)
@@ -138,9 +164,9 @@ internal sealed class ReliefStep(Func<MapDraft, IReliefNoise> noiseOf, int threa
                 map.Levels[cell] = cells.Levels[i];
             }
 
-            cancellation.ThrowIfCancellationRequested();
-        }
+            corrections[chunk] = cells.Corrections;
+        });
 
-        draft.Relief = map;
+        draft.Relief = map with { Corrections = [.. corrections.SelectMany(c => c).OrderBy(c => c.Cell)] };
     }
 }
