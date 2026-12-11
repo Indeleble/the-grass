@@ -9,16 +9,9 @@ namespace TheGrass.Simulation.Tests.Architecture;
 // ADR-0003 D1, D6 and D4; partida/tiempo, rule 12 and CA-23e2.
 public class CommandRulesTests
 {
-    // [PREGUNTA: aplicada la recomendada — the commands that already break the rule are pinned here instead of being
-    // changed outside this story. LotVariant is a class and the cause of a death is a text; each entry has to leave
-    // this list when its command carries an integer id or a value.]
-    private static readonly string[] KnownViolations =
-    [
-        // The three of entries and exits met this rule only when both branches were joined (2026-12-11).
-        "EnterResourceCommand.Flow.TextId: reference",
-        "EnterResourceCommand.Lot: reference",
-        "LeaveResourceCommand.Flow.TextId: reference",
-    ];
+    // The commands that break the rule and are still waiting for their correction. Nothing may be added here
+    // without a story that takes it out again.
+    private static readonly string[] KnownViolations = [];
 
     // The types of the Terrain stage (ADR-0003 D4): the systems of the terrain grid add theirs here.
     private static readonly string[] TerrainStageTypes = [];

@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation_Commands_BreakNoRule|FullyQualifiedName~StockFlowOwnersTests"`: Con error 5, Superado 29: `Simulation_Commands_BreakNoRuleBeyondTheKnownOnes` (lista vacía) y los cuatro `KeyOf_…` (`NotImplementedException`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

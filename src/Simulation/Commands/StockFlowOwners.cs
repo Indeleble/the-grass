@@ -84,6 +84,10 @@ public sealed class StockFlowOwners
     /// <summary>Ends the declarations.</summary>
     public void Close() => _isClosed = true;
 
+    public StockFlowKey KeyOf(StockFlowId flow) => throw new NotImplementedException();
+
+    public StockFlowId FlowOf(StockFlowKey key) => throw new NotImplementedException();
+
     /// <summary>Whether the emitter of a change of stock owns its flow for that resource.</summary>
     public StockFlowVerdict Check(StockFlowId flow, int resourceId, CommandOrigin origin, EmitterId emitter)
     {
