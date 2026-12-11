@@ -1,0 +1,58 @@
+# Historia 017: Agua sobre un tramo (Bajo agua)
+
+> **Épica**: terraformacion (`production/epics/terraformacion.md`)
+> **Estado**: Lista (permisos de la historia 001 y de hidrología)
+> **Capa**: Funcionalidad
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/terraformacion-017-agua-sobre-un-tramo
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa**: permisos de la historia 001 y `src/Simulation/Water/` (épica de hidrología).
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 14
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-19, CA-20, CA-40b, CA-42, CA-55
+**Requisitos**: TR-terra-006
+**ADR**: ADR-0001 (estado: aprobado); ADR-0002 (estado: aprobado)
+**Resumen del ADR**: se lee la lámina por celda del paso, después de los procesos del agua.
+**Versión del ADR**: ADR-0001 2026-11-29 · ADR-0002 ver cabecera
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: proceso de la fase 2 con su entrada en la lista de procesos.
+- Prohibido: que el agua invalide o cancele un encargo.
+- Límite: solo las celdas de los tramos vivos.
+
+## Criterios de aceptación
+- [ ] CA-19, CA-40b: histéresis de entrada y salida por celdas con corte pendiente.
+- [ ] CA-20: rellenar bajo agua se ejecuta.
+- [ ] CA-42: un cierre bajo agua se abandona.
+- [ ] CA-55: el cauce se excava cuando está seco.
+- [ ] Acopios con agua con el mismo criterio.
+
+## Fuera de alcance
+- Conexión (018).
+
+## Archivos
+- src/Simulation/World/Terraforming/UnderwaterProcess.cs
+- src/Simulation/World/Terraforming/Segments.cs
+- tests/Simulation.Tests/World/Terraforming/UnderwaterTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit con un doble de hidrología, escrito antes y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md y production/stories/hidrologia/historia-015-procesos-del-paso-y-hash.md
+- Desbloquea: historia 018 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

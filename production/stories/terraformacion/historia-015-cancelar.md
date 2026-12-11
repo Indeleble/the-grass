@@ -1,0 +1,56 @@
+# Historia 015: Cancelar un encargo
+
+> **Épica**: terraformacion (`production/epics/terraformacion.md`)
+> **Estado**: Lista (permisos de la historia 001)
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/terraformacion-015-cancelar
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa**: permisos de la historia 001.
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 12
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-21a, CA-23, CA-47, CA-62, CA-63
+**Requisitos**: TR-terra-004
+**ADR**: ADR-0003 (estado: aprobado)
+**Resumen del ADR**: la cancelación es un comando atómico.
+**Versión del ADR**: ver cabecera del ADR
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: lo no salido vuelve a su origen.
+- Prohibido: deshacer lo terminado (salvo el muro sin lados).
+- Límite: ninguno.
+
+## Criterios de aceptación
+- [ ] CA-23: cancelar sin empezar no cambia nada.
+- [ ] CA-21a, CA-63: los terminados se quedan; el trabajo en ejecución se pierde; lo reservado vuelve y lo que va en camino llega al acopio más cercano.
+- [ ] CA-62, CA-47: el muro sin lados se retira y su material va al acopio.
+
+## Fuera de alcance
+- Taludes de cierre (016).
+
+## Archivos
+- src/Simulation/World/Terraforming/CancelWorkOrder.cs
+- src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs
+- tests/Simulation.Tests/World/Terraforming/CancelWorkOrderTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/terraformacion/historia-011-reservas-de-tierra.md y production/stories/terraformacion/historia-012-muros.md
+- Desbloquea: historias 016 y 019 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

@@ -1,0 +1,60 @@
+# Historia 003: Talud y muro como fórmulas (F4, F5)
+
+> **Épica**: terraformacion (`production/epics/terraformacion.md`)
+> **Estado**: Lista (permisos de la historia 001)
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/terraformacion-003-talud-y-muro-analiticos
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa**: permisos de la historia 001.
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 8, F4 y F5
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-11, CA-12, CA-13, CA-14
+**Requisitos**: TR-terra-005
+**ADR**: ADR-0004 (estado: aprobado)
+**Resumen del ADR**: sin trigonometría de coma flotante en el resultado: las tangentes se obtienen con las funciones deterministas.
+**Versión del ADR**: ver cabecera del ADR
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: roca a 90° sin calcular la tangente; mismo resultado en todos los equipos.
+- Prohibido: `Math.Tan` en estado.
+- Límite: ninguno.
+
+## Criterios de aceptación
+- [ ] CA-11: Δh 0 → 0; limo 25°, Δh 2 → 4,29 m; 10° → 11,34 m; grava 35° → 2,86 m; roca → 0.
+- [ ] CA-12: ladera uniforme: 19,5 m, 2,41 m, no aterriza a 24,99°, 25° y 30°; 23,08° sí y 23,09° no.
+- [ ] CA-13: perfil por estratos: 5,00 m, 15,72 m, 3,57 m con pared de roca de 1 m.
+- [ ] CA-14: alturas máximas de muro por material y el talud del exceso.
+
+## Notas de implementación
+- Las pendientes entran como razones exactas (rise/run), no como grados en coma flotante.
+
+## Fuera de alcance
+- El talud sobre la rejilla (005).
+
+## Archivos
+- src/Simulation/World/Terraforming/Batter.cs
+- src/Simulation/World/Terraforming/RetainingWallProfile.cs
+- tests/Simulation.Tests/World/Terraforming/BatterTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/terraformacion/historia-001-parametros-en-datos.md y production/stories/numeros-exactos/historia-008-detmath-trig-potencias-conversion.md
+- Desbloquea: historia 005 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
