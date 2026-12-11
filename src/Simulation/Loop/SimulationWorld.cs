@@ -1,7 +1,11 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Saving;
 
 namespace TheGrass.Simulation.Loop;
 
@@ -16,6 +20,9 @@ public sealed class SimulationWorld : ISteppedWorld
 
     private readonly SimulationStep _step;
     private readonly StateHasher _hasher;
+    private readonly IHashableState[] _states;
+    private readonly Queue<Action> _waitingForBoundary = [];
+    private bool _isStepping;
 
     /// <summary>
     /// <paramref name="systems"/> are every system and mod with state. The clock, the command queue and the
@@ -30,7 +37,8 @@ public sealed class SimulationWorld : ISteppedWorld
             all.Add(deferred);
         }
 
-        _hasher = new StateHasher(all);
+        _states = [.. all];
+        _hasher = new StateHasher(_states);
     }
 
     public long StepCount => _step.StepCount;
@@ -40,11 +48,37 @@ public sealed class SimulationWorld : ISteppedWorld
 
     StepResult ISteppedWorld.RunStep() => RunStep();
 
-    internal IReadOnlyList<Saving.ISavableState> SavableStates() => throw new System.NotImplementedException();
+    /// <summary>
+    /// Every state of the world, in ordinal order of the system ids. Throws
+    /// <see cref="InvalidOperationException"/> if one of them cannot be saved.
+    /// </summary>
+    internal IReadOnlyList<ISavableState> SavableStates() => _states
+        .Select(state => state as ISavableState
+            ?? throw new InvalidOperationException($"System '{state.SystemId}' cannot be saved."))
+        .OrderBy(state => state.SystemId, StringComparer.Ordinal)
+        .ToArray();
+
+    /// <summary>Runs the action now if no step is running, and otherwise when the running one ends.</summary>
+    internal void AtBoundary(Action action)
+    {
+        if (_isStepping)
+        {
+            _waitingForBoundary.Enqueue(action);
+            return;
+        }
+
+        action();
+    }
 
     internal StepResult RunStep()
     {
+        _isStepping = true;
         _step.Run();
+        _isStepping = false;
+        while (_waitingForBoundary.TryDequeue(out var action))
+        {
+            action();
+        }
 
         var secondOfDay = _step.DateAt(StepCount).SecondOfDay;
         var closedDay = secondOfDay == 0;
@@ -53,14 +87,37 @@ public sealed class SimulationWorld : ISteppedWorld
     }
 
     // The version of DetMath is state: another one gives other results from the same counters (ADR-0004 D11).
-    private sealed class ClockState(SimulationStep step) : IHashableState
+    private sealed class ClockState(SimulationStep step) : ISavableState
     {
         public string SystemId => "loop.clock";
+
+        public int StateVersion => 1;
 
         public void WriteState(ICanonicalWriter writer)
         {
             writer.Write(step.StepCount);
             writer.Write(DetMath.Version);
+        }
+
+        public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
+
+        public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+        {
+            this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+            var steps = reader.ReadInt64();
+
+            // The saved version of DetMath is read and dropped: the state loads all the same (ADR-0012 D10).
+            reader.ReadInt32();
+            if (steps < 0)
+            {
+                throw new InvalidDataException($"System '{SystemId}' cannot load a step count of {steps}.");
+            }
+
+            step.Resume(steps);
+        }
+
+        public void RebuildDerived(ILoadContext context)
+        {
         }
     }
 }

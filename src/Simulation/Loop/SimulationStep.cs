@@ -54,11 +54,14 @@ public sealed class SimulationStep
     public long StepCount
     {
         get => _completedSteps;
-        init
-        {
-            ArgumentOutOfRangeException.ThrowIfNegative(value);
-            _completedSteps = value;
-        }
+        init => Resume(value);
+    }
+
+    // Between steps only: a load sets the count of the saved game.
+    internal void Resume(long completedSteps)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(completedSteps);
+        _completedSteps = completedSteps;
     }
 
     /// <summary>What climate does in phase 5; without it nothing but the clock changes there.</summary>
