@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde; /soak-test (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~SettlerPublicationTests"`: con las firmas vacías, 8 fallan y 0 pasan; 7 por `System.NotImplementedException` en `SettlerPublication.Publish` y `Data_DeclaresTheCadenceOfEachPublishedDatum` por `KeyNotFoundException` (no existe `publication_cadence`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
