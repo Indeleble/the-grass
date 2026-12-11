@@ -1,0 +1,64 @@
+# Historia 004: Evaluador: nodos, cruces y solapes
+
+> **Épica**: caminos (`production/epics/caminos.md`)
+> **Estado**: Lista
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: L
+> **Rama**: historia/caminos-004-evaluador-topologia
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), reglas 1 y 5
+**Pruebas**: `pruebas.md` (en borrador), CA-01, CA-02, CA-05, CA-05b, CA-05c, CA-05d, CA-18
+**Requisitos**: TR-cam-008, TR-trazado-010
+**ADR**: ADR-0016 — Geometría compartida (aprobado), D7, D8
+**Resumen del ADR**: `IPlanEvaluator` puro con interfaces de lectura; motivos estables y huella.
+**Versión del ADR**: 2026-12-02
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: solo lectura; mismo resultado en vista previa y manejador.
+- Prohibido: leer el agua del momento.
+- Límite: coste proporcional a los trozos tocados.
+
+## Criterios de aceptación
+- [ ] CA-01 y CA-02: cruce en X y unión en T crean un nodo compartido.
+- [ ] CA-05 y CA-05b: separación mínima entre nodos y desvío al nodo cercano, marcado como ajustado.
+- [ ] CA-05c y CA-18: reutiliza un paralelo cercano; un solape es no construible con su motivo.
+- [ ] CA-05d: anillo de dos nodos no, de tres sí.
+- [ ] El evaluador no puede escribir en la red (solo recibe interfaces de lectura; TD-204).
+
+## Notas de implementación
+- Los motivos son IDs en inglés (ADR-0026); la lista se documenta en el informe.
+- Usa `AxisQueries` y `Predicates`; el enganche sin imán es de este evaluador.
+
+## Fuera de alcance
+- 005: forma y límites de las uniones. 006–007: alturas.
+
+## Archivos
+- src/Simulation/Roads/RoadPlanEvaluator.cs
+- src/Simulation/Roads/RoadPlanTopology.cs
+- src/Simulation/Roads/IRoadNetworkReader.cs
+- src/Simulation/Roads/RoadPlanReasons.cs
+- tests/Simulation.Tests/Roads/RoadPlanTopologyTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/caminos/historia-001-tipos-de-camino-en-datos.md; historia-003-la-red-como-estado.md; production/stories/geometria-compartida/historia-009-punto-del-eje-mas-cercano.md; production/stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md
+- Desbloquea: historias 005 a 010 y 017 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

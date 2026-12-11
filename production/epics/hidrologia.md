@@ -1,0 +1,84 @@
+# Épica: Hidrología
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 29
+> **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
+> **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
+
+## Visión general
+Toda el agua del valle: río de entrada y salida, lámina superficial, lluvia, infiltración, humedad del suelo, acuífero, extracciones y aportes, y los estados diarios por celda y por tramo. Primero la **gemela en CPU** dentro de `src/Simulation` (sirve a tests, SimCli y soak, y desbloquea el asentamiento de la generación); el solver de GPU va al final, detrás de `IWaterSolver`.
+
+Fuera de esta épica: canales de cara, conductos y compuertas (ADR-0020, D1–D6; obras hidráulicas), pozos como comando, dibujo del agua, riego y la capa hídrica de la interfaz.
+
+## ADRs que la gobiernan
+| ADR | Resumen de la decisión | Estado |
+|---|---|---|
+| ADR-0001 | Rejilla 2D explícita de 2 m, enteros de 0,1 L, gemela CPU, GPU tras `IWaterSolver`, retardo R | aprobado |
+| ADR-0013 | Humedad en el solver con subpasos repartidos, cubo exponencial, acuífero en CPU | aprobado |
+| ADR-0020 (D7, D8) | Contrato de extracciones BT y reparto a igual fracción | aprobado |
+| ADR-0004 | Números exactos; única exención `float32` para el caudal guardado | aprobado |
+| ADR-0008, ADR-0002 | Rejilla del terreno; fases del paso, hash e hilos | aprobado |
+| ADR-0023 (D7) | Contrato de la lluvia de una tormenta | aprobado |
+
+`docs/20-arquitectura/agua-nucleo.md` (borrador) concreta el ADR-0001 y el ADR-0013; donde difieran, manda el ADR. Lo marcado allí «(a contrastar)» se contrasta con el prototipo `prototypes/spike-agua-fotogramas-optimizacion/sim/` y con `prototypes/spike-remedio-agua/` antes de programarlo.
+
+## Requisitos
+| TR-ID | Requisito | ADR |
+|---|---|---|
+| TR-agua-001, 002 | Método y resolución del agua | ✅ ADR-0001 D1 |
+| TR-agua-003, 014 | CPU de referencia y GPU fuera de `Simulation` | ✅ ADR-0001 D2, D10, D13 |
+| TR-agua-004 | Activación dispersa | ✅ ADR-0001 |
+| TR-agua-005, 021 | Publicación y foto del último paso | ✅ ADR-0001 D5, ADR-0002 D5 |
+| TR-agua-007 | Determinismo | ✅ ADR-0001 D11, ADR-0004 |
+| TR-agua-008 | Guardado del agua | ✅ ADR-0001 D16, ADR-0012 |
+| TR-agua-009, 024 | Coste por paso y estabilidad | ✅ ADR-0001 y notas |
+| TR-agua-010 | Asentamiento en la generación | ✅ ADR-0001 D12, ADR-0009 D13 |
+| TR-agua-011 | Obstáculos de cota elevada | ✅ ADR-0001 D3 |
+| TR-agua-013 | Paso repartido en fotogramas | ✅ ADR-0001 D6 |
+| TR-agua-017 | Humedad y acuífero | ✅ ADR-0013 |
+| TR-agua-020 | Extracción mayor que el agua que hay | ✅ ADR-0020 D7 |
+| TR-agua-022 | Ajustes del adaptador de GPU | ✅ (por fijar y comprobar en la 029) |
+
+## Historias
+Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición previa de permiso del usuario (P-W: `src/Simulation/Water/` y `tests/Simulation.Tests/Water/`; P-D: `data/water/hydrology/`; P-G: proyecto `src/WaterGpu` con GodotSharp).
+
+| # | Historia | Tipo | Estado | ADR | Permiso |
+|---|---|---|---|---|---|
+| 001 | Parámetros del solver en datos | Datos | Lista | 0001 | — |
+| 002 | Estado del agua y contratos | Lógica | Lista | 0001 | P-W |
+| 003 | Planificador de subpasos | Lógica | Lista | 0001 | P-W |
+| 004 | Gemela: núcleo de superficie | Lógica | Lista | 0001 | P-W |
+| 005 | Activación, hilos y reparto del paso | Lógica | Lista | 0001 | P-W |
+| 006 | Entradas del paso y extracciones | Lógica | Lista | 0001, 0020 | P-W |
+| 007 | Cotas editadas y obstáculos | Lógica | Lista | 0001, 0008 | P-W |
+| 008 | Retardo de lectura y estado exportable | Integración | Lista | 0001 | P-W |
+| 009 | Asentamiento no explícito | Lógica | Lista | 0001, 0009 | P-W |
+| 010 | Bucle de asentamiento y convergencia | Lógica | Lista | 0001, 0009 | P-W |
+| 011 | Datos de hidrología y validación | Datos | Lista | 0007 | P-W, P-D |
+| 012 | Caudal de entrada y pico | Lógica | Lista | 0004, 0005 | P-W, P-D |
+| 013 | Entrada y salida por los bordes | Lógica | Lista | 0001 | P-W |
+| 014 | Lluvia de la tormenta | Lógica | Lista | 0023, 0013 | P-W |
+| 015 | Procesos del paso y hash del agua | Integración | Lista | 0001, 0002 | P-W |
+| 016 | Guardado del agua | Integración | Lista | 0012, 0001 | P-W |
+| 017 | Capas derivadas del suelo | Lógica | Lista | 0013 | P-W, P-D |
+| 018 | Infiltración en dos clases | Lógica | Lista | 0013 | P-W |
+| 019 | Tablas φ y ψ | Lógica | Lista | 0013, 0004 | P-W |
+| 020 | Cubo del suelo: evaporación y percolación | Lógica | Lista | 0013 | P-W |
+| 021 | Humedad lateral | Lógica | Lista | 0013 | P-W |
+| 022 | Calendario de subpasos de humedad | Lógica | Lista | 0013 | P-W |
+| 023 | Acuífero por tramos y descarga | Lógica | Lista | 0013 | P-W |
+| 024 | Aportes y saldo de agua retirada | Lógica | Lista | 0020 | P-W |
+| 025 | Estados diarios por celda | Lógica | Lista | 0001, 0022 | P-W |
+| 026 | Inundación junto al cauce | Lógica | Lista | 0001 | P-W |
+| 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |
+| 028 | Nivel de crecida ordinaria | Lógica | Lista | 0001, 0009 | P-W |
+| 029 | Solver de GPU: núcleo de superficie | Integración | Lista | 0001 | P-W, P-G |
+
+«Lista» significa sin bloqueo de decisión; las dependencias de cada historia dicen cuándo se puede empezar.
+
+## Dependencias
+- Rejilla del terreno (hecha), bucle y hash, azar, números exactos, guardado (Base). Generación 015 (mapa estático del agua) para 009, 023 y 026.
+- Desbloquea: generación del mapa 021 (con 009 y 010), recursos 013 y 014, caminos (profundidad por celda), terraformación (bajo agua), suelo y vegetación.
+
+## Definición de hecho de la épica
+- Todas las historias cerradas con /story-done.
+- Casos de `pruebas.md` de hidrología verificados (test o captura). Sin historia aquí: CA-22b, 22c y 23 (integración con vegetación y velocidades), CA-25 y 26 (soak y rendimiento) y CA-27 (capturas, épica del dibujo del agua).
+- /soak-test sin regresiones (aplazado mientras no haya línea base).

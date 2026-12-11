@@ -1,0 +1,59 @@
+# Historia 021: Guardado y hash de caminos
+
+> **Épica**: caminos (`production/epics/caminos.md`)
+> **Estado**: Lista
+> **Capa**: Funcionalidad
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/caminos-021-guardado
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), «Pendiente de arquitectura»
+**Pruebas**: `pruebas.md` (en borrador), CA-55
+**Requisitos**: TR-cam-011
+**ADR**: ADR-0012 — Guardado (aprobado); ADR-0002 D11; ADR-0014 D3
+**Resumen del ADR**: se guarda la red, el uso, el barro y los estados; la rejilla de rutas se reconstruye.
+**Versión del ADR**: la vigente al empezar
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: `ISavableState`; nombres en inglés.
+- Prohibido: guardar derivados.
+- Límite: sin impacto esperado.
+
+## Criterios de aceptación
+- [ ] CA-55 (sin el colono que cruza): red, uso, barro y estados idénticos tras cargar.
+- [ ] El hash con y sin guardar a mitad coincide.
+- [ ] Una referencia a un tipo de camino ausente sigue la política de IDs ausentes.
+
+## Notas de implementación
+- La rejilla de rutas se reconstruye al cargar y se comprueba igual a la incremental.
+
+## Fuera de alcance
+- El colono que cruza (rutas).
+
+## Archivos
+- src/Simulation/Roads/RoadsSaving.cs
+- src/Simulation/Roads/RoadsHashing.cs
+- tests/Simulation.Tests/Roads/RoadsSavingTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/caminos/historia-010-confirmar-y-construir.md; historia-015-barro-e-infiltracion.md; production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
+- Desbloquea: historia 022 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

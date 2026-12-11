@@ -1,0 +1,61 @@
+# Historia 026: Inundación junto al cauce
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/hidrologia-026-inundacion
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 14
+**Pruebas**: `pruebas.md` (en borrador), CA-17a, CA-17b, CA-17c, CA-17d, CA-47
+**Requisitos**: TR-agua-021
+**ADR**: ADR-0022 — Avisos (aprobado), D5; ADR-0001
+**Resumen del ADR**: hidrología publica la lista de sitios que entran y la de los que salen de Inundado, en orden de índice.
+**Versión del ADR**: la vigente al empezar
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: listas en orden de índice.
+- Prohibido: previsiones; identidad de masas de agua.
+- Límite: sin recorrer el mapa quien lee las listas.
+
+## Criterios de aceptación
+- [ ] CA-17a y CA-17c: Inundado con agua conectada al cauce por encima de orilla + margen; el cauce nunca.
+- [ ] CA-17b: histéresis estricta.
+- [ ] CA-17d: la orilla es la más alta de los puntos cercanos dentro de `tolerancia_orilla_m`.
+- [ ] CA-47: listas de entradas y salidas.
+
+## Notas de implementación
+- La línea central del cauce con su fondo y profundidad llega como argumento (generación).
+
+## Fuera de alcance
+- El aviso (interfaz/avisos).
+
+## Archivos
+- src/Simulation/Water/FloodStates.cs
+- src/Simulation/Water/BankElevation.cs
+- src/Simulation/Water/CellWaterStates.cs
+- tests/Simulation.Tests/Water/FloodStatesTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/hidrologia/historia-025-estados-diarios-por-celda.md
+- Desbloquea: Ninguna
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

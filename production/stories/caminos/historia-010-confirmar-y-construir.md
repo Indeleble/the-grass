@@ -1,0 +1,63 @@
+# Historia 010: Confirmar y construir en modo de validación
+
+> **Épica**: caminos (`production/epics/caminos.md`)
+> **Estado**: Lista
+> **Capa**: Funcionalidad
+> **Tipo**: Integración
+> **Estimación**: L
+> **Rama**: historia/caminos-010-confirmar-y-construir
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 6
+**Pruebas**: `pruebas.md` (en borrador), CA-21, CA-22, CA-54
+**Requisitos**: TR-cam-008, TR-trazado-010
+**ADR**: ADR-0003 — Comandos (aprobado), D6, D7; ADR-0016 (aprobado)
+**Resumen del ADR**: el plano viaja como comando con huella de confirmación; el manejador vuelve a evaluar.
+**Versión del ADR**: la vigente al empezar
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna (solo Simulation)
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: comando con códec; IDs en inglés.
+- Prohibido: aplicar un plano con huella distinta.
+- Límite: sin impacto esperado.
+
+## Criterios de aceptación
+- [ ] El comando `roads.build` crea nodos y tramos confirmados; un plano no construible o con huella vieja se rechaza con su motivo.
+- [ ] CA-21 y CA-22: en modo de validación se retiran las plantas y la superficie queda construida (el encargo de terraformación se aplica antes si existe un puerto; si no, el plano que lo necesite se rechaza).
+- [ ] CA-54: cancelar un plano sin empezar no deja nada.
+
+## Notas de implementación
+- Ver TD-402 y TD-408 sobre comandos sin códec antes de registrar el comando.
+- `[PREGUNTA: aplicada la recomendada]` Sin `construccion/obras`, la obra es instantánea (modo de validación del ciclo 7).
+
+## Fuera de alcance
+- 011: editar. Obras y reparto de trabajo.
+
+## Archivos
+- src/Simulation/Roads/BuildRoadCommand.cs
+- src/Simulation/Roads/BuildRoadHandler.cs
+- src/Simulation/Roads/BuildRoadCodec.cs
+- src/Simulation/Roads/CancelRoadHandler.cs
+- src/Simulation/Roads/RoadNetwork.cs
+- tests/Simulation.Tests/Roads/BuildRoadTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: historias 005 a 009 de esta épica (`production/stories/caminos/historia-005-evaluador-uniones-y-limites.md` a `historia-009-trabajo-madera-y-plantas.md`); production/stories/comandos/historia-012-huella-de-confirmacion.md
+- Desbloquea: historias 011, 016, 021 y 022 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

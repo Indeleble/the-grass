@@ -1,0 +1,58 @@
+# Historia 002: Altura del terreno en la vista (`TerrainHeightSampler`)
+
+> **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
+> **Estado**: Lista
+> **Capa**: Presentación
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/render-del-terreno-y-camara-002-muestreo-de-altura
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), reglas 1 y 5
+**Pruebas**: criterios de abajo (ADR-0017 D2)
+**Requisitos**: TR-camara-001, TR-camara-006
+**ADR**: ADR-0017 (estado: aprobado), D2
+**Resumen del ADR**: una sola función de `Presentation` da la altura a la cámara, el fantasma y las instancias: bilineal entre centros de celda sobre `ViewMirror`.
+**Versión del ADR**: ADR-0017 2026-12-07
+**Ensamblado**: Presentation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: la altura sale de la réplica; la conversión de 0,1 mm a metros se hace aquí.
+- Prohibido: referenciar Godot; leer la rejilla de trabajo de la simulación.
+- Límite: sin asignaciones por consulta.
+
+## Criterios de aceptación
+- [ ] CA-REN002-1: GIVEN una réplica con una altura conocida por celda WHEN se pide el centro de una celda THEN sale exactamente esa altura en metros.
+- [ ] CA-REN002-2: entre cuatro centros el valor es el bilineal de los cuatro (± 0,001 m), también cruzando el borde de un trozo.
+- [ ] CA-REN002-3: en la franja de media celda del borde del mapa y fuera de él sale la altura de la celda de borde más cercana.
+- [ ] CA-REN002-4: tras aplicar una publicación que cambia un trozo, las consultas devuelven la altura nueva.
+
+## Notas de implementación
+- El tamaño del mapa en celdas y el lado de celda llegan al construir.
+
+## Fuera de alcance
+- El rayo contra el terreno (historia 010) y la cota del agua (historia 021).
+
+## Archivos
+- src/Presentation/View/TerrainHeightSampler.cs
+- tests/Presentation.Tests/View/TerrainHeightSamplerTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/View/`, escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/render-del-terreno-y-camara/historia-001-publicador-del-terreno.md y production/stories/publicacion-a-la-vista/historia-012-replica-de-la-vista.md
+- Desbloquea: historias 010 y 012 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
