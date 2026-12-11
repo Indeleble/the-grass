@@ -14,10 +14,8 @@ public sealed class ContentLoadException(IReadOnlyList<ContentError> errors) : E
 }
 
 /// <summary>The content of a load and the mods that were left out of it.</summary>
-public sealed record LoadedContent(ContentSet Content, IReadOnlyList<LayerWithError> WithError)
-{
-    public PresentationData Presentation => throw new NotImplementedException();
-}
+public sealed record LoadedContent(
+    ContentSet Content, IReadOnlyList<LayerWithError> WithError, PresentationData Presentation);
 
 /// <summary>Reads, migrates, validates and types the content of a folder and its mods (ADR-0007).</summary>
 /// <param name="folder">
@@ -88,8 +86,11 @@ public sealed class ContentLoader(
         // Without mods nothing asks the schemas to take layers.
         return mods is { Count: > 0 }
             ? Apply(mods, read, typed)
-            : new LoadedContent(ContentSet.Create(typed, [BaseOrigin]), []);
+            : PresentationData.Deliver(typed, PresentationTables(), [BaseOrigin], []);
     }
+
+    private HashSet<string> PresentationTables() =>
+        tables.Where(table => table.IsPresentation).Select(table => table.Table).ToHashSet(StringComparer.Ordinal);
 
     private List<ICrossValidator> AllValidators() =>
         [.. validators, .. (parameters ?? []).SelectMany(file => file.Validators)];
@@ -129,7 +130,9 @@ public sealed class ContentLoader(
             [.. read.Select(file => file.Source.SelfContained())], layers, modded.Judge);
         var content = new Dictionary<string, object>(modded.Tables, StringComparer.Ordinal);
         fixedFiles.ForEach(file => content.Add(file.Binding.Name, baseTables[file.Binding.Name]));
-        return new LoadedContent(ContentSet.Create(content, modded.LoadOrder), withError);
+        var presentation = PresentationTables();
+        var origins = PresentationData.SimulationOrigins(modded.LoadOrder, layers, presentation);
+        return PresentationData.Deliver(content, presentation, origins, withError);
     }
 
     /// <summary>Types the files that are ready, so that what typing finds is reported along with the rest.</summary>
@@ -212,6 +215,7 @@ public sealed class ContentLoader(
             schema ?? NoSchema,
             HasEntries: binding.Table is not null)
         {
+            IsPresentation = binding.Table?.IsPresentation ?? false,
             Linked = schema is null ? null : Link(binding.SchemaPath, schema),
         };
         return new ReadFile(binding, source, errors);

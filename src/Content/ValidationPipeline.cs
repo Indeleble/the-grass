@@ -18,6 +18,9 @@ namespace TheGrass.Content;
 public sealed record TableSource(
     string Table, ContentFile? Data, string SchemaFile, string SchemaText, bool HasEntries = true)
 {
+    /// <summary>True for presentation data: no other file may cite it.</summary>
+    internal bool IsPresentation { get; init; }
+
     /// <summary>The schema with the other files it reads; null if it is given alone.</summary>
     internal LinkedSchema? Linked { get; init; }
 
@@ -55,7 +58,16 @@ public static class ValidationPipeline
             .Select(table => table.Table)
             .ToHashSet(StringComparer.Ordinal);
         var parameterFiles = names.Except(citable).ToHashSet(StringComparer.Ordinal);
-        var schemas = byName.Values.Select(table => CheckSchema(table, citable, parameterFiles)).ToList();
+        var presentation = byName.Values.Where(table => table.IsPresentation)
+            .Select(table => table.Table)
+            .ToHashSet(StringComparer.Ordinal);
+
+        // Presentation data may cite the simulation's, never the other way round (ADR-0007, Decision 11).
+        var fromSimulation = new ReferenceScope(citable, parameterFiles, presentation);
+        var fromPresentation = fromSimulation with { OutOfReach = new HashSet<string>() };
+        var schemas = byName.Values
+            .Select(table => CheckSchema(table, table.IsPresentation ? fromPresentation : fromSimulation))
+            .ToList();
         var references = CheckReferences(
             [.. schemas.Where(check => check.Errors.Count == 0 && check.Source.Data is not null)]);
         var fit = references.Where(check => check.Errors.Count == 0)
@@ -70,8 +82,7 @@ public static class ValidationPipeline
         ];
     }
 
-    private static TableCheck CheckSchema(
-        TableSource table, IReadOnlySet<string> citable, IReadOnlySet<string> parameterFiles)
+    private static TableCheck CheckSchema(TableSource table, ReferenceScope scope)
     {
         if (!JsoncReader.TryRead(table.SchemaFile, table.SchemaText, out var document, out var unreadable))
         {
@@ -97,7 +108,7 @@ public static class ValidationPipeline
         var schema = new SchemaTree(linked.File);
         return new TableCheck(table, schema,
         [
-            .. ReferenceValidator.MarkErrors(schema, citable, parameterFiles).Select(linked.AtSource),
+            .. ReferenceValidator.MarkErrors(schema, scope).Select(linked.AtSource),
             // The faults of the schema do not wait for its data file to be readable.
             .. table.Data is { } data ? DataErrors(table, validator, data) : validator.WhyUnusable,
         ]);
