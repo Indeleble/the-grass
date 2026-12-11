@@ -67,6 +67,9 @@ public sealed class ResourceSites
 
     internal bool IsStorage(SiteId site) => Exists(site) && KindOf(site) == SiteKind.Storage;
 
+    /// <summary>What the site has of the variant that is neither reserved nor committed.</summary>
+    internal long FreeAt(SiteId site, LotVariant variant) => FreeOf(Find(site), variant);
+
     internal SiteId Create(SiteKind kind)
     {
         var id = new SiteId(NextId);

@@ -23,6 +23,7 @@ public sealed class SubstrateDataTests : IDisposable
     private const string Percolation = "percolation_k_mm_per_day";
     private const string Lateral = "lateral_k_mm_per_day";
     private const string FieldCapacity = "field_capacity_pct";
+    private const string BatterAngle = "max_batter_angle_deg";
 
     private const int MaxSubstrates = 256;
 
@@ -32,13 +33,14 @@ public sealed class SubstrateDataTests : IDisposable
 
     // The values of mundo/suelo, "Parámetros".
     [Theory]
-    [InlineData("rock", SubstrateType.Rock, "1", "5", "0.5", "0")]
-    [InlineData("gravel", SubstrateType.Soil, "500", "40", "20", "10")]
-    [InlineData("sand", SubstrateType.Soil, "300", "60", "15", "10")]
-    [InlineData("silt", SubstrateType.Soil, "50", "180", "5", "10")]
-    [InlineData("clay", SubstrateType.Soil, "10", "200", "1", "5")]
+    [InlineData("rock", SubstrateType.Rock, "1", "5", "0.5", "0", 90)]
+    [InlineData("gravel", SubstrateType.Soil, "500", "40", "20", "10", 35)]
+    [InlineData("sand", SubstrateType.Soil, "300", "60", "15", "10", 30)]
+    [InlineData("silt", SubstrateType.Soil, "50", "180", "5", "10", 25)]
+    [InlineData("clay", SubstrateType.Soil, "10", "200", "1", "5", 40)]
     public void BaseData_Substrate_HasTheApprovedValues(
-        string id, SubstrateType type, string infiltration, string retention, string percolation, string lateral)
+        string id, SubstrateType type, string infiltration, string retention, string percolation, string lateral,
+        double batterAngle)
     {
         var table = TableOf(DataFolderTests.LoadBaseGame());
 
@@ -53,6 +55,7 @@ public sealed class SubstrateDataTests : IDisposable
                 PercolationMmPerDay = RatioOf(percolation),
                 LateralMmPerDay = RatioOf(lateral),
                 FieldCapacityPct = new Ratio(50, 1),
+                MaxBatterAngleDeg = batterAngle,
             },
             substrate);
     }
@@ -80,6 +83,7 @@ public sealed class SubstrateDataTests : IDisposable
     [InlineData(Percolation)]
     [InlineData(Lateral)]
     [InlineData(FieldCapacity)]
+    [InlineData(BatterAngle)]
     public void Load_SubstrateWithoutAProperty_IsRejectedNamingBoth(string property)
     {
         var fields = Fields();
@@ -100,6 +104,8 @@ public sealed class SubstrateDataTests : IDisposable
     [InlineData(Lateral, "50.001")]
     [InlineData(FieldCapacity, "19.999")]
     [InlineData(FieldCapacity, "90.001")]
+    [InlineData(BatterAngle, "9.999")]
+    [InlineData(BatterAngle, "90.001")]
     [InlineData(Type, "\"mud\"")]
     [InlineData(Type, "\"Rock\"")]
     [InlineData(Infiltration, "\"50\"")]
@@ -122,6 +128,8 @@ public sealed class SubstrateDataTests : IDisposable
     [InlineData(Lateral, "50")]
     [InlineData(FieldCapacity, "20")]
     [InlineData(FieldCapacity, "90")]
+    [InlineData(BatterAngle, "10")]
+    [InlineData(BatterAngle, "90")]
     public void Load_PropertyAtItsLimits_IsAccepted(string property, string written)
     {
         var fields = Fields();
@@ -200,6 +208,7 @@ public sealed class SubstrateDataTests : IDisposable
     [InlineData(Percolation, "6")]
     [InlineData(Lateral, "11")]
     [InlineData(FieldCapacity, "51")]
+    [InlineData(BatterAngle, "26")]
     public void ContentHash_AnyChangedProperty_Differs(string property, string written)
     {
         var before = Load(Entry("silt", Fields())).Hash;
@@ -217,6 +226,7 @@ public sealed class SubstrateDataTests : IDisposable
         [Percolation] = "5",
         [Lateral] = "10",
         [FieldCapacity] = "50",
+        [BatterAngle] = "25",
     };
 
     private static string Entry(string id, Dictionary<string, string> fields) =>

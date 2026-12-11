@@ -16,7 +16,7 @@
         "additionalProperties": false,
         "required": [
           "id", "type", "infiltration_k_mm_per_day", "retention_mm_per_m", "percolation_k_mm_per_day",
-          "lateral_k_mm_per_day", "field_capacity_pct"
+          "lateral_k_mm_per_day", "field_capacity_pct", "max_batter_angle_deg"
         ],
         "properties": {
           "id": { "type": "string" },
@@ -25,7 +25,8 @@
           "retention_mm_per_m": { "type": "number", "minimum": 5, "maximum": 300, "x-class": "natural" },
           "percolation_k_mm_per_day": { "type": "number", "minimum": 0.1, "maximum": 200, "x-class": "natural", "x-flow": true },
           "lateral_k_mm_per_day": { "type": "number", "minimum": 0, "maximum": 50, "x-class": "natural", "x-flow": true },
-          "field_capacity_pct": { "type": "number", "minimum": 20, "maximum": 90, "x-class": "natural" }
+          "field_capacity_pct": { "type": "number", "minimum": 20, "maximum": 90, "x-class": "natural" },
+          "max_batter_angle_deg": { "type": "number", "minimum": 10, "maximum": 90, "x-class": "natural" }
         }
       }
     }

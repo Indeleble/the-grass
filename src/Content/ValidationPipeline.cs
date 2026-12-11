@@ -77,7 +77,8 @@ public static class ValidationPipeline
         [
             // Two tables may read the same other file, with the same faults.
             .. schemas.SelectMany(check => check.Errors).Distinct(),
-            .. references.SelectMany(check => check.Errors),
+            // Nor do two tables that are lists of one file find a broken reference twice.
+            .. references.SelectMany(check => check.Errors).Distinct(),
             .. CrossCheck(ordered, fit),
         ];
     }

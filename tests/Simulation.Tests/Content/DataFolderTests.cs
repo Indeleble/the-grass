@@ -86,8 +86,8 @@ public sealed class DataFolderTests
 
     internal static ContentSet LoadBaseGame() =>
         new ContentLoader(
-            Find(), [SubstrateBinding.Table], [],
-            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters, WaterCoreBinding.Parameters, MapGenerationBinding.Parameters]).Load();
+            Find(), [SubstrateBinding.Table, SpeciesBinding.Table, .. ResourceCatalogBinding.Tables, ResourceCatalogBinding.ReturnForms], [new ResourceCrossValidator()],
+            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters, WaterCoreBinding.Parameters, MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters]).Load();
 
     /// <summary>The data/ folder of the source tree that contains the build output.</summary>
     internal static string Find()

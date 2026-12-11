@@ -1,13 +1,13 @@
 # Historia 002: Esquema del catálogo y validaciones cruzadas
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/recursos-y-materiales-002-esquema-y-validacion-del-catalogo
+> **Rama**: sesion/r2-datos
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), reglas 1, 2, 4, 5; Parámetros
@@ -24,12 +24,12 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-03: GIVEN datos que citan `roble_tablon`, inexistente THEN se rechaza nombrando el dato y el ID.
-- [ ] CA-03b: etiqueta o atributo no declarados, `tierra` con sustrato que no está en el catálogo de prueba y un mod con unidad «fanega» se rechazan nombrando el campo; un mod que añade un recurso con una etiqueta nueva declarada se acepta.
-- [ ] CA-04: un mod que define `madera` ya definida se rechaza por ID duplicado.
-- [ ] CA-REC002-4: un valor de atributo fuera de los declarados o de su rango se rechaza.
-- [ ] Determinismo: errores en orden estable.
-- [ ] Rendimiento: dentro del presupuesto de carga de datos.
+- [x] CA-03: GIVEN datos que citan `roble_tablon`, inexistente THEN se rechaza nombrando el dato y el ID. — `Load_DataCitingAResourceThatDoesNotExist…`
+- [x] CA-03b: etiqueta o atributo no declarados, `tierra` con sustrato que no está en el catálogo de prueba y un mod con unidad «fanega» se rechazan nombrando el campo; un mod que añade un recurso con una etiqueta nueva declarada se acepta. — `Load_UndeclaredTagOrAttribute…`, `Load_EarthWithASubstrate…`, `LoadWithMods_ModWithAnUnknownUnit…`, `…NewDeclaredTag_IsAccepted`
+- [x] CA-04: un mod que define `madera` ya definida se rechaza por ID duplicado. — `LoadWithMods_ModThatDefinesAResourceAlreadyDefined…`
+- [x] CA-REC002-4: un valor de atributo fuera de los declarados o de su rango se rechaza. — `LoadedCatalogue_ValueOutsideTheDeclaredOnes…`, `Load_AttributeDeclaredWrongly…`
+- [x] Determinismo: errores en orden estable. — `Load_SeveralFaults_ComeInTheSameOrderEveryTime`
+- [ ] Rendimiento: dentro del presupuesto de carga de datos. — NO VERIFICADO: no hay medida propia; las de `ContentLoaderPerformanceTests` no incluyen el catálogo.
 
 ## Notas de implementación
 - De la revisión de la 001 (2026-12-05):
@@ -55,8 +55,25 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida datos de prueba contra el esquema, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test … --filter ResourceCatalogValidationTests` con las firmas del commit del test: `System.NotImplementedException` en `ResourceCatalogBinding.get_Tables()` (commit `b9190e5e`, 2026-12-11).
+**Verde final** (lo rellena /dev-story): mismo filtro, 29 de 29; `--filter "FullyQualifiedName~Content|FullyQualifiedName~Resource"`, 1593 pasan, 0 fallan; `dotnet format --verify-no-changes` sin cambios (2026-12-11).
+
+## Archivos cambiados
+`data/resources/resources.schema.json`, `src/Content/ResourceCatalogBinding.cs`, `src/Content/ResourceCrossValidator.cs`, `src/Content/ValidationPipeline.cs`, `src/Simulation/Resources/ResourceCatalogueEntries.cs` y `tests/Simulation.Tests/Resources/ResourceCatalogValidationTests.cs`.
+
+## Desviaciones y decisiones propias
+- Rutas en inglés (ADR-0026) y esquema junto a su archivo (`data/resources/`), no en `data/schemas/`.
+- [PREGUNTA: aplicada la recomendada] Un solo archivo `resources.jsonc` con tres tablas: `resource_tags`, `resource_attributes` y `resources`.
+- [PREGUNTA: aplicada la recomendada] El nombre visible no está en el dato: sale del ID en los archivos de idioma (`resources.<id>.name`, ADR-0027). No cambia el tipo ni el hash.
+- [PREGUNTA: aplicada la recomendada] Los atributos se declaran en `resource_attributes` (clase y de dónde salen los valores) y cada recurso da sus valores o su rango.
+- [PREGUNTA: aplicada la recomendada] Los sustratos de la tierra se escriben en el dato y se comprueba que cada uno sea un suelo del catálogo (la regla 4 pide no repetirlos).
+- Cantidades: se convierten con `QuantityConverter`; `ResourceUnits.ToMinimumUnits` queda para las razones en partida.
+- `ValidationPipeline`: los errores de referencia repetidos se quitan, porque tres tablas leen el mismo archivo.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los de arriba
+1. Un mod que añade un sustrato de suelo no amplía por sí solo los valores de `substrate` de `earth` (regla 4) — Consecuencia: la tierra excavada de ese sustrato no tendría variante — Propuesta: deuda (disparador: primer mod o contenido que añada un sustrato de suelo).
+2. Los IDs de recurso y las etiquetas que cita `settlers/needs` no llevan `x-ref` a este catálogo — Consecuencia: un ID mal escrito en necesidades no se rechaza al arrancar — Propuesta: deuda (disparador: cablear el consumo de necesidades con recursos).
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-001-definicion-tipada-del-catalogo.md; production/stories/registro-de-contenido/historia-010-referencias-y-validaciones-cruzadas.md; production/stories/registro-de-contenido/historia-011-cargador-de-contenido.md

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "resources",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resource_tags", "resource_attributes", "resources"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "resource_tags": {
+      "description": "Tags of use a resource may carry.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": { "id": { "$ref": "#/$defs/text_id" } }
+      }
+    },
+    "resource_attributes": {
+      "description": "Attributes a resource may declare.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind"],
+        "properties": {
+          "id": { "$ref": "#/$defs/text_id" },
+          "kind": { "enum": ["discrete", "continuous"] },
+          "values_from": {
+            "description": "Where the values of a discrete attribute must come from.",
+            "enum": ["soil_substrates"]
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "unit", "mass_per_unit_kg", "tags", "attributes"],
+        "properties": {
+          "id": { "$ref": "#/$defs/text_id" },
+          "unit": { "enum": ["m3", "kg", "l", "piece"] },
+          "mass_per_unit_kg": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000, "x-class": "natural" },
+          "tags": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "x-ref": "resource_tags" }
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id"],
+              "properties": {
+                "id": { "type": "string", "x-ref": "resource_attributes" },
+                "values": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/text_id" }
+                },
+                "min": { "type": "number", "minimum": -1000000, "maximum": 1000000, "x-class": "natural" },
+                "max": { "type": "number", "minimum": -1000000, "maximum": 1000000, "x-class": "natural" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+  }
+}

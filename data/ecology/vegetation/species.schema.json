@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "vegetation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["species", "start_zone_substrates", "start_patch_bridge_food_kg"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "start_zone_substrates": {
+      "description": "Substrates of the zone where the starting plants go.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "x-ref": "substrates" }
+    },
+    "start_patch_bridge_food_kg": { "type": "number", "minimum": 0, "maximum": 100000, "x-class": "natural" },
+    "species": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "substrates", "min_water_distance_m", "max_water_distance_m", "min_placement_age_years",
+          "max_placement_age_years", "timber_per_plant_m3", "firewood_per_plant_m3", "residue_per_plant_m3",
+          "is_xerophyte", "adult_food_kg", "forms_start_patch"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "substrates": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "x-ref": "substrates" }
+          },
+          "min_water_distance_m": { "type": "number", "minimum": 0, "maximum": 5000, "x-class": "natural" },
+          "max_water_distance_m": { "type": "number", "minimum": 0, "maximum": 5000, "x-class": "natural" },
+          "min_placement_age_years": { "type": "integer", "minimum": 0, "maximum": 100, "x-class": "natural" },
+          "max_placement_age_years": { "type": "integer", "minimum": 0, "maximum": 100, "x-class": "natural" },
+          "timber_per_plant_m3": { "type": "number", "minimum": 0, "maximum": 10, "x-class": "natural" },
+          "firewood_per_plant_m3": { "type": "number", "minimum": 0, "maximum": 10, "x-class": "natural" },
+          "residue_per_plant_m3": { "type": "number", "minimum": 0, "maximum": 10, "x-class": "natural" },
+          "is_xerophyte": { "description": "A plant of dry ground: no timber, always residue.", "type": "boolean" },
+          "adult_food_kg": { "type": "number", "minimum": 0, "maximum": 1000, "x-class": "natural" },
+          "forms_start_patch": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

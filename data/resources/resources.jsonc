@@ -1,0 +1,52 @@
+// Catalogue of resources of the MVP (docs/10-sistemas/produccion/recursos-y-materiales, rule 12 and
+// "Parameters"). Visible names are in the language files, as "resources.<id>.name".
+// A mass is a load value for transport, not a physical density. None of these decays.
+{
+  "$schema": "resources.schema.json",
+  "schema_version": 1,
+
+  "resource_tags": [
+    { "id": "construction" },
+    { "id": "fill" },
+    { "id": "fuel" },
+    { "id": "food_item" },
+    { "id": "amendment" },
+    { "id": "compostable" },
+  ],
+
+  "resource_attributes": [
+    { "id": "substrate", "kind": "discrete", "values_from": "soil_substrates" },
+    { "id": "soil", "kind": "discrete" },
+    { "id": "organic_matter_pct", "kind": "continuous" },
+    { "id": "ph", "kind": "continuous" },
+  ],
+
+  "resources": [
+    {
+      "id": "earth",
+      "unit": "m3",
+      "mass_per_unit_kg": 1600,
+      "tags": ["fill"],
+      "attributes": [
+        // The soil substrates of the catalogue of substrates.
+        { "id": "substrate", "values": ["gravel", "sand", "silt", "clay"] },
+        { "id": "soil", "values": ["with", "without"] },
+        // Ranges of mundo/suelo. [PREGUNTA: aplicada la recomendada — they live here until soil has its data]
+        { "id": "organic_matter_pct", "min": 0, "max": 12 },
+        { "id": "ph", "min": 3.5, "max": 10 },
+      ],
+    },
+    { "id": "stone", "unit": "m3", "mass_per_unit_kg": 2600, "tags": ["construction"], "attributes": [] },
+    { "id": "wood", "unit": "m3", "mass_per_unit_kg": 600, "tags": ["construction"], "attributes": [] },
+    { "id": "firewood", "unit": "m3", "mass_per_unit_kg": 600, "tags": ["fuel"], "attributes": [] },
+    // Provisional, within 700-1000. [PREGUNTA: aplicada la recomendada — "compostable", as rule 12 says]
+    { "id": "plant_residue", "unit": "m3", "mass_per_unit_kg": 800, "tags": ["compostable"], "attributes": [] },
+    { "id": "food", "unit": "kg", "mass_per_unit_kg": 1, "tags": ["food_item"], "attributes": [] },
+    // Provisional until the soak test.
+    { "id": "ash", "unit": "m3", "mass_per_unit_kg": 600, "tags": ["amendment"], "attributes": [] },
+    // Provisional.
+    { "id": "sawdust", "unit": "m3", "mass_per_unit_kg": 600, "tags": ["compostable"], "attributes": [] },
+    // Provisional.
+    { "id": "compost", "unit": "m3", "mass_per_unit_kg": 800, "tags": ["amendment"], "attributes": [] },
+  ],
+}
