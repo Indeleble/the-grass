@@ -52,6 +52,9 @@ internal static class BlockReader
         }
     }
 
+    /// <summary>The key of the section id in the data of the exception, which cannot be subclassed.</summary>
+    internal const string SectionKey = "section";
+
     private static InvalidDataException Damaged(string sectionId, string reason) =>
-        new($"The section '{sectionId}' of the save cannot be read: {reason}.");
+        new($"The section '{sectionId}' of the save cannot be read: {reason}.") { Data = { [SectionKey] = sectionId } };
 }

@@ -23,7 +23,10 @@ public static class FormatVersionCheck
         }
         catch (InvalidDataException error)
         {
-            return new LoadResult(LoadStatus.Damaged, File: null, error.Message);
+            return new LoadResult(LoadStatus.Damaged, File: null, error.Message)
+            {
+                Section = error.Data[BlockReader.SectionKey] as string,
+            };
         }
     }
 

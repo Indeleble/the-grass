@@ -12,9 +12,12 @@ config_version=5
 
 config/name="The Grass"
 config/features=PackedStringArray("4.7", "C#")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="The Grass"
 
 [autoload]
 
+SaveFolder="*res://SaveFolderBootstrap.cs"
 Texts="*res://Text/GameTexts.cs"
 
 [dotnet]

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Saving;
 
 namespace TheGrass.Simulation.Entities;
 
@@ -39,6 +40,22 @@ public static class ContentRefColumn
         }
 
         WriteOrdinals(writer, references, referenced);
+    }
+
+    /// <summary>
+    /// The references of <paramref name="rowCount"/> rows written by <see cref="Write"/>, as load integers of this
+    /// run. A missing content id goes to <paramref name="context"/>; a position outside the list throws.
+    /// </summary>
+    public static int[] Read(ICanonicalReader reader, int rowCount, string table, ILoadContext context)
+    {
+        var loadIds = context.ResolveContentIds(table, ContentIdList.Read(reader));
+        var references = new int[rowCount];
+        for (var row = 0; row < references.Length; row++)
+        {
+            references[row] = ContentIdList.LoadIdAt(loadIds, reader.ReadInt32());
+        }
+
+        return references;
     }
 
     private static int[] DistinctInOrderOfAppearance(ReadOnlySpan<int> references)

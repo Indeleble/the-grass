@@ -1,4 +1,6 @@
+using System.Linq;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Session;
 
 namespace TheGrass.Simulation.Saving;
 
@@ -31,9 +33,15 @@ public sealed class SaveCoordinator(SimulationWorld world)
     public SaveTicket RequestSave(SaveMode mode)
     {
         var ticket = new SaveTicket();
-        world.AtBoundary(
-            () => ticket.Sections = StateSectionSet.Take(world.SavableStates(), world.StepCount, mode));
+        world.AtBoundary(() => ticket.Sections = Take(mode));
         return ticket;
+    }
+
+    private StateSectionSet Take(SaveMode mode)
+    {
+        var systems = world.SavableStates();
+        var finished = systems.OfType<GameStateMachine>().Any(game => game.Status == GameStatus.Finished);
+        return StateSectionSet.Take(systems, world.StepCount, mode, finished);
     }
 
     /// <summary>
@@ -41,5 +49,5 @@ public sealed class SaveCoordinator(SimulationWorld world)
     /// <see cref="System.IO.InvalidDataException"/> on sections it cannot load; the world is then unusable.
     /// </summary>
     public static void Restore(StateSectionSet save, SimulationWorld target, ILoadContext context) =>
-        save.Restore(target.SavableStates(), context);
+        save.Restore(target.SavableStates(), _ => context);
 }

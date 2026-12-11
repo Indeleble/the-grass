@@ -124,6 +124,19 @@ public sealed class EntityTable<TId> : RowTable
         return id;
     }
 
+    /// <summary>For the import: adds rows with saved ids to an empty table and leaves the saved counter.</summary>
+    internal void RestoreRows(ReadOnlySpan<TId> ids, long nextId)
+    {
+        foreach (var id in ids)
+        {
+            // Set before adding, so that the indexes that follow the row see the saved id.
+            NextId = id.Value;
+            Add();
+        }
+
+        NextId = nextId;
+    }
+
     public TId IdAt(int row) => _ids[row];
 
     public bool TryGetRow(TId id, out int row)
