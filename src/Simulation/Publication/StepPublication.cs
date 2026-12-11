@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Settlers.Lifecycle;
+using TheGrass.Simulation.Time;
 
 namespace TheGrass.Simulation.Publication;
 
@@ -39,6 +40,9 @@ public sealed class StepPublication
 
     /// <summary>Oldest step in it; lower than <see cref="Step"/> only when steps were merged.</summary>
     public long FirstStep => Readable(_firstStep);
+
+    /// <summary>World date and time at the end of <see cref="Step"/>.</summary>
+    public WorldDate Date => throw new NotImplementedException();
 
     /// <summary>
     /// State rows of one type at <see cref="Step"/>, in the order they were written; empty if nobody wrote any.

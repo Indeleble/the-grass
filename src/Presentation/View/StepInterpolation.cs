@@ -29,6 +29,9 @@ public static class StepInterpolation
         return PointAt(path, held * worldStepSeconds * MillisecondsPerSecond);
     }
 
+    public static CalendarPhase Calendar(StepPublication previous, StepPublication current, double fraction) =>
+        throw new NotImplementedException();
+
     private static double Held(double fraction) =>
         double.IsNaN(fraction)
             ? throw new ArgumentException("The fraction of the stretch is not a number.", nameof(fraction))

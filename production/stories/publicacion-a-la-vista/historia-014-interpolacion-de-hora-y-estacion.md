@@ -1,13 +1,13 @@
 # Historia 014: Hora y estación interpoladas
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/publicacion-a-la-vista-014-interpolacion-de-hora-y-estacion
+> **Rama**: sesion/r3-vista
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), «Vista» y caso 19
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/View/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CalendarInterpolationTests"` → `Con error: 14, Superado: 0`: `System.NotImplementedException` en `StepPublication.Date`, `StepInterpolation.Calendar` y `CalendarPhase`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
