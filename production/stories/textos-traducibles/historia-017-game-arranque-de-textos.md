@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación. Fronteras: carpeta `dat
 ## Evidencias
 **Tipo**: Integración · **Exigido**:
 - Integración: test xUnit del recorrido de `TextBootstrap` y registro de la medida de carga en el editor y en el exportado.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~TextBootstrapTests"` → `Con error: 15, Superado: 0, Total: 15`; todos con `System.NotImplementedException` en `TextBootstrap.Load`, `TextBootstrap.Layers` y `PoEntryMapper.ToTextEntries`.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias

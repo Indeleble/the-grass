@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Content\Content.csproj" />
     <ProjectReference Include="..\Simulation\Simulation.csproj" />
     <ProjectReference Include="..\ModApi\ModApi.csproj" />
     <ProjectReference Include="..\Presentation\Presentation.csproj" />

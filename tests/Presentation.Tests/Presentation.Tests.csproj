@@ -23,4 +23,10 @@
     <ProjectReference Include="..\..\src\Content\Content.csproj" />
   </ItemGroup>
 
+  <!-- The engine-free classes of 'Game' are compiled in: this project must never reference Godot, and 'Game' does. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Game\Text\TextBootstrap.cs" Link="Linked\TextBootstrap.cs" />
+    <Compile Include="..\..\src\Game\Text\PoEntryMapper.cs" Link="Linked\PoEntryMapper.cs" />
+  </ItemGroup>
+
 </Project>
