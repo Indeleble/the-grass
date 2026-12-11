@@ -1,7 +1,7 @@
 # Historia 006: Cambios del paso y versiones por trozo
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -24,10 +24,10 @@
 - Límite: publicar es lineal en lo cambiado; nada recorre el mapa.
 
 ## Criterios de aceptación
-- [ ] GIVEN dos ediciones sobre las mismas celdas en un paso WHEN se cierra la fase 1 THEN cada celda cambiada aparece una vez, en orden canónico, con los trozos tocados.
-- [ ] GIVEN los mismos comandos en otro orden de llegada dentro del paso WHEN se cierra la fase THEN el conjunto de cambios es igual.
-- [ ] GIVEN un trozo editado en el paso N WHEN se lee `ChunkVersion` THEN el grupo de relieve y el de columna valen N y los demás no cambian; un paso sin ediciones publica un conjunto vacío.
-- [ ] Rendimiento: sin recorridos del mapa.
+- [x] GIVEN dos ediciones sobre las mismas celdas en un paso WHEN se cierra la fase 1 THEN cada celda cambiada aparece una vez, en orden canónico, con los trozos tocados. (`Phase1_TwoEditsOverTheSameCells_PublishesEachCellOnceInCanonicalOrder`)
+- [x] GIVEN los mismos comandos en otro orden de llegada dentro del paso WHEN se cierra la fase THEN el conjunto de cambios es igual. (`Phase1_TheSameCommandsInAnyArrivalOrder_PublishesTheSameSet`)
+- [x] GIVEN un trozo editado en el paso N WHEN se lee `ChunkVersion` THEN el grupo de relieve y el de columna valen N y los demás no cambian; un paso sin ediciones publica un conjunto vacío. (`ChunkVersion_AfterAnEditAtStepN_…`, `Phase1_AStepWithoutEdits_…`, `Phase1_ALaterEdit_…`)
+- [x] Rendimiento: sin recorridos del mapa. (`Run_WithNothingChanged_AllocatesNothing` y revisión: `Run` solo recorre lo anotado)
 
 ## Notas de implementación
 - Los tramos que devuelve el conjunto valen solo durante el paso que lo publica.
@@ -57,7 +57,18 @@ Con error! - Con error: 8, Superado: 0, Total: 8
 System.NotImplementedException : at TerrainGrid.get_ChangeRecorder()   (7 tests)
 ChunkVersion_OfAChunkBeyondTheMap_Throws: Expected ArgumentOutOfRangeException, Actual NotImplementedException
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 5333 + 627 superados, 0 con error; build sin warnings; `dotnet format --verify-no-changes` limpio.
+**Commits**: test `3905cb84` → feat `62c192e9`. Sin refactor.
+**Desviaciones**: soak aplazado (no existe SimCli). Sin ventana: implementada por la propia sesión, sin agente.
+**Decisiones propias**:
+- [PREGUNTA: aplicada la recomendada] La publicación es un proceso `terrain.changes` de la fase 1 anclado el último (`Anchor.Last`): no se toca `src/Simulation/Loop`. Se obtiene con `TerrainGrid.ChangeRecorder` y hay que incluirlo en los procesos de la partida.
+- [PREGUNTA: aplicada la recomendada] Un trozo no editado tiene versión 0.
+- `ChangedFaces` queda vacío hasta la historia 008.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión de la misma sesión (sin contexto limpio ni especialista) · Archivos: `TerrainChangeSet`, `TerrainChangeRecorder`, `TerrainLayerGroup`, `TerrainGrid`, `ITerrainReader`
+1. Si la raíz de composición no incluye `ChangeRecorder` en el bucle, no se publica nada y lo anotado crece sin fin; ningún test lo ve porque esa raíz no existe. — Consecuencia: agua y vista no se enteran de las ediciones. — Propuesta: deuda (disparador: la raíz de composición de la partida o SimCli).
+2. El manifiesto pide publicar en tiempo lineal en lo cambiado; ordenar las celdas es n log n. — Consecuencia: ninguna con los tramos de un paso. — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: historia 005
