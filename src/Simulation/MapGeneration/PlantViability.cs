@@ -32,16 +32,22 @@ internal sealed class PlantViability
 
     public MapRelief Relief { get; }
 
+    /// <summary>Whether the cell is a form meant for water, where no plant is placed.</summary>
+    public bool IsWater(int cell) =>
+        Relief.Forms[cell] is ValleyForm.Channel or ValleyForm.Pond or ValleyForm.PondConnection;
+
+    /// <summary>From the centre of the cell to that of the nearest cell of the channel or the pond.</summary>
+    public double WaterDistanceSquaredM(int cell) => _toWaterSquared[cell] * CellSquaredM;
+
     public bool IsViable(int cell, int species)
     {
-        if (Relief.Forms[cell] is ValleyForm.Channel or ValleyForm.Pond or ValleyForm.PondConnection
-            || !_admits[species][_column.TopLayer[cell]])
+        if (IsWater(cell) || !_admits[species][_column.TopLayer[cell]])
         {
             return false;
         }
 
         var kind = _catalogue.Species[species];
-        double squared = _toWaterSquared[cell] * CellSquaredM;
+        var squared = WaterDistanceSquaredM(cell);
         return squared >= kind.MinWaterDistanceM * kind.MinWaterDistanceM
             && squared <= kind.MaxWaterDistanceM * kind.MaxWaterDistanceM;
     }

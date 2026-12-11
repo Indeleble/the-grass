@@ -74,14 +74,15 @@ internal static class StarterVegetation
         return each == 0 ? int.MaxValue : (int)Int128.Min((amount + each - 1) / each, int.MaxValue);
     }
 
-    private static int AgeOf(PlantSpecies plant, int cell, Rolls rolls)
+    /// <summary>An age of the placement range of the species, by the cell.</summary>
+    public static int AgeOf(PlantSpecies plant, int cell, Rolls rolls)
     {
         var ages = (ulong)(plant.MaxPlacementAgeYears - plant.MinPlacementAgeYears + 1);
         return plant.MinPlacementAgeYears + (int)rolls.Below(ages, (ulong)cell, 1);
     }
 
-    // The union of the discs about the start point and about the cell of the pond nearest to it.
-    private static List<int> Zone(MapGenerationData data, MapSkeleton skeleton, MapRelief relief)
+    /// <summary>The start zone: the discs about the start point and about the cell of the pond nearest to it.</summary>
+    public static List<int> Zone(MapGenerationData data, MapSkeleton skeleton, MapRelief relief)
     {
         var side = relief.SideCells;
         var start = skeleton.Start.Centre;
