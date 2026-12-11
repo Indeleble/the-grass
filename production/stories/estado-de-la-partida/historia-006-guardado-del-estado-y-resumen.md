@@ -1,7 +1,7 @@
 # Historia 006: Resumen del final como dato y su guardado
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -49,6 +49,20 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story):
 `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Partida"` (2026-12-11), con solo las firmas: 37 fallan y 16 pasan (los de la 001 que no tocan Terminada). Fallan `FinishedGameStateTests` y los casos de Terminada de la 001 con `System.NotImplementedException` en `Summary`/`TryFinish` o con la aserción del criterio.
 **Verde final** (lo rellena /dev-story):
+2026-12-11: `dotnet build` sin warnings, `dotnet format --verify-no-changes` correcto, tests de `Partida/` 53 de 53. La suite completa se ejecuta al cerrar la cadena (ver historia 007).
+
+**Criterios**: CA-30 `ExportAndImport_GivesAFinishedGameWithTheSameSummary` · CA-EST006-2 `Summary_HasNoScoreAndOnlyTheAgreedFacts` · CA-EST006-3 `Summary_RejectsNegativeCountsAndEmptyNames`, `ImportState_ACorruptSummary_ThrowsAndChangesNothing`, `ImportState_ASummaryOutsideAFinishedGame_Throws`, `ImportState_AFinishedGameWithoutSummary_Throws`, `NoSummaryUntilTheGameIsFinished` · Determinismo `Summary_EntersTheHash`.
+
+**Desviaciones y decisiones**:
+- Soak aplazado (no existe SimCli).
+- `[PREGUNTA: aplicada la recomendada]` A Terminada solo se llega con su resumen (`TryFinish`); `TryChangeTo(Finished)` devuelve falso. Así no existe una Terminada sin resumen, tampoco al cargar. Obligó a ajustar el ayudante de `GameStateMachineTests` (001), en el commit de tests.
+- El nombre del último colono es texto ya resuelto, no la posición en las listas de `data/` (`NameRef`): lo pide el criterio «nombre vacío». La historia 008 tendrá que resolverlo.
+- `StateVersion` sigue en 1: todavía no existe ningún guardado escrito con el formato de la 001.
+- La fecha se guarda completa (`WorldDate`: año, estación, día y segundo del día).
+
+## Revisión de código
+Fecha: 2026-12-11 · Autorrevisión · Veredicto: APPROVED · Archivos: `GameSummary.cs`, `GameStateMachine.cs`, `FinishedGameStateTests.cs`
+Sin cambios obligatorios ni sugerencias: C# puro, resumen inmutable validado al construirlo y al cargar, carga atómica, test (4b1a0121) anterior a la implementación. `GameSummary.Write` y `Read` repiten el orden de campos, como en el resto de estados guardados.
 
 ## Dependencias
 - Depende de: production/stories/estado-de-la-partida/historia-001-maquina-de-estados.md
