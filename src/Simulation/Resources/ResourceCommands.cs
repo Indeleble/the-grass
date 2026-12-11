@@ -183,6 +183,7 @@ public static class ResourceCommands
         {
             // Validate has just built the same lot.
             Sites.Deposit(command.Site, state.LotOf(command.Variant, command.Quantity, command.Sums)!);
+            Sites.Audit?.Entered(command.Variant, command.Quantity);
             return command.Quantity;
         }
     }
@@ -214,6 +215,7 @@ public static class ResourceCommands
         public long Apply(in EnterLooseResourceCommand command, in CommandContext context)
         {
             Sites.DropOnPile(command.Cell, state.LotOf(command.Variant, command.Quantity, command.Sums)!);
+            Sites.Audit?.Entered(command.Variant, command.Quantity);
             return command.Quantity;
         }
     }
@@ -253,6 +255,7 @@ public static class ResourceCommands
             }
 
             sites.TryWithdraw(command.Site, command.Variant, command.Quantity, out _);
+            sites.Audit?.Left(command.Variant, command.Quantity);
             return command.Quantity;
         }
 

@@ -1,11 +1,11 @@
 # Historia 010: Cuenta de conservación (F4) como instrumentación de prueba
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/recursos-y-materiales-010-cuenta-de-conservacion-f4
+> **Rama**: sesion/r3-recursos
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -48,7 +48,18 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test`.
 **Fallo inicial** (lo rellena /dev-story): 2026-12-11, 2 fallos y 1 en verde de 3: `ConservationAudit.Check` lanza `NotImplementedException` (CA-REC010-3 ya pasa: sin implementación no se acumula nada).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): 2026-12-11, `dotnet test --filter Resources|CommandRules`: 227 correctas, 0 con error. Antes de implementar, segundo test en rojo (reserva por encima de lo que hay): 4 de 4 con error. SimCli y `/soak-test` aplazados: no hay línea base.
+
+**Criterios**: CA-12 `RandomCommands_KeepTheAccountOfEveryResourceAndVariantAtTheEndOfEachPhase` (10 000 comandos de 11 clases, todas aplicadas al menos una vez) y `Check_MoreSetAsideThanThereIs_IsNamedForTheStorageAndForTheTotals`; CA-REC010-2 `Check_AnAmountThatDidNotEnter_IsNamedByResourceVariantAndKind`; CA-REC010-3 `Run_WithoutTheInstrumentation_GivesTheSameState`. Coste en partida: una comprobación de nulo en cada entrada y salida.
+
+**Decisiones**:
+- La instrumentación se engancha en `ResourceSites.Audit` y solo la avisan las entradas y salidas; los traspasos no cambian el total y se comprueban leyendo los sitios. Hay que ponerla antes del primer paso: no sirve tras cargar una partida. [PREGUNTA: aplicada la recomendada]
+- «Tipo» en CA-REC010-2 es el tipo de violación (descuadre, apartado de más, totales fuera de rango), no el tipo de entrada o salida: F4 suma todos los tipos y un descuadre no se puede atribuir a uno. [PREGUNTA: aplicada la recomendada]
+- El test usa `System.Random` con semilla fija, no el azar por clave de la partida.
+- Archivos: además de los de la historia, `ResourceCommands.cs` (entradas y salidas) y `ResourceSites.cs` (el enganche): 5 sin contar tests.
+
+## Revisión de código
+2026-12-11, autorrevisión (sin sesión aparte): **aprobada**. Simulation sin Godot; sin estado nuevo en el hash ni en el guardado; recorridos en orden estable (`SortedDictionary` por variante); sin números de diseño. Menor: la instrumentación vive en `Simulation` y no en el proyecto de tests porque lee los apartados internos.
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-009-traspasos-indivisibles.md; production/stories/azar-determinista/historia-002-azar-por-clave.md

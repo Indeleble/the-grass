@@ -208,6 +208,7 @@ internal sealed class EnterTransitHandler(ResourceState state, ResourceOwnership
     {
         var load = state.Sites.Create(SiteKind.Transit);
         state.Sites.Deposit(load, state.LotOf(command.Variant, command.Quantity, command.Sums)!);
+        state.Sites.Audit?.Entered(command.Variant, command.Quantity);
         if (command.Group.Value != 0)
         {
             state.Sites.Reset(load, Hold.None(command.Variant).WithCommitted(command.Group, command.Quantity));
