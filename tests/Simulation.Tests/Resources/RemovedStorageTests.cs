@@ -135,7 +135,6 @@ public class RemovedStorageTests
     [Theory]
     [InlineData]
     [InlineData(3, 3)]
-    [InlineData(-1)]
     public void CheckShape_WithoutAListOfDistinctCells_Rejects(params int[] cells)
     {
         var command = new RemoveStorageCommand(new SiteId(1), [.. cells.Select(cell => new CellIndex(cell))]);

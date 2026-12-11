@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.World.Terrain;
 
@@ -96,8 +97,15 @@ public readonly record struct RemoveStorageCommand(SiteId Storage, ImmutableArra
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.remove_storage");
 
-    public static string? CheckShape(in RemoveStorageCommand command) =>
-        command.Cells.IsDefaultOrEmpty ? "it names no cell" : null;
+    public static string? CheckShape(in RemoveStorageCommand command)
+    {
+        if (command.Cells.IsDefaultOrEmpty)
+        {
+            return "it names no cell";
+        }
+
+        return command.Cells.Distinct().Count() != command.Cells.Length ? "it names a cell twice" : null;
+    }
 }
 
 /// <summary>The registration of the commands that move amounts between sites.</summary>

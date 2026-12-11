@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Numerics;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Resources;
 
@@ -190,10 +194,74 @@ internal sealed class DeliverHandler(ResourceSites sites) : ICommandHandler<Deli
 
 internal sealed class RemoveStorageHandler(ResourceSites sites) : ICommandHandler<RemoveStorageCommand>
 {
-    public CommandResult Validate(in RemoveStorageCommand command, in CommandContext context) =>
-        new(false, ReasonCode.None);
+    public CommandResult Validate(in RemoveStorageCommand command, in CommandContext context)
+    {
+        var reason = ReasonAgainst(command);
+        return new CommandResult(reason == ReasonCode.None, reason);
+    }
 
-    public long Apply(in RemoveStorageCommand command, in CommandContext context) => sites.NextId;
+    public long Apply(in RemoveStorageCommand command, in CommandContext context)
+    {
+        var cells = InIndexOrder(command.Cells);
+        foreach (var lot in sites.LotsOf(command.Storage).ToArray())
+        {
+            // Nothing loose is reserved (rule 7), so what was set aside is free before it is dropped.
+            sites.Unset(command.Storage, sites.HoldAt(command.Storage, lot.Variant));
+            DropOver(command.Storage, lot, cells);
+        }
+
+        sites.Retire(command.Storage);
+        return 0;
+    }
+
+    private void DropOver(SiteId storage, Lot lot, CellIndex[] cells)
+    {
+        var shares = SharesOf(lot.Quantity, cells.Length);
+        for (var i = 0; i < cells.Length; i++)
+        {
+            if (shares[i] > 0)
+            {
+                sites.TryWithdraw(storage, lot.Variant, shares[i], out var share);
+                sites.DropOnPile(cells[i], share!);
+            }
+        }
+    }
+
+    private ReasonCode ReasonAgainst(in RemoveStorageCommand command)
+    {
+        if (!sites.Exists(command.Storage))
+        {
+            return ResourceFlowRejections.NoSuchSite;
+        }
+
+        if (!sites.IsStorage(command.Storage))
+        {
+            return TransferRejections.WrongKindOfSite;
+        }
+
+        return EveryShareFits(command.Storage, InIndexOrder(command.Cells))
+            ? ReasonCode.None
+            : ResourceFlowRejections.DoesNotFit;
+    }
+
+    private bool EveryShareFits(SiteId storage, CellIndex[] cells) =>
+        sites.LotsOf(storage).All(lot => SharesOf(lot.Quantity, cells.Length)
+            .Select((share, i) => sites.PileAt(cells[i]) is not { } pile
+                || sites.AmountAt(pile, lot.Variant) <= long.MaxValue - share)
+            .All(fits => fits));
+
+    private static CellIndex[] InIndexOrder(ImmutableArray<CellIndex> cells) =>
+        [.. cells.OrderBy(cell => cell.Value)];
+
+    // An equal split: the specification fixes no other (confirmed with the story).
+    private static long[] SharesOf(long quantity, int cells)
+    {
+        var weights = new long[cells];
+        Array.Fill(weights, 1);
+        var shares = new long[cells];
+        Apportion.Split(quantity, weights, shares);
+        return shares;
+    }
 }
 
 internal sealed class EnterTransitHandler(ResourceState state, ResourceOwnership ownership)

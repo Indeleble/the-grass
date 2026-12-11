@@ -192,6 +192,18 @@ public sealed class ResourceSites
         return true;
     }
 
+    /// <summary>Takes out of the game a site that holds nothing any more, as its owner asks.</summary>
+    internal void Retire(SiteId site)
+    {
+        var holder = Find(site);
+        if (holder.Lots.Count != 0)
+        {
+            throw new InvalidOperationException($"Site {site.Value} still holds something.");
+        }
+
+        Remove(holder);
+    }
+
     private void Remove(Site holder)
     {
         // Only a pile is in the table of cells: the cell of any other site says nothing and would name cell 0.
