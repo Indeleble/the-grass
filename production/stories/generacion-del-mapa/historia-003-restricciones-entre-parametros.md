@@ -1,7 +1,7 @@
 # Historia 003: Restricciones entre parámetros del terreno
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
@@ -94,3 +94,11 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: MapGenera
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
 - Nota: si los archivos de esquema de los dos datos nuevos hacen pasar de 6 archivos, parar y consultar.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 2 de 2 · **Desviaciones**: soak aplazado (no existe SimCli); 8 archivos sin contar tests, permitidos por el usuario (2026-12-11) · **Evidencias**: `MapGenerationRulesTests`, `SubstrateDataTests`, `DataFolderTests`; test `66606718` antes que feat `5a0abae3`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó, APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-392, TD-393 (las sugerencias 1 y 4 no se anotan: sin consecuencia)
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» marcadas `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.
