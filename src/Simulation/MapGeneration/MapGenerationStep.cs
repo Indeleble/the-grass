@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using TheGrass.Simulation.Randomness;
 
@@ -21,4 +22,11 @@ internal sealed class MapDraft(MapGenerationRequest request)
     public MapSkeleton? Skeleton { get; set; }
 
     public MapRelief? Relief { get; set; }
+
+    public ColumnBase? Column { get; set; }
+
+    public StaticWaterMap? Water { get; set; }
+
+    /// <summary>In canonical order: by set and, within one, in the order they were placed.</summary>
+    public IReadOnlyList<GeneratedPlant> Plants { get; set; } = [];
 }

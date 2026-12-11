@@ -8,14 +8,6 @@ using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.MapGeneration;
 
-internal enum CorrectionKind : byte
-{
-    HeightClip,
-}
-
-/// <summary>A row of the correction log (ADR-0009 D8). The delta is in units of height.</summary>
-internal readonly record struct Correction(int Cell, int Delta, CorrectionKind Kind);
-
 /// <summary>The cells of one chunk, row by row. Heights in units of 0.1 mm (ADR-0008 D2).</summary>
 internal sealed record ReliefCells(int[] Heights, ValleyForm[] Forms, byte[] Levels)
 {

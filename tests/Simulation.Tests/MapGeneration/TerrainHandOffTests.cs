@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.MapGeneration;
+
+/// <summary>The valley in the terrain grid (generation rule 9; ADR-0008 D3 and D10).</summary>
+public sealed class TerrainHandOffTests
+{
+    private static readonly Lazy<ValleyContent> Valley = new(Generate);
+
+    private static readonly Lazy<TerrainGrid> Grid = new(() => new TerrainGrid(TerrainHandOff.Of(Valley.Value)));
+
+    [Fact]
+    public void Grid_HoldsTheHeightsAndColumnsOfTheValley()
+    {
+        var (valley, grid) = (Valley.Value, Grid.Value);
+        var wrong = new List<int>();
+
+        Assert.Equal(valley.Column.SubstrateIds, grid.SubstrateIds);
+        Assert.Equal(valley.Relief.Heights.Length, grid.Shape.CellCount);
+        for (var cell = 0; cell < valley.Relief.Heights.Length; cell++)
+        {
+            var column = grid.Column(new CellIndex(cell));
+            var layer = valley.Column.Reference[cell] - valley.Column.BottomTop[cell];
+            if (grid.Surface(new CellIndex(cell)).Units != valley.Relief.Heights[cell]
+                || column.TopLayerSubstrate != valley.Column.TopLayer[cell]
+                || column.BottomSubstrate != valley.Column.Bottom[cell]
+                || column.TopLayerThickness != layer
+                || column.BottomTop.Units != valley.Column.BottomTop[cell])
+            {
+                wrong.Add(cell);
+            }
+        }
+
+        Assert.Empty(wrong.Take(5));
+    }
+
+    [Fact]
+    public void Outcrops_AreStrataOfThePileRestingOnTheirBase()
+    {
+        var (valley, grid) = (Valley.Value, Grid.Value);
+        var cells = valley.Skeleton.Outcrops.SelectMany(outcrop => outcrop.Cells).ToList();
+        var rock = valley.Column.SubstrateIds.ToList().IndexOf("rock");
+
+        Assert.NotEmpty(cells);
+        Assert.All(cells, outcrop =>
+        {
+            var column = grid.Column(new CellIndex(outcrop.Cell));
+            Assert.Equal(1, column.FillCount);
+            var stratum = column.FillFromTop(0);
+            Assert.Equal(rock, stratum.Substrate);
+            Assert.False(stratum.HasSoil);
+            Assert.Equal(valley.Relief.Heights[outcrop.Cell] - outcrop.Base, stratum.Thickness);
+        });
+        Assert.Equal(
+            cells.Count,
+            Enumerable.Range(0, grid.Shape.CellCount).Count(cell => grid.Column(new CellIndex(cell)).FillCount > 0));
+    }
+
+    [Fact]
+    public void SavedAndLoadedOverTheValleyMadeAgain_HasTheSameHash()
+    {
+        var grid = Grid.Value;
+        var saved = new CanonicalWriter();
+        grid.ExportState(saved);
+
+        var loaded = new TerrainGrid(TerrainHandOff.Of(Generate()));
+        var context = new SaveContext(loaded.SubstrateIds);
+        loaded.ImportState(new CanonicalReader(saved.WrittenBytes.ToArray()), grid.StateVersion, context);
+        loaded.RebuildDerived(context);
+
+        Assert.Equal(new StateHasher([grid]).Compute().Total, new StateHasher([loaded]).Compute().Total);
+    }
+
+    private sealed class SaveContext(IReadOnlyList<string> substrates) : ILoadContext
+    {
+        public SaveHeader Header => throw new NotSupportedException("The grid does not read the header.");
+
+        public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds) =>
+            [.. savedTextIds.Select(id => substrates.ToList().IndexOf(id))];
+    }
+
+    private static ValleyContent Generate()
+    {
+        var data = MapTestData.Base;
+        var generator = MapGenerator.Create(
+            RollPurposeRegistry.Validate(MapGenRollPurposes.TextIds),
+            MapTestData.BankFlatWidthM,
+            new StrataParameters(["clay", "gravel", "rock", "sand", "silt"], 1),
+            StarterVegetationTests.LoadCatalogue());
+        return generator.Generate(
+            new MapGenerationRequest("valle-1", data.River.MapSizeM, data), null, CancellationToken.None).Content!;
+    }
+}

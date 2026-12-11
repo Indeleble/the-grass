@@ -14,6 +14,11 @@ public sealed class MapGenRollPurposes
     public const string MeandersId = "mapgen.meanders";
     public const string WadisId = "mapgen.wadis";
     public const string NoiseId = "mapgen.noise";
+    public const string OutcropsId = "mapgen.outcrops";
+    public const string StarterPlantsId = "mapgen.starter_plants";
+    public const string PricklyPearsId = "mapgen.prickly_pears";
+    public const string RiparianId = "mapgen.riparian";
+    public const string ScatteredId = "mapgen.scattered";
 
     public MapGenRollPurposes(RollPurposeRegistry registry)
     {
@@ -23,10 +28,19 @@ public sealed class MapGenRollPurposes
         ForMeanders = registry.Get(MeandersId);
         ForWadis = registry.Get(WadisId);
         ForNoise = registry.Get(NoiseId);
+        ForOutcrops = registry.Get(OutcropsId);
+        ForStarterPlants = registry.Get(StarterPlantsId);
+        ForPricklyPears = registry.Get(PricklyPearsId);
+        ForRiparian = registry.Get(RiparianId);
+        ForScattered = registry.Get(ScatteredId);
     }
 
     /// <summary>What the game declares to the registry.</summary>
-    public static IReadOnlyList<string> TextIds { get; } = [AxisId, ChannelId, MeandersId, WadisId, NoiseId];
+    public static IReadOnlyList<string> TextIds { get; } =
+    [
+        AxisId, ChannelId, MeandersId, WadisId, NoiseId, OutcropsId, StarterPlantsId, PricklyPearsId, RiparianId,
+        ScatteredId,
+    ];
 
     internal RollPurpose ForAxis { get; }
 
@@ -37,6 +51,16 @@ public sealed class MapGenRollPurposes
     internal RollPurpose ForWadis { get; }
 
     internal RollPurpose ForNoise { get; }
+
+    internal RollPurpose ForOutcrops { get; }
+
+    internal RollPurpose ForStarterPlants { get; }
+
+    internal RollPurpose ForPricklyPears { get; }
+
+    internal RollPurpose ForRiparian { get; }
+
+    internal RollPurpose ForScattered { get; }
 }
 
 /// <summary>The rolls of one purpose. The words of the key are the piece and the quantity.</summary>
@@ -81,6 +105,9 @@ internal sealed class MapSkeleton
     public AbandonedMeanders Meanders { get; private set; } = null!;
 
     public DryStreams Wadis { get; private set; } = null!;
+
+    /// <summary>Placed by the finishing, on the drained ground; the start one is the first.</summary>
+    public IReadOnlyList<Outcrop> Outcrops { get; set; } = [];
 
     public static MapSkeleton Build(ValleyAxis axis, RiverChannel channel, MapGenerationData data, LandformRolls rolls)
     {

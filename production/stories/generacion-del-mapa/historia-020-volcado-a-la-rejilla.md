@@ -1,13 +1,13 @@
 # Historia 020: Volcado del valle a la rejilla del terreno
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/generacion-del-mapa-020-volcado-a-la-rejilla
+> **Rama**: sesion/r3-generacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), regla 9 («entrega»)
@@ -24,9 +24,9 @@
 - Límite: memoria densa ≤ 128 MB a 4 km.
 
 ## Criterios de aceptación
-- [ ] GIVEN un valle generado WHEN se crea la rejilla THEN alturas, columna y sustratos de cada celda coinciden con el mapa generado.
-- [ ] Los afloramientos entran como estratos iniciales de la pila, apoyados en su base.
-- [ ] Guardar y volver a cargar regenerando el valle da el mismo hash (si la rejilla 011 está hecha).
+- [x] GIVEN un valle generado WHEN se crea la rejilla THEN alturas, columna y sustratos de cada celda coinciden con el mapa generado. (`Grid_HoldsTheHeightsAndColumns…`)
+- [x] Los afloramientos entran como estratos iniciales de la pila, apoyados en su base. (`Outcrops_AreStrata…`)
+- [x] Guardar y volver a cargar regenerando el valle da el mismo hash (si la rejilla 011 está hecha). (`SavedAndLoadedOverTheValleyMadeAgain_…`)
 
 ## Notas de implementación
 - La referencia de F3 es la superficie inicial, salvo en afloramientos (la base de la roca).
@@ -43,8 +43,15 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `TerrainHandOffTests` en Release 3 de 3 con error (`NotImplementedException` de `TerrainHandOff.Of`).
+**Verde final** (lo rellena /dev-story): `TerrainHandOffTests` 3 de 3; `dotnet format --verify-no-changes` limpio. Soak aplazado.
+
+## Decisiones propias
+1. `TerrainHandOff.Of` da el `InitialTerrain`; la rejilla se construye con su constructor de siempre. `src/Simulation/World/` sin cambios.
+2. La ocupación inicial va vacía: generación no cierra ninguna celda.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED · Archivos: TerrainHandOff
 
 ## Dependencias
 - Depende de: production/stories/rejilla-del-terreno/historia-004-columna-de-estratos.md; historia 018

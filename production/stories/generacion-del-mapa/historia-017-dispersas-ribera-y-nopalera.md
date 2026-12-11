@@ -1,13 +1,13 @@
 # Historia 017: Plantas dispersas, ribera y nopalera
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-017-dispersas-ribera-y-nopalera
+> **Rama**: sesion/r3-generacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), regla 8
@@ -24,9 +24,9 @@
 - Límite: parte de los 5 s.
 
 ## Criterios de aceptación
-- [ ] CA-11d, CA-11e y CA-11f: densidad de dispersas, el caso 0 y sustratos sin especie.
-- [ ] CA-11g: ribera junto al cauce y la charca.
-- [ ] CA-11o: nopalera entre mínimo y máximo, adultos, viables y deterministas.
+- [x] CA-11d, CA-11e y CA-11f: densidad de dispersas, el caso 0 y sustratos sin especie. (`Scattered_AreAbout…`, `WithoutDensity_…`, `GroundNoSpeciesAdmits_…`)
+- [x] CA-11g: ribera junto al cauce y la charca. (`Riparian_…`; la ribera no cuenta en el arranque: es su propio conjunto. La densidad solo se comprueba con 100 plantas o más, que el mapa base no alcanza)
+- [x] CA-11o: nopalera entre mínimo y máximo, adultos, viables y deterministas. (`Stand_…`, `Plants_ComeBySet…`, `SameSeed_…`; también CA-11p)
 
 ## Notas de implementación
 - El tope «en cualquier disco de 1 ha» usa una comprobación práctica; seguir el criterio del prototipo como referencia, sin copiarlo.
@@ -46,8 +46,20 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `ScatteredVegetationTests` en Release 7 de 7 con error (`NotImplementedException` de las tres colocaciones).
+**Verde final** (lo rellena /dev-story): `*VegetationTests` en Release 17 de 17; `dotnet format --verify-no-changes` limpio. Soak aplazado.
+
+## Decisiones propias
+1. `[PREGUNTA: aplicada la recomendada]` El contrato de especies no marca las de ribera ni los arbustos: ribera = especies no xerófilas; dispersas = xerófilas salvo la de la nopalera.
+2. `[PREGUNTA: aplicada la recomendada]` La nopalera coloca exactamente `nopalera_plantas_min`; no respeta `distancia_min_m` porque el contrato no la trae (una planta por celda).
+3. «Cualquier disco de 1 ha» se comprueba en el disco centrado en cada planta (criterio práctico del prototipo).
+4. La franja de ribera son las celdas fuera del agua a `ancho_ribera_m` o menos de cauce o charca (distancia entre centros).
+5. Propósitos de azar nuevos `mapgen.prickly_pears`, `mapgen.riparian` y `mapgen.scattered`.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: PricklyPearStand, RiparianVegetation, ScatteredVegetation, StarterVegetation, PlantViability, MapSkeleton
+1. Las dispersas sortean en las 4 M de celdas — Consecuencia: parte de los 5 s — Propuesta: medir en la 022.
+2. Sin `distancia_min_m` — Consecuencia: nopales en celdas contiguas — Propuesta: deuda (disparador: épica de vegetación).
 
 ## Dependencias
 - Depende de: historia 016

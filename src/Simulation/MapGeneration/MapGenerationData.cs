@@ -292,6 +292,24 @@ public sealed record TechnicalShapeParameters
 
     public required double NoiseMaskRampM { get; init; }
 
+    public required double MeanderApexClearanceM { get; init; }
+
+    public required double NoiseCoarsestSpacingM { get; init; }
+
+    public required int NoiseOctaves { get; init; }
+
+    public required double NoiseFineSpacingM { get; init; }
+
+    public required double NoiseCoarseSpread { get; init; }
+
+    public required double NoiseFloodplainHeightM { get; init; }
+
+    public required double NoiseHillsideFootHeightM { get; init; }
+
+    public required double NoisePlateauHeightM { get; init; }
+
+    public required double NoiseFineHeightM { get; init; }
+
     internal void Write(ContentHashWriter writer)
     {
         writer.WriteDouble(MinCurveRadiusM);
@@ -309,5 +327,14 @@ public sealed record TechnicalShapeParameters
         writer.WriteDouble(PondCentreAxisDistanceM);
         writer.WriteDouble(TargetScarpSlopeDeg);
         writer.WriteDouble(NoiseMaskRampM);
+        writer.WriteDouble(MeanderApexClearanceM);
+        writer.WriteDouble(NoiseCoarsestSpacingM);
+        writer.WriteInteger(NoiseOctaves);
+        writer.WriteDouble(NoiseFineSpacingM);
+        writer.WriteDouble(NoiseCoarseSpread);
+        writer.WriteDouble(NoiseFloodplainHeightM);
+        writer.WriteDouble(NoiseHillsideFootHeightM);
+        writer.WriteDouble(NoisePlateauHeightM);
+        writer.WriteDouble(NoiseFineHeightM);
     }
 }

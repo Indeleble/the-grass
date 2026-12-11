@@ -24,6 +24,7 @@ internal sealed class ValleyProfile
     private readonly ValleyParameters _valley;
     private readonly double _channelDepth;
     private readonly double _transition;
+    private readonly double _noiseRamp;
     private readonly double _scarpTangent;
     private readonly double _drainTangent;
     private readonly double _hillsideRise;
@@ -35,6 +36,7 @@ internal sealed class ValleyProfile
         _valley = data.Valley;
         _channelDepth = data.River.ChannelDepthM;
         _transition = data.TechnicalShape.FloodplainTransitionM;
+        _noiseRamp = data.TechnicalShape.NoiseMaskRampM;
         _scarpTangent = Tangent(data.TechnicalShape.TargetScarpSlopeDeg);
         _drainTangent = Tangent(data.Valley.MinDrainageSlopeDeg);
         _hillsideRise = data.Valley.MinHillsideWidthM * _scarpTangent / EaseSteepness;
@@ -66,6 +68,13 @@ internal sealed class ValleyProfile
         return distance;
     }
 
+    /// <summary>
+    /// Whether the floodplain here is narrower than the noise needs to fade in from both of its edges, which only
+    /// happens about the vertex of the start curve. There it takes no noise, so that the scarp behind it, a piece,
+    /// keeps its way down to the dry bed (rule 5.2).
+    /// </summary>
+    public bool IsNarrowFloodplain(in Projection cell) => FloodplainWidth(cell) < 2 * _noiseRamp;
+
     public ProfileSample At(in Projection cell)
     {
         var ground = _skeleton.ElevationAt(cell.Abscissa);
@@ -81,8 +90,8 @@ internal sealed class ValleyProfile
             _valley.FloodplainHeightAboveChannelM, _channelDepth + (Math.Min(beyond, floodplain) * _scarpTangent));
         if (beyond <= floodplain)
         {
-            return new ProfileSample(
-                ground + rising, ValleyForm.Floodplain, 0, Math.Min(beyond, floodplain - beyond));
+            var clearance = IsNarrowFloodplain(cell) ? 0 : Math.Min(beyond, floodplain - beyond);
+            return new ProfileSample(ground + rising, ValleyForm.Floodplain, 0, clearance);
         }
 
         var above = Above(cell.Distance, bed + floodplain, rising);

@@ -99,5 +99,16 @@
     "tec_pond_centre_axis_distance_m": 6,
     "tec_target_scarp_slope_deg": 14,
     "tec_noise_mask_ramp_m": 15,
+    "tec_meander_apex_clearance_m": 200, // Abandoned meanders stay this far from the vertex of the start curve.
+
+    // Relief noise, as measured in spike SP-1b: lattices from the coarsest, halved each octave, plus a fine one.
+    "tec_noise_coarsest_spacing_m": 512,
+    "tec_noise_octaves": 5,
+    "tec_noise_fine_spacing_m": 8,
+    "tec_noise_coarse_spread": 1.5, // Stretches the sum of octaves towards its range.
+    "tec_noise_floodplain_height_m": 0.25,
+    "tec_noise_hillside_foot_height_m": 3,
+    "tec_noise_plateau_height_m": 15,
+    "tec_noise_fine_height_m": 0.08, // Only on hillsides and plateaus.
   },
 }

@@ -1,13 +1,13 @@
 # Historia 013: Afloramientos y roca por pendiente
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-013-afloramientos-y-roca
+> **Rama**: sesion/r3-generacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), reglas 4 y 5
@@ -24,9 +24,9 @@
 - Límite: parte de los 5 s.
 
 ## Criterios de aceptación
-- [ ] CA-08a y CA-08b: número, sitio y volumen de los afloramientos, y el de inicio al alcance.
-- [ ] CA-08c y CA-08d: volumen sobre la base, con la base expuesta por celda.
-- [ ] CA-13c y CA-12f: la tierra demasiado inclinada pasa a roca y ninguna tierra supera la máxima.
+- [x] CA-08a y CA-08b: número, sitio y volumen de los afloramientos, y el de inicio al alcance. (`OutcropTests.StartOutcrop_…`, `Outcrops_AreAsMany…`; 100 de 100 en `HundredSeeds_MeetTheOutcropAndSlopeRules`)
+- [x] CA-08c y CA-08d: volumen sobre la base, con la base expuesta por celda. (`Outcrop_ExposesItsBaseAndItsVolumeIsWhatStandsOverIt`; las celdas y bases son valores inmutables, así que rebajar el terreno no las cambia)
+- [x] CA-13c y CA-12f: la tierra demasiado inclinada pasa a roca y ninguna tierra supera la máxima. (`SteepEarth_BecomesRockWithoutMoving`, `Earth_IsRockOnlyOverTheNaturalSlope`, `PiecesAndRock_AreNotMarked`, `WholeMap_HasNoEarthOverTheNaturalSlope`; 100 de 100)
 
 ## Notas de implementación
 - El prototipo dejó CA-12f en 96–97 de 100: se exige el 100 %.
@@ -46,8 +46,22 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests -c Release --filter "FullyQualifiedName~OutcropTests|FullyQualifiedName~FinishingTests"` — 10 de 33 fallan: `NotImplementedException` en `RockMarking` (marcado y CA-12f) y ningún afloramiento (CA-08a y CA-08b).
+**Verde final** (lo rellena /dev-story): `OutcropTests|FinishingTests` en Release 33 en verde; las dos baterías explícitas de 100 semillas en verde. `dotnet format --verify-no-changes` limpio. Soak aplazado.
+
+## Decisiones propias
+1. `[PREGUNTA: aplicada la recomendada]` Forma del domo sin claves nuevas en `data/` (así cabe en 6 archivos): paraboloide con altura = radio × tan(`pendiente_natural_max_grados`), así que el radio sale del volumen; hueco mínimo entre domos de un trozo (32 m), que es también el lado de la tesela de candidatos. Si se quiere ajustar, claves `tec_*` en una historia aparte.
+2. `[PREGUNTA: aplicada la recomendada]` El volumen se sortea uniforme entre su mínimo y su máximo − 1 m³ (el de inicio, entre `min_start_outcrop_volume` y el máximo), y cada celda redondea hacia arriba.
+3. `[PREGUNTA: aplicada la recomendada]` El segundo drenaje puede subir la base bajo cualquier domo, también el de inicio (el borde del domo declarado pieza quedaba hundido en 8 de 100 semillas): el afloramiento (celdas, alturas sobre la base y volumen) no cambia.
+4. `[PREGUNTA: aplicada la recomendada]` CA-12f se mide entre pares de celdas de tierra (F1, «la pendiente de una zona»); se marca toda celda de tierra no pieza con algún vecino, de 8, más allá del límite.
+5. Las marcas de roca van en el registro (`RockMark`, delta 0) y las subidas de los domos como filas `Outcrop`; los afloramientos, en `MapSkeleton.Outcrops` (el de inicio primero). Propósito de azar nuevo `mapgen.outcrops`.
+6. Raíz cúbica por Newton (el `Pow` de `DetMath` no llega a esos tamaños).
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: Outcrops, RockMarking, MapFinishing, CorrectionLog, MapSkeleton, MapGenerator
+1. `FinishingStep.Run` pasa de 30 líneas — Consecuencia: ninguna — Propuesta: descartar.
+2. El drenaje corre dos veces sobre 4 M de celdas — Consecuencia: ≈ 1 s más de remate a 4 km — Propuesta: medir en la 022.
+3. Las teselas y el hueco de los domos son constantes técnicas (decisión 1) — Consecuencia: no se ajustan por datos — Propuesta: deuda (disparador: primer ajuste del aspecto de los afloramientos).
 
 ## Dependencias
 - Depende de: historia 012

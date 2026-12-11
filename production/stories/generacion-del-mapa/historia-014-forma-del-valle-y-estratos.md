@@ -1,13 +1,13 @@
 # Historia 014: Forma del valle y columna de estratos
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-014-forma-del-valle-y-estratos
+> **Rama**: sesion/r3-generacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), regla 6
@@ -24,9 +24,9 @@
 - Límite: parte de los 5 s.
 
 ## Criterios de aceptación
-- [ ] CA-06a y CA-06b: capa y fondo de cada forma según la tabla, con la franja de arena.
-- [ ] CA-06c: prioridad entre formas.
-- [ ] CA-06d y CA-06e: espesor de la capa de tierra con suelo y columna única en roca.
+- [x] CA-06a y CA-06b: capa y fondo de cada forma según la tabla, con la franja de arena. (`EveryColumn_…`, `Layer_AndBottom_…`, `Floodplain_IsSand…`)
+- [x] CA-06c: prioridad entre formas. (`Wadi_AndMeander_GoOverTheBandsOfLowerPriority`; la prioridad ya la aplicaba el relieve)
+- [x] CA-06d y CA-06e: espesor de la capa de tierra con suelo y columna única en roca. (`EarthCell_…`, `RockCell_…`, `Outcrop_IsRockUnderItsBase`; la marca de suelo sobre la capa de tierra la pone la rejilla en la 020)
 
 ## Notas de implementación
 - La forma del valle ocupa un `byte` por celda.
@@ -47,8 +47,20 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `StrataAssignmentTests` en Release 8 de 8 con error (`NotImplementedException` de `StrataAssignment.Assign`; la validación del catálogo no lanzaba `ArgumentException`).
+**Verde final** (lo rellena /dev-story): `StrataAssignmentTests` en Release 8 de 8; `dotnet format --verify-no-changes` limpio. Soak aplazado.
+
+## Decisiones propias
+1. `[PREGUNTA: aplicada la recomendada]` `espesor_capa_m` no está en `data/` (la nota de la historia lo daba por añadido en la 003 y no lo está; su dueño es terraformación, fuera de lo reclamado): entra como dato de `StrataParameters` en `MapGenerator.Create`, igual que la franja plana de caminos. Falta su fichero en `data/` antes de que alguien construya el generador fuera de los tests.
+2. `[PREGUNTA: aplicada la recomendada]` La tabla de la regla 6 (forma → sustratos, por ID) está en el código, como comportamiento; los IDs se resuelven una vez al construir. Si algún día se quiere editar por datos o mods, pasa a `data/world/map_generation`.
+3. `StrataParameters.SubstrateIds` es el catálogo entero, en el orden que usará la rejilla.
+4. Una celda de roca lleva el techo del fondo en la cota de referencia (capa 0), como el afloramiento de ADR-0008 D3. La referencia es la superficie, o la base bajo un afloramiento.
+5. La franja de arena se mide desde el borde del lecho seco, sobre la distancia al eje.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StrataAssignment, ColumnBase, MapGenerator, MapGenerationStep
+1. `espesor_capa_m` sin fichero de datos (decisión 1) — Consecuencia: el juego no puede construir el generador sin inventar el valor — Propuesta: deuda (disparador: primera historia de terraformación o la que monte el arranque de partida).
+2. La remesa recorre las 4 M de celdas en un hilo — Consecuencia: parte del presupuesto de 5 s — Propuesta: medir en la 022.
 
 ## Dependencias
 - Depende de: historias 001, 003 y 013

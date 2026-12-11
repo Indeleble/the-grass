@@ -1,13 +1,13 @@
 # Historia 015: Mapa estático del agua y orillas
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-015-mapa-estatico-del-agua
+> **Rama**: sesion/r3-generacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), regla 7 y regla 2 (orillas)
@@ -24,9 +24,9 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] CA-12a y CA-12b: celdas de cauce, ramblas, meandros y charca, con entrada y salida en el borde.
-- [ ] CA-12c: anchos del cauce y de las ramblas.
-- [ ] CA-12d: orillas llanas a los dos lados del cauce y un tramo de cruce en cada rambla.
+- [x] CA-12a y CA-12b: celdas de cauce, ramblas, meandros y charca, con entrada y salida en el borde. (`Water_Holds…`, `ChannelCells_…`, `EntryAndExit_…`; «ningún dato de agua» lo garantiza el tipo: solo índices de celda)
+- [x] CA-12c: anchos del cauce y de las ramblas. (`Channel_IsAsWide…`, `Wadis_AreNoWider…`)
+- [x] CA-12d: orillas llanas a los dos lados del cauce y un tramo de cruce en cada rambla. (`ChannelBanks_…`, `EveryWadi_…`; 100 de 100 en `HundredSeeds_HaveCrossableBanks`)
 
 ## Notas de implementación
 - La comprobación de orillas usa solo el terreno.
@@ -46,8 +46,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `StaticWaterMapTests` en Release 4 de 7 con error (`NotImplementedException` de `StaticWaterMap.Of`; `ChannelBanks_AreFlatEnoughToCrossAnywhere` con orillas de más de 5° en las bocas de las ramblas de `valle-1` a `valle-3`).
+**Verde final** (lo rellena /dev-story): `MapGeneration` en Release 546 de 546; las tres baterías explícitas de 100 semillas (drenaje, afloramientos, orillas) en verde; `dotnet format --verify-no-changes` limpio. Soak aplazado.
+
+## Decisiones propias
+1. `[PREGUNTA: aplicada la recomendada]` Para que las orillas se crucen también en las bocas de rambla (CA-12d no las exceptúa), el lecho de una rambla no baja del «umbral de boca»: cota del cauce + `profundidad_cauce_m` − 0,9 × 2 m × tan(`pendiente_orilla_cruce_max_grados`) (≈ 0,34 m sobre el fondo del cauce). Sobre el lecho seco y la llanura, donde el suelo ya está a esa altura, la celda sigue siendo rambla con corte nulo. Alternativa no tomada: exceptuar las bocas de rambla en CA-12d (cambio de especificación).
+2. La tolerancia de CA-12c es una celda: hasta su diagonal cuando el cauce corre en oblicuo.
+3. «Hasta `separacion_nodos_min_m` a cada lado» se mide entre la primera celda fuera del cauce y la que está a 2 m de la orilla.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StaticWaterMap, DryStreams, MapGenerator, MapGenerationStep
+1. El umbral de boca hace poco profundas las ramblas en los 120 m del lecho seco (≤ 0,16 m, frente a `profundidad_rambla_m` = 1) — Consecuencia: cambia lo que se verá — Propuesta: revisarlo en la primera captura del valle (disparador: render del terreno).
+2. Las pasarelas del mapa estático no llevan agua ni profundidad — Consecuencia: ninguna — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: historias 010 y 014

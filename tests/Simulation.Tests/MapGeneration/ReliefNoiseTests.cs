@@ -181,7 +181,8 @@ public sealed class ReliefNoiseTests
     private static GradientNoise GameNoise(MapDraft draft)
     {
         var purposes = new MapGenRollPurposes(RollPurposeRegistry.Validate(MapGenRollPurposes.TextIds));
-        return new GradientNoise(new Rolls(new KeyedRandom(draft.Seed), purposes.ForNoise), Data.River.MapSizeM);
+        return new GradientNoise(
+            new Rolls(new KeyedRandom(draft.Seed), purposes.ForNoise), Data.River.MapSizeM, Data.TechnicalShape);
     }
 
     private static MapRelief Whole(int threads)

@@ -89,7 +89,10 @@
         "tec_min_channel_omega_rad", "tec_max_channel_omega_rad", "tec_channel_margin_m",
         "tec_channel_straight_apex_length_m", "tec_max_start_curve_radius_m", "tec_floodplain_transition_m",
         "tec_meander_aperture_deg", "tec_pond_aperture_deg", "tec_pond_apex_distance_m",
-        "tec_pond_centre_axis_distance_m", "tec_target_scarp_slope_deg", "tec_noise_mask_ramp_m"
+        "tec_pond_centre_axis_distance_m", "tec_target_scarp_slope_deg", "tec_noise_mask_ramp_m",
+        "tec_meander_apex_clearance_m", "tec_noise_coarsest_spacing_m", "tec_noise_octaves",
+        "tec_noise_fine_spacing_m", "tec_noise_coarse_spread", "tec_noise_floodplain_height_m",
+        "tec_noise_hillside_foot_height_m", "tec_noise_plateau_height_m", "tec_noise_fine_height_m"
       ],
       "properties": {
         "tec_min_curve_radius_m": { "type": "number", "exclusiveMinimum": 0, "x-class": "natural" },
@@ -106,7 +109,16 @@
         "tec_pond_apex_distance_m": { "type": "number", "minimum": 0, "x-class": "natural" },
         "tec_pond_centre_axis_distance_m": { "type": "number", "minimum": 0, "x-class": "natural" },
         "tec_target_scarp_slope_deg": { "type": "number", "exclusiveMinimum": 0, "x-class": "natural" },
-        "tec_noise_mask_ramp_m": { "type": "number", "exclusiveMinimum": 0, "x-class": "natural" }
+        "tec_noise_mask_ramp_m": { "type": "number", "exclusiveMinimum": 0, "x-class": "natural" },
+        "tec_meander_apex_clearance_m": { "type": "number", "minimum": 0, "x-class": "natural" },
+        "tec_noise_coarsest_spacing_m": { "type": "number", "minimum": 2, "x-class": "natural" },
+        "tec_noise_octaves": { "type": "integer", "minimum": 1, "maximum": 8, "x-class": "natural" },
+        "tec_noise_fine_spacing_m": { "type": "number", "minimum": 2, "x-class": "natural" },
+        "tec_noise_coarse_spread": { "type": "number", "exclusiveMinimum": 0, "x-class": "natural" },
+        "tec_noise_floodplain_height_m": { "type": "number", "minimum": 0, "x-class": "natural" },
+        "tec_noise_hillside_foot_height_m": { "type": "number", "minimum": 0, "x-class": "natural" },
+        "tec_noise_plateau_height_m": { "type": "number", "minimum": 0, "x-class": "natural" },
+        "tec_noise_fine_height_m": { "type": "number", "minimum": 0, "x-class": "natural" }
       }
     }
   }
