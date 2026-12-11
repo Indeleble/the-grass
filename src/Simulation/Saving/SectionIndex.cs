@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Randomness;
 
@@ -18,7 +19,7 @@ public static class SideSectionIds
 /// <summary>Where a run of bytes is, counted from the start of the save, and its xxHash64.</summary>
 internal readonly record struct Region(long Position, int Length, ulong Hash);
 
-internal readonly record struct SectionEntry(string Id, int StateVersion, Region Region);
+internal readonly record struct SectionEntry(string Id, int StateVersion, BlockManifest Blocks);
 
 /// <summary>
 /// The table at the end of a save and the tail of fixed size that finds it: its position and its xxHash64
@@ -43,7 +44,7 @@ internal sealed record SectionIndex(Region Metadata, Region Footer, IReadOnlyLis
         {
             writer.Write(section.Id);
             writer.Write(section.StateVersion);
-            Write(writer, section.Region);
+            Write(writer, section.Blocks);
         }
 
         var hash = HashOf(writer.WrittenBytes);
@@ -97,7 +98,7 @@ internal sealed record SectionIndex(Region Metadata, Region Footer, IReadOnlyLis
         {
             var id = reader.ReadString();
             var version = reader.ReadInt32();
-            sections[i] = new SectionEntry(id, version, ReadRegion(reader, firstPosition, indexPosition));
+            sections[i] = new SectionEntry(id, version, ReadManifest(reader, firstPosition, indexPosition));
             if (!ids.Add(id))
             {
                 throw Damaged($"The save has two sections '{id}'.");
@@ -112,6 +113,40 @@ internal sealed record SectionIndex(Region Metadata, Region Footer, IReadOnlyLis
         writer.Write(region.Position);
         writer.Write(region.Length);
         writer.Write(unchecked((long)region.Hash));
+    }
+
+    private static void Write(CanonicalWriter writer, BlockManifest manifest)
+    {
+        writer.Write(manifest.Position);
+        writer.Write(manifest.Compression);
+        writer.Write(manifest.Filter);
+        writer.Write(manifest.RawLength);
+        writer.WriteCount(manifest.Blocks.Count);
+        foreach (var block in manifest.Blocks)
+        {
+            writer.Write(block.StoredLength);
+            writer.Write(block.RawLength);
+            writer.Write(unchecked((long)block.Hash));
+        }
+    }
+
+    private static BlockManifest ReadManifest(CanonicalReader reader, long firstPosition, long indexPosition)
+    {
+        var position = reader.ReadInt64();
+        var compression = reader.ReadByte();
+        var filter = reader.ReadByte();
+        var rawLength = reader.ReadInt32();
+        var blocks = new Block[reader.ReadCount()];
+        for (var i = 0; i < blocks.Length; i++)
+        {
+            blocks[i] = new Block(reader.ReadInt32(), reader.ReadInt32(), unchecked((ulong)reader.ReadInt64()));
+        }
+
+        var stored = blocks.Sum(block => (long)Math.Max(0, block.StoredLength));
+        return position >= firstPosition && rawLength >= 0 && position <= indexPosition - stored
+            && rawLength <= indexPosition
+            ? new BlockManifest(position, compression, filter, rawLength, blocks)
+            : throw Damaged("The index of the save points outside the file.");
     }
 
     private static Region ReadRegion(CanonicalReader reader, long firstPosition, long indexPosition)

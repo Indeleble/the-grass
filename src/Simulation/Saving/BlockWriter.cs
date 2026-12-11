@@ -18,6 +18,17 @@ internal static class BlockWriter
     public const int BlockBytes = 4 << 20;
     public const byte None = 0;
 
-    public static BlockManifest Write(Stream destination, long position, ReadOnlySpan<byte> raw) =>
-        throw new NotImplementedException();
+    /// <param name="position">Where in the save the first block goes.</param>
+    public static BlockManifest Write(Stream destination, long position, ReadOnlySpan<byte> raw)
+    {
+        var blocks = new List<Block>();
+        for (var done = 0; done < raw.Length; done += BlockBytes)
+        {
+            var block = raw.Slice(done, Math.Min(BlockBytes, raw.Length - done));
+            destination.Write(block);
+            blocks.Add(new Block(block.Length, block.Length, SectionIndex.HashOf(block)));
+        }
+
+        return new BlockManifest(position, None, None, raw.Length, blocks);
+    }
 }

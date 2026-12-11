@@ -44,7 +44,7 @@ public static class SaveFileWriter
         var metadata = output.Append(content.Metadata.Span);
         var entries = sections
             .Select(section => new SectionEntry(
-                section.SystemId, section.StateVersion, output.Append(section.State.Span)))
+                section.SystemId, section.StateVersion, output.AppendInBlocks(section.State.Span)))
             .ToList();
         var footer = output.Append(Footer(content.Hash));
         destination.Write(new SectionIndex(metadata, footer, entries).ToBytes(output.Position));
@@ -91,6 +91,13 @@ public static class SaveFileWriter
             destination.Write(bytes);
             Position += bytes.Length;
             return region;
+        }
+
+        public BlockManifest AppendInBlocks(ReadOnlySpan<byte> bytes)
+        {
+            var manifest = BlockWriter.Write(destination, Position, bytes);
+            Position += bytes.Length;
+            return manifest;
         }
     }
 }

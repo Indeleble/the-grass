@@ -48,7 +48,7 @@ public static class SaveFileReader
 
         var state = index.Sections
             .Where(entry => !SideSectionIds.Contains(entry.Id))
-            .Select(entry => Required(source, start, entry))
+            .Select(entry => Section(source, start, entry))
             .ToArray();
 
         return new SaveFile
@@ -66,22 +66,27 @@ public static class SaveFileReader
 
         StateSection? Optional(Stream stream, long from, SectionIndex table, string id)
         {
-            var entry = table.Sections.Where(section => section.Id == id).ToList();
-            var bytes = entry.Count == 1 ? Verified(stream, from, entry[0].Region) : null;
-            if (bytes is null)
+            foreach (var entry in table.Sections.Where(section => section.Id == id))
             {
-                warnings.Add(id == SideSectionIds.CommandLog
-                    ? SaveWarning.CommandLogLost
-                    : SaveWarning.PresentationLost);
-                return null;
+                try
+                {
+                    return Section(stream, from, entry);
+                }
+                catch (InvalidDataException)
+                {
+                    break;
+                }
             }
 
-            return new StateSection(id, entry[0].StateVersion, bytes);
+            warnings.Add(id == SideSectionIds.CommandLog
+                ? SaveWarning.CommandLogLost
+                : SaveWarning.PresentationLost);
+            return null;
         }
     }
 
-    private static StateSection Required(Stream source, long start, SectionEntry entry) =>
-        new(entry.Id, entry.StateVersion, Verified(source, start, entry.Region) ?? throw Damaged(entry.Id));
+    private static StateSection Section(Stream source, long start, SectionEntry entry) =>
+        new(entry.Id, entry.StateVersion, BlockReader.Read(source, start, entry.Id, entry.Blocks));
 
     private static byte[]? Verified(Stream source, long start, Region region)
     {
