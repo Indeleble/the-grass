@@ -29,7 +29,8 @@ public sealed record Substrate : IContentRecord
 
     public required Ratio FieldCapacityPct { get; init; }
 
-    public double MaxBatterAngleDeg { get; init; }
+    /// <summary>The steepest bank it holds without a wall (terraforming, rule 8).</summary>
+    public required double MaxBatterAngleDeg { get; init; }
 
     public bool IsRock => Type == SubstrateType.Rock;
 
@@ -42,6 +43,7 @@ public sealed record Substrate : IContentRecord
         Write(writer, PercolationMmPerDay);
         Write(writer, LateralMmPerDay);
         Write(writer, FieldCapacityPct);
+        writer.WriteDouble(MaxBatterAngleDeg);
     }
 
     private static void Write(ContentHashWriter writer, Ratio ratio)

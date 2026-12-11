@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "roads",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dirt_road", "max_walkable_slope_deg", "min_node_spacing_m"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "dirt_road": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_road_slope_deg"],
+      "properties": {
+        "max_road_slope_deg": { "type": "number", "minimum": 5, "maximum": 30, "x-class": "natural" }
+      }
+    },
+    "max_walkable_slope_deg": { "type": "number", "minimum": 20, "maximum": 45, "x-class": "natural" },
+    "min_node_spacing_m": { "type": "number", "minimum": 0.5, "maximum": 10, "x-class": "natural" }
+  }
+}

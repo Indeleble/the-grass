@@ -17,8 +17,10 @@ public static class MapGenerationBinding
 
     private const string TechnicalBlock = "technical_shape";
 
+    /// <summary>The file, with the restrictions between its parameters, which its schema cannot write.</summary>
     public static ParameterBinding Parameters =>
-        ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, errors) => Typed(new Reader(root, errors)));
+        ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, errors) => Typed(new Reader(root, errors)))
+            .CheckedBy(new MapGenerationRules());
 
     private static MapGenerationData Typed(Reader values) => new()
     {

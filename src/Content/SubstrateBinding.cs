@@ -26,7 +26,18 @@ public static class SubstrateBinding
         PercolationMmPerDay = Rate(entry, "percolation_k_mm_per_day", errors),
         LateralMmPerDay = Rate(entry, "lateral_k_mm_per_day", errors),
         FieldCapacityPct = Factor(entry, "field_capacity_pct", errors),
+        MaxBatterAngleDeg = Real(entry, "max_batter_angle_deg", errors),
     };
+
+    private static double Real(SourceEntry entry, string name, ICollection<ContentError> errors)
+    {
+        if (!entry.Quantities.TryReal($"{entry.EntryPointer}/{name}", out var real, out var error))
+        {
+            errors.Add(error);
+        }
+
+        return real;
+    }
 
     private static Ratio Rate(SourceEntry entry, string name, ICollection<ContentError> errors)
     {

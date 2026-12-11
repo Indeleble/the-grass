@@ -51,7 +51,7 @@ public sealed class MapGenerationRulesTests : IDisposable
             "min_hillside_width_m", Round(2000 - 710 - (3 * (ScarpWidth() + TerraceWidthM))), Step,
             ["map_size_m = 4000", "terrace_levels = 3"], [("terrace_levels", 3), ("max_outcrop_to_start_distance_m", 900)]) },
         { "V6", Boundary("max_natural_slope_deg", 20, -Step, ["min_scarp_slope_deg = 20"], [("min_scarp_slope_deg", 20)]) },
-        { "V7", Boundary("max_natural_slope_deg", 24, Step, ["max_walkable_slope_deg = 24"], [("max_walkable_slope_deg", 24)]) },
+        { "V7", Boundary("max_natural_slope_deg", 22, Step, ["max_walkable_slope_deg = 22"], [("max_walkable_slope_deg", 22)]) },
         { "V9", Boundary(
             "max_pond_to_start_distance_m", Round(BedScarpWidth() + TerraceWidthM - 90), -Step,
             ["terrace_width_m = 250"]) },
@@ -60,7 +60,7 @@ public sealed class MapGenerationRulesTests : IDisposable
             ["terrace_levels = 2", "terrace_width_m = 250"]) },
         { "V12", Boundary(
             "max_crossing_bank_slope_deg", 5, Step, ["max_road_slope_deg = 5"], [("max_road_slope_deg", 5)]) },
-        { "V13", Boundary("min_river_to_corner_distance_m", 370, -Step, ["floodplain_width_m = 250"]) },
+        { "V13", Boundary("min_river_to_corner_distance_m", 310, -Step, ["floodplain_width_m = 250"]) },
         { "V14", Boundary("channel_width_m", 3, -Step, ["channel_width_m = 2.9999"]) },
         { "V14", Boundary("max_wadi_width_m", 4, -Step, ["max_wadi_width_m = 3.9999"]) },
         { "V17", Boundary(
@@ -157,7 +157,8 @@ public sealed class MapGenerationRulesTests : IDisposable
         var rules = new MapGenerationRules();
         var tables = new Dictionary<string, ContentFile>(StringComparer.Ordinal)
         {
-            [MapGenerationBinding.Name] = Edited(Map, [("min_drainage_slope_deg", 1), (key, slope)]),
+            [MapGenerationBinding.Name] = Edited(
+                Map, [("min_drainage_slope_deg", 1), ("terrace_step_height_m", 8), (key, slope)]),
             [SubstrateBinding.Name] = Edited(Substrates, []),
             [RoadLimitsBinding.Name] = Edited(Roads, []),
         };

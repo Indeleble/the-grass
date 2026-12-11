@@ -1,0 +1,13 @@
+// Limits of the road network (docs/10-sistemas/logistica/caminos/especificacion.md, "Parameters"). Only the
+// ones the restrictions of map generation (F4) read are here; the rest arrive with the roads.
+{
+  "$schema": "limits.schema.json",
+  "schema_version": 1,
+  // The dirt road is the only type that crosses a bed. [PREGUNTA: aplicada la recomendada — a block of its
+  // own until road types are content of data/]
+  "dirt_road": {
+    "max_road_slope_deg": 15,
+  },
+  "max_walkable_slope_deg": 30,
+  "min_node_spacing_m": 2,
+}

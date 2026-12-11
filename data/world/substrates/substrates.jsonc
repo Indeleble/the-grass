@@ -1,5 +1,6 @@
 // Catalogue of substrates (generation rule 6; hydraulic values of mundo/suelo, "Parameters").
 // Flows are natural values per natural day; the simulation applies the world factor.
+// The batter angle is that of terraforming (rule 8), kept here with its substrate (user, 2026-12-10).
 // [PREGUNTA: aplicada la recomendada — the soil system owns the catalogue]
 {
   "$schema": "substrates.schema.json",
@@ -13,6 +14,7 @@
       "percolation_k_mm_per_day": 0.5,
       "lateral_k_mm_per_day": 0,
       "field_capacity_pct": 50,
+      "max_batter_angle_deg": 90,
     },
     {
       "id": "gravel",
@@ -22,6 +24,7 @@
       "percolation_k_mm_per_day": 20,
       "lateral_k_mm_per_day": 10,
       "field_capacity_pct": 50,
+      "max_batter_angle_deg": 35,
     },
     {
       "id": "sand",
@@ -31,6 +34,7 @@
       "percolation_k_mm_per_day": 15,
       "lateral_k_mm_per_day": 10,
       "field_capacity_pct": 50,
+      "max_batter_angle_deg": 30,
     },
     {
       "id": "silt",
@@ -40,6 +44,7 @@
       "percolation_k_mm_per_day": 5,
       "lateral_k_mm_per_day": 10,
       "field_capacity_pct": 50,
+      "max_batter_angle_deg": 25,
     },
     {
       "id": "clay",
@@ -49,6 +54,7 @@
       "percolation_k_mm_per_day": 1,
       "lateral_k_mm_per_day": 5,
       "field_capacity_pct": 50,
+      "max_batter_angle_deg": 40,
     },
   ],
 }
