@@ -1,7 +1,7 @@
 # Historia 003: Catálogo de acciones y validación de la asignación
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -48,7 +48,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Input/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BindingValidatorTests"` — los tests de `Validate` y `ThrowIfInvalid` fallan con `System.NotImplementedException` (firmas vacías); `TheInputTypes_HaveNoPublicWayToChangeTheAssignment` (CA-32) pasa ya porque los tipos solo tienen `init`.
+**Lo que no cuadraba**: la historia dice que la dependencia es `publicacion-a-la-vista/historia-011-ensamblado-presentation.md`; el ensamblado `Presentation` ya existe en el código. Los CA-30c y CA-30d (mods) quedan fuera, como dice la historia.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
