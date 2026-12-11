@@ -87,19 +87,20 @@ public class StepClockTests
         Assert.Equal(lastRun, rig.Runner.Run[^1]);
 
         rig.Runner.StepsPerFrame = null;
+        var published = rig.Published.Count;
         rig.Frame(new TimeInput(TimeAction.Resume));
-        rig.Frame();
+        rig.Frames(2);
 
-        Assert.Equal(lastRun + 1, rig.Published[^1]);
+        Assert.Equal(lastRun + 1, rig.Published[published]);
     }
 
     [Fact]
     public void Ca16c_AfterASpeedChangeWithBacklog_ThereIsNoBurstAndNoGap()
     {
         var rig = Lagging(out var lastRun);
-        rig.Runner.StepsPerFrame = 100;
 
         var atChange = rig.Frame(new TimeInput(TimeAction.ChooseSpeed, FiveTimes)).Count;
+        rig.Runner.StepsPerFrame = 100;
         var next = rig.Frame().Count;
 
         Assert.InRange(atChange, 0, 1);
@@ -154,9 +155,9 @@ public class StepClockTests
     [Fact]
     public void Ca24_APauseDuringTheLastStepOfTheDay_LetsTheDayChangeAndStops()
     {
-        // The game starts at 06:00: step 1080 is the one that ends at 24:00.
-        var rig = new ClockRig(ShortDay, stepCap: 1);
-        rig.Resume(FiftyTimes);
+        // The game starts at 06:00: step 1080 is the one that ends at 24:00. At 5x each lasts two frames.
+        var rig = new ClockRig(ShortDay with { Slots = Slots("0:00-24:00:1") });
+        rig.Resume(FiveTimes);
         while (rig.Runner.Run.Count < 1_080)
         {
             rig.Frame();

@@ -32,6 +32,16 @@ public sealed class StepPlanner
 
     public IReadOnlyList<Ratio> Speeds { get; }
 
+    /// <summary>True if what was asked still waits for the step in progress to end.</summary>
+    public bool HasPendingRequest => Requested != Effective;
+
+    /// <summary>Puts what was asked into effect without waiting: the steps in progress are late (rule 11).</summary>
+    public void ApplyRequestNow()
+    {
+        _isStepping = false;
+        Effective = Requested;
+    }
+
     /// <summary>Real seconds of the step in progress.</summary>
     public Ratio StepDuration { get; private set; }
 
@@ -67,9 +77,11 @@ public sealed class StepPlanner
     }
 
     /// <summary>The step in progress ends: what was asked during it takes effect.</summary>
-    public void CompleteStep(bool pausesForAlert = false)
+    /// <param name="pausesForAlert">The step raised a critical alert that pauses.</param>
+    /// <param name="anotherInProgress">A later step has already started: requests go on waiting for it.</param>
+    public void CompleteStep(bool pausesForAlert = false, bool anotherInProgress = false)
     {
-        _isStepping = false;
+        _isStepping = anotherInProgress;
 
         // Pause asked in the same step wins over the alert; any other request does not (states, notes).
         if (pausesForAlert && Requested.Run == TimeRunState.Running)
