@@ -1,7 +1,7 @@
 # Historia 001: Publicador del terreno (alturas y sustrato visible)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -50,7 +50,14 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerrainPublisherTests"` — «Con error: 9, Superado: 1, Total: 10». Los 9 fallan con `System.NotImplementedException` en `TerrainPublisher.Publish` (firma vacía); el que pasa es `Layers_HaveDifferentIds` (ids distintos, trivial).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerrainPublisherTests"` — 10 pasan, 0 fallan · build sin warnings · `dotnet format --verify-no-changes` OK. Batería completa: una sola vez al final de la sesión (ver informe). Soak aplazado (no hay línea base).
+**Commits**: test `61828b85` → feat `d899582c`.
+**Criterios**: [x] CA-REN001-1 — `Publish_AStepThatMovesTwoChunks_SendsThoseTwoReliefChunksWithItsStep` · [x] CA-REN001-2 — `Publish_WholeLayers_SendsEveryChunkOfBothLayersWithTheStepOfItsLastEdit` · [x] CA-REN001-3 — `Publish_Relief_IsTheSurfaceOfTheGridRowByRow`, `Publish_Substrate_IsTheLayerInSightOfEachCell` · [x] CA-REN001-4 — `Publish_AStepWithoutTerrainChanges_SendsNoChunk` · [x] Determinismo — `Publish_DoesNotChangeTheStateOfTheTerrain` · además cero asignaciones en el camino caliente y falla al construir con otro lado de trozo.
+**Decisiones propias**: (1) sustrato visible = el del relleno de más arriba si hay; si no, la capa superior mientras le quede espesor; si no, el de la capa inferior (la nota de la historia lo pedía comprobar; `TerrainPublisher.SubstrateInSight`). (2) Un trozo sale cuando la versión de su grupo (`Relief` para el relieve, `Column` para el sustrato) es la del paso; `WholeLayers` envía todos con su versión. (3) El relieve de un obstáculo (`ObstacleRise`) sale por el grupo `Relief`, como pide el test.
+
+## Revisión de código
+Autorrevisión según `/revisar-codigo` (misma sesión): arquitectura (solo `Simulation`, sin Godot, solo lectura del terreno), determinismo (orden por índice de trozo, sin azar), sin números de diseño (el 256 sale de `ChunkDeltaSet.ValuesPerChunk`), TDD en el historial (test `61828b85` antes de feat `d899582c`), métodos pequeños. **Sin cambios obligatorios.**
+Sugerencia: el publicador envía un trozo solo si su versión coincide con el paso publicado; si algún día se publica un paso saltándose otro, ese cambio no se enviaría salvo con `WholeLayers`. Disparador: que el bucle publique con pasos agrupados.
 
 ## Dependencias
 - Depende de: production/stories/rejilla-del-terreno/historia-006-cambios-del-paso.md y production/stories/publicacion-a-la-vista/historia-003-formas-referencia-y-trozo.md
