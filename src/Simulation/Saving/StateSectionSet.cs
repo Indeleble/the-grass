@@ -40,6 +40,7 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
     {
         // Checked before importing anything, so that a save of other systems changes none.
         ThrowIfOtherSystems(systems);
+        FormatVersionCheck.ThrowIfStateVersionsDiffer(Sections, systems);
         for (var i = 0; i < systems.Count; i++)
         {
             var section = Sections[i];
