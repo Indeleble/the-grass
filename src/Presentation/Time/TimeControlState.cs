@@ -25,7 +25,11 @@ public enum TimeAction
 
 /// <param name="Action">What is asked.</param>
 /// <param name="Speed">Index in 'speeds' of the speed to choose.</param>
-public readonly record struct TimeInput(TimeAction Action, int Speed = 0);
+/// <param name="At">Instant of the press on the injected clock, not that of the frame that takes it.</param>
+/// <param name="FromPointer">A pointer click; keys and buttons activated by keyboard are not.</param>
+/// <param name="IsRepeat">A repetition of a key held down.</param>
+public readonly record struct TimeInput(
+    TimeAction Action, int Speed = 0, TimeSpan At = default, bool FromPointer = false, bool IsRepeat = false);
 
 /// <summary>The state of the clock and the chosen speed, with the transitions of the table of states.</summary>
 public readonly record struct TimeControlState(TimeRunState Run, int ChosenSpeed)

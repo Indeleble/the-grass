@@ -29,7 +29,7 @@ public class AutoPauseTests
         Assert.Equal(step, rig.Published[^1]);
         Assert.Equal(["x"], rig.AutoPause.Causes);
 
-        rig.Frame(new TimeInput(TimeAction.Resume));
+        rig.Frame(new TimeInput(TimeAction.Resume, FromPointer: true));
 
         Assert.Equal(new TimeControlState(TimeRunState.Running, FiftyTimes), rig.Planner.Effective);
     }
@@ -42,7 +42,7 @@ public class AutoPauseTests
         rig.Resume(FiftyTimes);
         rig.Frames(10);
 
-        rig.Frame(new TimeInput(TimeAction.Resume));
+        rig.Frame(new TimeInput(TimeAction.Resume, FromPointer: true));
         while (rig.Runner.Run.Count < 1_010)
         {
             rig.Frame();
@@ -127,7 +127,7 @@ public class AutoPauseTests
         rig.Frames(10);
         Assert.Equal(TimeRunState.AutoPaused, rig.Planner.Effective.Run);
 
-        rig.Frame(new TimeInput(TimeAction.Resume));
+        rig.Frame(new TimeInput(TimeAction.Resume, FromPointer: true));
         while (rig.Planner.Effective.Run == TimeRunState.Running)
         {
             rig.Frame();

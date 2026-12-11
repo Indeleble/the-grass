@@ -38,7 +38,8 @@ public sealed class StepClock
         IRealTimeSource time,
         Calendar calendar,
         int? stepCap = null,
-        AutoPause? autoPause = null)
+        AutoPause? autoPause = null,
+        ResumeGuard? guard = null)
     {
         ArgumentNullException.ThrowIfNull(planner);
         ArgumentNullException.ThrowIfNull(runner);

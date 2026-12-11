@@ -86,11 +86,23 @@ internal sealed class ClockRig
     {
         Planner = new StepPlanner(settings ?? Proposed(), StepSeconds);
         AutoPause = new AutoPause(Runner, settings ?? Proposed(), StepSeconds);
-        Clock = new StepClock(Planner, Runner, Time, new Calendar(StepSeconds, 15, startSecondOfDay), stepCap, AutoPause);
+        Guard = new ResumeGuard(settings ?? Proposed());
+        Clock = new StepClock(
+            Planner, Runner, Time, new Calendar(StepSeconds, 15, startSecondOfDay), stepCap, AutoPause, Guard);
         Planner.FinishSettling();
     }
 
     public AutoPause AutoPause { get; }
+
+    public ResumeGuard Guard { get; }
+
+    /// <summary>The frame at a given instant.</summary>
+    public void FrameAt(TimeSpan instant, params TimeInput[] inputs)
+    {
+        Time.Now = instant;
+        Runner.Work();
+        Published.AddRange(Clock.Frame(inputs).Select(result => result.Step));
+    }
 
     public ManualTime Time { get; } = new();
 
