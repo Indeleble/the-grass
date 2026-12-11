@@ -99,6 +99,33 @@ public sealed class ResourceSites
 
     internal bool IsStorage(SiteId site) => Exists(site) && KindOf(site) == SiteKind.Storage;
 
+    /// <summary>Whether amounts there may be reserved or committed: a storage, or a load that carries them.</summary>
+    internal bool KeepsSetAside(SiteId site) =>
+        Exists(site) && KindOf(site) is SiteKind.Storage or SiteKind.Transit;
+
+    internal Hold HoldAt(SiteId site, LotVariant variant) => Find(site).HoldOf(variant);
+
+    /// <summary>Everything the site has of the variant, set aside or not.</summary>
+    internal long AmountAt(SiteId site, LotVariant variant)
+    {
+        var holder = Find(site);
+        var at = IndexOf(holder.Lots, variant);
+        return at < 0 ? 0 : holder.Lots[at].Quantity;
+    }
+
+    /// <summary>The part of what is set aside of a lot that taking a reserved amount of a group carries.</summary>
+    internal Hold ReservationPart(SiteId site, LotVariant variant, long quantity, CommitGroupId group)
+    {
+        var fromCommitted = Math.Min(quantity, HoldAt(site, variant).TakenFrom(group));
+        return Hold.None(variant).WithReserved(quantity).WithFromCommitted(group, fromCommitted);
+    }
+
+    /// <summary>Takes a part of what is set aside of a lot out of the site, leaving the lot as it is.</summary>
+    internal void Unset(SiteId site, Hold part) => SetAside(Find(site), part.Variant, hold => hold.Minus(part));
+
+    /// <summary>Only on a lot that has that much free.</summary>
+    internal void Reset(SiteId site, Hold part) => SetAside(Find(site), part.Variant, hold => hold.Plus(part));
+
     /// <summary>What the site has of the variant that is neither reserved nor committed.</summary>
     internal long FreeAt(SiteId site, LotVariant variant) => FreeOf(Find(site), variant);
 
@@ -138,8 +165,8 @@ public sealed class ResourceSites
 
     /// <summary>
     /// Takes from what is neither reserved nor committed; false, changing nothing, if there is less than
-    /// <paramref name="quantity"/> of that. A pile left empty ceases to exist; any other site stays for its owner to
-    /// decide.
+    /// <paramref name="quantity"/> of that. A pile or a load left empty ceases to exist; any other site stays for its
+    /// owner to decide.
     /// </summary>
     internal bool TryWithdraw(SiteId site, LotVariant variant, long quantity, out Lot? withdrawn)
     {
@@ -154,7 +181,7 @@ public sealed class ResourceSites
         Count(holder, variant, -1);
         withdrawn = Take(holder.Lots, IndexOf(holder.Lots, variant), quantity);
         Count(holder, variant, 1);
-        if (holder.Kind == SiteKind.Pile && holder.Lots.Count == 0)
+        if (holder.Kind is SiteKind.Pile or SiteKind.Transit && holder.Lots.Count == 0)
         {
             _piles.Remove(holder.Cell);
             _sites.Remove(holder);

@@ -129,7 +129,7 @@ public static class ResourceCommands
     private static CommandResult Result(ReasonCode reason) => new(reason == ReasonCode.None, reason);
 
     // Whether the emitter may bring this in now, whatever the place it names.
-    private static ReasonCode AuthoriseEntry(
+    internal static ReasonCode AuthoriseEntry(
         ResourceOwnership ownership, StockFlowKey flow, int resourceId, CommandKey key)
     {
         var reason = ownership.Authorise(flow, resourceId, key, isEntry: true);
@@ -240,17 +240,27 @@ public static class ResourceCommands
                 return Result(ResourceFlowRejections.NoSuchSite);
             }
 
-            return Result(
-                sites.FreeAt(command.Site, command.Variant) < command.Quantity
-                    ? ReservationRejections.NotThatMuch
-                    : ReasonCode.None);
+            return Result(IsThere(command) ? ReasonCode.None : ReservationRejections.NotThatMuch);
         }
 
         public long Apply(in LeaveResourceCommand command, in CommandContext context)
         {
+            if (command.Reservation is { } group)
+            {
+                sites.Unset(
+                    command.Site,
+                    sites.ReservationPart(command.Site, command.Variant, command.Quantity, group));
+            }
+
             sites.TryWithdraw(command.Site, command.Variant, command.Quantity, out _);
             return command.Quantity;
         }
+
+        private bool IsThere(in LeaveResourceCommand command) =>
+            command.Reservation is { } group
+                ? sites.KeepsSetAside(command.Site)
+                    && sites.CanUnreserve(command.Site, command.Variant, command.Quantity, group)
+                : sites.FreeAt(command.Site, command.Variant) >= command.Quantity;
 
         private bool HasTheFormOfItsKind(in LeaveResourceCommand command) =>
             ownership.KindOf(command.Flow) == ResourceChangeKind.Return

@@ -147,10 +147,11 @@ public static class ReservationCommands
     {
         public CommandResult Validate(in CancelReservationCommand command, in CommandContext context)
         {
-            var isStorage = sites.IsStorage(command.Site);
+            // A load carries what was set aside, so it may be given back on the way (rule 8).
+            var keeps = sites.KeepsSetAside(command.Site);
             return Accept(
-                isStorage,
-                isStorage && sites.CanUnreserve(command.Site, command.Variant, command.Quantity, command.Group));
+                keeps,
+                keeps && sites.CanUnreserve(command.Site, command.Variant, command.Quantity, command.Group));
         }
 
         public long Apply(in CancelReservationCommand command, in CommandContext context)
@@ -164,10 +165,10 @@ public static class ReservationCommands
     {
         public CommandResult Validate(in ReleaseCommitmentCommand command, in CommandContext context)
         {
-            var isStorage = sites.IsStorage(command.Site);
+            var keeps = sites.KeepsSetAside(command.Site);
             return Accept(
-                isStorage,
-                isStorage && sites.CommittedAt(command.Site, command.Variant, command.Group) >= command.Quantity);
+                keeps,
+                keeps && sites.CommittedAt(command.Site, command.Variant, command.Group) >= command.Quantity);
         }
 
         public long Apply(in ReleaseCommitmentCommand command, in CommandContext context)

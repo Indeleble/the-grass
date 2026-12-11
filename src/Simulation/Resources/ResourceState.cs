@@ -169,7 +169,9 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
             var lots = ReadLots(reader, resourceIds);
             Require(kind != SiteKind.Pile || !lots.IsEmpty, "a pile has nothing in it");
             var holds = ReadHolds(reader, lots);
-            Require(holds.IsEmpty || kind == SiteKind.Storage, "only a storage can set amounts aside");
+            Require(
+                holds.IsEmpty || kind is SiteKind.Storage or SiteKind.Transit,
+                "only a storage or a load can set amounts aside");
             sites.Add(new SiteContents(new SiteId(id), kind, isAvailable, lots, holds, cell));
             previous = id;
         }

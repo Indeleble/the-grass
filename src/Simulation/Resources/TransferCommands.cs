@@ -111,5 +111,10 @@ public static class TransferCommands
 
     public static void Handle(CommandQueue queue, ResourceState state, ResourceOwnership ownership)
     {
+        ArgumentNullException.ThrowIfNull(queue);
+        ArgumentNullException.ThrowIfNull(state);
+        queue.RegisterHandler(new PickUpHandler(state.Sites));
+        queue.RegisterHandler(new DeliverHandler(state.Sites));
+        queue.RegisterHandler(new EnterTransitHandler(state, ownership));
     }
 }
