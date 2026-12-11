@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -276,6 +277,20 @@ public class TerrainSavingTests
             "channel off the map" => Saved(faces: [Shape.FaceCount]),
             _ => Saved(fills: [(4, 0, 1)])[..^3],
         };
+
+        Assert.Throws<InvalidDataException>(() => Loaded(saved));
+    }
+
+    // The row of the only channel ends the section: face, width, bed, length, opening and the conduit flag.
+    [Theory]
+    [InlineData(17, 0)]
+    [InlineData(17, 70_000)]
+    [InlineData(9, 0)]
+    [InlineData(5, 1_001)]
+    public void Import_AMalformedChannel_IsRejected(int fromTheEnd, int value)
+    {
+        var saved = Saved(faces: [10]);
+        BinaryPrimitives.WriteInt32LittleEndian(saved.AsSpan(saved.Length - fromTheEnd), value);
 
         Assert.Throws<InvalidDataException>(() => Loaded(saved));
     }
