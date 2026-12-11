@@ -1,5 +1,8 @@
 using System;
+using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
 using TheGrass.Game.Text;
 using TheGrass.Presentation.Text;
 using Xunit;
@@ -67,6 +70,25 @@ public class GlyphCoverageCheckerTests
 
         Assert.Equal(Boundaries.Select(character => (int)character), missing.Select(glyph => glyph.CodePoint));
     }
+
+    // The typeface itself needs the engine (story 019 records that run); this keeps the real lists inside the
+    // Latin blocks it covers: Basic Latin, Latin-1 Supplement and Latin Extended-A.
+    [Theory]
+    [InlineData("female_names")]
+    [InlineData("male_names")]
+    [InlineData("neutral_names")]
+    public void Ca22_TheRealNameLists_StayInTheLatinBlocksOfTheTypeface(string list)
+    {
+        var path = Path.Combine(RepositoryRoot(), "data", "settlers", "lifecycle", "names.jsonc");
+        using var document = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        var names = document.RootElement.GetProperty(list).EnumerateArray().Select(name => Entry(name.GetString()!)).ToList();
+
+        Assert.NotEmpty(names);
+        Assert.Empty(GlyphCoverageChecker.Missing(names, codePoint => codePoint is (>= 0x20 and <= 0x7E) or (>= 0xA0 and <= 0x17F)));
+    }
+
+    private static string RepositoryRoot([CallerFilePath] string source = "") =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, "..", "..", ".."));
 
     private static TextEntry Entry(string text) => new("ui.test.text", text, "base", "texts.po", 1);
 }

@@ -88,3 +88,14 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game
 ## Intento de cierre (2026-12-11): BLOCKED
 - CA-22 (nombres) no está comprobado. La historia lo activa cuando existan las listas en `data/`, y existen: `data/settlers/lifecycle/names.jsonc`. Solo se probó una lista de ejemplo. Los nombres usan letras latinas, pero eso no es una prueba. Lo resuelve un `/dev-story` corto que compruebe las tres listas contra la tipografía.
 - Lo demás está en regla: resto de criterios cubiertos, test `7c6f135b` antes que feat `7fd81ea9`, build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-413; la sugerencia 2 se descarta). Las comprobaciones en el motor se hicieron con una sonda temporal, no con el MCP.
+
+## CA-22 (nombres) contra las listas reales (2026-12-11, sesión r3-tiempo)
+- Test automático: `Ca22_TheRealNameLists_StayInTheLatinBlocksOfTheTypeface` (lee `data/settlers/lifecycle/names.jsonc`; 11 de 11 en `GlyphCoverageCheckerTests`). Es una comprobación de datos sin implementación nueva: pasa a la primera, no hay fallo inicial. No mide la tipografía, solo que los nombres no salen de los bloques latinos que cubre.
+- Sobre la tipografía real (Godot headless, sonda GDScript temporal borrada; `ThemeDB.fallback_font` sin respaldo del sistema):
+```
+probe font: FontFile 'Open Sans SemiBold'
+probe CA-22 female_names: 30 names, 170 characters, 0 missing
+probe CA-22 male_names: 30 names, 171 characters, 0 missing
+probe CA-22 neutral_names: 30 names, 127 characters, 0 missing
+```
+- Con esto queda resuelto el motivo del bloqueo. La tipografía y las marcas `⟦ ⟧` no cambian.
