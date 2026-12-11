@@ -1,13 +1,13 @@
 # Historia 005: Sitios, lotes y mezcla exacta
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/recursos-y-materiales-005-sitios-lotes-y-mezcla
+> **Rama**: sesion/r1-recursos
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), reglas 3 y 4; F1; Casos límite
@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Recursos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~Tests.Resources.LotMixingTests|FullyQualifiedName~Tests.Resources.ResourceStateRoundTripTests"` con solo las firmas: todos los tests nuevos fallan con `System.NotImplementedException : The method or operation is not implemented.` (p. ej. `LotMixingTests.Deposit_OneTenthAndTwoTenths_MakeExactlyThreeTenths`, `ResourceStateRoundTripTests.ExportThenImport_GivesTheSameBytes_AndKeepsTheNextId`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
