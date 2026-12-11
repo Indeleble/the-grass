@@ -37,11 +37,11 @@ TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo c
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Definición tipada del catálogo](../stories/recursos-y-materiales/historia-001-definicion-tipada-del-catalogo.md) | Lógica | Hecha | 0007, 0004 |
-| 002 | [Esquema y validación](../stories/recursos-y-materiales/historia-002-esquema-y-validacion-del-catalogo.md) | Datos | Lista | 0007 |
-| 003 | [Recursos del MVP](../stories/recursos-y-materiales/historia-003-recursos-del-mvp.md) | Datos | Lista | 0007 |
+| 002 | [Esquema y validación](../stories/recursos-y-materiales/historia-002-esquema-y-validacion-del-catalogo.md) | Datos | Implementada (sin cerrar: NOT ASSESSED) | 0007 |
+| 003 | [Recursos del MVP](../stories/recursos-y-materiales/historia-003-recursos-del-mvp.md) | Datos | Hecha | 0007 |
 | 004 | [Validación del deterioro](../stories/recursos-y-materiales/historia-004-validacion-del-deterioro.md) | Datos | Lista | 0007 |
 | 005 | [Sitios, lotes y mezcla](../stories/recursos-y-materiales/historia-005-sitios-lotes-y-mezcla.md) | Lógica | Hecha | 0004, 0006, 0012 |
-| 006 | [Entradas y salidas con dueño](../stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md) | Integración | Lista | 0003 |
+| 006 | [Entradas y salidas con dueño](../stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md) | Integración | Implementada (sin cerrar: BLOCKED) | 0003 |
 | 007 | [Existencias F3](../stories/recursos-y-materiales/historia-007-existencias-f3.md) | Lógica | Hecha | 0003, 0004 |
 | 008 | [Reservas](../stories/recursos-y-materiales/historia-008-reservas.md) | Lógica | Hecha | 0003 |
 | 009 | [Traspasos indivisibles](../stories/recursos-y-materiales/historia-009-traspasos-indivisibles.md) | Integración | Lista | 0003 |
