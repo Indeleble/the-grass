@@ -21,6 +21,8 @@ Cierra una historia: comprueba cada criterio contra pruebas reales, informa de l
 La ruta que se escribe tras el nombre de la skill. Sin ruta: las historias `En curso`; si hay varias, pregunta. Lee la historia entera y localiza su rama.
 
 ## Fase 2: Definición de hecho (se ejecuta, no se supone)
+**Varias historias seguidas:** build, tests y format (puntos 2 a 4) se pasan una vez y valen para las siguientes mientras no cambie el código. Anota el commit de esa pasada (`git log -1 --format=%h`); antes de reutilizarla, `git status` limpio y `git diff --stat <ese commit> HEAD -- . ':(exclude)production' ':(exclude)docs'` vacío. Si sale algo (otra rama, una fusión, una corrección), se vuelven a pasar. Los puntos 1 y 5 a 8 son de cada historia.
+
 1. **Rama:** estás en la rama de la historia y `git status` está limpio. Si hay cambios sin commit, son trabajo sin terminar: **BLOCKED**.
 2. **Build:** `dotnet build` sin warnings.
 3. **Tests:** `dotnet test TheGrass.sln` entero, en verde. Un test en cuarentena (`tests/suite-de-regresion.md`) se nombra.

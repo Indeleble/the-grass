@@ -25,6 +25,7 @@ Marca cada entrada ENCONTRADO o AUSENTE: archivos a revisar, historia, especific
 - Lee la regla de `.claude/rules/` que corresponda a cada ruta (`simulation.md`, `game.md`, `codigo.md`, `tests.md`, `data.md`).
 
 ## Fase 2: Comprobaciones automáticas (si existe la solución)
+**No se repiten** si esta misma sesión acaba de pasar los tres en verde (la batería completa de `/dev-story`) y desde entonces no ha cambiado ningún archivo de código, tests, `tools/`, `data/` ni de compilación (ni por edición ni por `git merge`): se citan sus resultados en el informe y la sección cuenta como evaluada. En cualquier otro caso, también ante la duda, se ejecutan:
 - `dotnet build`: cero warnings.
 - `dotnet format --verify-no-changes`.
 - `dotnet test TheGrass.sln`: en verde.
@@ -51,7 +52,7 @@ Un ADR citado que no existe deja esta sección en `NOT ASSESSED`. Ninguna refere
 - [ ] Los refactors van en commits separados de los cambios funcionales.
 
 ## Fase 6: Código limpio
-Umbrales orientativos del paquete (§15c, **[PREGUNTA] aún sin confirmar por el usuario**): métodos ≤ ~30 líneas, clases ≤ ~300, complejidad ciclomática ≤ 10, ≤ 4 parámetros. Una excepción se justifica.
+Umbrales orientativos de `.claude/rules/codigo.md`: métodos ≤ ~30 líneas, clases ≤ ~300, complejidad ciclomática ≤ 10, ≤ 4 parámetros. Una excepción se justifica.
 - [ ] Nombres que dicen la intención.
 - [ ] Una responsabilidad por función y por clase.
 - [ ] Sin duplicación.

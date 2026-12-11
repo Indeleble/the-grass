@@ -1,6 +1,6 @@
 ---
 name: dev-story
-description: "Implementa una historia con TDD estricto: rama propia, tests desde los criterios, fallo inicial comprobado y en su commit, implementación mínima en verde, refactor aparte. Coordina al agente programador y deja las evidencias en la historia. Solo la arranca el usuario."
+description: "Implementa una historia con TDD estricto: rama propia, tests desde los criterios, fallo inicial comprobado y en su commit, implementación mínima en verde, refactor aparte. Implementa la propia sesión (delegar es opcional) y deja las evidencias en la historia. Solo la arranca el usuario."
 argument-hint: "<ruta-de-historia>"
 user-invocable: true
 disable-model-invocation: true
@@ -10,7 +10,7 @@ model: sonnet
 
 # Dev Story
 
-Implementa una historia siguiendo el ciclo de §15b y de `CLAUDE.md`. **La skill controla el ciclo; el agente solo escribe.** Los tests y la implementación se piden en encargos separados, y entre uno y otro la skill ejecuta los tests y hace el commit. Así el historial de la rama demuestra que el test fue primero.
+Implementa una historia siguiendo el ciclo de §15b y de `CLAUDE.md`. **Implementa la propia sesión.** Los tests y la implementación son pasos separados, y entre uno y otro se ejecutan los tests y se hace el commit. Así el historial de la rama demuestra que el test fue primero.
 
 ## Reglas del proyecto
 - Lee `CLAUDE.md`, `.claude/rules/codigo.md`, `.claude/rules/tests.md` y la regla del ensamblado que toque (`simulation.md` o `game.md`).
@@ -26,7 +26,7 @@ Si no hay usuario (sesión `claude -p`), no se espera ninguna respuesta: cada pr
 La ruta que se escribe tras el nombre de la skill. Sin ruta: lista las historias `Lista` y pregunta. Si no hay ninguna, remite a `/create-stories`. Lee la historia entera. **Antes de abrir ninguna especificación, ADR o el manifiesto,** ejecuta `powershell -NoProfile -File "<raíz del repositorio o worktree>\tools\contexto-historia.ps1" -Historia <ruta de la historia>`: te da qué leer y en qué líneas (filas TR, rangos de ADR y secciones del manifiesto). Lee solo eso con `Read` (offset y limit); los documentos grandes no se leen enteros salvo que la tarea lo exija.
 
 ## Fase 2: ¿Puede empezar?
-Si algo de esto falla, no se lanza ningún agente: la historia queda **BLOCKED** y se dice qué la desbloquea.
+Si algo de esto falla, no se empieza: la historia queda **BLOCKED** y se dice qué la desbloquea.
 - Estado `Lista`. Si está `Bloqueada`, se dice el motivo.
 - La especificación citada tiene `estado: aprobado`.
 - Cada ADR citado tiene `estado: aprobado`. En borrador: `/architecture-decision aprobar ADR-NNNN`. `sustituido`: apuntar la historia al ADR nuevo.
@@ -45,7 +45,9 @@ Con el sí:
 Si dice que no: no se toca nada y la skill para (sin rama no hay TDD verificable).
 
 ## Fase 4: Quién implementa
-| Historia | Agente |
+**La propia sesión**, sin subagentes (`.claude/rules/sesiones.md`). Delegar es opcional: solo si el usuario o el prompt lo piden. Entonces cada paso de las fases 5 a 7 se encarga al agente de la tabla (tests e implementación en encargos separados), que no hace commits; las comprobaciones y los commits siguen siendo de la sesión.
+
+| Historia | Agente, si se delega |
 |---|---|
 | Por defecto (Simulation, Game, tools) | `godot-csharp-specialist` |
 | Ciudadanos: comportamiento, necesidades, rutas | `ai-programmer` |
@@ -53,50 +55,50 @@ Si dice que no: no se toca nada y la skill para (sin rama no hay TDD verificable
 | Shaders y materiales | `godot-shaders-specialist` |
 | Generadores de mallas (vegetación, edificios, canales) | `technical-artist` |
 | Tipo Datos | ninguno: se muestra cada valor (antes → después), se pide permiso y se edita `data/`. El test de esquema hace de test. |
-Si el agente no existe, implementa esta misma sesión siguiendo exactamente los mismos pasos, y dilo.
 
 **Reanudar un agente:** al reanudarlo con `SendMessage` corre en segundo plano. Se espera su único aviso de fin: sin monitores, sondeos ni esperas repetidas, y sin dar el paso por hecho antes.
 
 ## Fase 5: Rojo — los tests primero
-**Encargo 1 al agente (solo tests):**
+**Paso 1, solo tests** (si se delega, esto es el encargo):
 - Objetivo: escribir los tests de [historia] desde sus **Criterios de aceptación** y **Casos de prueba**, nada más. Al menos un test por criterio, y valores de frontera.
-- Fuentes: la historia; las filas de sus TR en `requisitos-tecnicos.md`; las notas del ADR **copiadas en el encargo** (lo relevante de `## Decisión` y `### Pautas de implementación`; el agente no relee el ADR entero salvo duda concreta); las reglas de su capa del manifiesto.
-- Es un encargo de **solo tests**: dilo con esas palabras, porque está exento de "tests en verde antes de terminar".
+- Fuentes: la historia; las filas de sus TR en `requisitos-tecnicos.md`; las notas del ADR (lo relevante de `## Decisión` y `### Pautas de implementación`; el ADR no se relee entero salvo duda concreta); las reglas de su capa del manifiesto. Si se delega, esas notas van copiadas en el encargo.
+- Si se delega, di con esas palabras que es un encargo de **solo tests**, porque está exento de "tests en verde antes de terminar".
 - Reglas: xUnit en `tests/Simulation.Tests/<Sistema>/`. Semilla fija. Sin tiempo real, sin red, sin E/S. Agua y suelo: propiedades con tolerancia (de `data/` o de `pruebas.md`). Determinismo: dos ejecuciones con la misma semilla dan el mismo resultado.
 - Para que compile, puede crear **solo firmas** (tipos y métodos vacíos o con `throw new NotImplementedException()`), sin ningún comportamiento.
-- Respuesta: archivos tocados, tests escritos (uno por criterio) y dudas.
-- Que **no** implemente comportamiento ni haga commits.
+- En este paso **no** se implementa comportamiento. Si se delega, el agente responde con archivos tocados, tests escritos y dudas.
 
-**La skill comprueba:**
-1. Que los archivos que dice el agente existen. Si falta uno, el paso ha fallado: se reanuda el agente nombrando lo que falta.
+**Se comprueba:**
+1. Si se delegó, que los archivos que dice el agente existen. Si falta uno, el paso ha fallado: se reanuda el agente nombrando lo que falta.
 2. `dotnet build`. Debe compilar: un error de compilación no es el fallo esperado; se corrige pidiendo las firmas que falten.
-3. `dotnet test TheGrass.sln --filter <los tests nuevos> --logger "console;verbosity=minimal"`. **Deben fallar, y por la razón esperada:** una aserción del criterio o un `NotImplementedException`. Un test que pasa sin implementación no prueba nada; un test que falla por otra razón (configuración, nulo inesperado) está mal escrito. En ambos casos vuelve al agente.
+3. `dotnet test TheGrass.sln --filter <los tests nuevos> --logger "console;verbosity=minimal"`. **Deben fallar, y por la razón esperada:** una aserción del criterio o un `NotImplementedException`. Un test que pasa sin implementación no prueba nada; un test que falla por otra razón (configuración, nulo inesperado) está mal escrito. En ambos casos se corrige el test.
 4. Copia en la historia, en **Evidencias → Fallo inicial**, el comando, los tests y **solo las líneas** de salida que muestran el fallo (no la salida entera).
 5. Commit: `test(<epica>-NNN): <qué se prueba>` con los tests, las firmas y la historia. Mensaje con la línea de coautoría del proyecto.
 
 ## Fase 6: Verde — implementación mínima
-**Encargo 2 al agente:**
+**Paso 2, implementación** (si se delega, esto es el encargo):
 - Objetivo: lo **mínimo** para que pasen esos tests, dentro del alcance de la historia (y de lo que está fuera de alcance).
 - Fuentes: las de la fase 5, más los tests ya escritos, que **no se modifican** salvo que estén mal (en ese caso lo dice y para).
 - Reglas: las de la regla de su ensamblado. Valores en `data/`. Sin abstracciones para un solo uso ni manejo de errores imposibles (solo se valida en las fronteras: entrada y `data/`). Nunca un caso especial para que pase un test.
-- Respuesta: archivos tocados; **decisiones propias** (cualquier valor, orden, nombre o caso que la historia y su especificación no decían, una línea cada una y dónde está); dudas; si ha terminado o no.
+- Anota las **decisiones propias** (cualquier valor, orden, nombre o caso que la historia y su especificación no decían, una línea cada una y dónde está). Si se delega, el agente las devuelve junto con los archivos tocados, las dudas y si ha terminado o no.
 
-**La skill comprueba:**
-1. Que los archivos existen, y que **no hay más de 6** sin contar los de test. Si hay más, para y consulta.
-2. `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test TheGrass.sln` **entero** (no solo los nuevos: no se puede romper lo anterior).
-3. Si falla algo, vuelve al agente una vez con el error. Si sigue fallando, la historia queda **INCOMPLETE**.
+**Se comprueba:**
+1. Que **no hay más de 6** archivos sin contar los de test (si se delegó, además, que existen). Si hay más, para y consulta.
+2. `dotnet build` sin warnings, `dotnet format --verify-no-changes` y los tests de la historia (`--filter`) en verde.
+3. Si falla algo, un intento de corrección. Si sigue fallando, la historia queda **INCOMPLETE**.
 4. Commit: `feat(<epica>-NNN): <qué hace>`.
 
 ## Fase 7: Refactor (si hace falta)
-Si el código tiene duplicación, nombres poco claros o se pasa de los umbrales de `.claude/rules/codigo.md`, haz un **encargo 3**: refactorizar sin cambiar el comportamiento y sin tocar los tests. Comprueba de nuevo build, format y tests en verde. Commit aparte: `refactor(<epica>-NNN): …`. Si no hace falta, dilo.
+Si el código tiene duplicación, nombres poco claros o se pasa de los umbrales de `.claude/rules/codigo.md`, refactoriza sin cambiar el comportamiento y sin tocar los tests. Si no hace falta, dilo.
+
+**La batería completa se pasa una sola vez, aquí,** cuando el código ya no va a cambiar (haya o no refactor): `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test TheGrass.sln` **entero** (no se puede romper lo anterior). Si falla, se corrige, con su commit, y se repite; si no se consigue, **INCOMPLETE**. Con refactor, su commit va aparte y después de este verde: `refactor(<epica>-NNN): …`.
 
 ## Fase 8: Verificaciones según el tipo
 - **Cambia la simulación:** avisa de que hace falta `/soak-test` antes de `/story-done`. Si existe SimCli, haz una ejecución corta con semilla fija para comprobar que arranca y anota el hash; la prueba completa es la de `/soak-test`.
 - **Visual o UI:** captura con godot-mcp-runtime de la escena que toca la historia, en `production/informes/evidencias/<epica>-NNN/`. Ábrela y compárala con los criterios. Si godot-mcp-runtime no está configurado en `.mcp.json`: `Captura: NO VERIFICADA — godot-mcp-runtime sin configurar`. La revisión es del usuario; la skill no la da por hecha.
-- **Revisión de motor:** si el código toca APIs de Godot y el agente programador no era `godot-csharp-specialist`, pídele a este que revise los archivos cambiados (que no edite). Lo que rompa un criterio vuelve al programador; el resto va al resumen.
+- **APIs de Godot:** no se revisan aquí; las revisa `/revisar-codigo` (fase 7).
 
 ## Fase 9: Cerrar
-**¿Ha terminado el agente?** Si se paró antes, se quedó sin contexto o su informe acaba a medias: **INCOMPLETE**. Se dice lo que existe y lo que falta, y se ofrece reanudar. Nunca se escribe "Implementada" encima.
+**¿Está terminado?** Si se delegó y el agente se paró antes, se quedó sin contexto o su informe acaba a medias: **INCOMPLETE**. Se dice lo que existe y lo que falta, y se ofrece reanudar. Nunca se escribe "Implementada" encima.
 Actualiza la historia (pide permiso en la misma pregunta de la fase 3, que ya lo cubría):
 - `## Archivos`: los archivos reales cambiados.
 - **Evidencias → Verde final:** comando y resumen.
