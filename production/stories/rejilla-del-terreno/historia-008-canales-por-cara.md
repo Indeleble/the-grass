@@ -1,7 +1,7 @@
 # Historia 008: Canales por cara, ocupación y bloqueo de columna
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,11 +24,11 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] GIVEN una cara con canal puesta por el editor WHEN se lee THEN devuelve sus cinco campos, la cara entra en las caras cambiadas y quitar la fila publica un borrado.
-- [ ] GIVEN una cara con canal entre dos celdas de distinta cota WHEN se aplica THEN la ocupada es la de menor cota y, con cota igual, la de menor índice.
-- [ ] GIVEN alguna de las cuatro caras de una celda con canal WHEN se pregunta `IsColumnLocked` THEN es sí, también con apertura 0, y excavar esa celda se rechaza.
-- [ ] «Reconstruido = incremental» para la ocupación y el bloqueo de columna tras altas y bajas en cualquier orden.
-- [ ] Rendimiento: sin impacto esperado.
+- [x] GIVEN una cara con canal puesta por el editor WHEN se lee THEN devuelve sus cinco campos, la cara entra en las caras cambiadas y quitar la fila publica un borrado. (`Apply_AChannel_IsReadWithItsFields…`, `Apply_ARemoval_…`)
+- [x] GIVEN una cara con canal entre dos celdas de distinta cota WHEN se aplica THEN la ocupada es la de menor cota y, con cota igual, la de menor índice. (`Apply_AChannel_TakesUpTheLowerCell…`)
+- [x] GIVEN alguna de las cuatro caras de una celda con canal WHEN se pregunta `IsColumnLocked` THEN es sí, también con apertura 0, y excavar esa celda se rechaza. (`IsColumnLocked_AChannelOnAnyOfItsFacesEvenShut_…`)
+- [x] «Reconstruido = incremental» para la ocupación y el bloqueo de columna tras altas y bajas en cualquier orden. (`OccupancyAndLock_AfterAdditionsAndRemovalsInAnyOrder_…`)
+- [x] Rendimiento: sin impacto esperado.
 
 ## Notas de implementación
 - `ChannelEdits` va por índice de cara: (cara, ancho, solera, largo, apertura, conducto).
@@ -56,7 +56,22 @@ N/A — implementar contra los criterios de aceptación.
 Con error! - Con error: 26, Superado: 0, Total: 26
 System.NotImplementedException : at TerrainEdit.ChannelPlacement(ReadOnlyMemory`1 channels)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — 5373 + 627 superados, 0 con error; build sin warnings; `dotnet format --verify-no-changes` limpio.
+**Commits**: test `d30e3110` → feat `72c9cbc4`. Sin refactor.
+**Desviaciones**:
+- Soak aplazado (no existe SimCli). Implementada por la propia sesión, sin agente.
+- `FaceChannelRow` está en `FaceChannels.cs`, junto a su tabla (como `ObstacleRiseRow` y `FillStratumRow`), y no en `FaceChannelRow.cs`; además cambia `TerrainChangeRecorder.cs`, que la historia no listaba. Con archivo aparte serían 7 de producción, por encima del tope de 6: el usuario puede preferir separarlo.
+**Decisiones propias**:
+- [PREGUNTA: aplicada la recomendada] Bloqueada la columna, se rechazan excavar y rellenar en las dos celdas de la cara.
+- [PREGUNTA: aplicada la recomendada] «Menor cota» es la de la superficie, sin la subida de obstáculos: así un pretil no cambia la celda ocupada.
+- [PREGUNTA: aplicada la recomendada] Una cara del borde del mapa (sin celda al otro lado) no admite canal.
+- [PREGUNTA: aplicada la recomendada] Canal mal formado: ancho 0, largo 0 o apertura mayor de 1000 (`InvalidChannel`); la solera admite cualquier entero. Quitar una cara sin canal no hace nada.
+- La lectura es `TryGetChannel` (hay canal mientras existe la fila, según la nota del 2026-12-03), no `Channel` con ancho 0.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Autorrevisión de la misma sesión (sin contexto limpio ni especialista) · Archivos: `FaceChannels`, `TerrainEdit`, `TerrainEditor`, `TerrainGrid`, `ITerrainReader`, `TerrainChangeRecorder`
+1. `InitialTerrain` no admite subidas ni canales, y el bit `ChannelCell` de la ocupación solo se deriva al editar. — Consecuencia: al cargar una partida habrá que reponer las filas por el editor o la ocupación quedará vieja. — Propuesta: deuda (disparador: la carga de la rejilla desde un guardado).
+2. `TerrainGrid` queda en unas 270 líneas, cerca del umbral de 300. — Consecuencia: la siguiente capa lo pasará. — Propuesta: deuda (disparador: la próxima historia que añada estado a la rejilla).
 
 ## Dependencias
 - Depende de: historia 006
