@@ -35,6 +35,11 @@
 ## Fuera de alcance
 - 002: el resto de parámetros.
 
+## No cuadra con el código existente (anotado por r4-base, 2026-12-11)
+- «El archivo donde se registran las tablas del contenido» no es uno: la tabla nueva hay que registrarla en `tools/SimCli/Program.cs` (`LoadContent`) y en los cargadores de tests que cargan toda `data/` (`tests/Simulation.Tests/Content/DataFolderTests.cs`, `LoadBaseGame`, y `tests/Simulation.Tests/Time/WorldTimeDataTests.cs`); un archivo de `data/` sin binding hace fallar esa carga. Son 3 archivos fuera de lo reclamado por la sesión `r4-base`: **no implementada**; hay que reclamarlos y añadirlos a «Archivos».
+- `RoadLimitsBinding` vive en `src/Content/MapGenerationRules.cs` (no hay `RoadLimitsBinding.cs`); `src/Content/Road*` sí está reclamado.
+- Propuesta de diseño: tabla `road_types` (lista con `id`) con `TableBinding`, validador cruzado que lee `road_types` y `road_limits` (CA-20) y test de coincidencia de la pendiente con `limits.jsonc`. Nombres propuestos: `surface_factor`, `max_slope_deg`, `min_curve_radius_m`, `min_width_m`, `max_width_m`, `build_hours_per_m2`, `infiltration_factor`.
+
 ## Archivos
 - data/logistics/roads/types.jsonc
 - data/logistics/roads/types.schema.json
