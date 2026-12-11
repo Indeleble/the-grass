@@ -1,0 +1,119 @@
+using System;
+using TheGrass.ModApi.Numerics;
+
+namespace TheGrass.Simulation.MapGeneration;
+
+/// <summary>What the profile gives a cell: its height in metres, its form and its terrace level (0 outside).</summary>
+internal readonly record struct ProfileSample(double Height, ValleyForm Form, int Level);
+
+/// <summary>
+/// The cross-section of the valley, by bands of distance to its axis, over the height of the valley at that
+/// point of the axis (rules 3 and 4; ADR-0009 D4). From the bed out: dry bed, floodplain, then a scarp and a
+/// terrace per level, hillside and plateau.
+/// </summary>
+internal sealed class ValleyProfile
+{
+    // The largest slope of 10t^3 - 15t^4 + 6t^5, which shapes the hillside: a mathematical constant.
+    private const double EaseSteepness = 1.875;
+
+    private readonly MapSkeleton _skeleton;
+    private readonly ValleyParameters _valley;
+    private readonly double _channelDepth;
+    private readonly double _transition;
+    private readonly double _scarpTangent;
+    private readonly double _drainTangent;
+    private readonly double _hillsideRise;
+    private readonly bool _outerIsPositive;
+
+    public ValleyProfile(MapSkeleton skeleton, MapGenerationData data)
+    {
+        _skeleton = skeleton;
+        _valley = data.Valley;
+        _channelDepth = data.River.ChannelDepthM;
+        _transition = data.TechnicalShape.FloodplainTransitionM;
+        _scarpTangent = Tangent(data.TechnicalShape.TargetScarpSlopeDeg);
+        _drainTangent = Tangent(data.Valley.MinDrainageSlopeDeg);
+        _hillsideRise = data.Valley.MinHillsideWidthM * _scarpTangent / EaseSteepness;
+        _outerIsPositive = !BendsToPositive(skeleton.Axis);
+    }
+
+    public ProfileSample At(in Projection cell)
+    {
+        var ground = _skeleton.ElevationAt(cell.Abscissa);
+        var bed = _valley.DryBedWidthM / 2;
+        if (cell.Distance <= bed)
+        {
+            return new ProfileSample(ground + _channelDepth, ValleyForm.DryBed, 0);
+        }
+
+        var floodplain = FloodplainWidth(cell);
+        var beyond = cell.Distance - bed;
+        var rising = Math.Min(
+            _valley.FloodplainHeightAboveChannelM, _channelDepth + (Math.Min(beyond, floodplain) * _scarpTangent));
+        if (beyond <= floodplain)
+        {
+            return new ProfileSample(ground + rising, ValleyForm.Floodplain, 0);
+        }
+
+        var above = Above(cell.Distance, bed + floodplain, rising);
+        return above with { Height = ground + above.Height };
+    }
+
+    // The terraces and what lies beyond them, as heights over the valley.
+    private ProfileSample Above(double distance, double from, double foot)
+    {
+        for (var level = 1; level <= _valley.TerraceLevels; level++)
+        {
+            var top = _valley.FloodplainHeightAboveChannelM + (level * _valley.TerraceStepHeightM);
+            var edge = from + ((top - foot) / _scarpTangent);
+            if (distance <= edge)
+            {
+                return new ProfileSample(foot + ((distance - from) * _scarpTangent), ValleyForm.Scarp, level);
+            }
+
+            from = edge + _valley.TerraceWidthM;
+            if (distance <= from)
+            {
+                return new ProfileSample(top + ((distance - edge) * _drainTangent), ValleyForm.Terrace, level);
+            }
+
+            foot = top + (_valley.TerraceWidthM * _drainTangent);
+        }
+
+        var t = (distance - from) / _valley.MinHillsideWidthM;
+        if (t >= 1)
+        {
+            return new ProfileSample(foot + _hillsideRise, ValleyForm.Plateau, 0);
+        }
+
+        var ease = t * t * t * (10 + (t * ((6 * t) - 15)));
+        return new ProfileSample(foot + (_hillsideRise * ease), ValleyForm.Hillside, 0);
+    }
+
+    // On the outer bank of the start curve the floodplain narrows to nothing (ADR-0009 D2).
+    private double FloodplainWidth(in Projection cell)
+    {
+        var full = _valley.FloodplainWidthM;
+        if (cell.Positive != _outerIsPositive)
+        {
+            return full;
+        }
+
+        var t = Math.Min(Math.Abs(cell.Abscissa - _skeleton.Axis.ApexAbscissa) / _transition, 1);
+        return full * t * t * t * (10 + (t * ((6 * t) - 15)));
+    }
+
+    // The side the start curve turns to, which is the side of its centre of curvature.
+    private static bool BendsToPositive(ValleyAxis axis)
+    {
+        var (apex, _) = axis.Line.Locate(axis.ApexAbscissa);
+        var (a, b, c) = (axis.Line[apex - 1], axis.Line[apex], axis.Line[apex + 1]);
+        return ((b.X - a.X) * (c.Z - b.Z)) - ((b.Z - a.Z) * (c.X - b.X)) > 0;
+    }
+
+    private static double Tangent(double degrees)
+    {
+        var radians = degrees * Math.PI / 180;
+        return DetMath.Sin(radians) / DetMath.Cos(radians);
+    }
+}
