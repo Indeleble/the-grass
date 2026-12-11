@@ -1,7 +1,7 @@
 # Historia 014: Acequias: del trazo a las caras
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista (desbloqueada por S-7d el 2026-12-03: TFx cumple la carga de estrés, +2,9 %; nota posterior de ADR-0020)
+> **Estado**: En curso (desbloqueada por S-7d el 2026-12-03: TFx cumple la carga de estrés, +2,9 %; nota posterior de ADR-0020)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -51,6 +51,7 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Geometria/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~ChannelFacesTests"` — los 16 tests de `ChannelFacesTests` fallan con `System.NotImplementedException : The method or operation is not implemented.` (firma `GridResolve.ResolveChannel` sin comportamiento).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
