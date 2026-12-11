@@ -221,7 +221,9 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
                 foreach (var direction in new[] { normal, normal.Reverse() })
                 {
                     var edge = Run(at, direction, ValleyForm.Channel, 10);
+                    // At the mouth of the connection of the pond the bank is the wall of the connection (rule 2).
                     if (!Touches(at, direction, edge, ValleyForm.PondConnection)
+                        && !Touches(at, direction, edge + MapTestData.BankFlatWidthM - (WalkM / 2), ValleyForm.PondConnection)
                         && !IsFlatBank(at, direction, edge))
                     {
                         yield return $"({at.X:F0}, {at.Z:F0})";

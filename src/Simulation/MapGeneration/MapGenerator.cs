@@ -32,6 +32,7 @@ public sealed class MapGenerator : IMapGenerator
             relief,
             new FinishingStep(rolls, bankFlatWidthM),
             new StrataStep(strata),
+            new StaticWaterStep(),
         ]);
     }
 

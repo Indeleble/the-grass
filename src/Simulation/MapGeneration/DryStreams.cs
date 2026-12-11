@@ -20,6 +20,9 @@ internal sealed class DryStreams
     // Step of the walk that looks for the channel, narrower than it. Technical.
     private const double MouthStepM = 1;
 
+    // The part of the crossing slope the walls of a mouth may take; the rest is for the fall of the valley.
+    private const double MouthSlopeShare = 0.9;
+
     private readonly double _halfWidth;
     private readonly double _halfFloor;
     private readonly double _wallSlope;
@@ -78,9 +81,12 @@ internal sealed class DryStreams
             var (segment, between) = stream.Line.Locate(fraction * stream.Line.Length);
             var bed = stream.Beds[segment] + ((stream.Beds[segment + 1] - stream.Beds[segment]) * between);
             var height = ground + bed + (Math.Max(distance - _halfFloor, 0) * _wallSlope);
-            if (height < cut.Height)
+
+            // Near its mouth the floor of a wadi may reach the flats it crosses: that ground is still its bed.
+            var onFloor = surface.Form is ValleyForm.DryBed or ValleyForm.Floodplain && distance <= _halfFloor;
+            if (height < cut.Height || onFloor)
             {
-                cut = new ProfileSample(height, ValleyForm.Wadi, 0);
+                cut = new ProfileSample(Math.Min(height, cut.Height), ValleyForm.Wadi, 0);
             }
         }
 
@@ -177,9 +183,19 @@ internal sealed class DryStreams
             return -bed;
         }
 
-        // The depth under the surface where that falls enough; elsewhere the least fall, over the channel bed.
+        // How high over the channel bed a wadi stays. So that the banks of the channel can be crossed at its
+        // mouth too (CA-12d), it is no deeper under the dry bed than two neighbouring cells may differ by.
+        private double MouthSill()
+        {
+            var radians = data.River.MaxCrossingBankSlopeDeg * Math.PI / 180;
+            var depth = MouthSlopeShare * CellM * DetMath.Sin(radians) / DetMath.Cos(radians);
+            return Math.Max(data.River.ChannelDepthM - depth, 0);
+        }
+
+        // The depth under the surface where that falls enough; elsewhere the least fall, over the mouth sill.
         private double[] Beds(double abscissa, int side, double from, double mouth, int count)
         {
+            var sill = MouthSill();
             var step = (from - mouth) / (count - 1);
             var slope = data.Landforms.MinWadiGradient;
             var ground = skeleton.ElevationAt(abscissa);
@@ -189,7 +205,7 @@ internal sealed class DryStreams
                 var distance = from - (i * step);
                 var onSide = distance >= 0 ? side : -side;
                 var surface = profile.At(new Projection(Math.Abs(distance), abscissa, onSide > 0)).Height - ground;
-                var wanted = Math.Max(surface - data.Landforms.WadiDepthM, slope * (count - 1 - i) * step);
+                var wanted = Math.Max(surface - data.Landforms.WadiDepthM, sill + (slope * (count - 1 - i) * step));
                 beds[i] = i == 0 ? wanted : Math.Min(beds[i - 1] - (slope * step), wanted);
             }
 
