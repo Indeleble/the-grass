@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story):
 `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SaveHeaderTests"` → fallan los 25 casos con `System.NotImplementedException` en `SaveHeaderCodec.Write` / `ReadHeader` (los `Assert.Throws` esperaban `ArgumentException`, `InvalidDataException` o `UnsupportedSaveVersionException`).
 **Verde final** (lo rellena /dev-story):
-Build sin warnings, `dotnet format --verify-no-changes` OK, filtro `Guardado|Architect|Arquitectura|Commands`: 822/822. La batería completa se ejecuta al cerrar la historia 004 de esta misma sesión (ver allí). Soak aplazado (no existe SimCli). Sin refactor.
+Build sin warnings, `dotnet format --verify-no-changes` OK, filtro `Guardado|Architect|Arquitectura|Commands`: 822/822. Después, batería completa `dotnet test TheGrass.sln`: Presentation 627/627, Simulation 5368/5368. Soak aplazado (no existe SimCli). Sin refactor.
 
 ## Decisiones propias
 1. [PREGUNTA: aplicada la recomendada] Marca del archivo `TGSV` y `format_version` = 1; longitud de cabecera máxima admitida 1 MiB.
