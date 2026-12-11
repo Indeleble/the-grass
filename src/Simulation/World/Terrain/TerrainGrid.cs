@@ -20,6 +20,7 @@ public sealed partial class TerrainGrid : ITerrainReader
     private readonly byte[] _bottomSubstrate;
     private readonly int[] _bottomTop;
     private readonly byte[] _occupancy;
+    private readonly EditedChunks _edited;
     private readonly FillStrata _fillStrata = new();
     private readonly ObstacleRises _obstacleRises = new();
     private readonly FaceChannels _channels;
@@ -36,6 +37,7 @@ public sealed partial class TerrainGrid : ITerrainReader
         ChangeRecorder = new TerrainChangeRecorder(Shape);
         _channels = new FaceChannels(Shape);
         Footprints = new FootprintIndex(Shape);
+        _edited = new EditedChunks(Shape.ChunkCount);
         _substrateIds = Array.AsReadOnly(terrain.SubstrateIds.ToArray());
         _surface = CopyOf(terrain.Surface, nameof(terrain.Surface));
         _referenceSurface = CopyOf(terrain.ReferenceSurface, nameof(terrain.ReferenceSurface));
@@ -134,7 +136,7 @@ public sealed partial class TerrainGrid : ITerrainReader
         foreach (var row in laid)
         {
             _surface[row.Cell.Value] = checked(_surface[row.Cell.Value] + row.Thickness);
-            ChangeRecorder.ColumnChanged(row.Cell);
+            NoteColumnChange(row.Cell);
         }
 
         _fillStrata.Stack(laid);
@@ -145,7 +147,7 @@ public sealed partial class TerrainGrid : ITerrainReader
         foreach (var (cell, units) in changes)
         {
             DigCell(cell, units, tally);
-            ChangeRecorder.ColumnChanged(cell);
+            NoteColumnChange(cell);
         }
 
         _fillStrata.DropEmptied();
@@ -184,6 +186,13 @@ public sealed partial class TerrainGrid : ITerrainReader
                 NoteChannelChange(face);
             }
         }
+    }
+
+    // Digging and filling are what moves the surface away from the generated one.
+    private void NoteColumnChange(CellIndex cell)
+    {
+        _edited.Mark(Shape.ChunkOf(cell));
+        ChangeRecorder.ColumnChanged(cell);
     }
 
     private void NoteChannelChange(FaceIndex face)

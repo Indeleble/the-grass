@@ -20,6 +20,7 @@ public sealed partial class TerrainGrid : IHashableState
 
     private TerrainStateView LiveState() => new()
     {
+        Shape = Shape,
         Surface = _surface,
         SubstrateIds = _substrateIds,
         Fills = _fillStrata.All,

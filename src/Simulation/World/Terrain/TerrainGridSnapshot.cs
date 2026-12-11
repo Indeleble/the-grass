@@ -7,9 +7,55 @@ using TheGrass.Simulation.Saving;
 
 namespace TheGrass.Simulation.World.Terrain;
 
+/// <summary>The copy of the grid a save writes while the simulation goes on (ADR-0012 D9). It copies the
+/// whole surface because the hash of the save is taken from it.</summary>
+internal sealed class TerrainGridSnapshot : ISaveSnapshot
+{
+    private readonly GridShape _shape;
+    private readonly IReadOnlyList<string> _substrateIds;
+    private readonly ReadOnlyMemory<int> _editedChunks;
+    private readonly ReadOnlyMemory<int> _surface;
+    private readonly ReadOnlyMemory<FillStratumRow> _fills;
+    private readonly ReadOnlyMemory<ObstacleRiseRow> _rises;
+    private readonly ReadOnlyMemory<FaceChannelRow> _channels;
+
+    public TerrainGridSnapshot(in TerrainStateView live, ISnapshotArena arena)
+    {
+        _shape = live.Shape;
+
+        // The list never changes.
+        _substrateIds = live.SubstrateIds;
+        _editedChunks = arena.Copy(live.EditedChunks);
+        _surface = arena.Copy(live.Surface);
+        _fills = arena.Copy(live.Fills);
+        _rises = arena.Copy(live.Rises);
+        _channels = arena.Copy(live.Channels);
+    }
+
+    public void WriteState(ICanonicalWriter writer) => TerrainStateWriter.Hashed(writer, View());
+
+    public void ExportState(ICanonicalWriter writer) => TerrainStateWriter.Exported(writer, View());
+
+    private TerrainStateView View() => new()
+    {
+        Shape = _shape,
+        SubstrateIds = _substrateIds,
+        EditedChunks = _editedChunks.Span,
+        Surface = _surface.Span,
+        Fills = _fills.Span,
+        Rises = _rises.Span,
+        Channels = _channels.Span,
+    };
+}
+
 // The state of the grid to write, over its live memory or over a copy of it.
 internal readonly ref struct TerrainStateView
 {
+    public required GridShape Shape { get; init; }
+
+    /// <summary>Ascending; only a save writes them.</summary>
+    public ReadOnlySpan<int> EditedChunks { get; init; }
+
     public required ReadOnlySpan<int> Surface { get; init; }
 
     public required IReadOnlyList<string> SubstrateIds { get; init; }
@@ -28,6 +74,24 @@ internal static class TerrainStateWriter
     public static void Hashed(ICanonicalWriter writer, in TerrainStateView state)
     {
         Ints(writer, state.Surface);
+        SparseLayers(writer, state);
+    }
+
+    // What a save holds: of the surface, only the edited chunks, which it lists; the rest is regenerated.
+    public static void Exported(ICanonicalWriter writer, in TerrainStateView state)
+    {
+        var side = state.Shape.ChunkSideCells;
+        writer.WriteCount(state.EditedChunks.Length);
+        foreach (var chunk in state.EditedChunks)
+        {
+            writer.Write(chunk);
+            var firstCell = ChunkCells.FirstOf(state.Shape, new TerrainChunk(chunk));
+            for (var row = 0; row < side; row++)
+            {
+                Ints(writer, state.Surface.Slice(firstCell + (row * state.Shape.WidthCells), side));
+            }
+        }
+
         SparseLayers(writer, state);
     }
 
