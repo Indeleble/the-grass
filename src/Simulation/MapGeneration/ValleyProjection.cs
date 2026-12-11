@@ -46,7 +46,7 @@ internal sealed class ValleyProjection
         var least = double.MaxValue;
         foreach (var block in _blocks)
         {
-            least = Math.Min(least, DetMath.Sqrt(centre.SquaredDistanceTo(_line[block.First])));
+            least = Math.Min(least, centre.DistanceTo(_line[block.First]));
         }
 
         // Nothing farther than this from the centre can be the nearest to a point of the square.
@@ -64,6 +64,12 @@ internal sealed class ValleyProjection
         }
 
         return new Window(this, near, Math.Max(lower - halfDiagonal, 0));
+    }
+
+    private static double SquaredDistance(MapPoint a, MapPoint b)
+    {
+        var (x, z) = (b.X - a.X, b.Z - a.Z);
+        return (x * x) + (z * z);
     }
 
     private static double SquaredDistance(MapPoint a, MapPoint b, MapPoint point, out double fraction)
@@ -99,7 +105,7 @@ internal sealed class ValleyProjection
             var bound = double.MaxValue;
             foreach (var block in _blocks)
             {
-                bound = Math.Min(bound, point.SquaredDistanceTo(line[block.First]));
+                bound = Math.Min(bound, SquaredDistance(point, line[block.First]));
             }
 
             var (best, segment, fraction) = (double.MaxValue, 0, 0.0);
