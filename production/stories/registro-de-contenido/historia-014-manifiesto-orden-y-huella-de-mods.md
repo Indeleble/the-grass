@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ModDiscoveryTests"` → 37 con error, todos `System.NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
