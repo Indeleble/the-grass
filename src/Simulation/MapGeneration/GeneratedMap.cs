@@ -22,7 +22,7 @@ public sealed class GeneratedMap
     /// Goes up with any change that alters the output with the same data (ADR-0009 D8): a save holds the seed and
     /// this number, never the valley.
     /// </summary>
-    public const int GeneratorVersion = 1;
+    public const int GeneratorVersion = 2;
 
     internal GeneratedMap(WorldSeed seed, ValleyContent? content)
     {
