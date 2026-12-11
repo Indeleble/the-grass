@@ -53,6 +53,15 @@ public sealed class ResourceSites
 
     public IReadOnlyList<Lot> LotsOf(SiteId site) => Find(site).Lots.AsReadOnly();
 
+    public bool IsAvailable(SiteId site) => throw new NotImplementedException();
+
+    internal void SetAvailable(SiteId site, bool isAvailable) => throw new NotImplementedException();
+
+    internal bool TryReserve(SiteId site, LotVariant variant, long quantity) => throw new NotImplementedException();
+
+    internal bool TryCommit(SiteId site, LotVariant variant, CommitGroupId group, long quantity) =>
+        throw new NotImplementedException();
+
     internal SiteId Create(SiteKind kind)
     {
         var id = new SiteId(NextId);

@@ -23,6 +23,8 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
     public ResourceSites Sites { get; } = new();
 
+    public StockQueries Stock { get; } = new();
+
     public void WriteState(ICanonicalWriter writer) => Write(writer, resources, Sites.NextId, Sites.Copy());
 
     // Lots never change, so copying the lists of them is a copy of the state.

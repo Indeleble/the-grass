@@ -1,13 +1,13 @@
 # Historia 007: Existencias libres, reservadas, comprometidas y reservables (F3)
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Bloqueada — recursos 005 (sitios y lotes) no está hecha; a su vez espera guardado-y-carga 001 y 002 (`ISavableState`)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/recursos-y-materiales-007-existencias-f3
+> **Rama**: sesion/r1-recursos
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: 2026-12-07
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (estado: aprobado), regla 7 y F3
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Resources/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Tests.Resources.StockTests"` con solo las firmas: todos fallan con `System.NotImplementedException : The method or operation is not implemented.` (p. ej. `Queries_WithAReservationAndAnUnavailableStorage_SplitWhatThereIs`, `TryReserve_OutsideAStorage_IsRefused(kind: Pile)`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
