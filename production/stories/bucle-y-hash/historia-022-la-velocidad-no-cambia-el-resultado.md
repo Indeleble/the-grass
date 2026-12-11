@@ -1,13 +1,13 @@
 # Historia 022: La velocidad, las pausas y los hilos no cambian el resultado
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-022-la-velocidad-no-cambia-el-resultado
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), reglas 8, 10 y 11
@@ -44,8 +44,20 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes de los cambios que exija y /soak-test con semilla fija. Si todo pasa a la primera, se anota y se comprueba que el test detecta una divergencia forzada.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-11): ninguno. Los 15 casos pasan a la primera: la historia no exige cambios en `src/`. La detección se comprueba con `AnAlteredStep_ChangesTheHashesFromThereOn`: alterar el paso 1.500 cambia los hashes de los pasos 1.800 en adelante y deja iguales los de 360 y 1.080.
+**Verde final** (2026-12-11): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DeterminismAcrossSpeedsTests"` → 15/15.
+
+**Alcance**:
+- Tres días de juego por ejecución (4.000 pasos, seis hashes); los 2 años de CA-20 son del /soak-test.
+- Doce formas de jugar contra la referencia (1x, 60 fps, en línea, 1 hilo): 5x, 50x, 0,1x, adaptativo, franjas planas, día de 240 s, pausas y cambios al azar, coste inflado, hilo propio (solo e interrumpido) y 8 hilos de partición (en línea y en hilo propio). CA-20 pide además `duracion_dia_real_s` = 600, que ya es la referencia.
+- CA-15b se repite desde el estado inicial, no desde un guardado.
+- Sin /soak-test: aplazado por falta de línea base.
+
+## Revisión de código
+Autorrevisión según `.claude/skills/revisar-codigo/SKILL.md` (2026-12-11). Veredicto: **APROBADA CON SUGERENCIAS**.
+- Determinismo: el azar del mundo falso es `KeyedRandom` con semilla fija; las interrupciones usan `Random(7)`, solo en el test. Ninguna aserción depende del tiempo real; la ejecución en hilo propio solo se consulta.
+- Datos: los valores de los tests son los propuestos por la especificación (`TimeFixtures`).
+- Sugerencia: el mundo falso no tiene guardado ni mods reales. Disparador: cada épica con un sistema real añade su caso, como dicen las notas de la historia.
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-012-simcli.md; historia-013-ejecutor-en-hilo-propio.md; historia-017-reloj-de-pasos-y-tope.md; historia-021-tramos-largos-e-interpolacion.md; production/stories/comandos/historia-008-registro-de-ordenes.md
