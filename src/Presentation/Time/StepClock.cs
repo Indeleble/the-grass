@@ -28,7 +28,7 @@ public sealed class StepClock
     private TimeSpan _previousFrame;
 
     // Steps authorized and not published yet, in order.
-    private readonly List<Stretch> _stretches = [];
+    private readonly List<ClockStretch> _stretches = [];
     private readonly List<StepResult> _published = [];
 
     private long _nextStep = 1;
@@ -159,7 +159,7 @@ public sealed class StepClock
         while (allowed-- > 0 && _nextStart <= now)
         {
             var duration = Ticks(_planner.BeginStep(SecondOfDay(_nextStep)));
-            var stretch = new Stretch(_nextStep, _nextStart, duration, _planner.EffectiveSpeed);
+            var stretch = new ClockStretch(_nextStep, _nextStart, duration, _planner.EffectiveSpeed);
             _stretches.Add(stretch);
             _nextStart += duration;
             _runner.Authorize(_nextStep++);
@@ -175,7 +175,7 @@ public sealed class StepClock
 
     private bool IsHeldByAlert() => _stretches.Any(Pauses);
 
-    private bool Pauses(Stretch stretch) =>
+    private bool Pauses(ClockStretch stretch) =>
         stretch.Result is { HasNewCriticalAlert: true } && _autoPause?.WouldPause(stretch.Step) == true;
 
     // Real time is lost, never steps: the clock jumps and the next step is the same it would have been.
@@ -224,7 +224,7 @@ public sealed class StepClock
         }
     }
 
-    private void PublishAlerts(Stretch stretch, TimeSpan now)
+    private void PublishAlerts(ClockStretch stretch, TimeSpan now)
     {
         var paused = _planner.Effective.Run == TimeRunState.AutoPaused;
         _autoPause?.Publish(stretch.Step, paused);
@@ -293,13 +293,13 @@ public sealed class StepClock
     }
 
     // The stretch that started and has not ended, or the one a pause froze.
-    private Stretch? StretchInProgress(TimeSpan now) =>
+    private ClockStretch? StretchInProgress(TimeSpan now) =>
         _stretches.Count > 0 && _stretches[^1] is var last && (last.HeldAt is not null || now < last.End)
             ? last
             : null;
 
     // A long stretch does not wait for its end: what was asked acts on it now (ADR-0002 D9).
-    private void Settle(Stretch stretch, TimeSpan now)
+    private void Settle(ClockStretch stretch, TimeSpan now)
     {
         _planner.ApplyWithinStep();
         if (!IsRunning)
@@ -337,37 +337,4 @@ public sealed class StepClock
     }
 
     private static TimeSpan Ticks(Ratio seconds) => TimeSpan.FromTicks(seconds.FloorOf(TimeSpan.TicksPerSecond));
-
-    private sealed class Stretch(long step, TimeSpan start, TimeSpan duration, Ratio speed)
-    {
-        // Latency is only bounded from this speed up (partida/tiempo, rule 11: long stretches).
-        private static readonly Ratio ReferenceSpeed = new(1, 1);
-
-        public long Step { get; } = step;
-
-        public TimeSpan Start { get; private set; } = start;
-
-        public TimeSpan Duration { get; private set; } = duration;
-
-        public TimeSpan End => Start + Duration;
-
-        public Ratio Speed { get; private set; } = speed;
-
-        /// <summary>Instant at which a pause froze the stretch.</summary>
-        public TimeSpan? HeldAt { get; set; }
-
-        public bool IsLong => HeldAt is not null || Speed < ReferenceSpeed;
-
-        public StepResult? Result { get; set; }
-
-        /// <summary>Keeps the fraction done and gives what is left the new duration.</summary>
-        public void Rescale(TimeSpan now, TimeSpan duration, Ratio speed)
-        {
-            var done = InterpolationFraction.At(HeldAt ?? now, Start, Duration);
-            Start = now - (duration * done);
-            Duration = duration;
-            Speed = speed;
-            HeldAt = null;
-        }
-    }
 }
