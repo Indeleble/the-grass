@@ -417,12 +417,14 @@ public sealed class MapGenerationDataTests : IDisposable
 
     private ContentSet Load(Dictionary<string, string> values)
     {
-        // The restrictions of F4 read the substrates and the road limits too.
+        // The restrictions of F4 read other files too.
         var loader = new ContentLoader(
-            _folder.FullName, [SubstrateBinding.Table], [],
-            parameters: [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters]);
+            _folder.FullName, [SubstrateBinding.Table, SpeciesBinding.Table], [],
+            parameters: [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, WorldTimeBinding.Parameters]);
         CopyFromBase(SubstrateBinding.DataPath);
         CopyFromBase(RoadLimitsBinding.DataPath);
+        CopyFromBase(SpeciesBinding.DataPath);
+        CopyFromBase(WorldTimeBinding.DataPath);
         var data = Path.Combine(_folder.FullName, MapGenerationBinding.DataPath);
         Directory.CreateDirectory(Path.GetDirectoryName(data)!);
         File.Copy(

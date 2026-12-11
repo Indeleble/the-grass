@@ -212,10 +212,12 @@ public sealed class MapGenerationRulesTests : IDisposable
     {
         Write(Map, edits, batter: null);
         Write(Substrates, [], batter);
+        Write(SpeciesBinding.DataPath, [], batter: null);
+        Write(WorldTimeBinding.DataPath, [], batter: null);
         Write(Roads, edits.Where(edit => IsRoadLimit(edit.Key)).ToArray(), batter: null);
         var loader = new ContentLoader(
-            _folder.FullName, [SubstrateBinding.Table], [],
-            parameters: [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters]);
+            _folder.FullName, [SubstrateBinding.Table, SpeciesBinding.Table], [],
+            parameters: [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, WorldTimeBinding.Parameters]);
         try
         {
             loader.Load();
