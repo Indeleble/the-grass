@@ -186,11 +186,21 @@ public sealed class ResourceSites
         Count(holder, variant, 1);
         if (holder.Kind is SiteKind.Pile or SiteKind.Transit && holder.Lots.Count == 0)
         {
-            _piles.Remove(holder.Cell);
-            _sites.Remove(holder);
+            Remove(holder);
         }
 
         return true;
+    }
+
+    private void Remove(Site holder)
+    {
+        // Only a pile is in the table of cells: the cell of any other site says nothing and would name cell 0.
+        if (holder.Kind == SiteKind.Pile)
+        {
+            _piles.Remove(holder.Cell);
+        }
+
+        _sites.Remove(holder);
     }
 
     internal void SetAvailable(SiteId site, bool isAvailable)
