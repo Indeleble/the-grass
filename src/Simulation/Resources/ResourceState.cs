@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
@@ -43,7 +44,9 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
         // A pile of version 1 has no cell to be put back in, and no game was ever saved with it.
         this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 2);
         var nextId = reader.ReadInt64();
-        var resourceIds = context.ResolveContentIds(ResourceTable, ReadResourceTextIds(reader));
+        var textIds = ReadResourceTextIds(reader);
+        var resourceIds = context.ResolveContentIds(ResourceTable, textIds);
+        RequireEveryResource(textIds, resourceIds);
         var sites = ReadSites(reader, resourceIds, nextId);
 
         // Last, so that a load that fails changes nothing.
@@ -150,6 +153,13 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
         return textIds;
     }
 
+    // The load rejects a missing id (ADR-0012 D11); no lot can be read without its resource.
+    private void RequireEveryResource(string[] textIds, int[] resourceIds)
+    {
+        var missing = textIds.Where((_, index) => resourceIds[index] == ContentRefColumn.None).ToArray();
+        Require(missing.Length == 0, $"this game has no resource '{string.Join("', '", missing)}'");
+    }
+
     private List<SiteContents> ReadSites(ICanonicalReader reader, int[] resourceIds, long nextId)
     {
         var count = reader.ReadCount();
@@ -198,7 +208,8 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
             var at = reader.ReadInt32();
             Require(at > previous && at < lots.Length, "an amount is set aside of no lot");
             var hold = ReadHold(reader, lots[at].Variant);
-            Require(!hold.IsEmpty && hold.Total <= lots[at].Quantity, "more is set aside than there is");
+            var setAside = hold.Reserved + SumOf(hold.Committed);
+            Require(!hold.IsEmpty && setAside <= lots[at].Quantity, "more is set aside than there is");
             holds.Add(hold);
             previous = at;
         }
@@ -210,9 +221,13 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
     {
         var reserved = reader.ReadInt64();
         var hold = new Hold(variant, reserved, ReadAmounts(reader), ReadAmounts(reader));
-        Require(reserved >= 0 && hold.ReservedFromFree >= 0, "a reserved amount is wrong");
+        Require(reserved >= 0 && SumOf(hold.FromCommitted) <= reserved, "a reserved amount is wrong");
         return hold;
     }
+
+    // Wider than what is saved: amounts of a corrupt file must not wrap round and pass as small ones.
+    private static Int128 SumOf(ImmutableArray<GroupAmount> amounts) =>
+        amounts.Aggregate(Int128.Zero, (sum, amount) => sum + amount.Quantity);
 
     private ImmutableArray<GroupAmount> ReadAmounts(ICanonicalReader reader)
     {
