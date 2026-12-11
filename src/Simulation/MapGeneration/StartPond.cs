@@ -34,15 +34,18 @@ internal sealed class StartPond
         _reach = data.Landforms.MeanderRadiusM + _halfWidth + WallRun(data) + centre.DistanceTo(mouth);
     }
 
+    /// <summary>How far downstream of the vertex of the start curve the pond reaches.</summary>
+    public static double AlongReach(MapGenerationData data) =>
+        data.TechnicalShape.PondApexDistanceM + data.Landforms.MeanderRadiusM + (data.Landforms.MeanderWidthM / 2)
+        + WallRun(data);
+
     /// <summary>
     /// The data the channel is traced with: its straight stretch about the vertex covers the whole pond, which it
     /// would otherwise cut across.
     /// </summary>
     public static MapGenerationData ChannelData(MapGenerationData data)
     {
-        var along = data.TechnicalShape.PondApexDistanceM + data.Landforms.MeanderRadiusM
-            + (data.Landforms.MeanderWidthM / 2) + WallRun(data);
-        var straight = Math.Max(data.TechnicalShape.ChannelStraightApexLengthM, 2 * along);
+        var straight = Math.Max(data.TechnicalShape.ChannelStraightApexLengthM, 2 * AlongReach(data));
         return data with { TechnicalShape = data.TechnicalShape with { ChannelStraightApexLengthM = straight } };
     }
 

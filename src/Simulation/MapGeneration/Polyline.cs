@@ -37,6 +37,27 @@ internal sealed class Polyline
 
     public double ArcLengthAt(int index) => _arcLengths[index];
 
+    /// <summary>How far a point is from a segment, and where along it, from 0 to 1, its nearest point is.</summary>
+    public static (double Distance, double Fraction) ToSegment(MapPoint point, MapPoint a, MapPoint b)
+    {
+        var (dx, dz) = (b.X - a.X, b.Z - a.Z);
+        var along = (((point.X - a.X) * dx) + ((point.Z - a.Z) * dz)) / ((dx * dx) + (dz * dz));
+        var t = Math.Clamp(along, 0, 1);
+        return (point.DistanceTo(new MapPoint(a.X + (t * dx), a.Z + (t * dz))), t);
+    }
+
+    /// <summary>How far a point is from the line, looking at every segment: for short lines.</summary>
+    public double DistanceTo(MapPoint point)
+    {
+        var least = double.MaxValue;
+        for (var i = 0; i + 1 < Count; i++)
+        {
+            least = Math.Min(least, ToSegment(point, _points[i], _points[i + 1]).Distance);
+        }
+
+        return least;
+    }
+
     /// <summary>The segment that holds a distance along the line, and how far into it, from 0 to 1.</summary>
     public (int Segment, double Fraction) Locate(double arcLength)
     {

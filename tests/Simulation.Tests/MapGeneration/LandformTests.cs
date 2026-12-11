@@ -95,19 +95,17 @@ public sealed class LandformTests
         var measured = 0;
         Assert.All(Valleys.Value, valley => Assert.All(valley.Skeleton.Wadis.Streams, wadi =>
         {
-            for (var i = 1; i + 1 < wadi.Line.Count; i++)
+            for (var i = 3; i + 3 < wadi.Line.Count; i++)
             {
-                var (a, b) = (wadi.Line[i - 1], wadi.Line[i + 1]);
-                var (x, z) = ((b.X - a.X) / a.DistanceTo(b), (b.Z - a.Z) / a.DistanceTo(b));
-                var aside = HalfWadi + CellM;
-                var left = valley.At(new MapPoint(wadi.Line[i].X - (z * aside), wadi.Line[i].Z + (x * aside)));
-                var right = valley.At(new MapPoint(wadi.Line[i].X + (z * aside), wadi.Line[i].Z - (x * aside)));
-                if (left.Form != ValleyForm.Terrace || right.Form != ValleyForm.Terrace)
+                // Away from the edges of the terrace, where the cells of a scarp and of a terrace meet.
+                if (new[] { i - 2, i, i + 2 }.SelectMany(v => Sides(valley, wadi.Line, v))
+                    .Any(cell => cell.Form != ValleyForm.Terrace))
                 {
                     continue;
                 }
 
-                var depth = ((left.Height + right.Height) / 2) - valley.Bed(wadi, i);
+                var sides = Sides(valley, wadi.Line, i).ToList();
+                var depth = ((sides[0].Height + sides[1].Height) / 2) - valley.Bed(wadi, i);
                 Assert.InRange(
                     depth, Units(Data.Landforms.WadiDepthM - 0.03), Units(Data.Landforms.WadiDepthM + 0.03));
                 measured++;
@@ -175,6 +173,16 @@ public sealed class LandformTests
                     Assert.InRange(c.Cell.Height - valley.Ground(c.At) - floor, -1, 1);
                 });
         }));
+    }
+
+    // The two cells at the surface, square to the wadi at a vertex.
+    private static IEnumerable<Cell> Sides(Valley valley, Polyline line, int vertex)
+    {
+        var (a, b, at) = (line[vertex - 1], line[vertex + 1], line[vertex]);
+        var (x, z) = ((b.X - a.X) / a.DistanceTo(b), (b.Z - a.Z) / a.DistanceTo(b));
+        var aside = HalfWadi + CellM;
+        yield return valley.At(new MapPoint(at.X - (z * aside), at.Z + (x * aside)));
+        yield return valley.At(new MapPoint(at.X + (z * aside), at.Z - (x * aside)));
     }
 
     private static IEnumerable<MapPoint> Vertices(Polyline line) => Enumerable.Range(0, line.Count).Select(i => line[i]);

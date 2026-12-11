@@ -33,7 +33,7 @@ public sealed class ValleyProfileTests
     {
         Assert.All(Sections.Value, section =>
         {
-            var ranks = section.Cells.Select(Rank).ToList();
+            var ranks = section.Cells.Where(cell => !IsFeature(cell.Form)).Select(Rank).ToList();
 
             Assert.True(ranks.SequenceEqual(ranks.Order()), $"{section.Name}: {string.Join(' ', ranks.Distinct())}");
         });
@@ -307,6 +307,10 @@ public sealed class ValleyProfileTests
 
         Assert.InRange(cell.Height, Units(expected) - Tolerance, Units(expected) + Tolerance);
     }
+
+    // The cells CA-05a leaves out of the order.
+    private static bool IsFeature(ValleyForm form) => form is ValleyForm.PondConnection or ValleyForm.Pond
+        or ValleyForm.AbandonedMeander or ValleyForm.Wadi or ValleyForm.Outcrop;
 
     // The channel winds about the axis, so a perpendicular may cross dry bed before it: same rank.
     private static int Rank(Cell cell) => cell.Form switch

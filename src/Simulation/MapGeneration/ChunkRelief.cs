@@ -28,10 +28,13 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
     private const double ChunkSideM = ChunkSideCells * CellSideM;
 
     private readonly ValleyProfile _profile = new(skeleton, data);
-    private readonly double _halfChannel = Math.Max(data.River.ChannelWidthM / 2, LeastHalfChannelCells * CellSideM);
+    private readonly double _halfChannel = HalfChannelOf(data);
     private readonly int _chunksPerSide = (int)(data.River.MapSizeM / ChunkSideM);
     private readonly ValleyProjection _axis = new(skeleton.Axis.Line);
     private readonly ValleyProjection _channel = new(skeleton.Channel.Line);
+
+    public static double HalfChannelOf(MapGenerationData data) =>
+        Math.Max(data.River.ChannelWidthM / 2, LeastHalfChannelCells * CellSideM);
 
     public static int SideCellsOf(MapGenerationData data) => (int)(data.River.MapSizeM / CellSideM);
 
@@ -67,12 +70,12 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
             var onAxis = axis.Of(at);
             var inChannel = channel.Least <= _halfChannel && channel.Of(at).Distance <= _halfChannel;
 
-            // The channel goes over whatever it crosses, then the pond over the bands; its bed is the height of
-            // the valley.
+            // The channel goes over whatever it crosses, then the pond, the meanders and the wadis over the
+            // bands, in the priority of rule 6; the bed of the channel is the height of the valley.
             var ground = skeleton.ElevationAt(onAxis.Abscissa);
             var sample = inChannel
                 ? new ProfileSample(ground, ValleyForm.Channel, 0)
-                : skeleton.Pond.Carve(_profile.At(onAxis), at, ground, _halfChannel);
+                : Carve(_profile.At(onAxis), at, ground);
 
             cells.Heights[i] = (int)DetMath.ToInt64Checked(Math.Floor((sample.Height * UnitsPerMetre) + 0.5));
             cells.Forms[i] = sample.Form;
@@ -80,6 +83,12 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
         }
 
         return cells;
+    }
+
+    private ProfileSample Carve(in ProfileSample surface, MapPoint at, double ground)
+    {
+        var cut = skeleton.Meanders.Carve(skeleton.Wadis.Carve(surface, at, ground), at, ground);
+        return skeleton.Pond.Carve(cut, at, ground, _halfChannel);
     }
 }
 
