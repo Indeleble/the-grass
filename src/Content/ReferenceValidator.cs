@@ -5,6 +5,13 @@ using System.Text.Json.Nodes;
 
 namespace TheGrass.Content;
 
+/// <summary>What the «x-ref» of one schema may name.</summary>
+/// <param name="Citable">The tables with entries.</param>
+/// <param name="ParameterFiles">The names that are files of parameters, to say so.</param>
+/// <param name="OutOfReach">The presentation tables, if the schema is of the simulation.</param>
+internal sealed record ReferenceScope(
+    IReadOnlySet<string> Citable, IReadOnlySet<string> ParameterFiles, IReadOnlySet<string> OutOfReach);
+
 /// <summary>
 /// Second validation step of ADR-0007: a field marked «x-ref» holds the id of an entry of the table
 /// the mark names.
@@ -14,11 +21,10 @@ internal static class ReferenceValidator
     private const string ReferenceKeyword = "x-ref";
 
     /// <returns>An error for each «x-ref» of the schema that nothing could verify.</returns>
-    public static IEnumerable<ContentError> MarkErrors(
-        SchemaTree schema, IReadOnlySet<string> tables, IReadOnlySet<string> parameterFiles) =>
+    public static IEnumerable<ContentError> MarkErrors(SchemaTree schema, ReferenceScope scope) =>
         from written in schema.Written()
         where written.Schema.Node.ContainsKey(ReferenceKeyword)
-        let fault = MarkFault(schema, written, tables, parameterFiles)
+        let fault = MarkFault(schema, written, scope)
         where fault is not null
         select schema.Error(written.Schema.Pointer, written.Key, fault);
 
@@ -44,8 +50,7 @@ internal static class ReferenceValidator
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
 
-    private static string? MarkFault(
-        SchemaTree schema, WrittenSubschema written, IReadOnlySet<string> tables, IReadOnlySet<string> parameterFiles)
+    private static string? MarkFault(SchemaTree schema, WrittenSubschema written, ReferenceScope scope)
     {
         if (TargetOf(written.Schema) is not { } target)
         {
@@ -57,7 +62,12 @@ internal static class ReferenceValidator
             return ErrorMessages.ReferenceMarkOutsideText;
         }
 
-        return tables.Contains(target) ? null : ErrorMessages.NoSuchTable(target, parameterFiles);
+        if (scope.OutOfReach.Contains(target))
+        {
+            return ErrorMessages.ReferenceToPresentation(target);
+        }
+
+        return scope.Citable.Contains(target) ? null : ErrorMessages.NoSuchTable(target, scope.ParameterFiles);
     }
 
     // Several marks may describe one value, as in the branches of "anyOf".

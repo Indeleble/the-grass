@@ -123,6 +123,9 @@ internal static class ErrorMessages
     public static string SchemaWithoutEntries(string table) =>
         $"it must describe the list entries in 'properties.{table}.items'";
 
+    public static string ReferenceToPresentation(string table) =>
+        $"'{table}' is a presentation table, which simulation data cannot cite";
+
     public const string ReferenceMarkNotATable = "'x-ref' must be the name of a table";
     public const string ReferenceMarkOutsideText = "'x-ref' only applies to a field of type 'string'";
 

@@ -33,6 +33,9 @@ public sealed class TableBinding
         _build = build;
     }
 
+    /// <summary>True if the table is not part of the simulation (see <see cref="Presentation"/>).</summary>
+    internal bool IsPresentation { get; private init; }
+
     internal string Table { get; }
 
     internal string DataPath { get; }
@@ -50,6 +53,23 @@ public sealed class TableBinding
     public static TableBinding Of<T>(
         string table, string dataPath, SchemaMigrations migrations, Func<SourceEntry, ICollection<ContentError>, T> build)
         where T : IContentRecord =>
+        Typing(table, dataPath, migrations, build);
+
+    /// <summary>
+    /// A table of presentation data: read and validated like any other, delivered apart from the content set
+    /// and left out of its hash, so its records need no canonical form. It may cite simulation tables.
+    /// </summary>
+    /// <inheritdoc cref="Of{T}"/>
+    public static TableBinding Presentation<T>(
+        string table, string dataPath, SchemaMigrations migrations, Func<SourceEntry, ICollection<ContentError>, T> build) =>
+        Typing(table, dataPath, migrations, build, isPresentation: true);
+
+    private static TableBinding Typing<T>(
+        string table,
+        string dataPath,
+        SchemaMigrations migrations,
+        Func<SourceEntry, ICollection<ContentError>, T> build,
+        bool isPresentation = false) =>
         new(table, dataPath, migrations, (data, errors, originOf) =>
         {
             // Typed before the table is made, so that only what the table rejects is caught there.
@@ -57,7 +77,8 @@ public sealed class TableBinding
                 .Select(entry => new ContentEntry<T>(entry.TextId, build(entry, errors), originOf(entry.TextId)))
                 .ToList();
             return TableOf(typed, table, data.File, errors);
-        });
+        })
+        { IsPresentation = isPresentation };
 
     /// <param name="data">The data file of the table, already valid for its schema.</param>
     /// <param name="errors">Receives what only typing the entries finds.</param>
