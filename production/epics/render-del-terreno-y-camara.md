@@ -1,7 +1,8 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: sin crear — `/create-stories render-del-terreno-y-camara`
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 21
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
-> **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
+> **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
+> **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11.
 
 ## Visión general
 Primer hito visible: el valle generado dibujado con Terrain3D detrás de `ITerrainView`, con la cámara de órbita libre que lo recorre desde el valle entero hasta ras de suelo, y las teclas validadas desde `data/`. Solo presentación: lee lo publicado por la simulación y no la modifica.
@@ -27,6 +28,37 @@ Primer hito visible: el valle generado dibujado con Terrain3D detrás de `ITerra
 | TR-camara-007 | Foco de la interfaz | ✅ (ver registro TR) |
 
 Fuera de la primera tanda: TR-camara-004 y 005 (seguir entidades), TR-cam-004 y TR-trazado-007 (caminos y fantasma), TR-render-003 (presupuesto, sin GPU mínima medida).
+
+## Historias
+Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/` · **P-K** `data/game/controls/` · **P-V** `data/game/camera/` + `data/game/terrain_view/` · **P-T** dependencia Terrain3D 1.1.0 (`src/Game/addons/terrain_3d/`) + `src/Game/Terrain/` · **P-I** `src/Game/Input/` · **P-S** `src/Game/Valley/`.
+
+| # | Historia | Tipo | Estado | ADR | Permiso |
+|---|---|---|---|---|---|
+| 001 | Publicador del terreno | Lógica | Lista | 0010, 0017 | — |
+| 002 | Altura del terreno en la vista | Lógica | Lista | 0017 | — |
+| 003 | Catálogo de acciones y validación | Lógica | Lista | 0011 | — |
+| 004 | Resolutor de acciones | Lógica | Lista | 0011 | — |
+| 005 | Gestos de ratón | Lógica | Lista | 0011 | — |
+| 006 | Controles en datos | Datos | Lista | 0011 | P-K |
+| 007 | Ajustes de cámara | Lógica | Lista | 0011 | P-C |
+| 008 | Estado y teclado | Lógica | Lista | 0011, 0017 | P-C |
+| 009 | Proyección y recorte | Lógica | Lista | 0011, 0017 | P-C |
+| 010 | Picking contra la rejilla | Lógica | Lista | 0017 | P-C |
+| 011 | Gestos de cámara | Lógica | Lista | 0011 | P-C |
+| 012 | Límites de suelo y agua | Lógica | Lista | 0017 | P-C |
+| 013 | Vista lejana y terreno interpuesto | Lógica | Lista | 0017 | P-C |
+| 014 | Inicio, carga y vuelo | Lógica | Lista | 0011 | P-C |
+| 015 | Datos de cámara y terreno | Datos | Lista | 0017 | P-V |
+| 016 | Adaptador de Terrain3D | Integración | Lista | 0017 | P-T |
+| 017 | Subida por fotograma | Integración | Lista | 0017, 0010 | P-T |
+| 018 | Entrada de Godot | Integración | Lista | 0011 | P-I |
+| 019 | Escena del valle | Visual | Lista | 0011, 0017, 0019 | P-S |
+| 020 | Faldón, niebla y capturas | Visual | Lista | 0017 | P-T, P-S |
+| 021 | Cota del agua para la cámara | Lógica | Lista | 0017, 0010 | P-C, `src/Simulation/Water/` |
+
+«Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
+
+Fuera de esta tanda: selección y fichas (reglas 11–14), seguir entidades y modo adaptativo, ayuda de controles, avisos de mods, dibujo de caminos, fantasma y capas.
 
 ## Dependencias
 - Rejilla del terreno y generación del mapa (para tener un valle real; antes puede dibujarse una rejilla de prueba), publicacion-a-la-vista (001 y 011). Terrain3D es una dependencia de terceros: la historia que la añada pide permiso antes.

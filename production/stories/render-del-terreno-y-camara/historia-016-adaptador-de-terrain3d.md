@@ -1,0 +1,66 @@
+# Historia 016: Terrain3D y adaptador `ITerrainView`
+
+> **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
+> **Estado**: Lista (pide permiso)
+> **Capa**: Presentación
+> **Tipo**: Integración
+> **Estimación**: L
+> **Rama**: historia/render-del-terreno-y-camara-016-adaptador-de-terrain3d
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-11
+
+## Contexto
+**Condición previa**: permiso del usuario para añadir la dependencia Terrain3D 1.1.0 (`src/Game/addons/terrain_3d/`) y la carpeta `src/Game/Terrain/`.
+**Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), requisitos visuales («Lejos», «Sin saltos de escala»)
+**Pruebas**: criterios de validación 1 y 6 de ADR-0017
+**Requisitos**: TR-render-001
+**ADR**: ADR-0017 (estado: aprobado), D1, D2, D3 y D4
+**Resumen del ADR**: Terrain3D detrás de `ITerrainView`; escritura directa en la imagen de la región; sin colisión.
+**Versión del ADR**: ADR-0017 2026-12-07
+**Ensamblado**: Game
+**APIs de Godot**: Terrain3D 1.1.0 (`region_size`, `UpdateMaps`), `Image.BlitRect`
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: solo el adaptador nombra tipos de Terrain3D; `region.Edited = true`; un `Terrain3DTextureAsset` liso y `ShowCheckered = false`.
+- Prohibido: `SetHeight`/`SetColor` píxel a píxel; actualizar todas las regiones en un fotograma de juego; colisión del terreno.
+- Límite: construir el mapa de 4 km en ≤ 5 s.
+
+## Criterios de aceptación
+- [ ] `ITerrainView` con `Build`, `UploadChunk` y `CommitUploads`, y `Terrain3DView` que la implementa.
+- [ ] GIVEN un relieve de prueba THEN se ve, y la altura mostrada en el centro de una celda coincide con la de la réplica (captura).
+- [ ] GIVEN una edición de un trozo THEN se ve en el fotograma en que se sube (captura antes y después).
+- [ ] Ningún archivo de `Game` fuera del adaptador nombra tipos de Terrain3D (comprobación automática).
+
+## Notas de implementación
+- Un punto de altura por celda en su centro; el terreno se desplaza media celda (D2).
+- `region_size` se fija después de añadir el nodo al árbol.
+- `SetRoadFieldTile` (D7) llega con la épica de dibujo de caminos.
+- El complemento se versiona solo con los binarios de las plataformas que se publican.
+
+## Fuera de alcance
+- Tope y orden de subidas (historia 017); caminos, acequias, agua.
+
+## Archivos
+- src/Game/addons/terrain_3d/ (tercero, sin modificar; no cuenta)
+- src/Game/Terrain/ITerrainView.cs
+- src/Game/Terrain/Terrain3DView.cs
+- src/Game/Terrain/TerrainBuildSource.cs
+- src/Game/project.godot
+- tests/Presentation.Tests/Architecture/ (búsqueda de tipos de Terrain3D)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: capturas con godot-mcp-runtime en `production/informes/capturas/` y revisión del usuario.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/render-del-terreno-y-camara/historia-015-datos-de-camara-y-terreno.md
+- Desbloquea: historias 017 y 019 de esta épica
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
