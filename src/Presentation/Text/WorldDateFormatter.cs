@@ -82,6 +82,6 @@ public sealed class WorldDateFormatter
                 TextDiagnosticKind.CompositionFailed, string.Empty, string.Empty, 0, TimeKey.Value, detail, BlocksStartup: false));
         }
 
-        return $"⟦{TimeKey.Value}⟧";
+        return $"[[{TimeKey.Value}]]";
     }
 }
