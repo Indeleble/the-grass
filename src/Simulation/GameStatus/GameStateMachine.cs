@@ -5,45 +5,72 @@ using TheGrass.Simulation.Saving;
 
 namespace TheGrass.Simulation.Session;
 
-/// <summary>The status of the game, which changes only through the transitions of the specification.</summary>
+/// <summary>
+/// The status of the game, which changes only through the transitions of the specification. It has a summary if and
+/// only if it is <see cref="GameStatus.Finished"/>.
+/// </summary>
 public sealed class GameStateMachine : ISavableState
 {
     public GameStatus Status { get; private set; }
 
-    public GameSummary? Summary => throw new NotImplementedException();
-
-    public bool TryFinish(GameSummary summary) => throw new NotImplementedException();
+    public GameSummary? Summary { get; private set; }
 
     public string SystemId => "game.status";
 
     public int StateVersion => 1;
 
-    /// <summary>Changes the status if the table has that transition; otherwise returns false and changes nothing.</summary>
+    /// <summary>
+    /// Changes the status if the table has that transition; otherwise returns false and changes nothing. A game is
+    /// finished with <see cref="TryFinish"/>, not here.
+    /// </summary>
     public bool TryChangeTo(GameStatus next)
     {
-        if (!IsTransition(Status, next))
+        if (next == GameStatus.Finished || !IsTransition(Status, next))
         {
             return false;
         }
 
         Status = next;
+        Summary = null;
         return true;
     }
 
-    public void WriteState(ICanonicalWriter writer) => Write(writer, Status);
+    /// <summary>Finishes a game in progress and keeps its summary; false, changing nothing, in any other status.</summary>
+    public bool TryFinish(GameSummary summary)
+    {
+        ArgumentNullException.ThrowIfNull(summary);
+        if (!IsTransition(Status, GameStatus.Finished))
+        {
+            return false;
+        }
 
-    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => new Snapshot(Status);
+        Status = GameStatus.Finished;
+        Summary = summary;
+        return true;
+    }
+
+    public void WriteState(ICanonicalWriter writer) => Write(writer, Status, Summary);
+
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => new Snapshot(Status, Summary);
 
     public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
     {
         this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
-        var saved = (GameStatus)reader.ReadByte();
-        if (!Enum.IsDefined(saved))
+        var status = (GameStatus)reader.ReadByte();
+        if (!Enum.IsDefined(status))
         {
-            throw new InvalidDataException($"System '{SystemId}' does not know status {(int)saved}.");
+            throw new InvalidDataException($"System '{SystemId}' does not know status {(int)status}.");
         }
 
-        Status = saved;
+        var summary = reader.ReadBoolean() ? GameSummary.Read(reader) : null;
+        if (summary is null == (status == GameStatus.Finished))
+        {
+            throw new InvalidDataException(
+                $"System '{SystemId}' needs a summary for a finished game and only for it.");
+        }
+
+        Status = status;
+        Summary = summary;
     }
 
     // Nothing is derived from the status.
@@ -59,10 +86,16 @@ public sealed class GameStateMachine : ISavableState
         _ => to is GameStatus.Creating or GameStatus.NoGame,
     };
 
-    private static void Write(ICanonicalWriter writer, GameStatus status) => writer.Write((byte)status);
-
-    private sealed class Snapshot(GameStatus status) : ISaveSnapshot
+    private static void Write(ICanonicalWriter writer, GameStatus status, GameSummary? summary)
     {
-        public void WriteState(ICanonicalWriter writer) => Write(writer, status);
+        writer.Write((byte)status);
+        writer.Write(summary is not null);
+        summary?.Write(writer);
+    }
+
+    // The summary is immutable, so keeping the reference is a copy.
+    private sealed class Snapshot(GameStatus status, GameSummary? summary) : ISaveSnapshot
+    {
+        public void WriteState(ICanonicalWriter writer) => Write(writer, status, summary);
     }
 }
