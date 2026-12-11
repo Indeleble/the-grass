@@ -6,10 +6,12 @@ namespace TheGrass.Simulation.MapGeneration;
 /// <summary>A point of the map plane, in metres from the fixed corner.</summary>
 internal readonly record struct MapPoint(double X, double Z)
 {
-    public double DistanceTo(MapPoint other)
+    public double DistanceTo(MapPoint other) => DetMath.Sqrt(SquaredDistanceTo(other));
+
+    public double SquaredDistanceTo(MapPoint other)
     {
         var (dx, dz) = (other.X - X, other.Z - Z);
-        return DetMath.Sqrt((dx * dx) + (dz * dz));
+        return (dx * dx) + (dz * dz);
     }
 }
 

@@ -1,31 +1,111 @@
 using System;
 using System.Threading;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.MapGeneration;
 
 /// <summary>The cells of one chunk, row by row. Heights in units of 0.1 mm (ADR-0008 D2).</summary>
 internal sealed record ReliefCells(int[] Heights, ValleyForm[] Forms, byte[] Levels);
 
-/// <summary>The relief of the whole map.</summary>
+/// <summary>The relief of the whole map, a square of <see cref="SideCells"/> cells, row by row.</summary>
 internal sealed record MapRelief(int SideCells, int[] Heights, ValleyForm[] Forms, byte[] Levels);
 
 /// <summary>The relief of a chunk as a pure function of the skeleton and the data (ADR-0009 D1, D6).</summary>
 internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data)
 {
+    // The chunk of the terrain grid (ADR-0008 D5): technical, not a design value.
     public const int ChunkSideCells = 16;
 
-    public static int ChunkOf(int column, int row, int sideCells) => throw new NotImplementedException();
+    private const double CellSideM = GridResolve.CellSizeMm / 1000.0;
 
-    public static int IndexInChunk(int column, int row) => throw new NotImplementedException();
+    // One unit of height is 0.1 mm (ADR-0008 D2).
+    private const double UnitsPerMetre = 10_000;
 
-    public static int CellOf(int chunk, int index, int sideCells) => throw new NotImplementedException();
+    // The channel is never narrower than this on each side, so that it holds a row of cells (V14).
+    private const double LeastHalfChannelCells = 0.75;
 
-    public ReliefCells Compute(int chunk) => throw new NotImplementedException($"{skeleton} {data}");
+    private const double ChunkSideM = ChunkSideCells * CellSideM;
+
+    private readonly ValleyProfile _profile = new(skeleton, data);
+    private readonly double _halfChannel = Math.Max(data.River.ChannelWidthM / 2, LeastHalfChannelCells * CellSideM);
+    private readonly int _chunksPerSide = (int)(data.River.MapSizeM / ChunkSideM);
+    private readonly ValleyProjection _axis = new(skeleton.Axis.Line);
+    private readonly ValleyProjection _channel = new(skeleton.Channel.Line);
+
+    public static int SideCellsOf(MapGenerationData data) => (int)(data.River.MapSizeM / CellSideM);
+
+    public static int ChunkOf(int column, int row, int sideCells) =>
+        (row / ChunkSideCells * (sideCells / ChunkSideCells)) + (column / ChunkSideCells);
+
+    public static int IndexInChunk(int column, int row) =>
+        ((row % ChunkSideCells) * ChunkSideCells) + (column % ChunkSideCells);
+
+    /// <summary>The index on the map of a cell of a chunk.</summary>
+    public static int CellOf(int chunk, int index, int sideCells)
+    {
+        var across = sideCells / ChunkSideCells;
+        var column = (chunk % across * ChunkSideCells) + (index % ChunkSideCells);
+        var row = (chunk / across * ChunkSideCells) + (index / ChunkSideCells);
+        return (row * sideCells) + column;
+    }
+
+    public ReliefCells Compute(int chunk)
+    {
+        var (left, top) = (chunk % _chunksPerSide * ChunkSideM, chunk / _chunksPerSide * ChunkSideM);
+        var centre = new MapPoint(left + (ChunkSideM / 2), top + (ChunkSideM / 2));
+        var halfDiagonal = DetMath.Sqrt(2) * ChunkSideM / 2;
+        var axis = _axis.Over(centre, halfDiagonal);
+        var channel = _channel.Over(centre, halfDiagonal);
+
+        const int count = ChunkSideCells * ChunkSideCells;
+        var cells = new ReliefCells(new int[count], new ValleyForm[count], new byte[count]);
+        for (var i = 0; i < count; i++)
+        {
+            var at = new MapPoint(
+                left + ((i % ChunkSideCells) + 0.5) * CellSideM, top + ((i / ChunkSideCells) + 0.5) * CellSideM);
+            var onAxis = axis.Of(at);
+            var inChannel = channel.Least <= _halfChannel && channel.Of(at).Distance <= _halfChannel;
+
+            // The channel is carved last, over the band it crosses; its bed is the height of the valley.
+            var sample = inChannel
+                ? new ProfileSample(skeleton.ElevationAt(onAxis.Abscissa), ValleyForm.Channel, 0)
+                : _profile.At(onAxis);
+
+            cells.Heights[i] = (int)DetMath.ToInt64Checked(Math.Floor((sample.Height * UnitsPerMetre) + 0.5));
+            cells.Forms[i] = sample.Form;
+            cells.Levels[i] = (byte)sample.Level;
+        }
+
+        return cells;
+    }
 }
 
 internal sealed class ReliefStep : IMapGenerationStep
 {
     public MapGenerationPhase Phase => MapGenerationPhase.Relief;
 
-    public void Run(MapDraft draft, CancellationToken cancellation) => throw new NotImplementedException();
+    public void Run(MapDraft draft, CancellationToken cancellation)
+    {
+        var data = draft.Request.Data;
+        var side = ChunkRelief.SideCellsOf(data);
+        var map = new MapRelief(side, new int[side * side], new ValleyForm[side * side], new byte[side * side]);
+        var relief = new ChunkRelief(draft.Skeleton!, data);
+        var chunks = side / ChunkRelief.ChunkSideCells * (side / ChunkRelief.ChunkSideCells);
+        for (var chunk = 0; chunk < chunks; chunk++)
+        {
+            var cells = relief.Compute(chunk);
+            for (var i = 0; i < cells.Heights.Length; i++)
+            {
+                var cell = ChunkRelief.CellOf(chunk, i, side);
+                map.Heights[cell] = cells.Heights[i];
+                map.Forms[cell] = cells.Forms[i];
+                map.Levels[cell] = cells.Levels[i];
+            }
+
+            cancellation.ThrowIfCancellationRequested();
+        }
+
+        draft.Relief = map;
+    }
 }
