@@ -86,6 +86,8 @@ public sealed class StepPlanner
 
     public int WorldStepSeconds { get; }
 
+    public Ratio EffectiveSpeed => throw new NotImplementedException();
+
     /// <summary>The step in progress ends: what was asked during it takes effect.</summary>
     /// <param name="pausesForAlert">The step raised a critical alert that pauses.</param>
     /// <param name="anotherInProgress">A later step has already started: requests go on waiting for it.</param>

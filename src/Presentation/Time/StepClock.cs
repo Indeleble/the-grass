@@ -116,6 +116,8 @@ public sealed class StepClock
         return (step - 1 + fraction) * _planner.WorldStepSeconds;
     }
 
+    public StretchProgress ProgressAt(TimeSpan now) => throw new NotImplementedException();
+
     /// <returns>The world seconds that F1 gives to a stretch of real time starting at a point of the world.</returns>
     public double DueWorldSeconds(double fromWorldSeconds, TimeSpan elapsed)
     {
