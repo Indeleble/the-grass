@@ -1,11 +1,11 @@
 # Historia 025: Un patrón inglés mal formado no deja el juego sin textos
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**:
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-11
 
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Text/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~MalformedEnglishPatternTests"` → los casos de CA-T025-1 a -4 con llaves sin cerrar fallan con `Jeffijoe.MessageFormat.Parsing.UnbalancedBracesException` desde `ParameterCollector.TryParse` ← `EntryValidator.ReferenceOf`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
