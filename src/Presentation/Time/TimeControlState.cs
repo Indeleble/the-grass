@@ -30,8 +30,24 @@ public readonly record struct TimeInput(TimeAction Action, int Speed = 0);
 /// <summary>The state of the clock and the chosen speed, with the transitions of the table of states.</summary>
 public readonly record struct TimeControlState(TimeRunState Run, int ChosenSpeed)
 {
-    public TimeControlState Apply(TimeInput input) => throw new NotImplementedException();
+    /// <summary>Stopped ignores everything; choosing a speed also resumes (CA-19).</summary>
+    public TimeControlState Apply(TimeInput input)
+    {
+        if (Run == TimeRunState.Stopped)
+        {
+            return this;
+        }
+
+        return input.Action switch
+        {
+            TimeAction.Pause => this with { Run = TimeRunState.Paused },
+            TimeAction.Resume => this with { Run = TimeRunState.Running },
+            TimeAction.Toggle => this with { Run = Run == TimeRunState.Running ? TimeRunState.Paused : TimeRunState.Running },
+            TimeAction.ChooseSpeed => new(TimeRunState.Running, input.Speed),
+            _ => throw new ArgumentOutOfRangeException(nameof(input), input.Action, "Unknown action."),
+        };
+    }
 
     /// <summary>A new critical alert that does pause.</summary>
-    public TimeControlState AutoPause() => throw new NotImplementedException();
+    public TimeControlState AutoPause() => Run == TimeRunState.Running ? this with { Run = TimeRunState.AutoPaused } : this;
 }

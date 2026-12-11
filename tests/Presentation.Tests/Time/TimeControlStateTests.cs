@@ -114,7 +114,8 @@ public class TimeControlStateTests
     [Fact]
     public void Ca29_ChangingSpeedDuringAStep_KeepsItsDuration()
     {
-        var planner = Running();
+        // The figures of CA-29 are those of a 240 s day.
+        var planner = Running(Proposed() with { DayRealSeconds = Number("240") });
         var first = planner.BeginStep(SecondOfDay("7:39"));
 
         planner.Request(new(TimeAction.ChooseSpeed, FiftyTimes));
@@ -177,9 +178,9 @@ public class TimeControlStateTests
         Assert.Throws<ArgumentOutOfRangeException>(() => planner.Request(new(TimeAction.ChooseSpeed, index)));
     }
 
-    private static StepPlanner Running()
+    private static StepPlanner Running(TimeSettings? settings = null)
     {
-        var planner = new StepPlanner(Proposed(), StepSeconds);
+        var planner = new StepPlanner(settings ?? Proposed(), StepSeconds);
         planner.FinishSettling();
         planner.Request(new(TimeAction.Resume));
         return planner;

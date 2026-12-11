@@ -7,30 +7,95 @@ namespace TheGrass.Presentation.Time;
 /// <summary>Decides which steps run and when (ADR-0002 D8). It never writes into the simulation.</summary>
 public sealed class StepPlanner
 {
-    public StepPlanner(TimeSettings settings, int worldStepSeconds) => throw new NotImplementedException();
+    // The reference speed is 1x by definition (partida/tiempo, rule 7).
+    private static readonly Ratio ReferenceSpeed = new(1, 1);
+
+    private readonly StepTiming _timing;
+    private readonly int _referenceIndex;
+    private bool _isStepping;
+
+    public StepPlanner(TimeSettings settings, int worldStepSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        Speeds = settings.Speeds;
+        _timing = new StepTiming(settings.DayRealSeconds, new DaySlots(settings.Slots), worldStepSeconds);
+        _referenceIndex = IndexOfReference(Speeds);
+        Effective = Requested = new(TimeRunState.Stopped, _referenceIndex);
+    }
 
     /// <summary>The state and speed of the steps.</summary>
-    public TimeControlState Effective => throw new NotImplementedException();
+    public TimeControlState Effective { get; private set; }
 
     /// <summary>The effective state plus what the player asked and has not taken effect yet.</summary>
-    public TimeControlState Requested => throw new NotImplementedException();
+    public TimeControlState Requested { get; private set; }
 
-    public IReadOnlyList<Ratio> Speeds => throw new NotImplementedException();
+    public IReadOnlyList<Ratio> Speeds { get; }
 
     /// <summary>Real seconds of the step in progress.</summary>
-    public Ratio StepDuration => throw new NotImplementedException();
+    public Ratio StepDuration { get; private set; }
 
     /// <summary>The valley has settled: the game waits in pause.</summary>
-    public void FinishSettling() => throw new NotImplementedException();
+    public void FinishSettling() => Enter(new(TimeRunState.Paused, _referenceIndex));
 
     /// <summary>A loaded game starts in pause, at the reference speed.</summary>
-    public void Load() => throw new NotImplementedException();
+    public void Load() => Enter(new(TimeRunState.Paused, _referenceIndex));
 
-    public void Request(TimeInput input) => throw new NotImplementedException();
+    public void Request(TimeInput input)
+    {
+        if (input.Action == TimeAction.ChooseSpeed)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(input.Speed, nameof(input));
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(input.Speed, Speeds.Count, nameof(input));
+        }
+
+        Requested = Requested.Apply(input);
+
+        // A step is not split: what is asked during one waits for its end (rule 11).
+        if (!_isStepping)
+        {
+            Effective = Requested;
+        }
+    }
 
     /// <returns>Real seconds that the step starting at that second of the day lasts.</returns>
-    public Ratio BeginStep(int secondOfDay) => throw new NotImplementedException();
+    public Ratio BeginStep(int secondOfDay)
+    {
+        _isStepping = true;
+        StepDuration = _timing.RealSecondsPerStep(secondOfDay, Speeds[Effective.ChosenSpeed]);
+        return StepDuration;
+    }
 
     /// <summary>The step in progress ends: what was asked during it takes effect.</summary>
-    public void CompleteStep(bool pausesForAlert = false) => throw new NotImplementedException();
+    public void CompleteStep(bool pausesForAlert = false)
+    {
+        _isStepping = false;
+
+        // Pause asked in the same step wins over the alert; any other request does not (states, notes).
+        if (pausesForAlert && Requested.Run == TimeRunState.Running)
+        {
+            Requested = Requested.AutoPause();
+        }
+
+        Effective = Requested;
+    }
+
+    private void Enter(TimeControlState state)
+    {
+        _isStepping = false;
+        Effective = Requested = state;
+    }
+
+    private static int IndexOfReference(IReadOnlyList<Ratio> speeds)
+    {
+        for (var i = 0; i < speeds.Count; i++)
+        {
+            if (speeds[i] == ReferenceSpeed)
+            {
+                return i;
+            }
+        }
+
+        throw new ArgumentException("The speeds must include 1.", nameof(speeds));
+    }
 }

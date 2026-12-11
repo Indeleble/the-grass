@@ -1,11 +1,11 @@
 # Historia 016: Estados del planificador: pausa, reanudar y velocidades
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/bucle-y-hash-016-estados-pausa-y-velocidades
+> **Rama**: sesion/r3-tiempo
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: —
 
@@ -47,8 +47,18 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Time/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `--filter "FullyQualifiedName~TimeControlStateTests"` → 38 con error (`NotImplementedException`) y 4 correctas: las celdas «aviso con la opción desactivada», que no llaman a nada.
+**Verde final** (lo rellena /dev-story): `--filter "FullyQualifiedName~Presentation.Tests.Time"` → 175 correctas.
+
+Criterios: CA-19, CA-05, CA-29 y CA-44 con `TimeControlStateTests`.
+
+Decisiones propias:
+- CA-29 se prueba con un día de 240 s: sus cifras (0,1807 s) no se recalcularon con el de 600 s.
+- Las etiquetas «1x», «2x»… de CA-44 no se escriben en código (ADR-0027): el planificador expone los valores de `speeds` y el texto lo compone la interfaz.
+- `Ratio`: `Presentation` sigue sumando y restando en privado; no se añaden operadores a `ModApi` (`[PREGUNTA: aplicada la recomendada]`, no cambiar la API pública). El reloj de pasos usa `TimeSpan`.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED (autorrevisión) · Archivos: `src/Presentation/Time/{TimeControlState,StepPlanner}.cs`
 
 ## Dependencias
 - Depende de: production/stories/bucle-y-hash/historia-015-validacion-de-franjas-y-velocidades.md
