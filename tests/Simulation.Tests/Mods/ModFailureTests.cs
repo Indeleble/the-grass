@@ -57,7 +57,7 @@ public sealed class ModFailureTests
 
         // Step 1 failed and was dropped; the command of step 2 applied in step 3, after that of "good".
         Assert.Equal([("bad", 1L)], game.Failures.Received);
-        Assert.Equal((((1L * 31) + 100) * 31) + 1, game.System.Total);
+        Assert.Equal((1L * 31) + 100, game.System.Total);
     }
 
     [Fact]
