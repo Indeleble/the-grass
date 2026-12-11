@@ -1,11 +1,11 @@
 # Historia 008: Relieve base: bandas del valle y terrazas
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/generacion-del-mapa-008-bandas-y-terrazas
+> **Rama**: sesion/r1-generacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -24,9 +24,9 @@
 - Límite: parte de los 5 s de generación.
 
 ## Criterios de aceptación
-- [ ] CA-05a y CA-05b: la perpendicular recorre las formas en orden y hay `niveles_terraza` terrazas.
-- [ ] CA-05c y CA-05f: borde de cada escarpe y desnivel de cada terraza, ± 1 unidad en el centro de celda.
-- [ ] Un trozo calculado solo es igual que dentro de la generación completa.
+- [x] CA-05a y CA-05b: la perpendicular recorre las formas en orden y hay `niveles_terraza` terrazas. — `Perpendicular_CrossesTheFormsInOrder`, `Perpendicular_HasAsManyTerraceLevelsAsTheData` (meandros, charca, ramblas y afloramientos llegan en 009, 010 y 013)
+- [x] CA-05c y CA-05f: borde de cada escarpe y desnivel de cada terraza, ± 1 unidad en el centro de celda. — `ScarpTop_OfEachTerrace_IsAtItsHeight`, `Terrace_FallsAcrossByItsWidthTimesTheDrainageSlope`
+- [x] Un trozo calculado solo es igual que dentro de la generación completa. — `Chunk_ComputedAlone_IsTheSameAsInTheWholeGeneration`
 
 ## Notas de implementación
 - Las bandas se miden sobre el eje del valle, no sobre el cauce.
@@ -40,6 +40,7 @@
 - src/Simulation/MapGeneration/ChunkRelief.cs
 - src/Simulation/MapGeneration/ValleyForm.cs
 - src/Simulation/MapGeneration/MapGenerator.cs
+- src/Simulation/MapGeneration/MapGenerationStep.cs
 - tests/Simulation.Tests/MapGeneration/ValleyProfileTests.cs
 
 ## Casos de prueba
@@ -48,7 +49,22 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~ValleyProfileTests` → «Con error: 8, Superado: 0, Total: 8»: las firmas de `ChunkRelief` y `ReliefStep` lanzan `System.NotImplementedException`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test --filter FullyQualifiedName~ValleyProfileTests` → 8 pasan, 0 fallan; `dotnet format --verify-no-changes` y build sin warnings. Suite entera (`dotnet test TheGrass.sln`) al final de la sesión: 627 + 5367 pasan, 0 fallan; tras el refactor final, `MapGeneration` y `Architecture` → 820 pasan.
+
+## Desviaciones y decisiones
+- Las comprobaciones de perfil usan 20 de las 100 semillas, calculando solo los trozos que cruzan sus perpendiculares; las 100 completas son de la historia 019.
+- Laderas: no hay parámetro de su altura ni de su pendiente. Suben a lo largo de `ancho_ladera_min_m` con una pendiente máxima igual a `tec_escarpe_objetivo_grados` (unos 26,6 m sobre la última terraza) y después hay meseta llana; el ruido llega en 011. [PREGUNTA: aplicada la recomendada]
+- El paso del lecho seco a la llanura (0,5 m) sube con la pendiente objetivo del escarpe. [PREGUNTA: aplicada la recomendada]
+- `tec_transicion_llanura_m` se toma a cada lado del vértice (de ancho 0 a ancho completo en 900 m). [PREGUNTA: aplicada la recomendada]
+- Celdas de cauce: las que están a `max(ancho_cauce_m / 2, 0,75 celdas)` o menos de la polilínea del cauce (V14); su fondo es la cota del valle en la abscisa de la celda sobre el eje.
+- El escarpe es una forma propia (`ValleyForm.Scarp`) con el nivel de su terraza.
+- La proyección poda por bloques de 32 segmentos (cuerda y flecha), sin cambiar el resultado: el relieve completo bajó de 58 s a 14 s en Debug.
+- `/soak-test` aplazado (no existe SimCli).
+
+## Revisión de código
+Fecha: 2026-12-11 · Autorrevisión (misma sesión) · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `ValleyProjection.cs`, `ValleyProfile.cs`, `ChunkRelief.cs`, `ValleyForm.cs`, `ValleyProfileTests.cs`
+1. El tiempo del relieve no está medido en Release (14 s en Debug, un hilo) — Consecuencia: puede no caber en los 5 s de generación — Propuesta: deuda (disparador: historias 011, hilos, y 022, tiempo).
+2. `ValleyProfileTests` tarda unos 40 s, casi todo en dos tests — Consecuencia: la suite se alarga para todas las sesiones — Propuesta: deuda (disparador: historia 019, que reúne las comprobaciones sobre semillas).
 
 ## Dependencias
 - Depende de: historia 007
