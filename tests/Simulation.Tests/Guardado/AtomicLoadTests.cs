@@ -13,7 +13,7 @@ namespace TheGrass.Simulation.Tests.Guardado;
 // guardado-y-carga 005: a load builds a new world, or changes nothing.
 public class AtomicLoadTests
 {
-    private const string Crops = "crops";
+    private const string Crops = Fields.Crops;
 
     // CA-GUA005-1.
     [Theory]
@@ -191,40 +191,5 @@ public class AtomicLoadTests
         }
 
         public void RebuildDerived(ILoadContext context) => calls.Add($"rebuild {id}");
-    }
-
-    /// <summary>A system whose state is a list of crops, saved by their text ids.</summary>
-    private sealed class Fields(params string[] crops) : ISavableState
-    {
-        private string[] _crops = crops;
-
-        public string SystemId => "fields";
-
-        public int StateVersion => 1;
-
-        public void WriteState(ICanonicalWriter writer) => ContentIdList.Write(writer, _crops);
-
-        public ISaveSnapshot CaptureForSave(ISnapshotArena arena)
-        {
-            var writer = new CanonicalWriter();
-            WriteState(writer);
-            return new Snapshot(writer.WrittenBytes.ToArray());
-        }
-
-        public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
-        {
-            var saved = ContentIdList.Read(reader);
-            context.ResolveContentIds(Crops, saved);
-            _crops = saved;
-        }
-
-        public void RebuildDerived(ILoadContext context)
-        {
-        }
-    }
-
-    private sealed class Snapshot(byte[] bytes) : ISaveSnapshot
-    {
-        public void WriteState(ICanonicalWriter writer) => writer.Write(bytes.AsSpan());
     }
 }
