@@ -1,0 +1,37 @@
+using System;
+
+namespace TheGrass.Presentation.Time;
+
+/// <summary>The four states of the clock (partida/tiempo, states and transitions).</summary>
+public enum TimeRunState
+{
+    /// <summary>The calendar has not started: the valley is settling.</summary>
+    Stopped,
+    Running,
+    Paused,
+    AutoPaused,
+}
+
+/// <summary>What a player asks of the clock. None of it is an order of the simulation.</summary>
+public enum TimeAction
+{
+    Pause,
+    Resume,
+
+    /// <summary>The space bar: pause when running, resume when paused.</summary>
+    Toggle,
+    ChooseSpeed,
+}
+
+/// <param name="Action">What is asked.</param>
+/// <param name="Speed">Index in 'speeds' of the speed to choose.</param>
+public readonly record struct TimeInput(TimeAction Action, int Speed = 0);
+
+/// <summary>The state of the clock and the chosen speed, with the transitions of the table of states.</summary>
+public readonly record struct TimeControlState(TimeRunState Run, int ChosenSpeed)
+{
+    public TimeControlState Apply(TimeInput input) => throw new NotImplementedException();
+
+    /// <summary>A new critical alert that does pause.</summary>
+    public TimeControlState AutoPause() => throw new NotImplementedException();
+}
