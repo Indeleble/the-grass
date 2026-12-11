@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test de arquitectura escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~ArchitectureTests|FullyQualifiedName~AssemblyLoadsTests"` → `Game_LinksPresentation`: `Assert.Contains() Failure`, no está `../Presentation/Presentation.csproj`. Los otros 34 pasan: los ensamblados y sus vetos ya existían.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

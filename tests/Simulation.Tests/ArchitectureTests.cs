@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests;
+
+/// <summary>
+/// What the view side may take from the simulation (ADR-0011): publications, commands and ids, never working state.
+/// The forbidden assembly references are in <c>Architecture/ForbiddenReferencesTests.cs</c>.
+/// </summary>
+public partial class ArchitectureTests
+{
+    private static readonly string[] ViewNamespaces =
+        ["TheGrass.Simulation.Publication", "TheGrass.Simulation.Commands"];
+
+    [Fact]
+    public void Game_LinksPresentation()
+    {
+        var project = XDocument.Load(FromRoot("src", "Game", "TheGrass.Game.csproj"));
+
+        var references = project.Descendants("ProjectReference")
+            .Select(reference => reference.Attribute("Include")!.Value.Replace('\\', '/'));
+
+        Assert.Contains("../Presentation/Presentation.csproj", references);
+    }
+
+    [Fact]
+    public void Presentation_ReadsNoWorkingStateOfTheSimulation()
+    {
+        var found = WorkingStateReferences(Assembly.Load("TheGrass.Presentation"));
+
+        Assert.Empty(found);
+    }
+
+    // The detector against a real assembly that does read working state: this one.
+    [Fact]
+    public void WorkingStateReference_IsDetectedInACompiledAssembly()
+    {
+        var found = WorkingStateReferences(typeof(ArchitectureTests).Assembly);
+
+        Assert.Contains("TheGrass.Simulation.Loop.SimulationStep", found);
+    }
+
+    // Game cannot be loaded without the engine, so its sources are read.
+    [Fact]
+    public void Game_NamesNoWorkingStateOfTheSimulation()
+    {
+        var found = Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}"))
+            .SelectMany(path => WorkingStateNamespaces(File.ReadAllText(path)));
+
+        Assert.Empty(found);
+    }
+
+    [Theory]
+    [InlineData("using TheGrass.Simulation.World.Terrain;", "TheGrass.Simulation.World.Terrain")]
+    [InlineData("var loop = new TheGrass.Simulation.Loop.SimulationStep();", "TheGrass.Simulation.Loop.SimulationStep")]
+    [InlineData("using TheGrass.Simulation.PublicationX;", "TheGrass.Simulation.PublicationX")]
+    public void WorkingStateNamespace_IsDetectedInASource(string source, string expected) =>
+        Assert.Equal([expected], WorkingStateNamespaces(source));
+
+    [Theory]
+    [InlineData("using TheGrass.Simulation.Publication;")]
+    [InlineData("using TheGrass.Simulation.Commands;")]
+    [InlineData("using TheGrass.ModApi.Numerics;")]
+    public void ViewNamespace_IsNotMarked(string source) => Assert.Empty(WorkingStateNamespaces(source));
+
+    private static IEnumerable<string> WorkingStateNamespaces(string source) =>
+        SimulationName().Matches(source).Select(match => match.Value).Where(name => !IsViewName(name));
+
+    private static bool IsViewName(string name) =>
+        ViewNamespaces.Any(allowed => name == allowed || name.StartsWith($"{allowed}.", StringComparison.Ordinal));
+
+    // Every type of Simulation the assembly names, from its metadata.
+    private static List<string> WorkingStateReferences(Assembly assembly)
+    {
+        var simulation = Assembly.Load("TheGrass.Simulation");
+        using var file = new PEReader(File.OpenRead(assembly.Location));
+        var metadata = file.GetMetadataReader();
+        var found = new List<string>();
+        foreach (var handle in metadata.TypeReferences)
+        {
+            var reference = metadata.GetTypeReference(handle);
+            if (reference.ResolutionScope.Kind != HandleKind.AssemblyReference)
+            {
+                continue;
+            }
+
+            var scope = metadata.GetAssemblyReference((AssemblyReferenceHandle)reference.ResolutionScope);
+            if (metadata.GetString(scope.Name) != "TheGrass.Simulation")
+            {
+                continue;
+            }
+
+            var name = $"{metadata.GetString(reference.Namespace)}.{metadata.GetString(reference.Name)}";
+            if (!IsViewName(name) && !IsId(simulation.GetType(name, throwOnError: true)!))
+            {
+                found.Add(name);
+            }
+        }
+
+        return found;
+    }
+
+    // An id names an entity without giving its state, and the publications carry them.
+    private static bool IsId(Type type) =>
+        type.Namespace == "TheGrass.Simulation.Entities" && type.Name.StartsWith("IEntityId", StringComparison.Ordinal)
+        || type.GetInterfaces().Any(contract => contract.Name == "IEntityId`1");
+
+    private static string FromRoot(params string[] parts)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(directory.FullName, "TheGrass.sln")))
+        {
+            directory = directory.Parent ?? throw new InvalidOperationException("TheGrass.sln was not found.");
+        }
+
+        return Path.Combine([directory.FullName, .. parts]);
+    }
+
+    [GeneratedRegex(@"TheGrass\.Simulation(\.[A-Z]\w*)+")]
+    private static partial Regex SimulationName();
+}
