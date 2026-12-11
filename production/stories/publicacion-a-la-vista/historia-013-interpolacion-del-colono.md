@@ -1,7 +1,7 @@
 # Historia 013: Posición interpolada del colono sobre su recorrido
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -24,12 +24,12 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-PUB013-1: GIVEN un recorrido con un giro WHEN f recorre [0, 1] THEN el punto está siempre sobre la polilínea (no corta la esquina).
-- [ ] CA-PUB013-2: GIVEN dos vértices en el mismo punto con instantes distintos THEN el colono permanece parado entre ellos.
-- [ ] CA-PUB013-3: GIVEN f congelada THEN la misma posición; GIVEN un salto o `FirstStep` < `Step` THEN devuelve la posición final sin interpolar.
-- [ ] CA-PUB013-4: f < 0 o > 1 se recorta a [0, 1]; f `NaN` lanza `ArgumentException` (confirmado por el usuario, 2026-12-05).
-- [ ] Determinismo: función pura.
-- [ ] Rendimiento: sin asignaciones.
+- [x] CA-PUB013-1: GIVEN un recorrido con un giro WHEN f recorre [0, 1] THEN el punto está siempre sobre la polilínea (no corta la esquina). — `ThePointNeverCutsTheCorner`, `ThePointFollowsThePolylineAtTheInstantOfTheFraction`
+- [x] CA-PUB013-2: GIVEN dos vértices en el mismo punto con instantes distintos THEN el colono permanece parado entre ellos. — `TwoVerticesInOnePlaceKeepTheSettlerStill`
+- [x] CA-PUB013-3: GIVEN f congelada THEN la misma posición; GIVEN un salto o `FirstStep` < `Step` THEN devuelve la posición final sin interpolar. — `AFrozenFractionGivesTheSamePosition`, `AJumpIsNotInterpolated`, `AMergedPublicationIsNotInterpolated`
+- [x] CA-PUB013-4: f < 0 o > 1 se recorta a [0, 1]; f `NaN` lanza `ArgumentException` (confirmado por el usuario, 2026-12-05). — `AFractionOutsideTheStretchIsHeldInside`, `AFractionThatIsNotANumberIsRejected`
+- [x] Determinismo: función pura. — CA-PUB013-3
+- [x] Rendimiento: sin asignaciones. — `InterpolatingAllocatesNothing`
 
 ## Notas de implementación
 - `StepInterpolation.ColonistPosition` de ADR-0010 «Interfaces». La altura sale de la réplica del terreno, no de aquí. La conversión de mm a metros `float` se hace aquí.
@@ -48,7 +48,15 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/View/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ColonistInterpolationTests"` → `Con error: 21, Superado: 0`: `System.NotImplementedException` en `StepInterpolation.ColonistPosition`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): mismo filtro, 21/21 (test `06b1445a`, feat `507749bb`). Batería completa: ver historia 012. Soak aplazado.
+
+**Desviaciones y decisiones**:
+- `ColonistPosition` recibe además `worldStepSeconds` (el `paso_mundo_s` viene de `data/` y la publicación no lo lleva; la firma del ADR-0010 no lo tenía).
+- Antes del primer vértice el colono está en él, y después del último, en el último.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: StepInterpolation, WorldPoint, ColonistInterpolationTests
+1. Una fila fuera de rango lanza `IndexOutOfRangeException` del span, no `ArgumentOutOfRangeException` — Consecuencia: ninguna (es un defecto del llamante) — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: production/stories/publicacion-a-la-vista/historia-007-marcos-de-colonos-y-recorrido.md; production/stories/publicacion-a-la-vista/historia-011-ensamblado-presentation.md
