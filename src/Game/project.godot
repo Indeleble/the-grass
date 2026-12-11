@@ -13,6 +13,10 @@ config_version=5
 config/name="The Grass"
 config/features=PackedStringArray("4.7", "C#")
 
+[autoload]
+
+Texts="*res://Text/GameTexts.cs"
+
 [dotnet]
 
 project/assembly_name="TheGrass.Game"

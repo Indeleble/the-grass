@@ -97,14 +97,14 @@ public sealed class TextBootstrapTests : IDisposable
     public void Ca25_AMalformedFileOfTheGame_BlocksTheStartWithFileLineAndKeyInEnglish()
     {
         var game = BaseGame();
-        Write(game, "es", "bad.po", Header("es") + Entry(Greeting, "Hola") + Entry(Greeting, "Otra"));
+        Write(game, "es", "bad.po", Header("es") + Entry("ui.test.twice", "Hola") + Entry("ui.test.twice", "Otra"));
 
         var startup = Load("es", game);
 
         Assert.True(startup.BlocksStartup);
         var error = Assert.Single(startup.Errors);
         Assert.Contains("bad.po:", error, StringComparison.Ordinal);
-        Assert.Contains($"[{Greeting}]", error, StringComparison.Ordinal);
+        Assert.Contains("[ui.test.twice]", error, StringComparison.Ordinal);
         Assert.Empty(startup.Catalogue.Diagnostics);
     }
 
@@ -112,9 +112,9 @@ public sealed class TextBootstrapTests : IDisposable
     public void Ca25_AWrongPatternOfTheGame_BlocksTheStart()
     {
         var game = BaseGame();
-        Write(game, "en", "wrong.po", Header("en") + Entry("ui.test.broken", "{open"));
+        Write(game, "es", "wrong.po", Header("es") + Entry("ui.test.broken", "{open"));
 
-        var startup = Load("en", game);
+        var startup = Load("es", game);
 
         Assert.True(startup.BlocksStartup);
         Assert.Contains("wrong.po:", Assert.Single(startup.Errors), StringComparison.Ordinal);
