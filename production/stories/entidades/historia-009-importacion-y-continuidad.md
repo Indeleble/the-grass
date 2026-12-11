@@ -1,13 +1,13 @@
 # Historia 009: Importar una tabla y seguir como si nada
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Lista — desbloqueada el 2026-12-10: comandos 013 y guardado-y-carga 002 están hechas
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/entidades-009-importacion-y-continuidad
+> **Rama**: sesion/r3-guardado
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), carga; criterios de ADR-0006
@@ -24,10 +24,10 @@
 - Límite: carga ≤ 5 / 15 s (4 / 8 km) para todo el estado.
 
 ## Criterios de aceptación
-- [ ] CA-E009-1: exportar e importar en una tabla nueva da las mismas filas columna a columna, el mismo `siguiente_id`, los mismos bloques y los índices reconstruidos iguales.
-- [ ] CA-E009-2: N pasos seguidos de altas y bajas = N/2 + exportar + importar + N/2, mismo hash, con muchas bajas antes del corte; ningún id se repite.
-- [ ] CA-E009-3 (parseo): ids no crecientes, id ≤ 0 o ≥ `siguiente_id`, recuento negativo, ordinal de contenido fuera de la lista o datos truncados → `InvalidDataException`, sin modificar el destino; un ID de contenido ausente se informa con su texto. (confirmado por el usuario, 2026-12-05: excepciones)
-- [ ] Rendimiento: tiempo de importar 10⁶ filas sintéticas anotado.
+- [x] CA-E009-1: exportar e importar en una tabla nueva da las mismas filas columna a columna, el mismo `siguiente_id`, los mismos bloques y los índices reconstruidos iguales. — `ImportedIntoANewTable_*`, `ImportedRows_AreFoundByTheirSavedId`
+- [x] CA-E009-2: N pasos seguidos de altas y bajas = N/2 + exportar + importar + N/2, mismo hash, con muchas bajas antes del corte; ningún id se repite. — `TableContinuityTests`
+- [x] CA-E009-3 (parseo): ids no crecientes, id ≤ 0 o ≥ `siguiente_id`, recuento negativo, ordinal de contenido fuera de la lista o datos truncados → `InvalidDataException`, sin modificar el destino; un ID de contenido ausente se informa con su texto. (confirmado por el usuario, 2026-12-05: excepciones) — `CorruptIds_*`, `ANegativeCount_*`, `DataCutAnywhere_*`, `AContentOrdinalOutsideTheList_*`, `AMissingContentId_*`
+- [x] Rendimiento: tiempo de importar 10⁶ filas sintéticas anotado: **648 ms** (24 MB; id, entero, dueño y referencia de contenido, con índice por id y por dueño; Debug).
 
 ## Notas de implementación
 - De la 006 (2026-12-05):
@@ -39,18 +39,29 @@
 - Archivo y migración de versiones (guardado-y-carga).
 
 ## Archivos
-- src/Simulation/Entities/TableImport.cs
+- src/Simulation/Entities/TableImport.cs (nuevo)
 - src/Simulation/Entities/ContentRefColumn.cs
-- tests/Simulation.Tests/Entities/TableImportTests.cs
-- tests/Simulation.Tests/Entities/TableContinuityTests.cs
+- src/Simulation/Entities/EntityTable.cs
+- tests/Simulation.Tests/Entities/TableImportTests.cs, TableContinuityTests.cs, ImportFixtures.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/Entities/`, escrito antes que la implementación y en verde; /soak-test cuando exista SimCli.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit 6f749818): `dotnet test --filter TableImportTests|TableContinuityTests` — 31 de 31 por `System.NotImplementedException`.
+**Verde final** (commit 4901ac86; batería completa al cerrar la sesión): 6198 + 697 tests en verde, build sin warnings, format sin cambios.
+**Soak**: aplazado (sin línea base).
+
+## Desviaciones y decisiones
+- Importar es leer y validar todo (`TableImport.Read*`, `ContentRefColumn.Read`) y solo después reponer (`TableImport.Restore`), que sustituye las filas que hubiera.
+- Las filas se reponen fijando el contador a cada id antes del alta, así los índices ven el id guardado.
+- Se lee también lo que `TableExport` escribe para claves naturales, tablas hijas y sistemas invitados.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TableImport, EntityTable, ContentRefColumn
+1. `ChildTable` no tiene `Restore` ni forma de vaciarse entera — Consecuencia: importar sobre una tabla hija con filas lanza por clave repetida (en un mundo recién construido no pasa) — Propuesta: deuda (disparador: primer sistema con `ChildTable` que implemente `ImportState`).
+2. Reponer dueños en un índice con dueño inicial distinto de «ninguno» cuesta cuadrático — Consecuencia: carga lenta si un sistema lo usa con muchas filas — Propuesta: deuda (disparador: primer índice por dueño con dueño inicial).
 
 ## Dependencias
 - Depende de: production/stories/entidades/historia-006-indices-derivados.md; historia-008-exportacion-canonica.md; production/stories/comandos/historia-013-codecs-y-hash-de-la-cola.md; production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md
@@ -59,7 +70,7 @@ N/A — implementar contra los criterios de aceptación
 - **Desbloqueo (2026-12-10):** las cuatro dependencias están `Hecha`; `ICanonicalReader` en `src/Simulation/Hashing/` e `ISavableState` e `ILoadContext.ResolveContentIds` en `src/Simulation/Saving/`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [x] /revisar-codigo aprobado.
