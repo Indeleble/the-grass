@@ -30,6 +30,7 @@ public sealed class StepPublication
     private bool _released;
     private long _step;
     private long _firstStep;
+    private WorldDate _date;
 
     internal StepPublication()
     {
@@ -42,7 +43,7 @@ public sealed class StepPublication
     public long FirstStep => Readable(_firstStep);
 
     /// <summary>World date and time at the end of <see cref="Step"/>.</summary>
-    public WorldDate Date => throw new NotImplementedException();
+    public WorldDate Date => Readable(_date);
 
     /// <summary>
     /// State rows of one type at <see cref="Step"/>, in the order they were written; empty if nobody wrote any.
@@ -70,22 +71,23 @@ public sealed class StepPublication
     /// <summary>Dirty chunks of every step in it, by layer and chunk index.</summary>
     public ChunkDeltaSet Chunks => Readable(_chunks);
 
-    internal void Open(long step)
+    internal void Open(long step, WorldDate date)
     {
         Clear(_events);
         _chunks.Clear();
-        Merge(step);
+        Merge(step, date);
         _firstStep = step;
     }
 
     /// <summary>Opens it again for a later step without losing what has not reached the view.</summary>
-    internal void Merge(long step)
+    internal void Merge(long step, WorldDate date)
     {
         Clear(_state);
         Clear(_shared);
         _colonists.Clear();
         _pathVertices.Clear();
         _step = step;
+        _date = date;
         _sealed = false;
     }
 

@@ -1,5 +1,6 @@
 using System;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Time;
 
 namespace TheGrass.Presentation.View;
 
@@ -29,8 +30,33 @@ public static class StepInterpolation
         return PointAt(path, held * worldStepSeconds * MillisecondsPerSecond);
     }
 
-    public static CalendarPhase Calendar(StepPublication previous, StepPublication current, double fraction) =>
-        throw new NotImplementedException();
+    /// <summary>
+    /// The date and hour <paramref name="fraction"/> of the way from the step of <paramref name="previous"/> to that
+    /// of <paramref name="current"/>; those of <paramref name="current"/> unless it is the very next step and has no
+    /// merged ones. The fraction is taken as in <see cref="ColonistPosition"/>.
+    /// </summary>
+    public static CalendarPhase Calendar(StepPublication previous, StepPublication current, double fraction)
+    {
+        var held = Held(fraction);
+        var end = current.Date;
+        if (previous.Step != current.Step - 1 || current.FirstStep < current.Step)
+        {
+            return PhaseOf(end, end.SecondOfDay);
+        }
+
+        var start = previous.Date;
+
+        // A step is far shorter than a day, so it crosses midnight at most once.
+        var length = end.SecondOfDay - start.SecondOfDay;
+        length += length < 0 ? CalendarPhase.SecondsPerDay : 0;
+        var second = start.SecondOfDay + (held * length);
+        return second < CalendarPhase.SecondsPerDay
+            ? PhaseOf(start, second)
+            : PhaseOf(end, second - CalendarPhase.SecondsPerDay);
+    }
+
+    private static CalendarPhase PhaseOf(WorldDate date, double secondOfDay) =>
+        new(date.Year, date.Season, date.Day, secondOfDay);
 
     private static double Held(double fraction) =>
         double.IsNaN(fraction)

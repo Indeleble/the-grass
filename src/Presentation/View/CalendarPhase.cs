@@ -1,4 +1,3 @@
-using System;
 using TheGrass.Simulation.Time;
 
 namespace TheGrass.Presentation.View;
@@ -10,9 +9,12 @@ namespace TheGrass.Presentation.View;
 /// <param name="SecondOfDay">World seconds since midnight, with their fraction.</param>
 public readonly record struct CalendarPhase(long Year, Season Season, int Day, double SecondOfDay)
 {
+    // Universal constant.
+    internal const int SecondsPerDay = 86_400;
+
     /// <summary>From 0 at midnight to 1 at the next one.</summary>
-    public double DayFraction => throw new NotImplementedException();
+    public double DayFraction => SecondOfDay / SecondsPerDay;
 
     /// <summary>From 0 at the start of the season to 1 at its end.</summary>
-    public double SeasonPhase(int daysPerSeason) => throw new NotImplementedException();
+    public double SeasonPhase(int daysPerSeason) => (Day - 1 + DayFraction) / daysPerSeason;
 }
