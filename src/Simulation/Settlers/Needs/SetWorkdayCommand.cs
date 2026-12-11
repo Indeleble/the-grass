@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Hashing;
 
 namespace TheGrass.Simulation.Settlers.Needs;
 
@@ -8,8 +10,11 @@ namespace TheGrass.Simulation.Settlers.Needs;
 /// <remarks>A request rules from the next day (necesidades, rule 5b): the day in progress keeps its schedule.</remarks>
 public sealed class DayScheduleBook(WorkdayDerivation derivation)
 {
-    // Only looked up and rewritten key by key, never iterated in a way that affects the result.
-    private readonly Dictionary<int, Workday> _requested = [];
+    // By building id, so that they are written in the same order in every game.
+    private readonly SortedDictionary<int, Workday> _requested = [];
+    private readonly SortedDictionary<int, Workday> _configured = [];
+
+    // Derived from _configured; only looked up.
     private readonly Dictionary<int, DaySchedule> _today = [];
     private readonly DaySchedule _unconfigured = derivation.Derive(derivation.BuildingDefault);
 
@@ -20,10 +25,32 @@ public sealed class DayScheduleBook(WorkdayDerivation derivation)
     {
         foreach (var (buildingId, workday) in _requested)
         {
+            _configured[buildingId] = workday;
             _today[buildingId] = derivation.Derive(workday);
         }
 
         _requested.Clear();
+    }
+
+    public void WriteState(ICanonicalWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        Write(writer, _configured);
+        Write(writer, _requested);
+    }
+
+    internal void Import(ICanonicalReader reader)
+    {
+        Read(reader, _configured);
+        Read(reader, _requested);
+    }
+
+    internal void RebuildDerived()
+    {
+        foreach (var (buildingId, workday) in _configured)
+        {
+            _today[buildingId] = derivation.Derive(workday);
+        }
     }
 
     /// <summary>
@@ -43,6 +70,26 @@ public sealed class DayScheduleBook(WorkdayDerivation derivation)
     /// <summary>The building whose workday a generic follows: the lowest id of its exploitation zone.</summary>
     public static int? FollowedBuilding(IReadOnlyCollection<int> workerBuildingIds) =>
         workerBuildingIds.Count == 0 ? null : workerBuildingIds.Min();
+
+    private static void Write(ICanonicalWriter writer, SortedDictionary<int, Workday> workdays)
+    {
+        writer.WriteCount(workdays.Count);
+        foreach (var (buildingId, workday) in workdays)
+        {
+            writer.Write(buildingId);
+            writer.Write(workday.StartSecond);
+            writer.Write(workday.EndSecond);
+        }
+    }
+
+    private static void Read(ICanonicalReader reader, SortedDictionary<int, Workday> workdays)
+    {
+        var count = reader.ReadCount();
+        for (var at = 0; at < count; at++)
+        {
+            workdays.Add(reader.ReadInt32(), new Workday(reader.ReadInt32(), reader.ReadInt32()));
+        }
+    }
 }
 
 /// <summary><c>needs.set_workday</c>: the workday of a building (necesidades, rule 5b).</summary>

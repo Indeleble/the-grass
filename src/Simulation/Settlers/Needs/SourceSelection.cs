@@ -163,6 +163,28 @@ public sealed class SourceSelection(
         TableExport.WriteRows(writer, _awaitingWater);
     }
 
+    internal void Import(ICanonicalReader reader, SavedIdMap savedNeeds, SavedIdMap savedFuels)
+    {
+        SettlerRows.Read(reader, _choices, from => ReadChoice(from, savedNeeds, savedFuels));
+        SettlerRows.Read(reader, _awaitingWater, static _ => true);
+    }
+
+    private Choice ReadChoice(ICanonicalReader reader, SavedIdMap savedNeeds, SavedIdMap savedFuels)
+    {
+        var need = savedNeeds[reader.ReadInt32()];
+        var source = reader.ReadInt64();
+        var building = reader.ReadInt64();
+        var fuel = reader.ReadInt32();
+
+        // Only a need served by burning names a fuel; any other keeps the 0 it was written with.
+        if (UsesStock(need) && needs.Needs[need].PointsPerUnit.Numerator == 0)
+        {
+            fuel = savedFuels[fuel];
+        }
+
+        return new Choice(need, source, building, fuel, new Mm2(reader.ReadInt32(), reader.ReadInt32()));
+    }
+
     private bool UsesStock(int needId) => needs.Needs[needId].Source.Kind != NeedSourceKind.Water;
 
     private bool IsAwaitingWater(SettlerId settler, int needId) =>

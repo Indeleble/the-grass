@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Entities;
@@ -80,6 +81,24 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         ArgumentNullException.ThrowIfNull(writer);
         TableExport.WriteRows(writer, _exhaustedSteps);
         writer.WriteBlock<long>(_exhaustedSteps.Rows);
+    }
+
+    /// <param name="reader">The saved rows.</param>
+    /// <param name="savedLethalNeeds">The need of each row of a settler in the save, by its current id.</param>
+    internal void Import(ICanonicalReader reader, int[] savedLethalNeeds)
+    {
+        var keys = TableImport.ReadChildKeys<SettlerId>(reader);
+        foreach (var (settler, saved) in keys)
+        {
+            var need = saved < savedLethalNeeds.Length ? savedLethalNeeds[saved] : -1;
+            var row = Array.FindIndex(_lethal, lethal => lethal.NeedId == need);
+            if (row < 0)
+            {
+                throw new InvalidDataException($"The save counts a death of row {saved}, of no lethal need.");
+            }
+
+            _exhaustedSteps.Insert(settler, row, reader.ReadInt64());
+        }
     }
 
     // The causes are a closed set of the life cycle, so a lethal need of a mod has none to give yet.

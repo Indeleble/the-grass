@@ -126,6 +126,17 @@ public sealed class WaterExtraction(NeedsDefinition needs, WaterPorts ports)
         }
     }
 
+    internal void Import(ICanonicalReader reader)
+    {
+        SettlerRows.Read(reader, _pending, static from => from.ReadInt64());
+        SettlerRows.Read(reader, _carried, SavedNeedsRules.ReadRatio);
+        var cells = reader.ReadCount();
+        for (var at = 0; at < cells; at++)
+        {
+            _toReturn.Add(reader.ReadInt64(), reader.ReadInt64());
+        }
+    }
+
     // The fraction that does not make a unit stays with the settler: nothing drawn is lost (ADR-0004).
     private long TakeWholeUnits(SettlerId settler, Ratio litres)
     {

@@ -100,6 +100,9 @@ public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState, 
         writer.WriteBlock<int>(_dwellings.Rows);
     }
 
+    internal void Import(ICanonicalReader reader) =>
+        SettlerRows.Read(reader, _dwellings, static from => from.ReadInt32());
+
     // A dwelling that is no longer published offers none.
     private bool HasFreePlace(int dwelling)
     {

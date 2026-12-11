@@ -127,6 +127,22 @@ public sealed class NeedAlerts : IHashableState, IDeathEvents
         }
     }
 
+    /// <param name="reader">The saved groups.</param>
+    /// <param name="shortageNeeds">The current id of each need with a shortage group in the save, in order.</param>
+    /// <param name="stockNeeds">The same for the out of stock groups.</param>
+    internal void Import(ICanonicalReader reader, int[] shortageNeeds, int[] stockNeeds)
+    {
+        foreach (var need in shortageNeeds)
+        {
+            _shortage[need]!.Import(reader);
+        }
+
+        foreach (var need in stockNeeds)
+        {
+            _outOfStock[need]!.Import(reader);
+        }
+    }
+
     // Only a shortage of water has a cause: some settler of it has no visible water within reach.
     private bool CauseOf(int need)
     {
@@ -197,6 +213,19 @@ public sealed class NeedAlerts : IHashableState, IDeathEvents
                 _published = false;
                 sink.Resolve(key);
             }
+        }
+
+        public void Import(ICanonicalReader reader)
+        {
+            var count = reader.ReadCount();
+            for (var at = 0; at < count; at++)
+            {
+                _settlers.Add(new SettlerId(reader.ReadInt64()));
+            }
+
+            _published = reader.ReadBoolean();
+            Changed = reader.ReadBoolean();
+            LacksWater = reader.ReadBoolean();
         }
 
         public void WriteState(ICanonicalWriter writer)
