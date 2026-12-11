@@ -33,6 +33,13 @@ public sealed class PublicationWriter
     }
 
     /// <summary>
+    /// Publishes a datum in the form its declared cadence asks for: a daily one by reference, and one of every step by
+    /// copy. Throws <see cref="InvalidOperationException"/> if no cadence is declared.
+    /// </summary>
+    public void Publish<TSnapshot>(PublicationCadence cadence, ICadencedDatum<TSnapshot> datum)
+        where TSnapshot : SharedSnapshot => throw new NotImplementedException();
+
+    /// <summary>
     /// Copies a living settler with the path it walks in the step, in any order of settlers. Throws
     /// <see cref="ArgumentException"/> unless the path has from 1 to <see cref="PathVertex.MaxPerPath"/> vertices with
     /// instants that start at zero or later and never go back, and <see cref="InvalidOperationException"/> if the

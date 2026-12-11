@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~PublicationCadenceTests"` → `Con error: 12, Superado: 0, Total: 12`; `PublicationCadences.Parse` y `PublicationWriter.Publish` lanzan `NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
