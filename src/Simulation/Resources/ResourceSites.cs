@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Resources;
 
@@ -64,6 +65,12 @@ public sealed class ResourceSites
 
     public long CommittedAt(SiteId site, LotVariant variant, CommitGroupId group) =>
         Find(site).HoldOf(variant).CommittedBy(group);
+
+    public SiteId? PileAt(CellIndex cell) => throw new NotImplementedException();
+
+    public CellIndex CellOf(SiteId pile) => throw new NotImplementedException();
+
+    internal SiteId DropOnPile(CellIndex cell, Lot lot) => throw new NotImplementedException();
 
     internal bool IsStorage(SiteId site) => Exists(site) && KindOf(site) == SiteKind.Storage;
 

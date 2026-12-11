@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Recursos/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~LoosePileTests"`: Con error 9, Superado 0 (`NotImplementedException`, `resources.enter_loose` sin manejador, el montón sin celda se puede crear y la versión 1 se lee).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

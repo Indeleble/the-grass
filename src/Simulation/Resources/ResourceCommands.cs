@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Resources;
 
@@ -25,6 +26,20 @@ public readonly record struct EnterResourceCommand(
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.enter");
 
     public static string? CheckShape(in EnterResourceCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, default);
+}
+
+/// <summary>
+/// <c>resources.enter_loose</c>: a lot enters the game as a loose pile in a cell, which its emitter gives as free
+/// (rule 9). If the cell already has a pile, the lot joins it.
+/// </summary>
+public readonly record struct EnterLooseResourceCommand(
+    StockFlowKey Flow, CellIndex Cell, LotVariant Variant, long Quantity, ImmutableArray<Int128> Sums)
+    : ICommand<ResourceState>
+{
+    public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.enter_loose");
+
+    public static string? CheckShape(in EnterLooseResourceCommand command) =>
         ReservationCommands.CheckAmount(command.Variant, command.Quantity, default);
 }
 
@@ -77,6 +92,15 @@ public static class ResourceCommands
             EnterResourceCommand.Declaration, EnterResourceCommand.CheckShape);
         types.Register<LeaveResourceCommand, ResourceState>(
             LeaveResourceCommand.Declaration, LeaveResourceCommand.CheckShape);
+        types.Register<EnterLooseResourceCommand, ResourceState>(
+            EnterLooseResourceCommand.Declaration, EnterLooseResourceCommand.CheckShape);
+    }
+
+    /// <summary>The command that brings that lot in as a loose pile.</summary>
+    public static EnterLooseResourceCommand LooseEntry(StockFlowKey flow, CellIndex cell, Lot lot)
+    {
+        ArgumentNullException.ThrowIfNull(lot);
+        return new EnterLooseResourceCommand(flow, cell, lot.Variant, lot.Quantity, lot.Sums);
     }
 
     /// <summary>The command that brings that lot in.</summary>
