@@ -1,13 +1,13 @@
 # Historia 004: Lista provisional de especies y sus validaciones
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-004-especies-provisionales
+> **Rama**: sesion/r2-datos
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), regla 8, F4 y «Dependencias» (contrato provisional)
@@ -24,9 +24,9 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] CA-11h: madera, leña y residuo ≥ 0 y no los tres 0; las xerófilas, 0 de madera y residuo > 0.
-- [ ] CA-11n: V21 con k = 6,0875 pasa con 240 plantas y falla con 200.
-- [ ] CA-20 para V15, V16, V23 y V24, nombrando la validación.
+- [x] CA-11h: madera, leña y residuo ≥ 0 y no los tres 0; las xerófilas, 0 de madera y residuo > 0. — `Load_SpeciesThatGivesNothing…`, `Load_XerophyteWithTimber…`, `Load_NegativeAmount…`
+- [x] CA-11n: V21 con k = 6,0875 pasa con 240 plantas y falla con 200. — `Load_FirewoodOfTheStartPlants_IsCheckedByV21`
+- [x] CA-20 para V15, V16, V23 y V24, nombrando la validación. — `Load_…_IsCheckedByV15/V16/V23/V24`
 
 ## Notas de implementación
 - Contrato provisional: sustrato admitido, banda de distancia al agua, rango de edades, madera, leña y residuo por planta. Lo sustituye la épica de vegetación.
@@ -48,8 +48,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): la sesión que escribió el test se cortó sin guardar la salida. En el commit `09d3eb98` `SpeciesBinding.Table` lanza `NotImplementedException` y `data/ecology/` no existe, así que `SpeciesDataTests` no podía pasar.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "…SpeciesDataTests|…MapGeneration|…DataFolderTests|…WorldTimeData"`: 537 pasan, 0 fallan (2026-12-11, commit `c7b07b18`); `dotnet format --verify-no-changes` sin cambios. Batería completa al final de la sesión.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] IDs de especie en inglés (`poplar`, `willow`, `tamarisk`, `broom`, `rosemary`, `thyme`, `prickly_pear`, `rush`).
+- [PREGUNTA: aplicada la recomendada] `start_patch_bridge_food_kg` y `start_zone_substrates` viven en `species.jsonc` hasta que recolección y vegetación tengan sus datos.
+- [PREGUNTA: aplicada la recomendada] V16 y V21 cuentan con una sola especie: la de más madera que puede crecer en la zona de partida (empate por ID).
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SpeciesBinding.cs`, `StarterPlantRules.cs`, `PlantSpecies.cs`, `species.jsonc` y su esquema
+1. No se comprueba que `min_water_distance_m` ≤ `max_water_distance_m` ni que la edad mínima ≤ la máxima (ningún criterio lo pide) — Consecuencia: una especie de un mod con la banda invertida no se colocaría nunca, sin aviso — Propuesta: deuda (disparador: historia 016, colocar las plantas).
+2. `StarterPlantRules` lee las cantidades del JSON y las pasa a cm³ truncando, aparte de `Quantities` — Consecuencia: con un valor de menos de 1 cm³ de resolución, la regla y el contenido cargado podrían diferir en 1 cm³ — Propuesta: deuda (disparador: cuando los validadores cruzados reciban tablas tipadas).
 
 ## Dependencias
 - Depende de: historia 002
