@@ -1,11 +1,11 @@
 # Historia 011: Guardado por trozos editados
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L
-> **Rama**: historia/rejilla-del-terreno-011-guardado-por-trozos
+> **Rama**: sesion/r2-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -52,6 +52,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
 **Fallo inicial** (lo rellena /dev-story):
+
+`dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter FullyQualifiedName~TerrainSavingTests`, solo con firmas:
+```
+Con error!  - Con error: 24, Superado: 0, Total: 24
+System.NotImplementedException : The method or operation is not implemented.  (ExportState, ImportState, CaptureForSave)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
