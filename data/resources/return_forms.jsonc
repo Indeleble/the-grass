@@ -1,0 +1,12 @@
+// Closed list of forms in which an amount goes back to the world (rule 6 of resources). Other systems and
+// mods add theirs here.
+{
+  "$schema": "return_forms.schema.json",
+  "schema_version": 1,
+  "return_forms": [
+    // Fills and raises of terraforming.
+    { "id": "terrain" },
+    // Vapour and gases a process loses.
+    { "id": "atmosphere" },
+  ],
+}

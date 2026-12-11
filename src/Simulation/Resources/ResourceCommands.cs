@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
 
@@ -15,36 +16,143 @@ public sealed record ReturnForm : IContentRecord
 /// <summary><c>resources.enter</c>: a lot enters the game at a site, under a type of entry.</summary>
 public readonly record struct EnterResourceCommand(StockFlowId Flow, SiteId Site, Lot Lot) : ICommand<ResourceState>
 {
-    public static CommandDeclaration Declaration => throw new NotImplementedException();
+    public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.enter");
+
+    public static string? CheckShape(in EnterResourceCommand command) =>
+        command.Lot is null ? "it names no lot" : null;
 }
 
-/// <summary><c>resources.leave</c>: an amount of a lot of a site leaves the game, under a type of exit.</summary>
+/// <summary>
+/// <c>resources.leave</c>: an amount of a variant of a site leaves the game, under a type of exit. Only a return to
+/// the world names a form, the load integer of it. What is reserved or committed does not leave this way.
+/// </summary>
 public readonly record struct LeaveResourceCommand(
     StockFlowId Flow, SiteId Site, LotVariant Variant, long Quantity, int? ReturnForm)
-    : ICommand<ResourceState>;
+    : ICommand<ResourceState>
+{
+    public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.leave");
 
-/// <summary>Why an entry or an exit is rejected.</summary>
+    public static string? CheckShape(in LeaveResourceCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, default);
+}
+
+/// <summary>
+/// Why an entry or an exit is rejected. An exit of more than there is says
+/// <see cref="ReservationRejections.NotThatMuch"/>; these ids follow those of the reservations.
+/// </summary>
 public static class ResourceFlowRejections
 {
-    public static ReasonCode WrongDirection => throw new NotImplementedException();
+    public static ReasonCode MissingType => new(4);
 
-    public static ReasonCode WrongReturnForm => throw new NotImplementedException();
+    public static ReasonCode UnknownType => new(5);
 
-    public static ReasonCode GameAlreadyStarted => throw new NotImplementedException();
+    public static ReasonCode NotOwner => new(6);
 
-    public static ReasonCode NoSuchSite => throw new NotImplementedException();
+    public static ReasonCode WrongDirection => new(7);
 
-    public static ReasonCode NotOwner => throw new NotImplementedException();
+    public static ReasonCode WrongReturnForm => new(8);
 
-    public static ReasonCode DoesNotFit => throw new NotImplementedException();
+    public static ReasonCode GameAlreadyStarted => new(9);
+
+    public static ReasonCode NoSuchSite => new(10);
+
+    public static ReasonCode DoesNotFit => new(11);
 }
 
 /// <summary>The registration of the commands of entries and exits.</summary>
 public static class ResourceCommands
 {
-    public static void Register(CommandTypeRegistry types) => throw new NotImplementedException();
+    public static void Register(CommandTypeRegistry types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        types.Register<EnterResourceCommand, ResourceState>(
+            EnterResourceCommand.Declaration, EnterResourceCommand.CheckShape);
+        types.Register<LeaveResourceCommand, ResourceState>(
+            LeaveResourceCommand.Declaration, LeaveResourceCommand.CheckShape);
+    }
 
     public static void Handle(
-        CommandQueue queue, ResourceSites sites, ResourceOwnership ownership, IContentTable<ReturnForm> returnForms) =>
-        throw new NotImplementedException();
+        CommandQueue queue, ResourceSites sites, ResourceOwnership ownership, IContentTable<ReturnForm> returnForms)
+    {
+        ArgumentNullException.ThrowIfNull(queue);
+        queue.RegisterHandler(new EnterHandler(sites, ownership));
+        queue.RegisterHandler(new LeaveHandler(sites, ownership, returnForms));
+    }
+
+    private static CommandResult Result(ReasonCode reason) => new(reason == ReasonCode.None, reason);
+
+    private sealed class EnterHandler(ResourceSites sites, ResourceOwnership ownership)
+        : ICommandHandler<EnterResourceCommand>
+    {
+        public CommandResult Validate(in EnterResourceCommand command, in CommandContext context)
+        {
+            var variant = command.Lot.Variant;
+            var reason = ownership.Authorise(command.Flow, variant.ResourceId, context.Key, isEntry: true);
+            if (reason != ReasonCode.None)
+            {
+                return Result(reason);
+            }
+
+            // What a game starts with comes in with its first step, never later (rule 6c).
+            if (ownership.KindOf(command.Flow) == ResourceChangeKind.Initial && context.Key.Step > 0)
+            {
+                return Result(ResourceFlowRejections.GameAlreadyStarted);
+            }
+
+            if (!sites.Exists(command.Site))
+            {
+                return Result(ResourceFlowRejections.NoSuchSite);
+            }
+
+            var there = sites.LotsOf(command.Site).FirstOrDefault(lot => lot.Variant == variant)?.Quantity ?? 0;
+            return Result(
+                there > long.MaxValue - command.Lot.Quantity ? ResourceFlowRejections.DoesNotFit : ReasonCode.None);
+        }
+
+        public long Apply(in EnterResourceCommand command, in CommandContext context)
+        {
+            sites.Deposit(command.Site, command.Lot);
+            return command.Lot.Quantity;
+        }
+    }
+
+    private sealed class LeaveHandler(
+        ResourceSites sites, ResourceOwnership ownership, IContentTable<ReturnForm> returnForms)
+        : ICommandHandler<LeaveResourceCommand>
+    {
+        public CommandResult Validate(in LeaveResourceCommand command, in CommandContext context)
+        {
+            var reason = ownership.Authorise(command.Flow, command.Variant.ResourceId, context.Key, isEntry: false);
+            if (reason != ReasonCode.None)
+            {
+                return Result(reason);
+            }
+
+            if (!HasTheFormOfItsKind(command))
+            {
+                return Result(ResourceFlowRejections.WrongReturnForm);
+            }
+
+            if (!sites.Exists(command.Site))
+            {
+                return Result(ResourceFlowRejections.NoSuchSite);
+            }
+
+            return Result(
+                sites.FreeAt(command.Site, command.Variant) < command.Quantity
+                    ? ReservationRejections.NotThatMuch
+                    : ReasonCode.None);
+        }
+
+        public long Apply(in LeaveResourceCommand command, in CommandContext context)
+        {
+            sites.TryWithdraw(command.Site, command.Variant, command.Quantity, out _);
+            return command.Quantity;
+        }
+
+        private bool HasTheFormOfItsKind(in LeaveResourceCommand command) =>
+            ownership.KindOf(command.Flow) == ResourceChangeKind.Return
+                ? command.ReturnForm is { } form && returnForms.Contains(form)
+                : command.ReturnForm is null;
+    }
 }

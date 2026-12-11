@@ -24,7 +24,8 @@ public static class ResourceCatalogBinding
 
     public const string ReturnFormsPath = "resources/return_forms.jsonc";
 
-    public static TableBinding ReturnForms => throw new System.NotImplementedException();
+    public static TableBinding ReturnForms =>
+        TableBinding.Of(ReturnFormsName, ReturnFormsPath, new SchemaMigrations(1), (_, _) => new ReturnForm());
 
     public static IReadOnlyList<TableBinding> Tables =>
     [
