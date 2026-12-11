@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación
 **Fallo inicial** (lo rellena /dev-story):
 `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Partida"` (2026-12-11), con solo las firmas: 37 fallan y 16 pasan (los de la 001 que no tocan Terminada). Fallan `FinishedGameStateTests` y los casos de Terminada de la 001 con `System.NotImplementedException` en `Summary`/`TryFinish` o con la aserción del criterio.
 **Verde final** (lo rellena /dev-story):
-2026-12-11: `dotnet build` sin warnings, `dotnet format --verify-no-changes` correcto, tests de `Partida/` 53 de 53. La suite completa se ejecuta al cerrar la cadena (ver historia 007).
+2026-12-11: `dotnet build` sin warnings, `dotnet format --verify-no-changes` correcto, tests de `Partida/` 53 de 53. Suite completa al cerrar la cadena: 627 de `Presentation.Tests` y 5377 de `Simulation.Tests` pasan; falla 1, `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` (39 s con el equipo cargado por varias sesiones; ajeno, pasa en solitario).
 
 **Criterios**: CA-30 `ExportAndImport_GivesAFinishedGameWithTheSameSummary` · CA-EST006-2 `Summary_HasNoScoreAndOnlyTheAgreedFacts` · CA-EST006-3 `Summary_RejectsNegativeCountsAndEmptyNames`, `ImportState_ACorruptSummary_ThrowsAndChangesNothing`, `ImportState_ASummaryOutsideAFinishedGame_Throws`, `ImportState_AFinishedGameWithoutSummary_Throws`, `NoSummaryUntilTheGameIsFinished` · Determinismo `Summary_EntersTheHash`.
 
