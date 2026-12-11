@@ -1,13 +1,13 @@
 # Historia 015: Refresco limitado de lo mostrado (`refresco_panel_hz`)
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/publicacion-a-la-vista-015-refresco-limitado
+> **Rama**: sesion/r3-vista
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/capas-de-informacion/panel-del-colono.md` (estado: aprobado), regla 18, F6 y Parámetros
@@ -24,12 +24,12 @@
 - Límite: `refresco_panel_hz` 2 (rango 1–4).
 
 ## Criterios de aceptación
-- [ ] CA-PUB015-1: GIVEN `refresco_panel_hz` = 2 y publicaciones a 50x con reloj inyectado WHEN pasan 10 s THEN el valor mostrado cambia como mucho 20 veces y es siempre el de la publicación vigente al vencer el intervalo.
-- [ ] CA-PUB015-2: GIVEN varios campos leídos en un refresco THEN todos tienen el mismo `Step`.
-- [ ] CA-PUB015-3: GIVEN la partida en pausa THEN se mantiene la última publicación.
-- [ ] CA-PUB015-4: un valor de refresco fuera de 1–4 lanza `ArgumentOutOfRangeException`; el límite y el valor llegan como dato tipado (confirmado por el usuario, 2026-12-05: tipo de excepción; la validación de `data/` es del panel).
-- [ ] Determinismo: no toca la simulación.
-- [ ] Rendimiento: sin asignaciones por fotograma.
+- [x] CA-PUB015-1: GIVEN `refresco_panel_hz` = 2 y publicaciones a 50x con reloj inyectado WHEN pasan 10 s THEN el valor mostrado cambia como mucho 20 veces y es siempre el de la publicación vigente al vencer el intervalo. — `AtFiftySpeedTheShownValueChangesAtMostAtTheRefreshRate`, `TheNextRefreshWaitsTheWholeInterval`
+- [x] CA-PUB015-2: GIVEN varios campos leídos en un refresco THEN todos tienen el mismo `Step`. — `EveryFieldOfARefreshComesFromTheSameStep`
+- [x] CA-PUB015-3: GIVEN la partida en pausa THEN se mantiene la última publicación. — `InAPausedGameTheLastPublicationStays`
+- [x] CA-PUB015-4: un valor de refresco fuera de 1–4 lanza `ArgumentOutOfRangeException`; el límite y el valor llegan como dato tipado (confirmado por el usuario, 2026-12-05: tipo de excepción; la validación de `data/` es del panel). — `ARateOutsideItsRangeIsRejected`, `ARangeThatMakesNoSenseIsRejected`
+- [x] Determinismo: no toca la simulación. — solo `src/Presentation`
+- [x] Rendimiento: sin asignaciones por fotograma. — `AFrameWithoutARefreshAllocatesNothing`
 
 ## Notas de implementación
 - La publicación vigente se retiene: lo que dure más que su `Release` se copia.
@@ -47,8 +47,17 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/View/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RefreshThrottleTests"` → `Con error: 13, Superado: 0`: `System.NotImplementedException` en `RefreshThrottle` y, en los de rango, ninguna excepción.
+**Verde final** (lo rellena /dev-story): mismo filtro, 13/13 (test `00e09255`, feat `c4337e51`). Batería completa: ver historia 012.
+
+**Desviaciones y decisiones**:
+- No se crea `View/IRealTimeSource.cs`: se reutiliza `Time/IRealTimeSource.cs`, ya integrado (indicado en el encargo de la sesión).
+- El dato tipado es `RefreshSettings(Hz, MinHz, MaxHz)`; el intervalo se redondea hacia arriba.
+- Antes del primer refresco, `Shown` vale `default`. En pausa vuelve a leer cada intervalo la misma publicación.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: RefreshThrottle, RefreshThrottleTests
+1. Nada impide que el lector devuelva en `TShown` un objeto de la publicación, que no debe conservarse — Consecuencia: el panel leería un búfer reutilizado — Propuesta: deuda (disparador: historia del panel del colono).
 
 ## Dependencias
 - Depende de: production/stories/publicacion-a-la-vista/historia-011-ensamblado-presentation.md; production/stories/publicacion-a-la-vista/historia-001-contrato-de-publicacion.md

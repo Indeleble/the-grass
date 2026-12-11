@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Settlers.Lifecycle;
+using TheGrass.Simulation.Time;
 
 namespace TheGrass.Simulation.Publication;
 
@@ -29,6 +30,7 @@ public sealed class StepPublication
     private bool _released;
     private long _step;
     private long _firstStep;
+    private PublishedDate _date;
 
     internal StepPublication()
     {
@@ -39,6 +41,9 @@ public sealed class StepPublication
 
     /// <summary>Oldest step in it; lower than <see cref="Step"/> only when steps were merged.</summary>
     public long FirstStep => Readable(_firstStep);
+
+    /// <summary>World date and time at the end of <see cref="Step"/>.</summary>
+    public PublishedDate Date => Readable(_date);
 
     /// <summary>
     /// State rows of one type at <see cref="Step"/>, in the order they were written; empty if nobody wrote any.
@@ -66,22 +71,23 @@ public sealed class StepPublication
     /// <summary>Dirty chunks of every step in it, by layer and chunk index.</summary>
     public ChunkDeltaSet Chunks => Readable(_chunks);
 
-    internal void Open(long step)
+    internal void Open(long step, WorldDate date)
     {
         Clear(_events);
         _chunks.Clear();
-        Merge(step);
+        Merge(step, date);
         _firstStep = step;
     }
 
     /// <summary>Opens it again for a later step without losing what has not reached the view.</summary>
-    internal void Merge(long step)
+    internal void Merge(long step, WorldDate date)
     {
         Clear(_state);
         Clear(_shared);
         _colonists.Clear();
         _pathVertices.Clear();
         _step = step;
+        _date = new PublishedDate(date.Year, (int)date.Season, date.Day, date.SecondOfDay);
         _sealed = false;
     }
 

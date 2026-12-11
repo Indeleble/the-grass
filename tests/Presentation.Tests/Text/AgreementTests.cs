@@ -95,7 +95,7 @@ public class AgreementTests
 
         var text = catalogue.Format(Deaths, TextArguments.Of(("settlers", new SettlerGroupArgument(2))));
 
-        Assert.Equal("⟦alerts.deaths.body⟧", text);
+        Assert.Equal("[[alerts.deaths.body]]", text);
         Assert.Single(catalogue.Diagnostics, d => d.Kind == TextDiagnosticKind.CompositionFailed);
     }
 
@@ -265,7 +265,7 @@ public class AgreementTests
 
         var text = catalogue.Format(Death, TextArguments.Of(("settler", new ContentArgument("resources", "water"))));
 
-        Assert.Equal("⟦alerts.death.body⟧", text);
+        Assert.Equal("[[alerts.death.body]]", text);
         Assert.Single(catalogue.Diagnostics, d => d.Kind == TextDiagnosticKind.CompositionFailed);
     }
 
@@ -276,7 +276,7 @@ public class AgreementTests
 
         var text = catalogue.Format(Exhausted, TextArguments.Of(("resource", new SettlerArgument("Alex", SettlerSex.Male))));
 
-        Assert.Equal("⟦alerts.depleted.body⟧", text);
+        Assert.Equal("[[alerts.depleted.body]]", text);
     }
 
     [Fact]
@@ -286,7 +286,7 @@ public class AgreementTests
 
         var text = catalogue.Format(Exhausted, Resource("peat"));
 
-        Assert.Equal("⟦resources.peat.name⟧: sin existencias", text);
+        Assert.Equal("[[resources.peat.name]]: sin existencias", text);
         var diagnostic = Assert.Single(catalogue.Diagnostics);
         Assert.Equal(TextDiagnosticKind.MissingKey, diagnostic.Kind);
         Assert.Equal("resources.peat.name", diagnostic.Key);
@@ -297,7 +297,7 @@ public class AgreementTests
     {
         var catalogue = Spanish(("resources.peat.name", "{missing}"), (Stock.Value, "{resource}"));
 
-        Assert.Equal("⟦resources.peat.name⟧", catalogue.Format(Stock, Resource("peat")));
+        Assert.Equal("[[resources.peat.name]]", catalogue.Format(Stock, Resource("peat")));
         Assert.Single(catalogue.Diagnostics, d => d.Kind == TextDiagnosticKind.CompositionFailed);
     }
 

@@ -194,7 +194,7 @@ public class ModTextEndToEndTests
         var game = Load("peat");
         var peat = TextArguments.Of(("resource", new ContentArgument("resources", "peat")));
 
-        Assert.Equal("⟦resources.peat.name⟧ exhausted", game.Catalogue.Format(Exhausted, peat));
+        Assert.Equal("[[resources.peat.name]] exhausted", game.Catalogue.Format(Exhausted, peat));
         game.Catalogue.SelectLanguage("es");
         Assert.Equal("Turba agotada", game.Catalogue.Format(Exhausted, peat));
         var section = Section(game, "peat");

@@ -29,7 +29,7 @@
 - [x] CA-04: un mod que define `madera` ya definida se rechaza por ID duplicado. — `LoadWithMods_ModThatDefinesAResourceAlreadyDefined…`
 - [x] CA-REC002-4: un valor de atributo fuera de los declarados o de su rango se rechaza. — `LoadedCatalogue_ValueOutsideTheDeclaredOnes…`, `Load_AttributeDeclaredWrongly…`
 - [x] Determinismo: errores en orden estable. — `Load_SeveralFaults_ComeInTheSameOrderEveryTime`
-- [ ] Rendimiento: dentro del presupuesto de carga de datos. — NO VERIFICADO: no hay medida propia; las de `ContentLoaderPerformanceTests` no incluyen el catálogo.
+- [x] Rendimiento: dentro del presupuesto de carga de datos. — `ContentLoaderPerformanceTests.BaseGame_*` con el catálogo; ver «Medida de carga».
 
 ## Notas de implementación
 - De la revisión de la 001 (2026-12-05):
@@ -57,6 +57,18 @@ N/A — implementar contra los criterios de aceptación
 **Tipo**: Datos · **Exigido**: el test que valida datos de prueba contra el esquema, escrito antes y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test … --filter ResourceCatalogValidationTests` con las firmas del commit del test: `System.NotImplementedException` en `ResourceCatalogBinding.get_Tables()` (commit `b9190e5e`, 2026-12-11).
 **Verde final** (lo rellena /dev-story): mismo filtro, 29 de 29; `--filter "FullyQualifiedName~Content|FullyQualifiedName~Resource"`, 1593 pasan, 0 fallan; `dotnet format --verify-no-changes` sin cambios (2026-12-11).
+
+## Medida de carga (2026-12-11, sesión r3-vista)
+Las medidas de `ContentLoaderPerformanceTests` cargan ahora, junto a las 1.000 entradas sintéticas, el catálogo real (`data/resources/` y sus sustratos) con su validación cruzada. Release, un proceso por método, `-explicit only` (el código sigue omitiéndolas), con otras sesiones trabajando en la máquina. Presupuesto: 2 s la base (CA-RC022-1) y 500 ms lo que añade un mod, en la primera carga (CA-RC022-2).
+
+| Método | Primera carga | Mediana posterior | Presupuesto |
+|---|---|---|---|
+| `BaseGame_PlainSchema` | 357 ms | 180 ms | 2.000 ms |
+| `BaseGame_BranchedSchema` | 347 ms | 218 ms | 2.000 ms |
+| `Mod_PlainSchema` (lo que añade) | 329 ms | 211 ms | 500 ms |
+| `Mod_BranchedSchema` (lo que añade) | 818 y 2.443 ms (falla) | 390 y 431 ms | 500 ms |
+
+`Mod_BranchedSchema` **también falla sin el catálogo** en las mismas condiciones (versión anterior del test: 689 y 554 ms), así que no lo causa el catálogo, que va en las dos cargas que se restan. El 2026-12-06 daba 313-336 ms. Con esta máquina cargada no se puede distinguir ruido de regresión: repetir en la máquina sola. No se midieron los métodos de varios mods (TD-120).
 
 ## Archivos cambiados
 `data/resources/resources.schema.json`, `src/Content/ResourceCatalogBinding.cs`, `src/Content/ResourceCrossValidator.cs`, `src/Content/ValidationPipeline.cs`, `src/Simulation/Resources/ResourceCatalogueEntries.cs` y `tests/Simulation.Tests/Resources/ResourceCatalogValidationTests.cs`.

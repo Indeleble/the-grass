@@ -7,7 +7,7 @@ namespace TheGrass.Presentation.Text;
 
 /// <summary>
 /// The texts of every language, already validated. It never reads files and never throws when a text
-/// is missing: it answers <c>⟦key⟧</c> and records a diagnostic (ADR-0027 D3).
+/// is missing: it answers <c>[[key]]</c> and records a diagnostic (ADR-0027 D3).
 /// </summary>
 public sealed class TextCatalogue : ITextCatalogue
 {
@@ -224,7 +224,7 @@ public sealed class TextCatalogue : ITextCatalogue
         return culture;
     }
 
-    private static string Marked(string key) => $"⟦{key}⟧";
+    private static string Marked(string key) => $"[[{key}]]";
 
     private string MissingKey(string key)
     {

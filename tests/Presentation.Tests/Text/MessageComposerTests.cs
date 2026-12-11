@@ -122,7 +122,7 @@ public class MessageComposerTests
 
         var text = catalogue.Format(new TextKey("ui.settlers"), default);
 
-        Assert.Equal("⟦ui.settlers⟧", text);
+        Assert.Equal("[[ui.settlers]]", text);
         var diagnostic = Assert.Single(catalogue.Diagnostics);
         Assert.Equal(TextDiagnosticKind.CompositionFailed, diagnostic.Kind);
         Assert.False(diagnostic.BlocksStartup);
@@ -133,7 +133,7 @@ public class MessageComposerTests
     {
         var catalogue = PluralCatalogue();
 
-        Assert.Equal("⟦ui.settlers⟧", catalogue.Format(new TextKey("ui.settlers"), TextArguments.Of(("count", "many"))));
+        Assert.Equal("[[ui.settlers]]", catalogue.Format(new TextKey("ui.settlers"), TextArguments.Of(("count", "many"))));
         Assert.Single(catalogue.Diagnostics, d => d.Kind == TextDiagnosticKind.CompositionFailed);
     }
 
@@ -142,7 +142,7 @@ public class MessageComposerTests
     {
         var catalogue = PluralCatalogue();
 
-        Assert.Equal("⟦ui.nothing⟧", catalogue.Format(new TextKey("ui.nothing"), default));
+        Assert.Equal("[[ui.nothing]]", catalogue.Format(new TextKey("ui.nothing"), default));
         Assert.Single(catalogue.Diagnostics, d => d.Kind == TextDiagnosticKind.MissingKey);
     }
 
