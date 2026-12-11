@@ -8,7 +8,7 @@ namespace TheGrass.Simulation.Publication;
 public sealed class PublisherRegistry : IStepPublisher
 {
     private readonly List<IStatePublisher> _publishers = [];
-    private readonly PublicationPool _pool = new();
+    private readonly PublicationPool _pool;
     private readonly PublicationWriter _writer;
     private readonly LayerSnapshots _layers = new();
     private readonly SnapshotArrayPools _arrays;
@@ -20,6 +20,7 @@ public sealed class PublisherRegistry : IStepPublisher
 
     public PublisherRegistry(SnapshotArrayPools? pools = null, GameStateChannel? gameState = null)
     {
+        _pool = new PublicationPool(gameState ?? new GameStateChannel());
         _writer = new PublicationWriter(_pool);
         _arrays = pools ?? new SnapshotArrayPools();
     }
