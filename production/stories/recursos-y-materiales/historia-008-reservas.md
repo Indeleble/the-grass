@@ -1,7 +1,7 @@
 # Historia 008: Reservas y compromisos
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,12 +24,12 @@
 - Límite: índices a escala, ADR-0015.
 
 ## Criterios de aceptación
-- [ ] CA-15: todo o nada pide 8 de 7 y recibe 0; parcial recibe 7; la respuesta dice lo concedido.
-- [ ] CA-16: dos peticiones en el mismo paso se resuelven por el orden de la cola, igual en dos ejecuciones.
-- [ ] CA-17 y CA-17b: cancelar devuelve a libre o comprometido en el mismo sitio; el comprometido pasa a reservado sin pasar por libre.
-- [ ] CA-17f: liberar compromiso. CA-17g: no disponible deja reservable 0 sin tocar reservas.
-- [ ] Determinismo: orden total de comandos.
-- [ ] Rendimiento: sin impacto sin reservas.
+- [x] CA-15: todo o nada pide 8 de 7 y recibe 0; parcial recibe 7; la respuesta dice lo concedido. — `Reserve_MoreThanThereIs_GrantsByTheModeAndSaysHowMuch`
+- [x] CA-16: dos peticiones en el mismo paso se resuelven por el orden de la cola, igual en dos ejecuciones. — `Reserve_TwoInTheSameStep_AreServedInTheOrderOfTheQueue`
+- [x] CA-17 y CA-17b: cancelar devuelve a libre o comprometido en el mismo sitio; el comprometido pasa a reservado sin pasar por libre. — `Cancel_AReservation_…`, `Cancel_AReservationTakenFromACommitment_…`, `Reserve_OfItsOwnCommitment_NeverPassesThroughFree`, `Reserve_ForAGroup_TakesItsCommitmentFirst_…`
+- [x] CA-17f: liberar compromiso. CA-17g: no disponible deja reservable 0 sin tocar reservas. — `ReleaseCommitment_MakesItFree_AndTheStockDoesNotChange`, `SetStorageAvailability_Unavailable_…`
+- [x] Determinismo: orden total de comandos. — la teoría de CA-16 compara los bytes del estado de dos ejecuciones
+- [x] Rendimiento: sin impacto sin reservas. — sin reservas no hay ningún `Hold` ni proceso por paso
 
 ## Notas de implementación
 - Quién va primero y de qué almacenamiento se toma lo decide el consumidor.
@@ -42,7 +42,9 @@
 - src/Simulation/Resources/Reservations.cs
 - src/Simulation/Resources/ReservationCommands.cs
 - src/Simulation/Resources/ResourceState.cs
-- tests/Simulation.Tests/Recursos/ReservationTests.cs
+- src/Simulation/Resources/ResourceSites.cs
+- src/Simulation/Resources/Stock.cs
+- tests/Simulation.Tests/Resources/ReservationTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -50,7 +52,23 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Recursos/`, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Tests.Resources.ReservationTests"` con solo las firmas: 16 de 16 fallan con `System.NotImplementedException : The method or operation is not implemented.`
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): build sin warnings, `dotnet format --verify-no-changes` limpio, `dotnet test TheGrass.sln`: 627 (Presentation) + 5381 (Simulation) superados, 0 fallos. Soak aplazado (no existe SimCli).
+
+Commits: test `test(recursos-008)` → feat `c7d5b702`.
+
+**Decisiones propias**:
+- [PREGUNTA: aplicada la recomendada] Una reserva no tiene identidad propia: cada almacenamiento guarda lo reservado por variante y, de ello, lo que salió de cada compromiso. Se cancela por sitio, variante, grupo y cantidad. Se descartó identificarla por el ticket del comando porque el índice del emisor cambia al cambiar los mods cargados.
+- [PREGUNTA: aplicada la recomendada] Al cancelar con grupo vuelve primero a su compromiso y el resto a libre; no se comprueba que quien cancela sea quien reservó.
+- [PREGUNTA: aplicada la recomendada] Un grupo reserva primero su comprometido y después lo libre.
+- Reservar sin nada que conceder se aplica con resultado 0; se rechaza si el sitio no es un almacenamiento o no está disponible.
+- Solo sistemas y mods envían estos comandos (el jugador no mueve recursos a mano, regla 13). `resources.reserve`, `resources.cancel_reservation`, `resources.release_commitment`, `resources.set_storage_availability`.
+- Comprometer sigue siendo una escritura interna: el compromiso nace con las entradas, que son de la historia 006.
+
+## Revisión de código
+Fecha: 2026-12-11 · Autorrevisión (misma sesión) · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `Reservations.cs`, `ReservationCommands.cs`, `ResourceSites.cs`, `Stock.cs`, `ResourceState.cs`
+1. Los cuatro comandos de recursos no tienen `ICommandCodec` (como los de `settlers`) — Consecuencia: `CommandQueueState` lanza en el hash y el guardado de una partida que los registre — Propuesta: deuda (disparador: la raíz de composición que registre estos comandos, o la historia 006). `LotVariant` guarda enteros de carga: el codec tiene que escribir los ids de texto.
+2. Cancelar no comprueba quién reservó — Consecuencia: un consumidor con un error puede cancelar lo reservado por otro — Propuesta: deuda (disparador: historia 006, dueños por tipo de cambio).
+3. `ResourceSites.cs` tiene 324 líneas, sobre el umbral orientativo de 300 — Consecuencia: ninguna hoy — Propuesta: deuda (disparador: historia 009; sacar la clase `Site` a su archivo).
 
 ## Dependencias
 - Depende de: production/stories/recursos-y-materiales/historia-007-existencias-f3.md; épica comandos
