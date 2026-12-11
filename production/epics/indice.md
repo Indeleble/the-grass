@@ -20,8 +20,11 @@ Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 3 | 0 | Lista |
 | [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 11 | 0 | 0 | Lista |
 | [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 11 | 9 | 2 | Lista |
-| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | sin crear | 0 | 0 | 0 | Lista |
-| **Total** | | | **315** | **231** | **57 (5)** | **20** | |
+| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 21 | 0 | 21 | 0 | Lista |
+| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 29 | 0 | 29 | 0 | Lista |
+| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 22 | 0 | 22 | 0 | Lista |
+| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 24 | 0 | 23 | 1 | Lista |
+| **Total** | | | **411** | **231** | **152 (5)** | **21** | |
 
 Cifras contadas en las cabeceras de las historias el 2026-12-11, tras el cierre de la ronda 2. Las columnas no suman 315 porque quedan **7 implementadas sin cerrar**: comandos 1 (006, BLOCKED), recursos-y-materiales 2 (002 NOT ASSESSED y 006 BLOCKED) y textos-traducibles 4 (017 y 018 NOT ASSESSED; 019 y 020 BLOCKED). El motivo está al final de cada historia.
 
@@ -48,7 +51,10 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 14 | necesidades | 1–5, 8, 10 (recursos), 12 (ciclo de vida); hidrología, almacenamiento, clima, edificios, trabajo y transporte de colonos (Núcleo, sin épica) | historias que lean agua, almacenamiento, clima, vivienda, jornada o desplazamiento: con dobles hasta que existan esas épicas |
 | 15 | rejilla-del-terreno | 1, 3–5, 7, 8 | — |
 | 16 | generacion-del-mapa | 2, 15; hidrología y vegetación (sin épica) | agua asentada y vegetación inicial: con dobles |
-| 17 | render-del-terreno-y-camara | 6 (001 y 011), 15, 16 | Terrain3D: permiso antes de añadirlo |
+| 17 | render-del-terreno-y-camara | 6 (001 y 011), 15, 16 | Terrain3D concedido el 2026-12-11; carpetas nuevas con permiso |
+| 18 | hidrologia | 1–7, 15, 16 | `src/Simulation/Water/` y `data/water/hydrology/` con permiso; `src/WaterGpu` concedido |
+| 19 | caminos | 3–9, 15 | `src/Simulation/Roads/` con permiso; TD-204 antes de la 004 y TD-245 antes de la 005 |
+| 20 | terraformacion | 3–5, 8, 9, 15; caminos (014), hidrologia (017 y 018) | 024 bloqueada: vegetación sin historias |
 
 Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
