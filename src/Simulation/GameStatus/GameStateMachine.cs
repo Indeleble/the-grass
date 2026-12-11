@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
 
@@ -7,20 +8,57 @@ namespace TheGrass.Simulation.Session;
 /// <summary>The status of the game, which changes only through the transitions of the specification.</summary>
 public sealed class GameStateMachine : ISavableState
 {
-    public GameStatus Status => throw new NotImplementedException();
+    public GameStatus Status { get; private set; }
 
-    public string SystemId => throw new NotImplementedException();
+    public string SystemId => "game.status";
 
-    public int StateVersion => throw new NotImplementedException();
+    public int StateVersion => 1;
 
-    public bool TryChangeTo(GameStatus next) => throw new NotImplementedException();
+    /// <summary>Changes the status if the table has that transition; otherwise returns false and changes nothing.</summary>
+    public bool TryChangeTo(GameStatus next)
+    {
+        if (!IsTransition(Status, next))
+        {
+            return false;
+        }
 
-    public void WriteState(ICanonicalWriter writer) => throw new NotImplementedException();
+        Status = next;
+        return true;
+    }
 
-    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => throw new NotImplementedException();
+    public void WriteState(ICanonicalWriter writer) => Write(writer, Status);
 
-    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context) =>
-        throw new NotImplementedException();
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => new Snapshot(Status);
 
-    public void RebuildDerived(ILoadContext context) => throw new NotImplementedException();
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+    {
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+        var saved = (GameStatus)reader.ReadByte();
+        if (!Enum.IsDefined(saved))
+        {
+            throw new InvalidDataException($"System '{SystemId}' does not know status {(int)saved}.");
+        }
+
+        Status = saved;
+    }
+
+    // Nothing is derived from the status.
+    public void RebuildDerived(ILoadContext context)
+    {
+    }
+
+    private static bool IsTransition(GameStatus from, GameStatus to) => from switch
+    {
+        GameStatus.NoGame => to is GameStatus.Creating,
+        GameStatus.Creating => to is GameStatus.InProgress or GameStatus.NoGame,
+        GameStatus.InProgress => to is GameStatus.Finished or GameStatus.NoGame,
+        _ => to is GameStatus.Creating or GameStatus.NoGame,
+    };
+
+    private static void Write(ICanonicalWriter writer, GameStatus status) => writer.Write((byte)status);
+
+    private sealed class Snapshot(GameStatus status) : ISaveSnapshot
+    {
+        public void WriteState(ICanonicalWriter writer) => Write(writer, status);
+    }
 }
