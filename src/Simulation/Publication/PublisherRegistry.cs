@@ -10,11 +10,24 @@ public sealed class PublisherRegistry : IStepPublisher
     private readonly List<IStatePublisher> _publishers = [];
     private readonly PublicationPool _pool = new();
     private readonly PublicationWriter _writer;
+    private readonly LayerSnapshots _layers = new();
+    private readonly SnapshotArrayPools _arrays;
+    private readonly FullSnapshotRequest _full = new();
 
-    public PublisherRegistry()
+    // What the last step published and for which interest, to publish it again between steps.
+    private StepContext? _lastStep;
+    private ViewInterest _publishedInterest = ViewInterest.None;
+
+    public PublisherRegistry(SnapshotArrayPools? pools = null)
     {
         _writer = new PublicationWriter(_pool);
+        _arrays = pools ?? new SnapshotArrayPools();
     }
+
+    /// <summary>
+    /// The step a created or loaded game stands at before running any, so that it can be published between steps.
+    /// </summary>
+    public void StandAt(in StepContext lastStep) => _lastStep = lastStep;
 
     /// <summary>Where the main thread takes the publications from.</summary>
     public ISimulationView View => _pool;
@@ -45,7 +58,51 @@ public sealed class PublisherRegistry : IStepPublisher
         _publishers.Insert(position, publisher);
     }
 
+    /// <summary>Throws <see cref="InvalidOperationException"/> if the layer already has an owner.</summary>
+    public void Register(IDailyLayerSource source) => _layers.Register(source);
+
+    /// <summary>
+    /// Publishes the last step again, between two steps, if the view has changed its interest since: a paused game
+    /// runs no phase 7. It carries the state only, and no events or chunks, which that step already delivered. A
+    /// <see cref="FullSnapshot"/> the view asks for is built here and nowhere else. Returns false if there was nothing
+    /// to publish. It belongs to the simulation thread.
+    /// </summary>
+    public bool PublishBetweenSteps()
+    {
+        if (_lastStep is not { } last)
+        {
+            return false;
+        }
+
+        var interest = _pool.Interest;
+        if (_full.IsUnmet(interest))
+        {
+            _full.Meet(BuildFullSnapshot(in last));
+        }
+        else if (ReferenceEquals(interest, _publishedInterest) && !_pool.HoldsUnsent)
+        {
+            return false;
+        }
+
+        _writer.StateOnly = true;
+        Write(in last, interest);
+        _writer.StateOnly = false;
+        return true;
+    }
+
     public void Publish(in StepContext context)
+    {
+        if (context.ClosesDay)
+        {
+            _layers.Discard();
+        }
+
+        _lastStep = context;
+        Write(in context, _pool.Interest);
+    }
+
+    // The interest is read once per publication, so that the whole of it is built for the same one.
+    private void Write(in StepContext context, ViewInterest interest)
     {
         var publish = new PublishContext(context);
         _pool.Open(context.Step);
@@ -54,6 +111,34 @@ public sealed class PublisherRegistry : IStepPublisher
             publisher.Publish(in publish, _writer);
         }
 
+        _layers.Share(interest, context.Step, _writer);
+        if (_full.Pending is { } snapshot)
+        {
+            _writer.Share(snapshot);
+        }
+
+        _publishedInterest = interest;
         _pool.Submit();
+
+        // A buffer that stays loses what it shares when the next step is merged into it: share it again then.
+        if (!_pool.HoldsUnsent)
+        {
+            _full.Delivered();
+        }
+    }
+
+    private FullSnapshot BuildFullSnapshot(in StepContext context)
+    {
+        var snapshot = new FullSnapshot(context.Step, _arrays);
+        var publish = new PublishContext(context, WholeLayers: true);
+        _writer.WholeLayers = snapshot.Chunks;
+        foreach (var publisher in _publishers)
+        {
+            publisher.Publish(in publish, _writer);
+        }
+
+        _writer.WholeLayers = null;
+        snapshot.Chunks.SortHeaders();
+        return snapshot;
     }
 }

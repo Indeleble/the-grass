@@ -1,13 +1,13 @@
 # Historia 011: Ensamblado `Presentation`, sus tests y el test de arquitectura
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/publicacion-a-la-vista-011-ensamblado-presentation
+> **Rama**: sesion/r1-publicacion
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/capas-de-informacion/especificacion.md` (estado: aprobado), «Pendiente de arquitectura»
@@ -24,12 +24,12 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-PUB011-1: GIVEN la solución WHEN se ejecuta `dotnet test` THEN un tipo de `Presentation` se instancia y prueba sin cargar Godot.
-- [ ] CA-PUB011-2: el test de arquitectura falla si `Presentation` referencia Godot, `Content` o `Game`, o si `Simulation` o `ModApi` referencian `Presentation`.
-- [ ] CA-PUB011-3: `Game` enlaza `Presentation` y `dotnet build` pasa sin warnings.
-- [ ] CA-PUB011-4: GIVEN `Presentation` y `Game` THEN no referencian tipos de estado de trabajo de `Simulation` fuera de `TheGrass.Simulation.Publication` y de los comandos (comprobación del test).
-- [ ] Determinismo: no toca la simulación.
-- [ ] Rendimiento: sin impacto.
+- [x] CA-PUB011-1: GIVEN la solución WHEN se ejecuta `dotnet test` THEN un tipo de `Presentation` se instancia y prueba sin cargar Godot. — `PresentationType_IsBuiltAndUsedWithoutLoadingGodot`
+- [x] CA-PUB011-2: el test de arquitectura falla si `Presentation` referencia Godot, `Content` o `Game`, o si `Simulation` o `ModApi` referencian `Presentation`. — `Architecture/ForbiddenReferencesTests` (ya existía)
+- [x] CA-PUB011-3: `Game` enlaza `Presentation` y `dotnet build` pasa sin warnings. — `Game_LinksPresentation`, build `--no-incremental` con 0 advertencias
+- [x] CA-PUB011-4: GIVEN `Presentation` y `Game` THEN no referencian tipos de estado de trabajo de `Simulation` fuera de `TheGrass.Simulation.Publication` y de los comandos (comprobación del test). — `Presentation_ReadsNoWorkingStateOfTheSimulation`, `Game_NamesNoWorkingStateOfTheSimulation`
+- [x] Determinismo: no toca la simulación.
+- [x] Rendimiento: sin impacto.
 
 ## Notas de implementación
 - Mismo `TargetFramework` que `Simulation` (riesgo de ADR-0011: probarlo aquí).
@@ -51,8 +51,18 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test de arquitectura escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~ArchitectureTests|FullyQualifiedName~AssemblyLoadsTests"` → `Game_LinksPresentation`: `Assert.Contains() Failure`, no está `../Presentation/Presentation.csproj`. Los otros 34 pasan: los ensamblados y sus vetos ya existían.
+**Verde final** (lo rellena /dev-story): `dotnet build TheGrass.sln --no-incremental` → 0 advertencias; `dotnet test TheGrass.sln` → Presentation 628/628, Simulation 5379/5379; `dotnet format --verify-no-changes` OK.
+
+**Desviaciones y decisiones**:
+- Los proyectos `Presentation` y `Presentation.Tests` y sus vetos de referencia ya existían; faltaba el enlace desde `Game` y CA-PUB011-4.
+- Archivo de producto cambiado: `src/Game/TheGrass.Game.csproj`. El test de arquitectura nuevo va en `tests/Simulation.Tests/ArchitectureTests.cs` (la ruta de la historia), junto al de `Architecture/ForbiddenReferencesTests.cs`, que no estaba reclamado.
+- `[PREGUNTA: aplicada la recomendada]` Además de publicaciones y comandos, la vista puede nombrar los ids de entidad (`IEntityId`), que la publicación lleva (`ColonistFrame.Id`).
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: TheGrass.Game.csproj, ArchitectureTests, AssemblyLoadsTests
+1. `Game` se revisa leyendo sus fuentes (no se puede cargar sin el motor) — Consecuencia: un id nombrado en `Game` con su `using` daría un falso fallo, y un `global using` con alias podría escapar — Propuesta: deuda (disparador: primera clase de `Game` que lea una publicación).
+2. Dos tests de arquitectura en dos sitios (`ArchitectureTests.cs` y `Architecture/`) — Consecuencia: quien busque uno puede no ver el otro — Propuesta: deuda (disparador: siguiente cambio de los tests de arquitectura; moverlo en un commit de refactor).
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-005-test-arquitectura-numeros.md

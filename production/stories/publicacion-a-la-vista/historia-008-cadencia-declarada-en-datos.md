@@ -1,13 +1,13 @@
 # Historia 008: Cadencia de publicación declarada en `data/`
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/publicacion-a-la-vista-008-cadencia-declarada-en-datos
+> **Rama**: sesion/r1-publicacion
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/capas-de-informacion/panel-del-colono.md` (estado: aprobado), regla 18 y «Pendiente de arquitectura»
@@ -24,12 +24,12 @@
 - Límite: sin impacto.
 
 ## Criterios de aceptación
-- [ ] CA-PUB008-1: GIVEN los textos `diaria` y `paso` WHEN se parsean THEN dan las dos cadencias.
-- [ ] CA-PUB008-2: GIVEN `Diaria`, `PASO`, ` paso `, `semanal`, vacío o nulo THEN se rechazan con `FormatException` (nulo: `ArgumentNullException`) que nombra el texto (confirmado por el usuario, 2026-12-05: tipos y formatos admitidos).
-- [ ] CA-PUB008-3: `default(PublicationCadence)` no es una cadencia válida (valor «sin declarar») y usarlo para publicar lanza `InvalidOperationException` (confirmado por el usuario, 2026-12-05).
-- [ ] CA-PUB008-4: GIVEN un dato `diaria` y otro `paso` falsos THEN el diario va por referencia (forma B) y el de paso se copia (forma A) o por trozo (forma C).
-- [ ] Determinismo: sin impacto.
-- [ ] Rendimiento: la cadencia se resuelve al cargar, no por paso.
+- [x] CA-PUB008-1: GIVEN los textos `daily` y `per_step` (en inglés, ADR-0026) WHEN se parsean THEN dan las dos cadencias. — `TheTwoTextsOfTheDataGiveTheTwoCadences`
+- [x] CA-PUB008-2: GIVEN `Daily`, `PER_STEP`, ` per_step `, `weekly`, vacío o nulo THEN se rechazan con `FormatException` (nulo: `ArgumentNullException`) que nombra el texto (confirmado por el usuario, 2026-12-05: tipos y formatos admitidos). — `AnyOtherTextIsRejectedByName`, `NoTextAtAllIsRejected`
+- [x] CA-PUB008-3: `default(PublicationCadence)` no es una cadencia válida (valor «sin declarar») y usarlo para publicar lanza `InvalidOperationException` (confirmado por el usuario, 2026-12-05). — `AnUndeclaredCadencePublishesNothing`
+- [x] CA-PUB008-4: GIVEN un dato `diaria` y otro `paso` falsos THEN el diario va por referencia (forma B) y el de paso se copia (forma A) o por trozo (forma C). — `ADailyDatumGoesByReferenceAndOneOfEveryStepByCopy`
+- [x] Determinismo: sin impacto.
+- [x] Rendimiento: la cadencia se resuelve al cargar, no por paso. — el dueño guarda el `enum` ya parseado
 
 ## Notas de implementación
 - No se crean archivos de `data/` de ningún sistema: cada dueño declara sus cadencias en su épica. Aquí, el tipo y su uso con datos de prueba.
@@ -47,8 +47,17 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Publicacion/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~PublicationCadenceTests"` → `Con error: 12, Superado: 0, Total: 12`; `PublicationCadences.Parse` y `PublicationWriter.Publish` lanzan `NotImplementedException`.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → Presentation 627/627, Simulation 5369/5369. Build sin warnings; `dotnet format --verify-no-changes` OK. Soak aplazado (no existe SimCli).
+
+**Desviaciones y decisiones**:
+- `[PREGUNTA: aplicada la recomendada]` Los textos son `daily` y `per_step`, no `diaria` y `paso`: lo que va en `data/` es en inglés (ADR-0026, `CLAUDE.md`).
+- El dueño publica su dato con `PublicationWriter.Publish(cadence, ICadencedDatum<TSnapshot>)`.
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: PublicationCadence, PublicationWriter, PublicationCadenceTests
+1. Los textos `daily` y `per_step` no están en el glosario de identificadores — Consecuencia: otro dueño podría escribir otros en sus datos y fallar al cargar — Propuesta: arreglar ahora en la sesión principal (glosario).
+2. Quien publica un dato diario por esta vía no pasa por `LayerSnapshots`: su objeto se construye aunque nadie lo mire — Consecuencia: coste diario de más en capas grandes — Propuesta: deuda (disparador: primera capa diaria real; las capas usan `IDailyLayerSource`).
 
 ## Dependencias
 - Depende de: production/stories/publicacion-a-la-vista/historia-003-formas-referencia-y-trozo.md; production/stories/registro-de-contenido/historia-005-convenciones-de-esquema.md

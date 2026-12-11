@@ -1,0 +1,65 @@
+using System;
+using System.Buffers;
+
+namespace TheGrass.Simulation.Publication;
+
+/// <summary>Where the large arrays of the publication come from, and go back to.</summary>
+public class SnapshotArrayPools
+{
+    public virtual ArrayPool<T> ArraysOf<T>()
+        where T : unmanaged => ArrayPool<T>.Shared;
+}
+
+/// <summary>
+/// Every chunk of the replicated layers at one step, to start a replica from (ADR-0010 D4). It is too large for the
+/// publication buffers, so it is built apart, between two steps, when the view asks for it.
+/// </summary>
+public sealed class FullSnapshot : SharedSnapshot
+{
+    internal FullSnapshot(long originStep, SnapshotArrayPools pools)
+    {
+        OriginStep = originStep;
+        Chunks = new ChunkDeltaSet(pools);
+    }
+
+    /// <summary>The replica applies only the chunks with a later version.</summary>
+    public long OriginStep { get; }
+
+    /// <summary>Cannot be read once the view has released every publication that references the snapshot.</summary>
+    public ChunkDeltaSet Chunks { get; }
+
+    protected override void ReturnStorage() => Chunks.ReturnArrays();
+}
+
+/// <summary>
+/// Remembers what the view has asked for: one snapshot per request, kept until a publication that references it is on
+/// its way to the view.
+/// </summary>
+internal sealed class FullSnapshotRequest
+{
+    // True from the moment a request is met until the view stops asking.
+    private bool _met;
+
+    public FullSnapshot? Pending { get; private set; }
+
+    /// <summary>True if a snapshot has to be built for <paramref name="interest"/>.</summary>
+    public bool IsUnmet(ViewInterest interest)
+    {
+        _met &= interest.NeedsFullSnapshot;
+        return interest.NeedsFullSnapshot && !_met;
+    }
+
+    public void Meet(FullSnapshot snapshot)
+    {
+        // The view asked again before the previous one reached it: that one is of no use.
+        Pending?.Retire();
+        Pending = snapshot;
+        _met = true;
+    }
+
+    public void Delivered()
+    {
+        Pending?.Retire();
+        Pending = null;
+    }
+}

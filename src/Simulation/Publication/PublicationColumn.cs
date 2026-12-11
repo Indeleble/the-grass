@@ -19,6 +19,11 @@ internal sealed class PublicationColumn<T> : IPublicationColumn
 
     public ReadOnlySpan<T> Rows => new(_rows, 0, _count);
 
+    public int Count => _count;
+
+    /// <summary>The rows, to put them in publication order before the publication is sealed.</summary>
+    public Span<T> Writable => new(_rows, 0, _count);
+
     public void Add(in T row)
     {
         if (_count == _rows.Length)

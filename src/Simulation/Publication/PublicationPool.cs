@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 
 namespace TheGrass.Simulation.Publication;
 
@@ -35,7 +36,15 @@ internal sealed class PublicationPool : ISimulationView
         }
     }
 
+    // Written by the main thread and read by the simulation one: the reference is swapped whole (ADR-0010 D8).
+    private ViewInterest _interest = ViewInterest.None;
+
     public StepPublication Writing { get; private set; } = new();
+
+    public ViewInterest Interest => Volatile.Read(ref _interest);
+
+    /// <summary>True if the buffer being written holds something the view has not been given.</summary>
+    public bool HoldsUnsent => _merging;
 
     /// <summary>Opens the buffer being written for <paramref name="step"/>.</summary>
     public void Open(long step)
@@ -64,6 +73,8 @@ internal sealed class PublicationPool : ISimulationView
             }
         }
     }
+
+    public void SetInterest(ViewInterest interest) => Volatile.Write(ref _interest, interest);
 
     public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
     {

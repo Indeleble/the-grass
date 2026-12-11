@@ -4,7 +4,11 @@ namespace TheGrass.Simulation.Publication;
 
 /// <summary>What a publisher may read about the step being published.</summary>
 /// <param name="StepContext">Context of the step in phase 7, once nothing else runs.</param>
-public readonly record struct PublishContext(StepContext StepContext);
+/// <param name="WholeLayers">
+/// True while a <see cref="FullSnapshot"/> is built: every chunk of the layers is to be added, dirty or not, with the
+/// step of its last edit. Nothing but chunks is kept.
+/// </param>
+public readonly record struct PublishContext(StepContext StepContext, bool WholeLayers = false);
 
 /// <summary>
 /// Write side of the publication, one per owning system or mod (ADR-0010 D3). It writes only the state of its owner
