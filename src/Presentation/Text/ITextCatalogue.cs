@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace TheGrass.Presentation.Text;
@@ -6,6 +7,8 @@ namespace TheGrass.Presentation.Text;
 public interface ITextCatalogue
 {
     string Language { get; }
+
+    event Action? LanguageChanged;
 
     void SelectLanguage(string language);
 

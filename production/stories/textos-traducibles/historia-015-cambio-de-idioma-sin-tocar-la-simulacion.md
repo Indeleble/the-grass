@@ -1,7 +1,7 @@
 # Historia 015: Cambio de idioma sin tocar la simulación
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -51,7 +51,13 @@ N/A — implementar contra los criterios de aceptación. Fronteras: cambio con u
 ## Evidencias
 **Tipo**: Integración · **Exigido**:
 - Integración: test xUnit que ejecuta el recorrido (estado → hash → cambio de idioma → hash) y lo hace verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~LanguageChangeTests|FullyQualifiedName~NoTextInSimulationTests"`
+```
+System.NotImplementedException (LanguageChanged y RecomposableText.Recompose, 9 tests)
+RecomposableText_WithAnEmptyKey_Throws: no se lanza ArgumentException
+Con error! - Con error: 10, Superado: 3, Total: 13
+```
+Los 3 de `NoTextInSimulationTests` pasan desde el principio: son una guarda de arquitectura sobre algo que ya se cumple (el nombre de la librería ICU lo comprueba el tercero), no un test de comportamiento nuevo.
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias

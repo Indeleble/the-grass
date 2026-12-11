@@ -47,6 +47,12 @@ public sealed class TextCatalogue : ITextCatalogue
     /// <summary>What went wrong while resolving texts, once per language and key; read by the game and the mod manager.</summary>
     public IReadOnlyList<TextDiagnostic> Diagnostics => _diagnostics;
 
+    public event Action? LanguageChanged
+    {
+        add => throw new NotImplementedException();
+        remove => throw new NotImplementedException();
+    }
+
     public void SelectLanguage(string language)
     {
         EnsureKnown(language);

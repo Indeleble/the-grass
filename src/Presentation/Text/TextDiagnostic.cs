@@ -28,6 +28,7 @@ public enum TextDiagnosticKind
     MissingTranslation,
     MissingKey,
     CompositionFailed,
+    SubscriberFailed,
 }
 
 /// <summary>An error drops the entry (mod) or blocks the start (base game); a warning only informs.</summary>
