@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using TheGrass.Content;
 using TheGrass.Presentation.Text;
-using TheGrass.Simulation.Content;
 
 namespace TheGrass.Game.Text;
 
@@ -24,15 +23,20 @@ public static class PseudoLanguageSwitch
 
     public static int ReadMargin(string gameDataFolder)
     {
+        // Taken while the loader types it: reading its table would name a Simulation type, which 'Game' may not.
+        var margin = 0;
         var binding = ParameterBinding.Of(
             TextBinding.Name,
             TextFile,
             new SchemaMigrations(1),
-            (root, _) => new TextParameters((int)root.Value[GrowthMargin]!.GetValue<decimal>()));
+            (root, _) =>
+            {
+                margin = (int)root.Value[GrowthMargin]!.GetValue<decimal>();
+                return new TextParameters(margin);
+            });
         var folder = Path.Combine(gameDataFolder, "game", "text");
-        var content = new ContentLoader(folder, [], [], parameters: [binding]).Load();
-        var table = (IContentTable<TextParameters>)content.Tables[TextBinding.Name];
-        return table.Get(table.IdOf(TextBinding.Name)).GrowthMarginPct;
+        new ContentLoader(folder, [], [], parameters: [binding]).Load();
+        return margin;
     }
 
     /// <returns>A catalogue of its own, so that the pseudo-language never reaches the selector.</returns>
