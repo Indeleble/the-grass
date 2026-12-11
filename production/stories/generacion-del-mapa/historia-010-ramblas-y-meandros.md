@@ -59,7 +59,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Revisión de código
 Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, AbandonedMeanders, MapSkeleton, ChunkRelief, Polyline, StartPond
 1. `AbandonedMeanders.ApexClearM` (200 m) es un parámetro de diseño en el código — Consecuencia: no se puede ajustar desde `data/` ni por mods — Propuesta: deuda (disparador: al calibrar las formas del valle o al tocar `landforms` en `data/`).
-2. `ChunkRelief.Carve` recorre todas las ramblas y meandros en cada celda sin descartar por trozo — Consecuencia: parte del tiempo del relieve — Propuesta: medir en la 011.
+2. `ChunkRelief.Carve` recorre todas las ramblas y meandros en cada celda sin descartar por trozo — Consecuencia: ninguna medible (relieve en 0,2–1,6 s en Release, historia 011) — Propuesta: descartar.
 
 ## Dependencias
 - Depende de: historia 009
