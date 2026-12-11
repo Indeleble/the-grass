@@ -198,17 +198,22 @@ public sealed partial class TerrainGrid : ITerrainReader
     // The bit is derived from the channels left around the cell, whatever order they came and went in.
     private void RefreshChannelCell(CellIndex cell)
     {
+        if (SetChannelBit(cell))
+        {
+            ChangeRecorder.OccupancyChanged(cell);
+        }
+    }
+
+    /// <returns>False if the cell already had the bit as it should.</returns>
+    private bool SetChannelBit(CellIndex cell)
+    {
         var occupancy = Occupancy(cell);
         var refreshed = _channels.TakesUp(cell, _surface)
             ? occupancy | CellOccupancy.ChannelCell
             : occupancy & ~CellOccupancy.ChannelCell;
-        if (refreshed == occupancy)
-        {
-            return;
-        }
-
         _occupancy[cell.Value] = (byte)refreshed;
-        ChangeRecorder.OccupancyChanged(cell);
+
+        return refreshed != occupancy;
     }
 
     // The pile goes first, from the top; then what is left of the top layer; then the bottom layer.
