@@ -121,5 +121,5 @@ Historia: <ruta> — Implementada | INCOMPLETE — <qué falta> | BLOCKED — <m
 Siguiente paso: /revisar-codigo <archivos> <ruta> → [/soak-test si cambió la simulación] → /story-done <ruta>
 ```
 `/revisar-codigo` y `/story-done` los arranca el usuario: se escriben como línea, nunca se ofrecen como opción.
-**Si la misma sesión hace la revisión** (sesión sin ventana que encadena implementar, revisar y cerrar), escribe el bloque «Para la historia» de `/revisar-codigo` en la sección `## Revisión de código` de la historia, con su commit, antes de terminar. Si el informe final dice «sugerencias pendientes», esa sección tiene que existir con ellas.
+**Si la misma sesión hace la revisión** (sesión sin ventana que encadena implementar, revisar y cerrar), escribe el bloque «Para la historia» de `/revisar-codigo` en la sección `## Revisión de código` de la historia, con su commit, antes de terminar. Los defectos reales se arreglan antes, en esta sesión (fase 9 de `/revisar-codigo`). Si el informe final dice «sugerencias pendientes», esa sección tiene que existir con ellas.
 **Piloto:** si es la primera historia de la Base, pregunta al usuario cómo ha ido el ciclo y anota en la memoria del proyecto lo que haya que ajustar en las skills.

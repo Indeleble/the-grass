@@ -93,13 +93,20 @@ Con historia: ¿cada caso de `pruebas.md` y cada criterio tiene un camino de có
 ```
 Gana el primero que aplique: CHANGES REQUIRED (cualquier cambio obligatorio; toda ARCHITECTURAL VIOLATION y toda violación de la Fase 4 lo es) → NOT ASSESSED (alguna sección sin evaluar) → APPROVED WITH SUGGESTIONS → APPROVED.
 
+**Qué se hace con cada hallazgo:**
+- **Defecto real** (hoy, y con datos válidos, el código o un test contradice un criterio, la especificación, un ADR o una regla del proyecto, o da un resultado equivocado): es un **cambio obligatorio**. Se arregla en la misma sesión, con su test primero, y no va a deuda. Si arreglarlo se sale del alcance de la historia o pasa de 6 archivos, se consulta; si queda como deuda, se dice por qué.
+- **Sin consecuencia** (no le pasa nada a nadie aunque no se arregle): no se escribe, ni en el informe ni en la historia.
+- **Rendimiento sin medir:** propuesta «medir con SimCli»; no abre una entrada de deuda propia.
+- **El resto con consecuencia** (riesgo futuro, mantenimiento): sugerencia.
+
 **Bloque para la historia (obligatorio si hay cambios obligatorios o sugerencias).** Termina el informe con este bloque, listo para pegar tal cual en la sección `## Revisión de código` de la historia. La skill no escribe archivos: lo escribe quien la lanzó (el usuario, o la sesión que hizo `/dev-story` y la revisión) **antes de acabar su turno o su sesión**. Una sugerencia que no queda en la historia se pierde: ya pasó con registro-de-contenido 028 y 029.
 ```
 ## Revisión de código
 Fecha: AAAA-MM-DD · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: <lista corta>
-1. <sugerencia, una línea> — Consecuencia: <qué le pasa a quién si no se arregla; «ninguna» si no hay> — Propuesta: arreglar ahora / deuda (disparador: …) / descartar
+1. <hallazgo, una línea> — Consecuencia: <qué le pasa a quién si no se arregla> — Propuesta: arreglado en <commit> / deuda (disparador: …) / medir con SimCli
 2. …
 ```
+Un defecto ya arreglado se anota así y el veredicto se actualiza sin repetir la revisión entera.
 
 ## Fase 10: Siguiente paso
 Pregunta según el veredicto: aplicar cambios y repetir `/revisar-codigo`, pasar a `/story-done`, o parar. Si una violación contradice un ADR aprobado: se corrige el código; si el diseño ha cambiado de verdad, `/architecture-decision` para revisar ese ADR (nunca uno paralelo).

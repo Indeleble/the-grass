@@ -78,7 +78,7 @@ Pregunta: `Cerrar la historia (recomendado)` / `Cerrar y anotar los avisos como 
 ## Decisiones fuera del diseño
 - <decisión> (dónde está) · se queda, <fecha> | ninguna
 ```
-2. Si se eligió "anotar como deuda": una fila por aviso en `production/informes/deuda-tecnica.md`, con el formato de `/tech-debt`.
+2. Si se eligió "anotar como deuda": una fila por aviso con consecuencia en `production/informes/deuda-tecnica.md`, con el formato de `/tech-debt`. Lo marcado «medir con SimCli» va todo a **una sola entrada** abierta «Medir con SimCli»: se añade allí (archivo y qué medir) y solo se crea si no existe. Un defecto real no se anota: se arregla antes de cerrar, salvo que la revisión diga por qué queda como deuda.
 3. En la tabla de historias de la épica, el estado pasa a `Hecha`. Si todas sus historias están hechas, propón cerrar la épica.
 4. **Commit** del cierre en la rama: `docs(<epica>-NNN): cierra la historia`. Solo los archivos de este cierre, nunca `git add -A`.
 5. **Fusión:** pregunta "¿Fusiono `<rama>` en `<rama principal>`?" (`Sí, fusionar` / `Todavía no`). Con el sí: `git switch <principal>` y `git merge --no-ff <rama>`. Nunca `push`, y nunca se borra la rama sin preguntar.
