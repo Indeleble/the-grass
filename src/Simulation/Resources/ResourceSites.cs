@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Entities;
 
 namespace TheGrass.Simulation.Resources;
@@ -19,6 +21,7 @@ public readonly record struct SiteId(long Value) : IEntityId<SiteId>
     public static bool operator >=(SiteId left, SiteId right) => left.CompareTo(right) >= 0;
 }
 
+/// <summary>What holds an amount (rule 4). The values are saved, so they never change meaning.</summary>
 public enum SiteKind : byte
 {
     Storage = 1,
@@ -27,20 +30,144 @@ public enum SiteKind : byte
     Work = 4,
 }
 
+/// <summary>One site as it is copied out for the save and handed back by a load.</summary>
+internal sealed record SiteContents(SiteId Id, SiteKind Kind, ImmutableArray<Lot> Lots);
+
+/// <summary>
+/// The lots of every site. Sites are kept in ascending id and lots in the order of their variant, so nothing depends
+/// on the order things happened in. A site holds at most one lot of a variant; loads and works never join theirs with
+/// those of another because each is a site of its own (rule 4).
+/// </summary>
 public sealed class ResourceSites
 {
-    public IReadOnlyList<SiteId> Ids => throw new NotImplementedException();
+    private List<Site> _sites = [];
 
-    public bool Exists(SiteId site) => throw new NotImplementedException();
+    // 0 means "none" (ADR-0006, D1), and an id is never reused.
+    internal long NextId { get; private set; } = 1;
 
-    public SiteKind KindOf(SiteId site) => throw new NotImplementedException();
+    public IReadOnlyList<SiteId> Ids => [.. _sites.Select(site => site.Id)];
 
-    public IReadOnlyList<Lot> LotsOf(SiteId site) => throw new NotImplementedException();
+    public bool Exists(SiteId site) => IndexOf(site) >= 0;
 
-    internal SiteId Create(SiteKind kind) => throw new NotImplementedException();
+    public SiteKind KindOf(SiteId site) => Find(site).Kind;
 
-    internal void Deposit(SiteId site, Lot lot) => throw new NotImplementedException();
+    public IReadOnlyList<Lot> LotsOf(SiteId site) => Find(site).Lots.AsReadOnly();
 
-    internal bool TryWithdraw(SiteId site, LotVariant variant, long quantity, out Lot? withdrawn) =>
-        throw new NotImplementedException();
+    internal SiteId Create(SiteKind kind)
+    {
+        var id = new SiteId(NextId);
+        NextId = checked(NextId + 1);
+        _sites.Add(new Site(id, kind, []));
+        return id;
+    }
+
+    /// <summary>Throws <see cref="OverflowException"/>, changing nothing, if the lot of the site would not fit.</summary>
+    internal void Deposit(SiteId site, Lot lot)
+    {
+        var lots = Find(site).Lots;
+        var at = IndexOf(lots, lot.Variant);
+        if (at >= 0)
+        {
+            lots[at] = lots[at].Join(lot);
+        }
+        else
+        {
+            lots.Insert(~at, lot);
+        }
+    }
+
+    /// <summary>
+    /// False, changing nothing, if the site holds less than <paramref name="quantity"/>. A pile left empty ceases to
+    /// exist; any other site stays for its owner to decide.
+    /// </summary>
+    internal bool TryWithdraw(SiteId site, LotVariant variant, long quantity, out Lot? withdrawn)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        var holder = Find(site);
+        var at = IndexOf(holder.Lots, variant);
+        if (at < 0 || holder.Lots[at].Quantity < quantity)
+        {
+            withdrawn = null;
+            return false;
+        }
+
+        withdrawn = Take(holder.Lots, at, quantity);
+        if (holder.Kind == SiteKind.Pile && holder.Lots.Count == 0)
+        {
+            _sites.Remove(holder);
+        }
+
+        return true;
+    }
+
+    internal ImmutableArray<SiteContents> Copy() =>
+        [.. _sites.Select(site => new SiteContents(site.Id, site.Kind, [.. site.Lots]))];
+
+    /// <summary>Replaces everything with what a load has already checked.</summary>
+    internal void Replace(long nextId, IEnumerable<SiteContents> sites)
+    {
+        _sites = [.. sites.Select(site => new Site(site.Id, site.Kind, [.. site.Lots]))];
+        NextId = nextId;
+    }
+
+    private static Lot Take(List<Lot> lots, int at, long quantity)
+    {
+        var lot = lots[at];
+        if (lot.Quantity == quantity)
+        {
+            lots.RemoveAt(at);
+            return lot;
+        }
+
+        var (taken, left) = lot.Split(quantity);
+        lots[at] = left;
+        return taken;
+    }
+
+    // The index of the variant, or the complement of where it would go.
+    private static int IndexOf(List<Lot> lots, LotVariant variant)
+    {
+        var low = 0;
+        var high = lots.Count - 1;
+        while (low <= high)
+        {
+            var middle = low + ((high - low) / 2);
+            var order = lots[middle].Variant.CompareTo(variant);
+            if (order == 0)
+            {
+                return middle;
+            }
+
+            (low, high) = order < 0 ? (middle + 1, high) : (low, middle - 1);
+        }
+
+        return ~low;
+    }
+
+    private int IndexOf(SiteId site)
+    {
+        var low = 0;
+        var high = _sites.Count - 1;
+        while (low <= high)
+        {
+            var middle = low + ((high - low) / 2);
+            var order = _sites[middle].Id.CompareTo(site);
+            if (order == 0)
+            {
+                return middle;
+            }
+
+            (low, high) = order < 0 ? (middle + 1, high) : (low, middle - 1);
+        }
+
+        return ~low;
+    }
+
+    private Site Find(SiteId site)
+    {
+        var at = IndexOf(site);
+        return at >= 0 ? _sites[at] : throw new KeyNotFoundException($"There is no site {site.Value}.");
+    }
+
+    private sealed record Site(SiteId Id, SiteKind Kind, List<Lot> Lots);
 }
