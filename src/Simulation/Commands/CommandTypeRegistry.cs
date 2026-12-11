@@ -31,6 +31,7 @@ public sealed partial class CommandTypeRegistry
     // Only looked up, never iterated.
     private readonly Dictionary<Type, Entry> _byType = [];
     private readonly Dictionary<string, Entry> _byTextId = new(StringComparer.Ordinal);
+    private readonly List<CommandRegistration> _registrations = [];
     private readonly int? _stepMilliseconds;
     private bool _isClosed;
 
@@ -64,10 +65,11 @@ public sealed partial class CommandTypeRegistry
         var entry = new Entry(registration, check);
         _byType.Add(typeof(TCommand), entry);
         _byTextId.Add(declaration.TextId, entry);
+        _registrations.Add(registration);
     }
 
     /// <summary>Every registered type, in the order of registration.</summary>
-    public IReadOnlyList<CommandRegistration> Registrations => throw new NotImplementedException();
+    public IReadOnlyList<CommandRegistration> Registrations => _registrations.AsReadOnly();
 
     /// <summary>Ends the registration.</summary>
     public void Close() => _isClosed = true;
