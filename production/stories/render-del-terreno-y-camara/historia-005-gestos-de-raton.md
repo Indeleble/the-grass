@@ -1,7 +1,7 @@
 # Historia 005: Gestos (clic, arrastre, doble clic, mantener, pérdida de foco)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -46,7 +46,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Input/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~GestureRecognizerTests"` — fallan con `System.NotImplementedException` (firmas vacías) y `Constructor_AThresholdOrIntervalThatIsNotPositive_Throws` por aserción.
+**Lo que no cuadraba**: la historia pide además «teclas mantenidas» en CA-41b; se incluye su seguimiento mínimo (`KeyHeld`, `IsHeld`) en el reconocedor, porque la historia 008 (estado y teclado) aún no existe. Los tipos de entrada (`PointerButton`, `ScreenPoint`, `GestureSettings`, `GestureEvent`, `IGestureContext`) van en `PointerInput.cs`, el segundo archivo de la historia.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
