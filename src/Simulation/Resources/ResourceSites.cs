@@ -124,34 +124,21 @@ public sealed class ResourceSites
         return taken;
     }
 
-    // The index of the variant, or the complement of where it would go.
-    private static int IndexOf(List<Lot> lots, LotVariant variant)
+    private static int IndexOf(List<Lot> lots, LotVariant variant) =>
+        Search(lots, variant, static lot => lot.Variant);
+
+    private int IndexOf(SiteId site) => Search(_sites, site, static entry => entry.Id);
+
+    // The index of the key in a list sorted by it, or the complement of where it would go.
+    private static int Search<TItem, TKey>(List<TItem> items, TKey key, Func<TItem, TKey> keyOf)
+        where TKey : IComparable<TKey>
     {
         var low = 0;
-        var high = lots.Count - 1;
+        var high = items.Count - 1;
         while (low <= high)
         {
             var middle = low + ((high - low) / 2);
-            var order = lots[middle].Variant.CompareTo(variant);
-            if (order == 0)
-            {
-                return middle;
-            }
-
-            (low, high) = order < 0 ? (middle + 1, high) : (low, middle - 1);
-        }
-
-        return ~low;
-    }
-
-    private int IndexOf(SiteId site)
-    {
-        var low = 0;
-        var high = _sites.Count - 1;
-        while (low <= high)
-        {
-            var middle = low + ((high - low) / 2);
-            var order = _sites[middle].Id.CompareTo(site);
+            var order = keyOf(items[middle]).CompareTo(key);
             if (order == 0)
             {
                 return middle;
