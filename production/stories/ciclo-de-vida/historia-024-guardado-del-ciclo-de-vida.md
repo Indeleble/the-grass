@@ -1,13 +1,13 @@
 # Historia 024: Guardado del ciclo de vida
 
 > **Épica**: ciclo-de-vida (`production/epics/ciclo-de-vida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/ciclo-de-vida-024-guardado-del-ciclo-de-vida
+> **Rama**: sesion/r1-ciclo
 > **Versión del manifiesto**: 2026-12-06b
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (estado: aprobado), regla 1, requisito 19, caso 16
@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit, escrito antes que la implementación y en verde; /soak-test (sin SimCli: desviación anotada).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleSaveTests"`: con la firma vacía de `LifecycleSavableState`, 8 fallan y 0 pasan, todos por `System.NotImplementedException : The method or operation is not implemented.` (en los dos tests con `Assert.Throws<InvalidDataException>`, como «Actual: NotImplementedException»).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

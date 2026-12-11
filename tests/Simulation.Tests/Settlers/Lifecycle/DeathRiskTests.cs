@@ -120,6 +120,23 @@ public class DeathRiskTests
         Assert.Equal(expected, ToDouble(risk.YearlyRisk(Someone, Ratio.ParseDecimal(age))), Tolerance);
     }
 
+    internal static LifecycleDefinition DefinitionWith(Ratio femaleProbability) =>
+        Definition() with
+        {
+            FemaleProbability = femaleProbability,
+            Orientation = new OrientationWeights(new Ratio(1, 1), new Ratio(0, 1), new Ratio(0, 1)),
+        };
+
+    // Healthy settlers under a table with the same yearly risk at every age.
+    internal static DeathRisk RiskFor(string yearlyRisk) =>
+        new(
+            Definition() with
+            {
+                MortalityByAge =
+                    [new AgePoint(new Ratio(0, 1), Ratio.ParseDecimal(yearlyRisk)), new AgePoint(new Ratio(100, 1), Ratio.ParseDecimal(yearlyRisk))],
+            },
+            new FakeInputs(new Ratio(50, 1), new Ratio(0, 1), false));
+
     private static double ToDouble(Ratio value) => (double)value.Numerator / value.Denominator;
 
     private static DeathRisk Build(string health, string extra = "0", bool deprivation = false, string freeUntil = "0") =>
