@@ -1,11 +1,11 @@
 # Historia 010: Ramblas y meandros abandonados
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-010-ramblas-y-meandros
+> **Rama**: sesion/r2-generacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -24,9 +24,9 @@
 - Límite: parte de los 5 s.
 
 ## Criterios de aceptación
-- [ ] CA-04c y CA-07e: las ramblas bajan sin parar hasta el lecho, a su profundidad.
-- [ ] CA-12h: hay `ramblas_laterales` ramblas y ninguna se acerca al rellano.
-- [ ] CA-07c y CA-07d: número exacto de meandros, geometría y sin desagüe hacia el cauce.
+- [x] CA-04c y CA-07e: las ramblas bajan sin parar hasta el lecho, a su profundidad. (`LandformTests`: `Wadis_FallWithoutStoppingDownToTheBed`, `WadiCells_OnTheAxis_AreAtItsBed`, `Wadi_OnATerrace_IsItsDepthUnderTheSides`)
+- [x] CA-12h: hay `ramblas_laterales` ramblas y ninguna se acerca al rellano. (`Wadis_AreAsManyAsTheData`, `Wadis_KeepAwayFromTheStartFlat`)
+- [x] CA-07c y CA-07d: número exacto de meandros, geometría y sin desagüe hacia el cauce. (`Meanders_AreAsManyAsTheData_ClosedAndAwayFromTheChannel`, `Meander_IsAnArcOfItsRadiusAndWidth`)
 
 ## Notas de implementación
 - Tolerancia de posiciones y anchos: media diagonal y una celda (ADR-0009 D9).
@@ -47,7 +47,19 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~LandformTests"` — 11 de 11 fallan con `System.NotImplementedException: The method or operation is not implemented.` (`MapSkeleton.Wadis`/`Meanders`).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~MapGeneration"` — 407/407; `dotnet format --verify-no-changes` sin cambios. Batería completa: ver historia 011 (misma sesión). Soak aplazado (sin SimCli).
+
+## Decisiones propias
+1. Las ramblas son rectas, perpendiculares al valle, desde la cima de la ladera hasta el cauce, repartidas en el tramo libre del inicio, la charca y los meandros.
+2. `[PREGUNTA: aplicada la recomendada]` El lecho de la rambla siempre baja: donde el terreno es más llano que la caída mínima (junto a la desembocadura) queda más o menos honda que `wadi_depth_m`, sin pasar por debajo del cauce.
+3. `[PREGUNTA: aplicada la recomendada]` Si el borde del mapa corta una orilla antes de sus terrazas, la rambla pasa a la otra.
+4. `[PREGUNTA: aplicada la recomendada]` Un meandro por tramo del valle, a 200 m o más del vértice de la curva del inicio (constante `ApexClearM`, fuera de `data/`); en la orilla exterior junto a esa curva no hay llanura y va a la otra.
+5. La salida del valle se eleva lo justo para que charca y meandros no queden bajo cero (V18).
+
+## Revisión de código
+Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, AbandonedMeanders, MapSkeleton, ChunkRelief, Polyline, StartPond
+1. `AbandonedMeanders.ApexClearM` (200 m) es un parámetro de diseño en el código — Consecuencia: no se puede ajustar desde `data/` ni por mods — Propuesta: deuda (disparador: al calibrar las formas del valle o al tocar `landforms` en `data/`).
+2. `ChunkRelief.Carve` recorre todas las ramblas y meandros en cada celda sin descartar por trozo — Consecuencia: parte del tiempo del relieve — Propuesta: medir en la 011.
 
 ## Dependencias
 - Depende de: historia 009
