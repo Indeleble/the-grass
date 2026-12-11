@@ -183,15 +183,23 @@ public sealed class MapGenerationDataTests : IDisposable
         AssertRejected(values, key);
     }
 
-    // CA-21: a value on the limit of its range is inside it.
+    // CA-21: a value on the limit of its range is inside it. With the others as proposed it may still break a
+    // restriction between parameters (MapGenerationRulesTests), which is not a fault of its range.
     [Theory]
     [MemberData(nameof(AtTheLimits))]
-    public void Load_ParameterAtItsLimits_IsAccepted(string key, string written)
+    public void Load_ParameterAtItsLimits_IsInsideItsRange(string key, string written)
     {
         var values = Written();
         values[key] = written;
 
-        Assert.NotNull(DataOf(Load(values)));
+        var failure = Record.Exception(() => Load(values));
+
+        if (failure is not null)
+        {
+            Assert.All(
+                Assert.IsType<ContentLoadException>(failure).Errors,
+                error => Assert.StartsWith("V", error.Reason, StringComparison.Ordinal));
+        }
     }
 
     [Theory]
@@ -409,13 +417,27 @@ public sealed class MapGenerationDataTests : IDisposable
 
     private ContentSet Load(Dictionary<string, string> values)
     {
-        var loader = new ContentLoader(_folder.FullName, [], [], parameters: [MapGenerationBinding.Parameters]);
+        // The restrictions of F4 read the substrates and the road limits too.
+        var loader = new ContentLoader(
+            _folder.FullName, [SubstrateBinding.Table], [],
+            parameters: [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters]);
+        CopyFromBase(SubstrateBinding.DataPath);
+        CopyFromBase(RoadLimitsBinding.DataPath);
         var data = Path.Combine(_folder.FullName, MapGenerationBinding.DataPath);
         Directory.CreateDirectory(Path.GetDirectoryName(data)!);
         File.Copy(
             Path.Combine(DataFolderTests.Find(), SchemaPath), Path.Combine(_folder.FullName, SchemaPath), overwrite: true);
         File.WriteAllText(data, JsonOf(values));
         return loader.Load();
+    }
+
+    private void CopyFromBase(string dataPath)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(_folder.FullName, dataPath))!);
+        foreach (var file in new[] { dataPath, Path.ChangeExtension(dataPath, ".schema.json") })
+        {
+            File.Copy(Path.Combine(DataFolderTests.Find(), file), Path.Combine(_folder.FullName, file), overwrite: true);
+        }
     }
 
     private static string JsonOf(Dictionary<string, string> values)

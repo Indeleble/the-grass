@@ -29,6 +29,8 @@ public sealed record Substrate : IContentRecord
 
     public required Ratio FieldCapacityPct { get; init; }
 
+    public double MaxBatterAngleDeg { get; init; }
+
     public bool IsRock => Type == SubstrateType.Rock;
 
     public void WriteCanonical(ContentHashWriter writer)
