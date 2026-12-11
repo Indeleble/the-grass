@@ -39,6 +39,9 @@ public sealed class ViewMirror
         Apply(publication.Chunks, _originStep);
     }
 
+    /// <summary>Raised for every chunk that <see cref="Apply(StepPublication)"/> copies into the replica.</summary>
+    public event Action<LayerId, int>? ChunkApplied;
+
     /// <returns>Step of the last edit of the chunk; zero without data.</returns>
     public long ChunkVersion(LayerId layer, int chunkIndex) =>
         _layers.TryGetValue(layer, out var found)
@@ -57,6 +60,7 @@ public sealed class ViewMirror
             if (header.Version > afterStep)
             {
                 layer.Apply(chunks, in header);
+                ChunkApplied?.Invoke(header.Layer, header.ChunkIndex);
             }
         }
     }

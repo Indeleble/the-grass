@@ -5,4 +5,20 @@
 
   // Side of the square chunk, in cells, shared by the water and every layer of the terrain.
   "chunk_side_cells": 16,
+
+  // R: steps between the solver and what the view shows (ADR-0001 D5).
+  "read_delay_steps": 8,
+
+  // Alpha, the factor on it for the surface flow, and theta of the diffusion (ADR-0001 D8).
+  "cfl_alpha": 0.85,
+  "cfl_surface_factor": 0.8,
+  "diffusion_theta": 0.9,
+
+  // Taken from the 'fused' prototype, which activates every 8 substeps and rounds the substeps of a step up to even.
+  "activation_period_substeps": 8,
+  "min_substeps": 2,
+
+  // GPU time per frame for the water, normally and in a storm (ADR-0001 D14).
+  "gpu_budget_ms_per_frame": 4,
+  "storm_gpu_budget_ms_per_frame": 10,
 }

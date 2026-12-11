@@ -1,7 +1,7 @@
 # Historia 002: Altura del terreno en la vista (`TerrainHeightSampler`)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -44,8 +44,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/View/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainHeightSamplerTests"` — los tests de consulta fallan con `System.NotImplementedException` (firma vacía de `HeightAt`) y `Constructor_AReplicaOfAnotherSize_Throws` por aserción (no lanza).
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainHeightSamplerTests"` — 11 pasan, 0 fallan · build sin warnings · format OK. Batería completa al final de la sesión. Soak N/A (solo Presentation).
+**Commits**: test `dfdd9ba0` → feat `0e44d7cf`.
+**Criterios**: [x] CA-REN002-1 — `HeightAt_TheCentreOfACell_IsExactlyItsHeightInMetres` · [x] CA-REN002-2 — `HeightAt_BetweenFourCentres_IsTheirBilinearMix`, `HeightAt_AcrossTheEdgeOfAChunk_MixesTheCellsOfBothChunks` · [x] CA-REN002-3 — `HeightAt_TheEdgeStripAndBeyond_…`, `HeightAt_BeyondTheFarCorner_…` · [x] CA-REN002-4 — `HeightAt_AfterAPublicationThatChangesAChunk_IsTheNewHeight` · además cero asignaciones por consulta.
+**Decisiones propias**: constructor `(MirrorLayer<int>, TerrainHeightLayout)` con las celdas del mapa, las de un lado de trozo y el lado de celda en metros; lanza `ArgumentException` si el mapa no son trozos enteros o la réplica no tiene los del mapa. La conversión 0,1 mm → m (10 000) es constante universal comentada. **Corrección tras la batería completa** (commit `fix`): la primera versión usaba `GridShape` de `Simulation`, y `ArchitectureTests.Presentation_ReadsNoWorkingStateOfTheSimulation` lo prohíbe (la capa no lee el estado de trabajo de la simulación); ahora recibe datos planos.
+
+## Revisión de código
+Autorrevisión según `/revisar-codigo` (misma sesión): sin Godot, lee solo la réplica, sin asignaciones por consulta (test), sin números de diseño, test antes que implementación. **Sin cambios obligatorios ni sugerencias.**
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-001-publicador-del-terreno.md y production/stories/publicacion-a-la-vista/historia-012-replica-de-la-vista.md

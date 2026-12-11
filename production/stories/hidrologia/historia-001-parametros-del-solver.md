@@ -1,7 +1,7 @@
 # Historia 001: Parámetros del solver en datos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -48,8 +48,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterCoreDataTests"` — fallan los tests de rango, de datos base y de rechazo por nombre con `[read_delay_steps] key not allowed (All values fail against the false schema)`: el esquema aún no admite los parámetros nuevos (`WaterCoreParameters` solo tiene firma; el binding rellena `default`).
+**Lo que no cuadraba con el código existente**: la historia lista cuatro archivos «nuevos», pero `data/water/core/*` y `WaterCoreBinding.cs` ya existían con `chunk_side_cells` (rejilla-del-terreno 002); esta historia los amplía.
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "WaterCoreDataTests|DataFolderTests|WorldTimeDataTests"` — 121 pasan, 0 fallan · build sin warnings · format OK. Batería completa al final de la sesión. Soak aplazado (no hay línea base).
+**Commits**: test `ab5935d1` → feat `e5b95087`.
+**Criterios**: [x] carga y validación de los nueve parámetros — `BaseData_Parameters_AreThoseOfTheWaterCoreDocument`, `Load_WithoutAParameter_IsRejectedByName`, `Load_AParameterOfAnotherType_IsRejectedByName` · [x] fuera de rango rechazado por nombre y límite exacto aceptado — `Load_ParameterOutOfItsRange_IsRejectedByName`, `Load_ParameterAtTheEdgeOfItsRange_IsAccepted` · [x] entran en el hash — `ContentHash_AnySolverParameterChanged_Differs` (vectores dorados: la batería final dirá si alguno cambia) · [x] rendimiento: sin impacto (solo carga).
+**Decisiones propias** `[PREGUNTA: aplicada la recomendada]`: `activation_period_substeps` = 8 y `min_substeps` = 2 (el prototipo `fused` activa cada 8 y redondea los subpasos a par, así que el mínimo efectivo es 2). Rangos de esquema, no dados por los documentos: `read_delay_steps` 1–64, `cfl_alpha` y `cfl_surface_factor` 0,1–1, `diffusion_theta` 0,5–1, `activation_period_substeps` 1–64, `min_substeps` 1–16, `gpu_budget_ms_per_frame` 0,5–16, `storm_gpu_budget_ms_per_frame` 1–33. Los reales se leen exactos como `Ratio`. `x-class: natural` en todos. No se comprueba que el presupuesto de tormenta sea ≥ el normal (el esquema no lo puede expresar).
+**Corrección tras la batería completa**: `SpanishRemnantsTests.Data_FilesAndKeys_AreInEnglish` rechazó las letras griegas (α, θ) de las descripciones del esquema y del comentario de datos; se escriben «alpha» y «theta».
+**Nombres nuevos para el glosario**: `read_delay_steps`, `cfl_alpha`, `cfl_surface_factor`, `diffusion_theta`, `activation_period_substeps`, `min_substeps`, `gpu_budget_ms_per_frame`, `storm_gpu_budget_ms_per_frame`.
+
+## Revisión de código
+Autorrevisión según `/revisar-codigo` (misma sesión): sin valores en el código (todo en `data/`), reales exactos sin `float`, esquema con `x-class`, test antes que implementación, `WriteCanonical` escribe todos los campos en orden fijo. **Sin cambios obligatorios.**
+Sugerencia: validar entre sí presupuesto normal ≤ de tormenta y los subpasos de activación frente al mínimo con un `ICrossValidator`. Disparador: historia 003 (planificador de subpasos) o primer dato de mod que cambie estos valores.
 
 ## Dependencias
 - Depende de: Ninguna

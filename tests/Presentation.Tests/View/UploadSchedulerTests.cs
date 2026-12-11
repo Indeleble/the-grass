@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Presentation.View;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.View;
+
+// Which dirty chunks reach the render in a frame (ADR-0017 D3).
+public class UploadSchedulerTests
+{
+    private const int ChunksPerSide = 24;
+    private const int RegionSide = 8;
+    private const int RegionsPerSide = ChunksPerSide / RegionSide;
+    private const float ChunkSide = 32f;
+
+    private static readonly UploadLayout Layout = new(ChunksPerSide, ChunksPerSide, RegionSide, ChunkSide);
+    private static readonly UploadLimits Limits = new(2, 32);
+
+    // The pivot is the centre of chunk (0, 0).
+    private static readonly WorldPoint Pivot = new(16, 16);
+    private static readonly WorldPoint Nowhere = new(-1000, -1000);
+    private static readonly WorldPoint Everywhere = new(100_000, 100_000);
+
+    private readonly UploadScheduler _scheduler = new(Limits, Layout);
+
+    [Fact]
+    public void NextBatch_DirtyChunksInFiveRegions_TakesTwoRegionsAtMost()
+    {
+        foreach (var region in new[] { 0, 1, 2, 4, 8 })
+        {
+            MarkInRegion(region, 3);
+        }
+
+        var batch = _scheduler.NextBatch(Focus()).ToArray();
+
+        Assert.Equal(2, batch.Select(RegionOf).Distinct().Count());
+        Assert.Equal(6, batch.Length);
+    }
+
+    [Fact]
+    public void NextBatch_MoreDirtyChunksThanTheCap_TakesTheCap()
+    {
+        MarkInRegion(0, RegionSide * RegionSide);
+
+        Assert.Equal(Limits.UploadsPerFrameMax, _scheduler.NextBatch(Focus()).Length);
+    }
+
+    [Fact]
+    public void NextBatch_RegionsInView_GoBeforeTheNearerOnesOutOfView()
+    {
+        _scheduler.MarkDirty(IndexOf(1, 0));
+        _scheduler.MarkDirty(IndexOf(0, 1));
+        _scheduler.MarkDirty(IndexOf(20, 20));
+
+        var batch = _scheduler.NextBatch(Focus(min: new(600, 600), max: new(700, 700)));
+
+        // The two near chunks tie in distance; the lower index goes first.
+        Assert.Equal([IndexOf(20, 20), IndexOf(1, 0), IndexOf(0, 1)], batch.ToArray());
+    }
+
+    [Fact]
+    public void NextBatch_RegionsInView_GoNearestToThePivotFirst()
+    {
+        _scheduler.MarkDirty(IndexOf(20, 0));
+        _scheduler.MarkDirty(IndexOf(9, 0));
+        _scheduler.MarkDirty(IndexOf(23, 23));
+
+        var batch = _scheduler.NextBatch(Focus(min: Nowhere, max: Everywhere));
+
+        Assert.Equal([IndexOf(9, 0), IndexOf(20, 0)], batch.ToArray());
+    }
+
+    [Fact]
+    public void NextBatch_WithinARegion_ChunksInViewGoFirstThenTheNearest()
+    {
+        _scheduler.MarkDirty(IndexOf(3, 0));
+        _scheduler.MarkDirty(IndexOf(2, 2));
+        _scheduler.MarkDirty(IndexOf(1, 0));
+
+        var inView = _scheduler.NextBatch(Focus(min: new(100, 0), max: new(130, 32))).ToArray();
+        Assert.Equal([IndexOf(3, 0), IndexOf(1, 0), IndexOf(2, 2)], inView);
+    }
+
+    [Fact]
+    public void NextBatch_NothingInView_GoesByDistanceToThePivot()
+    {
+        _scheduler.MarkDirty(IndexOf(3, 0));
+        _scheduler.MarkDirty(IndexOf(2, 2));
+        _scheduler.MarkDirty(IndexOf(1, 0));
+
+        var batch = _scheduler.NextBatch(Focus());
+
+        Assert.Equal([IndexOf(1, 0), IndexOf(2, 2), IndexOf(3, 0)], batch.ToArray());
+    }
+
+    [Fact]
+    public void NextBatch_AcrossFramesWithNoNewChanges_SendsEveryDirtyChunkExactlyOnce()
+    {
+        var dirty = Enumerable.Range(0, ChunksPerSide * ChunksPerSide).Where(chunk => chunk % 3 != 0).ToArray();
+        foreach (var chunk in dirty)
+        {
+            _scheduler.MarkDirty(chunk);
+        }
+
+        var sent = new List<int>();
+        for (var frame = 0; frame < dirty.Length; frame++)
+        {
+            sent.AddRange(_scheduler.NextBatch(Focus()).ToArray());
+        }
+
+        Assert.Equal(dirty.OrderBy(chunk => chunk), sent.OrderBy(chunk => chunk));
+        Assert.Empty(_scheduler.NextBatch(Focus()).ToArray());
+    }
+
+    [Fact]
+    public void NextBatch_AChunkDirtiedTwiceBeforeItLeaves_LeavesOnce()
+    {
+        _scheduler.MarkDirty(5);
+        _scheduler.MarkDirty(5);
+
+        Assert.Equal([5], _scheduler.NextBatch(Focus()).ToArray());
+        Assert.Empty(_scheduler.NextBatch(Focus()).ToArray());
+    }
+
+    [Fact]
+    public void NextBatch_AChunkDirtiedAgainAfterItLeft_LeavesAgain()
+    {
+        _scheduler.MarkDirty(5);
+        _scheduler.NextBatch(Focus());
+        _scheduler.MarkDirty(5);
+
+        Assert.Equal([5], _scheduler.NextBatch(Focus()).ToArray());
+    }
+
+    [Fact]
+    public void NextBatch_WithNothingDirty_IsEmpty()
+    {
+        Assert.Empty(_scheduler.NextBatch(Focus()).ToArray());
+    }
+
+    [Fact]
+    public void NextBatch_SameCallsOnTwoSchedulers_GiveTheSameBatches()
+    {
+        var other = new UploadScheduler(Limits, Layout);
+        foreach (var chunk in new[] { 300, 12, 77, 400, 5, 130 })
+        {
+            _scheduler.MarkDirty(chunk);
+            other.MarkDirty(chunk);
+        }
+
+        for (var frame = 0; frame < 3; frame++)
+        {
+            Assert.Equal(other.NextBatch(Focus()).ToArray(), _scheduler.NextBatch(Focus()).ToArray());
+        }
+    }
+
+    [Fact]
+    public void NextBatch_OnItsWarmPath_AllocatesNothing()
+    {
+        for (var frame = 0; frame < 3; frame++)
+        {
+            MarkInRegion(0, 20);
+            _ = _scheduler.NextBatch(Focus()).Length;
+        }
+
+        MarkInRegion(0, 20);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _ = _scheduler.NextBatch(Focus()).Length;
+
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+    }
+
+    [Theory]
+    [InlineData(0, 32)]
+    [InlineData(-1, 32)]
+    [InlineData(2, 0)]
+    [InlineData(2, -5)]
+    public void Constructor_ALimitOfZeroOrLess_Throws(int regions, int uploads)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new UploadScheduler(new(regions, uploads), Layout));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(ChunksPerSide * ChunksPerSide)]
+    public void MarkDirty_AChunkBeyondTheMap_Throws(int chunk)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => _scheduler.MarkDirty(chunk));
+    }
+
+    [Fact]
+    public void Constructor_RegionsThatDoNotDivideTheMap_Throws()
+    {
+        Assert.Throws<ArgumentException>(() => new UploadScheduler(Limits, Layout with { RegionSideChunks = 5 }));
+    }
+
+    private static UploadFocus Focus(WorldPoint? min = null, WorldPoint? max = null) =>
+        new(Pivot, min ?? Nowhere, max ?? Nowhere);
+
+    private static int IndexOf(int x, int z) => (z * ChunksPerSide) + x;
+
+    private static int RegionOf(int chunk) =>
+        (chunk / ChunksPerSide / RegionSide * RegionsPerSide) + (chunk % ChunksPerSide / RegionSide);
+
+    // The first chunks of a region, in index order.
+    private void MarkInRegion(int region, int count)
+    {
+        var firstX = region % RegionsPerSide * RegionSide;
+        var firstZ = region / RegionsPerSide * RegionSide;
+        for (var n = 0; n < count; n++)
+        {
+            _scheduler.MarkDirty(IndexOf(firstX + (n % RegionSide), firstZ + (n / RegionSide)));
+        }
+    }
+}

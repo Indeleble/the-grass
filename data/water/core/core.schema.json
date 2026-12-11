@@ -3,7 +3,17 @@
   "x-owner": "water",
   "type": "object",
   "additionalProperties": false,
-  "required": ["chunk_side_cells"],
+  "required": [
+    "chunk_side_cells",
+    "read_delay_steps",
+    "cfl_alpha",
+    "cfl_surface_factor",
+    "diffusion_theta",
+    "activation_period_substeps",
+    "min_substeps",
+    "gpu_budget_ms_per_frame",
+    "storm_gpu_budget_ms_per_frame"
+  ],
   "properties": {
     "$schema": { "type": "string" },
     "schema_version": { "const": 1 },
@@ -11,6 +21,62 @@
       "description": "Side of the square chunk, in cells. Only 16 is supported: the water solver and the saved games are built on it.",
       "type": "integer",
       "const": 16,
+      "x-class": "natural"
+    },
+    "read_delay_steps": {
+      "description": "R: steps the view lags behind the solver, which the read-back of the GPU needs (ADR-0001 D5).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "x-class": "natural"
+    },
+    "cfl_alpha": {
+      "description": "alpha: Courant number of the substep planner (ADR-0001 D8).",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1,
+      "x-class": "natural"
+    },
+    "cfl_surface_factor": {
+      "description": "Factor on alpha for the surface flow only, never for channels or conduits (ADR-0001 D8).",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1,
+      "x-class": "natural"
+    },
+    "diffusion_theta": {
+      "description": "theta: weight of the de Almeida diffusion on every wet face of the surface flow (ADR-0001 D8).",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 1,
+      "x-class": "natural"
+    },
+    "activation_period_substeps": {
+      "description": "Substeps between two passes that decide which chunks are active.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "x-class": "natural"
+    },
+    "min_substeps": {
+      "description": "Fewest substeps the planner gives a step.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "x-class": "natural"
+    },
+    "gpu_budget_ms_per_frame": {
+      "description": "Milliseconds of GPU per frame that the water may use (ADR-0001 D14).",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 16,
+      "x-class": "natural"
+    },
+    "storm_gpu_budget_ms_per_frame": {
+      "description": "The same budget while a storm is on (ADR-0001 D14).",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 33,
       "x-class": "natural"
     }
   }

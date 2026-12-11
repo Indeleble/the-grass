@@ -1,7 +1,7 @@
 # Historia 016: Tope de subidas de trozos al render por fotograma
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Bloqueada — la historia 012 (réplica de la vista) no está hecha
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -48,8 +48,16 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/View/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "UploadSchedulerTests|ViewMirrorChunkEventTests"` — fallan con `System.NotImplementedException` (`MarkDirty`, `NextBatch`), con «Assert.Throws() Failure: No exception was thrown» (límites ≤ 0) y el evento `ViewMirror.ChunkApplied` no se dispara.
+**Lo que no cuadraba**: la historia figuraba `Bloqueada` por la 012 (réplica de la vista), que ya está en el código (`ViewMirror`, con sus tests en verde): cuenta como cumplida. `UploadScheduler` no puede saber qué trozos cambian sin un aviso de la réplica: se añade `ViewMirror.ChunkApplied` (el archivo ya figuraba en la historia).
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "UploadSchedulerTests|ViewMirror"` — 37 pasan, 0 fallan · build sin warnings · format OK. Batería completa al final de la sesión. Soak N/A (solo Presentation).
+**Commits**: test `65e27a63` → feat `54542d1b`.
+**Criterios**: [x] CA-PUB016-1 — `NextBatch_DirtyChunksInFiveRegions_TakesTwoRegionsAtMost`, `NextBatch_MoreDirtyChunksThanTheCap_TakesTheCap` · [x] CA-PUB016-2 — `NextBatch_RegionsInView_…` (dos), `NextBatch_WithinARegion_…`, `NextBatch_NothingInView_…` · [x] CA-PUB016-3 — `NextBatch_AcrossFramesWithNoNewChanges_…`, `…DirtiedTwiceBeforeItLeaves_LeavesOnce`, `…DirtiedAgainAfterItLeft_LeavesAgain` (la versión más nueva la lee quien sube, de `ViewMirror.ChunkVersion`) · [x] CA-PUB016-4 — `Constructor_ALimitOfZeroOrLess_Throws`, `NextBatch_WithNothingDirty_IsEmpty` · [x] Determinismo — `NextBatch_SameCallsOnTwoSchedulers_…` · además cero asignaciones y `ViewMirror.ChunkApplied`.
+**Decisiones propias** `[PREGUNTA: aplicada la recomendada]`: (1) campo de visión = caja de suelo (`VisibleMin`/`VisibleMax`, metros) y un trozo está a la vista si su cuadrado la solapa; la distancia de una región es la de su centro al pivote y la de un trozo, la de su centro. (2) Los límites (2 y 32) llegan por constructor (`UploadLimits`); **no se creó el archivo de `data/`**: ni existe la carpeta de datos de presentación ni está reclamada. Hay que crearlo en la épica de render (donde el usuario decide la carpeta) y pasar sus valores al construir. (3) El planificador solo guarda qué trozos están sucios (por índice, sin capa); quien lo conecta suscribe `ViewMirror.ChunkApplied` y llama a `MarkDirty`. (4) Se añade el evento `ViewMirror.ChunkApplied` (el archivo ya figuraba en la historia).
+
+## Revisión de código
+Autorrevisión según `/revisar-codigo` (misma sesión): sin Godot, sin retener spans ni publicaciones, sin asignaciones por fotograma (test), determinista (desempates por índice), test antes que implementación. **Sin cambios obligatorios.**
+Sugerencia: `TryRankOf` y `CollectDirtyChunks` recorren los trozos de la región dos veces por selección; sobra con 9 regiones, pero con el mapa real habría que medirlo. Disparador: adaptador del terreno (render 016) y su medida de ≤ 2 ms.
 
 ## Dependencias
 - Depende de: production/stories/publicacion-a-la-vista/historia-012-replica-de-la-vista.md

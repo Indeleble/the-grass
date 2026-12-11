@@ -32,6 +32,9 @@
 - `velocidad_base_m_s` es de colonos/transporte: no entra aquí.
 - Los nombres en inglés van al glosario (informe).
 
+## No cuadra con el código existente (anotado por r4-base, 2026-12-11)
+- No implementada: depende de la 001 (no hecha) y registrar `movement.jsonc` exige tocar `tools/SimCli/Program.cs`, `tests/Simulation.Tests/Content/DataFolderTests.cs` y `tests/Simulation.Tests/Time/WorldTimeDataTests.cs` (cargadores de toda `data/`), fuera de lo reclamado. Añadirlos a «Archivos» (con ellos, 6 sin contar tests si el binding y el validador son dos archivos más).
+
 ## Fuera de alcance
 - Los límites de las uniones (ya en `junctions.jsonc`, completar solo si falta alguno: se anota).
 
