@@ -1,7 +1,7 @@
 # Historia 007: Secciones, pie, índice y cola
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -70,3 +70,11 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SaveFileW
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 5 de 5, más determinismo y rendimiento · **Desviaciones**: soak aplazado (no existe SimCli) · **Evidencias**: `SaveFileLayoutTests`; test `e006aada` antes que feat `c5a35cd9`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó, APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: ninguna (la sugerencia 1 se descarta)
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

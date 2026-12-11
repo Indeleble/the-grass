@@ -1,13 +1,13 @@
 # Historia 011: Ruido enmascarado, recorte e independencia de hilos
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/r2-generacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-10
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), regla 4
@@ -76,3 +76,11 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: GradientN
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 3 de 3 · **Desviaciones**: soak aplazado (no existe SimCli); las constantes del ruido están en el código y ADR-0009 D14 las quiere en `data/` (TD-398); el tiempo en Release se midió con un test temporal no versionado · **Evidencias**: `ReliefNoiseTests`; test `fa1c4a42` antes que feat `4dace2c8`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó, APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-398, TD-399 (la sugerencia 3 se descarta); resuelta TD-353
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias», con su marca `[PREGUNTA: aplicada la recomendada]` donde la llevan: pendientes de que el usuario las confirme; no bloquean.

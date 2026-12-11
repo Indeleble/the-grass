@@ -1,7 +1,7 @@
 # Historia 009: Mismo hash con y sin publicación
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -63,3 +63,11 @@ Autorrevisión de la misma sesión (sin contexto limpio). Comprobaciones OK; ADR
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 5 de 5 · **Desviaciones**: soak aplazado (no existe SimCli) · **Evidencias**: `PublicationHashTests` (test `ea5ca3f1`, solo tests sobre código existente, con las roturas a propósito anotadas arriba); al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 2: 6096 de Simulation y 697 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: ninguna
+
+## Decisiones fuera del diseño
+- Ninguna.

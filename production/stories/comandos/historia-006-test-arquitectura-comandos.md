@@ -74,3 +74,8 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CommandRu
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Intento de cierre (2026-12-11): BLOCKED
+- CA-C006-1 no se cumple: pide que ningún comando de `Simulation` falle y fallan seis. `CommandRulesTests.KnownViolations` fija ocho campos (`Variant` de `ReserveCommand`, `CancelReservationCommand`, `ReleaseCommitmentCommand` y `LeaveResourceCommand`; `Lot` de `EnterResourceCommand`; `Flow.TextId` de `EnterResourceCommand` y `LeaveResourceCommand`; `DieCommand.CauseId`). Las cuatro de «Decisiones de implementación» pasaron a estas al integrar la ronda 2 (`2ade3276`).
+- Un criterio de Lógica sin cumplir bloquea (`/story-done`, fase 3) y aceptar la desviación es del usuario. Salidas: aceptar las excepciones y cerrar con deuda, o cambiar los seis comandos en una historia propia.
+- Lo demás está en regla: CA-C006-2 y 3 cumplidos, test `a87401ce` antes que feat `a772f8c0`, build sin warnings y formato limpio.

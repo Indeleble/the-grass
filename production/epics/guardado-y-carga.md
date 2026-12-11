@@ -41,17 +41,17 @@ El estado de cada sistema (mapa-005, terra-009, agua-008, veg-006, rec-001, cult
 | 001 | [Lector canónico: rechazos](../stories/guardado-y-carga/historia-001-lector-canonico.md) | Lógica | Hecha | 0012, 0002 |
 | 002 | [Contrato ISavableState](../stories/guardado-y-carga/historia-002-contrato-isavablestate.md) | Lógica | Hecha | 0012 |
 | 003 | [IDs de contenido y ausentes](../stories/guardado-y-carga/historia-003-ids-de-contenido-y-ausentes.md) | Lógica | Hecha | 0012, 0007 |
-| 004 | [Continuidad en memoria](../stories/guardado-y-carga/historia-004-continuidad-en-memoria.md) | Integración | Lista | 0012, 0002, 0003 |
+| 004 | [Continuidad en memoria](../stories/guardado-y-carga/historia-004-continuidad-en-memoria.md) | Integración | Hecha | 0012, 0002, 0003 |
 | 005 | [Carga que construye un mundo nuevo](../stories/guardado-y-carga/historia-005-carga-que-construye-un-mundo-nuevo.md) | Integración | Lista | 0012 |
 | 006 | [Cabecera](../stories/guardado-y-carga/historia-006-cabecera.md) | Lógica | Hecha | 0012, 0021 |
-| 007 | [Secciones, índice y pie](../stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md) | Lógica | Lista | 0012 |
-| 008 | [Bloques verificados](../stories/guardado-y-carga/historia-008-bloques-verificados.md) | Lógica | Lista | 0012 |
+| 007 | [Secciones, índice y pie](../stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md) | Lógica | Hecha | 0012 |
+| 008 | [Bloques verificados](../stories/guardado-y-carga/historia-008-bloques-verificados.md) | Lógica | Hecha | 0012 |
 | 009 | [Temporal y renombrado](../stories/guardado-y-carga/historia-009-escritura-en-temporal-y-renombrado.md) | Integración | Hecha | 0012, 0025 |
 | 010 | [Corrupción en archivo](../stories/guardado-y-carga/historia-010-corrupcion-en-archivo.md) | Integración | Lista | 0012 |
-| 011 | [Bloque metadatos](../stories/guardado-y-carga/historia-011-bloque-de-metadatos.md) | Lógica | Lista | 0012 |
-| 012 | [Versiones](../stories/guardado-y-carga/historia-012-versiones-y-migracion.md) | Lógica | Lista | 0012 |
+| 011 | [Bloque metadatos](../stories/guardado-y-carga/historia-011-bloque-de-metadatos.md) | Lógica | Hecha | 0012 |
+| 012 | [Versiones](../stories/guardado-y-carga/historia-012-versiones-y-migracion.md) | Lógica | Hecha | 0012 |
 | 013 | [Marca de partida Terminada](../stories/guardado-y-carga/historia-013-marca-de-partida-terminada.md) | Integración | Lista | 0012 |
-| 014 | [Mods y datos al cargar](../stories/guardado-y-carga/historia-014-mods-y-datos-al-cargar.md) | Integración | Lista | 0012, 0021 |
+| 014 | [Mods y datos al cargar](../stories/guardado-y-carga/historia-014-mods-y-datos-al-cargar.md) | Integración | Hecha | 0012, 0021 |
 | 015 | [Guardado mínimo a disco en SimCli](../stories/guardado-y-carga/historia-015-guardado-minimo-a-disco-en-simcli.md) | Integración | Lista | 0012 |
 | 016 | [Gancho de estado de mod](../stories/guardado-y-carga/historia-016-gancho-de-estado-de-mod.md) · vertical slice | Integración | Lista | 0021, 0012 |
 | 017 | [Carpeta de usuario propia y barrido de temporales al arrancar](../stories/guardado-y-carga/historia-017-carpeta-de-usuario-y-barrido-al-arrancar.md) · `Game` | Integración | Lista (la 009 está hecha; ejecutar `/story-readiness`) | 0025, 0012 |

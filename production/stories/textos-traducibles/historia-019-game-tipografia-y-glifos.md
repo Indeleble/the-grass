@@ -84,3 +84,7 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Intento de cierre (2026-12-11): BLOCKED
+- CA-22 (nombres) no está comprobado. La historia lo activa cuando existan las listas en `data/`, y existen: `data/settlers/lifecycle/names.jsonc`. Solo se probó una lista de ejemplo. Los nombres usan letras latinas, pero eso no es una prueba. Lo resuelve un `/dev-story` corto que compruebe las tres listas contra la tipografía.
+- Lo demás está en regla: resto de criterios cubiertos, test `7c6f135b` antes que feat `7fd81ea9`, build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-413; la sugerencia 2 se descarta). Las comprobaciones en el motor se hicieron con una sonda temporal, no con el MCP.
