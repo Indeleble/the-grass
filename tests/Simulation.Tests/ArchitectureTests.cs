@@ -20,6 +20,16 @@ public partial class ArchitectureTests
     private static readonly string[] ViewNamespaces =
         ["TheGrass.Simulation.Publication", "TheGrass.Simulation.Commands"];
 
+    // The step planner lives in Presentation and drives the runner (ADR-0002 D7 and D8). Named one by one:
+    // none of these hands out working state.
+    private static readonly string[] DrivesTheRunner =
+    [
+        "TheGrass.Simulation.Loop.ISimulationRunner",
+        "TheGrass.Simulation.Loop.StepResult",
+        "TheGrass.Simulation.Time.Calendar",
+        "TheGrass.Simulation.Time.WorldDate",
+    ];
+
     [Fact]
     public void Game_LinksPresentation()
     {
@@ -100,7 +110,8 @@ public partial class ArchitectureTests
             }
 
             var name = $"{metadata.GetString(reference.Namespace)}.{metadata.GetString(reference.Name)}";
-            if (!IsViewName(name) && !IsId(simulation.GetType(name, throwOnError: true)!))
+            if (!IsViewName(name) && !DrivesTheRunner.Contains(name)
+                && !IsId(simulation.GetType(name, throwOnError: true)!))
             {
                 found.Add(name);
             }
