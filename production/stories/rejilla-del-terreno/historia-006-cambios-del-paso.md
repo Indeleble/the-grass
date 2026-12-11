@@ -5,7 +5,7 @@
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/rejilla-del-terreno-006-cambios-del-paso
+> **Rama**: sesion/r1-rejilla
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-10
 
@@ -51,7 +51,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit en `tests/Simulation.Tests/World/Terrain/`, escrito antes que la implementación y en verde; `/soak-test` si cambia la simulación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter FullyQualifiedName~TerrainChangeSetTests`, con solo las firmas:
+```
+Con error! - Con error: 8, Superado: 0, Total: 8
+System.NotImplementedException : at TerrainGrid.get_ChangeRecorder()   (7 tests)
+ChunkVersion_OfAChunkBeyondTheMap_Throws: Expected ArgumentOutOfRangeException, Actual NotImplementedException
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -49,6 +49,11 @@ public sealed class TerrainGrid : ITerrainReader
 
     public GridShape Shape { get; }
 
+    /// <summary>The process that closes phase 1 for the terrain; it has to be in the schedule.</summary>
+    public TerrainChangeRecorder ChangeRecorder => throw new NotImplementedException();
+
+    public long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group) => throw new NotImplementedException();
+
     public Elevation Surface(CellIndex cell) => new(_surface[cell.Value]);
 
     public CellOccupancy Occupancy(CellIndex cell) => (CellOccupancy)_occupancy[cell.Value];

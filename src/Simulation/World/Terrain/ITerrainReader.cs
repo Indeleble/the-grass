@@ -13,6 +13,10 @@ public interface ITerrainReader
 
     StrataColumnView Column(CellIndex cell);
 
+    /// <summary>The last step that changed a group of layers of the chunk; 0 if none has.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
+    long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group);
+
     /// <summary>The fills of the cells of a chunk, by cell and then from bottom to top.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A chunk beyond the map.</exception>
     ChunkRows<FillStratumRow> FillStrata(TerrainChunk chunk);
