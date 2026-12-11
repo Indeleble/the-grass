@@ -66,6 +66,9 @@ public sealed partial class CommandTypeRegistry
         _byTextId.Add(declaration.TextId, entry);
     }
 
+    /// <summary>Every registered type, in the order of registration.</summary>
+    public IReadOnlyList<CommandRegistration> Registrations => throw new NotImplementedException();
+
     /// <summary>Ends the registration.</summary>
     public void Close() => _isClosed = true;
 

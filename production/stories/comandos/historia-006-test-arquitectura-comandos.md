@@ -1,13 +1,13 @@
 # Historia 006: El test de arquitectura vigila los comandos
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/comandos-006-test-arquitectura-comandos
+> **Rama**: sesion/r2-mods
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-11
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (estado: aprobado), regla 12 (cada proceso escribe solo su estado); criterios de ADR-0003 («Criterios de validación», 1)
@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Arquitectura/`, escrito antes que el comprobador y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~CommandRulesTests"` → `Con error: 21, Superado: 0, Total: 21`. Todos por `System.NotImplementedException`: en las firmas vacías de `CommandRulesScanner` y en `CommandTypeRegistry.get_Registrations`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
