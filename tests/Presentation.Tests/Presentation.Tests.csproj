@@ -29,6 +29,8 @@
     <Compile Include="..\..\src\Game\Text\PoEntryMapper.cs" Link="Linked\PoEntryMapper.cs" />
     <Compile Include="..\..\src\Game\Text\EngineLocaleCode.cs" Link="Linked\EngineLocaleCode.cs" />
     <Compile Include="..\..\src\Game\Text\GlyphCoverageChecker.cs" Link="Linked\GlyphCoverageChecker.cs" />
+    <Compile Include="..\..\src\Game\Text\LayoutOverlapChecker.cs" Link="Linked\LayoutOverlapChecker.cs" />
+    <Compile Include="..\..\src\Game\Text\PseudoLanguageSwitch.cs" Link="Linked\PseudoLanguageSwitch.cs" />
   </ItemGroup>
 
 </Project>
