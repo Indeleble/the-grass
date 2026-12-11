@@ -33,9 +33,9 @@ La rejilla única de 2 m que leen y escriben el terreno, el agua y casi todos lo
 | 003 | Capas densas y lectura por trozo | Lógica | Hecha | ADR-0008 |
 | 004 | Columna de estratos | Lógica | Hecha | ADR-0008 |
 | 005 | Excavar y rellenar con volumen exacto | Lógica | Hecha | ADR-0008, ADR-0003, ADR-0004 |
-| 006 | Cambios del paso y versiones por trozo | Integración | Lista | ADR-0008, ADR-0002 |
-| 007 | Subidas de cota y cota efectiva | Lógica | Lista | ADR-0008 |
-| 008 | Canales por cara, ocupación y bloqueo | Lógica | Lista | ADR-0008, ADR-0020 |
+| 006 | Cambios del paso y versiones por trozo | Integración | Hecha | ADR-0008, ADR-0002 |
+| 007 | Subidas de cota y cota efectiva | Lógica | Hecha | ADR-0008 |
+| 008 | Canales por cara, ocupación y bloqueo | Lógica | Hecha | ADR-0008, ADR-0020 |
 | 009 | Huellas de entidades e índice por trozo | Lógica | Lista | ADR-0008, ADR-0006, ADR-0015 |
 | 010 | Hash de la rejilla | Lógica | Lista | ADR-0008, ADR-0002 |
 | 011 | Guardado por trozos editados | Integración | Lista | ADR-0012, ADR-0008 |

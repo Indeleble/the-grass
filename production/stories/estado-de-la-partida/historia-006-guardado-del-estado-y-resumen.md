@@ -1,7 +1,7 @@
 # Historia 006: Resumen del final como dato y su guardado
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -24,11 +24,11 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-30 (estado): GIVEN una partida Terminada exportada WHEN se importa THEN es Terminada con el mismo resumen.
-- [ ] CA-EST006-2: el resumen contiene semilla, tamaño, fecha de extinción, días vividos, máxima población, nacidos, fallecidos y último colono con su edad; sin puntuación.
-- [ ] CA-EST006-3: cuentas negativas, nombre vacío o resumen en un estado no Terminada al importar lanzan `InvalidDataException`; `default` del resumen no es válido (confirmado por el usuario, 2026-12-05).
-- [ ] Determinismo: entra en el hash.
-- [ ] Rendimiento: sin impacto.
+- [x] CA-30 (estado): GIVEN una partida Terminada exportada WHEN se importa THEN es Terminada con el mismo resumen.
+- [x] CA-EST006-2: el resumen contiene semilla, tamaño, fecha de extinción, días vividos, máxima población, nacidos, fallecidos y último colono con su edad; sin puntuación.
+- [x] CA-EST006-3: cuentas negativas, nombre vacío o resumen en un estado no Terminada al importar lanzan `InvalidDataException`; `default` del resumen no es válido (confirmado por el usuario, 2026-12-05).
+- [x] Determinismo: entra en el hash.
+- [x] Rendimiento: sin impacto.
 
 ## Notas de implementación
 - Los datos llegan de un productor falso: los reales son de ciclo de vida (historia 008). La marca en la cabecera es de guardado-y-carga 013.
@@ -73,3 +73,11 @@ Sin cambios obligatorios ni sugerencias: C# puro, resumen inmutable validado al 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 5 de 5 · **Desviaciones**: soak aplazado (no existe SimCli) · **Evidencias**: `FinishedGameStateTests`; test `4b1a0121` antes que feat `3f226e88`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 1: 5687 de Simulation y 641 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: ninguna
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones y decisiones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

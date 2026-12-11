@@ -1,7 +1,7 @@
 # Historia 012: Datos de presentación con el mismo cargador
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -85,3 +85,11 @@ Comprobaciones: build, format y tests en verde (ver Evidencias). Arquitectura: `
 1. `ContentLoader.cs` ya pasaba de 300 líneas (325) y ahora tiene unas 335 — Consecuencia: ninguna hoy; cuesta más leerlo — Propuesta: deuda (disparador: la próxima historia que añada comportamiento al cargador).
 2. No hay marca de presentación para archivos de parámetros sueltos (`ParameterBinding`) — Consecuencia: quien cargue parámetros de cámara o luz como `ParameterBinding` los metería en el `ContentSet` y en su hash — Propuesta: deuda (disparador: primera historia que cargue parámetros de presentación).
 3. Un validador de una tabla o de un archivo de parámetros de simulación puede declarar en `Reads` una tabla de presentación; solo se impide la cita en datos (`x-ref`) — Consecuencia: un validador mal escrito haría depender la validez de la simulación de datos de presentación, sin cambiar su estado ni su hash — Propuesta: descartar mientras los validadores sean código propio.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 5 de 5 · **Desviaciones**: tests en `tests/Simulation.Tests/Content/` y no en `Datos/` (ADR-0026); soak N/A (no cambia `Simulation` ni `data/`) · **Evidencias**: `PresentationDataTests`; test `48666de6` antes que feat `4b046d30`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 1: 5687 de Simulation y 641 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED WITH SUGGESTIONS (la sugerencia 1, sin consecuencia hoy, no se anota como deuda) · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-386
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones y decisiones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

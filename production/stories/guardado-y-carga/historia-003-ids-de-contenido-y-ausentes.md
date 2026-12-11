@@ -1,7 +1,7 @@
 # Historia 003: Listas de IDs de texto, alias y política de ID ausente
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -74,3 +74,11 @@ Fecha: 2026-12-11 (autorrevisión) · Veredicto: APPROVED WITH SUGGESTIONS · Ar
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 7 de 7 · **Desviaciones**: soak aplazado (no existe SimCli) · **Evidencias**: `ContentIdResolutionTests`; test `978b5270` antes que feat `f4935c0b`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 1: 5687 de Simulation y 641 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-370, TD-371
+
+## Decisiones fuera del diseño
+- Las de «Decisiones propias», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

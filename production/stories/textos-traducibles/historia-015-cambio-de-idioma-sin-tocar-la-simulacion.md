@@ -1,7 +1,7 @@
 # Historia 015: Cambio de idioma sin tocar la simulación
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -86,3 +86,11 @@ Comprobaciones: build, format y tests en verde (ver Evidencias). Arquitectura: s
 2. Si un suscriptor cambia de idioma dentro de la notificación, los siguientes se avisan dos veces y ven el idioma final — Consecuencia: ninguna (recomponer es idempotente) — Propuesta: descartar.
 3. El diagnóstico `SubscriberFailed` guarda la excepción en `Detail` y nadie lo lee todavía — Consecuencia: una vista que falle al recomponer solo se ve en el texto que queda en el idioma anterior — Propuesta: deuda (disparador: primera historia de `Game` que lea `Diagnostics`: debe escribirlos en el registro).
 4. `TextCatalogue.cs` queda en unas 240 líneas, dentro del umbral — Consecuencia: ninguna — Propuesta: descartar.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 5 de 5 · **Desviaciones**: soak N/A (no cambia `Simulation` ni `data/`) · **Evidencias**: `LanguageChangeTests`, `NoTextInSimulationTests`; test `a8c8ba55` antes que feat `fb217b6f`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 1: 5687 de Simulation y 641 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED WITH SUGGESTIONS · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: TD-387, TD-388
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones y decisiones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

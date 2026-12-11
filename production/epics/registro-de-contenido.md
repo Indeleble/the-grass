@@ -44,7 +44,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 009 | [Validación de capas y hash compuesto](../stories/registro-de-contenido/historia-009-validacion-de-capas.md) · M | Integración | Hecha | 0007 |
 | 010 | [Referencias y validaciones cruzadas](../stories/registro-de-contenido/historia-010-referencias-y-validaciones-cruzadas.md) · M | Lógica | Hecha | 0007 |
 | 011 | [`ContentLoader` de extremo a extremo](../stories/registro-de-contenido/historia-011-cargador-de-contenido.md) · M | Integración | Hecha | 0007 |
-| 012 | [Datos de presentación](../stories/registro-de-contenido/historia-012-datos-de-presentacion.md) · S | Integración | Lista | 0007, 0011 |
+| 012 | [Datos de presentación](../stories/registro-de-contenido/historia-012-datos-de-presentacion.md) · S | Integración | Hecha | 0007, 0011 |
 | 013 | [Carga en Godot y en el juego exportado](../stories/registro-de-contenido/historia-013-carga-en-godot-y-exportado.md) · M | Integración | Lista | 0007 |
 | 014 | [Manifiesto, orden y huella de mods](../stories/registro-de-contenido/historia-014-manifiesto-orden-y-huella-de-mods.md) · L · vertical slice | Integración | Lista | 0021, 0007 |
 | 015 | [Inspección y contexto de carga; `ModApi` 1.0.0](../stories/registro-de-contenido/historia-015-inspeccion-y-contexto-de-carga.md) · L · vertical slice | Integración | Lista | 0021 |

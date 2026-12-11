@@ -1,7 +1,7 @@
 # Historia 001: Máquina de estados de la partida
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -24,12 +24,12 @@
 - Límite: —
 
 ## Criterios de aceptación
-- [ ] CA-35 (transiciones): GIVEN una partida Terminada WHEN llega «nueva partida» o «salir al menú» THEN pasa a Creando o a Sin partida.
-- [ ] CA-EST001-2: son válidas exactamente las transiciones de la tabla; cualquier otra se rechaza sin cambios.
-- [ ] CA-EST001-3: `default(GameStatus)` es Sin partida.
-- [ ] CA-EST001-4: exportar → importar → mismo hash; un valor desconocido al importar lanza `InvalidDataException`.
-- [ ] Determinismo: sin azar.
-- [ ] Rendimiento: sin impacto.
+- [x] CA-35 (transiciones): GIVEN una partida Terminada WHEN llega «nueva partida» o «salir al menú» THEN pasa a Creando o a Sin partida.
+- [x] CA-EST001-2: son válidas exactamente las transiciones de la tabla; cualquier otra se rechaza sin cambios.
+- [x] CA-EST001-3: `default(GameStatus)` es Sin partida.
+- [x] CA-EST001-4: exportar → importar → mismo hash; un valor desconocido al importar lanza `InvalidDataException`.
+- [x] Determinismo: sin azar.
+- [x] Rendimiento: sin impacto.
 
 ## Notas de implementación
 - «Sin partida» y «Creando» no tienen pasos: las transiciones son llamadas del orquestador y del anfitrión; en curso, por comando.
@@ -74,3 +74,11 @@ Sin cambios obligatorios ni sugerencias: C# puro, sin azar ni colecciones, test 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-11 · **Criterios**: 6 de 6 · **Desviaciones**: soak aplazado (no existe SimCli); espacio de nombres `Simulation.Session` · **Evidencias**: `GameStateMachineTests`; test `556c8964` antes que feat `3fdf459f`; al cerrar, build completo sin warnings y `dotnet format --verify-no-changes` limpio; batería no repetida (última pasada tras integrar la ronda 1: 5687 de Simulation y 641 de Presentation en verde)
+**Revisión**: autorrevisión de la sesión que implementó (sin contexto limpio), APPROVED · **Captura revisada por**: N/A
+**Veredicto**: COMPLETE WITH NOTES · **Deuda**: ninguna
+
+## Decisiones fuera del diseño
+- Las de «Desviaciones y decisiones», con su marca `[PREGUNTA: aplicada la recomendada]`: pendientes de que el usuario las confirme; no bloquean.

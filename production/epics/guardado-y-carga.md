@@ -40,10 +40,10 @@ El estado de cada sistema (mapa-005, terra-009, agua-008, veg-006, rec-001, cult
 |---|---|---|---|---|
 | 001 | [Lector canónico: rechazos](../stories/guardado-y-carga/historia-001-lector-canonico.md) | Lógica | Hecha | 0012, 0002 |
 | 002 | [Contrato ISavableState](../stories/guardado-y-carga/historia-002-contrato-isavablestate.md) | Lógica | Hecha | 0012 |
-| 003 | [IDs de contenido y ausentes](../stories/guardado-y-carga/historia-003-ids-de-contenido-y-ausentes.md) | Lógica | Lista | 0012, 0007 |
+| 003 | [IDs de contenido y ausentes](../stories/guardado-y-carga/historia-003-ids-de-contenido-y-ausentes.md) | Lógica | Hecha | 0012, 0007 |
 | 004 | [Continuidad en memoria](../stories/guardado-y-carga/historia-004-continuidad-en-memoria.md) | Integración | Lista | 0012, 0002, 0003 |
 | 005 | [Carga que construye un mundo nuevo](../stories/guardado-y-carga/historia-005-carga-que-construye-un-mundo-nuevo.md) | Integración | Lista | 0012 |
-| 006 | [Cabecera](../stories/guardado-y-carga/historia-006-cabecera.md) | Lógica | Lista | 0012, 0021 |
+| 006 | [Cabecera](../stories/guardado-y-carga/historia-006-cabecera.md) | Lógica | Hecha | 0012, 0021 |
 | 007 | [Secciones, índice y pie](../stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md) | Lógica | Lista | 0012 |
 | 008 | [Bloques verificados](../stories/guardado-y-carga/historia-008-bloques-verificados.md) | Lógica | Lista | 0012 |
 | 009 | [Temporal y renombrado](../stories/guardado-y-carga/historia-009-escritura-en-temporal-y-renombrado.md) | Integración | Hecha | 0012, 0025 |
