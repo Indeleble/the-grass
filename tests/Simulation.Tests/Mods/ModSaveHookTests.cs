@@ -21,13 +21,25 @@ public sealed class ModSaveHookTests
         var saved = Play(new CounterMod { StateVersion = 3 }, steps: 3);
         var sections = Save(saved);
 
-        var loaded = new CounterMod { StateVersion = 4 };
+        var loaded = new CounterMod { StateVersion = 3 };
         var target = Start(loaded);
         SaveCoordinator.Restore(sections, target.World, new LoadContext());
 
         Assert.Equal(3, loaded.Count);
         Assert.Equal(3, loaded.LoadedVersion);
         Assert.Equal(saved.World.ComputeHash().Total, target.World.ComputeHash().Total);
+    }
+
+    // A newer mod is given the version the state was saved with, to migrate from it (ADR-0021 D9).
+    [Fact]
+    public void Restore_WithANewerMod_GivesItTheOlderStateVersion()
+    {
+        var sections = Save(Play(new CounterMod { StateVersion = 3 }, steps: 2));
+        var newer = new CounterMod { StateVersion = 4 };
+
+        SaveCoordinator.Restore(sections, Start(newer).World, new LoadContext());
+
+        Assert.Equal((3, 2L), (newer.LoadedVersion, newer.Count));
     }
 
     // CA-GUA016-1
