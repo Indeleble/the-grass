@@ -35,5 +35,24 @@ public sealed record PlantSpecies : IContentRecord
     /// <summary>The species of the patch that feeds the colony until the first harvest.</summary>
     public required bool FormsStartPatch { get; init; }
 
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteInteger(Substrates.Length);
+        foreach (var substrate in Substrates)
+        {
+            writer.WriteText(substrate);
+        }
+
+        writer.WriteDouble(MinWaterDistanceM);
+        writer.WriteDouble(MaxWaterDistanceM);
+        writer.WriteInteger(MinPlacementAgeYears);
+        writer.WriteInteger(MaxPlacementAgeYears);
+        writer.WriteInteger(Timber.CubicCentimetres);
+        writer.WriteInteger(Firewood.CubicCentimetres);
+        writer.WriteInteger(Residue.CubicCentimetres);
+        writer.WriteInteger(IsXerophyte ? 1 : 0);
+        writer.WriteInteger(AdultFood.Grams);
+        writer.WriteInteger(FormsStartPatch ? 1 : 0);
+    }
 }
