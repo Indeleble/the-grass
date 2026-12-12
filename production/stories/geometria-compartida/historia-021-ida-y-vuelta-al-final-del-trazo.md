@@ -1,13 +1,13 @@
 # Historia 021: Ida y vuelta al final del trazo libre sin redondeo viejo
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-geometria-021
+> **Rama**: sesion/r51-geometria
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-08b
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -42,6 +42,15 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+
+```
+dotnet test TheGrass.sln --filter "FullyQualifiedName~StrokeFittingTests"
+Fit_AStrokeThatEndsGoingOutAndBackPastACorner_IsFittedWithoutTheExcursion(legs: 1 y 2) [FAIL]
+  Expected: [(0,0), (16999,0), (20000,3001), (20000,5000)]
+  Actual:   [(0,0), (20000,5000)]
+Con error: 2, Superado: 29, Total: 31
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

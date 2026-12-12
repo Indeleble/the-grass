@@ -86,6 +86,33 @@ public class StrokeFittingTests
         Assert.True(fit.IsAdjusted(0));
     }
 
+    // CA-GEO021: a stroke that ends going out and back is fitted as the one without the excursion, only
+    // marked as adjusted where it was. The fillet the excursion would ask for at (20000, 5000) leaves no room
+    // on that leg for the one of the corner before it.
+    [Theory]
+    [InlineData(1)] // out to (30000, 5000) and back
+    [InlineData(2)] // out to (30000, 5000), on to (30000, 15000) and back the same way
+    public void Fit_AStrokeThatEndsGoingOutAndBackPastACorner_IsFittedWithoutTheExcursion(int legs)
+    {
+        Mm2[] drawn = [new(0, 0), new(20_000, 0), new(20_000, 5_000)];
+        Mm2[] excursion = [new(30_000, 5_000), new(30_000, 15_000)];
+        var there = excursion.Take(legs).ToArray();
+        var back = there.SkipLast(1).Reverse().Append(drawn[^1]);
+
+        var fit = Fit(Path([.. drawn, .. there, .. back]));
+
+        Assert.Equal(
+            [new Mm2(0, 0), new Mm2(16_999, 0), new Mm2(20_000, 3_001), new Mm2(20_000, 5_000)], Positions(fit));
+        Assert.Equal([new Primitive(0), new Primitive(879), new Primitive(0)], fit.Stroke.Primitives.ToArray());
+        Assert.Equal([false, true, true], Adjusted(fit));
+    }
+
+    [Fact]
+    public void Fit_AStrokeThatOnlyGoesOutAndBack_GivesNoStroke()
+    {
+        Assert.Null(StrokeFitting.Fit(Path(new Mm2(0, 0), new Mm2(20_000, 0), new Mm2(0, 0)), Limits));
+    }
+
     // The ends of the ranges of radio_curva_min_m and tolerancia_trazo_libre_m.
     [Theory]
     [InlineData(1_000, 100)]
