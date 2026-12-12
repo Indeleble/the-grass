@@ -7,14 +7,14 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-017-agua-sobre-un-tramo
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001 y `src/Simulation/Water/` (épica de hidrología).
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 14
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-19, CA-20, CA-40b, CA-42, CA-55
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-19, CA-20, CA-40b, CA-42, CA-55, CA-90
 **Requisitos**: TR-terra-006
-**ADR**: ADR-0001 (estado: aprobado); ADR-0002 (estado: aprobado)
+**ADR**: ADR-0001 (estado: aprobado); ADR-0002 (estado: aprobado); ADR-0029 — raíz de composición (**sin escribir**)
 **Resumen del ADR**: se lee la lámina por celda del paso, después de los procesos del agua.
 **Versión del ADR**: ADR-0001 2026-11-29 · ADR-0002 ver cabecera
 **Ensamblado**: Simulation
@@ -30,6 +30,11 @@
 - [ ] CA-42: un cierre bajo agua se abandona.
 - [ ] CA-55: el cauce se excava cuando está seco.
 - [ ] Acopios con agua con el mismo criterio.
+- [ ] CA-90: con 70 mm de lámina puestos por el doble de hidrología en la fase 2 del paso k, el tramo pasa a Bajo agua en el proceso de ese mismo paso.
+
+## Notas de implementación
+- `UnderwaterProcess` es un proceso de la fase 2, tras hidrología: declara su `ProcessDeclaration`; meterlo en la lista real de procesos (SimCli y juego) es de ADR-0029.
+- Rellenar bajo agua (CA-20) sigue la decisión D1 del usuario (2026-12-12: el agua sale poco a poco por las caras); el lado del agua es de `hidrologia/historia-007`.
 
 ## Fuera de alcance
 - Conexión (018).
@@ -48,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md y production/stories/hidrologia/historia-015-procesos-del-paso-y-hash.md
+- Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/hidrologia/historia-002-estado-y-contratos.md y production/stories/hidrologia/historia-015-procesos-del-paso-y-hash.md (las dos sin hacer: `src/Simulation/Water/` aún no existe)
 - Desbloquea: historia 018 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

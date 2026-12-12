@@ -7,13 +7,13 @@
 > **Estimación**: L
 > **Rama**: historia/terraformacion-005-talud-sobre-la-rejilla
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 8 y F4
 **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-02a, CA-02b, CA-31, CA-49, CA-51 (geometría)
-**Requisitos**: TR-terra-010, TR-terra-005
+**Requisitos**: TR-terra-010, TR-terra-011 (orden fijo de las celdas)
 **ADR**: ADR-0008 (estado: aprobado), D3; ADR-0016 (estado: aprobado), D9
 **Resumen del ADR**: la columna de cada celda da el sustrato y su ángulo; el cálculo es puro y puede correr fuera del hilo principal.
 **Versión del ADR**: ver cabecera de cada ADR

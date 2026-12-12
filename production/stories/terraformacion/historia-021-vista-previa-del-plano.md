@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-021-vista-previa-del-plano
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
@@ -25,13 +25,14 @@
 - Límite: el presupuesto de ADR-0016.
 
 ## Criterios de aceptación
-- [ ] La evaluación da huella, volúmenes, trabajo, plantas y motivos, con los mismos valores que al confirmar.
+- [ ] La evaluación da huella, volúmenes, trabajo y motivos, con los mismos valores que al confirmar.
 - [ ] CA-17b, CA-64: construible y sin avisos de lo que hará el agua.
 - [ ] El balance previsto no cuenta los acopios con agua.
 - [ ] Tras cambiar el plano, la evaluación incremental tiene el mismo hash que la completa.
 
 ## Fuera de alcance
 - Herramienta y dibujo del fantasma.
+- Las plantas del plano: sin vegetación no se pueden comprobar; entran con la 024 (bloqueada).
 
 ## Archivos
 - src/Simulation/World/Terraforming/TerraformingPlanEvaluator.cs

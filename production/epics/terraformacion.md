@@ -1,8 +1,9 @@
 # Épica: Terraformación
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 24
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 29
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` · **Módulo**: `TheGrass.Simulation.World.Terraforming`
 > **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 por orden del usuario, sin informe de puerta de fase propio.
+> Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-terraformacion-render-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
 
 ## Visión general
 Encargos de allanar, excavar y elevar que cambian la rejilla por tramos, con taludes, muros, roca, acopios y balance exacto de tierra. En el modo de validación los tramos se aplican directamente, sin colonos; obras y transporte son dobles en los tests.
@@ -15,12 +16,19 @@ Encargos de allanar, excavar y elevar que cambian la rejilla por tramos, con tal
 | ADR-0003 | Comandos: validar sin mutar y orden total | aprobado |
 | ADR-0004 | Números exactos | aprobado |
 | ADR-0012 | Guardado por secciones | aprobado |
+| ADR-0001 | Agua: canal en las caras (acequias), relleno bajo agua | aprobado |
+| ADR-0002 | Bucle, fases del paso y determinismo | aprobado |
+| ADR-0005, ADR-0006 | Estado y entidades | aprobado |
+| ADR-0007 | Datos y esquemas | aprobado |
+| ADR-0009 | Generación: afloramientos y mapa estático del agua | aprobado |
+| ADR-0015 | Índices espaciales (celda libre más cercana) | aprobado |
+| ADR-0029 | Raíz de composición única para SimCli y el juego (D2 del usuario, 2026-12-12) | **sin escribir** (sesión r8-adr-raiz) |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
 |---|---|---|
 | TR-terra-002 a 006 | Entidades, volúmenes exactos, clave de comandos, rango de altura, invalidaciones | ✅ (ver registro TR) |
-| TR-terra-008 a 011 | Escalón abierto, referencia de roca, columna de estratos, plano incremental | ✅ (ver registro TR) |
+| TR-terra-008 a 011 | Escalón abierto, referencia de roca (TR-terra-009: se recalcula, no se guarda), columna de estratos, plano incremental | ✅ (ver registro TR) |
 
 TR-terra-001 (render) está en la épica de render del terreno.
 
@@ -41,11 +49,14 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 010 | Acopios | Lógica | Lista | 0006, 0008 | P-F |
 | 011 | Reservas de tierra | Lógica | Lista | 0003, 0004 | P-F |
 | 012 | Muros | Lógica | Lista | 0006, 0008 | P-F |
+| 012b | Demoler muros | Lógica | Lista | 0003, 0006, 0008 | P-F |
+| 013a | Datos de la generación a la vista | Lógica | Lista (reclama archivos de generación y rejilla) | 0008, 0009 | — |
 | 013 | Roca y paredes | Lógica | Lista | 0008, 0009 | P-F |
-| 014 | Respetar caminos | Integración | Lista | 0016, 0003 | P-F, P-R de caminos |
+| 014a | Encargos de un camino | Integración | Lista | 0016, 0003, 0008 | P-F |
+| 014b | Respetar caminos y borrar lo pisado | Integración | Lista (tras caminos 011, 018 y 024) | 0016, 0003 | P-F |
 | 015 | Cancelar | Lógica | Lista | 0003 | P-F |
 | 016 | Cierres y escalón abierto | Lógica | Lista | 0006, 0008 | P-F |
-| 017 | Agua sobre un tramo | Integración | Lista | 0001, 0002 | P-F, P-W de hidrología |
+| 017 | Agua sobre un tramo | Integración | Lista (tras hidrología 002 y 015) | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
 | 019 | Lotes de terraza | Lógica | Lista | 0003 | P-F |
 | 020 | Aceptación de extracción | Lógica | Lista | 0003, 0008 | P-F |
@@ -53,14 +64,30 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 022 | Guardado | Integración | Lista | 0012 | P-F |
 | 023 | Balances, determinismo y soak | Integración | Lista | 0002, 0007 | P-F |
 | 024 | Plantas y montones | Integración | **Bloqueada** (vegetación) | 0003, 0006 | P-F |
+| 025 | Bloqueado y revalidación | Lógica | Lista | 0003, 0006, 0008 | P-F |
+| 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Lista | 0006, 0008 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
-Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 a 38c), obras con colonos, transporte, la herramienta de terreno y el render.
+Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 a 38c), la vista sin herramienta (CA-92c, render), la herramienta de terreno (CA-97), obras con colonos, transporte y el render. Los demás criterios de `pruebas.md` tienen historia.
 
 ## Dependencias
-- Rejilla del terreno (hecha), comandos, entidades, recursos y materiales; generación del mapa (datos de roca y mapa del agua), hidrología (lámina por celda), caminos (huellas).
-- Desbloquea: minería, caminos de rasante fija con colonos, herramienta de terreno.
+- Rejilla del terreno (hecha), comandos, entidades, recursos y materiales; generación del mapa (datos de roca y mapa del agua, por la 013a), hidrología (lámina por celda: 002 y 015, sin hacer), caminos (huellas, por la interfaz de solo lectura de la 014a).
+- **Terraformación antes de caminos 010** (D3 del usuario, 2026-12-12). Alcance mínimo para el primer hito: **001 a 009 y 014a**. `[PREGUNTA: aplicada la recomendada]` Los acopios y las reservas (010 y 011) quedan detrás: un relleno de un camino que no cubre su propia tierra queda «esperando tierra» (regla 4), no rechazado.
+- La 014 se partió en 014a (puerto de encargos de un camino, antes de caminos 010) y 014b (respetar caminos y borrar lo pisado, después de caminos 011) para romper el ciclo caminos 010 → terraformación 014 → caminos 011 → caminos 010.
+- La 010 ya no espera a `recursos-y-materiales/historia-013` (bloqueada): la celda libre más cercana se inyecta.
+- **Raíz de composición** (D2 del usuario): registrar comandos y códecs, la etapa de la fase 1 (008), el proceso de Bajo agua de la fase 2 (017), las secciones de guardado y hash (022), la tabla de `data/` y el traspaso de los datos de generación (013a) es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register`, su etapa o su proceso; no tocan la raíz.
+- Registrar la tabla de `data/` (001) toca tres sitios: `tools/SimCli/Program.cs`, `DataFolderTests` y `WorldTimeDataTests`. La 001 y la 023 tocan `tools/SimCli/Program.cs`: no van a la vez.
+- Desbloquea: minería (020), caminos 010 (014a), caminos de rasante fija con colonos, herramienta de terreno.
+
+## Orden
+1. 001 → 002, 003 y 004 en paralelo.
+2. 005 y 006 → 007 → 008 → 009 → **014a** → caminos 010 (con caminos 005 a 009) → caminos 011. En paralelo desde la 007: 021 (sin plantas).
+3. 010 → 011 → 012 → 012b; 015 (tras 011 y 012); 026 (tras 010).
+4. 013a → 013 → 016 (tras 015 y 026) → 025 (tras 014a y 014b). 019 y 020 tras 012 y 015.
+5. 017 y 018 cuando estén hidrología 002 y 015 (018 tras 013a).
+6. 014b tras caminos 011, 018 y 024.
+7. 022 (tras 016, 019 y 025) → 023 (tras el cableado de ADR-0029). La 024 sigue bloqueada por vegetación.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done.

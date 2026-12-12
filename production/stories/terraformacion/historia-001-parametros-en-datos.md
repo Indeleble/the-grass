@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-001-parametros-en-datos
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permiso del usuario para `data/world/terraforming/`, `src/Simulation/World/Terraforming/` y `tests/Simulation.Tests/World/Terraforming/` (los usan todas las historias de la épica).
@@ -20,15 +20,19 @@
 **Ensamblado**: Simulation y Content
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
-- Obligatorio: esquema validado e IDs estables en inglés (`segment_size_m`, `max_batter_angle_deg`, `max_batter_width_m`, `max_wall_height_m`, `stockpile_preparation_h`).
+- Obligatorio: esquema validado e IDs estables en inglés (glosario de identificadores; los que faltan se proponen en el informe).
 - Prohibido: valores de balance en el código.
 - Límite: la carga falla nombrando el parámetro.
 
 ## Criterios de aceptación
-- [ ] CA-35: cada caso (un valor erróneo por test) falla con su motivo; los valores iniciales propuestos pasan.
+- [ ] La tabla carga todos los parámetros propios de «Parámetros» de la especificación: `tamano_tramo_m` (`segment_size_m`), `espesor_capa_m`, `horas_excavar_m3`, `horas_rellenar_m3`, `factor_trabajo_roca`, `factor_trabajo_roca_macizo`, `incremento_trabajo_roca_por_m`, `horas_muro_m2` y `horas_demoler_muro_m2` (por material de muro), `ancho_talud_max_m` (`max_batter_width_m`), `altura_muro_max_m` (`max_wall_height_m`) y `material_muro_por_m2` (por material), `capacidad_acopio_m3`, `horas_preparar_acopio` (`stockpile_preparation_h`) e `histeresis_bajo_agua_m` (`underwater_hysteresis_m`). Falta uno: la carga falla nombrándolo.
+- [ ] `angulo_talud_max_grados` **no** está en esta tabla: se lee de `max_batter_angle_deg` de `data/world/substrates/substrates.jsonc` (decisión del usuario, 2026-12-10), por `SubstrateBinding`.
+- [ ] CA-35: cada caso (un valor erróneo por test) falla con su motivo; los valores iniciales propuestos pasan. Los casos sobre el ángulo del talud fallan al cargar los sustratos (ya validados por `MapGenerationRules`); los que falten allí se anotan para la principal.
 
 ## Notas de implementación
-- `angulo_talud_max_grados` y los valores por material de muro van aquí, indexados por ID de sustrato o material. `[PREGUNTA: aplicada la recomendada: no se añaden a data/world/substrates/, para no tocar un archivo de generación; alternativa: que sean propiedad del sustrato]`
+- Los valores por material de muro (madera, piedra) van aquí, indexados por el ID del recurso de material.
+- `horas_retirar_planta` es de recolección (`plant_removal_h`) y `dias_atasco_aviso` de obras (`stall_alert_days`): aquí no se definen, porque `ParameterOwnership` exige un dueño por parámetro. Quien los use los cita (`x-cites`) cuando exista su tabla, o los recibe como argumento hasta entonces.
+- Registrar la tabla obliga a tocar los tres cargadores de `data/`: `tools/SimCli/Program.cs` (`LoadContent`), `DataFolderTests.LoadBaseGame` y la lista duplicada de `WorldTimeDataTests`. Cuando exista la raíz de composición de ADR-0029, el registro de SimCli irá allí.
 
 ## Fuera de alcance
 - Fórmulas (002, 003).
@@ -38,7 +42,10 @@
 - data/world/terraforming/terraforming.schema.json
 - src/Simulation/World/Terraforming/TerraformingDefinition.cs
 - src/Content/TerraformingBinding.cs
+- tools/SimCli/Program.cs
 - tests/Simulation.Tests/Content/TerraformingDataTests.cs
+- tests/Simulation.Tests/Content/DataFolderTests.cs
+- tests/Simulation.Tests/Time/WorldTimeDataTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -49,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/generacion-del-mapa/historia-002-parametros-y-rangos.md (`pendiente_natural_max_grados`)
+- Depende de: production/stories/generacion-del-mapa/historia-002-parametros-y-rangos.md (`pendiente_natural_max_grados`; **hecha**) y production/stories/generacion-del-mapa/historia-001-catalogo-de-sustratos.md (ángulo del talud por sustrato; hecha)
 - Desbloquea: historias 002, 003 y 004 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

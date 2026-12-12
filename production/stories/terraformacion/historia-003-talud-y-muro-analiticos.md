@@ -7,13 +7,13 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-003-talud-y-muro-analiticos
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 8, F4 y F5
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-11, CA-12, CA-13, CA-14
-**Requisitos**: TR-terra-005
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-11, CA-12, CA-13, CA-14, CA-79
+**Requisitos**: TR-terra-003 (resultado exacto; el talud no tiene TR propio, TR-terra-005 es el rango de la altura)
 **ADR**: ADR-0004 (estado: aprobado)
 **Resumen del ADR**: sin trigonometría de coma flotante en el resultado: las tangentes se obtienen con las funciones deterministas.
 **Versión del ADR**: ver cabecera del ADR
@@ -29,6 +29,7 @@
 - [ ] CA-12: ladera uniforme: 19,5 m, 2,41 m, no aterriza a 24,99°, 25° y 30°; 23,08° sí y 23,09° no.
 - [ ] CA-13: perfil por estratos: 5,00 m, 15,72 m, 3,57 m con pared de roca de 1 m.
 - [ ] CA-14: alturas máximas de muro por material y el talud del exceso.
+- [ ] CA-79: relleno de limo sobre ladera de 20° con `ancho_talud_max_m` 50: Δh 5,1 m aterriza y 5,2 m no.
 
 ## Notas de implementación
 - Las pendientes entran como razones exactas (rise/run), no como grados en coma flotante.

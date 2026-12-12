@@ -7,12 +7,12 @@
 > **Estimación**: L
 > **Rama**: historia/terraformacion-012-muros
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 9
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-28, CA-48, CA-51, CA-57
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-28, CA-48, CA-51, CA-57, CA-72
 **Requisitos**: TR-terra-002
 **ADR**: ADR-0008 (estado: aprobado), D4 y D9; ADR-0006 (estado: aprobado)
 **Resumen del ADR**: el muro es una entidad con segmentos por celda y sube la cota efectiva que ve el agua.
@@ -29,15 +29,14 @@
 - [ ] CA-48: apoyo de muro: casos (a)–(e), con `wall_without_support` y sus excepciones.
 - [ ] CA-51: el exceso sobre la altura máxima lleva talud dentro del área en un relleno.
 - [ ] CA-57: la reserva de madera toma acopios y existencias.
-- [ ] Un encargo de demolición, entero o por segmentos, con su talud y su material al acopio.
+- [ ] CA-72: un muro cuya altura pasa de 1 m a 2 m a lo largo de 10 celdas tiene, por segmento de una celda, su cota de base y de coronación, y su huella son esas celdas.
 
 ## Fuera de alcance
-- Retirada de muros al cancelar (015); paredes de roca (013).
+- Retirada de muros al cancelar (015); paredes de roca (013); demolición (012b).
 
 ## Archivos
 - src/Simulation/World/Terraforming/Walls.cs
 - src/Simulation/World/Terraforming/WallSupport.cs
-- src/Simulation/World/Terraforming/WallDemolition.cs
 - tests/Simulation.Tests/World/Terraforming/WallTests.cs
 
 ## Casos de prueba
@@ -50,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-011-reservas-de-tierra.md y production/stories/rejilla-del-terreno/historia-007-cota-efectiva.md
-- Desbloquea: historias 015, 019 y 020 de esta épica
+- Desbloquea: historias 012b, 015, 019 y 020 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
