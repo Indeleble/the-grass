@@ -1,14 +1,22 @@
 # Épica: Caminos
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 22
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 24
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**) · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; código compartido en `Simulation.Geometry`, `Preview` y `Routing`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]`
+> Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-hidrologia-caminos-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
 
 ## Visión general
 La red de caminos como estado, su validación (evaluador puro que usa la geometría compartida), la construcción en modo de validación (ciclo 7 del mapa de sistemas), el efecto del terreno en el desplazamiento, los senderos, el barro, la pasarela, la rejilla de rutas y la conectividad.
 
 Parte de lo hecho en `geometria-compartida`: trazos, ajuste del trazo libre, celdas, huella, uniones, punto del eje más cercano, evaluador y huella, primitivas del paso (`StepCost`) e índice por trozo.
 
-Fuera de esta épica: la búsqueda de rutas, la caché y el movimiento del colono (épica de rutas y transporte), los avisos de islas y de tramos (CA-53c a 53e, 53j a 53m y 53o a 53z; épica de avisos), las obras ajenas sobre caminos (CA-49 a 51; con obras y terraformación 013 en adelante), el dibujo (render) y la herramienta de la interfaz.
+Fuera de esta épica (cada criterio de `pruebas.md` tiene historia aquí o destino abajo):
+- **Rutas y transporte** (búsqueda, caché, colono que cruza): CA-39a, 39c, 39d.
+- **Avisos**: CA-53c, 53d, 53j a 53m, 53o a 53z (con 53t2 a 53t4), CA-80, 80b, 81, 87, 88, 89; la parte del aviso de CA-85 y CA-99 (sus zonas, en la 019).
+- **Obras ajenas sobre caminos y Bloqueado por ellas** (necesitan obras y terraformación 014b y la historia de Bloqueado y revalidación de terraformación; historias de caminos sin escribir, se escriben al cerrarse esas): CA-49 a 51l, CA-62d, 62e, 62l, 62o, 62s, CA-65, 66, 66b, 67, 67b, 77, 82, 86. El lado de terraformación de CA-67 (nodos compartidos) es su CA-78, en su 014a.
+- **Obras con colonos** (espera bajo agua, material, desmantelar la pasarela con obra, editar un tramo en obra): CA-48, 48b, 48c, 62m, 62n, 62p, 62q, 62r, 63, 69d, 69e, 69f, 69h, 71b, 93; CA-92 (vaciado de un almacenamiento pisado), con obras y almacenamiento.
+- **Render y capturas**: CA-57 a 59d, 62t, 90.
+- **Geometría compartida y herramienta**: CA-09 (curva de tres puntos; trazos de `geometria-compartida`, la principal confirma que la cubre).
+- **Ya cubiertos por la 002** (esquema de `movement`): CA-68 y CA-84. La 002 no los cita.
 
 ## ADRs que la gobiernan
 | ADR | Resumen de la decisión | Estado |
@@ -18,6 +26,8 @@ Fuera de esta épica: la búsqueda de rutas, la caché y el movimiento del colon
 | ADR-0003, ADR-0004 | Comandos y planos con huella de confirmación; números exactos | aprobado |
 | ADR-0008, ADR-0015 | Rejilla del terreno; índices espaciales y reservas | aprobado |
 | ADR-0012 | Guardado | aprobado |
+| ADR-0002, ADR-0006, ADR-0007, ADR-0010 | Bucle y determinismo; entidades; datos; cadencia de la lámina (P8) | aprobado |
+| ADR-0029 | Raíz de composición única para SimCli y el juego (D2 del usuario, 2026-12-12) | **sin escribir** (sesión r8-adr-raiz) |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -42,7 +52,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 007 | Alzado «rasante fija» y ajustes de altura | Lógica | Lista | 0016, 0004 | P-R |
 | 008 | Radio, ancho y motivos del plano | Lógica | Lista | 0016 | P-R |
 | 009 | Trabajo, madera y plantas del plano | Lógica | Lista | 0004 | P-R |
-| 010 | Confirmar y construir en modo de validación | Integración | Lista | 0003, 0016 | P-R |
+| 010 | Confirmar y construir en modo de validación | Integración | Lista (tras terraformación 014a) | 0003, 0016 | P-R |
 | 011 | Editar y desmantelar la red | Lógica | Lista | 0003 | P-R |
 | 012 | Factor de velocidad (F1) | Lógica | Lista | 0014, 0004 | P-R |
 | 013 | Transitabilidad del paso | Lógica | Lista | 0014 | P-R |
@@ -54,14 +64,27 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 019 | Conectividad por sectores y zonas | Lógica | Lista | 0014 | P-R |
 | 020 | Rescate del colono sin salida | Integración | Lista | 0014 | P-R |
 | 021 | Guardado y hash de caminos | Integración | Lista | 0012 | P-R |
-| 022 | Determinismo de la red con SimCli | Integración | Lista | 0002 | — |
+| 022 | Determinismo de la red con SimCli | Integración | Lista (tras el cableado de ADR-0029) | 0002 | — |
+| 023 | Agua de un sitio | Integración | Lista | 0014, 0010 | P-R |
+| 024 | Pasarela: geometría del tablero y de los pilares | Lógica | Lista | 0016, 0014 | P-R |
 
 ## Dependencias y avisos
 - Geometría compartida (015 y la acequia 014 no hacen falta), entidades, comandos, rejilla del terreno, guardado (todo hecho salvo geometría 015).
 - **TD-204 (alta):** un evaluador podría escribir en el estado desde la vista previa; disparador, el primer evaluador concreto (historia 004). **TD-245 (alta):** la tira absorbida en una unión compuesta no casa con la unión del otro extremo; antes de la 005. La principal decide si entran en esas historias.
+- TD-305 (vértice compartido por dos tiras) va con TD-245. **Las dos se corrigen antes de la 005** en una historia de geometría compartida (sin escribir; la escribe la principal). `[PREGUNTA: aplicada la recomendada]`
 - La vista previa en juego necesita `geometria-compartida/historia-015` (`WorldCapture`); los tests del evaluador usan lectores de prueba.
+- **Terraformación antes de confirmar y construir** (D3 del usuario, 2026-12-12): la 010 depende de `terraformacion/historia-014a` (puerto de encargos de un camino) y, con ella, de terraformación 001 a 009. No hay rechazo provisional de los trazados que ajustan el terreno.
+- **Raíz de composición** (D2 del usuario): registrar comandos y códecs, procesos (`roads.route_grid`, agua de un sitio, corte de la pasarela, `roads.rescue`, `roads.daily`), secciones de guardado y de hash, y las tablas de `data/` en SimCli y el juego es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register` y su `ProcessDeclaration`; no tocan la raíz. La 022 espera a ese cableado.
+- **Registrar una tabla de `data/`** obliga a tocar tres sitios: `tools/SimCli/Program.cs` (`LoadContent`), `tests/Simulation.Tests/Content/DataFolderTests.cs` (`LoadBaseGame`) y `tests/Simulation.Tests/Time/WorldTimeDataTests.cs` (lista duplicada). Ninguna historia de caminos desde la 003 registra una tabla nueva.
+
+## Orden
+1. 003 → 004 → (005 tras TD-245/305) · 006 → 007 · 008 · 009.
+2. Terraformación 001 a 009 y 014a → **010** → 011 (→ terraformación 014b).
+3. 012 (con el traslado de `RoadMovementParameters`) · 013 · 014 → 015.
+4. 016 → 023 → 019 → 020; 017 → 024 → 018.
+5. 021 (tras 015, 016 y 023) → 022 (tras el cableado de ADR-0029).
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done.
-- Casos de `pruebas.md` verificados salvo los excluidos arriba y las capturas CA-57 a 59d (épica de render).
+- Casos de `pruebas.md` verificados salvo los excluidos arriba.
 - /soak-test sin regresiones (aplazado mientras no haya línea base).

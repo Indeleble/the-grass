@@ -7,12 +7,12 @@
 > **Estimación**: M
 > **Rama**: historia/caminos-013-transitabilidad
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 8
-**Pruebas**: `pruebas.md` (en borrador), CA-23, CA-32, CA-32b, CA-32c
+**Pruebas**: `pruebas.md` (en borrador), CA-23, CA-32, CA-32b, CA-32c, CA-83, CA-83b, CA-83c, CA-91
 **Requisitos**: TR-cam-001
 **ADR**: ADR-0014 — Rutas (aprobado), D2
 **Resumen del ADR**: vecindad de 8; no se puede dar si el destino está ocupado o con banda intransitable, un muro corta, o la pendiente pasa del máximo fuera de un mismo camino construido; G1: diagonal junto a ocupada sin muro, permitida.
@@ -28,10 +28,13 @@
 - [ ] CA-32: 29,999999° sí, 30,000001° no; entre sitios del mismo camino construido a 31° sí.
 - [ ] CA-32b y CA-23: muro o pared cortan el paso salvo por camino construido; en obra, sin el efecto del camino.
 - [ ] CA-32c: la pendiente del tablero es la del tablero.
-- [ ] Una celda ocupada por acopio no se puede pisar; un montón suelto sí.
+- [ ] CA-83 y CA-83b: una celda con acopio no se puede pisar, con camino o sin él, y el tramo sigue Construido; al vaciarse el acopio vuelve a poder pisarse.
+- [ ] CA-83c: un montón suelto, en camino o en terreno, no impide el paso.
+- [ ] CA-91: la pila de un almacenamiento sobre un camino se pisa a la velocidad del camino.
 
 ## Notas de implementación
 - Usa `StepGeometry.IsOpen` para las caras con muro.
+- Acopios, pilas de almacenamiento y montones llegan por la ocupación de la rejilla (`CellOccupancy`, ADR-0008; `rejilla-del-terreno/historia-009`), que escriben sus dueños (terraformación 010, almacenamiento, recursos 012). Aquí solo se lee: los tests ponen la ocupación con un doble.
 
 ## Fuera de alcance
 - 016: mantener la rejilla.
@@ -50,8 +53,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md; production/stories/rejilla-del-terreno/historia-008-canales-por-cara.md
-- Desbloquea: historias 016 y 019 de esta épica
+- Depende de: production/stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md; production/stories/rejilla-del-terreno/historia-008-canales-por-cara.md; production/stories/rejilla-del-terreno/historia-009-entidades-sobre-la-rejilla.md
+- Desbloquea: historias 016, 019, 023 y 024 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
