@@ -1,11 +1,11 @@
 # Historia 016: Auditoría de conservación en la partida
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-016
+> **Rama**: sesion/r22-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -48,7 +48,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 2026-12-12, `dotnet test TheGrass.sln --filter "FullyQualifiedName~ConservationAuditTests"`, 5 de 5 fallan:
+- `Sites_WithoutAnAudit_CannotBeBuilt`: `Assert.Throws() Failure: No exception was thrown`
+- `Load_OfAGameWithAmounts_OpensTheAccountWithWhatTheSitesHold`: `Assert.Empty() Failure: Collection was not empty`
+- `Check_AtTheEndOfEveryStep…`, `Check_AUnitThatIsLost…`, `State_WithViolationsRecorded…`: `System.NotImplementedException`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

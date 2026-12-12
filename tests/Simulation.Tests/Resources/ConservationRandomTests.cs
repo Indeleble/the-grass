@@ -12,9 +12,9 @@ public class ConservationRandomTests
     [Fact]
     public void RandomCommands_KeepTheAccountOfEveryResourceAndVariantAtTheEndOfEachPhase()
     {
-        var game = new RandomResourceGame(audited: true);
+        var game = new RandomResourceGame();
 
-        game.Run(Commands, step => Assert.Empty(game.Audit!.Check(game.Sites)));
+        game.Run(Commands, step => Assert.Empty(game.Audit.Check(game.Sites)));
 
         // Every kind of command has to have gone through at least once, or the account proves little.
         Assert.Equal(RandomResourceGame.Kinds, game.Applied.Count);
@@ -24,7 +24,7 @@ public class ConservationRandomTests
     [Fact]
     public void Check_AnAmountThatDidNotEnter_IsNamedByResourceVariantAndKind()
     {
-        var game = new RandomResourceGame(audited: true);
+        var game = new RandomResourceGame();
         game.Run(200, _ => { });
         var lot = game.StoneLot(1);
 
@@ -32,18 +32,18 @@ public class ConservationRandomTests
 
         Assert.Equal(
             new ConservationViolation(ConservationViolationKind.Balance, "stone", lot.Variant),
-            Assert.Single(game.Audit!.Check(game.Sites)));
+            Assert.Single(game.Audit.Check(game.Sites)));
     }
 
     // CA-12, CA-REC010-2
     [Fact]
     public void Check_MoreSetAsideThanThereIs_IsNamedForTheStorageAndForTheTotals()
     {
-        var game = new RandomResourceGame(audited: true);
+        var game = new RandomResourceGame();
         var lot = game.StoneLot(1);
         var storage = game.Sites.Ids[0];
         game.Sites.Deposit(storage, lot);
-        game.Audit!.Entered(lot.Variant, 1);
+        game.Audit.Entered(lot.Variant, 1);
 
         game.Sites.Reset(storage, Hold.None(lot.Variant).WithReserved(5));
 
@@ -57,15 +57,14 @@ public class ConservationRandomTests
 
     // CA-REC010-3
     [Fact]
-    public void Run_WithoutTheInstrumentation_GivesTheSameState()
+    public void Run_WhateverAuditWatches_GivesTheSameState()
     {
-        var audited = new RandomResourceGame(audited: true);
-        var plain = new RandomResourceGame(audited: false);
+        var audited = new RandomResourceGame();
+        var plain = new RandomResourceGame(_ => new NoAudit());
 
         audited.Run(2_000, _ => { });
         plain.Run(2_000, _ => { });
 
-        Assert.Null(plain.Sites.Audit);
         Assert.Equal(audited.Bytes(), plain.Bytes());
     }
 }

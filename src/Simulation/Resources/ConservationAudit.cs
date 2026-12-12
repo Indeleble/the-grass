@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Loop;
 
 namespace TheGrass.Simulation.Resources;
 
@@ -22,9 +23,27 @@ public enum ConservationViolationKind
 public readonly record struct ConservationViolation(
     ConservationViolationKind Kind, string Resource, LotVariant Variant);
 
+/// <summary>A violation and the step at whose check it was first seen.</summary>
+public readonly record struct RecordedViolation(long Step, ConservationViolation Violation);
+
 /// <summary>
-/// Checks F4 and the ranges of F3 by resource and variant, at the end of a phase. It has to watch the game from its
-/// first step, as it counts entries and exits itself. It only reports: nothing is corrected to make it balance.
+/// Checks the sites after the commands of each step have applied and keeps what does not hold, for the host to read.
+/// </summary>
+public sealed class ConservationCheck(ResourceSites sites) : IStepProcess
+{
+    private readonly List<RecordedViolation> _violations = [];
+
+    public ProcessDescriptor Descriptor { get; } =
+        new("resources.audit", StepPhase.Commands, Cadence.EveryStep, [], []);
+
+    public IReadOnlyList<RecordedViolation> Violations => _violations;
+
+    public void Run(in StepContext context) => throw new NotImplementedException(sites.ToString());
+}
+
+/// <summary>
+/// Checks F4 and the ranges of F3 by resource and variant. It counts entries and exits itself, from the first step or
+/// from what the sites held when it was last restarted. It only reports: nothing is corrected to make it balance.
 /// </summary>
 public sealed class ConservationAudit(IContentTable<ResourceDefinition> resources) : IResourceAudit
 {
@@ -34,6 +53,8 @@ public sealed class ConservationAudit(IContentTable<ResourceDefinition> resource
     public void Entered(LotVariant variant, long quantity) => Add(_net, variant, quantity);
 
     public void Left(LotVariant variant, long quantity) => Add(_net, variant, -(Int128)quantity);
+
+    public void Restart(IEnumerable<Lot> held) => throw new NotImplementedException();
 
     public IReadOnlyList<ConservationViolation> Check(ResourceSites sites)
     {

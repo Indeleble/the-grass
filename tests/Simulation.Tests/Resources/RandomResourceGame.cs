@@ -39,11 +39,12 @@ internal sealed class RandomResourceGame
     private StockFlowOwners _owners;
     private long _step;
 
-    public RandomResourceGame(bool audited)
+    private readonly Func<ContentTable<ResourceDefinition>, IResourceAudit> _newAudit;
+
+    public RandomResourceGame(Func<ContentTable<ResourceDefinition>, IResourceAudit>? newAudit = null)
     {
-        _state = new ResourceState(_catalogue);
-        Audit = audited ? new ConservationAudit(_catalogue) : null;
-        Sites.Audit = Audit;
+        _newAudit = newAudit ?? (catalogue => new ConservationAudit(catalogue));
+        _state = new ResourceState(_catalogue, _newAudit(_catalogue));
         (_queue, _owners) = Wire(_state);
         for (var i = 0; i < 4; i++)
         {
@@ -51,7 +52,7 @@ internal sealed class RandomResourceGame
         }
     }
 
-    public ConservationAudit? Audit { get; }
+    public IResourceAudit Audit => Sites.Audit;
 
     public ResourceSites Sites => _state.Sites;
 
@@ -76,7 +77,7 @@ internal sealed class RandomResourceGame
         var writer = new CanonicalWriter();
         ((ISavableState)_state).ExportState(writer);
 
-        var loaded = new ResourceState(_catalogue);
+        var loaded = new ResourceState(_catalogue, _newAudit(_catalogue));
         var context = new CatalogueLoadContext(_catalogue);
         loaded.ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), loaded.StateVersion, context);
         loaded.RebuildDerived(context);

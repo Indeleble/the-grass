@@ -24,9 +24,8 @@ public class RemovedStorageTests
 
     public RemovedStorageTests()
     {
-        _state = new ResourceState(_catalogue);
         _audit = new ConservationAudit(_catalogue);
-        Sites.Audit = _audit;
+        _state = new ResourceState(_catalogue, _audit);
         var types = new CommandTypeRegistry();
         TransferCommands.Register(types);
         var emitters = new EmitterTable([Owner], []);

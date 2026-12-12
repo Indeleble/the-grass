@@ -46,13 +46,18 @@ public sealed class ResourceSites
     private readonly LoosePiles _piles = new();
     private List<Site> _sites = [];
 
+    public ResourceSites(IResourceAudit audit)
+    {
+        Audit = audit;
+    }
+
     // 0 means "none" (ADR-0006, D1), and an id is never reused.
     internal long NextId { get; private set; } = 1;
 
     internal StockIndex Stock { get; } = new();
 
-    /// <summary>Test instrumentation, none in a game: what entries and exits report to.</summary>
-    public IResourceAudit? Audit { get; set; }
+    /// <summary>What entries and exits report to.</summary>
+    public IResourceAudit Audit { get; }
 
     public IReadOnlyList<SiteId> Ids => [.. _sites.Select(site => site.Id)];
 
