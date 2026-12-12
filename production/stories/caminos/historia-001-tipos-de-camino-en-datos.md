@@ -1,7 +1,7 @@
 # Historia 001: Tipos de camino en datos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: M
@@ -24,9 +24,9 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] `data/logistics/roads/types.jsonc` define el tipo `dirt_road`: factor de superficie 1,25, pendiente máxima 15°, radio mínimo 3 m, ancho 1,5–4 m, `horas_camino_m2` 0,5, factor de infiltración 0,5.
-- [ ] CA-20 (condiciones del tipo): radio ≤ ancho máximo / 2, pendiente > transitable o ancho mínimo > máximo se rechazan nombrando el parámetro; con radio = ancho_max/2 + 0,01 pasa.
-- [ ] El `max_road_slope_deg` de `limits.jsonc` deja de estar duplicado: la generación del mapa lee el del tipo o el test comprueba que coinciden.
+- [x] `data/logistics/roads/types.jsonc` define el tipo `dirt_road`: factor de superficie 1,25, pendiente máxima 15°, radio mínimo 3 m, ancho 1,5–4 m, `horas_camino_m2` 0,5, factor de infiltración 0,5. (`BaseData_DirtRoad_HasTheApprovedValues`)
+- [x] CA-20 (condiciones del tipo): radio ≤ ancho máximo / 2, pendiente > transitable o ancho mínimo > máximo se rechazan nombrando el parámetro; con radio = ancho_max/2 + 0,01 pasa. (`RoadTypesTests`, casos `Load_*`)
+- [x] El `max_road_slope_deg` de `limits.jsonc` deja de estar duplicado: la generación del mapa lee el del tipo o el test comprueba que coinciden. (`BaseData_DirtRoadSlope_IsTheOneTheMapGenerationReads`)
 
 ## Notas de implementación
 - `limits.jsonc` marca su bloque `dirt_road` como provisional «hasta que los tipos sean contenido»: es este momento. Si mover la lectura de generación pasa de 6 archivos o toca código reclamado por otra sesión, se deja el test de coincidencia. `[PREGUNTA: aplicada la recomendada]`
@@ -61,7 +61,8 @@ N/A — implementar contra los criterios de aceptación.
 System.NotImplementedException : The method or operation is not implemented.
 Con error: 9, Superado: 0, Total: 9
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build` sin warnings y `dotnet format --verify-no-changes` en verde. `dotnet test TheGrass.sln`: 7.640 pasan, 1 omitido y 2 fallan, los dos por presupuesto de tiempo (`ExamplePattern_ValidatesInUnder50MicrosecondsOnAverage`, `Run_WholeBattery_FitsTheTimeBudget`) con otras dos sesiones ejecutando tests; repetidos aislados pasan.
+SimCli `--seed 1 --days 1`: carga sin errores, `total=0c0c57747ca2133c` al cerrar el día. Cambia el `data_hash`; la lógica de la simulación no cambia.
 
 ## Dependencias
 - Depende de: Ninguna
@@ -72,3 +73,11 @@ Con error: 9, Superado: 0, Total: 9
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Desviaciones
+- Implementada en `main`, sin rama de historia, por encargo de la sesión principal.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadTypeBinding, RoadTypeValidator, types.jsonc y esquema, SimCli/Program.cs, RoadTypesTests
+1. La pendiente del camino de tierra sigue en `limits.jsonc` y en `types.jsonc`; el test de coincidencia solo cubre el juego base. — Consecuencia: un mod que cambie el tipo no cambia lo que comprueba la generación. — Propuesta: deuda (disparador: antes de admitir mods que toquen `road_types`; la generación lee el tipo y se quita el bloque `dirt_road` de `limits.jsonc`).
+2. Los ayudantes `Real` y `Factor` se repiten en `SubstrateBinding` y `RoadTypeBinding`. — Consecuencia: cada tabla nueva vuelve a copiarlos. — Propuesta: deuda (disparador: siguiente tabla con reales; refactor en commit aparte, sobre `SourceEntry`).
