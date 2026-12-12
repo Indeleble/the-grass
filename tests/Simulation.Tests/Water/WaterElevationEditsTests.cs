@@ -202,9 +202,10 @@ public class WaterElevationEditsTests
         return solver;
     }
 
+    // 200 substeps of 0.3 s are stable for the 1 m of this depression.
     private static void Step(
         CpuWaterSolver solver, long step, System.Collections.Generic.IReadOnlyList<BedElevationEdit> edits,
-        int substeps = 40)
+        int substeps = 200)
     {
         solver.BeginStep(step, new WaterStepInput { ElevationEdits = edits }, substeps);
         solver.Advance(substeps);
