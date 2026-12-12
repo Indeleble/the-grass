@@ -1,11 +1,11 @@
 # Historia 019: Una sola cota en los vértices compartidos, con perfil variable (TD-305)
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: sesion/dev-geometria-019
+> **Rama**: sesion/r41-geometria
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
@@ -46,7 +46,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~JunctionElevationTests"` → `Con error: 9, Superado: 78`.
+- `HeightOnStrip_AtEverySharedVertex_IsTheHeightOfTheVertex` (3 casos): `Expected: 1002000 / Actual: 1004000` y similares.
+- `HeightOnStrip_AlongTheSharedBorder_IsTheSameFromBothStrips` (3 casos): `Expected: 998900 / Actual: 999650`.
+- `HeightOnStrip_AtTheSharedBorder_IsTheMeanOfBothRoadsWhicheverComesFirst` (2 casos): `Expected: 1003000 / Actual: 1002000` (y `1004000` al cambiar el orden).
+- `DistanceAlong_OnACurveOfEightChords_AddsTheWholeChordLengths`: `Expected: 7215 / Actual: 7216`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
