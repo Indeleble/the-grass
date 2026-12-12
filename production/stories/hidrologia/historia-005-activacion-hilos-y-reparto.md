@@ -1,11 +1,11 @@
 # Historia 005: Activación, hilos y reparto del paso
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-005-activacion-hilos-y-reparto
+> **Rama**: sesion/r31-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-11
 
@@ -47,7 +47,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter CpuWaterSolverDeterminismTests`, con el constructor y el parámetro solo como firmas (2026-12-12): `Con error: 11, Superado: 5, Total: 16`.
+- `DryMap_ComputesNoChunk`: `Assert.NotEmpty() Failure: Collection was empty`.
+- `WetChunk_…`, `SparseActivation_…`, `LoadAfterAWetRun_…`: `Sequence contains no elements` (el solver no usa el repartidor: no calcula por trozos).
+- `OneAndSixteenThreads_…`: `Assert.True() Failure` (ninguna sección repartida); `ActiveChunks_…` y `ActivationPeriodLongerThanAChunk_IsRejected` también fallan.
+- Pasan ya los 4 casos de `AnyCutOfAStep_…` y `BeginStep_BeforeThePreviousOneEnds_Throws`: esos dos criterios los cumple el código de la historia 004.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

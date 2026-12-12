@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
@@ -14,12 +15,17 @@ internal sealed class WaterTestValley : IDisposable
 {
     public const int UnitsPerMetre = 40_000;
 
+    // With one thread the runner starts none, so it is shared and never disposed.
+    public static readonly PartitionRunner Runner = new(1);
+
     public static readonly WaterSolverParameters Parameters = new()
     {
         StepSeconds = 60,
         CflAlpha = new Ratio(17, 20),
         CflSurfaceFactor = new Ratio(7, 10),
         MinSubsteps = 2,
+        // The test maps have chunks of one cell, and the period cannot be longer than a chunk.
+        ActivationPeriodSubsteps = 1,
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(35, 1000),
         MinFlowDepthMetres = new Ratio(1, 10_000),
@@ -33,7 +39,7 @@ internal sealed class WaterTestValley : IDisposable
     public WaterTestValley(int width, int height, Func<int, int, double> bedMetres, Func<int, int, double> depthMetres)
     {
         _shape = new GridShape(width, height, 1);
-        _solver = new CpuWaterSolver(_shape, Bed(_shape, bedMetres), Parameters);
+        _solver = new CpuWaterSolver(_shape, Bed(_shape, bedMetres), Parameters, Runner);
 
         var state = new WaterState(_shape);
         var chunks = new ChunkWater[_shape.CellCount];

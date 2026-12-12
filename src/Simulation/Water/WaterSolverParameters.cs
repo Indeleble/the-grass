@@ -16,6 +16,9 @@ public sealed record WaterSolverParameters
 
     public required int MinSubsteps { get; init; }
 
+    /// <summary>Substeps between two passes that choose the chunks to compute.</summary>
+    public required int ActivationPeriodSubsteps { get; init; }
+
     /// <summary>Weight of the de Almeida diffusion on the surface flow (θ); 1 turns it off.</summary>
     public required Ratio DiffusionTheta { get; init; }
 

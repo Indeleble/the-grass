@@ -180,7 +180,8 @@ public class CpuWaterSolverFlowTests
     {
         var shape = new GridShape(8, 8, 1);
         using var solver = new CpuWaterSolver(
-            shape, WaterTestValley.Bed(shape, (x, z) => (x + z) % 3 * 0.3), WaterTestValley.Parameters);
+            shape, WaterTestValley.Bed(shape, (x, z) => (x + z) % 3 * 0.3), WaterTestValley.Parameters,
+            WaterTestValley.Runner);
         var state = new WaterState(shape);
         state.SetWater(new CellIndex(0), 5 * Metre);
         solver.Load(state);
@@ -233,7 +234,7 @@ public class CpuWaterSolverFlowTests
     {
         var shape = new GridShape(4, 2, 2);
         using var solver = new CpuWaterSolver(
-            shape, WaterTestValley.Bed(shape, (_, _) => 3), WaterTestValley.Parameters);
+            shape, WaterTestValley.Bed(shape, (_, _) => 3), WaterTestValley.Parameters, WaterTestValley.Runner);
         var state = new WaterState(shape);
         foreach (var cell in new[] { 0, 1, 4, 5 })
         {
@@ -268,7 +269,8 @@ public class CpuWaterSolverFlowTests
     {
         var shape = new GridShape(2, 1, 1);
         var parameters = WaterTestValley.Parameters with { StepSeconds = 1 };
-        using var solver = new CpuWaterSolver(shape, WaterTestValley.Bed(shape, (_, _) => 0), parameters);
+        using var solver = new CpuWaterSolver(
+            shape, WaterTestValley.Bed(shape, (_, _) => 0), parameters, WaterTestValley.Runner);
         var state = new WaterState(shape);
         state.SetWater(new CellIndex(0), left);
         state.SetWater(new CellIndex(1), right);
@@ -283,7 +285,8 @@ public class CpuWaterSolverFlowTests
     {
         var shape = new GridShape(8, 8, 4);
         var solver = new CpuWaterSolver(
-            shape, WaterTestValley.Bed(shape, (x, z) => (x + (2 * z)) % 5 * 0.1), WaterTestValley.Parameters);
+            shape, WaterTestValley.Bed(shape, (x, z) => (x + (2 * z)) % 5 * 0.1), WaterTestValley.Parameters,
+            WaterTestValley.Runner);
         var state = new WaterState(shape);
         state.SetWater(new CellIndex(27), 3 * Metre);
         solver.Load(state);

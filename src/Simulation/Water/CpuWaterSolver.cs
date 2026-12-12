@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
@@ -32,8 +33,10 @@ public sealed class CpuWaterSolver : IWaterSolver
     private WaterSheet? _sheet;
 
     /// <param name="bed">The effective bed of every cell: terrain plus obstacle.</param>
-    public CpuWaterSolver(GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters)
+    public CpuWaterSolver(
+        GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters, IPartitionRunner partitions)
     {
+        ArgumentNullException.ThrowIfNull(partitions);
         ArgumentNullException.ThrowIfNull(shape);
         ArgumentNullException.ThrowIfNull(bed);
         ArgumentNullException.ThrowIfNull(parameters);
