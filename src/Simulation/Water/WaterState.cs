@@ -39,8 +39,9 @@ public sealed class WaterState
     internal void ClearCell(int cell)
     {
         _water[cell] = 0;
-        _flows.AsSpan(cell * 2, 2).Clear();
-        _remainders.AsSpan(cell * 2, 2).Clear();
+        // Array.Clear, so that no single precision value shows up here (ADR-0004).
+        Array.Clear(_flows, cell * 2, 2);
+        Array.Clear(_remainders, cell * 2, 2);
     }
 
     internal void CopyFrom(WaterState source)
