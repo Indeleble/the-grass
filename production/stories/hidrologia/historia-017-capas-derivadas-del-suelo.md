@@ -32,6 +32,7 @@
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada]` Las propiedades hidráulicas son «de suelo» (sin implementar): van en `data/water/hydrology/substrate_hydraulics.jsonc` con `x-ref` al catálogo de sustratos, sin tocar `data/world/substrates/`. Suelo puede moverlas.
+- La tabla se registra en `src/Content/BaseGameContent.cs` (ADR-0029 D1; montaje 004) y en la lista propia de `WorldTimeDataTests`.
 
 ## Fuera de alcance
 - 018–021: usar las capas.
@@ -41,7 +42,9 @@
 - data/water/hydrology/substrate_hydraulics.schema.json
 - src/Content/SubstrateHydraulicsBinding.cs
 - src/Simulation/Water/SoilLayers.cs
+- src/Content/BaseGameContent.cs
 - tests/Simulation.Tests/Water/SoilLayersTests.cs
+- tests/Simulation.Tests/Time/WorldTimeDataTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -52,7 +55,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/hidrologia/historia-011-datos-de-hidrologia.md; production/stories/rejilla-del-terreno/historia-004-columna-de-estratos.md
+- Depende de: production/stories/hidrologia/historia-011-datos-de-hidrologia.md; production/stories/rejilla-del-terreno/historia-004-columna-de-estratos.md; production/stories/montaje/historia-004-lista-unica-del-juego-base.md
 - Desbloquea: historias 018 y 020 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

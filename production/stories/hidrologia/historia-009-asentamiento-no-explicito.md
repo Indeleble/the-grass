@@ -32,7 +32,7 @@
 
 ## Notas de implementación
 - Referencia: `Depresiones.cs` de `prototypes/spike-agua-gpu-multirresolucion` o `spike-agua-fotogramas-optimizacion` (se reescribe).
-- Recibe como argumentos el terreno, las celdas del cauce y de la charca y el caudal (no depende de `MapGeneration`).
+- Recibe como argumentos el terreno, las celdas del cauce y de la charca, el caudal, `n_manning_asentamiento` y `profundidad_visible_min_m` (no depende de `MapGeneration`); los dos últimos salen de los datos de la historia 011.
 - `[PREGUNTA: aplicada la recomendada]` La salida no explícita queda un 12–19 % por debajo en volumen y la completa la historia 010 con días del solver.
 
 ## Fuera de alcance
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/hidrologia/historia-002-estado-y-contratos.md
+- Depende de: production/stories/hidrologia/historia-002-estado-y-contratos.md; historia-011-datos-de-hidrologia.md
 - Desbloquea: production/stories/generacion-del-mapa/historia-021-asentamiento-del-agua.md (con la 010)
 
 ## Definición de hecho (copiada de CLAUDE.md)

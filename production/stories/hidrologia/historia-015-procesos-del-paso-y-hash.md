@@ -28,11 +28,12 @@
 - [ ] Los tres procesos corren en la fase 2 en el orden 2a, 2b, 2c; los comandos de la fase 1 se ven en el agua del mismo paso.
 - [ ] La publicación da el resumen del paso k − R y, bajo petición en p, la lámina a partir de p + R, con su número de paso.
 - [ ] El hash incluye lámina, caudales (por sus bits), entradas y resúmenes pendientes; dos mundos con la misma semilla dan el mismo hash (CA-22a).
-- [ ] La lista dorada de procesos se actualiza.
+- [ ] Un test de `WaterProcessesTests` fija la lista dorada `water.inputs`, `water.step`, `water.publish` en un mundo de prueba. La lista dorada de la raíz es de montaje 018 (CA-MON018-2); la de `ProcessScheduleTests` es de procesos falsos y no se toca.
 
 ## Notas de implementación
 - El resto por cara (`WaterState.RemainderAt`) es estado y entra en el hash junto con los caudales (decisión D9 del 2026-12-12; agua-nucleo §2).
-- La raíz de composición del mundo real puede no existir: la historia registra los procesos en un mundo de prueba, como las épicas de la Base.
+- Los procesos, el hash y el guardado se montan en la partida en montaje 018 (ADR-0029 D4); ningún host los registra por su cuenta. Aquí, mundo de prueba.
+- CA-22a incluye además suelo, acuífero y días sin lámina: sus historias amplían `WaterStateHashing`.
 
 ## Fuera de alcance
 - 016: guardado.
@@ -53,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-006-entradas-y-extracciones.md; historia-008-retardo-y-estado-exportable.md; production/stories/bucle-y-hash/historia-006-fases-del-paso.md; production/stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md
-- Desbloquea: historias 016, 025 y 029 de esta épica
+- Desbloquea: historias 016, 025 y 029 de esta épica; production/stories/montaje/historia-018-agua-en-la-raiz.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

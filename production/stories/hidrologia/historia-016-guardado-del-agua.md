@@ -31,6 +31,7 @@
 
 ## Notas de implementación
 - La sección guarda también el resto por cara, además de la lámina y los caudales, y CA-22d lo cubre (decisión D9 del 2026-12-12; agua-nucleo §2).
+- El resto se guarda como el entero de `WaterState` (coma fija de 2⁻³⁰); la conversión desde el `float` de la GPU es de la historia 029.
 - Revisar el precedente TD-408 (los comandos de recursos contra el guardado) antes de registrar la sección.
 
 ## Fuera de alcance
@@ -51,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-015-procesos-del-paso-y-hash.md; production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md; production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
-- Desbloquea: Ninguna
+- Desbloquea: historia 024 de esta épica; production/stories/montaje/historia-018-agua-en-la-raiz.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

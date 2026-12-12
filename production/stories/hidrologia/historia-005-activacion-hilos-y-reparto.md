@@ -12,7 +12,7 @@
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 17
-**Pruebas**: `pruebas.md` (en borrador), CA-22a; ADR-0001, criterios de validación
+**Pruebas**: `docs/20-arquitectura/agua-nucleo.md` §11 (filas Hilos, Reparto y Activación); ADR-0001, criterios de validación. (CA-22a, el hash de un año en dos procesos, es de la historia 015.)
 **Requisitos**: TR-agua-004, TR-agua-007, TR-agua-013
 **ADR**: ADR-0001 — Método del agua (aprobado), D6, D10
 **Resumen del ADR**: listas de trozos activos de capacidad fija; el reparto en fotogramas no cambia el resultado.
