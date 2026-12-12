@@ -1,13 +1,13 @@
 # Historia 003: Catálogo de acciones y validación de la asignación
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-003-catalogo-de-acciones-y-validacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), reglas 15, 16, 17 y 20
@@ -68,3 +68,9 @@ Sugerencia: `ReportConflicts` compara por pares dentro de cada perfil (cuadráti
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-12 · **Criterios**: 5 de 5 (CA-30c y CA-30d, mods, fuera) · **Desviaciones**: ninguna · **Evidencias**: `BindingValidatorTests`; build y format limpios; tests sobre `6371e8c7`, 7632 de 7634 (1 omitido; el único fallo, el presupuesto de tiempo del azar, pasa solo)
+**Revisión**: autorrevisión sin cambios obligatorios (arriba) · **Captura**: N/A
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» · se quedan como `[PREGUNTA: aplicada la recomendada]`, 2026-12-12.

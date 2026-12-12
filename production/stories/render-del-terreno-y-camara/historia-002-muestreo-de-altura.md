@@ -1,13 +1,13 @@
 # Historia 002: Altura del terreno en la vista (`TerrainHeightSampler`)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: historia/render-del-terreno-y-camara-002-muestreo-de-altura
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), reglas 1 y 5
@@ -62,3 +62,9 @@ Autorrevisión según `/revisar-codigo` (misma sesión): sin Godot, lee solo la 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-12 · **Criterios**: 4 de 4 · **Desviaciones**: ninguna · **Evidencias**: `TerrainHeightSamplerTests`; build y format limpios; tests sobre `6371e8c7`, 7632 de 7634 (1 omitido; el único fallo, el presupuesto de tiempo del azar, pasa solo)
+**Revisión**: autorrevisión sin cambios obligatorios (arriba) · **Captura**: N/A
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» · se quedan como `[PREGUNTA: aplicada la recomendada]`, 2026-12-12.

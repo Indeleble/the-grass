@@ -34,11 +34,11 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
-| 001 | Publicador del terreno | Lógica | Lista | 0010, 0017 | — |
-| 002 | Altura del terreno en la vista | Lógica | Lista | 0017 | — |
-| 003 | Catálogo de acciones y validación | Lógica | Lista | 0011 | — |
-| 004 | Resolutor de acciones | Lógica | Lista | 0011 | — |
-| 005 | Gestos de ratón | Lógica | Lista | 0011 | — |
+| 001 | Publicador del terreno | Lógica | Hecha | 0010, 0017 | — |
+| 002 | Altura del terreno en la vista | Lógica | Hecha | 0017 | — |
+| 003 | Catálogo de acciones y validación | Lógica | Hecha | 0011 | — |
+| 004 | Resolutor de acciones | Lógica | Hecha | 0011 | — |
+| 005 | Gestos de ratón | Lógica | Hecha | 0011 | — |
 | 006 | Controles en datos | Datos | Lista | 0011 | P-K |
 | 007 | Ajustes de cámara | Lógica | Lista | 0011 | P-C |
 | 008 | Estado y teclado | Lógica | Lista | 0011, 0017 | P-C |
