@@ -84,7 +84,8 @@ internal static class SessionProcesses
     private static NeedsStepProcess NeedsStep(
         SessionBase game, SessionWorldStates states, CommandQueue queue, Func<long> completedSteps)
     {
-        var needs = states.Needs.Rules.Needs;
+        // Those of data/: a save only keeps thresholds, schedule and workday, which wear and service never read.
+        var needs = game.Table<NeedsDefinition>().Get(0);
         var movement = game.Request.Ports.Movement;
         var wear = new NeedsWear(
             needs,

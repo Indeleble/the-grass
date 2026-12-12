@@ -72,10 +72,14 @@ internal static class SessionStates
             new NeedsRules(game.Table<NeedsDefinition>().Get(0), game.Table<ScheduleDefinition>().Get(0)),
             rules => Needs(game, rules));
 
-        // Only a new game starts here; loading one has to leave it to the save.
-        needs.StartNewGame();
-        var health = new HealthInputs(
-            needs.Rules.Needs, needs.Parts.Levels, new UnmountedHealth(game.Lifecycle.Health.ReferencePoints));
+        if (!game.Request.LoadsASave)
+        {
+            needs.StartNewGame();
+        }
+
+        var effective = new UnmountedHealth(game.Lifecycle.Health.ReferencePoints);
+        var health = new NeedsHealthView(
+            new OnNeeds<HealthInputs>(needs, (rules, parts) => new HealthInputs(rules.Needs, parts.Levels, effective)));
         return new SessionWorldStates(
             settlers,
             pregnancies,
@@ -115,10 +119,11 @@ internal static class SessionStates
         queue.RegisterHandler(new CreateFounderHandler(states.Settlers, traits));
         queue.RegisterHandler(new DieHandler(states.Settlers, game.Calendar, events));
         queue.RegisterHandler(new GiveBirthHandler(states.Settlers, traits, events));
-        queue.RegisterHandler(new SetWorkdayHandler(
-            states.Needs.Parts.Workdays,
-            new WorkdayDerivation(
-                states.Needs.Rules.Schedule, states.Needs.Rules.Needs, game.Time.WorldStepSeconds)));
+        queue.RegisterHandler(new NeedsWorkdayHandlerView(new OnNeeds<SetWorkdayHandler>(
+            states.Needs,
+            (rules, parts) => new SetWorkdayHandler(
+                parts.Workdays,
+                new WorkdayDerivation(rules.Schedule, rules.Needs, game.Time.WorldStepSeconds)))));
         var ownership = new ResourceOwnership(resources.Flows);
         ResourceCommands.Handle(queue, states.Resources, ownership, resources.ReturnForms);
         ReservationCommands.Handle(queue, states.Resources.Sites);
@@ -127,14 +132,14 @@ internal static class SessionStates
 
     private static LifecycleSubscribers Events(SessionWorldStates states)
     {
-        var parts = states.Needs.Parts;
-
         // The order of the others is fixed: each only forgets what it keeps of the dead, until the ADR of the bridge
         // with resources (story montaje-012) gives the release on death a single owner.
-        var needs = new NeedsLifecycleEvents(
-            parts.Levels,
-            parts.Shelter,
-            [parts.Rest, parts.Decision, parts.Sources, parts.Water, parts.Death, parts.Alerts]);
+        var needs = new NeedsEventsView(new OnNeeds<NeedsLifecycleEvents>(
+            states.Needs,
+            (_, parts) => new NeedsLifecycleEvents(
+                parts.Levels,
+                parts.Shelter,
+                [parts.Rest, parts.Decision, parts.Sources, parts.Water, parts.Death, parts.Alerts])));
         return new LifecycleSubscribers(
             [new DeathSubscriber(NeedsLifecycleEvents.SystemId, needs)],
             [new BirthSubscriber(NeedsLifecycleEvents.SystemId, needs)]);
