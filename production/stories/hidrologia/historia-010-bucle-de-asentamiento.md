@@ -1,13 +1,13 @@
 # Historia 010: Bucle de asentamiento y convergencia
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-010-bucle-de-asentamiento
+> **Rama**: sesion/r67-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -48,6 +48,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+```
+dotnet test TheGrass.sln --filter "FullyQualifiedName~WaterSettlingRunTests"
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.Water.WaterSettlingRun.Run(IWaterSettlingDay day, HydrologySettlementParameters parameters)
+Con error! - Con error: 14, Superado: 0, Omitido: 0, Total: 14
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
