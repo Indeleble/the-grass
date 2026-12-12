@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "roads",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["road_types"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "road_types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "surface_factor", "max_slope_deg", "min_curve_radius_m", "min_width_m", "max_width_m",
+          "build_hours_per_m2", "infiltration_factor"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "surface_factor": { "type": "number", "minimum": 1, "maximum": 1.8, "x-class": "natural" },
+          "max_slope_deg": { "type": "number", "minimum": 5, "maximum": 30, "x-class": "natural" },
+          "min_curve_radius_m": { "type": "number", "minimum": 1, "maximum": 50, "x-class": "natural" },
+          "min_width_m": { "type": "number", "minimum": 0.5, "maximum": 6, "x-class": "natural" },
+          "max_width_m": { "type": "number", "minimum": 0.5, "maximum": 6, "x-class": "natural" },
+          "build_hours_per_m2": { "type": "number", "minimum": 0.1, "maximum": 4, "x-class": "natural" },
+          "infiltration_factor": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" }
+        }
+      }
+    }
+  }
+}

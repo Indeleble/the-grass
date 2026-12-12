@@ -1,0 +1,19 @@
+// Road types (docs/10-sistemas/logistica/caminos/especificacion.md, rules 2 and 13 and "Parameters").
+// Proposed values, to be revised with the specifications of settlers and transport.
+{
+  "$schema": "types.schema.json",
+  "schema_version": 1,
+  "road_types": [
+    {
+      "id": "dirt_road",
+      "surface_factor": 1.25,
+      // The same as in limits.jsonc, which the map generation still reads; a test keeps them equal.
+      "max_slope_deg": 15,
+      "min_curve_radius_m": 3,
+      "min_width_m": 1.5,
+      "max_width_m": 4,
+      "build_hours_per_m2": 0.5,
+      "infiltration_factor": 0.5,
+    },
+  ],
+}

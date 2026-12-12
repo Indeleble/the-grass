@@ -106,6 +106,7 @@ internal static class Program
         [
             SubstrateBinding.Table,
             SpeciesBinding.Table,
+            RoadTypeBinding.Table,
             .. ResourceCatalogBinding.Tables,
             ResourceCatalogBinding.ReturnForms,
         ];
@@ -122,6 +123,7 @@ internal static class Program
             MapGenerationBinding.Parameters,
             RoadLimitsBinding.Parameters,
         ];
-        return new ContentLoader(folder, tables, [new ResourceCrossValidator()], parameters: parameters).Load();
+        IReadOnlyList<ICrossValidator> validators = [new ResourceCrossValidator(), new RoadTypeValidator()];
+        return new ContentLoader(folder, tables, validators, parameters: parameters).Load();
     }
 }
