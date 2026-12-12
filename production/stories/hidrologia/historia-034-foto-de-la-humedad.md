@@ -41,7 +41,7 @@
 - src/Simulation/Water/WaterSaving.cs (r53: ídem)
 - tests/Simulation.Tests/Water/HumiditySnapshotTests.cs (nuevo)
 
-> **(r53) Pasa de 6 archivos (7).** Antes de empezar, la principal la parte: propuesta en `production/informes/revisiones/historias-hidrologia-orquestador-2026-12-12.md` (034: foto, sumas y publicación; nueva: vista de riego con la capa dispersa, hash y guardado de foto y capa).
+> **Excepción al límite de 6 archivos (toca 7), decisión D27 del usuario (2026-12-12):** la historia se queda entera y no se parte.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
