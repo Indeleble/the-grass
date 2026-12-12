@@ -6,7 +6,7 @@
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/hidrologia-037-tasas-lentas
-> **Versión del manifiesto**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -22,12 +22,13 @@
 
 ## Criterios de aceptación
 - [ ] CA-28: cubo, acuífero y celda con lámina aislados, con 10, 15 y 90 días por estación, se apartan de la referencia convergida como mucho `tolerancia_balance_frac`; la lluvia y la entrada del río son idénticas.
-- [ ] CA-28c: la evaporación de la charca cumple la tolerancia de CA-28 con 90 días; con 10 y 15 cumple o queda anotada la excepción medida (decisión del usuario, 2026-12-01).
+- [ ] CA-28c: la evaporación de la charca cumple la tolerancia de CA-28 con 90 días. Con 10 y 15 (decisión del usuario, 2026-12-01) el test pasa si cumple la tolerancia o si no supera la excepción documentada (0,032 con 10 días, 0,026 con 15); el error medido se anota en «Evidencias» para el criterio 9 de ADR-0013. (r53: concretado para que sea comprobable)
 - [ ] CA-31: el asentamiento con factor 6,0875 usa el caudal de primavera × 6,0875 desde su primer día; el primer día de la partida aplica (24 − `hora_inicio_h`) / 24 de las tasas lentas y su tormenta entera.
 - [ ] CA-32: al cerrar el último día de primavera, la evaporación y la lluvia son de primavera y el primer paso siguiente lleva el caudal de verano; al cerrar el invierno, el tipo de año que se cierra.
 
 ## Notas de implementación
 - Es sobre todo prueba de lo hecho en 009, 010, 014, 022 y 033; un fallo se corrige en la pieza y, si no cabe, se consulta.
+- (r53) Manifiesto 2026-12-12b: los datos por día de juego llevan `"x-clock": "game_day"` y no se multiplican por `factor_calendario`; CA-28 lo pone a prueba.
 - El piso del test depende de la pregunta abierta 4 de la especificación: `[PREGUNTA: aplicada la recomendada: 5 mm, como CA-28c]`.
 
 ## Archivos

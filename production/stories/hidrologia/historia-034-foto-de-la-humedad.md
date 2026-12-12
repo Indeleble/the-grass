@@ -6,7 +6,7 @@
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/hidrologia-034-foto-de-humedad
-> **Versión del manifiesto**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -25,6 +25,8 @@
 - [ ] Ningún consumidor recibe una foto de otro paso ni el estado vivo del solver.
 - [ ] La vista de riego es foto más aportes al suelo posteriores; la capa dispersa entra en el hash y en el guardado y se vacía al llegar la foto siguiente.
 - [ ] La capa diaria publicada es el mismo objeto que leen los sistemas, sin copia.
+- [ ] (r53) Las sumas de percolación por trozo llegan con la foto (ADR-0013 D2, D6) y el cierre de 033 las lee de ahí; el hash de un año de prueba no cambia respecto a leerlas del solver.
+- [ ] (r53) La foto y su paso de origen entran en el hash y en el guardado (ADR-0013 D10); guardar entre la petición y el cierre, cargar y seguir da el mismo hash.
 
 ## Fuera de alcance
 - La capa Humedad en pantalla. La lectura asíncrona de GPU (039).
@@ -35,7 +37,11 @@
 - src/Simulation/Water/CpuWaterSolver.cs
 - src/Simulation/Water/WaterSimulation.cs
 - src/Simulation/Water/WaterPublication.cs
+- src/Simulation/Water/WaterStateHashing.cs (r53: lo pide el criterio de la capa dispersa)
+- src/Simulation/Water/WaterSaving.cs (r53: ídem)
 - tests/Simulation.Tests/Water/HumiditySnapshotTests.cs (nuevo)
+
+> **(r53) Pasa de 6 archivos (7).** Antes de empezar, la principal la parte: propuesta en `production/informes/revisiones/historias-hidrologia-orquestador-2026-12-12.md` (034: foto, sumas y publicación; nueva: vista de riego con la capa dispersa, hash y guardado de foto y capa).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -46,7 +52,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 033; publicacion-a-la-vista 004.
+- Depende de: 024 (aportes al suelo, para la vista de riego), 033; publicacion-a-la-vista 004.
+- Nota (r53): ADR-0013 propone `SoilMoisturePhoto`, `TryTakeMoisture` y `WaitMoisture`; los nombres definitivos se fijan aquí y la historia dice cuáles quedan.
 - Desbloquea: 039; caminos 015 (deja de usar su doble).
 
 ## Definición de hecho (copiada de CLAUDE.md)

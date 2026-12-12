@@ -6,7 +6,7 @@
 > **Tipo**: Integración
 > **Estimación**: L
 > **Rama**: historia/hidrologia-039-humedad-en-gpu
-> **Versión del manifiesto**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -26,6 +26,7 @@
 
 ## Criterios de aceptación
 - [ ] Con el mismo estado de entrada, GPU y gemela dan el mismo hash con N = 5, 25 y 37.
+- [ ] (r53) Los casos de mismo hash incluyen el primer paso de una tormenta con lluvia pendiente (018, 032), un trozo sucio con W_max menor (035), aportes al suelo (024), el factor de percolación por tramo (033) y un mapa con películas en trozos sin calcular (040, D19).
 - [ ] Las tablas φ y ψ que usa son las que genera `Simulation`, subidas por el solver.
 - [ ] La foto de H y las sumas de percolación llegan sin lectura bloqueante y con su paso de origen.
 - [ ] Guardar a mitad, cargar y continuar da el mismo hash que no parar.
@@ -46,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 029c, 032, 033, 034.
+- Depende de: 029c, 032, 033, 034, 035; 024 (aportes al suelo).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

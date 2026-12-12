@@ -6,7 +6,7 @@
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: historia/hidrologia-035-suelo-al-cortar
-> **Versión del manifiesto**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -22,7 +22,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-19d: corte de 0,5 m en limo sobre limo (W = 150, sin lámina nueva) y sobre grava (W_max = 110, W = 110, lámina +40 mm); el agua total de la celda se conserva.
-- [ ] Una columna cambiada por relleno sigue la misma regla y recalcula W_max, k y W_campo.
+- [ ] (reescrito r53) GIVEN una celda rellenada con grava sobre limo WHEN llega a la gemela su trozo sucio con las capas ya recalculadas por 017 (W_max, k, W_campo) THEN el núcleo recorta W al nuevo W_max y pasa el exceso a la lámina en 0,1 L enteros con resto por celda; el agua total de la celda se conserva (ADR-0013 D9). Recalcular las capas es de 017, no de esta historia.
 
 ## Archivos
 - src/Simulation/Water/SoilColumnEdits.cs (nuevo)
@@ -40,6 +40,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: 007, 017, 032.
+- Desbloquea: 039 (la GPU repite la regla).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

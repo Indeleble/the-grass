@@ -1,7 +1,7 @@
 # Historia 023: Crear una partida: el orquestador sobre la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada — estado-de-la-partida 004 tiene que admitir que el mundo se monte entre la generación y el asentamiento (ver «Comprobado»)
+> **Estado**: Lista (espera a sus dependencias: montaje 022 y estado-de-la-partida 004). El bloqueo de diseño se levantó con CA-EST004-7 (r53, 2026-12-12).
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -19,7 +19,7 @@
 **Decisiones**: D15 y D16 del 2026-12-12 (sin generación provisional: SimCli y el juego crean por el orquestador).
 **Ensamblado**: Simulation (`src/Simulation/Session/`)
 **APIs de Godot**: Ninguna
-**Comprobado en el código (2026-12-12)**: `CreationOrchestrator`, `ICreationStep` y `CreationRequest` no existen (estado-de-la-partida 002, 004 y 005, `Lista`). La raíz necesita el terreno para montar el mundo (D15) y los pasos de campamento y fundadores necesitan la cola de ese mundo: la 004, tal como está escrita, no prevé dónde se monta.
+**Comprobado en el código (2026-12-12)**: `CreationOrchestrator`, `ICreationStep` y `CreationRequest` no existen (estado-de-la-partida 002, 004 y 005, `Lista`). La raíz necesita el terreno para montar el mundo (D15) y los pasos de campamento y fundadores necesitan la cola de ese mundo: la 004, tal como está escrita, no prevé dónde se monta. **(r53)** La 004 ya lo prevé (CA-EST004-7: función de montaje llamada tras `generacion`; los pasos posteriores leen el mundo montado del contexto). `CreationRequest` y `CreationValidator` ya existen (002 implementada; `data/game/setup/` autorizada en D22).
 
 ## Criterios de aceptación
 - [ ] CA-MON023-1: una sola llamada (contenido, semilla como texto y tamaño) devuelve el mundo creado por el orquestador, con las cinco fases en orden, el paso 0, En pausa a 1x y la cola vacía.
@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: montaje 010a, 022; estado-de-la-partida 002 (pide permiso para su carpeta de `data/`) y 004.
+- Depende de: montaje 010a, 022; estado-de-la-partida 002 (implementada) y 004. La 005 (fallo, progreso, descarte) puede ir antes o después: si va antes, esta historia pasa la acción de descarte vacía.
 - Desbloquea: 010b, 011, 013.
 
 ## Definición de hecho (copiada de CLAUDE.md)

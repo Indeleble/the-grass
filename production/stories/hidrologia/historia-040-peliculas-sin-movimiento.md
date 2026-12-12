@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: 005, 006.
 - Conflictos: `CpuWaterSolver.cs` con 007, 032 y 041; no a la vez.
-- Desbloquea: 029b (mismo criterio de activación en GPU); va antes de la 029.
+- Desbloquea: 029b (mismo criterio de activación en GPU); va antes de la 029. También 032 (rehace el resumen de los trozos apagados) y el criterio D19 de 018 y 020.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
