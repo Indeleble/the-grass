@@ -8,8 +8,6 @@ namespace TheGrass.Simulation.Tests.MapGeneration;
 /// <summary>The channel, the wadis and the static water map (CA-03, CA-04, CA-07e and CA-12a to CA-12d, 12h).</summary>
 internal static partial class ValleyGuarantees
 {
-    private const double WalkM = 0.5;
-
     private static void CheckChannel(Checked map, Report report)
     {
         var river = map.Data.River;
@@ -182,23 +180,20 @@ internal static partial class ValleyGuarantees
     private static void CheckChannelSections(Checked map, Report report)
     {
         var width = map.Data.River.ChannelWidthM;
+        var slope = map.Data.River.MaxCrossingBankSlopeDeg;
         var step = 0;
         foreach (var (at, normal) in Sections(map.Skeleton.Channel.Line, CellM))
         {
             var sides = new[] { normal, normal.Reverse() };
-            var edges = sides.Select(d => Run(map, at, d, ValleyForm.Channel)).ToArray();
-            var mouth = new bool[2];
+            var edges = sides.Select(d => map.Banks.Run(at, d, ValleyForm.Channel)).ToArray();
             for (var i = 0; i < 2; i++)
             {
-                mouth[i] = IsPond(map, sides[i].From(at, edges[i] + (WalkM / 2)));
-                var beyond = sides[i].From(at, edges[i] + MapTestData.BankFlatWidthM - (WalkM / 2));
                 report.Require(
-                    mouth[i] || IsPond(map, beyond) || IsFlatBank(map, at, sides[i], edges[i]),
-                    "CA-12d",
-                    () => $"steep bank at {at}");
+                    !map.Banks.IsSteepBank(at, sides[i], edges[i], slope), "CA-12d", () => $"steep bank at {at}");
             }
 
-            if (step++ % 10 == 0 && !mouth[0] && !mouth[1])
+            if (step++ % 10 == 0 && !map.Banks.TouchesPond(at, sides[0], edges[0])
+                && !map.Banks.TouchesPond(at, sides[1], edges[1]))
             {
                 var found = edges[0] + edges[1];
                 report.Require(
@@ -217,13 +212,16 @@ internal static partial class ValleyGuarantees
         foreach (var (at, normal) in Sections(line, CellM))
         {
             var sides = new[] { normal, normal.Reverse() };
-            var edges = sides.Select(d => Run(map, at, d, ValleyForm.Wadi)).ToArray();
+            var edges = sides.Select(d => map.Banks.Run(at, d, ValleyForm.Wadi)).ToArray();
             if (step++ % 5 == 0)
             {
-                report.Require(edges[0] + edges[1] <= most, "CA-12c", () => $"wadi {edges[0] + edges[1]} m at {at}");
+                var wide = sides.Sum(d => map.Banks.SteppedRun(at, d, ValleyForm.Wadi));
+                report.Require(wide <= most, "CA-12c", () => $"wadi {wide} m at {at}");
             }
 
-            var flat = IsFlatBank(map, at, sides[0], edges[0]) && IsFlatBank(map, at, sides[1], edges[1])
+            var slope = map.Data.River.MaxCrossingBankSlopeDeg;
+            var flat = map.Banks.IsFlatBank(at, sides[0], edges[0], slope)
+                && map.Banks.IsFlatBank(at, sides[1], edges[1], slope)
                 && map.CellAt(at) is { } cell && map.Forms[cell] == ValleyForm.Wadi;
             current = flat ? current + CellM : 0;
             longest = Math.Max(longest, current);
@@ -244,39 +242,5 @@ internal static partial class ValleyGuarantees
                 new MapPoint(a.X + ((b.X - a.X) * fraction), a.Z + ((b.Z - a.Z) * fraction)),
                 new Direction((a.Z - b.Z) / length, (b.X - a.X) / length));
         }
-    }
-
-    // How far from a point the cells of a form go on in a direction.
-    private static double Run(Checked map, MapPoint at, Direction direction, ValleyForm form)
-    {
-        var run = 0.0;
-        while (run <= 20 && map.CellAt(direction.From(at, run + (WalkM / 2))) is { } cell && map.Forms[cell] == form)
-        {
-            run += WalkM;
-        }
-
-        return run;
-    }
-
-    private static bool IsPond(Checked map, MapPoint at) =>
-        map.CellAt(at) is { } cell && map.Forms[cell] == ValleyForm.PondConnection;
-
-    // From the first cell beyond an edge to the one a node spacing further on.
-    private static bool IsFlatBank(Checked map, MapPoint at, Direction direction, double edge)
-    {
-        if (map.CellAt(direction.From(at, edge + (WalkM / 2))) is not { } near
-            || map.CellAt(direction.From(at, edge + MapTestData.BankFlatWidthM)) is not { } far || near == far)
-        {
-            return true;
-        }
-
-        return map.Slope(near, far) <= Tangent(map.Data.River.MaxCrossingBankSlopeDeg);
-    }
-
-    private readonly record struct Direction(double X, double Z)
-    {
-        public Direction Reverse() => new(-X, -Z);
-
-        public MapPoint From(MapPoint at, double distance) => new(at.X + (X * distance), at.Z + (Z * distance));
     }
 }
