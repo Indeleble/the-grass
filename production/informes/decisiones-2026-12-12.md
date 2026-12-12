@@ -35,3 +35,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D20 | El agua en GPU guarda el resto por cara **en el mismo entero de coma fija** que la gemela | Criterios de 029b y 029c; `agua-nucleo` §2 |
 | D21 | Autorizados el autoload `SessionHost` y la carpeta `tests/Simulation.Tests/soak/` | Montaje 013 y 017 |
 | D22 | Autorizadas `data/game/setup/`, `data/world/terraforming/` y `src/Simulation/World/Terraforming/` | Estado de la partida 002, terraformación 001, montaje 022 |
+| D23 | Sustituto de salud: **se admite la excepción** a ADR-0029 D7 (recibe un valor de `lifecycle.jsonc`) | Nota en ADR-0029 D7; renombrar `UnmountedHealth` a `AbsentEffectiveHealth`, ajustar CA-MON009-2 y cerrar montaje 010a |
