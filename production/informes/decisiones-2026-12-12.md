@@ -31,3 +31,6 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D16 | **Sin generación provisional**: 010b y 013 esperan al orquestador de creación de partida (no la recomendada) | 010b y 013 pasan a depender del orquestador; hay que escribir sus historias (ADR-0024) si no existen |
 | D17 | La tierra de los acopios se comprueba con el **balance de tierra de terraformación** | Montaje 020 |
 | D18 | La línea base del soak se renueva **con el visto bueno del usuario** | Montaje 017 y skill `/soak-test` |
+| D19 | Películas de agua: **no se calcula el movimiento** donde toda el agua está por debajo de `lamina_minima`; el agua se conserva y la infiltración y la evaporación actúan también ahí | Historia de hidrología antes de la 029; `agua-nucleo` §3 |
+| D20 | El agua en GPU guarda el resto por cara **en el mismo entero de coma fija** que la gemela | Criterios de 029b y 029c; `agua-nucleo` §2 |
+| D21 | Autorizados el autoload `SessionHost` y la carpeta `tests/Simulation.Tests/soak/` | Montaje 013 y 017 |
