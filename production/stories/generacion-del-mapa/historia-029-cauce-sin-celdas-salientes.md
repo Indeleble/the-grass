@@ -1,0 +1,42 @@
+# Historia 029: Cauce sin celdas salientes (CA-12d en `valle-94`)
+
+> **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
+> **Estado**: Implementada
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: sesion/r25-generacion
+> **Versión del manifiesto**: 2026-12-12
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Especificación**: `especificacion.md` de generación (aprobado), reglas 2 y 7
+**Pruebas**: `pruebas.md` de generación, CA-12a a CA-12d
+**Requisitos**: TR-mapa-008
+**ADR**: ADR-0009 D9 (aprobado)
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Prohibido: relajar un criterio para que pase.
+
+## Diagnóstico (diente de rejilla, no orilla mala)
+En `valle-94`, s = 3268 m: la celda (1441, 1667) queda 13 mm fuera del radio del cauce (1,513 m frente a 1,5) y la (1443, 1667), saliente, 17 mm dentro (1,483). El terreno de la orilla es llano. El rayo perpendicular entra en la saliente por 1,6 mm en x y 0,25 mm en z, y mide el escalón del cauce. La semilla tiene 8 salientes en 3863 celdas de cauce.
+
+## Criterios de aceptación
+- [x] CA-12d se cumple en `valle-94` sin cambiar el criterio ni la comprobación.
+- [x] Toda celda del cauce tiene al menos dos vecinas ortogonales de cauce (el borde del mapa cuenta).
+- [x] La boca de cada rambla usa el mismo predicado (`ChunkRelief.IsInChannel`).
+
+## Archivos
+- src/Simulation/MapGeneration/ChunkRelief.cs, DryStreams.cs
+- tests/Simulation.Tests/MapGeneration/StaticWaterMapTests.cs, ValleySeeds.cs
+
+## Evidencias
+**Fallo inicial**: `Channel_HasNoToothOfOneCell` (dientes en (2403, 2811) y otros) y `valle-94: CA-12d (1): steep bank at (1442, 1666)`.
+
+## Decisiones propias
+1. Se corrige en el generador (el cauce pierde sus celdas salientes) y no en la comprobación. Cambia el conjunto de celdas del cauce, que hidrología usa. `[PREGUNTA: aplicada la recomendada]`
+
+## Dependencias
+- Depende de: historia 023
+- Desbloquea: historias 015 y 019
