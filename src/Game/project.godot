@@ -19,6 +19,7 @@ config/custom_user_dir_name="The Grass"
 
 SaveFolder="*res://SaveFolderBootstrap.cs"
 Texts="*res://Text/GameTexts.cs"
+SessionHost="*res://SessionHost.cs"
 
 [dotnet]
 

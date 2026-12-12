@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
 
 namespace TheGrass.Content;
@@ -14,7 +15,22 @@ public static class BaseGameContent
     public static ContentSet Load(string dataFolder) =>
         new ContentLoader(dataFolder, Tables(), Validators(), parameters: Parameters()).Load();
 
-    public static NewGameRequest NewGame(ContentSet content, string seed) => throw new System.NotImplementedException();
+    /// <returns>
+    /// The request of a new game, with what only data/ says, so that no host reads it on its own.
+    /// </returns>
+    // The size of the map is the only one data/ offers, so the creation cannot turn it down.
+    public static NewGameRequest NewGame(ContentSet content, string seed) => new(
+        content,
+        seed,
+        Only<MapGenerationData>(content, MapGenerationBinding.Name).River.MapSizeM,
+        Only<WaterCoreParameters>(content, WaterCoreBinding.Name).ReadDelaySteps);
+
+    private static T Only<T>(ContentSet content, string table)
+        where T : class, IContentRecord
+    {
+        var records = (IContentTable<T>)content.Tables[table];
+        return records.Get(records.IdOf(table));
+    }
 
     private static IReadOnlyList<TableBinding> Tables() =>
     [

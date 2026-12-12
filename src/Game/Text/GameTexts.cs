@@ -52,7 +52,7 @@ public partial class GameTexts : Node
     }
 
     // 'data/' sits next to the exported executable (ADR-0007, decision 7); from the editor it is at the repository root.
-    private static string DataFolder() =>
+    internal static string DataFolder() =>
         OS.HasFeature("editor")
             ? Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "..", "data"))
             : Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath())!, "data");
