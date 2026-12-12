@@ -6,7 +6,6 @@ using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Randomness;
-using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
@@ -64,32 +63,20 @@ public sealed class GameSession
         // 3: commands.
         var mods = request.Mods.ToList();
         order.Reorder(mods);
-        var emitters = SessionCommands.Emitters(mods.Select(mod => mod.Id));
-        var resources = game.Table<ResourceDefinition>();
-
-        // No system with code owns a flow yet.
-        var flows = new StockFlowOwners(emitters, resources.IdOf);
-        flows.Close();
-        var content = new ResourceCommandContent(resources, game.Table<ReturnForm>(), flows);
-        CommandTypes = SessionCommands.Types(time, content);
-        Commands = new CommandQueue(CommandTypes, emitters);
-        var codecs = SessionCommands.Codecs(CommandTypes, content);
-        SessionCommands.RequireCodecs(CommandTypes, codecs);
+        var commands = SessionCommands.Mount(game, mods.Select(mod => mod.Id));
+        CommandTypes = commands.Types;
+        Commands = commands.Queue;
 
         // 4 and 5: states, and the events between systems.
         var channel = new GameStateChannel();
         var states = SessionStates.Build(game, new GameStatePublisher(channel));
-        SessionStates.Handle(Commands, game, states, content);
+        SessionStates.Handle(Commands, game, states, commands.Resources);
         Settlers = states.Settlers;
         Needs = states.Needs;
 
         // 6: mods, started before the world because their sections only exist then.
         // [PREGUNTA: the reasons of the mods have no text ids: the codes of each system repeat those of the others]
-        ModHost = new ModHost(
-            new ModHostGame(
-                Commands, CommandTypes, Random, PurposeIds, time, new Dictionary<ReasonCode, string>(), _failures),
-            mods);
-        ModHost.Initialize(request.CompletedSteps);
+        ModHost = StartMods(game, mods);
 
         // 7: processes.
         SimulationStep? step = null;
@@ -110,7 +97,7 @@ public sealed class GameSession
         SessionProcesses.RequireAudit(hashed, processes);
         step = new SimulationStep(
             time, Commands, processes, publishers, new DeferredDayState(time, request.DeferredDelaySteps));
-        World = new SimulationWorld(step, codecs, hashed);
+        World = new SimulationWorld(step, commands.Codecs, hashed);
         Saves = new SaveCoordinator(World);
 
         Mods = [.. request.Mods];
@@ -162,6 +149,22 @@ public sealed class GameSession
     internal KeyedRandom Random { get; }
 
     internal RollPurposeRegistry Purposes { get; }
+
+    private ModHost StartMods(SessionBase game, List<LoadedMod> mods)
+    {
+        var host = new ModHost(
+            new ModHostGame(
+                Commands,
+                CommandTypes,
+                Random,
+                PurposeIds,
+                game.Time,
+                new Dictionary<ReasonCode, string>(),
+                _failures),
+            mods);
+        host.Initialize(game.Request.CompletedSteps);
+        return host;
+    }
 
     private sealed class ModFailureLog : IModFailureSink
     {

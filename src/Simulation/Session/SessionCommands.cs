@@ -19,6 +19,10 @@ internal sealed record ResourceCommandContent(
     public StockFlowCodec FlowCodec { get; } = new(Flows);
 }
 
+/// <summary>The commands of one game: its registry, its queue and how they are saved.</summary>
+internal sealed record SessionQueue(
+    CommandTypeRegistry Types, CommandQueue Queue, CommandCodecs Codecs, ResourceCommandContent Resources);
+
 /// <summary>
 /// Step 3 of ADR-0029 D3: command types, emitters, queue and codecs. The handlers are added once the states they
 /// write exist (<see cref="SessionStates"/>).
@@ -33,11 +37,23 @@ internal static class SessionCommands
     // [PREGUNTA: aplicada la recomendada — the emitter of the creation of ADR-0024, which nothing names yet]
     public const string CreationEmitter = "game.creation";
 
-    public static EmitterTable Emitters(IEnumerable<string> modIds) =>
-        new([CreationEmitter, LifecycleEmitter, NeedsEmitter], modIds);
+    public static SessionQueue Mount(SessionBase game, IEnumerable<string> modIds)
+    {
+        var emitters = new EmitterTable([CreationEmitter, LifecycleEmitter, NeedsEmitter], modIds);
+        var resources = game.Table<ResourceDefinition>();
 
-    /// <returns>The registry of every command of the game, closed.</returns>
-    public static CommandTypeRegistry Types(WorldTimeParameters time, ResourceCommandContent resources)
+        // No system with code owns a flow yet.
+        var flows = new StockFlowOwners(emitters, resources.IdOf);
+        flows.Close();
+        var content = new ResourceCommandContent(resources, game.Table<ReturnForm>(), flows);
+        var types = Types(game.Time, content);
+        var codecs = Codecs(types, content);
+        RequireCodecs(types, codecs);
+        return new SessionQueue(types, new CommandQueue(types, emitters), codecs, content);
+    }
+
+    // Every command of the game, and closed.
+    private static CommandTypeRegistry Types(WorldTimeParameters time, ResourceCommandContent resources)
     {
         var types = new CommandTypeRegistry(time.WorldStepSeconds);
 
@@ -55,7 +71,7 @@ internal static class SessionCommands
         return types;
     }
 
-    public static CommandCodecs Codecs(CommandTypeRegistry types, ResourceCommandContent resources)
+    private static CommandCodecs Codecs(CommandTypeRegistry types, ResourceCommandContent resources)
     {
         var codecs = new CommandCodecs(types);
         LifecycleCommandCodecs.AddTo(codecs);
