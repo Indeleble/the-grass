@@ -1,11 +1,11 @@
 # Historia 003: Talud y muro como fórmulas (F4, F5)
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/terraformacion-003-talud-y-muro-analiticos
+> **Rama**: sesion/r66-terraformacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
 
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BatterTests"` sobre las firmas: todos los casos de `BatterTests` fallan con `System.NotImplementedException` en `Batter.WidthM` y `RetainingWallProfile.Of` (p. ej. `Rock_under_silt_is_vertical`, `The_rest_above_the_wall_is_battered`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
