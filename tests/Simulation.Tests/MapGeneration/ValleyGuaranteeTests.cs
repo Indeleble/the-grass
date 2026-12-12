@@ -33,6 +33,11 @@ public sealed class ValleyGuaranteeTests(ITestOutputHelper output)
     [Fact]
     public void Guarantees_HoldWithADeepNarrowChannel() => AssertHold(ValleySeeds.Short.Take(1), DeepChannel());
 
+    // CA-27 and CA-12d (1): the bank beside the mouth of a wadi.
+    [Fact]
+    public void Guarantees_HoldWithADeepChannelBesideTheMouthsOfTheWadis() =>
+        AssertHold(["valle-3", "valle-6", "valle-23"], DeepChannel());
+
     [Fact(Explicit = true)]
     public void HundredSeeds_MeetTheGuarantees() => AssertHold(ValleySeeds.Fixed, MapTestData.Base);
 
