@@ -182,12 +182,12 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
     }
 
-    // Rain comes with a later story; ignoring it would lose water without a word.
+    // There is one climate region; dropping the rain of another would lose water without a word.
     private static void ThrowIfNotSupported(WaterStepInput input)
     {
-        if (input.Rain.Count > 0)
+        if (input.Rain.Any(rain => rain.Region != StormRain.ValleyRegion))
         {
-            throw new NotSupportedException("The twin does not take rain yet.");
+            throw new NotSupportedException("The twin only takes the rain of the one climate region of the valley.");
         }
     }
 

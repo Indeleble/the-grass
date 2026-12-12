@@ -91,7 +91,10 @@ public sealed class WaterStepInput
     public IReadOnlyList<RegionalRain> Rain
     {
         get => _rain;
-        init => _rain = Ordered(value, rain => rain.Region, nameof(Rain));
+        init => _rain = NotNegative(
+            Ordered(value, rain => rain.Region, nameof(Rain)),
+            rain => rain.UnitsPerCell,
+            nameof(Rain));
     }
 
     // A negative amount would make water out of nothing.
