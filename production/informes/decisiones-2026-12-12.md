@@ -34,3 +34,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D19 | Películas de agua: **no se calcula el movimiento** donde toda el agua está por debajo de `lamina_minima`; el agua se conserva y la infiltración y la evaporación actúan también ahí | Historia de hidrología antes de la 029; `agua-nucleo` §3 |
 | D20 | El agua en GPU guarda el resto por cara **en el mismo entero de coma fija** que la gemela | Criterios de 029b y 029c; `agua-nucleo` §2 |
 | D21 | Autorizados el autoload `SessionHost` y la carpeta `tests/Simulation.Tests/soak/` | Montaje 013 y 017 |
+| D22 | Autorizadas `data/game/setup/`, `data/world/terraforming/` y `src/Simulation/World/Terraforming/` | Estado de la partida 002, terraformación 001, montaje 022 |
