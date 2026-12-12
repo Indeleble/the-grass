@@ -1,13 +1,13 @@
 # Historia 011: Datos de hidrología y validación
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/hidrologia-011-datos-de-hidrologia
+> **Rama**: sesion/r57-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** para crear `data/water/hydrology/` (y `src/Simulation/Water/`).
@@ -54,7 +54,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema, en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~HydrologyParametersTests|FullyQualifiedName~WorldTimeDataTests.Binding_Names"`, solo con las firmas:
+```
+System.NotImplementedException : The method or operation is not implemented.   (HydrologyBinding.Parameters)
+System.IO.DirectoryNotFoundException : ... data\water\hydrology\hydrology.schema.json   (7 tests del esquema)
+Con error: 144, Superado: 1 (Binding_Names_AreTheEnglishOnes, solo constantes), Total: 145
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
