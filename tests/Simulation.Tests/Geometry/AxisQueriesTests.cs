@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using System.Linq;
+using System.Numerics;
 using TheGrass.Simulation.Geometry;
 using Xunit;
 
@@ -203,6 +204,83 @@ public class AxisQueriesTests
         AxisQueries.ClosestPointOnAxis(new Mm2(0, 0), candidates, Reach);
 
         Assert.Equal(count, axis.Reads - readsToBuild);
+    }
+
+    // CA-GEO020-1: chords of 2.1 km whose exact foot is at half a millimetre, where the product of a
+    // projection in doubles passes 2^53 and the foot came out one millimetre short.
+    [Theory]
+    [InlineData(1_500_001, 4005, 0, 2003, 2003)]
+    [InlineData(-1_500_001, -4005, 0, -2003, -2003)]
+    [InlineData(1_500_001, 0, 4009, 2005, 2005)]
+    public void FootAtHalfAMillimetreOfALongChord_IsRoundedAwayFromZero(
+        int end, int x, int z, int axisX, int axisZ)
+    {
+        var found = AxisQueries.ClosestPointOnAxis(
+            new Mm2(x, z), [Candidate(1, new(0, 0), new(end, end))], Reach);
+
+        Assert.Equal(new Mm2(axisX, axisZ), found?.Position);
+    }
+
+    // CA-GEO020-2: chords of up to 8 km against the same foot computed with unbounded integers. Half of them
+    // are diagonals, whose feet fall at half a millimetre for half of the points.
+    [Fact]
+    public void FootOfRandomChords_IsTheExactOneRoundedOnce()
+    {
+        var random = new Random(20261212);
+
+        for (var trial = 0; trial < 20_000; trial++)
+        {
+            var (start, end) = RandomChord(random, diagonal: trial % 2 == 0);
+            var point = PointBeside(random, start, end);
+
+            var found = AxisQueries.ClosestPointOnAxis(point, [Candidate(1, start, end)], int.MaxValue);
+
+            var expected = ExactFoot(start, end, point);
+            Assert.True(
+                expected == found?.Position,
+                $"trial {trial}: {start} to {end}, {point}: expected {expected}, found {found?.Position}");
+        }
+    }
+
+    private static (Mm2 Start, Mm2 End) RandomChord(Random random, bool diagonal)
+    {
+        // Each component within 5 600 000 mm keeps the chord under 8 km.
+        const int Component = 5_600_000;
+        var start = new Mm2(random.Next(-Component, Component), random.Next(-Component, Component));
+        var dx = random.Next(-Component, Component);
+        var dz = diagonal ? (random.Next(2) == 0 ? dx : -dx) : random.Next(-Component, Component);
+
+        return (start, new Mm2(start.X + dx, start.Z + dz));
+    }
+
+    // Near the start or anywhere along the chord, a few metres off it at most.
+    private static Mm2 PointBeside(Random random, Mm2 start, Mm2 end)
+    {
+        var part = random.NextDouble() * (random.Next(2) == 0 ? 0.01 : 1);
+
+        return new Mm2(
+            start.X + (int)((end.X - start.X) * part) + random.Next(-5000, 5001),
+            start.Z + (int)((end.Z - start.Z) * part) + random.Next(-5000, 5001));
+    }
+
+    private static Mm2 ExactFoot(Mm2 start, Mm2 end, Mm2 point)
+    {
+        BigInteger dx = end.X - (long)start.X;
+        BigInteger dz = end.Z - (long)start.Z;
+        var lengthSquared = (dx * dx) + (dz * dz);
+        var projection = (dx * (point.X - (long)start.X)) + (dz * (point.Z - (long)start.Z));
+        projection = BigInteger.Max(0, BigInteger.Min(projection, lengthSquared));
+
+        return new Mm2(
+            RoundedAwayFromZero((start.X * lengthSquared) + (dx * projection), lengthSquared),
+            RoundedAwayFromZero((start.Z * lengthSquared) + (dz * projection), lengthSquared));
+    }
+
+    private static int RoundedAwayFromZero(BigInteger dividend, BigInteger divisor)
+    {
+        var magnitude = ((BigInteger.Abs(dividend) * 2) + divisor) / (divisor * 2);
+
+        return (int)(dividend.Sign * magnitude);
     }
 
     private static AxisCandidate Candidate(long id, params Mm2[] polyline) => new(id, polyline);

@@ -1,11 +1,11 @@
 # Historia 020: Pie exacto sobre cuerdas largas en `AxisQueries`
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-geometria-020
+> **Rama**: sesion/r48-geometria
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
@@ -41,7 +41,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~AxisQueriesTests"` → 4 fallan, 26 pasan.
+- `FootAtHalfAMillimetreOfALongChord_IsRoundedAwayFromZero` (3 casos): `Expected: Mm2 { X = -2003, Z = -2003 } · Actual: Mm2 { X = -2002, Z = -2002 }`; `Expected: 2005 · Actual: 2004`.
+- `FootOfRandomChords_IsTheExactOneRoundedOnce`: `trial 6: … expected Mm2 { X = -7896691, Z = 701248 }, found Mm2 { X = -7896691, Z = 701247 }`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
