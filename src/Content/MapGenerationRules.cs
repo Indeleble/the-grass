@@ -6,19 +6,9 @@ using System.Text.Json.Nodes;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.MapGeneration;
 
 namespace TheGrass.Content;
-
-/// <summary>The limits of the road network that the map and the routes are checked against.</summary>
-public sealed record RoadLimitParameters(double MaxWalkableSlopeDeg, double MinNodeSpacingM) : IContentRecord
-{
-    public void WriteCanonical(ContentHashWriter writer)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        writer.WriteDouble(MaxWalkableSlopeDeg);
-        writer.WriteDouble(MinNodeSpacingM);
-    }
-}
 
 /// <summary>How the limits of the road network are loaded from data/.</summary>
 public static class RoadLimitsBinding
