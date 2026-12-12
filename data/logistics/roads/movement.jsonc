@@ -1,0 +1,56 @@
+// Movement over the terrain and the roads, paths and footbridges
+// (docs/10-sistemas/logistica/caminos/especificacion.md, "Parameters"). Proposed values.
+// The walkable slope and the node spacing are in limits.jsonc; the surface factor of each road type is in
+// types.jsonc.
+{
+  "$schema": "movement.schema.json",
+  "schema_version": 1,
+
+  // Walking across country. A substrate without its factor does not load.
+  "substrate_surface_factors": [
+    { "substrate": "gravel", "surface_factor": 0.9 },
+    { "substrate": "sand", "surface_factor": 0.7 },
+    { "substrate": "silt", "surface_factor": 0.9 },
+    { "substrate": "clay", "surface_factor": 0.85 },
+    { "substrate": "rock", "surface_factor": 0.8 },
+  ],
+
+  "mud": {
+    "mud_excess_mm": 2,
+    // Game days, without the calendar factor.
+    "mud_drying_days_world": 2,
+    "mud_factor": 0.6,
+  },
+
+  "wading": {
+    "max_wadeable_depth_m": 0.5,
+    "wading_factor": 0.4,
+  },
+
+  // Below the wadeable depth: how far the water has to fall for a cut passage to open again.
+  "water_hysteresis_m": 0.05,
+
+  "paths": {
+    "path_surface_factor": 1.1,
+    "path_infiltration_factor": 0.7,
+    // Per game day, without the calendar factor, although a rate cannot be marked as a world value.
+    "use_decay_per_day": 0.05,
+    "path_creation_use": 100,
+    "path_erasure_use": 40,
+  },
+
+  "max_vegetation_slowdown": 0.3,
+
+  "footbridge": {
+    "max_pier_height_m": 8,
+    "min_clearance_height_m": 2,
+    "max_pier_spacing_m": 3,
+    "deck_wood_m3_per_m": 0.15,
+    "pier_wood_m3_per_m2": 0.05,
+    "deck_build_hours_per_m": 4,
+    "pier_build_hours_per_m2": 1,
+    "dismantle_work_fraction": 0.5,
+  },
+
+  "max_terrain_adjustment_m": 0.5,
+}

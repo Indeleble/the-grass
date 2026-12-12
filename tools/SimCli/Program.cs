@@ -122,6 +122,7 @@ internal static class Program
             WaterCoreBinding.Parameters,
             MapGenerationBinding.Parameters,
             RoadLimitsBinding.Parameters,
+            RoadMovementBinding.Parameters,
         ];
         IReadOnlyList<ICrossValidator> validators = [new ResourceCrossValidator(), new RoadTypeValidator()];
         return new ContentLoader(folder, tables, validators, parameters: parameters).Load();

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "roads",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "substrate_surface_factors", "mud", "wading", "water_hysteresis_m", "paths", "max_vegetation_slowdown",
+    "footbridge", "max_terrain_adjustment_m"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "substrate_surface_factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["substrate", "surface_factor"],
+        "properties": {
+          "substrate": { "type": "string", "x-ref": "substrates" },
+          "surface_factor": { "type": "number", "minimum": 0.3, "maximum": 1, "x-class": "natural" }
+        }
+      }
+    },
+    "mud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mud_excess_mm", "mud_drying_days_world", "mud_factor"],
+      "properties": {
+        "mud_excess_mm": { "type": "number", "minimum": 0.5, "maximum": 20, "x-class": "natural" },
+        "mud_drying_days_world": { "type": "number", "minimum": 1, "maximum": 10, "x-class": "world", "x-flow": false },
+        "mud_factor": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" }
+      }
+    },
+    "wading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_wadeable_depth_m", "wading_factor"],
+      "properties": {
+        "max_wadeable_depth_m": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
+        "wading_factor": { "type": "number", "minimum": 0.1, "maximum": 0.8, "x-class": "natural" }
+      }
+    },
+    "water_hysteresis_m": { "type": "number", "minimum": 0.01, "maximum": 0.1, "x-class": "natural" },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path_surface_factor", "path_infiltration_factor", "use_decay_per_day", "path_creation_use",
+        "path_erasure_use"
+      ],
+      "properties": {
+        "path_surface_factor": { "type": "number", "minimum": 1, "maximum": 1.8, "x-class": "natural" },
+        "path_infiltration_factor": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
+        "use_decay_per_day": { "type": "number", "minimum": 0.01, "maximum": 0.5, "x-class": "natural", "x-flow": true },
+        "path_creation_use": { "type": "number", "minimum": 10, "maximum": 1000, "x-class": "natural" },
+        "path_erasure_use": { "type": "number", "minimum": 10, "maximum": 1000, "x-class": "natural" }
+      }
+    },
+    "max_vegetation_slowdown": { "type": "number", "minimum": 0, "maximum": 0.5, "x-class": "natural" },
+    "footbridge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_pier_height_m", "min_clearance_height_m", "max_pier_spacing_m", "deck_wood_m3_per_m",
+        "pier_wood_m3_per_m2", "deck_build_hours_per_m", "pier_build_hours_per_m2", "dismantle_work_fraction"
+      ],
+      "properties": {
+        "max_pier_height_m": { "type": "number", "minimum": 3, "maximum": 15, "x-class": "natural" },
+        "min_clearance_height_m": { "type": "number", "minimum": 1.5, "maximum": 3, "x-class": "natural" },
+        "max_pier_spacing_m": { "type": "number", "minimum": 1, "maximum": 10, "x-class": "natural" },
+        "deck_wood_m3_per_m": { "type": "number", "minimum": 0.05, "maximum": 1, "x-class": "natural" },
+        "pier_wood_m3_per_m2": { "type": "number", "minimum": 0.01, "maximum": 0.5, "x-class": "natural" },
+        "deck_build_hours_per_m": { "type": "number", "minimum": 1, "maximum": 20, "x-class": "natural" },
+        "pier_build_hours_per_m2": { "type": "number", "minimum": 0.2, "maximum": 10, "x-class": "natural" },
+        "dismantle_work_fraction": { "type": "number", "minimum": 0.1, "maximum": 1, "x-class": "natural" }
+      }
+    },
+    "max_terrain_adjustment_m": { "type": "number", "minimum": 0, "maximum": 2, "x-class": "natural" }
+  }
+}
