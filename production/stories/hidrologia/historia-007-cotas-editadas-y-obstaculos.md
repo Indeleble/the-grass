@@ -31,7 +31,7 @@
 - [ ] CA-19h: ningún cambio de cota se rechaza por el agua que haya.
 
 ## Notas de implementación
-- `[PREGUNTA: aplicada la recomendada]` CA-19c: la especificación dice que el agua desplazada sube la lámina de las celdas conectadas; `agua-nucleo.md` §7 la deja en la celda para que salga por las caras en los subpasos siguientes. Se aplica la segunda y el test comprueba el volumen y que al reposar la celda rellenada queda seca.
+- CA-19c (decisión del usuario, 2026-12-12, D1; especificación y `agua-nucleo.md` §7 coinciden): el agua desplazada se queda en la celda y sale por las caras en los subpasos siguientes. El test comprueba el volumen y que al reposar la celda rellenada queda seca.
 
 ## Fuera de alcance
 - Los edificios que suben la cota (construcción) y las pasarelas (caminos).

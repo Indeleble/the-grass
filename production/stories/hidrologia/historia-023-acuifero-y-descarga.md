@@ -26,7 +26,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-14c: tramos de 500 m a lo largo del cauce; cada celda al del punto más cercano.
-- [ ] CA-14a: V = 100.000 m³ y k = 0,01 descargan 995 m³ en un día natural (solución exacta, 1 − e^−0,01), a partes iguales entre las celdas de cauce y charca del tramo. `[PREGUNTA: aplicada la recomendada]` El ejemplo de la especificación dice 1.000 (paso explícito); ADR-0013 D6 fija la solución exacta.
+- [ ] CA-14a: V = 100.000 m³ y k = 0,01 descargan 995 m³ en un día natural (solución exacta, 1 − e^−0,01), a partes iguales entre las celdas de cauce y charca del tramo. Decisión del usuario, 2026-12-12 (D4); ADR-0013 D6.
 - [ ] CA-44 y CA-15j: V nunca pasa de V_max ni baja de 0; el exceso sale como descarga; los pozos se sirven en orden de identificador.
 - [ ] CA-21e: durante el asentamiento V no cambia.
 
