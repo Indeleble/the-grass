@@ -7,7 +7,7 @@
     {
       "id": "dirt_road",
       "surface_factor": 1.25,
-      // The same as in limits.jsonc, which the map generation still reads; a test keeps them equal.
+      // The map generation reads it too: the banks of the beds must be no steeper (V12).
       "max_slope_deg": 15,
       "min_curve_radius_m": 3,
       "min_width_m": 1.5,

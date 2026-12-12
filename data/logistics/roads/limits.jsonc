@@ -3,11 +3,6 @@
 {
   "$schema": "limits.schema.json",
   "schema_version": 1,
-  // The dirt road is the only type that crosses a bed. [PREGUNTA: aplicada la recomendada — a block of its
-  // own until road types are content of data/]
-  "dirt_road": {
-    "max_road_slope_deg": 15,
-  },
   "max_walkable_slope_deg": 30,
   "min_node_spacing_m": 2,
 }

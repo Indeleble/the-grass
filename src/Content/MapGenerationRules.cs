@@ -10,13 +10,11 @@ using TheGrass.Simulation.Geometry;
 namespace TheGrass.Content;
 
 /// <summary>The limits of the road network that the map and the routes are checked against.</summary>
-public sealed record RoadLimitParameters(
-    double DirtRoadMaxSlopeDeg, double MaxWalkableSlopeDeg, double MinNodeSpacingM) : IContentRecord
+public sealed record RoadLimitParameters(double MaxWalkableSlopeDeg, double MinNodeSpacingM) : IContentRecord
 {
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        writer.WriteDouble(DirtRoadMaxSlopeDeg);
         writer.WriteDouble(MaxWalkableSlopeDeg);
         writer.WriteDouble(MinNodeSpacingM);
     }
@@ -35,7 +33,6 @@ public static class RoadLimitsBinding
         ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), (root, _) => Typed(root.Value));
 
     private static RoadLimitParameters Typed(JsonObject values) => new(
-        Real(values["dirt_road"]!.AsObject(), "max_road_slope_deg"),
         Real(values, "max_walkable_slope_deg"),
         Real(values, "min_node_spacing_m"));
 
@@ -48,16 +45,23 @@ public static class RoadLimitsBinding
 /// </summary>
 public sealed class MapGenerationRules : ICrossValidator
 {
+    // The dirt road is the only type that crosses a bed, so its slope bounds that of the banks.
+    private const string DirtRoad = "dirt_road";
+    private const string MaxSlopeKey = "max_slope_deg";
+    private const string DirtRoadMaxSlope = DirtRoad + "." + MaxSlopeKey;
+
     public string Id => "map_generation.restrictions";
 
-    public IReadOnlyList<string> Reads => [MapGenerationBinding.Name, SubstrateBinding.Name, RoadLimitsBinding.Name];
+    public IReadOnlyList<string> Reads =>
+        [MapGenerationBinding.Name, SubstrateBinding.Name, RoadLimitsBinding.Name, RoadTypeBinding.Name];
 
     public IReadOnlyList<string> RunsAfter => [];
 
     public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables)
     {
         ArgumentNullException.ThrowIfNull(tables);
-        var values = new Values(tables[MapGenerationBinding.Name], tables[RoadLimitsBinding.Name]);
+        var values = new Values(
+            tables[MapGenerationBinding.Name], tables[RoadLimitsBinding.Name], tables[RoadTypeBinding.Name]);
         return Valley(values)
             .Concat(Slopes(values, tables[SubstrateBinding.Name]))
             .Concat(Reach(values))
@@ -125,7 +129,7 @@ public sealed class MapGenerationRules : ICrossValidator
         yield return v.AtMost("V8", "min_drainage_slope_deg", v["max_start_slope_deg"], "max_start_slope_deg");
         yield return v.AtMost("V8", "min_drainage_slope_deg", v["max_terrace_slope_deg"], "max_terrace_slope_deg");
         yield return v.AtMost(
-            "V12", "max_crossing_bank_slope_deg", v["max_road_slope_deg"], "max_road_slope_deg");
+            "V12", "max_crossing_bank_slope_deg", v[DirtRoadMaxSlope], DirtRoadMaxSlope);
     }
 
     // V6, upper side, and the safe range of the angle, which depends on the type of the substrate.
@@ -226,12 +230,12 @@ public sealed class MapGenerationRules : ICrossValidator
     private static string Text(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
 
     /// <summary>The numbers of the files by name, and the errors that cite them.</summary>
-    private sealed class Values(ContentFile map, ContentFile roads)
+    private sealed class Values(ContentFile map, ContentFile roads, ContentFile roadTypes)
     {
         // The finest step a real parameter is compared at, so that a derived bound can be met exactly.
         private const int ComparedDecimals = 4;
 
-        private static readonly string[] Blocks = ["technical_shape", "dirt_road"];
+        private static readonly string[] Blocks = ["technical_shape"];
 
         public double this[string name] => (double)Find(name).Node.GetValue<decimal>();
 
@@ -266,8 +270,17 @@ public sealed class MapGenerationRules : ICrossValidator
                 ? string.Empty
                 : "; " + string.Join(", ", names.Select(name => $"{name} = {Text(this[name])}"));
 
+        // Only read, never the key an error is placed on: it has no pointer in the map file.
+        private JsonNode DirtRoadSlope() => roadTypes.Document.Root![RoadTypeBinding.Name]!.AsArray()
+            .Single(entry => entry![EntryListValidator.Id]!.GetValue<string>() == DirtRoad)![MaxSlopeKey]!;
+
         private (JsonNode Node, string Pointer) Find(string name)
         {
+            if (name == DirtRoadMaxSlope)
+            {
+                return (DirtRoadSlope(), string.Empty);
+            }
+
             foreach (var file in new[] { map, roads })
             {
                 var root = file.Document.Root!.AsObject();
