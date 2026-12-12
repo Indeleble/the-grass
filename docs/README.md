@@ -90,7 +90,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Registro de requisitos técnicos (TR)](20-arquitectura/requisitos-tecnicos.md): borrador, 3 preguntas abiertas; 298 TR vigentes: 274 resueltos, 18 parciales y 6 sin ADR
 - [Trazabilidad TR → ADR](20-arquitectura/trazabilidad.md): borrador; anterior a la aprobación del 2026-12-07
 - [Glosario de identificadores](20-arquitectura/glosario-de-identificadores.md): borrador, sin preguntas abiertas
-- [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-07, sin preguntas abiertas
+- [Manifiesto de control](20-arquitectura/manifiesto-de-control.md): borrador, versión 2026-12-12, sin preguntas abiertas
 - [Ensamblados, capas y dueños](20-arquitectura/capas.md): borrador, 1 pregunta abierta
 - [Bucle de pasos, comandos y determinismo](20-arquitectura/determinismo.md): borrador, 3 preguntas abiertas
 - [Datos, registro de contenido y ajustes](20-arquitectura/datos.md): borrador, 1 pregunta abierta
