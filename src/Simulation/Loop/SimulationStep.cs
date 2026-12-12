@@ -36,6 +36,7 @@ public sealed class SimulationStep
     {
         _calendar = new Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay);
         _stepSeconds = time.WorldStepSeconds;
+        Time = time;
         _commands = commands;
         _publisher = publisher;
         _phases = InOrder(processes);
@@ -47,6 +48,8 @@ public sealed class SimulationStep
     internal CommandQueue Commands => _commands;
 
     internal DeferredDayState? Deferred { get; }
+
+    internal WorldTimeParameters Time { get; }
 
     internal WorldDate DateAt(long stepCount) => _calendar.DateAt(stepCount);
 

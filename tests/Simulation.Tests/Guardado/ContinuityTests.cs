@@ -126,7 +126,9 @@ public class ContinuityTests
         Assert.Equal(
             ["commands", "loop.clock", "loop.deferred_day", "stock"],
             save.Sections.Select(section => section.SystemId));
-        Assert.All(save.Sections, section => Assert.Equal(1, section.StateVersion));
+        Assert.All(
+            save.Sections,
+            section => Assert.Equal(section.SystemId == "loop.clock" ? 2 : 1, section.StateVersion));
     }
 
     [Fact]

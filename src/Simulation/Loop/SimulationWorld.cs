@@ -89,28 +89,52 @@ public sealed class SimulationWorld : ISteppedWorld
         return new StepResult(StepCount, HasNewCriticalAlert: false, closedDay, hash);
     }
 
-    // The version of DetMath is state: another one gives other results from the same counters (ADR-0004 D11).
+    internal const string ClockSystemId = "loop.clock";
+    internal const int ClockStateVersion = 2;
+
+    /// <summary>
+    /// The calendar a saved clock holds, which the mounting needs before anything is imported. Throws
+    /// <see cref="InvalidDataException"/> on a state that is too short.
+    /// </summary>
+    internal static (int DaysPerSeason, int StartSecondOfDay) SavedCalendar(ReadOnlyMemory<byte> clockState)
+    {
+        var reader = new CanonicalReader(clockState);
+        reader.ReadInt64();
+        reader.ReadInt32();
+        return (reader.ReadInt32(), reader.ReadInt32());
+    }
+
+    // The version of DetMath is state: another one gives other results from the same counters (ADR-0004 D11). So is
+    // the calendar, which rules over that of data/ (ADR-0012 D3).
     private sealed class ClockState(SimulationStep step) : ISavableState
     {
-        public string SystemId => "loop.clock";
+        public string SystemId => ClockSystemId;
 
-        public int StateVersion => 1;
+        public int StateVersion => ClockStateVersion;
 
         public void WriteState(ICanonicalWriter writer)
         {
             writer.Write(step.StepCount);
             writer.Write(DetMath.Version);
+            writer.Write(step.Time.DaysPerSeason);
+            writer.Write(step.Time.StartSecondOfDay);
         }
 
         public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
 
         public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
         {
-            this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+            this.ThrowIfUnreadable(savedStateVersion, oldestReadable: ClockStateVersion);
             var steps = reader.ReadInt64();
 
             // The saved version of DetMath is read and dropped: the state loads all the same (ADR-0012 D10).
             reader.ReadInt32();
+            var calendar = (reader.ReadInt32(), reader.ReadInt32());
+            if (calendar != (step.Time.DaysPerSeason, step.Time.StartSecondOfDay))
+            {
+                throw new InvalidDataException($"System '{SystemId}' was saved with another calendar.");
+            }
+
             if (steps < 0)
             {
                 throw new InvalidDataException($"System '{SystemId}' cannot load a step count of {steps}.");

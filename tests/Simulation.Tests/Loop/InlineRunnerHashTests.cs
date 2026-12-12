@@ -99,6 +99,8 @@ public class InlineRunnerHashTests
         var expected = new CanonicalWriter();
         expected.Write(41L);
         expected.Write(DetMath.Version);
+        expected.Write(15);
+        expected.Write(SixAm);
 
         Assert.Equal(expected.ComputeHash(), game.Part("loop.clock"));
     }

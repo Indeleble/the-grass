@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Settlers.Lifecycle;
+using TheGrass.Simulation.Time;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Session;
@@ -46,7 +48,9 @@ public static class SessionLoad
             file =>
             {
                 asked = OfTheSave(request(file.Header), file.Header);
-                return SidesRefusal(file, asked.Terrain.Shape) ?? ModsRefusal(file, ref asked, decisions);
+                return SidesRefusal(file, asked.Terrain.Shape)
+                    ?? ClockRefusal(file, ref asked)
+                    ?? ModsRefusal(file, ref asked, decisions);
             });
 
         if (result.Status != LoadStatus.Loaded)
@@ -73,6 +77,41 @@ public static class SessionLoad
                 $"The save has a map side of {header.MapSideCells} cells and a chunk side of " +
                 $"{header.ChunkSideCells}; the terrain of this run has a map side of {shape.WidthCells} by " +
                 $"{shape.HeightCells} and a chunk side of {shape.ChunkSideCells}.");
+    }
+
+    // Puts in the request the time of the save: the step of its header and the calendar of its clock.
+    private static LoadResult? ClockRefusal(SaveFile file, ref SessionRequest request)
+    {
+        var data = SessionBase.TableOf<WorldTimeParameters>(request.Content).Get(0);
+        var clock = file.StateSections.FirstOrDefault(section => section.SystemId == SimulationWorld.ClockSystemId);
+        try
+        {
+            if (clock?.StateVersion != SimulationWorld.ClockStateVersion)
+            {
+                throw new InvalidDataException("This game reads another version of the clock.");
+            }
+
+            var (daysPerSeason, startSecondOfDay) = SimulationWorld.SavedCalendar(clock.State);
+            var time = data with
+            {
+                WorldStepSeconds = file.Header.WorldStepSeconds,
+                DaysPerSeason = daysPerSeason,
+                StartSecondOfDay = startSecondOfDay,
+            };
+
+            // Built only to reject a time no calendar can follow.
+            _ = new Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay);
+            request = request with { SavedTime = time };
+            return null;
+        }
+        catch (Exception error) when (error is InvalidDataException or ArgumentOutOfRangeException)
+        {
+            return new LoadResult(
+                LoadStatus.Damaged, file, $"The calendar of the save cannot be loaded: {error.Message}")
+            {
+                Section = SimulationWorld.ClockSystemId,
+            };
+        }
     }
 
     // Leaves in the request the mods of the save only, as ADR-0012 D12 asks.

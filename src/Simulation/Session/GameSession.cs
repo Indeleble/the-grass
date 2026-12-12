@@ -37,6 +37,9 @@ public sealed record SessionRequest(
 
     /// <summary>The world is mounted to restore a save into it, so no game is started on it.</summary>
     public bool LoadsASave { get; init; }
+
+    /// <summary>The time of a save, which rules over that of <see cref="Content"/>; null when creating.</summary>
+    internal WorldTimeParameters? SavedTime { get; init; }
 }
 
 /// <summary>A call of a mod that failed, and the day of the game it did.</summary>
@@ -60,7 +63,7 @@ public sealed class GameSession
     private GameSession(SessionRequest request, IRegistrationOrder order)
     {
         // 1 and 2: content and chance.
-        var time = SessionBase.TableOf<WorldTimeParameters>(request.Content).Get(0);
+        var time = request.SavedTime ?? SessionBase.TableOf<WorldTimeParameters>(request.Content).Get(0);
         Random = new KeyedRandom(WorldSeed.FromText(request.Seed));
         Purposes = ValidatePurposes();
         var game = new SessionBase(request, time, Random, Purposes);
