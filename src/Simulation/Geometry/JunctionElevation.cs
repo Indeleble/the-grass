@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace TheGrass.Simulation.Geometry;
 
@@ -46,6 +48,12 @@ public interface IBranchProfile
     int HeightAt(long segmentId, long distanceMm);
 }
 
+/// <summary>
+/// What a strip has in common with the roads on top of it: up to where they are one carriageway, and how far
+/// that height is from its own there.
+/// </summary>
+internal readonly record struct SharedStretch(BranchCut[] Roads, long EndMm, int OffsetTenthMm);
+
 /// <summary>The heights of a junction. Immutable.</summary>
 public sealed class JunctionElevation
 {
@@ -54,6 +62,7 @@ public sealed class JunctionElevation
     private readonly BranchCut[] _branches;
     private readonly int _rampMm;
     private readonly IBranchProfile _profile;
+    private readonly SharedStretch?[] _shared;
     private readonly int[] _vertexHeights;
 
     private JunctionElevation(
@@ -63,6 +72,7 @@ public sealed class JunctionElevation
         _branches = pieces.Branches.ToArray();
         _rampMm = rampMm;
         _profile = profile;
+        _shared = SharedStretchesOf(pieces);
         _vertexHeights = HeightsOf(pieces);
     }
 
@@ -98,17 +108,45 @@ public sealed class JunctionElevation
     /// plane up to the start of the ramp and on the profile of the branch once the ramp is over. A branch
     /// shorter than the ramp reaches its profile at its end.
     /// </summary>
+    /// <remarks>
+    /// Where roads run on top of each other they are one carriageway with one height, the mean of what each
+    /// would have at that point. A road that goes on returns to its own height over one ramp.
+    /// </remarks>
     /// <exception cref="ArgumentException">The junction has no such branch.</exception>
     public int HeightOnStrip(long segmentId, long distanceMm, Mm2 point)
     {
-        var (axis, cut) = BranchOf(segmentId);
+        var index = IndexOf(segmentId);
+        var branch = _branches[index];
+        if (_shared[index] is not { } shared)
+        {
+            return OwnHeight(branch, distanceMm, point);
+        }
+
+        if (distanceMm <= shared.EndMm)
+        {
+            return MeanHeight(shared.Roads, point);
+        }
+
+        var own = OwnHeight(branch, distanceMm, point);
+        var back = Math.Min(_rampMm, branch.Axis.Length - shared.EndMm);
+        var left = shared.EndMm + back - distanceMm;
+
+        return left <= 0
+            ? own
+            : Exact.ToGrid(own + Exact.Rounded((Int128)shared.OffsetTenthMm * left, back));
+    }
+
+    // The height the road would have if no other ran on top of it.
+    private int OwnHeight(BranchCut branch, long distanceMm, Mm2 point)
+    {
+        var (axis, cut) = branch;
         var onPlane = Platform.HeightAt(point);
         if (distanceMm <= cut)
         {
             return onPlane;
         }
 
-        var own = _profile.HeightAt(segmentId, distanceMm);
+        var own = _profile.HeightAt(axis.SegmentId, distanceMm);
         var ramp = Math.Min(_rampMm, axis.Length - cut);
 
         return distanceMm >= cut + ramp
@@ -141,8 +179,92 @@ public sealed class JunctionElevation
             (int)((Int128)ground.RiseSouthPpm * maxRisePpm / slope));
     }
 
-    // The platform first: a vertex it shares with a strip lies on its plane. One that two strips share, off
-    // the platform, takes its height from the first of them, so that every vertex has one height.
+    // An exact mean, so that the order of the roads does not change it.
+    private int MeanHeight(BranchCut[] roads, Mm2 point)
+    {
+        Int128 sum = 0;
+        foreach (var road in roads)
+        {
+            sum += OwnHeight(road, road.Axis.DistanceAlong(point), point);
+        }
+
+        return Exact.ToGrid(Exact.Rounded(sum, roads.Length));
+    }
+
+    // Strips of roads that run beside each other and share a vertex, directly or through a third one, are one
+    // carriageway. Null for a strip on its own.
+    private SharedStretch?[] SharedStretchesOf(JunctionPieces pieces)
+    {
+        var contours = new HashSet<int>[_branches.Length];
+        foreach (var piece in pieces.Pieces)
+        {
+            if (piece.Kind == JunctionPieceKind.Strip)
+            {
+                contours[IndexOf(piece.Id)] = [.. piece.Contour];
+            }
+        }
+
+        var group = GroupsOf(contours);
+        var stretches = new SharedStretch?[_branches.Length];
+        for (var i = 0; i < _branches.Length; i++)
+        {
+            var members = Array.FindAll(Indices(), j => group[j] == group[i]);
+            if (members.Length > 1)
+            {
+                var roads = Array.ConvertAll(members, j => _branches[j]);
+                var others = Array.FindAll(members, j => j != i).SelectMany(j => contours[j]);
+                stretches[i] = StretchOf(_branches[i], roads, [.. contours[i].Intersect(others)], pieces);
+            }
+        }
+
+        return stretches;
+    }
+
+    private int[] GroupsOf(HashSet<int>[] contours)
+    {
+        var group = Indices();
+        foreach (var i in Indices())
+        {
+            foreach (var j in Indices())
+            {
+                if (_branches[i].Axis.RunsBeside(_branches[j].Axis) && contours[i].Overlaps(contours[j]))
+                {
+                    var (kept, dropped) = (Math.Min(group[i], group[j]), Math.Max(group[i], group[j]));
+                    group = Array.ConvertAll(group, label => label == dropped ? kept : label);
+                }
+            }
+        }
+
+        return group;
+    }
+
+    private int[] Indices() => [.. Enumerable.Range(0, _branches.Length)];
+
+    // The carriageway ends at the farthest vertex the strip shares; the offset there is what fades out.
+    private SharedStretch StretchOf(BranchCut branch, BranchCut[] roads, int[] shared, JunctionPieces pieces)
+    {
+        long end = 0;
+        foreach (var i in shared)
+        {
+            end = Math.Max(end, branch.Axis.DistanceAlong(pieces.Vertices[i]));
+        }
+
+        Int128 offsets = 0;
+        var count = 0;
+        foreach (var i in shared)
+        {
+            var vertex = pieces.Vertices[i];
+            if (branch.Axis.DistanceAlong(vertex) == end)
+            {
+                offsets += (long)MeanHeight(roads, vertex) - OwnHeight(branch, end, vertex);
+                count++;
+            }
+        }
+
+        return new(roads, end, count == 0 ? 0 : (int)Exact.Rounded(offsets, count));
+    }
+
+    // The platform first: a vertex it shares with a strip lies on its plane.
     private int[] HeightsOf(JunctionPieces pieces)
     {
         var heights = new int?[pieces.Vertices.Length];
@@ -173,12 +295,14 @@ public sealed class JunctionElevation
         return Array.ConvertAll(heights, height => height!.Value);
     }
 
-    private BranchCut BranchOf(long segmentId)
+    private BranchCut BranchOf(long segmentId) => _branches[IndexOf(segmentId)];
+
+    private int IndexOf(long segmentId)
     {
         var found = Array.FindIndex(_branches, branch => branch.Axis.SegmentId == segmentId);
 
         return found >= 0
-            ? _branches[found]
+            ? found
             : throw new ArgumentException("The junction has no such branch.", nameof(segmentId));
     }
 }
