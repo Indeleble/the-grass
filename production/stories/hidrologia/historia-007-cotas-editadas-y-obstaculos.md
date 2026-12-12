@@ -7,12 +7,12 @@
 > **Estimación**: M
 > **Rama**: historia/hidrologia-007-cotas-editadas-y-obstaculos
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 15
-**Pruebas**: `pruebas.md` (en borrador), CA-19a, CA-19b, CA-19c, CA-19h
+**Pruebas**: `pruebas.md` (en borrador), CA-19a, CA-19b, CA-19c, CA-19h, CA-19i
 **Requisitos**: TR-agua-011
 **ADR**: ADR-0001 — Método del agua (aprobado), D3; ADR-0008 — Rejilla del terreno (aprobado), D6, D7
 **Resumen del ADR**: el solver solo conoce la cota efectiva de la celda; cambia en la fase 1 y el agua responde desde el paso siguiente.
@@ -29,9 +29,11 @@
 - [ ] CA-19b: el paso de agua que sigue a la fase 1 ya usa la cota nueva.
 - [ ] CA-19c: subir una celda con agua no la pierde: sale por las caras y el volumen se conserva.
 - [ ] CA-19h: ningún cambio de cota se rechaza por el agua que haya.
+- [ ] CA-19i: levantar un muro en una celda con agua no la pierde: el agua se queda en la celda del muro, sale por sus caras y el volumen se conserva.
 
 ## Notas de implementación
 - CA-19c (decisión del usuario, 2026-12-12, D1; especificación y `agua-nucleo.md` §7 coinciden): el agua desplazada se queda en la celda y sale por las caras en los subpasos siguientes. El test comprueba el volumen y que al reposar la celda rellenada queda seca.
+- CA-19i (decisión del usuario, 2026-12-12, D6; `production/informes/cambios-de-diseno/impacto-2026-12-12-muro-con-agua.md`): el muro es el mismo mecanismo de cota editada que el relleno de CA-19c; mismo test con la cota del muro.
 
 ## Fuera de alcance
 - Los edificios que suben la cota (construcción) y las pasarelas (caminos).
