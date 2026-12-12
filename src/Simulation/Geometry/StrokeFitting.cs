@@ -110,6 +110,40 @@ public static class StrokeFitting
         {
             _vertices = points.ConvertAll(point => new Vertex(point));
             _limits = limits;
+            LeaveOutFinalExcursion();
+        }
+
+        // Before anything is worked out: the fillet or the tangent that the tip of the excursion asks of the
+        // corner it leaves from can drop or bend the vertices before it, and dropping the tip later does not
+        // bring them back.
+        private void LeaveOutFinalExcursion()
+        {
+            // The longest way retraced first: its tip is as many legs before the end as the way back has.
+            for (var legs = (_vertices.Count - 1) / 2; legs > 0; legs--)
+            {
+                if (2 * legs < _vertices.Count && EndsRetracing(legs))
+                {
+                    _vertices.RemoveRange(_vertices.Count - (2 * legs), 2 * legs);
+                    if (_vertices.Count > 1)
+                    {
+                        _vertices[^2].HasDroppedAfter = true;
+                    }
+                }
+            }
+        }
+
+        private bool EndsRetracing(int legs)
+        {
+            var tip = _vertices.Count - 1 - legs;
+            for (var i = 1; i <= legs; i++)
+            {
+                if (_vertices[tip - i].Point != _vertices[tip + i].Point)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private int MinRadiusMm => _limits.Curve.MinRadiusMm;
