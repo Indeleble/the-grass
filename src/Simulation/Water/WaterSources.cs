@@ -58,8 +58,14 @@ internal static class WaterSources
         return served;
     }
 
+    // The edited cells count too: their chunk has to be computed (agua-nucleo §8).
     private static IEnumerable<CellIndex> Cells(WaterStepInput input)
     {
+        foreach (var edit in input.ElevationEdits)
+        {
+            yield return edit.Cell;
+        }
+
         foreach (var withdrawal in input.Withdrawals)
         {
             yield return withdrawal.Cell;

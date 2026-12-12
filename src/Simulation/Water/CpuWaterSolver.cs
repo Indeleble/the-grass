@@ -71,7 +71,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _clearChunk = chunk => ForEachCell(chunk, _clearCell);
         _shape = shape;
         _parameters = parameters;
-        _bed = bed.Select(level => level.Units * UnitsPerElevationUnit).ToArray();
+        _bed = bed.Select(BedUnits).ToArray();
         _moves = new int[shape.FaceCount];
         _current = new WaterState(shape);
         _next = new WaterState(shape);
@@ -177,12 +177,23 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
     }
 
-    // Edits and rain come with later stories; ignoring them would lose water without a word.
+    // Rain comes with a later story; ignoring it would lose water without a word.
     private static void ThrowIfNotSupported(WaterStepInput input)
     {
-        if (input.ElevationEdits.Count + input.Rain.Count > 0)
+        if (input.Rain.Count > 0)
         {
-            throw new NotSupportedException("The twin does not take elevation edits or rain yet.");
+            throw new NotSupportedException("The twin does not take rain yet.");
+        }
+    }
+
+    private static long BedUnits(Elevation bed) => bed.Units * UnitsPerElevationUnit;
+
+    // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces.
+    private void ApplyElevationEdits()
+    {
+        foreach (var edit in _input!.ElevationEdits)
+        {
+            _bed[edit.Cell.Value] = BedUnits(edit.Bed);
         }
     }
 
@@ -202,9 +213,10 @@ public sealed class CpuWaterSolver : IWaterSolver
     // The index of the substep within the step, not within the call, sets the pace of the activation.
     private void Substep(int index)
     {
-        // The sources go in once, before the chunks of the first substep are chosen.
+        // Edits and sources go in once, before the chunks of the first substep are chosen.
         if (index == 0)
         {
+            ApplyElevationEdits();
             _served = WaterSources.Apply(_current, _input!);
         }
 
