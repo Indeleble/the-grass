@@ -18,13 +18,14 @@ public sealed class LotVariantCodec(IContentTable<ResourceDefinition> resources)
     /// <summary>What of a variant names nothing in the content, or null.</summary>
     public string? FlawOf(LotVariant variant)
     {
-        if (!resources.Contains(variant.ResourceId) || variant.Discrete.IsDefault || variant.Continuous.IsDefault)
+        if (!resources.Contains(variant.ResourceId))
         {
             return $"the resource {variant.ResourceId}";
         }
 
         var definition = resources.Get(variant.ResourceId);
-        return AreDiscreteNamed(definition, variant.Discrete)
+        return !variant.Discrete.IsDefault && !variant.Continuous.IsDefault
+            && AreDiscreteNamed(definition, variant.Discrete)
             && AreContinuousInOrder(definition, variant.Continuous.AsSpan())
                 ? null
                 : $"a variant of '{resources.TextIdOf(variant.ResourceId)}'";
