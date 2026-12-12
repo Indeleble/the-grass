@@ -12,9 +12,14 @@ internal readonly record struct WadiSection(double Footprint, double HalfFloor, 
     // Half a diagonal of a cell: every cell the axis crosses has its centre this near.
     public static readonly double AxisReachM = CellM * DetMath.Sqrt(2) / 2;
 
-    // The least of its depth a wadi keeps down an askew scarp: shallower, its cells would stand too far over the bed
-    // that reaches the lip from the terrace (CA-04c). Technical.
-    private const double LeastScarpDepthShare = 0.66;
+    // The least of its depth a wadi keeps down an askew scarp: deeper, its walls pass the natural slope across a
+    // corner of the grid, turn to rock and leave the cells of the scarp beside them without a steep neighbour
+    // (CA-05d on the steepest channel). Technical.
+    private const double LeastScarpDepthShare = 0.38;
+
+    // How much steeper the ground falls across a wadi than the growth of the floodplain says: the curve of the axis
+    // draws the scarps closer on its inner side. Measured, technical.
+    private const double CrossSlopeMargin = 1.1;
 
     // Room under the steepest wall for the rounding of the heights to whole units. Technical.
     private const double WallRoundingShare = 0.99;
@@ -49,7 +54,7 @@ internal readonly record struct WadiSection(double Footprint, double HalfFloor, 
     // askew to the valley that bed leaves a step on the high side. The cut dies at the edge of the footprint,
     // and its walls give up what the ground already falls across the wadi, down to the least depth.
     public double ScarpCut(double distance, double crossSlope) =>
-        Math.Max(Footprint - Math.Max(distance, HalfFloor), 0) * Math.Max(WallSlope - crossSlope, LeastCutSlope);
+        Math.Max(Footprint - Math.Max(distance, HalfFloor), 0) * Math.Max(WallSlope - (CrossSlopeMargin * crossSlope), LeastCutSlope);
 
     // Half the flat floor: what is left of the width once the walls climb so much per metre.
     private static double HalfFloorOf(MapGenerationData data, double wallTangent)
