@@ -266,6 +266,54 @@ public class JunctionElevationTests
         Assert.True(shared > 4);
     }
 
+    // CA-GEO019-1 over runs of up to three roads, of any widths and lengths, where the outer two may not touch.
+    [Fact]
+    public void HeightOnStrip_AnyRunOfRoadsOnTopOfEachOther_AgreesWithEverySharedVertex()
+    {
+        int[] widths = [1_500, 2_000, 3_000, 4_000];
+        var node = JunctionCatalog.Node;
+        var random = new Random(19_019);
+        var shared = 0;
+
+        for (var round = 0; round < 1_500; round++)
+        {
+            var mainWidth = widths[random.Next(widths.Length)];
+            int[] at = [0, random.Next(2_000, 3_000), random.Next(4_000, 6_000)];
+            var nodes = at.Select((x, i) => new JunctionNode(10 + i, new(node.X + x, node.Z),
+            [
+                new(i + 1, new(node.X + (i == 0 ? -20_000 : at[i - 1]), node.Z), mainWidth),
+                new(i + 2, new(node.X + (i == 2 ? at[i] + 20_000 : at[i + 1]), node.Z), mainWidth),
+                new(100 + i, new(node.X + x, node.Z - random.Next(8_000, 30_000)),
+                    widths[random.Next(widths.Length)]),
+            ])).ToArray();
+            var junctions = CompoundJunction.Merge(nodes, JunctionCatalog.Shape, Limits());
+            if (junctions.Length != 1 || junctions[0].Pieces is not { } pieces)
+            {
+                continue;
+            }
+
+            var elevation = JunctionElevation.Of(pieces, new(node, Hillside), Grade, Sloping(100, 101));
+            var all = pieces.Pieces.ToArray();
+            foreach (var strip in all.Where(p => p.Kind == JunctionPieceKind.Strip && p.Id >= 100))
+            {
+                var others = all.Where(piece => piece != strip)
+                    .SelectMany(piece => piece.Contour.ToArray())
+                    .ToHashSet();
+                foreach (var i in strip.Contour.ToArray().Where(others.Contains))
+                {
+                    var vertex = pieces.Vertices[i];
+                    var height = elevation.HeightOnStrip(strip.Id, Math.Max(node.Z - vertex.Z, 0), vertex);
+                    Assert.True(
+                        height == elevation.VertexHeights[i],
+                        $"round {round}, strip {strip.Id}, {vertex}: {height} != {elevation.VertexHeights[i]}");
+                    shared++;
+                }
+            }
+        }
+
+        Assert.True(shared > 1_000, $"Only {shared} shared vertices were checked.");
+    }
+
     // CA-GEO019-2: at the far end of the shared border the two profiles are 200 and 400 tenths over the base.
     [Theory]
     [InlineData(100, 101)]
