@@ -25,7 +25,32 @@ internal readonly record struct ClosingDay(long Number, Ratio Counter, Ratio Nat
     }
 }
 
-/// <summary>The daily step of the life cycle: for now, the deaths by risk (ciclo-de-vida, rule 10).</summary>
+/// <summary>
+/// <c>lifecycle.daily</c> as the loop runs it: deaths by risk, pairing, conceptions and births, in that order.
+/// Whoever is drawn to die is out of the other three (C17).
+/// </summary>
+/// <param name="commands">The sink of the life cycle system, which gets the deaths before the births.</param>
+public sealed class LifecycleDailyChain(
+    LifecycleDailyProcess deaths,
+    PartnerFormation partners,
+    ConceptionStep conceptions,
+    BirthEmitter births,
+    ICommandSink commands) : IStepProcess
+{
+    public ProcessDescriptor Descriptor => LifecycleDailyProcess.Descriptor;
+
+    public void Run(in StepContext context)
+    {
+        // The steps finished, not the number of the step: the day and the ages are read from them (TD-232).
+        var completedSteps = context.CompletedSteps;
+        var drawn = deaths.Run(completedSteps, commands);
+        partners.Run(completedSteps, drawn);
+        conceptions.Run(completedSteps, drawn);
+        births.Run(completedSteps, drawn, commands);
+    }
+}
+
+/// <summary>The deaths by risk, the first part of the daily step (ciclo-de-vida, rule 10).</summary>
 public sealed class LifecycleDailyProcess(
     SettlerTable settlers, Calendar calendar, DeathRisk risk, DailyDeathRoll roll)
 {
