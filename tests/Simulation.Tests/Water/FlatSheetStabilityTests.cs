@@ -18,8 +18,7 @@ public class FlatSheetStabilityTests
     private const int SettlingSteps = 30;
     private const int CheckedSteps = 30;
 
-    // Red until the user picks the correction of story 031 (it changes a value fixed by ADR-0001 or agua-nucleo §4).
-    [Theory(Skip = "Story 031 blocked: the correction needs the user's decision")]
+    [Theory]
     [InlineData(32, 0.0, 0.02, 0.01)]
     [InlineData(32, 0.0, 0.2, 0.05)]
     [InlineData(32, 0.0, 1.0, 0.1)]

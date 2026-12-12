@@ -1,11 +1,11 @@
 # Historia 031: Estabilidad de la lámina en llano
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Bloqueada (decisión del usuario: opción de corrección)
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/r23-estabilidad-agua
+> **Rama**: main (test y causa raíz en sesion/r23-estabilidad-agua)
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
 
@@ -59,7 +59,7 @@ Desviación máxima respecto al nivel medio desde el paso 120 (lámina irregular
 - **B — `factor_cfl_2d` 0,8 → 0,7 (recomendada)**: α_sup = 0,595, un 11 % por debajo de √(θ/2) a cualquier profundidad. Es la opción 2 de S-7f («Rα 1/√2 + θ 0,9»: cumple con más margen). Solo cambia un valor de `data/`: sin parámetros ni fórmulas nuevas. Pide una nota de ADR-0001 (el valor 0,8 está en la nota del 2026-12-04), `agua-nucleo.md` §4 y el manifiesto. Coste frente al código actual: +13 a +15 % de subpasos en todas las profundidades; frente al planificador con margen que midieron los spikes (base del coste aceptado en ADR-0001: +17 a +28 % por paso), −20 % en lámina fina, +2 % a 0,35 m y +7 % a 1,3 m. El coste de cada subpaso en la GPU no cambia: solo cuántos hay.
 - **C — `factor_cfl_2d` 0,75**: más barata, pero se queda en el límite (3,02 mm a 1,3 m; 2,32 mm en 128 × 128). No se recomienda.
 
-[PREGUNTA: el usuario decide entre A, B y C; recomendada B]
+**Decidido por el usuario (2026-12-12, D12): opción B** (`factor_cfl_2d` 0,7).
 
 **Con B, archivos**: `data/water/core/core.jsonc` (valor), y en los tests `WaterTestValley.cs`, `WaterSubstepPlannerTests.cs` (cifras esperadas) y `WaterCoreDataTests.cs` (valor de los datos); se quita el `Skip` de `FlatSheetStabilityTests`. Con A: además `WaterSolverParameters.cs`, `WaterSubstepPlanner.cs`, `src/Content/WaterCoreBinding.cs` y el esquema.
 
@@ -74,6 +74,8 @@ Desviación máxima respecto al nivel medio desde el paso 120 (lámina irregular
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en verde.
 **Fallo inicial** (`dotnet test TheGrass.sln`, 2026-12-12, sin `Skip`): `UnevenSheetOnFlatGround_StaysLevel` falla en los 6 casos de lámina media y honda (32 × 32 con fondo a 0 y a 25 m, 64 × 64 a 25 m con 1,0–1,6 m y 128 × 128 a 0 m con 0,2–0,5 m) por desviación > 3 mm del nivel medio entre los pasos 30 y 60. Los 2 de lámina fina pasan (también estable con el planificador actual). Resto de la suite en verde: 6.736 pasan. El test se queda con `Skip` hasta la decisión.
+**Fallo inicial con la decisión** (2026-12-12, `dotnet test TheGrass.sln --filter "FlatSheetStabilityTests|WaterCoreDataTests"`, sin `Skip`, datos aún en 0,8): 7 fallan, 57 pasan. `BaseData_Parameters_AreThoseOfTheWaterCoreDocument` espera `CflSurfaceFactor` 7/10 y lee 4/5; `UnevenSheetOnFlatGround_StaysLevel` falla en 6 casos con `Assert.InRange` (0 - 120), p. ej. 53148 en 32 × 32 con 1,0–1,6 m.
+
 **Coste del test**: el caso de 128 × 128 tarda unos 2 min en Debug (todo el test, ~4 min). Si molesta, se puede pasar a `Explicit`.
 
 **Medida de CA-01b con B** (desviación máxima de una celda respecto al nivel medio desde el paso 120; balance 0 en todos):

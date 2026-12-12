@@ -22,7 +22,7 @@ public sealed class WaterCoreDataTests : IDisposable
         [ChunkSide] = "16",
         ["read_delay_steps"] = "8",
         ["cfl_alpha"] = "0.85",
-        ["cfl_surface_factor"] = "0.8",
+        ["cfl_surface_factor"] = "0.7",
         ["diffusion_theta"] = "0.9",
         ["activation_period_substeps"] = "8",
         ["min_substeps"] = "2",
@@ -44,7 +44,7 @@ public sealed class WaterCoreDataTests : IDisposable
                 ChunkSideCells: 16,
                 ReadDelaySteps: 8,
                 CflAlpha: new Ratio(85, 100),
-                CflSurfaceFactor: new Ratio(8, 10),
+                CflSurfaceFactor: new Ratio(7, 10),
                 DiffusionTheta: new Ratio(9, 10),
                 ActivationPeriodSubsteps: 8,
                 MinSubsteps: 2,
@@ -166,7 +166,7 @@ public sealed class WaterCoreDataTests : IDisposable
         [
             baseline with { ReadDelaySteps = 9 },
             baseline with { CflAlpha = new Ratio(8, 10) },
-            baseline with { CflSurfaceFactor = new Ratio(7, 10) },
+            baseline with { CflSurfaceFactor = new Ratio(8, 10) },
             baseline with { DiffusionTheta = new Ratio(8, 10) },
             baseline with { ActivationPeriodSubsteps = 4 },
             baseline with { MinSubsteps = 4 },
@@ -176,7 +176,7 @@ public sealed class WaterCoreDataTests : IDisposable
     }
 
     private static WaterCoreParameters Parameters() => new(
-        16, 8, new Ratio(85, 100), new Ratio(8, 10), new Ratio(9, 10), 8, 2, new Ratio(4, 1), new Ratio(10, 1));
+        16, 8, new Ratio(85, 100), new Ratio(7, 10), new Ratio(9, 10), 8, 2, new Ratio(4, 1), new Ratio(10, 1));
 
     private static string HashOf(WaterCoreParameters parameters)
     {
