@@ -207,7 +207,8 @@ internal sealed class DryStreams
             var bank = CellM * WadiSection.Tangent(data.River.MaxCrossingBankSlopeDeg);
             var fall = CellM * (skeleton.ElevationAt(0) - skeleton.ElevationAt(1));
             var depth = Math.Max(Math.Min(MouthSlopeShare * bank, (MouthRoundingShare * bank) - fall), 0);
-            return Math.Max(data.River.ChannelDepthM - depth, 0);
+            // The bank beside the channel is no higher than its wall (rule 2).
+            return Math.Max(Math.Min(data.River.ChannelDepthM, BankSection.Of(data).WallM) - depth, 0);
         }
 
         // The depth under the surface where that falls enough; elsewhere the least fall, over the mouth sill.

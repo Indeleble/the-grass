@@ -31,7 +31,7 @@ public sealed class ValleyHashTests(ITestOutputHelper output)
         var second = Generate("valle-2", MapTestData.Base);
 
         Assert.Equal(
-            (4, "E888309B64D8C5FA", "2B684FD0AF4E492A"),
+            (5, "60E5658ADBEA009E", "11910D3583C4FC29"),
             (GeneratedMap.GeneratorVersion, $"{Base.Value.ValleyHash:X16}", $"{second.ValleyHash:X16}"));
     }
 

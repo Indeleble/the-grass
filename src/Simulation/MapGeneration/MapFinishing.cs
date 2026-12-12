@@ -15,7 +15,7 @@ internal static class MapFinishing
     private const double ChunkM = ChunkRelief.ChunkSideCells * CellM;
 
     /// <summary>
-    /// Which cells are pieces, which no correction touches (rules 2 and 3): the channel with its flat bank, the
+    /// Which cells are pieces, which no correction touches (rules 2 and 3): the channel with its talus and flat bank, the
     /// scarp of the start curve, the start flat, and the pond with its connection.
     /// </summary>
     public static bool[] Pieces(MapSkeleton skeleton, MapGenerationData data, MapRelief relief, double bankFlatWidthM)
@@ -26,7 +26,7 @@ internal static class MapFinishing
         var halfDiagonal = DetMath.Sqrt(2) * ChunkM / 2;
         var (axis, channel) = (new ValleyProjection(skeleton.Axis.Line), new ValleyProjection(skeleton.Channel.Line));
         var profile = new ValleyProfile(skeleton, data);
-        var bank = ChunkRelief.HalfChannelOf(data) + bankFlatWidthM;
+        var bank = ChunkRelief.HalfChannelOf(data) + BankSection.Of(data).ReachM + bankFlatWidthM;
 
         for (var chunk = 0; chunk < chunksPerSide * chunksPerSide; chunk++)
         {
