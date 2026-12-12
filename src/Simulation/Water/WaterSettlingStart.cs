@@ -27,8 +27,9 @@ internal sealed record SettlingRiver(Ratio InflowM3PerS, Ratio ManningN, double 
 /// <summary>The water the settlement starts from, without running the solver (ADR-0001 D12).</summary>
 internal static class WaterSettlingStart
 {
-    // Universal: 0.1 L over a cell is 0.025 mm of sheet, and a unit of elevation is 0.1 mm.
-    private const int UnitsPerElevationUnit = 4;
+    private const int UnitsPerElevationUnit = (int)CpuWaterSolver.UnitsPerElevationUnit;
+
+    // Universal: a unit of elevation is 0.1 mm.
     private const int UnitsPerMetre = UnitsPerElevationUnit * 10_000;
 
     // Digits kept before rounding the visible depth up, so that 0.05 m is exactly 2000 units.

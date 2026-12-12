@@ -15,7 +15,7 @@ namespace TheGrass.Simulation.Water;
 public sealed class CpuWaterSolver : IWaterSolver
 {
     // Water units of depth in one unit of elevation (0.1 mm): 0.1 L over a cell is 0.025 mm of sheet.
-    private const long UnitsPerElevationUnit = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / 1_000_000;
+    internal const long UnitsPerElevationUnit = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / 1_000_000;
 
     private readonly GridShape _shape;
     private readonly long[] _bed;
