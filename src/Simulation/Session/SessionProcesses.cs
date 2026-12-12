@@ -93,7 +93,7 @@ internal static class SessionProcesses
             new SettlerAges(states.Settlers, game.Calendar, completedSteps),
             game.StepHours);
         var service = new NeedService(
-            needs, new FlowScale(game.Calendar.Factor), AbsentNeedSupply.Instance, game.StepHours);
+            needs, new FlowScale(game.Calendar.Factor), game.Request.Ports.Supply, game.StepHours);
         var ports = new NeedsStepPorts(
             wear,
             service,

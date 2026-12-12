@@ -97,6 +97,8 @@ Lo mantiene la sesión principal. Un término que no esté se añade en la histo
 | número de comandos en cola del buzón del jugador | `QueuedCount` (`PlayerCommandInbox`) |
 | distancia mínima de fusión de uniones por ancho / datos de uniones de caminos | `min_junction_distance_by_width` / `road_junctions` (`data/logistics/roads/junctions.jsonc`) |
 | causas de muerte (causas naturales, sed, hambre, frío) | `natural_causes` (sustituye a `risk` desde el 2026-12-08, con el mismo código 1), `water_deprivation`, `food_deprivation`, `heat_deprivation` |
+| emisor de los comandos de la creación de la partida | `game.creation` |
+| sistemas ausentes de la raíz (salud, avisos, puente necesidades–recursos) | `health`, `alerts`, `needs_resources_bridge` (lista `AbsentSystems`) |
 | huella de un plano (confirmación) / evaluación de un plano / parte / motivo | `PlanFingerprint` / `PlanEvaluation` / `PlanPart` / `PlanReason` (la «huella» de celdas ocupadas es otra cosa: `footprint`) |
 
 ## Términos de ciclo de vida (historias 001 a 003, 2026-12-06)

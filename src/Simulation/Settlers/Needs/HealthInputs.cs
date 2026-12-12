@@ -26,15 +26,15 @@ public interface IExtraDeathRisk
 /// What the life cycle reads for the risk of death (ciclo-de-vida, F2). Deprivation is that of any need with a
 /// level, rest included; conditions have none.
 /// </summary>
-public sealed class HealthInputs(NeedsDefinition needs, INeedLevelSource levels, IEffectiveHealthSource health)
+public sealed class HealthInputs(
+    NeedsDefinition needs, INeedLevelSource levels, IEffectiveHealthSource health, IExtraDeathRisk extra)
     : IHealthInputs
 {
     private readonly NeedStates _states = new(needs);
 
     public Ratio EffectiveHealth(SettlerId settler) => health.EffectiveHealthOf(settler);
 
-    // No system adds risk in the MVP; health will.
-    public Ratio ExtraYearlyRisk(SettlerId settler) => new(0, 1);
+    public Ratio ExtraYearlyRisk(SettlerId settler) => extra.ExtraYearlyRisk(settler);
 
     public bool IsInDeprivation(SettlerId settler)
     {

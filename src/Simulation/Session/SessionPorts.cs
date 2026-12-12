@@ -41,7 +41,8 @@ public sealed record SessionPorts
                 HomeCells is AbsentHomeCellSource
                 || HousingPlaces is AbsentHousingPlaces
                 || HomeCapacity is AbsentHomeCapacity),
-            ("needs_resources_bridge", Reservations is AbsentNeedReservations),
+            ("health", ExtraDeathRisk is AbsentExtraDeathRisk),
+            ("needs_resources_bridge", Reservations is AbsentNeedReservations || Supply is AbsentNeedSupply),
             ("settler_transport", Movement is AbsentSettlerMovement),
             ("storage", Sources is AbsentNeedSources),
             ("water", Water is AbsentWaterSource),

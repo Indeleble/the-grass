@@ -69,7 +69,8 @@ internal static class SessionStates
 
         var effective = new AbsentEffectiveHealth(game.Lifecycle.Health.ReferencePoints);
         var health = new NeedsHealthView(
-            new OnNeeds<HealthInputs>(needs, (rules, parts) => new HealthInputs(rules.Needs, parts.Levels, effective)));
+            new OnNeeds<HealthInputs>(needs, (rules, parts) => new HealthInputs(
+                rules.Needs, parts.Levels, effective, game.Request.Ports.ExtraDeathRisk)));
         return new SessionWorldStates(
             settlers,
             pregnancies,
@@ -141,10 +142,10 @@ internal static class SessionStates
         var definition = rules.Needs;
         var levels = new NeedLevels(definition);
         var rest = new ExhaustedRest(definition);
-        var water = new WaterExtraction(definition, new WaterPorts(ports.Water, ports.HomeCells, AbsentNeedSupply.Instance));
+        var water = new WaterExtraction(definition, new WaterPorts(ports.Water, ports.HomeCells, ports.Supply));
         var scale = new FlowScale(game.Calendar.Factor);
         var service = new NeedService(definition, scale, water, game.StepHours);
-        var burning = new FuelBurning(definition, scale, AbsentNeedSupply.Instance);
+        var burning = new FuelBurning(definition, scale, ports.Supply);
         var sources = new SourceSelection(
             definition, new ServiceAmounts(service, burning, scale), ports.Sources, ports.Reservations);
         var decision = new ServiceDecision(

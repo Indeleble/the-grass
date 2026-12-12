@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Time;
@@ -277,7 +278,7 @@ public sealed class DeprivationDeathTests
     private static HealthInputs Inputs(Ratio[] levels)
     {
         var source = new FixedSettler(levels, new Ratio(63, 2));
-        return new HealthInputs(Needs(), source, source);
+        return new HealthInputs(Needs(), source, source, AbsentExtraDeathRisk.Instance);
     }
 
     private static (string Deaths, ulong Hash) RunTwoSettlers(SettlerId first, SettlerId second)

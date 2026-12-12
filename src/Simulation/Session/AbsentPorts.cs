@@ -192,7 +192,7 @@ public sealed class AbsentExtraDeathRisk : IExtraDeathRisk
 
     public static AbsentExtraDeathRisk Instance { get; } = new();
 
-    public Ratio ExtraYearlyRisk(SettlerId settler) => throw new NotImplementedException();
+    public Ratio ExtraYearlyRisk(SettlerId settler) => new(0, 1);
 }
 
 /// <summary>
