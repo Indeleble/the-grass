@@ -1,5 +1,5 @@
 # Épica: Hidrología
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 41 (1 hecha, 4 implementadas sin cerrar, 1 en curso, 35 listas; contadas en las cabeceras el 2026-12-12)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 43 (1 hecha, 7 implementadas sin cerrar, 35 listas; contadas en las cabeceras el 2026-12-12)
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
 
@@ -46,8 +46,8 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 002 | Estado del agua y contratos | Lógica | Implementada | 0001 | P-W |
 | 003 | Planificador de subpasos | Lógica | Implementada | 0001 | P-W |
 | 004 | Gemela: núcleo de superficie | Lógica | Implementada | 0001 | P-W |
-| 005 | Activación, hilos y reparto del paso | Lógica | Lista | 0001 | P-W |
-| 006 | Entradas del paso y extracciones | Lógica | Lista | 0001, 0020 | P-W |
+| 005 | Activación, hilos y reparto del paso | Lógica | Implementada | 0001 | P-W |
+| 006 | Entradas del paso y extracciones | Lógica | Implementada | 0001, 0020 | P-W |
 | 007 | Cotas editadas y obstáculos | Lógica | Lista | 0001, 0008 | P-W |
 | 008 | Retardo de lectura y estado exportable | Integración | Lista | 0001 | P-W |
 | 009 | Asentamiento no explícito | Lógica | Lista | 0001, 0009 | P-W |
@@ -83,6 +83,8 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Lista | 0013, 0002 | P-W |
 | 038 | Lámina y estados publicados (CA-08e, 18d) | Integración | Lista | 0001, 0002 | P-W |
 | 039 | Núcleo de humedad en GPU | Integración | Lista | 0013 | P-W, P-G |
+| 040 | Las películas no activan trozos (D19; antes de la 029) | Lógica | Lista | 0001 | P-W |
+| 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Lista | 0001, 0020 | P-W |
 
 «Lista» significa sin bloqueo de decisión; las dependencias de cada historia dicen cuándo se puede empezar.
 
@@ -103,6 +105,9 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 ## Dependencias
 - Rejilla del terreno (hecha), bucle y hash, azar, números exactos, guardado (Base). Generación 015 (mapa estático del agua) para 009, 023 y 026.
 - Desbloquea: generación del mapa 021 (con 009 y 010), recursos 013 y 014, caminos (profundidad por celda), terraformación (bajo agua), suelo y vegetación.
+
+## Para la historia de canales (sin escribir; ADR-0020)
+H2 de la [revisión adversaria](../informes/revisiones/codigo-agua-adversaria-2026-12-12.md): el solver exige `periodo de activación ≤ lado del trozo` porque el agua cruza una cara por subpaso. El enlace de conducto salta la celda de muro (2 celdas) y los extendidos son diagonales: con los datos actuales (16 y 8) llega justo, con otros el agua saldría de los trozos activos y **se perdería**. La historia que traiga conductos valida `periodo × salto máximo ≤ lado` y añade la sonda P1 con un conducto en el borde de un trozo.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done.

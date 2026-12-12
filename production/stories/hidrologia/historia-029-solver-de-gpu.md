@@ -31,7 +31,7 @@
 
 ## Notas de implementación
 - El resto por cara es estado que se exporta y se carga (decisión D9 del 2026-12-12; agua-nucleo §2): unos 32 MB de GPU a 4 km.
-- La GPU lleva el resto en `float` y `WaterState` en coma fija de 2⁻³⁰. `[PREGUNTA: aplicada la recomendada: el núcleo cuantiza el resto a múltiplos de 2⁻²⁴ al acabar cada paso, que caben exactos en los dos formatos, para que cargar continúe igual]`
+- D20 (2026-12-12): el búfer del resto por cara de la GPU es el mismo entero de coma fija de 2⁻³⁰ que `WaterState`; no hay conversión ni cuantización.
 - La otra mitad del solver: historia 029b (núcleo) y 029c (lecturas asíncronas).
 
 ## Fuera de alcance

@@ -1,0 +1,64 @@
+# Historia 040: Las películas de agua no activan trozos
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/hidrologia-040-peliculas
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Condición previa**: ninguna nueva (`src/Simulation/Water/` ya existe).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), Pendiente de arquitectura
+**Pruebas**: revisión adversaria del núcleo (`production/informes/revisiones/codigo-agua-adversaria-2026-12-12.md`, H1 y sondas P1 y P5)
+**Requisitos**: TR-agua-004, TR-agua-007
+**ADR**: ADR-0001 — Método del agua (aprobado), D11, D14
+**Resumen del ADR**: solo se calculan los trozos activos; el resultado no depende de cuáles se salten.
+**Versión del ADR**: 2026-11-29 (con sus notas)
+**Decisión**: D19 del 2026-12-12 (`production/informes/decisiones-2026-12-12.md`)
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Comprobado en el código (2026-12-12)**: `CpuWaterSolver.HoldsWater` activa con agua > 0; `ClearCell` borra también el agua de las dos copias; `FinishStep` solo resume los trozos activos; `SurfaceFlux.Move` devuelve cero si la lámina de la cara ≤ `lamina_minima`.
+
+## Criterios de aceptación
+- [ ] CA-HID040-1: un trozo cuenta como «con agua» solo si alguna celda supera el umbral. El umbral en unidades sale de la misma comparación que `SurfaceFlux.Move` (`unidades × profundidad_por_unidad ≤ lamina_minima`), no de un número escrito: con otro `lamina_minima`, cambia solo.
+- [ ] CA-HID040-2 (resultado idéntico): en la sonda P1 (rotura de presa en ladera con escalón) y en la P5 (ladera que escurre y deja películas), la lámina, el caudal, el resto y el resumen de cada trozo son iguales bit a bit, en cada paso, a los de una ejecución que calcula todos los trozos.
+- [ ] CA-HID040-3: al dejar de calcular un trozo, su agua se conserva en las dos copias; el agua total del mapa es exacta en cada paso. El caudal y el resto de sus caras quedan a cero.
+- [ ] CA-HID040-4: el resumen del paso sigue contando las películas de los trozos no calculados (volumen, celdas mojadas, lámina máxima y superficie).
+- [ ] CA-HID040-5: en la sonda P5, cuando solo quedan películas y ningún vecino supera el umbral, no queda ningún trozo activo.
+- [ ] CA-HID040-6: extraer de una película, o aportar agua a su celda, activa el trozo y da el mismo resultado que calculando todo; guardar, cargar y continuar da lo mismo que no parar.
+
+## Notas de implementación
+- La cuenta de «calcular todos» se consigue por una costura interna del solver para tests, sin parámetro en `data/`.
+- El resumen de un trozo no calculado se guarda al apagarlo (su agua solo cambia por entradas, que lo activan). Cuando entren la infiltración y la evaporación (018, 020, 032) cambiará también apagado y habrá que rehacerlo: esas historias lo anotan.
+- El cambio de la regla de `agua-nucleo.md` §3 (`activate`) lo aplica la sesión principal.
+
+## Fuera de alcance
+- Infiltración y evaporación de las películas (018, 020, 032). GPU (029b). El subpaso local por trozo (H1b de la revisión).
+
+## Archivos
+- src/Simulation/Water/CpuWaterSolver.cs
+- src/Simulation/Water/SurfaceFlux.cs
+- src/Simulation/Water/WaterState.cs
+- tests/Simulation.Tests/Water/FilmActivationTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 005, 006.
+- Conflictos: `CpuWaterSolver.cs` con 007, 032 y 041; no a la vez.
+- Desbloquea: 029b (mismo criterio de activación en GPU); va antes de la 029.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta montaje 017: anotar como desviación.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

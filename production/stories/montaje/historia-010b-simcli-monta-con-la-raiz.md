@@ -1,7 +1,7 @@
 # Historia 010b: SimCli monta con la raíz, con semilla, azar y cabecera completa
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — espera a montaje 023 (orquestador; D16 del 2026-12-12)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -22,7 +22,7 @@
 **Comprobado en el código (2026-12-12)**: `Program.Run` construye `CommandTypeRegistry`, `CommandQueue`, `SimulationStep` y `SimulationWorld` (`Program.cs:65-70`); `--seed` no alimenta nada; `RunReport.cs:25` escribe siempre «none» como mods.
 
 ## Criterios de aceptación
-- [ ] CA-MON010b-1: `Program.cs` solo llama a `BaseGameContent.Load` y `GameSession.Build` y crea `InlineSimulationRunner`; no construye colas, registros, pasos ni mundos.
+- [ ] CA-MON010b-1: `Program.cs` solo llama a `BaseGameContent.Load` y a la creación de 023 (que monta con `GameSession.Build`) y crea `InlineSimulationRunner`; no genera terreno ni construye colas, registros, pasos o mundos.
 - [ ] CA-MON010b-2 (criterio 1 de ADR-0029): test de arquitectura que comprueba que `CommandQueue`, `SimulationStep` y `SimulationWorld` solo se construyen en `src/Simulation/Session/` dentro de `src` y `tools` (los tests quedan fuera).
 - [ ] CA-MON010b-3: `--seed` llega a la raíz: `--seed 1 --days 3` dos veces da el mismo hash; `--seed 2`, otro.
 - [ ] CA-MON010b-4: la cabecera escribe hash de `data/`, semilla, mods cargados (de la raíz) y la lista de sistemas ausentes en orden fijo.
@@ -30,8 +30,8 @@
 - [ ] CA-MON010b-6 (revisión r36): `--seed 1` y `--seed 2` dan hashes distintos (lo que 010a no puede exigir sin terreno distinto); el test de arquitectura de CA-2 falla hoy por `tools/SimCli/Program.cs:62-63` (fallo inicial esperado).
 
 ## Notas de implementación
-- `[PREGUNTA: aplicada la recomendada: mientras no esté el orquestador (estado-de-la-partida 004), SimCli obtiene el terreno con `MapGenerator` y la semilla antes de llamar a la raíz; cuando exista, crea por el orquestador (011)]`.
-- Revisión r36: ese camino provisional del terreno lo repite 013 en `Game`. Para no tener dos montajes del terreno (ADR-0029 descarta «dos raíces»), se escribe una sola vez en `src/Simulation/Session/` (p. ej. un método de la raíz o de la petición que genera el terreno con la semilla) y SimCli y `Game` lo llaman; desaparece cuando exista el orquestador. Si eso añade un archivo de `src`, sigue dentro del límite (3 de 6). Ver la decisión D-2 del informe `production/informes/revisiones/historias-montaje-raiz-2026-12-12.md`.
+- D16 (2026-12-12): **sin generación provisional**. SimCli crea la partida por el orquestador (023); no hay otro camino de terreno (anula la recomendada de la revisión r36, D-2).
+- El texto de `--seed` es la semilla de la creación; el tamaño del mapa sale de `data/`.
 
 ## Fuera de alcance
 - Guardar desde SimCli (guardado-y-carga 015). Línea base (017).
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 004, 010a.
+- Depende de: 004, 010a, 023.
 - Desbloquea: 017.
 - En paralelo con: 011, 013, 014.
 
