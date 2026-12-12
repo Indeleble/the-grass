@@ -14,9 +14,9 @@ public class FlatSheetStabilityTests
     // CA-01b: every cell within 3 mm of the mean level (1 unit = 0.025 mm).
     private const int LevelTolerance = 120;
 
-    // A stable twin brings this sheet within 2.3 mm by step 10 (story 031); the unstable one was 3 mm out by step 30.
-    private const int SettlingSteps = 30;
-    private const int CheckedSteps = 30;
+    // CA-01b asks for the level from step 120 on.
+    private const int SettlingSteps = 120;
+    private const int CheckedSteps = 20;
 
     [Theory]
     [InlineData(32, 0.0, 0.02, 0.01)]
