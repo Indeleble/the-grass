@@ -33,4 +33,5 @@ Registro de decisiones de arquitectura (ADR). Cada ADR cita los requisitos TR qu
 | [ADR-0026 — Identificadores técnicos en inglés y migración](adr-0026-identificadores-en-ingles.md) | aprobado | 2026-12-06 | 0 |
 | [ADR-0027 — Textos traducibles](adr-0027-traduccion.md) | aprobado | 2026-12-06 | 0 |
 | [ADR-0028 — Asignación con rutas (coste de camino y llegada del colono)](adr-0028-asignacion-con-rutas.md) | aprobado | 2026-12-07 | 1 |
+| [ADR-0029 — Raíz de composición de la partida](adr-0029-raiz-de-composicion-de-la-partida.md) | aprobado | 2026-12-12 | 0 |
 <!-- indice:fin -->

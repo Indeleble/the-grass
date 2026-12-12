@@ -1,7 +1,7 @@
 ---
 titulo: ADR-0029 — Raíz de composición de la partida
 sistema: transversal
-estado: borrador
+estado: aprobado
 fecha: 2026-12-12
 relacionados: [docs/20-arquitectura/requisitos-tecnicos.md, docs/20-arquitectura/manifiesto-de-control.md, production/informes/revisiones/cableado-2026-12-12.md, production/informes/deuda-tecnica.md, docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md, docs/40-decisiones/adr-0003-comandos.md, docs/40-decisiones/adr-0005-azar-determinista.md, docs/40-decisiones/adr-0007-datos-y-convenciones.md, docs/40-decisiones/adr-0010-publicacion-a-la-vista.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0021-modapi-y-mods.md, docs/40-decisiones/adr-0024-secuencia-de-creacion-de-la-partida.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/colonos/necesidades/especificacion.md]
 sustituye:
@@ -9,13 +9,13 @@ sustituye:
 
 # ADR-0029 — Raíz de composición de la partida
 
-Redactado sin usuario delante (`sesion/r8-adr-raiz`), a partir de la [revisión del cableado del 2026-12-12](../../production/informes/revisiones/cableado-2026-12-12.md), contrastada con el código y con los ADR aprobados. Decisión previa del usuario (2026-12-12): ADR corto, **una sola raíz compartida por SimCli y el juego**, con alternativas para elegir. Donde hay alternativa se ha escrito la recomendada, marcada `[PREGUNTA: aplicada la recomendada …]` y repetida en «Preguntas abiertas».
+Redactado sin usuario delante (`sesion/r8-adr-raiz`), a partir de la [revisión del cableado del 2026-12-12](../../production/informes/revisiones/cableado-2026-12-12.md), contrastada con el código y con los ADR aprobados. Decisión previa del usuario (2026-12-12): ADR corto, **una sola raíz compartida por SimCli y el juego**, con alternativas para elegir. Las alternativas las contestó el usuario el 2026-12-12 (ver «Preguntas cerradas»).
 
 ## Resumen
 Hoy ninguna pieza monta la partida: SimCli construye un mundo vacío y `Game` no usa la simulación. Se propone una única raíz de composición en `Simulation`, que recibe el contenido ya cargado y devuelve el mundo montado, más una única lista del contenido del juego base en `Content`. SimCli y el juego llaman a las dos y solo se diferencian en el ejecutor (en línea o con hilo). El ADR fija el orden de montaje, lo que la raíz comprueba al montar, qué se hace con lo que falta (procesos, `attributes.daily`, puertos de sistemas que no existen, mods en la fase 4, franjas, hilos) y la lista ordenada de historias.
 
 ## Fecha de la decisión
-Pendiente. Borrador del 2026-12-12.
+2026-12-12: aprobado por el usuario.
 
 ## Última verificación
 2026-12-12, contra el código de `src/` y `tools/SimCli` de la rama y contra ADR-0002 (D2, D4, D5, D7), ADR-0012 (D2), ADR-0021 (D2, D12), ADR-0024 (D1 a D5), ADR-0007 (punto 11) y la tabla de referencias del manifiesto de control. No se ha compilado ni ejecutado nada. Resultado del contraste con el informe de cableado:
@@ -81,12 +81,12 @@ Sin spike: no hay nada que medir para elegir.
 Diez decisiones. Ninguna elige ECS ni añade dependencias ni proyectos.
 
 ### D1. Ubicación: la raíz en `Simulation`, la lista del juego base en `Content`
-`[PREGUNTA: aplicada la recomendada, alternativa A — ver «Alternativas consideradas» para B y C]`
+`[decisión del usuario, 2026-12-12]`
 - **Raíz** (`Simulation`): una única pieza pública que recibe lo ya cargado y devuelve la partida montada. Nombre orientativo: `GameSession`. Es el único sitio de `src` que construye `CommandTypeRegistry`, `CommandQueue`, `SimulationStep` y `SimulationWorld` para una partida.
 - **Lista del juego base** (`Content`): una única función que carga y valida `data/` con todos los bindings y validadores del juego base. Es la lista que hoy está escrita a mano en `SimCli/Program.cs`.
 - **Puntos de entrada:** SimCli y `Game` llaman a la lista, después a la raíz y eligen ejecutor. No construyen nada más de la simulación. `Game` añade lo que solo es suyo (idioma, `.pck`, vista).
 - No se añade ningún ensamblado ni referencia. La tabla del manifiesto no cambia.
-- **Carpeta:** `[PREGUNTA: aplicada la recomendada, carpeta nueva `src/Simulation/Session/`]` el espacio de nombres `TheGrass.Simulation.Session` ya existe, pero la carpeta no. Crearla necesita el permiso del usuario; la alternativa es poner la raíz en `src/Simulation/GameStatus/`, donde hoy viven los archivos de ese espacio de nombres.
+- **Carpeta:** `[decisión del usuario, 2026-12-12]` el espacio de nombres `TheGrass.Simulation.Session` ya existe, pero la carpeta no. Su creación está autorizada.
 
 ### D2. Qué es la raíz y qué no es
 - La raíz **monta**: decide qué objetos existen y quién recibe a quién. No contiene reglas de juego ni valores de diseño.
@@ -128,7 +128,7 @@ La raíz no llama a piezas sueltas: todo lo que corre en un paso es un `IStepPro
 Los procesos de sistemas que aún no tienen código (agua, trabajo, transporte, logística, clima…) no se registran: entran con su épica.
 
 ### D5. `attributes.daily`
-`[PREGUNTA: aplicada la recomendada, opción (a)]`
+`[decisión del usuario, 2026-12-12]`
 - **(a) Recomendada: la raíz registra un proceso neutro con el identificador real `attributes.daily`,** que no hace nada, hasta que exista atributos.
   - `lifecycle.daily` conserva su arista y la lista dorada conserva el orden de TR-ciclo-005.
   - No se puede olvidar: cuando atributos registre su proceso real, el identificador repetido falla al montar («declared twice») y obliga a quitar el neutro.
@@ -138,7 +138,7 @@ Los procesos de sistemas que aún no tienen código (agua, trabajo, transporte, 
 La misma regla vale para cualquier otra arista hacia un sistema sin código que aparezca al montar.
 
 ### D6. Mods en la fase 4: solo `ModHost`
-`[PREGUNTA: aplicada la recomendada, opción (a)]`
+`[decisión del usuario, 2026-12-12]`
 - **(a) Recomendada: la única vía de los mods es `ModHost` (`mods.host`).** La raíz lo registra siempre, también con cero mods (MVP, ADR-0021 D12), y lo inicia una vez antes del primer paso. `SubscriberPhase` (`loop.subscribers`) no se registra y se retira en una historia de limpieza: no tiene ningún suscriptor implementado y su contención de mods duplica la del anfitrión.
 - (b) Mantener `SubscriberPhase` solo para suscriptores de origen Sistema y hacer que rechace el origen Mod. Deja dos procesos en la fase 4 sin que hoy ningún sistema lo necesite.
 - **Carga:** el anfitrión se inicia con el contador de pasos de la cabecera del guardado (ADR-0012 D2), porque hay que iniciarlo antes de construir el mundo que se va a restaurar.
@@ -156,20 +156,20 @@ Regla general:
 | `INeedSources`, `IWaterSource`, `IHomeCellSource` | almacenamiento, agua, edificios | Sin candidatas, sin coste, sin agua que sacar |
 | `INeedReservations` | puente con recursos (D10, historia 12) | No concede ninguna reserva |
 | `ISettlerMovement` | colonos/transporte | Nadie llega nunca |
-| `IHousingPlaces`, `IHomeCapacity`, `IHomeColdSource` | edificios, clima | Sin viviendas ni plazas; `[PREGUNTA]` la temperatura mínima de una casa que no existe no tiene valor neutro evidente |
-| `IDeclineAges` | atributos | `[PREGUNTA]` son valores de datos de atributos: o se adelanta su parámetro a `data/`, o el declive no se monta hasta atributos |
+| `IHousingPlaces`, `IHomeCapacity`, `IHomeColdSource` | edificios, clima | Sin viviendas ni plazas; la regla del frío en casa no se monta hasta que existan clima y edificios [decisión del usuario, 2026-12-12] |
+| `IDeclineAges` | atributos | El declive no se monta hasta que exista atributos [decisión del usuario, 2026-12-12] |
 | `IClockAndClimatePhase` | clima | No se asigna (ya es opcional en `SimulationStep`) |
 | `ISubscriberErrorSink` | — | Desaparece con `SubscriberPhase` (D6) |
 | `ISettlerAgeSource` | nada: no es un sistema ausente | Implementación real sobre la tabla de colonos y el calendario |
 
 - **Consecuencia aceptada:** con estos neutros, un colono moriría de privación en pocos días. No se oculta: es el mundo sin agua ni comida.
-- `[PREGUNTA: aplicada la recomendada]` Por eso el paso `fundadores` de ADR-0024 no se monta hasta que los puertos que mantienen vivo a un colono (fuentes, agua, movimiento) tengan implementación real. Hasta entonces el mundo montado no tiene colonos, salvo en tests que los crean por comando. La alternativa es un neutro «necesidad siempre cubierta», que este ADR descarta porque inventa un comportamiento que ninguna especificación describe.
+- `[decisión del usuario, 2026-12-12]` Por eso el paso `fundadores` de ADR-0024 no se monta hasta que los puertos que mantienen vivo a un colono (fuentes, agua, movimiento) tengan implementación real. Hasta entonces el mundo montado no tiene colonos, salvo en tests que los crean por comando. La alternativa es un neutro «necesidad siempre cubierta», que este ADR descarta porque inventa un comportamiento que ninguna especificación describe.
 
 ### D8. Franjas horarias a `data/`
 - Las franjas del día (tiempo, regla 6) pasan a un archivo de `data/` con esquema, y su binding entra en la lista del juego base de D1. Desaparece el parámetro `timeBandLimitsSeconds` que SimCli rellena hoy con «cada minuto es un límite»: SimCli y el juego validan lo mismo.
-- **Dirección de la validación:** `[PREGUNTA: aplicada la recomendada]` las franjas son datos de presentación (ninguna regla de la simulación las lee) y ADR-0007, punto 11, deja que los datos de presentación lean los de simulación para validar, nunca al revés. Por eso la regla «el sueño y el trabajo del horario por defecto caen en límites de franja» pasa a ser un validador cruzado **del archivo de franjas**, que lee el horario de necesidades. La comprobación es la misma; cambia quién la declara.
-- **Archivo:** `[PREGUNTA: aplicada la recomendada, `data/game/time/day_bands.jsonc`]` junto a `time.jsonc`, cuyo comentario ya remite las franjas a la presentación.
-- **Valores:** `[PREGUNTA]` la especificación de tiempo da las franjas como «propuesta» (noche 22–6 con peso bajo; 7:30–12 y 13:30–17 con 0,6; resto 1). El archivo no se puede escribir sin que el usuario confirme los valores.
+- **Dirección de la validación:** `[decisión del usuario, 2026-12-12]` las franjas son datos de presentación (ninguna regla de la simulación las lee) y ADR-0007, punto 11, deja que los datos de presentación lean los de simulación para validar, nunca al revés. Por eso la regla «el sueño y el trabajo del horario por defecto caen en límites de franja» pasa a ser un validador cruzado **del archivo de franjas**, que lee el horario de necesidades. La comprobación es la misma; cambia quién la declara.
+- **Archivo:** `[decisión del usuario, 2026-12-12]` junto a `time.jsonc`, cuyo comentario ya remite las franjas a la presentación.
+- **Valores:** confirmados como punto de partida los de tiempo, regla 6: noche 22–6 con peso bajo (el de su tabla de parámetros), 7:30–12 y 13:30–17 con 0,6 y el resto 1 [decisión del usuario, 2026-12-12].
 - Si el hash de `data/` incluye o no los datos de presentación lo fija ADR-0007; la historia lo comprueba y no lo cambia.
 
 ### D9. Hilos: una operación «entre pasos» en el ejecutor
@@ -206,7 +206,7 @@ Cada una cabe en 6 archivos o se parte al crearla. Las crea la sesión principal
 - **Fuera de esta lista, con dueño:**
   - Fundadores sin niveles de necesidad (A6, TD-325): es del paso `fundadores` de ADR-0024.
   - Versiones por trozo de `TerrainChangeRecorder` fuera del hash y del guardado (A3, sospecha): se comprueba en la historia 11; si se confirma, historia de la épica del terreno.
-  - `OrderLog` crece sin fin y nadie lo guarda (M1): `[PREGUNTA]` falta confirmar qué exige ADR-0003 sobre guardarlo.
+  - `OrderLog` crece sin fin y nadie lo guarda (M1): ya decidido en ADR-0012 (P7, 2026-12-02), se guarda entero en la sección `registro-ordenes`; la raíz debe conectarlo (historia 11).
 
 ### Diagrama
 ```
@@ -302,7 +302,6 @@ Las alternativas de D5, D6, D7 y D9 están en su decisión.
 - **El orden de inicio del anfitrión de mods al cargar** (antes de construir el mundo, con el paso de la cabecera) no está probado → criterio 4.
 - **La historia 8 (`needs.step`) no cabe en 6 archivos** → se parte por pieza al crearla.
 - **El puente necesidades–recursos tarda** → necesidades corre con el neutro y nadie consume existencias; no bloquea la raíz, pero sí cualquier partida con colonos.
-- **Las franjas, sin valores confirmados, bloquean la historia 3 y con ella la 4 y la 10** → es la primera pregunta que conviene contestar.
 
 ## Rendimiento
 - El montaje ocurre una vez por partida; su coste es despreciable frente a la generación del mapa.
@@ -332,20 +331,20 @@ Las alternativas de D5, D6, D7 y D9 están en su decisión.
 - **Sincronía con las especificaciones:** NOT ASSESSED salvo tiempo, regla 6 (franjas). Los identificadores de proceso son los del código (`lifecycle.daily`, `needs.shelter`, `terrain.changes`, `mods.host`); `needs.step` es el de ADR-0028.
 
 ## Preguntas abiertas
-1. `[PREGUNTA: aplicada la recomendada, A]` **Ubicación (D1).** A) raíz en `Simulation` y lista en `Content`; B) todo en `Content`; C) ensamblado nuevo `TheGrass.Composition`.
-2. `[PREGUNTA: aplicada la recomendada, carpeta nueva]` **Carpeta (D1).** ¿Permiso para crear `src/Simulation/Session/`, o la raíz va en `src/Simulation/GameStatus/`?
-3. `[PREGUNTA: aplicada la recomendada, (a)]` **`attributes.daily` (D5).** (a) proceso neutro con el identificador real; (b) quitar la arista hasta que exista atributos.
-4. `[PREGUNTA: aplicada la recomendada, (a)]` **Mods en la fase 4 (D6).** (a) solo `ModHost` y retirar `SubscriberPhase`; (b) conservar `SubscriberPhase` solo para sistemas.
-5. `[PREGUNTA: aplicada la recomendada]` **Fundadores y neutros (D7).** ¿El paso `fundadores` espera a que fuentes, agua y movimiento sean reales (recomendada), o se admite un neutro «necesidad siempre cubierta»?
-6. `[PREGUNTA]` **`IHomeColdSource` e `IDeclineAges` (D7).** No tienen neutro evidente. ¿Se adelantan sus valores a `data/`, o las piezas que los leen no se montan hasta que existan clima y atributos?
-7. `[PREGUNTA]` **Valores de las franjas (D8).** ¿Se confirman los propuestos en tiempo, regla 6? Bloquea las historias 3, 4 y 10.
-8. `[PREGUNTA: aplicada la recomendada]` **Dueño de la validación franjas–horario y archivo (D8).** Validador del archivo de franjas, en `data/game/time/day_bands.jsonc`. La alternativa (franjas como dato de simulación, leído por el validador del horario) choca con ADR-0007, punto 11.
-9. `[PREGUNTA: aplicada la recomendada]` **Puente necesidades–recursos (D10, A1).** ¿ADR corto propio antes de la historia 12 (recomendada), o nota en ADR-0015?
-10. `[PREGUNTA]` **`OrderLog` (D10, M1).** ¿Se guarda con la partida? Falta contrastarlo con ADR-0003.
+Ninguna.
 
-## Recomendación
-Aprobar con la alternativa A y las recomendadas de D5, D6 y D9. Antes de aprobar conviene contestar las preguntas 2 (carpeta nueva) y 7 (valores de las franjas), que son las que bloquean historias. Las historias 1, 2, 5, 6 y 9 no dependen de ninguna pregunta salvo la 3 y la 6 (historia 9).
+### Preguntas cerradas (decisiones del usuario, 2026-12-12)
+1. **Ubicación (D1):** A, raíz en `Simulation` y lista del juego base en `Content`.
+2. **Carpeta (D1):** autorizada `src/Simulation/Session/`.
+3. **`attributes.daily` (D5):** (a), proceso neutro con el identificador real.
+4. **Mods en la fase 4 (D6):** (a), solo `ModHost`; se retira `SubscriberPhase`.
+5. **Fundadores (D7):** el paso `fundadores` espera a que fuentes, agua y movimiento sean reales.
+6. **Frío en casa y declive (D7):** no se montan hasta que existan clima y atributos.
+7. **Franjas (D8):** confirmados los valores propuestos.
+8. **Validación franjas–horario (D8):** la declara el archivo de franjas.
+9. **Puente necesidades–recursos (D10):** ADR corto propio antes de su historia.
+10. **`OrderLog`:** ya estaba decidido en ADR-0012 (P7): se guarda entero.
 
 ## Decisión del usuario
-- **2026-12-12:** ADR corto, con una sola raíz compartida por SimCli y el juego, y alternativas para elegir.
-- Pendiente: aprobación y las diez preguntas.
+- **2026-12-12:** ADR corto, con una sola raíz compartida por SimCli y el juego.
+- **2026-12-12:** aprobado, con las respuestas de «Preguntas cerradas».
