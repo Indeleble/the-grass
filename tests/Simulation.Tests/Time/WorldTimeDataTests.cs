@@ -70,7 +70,7 @@ public sealed class WorldTimeDataTests : IDisposable
 
         // The id of the step rules is only seen by a validator that must run after them.
         var content = new ContentLoader(
-            DataFolderTests.Find(), [SubstrateBinding.Table, SpeciesBinding.Table, .. ResourceCatalogBinding.Tables, ResourceCatalogBinding.ReturnForms],
+            DataFolderTests.Find(), [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table, .. ResourceCatalogBinding.Tables, ResourceCatalogBinding.ReturnForms],
             [new RunsAfterStepRules()],
             parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters, WaterCoreBinding.Parameters, MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters]).Load();
 

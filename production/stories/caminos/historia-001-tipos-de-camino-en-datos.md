@@ -1,13 +1,13 @@
 # Historia 001: Tipos de camino en datos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/caminos-001-tipos-de-camino
+> **Rama**: main (sesión admin, sin rama de historia)
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), reglas 2, 13 y Parámetros
@@ -45,7 +45,9 @@
 - data/logistics/roads/types.schema.json
 - src/Content/RoadTypeBinding.cs
 - src/Content/RoadTypeValidator.cs
-- el archivo donde se registran las tablas del contenido
+- tools/SimCli/Program.cs
+- tests/Simulation.Tests/Content/DataFolderTests.cs
+- tests/Simulation.Tests/Time/WorldTimeDataTests.cs
 - tests/Simulation.Tests/Content/RoadTypesTests.cs
 
 ## Casos de prueba
@@ -54,6 +56,11 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test que valida `data/` contra su esquema, en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadTypesTests"`: 9 tests, los 9 en error.
+```
+System.NotImplementedException : The method or operation is not implemented.
+Con error: 9, Superado: 0, Total: 9
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
