@@ -25,5 +25,6 @@ public sealed class InlineSimulationRunner(SimulationWorld world) : ISimulationR
 
     public ulong HashState() => world.ComputeHash().Total;
 
-    public T RunBetweenSteps<T>(Func<T> action) => throw new NotImplementedException();
+    // The caller is the simulation thread: whoever asks from inside a step goes through SimulationWorld.AtBoundary.
+    public T RunBetweenSteps<T>(Func<T> action) => action();
 }

@@ -58,7 +58,10 @@ public sealed class SimulationWorld : ISteppedWorld
         .OrderBy(state => state.SystemId, StringComparer.Ordinal)
         .ToArray();
 
-    /// <summary>Runs the action now if no step is running, and otherwise when the running one ends.</summary>
+    /// <summary>
+    /// Runs the action now if no step is running, and otherwise when the running one ends. Only for the simulation
+    /// thread, as its queue is not synchronised: the others go through <see cref="ISimulationRunner.RunBetweenSteps"/>.
+    /// </summary>
     internal void AtBoundary(Action action)
     {
         if (_isStepping)
