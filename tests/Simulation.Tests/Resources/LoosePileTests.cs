@@ -31,16 +31,16 @@ public class LoosePileTests
     {
         _state = new ResourceState(_catalogue);
         var types = new CommandTypeRegistry();
-        ResourceCommands.Register(types);
         var emitters = new EmitterTable([Miner], []);
-        _queue = new CommandQueue(types, emitters);
         var owners = new StockFlowOwners(emitters, _catalogue.IdOf);
         var ownership = new ResourceOwnership(owners);
         ownership.Declare(Excavated, ResourceChangeKind.Extraction, Miner);
         owners.Close();
         _excavated = owners.KeyOf(Excavated);
-        ResourceCommands.Handle(
-            _queue, _state, ownership, new ContentTable<ReturnForm>(Array.Empty<ContentEntry<ReturnForm>>()));
+        var forms = new ContentTable<ReturnForm>(Array.Empty<ContentEntry<ReturnForm>>());
+        ResourceCommands.Register(types, new LotVariantCodec(_catalogue), new StockFlowCodec(owners), forms);
+        _queue = new CommandQueue(types, emitters);
+        ResourceCommands.Handle(_queue, _state, ownership, forms);
     }
 
     private ResourceSites Sites => _state.Sites;

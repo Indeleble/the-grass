@@ -91,16 +91,45 @@ public static class ResourceFlowRejections
 /// <summary>The registration of the commands of entries and exits.</summary>
 public static class ResourceCommands
 {
-    public static void Register(CommandTypeRegistry types)
+    public static void Register(
+        CommandTypeRegistry types,
+        LotVariantCodec variants,
+        StockFlowCodec flows,
+        IContentTable<ReturnForm> returnForms)
     {
         ArgumentNullException.ThrowIfNull(types);
+        ArgumentNullException.ThrowIfNull(variants);
+        ArgumentNullException.ThrowIfNull(flows);
+        ArgumentNullException.ThrowIfNull(returnForms);
         types.Register<EnterResourceCommand, ResourceState>(
-            EnterResourceCommand.Declaration, EnterResourceCommand.CheckShape);
+            EnterResourceCommand.Declaration,
+            (in EnterResourceCommand command) =>
+                EnterResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant)
+                ?? CheckFlow(flows, command.Flow));
         types.Register<LeaveResourceCommand, ResourceState>(
-            LeaveResourceCommand.Declaration, LeaveResourceCommand.CheckShape);
+            LeaveResourceCommand.Declaration,
+            (in LeaveResourceCommand command) =>
+                LeaveResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant)
+                ?? CheckFlow(flows, command.Flow)
+                ?? CheckReturnForm(returnForms, command.ReturnForm));
         types.Register<EnterLooseResourceCommand, ResourceState>(
-            EnterLooseResourceCommand.Declaration, EnterLooseResourceCommand.CheckShape);
+            EnterLooseResourceCommand.Declaration,
+            (in EnterLooseResourceCommand command) =>
+                EnterLooseResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant)
+                ?? CheckFlow(flows, command.Flow));
     }
+
+    internal static string? CheckFlow(StockFlowCodec flows, StockFlowKey flow) =>
+        flows.FlawOf(flow) is { } flaw ? ReservationCommands.NamesNothing(flaw) : null;
+
+    // No form is a matter of the kind of the exit, which its owner judges when it applies.
+    private static string? CheckReturnForm(IContentTable<ReturnForm> returnForms, int? form) =>
+        form is { } id && !returnForms.Contains(id)
+            ? ReservationCommands.NamesNothing($"the return form {id}")
+            : null;
 
     /// <summary>The command that brings that lot in as a loose pile.</summary>
     public static EnterLooseResourceCommand LooseEntry(StockFlowKey flow, CellIndex cell, Lot lot)

@@ -14,17 +14,19 @@ public sealed class StockFlowCodec(StockFlowOwners flows)
 {
     private const string NoType = "";
 
+    /// <summary>What of a flow names no declared one, or null. "No type" names no flow and is not a flaw.</summary>
+    public string? FlawOf(StockFlowKey flow) =>
+        flow == default || flows.FlowOf(flow).TextId is not null ? null : $"the stock flow {flow.Value}";
+
     /// <summary>Throws <see cref="InvalidOperationException"/> on a number that names no flow.</summary>
     public void Write(StockFlowKey flow, ICanonicalWriter writer)
     {
-        if (flow == default)
+        if (FlawOf(flow) is { } flaw)
         {
-            writer.Write(NoType);
-            return;
+            throw Unnamed(flaw);
         }
 
-        var id = flows.FlowOf(flow);
-        writer.Write(id.TextId ?? throw Unnamed($"the stock flow {flow.Value}"));
+        writer.Write(flow == default ? NoType : flows.FlowOf(flow).TextId!);
     }
 
     public StockFlowKey Read(ICanonicalReader reader)

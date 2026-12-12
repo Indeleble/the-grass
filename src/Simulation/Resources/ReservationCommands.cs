@@ -75,13 +75,25 @@ public static class ReservationRejections
 /// <summary>The registration of the commands of reservations and commitments.</summary>
 public static class ReservationCommands
 {
-    public static void Register(CommandTypeRegistry types)
+    public static void Register(CommandTypeRegistry types, LotVariantCodec variants)
     {
-        types.Register<ReserveCommand, ResourceState>(ReserveCommand.Declaration, ReserveCommand.CheckShape);
+        ArgumentNullException.ThrowIfNull(types);
+        ArgumentNullException.ThrowIfNull(variants);
+        types.Register<ReserveCommand, ResourceState>(
+            ReserveCommand.Declaration,
+            (in ReserveCommand command) =>
+                ReserveCommand.CheckShape(in command)
+                ?? CheckVariant(variants, command.Variant));
         types.Register<CancelReservationCommand, ResourceState>(
-            CancelReservationCommand.Declaration, CancelReservationCommand.CheckShape);
+            CancelReservationCommand.Declaration,
+            (in CancelReservationCommand command) =>
+                CancelReservationCommand.CheckShape(in command)
+                ?? CheckVariant(variants, command.Variant));
         types.Register<ReleaseCommitmentCommand, ResourceState>(
-            ReleaseCommitmentCommand.Declaration, ReleaseCommitmentCommand.CheckShape);
+            ReleaseCommitmentCommand.Declaration,
+            (in ReleaseCommitmentCommand command) =>
+                ReleaseCommitmentCommand.CheckShape(in command)
+                ?? CheckVariant(variants, command.Variant));
         types.Register<SetStorageAvailabilityCommand, ResourceState>(
             SetStorageAvailabilityCommand.Declaration, SetStorageAvailabilityCommand.CheckShape);
     }
@@ -113,6 +125,12 @@ public static class ReservationCommands
 
         return group.Value < 0 ? "its group is negative" : null;
     }
+
+    // Asked after the shape of the command itself, which has already refused a variant left at default.
+    internal static string? CheckVariant(LotVariantCodec variants, LotVariant variant) =>
+        variants.FlawOf(variant) is { } flaw ? NamesNothing(flaw) : null;
+
+    internal static string NamesNothing(string what) => $"{what} names nothing in the content of this game";
 
     private static CommandResult Accept(bool isStorage, bool isEnough = true)
     {

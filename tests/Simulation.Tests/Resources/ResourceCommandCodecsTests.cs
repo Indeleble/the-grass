@@ -537,7 +537,7 @@ public class ResourceCommandCodecsTests
     /// A game with the resources of <see cref="ResourceFixtures"/>, two flows and two forms, plus a resource, a flow
     /// and a form named <paramref name="first"/> that go before all of them.
     /// </summary>
-    private sealed class Game
+    internal sealed class Game
         : ICommandHandler<EnterResourceCommand>,
             ICommandHandler<EnterLooseResourceCommand>,
             ICommandHandler<LeaveResourceCommand>,
@@ -550,7 +550,8 @@ public class ResourceCommandCodecsTests
             ICommandHandler<EnterTransitResourceCommand>,
             ICommandHandler<RemoveStorageCommand>
     {
-        private const string System = "mining";
+        public const string System = "mining";
+        public const string Mod = "mod_a";
 
         private readonly ContentTable<ResourceDefinition> _resources;
         private readonly StockFlowOwners _flows;
@@ -559,7 +560,7 @@ public class ResourceCommandCodecsTests
         public Game(string? first = null)
         {
             _resources = first is null ? ResourceFixtures.Catalogue() : ResourceFixtures.Catalogue(first);
-            var emitters = new EmitterTable([System], []);
+            var emitters = new EmitterTable([System], [Mod]);
             _flows = new StockFlowOwners(emitters, _resources.IdOf);
             foreach (var flow in BaseFlows.Concat(first is null ? [] : [$"{first}.{first}"]))
             {
@@ -571,15 +572,15 @@ public class ResourceCommandCodecsTests
                 .Concat(first is null ? [] : [first])
                 .Select(id => new ContentEntry<ReturnForm>(id, new ReturnForm(), "base")));
 
-            var types = new CommandTypeRegistry();
-            ResourceCommands.Register(types);
-            ReservationCommands.Register(types);
-            TransferCommands.Register(types);
+            var variants = new LotVariantCodec(_resources);
+            var flows = new StockFlowCodec(_flows);
+            var types = Types = new CommandTypeRegistry();
+            ResourceCommands.Register(types, variants, flows, _forms);
+            ReservationCommands.Register(types, variants);
+            TransferCommands.Register(types, variants, flows);
             types.Close();
 
             Codecs = new CommandCodecs(types);
-            var variants = new LotVariantCodec(_resources);
-            var flows = new StockFlowCodec(_flows);
             ResourceCommandCodecs.AddTo(Codecs, variants, flows, _forms);
             ReservationCommandCodecs.AddTo(Codecs, variants);
             TransferCommandCodecs.AddTo(Codecs, variants, flows);
@@ -588,6 +589,8 @@ public class ResourceCommandCodecsTests
             RegisterHandlers();
             State = new CommandQueueState(Queue, Codecs);
         }
+
+        public CommandTypeRegistry Types { get; }
 
         public CommandCodecs Codecs { get; }
 

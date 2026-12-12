@@ -259,19 +259,21 @@ public class TransferTests
         {
             State = new ResourceState(Catalogue);
             var types = new CommandTypeRegistry();
-            ResourceCommands.Register(types);
-            ReservationCommands.Register(types);
-            TransferCommands.Register(types);
             var emitters = new EmitterTable([Hauler], []);
-            _queue = new CommandQueue(types, emitters);
             _owners = new StockFlowOwners(emitters, Catalogue.IdOf);
             var ownership = new ResourceOwnership(_owners);
             ownership.Declare(Extracted, ResourceChangeKind.Extraction, Hauler);
             ownership.Declare(Consumed, ResourceChangeKind.Consumption, Hauler);
             ownership.Declare(Recovered, ResourceChangeKind.Recovery, Hauler);
             _owners.Close();
-            ResourceCommands.Handle(
-                _queue, State, ownership, new ContentTable<ReturnForm>(Array.Empty<ContentEntry<ReturnForm>>()));
+            var forms = new ContentTable<ReturnForm>(Array.Empty<ContentEntry<ReturnForm>>());
+            var variants = new LotVariantCodec(Catalogue);
+            var flows = new StockFlowCodec(_owners);
+            ResourceCommands.Register(types, variants, flows, forms);
+            ReservationCommands.Register(types, variants);
+            TransferCommands.Register(types, variants, flows);
+            _queue = new CommandQueue(types, emitters);
+            ResourceCommands.Handle(_queue, State, ownership, forms);
             ReservationCommands.Handle(_queue, State.Sites);
             TransferCommands.Handle(_queue, State, ownership);
         }

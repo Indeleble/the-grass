@@ -286,7 +286,7 @@ public class ReservationTests
         {
             State = new ResourceState(catalogue);
             var types = new CommandTypeRegistry();
-            ReservationCommands.Register(types);
+            ReservationCommands.Register(types, new LotVariantCodec(catalogue));
             Queue = new CommandQueue(types, new EmitterTable(Systems, []));
             ReservationCommands.Handle(Queue, State.Sites);
         }

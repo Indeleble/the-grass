@@ -111,15 +111,27 @@ public readonly record struct RemoveStorageCommand(SiteId Storage, ImmutableArra
 /// <summary>The registration of the commands that move amounts between sites.</summary>
 public static class TransferCommands
 {
-    public static void Register(CommandTypeRegistry types)
+    public static void Register(CommandTypeRegistry types, LotVariantCodec variants, StockFlowCodec flows)
     {
         ArgumentNullException.ThrowIfNull(types);
+        ArgumentNullException.ThrowIfNull(variants);
+        ArgumentNullException.ThrowIfNull(flows);
         types.Register<PickUpResourceCommand, ResourceState>(
-            PickUpResourceCommand.Declaration, PickUpResourceCommand.CheckShape);
+            PickUpResourceCommand.Declaration,
+            (in PickUpResourceCommand command) =>
+                PickUpResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant));
         types.Register<DeliverResourceCommand, ResourceState>(
-            DeliverResourceCommand.Declaration, DeliverResourceCommand.CheckShape);
+            DeliverResourceCommand.Declaration,
+            (in DeliverResourceCommand command) =>
+                DeliverResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant));
         types.Register<EnterTransitResourceCommand, ResourceState>(
-            EnterTransitResourceCommand.Declaration, EnterTransitResourceCommand.CheckShape);
+            EnterTransitResourceCommand.Declaration,
+            (in EnterTransitResourceCommand command) =>
+                EnterTransitResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant)
+                ?? ResourceCommands.CheckFlow(flows, command.Flow));
         types.Register<RemoveStorageCommand, ResourceState>(
             RemoveStorageCommand.Declaration, RemoveStorageCommand.CheckShape);
     }
