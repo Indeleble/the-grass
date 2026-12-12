@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: historia/estado-de-la-partida-002-entradas-de-la-creacion
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), reglas 2 y 3; casos 1 y 2
@@ -40,7 +40,8 @@
 ## Archivos
 - src/Simulation/GameStatus/CreationRequest.cs
 - src/Simulation/GameStatus/CreationValidator.cs
-- data/partida/creacion.jsonc
+- data/game/setup/creation.jsonc
+- data/game/setup/creation.schema.json
 - tests/Simulation.Tests/Partida/CreationRequestTests.cs
 
 ## Casos de prueba
@@ -53,7 +54,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: production/stories/estado-de-la-partida/historia-001-maquina-de-estados.md; production/stories/registro-de-contenido/historia-011-cargador-de-contenido.md
-- Condición previa (permiso del usuario): carpeta `data/partida/`.
+- Carpeta `data/game/setup/`: autorizada (D22 del 2026-12-12).
 - Desbloquea: historia 004
 
 ## Definición de hecho (copiada de CLAUDE.md)

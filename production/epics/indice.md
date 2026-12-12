@@ -19,15 +19,15 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 18 | 5 | 0 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 1 | 2 | 0 | Lista |
 | [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 11 | 0 | 0 | 0 | Hecha |
-| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 18 | 2 | 0 | 2 | Lista |
+| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 18 | 8 | 0 | 3 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 23 | 5 | 0 | 18 | 0 | Lista |
-| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 29 | 1 | 3 | 25 | 0 | Lista |
+| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 43 | 1 | 7 | 35 | 0 | Lista |
 | [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 27 | 0 | 5 | 22 | 0 | Lista |
 | [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 29 | 0 | 0 | 28 | 1 | Lista |
-| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 22 | 0 | 2 | 19 | 1 | Lista |
-| **Total** | | | **451** | **245** | **53** | **132 (3)** | **21** | |
+| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 25 | 0 | 11 | 10 | 4 | Lista |
+| **Total** | | | **475** | **245** | **72** | **133 (3)** | **25** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-12. **Sin cerrar** son las `Implementada` (52) y `En curso` (1, bucle-y-hash 015): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
+Cifras contadas en las cabeceras de las historias el 2026-12-12. **Sin cerrar** son las `Implementada` (71) y `En curso` (1, bucle-y-hash 015): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
 
 Las épicas de la Base están creadas y divididas en historias.
 
@@ -112,4 +112,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Siguiente paso
-Plan de corrección del 2026-12-12 (`production/informes/plan-correccion-2026-12-12.md`): códecs, geometría y agua; montar la partida (épica montaje); cerrar las 53 historias sin cerrar y seguir por la base del juego (terreno, hidrología y caminos). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar.
+Plan de corrección del 2026-12-12 (`production/informes/plan-correccion-2026-12-12.md`): códecs, geometría y agua; montar la partida (épica montaje); cerrar las 72 historias sin cerrar y seguir por la base del juego (terreno, hidrología y caminos). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar.

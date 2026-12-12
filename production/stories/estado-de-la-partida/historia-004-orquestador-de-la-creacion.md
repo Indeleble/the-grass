@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/estado-de-la-partida-004-orquestador-de-la-creacion
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: 2026-12-08
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (estado: aprobado), reglas 4 y 9
@@ -32,6 +32,7 @@
 - [ ] CA-EST004-4: misma semilla, tamaño y datos dan la misma secuencia de comandos y el mismo hash.
 - [ ] CA-EST004-5: un comando rechazado hace que aplicar lo pendiente devuelva falso y no haya entrega.
 - [ ] CA-EST004-6 (añadido el 2026-12-08): GIVEN una creación con varias rondas de comandos, todas en el paso 0, y un rechazo en una ronda que no es la última WHEN se aplica lo pendiente THEN el rechazo se detecta tras esa ronda, la creación falla y no hay entrega; los resultados de cada ronda se pueden leer antes de la siguiente. Motivo: cada `ApplyPending` borra los resultados anteriores (`CommandQueue.Outcomes`, comandos 004).
+- [ ] CA-EST004-7 (añadido el 2026-12-12; D15 y montaje 023): GIVEN una función de montaje del mundo inyectada WHEN termina `generacion` THEN el orquestador la llama una sola vez, con el terreno generado, y los pasos siguientes aplican sus comandos sobre ese mundo. `[PREGUNTA: aplicada la recomendada: el orquestador recibe la función; no construye él el mundo]`
 - [ ] CA-04: test de arquitectura: la creación no usa `DateTime` ni `Random`, y el punto de aplicación solo lo usa la creación.
 - [ ] Determinismo: es objeto de la historia.
 - [ ] Rendimiento: a fijar con los pasos reales.
