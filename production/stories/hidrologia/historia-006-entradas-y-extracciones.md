@@ -32,6 +32,8 @@
 
 ## Notas de implementación
 - Orden: celda, ordinal del sistema, identificador de quien pide (agua-nucleo §2).
+- Comprobado en el código (2026-12-12): `CpuWaterSolver.ThrowIfNotSupported` rechaza hoy toda entrada; esta historia admite `Withdrawals`, `Transfers` y `Deposits`. `WaterChunkSummary` no lleva lo servido: se le añade aquí.
+- De CA-15h, lo del saldo («el aporte no usa todavía el saldo») es de la historia 024.
 
 ## Fuera de alcance
 - Historia 024: saldo por sistema. Historia 014: de dónde sale la lluvia.
@@ -40,6 +42,7 @@
 - src/Simulation/Water/WaterSources.cs
 - src/Simulation/Water/CpuWaterSolver.cs
 - src/Simulation/Water/WaterStepInput.cs
+- src/Simulation/Water/WaterChunkSummary.cs
 - tests/Simulation.Tests/Water/WaterSourcesTests.cs
 
 ## Casos de prueba

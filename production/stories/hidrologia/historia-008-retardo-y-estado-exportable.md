@@ -31,6 +31,7 @@
 
 ## Notas de implementación
 - `WaterSimulation` es el dueño del ciclo: planifica, llama a `BeginStep`/`Advance` y publica el resumen k − R.
+- Comprobado en el código (2026-12-12): `IWaterSolver` ya tiene `TryTakeSummary` y `WaitSummary`. `CpuWaterSolver.Load` borra sus resúmenes, así que los R pendientes los guarda y los exporta `WaterSimulation`, no el solver.
 
 ## Fuera de alcance
 - 015: procesos del bucle. 016: formato del guardado.

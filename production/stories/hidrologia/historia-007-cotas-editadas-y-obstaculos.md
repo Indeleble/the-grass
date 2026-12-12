@@ -15,7 +15,7 @@
 **Pruebas**: `pruebas.md` (en borrador), CA-19a, CA-19b, CA-19c, CA-19h, CA-19i
 **Requisitos**: TR-agua-011
 **ADR**: ADR-0001 — Método del agua (aprobado), D3; ADR-0008 — Rejilla del terreno (aprobado), D6, D7
-**Resumen del ADR**: el solver solo conoce la cota efectiva de la celda; cambia en la fase 1 y el agua responde desde el paso siguiente.
+**Resumen del ADR**: el solver solo conoce la cota efectiva de la celda; cambia en la fase 1 y el agua responde desde la fase 2 de ese mismo paso (CA-19b).
 **Versión del ADR**: 2026-11-29
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
@@ -27,13 +27,14 @@
 ## Criterios de aceptación
 - [ ] De las celdas cambiadas de la rejilla salen las `ElevationEdits` con la cota efectiva (`ITerrainReader.Effective`), ordenadas y sin repetidas (CA-19a: dos órdenes de llegada, mismo estado).
 - [ ] CA-19b: el paso de agua que sigue a la fase 1 ya usa la cota nueva.
-- [ ] CA-19c: subir una celda con agua no la pierde: sale por las caras y el volumen se conserva.
+- [ ] CA-19c: subir una celda con agua no la pierde. En el cambio de cota el agua se queda en la celda y la lámina de las demás no cambia; en los pasos siguientes sale por sus caras hasta quedar seca en reposo, y el volumen se conserva.
 - [ ] CA-19h: ningún cambio de cota se rechaza por el agua que haya.
 - [ ] CA-19i: levantar un muro en una celda con agua no la pierde: el agua se queda en la celda del muro, sale por sus caras y el volumen se conserva.
 
 ## Notas de implementación
 - CA-19c (decisión del usuario, 2026-12-12, D1; especificación y `agua-nucleo.md` §7 coinciden): el agua desplazada se queda en la celda y sale por las caras en los subpasos siguientes. El test comprueba el volumen y que al reposar la celda rellenada queda seca.
 - CA-19i (decisión del usuario, 2026-12-12, D6; `production/informes/cambios-de-diseno/impacto-2026-12-12-muro-con-agua.md`): el muro es el mismo mecanismo de cota editada que el relleno de CA-19c; mismo test con la cota del muro.
+- Comprobado en el código (2026-12-12): `CpuWaterSolver` rechaza hoy `ElevationEdits` (`ThrowIfNotSupported`) y fija la cota en el constructor.
 
 ## Fuera de alcance
 - Los edificios que suben la cota (construcción) y las pasarelas (caminos).

@@ -25,7 +25,9 @@
 - Límite: sin presupuesto propio en la gemela.
 
 ## Criterios de aceptación
-- [ ] CA-10a, CA-10b y CA-10f: valores de F3 (tolerancia: la del cubo exponencial frente a la referencia convergida; se fija en el test).
+- [ ] CA-10a: E, T, P y W del escenario de F3, cada uno con error ≤ 0,02 × máx(|referencia|, 5 mm) con 4 subpasos por día natural, donde la referencia es el mismo cubo calculado en el test en `double` con 1.000 subpasos (criterio de validación de ADR-0013). `[PREGUNTA: aplicada la recomendada: el ± 0,001 de CA-10a es de la fórmula de un golpe y el cubo exponencial no lo alcanza]`
+- [ ] CA-10f: P = 10 y W = 20 = W_campo, con la misma tolerancia; W nunca baja de W_campo por percolación.
+- [ ] CA-10b: W = 0 y las salidas suman exactamente 3 mm.
 - [ ] CA-10c a CA-10e: más vegetación nunca percola menos; sin percolación bajo la capacidad de campo ni con el acuífero lleno.
 - [ ] CA-13a a CA-13c y CA-45: evaporación libre o de suelo según haya lámina en ese subpaso; nunca negativa.
 - [ ] CA-13d: `cobertura_orilla` como media en `radio_orilla_m` de las celdas sin agua visible.

@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/hidrologia/historia-002-estado-y-contratos.md (la implementación real del día usa la historia 008)
+- Depende de: production/stories/hidrologia/historia-002-estado-y-contratos.md; historia-011-datos-de-hidrologia.md (la implementación real del día usa la historia 008)
 - Desbloquea: production/stories/generacion-del-mapa/historia-021-asentamiento-del-agua.md (con la 009); historia 028 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

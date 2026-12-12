@@ -12,7 +12,7 @@
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 12 y casos límite
-**Pruebas**: `pruebas.md` (en borrador), CA-15d, CA-15e, CA-15f, CA-15i, CA-15k
+**Pruebas**: `pruebas.md` (en borrador), CA-15d, CA-15e, CA-15f, CA-15h (parte del saldo), CA-15i, CA-15k
 **Requisitos**: TR-agua-020
 **ADR**: ADR-0020 — Canales y obras hidráulicas (aprobado), D7
 **Resumen del ADR**: el saldo por sistema sube con lo servido cuando vuelve el resumen; un traslado cierra el suyo en el acto; las peticiones sin respuesta son estado.
@@ -27,8 +27,9 @@
 ## Criterios de aceptación
 - [ ] CA-15d, CA-15f y CA-15i: un aporte nunca pasa del saldo del propio sistema.
 - [ ] CA-15e: un aporte al suelo llena el hueco y el exceso pasa a la lámina.
-- [ ] CA-15k: el saldo sube lo servido, no lo pedido; el traslado queda en 0.
-- [ ] El saldo y las peticiones sin respuesta entran en el hash.
+- [ ] CA-15h (parte del saldo): en el mismo paso, un aporte no puede usar el saldo de una extracción aún sin respuesta (salvo el traslado, que cierra en el acto), y el resultado es igual con cualquier orden de llegada.
+- [ ] CA-15k: el saldo sube lo servido, no lo pedido; el traslado queda en 0; guardar y cargar con peticiones sin respuesta da el mismo hash.
+- [ ] El saldo y las peticiones sin respuesta entran en el hash y en el guardado.
 
 ## Notas de implementación
 - El ID de sistema es un texto estable en inglés.
@@ -40,6 +41,7 @@
 - src/Simulation/Water/WaterLedger.cs
 - src/Simulation/Water/WaterSimulation.cs
 - src/Simulation/Water/WaterStateHashing.cs
+- src/Simulation/Water/WaterSaving.cs
 - tests/Simulation.Tests/Water/WaterLedgerTests.cs
 
 ## Casos de prueba
@@ -51,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/hidrologia/historia-006-entradas-y-extracciones.md; historia-015-procesos-del-paso-y-hash.md; historia-018-infiltracion-en-dos-clases.md
+- Depende de: production/stories/hidrologia/historia-006-entradas-y-extracciones.md; historia-015-procesos-del-paso-y-hash.md; historia-016-guardado-del-agua.md; historia-018-infiltracion-en-dos-clases.md
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -32,6 +32,7 @@
 
 ## Notas de implementación
 - `IYearTypeSource` (normal, seco, húmedo) es el contrato con clima. El propósito de azar del inicio del pico es `hydrology.flood_peak_day`. `[PREGUNTA: aplicada la recomendada]`
+- El propósito se declara en `HydrologyRollPurposes.TextIds` (precedente: `LifecycleRollPurposes`); quien lo entrega al registro de la partida es la raíz (ADR-0029; montaje 018).
 
 ## Fuera de alcance
 - 013: meter el volumen en las celdas de entrada.
@@ -40,6 +41,7 @@
 - src/Simulation/Water/RiverInflow.cs
 - src/Simulation/Water/FloodPeak.cs
 - src/Simulation/Water/IYearTypeSource.cs
+- src/Simulation/Water/HydrologyRollPurposes.cs
 - tests/Simulation.Tests/Water/RiverInflowTests.cs
 
 ## Casos de prueba

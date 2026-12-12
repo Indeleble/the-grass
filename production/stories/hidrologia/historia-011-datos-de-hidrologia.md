@@ -33,6 +33,8 @@
 ## Notas de implementación
 - Las restricciones que necesitan `tormentas_por_estacion` o la pendiente mínima del cauce quedan anotadas como pendientes: sus datos son de clima (sin implementar) y de generación. `[PREGUNTA: aplicada la recomendada]`
 - Añadir un parámetro suelto sigue el mecanismo de `WaterCoreBinding`.
+- La tabla se registra en la lista única `src/Content/BaseGameContent.cs` (ADR-0029 D1; la crea montaje 004), que usan SimCli y `Game`. `WorldTimeDataTests` tiene además su propia lista de enlaces: se añade allí.
+- Decisión D7 (2026-12-12): los datos con reloj «por día de juego, sin `factor_calendario`» (`dias_estables_asentamiento`, `dias_max_asentamiento`, los dos umbrales de asentamiento) llevan una marca propia. La nota de ADR-0007 y la marca del cargador aún no existen: comprobarlo al empezar y, si siguen sin existir, parar y consultar. `[PREGUNTA: aplicada la recomendada: no inventar la marca en esta historia]`
 
 ## Fuera de alcance
 - El uso de los valores (012 en adelante).
@@ -43,8 +45,9 @@
 - src/Content/HydrologyBinding.cs
 - src/Content/HydrologyValidator.cs
 - src/Simulation/Water/HydrologyParameters.cs
-- el archivo donde se registran los parámetros del contenido
+- src/Content/BaseGameContent.cs
 - tests/Simulation.Tests/Content/HydrologyParametersTests.cs
+- tests/Simulation.Tests/Time/WorldTimeDataTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -55,8 +58,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: Ninguna
-- Desbloquea: historias 012, 017, 022, 023, 025 y 027 de esta épica
+- Depende de: production/stories/montaje/historia-004-lista-unica-del-juego-base.md
+- Desbloquea: historias 009, 010, 012, 017, 022, 023, 025 y 027 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
