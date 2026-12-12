@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace TheGrass.Simulation.Loop;
@@ -23,4 +24,6 @@ public sealed class InlineSimulationRunner(SimulationWorld world) : ISimulationR
     public bool TryTakeResult(out StepResult result) => _results.TryDequeue(out result);
 
     public ulong HashState() => world.ComputeHash().Total;
+
+    public T RunBetweenSteps<T>(Func<T> action) => throw new NotImplementedException();
 }

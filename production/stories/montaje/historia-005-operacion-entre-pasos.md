@@ -1,11 +1,11 @@
 # Historia 005: Operación «entre pasos» en los dos ejecutores; guardado y publicación por ella
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-005
+> **Rama**: sesion/r26-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -26,7 +26,7 @@
 - [ ] CA-MON005-2: con `ThreadedSimulationRunner`, una acción pedida desde otro hilo mientras corre un paso se ejecuta en el hilo de la simulación **después** de ese paso y **antes** del siguiente; con el ejecutor en pausa, se atiende igual y la llamada vuelve con el resultado.
 - [ ] CA-MON005-3: una excepción dentro de la acción llega al hilo que la pidió y el ejecutor sigue funcionando.
 - [ ] CA-MON005-4: GIVEN 1.000 peticiones de guardado desde otro hilo intercaladas con pasos THEN ninguna copia cae a mitad de paso (el contador de pasos de cada copia coincide con un paso terminado) y el hash de cada copia es el del mundo en ese paso.
-- [ ] CA-MON005-5: `SaveCoordinator` ya no llama a `AtBoundary`; `AtBoundary` se retira o queda documentado como solo del hilo de la simulación [PREGUNTA: aplicada la recomendada: se retira si nada más lo usa].
+- [ ] CA-MON005-5: `AtBoundary` queda documentado como solo del hilo de la simulación y `SaveCoordinator.RequestSave` sigue usándolo (un guardado pedido durante un paso espera a su fin, CA-GUA004-2); los demás hilos guardan por `RunBetweenSteps` [decisión del usuario, D11, 2026-12-12].
 - [ ] CA-MON005-6: en el guardado en segundo plano, solo la copia corre dentro de la acción; serializar y escribir, fuera (se comprueba con un doble de escritura que registra el hilo).
 - [ ] CA-MON005-7: `Dispose` con acciones pendientes no se cuelga: las pendientes reciben `ObjectDisposedException`.
 
@@ -52,7 +52,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde; los de hilos con tiempo máximo y sin esperas de reloj.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~RunBetweenStepsTests|FullyQualifiedName~ThreadedSaveTests"`, con `RunBetweenSteps` y `TakeBetweenSteps` solo como firmas.
+```
+ThreadedSaveTests.InlineRunner_GivesTheSaveOfTheSimulationThread: System.NotImplementedException (SaveCoordinator.TakeBetweenSteps)
+RunBetweenStepsTests.Threaded_Paused_ServesTheActionAndReturnsItsResult: System.NotImplementedException (ThreadedSimulationRunner.RunBetweenSteps)
+Con error: 13, Superado: 0, Total: 13
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

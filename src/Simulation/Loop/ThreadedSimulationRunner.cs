@@ -19,6 +19,7 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
     // Guards every field below; a pulse tells that one of them changed.
     private readonly object _gate = new();
     private readonly Queue<StepResult> _results = [];
+    private readonly Queue<Action> _betweenSteps = [];
 
     private long _authorized;
 
@@ -119,6 +120,11 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
             }
         }
     }
+
+    public T RunBetweenSteps<T>(Func<T> action) => throw new NotImplementedException();
+
+    /// <summary>The actions waiting for the simulation thread to take them.</summary>
+    internal int PendingBetweenSteps => _betweenSteps.Count;
 
     /// <summary>Lets the step in progress end and stops the thread.</summary>
     public void Dispose()

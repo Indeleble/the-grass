@@ -148,6 +148,8 @@ internal sealed class ThrottledRunner(ISimulationRunner inner, int stepsPerFrame
 
     public ulong HashState() => inner.HashState();
 
+    public T RunBetweenSteps<T>(Func<T> action) => inner.RunBetweenSteps(action);
+
     /// <summary>Does the work of one frame.</summary>
     public void Work()
     {

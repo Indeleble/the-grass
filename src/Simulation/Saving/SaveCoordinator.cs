@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Session;
@@ -36,6 +37,10 @@ public sealed class SaveCoordinator(SimulationWorld world)
         world.AtBoundary(() => ticket.Sections = Take(mode));
         return ticket;
     }
+
+    /// <summary>The save for a thread that is not the simulation's, taken between two steps (ADR-0029 D9).</summary>
+    public StateSectionSet TakeBetweenSteps(ISimulationRunner runner, SaveMode mode) =>
+        throw new NotImplementedException();
 
     private StateSectionSet Take(SaveMode mode)
     {

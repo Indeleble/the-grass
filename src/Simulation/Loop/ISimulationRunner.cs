@@ -1,3 +1,4 @@
+using System;
 using TheGrass.Simulation.Hashing;
 
 namespace TheGrass.Simulation.Loop;
@@ -36,4 +37,10 @@ public interface ISimulationRunner
 
     /// <summary>The total hash of the state as it is between two steps.</summary>
     ulong HashState();
+
+    /// <summary>
+    /// Runs the action on the simulation thread between two steps, in a pause too, and waits for it (ADR-0029 D9).
+    /// What the action throws reaches the caller.
+    /// </summary>
+    T RunBetweenSteps<T>(Func<T> action);
 }
