@@ -1,13 +1,13 @@
 # Historia 012: Caudal de entrada y pico de crecida
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-012-caudal-de-entrada-y-pico
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Rama**: sesion/r62-hidrologia
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RiverInflowTests"`, con solo las firmas. Fallan los tests de `RiverInflowTests`, todos por `System.NotImplementedException : The method or operation is not implemented.` en `HydrologyRollPurposes.get_TextIds()` (por ejemplo `TakeStep_DryYear_HalvesEverySeasonAndStopsSummer`, `Includes_PeakOfFourteenDaysOfFifteen_AlwaysStartsOnTheSecondDay`, `TakeStep_ASummerDay_LetsInTheWholeVolume`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
