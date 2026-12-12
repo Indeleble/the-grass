@@ -1,11 +1,11 @@
 # Historia 006: Entradas del paso y extracciones
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-006-entradas-y-extracciones
+> **Rama**: sesion/r31-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-11
 
@@ -50,7 +50,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter WaterSourcesTests`, con las dos propiedades de lo servido solo como firmas (2026-12-12).
+- Los tests con entradas (`ShortWater_…`, `NoWater_…`, `Transfer_…`, `ServedAmounts_…`, `WaterPutIntoADryChunk_…`, etc.): `System.NotSupportedException : The twin does not take step inputs yet.`
+- `CellBeyondTheMap_…`: se esperaba `ArgumentOutOfRangeException` y llega `NotSupportedException`.
+- `NegativeAmounts_AreRejected` (3 casos): no se lanza ninguna excepción.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

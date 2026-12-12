@@ -28,6 +28,12 @@ public sealed class WaterChunkSummary
 
     public long Step { get; }
 
+    /// <summary>The units served to each withdrawal of the step, in the order of the input.</summary>
+    public IReadOnlyList<int> ServedWithdrawals { get; init; } = [];
+
+    /// <summary>The units served to each transfer of the step, in the order of the input.</summary>
+    public IReadOnlyList<int> ServedTransfers { get; init; } = [];
+
     public int ChunkCount => _chunks.Length;
 
     public ChunkWater At(TerrainChunk chunk)

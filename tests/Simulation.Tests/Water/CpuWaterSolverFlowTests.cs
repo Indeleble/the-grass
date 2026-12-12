@@ -260,7 +260,7 @@ public class CpuWaterSolverFlowTests
     public void InputsOfLaterStories_AreNotSilentlyIgnored()
     {
         using var solver = Loaded();
-        var input = new WaterStepInput { Deposits = [new WaterDeposit(new CellIndex(0), 1)] };
+        var input = new WaterStepInput { Rain = [new RegionalRain(0, 1)] };
 
         Assert.Throws<NotSupportedException>(() => solver.BeginStep(1, input, 1));
     }
