@@ -53,6 +53,37 @@ public sealed class GameSessionTests
             new("test.extra", 1, ApplyStage.General, [CommandOrigin.System]), (in Extra _) => null));
     }
 
+    // CA-MON010a-1: a command without a handler would only fail when somebody sent it.
+    [Fact]
+    public void Build_GivesEveryCommandAHandler()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var variant = DefaultVariant(session);
+        var (one, other) = (new SettlerId(1), new SettlerId(2));
+        var site = new SiteId(1);
+        var group = new CommitGroupId(1);
+
+        // Sendable is checked for shape and then for a handler, and nothing is queued.
+        void Sendable<TCommand>(TCommand command)
+            where TCommand : struct => session.Commands.CheckSendable(CommandOrigin.System, in command);
+
+        Sendable(new CreateFounderCommand(new Ratio(25, 1)));
+        Sendable(new DieCommand(one, DeathCauses.CodeOf(DeathCauses.NaturalCauses)));
+        Sendable(new GiveBirthCommand(one, other, new Ratio(1, 1)));
+        session.Commands.CheckSendable(CommandOrigin.Player, new SetWorkdayCommand(1, 0, 3_600));
+        Sendable(new EnterResourceCommand(default, site, variant, 1, []));
+        Sendable(new EnterLooseResourceCommand(default, default, variant, 1, []));
+        Sendable(new LeaveResourceCommand(default, site, variant, 1, null));
+        Sendable(new ReserveCommand(site, variant, 1, ReservationMode.AllOrNothing, group));
+        Sendable(new CancelReservationCommand(site, variant, 1, group));
+        Sendable(new ReleaseCommitmentCommand(site, variant, 1, group));
+        Sendable(new SetStorageAvailabilityCommand(site, true));
+        Sendable(new PickUpResourceCommand(site, variant, 1, TransferSource.Free, default, false));
+        Sendable(new DeliverResourceCommand(site, variant, 1, TransferDestination.ToNewWork()));
+        Sendable(new EnterTransitResourceCommand(default, variant, 1, [], default));
+        Sendable(new RemoveStorageCommand(site, [default]));
+    }
+
     // CA-MON010a-2
     [Fact]
     public void RequireCodecs_WithOneMissing_ThrowsNamingTheCommand()
@@ -247,6 +278,14 @@ public sealed class GameSessionTests
 
         Assert.Equal(completedSteps, seen);
         Assert.Contains("mod:test", session.World.SavableStates().Select(state => state.SystemId));
+    }
+
+    // The first resource of the content, with the first value of each discrete attribute.
+    private static LotVariant DefaultVariant(GameSession session)
+    {
+        var resources = SessionBase.TableOf<ResourceDefinition>(SessionFixture.Content);
+        var discrete = resources.Get(0).Attributes.OfType<DiscreteAttributeDefinition>().Select(_ => 0);
+        return new LotVariant(0, [.. discrete], []);
     }
 
     private static ulong PlayADay(IRegistrationOrder order)
