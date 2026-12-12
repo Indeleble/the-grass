@@ -13,14 +13,18 @@ namespace TheGrass.Simulation.Saving;
 /// </summary>
 public static class WorldLoader
 {
-    /// <param name="newWorld">Builds the world of this run; called only if the file can be read.</param>
+    /// <param name="newWorld">
+    /// Builds the world of this run from what has been read, which the mounting depends on; called only if the file
+    /// can be read. It may still add tables to <paramref name="contentIds"/>.
+    /// </param>
     /// <param name="contentIds">
     /// The content of this run, for this load alone: it keeps the ids that are missing.
     /// </param>
-    public static LoadResult Load(Stream source, Func<SimulationWorld> newWorld, ContentIdResolver contentIds)
+    public static LoadResult Load(
+        Stream source, Func<SaveFile, SimulationWorld> newWorld, ContentIdResolver contentIds)
     {
         var read = FormatVersionCheck.Read(source);
-        return read.File is { } file ? Import(file, newWorld(), contentIds) : read;
+        return read.File is { } file ? Import(file, newWorld(file), contentIds) : read;
     }
 
     private static LoadResult Import(SaveFile file, SimulationWorld world, ContentIdResolver contentIds)

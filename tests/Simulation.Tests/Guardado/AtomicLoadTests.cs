@@ -156,7 +156,7 @@ public class AtomicLoadTests
             Crops, new ContentTable<int>(crops.Select(textId => new ContentEntry<int>(textId, 0, "base"))));
         FakeWorld? built = null;
 
-        var result = WorldLoader.Load(SavedGame.Stream(save), () => (built = build()).World, resolver);
+        var result = WorldLoader.Load(SavedGame.Stream(save), _ => (built = build()).World, resolver);
 
         return (result, built);
     }

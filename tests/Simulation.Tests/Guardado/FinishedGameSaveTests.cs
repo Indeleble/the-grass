@@ -33,7 +33,7 @@ public class FinishedGameSaveTests
 
         var result = WorldLoader.Load(
             SavedGame.Stream(Saved(played)),
-            () => new FakeWorld(loadedMachine).World,
+            _ => new FakeWorld(loadedMachine).World,
             new ContentIdResolver(new ContentAliasTable([])));
 
         Assert.Equal(LoadStatus.Loaded, result.Status);

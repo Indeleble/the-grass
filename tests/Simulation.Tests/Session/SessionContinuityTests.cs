@@ -89,7 +89,7 @@ public sealed class SessionContinuityTests
     [Fact(Skip = "CA-MON011-6 fails: the chunk versions of TerrainChangeRecorder are not saved. For the terrain epic.")]
     public void Load_KeepsTheChunkVersionsOfAChangeOfTheTerrain()
     {
-        var saved = GameSession.Build(SessionFixture.Request());
+        var saved = PlayedHalfway();
         new TerrainEditor(saved.Terrain).Apply(
             TerrainEdit.Fill(new CellThickness[] { new(new CellIndex(5), 100) }, substrate: 0, hasSoil: false));
         SessionFixture.Run(saved, 1);
@@ -97,7 +97,7 @@ public sealed class SessionContinuityTests
         var loaded = Loaded(SaveFile(saved));
 
         var chunk = new TerrainChunk(0);
-        Assert.Equal(1, saved.Terrain.ChunkVersion(chunk, TerrainLayerGroup.Relief));
+        Assert.Equal(StepsPerDay + 1, saved.Terrain.ChunkVersion(chunk, TerrainLayerGroup.Relief));
         Assert.Equal(
             saved.Terrain.ChunkVersion(chunk, TerrainLayerGroup.Relief),
             loaded.Terrain.ChunkVersion(chunk, TerrainLayerGroup.Relief));
@@ -175,6 +175,7 @@ public sealed class SessionContinuityTests
             _ => SessionFixture.Request("another seed", mods) with { DeferredDelaySteps = 3 },
             new ContentAliasTable([]));
 
+        Assert.Null(load.Result.Detail);
         Assert.Equal(LoadStatus.Loaded, load.Result.Status);
         return load.Session!;
     }
