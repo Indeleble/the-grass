@@ -1,16 +1,16 @@
 # Historia 026: Sección del canal profundo (C4, D5)
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Bloqueada (cambio de la especificación aprobada pendiente: sección en la regla 2)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/generacion-del-mapa-026-seccion-del-canal-profundo
+> **Rama**: sesion/r34-generacion
 > **Versión del manifiesto**: 2026-12-12
 > **Última actualización**: 2026-12-12
 
 ## Contexto
-**Especificación**: `especificacion.md` de generación (aprobado), regla 2 y F4 (V19). Antes de implementar: escribir la sección del cauce en la regla 2 (modo admin y `/propagate-design-change`).
+**Especificación**: `especificacion.md` de generación (aprobado), regla 2 y F4 (V19). La regla 2 ya recoge la sección y V19 está retirada (`production/informes/cambios-de-diseno/impacto-2026-12-12-canal-profundo.md`).
 **Pruebas**: `pruebas.md` de generación, CA-07b, CA-12d, CA-12f y CA-27
 **Requisitos**: TR-mapa-008
 **ADR**: ADR-0009 D2 y D9 (aprobado)
@@ -47,6 +47,10 @@
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que la implementación.
+
+**Fallo inicial** (`dotnet test TheGrass.sln -c Release --filter "FullyQualifiedName~DeepNarrowChannel"`):
+- `Load_ADeepNarrowChannel_IsAccepted`: rechazado por V19.
+- `Guarantees_HoldWithADeepNarrowChannel`: `valle-1: CA-27 (6597): step of 10000` y `CA-12f (8775): steep earth`.
 
 ## Dependencias
 - Depende de: cambio de la especificación; historias 023 a 025

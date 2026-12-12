@@ -155,6 +155,7 @@ internal static partial class ValleyGuarantees
             map.Cells(ValleyForm.Pond, ValleyForm.PondConnection).SequenceEqual(water.Pond), "CA-12a", () => "pond");
         CheckEdges(map, report);
         CheckChannelSections(map, report);
+        CheckBankSection(map, report);
         foreach (var wadi in map.Skeleton.Wadis.Streams)
         {
             CheckWadiSections(map, wadi.Line, report);
@@ -229,6 +230,35 @@ internal static partial class ValleyGuarantees
 
         report.Require(
             longest >= map.Data.River.MinCrossingReachM, "CA-12d", () => $"longest flat reach {longest} m");
+    }
+
+    // CA-27 (rule 2, section of the banks): no step out of the channel, the connection or into the mouth of a wadi is
+    // higher than a wall of one cell, and over it the bank goes out to the dry bed no steeper than a crossing.
+    private static void CheckBankSection(Checked map, Report report)
+    {
+        var wall = Units(CellM * Tangent(map.Data.Valley.MaxNaturalSlopeDeg));
+        var talus = Units(CellM * Tangent(map.Data.River.MaxCrossingBankSlopeDeg));
+        var deep = Units(map.Data.River.ChannelDepthM) > wall;
+        foreach (var cell in map.Cells(ValleyForm.Channel, ValleyForm.PondConnection))
+        {
+            foreach (var next in Beside(map, cell))
+            {
+                if (map.Forms[next] is ValleyForm.DryBed or ValleyForm.Wadi)
+                {
+                    var rise = map.Heights[next] - map.Heights[cell];
+                    report.Require(rise <= wall, "CA-27", () => $"step of {rise} at {map.CentreOf(next)}");
+                }
+            }
+        }
+
+        foreach (var cell in deep ? map.Cells(ValleyForm.DryBed) : [])
+        {
+            foreach (var next in Beside(map, cell).Where(next => map.Forms[next] == ValleyForm.DryBed))
+            {
+                var rise = Math.Abs(map.Heights[next] - map.Heights[cell]);
+                report.Require(rise <= talus, "CA-27", () => $"talus of {rise} at {map.CentreOf(cell)}");
+            }
+        }
     }
 
     private static IEnumerable<(MapPoint At, Direction Normal)> Sections(Polyline line, double every)
