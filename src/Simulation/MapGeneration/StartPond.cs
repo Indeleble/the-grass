@@ -62,6 +62,9 @@ internal sealed class StartPond
         return new StartPond(arc.Line, arc.Centre, mouth, data);
     }
 
+    /// <summary>How far from the axis of the connection, which runs from the arc to the channel.</summary>
+    public double ConnectionDistance(MapPoint at) => Polyline.ToSegment(at, _arc[0], _mouth).Distance;
+
     /// <summary>The surface with the pond and its connection cut into it.</summary>
     /// <param name="ground">The height of the channel bed here.</param>
     /// <param name="halfChannel">Half the width of the channel, which is that of the connection.</param>
@@ -73,7 +76,7 @@ internal sealed class StartPond
         }
 
         var cut = surface;
-        if (ground < cut.Height && Polyline.ToSegment(at, _arc[0], _mouth).Distance <= halfChannel)
+        if (ground < cut.Height && ConnectionDistance(at) <= halfChannel)
         {
             cut = new ProfileSample(ground, ValleyForm.PondConnection, 0);
         }

@@ -1,16 +1,16 @@
 # Historia 026: Sección del canal profundo (C4, D5)
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Bloqueada (cambio de la especificación aprobada pendiente: sección en la regla 2)
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/generacion-del-mapa-026-seccion-del-canal-profundo
+> **Rama**: sesion/r34-generacion
 > **Versión del manifiesto**: 2026-12-12
 > **Última actualización**: 2026-12-12
 
 ## Contexto
-**Especificación**: `especificacion.md` de generación (aprobado), regla 2 y F4 (V19). Antes de implementar: escribir la sección del cauce en la regla 2 (modo admin y `/propagate-design-change`).
+**Especificación**: `especificacion.md` de generación (aprobado), regla 2 y F4 (V19). La regla 2 ya recoge la sección y V19 está retirada (`production/informes/cambios-de-diseno/impacto-2026-12-12-canal-profundo.md`).
 **Pruebas**: `pruebas.md` de generación, CA-07b, CA-12d, CA-12f y CA-27
 **Requisitos**: TR-mapa-008
 **ADR**: ADR-0009 D2 y D9 (aprobado)
@@ -21,26 +21,22 @@
 - Obligatorio: determinismo; la salida que cambia sube `GeneratorVersion`.
 - Prohibido: relajar un criterio para que pase.
 
-## Solución recomendada (aplicar cuando la especificación la recoja)
-`[PREGUNTA: aplicada la recomendada]`
-- Pared del cauce en una celda hasta 2 m·tan(`pendiente_natural_max_grados`) (con margen, unos 0,65 m) y, desde ahí, talud hacia fuera con la pendiente de cruce (0,9·tan `pendiente_orilla_cruce_max_grados`, unos 0,157 m por celda). Con 1 m de hondo salen unas 3 celdas por lado; con los datos base (0,5 m) no hay talud y el relieve no cambia.
-- El mismo talud en las paredes de la conexión de la charca.
-- La boca de las ramblas sigue el talud.
-- La banda protegida del lecho seco (`MapFinishing.Pieces`) se ensancha al talud más la orilla llana; las celdas del talud tienen forma de lecho seco.
-- Se revisa V19 (historia 003), que pierde su razón de ser, y se avisa a hidrología de que cambia la sección.
-- Alternativa descartada: talud a 20° y redefinir dónde empieza la orilla en CA-12d.
+## Solución aplicada
+`[PREGUNTA: aplicada la recomendada — pared de una celda y talud con la pendiente de cruce, la de la regla 2]`
+- `BankSection` (en `ChunkRelief.cs`): pared de 0,9 · 2 m · tan(`pendiente_natural_max_grados`) y, desde una celda más allá, talud de 0,9 · tan(`pendiente_orilla_cruce_max_grados`). El mismo en la conexión de la charca.
+- La banda protegida del lecho seco se ensancha al talud más la orilla llana.
+- Con canal profundo, la boca de la rambla llega a la altura de la pared.
+- V19 retirada.
 
 ## Criterios de aceptación
-- [ ] CA-27: con `profundidad_cauce_m` = 1 y `ancho_cauce_m` = 6 los datos se aceptan y se cumplen CA-12d y la función de garantías en las semillas de prueba (se quita el `Skip`).
-- [ ] CA-07b y CA-12f se cumplen con el canal profundo.
-- [ ] Con los datos base el relieve no cambia; `GeneratorVersion` sube.
+- [x] CA-27: con `profundidad_cauce_m` = 1 y `ancho_cauce_m` = 6 los datos se aceptan y se cumplen CA-12d y la función de garantías en las semillas de prueba (se quita el `Skip`). — `Guarantees_HoldWithADeepNarrowChannel`, `…BesideTheMouthsOfTheWadis`, `Load_ADeepNarrowChannel_IsAccepted` (ver reserva en Verde)
+- [x] CA-07b y CA-12f se cumplen con el canal profundo.
+- [x] Con los datos base el relieve no cambia; `GeneratorVersion` sube (5). — comprobado con los hashes de referencia y la versión 4; el cambio posterior del relieve base es de la 028
 
 ## Archivos
-- src/Simulation/MapGeneration/ChunkRelief.cs
-- src/Simulation/MapGeneration/StartPond.cs
-- src/Simulation/MapGeneration/DryStreams.cs
-- src/Simulation/MapGeneration/MapFinishing.cs
-- src/Simulation/MapGeneration/ValleyProfile.cs (quizá)
+- src/Simulation/MapGeneration/ChunkRelief.cs, StartPond.cs, DryStreams.cs, MapFinishing.cs, GeneratedMap.cs
+- src/Content/MapGenerationRules.cs
+- tests/Simulation.Tests/MapGeneration/ValleyGuaranteeTests.cs, ValleyGuarantees.River.cs, ValleyHashTests.cs; Content/MapGenerationRulesTests.cs
 
 ## Fuera de alcance
 - El agua asentada (021).
@@ -48,12 +44,27 @@
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que la implementación.
 
+**Fallo inicial** (`dotnet test TheGrass.sln -c Release --filter "FullyQualifiedName~DeepNarrowChannel"`):
+- `Load_ADeepNarrowChannel_IsAccepted`: rechazado por V19.
+- `Guarantees_HoldWithADeepNarrowChannel`: `valle-1: CA-27 (6597): step of 10000` y `CA-12f (8775): steep earth`.
+
+**Segundo fallo** (barrido): CA-12d en 17 semillas con canal profundo (`valle-3`, `6`, `23`…): el umbral de la boca quedaba bajo la cabeza de la pared. Test `BesideTheMouthsOfTheWadis` en `5a47c503`, arreglo en `648ef5e5`.
+
+## Verde
+- `dotnet test TheGrass.sln -c Release`: 1119 + 6887 superados, 0 omitidos; build y formato sin warnings.
+- Barrido de 100 semillas (Release, 51 min, sobre `143dade6`): 7 de 8 pasan (datos base, pendientes 0,0002 y 0,005, drenaje, afloramientos, orillas, hash); el canal profundo fallaba solo CA-12d en 17 semillas. Tras `648ef5e5` esas 17 pasan. **No se ha repetido** sobre las otras 83. El arreglo no toca datos con el canal no profundo.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ChunkRelief, StartPond, DryStreams, MapFinishing, MapGenerationRules
+1. `BankSection` vive en `ChunkRelief.cs` y lo usan también `DryStreams` y `MapFinishing` — Consecuencia: cuesta encontrar la sección del cauce — Propuesta: deuda (disparador: próximo cambio de la sección), a su propio archivo.
+2. El talud de la conexión de la charca no entra en las piezas del remate, solo el del cauce — Consecuencia: con otros datos el drenaje podría retocarlo — Propuesta: deuda (disparador: CA-27 o CA-07b fallando junto a la charca).
+
 ## Dependencias
 - Depende de: cambio de la especificación; historias 023 a 025
 - Desbloquea: historia 019
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (con sugerencias).

@@ -22,6 +22,39 @@ internal sealed record MapRelief(int SideCells, int[] Heights, ValleyForm[] Form
     public IReadOnlyList<Correction> Corrections { get; init; } = [];
 }
 
+/// <summary>
+/// The section of the banks of the channel and of the connection of the pond (rule 2): a wall of one cell and, where
+/// they are deeper than that, a talus over it out to the dry bed.
+/// </summary>
+internal readonly record struct BankSection(double WallM, double TalusTangent, double DepthM)
+{
+    private const double CellM = GridResolve.CellSizeMm / 1000.0;
+
+    // Room under the steepest wall and talus for the rounding of the heights to whole units. Technical.
+    private const double RoundingShare = 0.9;
+
+    public static BankSection Of(MapGenerationData data) =>
+        new(
+            RoundingShare * CellM * WadiSection.Tangent(data.Valley.MaxNaturalSlopeDeg),
+            RoundingShare * WadiSection.Tangent(data.River.MaxCrossingBankSlopeDeg),
+            data.River.ChannelDepthM);
+
+    /// <summary>How far beyond its edge the talus of a channel reaches.</summary>
+    public double ReachM => DepthM > WallM ? CellM + ((DepthM - WallM) / TalusTangent) : 0;
+
+    /// <summary>The surface with the bank cut into it.</summary>
+    /// <param name="beyond">How far beyond the edge of the channel or of the connection.</param>
+    /// <param name="ground">The height of the channel bed here.</param>
+    public ProfileSample Carve(in ProfileSample surface, double beyond, double ground)
+    {
+        // The talus starts a cell out: every cell beside the channel is at the head of the wall.
+        var rise = WallM + (TalusTangent * Math.Max(beyond - CellM, 0));
+        return rise < DepthM && ground + rise < surface.Height
+            ? new ProfileSample(ground + rise, ValleyForm.DryBed, 0)
+            : surface;
+    }
+}
+
 /// <summary>The relief of a chunk as a pure function of the skeleton and the data (ADR-0009 D1, D6).</summary>
 /// <param name="noise">The relief noise; without it, the ground is the bare shape of the valley.</param>
 internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, IReliefNoise? noise = null)
@@ -43,6 +76,7 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
     private readonly int _maxHeight = Units(data.River.MaxHeightM);
     private readonly ValleyProfile _profile = new(skeleton, data);
     private readonly double _halfChannel = HalfChannelOf(data);
+    private readonly BankSection _bank = BankSection.Of(data);
     private readonly int _chunksPerSide = (int)(data.River.MapSizeM / ChunkSideM);
     private readonly ValleyProjection _axis = new(skeleton.Axis.Line);
     private readonly ValleyProjection _channel = new(skeleton.Channel.Line);
@@ -116,7 +150,7 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
             var ground = skeleton.ElevationAt(onAxis.Abscissa);
             var sample = inChannel
                 ? new ProfileSample(ground, ValleyForm.Channel, 0)
-                : Carve(_profile.At(onAxis), at, ground);
+                : Carve(Bank(_profile.At(onAxis), at, channel, ground), at, ground);
 
             cells.Heights[i] = RoughHeight(sample, at, CellOf(chunk, i, SideCellsOf(data)), corrections);
             cells.Forms[i] = sample.Form;
@@ -124,6 +158,12 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
         }
 
         return cells with { Corrections = corrections };
+    }
+
+    private ProfileSample Bank(in ProfileSample surface, MapPoint at, ValleyProjection.Window channel, double ground)
+    {
+        var distance = Math.Min(channel.Of(at).Distance, skeleton.Pond.ConnectionDistance(at));
+        return _bank.Carve(surface, Math.Max(distance - _halfChannel, 0), ground);
     }
 
     // The height with its noise, clipped to the maximum where the noise passes it: pieces are under it by V4.

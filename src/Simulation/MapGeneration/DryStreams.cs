@@ -17,9 +17,6 @@ internal sealed class DryStreams
 {
     private const double CellM = GridResolve.CellSizeMm / 1000.0;
 
-    // Half a diagonal of a cell: every cell the axis crosses has its centre this near.
-    private static readonly double AxisReachM = CellM * DetMath.Sqrt(2) / 2;
-
     // Step of the walk that looks for the channel, narrower than it. Technical.
     private const double MouthStepM = 1;
 
@@ -32,25 +29,18 @@ internal sealed class DryStreams
     // once it would be a step in its bed. Technical.
     private const double DepthRecovery = 0.1;
 
-    // The least of its depth a wadi keeps down an askew scarp: shallower, its cells would stand too far over the bed
-    // that reaches the lip from the terrace (CA-04c). Technical.
-    private const double LeastScarpDepthShare = 0.66;
-
     // The most a cell the axis crosses stands over the bed there (CA-04c): at the lip of an askew scarp the bed
     // comes from the terrace deeper than the ground of the scarp is cut. Technical.
     private const double MostOverBedM = 0.3;
-
-    // Room under the steepest wall for the rounding of the heights to whole units. Technical.
-    private const double WallRoundingShare = 0.99;
 
     // How far past its footprint a wadi still takes the cells of a scarp: the grid leaves those next to its wall
     // without a steep neighbour (CA-05d). Technical; more would pass the width of CA-12c.
     private const double ScarpReachM = 0.25;
 
-    private readonly Section _section;
+    private readonly WadiSection _section;
     private readonly double _bedReach;
 
-    private DryStreams(IReadOnlyList<DryStream> streams, Section section, double bedReach)
+    private DryStreams(IReadOnlyList<DryStream> streams, WadiSection section, double bedReach)
     {
         Streams = streams;
         _section = section;
@@ -68,7 +58,7 @@ internal sealed class DryStreams
         var axis = skeleton.Axis;
         var free = Free(skeleton, data);
         var valleyFall = skeleton.ElevationAt(0) - skeleton.ElevationAt(1);
-        var section = Section.Of(data, valleyFall);
+        var section = WadiSection.Of(data, valleyFall);
         var trace = new Trace(skeleton, profile, data, section);
         var streams = new DryStream[data.Landforms.SideWadis];
         for (var i = 0; i < streams.Length; i++)
@@ -85,11 +75,7 @@ internal sealed class DryStreams
             streams[i] = trace.Stream(abscissa, side);
         }
 
-        // On the flats the wadi takes every cell whose centre is within half a diagonal of its axis, and so every
-        // cell the axis crosses, or there would be holes along it (CA-04c); farther if the steepest floor is wider.
-        var steepest = Tangent(data.Valley.MaxNaturalSlopeDeg);
-        var bedReach = Math.Max(HalfFloor(data, steepest), AxisReachM);
-        return new DryStreams(streams, section, bedReach);
+        return new DryStreams(streams, section, WadiSection.BedReach(data));
     }
 
     /// <summary>The surface with the wadis cut into it.</summary>
@@ -114,7 +100,7 @@ internal sealed class DryStreams
             {
                 // Cut into the ground of the cell, but never under the bed where the mouth holds it up.
                 var cutGround = surface.Height - _section.ScarpCut(distance, surface.CrossSlope);
-                var cap = distance <= AxisReachM ? ground + bed + MostOverBedM : double.MaxValue;
+                var cap = distance <= WadiSection.AxisReachM ? ground + bed + MostOverBedM : double.MaxValue;
                 height = Math.Max(height, Math.Min(cutGround, cap));
             }
 
@@ -129,19 +115,6 @@ internal sealed class DryStreams
         }
 
         return cut;
-    }
-
-    // Half the flat floor: what is left of the width once the walls climb so much per metre.
-    private static double HalfFloor(MapGenerationData data, double wallTangent)
-    {
-        var run = data.Landforms.WadiDepthM / wallTangent;
-        return Math.Max((data.Landforms.MaxWadiWidthM / 2) - run, 0);
-    }
-
-    private static double Tangent(double degrees)
-    {
-        var radians = degrees * Math.PI / 180;
-        return DetMath.Sin(radians) / DetMath.Cos(radians);
     }
 
     // The start flat keeps its distance, the pond its room and the meanders their arcs.
@@ -164,35 +137,7 @@ internal sealed class DryStreams
         return free;
     }
 
-    /// <summary>The cross-section of the wadis: the cells they take and how their walls climb.</summary>
-    private readonly record struct Section(double Footprint, double HalfFloor, double WallSlope, double LeastCutSlope)
-    {
-        public static Section Of(MapGenerationData data, double valleyFall)
-        {
-            var halfWidth = data.Landforms.MaxWadiWidthM / 2;
-
-            // A cell taken reaches half a diagonal past its centre, and a width may be one cell over the maximum
-            // (CA-12c): the centres taken stay that much inside, yet never leave out a cell the axis crosses.
-            var footprint = Math.Max(halfWidth + (CellM / 2) - AxisReachM, AxisReachM);
-
-            // Down a scarp the bed falls as the scarp does, square to the wall, and the valley falls along it: the
-            // wall takes what those two leave of the slope the ground may have (CA-05d and CA-12f).
-            var steepest = Tangent(data.Valley.MaxNaturalSlopeDeg);
-            var scarp = Tangent(data.TechnicalShape.TargetScarpSlopeDeg);
-            var spare = DetMath.Sqrt(Math.Max((steepest * steepest) - (scarp * scarp), 0));
-            var floor = DryStreams.HalfFloor(data, Math.Max((WallRoundingShare * spare) - valleyFall, 0));
-            var leastCut = LeastScarpDepthShare * data.Landforms.WadiDepthM / (footprint - floor);
-            return new Section(footprint, floor, data.Landforms.WadiDepthM / (halfWidth - floor), leastCut);
-        }
-
-        // Down a scarp the wadi is cut into the ground of each cell and not down to the bed of its axis: on a scarp
-        // askew to the valley that bed leaves a step on the high side. The cut dies at the edge of the footprint,
-        // and its walls give up what the ground already falls across the wadi, down to the least depth.
-        public double ScarpCut(double distance, double crossSlope) =>
-            Math.Max(Footprint - Math.Max(distance, HalfFloor), 0) * Math.Max(WallSlope - crossSlope, LeastCutSlope);
-    }
-
-    private readonly struct Trace(MapSkeleton skeleton, ValleyProfile profile, MapGenerationData data, Section section)
+    private readonly struct Trace(MapSkeleton skeleton, ValleyProfile profile, MapGenerationData data, WadiSection section)
     {
         private readonly ValleyProjection _channel = new(skeleton.Channel.Line);
         private readonly double _halfChannel = ChunkRelief.HalfChannelOf(data);
@@ -259,10 +204,13 @@ internal sealed class DryStreams
         // to no more than two neighbouring cells may differ by.
         private double MouthSill()
         {
-            var bank = CellM * Tangent(data.River.MaxCrossingBankSlopeDeg);
+            var bank = CellM * WadiSection.Tangent(data.River.MaxCrossingBankSlopeDeg);
             var fall = CellM * (skeleton.ElevationAt(0) - skeleton.ElevationAt(1));
             var depth = Math.Max(Math.Min(MouthSlopeShare * bank, (MouthRoundingShare * bank) - fall), 0);
-            return Math.Max(data.River.ChannelDepthM - depth, 0);
+            // Beside a deep channel the bank is the head of its wall, and the talus climbs from it (rule 2): the mouth
+            // comes in at that height, or the bank would fall into it steeper than a crossing (CA-12d).
+            var wall = BankSection.Of(data).WallM;
+            return data.River.ChannelDepthM > wall ? wall : Math.Max(data.River.ChannelDepthM - depth, 0);
         }
 
         // The depth under the surface where that falls enough; elsewhere the least fall, over the mouth sill.

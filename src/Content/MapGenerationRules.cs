@@ -203,9 +203,6 @@ public sealed class MapGenerationRules : ICrossValidator
         // Measured in the water spike (user's decision, 2026-12-01): a rule of the grid, not balance.
         yield return v.AtLeast("V14", "channel_width_m", 1.5 * CellM);
         yield return v.AtLeast("V14", "max_wadi_width_m", 2 * CellM);
-        yield return v.AtLeast(
-            "V19", "channel_width_m", 2 * v["channel_depth_m"] / Tan(v["max_natural_slope_deg"]),
-            "channel_depth_m", "max_natural_slope_deg");
 
         // [PREGUNTA: aplicada la recomendada — an amplitude of exactly 0 is accepted, as every equality of F4]
         yield return v.AtMost(

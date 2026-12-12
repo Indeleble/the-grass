@@ -74,8 +74,6 @@ public sealed class MapGenerationRulesTests : IDisposable
         { "V18", Boundary(
             "max_height_m", Round(2.5 + Drop(floodplainHeightM: 0.5)), -Step, ["meander_depth_m = 3"],
             [.. Steep, ("meander_depth_m", 3), ("floodplain_height_above_channel_m", 0.5)]) },
-        { "V19", Boundary(
-            "channel_width_m", Round(2 / Tan(20)), -Step, ["channel_depth_m = 1"], [("channel_depth_m", 1)]) },
         { "V25", Boundary(
             "tec_min_curve_radius_m", Round(310 + (2 * (ScarpWidth() + TerraceWidthM))), -Step,
             ["dry_bed_width_m = 120"]) },
@@ -108,6 +106,11 @@ public sealed class MapGenerationRulesTests : IDisposable
         Assert.Contains($"{boundary.Key} = {Text(past)}", error.Reason, StringComparison.Ordinal);
         Assert.All(boundary.Named, named => Assert.Contains(named, error.Reason, StringComparison.Ordinal));
     }
+
+    // CA-27: V19 is withdrawn; a channel deeper than it is wide opens its banks outwards.
+    [Fact]
+    public void Load_ADeepNarrowChannel_IsAccepted() =>
+        Assert.Empty(ErrorsOf([("channel_depth_m", 1), ("channel_width_m", 3)]));
 
     // V6: a bank resting just on the angle of a soil is not safe.
     [Theory]
