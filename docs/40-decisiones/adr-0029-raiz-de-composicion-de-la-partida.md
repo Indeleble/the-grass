@@ -348,3 +348,9 @@ Ninguna.
 ## Decisión del usuario
 - **2026-12-12:** ADR corto, con una sola raíz compartida por SimCli y el juego.
 - **2026-12-12:** aprobado, con las respuestas de «Preguntas cerradas».
+
+## Notas posteriores
+- **2026-12-12 (admin; decisiones D2, D10 y D15 de `production/informes/decisiones-2026-12-12.md`; sin cambiar el texto anterior).**
+  - **D2 de este ADR (D15 del usuario):** el montaje **recibe el terreno ya hecho**: generado al crear la partida y, al cargar, regenerado desde la cabecera (ADR-0012 D5). La raíz no genera terreno. La petición (`SessionRequest`) lleva además **el terreno y el paso de arranque de los mods**; el ejemplo de «Interfaces» es orientativo.
+  - **Sección del registro de órdenes:** donde D10 escribe `registro-ordenes`, la sección se llama **`command-log`** (nombres en inglés, ADR-0026).
+  - **«D2» del usuario** (ADR corto con una sola raíz, compartida por SimCli y el juego) es este ADR; no hay otro cambio.

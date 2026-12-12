@@ -421,7 +421,10 @@ Recogidos del código, de `data/` y de las notas de las historias. Los marcados 
 | tabla de factor de superficie campo a través, con id = sustrato | `road_surfaces` (campo `surface_factor`) | `data/logistics/roads/surfaces.jsonc`; sustituye a `substrate_surface_factor` |
 | límites de caminos | `road_limits` | `data/logistics/roads/limits.jsonc` |
 | parámetros del núcleo del agua | `water_core` | `data/water/core/core.jsonc` |
-| franjas del día | `day_bands` (propuesto) | `data/game/time/day_bands.jsonc`; montaje 003 |
+| franjas del día | `day_bands` | `data/game/time/day_bands.jsonc`; montaje 003 |
+| IDs de las franjas: noche, amanecer, trabajo de mañana, mediodía, trabajo de tarde, velada | `night`, `dawn`, `work_morning`, `midday`, `work_afternoon`, `evening` | `day_bands.jsonc` |
+| entradas de la creación de la partida (propuesto) | carpeta `data/game/setup/` | estado-de-la-partida 002; D22 del 2026-12-12 |
+| parámetros de terraformación (propuesto) | carpeta `data/world/terraforming/` | terraformación 001; D22 |
 
 Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Manda el de `data/` [PREGUNTA: aplicada la recomendada: no renombrar los datos; alternativa: renombrarlos a los de las filas]:
 
@@ -460,6 +463,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
 | confirmar, cancelar, demoler muro y extraer celda (propuesto) | `terraforming.confirm`, `terraforming.cancel`, `terraforming.demolish_wall`, `terraforming.extract_cell` | terraformación 007, 015, 012b y 020 |
 | procesos de atributos, trabajo y necesidades | `attributes.daily`, `work.assign`, `needs.step` (propuestos), `needs.shelter` | montaje 007 a 009 |
+| proceso: auditoría de conservación de recursos (fase 1) | `resources.audit` | montaje 016; lo registra 010a |
 
 ### Raíz de composición (propuesto, montaje 004 a 019)
 
@@ -468,6 +472,9 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | raíz de composición / su petición / sus puertos | `GameSession` / `SessionRequest` / `SessionPorts` |
 | neutro de un sistema sin código (prefijo) / lista de sistemas ausentes | `Absent…` / `AbsentSystems` |
 | carga única del juego base | `BaseGameContent` |
+| puerto ausente: agua para beber de necesidades (propuesto; hoy `water`) | `needs_water_source` (montaje 018) |
+| sección del registro de órdenes en el guardado | `command-log` |
+| autoload de `Game` que monta la partida (propuesto) | `SessionHost` (montaje 013) |
 
 ## Preguntas abiertas
 

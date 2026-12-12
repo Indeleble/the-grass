@@ -24,6 +24,8 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 > **Actualizado 2026-12-03 con S-7d y S-7e (notas posteriores de ADR-0020):** §2, §3 y §6 recogen el núcleo TFx (bit «extendida») y la compuerta de fondo GR. S-7f (Courant al reabrir y oscilación del depósito profundo), en curso, antes de las historias del agua.
 >
 > **Actualizado 2026-12-04 con S-7f y S-7g (notas posteriores de ADR-0001 y ADR-0020):** remedio de estabilidad en §3 (difusión θ en la superficie), §4 (`α_sup` en el planificador), §10 (coste por paso) y §11 (referencia de la tormenta).
+>
+> **Actualizado 2026-12-12 (decisiones del usuario D19 y D20):** §2, el resto por cara es el mismo entero de coma fija en GPU y gemela; §3, los trozos solo se activan por agua sobre `lamina_minima`.
 
 Concreta el ADR-0001 (aprobado) y, para la humedad, el ADR-0013: cómo es por dentro el solver del agua, igual en la GPU y en su gemela de CPU. No decide nada que los ADR no decidan.
 
@@ -48,7 +50,7 @@ Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus v
 | Campo | Tipo | Unidad | Notas |
 |---|---|---|---|
 | `flow` | `float32`, solo como almacén (decisión del usuario, 2026-12-02; TR-agua-023) | m²/s (caudal por metro de cara) | Estado del método. Dos copias. No es una cantidad conservada: lo conservado es `water`. Ver «Exención de `float`» abajo. La fórmula del caudal sigue **(a contrastar)** con el prototipo |
-| `remainder` | entero de 32 bits, coma fija de 2⁻³⁰ unidades (gemela); `float` en el núcleo de GPU medido | fracción de una unidad de 0,1 L | El agua que la cara debe y aún no ha movido; pasa de un subpaso al siguiente y de un paso al siguiente, y se pone a 0 cuando actúa el tope del donante o la cara está seca. **Es estado: se guarda y entra en el hash** (D9 del 2026-12-12; ADR-0001 D16). La conversión entre los dos formatos está por fijar (historias de hidrología 016 y 029) |
+| `remainder` | entero de 32 bits, coma fija de 2⁻³⁰ unidades, **el mismo en la GPU y en la gemela** (D20 del 2026-12-12) | fracción de una unidad de 0,1 L | El agua que la cara debe y aún no ha movido; pasa de un subpaso al siguiente y de un paso al siguiente, y se pone a 0 cuando actúa el tope del donante o la cara está seca. **Es estado: se guarda y entra en el hash** (D9 del 2026-12-12; ADR-0001 D16). No hay conversión entre formatos; el núcleo de GPU medido lo llevaba en `float` y debe pasar al entero (historias de hidrología 029b y 029c) |
 
 Los canales no son campos densos de cada cara: son una **tabla dispersa de clave natural por índice de cara** (`2i + d`), estado de la rejilla (ADR-0008 D4; ADR-0020 D1). **Hay canal mientras existe la fila**, también con la compuerta cerrada.
 
@@ -117,9 +119,11 @@ Un paso del mundo k tiene N subpasos (§4). Todos los despachos son directos.
 |---|---|---|
 | Subpaso 0, una vez | `apply_edits` | Escribe `ElevationEdits` y `ChannelEdits`. El agua de la celda no cambia: si la cota sube, sube su superficie y saldrá por las caras. Al pasar una apertura a 0, pone a 0 el caudal de canal de la cara |
 | Subpaso 0, una vez | `apply_sources` | Sirve `Withdrawals` y `Transfers` (reparto BT, §8), suma lo servido a las descargas y después `Deposits` y `Rain`. Presupuesto ≤ 0,15 ms con 10.000 entradas (medido 0,12) |
-| Cada `cadencia_activacion` subpasos, empezando en el 0 | `activate` | Marca activo cada trozo con agua, con entradas o con un vecino (3 × 3) con agua **(a contrastar)**. La lista tiene capacidad fija: todos los trozos |
+| Cada `cadencia_activacion` subpasos, empezando en el 0 | `activate` | Marca activo cada trozo con **agua por encima de `lamina_minima`** (ver abajo), con entradas o con un vecino (3 × 3) así **(a contrastar)**. La lista tiene capacidad fija: todos los trozos |
 | Cada subpaso | `step_fused` | Un solo núcleo que, para cada celda de un trozo activo, calcula el caudal de sus cuatro caras y actualiza su agua y sus caudales este y sur. Lee la copia vieja y escribe la nueva; después se intercambian |
 | Tras el último subpaso, una vez | `summarize` | Calcula el resumen por trozo y lanza su lectura asíncrona. Si hay una lámina completa pedida, lanza también esa lectura |
+
+**Películas sin movimiento (D19 del 2026-12-12; historia de hidrología 040, antes de la 029).** Un trozo cuenta como «con agua» solo si alguna celda supera `lamina_minima`, con la misma comparación que usa el caudal de la cara. Donde toda el agua está por debajo no se calcula el movimiento: el agua se conserva tal cual, y la infiltración y la evaporación actúan también ahí.
 
 ### `step_fused`, por dentro **(a contrastar)**
 1. **Caudal de cada cara**, a partir del estado viejo: pendiente de la superficie libre entre las dos celdas, lámina en la cara y fricción semiimplícita (el caudal nuevo se divide por 1 + término de fricción). Si la cara tiene canal, se suma el caudal del canal, y el enlace de conducto salta la celda de muro (§6). Un trozo sin marca ejecuta exactamente el núcleo sin canales. **Número de enlaces (TFx, nota de S-7d en ADR-0020):** en un trozo marcado sin el bit «extendida» cada celda recorre solo los enlaces E y S (y sus entrantes); con el bit, los seis. El bit se mantiene junto con la marca, también al editar canales: una celda extendida sin bit perdería sus enlaces diagonales o de conducto.

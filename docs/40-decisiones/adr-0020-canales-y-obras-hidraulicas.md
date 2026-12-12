@@ -445,3 +445,9 @@ Fuentes: [`spike-estabilidad-agua.md`](../30-investigacion/spike-estabilidad-agu
 - Con ella, GR queda en Courant del canal ≤ 0,97 (S1) y 0,83 (S2), con G1 (0,0298 m³/s) y G4 (0,025 m) dentro de su banda; C3KF vacía el embalse con t50 = 59 min (banda del orificio, 44,5–74,2), sin cambios de signo y con un caudal punta de 0,94 m³/s (antes 2,2, que era la oscilación).
 - **SCp (D4) no cambia:** no lleva la velocidad ni ve la edición, y el factor del planificador de superficie no se aplica al del canal.
 - Cierra el «Fuera de lo medido» de la nota de S-7e.
+
+### 2026-12-12: activación de trozos con conductos (revisión adversaria del agua, H2). Sin cambiar ninguna decisión
+Fuente: `production/informes/revisiones/codigo-agua-adversaria-2026-12-12.md`, H2.
+- La regla de activación supone que el agua cruza **una cara por subpaso**. El enlace de conducto salta la celda de muro (2 celdas), y los enlaces extendidos de TFx son diagonales.
+- Con conductos, validar al montar el solver que **periodo de activación (`cadencia_activacion_subpasos`) × salto máximo ≤ lado del trozo** (`lado_trozo_celdas`), con salto 2. Si no, el agua sale de los trozos activos y se pierde.
+- La historia de canales añade la prueba de un conducto en el borde de un trozo.
