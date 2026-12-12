@@ -480,7 +480,8 @@ public class ResourceCommandCodecsTests
         {
             new ReserveCommand(new SiteId(1), stone with { ResourceId = 99 }, 1, ReservationMode.Partial, default),
             new ReserveCommand(new SiteId(1), stone with { Discrete = [0] }, 1, ReservationMode.Partial, default),
-            new ReserveCommand(new SiteId(1), _game.Earth().Variant with { Continuous = [0] }, 1, ReservationMode.Partial, default),
+            new ReserveCommand(new SiteId(1), _game.Earth().Variant with { Continuous = [2] }, 1, ReservationMode.Partial, default),
+            new ReserveCommand(new SiteId(1), _game.Earth().Variant with { Continuous = [1, 0] }, 1, ReservationMode.Partial, default),
             new LeaveResourceCommand(new StockFlowKey(99), new SiteId(1), stone, 1, null),
             new LeaveResourceCommand(_game.Flow(Excavated), new SiteId(1), stone, 1, 99),
         };
