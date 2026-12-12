@@ -151,7 +151,7 @@ public sealed class AbsentNeedAlerts : INeedAlertSink
 /// Waits for the bridge between needs and resources: nothing is taken from the world. With no reservation and no
 /// water, nothing is served that could be.
 /// </summary>
-public sealed class AbsentNeedSupply : IServiceSupply, IFuelBurnSupply
+public sealed class AbsentNeedSupply : INeedSupply
 {
     private AbsentNeedSupply()
     {
@@ -181,4 +181,25 @@ public sealed class AbsentDeclineAges : IDeclineAges
     public Ratio DeclineStartAgeYears => new(long.MaxValue, 1);
 
     public Ratio StrongDeclineAgeYears => new(long.MaxValue, 1);
+}
+
+/// <summary>Waits for health: it adds no risk of death.</summary>
+public sealed class AbsentExtraDeathRisk : IExtraDeathRisk
+{
+    private AbsentExtraDeathRisk()
+    {
+    }
+
+    public static AbsentExtraDeathRisk Instance { get; } = new();
+
+    public Ratio ExtraYearlyRisk(SettlerId settler) => throw new NotImplementedException();
+}
+
+/// <summary>
+/// Waits for attributes: everybody has the health of reference, which leaves the risk of death as it is. A health
+/// cannot say "nothing", so this neutral is given that reference, from data (ADR-0029 D7, decision D23).
+/// </summary>
+public sealed class AbsentEffectiveHealth(Ratio referencePoints) : IEffectiveHealthSource
+{
+    public Ratio EffectiveHealthOf(SettlerId settler) => referencePoints;
 }

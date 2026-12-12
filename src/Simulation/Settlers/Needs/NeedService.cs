@@ -18,6 +18,9 @@ public interface IServiceSupply
     void Consume(in NeedConsumption consumption);
 }
 
+/// <summary>The stock needs takes from: what is consumed and what is burnt.</summary>
+public interface INeedSupply : IServiceSupply, IFuelBurnSupply;
+
 /// <summary>
 /// Recovery of the levels of needs when they are served and while sleeping (necesidades, F2). Every member
 /// costs O(1). Where a need is served from and when a settler goes there is not decided here.

@@ -49,16 +49,6 @@ internal sealed record SessionWorldStates(
 /// <summary>What the life cycle and needs hand to each other.</summary>
 internal sealed record LifecycleInputs(LifeStageResolver Stages, IHealthInputs Health);
 
-/// <summary>
-/// The health of a world without attributes: that of reference, which leaves the risk of death as it is.
-/// </summary>
-// [PREGUNTA: aplicada la recomendada — ADR-0029 D7 names no neutral for health; this one is given the reference
-// points of the life cycle, so that it moves no risk. It is not an Absent… type, which takes no input]
-internal sealed class UnmountedHealth(Ratio referencePoints) : IEffectiveHealthSource
-{
-    public Ratio EffectiveHealthOf(SettlerId settler) => referencePoints;
-}
-
 /// <summary>Steps 4 and 5 of ADR-0029 D3: the states of the world and the events between systems.</summary>
 internal static class SessionStates
 {
@@ -77,7 +67,7 @@ internal static class SessionStates
             needs.StartNewGame();
         }
 
-        var effective = new UnmountedHealth(game.Lifecycle.Health.ReferencePoints);
+        var effective = new AbsentEffectiveHealth(game.Lifecycle.Health.ReferencePoints);
         var health = new NeedsHealthView(
             new OnNeeds<HealthInputs>(needs, (rules, parts) => new HealthInputs(rules.Needs, parts.Levels, effective)));
         return new SessionWorldStates(

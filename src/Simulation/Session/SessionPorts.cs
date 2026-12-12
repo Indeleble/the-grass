@@ -25,6 +25,10 @@ public sealed record SessionPorts
 
     public IHomeCapacity HomeCapacity { get; init; } = AbsentHomeCapacity.Instance;
 
+    public INeedSupply Supply { get; init; } = AbsentNeedSupply.Instance;
+
+    public IExtraDeathRisk ExtraDeathRisk { get; init; } = AbsentExtraDeathRisk.Instance;
+
     /// <summary>
     /// The systems a neutral stands for, in ordinal order, so that two runs can be compared knowing what world
     /// each one was. Attributes and work have no port: their neutrals are processes.

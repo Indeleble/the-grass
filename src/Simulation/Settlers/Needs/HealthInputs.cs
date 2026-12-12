@@ -16,6 +16,12 @@ public interface IEffectiveHealthSource
     Ratio EffectiveHealthOf(SettlerId settler);
 }
 
+/// <summary>The risk of death that health adds, yearly; the health system owns it (N5).</summary>
+public interface IExtraDeathRisk
+{
+    Ratio ExtraYearlyRisk(SettlerId settler);
+}
+
 /// <summary>
 /// What the life cycle reads for the risk of death (ciclo-de-vida, F2). Deprivation is that of any need with a
 /// level, rest included; conditions have none.

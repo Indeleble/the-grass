@@ -176,11 +176,38 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "alerts", "attributes", "buildings", "needs_resources_bridge", "settler_transport", "storage",
-                "water", "work",
+                "alerts", "attributes", "buildings", "health", "needs_resources_bridge", "settler_transport",
+                "storage", "water", "work",
             ],
             session.AbsentSystems);
         Assert.Empty(session.Mods);
+    }
+
+    // CA-MON025-2
+    [Fact]
+    public void ARealExtraDeathRisk_ReachesTheRiskOfDeath()
+    {
+        var request = SessionFixture.Request();
+        var session = GameSession.Build(
+            request with { Ports = request.Ports with { ExtraDeathRisk = new HalfRisk() } });
+
+        Assert.Equal(new Ratio(1, 2), session.Health.ExtraYearlyRisk(new SettlerId(1)));
+    }
+
+    // CA-MON025-3
+    [Fact]
+    public void ARealSupply_TakesWhatIsConsumedThatIsNotWater()
+    {
+        var supply = new RecordingSupply();
+        var request = SessionFixture.Request();
+        var session = GameSession.Build(request with { Ports = request.Ports with { Supply = supply } });
+        var needs = SessionBase.TableOf<NeedsDefinition>(SessionFixture.Content).Get(0);
+        var food = needs.Needs.First(need => need.TextId == "food");
+        var meal = new NeedConsumption(new SettlerId(1), food.Id, new Ratio(1, 1));
+
+        session.Needs.Parts.Water.Consume(meal);
+
+        Assert.Equal([meal], supply.Consumed);
     }
 
     // CA-MON010a-6: the neutrals of attributes and work are processes, which the ports do not see.
@@ -299,6 +326,22 @@ public sealed class GameSessionTests
     }
 
     private readonly record struct Extra(long Value) : ICommand<SettlerTable>;
+
+    private sealed class HalfRisk : IExtraDeathRisk
+    {
+        public Ratio ExtraYearlyRisk(SettlerId settler) => new(1, 2);
+    }
+
+    private sealed class RecordingSupply : INeedSupply
+    {
+        public List<NeedConsumption> Consumed { get; } = [];
+
+        public void Consume(in NeedConsumption consumption) => Consumed.Add(consumption);
+
+        public void Burn(in FuelBurn burn)
+        {
+        }
+    }
 
     private sealed class OrderAsGiven : IRegistrationOrder
     {

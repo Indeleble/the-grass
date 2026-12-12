@@ -37,7 +37,7 @@
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~Tests.Session"`, 6 fallan y 34 pasan: `NotImplementedException` en `ExtraDeathRisk_Neutral_AddsNothing`; falta `health` en las dos listas de ausentes; el puente sale de la lista solo con las reservas; `ARealExtraDeathRisk…` obtiene 0/1 y `ARealSupply…` no recibe el consumo.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

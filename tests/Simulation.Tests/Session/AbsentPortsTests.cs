@@ -86,8 +86,8 @@ public sealed class AbsentPortsTests
 
         Assert.Equal(
             [
-                "AbsentAttributesDaily", "AbsentDeclineAges", "AbsentHomeCapacity", "AbsentHomeCellSource",
-                "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations", "AbsentNeedSources",
+                "AbsentAttributesDaily", "AbsentDeclineAges", "AbsentEffectiveHealth", "AbsentExtraDeathRisk",
+                "AbsentHomeCapacity", "AbsentHomeCellSource", "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations", "AbsentNeedSources",
                 "AbsentNeedSupply", "AbsentSettlerMovement", "AbsentWaterSource", "AbsentWorkAssign",
             ],
             absent.Select(type => type.Name));
@@ -95,6 +95,18 @@ public sealed class AbsentPortsTests
         {
             Assert.Equal("TheGrass.Simulation.Session", type.Namespace);
             Assert.False(typeof(IHashableState).IsAssignableFrom(type), type.Name);
+
+            // D23, the one exception to "takes nothing": health has no way to say "nothing".
+            if (type.Name == "AbsentEffectiveHealth")
+            {
+                var given = type.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                    .SelectMany(constructor => constructor.GetParameters());
+                Assert.Equal([typeof(Ratio)], given.Select(parameter => parameter.ParameterType));
+                var kept = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                Assert.Equal([typeof(Ratio)], kept.Select(field => field.FieldType));
+                continue;
+            }
+
             Assert.All(
                 type.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic),
                 constructor => Assert.Empty(constructor.GetParameters()));
@@ -160,7 +172,10 @@ public sealed class AbsentPortsTests
     public void AbsentSystems_WithTheDefaults_ListsEverySystemWithANeutral()
     {
         Assert.Equal(
-            ["attributes", "buildings", "needs_resources_bridge", "settler_transport", "storage", "water", "work"],
+            [
+                "attributes", "buildings", "health", "needs_resources_bridge", "settler_transport", "storage", "water",
+                "work",
+            ],
             new SessionPorts().AbsentSystems);
     }
 
@@ -171,8 +186,7 @@ public sealed class AbsentPortsTests
 
         Assert.DoesNotContain("storage", new SessionPorts { Sources = double_ }.AbsentSystems);
         Assert.DoesNotContain("water", new SessionPorts { Water = double_ }.AbsentSystems);
-        Assert.DoesNotContain(
-            "needs_resources_bridge", new SessionPorts { Reservations = double_ }.AbsentSystems);
+        Assert.DoesNotContain("health", new SessionPorts { ExtraDeathRisk = double_ }.AbsentSystems);
         Assert.DoesNotContain("settler_transport", new SessionPorts { Movement = double_ }.AbsentSystems);
     }
 
@@ -185,6 +199,35 @@ public sealed class AbsentPortsTests
 
         Assert.Contains("buildings", two.AbsentSystems);
         Assert.DoesNotContain("buildings", (two with { HomeCapacity = double_ }).AbsentSystems);
+    }
+
+    // CA-MON025-2
+    [Fact]
+    public void ExtraDeathRisk_Neutral_AddsNothing() =>
+        Assert.Equal(new Ratio(0, 1), new SessionPorts().ExtraDeathRisk.ExtraYearlyRisk(Settler));
+
+    // CA-MON025-3: the bridge with resources is absent while either of its two ports is.
+    [Fact]
+    public void AbsentSystems_ListsTheBridgeUntilReservationsAndSupplyAreReplaced()
+    {
+        var double_ = new Present();
+
+        Assert.Contains("needs_resources_bridge", new SessionPorts { Reservations = double_ }.AbsentSystems);
+        Assert.Contains("needs_resources_bridge", new SessionPorts { Supply = double_ }.AbsentSystems);
+        Assert.DoesNotContain(
+            "needs_resources_bridge",
+            new SessionPorts { Reservations = double_, Supply = double_ }.AbsentSystems);
+    }
+
+    // CA-MON025-4: with real dwellings and no home cells, buildings are still declared absent.
+    [Fact]
+    public void AbsentSystems_ListsBuildingsWhileTheHomeCellIsNeutral()
+    {
+        var double_ = new Present();
+
+        Assert.Contains(
+            "buildings",
+            new SessionPorts { HousingPlaces = double_, HomeCapacity = double_ }.AbsentSystems);
     }
 
     private static SimulationStep Step(params IStepProcess[] processes)
@@ -204,8 +247,18 @@ public sealed class AbsentPortsTests
 
     private sealed class Present
         : INeedSources, IWaterSource, IHomeCellSource, INeedReservations, ISettlerMovement, IHousingPlaces,
-            IHomeCapacity
+            IHomeCapacity, IExtraDeathRisk, INeedSupply
     {
+        public Ratio ExtraYearlyRisk(SettlerId settler) => new(1, 2);
+
+        public void Consume(in NeedConsumption consumption)
+        {
+        }
+
+        public void Burn(in FuelBurn burn)
+        {
+        }
+
         public ReadOnlySpan<Dwelling> Dwellings => default;
 
         public ReadOnlySpan<SupplyPoint> CandidatesFor(SettlerId settler, int needId) => default;
