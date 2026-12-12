@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -53,6 +54,36 @@ public sealed class SingleCompositionRootTests
         Assert.All(Expected, call => Assert.Contains(call, source, StringComparison.Ordinal));
         Assert.All(Forbidden, piece => Assert.DoesNotContain(piece, source, StringComparison.Ordinal));
     }
+
+    // CA-MON013-1: the game mounts as SimCli does, on the runner with a thread, from its autoload.
+    [Fact]
+    public void Game_LoadsTheContentCreatesTheGameAndRunsItOnAThread()
+    {
+        var source = string.Concat(GameSources().Select(File.ReadAllText));
+        var project = File.ReadAllText(Path.Combine(Root, "src", "Game", "project.godot"));
+
+        string[] expected = ["BaseGameContent.Load(", "SessionCreation.Create(", "new ThreadedSimulationRunner("];
+        Assert.All(expected, call => Assert.Contains(call, source, StringComparison.Ordinal));
+        Assert.All(Forbidden, piece => Assert.DoesNotContain(piece, source, StringComparison.Ordinal));
+        Assert.Contains("SessionHost=\"*res://SessionHost.cs\"", project, StringComparison.Ordinal);
+    }
+
+    // CA-MON013-3: not even named, so no way of writing a construction gets through.
+    [Fact]
+    public void Game_NeverNamesQueueStepOrWorld() =>
+        Assert.DoesNotContain(GameSources(), file => Regex.IsMatch(File.ReadAllText(file), $@"\b{Pieces}\b"));
+
+    // CA-MON013-5: what belongs to the simulation thread is only asked for through the runner.
+    [Fact]
+    public void Game_AsksTheSimulationBetweenStepsOnlyThroughTheRunner() =>
+        Assert.DoesNotContain(
+            GameSources().SelectMany(File.ReadAllLines),
+            line => Regex.IsMatch(line, @"\bSaveCoordinator\b|\.Saves\.|\b(PublishBetweenSteps|StandAt)\b")
+                && !line.Contains("RunBetweenSteps", StringComparison.Ordinal));
+
+    private static IEnumerable<string> GameSources() =>
+        Directory.EnumerateFiles(Path.Combine(Root, "src", "Game"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => !IsBuildOutput(file));
 
     private static bool IsBuildOutput(string file) =>
         file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or ".godot");

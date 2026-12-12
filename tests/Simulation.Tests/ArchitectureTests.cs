@@ -30,6 +30,15 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.Time.WorldDate",
     ];
 
+    // What a host needs to mount a game and run it (ADR-0029 D1 and D9). Only for Game, and one by one, so that
+    // it cannot open a whole namespace: Game names them with a using alias.
+    private static readonly string[] MountsTheGame =
+    [
+        "TheGrass.Simulation.Loop.ThreadedSimulationRunner",
+        "TheGrass.Simulation.Session.GameSession",
+        "TheGrass.Simulation.Session.SessionCreation",
+    ];
+
     [Fact]
     public void Game_LinksPresentation()
     {
@@ -64,7 +73,8 @@ public partial class ArchitectureTests
     {
         var found = Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}"))
-            .SelectMany(path => WorkingStateNamespaces(File.ReadAllText(path)));
+            .SelectMany(path => WorkingStateNamespaces(File.ReadAllText(path)))
+            .Except(MountsTheGame);
 
         Assert.Empty(found);
     }
