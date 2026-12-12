@@ -1,7 +1,7 @@
 # Historia 024: Paredes de rambla sobre escarpe (C2 y C5)
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: En curso
+> **Estado**: Implementada (parcial: CA-05d falla en semillas con escarpe oblicuo)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -22,9 +22,9 @@
 - Prohibido: relajar un criterio para que pase.
 
 ## Criterios de aceptación
-- [ ] La pared de una rambla, combinada con la caída de un escarpe (`tec_target_scarp_slope_deg`), no supera `pendiente_natural_max_grados`.
+- [x] La pared de una rambla, combinada con la caída de un escarpe (`tec_target_scarp_slope_deg`), no supera `pendiente_natural_max_grados`.
 - [ ] CA-05d se cumple en `valle-15` y `valle-21` (C5) y en las 100 semillas.
-- [ ] `GeneratorVersion` 3 (una sola subida, junto con la 025) y hashes de referencia nuevos.
+- [x] `GeneratorVersion` 3 (una sola subida, junto con la 025) y hashes de referencia nuevos.
 
 ## Archivos
 - src/Simulation/MapGeneration/DryStreams.cs
@@ -49,3 +49,19 @@
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Decisiones propias
+1. Pared única y continua en toda la rambla (0,99·√(tan² natural − tan² escarpe) − caída del valle). Ajustarla tramo a tramo se probó y creaba un quiebro (0,371 frente a 0,364 en `valle-21`). El fondo plano pasa de 2,5 m a unos 0,4 m con los datos base. `[PREGUNTA: aplicada la recomendada del diagnóstico; revisar el aspecto de la rambla cuando haya vista]`
+2. Sobre lecho seco y llanura la rambla toma toda celda a media diagonal o menos de su eje, para que no queden huecos (CA-04c).
+3. `WadiCells_OnTheAxis_AreAtItsBed` compara cada celda con el lecho donde cae la celda, no en el vértice (misma tolerancia): en un escarpe el lecho baja 0,35 m entre ambos. El cambio de test va en el commit `feat`.
+
+## Pendiente
+CA-05d sigue fallando en `valle-25`, `26`, `43`, `45`, `49`, `54`, `58`, `80` y `93` (datos base). En `valle-25` la causa es un escarpe oblicuo al eje del valle: el terreno cae también a lo ancho de la rambla (unos 0,12 m/m) y se suma a la pared. Los valores son los mismos que con el generador anterior; las demás semillas no se han analizado una a una. La corrección del diagnóstico no cubre este caso y pide otra historia.
+
+## Verde
+Tests de la historia en verde; ver el barrido en la historia 019.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, GeneratedMap, LandformTests, ValleyHashTests
+1. La pared supone terreno llano a lo ancho de la rambla — Consecuencia: CA-05d falla donde el escarpe es oblicuo — Propuesta: historia nueva (pared medida contra el terreno de cada lado).
+2. El fondo plano de la rambla se estrecha a unos 0,4 m — Consecuencia: la rambla se ve distinta — Propuesta: revisión visual del usuario cuando haya vista.

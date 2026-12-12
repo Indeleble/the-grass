@@ -1,7 +1,7 @@
 # Historia 025: Umbral de boca de la rambla con la caída del valle (C3 y C5)
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -22,9 +22,9 @@
 - Prohibido: relajar un criterio para que pase.
 
 ## Criterios de aceptación
-- [ ] El umbral de la boca deja sitio a la caída real del eje del valle: con `pendiente_cauce_min` = 0,005 y la sinuosidad máxima, las orillas del cauce cumplen `pendiente_orilla_cruce_max_grados` en la boca.
-- [ ] Con los datos base la salida no cambia por esta historia.
-- [ ] La batería normal prueba las pendientes extremas con 4 semillas, entre ellas `valle-2` con 0,005 (C5).
+- [x] El umbral de la boca deja sitio a la caída real del eje del valle: con `pendiente_cauce_min` = 0,005 y la sinuosidad máxima, las orillas del cauce cumplen `pendiente_orilla_cruce_max_grados` en la boca.
+- [x] Con los datos base la salida no cambia por esta historia.
+- [x] La batería normal prueba las pendientes extremas con 4 semillas, entre ellas `valle-2` con 0,005 (C5).
 
 ## Archivos
 - src/Simulation/MapGeneration/DryStreams.cs
@@ -49,3 +49,9 @@
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Verde
+Tests en verde; con `pendiente_cauce_min` 0,005 el barrido ya solo falla CA-12d en `valle-94`, que falla igual con las tres pendientes.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: DryStreams, LandformTests, ValleyGuaranteeTests

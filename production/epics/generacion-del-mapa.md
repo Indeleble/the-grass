@@ -51,9 +51,9 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 020 | Volcado a la rejilla | Integración | Hecha | ADR-0009, ADR-0008 |
 | 021 | Asentamiento del agua | Integración | Bloqueada (hidrología) | ADR-0009, ADR-0001 |
 | 022 | Barrido y tiempo | Integración | Bloqueada (SimCli, vista, 021) | ADR-0009 |
-| 023 | Comprobaciones de CA-12c, CA-12d y CA-05b | Lógica | En curso | ADR-0009 |
-| 024 | Paredes de rambla sobre escarpe | Lógica | En curso | ADR-0009 |
-| 025 | Umbral de boca con la caída del valle | Lógica | En curso | ADR-0009 |
+| 023 | Comprobaciones de CA-12c, CA-12d y CA-05b | Lógica | Implementada | ADR-0009 |
+| 024 | Paredes de rambla sobre escarpe | Lógica | Implementada (parcial: CA-05d) | ADR-0009 |
+| 025 | Umbral de boca con la caída del valle | Lógica | Implementada | ADR-0009 |
 | 026 | Sección del canal profundo | Lógica | Bloqueada (especificación) | ADR-0009 |
 
 ## Dependencias
