@@ -1,0 +1,99 @@
+using System;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.Hashing;
+
+namespace TheGrass.Simulation.World.Terraforming;
+
+public readonly record struct SegmentId(long Value) : IEntityId<SegmentId>
+{
+    public static SegmentId FromValue(long value) => new(EntityIdValue.Checked(value));
+
+    public int CompareTo(SegmentId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(SegmentId left, SegmentId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(SegmentId left, SegmentId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(SegmentId left, SegmentId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(SegmentId left, SegmentId right) => left.CompareTo(right) >= 0;
+}
+
+/// <summary>What a new segment is made of.</summary>
+/// <param name="Work">The work of the segment (terraforming, F3).</param>
+public readonly record struct SegmentDefinition(SegmentTask Task, Duration Work);
+
+public readonly record struct Segment(
+    SegmentId Id, WorkOrderId Order, SegmentTask Task, bool IsClosing, SegmentState State, Duration Work);
+
+/// <summary>The segments of every work order; only <see cref="WorkOrders"/> writes them.</summary>
+public sealed class Segments
+{
+    private readonly EntityTable<SegmentId> _table = new();
+    private readonly OwnerIndex<SegmentId, WorkOrderId> _orders;
+    private readonly Column<SegmentTask> _tasks;
+    private readonly Column<bool> _closing;
+    private readonly Column<SegmentState> _states;
+    private readonly Column<Duration> _work;
+
+    internal Segments(string ownerSystemId)
+    {
+        _orders = _table.AddOwnerIndex<WorkOrderId>(ownerSystemId);
+        _tasks = _table.AddColumn<SegmentTask>(ownerSystemId);
+        _closing = _table.AddColumn<bool>(ownerSystemId);
+        _states = _table.AddColumn<SegmentState>(ownerSystemId);
+        _work = _table.AddColumn<Duration>(ownerSystemId);
+    }
+
+    public int Count => _table.Count;
+
+    /// <summary>The segments of an order by ascending id; only valid until a segment is added.</summary>
+    public ReadOnlySpan<SegmentId> Of(WorkOrderId order) => _orders.OwnedBy(order);
+
+    public bool TryGet(SegmentId id, out Segment segment)
+    {
+        var found = _table.TryGetRow(id, out var row);
+        segment = found
+            ? new Segment(id, _orders.Owners[row], _tasks[row], _closing[row], _states[row], _work[row])
+            : default;
+        return found;
+    }
+
+    internal SegmentId Add(WorkOrderId order, SegmentDefinition definition, bool isClosing)
+    {
+        var id = _table.Add();
+        var row = _table.Count - 1;
+        _orders.SetOwner(row, order);
+        _tasks[row] = definition.Task;
+        _closing[row] = isClosing;
+        _work[row] = definition.Work;
+        return id;
+    }
+
+    internal bool TryMove(SegmentId id, SegmentState to)
+    {
+        if (!_table.TryGetRow(id, out var row)
+            || !SegmentTransitions.IsAllowed(_states[row], to, _tasks[row], _closing[row]))
+        {
+            return false;
+        }
+
+        _states[row] = to;
+        return true;
+    }
+
+    internal void WriteState(ICanonicalWriter writer)
+    {
+        TableExport.WriteOwnedRows(writer, _table);
+        foreach (var order in _orders.Owners.Rows)
+        {
+            writer.Write(order.Value);
+        }
+
+        writer.WriteBlock<SegmentTask>(_tasks.Rows);
+        writer.WriteBlock<bool>(_closing.Rows);
+        writer.WriteBlock<SegmentState>(_states.Rows);
+        writer.WriteBlock<Duration>(_work.Rows);
+    }
+}
