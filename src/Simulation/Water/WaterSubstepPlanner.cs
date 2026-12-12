@@ -11,9 +11,6 @@ namespace TheGrass.Simulation.Water;
 /// </summary>
 public static class WaterSubstepPlanner
 {
-    // Acceleration of gravity, m/s²: a physical constant, not a design value.
-    private const double Gravity = 9.81;
-
     private const double MetresPerTenthOfMillimetre = 0.0001;
 
     private const double MetresPerMillimetre = 0.001;
@@ -29,9 +26,9 @@ public static class WaterSubstepPlanner
             return parameters.MinSubsteps;
         }
 
-        var courant = ToDouble(parameters.CflAlpha) * ToDouble(parameters.CflSurfaceFactor);
+        var courant = SurfaceFlux.ToDouble(parameters.CflAlpha) * SurfaceFlux.ToDouble(parameters.CflSurfaceFactor);
         var cellSide = GridResolve.CellSizeMm * MetresPerMillimetre;
-        var substepSeconds = courant * cellSide / DetMath.Sqrt(Gravity * deepest);
+        var substepSeconds = courant * cellSide / DetMath.Sqrt(SurfaceFlux.Gravity * deepest);
         var needed = DetMath.ToInt64Checked(Math.Ceiling(parameters.StepSeconds / substepSeconds));
 
         return Math.Max(checked((int)needed), parameters.MinSubsteps);
@@ -47,6 +44,4 @@ public static class WaterSubstepPlanner
 
         return deepest * MetresPerTenthOfMillimetre;
     }
-
-    private static double ToDouble(Ratio value) => (double)value.Numerator / value.Denominator;
 }

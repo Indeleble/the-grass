@@ -29,7 +29,7 @@ internal sealed class SurfaceFlux
     private const double RemainderScale = 1 << 30;
 
     // Acceleration of gravity, m/s²: a physical constant, not a design value.
-    private const double Gravity = 9.81;
+    internal const double Gravity = 9.81;
 
     private const double CellSideMetres = GridResolve.CellSizeMm / 1000.0;
 
@@ -68,7 +68,7 @@ internal sealed class SurfaceFlux
         var donor = flow > 0 ? from.Water : to.Water;
 
         var cap = donor * UnitDepthMetres * CellSideMetres / (DonorShare * _substepSeconds);
-        flow = Math.Clamp(flow, -cap, cap);
+        flow = Math.Max(-cap, Math.Min(flow, cap));
 
         return Transport(flow, donor / DonorShare, memory.Remainder);
     }
@@ -107,5 +107,5 @@ internal sealed class SurfaceFlux
         return scale * DetMath.Pow(value, 1.0 / 3.0);
     }
 
-    private static double ToDouble(Ratio value) => (double)value.Numerator / value.Denominator;
+    internal static double ToDouble(Ratio value) => (double)value.Numerator / value.Denominator;
 }
