@@ -85,7 +85,8 @@ public sealed class LandformTests
 
         Assert.All(Valleys.Value, valley => Assert.All(valley.Skeleton.Wadis.Streams, wadi => Assert.All(
             Enumerable.Range(0, wadi.Line.Count - 1).Where(i => valley.At(wadi.Line[i]).Form == ValleyForm.Wadi),
-            i => Assert.InRange(valley.At(wadi.Line[i]).Height - valley.Bed(wadi, i), -tolerance, tolerance))));
+            i => Assert.InRange(
+                valley.At(wadi.Line[i]).Height - valley.BedBeside(wadi, wadi.Line[i]), -tolerance, tolerance))));
     }
 
     // CA-07e: where the ground falls faster than the wadi must, the bed lies the depth under its sides.
@@ -261,6 +262,17 @@ public sealed class LandformTests
 
         public int Bed(DryStream wadi, int vertex) =>
             Units(Skeleton.ElevationAt(_axis.Of(wadi.Line[vertex]).Abscissa) + wadi.Beds[vertex]);
+
+        // The bed where the centre of the cell of a point falls on the axis of the wadi: down a scarp the bed falls
+        // a third of a metre between a point and the centre of its cell.
+        public int BedBeside(DryStream wadi, MapPoint point)
+        {
+            var centre = Centre(point);
+            var (_, fraction) = Polyline.ToSegment(centre, wadi.Line[0], wadi.Line[wadi.Line.Count - 1]);
+            var (segment, between) = wadi.Line.Locate(fraction * wadi.Line.Length);
+            var bed = wadi.Beds[segment] + ((wadi.Beds[segment + 1] - wadi.Beds[segment]) * between);
+            return Units(Skeleton.ElevationAt(_axis.Of(centre).Abscissa) + bed);
+        }
 
         public Cell At(MapPoint point)
         {
