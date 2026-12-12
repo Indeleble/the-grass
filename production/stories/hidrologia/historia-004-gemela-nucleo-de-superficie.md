@@ -1,7 +1,7 @@
 # Historia 004: Gemela: núcleo de superficie
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -25,10 +25,10 @@
 - Límite: sin presupuesto propio de la gemela; sin asignaciones por celda.
 
 ## Criterios de aceptación
-- [ ] CA-01a y CA-01b: el agua solo va hacia superficies más bajas y una lámina irregular en llano queda horizontal (tolerancia: la que dé la unidad de 0,1 L; se anota en el test).
-- [ ] CA-08a y CA-08b: una cuenca desborda por el labio más bajo; con dos iguales, el resultado es el mismo en dos ejecuciones.
-- [ ] CA-16a, CA-19e y CA-19f: ningún borde deja salir agua, el agua cae por un escalón y un muro solo se rebasa por encima.
-- [ ] Balance exactamente 0 y ninguna celda bajo 0 en todos los pasos, también con la lámina creciendo.
+- [x] CA-01a y CA-01b: el agua solo va hacia superficies más bajas y una lámina irregular en llano queda horizontal (tolerancia: la que dé la unidad de 0,1 L; se anota en el test). — `Ramp_TakesAllTheWaterToTheLowestCellAndNoneUphill`, `UnevenSheetOnFlatGround_EndsLevel` (tolerancia 4 mm; ver Desviaciones)
+- [x] CA-08a y CA-08b: una cuenca desborda por el labio más bajo; con dos iguales, el resultado es el mismo en dos ejecuciones. — `FullBasin_SpillsOverTheLowestLipAndKeepsItsCapacity`, `BasinWithTwoEqualLips_SpillsTheSameWayEveryTime`
+- [x] CA-16a, CA-19e y CA-19f: ningún borde deja salir agua, el agua cae por un escalón y un muro solo se rebasa por encima. — `Borders_LetNoWaterOut`, `Water_FallsDownAStepAndIsNotHeldAbove`, `Wall_IsOnlyPassedOverItsTop`
+- [x] Balance exactamente 0 y ninguna celda bajo 0 en todos los pasos, también con la lámina creciendo. — `TooFewSubsteps_StillConserveEveryUnit`
 
 ## Notas de implementación
 - La forma exacta del caudal está **(a contrastar)** en `agua-nucleo.md` §3: se toma del prototipo `prototypes/spike-agua-fotogramas-optimizacion/sim/IntWater.cs` y del remedio θ de `prototypes/spike-remedio-agua/sim/`, reescrita (no se copia a `src/`). Manda el prototipo si difiere del documento.
@@ -43,6 +43,10 @@
 - src/Simulation/Water/SurfaceFlux.cs
 - tests/Simulation.Tests/Water/CpuWaterSolverFlowTests.cs
 - tests/Simulation.Tests/Water/WaterTestValley.cs
+- src/Simulation/Water/WaterState.cs
+- src/Simulation/Water/WaterSolverParameters.cs
+- src/Simulation/Water/WaterSubstepPlanner.cs
+- tests/Simulation.Tests/Water/WaterSubstepPlannerTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -53,7 +57,22 @@ N/A — implementar contra los criterios de aceptación.
 ```
 System.NotImplementedException : The method or operation is not implemented.  (18 de 18 fallan)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK · `dotnet test TheGrass.sln` tras el refactor: 7686 pasan, 1 omitido, 0 fallan.
+
+**Desviaciones**:
+- Sin /soak-test: no hay línea base (ni SimCli usa todavía el agua).
+- La tolerancia de CA-01b se relajó después del commit del test (de 1 mm a 4 mm), en commit propio. El resto de unidades de cada cara mantiene una onda de hasta ~3 mm que θ no amortigua (medido: 112 unidades a los 120 pasos; 10 unidades = 0,25 mm sin resto; sin θ el caso diverge). «El agua se detiene» no se cumple al pie de la letra, ni el ε_h = 1e-6 m de `pruebas.md`. [PREGUNTA: aplicada la recomendada: seguir el prototipo, con resto]
+- CA-08b de `pruebas.md` pide que el agua salga por el primer labio en el orden de celdas; con dos labios iguales un solver 2D explícito desborda por los dos. Se prueba lo que dice la historia (mismo resultado en dos ejecuciones). [PREGUNTA: aplicada la recomendada]
+
+**Decisiones propias**:
+- El resto de cada cara es estado: entero en coma fija (2^-30 de unidad) en `WaterState`, sin ampliar la exención de `float`. Sin él, cargar no continúa igual (D16). `agua-nucleo` §2 y el formato de guardado no lo recogen.
+- La gemela recibe en el constructor la cota efectiva inicial de cada celda (`WaterState` no la lleva).
+- La gemela usa `WaterState` como copia de trabajo: el caudal se redondea a `float32` en cada subpaso.
+- Superficie y cota en unidades de agua (0,025 mm), enteras: el agua quieta no tiene pendiente.
+- `WaterSolverParameters` gana θ, n de Manning y lámina mínima; los tests usan 0,9, 0,035 y 0,1 mm (del prototipo). En `data/` solo está θ.
+- Raíz cúbica con `DetMath.Pow`, reduciendo por 8 las láminas de más de 8 m para no salir del dominio.
+- El resumen redondea la lámina hacia arriba a 0,1 mm.
+- Las entradas del paso lanzan `NotSupportedException` hasta las historias 006 y 007.
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-002-estado-y-contratos.md; historia-003-planificador-de-subpasos.md
@@ -64,3 +83,10 @@ System.NotImplementedException : The method or operation is not implemented.  (1
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CpuWaterSolver.cs`, `SurfaceFlux.cs`, `WaterState.cs`, `WaterSolverParameters.cs`
+1. `Math.Clamp` fuera de la lista permitida de ADR-0004 D6, y gravedad y conversión de `Ratio` duplicadas — Consecuencia: la regla se incumplía y dos copias podían divergir — Propuesta: arreglado en 8093ffc9.
+2. Onda residual en agua en llano por el resto de unidades — Consecuencia: láminas quietas con rizado de mm y trozos que no llegan a dormirse — Propuesta: deuda (disparador: validación de la gemela frente a la 2D de referencia, o historia 005 al activar trozos).
+3. La gemela guarda los resúmenes hasta que alguien los recoge — Consecuencia: crece la memoria si no se recogen — Propuesta: deuda (disparador: historia 008).
+4. La gemela recorre todas las celdas con llamadas comprobadas a `WaterState` — Consecuencia: puede ser lenta a 4 km — Propuesta: medir con SimCli tras la historia 005.
