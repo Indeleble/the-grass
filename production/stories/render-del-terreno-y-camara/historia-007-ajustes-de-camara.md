@@ -33,7 +33,7 @@
 - Nombres en inglés (ADR-0026), por ejemplo `pan_speed_factor`, `zoom_factor`, `min_distance_m`.
 
 ## Fuera de alcance
-- El archivo de `data/` (historia 015) y la cámara.
+- El archivo de `data/` (historia 015a) y la cámara.
 
 ## Archivos
 - src/Presentation/Camera/CameraSettings.cs
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/publicacion-a-la-vista/historia-011-ensamblado-presentation.md
-- Desbloquea: historias 008 y 015 de esta épica
+- Desbloquea: historias 008 y 015a de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 21
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 23
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11.
@@ -14,6 +14,9 @@ Primer hito visible: el valle generado dibujado con Terrain3D detrás de `ITerra
 | ADR-0010 | Publicación del estado y contrato con la vista | aprobado |
 | ADR-0011 | `Presentation`: lógica de cámara sin Godot | aprobado |
 | ADR-0019 | Luz y entorno (solo lo mínimo para ver el terreno; su épica es aparte) | aprobado |
+| ADR-0007 | Datos y validación; los datos de presentación no entran en el hash (punto 11) | aprobado |
+| ADR-0026 | Identificadores en inglés | aprobado |
+| ADR-0029 | Raíz de composición: lista única del juego base y montaje de la partida (D1, D3, D4) | aprobado |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -39,7 +42,8 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 003 | Catálogo de acciones y validación | Lógica | Hecha | 0011 | — |
 | 004 | Resolutor de acciones | Lógica | Hecha | 0011 | — |
 | 005 | Gestos de ratón | Lógica | Hecha | 0011 | — |
-| 006 | Controles en datos | Datos | Lista | 0011 | P-K |
+| 006a | Controles en datos | Datos | Lista | 0011, 0007, 0029 | P-K |
+| 006b | Distribuciones de teclado | Datos | Lista | 0011, 0007, 0029 | P-K |
 | 007 | Ajustes de cámara | Lógica | Lista | 0011 | P-C |
 | 008 | Estado y teclado | Lógica | Lista | 0011, 0017 | P-C |
 | 009 | Proyección y recorte | Lógica | Lista | 0011, 0017 | P-C |
@@ -48,7 +52,8 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 012 | Límites de suelo y agua | Lógica | Lista | 0017 | P-C |
 | 013 | Vista lejana y terreno interpuesto | Lógica | Lista | 0017 | P-C |
 | 014 | Inicio, carga y vuelo | Lógica | Lista | 0011 | P-C |
-| 015 | Datos de cámara y terreno | Datos | Lista | 0017 | P-V |
+| 015a | Datos de cámara | Datos | Lista | 0017, 0007, 0029 | P-V |
+| 015b | Datos del terreno dibujado | Datos | Lista | 0017, 0007, 0029 | P-V |
 | 016 | Adaptador de Terrain3D | Integración | Lista | 0017 | P-T |
 | 017 | Subida por fotograma | Integración | Lista | 0017, 0010 | P-T |
 | 018 | Entrada de Godot | Integración | Lista | 0011 | P-I |
@@ -57,6 +62,10 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 021 | Cota del agua para la cámara | Lógica | Lista | 0017, 0010 | P-C, `src/Simulation/Water/` |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
+
+**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b.
+
+**Con la raíz de composición** (ADR-0029, `production/stories/montaje/`): 006a, 006b, 015a y 015b dependen de montaje 004; el valle real de la 019 necesita montaje 010a y 013; el registro del publicador de la 021, el agua montada en `GameSession` (sin historia todavía).
 
 Fuera de esta tanda: selección y fichas (reglas 11–14), seguir entidades y modo adaptativo, ayuda de controles, avisos de mods, dibujo de caminos, fantasma y capas.
 

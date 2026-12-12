@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-005-gestos-de-raton.md y production/stories/render-del-terreno-y-camara/historia-010-picking-contra-la-rejilla.md
+- Depende de: production/stories/render-del-terreno-y-camara/historia-005-gestos-de-raton.md, production/stories/render-del-terreno-y-camara/historia-010-picking-contra-la-rejilla.md y production/stories/render-del-terreno-y-camara/historia-014-inicio-carga-y-vuelo.md (orden sobre `CameraRig.cs`: 012 → 014 → 011)
 - Desbloquea: historia 019 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

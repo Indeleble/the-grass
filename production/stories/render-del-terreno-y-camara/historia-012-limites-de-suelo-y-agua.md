@@ -37,6 +37,9 @@
 ## Fuera de alcance
 - F7 y terreno interpuesto (historia 013).
 
+## Orden sobre `CameraRig.cs`
+La crea la 008 y la modifican esta, la 014 y la 011: van en serie, **012 → 014 → 011** (la 011 además espera a la 009 y la 010).
+
 ## Archivos
 - src/Presentation/Camera/CameraConstraints.cs
 - src/Presentation/Camera/IWaterSurfaceView.cs
@@ -53,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-002-muestreo-de-altura.md y production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md
-- Desbloquea: historias 013 y 021 de esta épica
+- Desbloquea: historias 013, 014 y 021 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
