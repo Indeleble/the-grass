@@ -44,13 +44,13 @@ Tras el fundido de la llanura junto a la curva del inicio, los escarpes van obli
 **Fallo inicial** (generador anterior, semillas difíciles): `valle-25: CA-05d (1): soft scarp 0,18`, `valle-54: CA-05d (1): soft scarp 0,17`.
 
 ## Decisiones propias
-1. En escarpe oblicuo la rambla es menos honda (mínimo 0,66 de `profundidad_rambla_m`). CA-07e solo mide terrazas. `[PREGUNTA: aplicada la recomendada; revisar el aspecto cuando haya vista]`
+1. En escarpe oblicuo la rambla es menos honda (mínimo 0,66 de `profundidad_rambla_m`). CA-07e solo mide terrazas. Sustituida por la corrección de `valle-65` (D25).
 
 ## Corrección de `valle-65` (sesión r34)
 **Fallo inicial** (`619c033b`): `valle-65: CA-05d (1): soft scarp 0,21 at (2157, 2475)`.
 **Causa**: las paredes de la rambla pasaban la pendiente natural en diagonal sobre el escarpe oblicuo, el remate las marcaba como roca y la celda de al lado se quedaba sin vecino empinado.
 **Arreglo** (`143dade6`): profundidad mínima sobre escarpe oblicuo 0,66 → 0,38 y la caída transversal se cuenta un 10 % mayor (`CrossSlopeMargin` 1,1). El refactor de la sección a `WadiSection.cs` va aparte (`36daa58b`).
-`[PREGUNTA: aplicada la recomendada — menos honda antes que relajar CA-05d]` Sustituye a la decisión 1: en los escarpes muy oblicuos la rambla puede quedarse en 0,38 m de 1 m, **también con los datos base** (el relieve base cambia). Alternativa sin medir: no colocar ramblas en los tramos oblicuos (mueve las ramblas de casi todas las semillas).
+Decidido por el usuario (D25, 2026-12-12): menos honda antes que relajar CA-05d; el aspecto se revisa cuando haya vista. Sustituye a la decisión 1: en los escarpes muy oblicuos la rambla puede quedarse en 0,38 m de 1 m, **también con los datos base** (el relieve base cambia). Alternativa sin medir: no colocar ramblas en los tramos oblicuos (mueve las ramblas de casi todas las semillas).
 **Barrido de 100 semillas** (Release): datos base y pendientes 0,0002 y 0,005 sin fallos.
 
 ## Dependencias

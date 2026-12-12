@@ -3,6 +3,7 @@ using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Randomness;
@@ -61,7 +62,7 @@ public sealed class GameSession
         // 1 and 2: content and chance.
         var time = SessionBase.TableOf<WorldTimeParameters>(request.Content).Get(0);
         Random = new KeyedRandom(WorldSeed.FromText(request.Seed));
-        Purposes = RollPurposeRegistry.Validate(PurposeIds);
+        Purposes = ValidatePurposes();
         var game = new SessionBase(request, time, Random, Purposes);
         _time = time;
 
@@ -120,7 +121,11 @@ public sealed class GameSession
         PartnerRoll.PurposeId,
         PartnerRoll.PickPurposeId,
         ConceptionRoll.PurposeId,
+        .. MapGenRollPurposes.TextIds,
     ];
+
+    /// <summary>The roll purposes of the game, for what has to roll before a world is mounted.</summary>
+    public static RollPurposeRegistry ValidatePurposes() => RollPurposeRegistry.Validate(PurposeIds);
 
     /// <summary>Throws, naming the piece, on a set that is not complete.</summary>
     public static GameSession Build(SessionRequest request) => Build(request, new AsListed());

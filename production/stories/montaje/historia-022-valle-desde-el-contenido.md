@@ -1,11 +1,11 @@
 # Historia 022: El valle a partir del contenido, listo para la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista (espera a sus dependencias)
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-022
+> **Rama**: sesion/r49-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
@@ -22,10 +22,10 @@
 **Comprobado en el código (2026-12-12)**: `MapGenerator.Create(purposes, bankFlatWidthM, strata, plants)` y `TerrainHandOff.Of` existen, pero solo los tests los montan (`ValleySeeds.Generate`, con sustratos, espesor y factor escritos a mano). `bankFlatWidthM` es `min_node_spacing_m`, cuyo registro `RoadLimitParameters` está en `src/Content/MapGenerationRules.cs`, que `Simulation` no ve. El espesor de la capa (`espesor_capa_m`) no está en `data/`. El factor de calendario sale de `new Calendar(…, days_per_season, …).Factor`.
 
 ## Criterios de aceptación
-- [ ] CA-MON022-1: con el contenido real, semilla y tamaño, una sola pieza de `Session` devuelve el `InitialTerrain` del valle; ningún valor de la generación está escrito en el código (sustratos, espesor, especies, factor de calendario y ancho de orilla salen del contenido).
-- [ ] CA-MON022-2: el hash del valle es el mismo que el de `ValleySeeds.Generate` con los mismos datos; misma semilla, mismo hash; otra semilla, otro.
-- [ ] CA-MON022-3: informa del avance y atiende la cancelación del generador.
-- [ ] CA-MON022-4: el `InitialTerrain` devuelto se puede pasar a `GameSession.Build` y el mundo da un paso.
+- [x] CA-MON022-1: con el contenido real, semilla y tamaño, una sola pieza de `Session` devuelve el `InitialTerrain` del valle; ningún valor de la generación está escrito en el código (sustratos, espesor, especies, factor de calendario y ancho de orilla salen del contenido). — `Valley_IsThatOfTheSameDataMountedByHand`, `ASizeThatIsNotOffered_IsRejected`
+- [x] CA-MON022-2: el hash del valle es el mismo que el de `ValleySeeds.Generate` con los mismos datos; misma semilla, mismo hash; otra semilla, otro. — `Valley_IsThatOfTheSameDataMountedByHand`, `SameSeed_SameHash_AndAnotherSeed_Another`
+- [x] CA-MON022-3: informa del avance y atiende la cancelación del generador. — `Generation_ReportsItsProgressUpToReady`, `Generation_HeedsCancellation`
+- [x] CA-MON022-4: el `InitialTerrain` devuelto se puede pasar a `GameSession.Build` y el mundo da un paso. — `TheTerrain_MountsAWorldThatRunsAStep`
 
 ## Notas de implementación
 - Sirve a la creación (023) y a la carga (011): es el único sitio que sabe montar un `MapGenerator`.
@@ -41,15 +41,30 @@
 - src/Simulation/Session/SessionValley.cs (nuevo)
 - src/Simulation/MapGeneration/RoadLimitParameters.cs (nuevo; movido desde Content)
 - src/Content/MapGenerationRules.cs
+- src/Simulation/Session/GameSession.cs
 - tests/Simulation.Tests/Session/SessionValleyTests.cs (nuevo)
+- tests/Simulation.Tests/Content/MapGenerationRulesTests.cs (`using` del refactor)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~SessionValleyTests"` con solo las firmas: 6 de 6 fallan (`Valley_IsThatOfTheSameDataMountedByHand`, `SameSeed_SameHash_AndAnotherSeed_Another`, `Generation_ReportsItsProgressUpToReady`, `Generation_HeedsCancellation`, `ASizeThatIsNotOffered_IsRejected`, `TheTerrain_MountsAWorldThatRunsAStep`).
+`System.NotImplementedException ... at GameSession.ValidatePurposes()`; `Con error: 6, Superado: 0, Total: 6`.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln`: 1119 + 7050 superados, 0 fallan, 1 omitido; build sin warnings y `dotnet format --verify-no-changes` en verde.
+**Commits**: refactor (`RoadLimitParameters` a `Simulation`) → test → feat.
+
+## Decisiones propias
+1. La pieza es `SessionValley.Generate(ValleyRequest, progreso, cancelación)` y devuelve el `InitialTerrain` junto con el `GeneratedMap` (de ahí sale el hash).
+2. `GameSession.ValidatePurposes()` (público) da el registro de propósitos a quien genera antes de montar; incluye los de `MapGenRollPurposes`.
+3. La semilla se pasa ya normalizada: la pieza no la normaliza (lo hará la creación, 023).
+
+## Desviaciones
+- Sin `/soak-test`: no hay línea base hasta montaje 017.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: SessionValley, GameSession, RoadLimitParameters, MapGenerationRules
 
 ## Dependencias
 - Depende de: montaje 004, 010a; terraformación 001 (espesor de la capa en `data/`; pide permiso para `data/world/terraforming/` y `src/Simulation/World/Terraforming/`).

@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TheGrass.Content;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.MapGeneration;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
