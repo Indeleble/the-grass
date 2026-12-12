@@ -105,7 +105,7 @@ La lluvia llega ya en enteros. La simulación guarda el resto fraccionario por r
 - Clima no entrega nada de una tormenta fuera de su día y nunca escribe la entrada del agua.
 
 ### Parámetros (`data/agua/`)
-`retardo_lectura_pasos` (R = 8; parámetro técnico, el guardado lo conserva), `alpha_cfl` (0,85), `factor_cfl_2d` (0,8), `theta_difusion` (0,9), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
+`retardo_lectura_pasos` (R = 8; parámetro técnico, el guardado lo conserva), `alpha_cfl` (0,85), `factor_cfl_2d` (0,7), `theta_difusion` (0,9), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
 
 ### Memoria (4 km, **E**, cuenta propia)
 `water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB ≈ 112 MB de GPU, más el resto por cara (unos 32 MB a 4 km y 128 MB a 8 km con una copia; **E**, D9 del 2026-12-12), más los canales: **0,7 / 1,3 / 6,7 MB** con 0 / 200 / 2.000 acequias a 4 km y 27 MB a 8 km con 8.000 (medido en S-7b, **M**; sustituye los 32 MB densos). A 8 km, ~0,5 GB. La humedad añade +100–130 MB de GPU empaquetada (**E**; 320 MB sin empaquetar en el prototipo, **M**) y +8 MB en la CPU (foto de H).
@@ -134,7 +134,7 @@ Regla que hace exacto el balance: **las dos celdas de una cara calculan el mismo
 Lo calcula la simulación en CPU (`WaterSubstepPlanner`), no el solver.
 
 1. `h_max` = el mayor `maxDepth` de los trozos del resumen del paso k − R.
-2. Δt = `alpha_cfl` × `factor_cfl_2d` × `lado_celda` / √(g × `h_max`), es decir, `α_sup` = 0,85 × 0,8 (nota de ADR-0001 del 2026-12-04; el factor es solo de la superficie). No lleva la velocidad: S-7f descartó añadirla.
+2. Δt = `alpha_cfl` × `factor_cfl_2d` × `lado_celda` / √(g × `h_max`), es decir, `α_sup` = 0,85 × 0,7 = 0,595 (notas de ADR-0001 del 2026-12-04 y del 2026-12-12; el factor es solo de la superficie; con θ = 0,9 el límite 2D es √(θ/2) = 0,671). No lleva la velocidad: S-7f descartó añadirla.
 3. N₁ = techo(duración del paso / Δt), con el mínimo `subpasos_minimos`.
 4. **Planificador SCp (ADR-0020 D4):** N₂ se calcula igual con **el largo de cara de canal más corto** de la tabla de caras (en cm) y el mayor `maxChannelDepth` del resumen k − R; sin canales, N₂ = 0. N = máx(N₁, N₂). Es global, no por trozo. Con la cara más corta (1,414 m) cuesta hasta +36 a +41 % de subpasos solo cuando una acequia es el agua más profunda del mapa; con río, 0.
 
@@ -145,7 +145,7 @@ Reglas:
 - **Al cargar:** el guardado trae los R resúmenes pendientes. Sin ellos, los primeros pasos tendrían otros subpasos y otro hash.
 - Lo que absorbe el retardo es el tope del donante: si la lámina creció en esos R pasos, el paso sigue siendo estable y conserva el agua. El coste es de fidelidad y está medido **con R = 3**: en la tormenta, +4,9 % en el pico de la primera cara; en el cauce, nada (S-4, **M**). Con R = 8 se revalida en la primera historia del agua.
 - α = 0,85 cumple el hidrograma y las tormentas de 1 y 3 h, y no la tormenta en un solo paso (11,0 %). Entre 0,75 y 0,85 el error no es monótono: no hay término medio seguro (S-7, **M**). Medido **sin** el remedio de estabilidad.
-- **Remedio de estabilidad (S-7f, S-7g, **M**):** `factor_cfl_2d` sube N₁ un 25 % cuando manda el agua de superficie; en total, +13 a +24 % de subpasos (S-7f) y +22 a +29 % en la tormenta y el hidrograma de S-4 (S-7g). N₂ (canal) no cambia.
+- **Remedio de estabilidad (S-7f, S-7g, **M**):** `factor_cfl_2d` sube N₁ un 25 % cuando manda el agua de superficie; en total, +13 a +24 % de subpasos (S-7f) y +22 a +29 % en la tormenta y el hidrograma de S-4 (S-7g). Esas cifras son con 0,8; con 0,7 (D12, 2026-12-12) hay además +13 a +15 % de subpasos. N₂ (canal) no cambia.
 - La gemela aplica el mismo retardo, aunque podría leer al instante.
 
 ## 5. Reparto de un paso en varios fotogramas

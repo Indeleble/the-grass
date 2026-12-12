@@ -74,7 +74,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 029b | Solver de GPU: núcleo de superficie | Integración | Lista | 0001 | P-W, P-G |
 | 029c | Solver de GPU: lecturas asíncronas y medida | Integración | Lista | 0001 | P-W, P-G |
 | 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Implementada | 0001, 0004 | P-W |
-| 031 | Estabilidad de la lámina en llano | Lógica | En curso | 0001 | P-W y `data/water/core/` |
+| 031 | Estabilidad de la lámina en llano | Lógica | Implementada | 0001 | P-W y `data/water/core/` |
 | 032 | La humedad corre dentro del paso de la gemela | Integración | Lista | 0013 | P-W |
 | 033 | Cierre del día de la humedad y el acuífero, hash y guardado | Integración | Lista | 0013, 0012 | P-W |
 | 034 | Publicación de la foto de H | Integración | Lista | 0013, 0010 | P-W |

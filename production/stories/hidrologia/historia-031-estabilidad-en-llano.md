@@ -1,7 +1,7 @@
 # Historia 031: Estabilidad de la lámina en llano
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: En curso
+> **Estado**: Implementada (falta /story-done)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -19,8 +19,8 @@
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] En llano, con lámina irregular, en mapas de 32 × 32, 64 × 64 y 128 × 128 celdas, con el fondo a 0 m y a 25 m, y con láminas finas (0,02–0,08 m), medias (0,2–0,5 m) y hondas (1,0–1,6 m), los subpasos del planificador y los parámetros de `data/`: desde el paso 120, cada celda queda a ± 3 mm del nivel medio (CA-01b) y el volumen se conserva exacto. — `FlatSheetStabilityTests`
-- [ ] El coste en subpasos por paso, antes y después, queda medido en esta historia.
+- [x] En llano, con lámina irregular, en mapas de 32 × 32, 64 × 64 y 128 × 128 celdas, con el fondo a 0 m y a 25 m, y con láminas finas (0,02–0,08 m), medias (0,2–0,5 m) y hondas (1,0–1,6 m), los subpasos del planificador y los parámetros de `data/`: desde el paso 120, cada celda queda a ± 3 mm del nivel medio (CA-01b) y el volumen se conserva exacto. — `FlatSheetStabilityTests`
+- [x] El coste en subpasos por paso, antes y después, queda medido en esta historia. — tabla de «Opciones» (B) y `WaterSubstepPlannerTests`
 
 ## Causa raíz
 **El planificador da un número de Courant que está justo en el límite de estabilidad 2D del esquema con θ.**
@@ -68,13 +68,17 @@ Desviación máxima respecto al nivel medio desde el paso 120 (lámina irregular
 - Los subpasos del canal (N₂, ADR-0020 D4).
 
 ## Archivos
-- tests/Simulation.Tests/Water/FlatSheetStabilityTests.cs (hecho)
-- El resto, según la opción (ver «Opciones»).
+- data/water/core/core.jsonc
+- tests/Simulation.Tests/Water/FlatSheetStabilityTests.cs, WaterTestValley.cs, WaterSubstepPlannerTests.cs
+- tests/Simulation.Tests/Content/WaterCoreDataTests.cs
+- Documentos: ADR-0001 (nota), agua-nucleo §2 y §4, manifiesto de control (2026-12-12b), rendimiento.md
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en verde.
 **Fallo inicial** (`dotnet test TheGrass.sln`, 2026-12-12, sin `Skip`): `UnevenSheetOnFlatGround_StaysLevel` falla en los 6 casos de lámina media y honda (32 × 32 con fondo a 0 y a 25 m, 64 × 64 a 25 m con 1,0–1,6 m y 128 × 128 a 0 m con 0,2–0,5 m) por desviación > 3 mm del nivel medio entre los pasos 30 y 60. Los 2 de lámina fina pasan (también estable con el planificador actual). Resto de la suite en verde: 6.736 pasan. El test se queda con `Skip` hasta la decisión.
 **Fallo inicial con la decisión** (2026-12-12, `dotnet test TheGrass.sln --filter "FlatSheetStabilityTests|WaterCoreDataTests"`, sin `Skip`, datos aún en 0,8): 7 fallan, 57 pasan. `BaseData_Parameters_AreThoseOfTheWaterCoreDocument` espera `CflSurfaceFactor` 7/10 y lee 4/5; `UnevenSheetOnFlatGround_StaysLevel` falla en 6 casos con `Assert.InRange` (0 - 120), p. ej. 53148 en 32 × 32 con 1,0–1,6 m.
+
+**Verde final** (2026-12-12, `dotnet test TheGrass.sln`, con D7 en el mismo árbol): Simulation 6.781 pasan, 0 fallan, 1 omitido; Presentation 1.119 pasan. Build sin warnings y `dotnet format --verify-no-changes` en verde. Sin soak (todavía no hay SimCli para cerrarlo).
 
 **Coste del test**: el caso de 128 × 128 tarda unos 2 min en Debug (todo el test, ~4 min). Si molesta, se puede pasar a `Explicit`.
 
@@ -92,12 +96,16 @@ En mapas grandes la onda queda por debajo de los ± 2 mm de D8, pero en 8 × 8 a
 
 Medido con la gemela en Release, una sola máquina, con un planificador de prueba en el test (fuera de `src/`), que se borró.
 
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: core.jsonc y los tests del agua
+1. `FlatSheetStabilityTests` comprobaba los pasos 30–60 y CA-01b pide desde el 120 — Consecuencia: una oscilación tardía no se habría visto — Propuesta: arreglado en 4b316d2c (pasos 120–140).
+
 ## Dependencias
 - Depende de: historias 003, 004 y 030.
 - Desbloquea: historia 005 (y todas las que simulan agua en mapas de más de 16 × 16).
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.

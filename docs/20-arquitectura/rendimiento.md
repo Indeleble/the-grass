@@ -145,7 +145,7 @@ Sobrecoste del paso del agua frente al núcleo sin canales, a 4 km, en la GPU y 
 | Subpasos por la cara corta (SCp) | hasta +36 a +41 % solo si una acequia es el agua más profunda | S-7b, S-7c |
 
 ## Estabilidad del núcleo del agua (nota de ADR-0001 del 2026-12-04)
-Remedio `factor_cfl_2d` 0,8 y `theta_difusion` 0,9, solo en la superficie. Coste **aceptado por el usuario**; medido en una sola máquina (S-7f, S-7g). Las cifras de agua de «Presupuestos medidos» son anteriores al remedio.
+Remedio `factor_cfl_2d` 0,8 y `theta_difusion` 0,9, solo en la superficie. (El factor es 0,7 desde el 2026-12-12, D12 y nota de ADR-0001: +13 a +15 % de subpasos sobre las cifras de abajo, sin medir en GPU.) Coste **aceptado por el usuario**; medido en una sola máquina (S-7f, S-7g). Las cifras de agua de «Presupuestos medidos» son anteriores al remedio.
 
 | Qué | Coste | Fuente |
 |---|---|---|

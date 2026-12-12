@@ -43,7 +43,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-12 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2026-12-12b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (29, todos aprobados):** 0001 a 0029 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
@@ -70,7 +70,7 @@ El inglés británico de todo lo técnico y la regla de qué va en `data/locale/
 - **Nunca** un identificador en español en `src/`, `data/`, `tests/` ni en un mod de ejemplo; **nunca** mostrar un ID como texto del juego; **nunca** renombrar un ID de texto publicado después de la migración (se crea otro; propósitos, `@n`) — fuente: A-0026 pautas, A-0005
 - **Los nombres que impone una API de .NET, Godot o una librería** se escriben como los define su API (`Color`, `Initialize`…); los campos propios que los rodean, en británico (`fillColour`) — fuente: A-0026 R11
 - **Errores técnicos** (carga de datos, mods, excepciones, diagnósticos): solo inglés, comillas simples `'…'`, texto técnico entre paréntesis, y nunca por la traducción — fuente: A-0026 R8, A-0007 (nota 2026-12-06)
-- **Migración hecha** (`registro-de-contenido` 032 a 037, 2026-12-06): `schema_version`, `x-class`, `x-flow`, `x-owner`, `x-cites`, `_world`, `_per_`, `add`/`replace`/`patch`, `data/game/time`, `game.founder` y los errores de carga en inglés ya rigen en código y datos. **No se escribe contenido nuevo con nombres en español**; sin pasos de migración (`schema_version` sigue en 1; una copia con claves viejas falla al cargar). El nombre de la tabla entra en el hash de datos: renombrar `tiempo` → `time` lo cambió y ningún test lo fija — fuente: A-0026 (P4, Migración), historia 035
+- **Migración hecha** (`registro-de-contenido` 032 a 037, 2026-12-06): `schema_version`, `x-class`, `x-flow`, `x-clock`, `x-owner`, `x-cites`, `_world`, `_per_`, `add`/`replace`/`patch`, `data/game/time`, `game.founder` y los errores de carga en inglés ya rigen en código y datos. **No se escribe contenido nuevo con nombres en español**; sin pasos de migración (`schema_version` sigue en 1; una copia con claves viejas falla al cargar). El nombre de la tabla entra en el hash de datos: renombrar `tiempo` → `time` lo cambió y ningún test lo fija — fuente: A-0026 (P4, Migración), historia 035
 - **Los vectores dorados que cambien con el renombrado** (propósitos de azar, orden de la lista dorada de procesos) se calculan con la referencia independiente de su historia original, no con el código bajo prueba — fuente: A-0026 (Riesgos), A-0005
 
 ### Nombres de lo que aún no tiene código (A-0026): se implementan con el equivalente inglés
@@ -378,7 +378,7 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Se guardan lámina, caudales por cara, R resúmenes, láminas pendientes y entradas acumuladas** — fuente: A-0001 D16, A-0012 D2
 - **R, α (0,85), trozo, cadencia de activación, presupuesto por fotograma y días de asentamiento en `data/`**; con α > 0,7 se rechaza un hietograma de menos de 1 h — fuente: A-0001 D8
 - **Lámina para caminos con cadencia en `data/agua/`** (`cadencia_lamina_caminos_pasos` = `road_sheet_cadence_steps`) — fuente: A-0010 D10
-- **Estabilidad, solo en la superficie:** el planificador usa `α_sup = α × factor_cfl_2d` (0,8) y el caudal de superficie lleva la difusión θ de de Almeida (`theta_difusion`, `diffusion_theta`, 0,9) en todas las caras mojadas, sin lámina mínima; los dos en `data/`; nunca en el canal ni en el conducto; la tormenta de S-4 se valida frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato) — fuente: A-0001 y A-0020 (notas 2026-12-04)
+- **Estabilidad, solo en la superficie:** el planificador usa `α_sup = α × factor_cfl_2d` (0,7) y el caudal de superficie lleva la difusión θ de de Almeida (`theta_difusion`, `diffusion_theta`, 0,9) en todas las caras mojadas, sin lámina mínima; los dos en `data/`; nunca en el canal ni en el conducto; la tormenta de S-4 se valida frente a la 2D de 0,5 m en coma flotante (IoU y volumen; el pico, dato) — fuente: A-0001 y A-0020 (notas 2026-12-04), A-0001 (nota 2026-12-12)
 - **El resumen por trozo (`WaterChunkSummary`) lleva también la cota máxima de la superficie del agua**, en entero de 0,1 mm; se publica como columna de forma A para la cámara — fuente: A-0001 (nota 2026-12-07), A-0017 D12
 
 **Canales**
@@ -799,6 +799,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 11. [PREGUNTA] **Carpeta de `data/` del catálogo de aspectos** (A-0018 D9) y **`delta_fotograma_max_s` con 30 fps** (A-0019): se preguntan en la primera historia que los toque.
 
 ## Cambios por versión
+- **2026-12-12b (actualización por partes):** nota del 2026-12-12 de ADR-0001 (D12): `factor_cfl_2d` de 0,8 a 0,7. Nota del 2026-12-12 de ADR-0007 (D7): los datos por día de juego, sin `factor_calendario`, llevan `"x-clock": "game_day"` en el esquema y se leen como tales.
 - **2026-12-12 (actualización por partes):** entra ADR-0029 (raíz de composición). Reglas nuevas en `Simulation` Base, `Content`, `Game` y SimCli: un solo montaje, comprobaciones al montar, neutros `Absent…`, `ModHost` como única vía de mods, franjas en `data/` y operación entre pasos. No cambian las reglas de los demás ADR (sin cambios desde la versión anterior).
 - **2026-12-08b (actualización por partes; TD-224):** nota del 2026-12-08 de ADR-0003. **Nuevo:** regla de comandos «la secuencia del jugador se asigna al sellar» (tique propio del buzón; guardado de las órdenes en cola). Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-08a (actualización por partes; textos-traducibles 023 y 024):** nota del 2026-12-08 de ADR-0027. **Nuevo:** regla de `Presentation` «un mod nunca impide arrancar al juego base» (inglés de referencia y metadatos de idioma de un mod). Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
