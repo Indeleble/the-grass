@@ -1,11 +1,11 @@
 # Historia 005: Alturas objetivo con talud y huella sobre la rejilla
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/terraformacion-005-talud-sobre-la-rejilla
+> **Rama**: sesion/r72-terraformacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
 
@@ -44,6 +44,9 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TargetSurfaceTests"`: todos los tests nuevos fallan con
+`System.NotImplementedException : The method or operation is not implemented.` en `TargetSurface.Of`
+(p. ej. `Of_ExcavationOfOneMetreInSilt_BatterHoldsTheAngleAndItsWidth`, `Of_PlaneCutInSilt_IsBuildableUpToItsAngleInAnyDirection`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
