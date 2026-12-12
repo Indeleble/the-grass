@@ -1,11 +1,11 @@
 # Historia 004: Orquestador de la creación: pasos en orden fijo y entrega en pausa
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/estado-de-la-partida-004-orquestador-de-la-creacion
+> **Rama**: sesion/r58-partida
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: 2026-12-12
 
@@ -62,6 +62,13 @@ N/A — implementar contra los criterios de aceptación
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; `/soak-test`.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~CreationOrderTests|FullyQualifiedName~CreationApplyPointTests"` con solo las firmas: `Con error: 23, Superado: 0`.
+```
+System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Simulation.Session.CreationOrchestrator`1.Create(CreationRequest request)
+CreationApplyPointTests (member: "CommandQueue.ApplyPending"): Expected "PendingCommandApplier SimulationStep", Actual "SimulationStep"
+CreationApplyPointTests (member: "PendingCommandApplier.Apply" y "CreationContext..ctor"): Actual ""
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

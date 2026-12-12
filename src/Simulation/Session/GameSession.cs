@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
@@ -55,7 +56,7 @@ internal interface IRegistrationOrder
 /// The one composition of a game (ADR-0029): it mounts, in the order of D3, a world that is stopped at step 0 and
 /// has neither settlers nor resources. It holds no rules and no design values.
 /// </summary>
-public sealed class GameSession
+public sealed class GameSession : ICreationWorld
 {
     private readonly ModFailureLog _failures = new();
     private readonly WorldTimeParameters _time;
@@ -171,6 +172,14 @@ public sealed class GameSession
     internal TerrainGrid Terrain { get; }
 
     internal RollPurposeRegistry Purposes { get; }
+
+    CommandQueue ICreationWorld.Commands => Commands;
+
+    GameStateMachine ICreationWorld.Status => throw new NotImplementedException();
+
+    long ICreationWorld.StepCount => World.StepCount;
+
+    void ICreationWorld.Deliver() => Deliver();
 
     /// <summary>
     /// Hands a game that has not run a step here over to the view (ADR-0024 D5): it stands at its step and is
