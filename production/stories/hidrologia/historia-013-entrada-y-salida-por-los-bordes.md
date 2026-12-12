@@ -1,13 +1,13 @@
 # Historia 013: Entrada y salida por los bordes
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-013-entrada-y-salida
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Rama**: sesion/r70-hidrologia
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RiverBoundaryTests"`, con solo las firmas: `Con error: 12, Superado: 0`. Diez fallan por `System.NotImplementedException` (constructor de `RiverBoundary`); `StepInput_RejectsBadBorderLists` y `Solver_RejectsAnOutletBeyondTheMap`, porque aún no se valida (`Expected: ArgumentException` / `ArgumentOutOfRangeException`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -68,6 +68,12 @@ public sealed class WaterStepInput
             nameof(Deposits));
     }
 
+    /// <summary>The river water entering the map, by cell. Apart from the deposits, to be counted as inflow.</summary>
+    public IReadOnlyList<WaterDeposit> RiverInflows { get; init; } = [];
+
+    /// <summary>The cells the river leaves the map through, by cell.</summary>
+    public IReadOnlyList<CellIndex> Outlets { get; init; } = [];
+
     /// <summary>By climate region.</summary>
     public IReadOnlyList<RegionalRain> Rain
     {

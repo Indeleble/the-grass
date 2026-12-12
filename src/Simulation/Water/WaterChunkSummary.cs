@@ -34,6 +34,12 @@ public sealed class WaterChunkSummary
     /// <summary>The units served to each transfer of the step, in the order of the input.</summary>
     public IReadOnlyList<int> ServedTransfers { get; init; } = [];
 
+    /// <summary>River water that entered the map during the step, in units of 0.1 L.</summary>
+    public long RiverInflowUnits { get; init; }
+
+    /// <summary>Water that left the map through the outlets during the step, in units of 0.1 L.</summary>
+    public long OutflowUnits { get; init; }
+
     public int ChunkCount => _chunks.Length;
 
     public ChunkWater At(TerrainChunk chunk)
