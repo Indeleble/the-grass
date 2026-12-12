@@ -104,6 +104,22 @@ public class LifecycleDailyProcessTests
             new SettlerAges(world.Settlers, Calendar, () => FirstDayClose).AgeYearsOf(mother));
     }
 
+    // needs.shelter reads it in the same step (story montaje-008b).
+    [Fact]
+    public void Drawn_AfterADayClose_HoldsThoseDrawnToDie()
+    {
+        var world = new World(CertainOnAWholeDay, gestationDays: 274);
+        world.Add(Sex.Female);
+        var doomed = world.Add(Sex.Female);
+        world.Doom(doomed);
+        var deaths = world.Deaths();
+        Assert.Empty(deaths.Drawn);
+
+        deaths.Run(SecondDayClose, new RecordingSink());
+
+        Assert.Equal([doomed], deaths.Drawn);
+    }
+
     [Fact]
     public void Schedule_WithAttributesDaily_RunsItBeforeLifecycle()
     {
@@ -285,6 +301,14 @@ public class LifecycleDailyProcessTests
         public void Doom(params SettlerId[] settlers) => _doomed.UnionWith(settlers);
 
         public SettlerId PartnerOf(SettlerId settler) => Settlers.Get(settler).Partner;
+
+        public LifecycleDailyProcess Deaths()
+        {
+            var random = new KeyedRandom(new WorldSeed(Seed));
+            var purposes = RollPurposeRegistry.Validate([DailyDeathRoll.PurposeId]);
+            return new LifecycleDailyProcess(
+                Settlers, Calendar, new DeathRisk(_definition, this), new DailyDeathRoll(random, purposes));
+        }
 
         public LifecycleDailyChain Chain(ICommandSink commands)
         {

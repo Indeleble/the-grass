@@ -1,13 +1,13 @@
 # Historia 008b: `needs.shelter` y el cambio de día de las jornadas como proceso
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-008b
+> **Rama**: sesion/r38-montaje
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -46,7 +46,9 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~ShelterProcessTests|FullyQualifiedName~Drawn_AfterADayClose"`, 8 fallan y 1 pasa (`Descriptor_IsThatOfNeedsShelter`, ya declarado).
+- 7 de `ShelterProcessTests`: `System.NotImplementedException` en `ShelterProcess.Run`.
+- `Drawn_AfterADayClose_HoldsThoseDrawnToDie`: `Expected: [SettlerId { Value = 2 }]  Actual: []`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

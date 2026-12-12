@@ -58,6 +58,9 @@ public sealed class LifecycleDailyProcess(
     public static ProcessDescriptor Descriptor { get; } =
         new("lifecycle.daily", StepPhase.Daily, Cadence.DayClose, ["attributes.daily"], []);
 
+    /// <summary>Those drawn to die by the last run; only read within the step that ran it.</summary>
+    public IReadOnlyList<SettlerId> Drawn { get; } = [];
+
     /// <summary>
     /// Rolls every living settler and sends <c>lifecycle.die</c> for those who die, in id order.
     /// </summary>
