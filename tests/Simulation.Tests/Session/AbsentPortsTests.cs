@@ -86,9 +86,9 @@ public sealed class AbsentPortsTests
 
         Assert.Equal(
             [
-                "AbsentAttributesDaily", "AbsentHomeCapacity", "AbsentHomeCellSource", "AbsentHousingPlaces",
-                "AbsentNeedReservations", "AbsentNeedSources", "AbsentSettlerMovement", "AbsentWaterSource",
-                "AbsentWorkAssign",
+                "AbsentAttributesDaily", "AbsentDeclineAges", "AbsentHomeCapacity", "AbsentHomeCellSource",
+                "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations", "AbsentNeedSources",
+                "AbsentNeedSupply", "AbsentSettlerMovement", "AbsentWaterSource", "AbsentWorkAssign",
             ],
             absent.Select(type => type.Name));
         foreach (var type in absent)

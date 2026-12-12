@@ -42,6 +42,9 @@ public sealed class ConservationCheck(ResourceSites sites) : IStepProcess
 
     public IReadOnlyList<RecordedViolation> Violations => _violations;
 
+    /// <summary>Whether these are the sites it checks, so that mounting can tell that none are left unchecked.</summary>
+    internal bool Checks(ResourceSites other) => ReferenceEquals(sites, other);
+
     public void Run(in StepContext context)
     {
         foreach (var violation in sites.Audit.Check(sites))

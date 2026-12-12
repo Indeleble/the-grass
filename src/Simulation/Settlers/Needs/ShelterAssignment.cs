@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
@@ -34,7 +35,12 @@ public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState, 
     /// settler of lowest id without one, in the dwelling of lowest id.
     /// </summary>
     /// <param name="living">The living settlers, in any order.</param>
-    public void Run(ReadOnlySpan<SettlerId> living)
+    /// <param name="dying">
+    /// Those drawn to die today, out of the rest of the day (ADR-0029 D4): they keep the place they have, as they
+    /// are alive until they die, but get none.
+    /// </param>
+    // [PREGUNTA: aplicada la recomendada — a drawn settler keeps its place until its death is applied]
+    public void Run(ReadOnlySpan<SettlerId> living, IReadOnlyList<SettlerId>? dying = null)
     {
         LoadFreePlaces(housing.Dwellings);
         _settlers.Clear();
@@ -50,7 +56,8 @@ public sealed class ShelterAssignment(IHousingPlaces housing) : IHashableState, 
         var next = 0;
         foreach (var settler in _settlers)
         {
-            if (!HasPlace(settler))
+            // The drawn are a handful a day at most, so a linear search is enough.
+            if (!HasPlace(settler) && dying?.Contains(settler) != true)
             {
                 Store(settler, TakeFreePlace(ref next));
             }
