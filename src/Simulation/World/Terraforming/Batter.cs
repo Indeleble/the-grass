@@ -1,5 +1,6 @@
 using System;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
@@ -11,10 +12,40 @@ public readonly record struct BatterStratum(int ThicknessUnits, double MaxAngleD
 /// <summary>The bank without a wall on a uniform slope (terraforming, rule 8 and F4).</summary>
 public static class Batter
 {
+    private const double VerticalDeg = 90;
+    private const double HalfTurnDeg = 180;
+
     /// <param name="terrainSlope">
     /// Rise over run of the ground, away from the edge, positive when it goes the way the batter does.
     /// </param>
     /// <returns>The width in metres, or null when the batter never meets the ground within the maximum.</returns>
-    public static double? WidthM(ReadOnlySpan<BatterStratum> strata, Ratio terrainSlope, double maxWidthM) =>
-        throw new NotImplementedException();
+    public static double? WidthM(ReadOnlySpan<BatterStratum> strata, Ratio terrainSlope, double maxWidthM)
+    {
+        var slope = (double)terrainSlope.Numerator / terrainSlope.Denominator;
+        var width = 0.0;
+        foreach (var stratum in strata)
+        {
+            // A vertical face takes no width, and its tangent does not exist.
+            if (stratum.ThicknessUnits == 0 || stratum.MaxAngleDeg >= VerticalDeg)
+            {
+                continue;
+            }
+
+            var gain = Tangent(stratum.MaxAngleDeg) - slope;
+            if (gain <= 0)
+            {
+                return null;
+            }
+
+            width += (double)stratum.ThicknessUnits / Elevation.UnitsPerMetre / gain;
+        }
+
+        return width <= maxWidthM ? width : null;
+    }
+
+    private static double Tangent(double degrees)
+    {
+        var radians = degrees * Math.PI / HalfTurnDeg;
+        return DetMath.Sin(radians) / DetMath.Cos(radians);
+    }
 }
