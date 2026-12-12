@@ -1,11 +1,11 @@
 # Historia 004: Lista única del juego base en `Content`; SimCli la usa
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-004
+> **Rama**: main (sesión admin sin ventana, por indicación del prompt)
 > **Sesión**: **admin** (toca `tools/SimCli/Program.cs`)
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -45,7 +45,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde; SimCli `--seed 1 --days 1` da el mismo hash de `data/` antes y después.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~BaseGameContentTests|FullyQualifiedName~SimCliProcessTests"` → `Con error: 4, Superado: 26`: tres por `System.NotImplementedException` (`Load_RealData_*`, `Load_WithoutAnyOneDataFile_NamesIt`, `Run_ScheduleOffTheDayBands_*`) y `SimCli_Source_HasNoListOfItsOwn` por `Assert.Contains() Failure: Sub-string not found`. SimCli antes del cambio, `--seed 1 --days 1`: `data_hash: a7394a86f1727901aa25b2b881b1b81e6fc46cdff54c3ed14e0c3ecda2dec74d`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using TheGrass.Content;
 using TheGrass.Simulation.Randomness;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
@@ -154,7 +155,7 @@ public sealed class SimCliProcessTests
         var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
         try
         {
-            Copy(DataFolderTests.Find(), folder.FullName);
+            DataCopy.Of(DataFolderTests.Find(), folder.FullName);
             File.WriteAllText(Path.Combine(folder.FullName, "game", "time", "time.jsonc"), "{");
             File.WriteAllText(Path.Combine(folder.FullName, "water", "core", "core.jsonc"), "[");
 
@@ -164,6 +165,32 @@ public sealed class SimCliProcessTests
             Assert.Contains("game/time/time.jsonc", run.Error, StringComparison.Ordinal);
             Assert.Contains("water/core/core.jsonc", run.Error, StringComparison.Ordinal);
             Assert.Empty(run.Lines);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    // CA-MON004-4: the list is one, so SimCli rejects what the game rejects, and with the same words.
+    [Fact]
+    public void Run_ScheduleOffTheDayBands_FailsWithTheErrorOfTheBaseGameList()
+    {
+        var folder = Directory.CreateTempSubdirectory("thegrass-simcli-");
+        try
+        {
+            DataCopy.Of(DataFolderTests.Find(), folder.FullName);
+            var schedule = Path.Combine(folder.FullName, NeedsDefinitionValidator.ScheduleDataPath);
+            File.WriteAllText(schedule, File.ReadAllText(schedule).Replace("17:00", "16:00", StringComparison.Ordinal));
+
+            var expected = Assert.Throws<ContentLoadException>(() => BaseGameContent.Load(folder.FullName));
+            var run = Run("--seed", "1", "--days", "1", "--data", folder.FullName);
+
+            Assert.All(expected.Errors, error => Assert.Equal(DayBandsBinding.DataPath, error.File));
+            Assert.Equal(
+                expected.Errors.Select(error => $"error: {error}"),
+                run.Error.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')));
+            Assert.NotEqual(0, run.ExitCode);
         }
         finally
         {
@@ -188,16 +215,6 @@ public sealed class SimCliProcessTests
 
     private static string Total(string hashLine) =>
         hashLine[hashLine.IndexOf(" total=", StringComparison.Ordinal)..];
-
-    private static void Copy(string from, string to)
-    {
-        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
-        {
-            var target = Path.Combine(to, Path.GetRelativePath(from, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(file, target);
-        }
-    }
 
     // The solution builds SimCli before the tests: it is run from its own output folder.
     private static SimCliRun Run(params string[] arguments)
