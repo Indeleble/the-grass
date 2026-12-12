@@ -24,3 +24,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D9 | El resto **se guarda y entra en el hash** (el usuario descarta medir primero la puesta a cero) | `agua-nucleo.md` §2, historias hidrología 015, 016 y 029 (memoria de GPU: unos 32 MB a 4 km) |
 | D10 | CA-08b: con dos labios iguales, desborde **por los dos en espejo exacto** | CA-08b de `pruebas.md`; test de la 004 (espejo y trasposición) |
 | D11 | Guardado pedido mientras se calcula un paso: **espera al fin del paso** y guarda entonces | Montaje 005: `AtBoundary` solo para el hilo de la simulación y los demás entran por `RunBetweenSteps` (ADR-0029 D9); cambia el texto de CA-MON005-5 |
+| D12 | Inestabilidad del agua en llano: opción B, `factor_cfl_2d` 0,8 → 0,7 | Historia hidrología 031; nota en ADR-0001, `agua-nucleo` §4, manifiesto, `data/water/core/core.jsonc` |
+| D13 | Ramblas de 10,12 m: **estrecharlas** en el generador; la tolerancia no cambia | Historia de generación |
