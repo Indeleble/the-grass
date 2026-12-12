@@ -43,3 +43,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D28 | `Run_WholeBattery_FitsTheTimeBudget` **se aparta**: se ejecuta aparte y se anota en la suite de regresión | Test y `tests/suite-de-regresion.md` |
 | D29 | **Visto bueno** para crear ya la línea base del soak; se renueva con permiso cada vez que se conecte un sistema (D18) | Montaje 017 |
 | D30 | Salida del río: las celdas de salida **se vacían en cada subpaso**, como el prototipo; no se diseña una condición de gradiente normal | Hidrología 013 y 029b |
+| D31 | **Aprobado** que `Game` use `GameSession`, `SessionCreation` y `ThreadedSimulationRunner` (guardia de arquitectura ampliada, ADR-0029); la vista recibe solo `Session.View`. Pendiente nota en ADR-0010 | Montaje 013 |
