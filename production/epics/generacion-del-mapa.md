@@ -40,15 +40,15 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 009 | Zona de inicio | Lógica | Hecha | ADR-0009 |
 | 010 | Ramblas y meandros | Lógica | Hecha | ADR-0009 |
 | 011 | Ruido, recorte e hilos | Lógica | Hecha | ADR-0009 |
-| 012 | Drenaje y registro | Lógica | Lista | ADR-0009 |
-| 013 | Afloramientos y roca | Lógica | Lista | ADR-0009 |
-| 014 | Forma del valle y estratos | Lógica | Lista | ADR-0009, ADR-0008 |
-| 015 | Mapa estático del agua | Lógica | Lista | ADR-0009 |
-| 016 | Vegetación de arranque | Lógica | Lista | ADR-0009 |
-| 017 | Dispersas, ribera y nopalera | Lógica | Lista | ADR-0009 |
-| 018 | Entrega, hash y trozo suelto | Integración | Lista | ADR-0009 |
-| 019 | Garantías sobre 100 semillas | Lógica | Lista | ADR-0009 |
-| 020 | Volcado a la rejilla | Integración | Lista | ADR-0009, ADR-0008 |
+| 012 | Drenaje y registro | Lógica | Hecha | ADR-0009 |
+| 013 | Afloramientos y roca | Lógica | Hecha | ADR-0009 |
+| 014 | Forma del valle y estratos | Lógica | Hecha | ADR-0009, ADR-0008 |
+| 015 | Mapa estático del agua | Lógica | Implementada (BLOCKED: CA-12c y CA-12d) | ADR-0009 |
+| 016 | Vegetación de arranque | Lógica | Hecha | ADR-0009 |
+| 017 | Dispersas, ribera y nopalera | Lógica | Hecha | ADR-0009 |
+| 018 | Entrega, hash y trozo suelto | Integración | Hecha | ADR-0009 |
+| 019 | Garantías sobre 100 semillas | Lógica | Implementada (BLOCKED: CA-27) | ADR-0009 |
+| 020 | Volcado a la rejilla | Integración | Hecha | ADR-0009, ADR-0008 |
 | 021 | Asentamiento del agua | Integración | Bloqueada (hidrología) | ADR-0009, ADR-0001 |
 | 022 | Barrido y tiempo | Integración | Bloqueada (SimCli, vista, 021) | ADR-0009 |
 
