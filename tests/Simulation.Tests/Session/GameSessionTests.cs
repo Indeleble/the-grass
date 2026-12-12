@@ -176,8 +176,8 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "alerts", "attributes", "buildings", "health", "needs_resources_bridge", "settler_transport",
-                "storage", "water", "work",
+                "alerts", "attributes", "buildings", "campsite", "founders", "health", "needs_resources_bridge",
+                "settlement", "settler_transport", "storage", "water", "work",
             ],
             session.AbsentSystems);
         Assert.Empty(session.Mods);

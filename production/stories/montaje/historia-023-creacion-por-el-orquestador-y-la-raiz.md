@@ -1,11 +1,11 @@
 # Historia 023: Crear una partida: el orquestador sobre la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista (espera a sus dependencias: montaje 022 y estado-de-la-partida 004). El bloqueo de diseño se levantó con CA-EST004-7 (r53, 2026-12-12).
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-023
+> **Rama**: sesion/r61-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~SessionCreationTests|FullyQualifiedName~AbsentPortsTests|FullyQualifiedName~GameSessionTests.AbsentSystems"` con solo firmas: 13 fallan, 16 pasan. Los de `SessionCreationTests` por `System.NotImplementedException` en `SessionCreation.Create` y `SessionCreation.Steps`; `AbsentSystems_WithTheDefaults_ListsEverySystemWithANeutral` y `AbsentSystems_ListsEveryNeutralThatIsMounted` por `Assert.Equal() Failure: Expected: "campsite", Actual: "health"`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

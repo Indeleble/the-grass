@@ -86,9 +86,11 @@ public sealed class AbsentPortsTests
 
         Assert.Equal(
             [
-                "AbsentAttributesDaily", "AbsentDeclineAges", "AbsentEffectiveHealth", "AbsentExtraDeathRisk",
-                "AbsentHomeCapacity", "AbsentHomeCellSource", "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations", "AbsentNeedSources",
-                "AbsentNeedSupply", "AbsentSettlerMovement", "AbsentWaterSource", "AbsentWorkAssign",
+                "AbsentAttributesDaily", "AbsentCampsiteStep", "AbsentDeclineAges", "AbsentEffectiveHealth",
+                "AbsentExtraDeathRisk", "AbsentFoundersStep", "AbsentHomeCapacity", "AbsentHomeCellSource",
+                "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations", "AbsentNeedSources",
+                "AbsentNeedSupply", "AbsentSettlementStep", "AbsentSettlerMovement", "AbsentWaterSource",
+                "AbsentWorkAssign",
             ],
             absent.Select(type => type.Name));
         foreach (var type in absent)
@@ -173,8 +175,8 @@ public sealed class AbsentPortsTests
     {
         Assert.Equal(
             [
-                "attributes", "buildings", "health", "needs_resources_bridge", "settler_transport", "storage", "water",
-                "work",
+                "attributes", "buildings", "campsite", "founders", "health", "needs_resources_bridge", "settlement",
+                "settler_transport", "storage", "water", "work",
             ],
             new SessionPorts().AbsentSystems);
     }
