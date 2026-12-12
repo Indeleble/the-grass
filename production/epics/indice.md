@@ -24,8 +24,8 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 29 | 1 | 3 | 25 | 0 | Lista |
 | [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 27 | 0 | 5 | 22 | 0 | Lista |
 | [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 29 | 0 | 0 | 28 | 1 | Lista |
-| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 21 | 0 | 2 | 17 | 2 | Lista |
-| **Total** | | | **450** | **245** | **53** | **130 (3)** | **22** | |
+| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 22 | 0 | 2 | 19 | 1 | Lista |
+| **Total** | | | **451** | **245** | **53** | **132 (3)** | **21** | |
 
 Cifras contadas en las cabeceras de las historias el 2026-12-12. **Sin cerrar** son las `Implementada` (52) y `En curso` (1, bucle-y-hash 015): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
 
@@ -56,7 +56,7 @@ El orden 1 a 8 es el de la cabecera de cada épica; las demás van detrás.
 | 18 | hidrologia | 1–7, 15, 16 | `src/Simulation/Water/` y `data/water/hydrology/` con permiso; `src/WaterGpu` concedido |
 | 19 | caminos | 3–9, 15 | `src/Simulation/Roads/` con permiso; TD-204 antes de la 004 y TD-245 antes de la 005 |
 | 20 | terraformacion | 3–5, 8, 9, 15; caminos (014), hidrologia (017 y 018) | 024 bloqueada: vegetación sin historias |
-| 21 | montaje | 4, 5, 7, 8, 11, 12, 14; 18, 19 y 20 para conectar sus sistemas | 012: ADR del puente; 019: falta montar terraformación |
+| 21 | montaje | 4, 5, 7, 8, 11, 12, 14; 18, 19 y 20 para conectar sus sistemas | 012: ADR del puente |
 
 Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 

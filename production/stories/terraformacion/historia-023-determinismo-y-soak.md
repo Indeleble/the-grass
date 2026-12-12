@@ -30,7 +30,7 @@
 - [ ] CA-92a, CA-92b: sin marcas de herramienta en el estado.
 
 ## Notas de implementación
-- SimCli tiene que registrar los comandos, procesos y secciones de terraformación: es la raíz de composición de ADR-0029 y su historia de cableado (D2 del usuario, 2026-12-12). Esta historia no la amplía por su cuenta. `tools/SimCli/Program.cs` lo toca también la 001: no pueden ir a la vez.
+- SimCli tiene que registrar los comandos, procesos y secciones de terraformación: es la raíz de composición de ADR-0029 y su historia de cableado, [montaje 020](../montaje/historia-020-terraformacion-en-la-raiz.md) (D2 del usuario, 2026-12-12). Esta historia no la amplía por su cuenta. `tools/SimCli/Program.cs` lo toca también la 001: no pueden ir a la vez.
 
 ## Fuera de alcance
 - Capturas (CA-38).
@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-022-guardado.md, production/stories/bucle-y-hash/historia-012-simcli.md y la historia de cableado de terraformación en la raíz de composición (ADR-0029, sin escribir)
+- Depende de: production/stories/terraformacion/historia-022-guardado.md, production/stories/bucle-y-hash/historia-012-simcli.md y production/stories/montaje/historia-020-terraformacion-en-la-raiz.md (cableado en la raíz, ADR-0029)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

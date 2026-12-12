@@ -1,5 +1,5 @@
 # Épica: Montaje de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 21 (2 implementadas sin cerrar, 17 listas, 2 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-12 · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
+> **Capa**: Base · **Estado**: Lista · **Historias**: 22 (2 implementadas sin cerrar, 19 listas, 1 bloqueada; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-12 · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
 > **Especificación**: transversal; `partida/tiempo` (regla 6), `colonos/ciclo-de-vida`, `colonos/necesidades`, `produccion/recursos-y-materiales` y `partida/guardado` (aprobadas) · **Módulo**: raíz de composición (`TheGrass.Simulation.Session`, carpeta `src/Simulation/Session/`, autorizada en ADR-0029 D1) y lista del juego base (`TheGrass.Content`)
 
 ## Visión general
@@ -53,9 +53,10 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 016 | [Auditoría de conservación en la partida](../stories/montaje/historia-016-auditoria-de-conservacion.md) | Lógica | Lista | normal | — |
 | 017 | [Primera línea base del soak](../stories/montaje/historia-017-primera-linea-base-del-soak.md) | Integración | Lista (pide OK del usuario) | normal | 010b, 011 |
 | 018 | [El agua en la raíz](../stories/montaje/historia-018-agua-en-la-raiz.md) | Integración | Lista | normal | 004, 010a; hidrologia 008, 011, 012, 014, 015, 016; render 021 |
-| 019 | [Los caminos en la raíz](../stories/montaje/historia-019-caminos-en-la-raiz.md) | Integración | **Bloqueada** (falta montar terraformación) | normal | 010a, 018; caminos 010 a 023; historia de terraformación sin escribir |
+| 019 | [Los caminos en la raíz](../stories/montaje/historia-019-caminos-en-la-raiz.md) | Integración | Lista | normal | 010a, 018, 020; caminos 010 a 023 |
+| 020 | [La terraformación en la raíz](../stories/montaje/historia-020-terraformacion-en-la-raiz.md) | Integración | Lista | normal | 004, 010a, 018; terraformación 001 a 022 (ver historia) |
 
-001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018 y 019 conectan el agua y los caminos a la raíz cuando sus épicas entregan el código.
+001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018, 019 y 020 conectan el agua, los caminos y la terraformación a la raíz cuando sus épicas entregan el código.
 
 ### Orden y grupos paralelos
 1. **Grupo 1 (sin dependencias, en paralelo):** 001, 002, 003 (admin), 005, 006, 009, 016.
@@ -64,13 +65,13 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 4. **Grupo 4:** 010a.
 5. **Grupo 5 (en paralelo):** 010b (admin), 011, 013, 014.
 6. **Grupo 6:** 017. La 012 cuando exista su ADR.
-7. **Después, al ritmo de sus épicas:** 018 (agua) y 019 (caminos), una tras otra.
+7. **Después, al ritmo de sus épicas:** 018 (agua), 020 (terraformación) y 019 (caminos), en ese orden.
 
 Conflictos de archivos a vigilar: 001 y 015 (códecs y `OrderLog`), 005 y 015 (`SaveCoordinator`), 007 y 008b (descriptor de `needs.shelter`), 003 y 004 (`Program.cs`). La raíz (`src/Simulation/Session/`) solo la tocan 009, 010a, 011 y 013.
 
 ## Bloqueos
 - **012:** espera el ADR corto del puente necesidades–recursos (ADR-0029 D10, pregunta cerrada 9). Mientras, el neutro de 009.
-- **019:** falta la historia que monte terraformación en la raíz (la piden también terraformación 023 y el `roads.build` de caminos 010).
+- **019 y terraformación 023:** esperan a la 020, que a su vez espera al código de terraformación.
 - **011:** necesita el orquestador de la creación (estado-de-la-partida 004, Lista).
 - **Manifiesto:** la versión 2026-12-12 ya incluye ADR-0029; las historias 001 a 017 citan la anterior y `/dev-story` la actualiza.
 - **Sesión admin:** 003, 004 y 010b tocan `tools/SimCli` (solo la principal o una sesión `-Admin`).

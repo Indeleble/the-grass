@@ -1,7 +1,7 @@
 # Historia 019: Los caminos en la raíz — comandos, códecs, procesos y estado
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (falta la historia que monte terraformación en la raíz, sin escribir)
+> **Estado**: Lista (espera a sus dependencias, entre ellas la 020)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -18,7 +18,7 @@
 **Versión del ADR**: ADR-0029 2026-12-12
 **Ensamblado**: Simulation (`src/Simulation/Session/`)
 **APIs de Godot**: Ninguna
-**Comprobado en el código (2026-12-12)**: ni `src/Simulation/Roads/` ni `src/Simulation/Session/` existen. Las historias de caminos (010, 011, 016, 018, 020, 021, 023) declaran comandos y procesos y dejan su registro a la raíz. `roads.build` pide encargos por el puerto de terraformación 014a, que tampoco está montado en ninguna historia.
+**Comprobado en el código (2026-12-12)**: ni `src/Simulation/Roads/` ni `src/Simulation/Session/` existen. Las historias de caminos (010, 011, 016, 018, 020, 021, 023) declaran comandos y procesos y dejan su registro a la raíz. `roads.build` pide encargos por el puerto de terraformación 014a, que monta la [020](historia-020-terraformacion-en-la-raiz.md); esta historia sustituye su neutro de `IRoadFootprintReader` por la red real.
 
 ## Criterios de aceptación
 - [ ] CA-MON019-1: `GameSession.Build` registra con su manejador y su códec `roads.build`, `roads.cancel`, los comandos de editar (`roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle`) y `roads.rescue`; quitar un códec hace fallar `Build` nombrando el comando.
@@ -40,6 +40,7 @@
 - src/Simulation/Session/SessionPorts.cs
 - src/Simulation/Session/AbsentPorts.cs
 - src/Simulation/Session/GameSession.cs
+- src/Simulation/Session/SessionTerraforming.cs
 - tests/Simulation.Tests/Session/SessionRoadsTests.cs (nuevo)
 
 ## Casos de prueba
@@ -51,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 010a, 018; caminos 010, 011, 014, 015, 016, 018, 020, 021 y 023; la historia de terraformación en la raíz (sin escribir).
+- Depende de: 010a, 018; caminos 010, 011, 014, 015, 016, 018, 020, 021 y 023; [020](historia-020-terraformacion-en-la-raiz.md) (terraformación en la raíz).
 - Desbloquea: caminos 022 (determinismo de la red).
 
 ## Definición de hecho (copiada de CLAUDE.md)
