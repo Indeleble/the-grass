@@ -62,6 +62,57 @@ public class ChannelFacesTests
         Assert.Equal(expected, Faces(chain));
     }
 
+    // CA-GEO022-1: slopes 1:1, 1:2, 2:1, 3:7 and 7:3 through the corner (10000, 10000), in the four quadrants.
+    [Theory]
+    [InlineData(1000, 1000)]
+    [InlineData(1000, 500)]
+    [InlineData(500, 1000)]
+    [InlineData(300, 700)]
+    [InlineData(700, 300)]
+    public void ResolveChannel_ThroughACornerAtAnySlope_GoesByTheCellOfLowerIndex(int dx, int dz)
+    {
+        (int X, int Z, FaceIndex[] Faces)[] quadrants =
+        [
+            (1, 1, [East(4, 4), South(5, 4)]),
+            (-1, 1, [East(4, 4), South(4, 4)]),
+            (1, -1, [South(4, 4), East(4, 4)]),
+            (-1, -1, [South(5, 4), East(4, 4)]),
+        ];
+
+        foreach (var (signX, signZ, expected) in quadrants)
+        {
+            var from = (10000 - (signX * dx), 10000 - (signZ * dz));
+            var to = (10000 + (signX * dx), 10000 + (signZ * dz));
+
+            var whole = Resolve(Lines(from, to));
+            var split = Resolve(Lines(from, (10000, 10000), to));
+
+            Assert.Equal(expected, Faces(whole));
+            Assert.Equal(expected, Faces(split));
+        }
+    }
+
+    // CA-GEO022-2: pinned from the code that still compared distances.
+    [Fact]
+    public void ResolveChannel_StrokesBetweenLatticePoints_KeepTheirFaces()
+    {
+        int[] coordinates = [1000, 4000, 6000, 10000, 13000];
+        var points = coordinates.SelectMany(x => coordinates.Select(z => (x, z))).ToArray();
+
+        var hash = 14695981039346656037UL;
+        foreach (var from in points)
+        {
+            foreach (var to in points.Where(to => to != from))
+            {
+                var chain = Resolve(Lines(from, to));
+                hash = Mix(hash, chain.Faces.Count);
+                hash = chain.Faces.Aggregate(hash, (sum, face) => Mix(sum, face.Face.Value));
+            }
+        }
+
+        Assert.Equal(9764304629518662047UL, hash);
+    }
+
     [Fact]
     public void ResolveChannel_AControlPointOnACorner_ChangesNothing()
     {
@@ -152,6 +203,9 @@ public class ChannelFacesTests
 
         Assert.Equal(ChannelFault.FaceTooLong, chain.Fault);
     }
+
+    // FNV-1a over whole values.
+    private static ulong Mix(ulong hash, int value) => unchecked((hash ^ (uint)value) * 1099511628211UL);
 
     private static int Chord(Mm2 a, Mm2 b)
     {
