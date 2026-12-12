@@ -201,9 +201,9 @@ public sealed class MapGenerationRulesTests : IDisposable
     [Fact]
     public void Load_ModThatLowersTheSlopeOfTheDirtRoadBelowTheBanks_IsLeftOut()
     {
-        WriteBase([], batter: null);
+        WriteBase([("max_crossing_bank_slope_deg", 10)], batter: null);
         Assert.True(JsoncReader.TryRead(
-            "mod_a.jsonc", """[{ "id": "dirt_road", "max_slope_deg": 5 }]""", out var document, out var fault),
+            "mod_a.jsonc", """[{ "id": "dirt_road", "max_slope_deg": 9 }]""", out var document, out var fault),
             fault?.ToString());
         var patch = new SourcedChange(
             RoadTypeBinding.Name, LayerOperation.Patch, new ContentFile("mod_a.jsonc", document), "/0");
