@@ -44,5 +44,40 @@ public sealed record TerraformingParameters : IContentRecord
 
     public required double UnderwaterHysteresisM { get; init; }
 
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteDouble(SegmentSizeM);
+        writer.WriteDouble(TopLayerThicknessM);
+        Write(writer, ExcavationWorkPerM3H);
+        Write(writer, FillWorkPerM3H);
+        Write(writer, OutcropRockWorkFactor);
+        Write(writer, MassiveRockWorkFactor);
+        Write(writer, RockWorkIncreasePerM);
+        writer.WriteInteger(WallMaterials.Count);
+        foreach (var wall in WallMaterials)
+        {
+            Write(writer, wall);
+        }
+
+        writer.WriteDouble(MaxBatterWidthM);
+        writer.WriteInteger(StockpileCapacity.CubicCentimetres);
+        writer.WriteInteger(StockpilePreparation.Milliseconds);
+        writer.WriteDouble(UnderwaterHysteresisM);
+    }
+
+    private static void Write(ContentHashWriter writer, WallMaterialParameters wall)
+    {
+        writer.WriteText(wall.ResourceId);
+        Write(writer, wall.WorkPerM2H);
+        Write(writer, wall.DemolitionWorkPerM2H);
+        writer.WriteDouble(wall.MaxWallHeightM);
+        Write(writer, wall.MaterialPerM2M3);
+    }
+
+    private static void Write(ContentHashWriter writer, Ratio ratio)
+    {
+        writer.WriteInteger(ratio.Numerator);
+        writer.WriteInteger(ratio.Denominator);
+    }
 }

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "terraforming",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "segment_size_m", "top_layer_thickness_m", "excavation_work_per_m3_h", "fill_work_per_m3_h",
+    "outcrop_rock_work_factor", "massive_rock_work_factor", "rock_work_increase_per_m", "wall_materials",
+    "max_batter_width_m", "stockpile_capacity_m3", "stockpile_preparation_h", "underwater_hysteresis_m"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "segment_size_m": { "type": "number", "minimum": 2, "maximum": 16, "x-class": "natural" },
+    "top_layer_thickness_m": { "type": "number", "minimum": 0.3, "maximum": 3, "x-class": "natural" },
+    "excavation_work_per_m3_h": { "type": "number", "minimum": 0.5, "maximum": 8, "x-class": "natural", "x-flow": true },
+    "fill_work_per_m3_h": { "type": "number", "minimum": 0.2, "maximum": 4, "x-class": "natural", "x-flow": true },
+    "outcrop_rock_work_factor": { "type": "number", "minimum": 2, "maximum": 20, "x-class": "natural" },
+    "massive_rock_work_factor": { "type": "number", "minimum": 2, "maximum": 40, "x-class": "natural" },
+    "rock_work_increase_per_m": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
+    "wall_materials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wood", "stone"],
+      "properties": {
+        "wood": { "$ref": "#/$defs/wall_material" },
+        "stone": { "$ref": "#/$defs/wall_material" }
+      }
+    },
+    "max_batter_width_m": { "type": "number", "minimum": 10, "maximum": 200, "x-class": "natural" },
+    "stockpile_capacity_m3": { "type": "number", "minimum": 200, "maximum": 20000, "x-class": "natural" },
+    "stockpile_preparation_h": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural", "x-flow": false },
+    "underwater_hysteresis_m": { "type": "number", "minimum": 0.01, "maximum": 0.1, "x-class": "natural" }
+  },
+  "$defs": {
+    "wall_material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_work_per_m2_h", "wall_demolition_work_per_m2_h", "max_wall_height_m", "wall_material_per_m2_m3"
+      ],
+      "properties": {
+        "wall_work_per_m2_h": { "type": "number", "minimum": 1, "maximum": 20, "x-class": "natural", "x-flow": true },
+        "wall_demolition_work_per_m2_h": { "type": "number", "minimum": 0.5, "maximum": 20, "x-class": "natural", "x-flow": true },
+        "max_wall_height_m": { "type": "number", "minimum": 0.5, "maximum": 5, "x-class": "natural" },
+        "wall_material_per_m2_m3": { "type": "number", "minimum": 0.05, "maximum": 1, "x-class": "natural" }
+      }
+    }
+  }
+}
