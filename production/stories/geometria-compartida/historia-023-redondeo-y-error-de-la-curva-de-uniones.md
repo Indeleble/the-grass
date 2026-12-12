@@ -1,11 +1,11 @@
 # Historia 023: Redondeo y error de la curva de distancias de las uniones
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (tests en rojo; `src/Content/RoadJunctionBinding.cs` está reclamado por `r57-hidrologia` con `src/Content/*`)
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: sesion/dev-geometria-023
+> **Rama**: sesion/r59-geometria
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
@@ -35,15 +35,39 @@
 
 ## Archivos
 - src/Content/RoadJunctionBinding.cs
-- tests/Simulation.Tests/Geometry/CompoundJunctionTests.cs o un archivo nuevo `tests/Simulation.Tests/Content/RoadJunctionBindingTests.cs`
+- tests/Simulation.Tests/Geometry/RoadJunctionBindingTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-12): `dotnet test TheGrass.sln --filter FullyQualifiedName~RoadJunctionBindingTests` → 6 fallan, 4 pasan (10).
+
+```
+Widths_HalfAMillimetre_RoundAwayFromZeroAsGeoRound("1.0005")   Expected: 1001  Actual: 1000
+Widths_HalfAMillimetre_RoundAwayFromZeroAsGeoRound("2.0025")   Expected: 2003  Actual: 2002
+Distances_HalfAMillimetre_RoundAwayFromZero("1.0005")          Expected: 1001  Actual: 1000
+Distances_HalfAMillimetre_RoundAwayFromZero("-0.0005")         Expected: -1    Actual: 0
+Widths_ThatDoNotIncrease_NameTheWidthOfThatPoint (punto 1)     Expected: "min_junction_distance_by_width.1.width_m"  Actual: "min_junction_distance_by_width"
+Widths_ThatDoNotIncrease_NameTheWidthOfThatPoint (punto 2)     Expected: "min_junction_distance_by_width.2.width_m"  Actual: "min_junction_distance_by_width"
+```
+
+Pasan ya antes del cambio: las mitades 0,0015, 1,0015 y −0,0015 (al par y lejos de cero coinciden) y `DataOfTheBaseGame_KeepsItsMillimetres`.
+
+**Verde final**: pendiente (bloqueada).
+
+## Pendiente para desbloquear
+Cuando `src/Content/*` quede libre, en `src/Content/RoadJunctionBinding.cs` (sin aplicar ni probar):
+1. `MillimetresOf`: `decimal.Round(…, MidpointRounding.AwayFromZero)`.
+2. `CurveRules.Validate`: el puntero baja del array al punto y al campo, `JsonPointerText.Child` sobre `Curve`, `i` (con `CultureInfo.InvariantCulture`, `using System.Globalization`) y `Width`.
+
+Después: batería completa, comprobar CA-GEO023-3 (mismo hash de `data/` antes y después) y `/revisar-codigo`.
+
+## Desviaciones y notas
+- Los tests van en `tests/Simulation.Tests/Geometry/` (y no en `Content/`, reclamado por `r57-hidrologia`).
+- CA-GEO023-2: `ContentError` no expone el puntero; su `Key` es la forma con puntos (`min_junction_distance_by_width.1.width_m`), y eso comprueba el test.
+- CA-GEO023-1: el esquema prohíbe distancias negativas (`minimum: 0`), así que con `data/` real el caso −0,0005 no puede darse; el test lo lee con una copia del esquema que las admite.
 
 ## Dependencias
 - Depende de: ninguna.
