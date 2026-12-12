@@ -30,6 +30,7 @@
 - [ ] Una sección truncada o de otra versión sin migración falla con el diagnóstico del guardado.
 
 ## Notas de implementación
+- La sección guarda también el resto por cara, además de la lámina y los caudales, y CA-22d lo cubre (decisión D9 del 2026-12-12; agua-nucleo §2).
 - Revisar el precedente TD-408 (los comandos de recursos contra el guardado) antes de registrar la sección.
 
 ## Fuera de alcance
