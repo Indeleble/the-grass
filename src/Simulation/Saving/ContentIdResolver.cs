@@ -17,8 +17,8 @@ public sealed class ContentIdResolver
 {
     private readonly ContentAliasTable _aliases;
 
-    // Only looked up. The ids of a table are already in ordinal order, so their index is the load integer.
-    private readonly Dictionary<string, string[]> _tables = new(StringComparer.Ordinal);
+    // Only looked up: per table, the load integer of a text id, or None.
+    private readonly Dictionary<string, Func<string, int>> _tables = new(StringComparer.Ordinal);
     private readonly HashSet<MissingContentId> _missing = [];
 
     public ContentIdResolver(ContentAliasTable aliases) => _aliases = aliases;
@@ -39,8 +39,19 @@ public sealed class ContentIdResolver
             textIds[id] = content.TextIdOf(id);
         }
 
-        _tables.Add(table, textIds);
+        // The ids of a content table are in ordinal order, so their index is the load integer.
+        RegisterCodes(table, textId =>
+        {
+            var id = Array.BinarySearch(textIds, textId, StringComparer.Ordinal);
+            return id >= 0 ? id : ContentRefColumn.None;
+        });
     }
+
+    /// <summary>
+    /// Makes a table resolvable whose load integers are not places in an ordered list.
+    /// <paramref name="codeOf"/> answers <see cref="ContentRefColumn.None"/> for an id it does not have.
+    /// </summary>
+    public void RegisterCodes(string table, Func<string, int> codeOf) => _tables.Add(table, codeOf);
 
     /// <summary>
     /// The load integers of the saved ids, in the same order. A missing id is recorded in <see cref="Missing"/> and
@@ -50,11 +61,11 @@ public sealed class ContentIdResolver
     {
         ContentIdList.ThrowIfCorrupt(savedTextIds);
 
-        var textIds = _tables.GetValueOrDefault(table, []);
+        var codeOf = _tables.GetValueOrDefault(table, _ => ContentRefColumn.None);
         var loadIds = new int[savedTextIds.Count];
         for (var i = 0; i < loadIds.Length; i++)
         {
-            loadIds[i] = LoadIdOf(textIds, table, savedTextIds[i]);
+            loadIds[i] = LoadIdOf(codeOf, table, savedTextIds[i]);
             if (loadIds[i] == ContentRefColumn.None)
             {
                 _missing.Add(new MissingContentId(systemId, table, savedTextIds[i]));
@@ -65,12 +76,12 @@ public sealed class ContentIdResolver
     }
 
     // The aliases have no cycles, so the chain ends.
-    private int LoadIdOf(string[] textIds, string table, string savedTextId)
+    private int LoadIdOf(Func<string, int> codeOf, string table, string savedTextId)
     {
         for (string? textId = savedTextId; textId is not null; textId = _aliases.NewNameOf(table, textId))
         {
-            var id = Array.BinarySearch(textIds, textId, StringComparer.Ordinal);
-            if (id >= 0)
+            var id = codeOf(textId);
+            if (id != ContentRefColumn.None)
             {
                 return id;
             }

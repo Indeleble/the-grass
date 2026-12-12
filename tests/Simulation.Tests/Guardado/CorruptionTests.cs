@@ -112,7 +112,7 @@ public class CorruptionTests
         });
 
         var result = WorldLoader.Load(
-            SavedGame.Stream(bytes), () => new FakeWorld(new Fields()).World, Resolver());
+            SavedGame.Stream(bytes), _ => new FakeWorld(new Fields()).World, Resolver());
 
         AssertDamaged(result);
         Assert.Equal("fields", result.Section);
@@ -160,7 +160,7 @@ public class CorruptionTests
     }
 
     private static LoadResult Load(byte[] bytes) =>
-        WorldLoader.Load(SavedGame.Stream(bytes), () => new FakeWorld().World, Resolver());
+        WorldLoader.Load(SavedGame.Stream(bytes), _ => new FakeWorld().World, Resolver());
 
     private static void AssertDamaged(LoadResult result)
     {

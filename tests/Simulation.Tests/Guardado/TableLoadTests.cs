@@ -30,7 +30,7 @@ public class TableLoadTests
 
         var result = WorldLoader.Load(
             SavedGame.Stream(bytes),
-            () => new FakeWorld(new Roster()).World,
+            _ => new FakeWorld(new Roster()).World,
             new ContentIdResolver(new ContentAliasTable([])));
 
         Assert.Equal(expected, result.Status);

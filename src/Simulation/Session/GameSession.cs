@@ -54,6 +54,7 @@ internal interface IRegistrationOrder
 public sealed class GameSession
 {
     private readonly ModFailureLog _failures = new();
+    private readonly WorldTimeParameters _time;
 
     private GameSession(SessionRequest request, IRegistrationOrder order)
     {
@@ -62,6 +63,7 @@ public sealed class GameSession
         Random = new KeyedRandom(WorldSeed.FromText(request.Seed));
         Purposes = RollPurposeRegistry.Validate(PurposeIds);
         var game = new SessionBase(request, time, Random, Purposes);
+        _time = time;
 
         // 3: commands.
         var mods = request.Mods.ToList();
@@ -91,6 +93,8 @@ public sealed class GameSession
 
         // 8: publication.
         var publishers = SessionProcesses.Publishers(game, states, channel, order);
+        Publishers = publishers;
+        Terrain = states.Terrain;
         View = publishers.View;
 
         // 9 and 10: the world and its saves.
@@ -154,7 +158,34 @@ public sealed class GameSession
 
     internal KeyedRandom Random { get; }
 
+    internal PublisherRegistry Publishers { get; }
+
+    internal TerrainGrid Terrain { get; }
+
     internal RollPurposeRegistry Purposes { get; }
+
+    /// <summary>
+    /// Hands a game that has not run a step here over to the view (ADR-0024 D5): it stands at its step and is
+    /// published whole.
+    /// </summary>
+    internal void Deliver()
+    {
+        var calendar = new Calendar(_time.WorldStepSeconds, _time.DaysPerSeason, _time.StartSecondOfDay);
+        var step = World.StepCount;
+        var date = calendar.DateAt(step);
+
+        // The context the step it stands at had when it ended.
+        Publishers.StandAt(new StepContext(
+            step,
+            _time.WorldStepSeconds,
+            calendar.DateAt(long.Max(step - 1, 0)),
+            date,
+            step,
+            NaturalDays.At(calendar, step),
+            date.SecondOfDay == 0));
+        View.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
+        Publishers.PublishBetweenSteps();
+    }
 
     private ModHost StartMods(SessionBase game, List<LoadedMod> mods)
     {
