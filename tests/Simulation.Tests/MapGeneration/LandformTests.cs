@@ -176,28 +176,43 @@ public sealed class LandformTests
     }
 
     // CA-05d and CA-12f: down a scarp the bed of a wadi falls as the scarp does, and the wall climbs square to that
-    // fall, so both slopes add up to no more than the ground may have (historia 024).
+    // fall, so both slopes add up to no more than the ground may have, on every stretch (historia 024).
     [Fact]
     public void WadiWalls_OverAScarp_AreNoSteeperThanTheGroundMayBe()
     {
         var skeleton = MapTestData.Draft(MapTestData.Seeds[0]).Skeleton!;
-        var wadi = skeleton.Wadis.Streams[0];
-        var (head, mouth) = (wadi.Line[0], wadi.Line[wadi.Line.Count - 1]);
-        var length = head.DistanceTo(mouth);
-        var (x, z) = ((mouth.X - head.X) / length, (mouth.Z - head.Z) / length);
+        var most = Math.Tan(Data.Valley.MaxNaturalSlopeDeg * Math.PI / 180);
+        var (steepest, worst) = (0.0, 0.0);
 
-        // Two points of the wall, at 2 and 3.5 m square to the middle of the wadi, under high ground.
-        double Height(double aside) => skeleton.Wadis.Carve(
-            new ProfileSample(1_000, ValleyForm.Terrace, 1),
-            new MapPoint((head.X + mouth.X) / 2 - (z * aside), ((head.Z + mouth.Z) / 2) + (x * aside)),
-            0).Height;
+        foreach (var wadi in skeleton.Wadis.Streams)
+        {
+            var (head, mouth) = (wadi.Line[0], wadi.Line[wadi.Line.Count - 1]);
+            var length = head.DistanceTo(mouth);
+            var (x, z) = ((mouth.X - head.X) / length, (mouth.Z - head.Z) / length);
+            var step = length / (wadi.Line.Count - 1);
+            for (var i = 0; i + 1 < wadi.Line.Count; i++)
+            {
+                // Two points of the wall, at 2 and 3.5 m square to the middle of the stretch, under high ground.
+                var along = (i + 0.5) * step;
+                double Height(double aside) => skeleton.Wadis.Carve(
+                    new ProfileSample(1_000, ValleyForm.Terrace, 1),
+                    new MapPoint(head.X + (x * along) - (z * aside), head.Z + (z * along) + (x * aside)),
+                    0).Height;
 
-        var wall = (Height(3.5) - Height(2)) / 1.5;
+                var fall = (wadi.Beds[i] - wadi.Beds[i + 1]) / step;
+                var wall = (Height(3.5) - Height(2)) / 1.5;
+                steepest = Math.Max(steepest, fall);
+
+                Assert.True(wall > 0, $"no wall: {wall}");
+                worst = Math.Max(worst, Math.Sqrt((wall * wall) + (fall * fall)));
+            }
+        }
+
+        Assert.InRange(worst, 0, most + 1e-9);
+
+        // The case is there: somewhere a wadi goes down a scarp.
         var scarp = Math.Tan(Data.TechnicalShape.TargetScarpSlopeDeg * Math.PI / 180);
-
-        Assert.True(wall > 0, $"no wall: {wall}");
-        Assert.InRange(
-            Math.Sqrt((wall * wall) + (scarp * scarp)), 0, Math.Tan(Data.Valley.MaxNaturalSlopeDeg * Math.PI / 180));
+        Assert.True(steepest >= 0.9 * scarp, $"steepest bed {steepest}");
     }
 
     // The two cells at the surface, square to the wadi at a vertex.
