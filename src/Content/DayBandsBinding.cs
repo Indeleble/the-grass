@@ -61,27 +61,9 @@ public static class DayBandsBinding
                 .Select((band, index) => new Band(band, $"/{Name}/{index}"))
                 .ToList();
             return bands.SelectMany(band => band.Errors(report, step))
-                .Concat(Coverage(report, bands))
+                .Concat(DayCoverage.Errors(report, "band", bands.Select(band => band.Span)))
                 .Concat(FullWeight(report, bands))
                 .Concat(ScheduleLimits(report, bands, tables[NeedsDefinitionValidator.ScheduleName]));
-        }
-
-        // The bands run around the clock: each one ends where the next one starts.
-        private static IEnumerable<ContentError> Coverage(FileReport report, List<Band> bands)
-        {
-            var ordered = bands.Where(band => band.Duration > 0).OrderBy(band => band.Start).ToList();
-            for (var index = 0; index < ordered.Count; index++)
-            {
-                var band = ordered[index];
-                var next = ordered[(index + 1) % ordered.Count];
-                var end = band.Start + band.Duration;
-                var nextStart = next.Start + (index + 1 == ordered.Count ? SecondsPerDay : 0);
-                if (end != nextStart)
-                {
-                    var fault = end > nextStart ? "overlaps" : "leaves a gap before";
-                    yield return report.At($"{band.Pointer}/{End}", $"band '{band.Id}': {fault} '{next.Id}'");
-                }
-            }
         }
 
         private static IEnumerable<ContentError> FullWeight(FileReport report, List<Band> bands)
@@ -117,6 +99,8 @@ public static class DayBandsBinding
         public int End { get; } = SecondOfDay(values[DayBandsBinding.End]!) % SecondsPerDay;
 
         public decimal Weight { get; } = NumberOf(values, DayBandsBinding.Weight);
+
+        public DaySpan Span => new(Id, Pointer, Start, Duration);
 
         // As written, so that 00:00 to 24:00 is a whole day and a time to itself is nothing.
         public int Duration { get; } = Length(

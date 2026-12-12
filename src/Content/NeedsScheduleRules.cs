@@ -6,6 +6,31 @@ using static TheGrass.Content.NeedsJson;
 
 namespace TheGrass.Content;
 
+/// <summary>An interval [start, start + duration) of the day, written at a pointer of its file.</summary>
+internal readonly record struct DaySpan(string Id, string Pointer, int Start, int Duration);
+
+/// <summary>What the schedule of the needs and the day bands share: both cover the day exactly once.</summary>
+internal static class DayCoverage
+{
+    /// <returns>A fault for each interval that does not end where the next one starts, around the clock.</returns>
+    public static IEnumerable<ContentError> Errors(FileReport report, string noun, IEnumerable<DaySpan> spans)
+    {
+        var ordered = spans.Where(span => span.Duration > 0).OrderBy(span => span.Start).ToList();
+        for (var index = 0; index < ordered.Count; index++)
+        {
+            var span = ordered[index];
+            var next = ordered[(index + 1) % ordered.Count];
+            var end = span.Start + span.Duration;
+            var nextStart = next.Start + (index + 1 == ordered.Count ? SecondsPerDay : 0);
+            if (end != nextStart)
+            {
+                var fault = end > nextStart ? "overlaps" : "leaves a gap before";
+                yield return report.At($"{span.Pointer}/end_time_h", $"{noun} '{span.Id}': {fault} '{next.Id}'");
+            }
+        }
+    }
+}
+
 /// <summary>
 /// The rules of the default schedule against the needs. That its sleep and work fall on limits of the day
 /// bands is checked by the bands, which are presentation data (<see cref="DayBandsBinding.Validator"/>).
@@ -29,27 +54,9 @@ internal sealed class NeedsScheduleRules : ICrossValidator
             .Select((slot, index) => new Slot(slot, $"/slots/{index}"))
             .ToList();
         return slots.SelectMany(slot => slot.Errors(report, needs, step))
-            .Concat(Coverage(report, slots))
+            .Concat(DayCoverage.Errors(report, "slot", slots.Select(slot => slot.Span)))
             .Concat(Sleep(report, slots, needs))
             .Concat(DefaultWorkday(tables[NeedsDefinitionValidator.NeedsName], needs, slots));
-    }
-
-    private static IEnumerable<ContentError> Coverage(FileReport report, List<Slot> slots)
-    {
-        var ordered = slots.Where(slot => slot.Duration > 0).OrderBy(slot => slot.Start).ToList();
-        for (var index = 0; index < ordered.Count; index++)
-        {
-            var slot = ordered[index];
-            var next = ordered[(index + 1) % ordered.Count];
-            var nextStart = next.Start + (index + 1 == ordered.Count ? SecondsPerDay : 0);
-            if (slot.Start + slot.Duration != nextStart)
-            {
-                var reason = slot.Start + slot.Duration > nextStart
-                    ? $"slot '{slot.Id}': overlaps '{next.Id}'"
-                    : $"slot '{slot.Id}': leaves a gap before '{next.Id}'";
-                yield return report.At($"{slot.Pointer}/end_time_h", reason);
-            }
-        }
     }
 
     // Sleeping must give back what the rest of the day wears: recovery * sleep >= wear * (24 - sleep).
@@ -104,6 +111,8 @@ internal sealed class NeedsScheduleRules : ICrossValidator
         public int End { get; } = SecondOfDay(values["end_time_h"]!) % SecondsPerDay;
 
         public bool IsWork => Activity == "work";
+
+        public DaySpan Span => new(Id, Pointer, Start, Duration);
 
         // The slots run around the clock, so one that ends before it starts crosses midnight.
         public int Duration => (End - Start + SecondsPerDay) % SecondsPerDay;
