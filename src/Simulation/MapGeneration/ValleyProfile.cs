@@ -8,7 +8,11 @@ namespace TheGrass.Simulation.MapGeneration;
 /// <param name="Clearance">
 /// On the ground that takes noise, how far the cell is from the nearest band that must stay exact.
 /// </param>
-internal readonly record struct ProfileSample(double Height, ValleyForm Form, int Level, double Clearance = 0);
+/// <param name="CrossSlope">
+/// On a scarp that runs askew to the axis, how much the ground rises per metre along it.
+/// </param>
+internal readonly record struct ProfileSample(
+    double Height, ValleyForm Form, int Level, double Clearance = 0, double CrossSlope = 0);
 
 /// <summary>
 /// The cross-section of the valley, by bands of distance to its axis, over the height of the valley at that
@@ -95,7 +99,8 @@ internal sealed class ValleyProfile
         }
 
         var above = Above(cell.Distance, bed + floodplain, rising);
-        return above with { Height = ground + above.Height };
+        var askew = above.Form == ValleyForm.Scarp ? Math.Abs(FloodplainGrowth(cell)) * _scarpTangent : 0;
+        return above with { Height = ground + above.Height, CrossSlope = askew };
     }
 
     // The terraces and what lies beyond them, as heights over the valley.
@@ -138,9 +143,23 @@ internal sealed class ValleyProfile
             return full;
         }
 
-        var t = Math.Min(Math.Abs(cell.Abscissa - _skeleton.Axis.ApexAbscissa) / _transition, 1);
+        var t = Transition(cell);
         return full * t * t * t * (10 + (t * ((6 * t) - 15)));
     }
+
+    // How much the floodplain widens per metre along the axis: the derivative of its width. The scarps behind it
+    // follow its edge, so they run askew to the axis by this much.
+    private double FloodplainGrowth(in Projection cell)
+    {
+        var t = Transition(cell);
+        return cell.Positive == _outerIsPositive
+            ? _valley.FloodplainWidthM * 30 * t * t * (1 - t) * (1 - t) / _transition
+            : 0;
+    }
+
+    // From 0 at the vertex of the start curve to 1 where the floodplain has its full width again.
+    private double Transition(in Projection cell) =>
+        Math.Min(Math.Abs(cell.Abscissa - _skeleton.Axis.ApexAbscissa) / _transition, 1);
 
     // The side the start curve turns to, which is the side of its centre of curvature.
     private static bool BendsToPositive(ValleyAxis axis)

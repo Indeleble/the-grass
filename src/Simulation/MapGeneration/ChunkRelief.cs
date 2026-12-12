@@ -50,6 +50,30 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
     public static double HalfChannelOf(MapGenerationData data) =>
         Math.Max(data.River.ChannelWidthM / 2, LeastHalfChannelCells * CellSideM);
 
+    /// <summary>
+    /// Whether the channel takes the cell of a centre: its axis passes within half its width, and at least two of
+    /// the four cells beside it are as near. A cell that sticks out alone is a tooth of the grid, and a bank
+    /// measured past it falls back into the bed (CA-12d). Beyond the edge of the map the channel goes on.
+    /// </summary>
+    public static bool IsInChannel(ValleyProjection.Window channel, MapPoint centre, double halfChannel, double mapSizeM)
+    {
+        if (channel.Of(centre).Distance > halfChannel)
+        {
+            return false;
+        }
+
+        var beside = 0;
+        ReadOnlySpan<(double X, double Z)> steps = [(-CellSideM, 0), (CellSideM, 0), (0, -CellSideM), (0, CellSideM)];
+        foreach (var (x, z) in steps)
+        {
+            var next = new MapPoint(centre.X + x, centre.Z + z);
+            var outside = next.X < 0 || next.Z < 0 || next.X > mapSizeM || next.Z > mapSizeM;
+            beside += outside || channel.Of(next).Distance <= halfChannel ? 1 : 0;
+        }
+
+        return beside >= 2;
+    }
+
     public static int SideCellsOf(MapGenerationData data) => (int)(data.River.MapSizeM / CellSideM);
 
     public static int ChunkOf(int column, int row, int sideCells) =>
@@ -73,7 +97,8 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
         var centre = new MapPoint(left + (ChunkSideM / 2), top + (ChunkSideM / 2));
         var halfDiagonal = DetMath.Sqrt(2) * ChunkSideM / 2;
         var axis = _axis.Over(centre, halfDiagonal);
-        var channel = _channel.Over(centre, halfDiagonal);
+        // The cells beside those of the chunk are looked at too.
+        var channel = _channel.Over(centre, halfDiagonal + CellSideM);
 
         const int count = ChunkSideCells * ChunkSideCells;
         var cells = new ReliefCells(new int[count], new ValleyForm[count], new byte[count]);
@@ -83,7 +108,8 @@ internal sealed class ChunkRelief(MapSkeleton skeleton, MapGenerationData data, 
             var at = new MapPoint(
                 left + ((i % ChunkSideCells) + 0.5) * CellSideM, top + ((i / ChunkSideCells) + 0.5) * CellSideM);
             var onAxis = axis.Of(at);
-            var inChannel = channel.Least <= _halfChannel && channel.Of(at).Distance <= _halfChannel;
+            var inChannel = channel.Least <= _halfChannel
+                && IsInChannel(channel, at, _halfChannel, data.River.MapSizeM);
 
             // The channel goes over whatever it crosses, then the pond, the meanders and the wadis over the
             // bands, in the priority of rule 6; the bed of the channel is the height of the valley.
