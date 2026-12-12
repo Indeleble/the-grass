@@ -83,6 +83,10 @@ public sealed class SessionContinuityTests
         Assert.Equal(expected.Sheets, delivered.Sheets);
         Assert.Equal(expected.Dead, delivered.Dead);
         Assert.Equal(expected.Chunks, delivered.Chunks);
+        Assert.NotEmpty(expected.Summary);
+        Assert.Equal(expected.Summary, delivered.Summary);
+        Assert.Equal(saved.View.GameState.Status, loaded.View.GameState.Status);
+        Assert.Equal(saved.View.GameState.Summary, loaded.View.GameState.Summary);
     }
 
     // CA-MON011-6 (A3): the chunks changed before the save are still the changed ones after the load.
@@ -208,7 +212,8 @@ public sealed class SessionContinuityTests
         LivingSettlerRow[] Living,
         SettlerSheet[] Sheets,
         DeceasedSheet[] Dead,
-        ChunkHeader[] Chunks);
+        ChunkHeader[] Chunks,
+        LifecycleSummaryRow[] Summary);
 
     private static Published Read(GameSession session)
     {
@@ -219,7 +224,8 @@ public sealed class SessionContinuityTests
             publication.Rows<LivingSettlerRow>().ToArray(),
             [.. publication.Shared<LivingSheets>()[0].Sheets],
             [.. publication.Shared<DeceasedRegister>()[0].Sheets],
-            publication.Shared<FullSnapshot>()[0].Chunks.Headers.ToArray());
+            publication.Shared<FullSnapshot>()[0].Chunks.Headers.ToArray(),
+            publication.Rows<LifecycleSummaryRow>().ToArray());
         session.View.Release(publication);
         return read;
     }
