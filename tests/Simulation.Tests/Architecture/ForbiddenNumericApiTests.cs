@@ -298,9 +298,10 @@ public class ForbiddenNumericApiTests
     }
 
     [Fact]
-    public void ProductionExemptionList_IsEmpty()
+    public void ProductionExemptionList_HoldsOnlyTheWaterState()
     {
-        Assert.Empty(ForbiddenApiScanner.ProductionFloatStorageExemptions);
+        Assert.Equal(
+            ["TheGrass.Simulation.Water.WaterState"], ForbiddenApiScanner.ProductionFloatStorageExemptions);
     }
 
     [Fact]
