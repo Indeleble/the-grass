@@ -268,6 +268,28 @@ public sealed class RoadNetworkTests
         Assert.Equal(Rebuilt(network), Incremental(network));
     }
 
+    [Fact]
+    public void ChunkIndex_AnArc_IsInTheChunksItBulgesInto()
+    {
+        var network = EmptyNetwork();
+
+        var section = AddArc(network, new(1_000, 60_000), new(61_000, 60_000), -10_000);
+
+        Assert.Equal([section], network.SectionsInChunk(0));
+        Assert.Equal([section], network.SectionsInChunk(ChunksPerSide));
+    }
+
+    [Fact]
+    public void AddSection_AnArcThatLeavesTheMap_ThrowsAndAddsNothing()
+    {
+        var network = EmptyNetwork();
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => AddArc(network, new(1_000, 1_000), new(61_000, 1_000), 10_000));
+
+        Assert.Empty(network.SectionIds);
+    }
+
     [Theory]
     [InlineData(State.Cancelled)]
     [InlineData(State.Dismantled)]
@@ -408,6 +430,14 @@ public sealed class RoadNetworkTests
         var from = network.AddNode(start, 0);
         var to = network.AddNode(end, 0);
         return network.AddSection(Draft(network, road, from, to));
+    }
+
+    private static RoadSectionId AddArc(RoadNetwork network, Mm2 start, Mm2 end, int sagittaMm)
+    {
+        var road = network.AddRoad();
+        var draft = Draft(network, road, network.AddNode(start, 0), network.AddNode(end, 0));
+        var arc = new Stroke([new(start), new(end)], [new Primitive(sagittaMm)]);
+        return network.AddSection(draft with { Stroke = arc });
     }
 
     private static RoadSectionDraft Draft(RoadNetwork network, RoadId road, RoadNodeId from, RoadNodeId to) => new(
