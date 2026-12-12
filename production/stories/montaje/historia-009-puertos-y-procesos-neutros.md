@@ -1,11 +1,11 @@
 # Historia 009: Puertos neutros y procesos neutros (`attributes.daily`, `work.assign`)
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-009
+> **Rama**: sesion/r19-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~AbsentPortsTests"` — 12 fallan con `System.NotImplementedException`, 1 pasa (13): `AbsentTypes_HaveNoStateNoHashAndNoInputs`, que las firmas vacías ya cumplen.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
