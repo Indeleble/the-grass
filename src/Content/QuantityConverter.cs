@@ -28,6 +28,9 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     private static readonly Unit[] DurationUnits =
         [new("_s", 1_000, MayBeQuotient: false), new("_h", 3_600_000, MayBeQuotient: false)];
 
+    // Game days are counted whole.
+    private static readonly Unit[] GameDayUnits = [new("_days", 1, MayBeQuotient: false)];
+
     // Symbols of what data/ measures: one of them right before the unit of an amount makes the name a
     // quotient, as in "_kg_m3". Universal constants, not balance.
     private static readonly string[] UnitSymbols =
@@ -58,7 +61,7 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
 
     public bool TryDuration(string jsonPointer, out Duration duration, [NotNullWhen(false)] out ContentError? error)
     {
-        DemandMark(jsonPointer, asRate: false);
+        DemandMark(jsonPointer, new FlowMarks(Rate: false, Duration: true));
         var converted = TryAmount(jsonPointer, DurationUnits, out var amount, out error);
         duration = new Duration(amount);
         return converted;
@@ -67,7 +70,12 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     /// <summary>A rate, exact, in the units it is written in.</summary>
     public bool TryRate(string jsonPointer, out Ratio rate, [NotNullWhen(false)] out ContentError? error)
     {
-        DemandMark(jsonPointer, asRate: true);
+        DemandMark(jsonPointer, new FlowMarks(Rate: true, Duration: false));
+        return TryExactNumber(jsonPointer, out rate, out error);
+    }
+
+    private bool TryExactNumber(string jsonPointer, out Ratio rate, [NotNullWhen(false)] out ContentError? error)
+    {
         rate = default;
         var reason = NumberText(_report.NodeAt(jsonPointer)) is { } number
             ? ReadExactRatio(number, out rate)
@@ -76,12 +84,18 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
     }
 
     /// <summary>A rate per game day, which the calendar factor does not scale ("x-clock").</summary>
-    public bool TryRatePerGameDay(string jsonPointer, out Ratio rate, [NotNullWhen(false)] out ContentError? error) =>
-        throw new NotImplementedException();
+    public bool TryRatePerGameDay(string jsonPointer, out Ratio rate, [NotNullWhen(false)] out ContentError? error)
+    {
+        DemandMark(jsonPointer, new FlowMarks(Rate: true, Duration: false, GameDay: true));
+        return TryExactNumber(jsonPointer, out rate, out error);
+    }
 
     /// <summary>A whole number of game days, which the calendar factor does not scale ("x-clock").</summary>
-    public bool TryGameDays(string jsonPointer, out long days, [NotNullWhen(false)] out ContentError? error) =>
-        throw new NotImplementedException();
+    public bool TryGameDays(string jsonPointer, out long days, [NotNullWhen(false)] out ContentError? error)
+    {
+        DemandMark(jsonPointer, new FlowMarks(Rate: false, Duration: true, GameDay: true));
+        return TryAmount(jsonPointer, GameDayUnits, out days, out error);
+    }
 
     /// <summary>A factor is written as a decimal number or as a text "n/d".</summary>
     public bool TryFactor(string jsonPointer, out Ratio factor, [NotNullWhen(false)] out ContentError? error)
@@ -116,23 +130,30 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return error is null;
     }
 
-    private void DemandMark(string jsonPointer, bool asRate)
+    private void DemandMark(string jsonPointer, FlowMarks demanded)
     {
         var marks = document.Schema is { } schema
             ? SchemaConventions.MarksAt(schema, document, NamePointer(jsonPointer), jsonPointer)
             : default;
-        if (marks != new FlowMarks(asRate, !asRate))
+        if (marks != demanded)
         {
-            throw new ArgumentException(Mismatch(jsonPointer, marks), nameof(jsonPointer));
+            var sameKind = marks.Rate == demanded.Rate && marks.Duration == demanded.Duration;
+            throw new ArgumentException(
+                sameKind ? ClockMismatch(jsonPointer, marks) : Mismatch(jsonPointer, marks), nameof(jsonPointer));
         }
     }
+
+    private static string ClockMismatch(string jsonPointer, FlowMarks marks) => marks.GameDay
+        ? $"The field '{jsonPointer}' is counted per game day ('x-clock'): read it as such."
+        : $"No schema says with 'x-clock' that the field '{jsonPointer}' is counted per game day.";
 
     private static string Mismatch(string jsonPointer, FlowMarks marks) => marks switch
     {
         { Rate: true, Duration: false } => $"The field '{jsonPointer}' is marked as a rate, not a duration.",
         { Rate: false, Duration: true } => $"The field '{jsonPointer}' is marked as a duration, not a rate.",
         { Rate: true, Duration: true } => $"The schema marks the field '{jsonPointer}' both as a duration and as a rate.",
-        _ => $"No schema says with 'x-flow' whether the field '{jsonPointer}' is a duration or a rate.",
+        { Rate: false, Duration: false } =>
+            $"No schema says with 'x-flow' whether the field '{jsonPointer}' is a duration or a rate.",
     };
 
     private long MinimumUnitsPerWritten(string jsonPointer, Unit[] units)

@@ -33,8 +33,8 @@ public sealed record RoadPathParameters
     public required Ratio InfiltrationFactor { get; init; }
 
     /// <summary>
-    /// Share of the use forgotten each game day. The calendar factor (factor_calendario) does not scale it,
-    /// although the data marks it as natural: there is no mark for a rate per game day.
+    /// Share of the use forgotten each game day. The calendar factor (factor_calendario) does not scale it:
+    /// the schema marks it with "x-clock".
     /// </summary>
     public required Ratio UseDecayPerDay { get; init; }
 
@@ -165,7 +165,7 @@ public static class RoadMovementBinding
     private static RoadMudParameters Mud(Section mud) => new()
     {
         MudExcessMm = mud.Real("mud_excess_mm"),
-        MudDryingDaysWorld = mud.Integer("mud_drying_days_world"),
+        MudDryingDaysWorld = mud.GameDays("mud_drying_days_world"),
         MudFactor = mud.Factor("mud_factor"),
     };
 
@@ -179,7 +179,7 @@ public static class RoadMovementBinding
     {
         SurfaceFactor = paths.Factor("path_surface_factor"),
         InfiltrationFactor = paths.Factor("path_infiltration_factor"),
-        UseDecayPerDay = paths.Rate("use_decay_per_day"),
+        UseDecayPerDay = paths.RatePerGameDay("use_decay_per_day"),
         CreationUse = paths.Real("path_creation_use"),
         ErasureUse = paths.Real("path_erasure_use"),
     };
@@ -202,8 +202,16 @@ public static class RoadMovementBinding
     {
         public Section Child(string name) => this with { Pointer = At(name), Values = Values[name]!.AsObject() };
 
-        // The schema has made sure that it is a whole number within its range.
-        public int Integer(string name) => (int)Values[name]!.GetValue<decimal>();
+        // The schema has made sure that it is within a small range.
+        public int GameDays(string name)
+        {
+            if (!File.Quantities.TryGameDays(At(name), out var days, out var error))
+            {
+                Errors.Add(error);
+            }
+
+            return (int)days;
+        }
 
         public double Real(string name)
         {
@@ -225,9 +233,9 @@ public static class RoadMovementBinding
             return factor;
         }
 
-        public Ratio Rate(string name)
+        public Ratio RatePerGameDay(string name)
         {
-            if (!File.Quantities.TryRate(At(name), out var rate, out var error))
+            if (!File.Quantities.TryRatePerGameDay(At(name), out var rate, out var error))
             {
                 Errors.Add(error);
             }

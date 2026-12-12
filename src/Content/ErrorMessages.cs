@@ -23,6 +23,8 @@ internal static class ErrorMessages
     public const string TimeFieldWithoutMark =
         "'x-flow' is missing on a field that ends in a unit of time: true for a rate, false for a duration";
     public const string TimeFieldMarkedBothWays = "'x-flow' is set as both true and false: the field is a rate or a duration";
+    public const string UnknownClock = "'x-clock' must be 'game_day'";
+    public const string ClockOutsideTime = "'x-clock' only applies to a field that ends in a unit of time";
     public const string CitationMarkOutsideText = "'x-cites' only applies to a field of type 'string'";
     public static string InvalidPattern(string pattern) => $"invalid expression in 'patternProperties' ('{pattern}')";
     public static string MarkNotBoolean(string mark) => $"'{mark}' must be true or false";

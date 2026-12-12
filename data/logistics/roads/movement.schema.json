@@ -16,7 +16,7 @@
       "required": ["mud_excess_mm", "mud_drying_days_world", "mud_factor"],
       "properties": {
         "mud_excess_mm": { "type": "number", "minimum": 0.5, "maximum": 20, "x-class": "natural" },
-        "mud_drying_days_world": { "type": "integer", "minimum": 1, "maximum": 10, "x-class": "world", "x-flow": false },
+        "mud_drying_days_world": { "type": "integer", "minimum": 1, "maximum": 10, "x-class": "world", "x-flow": false, "x-clock": "game_day" },
         "mud_factor": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" }
       }
     },
@@ -40,7 +40,7 @@
       "properties": {
         "path_surface_factor": { "type": "number", "minimum": 1, "maximum": 1.8, "x-class": "natural" },
         "path_infiltration_factor": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
-        "use_decay_per_day": { "type": "number", "minimum": 0.01, "maximum": 0.5, "x-class": "natural", "x-flow": true },
+        "use_decay_per_day": { "type": "number", "minimum": 0.01, "maximum": 0.5, "x-class": "natural", "x-flow": true, "x-clock": "game_day" },
         "path_creation_use": { "type": "number", "minimum": 10, "maximum": 1000, "x-class": "natural" },
         "path_erasure_use": { "type": "number", "minimum": 10, "maximum": 1000, "x-class": "natural" }
       }

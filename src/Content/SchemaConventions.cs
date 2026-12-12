@@ -25,11 +25,14 @@ public sealed record ConventionReport(int SchemasChecked, IReadOnlyList<ContentE
             .ThenBy(error => error.Reason, StringComparer.Ordinal)]);
 }
 
-/// <summary>What "x-flow" says of a value: true marks it as a rate, false as a duration.</summary>
-internal readonly record struct FlowMarks(bool Rate, bool Duration)
+/// <summary>
+/// What the time marks say of a value: "x-flow" true marks it as a rate, false as a duration; "x-clock"
+/// says it is counted per game day.
+/// </summary>
+internal readonly record struct FlowMarks(bool Rate, bool Duration, bool GameDay = false)
 {
     public static FlowMarks operator |(FlowMarks left, FlowMarks right) =>
-        new(left.Rate || right.Rate, left.Duration || right.Duration);
+        new(left.Rate || right.Rate, left.Duration || right.Duration, left.GameDay || right.GameDay);
 }
 
 /// <summary>
@@ -40,6 +43,8 @@ public static class SchemaConventions
 {
     private const string ClassKeyword = "x-class";
     private const string FlowKeyword = "x-flow";
+    private const string ClockKeyword = "x-clock";
+    private const string GameDayClock = "game_day";
     private const string NaturalClass = "natural";
     private const string WorldClass = "world";
     private const string WorldSuffix = "_world";
@@ -64,6 +69,7 @@ public static class SchemaConventions
     {
         var tree = new SchemaTree(linked.File);
         List<ContentError> errors = [.. tree.MalformedMarks(FlowKeyword)];
+        errors.AddRange(UnknownClocks(tree));
         foreach (var written in tree.Written())
         {
             var isHeader = written.Property is { } property
@@ -74,6 +80,13 @@ public static class SchemaConventions
 
         return errors.Select(linked.AtSource);
     }
+
+    private static IEnumerable<ContentError> UnknownClocks(SchemaTree tree) =>
+        tree.Written()
+            .Where(written => written.Schema.Node.ContainsKey(ClockKeyword) && !IsOnGameDayClock(written.Schema.Node))
+            .Select(written => tree.Error(written.Schema.Pointer, written.Key, ErrorMessages.UnknownClock));
+
+    private static bool IsOnGameDayClock(JsonObject schema) => SchemaTree.TextOf(schema[ClockKeyword]) == GameDayClock;
 
     private static void Inspect(SchemaTree tree, WrittenSubschema written, bool isHeader, List<ContentError> errors)
     {
@@ -109,7 +122,8 @@ public static class SchemaConventions
 
     private static FlowMarks MarksWithin(SchemaTree tree, IReadOnlyList<Subschema> field) => new(
         Holds(tree, field, schema => FlowMarkOf(schema) == true),
-        Holds(tree, field, schema => FlowMarkOf(schema) == false));
+        Holds(tree, field, schema => FlowMarkOf(schema) == false),
+        Holds(tree, field, IsOnGameDayClock));
 
     private static bool? FlowMarkOf(JsonObject schema) =>
         schema[FlowKeyword] is JsonValue value && value.TryGetValue(out bool isRate) ? isRate : null;
@@ -151,7 +165,8 @@ public static class SchemaConventions
         return marks;
     }
 
-    private static FlowMarks MarksOn(JsonObject schema) => new(FlowMarkOf(schema) == true, FlowMarkOf(schema) == false);
+    private static FlowMarks MarksOn(JsonObject schema) =>
+        new(FlowMarkOf(schema) == true, FlowMarkOf(schema) == false, IsOnGameDayClock(schema));
 
     // What a list or a map holds belongs to the field too.
     private static bool Holds(SchemaTree tree, IEnumerable<Subschema> field, Func<JsonObject, bool> declares)
@@ -182,11 +197,11 @@ public static class SchemaConventions
     {
         if (!EndsInTimeUnit(name))
         {
-            return null;
+            return marks.GameDay ? ErrorMessages.ClockOutsideTime : null;
         }
 
         // A mark that is written but is neither true nor false is already an error of its own.
-        if (marks == default)
+        if (marks is { Rate: false, Duration: false })
         {
             return isMarkWritten ? null : ErrorMessages.TimeFieldWithoutMark;
         }
