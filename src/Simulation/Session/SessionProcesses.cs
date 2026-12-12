@@ -112,7 +112,10 @@ internal static class SessionProcesses
             settlers,
             game.Calendar,
             new DeathRisk(definition, states.Inputs.Health),
-            new DailyDeathRoll(game.Random, game.Purposes));
+            new DailyDeathRoll(game.Random, game.Purposes))
+        {
+            IsAlreadyDying = settler => states.Needs.Parts.Death.IsDying(settler),
+        };
         var conceptions = new ConceptionStep(
             settlers,
             pregnancies,

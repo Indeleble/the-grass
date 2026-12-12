@@ -28,7 +28,8 @@ internal readonly record struct ClosingDay(long Number, Ratio Counter, Ratio Nat
 
 /// <summary>
 /// <c>lifecycle.daily</c> as the loop runs it: deaths by risk, pairing, conceptions and births, in that order.
-/// Whoever is drawn to die is out of the other three (C17).
+/// Whoever is drawn to die is out of the other three (C17); whoever another system is already killing is out of
+/// pairing and conceptions, while a birth of hers is sent and rejected (ciclo-de-vida, case 4).
 /// </summary>
 /// <param name="commands">The sink of the life cycle system, which gets the deaths before the births.</param>
 public sealed class LifecycleDailyChain(
@@ -44,10 +45,10 @@ public sealed class LifecycleDailyChain(
     {
         // The steps finished, not the number of the step: the day and the ages are read from them (TD-232).
         var completedSteps = context.CompletedSteps;
-        var drawn = deaths.Run(completedSteps, commands);
-        partners.Run(completedSteps, drawn);
-        conceptions.Run(completedSteps, drawn);
-        births.Run(completedSteps, drawn, commands);
+        var dying = deaths.Run(completedSteps, commands);
+        partners.Run(completedSteps, dying);
+        conceptions.Run(completedSteps, dying);
+        births.Run(completedSteps, deaths.Drawn, commands);
     }
 }
 
@@ -70,25 +71,39 @@ public sealed class LifecycleDailyProcess(
     /// </summary>
     /// <param name="completedSteps">Steps finished, counting the one that closes the day.</param>
     /// <param name="commands">The sink of the life cycle system.</param>
-    /// <returns>Those drawn to die: still alive until phase 1, but out of the rest of the day (C17).</returns>
+    /// <returns>
+    /// Those drawn to die and those already dying, in id order: alive until phase 1, but out of the day (C17).
+    /// </returns>
     public IReadOnlyList<SettlerId> Run(long completedSteps, ICommandSink commands)
     {
         var day = ClosingDay.Of(calendar, completedSteps);
         var drawn = new List<SettlerId>();
+        var dying = new List<SettlerId>();
 
         // Sheets are never removed, so the ids run from 1 to Count and this visits them in id order.
         for (var value = 1; value <= settlers.Count; value++)
         {
             var settler = settlers.Get(new SettlerId(value));
-            if (settler.State == LifecycleState.Alive && Dies(settler, day))
+            if (settler.State != LifecycleState.Alive)
+            {
+                continue;
+            }
+
+            // A second death would replace the cause of the first (CA-16).
+            if (IsAlreadyDying(settler.Id))
+            {
+                dying.Add(settler.Id);
+            }
+            else if (Dies(settler, day))
             {
                 commands.Emit(new DieCommand(settler.Id, DeathCauses.CodeOf(DeathCauses.NaturalCauses)));
                 drawn.Add(settler.Id);
+                dying.Add(settler.Id);
             }
         }
 
         Drawn = drawn;
-        return drawn;
+        return dying;
     }
 
     private bool Dies(in SettlerRecord settler, in ClosingDay day)

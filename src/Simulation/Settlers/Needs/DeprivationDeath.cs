@@ -75,7 +75,19 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
     }
 
     /// <summary>Its death has been sent and not applied yet.</summary>
-    public bool IsDying(SettlerId settler) => throw new NotImplementedException();
+    public bool IsDying(SettlerId settler)
+    {
+        var steps = _exhaustedSteps.RowsOf(settler);
+        for (var row = 0; row < steps.Length; row++)
+        {
+            if (steps[row] >= _lethal[row].DeathStep)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public void SettlerDied(SettlerId settler) => Forget(settler);
 
