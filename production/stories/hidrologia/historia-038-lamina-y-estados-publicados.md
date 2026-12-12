@@ -6,7 +6,7 @@
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: historia/hidrologia-038-lamina-y-estados
-> **Versión del manifiesto**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -16,13 +16,13 @@
 **Requisitos**: TR-agua-005, TR-agua-021
 **ADR**: ADR-0001 (aprobado), D5; ADR-0002 (aprobado), D5
 **Resumen del ADR**: la lámina se publica por paso; los estados, una vez al día con la foto del último paso.
-**Versión del ADR**: las vigentes al empezar
+**Versión del ADR**: ADR-0001 2026-11-29 · ADR-0002 2026-11-30 (con sus notas)
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
 - [ ] CA-08e: 30 días con río, tormentas y evaporación; al cerrar cada día, la profundidad publicada es ≥ `profundidad_visible_min_m` si y solo si el estado es Con agua o Inundado, y el estado no cambia entre dos cierres.
-- [ ] CA-18d: lo que hidrología publica no incluye el nivel de crecida, ninguna previsión ni estado de tablero; ningún sitio de la llanura está Inundado mientras no llega el agua y sí al cubrirlo.
+- [ ] CA-18d: lo que hidrología publica no incluye el nivel de crecida, ninguna previsión ni estado de tablero; ningún sitio de la llanura está Inundado mientras no llega el agua y sí al cubrirlo; (r53) bajo la pasarela solo se publica la cota de la superficie del agua de cada paso. Camino y pasarela son dobles del test (caminos sin implementar).
 
 ## Archivos
 - src/Simulation/Water/WaterPublication.cs

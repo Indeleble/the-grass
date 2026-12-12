@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-12
 
 ## Contexto
-**Especificación**: transversal (robustez)
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 17 y «Pendiente de arquitectura» (robustez del solver; sin CA propio en `pruebas.md`)
 **Pruebas**: revisión adversaria del núcleo (`production/informes/revisiones/codigo-agua-adversaria-2026-12-12.md`, H3 y sonda P15)
 **Requisitos**: TR-agua-007, TR-agua-008
 **ADR**: ADR-0001 (aprobado), D13; ADR-0020 (aprobado), D7
@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: 006.
-- Conflictos: `CpuWaterSolver.cs` con 007, 032 y 040; no a la vez.
+- Conflictos: `CpuWaterSolver.cs` con 032 y 040; no a la vez (007 ya está implementada).
 - Desbloquea: Ninguna.
 
 ## Definición de hecho (copiada de CLAUDE.md)
