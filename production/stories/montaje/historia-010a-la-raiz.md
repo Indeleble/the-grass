@@ -23,16 +23,19 @@
 
 ## Criterios de aceptación
 - [ ] CA-MON010a-1: `GameSession.Build` con el contenido real (o el de prueba de los tests) y una semilla devuelve un mundo en el paso 0 que da 3 días de pasos sin excepción, con todos los manejadores y códecs de 001 y 002 registrados y la cola cerrada.
-- [ ] CA-MON010a-2 (criterio 2 de ADR-0029): quitar un códec, registrar un estado del hash sin envoltorio de guardado (p. ej. `SettlerTable` suelta) o quitar la auditoría hace fallar `Build` con un error que nombra la pieza (tipo de comando, `SystemId` o «conservation audit»).
-- [ ] CA-MON010a-3 (criterio 3): lista dorada del orden de procesos de la raíz real, con `terrain.changes` último de la fase 1, `work.assign` antes de `needs.step`, `attributes.daily` antes de `lifecycle.daily`, `needs.shelter` después y `mods.host` en la fase 4; `loop.subscribers` no aparece.
+- [ ] CA-MON010a-2 (criterio 2 de ADR-0029): quitar un códec, registrar un estado del hash sin envoltorio de guardado (p. ej. `SettlerTable` suelta) o montar un `ResourceState` sin el proceso `resources.audit` sobre sus `Sites` hace fallar `Build` con un error que nombra la pieza (tipo de comando, `SystemId` o «conservation audit»). La auditoría en sí no puede faltar (`ResourceSites` la exige); lo que se puede olvidar es el proceso, así que la comprobación recibe la lista de procesos y se prueba con una lista sin él.
+- [ ] CA-MON010a-3 (criterio 3): lista dorada del orden de procesos de la raíz real, con `resources.audit` (`ConservationCheck`) en la fase 1, `terrain.changes` último de la fase 1, `work.assign` antes de `needs.step`, `attributes.daily` antes de `lifecycle.daily`, `needs.shelter` después y `mods.host` en la fase 4; `loop.subscribers` no aparece.
 - [ ] CA-MON010a-4: la semilla de la petición es la única que alimenta `WorldSeed`/`KeyedRandom` y el registro de propósitos; dos semillas distintas dan hashes distintos tras un día con colonos creados por comando, y la misma, el mismo.
 - [ ] CA-MON010a-5: montar dos veces registrando sistemas en distinto orden da el mismo hash (determinismo de ADR-0029).
-- [ ] CA-MON010a-6: `AbsentSystems` lista los neutros de `SessionPorts` (009) y la lista de mods cargados (vacía en el MVP); un fallo de mod de prueba queda en el destino de fallos y no se pierde.
+- [ ] CA-MON010a-6: `AbsentSystems` lista los neutros de `SessionPorts` (009) y la lista de mods cargados (vacía en el MVP); `attributes` y `work` salen de la lista según los procesos registrados (están solo si `attributes.daily` y `work.assign` son los neutros), porque `SessionPorts` no ve los procesos y los pone siempre (`SessionPorts.cs:32`); un fallo de mod de prueba queda en el destino de fallos y no se pierde.
+- [ ] CA-MON010a-8: GIVEN un mod de prueba que emite `resources.enter` con un recurso inexistente y con `Continuous` sin asignar THEN el fallo del mod queda en el destino de fallos (021), el hash y el guardado de la frontera siguiente no lanzan y la partida sigue.
 - [ ] CA-MON010a-7: se registran los estados por su envoltorio (`LifecycleSavableState`, `NeedsSavableState`), `ResourceState`, `GameStateMachine` y `DeferredDayState`; un guardado en el paso 0 se puede hacer sin error.
 
 ## Notas de implementación
 - Partir por pasos de D3, cada uno en su archivo (riesgo previsto en el ADR). Un test puede sustituir un puerto, nunca escribir otro montaje.
 - `[PREGUNTA: aplicada la recomendada: como `TerrainGrid` no existe sin `InitialTerrain`, la petición trae el terreno ya construido (generado por el orquestador o leído del guardado) y el mundo es «vacío» de colonos y recursos, no de terreno. La principal debe confirmarlo frente a ADR-0029 D2]`.
+- El orden de la lista `others` de `NeedsLifecycleEvents` es fijo y queda documentado en `SessionProcesses` hasta que el ADR del puente (012) dé un solo dueño a la liberación al morir.
+- Los códecs y las comprobaciones de forma de recursos (021) comparten `LotVariantCodec`, `StockFlowCodec` (con `StockFlowOwners` cerrado antes del primer hash) y la tabla de formas de retorno.
 - Los tests de raíz usan el contenido de prueba de `tests/` o la carpeta real con la lista de 004 si ya existe; esta historia no depende de 004.
 
 ## Fuera de alcance
@@ -57,7 +60,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 001, 002, 006, 007, 008a, 008b, 009, 016.
+- Depende de: 001, 002, 006, 007, 008a, 008b, 009, 016, 021.
 - Desbloquea: 010b, 011, 012, 013, 014.
 - En paralelo con: nada (es el cuello de botella).
 

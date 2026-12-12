@@ -1,0 +1,47 @@
+# Historia 038: Lámina publicada y estados del día coherentes, sin previsiones
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: historia/hidrologia-038-lamina-y-estados
+> **Versión del manifiesto**: 2026-12-12
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), Estados, Requisitos visuales, reglas 14 y 15
+**Pruebas**: `pruebas.md` (en borrador), CA-08e, CA-18d
+**Requisitos**: TR-agua-005, TR-agua-021
+**ADR**: ADR-0001 (aprobado), D5; ADR-0002 (aprobado), D5
+**Resumen del ADR**: la lámina se publica por paso; los estados, una vez al día con la foto del último paso.
+**Versión del ADR**: las vigentes al empezar
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+
+## Criterios de aceptación
+- [ ] CA-08e: 30 días con río, tormentas y evaporación; al cerrar cada día, la profundidad publicada es ≥ `profundidad_visible_min_m` si y solo si el estado es Con agua o Inundado, y el estado no cambia entre dos cierres.
+- [ ] CA-18d: lo que hidrología publica no incluye el nivel de crecida, ninguna previsión ni estado de tablero; ningún sitio de la llanura está Inundado mientras no llega el agua y sí al cubrirlo.
+
+## Archivos
+- src/Simulation/Water/WaterPublication.cs
+- src/Simulation/Water/WaterProcesses.cs
+- tests/Simulation.Tests/Water/PublishedStatesTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 015, 025, 026, 028.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

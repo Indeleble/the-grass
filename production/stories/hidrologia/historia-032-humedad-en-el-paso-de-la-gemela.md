@@ -1,0 +1,58 @@
+# Historia 032: La humedad corre dentro del paso de la gemela
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/hidrologia-032-humedad-en-el-paso
+> **Versión del manifiesto**: 2026-12-12
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), F0, F2 a F4, F7
+**Pruebas**: `pruebas.md` (en borrador), CA-45 (dentro del paso), CA-43 (dentro del paso)
+**Requisitos**: TR-agua-017
+**ADR**: ADR-0013 (aprobado), D1, D2, D4, D7, D12
+**Resumen del ADR**: F2, F3, F4 y F7 corren en el solver, repartidos en subpasos según el calendario, sobre la lámina del solver.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Comprobado (2026-12-12)**: 018, 020 y 021 entregan las clases sueltas y 022 el calendario («quien ejecuta es la gemela en su integración posterior»); ninguna historia las ejecutaba. `IWaterSolver` no conoce el suelo.
+
+## Criterios de aceptación
+- [ ] En un paso con subpaso de humedad, la gemela aplica infiltración lenta, cubo y lateral sobre la lámina de ese paso, en el orden de ADR-0013; en los demás pasos no toca el suelo.
+- [ ] Cada celda evapora como agua libre o como suelo según tenga lámina en ese subpaso, nunca las dos (CA-45).
+- [ ] El resultado es igual con 1 y con 16 hilos y con el paso repartido (CA-43).
+- [ ] El agua de un mundo de prueba (lámina + suelo + lo evaporado y percolado) se conserva exacta paso a paso.
+- [ ] Sin capas de suelo cargadas, la superficie da el mismo resultado que antes.
+
+## Fuera de alcance
+- Cierre del día, acuífero, hash y guardado (033). Foto de H (034). GPU (039).
+
+## Archivos
+- src/Simulation/Water/SoilStep.cs (nuevo)
+- src/Simulation/Water/CpuWaterSolver.cs
+- src/Simulation/Water/IWaterSolver.cs
+- src/Simulation/Water/WaterState.cs
+- src/Simulation/Water/WaterStepInput.cs
+- tests/Simulation.Tests/Water/SoilStepTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 005, 015, 018, 020, 021, 022.
+- Desbloquea: 033, 034, 035, 039.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

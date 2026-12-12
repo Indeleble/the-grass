@@ -1,5 +1,5 @@
 # Épica: Hidrología
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 29 (1 hechas, 3 implementadas sin cerrar, 25 listas; contadas en las cabeceras el 2026-12-12)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 41 (1 hecha, 4 implementadas sin cerrar, 1 en curso, 35 listas; contadas en las cabeceras el 2026-12-12)
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
 
@@ -70,11 +70,35 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 026 | Inundación junto al cauce | Lógica | Lista | 0001 | P-W |
 | 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |
 | 028 | Nivel de crecida ordinaria | Lógica | Lista | 0001, 0009 | P-W |
-| 029 | Solver de GPU: núcleo de superficie | Integración | Lista | 0001 | P-W, P-G |
+| 029 | Solver de GPU: proyecto, búferes y arranque | Integración | Lista | 0001, 0029 | P-W, P-G |
+| 029b | Solver de GPU: núcleo de superficie | Integración | Lista | 0001 | P-W, P-G |
+| 029c | Solver de GPU: lecturas asíncronas y medida | Integración | Lista | 0001 | P-W, P-G |
 | 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Implementada | 0001, 0004 | P-W |
-| 031 | Estabilidad de la lámina en llano | Lógica | Bloqueada (decisión: opción de corrección) | 0001 | P-W y `data/water/core/` |
+| 031 | Estabilidad de la lámina en llano | Lógica | En curso | 0001 | P-W y `data/water/core/` |
+| 032 | La humedad corre dentro del paso de la gemela | Integración | Lista | 0013 | P-W |
+| 033 | Cierre del día de la humedad y el acuífero, hash y guardado | Integración | Lista | 0013, 0012 | P-W |
+| 034 | Publicación de la foto de H | Integración | Lista | 0013, 0010 | P-W |
+| 035 | Agua del suelo al cortar o rellenar (CA-19d) | Lógica | Lista | 0013, 0008 | P-W |
+| 036 | Saldo de agua del valle (CA-02a, 02b, 06b, 20c) | Integración | Lista | 0001, 0013, 0020 | P-W |
+| 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Lista | 0013, 0002 | P-W |
+| 038 | Lámina y estados publicados (CA-08e, 18d) | Integración | Lista | 0001, 0002 | P-W |
+| 039 | Núcleo de humedad en GPU | Integración | Lista | 0013 | P-W, P-G |
 
 «Lista» significa sin bloqueo de decisión; las dependencias de cada historia dicen cuándo se puede empezar.
+
+## Criterios que estaban sin historia (repaso del 2026-12-12)
+| Criterio | Destino |
+|---|---|
+| CA-02a, 06b, 20c | Historia 036 |
+| CA-08e, 18d | Historia 038 |
+| CA-19d | Historia 035 |
+| CA-28, 28c, 31, 32 | Historia 037 |
+| CA-19g | [Montaje 019](../stories/montaje/historia-019-caminos-en-la-raiz.md) (CA-MON019-7): solo se puede comprobar con la pasarela montada |
+| Publicación de la foto de H | Historia 034 (antes, 032 y 033) |
+| Núcleo de humedad en GPU | Historia 039 |
+| CA-15g (molino) | Excluido: no hay molino ni lectura de caudal por celda; la define la historia que traiga el molino (TD-434) |
+| CA-28b (valle entero) | Excluido: es una medida sin umbral que fija el spike R-04 (TD-435) |
+| CA-33, parte de `tormentas_por_estacion` | Excluido hasta que el parámetro exista en `data/` (es de clima; TD-436). `dias_pico_crecida` es de la historia 011 |
 
 ## Dependencias
 - Rejilla del terreno (hecha), bucle y hash, azar, números exactos, guardado (Base). Generación 015 (mapa estático del agua) para 009, 023 y 026.

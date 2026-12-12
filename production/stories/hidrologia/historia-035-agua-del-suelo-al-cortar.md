@@ -1,0 +1,48 @@
+# Historia 035: Agua del suelo al cortar o rellenar una columna
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/hidrologia-035-suelo-al-cortar
+> **Versión del manifiesto**: 2026-12-12
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 15
+**Pruebas**: `pruebas.md` (en borrador), CA-19d
+**Requisitos**: TR-agua-011, TR-agua-017
+**ADR**: ADR-0013 (aprobado); ADR-0008 (aprobado), D6, D7
+**Resumen del ADR**: el agua del suelo de la capa cortada llena primero la nueva capa activa y solo el exceso pasa a la lámina.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+
+## Criterios de aceptación
+- [ ] CA-19d: corte de 0,5 m en limo sobre limo (W = 150, sin lámina nueva) y sobre grava (W_max = 110, W = 110, lámina +40 mm); el agua total de la celda se conserva.
+- [ ] Una columna cambiada por relleno sigue la misma regla y recalcula W_max, k y W_campo.
+
+## Archivos
+- src/Simulation/Water/SoilColumnEdits.cs (nuevo)
+- src/Simulation/Water/SoilStep.cs
+- src/Simulation/Water/CpuWaterSolver.cs
+- tests/Simulation.Tests/Water/SoilColumnEditsTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 007, 017, 032.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

@@ -29,8 +29,11 @@
 - [ ] CA-MON011-5: el registro de órdenes tras cargar es igual al de antes de guardar (conectado con 015).
 - [ ] CA-MON011-6 (A3): un cambio de terreno antes de guardar: tras cargar, las versiones por trozo de `TerrainChangeRecorder` dan los mismos trozos «cambiados» que sin guardar. Si falla, se anota y se propone historia en la épica del terreno (no se arregla aquí).
 
+- [ ] CA-MON011-7 (revisión de montaje, M-3): crear la partida por el orquestador y dar un paso da cero violaciones de `resources.audit`, también con existencias iniciales. Entran por `resources.enter` o, si el orquestador las pone directamente, se llama a `Restart` de la cuenta al terminar la creación (hoy solo se reabre al importar, `ResourceSites.cs:321`).
+
 ## Notas de implementación
 - El orquestador es de estado-de-la-partida 004; aquí solo se conecta con la raíz.
+- Revisión de montaje, M-2: los códecs de recursos escriben cada ID de texto en línea, no un ordinal sobre una lista delante (ADR-0012 D1), y ante un ID desconocido lanzan por el primero, sin alias ni lista de ausentes (D11). `[PREGUNTA: aplicada la recomendada: no se cambia el formato aquí (nota ADR-0012 2026-12-03: sin compatibilidad hasta el vertical slice); queda en deuda TD-430]`.
 
 ## Fuera de alcance
 - `Game` (013). Fundadores (ADR-0024, espera a D7).

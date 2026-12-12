@@ -1,0 +1,63 @@
+# Historia 021: La comprobación de forma de los comandos de recursos valida el contenido
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: sesion/dev-montaje-021
+> **Sesión**: normal
+> **Versión del manifiesto**: 2026-12-12
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (aprobada)
+**Requisitos**: TR-mods-005, TR-guardado-002
+**ADR**: ADR-0029 (aprobado), D3; ADR-0003 (aprobado), D2; ADR-0012 (aprobado)
+**Resumen del ADR**: la forma se comprueba al emitir, sin leer el estado; lo que no está bien montado falla en su sitio y no horas después. El contenido no es estado, así que la comprobación puede mirarlo.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Resuelve**: hallazgo I-1 de `production/informes/revisiones/codigo-montaje-2026-12-12.md`
+**Comprobado en el código (2026-12-12)**: `ReservationCommands.CheckAmount` (`ReservationCommands.cs:101`) solo mira `Discrete.IsDefault`, la cantidad y el grupo. `LotVariantCodec.Write`, `StockFlowCodec.Write` y la forma de retorno de `ResourceCommandCodecs` lanzan `InvalidOperationException` al escribir lo que no nombra nada. `RejectingUnsetArrays` (`CommandTypeRegistry.cs:140`) no mira dentro de `LotVariant`. Un fallo de forma lanza `ArgumentException` **al emitir** (`CommandQueue.Route`, `ModCommandScope`): no hay resultado rechazado; lo que lanza un mod dentro de su suscriptor lo aísla `ModHost`. `CellIndex` no admite negativos, así que las celdas no tienen este hueco.
+
+## Criterios de aceptación
+- [ ] CA-MON021-1: GIVEN cualquiera de los nueve comandos con variante (`enter`, `enter_loose`, `leave`, `reserve`, `cancel_reservation`, `release_commitment`, `pick_up`, `deliver`, `enter_transit`) WHEN la variante trae un recurso que no está en la tabla, discretos de más, de menos o fuera de rango, `Continuous` sin asignar, o continuos desordenados, repetidos o no continuos THEN emitirlo lanza `ArgumentException` con el ID del comando y no entra en la cola.
+- [ ] CA-MON021-2: GIVEN `enter`, `enter_loose`, `leave` o `enter_transit` con un `StockFlowKey` que no nombra ningún flujo declarado THEN lanza al emitir. El valor `default` («sin tipo») sigue pasando la forma y lo rechaza el dueño con `MissingType`.
+- [ ] CA-MON021-3: GIVEN `leave` con una forma de retorno que no está en su tabla THEN lanza al emitir; sin forma sigue pasando.
+- [ ] CA-MON021-4: GIVEN una cola con los comandos válidos de la historia 002 WHEN se intentan emitir además, por `ModCommandScope`, los inválidos de CA-1 a CA-3 THEN el hash y el guardado de la frontera no lanzan y son iguales a los de la cola sin esos intentos.
+- [ ] CA-MON021-5: los tests de `EntryAndExitTests` que hoy esperan `UnknownType` por una clave no declarada, `WrongReturnForm` por una forma inexistente o `MalformedLot` por recurso o discreto inexistentes pasan a esperar la excepción al emitir. `MalformedLot` por sumas de más o de menos no cambia.
+
+## Notas de implementación
+- La misma comprobación la usan el códec y la forma: un método en `LotVariantCodec` y otro en `StockFlowCodec` que dicen el defecto (o nada), y `Write` los usa antes de lanzar. Sin lista duplicada de reglas.
+- `Register` de las tres familias recibe lo que necesita: los códecs de variante y flujo y la tabla de formas de retorno. La raíz (010a) se los pasa.
+- `[PREGUNTA: aplicada la recomendada: forma inválida = excepción al emitir, como el resto de comprobaciones de forma (ADR-0003 D2), en vez de rechazo en la fase de aplicación. `UnknownType` queda para lo que declara el dueño del flujo, que la forma no mira]`.
+
+## Fuera de alcance
+- Registrar en la raíz (010a). La forma del guardado por ordinales y alias (TD de ADR-0012 D1 y D11).
+
+## Archivos
+- src/Simulation/Resources/LotVariantCodec.cs
+- src/Simulation/Resources/StockFlowCodec.cs
+- src/Simulation/Resources/ReservationCommands.cs
+- src/Simulation/Resources/ResourceCommands.cs
+- src/Simulation/Resources/TransferCommands.cs
+- tests/Simulation.Tests/Resources/ResourceCommandShapeTests.cs (nuevo; y ajustes en los tests que llaman a `Register`)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 002.
+- Desbloquea: 010a.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

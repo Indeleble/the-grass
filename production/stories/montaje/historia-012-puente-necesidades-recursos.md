@@ -25,7 +25,7 @@
 1. Dueño del estado del adaptador (colono → grupo de compromiso) y su sección de guardado.
 2. Conversión de `Ratio` (escalado por k) a cantidad entera: redondeo y dónde se acumula el resto.
 3. Destino de `Release` síncrono frente a la respuesta en la fase 1 siguiente.
-4. Si recursos suelta las reservas de quien muere por el suscriptor de 006.
+4. Un solo dueño de la liberación al morir (revisión de montaje, M-4). Hoy `SourceSelection.SettlerDied` ya suelta por `INeedReservations.Release` (`SourceSelection.cs:139`) y ADR-0029 D4 prevé además que recursos se suscriba a las muertes: con el puente real habría doble liberación o dependencia del orden. Además, `NeedsLifecycleEvents` solo ignora el orden de `others` mientras una única pieza emita comandos; si emiten dos, el orden entra en las secuencias de la cola y en el hash (010a lo fija mientras tanto).
 
 ## Criterios de aceptación
 - [ ] Se escriben al desbloquear, desde el ADR. Mínimos previstos: reserva y consumo de una fuente real con conservación (auditoría de 016 sin violaciones); muerte con reserva viva la suelta; guardar y cargar con reservas a medias da el mismo hash.
