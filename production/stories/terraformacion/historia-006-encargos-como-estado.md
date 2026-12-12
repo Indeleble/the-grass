@@ -1,13 +1,13 @@
 # Historia 006: Encargos y tramos como estado
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/terraformacion-006-encargos-como-estado
+> **Rama**: sesion/r74-terraformacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
@@ -43,7 +43,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WorkOrderTests"`, con solo las firmas:
+```
+System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error:    29, Superado:     0, Omitido:     0, Total:    29
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
