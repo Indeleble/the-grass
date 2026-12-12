@@ -38,3 +38,15 @@ La huella de la rambla (distancia máxima del centro de una celda al eje) pasa d
 ## Dependencias
 - Depende de: historia 023
 - Desbloquea: historias 015 y 019
+
+## Verde
+`dotnet test TheGrass.sln -c Release`: 1119 + 6761 superados, 2 omitidos; build y formato sin warnings.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario (sin vista todavía).
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: DryStreams, BankProbe, StaticWaterMapTests, ValleyGuarantees.River

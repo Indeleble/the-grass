@@ -48,3 +48,21 @@ Tras el fundido de la llanura junto a la curva del inicio, los escarpes van obli
 ## Dependencias
 - Depende de: historias 024 y 027
 - Desbloquea: historias 010 y 019
+
+## Verde
+`dotnet test TheGrass.sln -c Release`: 1119 + 6761 superados, 2 omitidos; build y formato sin warnings.
+
+## Barrido de 100 semillas
+Release, 47 min. Pasan los datos base y la pendiente 0,0002 (todas las garantías), drenaje, afloramientos, orillas y hash. Con pendiente 0,005 queda una celda: `valle-65: CA-05d (1): soft scarp 0,21 at (2157, 2475)` (mínimo 0,2126). El canal profundo (CA-27) sigue fallando, como se esperaba (026).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario (sin vista todavía).
+- [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: CHANGES REQUIRED · Archivos: DryStreams, ValleyProfile, GeneratedMap, ValleyHashTests
+1. `valle-65` con `pendiente_cauce_min` 0,005 incumple CA-05d en una celda — Consecuencia: CA-04b no se cumple en las 100 semillas — Propuesta: pendiente; el arreglo cambia la salida y pide repetir el barrido.
+2. Las cuatro constantes técnicas de la rambla (0,1, 0,66, 0,3, 0,25) están ajustadas midiendo sobre los datos base y los dos extremos de pendiente — Consecuencia: con otros datos o mods CA-05d o CA-12c pueden fallar — Propuesta: deuda (disparador: cambio de ancho o profundidad de rambla, o de pendiente de escarpe).
+3. `DryStreams` pasa de 300 líneas y `Carve` de 30 — Consecuencia: cuesta más cambiar la sección de la rambla — Propuesta: refactor aparte (sacar `Section` a su archivo) junto con la 026.

@@ -65,3 +65,6 @@ Tests de la historia en verde; ver el barrido en la historia 019.
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, GeneratedMap, LandformTests, ValleyHashTests
 1. La pared supone terreno llano a lo ancho de la rambla — Consecuencia: CA-05d falla donde el escarpe es oblicuo — Propuesta: historia nueva (pared medida contra el terreno de cada lado).
 2. El fondo plano de la rambla se estrecha a unos 0,4 m — Consecuencia: la rambla se ve distinta — Propuesta: revisión visual del usuario cuando haya vista.
+
+## Cerrado por la historia 028 (2026-12-12)
+CA-05d pasa en las 100 semillas con los datos base y con pendiente 0,0002; con 0,005 queda `valle-65`.

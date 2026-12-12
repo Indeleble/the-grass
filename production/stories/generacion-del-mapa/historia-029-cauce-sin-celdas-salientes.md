@@ -40,3 +40,15 @@ En `valle-94`, s = 3268 m: la celda (1441, 1667) queda 13 mm fuera del radio del
 ## Dependencias
 - Depende de: historia 023
 - Desbloquea: historias 015 y 019
+
+## Verde
+`dotnet test TheGrass.sln -c Release`: 1119 + 6761 superados, 2 omitidos; build y formato sin warnings. El barrido de 100 semillas no da ningún fallo de CA-12a a CA-12d con datos base ni con las pendientes extremas.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario (sin vista todavía).
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: ChunkRelief, DryStreams, StaticWaterMapTests
