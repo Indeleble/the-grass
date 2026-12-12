@@ -1,11 +1,11 @@
 # Historia 002: Códecs de los comandos de recursos, reservas y transferencias
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-002
+> **Rama**: sesion/r13-codecs
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -48,7 +48,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~ResourceCommandCodecsTests"` — 58 de 58 con error, todos por las firmas vacías:
+```
+Con error ...ResourceCommandCodecsTests.Write_Enter_GivesTheGoldenBytes
+Con error ...ResourceCommandCodecsTests.WriteThenRead_WithTheContentLoadedInAnotherOrder_GivesTheSameCommand
+Con error ...ResourceCommandCodecsTests.QueueState_WithAPendingCommandOfEachType_HashesAndLoadsWithTheSameHash
+  System.NotImplementedException : The method or operation is not implemented.   (×58)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
