@@ -31,6 +31,7 @@
 - [ ] Se anotan los ms por paso medidos.
 
 ## Notas de implementación
+- El resto por cara es estado que se exporta y se carga (decisión D9 del 2026-12-12; agua-nucleo §2): unos 32 MB de GPU a 4 km. La GPU lo lleva en `float` y la gemela en coma fija de 2⁻³⁰: hay que fijar la conversión para que cargar continúe igual.
 - Probablemente se divida (proyecto y búferes; núcleo; lecturas asíncronas): si pasa de 6 archivos, se para y se consulta.
 - La retrollamada de lectura y el hilo de render se verifican primero (agua-nucleo, pregunta 10).
 

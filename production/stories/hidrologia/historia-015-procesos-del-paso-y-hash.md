@@ -31,6 +31,7 @@
 - [ ] La lista dorada de procesos se actualiza.
 
 ## Notas de implementación
+- El resto por cara (`WaterState.RemainderAt`) es estado y entra en el hash junto con los caudales (decisión D9 del 2026-12-12; agua-nucleo §2).
 - La raíz de composición del mundo real puede no existir: la historia registra los procesos en un mundo de prueba, como las épicas de la Base.
 
 ## Fuera de alcance

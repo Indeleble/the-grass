@@ -14,10 +14,13 @@ public class CpuWaterSolverFlowTests
     // behind in a cell.
     private const int FilmPerCell = 16;
 
-    // A level surface, within 4 mm of depth. The unit of 0.1 L alone would allow far less: the fraction of a unit
-    // that each face carries over keeps a ripple of up to about 3 mm that θ does not damp (measured: 0.25 mm
-    // without the carry). The carry is part of the method of the prototype, so it stays.
-    private const int LevelTolerance = 160;
+    // CA-01b: every cell within 3 mm of the mean level. The fraction of a unit that each face carries over keeps a
+    // slow wave that θ does not damp; over 100 000 steps it reached 107 units (2.7 mm) on this sheet.
+    private const int LevelTolerance = 120;
+
+    // Two hours of game time to settle, then long enough to have seen the highest crest of that wave.
+    private const int SettlingSteps = 120;
+    private const int LevelHorizonSteps = 2_000;
 
     // One face, one substep of 1 s: q = g × h × Δt × (−S) = 9.81 × 1 m × 1 s × 0.05 = 0.4905 m²/s,
     // over a face of 2 m: 0.981 m³ = 9810 units.
@@ -61,10 +64,16 @@ public class CpuWaterSolverFlowTests
     {
         using var valley = new WaterTestValley(8, 8, (_, _) => 0, (x, z) => 0.2 + (((x * 5) + (z * 3)) % 7 * 0.05));
 
-        valley.Run(120);
+        valley.Run(SettlingSteps);
 
-        var water = valley.Water();
-        Assert.InRange(water.Max() - water.Min(), 0, LevelTolerance);
+        for (var step = SettlingSteps; step <= LevelHorizonSteps; step++)
+        {
+            var water = valley.Water();
+            var mean = water.Average();
+            Assert.InRange(water.Max(units => Math.Abs(units - mean)), 0, LevelTolerance);
+            valley.Run(1);
+        }
+
         Assert.Equal(valley.InitialTotal, valley.Total);
     }
 
@@ -83,18 +92,44 @@ public class CpuWaterSolverFlowTests
         Assert.True(water.Take(4).Sum(units => (long)units) > 0);
     }
 
-    // CA-08b
+    // CA-08b: equal lips on symmetric ground spill as exact mirror images.
     [Fact]
-    public void BasinWithTwoEqualLips_SpillsTheSameWayEveryTime()
+    public void BasinWithTwoEqualLips_SpillsAsAnExactMirror()
     {
-        using var first = Basin(leftLip: 0.5, rightLip: 0.5);
-        using var second = Basin(leftLip: 0.5, rightLip: 0.5);
+        using var valley = Basin(leftLip: 0.5, rightLip: 0.5);
 
-        first.Run(30);
-        second.Run(30);
+        for (var step = 0; step < 30; step++)
+        {
+            valley.Run(1);
+            var water = valley.Water();
+            Assert.Equal(water.Reverse(), water);
+        }
 
-        Assert.Equal(first.Water(), second.Water());
-        Assert.Equal(first.InitialTotal, first.Total);
+        Assert.True(valley.Water().Take(4).Sum() > 0);
+        Assert.Equal(valley.InitialTotal, valley.Total);
+    }
+
+    // No direction is favoured: swapping x and z swaps the result, cell by cell.
+    [Fact]
+    public void TransposedMap_GivesTheTransposedWater()
+    {
+        static double BedAt(int x, int z) => (x + (2 * z)) % 5 * 0.1;
+        static double DepthAt(int x, int z) => x == 2 && z == 1 ? 1.5 : 0;
+        using var valley = new WaterTestValley(8, 6, BedAt, DepthAt);
+        using var transposed = new WaterTestValley(6, 8, (x, z) => BedAt(z, x), (x, z) => DepthAt(z, x));
+
+        for (var step = 0; step < 30; step++)
+        {
+            valley.Run(1);
+            transposed.Run(1);
+            for (var z = 0; z < 6; z++)
+            {
+                for (var x = 0; x < 8; x++)
+                {
+                    Assert.Equal(valley.WaterAt(x, z), transposed.WaterAt(z, x));
+                }
+            }
+        }
     }
 
     // CA-16a: a slope down to each border in turn.
@@ -272,6 +307,7 @@ public class CpuWaterSolverFlowTests
         for (var i = 0; i < expected.Shape.FaceCount; i++)
         {
             Assert.Equal(expected.FlowAt(new FaceIndex(i)), actual.FlowAt(new FaceIndex(i)));
+            Assert.Equal(expected.RemainderAt(new FaceIndex(i)), actual.RemainderAt(new FaceIndex(i)));
         }
     }
 

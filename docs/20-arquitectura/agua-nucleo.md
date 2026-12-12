@@ -48,6 +48,7 @@ Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus v
 | Campo | Tipo | Unidad | Notas |
 |---|---|---|---|
 | `flow` | `float32`, solo como almacén (decisión del usuario, 2026-12-02; TR-agua-023) | m²/s (caudal por metro de cara) | Estado del método. Dos copias. No es una cantidad conservada: lo conservado es `water`. Ver «Exención de `float`» abajo. La fórmula del caudal sigue **(a contrastar)** con el prototipo |
+| `remainder` | entero de 32 bits, coma fija de 2⁻³⁰ unidades (gemela); `float` en el núcleo de GPU medido | fracción de una unidad de 0,1 L | El agua que la cara debe y aún no ha movido; pasa de un subpaso al siguiente y de un paso al siguiente, y se pone a 0 cuando actúa el tope del donante o la cara está seca. **Es estado: se guarda y entra en el hash** (D9 del 2026-12-12; ADR-0001 D16). La conversión entre los dos formatos está por fijar (historias de hidrología 016 y 029) |
 
 Los canales no son campos densos de cada cara: son una **tabla dispersa de clave natural por índice de cara** (`2i + d`), estado de la rejilla (ADR-0008 D4; ADR-0020 D1). **Hay canal mientras existe la fila**, también con la compuerta cerrada.
 
@@ -107,7 +108,7 @@ La lluvia llega ya en enteros. La simulación guarda el resto fraccionario por r
 `retardo_lectura_pasos` (R = 8; parámetro técnico, el guardado lo conserva), `alpha_cfl` (0,85), `factor_cfl_2d` (0,8), `theta_difusion` (0,9), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
 
 ### Memoria (4 km, **E**, cuenta propia)
-`water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB ≈ 112 MB de GPU, más los canales: **0,7 / 1,3 / 6,7 MB** con 0 / 200 / 2.000 acequias a 4 km y 27 MB a 8 km con 8.000 (medido en S-7b, **M**; sustituye los 32 MB densos). A 8 km, ~0,5 GB. La humedad añade +100–130 MB de GPU empaquetada (**E**; 320 MB sin empaquetar en el prototipo, **M**) y +8 MB en la CPU (foto de H).
+`water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB ≈ 112 MB de GPU, más el resto por cara (unos 32 MB a 4 km y 128 MB a 8 km con una copia; **E**, D9 del 2026-12-12), más los canales: **0,7 / 1,3 / 6,7 MB** con 0 / 200 / 2.000 acequias a 4 km y 27 MB a 8 km con 8.000 (medido en S-7b, **M**; sustituye los 32 MB densos). A 8 km, ~0,5 GB. La humedad añade +100–130 MB de GPU empaquetada (**E**; 320 MB sin empaquetar en el prototipo, **M**) y +8 MB en la CPU (foto de H).
 
 ## 3. Orden de los núcleos en un paso
 Un paso del mundo k tiene N subpasos (§4). Todos los despachos son directos.

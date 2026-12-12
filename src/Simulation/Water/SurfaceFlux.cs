@@ -86,14 +86,17 @@ internal sealed class SurfaceFlux
     private FaceMove Transport(double flow, int cap, int remainder)
     {
         var due = (remainder / RemainderScale) + (flow * CellSideMetres * _substepSeconds * UnitsPerCubicMetre);
-        var units = (int)Math.Truncate(due);
+        var units = ToInt32(due);
         if (Math.Abs(units) > cap)
         {
             return new FaceMove(flow, Math.Sign(units) * cap, 0);
         }
 
-        return new FaceMove(flow, units, (int)((due - units) * RemainderScale));
+        return new FaceMove(flow, units, ToInt32((due - units) * RemainderScale));
     }
+
+    // Truncates toward zero; anything that does not fit throws (ADR-0004 D10).
+    private static int ToInt32(double value) => checked((int)DetMath.ToInt64Checked(value));
 
     private static double CubeRoot(double value)
     {
