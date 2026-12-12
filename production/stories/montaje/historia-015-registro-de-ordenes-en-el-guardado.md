@@ -30,6 +30,7 @@
 
 ## Notas de implementación
 - `OrderLog` necesita poder restaurarse (p. ej. `Restore(IEnumerable<LoggedOrder>)`), sin exponer mutación pública fuera de la carga.
+- Revisión de montaje, M-2: el registro usa los códecs de los comandos, que escriben los IDs de texto en línea y sin lista delante (ADR-0012 D1) ni alias (D11); aquí no se cambia el formato (TD-430).
 - `[PREGUNTA: aplicada la recomendada: el registro sigue creciendo sin límite en memoria (P7 decide guardarlo entero); si se mide un coste excesivo, deuda con disparador en el soak de 017]`.
 
 ## Fuera de alcance

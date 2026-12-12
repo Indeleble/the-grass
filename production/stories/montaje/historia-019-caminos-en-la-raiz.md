@@ -28,6 +28,8 @@
 - [ ] CA-MON019-5: un `roads.build` en un mundo montado por la raíz crea el tramo y su encargo de terraformación, sin dobles de terraformación.
 - [ ] CA-MON019-6: lo que aún no tiene sistema (plantas retiradas, posiciones de colonos) tiene neutro `Absent…` anotado en `AbsentSystems`.
 
+- [ ] CA-MON019-7 (hidrología CA-19g): GIVEN una pasarela sobre un cauce y una crecida que pasa de su tablero y baja THEN el hash del agua es igual que sin la pasarela, hidrología no publica ningún estado del tablero y la cota publicada bajo él es la del agua; el Cortado lo pone caminos.
+
 ## Notas de implementación
 - Los parámetros de caminos salen de `BaseGameContent.Load` (004); las tablas `road_*` ya están en la lista de SimCli.
 - `IPassability` queda disponible en la raíz para las rutas cuando entren con su épica.

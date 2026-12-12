@@ -78,6 +78,12 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los seis 
 1. La lectura estricta de la variante (y la de `ResourceState`) rechaza un guardado si el contenido cambia los atributos discretos de un recurso — Consecuencia: añadir un atributo por mod o en una versión del juego rompe partidas guardadas sin mensaje de migración — Propuesta: deuda (disparador: la primera historia de migración de guardados o de mods que cambien recursos; ADR-0012).
 2. Para la principal: TD-408 está resuelta (los comandos ya no llevan texto ni clases) y TD-378 queda resuelta con esta historia; proponer cerrarlas en el registro.
 
+### Revisión independiente (2026-12-12)
+Veredicto: **CHANGES SUGGESTED** (`production/informes/revisiones/codigo-montaje-2026-12-12.md`).
+- I-1: un comando que pasa la comprobación de forma puede hacer fallar el hash y el guardado. Lo corrige la [historia 021](historia-021-forma-de-los-comandos-contra-el-contenido.md).
+- M-2: el formato de los IDs frente a ADR-0012 D1 y D11 queda en deuda (TD-430).
+- m-1: los códecs ignoran `version` (TD-431).
+
 ## Dependencias
 - Depende de: ninguna.
 - Desbloquea: 010a, 015.
