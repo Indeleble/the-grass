@@ -33,6 +33,9 @@ public sealed record SessionRequest(
 {
     /// <summary>The step counter the mods start at: 0 when creating, that of the save when loading.</summary>
     public long CompletedSteps { get; init; }
+
+    /// <summary>The world is mounted to restore a save into it, so no game is started on it.</summary>
+    public bool LoadsASave { get; init; }
 }
 
 /// <summary>A call of a mod that failed, and the day of the game it did.</summary>
@@ -73,6 +76,7 @@ public sealed class GameSession
         SessionStates.Handle(Commands, game, states, commands.Resources);
         Settlers = states.Settlers;
         Needs = states.Needs;
+        Health = states.Inputs.Health;
 
         // 6: mods, started before the world because their sections only exist then.
         // [PREGUNTA: the reasons of the mods have no text ids: the codes of each system repeat those of the others]
@@ -145,6 +149,8 @@ public sealed class GameSession
     internal NeedsSavableState Needs { get; }
 
     internal SettlerTable Settlers { get; }
+
+    internal IHealthInputs Health { get; }
 
     internal KeyedRandom Random { get; }
 
