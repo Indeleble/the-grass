@@ -51,8 +51,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md
-- Desbloquea: historia 019 de esta épica
+- Depende de: production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md y production/stories/render-del-terreno-y-camara/historia-012-limites-de-suelo-y-agua.md (las dos modifican `CameraRig.cs`: en serie)
+- Desbloquea: historias 011 y 019 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

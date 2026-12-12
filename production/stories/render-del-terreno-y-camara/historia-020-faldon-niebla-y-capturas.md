@@ -25,8 +25,8 @@
 - Límite: terreno ≤ 2 ms de GPU a `distancia_max_m`.
 
 ## Criterios de aceptación
-- [ ] Fuera del mapa se ve el faldón y el borde jugable se distingue (captura).
-- [ ] La niebla no resta legibilidad alrededor del pivote.
+- [ ] CA-46b: a `distancia_max_m` se ve el valle entero, fuera del mapa se ve el faldón y el borde jugable se distingue (captura).
+- [ ] Niebla y pivote: dos capturas de la misma vista, con y sin niebla, a `distancia_inicial_m` y a `distancia_max_m`; en la primera no se aprecia diferencia alrededor del pivote y en la segunda el terreno alrededor del pivote conserva sus colores por sustrato distinguibles (revisión del usuario). `[PREGUNTA: aplicada la recomendada: comparación visual, sin umbral numérico de contraste, que la especificación no fija]`
 - [ ] CA-46c: barrido de zoom de 5 m a `distancia_max_m` sin saltos ni costuras (grabación revisada por el usuario).
 
 ## Notas de implementación

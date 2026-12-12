@@ -12,9 +12,9 @@
 ## Contexto
 **Condición previa**: permiso del usuario para la carpeta `src/Game/Valley/` (escena principal).
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), reglas 1–7 y requisitos visuales
-**Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: borrador): CA-46b y el recorrido a mano de los controles
+**Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: borrador): el recorrido a mano de los controles (CA-46b es de la historia 020)
 **Requisitos**: TR-render-001, TR-render-002
-**ADR**: ADR-0011 (estado: aprobado); ADR-0017 (estado: aprobado), D6; ADR-0019 (estado: aprobado), lo mínimo de luz
+**ADR**: ADR-0011 (estado: aprobado); ADR-0017 (estado: aprobado), D6; ADR-0019 (estado: aprobado), lo mínimo de luz; ADR-0029 (estado: aprobado), D1
 **Resumen del ADR**: `Game` compone: datos → `Presentation`, publicaciones → réplica → terreno, cámara efectiva → `Camera3D`.
 **Versión del ADR**: ADR-0017 2026-12-07
 **Ensamblado**: Game
@@ -26,12 +26,13 @@
 
 ## Criterios de aceptación
 - [ ] Al arrancar se ve el valle generado (o, si la composición de la partida aún no existe, un relieve de prueba) desde el punto de inicio.
-- [ ] Teclado, arrastres, órbita y zoom mueven la cámara como en sus historias.
-- [ ] CA-46b: a `distancia_max_m` se ve el valle entero (captura).
-- [ ] Mientras se orbita se ve la marca del pivote.
+- [ ] Con entrada simulada (godot-mcp-runtime): W, arrastre derecho, Q, R, arrastre central y rueda cambian cada uno el valor de cámara que le toca (lectura antes y después, anotada en el informe).
+- [ ] Mientras se orbita se ve la marca del pivote (captura).
 
 ## Notas de implementación
 - La luz es provisional; la épica de luz y ciclo es aparte.
+- Cableado de presentación que hace esta historia: `GodotInputAdapter` → `ActionResolver` y `GestureRecognizer` → `CameraRig`; cámara efectiva y recorte de `Presentation` → `Camera3D`; publicaciones → `ViewMirror` → `TerrainUploader` → `Terrain3DView`.
+- Raíz de composición (ADR-0029): `Game` no carga `data/` con lista propia ni construye el mundo. Los datos de presentación (controles, distribuciones, cámara, terreno dibujado) salen de `BaseGameContent` (montaje 004 y 006a/015a); la partida, de `SessionHost` (montaje 013), que monta `GameSession` con su `TerrainPublisher` (montaje 010a).
 - `[PREGUNTA: aplicada la recomendada: se permite el relieve de prueba mientras no haya composición de partida]`
 
 ## Fuera de alcance
@@ -52,7 +53,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historias 006, 011, 013, 014, 015, 016, 017 y 018 de `production/stories/render-del-terreno-y-camara/`; para el valle real, la generación del mapa y la composición de la partida (sin ellas, relieve de prueba)
+- Depende de: historias 006a, 006b, 011, 013, 014, 015a, 015b, 016, 017 y 018 de `production/stories/render-del-terreno-y-camara/` y production/stories/montaje/historia-004-lista-unica-del-juego-base.md
+- Para el valle real (sin ellas, relieve de prueba): production/stories/montaje/historia-013-game-monta-con-hilo.md y la generación del mapa. La 013 y esta tocan `src/Game/project.godot`: en serie.
 - Desbloquea: historia 020 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

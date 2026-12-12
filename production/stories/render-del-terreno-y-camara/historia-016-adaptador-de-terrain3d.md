@@ -28,13 +28,15 @@
 - [ ] `ITerrainView` con `Build`, `UploadChunk` y `CommitUploads`, y `Terrain3DView` que la implementa.
 - [ ] GIVEN un relieve de prueba THEN se ve, y la altura mostrada en el centro de una celda coincide con la de la réplica (captura).
 - [ ] GIVEN una edición de un trozo THEN se ve en el fotograma en que se sube (captura antes y después).
-- [ ] Ningún archivo de `Game` fuera del adaptador nombra tipos de Terrain3D (comprobación automática).
+- [ ] Ningún archivo `.cs` de `src/Game` fuera de `Terrain3DView.cs` (y de `addons/`) contiene la cadena `Terrain3D` como nombre de tipo (test que busca en el texto de los archivos).
 
 ## Notas de implementación
 - Un punto de altura por celda en su centro; el terreno se desplaza media celda (D2).
 - `region_size` se fija después de añadir el nodo al árbol.
 - `SetRoadFieldTile` (D7) llega con la épica de dibujo de caminos.
 - El complemento se versiona solo con los binarios de las plataformas que se publican.
+- `Presentation.Tests` no puede referenciar `Game` (arrastraría Godot): la comprobación de tipos es una búsqueda de texto sobre los archivos fuente, como `NoLiteralsInScenesTests`. El nombre `Terrain3DView` queda permitido fuera del adaptador, porque quien lo instancia tiene que nombrarlo.
+- La altura del criterio de captura se compara contra la réplica leída con `TerrainHeightSampler` (historia 002), alimentada por la publicación del terreno (historia 001).
 
 ## Fuera de alcance
 - Tope y orden de subidas (historia 017); caminos, acequias, agua.
@@ -45,7 +47,7 @@
 - src/Game/Terrain/Terrain3DView.cs
 - src/Game/Terrain/TerrainBuildSource.cs
 - src/Game/project.godot
-- tests/Presentation.Tests/Architecture/ (búsqueda de tipos de Terrain3D)
+- tests/Presentation.Tests/Architecture/Terrain3DIsolationTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -56,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-015-datos-de-camara-y-terreno.md
+- Depende de: production/stories/render-del-terreno-y-camara/historia-001-publicador-del-terreno.md, production/stories/render-del-terreno-y-camara/historia-002-muestreo-de-altura.md y production/stories/render-del-terreno-y-camara/historia-015b-datos-del-terreno-dibujado.md
 - Desbloquea: historias 017 y 019 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

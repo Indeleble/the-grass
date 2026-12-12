@@ -32,6 +32,7 @@
 
 ## Notas de implementación
 - La conversión de 0,1 mm a metros se hace al subir y solo ahí.
+- `TerrainUploader` es quien suscribe `ViewMirror.ChunkApplied` y llama a `UploadScheduler.MarkDirty` (decisión 3 de publicacion-a-la-vista 016). Los dos topes llegan como datos ya cargados (015b): no lee `data/` (ADR-0029 D1).
 
 ## Fuera de alcance
 - Teselas de camino (comparten tope, ADR-0017 D7).
