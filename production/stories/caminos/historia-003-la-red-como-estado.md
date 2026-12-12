@@ -1,12 +1,12 @@
 # Historia 003: La red como estado
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/caminos-003-la-red
-> **Versión del manifiesto**: 2026-12-08b
+> **Rama**: sesion/r75-caminos
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -25,12 +25,12 @@
 - Límite: consultas por trozo, sin recorrer la red entera.
 
 ## Criterios de aceptación
-- [ ] Nodos (posición y altura) y tramos (tipo, ancho, modos, trazo canónico, estado) son filas con ID estable; los camino agrupa sus tramos.
-- [ ] Estados del tramo según la tabla «Estados y transiciones» de la especificación: Confirmado sin empezar, En obra, Bloqueado, Construido, Cortado, En reemplazo, Desmantelando y los finales Cancelado, Partido, Desmantelado y Sustituido. Cada fila de la tabla tiene un test; una transición que no está en la tabla lanza `InvalidOperationException`.
-- [ ] Bloqueado guarda el estado del que venía (Confirmado sin empezar o En obra) y «Bloqueado → el estado del que venía» vuelve exactamente a ese; Bloqueado → Cancelado distingue sin empezar (no deja nada) y empezado (encargo a Cerrando, lo hace la 011).
-- [ ] En reemplazo → Construido o Cortado vuelve al estado que tenía al entrar (una pasarela cortada mientras estaba En reemplazo vuelve a Cortado); desde un estado final no sale ninguna transición.
-- [ ] El índice por trozo se actualiza al añadir, quitar y dividir; «reconstruido = incremental».
-- [ ] Determinismo: mismas operaciones, misma exportación canónica.
+- [x] Nodos (posición y altura) y tramos (tipo, ancho, modos, trazo canónico, estado) son filas con ID estable; los camino agrupa sus tramos. (`Rows_KeepWhatWasGivenAndStableIds`, `Road_GroupsItsSectionsInIdOrder`)
+- [x] Estados del tramo según la tabla «Estados y transiciones» de la especificación: Confirmado sin empezar, En obra, Bloqueado, Construido, Cortado, En reemplazo, Desmantelando y los finales Cancelado, Partido, Desmantelado y Sustituido. Cada fila de la tabla tiene un test; una transición que no está en la tabla lanza `InvalidOperationException`. (`Apply_RowOfTheTable_MovesToTheTarget`, `Apply_PairOutsideTheTable_Throws`)
+- [x] Bloqueado guarda el estado del que venía (Confirmado sin empezar o En obra) y «Bloqueado → el estado del que venía» vuelve exactamente a ese; Bloqueado → Cancelado distingue sin empezar (no deja nada) y empezado (encargo a Cerrando, lo hace la 011). (`Blocked_RemembersTheStateItCameFrom`, `CancellingABlockedSection_TellsWhetherItHadStarted`)
+- [x] En reemplazo → Construido o Cortado vuelve al estado que tenía al entrar (una pasarela cortada mientras estaba En reemplazo vuelve a Cortado); desde un estado final no sale ninguna transición. (`CancellingAReplacement_…`, `EnteringAReplacement_…`, `Apply_FromAFinalState_Throws`)
+- [x] El índice por trozo se actualiza al añadir, quitar y dividir; «reconstruido = incremental». (`ChunkIndex_…`)
+- [x] Determinismo: mismas operaciones, misma exportación canónica. (`Export_…`)
 
 ## Notas de implementación
 - Usa las tablas de `Simulation.Entities` y `NetworkChunkIndex`.
@@ -53,8 +53,26 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadNetworkTests"` con solo las firmas:
+```
+System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error: 62, Superado: 0, Omitido: 0, Total: 62 - TheGrass.Simulation.Tests.dll
+```
+**Verde final** (lo rellena /dev-story): `dotnet build` sin warnings, `dotnet format --verify-no-changes` correcto y `dotnet test TheGrass.sln`: Simulation 7574/7574, Presentation 1119/1119 (64 de `RoadNetworkTests`).
+
+**Desviaciones**: sin `/soak-test` (no hay sistema montado que ejecute la red; indicado por la sesión principal). La versión del manifiesto se actualiza de 2026-12-08b a 2026-12-12b (sus cambios no tocan caminos). La carpeta `Roads/` se crea con el encargo de la sesión principal.
+
+**Decisiones propias**:
+- La máquina de estados no mira el tipo de camino: «Desmantelado» frente a «Desmantelando» y «Cortado» solo en pasarela los decide quien la llama (011, 018).
+- Se recuerdan dos marcas: `HasStarted` (de dónde venía un Bloqueado y si un Cancelado dejó algo) e `IsCut` (el agua, solo En reemplazo y Desmantelando; la cambia `SetWaterCut`).
+- Un tramo en estado final sale del índice por trozo y conserva su fila hasta `RemoveSection`.
+- `Split` pone el original en Partido y añade los restos con la condición que tenía; con cero restos sirve para la pasarela.
+- El tipo se guarda como id de contenido y se exporta como texto; `WriteState` recibe la tabla (el `IHashableState` es de la 021).
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/Roads/*`, `tests/Simulation.Tests/Roads/RoadNetworkTests.cs`
+1. Nodos y caminos no se quitan — Consecuencia: al borrar o partir tramos quedan nodos huérfanos en el estado y en el hash — Propuesta: deuda (disparador: historia 011).
+2. `AddSection` no comprueba que el tipo exista en el contenido ni que los modos sean valores definidos — Consecuencia: un borrador erróneo solo fallaría al exportar — Propuesta: deuda (disparador: historia 010, que valida el comando).
 
 ## Dependencias
 - Depende de: production/stories/entidades/historia-001-tabla-e-identidad.md; production/stories/geometria-compartida/historia-003-trazos-rectas-y-arcos.md; production/stories/geometria-compartida/historia-017-indice-por-trozo-de-la-red.md

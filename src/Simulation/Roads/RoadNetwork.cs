@@ -1,0 +1,277 @@
+using System;
+using System.Collections.Generic;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Hashing;
+
+namespace TheGrass.Simulation.Roads;
+
+/// <summary>
+/// The confirmed network as state: roads, nodes and sections in entity tables (ADR-0006), with the chunk
+/// index of the sections that are not in a final state (ADR-0016 D10). It does not validate drawings.
+/// </summary>
+public sealed class RoadNetwork
+{
+    private const string Owner = "roads";
+
+    private readonly EntityTable<RoadId> _roads = new();
+    private readonly EntityTable<RoadNodeId> _nodes = new();
+    private readonly Column<NodeData> _nodeData;
+    private readonly EntityTable<RoadSectionId> _sections = new();
+    private readonly OwnerIndex<RoadSectionId, RoadId> _sectionRoads;
+    private readonly Column<RoadSectionDraft> _sectionData;
+    private readonly Column<RoadSectionCondition> _conditions;
+    private readonly NetworkChunkIndex _chunks;
+    private readonly long _mapWidthMm;
+    private readonly long _mapDepthMm;
+
+    public RoadNetwork(int chunksX, int chunksZ, int chunkSideMm)
+    {
+        _chunks = new(chunksX, chunksZ, chunkSideMm);
+        _mapWidthMm = (long)chunksX * chunkSideMm;
+        _mapDepthMm = (long)chunksZ * chunkSideMm;
+        _nodeData = _nodes.AddColumn<NodeData>(Owner);
+        _sectionRoads = _sections.AddOwnerIndex<RoadId>(Owner);
+        _sectionData = _sections.AddColumn<RoadSectionDraft>(Owner);
+        _conditions = _sections.AddColumn<RoadSectionCondition>(Owner);
+    }
+
+    /// <summary>Every section, final ones included, in ascending id order.</summary>
+    public IReadOnlyList<RoadSectionId> SectionIds => _sections.Ids.ToArray();
+
+    public RoadId AddRoad() => _roads.Add();
+
+    public RoadNodeId AddNode(Mm2 position, int heightTenthMm)
+    {
+        ThrowIfOutsideTheMap(position);
+        var id = _nodes.Add();
+        _nodeData[_nodes.Count - 1] = new(position, heightTenthMm);
+
+        return id;
+    }
+
+    /// <exception cref="ArgumentException">The stroke does not join its nodes or leaves the map.</exception>
+    public RoadSectionId AddSection(in RoadSectionDraft draft) =>
+        Insert(draft, AxisOf(draft), new(RoadSectionState.ConfirmedNotStarted, false, false));
+
+    public RoadNode Node(RoadNodeId id)
+    {
+        var data = _nodeData[RowOf(_nodes, id)];
+
+        return new(id, data.Position, data.HeightTenthMm);
+    }
+
+    public RoadSection Section(RoadSectionId id)
+    {
+        var row = RowOf(_sections, id);
+        var data = _sectionData[row];
+
+        return new(
+            id, data.Road, data.Start, data.End, data.TypeId, data.WidthMm, data.PlanMode, data.ProfileMode,
+            data.Stroke, _conditions[row]);
+    }
+
+    /// <summary>The sections a road groups, in ascending id order.</summary>
+    public ReadOnlySpan<RoadSectionId> SectionsOf(RoadId road) => _sectionRoads.OwnedBy(road);
+
+    public IReadOnlyList<RoadSectionId> SectionsInChunk(int chunk)
+    {
+        var segments = _chunks.SegmentsIn(chunk);
+        var sections = new RoadSectionId[segments.Count];
+        for (var i = 0; i < sections.Length; i++)
+        {
+            sections[i] = new(segments[i]);
+        }
+
+        return sections;
+    }
+
+    /// <exception cref="InvalidOperationException">No such section, or no such transition.</exception>
+    public void Transition(RoadSectionId id, RoadSectionState target)
+    {
+        var row = RowOf(_sections, id);
+        var next = RoadSectionTransitions.Apply(_conditions[row], target);
+
+        if (RoadSectionTransitions.IsFinal(next.State))
+        {
+            _chunks.Remove(id.Value);
+        }
+
+        _conditions[row] = next;
+    }
+
+    /// <summary>
+    /// The water cuts or reopens a section that stays in its state. A built one is cut by a transition.
+    /// </summary>
+    public void SetWaterCut(RoadSectionId id, bool isCut)
+    {
+        var row = RowOf(_sections, id);
+        var condition = _conditions[row];
+        if (condition.State is not (RoadSectionState.BeingReplaced or RoadSectionState.Dismantling))
+        {
+            throw new InvalidOperationException($"A section in {condition.State} is not cut without leaving it.");
+        }
+
+        _conditions[row] = condition with { IsCut = isCut };
+    }
+
+    /// <summary>
+    /// Ends a section as split and adds what is left of it, in the condition it had. All or nothing.
+    /// </summary>
+    public IReadOnlyList<RoadSectionId> Split(RoadSectionId id, ReadOnlySpan<RoadSectionDraft> parts)
+    {
+        var condition = _conditions[RowOf(_sections, id)];
+
+        // Called for its check alone, before anything is validated or written.
+        _ = RoadSectionTransitions.Apply(condition, RoadSectionState.Split);
+        var axes = new Mm2[parts.Length][];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            axes[i] = AxisOf(parts[i]);
+        }
+
+        Transition(id, RoadSectionState.Split);
+        var added = new RoadSectionId[parts.Length];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            added[i] = Insert(parts[i], axes[i], condition);
+        }
+
+        return added;
+    }
+
+    public void RemoveSection(RoadSectionId id)
+    {
+        var row = RowOf(_sections, id);
+        if (!RoadSectionTransitions.IsFinal(_conditions[row].State))
+        {
+            _chunks.Remove(id.Value);
+        }
+
+        _sections.MarkRemoved(row);
+        _sections.Compact();
+    }
+
+    /// <summary>The canonical export: tables in a fixed order, rows by id, no derived index.</summary>
+    public void WriteState<TContent>(ICanonicalWriter writer, IContentTable<TContent> types)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        TableExport.WriteOwnedRows(writer, _roads);
+        TableExport.WriteOwnedRows(writer, _nodes);
+        foreach (var node in _nodeData.Rows)
+        {
+            writer.Write(node.Position.X);
+            writer.Write(node.Position.Z);
+            writer.Write(node.HeightTenthMm);
+        }
+
+        TableExport.WriteOwnedRows(writer, _sections);
+        var typeIds = new int[_sections.Count];
+        for (var row = 0; row < typeIds.Length; row++)
+        {
+            typeIds[row] = _sectionData[row].TypeId;
+        }
+
+        ContentRefColumn.Write(writer, typeIds, types);
+        for (var row = 0; row < _sections.Count; row++)
+        {
+            Write(writer, _sectionData[row], _conditions[row]);
+        }
+    }
+
+    private static void Write(ICanonicalWriter writer, in RoadSectionDraft data, RoadSectionCondition condition)
+    {
+        writer.Write(data.Road.Value);
+        writer.Write(data.Start.Value);
+        writer.Write(data.End.Value);
+        writer.Write(data.WidthMm);
+        writer.Write((byte)data.PlanMode);
+        writer.Write((byte)data.ProfileMode);
+        writer.Write((byte)condition.State);
+        writer.Write(condition.HasStarted);
+        writer.Write(condition.IsCut);
+        Write(writer, data.Stroke);
+    }
+
+    private static void Write(ICanonicalWriter writer, Stroke stroke)
+    {
+        writer.WriteCount(stroke.Points.Length);
+        foreach (var point in stroke.Points)
+        {
+            writer.Write(point.Position.X);
+            writer.Write(point.Position.Z);
+            writer.Write((byte)point.Anchor.Kind);
+            writer.Write(point.Anchor.EntityId);
+            writer.Write(point.HeightTenthMm.HasValue);
+            writer.Write(point.HeightTenthMm.GetValueOrDefault());
+        }
+
+        foreach (var primitive in stroke.Primitives)
+        {
+            writer.Write(primitive.SagittaMm);
+        }
+    }
+
+    private static int RowOf<TId>(EntityTable<TId> table, TId id)
+        where TId : unmanaged, IEntityId<TId> =>
+        table.TryGetRow(id, out var row)
+            ? row
+            : throw new InvalidOperationException($"There is no {typeof(TId).Name} {id.Value}.");
+
+    private RoadSectionId Insert(in RoadSectionDraft draft, Mm2[] axis, RoadSectionCondition condition)
+    {
+        var id = _sections.Add();
+        var row = _sections.Count - 1;
+        _sectionRoads.SetOwner(row, draft.Road);
+        _sectionData[row] = draft;
+        _conditions[row] = condition;
+        _chunks.Add(id.Value, axis);
+
+        return id;
+    }
+
+    // Everything that can refuse a draft is checked here, before any table is written.
+    private Mm2[] AxisOf(in RoadSectionDraft draft)
+    {
+        ArgumentNullException.ThrowIfNull(draft.Stroke, nameof(draft));
+        ArgumentOutOfRangeException.ThrowIfNegative(draft.TypeId, nameof(draft));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(draft.WidthMm, nameof(draft));
+        _ = RowOf(_roads, draft.Road);
+        var points = draft.Stroke.Points;
+        if (points[0].Position != Node(draft.Start).Position || points[^1].Position != Node(draft.End).Position)
+        {
+            throw new ArgumentException("The stroke does not go from the start node to the end node.", nameof(draft));
+        }
+
+        var axis = new List<Mm2> { points[0].Position };
+        for (var i = 0; i < draft.Stroke.Primitives.Length; i++)
+        {
+            AppendChords(axis, points[i].Position, points[i + 1].Position, draft.Stroke.Primitives[i].SagittaMm);
+        }
+
+        return [.. axis];
+    }
+
+    // The start is already in the axis.
+    private void AppendChords(List<Mm2> axis, Mm2 start, Mm2 end, int sagittaMm)
+    {
+        var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagittaMm) + 1];
+        ArcSampling.WriteVertices(start, end, sagittaMm, vertices);
+        for (var i = 1; i < vertices.Length; i++)
+        {
+            ThrowIfOutsideTheMap(vertices[i]);
+            axis.Add(vertices[i]);
+        }
+    }
+
+    private void ThrowIfOutsideTheMap(Mm2 point)
+    {
+        if (point.X < 0 || point.Z < 0 || point.X > _mapWidthMm || point.Z > _mapDepthMm)
+        {
+            throw new ArgumentOutOfRangeException(nameof(point), point, "The network leaves the map.");
+        }
+    }
+
+    private readonly record struct NodeData(Mm2 Position, int HeightTenthMm);
+}
