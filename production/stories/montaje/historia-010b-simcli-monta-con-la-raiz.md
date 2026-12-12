@@ -28,6 +28,7 @@
 - [ ] CA-MON010b-4: la cabecera escribe hash de `data/`, semilla, mods cargados (de la raíz) y la lista de sistemas ausentes en orden fijo.
 - [ ] CA-MON010b-5: los fallos de mods del destino de D6 salen en el informe. Como SimCli corre con cero mods en el MVP, se prueba sobre `RunReport` con un destino de fallos con dos entradas (mod y día, en orden de llegada); con cero fallos la línea dice «none».
 - [ ] CA-MON010b-6 (revisión r36): `--seed 1` y `--seed 2` dan hashes distintos (lo que 010a no puede exigir sin terreno distinto); el test de arquitectura de CA-2 falla hoy por `tools/SimCli/Program.cs:62-63` (fallo inicial esperado).
+- [ ] CA-MON010b-7 (revisión de la raíz, I-2): `GameSession` expone las violaciones de conservación (`ConservationViolations`, como `ModFailures`) y el informe de SimCli las escribe; con ninguna, «none».
 
 ## Notas de implementación
 - D16 (2026-12-12): **sin generación provisional**. SimCli crea la partida por el orquestador (023); no hay otro camino de terreno (anula la recomendada de la revisión r36, D-2).
@@ -39,6 +40,7 @@
 ## Archivos
 - tools/SimCli/Program.cs
 - tools/SimCli/RunReport.cs
+- src/Simulation/Session/GameSession.cs (violaciones de conservación)
 - tests/Simulation.Tests/Architecture/SingleCompositionRootTests.cs (nuevo)
 
 ## Casos de prueba

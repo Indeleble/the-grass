@@ -44,7 +44,7 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 008b | [`needs.shelter` y cambio de jornada como proceso](../stories/montaje/historia-008b-refugio-y-cambio-de-jornada.md) | Lógica | Lista | normal | 007 |
 | 009 | [Puertos neutros y procesos neutros](../stories/montaje/historia-009-puertos-y-procesos-neutros.md) | Lógica | Implementada | normal | — |
 | 021 | [La forma de los comandos de recursos valida el contenido](../stories/montaje/historia-021-forma-de-los-comandos-contra-el-contenido.md) | Lógica | Implementada | normal | 002 |
-| 010a | [La raíz](../stories/montaje/historia-010a-la-raiz.md) | Integración | Lista | normal | 001, 002, 006, 007, 008a, 008b, 009, 016, 021 |
+| 010a | [La raíz](../stories/montaje/historia-010a-la-raiz.md) | Integración | Hecha | normal | 001, 002, 006, 007, 008a, 008b, 009, 016, 021 |
 | 010b | [SimCli monta con la raíz](../stories/montaje/historia-010b-simcli-monta-con-la-raiz.md) | Integración | **Bloqueada** (D16: 023) | **admin** (SimCli) | 004, 010a, 023 |
 | 011 | [Crear y cargar por la raíz](../stories/montaje/historia-011-crear-y-cargar-por-la-raiz.md) | Integración | Lista | normal | 005, 010a, 015, 022, 023 |
 | 012 | [Puente necesidades–recursos](../stories/montaje/historia-012-puente-necesidades-recursos.md) | Integración | **Bloqueada** (ADR propio sin escribir) | normal | ADR del puente; 008a, 010a |
@@ -58,6 +58,9 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 020 | [La terraformación en la raíz](../stories/montaje/historia-020-terraformacion-en-la-raiz.md) | Integración | Lista | normal | 004, 010a, 018; terraformación 001 a 022 (ver historia) |
 | 022 | [El valle a partir del contenido](../stories/montaje/historia-022-valle-desde-el-contenido.md) | Integración | Lista | normal | 004, 010a; terraformación 001 |
 | 023 | [Crear una partida: el orquestador sobre la raíz](../stories/montaje/historia-023-creacion-por-el-orquestador-y-la-raiz.md) | Integración | **Bloqueada** (ajuste de estado-de-la-partida 004) | normal | 010a, 022; estado-de-la-partida 002, 004 |
+| 024 | [La raíz admite cargar](../stories/montaje/historia-024-raiz-apta-para-cargar.md) | Integración | Hecha | **admin** | 010a |
+| 025 | [Neutros de salud y suministro](../stories/montaje/historia-025-neutros-de-salud-y-suministro.md) | Integración | Hecha | **admin** (ADR) | 010a, 024 |
+| 026 | [Privación en el cierre del día](../stories/montaje/historia-026-muerte-por-privacion-en-el-cierre-del-dia.md) | Lógica | Hecha | **admin** | 025 |
 
 001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018, 019 y 020 conectan el agua, los caminos y la terraformación a la raíz cuando sus épicas entregan el código. 021 sale de la [revisión de código de montaje](../../production/informes/revisiones/codigo-montaje-2026-12-12.md) (I-1) y va antes de 010a. 022 y 023 salen de D15 y D16 (2026-12-12): conectan el orquestador de ADR-0024 con la raíz.
 

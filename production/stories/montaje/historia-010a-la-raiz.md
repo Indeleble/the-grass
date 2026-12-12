@@ -1,7 +1,7 @@
 # Historia 010a: La raíz — monta el mundo vacío, comprobaciones y lista dorada
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
@@ -72,12 +72,14 @@ N/A — implementar contra los criterios de aceptación.
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.) **Desviación: sin soak.**
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado. (Puntos 1 y 3 resueltos por D23, 025 y 024; el 2 queda en TD-437.)
 
 ## Bloqueo para pasar a `Implementada`
 `[PREGUNTA]` **El neutro de salud no cumple la regla general de ADR-0029 D7.** La raíz necesita un `IEffectiveHealthSource` (espera a atributos) y la tabla de D7 no lo nombra. `UnmountedHealth` (en `SessionStates.cs`) no se llama `Absent…` y recibe los puntos de referencia de `lifecycle.jsonc`, porque «sin salud» no se puede decir con un `Ratio` y el test de CA-MON009-2 prohíbe entradas a los `Absent…`. Los criterios de esta historia se cumplen; el ADR, en este punto, no.
 - (a) **Recomendada:** admitir en D7 este neutro con su entrada (los puntos de referencia: no mueve el riesgo), renombrado a `AbsentEffectiveHealth`, y ajustar CA-MON009-2 para esa excepción. Un cambio pequeño en la raíz y en un test.
 - (b) Que `IEffectiveHealthSource` pueda contestar «nada» (`Ratio?`) y `DeathRisk` lo trate como referencia. Cumple D7 sin excepción, pero toca la interfaz de salud y sus consumidores: historia aparte.
+
+**Resuelto (2026-12-12):** el usuario eligió (a), decisión D23; aplicado en la historia 025.
 
 ## Otras decisiones pendientes de confirmar
 - `[PREGUNTA: aplicada la recomendada]` `SessionRequest.DeferredDelaySteps`: la raíz pide R del agua al anfitrión porque `WaterCoreParameters` vive en `Content`. Alternativa: mover el registro a `Simulation` y quitar el campo.

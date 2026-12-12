@@ -30,6 +30,8 @@
 - [ ] CA-MON011-6 (A3): un cambio de terreno antes de guardar: tras cargar, las versiones por trozo de `TerrainChangeRecorder` dan los mismos trozos «cambiados» que sin guardar. Si falla, se anota y se propone historia en la épica del terreno (no se arregla aquí).
 
 - [ ] CA-MON011-7 (revisión de montaje, M-3): crear la partida por el orquestador y dar un paso da cero violaciones de `resources.audit`, también con existencias iniciales. Entran por `resources.enter` o, si el orquestador las pone directamente, se llama a `Restart` de la cuenta al terminar la creación (hoy solo se reabre al importar, `ResourceSites.cs:321`).
+- [ ] CA-MON011-8 (revisión de la raíz, B-1): cargar monta la raíz con `SessionRequest.LoadsASave` (024), y las causas de muerte se resuelven a sus códigos (tabla `death_causes`, que hoy nadie registra en `ContentIdResolver`).
+- [ ] CA-MON011-9 (revisión de la raíz, B-2): el test de continuidad de CA-1 incluye una muerte, un nacimiento y un `needs.set_workday` **después** de cargar.
 
 ## Notas de implementación
 - El orquestador es de estado-de-la-partida 004 y la creación sobre la raíz, de 023; aquí se conectan la carga y la entrega.
@@ -58,7 +60,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 005, 010a, 015, 022, 023.
+- Depende de: 005, 010a, 015, 022, 023, 024, 025, 026.
 - Conflictos: `WorldLoader.cs` con 015 (va antes) y `GameSession.cs` con 010b, 013, 014 y 018 a 020; no a la vez.
 - Desbloquea: 017.
 - En paralelo con: 010b, 013, 014.
