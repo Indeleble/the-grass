@@ -1,12 +1,12 @@
 # Historia 002: Trabajo de un tramo y material de muro (F3, F5)
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/terraformacion-002-trabajo-y-material
-> **Versión del manifiesto**: 2026-12-08b
+> **Rama**: sesion/r63-terraformacion
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~RockWorkTests|FullyQualifiedName~SegmentWorkTests"`: con solo las firmas, fallan los de `RockWorkTests` y `SegmentWorkTests` con `System.NotImplementedException : The method or operation is not implemented.`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
