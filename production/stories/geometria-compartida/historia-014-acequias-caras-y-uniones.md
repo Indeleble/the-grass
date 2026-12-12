@@ -1,13 +1,13 @@
 # Historia 014: Acequias: del trazo a las caras
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Implementada (desbloqueada por S-7d el 2026-12-03: TFx cumple la carga de estrés, +2,9 %; nota posterior de ADR-0020)
+> **Estado**: Hecha (desbloqueada por S-7d el 2026-12-03: TFx cumple la carga de estrés, +2,9 %; nota posterior de ADR-0020)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
 > **Rama**: historia/geometria-compartida-014-acequias-caras-y-uniones
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/extension.md` (estado: aprobado), regla 32 (trazado libre de acequias)
@@ -82,3 +82,9 @@ Autorrevisión (`/revisar-codigo`, sesión sin ventana), sin defectos:
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-12 · **Criterios**: CA-G014-1 a 5 y determinismo (CA-G014-6 trasladado; el coste por trazo, sin medir, TD-418) · **Desviaciones**: sin soak (no hay línea base; decisión del usuario del 2026-12-04) · **Evidencias**: `ChannelFacesTests`; build y format limpios; tests sobre `6371e8c7`, 7632 de 7634 (1 omitido; el único fallo, el presupuesto de tiempo del azar, pasa solo)
+**Revisión**: autorrevisión sin defectos (arriba) · **Captura**: N/A
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» · se quedan como `[PREGUNTA: aplicada la recomendada]`, 2026-12-12.

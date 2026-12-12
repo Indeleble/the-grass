@@ -42,7 +42,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
-| 001 | Parámetros del solver en datos | Datos | Lista | 0001 | — |
+| 001 | Parámetros del solver en datos | Datos | Hecha | 0001 | — |
 | 002 | Estado del agua y contratos | Lógica | Lista | 0001 | P-W |
 | 003 | Planificador de subpasos | Lógica | Lista | 0001 | P-W |
 | 004 | Gemela: núcleo de superficie | Lógica | Lista | 0001 | P-W |
