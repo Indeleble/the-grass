@@ -1,13 +1,13 @@
 # Historia 003: Planificador de subpasos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/hidrologia-003-planificador-de-subpasos
+> **Rama**: sesion/r5-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`, el mismo de la historia 002).
@@ -46,7 +46,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterSubstepPlannerTests"`
+```
+System.NotImplementedException : The method or operation is not implemented.  (9 de 9 fallan)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
