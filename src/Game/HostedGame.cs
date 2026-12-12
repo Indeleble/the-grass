@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Content;
-using TheGrass.Simulation.Content;
-using TheGrass.Simulation.Loop;
-using TheGrass.Simulation.Session;
+
+// One by one: these are all that Game may name of the simulation besides publications and commands.
+using GameSession = TheGrass.Simulation.Session.GameSession;
+using SessionCreation = TheGrass.Simulation.Session.SessionCreation;
+using ThreadedSimulationRunner = TheGrass.Simulation.Loop.ThreadedSimulationRunner;
 
 namespace TheGrass.Game;
 
