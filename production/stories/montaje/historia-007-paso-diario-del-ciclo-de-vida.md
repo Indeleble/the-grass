@@ -1,7 +1,7 @@
 # Historia 007: `lifecycle.daily` como proceso, con su cadena diaria
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -56,7 +56,7 @@ System.NotImplementedException : ...LifecycleDailyProcess ...PartnerFormation ..
 Con error: 12, Superado: 0, Total: 12
 ```
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation 6905 pasan, 1 omitido, 0 fallan; Presentation 1119 pasan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK (una sola batería para 007 y 008a). Soak: no ejecutado, sin línea base hasta 017 (desviación anotada).
 
 ## Decisiones
 - El proceso es `LifecycleDailyChain`, un adaptador en `LifecycleDailyProcess.cs` (lo admiten las notas); las cuatro piezas no cambian.
@@ -73,7 +73,7 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `Lifecycl
 - En paralelo con: 004, 008a, 015.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.

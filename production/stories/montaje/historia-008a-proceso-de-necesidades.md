@@ -1,7 +1,7 @@
 # Historia 008a: `needs.step` como proceso de la fase 2
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NeedsStepProcessTests"` con solo las firmas: todos los tests fallan con `System.NotImplementedException` en `NeedsStepProcess.get_Descriptor` o `NeedsStepProcess.Run`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation 6905 pasan, 1 omitido, 0 fallan; Presentation 1119 pasan · `dotnet build` sin warnings · `dotnet format --verify-no-changes` OK (una sola batería para 007 y 008a). Soak: no ejecutado, sin línea base hasta 017 (desviación anotada).
 
 ## Decisiones
 - En el código, la decisión de servicio va **antes** que el desgaste: el desgaste necesita saber si el colono duerme en este paso (F1) y la decisión no escribe niveles y lee los del inicio del paso (CA-19). El resultado es el mismo que «desgaste → decisión» con los niveles del inicio.
@@ -65,7 +65,7 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `NeedsSte
 - En paralelo con: 004, 007, 015.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
