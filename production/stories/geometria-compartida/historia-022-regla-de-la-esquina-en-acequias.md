@@ -1,13 +1,13 @@
 # Historia 022: Regla de la esquina en el recorrido de acequias
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica (refactor si se confirma la recomendada)
 > **Estimación**: S
-> **Rama**: sesion/dev-geometria-022
+> **Rama**: sesion/r56-geometria
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-08b
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -43,6 +43,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica / refactor · **Exigido**: test de caracterización antes del cambio y en verde después.
 **Fallo inicial** (lo rellena /dev-story): N/A en refactor (el test pasa antes); se muestra el verde antes y después.
+Verde antes del cambio (`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ChannelFacesTests`): 22 pasan, 0 fallan. El valor del hash de `KeepTheirFaces` se tomó de la primera ejecución con el código sin cambiar.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
