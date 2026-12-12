@@ -1,15 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
-using System.Linq;
 using System.Text.Json.Nodes;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 
 namespace TheGrass.Content;
-
-/// <summary>How much a substrate slows down or helps whoever walks on it.</summary>
-public sealed record SubstrateSurfaceFactor(string Substrate, Ratio Factor);
 
 /// <summary>When a site turns to mud and what it does to the walker (roads rule 7).</summary>
 public sealed record RoadMudParameters
@@ -17,7 +12,7 @@ public sealed record RoadMudParameters
     public required double MudExcessMm { get; init; }
 
     /// <summary>In game days, which the calendar factor does not scale.</summary>
-    public required double MudDryingDaysWorld { get; init; }
+    public required int MudDryingDaysWorld { get; init; }
 
     public required Ratio MudFactor { get; init; }
 }
@@ -37,7 +32,10 @@ public sealed record RoadPathParameters
 
     public required Ratio InfiltrationFactor { get; init; }
 
-    /// <summary>Share of the use forgotten each game day.</summary>
+    /// <summary>
+    /// Share of the use forgotten each game day. The calendar factor (factor_calendario) does not scale it,
+    /// although the data marks it as natural: there is no mark for a rate per game day.
+    /// </summary>
     public required Ratio UseDecayPerDay { get; init; }
 
     public required double CreationUse { get; init; }
@@ -68,9 +66,6 @@ public sealed record FootbridgeParameters
 /// <summary>What the movement of settlers over the terrain and the roads takes from data/.</summary>
 public sealed record RoadMovementParameters : IContentRecord
 {
-    /// <summary>One per substrate, in the order of their ids.</summary>
-    public required ImmutableArray<SubstrateSurfaceFactor> SubstrateSurfaceFactors { get; init; }
-
     public required RoadMudParameters Mud { get; init; }
 
     public required RoadWadingParameters Wading { get; init; }
@@ -88,13 +83,6 @@ public sealed record RoadMovementParameters : IContentRecord
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        writer.WriteInteger(SubstrateSurfaceFactors.Length);
-        foreach (var entry in SubstrateSurfaceFactors)
-        {
-            writer.WriteText(entry.Substrate);
-            Write(writer, entry.Factor);
-        }
-
         Write(writer, Mud);
         Write(writer, Wading);
         Write(writer, Paths);
@@ -107,7 +95,7 @@ public sealed record RoadMovementParameters : IContentRecord
     private static void Write(ContentHashWriter writer, RoadMudParameters mud)
     {
         writer.WriteDouble(mud.MudExcessMm);
-        writer.WriteDouble(mud.MudDryingDaysWorld);
+        writer.WriteInteger(mud.MudDryingDaysWorld);
         Write(writer, mud.MudFactor);
     }
 
@@ -164,7 +152,6 @@ public static class RoadMovementBinding
         var root = new Section(file, string.Empty, file.Value, errors);
         return new RoadMovementParameters
         {
-            SubstrateSurfaceFactors = SurfaceFactors(root),
             Mud = Mud(root.Child("mud")),
             Wading = Wading(root.Child("wading")),
             Paths = Paths(root.Child("paths")),
@@ -175,18 +162,10 @@ public static class RoadMovementBinding
         };
     }
 
-    // In the order of the ids, so that neither the hash nor whoever reads them depends on that of the file.
-    private static ImmutableArray<SubstrateSurfaceFactor> SurfaceFactors(Section root) =>
-    [
-        .. root.Items("substrate_surface_factors")
-            .Select(item => new SubstrateSurfaceFactor(item.Text("substrate"), item.Factor("surface_factor")))
-            .OrderBy(entry => entry.Substrate, StringComparer.Ordinal),
-    ];
-
     private static RoadMudParameters Mud(Section mud) => new()
     {
         MudExcessMm = mud.Real("mud_excess_mm"),
-        MudDryingDaysWorld = mud.Real("mud_drying_days_world"),
+        MudDryingDaysWorld = mud.Integer("mud_drying_days_world"),
         MudFactor = mud.Factor("mud_factor"),
     };
 
@@ -223,10 +202,8 @@ public static class RoadMovementBinding
     {
         public Section Child(string name) => this with { Pointer = At(name), Values = Values[name]!.AsObject() };
 
-        public IEnumerable<Section> Items(string name) => Values[name]!.AsArray()
-            .Select((node, index) => this with { Pointer = $"{At(name)}/{index}", Values = node!.AsObject() });
-
-        public string Text(string name) => Values[name]!.GetValue<string>();
+        // The schema has made sure that it is a whole number within its range.
+        public int Integer(string name) => (int)Values[name]!.GetValue<decimal>();
 
         public double Real(string name)
         {

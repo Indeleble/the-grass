@@ -4,31 +4,19 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "substrate_surface_factors", "mud", "wading", "water_hysteresis_m", "paths", "max_vegetation_slowdown",
+    "mud", "wading", "water_hysteresis_m", "paths", "max_vegetation_slowdown",
     "footbridge", "max_terrain_adjustment_m"
   ],
   "properties": {
     "$schema": { "type": "string" },
     "schema_version": { "const": 1 },
-    "substrate_surface_factors": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["substrate", "surface_factor"],
-        "properties": {
-          "substrate": { "type": "string", "x-ref": "substrates" },
-          "surface_factor": { "type": "number", "minimum": 0.3, "maximum": 1, "x-class": "natural" }
-        }
-      }
-    },
     "mud": {
       "type": "object",
       "additionalProperties": false,
       "required": ["mud_excess_mm", "mud_drying_days_world", "mud_factor"],
       "properties": {
         "mud_excess_mm": { "type": "number", "minimum": 0.5, "maximum": 20, "x-class": "natural" },
-        "mud_drying_days_world": { "type": "number", "minimum": 1, "maximum": 10, "x-class": "world", "x-flow": false },
+        "mud_drying_days_world": { "type": "integer", "minimum": 1, "maximum": 10, "x-class": "world", "x-flow": false },
         "mud_factor": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" }
       }
     },

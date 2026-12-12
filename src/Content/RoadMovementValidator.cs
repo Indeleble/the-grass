@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text.Json.Nodes;
 
 namespace TheGrass.Content;
@@ -21,7 +20,7 @@ public sealed class RoadMovementValidator : ICrossValidator
         var movement = tables[RoadMovementBinding.Name];
         var root = movement.Document.Root!;
         var report = new FileReport(movement.File, movement.Document);
-        return Thresholds(root, report).Concat(RepeatedSubstrates(root, report));
+        return Thresholds(root, report);
     }
 
     // A path is not erased as soon as it appears, and a cut passage does not open with no water to cross.
@@ -44,17 +43,6 @@ public sealed class RoadMovementValidator : ICrossValidator
                 "/water_hysteresis_m",
                 $"water_hysteresis_m = {Text(hysteresis)} must be below max_wadeable_depth_m = {Text(wadeable)}");
         }
-    }
-
-    // Two factors for one substrate would leave it to the order of the file. A substrate without one is
-    // accepted: a data mod can add substrates but cannot change this file.
-    private static IEnumerable<ContentError> RepeatedSubstrates(JsonNode root, FileReport report)
-    {
-        const string List = "substrate_surface_factors";
-        return root[List]!.AsArray()
-            .GroupBy(item => item!["substrate"]!.GetValue<string>(), StringComparer.Ordinal)
-            .Where(group => group.Skip(1).Any())
-            .Select(group => report.At($"/{List}", $"'{group.Key}' has more than one surface factor"));
     }
 
     private static decimal Number(JsonNode node, string key) => node[key]!.GetValue<decimal>();

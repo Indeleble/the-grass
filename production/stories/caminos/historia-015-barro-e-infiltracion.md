@@ -27,6 +27,7 @@
 ## Criterios de aceptación
 - [ ] CA-34: con 2,01 mm de exceso se embarra, con 2,00 no; seco tras 2 días; un día que supera reinicia.
 - [ ] CA-43 y CA-44: el factor de infiltración por celda es el del camino construido, si no el del sendero, si no 1; pasarela y obra no aportan.
+- [ ] El decaimiento del uso (`use_decay_per_day`) y el secado del barro (`mud_drying_days_world`) cuentan días de juego: ninguno se escala por `factor_calendario`, aunque el primero vaya marcado `natural` en `data/`.
 - [ ] CA-96 (barro): el barro del cierre del día d lee la humedad del suelo del día d (la foto de ADR-0013), no la del día d − 1. La parte del reintento del rescate queda con la 020 fuera de la épica (CA-53c y 53d).
 
 ## Notas de implementación

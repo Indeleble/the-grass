@@ -24,7 +24,7 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] Un archivo carga los factores de superficie por sustrato y sendero, barro (`exceso_barro_mm`, `dias_secado_barro`, `factor_barro`), vadeo, `histeresis_agua_m`, uso y sendero (`decaimiento_uso_dia`, umbrales, factor e infiltración del sendero), `freno_veg_max`, pasarela (alturas, pilares, madera y horas), `separacion_nodos_min_m` (ya en `limits.jsonc`, no se repite) y `ajuste_terreno_max_m`. (`RoadMovementDataTests`, casos `BaseData_*`)
+- [x] Un archivo carga los factores de superficie por sustrato y sendero, barro (`exceso_barro_mm`, `dias_secado_barro`, `factor_barro`), vadeo, `histeresis_agua_m`, uso y sendero (`decaimiento_uso_dia`, umbrales, factor e infiltración del sendero), `freno_veg_max`, pasarela (alturas, pilares, madera y horas), `separacion_nodos_min_m` (ya en `limits.jsonc`, no se repite) y `ajuste_terreno_max_m`. (`RoadMovementDataTests`, casos `BaseData_*`). Desde las historias 025 y 026 los factores por sustrato van en `surfaces.jsonc` (`RoadSurfaceDataTests`).
 - [x] CA-20: `umbral_borrado_sendero` ≥ `umbral_sendero` e `histeresis_agua_m` ≥ `profundidad_vadeable_max_m` se rechazan nombrándolo. (`Validate_ErasureAgainstCreationUse_*`, `Validate_HysteresisAgainstTheWadeableDepth_*`)
 - [x] Los parámetros ya presentes en `limits.jsonc` no se duplican. (`BaseData_ParametersOfTheLimits_AreNotRepeated`)
 

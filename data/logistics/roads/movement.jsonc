@@ -1,19 +1,10 @@
 // Movement over the terrain and the roads, paths and footbridges
 // (docs/10-sistemas/logistica/caminos/especificacion.md, "Parameters"). Proposed values.
 // The walkable slope and the node spacing are in limits.jsonc; the surface factor of each road type is in
-// types.jsonc.
+// types.jsonc and that of each substrate in surfaces.jsonc.
 {
   "$schema": "movement.schema.json",
   "schema_version": 1,
-
-  // Walking across country. One factor per substrate of the base game.
-  "substrate_surface_factors": [
-    { "substrate": "gravel", "surface_factor": 0.9 },
-    { "substrate": "sand", "surface_factor": 0.7 },
-    { "substrate": "silt", "surface_factor": 0.9 },
-    { "substrate": "clay", "surface_factor": 0.85 },
-    { "substrate": "rock", "surface_factor": 0.8 },
-  ],
 
   "mud": {
     "mud_excess_mm": 2,
