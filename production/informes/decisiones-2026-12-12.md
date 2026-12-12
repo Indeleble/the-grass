@@ -37,3 +37,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D22 | Autorizadas `data/game/setup/`, `data/world/terraforming/` y `src/Simulation/World/Terraforming/` | Estado de la partida 002, terraformación 001, montaje 022 |
 | D23 | Sustituto de salud: **se admite la excepción** a ADR-0029 D7 (recibe un valor de `lifecycle.jsonc`) | Nota en ADR-0029 D7; renombrar `UnmountedHealth` a `AbsentEffectiveHealth`, ajustar CA-MON009-2 y cerrar montaje 010a |
 | D24 | Riesgo extra de muerte, suministro de necesidades y casilla de casa: **se declaran en la lista de sistemas ausentes** | Nota en ADR-0029 D7; puertos con su neutro en la raíz |
+| D25 | En escarpes muy oblicuos la **rambla queda menos honda** (hasta 0,38 m en vez de 1 m); se revisa el aspecto cuando haya vista | Generación 028; quitar el `[PREGUNTA]` |
