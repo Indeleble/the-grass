@@ -11,9 +11,13 @@ public sealed class HydrologyRollPurposes
     public const string FloodPeakDayId = "hydrology.flood_peak_day";
 
     /// <summary>What the game declares to the registry.</summary>
-    public static IReadOnlyList<string> TextIds => throw new NotImplementedException();
+    public static IReadOnlyList<string> TextIds { get; } = [FloodPeakDayId];
 
-    public HydrologyRollPurposes(RollPurposeRegistry registry) => throw new NotImplementedException();
+    public HydrologyRollPurposes(RollPurposeRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        ForFloodPeakDay = registry.Get(FloodPeakDayId);
+    }
 
-    public RollPurpose ForFloodPeakDay => throw new NotImplementedException();
+    public RollPurpose ForFloodPeakDay { get; }
 }
