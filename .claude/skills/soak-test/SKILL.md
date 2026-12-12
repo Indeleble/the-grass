@@ -39,7 +39,7 @@ Busca lo mismo que un soak clásico, pero en la simulación:
 1. `dotnet build` sin warnings.
 2. `dotnet run --project tools/SimCli -- --seed <n> --days <n>` (más las opciones de métricas que exponga SimCli; léelas de su `--help`, no las supongas).
 3. Ejecuta dos veces con la misma semilla. Si los hashes difieren entre sí, es una **ruptura de determinismo**: FAIL inmediato, aunque no haya línea base.
-4. Anota: commit (`git rev-parse HEAD`), hash del conjunto de `data/` (lo imprime SimCli según la regla de datos), mods cargados, semilla y días.
+4. Anota: commit (`git rev-parse HEAD`), hash del conjunto de `data/` (lo imprime SimCli según la regla de datos), mods cargados, sistemas ausentes, semilla y días.
 
 ## Fase 3: Medir
 Para cada punto de control que entregue SimCli (por ejemplo cada N días):
@@ -76,7 +76,15 @@ Fecha · Commit · Hash de data/ · Mods · Línea base usada
 - **PASS**: lo demás.
 
 ## Línea base
-**[PREGUNTA] dónde vive la línea base** (propuesta: `tests/Simulation.Tests/soak/linea-base-s<semilla>-d<dias>.json`, versionada en git). Crear o renovar una línea base siempre pide OK explícito, porque cambia lo que se considera correcto.
+La línea base vive en `tests/Simulation.Tests/soak/` (carpeta autorizada, D21 del 2026-12-12), versionada en git. Nombre propuesto: `baseline-s<semilla>-d<dias>.json`.
+
+**Solo se crea o se renueva con el visto bueno del usuario** (D18 del 2026-12-12), porque cambia lo que se considera correcto. Ningún agente ni historia la renueva por su cuenta: sin ese OK, por ejemplo en una sesión sin usuario delante, se informa la divergencia y se deja la línea base como está.
+
+Además de los puntos de control, la línea base guarda:
+- los **sistemas ausentes** (neutros) de la partida;
+- los **mods** cargados, con su versión.
+
+Si alguno de los dos difiere de la ejecución, no son comparables: `NOT ASSESSED — línea base de otra composición`, y se propone renovarla.
 
 ## Siguiente paso
 - FAIL: `/bug-report` con la semilla y el día como pasos de reproducción, y un test que falle antes de arreglarlo (`.claude/rules/tests.md`).
