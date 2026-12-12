@@ -39,12 +39,14 @@ public class ConservationAuditTests
         var game = new RandomResourceGame(catalogue => losing = new LosingAudit(catalogue));
         var sound = new RandomResourceGame();
 
-        var check = RunChecked(game, 200);
+        var lostAt = 0;
+
+        var check = RunChecked(game, 200, step => lostAt = lostAt == 0 && losing!.Lost is not null ? step : lostAt);
         sound.RunSteps(200);
 
         var recorded = Assert.Single(check.Violations);
         var variant = Assert.NotNull(losing!.Lost);
-        Assert.Equal(1, recorded.Step);
+        Assert.Equal(lostAt, recorded.Step);
         Assert.Equal(ConservationViolationKind.Balance, recorded.Violation.Kind);
         Assert.Equal(variant, recorded.Violation.Variant);
         Assert.False(string.IsNullOrEmpty(recorded.Violation.Resource));
@@ -82,7 +84,8 @@ public class ConservationAuditTests
     }
 
     // Runs the game step by step, with the check of each one as the loop would run it. The check of step n is told n.
-    private static ConservationCheck RunChecked(RandomResourceGame game, int steps)
+    private static ConservationCheck RunChecked(
+        RandomResourceGame game, int steps, Action<int>? afterStep = null)
     {
         var check = new ConservationCheck(game.Sites);
         var calendar = new Calendar(60, 30, 0);
@@ -91,6 +94,7 @@ public class ConservationAuditTests
             game.RunSteps(1);
             var date = calendar.DateAt(step);
             check.Run(new StepContext(step, 60, date, date, step, default, ClosesDay: false));
+            afterStep?.Invoke(step);
         }
 
         return check;
