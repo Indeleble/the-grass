@@ -29,7 +29,9 @@
 - [ ] CA-MON017-5: ninguna violación de conservación (016) ni fallo de mod en los 30 días.
 
 ## Notas de implementación
-- `[PREGUNTA: aplicada la recomendada: semilla 1, 30 días y la ubicación propuesta por /soak-test; la carpeta `tests/Simulation.Tests/soak/` es nueva y necesita permiso del usuario]`.
+- `[PREGUNTA: aplicada la recomendada: semilla 1, 30 días y la ubicación propuesta por /soak-test]`
+- D21 (2026-12-12): **autorizada** la carpeta `tests/Simulation.Tests/soak/`.
+- D18 (2026-12-12): la línea base **se renueva siempre con el visto bueno del usuario**, también al crearla. Ninguna historia la sustituye sola; `/soak-test` lo tiene que decir (lo cambia la principal).
 - Sin colonos (fundadores esperan a D7), el soak mide el bucle, el terreno y el estado de la partida; cuando haya fundadores, la línea base se renueva con OK.
 - Revisión r36: cada historia que monta un sistema nuevo en la raíz (018, 019, 020, 012) cambia el hash a propósito. Su «sin regresiones» no puede ser «mismo hash»: se comprueba que la lista de sistemas ausentes de la cabecera cambió como se esperaba, que dos ejecuciones dan el mismo hash nuevo y se renueva la línea base con OK del usuario. Ver la decisión D-4 del informe de revisión.
 - Revisión r36: la línea base guarda «sistemas ausentes» y «mods»; `/soak-test` es de `.claude/` (de la principal). Si su formato no tiene esos campos, se para y se pide a la principal, no se edita la skill.

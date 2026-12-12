@@ -32,8 +32,9 @@
 - [ ] CA-MON011-7 (revisión de montaje, M-3): crear la partida por el orquestador y dar un paso da cero violaciones de `resources.audit`, también con existencias iniciales. Entran por `resources.enter` o, si el orquestador las pone directamente, se llama a `Restart` de la cuenta al terminar la creación (hoy solo se reabre al importar, `ResourceSites.cs:321`).
 
 ## Notas de implementación
-- El orquestador es de estado-de-la-partida 004; aquí solo se conecta con la raíz.
-- Revisión r36: `WorldLoader.Load` recibe hoy `Func<SimulationWorld>` y llama a la fábrica sin pasarle nada (`WorldLoader.cs:20-23`). Para montar con la raíz hace falta el paso de la cabecera (mods, CA-3) y, como `TerrainGrid` no existe sin `InitialTerrain` y es estado guardado (`world.terrain`), el tamaño del terreno del guardado. La fábrica pasa a recibir lo leído (`SaveHeader` o `SaveFile`); el terreno con que se monta se sobrescribe después al restaurar. Si el terreno no se puede montar sin generarlo entero de nuevo, se para y se consulta (afecta a ADR-0012 D13).
+- El orquestador es de estado-de-la-partida 004 y la creación sobre la raíz, de 023; aquí se conectan la carga y la entrega.
+- D15 (2026-12-12): **el montaje recibe el terreno ya hecho**. Al crear lo genera la creación (023); al cargar lo produce la carga antes de `Build`, regenerando el valle con la semilla de la cabecera (022; ADR-0012 D13), y `ImportState` aplica encima lo guardado.
+- Revisión r36: `WorldLoader.Load` recibe hoy `Func<SimulationWorld>` y llama a la fábrica sin pasarle nada (`WorldLoader.cs:20-23`). Para montar con la raíz hace falta el paso de la cabecera (mods, CA-3) y la semilla y el tamaño (valle, D15). La fábrica pasa a recibir lo leído (`SaveHeader` o `SaveFile`). La instantánea del terreno de ADR-0012 D6 (valle que ya no se regenera igual) no es de esta historia.
 - Revisión r36 (M-3, CA-7): si hay que llamar a `Restart` de la cuenta al terminar la creación, la llamada va en el orquestador (estado-de-la-partida 004) o en `GameSession`; si cae en un archivo del orquestador, se añade a la lista de archivos (quedan 4 de 6).
 - Revisión r36 (CA-4): «publicación igual» se compara canal a canal (`TerrainPublisher`, `SettlerPublication`, `GameStateChannel`): mismas filas y mismas versiones por trozo.
 - Revisión de montaje, M-2: los códecs de recursos escriben cada ID de texto en línea, no un ordinal sobre una lista delante (ADR-0012 D1), y ante un ID desconocido lanzan por el primero, sin alias ni lista de ausentes (D11). `[PREGUNTA: aplicada la recomendada: no se cambia el formato aquí (nota ADR-0012 2026-12-03: sin compatibilidad hasta el vertical slice); queda en deuda TD-430]`.
@@ -57,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 005, 010a, 015; estado-de-la-partida 004 (orquestador).
+- Depende de: 005, 010a, 015, 022, 023.
 - Conflictos: `WorldLoader.cs` con 015 (va antes) y `GameSession.cs` con 010b, 013, 014 y 018 a 020; no a la vez.
 - Desbloquea: 017.
 - En paralelo con: 010b, 013, 014.

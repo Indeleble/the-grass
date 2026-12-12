@@ -1,7 +1,7 @@
 # Historia 013: `Game` monta la partida con el ejecutor con hilo
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — espera a montaje 023 (orquestador; D16 del 2026-12-12)
 > **Capa**: Base
 > **Tipo**: Integración (con verificación por captura)
 > **Estimación**: M
@@ -22,15 +22,16 @@
 **Comprobado en el código (2026-12-12)**: `src/Game/project.godot` no tiene escena principal; autoloads `SaveFolder` y `Texts`. Ningún archivo de `src/Game` usa `TheGrass.Simulation`.
 
 ## Criterios de aceptación
-- [ ] CA-MON013-1: al arrancar el juego se carga `data/` con `BaseGameContent.Load`, se monta con `GameSession.Build` y se crea `ThreadedSimulationRunner`; el juego queda en pausa a 1x tras la primera publicación completa (ADR-0024 D5). Captura con godot-mcp-runtime y revisión del usuario.
+- [ ] CA-MON013-1: al arrancar el juego se carga `data/` con `BaseGameContent.Load`, se crea la partida con la creación de 023, en un hilo de fondo (ADR-0024 D3), y se crea `ThreadedSimulationRunner`; el juego queda en pausa a 1x tras la primera publicación completa (ADR-0024 D5). Captura con godot-mcp-runtime y revisión del usuario.
 - [ ] CA-MON013-2 (criterio 6): con un horario por defecto que no cae en límites de franja, el juego no arranca la partida y muestra/registra el mismo error que SimCli.
 - [ ] CA-MON013-3: el test de arquitectura de 010b se amplía: `src/Game` no construye `CommandQueue`, `SimulationStep` ni `SimulationWorld`.
 - [ ] CA-MON013-4: al salir, el ejecutor se libera sin colgarse (`Dispose` en `_ExitTree`), comprobado en la salida de depuración.
 - [ ] CA-MON013-5: ninguna llamada de `Game` a `SaveCoordinator`, `PublishBetweenSteps` o `StandAt` sin pasar por `RunBetweenSteps` (test de arquitectura o revisión).
 
 ## Notas de implementación
-- `[PREGUNTA: aplicada la recomendada: un autoload `SessionHost` (nodo) que monta y guarda la sesión; la escena principal llega con la vista. Autoload nuevo: pedir permiso al usuario al empezar, por ser una pieza nueva de `Game`]`.
-- El terreno inicial: el mismo camino que SimCli (010b) hasta que exista el orquestador, llamando a la misma pieza de `src/Simulation/Session/` (no una copia en `Game`; ver 010b).
+- D21 (2026-12-12): **autorizado** el autoload `SessionHost` (nodo), que monta y guarda la sesión; la escena principal llega con la vista.
+- D16 (2026-12-12): sin generación provisional; la partida se crea por el orquestador (023).
+- `[PREGUNTA: aplicada la recomendada: sin pantalla de creación, la semilla se toma de la línea de órdenes (`--seed`) y, si falta, de una constante técnica de desarrollo con su comentario; la pantalla y el sorteo (ADR-0024 D7) la sustituyen]`
 - Revisión r36 (CA-1): la entrega (pausa a 1x y primera publicación completa con `StandAt`) es de ADR-0024 D5 y la conecta 011 al crear y cargar. Si 013 va antes que 011, `SessionHost` pide `StandAt` y la publicación por `RunBetweenSteps` y no escribe otra entrega; cuando 011 esté, se usa la suya.
 - Revisión r36: `BaseGameContent.Load` recibe una carpeta del sistema de archivos. En el editor, `data/` está junto al proyecto; dónde va `data/` en el juego exportado (fuera o dentro del `.pck`) no está decidido en ningún ADR leído. `[PREGUNTA: aplicada la recomendada: esta historia resuelve solo el caso del editor con `ProjectSettings.GlobalizePath`; el exportado queda para la historia de empaquetado]`.
 - Revisión r36 (CA-3): el test de arquitectura recorre el código fuente de `src/Game` (como hace 010b con `tools`), no su ensamblado, que no se carga sin Godot.
@@ -52,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 004, 005, 010a, 010b (amplía su test de arquitectura y comparte el camino provisional del terreno).
+- Depende de: 004, 005, 010a, 010b (amplía su test de arquitectura), 023.
 - Desbloquea: la épica de Presentación que dibuje la partida.
 - En paralelo con: 011, 014 (no con 010b: ver arriba).
 
