@@ -54,6 +54,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
+
+- **Antes de empezar (029, 029b y 029c):** revisión de diseño con Fable de la equivalencia entre la GPU y la gemela en CPU (decisión del usuario, 2026-12-12). No se implementa sin su informe en `production/informes/revisiones/`.
 - Depende de: production/stories/hidrologia/historia-015-procesos-del-paso-y-hash.md; production/stories/montaje/historia-013-game-monta-con-hilo.md; production/stories/montaje/historia-018-agua-en-la-raiz.md
 - Desbloquea: historia 029b de esta épica
 

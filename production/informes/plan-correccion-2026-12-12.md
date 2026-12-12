@@ -46,6 +46,13 @@ Aprobado por el usuario el 2026-12-12 («vamos a arreglar todo lo que dicen los 
 ## Fase 4: seguir la base
 Hidrología 005 en adelante, terraformación hasta 014a, caminos. Queda además fuera de estos informes el cierre de 41 historias `Implementada`.
 
+## Revisiones programadas
+
+| Revisión | Modelo | Cuándo se lanza | Dónde salta el aviso |
+|---|---|---|---|
+| Equivalencia GPU / gemela en CPU | Fable | Antes de implementar hidrología 029, 029b y 029c | Dependencias de la historia 029 |
+| Replantear el método de ramblas y canal profundo | Opus o Fable | Solo si tras la sesión `r34-generacion` el barrido de 100 semillas sigue en rojo | Informe de esa sesión |
+
 ## Decisiones
 - D1-D5: contestadas (`decisiones-2026-12-12.md`).
 - Alcance de terraformación antes del primer camino: `[PREGUNTA: aplicada la recomendada: la mínima, hasta 014a; los acopios después]`.
