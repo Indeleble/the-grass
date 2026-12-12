@@ -60,3 +60,10 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Cierre: BLOCKED (2026-12-12)
+No se cierra. Sus criterios no se cumplen:
+- CA-27 está en `Skip` (`Guarantees_HoldWithADeepNarrowChannel`): falta decidir la sección del canal profundo y la conexión del estanque.
+- «Pasa en las 100 semillas»: ejecutado el 2026-12-12 (Release, `6371e8c7`, 1 h 4 min) y **fallan los cuatro barridos** `HundredSeeds_MeetTheGuarantees*`. Con datos base: CA-05d en 17 semillas (escarpe blando), CA-05b en `valle-29` y `valle-68`, CA-12c en `valle-13` y CA-12d en `valle-57`. Con pendiente 0,0002, lo mismo. Con 0,005 se suman unas 50 semillas con CA-12d. Con el canal profundo (CA-27), CA-12f en casi todas. CA-05b y CA-05d vienen de historias ya cerradas (bandas, terrazas y ruido); CA-12c y CA-12d bloquean la 015.
+Las otras cuatro baterías de 100 semillas (drenaje, afloramientos, orillas, hash) pasan.
+Siguiente paso: decisión del usuario sobre CA-27 y `/dev-story` para estas violaciones.

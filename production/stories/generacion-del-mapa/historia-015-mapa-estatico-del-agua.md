@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r3-generacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), regla 7 y regla 2 (orillas)
@@ -68,3 +68,10 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StaticWat
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Cierre: BLOCKED (2026-12-12)
+No se cierra. `StaticWaterMapTests` pasa (también su barrido de 100 semillas, sobre `FinishedMaps`), pero las garantías de la 019, que generan el valle completo como el juego, incumplen sus criterios:
+- Datos base, `HundredSeeds_MeetTheGuarantees`: CA-12c en `valle-13` (cauce de 6 m de ancho) y CA-12d en `valle-57` (orilla empinada).
+- Pendiente del cauce 0,005, `HundredSeeds_MeetTheGuaranteesAtTheExtremeGradients`: CA-12d en unas 50 de las 100 semillas. Con 0,0002, CA-12c en `valle-13` y CA-12d en `valle-57`.
+Falta explicar por qué difieren los dos barridos y corregir la causa. Siguiente paso: `/dev-story`, junto con la 019. TD-420 sigue abierta.
+El resto de la definición de hecho se cumple (build, format, tests de la suite, revisión APPROVED WITH SUGGESTIONS); sin soak.

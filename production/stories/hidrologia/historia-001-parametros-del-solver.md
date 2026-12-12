@@ -1,13 +1,13 @@
 # Historia 001: Parámetros del solver en datos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
 > **Rama**: historia/hidrologia-001-parametros-del-solver
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (estado: aprobado), sección Pendiente de arquitectura
@@ -70,3 +70,9 @@ Sugerencia: validar entre sí presupuesto normal ≤ de tormenta y los subpasos 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-12 · **Criterios**: 4 de 4 (la batería completa pasa sin vectores dorados pendientes) · **Desviaciones**: sin soak (no hay línea base; decisión del usuario del 2026-12-04) · **Evidencias**: `WaterCoreDataTests`; build y format limpios; tests sobre `6371e8c7`, 7632 de 7634 (1 omitido; el único fallo, el presupuesto de tiempo del azar, pasa solo)
+**Revisión**: autorrevisión sin cambios obligatorios (arriba); TD-422 · **Captura**: N/A
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» · se quedan como `[PREGUNTA: aplicada la recomendada]`, 2026-12-12.

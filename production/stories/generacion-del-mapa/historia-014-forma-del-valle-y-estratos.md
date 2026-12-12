@@ -1,13 +1,13 @@
 # Historia 014: Forma del valle y columna de estratos
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/r3-generacion
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `especificacion.md` de generación (aprobado), regla 6
@@ -71,3 +71,9 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StrataAss
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-12 · **Criterios**: 3 de 3 · **Desviaciones**: sin soak (no hay línea base; decisión del usuario del 2026-12-04); `espesor_capa_m` aún sin fichero en `data/` (no hay ningún valor en el código: llega por parámetro) · **Evidencias**: `StrataAssignmentTests`; build y format limpios; tests sobre `6371e8c7`, 7632 de 7634 (1 omitido; el único fallo, el presupuesto de tiempo del azar, pasa solo)
+**Revisión**: /revisar-codigo APPROVED WITH SUGGESTIONS (arriba); TD-418 y TD-419 · **Captura**: N/A
+## Decisiones fuera del diseño
+- Las de «Decisiones propias» · se quedan como `[PREGUNTA: aplicada la recomendada]`, 2026-12-12.
