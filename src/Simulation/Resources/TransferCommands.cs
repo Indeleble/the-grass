@@ -43,9 +43,9 @@ public readonly record struct PickUpResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.pick_up");
 
-    public static string? CheckShape(in PickUpResourceCommand command)
+    public static string? CheckShape(in PickUpResourceCommand command, LotVariantCodec variants)
     {
-        var flaw = ReservationCommands.CheckAmount(command.Variant, command.Quantity, command.Group);
+        var flaw = ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, command.Group);
         if (flaw is not null)
         {
             return flaw;
@@ -69,8 +69,8 @@ public readonly record struct DeliverResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.deliver");
 
-    public static string? CheckShape(in DeliverResourceCommand command) =>
-        ReservationCommands.CheckAmount(command.Variant, command.Quantity, default)
+    public static string? CheckShape(in DeliverResourceCommand command, LotVariantCodec variants) =>
+        ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, default)
         ?? (Enum.IsDefined(command.To.Kind) ? null : "it says no destination");
 }
 
@@ -84,8 +84,10 @@ public readonly record struct EnterTransitResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.enter_transit");
 
-    public static string? CheckShape(in EnterTransitResourceCommand command) =>
-        ReservationCommands.CheckAmount(command.Variant, command.Quantity, command.Group);
+    public static string? CheckShape(
+        in EnterTransitResourceCommand command, LotVariantCodec variants, StockFlowCodec flows) =>
+        ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, command.Group)
+        ?? ResourceCommands.CheckFlow(flows, command.Flow);
 }
 
 /// <summary>
@@ -114,12 +116,18 @@ public static class TransferCommands
     public static void Register(CommandTypeRegistry types, LotVariantCodec variants, StockFlowCodec flows)
     {
         ArgumentNullException.ThrowIfNull(types);
+        ArgumentNullException.ThrowIfNull(variants);
+        ArgumentNullException.ThrowIfNull(flows);
         types.Register<PickUpResourceCommand, ResourceState>(
-            PickUpResourceCommand.Declaration, PickUpResourceCommand.CheckShape);
+            PickUpResourceCommand.Declaration,
+            (in PickUpResourceCommand command) => PickUpResourceCommand.CheckShape(in command, variants));
         types.Register<DeliverResourceCommand, ResourceState>(
-            DeliverResourceCommand.Declaration, DeliverResourceCommand.CheckShape);
+            DeliverResourceCommand.Declaration,
+            (in DeliverResourceCommand command) => DeliverResourceCommand.CheckShape(in command, variants));
         types.Register<EnterTransitResourceCommand, ResourceState>(
-            EnterTransitResourceCommand.Declaration, EnterTransitResourceCommand.CheckShape);
+            EnterTransitResourceCommand.Declaration,
+            (in EnterTransitResourceCommand command) =>
+                EnterTransitResourceCommand.CheckShape(in command, variants, flows));
         types.Register<RemoveStorageCommand, ResourceState>(
             RemoveStorageCommand.Declaration, RemoveStorageCommand.CheckShape);
     }

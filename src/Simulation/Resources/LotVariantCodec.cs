@@ -15,10 +15,30 @@ namespace TheGrass.Simulation.Resources;
 /// </summary>
 public sealed class LotVariantCodec(IContentTable<ResourceDefinition> resources)
 {
+    /// <summary>What of a variant names nothing in the content, or null.</summary>
+    public string? FlawOf(LotVariant variant)
+    {
+        if (!resources.Contains(variant.ResourceId) || variant.Discrete.IsDefault || variant.Continuous.IsDefault)
+        {
+            return $"the resource {variant.ResourceId}";
+        }
+
+        var definition = resources.Get(variant.ResourceId);
+        return AreDiscreteNamed(definition, variant.Discrete)
+            && AreContinuousInOrder(definition, variant.Continuous.AsSpan())
+                ? null
+                : $"a variant of '{resources.TextIdOf(variant.ResourceId)}'";
+    }
+
     /// <summary>Throws <see cref="InvalidOperationException"/> on a variant that names nothing in the content.</summary>
     public void Write(LotVariant variant, ICanonicalWriter writer)
     {
-        var definition = NamedDefinition(variant);
+        if (FlawOf(variant) is { } flaw)
+        {
+            throw Unnamed(flaw);
+        }
+
+        var definition = resources.Get(variant.ResourceId);
         writer.Write(resources.TextIdOf(variant.ResourceId));
         var discrete = DiscreteOf(definition);
         writer.WriteCount(discrete.Length);
@@ -42,20 +62,11 @@ public sealed class LotVariantCodec(IContentTable<ResourceDefinition> resources)
         return new LotVariant(resource, ReadDiscrete(reader, DiscreteOf(definition)), ReadContinuous(reader, definition));
     }
 
-    private ResourceDefinition NamedDefinition(LotVariant variant)
+    private static bool AreDiscreteNamed(ResourceDefinition definition, ImmutableArray<int> values)
     {
-        if (!resources.Contains(variant.ResourceId) || variant.Discrete.IsDefault)
-        {
-            throw Unnamed($"the resource {variant.ResourceId}");
-        }
-
-        var definition = resources.Get(variant.ResourceId);
         var discrete = DiscreteOf(definition);
-        var discreteNamed = variant.Discrete.Length == discrete.Length
-            && discrete.Select((attribute, at) => (uint)variant.Discrete[at] < (uint)attribute.Values.Length).All(named => named);
-        return discreteNamed && AreContinuousInOrder(definition, variant.Continuous.AsSpan())
-            ? definition
-            : throw Unnamed($"a variant of '{resources.TextIdOf(variant.ResourceId)}'");
+        return values.Length == discrete.Length
+            && discrete.Select((attribute, at) => (uint)values[at] < (uint)attribute.Values.Length).All(named => named);
     }
 
     private static bool AreContinuousInOrder(ResourceDefinition definition, ReadOnlySpan<int> continuous)
