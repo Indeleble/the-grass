@@ -1,4 +1,5 @@
 using System;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
@@ -126,4 +127,58 @@ public sealed class AbsentHomeCapacity : IHomeCapacity
     public static AbsentHomeCapacity Instance { get; } = new();
 
     public int FreePlacesAtHome(SettlerId settler) => 0;
+}
+
+/// <summary>Waits for alerts: what needs publishes is told to nobody; it keeps its own state all the same.</summary>
+public sealed class AbsentNeedAlerts : INeedAlertSink
+{
+    private AbsentNeedAlerts()
+    {
+    }
+
+    public static AbsentNeedAlerts Instance { get; } = new();
+
+    public void Appear(in NeedAlertKey key, ReadOnlySpan<SettlerId> settlers, bool lacksWater)
+    {
+    }
+
+    public void Resolve(in NeedAlertKey key)
+    {
+    }
+}
+
+/// <summary>
+/// Waits for the bridge between needs and resources: nothing is taken from the world. With no reservation and no
+/// water, nothing is served that could be.
+/// </summary>
+public sealed class AbsentNeedSupply : IServiceSupply, IFuelBurnSupply
+{
+    private AbsentNeedSupply()
+    {
+    }
+
+    public static AbsentNeedSupply Instance { get; } = new();
+
+    public void Consume(in NeedConsumption consumption)
+    {
+    }
+
+    public void Burn(in FuelBurn burn)
+    {
+    }
+}
+
+/// <summary>Waits for attributes: no age is ever reached at which the body declines.</summary>
+public sealed class AbsentDeclineAges : IDeclineAges
+{
+    private AbsentDeclineAges()
+    {
+    }
+
+    public static AbsentDeclineAges Instance { get; } = new();
+
+    // Beyond any life, so that it is never compared as reached; not a design value.
+    public Ratio DeclineStartAgeYears => new(long.MaxValue, 1);
+
+    public Ratio StrongDeclineAgeYears => new(long.MaxValue, 1);
 }
