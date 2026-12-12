@@ -22,6 +22,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly long[] _bed;
     private readonly WaterSolverParameters _parameters;
     private readonly int[] _moves;
+    private readonly FaceMoves _faces;
     private readonly Dictionary<long, WaterChunkSummary> _summaries = [];
     private readonly IPartitionRunner _partitions;
     private readonly ActiveChunks _active;
@@ -77,6 +78,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _bed = bed.Select(BedUnits).ToArray();
         _summarizer = new WaterChunkSummarizer(shape, _bed, UnitsPerElevationUnit);
         _moves = new int[shape.FaceCount];
+        _faces = new FaceMoves(shape, _bed, _moves);
         _current = new WaterState(shape);
         _next = new WaterState(shape);
     }
@@ -266,51 +268,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _next.ClearCell(cell);
     }
 
-    // East and south, in that order: the two faces a cell owns.
-    private void MoveFaces(int cell)
-    {
-        var width = _shape.WidthCells;
-        MoveFace(_flux!, cell, 0, (cell % width) + 1 < width ? cell + 1 : null);
-        MoveFace(_flux!, cell, 1, (cell / width) + 1 < _shape.HeightCells ? cell + width : null);
-    }
-
-    private void MoveFace(SurfaceFlux flux, int cell, int direction, int? neighbour)
-    {
-        var face = new FaceIndex((cell * 2) + direction);
-        var move = default(FaceMove);
-        if (neighbour is int other)
-        {
-            var memory = new FaceMemory(
-                _current.FlowAt(face), NeighbourFlow(cell, other, direction), _current.RemainderAt(face));
-            move = flux.Move(Side(cell), Side(other), memory);
-        }
-
-        _moves[face.Value] = move.Units;
-        _next.SetFlow(face, move.Flow);
-        _next.SetRemainder(face, move.Remainder);
-    }
-
-    private FaceSide Side(int cell)
-    {
-        var water = _current.WaterAt(new CellIndex(cell));
-
-        return new FaceSide(_bed[cell] + water, _bed[cell], water);
-    }
-
-    // The mean old flow of the faces before and after this one in the same direction; at a border, its own.
-    private double NeighbourFlow(int cell, int other, int direction)
-    {
-        var own = _current.FlowAt(new FaceIndex((cell * 2) + direction));
-        var width = _shape.WidthCells;
-        var stride = direction == 0 ? 1 : width;
-        var along = direction == 0 ? cell % width : cell / width;
-        var length = direction == 0 ? width : _shape.HeightCells;
-
-        var before = along > 0 ? _current.FlowAt(new FaceIndex(((cell - stride) * 2) + direction)) : own;
-        var after = along + 2 < length ? _current.FlowAt(new FaceIndex((other * 2) + direction)) : own;
-
-        return 0.5 * (before + after);
-    }
+    private void MoveFaces(int cell) => _faces.MoveFaces(cell, _flux!, _current, _next);
 
     private void ApplyMoves(int cell)
     {
