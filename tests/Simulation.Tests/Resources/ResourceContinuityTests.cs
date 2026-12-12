@@ -19,8 +19,8 @@ public class ResourceContinuityTests
     [Fact]
     public void SaveAndLoadHalfWay_GivesTheStateOfTheContinuousRun()
     {
-        var continuous = new RandomResourceGame(audited: false);
-        var reloaded = new RandomResourceGame(audited: false);
+        var continuous = new RandomResourceGame();
+        var reloaded = new RandomResourceGame();
 
         continuous.RunSteps(Steps);
         reloaded.RunSteps(Steps / 2);

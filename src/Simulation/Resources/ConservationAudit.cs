@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Loop;
 
 namespace TheGrass.Simulation.Resources;
 
@@ -22,9 +23,40 @@ public enum ConservationViolationKind
 public readonly record struct ConservationViolation(
     ConservationViolationKind Kind, string Resource, LotVariant Variant);
 
+/// <summary>A violation and the step at whose check it was first seen.</summary>
+public readonly record struct RecordedViolation(long Step, ConservationViolation Violation);
+
 /// <summary>
-/// Checks F4 and the ranges of F3 by resource and variant, at the end of a phase. It has to watch the game from its
-/// first step, as it counts entries and exits itself. It only reports: nothing is corrected to make it balance.
+/// Checks the sites after the commands of each step have applied, which is when amounts change, and keeps what does
+/// not hold, for the host to read. It is not state: nothing of it is hashed or saved.
+/// </summary>
+public sealed class ConservationCheck(ResourceSites sites) : IStepProcess
+{
+    private readonly List<RecordedViolation> _violations = [];
+
+    // A broken account stays broken: recording it every step would grow without end.
+    private readonly HashSet<ConservationViolation> _seen = [];
+
+    public ProcessDescriptor Descriptor { get; } =
+        new("resources.audit", StepPhase.Commands, Cadence.EveryStep, [], []);
+
+    public IReadOnlyList<RecordedViolation> Violations => _violations;
+
+    public void Run(in StepContext context)
+    {
+        foreach (var violation in sites.Audit.Check(sites))
+        {
+            if (_seen.Add(violation))
+            {
+                _violations.Add(new RecordedViolation(context.Step, violation));
+            }
+        }
+    }
+}
+
+/// <summary>
+/// Checks F4 and the ranges of F3 by resource and variant. It counts entries and exits itself, from the first step or
+/// from what the sites held when it was last restarted. It only reports: nothing is corrected to make it balance.
 /// </summary>
 public sealed class ConservationAudit(IContentTable<ResourceDefinition> resources) : IResourceAudit
 {
@@ -34,6 +66,16 @@ public sealed class ConservationAudit(IContentTable<ResourceDefinition> resource
     public void Entered(LotVariant variant, long quantity) => Add(_net, variant, quantity);
 
     public void Left(LotVariant variant, long quantity) => Add(_net, variant, -(Int128)quantity);
+
+    public void Restart(IEnumerable<Lot> held)
+    {
+        ArgumentNullException.ThrowIfNull(held);
+        _net.Clear();
+        foreach (var lot in held)
+        {
+            Add(_net, lot.Variant, lot.Quantity);
+        }
+    }
 
     public IReadOnlyList<ConservationViolation> Check(ResourceSites sites)
     {

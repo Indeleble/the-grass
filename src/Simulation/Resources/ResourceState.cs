@@ -15,9 +15,14 @@ namespace TheGrass.Simulation.Resources;
 /// The state of resources, the only owner of the amounts of every site. Resources are written as text ids, once each,
 /// and lots refer to them by their place in that list, so the bytes do not depend on the load integers.
 /// </summary>
-public sealed class ResourceState(IContentTable<ResourceDefinition> resources) : ISavableState
+public sealed class ResourceState(IContentTable<ResourceDefinition> resources, IResourceAudit audit) : ISavableState
 {
     private const string ResourceTable = "resources";
+
+    public ResourceState(IContentTable<ResourceDefinition> resources)
+        : this(resources, new ConservationAudit(resources))
+    {
+    }
 
     public string SystemId => ResourceTable;
 
@@ -26,7 +31,7 @@ public sealed class ResourceState(IContentTable<ResourceDefinition> resources) :
 
     private StockQueries? _stock;
 
-    public ResourceSites Sites { get; } = new();
+    public ResourceSites Sites { get; } = new(audit);
 
     public StockQueries Stock => _stock ??= new(Sites.Stock);
 
