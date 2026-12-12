@@ -93,6 +93,30 @@ public class RunBetweenStepsTests
         Assert.Same(defect, Assert.Throws<InvalidOperationException>(() => asking.Result()).InnerException);
     }
 
+    [Fact]
+    public void Threaded_PendingWhenTheStepFails_IsRefusedWithoutRunning()
+    {
+        using var gate = new StepGate(atStep: 1);
+        var defect = new InvalidTimeZoneException("broken");
+        var world = new FakeWorld();
+        world.DuringStep = () =>
+        {
+            gate.Hold(1);
+            throw defect;
+        };
+        using var runner = new ThreadedSimulationRunner(world.World);
+        runner.Authorize(1);
+        gate.WaitUntilReached();
+        var ran = false;
+        var asking = Asking.Start(() => runner.RunBetweenSteps(() => ran = true));
+        var queued = SpinWait.SpinUntil(() => runner.PendingBetweenSteps == 1, Limit);
+        gate.Open();
+
+        Assert.Same(defect, Assert.Throws<InvalidOperationException>(() => asking.Result()).InnerException);
+        Assert.True(queued);
+        Assert.False(ran);
+    }
+
     // The simulation thread would wait for itself.
     [Fact]
     public void Threaded_AskedFromTheSimulationThread_Throws()
