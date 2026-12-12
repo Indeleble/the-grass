@@ -38,6 +38,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     private WaterState _current;
     private WaterState _next;
 
+    // The step under way: its input, what its sources got and its flux equation.
+    private WaterStepInput? _input;
+    private ServedWater? _served;
     private SurfaceFlux? _flux;
     private int _substeps;
     private int _pendingSubsteps;
@@ -97,7 +100,10 @@ public sealed class CpuWaterSolver : IWaterSolver
         ThrowIfMidStep();
         ThrowIfNotSupported(input);
 
+        WaterSources.ThrowIfBeyondTheMap(_shape, input);
+
         _step = worldStep;
+        _input = input;
         _substeps = substeps;
         _pendingSubsteps = substeps;
         _flux = new SurfaceFlux(_parameters, substeps);
@@ -171,13 +177,12 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
     }
 
-    // Edits, sources and rain come with later stories; ignoring them would lose water without a word.
+    // Edits and rain come with later stories; ignoring them would lose water without a word.
     private static void ThrowIfNotSupported(WaterStepInput input)
     {
-        if (input.ElevationEdits.Count + input.Withdrawals.Count + input.Transfers.Count
-            + input.Deposits.Count + input.Rain.Count > 0)
+        if (input.ElevationEdits.Count + input.Rain.Count > 0)
         {
-            throw new NotSupportedException("The twin does not take step inputs yet.");
+            throw new NotSupportedException("The twin does not take elevation edits or rain yet.");
         }
     }
 
@@ -197,9 +202,16 @@ public sealed class CpuWaterSolver : IWaterSolver
     // The index of the substep within the step, not within the call, sets the pace of the activation.
     private void Substep(int index)
     {
+        // The sources go in once, before the chunks of the first substep are chosen.
+        if (index == 0)
+        {
+            _served = WaterSources.Apply(_current, _input!);
+        }
+
         if (index % _parameters.ActivationPeriodSubsteps == 0)
         {
-            _active.Refresh(_holdsWater, [], _clearChunk);
+            var inputs = index == 0 ? WaterSources.Chunks(_shape, _input!) : [];
+            _active.Refresh(_holdsWater, inputs, _clearChunk);
         }
 
         // Every flow has to be known before any water changes.
@@ -332,7 +344,11 @@ public sealed class CpuWaterSolver : IWaterSolver
             });
         }
 
-        _summaries[_step] = new WaterChunkSummary(_step, chunks);
+        _summaries[_step] = new WaterChunkSummary(_step, chunks)
+        {
+            ServedWithdrawals = Array.AsReadOnly(_served!.Withdrawals),
+            ServedTransfers = Array.AsReadOnly(_served.Transfers),
+        };
         if (_requestedSheet == _step)
         {
             CaptureSheet();
