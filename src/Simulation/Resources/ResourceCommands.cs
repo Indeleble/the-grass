@@ -25,10 +25,8 @@ public readonly record struct EnterResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.enter");
 
-    public static string? CheckShape(
-        in EnterResourceCommand command, LotVariantCodec variants, StockFlowCodec flows) =>
-        ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, default)
-        ?? ResourceCommands.CheckFlow(flows, command.Flow);
+    public static string? CheckShape(in EnterResourceCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, default);
 }
 
 /// <summary>
@@ -41,10 +39,8 @@ public readonly record struct EnterLooseResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.enter_loose");
 
-    public static string? CheckShape(
-        in EnterLooseResourceCommand command, LotVariantCodec variants, StockFlowCodec flows) =>
-        ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, default)
-        ?? ResourceCommands.CheckFlow(flows, command.Flow);
+    public static string? CheckShape(in EnterLooseResourceCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, default);
 }
 
 /// <summary>
@@ -63,21 +59,8 @@ public readonly record struct LeaveResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.leave");
 
-    public static string? CheckShape(
-        in LeaveResourceCommand command,
-        LotVariantCodec variants,
-        StockFlowCodec flows,
-        IContentTable<ReturnForm> returnForms)
-    {
-        var flaw = ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, default)
-            ?? ResourceCommands.CheckFlow(flows, command.Flow);
-        if (flaw is not null || command.ReturnForm is not { } form || returnForms.Contains(form))
-        {
-            return flaw;
-        }
-
-        return ReservationCommands.NamesNothing($"the return form {form}");
-    }
+    public static string? CheckShape(in LeaveResourceCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, default);
 }
 
 /// <summary>
@@ -109,7 +92,10 @@ public static class ResourceFlowRejections
 public static class ResourceCommands
 {
     public static void Register(
-        CommandTypeRegistry types, LotVariantCodec variants, StockFlowCodec flows, IContentTable<ReturnForm> returnForms)
+        CommandTypeRegistry types,
+        LotVariantCodec variants,
+        StockFlowCodec flows,
+        IContentTable<ReturnForm> returnForms)
     {
         ArgumentNullException.ThrowIfNull(types);
         ArgumentNullException.ThrowIfNull(variants);
@@ -117,19 +103,33 @@ public static class ResourceCommands
         ArgumentNullException.ThrowIfNull(returnForms);
         types.Register<EnterResourceCommand, ResourceState>(
             EnterResourceCommand.Declaration,
-            (in EnterResourceCommand command) => EnterResourceCommand.CheckShape(in command, variants, flows));
+            (in EnterResourceCommand command) =>
+                EnterResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant)
+                ?? CheckFlow(flows, command.Flow));
         types.Register<LeaveResourceCommand, ResourceState>(
             LeaveResourceCommand.Declaration,
             (in LeaveResourceCommand command) =>
-                LeaveResourceCommand.CheckShape(in command, variants, flows, returnForms));
+                LeaveResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant)
+                ?? CheckFlow(flows, command.Flow)
+                ?? CheckReturnForm(returnForms, command.ReturnForm));
         types.Register<EnterLooseResourceCommand, ResourceState>(
             EnterLooseResourceCommand.Declaration,
             (in EnterLooseResourceCommand command) =>
-                EnterLooseResourceCommand.CheckShape(in command, variants, flows));
+                EnterLooseResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant)
+                ?? CheckFlow(flows, command.Flow));
     }
 
     internal static string? CheckFlow(StockFlowCodec flows, StockFlowKey flow) =>
         flows.FlawOf(flow) is { } flaw ? ReservationCommands.NamesNothing(flaw) : null;
+
+    // No form is a matter of the kind of the exit, which its owner judges when it applies.
+    private static string? CheckReturnForm(IContentTable<ReturnForm> returnForms, int? form) =>
+        form is { } id && !returnForms.Contains(id)
+            ? ReservationCommands.NamesNothing($"the return form {id}")
+            : null;
 
     /// <summary>The command that brings that lot in as a loose pile.</summary>
     public static EnterLooseResourceCommand LooseEntry(StockFlowKey flow, CellIndex cell, Lot lot)

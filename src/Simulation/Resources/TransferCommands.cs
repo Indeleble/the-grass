@@ -43,9 +43,9 @@ public readonly record struct PickUpResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.pick_up");
 
-    public static string? CheckShape(in PickUpResourceCommand command, LotVariantCodec variants)
+    public static string? CheckShape(in PickUpResourceCommand command)
     {
-        var flaw = ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, command.Group);
+        var flaw = ReservationCommands.CheckAmount(command.Variant, command.Quantity, command.Group);
         if (flaw is not null)
         {
             return flaw;
@@ -69,8 +69,8 @@ public readonly record struct DeliverResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.deliver");
 
-    public static string? CheckShape(in DeliverResourceCommand command, LotVariantCodec variants) =>
-        ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, default)
+    public static string? CheckShape(in DeliverResourceCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, default)
         ?? (Enum.IsDefined(command.To.Kind) ? null : "it says no destination");
 }
 
@@ -84,10 +84,8 @@ public readonly record struct EnterTransitResourceCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.enter_transit");
 
-    public static string? CheckShape(
-        in EnterTransitResourceCommand command, LotVariantCodec variants, StockFlowCodec flows) =>
-        ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, command.Group)
-        ?? ResourceCommands.CheckFlow(flows, command.Flow);
+    public static string? CheckShape(in EnterTransitResourceCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, command.Group);
 }
 
 /// <summary>
@@ -120,14 +118,20 @@ public static class TransferCommands
         ArgumentNullException.ThrowIfNull(flows);
         types.Register<PickUpResourceCommand, ResourceState>(
             PickUpResourceCommand.Declaration,
-            (in PickUpResourceCommand command) => PickUpResourceCommand.CheckShape(in command, variants));
+            (in PickUpResourceCommand command) =>
+                PickUpResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant));
         types.Register<DeliverResourceCommand, ResourceState>(
             DeliverResourceCommand.Declaration,
-            (in DeliverResourceCommand command) => DeliverResourceCommand.CheckShape(in command, variants));
+            (in DeliverResourceCommand command) =>
+                DeliverResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant));
         types.Register<EnterTransitResourceCommand, ResourceState>(
             EnterTransitResourceCommand.Declaration,
             (in EnterTransitResourceCommand command) =>
-                EnterTransitResourceCommand.CheckShape(in command, variants, flows));
+                EnterTransitResourceCommand.CheckShape(in command)
+                ?? ReservationCommands.CheckVariant(variants, command.Variant)
+                ?? ResourceCommands.CheckFlow(flows, command.Flow));
         types.Register<RemoveStorageCommand, ResourceState>(
             RemoveStorageCommand.Declaration, RemoveStorageCommand.CheckShape);
     }

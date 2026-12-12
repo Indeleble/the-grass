@@ -13,9 +13,9 @@ public readonly record struct ReserveCommand(
 {
     public static CommandDeclaration Declaration { get; } = ReservationCommands.Declare("resources.reserve");
 
-    public static string? CheckShape(in ReserveCommand command, LotVariantCodec variants)
+    public static string? CheckShape(in ReserveCommand command)
     {
-        var flaw = ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, command.Group);
+        var flaw = ReservationCommands.CheckAmount(command.Variant, command.Quantity, command.Group);
         return flaw ?? (Enum.IsDefined(command.Mode) ? null : "it says no reservation mode");
     }
 }
@@ -31,8 +31,8 @@ public readonly record struct CancelReservationCommand(
     public static CommandDeclaration Declaration { get; } =
         ReservationCommands.Declare("resources.cancel_reservation");
 
-    public static string? CheckShape(in CancelReservationCommand command, LotVariantCodec variants) =>
-        ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, command.Group);
+    public static string? CheckShape(in CancelReservationCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, command.Group);
 }
 
 /// <summary>
@@ -45,8 +45,8 @@ public readonly record struct ReleaseCommitmentCommand(
     public static CommandDeclaration Declaration { get; } =
         ReservationCommands.Declare("resources.release_commitment");
 
-    public static string? CheckShape(in ReleaseCommitmentCommand command, LotVariantCodec variants) =>
-        ReservationCommands.CheckAmount(variants, command.Variant, command.Quantity, command.Group)
+    public static string? CheckShape(in ReleaseCommitmentCommand command) =>
+        ReservationCommands.CheckAmount(command.Variant, command.Quantity, command.Group)
         ?? (command.Group.Value == 0 ? "it names no group" : null);
 }
 
@@ -81,13 +81,19 @@ public static class ReservationCommands
         ArgumentNullException.ThrowIfNull(variants);
         types.Register<ReserveCommand, ResourceState>(
             ReserveCommand.Declaration,
-            (in ReserveCommand command) => ReserveCommand.CheckShape(in command, variants));
+            (in ReserveCommand command) =>
+                ReserveCommand.CheckShape(in command)
+                ?? CheckVariant(variants, command.Variant));
         types.Register<CancelReservationCommand, ResourceState>(
             CancelReservationCommand.Declaration,
-            (in CancelReservationCommand command) => CancelReservationCommand.CheckShape(in command, variants));
+            (in CancelReservationCommand command) =>
+                CancelReservationCommand.CheckShape(in command)
+                ?? CheckVariant(variants, command.Variant));
         types.Register<ReleaseCommitmentCommand, ResourceState>(
             ReleaseCommitmentCommand.Declaration,
-            (in ReleaseCommitmentCommand command) => ReleaseCommitmentCommand.CheckShape(in command, variants));
+            (in ReleaseCommitmentCommand command) =>
+                ReleaseCommitmentCommand.CheckShape(in command)
+                ?? CheckVariant(variants, command.Variant));
         types.Register<SetStorageAvailabilityCommand, ResourceState>(
             SetStorageAvailabilityCommand.Declaration, SetStorageAvailabilityCommand.CheckShape);
     }
@@ -104,7 +110,7 @@ public static class ReservationCommands
     internal static CommandDeclaration Declare(string textId) =>
         new(textId, Version: 1, ApplyStage.General, [CommandOrigin.System, CommandOrigin.Mod]);
 
-    internal static string? CheckAmount(LotVariantCodec variants, LotVariant variant, long quantity, CommitGroupId group)
+    internal static string? CheckAmount(LotVariant variant, long quantity, CommitGroupId group)
     {
         // The default value names no resource: its vectors are not set.
         if (variant.Discrete.IsDefault)
@@ -117,13 +123,12 @@ public static class ReservationCommands
             return "its quantity is not above zero";
         }
 
-        if (group.Value < 0)
-        {
-            return "its group is negative";
-        }
-
-        return variants.FlawOf(variant) is { } flaw ? NamesNothing(flaw) : null;
+        return group.Value < 0 ? "its group is negative" : null;
     }
+
+    // Asked after the shape of the command itself, which has already refused a variant left at default.
+    internal static string? CheckVariant(LotVariantCodec variants, LotVariant variant) =>
+        variants.FlawOf(variant) is { } flaw ? NamesNothing(flaw) : null;
 
     internal static string NamesNothing(string what) => $"{what} names nothing in the content of this game";
 
