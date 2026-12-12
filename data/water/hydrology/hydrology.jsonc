@@ -1,0 +1,37 @@
+// Parameters of hydrology (specification of hydrology, "Parameters"; ADR-0013 D2). Those that depend on the
+// substrate are in data/world/substrates/, those of vegetation with vegetation and those of weather with climate.
+// Proposed values, to be calibrated.
+{
+  "$schema": "hydrology.schema.json",
+  "schema_version": 1,
+  "spring_inflow_m3_per_s": 0.3,
+  "summer_inflow_m3_per_s": 0.03,
+  "autumn_inflow_m3_per_s": 0.1,
+  "winter_inflow_m3_per_s": 0.15,
+  "dry_year_factor": 0.5,
+  "wet_year_factor": 1.6,
+  "flood_peak_inflow_factor": 4,
+  "flood_peak_days": 3,
+  "flood_margin_m": 0.2,
+  "flood_hysteresis_m": 0.05,
+  "bank_tolerance_m": 60,
+  "mud_strip_days": 10,
+  "visible_min_depth_m": 0.05,
+  "dry_max_moisture_pct": 15,
+  "min_cut_length_m": 20,
+  "bank_radius_m": 4,
+  "max_transpiration_frac": 0.8,
+  "lateral_moisture_reach_m": 2,
+  "aquifer_zone_length_m": 500,
+  "aquifer_capacity_m3_per_ha": 500,
+  "aquifer_discharge_per_day": 0.01,
+  "initial_aquifer_level_frac": 0.3,
+  "settlement_manning_n": 0.035,
+  "initial_soil_moisture_pct": 10,
+  "settlement_threshold_frac_per_day": 0.01,
+  "settlement_min_threshold_m3_per_day": 1,
+  "stable_settlement_days": 5,
+  "max_settlement_days": 365,
+  "moisture_substeps_per_natural_day": 4,
+  "moisture_lead_steps": 20
+}

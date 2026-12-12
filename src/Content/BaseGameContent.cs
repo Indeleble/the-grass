@@ -38,6 +38,7 @@ public static class BaseGameContent
         RoadLimitsBinding.Parameters,
         RoadMovementBinding.Parameters,
         TerraformingBinding.Parameters,
+        HydrologyBinding.Parameters,
     ];
 
     // Those the parameter files bring along are not listed: the loader takes them from their bindings.
