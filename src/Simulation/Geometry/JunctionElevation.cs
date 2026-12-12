@@ -261,7 +261,7 @@ public sealed class JunctionElevation
             }
         }
 
-        return new(roads, end, count == 0 ? 0 : (int)Exact.Rounded(offsets, count));
+        return new(roads, end, (int)Exact.Rounded(offsets, count));
     }
 
     // The platform first: a vertex it shares with a strip lies on its plane.
