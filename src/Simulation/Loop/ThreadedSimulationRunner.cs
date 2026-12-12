@@ -28,6 +28,9 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
     private long _started;
     private int _hashRequests;
     private bool _isBusy;
+
+    // Busy with an action asked for, not with a step.
+    private bool _isServing;
     private bool _isHeldByAlert;
     private bool _isClosed;
     private Exception? _failure;
@@ -106,7 +109,8 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
             _hashRequests++;
             try
             {
-                while (_isBusy)
+                // The action being served may ask too: it is between two steps and would wait for itself.
+                while (_isBusy && !(_isServing && Thread.CurrentThread == _thread))
                 {
                     Monitor.Wait(_gate);
                 }
@@ -270,6 +274,7 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
             _isBusy = true;
             if (_betweenSteps.TryDequeue(out serve))
             {
+                _isServing = true;
                 refusal = _failure is null ? null : StepFailure(_failure);
             }
             else
@@ -316,6 +321,7 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
     private void EndWork()
     {
         _isBusy = false;
+        _isServing = false;
         Monitor.PulseAll(_gate);
     }
 
