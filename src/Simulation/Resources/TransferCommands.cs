@@ -111,7 +111,7 @@ public readonly record struct RemoveStorageCommand(SiteId Storage, ImmutableArra
 /// <summary>The registration of the commands that move amounts between sites.</summary>
 public static class TransferCommands
 {
-    public static void Register(CommandTypeRegistry types)
+    public static void Register(CommandTypeRegistry types, LotVariantCodec variants, StockFlowCodec flows)
     {
         ArgumentNullException.ThrowIfNull(types);
         types.Register<PickUpResourceCommand, ResourceState>(

@@ -121,11 +121,7 @@ internal sealed class RandomResourceGame
     private (CommandQueue Queue, StockFlowOwners Owners) Wire(ResourceState state)
     {
         var types = new CommandTypeRegistry();
-        ResourceCommands.Register(types);
-        ReservationCommands.Register(types);
-        TransferCommands.Register(types);
         var emitters = new EmitterTable([Emitter], []);
-        var queue = new CommandQueue(types, emitters);
         var owners = new StockFlowOwners(emitters, _catalogue.IdOf);
         var ownership = new ResourceOwnership(owners);
         ownership.Declare(Initial, ResourceChangeKind.Initial, Emitter);
@@ -134,8 +130,14 @@ internal sealed class RandomResourceGame
         ownership.Declare(Recovered, ResourceChangeKind.Recovery, Emitter);
         ownership.Declare(Consumed, ResourceChangeKind.Consumption, Emitter);
         owners.Close();
-        ResourceCommands.Handle(
-            queue, state, ownership, new ContentTable<ReturnForm>(Array.Empty<ContentEntry<ReturnForm>>()));
+        var forms = new ContentTable<ReturnForm>(Array.Empty<ContentEntry<ReturnForm>>());
+        var variants = new LotVariantCodec(_catalogue);
+        var flows = new StockFlowCodec(owners);
+        ResourceCommands.Register(types, variants, flows, forms);
+        ReservationCommands.Register(types, variants);
+        TransferCommands.Register(types, variants, flows);
+        var queue = new CommandQueue(types, emitters);
+        ResourceCommands.Handle(queue, state, ownership, forms);
         ReservationCommands.Handle(queue, state.Sites);
         TransferCommands.Handle(queue, state, ownership);
         return (queue, owners);

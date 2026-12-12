@@ -27,12 +27,12 @@ public class RemovedStorageTests
         _audit = new ConservationAudit(_catalogue);
         _state = new ResourceState(_catalogue, _audit);
         var types = new CommandTypeRegistry();
-        TransferCommands.Register(types);
         var emitters = new EmitterTable([Owner], []);
-        _queue = new CommandQueue(types, emitters);
         var owners = new StockFlowOwners(emitters, _catalogue.IdOf);
         var ownership = new ResourceOwnership(owners);
         owners.Close();
+        TransferCommands.Register(types, new LotVariantCodec(_catalogue), new StockFlowCodec(owners));
+        _queue = new CommandQueue(types, emitters);
         TransferCommands.Handle(_queue, _state, ownership);
     }
 

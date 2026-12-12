@@ -37,9 +37,7 @@ public class EntryAndExitTests
         _storage = _state.Sites.Create(SiteKind.Storage);
 
         var types = new CommandTypeRegistry();
-        ResourceCommands.Register(types);
         var emitters = new EmitterTable([Miner, Needs, Scenario], ["mod_a"]);
-        _queue = new CommandQueue(types, emitters);
 
         _owners = new StockFlowOwners(emitters, _catalogue.IdOf);
         var ownership = new ResourceOwnership(_owners);
@@ -51,6 +49,8 @@ public class EntryAndExitTests
 
         var forms = new ContentTable<ReturnForm>(
             BaseForms.Select(id => new ContentEntry<ReturnForm>(id, new ReturnForm(), "base")));
+        ResourceCommands.Register(types, new LotVariantCodec(_catalogue), new StockFlowCodec(_owners), forms);
+        _queue = new CommandQueue(types, emitters);
         ResourceCommands.Handle(_queue, _state, ownership, forms);
     }
 
@@ -66,7 +66,6 @@ public class EntryAndExitTests
     // CA-11 (i), (ii) and (iii).
     [Theory]
     [InlineData(null, Miner, 4)]
-    [InlineData("mining.dreamt", Miner, 5)]
     [InlineData("mining.excavated", Needs, 6)]
     public void Apply_EntryWithoutTypeOfAnUnknownTypeOrByAnotherSystem_ChangesNothing(
         string? flow, string system, int reason)
@@ -100,11 +99,9 @@ public class EntryAndExitTests
         Assert.Equal(Metres("1"), Stored(id));
     }
 
-    // CA-11: only a return takes a form, and only one of the list.
+    // CA-11: only a return takes a form.
     [Theory]
     [InlineData(null, false)]
-    [InlineData(2, false)]
-    [InlineData(-1, false)]
     [InlineData(Atmosphere, true)]
     public void Apply_Return_NeedsAFormOfTheList(int? form, bool accepted)
     {
@@ -123,6 +120,18 @@ public class EntryAndExitTests
         Seed("wood", "1");
 
         AssertRejected(ResourceFlowRejections.WrongReturnForm, Apply(Leave(Needs, Burnt, "wood", "1", Atmosphere)));
+    }
+
+    // CA-11 and CA-MON021-5: a type nobody declared, or a form outside the list, is refused when sent.
+    [Fact]
+    public void Emit_AnUnknownFlowOrReturnForm_Throws()
+    {
+        Seed("stone", "1");
+
+        Assert.Throws<ArgumentException>(() => Enter(Miner, Flow("mining.dreamt"), Stone("5")));
+        Assert.Throws<ArgumentException>(() => Leave(Needs, Vented, "stone", "1", 2));
+        Assert.Throws<ArgumentException>(() => Leave(Needs, Vented, "stone", "1", -1));
+        Assert.Equal(Metres("1"), Stored("stone"));
     }
 
     // CA-06b
@@ -185,24 +194,17 @@ public class EntryAndExitTests
         Assert.Equal(lot.Variant, stored.Variant);
     }
 
-    // A command carries the lot in parts, so what a lot could never be is rejected, not applied.
+    // A command carries the lot in parts, so sums that do not match its attributes are rejected, not applied.
     [Theory]
-    [InlineData(99, 0, 0)] // a resource that is not loaded
-    [InlineData(0, 2, 1)] // a discrete value past the list
-    [InlineData(0, 0, 0)] // a sum short
-    [InlineData(0, 0, 2)] // a sum too many
-    public void Apply_EntryOfALotThatCannotBe_IsRejected(int resource, int substrate, int sums)
+    [InlineData(0)] // a sum short
+    [InlineData(2)] // a sum too many
+    public void Apply_EntryOfALotThatCannotBe_IsRejected(int sums)
     {
         var variant = Lot.Create(
             _catalogue, "earth", 1, [("substrate", "clay"), ("soil", "with")], [("ph", 7_000)]).Variant;
-        var forged = variant with
-        {
-            ResourceId = resource == 0 ? variant.ResourceId : resource,
-            Discrete = [substrate, 0],
-        };
 
         var ticket = _queue.SinkForSystem(Miner).Emit(new EnterResourceCommand(
-            Key(Excavated), _storage, forged, 1, [.. Enumerable.Repeat((Int128)7_000, sums)]));
+            Key(Excavated), _storage, variant, 1, [.. Enumerable.Repeat((Int128)7_000, sums)]));
 
         AssertRejected(ResourceFlowRejections.MalformedLot, Apply(ticket));
         Assert.Empty(_state.Sites.LotsOf(_storage));

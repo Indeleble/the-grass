@@ -1,11 +1,11 @@
 # Historia 021: La comprobación de forma de los comandos de recursos valida el contenido
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-021
+> **Rama**: sesion/r30-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12
 > **Última actualización**: 2026-12-12
@@ -50,6 +50,9 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~ResourceCommandShapeTests|FullyQualifiedName~EntryAndExitTests"`, con `Register` recibiendo ya los códecs y la tabla sin usarlos:
+- `ResourceCommandShapeTests.Emit_AVariantThatNamesNothing_…` (12 defectos), `Emit_AStockFlowKeyThatNamesNoFlow_…`, `Emit_AReturnFormOutsideItsTable_…`, `QueueState_AfterRefusedCommandsOfAMod_…` y `EntryAndExitTests.Emit_AnUnknownFlowOrReturnForm_Throws`
+- En todos: `Assert.Throws() Failure: No exception was thrown`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -91,7 +91,8 @@ public static class ResourceFlowRejections
 /// <summary>The registration of the commands of entries and exits.</summary>
 public static class ResourceCommands
 {
-    public static void Register(CommandTypeRegistry types)
+    public static void Register(
+        CommandTypeRegistry types, LotVariantCodec variants, StockFlowCodec flows, IContentTable<ReturnForm> returnForms)
     {
         ArgumentNullException.ThrowIfNull(types);
         types.Register<EnterResourceCommand, ResourceState>(

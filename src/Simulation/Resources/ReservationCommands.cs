@@ -75,7 +75,7 @@ public static class ReservationRejections
 /// <summary>The registration of the commands of reservations and commitments.</summary>
 public static class ReservationCommands
 {
-    public static void Register(CommandTypeRegistry types)
+    public static void Register(CommandTypeRegistry types, LotVariantCodec variants)
     {
         types.Register<ReserveCommand, ResourceState>(ReserveCommand.Declaration, ReserveCommand.CheckShape);
         types.Register<CancelReservationCommand, ResourceState>(
