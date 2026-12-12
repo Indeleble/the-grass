@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.MapGeneration;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
@@ -116,13 +117,25 @@ public sealed class RoadMovementDataTests
         AssertRejection(errors, rejected, "water_hysteresis_m");
     }
 
+    // A data mod can add a substrate but cannot change a parameter file, so the load cannot ask for its factor.
     [Fact]
-    public void Validate_SubstrateWithoutFactor_IsRejectedNamingIt()
+    public void Validate_SubstrateWithoutFactor_IsAccepted()
     {
         var errors = ErrorsOf(root => root["substrate_surface_factors"]!.AsArray().RemoveAt(0));
 
-        var error = Assert.Single(errors);
-        Assert.Contains("'gravel'", error.Reason, StringComparison.Ordinal);
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public void BaseData_EverySubstrate_HasItsFactor()
+    {
+        var content = DataFolderTests.LoadBaseGame();
+        var substrates = (IContentTable<Substrate>)content.Tables[SubstrateBinding.Name];
+
+        var factors = BaseMovement().SubstrateSurfaceFactors;
+
+        Assert.Equal(substrates.Count, factors.Length);
+        Assert.All(factors, factor => substrates.IdOf(factor.Substrate));
     }
 
     [Fact]
