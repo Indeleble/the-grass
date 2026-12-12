@@ -15,4 +15,13 @@ public sealed record WaterSolverParameters
     public required Ratio CflSurfaceFactor { get; init; }
 
     public required int MinSubsteps { get; init; }
+
+    /// <summary>Weight of the de Almeida diffusion on the surface flow (θ); 1 turns it off.</summary>
+    public required Ratio DiffusionTheta { get; init; }
+
+    /// <summary>Manning's n, uniform until the terrain gives it per cell.</summary>
+    public required Ratio ManningRoughness { get; init; }
+
+    /// <summary>A face with a sheet no deeper than this carries no flow.</summary>
+    public required Ratio MinFlowDepthMetres { get; init; }
 }

@@ -21,9 +21,12 @@ public sealed class WaterState
     {
         ArgumentNullException.ThrowIfNull(shape);
 
+        Shape = shape;
         _water = new int[shape.CellCount];
         _flows = new float[shape.FaceCount];
     }
+
+    public GridShape Shape { get; }
 
     public int WaterAt(CellIndex cell)
     {

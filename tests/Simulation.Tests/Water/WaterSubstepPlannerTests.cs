@@ -15,6 +15,9 @@ public class WaterSubstepPlannerTests
         CflAlpha = new Ratio(17, 20),
         CflSurfaceFactor = new Ratio(4, 5),
         MinSubsteps = 2,
+        DiffusionTheta = new Ratio(9, 10),
+        ManningRoughness = new Ratio(35, 1000),
+        MinFlowDepthMetres = new Ratio(1, 10_000),
     };
 
     [Theory]

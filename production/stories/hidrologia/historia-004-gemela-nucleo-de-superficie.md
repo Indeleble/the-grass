@@ -1,13 +1,13 @@
 # Historia 004: Gemela: núcleo de superficie
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/hidrologia-004-gemela-nucleo-de-superficie
+> **Rama**: sesion/r5-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -49,7 +49,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CpuWaterSolverFlowTests"`
+```
+System.NotImplementedException : The method or operation is not implemented.  (18 de 18 fallan)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
