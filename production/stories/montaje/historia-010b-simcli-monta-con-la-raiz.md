@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/dev-montaje-010b
 > **Sesión**: **admin** (toca `tools/SimCli`)
-> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -26,10 +26,12 @@
 - [ ] CA-MON010b-2 (criterio 1 de ADR-0029): test de arquitectura que comprueba que `CommandQueue`, `SimulationStep` y `SimulationWorld` solo se construyen en `src/Simulation/Session/` dentro de `src` y `tools` (los tests quedan fuera).
 - [ ] CA-MON010b-3: `--seed` llega a la raíz: `--seed 1 --days 3` dos veces da el mismo hash; `--seed 2`, otro.
 - [ ] CA-MON010b-4: la cabecera escribe hash de `data/`, semilla, mods cargados (de la raíz) y la lista de sistemas ausentes en orden fijo.
-- [ ] CA-MON010b-5: los fallos de mods del destino de D6 salen en el informe.
+- [ ] CA-MON010b-5: los fallos de mods del destino de D6 salen en el informe. Como SimCli corre con cero mods en el MVP, se prueba sobre `RunReport` con un destino de fallos con dos entradas (mod y día, en orden de llegada); con cero fallos la línea dice «none».
+- [ ] CA-MON010b-6 (revisión r36): `--seed 1` y `--seed 2` dan hashes distintos (lo que 010a no puede exigir sin terreno distinto); el test de arquitectura de CA-2 falla hoy por `tools/SimCli/Program.cs:62-63` (fallo inicial esperado).
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: mientras no esté el orquestador (estado-de-la-partida 004), SimCli obtiene el terreno con `MapGenerator` y la semilla antes de llamar a la raíz; cuando exista, crea por el orquestador (011)]`.
+- Revisión r36: ese camino provisional del terreno lo repite 013 en `Game`. Para no tener dos montajes del terreno (ADR-0029 descarta «dos raíces»), se escribe una sola vez en `src/Simulation/Session/` (p. ej. un método de la raíz o de la petición que genera el terreno con la semilla) y SimCli y `Game` lo llaman; desaparece cuando exista el orquestador. Si eso añade un archivo de `src`, sigue dentro del límite (3 de 6). Ver la decisión D-2 del informe `production/informes/revisiones/historias-montaje-raiz-2026-12-12.md`.
 
 ## Fuera de alcance
 - Guardar desde SimCli (guardado-y-carga 015). Línea base (017).

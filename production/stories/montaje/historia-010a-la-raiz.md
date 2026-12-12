@@ -7,7 +7,7 @@
 > **Estimación**: L
 > **Rama**: sesion/dev-montaje-010a
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -25,14 +25,17 @@
 - [ ] CA-MON010a-1: `GameSession.Build` con el contenido real (o el de prueba de los tests) y una semilla devuelve un mundo en el paso 0 que da 3 días de pasos sin excepción, con todos los manejadores y códecs de 001 y 002 registrados y la cola cerrada.
 - [ ] CA-MON010a-2 (criterio 2 de ADR-0029): quitar un códec, registrar un estado del hash sin envoltorio de guardado (p. ej. `SettlerTable` suelta) o montar un `ResourceState` sin el proceso `resources.audit` sobre sus `Sites` hace fallar `Build` con un error que nombra la pieza (tipo de comando, `SystemId` o «conservation audit»). La auditoría en sí no puede faltar (`ResourceSites` la exige); lo que se puede olvidar es el proceso, así que la comprobación recibe la lista de procesos y se prueba con una lista sin él.
 - [ ] CA-MON010a-3 (criterio 3): lista dorada del orden de procesos de la raíz real, con `resources.audit` (`ConservationCheck`) en la fase 1, `terrain.changes` último de la fase 1, `work.assign` antes de `needs.step`, `attributes.daily` antes de `lifecycle.daily`, `needs.shelter` después y `mods.host` en la fase 4; `loop.subscribers` no aparece.
-- [ ] CA-MON010a-4: la semilla de la petición es la única que alimenta `WorldSeed`/`KeyedRandom` y el registro de propósitos; dos semillas distintas dan hashes distintos tras un día con colonos creados por comando, y la misma, el mismo.
-- [ ] CA-MON010a-5: montar dos veces registrando sistemas en distinto orden da el mismo hash (determinismo de ADR-0029).
+- [ ] CA-MON010a-4: la semilla de la petición es la única que alimenta `WorldSeed`/`KeyedRandom` y el registro de propósitos: un sorteo de un propósito registrado da el mismo valor con la misma semilla y otro con una distinta, y la misma semilla, el mismo contenido y los mismos comandos dan el mismo hash tras un día con colonos creados por comando. (Revisión r36: «dos semillas, hashes distintos» no se exige aquí, porque `KeyedRandom` no tiene estado y en un día sin terreno distinto ningún sorteo tiene por qué cambiar el estado; lo comprueba 010b con el terreno generado.)
+- [ ] CA-MON010a-5: montar dos veces registrando sistemas en distinto orden da el mismo hash (determinismo de ADR-0029). El orden se varía por una costura interna de la raíz (p. ej. las listas de cada paso de D3 barajadas por el test), no por otro montaje.
 - [ ] CA-MON010a-6: `AbsentSystems` lista los neutros de `SessionPorts` (009) y la lista de mods cargados (vacía en el MVP); `attributes` y `work` salen de la lista según los procesos registrados (están solo si `attributes.daily` y `work.assign` son los neutros), porque `SessionPorts` no ve los procesos y los pone siempre (`SessionPorts.cs:32`); un fallo de mod de prueba queda en el destino de fallos y no se pierde.
-- [ ] CA-MON010a-8: GIVEN un mod de prueba que emite `resources.enter` con un recurso inexistente y con `Continuous` sin asignar THEN el fallo del mod queda en el destino de fallos (021), el hash y el guardado de la frontera siguiente no lanzan y la partida sigue.
 - [ ] CA-MON010a-7: se registran los estados por su envoltorio (`LifecycleSavableState`, `NeedsSavableState`), `ResourceState`, `GameStateMachine` y `DeferredDayState`; un guardado en el paso 0 se puede hacer sin error.
+- [ ] CA-MON010a-8: GIVEN un mod de prueba (definido en el test, emite por `ModCommandBridge.Emit`) que emite `resources.enter` con un recurso inexistente y con `Continuous` sin asignar THEN el comando sale rechazado (021), el hash y el guardado de la frontera siguiente no lanzan y la partida sigue.
+- [ ] CA-MON010a-9 (revisión r36): `SessionRequest` lleva el contador de pasos con el que se inicia `ModHost` (0 al crear; el de la cabecera al cargar, ADR-0029 D6). Un mod de prueba que lee el reloj en su `Initialize` ve el paso 10 cuando la petición trae 10 (y 0 por defecto), y los estados del mundo construido incluyen las secciones de los mods (`ModHost.SaveSections`, que lanza si el anfitrión no está iniciado).
 
 ## Notas de implementación
 - Partir por pasos de D3, cada uno en su archivo (riesgo previsto en el ADR). Un test puede sustituir un puerto, nunca escribir otro montaje.
+- Revisión r36: para que CA-2 y CA-5 se puedan probar sin otro montaje, cada comprobación de D3 es una función interna que recibe sus listas (códecs y manejadores; estados; procesos) y `Build` solo las llama. El test pasa la lista incompleta a la función, no a `Build`.
+- Revisión r36: el contador de pasos de `ModHost` va en la petición desde ya (CA-9) para que 011 no tenga que cambiar la firma de `Build`. Sin él, la carga tendría que iniciar el anfitrión fuera de la raíz o reabrir esta historia.
 - `[PREGUNTA: aplicada la recomendada: como `TerrainGrid` no existe sin `InitialTerrain`, la petición trae el terreno ya construido (generado por el orquestador o leído del guardado) y el mundo es «vacío» de colonos y recursos, no de terreno. La principal debe confirmarlo frente a ADR-0029 D2]`.
 - El orden de la lista `others` de `NeedsLifecycleEvents` es fijo y queda documentado en `SessionProcesses` hasta que el ADR del puente (012) dé un solo dueño a la liberación al morir.
 - Los códecs y las comprobaciones de forma de recursos (021) comparten `LotVariantCodec`, `StockFlowCodec` (con `StockFlowOwners` cerrado antes del primer hash) y la tabla de formas de retorno.

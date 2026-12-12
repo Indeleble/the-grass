@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/dev-montaje-013
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -30,7 +30,10 @@
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: un autoload `SessionHost` (nodo) que monta y guarda la sesión; la escena principal llega con la vista. Autoload nuevo: pedir permiso al usuario al empezar, por ser una pieza nueva de `Game`]`.
-- El terreno inicial: el mismo camino que SimCli (010b) hasta que exista el orquestador.
+- El terreno inicial: el mismo camino que SimCli (010b) hasta que exista el orquestador, llamando a la misma pieza de `src/Simulation/Session/` (no una copia en `Game`; ver 010b).
+- Revisión r36 (CA-1): la entrega (pausa a 1x y primera publicación completa con `StandAt`) es de ADR-0024 D5 y la conecta 011 al crear y cargar. Si 013 va antes que 011, `SessionHost` pide `StandAt` y la publicación por `RunBetweenSteps` y no escribe otra entrega; cuando 011 esté, se usa la suya.
+- Revisión r36: `BaseGameContent.Load` recibe una carpeta del sistema de archivos. En el editor, `data/` está junto al proyecto; dónde va `data/` en el juego exportado (fuera o dentro del `.pck`) no está decidido en ningún ADR leído. `[PREGUNTA: aplicada la recomendada: esta historia resuelve solo el caso del editor con `ProjectSettings.GlobalizePath`; el exportado queda para la historia de empaquetado]`.
+- Revisión r36 (CA-3): el test de arquitectura recorre el código fuente de `src/Game` (como hace 010b con `tools`), no su ensamblado, que no se carga sin Godot.
 
 ## Fuera de alcance
 - Vista, cámara y UI de la partida. Guardar desde el menú.
@@ -49,9 +52,9 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 004, 005, 010a.
+- Depende de: 004, 005, 010a, 010b (amplía su test de arquitectura y comparte el camino provisional del terreno).
 - Desbloquea: la épica de Presentación que dibuje la partida.
-- En paralelo con: 010b, 011, 014.
+- En paralelo con: 011, 014 (no con 010b: ver arriba).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

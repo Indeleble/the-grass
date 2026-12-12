@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/dev-montaje-014
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -25,7 +25,7 @@
 - [ ] CA-MON014-1: no existen `SubscriberPhase`, `IStepSubscriber` ni `ISubscriberErrorSink`; build y todos los tests en verde.
 - [ ] CA-MON014-2: la lista dorada de 010a sigue igual (no contenía `loop.subscribers`).
 - [ ] CA-MON014-3: los casos de `SubscriberPhaseTests` que probaban contención de mods tienen equivalente en los tests de `ModHost`; si alguno no lo tiene, se añade a los de `ModHost` antes de borrar (en commit de test).
-- [ ] CA-MON014-4: la superficie pública de `ModApi` no cambia (lista dorada de ModApi intacta).
+- [ ] CA-MON014-4: la superficie pública de `ModApi` no cambia (`ModApiSurfaceGolden`, en `tests/Simulation.Tests/Architecture/`, intacta).
 
 ## Notas de implementación
 - Refactor: el historial muestra primero el test que faltara en `ModHost` y después el borrado.
@@ -47,7 +47,7 @@ N/A.
 **Tipo**: Refactor · **Exigido**: tests en verde antes y después; commit de refactor separado.
 
 ## Dependencias
-- Depende de: 010a.
+- Depende de: 010a (solo para CA-2; el borrado en sí no la necesita: comprobado el 2026-12-12 que ningún archivo de `src` ni `tools` usa estas piezas).
 - Desbloquea: —
 - En paralelo con: 010b, 011, 013.
 
