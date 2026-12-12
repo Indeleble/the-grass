@@ -1,11 +1,11 @@
 # Historia 001: Códecs de los comandos de ciclo de vida y necesidades
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-001
+> **Rama**: sesion/r13-codecs
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -45,7 +45,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleCommandCodecsTests|FullyQualifiedName~NeedsCommandCodecsTests"` — 44 de 44 con error, todos por la firma vacía de `AddTo`:
+```
+Con error ...LifecycleCommandCodecsTests.WriteThenRead_CreateFounder_GivesAnEqualCommand(numerator: 5, denominator: 2)
+Con error ...LifecycleCommandCodecsTests.QueueState_WithAPendingCommandOfEachType_HashesAndLoadsWithTheSameHash
+Con error ...NeedsCommandCodecsTests.Write_SetWorkday_GivesTheGoldenBytes
+  System.NotImplementedException : The method or operation is not implemented.   (×44)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
