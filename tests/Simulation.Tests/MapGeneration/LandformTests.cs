@@ -76,6 +76,18 @@ public sealed class LandformTests
         }));
     }
 
+    // CA-04c: no hole along the axis where the wadi crosses flats. In valle-58 the axis passes 1.26 m from the
+    // centre of a cell of the floodplain, farther than the flat floor reaches.
+    [Fact]
+    public void WadiAxis_OverTheFlats_HasNoHole()
+    {
+        var valley = new Valley("valle-58", Data);
+
+        Assert.All(valley.Skeleton.Wadis.Streams, wadi => Assert.All(
+            Vertices(wadi.Line), at => Assert.True(
+                valley.At(at).Form is ValleyForm.Wadi or ValleyForm.Channel, $"{valley.At(at).Form} at {at}")));
+    }
+
     // CA-04c: the terrain follows the bed of the axis.
     [Fact]
     public void WadiCells_OnTheAxis_AreAtItsBed()
