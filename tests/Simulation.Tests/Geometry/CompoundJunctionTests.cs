@@ -393,7 +393,7 @@ public class CompoundJunctionTests
     [InlineData(12_000)]
     public void Merge_AbsorbedRoadToAnotherJunction_HasTheSameContourInBoth(int partnerLengthMm)
     {
-        var nodes = Ladder(new(0, 4_000, 3_000, 90, 20_000, partnerLengthMm, PartnerJoins: false));
+        var nodes = Ladder(new(90, 4_000, 3_000, 90, 20_000, partnerLengthMm, PartnerJoins: false));
 
         AssertSameStretch(nodes, segmentId: 100);
     }
@@ -402,7 +402,7 @@ public class CompoundJunctionTests
     [Fact]
     public void Merge_RoadsAbsorbedAtBothEnds_HaveTheSameContourInBoth()
     {
-        var nodes = Ladder(new(0, 4_000, 3_000, 90, 20_000, 20_000, PartnerJoins: true));
+        var nodes = Ladder(new(90, 4_000, 3_000, 90, 20_000, 20_000, PartnerJoins: true));
 
         AssertSameStretch(nodes, segmentId: 100);
         AssertSameStretch(nodes, segmentId: 101);
@@ -416,7 +416,7 @@ public class CompoundJunctionTests
     [InlineData(20_000, true)]
     public void Merge_AbsorbedRoadToAnotherJunction_GivesTheSameCellsInBoth(int partnerLengthMm, bool joins)
     {
-        var nodes = Ladder(new(0, 4_000, 3_000, 90, 20_000, partnerLengthMm, joins));
+        var nodes = Ladder(new(90, 4_000, 3_000, 90, 20_000, partnerLengthMm, joins));
         var junctions = Merge(nodes);
         var near = junctions[0].Pieces!;
         var far = junctions[1].Pieces!;
@@ -466,7 +466,7 @@ public class CompoundJunctionTests
     [InlineData(true)]
     public void Merge_AbsorbedRoadToAnotherJunction_DoesNotDependOnTheOrderOfTheInput(bool joins)
     {
-        var nodes = Ladder(new(0, 4_000, 3_000, 90, 20_000, 20_000, joins));
+        var nodes = Ladder(new(90, 4_000, 3_000, 90, 20_000, 20_000, joins));
         var shuffled = nodes.Reverse()
             .Select(node => node with { Branches = [.. node.Branches.Reverse()] })
             .ToArray();

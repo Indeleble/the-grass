@@ -15,7 +15,7 @@ internal static class SideBySideRoads
 {
     // Technical value: what rounding both ends of two parallel roads to the grid may open between them, in
     // geometric tolerances.
-    private const int RoundingInTolerances = 3;
+    internal const int RoundingInTolerances = 3;
 
     /// <summary>
     /// Whether the next road anticlockwise lies on the left of this one, touching or covering part of it, with
@@ -41,12 +41,11 @@ internal static class SideBySideRoads
     }
 
     /// <summary>
-    /// Levels the cuts of every run of such roads and gives each pair one border. False when one of a pair
-    /// ends before the other starts.
+    /// Gives each pair of such roads one border, their cuts being level. False when one of a pair ends before
+    /// the other starts.
     /// </summary>
     public static bool Join(BranchAxis[] ring, bool[] onTop, long[] cuts, int toleranceMm)
     {
-        LevelCuts(ring, onTop, cuts);
         for (var i = 0; i < ring.Length; i++)
         {
             var j = (i + 1) % ring.Length;
@@ -59,8 +58,9 @@ internal static class SideBySideRoads
         return true;
     }
 
+    /// <summary>Makes the roads of every run start level with the one whose cut is farthest.</summary>
     // As many passes as roads carry the farthest cut to the end of any run.
-    private static void LevelCuts(BranchAxis[] ring, bool[] onTop, long[] cuts)
+    public static void LevelCuts(BranchAxis[] ring, bool[] onTop, long[] cuts)
     {
         for (var pass = 0; pass < ring.Length; pass++)
         {
@@ -77,39 +77,63 @@ internal static class SideBySideRoads
         }
     }
 
-    // The border runs up the middle of the shared band to where the shorter road ends, then steps over to the
-    // edge of the longer one, which carries on at its own width. Both strips take the very same points.
+    // The border runs up the middle of the shared band to where the shorter road ends, or to where the
+    // junction at the far end of one takes it over, then steps over to the edge of the road that carries on at
+    // its own width. Both strips take the very same points.
     private static bool ShareBorder(
         BranchAxis axis, BranchAxis next, (long Own, long Next) cuts, int toleranceMm)
     {
         var ahead = AheadOf(axis, next.Node);
-        var (far, nextFar) = (axis.Length, ahead + next.Length);
-        var end = Math.Min(far, nextFar);
+        var end = Math.Min(Math.Min(axis.Length, ahead + next.Length), Math.Min(axis.Limit, ahead + next.Limit));
         if (cuts.Own >= axis.Length || cuts.Next >= next.Length || end <= cuts.Own)
         {
             return false;
         }
 
+        var rounding = RoundingInTolerances * toleranceMm;
+        var taken = (Own: axis.ReachesFarCut(end, rounding), Next: next.ReachesFarCut(end - ahead, rounding));
         var middle = ((2.0 * LeftOf(axis, next.Node)) + axis.WidthMm - next.WidthMm) / 4;
-        Mm2[] border = [axis.Beside(cuts.Own, middle), axis.Beside(end, middle)];
-        Mm2[] ownRest = [];
-        Mm2[] nextRest = [];
-        if (far - nextFar > RoundingInTolerances * toleranceMm)
+
+        // Both taken over: the two junctions meet on the middle line and no road steps out.
+        if (taken.Own && taken.Next)
         {
-            border = [.. border, axis.PointAt(end, BranchSide.Left)];
-            ownRest = [axis.PointAt(axis.Length, BranchSide.Left)];
-        }
-        else if (nextFar - far > RoundingInTolerances * toleranceMm)
-        {
-            border = [.. border, next.PointAt(end - ahead, BranchSide.Right)];
-            nextRest = [next.PointAt(next.Length, BranchSide.Right)];
+            Mm2[] start = [axis.Beside(cuts.Own, middle)];
+            axis.ShareBorder(BranchSide.Left, cuts.Own, start, continues: false);
+            next.ShareBorder(BranchSide.Right, cuts.Next, start, continues: false);
+
+            return true;
         }
 
-        axis.ShareBorder(BranchSide.Left, cuts.Own, [.. border, .. ownRest]);
-        next.ShareBorder(BranchSide.Right, cuts.Next, [.. border, .. nextRest]);
+        var (ownCarriesOn, nextCarriesOn) = CarryingOn(taken, axis.Length - ahead - next.Length, rounding);
+        Mm2[] border = [axis.Beside(cuts.Own, middle), axis.Beside(end, middle)];
+        Mm2[] step = ownCarriesOn ? [axis.PointAt(end, BranchSide.Left)]
+            : nextCarriesOn ? [next.PointAt(end - ahead, BranchSide.Right)]
+            : [];
+        border = [.. border, .. step];
+
+        axis.ShareBorder(BranchSide.Left, cuts.Own, border, ownCarriesOn);
+        next.ShareBorder(BranchSide.Right, cuts.Next, border, nextCarriesOn);
+        FollowTheTakenRoad(axis, next, taken, (axis.Length - ahead - next.Length, rounding));
 
         return true;
     }
+
+    private static void FollowTheTakenRoad(
+        BranchAxis axis, BranchAxis next, (bool Own, bool Next) taken, (long OwnExcess, int Rounding) ends)
+    {
+        if (taken.Own && -ends.OwnExcess > ends.Rounding)
+        {
+            next.Follow(BranchSide.Right, axis);
+        }
+        else if (taken.Next && ends.OwnExcess > ends.Rounding)
+        {
+            axis.Follow(BranchSide.Left, next);
+        }
+    }
+
+    // The road the far junction takes over goes on at its own width; with neither, the longer one does.
+    private static (bool Own, bool Next) CarryingOn((bool Own, bool Next) taken, long ownExcess, int rounding) =>
+        taken.Own || taken.Next ? taken : (ownExcess > rounding, -ownExcess > rounding);
 
     private static (long X, long Z) WayOf(BranchAxis axis) =>
         ((long)axis.Heading.X - axis.Node.X, (long)axis.Heading.Z - axis.Node.Z);
@@ -187,17 +211,32 @@ public sealed class CompoundJunction
     {
         var sorted = nodes.ToArray();
         Array.Sort(sorted, static (first, second) => first.Id.CompareTo(second.Id));
-        var junctions = new List<CompoundJunction>();
+        var plans = new List<Plan>();
         foreach (var group in Groups(sorted, shape, limits))
         {
             if (group.Length > 1 || group[0].Branches.Length > 1)
             {
-                junctions.Add(Of(group, shape, limits));
+                plans.Add(PlanOf(group, shape));
             }
         }
 
-        return [.. junctions];
+        JoinFarEnds(plans);
+
+        // Every border is shared before any junction is drawn: a strip reads the ones at both its ends.
+        var shared = plans.ConvertAll(
+            static plan => plan.Draft is { } draft && JunctionBuilder.ShareBorders(draft));
+        var junctions = new CompoundJunction[plans.Count];
+        for (var i = 0; i < junctions.Length; i++)
+        {
+            junctions[i] = Of(plans[i], shared[i], limits);
+        }
+
+        return junctions;
     }
+
+    // A junction before it is drawn, or why it cannot be.
+    private readonly record struct Plan(
+        JunctionNode[] Nodes, int OuterCount, JunctionDraft? Draft, string? Failure);
 
     // The nodes of each junction, kept in identifier order.
     private static List<JunctionNode[]> Groups(JunctionNode[] nodes, JunctionShape shape, JunctionLimits limits)
@@ -285,27 +324,51 @@ public sealed class CompoundJunction
         }
     }
 
-    private static CompoundJunction Of(JunctionNode[] nodes, JunctionShape shape, JunctionLimits limits)
+    private static CompoundJunction Of(Plan plan, bool shared, JunctionLimits limits)
     {
-        var axes = Array.ConvertAll(
-            nodes,
-            node => JunctionBuilder.AnticlockwiseFromLowest(
-                node.Position, JunctionBuilder.AxesOf(node.Position, node.Branches)));
-        var inner = InnerSegments(nodes);
-        var outerCount = -2 * inner.Count;
-        foreach (var node in nodes)
+        var pieces = shared ? JunctionBuilder.Assemble(plan.Draft!) : null;
+        var reason = pieces is null ? plan.Failure ?? JunctionLimits.OverlapReason : null;
+        if (pieces is not null && !CoversEveryNode(pieces, plan.Nodes))
         {
-            outerCount += node.Branches.Length;
+            (pieces, reason) = (null, JunctionLimits.OverlapReason);
         }
 
-        var pieces = Draw(nodes, axes, inner, outerCount, shape, out var reason);
-        var cause = limits.CheckBranchCount(outerCount) ?? FirstNarrowAngle(nodes, limits);
+        var cause = limits.CheckBranchCount(plan.OuterCount) ?? FirstNarrowAngle(plan.Nodes, limits);
         if (cause is null && reason is not null)
         {
             cause = new JunctionCause(reason, 0, 0);
         }
 
-        return new(Array.ConvertAll(nodes, node => node.Id), outerCount, pieces, cause);
+        return new(Array.ConvertAll(plan.Nodes, node => node.Id), plan.OuterCount, pieces, cause);
+    }
+
+    // A road in the rings of two junctions joins them: each learns where the other one cuts it.
+    private static void JoinFarEnds(List<Plan> plans)
+    {
+        // Only looked up, never walked.
+        var seen = new Dictionary<long, (BranchAxis Road, long Cut)>();
+        foreach (var plan in plans)
+        {
+            if (plan.Draft is not { } draft)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < draft.Ring.Length; i++)
+            {
+                var (road, cut) = (draft.Ring[i], draft.Cuts[i]);
+                if (seen.TryGetValue(road.SegmentId, out var far))
+                {
+                    var shortMm = SideBySideRoads.RoundingInTolerances * draft.ToleranceMm;
+                    road.JoinFarEnd(far.Road, far.Cut, cut, shortMm);
+                    far.Road.JoinFarEnd(road, cut, far.Cut, shortMm);
+                }
+                else
+                {
+                    seen.Add(road.SegmentId, (road, cut));
+                }
+            }
+        }
     }
 
     private static JunctionCause? FirstNarrowAngle(JunctionNode[] nodes, JunctionLimits limits)
@@ -340,30 +403,29 @@ public sealed class CompoundJunction
         return inner;
     }
 
-    private static JunctionPieces? Draw(
-        JunctionNode[] nodes,
-        BranchAxis[][] axes,
-        HashSet<long> inner,
-        int outerCount,
-        JunctionShape shape,
-        out string? reason)
+    private static Plan PlanOf(JunctionNode[] nodes, JunctionShape shape)
     {
+        var axes = Array.ConvertAll(
+            nodes,
+            node => JunctionBuilder.AnticlockwiseFromLowest(
+                node.Position, JunctionBuilder.AxesOf(node.Position, node.Branches)));
+        var inner = InnerSegments(nodes);
+        var outerCount = -2 * inner.Count;
+        foreach (var node in nodes)
+        {
+            outerCount += node.Branches.Length;
+        }
+
         var ring = outerCount >= 2 ? OuterRing(axes, inner) : [];
-        reason = JunctionLimits.OverlapReason;
         if (outerCount < 2 || ring.Length != outerCount)
         {
-            return null;
+            return new(nodes, outerCount, null, JunctionLimits.OverlapReason);
         }
 
-        var pieces = JunctionBuilder.FromRing(nodes[0].Id, ring, shape, InnerHalfWidth(axes, inner), out reason);
-        if (pieces is null || CoversEveryNode(pieces, nodes))
-        {
-            return pieces;
-        }
+        var draft = JunctionBuilder.Prepare(
+            nodes[0].Id, ring, shape, InnerHalfWidth(axes, inner), out var failure);
 
-        reason = JunctionLimits.OverlapReason;
-
-        return null;
+        return new(nodes, outerCount, draft, failure);
     }
 
     // The outer branches anticlockwise: round each node and, on meeting a road to another node, on round that

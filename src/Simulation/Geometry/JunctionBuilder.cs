@@ -42,6 +42,25 @@ public static class JunctionBuilder
     internal static JunctionPieces? FromRing(
         long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
     {
+        var draft = Prepare(platformId, ring, shape, innerHalfWidthMm, out reason);
+        if (draft is null)
+        {
+            return null;
+        }
+
+        var pieces = ShareBorders(draft) ? Assemble(draft) : null;
+        reason = pieces is null ? JunctionLimits.OverlapReason : null;
+
+        return pieces;
+    }
+
+    /// <summary>
+    /// The first half of <see cref="FromRing"/>: the corners and where each strip starts. A network needs the
+    /// cuts of every junction before the roads that join two of them can be drawn.
+    /// </summary>
+    internal static JunctionDraft? Prepare(
+        long platformId, BranchAxis[] ring, JunctionShape shape, int innerHalfWidthMm, out string? reason)
+    {
         var onTop = new bool[ring.Length];
         for (var i = 0; i < ring.Length; i++)
         {
@@ -55,12 +74,39 @@ public static class JunctionBuilder
             return null;
         }
 
-        var pieces = Cuts(ring, corners) is { } cuts && Absorb(ring, onTop, corners, cuts, shape)
-            ? Assemble(platformId, ring, corners, cuts)
-            : null;
-        reason = pieces is null ? JunctionLimits.OverlapReason : null;
+        var cuts = Cuts(ring, corners);
+        reason = cuts is null ? JunctionLimits.OverlapReason : null;
+        if (cuts is null)
+        {
+            return null;
+        }
 
-        return pieces;
+        SideBySideRoads.LevelCuts(ring, onTop, cuts);
+
+        return new(platformId, ring, onTop, corners, cuts, shape.ToleranceMm);
+    }
+
+    /// <summary>
+    /// Roads on top of each other start level and have one border, with no corner between them. False when
+    /// that cannot be done. Every junction joined by a road does this before any of them is assembled.
+    /// </summary>
+    internal static bool ShareBorders(JunctionDraft draft)
+    {
+        var (ring, onTop, cuts) = (draft.Ring, draft.OnTop, draft.Cuts);
+        if (!SideBySideRoads.Join(ring, onTop, cuts, draft.ToleranceMm))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < ring.Length; i++)
+        {
+            if (onTop[i])
+            {
+                draft.Corners[i] = new(cuts[i], cuts[(i + 1) % ring.Length], 0);
+            }
+        }
+
+        return true;
     }
 
     // The corner after each branch; null when two of them leave one node the same way. Roads on top of each
@@ -88,26 +134,6 @@ public static class JunctionBuilder
         }
 
         return corners;
-    }
-
-    // Roads on top of each other start level and have one border, with no corner between them.
-    private static bool Absorb(
-        BranchAxis[] ring, bool[] onTop, Corner[] corners, long[] cuts, JunctionShape shape)
-    {
-        if (!SideBySideRoads.Join(ring, onTop, cuts, shape.ToleranceMm))
-        {
-            return false;
-        }
-
-        for (var i = 0; i < ring.Length; i++)
-        {
-            if (onTop[i])
-            {
-                corners[i] = new(cuts[i], cuts[(i + 1) % ring.Length], 0);
-            }
-        }
-
-        return true;
     }
 
     /// <summary>How far from the node its platform reaches, however short its branches are.</summary>
@@ -295,8 +321,9 @@ public static class JunctionBuilder
         return cuts;
     }
 
-    private static JunctionPieces? Assemble(long platformId, BranchAxis[] axes, Corner[] corners, long[] cuts)
+    internal static JunctionPieces? Assemble(JunctionDraft draft)
     {
+        var (platformId, axes, corners, cuts) = (draft.PlatformId, draft.Ring, draft.Corners, draft.Cuts);
         var vertices = new SharedVertexList();
         var pieces = new List<JunctionPiece>(axes.Length + 1);
         var platform = PlatformRing(axes, corners, cuts);
@@ -393,10 +420,14 @@ public static class JunctionBuilder
             DetMath.Sqrt((double)Int128.Max(Lengths - Dot, 0) / (double)(2 * Lengths));
     }
 
-    // How far from the node the corner ends on each of its two edges, and the bulge of its arc.
-    private readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm);
 }
 
+/// <summary>How far from the node the corner ends on each of its two edges, and the bulge of its arc.</summary>
+internal readonly record struct Corner(Int128 Reach, Int128 NextReach, int SagittaMm);
+
+/// <summary>A junction whose strips are cut but not yet drawn.</summary>
+internal sealed record JunctionDraft(
+    long PlatformId, BranchAxis[] Ring, bool[] OnTop, Corner[] Corners, long[] Cuts, int ToleranceMm);
 
 /// <summary>The sign of the offset to the left of the way out of a node.</summary>
 internal enum BranchSide
@@ -411,8 +442,9 @@ internal sealed class BranchAxis
     private readonly Mm2[] _axis;
     private readonly long[] _lengths;
     private Mm2? _sharedRightStart;
-    private (long Cut, Mm2[] Points)? _rightBorder;
-    private (long Cut, Mm2[] Points)? _leftBorder;
+    private Border? _rightBorder;
+    private Border? _leftBorder;
+    private (BranchAxis Road, long Cut, int ShortMm)? _farEnd;
 
     public BranchAxis(Mm2 node, JunctionBranch branch)
     {
@@ -446,6 +478,28 @@ internal sealed class BranchAxis
     public long HeadingLength { get; }
 
     public long Length => _lengths[^1];
+
+    /// <summary>
+    /// How far this junction may shape the road: just short of where the one at its other end cuts it, so that
+    /// a step there stays off that cut.
+    /// </summary>
+    public long Limit => _farEnd is { } far ? Length - far.Cut - far.ShortMm : Length;
+
+    /// <summary>
+    /// Tells the road that it ends on another junction, which sees it as <paramref name="far"/>. Ignored when
+    /// the two cuts leave no road between them.
+    /// </summary>
+    public void JoinFarEnd(BranchAxis far, long farCut, long cut, int shortMm)
+    {
+        if (Length - farCut - shortMm > cut)
+        {
+            _farEnd = (far, farCut, shortMm);
+        }
+    }
+
+    /// <summary>Whether the junction at the other end takes the road over at that distance.</summary>
+    public bool ReachesFarCut(long distance, int toleranceMm) =>
+        _farEnd is not null && Limit <= distance + toleranceMm;
 
     /// <summary>How far along the axis from the node the point of it closest to this one is.</summary>
     public long DistanceAlong(Mm2 point)
@@ -497,32 +551,92 @@ internal sealed class BranchAxis
 
     /// <summary>
     /// Gives one side of the strip a border shared with a road on top of this one: these points, from the cut
-    /// outwards, instead of the edge.
+    /// outwards, instead of the edge. A road that continues goes on from them to its end.
     /// </summary>
-    public void ShareBorder(BranchSide side, long cut, Mm2[] points)
+    public void ShareBorder(BranchSide side, long cut, Mm2[] points, bool continues)
     {
         if (side == BranchSide.Right)
         {
-            _rightBorder = (cut, points);
+            _rightBorder = new(cut, points, continues, null);
         }
         else
         {
-            _leftBorder = (cut, points);
+            _leftBorder = new(cut, points, continues, null);
+        }
+    }
+
+    /// <summary>
+    /// Makes this road, which outlasts the other one, keep that border as far as the other road goes: past
+    /// the other junction's cut its own edge would leave the step at a grazing angle.
+    /// </summary>
+    public void Follow(BranchSide side, BranchAxis road)
+    {
+        if (side == BranchSide.Right)
+        {
+            _rightBorder = _rightBorder!.Value with { Follows = road };
+        }
+        else
+        {
+            _leftBorder = _leftBorder!.Value with { Follows = road };
         }
     }
 
     /// <summary>One side of the strip, from the cut outwards.</summary>
     public void AddSide(List<Mm2> ring, long cut, BranchSide side)
     {
-        if (BorderOn(side) is { } border)
+        if (_farEnd is { } far && (HasBorder || far.Road.HasBorder))
+        {
+            AddSharedStretch(ring, cut, side);
+        }
+        else if (BorderOn(side) is { } border)
         {
             ring.AddRange(border.Points);
+            if (border.Continues)
+            {
+                ring.Add(PointAt(Length, side));
+            }
+
+            border.Follows?.AddBeyond(ring, Opposite(side), continues: true);
         }
         else
         {
             AddEdge(ring, cut, Length, side);
         }
     }
+
+    private bool HasBorder => _rightBorder is not null || _leftBorder is not null;
+
+    // Between the two cuts both junctions list the same points: what each one puts there, from its own end.
+    private void AddSharedStretch(List<Mm2> ring, long cut, BranchSide side)
+    {
+        ring.AddRange(OwnPoints(cut, side));
+        AddBeyond(ring, side, BorderOn(side)?.Continues ?? true);
+    }
+
+    // What the other junction has on that side, backwards, and the far end of a road that goes on.
+    private void AddBeyond(List<Mm2> ring, BranchSide side, bool continues)
+    {
+        if (_farEnd is not { } far)
+        {
+            return;
+        }
+
+        var theirs = far.Road.OwnPoints(far.Cut, Opposite(side));
+        for (var i = theirs.Length - 1; i >= 0; i--)
+        {
+            ring.Add(theirs[i]);
+        }
+
+        if (continues && far.Cut > 0)
+        {
+            ring.Add(PointAt(Length, side));
+        }
+    }
+
+    private Mm2[] OwnPoints(long cut, BranchSide side) => BorderOn(side)?.Points ?? [PointAt(cut, side)];
+
+    private static BranchSide Opposite(BranchSide side) =>
+        side == BranchSide.Right ? BranchSide.Left : BranchSide.Right;
 
     /// <summary>A point of a straight branch: how far from the node and how far to its left.</summary>
     public Mm2 Beside(long distance, double toLeftMm) => Offset((Node.X, Node.Z), WayAt(0), distance, toLeftMm);
@@ -535,6 +649,12 @@ internal sealed class BranchAxis
             return border.Points[0];
         }
 
+        return EdgeAt(distance, side);
+    }
+
+    // The same, whatever border the side has been given.
+    private Mm2 EdgeAt(long distance, BranchSide side)
+    {
         if (distance == 0 && side == BranchSide.Right && _sharedRightStart is { } shared)
         {
             return shared;
@@ -565,8 +685,7 @@ internal sealed class BranchAxis
             (a.X + (((double)b.X - a.X) * fraction), a.Z + (((double)b.Z - a.Z) * fraction)), way, 0, toLeft);
     }
 
-    private (long Cut, Mm2[] Points)? BorderOn(BranchSide side) =>
-        side == BranchSide.Right ? _rightBorder : _leftBorder;
+    private Border? BorderOn(BranchSide side) => side == BranchSide.Right ? _rightBorder : _leftBorder;
 
     // The way of the road at a vertex of its axis: the tangent at the node, the last chord at the end and the
     // mean of the two chords that meet at any other.
@@ -609,6 +728,8 @@ internal sealed class BranchAxis
 
     private static (double X, double Z) Unit(Mm2 from, Mm2 to) =>
         Normalised((double)to.X - from.X, (double)to.Z - from.Z);
+
+    private readonly record struct Border(long Cut, Mm2[] Points, bool Continues, BranchAxis? Follows);
 
     private static (double X, double Z) Normalised(double x, double z)
     {
