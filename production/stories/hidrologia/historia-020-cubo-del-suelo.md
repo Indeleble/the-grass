@@ -31,6 +31,7 @@
 - [ ] CA-10c a CA-10e: más vegetación nunca percola menos; sin percolación bajo la capacidad de campo ni con el acuífero lleno.
 - [ ] CA-13a a CA-13c y CA-45: evaporación libre o de suelo según haya lámina en ese subpaso; nunca negativa.
 - [ ] CA-13d: `cobertura_orilla` como media en `radio_orilla_m` de las celdas sin agua visible.
+- [ ] D19 (2026-12-12): la evaporación libre seca también las películas de los trozos que la superficie no calcula (historia 040), con el mismo resultado que calculando todos los trozos.
 
 ## Notas de implementación
 - Cobertura, T_plantas y sombras llegan como argumentos (vegetación sin implementar).

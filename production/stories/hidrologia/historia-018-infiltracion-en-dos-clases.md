@@ -28,6 +28,7 @@
 - [ ] CA-09a a CA-09d y CA-29: valores de F2, igual con 15 y 90 días por estación.
 - [ ] CA-42: en el primer paso de la tormenta I entra en W y el exceso queda pendiente y se vierte con el hietograma, suma exacta; una lámina permanente infiltra por subpaso con capacidad × `factor_calendario`.
 - [ ] Balance exacto con lámina, W, restos y pendiente.
+- [ ] D19 (2026-12-12): la infiltración actúa también en las celdas de trozos que la superficie no calcula (películas, historia 040): el resultado es el mismo que calculando todos los trozos.
 
 ## Notas de implementación
 - `factor_infiltracion_camino`, cobertura y `mejora_veg` llegan como argumentos (caminos y vegetación sin implementar: 1, 0 y el dato provisional).

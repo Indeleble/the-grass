@@ -31,7 +31,7 @@
 
 ## Notas de implementación
 - La sección guarda también el resto por cara, además de la lámina y los caudales, y CA-22d lo cubre (decisión D9 del 2026-12-12; agua-nucleo §2).
-- El resto se guarda como el entero de `WaterState` (coma fija de 2⁻³⁰); la conversión desde el `float` de la GPU es de la historia 029.
+- El resto se guarda como el entero de `WaterState` (coma fija de 2⁻³⁰); la GPU usa el mismo entero (D20 del 2026-12-12), sin conversión.
 - Revisar el precedente TD-408 (los comandos de recursos contra el guardado) antes de registrar la sección.
 
 ## Fuera de alcance

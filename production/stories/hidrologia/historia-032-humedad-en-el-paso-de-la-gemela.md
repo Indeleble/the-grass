@@ -27,6 +27,7 @@
 - [ ] El resultado es igual con 1 y con 16 hilos y con el paso repartido (CA-43).
 - [ ] El agua de un mundo de prueba (lámina + suelo + lo evaporado y percolado) se conserva exacta paso a paso.
 - [ ] Sin capas de suelo cargadas, la superficie da el mismo resultado que antes.
+- [ ] D19 (2026-12-12): en un subpaso de humedad, infiltración y evaporación recorren también los trozos que la superficie no calcula (040), y el resumen de esos trozos se rehace con el agua que queda. Igual bit a bit que calculando todos.
 
 ## Fuera de alcance
 - Cierre del día, acuífero, hash y guardado (033). Foto de H (034). GPU (039).
@@ -48,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 005, 015, 018, 020, 021, 022.
+- Depende de: 005, 015, 018, 020, 021, 022, 040.
 - Desbloquea: 033, 034, 035, 039.
 
 ## Definición de hecho (copiada de CLAUDE.md)

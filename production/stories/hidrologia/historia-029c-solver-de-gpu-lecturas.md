@@ -28,7 +28,10 @@
 - [ ] `TryTakeSummary` y `WaitSummary` entregan el resumen del paso pedido, igual que el de la gemela dentro de la tolerancia de 029b.
 - [ ] `RequestSheet` y `TryTakeSheet` entregan la lámina con su número de paso.
 - [ ] Retrasar la llegada de una lectura no cambia el hash.
-- [ ] Se anotan los ms por paso medidos.
+- [ ] Se anotan los ms por paso medidos, incluidos los dos casos caros: el mapa lleno de películas tras una tormenta (D19) y un embalse de 30 m, que obliga a unos 865 subpasos a todo el mapa activo.
+- [ ] La lámina máxima del resumen es exactamente `techo(agua / 4)` en entero, sin `float` intermedio: el planificador da los mismos subpasos que con la gemela para el mismo estado.
+- [ ] D19: el resumen cuenta las películas de los trozos no calculados, igual que la gemela.
+- [ ] D20: la lectura del estado para guardar entrega el resto por cara como el mismo entero de la gemela; guardado en GPU y cargado en CPU, el estado es idéntico.
 
 ## Notas de implementación
 - La retrollamada de lectura y el hilo de render se verifican primero (agua-nucleo, pregunta 10).
