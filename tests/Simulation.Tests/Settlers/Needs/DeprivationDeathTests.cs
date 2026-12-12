@@ -269,6 +269,24 @@ public sealed class DeprivationDeathTests
         Assert.Equal(Ratio.ParseDecimal("0"), Inputs(Levels()).ExtraYearlyRisk(Settler));
     }
 
+    // CA-MON026-1: dying from the step that sends the death until the command is applied.
+    [Fact]
+    public void IsDying_IsTrueFromTheStepThatSendsTheDeath()
+    {
+        var world = new CountingWorld();
+        for (var step = 0; step < 4_320; step++)
+        {
+            world.Deprivation.Run(Settler, Levels(water: "0"), world.Sink);
+        }
+
+        Assert.False(world.Deprivation.IsDying(Settler));
+        world.Deprivation.Run(Settler, Levels(water: "0"), world.Sink);
+
+        Assert.True(world.Deprivation.IsDying(Settler));
+        world.Deprivation.SettlerDied(Settler);
+        Assert.False(world.Deprivation.IsDying(Settler));
+    }
+
     [Fact]
     public void EffectiveHealth_IsReadFromItsSource()
     {

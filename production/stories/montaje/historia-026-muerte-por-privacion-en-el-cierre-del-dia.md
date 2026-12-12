@@ -30,7 +30,7 @@
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~Tests.Session|FullyQualifiedName~DeprivationDeathTests|FullyQualifiedName~LifecycleDailyProcessTests"`, 3 fallan: `Run_WithSettlersAlreadyDying…` (`Assert.Empty`: se emite `lifecycle.die` por sorteo), `IsDying_…` (`NotImplementedException`) y, montado, `ADayClosedInTheStepOfADeathByThirst…` (`Expected: 20, Actual: 32` emparejados: seis parejas nuevas entre quienes mueren). **I-4 queda confirmado.**
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

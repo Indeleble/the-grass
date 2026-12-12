@@ -74,6 +74,9 @@ public sealed class DeprivationDeath : IHashableState, IDeathEvents
         }
     }
 
+    /// <summary>Its death has been sent and not applied yet.</summary>
+    public bool IsDying(SettlerId settler) => throw new NotImplementedException();
+
     public void SettlerDied(SettlerId settler) => Forget(settler);
 
     public void WriteState(ICanonicalWriter writer)

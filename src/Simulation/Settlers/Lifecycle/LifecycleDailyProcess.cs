@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
@@ -57,6 +58,9 @@ public sealed class LifecycleDailyProcess(
     /// <summary>Work, attributes, life cycle and needs run in that order (TR-ciclo-005).</summary>
     public static ProcessDescriptor Descriptor { get; } =
         new("lifecycle.daily", StepPhase.Daily, Cadence.DayClose, ["attributes.daily"], []);
+
+    /// <summary>Whose death another system has already sent in this step.</summary>
+    public Func<SettlerId, bool> IsAlreadyDying { get; init; } = static _ => false;
 
     /// <summary>Those drawn to die by the last run; only read within the step that ran it.</summary>
     public IReadOnlyList<SettlerId> Drawn { get; private set; } = [];

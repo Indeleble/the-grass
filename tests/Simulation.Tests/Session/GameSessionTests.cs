@@ -210,6 +210,50 @@ public sealed class GameSessionTests
         Assert.Equal([meal], supply.Consumed);
     }
 
+    // CA-MON026-2, mounted: everybody dies of thirst in the step that closes the fourth day, so nobody pairs in it.
+    [Fact]
+    public void ADayClosedInTheStepOfADeathByThirst_PairsNobodyWhoIsDying()
+    {
+        // Enough founders for some to pair on any one day, at the rate of data/.
+        const int Settlers = 400;
+        const long CloseStep = 5_400;
+        const long FirstThirstyStep = CloseStep - 4_320;
+        var session = GameSession.Build(SessionFixture.Request());
+        SessionFixture.CreateSettlers(session, Settlers);
+        var needs = SessionBase.TableOf<NeedsDefinition>(SessionFixture.Content).Get(0);
+        var water = needs.Needs.First(need => need.TextId == "water").Id;
+        var runner = new InlineSimulationRunner(session.World);
+
+        // The founders only exist once the first step has applied their commands.
+        int Paired() => Enumerable.Range(1, session.Settlers.Count)
+            .Count(id => session.Settlers.Get(new SettlerId(id)).Partner != default);
+
+        var pairedBefore = 0;
+        while (session.World.StepCount < CloseStep)
+        {
+            var step = session.World.StepCount + 1;
+            foreach (var id in session.Settlers.LivingIds)
+            {
+                var levels = session.Needs.Parts.Levels.LevelsOf(id);
+                foreach (var need in needs.Needs.Where(need => need.Kind == NeedKind.Level))
+                {
+                    levels[need.Id] = step >= FirstThirstyStep && need.Id == water
+                        ? new Ratio(0, 1)
+                        : new Ratio(100, 1);
+                }
+            }
+
+            pairedBefore = Paired();
+            runner.Authorize(step);
+            runner.TryTakeResult(out _);
+        }
+
+        Assert.Equal(Settlers, session.Settlers.AliveCount);
+        Assert.Equal(pairedBefore, Paired());
+        SessionFixture.Run(session, 1);
+        Assert.Equal(0, session.Settlers.AliveCount);
+    }
+
     // CA-MON010a-6: the neutrals of attributes and work are processes, which the ports do not see.
     [Fact]
     public void AbsentSystems_WithoutTheNeutralProcesses_NoLongerListsThem()

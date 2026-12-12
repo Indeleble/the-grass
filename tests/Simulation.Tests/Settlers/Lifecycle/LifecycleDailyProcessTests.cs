@@ -85,6 +85,25 @@ public class LifecycleDailyProcessTests
         Assert.False(world.Pregnancies.IsPregnant(notPregnant));
     }
 
+    // CA-MON026-1 and CA-MON026-2: needs has already sent their deaths, in this same step.
+    [Fact]
+    public void Run_WithSettlersAlreadyDying_RollsNoDeathForThemAndKeepsThemOutOfPairsAndConceptions()
+    {
+        var world = new World(CertainOnAWholeDay, gestationDays: 274);
+        var (wife, dyingHusband) = world.Couple();
+        var woman = world.Add(Sex.Female);
+        var dyingMan = world.Add(Sex.Male);
+        world.Doom(dyingHusband, dyingMan);
+        var sink = new RecordingSink();
+
+        world.Chain(sink, id => id == dyingHusband || id == dyingMan)
+            .Run(Context(SecondDayClose, SecondDayClose));
+
+        Assert.Empty(sink.Sent);
+        Assert.Equal(default, world.PartnerOf(woman));
+        Assert.False(world.Pregnancies.IsPregnant(wife));
+    }
+
     [Fact]
     public void Run_TheFirstPartialDay_CountsOnlyItsPart()
     {
@@ -310,14 +329,17 @@ public class LifecycleDailyProcessTests
                 Settlers, Calendar, new DeathRisk(_definition, this), new DailyDeathRoll(random, purposes));
         }
 
-        public LifecycleDailyChain Chain(ICommandSink commands)
+        public LifecycleDailyChain Chain(ICommandSink commands, Func<SettlerId, bool>? dying = null)
         {
             var random = new KeyedRandom(new WorldSeed(Seed));
             var purposes = RollPurposeRegistry.Validate(
                 [DailyDeathRoll.PurposeId, PartnerRoll.PurposeId, PartnerRoll.PickPurposeId, ConceptionRoll.PurposeId]);
             return new LifecycleDailyChain(
                 new LifecycleDailyProcess(
-                    Settlers, Calendar, new DeathRisk(_definition, this), new DailyDeathRoll(random, purposes)),
+                    Settlers, Calendar, new DeathRisk(_definition, this), new DailyDeathRoll(random, purposes))
+                {
+                    IsAlreadyDying = dying ?? (static _ => false),
+                },
                 new PartnerFormation(Settlers, Calendar, _definition.Pairs, new PartnerRoll(random, purposes)),
                 new ConceptionStep(
                     Settlers,
