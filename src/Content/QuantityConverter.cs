@@ -75,6 +75,14 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return Succeeded(jsonPointer, reason, out error);
     }
 
+    /// <summary>A rate per game day, which the calendar factor does not scale ("x-clock").</summary>
+    public bool TryRatePerGameDay(string jsonPointer, out Ratio rate, [NotNullWhen(false)] out ContentError? error) =>
+        throw new NotImplementedException();
+
+    /// <summary>A whole number of game days, which the calendar factor does not scale ("x-clock").</summary>
+    public bool TryGameDays(string jsonPointer, out long days, [NotNullWhen(false)] out ContentError? error) =>
+        throw new NotImplementedException();
+
     /// <summary>A factor is written as a decimal number or as a text "n/d".</summary>
     public bool TryFactor(string jsonPointer, out Ratio factor, [NotNullWhen(false)] out ContentError? error)
     {
