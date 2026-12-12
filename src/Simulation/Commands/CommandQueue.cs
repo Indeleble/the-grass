@@ -55,6 +55,9 @@ public sealed partial class CommandQueue
 
     public RejectionCounters Rejections { get; } = new();
 
+    /// <summary>True if something sent waits for the next <see cref="ApplyPending"/>.</summary>
+    internal bool HasPending => _pending.Count > 0;
+
     /// <summary>The player's orders, with what each one gave.</summary>
     public OrderLog OrderLog { get; } = new();
 

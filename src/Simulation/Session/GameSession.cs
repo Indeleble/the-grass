@@ -55,7 +55,7 @@ internal interface IRegistrationOrder
 /// The one composition of a game (ADR-0029): it mounts, in the order of D3, a world that is stopped at step 0 and
 /// has neither settlers nor resources. It holds no rules and no design values.
 /// </summary>
-public sealed class GameSession
+public sealed class GameSession : ICreationWorld
 {
     private readonly ModFailureLog _failures = new();
     private readonly WorldTimeParameters _time;
@@ -83,6 +83,7 @@ public sealed class GameSession
         Settlers = states.Settlers;
         Needs = states.Needs;
         Health = states.Inputs.Health;
+        Status = states.Status;
 
         // 6: mods, started before the world because their sections only exist then.
         // [PREGUNTA: the reasons of the mods have no text ids: the codes of each system repeat those of the others]
@@ -164,6 +165,8 @@ public sealed class GameSession
 
     internal IHealthInputs Health { get; }
 
+    internal GameStateMachine Status { get; }
+
     internal KeyedRandom Random { get; }
 
     internal PublisherRegistry Publishers { get; }
@@ -171,6 +174,14 @@ public sealed class GameSession
     internal TerrainGrid Terrain { get; }
 
     internal RollPurposeRegistry Purposes { get; }
+
+    CommandQueue ICreationWorld.Commands => Commands;
+
+    GameStateMachine ICreationWorld.Status => Status;
+
+    long ICreationWorld.StepCount => World.StepCount;
+
+    void ICreationWorld.Deliver() => Deliver();
 
     /// <summary>
     /// Hands a game that has not run a step here over to the view (ADR-0024 D5): it stands at its step and is
