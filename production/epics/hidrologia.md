@@ -71,6 +71,8 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |
 | 028 | Nivel de crecida ordinaria | Lógica | Lista | 0001, 0009 | P-W |
 | 029 | Solver de GPU: núcleo de superficie | Integración | Lista | 0001 | P-W, P-G |
+| 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Implementada | 0001, 0004 | P-W |
+| 031 | Estabilidad de la lámina en llano | Lógica | Bloqueada (decisión: opción de corrección) | 0001 | P-W y `data/water/core/` |
 
 «Lista» significa sin bloqueo de decisión; las dependencias de cada historia dicen cuándo se puede empezar.
 
