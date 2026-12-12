@@ -1,11 +1,11 @@
 # Historia 007: `lifecycle.daily` como proceso, con su cadena diaria
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-007
+> **Rama**: sesion/r33-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -47,7 +47,15 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~LifecycleDailyProcessTests|FullyQualifiedName~SettlerAgesTests"` con solo las firmas:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at ...LifecycleDailyChain.get_Descriptor()
+System.NotImplementedException : ...LifecycleDailyProcess ...PartnerFormation ... RecordingSink
+   at ...LifecycleDailyChain.Run(StepContext& context)
+Con error: 12, Superado: 0, Total: 12
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

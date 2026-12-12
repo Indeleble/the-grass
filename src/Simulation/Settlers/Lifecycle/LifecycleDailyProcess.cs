@@ -25,6 +25,19 @@ internal readonly record struct ClosingDay(long Number, Ratio Counter, Ratio Nat
     }
 }
 
+public sealed class LifecycleDailyChain(
+    LifecycleDailyProcess deaths,
+    PartnerFormation partners,
+    ConceptionStep conceptions,
+    BirthEmitter births,
+    ICommandSink commands) : IStepProcess
+{
+    public ProcessDescriptor Descriptor => throw new System.NotImplementedException();
+
+    public void Run(in StepContext context) =>
+        throw new System.NotImplementedException($"{deaths} {partners} {conceptions} {births} {commands}");
+}
+
 /// <summary>The daily step of the life cycle: for now, the deaths by risk (ciclo-de-vida, rule 10).</summary>
 public sealed class LifecycleDailyProcess(
     SettlerTable settlers, Calendar calendar, DeathRisk risk, DailyDeathRoll roll)
