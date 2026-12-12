@@ -131,10 +131,6 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
     /// <see cref="InvalidOperationException"/> if asked from that thread, which would wait for itself, and
     /// <see cref="ObjectDisposedException"/> if the runner is closed before the action is taken.
     /// </summary>
-    [SuppressMessage(
-        "Design",
-        "CA1031:Do not catch general exception types",
-        Justification = "It is thrown again to the thread that asked (ADR-0029 D9).")]
     public T RunBetweenSteps<T>(Func<T> action)
     {
         if (Thread.CurrentThread == _thread)
@@ -142,51 +138,20 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
             throw new InvalidOperationException("The simulation thread cannot ask to run between its own steps.");
         }
 
-        var result = default(T);
-        Exception? failure = null;
-        var isServed = false;
-
-        // A refusal answers the request without running it.
-        void Serve(Exception? refusal)
-        {
-            failure = refusal;
-            if (refusal is null)
-            {
-                try
-                {
-                    result = action();
-                }
-                catch (Exception thrown)
-                {
-                    failure = thrown;
-                }
-            }
-
-            lock (_gate)
-            {
-                isServed = true;
-                Monitor.PulseAll(_gate);
-            }
-        }
-
+        var request = new Request<T>(action, _gate);
         lock (_gate)
         {
             ThrowIfClosed();
             ThrowIfFailed();
-            _betweenSteps.Enqueue(Serve);
+            _betweenSteps.Enqueue(request.Serve);
             Monitor.PulseAll(_gate);
-            while (!isServed)
+            while (!request.IsServed)
             {
                 Monitor.Wait(_gate);
             }
         }
 
-        if (failure is not null)
-        {
-            ExceptionDispatchInfo.Throw(failure);
-        }
-
-        return result!;
+        return request.Outcome();
     }
 
     /// <summary>The actions waiting for the simulation thread to take them.</summary>
@@ -335,6 +300,52 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
         if (_failure is not null)
         {
             throw StepFailure(_failure);
+        }
+    }
+
+    // One action asked for and what came of it. IsServed is written and read under the gate.
+    private sealed class Request<T>(Func<T> action, object gate)
+    {
+        private T? _result;
+        private Exception? _failure;
+
+        public bool IsServed { get; private set; }
+
+        // A refusal answers the request without running it.
+        [SuppressMessage(
+            "Design",
+            "CA1031:Do not catch general exception types",
+            Justification = "It is thrown again to the thread that asked (ADR-0029 D9).")]
+        public void Serve(Exception? refusal)
+        {
+            _failure = refusal;
+            if (refusal is null)
+            {
+                try
+                {
+                    _result = action();
+                }
+                catch (Exception thrown)
+                {
+                    _failure = thrown;
+                }
+            }
+
+            lock (gate)
+            {
+                IsServed = true;
+                Monitor.PulseAll(gate);
+            }
+        }
+
+        public T Outcome()
+        {
+            if (_failure is not null)
+            {
+                ExceptionDispatchInfo.Throw(_failure);
+            }
+
+            return _result!;
         }
     }
 }
