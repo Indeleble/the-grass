@@ -15,8 +15,9 @@ internal sealed class WaterTestValley : IDisposable
 {
     public const int UnitsPerMetre = 40_000;
 
-    // With one thread the runner starts none, so it is shared and never disposed.
-    public static readonly PartitionRunner Runner = new(1);
+    // One per solver, as a runner takes one section at a time; with one thread it starts none, so it is not
+    // disposed.
+    public static PartitionRunner Runner => new(1);
 
     public static readonly WaterSolverParameters Parameters = new()
     {
@@ -38,8 +39,16 @@ internal sealed class WaterTestValley : IDisposable
 
     public WaterTestValley(int width, int height, Func<int, int, double> bedMetres, Func<int, int, double> depthMetres)
     {
-        _shape = new GridShape(width, height, 1);
-        _solver = new CpuWaterSolver(_shape, Bed(_shape, bedMetres), Parameters, Runner);
+        // The largest chunk up to the one of data/ that fits the map: chunks of one cell are far slower.
+        var chunkSide = 16;
+        while (width % chunkSide != 0 || height % chunkSide != 0)
+        {
+            chunkSide /= 2;
+        }
+
+        _shape = new GridShape(width, height, chunkSide);
+        var parameters = Parameters with { ActivationPeriodSubsteps = Math.Min(8, chunkSide) };
+        _solver = new CpuWaterSolver(_shape, Bed(_shape, bedMetres), parameters, Runner);
 
         var state = new WaterState(_shape);
         var chunks = new ChunkWater[_shape.CellCount];
