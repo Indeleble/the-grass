@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Text;
 using TheGrass.Content;
 using TheGrass.Simulation.Commands;
@@ -53,7 +51,7 @@ internal static class Program
 
     private static void Run(SimCliOptions options)
     {
-        var content = LoadContent(options.DataFolder);
+        var content = BaseGameContent.Load(options.DataFolder);
         var report = new RunReport(Console.Out, options.PerSystem);
         report.Header(options.Seed, content.Hash);
 
@@ -92,36 +90,5 @@ internal static class Program
                 closedDays++;
             }
         }
-    }
-
-    // Every binding of the base game: a file of data/ without one makes the load fail.
-    private static ContentSet LoadContent(string folder)
-    {
-        IReadOnlyList<TableBinding> tables =
-        [
-            SubstrateBinding.Table,
-            SpeciesBinding.Table,
-            RoadTypeBinding.Table,
-            RoadSurfaceBinding.Table,
-            .. ResourceCatalogBinding.Tables,
-            ResourceCatalogBinding.ReturnForms,
-            DayBandsBinding.Table,
-        ];
-        IReadOnlyList<ParameterBinding> parameters =
-        [
-            WorldTimeBinding.Parameters,
-            LifecycleBinding.Parameters(),
-            LifecycleBinding.Names,
-            NeedsDefinitionValidator.Needs,
-            NeedsDefinitionValidator.Schedule,
-            TextBinding.Parameters,
-            RoadJunctionBinding.Parameters,
-            WaterCoreBinding.Parameters,
-            MapGenerationBinding.Parameters,
-            RoadLimitsBinding.Parameters,
-            RoadMovementBinding.Parameters,
-        ];
-        IReadOnlyList<ICrossValidator> validators = [new ResourceCrossValidator(), new RoadTypeValidator(), new RoadSurfaceValidator(), DayBandsBinding.Validator];
-        return new ContentLoader(folder, tables, validators, parameters: parameters).Load();
     }
 }

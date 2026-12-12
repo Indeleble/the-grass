@@ -27,8 +27,10 @@ public sealed class BaseGameContentTests
         var source = File.ReadAllText(Path.Combine(root, "tools", "SimCli", "Program.cs"));
 
         Assert.Contains("BaseGameContent.Load(", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("Binding", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("Validator", source, StringComparison.Ordinal);
+        // The names of the loaded tables are still its to read: what it may not do is list what is loaded.
+        Assert.All(
+            ["ContentLoader(", "Binding.Table", "Binding.Parameters", "TableBinding", "ParameterBinding", "Validator"],
+            own => Assert.DoesNotContain(own, source, StringComparison.Ordinal));
     }
 
     // CA-MON004-3: a data file that the list did not bind could go without anything saying so, and a
