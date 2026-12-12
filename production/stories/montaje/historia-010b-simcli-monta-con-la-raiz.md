@@ -1,11 +1,11 @@
 # Historia 010b: SimCli monta con la raíz, con semilla, azar y cabecera completa
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada — espera a montaje 023 (orquestador; D16 del 2026-12-12)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-010b
+> **Rama**: main (sesión admin sin ventana)
 > **Sesión**: **admin** (toca `tools/SimCli`)
 > **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
@@ -48,7 +48,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; salida de SimCli `--seed 1 --days 3` dos veces con el mismo hash.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-12): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SingleCompositionRootTests|FullyQualifiedName~SessionReportTests|FullyQualifiedName~RunReportTests|FullyQualifiedName~Run_ThreeDays|FullyQualifiedName~Run_OneDay_WritesTheAbsent"`: 12 con error de 12.
+- `RunReportTests` (5) y `ConservationViolations_*` (2): `System.NotImplementedException`.
+- `QueueStepAndWorld_AreBuiltOnlyInTheSessionFolder`: `Assert.Empty() Failure` (SimCli).
+- `SimCli_LoadsTheContentCreatesTheGameAndRunsItInline`: `Sub-string not found`.
+- `Purposes_IncludeThoseOfHydrology`: propósito sin declarar.
+- `Run_ThreeDays_HashesTheSameWithOneSeed…`: `Assert.NotEqual() Failure: Collections are equal` (semillas 1 y 2).
+- `Run_OneDay_WritesTheAbsentSystems…`: `Item not found in collection`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

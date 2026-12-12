@@ -1,9 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
 
 namespace TheGrass.SimCli;
@@ -25,6 +29,14 @@ internal sealed class RunReport(TextWriter output, bool perSystem)
         // Until mods are loaded (ADR-0021), the list is always empty.
         Line($"mods: none");
     }
+
+    public void Header(
+        string seed, string dataHash, IReadOnlyList<LoadedMod> mods, IReadOnlyList<string> absentSystems) =>
+        throw new NotImplementedException();
+
+    public void ModFailures(IReadOnlyList<ModFailure> failures) => throw new NotImplementedException();
+
+    public void Violations(IReadOnlyList<RecordedViolation> violations) => throw new NotImplementedException();
 
     /// <param name="day">Day of the game that the step belongs to, from 1.</param>
     /// <param name="date">Date the step ends at.</param>

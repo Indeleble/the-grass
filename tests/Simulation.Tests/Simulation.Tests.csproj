@@ -26,4 +26,9 @@
     <ProjectReference Include="..\TestMods\TestMods.csproj" />
   </ItemGroup>
 
+  <!-- SimCli's report is internal to a tool: its source is compiled in rather than opening the tool to the tests. -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\SimCli\RunReport.cs" Link="SimCli\RunReport.cs" />
+  </ItemGroup>
+
 </Project>

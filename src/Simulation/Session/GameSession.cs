@@ -7,6 +7,7 @@ using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
@@ -150,6 +151,8 @@ public sealed class GameSession : ICreationWorld
 
     /// <summary>What failed, in the order it did; kept until alerts exists (ADR-0029 D6).</summary>
     public IReadOnlyList<ModFailure> ModFailures => _failures.All;
+
+    public IReadOnlyList<RecordedViolation> ConservationViolations => throw new System.NotImplementedException();
 
     internal CommandTypeRegistry CommandTypes { get; }
 

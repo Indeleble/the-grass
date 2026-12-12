@@ -6,7 +6,10 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using TheGrass.Content;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
 
@@ -98,8 +101,41 @@ public sealed class SimCliProcessTests
     {
         var run = Run("--seed", "1", "--days", "1", "--per-system");
 
-        var systems = run.Starting(SystemPrefix).Select(line => line.Split(' ')[1]);
-        Assert.Equal(["commands", "loop.clock", "commands", "loop.clock"], systems);
+        var systems = run.Starting(SystemPrefix).Select(line => line.Split(' ')[1]).ToArray();
+        var first = systems[..(systems.Length / 2)];
+        Assert.Equal(first, systems[first.Length..]);
+        Assert.Equal(first.Order(StringComparer.Ordinal), first);
+        Assert.Contains("loop.clock", first);
+        Assert.Contains("commands", first);
+    }
+
+    // CA-MON010b-3 and 6
+    [Fact]
+    public void Run_ThreeDays_HashesTheSameWithOneSeedAndOtherwiseWithAnother()
+    {
+        var first = Run("--seed", "1", "--days", "3");
+        var again = Run("--seed", "1", "--days", "3");
+        var other = Run("--seed", "2", "--days", "3");
+
+        Assert.Equal((0, string.Empty), (first.ExitCode, first.Error));
+        Assert.Equal(first.Starting(HashPrefix), again.Starting(HashPrefix));
+        Assert.NotEqual(first.Starting(HashPrefix).Select(Total), other.Starting(HashPrefix).Select(Total));
+    }
+
+    // CA-MON010b-4, 5 and 7
+    [Fact]
+    public void Run_OneDay_WritesTheAbsentSystemsOfTheRootAndThatNothingFailed()
+    {
+        var content = DataFolderTests.LoadBaseGame();
+        var size = ((IContentTable<MapGenerationData>)content.Tables[MapGenerationBinding.Name]).Get(0).River.MapSizeM;
+        var core = ((IContentTable<WaterCoreParameters>)content.Tables[WaterCoreBinding.Name]).Get(0);
+        var session = SessionCreation.Create(new NewGameRequest(content, "1", size, core.ReadDelaySteps)).Session!;
+
+        var run = Run("--seed", "1", "--days", "1");
+
+        Assert.Contains($"absent_systems: {string.Join(", ", session.AbsentSystems)}", run.Lines);
+        Assert.Contains("mod_failure: none", run.Lines);
+        Assert.Contains("conservation_violation: none", run.Lines);
     }
 
     // CA-B012-2: with no system yet there is nothing to reject and no alert to print.
