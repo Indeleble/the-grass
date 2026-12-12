@@ -25,6 +25,12 @@ internal static class ValleySeeds
     /// <summary>The seeds of the normal suite; the whole list is run by hand.</summary>
     public static IEnumerable<string> Short => Fixed.Take(2);
 
+    /// <summary>
+    /// Seeds that have broken a guarantee and stay in the normal suite, since two seeds let most failures through:
+    /// CA-12c (13), CA-05b (29 and 68) and CA-12d (57).
+    /// </summary>
+    public static IReadOnlyList<string> Hard { get; } = ["valle-13", "valle-29", "valle-57", "valle-68"];
+
     /// <summary>Every phase of the generator, as the game runs it.</summary>
     public static ValleyContent Generate(string seed, MapGenerationData data)
     {

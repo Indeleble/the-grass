@@ -41,6 +41,11 @@
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que la corrección.
+**Fallo inicial** (`dotnet test tests/Simulation.Tests -c Release --filter "FullyQualifiedName~BankProbeTests|FullyQualifiedName~Guarantees_HoldOnTheHardSeeds"`; 7 fallan, 4 pasan):
+- `Run_IsTheExactDistanceToTheEdgeOfTheLastCell`: esperado 0,7, medido 0,5. `Run_Askew_…`: esperado 0,707, medido 0,5.
+- `Bank_WithTheConnectionOneCellPastTheEdge_IsTheMouth`: la marca como orilla empinada.
+- `valle-13: CA-12c (1): 6 m wide` · `valle-29: CA-05b (1): t=1005 side=1` · `valle-68: CA-05b (1): t=3645 side=1` · `valle-57: CA-12d (1): steep bank`.
+- Pasan ya, como guardas de que no se relaja: las tres orillas empinadas sintéticas y la orilla llana.
 
 ## Dependencias
 - Depende de: historia 019

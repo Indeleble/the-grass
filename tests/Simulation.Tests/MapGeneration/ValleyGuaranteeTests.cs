@@ -12,6 +12,12 @@ public sealed class ValleyGuaranteeTests(ITestOutputHelper output)
     [Fact]
     public void Guarantees_HoldOnTheSeedsOfTheSuite() => AssertHold(ValleySeeds.Short, MapTestData.Base);
 
+    public static TheoryData<string> HardSeeds => [.. ValleySeeds.Hard];
+
+    [Theory]
+    [MemberData(nameof(HardSeeds))]
+    public void Guarantees_HoldOnTheHardSeeds(string seed) => AssertHold([seed], MapTestData.Base);
+
     // CA-04b: the extreme gradients of the channel.
     [Theory]
     [InlineData(0.0002)]
