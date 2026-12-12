@@ -16,6 +16,9 @@ public enum LoadStatus
 
     /// <summary>The save uses content this run does not have.</summary>
     MissingContent,
+
+    /// <summary>The mods are not those of the save, and the load does not go on.</summary>
+    ModsDiffer,
 }
 
 /// <summary>What reading or loading a save gave. Neither changes anything of the game being played.</summary>
@@ -30,6 +33,9 @@ public sealed record LoadResult(LoadStatus Status, SaveFile? File, string? Detai
     public string? Section { get; init; }
 
     public IReadOnlyList<MissingContentId> Missing { get; init; } = [];
+
+    /// <summary>What differs; present only if <see cref="Status"/> is <see cref="LoadStatus.ModsDiffer"/>.</summary>
+    public ModSetReport? Mods { get; init; }
 
     /// <summary>A loaded game starts paused, at 1x: the speed is the business of whoever runs the steps.</summary>
     public bool EntersPaused => Status == LoadStatus.Loaded;

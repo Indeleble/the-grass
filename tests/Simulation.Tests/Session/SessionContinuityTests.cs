@@ -47,7 +47,8 @@ public sealed class SessionContinuityTests
         var save = SaveFile(PlayedHalfway());
         long? startedAt = null;
 
-        Loaded(save, ScriptedMod.Loaded("clock", setup => startedAt = setup.Context.Time.CurrentStep), withState: false);
+        var clock = ScriptedMod.Loaded("clock", setup => startedAt = setup.Context.Time.CurrentStep);
+        Loaded(WithMod(save, clock), clock, withState: false);
 
         Assert.Equal(StepsPerDay, startedAt);
     }
@@ -133,35 +134,53 @@ public sealed class SessionContinuityTests
 
     private static LoadedMod Loadable(CounterMod mod) => new("counter", "1.0.0", mod);
 
-    private static byte[] SaveFile(GameSession session)
+    internal static byte[] SaveFile(GameSession session, Func<SaveHeader, SaveHeader>? change = null)
     {
         var sections = session.Saves.RequestSave(SaveMode.Frozen).Sections!;
         var file = new MemoryStream();
+        var header = new SaveHeader
+        {
+            GameVersion = "0.1.0",
+            SeedText = SessionFixture.Seed,
+            GeneratorVersion = 1,
+            ValleyHash = 0,
+            MapSideCells = 32,
+            ChunkSideCells = 16,
+            RandomVersion = 1,
+            RollPurposes = [],
+            DetMathVersion = 1,
+            DataHash = SessionFixture.Content.Hash,
+            SchemaVersions = [],
+            Mods = [.. session.Mods.Select(mod => SavedOf(mod))],
+            WorldStepSeconds = 60,
+            SubstepsPerNaturalDay = 24,
+            WaterDelaySteps = 8,
+            Step = sections.Step,
+            Finished = false,
+        };
         SaveFileWriter.Write(file, new SaveFileContent
         {
-            Header = new SaveHeader
-            {
-                GameVersion = "0.1.0",
-                SeedText = SessionFixture.Seed,
-                GeneratorVersion = 1,
-                ValleyHash = 0,
-                MapSideCells = 32,
-                ChunkSideCells = 16,
-                RandomVersion = 1,
-                RollPurposes = [],
-                DetMathVersion = 1,
-                DataHash = SessionFixture.Content.Hash,
-                SchemaVersions = [],
-                Mods = [],
-                WorldStepSeconds = 60,
-                SubstepsPerNaturalDay = 24,
-                WaterDelaySteps = 8,
-                Step = sections.Step,
-                Finished = false,
-            },
+            Header = change?.Invoke(header) ?? header,
             Metadata = new byte[] { 0 },
             StateSections = sections.Sections,
             Hash = session.World.ComputeHash(),
+        });
+        return file.ToArray();
+    }
+
+    internal static SavedMod SavedOf(LoadedMod mod) => new(mod.Id, mod.Version, new byte[32]);
+
+    // The same save with one more mod in its header, one without state.
+    private static byte[] WithMod(byte[] save, LoadedMod mod)
+    {
+        var read = SaveFileReader.Read(new MemoryStream(save));
+        var file = new MemoryStream();
+        SaveFileWriter.Write(file, new SaveFileContent
+        {
+            Header = read.Header with { Mods = [.. read.Header.Mods, SavedOf(mod)] },
+            Metadata = new byte[] { 0 },
+            StateSections = read.StateSections,
+            Hash = read.Hash,
         });
         return file.ToArray();
     }

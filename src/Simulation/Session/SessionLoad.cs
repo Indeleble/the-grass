@@ -20,7 +20,8 @@ public static class SessionLoad
     /// What the host hands for the game of a header: its mods and the valley of its seed (ADR-0029 D2, D15).
     /// </param>
     public static SessionLoadResult Load(
-        Stream save, Func<SaveHeader, SessionRequest> request, ContentAliasTable aliases)
+        Stream save, Func<SaveHeader, SessionRequest> request, ContentAliasTable aliases,
+        ILoadDecisions? decisions = null)
     {
         var contentIds = new ContentIdResolver(aliases);
         GameSession? session = null;
