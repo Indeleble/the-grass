@@ -65,6 +65,9 @@ N/A — implementar contra los criterios de aceptación.
 - Los códigos de sustrato salen de la lista del terreno recibido; los de causa de muerte, de `DeathCauses` (`SessionLoad.Register`).
 - Los fallos de mods (`ModFailures`) no se guardan: tras cargar la lista empieza vacía.
 
+## Desviaciones
+- ADR-0029 D6 dice que los fallos de mods nunca se descartan; al cargar se pierden (revisión de la carga, M-4; TD-445).
+
 ## Pendiente
 - Crear, registro de órdenes y auditoría al crear: historia 011b.
 - Versiones por trozo tras cargar: rejilla-del-terreno 012.
