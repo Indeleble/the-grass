@@ -1,0 +1,68 @@
+# Historia 010a: La raíz — monta el mundo vacío, comprobaciones y lista dorada
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: L
+> **Rama**: sesion/dev-montaje-010a
+> **Sesión**: normal
+> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Especificación**: transversal
+**Requisitos**: TR-tiempo-006, TR-partida-002, TR-ciclo-005, TR-mods-002, TR-mods-005
+**ADR**: ADR-0029 (aprobado), D1, D2, D3, D4, D6, D7 y D10 historia 10 (partida en 010a, `Simulation`, y 010b, SimCli); ADR-0002, ADR-0005, ADR-0010, ADR-0021 (aprobados)
+**Resumen del ADR**: `GameSession.Build(SessionRequest)` monta en el orden de D3 (contenido, azar, comandos, estado, eventos, mods, procesos, publicación, mundo, E/S) y devuelve un mundo vacío y parado en el paso 0. Falla al montar, nombrando la pieza, si falta un códec, un estado del hash no se puede guardar, falta la auditoría o el orden de procesos no vale. Solo `ModHost` en la fase 4, iniciado antes de construir el mundo, también con cero mods; sus fallos a un destino que los guarda.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: Simulation (`src/Simulation/Session/`)
+**APIs de Godot**: Ninguna
+**Resuelve**: C1 (parte de `Simulation`); TD-345, TD-273 (registro), M3 (comprobación), M4; criterios 2 y 3 de ADR-0029
+**Comprobado en el código (2026-12-12)**: `SimulationWorld(SimulationStep, CommandCodecs, IReadOnlyList<IHashableState>)` y `SavableStates()` lanza ante un estado sin guardado (`SimulationWorld.cs:55-59`); `CommandTypeRegistry.Close()`, `EmitterTable`, `CommandQueue.RegisterHandler`; `SettlerTable` y `LifecycleSavableState` comparten `SystemId`; `TerrainChangeRecorder` es `IStepProcess` (fase 1); `ModHost` (`mods.host`) exige `Initialize` antes del primer paso (`ModHost.cs:105`); `IModFailureSink` sin implementación; `PublisherRegistry`, `TerrainPublisher`, `SettlerPublication`, `GameStatePublisher`/`GameStateChannel`. `TerrainGrid` solo se construye con un `InitialTerrain`.
+
+## Criterios de aceptación
+- [ ] CA-MON010a-1: `GameSession.Build` con el contenido real (o el de prueba de los tests) y una semilla devuelve un mundo en el paso 0 que da 3 días de pasos sin excepción, con todos los manejadores y códecs de 001 y 002 registrados y la cola cerrada.
+- [ ] CA-MON010a-2 (criterio 2 de ADR-0029): quitar un códec, registrar un estado del hash sin envoltorio de guardado (p. ej. `SettlerTable` suelta) o quitar la auditoría hace fallar `Build` con un error que nombra la pieza (tipo de comando, `SystemId` o «conservation audit»).
+- [ ] CA-MON010a-3 (criterio 3): lista dorada del orden de procesos de la raíz real, con `terrain.changes` último de la fase 1, `work.assign` antes de `needs.step`, `attributes.daily` antes de `lifecycle.daily`, `needs.shelter` después y `mods.host` en la fase 4; `loop.subscribers` no aparece.
+- [ ] CA-MON010a-4: la semilla de la petición es la única que alimenta `WorldSeed`/`KeyedRandom` y el registro de propósitos; dos semillas distintas dan hashes distintos tras un día con colonos creados por comando, y la misma, el mismo.
+- [ ] CA-MON010a-5: montar dos veces registrando sistemas en distinto orden da el mismo hash (determinismo de ADR-0029).
+- [ ] CA-MON010a-6: `AbsentSystems` lista los neutros de `SessionPorts` (009) y la lista de mods cargados (vacía en el MVP); un fallo de mod de prueba queda en el destino de fallos y no se pierde.
+- [ ] CA-MON010a-7: se registran los estados por su envoltorio (`LifecycleSavableState`, `NeedsSavableState`), `ResourceState`, `GameStateMachine` y `DeferredDayState`; un guardado en el paso 0 se puede hacer sin error.
+
+## Notas de implementación
+- Partir por pasos de D3, cada uno en su archivo (riesgo previsto en el ADR). Un test puede sustituir un puerto, nunca escribir otro montaje.
+- `[PREGUNTA: aplicada la recomendada: como `TerrainGrid` no existe sin `InitialTerrain`, la petición trae el terreno ya construido (generado por el orquestador o leído del guardado) y el mundo es «vacío» de colonos y recursos, no de terreno. La principal debe confirmarlo frente a ADR-0029 D2]`.
+- Los tests de raíz usan el contenido de prueba de `tests/` o la carpeta real con la lista de 004 si ya existe; esta historia no depende de 004.
+
+## Fuera de alcance
+- SimCli (010b). Crear con el orquestador y cargar (011). `Game` (013). Fundadores.
+
+## Archivos
+- src/Simulation/Session/GameSession.cs (nuevo)
+- src/Simulation/Session/SessionRequest.cs (nuevo)
+- src/Simulation/Session/SessionCommands.cs (nuevo; paso 3 de D3)
+- src/Simulation/Session/SessionStates.cs (nuevo; pasos 4 y 5)
+- src/Simulation/Session/SessionProcesses.cs (nuevo; pasos 6 a 8)
+- src/Simulation/Session/ModFailureLog.cs (nuevo; destino de fallos de D6)
+- tests/Simulation.Tests/Session/GameSessionTests.cs (nuevo)
+- tests/Simulation.Tests/Session/ProcessOrderGoldenTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 001, 002, 006, 007, 008a, 008b, 009, 016.
+- Desbloquea: 010b, 011, 012, 013, 014.
+- En paralelo con: nada (es el cuello de botella).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

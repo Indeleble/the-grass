@@ -1,0 +1,47 @@
+# Historia 012: Puente necesidades–recursos
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Bloqueada — falta el ADR corto del puente (ADR-0029 D10, pregunta cerrada 9)
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: M (provisional)
+> **Rama**: sesion/dev-montaje-012
+> **Sesión**: normal
+> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Especificación**: `colonos/necesidades` y `produccion/recursos-y-materiales` (aprobadas)
+**Requisitos**: TR-nec-004 [PREGUNTA: aplicada la recomendada: el ADR del puente fija los TR exactos]
+**ADR**: ADR-0029 (aprobado), D7 y D10 historia 12; ADR-0015 (aprobado), reservas por comando; **ADR del puente: sin escribir**
+**Resumen del ADR**: necesidades reserva por colono, necesidad y fuente con un `Ratio` y suelta de forma síncrona; recursos reserva por sitio, variante, cantidad entera y grupo, por comando y con respuesta en la fase 1 siguiente. El adaptador tendría estado (colono → grupo) que entra en el hash y en el guardado y hoy no tiene dueño. Mientras, vale el neutro de 009.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Resuelve**: A1
+**Comprobado en el código (2026-12-12)**: `INeedReservations`/`INeedSources` (`INeedSources.cs:56-64`) frente a `ReserveCommand(SiteId, LotVariant, long, CommitGroupId)` (`ReservationCommands.cs:10`); `SupplyPoint.Free` es `Ratio`.
+
+## Lo que tiene que decidir el ADR antes de escribir los criterios
+1. Dueño del estado del adaptador (colono → grupo de compromiso) y su sección de guardado.
+2. Conversión de `Ratio` (escalado por k) a cantidad entera: redondeo y dónde se acumula el resto.
+3. Destino de `Release` síncrono frente a la respuesta en la fase 1 siguiente.
+4. Si recursos suelta las reservas de quien muere por el suscriptor de 006.
+
+## Criterios de aceptación
+- [ ] Se escriben al desbloquear, desde el ADR. Mínimos previstos: reserva y consumo de una fuente real con conservación (auditoría de 016 sin violaciones); muerte con reserva viva la suelta; guardar y cargar con reservas a medias da el mismo hash.
+
+## Archivos
+- Por fijar con el ADR (previsto: un adaptador en `src/Simulation/Settlers/Needs/` o `src/Simulation/Resources/`, su estado guardable y la sustitución del neutro en `SessionPorts`).
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación y en verde.
+
+## Dependencias
+- Depende de: ADR del puente (aprobado); 006, 008a, 010a, 016.
+- Desbloquea: cualquier partida con colonos que consuman existencias.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

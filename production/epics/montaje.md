@@ -1,0 +1,78 @@
+# Épica: Montaje de la partida
+> **Capa**: Base · **Estado**: Lista · **Historias**: 21 (0 hechas, 20 listas, 1 bloqueada) · **Manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de la primera historia) · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
+> **Especificación**: transversal; `partida/tiempo` (regla 6), `colonos/ciclo-de-vida`, `colonos/necesidades`, `produccion/recursos-y-materiales` y `partida/guardado` (aprobadas) · **Módulo**: raíz de composición (`TheGrass.Simulation.Session`, carpeta `src/Simulation/Session/`, autorizada en ADR-0029 D1) y lista del juego base (`TheGrass.Content`)
+
+## Visión general
+Una sola raíz en `Simulation` que recibe el contenido ya cargado y devuelve el mundo montado, y una sola lista del juego base en `Content`. SimCli, `Game` y los tests de integración la usan; ninguno construye colas, registros, pasos o mundos por su cuenta. Incluye lo que hoy impide montar (códecs, procesos que faltan, varios suscriptores de muertes y nacimientos, puertos neutros, franjas en `data/`, hilos) y lo que la revisión del cableado deja sin dueño (registro de órdenes guardado, auditoría de conservación, primera línea base del soak).
+
+Fuera de esta épica: los sistemas que aún no tienen código (agua, trabajo, transporte, logística, clima, atributos); cada uno sustituye su neutro en la raíz con su épica. El paso `fundadores` (A6, TD-325) es de ADR-0024 y espera a que fuentes, agua y movimiento sean reales (ADR-0029 D7).
+
+## ADRs que la gobiernan
+| ADR | Resumen de la decisión | Estado |
+|---|---|---|
+| ADR-0029 | Raíz de composición: D1–D10 | aprobado |
+| ADR-0002 D2, D4, D5, D7 | Fases, orden de procesos (error ante identificador inexistente), ejecutores, hash | aprobado |
+| ADR-0003 D5, D11, P13 | Registro de órdenes; códecs escritos a mano | aprobado |
+| ADR-0005 | Azar con semilla y propósitos | aprobado |
+| ADR-0007 punto 11 | Presentación lee simulación para validar, nunca al revés | aprobado |
+| ADR-0010 | Publicación en orden ordinal | aprobado |
+| ADR-0012 D2, D4, D9, D13, P7 | Guardado en frontera; secciones fuera del hash (`command-log`); el registro de órdenes entero | aprobado |
+| ADR-0021 D2, D12 | Un anfitrión de mods; MVP sin mods | aprobado |
+| ADR-0024 D1–D5 | Creación de la partida por pasos sobre un mundo nuevo | aprobado |
+
+## Requisitos
+| TR-ID | Requisito | ADR |
+|---|---|---|
+| TR-tiempo-006 | Quién ejecuta los pasos y la pausa | ✅ ADR-0029 D1, D9 |
+| TR-partida-002 | Creación como operación determinista en `Simulation` | ✅ ADR-0029 D2, ADR-0024 |
+| TR-ciclo-005 | Orden diario trabajo → atributos → ciclo de vida → necesidades | ✅ ADR-0029 D4, D5 |
+| TR-nec-004, TR-datos-003 | Validación cruzada horario–franjas | ✅ ADR-0029 D8 |
+| TR-mods-002, TR-mods-005 | Mods solo por comandos; fallo aislado | ✅ ADR-0029 D6 |
+| TR-guardado-002 | Guardar en frontera con el mismo hash al cargar | ✅ ADR-0029 D3, D9; ADR-0012 |
+
+## Historias
+| # | Historia | Tipo | Estado | Sesión | Depende de |
+|---|---|---|---|---|---|
+| 001 | [Códecs de ciclo de vida y necesidades](../stories/montaje/historia-001-codecs-de-ciclo-de-vida-y-necesidades.md) | Lógica | Lista | normal | — |
+| 002 | [Códecs de recursos, reservas y transferencias](../stories/montaje/historia-002-codecs-de-recursos-reservas-y-transferencias.md) | Lógica | Lista | normal | — |
+| 003 | [Franjas horarias en `data/` y su validador](../stories/montaje/historia-003-franjas-horarias-en-datos.md) | Datos | Lista | **admin** (SimCli) | — |
+| 004 | [Lista única del juego base](../stories/montaje/historia-004-lista-unica-del-juego-base.md) | Integración | Lista | **admin** (SimCli) | 003 |
+| 005 | [Operación «entre pasos» en los ejecutores](../stories/montaje/historia-005-operacion-entre-pasos.md) | Lógica | Lista | normal | — |
+| 006 | [Muertes y nacimientos a varios suscriptores](../stories/montaje/historia-006-muertes-y-nacimientos-a-varios-suscriptores.md) | Lógica | Lista | normal | — |
+| 007 | [`lifecycle.daily` como proceso](../stories/montaje/historia-007-paso-diario-del-ciclo-de-vida.md) | Lógica | Lista | normal | 006 |
+| 008a | [`needs.step` como proceso](../stories/montaje/historia-008a-proceso-de-necesidades.md) | Lógica | Lista | normal | 006 |
+| 008b | [`needs.shelter` y cambio de jornada como proceso](../stories/montaje/historia-008b-refugio-y-cambio-de-jornada.md) | Lógica | Lista | normal | 007 |
+| 009 | [Puertos neutros y procesos neutros](../stories/montaje/historia-009-puertos-y-procesos-neutros.md) | Lógica | Lista | normal | — |
+| 010a | [La raíz](../stories/montaje/historia-010a-la-raiz.md) | Integración | Lista | normal | 001, 002, 006, 007, 008a, 008b, 009, 016 |
+| 010b | [SimCli monta con la raíz](../stories/montaje/historia-010b-simcli-monta-con-la-raiz.md) | Integración | Lista | **admin** (SimCli) | 004, 010a |
+| 011 | [Crear y cargar por la raíz](../stories/montaje/historia-011-crear-y-cargar-por-la-raiz.md) | Integración | Lista | normal | 005, 010a, 015; estado-de-la-partida 004 |
+| 012 | [Puente necesidades–recursos](../stories/montaje/historia-012-puente-necesidades-recursos.md) | Integración | **Bloqueada** (ADR propio sin escribir) | normal | ADR del puente; 008a, 010a |
+| 013 | [`Game` monta con el ejecutor con hilo](../stories/montaje/historia-013-game-monta-con-hilo.md) | Integración/Visual | Lista | normal | 004, 005, 010a |
+| 014 | [Retirar `SubscriberPhase`](../stories/montaje/historia-014-retirar-subscriberphase.md) | Refactor | Lista | normal | 010a |
+| 015 | [Registro de órdenes en el guardado](../stories/montaje/historia-015-registro-de-ordenes-en-el-guardado.md) | Lógica | Lista | normal | 001, 002, 005 |
+| 016 | [Auditoría de conservación en la partida](../stories/montaje/historia-016-auditoria-de-conservacion.md) | Lógica | Lista | normal | — |
+| 017 | [Primera línea base del soak](../stories/montaje/historia-017-primera-linea-base-del-soak.md) | Integración | Lista (pide OK del usuario) | normal | 010b, 011 |
+
+001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4).
+
+### Orden y grupos paralelos
+1. **Grupo 1 (sin dependencias, en paralelo):** 001, 002, 003 (admin), 005, 006, 009, 016.
+2. **Grupo 2:** 004 (admin, tras 003), 007 y 008a (tras 006), 015 (tras 001, 002 y 005; comparte `SaveCoordinator` con 005).
+3. **Grupo 3:** 008b (tras 007).
+4. **Grupo 4:** 010a.
+5. **Grupo 5 (en paralelo):** 010b (admin), 011, 013, 014.
+6. **Grupo 6:** 017. La 012 cuando exista su ADR.
+
+Conflictos de archivos a vigilar: 001 y 015 (códecs y `OrderLog`), 005 y 015 (`SaveCoordinator`), 007 y 008b (descriptor de `needs.shelter`), 003 y 004 (`Program.cs`). La raíz (`src/Simulation/Session/`) solo la tocan 009, 010a, 011 y 013.
+
+## Bloqueos
+- **012:** espera el ADR corto del puente necesidades–recursos (ADR-0029 D10, pregunta cerrada 9). Mientras, el neutro de 009.
+- **011:** necesita el orquestador de la creación (estado-de-la-partida 004, Lista).
+- **Manifiesto:** la versión 2026-12-08b no incluye ADR-0029; la principal lo regenera antes de la primera historia.
+- **Sesión admin:** 003, 004 y 010b tocan `tools/SimCli` (solo la principal o una sesión `-Admin`).
+
+## Definición de hecho de la épica
+- Todas las historias cerradas con /story-done.
+- Criterios de validación 1 a 6 de ADR-0029 verificados con test.
+- Línea base del soak creada con OK del usuario (017) y /soak-test en PASS.
+- Ningún neutro sin anotar en la lista de sistemas ausentes.
