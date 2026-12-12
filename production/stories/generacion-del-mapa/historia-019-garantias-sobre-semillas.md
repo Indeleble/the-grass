@@ -82,3 +82,6 @@ Después del barrido se corrigió el CA-04c de `valle-58` (test propio y baterí
 
 ## Barrido tras las historias 027 a 029 (2026-12-12)
 Release, `GeneratorVersion` 4, 47 min, todos los `HundredSeeds_*`. Datos base y pendiente 0,0002: sin fallos. Pendiente 0,005: solo CA-05d en `valle-65` (una celda). Drenaje, afloramientos, orillas y hash: pasan. Canal profundo (CA-27): falla (026). La historia sigue sin cumplirse por esas dos cosas.
+
+## Actualización 2026-12-12 (sesión r34)
+V19 retirada (D5) y CA-27 sin `Skip`, resuelto en la historia 026. Barrido de 100 semillas en Release: datos base y pendientes extremas sin fallos; canal profundo, CA-12d en 17 semillas, corregido después (esas 17 pasan; las otras 83 no se han repetido). Ver las evidencias de la 026.

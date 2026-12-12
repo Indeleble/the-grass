@@ -32,6 +32,7 @@
 - [PREGUNTA: aplicada la recomendada] V6, V7, V12, V19 y V26 usan parámetros de terraformación y caminos que aún no están en `data/`: se añaden aquí solo esos, en el archivo de su dueño, con el valor de su especificación.
 - **Decidido (2026-12-10, usuario):** el ángulo de talud máximo (`angulo_talud_max_grados`) es un campo de cada sustrato en `data/world/substrates/substrates.jsonc`, no una tabla en `data/world/terraforming/`: grava 35, arena 30, limo 25, arcilla 40, roca 90 (tabla de parámetros de terraformación). Rango de esa tabla: en tierra, más que `pendiente_natural_max_grados` (V6) y hasta 89; 90 solo en roca. El nombre en inglés, según ADR-0026.
 - V11 está retirada; V22 es de clima.
+- V19 retirada (2026-12-12, D5; historia 026): ya no se comprueba en `MapGenerationRules.cs`. Los criterios y notas de arriba que la citan quedan sin ella.
 
 ## Notas heredadas de las historias 001 y 002
 Son avisos para `/dev-story`; no añaden criterios de aceptación.

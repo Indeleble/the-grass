@@ -24,6 +24,7 @@
 - [x] CA-05d se cumple en las semillas de la historia 024 (`valle-25`, `26`, `43`, `45`, `49`, `54`, `58`, `80`, `93`) y en las que destapa D13.
 - [x] Las celdas del eje siguen a la cota de su lecho (CA-04c) y las paredes sobre escarpe no superan la pendiente natural máxima.
 - [x] `GeneratorVersion` 4 (una sola subida para las historias 027 a 029) y hashes nuevos.
+- [x] CA-05d en `valle-65` con `pendiente_cauce_min` 0,005 (`GeneratorVersion` 5). — `Guarantees_HoldOnTheSteepestChannelBesideAWadi` y barrido de 100 semillas
 
 ## Causa
 Tras el fundido de la llanura junto a la curva del inicio, los escarpes van oblicuos al eje (hasta 0,13 m/m de caída a lo ancho de la rambla). El lecho se calculaba sobre el eje, así que en el lado alto quedaba un escalón de hasta 0,4 m que el remate marcaba como roca: el escarpe de al lado perdía su vecino empinado. Además, la rejilla deja sin vecino empinado algunas celdas pegadas a la pared.
@@ -45,6 +46,13 @@ Tras el fundido de la llanura junto a la curva del inicio, los escarpes van obli
 ## Decisiones propias
 1. En escarpe oblicuo la rambla es menos honda (mínimo 0,66 de `profundidad_rambla_m`). CA-07e solo mide terrazas. `[PREGUNTA: aplicada la recomendada; revisar el aspecto cuando haya vista]`
 
+## Corrección de `valle-65` (sesión r34)
+**Fallo inicial** (`619c033b`): `valle-65: CA-05d (1): soft scarp 0,21 at (2157, 2475)`.
+**Causa**: las paredes de la rambla pasaban la pendiente natural en diagonal sobre el escarpe oblicuo, el remate las marcaba como roca y la celda de al lado se quedaba sin vecino empinado.
+**Arreglo** (`143dade6`): profundidad mínima sobre escarpe oblicuo 0,66 → 0,38 y la caída transversal se cuenta un 10 % mayor (`CrossSlopeMargin` 1,1). El refactor de la sección a `WadiSection.cs` va aparte (`36daa58b`).
+`[PREGUNTA: aplicada la recomendada — menos honda antes que relajar CA-05d]` Sustituye a la decisión 1: en los escarpes muy oblicuos la rambla puede quedarse en 0,38 m de 1 m, **también con los datos base** (el relieve base cambia). Alternativa sin medir: no colocar ramblas en los tramos oblicuos (mueve las ramblas de casi todas las semillas).
+**Barrido de 100 semillas** (Release): datos base y pendientes 0,0002 y 0,005 sin fallos.
+
 ## Dependencias
 - Depende de: historias 024 y 027
 - Desbloquea: historias 010 y 019
@@ -59,10 +67,10 @@ Release, 47 min. Pasan los datos base y la pendiente 0,0002 (todas las garantía
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (aplazado sin SimCli, anotado).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario (sin vista todavía).
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (con sugerencias).
 
 ## Revisión de código
-Fecha: 2026-12-12 · Veredicto: CHANGES REQUIRED · Archivos: DryStreams, ValleyProfile, GeneratedMap, ValleyHashTests
-1. `valle-65` con `pendiente_cauce_min` 0,005 incumple CA-05d en una celda — Consecuencia: CA-04b no se cumple en las 100 semillas — Propuesta: pendiente; el arreglo cambia la salida y pide repetir el barrido.
-2. Las cuatro constantes técnicas de la rambla (0,1, 0,66, 0,3, 0,25) están ajustadas midiendo sobre los datos base y los dos extremos de pendiente — Consecuencia: con otros datos o mods CA-05d o CA-12c pueden fallar — Propuesta: deuda (disparador: cambio de ancho o profundidad de rambla, o de pendiente de escarpe).
-3. `DryStreams` pasa de 300 líneas y `Carve` de 30 — Consecuencia: cuesta más cambiar la sección de la rambla — Propuesta: refactor aparte (sacar `Section` a su archivo) junto con la 026.
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, WadiSection, ValleyProfile, GeneratedMap
+1. `valle-65` incumplía CA-05d — Consecuencia: CA-04b no se cumplía — Propuesta: arreglado en `143dade6`.
+2. Las constantes técnicas de la rambla (recuperación 0,1, mínimo 0,38, margen 1,1, 0,3 sobre el lecho, alcance 0,25) están ajustadas midiendo — Consecuencia: con otros datos o mods CA-05d o CA-12c pueden fallar — Propuesta: deuda (disparador: cambio de ancho o profundidad de rambla, o de pendiente de escarpe).
+3. `DryStreams` pasaba de 300 líneas — Consecuencia: costaba cambiar la sección — Propuesta: arreglado en `36daa58b`.
