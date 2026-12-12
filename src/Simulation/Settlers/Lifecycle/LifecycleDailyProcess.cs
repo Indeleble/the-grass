@@ -59,7 +59,7 @@ public sealed class LifecycleDailyProcess(
         new("lifecycle.daily", StepPhase.Daily, Cadence.DayClose, ["attributes.daily"], []);
 
     /// <summary>Those drawn to die by the last run; only read within the step that ran it.</summary>
-    public IReadOnlyList<SettlerId> Drawn { get; } = [];
+    public IReadOnlyList<SettlerId> Drawn { get; private set; } = [];
 
     /// <summary>
     /// Rolls every living settler and sends <c>lifecycle.die</c> for those who die, in id order.
@@ -83,6 +83,7 @@ public sealed class LifecycleDailyProcess(
             }
         }
 
+        Drawn = drawn;
         return drawn;
     }
 
