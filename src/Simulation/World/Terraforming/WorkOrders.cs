@@ -35,35 +35,152 @@ public enum WorkOrderState : byte
 /// <summary>The confirmed work orders and their segments, as state.</summary>
 public sealed class WorkOrders : IHashableState
 {
-    public string SystemId => "world.terraforming.work_orders";
+    private const string Id = "world.terraforming.work_orders";
 
-    public Segments Segments => throw new NotImplementedException();
+    private readonly EntityTable<WorkOrderId> _table = new();
+    private readonly Column<WorkOrderState> _states;
 
-    public int Count => throw new NotImplementedException();
+    // Only set while blocked: the state the order goes back to.
+    private readonly Column<WorkOrderState> _blockedFrom;
+
+    public WorkOrders()
+    {
+        _states = _table.AddColumn<WorkOrderState>(Id);
+        _blockedFrom = _table.AddColumn<WorkOrderState>(Id);
+    }
+
+    public string SystemId => Id;
+
+    public Segments Segments { get; } = new(Id);
+
+    public int Count => _table.Count;
 
     /// <summary>
     /// Adds an order and its segments, numbered in the order given. Without segments it changes nothing and
     /// is finished at once.
     /// </summary>
-    public WorkOrderId Create(ReadOnlySpan<SegmentDefinition> segments) => throw new NotImplementedException();
+    public WorkOrderId Create(ReadOnlySpan<SegmentDefinition> segments)
+    {
+        var order = _table.Add();
+        foreach (var segment in segments)
+        {
+            Segments.Add(order, segment, isClosing: false);
+        }
+
+        if (segments.IsEmpty)
+        {
+            _states[_table.Count - 1] = WorkOrderState.Finished;
+        }
+
+        return order;
+    }
 
     /// <summary>Adds a batter that closes a cancelled order; the order has to be closing.</summary>
-    public SegmentId AddClosingSegment(WorkOrderId order, SegmentDefinition segment) =>
-        throw new NotImplementedException();
+    /// <exception cref="InvalidOperationException">The order is not closing.</exception>
+    /// <exception cref="ArgumentException">A batter is either a cut or a fill.</exception>
+    public SegmentId AddClosingSegment(WorkOrderId order, SegmentDefinition segment)
+    {
+        if (!TryGetState(order, out var state) || state != WorkOrderState.Closing)
+        {
+            throw new InvalidOperationException($"Work order {order.Value} is not closing.");
+        }
 
-    public bool TryGetState(WorkOrderId id, out WorkOrderState state) => throw new NotImplementedException();
+        if (segment.Task is not (SegmentTask.Cut or SegmentTask.Fill))
+        {
+            throw new ArgumentException($"A closing batter cannot be a {segment.Task}.", nameof(segment));
+        }
+
+        return Segments.Add(order, segment, isClosing: true);
+    }
+
+    public bool TryGetState(WorkOrderId id, out WorkOrderState state)
+    {
+        var found = _table.TryGetRow(id, out var row);
+        state = found ? _states[row] : default;
+        return found;
+    }
 
     /// <summary>The work of all the segments of the order.</summary>
-    public Duration WorkOf(WorkOrderId id) => throw new NotImplementedException();
+    public Duration WorkOf(WorkOrderId id)
+    {
+        var milliseconds = 0L;
+        foreach (var segmentId in Segments.Of(id))
+        {
+            Segments.TryGet(segmentId, out var segment);
+            milliseconds = checked(milliseconds + segment.Work.Milliseconds);
+        }
+
+        return new Duration(milliseconds);
+    }
 
     /// <summary>False, and nothing changes, if the transition is not in the table.</summary>
-    public bool TryMove(WorkOrderId id, WorkOrderState to) => throw new NotImplementedException();
+    public bool TryMove(WorkOrderId id, WorkOrderState to)
+    {
+        if (!_table.TryGetRow(id, out var row) || !IsAllowed(row, to))
+        {
+            return false;
+        }
+
+        _blockedFrom[row] = to == WorkOrderState.Blocked ? _states[row] : default;
+        _states[row] = to;
+        return true;
+    }
 
     /// <summary>False, and nothing changes, if the transition is not in the table.</summary>
-    public bool TryMove(SegmentId id, SegmentState to) => throw new NotImplementedException();
+    public bool TryMove(SegmentId id, SegmentState to) => Segments.TryMove(id, to);
 
     /// <summary>Appends every segment by (order id, segment id), the order in which they are served.</summary>
-    public void AppendInServiceOrder(List<SegmentId> into) => throw new NotImplementedException();
+    public void AppendInServiceOrder(List<SegmentId> into)
+    {
+        ArgumentNullException.ThrowIfNull(into);
+        foreach (var row in _table.LiveRows)
+        {
+            foreach (var segment in Segments.Of(_table.IdAt(row)))
+            {
+                into.Add(segment);
+            }
+        }
+    }
 
-    public void WriteState(ICanonicalWriter writer) => throw new NotImplementedException();
+    public void WriteState(ICanonicalWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        TableExport.WriteOwnedRows(writer, _table);
+        writer.WriteBlock<WorkOrderState>(_states.Rows);
+        writer.WriteBlock<WorkOrderState>(_blockedFrom.Rows);
+        Segments.WriteState(writer);
+    }
+
+    // The transition table of an order. "Confirmed to finished" is only for an order without changes, which
+    // is already finished when it is created.
+    private bool IsAllowed(int row, WorkOrderState to) => _states[row] switch
+    {
+        WorkOrderState.ConfirmedNotStarted =>
+            to is WorkOrderState.Started or WorkOrderState.Blocked or WorkOrderState.Cancelled,
+        WorkOrderState.Started => to is WorkOrderState.Blocked or WorkOrderState.Closing
+            || (to == WorkOrderState.Finished && HasEverySegment(row, state => state == SegmentState.Finished)),
+        WorkOrderState.Blocked => to == _blockedFrom[row] || to == CancellationOfBlocked(row),
+        WorkOrderState.Closing => to == WorkOrderState.Cancelled
+            && HasEverySegment(row, state => state is SegmentState.Finished or SegmentState.Cancelled),
+        _ => false,
+    };
+
+    // What has been started has to be closed; what has not leaves nothing.
+    private WorkOrderState CancellationOfBlocked(int row) => _blockedFrom[row] == WorkOrderState.Started
+        ? WorkOrderState.Closing
+        : WorkOrderState.Cancelled;
+
+    private bool HasEverySegment(int row, Func<SegmentState, bool> isDone)
+    {
+        foreach (var id in Segments.Of(_table.IdAt(row)))
+        {
+            Segments.TryGet(id, out var segment);
+            if (!isDone(segment.State))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
