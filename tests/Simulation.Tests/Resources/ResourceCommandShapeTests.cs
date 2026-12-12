@@ -63,6 +63,21 @@ public class ResourceCommandShapeTests
         Assert.NotEqual(new Game().Exported(), _game.Exported());
     }
 
+    // The diagnostic does not blame a resource that is in the content.
+    [Theory]
+    [InlineData("continuous unset")]
+    [InlineData("discrete past its list")]
+    public void Emit_ABadVariantOfAKnownResource_NamesTheResource(string flaw)
+    {
+        var reserve = new ReserveCommand(
+            new SiteId(3), Spoilt(_game.Earth().Variant, flaw), 1, ReservationMode.Partial, default);
+
+        var error = Assert.Throws<ArgumentException>(
+            () => _game.Queue.SinkForSystem(Game.System).Emit(reserve));
+
+        Assert.Contains("a variant of 'earth'", error.Message, StringComparison.Ordinal);
+    }
+
     // CA-MON021-2
     [Theory]
     [InlineData(99)]
