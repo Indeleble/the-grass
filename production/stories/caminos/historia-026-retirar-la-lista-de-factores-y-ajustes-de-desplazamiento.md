@@ -1,7 +1,7 @@
 # Historia 026: Retirar la lista de factores y ajustes de los datos de desplazamiento
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
@@ -19,10 +19,10 @@
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] `movement.jsonc`, su esquema y su registro tipado ya no tienen factores por sustrato: su dueño es `road_surfaces` (025).
-- [ ] `mud_drying_days_world` es entero (F1: días de juego seguidos): 2,5 se rechaza. `schema_version` sigue en 1: no hay datos publicados.
-- [ ] El registro tipado dice que `use_decay_per_day` no se escala por `factor_calendario`, y la historia 015 lo exige como criterio.
-- [ ] El primer criterio de la historia 002 queda marcado.
+- [x] `movement.jsonc`, su esquema y su registro tipado ya no tienen factores por sustrato: su dueño es `road_surfaces` (025).
+- [x] `mud_drying_days_world` es entero (F1: días de juego seguidos): 2,5 se rechaza. `schema_version` sigue en 1: no hay datos publicados.
+- [x] El registro tipado dice que `use_decay_per_day` no se escala por `factor_calendario`, y la historia 015 lo exige como criterio.
+- [x] El primer criterio de la historia 002 queda marcado.
 
 ## Fuera de alcance
 - La marca de reloj de «tasa por día de juego sin k» en ADR-0007 (decisión del usuario).
@@ -48,14 +48,22 @@ BaseData_SubstrateSurfaceFactors_AreNotRepeated: Assert.DoesNotContain() Failure
 Load_MudDryingDays_MustBeWhole(days: "2.5"): Expected: True, Actual: False
 Con error: 2, Superado: 12, Total: 14
 ```
-**Verde final**:
+**Verde final**: `dotnet build` sin warnings, `dotnet format --verify-no-changes` en verde y `dotnet test TheGrass.sln` al cerrar las tres historias: 7.666 pasan, 0 fallan, 1 omitido. SimCli `--seed 1 --days 1`: `total=0c0c57747ca2133c`, igual que antes; cambia el `data_hash`.
 
 ## Dependencias
 - Depende de: historia 025
 - Desbloquea: historias 012 y 015
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Desviaciones
+- Implementada en `main`, sin rama de historia, por encargo de la sesión principal.
+- Sin /soak-test: no cambia el estado de la simulación (mismo hash de estado); la batería completa se pasó una vez para las tres historias.
+- El esquema de `movement.jsonc` cambia (sin la lista; secado entero) sin migración ni subir `schema_version`: no hay datos publicados (`.claude/rules/data.md` pide migración).
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: RoadMovementBinding, RoadMovementValidator, movement.jsonc y esquema, RoadMovementDataTests

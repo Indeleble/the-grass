@@ -32,7 +32,7 @@
 
 ## Notas de implementación
 - Mirar `StepCost` y `ToblerTable` de `src/Simulation/Routing/` (geometría 016) antes de crear nada: si ya cubren Tobler, esta historia solo aporta `slowness`.
-- **No se crea un segundo registro de parámetros.** El registro tipado de la 002 (`RoadMovementParameters` y sus registros) vive hoy en `src/Content/RoadMovementBinding.cs`, y `Simulation` no puede referenciar `Content`. Se mueve a `src/Simulation/Roads/RoadMovementParameters.cs`, como hace `LifecycleBinding` con `Settlers.Lifecycle`, y el binding lo construye. Ese traslado es un refactor: va en su propio commit, antes del test de esta historia.
+- **No se crea un segundo registro de parámetros.** El registro tipado de la 002 (`RoadMovementParameters` y sus registros) vive hoy en `src/Content/RoadMovementBinding.cs`, y `Simulation` no puede referenciar `Content`. Se mueve a `src/Simulation/Roads/RoadMovementParameters.cs`, como hace `LifecycleBinding` con `Settlers.Lifecycle`, y el binding lo construye. Ese traslado es un refactor: va en su propio commit, antes del test de esta historia. Desde las historias 025 y 026, el factor por sustrato no está en ese registro: es la tabla `road_surfaces` (`RoadSurface`, `src/Content/RoadSurfaceBinding.cs`), cuyo registro se traslada igual.
 
 ## Fuera de alcance
 - 013: transitabilidad.

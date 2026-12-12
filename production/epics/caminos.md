@@ -1,5 +1,5 @@
 # Épica: Caminos
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 24
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 27
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**) · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; código compartido en `Simulation.Geometry`, `Preview` y `Routing`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]`
 > Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-hidrologia-caminos-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
@@ -67,6 +67,9 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 022 | Determinismo de la red con SimCli | Integración | Lista (tras el cableado de ADR-0029) | 0002 | — |
 | 023 | Agua de un sitio | Integración | Lista | 0014, 0010 | P-R |
 | 024 | Pasarela: geometría del tablero y de los pilares | Lógica | Lista | 0016, 0014 | P-R |
+| 025 | Factores de superficie por sustrato en tabla propia | Datos | Implementada | 0007 | — |
+| 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Implementada | 0007 | — |
+| 027 | Pendiente del camino de tierra con un solo dueño | Datos | Implementada | 0007, 0009 | — |
 
 ## Dependencias y avisos
 - Geometría compartida (015 y la acequia 014 no hacen falta), entidades, comandos, rejilla del terreno, guardado (todo hecho salvo geometría 015).
@@ -75,7 +78,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 - La vista previa en juego necesita `geometria-compartida/historia-015` (`WorldCapture`); los tests del evaluador usan lectores de prueba.
 - **Terraformación antes de confirmar y construir** (D3 del usuario, 2026-12-12): la 010 depende de `terraformacion/historia-014a` (puerto de encargos de un camino) y, con ella, de terraformación 001 a 009. No hay rechazo provisional de los trazados que ajustan el terreno.
 - **Raíz de composición** (D2 del usuario): registrar comandos y códecs, procesos (`roads.route_grid`, agua de un sitio, corte de la pasarela, `roads.rescue`, `roads.daily`), secciones de guardado y de hash, y las tablas de `data/` en SimCli y el juego es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register` y su `ProcessDeclaration`; no tocan la raíz. La 022 espera a ese cableado.
-- **Registrar una tabla de `data/`** obliga a tocar tres sitios: `tools/SimCli/Program.cs` (`LoadContent`), `tests/Simulation.Tests/Content/DataFolderTests.cs` (`LoadBaseGame`) y `tests/Simulation.Tests/Time/WorldTimeDataTests.cs` (lista duplicada). Ninguna historia de caminos desde la 003 registra una tabla nueva.
+- **Registrar una tabla de `data/`** obliga a tocar tres sitios: `tools/SimCli/Program.cs` (`LoadContent`), `tests/Simulation.Tests/Content/DataFolderTests.cs` (`LoadBaseGame`) y `tests/Simulation.Tests/Time/WorldTimeDataTests.cs` (lista duplicada). De las historias de caminos desde la 003, solo la 025 registra una tabla nueva (`road_surfaces`).
 
 ## Orden
 1. 003 → 004 → (005 tras TD-245/305) · 006 → 007 · 008 · 009.
