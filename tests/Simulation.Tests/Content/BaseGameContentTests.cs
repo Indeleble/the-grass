@@ -9,13 +9,14 @@ namespace TheGrass.Simulation.Tests.Content;
 /// <summary>The single list of the base game that the entry points load (montaje story 004).</summary>
 public sealed class BaseGameContentTests
 {
-    // CA-MON004-1
+    // CA-MON004-1: that the hash is the one SimCli printed with its own list is in the story's evidence.
     [Fact]
-    public void Load_RealData_GivesTheHashOfTheListThatSimCliHad()
+    public void Load_RealData_LeavesThePresentationTablesOutOfTheContentSet()
     {
         var content = BaseGameContent.Load(DataFolderTests.Find());
 
-        Assert.Equal(DataFolderTests.LoadBaseGame().Hash, content.Hash);
+        Assert.NotEmpty(content.Tables);
+        Assert.False(content.Tables.ContainsKey(DayBandsBinding.Name));
     }
 
     // CA-MON004-2

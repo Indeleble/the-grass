@@ -4,8 +4,6 @@ using System.IO;
 using System.Linq;
 using TheGrass.Content;
 using TheGrass.Simulation.Content;
-using TheGrass.Simulation.Tests.Settlers.Lifecycle;
-using TheGrass.Simulation.Tests.Settlers.Needs;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
@@ -15,7 +13,7 @@ public sealed class DataFolderTests
 {
     private const string SchemaExtension = ".schema.json";
 
-    // Every binding of the base game: a '.jsonc' of data/ without one makes the load fail. So every table
+    // The list of the base game: a '.jsonc' of data/ without one makes the load fail. So every table
     // of data/ also has its schema checked for list rules under a root condition (TD-119).
     [Fact]
     public void DataFolder_LoadedWithItsBindings_HasNoErrors()
@@ -84,10 +82,7 @@ public sealed class DataFolderTests
         }
     }
 
-    internal static ContentSet LoadBaseGame() =>
-        new ContentLoader(
-            Find(), [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table, RoadSurfaceBinding.Table, .. ResourceCatalogBinding.Tables, ResourceCatalogBinding.ReturnForms, DayBandsBinding.Table], [new ResourceCrossValidator(), new RoadTypeValidator(), new RoadSurfaceValidator(), DayBandsBinding.Validator],
-            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters, WaterCoreBinding.Parameters, MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, RoadMovementBinding.Parameters]).Load();
+    internal static ContentSet LoadBaseGame() => BaseGameContent.Load(Find());
 
     /// <summary>The data/ folder of the source tree that contains the build output.</summary>
     internal static string Find()
