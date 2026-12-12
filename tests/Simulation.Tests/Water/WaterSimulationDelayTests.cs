@@ -164,6 +164,25 @@ public sealed class WaterSimulationDelayTests
         Assert.Equal([0L, 1L], solver.Steps);
     }
 
+    // With R = 1 the next step needs the summary of the one under way, which the twin cannot give yet.
+    [Fact]
+    public void StepBegunInTheMiddleOfAnother_LeavesTheSimulationAbleToContinue()
+    {
+        using var solver = Solver();
+        using var reference = Solver();
+        var water = new WaterSimulation(solver, Parameters, DamBreak(delay: 1));
+        var expected = new WaterSimulation(reference, Parameters, DamBreak(delay: 1));
+        water.BeginStep(new WaterStepInput());
+
+        Assert.Throws<InvalidOperationException>(() => water.BeginStep(new WaterStepInput()));
+        water.Advance(int.MaxValue);
+        Run(water);
+
+        Run(expected);
+        Run(expected);
+        AssertSame(expected.Export(), water.Export());
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
@@ -177,7 +196,7 @@ public sealed class WaterSimulationDelayTests
         new(Shape, WaterTestValley.Bed(Shape, (_, _) => 0), Parameters, WaterTestValley.Runner);
 
     // Two metres of water held on one end of a flat floor, and the summary that describes it.
-    private static WaterSnapshot DamBreak()
+    private static WaterSnapshot DamBreak(int delay = Delay)
     {
         var state = new WaterState(Shape);
         for (var i = 0; i < Shape.CellCount; i++)
@@ -190,7 +209,7 @@ public sealed class WaterSimulationDelayTests
 
         var summary = ScriptedSolver.SummaryOf(-1, depth: 20_000);
 
-        return WaterSnapshot.Initial(state, summary, Delay);
+        return WaterSnapshot.Initial(state, summary, delay);
     }
 
     private static void Run(WaterSimulation water)
