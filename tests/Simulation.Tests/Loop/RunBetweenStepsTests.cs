@@ -105,6 +105,23 @@ public class RunBetweenStepsTests
         Assert.Throws<InvalidOperationException>(() => asking.Result());
     }
 
+    // Saving and hashing the same boundary is one action: asking for the hash there cannot wait for that action.
+    [Fact]
+    public void Threaded_HashAskedByTheActionItself_IsTheHashOfTheWorld()
+    {
+        var world = new FakeWorld();
+
+        // Disposed only once answered: a thread waiting for itself would never be joined.
+        var runner = new ThreadedSimulationRunner(world.World);
+        runner.Authorize(3);
+        runner.WaitUntilIdle();
+
+        var hash = Asking.Start(() => runner.RunBetweenSteps(runner.HashState)).Result();
+
+        Assert.Equal(world.World.ComputeHash().Total, hash);
+        runner.Dispose();
+    }
+
     // CA-MON005-7.
     [Fact]
     public void Dispose_WithAPendingAction_DoesNotHangAndRefusesIt()
