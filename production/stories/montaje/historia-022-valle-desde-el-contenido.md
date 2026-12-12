@@ -1,11 +1,11 @@
 # Historia 022: El valle a partir del contenido, listo para la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista (espera a sus dependencias)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-022
+> **Rama**: sesion/r49-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
@@ -48,7 +48,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~SessionValleyTests"` con solo las firmas: 6 de 6 fallan (`Valley_IsThatOfTheSameDataMountedByHand`, `SameSeed_SameHash_AndAnotherSeed_Another`, `Generation_ReportsItsProgressUpToReady`, `Generation_HeedsCancellation`, `ASizeThatIsNotOffered_IsRejected`, `TheTerrain_MountsAWorldThatRunsAStep`).
+`System.NotImplementedException ... at GameSession.ValidatePurposes()`; `Con error: 6, Superado: 0, Total: 6`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -122,6 +122,9 @@ public sealed class GameSession
         ConceptionRoll.PurposeId,
     ];
 
+    /// <summary>The roll purposes of the game, for what has to roll before a world is mounted.</summary>
+    public static RollPurposeRegistry ValidatePurposes() => throw new System.NotImplementedException();
+
     /// <summary>Throws, naming the piece, on a set that is not complete.</summary>
     public static GameSession Build(SessionRequest request) => Build(request, new AsListed());
 
