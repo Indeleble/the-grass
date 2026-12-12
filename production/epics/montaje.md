@@ -1,5 +1,5 @@
 # Épica: Montaje de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 25 (11 implementadas sin cerrar, 10 listas, 4 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-12 · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
+> **Capa**: Base · **Estado**: Lista · **Historias**: 29 (13 implementadas sin cerrar, 4 hechas, 7 listas, 5 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-12 · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
 > **Especificación**: transversal; `partida/tiempo` (regla 6), `colonos/ciclo-de-vida`, `colonos/necesidades`, `produccion/recursos-y-materiales` y `partida/guardado` (aprobadas) · **Módulo**: raíz de composición (`TheGrass.Simulation.Session`, carpeta `src/Simulation/Session/`, autorizada en ADR-0029 D1) y lista del juego base (`TheGrass.Content`)
 
 ## Visión general
@@ -41,12 +41,13 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 006 | [Muertes y nacimientos a varios suscriptores](../stories/montaje/historia-006-muertes-y-nacimientos-a-varios-suscriptores.md) | Lógica | Implementada | normal | — |
 | 007 | [`lifecycle.daily` como proceso](../stories/montaje/historia-007-paso-diario-del-ciclo-de-vida.md) | Lógica | Implementada | normal | 006 |
 | 008a | [`needs.step` como proceso](../stories/montaje/historia-008a-proceso-de-necesidades.md) | Lógica | Implementada | normal | 006 |
-| 008b | [`needs.shelter` y cambio de jornada como proceso](../stories/montaje/historia-008b-refugio-y-cambio-de-jornada.md) | Lógica | Lista | normal | 007 |
+| 008b | [`needs.shelter` y cambio de jornada como proceso](../stories/montaje/historia-008b-refugio-y-cambio-de-jornada.md) | Lógica | Implementada | normal | 007 |
 | 009 | [Puertos neutros y procesos neutros](../stories/montaje/historia-009-puertos-y-procesos-neutros.md) | Lógica | Implementada | normal | — |
 | 021 | [La forma de los comandos de recursos valida el contenido](../stories/montaje/historia-021-forma-de-los-comandos-contra-el-contenido.md) | Lógica | Implementada | normal | 002 |
 | 010a | [La raíz](../stories/montaje/historia-010a-la-raiz.md) | Integración | Hecha | normal | 001, 002, 006, 007, 008a, 008b, 009, 016, 021 |
 | 010b | [SimCli monta con la raíz](../stories/montaje/historia-010b-simcli-monta-con-la-raiz.md) | Integración | **Bloqueada** (D16: 023) | **admin** (SimCli) | 004, 010a, 023 |
-| 011 | [Crear y cargar por la raíz](../stories/montaje/historia-011-crear-y-cargar-por-la-raiz.md) | Integración | Lista | normal | 005, 010a, 015, 022, 023 |
+| 011 | [Cargar por la raíz](../stories/montaje/historia-011-crear-y-cargar-por-la-raiz.md) | Integración | Implementada | normal | 005, 010a, 024, 025, 026 |
+| 011b | [Crear por la raíz: entrega, registro de órdenes y auditoría](../stories/montaje/historia-011b-crear-por-la-raiz.md) | Integración | **Bloqueada** (023) | normal | 005, 010a, 011, 015, 023 |
 | 012 | [Puente necesidades–recursos](../stories/montaje/historia-012-puente-necesidades-recursos.md) | Integración | **Bloqueada** (ADR propio sin escribir) | normal | ADR del puente; 008a, 010a |
 | 013 | [`Game` monta con el ejecutor con hilo](../stories/montaje/historia-013-game-monta-con-hilo.md) | Integración/Visual | **Bloqueada** (D16: 023) | normal | 004, 005, 010a, 010b, 023 |
 | 014 | [Retirar `SubscriberPhase`](../stories/montaje/historia-014-retirar-subscriberphase.md) | Refactor | Lista | normal | 010a |
@@ -70,7 +71,7 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 3. **Grupo 3:** 008b (tras 007) y 021 (tras 002).
 4. **Grupo 4:** 010a.
 5. **Grupo 5:** 014 y 022 (tras 010a y terraformación 001); después 023.
-6. **Grupo 6 (tras 023):** 010b (admin) y 011; después 013 (tras 010b) y 017. La 012 cuando exista su ADR.
+6. **Grupo 6 (tras 023):** 010b (admin); después 013 (tras 010b) y 017; 011b tras 023 y 015. La 012 cuando exista su ADR.
 7. **Después, al ritmo de sus épicas:** 018 (agua), 020 (terraformación) y 019 (caminos), en ese orden.
 
 Conflictos de archivos a vigilar: 001 y 015 (códecs y `OrderLog`), 005 y 015 (`SaveCoordinator`), 007 y 008b (descriptor de `needs.shelter`), 003 y 004 (`Program.cs`). La raíz (`src/Simulation/Session/`) solo la tocan 009, 010a, 011, 018 a 020, 022 y 023.
@@ -79,7 +80,7 @@ Conflictos de archivos a vigilar: 001 y 015 (códecs y `OrderLog`), 005 y 015 (`
 - **012:** espera el ADR corto del puente necesidades–recursos (ADR-0029 D10, pregunta cerrada 9). Mientras, el neutro de 009.
 - **019 y terraformación 023:** esperan a la 020, que a su vez espera al código de terraformación.
 - **010b, 013 (y por ellas 017, el soak):** esperan a 023 (D16). 023 espera a: que estado-de-la-partida 004 admita montar el mundo entre la generación y el asentamiento; estado-de-la-partida 002 (permiso para su carpeta de `data/`); 022, que espera a terraformación 001 (permiso) por el espesor de la capa; y 010a.
-- **011:** espera a 022 y 023.
+- **011b:** espera a 023 y 015.
 - **Manifiesto:** la versión 2026-12-12 ya incluye ADR-0029; las historias 001 a 017 citan la anterior y `/dev-story` la actualiza.
 - **Sesión admin:** 003, 004 y 010b tocan `tools/SimCli` (solo la principal o una sesión `-Admin`).
 
