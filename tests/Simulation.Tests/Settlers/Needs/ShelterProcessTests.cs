@@ -7,9 +7,9 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
-using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Tests.Content;
 using TheGrass.Simulation.Time;
 using Xunit;
@@ -24,7 +24,6 @@ public sealed class ShelterProcessTests
     private const int StepsPerDay = 1_440;
     private const int FirstDayClose = 1_080;
     private const int Building = 7;
-    private const string Player = "player";
 
     private static readonly ContentSet Content = DataFolderTests.LoadBaseGame();
     private static readonly NeedsDefinition Needs = Typed<NeedsDefinition>(NeedsDefinitionValidator.NeedsName);
@@ -109,11 +108,11 @@ public sealed class ShelterProcessTests
     public void Run_WithoutRequests_LeavesTheSchedules()
     {
         var colony = new Colony(1, []);
-        var before = colony.Hash();
+        var before = colony.WorkdaysHash();
 
         colony.RunSteps(FirstDayClose);
 
-        Assert.Equal(before, colony.Hash());
+        Assert.Equal(before, colony.WorkdaysHash());
     }
 
     [Fact]
@@ -158,7 +157,6 @@ public sealed class ShelterProcessTests
     {
         private readonly SettlerTable _settlers = new();
         private readonly CommandQueue _queue;
-        private readonly ICommandSink _player;
         private readonly SimulationStep _step;
         private readonly int _count;
 
@@ -185,9 +183,8 @@ public sealed class ShelterProcessTests
             var types = new CommandTypeRegistry();
             types.Register<SetWorkdayCommand, DayScheduleBook>(
                 SetWorkdayCommand.Declaration, SetWorkdayCommand.CheckShape);
-            _queue = new CommandQueue(types, new EmitterTable([Player], []));
+            _queue = new CommandQueue(types, new EmitterTable([], []));
             _queue.RegisterHandler(new SetWorkdayHandler(Workdays, derivation));
-            _player = _queue.SinkForSystem(Player);
 
             IStepProcess[] processes =
                 [new Stub(new("lifecycle.daily", StepPhase.Daily, Cadence.DayClose, [], [])), Process];
@@ -217,12 +214,14 @@ public sealed class ShelterProcessTests
         }
 
         public void SetWorkday(int building, int start, int end) =>
-            _player.Emit(new SetWorkdayCommand(building, start, end));
+            _queue.PlayerInbox.Submit(new SetWorkdayCommand(building, start, end));
 
         public int[] Dwellings() =>
             Enumerable.Range(1, _count).Select(id => Shelter.DwellingOf(new SettlerId(id))).ToArray();
 
         public ulong Hash() => new StateHasher([Shelter, new Book(Workdays)]).Compute().Total;
+
+        public ulong WorkdaysHash() => new StateHasher([new Book(Workdays)]).Compute().Total;
     }
 
     private sealed class Book(DayScheduleBook book) : IHashableState
