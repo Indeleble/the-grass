@@ -1,11 +1,11 @@
 # Historia 018: La tira absorbida casa con la unión del otro extremo (TD-245)
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: sesion/dev-geometria-018
+> **Rama**: sesion/r37-geometria
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
@@ -45,7 +45,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~CompoundJunctionTests"` → 9 fallan, 43 pasan.
+`Merge_AbsorbedRoadToAnotherJunction_HasTheSameContourInBoth` (4 casos), `Merge_RoadsAbsorbedAtBothEnds_HaveTheSameContourInBoth`, `Merge_AbsorbedRoadToAnotherJunction_GivesTheSameCellsInBoth` (3) y `Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree`:
+`Assert.Equal() Failure: Collections differ` · `Expected: [{504000, 498000}, {504000, 501500}]` · `Actual: [{516000, 498000}, {516000, 502000}]` (cada unión dibuja otra tira en el tramo).
+Los 2 casos de `..._DoesNotDependOnTheOrderOfTheInput` pasan desde el principio: es una propiedad que hay que conservar.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

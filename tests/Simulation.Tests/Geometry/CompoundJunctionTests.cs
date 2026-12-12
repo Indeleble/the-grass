@@ -384,6 +384,96 @@ public class CompoundJunctionTests
         }
     }
 
+    // CA-GEO018-1: segment 100 is absorbed at the junction of nodes 10 and 11 and ends on the T of node 12.
+    // Whatever the length of the road it shares with, both junctions draw the same strip between their cuts.
+    [Theory]
+    [InlineData(20_000)]
+    [InlineData(30_000)]
+    [InlineData(19_500)]
+    [InlineData(12_000)]
+    public void Merge_AbsorbedRoadToAnotherJunction_HasTheSameContourInBoth(int partnerLengthMm)
+    {
+        var nodes = Ladder(new(0, 4_000, 3_000, 90, 20_000, partnerLengthMm, PartnerJoins: false));
+
+        AssertSameStretch(nodes, segmentId: 100);
+    }
+
+    // CA-GEO018-1: both roads of the pair end on the far junction, which absorbs them too.
+    [Fact]
+    public void Merge_RoadsAbsorbedAtBothEnds_HaveTheSameContourInBoth()
+    {
+        var nodes = Ladder(new(0, 4_000, 3_000, 90, 20_000, 20_000, PartnerJoins: true));
+
+        AssertSameStretch(nodes, segmentId: 100);
+        AssertSameStretch(nodes, segmentId: 101);
+    }
+
+    // CA-GEO018-2: between the two cuts the cells of the strip are the same from either junction, and no cell
+    // of the other road of the pair is among them.
+    [Theory]
+    [InlineData(20_000, false)]
+    [InlineData(30_000, false)]
+    [InlineData(20_000, true)]
+    public void Merge_AbsorbedRoadToAnotherJunction_GivesTheSameCellsInBoth(int partnerLengthMm, bool joins)
+    {
+        var nodes = Ladder(new(0, 4_000, 3_000, 90, 20_000, partnerLengthMm, joins));
+        var junctions = Merge(nodes);
+        var near = junctions[0].Pieces!;
+        var far = junctions[1].Pieces!;
+        var (north, south) = (CutPoints(far, 100).Max(p => p.Z), CutPoints(near, 100).Min(p => p.Z));
+
+        var mine = CellsBetween(near, 100, north, south);
+
+        Assert.NotEmpty(mine);
+        Assert.Equal(mine, CellsBetween(far, 100, north, south));
+        Assert.Empty(mine.Intersect(CellsBetween(near, 101, north, south)));
+    }
+
+    // CA-GEO018-4: any heading, width, skew and length, with the road of the pair ending free, short of or
+    // past the far junction, or on it.
+    [Fact]
+    public void Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree()
+    {
+        int[] widths = [2_000, 3_000, 4_000];
+        var random = new Random(18_018);
+        var tried = 0;
+
+        while (tried < 600)
+        {
+            var widthMm = widths[random.Next(widths.Length)];
+            var apartMm = random.Next(MinNodeSpacingMm, 4_000);
+            var skew = random.Next(75, 106);
+            if (apartMm * Math.Sin(skew * Math.PI / 180) > widthMm - 10)
+            {
+                continue;
+            }
+
+            var length = random.Next(14_000, 30_000);
+            var joins = tried % 3 == 0;
+            var partner = joins || tried % 3 == 1 ? length : random.Next(10_000, 35_000);
+            var ladder = new LadderShape(random.Next(0, 360), widthMm, apartMm, skew, length, partner, joins);
+
+            var failure = Record.Exception(() => AssertSameStretch(Ladder(ladder), segmentId: 100));
+
+            Assert.True(failure is null, $"{ladder}: {failure?.Message}");
+            tried++;
+        }
+    }
+
+    // Determinism with the far junction.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Merge_AbsorbedRoadToAnotherJunction_DoesNotDependOnTheOrderOfTheInput(bool joins)
+    {
+        var nodes = Ladder(new(0, 4_000, 3_000, 90, 20_000, 20_000, joins));
+        var shuffled = nodes.Reverse()
+            .Select(node => node with { Branches = [.. node.Branches.Reverse()] })
+            .ToArray();
+
+        Assert.Equal(Describe(Merge(nodes)), Describe(Merge(shuffled)));
+    }
+
     // CU-07: two nodes closer than the minimum spacing are a cause; at exactly the spacing they are not.
     [Theory]
     [InlineData(1_000, true)]
@@ -596,6 +686,103 @@ public class CompoundJunctionTests
                 junction.Pieces.Pieces.ToArray()
                     .Select(piece => $"{piece.Id} {piece.Kind} {string.Join(",", piece.Contour.ToArray())}"))))
         .ToArray();
+
+    // Nodes 10 and 11 are fused across the pair of parallel roads 100 and 101, which run along the heading,
+    // 101 on the right. Road 100 ends on the T of node 12; 101 ends free or, joining, on node 13 beside it.
+    private readonly record struct LadderShape(
+        int Heading, int WidthMm, int ApartMm, int Skew, int LengthMm, int PartnerLengthMm, bool PartnerJoins);
+
+    private static JunctionNode[] Ladder(LadderShape shape)
+    {
+        var (heading, width) = (shape.Heading, shape.WidthMm);
+        var second = At(heading - shape.Skew, shape.ApartMm);
+        var third = At(heading, shape.LengthMm);
+        var fourth = Moved(Straight(101, heading, width, shape.PartnerLengthMm), second).End;
+        List<JunctionNode> nodes =
+        [
+            new(10, Node,
+            [
+                Straight(1, heading + 180 - shape.Skew, width),
+                new(2, second, width),
+                new(100, third, width),
+            ]),
+            new(11, second,
+            [
+                new(2, Node, width),
+                Moved(Straight(3, heading - shape.Skew, width), second),
+                new(101, fourth, width),
+            ]),
+            new(12, third,
+            [
+                new(100, Node, width),
+                Moved(Straight(200, heading + 180 - shape.Skew, width), third),
+                shape.PartnerJoins
+                    ? new(4, fourth, width)
+                    : Moved(Straight(201, heading - shape.Skew, width), third),
+            ]),
+        ];
+        if (shape.PartnerJoins)
+        {
+            nodes.Add(new(13, fourth,
+            [
+                new(4, third, width),
+                Moved(Straight(202, heading - shape.Skew, width), fourth),
+                new(101, second, width),
+            ]));
+        }
+
+        return [.. nodes];
+    }
+
+    // Between the cuts of its two junctions the strip of the segment has the very same vertices in both.
+    private static void AssertSameStretch(JunctionNode[] nodes, long segmentId)
+    {
+        var junctions = Merge(nodes);
+        Assert.Equal(2, junctions.Length);
+        Assert.All(junctions, junction => Assert.Null(junction.Cause));
+        Assert.All(junctions, junction => JunctionShapeTests.AssertPartition(junction.Pieces!));
+        var near = junctions[0].Pieces!;
+        var far = junctions[1].Pieces!;
+        var from = nodes[0].Position;
+        var to = nodes[0].Branches.Concat(nodes[1].Branches).First(branch => branch.SegmentId == segmentId).End;
+
+        double Along(Mm2 point) =>
+            (((double)(point.X - from.X) * (to.X - from.X)) + ((double)(point.Z - from.Z) * (to.Z - from.Z)))
+            / Math.Sqrt(Math.Pow(to.X - from.X, 2) + Math.Pow(to.Z - from.Z, 2));
+
+        var first = CutPoints(near, segmentId).Min(Along);
+        var last = CutPoints(far, segmentId).Max(Along);
+
+        Mm2[] Stretch(JunctionPieces pieces) => StripPoints(pieces, segmentId)
+            .Where(point => Along(point) >= first - 2 && Along(point) <= last + 2)
+            .OrderBy(point => point.Z)
+            .ThenBy(point => point.X)
+            .ToArray();
+
+        Assert.Equal(Stretch(near), Stretch(far));
+    }
+
+    // Where a strip meets its platform.
+    private static Mm2[] CutPoints(JunctionPieces pieces, long segmentId)
+    {
+        var platform = pieces.Pieces.ToArray().Single(piece => piece.Kind == JunctionPieceKind.Platform);
+        var round = platform.Contour.ToArray().Select(index => pieces.Vertices[index]);
+
+        return [.. StripPoints(pieces, segmentId).Intersect(round)];
+    }
+
+    // The cells of a strip with their centre from one Z to another.
+    private static GridCell[] CellsBetween(JunctionPieces pieces, long segmentId, int north, int south)
+    {
+        const int Cells = 1_000;
+        const int Side = GridResolve.CellSizeMm;
+
+        return GridResolve.ShapeCells(StripPoints(pieces, segmentId), Cells, Cells)
+            .Where(run => (run.Row * Side) + (Side / 2) > north && (run.Row * Side) + (Side / 2) < south)
+            .SelectMany(run => Enumerable.Range(run.FirstX, run.LastX - run.FirstX + 1)
+                .Select(x => new GridCell(x, run.Row)))
+            .ToArray();
+    }
 
     private static string Show((int AtMm, double[] Spurs)[] stops) =>
         string.Join("; ", stops.Select(stop => $"{stop.AtMm} at {string.Join(",", stop.Spurs)}"));
