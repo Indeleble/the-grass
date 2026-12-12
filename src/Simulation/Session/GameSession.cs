@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
@@ -84,6 +83,7 @@ public sealed class GameSession : ICreationWorld
         Settlers = states.Settlers;
         Needs = states.Needs;
         Health = states.Inputs.Health;
+        Status = states.Status;
 
         // 6: mods, started before the world because their sections only exist then.
         // [PREGUNTA: the reasons of the mods have no text ids: the codes of each system repeat those of the others]
@@ -165,6 +165,8 @@ public sealed class GameSession : ICreationWorld
 
     internal IHealthInputs Health { get; }
 
+    internal GameStateMachine Status { get; }
+
     internal KeyedRandom Random { get; }
 
     internal PublisherRegistry Publishers { get; }
@@ -175,7 +177,7 @@ public sealed class GameSession : ICreationWorld
 
     CommandQueue ICreationWorld.Commands => Commands;
 
-    GameStateMachine ICreationWorld.Status => throw new NotImplementedException();
+    GameStateMachine ICreationWorld.Status => Status;
 
     long ICreationWorld.StepCount => World.StepCount;
 
