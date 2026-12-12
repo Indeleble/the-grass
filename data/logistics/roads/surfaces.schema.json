@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "roads",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["road_surfaces"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "road_surfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "surface_factor"],
+        "properties": {
+          "id": { "type": "string", "x-ref": "substrates" },
+          "surface_factor": { "type": "number", "minimum": 0.3, "maximum": 1, "x-class": "natural" }
+        }
+      }
+    }
+  }
+}
