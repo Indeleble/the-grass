@@ -190,7 +190,9 @@ public class KeyedRandomStatisticsTests(KeyedBatteryRun keyedRun) : IClassFixtur
         Assert.Equal(keyedRun.Measurements, second);
     }
 
-    [Fact]
+    // It times the machine and fails when the whole suite loads it, so it is run by hand
+    // (decision D28; how to run it is in tests/suite-de-regresion.md).
+    [Fact(Explicit = true)]
     public void Run_WholeBattery_FitsTheTimeBudget()
     {
         Assert.True(keyedRun.Elapsed < TimeBudget, $"The battery took {keyedRun.Elapsed}.");

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
 using TheGrass.Simulation.Content;
@@ -48,8 +49,10 @@ public static class RoadJunctionBinding
                 MillimetresOf(point!, Width), MillimetresOf(point!, Distance)))
             .ToArray()));
 
+    // Halves away from zero, as the geometry's GeoRound (ADR-0016 D2), which Content cannot see.
     private static int MillimetresOf(JsonNode point, string name) =>
-        (int)decimal.Round(point[name]!.GetValue<decimal>() * MillimetresPerMetre);
+        (int)decimal.Round(
+            point[name]!.GetValue<decimal>() * MillimetresPerMetre, MidpointRounding.AwayFromZero);
 
     private sealed class CurveRules : ICrossValidator
     {
@@ -67,7 +70,10 @@ public static class RoadJunctionBinding
             {
                 if (MillimetresOf(points[i]!, Width) <= MillimetresOf(points[i - 1]!, Width))
                 {
-                    var pointer = JsonPointerText.Child(string.Empty, Curve);
+                    var pointer = JsonPointerText.Child(
+                        JsonPointerText.Child(
+                            JsonPointerText.Child(string.Empty, Curve), i.ToString(CultureInfo.InvariantCulture)),
+                        Width);
                     yield return new FileReport(data.File, data.Document)
                         .At(pointer, $"'{Width}' must increase by at least a millimetre from point to point");
                 }
