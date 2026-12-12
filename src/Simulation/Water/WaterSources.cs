@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Water;
+
+/// <summary>What the extractions and the transfers of a step got, in the order of their lists.</summary>
+internal sealed record ServedWater(int[] Withdrawals, int[] Transfers);
+
+/// <summary>
+/// The sources of a step, applied before its first substep (ADR-0020 D7): what is taken from each cell comes out
+/// of the water it had when the step started, short water is shared in the same fraction, and only then do the
+/// transfers and the deposits arrive.
+/// </summary>
+internal static class WaterSources
+{
+    // One entry that takes from a cell: a withdrawal or a transfer, at its position in its own list.
+    private readonly record struct Request(int Cell, int System, long Requester, int Units, bool IsTransfer, int Position);
+
+    /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map.</exception>
+    public static void ThrowIfBeyondTheMap(GridShape shape, WaterStepInput input)
+    {
+        foreach (var cell in Cells(input))
+        {
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, shape.CellCount, nameof(input));
+        }
+    }
+
+    /// <summary>The chunks of every entry, which are computed even if they were dry.</summary>
+    public static List<int> Chunks(GridShape shape, WaterStepInput input)
+    {
+        var chunks = new List<int>();
+        foreach (var cell in Cells(input))
+        {
+            chunks.Add(shape.ChunkOf(cell).Value);
+        }
+
+        return chunks;
+    }
+
+    public static ServedWater Apply(WaterState state, WaterStepInput input)
+    {
+        var served = new ServedWater(new int[input.Withdrawals.Count], new int[input.Transfers.Count]);
+        Take(state, Requests(input), served);
+
+        // Every extraction is out before anything arrives, whatever the order of the cells.
+        for (var i = 0; i < input.Transfers.Count; i++)
+        {
+            Add(state, input.Transfers[i].Destination, served.Transfers[i]);
+        }
+
+        foreach (var deposit in input.Deposits)
+        {
+            Add(state, deposit.Cell, deposit.Units);
+        }
+
+        return served;
+    }
+
+    private static IEnumerable<CellIndex> Cells(WaterStepInput input)
+    {
+        foreach (var withdrawal in input.Withdrawals)
+        {
+            yield return withdrawal.Cell;
+        }
+
+        foreach (var transfer in input.Transfers)
+        {
+            yield return transfer.Source;
+            yield return transfer.Destination;
+        }
+
+        foreach (var deposit in input.Deposits)
+        {
+            yield return deposit.Cell;
+        }
+    }
+
+    // Both lists are already in canonical order: merging them keeps it. On the same key, the withdrawal first.
+    private static List<Request> Requests(WaterStepInput input)
+    {
+        var requests = new List<Request>(input.Withdrawals.Count + input.Transfers.Count);
+        var transfer = 0;
+        for (var i = 0; i < input.Withdrawals.Count; i++)
+        {
+            var take = input.Withdrawals[i];
+            var key = (take.Cell.Value, take.System, take.Requester);
+            while (transfer < input.Transfers.Count && KeyOf(input.Transfers[transfer]).CompareTo(key) < 0)
+            {
+                requests.Add(Of(input.Transfers[transfer], transfer++));
+            }
+
+            requests.Add(new Request(take.Cell.Value, take.System, take.Requester, take.Units, false, i));
+        }
+
+        while (transfer < input.Transfers.Count)
+        {
+            requests.Add(Of(input.Transfers[transfer], transfer++));
+        }
+
+        return requests;
+    }
+
+    private static (int Cell, int System, long Requester) KeyOf(WaterTransfer move) =>
+        (move.Source.Value, move.System, move.Requester);
+
+    private static Request Of(WaterTransfer move, int position) =>
+        new(move.Source.Value, move.System, move.Requester, move.Units, true, position);
+
+    private static void Take(WaterState state, List<Request> requests, ServedWater served)
+    {
+        var first = 0;
+        while (first < requests.Count)
+        {
+            var end = first;
+            var requested = 0L;
+            while (end < requests.Count && requests[end].Cell == requests[first].Cell)
+            {
+                requested += requests[end++].Units;
+            }
+
+            var cell = new CellIndex(requests[first].Cell);
+            var water = state.WaterAt(cell);
+            var total = (int)Math.Min(requested, water);
+            Share(CollectionsMarshal.AsSpan(requests)[first..end], total, requested, served);
+            state.SetWater(cell, water - total);
+            first = end;
+        }
+    }
+
+    // Each entry gets its fraction rounded down, and the units left over go one by one in canonical order. A
+    // cell that serves everything leaves none over.
+    private static void Share(ReadOnlySpan<Request> ofCell, int total, long requested, ServedWater served)
+    {
+        if (total == 0)
+        {
+            return;
+        }
+
+        var left = total;
+        foreach (var request in ofCell)
+        {
+            left -= Fraction(request.Units, total, requested);
+        }
+
+        foreach (var request in ofCell)
+        {
+            var share = Fraction(request.Units, total, requested);
+            if (left > 0 && share < request.Units)
+            {
+                share++;
+                left--;
+            }
+
+            var amounts = request.IsTransfer ? served.Transfers : served.Withdrawals;
+            amounts[request.Position] = share;
+        }
+    }
+
+    // Both factors fit in 31 bits, so the product fits in 64.
+    private static int Fraction(int units, int total, long requested) => (int)((long)units * total / requested);
+
+    private static void Add(WaterState state, CellIndex cell, int units) =>
+        state.SetWater(cell, checked(state.WaterAt(cell) + units));
+}

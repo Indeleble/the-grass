@@ -42,21 +42,30 @@ public sealed class WaterStepInput
     public IReadOnlyList<WaterWithdrawal> Withdrawals
     {
         get => _withdrawals;
-        init => _withdrawals = Ordered(value, take => (take.Cell.Value, take.System, take.Requester), nameof(Withdrawals));
+        init => _withdrawals = NotNegative(
+            Ordered(value, take => (take.Cell.Value, take.System, take.Requester), nameof(Withdrawals)),
+            take => take.Units,
+            nameof(Withdrawals));
     }
 
     /// <summary>By source cell, system and requester.</summary>
     public IReadOnlyList<WaterTransfer> Transfers
     {
         get => _transfers;
-        init => _transfers = Ordered(value, move => (move.Source.Value, move.System, move.Requester), nameof(Transfers));
+        init => _transfers = NotNegative(
+            Ordered(value, move => (move.Source.Value, move.System, move.Requester), nameof(Transfers)),
+            move => move.Units,
+            nameof(Transfers));
     }
 
     /// <summary>By cell.</summary>
     public IReadOnlyList<WaterDeposit> Deposits
     {
         get => _deposits;
-        init => _deposits = Ordered(value, deposit => deposit.Cell.Value, nameof(Deposits));
+        init => _deposits = NotNegative(
+            Ordered(value, deposit => deposit.Cell.Value, nameof(Deposits)),
+            deposit => deposit.Units,
+            nameof(Deposits));
     }
 
     /// <summary>By climate region.</summary>
@@ -65,6 +74,13 @@ public sealed class WaterStepInput
         get => _rain;
         init => _rain = Ordered(value, rain => rain.Region, nameof(Rain));
     }
+
+    // A negative amount would make water out of nothing.
+    private static ReadOnlyCollection<T> NotNegative<T>(
+        ReadOnlyCollection<T> list, Func<T, int> unitsOf, string name) =>
+        list.All(entry => unitsOf(entry) >= 0)
+            ? list
+            : throw new ArgumentException($"{name} has a negative amount.", name);
 
     // Copies, so that the caller cannot reorder a list once it has been checked.
     private static ReadOnlyCollection<T> Ordered<T, TKey>(IReadOnlyList<T> list, Func<T, TKey> keyOf, string name)

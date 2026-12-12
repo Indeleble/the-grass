@@ -35,6 +35,15 @@ public sealed class WaterState
 
     internal void SetRemainder(FaceIndex face, int remainder) => _remainders[face.Value] = remainder;
 
+    // A dry cell with its two faces still.
+    internal void ClearCell(int cell)
+    {
+        _water[cell] = 0;
+        // Array.Clear, so that no single precision value shows up here (ADR-0004).
+        Array.Clear(_flows, cell * 2, 2);
+        Array.Clear(_remainders, cell * 2, 2);
+    }
+
     internal void CopyFrom(WaterState source)
     {
         Array.Copy(source._water, _water, _water.Length);
