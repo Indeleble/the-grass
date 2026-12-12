@@ -43,6 +43,7 @@
 - (2026-12-08) Los resultados (`CommandQueue.Outcomes`) se miran **después de cada ronda**, nunca al final: cada `ApplyPending` los borra al empezar.
 - (2026-12-08) Esta historia es el orquestador: le tocan «un rechazo hace fallar la creación entera» (aplazado desde ciclo-de-vida 007) y la lectura de los resultados de un paso. El id de un fundador se lee con `Outcomes.TryGet(ticket)` (`ResultValue`) tras el `ApplyPending` de su ronda; el paso real de fundadores llega con su épica. ciclo-de-vida 007 los atribuye a «estado-de-la-partida 008», que es el resumen del final: la referencia correcta es esta historia.
 - El hilo de fondo (D3) lo pone `Game`; aquí corre en línea, con el mismo resultado.
+- (r53, 2026-12-12) Con CA-EST004-7 el mundo, y con él su cola, solo existe tras `generacion`. Por eso los pasos de campamento y fundadores no pueden recibir el `ICommandSink` por constructor al montar la lista, como dice ADR-0024 («Interfaces», nombres no definitivos). `[PREGUNTA: aplicada la recomendada: el contexto expone el mundo montado (o su sink) a los pasos posteriores a `generacion`; antes de montarlo, emitir o aplicar comandos hace fallar la creación]`. Alternativa: una fábrica de pasos que recibe el mundo montado. No cambia el orden de D1 ni D2.
 
 ## Fuera de alcance
 - Fallo, progreso, aborto y descarte de la partida anterior (historia 005). Campamento, existencias y fundadores (reglas 5 a 9). Semilla propuesta (`src/Game`, D7).
@@ -65,7 +66,8 @@ N/A — implementar contra los criterios de aceptación
 
 ## Dependencias
 - Depende de: production/stories/estado-de-la-partida/historia-002-entradas-de-la-creacion.md; production/stories/comandos/historia-004-resultados-y-rechazos.md; production/stories/bucle-y-hash/historia-006-fases-del-paso.md; historia-011-hash-del-mundo-y-ejecutor-en-linea.md
-- Desbloquea: historia 005
+- Desbloquea: historia 005; montaje 023
+- Nota (r53): la «Versión del manifiesto» (2026-12-03c) es anterior a ADR-0029; pasar `/story-readiness` antes de empezar para subirla a la vigente.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
