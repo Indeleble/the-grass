@@ -1,7 +1,7 @@
 # Historia 005: Alturas objetivo con talud y huella sobre la rejilla
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -25,10 +25,10 @@
 - Límite: acotado por `max_batter_width_m`.
 
 ## Criterios de aceptación
-- [ ] CA-02a, CA-02b: pendiente entre celdas ≤ 25° y ancho 2,14 m y 4,29 m (± una celda).
-- [ ] CA-31, CA-49: una superficie nueva de tierra más empinada que su ángulo no es construible; la ladera natural no tocada no cuenta.
-- [ ] La huella es el área más los taludes que quedan fuera; el talud que no aterriza se marca por celda.
-- [ ] El talud de relleno usa el menor ángulo de tierra; el de corte, el de cada estrato.
+- [x] CA-02a, CA-02b: pendiente entre celdas ≤ 25° y ancho 2,14 m y 4,29 m (± una celda). `Of_ExcavationOfOneMetreInSilt…`, `Of_FillOfTwoMetresOverGravel…`
+- [x] CA-31, CA-49: una superficie nueva de tierra más empinada que su ángulo no es construible; la ladera natural no tocada no cuenta. `Of_PlaneCutInSilt…`, `Of_PlaneFilledOverGravel…`, `Of_NaturalSlope…`
+- [x] La huella es el área más los taludes que quedan fuera; el talud que no aterriza se marca por celda. `Of_Order_Footprint…`, `Of_FillOnSlope…`, `Of_BatterAtTheMaximumWidth…`
+- [x] El talud de relleno usa el menor ángulo de tierra; el de corte, el de cada estrato. `Of_FillOfTwoMetresOverGravel…`, `Of_CutThroughTwoStrata…`, `Of_CutInRockUnderSilt…`
 
 ## Fuera de alcance
 - Validez contra edificios, caminos y otros encargos (007, 014).
@@ -36,6 +36,10 @@
 ## Archivos
 - src/Simulation/World/Terraforming/TargetSurface.cs
 - src/Simulation/World/Terraforming/Footprint.cs
+- src/Simulation/World/Terraforming/Batters.cs
+- src/Simulation/World/Terraforming/ColumnGround.cs
+- src/Simulation/World/Terraforming/SlopeCheck.cs
+- src/Simulation/World/Terraforming/Batter.cs (tangente y cara vertical compartidas)
 - tests/Simulation.Tests/World/Terraforming/TargetSurfaceTests.cs
 
 ## Casos de prueba
@@ -48,6 +52,20 @@ N/A — implementar contra los criterios de aceptación.
 `System.NotImplementedException : The method or operation is not implemented.` en `TargetSurface.Of`
 (p. ej. `Of_ExcavationOfOneMetreInSilt_BatterHoldsTheAngleAndItsWidth`, `Of_PlaneCutInSilt_IsBuildableUpToItsAngleInAnyDirection`).
 **Verde final** (lo rellena /dev-story):
+`dotnet test TheGrass.sln`: 8604 pasan (Simulation 7485, Presentation 1119), 0 fallan. `dotnet build` sin warnings y `dotnet format --verify-no-changes` limpio. Sin soak (el cálculo no está conectado a la simulación).
+
+## Desviaciones y decisiones propias
+- CA-51 (geometría) **no queda cubierta**: el talud sobre un muro dentro del área necesita los muros del encargo (historia 012), que este cálculo no recibe. [PREGUNTA: aplicada la recomendada: se cubre en la historia 012]
+- [PREGUNTA: aplicada la recomendada] El talud se mide desde el centro de la celda del borde, y `max_batter_width_m` igual.
+- [PREGUNTA: aplicada la recomendada] Si el talud de una celda del borde no aterriza, se marca esa celda y sus celdas de talud no entran en la huella.
+- [PREGUNTA: aplicada la recomendada] En el borde del mapa el talud se recorta; no lo hace no construible.
+- [PREGUNTA: aplicada la recomendada] Si un corte y un relleno de talud caen en la misma celda, manda el corte.
+- [PREGUNTA: aplicada la recomendada] Superficie nueva: triángulos de celdas del área con las tres esquinas cambiadas, o con alguna cambiada si quedan más empinados que antes. Tolerancia de 1 unidad de cota (0,1 mm) por el redondeo.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TargetSurface, Batters, ColumnGround, SlopeCheck, Footprint, Batter
+1. Duplicación del recorrido de estratos y de la tangente, y taludes mezclados en `TargetSurface` — Consecuencia: mantenimiento — Propuesta: arreglado en a41725b0
+2. Cada celda del borde recorre su propio talud muestra a muestra; en encargos grandes con taludes anchos puede ser caro para la vista previa — Consecuencia: el plano tarda en responder — Propuesta: medir (disparador: historia 021, vista previa del plano)
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-003-talud-y-muro-analiticos.md, production/stories/terraformacion/historia-004-tramos-y-orden.md y production/stories/rejilla-del-terreno/historia-004-columna-de-estratos.md
