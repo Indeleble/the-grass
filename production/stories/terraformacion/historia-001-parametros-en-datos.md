@@ -1,11 +1,11 @@
 # Historia 001: Parámetros de terraformación en datos
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (pide permiso)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/terraformacion-001-parametros-en-datos
+> **Rama**: sesion/r44-terraformacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
 
@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit sobre los datos reales y los erróneos, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~TerraformingDataTests"`: fallan los de la tabla nueva con `No data file at …data\world/terraforming/terraforming.jsonc` y `KeyNotFoundException : The given key 'terraforming' was not present in the dictionary`. Ya pasaban, con las validaciones de sustratos existentes, los casos del ángulo de un sustrato de tierra (5, 90, 20), el sustrato duplicado y los ángulos leídos de los sustratos.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
