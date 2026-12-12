@@ -20,8 +20,10 @@ internal sealed class DryStreams
     // Step of the walk that looks for the channel, narrower than it. Technical.
     private const double MouthStepM = 1;
 
-    // The part of the crossing slope the walls of a mouth may take; the rest is for the fall of the valley.
+    // The most of the crossing slope the walls of a mouth may take, and what they and the fall of the valley may
+    // take together: the rest is room for the rounding of the heights. Technical.
     private const double MouthSlopeShare = 0.9;
+    private const double MouthRoundingShare = 0.99;
 
     // Room under the steepest wall for the rounding of the heights to whole units. Technical.
     private const double WallRoundingShare = 0.99;
@@ -205,10 +207,13 @@ internal sealed class DryStreams
         }
 
         // How high over the channel bed a wadi stays. So that the banks of the channel can be crossed at its
-        // mouth too (CA-12d), it is no deeper under the dry bed than two neighbouring cells may differ by.
+        // mouth too (CA-12d), what it is under the dry bed and what the valley falls from a cell to the next add up
+        // to no more than two neighbouring cells may differ by.
         private double MouthSill()
         {
-            var depth = MouthSlopeShare * CellM * Tangent(data.River.MaxCrossingBankSlopeDeg);
+            var bank = CellM * Tangent(data.River.MaxCrossingBankSlopeDeg);
+            var fall = CellM * (skeleton.ElevationAt(0) - skeleton.ElevationAt(1));
+            var depth = Math.Max(Math.Min(MouthSlopeShare * bank, (MouthRoundingShare * bank) - fall), 0);
             return Math.Max(data.River.ChannelDepthM - depth, 0);
         }
 
