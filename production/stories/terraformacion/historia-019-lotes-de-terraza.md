@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-019-lotes-de-terraza
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
@@ -29,11 +29,16 @@
 - [ ] CA-22: cancelar uno cancela el lote.
 - [ ] CA-16: terminado, no queda entidad ni identificador de lote.
 
+## Notas de implementación
+- El lote viaja en el mismo comando de confirmar (`terraforming.confirm`, con la lista de encargos del lote): se amplían su declaración y su códec de la 007, sin comando nuevo.
+
 ## Fuera de alcance
 - La herramienta que genera los encargos (interfaz).
 
 ## Archivos
 - src/Simulation/World/Terraforming/WorkOrderBatch.cs
+- src/Simulation/World/Terraforming/ConfirmWorkOrder.cs
+- src/Simulation/World/Terraforming/ConfirmWorkOrderCodec.cs
 - src/Simulation/World/Terraforming/ConfirmWorkOrderHandler.cs
 - src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs
 - tests/Simulation.Tests/World/Terraforming/WorkOrderBatchTests.cs

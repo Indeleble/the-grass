@@ -7,13 +7,13 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-018-conexion-con-el-agua
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 3, punto 4
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-26, CA-39, CA-40a, CA-53, CA-53b, CA-53c, CA-54
-**Requisitos**: TR-terra-011
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-26, CA-39, CA-40a, CA-53, CA-53b, CA-53c, CA-54, CA-71, CA-93c, CA-93d, CA-93h
+**Requisitos**: ninguno propio (TR-terra-011 es el plano incremental; la conexión la gobierna el mapa estático de ADR-0009)
 **ADR**: ADR-0009 (estado: aprobado), mapa estático del agua
 **Resumen del ADR**: la generación entrega las celdas de agua al empezar.
 **Versión del ADR**: ver cabecera del ADR
@@ -29,6 +29,8 @@
 - [ ] CA-53, CA-53b: apertura, y los encargos ajenos no se benefician.
 - [ ] CA-53c, CA-54: un tramo que pasa a conexión no deja de serlo.
 - [ ] El aviso de conexión es una nota del plano, una por encargo, que no invalida.
+- [ ] CA-71: la conexión va aunque los cortes interiores estén Bajo agua por agua que solo ella vacía.
+- [ ] CA-93c, CA-93d y CA-93h: con agua visible hoy junto a la conexión, o junto a un muro que espera piedra de su corte, es construible con la nota; con la celda vecina seca (rambla del mapa estático), sin nota.
 
 ## Fuera de alcance
 - Texto e icono del aviso (interfaz).
@@ -48,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-017-agua-sobre-un-tramo.md y production/stories/generacion-del-mapa/historia-015-mapa-estatico-del-agua.md
+- Depende de: production/stories/terraformacion/historia-017-agua-sobre-un-tramo.md y production/stories/terraformacion/historia-013a-datos-de-generacion-a-la-vista.md (mapa estático del agua; `generacion-del-mapa/historia-015`, implementada)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

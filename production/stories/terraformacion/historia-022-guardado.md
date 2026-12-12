@@ -7,14 +7,14 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-022-guardado
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), estados y regla 16
 **Pruebas**: criterios de abajo
-**Requisitos**: TR-terra-002, TR-terra-009
-**ADR**: ADR-0012 (estado: aprobado)
+**Requisitos**: TR-terra-002, TR-terra-009 (resuelto como «se recalcula»: la referencia no se guarda)
+**ADR**: ADR-0012 (estado: aprobado); ADR-0029 — raíz de composición (**sin escribir**)
 **Resumen del ADR**: cada dueño guarda sus secciones; cargar y seguir da el mismo hash.
 **Versión del ADR**: ver cabecera del ADR
 **Ensamblado**: Simulation
@@ -25,8 +25,12 @@
 - Límite: ninguno.
 
 ## Criterios de aceptación
-- [ ] GIVEN encargos, lotes, tramos, reservas, comprometida, acopios, muros, paredes, escalones y referencia de roca WHEN se guarda y carga THEN el hash es el mismo.
+- [ ] GIVEN encargos (con el estado anterior de un Bloqueado), lotes, tramos, reservas, comprometida, acopios, muros, paredes, escalones y el volumen vivo de cada afloramiento WHEN se guarda y carga THEN el hash es el mismo.
+- [ ] La referencia de roca **no** se guarda: tras cargar se recalcula de la generación y es igual (prohibido guardar lo derivable).
 - [ ] Seguir N pasos tras cargar da el mismo hash que sin guardar.
+
+## Notas de implementación
+- Las secciones de guardado y de hash se declaran aquí; registrarlas en SimCli y en el juego es de ADR-0029.
 
 ## Fuera de alcance
 - Migraciones.
@@ -45,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-016-cierres-y-escalon-abierto.md, production/stories/terraformacion/historia-019-lotes-de-terraza.md y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
+- Depende de: production/stories/terraformacion/historia-016-cierres-y-escalon-abierto.md, production/stories/terraformacion/historia-019-lotes-de-terraza.md, production/stories/terraformacion/historia-025-bloqueado-y-revalidacion.md y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
 - Desbloquea: historia 023 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

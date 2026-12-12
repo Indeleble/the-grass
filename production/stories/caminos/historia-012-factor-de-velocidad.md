@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/caminos-012-factor-de-velocidad
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
@@ -32,13 +32,15 @@
 
 ## Notas de implementación
 - Mirar `StepCost` y `ToblerTable` de `src/Simulation/Routing/` (geometría 016) antes de crear nada: si ya cubren Tobler, esta historia solo aporta `slowness`.
+- **No se crea un segundo registro de parámetros.** El registro tipado de la 002 (`RoadMovementParameters` y sus registros) vive hoy en `src/Content/RoadMovementBinding.cs`, y `Simulation` no puede referenciar `Content`. Se mueve a `src/Simulation/Roads/RoadMovementParameters.cs`, como hace `LifecycleBinding` con `Settlers.Lifecycle`, y el binding lo construye. Ese traslado es un refactor: va en su propio commit, antes del test de esta historia.
 
 ## Fuera de alcance
 - 013: transitabilidad.
 
 ## Archivos
 - src/Simulation/Roads/SurfaceSlowness.cs
-- src/Simulation/Roads/RoadMovementParameters.cs
+- src/Simulation/Roads/RoadMovementParameters.cs (traslado desde `Content`)
+- src/Content/RoadMovementBinding.cs
 - tests/Simulation.Tests/Roads/SurfaceSlownessTests.cs
 
 ## Casos de prueba

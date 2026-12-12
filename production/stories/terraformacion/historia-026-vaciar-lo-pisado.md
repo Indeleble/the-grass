@@ -1,0 +1,62 @@
+# Historia 026: Vaciar lo pisado: acopios y almacenamientos
+
+> **Épica**: terraformacion (`production/epics/terraformacion.md`)
+> **Estado**: Lista (permisos de la historia 001)
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/terraformacion-026-vaciar-lo-pisado
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Condición previa**: permisos de la historia 001.
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 5 (acopio dentro de una huella; vaciado); `docs/10-sistemas/logistica/almacenamiento/especificacion.md` (aprobado), regla 14
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-94d, CA-94e, CA-94f, CA-94i, CA-94j
+**Requisitos**: TR-terra-002
+**ADR**: ADR-0006 (estado: aprobado); ADR-0008 (estado: aprobado), ocupación
+**Resumen del ADR**: el vaciado es un tramo más del encargo, antes de los que tocan esas celdas.
+**Versión del ADR**: ver cabecera de cada ADR
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: un sistema no escribe el estado de otro (el almacenamiento, por su puerto).
+- Prohibido: perder contenido.
+- Límite: ninguno.
+
+## Criterios de aceptación
+- [ ] CA-94d: un encargo cuya huella pisa un acopio con contenido (con parte reservada para otro) es construible; lleva un tramo de vaciado antes de los que tocan el acopio, el contenido va al siguiente por cercanía y la reserva ajena le sigue.
+- [ ] CA-94e: con 70 mm de agua sobre el acopio pisado, el vaciado queda Bajo agua y los tramos que lo tocan no empiezan; al bajar el agua, sigue.
+- [ ] CA-94f: un acopio que el jugador coloca sobre celdas de un camino construido se acepta y esas celdas dejan de poder pisarse.
+- [ ] CA-94i y CA-94j: lo mismo con un almacenamiento pisado: vaciado al otro almacenamiento con hueco, con sus reservas; con agua, espera.
+
+## Notas de implementación
+- El almacenamiento llega por un puerto con un doble (su épica no existe todavía). El agua, por la interfaz de la 010.
+- CA-92 de caminos (un camino que pisa un almacenamiento) usa el mismo vaciado; lo encarga caminos por el puerto de la 014a.
+
+## Fuera de alcance
+- Plantas y montones pisados (024).
+
+## Archivos
+- src/Simulation/World/Terraforming/ClearingOfStores.cs
+- src/Simulation/World/Terraforming/IStoragePort.cs
+- src/Simulation/World/Terraforming/SegmentPlan.cs
+- tests/Simulation.Tests/World/Terraforming/ClearingOfStoresTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/terraformacion/historia-010-acopios.md y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md
+- Desbloquea: historia 016 de esta épica (CA-94h)
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

@@ -7,12 +7,12 @@
 > **Estimación**: L
 > **Rama**: historia/terraformacion-011-reservas-de-tierra
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 4
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-07, CA-10c, CA-43, CA-44, CA-45, CA-58, CA-59, CA-60
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-07, CA-10c, CA-43, CA-44, CA-45, CA-58, CA-59, CA-60, CA-66, CA-70a, CA-70b, CA-93j, CA-93k, CA-93l, CA-93m, CA-93n
 **Requisitos**: TR-terra-003
 **ADR**: ADR-0004 (estado: aprobado); ADR-0003 (estado: aprobado)
 **Resumen del ADR**: reservas exactas de todo o nada.
@@ -30,9 +30,14 @@
 - [ ] CA-44, CA-59: todo o nada, del más cercano al más lejano.
 - [ ] CA-45, CA-58: primero la tierra comprometida del encargo; los demás no la tocan.
 - [ ] La comprometida se libera como dice la regla 4 (`dias_atasco_aviso` en tiempo de mundo).
+- [ ] CA-66: de 12 m³ de piedra de un corte de roca, 10 quedan comprometidos con el muro de su encargo y los otros encargos no los toman.
+- [ ] CA-70a y CA-70b: la tierra comprometida vive en el acopio más cercano con sitio y ocupa su capacidad; queda libre al pasar de `dias_atasco_aviso` días seguidos parada.
+- [ ] CA-93j a CA-93n: un acopio con agua no se reserva ni entrega; una reserva hecha se mantiene sin salir; sin otra tierra, el relleno pasa a Esperando tierra (y el muro, a Esperando material).
 
 ## Notas de implementación
 - La entrega al tramo usa un doble de transporte en los tests.
+- `dias_atasco_aviso` es de obras (`stall_alert_days`): se cita o se recibe como argumento (ver la 001).
+- Los avisos que nombran CA-93k y CA-93m son de la épica de avisos; aquí solo el estado.
 
 ## Fuera de alcance
 - Muros (012); avisos.

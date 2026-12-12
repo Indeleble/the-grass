@@ -7,15 +7,15 @@
 > **Estimación**: M
 > **Rama**: historia/caminos-021-guardado
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), «Pendiente de arquitectura»
 **Pruebas**: `pruebas.md` (en borrador), CA-55
 **Requisitos**: TR-cam-011
-**ADR**: ADR-0012 — Guardado (aprobado); ADR-0002 D11; ADR-0014 D3
-**Resumen del ADR**: se guarda la red, el uso, el barro y los estados; la rejilla de rutas se reconstruye.
+**ADR**: ADR-0012 — Guardado (aprobado); ADR-0002 D11; ADR-0014 D3 (líneas 141 y 346: los dos pasos son estado); ADR-0029 — raíz de composición (**sin escribir**)
+**Resumen del ADR**: se guarda la red, el uso, el barro, los estados, el agua de cada sitio, `RouteGridStep` y `DailyChangeStep`; la rejilla de rutas se reconstruye.
 **Versión del ADR**: la vigente al empezar
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
@@ -25,12 +25,14 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] CA-55 (sin el colono que cruza): red, uso, barro y estados idénticos tras cargar.
+- [ ] CA-55 (sin el colono que cruza): red, uso, barro, estados (con el estado anterior de un Bloqueado) y agua de cada sitio idénticos tras cargar.
+- [ ] `RouteGridStep` y `DailyChangeStep` se guardan y entran en el hash; tras cargar valen lo mismo.
 - [ ] El hash con y sin guardar a mitad coincide.
 - [ ] Una referencia a un tipo de camino ausente sigue la política de IDs ausentes.
 
 ## Notas de implementación
 - La rejilla de rutas se reconstruye al cargar y se comprueba igual a la incremental.
+- Las secciones de guardado y de hash se declaran aquí; registrarlas en SimCli y en el juego es de ADR-0029.
 
 ## Fuera de alcance
 - El colono que cruza (rutas).
@@ -49,7 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-010-confirmar-y-construir.md; historia-015-barro-e-infiltracion.md; production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
+- Depende de: production/stories/caminos/historia-010-confirmar-y-construir.md; historia-015-barro-e-infiltracion.md; historia-016-rejilla-de-rutas.md; historia-023-agua-de-un-sitio.md; production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
 - Desbloquea: historia 022 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

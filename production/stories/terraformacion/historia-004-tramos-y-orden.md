@@ -7,12 +7,12 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-004-tramos-y-orden
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), reglas 3 y 16
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): la parte de orden de CA-27 y CA-28
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): la parte de orden de CA-27 (CA-28, el muro antes, se prueba al ejecutar en la 012)
 **Requisitos**: TR-terra-004, TR-terra-011
 **ADR**: ADR-0008 (estado: aprobado), D1 (orden canónico)
 **Resumen del ADR**: las celdas se recorren por índice de celda; los empates se resuelven por identificador.

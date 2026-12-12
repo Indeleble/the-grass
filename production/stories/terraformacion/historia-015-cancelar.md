@@ -7,14 +7,14 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-015-cancelar
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 12
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-21a, CA-23, CA-47, CA-62, CA-63
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-21a, CA-23, CA-47, CA-62, CA-63, CA-73
 **Requisitos**: TR-terra-004
-**ADR**: ADR-0003 (estado: aprobado)
+**ADR**: ADR-0003 (estado: aprobado); ADR-0029 — raíz de composición (**sin escribir**)
 **Resumen del ADR**: la cancelación es un comando atómico.
 **Versión del ADR**: ver cabecera del ADR
 **Ensamblado**: Simulation
@@ -27,13 +27,18 @@
 ## Criterios de aceptación
 - [ ] CA-23: cancelar sin empezar no cambia nada.
 - [ ] CA-21a, CA-63: los terminados se quedan; el trabajo en ejecución se pierde; lo reservado vuelve y lo que va en camino llega al acopio más cercano.
-- [ ] CA-62, CA-47: el muro sin lados se retira y su material va al acopio.
+- [ ] CA-62, CA-47 y CA-73: el muro sin lados se retira (por tramo de muro: el que tiene un tramo terminado a un lado se queda) y su material va al acopio.
+
+## Notas de implementación
+- `CancelWorkOrder.cs` declara `terraforming.cancel` y su `Register`; el códec va en `CancelWorkOrderCodec.cs`. El registro real es de ADR-0029.
+- Cancelar un encargo Bloqueado (CA-65c) es de la 025.
 
 ## Fuera de alcance
 - Taludes de cierre (016).
 
 ## Archivos
 - src/Simulation/World/Terraforming/CancelWorkOrder.cs
+- src/Simulation/World/Terraforming/CancelWorkOrderCodec.cs
 - src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs
 - tests/Simulation.Tests/World/Terraforming/CancelWorkOrderTests.cs
 

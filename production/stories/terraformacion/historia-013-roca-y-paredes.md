@@ -7,13 +7,13 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-013-roca-y-paredes
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 7
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-10a, CA-10d, CA-46, CA-46b (sin agua)
-**Requisitos**: TR-terra-009, TR-terra-005
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-10a, CA-10d, CA-46, CA-46b (sin agua), CA-68, CA-68b, CA-86a, CA-86b
+**Requisitos**: TR-terra-009 (resuelto: la referencia se recalcula, no se guarda), TR-terra-005
 **ADR**: ADR-0008 (estado: aprobado); ADR-0009 (estado: aprobado)
 **Resumen del ADR**: la referencia de profundidad es fija: base del afloramiento o superficie inicial guardada.
 **Versión del ADR**: ver cabecera de cada ADR
@@ -26,16 +26,16 @@
 
 ## Criterios de aceptación
 - [ ] CA-10a, CA-10d: la roca da piedra, también la de un sustrato de mod.
-- [ ] La superficie inicial se guarda al empezar la partida y no cambia con las obras.
-- [ ] El afloramiento pierde el volumen quitado sobre su base y desaparece cuando no le queda.
+- [ ] La referencia de roca es la superficie inicial que ya tiene la rejilla (`TerrainGrid`, de `InitialTerrain.ReferenceSurface`): no se copia ni se guarda, y no cambia con las obras.
+- [ ] CA-68 y CA-68b: el afloramiento pierde el volumen quitado sobre su base (300 → 200 m³) y desaparece cuando no le queda; cortar bajo su base o rellenar encima no le cambia el volumen.
 - [ ] La cara de roca a la vista es una entidad; cortarla la rebaja.
 - [ ] CA-46: la piedra del corte llega al muro de su lote.
+- [ ] CA-86a y CA-86b: otro encargo que solo corta roca en las celdas de una pared es construible y la rebaja; uno ajeno que rellena en ellas también, y la pared sobre limo se trata como dice el criterio.
 
 ## Fuera de alcance
 - Herramienta de cantero (MVP no la exige).
 
 ## Archivos
-- src/Simulation/World/Terraforming/RockReference.cs
 - src/Simulation/World/Terraforming/Outcrops.cs
 - src/Simulation/World/Terraforming/RockFaces.cs
 - tests/Simulation.Tests/World/Terraforming/RockTests.cs
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/terraformacion/historia-010-acopios.md y production/stories/generacion-del-mapa/historia-022-barrido-y-tiempo.md (datos expuestos por la generación)
+- Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/terraformacion/historia-010-acopios.md y production/stories/terraformacion/historia-013a-datos-de-generacion-a-la-vista.md (con ella, `generacion-del-mapa/historia-013` y `020`, implementadas). No depende de `generacion-del-mapa/historia-022` (bloqueada, y no es la que da los datos).
 - Desbloquea: historia 016 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

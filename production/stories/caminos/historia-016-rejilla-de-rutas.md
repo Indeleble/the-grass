@@ -7,14 +7,14 @@
 > **Estimación**: L
 > **Rama**: historia/caminos-016-rejilla-de-rutas
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 8
 **Pruebas**: criterios de validación de ADR-0014
 **Requisitos**: TR-cam-001, TR-cam-007
-**ADR**: ADR-0014 — Rutas (aprobado), D3
+**ADR**: ADR-0014 — Rutas (aprobado), D3 y contrato `IPassability`; ADR-0029 — raíz de composición (**sin escribir**)
 **Resumen del ADR**: 7 bytes por celda, derivada (ni hash ni guardado); proceso `roads.route_grid` en fase 2 con tres listas de salida.
 **Versión del ADR**: 2026-12-07
 **Ensamblado**: Simulation
@@ -26,11 +26,13 @@
 
 ## Criterios de aceptación
 - [ ] La rejilla se construye de terreno, red, entidades y bandas de agua, y la actualización incremental da lo mismo que reconstruirla.
-- [ ] El paso publica los pasos que dejan de poder darse, los que vuelven y las celdas cambiadas.
-- [ ] `RouteGridStep` y `DailyChangeStep` son estado.
+- [ ] El paso publica los pasos que dejan de poder darse, los que vuelven y las celdas cambiadas, en orden de celda.
+- [ ] Caminos implementa `IPassability` (ADR-0014): `CanStep`, `StepCostMs`, `StepsClosedThisStep`, `StepsOpenedThisStep`, `NodesChangedThisStep`, `RouteGridStep` y `DailyChangeStep`. `ZoneOf` e `IsMainland` los completa la 019; hasta entonces devuelven la misma zona para todo sitio transitable.
+- [ ] `RouteGridStep` y `DailyChangeStep` son estado: entran en el hash y en el guardado de la 021; `roads.daily` anota `DailyChangeStep`.
 
 ## Notas de implementación
-- Las bandas de agua llegan por un puerto (doble). Añadir `roads.route_grid` a la lista dorada de procesos.
+- Las bandas de agua llegan de la historia 023 (agua de un sitio); en esta historia, por un doble.
+- No existe todavía una lista dorada de los procesos reales del juego: la de `tests/Simulation.Tests/Loop/ProcessScheduleTests.cs` es de procesos falsos. Esta historia declara `roads.route_grid` (fase 2) con su `ProcessDeclaration` y lo prueba con `ProcessSchedule.Build` en su propio test; la lista real y su registro son de la raíz de composición (ADR-0029).
 
 ## Fuera de alcance
 - La búsqueda de rutas.
@@ -39,6 +41,8 @@
 - src/Simulation/Roads/RouteGrid.cs
 - src/Simulation/Roads/RouteGridProcess.cs
 - src/Simulation/Roads/RouteGridChanges.cs
+- src/Simulation/Roads/IPassability.cs
+- src/Simulation/Roads/Passability.cs
 - tests/Simulation.Tests/Roads/RouteGridTests.cs
 
 ## Casos de prueba
@@ -51,7 +55,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-010-confirmar-y-construir.md; historia-012-factor-de-velocidad.md; historia-013-transitabilidad-del-paso.md; production/stories/rejilla-del-terreno/historia-006-cambios-del-paso.md
-- Desbloquea: historias 019 y 020 de esta épica
+- Desbloquea: historias 018, 019, 020, 023 y 024 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

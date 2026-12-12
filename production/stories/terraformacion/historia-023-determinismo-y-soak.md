@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-023-determinismo-y-soak
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
@@ -29,11 +29,14 @@
 - [ ] CA-37: 100 encargos en 365 días, mismo hash en dos ejecuciones.
 - [ ] CA-92a, CA-92b: sin marcas de herramienta en el estado.
 
+## Notas de implementación
+- SimCli tiene que registrar los comandos, procesos y secciones de terraformación: es la raíz de composición de ADR-0029 y su historia de cableado (D2 del usuario, 2026-12-12). Esta historia no la amplía por su cuenta. `tools/SimCli/Program.cs` lo toca también la 001: no pueden ir a la vez.
+
 ## Fuera de alcance
 - Capturas (CA-38).
 
 ## Archivos
-- tools/SimCli/Program.cs
+- tools/SimCli/Program.cs (solo si SimCli aún no lee un fichero de comandos)
 - tests/Simulation.Tests/World/Terraforming/TerraformingPropertyTests.cs
 
 ## Casos de prueba
@@ -45,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-022-guardado.md y production/stories/bucle-y-hash/historia-012-simcli.md
+- Depende de: production/stories/terraformacion/historia-022-guardado.md, production/stories/bucle-y-hash/historia-012-simcli.md y la historia de cableado de terraformación en la raíz de composición (ADR-0029, sin escribir)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

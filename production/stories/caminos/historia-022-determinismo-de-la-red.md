@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/caminos-022-determinismo-simcli
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 14
@@ -27,13 +27,13 @@
 - [ ] CA-56: semillas 1, 42 y 1000, 365 días, dos veces: mismo hash; memoria del día 365 ≤ 1,1 veces la del 30.
 
 ## Notas de implementación
-- Necesita que SimCli registre los procesos de caminos (raíz de composición); si no existe, la historia la amplía solo para caminos o se para.
+- Necesita que SimCli registre los procesos, comandos y secciones de caminos. Eso es la raíz de composición de ADR-0029 (D2 del usuario, 2026-12-12: una sola raíz compartida por SimCli y el juego) y su historia de cableado: esta historia **no** amplía SimCli por su cuenta; espera a esa historia. Si al empezar no existe, se para.
 
 ## Fuera de alcance
 - Línea base general del soak (permiso del usuario).
 
 ## Archivos
-- tools/SimCli/Program.cs
+- tools/SimCli/Program.cs (solo si SimCli aún no lee un fichero de comandos; el registro de caminos es de la historia de cableado)
 - tests/Simulation.Tests/Roads/road-commands.json
 - tests/Simulation.Tests/Roads/RoadsDeterminismTests.cs
 
@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-021-guardado-y-hash.md; production/stories/bucle-y-hash/historia-012-simcli.md
+- Depende de: production/stories/caminos/historia-021-guardado-y-hash.md; production/stories/bucle-y-hash/historia-012-simcli.md; la historia de cableado de caminos en la raíz de composición (ADR-0029, sin escribir)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

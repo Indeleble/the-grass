@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: historia/terraformacion-009-balance-de-tierra
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
@@ -31,6 +31,7 @@
 
 ## Fuera de alcance
 - Dónde se guarda el excedente (010) y las reservas (011).
+- CA-50b (tierra entre encargos del mismo camino): va en la 014a, que es donde nace el grupo del camino.
 
 ## Archivos
 - src/Simulation/World/Terraforming/SegmentVolumes.cs
@@ -47,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-002-trabajo-y-material.md y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md
-- Desbloquea: historia 011 de esta épica
+- Desbloquea: historias 011 y 014a de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
