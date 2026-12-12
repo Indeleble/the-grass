@@ -119,16 +119,23 @@ public static class StrokeFitting
         private void LeaveOutFinalExcursion()
         {
             // The longest way retraced first: its tip is as many legs before the end as the way back has.
-            for (var legs = (_vertices.Count - 1) / 2; legs > 0; legs--)
+            var legs = (_vertices.Count - 1) / 2;
+            while (legs > 0)
             {
-                if (2 * legs < _vertices.Count && EndsRetracing(legs))
+                if (!EndsRetracing(legs))
                 {
-                    _vertices.RemoveRange(_vertices.Count - (2 * legs), 2 * legs);
-                    if (_vertices.Count > 1)
-                    {
-                        _vertices[^2].HasDroppedAfter = true;
-                    }
+                    legs--;
+                    continue;
                 }
+
+                _vertices.RemoveRange(_vertices.Count - (2 * legs), 2 * legs);
+                if (_vertices.Count > 1)
+                {
+                    _vertices[^2].HasDroppedAfter = true;
+                }
+
+                // What is left may end in another excursion.
+                legs = (_vertices.Count - 1) / 2;
             }
         }
 
