@@ -1,13 +1,13 @@
 # Historia 008: Retardo de lectura y estado exportable
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/hidrologia-008-retardo-y-estado-exportable
+> **Rama**: sesion/r52-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -46,7 +46,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test si cambia la simulación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter FullyQualifiedName~WaterSimulationDelayTests`, con solo las firmas:
+```
+System.NotImplementedException : The method or operation is not implemented.
+  at TheGrass.Simulation.Water.WaterSnapshot.Initial(...)
+Con error:    15, Superado:     0, Omitido:     0, Total:    15
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
