@@ -1,0 +1,292 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.ModApi;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Mods;
+using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.Session;
+using TheGrass.Simulation.Settlers.Lifecycle;
+using TheGrass.Simulation.Settlers.Needs;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Session;
+
+/// <summary>The one composition root (story montaje-010a), with the content of data/.</summary>
+public sealed class GameSessionTests
+{
+    private const int StepsPerDay = 1_440;
+
+    // CA-MON010a-1
+    [Fact]
+    public void Build_ReturnsAStoppedWorldAtStepZeroThatRunsThreeDays()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+
+        Assert.Equal(0, session.World.StepCount);
+        SessionFixture.Run(session, 3 * StepsPerDay);
+
+        Assert.Equal(3 * StepsPerDay, session.World.StepCount);
+    }
+
+    [Fact]
+    public void Build_ClosesTheRegistryAndGivesEveryCommandACodec()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+
+        Assert.Equal(
+            [
+                "lifecycle.create_founder", "lifecycle.die", "lifecycle.give_birth", "needs.set_workday",
+                "resources.cancel_reservation", "resources.deliver", "resources.enter", "resources.enter_loose",
+                "resources.enter_transit", "resources.leave", "resources.pick_up", "resources.release_commitment",
+                "resources.remove_storage", "resources.reserve", "resources.set_storage_availability",
+            ],
+            session.CommandTypes.Registrations.Select(command => command.Declaration.TextId)
+                .Order(StringComparer.Ordinal));
+        Assert.Throws<InvalidOperationException>(() => session.CommandTypes.Register<Extra, SettlerTable>(
+            new("test.extra", 1, ApplyStage.General, [CommandOrigin.System]), (in Extra _) => null));
+    }
+
+    // CA-MON010a-2
+    [Fact]
+    public void RequireCodecs_WithOneMissing_ThrowsNamingTheCommand()
+    {
+        var types = new CommandTypeRegistry();
+        types.Register<SetWorkdayCommand, DayScheduleBook>(
+            SetWorkdayCommand.Declaration, SetWorkdayCommand.CheckShape);
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => SessionCommands.RequireCodecs(types, new CommandCodecs(types)));
+
+        Assert.Contains("'needs.set_workday'", error.Message, StringComparison.Ordinal);
+    }
+
+    // CA-MON010a-2
+    [Fact]
+    public void RequireSavable_WithATableThatIsNotWrapped_ThrowsNamingTheSystem()
+    {
+        var error = Assert.Throws<InvalidOperationException>(
+            () => SessionStates.RequireSavable([new SettlerTable()]));
+
+        Assert.Contains("'settlers.lifecycle'", error.Message, StringComparison.Ordinal);
+    }
+
+    // CA-MON010a-2
+    [Fact]
+    public void RequireAudit_WithoutItsProcess_ThrowsNamingTheAudit()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var resources = session.World.SavableStates().OfType<ResourceState>().Single();
+        var others = session.Processes.Where(process => process.Descriptor.Id != "resources.audit").ToArray();
+
+        SessionProcesses.RequireAudit([resources], session.Processes);
+        var error = Assert.Throws<InvalidOperationException>(
+            () => SessionProcesses.RequireAudit([resources], others));
+
+        Assert.Contains("conservation audit", error.Message, StringComparison.Ordinal);
+    }
+
+    // CA-MON010a-2: an audit of other sites is no audit of these.
+    [Fact]
+    public void RequireAudit_WithTheAuditOfOtherSites_Throws()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var resources = session.World.SavableStates().OfType<ResourceState>().Single();
+        var elsewhere = new ConservationCheck(new ResourceSites(new NoAudit()));
+
+        Assert.Throws<InvalidOperationException>(
+            () => SessionProcesses.RequireAudit([resources], [elsewhere]));
+    }
+
+    // CA-MON010a-4
+    [Fact]
+    public void Seed_AloneDecidesTheRollsOfARegisteredPurpose()
+    {
+        static ulong Roll(GameSession session) =>
+            session.Random.Bits(new RollKey(session.Purposes.Get(GameRollPurposes.Founder), 3));
+
+        var first = Roll(GameSession.Build(SessionFixture.Request("one")));
+
+        Assert.Equal(first, Roll(GameSession.Build(SessionFixture.Request("one"))));
+        Assert.NotEqual(first, Roll(GameSession.Build(SessionFixture.Request("another"))));
+    }
+
+    // CA-MON010a-4
+    [Fact]
+    public void ADayWithSettlers_OfTheSameSeedAndCommands_GivesTheSameHash()
+    {
+        var first = PlayADay(new OrderAsGiven());
+        var second = PlayADay(new OrderAsGiven());
+
+        Assert.Equal(first, second);
+    }
+
+    // CA-MON010a-5
+    [Fact]
+    public void ADayWithSettlers_RegisteredInAnotherOrder_GivesTheSameHash()
+    {
+        var first = PlayADay(new OrderAsGiven());
+        var second = PlayADay(new OrderReversed());
+
+        Assert.Equal(first, second);
+    }
+
+    // CA-MON010a-6
+    [Fact]
+    public void AbsentSystems_ListsEveryNeutralThatIsMounted()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+
+        Assert.Equal(
+            [
+                "alerts", "attributes", "buildings", "needs_resources_bridge", "settler_transport", "storage",
+                "water", "work",
+            ],
+            session.AbsentSystems);
+        Assert.Empty(session.Mods);
+    }
+
+    // CA-MON010a-6: the neutrals of attributes and work are processes, which the ports do not see.
+    [Fact]
+    public void AbsentSystems_WithoutTheNeutralProcesses_NoLongerListsThem()
+    {
+        var absent = SessionProcesses.AbsentSystems(new SessionPorts(), []);
+
+        Assert.DoesNotContain("attributes", absent);
+        Assert.DoesNotContain("work", absent);
+        Assert.Contains("storage", absent);
+    }
+
+    // CA-MON010a-6
+    [Fact]
+    public void AModThatFails_IsKeptInTheFailures()
+    {
+        var mod = ScriptedMod.Loaded(
+            "broken", setup => setup.Subscribe(Announcement.Step, _ => throw new InvalidOperationException()));
+        var session = GameSession.Build(SessionFixture.Request(mods: mod));
+
+        SessionFixture.Run(session, 2);
+
+        Assert.Equal([new ModFailure("broken", 1), new ModFailure("broken", 1)], session.ModFailures);
+        Assert.Equal(["broken"], session.Mods.Select(loaded => loaded.Id));
+    }
+
+    // CA-MON010a-7
+    [Fact]
+    public void Build_RegistersTheStatesByTheirWrappersAndSavesAtStepZero()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+
+        Assert.Equal(
+            [
+                "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "settlers.lifecycle",
+                "settlers.needs", "world.terrain",
+            ],
+            session.World.SavableStates().Select(state => state.SystemId));
+        Assert.NotNull(session.Saves.RequestSave(SaveMode.Frozen).Sections);
+    }
+
+    // CA-MON010a-8
+    [Fact]
+    public void AModCommandThatNamesNothing_IsRefusedAndTheGameGoesOn()
+    {
+        var refusals = new List<Exception>();
+        GameSession? session = null;
+        var mod = ScriptedMod.Loaded("test", setup => setup.Subscribe(
+            Announcement.Step,
+            _ =>
+            {
+                var variant = new LotVariant(9_999, [], default);
+                try
+                {
+                    session!.ModHost.BridgeOf("test").Emit(
+                        new EnterResourceCommand(default, new SiteId(1), variant, 1, []));
+                }
+                catch (ArgumentException refusal)
+                {
+                    refusals.Add(refusal);
+                }
+            }));
+        session = GameSession.Build(SessionFixture.Request(mods: mod));
+        var without = GameSession.Build(SessionFixture.Request(mods: ScriptedMod.Loaded("test", _ => { })));
+
+        SessionFixture.Run(session, 2);
+        SessionFixture.Run(without, 2);
+
+        Assert.Equal(2, refusals.Count);
+        Assert.Empty(session.ModFailures);
+        Assert.Equal(without.World.ComputeHash().Total, session.World.ComputeHash().Total);
+        Assert.NotNull(session.Saves.RequestSave(SaveMode.Frozen).Sections);
+    }
+
+    // CA-MON010a-9
+    [Theory]
+    [InlineData(0)]
+    [InlineData(10)]
+    public void Build_StartsTheModsAtTheStepsOfTheRequest(long completedSteps)
+    {
+        long? seen = null;
+        var mod = ScriptedMod.Loaded("test", setup =>
+        {
+            seen = setup.Context.Time.CurrentStep;
+            setup.RegisterSaveHook(new OneByteState());
+        });
+        var request = SessionFixture.Request(mods: mod);
+        if (completedSteps > 0)
+        {
+            request = request with { CompletedSteps = completedSteps };
+        }
+
+        var session = GameSession.Build(request);
+
+        Assert.Equal(completedSteps, seen);
+        Assert.Contains("mod:test", session.World.SavableStates().Select(state => state.SystemId));
+    }
+
+    private static ulong PlayADay(IRegistrationOrder order)
+    {
+        var session = GameSession.Build(SessionFixture.Request(), order);
+        SessionFixture.CreateSettlers(session, 6);
+        SessionFixture.Run(session, StepsPerDay);
+
+        Assert.Equal(6, session.Settlers.AliveCount);
+        return session.World.ComputeHash().Total;
+    }
+
+    private readonly record struct Extra(long Value) : ICommand<SettlerTable>;
+
+    private sealed class OrderAsGiven : IRegistrationOrder
+    {
+        public void Reorder<T>(List<T> items)
+        {
+        }
+    }
+
+    private sealed class OrderReversed : IRegistrationOrder
+    {
+        public void Reorder<T>(List<T> items) => items.Reverse();
+    }
+
+    private sealed class NoAudit : IResourceAudit
+    {
+        public void Entered(LotVariant variant, long quantity)
+        {
+        }
+
+        public void Left(LotVariant variant, long quantity)
+        {
+        }
+
+        public void Restart(IEnumerable<Lot> held)
+        {
+        }
+
+        public IReadOnlyList<ConservationViolation> Check(ResourceSites sites) => [];
+    }
+}

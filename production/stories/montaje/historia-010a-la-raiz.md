@@ -1,11 +1,11 @@
 # Historia 010a: La raíz — monta el mundo vacío, comprobaciones y lista dorada
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
-> **Rama**: sesion/dev-montaje-010a
+> **Rama**: sesion/r38-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
@@ -59,7 +59,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~GameSessionTests|FullyQualifiedName~ProcessOrderGoldenTests"`, 17 fallan y 0 pasan: 15 con `System.NotImplementedException` y 2 (`RequireCodecs…`, `RequireSavable…`) con `Expected: InvalidOperationException, Actual: NotImplementedException`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
