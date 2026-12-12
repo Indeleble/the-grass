@@ -47,6 +47,11 @@ internal static class WaterSources
     /// <summary>The chunks of every entry, which are computed even if they were dry.</summary>
     public static List<int> Chunks(GridShape shape, WaterStepInput input)
     {
+        if (input.Rain.Any(fall => fall.UnitsPerCell > 0))
+        {
+            return Enumerable.Range(0, shape.ChunkCount).ToList();
+        }
+
         var chunks = new List<int>();
         foreach (var cell in Cells(input))
         {
@@ -72,7 +77,21 @@ internal static class WaterSources
             Add(state, deposit.Cell, deposit.Units);
         }
 
+        Fall(state, input.Rain);
+
         return served;
+    }
+
+    // The climate is regional and uniform: its one region covers every cell.
+    private static void Fall(WaterState state, IReadOnlyList<RegionalRain> rain)
+    {
+        foreach (var fall in rain)
+        {
+            for (var cell = 0; cell < state.Shape.CellCount; cell++)
+            {
+                Add(state, new CellIndex(cell), fall.UnitsPerCell);
+            }
+        }
     }
 
     // The edited cells count too: their chunk has to be computed (agua-nucleo §8).
