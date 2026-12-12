@@ -1,11 +1,11 @@
 # Historia 002: Entradas de la creación: semilla y tamaño
 
 > **Épica**: estado-de-la-partida (`production/epics/estado-de-la-partida.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/estado-de-la-partida-002-entradas-de-la-creacion
+> **Rama**: sesion/r46-partida
 > **Versión del manifiesto**: 2026-12-03c
 > **Última actualización**: 2026-12-12
 
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Simulation.Tests/Partida/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~CreationRequestTests"` → `Con error: 22, Superado: 0, Total: 22`; todos con `System.NotImplementedException` en `CreationRequest..ctor` o en los miembros de `CreationValidator`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
