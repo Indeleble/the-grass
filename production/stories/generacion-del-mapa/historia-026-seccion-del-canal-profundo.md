@@ -53,6 +53,7 @@
 ## Verde
 - `dotnet test TheGrass.sln -c Release`: 1119 + 6887 superados, 0 omitidos; build y formato sin warnings.
 - Barrido de 100 semillas (Release, 51 min, sobre `143dade6`): 7 de 8 pasan (datos base, pendientes 0,0002 y 0,005, drenaje, afloramientos, orillas, hash); el canal profundo fallaba solo CA-12d en 17 semillas. Tras `648ef5e5` esas 17 pasan. **No se ha repetido** sobre las otras 83. El arreglo no toca datos con el canal no profundo.
+- **Pasada pendiente hecha** (sesión r49, 2026-12-12, sobre `sesion/r49-montaje`, Release): `HundredSeeds_MeetTheGuaranteesWithADeepNarrowChannel` pasa con las 100 semillas (incluidas las 83 sin verificar): 1 superado, 0 fallos, 838 s. Cierra la reserva de CA-27.
 
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ChunkRelief, StartPond, DryStreams, MapFinishing, MapGenerationRules
