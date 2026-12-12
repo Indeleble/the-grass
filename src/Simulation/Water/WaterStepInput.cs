@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Water;
+
+/// <summary>The new effective bed of a cell: terrain plus obstacle.</summary>
+public readonly record struct BedElevationEdit(CellIndex Cell, Elevation Bed);
+
+public readonly record struct WaterWithdrawal(CellIndex Cell, int System, long Requester, int Units);
+
+public readonly record struct WaterTransfer(CellIndex Source, CellIndex Destination, int System, long Requester, int Units);
+
+/// <summary>Water put into a cell, already summed per cell.</summary>
+public readonly record struct WaterDeposit(CellIndex Cell, int Units);
+
+/// <summary>The rain of this step on every cell of a climate region.</summary>
+public readonly record struct RegionalRain(int Region, int UnitsPerCell);
+
+/// <summary>
+/// What the simulation gives a solver for one step (agua-nucleo §2). Every list is in its canonical order, with
+/// no repeated key, so that the result does not depend on who asked first.
+/// </summary>
+public sealed class WaterStepInput
+{
+    private readonly IReadOnlyList<BedElevationEdit> _elevationEdits = [];
+    private readonly IReadOnlyList<WaterWithdrawal> _withdrawals = [];
+    private readonly IReadOnlyList<WaterTransfer> _transfers = [];
+    private readonly IReadOnlyList<WaterDeposit> _deposits = [];
+    private readonly IReadOnlyList<RegionalRain> _rain = [];
+
+    /// <summary>By cell.</summary>
+    public IReadOnlyList<BedElevationEdit> ElevationEdits
+    {
+        get => _elevationEdits;
+        init => _elevationEdits = Ordered(value, edit => edit.Cell.Value, nameof(ElevationEdits));
+    }
+
+    /// <summary>By cell, system and requester.</summary>
+    public IReadOnlyList<WaterWithdrawal> Withdrawals
+    {
+        get => _withdrawals;
+        init => _withdrawals = Ordered(value, take => (take.Cell.Value, take.System, take.Requester), nameof(Withdrawals));
+    }
+
+    /// <summary>By source cell, system and requester.</summary>
+    public IReadOnlyList<WaterTransfer> Transfers
+    {
+        get => _transfers;
+        init => _transfers = Ordered(value, move => (move.Source.Value, move.System, move.Requester), nameof(Transfers));
+    }
+
+    /// <summary>By cell.</summary>
+    public IReadOnlyList<WaterDeposit> Deposits
+    {
+        get => _deposits;
+        init => _deposits = Ordered(value, deposit => deposit.Cell.Value, nameof(Deposits));
+    }
+
+    /// <summary>By climate region.</summary>
+    public IReadOnlyList<RegionalRain> Rain
+    {
+        get => _rain;
+        init => _rain = Ordered(value, rain => rain.Region, nameof(Rain));
+    }
+
+    // Copies, so that the caller cannot reorder a list once it has been checked.
+    private static ReadOnlyCollection<T> Ordered<T, TKey>(IReadOnlyList<T> list, Func<T, TKey> keyOf, string name)
+    {
+        ArgumentNullException.ThrowIfNull(list, name);
+        var copy = list.ToArray();
+        var comparer = Comparer<TKey>.Default;
+
+        for (var i = 1; i < copy.Length; i++)
+        {
+            if (comparer.Compare(keyOf(copy[i - 1]), keyOf(copy[i])) >= 0)
+            {
+                throw new ArgumentException($"{name} is not in canonical order at position {i}.", name);
+            }
+        }
+
+        return Array.AsReadOnly(copy);
+    }
+}

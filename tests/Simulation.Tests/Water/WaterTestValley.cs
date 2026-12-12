@@ -1,0 +1,85 @@
+using System;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Tests.Water;
+
+/// <summary>
+/// A small hand-made map run by the CPU twin, with the substeps of each step taken from the planner and the
+/// summary of the step before. Levels and depths are in metres; water in units of 0.1 L (0.025 mm of depth).
+/// </summary>
+internal sealed class WaterTestValley : IDisposable
+{
+    public const int UnitsPerMetre = 40_000;
+
+    public static readonly WaterSolverParameters Parameters = new()
+    {
+        StepSeconds = 60,
+        CflAlpha = new Ratio(17, 20),
+        CflSurfaceFactor = new Ratio(4, 5),
+        MinSubsteps = 2,
+        DiffusionTheta = new Ratio(9, 10),
+        ManningRoughness = new Ratio(35, 1000),
+        MinFlowDepthMetres = new Ratio(1, 10_000),
+    };
+
+    private readonly CpuWaterSolver _solver;
+    private readonly GridShape _shape;
+    private WaterChunkSummary _summary;
+    private long _step;
+
+    public WaterTestValley(int width, int height, Func<int, int, double> bedMetres, Func<int, int, double> depthMetres)
+    {
+        _shape = new GridShape(width, height, 1);
+        _solver = new CpuWaterSolver(_shape, Bed(_shape, bedMetres), Parameters);
+
+        var state = new WaterState(_shape);
+        var chunks = new ChunkWater[_shape.CellCount];
+        for (var i = 0; i < _shape.CellCount; i++)
+        {
+            var cell = _shape.CellAt(new CellIndex(i));
+            var units = (int)Math.Round(depthMetres(cell.X, cell.Z) * UnitsPerMetre);
+            state.SetWater(new CellIndex(i), units);
+            chunks[i] = new ChunkWater((units + 3) / 4, units, units > 0 ? 1 : 0, new Elevation(0));
+        }
+
+        _solver.Load(state);
+        _summary = new WaterChunkSummary(0, chunks);
+        InitialTotal = Total;
+    }
+
+    public long InitialTotal { get; }
+
+    public long Total => Water().Sum(units => (long)units);
+
+    public static Elevation[] Bed(GridShape shape, Func<int, int, double> bedMetres) =>
+        Enumerable.Range(0, shape.CellCount)
+            .Select(i => shape.CellAt(new CellIndex(i)))
+            .Select(cell => new Elevation((int)Math.Round(bedMetres(cell.X, cell.Z) * 10_000)))
+            .ToArray();
+
+    public void Run(int steps)
+    {
+        for (var i = 0; i < steps; i++)
+        {
+            var substeps = WaterSubstepPlanner.Plan(_summary, Parameters);
+            _step++;
+            _solver.BeginStep(_step, new WaterStepInput(), substeps);
+            _solver.Advance(substeps);
+            _summary = _solver.WaitSummary(_step);
+        }
+    }
+
+    public int[] Water()
+    {
+        var state = _solver.ExportState();
+
+        return Enumerable.Range(0, _shape.CellCount).Select(i => state.WaterAt(new CellIndex(i))).ToArray();
+    }
+
+    public int WaterAt(int x, int z) => Water()[(z * _shape.WidthCells) + x];
+
+    public void Dispose() => _solver.Dispose();
+}

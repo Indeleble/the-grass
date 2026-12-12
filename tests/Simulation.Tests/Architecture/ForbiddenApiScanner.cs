@@ -28,8 +28,9 @@ internal sealed record ForbiddenUse(string TypeName, string MemberName, Forbidde
 internal static class ForbiddenApiScanner
 {
     // Closed list of types, by full name, that may keep float32 storage (ADR-0004, note 2026-12-02).
-    // It will hold the water state types; adding any entry needs a decision from the user.
-    public static IReadOnlyList<string> ProductionFloatStorageExemptions { get; } = [];
+    // It holds the water state types; adding any entry needs a decision from the user.
+    public static IReadOnlyList<string> ProductionFloatStorageExemptions { get; } =
+        ["TheGrass.Simulation.Water.WaterState"];
 
     public static IReadOnlyList<ForbiddenUse> Scan(Assembly assembly, IReadOnlyCollection<string> floatStorageExemptions)
     {

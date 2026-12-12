@@ -1,0 +1,39 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Water;
+
+/// <summary>The water of one chunk at the end of a step.</summary>
+/// <param name="MaxDepthTenthsOfMillimetre">The deepest sheet of the chunk.</param>
+/// <param name="VolumeUnits">The water of the chunk, in units of 0.1 L.</param>
+/// <param name="WetCells">Cells with water.</param>
+/// <param name="MaxSurface">The highest water surface; meaningful only with wet cells.</param>
+public readonly record struct ChunkWater(
+    int MaxDepthTenthsOfMillimetre, long VolumeUnits, int WetCells, Elevation MaxSurface);
+
+/// <summary>What the simulation reads back after every step, chunk by chunk (ADR-0001 D5).</summary>
+public sealed class WaterChunkSummary
+{
+    private readonly ChunkWater[] _chunks;
+
+    public WaterChunkSummary(long step, IReadOnlyList<ChunkWater> chunks)
+    {
+        ArgumentNullException.ThrowIfNull(chunks);
+
+        Step = step;
+        _chunks = chunks.ToArray();
+    }
+
+    public long Step { get; }
+
+    public int ChunkCount => _chunks.Length;
+
+    public ChunkWater At(TerrainChunk chunk)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(chunk.Value, _chunks.Length, nameof(chunk));
+
+        return _chunks[chunk.Value];
+    }
+}
