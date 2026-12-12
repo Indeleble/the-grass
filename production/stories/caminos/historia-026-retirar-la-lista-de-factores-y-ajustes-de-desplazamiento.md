@@ -42,6 +42,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test que valida `data/` contra su esquema, en verde.
 **Fallo inicial**:
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadMovementDataTests"`: 14 tests, 2 en error.
+```
+BaseData_SubstrateSurfaceFactors_AreNotRepeated: Assert.DoesNotContain() Failure: Sub-string found
+Load_MudDryingDays_MustBeWhole(days: "2.5"): Expected: True, Actual: False
+Con error: 2, Superado: 12, Total: 14
+```
 **Verde final**:
 
 ## Dependencias

@@ -16,22 +16,6 @@ namespace TheGrass.Simulation.Tests.Content;
 public sealed class RoadMovementDataTests
 {
     [Fact]
-    public void BaseData_SubstrateSurfaceFactors_HaveTheApprovedValues()
-    {
-        var movement = BaseMovement();
-
-        Assert.Equal(
-            [
-                new SubstrateSurfaceFactor("clay", new Ratio(17, 20)),
-                new SubstrateSurfaceFactor("gravel", new Ratio(9, 10)),
-                new SubstrateSurfaceFactor("rock", new Ratio(4, 5)),
-                new SubstrateSurfaceFactor("sand", new Ratio(7, 10)),
-                new SubstrateSurfaceFactor("silt", new Ratio(9, 10)),
-            ],
-            movement.SubstrateSurfaceFactors);
-    }
-
-    [Fact]
     public void BaseData_MudWadingAndTerrain_HaveTheApprovedValues()
     {
         var movement = BaseMovement();
@@ -117,38 +101,53 @@ public sealed class RoadMovementDataTests
         AssertRejection(errors, rejected, "water_hysteresis_m");
     }
 
-    // A data mod can add a substrate but cannot change a parameter file, so the load cannot ask for its factor.
+    // The factors belong to the table of road surfaces (story 025).
     [Fact]
-    public void Validate_SubstrateWithoutFactor_IsAccepted()
+    public void BaseData_SubstrateSurfaceFactors_AreNotRepeated()
     {
-        var errors = ErrorsOf(root => root["substrate_surface_factors"]!.AsArray().RemoveAt(0));
+        var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), RoadMovementBinding.DataPath));
 
-        Assert.Empty(errors);
+        Assert.DoesNotContain("surface_factors", text, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void BaseData_EverySubstrate_HasItsFactor()
+    // F1 counts game days in a row, which only come whole.
+    [Theory]
+    [InlineData("2", false)]
+    [InlineData("2.5", true)]
+    public void Load_MudDryingDays_MustBeWhole(string days, bool rejected)
     {
-        var content = DataFolderTests.LoadBaseGame();
-        var substrates = (IContentTable<Substrate>)content.Tables[SubstrateBinding.Name];
-
-        var factors = BaseMovement().SubstrateSurfaceFactors;
-
-        Assert.Equal(substrates.Count, factors.Length);
-        Assert.All(factors, factor => substrates.IdOf(factor.Substrate));
-    }
-
-    [Fact]
-    public void Validate_SubstrateWithTwoFactors_IsRejectedNamingIt()
-    {
-        var errors = ErrorsOf(root =>
+        var folder = Directory.CreateTempSubdirectory("thegrass-road-movement-");
+        try
         {
-            var list = root["substrate_surface_factors"]!.AsArray();
-            list.Add(list[0]!.DeepClone());
-        });
+            var root = BaseRoot(RoadMovementBinding.DataPath);
+            root["mud"]!["mud_drying_days_world"] = JsonNode.Parse(days);
+            Write(folder, RoadMovementBinding.DataPath, root);
+            Write(folder, SubstrateBinding.DataPath, BaseRoot(SubstrateBinding.DataPath));
+            var loader = new ContentLoader(
+                folder.FullName, [SubstrateBinding.Table], [], parameters: [RoadMovementBinding.Parameters]);
 
-        var error = Assert.Single(errors);
-        Assert.Contains("'gravel'", error.Reason, StringComparison.Ordinal);
+            var failure = Record.Exception(() => loader.Load());
+
+            Assert.Equal(rejected, failure is not null);
+            if (failure is not null)
+            {
+                var error = Assert.Single(Assert.IsType<ContentLoadException>(failure).Errors);
+                Assert.Contains("mud_drying_days_world", error.Key, StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    private static void Write(DirectoryInfo folder, string relative, JsonObject root)
+    {
+        var target = Path.Combine(folder.FullName, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        var schema = Path.ChangeExtension(relative, ".schema.json");
+        File.Copy(Path.Combine(DataFolderTests.Find(), schema), Path.Combine(folder.FullName, schema));
+        File.WriteAllText(target, root.ToJsonString());
     }
 
     private static void AssertRejection(List<ContentError> errors, bool rejected, string key)
@@ -176,7 +175,6 @@ public sealed class RoadMovementDataTests
         var tables = new Dictionary<string, ContentFile>(StringComparer.Ordinal)
         {
             [RoadMovementBinding.Name] = Edited(RoadMovementBinding.DataPath, edit),
-            [SubstrateBinding.Name] = Edited(SubstrateBinding.DataPath, _ => { }),
         };
 
         return new RoadMovementValidator().Validate(tables).ToList();
@@ -184,11 +182,16 @@ public sealed class RoadMovementDataTests
 
     private static ContentFile Edited(string relative, Action<JsonObject> edit)
     {
-        var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
-        var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), relative));
-        var root = JsonNode.Parse(text, null, options)!.AsObject();
+        var root = BaseRoot(relative);
         edit(root);
         Assert.True(JsoncReader.TryRead(relative, root.ToJsonString(), out var document, out var error), error?.ToString());
         return new ContentFile(relative, document);
+    }
+
+    private static JsonObject BaseRoot(string relative)
+    {
+        var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+        var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), relative));
+        return JsonNode.Parse(text, null, options)!.AsObject();
     }
 }
