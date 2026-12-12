@@ -24,6 +24,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly Dictionary<long, WaterChunkSummary> _summaries = [];
     private readonly IPartitionRunner _partitions;
     private readonly ActiveChunks _active;
+    private readonly WaterChunkSummarizer _summarizer;
 
     // Cached, so that a substep allocates nothing of its own.
     private readonly Action<int> _moveChunk;
@@ -61,17 +62,18 @@ public sealed class CpuWaterSolver : IWaterSolver
         ThrowIfWaterCouldOutrunTheActiveChunks(shape, parameters);
 
         _partitions = partitions;
+        _shape = shape;
         _active = new ActiveChunks(shape);
         _moveFaces = MoveFaces;
         _applyMoves = ApplyMoves;
         _clearCell = ClearCell;
-        _moveChunk = position => ForEachCell(_active[position], _moveFaces);
-        _applyChunk = position => ForEachCell(_active[position], _applyMoves);
+        _moveChunk = position => shape.ForEachCellOf(_active[position], _moveFaces);
+        _applyChunk = position => shape.ForEachCellOf(_active[position], _applyMoves);
         _holdsWater = HoldsWater;
-        _clearChunk = chunk => ForEachCell(chunk, _clearCell);
-        _shape = shape;
+        _clearChunk = chunk => shape.ForEachCellOf(chunk, _clearCell);
         _parameters = parameters;
-        _bed = bed.Select(level => level.Units * UnitsPerElevationUnit).ToArray();
+        _bed = bed.Select(BedUnits).ToArray();
+        _summarizer = new WaterChunkSummarizer(shape, _bed, UnitsPerElevationUnit);
         _moves = new int[shape.FaceCount];
         _current = new WaterState(shape);
         _next = new WaterState(shape);
@@ -177,12 +179,23 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
     }
 
-    // Edits and rain come with later stories; ignoring them would lose water without a word.
+    // Rain comes with a later story; ignoring it would lose water without a word.
     private static void ThrowIfNotSupported(WaterStepInput input)
     {
-        if (input.ElevationEdits.Count + input.Rain.Count > 0)
+        if (input.Rain.Count > 0)
         {
-            throw new NotSupportedException("The twin does not take elevation edits or rain yet.");
+            throw new NotSupportedException("The twin does not take rain yet.");
+        }
+    }
+
+    private static long BedUnits(Elevation bed) => bed.Units * UnitsPerElevationUnit;
+
+    // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces.
+    private void ApplyElevationEdits()
+    {
+        foreach (var edit in _input!.ElevationEdits)
+        {
+            _bed[edit.Cell.Value] = BedUnits(edit.Bed);
         }
     }
 
@@ -202,9 +215,10 @@ public sealed class CpuWaterSolver : IWaterSolver
     // The index of the substep within the step, not within the call, sets the pace of the activation.
     private void Substep(int index)
     {
-        // The sources go in once, before the chunks of the first substep are chosen.
+        // Edits and sources go in once, before the chunks of the first substep are chosen.
         if (index == 0)
         {
+            ApplyElevationEdits();
             _served = WaterSources.Apply(_current, _input!);
         }
 
@@ -220,32 +234,11 @@ public sealed class CpuWaterSolver : IWaterSolver
         (_current, _next) = (_next, _current);
     }
 
-    private int FirstCell(int chunk)
-    {
-        var side = _shape.ChunkSideCells;
-
-        return (chunk / _shape.ChunksX * side * _shape.WidthCells) + (chunk % _shape.ChunksX * side);
-    }
-
-    private void ForEachCell(int chunk, Action<int> visit)
-    {
-        var side = _shape.ChunkSideCells;
-        var width = _shape.WidthCells;
-        var first = FirstCell(chunk);
-        for (var row = 0; row < side; row++)
-        {
-            for (var column = 0; column < side; column++)
-            {
-                visit(first + (row * width) + column);
-            }
-        }
-    }
-
     // Stops at the first wet cell, without a closure: it runs for every active chunk at each activation.
     private bool HoldsWater(int chunk)
     {
         var side = _shape.ChunkSideCells;
-        var first = FirstCell(chunk);
+        var first = _shape.FirstCellOf(chunk);
         for (var row = 0; row < side; row++)
         {
             for (var column = 0; column < side; column++)
@@ -329,22 +322,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     private void FinishStep()
     {
-        // The chunks left out are dry, which is what an empty summary says.
-        var chunks = new ChunkWater[_shape.ChunkCount];
-        for (var i = 0; i < _active.Count; i++)
-        {
-            var chunk = _active[i];
-            ForEachCell(chunk, cell =>
-            {
-                var water = _current.WaterAt(new CellIndex(cell));
-                if (water > 0)
-                {
-                    chunks[chunk] = With(chunks[chunk], cell, water);
-                }
-            });
-        }
-
-        _summaries[_step] = new WaterChunkSummary(_step, chunks)
+        _summaries[_step] = new WaterChunkSummary(_step, _summarizer.Summarize(_active, _current))
         {
             ServedWithdrawals = Array.AsReadOnly(_served!.Withdrawals),
             ServedTransfers = Array.AsReadOnly(_served.Transfers),
@@ -353,20 +331,6 @@ public sealed class CpuWaterSolver : IWaterSolver
         {
             CaptureSheet();
         }
-    }
-
-    // Depths round up, so that a film never reads as dry.
-    private ChunkWater With(ChunkWater chunk, int cell, int water)
-    {
-        var depth = (int)((water + UnitsPerElevationUnit - 1) / UnitsPerElevationUnit);
-        var surface = new Elevation((int)(_bed[cell] / UnitsPerElevationUnit) + depth);
-        var highest = chunk.WetCells == 0 || surface.Units > chunk.MaxSurface.Units ? surface : chunk.MaxSurface;
-
-        return new ChunkWater(
-            Math.Max(chunk.MaxDepthTenthsOfMillimetre, depth),
-            chunk.VolumeUnits + water,
-            chunk.WetCells + 1,
-            highest);
     }
 
     private void CaptureSheet()
