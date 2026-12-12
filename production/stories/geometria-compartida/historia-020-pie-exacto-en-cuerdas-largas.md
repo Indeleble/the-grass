@@ -1,7 +1,7 @@
 # Historia 020: Pie exacto sobre cuerdas largas en `AxisQueries`
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -22,9 +22,9 @@
 **Comprobado en el código (2026-12-12)**: `AxisQueries.cs:108-109` calcula `start + (double)(end − start) * projection / lengthSquared`; el producto pasa de 2^53 en cuerdas de ≈ 208 m o más y el pie puede redondearse al milímetro contiguo, contra lo que dice el comentario.
 
 ## Criterios de aceptación
-- [ ] CA-GEO020-1: GIVEN una cuerda de 2 km y un punto cuyo pie exacto cae a medio milímetro THEN el pie es el que da el redondeo único (mitades lejos de cero) del valor exacto. El test falla antes del cambio.
-- [ ] CA-GEO020-2: batería aleatoria (semilla fija) de cuerdas hasta 8 km: el pie coincide con el calculado en `Int128`/racional exacto.
-- [ ] CA-GEO020-3: los tests actuales de `AxisQueriesTests` y `NetworkChunkIndexTests` siguen en verde.
+- [x] CA-GEO020-1: GIVEN una cuerda de 2 km y un punto cuyo pie exacto cae a medio milímetro THEN el pie es el que da el redondeo único (mitades lejos de cero) del valor exacto. El test falla antes del cambio. — `FootAtHalfAMillimetreOfALongChord_IsRoundedAwayFromZero`
+- [x] CA-GEO020-2: batería aleatoria (semilla fija) de cuerdas hasta 8 km: el pie coincide con el calculado en `Int128`/racional exacto. — `FootOfRandomChords_IsTheExactOneRoundedOnce` (20 000 casos, contra `BigInteger`)
+- [x] CA-GEO020-3: los tests actuales de `AxisQueriesTests` y `NetworkChunkIndexTests` siguen en verde. — 57 de 57 con los nuevos
 
 ## Notas de implementación
 - Numerador en `Int128` y redondeo con `Exact.Rounded` (o el equivalente existente), como propone la revisión.
@@ -45,7 +45,12 @@ N/A — implementar contra los criterios de aceptación.
 - `FootAtHalfAMillimetreOfALongChord_IsRoundedAwayFromZero` (3 casos): `Expected: Mm2 { X = -2003, Z = -2003 } · Actual: Mm2 { X = -2002, Z = -2002 }`; `Expected: 2005 · Actual: 2004`.
 - `FootOfRandomChords_IsTheExactOneRoundedOnce`: `trial 6: … expected Mm2 { X = -7896691, Z = 701248 }, found Mm2 { X = -7896691, Z = 701247 }`.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` → Simulation 7042 pasan y Presentation 1119 pasan, 0 fallan. `dotnet build` sin warnings y `dotnet format --verify-no-changes` sin cambios.
+
+**Desviaciones**: sin /soak-test (sin línea base hasta montaje 017).
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED (hecha por la misma sesión, sin subagentes) · Archivos: `AxisQueries.cs`, `AxisQueriesTests.cs`. Sin cambios obligatorios ni sugerencias.
 
 ## Dependencias
 - Depende de: geometria-compartida 009 (hecha).
@@ -53,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 - En paralelo con: 018, 019, 021, 022, 023.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta montaje 017: anotar como desviación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
