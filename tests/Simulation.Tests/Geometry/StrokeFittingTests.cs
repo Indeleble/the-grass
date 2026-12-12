@@ -108,6 +108,19 @@ public class StrokeFittingTests
     }
 
     [Fact]
+    public void Fit_AStrokeThatEndsWithTwoExcursionsInARow_IsFittedWithoutEither()
+    {
+        var corner = new Mm2(20_000, 5_000);
+        var samples = Path(
+            new Mm2(0, 0), new Mm2(20_000, 0), corner, new Mm2(30_000, 5_000), corner, new Mm2(12_000, 13_000), corner);
+
+        var fit = Fit(samples);
+
+        Assert.Equal([new Mm2(0, 0), new Mm2(16_999, 0), new Mm2(20_000, 3_001), corner], Positions(fit));
+        Assert.Equal([false, true, true], Adjusted(fit));
+    }
+
+    [Fact]
     public void Fit_AStrokeThatOnlyGoesOutAndBack_GivesNoStroke()
     {
         Assert.Null(StrokeFitting.Fit(Path(new Mm2(0, 0), new Mm2(20_000, 0), new Mm2(0, 0)), Limits));
