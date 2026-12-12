@@ -1,7 +1,7 @@
 # Historia 022: Regla de la esquina en el recorrido de acequias
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica (refactor si se confirma la recomendada)
 > **Estimación**: S
@@ -22,9 +22,9 @@
 **Comprobado en el código (2026-12-12)**: `ChannelWalker.NearerCentre` (`ChannelWalker.cs:99-108`) compara la distancia de los dos centros al segmento y, en empate, el menor índice. Un segmento que pasa exactamente por una esquina deja los dos centros candidatos simétricos respecto de ella, así que la distancia siempre empata y decide siempre el menor índice; los tests de «centro más cercano» pasan aunque la comparación no exista.
 
 ## Criterios de aceptación
-- [ ] CA-GEO022-1: test que fija el resultado en esquinas exactas con varias pendientes (incluidas 1:1, 1:2 y 3:7, en los cuatro cuadrantes): siempre la celda de menor índice. Debe pasar antes y después del cambio.
-- [ ] CA-GEO022-2: la comparación de distancias que nunca decide se retira; el comportamiento no cambia (todos los tests de `ChannelFacesTests` en verde, hash de las caras igual).
-- [ ] CA-GEO022-3: el comentario del método explica por qué basta el índice (simetría respecto de la esquina) y cita ADR-0016 D5.
+- [x] CA-GEO022-1: test que fija el resultado en esquinas exactas con varias pendientes (incluidas 1:1, 1:2 y 3:7, en los cuatro cuadrantes): siempre la celda de menor índice. Debe pasar antes y después del cambio.
+- [x] CA-GEO022-2: la comparación de distancias que nunca decide se retira; el comportamiento no cambia (todos los tests de `ChannelFacesTests` en verde, hash de las caras igual).
+- [x] CA-GEO022-3: el comentario del método explica por qué basta el índice (simetría respecto de la esquina) y cita ADR-0016 D5.
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: ADR-0016 D5 mide contra el segmento, así que no es un defecto; se simplifica el código y se propone a la principal una nota posterior en ADR-0016 D5 (admin) que diga que, medida contra el segmento, la regla se reduce al menor índice. Si el usuario quería medir contra el arco o el vértice anterior, esta historia se reescribe]`.
@@ -45,6 +45,19 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial** (lo rellena /dev-story): N/A en refactor (el test pasa antes); se muestra el verde antes y después.
 Verde antes del cambio (`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ChannelFacesTests`): 22 pasan, 0 fallan. El valor del hash de `KeepTheirFaces` se tomó de la primera ejecución con el código sin cambiar.
 **Verde final** (lo rellena /dev-story):
+- `dotnet build TheGrass.sln`: 0 advertencias, 0 errores. `dotnet format --verify-no-changes`: sin cambios.
+- `ChannelFacesTests` tras el cambio: 22 pasan, 0 fallan (mismo hash).
+- `dotnet test TheGrass.sln`: Presentation 1119/1119; Simulation 7085 pasan, 1 omitido y 1 falla (`KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget`, presupuesto de tiempo; el hook lanzó otra ejecución a la vez). Repetida sola su clase, pasa.
+- CA-GEO022-1: `ResolveChannel_ThroughACornerAtAnySlope_GoesByTheCellOfLowerIndex`; CA-GEO022-2: `ResolveChannel_StrokesBetweenLatticePoints_KeepTheirFaces` y el resto de `ChannelFacesTests`; CA-GEO022-3: comentario de `ChannelWalker.CornerCell`.
+
+## Desviaciones
+- Geometría 014 (dependencia) está `Implementada`, no `Hecha`. No se ejecutó `/story-readiness`.
+- Sin `/soak-test` (sin línea base hasta montaje 017).
+- Manifiesto actualizado de 2026-12-08b a 2026-12-12b; las reglas nuevas no afectan a la historia.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: `ChannelWalker.cs`, `ChannelFacesTests.cs`
+Sin cambios obligatorios ni sugerencias.
 
 ## Dependencias
 - Depende de: geometria-compartida 014 (Implementada; conviene cerrarla antes con /story-done).
@@ -52,7 +65,7 @@ Verde antes del cambio (`dotnet test tests/Simulation.Tests --filter FullyQualif
 - En paralelo con: 018, 019, 020, 021, 023.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta montaje 017: anotar como desviación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
