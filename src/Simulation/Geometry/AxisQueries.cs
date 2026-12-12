@@ -104,11 +104,18 @@ public static class AxisQueries
                 return new(end, length, length);
             }
 
-            // Multiplied before dividing, so that a foot at exactly half a millimetre stays exact.
-            var x = start.X + ((double)((long)end.X - start.X) * projection / lengthSquared);
-            var z = start.Z + ((double)((long)end.Z - start.Z) * projection / lengthSquared);
+            var x = Coordinate(start.X, end.X, projection, lengthSquared);
+            var z = Coordinate(start.Z, end.Z, projection, lengthSquared);
 
-            return new(new(GeoRound.ToInt32(x), GeoRound.ToInt32(z)), projection / length, length);
+            return new(new(x, z), projection / length, length);
+        }
+
+        // In integers, rounded once: the product passes what a double holds exactly on chords of some 200 m.
+        private static int Coordinate(int start, int end, long projection, long lengthSquared)
+        {
+            var dividend = ((Int128)start * lengthSquared) + ((Int128)((long)end - start) * projection);
+
+            return Exact.ToGrid(Exact.Rounded(dividend, lengthSquared));
         }
     }
 }
