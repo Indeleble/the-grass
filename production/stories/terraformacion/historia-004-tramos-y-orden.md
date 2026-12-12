@@ -1,11 +1,11 @@
 # Historia 004: División en tramos y orden mínimo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/terraformacion-004-tramos-y-orden
+> **Rama**: sesion/r69-terraformacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
 
@@ -43,7 +43,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SegmentPlanTests"`, con solo las firmas:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Simulation.World.Terraforming.SegmentPlan.Of(...)
+Con error! - Con error:    14, Superado:     0, Omitido:     0, Total:    14
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
