@@ -46,9 +46,9 @@ internal sealed class DryStreams
         _halfFloor = HalfFloor(data, Math.Max((WallRoundingShare * spare) - valleyFall, 0));
         _wallSlope = data.Landforms.WadiDepthM / (_halfWidth - _halfFloor);
 
-        // The wadi takes the flats it crosses as far from its axis as the steepest walls would leave floor: with
-        // the narrower floor of the gentle walls there would be holes along the axis (CA-04c).
-        _bedReach = HalfFloor(data, steepest);
+        // On the flats the wadi takes every cell whose centre is within half a diagonal of its axis, and so every
+        // cell the axis crosses, or there would be holes along it (CA-04c); farther if the steepest floor is wider.
+        _bedReach = Math.Max(HalfFloor(data, steepest), CellM * DetMath.Sqrt(2) / 2);
     }
 
     public IReadOnlyList<DryStream> Streams { get; }
