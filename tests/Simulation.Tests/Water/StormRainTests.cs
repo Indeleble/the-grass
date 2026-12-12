@@ -111,6 +111,20 @@ public class StormRainTests
         Assert.All(valley.Water(), units => Assert.Equal(20, units));
     }
 
+    // A step with no water leaves every chunk inactive; the rain has to bring them back.
+    [Fact]
+    public void Rain_AfterADryStep_ReachesTheSkippedChunksAndRunsDownThem()
+    {
+        using var valley = new WaterTestValley(48, 48, (x, _) => (47 - x) * 0.1, (_, _) => 0);
+
+        valley.Run(1);
+        valley.Run(1, _ => new WaterStepInput { Rain = [new RegionalRain(0, 400)] });
+        valley.Run(3);
+
+        Assert.Equal(48L * 48 * 400, valley.Total);
+        Assert.True(valley.WaterAt(47, 0) > 400);
+    }
+
     // agua-nucleo §3: the sources serve what was there before the rain of the step.
     [Fact]
     public void RainOfAStep_IsNotServedToAWithdrawalOfThatStep()
