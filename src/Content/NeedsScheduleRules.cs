@@ -6,8 +6,11 @@ using static TheGrass.Content.NeedsJson;
 
 namespace TheGrass.Content;
 
-/// <summary>The rules of the default schedule, against the needs and the day bands of world time.</summary>
-internal sealed class NeedsScheduleRules(IReadOnlyList<int> bandLimits) : ICrossValidator
+/// <summary>
+/// The rules of the default schedule against the needs. That its sleep and work fall on limits of the day
+/// bands is checked by the bands, which are presentation data (<see cref="DayBandsBinding.Validator"/>).
+/// </summary>
+internal sealed class NeedsScheduleRules : ICrossValidator
 {
     public string Id => "needs.schedule";
 
@@ -25,7 +28,7 @@ internal sealed class NeedsScheduleRules(IReadOnlyList<int> bandLimits) : ICross
         var slots = Objects(data.Document.Root!, "slots")
             .Select((slot, index) => new Slot(slot, $"/slots/{index}"))
             .ToList();
-        return slots.SelectMany(slot => slot.Errors(report, needs, step, bandLimits))
+        return slots.SelectMany(slot => slot.Errors(report, needs, step))
             .Concat(Coverage(report, slots))
             .Concat(Sleep(report, slots, needs))
             .Concat(DefaultWorkday(tables[NeedsDefinitionValidator.NeedsName], needs, slots));
@@ -105,7 +108,7 @@ internal sealed class NeedsScheduleRules(IReadOnlyList<int> bandLimits) : ICross
         // The slots run around the clock, so one that ends before it starts crosses midnight.
         public int Duration => (End - Start + SecondsPerDay) % SecondsPerDay;
 
-        public IEnumerable<ContentError> Errors(FileReport report, JsonObject needs, int step, IReadOnlyList<int> bandLimits)
+        public IEnumerable<ContentError> Errors(FileReport report, JsonObject needs, int step)
         {
             if (Duration == 0)
             {
@@ -115,10 +118,9 @@ internal sealed class NeedsScheduleRules(IReadOnlyList<int> bandLimits) : ICross
             foreach (var name in new[] { "start_time_h", "end_time_h" })
             {
                 var second = SecondOfDay(values[name]!) % SecondsPerDay;
-                var error = Limit(report, name, second, step, bandLimits);
-                if (error is not null)
+                if (second % step != 0)
                 {
-                    yield return error;
+                    yield return report.At($"{Pointer}/{name}", $"slot '{Id}': '{name}' must be a multiple of 'world_step_s'");
                 }
             }
 
@@ -126,18 +128,6 @@ internal sealed class NeedsScheduleRules(IReadOnlyList<int> bandLimits) : ICross
             {
                 yield return error;
             }
-        }
-
-        private ContentError? Limit(FileReport report, string name, int second, int step, IReadOnlyList<int> bandLimits)
-        {
-            if (second % step != 0)
-            {
-                return report.At($"{Pointer}/{name}", $"slot '{Id}': '{name}' must be a multiple of 'world_step_s'");
-            }
-
-            return (Activity is "sleep" or "work") && !bandLimits.Select(limit => limit % SecondsPerDay).Contains(second)
-                ? report.At($"{Pointer}/{name}", $"slot '{Id}': '{name}' must be a limit of a day band of world time")
-                : null;
         }
 
         private IEnumerable<ContentError> UnknownNeeds(FileReport report, JsonObject needs)

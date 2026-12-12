@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "time",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["day_bands"],
+  "$defs": {
+    "time_of_day": {
+      "description": "'hh:mm' from 00:00 to 24:00. The loader also checks that it is a multiple of the world step.",
+      "type": "string",
+      "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "day_bands": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "start_time_h", "end_time_h", "weight"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "start_time_h": { "$ref": "#/$defs/time_of_day" },
+          "end_time_h": { "$ref": "#/$defs/time_of_day" },
+          "weight": {
+            "description": "Ratio to the heaviest band, which weighs 1.",
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 1,
+            "x-class": "natural"
+          }
+        }
+      }
+    }
+  }
+}

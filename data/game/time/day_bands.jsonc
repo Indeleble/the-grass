@@ -1,0 +1,16 @@
+// Day bands of world time (docs/10-sistemas/partida/tiempo, rule 6). Presentation data: only 1x reads
+// them, to share the real day out, and no rule of the simulation does. A band is [start, end).
+// The sleep and work slots of the default schedule start and end on a limit of a band.
+{
+  "$schema": "day_bands.schema.json",
+  "schema_version": 1,
+  "day_bands": [
+    // [PREGUNTA: applied the recommended 0.06, the weight that gives the 13.28 h of the time specification]
+    { "id": "night", "start_time_h": "22:00", "end_time_h": "06:00", "weight": 0.06 },
+    { "id": "dawn", "start_time_h": "06:00", "end_time_h": "07:30", "weight": 1 },
+    { "id": "work_morning", "start_time_h": "07:30", "end_time_h": "12:00", "weight": 0.6 },
+    { "id": "midday", "start_time_h": "12:00", "end_time_h": "13:30", "weight": 1 },
+    { "id": "work_afternoon", "start_time_h": "13:30", "end_time_h": "17:00", "weight": 0.6 },
+    { "id": "evening", "start_time_h": "17:00", "end_time_h": "22:00", "weight": 1 },
+  ],
+}

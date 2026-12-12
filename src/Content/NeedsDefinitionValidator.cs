@@ -29,7 +29,7 @@ public static class NeedsDefinitionValidator
     /// <returns>The default schedule, checked against the needs.</returns>
     public static ParameterBinding Schedule =>
         ParameterBinding.Of(ScheduleName, ScheduleDataPath, new SchemaMigrations(1), NeedsTyping.Schedule)
-            .CheckedBy(new NeedsScheduleRules([]));
+            .CheckedBy(new NeedsScheduleRules());
 
     /// <returns>The error of a configured workday of this many hours of work; null if it is accepted.</returns>
     public static ContentError? CheckWorkdayHours(NeedsDefinition needs, Ratio hours)
