@@ -18,7 +18,7 @@ internal sealed class WaterTestValley : IDisposable
     {
         StepSeconds = 60,
         CflAlpha = new Ratio(17, 20),
-        CflSurfaceFactor = new Ratio(4, 5),
+        CflSurfaceFactor = new Ratio(7, 10),
         MinSubsteps = 2,
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(35, 1000),

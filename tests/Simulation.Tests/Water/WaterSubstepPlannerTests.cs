@@ -6,14 +6,14 @@ using Xunit;
 
 namespace TheGrass.Simulation.Tests.Water;
 
-// Δt = 0.85 × 0.8 × 2 m / √(9.81 m/s² × h_max); N = ceil(60 s / Δt).
+// Δt = 0.85 × 0.7 × 2 m / √(9.81 m/s² × h_max); N = ceil(60 s / Δt).
 public class WaterSubstepPlannerTests
 {
     private static readonly WaterSolverParameters Parameters = new()
     {
         StepSeconds = 60,
         CflAlpha = new Ratio(17, 20),
-        CflSurfaceFactor = new Ratio(4, 5),
+        CflSurfaceFactor = new Ratio(7, 10),
         MinSubsteps = 2,
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(35, 1000),
@@ -21,9 +21,9 @@ public class WaterSubstepPlannerTests
     };
 
     [Theory]
-    [InlineData(500, 31)]
-    [InlineData(5_000, 98)]
-    [InlineData(30_000, 240)]
+    [InlineData(500, 36)]
+    [InlineData(5_000, 112)]
+    [InlineData(30_000, 274)]
     public void Substeps_FollowTheDeepestSheet(int maxDepthTenthsOfMillimetre, int expected)
     {
         Assert.Equal(expected, WaterSubstepPlanner.Plan(Summary(maxDepthTenthsOfMillimetre), Parameters));
@@ -32,7 +32,7 @@ public class WaterSubstepPlannerTests
     [Fact]
     public void Substeps_TakeTheDeepestOfAllChunks()
     {
-        Assert.Equal(240, WaterSubstepPlanner.Plan(Summary(500, 30_000, 5_000), Parameters));
+        Assert.Equal(274, WaterSubstepPlanner.Plan(Summary(500, 30_000, 5_000), Parameters));
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public class WaterSubstepPlannerTests
         Assert.Equal(2, WaterSubstepPlanner.Plan(Summary(0, 0), Parameters));
     }
 
-    // One ten-thousandth of a metre needs 1.4 substeps.
+    // One ten-thousandth of a metre needs 1.6 substeps.
     [Theory]
     [InlineData(1, 2)]
     [InlineData(2, 2)]

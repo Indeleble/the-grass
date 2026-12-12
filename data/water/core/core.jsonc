@@ -11,7 +11,7 @@
 
   // Alpha, the factor on it for the surface flow, and theta of the diffusion (ADR-0001 D8).
   "cfl_alpha": 0.85,
-  "cfl_surface_factor": 0.8,
+  "cfl_surface_factor": 0.7,
   "diffusion_theta": 0.9,
 
   // Taken from the 'fused' prototype, which activates every 8 substeps and rounds the substeps of a step up to even.
