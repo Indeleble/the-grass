@@ -20,8 +20,11 @@ public sealed class MapGenerationRulesTests : IDisposable
     private const string Map = "world/map_generation/map_generation.jsonc";
     private const string Substrates = "world/substrates/substrates.jsonc";
     private const string Roads = "logistics/roads/limits.jsonc";
+    private const string Types = "logistics/roads/types.jsonc";
     private const string Block = "technical_shape";
-    private const string DirtRoad = "dirt_road";
+
+    // The slope of the road that crosses a bed is that of its type (story 027).
+    private const string DirtRoadSlope = "dirt_road.max_slope_deg";
 
     private const double Step = 0.0001;
     private const double VolumeStep = 0.001;
@@ -59,7 +62,7 @@ public sealed class MapGenerationRulesTests : IDisposable
             "max_outcrop_to_start_distance_m", Round(2 * (TerraceWidthM + ScarpWidth())), -Step,
             ["terrace_levels = 2", "terrace_width_m = 250"]) },
         { "V12", Boundary(
-            "max_crossing_bank_slope_deg", 5, Step, ["max_road_slope_deg = 5"], [("max_road_slope_deg", 5)]) },
+            "max_crossing_bank_slope_deg", 5, Step, ["dirt_road.max_slope_deg = 5"], [(DirtRoadSlope, 5)]) },
         { "V13", Boundary("min_river_to_corner_distance_m", 310, -Step, ["floodplain_width_m = 250"]) },
         { "V14", Boundary("channel_width_m", 3, -Step, ["channel_width_m = 2.9999"]) },
         { "V14", Boundary("max_wadi_width_m", 4, -Step, ["max_wadi_width_m = 3.9999"]) },
@@ -161,6 +164,7 @@ public sealed class MapGenerationRulesTests : IDisposable
                 Map, [("min_drainage_slope_deg", 1), ("terrace_step_height_m", 8), (key, slope)]),
             [SubstrateBinding.Name] = Edited(Substrates, []),
             [RoadLimitsBinding.Name] = Edited(Roads, []),
+            [RoadTypeBinding.Name] = Edited(Types, []),
         };
 
         var errors = rules.Validate(tables).ToList();
@@ -181,7 +185,33 @@ public sealed class MapGenerationRulesTests : IDisposable
 
         var table = (IContentTable<RoadLimitParameters>)content.Tables[RoadLimitsBinding.Name];
 
-        Assert.Equal(new RoadLimitParameters(15, 30, 2), table.Get(table.IdOf(RoadLimitsBinding.Name)));
+        var limits = table.Get(table.IdOf(RoadLimitsBinding.Name));
+        Assert.Equal((30, 2), (limits.MaxWalkableSlopeDeg, limits.MinNodeSpacingM));
+    }
+
+    [Fact]
+    public void BaseData_RoadLimits_DoNotRepeatTheSlopeOfTheDirtRoad()
+    {
+        var text = File.ReadAllText(Path.Combine(DataFolderTests.Find(), Roads));
+
+        Assert.DoesNotContain("max_road_slope_deg", text, StringComparison.Ordinal);
+    }
+
+    // The banks of the generated map are crossed with the dirt road as the mods leave it.
+    [Fact]
+    public void Load_ModThatLowersTheSlopeOfTheDirtRoadBelowTheBanks_IsLeftOut()
+    {
+        WriteBase([], batter: null);
+        Assert.True(JsoncReader.TryRead(
+            "mod_a.jsonc", """[{ "id": "dirt_road", "max_slope_deg": 5 }]""", out var document, out var fault),
+            fault?.ToString());
+        var patch = new SourcedChange(
+            RoadTypeBinding.Name, LayerOperation.Patch, new ContentFile("mod_a.jsonc", document), "/0");
+
+        var loaded = Loader([new SourcedLayer("mod_a", [patch])]).LoadWithMods();
+
+        var error = Assert.Single(Assert.Single(loaded.WithError).Errors);
+        Assert.StartsWith("V12:", error.Reason, StringComparison.Ordinal);
     }
 
     private static Edge Boundary(
@@ -210,17 +240,10 @@ public sealed class MapGenerationRulesTests : IDisposable
 
     private List<ContentError> ErrorsOf((string Key, double Value)[] edits, (string, double)? batter = null)
     {
-        Write(Map, edits, batter: null);
-        Write(Substrates, [], batter);
-        Write(SpeciesBinding.DataPath, [], batter: null);
-        Write(WorldTimeBinding.DataPath, [], batter: null);
-        Write(Roads, edits.Where(edit => IsRoadLimit(edit.Key)).ToArray(), batter: null);
-        var loader = new ContentLoader(
-            _folder.FullName, [SubstrateBinding.Table, SpeciesBinding.Table], [],
-            parameters: [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, WorldTimeBinding.Parameters]);
+        WriteBase(edits, batter);
         try
         {
-            loader.Load();
+            Loader().Load();
             return [];
         }
         catch (ContentLoadException failure)
@@ -229,8 +252,21 @@ public sealed class MapGenerationRulesTests : IDisposable
         }
     }
 
-    private static bool IsRoadLimit(string key) =>
-        key is "max_road_slope_deg" or "max_walkable_slope_deg" or "min_node_spacing_m";
+    private static bool IsRoadLimit(string key) => key is "max_walkable_slope_deg" or "min_node_spacing_m";
+
+    private void WriteBase((string Key, double Value)[] edits, (string, double)? batter)
+    {
+        Write(Map, edits, batter: null);
+        Write(Substrates, [], batter);
+        Write(SpeciesBinding.DataPath, [], batter: null);
+        Write(WorldTimeBinding.DataPath, [], batter: null);
+        Write(Roads, edits.Where(edit => IsRoadLimit(edit.Key)).ToArray(), batter: null);
+        Write(Types, edits.Where(edit => edit.Key == DirtRoadSlope).ToArray(), batter: null);
+    }
+
+    private ContentLoader Loader(IReadOnlyList<SourcedLayer>? mods = null) => new(
+        _folder.FullName, [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table], [], mods,
+        [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, WorldTimeBinding.Parameters]);
 
     private void Write(string relative, (string Key, double Value)[] edits, (string, double)? batter)
     {
@@ -255,7 +291,11 @@ public sealed class MapGenerationRulesTests : IDisposable
             .AsObject();
         foreach (var (key, value) in edits)
         {
-            if (relative == Map || relative == Roads)
+            if (relative == Types)
+            {
+                root[RoadTypeBinding.Name]![0]!["max_slope_deg"] = JsonValue.Create((decimal)Round(value));
+            }
+            else if (relative == Map || relative == Roads)
             {
                 ObjectHolding(root, key)[key] = JsonValue.Create((decimal)Round(value));
             }
@@ -275,11 +315,6 @@ public sealed class MapGenerationRulesTests : IDisposable
         if (key.StartsWith("tec_", StringComparison.Ordinal))
         {
             return root[Block]!.AsObject();
-        }
-
-        if (key == "max_road_slope_deg" && root[DirtRoad] is JsonObject dirtRoad)
-        {
-            return dirtRoad;
         }
 
         // A road limit is not a key of the map: it is left where the load of the map will not read it.

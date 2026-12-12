@@ -253,13 +253,14 @@ public sealed class SpeciesDataTests : IDisposable
         errors.Select(error => error.Reason[..error.Reason.IndexOf(':', StringComparison.Ordinal)]).ToArray();
 
     private ContentLoader Loader() => new(
-        _folder.FullName, [SubstrateBinding.Table, SpeciesBinding.Table], [],
+        _folder.FullName, [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table], [],
         parameters: [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, WorldTimeBinding.Parameters]);
 
     private void Write(Action<JsonObject>? species, Action<JsonObject>? map, Action<JsonObject>? time)
     {
         Copy(SubstrateBinding.DataPath, null);
         Copy(RoadLimitsBinding.DataPath, null);
+        Copy(RoadTypeBinding.DataPath, null);
         Copy(Species, species);
         Copy(Map, map);
         Copy(Time, time);

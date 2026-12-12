@@ -38,6 +38,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test que valida `data/` contra su esquema, en verde.
 **Fallo inicial**:
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~MapGeneration|FullyQualifiedName~RoadTypes|FullyQualifiedName~SpeciesData"`: 3 en error, 616 pasan, 1 omitido.
+```
+Load_ModThatLowersTheSlopeOfTheDirtRoadBelowTheBanks_IsLeftOut
+Load_OneStepPastTheBoundary_IsRejectedNamingRuleAndValues(rule: "V12"): Expected: ["V12"], Actual: []
+BaseData_RoadLimits_DoNotRepeatTheSlopeOfTheDirtRoad
+```
 **Verde final**:
 
 ## Dependencias

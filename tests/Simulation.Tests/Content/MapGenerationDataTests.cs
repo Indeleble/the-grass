@@ -437,10 +437,11 @@ public sealed class MapGenerationDataTests : IDisposable
     {
         // The restrictions of F4 read other files too.
         var loader = new ContentLoader(
-            _folder.FullName, [SubstrateBinding.Table, SpeciesBinding.Table], [],
+            _folder.FullName, [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table], [],
             parameters: [MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, WorldTimeBinding.Parameters]);
         CopyFromBase(SubstrateBinding.DataPath);
         CopyFromBase(RoadLimitsBinding.DataPath);
+        CopyFromBase(RoadTypeBinding.DataPath);
         CopyFromBase(SpeciesBinding.DataPath);
         CopyFromBase(WorldTimeBinding.DataPath);
         var data = Path.Combine(_folder.FullName, MapGenerationBinding.DataPath);

@@ -34,18 +34,6 @@ public sealed class RoadTypesTests : IDisposable
         Assert.Equal(new Ratio(1, 2), road.InfiltrationFactor);
     }
 
-    // Until generation reads the type, the slope it has in the limits must be the same one.
-    [Fact]
-    public void BaseData_DirtRoadSlope_IsTheOneTheMapGenerationReads()
-    {
-        var content = DataFolderTests.LoadBaseGame();
-        var limits = (IContentTable<RoadLimitParameters>)content.Tables[RoadLimitsBinding.Name];
-
-        var limit = limits.Get(limits.IdOf(RoadLimitsBinding.Name)).DirtRoadMaxSlopeDeg;
-
-        Assert.Equal(limit, TypeOf(content, DirtRoad).MaxSlopeDeg);
-    }
-
     // With a width of 4 m the radius has to be above 2 m, and the walkable slope is set to 20 degrees.
     [Theory]
     [InlineData("min_curve_radius_m", 2.01)]
