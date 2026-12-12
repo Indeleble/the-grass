@@ -41,3 +41,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D26 | Las versiones por trozo del terreno **se guardan** (sección del terreno, fuera del hash) | Rejilla del terreno 012; nota en ADR-0008 D10 (modo admin, al implementarla) |
 | D27 | Hidrología 034 **se queda entera**: excepción al límite de 6 archivos (toca 7); no se crea la 042 (no la recomendada) | Historia de hidrología 034 |
 | D28 | `Run_WholeBattery_FitsTheTimeBudget` **se aparta**: se ejecuta aparte y se anota en la suite de regresión | Test y `tests/suite-de-regresion.md` |
+| D29 | **Visto bueno** para crear ya la línea base del soak; se renueva con permiso cada vez que se conecte un sistema (D18) | Montaje 017 |
