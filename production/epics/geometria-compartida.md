@@ -1,5 +1,5 @@
 # Épica: Geometría compartida del dominio
-> **Capa**: Base · **Estado**: Lista · **Historias**: 23 (16 hechas, 6 listas, 1 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-07 · **Orden**: 9
+> **Capa**: Base · **Estado**: Lista · **Historias**: 23 (16 hechas, 2 implementadas sin cerrar, 4 listas, 1 bloqueada; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-07 · **Orden**: 9
 > **Especificación**: transversal; `interfaz/herramientas-de-trazado` (`especificacion.md` y `extension.md`), `logistica/caminos` y `mundo/terraformacion` (aprobadas) · **Módulo**: geometría y vista previa (`TheGrass.Simulation.Geometry` y `TheGrass.Simulation.Preview`)
 
 ## Visión general
@@ -53,8 +53,8 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 015 | [Captura y lectores](../stories/geometria-compartida/historia-015-captura-y-lectores.md) | Integración | Bloqueada (rejilla del terreno) | 0016, 0010 |
 | 016 | [Primitivas del paso y su coste](../stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md) | Lógica | Hecha | 0014, 0016 |
 | 017 | [Índice por trozo de la red](../stories/geometria-compartida/historia-017-indice-por-trozo-de-la-red.md) | Lógica | Hecha | 0015, 0016, 0008 |
-| 018 | [La tira absorbida casa con la unión del otro extremo (TD-245)](../stories/geometria-compartida/historia-018-tira-absorbida-y-union-del-otro-extremo.md) | Lógica | Lista | 0016 |
-| 019 | [Una sola cota en los vértices compartidos (TD-305)](../stories/geometria-compartida/historia-019-cota-unica-en-vertices-compartidos.md) | Lógica | Lista | 0016, 0004 |
+| 018 | [La tira absorbida casa con la unión del otro extremo (TD-245)](../stories/geometria-compartida/historia-018-tira-absorbida-y-union-del-otro-extremo.md) | Lógica | Implementada | 0016 |
+| 019 | [Una sola cota en los vértices compartidos (TD-305)](../stories/geometria-compartida/historia-019-cota-unica-en-vertices-compartidos.md) | Lógica | Implementada | 0016, 0004 |
 | 020 | [Pie exacto sobre cuerdas largas](../stories/geometria-compartida/historia-020-pie-exacto-en-cuerdas-largas.md) | Lógica | Lista | 0016, 0004 |
 | 021 | [Ida y vuelta al final del trazo libre](../stories/geometria-compartida/historia-021-ida-y-vuelta-al-final-del-trazo.md) | Lógica | Lista | 0016 |
 | 022 | [Regla de la esquina en acequias](../stories/geometria-compartida/historia-022-regla-de-la-esquina-en-acequias.md) | Lógica | Lista | 0016, 0020 |

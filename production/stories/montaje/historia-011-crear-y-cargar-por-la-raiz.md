@@ -1,7 +1,7 @@
-# Historia 011: Crear y cargar por la raíz; continuidad de hash con guardado en medio
+# Historia 011: Cargar por la raíz; continuidad de hash con guardado en medio
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso — hecha la parte de carga; faltan CA-4 (crear), CA-5 y CA-7, que esperan a 015 y 023, y CA-6 falla (ver «Pendiente»)
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -25,11 +25,10 @@
 - [x] CA-MON011-1 (criterio 4 de ADR-0029): GIVEN semilla fija, colonos creados por comando y un mod de prueba con estado (de `tests/TestMods`) THEN N días seguidos dan el mismo hash que N/2 + guardar + montar de nuevo con la raíz + cargar + N/2. → `SessionContinuityTests.SavedAndLoadedHalfway_GivesTheHashOfTheGameThatWasNeverSaved`
 - [x] CA-MON011-2 (criterio 5): misma semilla y días dan el mismo hash con `InlineSimulationRunner` y con `ThreadedSimulationRunner`, con guardados y publicaciones entre pasos pedidos desde otro hilo durante la ejecución (por `RunBetweenSteps`, 005). → `RunnerEquivalenceTests`
 - [x] CA-MON011-3: al cargar, el anfitrión de mods se inicia con el paso de la cabecera antes de construir el mundo (por el contador de la petición de 010a, CA-MON010a-9); un mod que cuenta pasos sigue contando sin salto. → `SessionContinuityTests.Load_StartsTheModsAtTheStepOfTheHeader` y el contador del mod en el test de CA-1
-- [ ] CA-MON011-4: crear por el orquestador y cargar terminan con `StandAt` y una publicación completa igual a la de un mundo que llegó a ese paso sin guardar. → solo la carga: `SessionContinuityTests.Load_EndsWithTheFullPublicationOfAGameThatWasNeverSaved`. Crear espera a 023
-- [ ] CA-MON011-5: el registro de órdenes tras cargar es igual al de antes de guardar (conectado con 015). → sin hacer: el registro de órdenes no está en el guardado (015, `Lista`)
-- [ ] CA-MON011-6 (A3): un cambio de terreno antes de guardar: tras cargar, las versiones por trozo de `TerrainChangeRecorder` dan los mismos trozos «cambiados» que sin guardar. Si falla, se anota y se propone historia en la épica del terreno (no se arregla aquí). → **falla**: `SessionContinuityTests.Load_KeepsTheChunkVersionsOfAChangeOfTheTerrain` (en `Skip`): versión 1441 sin guardar, 0 tras cargar
+- [x] CA-MON011-4 (parte de cargar): cargar termina con `StandAt` y una publicación completa igual a la de un mundo que llegó a ese paso sin guardar. → `SessionContinuityTests.Load_EndsWithTheFullPublicationOfAGameThatWasNeverSaved`. La parte de crear pasa a [011b](historia-011b-crear-por-la-raiz.md).
 
-- [ ] CA-MON011-7 (revisión de montaje, M-3): crear la partida por el orquestador y dar un paso da cero violaciones de `resources.audit`, también con existencias iniciales. Entran por `resources.enter` o, si el orquestador las pone directamente, se llama a `Restart` de la cuenta al terminar la creación (hoy solo se reabre al importar, `ResourceSites.cs:321`). → sin hacer: no hay orquestador (estado-de-la-partida 004 y 023)
+CA-MON011-5 y CA-MON011-7 pasan a [011b](historia-011b-crear-por-la-raiz.md). CA-MON011-6 (A3, versiones por trozo de `TerrainChangeRecorder`) se comprobó aquí y **falla** (versión 1441 sin guardar, 0 tras cargar; test en `Skip`): lo arregla [rejilla-del-terreno 012](../rejilla-del-terreno/historia-012-versiones-por-trozo-en-el-guardado.md).
+
 - [x] CA-MON011-8 (revisión de la raíz, B-1): cargar monta la raíz con `SessionRequest.LoadsASave` (024), y las causas de muerte se resuelven a sus códigos (tabla `death_causes`, que hoy nadie registra en `ContentIdResolver`). → `SessionContinuityTests.Load_ResolvesTheCausesOfDeathToTheirCodes`
 - [x] CA-MON011-9 (revisión de la raíz, B-2): el test de continuidad de CA-1 incluye una muerte, un nacimiento y un `needs.set_workday` **después** de cargar. → en el test de CA-1
 
@@ -67,8 +66,9 @@ N/A — implementar contra los criterios de aceptación.
 - Los fallos de mods (`ModFailures`) no se guardan: tras cargar la lista empieza vacía.
 
 ## Pendiente
-- CA-4 (crear), CA-5 y CA-7: dependen de 023 (bloqueada por estado-de-la-partida 004) y de 015. Propuesta: partir en una historia 011b con esos tres.
-- CA-6 (A3): `TerrainChangeRecorder` no guarda sus versiones por trozo. Propuesta: historia en la épica del terreno; al hacerla se quita el `Skip`.
+- Crear, registro de órdenes y auditoría al crear: historia 011b.
+- Versiones por trozo tras cargar: rejilla-del-terreno 012.
+- Sugerencias de la revisión: TD-438, TD-439 y TD-440.
 
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS sobre lo implementado (la historia no está completa) · Archivos: SessionLoad, GameSession, WorldLoader, ContentIdResolver. La hizo la misma sesión que implementó.
@@ -77,9 +77,9 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS sobre lo implementado 
 3. No se comprueban la versión del generador, el hash del valle ni las versiones de azar de la cabecera — Consecuencia: un generador cambiado da un valle distinto bajo el guardado — Propuesta: con 022 (ADR-0012 D13).
 
 ## Dependencias
-- Depende de: 005, 010a, 015, 022, 023, 024, 025, 026.
-- Conflictos: `WorldLoader.cs` con 015 (va antes) y `GameSession.cs` con 010b, 013, 014 y 018 a 020; no a la vez.
-- Desbloquea: 017.
+- Depende de: 005, 010a, 024, 025, 026.
+- Conflictos: `WorldLoader.cs` con 015 y `GameSession.cs` con 010b, 013, 014 y 018 a 020; no a la vez.
+- Desbloquea: 011b, 017.
 - En paralelo con: 010b, 013, 014.
 
 ## Definición de hecho (copiada de CLAUDE.md)
