@@ -40,3 +40,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D25 | En escarpes muy oblicuos la **rambla queda menos honda** (hasta 0,38 m en vez de 1 m); se revisa el aspecto cuando haya vista | Generación 028; quitar el `[PREGUNTA]` |
 | D26 | Las versiones por trozo del terreno **se guardan** (sección del terreno, fuera del hash) | Rejilla del terreno 012; nota en ADR-0008 D10 (modo admin, al implementarla) |
 | D27 | Hidrología 034 **se queda entera**: excepción al límite de 6 archivos (toca 7); no se crea la 042 (no la recomendada) | Historia de hidrología 034 |
+| D28 | `Run_WholeBattery_FitsTheTimeBudget` **se aparta**: se ejecuta aparte y se anota en la suite de regresión | Test y `tests/suite-de-regresion.md` |
