@@ -11,7 +11,7 @@ public sealed class RoadMovementValidator : ICrossValidator
 {
     public string Id => "road_movement.conditions";
 
-    public IReadOnlyList<string> Reads => [RoadMovementBinding.Name, SubstrateBinding.Name];
+    public IReadOnlyList<string> Reads => [RoadMovementBinding.Name];
 
     public IReadOnlyList<string> RunsAfter => [];
 
@@ -21,7 +21,7 @@ public sealed class RoadMovementValidator : ICrossValidator
         var movement = tables[RoadMovementBinding.Name];
         var root = movement.Document.Root!;
         var report = new FileReport(movement.File, movement.Document);
-        return Thresholds(root, report).Concat(Substrates(root, report, tables[SubstrateBinding.Name]));
+        return Thresholds(root, report).Concat(RepeatedSubstrates(root, report));
     }
 
     // A path is not erased as soon as it appears, and a cut passage does not open with no water to cross.
@@ -46,17 +46,15 @@ public sealed class RoadMovementValidator : ICrossValidator
         }
     }
 
-    // Every substrate of the catalogue can be walked on: one factor each.
-    private static IEnumerable<ContentError> Substrates(JsonNode root, FileReport report, ContentFile substrates)
+    // Two factors for one substrate would leave it to the order of the file. A substrate without one is
+    // accepted: a data mod can add substrates but cannot change this file.
+    private static IEnumerable<ContentError> RepeatedSubstrates(JsonNode root, FileReport report)
     {
         const string List = "substrate_surface_factors";
-        var written = root[List]!.AsArray().Select(item => item!["substrate"]!.GetValue<string>()).ToList();
-        return substrates.Document.Root![SubstrateBinding.Name]!.AsArray()
-            .Select(entry => entry![EntryListValidator.Id]!.GetValue<string>())
-            .Select(id => (Id: id, Count: written.Count(substrate => substrate == id)))
-            .Where(substrate => substrate.Count != 1)
-            .Select(substrate => report.At(
-                $"/{List}", $"'{substrate.Id}' needs exactly one surface factor, and has {substrate.Count}"));
+        return root[List]!.AsArray()
+            .GroupBy(item => item!["substrate"]!.GetValue<string>(), StringComparer.Ordinal)
+            .Where(group => group.Skip(1).Any())
+            .Select(group => report.At($"/{List}", $"'{group.Key}' has more than one surface factor"));
     }
 
     private static decimal Number(JsonNode node, string key) => node[key]!.GetValue<decimal>();

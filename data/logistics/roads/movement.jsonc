@@ -6,7 +6,7 @@
   "$schema": "movement.schema.json",
   "schema_version": 1,
 
-  // Walking across country. A substrate without its factor does not load.
+  // Walking across country. One factor per substrate of the base game.
   "substrate_surface_factors": [
     { "substrate": "gravel", "surface_factor": 0.9 },
     { "substrate": "sand", "surface_factor": 0.7 },
