@@ -501,16 +501,39 @@ internal sealed class BranchAxis
     public bool ReachesFarCut(long distance, int toleranceMm) =>
         _farEnd is not null && Limit <= distance + toleranceMm;
 
-    /// <summary>How far along the axis from the node the point of it closest to this one is.</summary>
+    /// <summary>
+    /// How far along the axis from the node the point of it closest to this one is: the whole lengths of the
+    /// chords before it, as the cut and the ramp measure, plus the way along its own chord.
+    /// </summary>
     public long DistanceAlong(Mm2 point)
     {
-        var closest = AxisQueries.ClosestPointOnAxis(point, [new(SegmentId, _axis)], int.MaxValue);
-        long along = closest!.Value.LengthAlongMm;
+        long along = 0;
+        long nearest = long.MaxValue;
+        for (var k = 0; k < _axis.Length - 1; k++)
+        {
+            var chord = AxisQueries.ClosestPointOnAxis(
+                point, [new(SegmentId, _axis.AsMemory(k, 2))], int.MaxValue)!.Value;
+            if (chord.SquaredDistanceMm2 < nearest)
+            {
+                nearest = chord.SquaredDistanceMm2;
+                along = Math.Min(_lengths[k] + chord.LengthAlongMm, _lengths[k + 1]);
+            }
+        }
 
-        // The chord lengths here are rounded down and a vertex of the far end is rounded to the grid, so it
-        // may read a millimetre short of the end.
+        // A vertex of the far end is rounded to the grid, so it may read a millimetre short of the end.
         return along >= Length - 1 ? Length : along;
     }
+
+    /// <summary>
+    /// Whether both are straight roads that leave different nodes the same way: where their strips share
+    /// vertices they are one carriageway.
+    /// </summary>
+    public bool RunsBeside(BranchAxis other) =>
+        Node != other.Node
+        && IsStraight
+        && other.IsStraight
+        && (((Int128)((long)Heading.X - Node.X) * ((long)other.Heading.X - other.Node.X))
+            + ((Int128)((long)Heading.Z - Node.Z) * ((long)other.Heading.Z - other.Node.Z))) > 0;
 
     /// <summary>The distance in whole millimetres, rounded down.</summary>
     public static long LengthBetween(Mm2 from, Mm2 to) =>
