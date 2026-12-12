@@ -1,11 +1,11 @@
 # Historia 003: La red como estado
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/caminos-003-la-red
+> **Rama**: sesion/r75-caminos
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
 
@@ -53,7 +53,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadNetworkTests"` con solo las firmas:
+```
+System.NotImplementedException : The method or operation is not implemented.
+Con error! - Con error: 62, Superado: 0, Omitido: 0, Total: 62 - TheGrass.Simulation.Tests.dll
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
