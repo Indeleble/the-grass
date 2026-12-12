@@ -75,13 +75,15 @@ internal sealed class WaterTestValley : IDisposable
             .Select(cell => new Elevation((int)Math.Round(bedMetres(cell.X, cell.Z) * 10_000)))
             .ToArray();
 
-    public void Run(int steps)
+    public void Run(int steps) => Run(steps, _ => new WaterStepInput());
+
+    public void Run(int steps, Func<long, WaterStepInput> inputOfStep)
     {
         for (var i = 0; i < steps; i++)
         {
             var substeps = WaterSubstepPlanner.Plan(_summary, Parameters);
             _step++;
-            _solver.BeginStep(_step, new WaterStepInput(), substeps);
+            _solver.BeginStep(_step, inputOfStep(_step), substeps);
             _solver.Advance(substeps);
             _summary = _solver.WaitSummary(_step);
         }

@@ -1,13 +1,13 @@
 # Historia 014: Lluvia de la tormenta
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-014-lluvia-de-la-tormenta
+> **Rama**: sesion/r73-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -48,7 +48,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~StormRainTests|FullyQualifiedName~InputsOfLaterStories"` → 12 fallan, 1 pasa (13):
+- `StormRainTests` (CA-46, CA-06a, CA-07b, región): `System.NotImplementedException` en `StormRain.At`.
+- `Rain_OnADryMap_WetsEveryCell`, `RainOfAStep_IsNotServedToAWithdrawalOfThatStep`: `NotSupportedException : The twin does not take rain yet.`
+- `NegativeRain_IsRejected`: `Assert.Throws() Failure: No exception was thrown`.
+- Pasa `InputsOfLaterStories_AreNotSilentlyIgnored` (ahora con la región 1): hoy el gemelo rechaza cualquier lluvia.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
