@@ -2,7 +2,7 @@
 titulo: Manifiesto de control
 sistema: transversal
 estado: borrador
-fecha: 2026-12-08
+fecha: 2026-12-12
 relacionados:
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
   - docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md
@@ -32,6 +32,7 @@ relacionados:
   - docs/40-decisiones/adr-0025-archivos-de-guardado.md
   - docs/40-decisiones/adr-0026-identificadores-en-ingles.md
   - docs/40-decisiones/adr-0027-traduccion.md
+  - docs/40-decisiones/adr-0029-raiz-de-composicion-de-la-partida.md
   - docs/20-arquitectura/vision-general.md
   - docs/20-arquitectura/capas.md
   - docs/20-arquitectura/glosario-de-identificadores.md
@@ -42,8 +43,8 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-08b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
-> **ADRs incluidos (28, todos aprobados):** 0001 a 0028 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
+> **Versión del manifiesto:** 2026-12-12 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **ADRs incluidos (29, todos aprobados):** 0001 a 0029 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
 > **Migración a inglés hecha el 2026-12-06** (`registro-de-contenido` 032 a 037, integradas): el código y los datos de `Content`, el tiempo del mundo, el azar y los tests ya usan los nombres en inglés. Quedan en español **solo** los nombres de lo que aún no tiene código (bucle de avisos, mods, guardado y parámetros de Núcleo): se aplican al implementarlos, con la tabla «Nombres de lo que aún no tiene código» de Globales. Al citar reglas más abajo, un nombre en español entre paréntesis o sin él que figure en esa tabla se lee como su equivalente inglés.
@@ -282,6 +283,14 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Índice espacial por trozo de 16 × 16 con ids ascendentes; búsqueda por anillos con su condición de parada; clave total que acaba en el id y distancias al cuadrado en `long`** — fuente: A-0015
 - **Los índices se refrescan en el punto declarado** (`storage.indexes` y `resources.indexes` para los de otro sistema) **y solo cuando algo cambia; cachés exactas, con invalidación declarada; memoria de trabajo reutilizada (0 asignaciones por paso)** — fuente: A-0015
 - **Reservas en la tabla de su dueño, con hash y guardado y causas de liberación cerradas; las de otro sistema se piden por comando, en orden de prioridad** — fuente: A-0015
+- **Un solo montaje de la partida:** la raíz (`TheGrass.Simulation.Session`, `src/Simulation/Session/`, nombre orientativo `GameSession`) es el único sitio de `src` que construye `CommandTypeRegistry`, `CommandQueue`, `SimulationStep` y `SimulationWorld`; devuelve un mundo vacío y parado en el paso 0, que se llena creando (A-0024) o cargando (A-0012); SimCli, `Game` y los tests de integración la usan, y un test puede sustituir un puerto pero no escribir otro montaje — fuente: A-0029 D1, D2
+- **Orden de montaje fijo:** contenido, azar, comandos, estado (siempre por su envoltorio de guardado), eventos entre sistemas, mods, procesos, publicación, mundo y E/S — fuente: A-0029 D3
+- **Fallar al montar, nombrando la pieza:** comando con manejador sin códec, estado del hash que no se puede guardar, falta de la auditoría de conservación u orden de procesos no válido; el orden resultante se fija en un test de lista dorada sobre la raíz real — fuente: A-0029 D3
+- **Todo lo que corre en un paso es un `IStepProcess` registrado por la raíz;** muertes y nacimientos llegan a todos sus suscriptores en orden ordinal del identificador del sistema suscrito; los sistemas sin código entran con su épica — fuente: A-0029 D4
+- **Una arista hacia un sistema sin código se cubre con un proceso neutro con el identificador real** (`attributes.daily`) — fuente: A-0029 D5
+- **Fase 4: la única vía de los mods es `ModHost` (`mods.host`),** registrado siempre (también con cero mods) e iniciado antes de construir el mundo (al cargar, con el contador de pasos de la cabecera); sus fallos no se descartan nunca: hasta que existan los avisos, a un destino que llega al resultado del paso y al informe de SimCli — fuente: A-0029 D6
+- **Un neutro `Absent…` por puerto sin sistema, junto a la raíz:** dice «no hay nada», no tiene estado ni lee `data/`, y la raíz publica la lista de sistemas ausentes; el paso `fundadores` no se monta hasta que fuentes, agua y movimiento sean reales, y el frío en casa y el declive no se montan hasta que existan sus sistemas — fuente: A-0029 D7
+- **Lo que el hilo principal pide a la simulación entre pasos** (`RequestSave`, `PublishBetweenSteps`, `StandAt`) **va por la operación del ejecutor** (`RunBetweenSteps`, orientativo), que el ejecutor con hilo atiende también en pausa — fuente: A-0029 D9
 
 ### Prohibido
 - **Nunca Godot ni tipos del motor**; la simulación no conoce velocidades, fps ni opciones: el planificador es de `Presentation` — fuente: A-0001, A-0002 D8
@@ -320,6 +329,9 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Nunca `float` ni trascendentes en `Simulation.Geometry` ni en un evaluador; nunca decidir con ángulos o distancias de trascendentes; nunca Bézier ni splines como forma canónica** — fuente: A-0016
 - **Nunca un recorrido completo donde hay índice; nunca elegir por orden de llegada o con tolerancias; nunca copiar en un índice los datos de elegibilidad de otro sistema** — fuente: A-0015
 - **Nunca reservas que caducan; nunca escribir la tabla de reservas de otro ni publicar peticiones en la fase 2; nunca leer la memoria de trabajo de otro paso ni el aforo de una zona a media franja** — fuente: A-0015
+- **Nunca un punto de entrada (`SimCli`, `Game`) que construya colas, registros, pasos o mundos por su cuenta, ni con su propia lista de bindings** — fuente: A-0029 D1
+- **Nunca reglas de juego ni valores de diseño en la raíz; nunca un neutro que invente abundancia o tenga estado; nunca dos vías de mods en la fase 4** (`SubscriberPhase` no se registra y se retira) — fuente: A-0029 D2, D6, D7
+- **Nunca aristas opcionales en `ProcessSchedule`**, porque una referencia inexistente es un error — fuente: A-0029 D5, A-0002 D4
 
 ### Límites de rendimiento
 - **Paso normal sin agua:** p99 ≤ 4 ms (1.000 colonos) — fuente: A-0002 P9
@@ -514,6 +526,8 @@ Terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y f
 - **Un error de forma en un mod marca el mod con error; en el juego base bloquea el arranque**; una traducción que falta nunca es error al arrancar — fuente: A-0027 D9 (N8)
 - **Carpetas de datos nuevas con nombres de A-0026:** `data/<system>/<subsystem>/<subsystem>.jsonc` en kebab-case inglés (`data/game/time/time.jsonc`; hoy `data/partida/tiempo/tiempo.jsonc`); carga y validación en 2 s para el juego base y 500 ms por mod, también con los idiomas (sin medir) — fuente: A-0026 convención 8, A-0027 («Rendimiento»)
 - **Cantidades y fracciones convertidas desde el texto** sin pasar por `double`; si no son múltiplo de la unidad mínima, la carga falla — fuente: A-0004 D4
+- **Una única función carga y valida `data/`** con todos los bindings y validadores del juego base (`BaseGameContent`, orientativo) — fuente: A-0029 D1
+- **Las franjas del día son un archivo de `data/` junto a `time.jsonc`;** la regla «sueño y trabajo del horario por defecto caen en límites de franja» es un validador cruzado del archivo de franjas, que lee el de necesidades y nunca al revés — fuente: A-0029 D8, A-0007
 
 ### Prohibido
 - **Nunca lógica ni expresiones en `data/`; nunca hash sobre el texto de los archivos** — fuente: A-0007
@@ -672,6 +686,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Marcas sin sombreado ni niebla** — fuente: A-0018
 - **Aplica `LightState` tal cual; exposición fija, tono como color de la luz y sombras apagadas sin luz directa** — fuente: A-0019
 - **Las marcas se dibujan después del posproceso, el agua y la lluvia; las críticas en dos pases** (si el mecanismo no vale en Godot 4.7, tonemap lineal) — fuente: A-0019; decisión R7
+- **Llama a la lista del juego base y a la raíz, elige el ejecutor con hilo y no monta nada más de la simulación;** añade solo lo suyo (idioma, `.pck`, vista) — fuente: A-0029 D1
 
 ### Prohibido
 - **Nunca lógica de decisión** (qué hace un gesto, qué valida una vista previa, cuántos destellos hay) — fuente: A-0011
@@ -706,6 +721,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Carga mods por `Content` con carpeta y lista ordenada por parámetro** (con el cargador) e imprime los diagnósticos de tiempo de mods; crea la partida en línea — fuente: A-0021 D2, D4, D8, A-0024 D3
 - **Guarda con `AtomicFileWrite`** (de `Content`) en la ruta que recibe por parámetro; no tiene carpeta por defecto ni barre temporales; hasta que exista, la historia 015 puede escribir directamente y cambia después a `AtomicFileWrite` — fuente: A-0025 D1, D4, «Migración»
 - **Opciones, salida, métricas y registros en inglés británico**, sin traducción; los errores, en inglés — fuente: A-0026 R7, R8
+- **Monta con la lista del juego base y la raíz** (sin lista ni límites de franja propios) y escribe en su cabecera los sistemas ausentes — fuente: A-0029 D1, D7, D8
 
 ### Prohibido
 - **Nunca Godot ni `WaterGpu`** — fuente: `capas.md`
@@ -783,6 +799,7 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 11. [PREGUNTA] **Carpeta de `data/` del catálogo de aspectos** (A-0018 D9) y **`delta_fotograma_max_s` con 30 fps** (A-0019): se preguntan en la primera historia que los toque.
 
 ## Cambios por versión
+- **2026-12-12 (actualización por partes):** entra ADR-0029 (raíz de composición). Reglas nuevas en `Simulation` Base, `Content`, `Game` y SimCli: un solo montaje, comprobaciones al montar, neutros `Absent…`, `ModHost` como única vía de mods, franjas en `data/` y operación entre pasos. No cambian las reglas de los demás ADR (sin cambios desde la versión anterior).
 - **2026-12-08b (actualización por partes; TD-224):** nota del 2026-12-08 de ADR-0003. **Nuevo:** regla de comandos «la secuencia del jugador se asigna al sellar» (tique propio del buzón; guardado de las órdenes en cola). Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-08a (actualización por partes; textos-traducibles 023 y 024):** nota del 2026-12-08 de ADR-0027. **Nuevo:** regla de `Presentation` «un mod nunca impide arrancar al juego base» (inglés de referencia y metadatos de idioma de un mod). Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-07f (corrección de recuento, aprobada por el usuario):** la lista dorada de procesos es de **36**, no de 35 (32 de la tabla «Procesos» de A-0026 más los cuatro del 2026-12-07); la cifra de la entrada 2026-12-07b se lee igual. Notas del 2026-12-07 en ADR-0002, 0014, 0015 y 0026. Ninguna regla cambia.
