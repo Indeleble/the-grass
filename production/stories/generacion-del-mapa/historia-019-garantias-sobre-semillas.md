@@ -67,3 +67,15 @@ No se cierra. Sus criterios no se cumplen:
 - «Pasa en las 100 semillas»: ejecutado el 2026-12-12 (Release, `6371e8c7`, 1 h 4 min) y **fallan los cuatro barridos** `HundredSeeds_MeetTheGuarantees*`. Con datos base: CA-05d en 17 semillas (escarpe blando), CA-05b en `valle-29` y `valle-68`, CA-12c en `valle-13` y CA-12d en `valle-57`. Con pendiente 0,0002, lo mismo. Con 0,005 se suman unas 50 semillas con CA-12d. Con el canal profundo (CA-27), CA-12f en casi todas. CA-05b y CA-05d vienen de historias ya cerradas (bandas, terrazas y ruido); CA-12c y CA-12d bloquean la 015.
 Las otras cuatro baterías de 100 semillas (drenaje, afloramientos, orillas, hash) pasan.
 Siguiente paso: decisión del usuario sobre CA-27 y `/dev-story` para estas violaciones.
+
+## Barrido tras las historias 023 a 025 (2026-12-12)
+Release, `4ff66676`, 30,6 min, los siete `HundredSeeds_*` salvo el del canal profundo (CA-27). Pasan drenaje, afloramientos y hash. Fallan cuatro:
+
+| Barrido | CA-05d | Otros |
+|---|---|---|
+| Datos base | 9: `valle-25`, `26`, `43`, `45`, `49`, `54`, `58`, `80`, `93` | CA-12d `valle-94`; CA-04c `valle-58` |
+| Pendiente 0,0002 | 12: las 9 y `valle-15`, `27`, `30` | los mismos |
+| Pendiente 0,005 | 11: las 9 y `valle-17`, `99` | los mismos |
+| Orillas | — | `valle-94` |
+
+Después del barrido se corrigió el CA-04c de `valle-58` (test propio y batería normal; el barrido no se ha repetido). El arreglo solo cambia la forma de celdas llanas, no alturas. Ya cumplen CA-12c, CA-05b y CA-12d en las semillas del diagnóstico (`valle-13`, `29`, `57`, `68`, y las de pendiente 0,005). Sigue sin cumplirse la historia: CA-05d (024), CA-12d en `valle-94` (023) y CA-27 (026).

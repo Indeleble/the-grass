@@ -76,6 +76,7 @@ internal static partial class ValleyGuarantees
             Middle = new MapPoint(size / 2.0, size / 2.0);
             Axis = new ValleyProjection(valley.Skeleton.Axis.Line).Over(Middle, size);
             Corrected = [.. valley.Relief.Corrections.Select(row => row.Cell)];
+            Banks = new BankProbe(valley.Relief.Forms, valley.Relief.Heights, valley.Relief.SideCells);
         }
 
         public ValleyContent Valley { get; }
@@ -98,11 +99,9 @@ internal static partial class ValleyGuarantees
 
         public MapPoint CentreOf(int cell) => new(((cell % Side) + 0.5) * CellM, ((cell / Side) + 0.5) * CellM);
 
-        public int? CellAt(MapPoint at)
-        {
-            var (column, row) = ((int)Math.Floor(at.X / CellM), (int)Math.Floor(at.Z / CellM));
-            return column < 0 || row < 0 || column >= Side || row >= Side ? null : (row * Side) + column;
-        }
+        public BankProbe Banks { get; }
+
+        public int? CellAt(MapPoint at) => Banks.CellAt(at);
 
         public IEnumerable<int> Cells(params ValleyForm[] forms) =>
             Enumerable.Range(0, Forms.Length).Where(cell => forms.Contains(Forms[cell]));

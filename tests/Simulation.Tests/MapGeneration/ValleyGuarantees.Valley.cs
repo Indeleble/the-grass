@@ -28,6 +28,49 @@ internal static partial class ValleyGuarantees
                 var full = side != outerSide
                     || Math.Abs(abscissa - apex) > map.Data.TechnicalShape.FloodplainTransitionM + 5;
                 CheckSection(map, cells, cut, full, $"t={abscissa:F0} side={side}", report);
+                CheckTerraceLevels(map, ClearOfWadis(map, abscissa, side), side, report);
+            }
+        }
+
+        var start = map.Axis.Of(map.Skeleton.Start.Centre);
+        CheckTerraceLevels(map, start.Abscissa, start.Positive ? 1 : -1, report);
+    }
+
+    // CA-05b: every terrace level on a perpendicular that reaches its end inside the map.
+    private static void CheckTerraceLevels(Checked map, double abscissa, int side, Report report)
+    {
+        var (cells, cut) = Cut(map, abscissa, side);
+        if (cut)
+        {
+            return;
+        }
+
+        var levels = map.Valley.Relief.Levels;
+        var found = cells.Where(cell => map.Forms[cell] == ValleyForm.Terrace).Select(cell => (int)levels[cell]).Distinct();
+        report.Require(
+            found.SequenceEqual(Enumerable.Range(1, map.Data.Valley.TerraceLevels)),
+            "CA-05b",
+            () => $"t={abscissa:F0} side={side}");
+    }
+
+    // A wadi runs square to the valley, as the perpendiculars do: one inside it sees the wadi and not the terraces.
+    // The criterion speaks of the perpendicular of the start, which keeps away from them; the others step aside.
+    private static double ClearOfWadis(Checked map, double abscissa, int side)
+    {
+        var reach = (map.Data.Landforms.MaxWadiWidthM / 2) + CellM;
+        var wadis = map.Skeleton.Wadis.Streams
+            .Select(wadi => map.Axis.Of(wadi.Line[0]))
+            .Where(head => (head.Positive ? 1 : -1) == side)
+            .Select(head => head.Abscissa)
+            .ToList();
+        for (var aside = 0.0; ; aside += CellM)
+        {
+            foreach (var candidate in new[] { abscissa + aside, abscissa - aside })
+            {
+                if (!wadis.Exists(wadi => Math.Abs(candidate - wadi) <= reach))
+                {
+                    return candidate;
+                }
             }
         }
     }
@@ -61,14 +104,6 @@ internal static partial class ValleyGuarantees
 
         var terraces = cells.Where(cell => map.Forms[cell] == ValleyForm.Terrace)
             .GroupBy(cell => (int)levels[cell]).ToList();
-        if (!cut)
-        {
-            report.Require(
-                terraces.Select(t => t.Key).SequenceEqual(Enumerable.Range(1, map.Data.Valley.TerraceLevels)),
-                "CA-05b",
-                () => name);
-        }
-
         if (!full)
         {
             return;

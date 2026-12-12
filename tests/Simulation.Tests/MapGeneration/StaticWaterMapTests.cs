@@ -11,8 +11,6 @@ namespace TheGrass.Simulation.Tests.MapGeneration;
 public sealed class StaticWaterMapTests(ITestOutputHelper output)
 {
     private const double CellM = 2;
-    private const double UnitsPerMetre = 10_000;
-    private const double WalkM = 0.5;
 
     private static readonly string[] Seeds = ["valle-1", "valle-2", "valle-3"];
 
@@ -90,8 +88,8 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
             Assert.All(map.Skeleton.Wadis.Streams, stream => Assert.All(
                 Sections(stream.Line, 10),
                 section => Assert.True(
-                    map.Run(section.At, section.Normal, ValleyForm.Wadi, most)
-                    + map.Run(section.At, section.Normal.Reverse(), ValleyForm.Wadi, most) <= most)));
+                    map.Banks.SteppedRun(section.At, section.Normal, ValleyForm.Wadi)
+                    + map.Banks.SteppedRun(section.At, section.Normal.Reverse(), ValleyForm.Wadi) <= most)));
         }
     }
 
@@ -150,13 +148,6 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
         }
     }
 
-    private readonly record struct Direction(double X, double Z)
-    {
-        public Direction Reverse() => new(-X, -Z);
-
-        public MapPoint From(MapPoint at, double distance) => new(at.X + (X * distance), at.Z + (Z * distance));
-    }
-
     private sealed class Valley(FinishedMap map)
     {
         private static readonly Dictionary<string, Valley> Kept = [];
@@ -176,55 +167,31 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
         public MapPoint CentreOf(int cell) =>
             new(((cell % Relief.SideCells) + 0.5) * CellM, ((cell / Relief.SideCells) + 0.5) * CellM);
 
-        private int? CellAt(MapPoint at)
-        {
-            var (column, row) = ((int)Math.Floor(at.X / CellM), (int)Math.Floor(at.Z / CellM));
-            var side = Relief.SideCells;
-            return column < 0 || row < 0 || column >= side || row >= side ? null : (row * side) + column;
-        }
-
-        // How far from a point the cells of a form go on in a direction.
-        public double Run(MapPoint at, Direction direction, ValleyForm form, double most)
-        {
-            var run = 0.0;
-            while (run <= most && CellAt(direction.From(at, run + (WalkM / 2))) is { } cell && Relief.Forms[cell] == form)
-            {
-                run += WalkM;
-            }
-
-            return run;
-        }
+        public BankProbe Banks { get; } = new(map.After.Forms, map.After.Heights, map.After.SideCells);
 
         public IEnumerable<(double Left, double Right)> ChannelSections()
         {
             foreach (var (at, normal) in Sections(Skeleton.Channel.Line, 20))
             {
-                var left = Run(at, normal, ValleyForm.Channel, 10);
-                var right = Run(at, normal.Reverse(), ValleyForm.Channel, 10);
+                var left = Banks.Run(at, normal, ValleyForm.Channel);
+                var right = Banks.Run(at, normal.Reverse(), ValleyForm.Channel);
 
                 // Where the connection of the pond leaves the channel, that side is the connection.
-                if (!Touches(at, normal, left, ValleyForm.PondConnection)
-                    && !Touches(at, normal.Reverse(), right, ValleyForm.PondConnection))
+                if (!Banks.TouchesPond(at, normal, left) && !Banks.TouchesPond(at, normal.Reverse(), right))
                 {
                     yield return (left, right);
                 }
             }
         }
 
-        private bool Touches(MapPoint at, Direction direction, double run, ValleyForm form) =>
-            CellAt(direction.From(at, run + (WalkM / 2))) is { } cell && Relief.Forms[cell] == form;
-
         public IEnumerable<string> SteepChannelBanks()
         {
+            var slope = MapTestData.Base.River.MaxCrossingBankSlopeDeg;
             foreach (var (at, normal) in Sections(Skeleton.Channel.Line, CellM))
             {
                 foreach (var direction in new[] { normal, normal.Reverse() })
                 {
-                    var edge = Run(at, direction, ValleyForm.Channel, 10);
-                    // At the mouth of the connection of the pond the bank is the wall of the connection (rule 2).
-                    if (!Touches(at, direction, edge, ValleyForm.PondConnection)
-                        && !Touches(at, direction, edge + MapTestData.BankFlatWidthM - (WalkM / 2), ValleyForm.PondConnection)
-                        && !IsFlatBank(at, direction, edge))
+                    if (Banks.IsSteepBank(at, direction, Banks.Run(at, direction, ValleyForm.Channel), slope))
                     {
                         yield return $"({at.X:F0}, {at.Z:F0})";
                     }
@@ -235,30 +202,18 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
         /// <summary>The longest stretch of a wadi whose two banks are flat enough, in metres.</summary>
         public double LongestFlatReach(Polyline line)
         {
+            var slope = MapTestData.Base.River.MaxCrossingBankSlopeDeg;
             var (longest, current) = (0.0, 0.0);
             foreach (var (at, normal) in Sections(line, CellM))
             {
                 var flat = new[] { normal, normal.Reverse() }.All(direction =>
-                    IsFlatBank(at, direction, Run(at, direction, ValleyForm.Wadi, 10)));
-                current = flat && CellAt(at) is { } cell && Relief.Forms[cell] == ValleyForm.Wadi ? current + CellM : 0;
+                    Banks.IsFlatBank(at, direction, Banks.Run(at, direction, ValleyForm.Wadi), slope));
+                var onWadi = Banks.CellAt(at) is { } cell && Relief.Forms[cell] == ValleyForm.Wadi;
+                current = flat && onWadi ? current + CellM : 0;
                 longest = Math.Max(longest, current);
             }
 
             return longest;
-        }
-
-        // From the first cell beyond an edge to the one a node spacing further on.
-        private bool IsFlatBank(MapPoint at, Direction direction, double edge)
-        {
-            if (CellAt(direction.From(at, edge + (WalkM / 2))) is not { } near
-                || CellAt(direction.From(at, edge + MapTestData.BankFlatWidthM)) is not { } far || near == far)
-            {
-                return true;
-            }
-
-            var radians = MapTestData.Base.River.MaxCrossingBankSlopeDeg * Math.PI / 180;
-            var rise = Math.Abs(Relief.Heights[far] - Relief.Heights[near]) / UnitsPerMetre;
-            return rise <= CentreOf(near).DistanceTo(CentreOf(far)) * Math.Tan(radians);
         }
     }
 }

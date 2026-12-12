@@ -76,6 +76,18 @@ public sealed class LandformTests
         }));
     }
 
+    // CA-04c: no hole along the axis where the wadi crosses flats. In valle-58 the axis passes 1.26 m from the
+    // centre of a cell of the floodplain, farther than the flat floor reaches.
+    [Fact]
+    public void WadiAxis_OverTheFlats_HasNoHole()
+    {
+        var valley = new Valley("valle-58", Data);
+
+        Assert.All(valley.Skeleton.Wadis.Streams, wadi => Assert.All(
+            Vertices(wadi.Line), at => Assert.True(
+                valley.At(at).Form is ValleyForm.Wadi or ValleyForm.Channel, $"{valley.At(at).Form} at {at}")));
+    }
+
     // CA-04c: the terrain follows the bed of the axis.
     [Fact]
     public void WadiCells_OnTheAxis_AreAtItsBed()
@@ -85,7 +97,8 @@ public sealed class LandformTests
 
         Assert.All(Valleys.Value, valley => Assert.All(valley.Skeleton.Wadis.Streams, wadi => Assert.All(
             Enumerable.Range(0, wadi.Line.Count - 1).Where(i => valley.At(wadi.Line[i]).Form == ValleyForm.Wadi),
-            i => Assert.InRange(valley.At(wadi.Line[i]).Height - valley.Bed(wadi, i), -tolerance, tolerance))));
+            i => Assert.InRange(
+                valley.At(wadi.Line[i]).Height - valley.BedBeside(wadi, wadi.Line[i]), -tolerance, tolerance))));
     }
 
     // CA-07e: where the ground falls faster than the wadi must, the bed lies the depth under its sides.
@@ -175,6 +188,66 @@ public sealed class LandformTests
         }));
     }
 
+    // CA-05d and CA-12f: down a scarp the bed of a wadi falls as the scarp does, and the wall climbs square to that
+    // fall, so both slopes add up to no more than the ground may have, on every stretch (historia 024).
+    [Fact]
+    public void WadiWalls_OverAScarp_AreNoSteeperThanTheGroundMayBe()
+    {
+        var skeleton = MapTestData.Draft(MapTestData.Seeds[0]).Skeleton!;
+        var most = Math.Tan(Data.Valley.MaxNaturalSlopeDeg * Math.PI / 180);
+        var (steepest, worst) = (0.0, 0.0);
+
+        foreach (var wadi in skeleton.Wadis.Streams)
+        {
+            var (head, mouth) = (wadi.Line[0], wadi.Line[wadi.Line.Count - 1]);
+            var length = head.DistanceTo(mouth);
+            var (x, z) = ((mouth.X - head.X) / length, (mouth.Z - head.Z) / length);
+            var step = length / (wadi.Line.Count - 1);
+            for (var i = 0; i + 1 < wadi.Line.Count; i++)
+            {
+                // Two points of the wall, at 2 and 3.5 m square to the middle of the stretch, under high ground.
+                var along = (i + 0.5) * step;
+                double Height(double aside) => skeleton.Wadis.Carve(
+                    new ProfileSample(1_000, ValleyForm.Terrace, 1),
+                    new MapPoint(head.X + (x * along) - (z * aside), head.Z + (z * along) + (x * aside)),
+                    0).Height;
+
+                var fall = (wadi.Beds[i] - wadi.Beds[i + 1]) / step;
+                var wall = (Height(3.5) - Height(2)) / 1.5;
+                steepest = Math.Max(steepest, fall);
+
+                Assert.True(wall > 0, $"no wall: {wall}");
+                worst = Math.Max(worst, Math.Sqrt((wall * wall) + (fall * fall)));
+            }
+        }
+
+        Assert.InRange(worst, 0, most + 1e-9);
+
+        // The case is there: somewhere a wadi goes down a scarp.
+        var scarp = Math.Tan(Data.TechnicalShape.TargetScarpSlopeDeg * Math.PI / 180);
+        Assert.True(steepest >= 0.9 * scarp, $"steepest bed {steepest}");
+    }
+
+    // CA-12d and CA-04b: at a mouth, a cell of dry bed and its neighbour in the wadi differ by what the wadi is
+    // under the dry bed and by what the valley falls between them, and the two together are a bank (historia 025).
+    [Theory]
+    [InlineData(0.0005)]
+    [InlineData(0.005)]
+    public void WadiMouth_LeavesRoomForTheFallOfTheValley(double gradient)
+    {
+        var data = Data with { River = Data.River with { MinChannelGradient = gradient } };
+        var bank = CellM * Math.Tan(data.River.MaxCrossingBankSlopeDeg * Math.PI / 180);
+
+        Assert.All(MapTestData.Seeds.Take(WalkedSeeds), seed =>
+        {
+            var skeleton = MapTestData.Draft(seed, data).Skeleton!;
+            var fall = CellM * (skeleton.ElevationAt(0) - skeleton.ElevationAt(1));
+
+            Assert.All(skeleton.Wadis.Streams, wadi => Assert.InRange(
+                data.River.ChannelDepthM - wadi.Beds[^1] + fall, 0, bank));
+        });
+    }
+
     // The two cells at the surface, square to the wadi at a vertex.
     private static IEnumerable<Cell> Sides(Valley valley, Polyline line, int vertex)
     {
@@ -221,6 +294,17 @@ public sealed class LandformTests
 
         public int Bed(DryStream wadi, int vertex) =>
             Units(Skeleton.ElevationAt(_axis.Of(wadi.Line[vertex]).Abscissa) + wadi.Beds[vertex]);
+
+        // The bed where the centre of the cell of a point falls on the axis of the wadi: down a scarp the bed falls
+        // a third of a metre between a point and the centre of its cell.
+        public int BedBeside(DryStream wadi, MapPoint point)
+        {
+            var centre = Centre(point);
+            var (_, fraction) = Polyline.ToSegment(centre, wadi.Line[0], wadi.Line[wadi.Line.Count - 1]);
+            var (segment, between) = wadi.Line.Locate(fraction * wadi.Line.Length);
+            var bed = wadi.Beds[segment] + ((wadi.Beds[segment + 1] - wadi.Beds[segment]) * between);
+            return Units(Skeleton.ElevationAt(_axis.Of(centre).Abscissa) + bed);
+        }
 
         public Cell At(MapPoint point)
         {
