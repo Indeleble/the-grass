@@ -27,18 +27,31 @@ public readonly record struct ConservationViolation(
 public readonly record struct RecordedViolation(long Step, ConservationViolation Violation);
 
 /// <summary>
-/// Checks the sites after the commands of each step have applied and keeps what does not hold, for the host to read.
+/// Checks the sites after the commands of each step have applied, which is when amounts change, and keeps what does
+/// not hold, for the host to read. It is not state: nothing of it is hashed or saved.
 /// </summary>
 public sealed class ConservationCheck(ResourceSites sites) : IStepProcess
 {
     private readonly List<RecordedViolation> _violations = [];
+
+    // A broken account stays broken: recording it every step would grow without end.
+    private readonly HashSet<ConservationViolation> _seen = [];
 
     public ProcessDescriptor Descriptor { get; } =
         new("resources.audit", StepPhase.Commands, Cadence.EveryStep, [], []);
 
     public IReadOnlyList<RecordedViolation> Violations => _violations;
 
-    public void Run(in StepContext context) => throw new NotImplementedException(sites.ToString());
+    public void Run(in StepContext context)
+    {
+        foreach (var violation in sites.Audit.Check(sites))
+        {
+            if (_seen.Add(violation))
+            {
+                _violations.Add(new RecordedViolation(context.Step, violation));
+            }
+        }
+    }
 }
 
 /// <summary>
@@ -54,7 +67,15 @@ public sealed class ConservationAudit(IContentTable<ResourceDefinition> resource
 
     public void Left(LotVariant variant, long quantity) => Add(_net, variant, -(Int128)quantity);
 
-    public void Restart(IEnumerable<Lot> held) => throw new NotImplementedException();
+    public void Restart(IEnumerable<Lot> held)
+    {
+        ArgumentNullException.ThrowIfNull(held);
+        _net.Clear();
+        foreach (var lot in held)
+        {
+            Add(_net, lot.Variant, lot.Quantity);
+        }
+    }
 
     public IReadOnlyList<ConservationViolation> Check(ResourceSites sites)
     {

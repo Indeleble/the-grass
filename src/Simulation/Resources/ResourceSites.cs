@@ -48,6 +48,7 @@ public sealed class ResourceSites
 
     public ResourceSites(IResourceAudit audit)
     {
+        ArgumentNullException.ThrowIfNull(audit);
         Audit = audit;
     }
 
@@ -317,6 +318,9 @@ public sealed class ResourceSites
         {
             _piles.Add(site.Cell, site.Id);
         }
+
+        // The account is not saved: at the boundary of a step it equals what the sites hold (F4).
+        Audit.Restart(_sites.SelectMany(site => site.Lots));
     }
 
     internal void RebuildStock()
