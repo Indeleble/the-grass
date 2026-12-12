@@ -26,3 +26,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D11 | Guardado pedido mientras se calcula un paso: **espera al fin del paso** y guarda entonces | Montaje 005: `AtBoundary` solo para el hilo de la simulación y los demás entran por `RunBetweenSteps` (ADR-0029 D9); cambia el texto de CA-MON005-5 |
 | D12 | Inestabilidad del agua en llano: opción B, `factor_cfl_2d` 0,8 → 0,7 | Historia hidrología 031; nota en ADR-0001, `agua-nucleo` §4, manifiesto, `data/water/core/core.jsonc` |
 | D13 | Ramblas de 10,12 m: **estrecharlas** en el generador; la tolerancia no cambia | Historia de generación |
+| D14 | Agua quieta (CA-01b): la tolerancia **±3 mm** queda aceptada | Quitar el `[PREGUNTA]` de CA-01b en `pruebas.md` de hidrología (próxima sesión admin) |
