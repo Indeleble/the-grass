@@ -1,0 +1,111 @@
+using System;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Geometry;
+
+namespace TheGrass.Simulation.Water;
+
+/// <summary>
+/// One side of a face. The surface and the bed are in water units of depth over the datum, so that they are
+/// whole numbers and still water has exactly no slope.
+/// </summary>
+internal readonly record struct FaceSide(long Surface, long Bed, int Water);
+
+/// <summary>What a face carries from one substep to the next, and the mean old flow of its two neighbours.</summary>
+internal readonly record struct FaceMemory(double Flow, double NeighbourFlow, int Remainder);
+
+/// <summary>The new flow of a face (m²/s), the whole units it moves and what is left for the next substep.</summary>
+internal readonly record struct FaceMove(double Flow, int Units, int Remainder);
+
+/// <summary>
+/// The local-inertial face of de Almeida and Bates with integer transport (agua-nucleo §3), with the θ diffusion
+/// of the note of 2026-12-04 in ADR-0001. A positive flow goes from the first side to the second.
+/// </summary>
+internal sealed class SurfaceFlux
+{
+    // Each of the four faces of a cell may take at most a quarter of its water, so no cell goes below zero.
+    private const int DonorShare = 4;
+
+    // The fraction of a unit that a face has not moved yet, in fixed point: an internal technical scale.
+    private const double RemainderScale = 1 << 30;
+
+    // Acceleration of gravity, m/s²: a physical constant, not a design value.
+    private const double Gravity = 9.81;
+
+    private const double CellSideMetres = GridResolve.CellSizeMm / 1000.0;
+
+    // 0.1 L in m³.
+    private const double UnitsPerCubicMetre = 10_000;
+
+    private const double UnitDepthMetres = 1 / (CellSideMetres * CellSideMetres * UnitsPerCubicMetre);
+
+    // Above this, the cube root is taken of an eighth, which keeps it inside the domain of DetMath.Log.
+    private const double CubeRootLimit = 8;
+
+    private readonly double _substepSeconds;
+    private readonly double _theta;
+    private readonly double _frictionFactor;
+    private readonly double _minFlowDepth;
+
+    public SurfaceFlux(WaterSolverParameters parameters, int substeps)
+    {
+        _substepSeconds = (double)parameters.StepSeconds / substeps;
+        _theta = ToDouble(parameters.DiffusionTheta);
+        _minFlowDepth = ToDouble(parameters.MinFlowDepthMetres);
+
+        var roughness = ToDouble(parameters.ManningRoughness);
+        _frictionFactor = Gravity * _substepSeconds * roughness * roughness;
+    }
+
+    public FaceMove Move(in FaceSide from, in FaceSide to, in FaceMemory memory)
+    {
+        var depth = (Math.Max(from.Surface, to.Surface) - Math.Max(from.Bed, to.Bed)) * UnitDepthMetres;
+        if (depth <= _minFlowDepth)
+        {
+            return default;
+        }
+
+        var flow = Flow(depth, (to.Surface - from.Surface) * UnitDepthMetres / CellSideMetres, memory);
+        var donor = flow > 0 ? from.Water : to.Water;
+
+        var cap = donor * UnitDepthMetres * CellSideMetres / (DonorShare * _substepSeconds);
+        flow = Math.Clamp(flow, -cap, cap);
+
+        return Transport(flow, donor / DonorShare, memory.Remainder);
+    }
+
+    private double Flow(double depth, double slope, in FaceMemory memory)
+    {
+        var carried = (_theta * memory.Flow) + ((1 - _theta) * memory.NeighbourFlow);
+        var driven = carried - (Gravity * depth * _substepSeconds * slope);
+        var friction = _frictionFactor * Math.Abs(memory.Flow) / (depth * depth * CubeRoot(depth));
+
+        return driven / (1 + friction);
+    }
+
+    // Water moves in whole units, rounded towards zero; the rest waits in the face.
+    private FaceMove Transport(double flow, int cap, int remainder)
+    {
+        var due = (remainder / RemainderScale) + (flow * CellSideMetres * _substepSeconds * UnitsPerCubicMetre);
+        var units = (int)Math.Truncate(due);
+        if (Math.Abs(units) > cap)
+        {
+            return new FaceMove(flow, Math.Sign(units) * cap, 0);
+        }
+
+        return new FaceMove(flow, units, (int)((due - units) * RemainderScale));
+    }
+
+    private static double CubeRoot(double value)
+    {
+        var scale = 1.0;
+        while (value > CubeRootLimit)
+        {
+            value /= CubeRootLimit;
+            scale *= 2;
+        }
+
+        return scale * DetMath.Pow(value, 1.0 / 3.0);
+    }
+
+    private static double ToDouble(Ratio value) => (double)value.Numerator / value.Denominator;
+}

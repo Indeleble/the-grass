@@ -17,6 +17,10 @@ public sealed class WaterState
     // 2026-12-02). This type is listed by name in the architecture test.
     private readonly float[] _flows;
 
+    // What each face still owes in fractions of a unit (see SurfaceFlux). A load that dropped it would not
+    // continue as the game it saved (ADR-0001 D16).
+    private readonly int[] _remainders;
+
     public WaterState(GridShape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
@@ -24,6 +28,18 @@ public sealed class WaterState
         Shape = shape;
         _water = new int[shape.CellCount];
         _flows = new float[shape.FaceCount];
+        _remainders = new int[shape.FaceCount];
+    }
+
+    internal int RemainderAt(FaceIndex face) => _remainders[face.Value];
+
+    internal void SetRemainder(FaceIndex face, int remainder) => _remainders[face.Value] = remainder;
+
+    internal void CopyFrom(WaterState source)
+    {
+        Array.Copy(source._water, _water, _water.Length);
+        Array.Copy(source._flows, _flows, _flows.Length);
+        Array.Copy(source._remainders, _remainders, _remainders.Length);
     }
 
     public GridShape Shape { get; }
