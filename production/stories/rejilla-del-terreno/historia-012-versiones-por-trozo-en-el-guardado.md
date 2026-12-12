@@ -1,11 +1,11 @@
 # Historia 012: Las versiones por trozo se guardan
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: la que asigne la principal
+> **Rama**: main (sesión admin sin ventana)
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerrainSavingTests|FullyQualifiedName~SessionContinuityTests"`): `Con error: 9, Superado: 36`. La rejilla rechaza la versión de estado 2, `Versions_AreSavedButDoNotEnterTheHash` ve el mismo export con y sin versiones y `Load_KeepsTheChunkVersionsOfAChangeOfTheTerrain` (ya sin `Skip`) obtiene 0.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

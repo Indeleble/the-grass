@@ -91,7 +91,7 @@ public sealed class SessionContinuityTests
     }
 
     // CA-MON011-6 (A3): the chunks changed before the save are still the changed ones after the load.
-    [Fact(Skip = "CA-MON011-6 fails: the chunk versions of TerrainChangeRecorder are not saved. For the terrain epic.")]
+    [Fact]
     public void Load_KeepsTheChunkVersionsOfAChangeOfTheTerrain()
     {
         var saved = PlayedHalfway();

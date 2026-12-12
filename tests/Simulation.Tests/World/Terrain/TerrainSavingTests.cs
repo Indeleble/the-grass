@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -91,7 +92,7 @@ public class TerrainSavingTests
 
     private static byte[] ExportOf(TerrainGrid grid) => Written(grid.ExportState);
 
-    private static void Import(TerrainGrid grid, byte[] saved, int version = 1)
+    private static void Import(TerrainGrid grid, byte[] saved, int version = 2)
     {
         var context = new SaveContext(grid.SubstrateIds);
         grid.ImportState(new CanonicalReader(saved), version, context);
@@ -109,14 +110,49 @@ public class TerrainSavingTests
     // The saved form by hand: chunks, substrate list, fills, rises and channels.
     private static byte[] Saved(
         int[]? chunks = null, string[]? substrates = null, (int Cell, byte Substrate, int Thickness)[]? fills = null,
-        (int Cell, int Rise)[]? rises = null, int[]? faces = null) => Written(writer =>
+        (int Cell, int Rise)[]? rises = null, int[]? faces = null,
+        (byte Group, int Chunk, long Version)[]? versions = null) => Written(writer =>
         {
             SavedChunks(writer, chunks ?? []);
             ContentIdList.Write(writer, substrates ?? ["substrate.earth", "substrate.rock"]);
             SavedFills(writer, fills ?? []);
             SavedRises(writer, rises ?? []);
             SavedChannels(writer, faces ?? []);
+            SavedVersions(writer, versions ?? []);
         });
+
+    private static void SavedVersions(ICanonicalWriter writer, (byte Group, int Chunk, long Version)[] versions)
+    {
+        writer.WriteCount(versions.Length);
+        foreach (var (group, chunk, version) in versions)
+        {
+            writer.Write(group);
+            writer.Write(chunk);
+            writer.Write(version);
+        }
+    }
+
+    // Closes phase 1 of a step, which is what gives the touched chunks their version.
+    private static void Close(TerrainGrid grid, long step) =>
+        grid.ChangeRecorder.Run(default(StepContext) with { Step = step });
+
+    private static long[] VersionsOf(TerrainGrid grid) =>
+        [.. Enum.GetValues<TerrainLayerGroup>().SelectMany(group => Enumerable.Range(0, Shape.ChunkCount)
+            .Select(chunk => grid.ChunkVersion(new TerrainChunk(chunk), group)))];
+
+    // Relief, column, faces and occupancy, in different steps and chunks; the channel digs and fills nothing.
+    private static TerrainGrid WorkedOverSteps()
+    {
+        var grid = new TerrainGrid(Valley());
+        Apply(grid, TerrainEdit.Excavation(On(700, new CellIndex(3))));
+        Close(grid, 3);
+        Apply(grid, TerrainEdit.ObstacleRise(On(900, Cell(40, 2))));
+        Close(grid, 7);
+        Apply(grid, TerrainEdit.ChannelPlacement(new[] { Channel(Cell(15, 40)) }));
+        Close(grid, 11);
+
+        return grid;
+    }
 
     private static void SavedChunks(ICanonicalWriter writer, int[] chunks)
     {
@@ -281,12 +317,13 @@ public class TerrainSavingTests
         Assert.Throws<InvalidDataException>(() => Loaded(saved));
     }
 
-    // The row of the only channel ends the section: face, width, bed, length, opening and the conduit flag.
+    // The row of the only channel is last but for the count of the versions: face, width, bed, length, opening and
+    // the conduit flag.
     [Theory]
-    [InlineData(17, 0)]
-    [InlineData(17, 70_000)]
-    [InlineData(9, 0)]
-    [InlineData(5, 1_001)]
+    [InlineData(21, 0)]
+    [InlineData(21, 70_000)]
+    [InlineData(13, 0)]
+    [InlineData(9, 1_001)]
     public void Import_AMalformedChannel_IsRejected(int fromTheEnd, int value)
     {
         var saved = Saved(faces: [10]);
@@ -300,7 +337,7 @@ public class TerrainSavingTests
     {
         var saved = ExportOf(Worked());
 
-        Assert.Throws<InvalidDataException>(() => Import(new TerrainGrid(Valley()), saved, version: 2));
+        Assert.Throws<InvalidDataException>(() => Import(new TerrainGrid(Valley()), saved, version: 3));
     }
 
     [Fact]
@@ -325,6 +362,71 @@ public class TerrainSavingTests
 
         Assert.Equal(state, Written(copy.WriteState));
         Assert.Equal(export, Written(copy.ExportState));
+    }
+
+    // CA-REJ012-2.
+    [Fact]
+    public void ExportThenImport_GivesTheSameVersionOfEveryChunkAndGroup()
+    {
+        var grid = WorkedOverSteps();
+
+        var loaded = Loaded(ExportOf(grid));
+        Close(loaded, 12);
+
+        Assert.Equal([0L, 3, 7, 11], VersionsOf(loaded).Distinct().Order());
+        Assert.Equal(VersionsOf(grid), VersionsOf(loaded));
+        Assert.Empty(loaded.ChangeRecorder.Changes.TouchedChunks.ToArray());
+    }
+
+    // CA-REJ012-3.
+    [Fact]
+    public void Versions_AreSavedButDoNotEnterTheHash()
+    {
+        var grid = Worked();
+        var (state, export) = (StateOf(grid), ExportOf(grid));
+
+        Close(grid, 5);
+
+        Assert.NotEqual(export, ExportOf(grid));
+        Assert.Equal(state, StateOf(grid));
+    }
+
+    // CA-REJ012-4.
+    [Fact]
+    public void CaptureForSave_ThenAChangeOfVersions_WritesThoseOfBefore()
+    {
+        var grid = WorkedOverSteps();
+        var before = VersionsOf(grid);
+
+        var copy = grid.CaptureForSave(new Arena());
+        Apply(grid, TerrainEdit.ObstacleRise(On(0, Cell(40, 2))));
+        Close(grid, 20);
+
+        Assert.Equal(before, VersionsOf(Loaded(Written(copy.ExportState))));
+    }
+
+    // CA-REJ012-5.
+    public static TheoryData<int, int, long, int, int, long> MalformedVersions => new()
+    {
+        { 4, 0, 1, 4, 1, 1 },
+        { 0, -1, 1, 0, 1, 1 },
+        { 0, 0, 1, 0, 9, 1 },
+        { 0, 2, 1, 0, 1, 1 },
+        { 1, 0, 1, 0, 1, 1 },
+        { 0, 1, 1, 0, 1, 1 },
+        { 0, 0, 0, 0, 1, 1 },
+        { 0, 0, 1, 0, 1, -1 },
+    };
+
+    [Theory]
+    [MemberData(nameof(MalformedVersions))]
+    public void Import_AMalformedListOfVersions_IsRejected(
+        int firstGroup, int firstChunk, long first, int secondGroup, int secondChunk, long second)
+    {
+        var saved = Saved(
+            versions: [((byte)firstGroup, firstChunk, first), ((byte)secondGroup, secondChunk, second)]);
+
+        Assert.Throws<InvalidDataException>(() => Loaded(saved));
     }
 
     /// <summary>Cost of the copy and of the export with 5 % of the chunks edited at 4 km. It times the machine,
