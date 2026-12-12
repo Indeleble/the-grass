@@ -98,7 +98,7 @@ internal sealed class SurfaceFlux
     // Truncates toward zero; anything that does not fit throws (ADR-0004 D10).
     private static int ToInt32(double value) => checked((int)DetMath.ToInt64Checked(value));
 
-    private static double CubeRoot(double value)
+    internal static double CubeRoot(double value)
     {
         var scale = 1.0;
         while (value > CubeRootLimit)
