@@ -1,0 +1,54 @@
+# Historia 017: Primera línea base del soak
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Lista (crear la línea base pide OK explícito del usuario)
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: sesion/dev-montaje-017
+> **Sesión**: normal (ejecuta SimCli, no lo edita)
+> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Especificación**: transversal; `.claude/rules/tests.md` y `/soak-test`
+**Requisitos**: TR-tiempo-006, TR-guardado-002
+**ADR**: ADR-0029 (aprobado), «Permite: … el primer soak con sistemas reales»; ADR-0002 (aprobado), hash
+**Resumen del ADR**: con la raíz, SimCli ejecuta el mismo mundo que el juego y el soak empieza a significar algo.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: ninguno (datos de referencia y documentación)
+**APIs de Godot**: Ninguna
+**Resuelve**: plan de corrección, fase 3 punto 4; cierra la desviación «soak aplazado» de las historias anteriores
+**Comprobado en el código (2026-12-12)**: no hay línea base; `/soak-test` deja abierta su ubicación (propuesta `tests/Simulation.Tests/soak/linea-base-s<semilla>-d<dias>.json`).
+
+## Criterios de aceptación
+- [ ] CA-MON017-1: `/soak-test --seed 1 --days 30 linea-base` ejecutado dos veces da el mismo hash en cada punto de control (sin ruptura de determinismo).
+- [ ] CA-MON017-2: la línea base guarda semilla, días, hash de `data/`, mods, sistemas ausentes, hash por día, coste por tick y memoria; se crea con OK explícito del usuario.
+- [ ] CA-MON017-3: `/soak-test comparar` justo después da PASS.
+- [ ] CA-MON017-4: el informe en `production/informes/soak/` (fecha ISO) anota los sistemas ausentes y que el mundo no tiene colonos (D7), para que la línea base no se tome por una partida jugada.
+- [ ] CA-MON017-5: ninguna violación de conservación (016) ni fallo de mod en los 30 días.
+
+## Notas de implementación
+- `[PREGUNTA: aplicada la recomendada: semilla 1, 30 días y la ubicación propuesta por /soak-test; la carpeta `tests/Simulation.Tests/soak/` es nueva y necesita permiso del usuario]`.
+- Sin colonos (fundadores esperan a D7), el soak mide el bucle, el terreno y el estado de la partida; cuando haya fundadores, la línea base se renueva con OK.
+
+## Fuera de alcance
+- Perfil de rendimiento (/perf-profile).
+
+## Archivos
+- tests/Simulation.Tests/soak/linea-base-s1-d30.json (nuevo)
+- production/informes/soak/soak-2026-MM-DD.md (nuevo; lo escribe /soak-test)
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: dos ejecuciones con el mismo hash y comparación en PASS.
+
+## Dependencias
+- Depende de: 010b, 011 (y con ellas 007, 008a, 008b, 016).
+- Desbloquea: el soak obligatorio de toda historia que cambie la simulación.
+- En paralelo con: —
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (N/A: sin código.)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado. (N/A: sin código.)

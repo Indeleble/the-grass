@@ -1,0 +1,60 @@
+# Historia 013: `Game` monta la partida con el ejecutor con hilo
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración (con verificación por captura)
+> **Estimación**: M
+> **Rama**: sesion/dev-montaje-013
+> **Sesión**: normal
+> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Especificación**: `partida/tiempo` e `inicio-y-fin` (aprobadas)
+**Requisitos**: TR-tiempo-006
+**ADR**: ADR-0029 (aprobado), D1, D9, D10 historia 13 y criterio 6 (parte del juego); ADR-0002 (aprobado), D7
+**Resumen del ADR**: `Game` llama a la lista del juego base y a la raíz, crea `ThreadedSimulationRunner` y añade solo lo suyo (idioma, `.pck`, vista). Lo que pide el hilo principal entre pasos va por `RunBetweenSteps`. Escena principal o autoload: lo fija esta historia.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: Game (Godot 4.7.2 mono)
+**APIs de Godot**: `Node`, autoload o escena principal (`run/main_scene`), `_Ready`, `_ExitTree`; verificar con Context7 antes de escribir
+**Resuelve**: C1 (parte de `Game`); criterio 6 de ADR-0029 (parte del juego); criterio 1 ampliado a `src/Game`
+**Comprobado en el código (2026-12-12)**: `src/Game/project.godot` no tiene escena principal; autoloads `SaveFolder` y `Texts`. Ningún archivo de `src/Game` usa `TheGrass.Simulation`.
+
+## Criterios de aceptación
+- [ ] CA-MON013-1: al arrancar el juego se carga `data/` con `BaseGameContent.Load`, se monta con `GameSession.Build` y se crea `ThreadedSimulationRunner`; el juego queda en pausa a 1x tras la primera publicación completa (ADR-0024 D5). Captura con godot-mcp-runtime y revisión del usuario.
+- [ ] CA-MON013-2 (criterio 6): con un horario por defecto que no cae en límites de franja, el juego no arranca la partida y muestra/registra el mismo error que SimCli.
+- [ ] CA-MON013-3: el test de arquitectura de 010b se amplía: `src/Game` no construye `CommandQueue`, `SimulationStep` ni `SimulationWorld`.
+- [ ] CA-MON013-4: al salir, el ejecutor se libera sin colgarse (`Dispose` en `_ExitTree`), comprobado en la salida de depuración.
+- [ ] CA-MON013-5: ninguna llamada de `Game` a `SaveCoordinator`, `PublishBetweenSteps` o `StandAt` sin pasar por `RunBetweenSteps` (test de arquitectura o revisión).
+
+## Notas de implementación
+- `[PREGUNTA: aplicada la recomendada: un autoload `SessionHost` (nodo) que monta y guarda la sesión; la escena principal llega con la vista. Autoload nuevo: pedir permiso al usuario al empezar, por ser una pieza nueva de `Game`]`.
+- El terreno inicial: el mismo camino que SimCli (010b) hasta que exista el orquestador.
+
+## Fuera de alcance
+- Vista, cámara y UI de la partida. Guardar desde el menú.
+
+## Archivos
+- src/Game/SessionHost.cs (nuevo)
+- src/Game/project.godot
+- tests/Simulation.Tests/Architecture/SingleCompositionRootTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración + captura · **Exigido**: test de arquitectura antes que la implementación; captura del arranque revisada por el usuario.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 004, 005, 010a.
+- Desbloquea: la épica de Presentación que dibuje la partida.
+- En paralelo con: 010b, 011, 014.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia la simulación.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
