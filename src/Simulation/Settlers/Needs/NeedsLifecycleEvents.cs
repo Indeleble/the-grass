@@ -18,6 +18,8 @@ public sealed class NeedsLifecycleEvents(
     NeedLevels levels, ShelterAssignment shelter, IReadOnlyList<IDeathEvents> others)
     : IBirthSubscribers, IDeathEvents
 {
+    public const string SystemId = "";
+
     public void ChildBorn(SettlerId child, SettlerId mother, SettlerId father)
     {
         levels.Add(child);

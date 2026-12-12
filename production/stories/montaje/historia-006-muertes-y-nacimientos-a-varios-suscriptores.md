@@ -1,11 +1,11 @@
 # Historia 006: Muertes y nacimientos hacia varios suscriptores
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-006
+> **Rama**: sesion/r19-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -48,7 +48,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleSubscribersTests"` — 17 fallan, 1 pasa (18):
+- `Die_…`, `GiveBirth_…`, `Hash_…`, `DieAndGiveBirth_WithNoSubscribers_…`: `System.NotImplementedException`.
+- `Constructor_With…SystemIdTwice_ThrowsNamingIt`: `Assert.Throws() Failure: No exception was thrown`.
+- `NeedsSystemId_IsTheOneOfItsSavedSection`: `Assert.Equal() Failure: Strings differ`.
+- Pasa `Constructor_WithOneIdInBothLists_IsAccepted` (acepta, y el constructor vacío ya no rechaza nada).
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
