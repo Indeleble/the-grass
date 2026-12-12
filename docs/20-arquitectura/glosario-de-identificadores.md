@@ -2,7 +2,7 @@
 titulo: Glosario de identificadores
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-08
+fecha: 2026-12-12
 relacionados:
   - docs/40-decisiones/adr-0026-identificadores-en-ingles.md
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -409,6 +409,66 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `m2_por_plaza` / `m2_por_plaza_vivienda` | `area_per_place_m2` / `area_per_housing_place_m2` | E |
 | `tala` / `recoleccion` / `extraccion` / `cultivo` (tipos de zona de explotación) | `logging` / `gathering` / `extraction` / `farming` | E |
 
+## Nombres en datos, agua, comandos y montaje (2026-12-12)
+Recogidos del código, de `data/` y de las notas de las historias. Los marcados «propuesto» aún no tienen código.
+
+### Tablas y parámetros de `data/`
+
+| Qué es | Identificador | Origen |
+|---|---|---|
+| tabla de tipos de camino | `road_types` | `data/logistics/roads/types.jsonc` |
+| parámetros de desplazamiento, uso, barro y pasarela | `road_movement` | `data/logistics/roads/movement.jsonc` |
+| tabla de factor de superficie campo a través, con id = sustrato | `road_surfaces` (campo `surface_factor`) | `data/logistics/roads/surfaces.jsonc`; sustituye a `substrate_surface_factor` |
+| límites de caminos | `road_limits` | `data/logistics/roads/limits.jsonc` |
+| parámetros del núcleo del agua | `water_core` | `data/water/core/core.jsonc` |
+| franjas del día | `day_bands` (propuesto) | `data/game/time/day_bands.jsonc`; montaje 003 |
+
+Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Manda el de `data/` [PREGUNTA: aplicada la recomendada: no renombrar los datos; alternativa: renombrarlos a los de las filas]:
+
+| En `data/` | Fila anterior |
+|---|---|
+| `max_wadeable_depth_m` | `max_wading_depth_m` |
+| `min_clearance_height_m` | `min_clearance_m` |
+| `max_pier_height_m`, `max_pier_spacing_m` | `max_pillar_height_m`, `pillar_spacing_m` |
+| `path_creation_use`, `path_erasure_use` | `trail_threshold`, `trail_removal_threshold` |
+| `pier_build_hours_per_m2`, `deck_build_hours_per_m` | `pillar_work_per_m2_h`, `footbridge_work_per_m_h` |
+| `pier_wood_m3_per_m2`, `deck_wood_m3_per_m` | `pillar_wood_per_m2_m3`, `deck_wood_per_m_m3` |
+| `dismantle_work_fraction` | `footbridge_dismantling_work_fraction` |
+| `mud_drying_days_world` | `mud_drying_days` |
+
+### Tipos del agua
+
+| Qué es | Identificador |
+|---|---|
+| contrato del solver / gemela de CPU | `IWaterSolver` / `CpuWaterSolver` |
+| estado / lámina de un paso / parámetros | `WaterState` / `WaterSheet` / `WaterSolverParameters` |
+| resumen por trozo y su fila | `WaterChunkSummary` / `ChunkWater` |
+| planificador de subpasos | `WaterSubstepPlanner` |
+| entradas del paso | `WaterStepInput` |
+| cambio de cota de la cama / extracción / traspaso / aporte / lluvia por región | `BedElevationEdit` / `WaterWithdrawal` / `WaterTransfer` / `WaterDeposit` / `RegionalRain` |
+| publicador de la cota máxima por trozo / su réplica (propuesto) | `WaterCeilingPublisher` / `WaterCeilingMirror` |
+| procesos (propuesto) | `water.inputs`, `water.step`, `water.publish` |
+
+### Comandos y procesos
+
+| Qué es | Identificador | Origen |
+|---|---|---|
+| comandos de recursos | `resources.enter`, `resources.enter_loose`, `resources.enter_transit`, `resources.leave`, `resources.reserve`, `resources.cancel_reservation`, `resources.pick_up`, `resources.deliver`, `resources.release_commitment`, `resources.remove_storage`, `resources.set_storage_availability` | código |
+| construir y cancelar un camino (propuesto) | `roads.build`, `roads.cancel` | caminos 010 |
+| editar un camino (propuesto) | `roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle` | caminos 011 |
+| comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
+| procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
+| confirmar, cancelar, demoler muro y extraer celda (propuesto) | `terraforming.confirm`, `terraforming.cancel`, `terraforming.demolish_wall`, `terraforming.extract_cell` | terraformación 007, 015, 012b y 020 |
+| procesos de atributos, trabajo y necesidades | `attributes.daily`, `work.assign`, `needs.step` (propuestos), `needs.shelter` | montaje 007 a 009 |
+
+### Raíz de composición (propuesto, montaje 004 a 019)
+
+| Qué es | Identificador |
+|---|---|
+| raíz de composición / su petición / sus puertos | `GameSession` / `SessionRequest` / `SessionPorts` |
+| neutro de un sistema sin código (prefijo) / lista de sistemas ausentes | `Absent…` / `AbsentSystems` |
+| carga única del juego base | `BaseGameContent` |
+
 ## Preguntas abiertas
 
 Las marcadas arriba como `[PREGUNTA]` en «Caminos y trazado», todas con la opción recomendada aplicada:
@@ -421,3 +481,4 @@ Las marcadas arriba como `[PREGUNTA]` en «Caminos y trazado», todas con la opc
 7. «solera»: `invert` o `bed`.
 8. Orden de `junction_min_angle_deg`: dejarlo o renombrarlo a `min_junction_angle_deg`.
 9. `min_clearance_m` y `max_walkable_slope_deg` en `data/`, o sin unidad como las filas de ADR-0014.
+10. Nombres de `data/` de caminos frente a las filas de «Caminos y trazado»: mantener los de `data/` (aplicada) o renombrarlos.
