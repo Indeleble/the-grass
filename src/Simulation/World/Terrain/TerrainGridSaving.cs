@@ -5,13 +5,16 @@ using TheGrass.Simulation.Saving;
 
 namespace TheGrass.Simulation.World.Terrain;
 
-// A save holds the edited chunks and the sparse layers; the rest comes back with the regenerated valley, which
+// A save holds the edited chunks, the sparse layers and the versions of the chunks; the rest comes back with the regenerated valley, which
 // is the grid they are loaded onto (ADR-0008 D10, ADR-0012 D5).
 public sealed partial class TerrainGrid : ISavableState
 {
     // The content table the substrate IDs belong to.
     private const string SubstrateTable = "substrates";
-    private const int CurrentVersion = 1;
+    private const int CurrentVersion = 2;
+
+    // Version 1 has no versions of chunks: they stay at 0.
+    private const int OldestReadable = 1;
 
     public int StateVersion => CurrentVersion;
 
@@ -35,7 +38,7 @@ public sealed partial class TerrainGrid : ISavableState
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(context);
-        this.ThrowIfUnreadable(savedStateVersion, CurrentVersion);
+        this.ThrowIfUnreadable(savedStateVersion, OldestReadable);
         if (_edited.Any || _obstacleRises.All.Length > 0 || _channels.All.Length > 0)
         {
             throw new InvalidOperationException("The terrain can only be loaded over the initial one.");
@@ -45,6 +48,10 @@ public sealed partial class TerrainGrid : ISavableState
         ImportFills(reader, LoadIdsOf(reader, context));
         ImportRises(reader);
         ImportChannels(reader);
+        if (savedStateVersion > OldestReadable)
+        {
+            ImportVersions(reader);
+        }
     }
 
     // The bits of the channel cells; no change is noted, since a load changes nothing.
@@ -58,7 +65,11 @@ public sealed partial class TerrainGrid : ISavableState
         }
     }
 
-    private TerrainStateView LiveStateToSave() => LiveState() with { EditedChunks = _edited.ToArray() };
+    private TerrainStateView LiveStateToSave() => LiveState() with
+    {
+        EditedChunks = _edited.ToArray(),
+        Versions = ChangeRecorder.VersionsToSave(),
+    };
 
     private void ImportChunks(ICanonicalReader reader)
     {
@@ -158,6 +169,28 @@ public sealed partial class TerrainGrid : ISavableState
         foreach (var channel in channels)
         {
             _channels.Set(channel);
+        }
+    }
+
+    private void ImportVersions(ICanonicalReader reader)
+    {
+        var count = reader.ReadCount();
+        var previous = -1;
+        for (var i = 0; i < count; i++)
+        {
+            var group = reader.ReadByte();
+            var chunk = reader.ReadInt32();
+            var version = reader.ReadInt64();
+            if (group >= ChangeRecorder.GroupCount || (uint)chunk >= (uint)Shape.ChunkCount || version <= 0)
+            {
+                throw new InvalidDataException($"The saved version {version} of chunk {chunk} cannot be.");
+            }
+
+            previous = NextKey(
+                (group * Shape.ChunkCount) + chunk, previous + 1, ChangeRecorder.GroupCount * Shape.ChunkCount,
+                "version of chunk");
+            ChangeRecorder.Restore(
+                new ChunkVersionRow((TerrainLayerGroup)group, new TerrainChunk(chunk), version));
         }
     }
 

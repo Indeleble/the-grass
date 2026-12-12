@@ -18,6 +18,7 @@ internal sealed class TerrainGridSnapshot : ISaveSnapshot
     private readonly ReadOnlyMemory<FillStratumRow> _fills;
     private readonly ReadOnlyMemory<ObstacleRiseRow> _rises;
     private readonly ReadOnlyMemory<FaceChannelRow> _channels;
+    private readonly ReadOnlyMemory<ChunkVersionRow> _versions;
 
     public TerrainGridSnapshot(in TerrainStateView live, ISnapshotArena arena)
     {
@@ -30,6 +31,7 @@ internal sealed class TerrainGridSnapshot : ISaveSnapshot
         _fills = arena.Copy(live.Fills);
         _rises = arena.Copy(live.Rises);
         _channels = arena.Copy(live.Channels);
+        _versions = arena.Copy(live.Versions);
     }
 
     public void WriteState(ICanonicalWriter writer) => TerrainStateWriter.Hashed(writer, View());
@@ -45,6 +47,7 @@ internal sealed class TerrainGridSnapshot : ISaveSnapshot
         Fills = _fills.Span,
         Rises = _rises.Span,
         Channels = _channels.Span,
+        Versions = _versions.Span,
     };
 }
 
@@ -65,6 +68,9 @@ internal readonly ref struct TerrainStateView
     public required ReadOnlySpan<ObstacleRiseRow> Rises { get; init; }
 
     public required ReadOnlySpan<FaceChannelRow> Channels { get; init; }
+
+    /// <summary>Only a save writes them: the versions of the chunks, ordered by group and chunk.</summary>
+    public ReadOnlySpan<ChunkVersionRow> Versions { get; init; }
 }
 
 // The one writer of the canonical form of the grid (ADR-0008 D3, D11).
@@ -93,6 +99,7 @@ internal static class TerrainStateWriter
         }
 
         SparseLayers(writer, state);
+        Versions(writer, state.Versions);
     }
 
     // In one go where the memory already is the canonical form: there are millions of cells.
@@ -143,6 +150,17 @@ internal static class TerrainStateWriter
         {
             writer.Write(row.Cell.Value);
             writer.Write(row.Rise);
+        }
+    }
+
+    private static void Versions(ICanonicalWriter writer, ReadOnlySpan<ChunkVersionRow> rows)
+    {
+        writer.WriteCount(rows.Length);
+        foreach (var row in rows)
+        {
+            writer.Write((byte)row.Group);
+            writer.Write(row.Chunk.Value);
+            writer.Write(row.Version);
         }
     }
 

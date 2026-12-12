@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Loop;
 
 namespace TheGrass.Simulation.World.Terrain;
+
+// The version of one group of layers of a chunk (ADR-0008 D7).
+internal readonly record struct ChunkVersionRow(TerrainLayerGroup Group, TerrainChunk Chunk, long Version);
 
 /// <summary>
 /// Notes what the commands change and, as phase 1 closes, publishes it and gives every touched chunk the number
@@ -71,6 +75,20 @@ public sealed class TerrainChangeRecorder : IStepProcess
 
         return _versions[(int)group][chunk.Value];
     }
+
+    /// <summary>The chunks that have changed at some step, ordered by group and chunk, for a save.</summary>
+    internal ChunkVersionRow[] VersionsToSave() =>
+    [
+        .. _versions.SelectMany((chunks, group) => chunks
+            .Select((version, chunk) =>
+                new ChunkVersionRow((TerrainLayerGroup)group, new TerrainChunk(chunk), version))
+            .Where(row => row.Version > 0)),
+    ];
+
+    // Only for a load, which notes no change.
+    internal void Restore(in ChunkVersionRow row) => _versions[(int)row.Group][row.Chunk.Value] = row.Version;
+
+    internal int GroupCount => _versions.Length;
 
     /// <summary>Notes a dig or a fill, which moves both the surface and the column of the cell.</summary>
     internal void ColumnChanged(CellIndex cell)
