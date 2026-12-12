@@ -115,5 +115,69 @@ public sealed record HydrologyParameters : IContentRecord
 
     public required HydrologyMoistureParameters Moisture { get; init; }
 
-    public void WriteCanonical(ContentHashWriter writer) => throw new NotImplementedException();
+    public void WriteCanonical(ContentHashWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        Write(writer, Inflow);
+        Write(writer, Flood);
+        Write(writer, Surface);
+        Write(writer, Aquifer);
+        Write(writer, Settlement);
+        writer.WriteInteger(Moisture.SubstepsPerNaturalDay);
+        writer.WriteInteger(Moisture.LeadSteps);
+    }
+
+    private static void Write(ContentHashWriter writer, HydrologyInflowParameters inflow)
+    {
+        Write(writer, inflow.SpringM3PerS);
+        Write(writer, inflow.SummerM3PerS);
+        Write(writer, inflow.AutumnM3PerS);
+        Write(writer, inflow.WinterM3PerS);
+        Write(writer, inflow.DryYearFactor);
+        Write(writer, inflow.WetYearFactor);
+    }
+
+    private static void Write(ContentHashWriter writer, HydrologyFloodParameters flood)
+    {
+        Write(writer, flood.PeakInflowFactor);
+        writer.WriteInteger(flood.PeakDays);
+        writer.WriteDouble(flood.MarginM);
+        writer.WriteDouble(flood.HysteresisM);
+        writer.WriteDouble(flood.BankToleranceM);
+        writer.WriteInteger(flood.MudStripDays);
+    }
+
+    private static void Write(ContentHashWriter writer, HydrologySurfaceParameters surface)
+    {
+        writer.WriteDouble(surface.VisibleMinDepthM);
+        writer.WriteDouble(surface.DryMaxMoisturePct);
+        writer.WriteDouble(surface.MinCutLengthM);
+        writer.WriteDouble(surface.BankRadiusM);
+        Write(writer, surface.MaxTranspirationFraction);
+        writer.WriteDouble(surface.LateralMoistureReachM);
+    }
+
+    private static void Write(ContentHashWriter writer, HydrologyAquiferParameters aquifer)
+    {
+        writer.WriteDouble(aquifer.ZoneLengthM);
+        writer.WriteDouble(aquifer.CapacityM3PerHa);
+        Write(writer, aquifer.DischargePerDay);
+        Write(writer, aquifer.InitialLevelFraction);
+    }
+
+    private static void Write(ContentHashWriter writer, HydrologySettlementParameters settlement)
+    {
+        Write(writer, settlement.ManningN);
+        writer.WriteDouble(settlement.InitialSoilMoisturePct);
+        Write(writer, settlement.ThresholdFractionPerDay);
+        Write(writer, settlement.MinThresholdM3PerDay);
+        writer.WriteInteger(settlement.StableDays);
+        writer.WriteInteger(settlement.MaxDays);
+    }
+
+    private static void Write(ContentHashWriter writer, Ratio ratio)
+    {
+        writer.WriteInteger(ratio.Numerator);
+        writer.WriteInteger(ratio.Denominator);
+    }
 }
