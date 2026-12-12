@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
@@ -122,7 +123,7 @@ internal static class WaterSources
             var cell = new CellIndex(requests[first].Cell);
             var water = state.WaterAt(cell);
             var total = (int)Math.Min(requested, water);
-            Share(requests, first, end, total, requested, served);
+            Share(CollectionsMarshal.AsSpan(requests)[first..end], total, requested, served);
             state.SetWater(cell, water - total);
             first = end;
         }
@@ -130,8 +131,7 @@ internal static class WaterSources
 
     // Each entry gets its fraction rounded down, and the units left over go one by one in canonical order. A
     // cell that serves everything leaves none over.
-    private static void Share(
-        List<Request> requests, int first, int end, int total, long requested, ServedWater served)
+    private static void Share(ReadOnlySpan<Request> ofCell, int total, long requested, ServedWater served)
     {
         if (total == 0)
         {
@@ -139,24 +139,27 @@ internal static class WaterSources
         }
 
         var left = total;
-        for (var i = first; i < end; i++)
+        foreach (var request in ofCell)
         {
-            left -= (int)((long)requests[i].Units * total / requested);
+            left -= Fraction(request.Units, total, requested);
         }
 
-        for (var i = first; i < end; i++)
+        foreach (var request in ofCell)
         {
-            var share = (int)((long)requests[i].Units * total / requested);
-            if (left > 0 && share < requests[i].Units)
+            var share = Fraction(request.Units, total, requested);
+            if (left > 0 && share < request.Units)
             {
                 share++;
                 left--;
             }
 
-            var amounts = requests[i].IsTransfer ? served.Transfers : served.Withdrawals;
-            amounts[requests[i].Position] = share;
+            var amounts = request.IsTransfer ? served.Transfers : served.Withdrawals;
+            amounts[request.Position] = share;
         }
     }
+
+    // Both factors fit in 31 bits, so the product fits in 64.
+    private static int Fraction(int units, int total, long requested) => (int)((long)units * total / requested);
 
     private static void Add(WaterState state, CellIndex cell, int units) =>
         state.SetWater(cell, checked(state.WaterAt(cell) + units));
