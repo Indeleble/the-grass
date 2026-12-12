@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Mods;
@@ -21,22 +22,41 @@ internal sealed class RunReport(TextWriter output, bool perSystem)
     // A universal constant, to write midnight as 24:00.
     private const int SecondsPerDayOfWorld = 24 * 60 * 60;
 
-    public void Header(string seed, string dataHash)
+    public void Header(
+        string seed, string dataHash, IReadOnlyList<LoadedMod> mods, IReadOnlyList<string> absentSystems)
     {
+        var loaded = mods.OrderBy(mod => mod.Id, StringComparer.Ordinal).Select(mod => $"{mod.Id}@{mod.Version}");
         Line($"seed: {seed} world_seed={WorldSeed.FromText(seed).Value:x16}");
         Line($"data_hash: {dataHash}");
-
-        // Until mods are loaded (ADR-0021), the list is always empty.
-        Line($"mods: none");
+        Line($"mods: {Listed(loaded)}");
+        Line($"absent_systems: {Listed(absentSystems)}");
     }
 
-    public void Header(
-        string seed, string dataHash, IReadOnlyList<LoadedMod> mods, IReadOnlyList<string> absentSystems) =>
-        throw new NotImplementedException();
+    public void ModFailures(IReadOnlyList<ModFailure> failures)
+    {
+        if (failures.Count == 0)
+        {
+            Line($"mod_failure: none");
+        }
 
-    public void ModFailures(IReadOnlyList<ModFailure> failures) => throw new NotImplementedException();
+        foreach (var failure in failures)
+        {
+            Line($"mod_failure: mod={failure.ModId} day={failure.Day}");
+        }
+    }
 
-    public void Violations(IReadOnlyList<RecordedViolation> violations) => throw new NotImplementedException();
+    public void Violations(IReadOnlyList<RecordedViolation> violations)
+    {
+        if (violations.Count == 0)
+        {
+            Line($"conservation_violation: none");
+        }
+
+        foreach (var (step, violation) in violations)
+        {
+            Line($"conservation_violation: step={step} kind={violation.Kind} resource={violation.Resource}");
+        }
+    }
 
     /// <param name="day">Day of the game that the step belongs to, from 1.</param>
     /// <param name="date">Date the step ends at.</param>
@@ -71,8 +91,14 @@ internal sealed class RunReport(TextWriter output, bool perSystem)
         }
     }
 
-    public void Timing(TimeSpan elapsed, long steps) =>
-        Line($"timing total_ms={elapsed.TotalMilliseconds:F1} per_step_us={elapsed.TotalMicroseconds / steps:F2}");
+    public void Timing(TimeSpan creation, TimeSpan run, long steps) => Line(
+        $"timing create_ms={creation.TotalMilliseconds:F1} total_ms={run.TotalMilliseconds:F1} per_step_us={run.TotalMicroseconds / steps:F2}");
+
+    private static string Listed(IEnumerable<string> items)
+    {
+        var joined = string.Join(", ", items);
+        return joined.Length == 0 ? "none" : joined;
+    }
 
     private void Line(FormattableString line) => output.WriteLine(line.ToString(CultureInfo.InvariantCulture));
 }

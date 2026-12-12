@@ -12,6 +12,7 @@ using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Time;
+using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Session;
@@ -127,6 +128,7 @@ public sealed class GameSession : ICreationWorld
         PartnerRoll.PickPurposeId,
         ConceptionRoll.PurposeId,
         .. MapGenRollPurposes.TextIds,
+        .. HydrologyRollPurposes.TextIds,
     ];
 
     /// <summary>The roll purposes of the game, for what has to roll before a world is mounted.</summary>
@@ -152,7 +154,12 @@ public sealed class GameSession : ICreationWorld
     /// <summary>What failed, in the order it did; kept until alerts exists (ADR-0029 D6).</summary>
     public IReadOnlyList<ModFailure> ModFailures => _failures.All;
 
-    public IReadOnlyList<RecordedViolation> ConservationViolations => throw new System.NotImplementedException();
+    /// <summary>What the audit found not to hold, and the step it first saw each at.</summary>
+    public IReadOnlyList<RecordedViolation> ConservationViolations =>
+        Processes.OfType<ConservationCheck>().Single().Violations;
+
+    /// <summary>The commands the game has turned down, counted.</summary>
+    public RejectionCounters Rejections => Commands.Rejections;
 
     internal CommandTypeRegistry CommandTypes { get; }
 

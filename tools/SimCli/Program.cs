@@ -2,16 +2,16 @@ using System;
 using System.Diagnostics;
 using System.Text;
 using TheGrass.Content;
-using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
 
 namespace TheGrass.SimCli;
 
 /// <summary>
-/// Runs the simulation without a window on the inline runner, with the same step code as the game (ADR-0002 D7).
-/// The world is the clock, the command queue and the loaded content until there are systems.
+/// Creates a game as the game does (ADR-0029 D1) and runs it without a window on the inline runner (ADR-0002 D7).
 /// </summary>
 internal static class Program
 {
@@ -52,22 +52,38 @@ internal static class Program
     private static void Run(SimCliOptions options)
     {
         var content = BaseGameContent.Load(options.DataFolder);
+        var creating = Stopwatch.StartNew();
+        var session = Create(content, options.Seed);
+        creating.Stop();
+
         var report = new RunReport(Console.Out, options.PerSystem);
-        report.Header(options.Seed, content.Hash);
+        report.Header(options.Seed, content.Hash, session.Mods, session.AbsentSystems);
 
-        var table = (IContentTable<WorldTimeParameters>)content.Tables[WorldTimeBinding.Name];
-        var time = table.Get(table.IdOf(WorldTimeBinding.Name));
-        var types = new CommandTypeRegistry(time.WorldStepSeconds);
-        types.Close();
-        var queue = new CommandQueue(types, new EmitterTable([], []));
-        var world = new SimulationWorld(new SimulationStep(time, queue, []), new CommandCodecs(types), []);
+        var running = Stopwatch.StartNew();
+        RunDays(session.World, Only<WorldTimeParameters>(content, WorldTimeBinding.Name), options, report);
+        running.Stop();
 
-        var clock = Stopwatch.StartNew();
-        RunDays(world, time, options, report);
-        clock.Stop();
+        report.Rejections(session.Rejections);
+        report.ModFailures(session.ModFailures);
+        report.Violations(session.ConservationViolations);
+        report.Timing(creating.Elapsed, running.Elapsed, session.World.StepCount);
+    }
 
-        report.Rejections(queue.Rejections);
-        report.Timing(clock.Elapsed, world.StepCount);
+    // The size of the map is the only one data/ offers, so the creation cannot turn it down.
+    private static GameSession Create(ContentSet content, string seed)
+    {
+        var mapSizeM = Only<MapGenerationData>(content, MapGenerationBinding.Name).River.MapSizeM;
+        var delaySteps = Only<WaterCoreParameters>(content, WaterCoreBinding.Name).ReadDelaySteps;
+        var created = SessionCreation.Create(new NewGameRequest(content, seed, mapSizeM, delaySteps));
+        return created.Session
+            ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}.");
+    }
+
+    private static T Only<T>(ContentSet content, string table)
+        where T : class, IContentRecord
+    {
+        var records = (IContentTable<T>)content.Tables[table];
+        return records.Get(records.IdOf(table));
     }
 
     private static void RunDays(SimulationWorld world, WorldTimeParameters time, SimCliOptions options, RunReport report)
