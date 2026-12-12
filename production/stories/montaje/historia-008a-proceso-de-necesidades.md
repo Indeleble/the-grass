@@ -1,11 +1,11 @@
 # Historia 008a: `needs.step` como proceso de la fase 2
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-008a
+> **Rama**: sesion/r33-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -45,7 +45,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NeedsStepProcessTests"` con solo las firmas: todos los tests fallan con `System.NotImplementedException` en `NeedsStepProcess.get_Descriptor` o `NeedsStepProcess.Run`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
