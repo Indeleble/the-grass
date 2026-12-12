@@ -1,6 +1,6 @@
 using TheGrass.ModApi.Numerics;
-using TheGrass.Simulation.World.Terrain;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.World.Terraforming;
