@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Session;
 
 namespace TheGrass.Content;
 
@@ -12,6 +13,8 @@ public static class BaseGameContent
     /// </exception>
     public static ContentSet Load(string dataFolder) =>
         new ContentLoader(dataFolder, Tables(), Validators(), parameters: Parameters()).Load();
+
+    public static NewGameRequest NewGame(ContentSet content, string seed) => throw new System.NotImplementedException();
 
     private static IReadOnlyList<TableBinding> Tables() =>
     [

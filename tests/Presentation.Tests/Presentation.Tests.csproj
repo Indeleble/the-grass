@@ -25,6 +25,8 @@
 
   <!-- The engine-free classes of 'Game' are compiled in: this project must never reference Godot, and 'Game' does. -->
   <ItemGroup>
+    <Compile Include="..\..\src\Game\HostedGame.cs" Link="Linked\HostedGame.cs" />
+    <Compile Include="..\Simulation.Tests\Content\DataCopy.cs" Link="Linked\DataCopy.cs" />
     <Compile Include="..\..\src\Game\Text\TextBootstrap.cs" Link="Linked\TextBootstrap.cs" />
     <Compile Include="..\..\src\Game\Text\PoEntryMapper.cs" Link="Linked\PoEntryMapper.cs" />
     <Compile Include="..\..\src\Game\Text\EngineLocaleCode.cs" Link="Linked\EngineLocaleCode.cs" />

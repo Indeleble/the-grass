@@ -1,11 +1,11 @@
 # Historia 013: `Game` monta la partida con el ejecutor con hilo
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada — espera a montaje 023 (orquestador; D16 del 2026-12-12)
+> **Estado**: En curso (desbloqueada: montaje 023 ya está implementada)
 > **Capa**: Base
 > **Tipo**: Integración (con verificación por captura)
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-013
+> **Rama**: sesion/r71-juego
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
@@ -50,6 +50,11 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Integración + captura · **Exigido**: test de arquitectura antes que la implementación; captura del arranque revisada por el usuario.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~HostedGameTests|FullyQualifiedName~SingleCompositionRootTests"`
+- `HostedGameTests`: 10 de 10 fallan con `System.NotImplementedException` (firmas vacías).
+- `SingleCompositionRootTests.Game_LoadsTheContentCreatesTheGameAndRunsItOnAThread`: `Assert.Contains() Failure: Sub-string not found` (3 de 3 llamadas ausentes en `src/Game`).
+- Los guardias `Game_NeverNamesQueueStepOrWorld` y `Game_AsksTheSimulationBetweenStepsOnlyThroughTheRunner` pasan desde el principio: prohíben algo que hoy no existe.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
