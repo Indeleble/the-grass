@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/dev-montaje-017
 > **Sesión**: normal (ejecuta SimCli, no lo edita)
-> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -31,6 +31,8 @@
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: semilla 1, 30 días y la ubicación propuesta por /soak-test; la carpeta `tests/Simulation.Tests/soak/` es nueva y necesita permiso del usuario]`.
 - Sin colonos (fundadores esperan a D7), el soak mide el bucle, el terreno y el estado de la partida; cuando haya fundadores, la línea base se renueva con OK.
+- Revisión r36: cada historia que monta un sistema nuevo en la raíz (018, 019, 020, 012) cambia el hash a propósito. Su «sin regresiones» no puede ser «mismo hash»: se comprueba que la lista de sistemas ausentes de la cabecera cambió como se esperaba, que dos ejecuciones dan el mismo hash nuevo y se renueva la línea base con OK del usuario. Ver la decisión D-4 del informe de revisión.
+- Revisión r36: la línea base guarda «sistemas ausentes» y «mods»; `/soak-test` es de `.claude/` (de la principal). Si su formato no tiene esos campos, se para y se pide a la principal, no se edita la skill.
 
 ## Fuera de alcance
 - Perfil de rendimiento (/perf-profile).

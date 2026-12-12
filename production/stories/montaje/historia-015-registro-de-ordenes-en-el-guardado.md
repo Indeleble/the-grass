@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/dev-montaje-015
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -29,6 +29,8 @@
 - [ ] CA-MON015-5: 20.000 órdenes se guardan y cargan (medida de ADR-0012: ≈ 0,5 MB); se anota el tamaño obtenido.
 
 ## Notas de implementación
+- Revisión r36: ADR-0029 D10 llama a la sección `registro-ordenes`; su nombre vigente es `command-log` (ADR-0026, manifiesto 2026-12-12b, tabla de nombres). La nota en ADR-0029 es de la principal.
+- Revisión r36 (CA-2): el registro solo crece, así que la copia en la frontera puede ser el número de entradas (las anteriores no cambian) y la serialización lee hasta ahí fuera del hilo; si `OrderLog` no garantiza que lo anterior no cambia, copia entera. Elegirlo con el test, sin cambiar el formato.
 - `OrderLog` necesita poder restaurarse (p. ej. `Restore(IEnumerable<LoggedOrder>)`), sin exponer mutación pública fuera de la carga.
 - Revisión de montaje, M-2: el registro usa los códecs de los comandos, que escriben los IDs de texto en línea y sin lista delante (ADR-0012 D1) ni alias (D11); aquí no se cambia el formato (TD-430).
 - `[PREGUNTA: aplicada la recomendada: el registro sigue creciendo sin límite en memoria (P7 decide guardarlo entero); si se mide un coste excesivo, deuda con disparador en el soak de 017]`.

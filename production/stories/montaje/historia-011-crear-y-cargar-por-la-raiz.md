@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/dev-montaje-011
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
+> **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -24,7 +24,7 @@
 ## Criterios de aceptación
 - [ ] CA-MON011-1 (criterio 4 de ADR-0029): GIVEN semilla fija, colonos creados por comando y un mod de prueba con estado (de `tests/TestMods`) THEN N días seguidos dan el mismo hash que N/2 + guardar + montar de nuevo con la raíz + cargar + N/2.
 - [ ] CA-MON011-2 (criterio 5): misma semilla y días dan el mismo hash con `InlineSimulationRunner` y con `ThreadedSimulationRunner`, con guardados y publicaciones entre pasos pedidos desde otro hilo durante la ejecución (por `RunBetweenSteps`, 005).
-- [ ] CA-MON011-3: al cargar, el anfitrión de mods se inicia con el paso de la cabecera antes de construir el mundo; un mod que cuenta pasos sigue contando sin salto.
+- [ ] CA-MON011-3: al cargar, el anfitrión de mods se inicia con el paso de la cabecera antes de construir el mundo (por el contador de la petición de 010a, CA-MON010a-9); un mod que cuenta pasos sigue contando sin salto.
 - [ ] CA-MON011-4: crear por el orquestador y cargar terminan con `StandAt` y una publicación completa igual a la de un mundo que llegó a ese paso sin guardar.
 - [ ] CA-MON011-5: el registro de órdenes tras cargar es igual al de antes de guardar (conectado con 015).
 - [ ] CA-MON011-6 (A3): un cambio de terreno antes de guardar: tras cargar, las versiones por trozo de `TerrainChangeRecorder` dan los mismos trozos «cambiados» que sin guardar. Si falla, se anota y se propone historia en la épica del terreno (no se arregla aquí).
@@ -33,6 +33,9 @@
 
 ## Notas de implementación
 - El orquestador es de estado-de-la-partida 004; aquí solo se conecta con la raíz.
+- Revisión r36: `WorldLoader.Load` recibe hoy `Func<SimulationWorld>` y llama a la fábrica sin pasarle nada (`WorldLoader.cs:20-23`). Para montar con la raíz hace falta el paso de la cabecera (mods, CA-3) y, como `TerrainGrid` no existe sin `InitialTerrain` y es estado guardado (`world.terrain`), el tamaño del terreno del guardado. La fábrica pasa a recibir lo leído (`SaveHeader` o `SaveFile`); el terreno con que se monta se sobrescribe después al restaurar. Si el terreno no se puede montar sin generarlo entero de nuevo, se para y se consulta (afecta a ADR-0012 D13).
+- Revisión r36 (M-3, CA-7): si hay que llamar a `Restart` de la cuenta al terminar la creación, la llamada va en el orquestador (estado-de-la-partida 004) o en `GameSession`; si cae en un archivo del orquestador, se añade a la lista de archivos (quedan 4 de 6).
+- Revisión r36 (CA-4): «publicación igual» se compara canal a canal (`TerrainPublisher`, `SettlerPublication`, `GameStateChannel`): mismas filas y mismas versiones por trozo.
 - Revisión de montaje, M-2: los códecs de recursos escriben cada ID de texto en línea, no un ordinal sobre una lista delante (ADR-0012 D1), y ante un ID desconocido lanzan por el primero, sin alias ni lista de ausentes (D11). `[PREGUNTA: aplicada la recomendada: no se cambia el formato aquí (nota ADR-0012 2026-12-03: sin compatibilidad hasta el vertical slice); queda en deuda TD-430]`.
 
 ## Fuera de alcance
@@ -41,7 +44,7 @@
 ## Archivos
 - src/Simulation/Session/GameSession.cs
 - src/Simulation/Session/SessionLoad.cs (nuevo)
-- src/Simulation/Saving/WorldLoader.cs (si hay que pasarle el mundo montado)
+- src/Simulation/Saving/WorldLoader.cs (la fábrica del mundo recibe lo leído del guardado)
 - tests/Simulation.Tests/Session/SessionContinuityTests.cs (nuevo)
 - tests/Simulation.Tests/Session/RunnerEquivalenceTests.cs (nuevo)
 
@@ -55,6 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: 005, 010a, 015; estado-de-la-partida 004 (orquestador).
+- Conflictos: `WorldLoader.cs` con 015 (va antes) y `GameSession.cs` con 010b, 013, 014 y 018 a 020; no a la vez.
 - Desbloquea: 017.
 - En paralelo con: 010b, 013, 014.
 

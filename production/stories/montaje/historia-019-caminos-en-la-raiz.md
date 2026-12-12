@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/dev-montaje-019
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -18,11 +18,11 @@
 **Versión del ADR**: ADR-0029 2026-12-12
 **Ensamblado**: Simulation (`src/Simulation/Session/`)
 **APIs de Godot**: Ninguna
-**Comprobado en el código (2026-12-12)**: ni `src/Simulation/Roads/` ni `src/Simulation/Session/` existen. Las historias de caminos (010, 011, 016, 018, 020, 021, 023) declaran comandos y procesos y dejan su registro a la raíz. `roads.build` pide encargos por el puerto de terraformación 014a, que monta la [020](historia-020-terraformacion-en-la-raiz.md); esta historia sustituye su neutro de `IRoadFootprintReader` por la red real.
+**Comprobado en el código (2026-12-12, corregido en la revisión r36)**: `src/Simulation/Roads/` no existe; `src/Simulation/Session/` sí (009), sin `GameSession` hasta 010a. Las historias de caminos (010, 011, 016, 018, 020, 021, 023) declaran comandos y procesos y dejan su registro a la raíz. `roads.build` pide encargos por el puerto de terraformación 014a, que monta la [020](historia-020-terraformacion-en-la-raiz.md); esta historia sustituye su neutro de `IRoadFootprintReader` por la red real.
 
 ## Criterios de aceptación
 - [ ] CA-MON019-1: `GameSession.Build` registra con su manejador y su códec `roads.build`, `roads.cancel`, los comandos de editar (`roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle`) y `roads.rescue`; quitar un códec hace fallar `Build` nombrando el comando.
-- [ ] CA-MON019-2: los procesos de caminos (`roads.daily`, `roads.route_grid`, el agua de cada sitio, el corte de la pasarela y `roads.rescue`) están en la lista dorada con su fase y sus aristas; el rescate, al final de la fase 2.
+- [ ] CA-MON019-2: los procesos de caminos (`roads.daily`, `roads.route_grid`, el agua de cada sitio, el corte de la pasarela y `roads.rescue`) están en la lista dorada con su fase y sus aristas; el rescate, al final de la fase 2. Los identificadores que aquí no se nombran (agua de cada sitio, corte de la pasarela) son los que declaren caminos 016 y 018; la lista dorada los fija por su ID, no por descripción.
 - [ ] CA-MON019-3: la red, el uso, el barro, los estados, el agua de cada sitio, `RouteGridStep` y `DailyChangeStep` entran en el hash y en el guardado (caminos 021); guardar, cargar y continuar da el mismo hash.
 - [ ] CA-MON019-4: el agua de cada sitio lee la lámina del agua montada en 018, sin doble.
 - [ ] CA-MON019-5: un `roads.build` en un mundo montado por la raíz crea el tramo y su encargo de terraformación, sin dobles de terraformación.
@@ -33,6 +33,8 @@
 ## Notas de implementación
 - Los parámetros de caminos salen de `BaseGameContent.Load` (004); las tablas `road_*` ya están en la lista de SimCli.
 - `IPassability` queda disponible en la raíz para las rutas cuando entren con su épica.
+- Revisión r36: cambia el hash de SimCli a propósito; el soak se resuelve como dice 017 (lista de ausentes esperada + renovar la línea base con OK).
+- Revisión r36: `SessionTerraforming.cs` es de 020; aquí solo se sustituye el neutro de `IRoadFootprintReader`. Si eso pide más que pasar la red real al puerto, se para y se consulta.
 
 ## Fuera de alcance
 - Montar terraformación. Rutas. Vista de caminos.

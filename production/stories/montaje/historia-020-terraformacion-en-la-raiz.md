@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/dev-montaje-020
 > **Sesión**: normal
-> **Versión del manifiesto**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-12
 
 ## Contexto
@@ -18,17 +18,19 @@
 **Versión del ADR**: ADR-0029 2026-12-12
 **Ensamblado**: Simulation (`src/Simulation/Session/`)
 **APIs de Godot**: Ninguna
-**Comprobado en el código (2026-12-12)**: ni `src/Simulation/World/Terraforming/` ni `src/Simulation/Session/` existen. Las historias de terraformación declaran su `Register`, su etapa o su proceso y dejan el registro a la raíz (épica terraformación, «Raíz de composición»).
+**Comprobado en el código (2026-12-12, corregido en la revisión r36)**: `src/Simulation/World/Terraforming/` no existe; `src/Simulation/Session/` sí (009), sin `GameSession` hasta 010a. Las historias de terraformación declaran su `Register`, su etapa o su proceso y dejan el registro a la raíz (épica terraformación, «Raíz de composición»).
 
 ## Criterios de aceptación
 - [ ] CA-MON020-1: `GameSession.Build` registra con su manejador y su códec todos los comandos de terraformación (confirmar encargo, tramo terminado, acopios, cancelar, muros y su demolición, lotes de terraza y extracción de celda, según las historias 007 a 020); quitar un códec hace fallar `Build` nombrando el comando.
 - [ ] CA-MON020-2: la etapa de la fase 1 (modo de validación, 008) y el proceso de Bajo agua de la fase 2 (017, después del agua) están en la lista dorada con su fase y sus aristas. Un tramo terminado en el paso k cambia la altura en la fase 1 del paso k + 1 en un mundo montado por la raíz.
-- [ ] CA-MON020-3: las secciones de la 022 entran en el hash y en el guardado; guardar, cargar y continuar da el mismo hash; los acopios entran en la auditoría de conservación.
+- [ ] CA-MON020-3: las secciones de la 022 entran en el hash y en el guardado; guardar, cargar y continuar da el mismo hash; el balance de tierra de terraformación (acopios incluidos) no tiene violaciones en un mundo montado por la raíz. `[PREGUNTA: aplicada la recomendada (revisión r36): decía «los acopios entran en la auditoría de conservación», pero esa auditoría (016, `resources.audit`) solo cuenta `ResourceSites` y ninguna historia de terraformación pone los acopios como sitios de recursos; se comprueba el balance propio de terraformación. Si el usuario quiere la tierra dentro de la cuenta de recursos, es un cambio de diseño (terraformación 010 y recursos), no de esta historia]`.
 - [ ] CA-MON020-4: la raíz pasa a terraformación los afloramientos y el mapa estático del agua de la 013a; en un mundo creado y en uno cargado son los mismos, sin guardarlos.
 - [ ] CA-MON020-5: la tabla de `data/world/terraforming/` sale de `BaseGameContent.Load`; no se carga por otro camino.
 - [ ] CA-MON020-6: `IRoadFootprintReader` (014a) tiene un neutro `Absent…` anotado en `AbsentSystems` hasta que la 019 monte caminos.
 
 ## Notas de implementación
+- Revisión r36: cambia el hash de SimCli a propósito; el soak se resuelve como dice 017 (lista de ausentes esperada + renovar la línea base con OK).
+- Revisión r36 (CA-2): la etapa de la fase 1 tiene que quedar antes de `terrain.changes` (ancla `Last`), para que el cambio de altura entre en las versiones por trozo del mismo paso; la lista dorada lo fija.
 - La raíz solo conecta: si falta un códec, un `Register` o una declaración de proceso en terraformación, se para y se consulta, no se escribe aquí.
 - `[PREGUNTA: aplicada la recomendada — una sola historia, que espera a la 022 (estado)]`. La alternativa es partirla en 020a (etapas, comandos y datos; basta el primer hito, 001 a 009 y 014a) y 020b (estado, tras la 022), para que la 019 y caminos no esperen a toda la épica de terraformación.
 
