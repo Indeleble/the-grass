@@ -42,3 +42,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D27 | Hidrología 034 **se queda entera**: excepción al límite de 6 archivos (toca 7); no se crea la 042 (no la recomendada) | Historia de hidrología 034 |
 | D28 | `Run_WholeBattery_FitsTheTimeBudget` **se aparta**: se ejecuta aparte y se anota en la suite de regresión | Test y `tests/suite-de-regresion.md` |
 | D29 | **Visto bueno** para crear ya la línea base del soak; se renueva con permiso cada vez que se conecte un sistema (D18) | Montaje 017 |
+| D30 | Salida del río: las celdas de salida **se vacían en cada subpaso**, como el prototipo; no se diseña una condición de gradiente normal | Hidrología 013 y 029b |

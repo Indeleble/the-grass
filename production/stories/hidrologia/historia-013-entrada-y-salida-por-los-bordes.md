@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Simulation 7463/7463, Presentation 1119/1119; `dotnet build` sin warnings; `dotnet format --verify-no-changes` limpio. Sin `/soak-test` (indicado para la sesión; el agua aún no está en el bucle).
 
 ## Decisiones y desviaciones
-- [PREGUNTA: aplicada la recomendada — condición de salida] Las notas pedían «gradiente normal» del prototipo y que, si no la tenía, se consultara. No la tiene: los spikes del agua usan un sumidero libre (la celda de salida se vacía tras cada subpaso, `IntWater.cs`). Se aplica ese sumidero; cumple la regla 13 y CA-16b.
+- [Confirmado por el usuario, 2026-12-12, D30 — condición de salida] Las notas pedían «gradiente normal» del prototipo y que, si no la tenía, se consultara. No la tiene: los spikes del agua usan un sumidero libre (la celda de salida se vacía tras cada subpaso, `IntWater.cs`). Se aplica ese sumidero; cumple la regla 13 y CA-16b.
 - Las celdas de salida viajan en `WaterStepInput.Outlets` y el agua del río en `WaterStepInput.RiverInflows`, aparte de los aportes; las da `RiverBoundary`.
 - El resto del reparto (menor que el número de entradas, en 0,1 L) es `RiverBoundary.Remainder`, con `Restore`.
 - Dependencias 004, 007 y 012 en `Implementada`, no `Hecha`; se sigue.
