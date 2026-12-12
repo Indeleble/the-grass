@@ -1,11 +1,11 @@
 # Historia 006: Muertes y nacimientos hacia varios suscriptores
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-006
+> **Rama**: sesion/r19-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -22,11 +22,11 @@
 **Comprobado en el código (2026-12-12)**: `DieHandler(SettlerTable, Calendar, IDeathEvents)` (`DieHandler.cs:25`) y `GiveBirthHandler(SettlerTable, SettlerTraitsRoller, IBirthSubscribers)` (`GiveBirthHandler.cs:18`) admiten uno solo. `IDeathEvents` e `IBirthSubscribers` no exponen identificador de sistema. Dentro de necesidades, `NeedsLifecycleEvents` ya reparte a sus piezas (necesidades 014).
 
 ## Criterios de aceptación
-- [ ] CA-MON006-1: GIVEN tres suscriptores de muerte registrados en cualquier orden WHEN se aplica `lifecycle.die` THEN los tres reciben la muerte una vez, en orden ordinal de su identificador de sistema, con la ficha ya `Deceased`.
-- [ ] CA-MON006-2: lo mismo para los nacimientos con `lifecycle.give_birth`, con la ficha del hijo ya escrita.
-- [ ] CA-MON006-3: registrar dos suscriptores con el mismo identificador lanza al construir, nombrando el identificador.
-- [ ] CA-MON006-4: con cero suscriptores, morir y nacer funcionan igual que hoy (tests actuales en verde).
-- [ ] Determinismo: el hash tras una muerte no depende del orden de registro.
+- [x] CA-MON006-1: GIVEN tres suscriptores de muerte registrados en cualquier orden WHEN se aplica `lifecycle.die` THEN los tres reciben la muerte una vez, en orden ordinal de su identificador de sistema, con la ficha ya `Deceased`. — `Die_WithThreeSubscribers_TellsEachOneOnceInOrdinalOrder`
+- [x] CA-MON006-2: lo mismo para los nacimientos con `lifecycle.give_birth`, con la ficha del hijo ya escrita. — `GiveBirth_WithThreeSubscribers_TellsEachOneOnceInOrdinalOrder`
+- [x] CA-MON006-3: registrar dos suscriptores con el mismo identificador lanza al construir, nombrando el identificador. — `Constructor_With…SystemIdTwice_ThrowsNamingIt`
+- [x] CA-MON006-4: con cero suscriptores, morir y nacer funcionan igual que hoy (tests actuales en verde). — `DieAndGiveBirth_WithNoSubscribers_StillChangeTheSheets y la batería`
+- [x] Determinismo: el hash tras una muerte no depende del orden de registro. — `Hash_AfterADeath_DoesNotDependOnTheRegistrationOrder`
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: una lista ordenada de suscriptores (p. ej. `LifecycleSubscribers`) construida una vez, con un `SystemId` por suscriptor; los manejadores reciben la lista en lugar de uno solo]`.
@@ -37,19 +37,27 @@
 
 ## Archivos
 - src/Simulation/Settlers/Lifecycle/LifecycleSubscribers.cs (nuevo)
-- src/Simulation/Settlers/Lifecycle/DieHandler.cs
-- src/Simulation/Settlers/Lifecycle/GiveBirthHandler.cs
-- src/Simulation/Settlers/Lifecycle/IBirthSubscribers.cs
 - src/Simulation/Settlers/Needs/NeedsLifecycleEvents.cs
-- tests/Simulation.Tests/Settlers/Lifecycle/LifecycleSubscribersTests.cs (nuevo) y los de `DieHandler` y `GiveBirthHandler`
+- tests/Simulation.Tests/Settlers/Lifecycle/LifecycleSubscribersTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~LifecycleSubscribersTests"` — 17 fallan, 1 pasa (18):
+- `Die_…`, `GiveBirth_…`, `Hash_…`, `DieAndGiveBirth_WithNoSubscribers_…`: `System.NotImplementedException`.
+- `Constructor_With…SystemIdTwice_ThrowsNamingIt`: `Assert.Throws() Failure: No exception was thrown`.
+- `NeedsSystemId_IsTheOneOfItsSavedSection`: `Assert.Equal() Failure: Strings differ`.
+- Pasa `Constructor_WithOneIdInBothLists_IsAccepted` (acepta, y el constructor vacío ya no rechaza nada).
+
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — Presentation 1119 pasan; Simulation 6720 pasan, 1 omitido, 0 fallan · build sin warnings · `dotnet format --verify-no-changes` OK.
+
+## Decisiones propias y desviaciones
+- `LifecycleSubscribers` implementa `IDeathEvents` e `IBirthSubscribers`: los manejadores reciben la lista por esas interfaces y no cambian (`DieHandler`, `GiveBirthHandler`, `IBirthSubscribers` y sus tests quedan como estaban).
+- El identificador va en el registro (`DeathSubscriber`, `BirthSubscriber`), no en las interfaces. El de necesidades es `settlers.needs`, el de su sección guardada.
+- Un mismo identificador puede estar una vez en muertes y otra en nacimientos; repetido dentro de una lista, lanza.
+- Sin soak (no hay línea base hasta 017).
 
 ## Dependencias
 - Depende de: ninguna.
@@ -61,3 +69,8 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: LifecycleSubscribers.cs, NeedsLifecycleEvents.cs
+Automáticas: OK (batería de la historia) · ADR-0029: COMPLIANT · Arquitectura: CLEAN · TDD: OK (d9f294e8 antes que bbc9c36e)
+1. Los manejadores siguen aceptando un único oyente cualquiera — Consecuencia: la raíz podría pasarles necesidades directamente y recursos no soltaría reservas — Propuesta: la raíz (010a) les pasa `LifecycleSubscribers`; lo cubre su test de montaje.

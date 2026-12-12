@@ -18,6 +18,9 @@ public sealed class NeedsLifecycleEvents(
     NeedLevels levels, ShelterAssignment shelter, IReadOnlyList<IDeathEvents> others)
     : IBirthSubscribers, IDeathEvents
 {
+    /// <summary>Its id among the subscribers of deaths and births: that of the saved section of needs.</summary>
+    public const string SystemId = "settlers.needs";
+
     public void ChildBorn(SettlerId child, SettlerId mother, SettlerId father)
     {
         levels.Add(child);

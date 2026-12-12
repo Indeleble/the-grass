@@ -1,7 +1,7 @@
 # Historia 005: Operación «entre pasos» en los dos ejecutores; guardado y publicación por ella
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -65,3 +65,9 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Bloqueos (2026-12-12, sesión r19-montaje)
+No se ha empezado: no hay código ni tests de esta historia.
+1. **Archivos fuera de las rutas reclamadas.** ADR-0029 D9 añade `RunBetweenSteps` a `ISimulationRunner`, y hay dos implementaciones de prueba que dejarían de compilar: `tests/Presentation.Tests/Time/ClockFakes.cs` (`FakeRunner`) y `tests/Presentation.Tests/Time/DeterminismFakeWorld.cs` (`ThrottledRunner`). **Desbloquea:** dar esas dos rutas a la sesión que haga la historia.
+2. **`[PREGUNTA]` CA-MON005-5 frente a CA-GUA004-2.** `ContinuityTests.RequestInTheMiddleOfAStep_IsServedAtTheEndOfTheStep` pide el guardado desde dentro de un paso y exige que se sirva al terminarlo; hoy lo garantiza `AtBoundary`. Si `SaveCoordinator` deja de llamarlo, esa petición se serviría a mitad de paso. Opciones: (a) *recomendada*: `AtBoundary` se queda, solo para el hilo de la simulación, y `SaveCoordinator` sigue usándolo; los demás hilos entran por `RunBetweenSteps` (cambia el texto de CA-MON005-5, que ADR-0029 D9 permite); (b) `RequestSave` a mitad de paso pasa a ser un error y se cambia CA-GUA004-2.
+
