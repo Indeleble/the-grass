@@ -52,10 +52,10 @@
       "x-class": "natural"
     },
     "activation_period_substeps": {
-      "description": "Substeps between two passes that decide which chunks are active.",
+      "description": "Substeps between two passes that decide which chunks are active. The solver takes no more than the side of a chunk.",
       "type": "integer",
       "minimum": 1,
-      "maximum": 64,
+      "maximum": 16,
       "x-class": "natural"
     },
     "min_substeps": {
