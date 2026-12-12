@@ -25,6 +25,10 @@ public sealed class ValleyGuaranteeTests(ITestOutputHelper output)
     public void Guarantees_HoldAtTheExtremeGradients(double gradient) =>
         AssertHold(ValleySeeds.Fixed.Take(4), WithGradient(gradient));
 
+    // CA-05d with the steepest channel: a scarp cell beside a wadi (historia-028).
+    [Fact]
+    public void Guarantees_HoldOnTheSteepestChannelBesideAWadi() => AssertHold(["valle-65"], WithGradient(0.005));
+
     // CA-27: a channel deeper than what can be waded.
     [Fact]
     public void Guarantees_HoldWithADeepNarrowChannel() => AssertHold(ValleySeeds.Short.Take(1), DeepChannel());
