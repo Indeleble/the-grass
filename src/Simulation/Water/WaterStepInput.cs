@@ -30,6 +30,8 @@ public sealed class WaterStepInput
     private readonly IReadOnlyList<WaterTransfer> _transfers = [];
     private readonly IReadOnlyList<WaterDeposit> _deposits = [];
     private readonly IReadOnlyList<RegionalRain> _rain = [];
+    private readonly IReadOnlyList<WaterDeposit> _riverInflows = [];
+    private readonly IReadOnlyList<CellIndex> _outlets = [];
 
     /// <summary>By cell.</summary>
     public IReadOnlyList<BedElevationEdit> ElevationEdits
@@ -66,6 +68,23 @@ public sealed class WaterStepInput
             Ordered(value, deposit => deposit.Cell.Value, nameof(Deposits)),
             deposit => deposit.Units,
             nameof(Deposits));
+    }
+
+    /// <summary>The river water entering the map, by cell. Apart from the deposits, to be counted as inflow.</summary>
+    public IReadOnlyList<WaterDeposit> RiverInflows
+    {
+        get => _riverInflows;
+        init => _riverInflows = NotNegative(
+            Ordered(value, inflow => inflow.Cell.Value, nameof(RiverInflows)),
+            inflow => inflow.Units,
+            nameof(RiverInflows));
+    }
+
+    /// <summary>The cells the river leaves the map through, by cell.</summary>
+    public IReadOnlyList<CellIndex> Outlets
+    {
+        get => _outlets;
+        init => _outlets = Ordered(value, cell => cell.Value, nameof(Outlets));
     }
 
     /// <summary>By climate region.</summary>

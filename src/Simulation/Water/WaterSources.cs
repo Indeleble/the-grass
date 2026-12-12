@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using TheGrass.Simulation.World.Terrain;
 
@@ -21,10 +22,26 @@ internal static class WaterSources
     /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map.</exception>
     public static void ThrowIfBeyondTheMap(GridShape shape, WaterStepInput input)
     {
-        foreach (var cell in Cells(input))
+        foreach (var cell in Cells(input).Concat(input.Outlets))
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, shape.CellCount, nameof(input));
         }
+    }
+
+    /// <summary>
+    /// Empties the outlet cells: what reaches them leaves the map, so that nothing backs up behind them.
+    /// </summary>
+    /// <returns>The units that left.</returns>
+    public static long Drain(WaterState state, IReadOnlyList<CellIndex> outlets)
+    {
+        var left = 0L;
+        foreach (var cell in outlets)
+        {
+            left += state.WaterAt(cell);
+            state.SetWater(cell, 0);
+        }
+
+        return left;
     }
 
     /// <summary>The chunks of every entry, which are computed even if they were dry.</summary>
@@ -50,7 +67,7 @@ internal static class WaterSources
             Add(state, input.Transfers[i].Destination, served.Transfers[i]);
         }
 
-        foreach (var deposit in input.Deposits)
+        foreach (var deposit in input.Deposits.Concat(input.RiverInflows))
         {
             Add(state, deposit.Cell, deposit.Units);
         }
@@ -77,7 +94,7 @@ internal static class WaterSources
             yield return transfer.Destination;
         }
 
-        foreach (var deposit in input.Deposits)
+        foreach (var deposit in input.Deposits.Concat(input.RiverInflows))
         {
             yield return deposit.Cell;
         }

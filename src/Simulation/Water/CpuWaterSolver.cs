@@ -10,7 +10,8 @@ namespace TheGrass.Simulation.Water;
 /// <summary>
 /// The CPU twin of the water solver (ADR-0001 D10). Every face is computed from the water and the flows of the
 /// previous substep, so the result does not depend on the order of the cells nor on the threads. Only the active
-/// chunks are computed, one partition each. All borders are closed.
+/// chunks are computed, one partition each. All borders are closed; water leaves only through the outlet cells of
+/// the input, emptied after every substep (the free outfall of the water spikes).
 /// </summary>
 public sealed class CpuWaterSolver : IWaterSolver
 {
@@ -42,6 +43,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     // The step under way: its input, what its sources got and its flux equation.
     private WaterStepInput? _input;
     private ServedWater? _served;
+    private long _outflow;
     private SurfaceFlux? _flux;
     private int _substeps;
     private int _pendingSubsteps;
@@ -108,6 +110,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _input = input;
         _substeps = substeps;
         _pendingSubsteps = substeps;
+        _outflow = 0;
         _flux = new SurfaceFlux(_parameters, substeps);
     }
 
@@ -231,6 +234,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         // Every flow has to be known before any water changes.
         _partitions.Run(_active.Count, _moveChunk);
         _partitions.Run(_active.Count, _applyChunk);
+        _outflow += WaterSources.Drain(_next, _input!.Outlets);
         (_current, _next) = (_next, _current);
     }
 
@@ -326,6 +330,8 @@ public sealed class CpuWaterSolver : IWaterSolver
         {
             ServedWithdrawals = Array.AsReadOnly(_served!.Withdrawals),
             ServedTransfers = Array.AsReadOnly(_served.Transfers),
+            RiverInflowUnits = _input!.RiverInflows.Sum(inflow => (long)inflow.Units),
+            OutflowUnits = _outflow,
         };
         if (_requestedSheet == _step)
         {
