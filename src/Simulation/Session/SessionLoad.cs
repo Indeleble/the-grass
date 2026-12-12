@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Settlers.Lifecycle;
@@ -16,25 +18,36 @@ public sealed record SessionLoadResult(LoadResult Result, GameSession? Session);
 /// <summary>Loads a saved game by mounting it with the root (ADR-0029 D2).</summary>
 public static class SessionLoad
 {
+    /// <remarks>
+    /// The mods of the request must be new instances: they are initialised before the save is known to load, so those
+    /// of the game being played would be left tied to a world that may be thrown away. A mounting that fails, such as
+    /// a mod that throws while it starts, throws instead of giving a result.
+    /// </remarks>
     /// <param name="request">
     /// What the host hands for the game of a header: its mods and the valley of its seed (ADR-0029 D2, D15).
     /// </param>
+    /// <param name="decisions">What the player chooses if the mods differ; without it any difference refuses.</param>
     public static SessionLoadResult Load(
         Stream save, Func<SaveHeader, SessionRequest> request, ContentAliasTable aliases,
         ILoadDecisions? decisions = null)
     {
         var contentIds = new ContentIdResolver(aliases);
+        SessionRequest? asked = null;
         GameSession? session = null;
         var result = WorldLoader.Load(
             save,
-            file =>
+            _ =>
             {
-                var mounted = OfTheSave(request(file.Header), file.Header);
-                Register(contentIds, mounted);
-                session = GameSession.Build(mounted);
+                Register(contentIds, asked!);
+                session = GameSession.Build(asked!);
                 return session.World;
             },
-            contentIds);
+            contentIds,
+            file =>
+            {
+                asked = OfTheSave(request(file.Header), file.Header);
+                return SidesRefusal(file, asked.Terrain.Shape) ?? ModsRefusal(file, ref asked, decisions);
+            });
 
         if (result.Status != LoadStatus.Loaded)
         {
@@ -43,6 +56,59 @@ public static class SessionLoad
 
         session!.Deliver();
         return new SessionLoadResult(result, session);
+    }
+
+    private static LoadResult? SidesRefusal(SaveFile file, GridShape shape)
+    {
+        var header = file.Header;
+        var same = header.MapSideCells == shape.WidthCells
+            && header.MapSideCells == shape.HeightCells
+            && header.ChunkSideCells == shape.ChunkSideCells;
+
+        return same
+            ? null
+            : new LoadResult(
+                LoadStatus.Damaged,
+                file,
+                $"The save has a map side of {header.MapSideCells} cells and a chunk side of " +
+                $"{header.ChunkSideCells}; the terrain of this run has a map side of {shape.WidthCells} by " +
+                $"{shape.HeightCells} and a chunk side of {shape.ChunkSideCells}.");
+    }
+
+    // Leaves in the request the mods of the save only, as ADR-0012 D12 asks.
+    private static LoadResult? ModsRefusal(SaveFile file, ref SessionRequest request, ILoadDecisions? decisions)
+    {
+        var saved = file.Header.Mods;
+        var report = ModSetCheck.Compare(saved, Present(saved, request.Mods));
+        var goesOn = decisions is null
+            ? !report.Blocked && report.Notices.Count == 0
+            : ModSetCheck.Accept(report, decisions);
+        if (!goesOn)
+        {
+            return new LoadResult(LoadStatus.ModsDiffer, file, "The mods are not those of the save.")
+            {
+                Mods = report,
+            };
+        }
+
+        var used = report.LoadSet.Select(mod => mod.Id).ToHashSet(StringComparer.Ordinal);
+        request = request with { Mods = [.. request.Mods.Where(mod => used.Contains(mod.Id))] };
+        return null;
+    }
+
+    // The order of the request is not that of the player, so it is compared in the order of the save. A loaded mod
+    // has no fingerprint until there is a mod loader (ADR-0021 D9), so the saved one is taken as its own.
+    private static List<PresentMod> Present(IReadOnlyList<SavedMod> saved, IReadOnlyList<LoadedMod> mods)
+    {
+        var places = saved.Select((mod, place) => (mod.Id, place)).ToDictionary(
+            entry => entry.Id, entry => entry.place, StringComparer.Ordinal);
+
+        return [.. mods
+            .OrderBy(mod => places.GetValueOrDefault(mod.Id, saved.Count))
+            .Select(mod => new PresentMod(
+                mod.Id,
+                mod.Version,
+                places.TryGetValue(mod.Id, out var place) ? saved[place].Fingerprint : default))];
     }
 
     // The saved values rule over those of the host (ADR-0012 D13).

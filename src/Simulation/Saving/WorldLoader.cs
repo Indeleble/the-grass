@@ -20,11 +20,17 @@ public static class WorldLoader
     /// <param name="contentIds">
     /// The content of this run, for this load alone: it keeps the ids that are missing.
     /// </param>
+    /// <param name="refusal">
+    /// Why what has been read cannot be entered in this run, or null; asked before the world is built.
+    /// </param>
     public static LoadResult Load(
-        Stream source, Func<SaveFile, SimulationWorld> newWorld, ContentIdResolver contentIds)
+        Stream source, Func<SaveFile, SimulationWorld> newWorld, ContentIdResolver contentIds,
+        Func<SaveFile, LoadResult?>? refusal = null)
     {
         var read = FormatVersionCheck.Read(source);
-        return read.File is { } file ? Import(file, newWorld(file), contentIds) : read;
+        return read.File is { } file
+            ? refusal?.Invoke(file) ?? Import(file, newWorld(file), contentIds)
+            : read;
     }
 
     private static LoadResult Import(SaveFile file, SimulationWorld world, ContentIdResolver contentIds)
