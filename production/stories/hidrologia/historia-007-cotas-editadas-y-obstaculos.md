@@ -1,11 +1,11 @@
 # Historia 007: Cotas editadas y obstáculos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-007-cotas-editadas-y-obstaculos
+> **Rama**: sesion/r47-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
 
@@ -49,7 +49,16 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~WaterElevationEditsTests"` — 7 con error, 0 superados.
+```
+ChangedCells_BecomeEditsWithTheEffectiveBed_InCellOrderAndOnce   System.NotImplementedException (WaterElevationEdits.From)
+TwoOrdersOfArrival_GiveTheSameWater                              System.NotImplementedException
+TheStepThatBringsTheEdit_AlreadyUsesTheNewBed                    System.NotImplementedException
+RaisingAWetCell_KeepsItsWaterAndLeavesTheOtherSheetsAlone        System.NotImplementedException
+RaisedCell_DrainsThroughItsFacesUntilDryAndNoWaterIsLost         System.NotImplementedException
+NoEdit_IsRejectedForTheWaterThereIs                              System.NotImplementedException
+EditBeyondTheMap_IsRejected                                      Expected ArgumentOutOfRangeException, Actual NotSupportedException ("The twin does not take elevation edits or rain yet.")
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
