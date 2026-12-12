@@ -41,6 +41,24 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
         });
     }
 
+    // A cell that sticks out alone is a tooth of the grid: a bank measured past it falls back into the bed (CA-12d).
+    [Fact]
+    public void Channel_HasNoToothOfOneCell()
+    {
+        var map = Valley.Of("valle-1");
+        var side = map.Relief.SideCells;
+        bool IsBed(int column, int row) => column < 0 || row < 0 || column >= side || row >= side
+            || map.Relief.Forms[(row * side) + column] == ValleyForm.Channel;
+
+        Assert.All(map.Water.Channel, cell =>
+        {
+            var (column, row) = (cell % side, cell / side);
+            bool[] around =
+                [IsBed(column - 1, row), IsBed(column + 1, row), IsBed(column, row - 1), IsBed(column, row + 1)];
+            Assert.True(around.Count(bed => bed) >= 2, $"tooth at {map.CentreOf(cell)}");
+        });
+    }
+
     [Fact]
     public void EntryAndExit_AreTheCellsOfTheChannelOnTheEdge()
     {
@@ -88,8 +106,8 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
             Assert.All(map.Skeleton.Wadis.Streams, stream => Assert.All(
                 Sections(stream.Line, 10),
                 section => Assert.True(
-                    map.Banks.SteppedRun(section.At, section.Normal, ValleyForm.Wadi)
-                    + map.Banks.SteppedRun(section.At, section.Normal.Reverse(), ValleyForm.Wadi) <= most)));
+                    map.Banks.Run(section.At, section.Normal, ValleyForm.Wadi)
+                    + map.Banks.Run(section.At, section.Normal.Reverse(), ValleyForm.Wadi) <= most)));
         }
     }
 

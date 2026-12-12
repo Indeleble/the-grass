@@ -79,3 +79,6 @@ Release, `4ff66676`, 30,6 min, los siete `HundredSeeds_*` salvo el del canal pro
 | Orillas | — | `valle-94` |
 
 Después del barrido se corrigió el CA-04c de `valle-58` (test propio y batería normal; el barrido no se ha repetido). El arreglo solo cambia la forma de celdas llanas, no alturas. Ya cumplen CA-12c, CA-05b y CA-12d en las semillas del diagnóstico (`valle-13`, `29`, `57`, `68`, y las de pendiente 0,005). Sigue sin cumplirse la historia: CA-05d (024), CA-12d en `valle-94` (023) y CA-27 (026).
+
+## Barrido tras las historias 027 a 029 (2026-12-12)
+Release, `GeneratorVersion` 4, 47 min, todos los `HundredSeeds_*`. Datos base y pendiente 0,0002: sin fallos. Pendiente 0,005: solo CA-05d en `valle-65` (una celda). Drenaje, afloramientos, orillas y hash: pasan. Canal profundo (CA-27): falla (026). La historia sigue sin cumplirse por esas dos cosas.

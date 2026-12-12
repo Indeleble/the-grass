@@ -27,10 +27,13 @@ internal static class ValleySeeds
 
     /// <summary>
     /// Seeds that have broken a guarantee and stay in the normal suite, since two seeds let most failures through:
-    /// CA-12c (13), CA-05d (15 and 21), CA-05b (29 and 68) and CA-12d (57).
+    /// CA-12c (13), CA-05d (15, 16, 21, 25 and 54), CA-05b (29 and 68) and CA-12d (57 and 94).
     /// </summary>
     public static IReadOnlyList<string> Hard { get; } =
-        ["valle-13", "valle-15", "valle-21", "valle-29", "valle-57", "valle-68"];
+    [
+        "valle-13", "valle-15", "valle-16", "valle-21", "valle-25", "valle-29", "valle-54", "valle-57", "valle-68",
+        "valle-94",
+    ];
 
     /// <summary>Every phase of the generator, as the game runs it.</summary>
     public static ValleyContent Generate(string seed, MapGenerationData data)

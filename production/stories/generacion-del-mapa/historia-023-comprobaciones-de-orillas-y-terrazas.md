@@ -64,3 +64,6 @@
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: BankProbe, ValleyGuarantees.{River,Valley}, StaticWaterMapTests
 1. El ancho de rambla se cuenta a pasos y oculta hasta 0,12 m de exceso — Consecuencia: CA-12c puede pasar con ramblas algo más anchas que el máximo — Propuesta: decisión del usuario (ver Desviaciones).
+
+## Preguntas resueltas (2026-12-12)
+Ancho de rambla: D13, historia 027. `valle-94`: diente de rejilla, corregido en el generador sin cambiar el criterio, historia 029.
