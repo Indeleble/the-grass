@@ -1,11 +1,11 @@
 # Historia 017: Primera línea base del soak
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista (crear la línea base pide OK explícito del usuario)
+> **Estado**: En curso (implementada el 2026-12-12; pendiente de /story-done)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-017
+> **Rama**: main (sesión admin)
 > **Sesión**: normal (ejecuta SimCli, no lo edita)
 > **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
@@ -22,11 +22,11 @@
 **Comprobado en el código (2026-12-12)**: no hay línea base; `/soak-test` deja abierta su ubicación (propuesta `tests/Simulation.Tests/soak/linea-base-s<semilla>-d<dias>.json`).
 
 ## Criterios de aceptación
-- [ ] CA-MON017-1: `/soak-test --seed 1 --days 30 linea-base` ejecutado dos veces da el mismo hash en cada punto de control (sin ruptura de determinismo).
-- [ ] CA-MON017-2: la línea base guarda semilla, días, hash de `data/`, mods, sistemas ausentes, hash por día, coste por tick y memoria; se crea con OK explícito del usuario.
-- [ ] CA-MON017-3: `/soak-test comparar` justo después da PASS.
-- [ ] CA-MON017-4: el informe en `production/informes/soak/` (fecha ISO) anota los sistemas ausentes y que el mundo no tiene colonos (D7), para que la línea base no se tome por una partida jugada.
-- [ ] CA-MON017-5: ninguna violación de conservación (016) ni fallo de mod en los 30 días.
+- [x] CA-MON017-1: `/soak-test --seed 1 --days 30 linea-base` ejecutado dos veces da el mismo hash en cada punto de control (sin ruptura de determinismo). — salida idéntica en A y B.
+- [x] CA-MON017-2: la línea base guarda semilla, días, hash de `data/`, mods, sistemas ausentes, hash por día, coste por tick y memoria; se crea con OK explícito del usuario. — `baseline-s1-d30.json`, OK D29.
+- [x] CA-MON017-3: `/soak-test comparar` justo después da PASS. — 60 de 60 puntos iguales.
+- [x] CA-MON017-4: el informe en `production/informes/soak/` (fecha ISO) anota los sistemas ausentes y que el mundo no tiene colonos (D7), para que la línea base no se tome por una partida jugada.
+- [x] CA-MON017-5: ninguna violación de conservación (016) ni fallo de mod en los 30 días.
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: semilla 1, 30 días y la ubicación propuesta por /soak-test]`
@@ -40,11 +40,15 @@
 - Perfil de rendimiento (/perf-profile).
 
 ## Archivos
-- tests/Simulation.Tests/soak/linea-base-s1-d30.json (nuevo)
-- production/informes/soak/soak-2026-MM-DD.md (nuevo; lo escribe /soak-test)
+- tests/Simulation.Tests/soak/baseline-s1-d30.json (nuevo)
+- production/informes/soak/soak-s1-d30-2026-12-12.md (nuevo)
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: dos ejecuciones con el mismo hash y comparación en PASS.
+
+**Verde final**: `dotnet build TheGrass.sln` sin warnings; `dotnet run --project tools/SimCli -- --seed 1 --days 30 --per-system` dos veces con la misma salida (hash final `81c178b84d84a522`); comparación con la línea base en PASS. Informe: `production/informes/soak/soak-s1-d30-2026-12-12.md`.
+
+**Desviaciones**: nombre `baseline-…` (el de `/soak-test`, en inglés) en vez de `linea-base-…`; hecha sobre `main` en sesión admin; batería `dotnet test` no ejecutada (sin código y con baterías de otras sesiones en marcha); memoria y coste por punto medidos desde fuera porque SimCli no los da.
 
 ## Dependencias
 - Depende de: 010b, 011 (y con ellas 007, 008a, 008b, 016).
