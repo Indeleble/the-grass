@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TheGrass.Simulation.Water;
 
@@ -13,6 +14,12 @@ namespace TheGrass.Simulation.Water;
 public sealed record WaterSnapshot(long NextStep, WaterState State, IReadOnlyList<WaterChunkSummary> PendingSummaries)
 {
     /// <summary>A game about to run step 0: the first R steps plan with the summary of the initial state.</summary>
-    public static WaterSnapshot Initial(WaterState state, WaterChunkSummary summary, int readDelaySteps) =>
-        throw new NotImplementedException();
+    public static WaterSnapshot Initial(WaterState state, WaterChunkSummary summary, int readDelaySteps)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(summary);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(readDelaySteps);
+
+        return new WaterSnapshot(0, state, Enumerable.Repeat(summary, readDelaySteps).ToArray());
+    }
 }
