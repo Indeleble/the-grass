@@ -39,7 +39,7 @@
 ## Archivos
 - src/Simulation/Settlers/Lifecycle/LifecycleDailyProcess.cs
 - src/Simulation/Settlers/Lifecycle/SettlerAges.cs (nuevo)
-- tests/Simulation.Tests/Settlers/Lifecycle/LifecycleDailyProcessTests.cs
+- tests/Simulation.Tests/Settlers/Lifecycle/LifecycleDailyProcessTests.cs (nuevo; los de muerte por riesgo siguen en `DailyDeathRollTests.cs`)
 - tests/Simulation.Tests/Settlers/Lifecycle/SettlerAgesTests.cs (nuevo)
 
 ## Casos de prueba

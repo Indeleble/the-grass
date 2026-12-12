@@ -41,7 +41,7 @@
 - src/Simulation/Resources/ConservationAudit.cs
 - src/Simulation/Resources/IResourceAudit.cs
 - tests/Simulation.Tests/Resources/RandomResourceGame.cs y los tests que construyen `ResourceSites`
-- tests/Simulation.Tests/Resources/ConservationAuditTests.cs
+- tests/Simulation.Tests/Resources/ConservationAuditTests.cs (nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
