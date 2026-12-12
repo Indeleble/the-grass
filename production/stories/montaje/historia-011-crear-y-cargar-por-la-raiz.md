@@ -1,11 +1,11 @@
 # Historia 011: Crear y cargar por la raíz; continuidad de hash con guardado en medio
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-011
+> **Rama**: sesion/r45-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b (incluye ADR-0029)
 > **Última actualización**: 2026-12-12
@@ -56,7 +56,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación y en verde; los de hilos con tiempo máximo.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionContinuityTests|FullyQualifiedName~RunnerEquivalenceTests"`):
+`Con error: 5, Superado: 1, Omitido: 1`. Los cinco de `SessionContinuityTests` fallan con `System.NotImplementedException` (`SessionLoad.Load` sin implementar). El superado es CA-MON011-2: comprueba los ejecutores que ya existían (005) sobre la raíz, así que no tiene fallo previo.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -91,6 +91,8 @@ public sealed class GameSession
 
         // 8: publication.
         var publishers = SessionProcesses.Publishers(game, states, channel, order);
+        Publishers = publishers;
+        Terrain = states.Terrain;
         View = publishers.View;
 
         // 9 and 10: the world and its saves.
@@ -153,6 +155,10 @@ public sealed class GameSession
     internal IHealthInputs Health { get; }
 
     internal KeyedRandom Random { get; }
+
+    internal PublisherRegistry Publishers { get; }
+
+    internal TerrainGrid Terrain { get; }
 
     internal RollPurposeRegistry Purposes { get; }
 
