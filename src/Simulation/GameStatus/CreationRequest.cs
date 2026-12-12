@@ -8,9 +8,14 @@ namespace TheGrass.Simulation.Session;
 /// </summary>
 public sealed record CreationRequest
 {
-    public CreationRequest(string seed, int mapSizeM) => throw new NotImplementedException();
+    public CreationRequest(string seed, int mapSizeM)
+    {
+        ArgumentNullException.ThrowIfNull(seed);
+        Seed = seed;
+        MapSizeM = mapSizeM;
+    }
 
-    public string Seed { get; } = string.Empty;
+    public string Seed { get; }
 
     public int MapSizeM { get; }
 }
