@@ -1,0 +1,61 @@
+# Historia 019: Los caminos en la raíz — comandos, códecs, procesos y estado
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Bloqueada (falta la historia que monte terraformación en la raíz, sin escribir)
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: sesion/dev-montaje-019
+> **Sesión**: normal
+> **Versión del manifiesto**: 2026-12-12
+> **Última actualización**: 2026-12-12
+
+## Contexto
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), reglas 6 y 8
+**Requisitos**: TR-cam-008, TR-cam-011
+**ADR**: ADR-0029 (aprobado), D1, D3 y D4 («entran con su épica»); ADR-0003, ADR-0012, ADR-0014 (aprobados)
+**Resumen del ADR**: la raíz registra comandos, códecs, procesos y estados de cada sistema; falla al montar si falta un códec o un estado del hash no se puede guardar.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: Simulation (`src/Simulation/Session/`)
+**APIs de Godot**: Ninguna
+**Comprobado en el código (2026-12-12)**: ni `src/Simulation/Roads/` ni `src/Simulation/Session/` existen. Las historias de caminos (010, 011, 016, 018, 020, 021, 023) declaran comandos y procesos y dejan su registro a la raíz. `roads.build` pide encargos por el puerto de terraformación 014a, que tampoco está montado en ninguna historia.
+
+## Criterios de aceptación
+- [ ] CA-MON019-1: `GameSession.Build` registra con su manejador y su códec `roads.build`, `roads.cancel`, los comandos de editar (`roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle`) y `roads.rescue`; quitar un códec hace fallar `Build` nombrando el comando.
+- [ ] CA-MON019-2: los procesos de caminos (`roads.daily`, `roads.route_grid`, el agua de cada sitio, el corte de la pasarela y `roads.rescue`) están en la lista dorada con su fase y sus aristas; el rescate, al final de la fase 2.
+- [ ] CA-MON019-3: la red, el uso, el barro, los estados, el agua de cada sitio, `RouteGridStep` y `DailyChangeStep` entran en el hash y en el guardado (caminos 021); guardar, cargar y continuar da el mismo hash.
+- [ ] CA-MON019-4: el agua de cada sitio lee la lámina del agua montada en 018, sin doble.
+- [ ] CA-MON019-5: un `roads.build` en un mundo montado por la raíz crea el tramo y su encargo de terraformación, sin dobles de terraformación.
+- [ ] CA-MON019-6: lo que aún no tiene sistema (plantas retiradas, posiciones de colonos) tiene neutro `Absent…` anotado en `AbsentSystems`.
+
+## Notas de implementación
+- Los parámetros de caminos salen de `BaseGameContent.Load` (004); las tablas `road_*` ya están en la lista de SimCli.
+- `IPassability` queda disponible en la raíz para las rutas cuando entren con su épica.
+
+## Fuera de alcance
+- Montar terraformación. Rutas. Vista de caminos.
+
+## Archivos
+- src/Simulation/Session/SessionRoads.cs (nuevo)
+- src/Simulation/Session/SessionPorts.cs
+- src/Simulation/Session/AbsentPorts.cs
+- src/Simulation/Session/GameSession.cs
+- tests/Simulation.Tests/Session/SessionRoadsTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 010a, 018; caminos 010, 011, 014, 015, 016, 018, 020, 021 y 023; la historia de terraformación en la raíz (sin escribir).
+- Desbloquea: caminos 022 (determinismo de la red).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
