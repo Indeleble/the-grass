@@ -72,7 +72,7 @@ public sealed class WorldTimeDataTests : IDisposable
         var content = new ContentLoader(
             DataFolderTests.Find(), [SubstrateBinding.Table, SpeciesBinding.Table, RoadTypeBinding.Table, .. ResourceCatalogBinding.Tables, ResourceCatalogBinding.ReturnForms],
             [new RunsAfterStepRules()],
-            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters, WaterCoreBinding.Parameters, MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters]).Load();
+            parameters: [WorldTimeBinding.Parameters, LifecycleDataBindings.Lifecycle, LifecycleDataBindings.Names, NeedsDataBindings.Needs, NeedsDataBindings.Schedule, TextBinding.Parameters, RoadJunctionBinding.Parameters, WaterCoreBinding.Parameters, MapGenerationBinding.Parameters, RoadLimitsBinding.Parameters, RoadMovementBinding.Parameters]).Load();
 
         Assert.NotNull(content);
     }

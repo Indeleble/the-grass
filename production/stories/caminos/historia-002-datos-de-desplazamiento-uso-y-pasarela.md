@@ -1,13 +1,13 @@
 # Historia 002: Datos de desplazamiento, uso y pasarela
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: historia/caminos-002-datos-de-caminos
+> **Rama**: main (sesión admin, sin rama de historia)
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-12
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), Parámetros
@@ -43,7 +43,9 @@
 - data/logistics/roads/movement.schema.json
 - src/Content/RoadMovementBinding.cs
 - src/Content/RoadMovementValidator.cs
-- el archivo donde se registran los parámetros del contenido
+- tools/SimCli/Program.cs
+- tests/Simulation.Tests/Content/DataFolderTests.cs
+- tests/Simulation.Tests/Time/WorldTimeDataTests.cs
 - tests/Simulation.Tests/Content/RoadMovementDataTests.cs
 
 ## Casos de prueba
@@ -52,6 +54,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test que valida `data/` contra su esquema, en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadMovementDataTests"`: 14 tests, los 14 en error.
+```
+System.IO.FileNotFoundException : Could not find file '...\data\logistics\roads\movement.jsonc'.
+System.NotImplementedException : The method or operation is not implemented.
+Con error: 14, Superado: 0, Total: 14
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
