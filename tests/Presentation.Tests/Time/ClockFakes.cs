@@ -44,6 +44,8 @@ internal sealed class FakeRunner : ISimulationRunner, ICriticalAlertSource
 
     public ulong HashState() => (ulong)Done;
 
+    public T RunBetweenSteps<T>(Func<T> action) => action();
+
     public IReadOnlyList<string> NewCriticalAlerts(long step) => Alerts.GetValueOrDefault(step, []);
 
     /// <summary>Does the work of one frame.</summary>

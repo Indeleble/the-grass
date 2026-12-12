@@ -21,22 +21,40 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
     /// <summary>Whether the game was finished when the state was taken.</summary>
     public bool Finished { get; private init; }
 
+    /// <summary>
+    /// Takes the state out of the live systems, which has to happen between two steps. What it returns builds the
+    /// set: in <see cref="SaveMode.Background"/> it serialises the copies and may run on any thread; in
+    /// <see cref="SaveMode.Frozen"/> the live state is already serialised here.
+    /// </summary>
     /// <param name="systems">In ordinal order of their ids.</param>
-    internal static StateSectionSet Take(
+    internal static Func<StateSectionSet> Capture(
         IReadOnlyList<ISavableState> systems, long step, SaveMode mode, bool finished)
     {
+        // Read now: the systems go on changing once the world moves.
+        var headers = systems.Select(system => (system.SystemId, system.StateVersion)).ToArray();
         var writers = mode == SaveMode.Frozen ? FromLiveState(systems) : FromCopies(systems);
-        var writer = new CanonicalWriter();
-        var sections = new StateSection[systems.Count];
-        for (var i = 0; i < sections.Length; i++)
+        if (mode == SaveMode.Frozen)
         {
-            writer.Reset();
-            writers[i](writer);
-            sections[i] = new StateSection(
-                systems[i].SystemId, systems[i].StateVersion, writer.WrittenBytes.ToArray());
+            var taken = Serialise();
+            return () => taken;
         }
 
-        return new StateSectionSet(step, sections) { Finished = finished };
+        return Serialise;
+
+        StateSectionSet Serialise()
+        {
+            var writer = new CanonicalWriter();
+            var sections = new StateSection[headers.Length];
+            for (var i = 0; i < sections.Length; i++)
+            {
+                writer.Reset();
+                writers[i](writer);
+                sections[i] = new StateSection(
+                    headers[i].SystemId, headers[i].StateVersion, writer.WrittenBytes.ToArray());
+            }
+
+            return new StateSectionSet(step, sections) { Finished = finished };
+        }
     }
 
     /// <param name="systems">In ordinal order of their ids.</param>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 
 namespace TheGrass.Simulation.Loop;
@@ -19,13 +20,17 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
     // Guards every field below; a pulse tells that one of them changed.
     private readonly object _gate = new();
     private readonly Queue<StepResult> _results = [];
+    private readonly Queue<Action<Exception?>> _betweenSteps = [];
 
     private long _authorized;
 
     // The last step the thread has taken, finished or not.
     private long _started;
     private int _hashRequests;
-    private bool _isStepping;
+    private bool _isBusy;
+
+    // Busy with an action asked for, not with a step.
+    private bool _isServing;
     private bool _isHeldByAlert;
     private bool _isClosed;
     private Exception? _failure;
@@ -104,7 +109,8 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
             _hashRequests++;
             try
             {
-                while (_isStepping)
+                // The action being served may ask too: it is between two steps and would wait for itself.
+                while (_isBusy && !(_isServing && Thread.CurrentThread == _thread))
                 {
                     Monitor.Wait(_gate);
                 }
@@ -120,7 +126,47 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
         }
     }
 
-    /// <summary>Lets the step in progress end and stops the thread.</summary>
+    /// <summary>
+    /// The thread takes the actions asked for before its next step, also in a pause or held by an alert. Throws
+    /// <see cref="InvalidOperationException"/> if asked from that thread, which would wait for itself, and
+    /// <see cref="ObjectDisposedException"/> if the runner is closed before the action is taken.
+    /// </summary>
+    public T RunBetweenSteps<T>(Func<T> action)
+    {
+        if (Thread.CurrentThread == _thread)
+        {
+            throw new InvalidOperationException("The simulation thread cannot ask to run between its own steps.");
+        }
+
+        var request = new Request<T>(action, _gate);
+        lock (_gate)
+        {
+            ThrowIfClosed();
+            ThrowIfFailed();
+            _betweenSteps.Enqueue(request.Serve);
+            Monitor.PulseAll(_gate);
+            while (!request.IsServed)
+            {
+                Monitor.Wait(_gate);
+            }
+        }
+
+        return request.Outcome();
+    }
+
+    /// <summary>The actions waiting for the simulation thread to take them.</summary>
+    internal int PendingBetweenSteps
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _betweenSteps.Count;
+            }
+        }
+    }
+
+    /// <summary>Lets the step or the action in progress end, refuses the pending ones and stops the thread.</summary>
     public void Dispose()
     {
         lock (_gate)
@@ -131,6 +177,11 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
             }
 
             _isClosed = true;
+            while (_betweenSteps.TryDequeue(out var serve))
+            {
+                serve(new ObjectDisposedException(nameof(ThreadedSimulationRunner)));
+            }
+
             Monitor.PulseAll(_gate);
         }
 
@@ -142,7 +193,7 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
     {
         lock (_gate)
         {
-            while (_isStepping || CanStep)
+            while (_isBusy || CanStep || _betweenSteps.Count > 0)
             {
                 Monitor.Wait(_gate);
             }
@@ -151,28 +202,51 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
 
     private void RunUntilClosed()
     {
-        while (TryStartStep())
+        while (TryTakeWork(out var serve, out var refusal))
         {
-            RunStartedStep();
+            if (serve is null)
+            {
+                RunStartedStep();
+            }
+            else
+            {
+                serve(refusal);
+                lock (_gate)
+                {
+                    EndWork();
+                }
+            }
         }
     }
 
-    private bool TryStartStep()
+    // A pending action goes before the next step; with none, serve is null and a step has been started.
+    private bool TryTakeWork(out Action<Exception?>? serve, out Exception? refusal)
     {
         lock (_gate)
         {
-            while (!_isClosed && !CanStep)
+            while (!_isClosed && !CanStep && _betweenSteps.Count == 0)
             {
                 Monitor.Wait(_gate);
             }
 
+            serve = null;
+            refusal = null;
             if (_isClosed)
             {
                 return false;
             }
 
-            _isStepping = true;
-            _started++;
+            _isBusy = true;
+            if (_betweenSteps.TryDequeue(out serve))
+            {
+                _isServing = true;
+                refusal = _failure is null ? null : StepFailure(_failure);
+            }
+            else
+            {
+                _started++;
+            }
+
             return true;
         }
     }
@@ -195,7 +269,7 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
                     _authorized = _started;
                 }
 
-                EndStep();
+                EndWork();
             }
         }
         catch (Exception failure)
@@ -203,17 +277,21 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
             lock (_gate)
             {
                 _failure = failure;
-                EndStep();
+                EndWork();
             }
         }
     }
 
     // The gate is held.
-    private void EndStep()
+    private void EndWork()
     {
-        _isStepping = false;
+        _isBusy = false;
+        _isServing = false;
         Monitor.PulseAll(_gate);
     }
+
+    private static InvalidOperationException StepFailure(Exception failure) =>
+        new("The simulation thread stopped: a step failed.", failure);
 
     private void ThrowIfClosed() => ObjectDisposedException.ThrowIf(_isClosed, this);
 
@@ -221,7 +299,53 @@ public sealed class ThreadedSimulationRunner : ISimulationRunner, IDisposable
     {
         if (_failure is not null)
         {
-            throw new InvalidOperationException("The simulation thread stopped: a step failed.", _failure);
+            throw StepFailure(_failure);
+        }
+    }
+
+    // One action asked for and what came of it. IsServed is written and read under the gate.
+    private sealed class Request<T>(Func<T> action, object gate)
+    {
+        private T? _result;
+        private Exception? _failure;
+
+        public bool IsServed { get; private set; }
+
+        // A refusal answers the request without running it.
+        [SuppressMessage(
+            "Design",
+            "CA1031:Do not catch general exception types",
+            Justification = "It is thrown again to the thread that asked (ADR-0029 D9).")]
+        public void Serve(Exception? refusal)
+        {
+            _failure = refusal;
+            if (refusal is null)
+            {
+                try
+                {
+                    _result = action();
+                }
+                catch (Exception thrown)
+                {
+                    _failure = thrown;
+                }
+            }
+
+            lock (gate)
+            {
+                IsServed = true;
+                Monitor.PulseAll(gate);
+            }
+        }
+
+        public T Outcome()
+        {
+            if (_failure is not null)
+            {
+                ExceptionDispatchInfo.Throw(_failure);
+            }
+
+            return _result!;
         }
     }
 }

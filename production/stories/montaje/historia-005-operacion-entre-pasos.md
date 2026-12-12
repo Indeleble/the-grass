@@ -1,11 +1,11 @@
 # Historia 005: Operación «entre pasos» en los dos ejecutores; guardado y publicación por ella
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-005
+> **Rama**: sesion/r26-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -22,13 +22,13 @@
 **Comprobado en el código (2026-12-12)**: `ISimulationRunner` (`Authorize`, `RevokeNotStarted`, `TryTakeResult`, `HashState`); `ThreadedSimulationRunner.HashState` (`:99-121`) ejecuta con el hilo detenido; `SaveCoordinator.RequestSave` llama a `SimulationWorld.AtBoundary` (`SaveCoordinator.cs:36`), que usa `_isStepping` y una `Queue` sin sincronizar (`SimulationWorld.cs:62-71`).
 
 ## Criterios de aceptación
-- [ ] CA-MON005-1: `InlineSimulationRunner.RunBetweenSteps` ejecuta la acción en el acto y devuelve su resultado.
-- [ ] CA-MON005-2: con `ThreadedSimulationRunner`, una acción pedida desde otro hilo mientras corre un paso se ejecuta en el hilo de la simulación **después** de ese paso y **antes** del siguiente; con el ejecutor en pausa, se atiende igual y la llamada vuelve con el resultado.
-- [ ] CA-MON005-3: una excepción dentro de la acción llega al hilo que la pidió y el ejecutor sigue funcionando.
-- [ ] CA-MON005-4: GIVEN 1.000 peticiones de guardado desde otro hilo intercaladas con pasos THEN ninguna copia cae a mitad de paso (el contador de pasos de cada copia coincide con un paso terminado) y el hash de cada copia es el del mundo en ese paso.
-- [ ] CA-MON005-5: `SaveCoordinator` ya no llama a `AtBoundary`; `AtBoundary` se retira o queda documentado como solo del hilo de la simulación [PREGUNTA: aplicada la recomendada: se retira si nada más lo usa].
-- [ ] CA-MON005-6: en el guardado en segundo plano, solo la copia corre dentro de la acción; serializar y escribir, fuera (se comprueba con un doble de escritura que registra el hilo).
-- [ ] CA-MON005-7: `Dispose` con acciones pendientes no se cuelga: las pendientes reciben `ObjectDisposedException`.
+- [x] CA-MON005-1: `InlineSimulationRunner.RunBetweenSteps` ejecuta la acción en el acto y devuelve su resultado. — `RunBetweenStepsTests.Inline_…`
+- [x] CA-MON005-2: con `ThreadedSimulationRunner`, una acción pedida desde otro hilo mientras corre un paso se ejecuta en el hilo de la simulación **después** de ese paso y **antes** del siguiente; con el ejecutor en pausa, se atiende igual y la llamada vuelve con el resultado. — `Threaded_AskedDuringAStep_… y Threaded_Paused_…`
+- [x] CA-MON005-3: una excepción dentro de la acción llega al hilo que la pidió y el ejecutor sigue funcionando. — `Threaded_AnActionThatThrows_…`
+- [x] CA-MON005-4: GIVEN 1.000 peticiones de guardado desde otro hilo intercaladas con pasos THEN ninguna copia cae a mitad de paso (el contador de pasos de cada copia coincide con un paso terminado) y el hash de cada copia es el del mundo en ese paso. — `ThreadedSaveTests.SavesAskedBetweenSteps_… (ambos modos)`
+- [x] CA-MON005-5: `AtBoundary` queda documentado como solo del hilo de la simulación y `SaveCoordinator.RequestSave` sigue usándolo (un guardado pedido durante un paso espera a su fin, CA-GUA004-2); los demás hilos guardan por `RunBetweenSteps` [decisión del usuario, D11, 2026-12-12]. — `ContinuityTests.RequestInTheMiddleOfAStep_… y ThreadedSaveTests`
+- [x] CA-MON005-6: en el guardado en segundo plano, solo la copia corre dentro de la acción; serializar y escribir, fuera (se comprueba con un doble de escritura que registra el hilo). — `ThreadedSaveTests.BackgroundSave_…`
+- [x] CA-MON005-7: `Dispose` con acciones pendientes no se cuelga: las pendientes reciben `ObjectDisposedException`. — `Dispose_WithAPendingAction_…`
 
 ## Notas de implementación
 - `HashState` puede pasar a la operación nueva o quedarse; no cambia el resultado (D9).
@@ -41,19 +41,26 @@
 - src/Simulation/Loop/ISimulationRunner.cs
 - src/Simulation/Loop/InlineSimulationRunner.cs
 - src/Simulation/Loop/ThreadedSimulationRunner.cs
-- src/Simulation/Loop/SimulationWorld.cs
+- src/Simulation/Loop/SimulationWorld.cs (solo el comentario de `AtBoundary`)
 - src/Simulation/Saving/SaveCoordinator.cs
-- tests/Simulation.Tests/Loop/ThreadedRunnerTests.cs
-- tests/Simulation.Tests/Loop/InlineRunnerHashTests.cs
-- tests/Simulation.Tests/Guardado/ContinuityTests.cs (o un archivo nuevo de guardado entre hilos en `Guardado/`)
+- src/Simulation/Saving/StateSectionSet.cs (separa la copia de la serialización, para CA-MON005-6)
+- tests/Simulation.Tests/Loop/RunBetweenStepsTests.cs (nuevo)
+- tests/Simulation.Tests/Guardado/ThreadedSaveTests.cs (nuevo)
+- tests/Presentation.Tests/Time/ClockFakes.cs, DeterminismFakeWorld.cs (implementan el miembro nuevo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde; los de hilos con tiempo máximo y sin esperas de reloj.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~RunBetweenStepsTests|FullyQualifiedName~ThreadedSaveTests"`, con `RunBetweenSteps` y `TakeBetweenSteps` solo como firmas.
+```
+ThreadedSaveTests.InlineRunner_GivesTheSaveOfTheSimulationThread: System.NotImplementedException (SaveCoordinator.TakeBetweenSteps)
+RunBetweenStepsTests.Threaded_Paused_ServesTheActionAndReturnsItsResult: System.NotImplementedException (ThreadedSimulationRunner.RunBetweenSteps)
+Con error: 13, Superado: 0, Total: 13
+```
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln` — presentación 1.119 pasan; simulación 6.771 pasan, 2 omitidos, 0 fallan. Build sin warnings y `dotnet format --verify-no-changes` OK.
+En la primera batería falló `KeyedRandomStatisticsTests.Run_WholeBattery_FitsTheTimeBudget` (37 s; presupuesto de tiempo, ajeno a la historia); pasa aislado y en la batería final.
 
 ## Dependencias
 - Depende de: ninguna.
@@ -61,13 +68,17 @@ N/A — implementar contra los criterios de aceptación.
 - En paralelo con: 001, 002, 003, 006, 009, 016.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. **Desviación:** sin soak (sin línea base hasta 017).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
 
-## Bloqueos (2026-12-12, sesión r19-montaje)
-No se ha empezado: no hay código ni tests de esta historia.
-1. **Archivos fuera de las rutas reclamadas.** ADR-0029 D9 añade `RunBetweenSteps` a `ISimulationRunner`, y hay dos implementaciones de prueba que dejarían de compilar: `tests/Presentation.Tests/Time/ClockFakes.cs` (`FakeRunner`) y `tests/Presentation.Tests/Time/DeterminismFakeWorld.cs` (`ThrottledRunner`). **Desbloquea:** dar esas dos rutas a la sesión que haga la historia.
-2. **`[PREGUNTA]` CA-MON005-5 frente a CA-GUA004-2.** `ContinuityTests.RequestInTheMiddleOfAStep_IsServedAtTheEndOfTheStep` pide el guardado desde dentro de un paso y exige que se sirva al terminarlo; hoy lo garantiza `AtBoundary`. Si `SaveCoordinator` deja de llamarlo, esa petición se serviría a mitad de paso. Opciones: (a) *recomendada*: `AtBoundary` se queda, solo para el hilo de la simulación, y `SaveCoordinator` sigue usándolo; los demás hilos entran por `RunBetweenSteps` (cambia el texto de CA-MON005-5, que ADR-0029 D9 permite); (b) `RequestSave` a mitad de paso pasa a ser un error y se cambia CA-GUA004-2.
+## Bloqueos
+Los dos de la sesión r19-montaje quedaron resueltos el 2026-12-12: las rutas de `tests/Presentation.Tests/Time/` se reclamaron y D11 decidió que `AtBoundary` se queda para el hilo de la simulación.
 
+## Revisión de código
+Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/Loop`, `src/Simulation/Saving`
+1. Una acción entre pasos que pedía `HashState` se esperaba a sí misma — Consecuencia: el hilo de la simulación bloqueado — Propuesta: arreglado (test y `fix(montaje-005)`).
+2. `RunBetweenSteps` pasaba de las 30 líneas — Consecuencia: mantenimiento — Propuesta: arreglado (`refactor(montaje-005)`).
+3. `InlineSimulationRunner.RunBetweenSteps` llamado desde dentro de un paso actúa a mitad de paso, así que `TakeBetweenSteps` copiaría un estado a medias — Consecuencia: un llamante del hilo de la simulación que use la vía equivocada guarda mal sin aviso (hoy no hay ninguno) — Propuesta: deuda (disparador: historia 011 o 013, al cablear el guardado; lanzar si el mundo está dando un paso).
+4. `ThreadedSimulationRunner` supera las 300 líneas (unas 390) — Consecuencia: mantenimiento — Propuesta: deuda (disparador: la próxima operación que se añada al ejecutor).
