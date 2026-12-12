@@ -36,6 +36,9 @@
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que la implementación.
+**Fallo inicial** (`dotnet test tests/Simulation.Tests -c Release --filter "FullyQualifiedName~WadiWalls_OverAScarp|FullyQualifiedName~Guarantees_HoldOnTheHardSeeds"`; 3 fallan, 4 pasan):
+- `WadiWalls_OverAScarp_AreNoSteeperThanTheGroundMayBe`: pendiente combinada 0,441 frente a un máximo de 0,364.
+- `valle-15: CA-05d (1): soft scarp 0,21 at (2505, 2235)` y `valle-21: CA-05d (1): soft scarp 0,21 at (1803, 3237)`.
 
 ## Dependencias
 - Depende de: historia 023

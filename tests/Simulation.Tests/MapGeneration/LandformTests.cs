@@ -175,6 +175,31 @@ public sealed class LandformTests
         }));
     }
 
+    // CA-05d and CA-12f: down a scarp the bed of a wadi falls as the scarp does, and the wall climbs square to that
+    // fall, so both slopes add up to no more than the ground may have (historia 024).
+    [Fact]
+    public void WadiWalls_OverAScarp_AreNoSteeperThanTheGroundMayBe()
+    {
+        var skeleton = MapTestData.Draft(MapTestData.Seeds[0]).Skeleton!;
+        var wadi = skeleton.Wadis.Streams[0];
+        var (head, mouth) = (wadi.Line[0], wadi.Line[wadi.Line.Count - 1]);
+        var length = head.DistanceTo(mouth);
+        var (x, z) = ((mouth.X - head.X) / length, (mouth.Z - head.Z) / length);
+
+        // Two points of the wall, at 2 and 3.5 m square to the middle of the wadi, under high ground.
+        double Height(double aside) => skeleton.Wadis.Carve(
+            new ProfileSample(1_000, ValleyForm.Terrace, 1),
+            new MapPoint((head.X + mouth.X) / 2 - (z * aside), ((head.Z + mouth.Z) / 2) + (x * aside)),
+            0).Height;
+
+        var wall = (Height(3.5) - Height(2)) / 1.5;
+        var scarp = Math.Tan(Data.TechnicalShape.TargetScarpSlopeDeg * Math.PI / 180);
+
+        Assert.True(wall > 0, $"no wall: {wall}");
+        Assert.InRange(
+            Math.Sqrt((wall * wall) + (scarp * scarp)), 0, Math.Tan(Data.Valley.MaxNaturalSlopeDeg * Math.PI / 180));
+    }
+
     // The two cells at the surface, square to the wadi at a vertex.
     private static IEnumerable<Cell> Sides(Valley valley, Polyline line, int vertex)
     {
