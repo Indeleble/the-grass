@@ -82,5 +82,11 @@ public sealed class WaterSimulation
         }
     }
 
-    private void WaitForNextSummary() => _unused.Enqueue(_solver.WaitSummary(_nextToRead++));
+    private void WaitForNextSummary()
+    {
+        _unused.Enqueue(_solver.WaitSummary(_nextToRead));
+
+        // After the wait: one the solver refuses has not been read.
+        _nextToRead++;
+    }
 }
