@@ -85,13 +85,11 @@ internal static class SlopeCheck
     // In units of elevation of rise per cell of run.
     private static double Limit(ColumnGround ground, PlannedCell cell)
     {
-        var angle = cell.Target.Units > cell.Current.Units
-            ? ground.FillAngleDeg
-            : ground.ExposedAngleDeg(cell.Cell, cell.Target.Units);
+        var risePerM = cell.Target.Units > cell.Current.Units
+            ? ground.FillRisePerM
+            : ColumnGround.RisePerM(ground.ExposedAngleDeg(cell.Cell, cell.Target.Units));
 
-        return ColumnGround.IsVertical(angle)
-            ? double.PositiveInfinity
-            : ColumnGround.Tangent(angle) * CellM * Elevation.UnitsPerMetre;
+        return risePerM * CellM;
     }
 
     private static double Gradient(Elevation corner, Elevation alongX, Elevation alongZ)

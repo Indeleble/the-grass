@@ -25,8 +25,8 @@ public static class Batter
         var width = 0.0;
         foreach (var stratum in strata)
         {
-            // A vertical face takes no width, and its tangent does not exist.
-            if (stratum.ThicknessUnits == 0 || stratum.MaxAngleDeg >= VerticalDeg)
+            // A vertical face takes no width.
+            if (stratum.ThicknessUnits == 0 || IsVertical(stratum.MaxAngleDeg))
             {
                 continue;
             }
@@ -43,7 +43,10 @@ public static class Batter
         return width <= maxWidthM ? width : null;
     }
 
-    private static double Tangent(double degrees)
+    /// <summary>A face that stands upright, which has no tangent.</summary>
+    internal static bool IsVertical(double angleDeg) => angleDeg >= VerticalDeg;
+
+    internal static double Tangent(double degrees)
     {
         var radians = degrees * Math.PI / HalfTurnDeg;
         return DetMath.Sin(radians) / DetMath.Cos(radians);
