@@ -1,5 +1,5 @@
 # Épica: Terraformación
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 29
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 29 (28 listas, 1 bloqueadas; contadas en las cabeceras el 2026-12-12)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` · **Módulo**: `TheGrass.Simulation.World.Terraforming`
 > **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 por orden del usuario, sin informe de puerta de fase propio.

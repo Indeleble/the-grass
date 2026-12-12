@@ -1,5 +1,5 @@
 # Épica: Generación del mapa
-> **Capa**: Base · **Estado**: Lista · **Historias**: 22
+> **Capa**: Base · **Estado**: Lista · **Historias**: 22 (18 hechas, 2 implementadas sin cerrar, 2 bloqueadas; contadas en las cabeceras el 2026-12-12)
 > **Especificación**: `docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md` · **Módulo**: Generación (en `src/Simulation`, valores en `data/mundo/`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 

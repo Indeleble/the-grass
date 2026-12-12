@@ -1,5 +1,5 @@
 # Épica: Bucle de pasos, tiempo, hash y SimCli
-> **Capa**: Base · **Estado**: Lista · **Historias**: 28 (17 hechas; 11 listas: 10 del MVP y 1 del vertical slice; 0 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 5
+> **Capa**: Base · **Estado**: Lista · **Historias**: 28 (17 hechas, 9 implementadas sin cerrar, 1 en curso, 1 listas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-07 · **Orden**: 5
 > **Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada) · **Módulo**: tiempo (bucle) (`TheGrass.Simulation`, `tools/SimCli`)
 
 ## Visión general
@@ -52,19 +52,19 @@ Los órdenes concretos y costes de cada sistema (suelo-003, veg-003, veg-005, tr
 | 009 | [Pasos diarios y diferidos](../stories/bucle-y-hash/historia-009-pasos-diarios-y-diferidos.md) · M | Lógica | Hecha | 0002 |
 | 010 | [Particiones fijas](../stories/bucle-y-hash/historia-010-particiones-fijas.md) · M | Lógica | Hecha | 0002, 0004 |
 | 011 | [Hash del mundo y ejecutor en línea](../stories/bucle-y-hash/historia-011-hash-del-mundo-y-ejecutor-en-linea.md) · M | Integración | Hecha | 0002 |
-| 012 | [`tools/SimCli` mínimo](../stories/bucle-y-hash/historia-012-simcli.md) · M | Integración | Lista | 0002, 0007, 0009, 0011 |
+| 012 | [`tools/SimCli` mínimo](../stories/bucle-y-hash/historia-012-simcli.md) · M | Integración | Implementada | 0002, 0007, 0009, 0011 |
 | 013 | [Ejecutor en hilo propio](../stories/bucle-y-hash/historia-013-ejecutor-en-hilo-propio.md) · M | Integración | Hecha | 0002 |
 | 014 | [Duraciones reales y franjas](../stories/bucle-y-hash/historia-014-duraciones-reales-y-franjas.md) · M | Lógica | Hecha | 0002, 0011 |
-| 015 | [Validación de franjas y velocidades](../stories/bucle-y-hash/historia-015-validacion-de-franjas-y-velocidades.md) · M | Datos | Lista | 0002, 0007, 0011 |
-| 016 | [Estados, pausa y velocidades](../stories/bucle-y-hash/historia-016-estados-pausa-y-velocidades.md) · M | Lógica | Lista | 0002 |
-| 017 | [Reloj de pasos, tope y atraso](../stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md) · L | Integración | Lista | 0002 |
-| 018 | [Pausa automática y enfriamiento](../stories/bucle-y-hash/historia-018-pausa-automatica.md) · M | Lógica | Lista | 0002, 0022 |
-| 019 | [Guarda contra el reflejo](../stories/bucle-y-hash/historia-019-guarda-contra-el-reflejo.md) · M | Lógica | Lista | 0002 |
-| 020 | [Velocidad real](../stories/bucle-y-hash/historia-020-velocidad-real.md) · M | Lógica | Lista | 0002 |
-| 021 | [Tramos largos e interpolación](../stories/bucle-y-hash/historia-021-tramos-largos-e-interpolacion.md) · M | Lógica | Lista | 0002 |
-| 022 | [La velocidad no cambia el resultado](../stories/bucle-y-hash/historia-022-la-velocidad-no-cambia-el-resultado.md) · M | Integración | Lista | 0002 |
+| 015 | [Validación de franjas y velocidades](../stories/bucle-y-hash/historia-015-validacion-de-franjas-y-velocidades.md) · M | Datos | En curso | 0002, 0007, 0011 |
+| 016 | [Estados, pausa y velocidades](../stories/bucle-y-hash/historia-016-estados-pausa-y-velocidades.md) · M | Lógica | Implementada | 0002 |
+| 017 | [Reloj de pasos, tope y atraso](../stories/bucle-y-hash/historia-017-reloj-de-pasos-y-tope.md) · L | Integración | Implementada | 0002 |
+| 018 | [Pausa automática y enfriamiento](../stories/bucle-y-hash/historia-018-pausa-automatica.md) · M | Lógica | Implementada | 0002, 0022 |
+| 019 | [Guarda contra el reflejo](../stories/bucle-y-hash/historia-019-guarda-contra-el-reflejo.md) · M | Lógica | Implementada | 0002 |
+| 020 | [Velocidad real](../stories/bucle-y-hash/historia-020-velocidad-real.md) · M | Lógica | Implementada | 0002 |
+| 021 | [Tramos largos e interpolación](../stories/bucle-y-hash/historia-021-tramos-largos-e-interpolacion.md) · M | Lógica | Implementada | 0002 |
+| 022 | [La velocidad no cambia el resultado](../stories/bucle-y-hash/historia-022-la-velocidad-no-cambia-el-resultado.md) · M | Integración | Implementada | 0002 |
 | 023 | [Anfitrión de mods: contratos y fase 4](../stories/bucle-y-hash/historia-023-suscriptores-de-mod.md) · M | Integración | Hecha | 0021, 0002 |
-| 024 | [Mods de prueba y `fallo_de_mod`](../stories/bucle-y-hash/historia-024-mods-de-prueba-y-fallo.md) · M | Integración | Lista | 0021 |
+| 024 | [Mods de prueba y `fallo_de_mod`](../stories/bucle-y-hash/historia-024-mods-de-prueba-y-fallo.md) · M | Integración | Implementada | 0021 |
 | 025 | [Presupuesto de operaciones y observador](../stories/bucle-y-hash/historia-025-presupuesto-de-operaciones.md) · M · vertical slice | Integración | Lista | 0021 |
 | 026 | [Deuda del orden de procesos](../stories/bucle-y-hash/historia-026-deuda-del-orden-de-procesos.md) · S · deuda, antes de la 006 | Lógica | Hecha | 0002 |
 | 027 | [Deuda del calendario](../stories/bucle-y-hash/historia-027-deuda-del-calendario.md) · S · deuda, antes de la 004 | Lógica | Hecha | 0002, 0004 |

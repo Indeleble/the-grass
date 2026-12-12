@@ -1,37 +1,38 @@
 # Índice de épicas
 
-Manifiesto de control: **2026-12-07** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
+Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones anteriores y se actualizan al ejecutarse `/dev-story`). Capa Base bajo la **puerta parcial** del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`, decisión 7). No es la puerta de arquitectura a producción.
 
 | Épica | Capa | Subsistema | Historias | Hechas | Sin cerrar | Listas (de ellas, vertical slice) | Bloqueadas | Estado |
 |---|---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 22 | 22 | 0 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | 0 | Hecha |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 34 | 1 | 3 (3) | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 34 | 1 | 3 (2) | 0 | Lista |
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 19 | 15 | 4 | 0 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 17 | 10 | 1 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 10 | 5 | 1 | 1 | Lista |
-| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 11 | 5 | 1 (1) | 0 | Lista |
+| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 11 | 5 | 1 | 0 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 14 | 2 | 0 | 1 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 17 | 15 | 1 | 0 | 1 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 23 | 16 | 0 | 6 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 5 | 8 | 0 | 5 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 3 | 0 | 3 | 2 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 21 | 0 | 3 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 18 | 5 | 0 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 1 | 2 | 0 | Lista |
 | [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 11 | 0 | 0 | 0 | Hecha |
-| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 11 | 9 | 0 | 2 | Lista |
-| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 21 | 0 | 5 | 16 | 0 | Lista |
-| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 29 | 0 | 1 | 28 | 0 | Lista |
-| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 22 | 0 | 0 | 22 | 0 | Lista |
-| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 24 | 0 | 0 | 23 | 1 | Lista |
-| **Total** | | | **411** | **231** | **57** | **103 (5)** | **20** | |
+| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 22 | 18 | 2 | 0 | 2 | Lista |
+| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 23 | 5 | 0 | 18 | 0 | Lista |
+| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 29 | 1 | 3 | 25 | 0 | Lista |
+| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 27 | 0 | 5 | 22 | 0 | Lista |
+| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 29 | 0 | 0 | 28 | 1 | Lista |
+| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 21 | 0 | 2 | 17 | 2 | Lista |
+| **Total** | | | **450** | **245** | **53** | **130 (3)** | **22** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-12. **Sin cerrar** son las `Implementada` (56) y `En curso` (1, bucle-y-hash 015): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
+Cifras contadas en las cabeceras de las historias el 2026-12-12. **Sin cerrar** son las `Implementada` (52) y `En curso` (1, bucle-y-hash 015): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
 
 Las épicas de la Base están creadas y divididas en historias.
 
 ## Orden y dependencias
-El orden de las ocho primeras es el de su cabecera; las tres últimas van detrás.
+El orden 1 a 8 es el de la cabecera de cada épica; las demás van detrás.
 
 | Orden | Épica | Depende de | Bloqueos |
 |---|---|---|---|
@@ -55,6 +56,7 @@ El orden de las ocho primeras es el de su cabecera; las tres últimas van detrá
 | 18 | hidrologia | 1–7, 15, 16 | `src/Simulation/Water/` y `data/water/hydrology/` con permiso; `src/WaterGpu` concedido |
 | 19 | caminos | 3–9, 15 | `src/Simulation/Roads/` con permiso; TD-204 antes de la 004 y TD-245 antes de la 005 |
 | 20 | terraformacion | 3–5, 8, 9, 15; caminos (014), hidrologia (017 y 018) | 024 bloqueada: vegetación sin historias |
+| 21 | montaje | 4, 5, 7, 8, 11, 12, 14; 18, 19 y 20 para conectar sus sistemas | 012: ADR del puente; 019: falta montar terraformación |
 
 Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
@@ -110,4 +112,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Siguiente paso
-Cerrar las 57 historias sin cerrar (ronda 3 y `r4-base`) y seguir por la base del juego: terreno, hidrología y caminos (decisión del 2026-12-11). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar.
+Plan de corrección del 2026-12-12 (`production/informes/plan-correccion-2026-12-12.md`): códecs, geometría y agua; montar la partida (épica montaje); cerrar las 53 historias sin cerrar y seguir por la base del juego (terreno, hidrología y caminos). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar.

@@ -1,5 +1,5 @@
 # Épica: Hidrología
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 29
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 29 (1 hechas, 3 implementadas sin cerrar, 25 listas; contadas en las cabeceras el 2026-12-12)
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
 
@@ -43,9 +43,9 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
 | 001 | Parámetros del solver en datos | Datos | Hecha | 0001 | — |
-| 002 | Estado del agua y contratos | Lógica | Lista | 0001 | P-W |
-| 003 | Planificador de subpasos | Lógica | Lista | 0001 | P-W |
-| 004 | Gemela: núcleo de superficie | Lógica | Lista | 0001 | P-W |
+| 002 | Estado del agua y contratos | Lógica | Implementada | 0001 | P-W |
+| 003 | Planificador de subpasos | Lógica | Implementada | 0001 | P-W |
+| 004 | Gemela: núcleo de superficie | Lógica | Implementada | 0001 | P-W |
 | 005 | Activación, hilos y reparto del paso | Lógica | Lista | 0001 | P-W |
 | 006 | Entradas del paso y extracciones | Lógica | Lista | 0001, 0020 | P-W |
 | 007 | Cotas editadas y obstáculos | Lógica | Lista | 0001, 0008 | P-W |

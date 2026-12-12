@@ -1,5 +1,5 @@
 # Épica: Rejilla del terreno
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 11
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 11 (11 hechas; contadas en las cabeceras el 2026-12-12)
 > **Especificación**: no tiene propia; la gobiernan `docs/40-decisiones/adr-0008-rejilla-del-terreno.md` y `docs/20-arquitectura/rejilla-del-terreno.md` · **Módulo**: Terreno (`TerrainGrid`, en `src/Simulation`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 

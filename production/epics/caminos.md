@@ -1,5 +1,5 @@
 # Épica: Caminos
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 27
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 27 (5 implementadas sin cerrar, 22 listas; contadas en las cabeceras el 2026-12-12)
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**) · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; código compartido en `Simulation.Geometry`, `Preview` y `Routing`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]`
 > Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-hidrologia-caminos-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
@@ -43,8 +43,8 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
-| 001 | Tipos de camino en datos | Datos | Lista | 0007 | — |
-| 002 | Datos de desplazamiento, uso y pasarela | Datos | Lista | 0007, 0014 | — |
+| 001 | Tipos de camino en datos | Datos | Implementada | 0007 | — |
+| 002 | Datos de desplazamiento, uso y pasarela | Datos | Implementada | 0007, 0014 | — |
 | 003 | La red como estado | Lógica | Lista | 0016, 0006 | P-R |
 | 004 | Evaluador: nodos, cruces y solapes | Lógica | Lista | 0016 | P-R |
 | 005 | Evaluador: uniones y sus límites | Lógica | Lista | 0016 | P-R |

@@ -1,5 +1,5 @@
 # Épica: Estado de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (3 hechas, 3 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 11
+> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (3 hechas, 3 listas, 2 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-04c · **Orden**: 11
 > **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (aprobada; solo la parte de estado) · **Módulo**: inicio y fin, parte de estado de la partida (`TheGrass.Simulation`)
 
 ## Visión general

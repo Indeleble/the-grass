@@ -1,5 +1,5 @@
 # Épica: Publicación de la simulación a la vista
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (10 hechas, 5 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-07 · **Orden**: 6
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (10 hechas, 5 implementadas sin cerrar, 1 listas, 1 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-07 · **Orden**: 6
 > **Especificación**: transversal; `partida/tiempo`, `partida/inicio-y-fin` (y `pantallas.md`), `interfaz/capas-de-informacion` (aprobadas) · **Módulo**: publicación (`TheGrass.Simulation.Publication`; réplica en `TheGrass.Presentation`)
 
 ## Visión general
@@ -42,11 +42,11 @@ TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y
 | 009 | [Mismo hash con y sin publicación](../stories/publicacion-a-la-vista/historia-009-mismo-hash-con-y-sin-publicacion.md) | Integración | Hecha | 0010, 0002 |
 | 010 | [Coste de la publicación](../stories/publicacion-a-la-vista/historia-010-coste-de-la-publicacion.md) | Integración | Lista | 0010 |
 | 011 | [Ensamblado Presentation](../stories/publicacion-a-la-vista/historia-011-ensamblado-presentation.md) | Integración | Hecha | 0011 |
-| 012 | [Réplica de la vista](../stories/publicacion-a-la-vista/historia-012-replica-de-la-vista.md) | Integración | Lista | 0010, 0011 |
-| 013 | [Interpolación del colono](../stories/publicacion-a-la-vista/historia-013-interpolacion-del-colono.md) | Lógica | Lista | 0010 |
-| 014 | [Interpolación de hora y estación](../stories/publicacion-a-la-vista/historia-014-interpolacion-de-hora-y-estacion.md) | Lógica | Lista | 0010 |
-| 015 | [Refresco limitado](../stories/publicacion-a-la-vista/historia-015-refresco-limitado.md) | Lógica | Lista | 0010 |
-| 016 | [Tope de subidas al render](../stories/publicacion-a-la-vista/historia-016-tope-de-subidas-al-render.md) | Lógica | Bloqueada (012) | 0017, 0010 |
+| 012 | [Réplica de la vista](../stories/publicacion-a-la-vista/historia-012-replica-de-la-vista.md) | Integración | Implementada | 0010, 0011 |
+| 013 | [Interpolación del colono](../stories/publicacion-a-la-vista/historia-013-interpolacion-del-colono.md) | Lógica | Implementada | 0010 |
+| 014 | [Interpolación de hora y estación](../stories/publicacion-a-la-vista/historia-014-interpolacion-de-hora-y-estacion.md) | Lógica | Implementada | 0010 |
+| 015 | [Refresco limitado](../stories/publicacion-a-la-vista/historia-015-refresco-limitado.md) | Lógica | Implementada | 0010 |
+| 016 | [Tope de subidas al render](../stories/publicacion-a-la-vista/historia-016-tope-de-subidas-al-render.md) | Lógica | Implementada | 0017, 0010 |
 | 017 | [Bit de tablero en el marco del colono](../stories/publicacion-a-la-vista/historia-017-bit-de-tablero-en-el-marco-del-colono.md) | Lógica | Bloqueada (007) | 0010, 0014, 0018 |
 
 Sin historia (esperan a otra épica): contenido de las rutas de colonos (ADR-0014; colonos/transporte); islas vivas con su huella (caminos), cota máxima del agua por trozo (agua) y estado visual de las plantas (vegetación), de la nota de ADR-0010 del 2026-12-07; publicador de capas por código (aplazado por ADR-0021 D7); criterio 3 de ADR-0010 (vegetación) y criterio 10 (agua).

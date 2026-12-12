@@ -1,5 +1,5 @@
 # Épica: Números exactos y reglas de calidad de la solución
-> **Capa**: Base · **Estado**: Hecha (soak pendiente hasta que exista SimCli) · **Historias**: 22 (22 hechas, 0 listas, 0 bloqueadas) · **Manifiesto**: 2026-12-04c · **Orden**: 1
+> **Capa**: Base · **Estado**: Hecha (soak pendiente hasta que exista SimCli) · **Historias**: 22 (22 hechas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-04c · **Orden**: 1
 > **Especificación**: transversal, sin especificación propia; requisitos de `docs/10-sistemas/partida/tiempo/especificacion.md` y de las especificaciones citadas en cada TR (aprobadas) · **Módulo**: números exactos (`TheGrass.ModApi.Numerics` y `TheGrass.Simulation.Numerics`)
 
 ## Visión general

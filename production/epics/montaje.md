@@ -1,5 +1,5 @@
 # Épica: Montaje de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 21 (0 hechas, 19 listas, 2 bloqueadas) · **Manifiesto**: 2026-12-12 · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
+> **Capa**: Base · **Estado**: Lista · **Historias**: 21 (2 implementadas sin cerrar, 17 listas, 2 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-12 · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
 > **Especificación**: transversal; `partida/tiempo` (regla 6), `colonos/ciclo-de-vida`, `colonos/necesidades`, `produccion/recursos-y-materiales` y `partida/guardado` (aprobadas) · **Módulo**: raíz de composición (`TheGrass.Simulation.Session`, carpeta `src/Simulation/Session/`, autorizada en ADR-0029 D1) y lista del juego base (`TheGrass.Content`)
 
 ## Visión general
@@ -33,8 +33,8 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 ## Historias
 | # | Historia | Tipo | Estado | Sesión | Depende de |
 |---|---|---|---|---|---|
-| 001 | [Códecs de ciclo de vida y necesidades](../stories/montaje/historia-001-codecs-de-ciclo-de-vida-y-necesidades.md) | Lógica | Lista | normal | — |
-| 002 | [Códecs de recursos, reservas y transferencias](../stories/montaje/historia-002-codecs-de-recursos-reservas-y-transferencias.md) | Lógica | Lista | normal | — |
+| 001 | [Códecs de ciclo de vida y necesidades](../stories/montaje/historia-001-codecs-de-ciclo-de-vida-y-necesidades.md) | Lógica | Implementada | normal | — |
+| 002 | [Códecs de recursos, reservas y transferencias](../stories/montaje/historia-002-codecs-de-recursos-reservas-y-transferencias.md) | Lógica | Implementada | normal | — |
 | 003 | [Franjas horarias en `data/` y su validador](../stories/montaje/historia-003-franjas-horarias-en-datos.md) | Datos | Lista | **admin** (SimCli) | — |
 | 004 | [Lista única del juego base](../stories/montaje/historia-004-lista-unica-del-juego-base.md) | Integración | Lista | **admin** (SimCli) | 003 |
 | 005 | [Operación «entre pasos» en los ejecutores](../stories/montaje/historia-005-operacion-entre-pasos.md) | Lógica | Lista | normal | — |
