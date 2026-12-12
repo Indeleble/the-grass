@@ -236,7 +236,7 @@ public sealed class NeedsDefinitionTests : IDisposable
         Slot(schedule, "morning")["end_time_h"] = "07:20";
         Slot(schedule, "work_morning")["start_time_h"] = "07:20";
 
-        AssertRejected(Needs(), schedule, [.. NeedsDataBindings.ProposedBandLimits, (7 * SecondsPerHour) + 1200], time, "'morning'", "world_step_s");
+        AssertRejected(Needs(), schedule, time, "'morning'", "world_step_s");
     }
 
     [Theory]
@@ -252,15 +252,14 @@ public sealed class NeedsDefinitionTests : IDisposable
         var text = $"{(int)written.TotalHours:00}:{written.Minutes:00}";
         Slot(schedule, "night")["start_time_h"] = text;
         Slot(schedule, "evening")["end_time_h"] = text;
-        var limits = (int[])[.. NeedsDataBindings.ProposedBandLimits, (int)written.TotalSeconds];
 
         if (accepted)
         {
-            Assert.NotNull(Load(Needs(), schedule, limits, Time()));
+            Assert.NotNull(Load(Needs(), schedule, Time()));
         }
         else
         {
-            AssertRejected(Needs(), schedule, limits, Time(), "'night'", "rest");
+            AssertRejected(Needs(), schedule, Time(), "'night'", "rest");
         }
     }
 
@@ -292,27 +291,6 @@ public sealed class NeedsDefinitionTests : IDisposable
     }
 
     [Fact]
-    public void Load_EndOfAfternoonWorkMovedWithoutMovingTheTimeBand_IsRejected()
-    {
-        var schedule = Schedule();
-        Slot(schedule, "work_afternoon")["end_time_h"] = "16:00";
-        Slot(schedule, "afternoon")["start_time_h"] = "16:00";
-
-        AssertRejected(Needs(), schedule, "'work_afternoon'");
-    }
-
-    [Fact]
-    public void Load_EndOfAfternoonWorkMovedAlongWithTheTimeBand_IsAccepted()
-    {
-        var schedule = Schedule();
-        Slot(schedule, "work_afternoon")["end_time_h"] = "16:00";
-        Slot(schedule, "afternoon")["start_time_h"] = "16:00";
-        int[] limits = [.. NeedsDataBindings.ProposedBandLimits, 16 * SecondsPerHour];
-
-        Assert.NotNull(Load(Needs(), schedule, limits, Time()));
-    }
-
-    [Fact]
     public void Load_DefaultWorkdayLongerThanTheMaximum_IsRejectedNamingTheParameter()
     {
         var needs = Needs();
@@ -339,7 +317,7 @@ public sealed class NeedsDefinitionTests : IDisposable
     private static T Typed<T>(ContentSet content, string name) =>
         Assert.IsAssignableFrom<IContentTable<T>>(content.Tables[name]).Get(0);
 
-    private ContentSet LoadBase() => Load(Needs(), Schedule(), NeedsDataBindings.ProposedBandLimits, Time());
+    private ContentSet LoadBase() => Load(Needs(), Schedule(), Time());
 
     private static JsonObject Needs() => Read(NeedsDefinitionValidator.NeedsDataPath);
 
@@ -360,7 +338,7 @@ public sealed class NeedsDefinitionTests : IDisposable
     private static JsonObject NeedAt(JsonObject needs, string id) =>
         needs["needs"]!.AsArray().Select(need => need!.AsObject()).Single(need => (string)need["id"]! == id);
 
-    private ContentSet Load(JsonObject needs, JsonObject schedule, IReadOnlyList<int> limits, JsonObject time)
+    private ContentSet Load(JsonObject needs, JsonObject schedule, JsonObject time)
     {
         Write(NeedsDefinitionValidator.NeedsDataPath, needs);
         Write(NeedsDefinitionValidator.ScheduleDataPath, schedule);
@@ -369,17 +347,16 @@ public sealed class NeedsDefinitionTests : IDisposable
             _folder.FullName, [], [],
             parameters:
             [
-                WorldTimeBinding.Parameters, NeedsDataBindings.Needs, NeedsDefinitionValidator.Schedule(limits),
+                WorldTimeBinding.Parameters, NeedsDataBindings.Needs, NeedsDataBindings.Schedule,
             ]).Load();
     }
 
     private void AssertRejected(JsonObject needs, JsonObject schedule, params string[] mentioned) =>
-        AssertRejected(needs, schedule, NeedsDataBindings.ProposedBandLimits, Time(), mentioned);
+        AssertRejected(needs, schedule, Time(), mentioned);
 
-    private void AssertRejected(
-        JsonObject needs, JsonObject schedule, IReadOnlyList<int> limits, JsonObject time, params string[] mentioned)
+    private void AssertRejected(JsonObject needs, JsonObject schedule, JsonObject time, params string[] mentioned)
     {
-        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, schedule, limits, time));
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, schedule, time));
 
         foreach (var text in mentioned)
         {

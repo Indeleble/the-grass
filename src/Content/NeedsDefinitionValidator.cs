@@ -26,14 +26,10 @@ public static class NeedsDefinitionValidator
         ParameterBinding.Of(NeedsName, NeedsDataPath, new SchemaMigrations(1), NeedsTyping.Needs)
             .CheckedBy(new NeedsRules());
 
-    /// <param name="timeBandLimitsSeconds">The limits of the day bands of world time, in seconds of the day.</param>
-    /// <returns>The default schedule, checked against the needs and against those limits.</returns>
-    public static ParameterBinding Schedule(IReadOnlyList<int> timeBandLimitsSeconds)
-    {
-        ArgumentNullException.ThrowIfNull(timeBandLimitsSeconds);
-        return ParameterBinding.Of(ScheduleName, ScheduleDataPath, new SchemaMigrations(1), NeedsTyping.Schedule)
-            .CheckedBy(new NeedsScheduleRules(timeBandLimitsSeconds));
-    }
+    /// <returns>The default schedule, checked against the needs.</returns>
+    public static ParameterBinding Schedule =>
+        ParameterBinding.Of(ScheduleName, ScheduleDataPath, new SchemaMigrations(1), NeedsTyping.Schedule)
+            .CheckedBy(new NeedsScheduleRules([]));
 
     /// <returns>The error of a configured workday of this many hours of work; null if it is accepted.</returns>
     public static ContentError? CheckWorkdayHours(NeedsDefinition needs, Ratio hours)

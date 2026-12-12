@@ -1,11 +1,11 @@
 # Historia 003: Franjas horarias en `data/` y su validador
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-003
+> **Rama**: main (sesión admin sin ventana, por indicación del prompt)
 > **Sesión**: **admin** (toca `tools/SimCli/Program.cs`)
 > **Versión del manifiesto**: 2026-12-08b (no incluye ADR-0029: regenerar antes de empezar)
 > **Última actualización**: 2026-12-12
@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~DayBandsBindingTests|FullyQualifiedName~DataFolderTests"` → `Con error: 24, Superado: 4, Total: 28`; `System.NotImplementedException : The method or operation is not implemented.` (todos los `DayBandsBindingTests` y `DataFolder_LoadedWithItsBindings_HasNoErrors`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

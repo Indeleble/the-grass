@@ -20,11 +20,6 @@ internal static class Program
     private const int InvalidData = 1;
     private const int BadUsage = 2;
 
-    // The day bands of world time, which bound the sleep and work slots, are not in data/ yet: until they are,
-    // every minute is taken as a limit, so this run does not check that rule.
-    // [PREGUNTA: aplicada la recomendada, no copiar en el código los límites propuestos de las franjas]
-    private static readonly int[] BandLimitsNotInData = [.. Enumerable.Range(0, 24 * 60).Select(minute => minute * 60)];
-
     private static int Main(string[] arguments)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
@@ -110,6 +105,7 @@ internal static class Program
             RoadSurfaceBinding.Table,
             .. ResourceCatalogBinding.Tables,
             ResourceCatalogBinding.ReturnForms,
+            DayBandsBinding.Table,
         ];
         IReadOnlyList<ParameterBinding> parameters =
         [
@@ -117,7 +113,7 @@ internal static class Program
             LifecycleBinding.Parameters(),
             LifecycleBinding.Names,
             NeedsDefinitionValidator.Needs,
-            NeedsDefinitionValidator.Schedule(BandLimitsNotInData),
+            NeedsDefinitionValidator.Schedule,
             TextBinding.Parameters,
             RoadJunctionBinding.Parameters,
             WaterCoreBinding.Parameters,
@@ -125,7 +121,7 @@ internal static class Program
             RoadLimitsBinding.Parameters,
             RoadMovementBinding.Parameters,
         ];
-        IReadOnlyList<ICrossValidator> validators = [new ResourceCrossValidator(), new RoadTypeValidator(), new RoadSurfaceValidator()];
+        IReadOnlyList<ICrossValidator> validators = [new ResourceCrossValidator(), new RoadTypeValidator(), new RoadSurfaceValidator(), DayBandsBinding.Validator];
         return new ContentLoader(folder, tables, validators, parameters: parameters).Load();
     }
 }
