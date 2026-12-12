@@ -27,3 +27,7 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D12 | Inestabilidad del agua en llano: opción B, `factor_cfl_2d` 0,8 → 0,7 | Historia hidrología 031; nota en ADR-0001, `agua-nucleo` §4, manifiesto, `data/water/core/core.jsonc` |
 | D13 | Ramblas de 10,12 m: **estrecharlas** en el generador; la tolerancia no cambia | Historia de generación |
 | D14 | Agua quieta (CA-01b): la tolerancia **±3 mm** queda aceptada | Quitar el `[PREGUNTA]` de CA-01b en `pruebas.md` de hidrología (próxima sesión admin) |
+| D15 | El montaje **recibe el terreno ya hecho** (generado al crear, leído al cargar) | Montaje 010a y 011; nota en ADR-0029 D2 (la petición lleva terreno y paso de arranque de los mods) |
+| D16 | **Sin generación provisional**: 010b y 013 esperan al orquestador de creación de partida (no la recomendada) | 010b y 013 pasan a depender del orquestador; hay que escribir sus historias (ADR-0024) si no existen |
+| D17 | La tierra de los acopios se comprueba con el **balance de tierra de terraformación** | Montaje 020 |
+| D18 | La línea base del soak se renueva **con el visto bueno del usuario** | Montaje 017 y skill `/soak-test` |
