@@ -23,7 +23,7 @@ public sealed class ValleyGuaranteeTests(ITestOutputHelper output)
     [InlineData(0.0002)]
     [InlineData(0.005)]
     public void Guarantees_HoldAtTheExtremeGradients(double gradient) =>
-        AssertHold(ValleySeeds.Short.Take(1), WithGradient(gradient));
+        AssertHold(ValleySeeds.Fixed.Take(4), WithGradient(gradient));
 
     // CA-27: a channel deeper than what can be waded.
     [Fact(Skip = "Pending, CA-27: a 1 m deep channel steps 0.5 over one cell (steep earth, CA-12f) and its banks meet the "

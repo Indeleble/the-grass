@@ -216,6 +216,26 @@ public sealed class LandformTests
         Assert.True(steepest >= 0.9 * scarp, $"steepest bed {steepest}");
     }
 
+    // CA-12d and CA-04b: at a mouth, a cell of dry bed and its neighbour in the wadi differ by what the wadi is
+    // under the dry bed and by what the valley falls between them, and the two together are a bank (historia 025).
+    [Theory]
+    [InlineData(0.0005)]
+    [InlineData(0.005)]
+    public void WadiMouth_LeavesRoomForTheFallOfTheValley(double gradient)
+    {
+        var data = Data with { River = Data.River with { MinChannelGradient = gradient } };
+        var bank = CellM * Math.Tan(data.River.MaxCrossingBankSlopeDeg * Math.PI / 180);
+
+        Assert.All(MapTestData.Seeds.Take(WalkedSeeds), seed =>
+        {
+            var skeleton = MapTestData.Draft(seed, data).Skeleton!;
+            var fall = CellM * (skeleton.ElevationAt(0) - skeleton.ElevationAt(1));
+
+            Assert.All(skeleton.Wadis.Streams, wadi => Assert.InRange(
+                data.River.ChannelDepthM - wadi.Beds[^1] + fall, 0, bank));
+        });
+    }
+
     // The two cells at the surface, square to the wadi at a vertex.
     private static IEnumerable<Cell> Sides(Valley valley, Polyline line, int vertex)
     {

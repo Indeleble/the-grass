@@ -35,6 +35,10 @@
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test antes que la implementación.
+**Fallo inicial** (`dotnet test tests/Simulation.Tests -c Release --filter "FullyQualifiedName~WadiMouth_Leaves|FullyQualifiedName~Guarantees_HoldAtTheExtremeGradients"`; 2 fallan, 2 pasan):
+- `WadiMouth_LeavesRoomForTheFallOfTheValley(0,005)`: escalón de 0,179 m frente a un máximo de 0,175.
+- `Guarantees_HoldAtTheExtremeGradients(0,005)`: `valle-4: CA-12d (1): steep bank at (3685, 2140)`.
+- `valle-2` con 0,005, que señalaba el diagnóstico, ya pasa desde la 024.
 
 ## Dependencias
 - Depende de: historia 024 (misma subida de `GeneratorVersion`)
