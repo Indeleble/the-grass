@@ -21,7 +21,6 @@ internal sealed class BankProbe(ValleyForm[] forms, int[] heights, int sideCells
 {
     private const double CellM = 2;
     private const double UnitsPerMetre = 10_000;
-    private const double StepM = 0.5;
 
     // Rounding of the arithmetic of a ray: a border between cells belongs to the one beyond it.
     private const double BorderM = 1e-6;
@@ -44,22 +43,6 @@ internal sealed class BankProbe(ValleyForm[] forms, int[] heights, int sideCells
         }
 
         return FarthestM;
-    }
-
-    /// <summary>
-    /// The width of a wadi on one side, counted in half metres as CA-12c has always counted it. Measured to the
-    /// exact border some wadis come out up to 0.12 m over the maximum and its cell of tolerance: a matter for the
-    /// generator or for the criterion, not to be settled here.
-    /// </summary>
-    public double SteppedRun(MapPoint at, Direction direction, ValleyForm form)
-    {
-        var run = 0.0;
-        while (run <= FarthestM && CellAt(direction.From(at, run + (StepM / 2))) is { } cell && forms[cell] == form)
-        {
-            run += StepM;
-        }
-
-        return run;
     }
 
     /// <summary>

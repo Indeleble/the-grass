@@ -215,7 +215,7 @@ internal static partial class ValleyGuarantees
             var edges = sides.Select(d => map.Banks.Run(at, d, ValleyForm.Wadi)).ToArray();
             if (step++ % 5 == 0)
             {
-                var wide = sides.Sum(d => map.Banks.SteppedRun(at, d, ValleyForm.Wadi));
+                var wide = edges.Sum();
                 report.Require(wide <= most, "CA-12c", () => $"wadi {wide} m at {at}");
             }
 

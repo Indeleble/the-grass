@@ -88,8 +88,8 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
             Assert.All(map.Skeleton.Wadis.Streams, stream => Assert.All(
                 Sections(stream.Line, 10),
                 section => Assert.True(
-                    map.Banks.SteppedRun(section.At, section.Normal, ValleyForm.Wadi)
-                    + map.Banks.SteppedRun(section.At, section.Normal.Reverse(), ValleyForm.Wadi) <= most)));
+                    map.Banks.Run(section.At, section.Normal, ValleyForm.Wadi)
+                    + map.Banks.Run(section.At, section.Normal.Reverse(), ValleyForm.Wadi) <= most)));
         }
     }
 
