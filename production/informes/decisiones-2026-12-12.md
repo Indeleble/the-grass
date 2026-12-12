@@ -23,3 +23,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D8 | El resto por cara del agua **se conserva**; en llano la lámina queda horizontal a ±2 mm, no quieta | CA-01b de `pruebas.md` de hidrología (tolerancia fijada midiendo a largo plazo; ε_h de 1e-6 m es inalcanzable); historia hidrología 004 |
 | D9 | El resto **se guarda y entra en el hash** (el usuario descarta medir primero la puesta a cero) | `agua-nucleo.md` §2, historias hidrología 015, 016 y 029 (memoria de GPU: unos 32 MB a 4 km) |
 | D10 | CA-08b: con dos labios iguales, desborde **por los dos en espejo exacto** | CA-08b de `pruebas.md`; test de la 004 (espejo y trasposición) |
+| D11 | Guardado pedido mientras se calcula un paso: **espera al fin del paso** y guarda entonces | Montaje 005: `AtBoundary` solo para el hilo de la simulación y los demás entran por `RunBetweenSteps` (ADR-0029 D9); cambia el texto de CA-MON005-5 |
