@@ -31,7 +31,8 @@ public sealed record SessionPorts
 
     /// <summary>
     /// The systems a neutral stands for, in ordinal order, so that two runs can be compared knowing what world
-    /// each one was. Attributes and work have no port: their neutrals are processes.
+    /// each one was. Attributes and work have no port: their neutrals are processes; settlement, campsite and
+    /// founders have none either: theirs are creation steps.
     /// </summary>
     public IReadOnlyList<string> AbsentSystems =>
         new (string System, bool IsAbsent)[]
@@ -41,8 +42,11 @@ public sealed record SessionPorts
                 HomeCells is AbsentHomeCellSource
                 || HousingPlaces is AbsentHousingPlaces
                 || HomeCapacity is AbsentHomeCapacity),
+            ("campsite", true),
+            ("founders", true),
             ("health", ExtraDeathRisk is AbsentExtraDeathRisk),
             ("needs_resources_bridge", Reservations is AbsentNeedReservations || Supply is AbsentNeedSupply),
+            ("settlement", true),
             ("settler_transport", Movement is AbsentSettlerMovement),
             ("storage", Sources is AbsentNeedSources),
             ("water", Water is AbsentWaterSource),
