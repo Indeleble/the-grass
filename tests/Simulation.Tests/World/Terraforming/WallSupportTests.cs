@@ -168,6 +168,22 @@ public class WallSupportTests
         Assert.Equal(ReasonCode.None, evaluation.Reason);
     }
 
+    // A wall only holds: ground left under its crown behind it is no step down from the crown.
+    [Fact]
+    public void Evaluate_AFillShortOfTheCrownBehindAWall_IsNotAStepDownFromTheCrown()
+    {
+        var game = FinishedWall();
+        foreach (var cell in Column(WallX + 1))
+        {
+            game.ApplyOneCell(SegmentTask.Cut, cell, Ground);
+        }
+
+        ImmutableArray<TargetCell> area =
+            [.. Level(Column(WallX), Ground), .. Level(Column(WallX + 1), Ground + Metre)];
+
+        Assert.Equal(ReasonCode.None, game.Evaluate(area).Reason);
+    }
+
     // The wall holds nothing on its low side: a step there is as steep as without it.
     [Fact]
     public void Evaluate_AStepOnTheLowSideOfAWall_IsStillTooSteep()
