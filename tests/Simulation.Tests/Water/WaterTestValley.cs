@@ -34,10 +34,16 @@ internal sealed class WaterTestValley : IDisposable
 
     private readonly CpuWaterSolver _solver;
     private readonly GridShape _shape;
+    private readonly WaterSolverParameters _parameters;
     private WaterChunkSummary _summary;
     private long _step;
 
-    public WaterTestValley(int width, int height, Func<int, int, double> bedMetres, Func<int, int, double> depthMetres)
+    public WaterTestValley(
+        int width,
+        int height,
+        Func<int, int, double> bedMetres,
+        Func<int, int, double> depthMetres,
+        WaterSolverParameters? parameters = null)
     {
         // The largest chunk up to the one of data/ that fits the map: chunks of one cell are far slower.
         var chunkSide = 16;
@@ -47,8 +53,8 @@ internal sealed class WaterTestValley : IDisposable
         }
 
         _shape = new GridShape(width, height, chunkSide);
-        var parameters = Parameters with { ActivationPeriodSubsteps = Math.Min(8, chunkSide) };
-        _solver = new CpuWaterSolver(_shape, Bed(_shape, bedMetres), parameters, Runner);
+        _parameters = (parameters ?? Parameters) with { ActivationPeriodSubsteps = Math.Min(8, chunkSide) };
+        _solver = new CpuWaterSolver(_shape, Bed(_shape, bedMetres), _parameters, Runner);
 
         var state = new WaterState(_shape);
         var chunks = new ChunkWater[_shape.CellCount];
@@ -81,7 +87,7 @@ internal sealed class WaterTestValley : IDisposable
     {
         for (var i = 0; i < steps; i++)
         {
-            var substeps = WaterSubstepPlanner.Plan(_summary, Parameters);
+            var substeps = WaterSubstepPlanner.Plan(_summary, _parameters);
             _step++;
             _solver.BeginStep(_step, inputOfStep(_step), substeps);
             _solver.Advance(substeps);

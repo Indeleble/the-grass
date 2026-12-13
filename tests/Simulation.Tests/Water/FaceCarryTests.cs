@@ -78,14 +78,19 @@ public sealed class FaceCarryTests
         Assert.InRange(left, -(Scale - 1), Scale - 1);
     }
 
-    // P1 on a smaller map: a dam of 2 m breaks on a 25 % slope with a step of 3 m, and settles.
+    // P1 on a smaller map: a dam of 2 m breaks on a 25 % slope with a step of 3 m, and settles. Steps of 2 s keep
+    // the substeps of a hundred thousand steps within minutes; with steps of 60 s it takes hours.
     [Fact]
     [Trait("Category", "Slow")]
     public void DamBreak_AfterAHundredThousandSteps_KeepsItsWaterAndRemaindersBelowOneUnit()
     {
         const int side = 16;
         using var valley = new WaterTestValley(
-            side, side, (_, z) => (0.5 * (side - z)) + (z < side / 2 ? 3 : 0), (_, z) => z < 2 ? 2 : 0);
+            side,
+            side,
+            (_, z) => (0.5 * (side - z)) + (z < side / 2 ? 3 : 0),
+            (_, z) => z < 2 ? 2 : 0,
+            WaterTestValley.Parameters with { StepSeconds = 2 });
 
         for (var block = 0; block < 100; block++)
         {
