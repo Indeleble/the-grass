@@ -23,6 +23,10 @@ public static class CameraFormulas
     public static double ZoomedDistanceM(double distanceM, double zoomFactor, double steps) =>
         distanceM * Math.Pow(zoomFactor, -steps);
 
+    /// <summary>F5: the smallest pitch that keeps the camera at its height over flat ground.</summary>
+    public static double MinPitchOnFlatDeg(double minPitchDeg, double minHeightM, double distanceM) =>
+        Math.Max(minPitchDeg, Degrees(Math.Asin(Math.Min(1, minHeightM / distanceM))));
+
     /// <summary>F7: the smallest pitch at a distance, so that a far view shows the valley.</summary>
     public static double FarPitchFloorDeg(CameraSettings settings, double distanceM)
     {

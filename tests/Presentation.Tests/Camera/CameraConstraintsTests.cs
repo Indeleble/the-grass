@@ -222,7 +222,7 @@ public class CameraConstraintsTests
     }
 
     // The position is the one of the projection, so that both agree on where the camera stands.
-    private static void AssertWithinLimits(CameraRig rig, TerrainHeightSampler ground, IWaterSurfaceView water)
+    private static void AssertWithinLimits(CameraRig rig, TerrainHeightSampler ground, FakeWater water)
     {
         var effective = rig.Effective;
         var position = new CameraProjection(
