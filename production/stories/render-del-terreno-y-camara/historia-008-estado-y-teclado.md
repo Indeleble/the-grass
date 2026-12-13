@@ -1,13 +1,13 @@
 # Historia 008: Estado de la cámara y movimiento con teclado
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (carpetas de la historia 007)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/render-del-terreno-y-camara-008-estado-y-teclado
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Rama**: sesion/r91-camara
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa**: permiso de las carpetas de cámara (historia 007).
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Camera/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Camera"`: `Con error: 42, Superado: 16`; los tests nuevos de `CameraRigTests` fallan con `System.NotImplementedException`. El único nuevo que pasa sin implementación es `Ca19_TheRig_TakesNothingFromTheSimulationOrItsClock`, que es una comprobación de la firma (los otros 15 son de la 007).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

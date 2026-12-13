@@ -12,6 +12,9 @@ public static class CameraFormulas
         return Math.Min(capM, wholeMap);
     }
 
+    /// <summary>The narrowest of the vertical and horizontal fields of view of a window.</summary>
+    public static double MinFieldOfViewDeg(double verticalDeg, double viewAspect) => throw new NotImplementedException();
+
     /// <summary>F7: the smallest pitch at a distance, so that a far view shows the valley.</summary>
     public static double FarPitchFloorDeg(CameraSettings settings, double distanceM)
     {
