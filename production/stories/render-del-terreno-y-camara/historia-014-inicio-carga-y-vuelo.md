@@ -1,7 +1,7 @@
 # Historia 014: Vista inicial, restauración y vuelo a un punto
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (carpetas de la historia 007)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -47,8 +47,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Camera/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-13, `25a802f1`): no compila; faltan `CameraRig.NewGame`, `FlyTo`, `Flying`, `StopFlight` y `TurnNorth` (CS0117, CS1061).
+**Verde final** (2026-12-13, `bd987e4d`): 139/139 en `tests/Presentation.Tests` filtrado por `Camera`; `dotnet format --verify-no-changes` limpio.
+
+## Notas de implementación (cierre)
+- Archivos tocados además de los previstos: `CameraSettings.cs` (`InitialYawDeg`, `FlightRefDistanceM`), `CameraFormulas.cs` (F6) y `CameraConstraints.cs` (`Jump`, para que con «Reducir movimiento» la altura no se deslice).
+- La curva del vuelo y del giro al norte (arranca y para suave) no la fija la especificación. [PREGUNTA: aplicada la recomendada, curva suave; alternativa: velocidad constante]
+- Con el norte justo detrás (180°), la brújula gira en sentido antihorario.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Presentation/Camera/*`, `CameraFixtures.cs`, `CameraFlightTests.cs`
+1. Los datos de cámara deben incluir `InitialYawDeg` y `FlightRefDistanceM` (> 0) — Consecuencia: con 0, un vuelo de 0 m no termina — Propuesta: deuda (disparador: historia 015a, en su esquema).
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md y production/stories/render-del-terreno-y-camara/historia-012-limites-de-suelo-y-agua.md (las dos modifican `CameraRig.cs`: en serie)
