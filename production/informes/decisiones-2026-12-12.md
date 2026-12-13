@@ -68,3 +68,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D53 | Las horas de amontonar el sobrante se **prevén al confirmar o empezar** el encargo; el jugador ve el total desde el principio | terraformación 010b-2 |
 | D54 | La 010b-2 se **parte**: 010b-2a (sobrante y acopio automático) y 010b-2b (previsión de horas, D53) | terraformación 010b-2 |
 | D55 | `min_flow_depth_m` tiene un **máximo de 0,01 m** (1 cm) | montaje 029 |
+| D56 | Permiso para crear el proyecto **`src/WaterGpu`** (`TheGrass.WaterGpu`, depende de GodotSharp) y añadirlo a la solución | hidrología 029 |
