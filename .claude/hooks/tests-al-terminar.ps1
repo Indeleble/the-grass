@@ -56,7 +56,8 @@ try {
         [Console]::Error.WriteLine("tests-al-terminar.ps1: no se pudo saber de quien son los cambios: $_")
     }
 
-    $testOutput = & dotnet test 'TheGrass.sln' -nologo -v q 2>&1 | ForEach-Object { "$_" }
+    # Slow tests are left to the main session, which runs the whole battery when integrating.
+    $testOutput = & dotnet test 'TheGrass.sln' --filter 'Category!=Slow' -nologo -v q 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -eq 0) { exit 0 }
 
     $relevant = $testOutput | Where-Object { $_ -match '\[FAIL\]|Assert|Expected|Actual|\berror\b|Failed!' }

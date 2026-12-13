@@ -5,6 +5,7 @@
 - Todo (lo que se exige antes de dar algo por hecho): `dotnet test TheGrass.sln`
 - Solo simulación: `dotnet test tests/Simulation.Tests`
 - Solo presentación: `dotnet test tests/Presentation.Tests`
+- Sin las lentas: `dotnet test TheGrass.sln --filter "Category!=Slow"`. Las que tardan más de unos 10 s llevan `[Trait("Category", "Slow")]`; quién pasa qué está en `.claude/rules/sesiones.md`.
 
 Antes de dar algo por hecho: build sin warnings, `dotnet format --verify-no-changes` y tests en verde. "0 tests ejecutados" no es un verde.
 

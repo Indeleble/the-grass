@@ -90,7 +90,7 @@ Si dice que no: no se toca nada y la skill para (sin rama no hay TDD verificable
 ## Fase 7: Refactor (si hace falta)
 Si el código tiene duplicación, nombres poco claros o se pasa de los umbrales de `.claude/rules/codigo.md`, refactoriza sin cambiar el comportamiento y sin tocar los tests. Si no hace falta, dilo.
 
-**La batería completa se pasa una sola vez, aquí,** cuando el código ya no va a cambiar (haya o no refactor): `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test TheGrass.sln` **entero** (no se puede romper lo anterior). Si falla, se corrige, con su commit, y se repite; si no se consigue, **INCOMPLETE**. Con refactor, su commit va aparte y después de este verde: `refactor(<epica>-NNN): …`.
+**La batería completa se pasa una sola vez, aquí,** cuando el código ya no va a cambiar (haya o no refactor): `dotnet build` sin warnings, `dotnet format --verify-no-changes` y `dotnet test TheGrass.sln` **entero** (no se puede romper lo anterior; en una sesión en paralelo, las rápidas y las lentas de lo tocado, según `.claude/rules/sesiones.md`). Si falla, se corrige, con su commit, y se repite; si no se consigue, **INCOMPLETE**. Con refactor, su commit va aparte y después de este verde: `refactor(<epica>-NNN): …`.
 
 ## Fase 8: Verificaciones según el tipo
 - **Cambia la simulación:** avisa de que hace falta `/soak-test` antes de `/story-done`. Si existe SimCli, haz una ejecución corta con semilla fija para comprobar que arranca y anota el hash; la prueba completa es la de `/soak-test`.

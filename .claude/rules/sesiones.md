@@ -43,6 +43,14 @@ La sesión principal lanza las sesiones sin ventana con `powershell -NoProfile -
 - `tools/contexto-historia.ps1 <historia>`: dónde leer (rutas y líneas) para ejecutar una historia sin leer los documentos grandes enteros.
 - `production/estado.md`: estado actual en una página; la principal lo actualiza al integrar.
 
+## Pruebas rápidas y lentas (decisión del usuario, 2026-12-13)
+Las pruebas lentas (más de unos 10 s entre todos sus casos) llevan `[Trait("Category", "Slow")]`.
+- Una sesión en paralelo, también al cerrar una historia y aunque una skill pida la batería completa, pasa:
+  1. las rápidas: `dotnet test TheGrass.sln --filter "Category!=Slow"`;
+  2. las lentas de lo que haya tocado: `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~<Carpeta>"`, una vez por carpeta. Si ha cambiado `data/`, también las de `Content`, `Session` y `SimCli`.
+- La batería completa (`dotnet test TheGrass.sln`, sin filtro) la pasa la principal al integrar, una sola vez para todo lo integrado junto. Si falla, la principal busca la rama responsable.
+- Un test nuevo que tarde más de 10 s lleva la etiqueta desde que se escribe.
+
 ## Herramientas en un worktree
 - `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.
 - El MCP de Godot recibe la ruta del propio worktree, nunca la de `C:\GameDev\The Grass`.
