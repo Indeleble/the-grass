@@ -1,11 +1,11 @@
 # Historia 016: Guardado del agua
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/hidrologia-016-guardado-del-agua
+> **Rama**: sesion/r105-agua
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -26,9 +26,9 @@
 **Comprobado en el código (2026-12-13)**: `WaterStateHashing` (`IHashableState`, `SystemId` = `water`) ya escribe, desde `WaterSimulation.Export()`, paso, lámina, caudales, restos por cara, los R resúmenes, los restos de `RiverInflow` y `RiverBoundary` (los dos tienen `Restore`), las peticiones sin cerrar (`WaterRequests`, en `WaterProcesses.cs`) y la lámina pedida (`WaterPublication`). `WaterSimulation` solo admite una instantánea en el constructor. `SessionStates.RequireSavable` rechaza el estado hasta que sea `ISavableState`.
 
 ## Criterios de aceptación
-- [ ] CA-22d: guardar a mitad, cargar y continuar da el mismo hash que sin guardar.
-- [ ] La sección guarda lámina, caudales por sus bits, R resúmenes pendientes, láminas pedidas pendientes y peticiones sin respuesta; su nombre y versión están en inglés.
-- [ ] Una sección truncada o de otra versión sin migración falla con el diagnóstico del guardado.
+- [x] CA-22d: guardar a mitad, cargar y continuar da el mismo hash que sin guardar.
+- [x] La sección guarda lámina, caudales por sus bits, R resúmenes pendientes, láminas pedidas pendientes y peticiones sin respuesta; su nombre y versión están en inglés.
+- [x] Una sección truncada o de otra versión sin migración falla con el diagnóstico del guardado.
 
 ## Notas de implementación
 - La sección guarda también el resto por cara, además de la lámina y los caudales, y CA-22d lo cubre (decisión D9 del 2026-12-12; agua-nucleo §2).
@@ -57,8 +57,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterSavingTests"` con las firmas de `ISavableState` vacías: los 10 casos de `WaterSavingTests` fallan por `System.NotImplementedException` (en `ImportState`, `StateVersion` o `CaptureForSave`).
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: 7154 + 1231 en verde; lentas de Water: 16 en verde (11 min 47 s). `WaterSavingTests` y `WaterProcessesTests`: 28 en verde. Build sin warnings y `dotnet format --verify-no-changes` limpio. Además de lo pedido, la sección guarda el resumen y la lámina ya publicados (revisión del 2026-12-13, punto 5): tras cargar, los lectores ven lo mismo que en la partida sin cortar. Sin soak (no hay línea base del agua en SimCli).
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-015-procesos-del-paso-y-hash.md (implementada); production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md; production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md. Hidrología 040 (en curso, se da por hecha): empezar con ella integrada.
@@ -66,7 +66,11 @@ N/A — implementar contra los criterios de aceptación.
 - Conflictos: `WaterSimulation.cs` y `WaterStateHashing.cs` con 024 y 033; `WaterProcesses.cs` con 025; `WaterPublication.cs` con 038; no a la vez.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED · Archivos: WaterSaving.cs, WaterSimulation.cs, WaterStateHashing.cs, WaterProcesses.cs, WaterPublication.cs
+Sin cambios obligatorios ni sugerencias con consecuencia. ADR-0012 D2 y D3 (R manda el guardado: la carga conserva el R de la sección) y D4 cumplidos; test (97bdadf6) antes que la implementación (3b61d6e0).

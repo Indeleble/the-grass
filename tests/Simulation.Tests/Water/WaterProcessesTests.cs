@@ -6,6 +6,7 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Tests.Guardado;
 using TheGrass.Simulation.Time;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
@@ -31,6 +32,16 @@ public sealed class WaterProcessesTests
     private const long StormDepth = 400;
     private const int HalfInQ16 = 1 << 15;
 
+    // Day 1 begins four steps before midnight: step 4 closes it, and its deferred daily step runs at step 4 + R.
+    private const int ClosingStep = 4;
+    private const int SecondsPerDay = 86_400;
+
+    private const double VisibleMinDepthM = 0.05;
+    private const double DryMaxMoisturePct = 20;
+    private const int MudStripDays = 10;
+
+    private static readonly int WaterUnitsPerMetre = (int)CpuWaterSolver.UnitsPerElevationUnit * Metre;
+
     private static readonly GridShape Shape = new(Side, Side, 4);
     private static readonly CellIndex[] Inlets = [new(At(1, 1)), new(At(2, 1))];
     private static readonly CellIndex Outlet = new(At(6, 6));
@@ -48,7 +59,9 @@ public sealed class WaterProcessesTests
             .Select(process => process.Id);
 
         Assert.Equal(["water.inputs", "water.step", "water.publish", "buildings.waterlogged"], order);
-        Assert.All(world.Water.All, process => Assert.Equal(Cadence.EveryStep, process.Descriptor.Cadence));
+        Assert.All(
+            world.Water.All.Where(process => process.Descriptor.Phase == StepPhase.PerStep),
+            process => Assert.Equal(Cadence.EveryStep, process.Descriptor.Cadence));
     }
 
     [Fact]
@@ -204,6 +217,74 @@ public sealed class WaterProcessesTests
         Assert.Same(sheet, world.Water.Publication.Sheet);
     }
 
+    // Historia 025: the evaluation of the day is a deferred daily step (ADR-0002 D5; hydrology F0, step 7).
+    [Fact]
+    public void CellStates_AreADeferredDailyStepOfTheWater()
+    {
+        using var world = new TestWorld();
+
+        var daily = Assert.Single(world.Water.All, process => process.Descriptor.Phase == StepPhase.Daily);
+
+        Assert.Equal("water.cell_states", daily.Descriptor.Id);
+        Assert.Equal(Cadence.DeferredDayClose, daily.Descriptor.Cadence);
+    }
+
+    // CA-34 and CA-08d, in what is theirs: the states of day d are evaluated R steps after its close, with the photo
+    // of its last step, not with the water left after it.
+    [Fact]
+    public void StatesOfTheDay_AreEvaluatedRStepsLater_WithThePhotoOfItsLastStep()
+    {
+        var centre = new CellIndex(At(4, 4));
+        using var world = DayWorld(then: (world, step) =>
+        {
+            if (step == ClosingStep + 1)
+            {
+                ChangeInterior(world, -0.2);
+            }
+        });
+
+        world.Run(ClosingStep + Delay - 1);
+        Assert.Equal(CellWaterState.Dry, world.Water.CellStates.At(centre));
+        Assert.Equal(CellWaterStates.NeverWet, world.Water.CellStates.DaysWithoutSheetAt(centre));
+
+        world.Run(1);
+        var photo = Assert.IsType<WaterSheet>(world.Water.Publication.Sheet);
+        Assert.Equal(ClosingStep, photo.Step);
+        Assert.True(photo.Water.Span[centre.Value] >= VisibleMinDepthM * WaterUnitsPerMetre);
+        Assert.True(world.WaterOfCells()[centre.Value] < VisibleMinDepthM * WaterUnitsPerMetre);
+        Assert.Equal(CellWaterState.Wet, world.Water.CellStates.At(centre));
+        Assert.Equal(0, world.Water.CellStates.DaysWithoutSheetAt(centre));
+    }
+
+    // The sheet has one slot: a sheet asked for just before the close keeps the photo of the day from arriving.
+    [Fact]
+    public void PhotoOfTheDayNotPublished_FailsTheDeferredStep()
+    {
+        using var world = DayWorld(then: (world, step) =>
+        {
+            if (step == ClosingStep - 1)
+            {
+                world.Water.Publication.RequestSheet();
+            }
+        });
+
+        world.Run(ClosingStep + Delay - 1);
+
+        var error = Assert.Throws<InvalidOperationException>(() => world.Run(1));
+        Assert.Contains($"photo of step {ClosingStep}", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Hash_IncludesTheCellStates()
+    {
+        var dry = DayWorld(moisturePct: 0);
+        var damp = DayWorld(moisturePct: 100);
+        dry.Run(ClosingStep + Delay);
+        damp.Run(ClosingStep + Delay);
+
+        AssertHashesDiffer(dry, damp);
+    }
+
     // CA-22a, within one process: the same world and the same orders give the same hash.
     [Fact]
     public void SameWorldAndOrders_GiveTheSameHash()
@@ -302,7 +383,48 @@ public sealed class WaterProcessesTests
         Assert.Throws<InvalidOperationException>(() => world.Run(1));
     }
 
-    private static int At(int x, int z) => (z * Side) + x;
+    internal static int At(int x, int z) => (z * Side) + x;
+
+    /// <summary>
+    /// A world whose day 1 closes at <see cref="ClosingStep"/>, with 0.2 m on every inner cell from step 1 and then
+    /// the commands of the test.
+    /// </summary>
+    internal static TestWorld DayWorld(double moisturePct = 0, Action<TestWorld, long>? then = null)
+    {
+        var world = new TestWorld(startSecondOfDay: SecondsPerDay - (ClosingStep * StepSeconds), moisturePct: moisturePct);
+        world.OnCommands = step =>
+        {
+            if (step == 1)
+            {
+                ChangeInterior(world, 0.2);
+            }
+
+            then?.Invoke(world, step);
+        };
+
+        return world;
+    }
+
+    // Deposits or withdraws the same depth on every cell inside the rim.
+    internal static void ChangeInterior(TestWorld world, double depthM)
+    {
+        var units = (int)Math.Round(Math.Abs(depthM) * WaterUnitsPerMetre);
+        for (var z = 1; z < Side - 1; z++)
+        {
+            for (var x = 1; x < Side - 1; x++)
+            {
+                var cell = new CellIndex(At(x, z));
+                if (depthM > 0)
+                {
+                    world.Water.Requests.Deposit(new WaterDeposit(cell, units));
+                }
+                else
+                {
+                    world.Water.Requests.Withdraw(new WaterWithdrawal(cell, 1, cell.Value, units));
+                }
+            }
+        }
+    }
 
     private static void AssertHashesDiffer(TestWorld first, TestWorld second)
     {
@@ -388,13 +510,18 @@ public sealed class WaterProcessesTests
     }
 
     /// <summary>A world of the water processes alone, with the terrain recorder closing phase 1.</summary>
-    private sealed class TestWorld : IDisposable
+    internal sealed class TestWorld : IDisposable
     {
         private readonly TerrainGrid _grid;
         private readonly SimulationStep _step;
 
         public TestWorld(
-            WaterState? state = null, WaterChunkSummary? pending = null, long stormStep = -1, long nextWaterStep = 1)
+            WaterState? state = null,
+            WaterChunkSummary? pending = null,
+            long stormStep = -1,
+            long nextWaterStep = 1,
+            int startSecondOfDay = 0,
+            double moisturePct = 0)
         {
             _grid = Grid();
             var bed = Enumerable.Range(0, Shape.CellCount).Select(cell => _grid.Effective(new CellIndex(cell))).ToArray();
@@ -409,11 +536,14 @@ public sealed class WaterProcessesTests
 
             (River, Boundary) = WaterProcessesTests.River();
             Water = new WaterProcesses(
-                simulation, new WaterInputSources(_grid, _grid.ChangeRecorder.Changes, new OneStorm(stormStep), River, Boundary));
+                simulation,
+                new WaterInputSources(_grid, _grid.ChangeRecorder.Changes, new OneStorm(stormStep), River, Boundary),
+                new CellWaterStates(Shape, VisibleMinDepthM, DryMaxMoisturePct, MudStripDays),
+                new CellWaterStatesTests.FixedMoisture(moisturePct));
 
             IStepProcess[] processes = [new CommandProbe(step => OnCommands?.Invoke(step)), _grid.ChangeRecorder, .. Water.All];
-            _step = new SimulationStep(
-                new WorldTimeParameters(StepSeconds, 2_400, DaysPerSeason, 0), Queue(), processes);
+            var time = new WorldTimeParameters(StepSeconds, 2_400, DaysPerSeason, startSecondOfDay);
+            _step = new SimulationStep(time, Queue(), processes, deferred: new DeferredDayState(time, Delay));
         }
 
         public RecordingSolver Solver { get; }
@@ -435,6 +565,15 @@ public sealed class WaterProcessesTests
         }
 
         public ulong Hash() => new StateHasher([Water.State]).Compute().Total;
+
+        public long CompletedSteps => _step.StepCount;
+
+        /// <summary>Loads the water a save holds and resumes the clock where it stopped, as a load does.</summary>
+        public void Load(byte[] savedWater, long completedSteps)
+        {
+            SavableStateRoundTrip.Load(Water.State, savedWater, Water.State.StateVersion);
+            _step.Resume(completedSteps);
+        }
 
         public int[] WaterOfCells()
         {
@@ -487,7 +626,7 @@ public sealed class WaterProcessesTests
     }
 
     /// <summary>The twin, noting the input of every step it begins.</summary>
-    private sealed class RecordingSolver(CpuWaterSolver inner) : IWaterSolver
+    internal sealed class RecordingSolver(CpuWaterSolver inner) : IWaterSolver
     {
         private int _pending;
 
