@@ -177,6 +177,55 @@ public sealed class RoadPlanTopologyTests
         Assert.Equal([RoadPlanReasons.MinRing], part.Reasons.Select(reason => reason.Code));
     }
 
+    // CA-05d, two nodes on a section the plan splits: the section, once split, joins them already.
+    [Theory]
+    [InlineData("double crossing")]
+    [InlineData("two anchored ends")]
+    [InlineData("node and anchored end")]
+    public void Ring_OfTwoNodesOnASectionThePlanSplits_IsNotBuildable(string shape)
+    {
+        var network = new TestNetwork();
+        var split = network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 0, Path);
+        var onSplit = new Anchor(AnchorKind.Segment, split.Value);
+        var plan = shape switch
+        {
+            "double crossing" => Plan(new RoadPlanSection(
+                new Stroke(
+                    [new(new(75_000, 105_000)), new(new(85_000, 95_000)), new(new(115_000, 95_000)), new(new(125_000, 105_000))],
+                    [default(Primitive), default(Primitive), default(Primitive)]),
+                Path)),
+            "two anchored ends" => Plan(new RoadPlanSection(
+                new Stroke([new(new(80_000, 100_000), onSplit), new(new(120_000, 100_000), onSplit)], [new Primitive(8_000)]),
+                Path)),
+            _ => Plan(new RoadPlanSection(
+                new Stroke(
+                    [new(new(60_000, 100_000), new(AnchorKind.Node, network.FirstNode.Value)), new(new(100_000, 100_000), onSplit)],
+                    [new Primitive(8_000)]),
+                Path)),
+        };
+
+        var parts = Evaluate(network, plan).Parts.Single();
+
+        Assert.Equal(PlanPartClass.NotBuildable, parts.Class);
+        Assert.True(HasReason(parts, RoadPlanReasons.MinRing));
+    }
+
+    // CA-02 on a diagonal section: the stroke ends a millimetre past the axis, and the T is still one node.
+    [Fact]
+    public void Plan_EndingJustPastADiagonalSection_SharesASingleTNode()
+    {
+        var network = new TestNetwork();
+        var joined = network.AddSection(new(60_000, 60_000), 0, new(140_000, 140_000), 0, Path);
+        var end = new StrokePoint(new(100_000, 100_001), new(AnchorKind.Segment, joined.Value));
+        var plan = Plan(new RoadPlanSection(
+            new Stroke([new StrokePoint(new(100_000, 70_000)), end], [default(Primitive)]), Path));
+
+        var stops = Resolve(network, plan).Single().Stops;
+
+        Assert.Equal([RoadStopKind.NewNode, RoadStopKind.OnSection], stops.Select(stop => stop.Kind));
+        AssertParts(network, plan, PlanPartClass.Buildable);
+    }
+
     // CA-05d, three nodes
     [Fact]
     public void Ring_OfThreeNodes_IsBuildable()

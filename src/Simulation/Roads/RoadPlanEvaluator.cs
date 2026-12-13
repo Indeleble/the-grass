@@ -157,18 +157,29 @@ internal sealed class RoadPlanChecks
         return twice ? [ClassedReason.NotBuildable(RoadPlanReasons.MinRing, 2)] : [];
     }
 
-    private bool JoinedByTheNetwork(RoadStop first, RoadStop second)
+    // An existing section, once the plan splits it, joins each of its nodes to the next one along it.
+    private bool JoinedByTheNetwork(RoadStop first, RoadStop second) =>
+        RoadPlanTopology.Near(_roads, _rules, [PositionOf(first), PositionOf(second)], 0)
+            .Select(NodesAlong)
+            .Any(nodes => nodes.Zip(nodes.Skip(1)).Any(pair => pair == (first, second) || pair == (second, first)));
+
+    private List<RoadStop> NodesAlong(NearSection near)
     {
-        if (first.Kind != RoadStopKind.ExistingNode || second.Kind != RoadStopKind.ExistingNode)
-        {
-            return false;
-        }
+        var added = _newStops.Where(stop => stop.Kind == RoadStopKind.OnSection && stop.EntityId == near.Section.Id.Value)
+            .Select(Normal)
+            .OrderBy(stop => RoadPlanTopology.ClosestOn(near.Axis, stop.Position).LengthAlongMm)
+            .ThenBy(stop => stop.Position.X)
+            .ThenBy(stop => stop.Position.Z);
 
-        var ends = new[] { first.EntityId, second.EntityId }.Order().ToArray();
-
-        return RoadPlanTopology.Near(_roads, _rules, [first.Position, second.Position], 0)
-            .Any(near => new[] { near.Section.Start.Value, near.Section.End.Value }.Order().SequenceEqual(ends));
+        return [ExistingStop(near.Section.Start), .. added, ExistingStop(near.Section.End)];
     }
+
+    private static RoadStop ExistingStop(RoadNodeId id) =>
+        Normal(new(RoadStopKind.ExistingNode, default, id.Value, null, false));
+
+    // A normalised existing node keeps only its id.
+    private Mm2 PositionOf(RoadStop stop) =>
+        stop.Kind == RoadStopKind.ExistingNode ? _roads.Node(new RoadNodeId(stop.EntityId)).Position : stop.Position;
 
     private (RoadStop, RoadStop) PairOf(int section, int stop)
     {

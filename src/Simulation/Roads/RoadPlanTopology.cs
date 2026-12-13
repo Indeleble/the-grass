@@ -133,11 +133,18 @@ internal sealed class SectionResolver
             .ThenBy(stop => stop.Stop.Kind)
             .ThenBy(stop => stop.Stop.EntityId)
             .DistinctBy(stop => stop.Stop.Identity)
-            .Where(stop => stop.Stop.Identity != start.Identity && stop.Stop.Identity != end.Identity)
+            .Where(stop => !IsTheEnd(stop.Stop, start) && !IsTheEnd(stop.Stop, end))
             .ToList();
 
         return Build(start, interior, end);
     }
+
+    // An end on a section is its only junction there: a crossing with that section closer than the spacing,
+    // from rounding the axis to millimetres, is that same end (rule 1).
+    private bool IsTheEnd(RoadStop stop, RoadStop end) =>
+        stop.Identity == end.Identity
+        || (stop.Kind == RoadStopKind.OnSection && end.Kind == RoadStopKind.OnSection && stop.EntityId == end.EntityId
+            && RoadPlanTopology.SquaredDistance(stop.Position, end.Position) < _spacingSquared);
 
     private RoadStop ResolveEnd(StrokePoint point)
     {

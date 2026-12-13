@@ -87,6 +87,11 @@ Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simu
 3. La deuda de geometría 018 (calzada que atraviesa una unión sin unirse) queda cubierta por el solape cuando su superficie toca otro tramo sin nodo común; el caso de la plataforma de la unión es de 005 — Propuesta: deuda cerrada para la parte de tramos; la de plataformas, a 005.
 4. `RoadPlanChecks` consulta la red varias veces por tramo y por nodo (`SectionsNear`) — Consecuencia: coste mayor del necesario en planos largos — Propuesta: medir con SimCli o en el presupuesto de la vista previa (criterio 4 de ADR-0016).
 
+### Corrección tras la revisión independiente (2026-12-13, sesión r89-caminos)
+Hallazgos 1 y 2 de `production/informes/revisiones/codigo-2026-12-13.md`. Tests antes que la corrección (commit 0c0b0960); fallo inicial: los tres casos del anillo salían `Buildable` y la T daba `[NewNode, OnSection, OnSection]`.
+1. CA-05d: `JoinedByTheNetwork` solo veía dos nodos existentes. Ahora ordena a lo largo de cada tramo cercano sus dos nodos y los nodos `OnSection` que el plano le añade, y da por unidos a los consecutivos. Cubre el doble cruce, dos extremos anclados al mismo tramo y nodo del tramo con T sobre él (`Ring_OfTwoNodesOnASectionThePlanSplits_IsNotBuildable`). De paso, la posición de un nodo existente para buscar tramos cercanos se toma de la red (el par normalizado la tenía a cero).
+2. T en tramo diagonal: se reprodujo (trazo que acaba 1 mm más allá del eje de un tramo a 45°). Un cruce con el mismo tramo de un extremo `OnSection`, a menos de la separación, es ese extremo y no crea otra parada (`Plan_EndingJustPastADiagonalSection_SharesASingleTNode`).
+
 ## Dependencias
 - Depende de: production/stories/caminos/historia-001-tipos-de-camino-en-datos.md; historia-003-la-red-como-estado.md; production/stories/geometria-compartida/historia-009-punto-del-eje-mas-cercano.md; production/stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md
 - Desbloquea: historias 005 a 010 y 017 de esta épica
