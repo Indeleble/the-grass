@@ -41,4 +41,7 @@ public sealed record CameraSettings
     public required double MinFlightDurationS { get; init; }
 
     public required double MaxFlightDurationS { get; init; }
+
+    /// <summary>How long the camera takes to come back once a limit stops acting.</summary>
+    public required double SmoothingSeconds { get; init; }
 }

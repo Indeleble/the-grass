@@ -1,7 +1,7 @@
 # Historia 009: Proyección, rayo del cursor y planos de recorte
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,11 +25,11 @@
 - Límite: sin asignaciones por fotograma.
 
 ## Criterios de aceptación
-- [ ] De los cuatro valores efectivos sale la posición y las matrices de vista y proyección; el pivote proyecta en el centro de la vista (± 0,5 px).
-- [ ] Un punto proyectado y el rayo de ese píxel pasan por el mismo punto (± 0,1 m a 100 m).
-- [ ] CA-46: a `distancia_max_m`, 90° y 45° de rotación, las cuatro esquinas del mapa caen dentro de la vista.
-- [ ] F3: 0,086 m/px a 100 m con 50° y 1080 px (± 0,002); 0,0496 con 30° y 0,185 con 90°.
-- [ ] Recorte: cercano proporcional a la distancia efectiva y lejano `distancia_vision_m`, con el tope de la relación.
+- [x] De los cuatro valores efectivos sale la posición y las matrices de vista y proyección; el pivote proyecta en el centro de la vista (± 0,5 px).
+- [x] Un punto proyectado y el rayo de ese píxel pasan por el mismo punto (± 0,1 m a 100 m).
+- [x] CA-46: a `distancia_max_m`, 90° y 45° de rotación, las cuatro esquinas del mapa caen dentro de la vista.
+- [x] F3: 0,086 m/px a 100 m con 50° y 1080 px (± 0,002); 0,0496 con 30° y 0,185 con 90°.
+- [x] Recorte: cercano proporcional a la distancia efectiva y lejano `distancia_vision_m`, con el tope de la relación.
 
 ## Notas de implementación
 - La convención de ejes ya la fijó la historia 008 (`CameraState.cs`: pivote en metros desde la esquina (0, 0), norte en −Z, rotación en el sentido de las agujas del reloj); aquí se respeta y `Game` la usa sin recalcular.
@@ -49,15 +49,20 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Camera/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `ad1d1738`, CS0246 (`CameraProjection` y `CameraViewport` no existen).
+**Verde final** (lo rellena /dev-story): pruebas rápidas en verde (Presentation 1217, Simulation 7023) y `dotnet format` sin cambios en las carpetas `Camera`. En `4ec57cd3` la tolerancia del test de las matrices pasó de 1 mm a 1 cm: en `float` a 2 km del origen el error es de unos 5 mm.
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md (implementada)
 - Desbloquea: historias 010 y 019 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CameraProjection.cs`, `CameraClipping.cs`, `CameraProjectionTests.cs`
+1. El cercano al 1 % de la distancia recortaba el suelo con la cámara a 1,5 m y 1000 m de distancia — Consecuencia: agujeros en el terreno cercano — Propuesta: arreglado en `bddc4118` (test) y `4a7bca54` (0,1 %; tope de la relación 200 000).
+2. `CameraProjection` no admite una vista de alto cero (ventana minimizada): `System.Numerics` lanza — Consecuencia: excepción si `Game` la construye minimizado — Propuesta: deuda (disparador: historia 019, que no la construye mientras `CameraRig` esté congelada).

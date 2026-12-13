@@ -9,19 +9,21 @@ public sealed class CameraRig
     private const double FullTurnDeg = 360;
 
     private readonly CameraSettings _settings;
-    private readonly double _mapSizeM;
+    private readonly CameraConstraints _limits;
     private CameraState _desired;
     private double _viewAspect;
     private bool _minimised;
 
-    public CameraRig(CameraSettings settings, double mapSizeM, double viewAspect, CameraState initial)
+    public CameraRig(CameraSettings settings, CameraConstraints limits, double viewAspect, CameraState initial)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(limits);
 
         _settings = settings;
-        _mapSizeM = mapSizeM;
+        _limits = limits;
         ViewAspect = viewAspect;
         _desired = initial;
+        Constrain(TimeSpan.Zero);
     }
 
     /// <summary>
@@ -45,7 +47,17 @@ public sealed class CameraRig
     public CameraState Desired => _desired;
 
     /// <summary>What is seen: the desired values within the limits.</summary>
-    public CameraState Effective => _desired with { DistanceM = Math.Min(_desired.DistanceM, MaxDistanceM()) };
+    public CameraState Effective => _desired with
+    {
+        DistanceM = Math.Min(_desired.DistanceM, MaxDistanceM()),
+        PitchDeg = _limits.PitchDeg,
+    };
+
+    /// <summary>The height of the pivot, in metres: that of the ground or of the water over it.</summary>
+    public double PivotHeightM => _limits.PivotHeightM;
+
+    /// <summary>The view is higher than asked because of the ground or the water.</summary>
+    public bool LimitedByGround => _limits.PitchDeg > _desired.PitchDeg;
 
     public void Update(CameraMoves moves, double zoomSteps, TimeSpan elapsed)
     {
@@ -63,7 +75,12 @@ public sealed class CameraRig
             * _settings.RotationSpeedDegPerS * seconds;
         Pan(moves, turnDeg, seconds);
         _desired = _desired with { YawDeg = Wrap(_desired.YawDeg + turnDeg) };
+        Constrain(elapsed);
     }
+
+    // The controls change the desired values first; the effective ones come from them (rule 5).
+    private void Constrain(TimeSpan elapsed) =>
+        _limits.Resolve(_desired with { DistanceM = Effective.DistanceM }, elapsed);
 
     private void Zoom(double steps)
     {
@@ -79,7 +96,14 @@ public sealed class CameraRig
     private void Tilt(CameraMoves moves, double seconds)
     {
         var tiltDeg = Axis(moves, CameraMoves.TiltUp, CameraMoves.TiltDown) * _settings.PitchSpeedDegPerS * seconds;
-        _desired = _desired with { PitchDeg = Math.Clamp(_desired.PitchDeg + tiltDeg, _settings.MinPitchDeg, ZenithDeg) };
+        if (tiltDeg == 0)
+        {
+            return;
+        }
+
+        // Away from the limit it starts from what is seen, so there is no dead zone; towards it, from what was asked.
+        var fromDeg = tiltDeg > 0 ? Math.Max(_desired.PitchDeg, _limits.PitchDeg) : _desired.PitchDeg;
+        _desired = _desired with { PitchDeg = Math.Clamp(fromDeg + tiltDeg, _settings.MinPitchDeg, ZenithDeg) };
     }
 
     private void Pan(CameraMoves moves, double turnDeg, double seconds)
@@ -101,13 +125,13 @@ public sealed class CameraRig
 
         _desired = _desired with
         {
-            PivotX = Math.Clamp(_desired.PivotX + (((ahead * sin) + (aside * cos)) * length), 0, _mapSizeM),
-            PivotZ = Math.Clamp(_desired.PivotZ + (((aside * sin) - (ahead * cos)) * length), 0, _mapSizeM),
+            PivotX = Math.Clamp(_desired.PivotX + (((ahead * sin) + (aside * cos)) * length), 0, _limits.MapSizeM),
+            PivotZ = Math.Clamp(_desired.PivotZ + (((aside * sin) - (ahead * cos)) * length), 0, _limits.MapSizeM),
         };
     }
 
     private double MaxDistanceM() => CameraFormulas.MaxDistanceM(
-        _mapSizeM,
+        _limits.MapSizeM,
         _settings.FullViewMargin,
         CameraFormulas.MinFieldOfViewDeg(_settings.FieldOfViewDeg, ViewAspect),
         _settings.MaxDistanceCapM);

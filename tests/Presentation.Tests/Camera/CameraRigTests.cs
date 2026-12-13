@@ -13,7 +13,13 @@ public class CameraRigTests
 
     private static readonly CameraState Centre = new(2000, 2000, 100, 0, 45);
 
-    private static CameraRig Rig(CameraState initial) => new(CameraFixtures.Initial, MapSizeM, Wide, initial);
+    private static CameraRig Rig(CameraState initial)
+    {
+        var flat = CameraFixtures.Relief(MapSizeM, (_, _) => 0);
+        var limits = new CameraConstraints(CameraFixtures.Initial, flat, new DryGround(), MapSizeM);
+
+        return new CameraRig(CameraFixtures.Initial, limits, Wide, initial);
+    }
 
     // One second in frames of the same length.
     private static void Hold(CameraRig rig, CameraMoves moves, int frames = 60, double seconds = 1)

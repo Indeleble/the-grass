@@ -1,7 +1,7 @@
 # Historia 012: Altura mínima sobre suelo y agua (límite duro)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -26,11 +26,11 @@
 **Comprobado en el código (2026-12-13)**: el suelo es `TerrainHeightSampler` (`src/Presentation/View/`, historia 002, hecha), una clase sellada sobre `MirrorLayer<int>`; `WorldPoint` ya existe.
 
 ## Criterios de aceptación
-- [ ] CA-11: la inclinación efectiva sube a 17,46° a 5 m; la deseada no cambia.
-- [ ] CA-11c: la vuelta es monótona e igual con fotogramas de 10, 20 y 30 ms.
-- [ ] CA-11d: subir parte del valor efectivo, bajar solo cambia el deseado; se expone «limitada por el suelo».
-- [ ] CA-11b: 1000 secuencias con semilla fija sobre relieve sintético sin violar los límites.
-- [ ] CA-13, CA-13b: con agua, el límite y el pivote usan la superficie.
+- [x] CA-11: la inclinación efectiva sube a 17,46° a 5 m; la deseada no cambia.
+- [x] CA-11c: la vuelta es monótona e igual con fotogramas de 10, 20 y 30 ms.
+- [x] CA-11d: subir parte del valor efectivo, bajar solo cambia el deseado; se expone «limitada por el suelo».
+- [x] CA-11b: 1000 secuencias con semilla fija sobre relieve sintético sin violar los límites.
+- [x] CA-13, CA-13b: con agua, el límite y el pivote usan la superficie.
 
 ## Notas de implementación
 - El agua entra por una interfaz inyectada (`IWaterSurfaceView`); el proveedor real es la historia 021.
@@ -61,15 +61,26 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Camera/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `7c180d35`, CS0246 (`IWaterSurfaceView` no existe).
+**Verde final** (lo rellena /dev-story): `15fd0c9a`; build con 0 avisos, `dotnet format` limpio y pruebas rápidas en verde (Presentation 1231, Simulation 7023).
+
+## Decisiones de la implementación
+- `CameraState.cs` no cambia: la inclinación efectiva y «limitada por el suelo» salen de `CameraRig` (`Effective`, `LimitedByGround`, `PivotHeightM`).
+- La distancia efectiva no se acorta por el suelo ni el agua: el pivote nunca queda más de `distancia − altura_min` bajo su suelo, así que a 90° siempre se cumple. Acortarla es de la 013 (terreno interpuesto y objetos).
+- `[PREGUNTA: aplicada la recomendada]` La altura del pivote se suaviza en los dos sentidos (regla 5, casos límite: «el pivote la sigue suavizado»). Si el suelo sube de golpe, la cámara lo compensa en ese fotograma subiendo la inclinación, que vuelve al llegar el pivote. Alternativa: el pivote sube al instante y solo baja suavizado.
+- `CameraRig` recibe `CameraConstraints`, que guarda el lado del mapa.
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-002-muestreo-de-altura.md (hecha) y production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md (implementada)
 - Desbloquea: historias 013, 014 y 021 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CameraConstraints.cs`, `IWaterSurfaceView.cs`, `CameraRig.cs`, `CameraFormulas.cs`, `CameraSettings.cs`, tests de `Camera/`
+1. Nada rechaza `SmoothingSeconds` ≤ 0; con 0 la vuelta da NaN — Consecuencia: cámara rota con datos mal escritos — Propuesta: deuda (disparador: historia 015a, que lo lleva a `data/` con su rango 0,1–1).
+2. Al desplazarse sobre una pendiente, la altura del pivote varía ligeramente con la tasa de fotogramas (el objetivo cambia en cada fotograma); la vuelta con objetivo fijo no — Consecuencia: diferencia de centímetros entre equipos, solo visual — Propuesta: deuda (disparador: si se nota en la historia 019).
