@@ -37,7 +37,7 @@
 - El trabajo de la roca cortada (`SegmentsOf` cuenta todo el corte como tierra) es de la 013.
 
 ## Fuera de alcance
-- Dónde se guarda el excedente (010) y las reservas (011).
+- Dónde se guarda el excedente (010b) y las reservas (011).
 - CA-50b (tierra entre encargos del mismo camino): va en la 014a, que es donde nace el grupo del camino.
 
 ## Archivos
@@ -62,7 +62,7 @@ N/A — implementar contra los criterios de aceptación.
 `dotnet test TheGrass.sln --filter "Category!=Slow"`: 1126 (Presentation) y 6954 (Simulation) pasan, 0 fallan. Sin pruebas lentas en `World`. `dotnet format --verify-no-changes` correcto; build sin warnings.
 
 ## Desviaciones
-- [PREGUNTA: aplicada la recomendada] CA-02d fallaba (113,5 m³ frente a 207,2 ± 50) porque el talud de la historia 005 arrancaba en el centro de la celda del borde, aunque F1 cuenta esa celda entera como zona. Ahora arranca en el borde de la celda (media celda de recorrido hasta la primera muestra) y el ancho máximo se mide igual. Cambia las cotas esperadas de `TargetSurfaceTests`: el talud sobre pendiente de −20° pasa de 19,5 a 23,1 m y el límite de ancho del caso de 2 m, de 4 a 4,24 m. Se puede revertir con los commits `57842c82`, `149a6a73` y `0f172ff1`.
+- Decisión del usuario (D50, 2026-12-13): el talud arranca en el borde de la zona dibujada. CA-02d fallaba (113,5 m³ frente a 207,2 ± 50) porque el talud de la historia 005 arrancaba en el centro de la celda del borde, aunque F1 cuenta esa celda entera como zona. Ahora arranca en el borde de la celda (media celda de recorrido hasta la primera muestra) y el ancho máximo se mide igual. Cambia las cotas esperadas de `TargetSurfaceTests`: el talud sobre pendiente de −20° pasa de 19,5 a 23,1 m y el límite de ancho del caso de 2 m, de 4 a 4,24 m. Se puede revertir con los commits `57842c82`, `149a6a73` y `0f172ff1`.
 - El balance recibe el relleno solo por su total; el excedente por tipo de tierra llega con la reserva (011).
 - Sin soak (no lo pide esta sesión).
 

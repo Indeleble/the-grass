@@ -44,10 +44,11 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 005 | Talud sobre la rejilla | Lógica | Implementada | 0008, 0016 | P-F |
 | 006 | Encargos como estado | Lógica | Implementada | 0005, 0006 | P-F |
 | 007 | Confirmar y validez | Lógica | Implementada | 0003 | P-F |
-| 008 | Aplicar tramo en validación | Integración | Lista | 0008 | P-F |
-| 009 | Balance de tierra | Lógica | Lista | 0004, 0008 | P-F |
-| 010 | Acopios | Lógica | Lista | 0006, 0008 | P-F |
-| 011 | Reservas de tierra | Lógica | Lista | 0003, 0004 | P-F |
+| 008 | Aplicar tramo en validación | Integración | Implementada | 0008 | P-F |
+| 009 | Balance de tierra | Lógica | Implementada | 0004, 0008 | P-F |
+| 010a | Ocupación de celdas por entidad en la rejilla | Lógica | Lista | 0008, 0003 | `src/Simulation/World/Terrain/` |
+| 010b | Acopios | Lógica | Lista (tras 010a) | 0006, 0008 | P-F, `src/Simulation/Resources/` |
+| 011 | Reservas de tierra | Lógica | Lista (tras 010b) | 0003, 0004 | P-F |
 | 012 | Muros | Lógica | Lista | 0006, 0008 | P-F |
 | 012b | Demoler muros | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 013a | Datos de la generación a la vista | Lógica | Lista (reclama archivos de generación y rejilla) | 0008, 0009 | — |
@@ -73,9 +74,9 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 
 ## Dependencias
 - Rejilla del terreno (hecha), comandos, entidades, recursos y materiales; generación del mapa (datos de roca y mapa del agua, por la 013a), hidrología (lámina por celda: 002 y 015, sin hacer), caminos (huellas, por la interfaz de solo lectura de la 014a).
-- **Terraformación antes de caminos 010** (D3 del usuario, 2026-12-12). Alcance mínimo para el primer hito: **001 a 009 y 014a**. `[PREGUNTA: aplicada la recomendada]` Los acopios y las reservas (010 y 011) quedan detrás: un relleno de un camino que no cubre su propia tierra queda «esperando tierra» (regla 4), no rechazado.
+- **Terraformación antes de caminos 010** (D3 del usuario, 2026-12-12). Alcance mínimo para el primer hito: **001 a 009 y 014a**. `[PREGUNTA: aplicada la recomendada]` Los acopios y las reservas (010a, 010b y 011) quedan detrás: un relleno de un camino que no cubre su propia tierra queda «esperando tierra» (regla 4), no rechazado.
 - La 014 se partió en 014a (puerto de encargos de un camino, antes de caminos 010) y 014b (respetar caminos y borrar lo pisado, después de caminos 011) para romper el ciclo caminos 010 → terraformación 014 → caminos 011 → caminos 010.
-- La 010 ya no espera a `recursos-y-materiales/historia-013` (bloqueada): la celda libre más cercana se inyecta.
+- La 010 se partió en 010a (ocupación en la rejilla) y 010b (acopios) (D51 del usuario, 2026-12-13). La 010b no espera a `recursos-y-materiales/historia-013` (bloqueada): la celda libre más cercana se inyecta.
 - **Raíz de composición** (D2 del usuario): registrar comandos y códecs, la etapa de la fase 1 (008), el proceso de Bajo agua de la fase 2 (017), las secciones de guardado y hash (022), la tabla de `data/` y el traspaso de los datos de generación (013a) es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register`, su etapa o su proceso; no tocan la raíz.
 - Registrar la tabla de `data/` (001) toca tres sitios: `tools/SimCli/Program.cs`, `DataFolderTests` y `WorldTimeDataTests`. La 001 y la 023 tocan `tools/SimCli/Program.cs`: no van a la vez.
 - Desbloquea: minería (020), caminos 010 (014a), caminos de rasante fija con colonos, herramienta de terreno.
@@ -83,7 +84,7 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 ## Orden
 1. 001 → 002, 003 y 004 en paralelo.
 2. 005 y 006 → 007 → 008 → 009 → **014a** → caminos 010 (con caminos 005 a 009) → caminos 011. En paralelo desde la 007: 021 (sin plantas).
-3. 010 → 011 → 012 → 012b; 015 (tras 011 y 012); 026 (tras 010).
+3. 010a → 010b → 011 → 012 → 012b; 015 (tras 011 y 012); 026 (tras 010b).
 4. 013a → 013 → 016 (tras 015 y 026) → 025 (tras 014a y 014b). 019 y 020 tras 012 y 015.
 5. 017 y 018 cuando estén hidrología 002 y 015 (018 tras 013a).
 6. 014b tras caminos 011, 018 y 024.

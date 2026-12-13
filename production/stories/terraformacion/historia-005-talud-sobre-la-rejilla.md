@@ -56,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Desviaciones y decisiones propias
 - CA-51 (geometría) **no queda cubierta**: el talud sobre un muro dentro del área necesita los muros del encargo (historia 012), que este cálculo no recibe. [PREGUNTA: aplicada la recomendada: se cubre en la historia 012]
-- [PREGUNTA: aplicada la recomendada] El talud se mide desde el centro de la celda del borde, y `max_batter_width_m` igual.
+- Decisión del usuario (D50, 2026-12-13): el talud arranca en el borde de la zona dibujada, no en el centro de la última celda, y `max_batter_width_m` se mide igual. Aplicado en la historia 009 (commit `0f172ff1`); sustituye a la medida desde el centro que hizo esta historia.
 - [PREGUNTA: aplicada la recomendada] Si el talud de una celda del borde no aterriza, se marca esa celda y sus celdas de talud no entran en la huella.
 - D44 (2026-12-13): la marca por celda es dato de la simulación; en pantalla se dibuja como un trozo del borde de la forma dibujada, sin casilla (terraformación, CA-99).
 - [PREGUNTA: aplicada la recomendada] En el borde del mapa el talud se recorta; no lo hace no construible.

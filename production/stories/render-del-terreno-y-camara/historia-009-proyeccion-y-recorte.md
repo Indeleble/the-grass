@@ -1,13 +1,13 @@
 # Historia 009: Proyección, rayo del cursor y planos de recorte
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (carpetas de la historia 007)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-009-proyeccion-y-recorte
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa**: permiso de las carpetas de cámara (historia 007).
@@ -32,7 +32,9 @@
 - [ ] Recorte: cercano proporcional a la distancia efectiva y lejano `distancia_vision_m`, con el tope de la relación.
 
 ## Notas de implementación
-- La convención de ejes (norte, rotación) se fija aquí y la usa `Game` sin recalcular.
+- La convención de ejes ya la fijó la historia 008 (`CameraState.cs`: pivote en metros desde la esquina (0, 0), norte en −Z, rotación en el sentido de las agujas del reloj); aquí se respeta y `Game` la usa sin recalcular.
+- **Comprobado en el código (2026-12-13)**: `CameraRig.Effective`, `CameraSettings.FieldOfViewDeg` y `ViewDistanceM` y `CameraFormulas.MaxDistanceM` (F4) ya existen. La altura del pivote llega como argumento (la calcula la 012).
+- F3 va en `CameraProjection.cs`, no en `CameraFormulas.cs`, para no pisar a la 012.
 
 ## Fuera de alcance
 - Cortar el rayo con el terreno (historia 010).
@@ -51,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md
+- Depende de: production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md (implementada)
 - Desbloquea: historias 010 y 019 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
