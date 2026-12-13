@@ -51,7 +51,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 010b-2a | Sobrante de las obras y acopio automático | Lógica | Implementada | 0006, 0008, 0015 | P-F, `src/Simulation/Resources/` |
 | 010b-2b | Previsión de las horas de amontonar el sobrante | Lógica | Implementada | 0006, 0008 | P-F |
 | 011a | Reservas de relleno desde acopios | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
-| 011b | Tierra y piedra comprometidas | Lógica | Lista (tras 011a) | 0003, 0004 | P-F, `src/Simulation/Resources/` |
+| 011b | Tierra y piedra comprometidas | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
 | 012 | Muros | Lógica | Lista | 0006, 0008 | P-F |
 | 012b | Demoler muros | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 013a | Datos de la generación a la vista | Lógica | Lista (reclama archivos de generación y rejilla) | 0008, 0009 | — |
