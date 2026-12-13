@@ -70,14 +70,8 @@ internal static class SlopeCheck
         }
 
         var after = Gradient(site, triangle, isAfter: true);
-        // A triangle only partly changed that gets no steeper is the natural slope the order leaves alone. A wall
-        // of the order does not stand yet, so what was there before is the gentler of with and without walls.
-        var isNew = changed == triangle.Length
-            || (changed > 0 && after > Math.Min(
-                Gradient(site, triangle, isAfter: false),
-                Gradient(
-                    triangle[1].Current.Units - (double)triangle[0].Current.Units,
-                    triangle[2].Current.Units - (double)triangle[0].Current.Units)));
+        // A triangle only partly changed that gets no steeper is the natural slope the order leaves alone.
+        var isNew = changed == triangle.Length || (changed > 0 && after > Gradient(site, triangle, isAfter: false));
         if (!isNew || after <= limit)
         {
             return;
@@ -102,7 +96,8 @@ internal static class SlopeCheck
         return risePerM * CellM;
     }
 
-    // The levels as the walls show them: each end of a side as seen from the other one.
+    // Each end of a side as seen from the other one. A wall only holds: it counts as ground up to its crown but
+    // never past the higher end, so it makes no step of its own.
     private static double Gradient(Site site, ReadOnlySpan<PlannedCell> triangle, bool isAfter) => Gradient(
         Step(site, triangle[0], triangle[1], isAfter),
         Step(site, triangle[0], triangle[2], isAfter));
@@ -114,7 +109,10 @@ internal static class SlopeCheck
         var level = isAfter ? from.Target : from.Current;
         var other = isAfter ? to.Target : to.Current;
 
-        return site.Walls.CutBankFrom(next, at, other.Units) - site.Walls.CutBankFrom(at, next, level.Units);
+        double higher = Math.Max(level.Units, other.Units);
+
+        return Math.Min(higher, site.Walls.CutBankFrom(next, at, other.Units))
+            - Math.Min(higher, site.Walls.CutBankFrom(at, next, level.Units));
     }
 
     private static double Gradient(double stepX, double stepZ)
