@@ -1,7 +1,7 @@
 # Historia 010b-2b: Previsión de las horas de amontonar el sobrante
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras la 010b-2a)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -27,7 +27,7 @@
 **Comprobado en el código (2026-12-13)**: el trabajo de cada tramo lo fija `WorkOrderValidation.Definition` al evaluar el plano, así que prever las horas ahí no toca `Segments` ni `WorkOrders`. Ningún código de producción construye aún `WorkOrderValidation` (solo los tests): su parámetro nuevo no toca la raíz.
 
 ## Criterios de aceptación
-- [ ] CA-69a (automático, D53): al evaluar y confirmar el encargo, el tramo que creará un acopio automático ya suma `stockpile_preparation_h`, y el total del encargo las incluye.
+- [x] CA-69a (automático, D53): al evaluar y confirmar el encargo, el tramo que creará un acopio automático ya suma `stockpile_preparation_h`, y el total del encargo las incluye. — `StockpileSurplusForecastTests`: `Evaluate_ACutWithNowhere…, Confirm_TheTotalOfTheOrder…, Automatics_…, …WillNotReceive…`
 
 ## Notas de implementación
 - La previsión cuenta el volumen cortado contra el hueco libre de los acopios que pueden recibir al confirmar.
@@ -38,7 +38,7 @@
 
 ## Archivos
 - src/Simulation/World/Terraforming/StockpileSurplus.cs
-- src/Simulation/World/Terraforming/WorkOrderValidation.cs
+- src/Simulation/World/Terraforming/WorkOrderValidation.cs (depende de `ISurplusForecast`)
 - tests/Simulation.Tests/World/Terraforming/StockpileSurplusForecastTests.cs
 
 2 archivos de 6, sin contar el de test. Si no cabe, se para y se consulta.
@@ -48,15 +48,24 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `~Terraforming` con la previsión devolviendo ceros: fallan 9 casos de `StockpileSurplusForecastTests` porque faltan las horas o los acopios previstos; 256 pasan.
+**Verde final** (lo rellena /dev-story): rápidas de la solución, 7106 + 1231 pasan; lentas de `World` y de `Resources` en verde; `dotnet format --verify-no-changes` limpio. SimCli no construye el validador de encargos: su hash no cambia (sin soak).
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-010b-2a-sobrante-y-acopio-automatico.md (pendiente) y production/stories/terraformacion/historia-007-confirmar-y-validez.md (implementada)
+- Depende de: production/stories/terraformacion/historia-010b-2a-sobrante-y-acopio-automatico.md (implementada) y production/stories/terraformacion/historia-007-confirmar-y-validez.md (implementada)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Desviaciones y decisiones propias
+- `[PREGUNTA: aplicada la recomendada]` La previsión no descuenta lo que otros encargos sin terminar van a dejar en los mismos acopios.
+- `[PREGUNTA: aplicada la recomendada]` Si un tramo llena varios automáticos, suma la preparación de cada uno.
+- La prueba estructural de CA-93a (`Validation_ReadsNothingOfTheWater`) admite ahora `ISurplusForecast`: la previsión cambia las horas (un acopio con agua no recibe), nunca la validez.
+- `WorkOrderValidation` recibe 5 parámetros: son sus cinco fuentes de lectura.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED · Archivos: `StockpileSurplus.cs`, `WorkOrderValidation.cs`, tests. Revisión de la propia sesión.

@@ -64,7 +64,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~World.Terraforming"` con solo firmas: fallan los 15 casos de `StockpileSurplusTests` que esperan material en un acopio (`NotImplementedException`); los 209 anteriores pasan.
-**Verde final** (lo rellena /dev-story): rápidas de la solución, 7095 + 1231 pasan antes del último arreglo, y `~Terraforming` 255 pasan después; lentas de `Resources`, 1 pasa; `dotnet format --verify-no-changes` limpio. Las lentas de `World` se pasan una vez tras la 010b-2b. SimCli no registra ni los acopios ni `apply_segment`: su hash no cambia (sin soak).
+**Verde final** (lo rellena /dev-story): rápidas de la solución, 7095 + 1231 pasan antes del último arreglo, y `~Terraforming` 255 pasan después; lentas de `Resources`, 1 pasa; `dotnet format --verify-no-changes` limpio. Lentas de `World`, pasadas tras la 010b-2b: 1 pasa. SimCli no registra ni los acopios ni `apply_segment`: su hash no cambia (sin soak).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-010b-1-acopios-del-jugador.md (implementada), production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md (implementada) y production/stories/terraformacion/historia-009-balance-de-tierra.md (implementada)
