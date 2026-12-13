@@ -183,6 +183,8 @@ public sealed class GameSession : ICreationWorld
 
     internal TerrainGrid Terrain { get; }
 
+    internal WaterProcesses Water => throw new System.NotImplementedException();
+
     internal RollPurposeRegistry Purposes { get; }
 
     CommandQueue ICreationWorld.Commands => Commands;

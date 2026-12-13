@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
+using TheGrass.Simulation.Water;
 
 namespace TheGrass.Simulation.Session;
 
@@ -28,6 +29,15 @@ public sealed record SessionPorts
     public INeedSupply Supply { get; init; } = AbsentNeedSupply.Instance;
 
     public IExtraDeathRisk ExtraDeathRisk { get; init; } = AbsentExtraDeathRisk.Instance;
+
+    /// <summary>The CPU twin unless the host gives another, such as that of the GPU (hydrology 029).</summary>
+    public WaterSolverFactory WaterSolver { get; init; } = SessionWater.CpuSolver;
+
+    public IRainSource Rain { get; init; } = AbsentRain.Instance;
+
+    public IYearTypeSource YearTypes { get; init; } = AbsentYearType.Instance;
+
+    public ICellMoisture CellMoisture { get; init; } = AbsentCellMoisture.Instance;
 
     /// <summary>
     /// The systems a neutral stands for, in ordinal order, so that two runs can be compared knowing what world

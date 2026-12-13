@@ -3,6 +3,9 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
+using WaterWithdrawal = TheGrass.Simulation.Settlers.Needs.WaterWithdrawal;
 
 namespace TheGrass.Simulation.Session;
 
@@ -51,6 +54,42 @@ public sealed class AbsentWaterSource : IWaterSource
     public void Deposit(long cell, long units)
     {
     }
+}
+
+/// <summary>Waits for climate: it never rains.</summary>
+public sealed class AbsentRain : IRainSource
+{
+    private AbsentRain()
+    {
+    }
+
+    public static AbsentRain Instance { get; } = new();
+
+    public bool TryGetStormStep(long worldStep, out StormStep storm) => throw new NotImplementedException();
+}
+
+/// <summary>Waits for climate: every year is a normal one, neither dry nor wet.</summary>
+public sealed class AbsentYearType : IYearTypeSource
+{
+    private AbsentYearType()
+    {
+    }
+
+    public static AbsentYearType Instance { get; } = new();
+
+    public YearType CurrentYearType => throw new NotImplementedException();
+}
+
+/// <summary>Waits for soil moisture: no soil holds any, so a cell without visible water is dry.</summary>
+public sealed class AbsentCellMoisture : ICellMoisture
+{
+    private AbsentCellMoisture()
+    {
+    }
+
+    public static AbsentCellMoisture Instance { get; } = new();
+
+    public double PercentAt(CellIndex cell) => throw new NotImplementedException();
 }
 
 /// <summary>Waits for buildings: nobody has a home, so every settler gets the cell zero.</summary>

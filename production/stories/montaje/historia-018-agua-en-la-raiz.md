@@ -1,11 +1,11 @@
 # Historia 018: El agua en la raíz — procesos, hash, guardado y publicador de cota
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada — faltan hidrología 016, render 021 y dos historias previas sin escribir
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-018
+> **Rama**: sesion/r113-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
@@ -47,11 +47,18 @@
 - El estado, los publicadores y el ausente se pueden añadir desde `GameSession` y `SessionWater`, sin tocar `SessionProcesses.cs` ni `SessionStates.cs`.
 - `SessionStates.RequireSavable` rechaza `State` hasta que exista el guardado (016).
 
-## Bloqueos (2026-12-13)
-1. **Hidrología 016** (guardado) está «Lista», sin hacer: sin ella no hay CA-MON018-3 y la raíz rechaza el estado.
-2. **Render 021** (publicador de la cota) está «Lista», y depende de render 012 y 007, sin hacer: sin ella no hay CA-MON018-4. 021 deja su registro en `GameSession` a esta historia.
-3. **Parámetros del solver sin datos:** `WaterSolverParameters` pide `ManningRoughness` y `MinFlowDepthMetres` (`lamina_minima`), que no están en `data/water/core/core.jsonc`, y nada en `Content` lo construye; `Simulation` no ve `WaterCoreParameters`. `[PREGUNTA: aplicada la recomendada: historia previa (core.jsonc, core.schema.json, WaterCoreBinding.cs y un tipo de Simulation que la raíz lea); los dos valores, con revisión de balance]`
-4. **Celdas de entrada y salida del río:** `RiverBoundary` exige entradas; `StaticWaterMap.Entries`/`Exits` se quedan en la generación y `InitialTerrain` no las lleva. `[PREGUNTA: aplicada la recomendada: historia previa que las añada a InitialTerrain desde TerrainHandOff; así valen al crear y al cargar sin cambiar SessionRequest]`
+## Bloqueos: resueltos (comprobado contra main el 2026-12-13, sesión r113-montaje)
+1. Hidrología 016 (guardado del agua): Implementada. `WaterProcesses.State` es `ISavableState`.
+2. Render 021 (publicador de la cota): Implementada. `WaterCeilingPublisher` existe; su registro y el primer resumen pendiente tras crear o cargar son de esta historia.
+3. Parámetros del solver: montaje 029, Implementada. `WaterCoreParameters` está en `TheGrass.Simulation.Content` con `MinFlowDepthMetres`; Manning es `settlement_manning_n` de hidrología.
+4. Celdas del río: montaje 030, Implementada. `InitialTerrain.RiverInlets`/`RiverOutlets`.
+
+## Sobre main tras hidrología 025 y render 021 (2026-12-13)
+- `WaterProcesses` pide ahora `CellWaterStates` e `ICellMoisture`, y da un cuarto proceso, `water.cell_states` (fase 3, `DeferredDayClose`). La humedad del suelo no existe: neutro `AbsentCellMoisture` (0 %, todo lo que no tiene lámina es Seco).
+- El paso diferido supone que el retardo de `DeferredDayState` es la R del agua (deuda 2 de hidrología 025): la raíz da a los dos `SessionRequest.DeferredDelaySteps`, que es `read_delay_steps` de `data/` al crear y el de la cabecera al cargar.
+- La cota publicada sale de `WaterPublication.Summary`; mientras es nula (partida que no ha dado un paso), del primer resumen pendiente de la instantánea del agua.
+- El orden de la fase 2 con el desempate ordinal ya deja `water.*` delante de `work.assign` y `needs.step`; lo fija la lista dorada. `WaterProcesses.cs` no cambia.
+- D60 (estados de las celdas evaluados al empezar con el agua asentada): aquí el agua arranca vacía, así que evaluar al empezar no cambia nada; depende del asentamiento al crear la partida y queda pendiente en `production/stories/generacion-del-mapa/historia-021-asentamiento-del-agua.md`.
 
 ## Fuera de alcance
 - Solver de GPU y su montaje en `Game` (hidrología 029 y 013). Humedad, acuífero y estados por celda (sus historias amplían el mismo montaje).
@@ -69,7 +76,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: con firmas vacías (`SessionWater.CpuSolver`, `GameSession.Water` y los tres neutros lanzan `NotImplementedException`), `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Session.SessionWaterTests|FullyQualifiedName~Session.ProcessOrderGoldenTests|FullyQualifiedName~Session.AbsentPortsTests|FullyQualifiedName~Session.GameSessionTests"`: 14 con error de 49. `SessionWaterTests`: `NotImplementedException` (tres días con el río, cota entre pasos, neutros), `Assert.Single() Failure: The collection was empty` (el puerto del solver no se usa), `Assert.Contains() Failure` (agua fuera del hash y del guardado; `climate`, `soil_moisture`, `needs_water_source` sin anotar), `Assert.NotEmpty() Failure` (cota tras cargar), `Collections differ` (procesos del agua). Listas doradas de orden, estados y ausentes: `Collections differ`. Pasan ya, sin cambio de código, los que lo cubren desde antes: propósitos de hidrología en la raíz (CA-MON018-7, nota del 13) y la partida nueva sin agua.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

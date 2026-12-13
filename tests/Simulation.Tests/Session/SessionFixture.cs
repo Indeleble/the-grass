@@ -64,6 +64,8 @@ internal static class SessionFixture
             BottomSubstrate = new byte[MapSide * MapSide],
             BottomTop = levels,
             Occupancy = new byte[MapSide * MapSide],
+            RiverInlets = [.. Enumerable.Range(14, 4).Select(row => new CellIndex(row * MapSide))],
+            RiverOutlets = [.. Enumerable.Range(0, MapSide).Select(row => new CellIndex((row * MapSide) + MapSide - 1))],
         };
     }
 }
