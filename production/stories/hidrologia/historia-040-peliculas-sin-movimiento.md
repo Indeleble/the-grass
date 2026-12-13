@@ -1,11 +1,11 @@
 # Historia 040: Las películas de agua no activan trozos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-040-peliculas
+> **Rama**: sesion/r87-hidrologia
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -63,7 +63,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FilmActivationTests"` → 10 con error, 3 superados (los dos casos «activo» de CA-1 y CA-7, que hoy pasa porque el trozo con película sigue activo: queda de guarda).
+```
+ChunkHoldsWater_OnlyAboveTheSheetThatCarriesFlow(1, 4, False) / (2, 8, False): Assert.Equal() Expected: False Actual: True
+DrainingSlope_…, DamBreakOnAStep_…(4|8), TakingFromAFilmOrAddingToIt_…: Assert.NotEmpty() Failure (ningún trozo quieto)
+StillChunk_KeepsItsWaterAndHasNoFlow, Summary_CountsTheFilmsOfStillChunks, SavedAndLoaded_…: Assert.NotEmpty() Failure
+OnlyFilmsLeft_NoChunkIsActiveBeyondTheOutlets: Assert.All() Failure: 8 out of 16 … chunk 0, 1, 4, 5, 8, 9, 12, 13
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

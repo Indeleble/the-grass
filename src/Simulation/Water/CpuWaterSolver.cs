@@ -83,6 +83,23 @@ public sealed class CpuWaterSolver : IWaterSolver
         _next = new WaterState(shape);
     }
 
+    /// <summary>A seam for the tests: every chunk is computed, the reference the films are checked against.</summary>
+    internal bool ComputeEveryChunk { get; init; }
+
+    /// <summary>The chunks the last activation pass chose, in ascending order.</summary>
+    internal int[] ActiveChunkList()
+    {
+        var chunks = new int[_active.Count];
+        for (var i = 0; i < chunks.Length; i++)
+        {
+            chunks[i] = _active[i];
+        }
+
+        Array.Sort(chunks);
+
+        return chunks;
+    }
+
     public void Load(WaterState state)
     {
         ArgumentNullException.ThrowIfNull(state);
