@@ -57,7 +57,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 013 | Entrada y salida por los bordes | Lógica | Implementada | 0001 | P-W |
 | 014 | Lluvia de la tormenta | Lógica | Implementada | 0023, 0013 | P-W |
 | 015 | Procesos del paso y hash del agua | Integración | Implementada | 0001, 0002 | P-W |
-| 016 | Guardado del agua | Integración | Lista | 0012, 0001 | P-W |
+| 016 | Guardado del agua | Integración | Implementada | 0012, 0001 | P-W |
 | 017 | Capas derivadas del suelo | Lógica | Lista | 0013 | P-W, P-D |
 | 018 | Infiltración en dos clases | Lógica | Lista | 0013 | P-W |
 | 019 | Tablas φ y ψ | Lógica | Lista | 0013, 0004 | P-W |
@@ -66,7 +66,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 022 | Calendario de subpasos de humedad | Lógica | Lista | 0013 | P-W |
 | 023 | Acuífero por tramos y descarga | Lógica | Lista | 0013 | P-W |
 | 024 | Aportes y saldo de agua retirada | Lógica | Lista | 0020 | P-W |
-| 025 | Estados diarios por celda | Lógica | Lista | 0001, 0022 | P-W |
+| 025 | Estados diarios por celda | Lógica | Implementada | 0001, 0022 | P-W |
 | 026 | Inundación junto al cauce | Lógica | Lista | 0001 | P-W |
 | 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |
 | 028 | Nivel de crecida ordinaria | Lógica | Lista | 0001, 0009 | P-W |
