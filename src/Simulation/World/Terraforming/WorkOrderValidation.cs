@@ -93,6 +93,9 @@ public sealed class WorkOrderValidation(
             : (SegmentTask.Fill, new SegmentQuantities { Fill = volume });
 
         // No plants: there is no vegetation to remove yet (story 024).
-        return new SegmentDefinition(task, SegmentWork.Of(parameters, quantities, plantRemovalWork: default));
+        return new SegmentDefinition(
+            task,
+            SegmentWork.Of(parameters, quantities, plantRemovalWork: default),
+            [.. segment.Cells.Select(cell => new TargetCell(cell.Cell, cell.Target))]);
     }
 }

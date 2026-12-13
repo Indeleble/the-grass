@@ -40,6 +40,9 @@ public sealed class Segments
     private readonly Column<SegmentState> _states;
     private readonly Column<Duration> _work;
 
+    // Kept as state rather than planned again when applied: the ground may have changed by then.
+    private readonly Column<ImmutableArray<TargetCell>> _cells;
+
     internal Segments(string ownerSystemId)
     {
         _orders = _table.AddOwnerIndex<WorkOrderId>(ownerSystemId);
@@ -47,6 +50,7 @@ public sealed class Segments
         _closing = _table.AddColumn<bool>(ownerSystemId);
         _states = _table.AddColumn<SegmentState>(ownerSystemId);
         _work = _table.AddColumn<Duration>(ownerSystemId);
+        _cells = _table.AddColumn<ImmutableArray<TargetCell>>(ownerSystemId);
     }
 
     public int Count => _table.Count;
@@ -64,7 +68,8 @@ public sealed class Segments
     }
 
     /// <summary>The cells a segment changes; empty if it does not exist.</summary>
-    public ReadOnlySpan<TargetCell> CellsOf(SegmentId id) => throw new NotImplementedException($"{id}");
+    public ReadOnlySpan<TargetCell> CellsOf(SegmentId id) =>
+        _table.TryGetRow(id, out var row) ? _cells[row].AsSpan() : [];
 
     internal SegmentId Add(WorkOrderId order, SegmentDefinition definition, bool isClosing)
     {
@@ -74,6 +79,7 @@ public sealed class Segments
         _tasks[row] = definition.Task;
         _closing[row] = isClosing;
         _work[row] = definition.Work;
+        _cells[row] = definition.Cells.IsDefault ? [] : definition.Cells;
         return id;
     }
 
@@ -101,5 +107,14 @@ public sealed class Segments
         writer.WriteBlock<bool>(_closing.Rows);
         writer.WriteBlock<SegmentState>(_states.Rows);
         writer.WriteBlock<Duration>(_work.Rows);
+        foreach (var cells in _cells.Rows)
+        {
+            writer.WriteCount(cells.Length);
+            foreach (var (cell, target) in cells)
+            {
+                writer.Write(cell.Value);
+                writer.Write(target.Units);
+            }
+        }
     }
 }
