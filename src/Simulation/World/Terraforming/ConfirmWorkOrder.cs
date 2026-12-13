@@ -97,4 +97,6 @@ public static class WorkOrderRejections
     public static ReasonCode SlopeTooSteep => new(6);
 
     public static ReasonCode UnknownWallMaterial => new(7);
+
+    public static ReasonCode WallWithoutSupport => new(8);
 }

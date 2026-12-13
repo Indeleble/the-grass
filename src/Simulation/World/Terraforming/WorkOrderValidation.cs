@@ -53,14 +53,18 @@ public sealed class WorkOrderValidation(
             return new WorkOrderEvaluation(unknown, [], [], []);
         }
 
-        var surface = WithLines(TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area), walls);
-        var reason = WhyNot(surface);
+        var planned = WallPlan.Of(terrain, parameters, area, walls);
+        StandingWall[] built = [.. StandingWalls.Finished(orders)];
+        var standing = new StandingWalls(terrain.Shape, built.Concat(Sections(planned)));
+        var surface = WithLines(
+            TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area, standing), walls);
+
+        // The walls of the order itself lose no support: it is built against them (rule 9).
+        var reason = WhyNot(surface, new StandingWalls(terrain.Shape, built));
         if (reason != ReasonCode.None)
         {
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
         }
-
-        var planned = WallPlan.Of(terrain, parameters, area, walls);
 
         return new WorkOrderEvaluation(
             reason,
@@ -68,6 +72,10 @@ public sealed class WorkOrderValidation(
             [.. WallPlan.Segments(parameters, planned), .. SegmentsOf(surface)],
             planned);
     }
+
+    private static IEnumerable<StandingWall> Sections(IEnumerable<PlannedWall> walls) => walls.SelectMany(
+        wall => wall.Sections.Select(
+            section => new StandingWall(section.Cell, section.Base, section.Crown, wall.HighSide)));
 
     private ReasonCode WhatDoesNotExist(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls)
     {
@@ -104,7 +112,7 @@ public sealed class WorkOrderValidation(
 
     // What is in the way comes before what the shape of the order lacks. Stockpiles are not in the way: the work
     // empties them (rule 5).
-    private ReasonCode WhyNot(TargetSurface surface)
+    private ReasonCode WhyNot(TargetSurface surface, StandingWalls built)
     {
         var footprint = surface.Footprint;
         if (footprint.Cells.Any(cell => orders.TryGetUnfinishedAt(cell, out _)))
@@ -120,6 +128,11 @@ public sealed class WorkOrderValidation(
         if (surface.Cells.Any(cell => cell.Target != cell.Current && terrain.IsColumnLocked(cell.Cell)))
         {
             return WorkOrderRejections.HydraulicWork;
+        }
+
+        if (built.LosesSupport(surface.Cells))
+        {
+            return WorkOrderRejections.WallWithoutSupport;
         }
 
         if (footprint.Unlanded.Count > 0)
