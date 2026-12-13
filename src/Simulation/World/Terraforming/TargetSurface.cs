@@ -46,7 +46,7 @@ public sealed record TargetSurface(IReadOnlyList<PlannedCell> Cells, Footprint F
         var footprint = new Footprint(
             [.. cells.Select(cell => cell.Cell)],
             [.. batters.Unlanded.Concat(unfit).Distinct().OrderBy(cell => cell.Value)],
-            SlopeCheck.TooSteep(terrain.Shape, ground, planned));
+            SlopeCheck.TooSteep(terrain.Shape, ground, planned, walls));
 
         return new TargetSurface(cells, footprint);
     }
