@@ -1,4 +1,4 @@
-using System;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -8,9 +8,16 @@ namespace TheGrass.Simulation.World.Terraforming;
 public sealed class ConfirmWorkOrderHandler(WorkOrderValidation validation, WorkOrders orders)
     : ICommandHandler<ConfirmWorkOrderCommand>
 {
-    public CommandResult Validate(in ConfirmWorkOrderCommand command, in CommandContext context) =>
-        throw new NotImplementedException($"{validation}{orders}");
+    public CommandResult Validate(in ConfirmWorkOrderCommand command, in CommandContext context)
+    {
+        var evaluation = validation.Evaluate(command.Area.AsSpan());
+        return new CommandResult(evaluation.IsBuildable, evaluation.Reason);
+    }
 
-    public long Apply(in ConfirmWorkOrderCommand command, in CommandContext context) =>
-        throw new NotImplementedException();
+    // Evaluated again rather than kept from Validate: nothing changes between the two.
+    public long Apply(in ConfirmWorkOrderCommand command, in CommandContext context)
+    {
+        var evaluation = validation.Evaluate(command.Area.AsSpan());
+        return orders.Create([.. evaluation.Segments], [.. evaluation.Footprint]).Value;
+    }
 }

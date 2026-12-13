@@ -1,6 +1,7 @@
-using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
@@ -8,11 +9,33 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <remarks>Player, mod and validation mode send the same command (terraforming, rule 16).</remarks>
 public readonly record struct ConfirmWorkOrderCommand(ImmutableArray<TargetCell> Area) : ICommand<WorkOrders>
 {
-    public static CommandDeclaration Declaration => throw new NotImplementedException();
+    public static CommandDeclaration Declaration { get; } = new(
+        "terraforming.confirm",
+        Version: 1,
+        ApplyStage.General,
+        [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
-    public static string? CheckShape(in ConfirmWorkOrderCommand command) => throw new NotImplementedException();
+    public static string? CheckShape(in ConfirmWorkOrderCommand command)
+    {
+        if (command.Area.IsEmpty)
+        {
+            return "it has no cells";
+        }
 
-    public static void Register(CommandTypeRegistry types) => throw new NotImplementedException();
+        var seen = new HashSet<CellIndex>(command.Area.Length);
+        foreach (var (cell, _) in command.Area)
+        {
+            if (!seen.Add(cell))
+            {
+                return $"cell {cell.Value} is repeated";
+            }
+        }
+
+        return null;
+    }
+
+    public static void Register(CommandTypeRegistry types) =>
+        types.Register<ConfirmWorkOrderCommand, WorkOrders>(Declaration, CheckShape);
 }
 
 /// <summary>Why a <see cref="ConfirmWorkOrderCommand"/> is rejected.</summary>
