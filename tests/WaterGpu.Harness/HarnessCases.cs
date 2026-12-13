@@ -19,7 +19,7 @@ internal static class HarnessCases
     private static readonly GridShape OtherShape = new(16, 16, 16);
 
     // Not read by this half of the solver; they only have to be valid.
-    private static readonly WaterSolverParameters Parameters = new()
+    internal static readonly WaterSolverParameters Parameters = new()
     {
         StepSeconds = 60,
         CflAlpha = new Ratio(85, 100),
@@ -166,7 +166,7 @@ internal static class HarnessCases
         return state;
     }
 
-    private static string? Difference(WaterState expected, WaterState actual, string what)
+    internal static string? Difference(WaterState expected, WaterState actual, string what)
     {
         var (water, flows, remainders) = Bits(expected);
         var (actualWater, actualFlows, actualRemainders) = Bits(actual);

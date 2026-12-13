@@ -1,11 +1,11 @@
 # Historia 029d: Solver de GPU: entradas del paso
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/hidrologia-029d-solver-de-gpu-entradas
+> **Rama**: sesion/r124-gpu (sobre la 029 y montaje 018, aparcada por D66)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -56,7 +56,18 @@ Casos del arnés: `sources-006`, `sources-p2`, `sources-p9`, `sources-order`, `s
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: el arnés con ventana, con su salida anotada.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case sources-006,sources-p2,sources-p9,sources-order,sources-many-arrivals,sources-overflow,sources-other-region,int64-emulation` (con ventana, una ejecución), solver con la firma `ReadServed` y `BeginStep` sin implementar. La gemela recorre los pasos sin error antes de llegar a la GPU (y en `sources-overflow` lanza `OverflowException`, como se espera):
+```
+case sources-006: FAIL - NotImplementedException: The GPU runs no step yet: that is hydrology 029b, 029c and 029d.
+case sources-p2: FAIL - NotImplementedException: (el mismo)
+case sources-p9: FAIL - NotImplementedException: (el mismo)
+case sources-order: FAIL - NotImplementedException: (el mismo)
+case sources-many-arrivals: FAIL - NotImplementedException: (el mismo)
+case sources-overflow: FAIL - NotImplementedException: (el mismo)
+case sources-other-region: FAIL - NotImplementedException: (el mismo)
+case int64-emulation: FAIL - NotImplementedException: (el mismo)
+exit=1
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

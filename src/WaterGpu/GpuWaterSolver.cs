@@ -1,11 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Godot;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
+[assembly: InternalsVisibleTo("WaterGpu.Harness")]
+
 namespace TheGrass.WaterGpu;
+
+/// <summary>What the sources of a step served, and the cell sums of its inputs that overflowed int32.</summary>
+internal sealed record GpuServedWater(int[] Withdrawals, int[] Transfers, uint Overflows);
 
 /// <summary>
 /// The water solver on the main rendering device of Godot (ADR-0001 D2 and D13). It holds the working copy only:
@@ -81,6 +87,12 @@ public sealed class GpuWaterSolver : IWaterSolver
 
         return state;
     }
+
+    /// <summary>
+    /// Blocking, for the harness only: what the sources of the step served, in the order of the input, and how
+    /// many cell sums overflowed int32. The asynchronous read is hydrology 029c.
+    /// </summary>
+    internal GpuServedWater ReadServed() => throw new NotImplementedException("Hydrology 029d.");
 
     public void Dispose() => _buffers.Dispose();
 

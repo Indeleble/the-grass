@@ -16,23 +16,34 @@ public partial class GpuHarness : Node
     private const int FailedExitCode = 1;
     private const int UnknownCaseExitCode = 2;
 
+    private static readonly Dictionary<string, Func<string?>> Cases =
+        HarnessCases.All.Concat(SourceCases.All).ToDictionary(pair => pair.Key, pair => pair.Value);
+
+    // '--case a,b,c' runs several cases in one launch; the code is non-zero if any of them fails.
     public override void _Ready()
     {
-        var name = CaseName(OS.GetCmdlineUserArgs());
-        if (name is null || !HarnessCases.All.TryGetValue(name, out var run))
+        var names = CaseNames(OS.GetCmdlineUserArgs());
+        var unknown = names.FirstOrDefault(name => !Cases.ContainsKey(name));
+        if (names.Length == 0 || unknown is not null)
         {
-            GD.Print($"harness: unknown case '{name}'; known: {string.Join(", ", HarnessCases.All.Keys)}");
+            GD.Print($"harness: unknown case '{unknown}'; known: {string.Join(", ", Cases.Keys)}");
             GetTree().Quit(UnknownCaseExitCode);
             return;
         }
 
-        var failure = Outcome(run);
-        GD.Print(failure is null ? $"case {name}: PASS" : $"case {name}: FAIL - {failure}");
-        GetTree().Quit(failure is null ? PassedExitCode : FailedExitCode);
+        var failed = false;
+        foreach (var name in names)
+        {
+            var failure = Outcome(Cases[name]);
+            failed |= failure is not null;
+            GD.Print(failure is null ? $"case {name}: PASS" : $"case {name}: FAIL - {failure}");
+        }
+
+        GetTree().Quit(failed ? FailedExitCode : PassedExitCode);
     }
 
-    private static string? CaseName(IReadOnlyList<string> arguments) =>
-        arguments.SkipWhile(argument => argument != CaseOption).Skip(1).FirstOrDefault();
+    private static string[] CaseNames(IReadOnlyList<string> arguments) =>
+        arguments.SkipWhile(argument => argument != CaseOption).Skip(1).FirstOrDefault()?.Split(',') ?? [];
 
     // Whatever a case throws is its failure, written out: the harness never ends without saying why.
 #pragma warning disable CA1031 // Do not catch general exception types
