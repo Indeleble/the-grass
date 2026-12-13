@@ -22,7 +22,8 @@ public sealed class ValidationModeExecutor(WorkOrders orders, ICommandSink comma
         foreach (var id in _segments)
         {
             orders.Segments.TryGet(id, out var segment);
-            if (segment is { State: SegmentState.Pending, Task: SegmentTask.Cut or SegmentTask.Fill })
+            if (segment is
+                { State: SegmentState.Pending, Task: SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Wall })
             {
                 commands.Emit(new ApplySegmentCommand(id, substrate, hasSoil));
             }

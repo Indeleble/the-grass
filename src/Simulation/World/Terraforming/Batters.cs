@@ -6,13 +6,15 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary>The banks without a wall that leave the area: each edge cell spreads its own over the cells around
-/// it, ring by ring, for as long as they have not met the ground.</summary>
+/// <summary>The banks that leave the area: each edge cell spreads its own over the cells around it, ring by
+/// ring, for as long as they have not met the ground. Past a wall, a cut bank climbs from its crown and a fill
+/// bank does not go down its face.</summary>
 internal sealed class Batters(
     ITerrainReader terrain,
     ColumnGround ground,
     double maxWidthM,
-    IReadOnlyDictionary<CellIndex, PlannedCell> area)
+    IReadOnlyDictionary<CellIndex, PlannedCell> area,
+    StandingWalls walls)
 {
     private const double CellM = GridResolve.CellSizeMm / 1000.0;
 
@@ -109,21 +111,34 @@ internal sealed class Batters(
         var stepM = StepM(from, to);
         double bank = edgeLevel;
         var level = edgeLevel;
+        var previous = from;
         for (var sample = 1; sample <= samples; sample++)
         {
-            var cell = terrain.Shape.IndexOf(new GridCell(
-                Between(from.X, to.X, sample, samples), Between(from.Z, to.Z, sample, samples)));
+            var next = new GridCell(
+                Between(from.X, to.X, sample, samples), Between(from.Z, to.Z, sample, samples));
+            var cell = terrain.Shape.IndexOf(next);
             // A cut takes the strata of each column it crosses; a fill has one angle all the way.
-            bank = isCut
-                ? ground.Climb(cell, bank, sample == 1 ? stepM / 2 : stepM)
-                : edgeLevel - (ground.FillRisePerM * stepM * (sample - 0.5));
+            if (isCut)
+            {
+                // The face of a wall is halfway between two cells, so past it only half a step is climbed.
+                var fromFace = walls.CutBankFrom(previous, next, bank);
+                bank = ground.Climb(cell, fromFace, sample == 1 || fromFace > bank ? stepM / 2 : stepM);
+            }
+            else
+            {
+                bank = edgeLevel - (ground.FillRisePerM * stepM * (sample - 0.5));
+            }
+
+            var before = level;
             level = isCut ? (int)Math.Floor(bank) : edgeLevel - (int)Math.Floor(edgeLevel - bank);
 
             var surface = terrain.Surface(cell).Units;
-            if (isCut ? level >= surface : level <= surface)
+            if (isCut ? level >= surface : level <= surface || walls.Stops(previous, before, next, level))
             {
                 return null;
             }
+
+            previous = next;
         }
 
         return level;

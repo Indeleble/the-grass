@@ -16,11 +16,13 @@ public sealed record TargetSurface(IReadOnlyList<PlannedCell> Cells, Footprint F
     /// <param name="substrates">The catalogue, in the order the substrate numbers of the grid point into.
     /// </param>
     /// <param name="area">The cells of the drawn area, each once, in any order.</param>
+    /// <param name="walls">Those built and those of the order; none if left out.</param>
     public static TargetSurface Of(
         ITerrainReader terrain,
         IReadOnlyList<Substrate> substrates,
         double maxBatterWidthM,
-        ReadOnlySpan<TargetCell> area)
+        ReadOnlySpan<TargetCell> area,
+        StandingWalls? walls = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(substrates);
@@ -32,7 +34,9 @@ public sealed record TargetSurface(IReadOnlyList<PlannedCell> Cells, Footprint F
         }
 
         var ground = new ColumnGround(terrain, substrates);
-        var batters = new Batters(terrain, ground, maxBatterWidthM, planned);
+        walls ??= new StandingWalls(terrain.Shape, []);
+        var unfit = walls.Bank(terrain, planned, ground.FillRisePerM, maxBatterWidthM);
+        var batters = new Batters(terrain, ground, maxBatterWidthM, planned, walls);
         foreach (var edge in planned.Values.OrderBy(cell => cell.Cell.Value))
         {
             batters.GrowFrom(edge);
@@ -41,7 +45,7 @@ public sealed record TargetSurface(IReadOnlyList<PlannedCell> Cells, Footprint F
         PlannedCell[] cells = [.. planned.Values.Concat(batters.Cells).OrderBy(cell => cell.Cell.Value)];
         var footprint = new Footprint(
             [.. cells.Select(cell => cell.Cell)],
-            batters.Unlanded,
+            [.. batters.Unlanded.Concat(unfit).Distinct().OrderBy(cell => cell.Value)],
             SlopeCheck.TooSteep(terrain.Shape, ground, planned));
 
         return new TargetSurface(cells, footprint);

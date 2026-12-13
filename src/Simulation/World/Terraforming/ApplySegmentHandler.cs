@@ -15,7 +15,7 @@ public sealed class ApplySegmentHandler(
 {
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
     {
-        if (!IsPendingEarthwork(command.Segment, out var segment))
+        if (!IsPendingWork(command.Segment, out var segment))
         {
             return new CommandResult(false, SegmentRejections.NotPending);
         }
@@ -50,6 +50,7 @@ public sealed class ApplySegmentHandler(
         orders.TryMove(segment.Id, SegmentState.InProgress);
         orders.TryMove(segment.Id, SegmentState.Finished);
         orders.TryMove(segment.Order, WorkOrderState.Finished);
+        RaiseWalls(segment.Id);
 
         // A fill applied without a reservation leaves nothing to keep its earth for.
         if (segment.Task == SegmentTask.Fill)
@@ -58,6 +59,26 @@ public sealed class ApplySegmentHandler(
         }
 
         return 0;
+    }
+
+    // A finished wall counts as ground up to its crown and never lowers it, so the rise of its cell is worked
+    // out again whenever the ground of the cell changes (rule 9).
+    private void RaiseWalls(SegmentId finished)
+    {
+        var walls = new StandingWalls(terrain.Shape, StandingWalls.Finished(orders));
+        var rises = new List<CellThickness>();
+        foreach (var (cell, _) in orders.Segments.CellsOf(finished))
+        {
+            if (walls.TryGetCrown(cell, out var crown))
+            {
+                rises.Add(new CellThickness(cell, Math.Max(0, crown.Units - terrain.Surface(cell).Units)));
+            }
+        }
+
+        if (rises.Count > 0)
+        {
+            editor.Apply(TerrainEdit.ObstacleRise(rises.ToArray()));
+        }
     }
 
     private void Deposit(in Segment cut, in Excavated excavated)
@@ -91,15 +112,20 @@ public sealed class ApplySegmentHandler(
         return changes;
     }
 
-    private bool IsPendingEarthwork(SegmentId id, out Segment segment) =>
+    private bool IsPendingWork(SegmentId id, out Segment segment) =>
         orders.Segments.TryGet(id, out segment)
-        && segment is { State: SegmentState.Pending, Task: SegmentTask.Cut or SegmentTask.Fill }
+        && segment is { State: SegmentState.Pending, Task: SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Wall }
         && orders.TryGetState(segment.Order, out var state)
         && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
 
-    // A fill with its earth reserved lays it; without it, the material of the command.
+    // A wall moves no earth. A fill with its earth reserved lays it; without it, the material of the command.
     private List<TerrainEdit> EditsOf(in Segment segment, in ApplySegmentCommand command)
     {
+        if (segment.Task == SegmentTask.Wall)
+        {
+            return [];
+        }
+
         var isCut = segment.Task == SegmentTask.Cut;
         if (!isCut && orders.Segments.ReservationOf(segment.Id) is { } reservation)
         {
