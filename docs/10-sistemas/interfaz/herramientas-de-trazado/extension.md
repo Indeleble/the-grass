@@ -426,6 +426,7 @@ Esta extensión **no edita** ninguna aprobada. Lo que haría falta, para la prin
 ## Preguntas abiertas
 
 1. `[PREGUNTA: aplicada la recomendada: se mantiene]` ¿Un cruce de muro con la solera **sobre** su coronación sigue siendo `conducto_no_admitido`? ADR-0020 (D5) solo nombra el muro de más de una celda y el giro dentro del muro; se conserva lo que ya decía la tabla de causas.
+2. `[PREGUNTA]` **¿La D37 («la rejilla nunca se ve») alcanza a los planos que no son obra de terreno?** Hoy se envían y se enseñan celdas: la forma de una zona («celdas, no la forma», E1), sus contornos, las celdas inválidas o excluidas y la celda que ocupa una acequia. (a, recomendada) Sí en lo que se ve: contornos y marcas siguen la forma dibujada; la simulación sigue con celdas. (b) No: zonas y avisos de validez siguen enseñando casillas, porque son condiciones y no construcción.
 
 Cerrada con ADR-0020 (decisión del usuario, 2026-12-03): `radio_curva_min_acequia_m` = 2 m en los dos tipos, rango 2–50 m (regla 32; Parámetros).
 

@@ -565,6 +565,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 - **Plano sobre el terreno.** Es translúcido y no se confunde con lo construido.
   - Un camino en plano se ve como una banda de su ancho real con sus nodos. La simulación entrega tramos y uniones como polígonos que no se solapan: cada zona tiene un solo dueño (un tramo o una unión). Se rellenan con una transparencia constante y un solo borde por polígono, de modo que las uniones no se ven más oscuras que los tramos y no hay huecos.
   - Un encargo de terreno se ve como la superficie objetivo superpuesta (`mundo/terraformacion`, requisitos visuales), sin parpadeo donde coincide con el terreno actual. Lo que queda bajo el terreno actual se sigue viendo por su contorno y su rayado de corte.
+- **La rejilla nunca se ve** (decisión D37 del usuario, 2026-12-13; cambio admin). El juego se percibe como de diseño y construcción libre: los bordes de lo terraformado y construido siguen la forma que dibujó el jugador, y el avance y las marcas de obra se muestran sobre esa forma, no sobre casillas ni cuadros de tramo. La rejilla y los tramos se quedan por debajo como recurso técnico. Se comprueba con capturas (`pruebas.md`, CA-97).
 - **Validez sin depender del color** (regla 3):
   - construible: contorno continuo;
   - ajustada: la forma original como silueta discontinua, con la etiqueta del ajuste;
@@ -655,6 +656,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 - **Ajuste del trazo libre** a curvas suaves (el algoritmo, con el radio mínimo de caminos o, en acequias, el del tipo de acequia), antes de buscar uniones. Resuelto en ADR-0016 D3: simplificación con `tolerancia_trazo_libre_m` (Parámetros), ajuste a rectas y arcos tangentes entre sí, radio mínimo y, después, uniones; el comando lleva el trazo ya ajustado (rectas y arcos), no las muestras del cursor.
 - **Imán con la proyección:** el punto resuelto y las distancias en pantalla se calculan con la proyección de `interfaz/camara-y-controles` (regla 10); el comando lleva siempre posiciones en enteros de milímetro e identificadores, nunca píxeles (ADR-0016 D10).
 - **Dibujo de la vista previa:** malla dinámica o proyección sobre el terreno, actualización incremental y su presupuesto de render.
+- **Bordes que siguen la forma dibujada** (D37, 2026-12-13): cómo se dibuja la superficie objetivo, que hoy se muestrea a la resolución de la rejilla («Lo que necesita la vista»), sin que la rejilla se vea. Sin decidir.
 - **Lógica de presentación y sus tests:** dónde viven el estado de la herramienta, el historial, el imán y el modelo de vista para probarlos sin Godot. Es una carpeta o un proyecto nuevo: lo decide el usuario.
 
 ## Preguntas abiertas

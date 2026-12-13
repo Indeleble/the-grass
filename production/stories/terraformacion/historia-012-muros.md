@@ -31,6 +31,10 @@
 - [ ] CA-57: la reserva de madera toma acopios y existencias.
 - [ ] CA-72: un muro cuya altura pasa de 1 m a 2 m a lo largo de 10 celdas tiene, por segmento de una celda, su cota de base y de coronación, y su huella son esas celdas.
 
+## Notas
+- D36 (2026-12-13): un muro sin piedra **no frena los cortes** que la producen (excepción de la regla 3 del orden).
+- D37 (2026-12-13): la rejilla nunca se ve. Los segmentos por celda (CA-72) son de la simulación; lo que se dibuje del muro sigue la forma que dibujó el jugador (terraformación, CA-98).
+
 ## Fuera de alcance
 - Retirada de muros al cancelar (015); paredes de roca (013); demolición (012b).
 

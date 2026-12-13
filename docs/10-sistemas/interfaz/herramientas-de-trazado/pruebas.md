@@ -371,6 +371,12 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 
 **Capturas:** el polígono de la unión en las variantes de uniones y el anuncio `union_nodo{n→n+1}` al pasar de `union_ramas_max` se comprueban con los valores vigentes de `data/` (provisionales, ver arriba).
 
+## Cambio admin (2026-12-13): la rejilla nunca se ve (D37)
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-97 | GIVEN un encargo de terreno de borde oblicuo o curvo WHEN se toman capturas del plano sin confirmar, del confirmado, de la obra con sus marcas y del resultado THEN los bordes siguen la forma dibujada, el avance y las marcas van sobre esa forma y no se ven casillas, rejilla ni cuadros de tramo (lo revisa el usuario) | Requisitos visuales («La rejilla nunca se ve») | captura |
+
 ## Cambio admin (2026-12-03): confirmaciones
 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |

@@ -285,4 +285,4 @@ Aceptadas las recomendadas 1–8, 10 y 11; la 9 cambia por decisión suya. Ya in
 
 ## Preguntas abiertas
 
-Ninguna.
+1. `[PREGUNTA]` **¿La D37 («la rejilla nunca se ve», 2026-12-13) alcanza a las capas de información?** Pintan un valor por celda o por bloque de celdas. (a, recomendada) La capa es una lectura que el jugador abre y puede enseñar celdas; D37 es para lo construido y las obras. (b) Las capas también se funden, sin casillas a la vista (el cuadro del cursor sigue dando el valor exacto).
