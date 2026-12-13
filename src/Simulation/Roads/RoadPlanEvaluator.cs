@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+
+namespace TheGrass.Simulation.Roads;
+
+/// <summary>
+/// The rules of a roads plan (roads rules 1 and 5), the same for the preview and for the command handler
+/// (ADR-0016 D8). One part per section of the plan, in its order.
+/// </summary>
+public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
+{
+    private readonly IRoadRulesReader _rules;
+
+    public RoadPlanEvaluator(IRoadRulesReader rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        _rules = rules;
+    }
+
+    public void Evaluate(in RoadPlan plan, IWorldReaders world, PlanEvaluation result)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(result);
+        var checks = new RoadPlanChecks(plan, world.Roads, _rules);
+        for (var i = 0; i < plan.Sections.Length; i++)
+        {
+            var reasons = checks.ReasonsOf(i);
+            result.AddPart(ClassOf(reasons), [.. reasons.Select(reason => reason.Reason)]);
+        }
+    }
+
+    private static PlanPartClass ClassOf(List<ClassedReason> reasons) =>
+        reasons.Count == 0 ? PlanPartClass.Buildable : reasons.Max(reason => reason.Class);
+}
+
+/// <summary>A reason and the class it gives its part.</summary>
+internal readonly record struct ClassedReason(PlanPartClass Class, PlanReason Reason)
+{
+    public static ClassedReason Adjusted(string code, long id) =>
+        new(PlanPartClass.Adjusted, new(code, checked((int)id)));
+
+    public static ClassedReason NotBuildable(string code, long value) =>
+        new(PlanPartClass.NotBuildable, new(code, checked((int)value)));
+}
+
+/// <summary>Nodes, rings, reuse and overlaps of a resolved plan (roads rule 1).</summary>
+internal sealed class RoadPlanChecks
+{
+    private readonly RoadPlan _plan;
+    private readonly IRoadNetworkReader _roads;
+    private readonly IRoadRulesReader _rules;
+    private readonly long _spacingSquared;
+    private readonly ImmutableArray<RoadSectionTopology> _topology;
+    private readonly List<RoadStop> _newStops;
+    private readonly RoadSectionId?[][] _reused;
+    private readonly List<(int Section, int Stop)> _pieces;
+    private readonly Dictionary<(RoadStop, RoadStop), int> _pairs = [];
+
+    public RoadPlanChecks(RoadPlan plan, IRoadNetworkReader roads, IRoadRulesReader rules)
+    {
+        _plan = plan;
+        _roads = roads;
+        _rules = rules;
+        _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
+        _topology = RoadPlanTopology.Resolve(plan, roads, rules);
+        _newStops = [.. _topology.SelectMany(section => section.Stops).Where(IsNew).DistinctBy(stop => stop.Identity)];
+        _reused = [.. _topology.Select((topology, section) =>
+            Enumerable.Range(0, topology.Stops.Length - 1).Select(stop => FindReused(section, stop)).ToArray())];
+        _pieces = [.. NonReusedPieces()];
+        foreach (var (section, stop) in _pieces)
+        {
+            var pair = PairOf(section, stop);
+            _pairs[pair] = _pairs.GetValueOrDefault(pair) + 1;
+        }
+    }
+
+    public List<ClassedReason> ReasonsOf(int section)
+    {
+        var topology = _topology[section];
+        var reasons = topology.Stops.Where(stop => stop.IsJoinedNearby)
+            .Select(stop => ClassedReason.Adjusted(RoadPlanReasons.JoinedNode, stop.EntityId))
+            .Concat(topology.Stops.Where(IsNew).SelectMany(NodeSpacing))
+            .ToList();
+        for (var stop = 0; stop + 1 < topology.Stops.Length; stop++)
+        {
+            reasons.AddRange(PieceReasons(section, stop));
+        }
+
+        return [.. reasons.DistinctBy(reason => (reason.Class, reason.Reason.Code, reason.Reason.Parameters[0]))];
+    }
+
+    private static bool IsNew(RoadStop stop) => stop.Kind != RoadStopKind.ExistingNode;
+
+    private IEnumerable<ClassedReason> PieceReasons(int section, int stop)
+    {
+        if (Piece(section, stop).Length < 2)
+        {
+            return [];
+        }
+
+        if (_reused[section][stop] is { } reused)
+        {
+            return [ClassedReason.Adjusted(RoadPlanReasons.ReusedRoad, reused.Value)];
+        }
+
+        return Ring(section, stop).Concat(Overlaps(section, stop));
+    }
+
+    // Two nodes may be exactly the spacing apart, never less (rule 1).
+    private IEnumerable<ClassedReason> NodeSpacing(RoadStop stop)
+    {
+        var near = RoadPlanTopology.Near(_roads, _rules, [stop.Position], 0);
+        var existing = near.SelectMany(section => new[] { section.Section.Start, section.Section.End })
+            .Distinct()
+            .Select(_roads.Node)
+            .Select(node => new RoadStop(RoadStopKind.ExistingNode, node.Position, node.Id.Value, null, false));
+
+        return existing.Concat(_newStops)
+            .Where(other => other.Identity != stop.Identity)
+            .Select(other => RoadPlanTopology.SquaredDistance(other.Position, stop.Position))
+            .Where(squared => squared < _spacingSquared)
+            .Take(1)
+            .Select(squared => ClassedReason.NotBuildable(RoadPlanReasons.NodeSpacing, (long)Exact.Root((UInt128)squared)));
+    }
+
+    private IEnumerable<(int Section, int Stop)> NonReusedPieces()
+    {
+        for (var section = 0; section < _topology.Length; section++)
+        {
+            for (var stop = 0; stop + 1 < _topology[section].Stops.Length; stop++)
+            {
+                if (_reused[section][stop] is null)
+                {
+                    yield return (section, stop);
+                }
+            }
+        }
+    }
+
+    // A ring needs three nodes: a piece that closes on itself, or that joins two nodes another piece or an
+    // existing section already joins, is not buildable (rule 1).
+    private IEnumerable<ClassedReason> Ring(int section, int stop)
+    {
+        var (first, second) = PairOf(section, stop);
+        if (first == second)
+        {
+            return [ClassedReason.NotBuildable(RoadPlanReasons.MinRing, 1)];
+        }
+
+        var twice = _pairs[(first, second)] > 1 || JoinedByTheNetwork(first, second);
+
+        return twice ? [ClassedReason.NotBuildable(RoadPlanReasons.MinRing, 2)] : [];
+    }
+
+    private bool JoinedByTheNetwork(RoadStop first, RoadStop second)
+    {
+        if (first.Kind != RoadStopKind.ExistingNode || second.Kind != RoadStopKind.ExistingNode)
+        {
+            return false;
+        }
+
+        var ends = new[] { first.EntityId, second.EntityId }.Order().ToArray();
+
+        return RoadPlanTopology.Near(_roads, _rules, [first.Position, second.Position], 0)
+            .Any(near => new[] { near.Section.Start.Value, near.Section.End.Value }.Order().SequenceEqual(ends));
+    }
+
+    private (RoadStop, RoadStop) PairOf(int section, int stop)
+    {
+        var stops = _topology[section].Stops;
+        var (first, second) = (Normal(stops[stop]), Normal(stops[stop + 1]));
+
+        return Order(first).CompareTo(Order(second)) <= 0 ? (first, second) : (second, first);
+    }
+
+    private static (RoadStopKind, long, int, int) Order(RoadStop stop) =>
+        (stop.Kind, stop.EntityId, stop.Position.X, stop.Position.Z);
+
+    // Only what makes the node the same one counts.
+    private static RoadStop Normal(RoadStop stop) =>
+        new(stop.Identity.Kind, stop.Identity.Position, stop.Identity.EntityId, null, false);
+
+    // Along an existing road, with every point closer to its axis than the spacing, the piece is that road.
+    private RoadSectionId? FindReused(int section, int stop)
+    {
+        var piece = Piece(section, stop);
+        if (piece.Length < 2)
+        {
+            return null;
+        }
+
+        var points = Probes(piece);
+        var reused = NearPiece(section, piece).FirstOrDefault(near => points.All(point =>
+            RoadPlanTopology.ClosestOn(near.Axis, point).SquaredDistanceMm2 < _spacingSquared));
+
+        return reused.Axis.IsEmpty ? null : reused.Section.Id;
+    }
+
+    private static List<Mm2> Probes(ReadOnlyMemory<Mm2> piece)
+    {
+        var vertices = piece.Span;
+        var probes = new List<Mm2> { vertices[0] };
+        for (var i = 1; i < vertices.Length; i++)
+        {
+            var (from, to) = (vertices[i - 1], vertices[i]);
+            probes.Add(new((int)(((long)from.X + to.X) / 2), (int)(((long)from.Z + to.Z) / 2)));
+            probes.Add(to);
+        }
+
+        return probes;
+    }
+
+    // Surfaces that touch without a common node overlap (rules 1 and 5).
+    private IEnumerable<ClassedReason> Overlaps(int section, int stop)
+    {
+        var piece = Piece(section, stop);
+        var ends = new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] };
+        var width = _plan.Sections[section].WidthMm;
+
+        return NearPiece(section, piece)
+            .Where(near => !ends.Any(end => Shares(end, near.Section)))
+            .Where(near => Touch(piece, near.Axis, (long)width + near.Section.WidthMm))
+            .Select(near => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, near.Section.Id.Value));
+    }
+
+    private static bool Shares(RoadStop stop, RoadSection section) => stop.Kind switch
+    {
+        RoadStopKind.ExistingNode => stop.EntityId == section.Start.Value || stop.EntityId == section.End.Value,
+        RoadStopKind.OnSection => stop.EntityId == section.Id.Value,
+        _ => false,
+    };
+
+    // Two axes that do not cross are closest at a vertex of one of them.
+    private static bool Touch(ReadOnlyMemory<Mm2> piece, ReadOnlyMemory<Mm2> other, long widthSum)
+    {
+        var limit = widthSum * widthSum;
+        bool Within(ReadOnlyMemory<Mm2> axis, Mm2 vertex) =>
+            4 * RoadPlanTopology.ClosestOn(axis, vertex).SquaredDistanceMm2 <= limit;
+
+        return piece.ToArray().Any(vertex => Within(other, vertex)) || other.ToArray().Any(vertex => Within(piece, vertex));
+    }
+
+    private ReadOnlyMemory<Mm2> Piece(int section, int stop)
+    {
+        var topology = _topology[section];
+        var from = topology.StopVertices[stop];
+
+        return topology.Axis.AsMemory()[from..(topology.StopVertices[stop + 1] + 1)];
+    }
+
+    private List<NearSection> NearPiece(int section, ReadOnlyMemory<Mm2> piece) =>
+        RoadPlanTopology.Near(_roads, _rules, piece.Span, _plan.Sections[section].WidthMm);
+}

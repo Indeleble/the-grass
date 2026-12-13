@@ -6,6 +6,7 @@ using System.Reflection;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Roads;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Geometry;
@@ -352,6 +353,9 @@ internal readonly record struct FakePlan(int FirstCell, int Cells);
 
 internal interface IFakeCellReaders : IWorldReaders
 {
+    // The fake plans read cells only.
+    IRoadNetworkReader IWorldReaders.Roads => throw new NotSupportedException();
+
     bool IsBlocked(int cell);
 }
 
