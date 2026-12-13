@@ -1,7 +1,7 @@
 # Historia 010b-2: Sobrante de las obras y acopio automático
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras la 010b-1)
+> **Estado**: Bloqueada (no cabe en 6 archivos; ver «Comprobación tras la 010b-1»)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -25,6 +25,15 @@
 - Prohibido: perder tierra o piedra; dejarla en un acopio con agua.
 - Límite: `stockpile_capacity_m3`.
 **Comprobado en el código (2026-12-13)**: `ApplySegmentHandler.Apply` descarta los volúmenes que devuelve `editor.Apply`. El trabajo de cada tramo lo fija `WorkOrderValidation.Definition` al evaluar el plano, así que prever las horas ahí no toca `Segments` ni `WorkOrders`. Ningún código de producción construye aún `WorkOrderValidation` ni `ApplySegmentHandler` (solo los tests): su parámetro nuevo no toca la raíz. La tierra pide los atributos `substrate`, `soil`, `organic_matter_pct` y `ph` (`data/resources/resources.jsonc`).
+
+## Comprobación tras la 010b-1 (2026-12-13, sesión r101-tierra)
+**NEEDS WORK**: la lista de archivos no basta. Con la 010b-1 implementada faltan dos:
+- `src/Simulation/Resources/StorageSites.cs`: la puerta solo crea, retira y mueve; no puede **entrar** lo excavado (ni anotarlo en la auditoría).
+- `src/Simulation/World/Terraforming/StockpileCommands.cs`: lo que sale de un acopio sale por `stockpile_receive`; ahí hay que retirar el automático que queda vacío (CA-29d).
+
+Con los 6 de la historia son 8 (7 si las interfaces nuevas van en `StockpileSurplus.cs`). Propuesta (recomendada), pendiente del usuario:
+- **010b-2a**, sobrante y acopio automático (CA-24i, CA-29a, b, c, d, f, CA-93g, CA-94g y el corte): `StockpileSurplus.cs` (con las interfaces nuevas), `StockpilePlacement.cs`, `Stockpiles.cs`, `StockpileCommands.cs`, `ApplySegmentHandler.cs`, `Resources/StorageSites.cs`. 6 archivos.
+- **010b-2b**, previsión de horas (CA-69a automático, D53): `WorkOrderValidation.cs` y `StockpileSurplus.cs`.
 
 ## Criterios de aceptación
 - [ ] CA-29a: sin acopio se crea uno automático en el punto libre más cercano al centro del tramo, fuera de la huella de todo encargo sin terminar (también el propio), de edificios, de caminos y del agua.

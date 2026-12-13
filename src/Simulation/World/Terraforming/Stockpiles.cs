@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.World.Terraforming;
+
+public readonly record struct StockpileId(long Value) : IEntityId<StockpileId>
+{
+    public static StockpileId FromValue(long value) => new(EntityIdValue.Checked(value));
+
+    public int CompareTo(StockpileId other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(StockpileId left, StockpileId right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(StockpileId left, StockpileId right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(StockpileId left, StockpileId right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(StockpileId left, StockpileId right) => left.CompareTo(right) >= 0;
+}
+
+/// <summary>One stockpile as it is read.</summary>
+/// <param name="Cells">Ascending.</param>
+public readonly record struct Stockpile(
+    StockpileId Id, ImmutableArray<CellIndex> Cells, SiteId Site, bool IsPrepared, bool IsWet);
+
+/// <summary>The stockpiles of the colony, as state; what they hold is in resources.</summary>
+public sealed class Stockpiles : IHashableState
+{
+    private const string Id = "world.terraforming.stockpiles";
+    private const int MillimetresPerMetre = 1000;
+
+    private readonly EntityTable<StockpileId> _table = new();
+    private readonly Column<ImmutableArray<CellIndex>> _cells;
+    private readonly Column<long> _sites;
+    private readonly Column<bool> _prepared;
+    private readonly Column<bool> _wet;
+    private readonly ResourceSites _contents;
+    private readonly Duration _preparation;
+    private readonly int _leavesWaterBelowMm;
+    private readonly int _entersWaterAtMm;
+
+    public Stockpiles(ResourceSites sites, TerraformingParameters parameters, double visibleMinDepthM)
+    {
+        ArgumentNullException.ThrowIfNull(sites);
+        ArgumentNullException.ThrowIfNull(parameters);
+        _contents = sites;
+        _preparation = parameters.StockpilePreparation;
+        _leavesWaterBelowMm = Millimetres(visibleMinDepthM);
+        _entersWaterAtMm = _leavesWaterBelowMm + Millimetres(parameters.UnderwaterHysteresisM);
+        Capacity = parameters.StockpileCapacity;
+        _cells = _table.AddColumn<ImmutableArray<CellIndex>>(Id);
+        _sites = _table.AddColumn<long>(Id);
+        _prepared = _table.AddColumn<bool>(Id);
+        _wet = _table.AddColumn<bool>(Id);
+    }
+
+    public string SystemId => Id;
+
+    /// <summary>What each one can hold of everything together.</summary>
+    public Volume Capacity { get; }
+
+    /// <summary>Ascending.</summary>
+    public IReadOnlyList<StockpileId> Ids
+    {
+        get
+        {
+            var ids = new List<StockpileId>(_table.Count);
+            foreach (var row in _table.LiveRows)
+            {
+                ids.Add(_table.IdAt(row));
+            }
+
+            return ids;
+        }
+    }
+
+    public bool TryGet(StockpileId id, out Stockpile stockpile)
+    {
+        var found = _table.TryGetRow(id, out var row);
+        stockpile = found
+            ? new Stockpile(id, _cells[row], new SiteId(_sites[row]), _prepared[row], _wet[row])
+            : default;
+        return found;
+    }
+
+    public IReadOnlyList<Lot> LotsOf(StockpileId id) => _contents.LotsOf(new SiteId(_sites[RowOf(id)]));
+
+    /// <summary>Everything it holds, set aside or not, in cubic centimetres.</summary>
+    public long ContentOf(StockpileId id) => LotsOf(id).Sum(lot => lot.Quantity);
+
+    /// <summary>The work still to be done before it receives anything.</summary>
+    public Duration PreparationWorkOf(StockpileId id) => _prepared[RowOf(id)] ? default : _preparation;
+
+    /// <summary>The cells that have to be closed to walking, ascending.</summary>
+    public IReadOnlyList<CellIndex> ClosedCells() =>
+        [.. Ids.Where(id => ContentOf(id) > 0).SelectMany(id => _cells[RowOf(id)]).OrderBy(cell => cell.Value)];
+
+    /// <summary>Says which stockpiles are under water, with the hysteresis of rule 14.</summary>
+    public void EvaluateWater(IStockpileWater water)
+    {
+        ArgumentNullException.ThrowIfNull(water);
+        foreach (var id in Ids)
+        {
+            EvaluateWater(id, water);
+        }
+    }
+
+    // It gets wet with one cell deep enough and dry when all of them are below what is seen as water.
+    internal void EvaluateWater(StockpileId id, IStockpileWater water)
+    {
+        var row = RowOf(id);
+        var threshold = _wet[row] ? _leavesWaterBelowMm : _entersWaterAtMm;
+        _wet[row] = _cells[row].Any(cell => water.DepthMm(cell) >= threshold);
+    }
+
+    internal StockpileId? OfSite(SiteId site) => Ids.Cast<StockpileId?>()
+        .FirstOrDefault(id => _sites[RowOf(id!.Value)] == site.Value);
+
+    internal StockpileId Add(ImmutableArray<CellIndex> cells, SiteId site)
+    {
+        var id = _table.Add();
+        var row = RowOf(id);
+        _cells[row] = [.. cells.OrderBy(cell => cell.Value)];
+        _sites[row] = site.Value;
+        return id;
+    }
+
+    internal void MarkPrepared(StockpileId id) => _prepared[RowOf(id)] = true;
+
+    internal void Remove(StockpileId id)
+    {
+        _table.MarkRemoved(RowOf(id));
+        _table.Compact();
+    }
+
+    public void WriteState(ICanonicalWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        TableExport.WriteOwnedRows(writer, _table);
+        foreach (var cells in _cells.Rows)
+        {
+            writer.WriteCount(cells.Length);
+            foreach (var cell in cells)
+            {
+                writer.Write(cell.Value);
+            }
+        }
+
+        writer.WriteBlock<long>(_sites.Rows);
+        foreach (var row in _table.LiveRows)
+        {
+            writer.Write(_prepared[row]);
+            writer.Write(_wet[row]);
+        }
+    }
+
+    private static int Millimetres(double metres) => (int)Math.Round(metres * MillimetresPerMetre);
+
+    private int RowOf(StockpileId id) =>
+        _table.TryGetRow(id, out var row)
+            ? row
+            : throw new KeyNotFoundException($"There is no stockpile {id.Value}.");
+}
