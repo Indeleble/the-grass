@@ -240,6 +240,21 @@ public class CameraRigTests
         Assert.Equal(6369, rig.Effective.DistanceM, 1.0);
     }
 
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(0)]
+    public void WithTheWindowMinimised_TheCameraIsFrozen(double aspect)
+    {
+        var rig = Rig(Centre);
+
+        rig.ViewAspect = aspect;
+        rig.Update(CameraMoves.Forward | CameraMoves.RotateRight, 1, TimeSpan.FromSeconds(1));
+
+        Assert.Equal(Centre, rig.Desired);
+        Assert.Equal(Centre, rig.Effective);
+    }
+
     [Fact]
     public void ZoomAndPan_AfterAClamp_StartFromTheEffectiveDistance()
     {
