@@ -2,7 +2,7 @@
 titulo: Diseño técnico del núcleo del agua
 sistema: transversal
 estado: borrador
-fecha: 2026-12-04
+fecha: 2026-12-13
 relacionados: [docs/30-investigacion/spike-estabilidad-agua.md, docs/30-investigacion/spike-remedio-agua.md, docs/40-decisiones/adr-0001-metodo-del-agua.md, docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md, docs/30-investigacion/spike-esquina-canales.md, docs/30-investigacion/spike-coste-canales.md, docs/30-investigacion/spike-acequias-libres.md, docs/40-decisiones/adr-0023-microclima.md, docs/40-decisiones/adr-0012-guardado-y-carga.md, docs/40-decisiones/adr-0013-humedad-y-acuifero.md, docs/30-investigacion/spike-humedad-acuifero-b.md, docs/20-arquitectura/requisitos-tecnicos.md, docs/30-investigacion/sintesis-agua.md, docs/30-investigacion/spike-agua-render-paso-local.md, docs/30-investigacion/spike-agua-optimizacion-tormenta.md, docs/30-investigacion/spike-agua-cfl-local-acequias.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md]
 origen: sesión en paralelo adr-agua (sin usuario delante)
 ---
@@ -49,7 +49,7 @@ Cada celda guarda sus caras este y sur; las caras oeste y norte son las de sus v
 
 | Campo | Tipo | Unidad | Notas |
 |---|---|---|---|
-| `flow` | `float32`, solo como almacén (decisión del usuario, 2026-12-02; TR-agua-023) | m²/s (caudal por metro de cara) | Estado del método. Dos copias. No es una cantidad conservada: lo conservado es `water`. Ver «Exención de `float`» abajo. La fórmula del caudal sigue **(a contrastar)** con el prototipo |
+| `flow` | `float32`, solo como almacén (decisión del usuario, 2026-12-02; TR-agua-023) | m²/s (caudal por metro de cara) | Estado del método. Dos copias. No es una cantidad conservada: lo conservado es `water`. Ver «Exención de `float`» abajo. |
 | `remainder` | entero de 32 bits, coma fija de 2⁻³⁰ unidades, **el mismo en la GPU y en la gemela** (D20 del 2026-12-12) | fracción de una unidad de 0,1 L | El agua que la cara debe y aún no ha movido; pasa de un subpaso al siguiente y de un paso al siguiente, y se pone a 0 cuando actúa el tope del donante o la cara está seca. **Es estado: se guarda y entra en el hash** (D9 del 2026-12-12; ADR-0001 D16). No hay conversión entre formatos; el núcleo de GPU medido lo llevaba en `float` y debe pasar al entero (historias de hidrología 029b y 029c) |
 
 Los canales no son campos densos de cada cara: son una **tabla dispersa de clave natural por índice de cara** (`2i + d`), estado de la rejilla (ADR-0008 D4; ADR-0020 D1). **Hay canal mientras existe la fila**, también con la compuerta cerrada.
@@ -75,7 +75,7 @@ El solver guarda además el caudal de canal de la cara y el del enlace de conduc
 | Campo | Tipo | Notas |
 |---|---|---|
 | `active` | bit | Si el trozo se calcula en este tramo de subpasos (§3) |
-| Resumen: `maxDepth` | entero en 0,1 mm en lo que llega a `Simulation` (la exención de `float` solo cubre `flow`); el formato interno del solver de GPU, **(a contrastar)** | Lámina máxima del trozo al acabar el paso |
+| Resumen: `maxDepth` | entero en 0,1 mm en lo que llega a `Simulation` (la exención de `float` solo cubre `flow`); el solver de GPU debe dar el mismo resumen entero que la gemela para el mismo estado (D42) | Lámina máxima del trozo al acabar el paso |
 | Resumen: `volume` | entero de 64 bits | Suma de `water`: para el balance y para los demás sistemas |
 | Resumen: `wetCells` | entero de 16 bits | Celdas con lámina |
 | Resumen: `maxChannelDepth` | entero en 0,1 mm | La mayor lámina sobre el fondo de zanja entre las celdas con zanja del trozo (§4) |
@@ -118,17 +118,19 @@ Un paso del mundo k tiene N subpasos (§4). Todos los despachos son directos.
 | Momento | Núcleo | Qué hace |
 |---|---|---|
 | Subpaso 0, una vez | `apply_edits` | Escribe `ElevationEdits` y `ChannelEdits`. El agua de la celda no cambia: si la cota sube, sube su superficie y saldrá por las caras. Al pasar una apertura a 0, pone a 0 el caudal de canal de la cara |
-| Subpaso 0, una vez | `apply_sources` | Sirve `Withdrawals` y `Transfers` (reparto BT, §8), suma lo servido a las descargas y después `Deposits` y `Rain`. Presupuesto ≤ 0,15 ms con 10.000 entradas (medido 0,12) |
-| Cada `cadencia_activacion` subpasos, empezando en el 0 | `activate` | Marca activo cada trozo con **agua por encima de `lamina_minima`** (ver abajo), con entradas o con un vecino (3 × 3) así **(a contrastar)**. La lista tiene capacidad fija: todos los trozos |
+| Subpaso 0, una vez | `apply_sources` | Sirve `Withdrawals` y `Transfers` (reparto BT, §8), suma lo servido a las descargas y después `Deposits` y `Rain`. Los productos y totales de 64 bits van **emulados** con dos palabras de 32 (D41; no se exige `shaderInt64`), y lo que llega a una misma celda (varios traslados, aporte y río) se escribe en una **pasada agrupada por destino**, nunca con dos escrituras paralelas a la celda. Presupuesto ≤ 0,15 ms con 10.000 entradas (medido 0,12) |
+| Cada `cadencia_activacion` subpasos, empezando en el 0 | `activate` | Marca activo cada trozo con **agua por encima de `lamina_minima`** (ver abajo), con entradas o con un vecino (3 × 3) así. Los trozos con **celdas de salida** cuentan como los de una entrada: se calculan siempre, en los dos solvers (D42). La lista tiene capacidad fija: todos los trozos |
 | Cada subpaso | `step_fused` | Un solo núcleo que, para cada celda de un trozo activo, calcula el caudal de sus cuatro caras y actualiza su agua y sus caudales este y sur. Lee la copia vieja y escribe la nueva; después se intercambian |
 | Tras el último subpaso, una vez | `summarize` | Calcula el resumen por trozo y lanza su lectura asíncrona. Si hay una lámina completa pedida, lanza también esa lectura |
 
+**Salida del río (D30, D42).** Las celdas de salida se vacían tras cada subpaso, después de aplicar sus movimientos. En la GPU, cada celda de salida acumula lo retirado en **dos palabras de 32 bits** que solo escribe ella (sin atómicas); la CPU las suma al leer el resumen. La marca de celda de salida llega con las entradas de cada paso.
+
 **Películas sin movimiento (D19 del 2026-12-12; historia de hidrología 040, antes de la 029).** Un trozo cuenta como «con agua» solo si alguna celda supera `lamina_minima`, con la misma comparación que usa el caudal de la cara. Donde toda el agua está por debajo no se calcula el movimiento: el agua se conserva tal cual, y la infiltración y la evaporación actúan también ahí.
 
-### `step_fused`, por dentro **(a contrastar)**
+### `step_fused`, por dentro
 1. **Caudal de cada cara**, a partir del estado viejo: pendiente de la superficie libre entre las dos celdas, lámina en la cara y fricción semiimplícita (el caudal nuevo se divide por 1 + término de fricción). Si la cara tiene canal, se suma el caudal del canal, y el enlace de conducto salta la celda de muro (§6). Un trozo sin marca ejecuta exactamente el núcleo sin canales. **Número de enlaces (TFx, nota de S-7d en ADR-0020):** en un trozo marcado sin el bit «extendida» cada celda recorre solo los enlaces E y S (y sus entrantes); con el bit, los seis. El bit se mantiene junto con la marca, también al editar canales: una celda extendida sin bit perdería sus enlaces diagonales o de conducto.
    **Difusión θ en la superficie (nota de ADR-0001 del 2026-12-04):** el numerador del caudal de superficie es `θ·q + (1 − θ)·(q_ant + q_sig)/2 − g·h·Δt·S`, con `q_ant` y `q_sig` los caudales viejos de las caras vecinas en la misma dirección (en el borde, el propio) y `theta_difusion` = 0,9 en `data/`. Son dos lecturas más de `q` por cara de superficie, solo con θ < 1; sin rama por lámina (`th_h` no se usa). El caudal de canal y el del conducto no la llevan.
-2. **De caudal a unidades enteras:** volumen = caudal × ancho × Δt, redondeado hacia cero a unidades de 0,1 L.
+2. **De caudal a unidades enteras, con acarreo entero en los dos solvers (D40):** el movimiento (caudal × ancho × Δt, en unidades de 0,1 L) se separa en entero y fracción; solo la fracción pasa a 2⁻³⁰ y se suma al resto en enteros de 32 bits; la unidad de acarreo se redondea hacia cero. El resto nunca pasa por coma flotante. Cambia el hash de la gemela; renovar la línea base del soak pide permiso (D18).
 3. **Tope del donante:** una cara no saca más de 1/4 del agua vieja de la celda que da (división entera). Con cuatro caras, una celda nunca queda en negativo. En las dos celdas de un enlace de conducto el tope pasa a 1/5 (**a contrastar** con el prototipo).
 4. **Agua nueva** = agua vieja + entradas − salidas, en enteros.
 
@@ -207,14 +209,14 @@ Reglas:
 - No se recalcula nada global al editar: ni el mapa ni las listas.
 
 **Contrato de extracciones (BT, ADR-0020 D7; sustituye el anterior).** En `apply_sources`, antes del primer subpaso:
-1. Por celda con peticiones (extracciones y tomas juntas): servido = mín(pedido total, agua de la celda al empezar el paso, antes de lluvia, aportes y descargas) (**a contrastar** con el primer test de la gemela).
+1. Por celda con peticiones (extracciones y tomas juntas): servido = mín(pedido total, agua de la celda al empezar el paso, antes de lluvia, aportes y descargas) (así lo hace la gemela, historia 006).
 2. Reparto a igual fracción: cada entrada recibe ⌊su pedido × servido / pedido⌋ (producto en 64 bits); las unidades sobrantes, una a cada entrada en orden canónico. Nadie recibe más de lo que pidió ni difiere en más de 0,1 L de su fracción.
 3. Lo servido de cada traslado se suma a su celda de descarga en el mismo `apply_sources` (el shaduf es un traslado: no crea agua).
 4. Se suman lluvia y depósitos.
 - Lo servido por entrada vuelve con el resumen del paso (R pasos después), en el mismo orden; la simulación ajusta entonces el saldo de cada sistema (hidrología, regla 12). El saldo del shaduf se cierra en el acto.
 - Si un paso trae más entradas que la capacidad, se aplican en lotes en el subpaso 0, cortando solo entre celdas.
 - Las peticiones sin respuesta (hasta R pasos) son estado de la simulación y se guardan con las entradas acumuladas.
-- En la GPU, un hilo por celda pedida y `atomicAdd`: idéntico bit a bit a la gemela.
+- En la GPU, `apply_sources` hace las cuentas de 64 bits emuladas (D41) y agrupa por celda de destino en una pasada aparte: idéntico bit a bit a la gemela (historia 029d).
 
 ## 9. Publicación a los demás sistemas
 Ningún sistema lee el solver. La simulación publica dos cosas, cada una con su número de paso:
@@ -272,7 +274,7 @@ La gemela (`CpuWaterSolver`) es la referencia de `dotnet test`, SimCli y /soak-t
 | Reparto | Mismo hash con `Advance(N)` y con `Advance(1)` N veces, y con cualquier troceado |
 | Retardo | El paso k usa el resumen k − R; los pasos 0 a R − 1 usan el inicial |
 | Guardar y cargar | Exportar, cargar y seguir da el mismo hash que no parar |
-| Activación | Con la activación dispersa y con todo activo, el mismo resultado **(a contrastar: si el prototipo lo garantiza)** |
+| Activación | Con la activación dispersa y con todo activo, el mismo resultado (D42; historias 040 y 029b) |
 | Obstáculos | El agua rodea y rebasa; subir la cota de una celda con agua conserva el agua |
 | Canal de cara | Los criterios de validación de ADR-0020: rectas, arcos, giros y uniones (caudal ≤ 5 %, llegada y almacenado ≤ 10 %, balance 0), vaciado por conducto, `L_k` suma `T`, hash igual entre formatos y con 1 y 16 hilos |
 | Extracciones | Balance 0; cada entrada recibe su fracción ± 1 unidad; mismo resultado con las entradas barajadas; GPU = gemela bit a bit |
@@ -305,7 +307,7 @@ Además:
 - `mundo/clima` necesita el hietograma de diseño (lluvia repartida en 1–3 h, nunca en un paso): hecho (ADR-0023 D7, propagado a `mundo/clima` el 2026-12-03; TR-clima-007).
 
 ## Preguntas abiertas
-1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: fórmula del caudal, formato interno de `maxDepth` (el tipo de `flow` quedó decidido el 2026-12-02: `float32` de almacén, §2), criterio de activación y su cadencia, fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
+1. **[PREGUNTA]** Contrastar con el código del prototipo `fused` todo lo marcado **(a contrastar)**: tope del donante de un conducto y almacenamiento de la zanja (la fórmula del caudal, el resumen y la activación quedaron decididos con la gemela y D19, D40 y D42; el tipo de `flow` quedó decidido el 2026-12-02: `float32` de almacén, §2), fórmula de Δt. Lo hace quien escriba las historias, antes de la primera.
 2. Cerrada (ADR-0020 D7, 2026-12-03): contrato BT (§8).
 3. Cerrada (conflicto C3 resuelto, ADR-0002 D5; propagada a `partida/tiempo` el 2026-11-30): el paso diario de hidrología evalúa con la foto del último paso del día, R pasos después, como paso diario diferido en la fase 3 del paso p + R (§9).
 4. Cerrada (usuario, 2026-11-29; ADR-0001 D14): 10 ms por fotograma durante la tormenta repartida, en datos. Medido en S-9.

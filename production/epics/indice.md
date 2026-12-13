@@ -21,13 +21,13 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 11 | 0 | 0 | 0 | Hecha |
 | [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 18 | 8 | 0 | 3 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 23 | 5 | 0 | 18 | 0 | Lista |
-| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 43 | 1 | 7 | 35 | 0 | Lista |
+| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 46 | 1 | 7 | 38 | 0 | Lista |
 | [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 27 | 0 | 5 | 22 | 0 | Lista |
 | [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 29 | 0 | 0 | 28 | 1 | Lista |
 | [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 25 | 0 | 11 | 10 | 4 | Lista |
-| **Total** | | | **475** | **245** | **72** | **133 (3)** | **25** | |
+| **Total** | | | **478** | **245** | **72** | **136 (3)** | **25** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-12. **Sin cerrar** son las `Implementada` (71) y `En curso` (1, bucle-y-hash 015): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
+Cifras contadas en las cabeceras de las historias el 2026-12-12 (más hidrología 029d, 042 y 043, del 2026-12-13). **Sin cerrar** son las `Implementada` (71) y `En curso` (1, bucle-y-hash 015): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
 
 Las épicas de la Base están creadas y divididas en historias.
 
