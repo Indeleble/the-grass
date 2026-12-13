@@ -45,3 +45,9 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D30 | Salida del río: las celdas de salida **se vacían en cada subpaso**, como el prototipo; no se diseña una condición de gradiente normal | Hidrología 013 y 029b |
 | D31 | **Aprobado** que `Game` use `GameSession`, `SessionCreation` y `ThreadedSimulationRunner` (guardia de arquitectura ampliada, ADR-0029); la vista recibe solo `Session.View`. Pendiente nota en ADR-0010 | Montaje 013 |
 | D32 | **Aprobadas** las carpetas `src/Simulation/Roads/` y `tests/Simulation.Tests/Roads/` | Caminos 003 |
+| D33 | Asentamiento (2026-12-13): las depresiones que no tocan el cauce ni la charca **empiezan secas** | Hidrología 009 |
+| D34 | El talud junto al borde del mapa **se recorta** y la obra se permite | Terraformación 005 |
+| D35 | Talud que no aterriza: **se marca la celda** del borde y su talud queda fuera de la huella | Terraformación 005 |
+| D36 | Un muro sin piedra **no frena los cortes** que la producen (excepción de la regla 3 del orden) | Terraformación 012 |
+| D37 | **La rejilla nunca se ve**: el juego es de diseño y construcción libre. Los bordes siguen la forma dibujada; el avance y las marcas de obra se muestran sobre esa forma, no sobre cuadros ni casillas; se comprueba con capturas. Los tramos y la rejilla se quedan como están por debajo | Especificaciones de terraformación y herramientas de trazado; historias de render |
+| D38 | (2026-12-13) Agua inicial del río con una sola altura de régimen; pico de crecida en un día al azar; si coinciden corte y relleno, manda el corte; trabajo y material redondeados hacia abajo; el primer día del asentamiento no cuenta como estable; una obra que no cambia nada nace terminada | Hidrología 009, 010, 012; terraformación 002, 005, 006 |
