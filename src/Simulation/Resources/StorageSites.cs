@@ -26,14 +26,21 @@ public interface IStorageSites : IOwnerWriteAccess
 
 public sealed class StorageSites(ResourceState state) : IStorageSites
 {
-    public SiteId Create() => throw new NotImplementedException();
+    public SiteId Create() => state.Sites.Create(SiteKind.Storage);
 
-    public void Retire(SiteId site) => throw new NotImplementedException();
+    public void Retire(SiteId site) => state.Sites.Retire(site);
 
-    public bool Exists(SiteId site) => throw new NotImplementedException();
+    public bool Exists(SiteId site) => state.Sites.Exists(site);
 
-    public long FreeAt(SiteId site, LotVariant variant) => throw new NotImplementedException();
+    public long FreeAt(SiteId site, LotVariant variant) => state.Sites.FreeAt(site, variant);
 
-    public void Move(SiteId source, SiteId destination, LotVariant variant, long quantity) =>
-        throw new NotImplementedException(state.SystemId);
+    public void Move(SiteId source, SiteId destination, LotVariant variant, long quantity)
+    {
+        if (!state.Sites.TryWithdraw(source, variant, quantity, out var lot))
+        {
+            throw new InvalidOperationException($"Site {source.Value} has not that much free.");
+        }
+
+        state.Sites.Deposit(destination, lot!);
+    }
 }
