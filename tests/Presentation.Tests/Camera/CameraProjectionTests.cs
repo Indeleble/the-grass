@@ -147,6 +147,19 @@ public class CameraProjectionTests
         Assert.InRange(near, 0, distanceM / 10);
     }
 
+    // Up to the distance where F7 starts, the pitch may stay low and a hill may leave the camera at its minimum
+    // height: a near plane farther than that height would cut the ground in front of it.
+    [Theory]
+    [InlineData(5)]
+    [InlineData(150)]
+    [InlineData(1000)]
+    public void Clipping_WhereTheCameraMayBeLow_TheNearPlaneStaysUnderItsMinimumHeight(double distanceM)
+    {
+        var near = CameraClipping.For(CameraFixtures.Initial, distanceM).NearM;
+
+        Assert.True(near <= CameraFixtures.Initial.MinHeightAboveGroundM);
+    }
+
     [Theory]
     [InlineData(5)]
     [InlineData(150)]
