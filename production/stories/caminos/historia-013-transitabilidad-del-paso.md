@@ -1,7 +1,7 @@
 # Historia 013: Transitabilidad del paso
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -49,8 +49,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-13, commit fd968cd9): no compila, `CS0246` con `StepPassability` e `IRouteSurface`.
+**Verde final** (commit 24fbda5b): 25/25 de `StepPassabilityTests`; rápidas 7373 (simulación) y 1303 (presentación) en verde; `dotnet format` limpio. Roads no tiene pruebas lentas. Sin soak (desviación, «Cierre sin soak»).
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StepPassability.cs, IRouteSurface.cs, StepPassabilityTests.cs
+1. `[PREGUNTA: aplicada la recomendada — un escalón solo corta el paso si es cara de muro o pared de roca, o si la pendiente pasa del máximo]` — Consecuencia: el escalón de 1 m de CA-23 da 26,6° en 2 m; si la obra no lo marca como pared, se puede pisar. — Propuesta: confirmar con el usuario antes de la 016.
+2. Un paso se cierra si cualquiera de sus dos sitios está ocupado o con agua profunda, no solo el destino (letra de ADR-0014 D2), para que sea simétrico como exige el mismo D2. — Consecuencia: un colono dentro de un sitio cerrado no tiene salida y le toca el rescate. — Propuesta: nada (historia 020).
+3. El sitio bajo un tablero sin `min_clearance` (D4) no se mira aquí. — Consecuencia: hoy se pasaría bajo un tablero bajo. — Propuesta: deuda (disparador: historias 016 y 024).
 
 ## Dependencias
 - Depende de: production/stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md; production/stories/rejilla-del-terreno/historia-008-canales-por-cara.md; production/stories/rejilla-del-terreno/historia-009-entidades-sobre-la-rejilla.md
