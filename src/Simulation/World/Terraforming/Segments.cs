@@ -157,7 +157,12 @@ public sealed class Segments
         }
 
         writer.WriteCount(reservation.Sources.Length);
-        foreach (var (site, variant, quantity) in reservation.Sources)
+        Write(writer, reservation.Sources);
+    }
+
+    private static void Write(ICanonicalWriter writer, ImmutableArray<EarthSource> sources)
+    {
+        foreach (var (site, variant, quantity, cut) in sources)
         {
             writer.Write(site.Value);
             writer.Write(variant.ResourceId);
@@ -166,6 +171,7 @@ public sealed class Segments
             writer.WriteCount(variant.Continuous.Length);
             writer.WriteBlock<int>(variant.Continuous.AsSpan());
             writer.Write(quantity);
+            writer.Write(cut.Value);
         }
     }
 }

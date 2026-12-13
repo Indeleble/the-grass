@@ -12,7 +12,8 @@ namespace TheGrass.Simulation.World.Terraforming;
 public readonly record struct FillLayer(CellIndex Cell, byte Substrate, bool HasSoil, int Units);
 
 /// <summary>What a fill has reserved of one lot of a storage.</summary>
-public readonly record struct EarthSource(SiteId Site, LotVariant Variant, long Quantity);
+/// <param name="Cut">The cut that kept it for its order; the default value for earth that was free.</param>
+public readonly record struct EarthSource(SiteId Site, LotVariant Variant, long Quantity, SegmentId Cut = default);
 
 /// <summary>The earth reserved for a fill segment: what each cell gets and where it comes from. The default value
 /// is a segment without any.</summary>
