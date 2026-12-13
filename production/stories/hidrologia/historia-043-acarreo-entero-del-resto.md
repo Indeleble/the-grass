@@ -39,6 +39,12 @@
 - Una función pequeña y pura (p. ej. `FaceCarry`) dentro de `SurfaceFlux.cs`, para probarla sin montar una cara entera.
 - No cambia el formato del guardado: el resto sigue siendo el `int` de 2⁻³⁰ de D20. Un guardado anterior carga, pero continúa con otro hash que uno nuevo.
 
+## Comprobado sobre main tras hidrología 015 (2026-12-13, preparación)
+- `SurfaceFlux.Transport` (con `RemainderScale` y `ToInt32`) sigue igual: la fórmula de CA-HID043-1 sustituye esas líneas.
+- La línea base del soak ya existe (montaje 017), pero el agua no está montada en `GameSession` (montaje 018 sin hacer): esta historia **no cambia el hash de SimCli** y no hay que renovarla. La condición previa de D18 solo se activa si 018 se integra antes. `[PREGUNTA: aplicada la recomendada: si 018 no está integrada, se cierra sin permiso de línea base]`
+- Los tests de hidrología 015 (`WaterProcessesTests`) comparan hashes entre ejecuciones; CA-HID043-4 cubre cualquier valor fijado que cambie.
+- **Orden**: hasta que 040 no esté integrada, no empezar (mismo `SurfaceFlux.cs`).
+
 ## Fuera de alcance
 - La GPU (029b). Mover las constantes a `WaterKernelCoefficients` (042).
 

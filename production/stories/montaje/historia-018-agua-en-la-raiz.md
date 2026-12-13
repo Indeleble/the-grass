@@ -1,14 +1,14 @@
 # Historia 018: El agua en la raíz — procesos, hash, guardado y publicador de cota
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — faltan hidrología 016, render 021 y dos historias previas sin escribir
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/dev-montaje-018
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-12
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 17 y F0; `partida/tiempo` regla 6
@@ -36,6 +36,23 @@
 - Revisión r36: con el agua montada cambia el hash de SimCli a propósito; el soak se resuelve como dice 017 (lista de ausentes esperada + renovar la línea base con OK).
 - El disparador de TD-422 (cruce de presupuestos del núcleo) es anterior: hidrología 003.
 
+## Sobre main tras hidrología 015 (comprobado en el código, 2026-12-13; sustituye a lo del 12 donde difiera)
+- `WaterProcesses(water, sources)` da `All` (`water.inputs`, `water.step`, `water.publish`, fase `PerStep`) y `State`: registrar los dos.
+- `terrain.changes` **ya** está en `SessionProcesses.Build` (`states.Terrain.ChangeRecorder`): solo hay que pasar su `Changes` a `WaterInputSources`.
+- La instantánea inicial **no** es `WaterSnapshot.Initial` (pone `NextStep` = 0): `water.step` exige `NextStep` = primer paso del mundo (`StepCount + 1`). Se construye con `new WaterSnapshot(primerPaso, estado, resumen repetido R veces)`.
+- R es `read_delay_steps` de `data/`, que ya llega como `SessionRequest.DeferredDelaySteps` (al cargar, el de la cabecera). La raíz no lee `WaterCoreParameters`.
+- CA-MON018-7: `HydrologyRollPurposes.TextIds` ya está en `GameSession.PurposeIds`; falta solo el test.
+- Ningún `water.*` declara `Anchor.First` ni arista con los demás de la fase 2. ADR-0002 D3 pide que el agua abra la fase: comprobar el orden con `needs.step` en la lista dorada y, si no queda delante, fijarlo en `WaterProcesses.cs` (cabe en el hueco de `BaseGameContent.cs`).
+- `SessionPorts` no puede llevar un `IWaterSolver` ya hecho (necesita la forma y la cama del terreno): lleva una función que lo crea. `[PREGUNTA: aplicada la recomendada]`
+- El estado, los publicadores y el ausente se pueden añadir desde `GameSession` y `SessionWater`, sin tocar `SessionProcesses.cs` ni `SessionStates.cs`.
+- `SessionStates.RequireSavable` rechaza `State` hasta que exista el guardado (016).
+
+## Bloqueos (2026-12-13)
+1. **Hidrología 016** (guardado) está «Lista», sin hacer: sin ella no hay CA-MON018-3 y la raíz rechaza el estado.
+2. **Render 021** (publicador de la cota) está «Lista», y depende de render 012 y 007, sin hacer: sin ella no hay CA-MON018-4. 021 deja su registro en `GameSession` a esta historia.
+3. **Parámetros del solver sin datos:** `WaterSolverParameters` pide `ManningRoughness` y `MinFlowDepthMetres` (`lamina_minima`), que no están en `data/water/core/core.jsonc`, y nada en `Content` lo construye; `Simulation` no ve `WaterCoreParameters`. `[PREGUNTA: aplicada la recomendada: historia previa (core.jsonc, core.schema.json, WaterCoreBinding.cs y un tipo de Simulation que la raíz lea); los dos valores, con revisión de balance]`
+4. **Celdas de entrada y salida del río:** `RiverBoundary` exige entradas; `StaticWaterMap.Entries`/`Exits` se quedan en la generación y `InitialTerrain` no las lleva. `[PREGUNTA: aplicada la recomendada: historia previa que las añada a InitialTerrain desde TerrainHandOff; así valen al crear y al cargar sin cambiar SessionRequest]`
+
 ## Fuera de alcance
 - Solver de GPU y su montaje en `Game` (hidrología 029 y 013). Humedad, acuífero y estados por celda (sus historias amplían el mismo montaje).
 
@@ -56,7 +73,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 004, 010a; hidrología 008, 011, 012, 014, 015 y 016; render-del-terreno-y-camara 021.
+- Depende de: 004, 010a; hidrología 008, 011, 012, 013, 014, 015 y 016; render-del-terreno-y-camara 021; las dos historias previas de «Bloqueos» (sin escribir).
 - Desbloquea: 019, 020.
 - Conflictos: `GameSession.cs`, `SessionPorts.cs` y `AbsentPorts.cs` con 011, 013, 019 y 020; no a la vez.
 

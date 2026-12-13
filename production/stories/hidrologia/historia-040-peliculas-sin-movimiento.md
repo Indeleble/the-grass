@@ -37,6 +37,13 @@
 - El cambio de la regla de `agua-nucleo.md` §3 (`activate`) lo aplica la sesión principal.
 - Por qué CA-HID040-7: `WaterSources.Drain` actúa sobre la copia que se escribe en cada subpaso. Con un trozo de salida apagado, la película sigue en las dos copias: el subpaso 1 la vacía de una y la cuenta, el 2 la encuentra en la otra y la cuenta otra vez. Activar siempre esos trozos lo evita y deja la misma regla para la GPU (029b).
 
+## Comprobado sobre main tras hidrología 015 (2026-12-13, preparación)
+- `WaterSources.Chunks` todavía **no** incluye `Outlets` (solo `ThrowIfBeyondTheMap` las concatena aparte): CA-HID040-7 está entero por hacer.
+- `CpuWaterSolver` solo pasa las entradas a `ActiveChunks.Refresh` en el subpaso 0 (`index == 0 ? WaterSources.Chunks(…) : []`). Los trozos de salida tienen que entrar **en cada** pasada de activación (cada `ActivationPeriodSubsteps`), no solo en la primera; el caso de CA-HID040-7 debe cubrir un paso con más subpasos que el periodo.
+- Una pasada a mitad de paso puede apagar un trozo cuyas dos copias (`_current`, `_next`) difieren: al conservar el agua (CA-HID040-3) hay que igualarlas desde `_current`, y poner a cero `_moves`, caudal y resto. Hoy `ClearCell` borra el agua.
+- `FinishStep` resume con `WaterChunkSummarizer.Summarize(_active, _current)`: la caché del resumen de los trozos apagados (CA-HID040-4) toca ese fichero. Tras `Load`, `ActiveChunks.ActivateAll` hace que la primera pasada los apague, y ahí se rellena la caché.
+- Los procesos de 015 (`WaterProcesses`) no cambian.
+
 ## Fuera de alcance
 - Infiltración y evaporación de las películas (018, 020, 032). GPU (029b). El subpaso local por trozo (H1b de la revisión).
 
@@ -45,7 +52,11 @@
 - src/Simulation/Water/SurfaceFlux.cs
 - src/Simulation/Water/WaterState.cs
 - src/Simulation/Water/WaterSources.cs
+- src/Simulation/Water/WaterChunkSummarizer.cs
+- src/Simulation/Water/ActiveChunks.cs (solo si las salidas no se pueden pasar como entradas en cada pasada)
 - tests/Simulation.Tests/Water/FilmActivationTests.cs (nuevo)
+
+6 archivos de 6 como mucho, sin contar el de test.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
