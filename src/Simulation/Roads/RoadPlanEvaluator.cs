@@ -44,6 +44,9 @@ internal readonly record struct ClassedReason(PlanPartClass Class, PlanReason Re
     public static ClassedReason Adjusted(string code, long id) =>
         new(PlanPartClass.Adjusted, new(code, checked((int)id)));
 
+    public static ClassedReason Adjusted(string code, int original, int adjusted) =>
+        new(PlanPartClass.Adjusted, new(code, original, adjusted));
+
     public static ClassedReason NotBuildable(string code, long value) =>
         new(PlanPartClass.NotBuildable, new(code, checked((int)value)));
 
@@ -54,6 +57,7 @@ internal readonly record struct ClassedReason(PlanPartClass Class, PlanReason Re
 /// <summary>Nodes, rings, reuse, overlaps and junctions of a resolved plan (roads rule 1).</summary>
 internal sealed class RoadPlanChecks
 {
+    private readonly RoadPlan _asked;
     private readonly RoadPlan _plan;
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
@@ -69,6 +73,8 @@ internal sealed class RoadPlanChecks
     public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
         var roads = world.Roads;
+        _asked = plan;
+        plan = RoadPlanLimits.Clamped(plan, rules);
         _plan = plan;
         _roads = roads;
         _rules = rules;
@@ -90,9 +96,8 @@ internal sealed class RoadPlanChecks
             .Select(piece => new PlanEdge(
             piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })), Piece(piece.Section, piece.Stop),
             plan.Sections[piece.Section].WidthMm)).ToList();
-        _elevation = new RoadPlanElevation(roads, rules, new GroundSurface(world.Terrain));
-        var types = plan.Sections.Select(section => section.TypeId).ToList();
-        _junctions = new RoadPlanJunctions(roads, rules, stops, edges, new(_elevation, types));
+        _elevation = new RoadPlanElevation(plan, _topology, roads, rules, new GroundSurface(world.Terrain));
+        _junctions = new RoadPlanJunctions(roads, rules, stops, edges, new(_elevation, plan.Sections));
     }
 
     public List<ClassedReason> ReasonsOf(int section)
@@ -108,12 +113,20 @@ internal sealed class RoadPlanChecks
         }
 
         reasons.AddRange(_junctions.ReasonsOf(section));
+        reasons.AddRange(RoadPlanLimits.ReasonsOf(
+            _asked.Sections[section], _plan.Sections[section], _rules.Types[_plan.Sections[section].TypeId]));
         var reused = _reused[section].Select(road => road is not null).ToList();
-        reasons.AddRange(_elevation.FaultsOf(_plan.Sections[section], topology, reused)
+        reasons.AddRange(_elevation.FaultsOf(section, _plan.Sections[section], topology, reused)
             .Select(fault => ClassedReason.NotBuildable(fault.Code, fault.FromMm, fault.ToMm)));
+        reasons.AddRange(_elevation.AdjustmentsOf(section).Select(height => ClassedReason.Adjusted(
+            RoadPlanReasons.AdjustedHeight, height.OriginalTenthMm, height.AdjustedTenthMm)));
 
-        return [.. reasons.DistinctBy(reason => (reason.Class, reason.Reason.Code, reason.Reason.Parameters[0]))];
+        return [.. reasons.DistinctBy(IdentityOf)];
     }
+
+    // The two ends of a section may share their original height, never also the adjusted one.
+    private static (PlanPartClass, string, int, int) IdentityOf(ClassedReason reason) =>
+        (reason.Class, reason.Reason.Code, reason.Reason.Parameters[0], reason.Reason.Parameters.ElementAtOrDefault(1));
 
     private static bool IsNew(RoadStop stop) => stop.Kind != RoadStopKind.ExistingNode;
 

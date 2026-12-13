@@ -6,7 +6,13 @@ namespace TheGrass.Simulation.Roads;
 
 /// <summary>A section the player draws: its canonical stroke, from node to node, its width and its road type.
 /// </summary>
-public readonly record struct RoadPlanSection(Stroke Stroke, int WidthMm, int TypeId = 0);
+/// <param name="SlopeLimitPpm">The steepest rise the player set in the tool, in millionths, if any.</param>
+public readonly record struct RoadPlanSection(
+    Stroke Stroke,
+    int WidthMm,
+    int TypeId = 0,
+    RoadProfileMode ProfileMode = RoadProfileMode.FollowTerrain,
+    int? SlopeLimitPpm = null);
 
 /// <summary>The parameters of the heights of a road, in integer millimetres and millionths.</summary>
 /// <param name="SmoothingLengthMm">`smoothing_length_m`.</param>
@@ -15,6 +21,12 @@ public readonly record struct RoadPlanSection(Stroke Stroke, int WidthMm, int Ty
 /// <param name="MaxRisePpmByType">`max_slope_deg` of each road type as a rise over a run, by type id.</param>
 public sealed record RoadElevationRules(
     int SmoothingLengthMm, int MaxTerrainAdjustmentMm, int JunctionRampMm, ImmutableArray<int> MaxRisePpmByType);
+
+/// <summary>The geometric limits of a road type, in millimetres.</summary>
+/// <param name="MinCurveRadiusMm">`min_curve_radius_m`.</param>
+/// <param name="MinWidthMm">`min_width_m`.</param>
+/// <param name="MaxWidthMm">`max_width_m`.</param>
+public readonly record struct RoadTypeLimits(int MinCurveRadiusMm, int MinWidthMm, int MaxWidthMm);
 
 /// <summary>What a roads plan carries before it is evaluated (ADR-0016 D3): its sections, in drawing order.</summary>
 public sealed record RoadPlan(ImmutableArray<RoadPlanSection> Sections);
@@ -36,6 +48,9 @@ public interface IRoadRulesReader
 
     /// <summary>What a section that follows the terrain is checked against.</summary>
     RoadElevationRules Elevation { get; }
+
+    /// <summary>The limits of each road type, by type id.</summary>
+    ImmutableArray<RoadTypeLimits> Types { get; }
 }
 
 /// <summary>The rules as loaded from data/.</summary>
@@ -44,9 +59,11 @@ public sealed class RoadPlanRules : IRoadRulesReader
     /// <exception cref="ArgumentOutOfRangeException">A distance that is not positive.</exception>
     /// <exception cref="ArgumentNullException">Limits without their fusion distance.</exception>
     public RoadPlanRules(
-        int maxRoadWidthMm, JunctionShape junctionShape, JunctionLimits junctionLimits, RoadElevationRules elevation)
+        int maxRoadWidthMm, JunctionShape junctionShape, JunctionLimits junctionLimits, RoadElevationRules elevation,
+        ImmutableArray<RoadTypeLimits> types)
     {
         ArgumentNullException.ThrowIfNull(elevation);
+        Types = types;
         Elevation = elevation;
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(junctionLimits.MinNodeSpacingMm);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxRoadWidthMm);
@@ -65,4 +82,6 @@ public sealed class RoadPlanRules : IRoadRulesReader
     public JunctionLimits JunctionLimits { get; }
 
     public RoadElevationRules Elevation { get; }
+
+    public ImmutableArray<RoadTypeLimits> Types { get; }
 }

@@ -28,6 +28,18 @@ public static class RoadPlanReasons
     /// in mm; zero and zero for the platform of a junction.</summary>
     public const string TerrainAdjustment = "terrain_adjustment";
 
+    /// <summary>Not buildable: an arc tighter than the minimum radius of its type. Parameters: the primitive of the
+    /// stroke and the minimum radius in mm.</summary>
+    public const string MinRadius = "min_radius";
+
+    /// <summary>Adjusted: a width out of the range of its type, kept at its limit. Parameters: the width asked for
+    /// and the one used, in mm.</summary>
+    public const string AdjustedWidth = "adjusted_width";
+
+    /// <summary>Adjusted: a node of a fixed grade is not at the height of the click or the one written.
+    /// Parameters: the original and the adjusted height, in tenths of a millimetre.</summary>
+    public const string AdjustedHeight = "adjusted_height";
+
     /// <summary>Adjusted: the stroke was moved onto a nearby node and joins it. Parameter: the node id.</summary>
     public const string JoinedNode = "joined_node";
 

@@ -1,0 +1,46 @@
+using System;
+using System.Collections.Generic;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Tests.Roads;
+
+/// <summary>The readers of a test: a network and a terrain.</summary>
+internal sealed class RoadTestWorld(IRoadNetworkReader roads, ITerrainReader terrain) : IWorldReaders
+{
+    public IRoadNetworkReader Roads => roads;
+
+    public ITerrainReader Terrain => terrain;
+}
+
+/// <summary>A network of straight sections, whose axis is the line between their nodes.</summary>
+internal sealed class RoadTestNetwork : IRoadNetworkReader
+{
+    private readonly RoadNetwork _network = new(4, 4, 64_000);
+    private readonly RoadId _road;
+
+    public RoadTestNetwork() => _road = _network.AddRoad();
+
+    public void AddSection(Mm2 start, int startHeight, Mm2 end, int endHeight, int widthMm, RoadProfileMode profile)
+    {
+        var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
+        var from = _network.AddNode(start, startHeight);
+        var to = _network.AddNode(end, endHeight);
+        _network.AddSection(new(_road, from, to, 0, widthMm, RoadPlanMode.Straight, profile, stroke));
+    }
+
+    public RoadNode Node(RoadNodeId id) => _network.Node(id);
+
+    public RoadSection Section(RoadSectionId id) => _network.Section(id);
+
+    public ReadOnlyMemory<Mm2> Axis(RoadSectionId id)
+    {
+        var points = _network.Section(id).Stroke.Points;
+
+        return new[] { points[0].Position, points[^1].Position };
+    }
+
+    public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) => _network.SectionIds;
+}
