@@ -190,6 +190,23 @@ public sealed class TerrainFollowingProfileTests
             expected == PlanPartClass.NotBuildable, HasReason(part, RoadPlanReasons.TerrainAdjustment)));
     }
 
+    // The platform of a steeper type that reaches a road already built is no steeper than that road allows.
+    [Fact]
+    public void PlatformOnAnExistingRoad_IsNoSteeperThanItsType()
+    {
+        var terrain = TestTerrain.Of((_, z) => Rise(z, 27));
+        var centre = new Mm2(100_000, Z);
+        var network = new RoadTestNetwork();
+        network.AddSection(new(80_000, Z), Rise(Z, 27), centre, Rise(Z, 27), Path, RoadProfileMode.FollowTerrain);
+        var plan = Plan(
+            Section(Path, centre, new(120_000, Z), SteepType),
+            Section(Path, centre, new(117_321, Z + 10_000), SteepType));
+
+        var parts = Evaluate(terrain, plan, network).Parts;
+
+        Assert.All(parts, part => Assert.True(HasReason(part, RoadPlanReasons.TerrainAdjustment)));
+    }
+
     // Two hollows of 0.8 m under the platform of a crossroads, which no vertex of its outline sees.
     [Fact]
     public void HollowInsideAPlatform_CountsAgainstItsPlane()
