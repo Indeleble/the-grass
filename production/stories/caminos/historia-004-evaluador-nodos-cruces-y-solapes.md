@@ -1,13 +1,13 @@
 # Historia 004: Evaluador: nodos, cruces y solapes
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/caminos-004-evaluador-topologia
+> **Rama**: sesion/r78-caminos
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
@@ -54,6 +54,13 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadPlanTopologyTests|FullyQualifiedName~ReadOnlyReadersTests"` — 14 de 14 tests de `RoadPlanTopologyTests` y `WorldReaders_ExposeTheRoadNetworkReader` fallan:
+```
+Con error ...RoadPlanTopologyTests.Plan_CrossingASection_SharesAnXNodeWithIt — System.NotImplementedException : The method or operation is not implemented.
+Con error ...RoadPlanTopologyTests.Ring_OfTwoNodes_IsNotBuildable — System.NotImplementedException : TheGrass.Simulation.Roads.RoadPlanRules
+Con error ...ReadOnlyReadersTests.WorldReaders_ExposeTheRoadNetworkReader — Assert.NotNull() Failure: Value is null
+```
+Las reglas de lectura (interfaces que escriben, conversión del mundo a una clase) pasan ya con sus fixtures: comprueban el propio test.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

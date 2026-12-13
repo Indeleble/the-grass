@@ -1,0 +1,299 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Roads;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Roads;
+
+// Story caminos 004: nodes, crossings and overlaps of a roads plan (roads rules 1 and 5; pruebas.md CA-01,
+// CA-02, CA-05, CA-05b, CA-05c, CA-05d and CA-18).
+public sealed class RoadPlanTopologyTests
+{
+    // min_node_spacing_m of data/logistics/roads/limits.jsonc, and max_width_m of the dirt road.
+    private const int MinNodeSpacingMm = 2_000;
+    private const int MaxRoadWidthMm = 4_000;
+
+    private const int Path = 1_500;
+    private const int Wide = 3_000;
+
+    private static readonly RoadPlanRules Rules = new(MinNodeSpacingMm, MaxRoadWidthMm);
+
+    // CA-01
+    [Fact]
+    public void Plan_CrossingASection_SharesAnXNodeWithIt()
+    {
+        var network = new TestNetwork();
+        var crossed = network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 8_000, Path);
+
+        var topology = Resolve(network, Straight(Path, new(100_000, 80_000), new(100_000, 120_000)));
+
+        var stops = topology.Single().Stops;
+        Assert.Equal([RoadStopKind.NewNode, RoadStopKind.OnSection, RoadStopKind.NewNode], stops.Select(s => s.Kind));
+        Assert.Equal(new RoadStop(RoadStopKind.OnSection, new(100_000, 100_000), crossed.Value, 4_000, false), stops[1]);
+        AssertParts(network, Straight(Path, new(100_000, 80_000), new(100_000, 120_000)), PlanPartClass.Buildable);
+    }
+
+    // CA-02
+    [Fact]
+    public void Plan_EndingOnASection_SharesATNodeWithTheHeightOfTheSectionThere()
+    {
+        var network = new TestNetwork();
+        var joined = network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 8_000, Path);
+        var plan = Straight(Path, new(100_000, 80_000), new(100_000, 100_000));
+
+        var end = Resolve(network, plan).Single().Stops[^1];
+
+        Assert.Equal(new RoadStop(RoadStopKind.OnSection, new(100_000, 100_000), joined.Value, 4_000, false), end);
+        AssertParts(network, plan, PlanPartClass.Buildable);
+    }
+
+    // CA-05
+    [Theory]
+    [InlineData(1_999, PlanPartClass.NotBuildable)]
+    [InlineData(2_000, PlanPartClass.Buildable)]
+    public void NewNode_NearAnExistingOneWithoutJoiningIt_IsBuildableOnlyFromTheMinimumSpacing(
+        int distanceMm, PlanPartClass expected)
+    {
+        var network = new TestNetwork();
+        network.AddSection(new(100_000, 100_000), 0, new(140_000, 100_000), 0, Path);
+        var plan = Straight(Path, new(100_000, 100_000 - distanceMm), new(100_000, 70_000));
+
+        var part = Evaluate(network, plan).Parts.Single();
+
+        Assert.Equal(expected, part.Class);
+        Assert.Equal(expected == PlanPartClass.NotBuildable, HasReason(part, RoadPlanReasons.NodeSpacing));
+    }
+
+    // CA-05b, first half
+    [Fact]
+    public void Stroke_PassingNearANode_IsMovedOntoItAndJoinsIt()
+    {
+        var network = new TestNetwork();
+        network.AddSection(new(100_000, 100_000), 0, new(100_000, 60_000), 0, Path);
+        var node = network.FirstNode;
+        var plan = Straight(Path, new(60_000, 101_500), new(140_000, 101_500));
+
+        var section = Resolve(network, plan).Single();
+        var part = Evaluate(network, plan).Parts.Single();
+
+        Assert.Equal(new RoadStop(RoadStopKind.ExistingNode, new(100_000, 100_000), node.Value, 0, true), section.Stops[1]);
+        Assert.Contains(new Mm2(100_000, 100_000), section.Axis);
+        Assert.Equal(PlanPartClass.Adjusted, part.Class);
+        Assert.Equal([RoadPlanReasons.JoinedNode], part.Reasons.Select(reason => reason.Code));
+        Assert.Equal([(int)node.Value], part.Reasons[0].Parameters);
+    }
+
+    // CA-05b, second half
+    [Fact]
+    public void JunctionOnASection_NearOneOfItsNodes_IsMadeAtThatNode()
+    {
+        var network = new TestNetwork();
+        network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 0, Path);
+        var plan = Straight(Path, new(61_500, 80_000), new(61_500, 100_000));
+
+        var end = Resolve(network, plan).Single().Stops[^1];
+        var part = Evaluate(network, plan).Parts.Single();
+
+        Assert.Equal(new RoadStop(RoadStopKind.ExistingNode, new(60_000, 100_000), network.FirstNode.Value, 0, true), end);
+        Assert.Equal(PlanPartClass.Adjusted, part.Class);
+        Assert.Equal([RoadPlanReasons.JoinedNode], part.Reasons.Select(reason => reason.Code));
+    }
+
+    // CA-05c, reuse
+    [Fact]
+    public void Stroke_AlongARoadWithItsAxisCloserThanTheSpacing_ReusesIt()
+    {
+        var network = new TestNetwork();
+        var road = network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 0, Path);
+
+        var part = Evaluate(network, Straight(Path, new(80_000, 101_900), new(120_000, 101_900))).Parts.Single();
+
+        Assert.Equal(PlanPartClass.Adjusted, part.Class);
+        Assert.Equal([RoadPlanReasons.ReusedRoad], part.Reasons.Select(reason => reason.Code));
+        Assert.Equal([(int)road.Value], part.Reasons[0].Parameters);
+    }
+
+    // CA-05c, overlap, with its boundary
+    [Theory]
+    [InlineData(3_000, PlanPartClass.NotBuildable)]
+    [InlineData(3_001, PlanPartClass.Buildable)]
+    public void Stroke_AlongARoadFurtherAway_OverlapsItWhileTheirSurfacesTouch(int axisDistanceMm, PlanPartClass expected)
+    {
+        var network = new TestNetwork();
+        network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 0, Wide);
+        var plan = Straight(Wide, new(80_000, 100_000 + axisDistanceMm), new(120_000, 100_000 + axisDistanceMm));
+
+        var part = Evaluate(network, plan).Parts.Single();
+
+        Assert.Equal(expected, part.Class);
+        Assert.Equal(expected == PlanPartClass.NotBuildable, HasReason(part, RoadPlanReasons.Overlap));
+    }
+
+    // CA-18
+    [Fact]
+    public void Section_OverlappingAnotherWithoutCommonNodes_IsNotBuildable()
+    {
+        var network = new TestNetwork();
+        var other = network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 0, Wide);
+
+        var part = Evaluate(network, Straight(Path, new(100_000, 80_000), new(100_000, 99_000))).Parts.Single();
+
+        Assert.Equal(PlanPartClass.NotBuildable, part.Class);
+        Assert.Equal([RoadPlanReasons.Overlap], part.Reasons.Select(reason => reason.Code));
+        Assert.Equal([(int)other.Value], part.Reasons[0].Parameters);
+    }
+
+    // CA-05d, two nodes
+    [Fact]
+    public void Ring_OfTwoNodes_IsNotBuildable()
+    {
+        var a = new Mm2(80_000, 100_000);
+        var b = new Mm2(100_000, 100_000);
+        var plan = Plan(Section(Path, a, b, 0), Section(Path, b, a, 8_000));
+
+        var parts = Evaluate(new TestNetwork(), plan).Parts;
+
+        Assert.All(parts, part => Assert.Equal(PlanPartClass.NotBuildable, part.Class));
+        Assert.All(parts, part => Assert.True(HasReason(part, RoadPlanReasons.MinRing)));
+    }
+
+    // CA-05d, two nodes with one section already built
+    [Fact]
+    public void Ring_OfTwoNodesWithAnExistingSection_IsNotBuildable()
+    {
+        var network = new TestNetwork();
+        network.AddSection(new(80_000, 100_000), 0, new(100_000, 100_000), 0, Path);
+        var start = new StrokePoint(new(80_000, 100_000), new(AnchorKind.Node, network.FirstNode.Value));
+        var end = new StrokePoint(new(100_000, 100_000), new(AnchorKind.Node, network.FirstNode.Value + 1));
+        var plan = Plan(new RoadPlanSection(new Stroke([start, end], [new Primitive(8_000)]), Path));
+
+        var part = Evaluate(network, plan).Parts.Single();
+
+        Assert.Equal(PlanPartClass.NotBuildable, part.Class);
+        Assert.Equal([RoadPlanReasons.MinRing], part.Reasons.Select(reason => reason.Code));
+    }
+
+    // CA-05d, three nodes
+    [Fact]
+    public void Ring_OfThreeNodes_IsBuildable()
+    {
+        var a = new Mm2(80_000, 100_000);
+        var b = new Mm2(100_000, 100_000);
+        var c = new Mm2(90_000, 85_000);
+        var plan = Plan(Section(Path, a, b, 0), Section(Path, b, c, 0), Section(Path, c, a, 0));
+
+        var parts = Evaluate(new TestNetwork(), plan).Parts;
+
+        Assert.Equal(3, parts.Count);
+        Assert.All(parts, part => Assert.Equal(PlanPartClass.Buildable, part.Class));
+    }
+
+    // The manifest: the same result from the preview and from the handler.
+    [Fact]
+    public void Evaluate_OnTwoReadersOfTheSameNetwork_GivesTheSameFingerprint()
+    {
+        var network = new TestNetwork();
+        network.AddSection(new(60_000, 100_000), 0, new(140_000, 100_000), 0, Wide);
+        network.AddSection(new(100_000, 100_000), 0, new(100_000, 60_000), 0, Path);
+        var plan = Plan(
+            Section(Path, new(60_000, 120_000), new(101_000, 60_000), 0),
+            Section(Path, new(101_000, 60_000), new(130_000, 101_000), 0));
+
+        var first = Evaluate(network, plan).Fingerprint();
+        var second = Evaluate(network.Copy(), plan).Fingerprint();
+
+        Assert.True(first.Matches(second));
+    }
+
+    private static ImmutableArray<RoadSectionTopology> Resolve(TestNetwork network, RoadPlan plan) =>
+        RoadPlanTopology.Resolve(plan, network, Rules);
+
+    private static PlanEvaluation Evaluate(TestNetwork network, RoadPlan plan)
+    {
+        var evaluation = new PlanEvaluation();
+        new RoadPlanEvaluator(Rules).Evaluate(plan, new TestWorld(network), evaluation);
+        return evaluation;
+    }
+
+    private static void AssertParts(TestNetwork network, RoadPlan plan, PlanPartClass expected)
+    {
+        var parts = Evaluate(network, plan).Parts;
+        Assert.All(parts, part => Assert.Equal(expected, part.Class));
+        Assert.All(parts, part => Assert.Empty(part.Reasons));
+    }
+
+    private static bool HasReason(PlanPart part, string code) => part.Reasons.Any(reason => reason.Code == code);
+
+    private static RoadPlan Straight(int widthMm, Mm2 start, Mm2 end) => Plan(Section(widthMm, start, end, 0));
+
+    private static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
+
+    private static RoadPlanSection Section(int widthMm, Mm2 start, Mm2 end, int sagittaMm) =>
+        new(new Stroke([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]), widthMm);
+
+    private sealed class TestWorld(IRoadNetworkReader roads) : IWorldReaders
+    {
+        public IRoadNetworkReader Roads => roads;
+    }
+
+    // Stands for the readers of the state or of a capture, over a real network.
+    private sealed class TestNetwork : IRoadNetworkReader
+    {
+        private const int Chunks = 4;
+        private const int ChunkSideMm = 64_000;
+
+        private readonly List<(Mm2 Start, int StartHeight, Mm2 End, int EndHeight, int Width)> _added = [];
+        private readonly RoadNetwork _network = new(Chunks, Chunks, ChunkSideMm);
+        private readonly RoadId _road;
+
+        public TestNetwork() => _road = _network.AddRoad();
+
+        public RoadNodeId FirstNode { get; } = new(1);
+
+        public RoadSectionId AddSection(Mm2 start, int startHeight, Mm2 end, int endHeight, int widthMm)
+        {
+            _added.Add((start, startHeight, end, endHeight, widthMm));
+            var startNode = _network.AddNode(start, startHeight);
+            var endNode = _network.AddNode(end, endHeight);
+            var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
+            return _network.AddSection(new(_road, startNode, endNode, 0, widthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade, stroke));
+        }
+
+        public TestNetwork Copy()
+        {
+            var copy = new TestNetwork();
+            foreach (var (start, startHeight, end, endHeight, width) in _added)
+            {
+                copy.AddSection(start, startHeight, end, endHeight, width);
+            }
+
+            return copy;
+        }
+
+        public RoadNode Node(RoadNodeId id) => _network.Node(id);
+
+        public RoadSection Section(RoadSectionId id) => _network.Section(id);
+
+        public ReadOnlyMemory<Mm2> Axis(RoadSectionId id)
+        {
+            var stroke = _network.Section(id).Stroke;
+            var axis = new List<Mm2> { stroke.Points[0].Position };
+            for (var i = 0; i < stroke.Primitives.Length; i++)
+            {
+                var (start, end, sagitta) = (stroke.Points[i].Position, stroke.Points[i + 1].Position, stroke.Primitives[i].SagittaMm);
+                var vertices = new Mm2[ArcSampling.ChordCount(start, end, sagitta) + 1];
+                ArcSampling.WriteVertices(start, end, sagitta, vertices);
+                axis.AddRange(vertices.Skip(1));
+            }
+
+            return axis.ToArray();
+        }
+
+        // All of them, which the contract allows; the order is the only promise kept.
+        public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) => _network.SectionIds;
+    }
+}
