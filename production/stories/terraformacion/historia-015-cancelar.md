@@ -1,13 +1,13 @@
 # Historia 015: Cancelar un encargo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Lista (tras 012; permisos de la historia 001 y `src/Simulation/Resources/`)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/terraformacion-015-cancelar
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
@@ -32,6 +32,7 @@
 ## Notas de implementación
 - `CancelWorkOrder.cs` declara `terraforming.cancel` y su `Register`; el códec va en `CancelWorkOrderCodec.cs`. El registro real es de ADR-0029.
 - Cancelar un encargo Bloqueado (CA-65c) es de la 025.
+- Lo reservado y lo comprometido (011a, 011b) se devuelve por `IStorageSites`: hará falta ampliarla con la cancelación de una reserva (`src/Simulation/Resources/StorageSites.cs` y `CommittedEarth.cs`, dentro de los 6 archivos).
 
 ## Fuera de alcance
 - Taludes de cierre (016).
@@ -40,6 +41,8 @@
 - src/Simulation/World/Terraforming/CancelWorkOrder.cs
 - src/Simulation/World/Terraforming/CancelWorkOrderCodec.cs
 - src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs
+- src/Simulation/World/Terraforming/CommittedEarth.cs
+- src/Simulation/Resources/StorageSites.cs
 - tests/Simulation.Tests/World/Terraforming/CancelWorkOrderTests.cs
 
 ## Casos de prueba
@@ -51,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-011-reservas-de-tierra.md y production/stories/terraformacion/historia-012-muros.md
+- Depende de: production/stories/terraformacion/historia-011a-reservas-desde-acopios.md, production/stories/terraformacion/historia-011b-tierra-comprometida.md y production/stories/terraformacion/historia-012-muros.md
 - Desbloquea: historias 016 y 019 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
