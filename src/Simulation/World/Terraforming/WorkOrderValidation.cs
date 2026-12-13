@@ -33,7 +33,7 @@ public sealed class WorkOrderValidation(
     private const int CmPerMetre = 100;
 
     // Area of a cell in cm² times the height of a unit of elevation in cm: units of measure, not balance.
-    private const int Cm3PerElevationUnit = CellSideCm * CellSideCm * CmPerMetre / Elevation.UnitsPerMetre;
+    internal const int Cm3PerElevationUnit = CellSideCm * CellSideCm * CmPerMetre / Elevation.UnitsPerMetre;
 
     public WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area)
     {
