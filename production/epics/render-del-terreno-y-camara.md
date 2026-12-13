@@ -47,8 +47,8 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 007 | Ajustes de cámara | Lógica | Implementada | 0011 | P-C |
 | 008 | Estado y teclado | Lógica | Implementada | 0011, 0017 | P-C |
 | 009 | Proyección y recorte | Lógica | Implementada | 0011, 0017 | P-C |
-| 010 | Picking contra la rejilla | Lógica | Lista | 0017 | P-C |
-| 011 | Gestos de cámara | Lógica | Lista | 0011 | P-C |
+| 010 | Picking contra la rejilla | Lógica | Implementada | 0017 | P-C |
+| 011 | Gestos de cámara | Lógica | Bloqueada | 0011 | P-C |
 | 012 | Límites de suelo y agua | Lógica | Implementada | 0017 | P-C |
 | 013 | Vista lejana y terreno interpuesto | Lógica | Lista | 0017 | P-C |
 | 014 | Inicio, carga y vuelo | Lógica | Lista | 0011 | P-C |
