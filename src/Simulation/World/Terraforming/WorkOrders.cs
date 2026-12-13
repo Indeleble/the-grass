@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
@@ -59,7 +60,8 @@ public sealed class WorkOrders : IHashableState
     /// Adds an order and its segments, numbered in the order given. Without segments it changes nothing and
     /// is finished at once.
     /// </summary>
-    public WorkOrderId Create(ReadOnlySpan<SegmentDefinition> segments)
+    public WorkOrderId Create(
+        ReadOnlySpan<SegmentDefinition> segments, ReadOnlySpan<CellIndex> footprint = default)
     {
         var order = _table.Add();
         foreach (var segment in segments)
@@ -74,6 +76,10 @@ public sealed class WorkOrders : IHashableState
 
         return order;
     }
+
+    /// <summary>The order, not finished nor cancelled, whose footprint holds the cell: what whoever places a
+    /// building or a stockpile has to ask (terraforming, rule 11).</summary>
+    public bool TryGetUnfinishedAt(CellIndex cell, out WorkOrderId order) => throw new NotImplementedException();
 
     /// <summary>Adds a batter that closes a cancelled order; the order has to be closing.</summary>
     /// <exception cref="InvalidOperationException">The order is not closing.</exception>

@@ -5,7 +5,7 @@
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/terraformacion-007-confirmar-y-validez
+> **Rama**: sesion/r77-terraformacion
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-12
 
@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ConfirmWorkOrderTests`, solo con firmas: `Con error: 28, Superado: 1, Total: 29`; fallan con `System.NotImplementedException : The method or operation is not implemented.` El que pasa (`Validation_ReadsNothingOfTheWater`, CA-93a) es estructural: comprueba qué recibe la validación, y la firma ya lo fija.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
