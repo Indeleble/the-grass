@@ -1,7 +1,7 @@
 # Historia 018: El agua en la raíz — procesos, hash, guardado y publicador de cota
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -21,14 +21,14 @@
 **Comprobado en el código (2026-12-12, revisión r36)**: `src/Simulation/Session/` existe con `SessionPorts`, `AbsentPorts` y `AbsentProcesses` (009); `GameSession` lo crea 010a. `StepPhase` tiene `Commands = 1`, `PerStep = 2`, `Daily = 3`, `Subscribers = 4`, `ClockAndClimate = 5`, `Alerts = 6`; la publicación de ADR-0010 no es una fase de `StepPhase` (va por `PublisherRegistry`). En `src/Simulation/Water/` están `IWaterSolver`, `CpuWaterSolver`, `WaterState` y `WaterSubstepPlanner`; no hay `WaterSimulation`, procesos, guardado ni publicador (hidrología 008, 015, 016 y render 021). `WaterCoreBinding` no está en la lista de tablas de `tools/SimCli/Program.cs`.
 
 ## Criterios de aceptación
-- [ ] CA-MON018-1: `GameSession.Build` monta `water.inputs`, `water.step` y `water.publish` en la fase 2 (`PerStep`), con las fases y aristas que declaren sus historias de hidrología (si alguna declara otra fase, manda la de hidrología y se corrige este criterio), con `CpuWaterSolver` por defecto; `SessionPorts` permite inyectar otro `IWaterSolver` (el de GPU, hidrología 029) sin escribir otro montaje.
-- [ ] CA-MON018-2: la lista dorada del orden de procesos de la raíz incluye los tres, y un mundo con agua da 3 días de pasos sin excepción.
-- [ ] CA-MON018-3: el estado del agua entra en el hash y en el guardado; guardar en una frontera, cargar y continuar da el mismo hash que no parar.
-- [ ] CA-MON018-4: el publicador de la cota máxima por trozo (render 021) queda registrado en `PublisherRegistry`; las filas llegan también en una publicación entre pasos.
-- [ ] CA-MON018-5: los parámetros del núcleo y de hidrología salen de `BaseGameContent.Load`; ningún valor en la raíz.
-- [ ] CA-MON018-6: las fuentes sin sistema (tipo de año, lluvia) tienen un neutro `Absent…` en `AbsentPorts`, anotado en `AbsentSystems`.
+- [x] CA-MON018-1: `GameSession.Build` monta `water.inputs`, `water.step` y `water.publish` en la fase 2 (`PerStep`), con las fases y aristas que declaren sus historias de hidrología (si alguna declara otra fase, manda la de hidrología y se corrige este criterio), con `CpuWaterSolver` por defecto; `SessionPorts` permite inyectar otro `IWaterSolver` (el de GPU, hidrología 029) sin escribir otro montaje. — `Build_MountsTheWaterProcessesInTheirPhases` (más `water.cell_states` en la fase 3, de hidrología 025), `Build_MakesTheSolverThroughThePortOnTheTerrainWithTheParametersOfData`
+- [x] CA-MON018-2: la lista dorada del orden de procesos de la raíz incluye los tres, y un mundo con agua da 3 días de pasos sin excepción. — `ProcessOrderGoldenTests`; `ThreeDaysWithTheWaterMounted_RunAndEvaluateTheStatesOfEachDay` (con el río que no trae agua, ver Desviaciones) y `AnHourOfTheRiver_LeavesWaterOnTheMap`
+- [x] CA-MON018-3: el estado del agua entra en el hash y en el guardado; guardar en una frontera, cargar y continuar da el mismo hash que no parar. — `TheWater_IsInTheHashAndInTheSave`, `SavedAtAStepBoundaryAndLoaded_GoesOnWithTheHashOfTheGameNeverSaved`
+- [x] CA-MON018-4: el publicador de la cota máxima por trozo (render 021) queda registrado en `PublisherRegistry`; las filas llegan también en una publicación entre pasos. — `AnHourOfTheRiver_PublishesTheCeilingOfTheWetChunksBetweenSteps`, `ANewGame_IsDeliveredWithTheCeilingOfTheWaterItStartsWith`, `ALoadedGame_IsDeliveredWithTheCeilingOfTheSavedOne`
+- [x] CA-MON018-5: los parámetros del núcleo y de hidrología salen de `BaseGameContent.Load`; ningún valor en la raíz. — `Build_MakesTheSolverThroughThePortOnTheTerrainWithTheParametersOfData` (`BaseGameContent` ya cargaba las dos tablas: no cambia)
+- [x] CA-MON018-6: las fuentes sin sistema (tipo de año, lluvia) tienen un neutro `Absent…` en `AbsentPorts`, anotado en `AbsentSystems`. — `TheNeutralsOfTheWater_SayThereIsNothing`, `AbsentSystems_NameTheClimateTheSoilMoistureAndTheWaterSourceOfNeeds`, `AbsentSystems_WithTheWaterPortsReplaced_NoLongerListThem`, `AbsentTypes_HaveNoStateNoHashAndNoInputs`
 
-- [ ] CA-MON018-7: la raíz entrega `HydrologyRollPurposes.TextIds` (hidrología 012) al registro de propósitos de azar; un mundo con agua sortea el pico sin error de propósito no registrado y el orden de registro no cambia el hash.
+- [x] CA-MON018-7: la raíz entrega `HydrologyRollPurposes.TextIds` (hidrología 012) al registro de propósitos de azar; un mundo con agua sortea el pico sin error de propósito no registrado y el orden de registro no cambia el hash. — `ThePurposesOfHydrology_AreThoseOfTheRoot`; `ADayWithSettlers_RegisteredInAnotherOrder_GivesTheSameHash` (ya con el agua montada)
 
 ## Notas de implementación
 - La cama sale de `TerrainGrid`. El asentamiento del agua al crear la partida (hidrología 009 y 010) es de `estado-de-la-partida`: aquí el agua arranca vacía o la que traiga el guardado.
@@ -68,8 +68,9 @@
 - src/Simulation/Session/SessionPorts.cs
 - src/Simulation/Session/AbsentPorts.cs
 - src/Simulation/Session/GameSession.cs
-- src/Content/BaseGameContent.cs
-- tests/Simulation.Tests/Session/SessionWaterTests.cs (nuevo)
+- tests/Simulation.Tests/Session/SessionWaterTests.cs (nuevo), SessionFixture.cs, ProcessOrderGoldenTests.cs, GameSessionTests.cs, AbsentPortsTests.cs
+
+4 archivos de 6, sin contar los de test. `BaseGameContent.cs` y `WaterProcesses.cs` no cambian.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -77,15 +78,36 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial**: con firmas vacías (`SessionWater.CpuSolver`, `GameSession.Water` y los tres neutros lanzan `NotImplementedException`), `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Session.SessionWaterTests|FullyQualifiedName~Session.ProcessOrderGoldenTests|FullyQualifiedName~Session.AbsentPortsTests|FullyQualifiedName~Session.GameSessionTests"`: 14 con error de 49. `SessionWaterTests`: `NotImplementedException` (tres días con el río, cota entre pasos, neutros), `Assert.Single() Failure: The collection was empty` (el puerto del solver no se usa), `Assert.Contains() Failure` (agua fuera del hash y del guardado; `climate`, `soil_moisture`, `needs_water_source` sin anotar), `Assert.NotEmpty() Failure` (cota tras cargar), `Collections differ` (procesos del agua). Listas doradas de orden, estados y ausentes: `Collections differ`. Pasan ya, sin cambio de código, los que lo cubren desde antes: propósitos de hidrología en la raíz (CA-MON018-7, nota del 13) y la partida nueva sin agua.
-**Verde final** (lo rellena /dev-story):
+El commit `7a795343` ajusta los tests tras el rojo: el río de `data/` cuesta unos 100 s por día de juego en el mapa de 32×32, así que los del agua corren una hora de juego con el río (lentos) y el resto de la raíz usa un río que no trae agua (`DryRiverSolver` del fixture).
+**Verde final**: commit `11b75b2e`. Rápidas (`Category!=Slow`): 7228 (`Simulation.Tests`) y 1259 (`Presentation.Tests`) en verde; lentas de `Session`: 12 de 12. Build sin warnings y `dotnet format --verify-no-changes` limpio. `data/` no cambia: no tocaba pasar las lentas de `Content` ni de `SimCli`.
+
+## Desviaciones
+- **SimCli con agua no termina un día en un tiempo razonable.** `dotnet run --project tools/SimCli -- --seed 1 --days 1` llevaba 30 min de CPU sin acabar el primer día y lo paré: el gemelo de CPU con un hilo (`PartitionRunner(1)`) sobre el valle real y el río de `data/`. Las lentas de `SimCli` (unos 20 días en total) quedan inviables; no se han pasado (no tocaba: `data/` no cambia) y no hay hash de SimCli que anotar. Lo decide la principal (ver Revisión, 1).
+- CA-MON018-2 «3 días con agua»: los tres días corren con todos los procesos del agua, incluido el paso diferido, pero con el río sin agua; el río real se prueba una hora de juego. Con el río real serían unos 5 min.
+- Soak: sin línea base del agua; no se renueva ninguna (prompt). La lista de ausentes de `tests/Simulation.Tests/soak/baseline-s1-d30.json` sigue diciendo «water»: cambia a `climate`, `needs_water_source` y `soil_moisture` cuando se renueve.
+
+## Decisiones propias
+- Solver por defecto: el gemelo de CPU con un hilo; un host que quiera más da su propio `WaterSolverFactory` (el resultado no depende de los hilos, ADR-0002 D6). `[PREGUNTA: aplicada la recomendada]` `SessionWater.CpuSolver`.
+- Neutros nuevos: `AbsentRain` (nunca llueve), `AbsentYearType` (año normal) y `AbsentCellMoisture` (0 %). IDs nuevos de `AbsentSystems`: `climate` (lluvia o tipo de año neutros; el tipo de año es del clima `[PREGUNTA: aplicada la recomendada]`), `soil_moisture` y `needs_water_source` (sustituye a «water»). Van al glosario por la principal.
+- La instantánea inicial: agua vacía, `NextStep` = `CompletedSteps + 1` y R = `DeferredDelaySteps` copias del resumen del agua vacía, con el paso `CompletedSteps`.
+- La cota antes del primer paso sale de `WaterSimulation.Export().PendingSummaries[0]` (copia el estado; solo mientras `Publication.Summary` es nulo).
+- Fixture de la raíz: río de una celda de entrada en la esquina con dos salidas al lado, para que el agua quede en un trozo.
 
 ## Dependencias
-- Depende de: 004, 010a; hidrología 008, 011, 012, 013, 014, 015 y 016; render-del-terreno-y-camara 021; las dos historias previas de «Bloqueos» (sin escribir).
+- Depende de: 004, 010a; hidrología 008, 011, 012, 014, 015, 016 y 025; render-del-terreno-y-camara 021; montaje 029 y 030 (todas implementadas).
 - Desbloquea: 019, 020.
 - Conflictos: `GameSession.cs`, `SessionPorts.cs` y `AbsentPorts.cs` con 011, 013, 019 y 020; no a la vez.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.) Además, SimCli con agua no acaba un día: ver Desviaciones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (con sugerencias).
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SessionWater.cs, SessionPorts.cs, AbsentPorts.cs, GameSession.cs y sus tests
+Arquitectura, determinismo y datos sin defectos: ningún valor de diseño en la raíz, la misma R para el agua y el paso diferido, el orden de la fase 2 fijado por la lista dorada, el estado del agua en el hash y en el guardado. Sugerencias:
+1. **Coste del agua en SimCli** (bloquea la medición, no el código). Con el gemelo de un hilo, un día del valle real pasa de 30 min. — Consecuencia: SimCli, sus pruebas lentas y el soak dejan de ser utilizables. — Propuesta: la principal decide entre (a) que SimCli dé su `WaterSolverFactory` con `PartitionRunner` de varios hilos (`tools/SimCli`, una historia pequeña) y medir; (b) una historia de rendimiento del gemelo sobre el valle (perfil con /perf-profile); (c) una opción de SimCli sin río. Recomendada: (a) y medir; si no basta, (b).
+2. **Nadie libera el solver.** `GameSession` no es `IDisposable`; el gemelo no tiene nada que liberar, el de GPU sí. — Propuesta: deuda (disparador: hidrología 029 o 013, el montaje del solver de GPU).
+3. El constructor de `GameSession` pasa de las 30 líneas (ya lo hacía): los pasos 1 a 10 de ADR-0029 D3 en orden. Excepción justificada; si crece más, extraer los pasos 7 y 8.
+4. La cota antes del primer paso exporta el estado entero (`Export`). Solo ocurre al entregar una partida que no ha dado un paso. Sin acción.
