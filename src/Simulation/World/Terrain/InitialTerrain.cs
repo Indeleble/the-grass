@@ -33,4 +33,11 @@ public sealed record InitialTerrain
     /// <summary>The strata the map starts with over the original material, such as the rock of the outcrops.
     /// Cells come in any order; the rows of one cell, from bottom to top.</summary>
     public IReadOnlyList<FillStratumRow> FillStrata { get; init; } = [];
+
+    /// <summary>The cells of the edge where the river comes in, by cell index. Derived by generation, never saved:
+    /// it is the water that reads them, not the grid.</summary>
+    public IReadOnlyList<CellIndex> RiverInlets { get; init; } = [];
+
+    /// <summary>The cells of the edge where the river leaves, by cell index; on the same terms.</summary>
+    public IReadOnlyList<CellIndex> RiverOutlets { get; init; } = [];
 }

@@ -32,6 +32,10 @@ internal static class TerrainHandOff
                     relief.Heights[cell.Cell] - cell.Base,
                     HasSoil: false)),
             ],
+            RiverInlets = Cells(content.Water.Entries),
+            RiverOutlets = Cells(content.Water.Exits),
         };
     }
+
+    private static CellIndex[] Cells(int[] indices) => [.. indices.Select(index => new CellIndex(index))];
 }
