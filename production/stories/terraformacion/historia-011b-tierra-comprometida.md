@@ -1,11 +1,11 @@
 # Historia 011b: Tierra y piedra comprometidas
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Bloqueada (no cabe en sus 6 archivos: hace falta un séptimo, `ReserveEarth.cs`; ver «Bloqueo»)
+> **Estado**: Lista (desbloqueada: D58 y D59)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/terraformacion-011b-tierra-comprometida
+> **Rama**: sesion/r112-tierra
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -34,7 +34,7 @@
 - La parte que piden los rellenos sin reserva nace comprometida en la misma operación que deposita el corte (`StockpileSurplus`): no pasa antes por libre. `IStorageSites` se amplía con comprometer, liberar y reservar lo comprometido.
 - El grupo de compromiso es el encargo. Los lotes de terraza (019) y los grupos de camino (014a) lo amplían.
 - La comprometida se guarda por variante, así que la piedra del corte usará el mismo mecanismo cuando exista la demanda de un muro (012).
-- La liberación por atasco es un comando de `CommittedEarth.cs`; desde cuándo está parado el tramo se guarda y entra en el hash. `dias_atasco_aviso` es de obras (`stall_alert_days`): todavía no está en `data/`; se recibe como argumento (ver la 001).
+- La liberación por atasco es un comando de `CommittedEarth.cs`; que un relleno está parado y desde cuándo lo dicen las obras en el comando (D59): terraformación no lo guarda. `dias_atasco_aviso` es de obras (`stall_alert_days`): todavía no está en `data/`; se recibe como argumento (ver la 001).
 - `[PREGUNTA: aplicada la recomendada]` CA-58 dice que «ningún acopio recibe esos 50 m³» y CA-70a y la regla 4 dicen que lo comprometido espera en el acopio con sitio más cercano. Se lee como «ningún acopio los recibe libres».
 - `[PREGUNTA: aplicada la recomendada]` CA-66 (piedra comprometida con un muro) y CA-93m (material de un muro y acopio con agua) pasan a la 012: piden un muro que demanda material, y `SegmentDefinition` aún no lo lleva.
 
@@ -48,12 +48,13 @@
 - src/Simulation/World/Terraforming/StockpileSurplus.cs
 - src/Simulation/World/Terraforming/ApplySegmentHandler.cs
 - src/Simulation/Resources/StorageSites.cs
+- src/Simulation/World/Terraforming/ReserveEarth.cs (séptimo, admitido: D58)
 - tests/Simulation.Tests/World/Terraforming/CommittedEarthTests.cs
 
-## Bloqueo (comprobación previa, 2026-12-13, sesión r110-tierra)
-- **Séptimo archivo.** La 011a dejó el manejador de `terraforming.reserve_earth` en `src/Simulation/World/Terraforming/ReserveEarth.cs`, que pasa a `EarthReservations` solo las celdas del relleno. Para tomar primero lo comprometido hace falta pasarle también el encargo, y liberar lo que sobre cuando ya no queden rellenos sin reserva: hay que tocar ese archivo, que no está en la lista. Los otros seis siguen haciendo falta. Recomendado: admitir `ReserveEarth.cs` como séptimo.
-- **«Por identificador del corte».** Recursos solo sabe el grupo (el encargo), no de qué corte vino. Propuesta: cada tramo de corte guarda en `Segments` lo que comprometió (sitio, variante, cantidad) y entra en el hash.
-- **CA-70b.** `[PREGUNTA]` Un relleno «parado por un muro sin material» sigue Pendiente (no hay estado de parado y los muros son la 012). ¿Quién dice que está parado y desde cuándo? Recomendado: obras lo dice en el comando de liberación, y el test usa un doble.
+## Decisiones del usuario (2026-12-13)
+- **D58**: se admite `ReserveEarth.cs` como séptimo archivo.
+- **D59**: que un relleno está parado, y desde cuándo, lo dicen las obras en el comando de liberación (CA-70b); el test usa un doble.
+- **Por corte**: cada tramo de corte guarda en `Segments` lo que comprometió (sitio, variante, cantidad) y entra en el hash.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
