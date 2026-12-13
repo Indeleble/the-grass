@@ -65,6 +65,13 @@ public sealed class StockpileSurplus(
     public IReadOnlyList<TerrainEdit> Deposit(in Excavated excavated, IStorageSites storage)
     {
         ArgumentNullException.ThrowIfNull(storage);
+
+        // Every cell may be at its target already, and then there is no centre to speak of.
+        if (excavated.Volumes.IsEmpty)
+        {
+            return [];
+        }
+
         var origin = placement.CentreOf([.. excavated.Cut.ToArray().Select(change => change.Cell)]);
         var filled = new SortedSet<StockpileId>();
         foreach (var volume in excavated.Volumes)
