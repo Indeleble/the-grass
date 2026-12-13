@@ -57,6 +57,7 @@ internal sealed class RoadPlanChecks
     private readonly long _spacingSquared;
     private readonly ImmutableArray<RoadSectionTopology> _topology;
     private readonly List<RoadStop> _newStops;
+    private readonly RoadSectionId?[][] _reused;
     private readonly List<(int Section, int Stop)> _pieces;
     private readonly Dictionary<(RoadStop, RoadStop), int> _pairs = [];
 
@@ -68,6 +69,8 @@ internal sealed class RoadPlanChecks
         _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         _topology = RoadPlanTopology.Resolve(plan, roads, rules);
         _newStops = [.. _topology.SelectMany(section => section.Stops).Where(IsNew).DistinctBy(stop => stop.Identity)];
+        _reused = [.. _topology.Select((topology, section) =>
+            Enumerable.Range(0, topology.Stops.Length - 1).Select(stop => FindReused(section, stop)).ToArray())];
         _pieces = [.. NonReusedPieces()];
         foreach (var (section, stop) in _pieces)
         {
@@ -100,7 +103,7 @@ internal sealed class RoadPlanChecks
             return [];
         }
 
-        if (Reused(section, stop) is { } reused)
+        if (_reused[section][stop] is { } reused)
         {
             return [ClassedReason.Adjusted(RoadPlanReasons.ReusedRoad, reused.Value)];
         }
@@ -131,7 +134,7 @@ internal sealed class RoadPlanChecks
         {
             for (var stop = 0; stop + 1 < _topology[section].Stops.Length; stop++)
             {
-                if (Reused(section, stop) is null)
+                if (_reused[section][stop] is null)
                 {
                     yield return (section, stop);
                 }
@@ -183,7 +186,7 @@ internal sealed class RoadPlanChecks
         new(stop.Identity.Kind, stop.Identity.Position, stop.Identity.EntityId, null, false);
 
     // Along an existing road, with every point closer to its axis than the spacing, the piece is that road.
-    private RoadSectionId? Reused(int section, int stop)
+    private RoadSectionId? FindReused(int section, int stop)
     {
         var piece = Piece(section, stop);
         if (piece.Length < 2)

@@ -246,7 +246,7 @@ internal sealed class SectionResolver
         var axis = other.Span;
         for (var j = 0; j + 1 < axis.Length; j++)
         {
-            if (TryCross(start, end, axis[j], axis[j + 1], out var point))
+            if (Crossing(start, end, axis[j], axis[j + 1]) is { } point)
             {
                 points.Add(point);
             }
@@ -256,21 +256,19 @@ internal sealed class SectionResolver
     }
 
     // Whether two chords meet, decided in exact integers; collinear chords never cross (they overlap or not).
-    private static bool TryCross(Mm2 p, Mm2 q, Mm2 a, Mm2 b, out Mm2 point)
+    private static Mm2? Crossing(Mm2 p, Mm2 q, Mm2 a, Mm2 b)
     {
-        point = default;
         var (pqa, pqb) = (Predicates.Orientation(p, q, a), Predicates.Orientation(p, q, b));
         var (abp, abq) = (Predicates.Orientation(a, b, p), Predicates.Orientation(a, b, q));
         if ((pqa == 0 && pqb == 0) || pqa * pqb > 0 || abp * abq > 0)
         {
-            return false;
+            return null;
         }
 
         var denominator = Cross((long)q.X - p.X, (long)q.Z - p.Z, (long)b.X - a.X, (long)b.Z - a.Z);
         var numerator = Cross((long)a.X - p.X, (long)a.Z - p.Z, (long)b.X - a.X, (long)b.Z - a.Z);
-        point = new(Along(p.X, q.X, numerator, denominator), Along(p.Z, q.Z, numerator, denominator));
 
-        return true;
+        return new(Along(p.X, q.X, numerator, denominator), Along(p.Z, q.Z, numerator, denominator));
     }
 
     private static long Cross(long firstX, long firstZ, long secondX, long secondZ) =>
