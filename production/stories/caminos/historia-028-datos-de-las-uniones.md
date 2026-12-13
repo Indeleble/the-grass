@@ -1,11 +1,11 @@
 # Historia 028: Datos de las uniones
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/caminos-028-datos-de-las-uniones
+> **Rama**: sesion/r93-caminos
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -26,7 +26,7 @@
 **Comprobado en el código (2026-12-13)**: `RoadJunctionBinding` y `junctions.jsonc` solo tienen `min_junction_distance_by_width`. `separacion_nodos_min_m` ya está en `limits.jsonc` (`min_node_spacing_m`). La tabla `road_junctions` ya está registrada en `BaseGameContent`, SimCli y los tests: no hay sitios nuevos de registro.
 
 ## Criterios de aceptación
-- [ ] `junctions.jsonc` tiene, con los valores de la especificación aprobada:
+- [x] (`BaseData_Shape_…`, `BaseData_Limits_…`, `Load_LimitOutOfRange_…`, `Load_LimitAtTheEndOfItsRange_…`) `junctions.jsonc` tiene, con los valores de la especificación aprobada:
 
 | Clave | Valor | Rango del esquema (el de «Parámetros») |
 |---|---|---|
@@ -39,17 +39,19 @@
 | `junction_ramp_m` | 8 | 2–20 |
 | `geometric_tolerance_m` | 0,001 | 0,001–0,01 |
 
-- [ ] `RoadJunctionParameters` los entrega tipados con los tipos de la geometría (`JunctionShape`, `JunctionAngleLimits` con `IntegerAngle`, máximo de ramas y rampa en milímetros); la curva de distancia no cambia.
-- [ ] Entran todos en el hash del contenido: cambiar uno cambia el hash.
-- [ ] Un archivo sin una de las claves, o con un valor fuera de rango, falla nombrando archivo y clave.
+- [x] (`BaseData_Shape_…`, `BaseData_Limits_…`, `DataOfTheBaseGame_KeepsItsMillimetres`) `RoadJunctionParameters` los entrega tipados con los tipos de la geometría (`JunctionShape`, `JunctionAngleLimits` con `IntegerAngle`, máximo de ramas y rampa en milímetros); la curva de distancia no cambia.
+- [x] (`Hash_OneLimitChanges_Changes`) Entran todos en el hash del contenido: cambiar uno cambia el hash.
+- [x] (`Load_MissingLimit_…`, `Load_LimitOutOfRange_…`, `Load_AngleTooFineToBeExact_…`) Un archivo sin una de las claves, o con un valor fuera de rango, falla nombrando archivo y clave.
 
 ## Notas de implementación
 - El extremo superior de `junction_corner_radius_m` es `radio_curva_min_m`, que vive por tipo de camino: el esquema no lo puede escribir y no se comprueba aquí. `[PREGUNTA: aplicada la recomendada: no comprobarlo]`
-- `junction_narrow_min_angle_deg` y `narrow_road_max_width_m` no están en el glosario. `[PREGUNTA: aplicada la recomendada; van al glosario por la principal]`
+- `junction_narrow_min_angle_deg` y `narrow_road_max_width_m` no están en el glosario; los otros seis sí. `[PREGUNTA: aplicada la recomendada; van al glosario por la principal]`
 - `geometric_tolerance_m` es de `herramientas-de-trazado`, que aún no tiene archivo de datos; va con las uniones, su primer lector. `[PREGUNTA: aplicada la recomendada; alternativa: un data/ propio del trazado]`
 - Los tests existentes que escriben su propio `junctions.jsonc` (`DataFolderTests`, `RoadJunctionBindingTests`) necesitan las claves nuevas.
 - `schema_version` sigue en 1: no hay archivos de mods ni guardados que migrar. `[PREGUNTA: aplicada la recomendada]`
 - Cierra TD-307. TD-248 (revisión de balance de la curva) no se cierra: estos valores salen de la especificación aprobada sin cambios.
+- `narrow_road_max_width_m` y `junction_corner_radius_m` llevan en el esquema un máximo técnico de 100 (como `width_m` de la curva), para que la conversión a milímetros no desborde. `[PREGUNTA: aplicada la recomendada]`
+- El esquema no exige que `junction_narrow_min_angle_deg` sea menor o igual que `junction_min_angle_deg`: la especificación no lo pide. `[PREGUNTA: aplicada la recomendada: no exigirlo]`
 
 ## Fuera de alcance
 - Usar los límites en el evaluador (historia 005).
@@ -60,23 +62,30 @@
 - src/Content/RoadJunctionBinding.cs
 - tests/Simulation.Tests/Geometry/RoadJunctionBindingTests.cs
 - tests/Simulation.Tests/Content/DataFolderTests.cs
+- tests/Simulation.Tests/Content/RoadJunctionDataTests.cs (nuevo)
 
-3 archivos de 6, sin contar los de test.
+3 archivos de 6, sin contar los de test (`BaseGameContent.cs`, reclamado, no hizo falta tocarlo).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadJunctionDataTests"` → 45 fallan, 0 pasan:
+- `BaseData_Shape_HasTheApprovedValuesInMillimetres` — `System.NotImplementedException` en `RoadJunctionParameters.get_Shape()`.
+- `Hash_OneLimitChanges_Changes(key: "narrow_road_max_width_m", …)` — `junctions.jsonc:1 [narrow_road_max_width_m] key not allowed`.
+- `Load_MissingLimit_…` — `junctions.jsonc` no tiene la clave que el caso quita.
+**Verde final** (2026-12-13): build con 0 advertencias y `dotnet format --verify-no-changes` limpio; rápidas 1186 (Presentation) y 6993 (Simulation); lentas de `Content` 371, `Session` 8 y `SimCli` 27. 0 fallos. La batería completa queda para la principal al integrar.
 
 ## Dependencias
 - Depende de: nada pendiente.
 - Desbloquea: historia 005 de esta épica.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: solo datos y su lectura.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED · Archivos: junctions.jsonc, junctions.schema.json, RoadJunctionBinding.cs y sus tests (`git diff main...HEAD`). Revisión hecha por la misma sesión que implementó. ADR-0016 D2/D4 y ADR-0007: COMPLIANT. Sin cambios obligatorios ni sugerencias.

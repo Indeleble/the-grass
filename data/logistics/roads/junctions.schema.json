@@ -3,10 +3,22 @@
   "x-owner": "roads",
   "type": "object",
   "additionalProperties": false,
-  "required": ["min_junction_distance_by_width"],
+  "required": [
+    "junction_min_angle_deg", "junction_narrow_min_angle_deg", "narrow_road_max_width_m", "max_junction_branches",
+    "junction_corner_radius_m", "max_junction_tangent_m", "junction_ramp_m", "geometric_tolerance_m",
+    "min_junction_distance_by_width"
+  ],
   "properties": {
     "$schema": { "type": "string" },
     "schema_version": { "const": 1 },
+    "junction_min_angle_deg": { "type": "number", "minimum": 15, "maximum": 60, "x-class": "natural" },
+    "junction_narrow_min_angle_deg": { "type": "number", "minimum": 15, "maximum": 60, "x-class": "natural" },
+    "narrow_road_max_width_m": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "x-class": "natural" },
+    "max_junction_branches": { "type": "integer", "minimum": 3, "maximum": 7, "x-class": "natural" },
+    "junction_corner_radius_m": { "type": "number", "minimum": 1, "maximum": 100, "x-class": "natural" },
+    "max_junction_tangent_m": { "type": "number", "minimum": 1, "maximum": 6, "x-class": "natural" },
+    "junction_ramp_m": { "type": "number", "minimum": 2, "maximum": 20, "x-class": "natural" },
+    "geometric_tolerance_m": { "type": "number", "minimum": 0.001, "maximum": 0.01, "x-class": "natural" },
     "min_junction_distance_by_width": {
       "description": "Points of a curve. The loader also checks that the widths increase.",
       "type": "array",
