@@ -26,7 +26,7 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(result);
-        var checks = new RoadPlanChecks(plan, world.Roads, _rules);
+        var checks = new RoadPlanChecks(plan, world, _rules);
         for (var i = 0; i < plan.Sections.Length; i++)
         {
             var reasons = checks.ReasonsOf(i);
@@ -46,6 +46,9 @@ internal readonly record struct ClassedReason(PlanPartClass Class, PlanReason Re
 
     public static ClassedReason NotBuildable(string code, long value) =>
         new(PlanPartClass.NotBuildable, new(code, checked((int)value)));
+
+    public static ClassedReason NotBuildable(string code, long first, long second) =>
+        new(PlanPartClass.NotBuildable, new(code, checked((int)first), checked((int)second)));
 }
 
 /// <summary>Nodes, rings, reuse, overlaps and junctions of a resolved plan (roads rule 1).</summary>
@@ -60,10 +63,12 @@ internal sealed class RoadPlanChecks
     private readonly RoadSectionId?[][] _reused;
     private readonly List<(int Section, int Stop)> _pieces;
     private readonly Dictionary<(RoadStop, RoadStop), int> _pairs = [];
+    private readonly RoadPlanElevation _elevation;
     private readonly RoadPlanJunctions _junctions;
 
-    public RoadPlanChecks(RoadPlan plan, IRoadNetworkReader roads, IRoadRulesReader rules)
+    public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
+        var roads = world.Roads;
         _plan = plan;
         _roads = roads;
         _rules = rules;
@@ -85,7 +90,9 @@ internal sealed class RoadPlanChecks
             .Select(piece => new PlanEdge(
             piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })), Piece(piece.Section, piece.Stop),
             plan.Sections[piece.Section].WidthMm)).ToList();
-        _junctions = new RoadPlanJunctions(roads, rules, stops, edges);
+        _elevation = new RoadPlanElevation(roads, rules, new GroundSurface(world.Terrain));
+        var maxRises = plan.Sections.Select(section => rules.Elevation.MaxRisePpmByType[section.TypeId]).ToList();
+        _junctions = new RoadPlanJunctions(roads, rules, stops, edges, new(_elevation, maxRises));
     }
 
     public List<ClassedReason> ReasonsOf(int section)
@@ -101,6 +108,9 @@ internal sealed class RoadPlanChecks
         }
 
         reasons.AddRange(_junctions.ReasonsOf(section));
+        var reused = _reused[section].Select(road => road is not null).ToList();
+        reasons.AddRange(_elevation.FaultsOf(_plan.Sections[section], topology, reused)
+            .Select(fault => ClassedReason.NotBuildable(fault.Code, fault.FromMm, fault.ToMm)));
 
         return [.. reasons.DistinctBy(reason => (reason.Class, reason.Reason.Code, reason.Reason.Parameters[0]))];
     }
