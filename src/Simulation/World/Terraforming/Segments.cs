@@ -43,6 +43,9 @@ public sealed class Segments
     // Kept as state rather than planned again when applied: the ground may have changed by then.
     private readonly Column<ImmutableArray<TargetCell>> _cells;
 
+    // The default value until the fill has its earth.
+    private readonly Column<EarthReservation> _reservations;
+
     internal Segments(string ownerSystemId)
     {
         _orders = _table.AddOwnerIndex<WorkOrderId>(ownerSystemId);
@@ -51,6 +54,7 @@ public sealed class Segments
         _states = _table.AddColumn<SegmentState>(ownerSystemId);
         _work = _table.AddColumn<Duration>(ownerSystemId);
         _cells = _table.AddColumn<ImmutableArray<TargetCell>>(ownerSystemId);
+        _reservations = _table.AddColumn<EarthReservation>(ownerSystemId);
     }
 
     public int Count => _table.Count;
@@ -70,6 +74,18 @@ public sealed class Segments
     /// <summary>The cells a segment changes; empty if it does not exist.</summary>
     public ReadOnlySpan<TargetCell> CellsOf(SegmentId id) =>
         _table.TryGetRow(id, out var row) ? _cells[row].AsSpan() : [];
+
+    /// <summary>The earth reserved for a segment; null if it has none.</summary>
+    public EarthReservation? ReservationOf(SegmentId id) =>
+        _table.TryGetRow(id, out var row) && !_reservations[row].IsNone ? _reservations[row] : null;
+
+    internal void Reserve(SegmentId id, EarthReservation reservation)
+    {
+        if (_table.TryGetRow(id, out var row))
+        {
+            _reservations[row] = reservation;
+        }
+    }
 
     internal SegmentId Add(WorkOrderId order, SegmentDefinition definition, bool isClosing)
     {
@@ -115,6 +131,41 @@ public sealed class Segments
                 writer.Write(cell.Value);
                 writer.Write(target.Units);
             }
+        }
+
+        foreach (var reservation in _reservations.Rows)
+        {
+            Write(writer, reservation);
+        }
+    }
+
+    private static void Write(ICanonicalWriter writer, EarthReservation reservation)
+    {
+        writer.Write(!reservation.IsNone);
+        if (reservation.IsNone)
+        {
+            return;
+        }
+
+        writer.WriteCount(reservation.Layers.Length);
+        foreach (var (cell, substrate, hasSoil, units) in reservation.Layers)
+        {
+            writer.Write(cell.Value);
+            writer.Write(substrate);
+            writer.Write(hasSoil);
+            writer.Write(units);
+        }
+
+        writer.WriteCount(reservation.Sources.Length);
+        foreach (var (site, variant, quantity) in reservation.Sources)
+        {
+            writer.Write(site.Value);
+            writer.Write(variant.ResourceId);
+            writer.WriteCount(variant.Discrete.Length);
+            writer.WriteBlock<int>(variant.Discrete.AsSpan());
+            writer.WriteCount(variant.Continuous.Length);
+            writer.WriteBlock<int>(variant.Continuous.AsSpan());
+            writer.Write(quantity);
         }
     }
 }

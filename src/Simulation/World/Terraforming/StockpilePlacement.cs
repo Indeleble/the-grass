@@ -50,16 +50,24 @@ public sealed class StockpilePlacement(
     /// <summary>The stockpiles that can receive what is left at a point: the nearest first, ties by id.</summary>
     internal IReadOnlyList<StockpileId> ReceiversNear((long X, long Z) origin)
     {
-        return
-        [
-            .. stockpiles.Ids
-                .Select(id => stockpiles.TryGet(id, out var other) ? other : default)
-                .Where(other => other.IsPrepared && !other.IsWet && !IsUnderAWorkOrder(other.Cells))
-                .OrderBy(other => SquaredDistance(origin, CentreOf(other.Cells)))
-                .ThenBy(other => other.Id)
-                .Select(other => other.Id),
-        ];
+        return NearestFirst(
+            origin, other => other.IsPrepared && !other.IsWet && !IsUnderAWorkOrder(other.Cells));
     }
+
+    /// <summary>The stockpiles whose content may be reserved from a point, in the same order. One under a work order
+    /// still is a source: what it keeps is carried away with its reservations.</summary>
+    internal IReadOnlyList<StockpileId> SourcesNear((long X, long Z) origin) =>
+        NearestFirst(origin, other => !other.IsWet);
+
+    private IReadOnlyList<StockpileId> NearestFirst((long X, long Z) origin, Func<Stockpile, bool> serves) =>
+    [
+        .. stockpiles.Ids
+            .Select(id => stockpiles.TryGet(id, out var other) ? other : default)
+            .Where(serves)
+            .OrderBy(other => SquaredDistance(origin, CentreOf(other.Cells)))
+            .ThenBy(other => other.Id)
+            .Select(other => other.Id),
+    ];
 
     private bool IsOverAStockpile(ImmutableArray<CellIndex> cells) =>
         stockpiles.Ids.Any(id => stockpiles.TryGet(id, out var other) && other.Cells.Intersect(cells).Any());
