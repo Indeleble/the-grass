@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 23 (5 hechas, 18 listas; contadas en las cabeceras el 2026-12-13)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 23 (5 hechas, 4 implementadas sin cerrar, 14 listas; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11.
@@ -44,12 +44,12 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 005 | Gestos de ratón | Lógica | Hecha | 0011 | — |
 | 006a | Controles en datos | Datos | Lista | 0011, 0007, 0029 | P-K |
 | 006b | Distribuciones de teclado | Datos | Lista | 0011, 0007, 0029 | P-K |
-| 007 | Ajustes de cámara | Lógica | Lista | 0011 | P-C |
-| 008 | Estado y teclado | Lógica | Lista | 0011, 0017 | P-C |
-| 009 | Proyección y recorte | Lógica | Lista | 0011, 0017 | P-C |
+| 007 | Ajustes de cámara | Lógica | Implementada | 0011 | P-C |
+| 008 | Estado y teclado | Lógica | Implementada | 0011, 0017 | P-C |
+| 009 | Proyección y recorte | Lógica | Implementada | 0011, 0017 | P-C |
 | 010 | Picking contra la rejilla | Lógica | Lista | 0017 | P-C |
 | 011 | Gestos de cámara | Lógica | Lista | 0011 | P-C |
-| 012 | Límites de suelo y agua | Lógica | Lista | 0017 | P-C |
+| 012 | Límites de suelo y agua | Lógica | Implementada | 0017 | P-C |
 | 013 | Vista lejana y terreno interpuesto | Lógica | Lista | 0017 | P-C |
 | 014 | Inicio, carga y vuelo | Lógica | Lista | 0011 | P-C |
 | 015a | Datos de cámara | Datos | Lista | 0017, 0007, 0029 | P-V |
