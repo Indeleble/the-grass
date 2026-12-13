@@ -64,7 +64,7 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 026 | [Privación en el cierre del día](../stories/montaje/historia-026-muerte-por-privacion-en-el-cierre-del-dia.md) | Lógica | Hecha | **admin** | 025 |
 | 027 | [La carga compara los mods y los lados del mapa con la cabecera](../stories/montaje/historia-027-la-carga-compara-mods-y-lados.md) | Integración | Implementada | — | — |
 | 028 | [Al cargar mandan el paso del mundo y el calendario guardados](../stories/montaje/historia-028-mandan-el-paso-y-el-calendario-guardados.md) | Integración | Implementada | — | — |
-| 029 | [Parámetros del solver de agua](../stories/montaje/historia-029-parametros-del-solver-de-agua.md) | Datos | Lista | normal | — |
+| 029 | [Parámetros del solver de agua](../stories/montaje/historia-029-parametros-del-solver-de-agua.md) | Datos | Implementada | normal | — |
 | 030 | [Celdas del río en el terreno inicial](../stories/montaje/historia-030-celdas-del-rio-en-el-terreno-inicial.md) | Integración | Implementada | normal | — |
 
 001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018, 019 y 020 conectan el agua, los caminos y la terraformación a la raíz cuando sus épicas entregan el código. 021 sale de la [revisión de código de montaje](../../production/informes/revisiones/codigo-montaje-2026-12-12.md) (I-1) y va antes de 010a. 022 y 023 salen de D15 y D16 (2026-12-12): conectan el orquestador de ADR-0024 con la raíz.
