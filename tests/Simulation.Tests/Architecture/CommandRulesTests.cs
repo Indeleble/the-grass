@@ -14,7 +14,7 @@ public class CommandRulesTests
     private static readonly string[] KnownViolations = [];
 
     // The types of the Terrain stage (ADR-0003 D4): the systems of the terrain grid add theirs here.
-    private static readonly string[] TerrainStageTypes = [];
+    private static readonly string[] TerrainStageTypes = ["terraforming.apply_segment"];
 
     private static Type[] SimulationTypes => Assembly.Load("TheGrass.Simulation").GetTypes();
 

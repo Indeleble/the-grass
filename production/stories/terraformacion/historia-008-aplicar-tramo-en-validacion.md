@@ -1,11 +1,11 @@
 # Historia 008: Aplicar tramos al terreno (modo de validación)
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/terraformacion-008-aplicar-tramo-en-validacion
+> **Rama**: sesion/r88-terraformacion
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -25,12 +25,12 @@
 - Límite: el presupuesto de la fase 1 de ADR-0002 (se mide con /perf-profile; no es criterio de esta historia).
 
 ## Criterios de aceptación
-- [ ] CA-01, CA-04: al terminar, cada celda está a la objetivo y nunca hay una altura intermedia.
-- [ ] CA-08a, CA-08b, CA-08c, CA-09: columna de estratos y capa fértil como dice la regla 6.
-- [ ] CA-03: sin confirmar no cambia el hash.
-- [ ] CA-30a: dos ejecuciones, mismo hash.
-- [ ] CA-77: tres tramos que terminan en el mismo paso se aplican por identificador en las 6 órdenes de llegada, con el mismo hash.
-- [ ] CA-89: un tramo cuyo trabajo se completa en el paso k cambia la altura en la fase 1 del paso k + 1, y el agua de la fase 2 de ese paso ya la ve (espía de hidrología).
+- [x] CA-01, CA-04: al terminar, cada celda está a la objetivo y nunca hay una altura intermedia. (`Validation_AConfirmedOrder_…`, `Validation_NeverShowsAHeightBetween…`)
+- [x] CA-08a, CA-08b, CA-08c, CA-09: columna de estratos y capa fértil como dice la regla 6. (`Cut_OfSiltOverGravel_…`, `Fill_GravelAndThenSiltWithSoil_…`, `Cut_TakesTheFillBeforeTheOriginalGround`, `Fill_ThinSiltWithSoil_…`; de CA-09 solo la columna, ver Desviaciones)
+- [x] CA-03: sin confirmar no cambia el hash. (`Validation_WithoutConfirming_…`)
+- [x] CA-30a: dos ejecuciones, mismo hash. (`Validation_TwiceWithTheSameCommands_…`)
+- [x] CA-77: tres tramos que terminan en el mismo paso se aplican por identificador en las 6 órdenes de llegada, con el mismo hash. (`Apply_ThreeSegmentsOfOneStep_…`, `Validation_AppliesThePendingSegmentsByOrderAndSegment`)
+- [x] CA-89: un tramo cuyo trabajo se completa en el paso k cambia la altura en la fase 1 del paso k + 1, y el agua de la fase 2 de ese paso ya la ve (espía de hidrología). (`Apply_ASegmentWorkedOffInAStep_…`)
 
 ## Notas de implementación
 - `ApplySegment.cs` declara el comando del tramo terminado y su `Register`; el códec va aparte. `ValidationModeExecutor` es una etapa de la fase 1: declara su etapa, y registrarla en el bucle real (SimCli y juego) es de montaje 020.
@@ -55,15 +55,36 @@
 - src/Simulation/World/Terraforming/WorkOrderValidation.cs
 - tests/Simulation.Tests/World/Terraforming/ApplySegmentTests.cs (nuevo)
 
-6 archivos de 6, sin contar el de test.
+6 archivos de 6, sin contar los de test (`ApplySegmentTests.cs` y la lista de la etapa `Terrain` en `tests/Simulation.Tests/Architecture/CommandRulesTests.cs`).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit con rejilla y comandos reales, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ApplySegmentTests|FullyQualifiedName~CommandRulesTests"`, con solo las firmas. Fallan los tests de `ApplySegmentTests` salvo el de registro (la declaración es firma):
+```
+Validation_AConfirmedOrder_... [FAIL] System.NotImplementedException (ValidationModeExecutor.Run)
+Apply_ASegmentAlreadyFinished_IsRejected [FAIL] System.NotImplementedException (ApplySegmentHandler.Validate)
+Codec_WritesAndReadsBackTheCommand [FAIL] System.NotImplementedException : silt,gravel
+```
+
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow"` — 8068 pasan, 0 fallan; `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~World"` — 1 pasa; `dotnet format --verify-no-changes` OK; build sin warnings. Sin soak (deuda hasta que SimCli monte este sistema).
+
+**Decisiones propias y desviaciones**:
+- CA-08a: con exactamente 1,00 m la capa queda a cero y la columna enseña ya la grava; «no aflora grava» se comprueba como «no se ha sacado nada de grava». `[PREGUNTA: aplicada la recomendada]`
+- CA-09: «hay o no capa fértil» lo decide `mundo/suelo`, que aún no existe; aquí se comprueba que la columna conserva la marca «con suelo» y su espesor.
+- Comando `terraforming.apply_segment` (etapa `Terrain`, origen solo `System`), con sustrato y «con suelo»; el códec guarda el sustrato por ID de texto.
+- Una celda que ya está en su objetivo, o más allá en el sentido del tramo, no se toca; el tramo termina igual.
+- El modo de validación emite todos los tramos de corte y relleno pendientes a la vez, por encargo e identificador.
+- Las celdas del tramo se leen con `Segments.CellsOf`, no van en el registro `Segment`.
+- Dos tests se corrigieron al implementar (caso de 1,00 m y orden entre encargos con talud), en su propio commit.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ApplySegment(+Codec, +Handler), ValidationModeExecutor, Segments, WorkOrderValidation
+1. El manejador solo acepta encargos sin empezar o empezados: rechaza los taludes de cierre (`Closing`) — Consecuencia: en 015 un encargo cancelado no podrá cerrarse; además su orden de emisión (encargo, tramo) dejaría de ser el de identificador de tramo — Propuesta: deuda (disparador: historia 015).
+2. El modo de validación reenvía en cada paso un tramo que el terreno rechaza o cuyo encargo está bloqueado — Consecuencia: el contador de rechazos crece sin parar en una validación larga — Propuesta: deuda (disparador: historia 025).
+3. Dentro de un paso los comandos se aplican por secuencia de emisión, no por identificador de tramo — Consecuencia: si obras emite en otro orden, CA-77 se rompe sin que falle ningún test de hoy — Propuesta: deuda (disparador: historia de obras que emita `terraforming.apply_segment`).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-007-confirmar-y-validez.md y production/stories/rejilla-del-terreno/historia-005-excavar-y-rellenar.md
