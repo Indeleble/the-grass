@@ -62,3 +62,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D47 | Una sesión sin ventana puede hacer seguidas hasta **2 historias** del mismo módulo (3 si son muy pequeñas) | `CLAUDE.md`, `sesiones.md` |
 | D48 | Permiso para crear `src/Presentation/Camera/` y `tests/Presentation.Tests/Camera/` | render 007 |
 | D49 | Lámina mínima de agua del cálculo: `min_flow_depth_m` = **0,0001 m** | montaje 029 |
+| D50 | El **talud arranca en el borde** de la zona dibujada, no en el centro de la última celda | terraformación 005 y 009 |
+| D51 | Terraformación 010 se **parte**: 010a (ocupación en la rejilla) y 010b (acopios) | terraformación 010 |
