@@ -73,3 +73,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D58 | Terraformación 011b puede tocar **7 archivos** (entra `ReserveEarth.cs`) | terraformación 011b |
 | D59 | Que un relleno está **parado**, y desde cuándo, lo dicen las **obras** en el comando que libera la tierra | terraformación 011b |
 | D60 | Los **estados de las celdas se evalúan al empezar la partida**, con el agua asentada, para que el cauce no se lea seco el primer día | hidrología 025, montaje 018 |
+| D61 | Terraformación 012 (muros) se **parte en tres**: 012-1 el muro entra en el encargo; 012-2 muro terminado y talud sobre él; 012-3 material y piedra comprometida | terraformación 012 |
+| D62 | Un muro cuenta como terreno en sus casillas **hasta su coronación**, por segmento, y nunca baja la cota | terraformación 012-2 |
