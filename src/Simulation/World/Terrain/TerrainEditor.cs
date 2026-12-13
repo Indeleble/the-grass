@@ -37,6 +37,12 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
             case TerrainEditKind.ChannelRemoval:
                 grid.RemoveChannels(InCanonicalOrder(edit.Faces));
                 break;
+            case TerrainEditKind.WalkingClosure:
+                grid.SetNoWalking(InCanonicalOrder(edit.OccupancyCells), isClosed: true);
+                break;
+            case TerrainEditKind.WalkingOpening:
+                grid.SetNoWalking(InCanonicalOrder(edit.OccupancyCells), isClosed: false);
+                break;
         }
 
         return tally.ToVolumes();
@@ -81,12 +87,40 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
         return sorted;
     }
 
+    private static CellIndex[] InCanonicalOrder(ReadOnlyMemory<CellIndex> cells)
+    {
+        var sorted = cells.ToArray();
+        Array.Sort(sorted, (left, right) => left.Value.CompareTo(right.Value));
+
+        return sorted;
+    }
+
     private ReasonCode ReasonToRefuse(in TerrainEdit edit) => edit.Kind switch
     {
         TerrainEditKind.ChannelPlacement => ReasonToRefuseChannels(InCanonicalOrder(edit.Channels)),
         TerrainEditKind.ChannelRemoval => ReasonToRefuseRemoval(InCanonicalOrder(edit.Faces)),
+        TerrainEditKind.WalkingClosure or TerrainEditKind.WalkingOpening =>
+            ReasonToRefuseOccupancy(InCanonicalOrder(edit.OccupancyCells)),
         _ => ReasonToRefuseCells(edit),
     };
+
+    private ReasonCode ReasonToRefuseOccupancy(CellIndex[] cells)
+    {
+        for (var i = 0; i < cells.Length; i++)
+        {
+            if (i > 0 && cells[i - 1] == cells[i])
+            {
+                return TerrainEditReasons.RepeatedCell;
+            }
+
+            if (cells[i].Value >= grid.Shape.CellCount)
+            {
+                return TerrainEditReasons.OffMap;
+            }
+        }
+
+        return ReasonCode.None;
+    }
 
     private ReasonCode ReasonToRefuseChannels(FaceChannelRow[] channels)
     {

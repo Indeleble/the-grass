@@ -10,4 +10,5 @@ public enum CellOccupancy : byte
     NoSowing = 1 << 0,
     NoBuilding = 1 << 1,
     ChannelCell = 1 << 2,
+    NoWalking = 1 << 3,
 }
