@@ -17,56 +17,70 @@ internal readonly record struct FaceMemory(double Flow, double NeighbourFlow, in
 internal readonly record struct FaceMove(double Flow, int Units, int Remainder);
 
 /// <summary>
+/// The whole units a face moves in a substep and the fraction of a unit it keeps for the next one, in units of
+/// 2⁻³⁰ (D20). The carry is done on integers, so the remainder never goes through floating point and the GPU
+/// can do the same sum in float32 (hidrología 043, D40).
+/// </summary>
+internal static class FaceCarry
+{
+    private const int Scale = WaterKernelCoefficients.RemainderScale;
+
+    /// <summary>
+    /// Splits <paramref name="movement"/> (units, rounded towards zero) plus <paramref name="remainder"/> into
+    /// whole units and the new remainder; above the donor <paramref name="cap"/> it moves the cap and keeps no
+    /// remainder.
+    /// </summary>
+    public static (int Units, int Remainder) Apply(double movement, int remainder, int cap)
+    {
+        var whole = ToInt32(movement);
+
+        // movement − whole is exact and below one, and scaling by a power of two is exact: |fraction| < 2³⁰.
+        var fraction = ToInt32((movement - whole) * Scale);
+
+        // Both terms are below 2³⁰ in absolute value, so the sum fits in an int.
+        var sum = checked(remainder + fraction);
+        var carry = sum / Scale;
+        var units = checked(whole + carry);
+        if (Math.Abs(units) > cap)
+        {
+            return (Math.Sign(units) * cap, 0);
+        }
+
+        return (units, sum - (carry * Scale));
+    }
+
+    // Truncates toward zero; anything that does not fit throws (ADR-0004 D10).
+    private static int ToInt32(double value) => checked((int)DetMath.ToInt64Checked(value));
+}
+
+/// <summary>
 /// The local-inertial face of de Almeida and Bates with integer transport (agua-nucleo §3), with the θ diffusion
 /// of the note of 2026-12-04 in ADR-0001. A positive flow goes from the first side to the second.
 /// </summary>
 internal sealed class SurfaceFlux
 {
-    // Each of the four faces of a cell may take at most a quarter of its water, so no cell goes below zero.
-    private const int DonorShare = 4;
+    // Aliases for the classes that read them from here; the values live in WaterKernelCoefficients.
+    internal const double Gravity = WaterKernelCoefficients.Gravity;
+    private const double CellSideMetres = WaterKernelCoefficients.CellSideMetres;
+    private const double UnitDepthMetres = WaterKernelCoefficients.UnitDepthMetres;
 
-    // The fraction of a unit that a face has not moved yet, in fixed point: an internal technical scale.
-    private const double RemainderScale = 1 << 30;
-
-    // Acceleration of gravity, m/s²: a physical constant, not a design value.
-    internal const double Gravity = 9.81;
-
-    private const double CellSideMetres = GridResolve.CellSizeMm / 1000.0;
-
-    // 0.1 L in m³.
-    private const double UnitsPerCubicMetre = 10_000;
-
-    private const double UnitDepthMetres = 1 / (CellSideMetres * CellSideMetres * UnitsPerCubicMetre);
-
-    // Above this, the cube root is taken of an eighth, which keeps it inside the domain of DetMath.Log.
-    private const double CubeRootLimit = 8;
-
-    private readonly double _substepSeconds;
-    private readonly double _theta;
-    private readonly double _frictionFactor;
-    private readonly double _minFlowDepth;
+    private readonly WaterKernelCoefficients _coefficients;
 
     public SurfaceFlux(WaterSolverParameters parameters, int substeps)
     {
-        _substepSeconds = (double)parameters.StepSeconds / substeps;
-        _theta = ToDouble(parameters.DiffusionTheta);
-        _minFlowDepth = ToDouble(parameters.MinFlowDepthMetres);
-
-        var roughness = ToDouble(parameters.ManningRoughness);
-        _frictionFactor = Gravity * _substepSeconds * roughness * roughness;
-        FilmUnits = LargestFilm();
+        _coefficients = new WaterKernelCoefficients(parameters, substeps);
     }
 
     /// <summary>
     /// The most water a cell can hold and still be a film: a face never carries flow between two cells that are
     /// both films, as the sheet over a face is never deeper than the water of one of its sides.
     /// </summary>
-    public int FilmUnits { get; }
+    public int FilmUnits => _coefficients.FilmUnits;
 
     public FaceMove Move(in FaceSide from, in FaceSide to, in FaceMemory memory)
     {
         var depth = (Math.Max(from.Surface, to.Surface) - Math.Max(from.Bed, to.Bed)) * UnitDepthMetres;
-        if (IsFilm(depth))
+        if (_coefficients.IsFilm(depth))
         {
             return default;
         }
@@ -74,36 +88,19 @@ internal sealed class SurfaceFlux
         var flow = Flow(depth, (to.Surface - from.Surface) * UnitDepthMetres / CellSideMetres, memory);
         var donor = flow > 0 ? from.Water : to.Water;
 
-        var cap = donor * UnitDepthMetres * CellSideMetres / (DonorShare * _substepSeconds);
+        var share = WaterKernelCoefficients.DonorShare;
+        var cap = donor * UnitDepthMetres * CellSideMetres / (share * _coefficients.SubstepSeconds);
         flow = Math.Max(-cap, Math.Min(flow, cap));
 
-        return Transport(flow, donor / DonorShare, memory.Remainder);
-    }
-
-    private bool IsFilm(double depthMetres) => depthMetres <= _minFlowDepth;
-
-    // The same comparison as Move, so that the threshold follows lamina_minima to the last unit.
-    private int LargestFilm()
-    {
-        var units = DetMath.ToInt64Checked(_minFlowDepth / UnitDepthMetres);
-        while (units > 0 && !IsFilm(units * UnitDepthMetres))
-        {
-            units--;
-        }
-
-        while (IsFilm((units + 1) * UnitDepthMetres))
-        {
-            units++;
-        }
-
-        return (int)Math.Min(units, int.MaxValue);
+        return Transport(flow, donor / share, memory.Remainder);
     }
 
     private double Flow(double depth, double slope, in FaceMemory memory)
     {
-        var carried = (_theta * memory.Flow) + ((1 - _theta) * memory.NeighbourFlow);
-        var driven = carried - (Gravity * depth * _substepSeconds * slope);
-        var friction = _frictionFactor * Math.Abs(memory.Flow) / (depth * depth * CubeRoot(depth));
+        var theta = _coefficients.Theta;
+        var carried = (theta * memory.Flow) + ((1 - theta) * memory.NeighbourFlow);
+        var driven = carried - (Gravity * depth * _coefficients.SubstepSeconds * slope);
+        var friction = _coefficients.FrictionFactor * Math.Abs(memory.Flow) / (depth * depth * CubeRoot(depth));
 
         return driven / (1 + friction);
     }
@@ -111,30 +108,24 @@ internal sealed class SurfaceFlux
     // Water moves in whole units, rounded towards zero; the rest waits in the face.
     private FaceMove Transport(double flow, int cap, int remainder)
     {
-        var due = (remainder / RemainderScale) + (flow * CellSideMetres * _substepSeconds * UnitsPerCubicMetre);
-        var units = ToInt32(due);
-        if (Math.Abs(units) > cap)
-        {
-            return new FaceMove(flow, Math.Sign(units) * cap, 0);
-        }
+        var movement =
+            flow * CellSideMetres * _coefficients.SubstepSeconds * WaterKernelCoefficients.UnitsPerCubicMetre;
+        var (units, left) = FaceCarry.Apply(movement, remainder, cap);
 
-        return new FaceMove(flow, units, ToInt32((due - units) * RemainderScale));
+        return new FaceMove(flow, units, left);
     }
-
-    // Truncates toward zero; anything that does not fit throws (ADR-0004 D10).
-    private static int ToInt32(double value) => checked((int)DetMath.ToInt64Checked(value));
 
     internal static double CubeRoot(double value)
     {
         var scale = 1.0;
-        while (value > CubeRootLimit)
+        while (value > WaterKernelCoefficients.CubeRootLimit)
         {
-            value /= CubeRootLimit;
+            value /= WaterKernelCoefficients.CubeRootLimit;
             scale *= 2;
         }
 
         return scale * DetMath.Pow(value, 1.0 / 3.0);
     }
 
-    internal static double ToDouble(Ratio value) => (double)value.Numerator / value.Denominator;
+    internal static double ToDouble(Ratio value) => WaterKernelCoefficients.ToDouble(value);
 }

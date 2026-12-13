@@ -9,18 +9,102 @@ namespace TheGrass.Simulation.Water;
 /// <summary>What the extractions and the transfers of a step got, in the order of their lists.</summary>
 internal sealed record ServedWater(int[] Withdrawals, int[] Transfers);
 
+/// <summary>One entry that takes from a cell: a withdrawal or a transfer, at its position in its own list.</summary>
+public readonly record struct WaterRequest(int Position, bool IsTransfer, int Units);
+
+/// <summary>The entries that take from one cell, in canonical order.</summary>
+public sealed record CellWaterRequests(CellIndex Cell, IReadOnlyList<WaterRequest> Requests);
+
+/// <summary>Where an arrival comes from.</summary>
+public enum WaterArrivalKind
+{
+    Transfer,
+    Deposit,
+    RiverInflow,
+}
+
+/// <summary>Water that reaches a cell: a transfer, a deposit or a river inflow, at its position in its list.</summary>
+public readonly record struct WaterArrival(WaterArrivalKind Kind, int Position);
+
+/// <summary>What reaches one cell, in the order the twin adds it.</summary>
+public sealed record CellWaterArrivals(CellIndex Cell, IReadOnlyList<WaterArrival> Arrivals);
+
 /// <summary>
 /// The sources of a step, applied before its first substep (ADR-0020 D7): what is taken from each cell comes out
 /// of the water it had when the step started, short water is shared in the same fraction, and only then do the
 /// transfers and the deposits arrive.
 /// </summary>
-internal static class WaterSources
+public static class WaterSources
 {
-    // One entry that takes from a cell: a withdrawal or a transfer, at its position in its own list.
-    private readonly record struct Request(int Cell, int System, long Requester, int Units, bool IsTransfer, int Position);
+    /// <summary>
+    /// The withdrawals and the transfers of a step grouped by the cell they take from, in canonical order: by
+    /// cell, system and requester, the withdrawal first on the same key. Short water is shared within each group.
+    /// </summary>
+    public static IReadOnlyList<CellWaterRequests> RequestsByCell(WaterStepInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var requests = Requests(input);
+        var groups = new List<CellWaterRequests>();
+        var first = 0;
+        while (first < requests.Count)
+        {
+            var end = first;
+            var ofCell = new List<WaterRequest>();
+            while (end < requests.Count && requests[end].Cell == requests[first].Cell)
+            {
+                ofCell.Add(requests[end++].Entry);
+            }
+
+            groups.Add(new CellWaterRequests(new CellIndex(requests[first].Cell), ofCell));
+            first = end;
+        }
+
+        return groups;
+    }
+
+    /// <summary>
+    /// What reaches each cell in a step, by ascending cell and within a cell in the order the twin adds it: the
+    /// discharges of the transfers, then the deposits, then the river.
+    /// </summary>
+    public static IReadOnlyList<CellWaterArrivals> ArrivalsByCell(WaterStepInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var arrivals = new SortedDictionary<int, List<WaterArrival>>();
+        void Arrive(CellIndex cell, WaterArrivalKind kind, int position)
+        {
+            if (!arrivals.TryGetValue(cell.Value, out var ofCell))
+            {
+                arrivals[cell.Value] = ofCell = [];
+            }
+
+            ofCell.Add(new WaterArrival(kind, position));
+        }
+
+        for (var i = 0; i < input.Transfers.Count; i++)
+        {
+            Arrive(input.Transfers[i].Destination, WaterArrivalKind.Transfer, i);
+        }
+
+        for (var i = 0; i < input.Deposits.Count; i++)
+        {
+            Arrive(input.Deposits[i].Cell, WaterArrivalKind.Deposit, i);
+        }
+
+        for (var i = 0; i < input.RiverInflows.Count; i++)
+        {
+            Arrive(input.RiverInflows[i].Cell, WaterArrivalKind.RiverInflow, i);
+        }
+
+        return arrivals.Select(pair => new CellWaterArrivals(new CellIndex(pair.Key), pair.Value)).ToList();
+    }
+
+    // One entry that takes from a cell, with the cell it takes from.
+    private readonly record struct Request(int Cell, WaterRequest Entry);
 
     /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map.</exception>
-    public static void ThrowIfBeyondTheMap(GridShape shape, WaterStepInput input)
+    internal static void ThrowIfBeyondTheMap(GridShape shape, WaterStepInput input)
     {
         foreach (var cell in Cells(input).Concat(input.Outlets))
         {
@@ -32,7 +116,7 @@ internal static class WaterSources
     /// Empties the outlet cells: what reaches them leaves the map, so that nothing backs up behind them.
     /// </summary>
     /// <returns>The units that left.</returns>
-    public static long Drain(WaterState state, IReadOnlyList<CellIndex> outlets)
+    internal static long Drain(WaterState state, IReadOnlyList<CellIndex> outlets)
     {
         var left = 0L;
         foreach (var cell in outlets)
@@ -45,7 +129,7 @@ internal static class WaterSources
     }
 
     /// <summary>The chunks of every entry and every outlet, which are computed even if they were dry.</summary>
-    public static List<int> Chunks(GridShape shape, WaterStepInput input)
+    internal static List<int> Chunks(GridShape shape, WaterStepInput input)
     {
         if (input.Rain.Any(fall => fall.UnitsPerCell > 0))
         {
@@ -62,26 +146,27 @@ internal static class WaterSources
     /// The chunks of the outlets, computed at every activation pass: a drain on a chunk left out would empty only
     /// one of the two states, and count the same water twice.
     /// </summary>
-    public static List<int> OutletChunks(GridShape shape, WaterStepInput input) =>
+    internal static List<int> OutletChunks(GridShape shape, WaterStepInput input) =>
         ChunksOf(shape, input.Outlets);
 
     private static List<int> ChunksOf(GridShape shape, IEnumerable<CellIndex> cells) =>
         cells.Select(cell => shape.ChunkOf(cell).Value).ToList();
 
-    public static ServedWater Apply(WaterState state, WaterStepInput input)
+    internal static ServedWater Apply(WaterState state, WaterStepInput input)
     {
         var served = new ServedWater(new int[input.Withdrawals.Count], new int[input.Transfers.Count]);
-        Take(state, Requests(input), served);
-
-        // Every extraction is out before anything arrives, whatever the order of the cells.
-        for (var i = 0; i < input.Transfers.Count; i++)
+        foreach (var ofCell in RequestsByCell(input))
         {
-            Add(state, input.Transfers[i].Destination, served.Transfers[i]);
+            Take(state, ofCell, served);
         }
 
-        foreach (var deposit in input.Deposits.Concat(input.RiverInflows))
+        // Every extraction is out before anything arrives, whatever the order of the cells.
+        foreach (var toCell in ArrivalsByCell(input))
         {
-            Add(state, deposit.Cell, deposit.Units);
+            foreach (var arrival in toCell.Arrivals)
+            {
+                Add(state, toCell.Cell, UnitsOf(arrival, input, served));
+            }
         }
 
         Fall(state, input.Rain);
@@ -140,7 +225,7 @@ internal static class WaterSources
                 requests.Add(Of(input.Transfers[transfer], transfer++));
             }
 
-            requests.Add(new Request(take.Cell.Value, take.System, take.Requester, take.Units, false, i));
+            requests.Add(new Request(take.Cell.Value, new WaterRequest(i, false, take.Units)));
         }
 
         while (transfer < input.Transfers.Count)
@@ -155,32 +240,28 @@ internal static class WaterSources
         (move.Source.Value, move.System, move.Requester);
 
     private static Request Of(WaterTransfer move, int position) =>
-        new(move.Source.Value, move.System, move.Requester, move.Units, true, position);
+        new(move.Source.Value, new WaterRequest(position, true, move.Units));
 
-    private static void Take(WaterState state, List<Request> requests, ServedWater served)
+    private static void Take(WaterState state, CellWaterRequests ofCell, ServedWater served)
     {
-        var first = 0;
-        while (first < requests.Count)
-        {
-            var end = first;
-            var requested = 0L;
-            while (end < requests.Count && requests[end].Cell == requests[first].Cell)
-            {
-                requested += requests[end++].Units;
-            }
-
-            var cell = new CellIndex(requests[first].Cell);
-            var water = state.WaterAt(cell);
-            var total = (int)Math.Min(requested, water);
-            Share(CollectionsMarshal.AsSpan(requests)[first..end], total, requested, served);
-            state.SetWater(cell, water - total);
-            first = end;
-        }
+        var requested = ofCell.Requests.Sum(request => (long)request.Units);
+        var water = state.WaterAt(ofCell.Cell);
+        var total = (int)Math.Min(requested, water);
+        Share(ofCell.Requests, total, requested, served);
+        state.SetWater(ofCell.Cell, water - total);
     }
+
+    private static int UnitsOf(WaterArrival arrival, WaterStepInput input, ServedWater served) =>
+        arrival.Kind switch
+        {
+            WaterArrivalKind.Transfer => served.Transfers[arrival.Position],
+            WaterArrivalKind.Deposit => input.Deposits[arrival.Position].Units,
+            _ => input.RiverInflows[arrival.Position].Units,
+        };
 
     // Each entry gets its fraction rounded down, and the units left over go one by one in canonical order. A
     // cell that serves everything leaves none over.
-    private static void Share(ReadOnlySpan<Request> ofCell, int total, long requested, ServedWater served)
+    private static void Share(IReadOnlyList<WaterRequest> ofCell, int total, long requested, ServedWater served)
     {
         if (total == 0)
         {
