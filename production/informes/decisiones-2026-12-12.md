@@ -77,4 +77,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D62 | Un muro cuenta como terreno en sus casillas **hasta su coronación**, por segmento, y nunca baja la cota | terraformación 012-2 |
 | D64 | Se autoriza arreglar la **comprobación de pendiente con muros** (`SlopeCheck.cs`) como cambio aparte | terraformación 012-2 |
 | D65 | Junto al **lado alto** de un muro se puede excavar **mientras no se baje de la coronación** (cambia la especificación aprobada, CA-48 e) | terraformación, especificación y pruebas |
+| D66 | Montaje 018 (agua en la raíz) está implementada pero **no se integra**: un día del valle pasa de 30 min de CPU con un hilo. La rama `sesion/r113-montaje` queda **aparcada hasta el cálculo en GPU** (hidrología 029), que se construye encima de ella | montaje 018, hidrología 029 |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
