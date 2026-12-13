@@ -65,7 +65,7 @@ internal sealed class Batters(
                     continue;
                 }
 
-                if (DistanceM(from, next) > maxWidthM)
+                if (DistanceM(from, next) - (StepM(from, next) / 2) > maxWidthM)
                 {
                     return null;
                 }
@@ -101,11 +101,12 @@ internal sealed class Batters(
     }
 
     // The bank goes straight from the edge cell to the target, a sample per cell; once it meets the ground it
-    // goes no further.
+    // goes no further. The edge cell is ground of the area up to its border (F1 counts its whole square), so the
+    // run of the first sample is only the half from there to its centre.
     private int? LevelAt(GridCell from, GridCell to, int edgeLevel, bool isCut)
     {
-        var samples = Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Z - from.Z));
-        var stepM = DistanceM(from, to) / samples;
+        var samples = Samples(from, to);
+        var stepM = StepM(from, to);
         double bank = edgeLevel;
         var level = edgeLevel;
         for (var sample = 1; sample <= samples; sample++)
@@ -114,8 +115,8 @@ internal sealed class Batters(
                 Between(from.X, to.X, sample, samples), Between(from.Z, to.Z, sample, samples)));
             // A cut takes the strata of each column it crosses; a fill has one angle all the way.
             bank = isCut
-                ? ground.Climb(cell, bank, stepM)
-                : edgeLevel - (ground.FillRisePerM * stepM * sample);
+                ? ground.Climb(cell, bank, sample == 1 ? stepM / 2 : stepM)
+                : edgeLevel - (ground.FillRisePerM * stepM * (sample - 0.5));
             level = isCut ? (int)Math.Floor(bank) : edgeLevel - (int)Math.Floor(edgeLevel - bank);
 
             var surface = terrain.Surface(cell).Units;
@@ -127,6 +128,11 @@ internal sealed class Batters(
 
         return level;
     }
+
+    private static int Samples(GridCell from, GridCell to) =>
+        Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Z - from.Z));
+
+    private static double StepM(GridCell from, GridCell to) => DistanceM(from, to) / Samples(from, to);
 
     private static double DistanceM(GridCell from, GridCell to)
     {

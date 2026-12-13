@@ -42,7 +42,7 @@ public class TargetSurfaceTests
 
         AssertSlopesAtMost(terrain, surface, 25);
         Assert.InRange(WidthEastM(surface), 2.14 - CellM, 2.14 + CellM);
-        Assert.Equal(Ground - Units(1) + Rise(25, CellM), Target(surface, East + 1, Middle), 2.0);
+        Assert.Equal(Ground - Units(1) + Rise(25, CellM / 2), Target(surface, East + 1, Middle), 2.0);
         Assert.True(surface.Footprint.IsBuildable);
     }
 
@@ -55,7 +55,7 @@ public class TargetSurfaceTests
 
         AssertSlopesAtMost(terrain, surface, 25);
         Assert.InRange(WidthEastM(surface), 4.29 - CellM, 4.29 + CellM);
-        Assert.Equal(Ground + Units(2) - Rise(25, CellM), Target(surface, East + 1, Middle), 2.0);
+        Assert.Equal(Ground + Units(2) - Rise(25, CellM / 2), Target(surface, East + 1, Middle), 2.0);
         Assert.True(surface.Footprint.IsBuildable);
     }
 
@@ -69,9 +69,9 @@ public class TargetSurfaceTests
 
         // 2 m of gravel take 2.86 m and 1 m of silt 2.14 m: 5 m in all.
         var gravelWidthM = 2 / Math.Tan(35 * Math.PI / 180);
-        Assert.Equal(floor + Rise(35, CellM), Target(surface, East + 1, Middle), 3.0);
-        Assert.Equal(floor + Units(2) + Rise(25, (2 * CellM) - gravelWidthM), Target(surface, East + 2, Middle), 3.0);
-        Assert.Equal(2 * CellM, WidthEastM(surface));
+        Assert.Equal(floor + Rise(35, CellM / 2), Target(surface, East + 1, Middle), 3.0);
+        Assert.Equal(floor + Units(2) + Rise(25, (1.5 * CellM) - gravelWidthM), Target(surface, East + 2, Middle), 3.0);
+        Assert.Equal(3 * CellM, WidthEastM(surface));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class TargetSurfaceTests
 
         var surface = Surface(terrain, Square(floor));
 
-        Assert.Equal(floor + Units(2) + Rise(25, CellM), Target(surface, East + 1, Middle), 3.0);
+        Assert.Equal(floor + Units(2) + Rise(25, CellM / 2), Target(surface, East + 1, Middle), 3.0);
         Assert.Equal(CellM, WidthEastM(surface));
     }
 
@@ -122,7 +122,8 @@ public class TargetSurfaceTests
 
         var surface = Surface(terrain, Square(Ground + Units(2)));
 
-        Assert.InRange(WidthEastM(surface), 19.5 - CellM, 19.5 + CellM);
+        // From the border of the area, where the ground is already 0.36 m down: 2.36 / (tan 25 - tan 20).
+        Assert.InRange(WidthEastM(surface), 23.1 - CellM, 23.1 + CellM);
         Assert.DoesNotContain(Cell(East, Middle), surface.Footprint.Unlanded);
     }
 
@@ -139,8 +140,9 @@ public class TargetSurfaceTests
     }
 
     [Theory]
-    [InlineData(4, true)]
-    [InlineData(3.99, false)]
+    // The farthest cell of a 2 m bank is the diagonal one: 3 * sqrt 2 m from the corner of the area.
+    [InlineData(4.25, true)]
+    [InlineData(4.23, false)]
     public void Of_BatterAtTheMaximumWidth_LandsOnlyWithinIt(double maxWidthM, bool lands)
     {
         var surface = TargetSurface.Of(Terrain(), Substrates, maxWidthM, Square(Ground + Units(2)));
