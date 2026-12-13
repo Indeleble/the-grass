@@ -70,7 +70,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 025 | Factores de superficie por sustrato en tabla propia | Datos | Implementada | 0007 | — |
 | 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Implementada | 0007 | — |
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Implementada | 0007, 0009 | — |
-| 028 | Datos de las uniones (previa de la 005) | Datos | Lista | 0016, 0007 | — |
+| 028 | Datos de las uniones (previa de la 005) | Datos | Implementada | 0016, 0007 | — |
 
 ## Dependencias y avisos
 - Geometría compartida (015 y la acequia 014 no hacen falta), entidades, comandos, rejilla del terreno, guardado (todo hecho salvo geometría 015).
