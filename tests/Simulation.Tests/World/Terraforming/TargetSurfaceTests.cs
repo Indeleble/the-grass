@@ -42,7 +42,7 @@ public class TargetSurfaceTests
 
         AssertSlopesAtMost(terrain, surface, 25);
         Assert.InRange(WidthEastM(surface), 2.14 - CellM, 2.14 + CellM);
-        Assert.Equal(Ground - Units(1) + Rise(25, CellM), Target(surface, East + 1, Middle), 2.0);
+        Assert.Equal(Ground - Units(1) + Rise(25, CellM / 2), Target(surface, East + 1, Middle), 2.0);
         Assert.True(surface.Footprint.IsBuildable);
     }
 
@@ -55,7 +55,7 @@ public class TargetSurfaceTests
 
         AssertSlopesAtMost(terrain, surface, 25);
         Assert.InRange(WidthEastM(surface), 4.29 - CellM, 4.29 + CellM);
-        Assert.Equal(Ground + Units(2) - Rise(25, CellM), Target(surface, East + 1, Middle), 2.0);
+        Assert.Equal(Ground + Units(2) - Rise(25, CellM / 2), Target(surface, East + 1, Middle), 2.0);
         Assert.True(surface.Footprint.IsBuildable);
     }
 
@@ -69,9 +69,9 @@ public class TargetSurfaceTests
 
         // 2 m of gravel take 2.86 m and 1 m of silt 2.14 m: 5 m in all.
         var gravelWidthM = 2 / Math.Tan(35 * Math.PI / 180);
-        Assert.Equal(floor + Rise(35, CellM), Target(surface, East + 1, Middle), 3.0);
-        Assert.Equal(floor + Units(2) + Rise(25, (2 * CellM) - gravelWidthM), Target(surface, East + 2, Middle), 3.0);
-        Assert.Equal(2 * CellM, WidthEastM(surface));
+        Assert.Equal(floor + Rise(35, CellM / 2), Target(surface, East + 1, Middle), 3.0);
+        Assert.Equal(floor + Units(2) + Rise(25, (1.5 * CellM) - gravelWidthM), Target(surface, East + 2, Middle), 3.0);
+        Assert.Equal(3 * CellM, WidthEastM(surface));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class TargetSurfaceTests
 
         var surface = Surface(terrain, Square(floor));
 
-        Assert.Equal(floor + Units(2) + Rise(25, CellM), Target(surface, East + 1, Middle), 3.0);
+        Assert.Equal(floor + Units(2) + Rise(25, CellM / 2), Target(surface, East + 1, Middle), 3.0);
         Assert.Equal(CellM, WidthEastM(surface));
     }
 
