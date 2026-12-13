@@ -28,6 +28,8 @@ public sealed record CameraSettings
 
     public required double InitialDistanceM { get; init; }
 
+    public required double InitialYawDeg { get; init; }
+
     public required double MinHeightAboveGroundM { get; init; }
 
     public required double ViewDistanceM { get; init; }
@@ -41,6 +43,9 @@ public sealed record CameraSettings
     public required double MinFlightDurationS { get; init; }
 
     public required double MaxFlightDurationS { get; init; }
+
+    /// <summary>The travel from which a flight lasts the longest.</summary>
+    public required double FlightRefDistanceM { get; init; }
 
     /// <summary>How long the camera takes to come back once a limit stops acting.</summary>
     public required double SmoothingSeconds { get; init; }

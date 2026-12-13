@@ -44,6 +44,13 @@ public sealed class CameraConstraints
 
     public double PivotHeightM { get; private set; }
 
+    /// <summary>Forgets the movements in course: the next resolution is where it has to be, without gliding.</summary>
+    public void Jump()
+    {
+        (_pivot, _pitch) = (default, default);
+        _pivotLevelM = double.NaN;
+    }
+
     /// <param name="wanted">The desired camera, with the distance already within its limits.</param>
     /// <param name="elapsed">The real time since the last resolution.</param>
     public void Resolve(CameraState wanted, TimeSpan elapsed)
