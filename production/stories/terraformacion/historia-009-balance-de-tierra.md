@@ -1,42 +1,51 @@
 # Historia 009: Volúmenes y balance de tierra (F1, F2)
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Lista (tras integrar la 008)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/terraformacion-009-balance-de-tierra
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-13
 
 ## Contexto
-**Condición previa**: permisos de la historia 001.
+**Condición previa**: ninguna nueva (`src/Simulation/World/Terraforming/` ya existe).
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), reglas 4 y 7; F1 y F2
 **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-02c, CA-02d, CA-06 (el balance)
 **Requisitos**: TR-terra-003
 **ADR**: ADR-0004 (estado: aprobado); ADR-0008 (estado: aprobado), D3
 **Resumen del ADR**: volúmenes enteros por sustrato y marca «con suelo», sin error acumulado.
-**Versión del ADR**: ver cabecera de cada ADR
+**Versión del ADR**: ADR-0004 2026-11-30; ADR-0008 la de su cabecera
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna
 **Reglas del manifiesto (esta capa)**:
 - Obligatorio: lo excavado conserva sustrato y suelo.
 - Prohibido: coma flotante en volúmenes.
 - Límite: ni se crea ni se pierde tierra.
+**Comprobado en el código (2026-12-13)**: `ITerrainReader.Column` da rellenos, capa superior y capa del fondo de una celda; `Substrate.IsRock` distingue la roca; `ColumnGround` ya recorre la columna con la lista de sustratos; `SegmentPlan.Of` da las celdas de cada tramo con altura actual y objetivo; `SegmentQuantities` tiene `SoilCut` y `Fill` en `Volume` (cm³ enteros).
 
 ## Criterios de aceptación
 - [ ] CA-02c: el volumen cortado es exactamente la suma de F1; CA-02d: dentro de 50 m³ del valor analítico.
 - [ ] CA-06: corte 300 y relleno 250 dejan 50; 250 y 250, nada; 249,9 piden 0,1.
 - [ ] La roca sale como piedra y no cuenta como tierra.
 
+## Notas de implementación
+- El corte se reparte por los estratos que atraviesa (F1), de arriba abajo, con su sustrato y la marca «con suelo».
+- El reparto del relleno por tipo de tierra sale de la reserva de la regla 4 (011): aquí el balance recibe el relleno ya por tipo, o solo su total (CA-06).
+- El sustrato del relleno sigue viajando en el comando de la 008: esta historia no toca `ValidationModeExecutor`.
+- El trabajo de la roca cortada (`SegmentsOf` cuenta todo el corte como tierra) es de la 013.
+
 ## Fuera de alcance
 - Dónde se guarda el excedente (010) y las reservas (011).
 - CA-50b (tierra entre encargos del mismo camino): va en la 014a, que es donde nace el grupo del camino.
 
 ## Archivos
-- src/Simulation/World/Terraforming/SegmentVolumes.cs
-- src/Simulation/World/Terraforming/EarthBalance.cs
-- tests/Simulation.Tests/World/Terraforming/EarthBalanceTests.cs
+- src/Simulation/World/Terraforming/SegmentVolumes.cs (nuevo)
+- src/Simulation/World/Terraforming/EarthBalance.cs (nuevo)
+- tests/Simulation.Tests/World/Terraforming/EarthBalanceTests.cs (nuevo)
+
+2 archivos de 6, sin contar el de test.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -47,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-002-trabajo-y-material.md y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md
+- Depende de: production/stories/terraformacion/historia-002-trabajo-y-material.md (implementada) y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md (en curso, 2026-12-13; se da por hecha)
 - Desbloquea: historias 011 y 014a de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

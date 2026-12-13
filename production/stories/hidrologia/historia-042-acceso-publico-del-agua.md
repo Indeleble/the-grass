@@ -1,7 +1,7 @@
 # Historia 042: Acceso público mínimo al agua para el solver de GPU
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada — espera a la 043 (la 040 está en curso y se da por hecha)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -36,6 +36,8 @@
 - Acceso en bloque sin comprobación por celda: una llamada por búfer (4 M de celdas y 8 M de caras a 4 km).
 - La 043 (acarreo entero) va antes: cuando esta historia mueve las constantes al tipo nuevo, la fórmula del resto ya es la definitiva y el hash de CA-HID042-3 es el de después de la 043.
 
+- **Constantes que leen otras clases (comprobado, 2026-12-13):** `WaterSubstepPlanner` usa `SurfaceFlux.Gravity` y `WaterSettlingStart` usa `CpuWaterSolver.UnitsPerElevationUnit`. El valor pasa a `WaterKernelCoefficients` y en `SurfaceFlux` y `CpuWaterSolver` queda un alias que lo referencia: no es una copia y esos dos archivos no se tocan.
+
 ## Fuera de alcance
 - El proyecto `src/WaterGpu` y todo lo de GPU (029, 029d, 029b, 029c).
 - Cambiar la aritmética del núcleo (043).
@@ -58,7 +60,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 040 y 043 (los tres tocan `SurfaceFlux.cs`, `WaterState.cs` o `CpuWaterSolver.cs`; no a la vez). También 015 y 041, que tocan `CpuWaterSolver.cs`.
+- Depende de: 040 (en curso, 2026-12-13; se da por hecha) y 043 (pendiente), y 015 (implementada). Los tres tocan `SurfaceFlux.cs`, `WaterState.cs` o `CpuWaterSolver.cs`; no a la vez.
+- Conflictos: 041 (`CpuWaterSolver.cs`, `WaterSources.cs`); no a la vez, en cualquier orden.
 - Desbloquea: 029 (el adaptador lee y carga el estado y los coeficientes por aquí), 029d (peticiones agrupadas) y 029c (resumidor).
 
 ## Definición de hecho (copiada de CLAUDE.md)

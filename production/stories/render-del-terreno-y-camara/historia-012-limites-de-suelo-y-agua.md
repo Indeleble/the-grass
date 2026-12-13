@@ -1,13 +1,13 @@
 # Historia 012: Altura mínima sobre suelo y agua (límite duro)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (carpetas de la historia 007)
+> **Estado**: Bloqueada — espera a la 008 (y esta a la 007, sin permiso de carpetas)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-012-limites-de-suelo-y-agua
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa**: permiso de las carpetas de cámara (historia 007).
@@ -23,6 +23,7 @@
 - Obligatorio: la corrección actúa en el mismo fotograma; la vuelta termina en `tiempo_suavizado_s`.
 - Prohibido: tipos de Godot; escribir en la simulación.
 - Límite: nunca bajo `altura_min_sobre_suelo_m` (− 0,01).
+**Comprobado en el código (2026-12-13)**: el suelo es `TerrainHeightSampler` (`src/Presentation/View/`, historia 002, hecha), una clase sellada sobre `MirrorLayer<int>`; `WorldPoint` ya existe.
 
 ## Criterios de aceptación
 - [ ] CA-11: la inclinación efectiva sube a 17,46° a 5 m; la deseada no cambia.
@@ -33,18 +34,24 @@
 
 ## Notas de implementación
 - El agua entra por una interfaz inyectada (`IWaterSurfaceView`); el proveedor real es la historia 021.
+- El relieve sintético de los tests se monta llenando una réplica y usando `TerrainHeightSampler`, como sus tests; no se crea otra abstracción del suelo.
+- F5 va en `CameraFormulas.cs`.
 
 ## Fuera de alcance
-- F7 y terreno interpuesto (historia 013).
+- F7 como límite suave y terreno interpuesto (historia 013).
 
 ## Orden sobre `CameraRig.cs`
 La crea la 008 y la modifican esta, la 014 y la 011: van en serie, **012 → 014 → 011** (la 011 además espera a la 009 y la 010).
 
 ## Archivos
-- src/Presentation/Camera/CameraConstraints.cs
-- src/Presentation/Camera/IWaterSurfaceView.cs
+- src/Presentation/Camera/CameraConstraints.cs (nuevo)
+- src/Presentation/Camera/IWaterSurfaceView.cs (nuevo)
 - src/Presentation/Camera/CameraRig.cs
-- tests/Presentation.Tests/Camera/CameraConstraintsTests.cs
+- src/Presentation/Camera/CameraState.cs (inclinación y distancia efectivas; «limitada por el suelo»)
+- src/Presentation/Camera/CameraFormulas.cs
+- tests/Presentation.Tests/Camera/CameraConstraintsTests.cs (nuevo)
+
+5 archivos de 6, sin contar el de test.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -55,11 +62,11 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-002-muestreo-de-altura.md y production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md
+- Depende de: production/stories/render-del-terreno-y-camara/historia-002-muestreo-de-altura.md (hecha) y production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md (pendiente)
 - Desbloquea: historias 013, 014 y 021 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.

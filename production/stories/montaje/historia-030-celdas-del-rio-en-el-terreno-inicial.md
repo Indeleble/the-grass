@@ -1,0 +1,58 @@
+# Historia 030: Las celdas de entrada y salida del río llegan en el terreno inicial
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: sesion/dev-montaje-030
+> **Sesión**: normal
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-13
+
+## Contexto
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), reglas 2 y 13
+**Requisitos**: TR-agua-005
+**ADR**: ADR-0009 (aprobado), D11; ADR-0029 (aprobado), D1 y D3
+**Resumen del ADR**: la generación entrega a los sistemas lo que necesitan del valle; nada de eso se guarda, se regenera con la semilla.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Comprobado en el código (2026-12-13)**: `StaticWaterMap.Entries` y `Exits` (índices de celda, ordenados) son `internal` de la generación; `TerrainHandOff.Of` recibe `ValleyContent`, que ya las trae en `Water`; `InitialTerrain` no las lleva. `RiverBoundary` exige al menos una entrada y las dos listas en orden canónico. Al cargar, `SessionValley` vuelve a generar y pasa por `TerrainHandOff`.
+
+## Criterios de aceptación
+- [ ] `InitialTerrain` tiene `RiverInlets` y `RiverOutlets` (`IReadOnlyList<CellIndex>`, vacías por defecto).
+- [ ] Con semilla fija, las del terreno entregado son las de `Entries` y `Exits` del mapa estático, en el mismo orden; hay al menos una de cada, todas en el borde y sin repetir entre las dos.
+- [ ] Con esas listas se construye un `RiverBoundary` sin excepción.
+- [ ] No cambian `ValleyHash`, `GeneratorVersion` ni el hash del mundo.
+
+## Notas de implementación
+- Las listas por defecto vacías evitan tocar los tests que construyen `InitialTerrain` a mano.
+
+## Fuera de alcance
+- Construir el `RiverBoundary` en la raíz (historia 018). `SessionRequest` no cambia.
+
+## Archivos
+- src/Simulation/World/Terrain/InitialTerrain.cs
+- src/Simulation/MapGeneration/TerrainHandOff.cs
+- tests/Simulation.Tests/MapGeneration/RiverCellsHandOffTests.cs (nuevo)
+
+2 archivos de 6, sin contar los de test.
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: nada pendiente. `InitialTerrain.cs` está en `src/Simulation/World/`, reclamada por terraformación 008 (en curso): empezar cuando se integre.
+- Desbloquea: 018.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (El hash no cambia; sin línea base hasta 017: anotar como desviación.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
