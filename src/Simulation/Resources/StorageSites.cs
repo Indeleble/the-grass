@@ -26,6 +26,16 @@ public interface IStorageSites : IOwnerWriteAccess
     /// <summary>Sets aside for a consumer an amount no greater than <see cref="ReservableAt"/>.</summary>
     void Reserve(SiteId site, LotVariant variant, long quantity);
 
+    /// <summary>Sets aside for a consumer of a group, taking what the group committed there before anything free.
+    /// </summary>
+    void Reserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group);
+
+    /// <summary>Keeps a free amount for a group: nobody else may reserve it.</summary>
+    void Commit(SiteId site, LotVariant variant, CommitGroupId group, long quantity);
+
+    /// <summary>Frees an amount the group has committed there.</summary>
+    void ReleaseCommitment(SiteId site, LotVariant variant, CommitGroupId group, long quantity);
+
     /// <summary>Moves a free amount from a site to another; nothing enters nor leaves the game.</summary>
     void Move(SiteId source, SiteId destination, LotVariant variant, long quantity);
 
@@ -53,6 +63,25 @@ public sealed class StorageSites(ResourceState state) : IStorageSites
             throw new InvalidOperationException($"Site {site.Value} cannot have that much reserved.");
         }
     }
+
+    public void Reserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group)
+    {
+        if (state.Sites.Reserve(site, variant, quantity, ReservationMode.AllOrNothing, group) != quantity)
+        {
+            throw new InvalidOperationException($"Site {site.Value} cannot have that much reserved.");
+        }
+    }
+
+    public void Commit(SiteId site, LotVariant variant, CommitGroupId group, long quantity)
+    {
+        if (!state.Sites.TryCommit(site, variant, group, quantity))
+        {
+            throw new InvalidOperationException($"Site {site.Value} has not that much free.");
+        }
+    }
+
+    public void ReleaseCommitment(SiteId site, LotVariant variant, CommitGroupId group, long quantity) =>
+        state.Sites.ReleaseCommitment(site, variant, group, quantity);
 
     public void Move(SiteId source, SiteId destination, LotVariant variant, long quantity)
     {

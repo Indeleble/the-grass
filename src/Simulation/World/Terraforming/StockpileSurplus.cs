@@ -49,6 +49,14 @@ public sealed record SurplusGround(
 public readonly record struct Excavated(
     ReadOnlyMemory<CellThickness> Cut, ImmutableArray<MaterialVolume> Volumes);
 
+/// <summary>What the fills of the order of a cut still ask for of its earth, in cubic centimetres.</summary>
+public readonly record struct EarthClaim(CommitGroupId Group, SegmentId Cut, long Wanted);
+
+/// <summary>Where a cut left its material: the edits that close the stockpiles that received it, and what of it was
+/// born committed.</summary>
+public readonly record struct SurplusDeposit(
+    IReadOnlyList<TerrainEdit> Closures, ImmutableArray<EarthSource> Committed);
+
 /// <summary>What an order will need to leave its earth, asked before it is confirmed (D53).</summary>
 public interface ISurplusForecast
 {
@@ -70,20 +78,22 @@ public sealed class StockpileSurplus(
 
     // The storage comes with each call: only command handlers may be given write access.
 
-    /// <summary>Leaves all of it and returns the edits that close the stockpiles that received it, for the
-    /// handler to apply.</summary>
-    public IReadOnlyList<TerrainEdit> Deposit(in Excavated excavated, IStorageSites storage)
+    /// <summary>Leaves all of it; the earth the claim asks for is committed as it arrives, without ever being
+    /// free.</summary>
+    public SurplusDeposit Deposit(in Excavated excavated, IStorageSites storage, in EarthClaim claim)
     {
         ArgumentNullException.ThrowIfNull(storage);
 
         // Every cell may be at its target already, and then there is no centre to speak of.
         if (excavated.Volumes.IsEmpty)
         {
-            return [];
+            return new SurplusDeposit([], []);
         }
 
         var origin = placement.CentreOf([.. excavated.Cut.ToArray().Select(change => change.Cell)]);
         var filled = new SortedSet<StockpileId>();
+        var committed = ImmutableArray.CreateBuilder<EarthSource>();
+        var wanted = claim.Wanted;
         foreach (var volume in excavated.Volumes)
         {
             var left = volume.Volume.CubicCentimetres;
@@ -92,13 +102,24 @@ public sealed class StockpileSurplus(
                 var (target, room) = TargetFor(origin, storage);
                 var quantity = Math.Min(left, room);
                 stockpiles.TryGet(target, out var stockpile);
-                storage.Enter(stockpile.Site, LotOf(volume, excavated.Cut, quantity));
+                var lot = LotOf(volume, excavated.Cut, quantity);
+                storage.Enter(stockpile.Site, lot);
+
+                // Stone is not committed until walls ask for it.
+                var kept = Math.Min(quantity, wanted);
+                if (kept > 0 && !materials.Substrates[volume.Substrate].IsRock)
+                {
+                    storage.Commit(stockpile.Site, lot.Variant, claim.Group, kept);
+                    committed.Add(new EarthSource(stockpile.Site, lot.Variant, kept, claim.Cut));
+                    wanted -= kept;
+                }
+
                 filled.Add(target);
                 left -= quantity;
             }
         }
 
-        return [.. filled.Select(stockpiles.OccupancyOf)];
+        return new SurplusDeposit([.. filled.Select(stockpiles.OccupancyOf)], committed.ToImmutable());
     }
 
     // The same as Deposit does: every one that can receive is filled before a new one is made, so only the

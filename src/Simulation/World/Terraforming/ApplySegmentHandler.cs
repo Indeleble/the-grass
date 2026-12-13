@@ -41,10 +41,7 @@ public sealed class ApplySegmentHandler(
             // Before the order finishes, so that its own footprint still takes no stockpile.
             if (segment.Task == SegmentTask.Cut)
             {
-                foreach (var closure in surplus.Deposit(new Excavated(edit.Cells, volumes), storage))
-                {
-                    StockpileHandler.KeepOccupancy(editor, closure);
-                }
+                Deposit(segment, new Excavated(edit.Cells, volumes));
             }
         }
 
@@ -53,7 +50,26 @@ public sealed class ApplySegmentHandler(
         orders.TryMove(segment.Id, SegmentState.InProgress);
         orders.TryMove(segment.Id, SegmentState.Finished);
         orders.TryMove(segment.Order, WorkOrderState.Finished);
+
+        // A fill applied without a reservation leaves nothing to keep its earth for.
+        if (segment.Task == SegmentTask.Fill)
+        {
+            CommittedEarth.ReleaseIfUnwanted(orders, segment.Order, storage);
+        }
+
         return 0;
+    }
+
+    private void Deposit(in Segment cut, in Excavated excavated)
+    {
+        var claim = new EarthClaim(
+            CommittedEarth.GroupOf(cut.Order), cut.Id, CommittedEarth.Wanted(terrain, orders, cut.Order));
+        var deposit = surplus.Deposit(excavated, storage, claim);
+        orders.Segments.Keep(cut.Id, deposit.Committed);
+        foreach (var closure in deposit.Closures)
+        {
+            StockpileHandler.KeepOccupancy(editor, closure);
+        }
     }
 
     // The thickness is what separates the cell from its target now; a cell already there or past it stays.

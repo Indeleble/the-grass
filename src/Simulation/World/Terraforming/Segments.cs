@@ -46,6 +46,9 @@ public sealed class Segments
     // The default value until the fill has its earth.
     private readonly Column<EarthReservation> _reservations;
 
+    // What a finished cut still keeps for the fills of its order.
+    private readonly Column<ImmutableArray<EarthSource>> _committed;
+
     internal Segments(string ownerSystemId)
     {
         _orders = _table.AddOwnerIndex<WorkOrderId>(ownerSystemId);
@@ -55,6 +58,7 @@ public sealed class Segments
         _work = _table.AddColumn<Duration>(ownerSystemId);
         _cells = _table.AddColumn<ImmutableArray<TargetCell>>(ownerSystemId);
         _reservations = _table.AddColumn<EarthReservation>(ownerSystemId);
+        _committed = _table.AddColumn<ImmutableArray<EarthSource>>(ownerSystemId);
     }
 
     public int Count => _table.Count;
@@ -79,6 +83,18 @@ public sealed class Segments
     public EarthReservation? ReservationOf(SegmentId id) =>
         _table.TryGetRow(id, out var row) && !_reservations[row].IsNone ? _reservations[row] : null;
 
+    /// <summary>What a cut segment keeps in the stockpiles for its order; empty if nothing.</summary>
+    public ImmutableArray<EarthSource> CommittedOf(SegmentId id) =>
+        _table.TryGetRow(id, out var row) ? _committed[row] : [];
+
+    internal void Keep(SegmentId id, ImmutableArray<EarthSource> committed)
+    {
+        if (_table.TryGetRow(id, out var row))
+        {
+            _committed[row] = committed;
+        }
+    }
+
     internal void Reserve(SegmentId id, EarthReservation reservation)
     {
         if (_table.TryGetRow(id, out var row))
@@ -96,6 +112,7 @@ public sealed class Segments
         _closing[row] = isClosing;
         _work[row] = definition.Work;
         _cells[row] = definition.Cells.IsDefault ? [] : definition.Cells;
+        _committed[row] = [];
         return id;
     }
 
@@ -136,6 +153,12 @@ public sealed class Segments
         foreach (var reservation in _reservations.Rows)
         {
             Write(writer, reservation);
+        }
+
+        foreach (var committed in _committed.Rows)
+        {
+            writer.WriteCount(committed.Length);
+            Write(writer, committed);
         }
     }
 
