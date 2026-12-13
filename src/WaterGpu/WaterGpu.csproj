@@ -17,4 +17,9 @@
     <ProjectReference Include="..\Simulation\Simulation.csproj" />
   </ItemGroup>
 
+  <!-- The compute shaders travel inside the assembly: the adapter is not a Godot project and has no res:// path. -->
+  <ItemGroup>
+    <EmbeddedResource Include="*.glsl" LogicalName="TheGrass.WaterGpu.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

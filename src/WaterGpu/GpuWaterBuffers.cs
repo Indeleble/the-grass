@@ -32,6 +32,9 @@ internal sealed class GpuWaterBuffers : IDisposable
         }
     }
 
+    /// <summary>The water of every cell, which the sources of a step change in place.</summary>
+    public Rid Water => _water;
+
     /// <summary>One update per buffer.</summary>
     public void Upload(int[] water, uint[] flowBits, int[] remainders)
     {

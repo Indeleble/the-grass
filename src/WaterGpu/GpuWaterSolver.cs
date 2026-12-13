@@ -20,11 +20,15 @@ internal sealed record GpuServedWater(int[] Withdrawals, int[] Transfers, uint O
 /// </summary>
 public sealed class GpuWaterSolver : IWaterSolver
 {
-    private const string PendingCore = "The GPU runs no step yet: that is hydrology 029b, 029c and 029d.";
+    private const string PendingCore = "The GPU runs no substep yet: that is hydrology 029b and 029c.";
+
+    // The one climate region of the valley (StormRain.ValleyRegion of the twin, which is internal to Simulation).
+    private const int ValleyRegion = 0;
 
     private readonly GridShape _shape;
     private readonly int[] _bedUnits;
     private readonly GpuWaterBuffers _buffers;
+    private readonly GpuWaterSources _sources;
 
     /// <param name="bed">The effective bed of every cell: terrain plus obstacle.</param>
     /// <param name="parameters">Those of data/; the steps of hydrology 029b read them.</param>
@@ -39,7 +43,17 @@ public sealed class GpuWaterSolver : IWaterSolver
 
         _shape = shape;
         _bedUnits = bed.Select(BedUnits).ToArray();
-        _buffers = new GpuWaterBuffers(MainDevice(), shape, _bedUnits);
+        var device = MainDevice();
+        _buffers = new GpuWaterBuffers(device, shape, _bedUnits);
+        try
+        {
+            _sources = new GpuWaterSources(device, _buffers.Water, shape.CellCount);
+        }
+        catch
+        {
+            _buffers.Dispose();
+            throw;
+        }
     }
 
     /// <exception cref="ArgumentException">A state of another grid, or a cell whose bed × 4 + water does not fit
@@ -60,8 +74,25 @@ public sealed class GpuWaterSolver : IWaterSolver
         _buffers.Upload(water, flowBits, remainders);
     }
 
-    public void BeginStep(long worldStep, WaterStepInput input, int substeps) =>
-        throw new NotImplementedException(PendingCore);
+    /// <summary>
+    /// Applies the sources of the step on the GPU, before any substep, as the twin does at its first: every
+    /// extraction, then the arrivals, then the rain. The elevation edits, the chunks the inputs wake and the
+    /// substeps are hydrology 029b.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The rain of a region other than the valley's, as in the twin.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map.</exception>
+    public void BeginStep(long worldStep, WaterStepInput input, int substeps)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
+        if (input.Rain.Any(rain => rain.Region != ValleyRegion))
+        {
+            throw new NotSupportedException("The GPU only takes the rain of the one climate region of the valley.");
+        }
+
+        _sources.Apply(input);
+    }
 
     public int Advance(int maxSubsteps) => throw new NotImplementedException(PendingCore);
 
@@ -92,9 +123,14 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// Blocking, for the harness only: what the sources of the step served, in the order of the input, and how
     /// many cell sums overflowed int32. The asynchronous read is hydrology 029c.
     /// </summary>
-    internal GpuServedWater ReadServed() => throw new NotImplementedException("Hydrology 029d.");
+    internal GpuServedWater ReadServed() => _sources.ReadServed();
 
-    public void Dispose() => _buffers.Dispose();
+    // The sources first: their uniform set holds the water buffer.
+    public void Dispose()
+    {
+        _sources.Dispose();
+        _buffers.Dispose();
+    }
 
     // The Compatibility renderer has no rendering device, and so no compute (ADR-0001 D2).
     private static RenderingDevice MainDevice() =>
