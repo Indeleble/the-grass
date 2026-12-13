@@ -9,6 +9,7 @@
     "cfl_alpha",
     "cfl_surface_factor",
     "diffusion_theta",
+    "min_flow_depth_m",
     "activation_period_substeps",
     "min_substeps",
     "gpu_budget_ms_per_frame",
@@ -49,6 +50,12 @@
       "type": "number",
       "minimum": 0.5,
       "maximum": 1,
+      "x-class": "natural"
+    },
+    "min_flow_depth_m": {
+      "description": "A face with a sheet of water no deeper than this, in metres, carries no surface flow.",
+      "type": "number",
+      "exclusiveMinimum": 0,
       "x-class": "natural"
     },
     "activation_period_substeps": {

@@ -1,11 +1,11 @@
 # Historia 029: Parámetros del solver de agua que la raíz puede leer
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-029
+> **Rama**: sesion/r100-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
@@ -21,10 +21,10 @@
 **Comprobado en el código (2026-12-13)**: `WaterSolverParameters` pide `ManningRoughness` y `MinFlowDepthMetres`. `WaterCoreParameters` está en `src/Content/WaterCoreBinding.cs`, que `Simulation` no ve, y `IContentTable<T>` no es covariante. `data/water/hydrology/hydrology.jsonc` ya tiene `settlement_manning_n` = 0,035, y `HydrologyParameters` es de `Simulation`. Los tests de la gemela usan lámina mínima 0,0001 m.
 
 ## Criterios de aceptación
-- [ ] `data/water/core/core.jsonc` tiene `min_flow_depth_m`, mayor que 0, con su esquema; falta o ≤ 0 falla nombrando archivo y clave.
-- [ ] `WaterCoreParameters` se declara en `Simulation` (`TheGrass.Simulation.Content`), sigue entrando entero en el hash del contenido e incluye la lámina mínima como `Ratio`.
-- [ ] Un test lee del juego base, sin usar tipos de `Content` para los valores, todo lo que pide `WaterSolverParameters` salvo `StepSeconds`: α, factor de superficie, θ, subpasos mínimos, cadencia, lámina mínima (núcleo) y Manning (hidrología).
-- [ ] Sin cambio de resultado: los hashes de los tests de la gemela no cambian.
+- [x] `data/water/core/core.jsonc` tiene `min_flow_depth_m`, mayor que 0, con su esquema; falta o ≤ 0 falla nombrando archivo y clave.
+- [x] `WaterCoreParameters` se declara en `Simulation` (`TheGrass.Simulation.Content`), sigue entrando entero en el hash del contenido e incluye la lámina mínima como `Ratio`.
+- [x] Un test lee del juego base, sin usar tipos de `Content` para los valores, todo lo que pide `WaterSolverParameters` salvo `StepSeconds`: α, factor de superficie, θ, subpasos mínimos, cadencia, lámina mínima (núcleo) y Manning (hidrología).
+- [x] Sin cambio de resultado: los hashes de los tests de la gemela no cambian.
 
 ## Notas de implementación
 - **Manning:** no se duplica. La raíz pasa `settlement_manning_n` de hidrología como `ManningRoughness` del solver, para que el asentamiento y el paso usen la misma rugosidad. `[PREGUNTA: aplicada la recomendada; la especificación solo da n para el asentamiento y la crecida. Alternativa: clave propia en core.jsonc. La rugosidad por tipo de suelo de agua-nucleo §Parámetros queda para cuando el terreno la dé]`
@@ -48,8 +48,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit `0d52debb`; `WaterCoreDataTests` no compila porque `WaterCoreParameters` no tiene `MinFlowDepthMetres` (CS1739, CS1061, CS0117, CS1729).
+**Verde final** (lo rellena /dev-story): commit `9ac133e2`; build con 0 warnings, `dotnet format --verify-no-changes` limpio; rápidas 7031 (Simulation) y 1231 (Presentation); lentas de Content 371, Session 8 y SimCli 27. Batería completa: la pasa la principal al integrar.
 
 ## Dependencias
 - Depende de: nada (`min_flow_depth_m` decidido, D49).
@@ -57,7 +57,17 @@ N/A — implementar contra los criterios de aceptación.
 - Conflictos: ninguno con 030.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.)
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Sin línea base hasta 017: anotar como desviación.) **Desviación: sin soak**; solo cambian datos y dónde se declara el tipo, el solver no cambia y los hashes de la gemela siguen igual.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Desviaciones
+- Sin soak (ver Definición de hecho).
+- `core.schema.json` gana una clave obligatoria sin migración ni subida de `schema_version`, por la decisión del usuario mientras no haya archivos publicados (como en ciclo-de-vida 027).
+- El hash del contenido cambia (parámetro nuevo).
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `WaterCoreParameters.cs`, `WaterCoreBinding.cs`, `core.jsonc`, `core.schema.json`, `WaterCoreDataTests.cs`
+1. `min_flow_depth_m` no tiene máximo en el esquema (ni la historia ni la especificación dan uno) — Consecuencia: un mod con un valor grande (p. ej. 1) deja el agua superficial parada sin error al cargar — Propuesta: deuda (disparador: un rango en agua-nucleo o el primer mod que cambie parámetros del agua). `[PREGUNTA: ¿qué máximo?]`
+
