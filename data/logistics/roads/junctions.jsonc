@@ -3,6 +3,25 @@
   "$schema": "junctions.schema.json",
   "schema_version": 1,
 
+  // Narrowest angle between two branches of a node, and the one that applies instead when both roads are
+  // no wider than narrow_road_max_width_m.
+  "junction_min_angle_deg": 30,
+  "junction_narrow_min_angle_deg": 20,
+  "narrow_road_max_width_m": 3,
+
+  "max_junction_branches": 5,
+
+  // Corners: radius of the rounding and how far along a road it may start.
+  "junction_corner_radius_m": 2,
+  "max_junction_tangent_m": 3,
+
+  // Length over which a road on a slope meets the level platform.
+  "junction_ramp_m": 8,
+
+  // What is closer than this is one point or one line. It belongs to the drawing tools
+  // (docs/10-sistemas/interfaz/herramientas-de-trazado); junctions are its first reader.
+  "geometric_tolerance_m": 0.001,
+
   // Two junctions joined by a road and closer than this are one. By the widest road of each junction: linear
   // between the points, level beyond them, and the mean of the two when they differ. The points are the
   // sum of the two core radii that the specification quotes: about 8 m with 1.5 m roads, 10 m with 4 m.

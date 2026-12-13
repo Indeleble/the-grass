@@ -111,6 +111,18 @@ public sealed class RoadJunctionDataTests
         Assert.NotNull(content.Hash);
     }
 
+    // In range for the schema, but with more figures than an exact ratio holds.
+    [Theory]
+    [InlineData("junction_min_angle_deg")]
+    [InlineData("junction_narrow_min_angle_deg")]
+    public void Load_AngleTooFineToBeExact_NamesFileAndKey(string key)
+    {
+        var failure = Assert.Throws<ContentLoadException>(
+            () => Load(root => root[key] = JsonNode.Parse("30.000000000000000000000001")));
+
+        AssertNames(failure, key);
+    }
+
     private static void AssertNames(ContentLoadException failure, string key)
     {
         var error = Assert.Single(failure.Errors);
