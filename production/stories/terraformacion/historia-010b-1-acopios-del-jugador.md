@@ -5,7 +5,7 @@
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/terraformacion-010b-1-acopios-del-jugador
+> **Rama**: sesion/r101-tierra
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -65,7 +65,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~StockpileTests"`, con solo firmas: fallan todos los casos (`Place_*`, `Placed_*`, `Prepare_*`, `Receive_*`, `Empty_*`, `Retire_*`, `Wet_*`, `Walking_*`, `State_*`, `Register_*`, `Codecs_*`) con `System.NotImplementedException : The method or operation is not implemented.`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
