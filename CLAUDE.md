@@ -40,6 +40,7 @@ GDD -> ADR -> épica -> historia -> /dev-story -> /revisar-codigo -> /story-done
 - Una historia por rama; commits pequeños.
 - Si una tarea toca más de 6 archivos (los de test no cuentan) o sale del alcance de la historia: para y consulta.
 - Haz /clear entre historias.
+- Excepción: una sesión en paralelo sin ventana puede hacer seguidas hasta 2 historias del mismo módulo (3 si son muy pequeñas), según «Cadenas de historias» de `.claude/rules/sesiones.md`.
 
 ## Sesiones en paralelo
 - La sesión principal (`tools\claude-grass.cmd`, en `main`) reparte el trabajo con `/repartir`, da los prompts de las demás sesiones, integra sus ramas con `/integrar` y es la única que escribe lo compartido: índices, agregados, visión, configuración y memoria.

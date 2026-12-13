@@ -1,7 +1,7 @@
 # Historia 029: Parámetros del solver de agua que la raíz puede leer
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada — falta que el usuario confirme el valor de `min_flow_depth_m`
+> **Estado**: Lista
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
@@ -28,7 +28,7 @@
 
 ## Notas de implementación
 - **Manning:** no se duplica. La raíz pasa `settlement_manning_n` de hidrología como `ManningRoughness` del solver, para que el asentamiento y el paso usen la misma rugosidad. `[PREGUNTA: aplicada la recomendada; la especificación solo da n para el asentamiento y la crecida. Alternativa: clave propia en core.jsonc. La rugosidad por tipo de suelo de agua-nucleo §Parámetros queda para cuando el terreno la dé]`
-- **Lámina mínima:** ninguna especificación aprobada da su valor. `[PREGUNTA: ¿min_flow_depth_m = 0,0001 m (0,1 mm)? Recomendada: sí; es el valor de los tests de la gemela y de la revisión adversaria, no de una especificación aprobada. Con el sí, la historia pasa a Lista]`
+- **Lámina mínima:** `min_flow_depth_m` = 0,0001 m (0,1 mm), decidido por el usuario (D49, 2026-12-13). Ninguna especificación aprobada da el valor.
 - Declarar el tipo en `TheGrass.Simulation.Content` evita tocar `tools/SimCli/Program.cs` y los tests que ya usan ese espacio de nombres.
 
 ## Fuera de alcance
@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: la respuesta sobre `min_flow_depth_m`.
+- Depende de: nada (`min_flow_depth_m` decidido, D49).
 - Desbloquea: 018.
 - Conflictos: ninguno con 030.
 

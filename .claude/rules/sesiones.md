@@ -51,6 +51,14 @@ Las pruebas lentas (más de unos 10 s entre todos sus casos) llevan `[Trait("Cat
 - La batería completa (`dotnet test TheGrass.sln`, sin filtro) la pasa la principal al integrar, una sola vez para todo lo integrado junto. Si falla, la principal busca la rama responsable.
 - Un test nuevo que tarde más de 10 s lleva la etiqueta desde que se escribe.
 
+## Cadenas de historias (decisión del usuario, 2026-12-13)
+Una sesión sin ventana puede hacer varias historias seguidas en su rama:
+- solo del mismo módulo y que no podrían ir en paralelo (comparten archivos o dependen una de otra);
+- máximo 2, o 3 si son muy pequeñas; no se encadenan las grandes de núcleo ni las que esperan un permiso del usuario;
+- cada historia con sus commits (test antes que implementación) y su revisión, antes de empezar la siguiente;
+- si una queda incompleta o bloqueada, la sesión para y lo dice; lo ya terminado se integra;
+- el prompt nombra las historias en orden y las rutas de todas se reclaman al empezar.
+
 ## Herramientas en un worktree
 - `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.
 - El MCP de Godot recibe la ruta del propio worktree, nunca la de `C:\GameDev\The Grass`.

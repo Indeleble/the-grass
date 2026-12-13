@@ -59,3 +59,6 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D44 | (rejilla) El talud que no aterriza se marca como **trozo del borde**, sin casilla (precisa D35) | Terraformación 005, herramientas |
 | D45 | (rejilla) Zonas, sitios no válidos, acequias, campos de cultivo y canteras **siguen la forma dibujada**, con los colores fundidos | Especificaciones y render |
 | D46 | (rejilla) Las **capas de información también van fundidas**: nunca casillas | Capas de información |
+| D47 | Una sesión sin ventana puede hacer seguidas hasta **2 historias** del mismo módulo (3 si son muy pequeñas) | `CLAUDE.md`, `sesiones.md` |
+| D48 | Permiso para crear `src/Presentation/Camera/` y `tests/Presentation.Tests/Camera/` | render 007 |
+| D49 | Lámina mínima de agua del cálculo: `min_flow_depth_m` = **0,0001 m** | montaje 029 |

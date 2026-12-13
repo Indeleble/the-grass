@@ -1,7 +1,7 @@
 # Historia 007: Ajustes de cámara y su validación
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada — falta el permiso del usuario para las carpetas de cámara
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-13
 
 ## Contexto
-**Condición previa**: permiso del usuario para las carpetas `src/Presentation/Camera/` y `tests/Presentation.Tests/Camera/` (permiso P-C de la épica; no consta concedido a 2026-12-13).
+**Condición previa**: permiso del usuario para las carpetas `src/Presentation/Camera/` y `tests/Presentation.Tests/Camera/` (permiso P-C de la épica; concedido el 2026-12-13, D48).
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), «Parámetros», «Validación al arrancar», F4, F5 y F7
 **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: borrador): CA-30e
 **Requisitos**: TR-camara-003
