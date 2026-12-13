@@ -54,12 +54,19 @@ internal sealed class SurfaceFlux
 
         var roughness = ToDouble(parameters.ManningRoughness);
         _frictionFactor = Gravity * _substepSeconds * roughness * roughness;
+        FilmUnits = LargestFilm();
     }
+
+    /// <summary>
+    /// The most water a cell can hold and still be a film: a face never carries flow between two cells that are
+    /// both films, as the sheet over a face is never deeper than the water of one of its sides.
+    /// </summary>
+    public int FilmUnits { get; }
 
     public FaceMove Move(in FaceSide from, in FaceSide to, in FaceMemory memory)
     {
         var depth = (Math.Max(from.Surface, to.Surface) - Math.Max(from.Bed, to.Bed)) * UnitDepthMetres;
-        if (depth <= _minFlowDepth)
+        if (IsFilm(depth))
         {
             return default;
         }
@@ -71,6 +78,25 @@ internal sealed class SurfaceFlux
         flow = Math.Max(-cap, Math.Min(flow, cap));
 
         return Transport(flow, donor / DonorShare, memory.Remainder);
+    }
+
+    private bool IsFilm(double depthMetres) => depthMetres <= _minFlowDepth;
+
+    // The same comparison as Move, so that the threshold follows lamina_minima to the last unit.
+    private int LargestFilm()
+    {
+        var units = DetMath.ToInt64Checked(_minFlowDepth / UnitDepthMetres);
+        while (units > 0 && !IsFilm(units * UnitDepthMetres))
+        {
+            units--;
+        }
+
+        while (IsFilm((units + 1) * UnitDepthMetres))
+        {
+            units++;
+        }
+
+        return (int)Math.Min(units, int.MaxValue);
     }
 
     private double Flow(double depth, double slope, in FaceMemory memory)

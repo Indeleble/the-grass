@@ -44,7 +44,7 @@ internal static class WaterSources
         return left;
     }
 
-    /// <summary>The chunks of every entry, which are computed even if they were dry.</summary>
+    /// <summary>The chunks of every entry and every outlet, which are computed even if they were dry.</summary>
     public static List<int> Chunks(GridShape shape, WaterStepInput input)
     {
         if (input.Rain.Any(fall => fall.UnitsPerCell > 0))
@@ -52,14 +52,21 @@ internal static class WaterSources
             return Enumerable.Range(0, shape.ChunkCount).ToList();
         }
 
-        var chunks = new List<int>();
-        foreach (var cell in Cells(input))
-        {
-            chunks.Add(shape.ChunkOf(cell).Value);
-        }
+        var chunks = ChunksOf(shape, Cells(input));
+        chunks.AddRange(OutletChunks(shape, input));
 
         return chunks;
     }
+
+    /// <summary>
+    /// The chunks of the outlets, computed at every activation pass: a drain on a chunk left out would empty only
+    /// one of the two states, and count the same water twice.
+    /// </summary>
+    public static List<int> OutletChunks(GridShape shape, WaterStepInput input) =>
+        ChunksOf(shape, input.Outlets);
+
+    private static List<int> ChunksOf(GridShape shape, IEnumerable<CellIndex> cells) =>
+        cells.Select(cell => shape.ChunkOf(cell).Value).ToList();
 
     public static ServedWater Apply(WaterState state, WaterStepInput input)
     {
