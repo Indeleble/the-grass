@@ -6,7 +6,13 @@ namespace TheGrass.Simulation.Roads;
 
 /// <summary>A section the player draws: its canonical stroke, from node to node, its width and its road type.
 /// </summary>
-public readonly record struct RoadPlanSection(Stroke Stroke, int WidthMm, int TypeId = 0);
+/// <param name="SlopeLimitPpm">The steepest rise the player set in the tool, in millionths, if any.</param>
+public readonly record struct RoadPlanSection(
+    Stroke Stroke,
+    int WidthMm,
+    int TypeId = 0,
+    RoadProfileMode ProfileMode = RoadProfileMode.FollowTerrain,
+    int? SlopeLimitPpm = null);
 
 /// <summary>The parameters of the heights of a road, in integer millimetres and millionths.</summary>
 /// <param name="SmoothingLengthMm">`smoothing_length_m`.</param>
