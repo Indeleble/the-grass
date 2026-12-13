@@ -52,7 +52,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 010b-2b | Previsión de las horas de amontonar el sobrante | Lógica | Implementada | 0006, 0008 | P-F |
 | 011a | Reservas de relleno desde acopios | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
 | 011b | Tierra y piedra comprometidas | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
-| 012-1 | El muro entra en el encargo | Lógica | Lista | 0003, 0006, 0008 | P-F |
+| 012-1 | El muro entra en el encargo | Lógica | Implementada | 0003, 0006, 0008 | P-F |
 | 012-2 | Muro terminado, apoyo y talud sobre el muro | Lógica | Lista (tras 012-1) | 0006, 0008 | P-F |
 | 012-3 | Material del muro y piedra comprometida | Lógica | Lista (tras 012-2) | 0003, 0004, 0006, 0008 | P-F |
 | 012b | Demoler muros | Lógica | Lista | 0003, 0006, 0008 | P-F |
