@@ -164,6 +164,20 @@ public sealed partial class TerrainGrid : ITerrainReader
         }
     }
 
+    internal void SetNoWalking(ReadOnlySpan<CellIndex> cells, bool isClosed)
+    {
+        foreach (var cell in cells)
+        {
+            var occupancy = Occupancy(cell);
+            var updated = isClosed ? occupancy | CellOccupancy.NoWalking : occupancy & ~CellOccupancy.NoWalking;
+            if (updated != occupancy)
+            {
+                _occupancy[cell.Value] = (byte)updated;
+                ChangeRecorder.OccupancyChanged(cell);
+            }
+        }
+    }
+
     internal bool Separates(FaceIndex face) => _channels.Separates(face);
 
     internal void SetChannels(ReadOnlySpan<FaceChannelRow> channels)

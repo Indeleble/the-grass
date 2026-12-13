@@ -18,10 +18,12 @@ public enum TerrainEditKind : byte
     ObstacleRise,
     ChannelPlacement,
     ChannelRemoval,
+    WalkingClosure,
+    WalkingOpening,
 }
 
-/// <summary>An excavation, a fill or a change of obstacle rises over a set of cells, or a change of channels
-/// over a set of faces, applied as a whole (ADR-0008 D4, D6 and D7).</summary>
+/// <summary>An excavation, a fill, a change of obstacle rises or of occupancy over a set of cells, or a change
+/// of channels over a set of faces, applied as a whole (ADR-0008 D4, D6 and D7).</summary>
 public readonly struct TerrainEdit
 {
     private TerrainEdit(TerrainEditKind kind, ReadOnlyMemory<CellThickness> cells, byte substrate, bool hasSoil)
@@ -42,6 +44,9 @@ public readonly struct TerrainEdit
 
     /// <summary>Of a channel removal, in any order.</summary>
     public ReadOnlyMemory<FaceIndex> Faces { get; private init; }
+
+    /// <summary>Of a closure or an opening to walking, in any order.</summary>
+    public ReadOnlyMemory<CellIndex> OccupancyCells { get; private init; }
 
     /// <summary>Of the material laid by a fill.</summary>
     public byte Substrate { get; }
@@ -66,9 +71,13 @@ public readonly struct TerrainEdit
     public static TerrainEdit ChannelRemoval(ReadOnlyMemory<FaceIndex> faces) =>
         new(TerrainEditKind.ChannelRemoval, default, 0, false) { Faces = faces };
 
-    public static TerrainEdit CloseToWalking(ReadOnlyMemory<CellIndex> cells) => throw new NotImplementedException();
+    /// <summary>Sets <see cref="CellOccupancy.NoWalking"/>; who else shares the cell is for the owner of the
+    /// entities to say.</summary>
+    public static TerrainEdit CloseToWalking(ReadOnlyMemory<CellIndex> cells) =>
+        new(TerrainEditKind.WalkingClosure, default, 0, false) { OccupancyCells = cells };
 
-    public static TerrainEdit OpenToWalking(ReadOnlyMemory<CellIndex> cells) => throw new NotImplementedException();
+    public static TerrainEdit OpenToWalking(ReadOnlyMemory<CellIndex> cells) =>
+        new(TerrainEditKind.WalkingOpening, default, 0, false) { OccupancyCells = cells };
 }
 
 /// <summary>Why the terrain refuses an edit.</summary>
