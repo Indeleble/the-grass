@@ -1,7 +1,7 @@
 # Historia 010b: Acopios
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras la 010a)
+> **Estado**: Bloqueada (no cabe en 6 archivos; ver «Comprobación de preparación»)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -58,6 +58,16 @@
 - tests/Simulation.Tests/World/Terraforming/StockpileTests.cs
 
 6 archivos de 6, sin contar el de test. Si no cabe (la tierra que sale de `ApplySegmentHandler` o las horas que se suman al tramo piden tocarlo), se para y se consulta.
+
+## Comprobación de preparación (2026-12-13, sesión r97-tierra)
+**NEEDS WORK**: se cumple la condición de parada de «Archivos».
+- **Tierra que sale del tramo:** `ApplySegmentHandler.Apply` descarta los volúmenes que devuelve `editor.Apply`. Sin tocarlo, ningún excedente real llega a un acopio (CA-29a, b, c, CA-93g, CA-94g).
+- **Horas al tramo:** `Segments` solo fija `Work` al crear el tramo (`Segments.Add`). Sumar la preparación del automático (CA-69a) pide tocar `Segments` y `WorkOrders`. Además, el excedente se conoce al terminar el tramo, cuando su trabajo ya está hecho: hay que decidir si las horas se prevén al confirmar o empezar.
+- Con esos tres archivos serían 9.
+
+**Propuesta (sin aplicar; decide el usuario):**
+- **010b-1**, acopios del jugador, en los 6 archivos actuales: colocar, preparar, vaciar, retirar, agua y ocupación (CA-24i, CA-24l, CA-29d, CA-69a del jugador, CA-69b, CA-69c, CA-93b, CA-93f y el criterio de paso).
+- **010b-2**, excedente de las obras: reparto y acopio automático (CA-29a, b, c, f, CA-93g, CA-94g, CA-69a del automático), con `ApplySegmentHandler`, `Segments` y `WorkOrders`.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
