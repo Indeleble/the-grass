@@ -1,12 +1,12 @@
 # Historia 011: Arrastrar, orbitar y zoom hacia el cursor
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada — espera a la 014 (no está en `main`; comprobado el 2026-12-13)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-011-gestos-de-camara
-> **Versión del manifiesto**: 2026-12-08b
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
 ## Contexto
@@ -46,8 +46,21 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Camera/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-13, `04a7fb5f`): no compila; falta `CameraGestures` (CS0246). Defectos de la revisión (`8db22dfa`): 4 casos en rojo.
+**Verde final** (2026-12-13, `ec7d5ca0`): rápidas de la solución en verde (`Presentation` 1303, `Simulation` 7272); `dotnet format --verify-no-changes` limpio en las dos carpetas `Camera`.
+
+## Notas de implementación (cierre)
+- Archivos tocados además de los previstos: `CameraSettings.cs` (`OrbitSensitivityDegPerPx`, `MinGrazingAngleDeg`, `EdgeScroll`, `EdgeMarginPx`) y `CameraConstraints.cs` (altura del pivote retenida o inmediata).
+- Para la 019: los movimientos de `EdgeMoves` se suman a los del teclado en `Update`; `OrbitPoint` es dónde dibujar la marca.
+- Durante el arrastre derecho, el pivote conserva su altura (si no, con relieve el punto agarrado se escapa) y vuelve al suelo suavemente al soltar. [PREGUNTA: aplicada la recomendada; alternativa: seguir el suelo durante el arrastre]
+- Sentido de la órbita, que la especificación no fija: ratón a la derecha, la rotación crece; ratón hacia abajo, la vista se pone más cenital. [PREGUNTA: aplicada la recomendada]
+- De CA-41c solo se cubre la parte de cámara; la selección y la herramienta son de sus módulos.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CameraGestures.cs`, `CameraRig.cs`, `CameraConstraints.cs`, `CameraSettings.cs`, `CameraGesturesTests.cs`
+1. Con la ventana minimizada un gesto rompía el pivote — Consecuencia: cámara inservible — Propuesta: arreglado en `ec7d5ca0`.
+2. Mover un arrastre o la rueda sobre el suelo no paraba un vuelo (CA-17) — Consecuencia: la vista se iba sola — Propuesta: arreglado en `ec7d5ca0` (el test de la rueda entra con el arreglo, no antes).
+3. Los datos de cámara deben incluir los cuatro parámetros nuevos — Consecuencia: sin ellos `Game` no puede construir `CameraSettings` — Propuesta: deuda (disparador: historia 015a).
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-005-gestos-de-raton.md, production/stories/render-del-terreno-y-camara/historia-010-picking-contra-la-rejilla.md y production/stories/render-del-terreno-y-camara/historia-014-inicio-carga-y-vuelo.md (orden sobre `CameraRig.cs`: 012 → 014 → 011)

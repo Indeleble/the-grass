@@ -28,6 +28,8 @@ public sealed record CameraSettings
 
     public required double InitialDistanceM { get; init; }
 
+    public required double InitialYawDeg { get; init; }
+
     public required double MinHeightAboveGroundM { get; init; }
 
     public required double ViewDistanceM { get; init; }
@@ -41,6 +43,19 @@ public sealed record CameraSettings
     public required double MinFlightDurationS { get; init; }
 
     public required double MaxFlightDurationS { get; init; }
+
+    /// <summary>The travel from which a flight lasts the longest.</summary>
+    public required double FlightRefDistanceM { get; init; }
+
+    public required double OrbitSensitivityDegPerPx { get; init; }
+
+    /// <summary>Below this angle with the ground a point under the cursor does not count (rule 10).</summary>
+    public required double MinGrazingAngleDeg { get; init; }
+
+    /// <summary>Whether a new player starts with the screen edges moving the camera.</summary>
+    public required bool EdgeScroll { get; init; }
+
+    public required double EdgeMarginPx { get; init; }
 
     /// <summary>How long the camera takes to come back once a limit stops acting.</summary>
     public required double SmoothingSeconds { get; init; }

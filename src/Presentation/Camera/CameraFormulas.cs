@@ -36,6 +36,15 @@ public static class CameraFormulas
         return settings.MinPitchDeg + ((settings.FarMinPitchDeg - settings.MinPitchDeg) * Math.Clamp(reach, 0, 1));
     }
 
+    /// <summary>F6: a flight lasts longer the farther it goes, up to a reference travel.</summary>
+    public static double FlightDurationS(CameraSettings settings, double travelM)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        var reach = Math.Min(1, travelM / settings.FlightRefDistanceM);
+        return settings.MinFlightDurationS + ((settings.MaxFlightDurationS - settings.MinFlightDurationS) * reach);
+    }
+
     public static double Radians(double degrees) => degrees * Math.PI / 180;
 
     private static double Degrees(double radians) => radians * 180 / Math.PI;

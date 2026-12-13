@@ -32,6 +32,12 @@ internal static class CameraFixtures
         MinFlightDurationS = 0.3,
         MaxFlightDurationS = 1.0,
         SmoothingSeconds = 0.3,
+        InitialYawDeg = 0,
+        FlightRefDistanceM = 2000,
+        OrbitSensitivityDegPerPx = 0.25,
+        MinGrazingAngleDeg = 2,
+        EdgeScroll = false,
+        EdgeMarginPx = 8,
     };
 
     private const int ChunkSide = 16;

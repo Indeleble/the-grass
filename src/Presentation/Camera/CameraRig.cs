@@ -2,7 +2,7 @@ using System;
 
 namespace TheGrass.Presentation.Camera;
 
-/// <summary>Moves the camera with the keyboard and the zoom steps, in real time (rules 2 to 5 and 9).</summary>
+/// <summary>Moves the camera with the keyboard, the zoom steps and by itself, in real time (rules 2 to 7 and 9).</summary>
 public sealed class CameraRig
 {
     private const double ZenithDeg = 90;
@@ -13,6 +13,8 @@ public sealed class CameraRig
     private CameraState _desired;
     private double _viewAspect;
     private bool _minimised;
+    private CameraFlight? _flight;
+    private NorthTurn? _northTurn;
 
     public CameraRig(CameraSettings settings, CameraConstraints limits, double viewAspect, CameraState initial)
     {
@@ -22,8 +24,17 @@ public sealed class CameraRig
         _settings = settings;
         _limits = limits;
         ViewAspect = viewAspect;
-        _desired = initial;
+        _desired = WithinRanges(initial);
         Constrain(TimeSpan.Zero);
+    }
+
+    /// <summary>The camera of a new game: over the start point, with the initial values (rule 6).</summary>
+    public static CameraState NewGame(CameraSettings settings, double startX, double startZ)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        return new CameraState(
+            startX, startZ, settings.InitialDistanceM, settings.InitialYawDeg, settings.InitialPitchDeg);
     }
 
     /// <summary>
@@ -59,6 +70,67 @@ public sealed class CameraRig
     /// <summary>The view is higher than asked because of the ground or the water.</summary>
     public bool LimitedByGround => _limits.PitchDeg > _desired.PitchDeg;
 
+    /// <summary>The camera is flying to a point; the turn to north is not a flight.</summary>
+    public bool Flying => _flight is not null;
+
+    /// <summary>
+    /// Takes the view to a point of the map (rule 7), from where the camera is. With reduced motion it is there at once.
+    /// </summary>
+    public void FlyTo(double x, double z, bool reduceMotion)
+    {
+        var (toX, toZ) = (Math.Clamp(x, 0, _limits.MapSizeM), Math.Clamp(z, 0, _limits.MapSizeM));
+        if (reduceMotion)
+        {
+            _flight = null;
+            _desired = _desired with { PivotX = toX, PivotZ = toZ };
+            _limits.Jump();
+            Constrain(TimeSpan.Zero);
+            return;
+        }
+
+        _flight = new CameraFlight(_settings, _desired, toX, toZ);
+    }
+
+    /// <summary>The player takes the camera: it stays where it is.</summary>
+    public void StopFlight()
+    {
+        _flight = null;
+        _northTurn = null;
+    }
+
+    public void TurnNorth() => _northTurn = new NorthTurn(_settings, _desired.YawDeg);
+
+    /// <summary>See <see cref="CameraConstraints.HoldPivotHeight"/>.</summary>
+    internal bool HoldPivotHeight
+    {
+        set => _limits.HoldPivotHeight = value;
+    }
+
+    /// <summary>A drag of the ground: only the pivot changes.</summary>
+    internal void MovePivot(double x, double z)
+    {
+        _desired = _desired with
+        {
+            PivotX = Math.Clamp(x, 0, _limits.MapSizeM),
+            PivotZ = Math.Clamp(z, 0, _limits.MapSizeM),
+        };
+        Constrain(TimeSpan.Zero);
+    }
+
+    /// <summary>The camera a gesture asks for, clipped to its ranges.</summary>
+    internal void MoveTo(CameraState desired)
+    {
+        _desired = WithinRanges(desired);
+        Constrain(TimeSpan.Zero);
+    }
+
+    /// <summary>A camera built over a new point of the ground: the pivot is on it at once.</summary>
+    internal void Reframe(CameraState desired)
+    {
+        _limits.SnapPivot();
+        MoveTo(desired);
+    }
+
     public void Update(CameraMoves moves, double zoomSteps, TimeSpan elapsed)
     {
         if (_minimised)
@@ -67,6 +139,12 @@ public sealed class CameraRig
         }
 
         var seconds = elapsed.TotalSeconds;
+        if (moves != CameraMoves.None || zoomSteps != 0)
+        {
+            StopFlight();
+        }
+
+        AdvanceByItself(seconds);
         Zoom(zoomSteps);
         Tilt(moves, seconds);
 
@@ -77,6 +155,29 @@ public sealed class CameraRig
         _desired = _desired with { YawDeg = Wrap(_desired.YawDeg + turnDeg) };
         Constrain(elapsed);
     }
+
+    private void AdvanceByItself(double seconds)
+    {
+        if (_flight is not null)
+        {
+            _desired = _flight.Advance(_desired, seconds);
+            _flight = _flight.Done ? null : _flight;
+        }
+
+        if (_northTurn is not null)
+        {
+            _desired = _northTurn.Advance(_desired, seconds);
+            _northTurn = _northTurn.Done ? null : _northTurn;
+        }
+    }
+
+    // A saved camera may be out of range: it is clipped, and the limits are worked out afterwards (rule 6).
+    private CameraState WithinRanges(CameraState state) => new(
+        Math.Clamp(state.PivotX, 0, _limits.MapSizeM),
+        Math.Clamp(state.PivotZ, 0, _limits.MapSizeM),
+        Math.Clamp(state.DistanceM, _settings.MinDistanceM, MaxDistanceM()),
+        Wrap(state.YawDeg),
+        Math.Clamp(state.PitchDeg, _settings.MinPitchDeg, ZenithDeg));
 
     // The controls change the desired values first; the effective ones come from them (rule 5).
     private void Constrain(TimeSpan elapsed) =>
@@ -130,7 +231,7 @@ public sealed class CameraRig
         };
     }
 
-    private double MaxDistanceM() => CameraFormulas.MaxDistanceM(
+    internal double MaxDistanceM() => CameraFormulas.MaxDistanceM(
         _limits.MapSizeM,
         _settings.FullViewMargin,
         CameraFormulas.MinFieldOfViewDeg(_settings.FieldOfViewDeg, ViewAspect),

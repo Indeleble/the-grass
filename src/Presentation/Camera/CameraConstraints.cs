@@ -44,6 +44,26 @@ public sealed class CameraConstraints
 
     public double PivotHeightM { get; private set; }
 
+    /// <summary>Forgets the movements in course: the next resolution is where it has to be, without gliding.</summary>
+    public void Jump()
+    {
+        (_pivot, _pitch) = (default, default);
+        _pivotLevelM = double.NaN;
+    }
+
+    /// <summary>
+    /// While the ground is held under the cursor the pivot keeps its height, or the grabbed point would slide away; it
+    /// goes back to the ground smoothly afterwards.
+    /// </summary>
+    public bool HoldPivotHeight { get; set; }
+
+    /// <summary>The next resolution puts the pivot on its ground at once: the view was built over that point.</summary>
+    public void SnapPivot()
+    {
+        _pivot = default;
+        _pivotLevelM = double.NaN;
+    }
+
     /// <param name="wanted">The desired camera, with the distance already within its limits.</param>
     /// <param name="elapsed">The real time since the last resolution.</param>
     public void Resolve(CameraState wanted, TimeSpan elapsed)
@@ -70,13 +90,15 @@ public sealed class CameraConstraints
         {
             PivotHeightM = level;
         }
-        else if (level != _pivotLevelM)
+        else if (HoldPivotHeight || level != _pivotLevelM)
         {
             _pivot.Restart(PivotHeightM);
         }
 
         _pivotLevelM = level;
-        var followed = _pivot.Towards(level, seconds, _settings.SmoothingSeconds, onlyFromAbove: false);
+        var followed = HoldPivotHeight
+            ? PivotHeightM
+            : _pivot.Towards(level, seconds, _settings.SmoothingSeconds, onlyFromAbove: false);
         PivotHeightM = Math.Max(followed, level - (wanted.DistanceM - _settings.MinHeightAboveGroundM));
     }
 
