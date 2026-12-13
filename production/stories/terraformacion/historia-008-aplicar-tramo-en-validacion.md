@@ -1,7 +1,7 @@
 # Historia 008: Aplicar tramos al terreno (modo de validación)
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -62,7 +62,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit con rejilla y comandos reales, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ApplySegmentTests|FullyQualifiedName~CommandRulesTests"`, con solo las firmas. Fallan los tests de `ApplySegmentTests` salvo el de registro (la declaración es firma):
+```
+Validation_AConfirmedOrder_... [FAIL] System.NotImplementedException (ValidationModeExecutor.Run)
+Apply_ASegmentAlreadyFinished_IsRejected [FAIL] System.NotImplementedException (ApplySegmentHandler.Validate)
+Codec_WritesAndReadsBackTheCommand [FAIL] System.NotImplementedException : silt,gravel
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

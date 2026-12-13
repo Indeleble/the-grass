@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
@@ -22,7 +23,9 @@ public readonly record struct SegmentId(long Value) : IEntityId<SegmentId>
 
 /// <summary>What a new segment is made of.</summary>
 /// <param name="Work">The work of the segment (terraforming, F3).</param>
-public readonly record struct SegmentDefinition(SegmentTask Task, Duration Work);
+/// <param name="Cells">The cells it changes, with the level each one ends at.</param>
+public readonly record struct SegmentDefinition(
+    SegmentTask Task, Duration Work, ImmutableArray<TargetCell> Cells = default);
 
 public readonly record struct Segment(
     SegmentId Id, WorkOrderId Order, SegmentTask Task, bool IsClosing, SegmentState State, Duration Work);
@@ -59,6 +62,9 @@ public sealed class Segments
             : default;
         return found;
     }
+
+    /// <summary>The cells a segment changes; empty if it does not exist.</summary>
+    public ReadOnlySpan<TargetCell> CellsOf(SegmentId id) => throw new NotImplementedException($"{id}");
 
     internal SegmentId Add(WorkOrderId order, SegmentDefinition definition, bool isClosing)
     {
