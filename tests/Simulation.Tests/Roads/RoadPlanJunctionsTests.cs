@@ -165,10 +165,11 @@ public sealed class RoadPlanJunctionsTests
         Assert.Equal(forwards[0].Stops[1], backwards[0].Stops[1]);
     }
 
-    // Debt of 004: sections of the same plan that touch without a common node overlap (roads rules 1 and 5).
+    // Debt of 004: sections of the same plan that touch without a common node overlap (roads rules 1 and 5),
+    // with the boundary of CA-05c: surfaces that just touch overlap.
     [Theory]
-    [InlineData(2_000, PlanPartClass.NotBuildable)]
-    [InlineData(3_000, PlanPartClass.Buildable)]
+    [InlineData(3_000, PlanPartClass.NotBuildable)]
+    [InlineData(3_001, PlanPartClass.Buildable)]
     public void TwoSectionsOfThePlan_ThatTouchWithoutACommonNode_Overlap(int apartMm, PlanPartClass expected)
     {
         var plan = Plan(
