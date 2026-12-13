@@ -87,6 +87,16 @@ public class StockpileSurplusTests
         Assert.Empty(game.Stockpiles.Ids);
     }
 
+    [Fact]
+    public void Cut_WithEveryCellAlreadyAtItsTarget_LeavesNothing()
+    {
+        var game = new Game();
+
+        game.Cut(0, Cell(20, 20));
+
+        Assert.Empty(game.Stockpiles.Ids);
+    }
+
     // CA-29a
     [Fact]
     public void Automatic_IsAtTheNearestCellFreeOfOrdersBuildingsRoadsAndWater()
