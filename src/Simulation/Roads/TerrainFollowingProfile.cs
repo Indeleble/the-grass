@@ -47,6 +47,34 @@ internal sealed class GroundSurface(ITerrainReader terrain)
         return (long)Exact.Rounded(sum * FinePerTenthMm, (Int128)CellMm * CellMm);
     }
 
+    /// <summary>
+    /// Where the ground can be farthest from a plane over a polygon: its vertices and the cell centres inside it.
+    /// </summary>
+    public static List<Mm2> Extremes(ReadOnlySpan<Mm2> vertices, ReadOnlySpan<int> contour)
+    {
+        var points = new List<Mm2>(contour.Length);
+        var (min, max) = (new Mm2(int.MaxValue, int.MaxValue), new Mm2(int.MinValue, int.MinValue));
+        foreach (var i in contour)
+        {
+            points.Add(vertices[i]);
+            min = new(Math.Min(min.X, vertices[i].X), Math.Min(min.Z, vertices[i].Z));
+            max = new(Math.Max(max.X, vertices[i].X), Math.Max(max.Z, vertices[i].Z));
+        }
+
+        for (var z = CentreFrom(min.Z); z <= max.Z; z += CellMm)
+        {
+            for (var x = CentreFrom(min.X); x <= max.X; x += CellMm)
+            {
+                if (JunctionOverlap.Contains(vertices, contour, new(x, z)))
+                {
+                    points.Add(new(x, z));
+                }
+            }
+        }
+
+        return points;
+    }
+
     /// <summary>The height and the slope at a node, measured over one cell around it.</summary>
     public TerrainAtNode AtNode(Mm2 node)
     {
@@ -59,6 +87,9 @@ internal sealed class GroundSurface(ITerrainReader terrain)
             Exact.ToGrid(Exact.Rounded(east, FinePerPpmOverACell)),
             Exact.ToGrid(Exact.Rounded(south, FinePerPpmOverACell)));
     }
+
+    // The first cell centre not before a position.
+    private static int CentreFrom(int position) => ((position + (CellMm / 2) - 1) / CellMm * CellMm) + (CellMm / 2);
 
     private static (int Low, int High, int Part) Between(int position, int cells)
     {
@@ -321,25 +352,12 @@ internal sealed class RoadPlanElevation(
             .Of(pieces, site, new(rules.Elevation.JunctionRampMm, maxRisePpm), new LevelBranches())
             .Platform;
         var allowed = GroundSurface.FineOfMm(rules.Elevation.MaxTerrainAdjustmentMm);
-        foreach (var piece in pieces.Pieces)
-        {
-            if (piece.Kind != JunctionPieceKind.Platform)
-            {
-                continue;
-            }
 
-            foreach (var i in piece.Contour)
-            {
-                var vertex = pieces.Vertices[i];
-                var height = (long)platform.HeightAt(vertex) * GroundSurface.FinePerTenthMm;
-                if (Math.Abs(height - ground.FineAt(vertex)) > allowed)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return pieces.Pieces.ToArray()
+            .Where(piece => piece.Kind == JunctionPieceKind.Platform)
+            .SelectMany(piece => GroundSurface.Extremes(pieces.Vertices, piece.Contour))
+            .Any(point => Math.Abs(((long)platform.HeightAt(point) * GroundSurface.FinePerTenthMm) - ground.FineAt(point))
+                > allowed);
     }
 
     /// <summary>The height a stop imposes, if it does: a node of the network or a junction on a road.</summary>
