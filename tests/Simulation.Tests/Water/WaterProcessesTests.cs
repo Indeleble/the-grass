@@ -234,15 +234,14 @@ public sealed class WaterProcessesTests
     [Fact]
     public void StatesOfTheDay_AreEvaluatedRStepsLater_WithThePhotoOfItsLastStep()
     {
-        using var world = DayWorld();
         var centre = new CellIndex(At(4, 4));
-        world.OnCommands = step =>
+        using var world = DayWorld(then: (world, step) =>
         {
             if (step == ClosingStep + 1)
             {
                 ChangeInterior(world, -0.2);
             }
-        };
+        });
 
         world.Run(ClosingStep + Delay - 1);
         Assert.Equal(CellWaterState.Dry, world.Water.CellStates.At(centre));
@@ -261,18 +260,18 @@ public sealed class WaterProcessesTests
     [Fact]
     public void PhotoOfTheDayNotPublished_FailsTheDeferredStep()
     {
-        using var world = DayWorld();
-        world.OnCommands = step =>
+        using var world = DayWorld(then: (world, step) =>
         {
             if (step == ClosingStep - 1)
             {
                 world.Water.Publication.RequestSheet();
             }
-        };
+        });
 
         world.Run(ClosingStep + Delay - 1);
 
-        Assert.Throws<InvalidOperationException>(() => world.Run(1));
+        var error = Assert.Throws<InvalidOperationException>(() => world.Run(1));
+        Assert.Contains($"photo of step {ClosingStep}", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -386,8 +385,11 @@ public sealed class WaterProcessesTests
 
     internal static int At(int x, int z) => (z * Side) + x;
 
-    /// <summary>A world whose day 1 closes at <see cref="ClosingStep"/>, with 0.2 m on every inner cell from step 1.</summary>
-    internal static TestWorld DayWorld(double moisturePct = 0)
+    /// <summary>
+    /// A world whose day 1 closes at <see cref="ClosingStep"/>, with 0.2 m on every inner cell from step 1 and then
+    /// the commands of the test.
+    /// </summary>
+    internal static TestWorld DayWorld(double moisturePct = 0, Action<TestWorld, long>? then = null)
     {
         var world = new TestWorld(startSecondOfDay: SecondsPerDay - (ClosingStep * StepSeconds), moisturePct: moisturePct);
         world.OnCommands = step =>
@@ -396,6 +398,8 @@ public sealed class WaterProcessesTests
             {
                 ChangeInterior(world, 0.2);
             }
+
+            then?.Invoke(world, step);
         };
 
         return world;
