@@ -1,13 +1,13 @@
 # Historia 007: Alzado «rasante fija» y ajustes de altura
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/caminos-007-rasante-fija
+> **Rama**: sesion/r114-caminos
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
@@ -25,10 +25,10 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] CA-14 y CA-15: rampa uniforme, también en curva (4 m en 50 m = 4,57°).
-- [ ] CA-16 y CA-17: ajuste al límite (7,03 m con 8°); manda min(tipo, jugador).
-- [ ] CA-03, CA-04 y CA-16b: la altura de una unión manda y, si excede, no es construible.
-- [ ] El plano muestra la altura original y la ajustada.
+- [x] CA-14 y CA-15: rampa uniforme, también en curva (4 m en 50 m = 4,57°).
+- [x] CA-16 y CA-17: ajuste al límite (7,03 m con 8°); manda min(tipo, jugador).
+- [x] CA-03, CA-04 y CA-16b: la altura de una unión manda y, si excede, no es construible.
+- [x] El plano muestra la altura original y la ajustada.
 
 ## Notas de implementación
 - Los muros automáticos (CA-49b) necesitan terraformación: quedan fuera y se anotan.
@@ -36,18 +36,36 @@
 ## Fuera de alcance
 - Cortes, rellenos y taludes (terraformación).
 
+## Comprobado contra main (2026-12-13, 708d7144)
+- Dependencias hechas: caminos 004 y 006. Los nodos sobre un tramo que sigue el terreno toman `RoadPlanElevation.HeightOf` (pendiente de la 006).
+- `RoadPlanSection` gana `ProfileMode` y `SlopeLimitPpm` (el límite del jugador, también para «seguir el terreno», regla 3).
+- CA-14, segunda parte (un encargo de terraformación por tramo): es de obras, fuera de esta historia.
+
 ## Archivos
+6 sin tests (el máximo):
 - src/Simulation/Roads/FixedGradeProfile.cs
 - src/Simulation/Roads/RoadPlanEvaluator.cs
-- tests/Simulation.Tests/Roads/FixedGradeProfileTests.cs
+- src/Simulation/Roads/TerrainFollowingProfile.cs
+- src/Simulation/Roads/RoadPlan.cs
+- src/Simulation/Roads/RoadPlanReasons.cs
+- src/Simulation/Roads/RoadPlanJunctions.cs
+- tests: Roads/FixedGradeProfileTests.cs, Roads/RoadTestWorld.cs, Roads/TerrainFollowingProfileTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-13): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Roads"` → 20 fallan (los de `FixedGradeProfileTests`: `NotImplementedException`, motivo `adjusted_height` ausente o alzado tratado como «seguir el terreno»), 154 pasan.
+**Verde final** (2026-12-13): `dotnet test TheGrass.sln --filter "Category!=Slow"` → 1259 + 7258 en verde; build sin avisos y `dotnet format --verify-no-changes` limpio. No hay pruebas lentas en `Roads`. Sin soak (orden de la sesión).
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS (hecha por la misma sesión)
+1. Identificador nuevo `adjusted_height` (original y ajustada, en 0,1 mm) — Consecuencia: falta en el glosario — Propuesta: lo añade la principal.
+2. [PREGUNTA: aplicada la recomendada] La plataforma de una unión solo se limita por `max_terrain_adjustment_m` si la alcanza algún camino que sigue el terreno — Consecuencia: entre rasantes fijas la diferencia queda para los cortes y rellenos.
+3. [PREGUNTA: aplicada la recomendada] Un nodo compartido por dos tramos del plano toma la altura del primero dibujado; una altura escrita gana al terreno aunque sea de un tramo posterior.
+4. El constructor de `PlanNodeHeights` tiene 5 parámetros — justificado: son las entradas puras de un cálculo interno.
+5. Los muros automáticos (CA-49b) siguen fuera: necesitan terraformación.
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-004-evaluador-nodos-cruces-y-solapes.md; historia-006-alzado-seguir-el-terreno.md

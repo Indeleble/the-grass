@@ -10,8 +10,8 @@ namespace TheGrass.Simulation.Roads;
 internal readonly record struct PlanEdge(int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm);
 
 /// <summary>What the platforms of the junctions of a plan are checked with.</summary>
-/// <param name="TypeIdBySection">The road type of each plan section.</param>
-internal sealed record PlatformCheck(RoadPlanElevation Elevation, IReadOnlyList<int> TypeIdBySection);
+/// <param name="Sections">The sections of the plan.</param>
+internal sealed record PlatformCheck(RoadPlanElevation Elevation, IReadOnlyList<RoadPlanSection> Sections);
 
 /// <summary>
 /// The junctions a plan makes or changes and the limits they break (roads rule 1; ADR-0016 D4): its nodes, the
@@ -155,8 +155,16 @@ internal sealed class RoadPlanJunctions
         var site = node.Kind == RoadStopKind.ExistingNode
             ? node with { Position = PositionOf(node), HeightTenthMm = _roads.Node(new(node.EntityId)).HeightTenthMm }
             : planStops.Where(stop => Normal(stop) == node).OrderBy(stop => stop.HeightTenthMm is null).First();
-        var maxRise = _edges.Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To))
-            .Min(edge => _rules.Elevation.MaxRisePpmByType[TypeOf(edge, platforms)]);
+        var reaching = _edges.Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To)).ToList();
+
+        // [PREGUNTA: aplicada la recomendada] Only a road that follows the terrain binds its platform to the
+        // adjustment of rule 3: among fixed grades the earthworks cut and fill it.
+        if (reaching.All(edge => ProfileOf(edge, platforms) == RoadProfileMode.FixedGrade))
+        {
+            return;
+        }
+
+        var maxRise = reaching.Min(edge => _rules.Elevation.MaxRisePpmByType[TypeOf(edge, platforms)]);
         if (platforms.Elevation.IsPlatformApart(junction, site, maxRise))
         {
             AddReason(sections, ClassedReason.NotBuildable(RoadPlanReasons.TerrainAdjustment, 0, 0));
@@ -164,8 +172,12 @@ internal sealed class RoadPlanJunctions
     }
 
     private int TypeOf(Edge edge, PlatformCheck platforms) => edge.Section >= 0
-        ? platforms.TypeIdBySection[edge.Section]
+        ? platforms.Sections[edge.Section].TypeId
         : _roads.Section(new(edge.ExistingId)).TypeId;
+
+    private RoadProfileMode ProfileOf(Edge edge, PlatformCheck platforms) => edge.Section >= 0
+        ? platforms.Sections[edge.Section].ProfileMode
+        : _roads.Section(new(edge.ExistingId)).ProfileMode;
 
     private JunctionBranch[] BranchesAt(RoadStop node)
     {
