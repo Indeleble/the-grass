@@ -1,7 +1,7 @@
 # Historia 012-1: El muro entra en el encargo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,8 +25,8 @@
 - Límite: `max_wall_height_m`.
 
 ## Criterios de aceptación
-- [ ] CA-28: el muro va antes que los tramos que tocan su línea.
-- [ ] CA-72: un muro cuya altura pasa de 1 m a 2 m a lo largo de 10 celdas tiene, por segmento de una celda, su cota de base y de coronación, y su huella son esas celdas.
+- [x] CA-28: el muro va antes que los tramos que tocan su línea. (`WallTests.Confirm_AWallWithCutsAndFills_ServesTheWallFirst`)
+- [ ] CA-72: un muro cuya altura pasa de 1 m a 2 m a lo largo de 10 celdas tiene, por segmento de una celda, su cota de base y de coronación, y su huella son esas celdas. (`WallTests.Confirm_AWallOfVaryingHeight_HasBaseAndCrownPerCell`, `Confirm_AWall_TakesUpTheCellsOfItsLineOnly`, `Confirm_AFillBesideTheWall_IsBuildableIfItSharesNoCell`; la parte de CA-72 sobre quitar el apoyo es de la 012-2)
 
 ## Notas de implementación
 - Parte 1 de 3 de la antigua 012 (D61, 2026-12-13).
@@ -62,7 +62,16 @@ N/A — implementar contra los criterios de aceptación.
 - `Confirm_AWallWithCutsAndFills_ServesTheWallFirst`, `Codec_WritesAndReadsBackTheWalls`: `Assert.Equal() Failure: Collections differ`.
 - `CheckShape_AMalformedWall_IsRejected`: `Assert.Null() Failure`.
 - `ConfirmWorkOrderTests.Register_DeclaresTerraformingConfirm`: versión 1 en lugar de 2.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build` sin avisos; `dotnet format --verify-no-changes` limpio; `dotnet test TheGrass.sln --filter "Category!=Slow"`: 7293 + 1303 pasan, 0 fallan; `World.Terraforming` y `Architecture` completas (con las lentas): 781 pasan. Sin soak (indicado por la sesión principal). Commits: test `53820224`, feat `6de529f0`.
+
+## Decisiones propias
+- El comando lleva una lista de muros (`WallLine`: celdas, `HighSide` y `Material`). El lado alto es una de las 8 direcciones, la misma para toda la línea; el material es la posición en `WallMaterials`, no el ID de texto (un comando no admite cadenas).
+- La base es el nivel que el encargo deja en la celda del muro; la altura sale del nivel de la celda vecina del lado alto. No se miran los taludes (son de la 012-2).
+- La cara de cada celda mide 2 m, o 2,828 m si el lado alto es diagonal. En un trazo oblicuo en escalera con lado alto recto es una aproximación.
+- Un encargo puede llevar solo muros. Una celda no puede estar en dos muros del mismo comando.
+- Los tramos de muro se numeran antes que todos los cortes y rellenos del encargo, toquen o no la línea.
+- Un muro sin ningún desnivel no crea entidad; sus celdas siguen en la huella del encargo.
+- Motivo de rechazo nuevo `UnknownWallMaterial` (7); un muro que se sale del mapa da `NotOnMap`.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-011b-tierra-comprometida.md y production/stories/rejilla-del-terreno/historia-007-cota-efectiva.md
@@ -73,3 +82,8 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/World/Terraforming/` (6) y `WallTests.cs`
+1. La longitud de cara sale solo del lado alto, no del trazo — Consecuencia: en muros oblicuos con lado alto recto, el trabajo (y en la 012-3 el material) no coincide con la línea dibujada — Propuesta: deuda (disparador: historia 012-3).
+2. La comprobación de pendiente y los taludes no conocen los muros: un escalón vertical entre dos celdas del área con muro se rechaza por `SlopeTooSteep`, y un corte junto a un muro sigue calculando talud detrás — Consecuencia: el jugador no puede encargar aún esos muros — Propuesta: deuda (disparador: historia 012-2).
