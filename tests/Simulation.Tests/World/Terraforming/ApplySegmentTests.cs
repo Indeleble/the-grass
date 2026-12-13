@@ -77,18 +77,22 @@ public class ApplySegmentTests
         Assert.Equal(initial, game.Hash());
     }
 
-    // CA-08a
+    // CA-08a: at exactly the depth of the top layer it is used up and nothing of the gravel has been taken.
     [Theory]
-    [InlineData(10_000, Silt)]
-    [InlineData(10_100, Gravel)]
-    public void Cut_OfSiltOverGravel_ShowsGravelOnlyBelowTheTopLayer(int depth, byte expected)
+    [InlineData(10_000, 0)]
+    [InlineData(10_100, 100)]
+    public void Cut_OfSiltOverGravel_TakesGravelOnlyBelowTheTopLayer(int depth, int gravelTaken)
     {
         var game = new Game();
         var cell = Cell(20, 20);
+        var gravelTop = game.Terrain.Column(cell).BottomTop.Units;
 
         game.Dig(cell, depth);
 
-        Assert.Equal(expected, TopSubstrate(game.Terrain.Column(cell)));
+        var column = game.Terrain.Column(cell);
+        Assert.Equal(0, column.TopLayerThickness);
+        Assert.Equal(Gravel, column.BottomSubstrate);
+        Assert.Equal(gravelTop - gravelTaken, column.BottomTop.Units);
     }
 
     // CA-08b
@@ -197,12 +201,12 @@ public class ApplySegmentTests
     public void Validation_AppliesThePendingSegmentsByOrderAndSegment()
     {
         var game = new Game();
-        game.Confirm(Level([Cell(40, 40)], Ground + Metre));
-        game.Confirm(Level([Cell(10, 20)], Ground + Metre));
+        game.Order(Cell(40, 40), Cell(2, 2));
+        game.Order(Cell(10, 20));
 
         game.Run(2);
 
-        Assert.Equal([Cell(40, 40), Cell(10, 20)], game.Edited);
+        Assert.Equal([Cell(40, 40), Cell(2, 2), Cell(10, 20)], game.Edited);
     }
 
     // CA-89
@@ -344,11 +348,6 @@ public class ApplySegmentTests
     private static ImmutableArray<TargetCell> Level(CellIndex[] cells, int units) =>
         [.. cells.Select(cell => new TargetCell(cell, new Elevation(units)))];
 
-    private static byte TopSubstrate(StrataColumnView column) =>
-        column.FillCount > 0 ? column.FillFromTop(0).Substrate
-        : column.TopLayerThickness > 0 ? column.TopLayerSubstrate
-        : column.BottomSubstrate;
-
     private static (byte Substrate, int Thickness, bool HasSoil) Stratum(StrataColumnView column, int depth)
     {
         var fill = column.FillFromTop(depth);
@@ -410,6 +409,13 @@ public class ApplySegmentTests
             Assert.True(outcome.Applied);
             return new WorkOrderId(outcome.ResultValue);
         }
+
+        // An order with one cut of one cell per cell given, without batters.
+        public void Order(params CellIndex[] cells) => Orders.Create(
+        [
+            .. cells.Select(cell => new SegmentDefinition(
+                SegmentTask.Cut, new Duration(1), Level([cell], Ground - Metre))),
+        ]);
 
         public void Run(int steps)
         {
