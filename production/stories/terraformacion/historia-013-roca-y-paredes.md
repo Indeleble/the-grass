@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/terraformacion/historia-010b-acopios.md y production/stories/terraformacion/historia-013a-datos-de-generacion-a-la-vista.md (con ella, `generacion-del-mapa/historia-013` y `020`, implementadas). No depende de `generacion-del-mapa/historia-022` (bloqueada, y no es la que da los datos).
+- Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/terraformacion/historia-010b-2-sobrante-y-acopio-automatico.md y production/stories/terraformacion/historia-013a-datos-de-generacion-a-la-vista.md (con ella, `generacion-del-mapa/historia-013` y `020`, implementadas). No depende de `generacion-del-mapa/historia-022` (bloqueada, y no es la que da los datos).
 - Desbloquea: historia 016 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

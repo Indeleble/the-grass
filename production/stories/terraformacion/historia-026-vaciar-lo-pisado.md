@@ -31,7 +31,7 @@
 - [ ] CA-94i y CA-94j: lo mismo con un almacenamiento pisado: vaciado al otro almacenamiento con hueco, con sus reservas; con agua, espera.
 
 ## Notas de implementación
-- El almacenamiento llega por un puerto con un doble (su épica no existe todavía). El agua, por la interfaz de la 010.
+- El almacenamiento llega por un puerto con un doble (su épica no existe todavía). El agua, por la interfaz de la 010b-1.
 - CA-92 de caminos (un camino que pisa un almacenamiento) usa el mismo vaciado; lo encarga caminos por el puerto de la 014a.
 
 ## Fuera de alcance
@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-010b-acopios.md y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md
+- Depende de: production/stories/terraformacion/historia-010b-2-sobrante-y-acopio-automatico.md y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md
 - Desbloquea: historia 016 de esta épica (CA-94h)
 
 ## Definición de hecho (copiada de CLAUDE.md)
