@@ -11,6 +11,8 @@ public sealed class CameraRig
     private readonly CameraSettings _settings;
     private readonly double _mapSizeM;
     private CameraState _desired;
+    private double _viewAspect;
+    private bool _minimised;
 
     public CameraRig(CameraSettings settings, double mapSizeM, double viewAspect, CameraState initial)
     {
@@ -22,8 +24,22 @@ public sealed class CameraRig
         _desired = initial;
     }
 
-    /// <summary>Width over height of the world view.</summary>
-    public double ViewAspect { get; set; }
+    /// <summary>
+    /// Width over height of the world view. A minimised window has none (zero height): the camera freezes on the
+    /// last one until it comes back.
+    /// </summary>
+    public double ViewAspect
+    {
+        get => _viewAspect;
+        set
+        {
+            _minimised = !(double.IsFinite(value) && value > 0);
+            if (!_minimised)
+            {
+                _viewAspect = value;
+            }
+        }
+    }
 
     /// <summary>What the player last asked for.</summary>
     public CameraState Desired => _desired;
@@ -33,6 +49,11 @@ public sealed class CameraRig
 
     public void Update(CameraMoves moves, double zoomSteps, TimeSpan elapsed)
     {
+        if (_minimised)
+        {
+            return;
+        }
+
         var seconds = elapsed.TotalSeconds;
         Zoom(zoomSteps);
         Tilt(moves, seconds);
