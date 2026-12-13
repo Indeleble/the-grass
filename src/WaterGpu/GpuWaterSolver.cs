@@ -91,6 +91,7 @@ public sealed class GpuWaterSolver : IWaterSolver
             throw new NotSupportedException("The GPU only takes the rain of the one climate region of the valley.");
         }
 
+        ThrowIfBeyondTheMap(input);
         _sources.Apply(input);
     }
 
@@ -138,6 +139,16 @@ public sealed class GpuWaterSolver : IWaterSolver
         ?? throw new NotSupportedException(
             "The water needs a GPU with compute shaders (Vulkan or Direct3D 12): this renderer has no rendering "
             + "device. Start the game with the Forward+ or Mobile renderer on a GPU that supports them.");
+
+    // The sources check the cells they write; the edits and the outlets, which the GPU uses only from hydrology
+    // 029b, are checked here, so that the GPU rejects every input the twin rejects.
+    private void ThrowIfBeyondTheMap(WaterStepInput input)
+    {
+        foreach (var cell in input.ElevationEdits.Select(edit => edit.Cell).Concat(input.Outlets))
+        {
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, _shape.CellCount, nameof(input));
+        }
+    }
 
     private static int BedUnits(Elevation bed)
     {
