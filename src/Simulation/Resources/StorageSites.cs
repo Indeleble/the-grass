@@ -22,6 +22,9 @@ public interface IStorageSites : IOwnerWriteAccess
 
     /// <summary>Moves a free amount from a site to another; nothing enters nor leaves the game.</summary>
     void Move(SiteId source, SiteId destination, LotVariant variant, long quantity);
+
+    /// <summary>A lot that enters the game at a storage, and its account.</summary>
+    void Enter(SiteId site, Lot lot);
 }
 
 public sealed class StorageSites(ResourceState state) : IStorageSites
@@ -43,4 +46,6 @@ public sealed class StorageSites(ResourceState state) : IStorageSites
 
         state.Sites.Deposit(destination, lot!);
     }
+
+    public void Enter(SiteId site, Lot lot) => throw new NotImplementedException();
 }

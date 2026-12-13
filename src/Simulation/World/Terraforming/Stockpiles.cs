@@ -28,7 +28,7 @@ public readonly record struct StockpileId(long Value) : IEntityId<StockpileId>
 /// <summary>One stockpile as it is read.</summary>
 /// <param name="Cells">Ascending.</param>
 public readonly record struct Stockpile(
-    StockpileId Id, ImmutableArray<CellIndex> Cells, SiteId Site, bool IsPrepared, bool IsWet);
+    StockpileId Id, ImmutableArray<CellIndex> Cells, SiteId Site, bool IsPrepared, bool IsWet, bool IsAutomatic);
 
 /// <summary>The stockpiles of the colony, as state; what they hold is in resources.</summary>
 public sealed class Stockpiles : IHashableState
@@ -85,7 +85,7 @@ public sealed class Stockpiles : IHashableState
     {
         var found = _table.TryGetRow(id, out var row);
         stockpile = found
-            ? new Stockpile(id, _cells[row], new SiteId(_sites[row]), _prepared[row], _wet[row])
+            ? new Stockpile(id, _cells[row], new SiteId(_sites[row]), _prepared[row], _wet[row], IsAutomatic: false)
             : default;
         return found;
     }

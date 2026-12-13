@@ -374,7 +374,8 @@ public class ApplySegmentTests
             ApplySegment.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([Double, "terraforming"], []));
             _queue.RegisterHandler(new ConfirmWorkOrderHandler(_validation, Orders));
-            _queue.RegisterHandler(new ApplySegmentHandler(Terrain, _editor, Orders));
+            _queue.RegisterHandler(
+                SurplusDoubles.ApplyHandler(Terrain, _editor, Orders, SubstrateIds, Substrates, Side));
             _executor = new ValidationModeExecutor(Orders, _queue.SinkForSystem("terraforming"), Silt, hasSoil: false);
             _executing = new Switch(_executor);
             List<IStepProcess> processes = [_executing, Terrain.ChangeRecorder, new Water(this)];

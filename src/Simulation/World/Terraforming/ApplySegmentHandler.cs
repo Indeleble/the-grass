@@ -1,14 +1,18 @@
 using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>Applies <see cref="ApplySegmentCommand"/>: all the cells of the segment or none.</summary>
-public sealed class ApplySegmentHandler(ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders)
+public sealed class ApplySegmentHandler(
+    ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage)
     : ICommandHandler<ApplySegmentCommand>
 {
+    private (StockpileSurplus, IStorageSites) Stored => (surplus, storage);
+
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
     {
         if (!IsPendingEarthwork(command.Segment, out var segment))
