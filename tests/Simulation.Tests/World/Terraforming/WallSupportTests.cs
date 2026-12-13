@@ -126,7 +126,9 @@ public class WallSupportTests
     [Theory]
     [InlineData(WallX - 1, FirstZ - 1, Ground - Metre, false)]
     [InlineData(WallX + 1, FirstZ + Length, Ground + Metre, false)]
-    [InlineData(WallX - 2, FirstZ + 4, Ground - Metre, true)]
+    // A cut two cells away is buildable while its own bank does not undermine the cell beside the wall.
+    [InlineData(WallX - 2, FirstZ + 4, Ground - (Metre / 4), true)]
+    [InlineData(WallX - 2, FirstZ + 4, Ground - Metre, false)]
     public void Evaluate_ACutAtTheEndOfAWall_CountsTheDiagonalNeighbours(
         int x, int z, int target, bool isBuildable)
     {
