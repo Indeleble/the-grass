@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Tests.Guardado;
@@ -67,6 +68,29 @@ public sealed class WaterSavingTests
         Assert.Equal(saved.Water.Publication.Sheet!.Step, sheet.Step);
         Assert.Equal(saved.Water.Publication.Sheet.Water.ToArray(), sheet.Water.ToArray());
         Assert.Equal(saved.Water.Publication.Summary!.Step, loaded.Water.Publication.Summary?.Step);
+    }
+
+    // Historia 025: the states of the day and the days without visible water.
+    [Fact]
+    public void CellStatesOfTheDay_AreLoaded()
+    {
+        using var uncut = DayWorld();
+        using var saved = DayWorld();
+        const int evaluated = 7;
+        uncut.Run(evaluated);
+        saved.Run(evaluated);
+
+        using var loaded = DayWorld();
+        loaded.Load(SavableStateRoundTrip.Exported(saved.Water.State), saved.CompletedSteps);
+
+        var cells = Enumerable.Range(0, 8 * 8).Select(cell => new CellIndex(cell)).ToArray();
+        Assert.Equal(cells.Select(saved.Water.CellStates.At), cells.Select(loaded.Water.CellStates.At));
+        Assert.Equal(
+            cells.Select(saved.Water.CellStates.DaysWithoutSheetAt), cells.Select(loaded.Water.CellStates.DaysWithoutSheetAt));
+        Assert.Contains(CellWaterState.Wet, cells.Select(loaded.Water.CellStates.At));
+        uncut.Run(1);
+        loaded.Run(1);
+        Assert.Equal(uncut.Hash(), loaded.Hash());
     }
 
     [Fact]

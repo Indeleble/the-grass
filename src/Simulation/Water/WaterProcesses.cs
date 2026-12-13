@@ -172,10 +172,12 @@ public sealed class WaterRequests
 /// </summary>
 public sealed class WaterProcesses
 {
-    public WaterProcesses(WaterSimulation water, WaterInputSources sources)
+    public WaterProcesses(
+        WaterSimulation water, WaterInputSources sources, CellWaterStates cellStates, ICellMoisture moisture)
     {
         ArgumentNullException.ThrowIfNull(water);
         ArgumentNullException.ThrowIfNull(sources);
+        CellStates = cellStates;
 
         var inputs = new InputsProcess(sources, Requests);
         All = Array.AsReadOnly<IStepProcess>(
@@ -186,6 +188,9 @@ public sealed class WaterProcesses
     public WaterRequests Requests { get; } = new();
 
     public WaterPublication Publication { get; } = new();
+
+    /// <summary>The states of the last day evaluated (historia 025).</summary>
+    public CellWaterStates CellStates { get; }
 
     /// <summary>The three processes, for the mounting to register.</summary>
     public IReadOnlyList<IStepProcess> All { get; }
