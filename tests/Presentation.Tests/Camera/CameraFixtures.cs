@@ -34,11 +34,15 @@ internal static class CameraFixtures
         SmoothingSeconds = 0.3,
     };
 
+    private const int ChunkSide = 16;
+    private const int Cells = 2 * ChunkSide;
+
+    public static TerrainHeightLayout Layout(double mapSizeM) =>
+        new(Cells, Cells, ChunkSide, (float)(mapSizeM / Cells));
+
     /// <summary>A square map whose height in metres is given at the centre of each of its 32 × 32 cells.</summary>
     public static TerrainHeightSampler Relief(double mapSizeM, Func<double, double, double> heightM)
     {
-        const int ChunkSide = 16;
-        const int Cells = 2 * ChunkSide;
         var cellSideM = mapSizeM / Cells;
         var layer = new LayerId(1);
         var chunks = new GridShape(Cells, Cells, ChunkSide).ChunkCount;
@@ -59,6 +63,6 @@ internal static class CameraFixtures
         registry.Publish(ViewFakes.ContextOf(1));
         new ViewMirror(replica).Apply(ViewFakes.Take(registry.View));
 
-        return new TerrainHeightSampler(replica, new TerrainHeightLayout(Cells, Cells, ChunkSide, (float)cellSideM));
+        return new TerrainHeightSampler(replica, Layout(mapSizeM));
     }
 }
