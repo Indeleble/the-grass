@@ -65,6 +65,10 @@ public readonly struct TerrainEdit
 
     public static TerrainEdit ChannelRemoval(ReadOnlyMemory<FaceIndex> faces) =>
         new(TerrainEditKind.ChannelRemoval, default, 0, false) { Faces = faces };
+
+    public static TerrainEdit CloseToWalking(ReadOnlyMemory<CellIndex> cells) => throw new NotImplementedException();
+
+    public static TerrainEdit OpenToWalking(ReadOnlyMemory<CellIndex> cells) => throw new NotImplementedException();
 }
 
 /// <summary>Why the terrain refuses an edit.</summary>

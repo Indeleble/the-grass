@@ -1,11 +1,11 @@
 # Historia 010a: Ocupación de celdas por entidad en la rejilla
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/terraformacion-010a-ocupacion-en-la-rejilla
+> **Rama**: sesion/r97-tierra
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -55,6 +55,8 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~OccupancyEditTests"` → `Con error: 8, Superado: 0, Total: 8`.
+`System.NotImplementedException ... at TerrainEdit.CloseToWalking` (los 8 tests: cierre, apertura, fuera del mapa ×2, celda repetida, bit de acequia, marcas y repetición).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
