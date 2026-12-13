@@ -10,14 +10,14 @@ public sealed class ConfirmWorkOrderHandler(WorkOrderValidation validation, Work
 {
     public CommandResult Validate(in ConfirmWorkOrderCommand command, in CommandContext context)
     {
-        var evaluation = validation.Evaluate(command.Area.AsSpan());
+        var evaluation = validation.Evaluate(command.Area.AsSpan(), command.Walls);
         return new CommandResult(evaluation.IsBuildable, evaluation.Reason);
     }
 
     // Evaluated again rather than kept from Validate: nothing changes between the two.
     public long Apply(in ConfirmWorkOrderCommand command, in CommandContext context)
     {
-        var evaluation = validation.Evaluate(command.Area.AsSpan());
-        return orders.Create([.. evaluation.Segments], [.. evaluation.Footprint]).Value;
+        var evaluation = validation.Evaluate(command.Area.AsSpan(), command.Walls);
+        return orders.Create([.. evaluation.Segments], [.. evaluation.Footprint], [.. evaluation.Walls]).Value;
     }
 }

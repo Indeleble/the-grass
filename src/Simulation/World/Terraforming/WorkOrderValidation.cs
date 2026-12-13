@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
@@ -11,10 +12,16 @@ namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>What an order would be if confirmed now.</summary>
 /// <param name="Reason"><see cref="ReasonCode.None"/> if it can be built.</param>
-/// <param name="Footprint">The area and the batters, in ascending order of cell.</param>
-/// <param name="Segments">None if it cannot be built.</param>
+/// <param name="Footprint">The area, the batters and the lines of the walls, in ascending order of cell.
+/// </param>
+/// <param name="Segments">None if it cannot be built. Those of the walls go first, so that they are served
+/// before any that touches them (terraforming, rule 3).</param>
+/// <param name="Walls">None if it cannot be built.</param>
 public sealed record WorkOrderEvaluation(
-    ReasonCode Reason, IReadOnlyList<CellIndex> Footprint, IReadOnlyList<SegmentDefinition> Segments)
+    ReasonCode Reason,
+    IReadOnlyList<CellIndex> Footprint,
+    IReadOnlyList<SegmentDefinition> Segments,
+    IReadOnlyList<PlannedWall> Walls)
 {
     public bool IsBuildable => Reason == ReasonCode.None;
 
@@ -37,21 +44,62 @@ public sealed class WorkOrderValidation(
     // Area of a cell in cm² times the height of a unit of elevation in cm: units of measure, not balance.
     internal const int Cm3PerElevationUnit = CellSideCm * CellSideCm * CmPerMetre / Elevation.UnitsPerMetre;
 
-    public WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area)
+    public WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default)
+    {
+        walls = walls.IsDefault ? [] : walls;
+        var unknown = WhatDoesNotExist(area, walls);
+        if (unknown != ReasonCode.None)
+        {
+            return new WorkOrderEvaluation(unknown, [], [], []);
+        }
+
+        var surface = WithLines(TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area), walls);
+        var reason = WhyNot(surface);
+        if (reason != ReasonCode.None)
+        {
+            return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
+        }
+
+        var planned = WallPlan.Of(terrain, parameters, area, walls);
+
+        return new WorkOrderEvaluation(
+            reason,
+            surface.Footprint.Cells,
+            [.. WallPlan.Segments(parameters, planned), .. SegmentsOf(surface)],
+            planned);
+    }
+
+    private ReasonCode WhatDoesNotExist(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls)
     {
         foreach (var (cell, _) in area)
         {
             if (cell.Value >= terrain.Shape.CellCount)
             {
-                return new WorkOrderEvaluation(WorkOrderRejections.NotOnMap, [], []);
+                return WorkOrderRejections.NotOnMap;
             }
         }
 
-        var surface = TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area);
-        var reason = WhyNot(surface);
+        if (WallPlan.ReachesOffTheMap(terrain.Shape, walls))
+        {
+            return WorkOrderRejections.NotOnMap;
+        }
 
-        return new WorkOrderEvaluation(
-            reason, surface.Footprint.Cells, reason == ReasonCode.None ? SegmentsOf(surface) : []);
+        return walls.Any(wall => wall.Material >= parameters.WallMaterials.Count)
+            ? WorkOrderRejections.UnknownWallMaterial
+            : ReasonCode.None;
+    }
+
+    // The cells of a wall are part of the footprint, whether or not the ground changes in them (rule 9).
+    private static TargetSurface WithLines(TargetSurface surface, ImmutableArray<WallLine> walls)
+    {
+        CellIndex[] cells =
+        [
+            .. surface.Footprint.Cells.Concat(walls.SelectMany(wall => wall.Cells))
+                .Distinct()
+                .OrderBy(cell => cell.Value),
+        ];
+
+        return surface with { Footprint = surface.Footprint with { Cells = cells } };
     }
 
     // What is in the way comes before what the shape of the order lacks. Stockpiles are not in the way: the work

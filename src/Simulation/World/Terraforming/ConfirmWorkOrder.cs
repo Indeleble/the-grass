@@ -6,19 +6,24 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary><c>terraforming.confirm</c>: a drawn area with the level asked for in each of its cells.</summary>
+/// <summary><c>terraforming.confirm</c>: a drawn area with the level asked for in each of its cells, and the
+/// retaining walls drawn with it.</summary>
 /// <remarks>Player, mod and validation mode send the same command (terraforming, rule 16).</remarks>
-public readonly record struct ConfirmWorkOrderCommand(ImmutableArray<TargetCell> Area) : ICommand<WorkOrders>
+public readonly record struct ConfirmWorkOrderCommand(
+    ImmutableArray<TargetCell> Area, ImmutableArray<WallLine> Walls = default) : ICommand<WorkOrders>
 {
+    // An order without walls can leave them out: the queue rejects an unset array.
+    public ImmutableArray<WallLine> Walls { get; init; } = Walls.IsDefault ? [] : Walls;
+
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 1,
+        Version: 2,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
     public static string? CheckShape(in ConfirmWorkOrderCommand command)
     {
-        if (command.Area.IsEmpty)
+        if (command.Area.IsEmpty && command.Walls.IsEmpty)
         {
             return "it has no cells";
         }
@@ -32,7 +37,7 @@ public readonly record struct ConfirmWorkOrderCommand(ImmutableArray<TargetCell>
             }
         }
 
-        return null;
+        return ConfirmWorkOrder.CheckWalls(command.Walls);
     }
 }
 
@@ -45,6 +50,34 @@ public static class ConfirmWorkOrder
         ArgumentNullException.ThrowIfNull(types);
         types.Register<ConfirmWorkOrderCommand, WorkOrders>(
             ConfirmWorkOrderCommand.Declaration, ConfirmWorkOrderCommand.CheckShape);
+    }
+
+    // A cell holds one wall.
+    internal static string? CheckWalls(ImmutableArray<WallLine> walls)
+    {
+        var seen = new HashSet<CellIndex>();
+        foreach (var (cells, highSide, _) in walls)
+        {
+            if (cells.IsDefaultOrEmpty)
+            {
+                return "a wall has no cells";
+            }
+
+            if (!Enum.IsDefined(highSide))
+            {
+                return $"{(int)highSide} is not a side of a wall";
+            }
+
+            foreach (var cell in cells)
+            {
+                if (!seen.Add(cell))
+                {
+                    return $"cell {cell.Value} is in a wall twice";
+                }
+            }
+        }
+
+        return null;
     }
 }
 
@@ -62,4 +95,6 @@ public static class WorkOrderRejections
     public static ReasonCode BatterDoesNotLand => new(5);
 
     public static ReasonCode SlopeTooSteep => new(6);
+
+    public static ReasonCode UnknownWallMaterial => new(7);
 }
