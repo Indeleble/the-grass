@@ -10,9 +10,6 @@ namespace TheGrass.Presentation.View;
 /// </summary>
 public sealed class WaterCeilingMirror : IWaterSurfaceView
 {
-    // A universal unit conversion, not a design value: elevations are in 0.1 mm (ADR-0008 D2).
-    private const float ElevationUnitsPerMetre = 10_000f;
-
     private readonly int?[] _ceilings;
     private readonly int _chunksX;
     private readonly int _chunksZ;
@@ -55,7 +52,7 @@ public sealed class WaterCeilingMirror : IWaterSurfaceView
             }
         }
 
-        return highest / ElevationUnitsPerMetre;
+        return highest / TerrainHeightSampler.ElevationUnitsPerMetre;
     }
 
     // Outside the map it is the edge chunk, as the ground is (TerrainHeightSampler).

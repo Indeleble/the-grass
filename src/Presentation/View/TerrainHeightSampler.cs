@@ -12,7 +12,7 @@ public readonly record struct TerrainHeightLayout(int WidthCells, int HeightCell
 public sealed class TerrainHeightSampler
 {
     // A universal unit conversion, not a design value: the relief is in 0.1 mm (ADR-0008 D2).
-    private const float ElevationUnitsPerMetre = 10_000f;
+    internal const float ElevationUnitsPerMetre = 10_000f;
 
     private readonly MirrorLayer<int> _relief;
     private readonly int _widthCells;
