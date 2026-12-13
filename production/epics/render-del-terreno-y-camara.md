@@ -59,7 +59,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 018 | Entrada de Godot | Integración | Lista | 0011 | P-I |
 | 019 | Escena del valle | Visual | Lista | 0011, 0017, 0019 | P-S |
 | 020 | Faldón, niebla y capturas | Visual | Lista | 0017 | P-T, P-S |
-| 021 | Cota del agua para la cámara | Lógica | Lista | 0017, 0010 | P-C, `src/Simulation/Water/` |
+| 021 | Cota del agua para la cámara | Lógica | Implementada | 0017, 0010 | P-C, `src/Simulation/Water/` |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
