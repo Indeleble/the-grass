@@ -98,5 +98,12 @@ internal sealed class WaterTestValley : IDisposable
 
     public int WaterAt(int x, int z) => Water()[(z * _shape.WidthCells) + x];
 
+    public int[] Remainders()
+    {
+        var state = _solver.ExportState();
+
+        return Enumerable.Range(0, _shape.FaceCount).Select(i => state.RemainderAt(new FaceIndex(i))).ToArray();
+    }
+
     public void Dispose() => _solver.Dispose();
 }

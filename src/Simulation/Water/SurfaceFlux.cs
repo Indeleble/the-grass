@@ -17,6 +17,17 @@ internal readonly record struct FaceMemory(double Flow, double NeighbourFlow, in
 internal readonly record struct FaceMove(double Flow, int Units, int Remainder);
 
 /// <summary>
+/// The whole units a face moves in a substep and the fraction of a unit it keeps for the next one, in units of
+/// 2⁻³⁰ (D20). The carry is done on integers, so the remainder never goes through floating point and the GPU
+/// can do the same sum in float32 (hidrología 043, D40).
+/// </summary>
+internal static class FaceCarry
+{
+    public static (int Units, int Remainder) Apply(double movement, int remainder, int cap) =>
+        throw new NotImplementedException();
+}
+
+/// <summary>
 /// The local-inertial face of de Almeida and Bates with integer transport (agua-nucleo §3), with the θ diffusion
 /// of the note of 2026-12-04 in ADR-0001. A positive flow goes from the first side to the second.
 /// </summary>
