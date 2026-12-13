@@ -180,7 +180,7 @@ public sealed class WaterPublicAccessTests
 
         Assert.Equal([2, 5, 7], groups.Select(group => group.Cell.Value));
         Assert.Equal(
-            [new WaterRequest(0, true, 4), new WaterRequest(1, true, 6), new WaterRequest(0, false, 10)],
+            [new WaterRequest(0, true, 4), new WaterRequest(0, false, 10), new WaterRequest(1, true, 6)],
             groups[0].Requests);
         Assert.Equal([new WaterRequest(2, true, 2)], groups[1].Requests);
         Assert.Equal([new WaterRequest(1, false, 3)], groups[2].Requests);
