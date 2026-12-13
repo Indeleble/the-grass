@@ -75,4 +75,6 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D60 | Los **estados de las celdas se evalúan al empezar la partida**, con el agua asentada, para que el cauce no se lea seco el primer día | hidrología 025, montaje 018 |
 | D61 | Terraformación 012 (muros) se **parte en tres**: 012-1 el muro entra en el encargo; 012-2 muro terminado y talud sobre él; 012-3 material y piedra comprometida | terraformación 012 |
 | D62 | Un muro cuenta como terreno en sus casillas **hasta su coronación**, por segmento, y nunca baja la cota | terraformación 012-2 |
+| D64 | Se autoriza arreglar la **comprobación de pendiente con muros** (`SlopeCheck.cs`) como cambio aparte | terraformación 012-2 |
+| D65 | Junto al **lado alto** de un muro se puede excavar **mientras no se baje de la coronación** (cambia la especificación aprobada, CA-48 e) | terraformación, especificación y pruebas |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
