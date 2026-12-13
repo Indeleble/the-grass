@@ -100,10 +100,14 @@ public sealed class ReserveEarthHandler(
         foreach (var segment in command.Segments.Order())
         {
             var fill = ApplySegmentHandler.LeftToGo(terrain, orders.Segments.CellsOf(segment), isCut: false);
-            if (reservations.Reserve(fill, storage) is { } reservation)
+            orders.Segments.TryGet(segment, out var found);
+            var committed = CommittedEarth.Of(orders, found.Order);
+            if (reservations.Reserve(fill, storage, CommittedEarth.GroupOf(found.Order), committed) is { } reservation)
             {
                 orders.Segments.Reserve(segment, reservation);
                 orders.TryMove(segment, SegmentState.Pending);
+                CommittedEarth.Take(orders.Segments, reservation);
+                CommittedEarth.ReleaseIfUnwanted(orders, found.Order, storage);
                 served++;
             }
             else
@@ -117,9 +121,8 @@ public sealed class ReserveEarthHandler(
     }
 
     private bool IsAwaitingEarth(SegmentId id) =>
-        orders.Segments.TryGet(id, out var segment)
-        && segment is { Task: SegmentTask.Fill, State: SegmentState.Pending or SegmentState.WaitingForEarth }
-        && orders.Segments.ReservationOf(id) is null
+        CommittedEarth.IsAwaitingEarth(orders, id)
+        && orders.Segments.TryGet(id, out var segment)
         && orders.TryGetState(segment.Order, out var state)
         && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
 }

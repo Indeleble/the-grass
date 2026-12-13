@@ -12,7 +12,8 @@ namespace TheGrass.Simulation.World.Terraforming;
 public readonly record struct FillLayer(CellIndex Cell, byte Substrate, bool HasSoil, int Units);
 
 /// <summary>What a fill has reserved of one lot of a storage.</summary>
-public readonly record struct EarthSource(SiteId Site, LotVariant Variant, long Quantity);
+/// <param name="Cut">The cut that kept it for its order; the default value for earth that was free.</param>
+public readonly record struct EarthSource(SiteId Site, LotVariant Variant, long Quantity, SegmentId Cut = default);
 
 /// <summary>The earth reserved for a fill segment: what each cell gets and where it comes from. The default value
 /// is a segment without any.</summary>
@@ -35,17 +36,23 @@ public sealed class EarthReservations(
 
     // An amount of one lot, in units of thickness over a cell.
     private readonly record struct Candidate(
-        SiteId Site, LotVariant Variant, byte Substrate, bool HasSoil, long Units);
+        SiteId Site, LotVariant Variant, byte Substrate, bool HasSoil, long Units, SegmentId Cut = default);
 
     /// <summary>Reserves the whole fill or nothing, which is null.</summary>
     /// <param name="fill">What each cell still has to rise, by ascending cell.</param>
-    public EarthReservation? Reserve(IReadOnlyList<CellThickness> fill, IStorageSites storage)
+    /// <param name="group">The order of the fill.</param>
+    /// <param name="committed">What the cuts of the order keep, by ascending cut: it goes before the stockpiles.
+    /// </param>
+    public EarthReservation? Reserve(
+        IReadOnlyList<CellThickness> fill, IStorageSites storage, CommitGroupId group,
+        IReadOnlyList<EarthSource> committed)
     {
         ArgumentNullException.ThrowIfNull(fill);
         ArgumentNullException.ThrowIfNull(storage);
+        ArgumentNullException.ThrowIfNull(committed);
         var soilNeed = fill.Sum(cell => (long)Math.Min(cell.Units, _topLayerUnits));
         var bareNeed = fill.Sum(cell => (long)cell.Units) - soilNeed;
-        var candidates = fill.Count == 0 ? [] : CandidatesFor(fill, storage);
+        var candidates = fill.Count == 0 ? [] : CandidatesFor(fill, storage, committed);
         var soilHave = candidates.Where(one => one.HasSoil).Sum(one => one.Units);
         var bareHave = candidates.Where(one => !one.HasSoil).Sum(one => one.Units);
         if (soilHave + bareHave < soilNeed + bareNeed)
@@ -59,28 +66,47 @@ public sealed class EarthReservations(
         var soil = Draw(candidates.Where(one => one.HasSoil), soilForTop + bareNeed - bareForBottom);
         var bare = Draw(candidates.Where(one => !one.HasSoil), bareForBottom + soilNeed - soilForTop);
         var sources = soil.Concat(bare)
-            .Select(one => new EarthSource(one.Site, one.Variant, one.Units * CubicCentimetresPerUnit))
+            .Select(one => new EarthSource(one.Site, one.Variant, one.Units * CubicCentimetresPerUnit, one.Cut))
             .ToImmutableArray();
         foreach (var source in sources)
         {
-            storage.Reserve(source.Site, source.Variant, source.Quantity);
+            if (source.Cut == default)
+            {
+                storage.Reserve(source.Site, source.Variant, source.Quantity);
+            }
+            else
+            {
+                storage.Reserve(source.Site, source.Variant, source.Quantity, group);
+            }
         }
 
         return new EarthReservation(Lay(fill, new Heap(soil), new Heap(bare), soilForTop, bareForBottom), sources);
     }
 
-    // Nearest stockpile first; inside one, by substrate.
-    private List<Candidate> CandidatesFor(IReadOnlyList<CellThickness> fill, IStorageSites storage)
+    // What the order keeps, then the free earth of the nearest stockpile first; inside one, by substrate. Neither
+    // comes from a wet stockpile, which is not a source.
+    private List<Candidate> CandidatesFor(
+        IReadOnlyList<CellThickness> fill, IStorageSites storage, IReadOnlyList<EarthSource> committed)
     {
         var centre = placement.CentreOf([.. fill.Select(cell => cell.Cell)]);
         var earth = materials.Resources.IdOf(Earth);
+        var sources = placement.SourcesNear(centre)
+            .Select(id => (Lots: stockpiles.LotsOf(id), Site: SiteOf(id)))
+            .ToList();
         var candidates = new List<Candidate>();
-        foreach (var id in placement.SourcesNear(centre))
+        foreach (var kept in committed.Where(kept => kept.Variant.ResourceId == earth))
         {
-            stockpiles.TryGet(id, out var stockpile);
-            candidates.AddRange(stockpiles.LotsOf(id)
+            candidates.AddRange(sources
+                .Where(source => source.Site == kept.Site)
+                .SelectMany(source => source.Lots.Where(lot => lot.Variant == kept.Variant))
+                .Select(lot => CandidateOf(kept.Site, lot, kept.Quantity) with { Cut = kept.Cut }));
+        }
+
+        foreach (var (lots, site) in sources)
+        {
+            candidates.AddRange(lots
                 .Where(lot => lot.Variant.ResourceId == earth)
-                .Select(lot => CandidateOf(stockpile.Site, lot, storage))
+                .Select(lot => CandidateOf(site, lot, storage.ReservableAt(site, lot.Variant)))
                 .Where(one => one.Units > 0)
                 .OrderBy(one => one.Substrate)
                 .ThenBy(one => one.Variant));
@@ -89,7 +115,13 @@ public sealed class EarthReservations(
         return candidates;
     }
 
-    private Candidate CandidateOf(SiteId site, Lot lot, IStorageSites storage)
+    private SiteId SiteOf(StockpileId id)
+    {
+        stockpiles.TryGet(id, out var stockpile);
+        return stockpile.Site;
+    }
+
+    private Candidate CandidateOf(SiteId site, Lot lot, long quantity)
     {
         var values = lot.DiscreteValues().ToDictionary(value => value.Attribute, value => value.Value);
         var substrate = materials.SubstrateIds.TakeWhile(id => id != values["substrate"]).Count();
@@ -98,7 +130,7 @@ public sealed class EarthReservations(
             lot.Variant,
             checked((byte)substrate),
             values["soil"] == "with",
-            storage.ReservableAt(site, lot.Variant) / CubicCentimetresPerUnit);
+            quantity / CubicCentimetresPerUnit);
     }
 
     private static List<Candidate> Draw(IEnumerable<Candidate> candidates, long units)
