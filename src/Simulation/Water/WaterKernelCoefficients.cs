@@ -1,36 +1,85 @@
 using System;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Water;
 
-/// <summary>The numbers of the core of the water, already computed, as the twin and the GPU read them.</summary>
+/// <summary>
+/// The numbers of the core of the water, already computed in double, as the twin reads them and a GPU solver
+/// uploads them (hidrología 042, D39). Keeping them in one place is what keeps both solvers on the same sums.
+/// </summary>
 public sealed class WaterKernelCoefficients
 {
-    public WaterKernelCoefficients(WaterSolverParameters parameters, int substeps) =>
-        throw new NotImplementedException();
+    // Acceleration of gravity, m/s²: a physical constant, not a design value.
+    public const double Gravity = 9.81;
 
-    public static double Gravity => throw new NotImplementedException();
+    public const double CellSideMetres = GridResolve.CellSizeMm / 1000.0;
 
-    public static double CellSideMetres => throw new NotImplementedException();
+    // 0.1 L in m³: the unit of water (ADR-0001 D4).
+    public const double UnitsPerCubicMetre = 10_000;
 
-    public static double UnitsPerCubicMetre => throw new NotImplementedException();
+    public const double UnitDepthMetres = 1 / (CellSideMetres * CellSideMetres * UnitsPerCubicMetre);
 
-    public static double UnitDepthMetres => throw new NotImplementedException();
+    // Each of the four faces of a cell may take at most a quarter of its water, so no cell goes below zero.
+    public const int DonorShare = 4;
 
-    public static int DonorShare => throw new NotImplementedException();
+    // One unit in the fixed point of the remainder of a face: an internal technical scale (D20).
+    public const int RemainderScale = 1 << 30;
 
-    public static int RemainderScale => throw new NotImplementedException();
+    // Above this, the cube root is taken of an eighth, which keeps it inside the domain of DetMath.Log.
+    public const double CubeRootLimit = 8;
 
-    public static double CubeRootLimit => throw new NotImplementedException();
+    // Water units of depth in one unit of elevation (0.1 mm): 0.1 L over a cell is 0.025 mm of sheet.
+    public const long UnitsPerElevationUnit = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / 1_000_000;
 
-    public static long UnitsPerElevationUnit => throw new NotImplementedException();
+    public WaterKernelCoefficients(WaterSolverParameters parameters, int substeps)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
 
-    public double SubstepSeconds => throw new NotImplementedException();
+        SubstepSeconds = (double)parameters.StepSeconds / substeps;
+        Theta = ToDouble(parameters.DiffusionTheta);
+        MinFlowDepthMetres = ToDouble(parameters.MinFlowDepthMetres);
 
-    public double Theta => throw new NotImplementedException();
+        var roughness = ToDouble(parameters.ManningRoughness);
+        FrictionFactor = Gravity * SubstepSeconds * roughness * roughness;
+        FilmUnits = LargestFilm();
+    }
 
-    public double FrictionFactor => throw new NotImplementedException();
+    /// <summary>Seconds of one substep (Δt).</summary>
+    public double SubstepSeconds { get; }
 
-    public double MinFlowDepthMetres => throw new NotImplementedException();
+    /// <summary>Weight of the old flow of the face against that of its neighbours (θ).</summary>
+    public double Theta { get; }
 
-    public int FilmUnits => throw new NotImplementedException();
+    /// <summary>g · Δt · n², the factor of the friction term.</summary>
+    public double FrictionFactor { get; }
+
+    /// <summary>A face with a sheet no deeper than this carries no flow (lamina_minima).</summary>
+    public double MinFlowDepthMetres { get; }
+
+    /// <summary>The most water a cell can hold and still be a film, in units.</summary>
+    public int FilmUnits { get; }
+
+    /// <summary>Whether a sheet of this depth over a face carries no flow.</summary>
+    public bool IsFilm(double depthMetres) => depthMetres <= MinFlowDepthMetres;
+
+    internal static double ToDouble(Ratio value) => (double)value.Numerator / value.Denominator;
+
+    // The same comparison as the face, so that the threshold follows lamina_minima to the last unit.
+    private int LargestFilm()
+    {
+        var units = DetMath.ToInt64Checked(MinFlowDepthMetres / UnitDepthMetres);
+        while (units > 0 && !IsFilm(units * UnitDepthMetres))
+        {
+            units--;
+        }
+
+        while (IsFilm((units + 1) * UnitDepthMetres))
+        {
+            units++;
+        }
+
+        return (int)Math.Min(units, int.MaxValue);
+    }
 }

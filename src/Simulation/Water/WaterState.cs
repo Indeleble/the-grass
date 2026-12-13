@@ -53,11 +53,74 @@ public sealed class WaterState
 
     public GridShape Shape { get; }
 
-    public void CopyTo(Span<int> water, Span<uint> flowBits, Span<int> remainders) =>
-        throw new NotImplementedException();
+    /// <summary>
+    /// Copies the whole state into buffers of the caller, one call per buffer: the water of every cell, the flow
+    /// of every face by its single precision bits, so that it never goes through double, and its remainder.
+    /// </summary>
+    /// <exception cref="ArgumentException">A buffer that is not the length of the map.</exception>
+    public void CopyTo(int[] water, uint[] flowBits, int[] remainders)
+    {
+        ThrowIfNotTheMap(water, flowBits, remainders);
 
-    public void LoadFrom(ReadOnlySpan<int> water, ReadOnlySpan<uint> flowBits, ReadOnlySpan<int> remainders) =>
-        throw new NotImplementedException();
+        _water.CopyTo(water, 0);
+        CopyBits(_flows, flowBits);
+        _remainders.CopyTo(remainders, 0);
+    }
+
+    /// <summary>
+    /// Loads the whole state from buffers laid out as <see cref="CopyTo"/> writes them. Nothing changes if any
+    /// value is rejected.
+    /// </summary>
+    /// <exception cref="ArgumentException">A buffer that is not the length of the map.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Negative water, or a flow that is not finite.</exception>
+    public void LoadFrom(int[] water, uint[] flowBits, int[] remainders)
+    {
+        ThrowIfNotTheMap(water, flowBits, remainders);
+        ThrowIfAnyNegative(water);
+        ThrowIfAnyNotFinite(flowBits);
+
+        water.CopyTo(_water, 0);
+        CopyBits(flowBits, _flows);
+        remainders.CopyTo(_remainders, 0);
+    }
+
+    // A copy of raw bytes between arrays of 32 bits: the flows cross as bits, never as numbers (ADR-0004).
+    private static void CopyBits(Array source, Array destination) =>
+        Buffer.BlockCopy(source, 0, destination, 0, Buffer.ByteLength(source));
+
+    private void ThrowIfNotTheMap(int[] water, uint[] flowBits, int[] remainders)
+    {
+        ArgumentNullException.ThrowIfNull(water);
+        ArgumentNullException.ThrowIfNull(flowBits);
+        ArgumentNullException.ThrowIfNull(remainders);
+        if (water.Length != _water.Length || flowBits.Length != _flows.Length || remainders.Length != _remainders.Length)
+        {
+            throw new ArgumentException(
+                $"The buffers hold {water.Length} cells, {flowBits.Length} flows and {remainders.Length} remainders; "
+                + $"the map has {_water.Length} cells and {_flows.Length} faces.");
+        }
+    }
+
+    private static void ThrowIfAnyNegative(int[] water)
+    {
+        foreach (var units in water)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(units, nameof(water));
+        }
+    }
+
+    // All the exponent bits set is an infinity or a NaN: what SetFlow rejects.
+    private static void ThrowIfAnyNotFinite(uint[] flowBits)
+    {
+        const uint exponentBits = 0x7F80_0000;
+        foreach (var bits in flowBits)
+        {
+            if ((bits & exponentBits) == exponentBits)
+            {
+                throw new ArgumentOutOfRangeException(nameof(flowBits), bits, "A flow is not finite.");
+            }
+        }
+    }
 
     public int WaterAt(CellIndex cell)
     {

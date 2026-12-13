@@ -15,8 +15,8 @@ namespace TheGrass.Simulation.Water;
 /// </summary>
 public sealed class CpuWaterSolver : IWaterSolver
 {
-    // Water units of depth in one unit of elevation (0.1 mm): 0.1 L over a cell is 0.025 mm of sheet.
-    internal const long UnitsPerElevationUnit = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / 1_000_000;
+    // An alias for the classes that read it from here; the value lives in WaterKernelCoefficients.
+    internal const long UnitsPerElevationUnit = WaterKernelCoefficients.UnitsPerElevationUnit;
 
     private readonly GridShape _shape;
     private readonly long[] _bed;
@@ -77,7 +77,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _stillChunk = StillChunk;
         _parameters = parameters;
         _bed = bed.Select(BedUnits).ToArray();
-        _summarizer = new WaterChunkSummarizer(shape, _bed, UnitsPerElevationUnit);
+        _summarizer = new WaterChunkSummarizer(shape, _bed);
         _moves = new int[shape.FaceCount];
         _faces = new FaceMoves(shape, _bed, _moves);
         _current = new WaterState(shape);
