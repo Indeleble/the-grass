@@ -47,8 +47,8 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 002 | Datos de desplazamiento, uso y pasarela | Datos | Implementada | 0007, 0014 | — |
 | 003 | La red como estado | Lógica | Implementada | 0016, 0006 | P-R |
 | 004 | Evaluador: nodos, cruces y solapes | Lógica | Implementada | 0016 | P-R |
-| 005 | Evaluador: uniones y sus límites | Lógica | Lista | 0016 | P-R |
-| 006 | Alzado «seguir el terreno» | Lógica | Lista | 0016, 0008 | P-R |
+| 005 | Evaluador: uniones y sus límites | Lógica | Implementada | 0016 | P-R |
+| 006 | Alzado «seguir el terreno» | Lógica | Implementada | 0016, 0008 | P-R |
 | 007 | Alzado «rasante fija» y ajustes de altura | Lógica | Lista | 0016, 0004 | P-R |
 | 008 | Radio, ancho y motivos del plano | Lógica | Lista | 0016 | P-R |
 | 009 | Trabajo, madera y plantas del plano | Lógica | Lista | 0004 | P-R |
