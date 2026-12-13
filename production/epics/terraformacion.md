@@ -1,5 +1,5 @@
 # Épica: Terraformación
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 33 (13 implementadas sin cerrar, 19 listas, 1 bloqueada; contadas en las cabeceras el 2026-12-13)
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 35 (15 implementadas sin cerrar, 19 listas, 1 bloqueada; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` · **Módulo**: `TheGrass.Simulation.World.Terraforming`
 > **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 por orden del usuario, sin informe de puerta de fase propio.
@@ -52,7 +52,9 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 010b-2b | Previsión de las horas de amontonar el sobrante | Lógica | Implementada | 0006, 0008 | P-F |
 | 011a | Reservas de relleno desde acopios | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
 | 011b | Tierra y piedra comprometidas | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
-| 012 | Muros | Lógica | Lista | 0006, 0008 | P-F |
+| 012-1 | El muro entra en el encargo | Lógica | Lista | 0003, 0006, 0008 | P-F |
+| 012-2 | Muro terminado, apoyo y talud sobre el muro | Lógica | Lista (tras 012-1) | 0006, 0008 | P-F |
+| 012-3 | Material del muro y piedra comprometida | Lógica | Lista (tras 012-2) | 0003, 0004, 0006, 0008 | P-F |
 | 012b | Demoler muros | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 013a | Datos de la generación a la vista | Lógica | Lista (reclama archivos de generación y rejilla) | 0008, 0009 | — |
 | 013 | Roca y paredes | Lógica | Lista | 0008, 0009 | P-F |
@@ -81,6 +83,7 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 - La 014 se partió en 014a (puerto de encargos de un camino, antes de caminos 010) y 014b (respetar caminos y borrar lo pisado, después de caminos 011) para romper el ciclo caminos 010 → terraformación 014 → caminos 011 → caminos 010.
 - La 010 se partió en 010a (ocupación en la rejilla) y 010b (acopios) (D51 del usuario, 2026-12-13). La 010b se partió en 010b-1 (acopios del jugador) y 010b-2 (sobrante y acopio automático) (D52; las horas de amontonar se prevén al confirmar, D53). La 010b-2 se partió en 010b-2a (sobrante y acopio automático) y 010b-2b (previsión de horas) (D54). La 010b-2a no espera a `recursos-y-materiales/historia-013` (bloqueada): la celda libre más cercana se inyecta.
 - La 011 se partió en 011a (reservas desde acopios) y 011b (tierra y piedra comprometidas); la obra reserva todo el tramo con un comando de terraformación (D57). CA-66 y CA-93m pasan a la 012 `[PREGUNTA: aplicada la recomendada]`.
+- La 012 (muros) se partió en 012-1 (el muro en el encargo: CA-28, CA-72), 012-2 (muro terminado, apoyo y talud: CA-48, CA-51) y 012-3 (material y piedra comprometida: CA-57, CA-66, CA-93m) (D61). Un muro cuenta como terreno hasta su coronación, por segmento, y nunca baja la cota (D62, en la 012-2).
 - **Raíz de composición** (D2 del usuario): registrar comandos y códecs, la etapa de la fase 1 (008), el proceso de Bajo agua de la fase 2 (017), las secciones de guardado y hash (022), la tabla de `data/` y el traspaso de los datos de generación (013a) es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register`, su etapa o su proceso; no tocan la raíz.
 - Registrar la tabla de `data/` (001) toca tres sitios: `tools/SimCli/Program.cs`, `DataFolderTests` y `WorldTimeDataTests`. La 001 y la 023 tocan `tools/SimCli/Program.cs`: no van a la vez.
 - Desbloquea: minería (020), caminos 010 (014a), caminos de rasante fija con colonos, herramienta de terreno.
@@ -88,8 +91,8 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 ## Orden
 1. 001 → 002, 003 y 004 en paralelo.
 2. 005 y 006 → 007 → 008 → 009 → **014a** → caminos 010 (con caminos 005 a 009) → caminos 011. En paralelo desde la 007: 021 (sin plantas).
-3. 010a → 010b-1 → 010b-2a → 011a → 011b → 012 → 012b; 010b-2b y 026 (tras 010b-2a); 015 (tras 011b y 012).
-4. 013a → 013 → 016 (tras 015 y 026) → 025 (tras 014a y 014b). 019 y 020 tras 012 y 015.
+3. 010a → 010b-1 → 010b-2a → 011a → 011b → 012-1 → 012-2 → 012-3 → 012b; 010b-2b y 026 (tras 010b-2a); 015 (tras 011b y 012-3).
+4. 013a → 013 → 016 (tras 015 y 026) → 025 (tras 014a y 014b). 019 y 020 tras 012-3 y 015.
 5. 017 y 018 cuando estén hidrología 002 y 015 (018 tras 013a).
 6. 014b tras caminos 011, 018 y 024.
 7. 022 (tras 016, 019 y 025) → 023 (tras el cableado de ADR-0029). La 024 sigue bloqueada por vegetación.

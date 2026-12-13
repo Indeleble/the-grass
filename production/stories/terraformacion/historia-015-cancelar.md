@@ -1,7 +1,7 @@
 # Historia 015: Cancelar un encargo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 012; permisos de la historia 001 y `src/Simulation/Resources/`)
+> **Estado**: Lista (tras 012-1, 012-2 y 012-3; permisos de la historia 001 y `src/Simulation/Resources/`)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-011a-reservas-desde-acopios.md, production/stories/terraformacion/historia-011b-tierra-comprometida.md y production/stories/terraformacion/historia-012-muros.md
+- Depende de: production/stories/terraformacion/historia-011a-reservas-desde-acopios.md, production/stories/terraformacion/historia-011b-tierra-comprometida.md, production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md y production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md
 - Desbloquea: historias 016 y 019 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

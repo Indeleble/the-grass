@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-005-talud-sobre-la-rejilla.md y production/stories/terraformacion/historia-012-muros.md
+- Depende de: production/stories/terraformacion/historia-005-talud-sobre-la-rejilla.md, production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md y production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md
 - Desbloquea: minería
 
 ## Definición de hecho (copiada de CLAUDE.md)
