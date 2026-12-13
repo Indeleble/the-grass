@@ -1,11 +1,11 @@
 # Historia 012-1: El muro entra en el encargo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/terraformacion-012-1-muro-en-el-encargo
+> **Rama**: sesion/r118-tierra
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -56,6 +56,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WallTests|FullyQualifiedName~ConfirmWorkOrderTests"`: 21 fallan, 29 pasan.
+- `WallTests` (16 de ellos): `Command 'terraforming.confirm' is malformed: it has no cells.` (no se admite un encargo solo de muros).
+- `Confirm_AWallAlongACut_StandsOnTheCutLevel`: `System.NotImplementedException` (`Walls.Of`).
+- `Confirm_AWallWithCutsAndFills_ServesTheWallFirst`, `Codec_WritesAndReadsBackTheWalls`: `Assert.Equal() Failure: Collections differ`.
+- `CheckShape_AMalformedWall_IsRejected`: `Assert.Null() Failure`.
+- `ConfirmWorkOrderTests.Register_DeclaresTerraformingConfirm`: versión 1 en lugar de 2.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

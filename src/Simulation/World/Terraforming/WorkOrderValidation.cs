@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
@@ -37,7 +38,7 @@ public sealed class WorkOrderValidation(
     // Area of a cell in cm² times the height of a unit of elevation in cm: units of measure, not balance.
     internal const int Cm3PerElevationUnit = CellSideCm * CellSideCm * CmPerMetre / Elevation.UnitsPerMetre;
 
-    public WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area)
+    public WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default)
     {
         foreach (var (cell, _) in area)
         {

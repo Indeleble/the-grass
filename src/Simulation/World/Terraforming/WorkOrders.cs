@@ -61,6 +61,8 @@ public sealed class WorkOrders : IHashableState
 
     public int Count => _table.Count;
 
+    public Walls Walls { get; } = new();
+
     /// <summary>
     /// Adds an order and its segments, numbered in the order given. Without segments it changes nothing and
     /// is finished at once.

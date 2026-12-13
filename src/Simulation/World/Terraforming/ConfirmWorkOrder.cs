@@ -8,8 +8,12 @@ namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary><c>terraforming.confirm</c>: a drawn area with the level asked for in each of its cells.</summary>
 /// <remarks>Player, mod and validation mode send the same command (terraforming, rule 16).</remarks>
-public readonly record struct ConfirmWorkOrderCommand(ImmutableArray<TargetCell> Area) : ICommand<WorkOrders>
+public readonly record struct ConfirmWorkOrderCommand(
+    ImmutableArray<TargetCell> Area, ImmutableArray<WallLine> Walls = default) : ICommand<WorkOrders>
 {
+    // An order without walls can leave them out: the queue rejects an unset array.
+    public ImmutableArray<WallLine> Walls { get; init; } = Walls.IsDefault ? [] : Walls;
+
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
         Version: 1,
@@ -62,4 +66,6 @@ public static class WorkOrderRejections
     public static ReasonCode BatterDoesNotLand => new(5);
 
     public static ReasonCode SlopeTooSteep => new(6);
+
+    public static ReasonCode UnknownWallMaterial => new(7);
 }
