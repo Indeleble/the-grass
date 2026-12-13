@@ -64,16 +64,19 @@ public class EarthBalanceTests
         var terrain = Terrain(bottom: Rock, topThicknessM: 1, fillM: 0.5);
         var cell = Cell(3, 3);
 
-        var volumes = SegmentVolumes.Of(
-            terrain, Substrates, [new TargetCell(cell, new Elevation(Ground - Units(2.5)))]);
+        TargetCell[] cells = [new TargetCell(cell, new Elevation(Ground - Units(2.5)))];
 
-        Assert.Equal(
-            [
-                new MaterialVolume(Silt, true, Cubic(1 * CellAreaM2)),
-                new MaterialVolume(Gravel, false, Cubic(0.5 * CellAreaM2)),
-            ],
-            volumes.Soil);
+        var volumes = SegmentVolumes.Of(terrain, Substrates, cells);
+        var moved = Excavate(terrain, cells);
+
+        MaterialVolume[] soil =
+        [
+            new(Silt, true, Cubic(1 * CellAreaM2)),
+            new(Gravel, false, Cubic(0.5 * CellAreaM2)),
+        ];
+        Assert.Equal(soil, volumes.Soil);
         Assert.Equal(Cubic(1.5 * CellAreaM2), volumes.Rock);
+        Assert.Equal([.. soil, new MaterialVolume(Rock, false, volumes.Rock)], moved);
     }
 
     [Fact]
