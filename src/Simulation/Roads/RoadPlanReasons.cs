@@ -1,3 +1,5 @@
+using TheGrass.Simulation.Geometry;
+
 namespace TheGrass.Simulation.Roads;
 
 /// <summary>The stable codes of the reasons the roads evaluator gives (ADR-0026; glossary of identifiers).</summary>
@@ -11,6 +13,12 @@ public static class RoadPlanReasons
 
     /// <summary>Not buildable: surfaces that touch without a common node. Parameter: the other section id.</summary>
     public const string Overlap = "overlap";
+
+    /// <summary>Not buildable: two branches of a junction closer than their minimum angle. Parameters: their sections.</summary>
+    public const string JunctionAngle = JunctionLimits.AngleReason;
+
+    /// <summary>Not buildable: a junction of more branches than the maximum. Parameters: its branches and the maximum.</summary>
+    public const string JunctionBranches = JunctionLimits.BranchesReason;
 
     /// <summary>Adjusted: the stroke was moved onto a nearby node and joins it. Parameter: the node id.</summary>
     public const string JoinedNode = "joined_node";
