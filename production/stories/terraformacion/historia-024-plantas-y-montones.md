@@ -12,7 +12,7 @@
 ## Contexto
 **Condición previa**: permisos de la historia 001.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 13
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-24 a CA-24n (salvo 24i, en 010b-2, y 24l, en 010b-1)
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-24 a CA-24n (salvo 24i, en 010b-2a, y 24l, en 010b-1)
 **Requisitos**: TR-terra-006
 **ADR**: ADR-0003 (estado: aprobado); ADR-0006 (estado: aprobado)
 **Resumen del ADR**: la obra pide a los dueños de plantas y montones por comandos.
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-010b-2-sobrante-y-acopio-automatico.md, production/stories/recursos-y-materiales/historia-012-montones-como-sitios.md y la épica de vegetación (sin crear)
+- Depende de: production/stories/terraformacion/historia-010b-2a-sobrante-y-acopio-automatico.md, production/stories/recursos-y-materiales/historia-012-montones-como-sitios.md y la épica de vegetación (sin crear)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

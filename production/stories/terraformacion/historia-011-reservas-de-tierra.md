@@ -1,7 +1,7 @@
 # Historia 011: Reservas y tierra comprometida
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras la 010b-2)
+> **Estado**: Lista (tras la 010b-2a)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -58,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-009-balance-de-tierra.md (implementada), production/stories/terraformacion/historia-010b-2-sobrante-y-acopio-automatico.md (pendiente) y production/stories/recursos-y-materiales/historia-008-reservas.md (hecha)
+- Depende de: production/stories/terraformacion/historia-009-balance-de-tierra.md (implementada), production/stories/terraformacion/historia-010b-2a-sobrante-y-acopio-automatico.md (pendiente) y production/stories/recursos-y-materiales/historia-008-reservas.md (hecha)
 - Desbloquea: historias 012 y 015 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
