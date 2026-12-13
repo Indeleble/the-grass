@@ -111,7 +111,7 @@ public sealed class WaterProcessesTests
         Assert.Equal([(At(3, 3), 8L), (At(3, 3), 9L), (At(4, 4), 7L)], input.Withdrawals.Select(take => (take.Cell.Value, take.Requester)));
         Assert.Equal([At(2, 5), At(5, 5)], input.Transfers.Select(move => move.Source.Value));
         Assert.Equal([new WaterDeposit(new(At(5, 2)), 125), new WaterDeposit(new(At(2, 5)), 50)], input.Deposits.OrderByDescending(deposit => deposit.Units));
-        Assert.Equal([At(2, 5), At(5, 2)], input.Deposits.Select(deposit => deposit.Cell.Value));
+        Assert.Equal([At(5, 2), At(2, 5)], input.Deposits.Select(deposit => deposit.Cell.Value));
         Assert.Equal(forwards.Hash(), backwards.Hash());
     }
 
@@ -337,12 +337,13 @@ public sealed class WaterProcessesTests
 
     private static (RiverInflow River, RiverBoundary Boundary) River()
     {
+        // 600.06 units per step: the river owes a fraction of a unit, and its remainder moves.
         var inflow = new HydrologyInflowParameters
         {
-            SpringM3PerS = Ratio.ParseDecimal("0.001"),
-            SummerM3PerS = Ratio.ParseDecimal("0.001"),
-            AutumnM3PerS = Ratio.ParseDecimal("0.001"),
-            WinterM3PerS = Ratio.ParseDecimal("0.001"),
+            SpringM3PerS = Ratio.ParseDecimal("0.0010001"),
+            SummerM3PerS = Ratio.ParseDecimal("0.0010001"),
+            AutumnM3PerS = Ratio.ParseDecimal("0.0010001"),
+            WinterM3PerS = Ratio.ParseDecimal("0.0010001"),
             DryYearFactor = Ratio.ParseDecimal("0.5"),
             WetYearFactor = Ratio.ParseDecimal("1.6"),
         };
@@ -359,7 +360,6 @@ public sealed class WaterProcessesTests
         var peak = new FloodPeak(new KeyedRandom(new WorldSeed(7)), purposes, flood, DaysPerSeason);
         var river = new RiverInflow(inflow, peak, new RiverClock(new Ratio(1, 1), StepSeconds), new NormalYears());
 
-        // Three parts of a unit per step: the remainder of the inlets moves.
         return (river, new RiverBoundary(Inlets, [Outlet]));
     }
 
