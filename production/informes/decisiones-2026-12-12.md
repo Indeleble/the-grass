@@ -55,3 +55,7 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D40 | Resto por cara con **acarreo entero en los dos solvers**; cambia el hash de la gemela; renovar la línea base del soak sigue pidiendo permiso (D18) | Hidrología 029 y gemela |
 | D41 | Enteros de 64 bits **emulados en el sombreador**; no se exige `shaderInt64` | Hidrología 029b |
 | D42 | Aprobadas las demás recomendadas de `revisiones/gpu-equivalencia-2026-12-13.md`: historia propia para las entradas del paso; los trozos con celdas de salida se calculan siempre; umbral de IoU por caso (ADR-0001); valor inválido → solver inválido hasta `Load`; **autorizada** la carpeta nueva del arnés con ventana que proponga la historia | Hidrología 029-029c, 040 |
+| D43 | (rejilla) Con una obra a medias, el terreno a la vista **avanza siguiendo la forma dibujada**, sin cuadros de tramo | Terraformación, render |
+| D44 | (rejilla) El talud que no aterriza se marca como **trozo del borde**, sin casilla (precisa D35) | Terraformación 005, herramientas |
+| D45 | (rejilla) Zonas, sitios no válidos, acequias, campos de cultivo y canteras **siguen la forma dibujada**, con los colores fundidos | Especificaciones y render |
+| D46 | (rejilla) Las **capas de información también van fundidas**: nunca casillas | Capas de información |
