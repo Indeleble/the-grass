@@ -45,6 +45,13 @@ public sealed class ReadOnlyReadersTests
         Assert.Empty(ReaderRules.Writers(typeof(IRoadRulesReader)));
     }
 
+    // A method that only copies the state into a buffer of the caller is a query, although it returns nothing.
+    [Fact]
+    public void ReadingInterfaceThatCopiesIntoABufferOfTheCaller_IsNotReported()
+    {
+        Assert.Empty(ReaderRules.Writers(typeof(IReaderWithCopyOut)));
+    }
+
     [Fact]
     public void EvaluatorsOfTheSimulation_DoNotCastTheWorldToAClass()
     {
@@ -69,6 +76,11 @@ public sealed class ReadOnlyReadersTests
     internal interface IReaderWithVoidMethod
     {
         void Clear();
+    }
+
+    internal interface IReaderWithCopyOut
+    {
+        void CopyTo(Span<int> destination);
     }
 
     internal interface IReaderWithSetter
@@ -161,12 +173,15 @@ internal static class ReaderRules
         from member in type.GetMembers(Declared)
         where member switch
         {
-            MethodInfo method => !method.IsSpecialName && method.ReturnType == typeof(void),
+            MethodInfo method => !method.IsSpecialName && method.ReturnType == typeof(void) && !CopiesOut(method),
             PropertyInfo property => property.CanWrite,
             EventInfo => true,
             _ => false,
         }
         select $"{type.Name}.{member.Name}";
+
+    private static bool CopiesOut(MethodInfo method) => method.GetParameters().Any(parameter =>
+        parameter.ParameterType.IsGenericType && parameter.ParameterType.GetGenericTypeDefinition() == typeof(Span<>));
 
     public static IEnumerable<string> CastsToClasses(Type evaluator) =>
         from type in Nested(evaluator)
