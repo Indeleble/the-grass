@@ -2,7 +2,7 @@
 titulo: Glosario de identificadores
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-12
+fecha: 2026-12-13
 relacionados:
   - docs/40-decisiones/adr-0026-identificadores-en-ingles.md
   - docs/20-arquitectura/requisitos-tecnicos.md
@@ -189,7 +189,9 @@ Nombres que las especificaciones de trazado y caminos y ADR-0016 citan en españ
 | Qué es | Nombre en los documentos | Identificador |
 |---|---|---|
 | motivo de rechazo: ángulo entre ramas de una unión por debajo del mínimo | `union_angulo` | `junction_angle` |
-| parámetro: ángulo mínimo entre ramas de una unión, en grados. Aún no existe en `data/`; el margen de los límites de 30° y 20° lo decide la historia que los aplique (TD-156) | `union_angulo_min_grados` | `junction_min_angle_deg` |
+| parámetro: ángulo mínimo entre ramas de una unión, en grados (`data/logistics/roads/junctions.jsonc`) | `union_angulo_min_grados` | `junction_min_angle_deg` |
+| parámetro: ángulo mínimo, menor, cuando las dos ramas son estrechas | — | `junction_narrow_min_angle_deg` |
+| parámetro: ancho hasta el que una rama cuenta como estrecha | — | `narrow_road_max_width_m` |
 
 ## Caminos y trazado (nombres de las especificaciones, 2026-12-07)
 Nombres que las especificaciones aprobadas de caminos y de herramientas de trazado (con su extensión) y ADR-0016 y 0017 todavía citan en español. Son los que usan las historias que creen datos y código; los documentos aprobados no se cambian. Solo se fijan nombres, no valores. `union_angulo` y `union_angulo_min_grados` están en «Límites de las uniones»; `cadencia_lamina_caminos_pasos` y `dias_por_estacion`, en ADR-0026. Los nombres de otros sistemas llevan el dueño en «Dónde se cita»: la historia de ese sistema los usa tal cual.
@@ -275,7 +277,7 @@ Las pruebas nombran además avisos que **no existen** (se comprueba que no salen
 | `tolerancia_muestreo` (valor técnico interno, 10 mm) | `sampling_tolerance_mm` | A16 |
 | `tamano_tramo_m` (de terraformación) | `segment_size_m` | A16, A17 |
 
-`junction_min_angle_deg`, ya fijado el mismo día, no sigue el orden `[min_|max_]…` de ADR-0026; los cuatro nombres de unión de arriba sí. [PREGUNTA: aplicada la recomendada el orden de ADR-0026 y no tocar la fila ya fijada; alternativa: renombrarla a `min_junction_angle_deg` antes de que exista en `data/`]
+`junction_min_angle_deg`, ya fijado el mismo día, no sigue el orden `[min_|max_]…` de ADR-0026; los cuatro nombres de unión de arriba sí. [PREGUNTA: aplicada la recomendada el orden de ADR-0026 y no tocar la fila ya fijada; alternativa: renombrarla a `min_junction_angle_deg`, lo que ya obliga a cambiar `data/`, su esquema y su cargador]
 
 ### Familias de parámetros
 
@@ -423,6 +425,7 @@ Recogidos del código, de `data/` y de las notas de las historias. Los marcados 
 | tabla de factor de superficie campo a través, con id = sustrato | `road_surfaces` (campo `surface_factor`) | `data/logistics/roads/surfaces.jsonc`; sustituye a `substrate_surface_factor` |
 | límites de caminos | `road_limits` | `data/logistics/roads/limits.jsonc` |
 | parámetros del núcleo del agua | `water_core` | `data/water/core/core.jsonc` |
+| lámina mínima (m) con la que el agua se mueve | `min_flow_depth_m` | `data/water/core/core.jsonc` |
 | franjas del día | `day_bands` | `data/game/time/day_bands.jsonc`; montaje 003 |
 | IDs de las franjas: noche, amanecer, trabajo de mañana, mediodía, trabajo de tarde, velada | `night`, `dawn`, `work_morning`, `midday`, `work_afternoon`, `evening` | `day_bands.jsonc` |
 | entradas de la creación de la partida (propuesto) | carpeta `data/game/setup/` | estado-de-la-partida 002; D22 del 2026-12-12 |
@@ -464,14 +467,18 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | editar un camino (propuesto) | `roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle` | caminos 011 |
 | comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
-| confirmar un encargo de terraformación | `terraforming.confirm` | código (terraformación 007) |
+| confirmar un encargo de terraformación (versión 2: lleva también los muros de contención) | `terraforming.confirm` | código (terraformación 007 y 012-1) |
+| colocar un acopio / dar por preparado / recibir material / vaciar / retirar | `terraforming.place_stockpile`, `terraforming.prepare_stockpile`, `terraforming.stockpile_receive`, `terraforming.empty_stockpile`, `terraforming.retire_stockpile` | código |
+| reservar la tierra de los rellenos / liberar la de un relleno parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
+| sistema del estado de los acopios | `world.terraforming.stockpiles` | código |
+| bit de ocupación de una celda cerrada al paso | `NoWalking` (`CellOccupancy`) | código |
 | cancelar, demoler muro y extraer celda (propuesto) | `terraforming.cancel`, `terraforming.demolish_wall`, `terraforming.extract_cell` | terraformación 015, 012b y 020 |
 | procesos de atributos, trabajo y necesidades | `attributes.daily`, `work.assign`, `needs.step` (propuestos), `needs.shelter` | montaje 007 a 009 |
 | proceso: auditoría de conservación de recursos (fase 1) | `resources.audit` | montaje 016; lo registra 010a |
 
 ### Motivos de los evaluadores y rechazos (2026-12-13, del código)
 
-Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 a 6):
+Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 a 7):
 
 | Qué es | Identificador |
 |---|---|
@@ -481,6 +488,7 @@ Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 
 | solapa con otro encargo sin terminar | `overlaps_work_order` |
 | el talud no llega al terreno | `batter_does_not_land` |
 | pendiente excesiva (la misma que la fila `talud` de «Motivos, avisos y notas») | `slope_too_steep` |
+| el material de un muro no existe (`UnknownWallMaterial`, código 7) | `unknown_wall_material` |
 
 Motivos de ajuste del evaluador de caminos (`RoadPlanReasons`), además de `node_spacing`, `min_ring` y `overlap`:
 
@@ -488,6 +496,26 @@ Motivos de ajuste del evaluador de caminos (`RoadPlanReasons`), además de `node
 |---|---|
 | el trazo se mueve a un nodo cercano y se une a él (parámetro: nodo) | `joined_node` |
 | el trazo va a lo largo de un camino y lo reutiliza (parámetro: tramo) | `reused_road` |
+| el ancho pedido se sale del rango del tipo y se queda en el límite (parámetros: pedido y usado) | `adjusted_width` |
+| un nodo de rasante fija no queda a la altura del clic o a la escrita (parámetros: original y ajustada) | `adjusted_height` |
+
+### Ajustes de cámara (`Presentation`)
+
+Claves que escribirá la historia 015a de render-del-terreno-y-camara; todavía no hay archivo en `data/`. Las 18 primeras las fija su historia 007; las 7 últimas salen de las propiedades de `CameraSettings` [PREGUNTA: aplicada la recomendada: la forma de ADR-0026; las confirma la 015a].
+
+| Qué es | Identificador |
+|---|---|
+| desplazamiento y zoom | `pan_speed_factor`, `zoom_factor` |
+| distancias y vista completa | `min_distance_m`, `max_distance_cap_m`, `full_view_margin`, `view_distance_m` |
+| campo de visión, giro e inclinación | `field_of_view_deg`, `rotation_speed_deg_per_s`, `pitch_speed_deg_per_s`, `min_pitch_deg` |
+| vista inicial | `initial_pitch_deg`, `initial_distance_m` |
+| altura sobre el suelo | `min_height_above_ground_m` |
+| inclinación mínima de lejos | `far_min_pitch_deg`, `pitch_ref_distance_m`, `pitch_far_distance_m` |
+| duración de un vuelo | `min_flight_duration_s`, `max_flight_duration_s` |
+| rotación inicial / recorrido del vuelo más largo | `initial_yaw_deg`, `flight_ref_distance_m` |
+| órbita con el ratón / ángulo rasante | `orbit_sensitivity_deg_per_px`, `min_grazing_angle_deg` |
+| desplazamiento por el borde | `edge_scroll`, `edge_margin_px` |
+| vuelta suavizada tras un límite (`SmoothingSeconds`) | `smoothing_time_s` |
 
 ### Raíz de composición (propuesto, montaje 004 a 019)
 
