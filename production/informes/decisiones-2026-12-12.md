@@ -69,3 +69,4 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D54 | La 010b-2 se **parte**: 010b-2a (sobrante y acopio automático) y 010b-2b (previsión de horas, D53) | terraformación 010b-2 |
 | D55 | `min_flow_depth_m` tiene un **máximo de 0,01 m** (1 cm) | montaje 029 |
 | D56 | Permiso para crear el proyecto **`src/WaterGpu`** (`TheGrass.WaterGpu`, depende de GodotSharp) y añadirlo a la solución | hidrología 029 |
+| D57 | Terraformación 011 se **parte** (011a reservas desde acopios, 011b tierra y piedra comprometidas) y la obra reserva **todo el tramo de una vez** con un comando propio de terraformación, no montón a montón | terraformación 011 |
