@@ -34,6 +34,10 @@
 - CA-48, excepción «de su lote o de un encargo del mismo camino»: no hay lotes (019) ni encargos de camino (014a). Aquí se prueba la del propio encargo; las otras, cuando existan.
 - D63 (2026-12-13): la historia puede tocar **7 archivos**; el séptimo es `ValidationModeExecutor.cs`, que ahora termina también los tramos de muro.
 
+- D64 (2026-12-13): la comprobación de pendiente (`SlopeCheck.cs`) conoce los muros: un encargo que corta la celda del muro y rellena detrás ya no se rechaza con `SlopeTooSteep`. El muro cuenta como terreno hacia su lado alto hasta la coronación, sin pasar del extremo más alto: solo sostiene, nunca crea escalón.
+- D65 (2026-12-13): junto al lado alto de un muro se puede excavar mientras no se baje de la coronación. Cambia CA-48 (e); la especificación y `pruebas.md` las actualiza otra sesión.
+- Sesión r121-tierra (rama `sesion/r121-tierra`): D64 y D65 en `SlopeCheck.cs`, `TargetSurface.cs` y `WallSupport.cs`.
+
 ## Fuera de alcance
 - Material del muro (012-3); demolición (012b); cancelación (015).
 
@@ -59,12 +63,20 @@ N/A — implementar contra los criterios de aceptación.
 - `Evaluate_AFillHigherThanTheWallHolds_…` (CA-51): las 64 casillas sin rampa; `Evaluate_ABankThatDoesNotFitInTheArea_…`: se aceptaba.
 **Verde final** (lo rellena /dev-story): `dotnet build` sin avisos; `dotnet format --verify-no-changes` limpio; `dotnet test TheGrass.sln --filter "Category!=Slow"`: 7314 + 1303 pasan, 0 fallan; `World.Terraforming` y `Architecture` completas (con las lentas): 802 pasan. Sin soak (indicado por la sesión principal). Commits: test `5247fc66` y `5d5b9b28`, feat `4a4b5d4c`.
 
+**D64 y D65** (2026-12-13), `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WallSupportTests"`:
+- `Evaluate_ACutBesideTheHighFace_…` (cortar hasta la coronación): daba `muro_sin_apoyo`.
+- `Evaluate_ACutUnderAWallWithAFillBehind_IsBuildable`: daba `SlopeTooSteep`.
+- `Evaluate_AFillShortOfTheCrownBehindAWall_…` (defecto hallado en la revisión): daba `SlopeTooSteep`.
+
+Verde final: build y `dotnet format --verify-no-changes` limpios; rápidas 7319 + 1303, 0 fallan; `World.Terraforming` (sin lentas) y `Architecture`: 807. Sin soak. Commits: test `69a437e7`, feat `de7b9765`; test `62361b50`, fix `e91c81b2`.
+
 ## Decisiones propias
 - La cara del muro está en el borde de su celda: el talud se mide desde ahí, a media casilla del centro (CA-51: 103,466 m en la primera fila y 104 m en la segunda).
 - Un relleno no lleva talud contra la cara por debajo de la coronación: no entra en la celda del muro desde el lado alto ni sale de ella hacia el lado bajo.
 - La rampa sobre la coronación se aplica rebajando los niveles pedidos, desde el muro y solo por celdas contiguas del área que la superan. No se aplica si el lado bajo del muro queda también por encima de la coronación (muro enterrado).
 - Talud que no cabe en el área o pide más de `ancho_talud_max_m`: motivo `BatterDoesNotLand`.
-- «Vecina del lado alto» son las vecinas, también en diagonal, hacia el lado alto que no sean celdas de muro. Ahí vale cualquier corte, como dice CA-48 (e), aunque no baje de la coronación.
+- «Vecina del lado alto» son las vecinas, también en diagonal, hacia el lado alto que no sean celdas de muro. Ahí se puede cortar hasta la coronación, no por debajo (D65).
+- [PREGUNTA: aplicada la recomendada] En un muro en ladera, una vecina del lado alto respeta la coronación de **todos** los tramos de muro que la tocan, también en diagonal: manda la más alta.
 - El talud de un corte también cuenta: si baja por debajo de la base junto a un muro, el encargo se rechaza.
 - Solo protegen su apoyo los muros terminados.
 
@@ -80,8 +92,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Revisión de código
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/World/Terraforming/` (7) y `WallSupportTests.cs`
-1. La comprobación de pendiente (`SlopeCheck.cs`) sigue sin conocer los muros (pendiente de la 012-1): un encargo que corta la celda del muro y rellena el lado alto se rechaza con `SlopeTooSteep` — Consecuencia: el jugador no puede encargar un muro suelto con relleno detrás — Propuesta: deuda; arreglarlo pide un octavo archivo (se consulta antes).
+1. La comprobación de pendiente (`SlopeCheck.cs`) no conocía los muros — Consecuencia: el jugador no podía encargar un muro suelto con relleno detrás — Propuesta: arreglado en `de7b9765` (D64).
 2. `WallPlan` (`Walls.cs`) mide un muro nuevo sobre uno terminado desde la superficie y no desde la coronación (D62) — Consecuencia: se cobra dos veces la cara que ya existe — Propuesta: deuda (disparador: historia 012-3, que toca el material del muro); queda fuera de los 7 archivos.
 3. Un muro sin terminar no protege su apoyo: otro encargo sin celdas comunes puede cortar a su lado — Consecuencia: el muro se termina sin la tierra que sostenía — Propuesta: deuda (disparador: historia 025, revalidación).
 4. Cada tramo aplicado recorre todos los tramos para hallar los muros terminados — Consecuencia: posible coste cuadrático en encargos grandes — Propuesta: medir con SimCli.
 5. La cota efectiva solo se recalcula al aplicar un tramo — Consecuencia: otra vía que cambie la superficie (extracción, historias 019 y 020) dejaría la subida antigua — Propuesta: deuda (disparador: historia 020).
+
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SlopeCheck.cs`, `TargetSurface.cs`, `WallSupport.cs`, `WallSupportTests.cs` (D64 y D65)
+
+6. `SlopeCheck` contaba el muro como escalón propio cuando el terreno de detrás quedaba bajo la coronación — Consecuencia: rellenar contra un muro podía rechazarse por pendiente — Propuesta: arreglado en `e91c81b2`.
+7. `StandingWalls.CutBankFrom` sirve ahora también a la comprobación de pendiente y su nombre solo habla del talud de corte — Consecuencia: quien lo lea desde `SlopeCheck` puede entenderlo mal — Propuesta: deuda (disparador: próxima historia que toque `Batters.cs`; renombrar a `LevelTowards`).
