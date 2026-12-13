@@ -9,6 +9,7 @@ using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Tests.Content;
+using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Tests.Session;
@@ -27,7 +28,12 @@ internal static class SessionFixture
 
     public static readonly ContentSet Content = DataFolderTests.LoadBaseGame();
 
+    /// <summary>A world whose river brings no water: the tests that are not about the water run days cheaply.</summary>
     public static SessionRequest Request(string seed = Seed, params LoadedMod[] mods) =>
+        RequestWithRiver(seed, mods) with { Ports = new SessionPorts { WaterSolver = DryRiverSolver.Make } };
+
+    /// <summary>The ports of a host: the CPU twin with the river of data/, at its real cost (about 70 ms a step).</summary>
+    public static SessionRequest RequestWithRiver(string seed = Seed, params LoadedMod[] mods) =>
         new(Content, seed, mods, new SessionPorts(), Terrain(), ReadDelaySteps);
 
     public static void Run(GameSession session, int steps)
@@ -64,10 +70,49 @@ internal static class SessionFixture
             BottomSubstrate = new byte[MapSide * MapSide],
             BottomTop = levels,
             Occupancy = new byte[MapSide * MapSide],
-            RiverInlets = [.. Enumerable.Range(14, 4).Select(row => new CellIndex(row * MapSide))],
-            RiverOutlets = [.. Enumerable.Range(0, MapSide).Select(row => new CellIndex((row * MapSide) + MapSide - 1))],
+            // A river that leaves the map beside where it enters, so that the water stays in one corner and costs
+            // the tests of the root little.
+            RiverInlets = [new CellIndex(1)],
+            RiverOutlets = [new CellIndex(0), new CellIndex(2)],
         };
     }
+}
+
+/// <summary>The CPU twin, without the water of the river: everything else of the water runs as in a game.</summary>
+internal sealed class DryRiverSolver(IWaterSolver twin) : IWaterSolver
+{
+    public static IWaterSolver Make(GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters) =>
+        new DryRiverSolver(new SessionPorts().WaterSolver(shape, bed, parameters));
+
+    public void Load(WaterState state) => twin.Load(state);
+
+    public void BeginStep(long worldStep, WaterStepInput input, int substeps) => twin.BeginStep(
+        worldStep,
+        new WaterStepInput
+        {
+            ElevationEdits = input.ElevationEdits,
+            Withdrawals = input.Withdrawals,
+            Transfers = input.Transfers,
+            Deposits = input.Deposits,
+            Rain = input.Rain,
+            Outlets = input.Outlets,
+        },
+        substeps);
+
+    public int Advance(int maxSubsteps) => twin.Advance(maxSubsteps);
+
+    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
+        twin.TryTakeSummary(worldStep, out summary);
+
+    public WaterChunkSummary WaitSummary(long worldStep) => twin.WaitSummary(worldStep);
+
+    public void RequestSheet(long worldStep) => twin.RequestSheet(worldStep);
+
+    public bool TryTakeSheet(out WaterSheet sheet) => twin.TryTakeSheet(out sheet);
+
+    public WaterState ExportState() => twin.ExportState();
+
+    public void Dispose() => twin.Dispose();
 }
 
 /// <summary>A mod written for a test: it does what it is given in its Initialize.</summary>

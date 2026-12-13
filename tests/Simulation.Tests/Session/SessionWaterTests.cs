@@ -18,6 +18,9 @@ public sealed class SessionWaterTests
 {
     private const int StepsPerDay = 1_440;
 
+    // An hour of game: the water of the river is already in the summary that is published, R steps behind.
+    private const int RiverSteps = 60;
+
     // CA-MON018-1
     [Fact]
     public void Build_MountsTheWaterProcessesInTheirPhases()
@@ -43,7 +46,7 @@ public sealed class SessionWaterTests
     [Fact]
     public void Build_MakesTheSolverThroughThePortOnTheTerrainWithTheParametersOfData()
     {
-        var request = SessionFixture.Request();
+        var request = SessionFixture.RequestWithRiver();
         var made = new List<(GridShape Shape, Elevation[] Bed, WaterSolverParameters Parameters)>();
         var cpu = request.Ports.WaterSolver;
         var ports = request.Ports with
@@ -63,13 +66,26 @@ public sealed class SessionWaterTests
         Assert.Equal(ParametersOfData(), madeParameters);
     }
 
-    // CA-MON018-2: the river flows in from the first step on, and three days run.
+    // CA-MON018-2: three days of every water process, deferred states included, with a river that brings nothing;
+    // the river of data/ costs about 100 s a day of game on this map.
     [Fact]
-    public void ThreeDaysWithTheRiver_RunAndLeaveWaterOnTheMap()
+    public void ThreeDaysWithTheWaterMounted_RunAndEvaluateTheStatesOfEachDay()
     {
         var session = GameSession.Build(SessionFixture.Request());
 
         SessionFixture.Run(session, 3 * StepsPerDay);
+
+        Assert.Equal(3 * StepsPerDay, session.World.StepCount);
+        // The game starts into its first day, so its third close falls within the third day of steps.
+        Assert.InRange(session.Water.Publication.Sheet!.Step, (2 * StepsPerDay) + 1, 3 * StepsPerDay);
+    }
+
+    // CA-MON018-2: the river flows in from the first step on.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void AnHourOfTheRiver_LeavesWaterOnTheMap()
+    {
+        var session = PlayedWithTheRiver();
 
         var summary = session.Water.Publication.Summary;
         Assert.NotNull(summary);
@@ -88,23 +104,26 @@ public sealed class SessionWaterTests
     }
 
     // CA-MON018-3
+    [Trait("Category", "Slow")]
     [Fact]
-    public void SavedAtADayBoundaryAndLoaded_GoesOnWithTheHashOfTheGameNeverSaved()
+    public void SavedAtAStepBoundaryAndLoaded_GoesOnWithTheHashOfTheGameNeverSaved()
     {
-        var continuous = PlayedADay();
-        var loaded = Loaded(SessionContinuityTests.SaveFile(PlayedADay()));
+        var continuous = PlayedWithTheRiver();
+        var loaded = Loaded(SessionContinuityTests.SaveFile(PlayedWithTheRiver()));
 
-        SessionFixture.Run(continuous, StepsPerDay / 4);
-        SessionFixture.Run(loaded, StepsPerDay / 4);
+        SessionFixture.Run(continuous, RiverSteps / 2);
+        SessionFixture.Run(loaded, RiverSteps / 2);
 
+        Assert.NotEqual(0, continuous.Water.Publication.Summary!.At(new TerrainChunk(0)).WetCells);
         Assert.Equal(continuous.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
     }
 
     // CA-MON018-4: a wet chunk has its ceiling in a publication between steps.
+    [Trait("Category", "Slow")]
     [Fact]
-    public void ADayWithTheRiver_PublishesTheCeilingOfTheWetChunksBetweenSteps()
+    public void AnHourOfTheRiver_PublishesTheCeilingOfTheWetChunksBetweenSteps()
     {
-        var session = PlayedADay();
+        var session = PlayedWithTheRiver();
 
         var rows = CeilingBetweenSteps(session);
 
@@ -131,10 +150,11 @@ public sealed class SessionWaterTests
     }
 
     // CA-MON018-4: a loaded game is delivered with the ceiling of the saved one.
+    [Trait("Category", "Slow")]
     [Fact]
     public void ALoadedGame_IsDeliveredWithTheCeilingOfTheSavedOne()
     {
-        var saved = PlayedADay();
+        var saved = PlayedWithTheRiver();
         var loaded = Loaded(SessionContinuityTests.SaveFile(saved));
 
         Assert.True(loaded.View.TryTakeNext(out var publication));
@@ -207,16 +227,17 @@ public sealed class SessionWaterTests
         };
     }
 
-    private static GameSession PlayedADay()
+    private static GameSession PlayedWithTheRiver()
     {
-        var session = GameSession.Build(SessionFixture.Request());
-        SessionFixture.Run(session, StepsPerDay);
+        var session = GameSession.Build(SessionFixture.RequestWithRiver());
+        SessionFixture.Run(session, RiverSteps);
         return session;
     }
 
     private static GameSession Loaded(byte[] save)
     {
-        var load = SessionLoad.Load(new MemoryStream(save), _ => SessionFixture.Request(), new ContentAliasTable([]));
+        var load = SessionLoad.Load(
+            new MemoryStream(save), _ => SessionFixture.RequestWithRiver(), new ContentAliasTable([]));
 
         Assert.Null(load.Result.Detail);
         return load.Session!;
