@@ -29,6 +29,7 @@
 
 ## Notas de implementación
 - Se revisa cuando exista la épica de hidrología.
+- **Pendiente D60** (decisión del usuario, `production/informes/decisiones-2026-12-12.md`; anotado por montaje 018 el 2026-12-13): al empezar la partida, con el agua ya asentada, se evalúan los estados de las celdas (`CellWaterStates.Evaluate` con la foto del agua asentada), para que el cauce no se lea seco el primer día. Montaje 018 monta el agua vacía; quien entregue el agua asentada a la raíz hace también esa evaluación, con su test (deuda 3 de hidrología 025).
 
 ## Fuera de alcance
 - El solver.

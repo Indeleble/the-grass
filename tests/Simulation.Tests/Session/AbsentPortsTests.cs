@@ -86,11 +86,11 @@ public sealed class AbsentPortsTests
 
         Assert.Equal(
             [
-                "AbsentAttributesDaily", "AbsentCampsiteStep", "AbsentDeclineAges", "AbsentEffectiveHealth",
-                "AbsentExtraDeathRisk", "AbsentFoundersStep", "AbsentHomeCapacity", "AbsentHomeCellSource",
-                "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations", "AbsentNeedSources",
-                "AbsentNeedSupply", "AbsentSettlementStep", "AbsentSettlerMovement", "AbsentWaterSource",
-                "AbsentWorkAssign",
+                "AbsentAttributesDaily", "AbsentCampsiteStep", "AbsentCellMoisture", "AbsentDeclineAges",
+                "AbsentEffectiveHealth", "AbsentExtraDeathRisk", "AbsentFoundersStep", "AbsentHomeCapacity",
+                "AbsentHomeCellSource", "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations",
+                "AbsentNeedSources", "AbsentNeedSupply", "AbsentRain", "AbsentSettlementStep", "AbsentSettlerMovement",
+                "AbsentWaterSource", "AbsentWorkAssign", "AbsentYearType",
             ],
             absent.Select(type => type.Name));
         foreach (var type in absent)
@@ -175,8 +175,8 @@ public sealed class AbsentPortsTests
     {
         Assert.Equal(
             [
-                "attributes", "buildings", "campsite", "founders", "health", "needs_resources_bridge", "settlement",
-                "settler_transport", "storage", "water", "work",
+                "attributes", "buildings", "campsite", "climate", "founders", "health", "needs_resources_bridge",
+                "needs_water_source", "settlement", "settler_transport", "soil_moisture", "storage", "work",
             ],
             new SessionPorts().AbsentSystems);
     }
@@ -187,7 +187,7 @@ public sealed class AbsentPortsTests
         var double_ = new Present();
 
         Assert.DoesNotContain("storage", new SessionPorts { Sources = double_ }.AbsentSystems);
-        Assert.DoesNotContain("water", new SessionPorts { Water = double_ }.AbsentSystems);
+        Assert.DoesNotContain("needs_water_source", new SessionPorts { Water = double_ }.AbsentSystems);
         Assert.DoesNotContain("health", new SessionPorts { ExtraDeathRisk = double_ }.AbsentSystems);
         Assert.DoesNotContain("settler_transport", new SessionPorts { Movement = double_ }.AbsentSystems);
     }

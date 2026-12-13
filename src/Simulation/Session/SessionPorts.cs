@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
+using TheGrass.Simulation.Water;
 
 namespace TheGrass.Simulation.Session;
 
@@ -29,6 +30,15 @@ public sealed record SessionPorts
 
     public IExtraDeathRisk ExtraDeathRisk { get; init; } = AbsentExtraDeathRisk.Instance;
 
+    /// <summary>The CPU twin unless the host gives another, such as that of the GPU (hydrology 029).</summary>
+    public WaterSolverFactory WaterSolver { get; init; } = SessionWater.CpuSolver;
+
+    public IRainSource Rain { get; init; } = AbsentRain.Instance;
+
+    public IYearTypeSource YearTypes { get; init; } = AbsentYearType.Instance;
+
+    public ICellMoisture CellMoisture { get; init; } = AbsentCellMoisture.Instance;
+
     /// <summary>
     /// The systems a neutral stands for, in ordinal order, so that two runs can be compared knowing what world
     /// each one was. Attributes and work have no port: their neutrals are processes; settlement, campsite and
@@ -43,13 +53,19 @@ public sealed record SessionPorts
                 || HousingPlaces is AbsentHousingPlaces
                 || HomeCapacity is AbsentHomeCapacity),
             ("campsite", true),
+
+            // [PREGUNTA: aplicada la recomendada — the type of year is of climate, as the rain]
+            ("climate", Rain is AbsentRain || YearTypes is AbsentYearType),
             ("founders", true),
             ("health", ExtraDeathRisk is AbsentExtraDeathRisk),
             ("needs_resources_bridge", Reservations is AbsentNeedReservations || Supply is AbsentNeedSupply),
+
+            // The drinking water of needs, not hydrology, which is mounted.
+            ("needs_water_source", Water is AbsentWaterSource),
             ("settlement", true),
             ("settler_transport", Movement is AbsentSettlerMovement),
+            ("soil_moisture", CellMoisture is AbsentCellMoisture),
             ("storage", Sources is AbsentNeedSources),
-            ("water", Water is AbsentWaterSource),
             ("work", true),
         }
         .Where(entry => entry.IsAbsent)

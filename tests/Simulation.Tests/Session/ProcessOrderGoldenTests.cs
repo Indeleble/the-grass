@@ -22,11 +22,15 @@ public sealed class ProcessOrderGoldenTests
             [
                 "Commands: resources.audit",
                 "Commands: terrain.changes",
+                "PerStep: water.inputs",
+                "PerStep: water.step",
+                "PerStep: water.publish",
                 "PerStep: work.assign",
                 "PerStep: needs.step",
                 "Daily: attributes.daily",
                 "Daily: lifecycle.daily",
                 "Daily: needs.shelter",
+                "Daily: water.cell_states",
                 "Subscribers: mods.host",
             ],
             order);

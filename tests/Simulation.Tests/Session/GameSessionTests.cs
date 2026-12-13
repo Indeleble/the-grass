@@ -176,8 +176,9 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "alerts", "attributes", "buildings", "campsite", "founders", "health", "needs_resources_bridge",
-                "settlement", "settler_transport", "storage", "water", "work",
+                "alerts", "attributes", "buildings", "campsite", "climate", "founders", "health",
+                "needs_resources_bridge", "needs_water_source", "settlement", "settler_transport", "soil_moisture",
+                "storage", "work",
             ],
             session.AbsentSystems);
         Assert.Empty(session.Mods);
@@ -289,7 +290,7 @@ public sealed class GameSessionTests
         Assert.Equal(
             [
                 "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "settlers.lifecycle",
-                "settlers.needs", "world.terrain",
+                "settlers.needs", "water", "world.terrain",
             ],
             session.World.SavableStates().Select(state => state.SystemId));
         Assert.NotNull(session.Saves.RequestSave(SaveMode.Frozen).Sections);
