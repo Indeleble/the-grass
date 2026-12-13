@@ -267,6 +267,7 @@ public class ConfirmWorkOrderTests
         [
             new TargetCell(Cell(20, 20), new Elevation(Ground - (3 * Metre))),
             new TargetCell(Cell(21, 20), new Elevation(Ground)),
+            new TargetCell(Cell(20, 21), new Elevation(Ground)),
         ]);
 
         AssertRejected(WorkOrderRejections.SlopeTooSteep, outcome);
