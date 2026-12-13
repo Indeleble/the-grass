@@ -190,6 +190,24 @@ public sealed class TerrainFollowingProfileTests
             expected == PlanPartClass.NotBuildable, HasReason(part, RoadPlanReasons.TerrainAdjustment)));
     }
 
+    // Two hollows of 0.8 m under the platform of a crossroads, which no vertex of its outline sees.
+    [Fact]
+    public void HollowInsideAPlatform_CountsAgainstItsPlane()
+    {
+        var terrain = TestTerrain.Of((x, z) => z == Z && Math.Abs(x - 101_000) == 2_000 ? -8_000 : 0);
+        var centre = new Mm2(101_000, Z);
+        var plan = Plan(
+            Section(4_000, centre, new(81_000, Z)),
+            Section(4_000, centre, new(121_000, Z)),
+            Section(4_000, centre, new(101_000, 81_000)),
+            Section(4_000, centre, new(101_000, 121_000)));
+
+        var parts = Evaluate(terrain, plan, new RoadTestNetwork()).Parts;
+
+        Assert.All(parts, part => Assert.Contains(part.Reasons, reason =>
+            reason.Code == RoadPlanReasons.TerrainAdjustment && reason.Parameters[0] == 0 && reason.Parameters[1] == 0));
+    }
+
     [Fact]
     public void Evaluation_OnARelief_IsTheSameTwice()
     {
