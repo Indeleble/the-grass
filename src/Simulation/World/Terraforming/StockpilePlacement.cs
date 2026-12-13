@@ -44,11 +44,15 @@ public sealed class StockpilePlacement(
     public IReadOnlyList<StockpileId> ReceiversFor(StockpileId source)
     {
         stockpiles.TryGet(source, out var from);
-        var origin = CentreOf(from.Cells);
+        return [.. ReceiversNear(CentreOf(from.Cells)).Where(id => id != source)];
+    }
+
+    /// <summary>The stockpiles that can receive what is left at a point: the nearest first, ties by id.</summary>
+    internal IReadOnlyList<StockpileId> ReceiversNear((long X, long Z) origin)
+    {
         return
         [
             .. stockpiles.Ids
-                .Where(id => id != source)
                 .Select(id => stockpiles.TryGet(id, out var other) ? other : default)
                 .Where(other => other.IsPrepared && !other.IsWet && !IsUnderAWorkOrder(other.Cells))
                 .OrderBy(other => SquaredDistance(origin, CentreOf(other.Cells)))
@@ -60,7 +64,7 @@ public sealed class StockpilePlacement(
     private bool IsOverAStockpile(ImmutableArray<CellIndex> cells) =>
         stockpiles.Ids.Any(id => stockpiles.TryGet(id, out var other) && other.Cells.Intersect(cells).Any());
 
-    private (long X, long Z) CentreOf(ImmutableArray<CellIndex> cells)
+    internal (long X, long Z) CentreOf(ImmutableArray<CellIndex> cells)
     {
         long x = 0;
         long z = 0;

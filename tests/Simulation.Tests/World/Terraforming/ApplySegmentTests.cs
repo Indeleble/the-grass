@@ -575,7 +575,12 @@ public class ApplySegmentTests
 
         public ImmutableArray<MaterialVolume> Apply(in TerrainEdit edit)
         {
-            FirstCells.Add(edit.Cells.Span[0].Cell);
+            // Only the earthworks: the stockpile of a cut also closes its cells.
+            if (edit.Cells.Length > 0)
+            {
+                FirstCells.Add(edit.Cells.Span[0].Cell);
+            }
+
             return inner.Apply(edit);
         }
     }

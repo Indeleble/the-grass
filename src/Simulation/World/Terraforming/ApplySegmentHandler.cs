@@ -11,8 +11,6 @@ public sealed class ApplySegmentHandler(
     ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage)
     : ICommandHandler<ApplySegmentCommand>
 {
-    private (StockpileSurplus, IStorageSites) Stored => (surplus, storage);
-
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
     {
         if (!IsPendingEarthwork(command.Segment, out var segment))
@@ -27,7 +25,17 @@ public sealed class ApplySegmentHandler(
     public long Apply(in ApplySegmentCommand command, in CommandContext context)
     {
         orders.Segments.TryGet(command.Segment, out var segment);
-        editor.Apply(EditOf(segment, command));
+        var edit = EditOf(segment, command);
+        var volumes = editor.Apply(edit);
+
+        // Before the order finishes, so that its own footprint still takes no stockpile.
+        if (segment.Task == SegmentTask.Cut)
+        {
+            foreach (var closure in surplus.Deposit(new Excavated(edit.Cells, volumes), storage))
+            {
+                StockpileHandler.KeepOccupancy(editor, closure);
+            }
+        }
 
         // Each move is refused when it does not apply: the order is already started, or has segments left.
         orders.TryMove(segment.Order, WorkOrderState.Started);

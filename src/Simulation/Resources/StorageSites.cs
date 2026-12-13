@@ -47,5 +47,10 @@ public sealed class StorageSites(ResourceState state) : IStorageSites
         state.Sites.Deposit(destination, lot!);
     }
 
-    public void Enter(SiteId site, Lot lot) => throw new NotImplementedException();
+    public void Enter(SiteId site, Lot lot)
+    {
+        ArgumentNullException.ThrowIfNull(lot);
+        state.Sites.Deposit(site, lot);
+        state.Sites.Audit.Entered(lot.Variant, lot.Quantity);
+    }
 }

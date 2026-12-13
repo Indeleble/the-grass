@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Resources;
@@ -52,9 +54,91 @@ public readonly record struct Excavated(
 public sealed class StockpileSurplus(
     Stockpiles stockpiles, StockpilePlacement placement, ExcavatedMaterials materials, SurplusGround ground)
 {
+    // Text ids of the catalogue of resources, which the behaviour of an excavation names.
+    private const string Earth = "earth";
+    private const string Stone = "stone";
+
     // The storage comes with each call: only command handlers may be given write access.
 
-    /// <summary>Returns the stockpiles that received something, each once.</summary>
-    public IReadOnlyList<StockpileId> Deposit(in Excavated excavated, IStorageSites storage) =>
-        throw new NotImplementedException($"{stockpiles}{placement}{materials}{ground}");
+    /// <summary>Leaves all of it and returns the edits that close the stockpiles that received it, for the
+    /// handler to apply.</summary>
+    public IReadOnlyList<TerrainEdit> Deposit(in Excavated excavated, IStorageSites storage)
+    {
+        ArgumentNullException.ThrowIfNull(storage);
+        var origin = placement.CentreOf([.. excavated.Cut.ToArray().Select(change => change.Cell)]);
+        var filled = new SortedSet<StockpileId>();
+        foreach (var volume in excavated.Volumes)
+        {
+            var left = volume.Volume.CubicCentimetres;
+            while (left > 0)
+            {
+                var (target, room) = TargetFor(origin, storage);
+                var quantity = Math.Min(left, room);
+                stockpiles.TryGet(target, out var stockpile);
+                storage.Enter(stockpile.Site, LotOf(volume, excavated.Cut, quantity));
+                filled.Add(target);
+                left -= quantity;
+            }
+        }
+
+        return [.. filled.Select(stockpiles.OccupancyOf)];
+    }
+
+    private (StockpileId Id, long Room) TargetFor((long X, long Z) origin, IStorageSites storage)
+    {
+        foreach (var id in placement.ReceiversNear(origin))
+        {
+            var room = stockpiles.Capacity.CubicCentimetres - stockpiles.ContentOf(id);
+            if (room > 0)
+            {
+                return (id, room);
+            }
+        }
+
+        return (MakeAutomatic(origin, storage), stockpiles.Capacity.CubicCentimetres);
+    }
+
+    private StockpileId MakeAutomatic((long X, long Z) origin, IStorageSites storage)
+    {
+        // Earth and stone are never lost, so a map without a single free cell cannot be gone on with.
+        if (!ground.Search.TryFind(origin.X, origin.Z, IsFree, out var cell))
+        {
+            throw new InvalidOperationException("There is no free cell for a stockpile of what is excavated.");
+        }
+
+        var id = stockpiles.AddAutomatic(cell, storage.Create());
+        stockpiles.EvaluateWater(id, ground.Water);
+        return id;
+    }
+
+    private bool IsFree(CellIndex cell) =>
+        placement.WhyNot([cell]) == ReasonCode.None
+        && ground.Water.DepthMm(cell) < stockpiles.VisibleDepthMm
+        && !ground.Ground.IsRoadOrWetPile(cell);
+
+    private Lot LotOf(in MaterialVolume volume, ReadOnlyMemory<CellThickness> cut, long quantity)
+    {
+        if (materials.Substrates[volume.Substrate].IsRock)
+        {
+            return Lot.Create(materials.Resources, Stone, quantity);
+        }
+
+        (string, string)[] discrete =
+        [
+            ("substrate", materials.SubstrateIds[volume.Substrate]),
+            ("soil", volume.HasSoil ? "with" : "without"),
+        ];
+        if (!volume.HasSoil)
+        {
+            return Lot.Create(materials.Resources, Earth, quantity, discrete);
+        }
+
+        var soil = materials.Soil.ValuesOf(cut, volume.Substrate);
+        return Lot.Create(
+            materials.Resources,
+            Earth,
+            quantity,
+            discrete,
+            [("organic_matter_pct", soil.OrganicMatterThousandths), ("ph", soil.PhThousandths)]);
+    }
 }
