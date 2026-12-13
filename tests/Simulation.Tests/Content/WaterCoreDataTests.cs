@@ -193,6 +193,8 @@ public sealed class WaterCoreDataTests : IDisposable
         { "diffusion_theta", "1.01" },
         { MinFlowDepth, "0" },
         { MinFlowDepth, "-0.0001" },
+        { MinFlowDepth, "0.0101" },
+        { MinFlowDepth, "1" },
         { "activation_period_substeps", "0" },
         { "activation_period_substeps", "17" },
         { "min_substeps", "0" },

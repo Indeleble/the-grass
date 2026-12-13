@@ -56,6 +56,7 @@
       "description": "A face with a sheet of water no deeper than this, in metres, carries no surface flow.",
       "type": "number",
       "exclusiveMinimum": 0,
+      "maximum": 0.01,
       "x-class": "natural"
     },
     "activation_period_substeps": {
