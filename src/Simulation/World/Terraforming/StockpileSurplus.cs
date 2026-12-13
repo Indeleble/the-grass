@@ -101,8 +101,33 @@ public sealed class StockpileSurplus(
         return [.. filled.Select(stockpiles.OccupancyOf)];
     }
 
-    public IReadOnlyList<int> AutomaticsFor(IReadOnlyList<long> cuts, IReadOnlyList<CellIndex> footprint) =>
-        new int[stockpiles.Ids.Count < 0 ? 0 : cuts?.Count ?? 0];
+    // The same as Deposit does: every one that can receive is filled before a new one is made, so only the
+    // total room matters and not where each one is.
+    public IReadOnlyList<int> AutomaticsFor(IReadOnlyList<long> cuts, IReadOnlyList<CellIndex> footprint)
+    {
+        ArgumentNullException.ThrowIfNull(cuts);
+        ArgumentNullException.ThrowIfNull(footprint);
+        var capacity = stockpiles.Capacity.CubicCentimetres;
+        var free = RoomOutside(footprint.ToHashSet());
+        var made = new int[cuts.Count];
+        for (var at = 0; at < made.Length; at++)
+        {
+            free -= cuts[at];
+            if (free < 0)
+            {
+                made[at] = checked((int)((-free + capacity - 1) / capacity));
+                free += made[at] * capacity;
+            }
+        }
+
+        return made;
+    }
+
+    // Those on the order itself will be under it when its cuts finish.
+    private long RoomOutside(HashSet<CellIndex> footprint) =>
+        placement.ReceiversNear(default)
+            .Where(id => stockpiles.TryGet(id, out var stockpile) && !stockpile.Cells.Any(footprint.Contains))
+            .Sum(id => stockpiles.Capacity.CubicCentimetres - stockpiles.ContentOf(id));
 
     private (StockpileId Id, long Room) TargetFor((long X, long Z) origin, IStorageSites storage)
     {
