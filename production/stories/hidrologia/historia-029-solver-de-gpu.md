@@ -1,7 +1,7 @@
 # Historia 029: Solver de GPU: proyecto, búferes, arranque y arnés
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: En curso
+> **Estado**: En curso — INCOMPLETE: CA-HID029-6 parado (necesita `src/Game/HostedGame.cs`, ver «Bloqueos»); el resto, hecho y revisado
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -27,13 +27,13 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] CA-HID029-1 (E1): `Load` seguido de `ExportState` devuelve el mismo `WaterState` bit a bit: lámina, caudales (por sus bits) y resto por cara. Se lee y se carga con el acceso en bloque de la historia 042, una llamada por búfer.
-- [ ] CA-HID029-2 (E1 cruzado): un estado exportado por la gemela y cargado en la GPU, y al revés, vuelve idéntico. Sin paso de por medio: solo carga y exportación.
-- [ ] CA-HID029-3: los búferes del estado no se filtran ni se normalizan (búferes de almacenamiento, o `R32_SINT` y `R32_SFLOAT`): los bits suben y bajen intactos.
-- [ ] CA-HID029-4: el fondo va en `int32`. `Load` rechaza, con el mismo tipo de excepción que la gemela ante un estado inválido, un fondo con el que fondo × 4 + agua desborda 32 bits; la gemela usa `long` y no tiene ese límite.
-- [ ] CA-HID029-5: un equipo sin compute falla al arrancar con un diagnóstico.
-- [ ] CA-HID029-6: `Game` inyecta el solver de GPU por `SessionPorts`, sin otro montaje.
-- [ ] CA-HID029-7 (arnés): existe el arnés con ventana de `tests/WaterGpu.Harness/`: carga los dos solvers en el mismo proceso, ejecuta un caso por nombre y escribe su resultado en la salida estándar con un código de salida distinto de cero si falla. Los criterios 1 a 4 son sus primeros casos; las historias 029d, 029b y 029c añaden los suyos.
+- [x] CA-HID029-1 (E1): `Load` seguido de `ExportState` devuelve el mismo `WaterState` bit a bit: lámina, caudales (por sus bits) y resto por cara. Se lee y se carga con el acceso en bloque de la historia 042, una llamada por búfer. — caso `load-export`
+- [x] CA-HID029-2 (E1 cruzado): un estado exportado por la gemela y cargado en la GPU, y al revés, vuelve idéntico. Sin paso de por medio: solo carga y exportación. — casos `export-cpu-load-gpu` y `export-gpu-load-cpu`
+- [x] CA-HID029-3: los búferes del estado no se filtran ni se normalizan (búferes de almacenamiento, o `R32_SINT` y `R32_SFLOAT`): los bits suben y bajen intactos. — búferes de almacenamiento; `load-export` con −0, subnormales y ±máximo finito
+- [x] CA-HID029-4: el fondo va en `int32`. `Load` rechaza, con el mismo tipo de excepción que la gemela ante un estado inválido, un fondo con el que fondo × 4 + agua desborda 32 bits; la gemela usa `long` y no tiene ese límite. — caso `bed-overflow` (borde exacto aceptado, +1 rechazado con `ArgumentException`, sin cambiar lo cargado)
+- [x] CA-HID029-5: un equipo sin compute falla al arrancar con un diagnóstico. — caso `no-compute` (con `--rendering-method gl_compatibility`)
+- [ ] CA-HID029-6: `Game` inyecta el solver de GPU por `SessionPorts`, sin otro montaje. — **PARADO**: ver «Bloqueos»
+- [x] CA-HID029-7 (arnés): existe el arnés con ventana de `tests/WaterGpu.Harness/`: carga los dos solvers en el mismo proceso, ejecuta un caso por nombre y escribe su resultado en la salida estándar con un código de salida distinto de cero si falla. Los criterios 1 a 4 son sus primeros casos; las historias 029d, 029b y 029c añaden los suyos.
 
 ## Notas de implementación
 - El resto por cara es estado que se exporta y se carga (D9; agua-nucleo §2): unos 32 MB de GPU a 4 km. D20: el búfer del resto es el mismo entero de coma fija de 2⁻³⁰ que `WaterState`; no hay conversión ni cuantización.
@@ -50,9 +50,8 @@
 - src/WaterGpu/GpuWaterSolver.cs (nuevo)
 - src/WaterGpu/GpuWaterBuffers.cs (nuevo)
 - TheGrass.sln
-- src/Game/TheGrass.Game.csproj
-- src/Game/SessionHost.cs
-- Test: tests/WaterGpu.Harness/project.godot, tests/WaterGpu.Harness/WaterGpu.Harness.csproj, tests/WaterGpu.Harness/GpuHarness.cs, tests/WaterGpu.Harness/gpu_harness.tscn (nuevos)
+- Sin tocar, por el bloqueo de CA-HID029-6: src/Game/TheGrass.Game.csproj, src/Game/SessionHost.cs
+- Test: tests/WaterGpu.Harness/project.godot, WaterGpu.Harness.csproj, GpuHarness.cs, HarnessCases.cs, gpu_harness.tscn y los `.uid` de Godot (nuevos)
 
 ## Casos de prueba
 Casos del arnés: `load-export`, `export-cpu-load-gpu`, `export-gpu-load-cpu`, `bed-overflow`.
@@ -67,7 +66,37 @@ case export-gpu-load-cpu: FAIL - NotImplementedException: The method or operatio
 case bed-overflow: FAIL - NotImplementedException: The method or operation is not implemented.           (exit=1)
 case no-compute: FAIL - NotImplementedException: The method or operation is not implemented.             (exit=1)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): el mismo comando, una ejecución por caso, con `GpuWaterSolver` implementado (feat `9a1d3a8a`):
+```
+case load-export: PASS            (exit=0)
+case export-cpu-load-gpu: PASS    (exit=0)
+case export-gpu-load-cpu: PASS    (exit=0)
+case bed-overflow: PASS           (exit=0)
+diagnostic: The water needs a GPU with compute shaders (Vulkan or Direct3D 12): this renderer has no rendering device. Start the game with the Forward+ or Mobile renderer on a GPU that supports them.
+case no-compute: PASS             (exit=0)
+```
+`dotnet build` sin warnings; `dotnet format --verify-no-changes` OK en `WaterGpu` y en el arnés; `dotnet test TheGrass.sln --filter "Category!=Slow"`: 8626 pasan, 0 fallan. No cambia `Simulation` ni `data/`: sin lentas ni soak.
+APIs de `RenderingDevice` verificadas con Context7 (docs de Godot 4.7): `RenderingServer.GetRenderingDevice`, `StorageBufferCreate`, `BufferUpdate`, `BufferGetData` y `FreeRid`.
+
+## Bloqueos
+- **CA-HID029-6 (inyectar en `Game`).** `SessionHost` no llega a `SessionPorts`: la partida la crea `HostedGame.Create(dataFolder, seed)`, con un constructor privado, y cambiarla pide `src/Game/HostedGame.cs`, que no está entre las rutas de la sesión y sería el 7.º archivo. Además, inyectarlo hoy no sirve: el primer paso lanzaría `NotImplementedException` (029b–029d) y el dispositivo principal se usaría desde el hilo de creación y el del ejecutor (salvedad M1 de ADR-0001). Propuesta: mover el criterio a la 029b (o a una historia de montaje tras ella), con `HostedGame.cs` y el envío de las llamadas al hilo de render.
+
+## Desviaciones
+- Las dependencias (042, 040, 043, 015, montaje 013 y 018) están `Implementada`, no `Hecha`; montaje 018 está aparcada sin integrar (D66) y esta rama se construye encima.
+- La rama es `sesion/r124-gpu`, no la de la cabecera original.
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada]` `TheGrass.WaterGpu` usa `Microsoft.NET.Sdk` con `PackageReference GodotSharp [4.7.2]` (`src/WaterGpu/WaterGpu.csproj`), no `Godot.NET.Sdk`, que es para proyectos de Godot.
+- El arnés no está en `TheGrass.sln`: es un proyecto de Godot y `dotnet test` no lo ejecuta. Se compila con su `csproj` y se importa una vez con `--headless --import`.
+- Quinto caso `no-compute` para CA-HID029-5, que la lista de casos no tenía.
+- El búfer del fondo (`int32`) se crea y se sube en el constructor; lo usará la 029b.
+- `Load` rechaza el desborde con `ArgumentException`, el tipo que lanza la gemela ante un estado de otra rejilla; un fondo × 4 fuera de `int32` se rechaza ya en el constructor (`ArgumentOutOfRangeException`).
+- Los métodos del paso, el resumen y la lámina lanzan `NotImplementedException` con el nombre de las historias 029b–029d.
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: src/WaterGpu/*, tests/WaterGpu.Harness/*
+1. El `RenderingDevice` principal se usa desde el hilo que llama al solver; en el juego serían el hilo de creación y el del ejecutor (ADR-0001, salvedad M1). — Consecuencia: errores o carreras con el render en cuanto `Game` lo inyecte. — Propuesta: deuda (disparador: CA-HID029-6 / historia 029b): enviar las llamadas con `RenderingServer.CallOnRenderThread` y esperar su resultado.
+2. `GpuWaterSolver.Dispose` no es idempotente: si se llama dos veces, `FreeRid` se repite y Godot escribe un error. — Consecuencia: ruido en el registro si un dueño lo libera dos veces. — Propuesta: deuda (disparador: historia 029b, al añadir los recursos del núcleo).
 
 ## Dependencias
 - Revisión previa de la equivalencia: hecha (`production/informes/revisiones/gpu-equivalencia-2026-12-13.md`); esta versión la aplica.
