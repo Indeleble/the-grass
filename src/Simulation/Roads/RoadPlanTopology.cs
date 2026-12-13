@@ -40,8 +40,8 @@ public sealed record RoadSectionTopology(
 internal readonly record struct NearSection(RoadSection Section, ReadOnlyMemory<Mm2> Axis);
 
 /// <summary>
-/// Where the nodes of a plan go: its ends, its crossings with the network and the nodes it joins on its way
-/// (roads rule 1). Pure: it reads the network and the rules and changes nothing.
+/// Where the nodes of a plan go: its ends, its crossings with the network and with its own other sections,
+/// and the nodes it joins on its way (roads rule 1). Pure: it reads the network and the rules and changes nothing.
 /// </summary>
 public static class RoadPlanTopology
 {
@@ -53,7 +53,9 @@ public static class RoadPlanTopology
         ArgumentNullException.ThrowIfNull(roads);
         ArgumentNullException.ThrowIfNull(rules);
 
-        return [.. plan.Sections.Select(section => new SectionResolver(roads, rules, section).Resolve())];
+        var axes = plan.Sections.Select(section => SampleAxis(section.Stroke)).ToArray();
+
+        return [.. plan.Sections.Select((section, i) => new SectionResolver(roads, rules, section, axes, i).Resolve())];
     }
 
     /// <summary>The axis of a stroke as the network samples it (ADR-0016 D3).</summary>
@@ -113,21 +115,25 @@ internal sealed class SectionResolver
     private readonly Stroke _stroke;
     private readonly Mm2[] _axis;
     private readonly List<NearSection> _near;
+    private readonly IEnumerable<Mm2[]> _otherAxes;
 
-    public SectionResolver(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlanSection section)
+    /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
+    public SectionResolver(
+        IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlanSection section, Mm2[][] planAxes, int index)
     {
         _roads = roads;
         _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         _stroke = section.Stroke;
-        _axis = RoadPlanTopology.SampleAxis(section.Stroke);
+        _axis = planAxes[index];
         _near = RoadPlanTopology.Near(roads, rules, _axis, section.WidthMm);
+        _otherAxes = planAxes.Where((_, other) => other != index);
     }
 
     public RoadSectionTopology Resolve()
     {
         var start = ResolveEnd(_stroke.Points[0]);
         var end = ResolveEnd(_stroke.Points[^1]);
-        var interior = PassedNodes(start, end).Concat(Crossings())
+        var interior = PassedNodes(start, end).Concat(Crossings()).Concat(PlanCrossings())
             .OrderBy(stop => stop.Chord)
             .ThenBy(stop => stop.FromChordStart)
             .ThenBy(stop => stop.Stop.Kind)
@@ -245,6 +251,49 @@ internal sealed class SectionResolver
                 }
             }
         }
+    }
+
+    // Two sections of the plan that cross share a new node there, worked out the same from either of them.
+    private IEnumerable<InteriorStop> PlanCrossings()
+    {
+        foreach (var other in _otherAxes)
+        {
+            for (var i = 0; i + 1 < _axis.Length; i++)
+            {
+                for (var j = 0; j + 1 < other.Length; j++)
+                {
+                    var point = SameFromEitherSide(_axis[i], _axis[i + 1], other[j], other[j + 1]);
+                    if (point is { } at && at != _axis[0] && at != _axis[^1] && !IsOnTheNetwork(at))
+                    {
+                        var stop = new RoadStop(RoadStopKind.NewNode, at, 0, null, false);
+                        yield return new(i, RoadPlanTopology.SquaredDistance(_axis[i], at), stop);
+                    }
+                }
+            }
+        }
+    }
+
+    // There the node is the one on the existing section, which both sections share.
+    private bool IsOnTheNetwork(Mm2 point) =>
+        _near.Any(near => RoadPlanTopology.ClosestOn(near.Axis, point).SquaredDistanceMm2 == 0);
+
+    // The rounding of the crossing depends on the order of the chords and of their ends: both canonical.
+    private static Mm2? SameFromEitherSide(Mm2 p, Mm2 q, Mm2 a, Mm2 b)
+    {
+        var first = Ordered(p, q);
+        var second = Ordered(a, b);
+        if (Key(second).CompareTo(Key(first)) < 0)
+        {
+            (first, second) = (second, first);
+        }
+
+        return Crossing(first.From, first.To, second.From, second.To);
+
+        static (Mm2 From, Mm2 To) Ordered(Mm2 from, Mm2 to) =>
+            (from.X, from.Z).CompareTo((to.X, to.Z)) <= 0 ? (from, to) : (to, from);
+
+        static (int, int, int, int) Key((Mm2 From, Mm2 To) chord) =>
+            (chord.From.X, chord.From.Z, chord.To.X, chord.To.Z);
     }
 
     private static List<Mm2> CrossingsWith(ReadOnlyMemory<Mm2> other, Mm2 start, Mm2 end)

@@ -13,14 +13,10 @@ namespace TheGrass.Simulation.Tests.Roads;
 // CA-02, CA-05, CA-05b, CA-05c, CA-05d and CA-18).
 public sealed class RoadPlanTopologyTests
 {
-    // min_node_spacing_m of data/logistics/roads/limits.jsonc, and max_width_m of the dirt road.
-    private const int MinNodeSpacingMm = 2_000;
-    private const int MaxRoadWidthMm = 4_000;
-
     private const int Path = 1_500;
     private const int Wide = 3_000;
 
-    private static readonly RoadPlanRules Rules = new(MinNodeSpacingMm, MaxRoadWidthMm);
+    private static readonly RoadPlanRules Rules = RoadRulesOfData.Rules;
 
     // CA-01
     [Fact]

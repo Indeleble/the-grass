@@ -18,21 +18,34 @@ public interface IRoadRulesReader
 
     /// <summary>The widest road any type allows, which bounds how far away a road can still touch another.</summary>
     int MaxRoadWidthMm { get; }
+
+    /// <summary>The corners of a junction (data/logistics/roads/junctions.jsonc).</summary>
+    JunctionShape JunctionShape { get; }
+
+    /// <summary>Angles, branches and fusion distance of a junction, with the node spacing.</summary>
+    JunctionLimits JunctionLimits { get; }
 }
 
 /// <summary>The rules as loaded from data/.</summary>
 public sealed class RoadPlanRules : IRoadRulesReader
 {
     /// <exception cref="ArgumentOutOfRangeException">A distance that is not positive.</exception>
-    public RoadPlanRules(int minNodeSpacingMm, int maxRoadWidthMm)
+    /// <exception cref="ArgumentNullException">Limits without their fusion distance.</exception>
+    public RoadPlanRules(int maxRoadWidthMm, JunctionShape junctionShape, JunctionLimits junctionLimits)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minNodeSpacingMm);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(junctionLimits.MinNodeSpacingMm);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxRoadWidthMm);
-        MinNodeSpacingMm = minNodeSpacingMm;
+        ArgumentNullException.ThrowIfNull(junctionLimits.MinDistance);
         MaxRoadWidthMm = maxRoadWidthMm;
+        JunctionShape = junctionShape;
+        JunctionLimits = junctionLimits;
     }
 
-    public int MinNodeSpacingMm { get; }
+    public int MinNodeSpacingMm => JunctionLimits.MinNodeSpacingMm;
 
     public int MaxRoadWidthMm { get; }
+
+    public JunctionShape JunctionShape { get; }
+
+    public JunctionLimits JunctionLimits { get; }
 }
