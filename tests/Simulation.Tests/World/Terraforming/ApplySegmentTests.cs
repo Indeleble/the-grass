@@ -8,6 +8,7 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Time;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terraforming;
@@ -368,7 +369,18 @@ public class ApplySegmentTests
         {
             Terrain = Flat(topSubstrate);
             _editor = new Spy(new TerrainEditor(Terrain));
-            _validation = new WorkOrderValidation(Terrain, Substrates, TerraformingSamples.Parameters, Orders);
+            _validation = new WorkOrderValidation(
+                Terrain,
+                Substrates,
+                TerraformingSamples.Parameters,
+                Orders,
+                SurplusDoubles.Surplus(
+                    Terrain,
+                    Orders,
+                    SurplusDoubles.Empty(new ResourceState(SurplusDoubles.Catalogue)),
+                    SubstrateIds,
+                    Substrates,
+                    Side));
             var types = new CommandTypeRegistry();
             ConfirmWorkOrder.Register(types);
             ApplySegment.Register(types);

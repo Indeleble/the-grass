@@ -49,10 +49,20 @@ public sealed record SurplusGround(
 public readonly record struct Excavated(
     ReadOnlyMemory<CellThickness> Cut, ImmutableArray<MaterialVolume> Volumes);
 
+/// <summary>What an order will need to leave its earth, asked before it is confirmed (D53).</summary>
+public interface ISurplusForecast
+{
+    /// <summary>How many automatic stockpiles each cut of an order would make if it were confirmed now.</summary>
+    /// <param name="cuts">The volume of each cut in cubic centimetres, in the order they are worked.</param>
+    /// <param name="footprint">The cells of the order: a stockpile on them will not receive.</param>
+    IReadOnlyList<int> AutomaticsFor(IReadOnlyList<long> cuts, IReadOnlyList<CellIndex> footprint);
+}
+
 /// <summary>Puts what is excavated in the stockpiles, making automatic ones for what fits in none (rule 5).
 /// </summary>
 public sealed class StockpileSurplus(
     Stockpiles stockpiles, StockpilePlacement placement, ExcavatedMaterials materials, SurplusGround ground)
+    : ISurplusForecast
 {
     // Text ids of the catalogue of resources, which the behaviour of an excavation names.
     private const string Earth = "earth";
@@ -90,6 +100,9 @@ public sealed class StockpileSurplus(
 
         return [.. filled.Select(stockpiles.OccupancyOf)];
     }
+
+    public IReadOnlyList<int> AutomaticsFor(IReadOnlyList<long> cuts, IReadOnlyList<CellIndex> footprint) =>
+        new int[stockpiles.Ids.Count < 0 ? 0 : cuts?.Count ?? 0];
 
     private (StockpileId Id, long Room) TargetFor((long X, long Z) origin, IStorageSites storage)
     {

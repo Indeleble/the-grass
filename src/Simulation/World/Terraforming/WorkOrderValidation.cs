@@ -27,8 +27,11 @@ public sealed class WorkOrderValidation(
     ITerrainReader terrain,
     IReadOnlyList<Substrate> substrates,
     TerraformingParameters parameters,
-    WorkOrders orders)
+    WorkOrders orders,
+    ISurplusForecast forecast)
 {
+    private ISurplusForecast Forecast => forecast;
+
     private const int CellSideCm = GridResolve.CellSizeMm / 10;
     private const int CmPerMetre = 100;
 

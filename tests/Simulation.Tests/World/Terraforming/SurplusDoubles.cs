@@ -34,15 +34,21 @@ internal static class SurplusDoubles
         IReadOnlyList<Substrate> substrates, int side)
     {
         var resources = new ResourceState(Catalogue);
-        var stockpiles = new Stockpiles(resources.Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
-        var placement = new StockpilePlacement(terrain, new NoObstacles(), orders, stockpiles);
-        var surplus = new StockpileSurplus(
-            stockpiles,
-            placement,
-            new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()),
-            new SurplusGround(new BruteForceSearch(side), new NoRoads(), new Dry()));
+        var surplus = Surplus(terrain, orders, Empty(resources), substrateIds, substrates, side);
         return new ApplySegmentHandler(terrain, editor, orders, surplus, new StorageSites(resources));
     }
+
+    public static Stockpiles Empty(ResourceState resources) =>
+        new(resources.Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+
+    public static StockpileSurplus Surplus(
+        ITerrainReader terrain, WorkOrders orders, Stockpiles stockpiles, IReadOnlyList<string> substrateIds,
+        IReadOnlyList<Substrate> substrates, int side) =>
+        new(
+            stockpiles,
+            new StockpilePlacement(terrain, new NoObstacles(), orders, stockpiles),
+            new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()),
+            new SurplusGround(new BruteForceSearch(side), new NoRoads(), new Dry()));
 
     private static ContentEntry<ResourceDefinition> Entry(string id, ResourceDefinition definition) =>
         new(id, definition, "base");
