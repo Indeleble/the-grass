@@ -92,8 +92,7 @@ public sealed class StockpileSurplus(
 
         var origin = placement.CentreOf([.. excavated.Cut.ToArray().Select(change => change.Cell)]);
         var filled = new SortedSet<StockpileId>();
-        var committed = ImmutableArray.CreateBuilder<EarthSource>();
-        var wanted = claim.Wanted;
+        var claiming = new Claiming(claim, materials.Resources.IdOf(Earth));
         foreach (var volume in excavated.Volumes)
         {
             var left = volume.Volume.CubicCentimetres;
@@ -104,22 +103,33 @@ public sealed class StockpileSurplus(
                 stockpiles.TryGet(target, out var stockpile);
                 var lot = LotOf(volume, excavated.Cut, quantity);
                 storage.Enter(stockpile.Site, lot);
-
-                // Stone is not committed until walls ask for it.
-                var kept = Math.Min(quantity, wanted);
-                if (kept > 0 && !materials.Substrates[volume.Substrate].IsRock)
-                {
-                    storage.Commit(stockpile.Site, lot.Variant, claim.Group, kept);
-                    committed.Add(new EarthSource(stockpile.Site, lot.Variant, kept, claim.Cut));
-                    wanted -= kept;
-                }
-
+                claiming.Take(stockpile.Site, lot, storage);
                 filled.Add(target);
                 left -= quantity;
             }
         }
 
-        return new SurplusDeposit([.. filled.Select(stockpiles.OccupancyOf)], committed.ToImmutable());
+        return new SurplusDeposit([.. filled.Select(stockpiles.OccupancyOf)], claiming.Committed);
+    }
+
+    // Commits what arrives until the claim is met. Stone is not committed until walls ask for it.
+    private sealed class Claiming(EarthClaim claim, int earth)
+    {
+        private readonly ImmutableArray<EarthSource>.Builder _committed = ImmutableArray.CreateBuilder<EarthSource>();
+        private long _wanted = claim.Wanted;
+
+        public ImmutableArray<EarthSource> Committed => _committed.ToImmutable();
+
+        public void Take(SiteId site, Lot arrived, IStorageSites storage)
+        {
+            var kept = Math.Min(arrived.Quantity, _wanted);
+            if (kept > 0 && arrived.Variant.ResourceId == earth)
+            {
+                storage.Commit(site, arrived.Variant, claim.Group, kept);
+                _committed.Add(new EarthSource(site, arrived.Variant, kept, claim.Cut));
+                _wanted -= kept;
+            }
+        }
     }
 
     // The same as Deposit does: every one that can receive is filled before a new one is made, so only the
