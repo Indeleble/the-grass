@@ -84,10 +84,10 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Lista | 0013, 0002 | P-W |
 | 038 | Lámina y estados publicados (CA-08e, 18d) | Integración | Lista | 0001, 0002 | P-W |
 | 039 | Núcleo de humedad en GPU | Integración | Lista | 0013 | P-W, P-G |
-| 040 | Las películas no activan trozos (D19; antes de la 029) | Lógica | Lista | 0001 | P-W |
+| 040 | Las películas no activan trozos (D19; antes de la 029) | Lógica | Implementada | 0001 | P-W |
 | 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Lista | 0001, 0020 | P-W |
-| 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Lista | 0001 | P-W |
-| 043 | Acarreo entero del resto por cara (D40) | Lógica | Lista | 0001, 0004 | P-W |
+| 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Implementada | 0001 | P-W |
+| 043 | Acarreo entero del resto por cara (D40) | Lógica | Implementada | 0001, 0004 | P-W |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c. Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
