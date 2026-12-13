@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-12-13): D65, excavar junto al lado alto de un muro
+Decisión del usuario. Regla 9 (apoyo del muro) y caso límite: junto al lado alto se puede cortar mientras la cota no quede por debajo de la coronación. `pruebas.md`: CA-48 (e) precisado y caso (f) nuevo. Sin cambio de `estado`. Informe: `production/informes/cambios-de-diseno/impacto-2026-12-13-corte-junto-a-muro.md`.
+
 ## Cambio admin (2026-12-02): ADR-0016 y revisión de arquitectura
 Fuente: ADR-0016 (geometría compartida, aprobado el 2026-12-02), sección «Propagaciones». Modo admin; `estado` sin cambios. «Pendiente de arquitectura»: el cálculo incremental del plano fuera del hilo principal queda resuelto en ADR-0016 D9 (resto de TR-terra-011); el tope de ediciones del terreno por fotograma sigue pendiente. Sin cambio de reglas ni de criterios.
 
