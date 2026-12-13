@@ -51,7 +51,7 @@ Un cartógrafo con un juego de lentes. Cada lente enseña una cosa verdadera de 
 
 2. **Solo el estado actual (regla de oro).** Una capa enseña el valor que tiene el mundo **en el último paso publicado**. Nunca previsiones ni tendencias: ni nivel de crecida ordinaria, ni «se secará», ni «subirá», ni marcas de riesgo, ni flechas de tendencia, ni «días hasta…», ni rendimiento esperado, ni vida restante de una planta, ni tipo de año o tormentas futuras. Lo que el sistema dueño declara como «no se muestra» (clima, cultivos, vegetación, hidrología) tampoco aparece aquí aunque el dato exista.
 
-3. **Catálogo de capas y vistas.** Cada capa tiene una o más **vistas**. Una **vista de relleno** pinta celdas con una escala; una **vista de contorno** dibuja líneas y etiquetas sobre el terreno.
+3. **Catálogo de capas y vistas.** Cada capa tiene una o más **vistas**. Una **vista de relleno** pinta el valor de cada celda con una escala, fundido entre vecinas y sin casillas a la vista (D46); una **vista de contorno** dibuja líneas y etiquetas sobre el terreno.
 
    | Capa | Vistas (la primera es la de por defecto) | Tipo | Dueño del dato | Prioridad |
    |---|---|---|---|---|
@@ -210,6 +210,7 @@ Las capas **no escriben nada** en la simulación ni en el guardado (regla 1); to
 ## Requisitos visuales y sonoros
 
 - **Cómo se pinta:** el relleno se dibuja **sobre el terreno** con `opacidad_capa`, de modo que el relieve y la sombra del terreno se siguen leyendo; los edificios, las pilas, los caminos y los colonos se dibujan **encima** del relleno. Los contornos (zonas, caminos) se dibujan con un trazo de ancho y patrón propios, legibles sobre cualquier relleno.
+- **Nunca casillas** (D37, D46; 2026-12-13): el relleno de todas las capas va fundido, sin bordes de celda ni de bloque a la vista, también al agrupar (F2) y donde empieza «Sin datos»; los contornos de zonas siguen la forma dibujada (D45). El cuadro del cursor sigue dando el valor exacto de la celda. Fundir es solo presentación: no cambia los datos ni se publica un valor interpolado (regla 14).
 - **Una escala por vista, la misma siempre:** la paleta de una vista no cambia con la hora del día ni con el zoom (regla 9, caso límite 13).
 - **Patrones:** cada clase tiene su patrón (regla 11); los patrones escalan con el zoom para no convertirse en ruido a distancia y se agrupan con F2.
 - **Flechas de flujo:** estáticas, con cabeza y cola claras (regla 12); mismo color de contorno que el de la vista Flujo en su paleta.
@@ -252,6 +253,7 @@ Las capas **no escriben nada** en la simulación ni en el guardado (regla 1); to
 
 - Cómo `src/Game` consulta a la simulación el estado por celda y por tramo sin copiar la rejilla entera cada fotograma (contrato de lectura publicado por cada sistema).
 - Textura de datos por vista, resolución y agrupación F2 en GPU o en CPU; instanciación de flechas y etiquetas por bloques.
+- **Fundido sin casillas** (D46): cómo se funden valores, categorías y patrones entre celdas sin inventar clases intermedias que se confundan con las de la leyenda. Sin decidir.
 - Método de la simulación de daltonismo y de la diferencia de color (F3), y dónde se valida (arranque y CI).
 - Esquema de datos de capas, vistas, clases, paletas, patrones y leyendas, y cómo un mod de datos o de código por `TheGrass.ModApi` publica una capa.
 - Coste con vistas diarias frente a vistas de paso corto (regla 13) y a los saltos de velocidad.
@@ -285,4 +287,4 @@ Aceptadas las recomendadas 1–8, 10 y 11; la 9 cambia por decisión suya. Ya in
 
 ## Preguntas abiertas
 
-1. `[PREGUNTA]` **¿La D37 («la rejilla nunca se ve», 2026-12-13) alcanza a las capas de información?** Pintan un valor por celda o por bloque de celdas. (a, recomendada) La capa es una lectura que el jugador abre y puede enseñar celdas; D37 es para lo construido y las obras. (b) Las capas también se funden, sin casillas a la vista (el cuadro del cursor sigue dando el valor exacto).
+1. ~~¿La D37 alcanza a las capas de información?~~ Cerrada el 2026-12-13 (D46, decisión del usuario, opción b, contra la recomendada): las capas también van fundidas, nunca casillas.

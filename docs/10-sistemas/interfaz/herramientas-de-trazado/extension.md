@@ -349,9 +349,10 @@ Se usan sin duplicarlos los de la base (`distancia_iman_px`, `distancia_iman_max
 
 Mientras se use greybox, lo que cuenta es que se lea. Valen todos los requisitos de la base (plano translúcido, validez sin depender del color, patrones a escala de pantalla, respuesta, marcas de obra y no del mundo, sin sombreado, agua y nubes no tapan las marcas). Además:
 
-- **Acequia en plano:** una banda del ancho del tipo que **sigue la curva** dibujada (no la escalera de caras), con la flecha de sentido, el icono de la compuerta si la hay y la **celda ocupada** con su patrón (regla 36). La humedad lateral, como banda translúcida más ancha y con su texto, solo con la herramienta abierta. El perfil no es una marca del mundo.
+- **Acequia en plano:** una banda del ancho del tipo que **sigue la curva** dibujada (no la escalera de caras), con la flecha de sentido, el icono de la compuerta si la hay y la **zona que ocupa** con su patrón (regla 36), siguiendo esa misma curva y sin casillas (D45). La humedad lateral, como banda translúcida más ancha y con su texto, solo con la herramienta abierta. El perfil no es una marca del mundo.
 - **Pozo y shaduf en plano:** un icono propio por tipo en la celda (brocal; palanca) y, para el shaduf, una flecha de toma a descarga. La altura de elevación y la lámina de hoy en la toma son datos en texto.
 - **Montón de tierra excavada:** la línea de la regla 32 al acopio previsto.
+- **La rejilla nunca se ve** (D37, D45; 2026-12-13): contornos de zonas, sitios no válidos o excluidos, huellas y acequias siguen la forma dibujada, con los colores fundidos entre sí; nunca se dibujan casillas. La simulación sigue trabajando con celdas (causas, recuentos y reglas no cambian).
 - **Zonas:** cada tipo de zona y de subzona con color, **patrón y texto**, nunca solo color; las zonas de explotación con patrón distinto del de las urbanas para leer las dos capas a la vez; el Bosque de difuntos con el suyo; las celdas «en retirada» con el patrón del almacenamiento; las celdas inválidas con rayado de no construible, icono de prohibido y su causa; las celdas que hoy no cuentan para una zona de explotación con su patrón propio, sin icono de prohibido. Todo en greybox: rectángulos y bordes.
 - **Edificio en plano:** la huella con el icono de su tipo, la puerta marcada, el zócalo y las plantas y montones señalados como en terraformación, y la zona urbana a la que pertenece. Las celdas inválidas rayadas con su causa.
 - **Marcas de obra, no del mundo:** «en cola» y «confirmado, sin empezar» de acequias y edificios se ven mientras la obra existe (base, regla 8); el plano de zonas en cola, solo con una herramienta abierta o la capa de zonas (regla 42). **Sin marcas persistentes de riego, de contorno de zona ni de plano** fuera de la herramienta y de la obra en curso.
@@ -398,6 +399,7 @@ Mientras se use greybox, lo que cuenta es que se lea. Valen todos los requisitos
 - **Un plano de zonas o de acequias como un solo comando** frente a N comandos de edificios (regla 27): cómo se sella en la cola de `partida/tiempo`.
 - **Comando de zona con celdas** (no con la forma): tamaño del comando en mapas grandes.
 - **Dibujo de contornos de zonas** (malla, rejilla o textura de índice) y su presupuesto: es de zonas (→ ADR).
+- **Forma dibujada a la vista** (D45, 2026-12-13): hoy el comando de zona lleva celdas (ADR-0016 D5) y no la forma; dónde se conserva la forma para dibujar contornos, sitios no válidos y acequias sin casillas, y cómo se funden los colores. Sin decidir.
 - **Presentación y sus tests:** dónde viven el estado de cada herramienta, el historial y el modelo de vista (la pregunta ya abierta en la base; carpeta o proyecto nuevo: lo decide el usuario).
 
 ## Propuestas a especificaciones aprobadas
@@ -426,7 +428,7 @@ Esta extensión **no edita** ninguna aprobada. Lo que haría falta, para la prin
 ## Preguntas abiertas
 
 1. `[PREGUNTA: aplicada la recomendada: se mantiene]` ¿Un cruce de muro con la solera **sobre** su coronación sigue siendo `conducto_no_admitido`? ADR-0020 (D5) solo nombra el muro de más de una celda y el giro dentro del muro; se conserva lo que ya decía la tabla de causas.
-2. `[PREGUNTA]` **¿La D37 («la rejilla nunca se ve») alcanza a los planos que no son obra de terreno?** Hoy se envían y se enseñan celdas: la forma de una zona («celdas, no la forma», E1), sus contornos, las celdas inválidas o excluidas y la celda que ocupa una acequia. (a, recomendada) Sí en lo que se ve: contornos y marcas siguen la forma dibujada; la simulación sigue con celdas. (b) No: zonas y avisos de validez siguen enseñando casillas, porque son condiciones y no construcción.
+2. ~~¿La D37 alcanza a los planos que no son obra de terreno?~~ Cerrada el 2026-12-13 (D45, decisión del usuario, opción a): zonas, sitios no válidos y acequias siguen la forma dibujada, con los colores fundidos; la simulación sigue con celdas.
 
 Cerrada con ADR-0020 (decisión del usuario, 2026-12-03): `radio_curva_min_acequia_m` = 2 m en los dos tipos, rango 2–50 m (regla 32; Parámetros).
 

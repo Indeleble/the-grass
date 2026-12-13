@@ -58,6 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 - CA-51 (geometría) **no queda cubierta**: el talud sobre un muro dentro del área necesita los muros del encargo (historia 012), que este cálculo no recibe. [PREGUNTA: aplicada la recomendada: se cubre en la historia 012]
 - [PREGUNTA: aplicada la recomendada] El talud se mide desde el centro de la celda del borde, y `max_batter_width_m` igual.
 - [PREGUNTA: aplicada la recomendada] Si el talud de una celda del borde no aterriza, se marca esa celda y sus celdas de talud no entran en la huella.
+- D44 (2026-12-13): la marca por celda es dato de la simulación; en pantalla se dibuja como un trozo del borde de la forma dibujada, sin casilla (terraformación, CA-99).
 - [PREGUNTA: aplicada la recomendada] En el borde del mapa el talud se recorta; no lo hace no construible.
 - [PREGUNTA: aplicada la recomendada] Si un corte y un relleno de talud caen en la misma celda, manda el corte.
 - [PREGUNTA: aplicada la recomendada] Superficie nueva: triángulos de celdas del área con las tres esquinas cambiadas, o con alguna cambiada si quedan más empinados que antes. Tolerancia de 1 unidad de cota (0,1 mm) por el redondeo.

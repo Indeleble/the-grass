@@ -35,6 +35,7 @@
 - `region_size` se fija después de añadir el nodo al árbol.
 - `SetRoadFieldTile` (D7) llega con la épica de dibujo de caminos.
 - D37 (2026-12-13): la rejilla nunca se ve; los bordes de lo terraformado siguen la forma dibujada (terraformación, CA-98). Esta historia dibuja un punto de altura por celda: el suavizado de bordes está «Pendiente de arquitectura» y no se decide aquí; en las capturas, anotar dónde se ve la rejilla.
+- D43 (2026-12-13): con una obra a medias, el terreno a la vista avanza siguiendo la forma dibujada, sin cuadros de tramo. Tampoco se decide aquí cómo.
 - El complemento se versiona solo con los binarios de las plataformas que se publican.
 - `Presentation.Tests` no puede referenciar `Game` (arrastraría Godot): la comprobación de tipos es una búsqueda de texto sobre los archivos fuente, como `NoLiteralsInScenesTests`. El nombre `Terrain3DView` queda permitido fuera del adaptador, porque quien lo instancia tiene que nombrarlo.
 - La altura del criterio de captura se compara contra la réplica leída con `TerrainHeightSampler` (historia 002), alimentada por la publicación del terreno (historia 001).

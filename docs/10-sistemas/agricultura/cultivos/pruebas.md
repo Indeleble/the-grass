@@ -126,3 +126,9 @@ CA-01, 02, 03 (P1, P3), CA-06 (P17), CA-09 a CA-11 (P4, P5), CA-12 y CA-13 (P6),
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
 |---|---|---|---|
 | CA-33 | GIVEN dos celdas de cultivo dentro de la misma celda de microclima y una tercera en la vecina, con fotos distintas WHEN corre el paso diario THEN las dos primeras reciben el mismo daño por helada o calor y la tercera el de su celda, sin interpolar | Clima, regla 10; ADR-0023 D1 | automático |
+
+## Cambio admin (2026-12-13): la rejilla nunca se ve (D45)
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-34 | GIVEN un campo de borde oblicuo con celdas en fases distintas WHEN se toman capturas THEN el borde sigue la forma dibujada y las fases se funden, sin casillas (lo revisa el usuario) | Requisitos visuales; D45 | captura |

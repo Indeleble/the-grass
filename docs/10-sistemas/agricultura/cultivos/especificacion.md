@@ -305,6 +305,7 @@ Valores propuestos, análisis propio sin fuente salvo `kc` (FAO-56, recordado). 
 
 ## Requisitos visuales y sonoros
 - **Estado visible en el mundo:** cada celda anual se ve por su fase (color y altura: verde claro al emerger, verde pleno al cubrir, dorado al madurar), el campo cosechado muestra el rastrojo y el campo perdido se ve negro o amarillo. Es greybox mientras no haya arte (art-director); lo que cuenta es que **cada estado se distinga a distancia de cámara**. Un campo con celdas más verdes que otras cuenta su propia historia (agua, sombra, helada).
+- **La rejilla nunca se ve** (D37, D45; 2026-12-13): el campo sigue la forma que dibujó el jugador y los cambios de fase entre celdas se funden, sin casillas a la vista; la simulación sigue por celdas. Se comprueba con capturas (`pruebas.md`, CA-34).
 - **Nopal:** procedural como el resto de la especie (vegetación, representación); las plantas de una plantación se ven en su malla.
 - **Sin marcas fuera de la herramienta** (criterio del usuario): nada de iconos sobre celdas maduras ni de «listo para cosechar».
 - **Sonido (mínimo):** azada al sembrar, hoz al cosechar y paso de colonos por el campo, a la distancia de la cámara; sin sonido de aviso. Detalle al sound-designer cuando exista el sistema de audio.
@@ -324,6 +325,7 @@ Valores propuestos, análisis propio sin fuente salvo `kc` (FAO-56, recordado). 
 - Esquema de datos de cultivos y fases (validaciones de Σ frac y Σ peso), cómo un mod de código añade un cultivo por `TheGrass.ModApi` y cómo se registra en el guardado.
 - Integración exacta del rastrojo (explícita o solución exacta) y del reloj con Δ variable.
 - Guardado: el estado de celda (cultivo, reloj, `R`, `p`, rastrojo, posición en la rotación, reserva) y la rotación de cada zona.
+- **Dibujo del campo** (D45): cómo se dibuja el borde con la forma dibujada y cómo se funden los estados de celdas vecinas. Sin decidir.
 
 ## Propuestas a especificaciones aprobadas (no se editan aquí; las lleva la sesión principal)
 1. **`ecologia/vegetacion`:** (a) leer `c_cult` y `T_cultivos` de cultivos **del cierre de ayer**, y que una celda con un cultivo anual en curso **no sea «libre»** para la herbácea ni para la dispersión (su regla 18); (b) confirmar que el consumo de los cultivos perennes y su cobertura son los de la especie, sin suma de cultivos.
@@ -359,7 +361,7 @@ Valores propuestos, análisis propio sin fuente salvo `kc` (FAO-56, recordado). 
 ## Preguntas abiertas
 - **Decisión del usuario, 2026-11-30 (cerrada): tarea «abonar» (E-A7/D-A4, revisión cruzada).** El compost y la ceniza salen de la pila local de la zona de cultivo; `horas_abonar_m2` = 0,02 es provisional hasta el soak. La zona `cultivo` tiene una tercera tarea, `abonar`: el colono toma una enmienda (`compost`, `ceniza`) de la pila local de su zona urbana, la lleva a una celda Vacía (o en barbecho) de la zona y envía el comando `AplicarEnmienda` de suelo (regla 8) con la `dosis_ref` de su ficha; horas `horas_abonar_m2` (data/, provisional 0,02 h de referencia por m², a calibrar con el soak; F7 con `kg_m2` = dosis). Se hace cuando hay enmienda en la pila y la celda no tiene cultivo; sin enmienda, la tarea no existe. La política (qué enmienda y dónde) sigue siendo del jugador solo a través de la zona y las prioridades (pilar 2). Alternativa: sacar `compostar` del MVP. Sin esto el mijo en monocultivo da ≈ +0,7 kg netos/año por celda y la salud 60 de F8 es inalcanzable.
 
-- `[PREGUNTA]` **¿Cómo se ve el borde de un campo con la D37 («la rejilla nunca se ve», 2026-12-13)?** El estado se ve por celda (color y altura), así que el borde y las manchas del campo salen a cuadros. (a, recomendada) El campo sigue la forma dibujada y los cambios de fase entre celdas se funden; la simulación no cambia. (b) Se admiten las casillas, porque el campo no es una construcción.
+- ~~¿Cómo se ve el borde de un campo con la D37?~~ Cerrada el 2026-12-13 (D45, decisión del usuario, opción a): sigue la forma dibujada y los cambios de fase se funden; la simulación no cambia.
 
 Una, aplicada con la recomendada. El modelo de tiempo observable (`partida/tiempo/propuesta-tiempo-observable.md`, opción C, decidida el 2026-11-30) ya está aplicado: superficies y consumo × k (F7 a F10, regla 18); los plazos no cambian.
 - **Cerrada (usuario, 2026-11-30): más nopales de arranque, no un k menor.** La nopalera de arranque (160 nopales) se queda corta con el consumo × k (el puente baja de ~191 a ~31 días); se estima que 974 (160 × k) lo mantienen. Lo recalculan `produccion/recoleccion` (F4) y `mundo/generacion-del-mapa`.

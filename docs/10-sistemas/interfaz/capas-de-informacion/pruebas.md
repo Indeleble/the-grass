@@ -95,6 +95,7 @@ relacionados:
 | CA-62 | GIVEN el cuadro del cursor y la leyenda de cualquier vista WHEN se revisan sus textos THEN no contienen tendencia, previsión ni recomendación (ni «subirá», ni «se secará», ni «conviene»), y la leyenda indica la cadencia de la vista | Reglas 2, 13, 21 | revisión |
 | CA-60 | GIVEN una capa de clima (si algún día la hubiera) WHEN la hora es anterior a `hora_muestra_minima` o `hora_muestra_maxima` THEN la vista dice «sin datos aún» y nunca el valor del día | Regla 3; caso límite 16 | diferido |
 | CA-61 | GIVEN el selector de capas WHEN se revisa con captura THEN el botón activo se distingue con un contorno y no solo con color, y el selector no tapa los controles de tiempo ni la lista de avisos | Reglas 5, 11 | captura |
+| CA-66 | GIVEN cada vista de relleno, a zoom cercano y a un zoom que agrupa WHEN se toman capturas THEN no se ven casillas ni bloques cuadrados, las clases siguen distinguiéndose y el cuadro del cursor da el valor exacto de la celda (lo revisa el usuario) | Requisitos visuales; D46 | captura |
 
 ## Lista «qué se mira» (captura)
 

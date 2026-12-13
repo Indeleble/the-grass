@@ -24,13 +24,15 @@ relacionados:
 | `interfaz/avisos` | La marca de Bloqueado no dibuja casillas |
 | Historias `render-del-terreno-y-camara` 016 y `terraformacion` 012 | Notas (012, también D36) |
 
-## Preguntas abiertas
-- `[PREGUNTA]` Obra a medias (terraformación, 11).
-- `[PREGUNTA]` Talud que no aterriza, D35 (terraformación, 12).
-- `[PREGUNTA]` Zonas, celdas inválidas y celda ocupada por acequia (`herramientas-de-trazado/extension.md`, 2).
-- `[PREGUNTA]` Borde de los campos (`agricultura/cultivos`).
-- `[PREGUNTA]` Borde de las canteras (`produccion/mineria`).
-- `[PREGUNTA]` Capas de información (`interfaz/capas-de-informacion`, 1).
+## Segunda pasada: D43-D46 (aprobadas el 2026-12-13)
+| Decisión | Aplicado en |
+|---|---|
+| D43, obra a medias: el terreno avanza con la forma dibujada | `terraformacion` (requisitos, pendiente de arquitectura, pregunta 11 cerrada, CA-98); nota en `render-del-terreno-y-camara` 016 |
+| D44, talud que no aterriza: trozo del borde | `terraformacion` (requisitos, pregunta 12 cerrada, CA-99); `herramientas-de-trazado`; nota en `terraformacion` 005 |
+| D45, zonas, sitios no válidos, acequias, campos y canteras | `herramientas-de-trazado` (`especificacion.md`, `extension.md`, CE-101), `agricultura/cultivos` (CA-34), `produccion/mineria` (CA-67) |
+| D46, capas de información fundidas (contra la recomendada) | `interfaz/capas-de-informacion` (regla 3, requisitos visuales, pendiente de arquitectura, CA-66) |
+
+Sin preguntas abiertas de la D37. Lo técnico (cómo se dibuja y dónde se conserva la forma) queda en «Pendiente de arquitectura» de cada especificación. No se toca ninguna historia reclamada.
 
 ## Sin cambiar
 - `construccion/edificios` y `ecologia/vegetacion`: no se ha visto choque en sus requisitos visuales (la de vegetación solo se revisó por texto).
