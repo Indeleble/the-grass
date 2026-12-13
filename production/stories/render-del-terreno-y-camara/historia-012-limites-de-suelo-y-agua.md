@@ -1,7 +1,7 @@
 # Historia 012: Altura mínima sobre suelo y agua (límite duro)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada — espera a la 008 (y esta a la 007, sin permiso de carpetas)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -36,6 +36,8 @@
 - El agua entra por una interfaz inyectada (`IWaterSurfaceView`); el proveedor real es la historia 021.
 - El relieve sintético de los tests se monta llenando una réplica y usando `TerrainHeightSampler`, como sus tests; no se crea otra abstracción del suelo.
 - F5 va en `CameraFormulas.cs`.
+- `tiempo_suavizado_s` no está todavía en `CameraSettings`: se añade aquí (`SmoothingSeconds`, sin valor por defecto) y en `CameraFixtures`; la 015a lo lleva a `data/` con los demás.
+- **Comprobado en el código (2026-12-13)**: `CameraRig` y `CameraState` existen (008); `CameraSettings.MinHeightAboveGroundM` ya está.
 
 ## Fuera de alcance
 - F7 como límite suave y terreno interpuesto (historia 013).
@@ -49,9 +51,10 @@ La crea la 008 y la modifican esta, la 014 y la 011: van en serie, **012 → 014
 - src/Presentation/Camera/CameraRig.cs
 - src/Presentation/Camera/CameraState.cs (inclinación y distancia efectivas; «limitada por el suelo»)
 - src/Presentation/Camera/CameraFormulas.cs
+- src/Presentation/Camera/CameraSettings.cs (`SmoothingSeconds`)
 - tests/Presentation.Tests/Camera/CameraConstraintsTests.cs (nuevo)
 
-5 archivos de 6, sin contar el de test.
+6 archivos de 6, sin contar los de test.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -62,7 +65,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-002-muestreo-de-altura.md (hecha) y production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md (pendiente)
+- Depende de: production/stories/render-del-terreno-y-camara/historia-002-muestreo-de-altura.md (hecha) y production/stories/render-del-terreno-y-camara/historia-008-estado-y-teclado.md (implementada)
 - Desbloquea: historias 013, 014 y 021 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
