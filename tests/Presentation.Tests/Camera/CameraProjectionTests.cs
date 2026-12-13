@@ -73,10 +73,11 @@ public class CameraProjectionTests
         var inCamera = Vector3.Transform(PivotOf(state), view.View);
         var clip = Vector4.Transform(new Vector4(inCamera, 1), view.Projection);
 
-        Assert.Equal(0, inCamera.X, 0.001);
-        Assert.Equal(0, inCamera.Y, 0.001);
-        Assert.Equal(-100, inCamera.Z, 0.001);
-        Assert.Equal(100, clip.W, 0.001);
+        // Single precision two kilometres from the origin: a few millimetres.
+        Assert.Equal(0, inCamera.X, 0.01);
+        Assert.Equal(0, inCamera.Y, 0.01);
+        Assert.Equal(-100, inCamera.Z, 0.01);
+        Assert.Equal(100, clip.W, 0.01);
         Assert.Equal(100, view.DepthOf(PivotOf(state)), 0.001);
     }
 
