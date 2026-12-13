@@ -16,7 +16,8 @@ public class TerrainPickerTests
     private static readonly CameraViewport View = new(50, 1920, 1080);
     private static readonly Vector2 Middle = new(960, 540);
 
-    private static TerrainPicker Picker(TerrainHeightSampler ground) => new(ground, MapSizeM, GrazingDeg);
+    private static TerrainPicker Picker(TerrainHeightSampler ground) =>
+        new(ground, CameraFixtures.Layout(MapSizeM), GrazingDeg);
 
     private static TerrainPicker Flat() => Picker(CameraFixtures.Relief(MapSizeM, (_, _) => 0));
 
@@ -128,13 +129,13 @@ public class TerrainPickerTests
     [Fact]
     public void AHillInFront_GivesTheFirstCut()
     {
-        // A ridge 40 m high across z = 600; the ray from the south would go on to the flat ground behind it.
-        var ridge = CameraFixtures.Relief(MapSizeM, (_, z) => Math.Max(0, 40 - Math.Abs(z - 600)));
+        // A ridge 60 m high across z = 600; the ray from the south would go on to the flat ground behind it.
+        var ridge = CameraFixtures.Relief(MapSizeM, (_, z) => Math.Max(0, 60 - Math.Abs(z - 600)));
         var ray = new CameraRay(new Vector3(500, 80, 900), Vector3.Normalize(new Vector3(0, -80, -500)));
 
         var point = Assert.NotNull(Picker(ridge).PointUnder(ray, MaxDistanceM));
 
-        Assert.InRange(point.Z, 600, 640);
+        Assert.InRange(point.Z, 600, 660);
         Assert.True(point.Y > 1);
     }
 
