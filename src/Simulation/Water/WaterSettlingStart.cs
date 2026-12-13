@@ -32,9 +32,6 @@ internal static class WaterSettlingStart
     // Universal: a unit of elevation is 0.1 mm.
     private const int UnitsPerMetre = UnitsPerElevationUnit * 10_000;
 
-    // Digits kept before rounding the visible depth up, so that 0.05 m is exactly 2000 units.
-    private const int RoundingDigits = 6;
-
     /// <summary>
     /// The depressions of the channel and of the pond full to their spill level, the regime sheet of the river on
     /// top of the channel and of the depressions it runs through, and at least the visible depth on every cell of
@@ -89,7 +86,7 @@ internal static class WaterSettlingStart
 
     private static void RaiseToVisible(int[] units, SettlingValley valley, double visibleMinDepthM)
     {
-        var visible = (int)Math.Ceiling(Math.Round(visibleMinDepthM * UnitsPerMetre, RoundingDigits));
+        var visible = CellWaterStates.VisibleUnits(visibleMinDepthM);
         foreach (var cells in new[] { valley.Channel, valley.Pond })
         {
             foreach (var cell in cells)
