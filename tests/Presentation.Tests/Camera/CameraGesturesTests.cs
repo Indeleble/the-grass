@@ -279,6 +279,37 @@ public class CameraGesturesTests
         Assert.False(scene.Rig.Flying);
     }
 
+    [Theory]
+    [InlineData(PointerButton.Right)]
+    [InlineData(PointerButton.Middle)]
+    public void Ca17_MovingADragDuringAFlight_StopsIt(PointerButton button)
+    {
+        var scene = new Scene(Centre);
+        var drag = new GestureEvent(GestureKind.DragStart, button, Middle, Middle);
+        scene.Gestures.Handle(drag, View);
+        scene.Rig.FlyTo(3000, 2000, reduceMotion: false);
+
+        scene.Gestures.Handle(drag with { Kind = GestureKind.DragMove, Position = new ScreenPoint(820, 470) }, View);
+
+        Assert.False(scene.Rig.Flying);
+    }
+
+    // A minimised window has no view: the camera and its queries freeze (edge cases).
+    [Theory]
+    [InlineData(PointerButton.Right)]
+    [InlineData(PointerButton.Middle)]
+    public void MinimisedWindow_GesturesLeaveTheCameraAlone(PointerButton button)
+    {
+        var scene = new Scene(Centre);
+        var minimised = new CameraViewport(50, 0, 0);
+        var from = new ScreenPoint(600, 600);
+
+        scene.Gestures.Handle(new GestureEvent(GestureKind.DragStart, button, from, Middle), minimised);
+        scene.Gestures.Wheel(1, from, minimised);
+
+        Assert.Equal(Centre, scene.Rig.Desired);
+    }
+
     [Fact]
     public void Gestures_AllocateNothingPerFrame()
     {
