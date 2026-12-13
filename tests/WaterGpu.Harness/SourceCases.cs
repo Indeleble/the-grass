@@ -45,7 +45,35 @@ internal static class SourceCases
         ["sources-overflow"] = SourcesOverflow,
         ["sources-other-region"] = SourcesOtherRegion,
         ["int64-emulation"] = Int64Emulation,
+        ["sources-beyond-the-map"] = SourcesBeyondTheMap,
     };
+
+    // Every cell of the input is checked on receipt, as in the twin, also those the GPU uses only from 029b.
+    private static string? SourcesBeyondTheMap()
+    {
+        var beyond = new CellIndex(Shape.CellCount);
+        WaterStepInput[] inputs =
+        [
+            new() { Withdrawals = [new(beyond, 1, 1, 1)] },
+            new() { Deposits = [new(beyond, 1)] },
+            new() { ElevationEdits = [new(beyond, new Elevation(0))] },
+            new() { Outlets = [beyond] },
+        ];
+        using var cpu = NewCpu();
+        using var gpu = NewGpu();
+        foreach (var input in inputs)
+        {
+            var cpuRejection = Rejection(() => cpu.BeginStep(1, input, 1));
+            var gpuRejection = Rejection(() => gpu.BeginStep(1, input, 1));
+            if (cpuRejection != typeof(ArgumentOutOfRangeException) || gpuRejection != cpuRejection)
+            {
+                return $"a cell beyond the map: the GPU throws {gpuRejection?.Name ?? "nothing"}, "
+                    + $"the twin {cpuRejection?.Name ?? "nothing"}";
+            }
+        }
+
+        return null;
+    }
 
     // CA-HID029d-1 and 2, the cases of story 006: full, dry and short cells, transfers, deposits, river and rain.
     private static string? Sources006()
@@ -98,7 +126,9 @@ internal static class SourceCases
         var cell = Pit(2, 0);
         var input = new WaterStepInput
         {
-            Withdrawals = Enumerable.Range(1, 5).Select(requester => new WaterWithdrawal(cell, 1, requester, int.MaxValue)).ToArray(),
+            Withdrawals = Enumerable.Range(1, 5)
+                .Select(requester => new WaterWithdrawal(cell, 1, requester, int.MaxValue))
+                .ToArray(),
         };
 
         using var gpu = NewGpu();
@@ -198,7 +228,9 @@ internal static class SourceCases
             return bits;
         }
 
-        int Pick(uint limit) => (int)((Next() & 1) == 0 ? frontiers[Next() % frontiers.Length] % (limit + 1) : Next() % (limit + 1));
+        // Half of the picks are frontiers, the other half anything up to the limit.
+        int Pick(uint limit) =>
+            (int)(((Next() & 1) == 0 ? frontiers[Next() % frontiers.Length] : Next()) % (limit + 1));
 
         var pits = Enumerable.Range(0, Shape.CellCount).Where(IsPit).Take(PitsInTheSweep).ToArray();
         var water = pits.Select(cell => (new CellIndex(cell), Pick(MostPitWater))).ToArray();
@@ -298,7 +330,8 @@ internal static class SourceCases
             run();
             return null;
         }
-        catch (Exception failure) when (failure is OverflowException or NotSupportedException)
+        catch (Exception failure)
+            when (failure is OverflowException or NotSupportedException or ArgumentOutOfRangeException)
         {
             return failure.GetType();
         }
