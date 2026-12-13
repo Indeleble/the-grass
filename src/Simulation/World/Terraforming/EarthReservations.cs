@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.World.Terraforming;
+
+/// <summary>Earth laid on a cell of a fill; the layers of a cell are listed from the bottom up.</summary>
+public readonly record struct FillLayer(CellIndex Cell, byte Substrate, bool HasSoil, int Units);
+
+/// <summary>What a fill has reserved of one lot of a storage.</summary>
+public readonly record struct EarthSource(SiteId Site, LotVariant Variant, long Quantity);
+
+/// <summary>The earth reserved for a fill segment: what each cell gets and where it comes from. The default value
+/// is a segment without any.</summary>
+public readonly record struct EarthReservation(
+    ImmutableArray<FillLayer> Layers, ImmutableArray<EarthSource> Sources)
+{
+    public bool IsNone => Layers.IsDefault;
+}
+
+/// <summary>Which earth of which stockpile a fill takes (terraforming, rule 4).</summary>
+public sealed class EarthReservations(
+    Stockpiles stockpiles, StockpilePlacement placement, ExcavatedMaterials materials,
+    TerraformingParameters parameters)
+{
+    private const string Earth = "earth";
+    private const long CubicCentimetresPerUnit = Outcrops.CubicCentimetresPerUnit;
+
+    private readonly int _topLayerUnits =
+        (int)Math.Round(parameters.TopLayerThicknessM * Elevation.UnitsPerMetre);
+
+    // An amount of one lot, in units of thickness over a cell.
+    private readonly record struct Candidate(
+        SiteId Site, LotVariant Variant, byte Substrate, bool HasSoil, long Units);
+
+    /// <summary>Reserves the whole fill or nothing, which is null.</summary>
+    /// <param name="fill">What each cell still has to rise, by ascending cell.</param>
+    public EarthReservation? Reserve(IReadOnlyList<CellThickness> fill, IStorageSites storage)
+    {
+        ArgumentNullException.ThrowIfNull(fill);
+        ArgumentNullException.ThrowIfNull(storage);
+        var soilNeed = fill.Sum(cell => (long)Math.Min(cell.Units, _topLayerUnits));
+        var bareNeed = fill.Sum(cell => (long)cell.Units) - soilNeed;
+        var candidates = fill.Count == 0 ? [] : CandidatesFor(fill, storage);
+        var soilHave = candidates.Where(one => one.HasSoil).Sum(one => one.Units);
+        var bareHave = candidates.Where(one => !one.HasSoil).Sum(one => one.Units);
+        if (soilHave + bareHave < soilNeed + bareNeed)
+        {
+            return null;
+        }
+
+        // Each kind serves its own demand first and only then completes the other.
+        var soilForTop = Math.Min(soilHave, soilNeed);
+        var bareForBottom = Math.Min(bareHave, bareNeed);
+        var soil = Draw(candidates.Where(one => one.HasSoil), soilForTop + bareNeed - bareForBottom);
+        var bare = Draw(candidates.Where(one => !one.HasSoil), bareForBottom + soilNeed - soilForTop);
+        var sources = soil.Concat(bare)
+            .Select(one => new EarthSource(one.Site, one.Variant, one.Units * CubicCentimetresPerUnit))
+            .ToImmutableArray();
+        foreach (var source in sources)
+        {
+            storage.Reserve(source.Site, source.Variant, source.Quantity);
+        }
+
+        return new EarthReservation(Lay(fill, new Heap(soil), new Heap(bare), soilForTop, bareForBottom), sources);
+    }
+
+    // Nearest stockpile first; inside one, by substrate.
+    private List<Candidate> CandidatesFor(IReadOnlyList<CellThickness> fill, IStorageSites storage)
+    {
+        var centre = placement.CentreOf([.. fill.Select(cell => cell.Cell)]);
+        var earth = materials.Resources.IdOf(Earth);
+        var candidates = new List<Candidate>();
+        foreach (var id in placement.SourcesNear(centre))
+        {
+            stockpiles.TryGet(id, out var stockpile);
+            candidates.AddRange(stockpiles.LotsOf(id)
+                .Where(lot => lot.Variant.ResourceId == earth)
+                .Select(lot => CandidateOf(stockpile.Site, lot, storage))
+                .Where(one => one.Units > 0)
+                .OrderBy(one => one.Substrate)
+                .ThenBy(one => one.Variant));
+        }
+
+        return candidates;
+    }
+
+    private Candidate CandidateOf(SiteId site, Lot lot, IStorageSites storage)
+    {
+        var values = lot.DiscreteValues().ToDictionary(value => value.Attribute, value => value.Value);
+        var substrate = materials.SubstrateIds.TakeWhile(id => id != values["substrate"]).Count();
+        return new Candidate(
+            site,
+            lot.Variant,
+            checked((byte)substrate),
+            values["soil"] == "with",
+            storage.ReservableAt(site, lot.Variant) / CubicCentimetresPerUnit);
+    }
+
+    private static List<Candidate> Draw(IEnumerable<Candidate> candidates, long units)
+    {
+        var drawn = new List<Candidate>();
+        foreach (var candidate in candidates)
+        {
+            if (units == 0)
+            {
+                break;
+            }
+
+            var taken = Math.Min(units, candidate.Units);
+            drawn.Add(candidate with { Units = taken });
+            units -= taken;
+        }
+
+        return drawn;
+    }
+
+    // The top of each cell asks for earth with soil and the rest for earth without; soil always goes above.
+    private ImmutableArray<FillLayer> Lay(
+        IReadOnlyList<CellThickness> fill, Heap soil, Heap bare, long soilForTop, long bareForBottom)
+    {
+        var layers = ImmutableArray.CreateBuilder<FillLayer>();
+        foreach (var (cell, units) in fill)
+        {
+            var top = Math.Min(units, _topLayerUnits);
+            var topSoil = (int)Math.Min(top, soilForTop);
+            var bottomBare = (int)Math.Min(units - top, bareForBottom);
+            soilForTop -= topSoil;
+            bareForBottom -= bottomBare;
+            bare.LayOn(cell, bottomBare, layers);
+            soil.LayOn(cell, units - top - bottomBare, layers);
+            bare.LayOn(cell, top - topSoil, layers);
+            soil.LayOn(cell, topSoil, layers);
+        }
+
+        return layers.ToImmutable();
+    }
+
+    // What was drawn of one kind of earth, laid by substrate.
+    private sealed class Heap(IEnumerable<Candidate> drawn)
+    {
+        private readonly Queue<Candidate> _left = new(drawn.OrderBy(one => one.Substrate));
+        private long _usedOfFirst;
+
+        public void LayOn(CellIndex cell, int units, ImmutableArray<FillLayer>.Builder layers)
+        {
+            while (units > 0)
+            {
+                var first = _left.Peek();
+                var taken = (int)Math.Min(units, first.Units - _usedOfFirst);
+                layers.Add(new FillLayer(cell, first.Substrate, first.HasSoil, taken));
+                units -= taken;
+                _usedOfFirst += taken;
+                if (_usedOfFirst == first.Units)
+                {
+                    _left.Dequeue();
+                    _usedOfFirst = 0;
+                }
+            }
+        }
+    }
+}
