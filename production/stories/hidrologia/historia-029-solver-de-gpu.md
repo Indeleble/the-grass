@@ -1,16 +1,17 @@
 # Historia 029: Solver de GPU: proyecto, búferes, arranque y arnés
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/hidrologia-029-solver-de-gpu
+> **Rama**: sesion/r124-gpu (sobre montaje 018, aparcada por D66)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa: permiso del usuario** para crear el proyecto `src/WaterGpu` (`TheGrass.WaterGpu`), que depende de GodotSharp, y añadirlo a la solución. La carpeta del arnés (`tests/WaterGpu.Harness/`) está autorizada por D42.
+**Permisos concedidos (2026-12-13, prompt de la sesión r124-gpu):** el usuario autoriza crear `src/WaterGpu` y añadirlo a la solución (D56) y la carpeta `tests/WaterGpu.Harness/` (D42).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), Pendiente de arquitectura
 **Pruebas**: criterios de validación de ADR-0001 (necesitan Godot con ventana, fuera de `dotnet test`); revisión previa `production/informes/revisiones/gpu-equivalencia-2026-12-13.md` (E1, B1, I5, I6)
 **Requisitos**: TR-agua-002, TR-agua-022
@@ -58,7 +59,14 @@ Casos del arnés: `load-export`, `export-cpu-load-gpu`, `export-gpu-load-cpu`, `
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: el arnés con ventana, con su salida anotada.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case <caso>` (con ventana; `no-compute` con `--rendering-method gl_compatibility`), solver solo con firmas:
+```
+case load-export: FAIL - NotImplementedException: The method or operation is not implemented.            (exit=1)
+case export-cpu-load-gpu: FAIL - NotImplementedException: The method or operation is not implemented.    (exit=1)
+case export-gpu-load-cpu: FAIL - NotImplementedException: The method or operation is not implemented.    (exit=1)
+case bed-overflow: FAIL - NotImplementedException: The method or operation is not implemented.           (exit=1)
+case no-compute: FAIL - NotImplementedException: The method or operation is not implemented.             (exit=1)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GPU adapter of the water (ADR-0001 D13, A1): only implements IWaterSolver on the main RenderingDevice.
+       Besides Game, the only assembly that references Godot. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TheGrass.WaterGpu</AssemblyName>
+    <RootNamespace>TheGrass.WaterGpu</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The version of the engine (CLAUDE.md, «Entorno»); the same that Godot.NET.Sdk gives Game. -->
+    <PackageReference Include="GodotSharp" Version="[4.7.2]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Simulation\Simulation.csproj" />
+  </ItemGroup>
+
+</Project>
