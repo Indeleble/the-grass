@@ -13,6 +13,19 @@ public sealed class DataFolderTests
 {
     private const string SchemaExtension = ".schema.json";
 
+    // What a junction file needs besides its curve, for the tests that write one of their own.
+    internal const string JunctionLimitsBesidesTheCurve =
+        """
+        "junction_min_angle_deg": 30,
+        "junction_narrow_min_angle_deg": 20,
+        "narrow_road_max_width_m": 3,
+        "max_junction_branches": 5,
+        "junction_corner_radius_m": 2,
+        "max_junction_tangent_m": 3,
+        "junction_ramp_m": 8,
+        "geometric_tolerance_m": 0.001
+        """;
+
     // The list of the base game: a '.jsonc' of data/ without one makes the load fail. So every table
     // of data/ also has its schema checked for list rules under a root condition (TD-119).
     [Fact]
@@ -67,7 +80,8 @@ public sealed class DataFolderTests
                 {
                   "$schema": "junctions.schema.json",
                   "schema_version": 1,
-                  "min_junction_distance_by_width": [{ "width_m": {{first}} }, { "width_m": {{second}} }]
+                  "min_junction_distance_by_width": [{ "width_m": {{first}} }, { "width_m": {{second}} }],
+                  {{JunctionLimitsBesidesTheCurve}}
                 }
                 """);
             var loader = new ContentLoader(folder.FullName, [], [], parameters: [RoadJunctionBinding.Parameters]);

@@ -11,6 +11,14 @@ namespace TheGrass.Content;
 /// <summary>The parameters of road junctions that the simulation reads.</summary>
 public sealed record RoadJunctionParameters(JunctionDistanceCurve MinDistance) : IContentRecord
 {
+    public JunctionShape Shape => throw new NotImplementedException();
+
+    public JunctionAngleLimits Angles => throw new NotImplementedException();
+
+    public int MaxBranches => throw new NotImplementedException();
+
+    public int RampMm => throw new NotImplementedException();
+
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);

@@ -1,11 +1,11 @@
 # Historia 028: Datos de las uniones
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/caminos-028-datos-de-las-uniones
+> **Rama**: sesion/r93-caminos
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -68,7 +68,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadJunctionDataTests"` → 45 fallan, 0 pasan:
+- `BaseData_Shape_HasTheApprovedValuesInMillimetres` — `System.NotImplementedException` en `RoadJunctionParameters.get_Shape()`.
+- `Hash_OneLimitChanges_Changes(key: "narrow_road_max_width_m", …)` — `junctions.jsonc:1 [narrow_road_max_width_m] key not allowed`.
+- `Load_MissingLimit_…` — `junctions.jsonc` no tiene la clave que el caso quita.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

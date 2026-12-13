@@ -87,7 +87,8 @@ public sealed class RoadJunctionBindingTests
                 {
                   "$schema": "junctions.schema.json",
                   "schema_version": 1,
-                  "min_junction_distance_by_width": [{{points}}]
+                  "min_junction_distance_by_width": [{{points}}],
+                  {{DataFolderTests.JunctionLimitsBesidesTheCurve}}
                 }
                 """);
             var content = new ContentLoader(folder.FullName, [], [], parameters: [RoadJunctionBinding.Parameters])
