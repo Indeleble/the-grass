@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.Simulation.Commands;
@@ -33,9 +34,18 @@ public readonly record struct ConfirmWorkOrderCommand(ImmutableArray<TargetCell>
 
         return null;
     }
+}
 
-    public static void Register(CommandTypeRegistry types) =>
-        types.Register<ConfirmWorkOrderCommand, WorkOrders>(Declaration, CheckShape);
+/// <summary>The registration of <c>terraforming.confirm</c>, apart from the command because a command is only
+/// data (ADR-0003 D1).</summary>
+public static class ConfirmWorkOrder
+{
+    public static void Register(CommandTypeRegistry types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        types.Register<ConfirmWorkOrderCommand, WorkOrders>(
+            ConfirmWorkOrderCommand.Declaration, ConfirmWorkOrderCommand.CheckShape);
+    }
 }
 
 /// <summary>Why a <see cref="ConfirmWorkOrderCommand"/> is rejected.</summary>

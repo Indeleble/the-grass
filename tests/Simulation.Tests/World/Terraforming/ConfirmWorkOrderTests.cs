@@ -289,7 +289,7 @@ public class ConfirmWorkOrderTests
     {
         var types = new CommandTypeRegistry();
 
-        ConfirmWorkOrderCommand.Register(types);
+        ConfirmWorkOrder.Register(types);
 
         var declaration = types.Get("terraforming.confirm").Declaration;
         Assert.Equal(1, declaration.Version);
@@ -328,7 +328,7 @@ public class ConfirmWorkOrderTests
     private static CommandCodecs Codecs()
     {
         var types = new CommandTypeRegistry();
-        ConfirmWorkOrderCommand.Register(types);
+        ConfirmWorkOrder.Register(types);
         var codecs = new CommandCodecs(types);
         ConfirmWorkOrderCodec.AddTo(codecs);
         return codecs;
@@ -362,7 +362,7 @@ public class ConfirmWorkOrderTests
             Terrain = Flat(occupancy);
             _validation = new WorkOrderValidation(Terrain, Substrates, TerraformingSamples.Parameters, Orders);
             var types = new CommandTypeRegistry();
-            ConfirmWorkOrderCommand.Register(types);
+            ConfirmWorkOrder.Register(types);
             Queue = new CommandQueue(types, new EmitterTable([Validation], [Mod]));
             Queue.RegisterHandler(new ConfirmWorkOrderHandler(_validation, Orders));
         }
