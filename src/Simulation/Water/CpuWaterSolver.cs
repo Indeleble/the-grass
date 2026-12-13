@@ -32,10 +32,10 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly Action<int> _moveChunk;
     private readonly Action<int> _applyChunk;
     private readonly Predicate<int> _holdsWater;
-    private readonly Action<int> _clearChunk;
+    private readonly Action<int> _stillChunk;
     private readonly Action<int> _moveFaces;
     private readonly Action<int> _applyMoves;
-    private readonly Action<int> _clearCell;
+    private readonly Action<int> _stillCell;
 
     // The state the substep reads and the one it writes; they swap at the end of each substep.
     private WaterState _current;
@@ -46,6 +46,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private ServedWater? _served;
     private long _outflow;
     private SurfaceFlux? _flux;
+    private List<int> _outletChunks = [];
     private int _substeps;
     private int _pendingSubsteps;
     private long _step;
@@ -69,11 +70,11 @@ public sealed class CpuWaterSolver : IWaterSolver
         _active = new ActiveChunks(shape);
         _moveFaces = MoveFaces;
         _applyMoves = ApplyMoves;
-        _clearCell = ClearCell;
+        _stillCell = StillCell;
         _moveChunk = position => shape.ForEachCellOf(_active[position], _moveFaces);
         _applyChunk = position => shape.ForEachCellOf(_active[position], _applyMoves);
         _holdsWater = HoldsWater;
-        _clearChunk = chunk => shape.ForEachCellOf(chunk, _clearCell);
+        _stillChunk = StillChunk;
         _parameters = parameters;
         _bed = bed.Select(BedUnits).ToArray();
         _summarizer = new WaterChunkSummarizer(shape, _bed, UnitsPerElevationUnit);
@@ -81,6 +82,23 @@ public sealed class CpuWaterSolver : IWaterSolver
         _faces = new FaceMoves(shape, _bed, _moves);
         _current = new WaterState(shape);
         _next = new WaterState(shape);
+    }
+
+    /// <summary>A seam for the tests: every chunk is computed, the reference the films are checked against.</summary>
+    internal bool ComputeEveryChunk { get; init; }
+
+    /// <summary>The chunks the last activation pass chose, in ascending order.</summary>
+    internal int[] ActiveChunkList()
+    {
+        var chunks = new int[_active.Count];
+        for (var i = 0; i < chunks.Length; i++)
+        {
+            chunks[i] = _active[i];
+        }
+
+        Array.Sort(chunks);
+
+        return chunks;
     }
 
     public void Load(WaterState state)
@@ -114,6 +132,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _pendingSubsteps = substeps;
         _outflow = 0;
         _flux = new SurfaceFlux(_parameters, substeps);
+        _outletChunks = WaterSources.OutletChunks(_shape, input);
     }
 
     public int Advance(int maxSubsteps)
@@ -229,8 +248,8 @@ public sealed class CpuWaterSolver : IWaterSolver
 
         if (index % _parameters.ActivationPeriodSubsteps == 0)
         {
-            var inputs = index == 0 ? WaterSources.Chunks(_shape, _input!) : [];
-            _active.Refresh(_holdsWater, inputs, _clearChunk);
+            var inputs = index == 0 ? WaterSources.Chunks(_shape, _input!) : _outletChunks;
+            _active.Refresh(_holdsWater, inputs, _stillChunk);
         }
 
         // Every flow has to be known before any water changes.
@@ -240,16 +259,23 @@ public sealed class CpuWaterSolver : IWaterSolver
         (_current, _next) = (_next, _current);
     }
 
-    // Stops at the first wet cell, without a closure: it runs for every active chunk at each activation.
+    // Stops at the first cell above a film, without a closure: it runs for every active chunk at each activation.
+    // Water beyond a film spreads at most one cell per substep, so the period keeps it inside the active chunks.
     private bool HoldsWater(int chunk)
     {
+        if (ComputeEveryChunk)
+        {
+            return true;
+        }
+
+        var film = _flux!.FilmUnits;
         var side = _shape.ChunkSideCells;
         var first = _shape.FirstCellOf(chunk);
         for (var row = 0; row < side; row++)
         {
             for (var column = 0; column < side; column++)
             {
-                if (_current.WaterAt(new CellIndex(first + (row * _shape.WidthCells) + column)) > 0)
+                if (_current.WaterAt(new CellIndex(first + (row * _shape.WidthCells) + column)) > film)
                 {
                     return true;
                 }
@@ -259,13 +285,20 @@ public sealed class CpuWaterSolver : IWaterSolver
         return false;
     }
 
-    // An inactive chunk is left dry and still in both states, so that skipping it changes nothing.
-    private void ClearCell(int cell)
+    private void StillChunk(int chunk)
+    {
+        _shape.ForEachCellOf(chunk, _stillCell);
+        _summarizer.Still(chunk, _current);
+    }
+
+    // An inactive chunk keeps its films, the same in both states, with its faces still: computing it would move
+    // nothing, so skipping it changes nothing.
+    private void StillCell(int cell)
     {
         _moves[cell * 2] = 0;
         _moves[(cell * 2) + 1] = 0;
-        _current.ClearCell(cell);
-        _next.ClearCell(cell);
+        _current.StillCell(cell, _current);
+        _next.StillCell(cell, _current);
     }
 
     private void MoveFaces(int cell) => _faces.MoveFaces(cell, _flux!, _current, _next);

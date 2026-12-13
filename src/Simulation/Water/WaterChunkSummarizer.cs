@@ -9,24 +9,40 @@ namespace TheGrass.Simulation.Water;
 /// <param name="unitsPerElevationUnit">Water units of depth in one unit of elevation.</param>
 internal sealed class WaterChunkSummarizer(GridShape shape, long[] bed, long unitsPerElevationUnit)
 {
-    /// <summary>The chunks left out are dry, which is what an empty summary says.</summary>
+    // The summary of each chunk when it was left out; only the entries of the chunks left out are read.
+    private readonly ChunkWater[] _still = new ChunkWater[shape.ChunkCount];
+
+    /// <summary>
+    /// Keeps the summary of a chunk that stops being computed: only an input changes its water, and an input
+    /// computes it again. Infiltration and evaporation will change it too (hidrología 018, 020, 032).
+    /// </summary>
+    public void Still(int chunk, WaterState state) => _still[chunk] = Of(chunk, state);
+
+    /// <summary>The chunks left out read as they were left; a dry one reads as an empty summary.</summary>
     public ChunkWater[] Summarize(ActiveChunks active, WaterState state)
     {
-        var chunks = new ChunkWater[shape.ChunkCount];
+        var chunks = (ChunkWater[])_still.Clone();
         for (var i = 0; i < active.Count; i++)
         {
-            var chunk = active[i];
-            shape.ForEachCellOf(chunk, cell =>
-            {
-                var water = state.WaterAt(new CellIndex(cell));
-                if (water > 0)
-                {
-                    chunks[chunk] = With(chunks[chunk], cell, water);
-                }
-            });
+            chunks[active[i]] = Of(active[i], state);
         }
 
         return chunks;
+    }
+
+    private ChunkWater Of(int chunk, WaterState state)
+    {
+        var summary = default(ChunkWater);
+        shape.ForEachCellOf(chunk, cell =>
+        {
+            var water = state.WaterAt(new CellIndex(cell));
+            if (water > 0)
+            {
+                summary = With(summary, cell, water);
+            }
+        });
+
+        return summary;
     }
 
     // Depths round up, so that a film never reads as dry.
