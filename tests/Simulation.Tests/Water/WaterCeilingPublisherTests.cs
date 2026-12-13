@@ -26,7 +26,7 @@ public sealed class WaterCeilingPublisherTests
 
         var rows = Publish();
 
-        Assert.Equal([new(1, new Elevation(120_000)), new(3, new Elevation(95_000))], rows);
+        Assert.Equal([new(1, 120_000), new(3, 95_000)], rows);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class WaterCeilingPublisherTests
 
         Assert.True(_registry.PublishBetweenSteps());
 
-        Assert.Equal([new(0, new Elevation(120_000))], Take());
+        Assert.Equal([new(0, 120_000)], Take());
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class WaterCeilingPublisherTests
         Publish();
         _summary = SummaryOf(Dry, Wet(95_000));
 
-        Assert.Equal([new(1, new Elevation(95_000))], Publish());
+        Assert.Equal([new(1, 95_000)], Publish());
     }
 
     [Fact]
