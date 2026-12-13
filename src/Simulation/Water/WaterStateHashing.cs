@@ -9,7 +9,7 @@ namespace TheGrass.Simulation.Water;
 /// remainder of every face, the R pending summaries, the remainders of the river, the requests not yet closed and
 /// the sheet asked for. Soil, aquifer and the days without sheet are added by their own historias.
 /// </summary>
-internal sealed class WaterStateHashing(
+internal sealed partial class WaterStateHashing(
     WaterSimulation water, WaterInputSources sources, WaterRequests requests, WaterPublication publication)
     : IHashableState
 {

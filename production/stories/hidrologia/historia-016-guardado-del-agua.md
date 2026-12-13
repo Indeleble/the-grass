@@ -1,11 +1,11 @@
 # Historia 016: Guardado del agua
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/hidrologia-016-guardado-del-agua
+> **Rama**: sesion/r105-agua
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterSavingTests"` con las firmas de `ISavableState` vacías: los 10 casos de `WaterSavingTests` fallan por `System.NotImplementedException` (en `ImportState`, `StateVersion` o `CaptureForSave`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

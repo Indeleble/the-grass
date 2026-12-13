@@ -6,6 +6,7 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Tests.Guardado;
 using TheGrass.Simulation.Time;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
@@ -302,7 +303,7 @@ public sealed class WaterProcessesTests
         Assert.Throws<InvalidOperationException>(() => world.Run(1));
     }
 
-    private static int At(int x, int z) => (z * Side) + x;
+    internal static int At(int x, int z) => (z * Side) + x;
 
     private static void AssertHashesDiffer(TestWorld first, TestWorld second)
     {
@@ -388,7 +389,7 @@ public sealed class WaterProcessesTests
     }
 
     /// <summary>A world of the water processes alone, with the terrain recorder closing phase 1.</summary>
-    private sealed class TestWorld : IDisposable
+    internal sealed class TestWorld : IDisposable
     {
         private readonly TerrainGrid _grid;
         private readonly SimulationStep _step;
@@ -435,6 +436,15 @@ public sealed class WaterProcessesTests
         }
 
         public ulong Hash() => new StateHasher([Water.State]).Compute().Total;
+
+        public long CompletedSteps => _step.StepCount;
+
+        /// <summary>Loads the water a save holds and resumes the clock where it stopped, as a load does.</summary>
+        public void Load(byte[] savedWater, long completedSteps)
+        {
+            SavableStateRoundTrip.Load(Water.State, savedWater, Water.State.StateVersion);
+            _step.Resume(completedSteps);
+        }
 
         public int[] WaterOfCells()
         {
@@ -487,7 +497,7 @@ public sealed class WaterProcessesTests
     }
 
     /// <summary>The twin, noting the input of every step it begins.</summary>
-    private sealed class RecordingSolver(CpuWaterSolver inner) : IWaterSolver
+    internal sealed class RecordingSolver(CpuWaterSolver inner) : IWaterSolver
     {
         private int _pending;
 

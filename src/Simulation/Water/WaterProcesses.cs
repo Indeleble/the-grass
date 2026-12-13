@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
@@ -152,8 +153,8 @@ public sealed class WaterProcesses
     /// <summary>The three processes, for the mounting to register.</summary>
     public IReadOnlyList<IStepProcess> All { get; }
 
-    /// <summary>The state of the water in the hash (ADR-0002 D11).</summary>
-    public IHashableState State { get; }
+    /// <summary>The state of the water in the hash and in the save (ADR-0002 D11; ADR-0012 D2).</summary>
+    public ISavableState State { get; }
 
     // 2a: the edits of phase 1, the requests since the last 2a, the rain and the river of the step.
     private sealed class InputsProcess(WaterInputSources sources, WaterRequests requests) : IStepProcess
