@@ -57,6 +57,7 @@ internal readonly record struct ClassedReason(PlanPartClass Class, PlanReason Re
 /// <summary>Nodes, rings, reuse, overlaps and junctions of a resolved plan (roads rule 1).</summary>
 internal sealed class RoadPlanChecks
 {
+    private readonly RoadPlan _asked;
     private readonly RoadPlan _plan;
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
@@ -72,6 +73,8 @@ internal sealed class RoadPlanChecks
     public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
         var roads = world.Roads;
+        _asked = plan;
+        plan = RoadPlanLimits.Clamped(plan, rules);
         _plan = plan;
         _roads = roads;
         _rules = rules;
@@ -110,6 +113,8 @@ internal sealed class RoadPlanChecks
         }
 
         reasons.AddRange(_junctions.ReasonsOf(section));
+        reasons.AddRange(RoadPlanLimits.ReasonsOf(
+            _asked.Sections[section], _plan.Sections[section], _rules.Types[_plan.Sections[section].TypeId]));
         var reused = _reused[section].Select(road => road is not null).ToList();
         reasons.AddRange(_elevation.FaultsOf(section, _plan.Sections[section], topology, reused)
             .Select(fault => ClassedReason.NotBuildable(fault.Code, fault.FromMm, fault.ToMm)));
