@@ -28,7 +28,7 @@
 
 ## Notas de implementación
 - **Manning:** no se duplica. La raíz pasa `settlement_manning_n` de hidrología como `ManningRoughness` del solver, para que el asentamiento y el paso usen la misma rugosidad. `[PREGUNTA: aplicada la recomendada; la especificación solo da n para el asentamiento y la crecida. Alternativa: clave propia en core.jsonc. La rugosidad por tipo de suelo de agua-nucleo §Parámetros queda para cuando el terreno la dé]`
-- **Lámina mínima:** `min_flow_depth_m` = 0,0001 m (0,1 mm), decidido por el usuario (D49, 2026-12-13). Ninguna especificación aprobada da el valor.
+- **Lámina mínima:** `min_flow_depth_m` = 0,0001 m (0,1 mm), decidido por el usuario (D49, 2026-12-13). Ninguna especificación aprobada da el valor. Máximo del esquema: 0,01 m (D55, 2026-12-13).
 - Declarar el tipo en `TheGrass.Simulation.Content` evita tocar `tools/SimCli/Program.cs` y los tests que ya usan ese espacio de nombres.
 
 ## Fuera de alcance
@@ -69,5 +69,5 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Revisión de código
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `WaterCoreParameters.cs`, `WaterCoreBinding.cs`, `core.jsonc`, `core.schema.json`, `WaterCoreDataTests.cs`
-1. `min_flow_depth_m` no tiene máximo en el esquema (ni la historia ni la especificación dan uno) — Consecuencia: un mod con un valor grande (p. ej. 1) deja el agua superficial parada sin error al cargar — Propuesta: deuda (disparador: un rango en agua-nucleo o el primer mod que cambie parámetros del agua). `[PREGUNTA: ¿qué máximo?]`
+1. `min_flow_depth_m` no tiene máximo en el esquema (ni la historia ni la especificación dan uno) — Consecuencia: un mod con un valor grande (p. ej. 1) deja el agua superficial parada sin error al cargar — Propuesta: deuda (disparador: un rango en agua-nucleo o el primer mod que cambie parámetros del agua). **Resuelta (D55, 2026-12-13):** máximo 0,01 m en el esquema; un valor mayor falla nombrando archivo y clave (test `f37add25`, después el esquema). No queda deuda.
 
