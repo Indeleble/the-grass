@@ -1,13 +1,13 @@
 # Historia 015: Procesos del paso y hash del agua
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/hidrologia-015-procesos-y-hash
+> **Rama**: sesion/r76-hidrologia
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -49,7 +49,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterProcessesTests"` — los 18 tests fallan con `System.NotImplementedException` (solo firmas en `WaterProcesses` y `WaterPublication`):
+```
+Con error! - Con error:    18, Superado:     0, Omitido:     0, Total:    18
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
