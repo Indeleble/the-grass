@@ -65,7 +65,11 @@ public sealed class AbsentRain : IRainSource
 
     public static AbsentRain Instance { get; } = new();
 
-    public bool TryGetStormStep(long worldStep, out StormStep storm) => throw new NotImplementedException();
+    public bool TryGetStormStep(long worldStep, out StormStep storm)
+    {
+        storm = default;
+        return false;
+    }
 }
 
 /// <summary>Waits for climate: every year is a normal one, neither dry nor wet.</summary>
@@ -77,7 +81,7 @@ public sealed class AbsentYearType : IYearTypeSource
 
     public static AbsentYearType Instance { get; } = new();
 
-    public YearType CurrentYearType => throw new NotImplementedException();
+    public YearType CurrentYearType => YearType.Normal;
 }
 
 /// <summary>Waits for soil moisture: no soil holds any, so a cell without visible water is dry.</summary>
@@ -89,7 +93,7 @@ public sealed class AbsentCellMoisture : ICellMoisture
 
     public static AbsentCellMoisture Instance { get; } = new();
 
-    public double PercentAt(CellIndex cell) => throw new NotImplementedException();
+    public double PercentAt(CellIndex cell) => 0;
 }
 
 /// <summary>Waits for buildings: nobody has a home, so every settler gets the cell zero.</summary>

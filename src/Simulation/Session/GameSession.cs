@@ -94,18 +94,23 @@ public sealed class GameSession : ICreationWorld
         // 7: processes.
         SimulationStep? step = null;
         var processes = SessionProcesses.Build(game, states, Commands, () => step!.StepCount);
+        var water = SessionWater.Mount(game, states.Terrain);
+        Water = water.Processes;
+        processes.AddRange(Water.All);
         processes.Add(ModHost);
         order.Reorder(processes);
         Processes = processes;
 
         // 8: publication.
         var publishers = SessionProcesses.Publishers(game, states, channel, order);
+        publishers.Register(water.Ceiling);
         Publishers = publishers;
         Terrain = states.Terrain;
         View = publishers.View;
 
         // 9 and 10: the world and its saves.
         var hashed = SessionStates.Hashed(states);
+        hashed.Add(Water.State);
         hashed.AddRange(ModHost.SaveSections);
         order.Reorder(hashed);
         SessionStates.RequireSavable(hashed);
@@ -183,7 +188,7 @@ public sealed class GameSession : ICreationWorld
 
     internal TerrainGrid Terrain { get; }
 
-    internal WaterProcesses Water => throw new System.NotImplementedException();
+    internal WaterProcesses Water { get; }
 
     internal RollPurposeRegistry Purposes { get; }
 

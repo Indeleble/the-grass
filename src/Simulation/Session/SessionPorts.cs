@@ -53,13 +53,19 @@ public sealed record SessionPorts
                 || HousingPlaces is AbsentHousingPlaces
                 || HomeCapacity is AbsentHomeCapacity),
             ("campsite", true),
+
+            // [PREGUNTA: aplicada la recomendada — the type of year is of climate, as the rain]
+            ("climate", Rain is AbsentRain || YearTypes is AbsentYearType),
             ("founders", true),
             ("health", ExtraDeathRisk is AbsentExtraDeathRisk),
             ("needs_resources_bridge", Reservations is AbsentNeedReservations || Supply is AbsentNeedSupply),
+
+            // The drinking water of needs, not hydrology, which is mounted.
+            ("needs_water_source", Water is AbsentWaterSource),
             ("settlement", true),
             ("settler_transport", Movement is AbsentSettlerMovement),
+            ("soil_moisture", CellMoisture is AbsentCellMoisture),
             ("storage", Sources is AbsentNeedSources),
-            ("water", Water is AbsentWaterSource),
             ("work", true),
         }
         .Where(entry => entry.IsAbsent)
