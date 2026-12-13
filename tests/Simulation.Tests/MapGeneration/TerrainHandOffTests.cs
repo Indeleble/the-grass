@@ -14,7 +14,7 @@ namespace TheGrass.Simulation.Tests.MapGeneration;
 /// <summary>The valley in the terrain grid (generation rule 9; ADR-0008 D3 and D10).</summary>
 public sealed class TerrainHandOffTests
 {
-    private static readonly Lazy<ValleyContent> Valley = new(Generate);
+    internal static readonly Lazy<ValleyContent> Valley = new(Generate);
 
     private static readonly Lazy<TerrainGrid> Grid = new(() => new TerrainGrid(TerrainHandOff.Of(Valley.Value)));
 
