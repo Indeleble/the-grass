@@ -18,3 +18,11 @@ Cómo ejecutarlo:
 ```
 dotnet test tests/Simulation.Tests/Simulation.Tests.csproj -c Release --filter FullyQualifiedName~Run_WholeBattery_FitsTheTimeBudget -- xUnit.Explicit=only
 ```
+
+## Tests intermitentes fuera de las pasadas rápidas
+
+Llevan `[Trait("Category", "Slow")]` por fallar con la máquina cargada, no por tardar. Siguen en la batería completa.
+
+| Archivo | Método | Motivo | Desde |
+|---|---|---|---|
+| `tests/Presentation.Tests/Text/PatternValidatorTests.cs` | `ExamplePattern_ValidatesInUnder50MicrosecondsOnAverage` | Cota de tiempo medio (50 µs) que se supera con carga | 2026-12-13 |

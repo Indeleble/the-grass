@@ -9,6 +9,7 @@ public class ConservationRandomTests
     private const int Commands = 10_000;
 
     // CA-12
+    [Trait("Category", "Slow")]
     [Fact]
     public void RandomCommands_KeepTheAccountOfEveryResourceAndVariantAtTheEndOfEachPhase()
     {

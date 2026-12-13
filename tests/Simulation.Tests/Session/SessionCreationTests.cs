@@ -46,6 +46,7 @@ public sealed class SessionCreationTests
     }
 
     // CA-MON023-2
+    [Trait("Category", "Slow")]
     [Fact]
     public void TheWorld_IsMountedOnceOnTheGeneratedTerrain()
     {
@@ -79,6 +80,7 @@ public sealed class SessionCreationTests
     }
 
     // CA-MON023-3
+    [Trait("Category", "Slow")]
     [Fact]
     public void AbsentSystems_ListsTheThreeStepsWithNoSystem()
     {
@@ -90,6 +92,7 @@ public sealed class SessionCreationTests
     }
 
     // CA-MON023-4
+    [Trait("Category", "Slow")]
     [Fact]
     public void SameRequest_SameHash_AndAnotherSeed_Another()
     {
@@ -114,6 +117,7 @@ public sealed class SessionCreationTests
         AssertRejected(Request(Seed, OfferedSizeM + sizeOffsetM), CreationValidator.MapSizeNotOffered);
 
     // CA-MON023-6
+    [Trait("Category", "Slow")]
     [Fact]
     public void ACreatedGame_RunsAStepWithoutViolationsOfTheAudit()
     {

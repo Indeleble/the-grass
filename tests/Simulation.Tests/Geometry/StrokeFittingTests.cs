@@ -185,6 +185,7 @@ public class StrokeFittingTests
 
     // CA-GEO006-3
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(1, 300)]
     [InlineData(2, 1_500)]

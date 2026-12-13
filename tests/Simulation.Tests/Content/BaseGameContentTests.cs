@@ -36,6 +36,7 @@ public sealed class BaseGameContentTests
 
     // CA-MON004-3: a data file that the list did not bind could go without anything saying so, and a
     // binding without its file already fails the load of the real folder.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Load_WithoutAnyOneDataFile_NamesIt()
     {

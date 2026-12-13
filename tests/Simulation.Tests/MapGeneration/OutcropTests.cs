@@ -26,6 +26,7 @@ public sealed class OutcropTests
     }
 
     // CA-08b.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("valle-1")]
     [InlineData("valle-2")]
@@ -92,6 +93,7 @@ public sealed class OutcropTests
     }
 
     // CA-12f over a whole map; the 100 seeds are in the explicit test.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("valle-1")]
     [InlineData("valle-2")]
@@ -100,6 +102,7 @@ public sealed class OutcropTests
         AssertNoSteepEarth(FinishedMaps.Of(seed));
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void SameSeed_GivesTheSameOutcropsAndLog()
     {

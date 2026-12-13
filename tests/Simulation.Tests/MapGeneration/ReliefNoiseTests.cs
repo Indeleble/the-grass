@@ -30,6 +30,7 @@ public sealed class ReliefNoiseTests
         form is ValleyForm.Floodplain or ValleyForm.Hillside or ValleyForm.Plateau;
 
     // CA-05g, before the finishing: the noise never reaches terraces or scarps.
+    [Trait("Category", "Slow")]
     [Fact]
     public void TerracesAndScarps_AreTheSameWithTwoNoises()
     {
@@ -43,6 +44,7 @@ public sealed class ReliefNoiseTests
     }
 
     // CA-13e: pieces and exact forms do not move, however large the noise.
+    [Trait("Category", "Slow")]
     [Fact]
     public void ExactForms_AreNotTouchedByTheNoise()
     {
@@ -52,6 +54,7 @@ public sealed class ReliefNoiseTests
     }
 
     // CA-13e: nothing free ends above the maximum height, and every clip is in the log.
+    [Trait("Category", "Slow")]
     [Fact]
     public void FreeGroundOverTheMaximum_IsClippedAndLogged()
     {
@@ -81,6 +84,7 @@ public sealed class ReliefNoiseTests
     }
 
     // The noise shapes the free ground, within its amplitude, and fades in from the exact forms.
+    [Trait("Category", "Slow")]
     [Fact]
     public void GameNoise_ShapesFreeGroundAndFadesInFromTheExactForms()
     {
@@ -94,6 +98,7 @@ public sealed class ReliefNoiseTests
         AssertFadesIn(GameNoise(Draft.Value));
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Chunks_AreTheSameInAnyOrder()
     {
@@ -109,6 +114,7 @@ public sealed class ReliefNoiseTests
         }
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void ReliefStep_GivesTheSameWithAnyNumberOfThreads()
     {

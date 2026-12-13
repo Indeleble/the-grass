@@ -17,6 +17,7 @@ public sealed class ValleyHashTests(ITestOutputHelper output)
 
     private static readonly Lazy<GeneratedMap> Base = new(() => Generate("valle-1", MapTestData.Base));
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void SameSeedAndData_GiveTheSameHash()
     {
@@ -25,6 +26,7 @@ public sealed class ValleyHashTests(ITestOutputHelper output)
     }
 
     // A change here is a change of the output with the same data: raise GeneratorVersion with it.
+    [Trait("Category", "Slow")]
     [Fact]
     public void GoldenHashes_OnlyChangeWithTheGeneratorVersion()
     {
@@ -49,6 +51,7 @@ public sealed class ValleyHashTests(ITestOutputHelper output)
         Assert.Equal(MapTestData.Seeds.Count, hashes.Count);
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void AParameterChangedByAMod_IsApplied()
     {
@@ -60,6 +63,7 @@ public sealed class ValleyHashTests(ITestOutputHelper output)
         Assert.Equal(map.ValleyHash, Generate("valle-1", data).ValleyHash);
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void ALaterPhaseChanged_LeavesTheEarlierOnesAsTheyWere()
     {
@@ -82,6 +86,7 @@ public sealed class ValleyHashTests(ITestOutputHelper output)
         Assert.NotEqual(original.Plants.Count, changed.Plants.Count);
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void EveryChunkMadeAgain_IsThatOfTheWholeGeneration()
     {

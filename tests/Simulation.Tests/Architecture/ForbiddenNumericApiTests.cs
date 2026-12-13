@@ -25,6 +25,7 @@ public class ForbiddenNumericApiTests
         Assert.Empty(found);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("_single")]
     [InlineData("_array")]
@@ -54,6 +55,7 @@ public class ForbiddenNumericApiTests
         AssertReported(typeof(FloatBodyFixture), nameof(FloatBodyFixture.FloatLocal), ForbiddenUseKind.Local, Float);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(FloatBodyFixture.StackOnlyCast))]
     [InlineData(nameof(FloatBodyFixture.Constant))]
@@ -73,6 +75,7 @@ public class ForbiddenNumericApiTests
         AssertReported(comparer, comparer.Name, ForbiddenUseKind.TypeDeclaration, Float);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("Exp")]
     [InlineData("Log")]
@@ -112,6 +115,7 @@ public class ForbiddenNumericApiTests
             "System.Math.Exp");
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("Exp")]
     [InlineData("ExpM1")]
@@ -169,6 +173,7 @@ public class ForbiddenNumericApiTests
             "System.Double.Exp");
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(GenericMathFixture.Exponential), "IExponentialFunctions`1.Exp")]
     [InlineData(nameof(GenericMathFixture.Logarithmic), "ILogarithmicFunctions`1.Log")]
@@ -183,6 +188,7 @@ public class ForbiddenNumericApiTests
         AssertReported(typeof(GenericMathFixture), method, ForbiddenUseKind.Instruction, $"System.Numerics.{api}");
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("Vector2")]
     [InlineData("Vector3")]
@@ -200,6 +206,7 @@ public class ForbiddenNumericApiTests
         AssertReported(typeof(NumericsStructLocalFixture), $"Local{type}", ForbiddenUseKind.Local, api);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("Complex", "System.Numerics.Complex")]
     [InlineData("Half", "System.Half")]
@@ -211,6 +218,7 @@ public class ForbiddenNumericApiTests
         AssertReported(typeof(WideNumericLocalFixture), $"Local{type}", ForbiddenUseKind.Local, api);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(WideNumericCallFixture.ComplexExp), "System.Numerics.Complex")]
     [InlineData(nameof(WideNumericCallFixture.HalfSin), "System.Half")]
@@ -220,6 +228,7 @@ public class ForbiddenNumericApiTests
         AssertReported(typeof(WideNumericCallFixture), method, ForbiddenUseKind.Instruction, api);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(BigIntegerLogFixture.Natural), "Log")]
     [InlineData(nameof(BigIntegerLogFixture.WithBase), "Log")]
@@ -239,6 +248,7 @@ public class ForbiddenNumericApiTests
         Assert.Empty(found);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(StorageWithBannedNumericsFixture.Flow), nameof(ForbiddenUseKind.Field), "System.Numerics.Vector2")]
     [InlineData(nameof(StorageWithBannedNumericsFixture.Compute), nameof(ForbiddenUseKind.Instruction), "System.Double.Exp")]
@@ -257,6 +267,7 @@ public class ForbiddenNumericApiTests
         Assert.Contains(new ForbiddenUse(type.FullName!, member, Enum.Parse<ForbiddenUseKind>(kind), api), found);
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void AllowedDoubleMembersAndBigInteger_AreNotReported()
     {
@@ -281,6 +292,7 @@ public class ForbiddenNumericApiTests
             "System.Runtime.Intrinsics.Vector128");
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(VectorFixture.GenericVector), "System.Numerics.Vector`1")]
     [InlineData(nameof(VectorFixture.VectorHelpers), "System.Numerics.Vector")]
@@ -312,6 +324,7 @@ public class ForbiddenNumericApiTests
         Assert.Empty(found);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(null)]
     [InlineData("FloatStorageFixture")]
@@ -326,6 +339,7 @@ public class ForbiddenNumericApiTests
         Assert.Contains(found, use => use.Kind == ForbiddenUseKind.Instruction && use.MemberName == "Write");
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(LeakyStorageFixture.Expose), nameof(ForbiddenUseKind.ReturnType), Float)]
     [InlineData(nameof(LeakyStorageFixture.Accept), nameof(ForbiddenUseKind.Parameter), Float)]
@@ -341,6 +355,7 @@ public class ForbiddenNumericApiTests
             use => use.MemberName == method && use.Kind == Enum.Parse<ForbiddenUseKind>(kind) && use.Api == api);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(typeof(FloatBodyFixture), nameof(FloatBodyFixture.FloatLocal))]
     [InlineData(typeof(FloatBodyFixture), nameof(FloatBodyFixture.StackOnlyCast))]

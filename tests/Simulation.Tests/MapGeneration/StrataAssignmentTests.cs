@@ -95,6 +95,7 @@ public sealed class StrataAssignmentTests
         Assert.Equal(["sand", "silt"], seen.Order(StringComparer.Ordinal));
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Wadi_AndMeander_GoOverTheBandsOfLowerPriority()
     {

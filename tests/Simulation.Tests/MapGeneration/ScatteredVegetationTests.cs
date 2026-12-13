@@ -36,6 +36,7 @@ public sealed class ScatteredVegetationTests
         });
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Stand_HasItsPlantsNearTheStartOutsideTheFlatAndNeverCrowded()
     {
@@ -87,6 +88,7 @@ public sealed class ScatteredVegetationTests
         Assert.All(scattered, plant => Assert.True(Outside(plant.Cell)));
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void WithoutDensity_ThereAreNoScatteredPlants()
     {
@@ -98,6 +100,7 @@ public sealed class ScatteredVegetationTests
         Assert.Empty(Sow("valle-1", data).Of(PlantSet.Scattered));
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void GroundNoSpeciesAdmits_HasNoPlants()
     {
@@ -130,6 +133,7 @@ public sealed class ScatteredVegetationTests
         }
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void SameSeed_GivesTheSameSets() =>
         Assert.Equal(Base.Value.Plants, Sow("valle-1", MapTestData.Base).Plants);

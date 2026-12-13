@@ -98,6 +98,7 @@ public class WaterElevationEditsTests
     }
 
     // CA-19c and CA-19i
+    [Trait("Category", "Slow")]
     [Fact]
     public void RaisedCell_DrainsThroughItsFacesUntilDryAndNoWaterIsLost()
     {

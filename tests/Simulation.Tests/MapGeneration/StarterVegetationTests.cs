@@ -47,6 +47,7 @@ public sealed class StarterVegetationTests
         Assert.Equal(sown.Plants.Count, sown.Plants.Select(plant => plant.Cell).Distinct().Count());
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void EveryPlant_IsInTheDiscOfTheStartOrInThatOfThePond()
     {
@@ -65,6 +66,7 @@ public sealed class StarterVegetationTests
         });
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Plants_AreOfTheSpeciesOfMostTimberUntilTimberAndFirewoodAreReached()
     {
@@ -91,6 +93,7 @@ public sealed class StarterVegetationTests
         }
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(1_000_000, 10)]
     [InlineData(0, 4)]
@@ -114,6 +117,7 @@ public sealed class StarterVegetationTests
         Assert.Equal(expected, Place(FinishedMaps.Of("valle-1"), data, catalogue).Plants.Count);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("plants")]
     [InlineData("density")]
@@ -153,6 +157,7 @@ public sealed class StarterVegetationTests
         Assert.Empty(Place(FinishedMaps.Of("valle-1"), MapTestData.Base, catalogue).Plants);
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void SameSeed_GivesTheSamePlants()
     {

@@ -16,6 +16,7 @@ public class ForbiddenTextHashTests
 
     private static readonly Assembly Fixtures = typeof(ForbiddenTextHashTests).Assembly;
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(NestedGenericHashFixture.TwoLevels))]
     [InlineData(nameof(NestedGenericHashFixture.ThreeLevels))]
@@ -53,6 +54,7 @@ public class ForbiddenTextHashTests
         Assert.Empty(found);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(ComparerOfHolderHashFixture.DefaultOfATuple))]
     [InlineData(nameof(ComparerOfHolderHashFixture.DefaultOfARecord))]
@@ -65,6 +67,7 @@ public class ForbiddenTextHashTests
         AssertReported(typeof(ComparerOfHolderHashFixture), method, TextHolderHash);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(GenericComparerHashFixture.Default))]
     [InlineData(nameof(GenericComparerHashFixture.Interface))]
@@ -77,6 +80,7 @@ public class ForbiddenTextHashTests
         AssertReported(typeof(GenericComparerHashFixture), method, StringHash);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(PlainComparerDelegateFixture.FromAParameter))]
     [InlineData(nameof(PlainComparerDelegateFixture.FromAnOrdinalComparer))]
@@ -85,6 +89,7 @@ public class ForbiddenTextHashTests
         AssertReported(typeof(PlainComparerDelegateFixture), method, PlainInterfaceHash);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(typeof(InstanceObjectFieldHashFixture), StringHash)]
     [InlineData(typeof(FieldStoredElsewhereHashFixture), StringHash)]
@@ -104,6 +109,7 @@ public class ForbiddenTextHashTests
         Assert.Contains(found, use => use.Api == api);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(typeof(AllowedNestedGenericFixture))]
     [InlineData(typeof(AllowedComparerOfNumbersFixture))]

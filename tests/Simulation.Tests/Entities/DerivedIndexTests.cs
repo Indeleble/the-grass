@@ -31,6 +31,7 @@ public sealed class DerivedIndexTests
         { 0L, [1L, 3L], [] },
     };
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(1)]
     [InlineData(2)]

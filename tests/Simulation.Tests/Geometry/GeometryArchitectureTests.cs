@@ -32,6 +32,7 @@ public class GeometryArchitectureTests
         Assert.Empty(GeometryRules.PublicDoubles(GeometryTypes()));
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(nameof(InexactGeometryFixture.SingleCast), "System.Single")]
     [InlineData(nameof(InexactGeometryFixture.SingleRoot), "System.MathF")]

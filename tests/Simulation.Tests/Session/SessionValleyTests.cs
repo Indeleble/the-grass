@@ -17,6 +17,7 @@ public sealed class SessionValleyTests
     private static readonly Lazy<Recorded> First = new(() => Generate(Seed));
 
     // CA-MON022-1 and 2: the values written by hand in ValleySeeds are those the content gives.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Valley_IsThatOfTheSameDataMountedByHand()
     {
@@ -34,6 +35,7 @@ public sealed class SessionValleyTests
     }
 
     // CA-MON022-2.
+    [Trait("Category", "Slow")]
     [Fact]
     public void SameSeed_SameHash_AndAnotherSeed_Another()
     {
@@ -44,6 +46,7 @@ public sealed class SessionValleyTests
     }
 
     // CA-MON022-3.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Generation_ReportsItsProgressUpToReady()
     {

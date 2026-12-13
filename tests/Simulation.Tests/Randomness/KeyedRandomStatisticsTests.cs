@@ -95,6 +95,7 @@ public class KeyedRandomStatisticsTests(KeyedBatteryRun keyedRun) : IClassFixtur
         Assert.Equal(expected, measurements.Select(measurement => (measurement.Check, measurement.Axes)));
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_SourceThatReturnsTheKey_FailsEveryCheck()
     {
@@ -182,6 +183,7 @@ public class KeyedRandomStatisticsTests(KeyedBatteryRun keyedRun) : IClassFixtur
         Assert.False(measurement.Passed);
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_SameSeedTwice_GivesTheSameResult()
     {

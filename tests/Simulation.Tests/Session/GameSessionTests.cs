@@ -211,6 +211,7 @@ public sealed class GameSessionTests
     }
 
     // CA-MON026-2, mounted: everybody dies of thirst in the step that closes the fourth day, so nobody pairs in it.
+    [Trait("Category", "Slow")]
     [Fact]
     public void ADayClosedInTheStepOfADeathByThirst_PairsNobodyWhoIsDying()
     {

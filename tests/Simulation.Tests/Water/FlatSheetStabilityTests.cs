@@ -9,6 +9,7 @@ namespace TheGrass.Simulation.Tests.Water;
 /// level and the depth, with the substeps of the planner. A Courant number on the 2D limit of the θ scheme
 /// (√(θ/2) ≈ 0.671 with θ = 0.9) let the steep start of this sheet set off an oscillation that never stopped.
 /// </summary>
+[Trait("Category", "Slow")]
 public class FlatSheetStabilityTests
 {
     // CA-01b: every cell within 3 mm of the mean level (1 unit = 0.025 mm).

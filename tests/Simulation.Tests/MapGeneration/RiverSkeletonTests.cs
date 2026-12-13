@@ -147,6 +147,7 @@ public sealed class RiverSkeletonTests
     }
 
     // CA-03d: no two parts of the channel touch.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Channel_NeverTouchesItself()
     {

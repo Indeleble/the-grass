@@ -40,6 +40,7 @@ public sealed class ValleyProfileTests
     }
 
     // CA-05b
+    [Trait("Category", "Slow")]
     [Fact]
     public void Perpendicular_HasAsManyTerraceLevelsAsTheData()
     {
@@ -134,6 +135,7 @@ public sealed class ValleyProfileTests
     }
 
     // A chunk computed on its own is the one of the whole generation.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Chunk_ComputedAlone_IsTheSameAsInTheWholeGeneration()
     {

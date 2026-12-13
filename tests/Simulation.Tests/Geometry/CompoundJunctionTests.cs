@@ -77,6 +77,7 @@ public class CompoundJunctionTests
     }
 
     // Any heading, skew and length: a T and an X whose parallel roads run on top of each other are built.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Merge_AnyOverlappingParallelRoads_AreAbsorbedWithoutOverlappingPieces()
     {
@@ -119,6 +120,7 @@ public class CompoundJunctionTests
 
     // Three T in a row with roads of any widths and lengths: a run of roads on top of each other. Whatever
     // cannot be absorbed says overlap; what is built never overlaps.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Merge_AnyRunOfRoadsOfMixedWidths_PartitionsOrSaysOverlap()
     {
@@ -162,6 +164,7 @@ public class CompoundJunctionTests
     }
 
     // Roads that converge, however little, are not parallel: they still cover each other.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Merge_AnyConvergingRoads_StillSayOverlap()
     {
@@ -312,6 +315,7 @@ public class CompoundJunctionTests
     }
 
     // Any run of T along a road, at any angle and spacing: a partition round every node, or overlap.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Merge_AnyRunOfTees_PartitionsOrSaysOverlap()
     {
@@ -356,6 +360,7 @@ public class CompoundJunctionTests
 
     // I1 with two nodes joined by a straight or curved road in any direction, and any other branches: never
     // an exception, overlapping pieces or a node left out of its platform.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Merge_AnyTwoNodes_NeverThrowsNorOverlaps()
     {
@@ -431,6 +436,7 @@ public class CompoundJunctionTests
 
     // CA-GEO018-4: any heading, width, skew and length, with the road of the pair ending free, short of or
     // past the far junction, or on it.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Merge_AnyTwoJunctionsSharingAnAbsorbedRoad_NeverDisagree()
     {

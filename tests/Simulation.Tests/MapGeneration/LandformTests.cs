@@ -21,6 +21,7 @@ public sealed class LandformTests
     private static double HalfWadi => Data.Landforms.MaxWadiWidthM / 2;
 
     // CA-12h: as many wadis as the data asks for.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(0)]
     [InlineData(6)]
@@ -102,6 +103,7 @@ public sealed class LandformTests
     }
 
     // CA-07e: where the ground falls faster than the wadi must, the bed lies the depth under its sides.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Wadi_OnATerrace_IsItsDepthUnderTheSides()
     {
@@ -129,6 +131,7 @@ public sealed class LandformTests
     }
 
     // CA-07c: exactly the meanders of the data, besides the pond.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(0)]
     [InlineData(2)]

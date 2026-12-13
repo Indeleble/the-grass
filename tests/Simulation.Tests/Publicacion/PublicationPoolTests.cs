@@ -166,6 +166,7 @@ public class PublicationPoolTests
         Assert.Equal(never, holding);
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public async Task A_view_on_another_thread_receives_every_event_once_and_in_order()
     {

@@ -138,6 +138,7 @@ public sealed class FinishingTests
     }
 
     // CA-12e, on whole maps; the 100 seeds are in the explicit test below.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("valle-1")]
     [InlineData("valle-2")]
@@ -161,6 +162,7 @@ public sealed class FinishingTests
     }
 
     // CA-13d: no piece cell changes, the start flat included.
+    [Trait("Category", "Slow")]
     [Fact]
     public void WholeMap_KeepsItsPieces()
     {
@@ -196,6 +198,7 @@ public sealed class FinishingTests
     }
 
     // CA-05g: with two noises, terraces and scarps only differ where the log says so.
+    [Trait("Category", "Slow")]
     [Fact]
     public void TwoNoises_TerracesAndScarpsDifferOnlyWhereLogged()
     {

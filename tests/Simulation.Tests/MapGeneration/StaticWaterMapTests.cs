@@ -120,6 +120,7 @@ public sealed class StaticWaterMapTests(ITestOutputHelper output)
         }
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void EveryWadi_HasAReachWhoseBanksAreFlatEnoughToCross()
     {
