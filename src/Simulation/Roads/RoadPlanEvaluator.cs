@@ -91,8 +91,8 @@ internal sealed class RoadPlanChecks
             piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })), Piece(piece.Section, piece.Stop),
             plan.Sections[piece.Section].WidthMm)).ToList();
         _elevation = new RoadPlanElevation(roads, rules, new GroundSurface(world.Terrain));
-        var maxRises = plan.Sections.Select(section => rules.Elevation.MaxRisePpmByType[section.TypeId]).ToList();
-        _junctions = new RoadPlanJunctions(roads, rules, stops, edges, new(_elevation, maxRises));
+        var types = plan.Sections.Select(section => section.TypeId).ToList();
+        _junctions = new RoadPlanJunctions(roads, rules, stops, edges, new(_elevation, types));
     }
 
     public List<ClassedReason> ReasonsOf(int section)
