@@ -70,3 +70,6 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D55 | `min_flow_depth_m` tiene un **máximo de 0,01 m** (1 cm) | montaje 029 |
 | D56 | Permiso para crear el proyecto **`src/WaterGpu`** (`TheGrass.WaterGpu`, depende de GodotSharp) y añadirlo a la solución | hidrología 029 |
 | D57 | Terraformación 011 se **parte** (011a reservas desde acopios, 011b tierra y piedra comprometidas) y la obra reserva **todo el tramo de una vez** con un comando propio de terraformación, no montón a montón | terraformación 011 |
+| D58 | Terraformación 011b puede tocar **7 archivos** (entra `ReserveEarth.cs`) | terraformación 011b |
+| D59 | Que un relleno está **parado**, y desde cuándo, lo dicen las **obras** en el comando que libera la tierra | terraformación 011b |
+| D60 | Los **estados de las celdas se evalúan al empezar la partida**, con el agua asentada, para que el cauce no se lea seco el primer día | hidrología 025, montaje 018 |
