@@ -30,6 +30,7 @@ internal static class RepositoryData
 public sealed class HostedGameTests
 {
     // CA-MON013-1
+    [Trait("Category", "Slow")]
     [Fact]
     public void Create_HandsOverAGamePublishedWholeAndPausedAtStepZero()
     {
@@ -43,6 +44,7 @@ public sealed class HostedGameTests
     }
 
     // CA-MON013-4
+    [Trait("Category", "Slow")]
     [Fact]
     public void Dispose_ClosesTheRunnerAndCanBeRepeated()
     {

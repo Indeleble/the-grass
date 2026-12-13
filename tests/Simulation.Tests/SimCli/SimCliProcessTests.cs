@@ -26,6 +26,7 @@ public sealed class SimCliProcessTests
     private const int StepsOfTwoDays = 1_080 + 1_440;
 
     // CA-B012-1
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_SameSeedInTwoProcesses_PrintsTheSameComparableLines()
     {
@@ -37,6 +38,7 @@ public sealed class SimCliProcessTests
     }
 
     // CA-B012-1: middle and end of each day, the hash of data/ and the list of mods.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_TwoDays_PrintsTheHashesOfNoonAndMidnightTheDataHashAndTheMods()
     {
@@ -52,6 +54,7 @@ public sealed class SimCliProcessTests
         Assert.Empty(run.Starting(SystemPrefix));
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_OneDay_StopsWhenTheFirstDayCloses()
     {
@@ -62,6 +65,7 @@ public sealed class SimCliProcessTests
     }
 
     // The seed is prepared as the game prepares it (ADR-0009 D7).
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_SeedWithOuterSpacesAndDecomposedLetters_IsTheTrimmedComposedSeed()
     {
@@ -73,6 +77,7 @@ public sealed class SimCliProcessTests
         Assert.Contains($"seed: valé world_seed={expected}", typed.Lines);
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_AnotherSeed_PrintsAnotherSeedLine()
     {
@@ -83,6 +88,7 @@ public sealed class SimCliProcessTests
     }
 
     // CA-B012-2
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_HashEachStep_PrintsOneHashPerStep()
     {
@@ -96,6 +102,7 @@ public sealed class SimCliProcessTests
     }
 
     // CA-B012-2
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_PerSystem_PrintsTheHashOfEachSystemAfterEachHash()
     {
@@ -110,6 +117,7 @@ public sealed class SimCliProcessTests
     }
 
     // CA-MON010b-3 and 6
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_ThreeDays_HashesTheSameWithOneSeedAndOtherwiseWithAnother()
     {
@@ -123,6 +131,7 @@ public sealed class SimCliProcessTests
     }
 
     // CA-MON010b-4, 5 and 7
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_OneDay_WritesTheAbsentSystemsOfTheRootAndThatNothingFailed()
     {
@@ -139,6 +148,7 @@ public sealed class SimCliProcessTests
     }
 
     // CA-B012-2: with no system yet there is nothing to reject and no alert to print.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_WithNoCommandRejected_PrintsThatThereAreNone()
     {
@@ -148,6 +158,7 @@ public sealed class SimCliProcessTests
     }
 
     // Performance: total and per step, apart from the lines that are compared.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_AnyRun_PrintsTheTimeInTimingLines()
     {
@@ -159,6 +170,7 @@ public sealed class SimCliProcessTests
     }
 
     // CA-B012-3
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("--seed", "--days", "1")]
     [InlineData("--days", "--seed", "1")]
@@ -185,6 +197,7 @@ public sealed class SimCliProcessTests
     }
 
     // CA-B012-3
+    [Trait("Category", "Slow")]
     [Fact]
     public void Run_DataThatIsNotValid_ListsEveryErrorAndFails()
     {

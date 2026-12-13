@@ -71,6 +71,7 @@ public class CpuWaterSolverDeterminismTests
         Assert.Equal([2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4], perSubstep);
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(4, 4)]
     [InlineData(8, 4)]

@@ -121,6 +121,7 @@ public class PatternValidatorTests
     }
 
     // The validator runs only at start-up; the criterion is a generous bound, not a benchmark.
+    [Trait("Category", "Slow")]
     [Fact]
     public void ExamplePattern_ValidatesInUnder50MicrosecondsOnAverage()
     {

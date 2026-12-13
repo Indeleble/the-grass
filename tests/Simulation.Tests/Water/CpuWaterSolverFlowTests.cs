@@ -59,6 +59,7 @@ public class CpuWaterSolverFlowTests
     }
 
     // CA-01b
+    [Trait("Category", "Slow")]
     [Fact]
     public void UnevenSheetOnFlatGround_EndsLevel()
     {

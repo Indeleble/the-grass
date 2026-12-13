@@ -9,16 +9,19 @@ namespace TheGrass.Simulation.Tests.MapGeneration;
 /// </summary>
 public sealed class ValleyGuaranteeTests(ITestOutputHelper output)
 {
+    [Trait("Category", "Slow")]
     [Fact]
     public void Guarantees_HoldOnTheSeedsOfTheSuite() => AssertHold(ValleySeeds.Short, MapTestData.Base);
 
     public static TheoryData<string> HardSeeds => [.. ValleySeeds.Hard];
 
+    [Trait("Category", "Slow")]
     [Theory]
     [MemberData(nameof(HardSeeds))]
     public void Guarantees_HoldOnTheHardSeeds(string seed) => AssertHold([seed], MapTestData.Base);
 
     // CA-04b: the extreme gradients of the channel.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(0.0002)]
     [InlineData(0.005)]
@@ -26,14 +29,17 @@ public sealed class ValleyGuaranteeTests(ITestOutputHelper output)
         AssertHold(ValleySeeds.Fixed.Take(4), WithGradient(gradient));
 
     // CA-05d with the steepest channel: a scarp cell beside a wadi (historia-028).
+    [Trait("Category", "Slow")]
     [Fact]
     public void Guarantees_HoldOnTheSteepestChannelBesideAWadi() => AssertHold(["valle-65"], WithGradient(0.005));
 
     // CA-27: a channel deeper than what can be waded.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Guarantees_HoldWithADeepNarrowChannel() => AssertHold(ValleySeeds.Short.Take(1), DeepChannel());
 
     // CA-27 and CA-12d (1): the bank beside the mouth of a wadi.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Guarantees_HoldWithADeepChannelBesideTheMouthsOfTheWadis() =>
         AssertHold(["valle-3", "valle-6", "valle-23"], DeepChannel());

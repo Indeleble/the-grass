@@ -182,6 +182,7 @@ public sealed class MapGenerationDataTests : IDisposable
     }
 
     // CA-21
+    [Trait("Category", "Slow")]
     [Theory]
     [MemberData(nameof(JustOutside))]
     public void Load_ParameterOutsideItsSafeRange_IsRejectedByName(string key, string written)
@@ -194,6 +195,7 @@ public sealed class MapGenerationDataTests : IDisposable
 
     // CA-21: a value on the limit of its range is inside it. With the others as proposed it may still break a
     // restriction between parameters (MapGenerationRulesTests), which is not a fault of its range.
+    [Trait("Category", "Slow")]
     [Theory]
     [MemberData(nameof(AtTheLimits))]
     public void Load_ParameterAtItsLimits_IsInsideItsRange(string key, string written)
@@ -211,6 +213,7 @@ public sealed class MapGenerationDataTests : IDisposable
         }
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [MemberData(nameof(Keys))]
     public void Load_WithoutAParameter_IsRejectedByName(string key)

@@ -18,6 +18,7 @@ public sealed class TerrainHandOffTests
 
     private static readonly Lazy<TerrainGrid> Grid = new(() => new TerrainGrid(TerrainHandOff.Of(Valley.Value)));
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void Grid_HoldsTheHeightsAndColumnsOfTheValley()
     {
@@ -65,6 +66,7 @@ public sealed class TerrainHandOffTests
             Enumerable.Range(0, grid.Shape.CellCount).Count(cell => grid.Column(new CellIndex(cell)).FillCount > 0));
     }
 
+    [Trait("Category", "Slow")]
     [Fact]
     public void SavedAndLoadedOverTheValleyMadeAgain_HasTheSameHash()
     {

@@ -10,6 +10,7 @@ public sealed class ScaleDeterminismTests
     private const int Days = 3;
     private const int Colonists = 1_000;
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(100_000)]
     [InlineData(1_000_000)]

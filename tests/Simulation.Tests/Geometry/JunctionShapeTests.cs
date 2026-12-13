@@ -149,6 +149,7 @@ public class JunctionShapeTests
 
     // Any junction within the limits of the specification: up to five branches, 30 degrees or more apart
     // (20 between narrow roads), of any width from 1.5 to 4 m.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Build_AnyJunctionWithinTheLimits_Partitions()
     {
@@ -218,6 +219,7 @@ public class JunctionShapeTests
     }
 
     // I1: the ghost also draws junctions over the limits, which must never throw.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Build_AnyJunctionAtAll_NeverThrows()
     {
@@ -247,6 +249,7 @@ public class JunctionShapeTests
 
     // A road across a gentle curve at an angle, on either side of it. Tight curves are only covered at the
     // right angle of CU-03.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(20_000, 2_000, 2_000)]
     [InlineData(20_000, 4_000, 1_500)]
@@ -272,6 +275,7 @@ public class JunctionShapeTests
 
     // TD-210: a road at an angle inside or outside a tight curve may run back into it further out. Then there
     // are no pieces and the reason is overlap; when the two surfaces part within 6 m there are always pieces.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Build_RoadAtAnAngleOnATightCurve_PartitionsOrSaysOverlap()
     {
@@ -323,6 +327,7 @@ public class JunctionShapeTests
     }
 
     // I1 with curves, which may even cross each other further out: never an exception nor overlapping pieces.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Build_AnyCurvedJunction_NeverThrowsNorOverlaps()
     {
@@ -401,6 +406,7 @@ public class JunctionShapeTests
     }
 
     // TD-156: no branch end on the millimetre grid is at exactly the limit, so the limit allows for it.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(30, 4_000, 2_000)]
     [InlineData(30, 4_000, LengthMm)]

@@ -87,6 +87,7 @@ public sealed class TerraformingDataTests : IDisposable
         Assert.Contains(errors, error => Names(error, "max_batter_angle_deg"));
     }
 
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData("segment_size_m")]
     [InlineData("top_layer_thickness_m")]

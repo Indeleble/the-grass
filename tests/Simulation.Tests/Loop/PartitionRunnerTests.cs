@@ -35,6 +35,7 @@ public class PartitionRunnerTests
     }
 
     // CA-B010-1
+    [Trait("Category", "Slow")]
     [Theory]
     [MemberData(nameof(ThreadCounts))]
     public void Run_AnyThreadCount_GivesTheSameSumAndCombinedBufferBitForBit(int threadCount)

@@ -153,6 +153,7 @@ public sealed class StartZoneTests
     }
 
     // CA-07b: the floor is the depth under the channel bed, and the connection is as the channel.
+    [Trait("Category", "Slow")]
     [Fact]
     public void Pond_IsDeeperThanTheChannelAndJoinedToIt()
     {
@@ -189,6 +190,7 @@ public sealed class StartZoneTests
     }
 
     // CA-09c: radii of 30 and 150 m, with the rest of the data compatible.
+    [Trait("Category", "Slow")]
     [Theory]
     [InlineData(30, 250, 600, 800)]
     [InlineData(150, 400, 700, 900)]
