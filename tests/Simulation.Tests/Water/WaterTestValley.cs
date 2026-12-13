@@ -95,6 +95,11 @@ internal sealed class WaterTestValley : IDisposable
         }
     }
 
+    /// <summary>The summary of the last step run.</summary>
+    public WaterChunkSummary LastSummary => _summary;
+
+    public WaterState State => _solver.ExportState();
+
     public int[] Water()
     {
         var state = _solver.ExportState();

@@ -53,6 +53,12 @@ public sealed class WaterState
 
     public GridShape Shape { get; }
 
+    public void CopyTo(Span<int> water, Span<uint> flowBits, Span<int> remainders) =>
+        throw new NotImplementedException();
+
+    public void LoadFrom(ReadOnlySpan<int> water, ReadOnlySpan<uint> flowBits, ReadOnlySpan<int> remainders) =>
+        throw new NotImplementedException();
+
     public int WaterAt(CellIndex cell)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(cell.Value, _water.Length, nameof(cell));
