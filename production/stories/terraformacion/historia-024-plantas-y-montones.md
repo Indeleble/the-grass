@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-010-acopios.md, production/stories/recursos-y-materiales/historia-012-montones-como-sitios.md y la épica de vegetación (sin crear)
+- Depende de: production/stories/terraformacion/historia-010b-acopios.md, production/stories/recursos-y-materiales/historia-012-montones-como-sitios.md y la épica de vegetación (sin crear)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

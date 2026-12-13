@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-010-acopios.md y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md
+- Depende de: production/stories/terraformacion/historia-010b-acopios.md y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md
 - Desbloquea: historia 016 de esta épica (CA-94h)
 
 ## Definición de hecho (copiada de CLAUDE.md)
