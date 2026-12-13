@@ -1,5 +1,5 @@
 # Épica: Rejilla del terreno
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 12 (11 hechas, 1 lista; contadas en las cabeceras el 2026-12-12)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 12 (11 hechas, 1 implementadas sin cerrar; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: no tiene propia; la gobiernan `docs/40-decisiones/adr-0008-rejilla-del-terreno.md` y `docs/20-arquitectura/rejilla-del-terreno.md` · **Módulo**: Terreno (`TerrainGrid`, en `src/Simulation`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 
@@ -39,7 +39,7 @@ La rejilla única de 2 m que leen y escriben el terreno, el agua y casi todos lo
 | 009 | Huellas de entidades e índice por trozo | Lógica | Hecha | ADR-0008, ADR-0006, ADR-0015 |
 | 010 | Hash de la rejilla | Lógica | Hecha | ADR-0008, ADR-0002 |
 | 011 | Guardado por trozos editados | Integración | Hecha | ADR-0012, ADR-0008 |
-| 012 | [Las versiones por trozo se guardan](../stories/rejilla-del-terreno/historia-012-versiones-por-trozo-en-el-guardado.md) | Integración | Lista | ADR-0008, ADR-0012 |
+| 012 | [Las versiones por trozo se guardan](../stories/rejilla-del-terreno/historia-012-versiones-por-trozo-en-el-guardado.md) | Integración | Implementada | ADR-0008, ADR-0012 |
 
 ## Dependencias
 - Bucle de pasos, comandos, registro de contenido, guardado y entidades (Base). Desbloquea geometria-compartida 015, recursos 013, generación del mapa y render del terreno.

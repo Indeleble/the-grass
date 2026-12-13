@@ -1,5 +1,5 @@
 # Épica: Azar determinista por clave
-> **Capa**: Base · **Estado**: Hecha (soak pendiente hasta que exista SimCli) · **Historias**: 10 (10 hechas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-04c · **Orden**: 2
+> **Capa**: Base · **Estado**: Hecha (soak pendiente hasta que exista SimCli) · **Historias**: 10 (10 hechas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-04c · **Orden**: 2
 > **Especificación**: transversal; requisitos de `colonos/atributos-y-habilidades`, `colonos/ciclo-de-vida`, `ecologia/vegetacion`, `mundo/clima` y `partida/inicio-y-fin` (aprobadas) · **Módulo**: azar (`TheGrass.Simulation`)
 
 ## Visión general

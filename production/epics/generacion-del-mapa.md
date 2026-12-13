@@ -1,5 +1,5 @@
 # Épica: Generación del mapa
-> **Capa**: Base · **Estado**: Lista · **Historias**: 29 (18 hechas, 8 implementadas sin cerrar, 3 bloqueadas; contadas en las cabeceras el 2026-12-12)
+> **Capa**: Base · **Estado**: Lista · **Historias**: 29 (18 hechas, 9 implementadas sin cerrar, 2 bloqueadas; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: `docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md` · **Módulo**: Generación (en `src/Simulation`, valores en `data/mundo/`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 
@@ -54,7 +54,7 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 023 | Comprobaciones de CA-12c, CA-12d y CA-05b | Lógica | Implementada | ADR-0009 |
 | 024 | Paredes de rambla sobre escarpe | Lógica | Implementada | ADR-0009 |
 | 025 | Umbral de boca con la caída del valle | Lógica | Implementada | ADR-0009 |
-| 026 | Sección del canal profundo | Lógica | Bloqueada (especificación) | ADR-0009 |
+| 026 | Sección del canal profundo | Lógica | Implementada | ADR-0009 |
 | 027 | Ancho de rambla al borde exacto (D13) | Lógica | Implementada | ADR-0009 |
 | 028 | Escarpes oblicuos bajo la rambla | Lógica | Implementada (parcial: `valle-65` con pendiente 0,005) | ADR-0009 |
 | 029 | Cauce sin celdas salientes | Lógica | Implementada | ADR-0009 |

@@ -1,5 +1,5 @@
 # Épica: Textos traducibles (idioma y textos)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 25 (18 hechas, 5 implementadas sin cerrar, 2 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 25 (18 hechas, 5 implementadas sin cerrar, 2 bloqueadas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-06c (una sesión admin lo sube desde la «b» al integrar esta rama)
 > **Especificación**: `docs/10-sistemas/interfaz/idioma-y-textos/especificacion.md` (aprobada; `pruebas.md`: CA-01 a CA-34) · **Módulo**: textos (`TheGrass.Content` · `TheGrass.Presentation` · `TheGrass.Game`)
 
 ## Visión general

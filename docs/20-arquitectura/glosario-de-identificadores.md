@@ -452,7 +452,8 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | entradas del paso | `WaterStepInput` |
 | cambio de cota de la cama / extracción / traspaso / aporte / lluvia por región | `BedElevationEdit` / `WaterWithdrawal` / `WaterTransfer` / `WaterDeposit` / `RegionalRain` |
 | publicador de la cota máxima por trozo / su réplica (propuesto) | `WaterCeilingPublisher` / `WaterCeilingMirror` |
-| procesos (propuesto) | `water.inputs`, `water.step`, `water.publish` |
+| procesos | `water.inputs`, `water.step`, `water.publish` |
+| sistema del hash del agua | `water` |
 
 ### Comandos y procesos
 
@@ -463,9 +464,30 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | editar un camino (propuesto) | `roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle` | caminos 011 |
 | comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
-| confirmar, cancelar, demoler muro y extraer celda (propuesto) | `terraforming.confirm`, `terraforming.cancel`, `terraforming.demolish_wall`, `terraforming.extract_cell` | terraformación 007, 015, 012b y 020 |
+| confirmar un encargo de terraformación | `terraforming.confirm` | código (terraformación 007) |
+| cancelar, demoler muro y extraer celda (propuesto) | `terraforming.cancel`, `terraforming.demolish_wall`, `terraforming.extract_cell` | terraformación 015, 012b y 020 |
 | procesos de atributos, trabajo y necesidades | `attributes.daily`, `work.assign`, `needs.step` (propuestos), `needs.shelter` | montaje 007 a 009 |
 | proceso: auditoría de conservación de recursos (fase 1) | `resources.audit` | montaje 016; lo registra 010a |
+
+### Motivos de los evaluadores y rechazos (2026-12-13, del código)
+
+Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 a 6):
+
+| Qué es | Identificador |
+|---|---|
+| alguna celda fuera del mapa | `not_on_map` |
+| hay un edificio en la huella | `building_in_footprint` |
+| hay una obra hidráulica | `hydraulic_work` |
+| solapa con otro encargo sin terminar | `overlaps_work_order` |
+| el talud no llega al terreno | `batter_does_not_land` |
+| pendiente excesiva (la misma que la fila `talud` de «Motivos, avisos y notas») | `slope_too_steep` |
+
+Motivos de ajuste del evaluador de caminos (`RoadPlanReasons`), además de `node_spacing`, `min_ring` y `overlap`:
+
+| Qué es | Identificador |
+|---|---|
+| el trazo se mueve a un nodo cercano y se une a él (parámetro: nodo) | `joined_node` |
+| el trazo va a lo largo de un camino y lo reutiliza (parámetro: tramo) | `reused_road` |
 
 ### Raíz de composición (propuesto, montaje 004 a 019)
 

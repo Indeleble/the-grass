@@ -1,5 +1,5 @@
 # Épica: Publicación de la simulación a la vista
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (10 hechas, 5 implementadas sin cerrar, 1 listas, 1 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-07 · **Orden**: 6
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (10 hechas, 5 implementadas sin cerrar, 1 listas, 1 bloqueadas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-07 · **Orden**: 6
 > **Especificación**: transversal; `partida/tiempo`, `partida/inicio-y-fin` (y `pantallas.md`), `interfaz/capas-de-informacion` (aprobadas) · **Módulo**: publicación (`TheGrass.Simulation.Publication`; réplica en `TheGrass.Presentation`)
 
 ## Visión general

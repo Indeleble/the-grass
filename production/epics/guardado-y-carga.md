@@ -1,5 +1,5 @@
 # Épica: Guardado y carga (contrato y guardado mínimo)
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (11 hechas, 5 implementadas sin cerrar, 1 listas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-04c · **Orden**: 7
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (11 hechas, 5 implementadas sin cerrar, 1 listas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-04c · **Orden**: 7
 > **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (aprobada; lo visible va en una épica de Presentación) · **Módulo**: guardado (`TheGrass.Simulation`)
 
 ## Visión general

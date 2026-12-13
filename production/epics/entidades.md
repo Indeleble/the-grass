@@ -1,5 +1,5 @@
 # Épica: Tablas de entidades
-> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (14 hechas, 2 implementadas sin cerrar, 1 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-07 · **Orden**: 8
+> **Capa**: Base · **Estado**: Lista · **Historias**: 17 (14 hechas, 2 implementadas sin cerrar, 1 bloqueadas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-07 · **Orden**: 8
 > **Especificación**: transversal; requisitos de colonos, vegetación, edificios, almacenamiento, cultivos y procesos (aprobadas) · **Módulo**: almacenamiento de entidades (`TheGrass.Simulation`)
 
 ## Visión general

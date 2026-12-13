@@ -12,22 +12,22 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 10 | 5 | 1 | 1 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 11 | 5 | 1 | 0 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 14 | 2 | 0 | 1 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 23 | 16 | 0 | 6 | 1 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 23 | 16 | 6 | 0 | 1 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 5 | 8 | 0 | 5 | Lista |
-| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 3 | 0 | 3 | 2 | Lista |
+| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 3 | 2 | 1 | 2 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 21 | 0 | 3 | 5 | Lista |
 | [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 18 | 5 | 0 | 2 | Lista |
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 1 | 2 | 0 | Lista |
-| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 11 | 11 | 0 | 0 | 0 | Hecha |
-| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 18 | 8 | 0 | 3 | Lista |
+| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 12 | 11 | 1 | 0 | 0 | Lista |
+| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 18 | 9 | 0 | 2 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 23 | 5 | 0 | 18 | 0 | Lista |
-| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 46 | 1 | 7 | 38 | 0 | Lista |
-| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 27 | 0 | 5 | 22 | 0 | Lista |
-| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 29 | 0 | 0 | 28 | 1 | Lista |
-| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 25 | 0 | 11 | 10 | 4 | Lista |
-| **Total** | | | **478** | **245** | **72** | **136 (3)** | **25** | |
+| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 46 | 1 | 16 | 29 | 0 | Lista |
+| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 27 | 0 | 7 | 20 | 0 | Lista |
+| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 29 | 0 | 7 | 21 | 1 | Lista |
+| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 31 | 4 | 20 | 5 | 2 | Lista |
+| **Total** | | | **485** | **249** | **109** | **105 (3)** | **22** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-12 (más hidrología 029d, 042 y 043, del 2026-12-13). **Sin cerrar** son las `Implementada` (71) y `En curso` (1, bucle-y-hash 015): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
+Cifras contadas en las cabeceras de las historias el 2026-12-13. **Sin cerrar** son las `Implementada` (107) y `En curso` (2): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia.
 
 Las épicas de la Base están creadas y divididas en historias.
 
@@ -112,4 +112,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Siguiente paso
-Plan de corrección del 2026-12-12 (`production/informes/plan-correccion-2026-12-12.md`): códecs, geometría y agua; montar la partida (épica montaje); cerrar las 72 historias sin cerrar y seguir por la base del juego (terreno, hidrología y caminos). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar.
+Plan de corrección del 2026-12-12 (`production/informes/plan-correccion-2026-12-12.md`): códecs, geometría y agua; montar la partida (épica montaje); cerrar las 109 historias sin cerrar y seguir por la base del juego (terreno, hidrología y caminos). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar.

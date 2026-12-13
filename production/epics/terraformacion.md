@@ -1,5 +1,5 @@
 # Épica: Terraformación
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 29 (28 listas, 1 bloqueadas; contadas en las cabeceras el 2026-12-12)
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 29 (7 implementadas sin cerrar, 21 listas, 1 bloqueadas; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` · **Módulo**: `TheGrass.Simulation.World.Terraforming`
 > **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 por orden del usuario, sin informe de puerta de fase propio.
@@ -37,13 +37,13 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
-| 001 | Parámetros en datos | Datos | Lista | 0004 | P-F, P-D |
-| 002 | Trabajo y material | Lógica | Lista | 0004 | P-F |
-| 003 | Talud y muro como fórmulas | Lógica | Lista | 0004 | P-F |
-| 004 | Tramos y orden | Lógica | Lista | 0008 | P-F |
-| 005 | Talud sobre la rejilla | Lógica | Lista | 0008, 0016 | P-F |
-| 006 | Encargos como estado | Lógica | Lista | 0005, 0006 | P-F |
-| 007 | Confirmar y validez | Lógica | Lista | 0003 | P-F |
+| 001 | Parámetros en datos | Datos | Implementada | 0004 | P-F, P-D |
+| 002 | Trabajo y material | Lógica | Implementada | 0004 | P-F |
+| 003 | Talud y muro como fórmulas | Lógica | Implementada | 0004 | P-F |
+| 004 | Tramos y orden | Lógica | Implementada | 0008 | P-F |
+| 005 | Talud sobre la rejilla | Lógica | Implementada | 0008, 0016 | P-F |
+| 006 | Encargos como estado | Lógica | Implementada | 0005, 0006 | P-F |
+| 007 | Confirmar y validez | Lógica | Implementada | 0003 | P-F |
 | 008 | Aplicar tramo en validación | Integración | Lista | 0008 | P-F |
 | 009 | Balance de tierra | Lógica | Lista | 0004, 0008 | P-F |
 | 010 | Acopios | Lógica | Lista | 0006, 0008 | P-F |

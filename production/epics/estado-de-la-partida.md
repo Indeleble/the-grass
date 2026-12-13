@@ -1,5 +1,5 @@
 # Épica: Estado de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (3 hechas, 3 listas, 2 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-04c · **Orden**: 11
+> **Capa**: Base · **Estado**: Lista · **Historias**: 8 (3 hechas, 2 implementadas sin cerrar, 1 listas, 2 bloqueadas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-04c · **Orden**: 11
 > **Especificación**: `docs/10-sistemas/partida/inicio-y-fin/especificacion.md` (aprobada; solo la parte de estado) · **Módulo**: inicio y fin, parte de estado de la partida (`TheGrass.Simulation`)
 
 ## Visión general
@@ -33,9 +33,9 @@ Fuera de esta épica: el campamento, sus pilas, las existencias iniciales, las e
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Máquina de estados](../stories/estado-de-la-partida/historia-001-maquina-de-estados.md) | Lógica | Hecha | 0010, 0003, 0012 |
-| 002 | [Entradas de la creación](../stories/estado-de-la-partida/historia-002-entradas-de-la-creacion.md) | Lógica | Lista | 0009, 0005 |
+| 002 | [Entradas de la creación](../stories/estado-de-la-partida/historia-002-entradas-de-la-creacion.md) | Lógica | Implementada | 0009, 0005 |
 | 003 | [Publicación del estado](../stories/estado-de-la-partida/historia-003-publicacion-del-estado.md) | Integración | Hecha | 0010 |
-| 004 | [Orquestador de la creación](../stories/estado-de-la-partida/historia-004-orquestador-de-la-creacion.md) | Integración | Lista | 0024, 0002, 0003 |
+| 004 | [Orquestador de la creación](../stories/estado-de-la-partida/historia-004-orquestador-de-la-creacion.md) | Integración | Implementada | 0024, 0002, 0003 |
 | 005 | [Fallo y progreso de la creación](../stories/estado-de-la-partida/historia-005-fallo-y-progreso-de-la-creacion.md) | Integración | Lista | 0024, 0010 |
 | 006 | [Resumen y su guardado](../stories/estado-de-la-partida/historia-006-guardado-del-estado-y-resumen.md) | Lógica | Hecha | 0012, 0010 |
 | 007 | [Fin por extinción](../stories/estado-de-la-partida/historia-007-fin-por-extincion.md) | Integración | Bloqueada (pausa y rechazo de órdenes) | 0002, 0003, 0010 |

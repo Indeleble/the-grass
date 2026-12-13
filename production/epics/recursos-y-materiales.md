@@ -1,5 +1,5 @@
 # Épica: Recursos y materiales (catálogo y traspasos)
-> **Capa**: Base · **Estado**: Lista · **Historias**: 18 (5 hechas, 8 implementadas sin cerrar, 5 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-07 · **Orden**: 10
+> **Capa**: Base · **Estado**: Lista · **Historias**: 18 (5 hechas, 8 implementadas sin cerrar, 5 bloqueadas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-07 · **Orden**: 10
 > **Especificación**: `docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md` (aprobada) · **Módulo**: recursos (`TheGrass.Simulation`)
 
 `[PREGUNTA: aplicada la recomendada: recursos va en la Base, como en la especificación y en capas.md; la fase 6 de vision-general lo nombra también en el Núcleo (capas.md, pregunta 2)]`

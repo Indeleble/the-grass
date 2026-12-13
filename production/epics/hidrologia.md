@@ -1,5 +1,5 @@
 # Épica: Hidrología
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 46 (1 hecha, 7 implementadas sin cerrar, 38 listas; contadas en las cabeceras el 2026-12-12, más 029d, 042 y 043 el 2026-12-13)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 46 (1 hechas, 16 implementadas sin cerrar, 29 listas; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
 
@@ -48,15 +48,15 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 004 | Gemela: núcleo de superficie | Lógica | Implementada | 0001 | P-W |
 | 005 | Activación, hilos y reparto del paso | Lógica | Implementada | 0001 | P-W |
 | 006 | Entradas del paso y extracciones | Lógica | Implementada | 0001, 0020 | P-W |
-| 007 | Cotas editadas y obstáculos | Lógica | Lista | 0001, 0008 | P-W |
-| 008 | Retardo de lectura y estado exportable | Integración | Lista | 0001 | P-W |
-| 009 | Asentamiento no explícito | Lógica | Lista | 0001, 0009 | P-W |
-| 010 | Bucle de asentamiento y convergencia | Lógica | Lista | 0001, 0009 | P-W |
-| 011 | Datos de hidrología y validación | Datos | Lista | 0007 | P-W, P-D |
-| 012 | Caudal de entrada y pico | Lógica | Lista | 0004, 0005 | P-W, P-D |
-| 013 | Entrada y salida por los bordes | Lógica | Lista | 0001 | P-W |
-| 014 | Lluvia de la tormenta | Lógica | Lista | 0023, 0013 | P-W |
-| 015 | Procesos del paso y hash del agua | Integración | Lista | 0001, 0002 | P-W |
+| 007 | Cotas editadas y obstáculos | Lógica | Implementada | 0001, 0008 | P-W |
+| 008 | Retardo de lectura y estado exportable | Integración | Implementada | 0001 | P-W |
+| 009 | Asentamiento no explícito | Lógica | Implementada | 0001, 0009 | P-W |
+| 010 | Bucle de asentamiento y convergencia | Lógica | Implementada | 0001, 0009 | P-W |
+| 011 | Datos de hidrología y validación | Datos | Implementada | 0007 | P-W, P-D |
+| 012 | Caudal de entrada y pico | Lógica | Implementada | 0004, 0005 | P-W, P-D |
+| 013 | Entrada y salida por los bordes | Lógica | Implementada | 0001 | P-W |
+| 014 | Lluvia de la tormenta | Lógica | Implementada | 0023, 0013 | P-W |
+| 015 | Procesos del paso y hash del agua | Integración | Implementada | 0001, 0002 | P-W |
 | 016 | Guardado del agua | Integración | Lista | 0012, 0001 | P-W |
 | 017 | Capas derivadas del suelo | Lógica | Lista | 0013 | P-W, P-D |
 | 018 | Infiltración en dos clases | Lógica | Lista | 0013 | P-W |

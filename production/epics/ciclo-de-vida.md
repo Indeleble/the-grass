@@ -1,5 +1,5 @@
 # Épica: Ciclo de vida (ficha civil, muerte, parejas, nacimientos y árbol del difunto)
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 29 (21 hechas, 3 listas, 5 bloqueadas; contadas en las cabeceras el 2026-12-12) · **Manifiesto**: 2026-12-06b (027 a 029: 2026-12-08b) · **Orden**: 12
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 29 (21 hechas, 3 listas, 5 bloqueadas; contadas en las cabeceras el 2026-12-13) · **Manifiesto**: 2026-12-06b (027 a 029: 2026-12-08b) · **Orden**: 12
 > **Especificación**: `docs/10-sistemas/colonos/ciclo-de-vida/especificacion.md` (aprobada, 2026-12-06: sexo, orientación y tres listas de nombres; 2026-12-08: muerte solo por causas explícitas antes de los 30) · **Módulo**: colonos / ciclo de vida (`TheGrass.Simulation`, carpeta `src/Simulation/Settlers/Lifecycle/`)
 
 `[PREGUNTA: aplicada la recomendada: la capa es Núcleo, como dicen la especificación, capas.md (línea 67 y 103) y el manifiesto («TheGrass.Simulation — Núcleo»); el encargo decía «Funcionalidad». Si el usuario prefiere Funcionalidad, solo cambia la sección del manifiesto que citan las historias]`
