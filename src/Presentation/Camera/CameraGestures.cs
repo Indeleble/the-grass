@@ -50,6 +50,12 @@ public sealed class CameraGestures
             return;
         }
 
+        // A minimised window has no view: nothing moves, but the drag still ends.
+        if (Minimised(viewport) && gesture.Kind is not (GestureKind.DragEnd or GestureKind.Cancelled))
+        {
+            return;
+        }
+
         switch (gesture.Kind)
         {
             case GestureKind.DragStart:
@@ -60,7 +66,11 @@ public sealed class CameraGestures
                 Move(gesture, viewport);
                 break;
             case GestureKind.DragEnd:
-                Move(gesture, viewport);
+                if (!Minimised(viewport))
+                {
+                    Move(gesture, viewport);
+                }
+
                 Release();
                 break;
             case GestureKind.Cancelled:
@@ -72,10 +82,12 @@ public sealed class CameraGestures
     /// <summary>Zooms by some steps towards the point under the cursor, or towards the pivot without one.</summary>
     public void Wheel(double steps, ScreenPoint cursor, CameraViewport viewport)
     {
-        if (steps == 0)
+        if (steps == 0 || Minimised(viewport))
         {
             return;
         }
+
+        _rig.StopFlight();
 
         var seen = _rig.Effective;
         var view = ProjectionOf(seen, viewport);
@@ -164,6 +176,7 @@ public sealed class CameraGestures
 
         if (MeetsHeight(ray, grabbed.Y) is { } now)
         {
+            _rig.StopFlight();
             var desired = _rig.Desired;
             _rig.MovePivot(desired.PivotX + grabbed.X - now.X, desired.PivotZ + grabbed.Z - now.Z);
         }
@@ -179,6 +192,7 @@ public sealed class CameraGestures
             return;
         }
 
+        _rig.StopFlight();
         var (seen, desired) = (_rig.Effective, _rig.Desired);
         var yawDeg = seen.YawDeg + (acrossPx * _settings.OrbitSensitivityDegPerPx);
         var pitchDeg = Tilted(desired.PitchDeg, seen.PitchDeg, downPx * _settings.OrbitSensitivityDegPerPx);
@@ -225,6 +239,8 @@ public sealed class CameraGestures
             PitchDeg = desiredPitchDeg,
         });
     }
+
+    private static bool Minimised(CameraViewport viewport) => viewport.WidthPx <= 0 || viewport.HeightPx <= 0;
 
     private CameraProjection ProjectionOf(CameraState state, CameraViewport viewport) =>
         new(state, _rig.PivotHeightM, viewport, CameraClipping.For(_settings, state.DistanceM));

@@ -294,6 +294,17 @@ public class CameraGesturesTests
         Assert.False(scene.Rig.Flying);
     }
 
+    [Fact]
+    public void Ca17_WheelOverTheGroundDuringAFlight_StopsIt()
+    {
+        var scene = new Scene(Centre);
+        scene.Rig.FlyTo(3000, 2000, reduceMotion: false);
+
+        scene.Gestures.Wheel(1, Middle, View);
+
+        Assert.False(scene.Rig.Flying);
+    }
+
     // A minimised window has no view: the camera and its queries freeze (edge cases).
     [Theory]
     [InlineData(PointerButton.Right)]
