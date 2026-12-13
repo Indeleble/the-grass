@@ -100,6 +100,37 @@ public sealed class CameraRig
 
     public void TurnNorth() => _northTurn = new NorthTurn(_settings, _desired.YawDeg);
 
+    /// <summary>See <see cref="CameraConstraints.HoldPivotHeight"/>.</summary>
+    internal bool HoldPivotHeight
+    {
+        set => _limits.HoldPivotHeight = value;
+    }
+
+    /// <summary>A drag of the ground: only the pivot changes.</summary>
+    internal void MovePivot(double x, double z)
+    {
+        _desired = _desired with
+        {
+            PivotX = Math.Clamp(x, 0, _limits.MapSizeM),
+            PivotZ = Math.Clamp(z, 0, _limits.MapSizeM),
+        };
+        Constrain(TimeSpan.Zero);
+    }
+
+    /// <summary>The camera a gesture asks for, clipped to its ranges.</summary>
+    internal void MoveTo(CameraState desired)
+    {
+        _desired = WithinRanges(desired);
+        Constrain(TimeSpan.Zero);
+    }
+
+    /// <summary>A camera built over a new point of the ground: the pivot is on it at once.</summary>
+    internal void Reframe(CameraState desired)
+    {
+        _limits.SnapPivot();
+        MoveTo(desired);
+    }
+
     public void Update(CameraMoves moves, double zoomSteps, TimeSpan elapsed)
     {
         if (_minimised)
@@ -200,7 +231,7 @@ public sealed class CameraRig
         };
     }
 
-    private double MaxDistanceM() => CameraFormulas.MaxDistanceM(
+    internal double MaxDistanceM() => CameraFormulas.MaxDistanceM(
         _limits.MapSizeM,
         _settings.FullViewMargin,
         CameraFormulas.MinFieldOfViewDeg(_settings.FieldOfViewDeg, ViewAspect),
