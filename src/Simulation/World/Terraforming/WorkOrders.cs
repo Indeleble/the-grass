@@ -61,14 +61,17 @@ public sealed class WorkOrders : IHashableState
 
     public int Count => _table.Count;
 
-    public Walls Walls { get; } = new();
+    public Walls Walls { get; } = new(Id);
 
     /// <summary>
     /// Adds an order and its segments, numbered in the order given. Without segments it changes nothing and
     /// is finished at once.
     /// </summary>
+    /// <param name="walls">Their sections are the first segments, wall by wall.</param>
     public WorkOrderId Create(
-        ReadOnlySpan<SegmentDefinition> segments, ReadOnlySpan<CellIndex> footprint = default)
+        ReadOnlySpan<SegmentDefinition> segments,
+        ReadOnlySpan<CellIndex> footprint = default,
+        ReadOnlySpan<PlannedWall> walls = default)
     {
         var order = _table.Add();
         var cells = ImmutableArray.CreateBuilder<int>(footprint.Length);
@@ -79,17 +82,40 @@ public sealed class WorkOrders : IHashableState
 
         cells.Sort();
         _footprints[_table.Count - 1] = cells.MoveToImmutable();
-        foreach (var segment in segments)
+        var ids = new SegmentId[segments.Length];
+        for (var at = 0; at < segments.Length; at++)
         {
-            Segments.Add(order, segment, isClosing: false);
+            ids[at] = Segments.Add(order, segments[at], isClosing: false);
         }
 
+        AddWalls(order, walls, ids);
         if (segments.IsEmpty)
         {
             _states[_table.Count - 1] = WorkOrderState.Finished;
         }
 
         return order;
+    }
+
+    // Where there is no drop there is no wall (rule 9).
+    private void AddWalls(WorkOrderId order, ReadOnlySpan<PlannedWall> walls, ReadOnlySpan<SegmentId> ids)
+    {
+        var next = 0;
+        foreach (var wall in walls)
+        {
+            if (wall.Sections.IsEmpty)
+            {
+                continue;
+            }
+
+            var sections = ImmutableArray.CreateBuilder<WallSection>(wall.Sections.Length);
+            foreach (var (cell, bottom, crown) in wall.Sections)
+            {
+                sections.Add(new WallSection(cell, bottom, crown, ids[next++]));
+            }
+
+            Walls.Add(order, wall, sections.MoveToImmutable());
+        }
     }
 
     /// <summary>The order, not finished nor cancelled, whose footprint holds the cell: what whoever places a
@@ -190,6 +216,7 @@ public sealed class WorkOrders : IHashableState
         }
 
         Segments.WriteState(writer);
+        Walls.WriteState(writer);
     }
 
     // The transition table of an order. "Confirmed to finished" is only for an order without changes, which
