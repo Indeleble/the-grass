@@ -1,7 +1,7 @@
 # Historia 010a: Ocupación de celdas por entidad en la rejilla
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -27,10 +27,10 @@
 **Comprobado en el código (2026-12-13)**: `CellOccupancy` es un `byte` con `NoSowing`, `NoBuilding` y `ChannelCell`; `TerrainEdit` no tiene ediciones de ocupación; `TerrainGrid.SetChannelBit` ya respeta los demás bits y `TerrainChangeRecorder.OccupancyChanged` ya existe.
 
 ## Criterios de aceptación
-- [ ] GIVEN unas celdas libres WHEN se aplica la edición que las cierra al paso THEN cada una tiene el bit nuevo (`NoWalking`, propuesto al glosario) y conserva los demás; WHEN se aplica la que las abre THEN lo pierden y conservan los demás.
-- [ ] Una celda fuera del mapa o repetida rechaza la edición entera (`OffMap`, `RepeatedCell`), sin cambiar nada.
-- [ ] El bit de acequia (`ChannelCell`) no se puede poner ni quitar con esta edición: solo lo deriva la rejilla de sus canales.
-- [ ] Las celdas que cambian quedan anotadas en el grupo de ocupación del paso; aplicar dos veces la misma edición no anota la segunda.
+- [x] GIVEN unas celdas libres WHEN se aplica la edición que las cierra al paso THEN cada una tiene el bit nuevo (`NoWalking`, propuesto al glosario) y conserva los demás; WHEN se aplica la que las abre THEN lo pierden y conservan los demás. — `Apply_AClosure_AddsNoWalkingAndKeepsTheOtherBits`, `Apply_AnOpening_RemovesOnlyNoWalking`
+- [x] Una celda fuera del mapa o repetida rechaza la edición entera (`OffMap`, `RepeatedCell`), sin cambiar nada. — `CanApply_ACellOffTheMap_RefusesTheWholeEdit`, `CanApply_ARepeatedCell_RefusesTheWholeEdit`
+- [x] El bit de acequia (`ChannelCell`) no se puede poner ni quitar con esta edición: solo lo deriva la rejilla de sus canales. — `Apply_ClosingAndOpening_LeavesTheChannelBitAsTheChannelsPutIt`
+- [x] Las celdas que cambian quedan anotadas en el grupo de ocupación del paso; aplicar dos veces la misma edición no anota la segunda. — `Apply_AClosure_NotesOnlyTheOccupancyOfItsChunk`, `Apply_TheSameEditTwice_NotesNothingTheSecondTime`
 
 ## Notas de implementación
 - El bit es «no se puede recorrer», sin mención a acopios: lo usan también otras entidades (ADR-0008 D6).
@@ -58,6 +58,14 @@ N/A — implementar contra los criterios de aceptación.
 `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~OccupancyEditTests"` → `Con error: 8, Superado: 0, Total: 8`.
 `System.NotImplementedException ... at TerrainEdit.CloseToWalking` (los 8 tests: cierre, apertura, fuera del mapa ×2, celda repetida, bit de acequia, marcas y repetición).
 **Verde final** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "Category!=Slow"` → Simulation 7023 y Presentation 1186 superados, 0 fallan. `World/Terrain` no tiene pruebas lentas. Build sin warnings; `dotnet format --verify-no-changes` correcto. Sin soak; la ocupación derivada no se guarda ni entra en el hash.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] Dos ediciones con nombre, `TerrainEdit.CloseToWalking` y `OpenToWalking` (celdas en `OccupancyCells`), sin edición genérica de bits: así `ChannelCell` no se puede tocar (`TerrainEdit`).
+- [PREGUNTA: aplicada la recomendada] `NoWalking` = 8 (`CellOccupancy`); pendiente de añadir al glosario de identificadores (sesión principal).
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED · Archivos: `CellOccupancy.cs`, `TerrainEdit.cs`, `TerrainEditor.cs`, `TerrainGrid.cs`. Sin cambios obligatorios ni sugerencias.
 
 ## Dependencias
 - Depende de: production/stories/rejilla-del-terreno/historia-009-entidades-sobre-la-rejilla.md (hecha)
