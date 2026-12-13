@@ -34,6 +34,7 @@ internal sealed partial class WaterStateHashing : ISavableState
         WaterSectionFormat.Accepted(() => sources.Boundary.Restore(inlets), "inlet remainder", inlets);
         requests.ReadState(reader, shape);
         publication.ReadState(reader, shape);
+        cellStates.ReadState(reader);
         water.Load(new WaterSnapshot(nextStep, state, summaries));
     }
 

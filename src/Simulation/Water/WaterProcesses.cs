@@ -168,7 +168,8 @@ public sealed class WaterRequests
 
 /// <summary>
 /// The three water processes that open phase 2 (ADR-0002 D3): <c>water.inputs</c>, <c>water.step</c> and
-/// <c>water.publish</c>, with the state of the water that enters the hash.
+/// <c>water.publish</c>; the deferred daily step <c>water.cell_states</c> (ADR-0002 D5; hydrology F0, step 7); and the
+/// state of the water that enters the hash.
 /// </summary>
 public sealed class WaterProcesses
 {
@@ -177,12 +178,19 @@ public sealed class WaterProcesses
     {
         ArgumentNullException.ThrowIfNull(water);
         ArgumentNullException.ThrowIfNull(sources);
+        ArgumentNullException.ThrowIfNull(cellStates);
+        ArgumentNullException.ThrowIfNull(moisture);
         CellStates = cellStates;
 
         var inputs = new InputsProcess(sources, Requests);
         All = Array.AsReadOnly<IStepProcess>(
-            [inputs, new StepProcess(water, inputs), new PublishProcess(water, Publication)]);
-        State = new WaterStateHashing(water, sources, Requests, Publication);
+        [
+            inputs,
+            new StepProcess(water, inputs),
+            new PublishProcess(water, Publication),
+            new CellStatesProcess(water, Publication, cellStates, moisture),
+        ]);
+        State = new WaterStateHashing(water, sources, Requests, Publication, cellStates);
     }
 
     public WaterRequests Requests { get; } = new();
@@ -192,7 +200,7 @@ public sealed class WaterProcesses
     /// <summary>The states of the last day evaluated (historia 025).</summary>
     public CellWaterStates CellStates { get; }
 
-    /// <summary>The three processes, for the mounting to register.</summary>
+    /// <summary>The four processes, for the mounting to register.</summary>
     public IReadOnlyList<IStepProcess> All { get; }
 
     /// <summary>The state of the water in the hash and in the save (ADR-0002 D11; ADR-0012 D2).</summary>
@@ -251,12 +259,41 @@ public sealed class WaterProcesses
         }
     }
 
-    // 2c: what the other processes of the phase read.
+    // 2c: what the other processes of the phase read. The step that closes the day asks for its photo.
     private sealed class PublishProcess(WaterSimulation water, WaterPublication publication) : IStepProcess
     {
         public ProcessDescriptor Descriptor { get; } =
             new("water.publish", StepPhase.PerStep, Cadence.EveryStep, ["water.step"], []);
 
-        public void Run(in StepContext context) => publication.Publish(context.Step, water);
+        public void Run(in StepContext context)
+        {
+            if (context.ClosesDay)
+            {
+                publication.RequestSheet();
+            }
+
+            publication.Publish(context.Step, water);
+        }
+    }
+
+    // Phase 3, R steps after the close: the states of the day closed, on the photo of its last step (W4).
+    private sealed class CellStatesProcess(
+        WaterSimulation water, WaterPublication publication, CellWaterStates states, ICellMoisture moisture)
+        : IStepProcess
+    {
+        public ProcessDescriptor Descriptor { get; } =
+            new("water.cell_states", StepPhase.Daily, Cadence.DeferredDayClose, [], []);
+
+        public void Run(in StepContext context)
+        {
+            var closing = context.Step - water.ReadDelaySteps;
+            if (publication.Sheet is not { } photo || photo.Step != closing)
+            {
+                throw new InvalidOperationException(
+                    $"The photo of step {closing}, which closed the day, is not published at step {context.Step}.");
+            }
+
+            states.Evaluate(photo, moisture);
+        }
     }
 }
