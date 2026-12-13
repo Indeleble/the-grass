@@ -356,6 +356,8 @@ internal interface IFakeCellReaders : IWorldReaders
     // The fake plans read cells only.
     IRoadNetworkReader IWorldReaders.Roads => throw new NotSupportedException();
 
+    TheGrass.Simulation.World.Terrain.ITerrainReader IWorldReaders.Terrain => throw new NotSupportedException();
+
     bool IsBlocked(int cell);
 }
 

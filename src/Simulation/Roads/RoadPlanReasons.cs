@@ -20,6 +20,14 @@ public static class RoadPlanReasons
     /// <summary>Not buildable: a junction of more branches than the maximum. Parameters: its branches and the maximum.</summary>
     public const string JunctionBranches = JunctionLimits.BranchesReason;
 
+    /// <summary>Not buildable: steeper than the type allows. Parameters: from and to along the section, in mm.
+    /// </summary>
+    public const string SlopeTooSteep = "slope_too_steep";
+
+    /// <summary>Not buildable: the surface is too far from the ground. Parameters: from and to along the section,
+    /// in mm; zero and zero for the platform of a junction.</summary>
+    public const string TerrainAdjustment = "terrain_adjustment";
+
     /// <summary>Adjusted: the stroke was moved onto a nearby node and joins it. Parameter: the node id.</summary>
     public const string JoinedNode = "joined_node";
 

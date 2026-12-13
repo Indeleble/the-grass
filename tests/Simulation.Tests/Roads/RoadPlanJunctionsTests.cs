@@ -8,6 +8,7 @@ using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Tests.Content;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Roads;
@@ -233,6 +234,8 @@ public sealed class RoadPlanJunctionsTests
     private sealed class TestWorld(IRoadNetworkReader roads) : IWorldReaders
     {
         public IRoadNetworkReader Roads => roads;
+
+        public ITerrainReader Terrain => TestTerrain.Flat;
     }
 
     // Stands for the readers of the state, over a real network whose sections share the nodes at one place.
@@ -293,6 +296,9 @@ internal static class RoadRulesOfData
         return new(
             MaxRoadWidthMm,
             junctions.Shape,
-            new JunctionLimits(junctions.Angles, junctions.MaxBranches, MinNodeSpacingMm, junctions.MinDistance));
+            new JunctionLimits(junctions.Angles, junctions.MaxBranches, MinNodeSpacingMm, junctions.MinDistance),
+            // smoothing_length_m is not in data/ yet; max_terrain_adjustment_m and junction_ramp_m are.
+            // Rises over 2 m at the resolution of the grid: 15° (dirt road) and a steeper type of 30°.
+            new RoadElevationRules(8_000, 500, 8_000, [267_950, 577_350]));
     }
 }

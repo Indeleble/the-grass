@@ -90,6 +90,8 @@ public sealed class ReadOnlyReadersTests
     {
         public IRoadNetworkReader Roads => throw new NotSupportedException();
 
+        public TheGrass.Simulation.World.Terrain.ITerrainReader Terrain => throw new NotSupportedException();
+
         public int Written { get; set; }
     }
 

@@ -283,6 +283,8 @@ public sealed class RoadPlanTopologyTests
     private sealed class TestWorld(IRoadNetworkReader roads) : IWorldReaders
     {
         public IRoadNetworkReader Roads => roads;
+
+        public TheGrass.Simulation.World.Terrain.ITerrainReader Terrain => TestTerrain.Flat;
     }
 
     // Stands for the readers of the state or of a capture, over a real network.
