@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
@@ -43,10 +45,14 @@ public sealed class WorkOrders : IHashableState
     // Only set while blocked: the state the order goes back to.
     private readonly Column<WorkOrderState> _blockedFrom;
 
+    // The cells of the order, ascending.
+    private readonly Column<ImmutableArray<int>> _footprints;
+
     public WorkOrders()
     {
         _states = _table.AddColumn<WorkOrderState>(Id);
         _blockedFrom = _table.AddColumn<WorkOrderState>(Id);
+        _footprints = _table.AddColumn<ImmutableArray<int>>(Id);
     }
 
     public string SystemId => Id;
@@ -59,9 +65,18 @@ public sealed class WorkOrders : IHashableState
     /// Adds an order and its segments, numbered in the order given. Without segments it changes nothing and
     /// is finished at once.
     /// </summary>
-    public WorkOrderId Create(ReadOnlySpan<SegmentDefinition> segments)
+    public WorkOrderId Create(
+        ReadOnlySpan<SegmentDefinition> segments, ReadOnlySpan<CellIndex> footprint = default)
     {
         var order = _table.Add();
+        var cells = ImmutableArray.CreateBuilder<int>(footprint.Length);
+        foreach (var cell in footprint)
+        {
+            cells.Add(cell.Value);
+        }
+
+        cells.Sort();
+        _footprints[_table.Count - 1] = cells.MoveToImmutable();
         foreach (var segment in segments)
         {
             Segments.Add(order, segment, isClosing: false);
@@ -73,6 +88,24 @@ public sealed class WorkOrders : IHashableState
         }
 
         return order;
+    }
+
+    /// <summary>The order, not finished nor cancelled, whose footprint holds the cell: what whoever places a
+    /// building or a stockpile has to ask (terraforming, rule 11).</summary>
+    public bool TryGetUnfinishedAt(CellIndex cell, out WorkOrderId order)
+    {
+        foreach (var row in _table.LiveRows)
+        {
+            if (_states[row] is not (WorkOrderState.Finished or WorkOrderState.Cancelled)
+                && _footprints[row].BinarySearch(cell.Value) >= 0)
+            {
+                order = _table.IdAt(row);
+                return true;
+            }
+        }
+
+        order = default;
+        return false;
     }
 
     /// <summary>Adds a batter that closes a cancelled order; the order has to be closing.</summary>
@@ -148,6 +181,12 @@ public sealed class WorkOrders : IHashableState
         TableExport.WriteOwnedRows(writer, _table);
         writer.WriteBlock<WorkOrderState>(_states.Rows);
         writer.WriteBlock<WorkOrderState>(_blockedFrom.Rows);
+        foreach (var footprint in _footprints.Rows)
+        {
+            writer.WriteCount(footprint.Length);
+            writer.WriteBlock<int>(footprint.AsSpan());
+        }
+
         Segments.WriteState(writer);
     }
 
