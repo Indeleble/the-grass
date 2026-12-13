@@ -23,8 +23,35 @@ internal readonly record struct FaceMove(double Flow, int Units, int Remainder);
 /// </summary>
 internal static class FaceCarry
 {
-    public static (int Units, int Remainder) Apply(double movement, int remainder, int cap) =>
-        throw new NotImplementedException();
+    // One unit in fixed point: an internal technical scale (D20).
+    private const int Scale = 1 << 30;
+
+    /// <summary>
+    /// Splits <paramref name="movement"/> (units, rounded towards zero) plus <paramref name="remainder"/> into
+    /// whole units and the new remainder; above the donor <paramref name="cap"/> it moves the cap and keeps no
+    /// remainder.
+    /// </summary>
+    public static (int Units, int Remainder) Apply(double movement, int remainder, int cap)
+    {
+        var whole = ToInt32(movement);
+
+        // movement − whole is exact and below one, and scaling by a power of two is exact: |fraction| < 2³⁰.
+        var fraction = ToInt32((movement - whole) * Scale);
+
+        // Both terms are below 2³⁰ in absolute value, so the sum fits in an int.
+        var sum = checked(remainder + fraction);
+        var carry = sum / Scale;
+        var units = checked(whole + carry);
+        if (Math.Abs(units) > cap)
+        {
+            return (Math.Sign(units) * cap, 0);
+        }
+
+        return (units, sum - (carry * Scale));
+    }
+
+    // Truncates toward zero; anything that does not fit throws (ADR-0004 D10).
+    private static int ToInt32(double value) => checked((int)DetMath.ToInt64Checked(value));
 }
 
 /// <summary>
@@ -35,9 +62,6 @@ internal sealed class SurfaceFlux
 {
     // Each of the four faces of a cell may take at most a quarter of its water, so no cell goes below zero.
     private const int DonorShare = 4;
-
-    // The fraction of a unit that a face has not moved yet, in fixed point: an internal technical scale.
-    private const double RemainderScale = 1 << 30;
 
     // Acceleration of gravity, m/s²: a physical constant, not a design value.
     internal const double Gravity = 9.81;
@@ -122,18 +146,11 @@ internal sealed class SurfaceFlux
     // Water moves in whole units, rounded towards zero; the rest waits in the face.
     private FaceMove Transport(double flow, int cap, int remainder)
     {
-        var due = (remainder / RemainderScale) + (flow * CellSideMetres * _substepSeconds * UnitsPerCubicMetre);
-        var units = ToInt32(due);
-        if (Math.Abs(units) > cap)
-        {
-            return new FaceMove(flow, Math.Sign(units) * cap, 0);
-        }
+        var movement = flow * CellSideMetres * _substepSeconds * UnitsPerCubicMetre;
+        var (units, left) = FaceCarry.Apply(movement, remainder, cap);
 
-        return new FaceMove(flow, units, ToInt32((due - units) * RemainderScale));
+        return new FaceMove(flow, units, left);
     }
-
-    // Truncates toward zero; anything that does not fit throws (ADR-0004 D10).
-    private static int ToInt32(double value) => checked((int)DetMath.ToInt64Checked(value));
 
     internal static double CubeRoot(double value)
     {
