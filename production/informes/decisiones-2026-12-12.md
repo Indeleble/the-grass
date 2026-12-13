@@ -66,3 +66,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D51 | Terraformación 010 se **parte**: 010a (ocupación en la rejilla) y 010b (acopios) | terraformación 010 |
 | D52 | La 010b se **parte**: 010b-1 (acopios que coloca el jugador) y 010b-2 (sobrante de las obras y acopio automático) | terraformación 010b |
 | D53 | Las horas de amontonar el sobrante se **prevén al confirmar o empezar** el encargo; el jugador ve el total desde el principio | terraformación 010b-2 |
+| D54 | La 010b-2 se **parte**: 010b-2a (sobrante y acopio automático) y 010b-2b (previsión de horas, D53) | terraformación 010b-2 |
+| D55 | `min_flow_depth_m` tiene un **máximo de 0,01 m** (1 cm) | montaje 029 |

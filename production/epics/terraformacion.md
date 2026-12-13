@@ -47,7 +47,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 008 | Aplicar tramo en validación | Integración | Implementada | 0008 | P-F |
 | 009 | Balance de tierra | Lógica | Implementada | 0004, 0008 | P-F |
 | 010a | Ocupación de celdas por entidad en la rejilla | Lógica | Implementada | 0008, 0003 | `src/Simulation/World/Terrain/` |
-| 010b-1 | Acopios que coloca el jugador | Lógica | Lista | 0006, 0008 | P-F, `src/Simulation/Resources/` |
+| 010b-1 | Acopios que coloca el jugador | Lógica | Implementada | 0006, 0008 | P-F, `src/Simulation/Resources/` |
 | 010b-2 | Sobrante de las obras y acopio automático | Lógica | Lista (tras 010b-1) | 0006, 0008, 0015 | P-F |
 | 011 | Reservas de tierra | Lógica | Lista (tras 010b-2) | 0003, 0004 | P-F |
 | 012 | Muros | Lógica | Lista | 0006, 0008 | P-F |
