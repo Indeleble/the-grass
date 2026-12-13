@@ -27,8 +27,10 @@ public sealed class WorkOrderValidation(
     ITerrainReader terrain,
     IReadOnlyList<Substrate> substrates,
     TerraformingParameters parameters,
-    WorkOrders orders)
+    WorkOrders orders,
+    ISurplusForecast forecast)
 {
+
     private const int CellSideCm = GridResolve.CellSizeMm / 10;
     private const int CmPerMetre = 100;
 
@@ -49,7 +51,7 @@ public sealed class WorkOrderValidation(
         var reason = WhyNot(surface);
 
         return new WorkOrderEvaluation(
-            reason, surface.Footprint.Cells, reason == ReasonCode.None ? SegmentsOf(surface.Cells) : []);
+            reason, surface.Footprint.Cells, reason == ReasonCode.None ? SegmentsOf(surface) : []);
     }
 
     // What is in the way comes before what the shape of the order lacks. Stockpiles are not in the way: the work
@@ -80,22 +82,42 @@ public sealed class WorkOrderValidation(
         return footprint.TooSteep.Count > 0 ? WorkOrderRejections.SlopeTooSteep : ReasonCode.None;
     }
 
-    private SegmentDefinition[] SegmentsOf(IReadOnlyList<PlannedCell> cells) =>
-        [.. SegmentPlan.Of(terrain.Shape, parameters, [.. cells]).Segments.Select(Definition)];
+    // Each cut also carries the preparation of the automatic stockpiles it is forecast to make (CA-69a).
+    private SegmentDefinition[] SegmentsOf(TargetSurface surface)
+    {
+        var segments = SegmentPlan.Of(terrain.Shape, parameters, [.. surface.Cells]).Segments;
+        long[] cuts =
+        [
+            .. segments.Where(segment => segment.Kind == SegmentKind.Cut)
+                .Select(segment => VolumeOf(segment).CubicCentimetres),
+        ];
+        var automatics = new Queue<int>(forecast.AutomaticsFor(cuts, surface.Footprint.Cells));
+
+        return
+        [
+            .. segments.Select(segment =>
+                Definition(segment, segment.Kind == SegmentKind.Cut ? automatics.Dequeue() : 0)),
+        ];
+    }
+
+    private static Volume VolumeOf(PlannedSegment segment) =>
+        new(segment.Cells.Sum(cell => Math.Abs((long)cell.Target.Units - cell.Current.Units)) * Cm3PerElevationUnit);
 
     // Every cut counts as earth: the rock under it needs the depth references of the generation (story 013).
-    private SegmentDefinition Definition(PlannedSegment segment)
+    private SegmentDefinition Definition(PlannedSegment segment, int stockpilesToPrepare)
     {
-        var volume = new Volume(
-            segment.Cells.Sum(cell => Math.Abs((long)cell.Target.Units - cell.Current.Units)) * Cm3PerElevationUnit);
+        var volume = VolumeOf(segment);
         var (task, quantities) = segment.Kind == SegmentKind.Cut
             ? (SegmentTask.Cut, new SegmentQuantities { SoilCut = volume })
             : (SegmentTask.Fill, new SegmentQuantities { Fill = volume });
 
         // No plants: there is no vegetation to remove yet (story 024).
+        var work = SegmentWork.Of(parameters, quantities, plantRemovalWork: default).Milliseconds
+            + (stockpilesToPrepare * parameters.StockpilePreparation.Milliseconds);
+
         return new SegmentDefinition(
             task,
-            SegmentWork.Of(parameters, quantities, plantRemovalWork: default),
+            new Duration(work),
             [.. segment.Cells.Select(cell => new TargetCell(cell.Cell, cell.Target))]);
     }
 }

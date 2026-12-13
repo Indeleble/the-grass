@@ -8,6 +8,7 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Time;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terraforming;
@@ -368,13 +369,25 @@ public class ApplySegmentTests
         {
             Terrain = Flat(topSubstrate);
             _editor = new Spy(new TerrainEditor(Terrain));
-            _validation = new WorkOrderValidation(Terrain, Substrates, TerraformingSamples.Parameters, Orders);
+            _validation = new WorkOrderValidation(
+                Terrain,
+                Substrates,
+                TerraformingSamples.Parameters,
+                Orders,
+                SurplusDoubles.Surplus(
+                    Terrain,
+                    Orders,
+                    SurplusDoubles.Empty(new ResourceState(SurplusDoubles.Catalogue)),
+                    SubstrateIds,
+                    Substrates,
+                    Side));
             var types = new CommandTypeRegistry();
             ConfirmWorkOrder.Register(types);
             ApplySegment.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([Double, "terraforming"], []));
             _queue.RegisterHandler(new ConfirmWorkOrderHandler(_validation, Orders));
-            _queue.RegisterHandler(new ApplySegmentHandler(Terrain, _editor, Orders));
+            _queue.RegisterHandler(
+                SurplusDoubles.ApplyHandler(Terrain, _editor, Orders, SubstrateIds, Substrates, Side));
             _executor = new ValidationModeExecutor(Orders, _queue.SinkForSystem("terraforming"), Silt, hasSoil: false);
             _executing = new Switch(_executor);
             List<IStepProcess> processes = [_executing, Terrain.ChangeRecorder, new Water(this)];
@@ -574,7 +587,12 @@ public class ApplySegmentTests
 
         public ImmutableArray<MaterialVolume> Apply(in TerrainEdit edit)
         {
-            FirstCells.Add(edit.Cells.Span[0].Cell);
+            // Only the earthworks: the stockpile of a cut also closes its cells.
+            if (edit.Cells.Length > 0)
+            {
+                FirstCells.Add(edit.Cells.Span[0].Cell);
+            }
+
             return inner.Apply(edit);
         }
     }

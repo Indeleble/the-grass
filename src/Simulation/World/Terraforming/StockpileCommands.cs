@@ -177,10 +177,11 @@ public sealed class StockpileHandler(
         stockpiles.TryGet(command.To, out var target);
         var source = stockpiles.OfSite(command.From);
         storage.Move(command.From, target.Site, command.Variant, command.Quantity);
-        KeepOccupancy(command.To);
+        KeepOccupancy(editor, stockpiles.OccupancyOf(command.To));
         if (source is { } emptied)
         {
-            KeepOccupancy(emptied);
+            KeepOccupancy(editor, stockpiles.OccupancyOf(emptied));
+            RetireIfSpent(emptied);
         }
 
         return command.Quantity;
@@ -237,9 +238,31 @@ public sealed class StockpileHandler(
     public long Apply(in RetireStockpileCommand command, in CommandContext context)
     {
         stockpiles.TryGet(command.Stockpile, out var stockpile);
+        Retire(stockpile);
+        return 0;
+    }
+
+    private void Retire(in Stockpile stockpile)
+    {
         storage.Retire(stockpile.Site);
         stockpiles.Remove(stockpile.Id);
-        return 0;
+    }
+
+    // An automatic one goes once empty, and so without reservations; the player's stays (CA-29d).
+    private void RetireIfSpent(StockpileId id)
+    {
+        if (stockpiles.TryGet(id, out var stockpile) && stockpile.IsAutomatic && stockpiles.ContentOf(id) == 0)
+        {
+            Retire(stockpile);
+        }
+    }
+
+    internal static void KeepOccupancy(ITerrainEditor editor, in TerrainEdit occupancy)
+    {
+        if (editor.CanApply(occupancy, out _))
+        {
+            editor.Apply(occupancy);
+        }
     }
 
     private static CommandResult Result(ReasonCode reason) => new(reason == ReasonCode.None, reason);
@@ -280,18 +303,5 @@ public sealed class StockpileHandler(
 
         var room = stockpiles.Capacity.CubicCentimetres - stockpiles.ContentOf(target.Id);
         return command.Quantity > room ? StockpileRejections.Full : ReasonCode.None;
-    }
-
-    private void KeepOccupancy(StockpileId id)
-    {
-        stockpiles.TryGet(id, out var stockpile);
-        ReadOnlyMemory<CellIndex> cells = stockpile.Cells.ToArray();
-        var edit = stockpiles.ContentOf(id) > 0
-            ? TerrainEdit.CloseToWalking(cells)
-            : TerrainEdit.OpenToWalking(cells);
-        if (editor.CanApply(edit, out _))
-        {
-            editor.Apply(edit);
-        }
     }
 }

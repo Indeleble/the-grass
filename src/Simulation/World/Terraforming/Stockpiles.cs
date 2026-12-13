@@ -28,7 +28,7 @@ public readonly record struct StockpileId(long Value) : IEntityId<StockpileId>
 /// <summary>One stockpile as it is read.</summary>
 /// <param name="Cells">Ascending.</param>
 public readonly record struct Stockpile(
-    StockpileId Id, ImmutableArray<CellIndex> Cells, SiteId Site, bool IsPrepared, bool IsWet);
+    StockpileId Id, ImmutableArray<CellIndex> Cells, SiteId Site, bool IsPrepared, bool IsWet, bool IsAutomatic);
 
 /// <summary>The stockpiles of the colony, as state; what they hold is in resources.</summary>
 public sealed class Stockpiles : IHashableState
@@ -41,6 +41,7 @@ public sealed class Stockpiles : IHashableState
     private readonly Column<long> _sites;
     private readonly Column<bool> _prepared;
     private readonly Column<bool> _wet;
+    private readonly Column<bool> _automatic;
     private readonly ResourceSites _contents;
     private readonly Duration _preparation;
     private readonly int _leavesWaterBelowMm;
@@ -59,6 +60,7 @@ public sealed class Stockpiles : IHashableState
         _sites = _table.AddColumn<long>(Id);
         _prepared = _table.AddColumn<bool>(Id);
         _wet = _table.AddColumn<bool>(Id);
+        _automatic = _table.AddColumn<bool>(Id);
     }
 
     public string SystemId => Id;
@@ -85,7 +87,7 @@ public sealed class Stockpiles : IHashableState
     {
         var found = _table.TryGetRow(id, out var row);
         stockpile = found
-            ? new Stockpile(id, _cells[row], new SiteId(_sites[row]), _prepared[row], _wet[row])
+            ? new Stockpile(id, _cells[row], new SiteId(_sites[row]), _prepared[row], _wet[row], _automatic[row])
             : default;
         return found;
     }
@@ -132,6 +134,26 @@ public sealed class Stockpiles : IHashableState
         return id;
     }
 
+    // Born prepared: its preparation is part of the work of the segment that makes it.
+    internal StockpileId AddAutomatic(CellIndex cell, SiteId site)
+    {
+        var id = Add([cell], site);
+        _automatic[RowOf(id)] = true;
+        MarkPrepared(id);
+        return id;
+    }
+
+    // A stockpile cuts the way through while it holds something.
+    // Only the command handlers may name the editor, so they apply what is said here.
+    internal TerrainEdit OccupancyOf(StockpileId id)
+    {
+        ReadOnlyMemory<CellIndex> cells = _cells[RowOf(id)].ToArray();
+        return ContentOf(id) > 0 ? TerrainEdit.CloseToWalking(cells) : TerrainEdit.OpenToWalking(cells);
+    }
+
+    /// <summary>Below this a cell is not seen as water, in millimetres.</summary>
+    internal int VisibleDepthMm => _leavesWaterBelowMm;
+
     internal void MarkPrepared(StockpileId id) => _prepared[RowOf(id)] = true;
 
     internal void Remove(StockpileId id)
@@ -158,6 +180,7 @@ public sealed class Stockpiles : IHashableState
         {
             writer.Write(_prepared[row]);
             writer.Write(_wet[row]);
+            writer.Write(_automatic[row]);
         }
     }
 

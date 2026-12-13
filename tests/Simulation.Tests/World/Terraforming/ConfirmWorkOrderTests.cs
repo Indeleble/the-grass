@@ -7,6 +7,7 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -185,7 +186,8 @@ public class ConfirmWorkOrderTests
         Assert.True(game.Confirm(Cut(x, 20)).Applied);
     }
 
-    // CA-93a: nothing the validation reads holds water, so the water of the day cannot change its answer.
+    // CA-93a: nothing the validation reads holds depths of water, so the water of the day cannot change its
+    // answer. The forecast only says how many stockpiles will be made, which changes hours and never validity.
     [Fact]
     public void Validation_ReadsNothingOfTheWater()
     {
@@ -195,7 +197,7 @@ public class ConfirmWorkOrderTests
 
         Assert.Equal(
             [typeof(ITerrainReader), typeof(IReadOnlyList<Substrate>), typeof(TerraformingParameters),
-                typeof(WorkOrders)],
+                typeof(WorkOrders), typeof(ISurplusForecast)],
             read);
     }
 
@@ -360,11 +362,22 @@ public class ConfirmWorkOrderTests
             }
 
             Terrain = Flat(occupancy);
-            _validation = new WorkOrderValidation(Terrain, Substrates, TerraformingSamples.Parameters, Orders);
+            _validation = new WorkOrderValidation(
+                Terrain, Substrates, TerraformingSamples.Parameters, Orders, RoomForTheEarth());
             var types = new CommandTypeRegistry();
             ConfirmWorkOrder.Register(types);
             Queue = new CommandQueue(types, new EmitterTable([Validation], [Mod]));
             Queue.RegisterHandler(new ConfirmWorkOrderHandler(_validation, Orders));
+        }
+
+        // A stockpile out of the way takes what is cut, so the work here is only that of the ground.
+        private StockpileSurplus RoomForTheEarth()
+        {
+            var resources = new ResourceState(SurplusDoubles.Catalogue);
+            var stockpiles = SurplusDoubles.Empty(resources);
+            var id = stockpiles.Add([new CellIndex((Side * Side) - 1)], new StorageSites(resources).Create());
+            stockpiles.MarkPrepared(id);
+            return SurplusDoubles.Surplus(Terrain, Orders, stockpiles, ["silt"], Substrates, Side);
         }
 
         public static IReadOnlyList<Substrate> Substrates { get; } =

@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>Applies <see cref="ApplySegmentCommand"/>: all the cells of the segment or none.</summary>
-public sealed class ApplySegmentHandler(ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders)
+public sealed class ApplySegmentHandler(
+    ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage)
     : ICommandHandler<ApplySegmentCommand>
 {
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
@@ -23,7 +25,17 @@ public sealed class ApplySegmentHandler(ITerrainReader terrain, ITerrainEditor e
     public long Apply(in ApplySegmentCommand command, in CommandContext context)
     {
         orders.Segments.TryGet(command.Segment, out var segment);
-        editor.Apply(EditOf(segment, command));
+        var edit = EditOf(segment, command);
+        var volumes = editor.Apply(edit);
+
+        // Before the order finishes, so that its own footprint still takes no stockpile.
+        if (segment.Task == SegmentTask.Cut)
+        {
+            foreach (var closure in surplus.Deposit(new Excavated(edit.Cells, volumes), storage))
+            {
+                StockpileHandler.KeepOccupancy(editor, closure);
+            }
+        }
 
         // Each move is refused when it does not apply: the order is already started, or has segments left.
         orders.TryMove(segment.Order, WorkOrderState.Started);
