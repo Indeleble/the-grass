@@ -95,6 +95,43 @@ public sealed class WaterRequests
         }
     }
 
+    // Replaces the requests with those WriteState wrote; already merged, they close as they were.
+    internal void ReadState(ICanonicalReader reader, GridShape shape)
+    {
+        var withdrawals = new WaterWithdrawal[reader.ReadCount()];
+        for (var i = 0; i < withdrawals.Length; i++)
+        {
+            withdrawals[i] = new WaterWithdrawal(
+                WaterSectionFormat.Cell(reader, shape), reader.ReadInt32(), reader.ReadInt64(), Units(reader));
+        }
+
+        var transfers = new WaterTransfer[reader.ReadCount()];
+        for (var i = 0; i < transfers.Length; i++)
+        {
+            transfers[i] = new WaterTransfer(
+                WaterSectionFormat.Cell(reader, shape), WaterSectionFormat.Cell(reader, shape),
+                reader.ReadInt32(), reader.ReadInt64(), Units(reader));
+        }
+
+        var deposits = new WaterDeposit[reader.ReadCount()];
+        for (var i = 0; i < deposits.Length; i++)
+        {
+            deposits[i] = new WaterDeposit(WaterSectionFormat.Cell(reader, shape), Units(reader));
+        }
+
+        Replace(_withdrawals, withdrawals);
+        Replace(_transfers, transfers);
+        Replace(_deposits, deposits);
+    }
+
+    private static int Units(ICanonicalReader reader) => WaterSectionFormat.Units(reader, "requested water");
+
+    private static void Replace<T>(List<T> requests, T[] saved)
+    {
+        requests.Clear();
+        requests.AddRange(saved);
+    }
+
     // Withdrawals are not summed by cell: each requester keeps its share (ADR-0020 D7).
     private WaterWithdrawal[] Withdrawals() => Merged(
         _withdrawals,

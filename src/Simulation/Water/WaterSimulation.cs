@@ -11,7 +11,7 @@ public sealed class WaterSimulation
 
     // The summaries already read and not yet used, oldest first. Those of the steps from _nextToRead on are still
     // in the solver: both together are always R.
-    private readonly Queue<WaterChunkSummary> _unused;
+    private readonly Queue<WaterChunkSummary> _unused = new();
     private long _nextToRead;
     private long _nextStep;
 
@@ -20,24 +20,38 @@ public sealed class WaterSimulation
     {
         ArgumentNullException.ThrowIfNull(solver);
         ArgumentNullException.ThrowIfNull(parameters);
-        ArgumentNullException.ThrowIfNull(snapshot);
-        ArgumentOutOfRangeException.ThrowIfNegative(snapshot.NextStep);
-        ArgumentOutOfRangeException.ThrowIfZero(snapshot.PendingSummaries.Count);
 
         _solver = solver;
         _parameters = parameters;
-        _unused = new Queue<WaterChunkSummary>(snapshot.PendingSummaries);
-        _nextStep = snapshot.NextStep;
-        _nextToRead = snapshot.NextStep;
-        ReadDelaySteps = snapshot.PendingSummaries.Count;
-        solver.Load(snapshot.State);
+        Load(snapshot);
     }
 
     /// <summary>The world step the next <see cref="BeginStep"/> runs.</summary>
     public long NextStep => _nextStep;
 
-    /// <summary>R: step k plans with the summary of step k − R.</summary>
-    public int ReadDelaySteps { get; }
+    /// <summary>R: step k plans with the summary of step k − R. A loaded game keeps the R it was saved with.</summary>
+    public int ReadDelaySteps { get; private set; }
+
+    /// <summary>Replaces what the water continues from, at a step boundary: a new game or a load.</summary>
+    internal void Load(WaterSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentOutOfRangeException.ThrowIfNegative(snapshot.NextStep);
+        ArgumentOutOfRangeException.ThrowIfZero(snapshot.PendingSummaries.Count);
+
+        // First, as the solver is what refuses the state of another grid.
+        _solver.Load(snapshot.State);
+        _unused.Clear();
+        foreach (var summary in snapshot.PendingSummaries)
+        {
+            _unused.Enqueue(summary);
+        }
+
+        _nextStep = snapshot.NextStep;
+        _nextToRead = snapshot.NextStep;
+        ReadDelaySteps = snapshot.PendingSummaries.Count;
+        Published = null;
+    }
 
     /// <summary>Asks for the sheet at the end of the step last begun.</summary>
     public void RequestSheet() => _solver.RequestSheet(_nextStep - 1);

@@ -1,18 +1,210 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
 
-// The section of the water in a save (ADR-0012 D2; ADR-0001 D16): the bytes of the hash, read back.
+// The section of the water in a save (ADR-0012 D2; ADR-0001 D16): the bytes of the hash, read back. A section that
+// cannot be read leaves the water half loaded; the load that reads it is abandoned.
 internal sealed partial class WaterStateHashing : ISavableState
 {
-    public int StateVersion => throw new NotImplementedException();
+    // No migration exists: the first version is the only one readable.
+    private const int CurrentVersion = 1;
 
-    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => throw new NotImplementedException();
+    public int StateVersion => CurrentVersion;
 
-    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context) =>
-        throw new NotImplementedException();
+    // Exporting the water already blocks until the solver hands it over, so the copy is the bytes themselves.
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
 
-    public void RebuildDerived(ILoadContext context) => throw new NotImplementedException();
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        this.ThrowIfUnreadable(savedStateVersion, CurrentVersion);
+
+        var shape = sources.Terrain.Shape;
+        var nextStep = WaterSectionFormat.AtLeast(reader.ReadInt64(), 0, "next step");
+        var state = ReadSheet(reader, shape);
+        var summaries = ReadSummaries(reader, shape);
+        var river = reader.ReadInt64();
+        WaterSectionFormat.Accepted(() => sources.River.Restore(river), "river remainder", river);
+        var inlets = reader.ReadInt64();
+        WaterSectionFormat.Accepted(() => sources.Boundary.Restore(inlets), "inlet remainder", inlets);
+        requests.ReadState(reader, shape);
+        publication.ReadState(reader, shape);
+        water.Load(new WaterSnapshot(nextStep, state, summaries));
+    }
+
+    // The solver is loaded in the import: nothing of the water is derived.
+    public void RebuildDerived(ILoadContext context)
+    {
+    }
+
+    private static WaterState ReadSheet(ICanonicalReader reader, GridShape shape)
+    {
+        var state = new WaterState(shape);
+        WaterSectionFormat.ExpectCount(reader, shape.CellCount, "cells");
+        for (var cell = 0; cell < shape.CellCount; cell++)
+        {
+            state.SetWater(new CellIndex(cell), WaterSectionFormat.Units(reader, "water"));
+        }
+
+        WaterSectionFormat.ExpectCount(reader, shape.FaceCount, "faces");
+        for (var index = 0; index < shape.FaceCount; index++)
+        {
+            var face = new FaceIndex(index);
+            var flow = reader.ReadDouble();
+            WaterSectionFormat.Accepted(() => state.SetFlow(face, flow), "flow", flow);
+
+            // Only a value written from single precision comes back as itself.
+            if (state.FlowAt(face) != flow)
+            {
+                throw WaterSectionFormat.Corrupt("flow", flow);
+            }
+
+            state.SetRemainder(face, reader.ReadInt32());
+        }
+
+        return state;
+    }
+
+    private static WaterChunkSummary[] ReadSummaries(ICanonicalReader reader, GridShape shape)
+    {
+        var summaries = new WaterChunkSummary[WaterSectionFormat.AtLeast(reader.ReadCount(), 1, "pending summaries")];
+        for (var i = 0; i < summaries.Length; i++)
+        {
+            summaries[i] = WaterSectionFormat.ReadSummary(reader, shape);
+        }
+
+        return summaries;
+    }
+}
+
+/// <summary>What the parts of the water section share to write and read themselves.</summary>
+internal static class WaterSectionFormat
+{
+    public static void WriteSummary(ICanonicalWriter writer, WaterChunkSummary summary)
+    {
+        writer.Write(summary.Step);
+        writer.WriteCount(summary.ChunkCount);
+        for (var chunk = 0; chunk < summary.ChunkCount; chunk++)
+        {
+            var water = summary.At(new TerrainChunk(chunk));
+            writer.Write(water.MaxDepthTenthsOfMillimetre);
+            writer.Write(water.VolumeUnits);
+            writer.Write(water.WetCells);
+            writer.Write(water.MaxSurface.Units);
+        }
+
+        WriteAll(writer, summary.ServedWithdrawals);
+        WriteAll(writer, summary.ServedTransfers);
+        writer.Write(summary.RiverInflowUnits);
+        writer.Write(summary.OutflowUnits);
+    }
+
+    public static WaterChunkSummary ReadSummary(ICanonicalReader reader, GridShape shape)
+    {
+        var step = AtLeast(reader.ReadInt64(), 0, "summary step");
+        ExpectCount(reader, shape.ChunkCount, "chunks");
+        var chunks = new ChunkWater[shape.ChunkCount];
+        for (var chunk = 0; chunk < chunks.Length; chunk++)
+        {
+            chunks[chunk] = new ChunkWater(
+                Units(reader, "depth"),
+                AtLeast(reader.ReadInt64(), 0, "volume"),
+                (int)AtLeast(reader.ReadInt32(), 0, "wet cells"),
+                new Elevation(reader.ReadInt32()));
+        }
+
+        return new WaterChunkSummary(step, chunks)
+        {
+            ServedWithdrawals = ReadUnits(reader, "served withdrawal"),
+            ServedTransfers = ReadUnits(reader, "served transfer"),
+            RiverInflowUnits = AtLeast(reader.ReadInt64(), 0, "river inflow"),
+            OutflowUnits = AtLeast(reader.ReadInt64(), 0, "outflow"),
+        };
+    }
+
+    public static void WriteSheet(ICanonicalWriter writer, WaterSheet sheet)
+    {
+        writer.Write(sheet.Step);
+        writer.WriteCount(sheet.Water.Length);
+        foreach (var units in sheet.Water.Span)
+        {
+            writer.Write(units);
+        }
+    }
+
+    public static WaterSheet ReadSheet(ICanonicalReader reader, GridShape shape)
+    {
+        var step = AtLeast(reader.ReadInt64(), 0, "sheet step");
+        ExpectCount(reader, shape.CellCount, "sheet cells");
+        var water = new int[shape.CellCount];
+        for (var cell = 0; cell < water.Length; cell++)
+        {
+            water[cell] = Units(reader, "sheet water");
+        }
+
+        return new WaterSheet(step, water);
+    }
+
+    public static CellIndex Cell(ICanonicalReader reader, GridShape shape)
+    {
+        var cell = reader.ReadInt32();
+
+        return (uint)cell < (uint)shape.CellCount ? new CellIndex(cell) : throw Corrupt("cell", cell);
+    }
+
+    public static int Units(ICanonicalReader reader, string field) => (int)AtLeast(reader.ReadInt32(), 0, field);
+
+    public static void ExpectCount(ICanonicalReader reader, int expected, string what)
+    {
+        var count = reader.ReadCount();
+        if (count != expected)
+        {
+            throw new InvalidDataException(
+                $"System 'water' cannot load {count} {what} on a map of {expected}.");
+        }
+    }
+
+    public static long AtLeast(long value, long minimum, string field) =>
+        value >= minimum ? value : throw Corrupt(field, value);
+
+    // The owner of a value checks its range; a saved value it refuses is corrupt.
+    public static void Accepted(Action set, string field, double value)
+    {
+        try
+        {
+            set();
+        }
+        catch (ArgumentOutOfRangeException error)
+        {
+            throw new InvalidDataException($"System 'water' cannot load a {field} of {value}.", error);
+        }
+    }
+
+    public static InvalidDataException Corrupt(string field, double value) =>
+        new($"System 'water' cannot load a {field} of {value}.");
+
+    private static int[] ReadUnits(ICanonicalReader reader, string field)
+    {
+        var values = new int[reader.ReadCount()];
+        for (var i = 0; i < values.Length; i++)
+        {
+            values[i] = Units(reader, field);
+        }
+
+        return values;
+    }
+
+    private static void WriteAll(ICanonicalWriter writer, IReadOnlyList<int> values)
+    {
+        writer.WriteCount(values.Count);
+        foreach (var value in values)
+        {
+            writer.Write(value);
+        }
+    }
 }
