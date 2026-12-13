@@ -29,8 +29,21 @@ public sealed class WaterSimulation
         _unused = new Queue<WaterChunkSummary>(snapshot.PendingSummaries);
         _nextStep = snapshot.NextStep;
         _nextToRead = snapshot.NextStep;
+        ReadDelaySteps = snapshot.PendingSummaries.Count;
         solver.Load(snapshot.State);
     }
+
+    /// <summary>The world step the next <see cref="BeginStep"/> runs.</summary>
+    public long NextStep => _nextStep;
+
+    /// <summary>R: step k plans with the summary of step k − R.</summary>
+    public int ReadDelaySteps { get; }
+
+    /// <summary>Asks for the sheet at the end of the step last begun.</summary>
+    public void RequestSheet() => _solver.RequestSheet(_nextStep - 1);
+
+    /// <summary>The sheet asked for, once it has arrived.</summary>
+    public bool TryTakeSheet(out WaterSheet sheet) => _solver.TryTakeSheet(out sheet);
 
     /// <summary>
     /// The summary of step k − R, published by the step k under way or last run; null until this instance has

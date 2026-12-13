@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Water;
+
+/// <summary>What subphase 2a reads to close the input of a step, besides the requests of the other systems.</summary>
+/// <param name="Terrain">The effective bed of the edited cells.</param>
+/// <param name="TerrainChanges">The cells phase 1 changed, published at its close.</param>
+/// <param name="Rain">The storm of the climate.</param>
+/// <param name="River">The water the river brings in each step.</param>
+/// <param name="Boundary">Where that water enters and where the river leaves the map.</param>
+public sealed record WaterInputSources(
+    ITerrainReader Terrain,
+    TerrainChangeSet TerrainChanges,
+    IRainSource Rain,
+    RiverInflow River,
+    RiverBoundary Boundary);
+
+/// <summary>
+/// The withdrawals, transfers and deposits the other systems ask for; subphase 2a closes them into the input of its
+/// step, in canonical order whatever the order of arrival (ADR-0002 D3; ADR-0020 D7). Two requests with the same key
+/// add up; two transfers with the same source, system and requester but other destinations are rejected when the
+/// step closes them.
+/// </summary>
+public sealed class WaterRequests
+{
+    private readonly List<WaterWithdrawal> _withdrawals = [];
+    private readonly List<WaterTransfer> _transfers = [];
+    private readonly List<WaterDeposit> _deposits = [];
+
+    public void Withdraw(WaterWithdrawal withdrawal)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(withdrawal.Units, nameof(withdrawal));
+        _withdrawals.Add(withdrawal);
+    }
+
+    public void Transfer(WaterTransfer transfer)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(transfer.Units, nameof(transfer));
+        _transfers.Add(transfer);
+    }
+
+    public void Deposit(WaterDeposit deposit)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(deposit.Units, nameof(deposit));
+        _deposits.Add(deposit);
+    }
+
+    /// <summary>The requests since the last close, in canonical order; they are not asked for again.</summary>
+    internal (WaterWithdrawal[] Withdrawals, WaterTransfer[] Transfers, WaterDeposit[] Deposits) Close()
+    {
+        var closed = (Withdrawals(), Transfers(), Deposits());
+        _withdrawals.Clear();
+        _transfers.Clear();
+        _deposits.Clear();
+
+        return closed;
+    }
+
+    // In closed form, so that the order of arrival does not change the hash.
+    internal void WriteState(ICanonicalWriter writer)
+    {
+        var withdrawals = Withdrawals();
+        writer.WriteCount(withdrawals.Length);
+        foreach (var take in withdrawals)
+        {
+            writer.Write(take.Cell.Value);
+            writer.Write(take.System);
+            writer.Write(take.Requester);
+            writer.Write(take.Units);
+        }
+
+        var transfers = Transfers();
+        writer.WriteCount(transfers.Length);
+        foreach (var move in transfers)
+        {
+            writer.Write(move.Source.Value);
+            writer.Write(move.Destination.Value);
+            writer.Write(move.System);
+            writer.Write(move.Requester);
+            writer.Write(move.Units);
+        }
+
+        var deposits = Deposits();
+        writer.WriteCount(deposits.Length);
+        foreach (var deposit in deposits)
+        {
+            writer.Write(deposit.Cell.Value);
+            writer.Write(deposit.Units);
+        }
+    }
+
+    // Withdrawals are not summed by cell: each requester keeps its share (ADR-0020 D7).
+    private WaterWithdrawal[] Withdrawals() => Merged(
+        _withdrawals,
+        take => (take.Cell.Value, take.System, take.Requester),
+        (first, second) => first with { Units = checked(first.Units + second.Units) });
+
+    private WaterTransfer[] Transfers() => Merged(
+        _transfers,
+        move => (move.Source.Value, move.System, move.Requester, move.Destination.Value),
+        (first, second) => first with { Units = checked(first.Units + second.Units) });
+
+    private WaterDeposit[] Deposits() => Merged(
+        _deposits,
+        deposit => deposit.Cell.Value,
+        (first, second) => first with { Units = checked(first.Units + second.Units) });
+
+    private static T[] Merged<T, TKey>(List<T> requests, Func<T, TKey> keyOf, Func<T, T, T> add)
+    {
+        var merged = new List<T>(requests.Count);
+        foreach (var request in requests.OrderBy(keyOf))
+        {
+            if (merged.Count > 0 && EqualityComparer<TKey>.Default.Equals(keyOf(merged[^1]), keyOf(request)))
+            {
+                merged[^1] = add(merged[^1], request);
+                continue;
+            }
+
+            merged.Add(request);
+        }
+
+        return [.. merged];
+    }
+}
+
+/// <summary>
+/// The three water processes that open phase 2 (ADR-0002 D3): <c>water.inputs</c>, <c>water.step</c> and
+/// <c>water.publish</c>, with the state of the water that enters the hash.
+/// </summary>
+public sealed class WaterProcesses
+{
+    public WaterProcesses(WaterSimulation water, WaterInputSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(water);
+        ArgumentNullException.ThrowIfNull(sources);
+
+        var inputs = new InputsProcess(sources, Requests);
+        All = Array.AsReadOnly<IStepProcess>(
+            [inputs, new StepProcess(water, inputs), new PublishProcess(water, Publication)]);
+        State = new WaterStateHashing(water, sources, Requests, Publication);
+    }
+
+    public WaterRequests Requests { get; } = new();
+
+    public WaterPublication Publication { get; } = new();
+
+    /// <summary>The three processes, for the mounting to register.</summary>
+    public IReadOnlyList<IStepProcess> All { get; }
+
+    /// <summary>The state of the water in the hash (ADR-0002 D11).</summary>
+    public IHashableState State { get; }
+
+    // 2a: the edits of phase 1, the requests since the last 2a, the rain and the river of the step.
+    private sealed class InputsProcess(WaterInputSources sources, WaterRequests requests) : IStepProcess
+    {
+        public ProcessDescriptor Descriptor { get; } =
+            new("water.inputs", StepPhase.PerStep, Cadence.EveryStep, [], []);
+
+        public WaterStepInput Input { get; private set; } = new();
+
+        public void Run(in StepContext context)
+        {
+            var (withdrawals, transfers, deposits) = requests.Close();
+            Input = new WaterStepInput
+            {
+                ElevationEdits = EditsOf(context.Step),
+                Withdrawals = withdrawals,
+                Transfers = transfers,
+                Deposits = deposits,
+                Rain = StormRain.At(sources.Rain, context.Step),
+                RiverInflows = sources.Boundary.Split(sources.River.TakeStep(context.StartDate)),
+                Outlets = sources.Boundary.Outlets,
+            };
+        }
+
+        // A set published by an earlier step was already used by it.
+        private IReadOnlyList<BedElevationEdit> EditsOf(long step) =>
+            sources.TerrainChanges.Step == step
+                ? WaterElevationEdits.From(sources.Terrain, sources.TerrainChanges.ChangedCells)
+                : [];
+    }
+
+    // 2b: the step k, planned with the summary of k − R. The queue to the main thread is attended inline here, as in
+    // SimCli and the tests (ADR-0002 D7); the threaded one is of historia 029.
+    private sealed class StepProcess(WaterSimulation water, InputsProcess inputs) : IStepProcess
+    {
+        public ProcessDescriptor Descriptor { get; } =
+            new("water.step", StepPhase.PerStep, Cadence.EveryStep, ["water.inputs"], []);
+
+        public void Run(in StepContext context)
+        {
+            // Otherwise the published summary k − R would carry the number of another step.
+            if (water.NextStep != context.Step)
+            {
+                throw new InvalidOperationException(
+                    $"The water is at step {water.NextStep} and the world at step {context.Step}.");
+            }
+
+            water.BeginStep(inputs.Input);
+            while (water.Advance(int.MaxValue) > 0)
+            {
+            }
+        }
+    }
+
+    // 2c: what the other processes of the phase read.
+    private sealed class PublishProcess(WaterSimulation water, WaterPublication publication) : IStepProcess
+    {
+        public ProcessDescriptor Descriptor { get; } =
+            new("water.publish", StepPhase.PerStep, Cadence.EveryStep, ["water.step"], []);
+
+        public void Run(in StepContext context) => publication.Publish(context.Step, water);
+    }
+}

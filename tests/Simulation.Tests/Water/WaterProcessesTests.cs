@@ -1,0 +1,522 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Randomness;
+using TheGrass.Simulation.Time;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Water;
+
+/// <summary>
+/// The water processes of the step and the hash of the water (historia hidrologia-015): a walled valley of 8 x 8
+/// cells with a river that enters at two cells and leaves at one, run by the CPU twin in a test world.
+/// </summary>
+public sealed class WaterProcessesTests
+{
+    private const int Delay = 3;
+    private const int Side = 8;
+    private const int Metre = 10_000;
+    private const int Floor = 10 * Metre;
+    private const int Rim = 15 * Metre;
+    private const int StepSeconds = 60;
+    private const int DaysPerSeason = 15;
+
+    // Half of a storm of 400 units per cell falls in its one step.
+    private const long StormDepth = 400;
+    private const int HalfInQ16 = 1 << 15;
+
+    private static readonly GridShape Shape = new(Side, Side, 4);
+    private static readonly CellIndex[] Inlets = [new(At(1, 1)), new(At(2, 1))];
+    private static readonly CellIndex Outlet = new(At(6, 6));
+
+    // A golden list: a change of order shows up in the review (ADR-0002 D4).
+    [Fact]
+    public void Processes_RunFirstInPhaseTwo_InTheOrderInputsStepPublish()
+    {
+        using var world = new TestWorld();
+        var reader = new ProcessDescriptor(
+            "buildings.waterlogged", StepPhase.PerStep, Cadence.EveryStep, ["water.publish"], []);
+
+        var order = ProcessSchedule.Build(world.Water.All.Select(process => process.Descriptor).Append(reader))
+            .InPhase(StepPhase.PerStep)
+            .Select(process => process.Id);
+
+        Assert.Equal(["water.inputs", "water.step", "water.publish", "buildings.waterlogged"], order);
+        Assert.All(world.Water.All, process => Assert.Equal(Cadence.EveryStep, process.Descriptor.Cadence));
+    }
+
+    [Fact]
+    public void Step_RunsTheWaterOfTheWorldStep_AndPublishesAfterIt()
+    {
+        using var world = new TestWorld();
+
+        world.Run(4);
+
+        Assert.Equal([1L, 2L, 3L, 4L], world.Solver.Inputs.Keys);
+        Assert.Equal(0, world.Solver.PendingSubsteps);
+    }
+
+    [Fact]
+    public void CommandsOfPhaseOne_AreInTheWaterOfTheSameStep()
+    {
+        using var world = new TestWorld();
+        var raised = new CellIndex(At(3, 3));
+        world.OnCommands = step =>
+        {
+            if (step == 2)
+            {
+                world.Raise(raised, Metre);
+                world.Water.Requests.Deposit(new WaterDeposit(new CellIndex(At(4, 4)), 500));
+            }
+        };
+
+        world.Run(3);
+
+        Assert.Equal([new BedElevationEdit(raised, new Elevation(Floor + Metre))], world.Solver.Inputs[2].ElevationEdits);
+        Assert.Equal([new WaterDeposit(new CellIndex(At(4, 4)), 500)], world.Solver.Inputs[2].Deposits);
+        Assert.All([1L, 3L], step => Assert.Empty(world.Solver.Inputs[step].ElevationEdits));
+        Assert.All([1L, 3L], step => Assert.Empty(world.Solver.Inputs[step].Deposits));
+    }
+
+    [Fact]
+    public void RequestsInAnyOrder_CloseInCanonicalOrder_WithTheDepositsSummedByCell()
+    {
+        using var forwards = new TestWorld();
+        using var backwards = new TestWorld();
+        var requests = new Action<WaterRequests>[]
+        {
+            water => water.Withdraw(new WaterWithdrawal(new CellIndex(At(4, 4)), 2, 7, 30)),
+            water => water.Withdraw(new WaterWithdrawal(new CellIndex(At(3, 3)), 1, 9, 20)),
+            water => water.Withdraw(new WaterWithdrawal(new CellIndex(At(3, 3)), 1, 8, 10)),
+            water => water.Transfer(new WaterTransfer(new CellIndex(At(5, 5)), new CellIndex(At(2, 2)), 1, 4, 40)),
+            water => water.Transfer(new WaterTransfer(new CellIndex(At(2, 5)), new CellIndex(At(2, 2)), 1, 4, 40)),
+            water => water.Deposit(new WaterDeposit(new CellIndex(At(5, 2)), 100)),
+            water => water.Deposit(new WaterDeposit(new CellIndex(At(2, 5)), 50)),
+            water => water.Deposit(new WaterDeposit(new CellIndex(At(5, 2)), 25)),
+        };
+        Array.ForEach(requests, ask => ask(forwards.Water.Requests));
+        Array.ForEach(requests.Reverse().ToArray(), ask => ask(backwards.Water.Requests));
+        Assert.Equal(forwards.Hash(), backwards.Hash());
+
+        forwards.Run(1);
+        backwards.Run(1);
+
+        var input = forwards.Solver.Inputs[1];
+        Assert.Equal([(At(3, 3), 8L), (At(3, 3), 9L), (At(4, 4), 7L)], input.Withdrawals.Select(take => (take.Cell.Value, take.Requester)));
+        Assert.Equal([At(2, 5), At(5, 5)], input.Transfers.Select(move => move.Source.Value));
+        Assert.Equal([new WaterDeposit(new(At(5, 2)), 125), new WaterDeposit(new(At(2, 5)), 50)], input.Deposits.OrderByDescending(deposit => deposit.Units));
+        Assert.Equal([At(5, 2), At(2, 5)], input.Deposits.Select(deposit => deposit.Cell.Value));
+        Assert.Equal(forwards.Hash(), backwards.Hash());
+    }
+
+    [Fact]
+    public void RequestsOfAStep_AreClosedOnce()
+    {
+        using var world = new TestWorld();
+        world.Water.Requests.Deposit(new WaterDeposit(new CellIndex(At(4, 4)), 500));
+
+        world.Run(2);
+
+        Assert.Single(world.Solver.Inputs[1].Deposits);
+        Assert.Empty(world.Solver.Inputs[2].Deposits);
+    }
+
+    // The rain of the storm reaches the input of its step (historia 014).
+    [Fact]
+    public void StormOfAStep_FallsInThatStep()
+    {
+        using var world = new TestWorld(stormStep: 2);
+
+        world.Run(3);
+
+        Assert.Equal([new RegionalRain(0, (int)(StormDepth / 2))], world.Solver.Inputs[2].Rain);
+        Assert.Empty(world.Solver.Inputs[1].Rain);
+        Assert.Empty(world.Solver.Inputs[3].Rain);
+    }
+
+    // The river enters through its inlets and leaves through its outlet in every step (historia 013).
+    [Fact]
+    public void River_EntersAndLeavesTheMapInEveryStep()
+    {
+        using var world = new TestWorld();
+        var (river, boundary) = River();
+        var calendar = new Calendar(StepSeconds, DaysPerSeason, 0);
+
+        world.Run(5);
+
+        foreach (var (step, input) in world.Solver.Inputs)
+        {
+            var expected = boundary.Split(river.TakeStep(calendar.DateAt(step - 1)));
+            Assert.Equal(expected, input.RiverInflows);
+            Assert.Equal([Outlet], input.Outlets);
+        }
+
+        Assert.True(world.Solver.Inputs[1].RiverInflows.Sum(inflow => inflow.Units) > 0);
+    }
+
+    [Fact]
+    public void Publication_GivesTheSummaryOfStepKMinusR()
+    {
+        using var world = new TestWorld();
+        Assert.Null(world.Water.Publication.Summary);
+
+        for (var step = 1L; step <= 3 * Delay; step++)
+        {
+            world.Run(1);
+            Assert.Equal(Math.Max(0, step - Delay), world.Water.Publication.Summary!.Step);
+        }
+    }
+
+    [Fact]
+    public void SheetAskedForInStepP_IsPublishedFromStepPPlusR()
+    {
+        using var world = new TestWorld();
+        const long asked = 2;
+        world.OnCommands = step =>
+        {
+            if (step == asked)
+            {
+                world.Water.Requests.Deposit(new WaterDeposit(new CellIndex(At(4, 4)), 900));
+                world.Water.Publication.RequestSheet();
+            }
+        };
+
+        world.Run((int)asked);
+        var waterOfP = world.WaterOfCells();
+        for (var step = asked + 1; step < asked + Delay; step++)
+        {
+            world.Run(1);
+            Assert.Null(world.Water.Publication.Sheet);
+        }
+
+        world.Run(1);
+        var sheet = world.Water.Publication.Sheet!;
+        Assert.Equal(asked, sheet.Step);
+        Assert.Equal(waterOfP, sheet.Water.ToArray());
+
+        world.Run(2);
+        Assert.Same(sheet, world.Water.Publication.Sheet);
+    }
+
+    // CA-22a, within one process: the same world and the same orders give the same hash.
+    [Fact]
+    public void SameWorldAndOrders_GiveTheSameHash()
+    {
+        using var first = Scripted();
+        using var second = Scripted();
+
+        first.Run(30);
+        second.Run(30);
+
+        Assert.Equal(first.Hash(), second.Hash());
+        Assert.NotEqual(new TestWorld().Hash(), first.Hash());
+        Assert.Equal("water", first.Water.State.SystemId);
+    }
+
+    [Fact]
+    public void Hash_IncludesTheWaterOfEveryCell()
+    {
+        var state = new WaterState(Shape);
+        state.SetWater(new CellIndex(At(4, 4)), 1);
+
+        AssertHashesDiffer(new TestWorld(), new TestWorld(state));
+    }
+
+    // -0 and 0 differ by their bits (ADR-0002 D11).
+    [Fact]
+    public void Hash_ReadsTheFlowsByTheirBits()
+    {
+        var positive = new WaterState(Shape);
+        var negative = new WaterState(Shape);
+        positive.SetFlow(new FaceIndex(10), 0.0);
+        negative.SetFlow(new FaceIndex(10), -0.0);
+
+        AssertHashesDiffer(new TestWorld(positive), new TestWorld(negative));
+    }
+
+    // Decision D9 of 2026-12-12.
+    [Fact]
+    public void Hash_IncludesTheRemainderOfEveryFace()
+    {
+        var state = new WaterState(Shape);
+        state.SetRemainder(new FaceIndex(10), 1);
+
+        AssertHashesDiffer(new TestWorld(), new TestWorld(state));
+    }
+
+    [Fact]
+    public void Hash_IncludesThePendingSummaries()
+    {
+        var other = new WaterChunkSummary(0, Enumerable.Repeat(new ChunkWater(1, 1, 1, new Elevation(Floor)), Shape.ChunkCount).ToArray())
+        {
+            RiverInflowUnits = 1,
+        };
+
+        AssertHashesDiffer(new TestWorld(), new TestWorld(pending: other));
+    }
+
+    [Fact]
+    public void Hash_IncludesTheRequestsNotYetClosed()
+    {
+        var asked = new TestWorld();
+        asked.Water.Requests.Withdraw(new WaterWithdrawal(new CellIndex(At(4, 4)), 1, 1, 1));
+
+        AssertHashesDiffer(new TestWorld(), asked);
+    }
+
+    // Historias 012 and 013.
+    [Fact]
+    public void Hash_IncludesTheRemaindersOfTheRiverAndOfItsInlets()
+    {
+        var inflow = new TestWorld();
+        inflow.River.Restore(1);
+        var inlets = new TestWorld();
+        inlets.Boundary.Restore(1);
+
+        AssertHashesDiffer(new TestWorld(), inflow);
+        AssertHashesDiffer(new TestWorld(), inlets);
+        AssertHashesDiffer(inflow, inlets);
+    }
+
+    [Fact]
+    public void Hash_IncludesTheSheetAskedFor()
+    {
+        var asked = new TestWorld();
+        asked.Water.Publication.RequestSheet();
+
+        AssertHashesDiffer(new TestWorld(), asked);
+    }
+
+    // The water numbers its steps as the world does: the summary k − R is that of world step k − R.
+    [Fact]
+    public void WaterOfAnotherStep_IsRejected()
+    {
+        using var world = new TestWorld(nextWaterStep: 5);
+
+        Assert.Throws<InvalidOperationException>(() => world.Run(1));
+    }
+
+    private static int At(int x, int z) => (z * Side) + x;
+
+    private static void AssertHashesDiffer(TestWorld first, TestWorld second)
+    {
+        using (first)
+        using (second)
+        {
+            Assert.NotEqual(first.Hash(), second.Hash());
+        }
+    }
+
+    // Rain, a raise of the bed, a deposit, a withdrawal and a sheet, all through the processes.
+    private static TestWorld Scripted()
+    {
+        var world = new TestWorld(stormStep: 4);
+        world.OnCommands = step =>
+        {
+            switch (step)
+            {
+                case 2:
+                    world.Raise(new CellIndex(At(3, 3)), Metre / 10);
+                    world.Water.Requests.Deposit(new WaterDeposit(new CellIndex(At(4, 4)), 2_000));
+                    break;
+                case 6:
+                    world.Water.Requests.Withdraw(new WaterWithdrawal(new CellIndex(At(4, 4)), 1, 1, 300));
+                    world.Water.Publication.RequestSheet();
+                    break;
+            }
+        };
+
+        return world;
+    }
+
+    private static (RiverInflow River, RiverBoundary Boundary) River()
+    {
+        // 600.06 units per step: the river owes a fraction of a unit, and its remainder moves.
+        var inflow = new HydrologyInflowParameters
+        {
+            SpringM3PerS = Ratio.ParseDecimal("0.0010001"),
+            SummerM3PerS = Ratio.ParseDecimal("0.0010001"),
+            AutumnM3PerS = Ratio.ParseDecimal("0.0010001"),
+            WinterM3PerS = Ratio.ParseDecimal("0.0010001"),
+            DryYearFactor = Ratio.ParseDecimal("0.5"),
+            WetYearFactor = Ratio.ParseDecimal("1.6"),
+        };
+        var flood = new HydrologyFloodParameters
+        {
+            PeakInflowFactor = new Ratio(4, 1),
+            PeakDays = 3,
+            MarginM = 0.2,
+            HysteresisM = 0.05,
+            BankToleranceM = 60,
+            MudStripDays = 10,
+        };
+        var purposes = new HydrologyRollPurposes(RollPurposeRegistry.Validate(HydrologyRollPurposes.TextIds));
+        var peak = new FloodPeak(new KeyedRandom(new WorldSeed(7)), purposes, flood, DaysPerSeason);
+        var river = new RiverInflow(inflow, peak, new RiverClock(new Ratio(1, 1), StepSeconds), new NormalYears());
+
+        return (river, new RiverBoundary(Inlets, [Outlet]));
+    }
+
+    private sealed class NormalYears : IYearTypeSource
+    {
+        public YearType CurrentYearType => YearType.Normal;
+    }
+
+    private sealed class OneStorm(long stormStep) : IRainSource
+    {
+        public bool TryGetStormStep(long worldStep, out StormStep storm)
+        {
+            storm = new StormStep(StormDepth, 0, HalfInQ16, IsFirstStep: true);
+
+            return worldStep == stormStep;
+        }
+    }
+
+    // A process of phase 1 that runs what the test gives it, as a command would.
+    private sealed class CommandProbe(Action<long> run) : IStepProcess
+    {
+        public ProcessDescriptor Descriptor { get; } =
+            new("test.commands", StepPhase.Commands, Cadence.EveryStep, [], []);
+
+        public void Run(in StepContext context) => run(context.Step);
+    }
+
+    /// <summary>A world of the water processes alone, with the terrain recorder closing phase 1.</summary>
+    private sealed class TestWorld : IDisposable
+    {
+        private readonly TerrainGrid _grid;
+        private readonly SimulationStep _step;
+
+        public TestWorld(
+            WaterState? state = null, WaterChunkSummary? pending = null, long stormStep = -1, long nextWaterStep = 1)
+        {
+            _grid = Grid();
+            var bed = Enumerable.Range(0, Shape.CellCount).Select(cell => _grid.Effective(new CellIndex(cell))).ToArray();
+            Solver = new RecordingSolver(
+                new CpuWaterSolver(Shape, bed, WaterTestValley.Parameters, WaterTestValley.Runner));
+
+            var dry = new WaterChunkSummary(
+                0, Enumerable.Repeat(new ChunkWater(0, 0, 0, new Elevation(0)), Shape.ChunkCount).ToArray());
+            var pendingSummaries = Enumerable.Repeat(dry, Delay - 1).Prepend(pending ?? dry).ToArray();
+            var snapshot = new WaterSnapshot(nextWaterStep, state ?? new WaterState(Shape), pendingSummaries);
+            var simulation = new WaterSimulation(Solver, WaterTestValley.Parameters, snapshot);
+
+            (River, Boundary) = WaterProcessesTests.River();
+            Water = new WaterProcesses(
+                simulation, new WaterInputSources(_grid, _grid.ChangeRecorder.Changes, new OneStorm(stormStep), River, Boundary));
+
+            IStepProcess[] processes = [new CommandProbe(step => OnCommands?.Invoke(step)), _grid.ChangeRecorder, .. Water.All];
+            _step = new SimulationStep(
+                new WorldTimeParameters(StepSeconds, 2_400, DaysPerSeason, 0), Queue(), processes);
+        }
+
+        public RecordingSolver Solver { get; }
+
+        public WaterProcesses Water { get; }
+
+        public RiverInflow River { get; }
+
+        public RiverBoundary Boundary { get; }
+
+        public Action<long>? OnCommands { get; set; }
+
+        public void Run(int steps)
+        {
+            for (var i = 0; i < steps; i++)
+            {
+                _step.Run();
+            }
+        }
+
+        public ulong Hash() => new StateHasher([Water.State]).Compute().Total;
+
+        public int[] WaterOfCells()
+        {
+            var state = Solver.ExportState();
+
+            return Enumerable.Range(0, Shape.CellCount).Select(cell => state.WaterAt(new CellIndex(cell))).ToArray();
+        }
+
+        public void Raise(CellIndex cell, int units)
+        {
+            var edit = TerrainEdit.ObstacleRise(new[] { new CellThickness(cell, units) });
+            var editor = new TerrainEditor(_grid);
+
+            Assert.True(editor.CanApply(edit, out _));
+            Assert.Empty(editor.Apply(edit));
+        }
+
+        public void Dispose() => Solver.Dispose();
+
+        private static bool IsRim(int cell) => cell % Side is 0 or Side - 1 || cell / Side is 0 or Side - 1;
+
+        private static T[] Filled<T>(T value) => Enumerable.Repeat(value, Shape.CellCount).ToArray();
+
+        private static TerrainGrid Grid()
+        {
+            var surface = Enumerable.Range(0, Shape.CellCount)
+                .Select(cell => IsRim(cell) ? Rim : Floor)
+                .ToArray();
+
+            return new TerrainGrid(new InitialTerrain
+            {
+                Shape = Shape,
+                SubstrateIds = ["substrate.earth"],
+                Surface = surface,
+                ReferenceSurface = surface,
+                TopLayerSubstrate = Filled((byte)0),
+                BottomSubstrate = Filled((byte)0),
+                BottomTop = Filled(Floor - (3 * Metre)),
+                Occupancy = Filled((byte)0),
+            });
+        }
+
+        private static CommandQueue Queue()
+        {
+            var types = new CommandTypeRegistry();
+            types.Close();
+
+            return new CommandQueue(types, new EmitterTable([], []));
+        }
+    }
+
+    /// <summary>The twin, noting the input of every step it begins.</summary>
+    private sealed class RecordingSolver(CpuWaterSolver inner) : IWaterSolver
+    {
+        private int _pending;
+
+        public SortedDictionary<long, WaterStepInput> Inputs { get; } = [];
+
+        public int PendingSubsteps => _pending;
+
+        public void Load(WaterState state) => inner.Load(state);
+
+        public void BeginStep(long worldStep, WaterStepInput input, int substeps)
+        {
+            inner.BeginStep(worldStep, input, substeps);
+            Inputs.Add(worldStep, input);
+            _pending = substeps;
+        }
+
+        public int Advance(int maxSubsteps) => _pending = inner.Advance(maxSubsteps);
+
+        public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
+            inner.TryTakeSummary(worldStep, out summary);
+
+        public WaterChunkSummary WaitSummary(long worldStep) => inner.WaitSummary(worldStep);
+
+        public void RequestSheet(long worldStep) => inner.RequestSheet(worldStep);
+
+        public bool TryTakeSheet(out WaterSheet sheet) => inner.TryTakeSheet(out sheet);
+
+        public WaterState ExportState() => inner.ExportState();
+
+        public void Dispose() => inner.Dispose();
+    }
+}
