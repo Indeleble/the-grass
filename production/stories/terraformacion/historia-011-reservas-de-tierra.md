@@ -1,13 +1,13 @@
 # Historia 011: Reservas y tierra comprometida
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Lista (tras la 010b)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
 > **Rama**: historia/terraformacion-011-reservas-de-tierra
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa**: permisos de la historia 001.
@@ -36,7 +36,8 @@
 
 ## Notas de implementación
 - La entrega al tramo usa un doble de transporte en los tests.
-- `dias_atasco_aviso` es de obras (`stall_alert_days`): se cita o se recibe como argumento (ver la 001).
+- `dias_atasco_aviso` es de obras (`stall_alert_days`): todavía no está en `data/`; se recibe como argumento (ver la 001).
+- **Comprobado en el código (2026-12-13)**: ya existen `resources.reserve`, `resources.cancel_reservation`, `resources.release_commitment` y `resources.set_storage_availability` (con `CommitGroupId`), y los estados `WaitingForEarth` y `WaitingForMaterial` del tramo. Las reservas se hacen con esos comandos: terraformación no escribe los sitios de recursos.
 - Los avisos que nombran CA-93k y CA-93m son de la épica de avisos; aquí solo el estado.
 
 ## Fuera de alcance
@@ -57,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-009-balance-de-tierra.md, production/stories/terraformacion/historia-010-acopios.md y production/stories/recursos-y-materiales/historia-008-reservas.md
+- Depende de: production/stories/terraformacion/historia-009-balance-de-tierra.md (implementada), production/stories/terraformacion/historia-010b-acopios.md (pendiente) y production/stories/recursos-y-materiales/historia-008-reservas.md (hecha)
 - Desbloquea: historias 012 y 015 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

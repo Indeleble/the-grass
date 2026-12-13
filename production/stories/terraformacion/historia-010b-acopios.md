@@ -1,20 +1,21 @@
-# Historia 010: Acopios
+# Historia 010b: Acopios
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Bloqueada — no cabe tal como está escrita: necesita cambios en `World/Terrain` y más de 6 archivos (ver «Comprobación contra main»)
+> **Estado**: Lista (tras la 010a)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
-> **Rama**: historia/terraformacion-010-acopios
+> **Rama**: historia/terraformacion-010b-acopios
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
 ## Contexto
-**Condición previa**: permisos de la historia 001.
+**Origen**: partición de la historia 010 (D51, `production/informes/decisiones-2026-12-12.md`).
+**Condición previa**: reclamar `src/Simulation/World/Terraforming/`, `src/Simulation/Resources/` y sus carpetas de tests.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 5
 **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-24i, CA-24l, CA-29a, CA-29b, CA-29c, CA-29d, CA-29f, CA-69a, CA-69b, CA-69c, CA-93b, CA-93f, CA-93g, CA-94g
 **Requisitos**: TR-terra-002
-**ADR**: ADR-0005 y ADR-0006 (estado: aprobado); ADR-0008 (estado: aprobado), ocupación; ADR-0015 (estado: aprobado), índices espaciales; ADR-0029 (estado: aprobado), raíz de composición
+**ADR**: ADR-0005 y ADR-0006 (estado: aprobado); ADR-0008 (estado: aprobado), ocupación; ADR-0015 (estado: aprobado), índices espaciales; ADR-0003 (estado: aprobado); ADR-0029 (estado: aprobado), raíz de composición
 **Resumen del ADR**: el acopio es una entidad con huella y un sitio de recursos; ocupa celdas.
 **Versión del ADR**: ver cabecera de cada ADR
 **Ensamblado**: Simulation
@@ -23,6 +24,7 @@
 - Obligatorio: cercanía en línea recta y empate por identificador.
 - Prohibido: dejar o sacar de un acopio con agua.
 - Límite: `stockpile_capacity_m3`.
+**Comprobado en el código (2026-12-13)**: `TerraformingDefinition` da `StockpileCapacity` y `StockpilePreparation`; `earth` pide `organic_matter_pct` y `ph`; existen `SiteKind.Storage`, `resources.set_storage_availability` y `Indexing/NearestSearch`. Ningún código de producción crea ni retira un sitio de almacenamiento: `ResourceSites.Create` y `Retire` son internos y de recursos, así que hace falta una puerta pública en `Resources` (`StorageSites.cs`). `ITerrainEditor` solo puede llegar a manejadores de comandos (`TerrainEditorArchitectureTests`).
 
 ## Criterios de aceptación
 - [ ] CA-29a: sin acopio se crea uno automático en el punto libre más cercano fuera de huellas, edificios, caminos y agua.
@@ -37,8 +39,11 @@
 
 ## Notas de implementación
 - El agua se pregunta por una interfaz inyectada; la real llega con la historia 017.
-- **La celda libre más cercana** se pide por una interfaz inyectada (`INearestFreeCell`), con un doble en los tests sobre `Indexing/NearestSearch` (ya existe). Así esta historia no espera a `recursos-y-materiales/historia-013`, que está **Bloqueada**; cuando se desbloquee, la implementación real la sustituye sin cambiar la historia.
-- `StockpileCommands.cs` declara los comandos de colocar, vaciar y retirar (IDs propuestos al glosario) y su `Register`; los códecs van en `StockpileCodecs.cs`. El registro real sigue ADR-0029.
+- **La celda libre más cercana** se pide por `INearestFreeCell`, con un doble en los tests sobre `Indexing/NearestSearch`. No espera a `recursos-y-materiales/historia-013`.
+- **Valores de suelo de la tierra** (`organic_matter_pct`, `ph`): el sistema de suelo no existe; llegan por otra interfaz inyectada, con doble. Las tres interfaces van en `StockpilePorts.cs`.
+- La celda se cierra y se abre con la edición de ocupación de la 010a. `[PREGUNTA: aplicada la recomendada]` En esta historia todo cambio de contenido de un acopio pasa por comandos de terraformación, que ponen al día la ocupación; cuando el transporte mueva contenido, su historia usa los mismos comandos.
+- `StockpileCommands.cs` declara los comandos (IDs propuestos al glosario) y su `Register`; los códecs van en `StockpileCodecs.cs`. El registro real sigue ADR-0029.
+- El estado expone las celdas que deben estar cerradas, para que la 022 las reconstruya al cargar.
 
 ## Fuera de alcance
 - Reservas (011); transporte; vaciado por obra de plantas y montones (024).
@@ -48,16 +53,11 @@
 - src/Simulation/World/Terraforming/StockpilePlacement.cs
 - src/Simulation/World/Terraforming/StockpileCommands.cs
 - src/Simulation/World/Terraforming/StockpileCodecs.cs
-- src/Simulation/World/Terraforming/INearestFreeCell.cs
+- src/Simulation/World/Terraforming/StockpilePorts.cs
+- src/Simulation/Resources/StorageSites.cs (crear y retirar un sitio de almacenamiento desde su dueño)
 - tests/Simulation.Tests/World/Terraforming/StockpileTests.cs
 
-## Comprobación contra main (2026-12-13, sesión r92-tierra)
-No se ha empezado. Lo que falta:
-1. **Ocupación.** La rejilla no tiene forma de marcar una celda como no recorrible por una entidad: `CellOccupancy` solo tiene `NoSowing`, `NoBuilding` y `ChannelCell`, y `TerrainEdit` no tiene ninguna edición de ocupación. `TerrainGrid` es el único que la escribe (ADR-0008 D8), así que el criterio «un acopio con contenido no se puede recorrer» necesita `CellOccupancy.cs`, `TerrainEdit.cs`, `TerrainEditor.cs` y `TerrainGrid.cs`, que no están en esta historia.
-2. **Tamaño.** Con esos 4 y los 5 de la lista son 9 archivos, sin contar los de test (máximo 6).
-3. **Tierra como recurso.** El lote de `earth` lleva sumas de `organic_matter_pct` y `ph`, y el sistema de suelo aún no existe: esos valores tienen que llegar por una interfaz inyectada (con doble en los tests).
-
-**Propuesta** `[PREGUNTA]`: partir en dos. 010a: edición de ocupación por entidad en la rejilla (los 4 archivos de `World/Terrain`). 010b: el resto de esta historia, sobre 010a, con la interfaz de los valores de suelo en `INearestFreeCell.cs` o junto a `StockpilePlacement.cs`.
+6 archivos de 6, sin contar el de test. Si no cabe (la tierra que sale de `ApplySegmentHandler` o las horas que se suman al tramo piden tocarlo), se para y se consulta.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -68,7 +68,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-006-encargos-como-estado.md y production/stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md (la celda libre más cercana, inyectada; `recursos-y-materiales/historia-013` ya no bloquea)
+- Depende de: production/stories/terraformacion/historia-010a-ocupacion-en-la-rejilla.md (pendiente), production/stories/terraformacion/historia-006-encargos-como-estado.md (implementada), production/stories/terraformacion/historia-009-balance-de-tierra.md (implementada) y production/stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md (implementada)
 - Desbloquea: historias 011, 013, 024 y 026 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
