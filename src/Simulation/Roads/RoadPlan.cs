@@ -4,8 +4,17 @@ using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
 
-/// <summary>A section the player draws: its canonical stroke, from node to node, and its width.</summary>
-public readonly record struct RoadPlanSection(Stroke Stroke, int WidthMm);
+/// <summary>A section the player draws: its canonical stroke, from node to node, its width and its road type.
+/// </summary>
+public readonly record struct RoadPlanSection(Stroke Stroke, int WidthMm, int TypeId = 0);
+
+/// <summary>The parameters of the heights of a road, in integer millimetres and millionths.</summary>
+/// <param name="SmoothingLengthMm">`smoothing_length_m`.</param>
+/// <param name="MaxTerrainAdjustmentMm">`max_terrain_adjustment_m`: the largest cut or fill.</param>
+/// <param name="JunctionRampMm">`junction_ramp_m`.</param>
+/// <param name="MaxRisePpmByType">`max_slope_deg` of each road type as a rise over a run, by type id.</param>
+public sealed record RoadElevationRules(
+    int SmoothingLengthMm, int MaxTerrainAdjustmentMm, int JunctionRampMm, ImmutableArray<int> MaxRisePpmByType);
 
 /// <summary>What a roads plan carries before it is evaluated (ADR-0016 D3): its sections, in drawing order.</summary>
 public sealed record RoadPlan(ImmutableArray<RoadPlanSection> Sections);
@@ -24,6 +33,9 @@ public interface IRoadRulesReader
 
     /// <summary>Angles, branches and fusion distance of a junction, with the node spacing.</summary>
     JunctionLimits JunctionLimits { get; }
+
+    /// <summary>What a section that follows the terrain is checked against.</summary>
+    RoadElevationRules Elevation { get; }
 }
 
 /// <summary>The rules as loaded from data/.</summary>
@@ -31,8 +43,11 @@ public sealed class RoadPlanRules : IRoadRulesReader
 {
     /// <exception cref="ArgumentOutOfRangeException">A distance that is not positive.</exception>
     /// <exception cref="ArgumentNullException">Limits without their fusion distance.</exception>
-    public RoadPlanRules(int maxRoadWidthMm, JunctionShape junctionShape, JunctionLimits junctionLimits)
+    public RoadPlanRules(
+        int maxRoadWidthMm, JunctionShape junctionShape, JunctionLimits junctionLimits, RoadElevationRules elevation)
     {
+        ArgumentNullException.ThrowIfNull(elevation);
+        Elevation = elevation;
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(junctionLimits.MinNodeSpacingMm);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxRoadWidthMm);
         ArgumentNullException.ThrowIfNull(junctionLimits.MinDistance);
@@ -48,4 +63,6 @@ public sealed class RoadPlanRules : IRoadRulesReader
     public JunctionShape JunctionShape { get; }
 
     public JunctionLimits JunctionLimits { get; }
+
+    public RoadElevationRules Elevation { get; }
 }

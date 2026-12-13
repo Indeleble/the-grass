@@ -1,4 +1,5 @@
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Preview;
 
@@ -9,4 +10,6 @@ namespace TheGrass.Simulation.Preview;
 public interface IWorldReaders
 {
     IRoadNetworkReader Roads { get; }
+
+    ITerrainReader Terrain { get; }
 }

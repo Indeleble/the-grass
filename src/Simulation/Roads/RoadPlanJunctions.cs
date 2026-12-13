@@ -9,6 +9,10 @@ namespace TheGrass.Simulation.Roads;
 /// <summary>A piece of a plan section between two of its nodes, which are normalised stops.</summary>
 internal readonly record struct PlanEdge(int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm);
 
+/// <summary>What the platforms of the junctions of a plan are checked with.</summary>
+/// <param name="TypeIdBySection">The road type of each plan section.</param>
+internal sealed record PlatformCheck(RoadPlanElevation Elevation, IReadOnlyList<int> TypeIdBySection);
+
 /// <summary>
 /// The junctions a plan makes or changes and the limits they break (roads rule 1; ADR-0016 D4): its nodes, the
 /// existing nodes at the other end of the roads it splits or joins, and every road at them, fused by
@@ -22,7 +26,8 @@ internal sealed class RoadPlanJunctions
     private readonly Dictionary<int, List<ClassedReason>> _reasons = [];
 
     public RoadPlanJunctions(
-        IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
+        IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan,
+        PlatformCheck platforms)
     {
         _roads = roads;
         _rules = rules;
@@ -30,7 +35,7 @@ internal sealed class RoadPlanJunctions
             CompoundJunction.ProvisionalId(i), edge.From, edge.To, edge.Axis, edge.WidthMm, edge.Section, 0)));
         var nodes = planStops.Select(Normal).Distinct().ToList();
         AddExistingRoads(nodes, planStops);
-        FindCauses(nodes);
+        FindCauses(nodes, planStops, platforms);
     }
 
     /// <summary>The limits broken by the junctions this section of the plan is a branch of.</summary>
@@ -111,7 +116,7 @@ internal sealed class RoadPlanJunctions
         return [from, .. inner, to];
     }
 
-    private void FindCauses(List<RoadStop> nodes)
+    private void FindCauses(List<RoadStop> nodes, IReadOnlyList<RoadStop> planStops, PlatformCheck platforms)
     {
         var newIds = nodes.Where(node => node.Kind != RoadStopKind.ExistingNode)
             .Select((node, i) => (node, CompoundJunction.ProvisionalId(i)))
@@ -124,13 +129,43 @@ internal sealed class RoadPlanJunctions
         var byId = nodes.ToDictionary(IdOf);
         foreach (var junction in CompoundJunction.Merge(junctionNodes, _rules.JunctionShape, _rules.JunctionLimits))
         {
+            var stops = junction.NodeIds.ToArray().Select(id => byId[id]).ToList();
+            var sections = SectionsOf([.. stops]).ToList();
             if (junction.Cause is { } cause)
             {
-                var stops = junction.NodeIds.ToArray().Select(id => byId[id]).ToHashSet();
-                AddReason(SectionsOf(stops), ReasonOf(cause));
+                AddReason(sections, ReasonOf(cause));
             }
+
+            CheckPlatform(junction, stops, planStops, sections, platforms);
         }
     }
+
+    // A node of the network prevails over the ones the plan adds (rule 3). The platform is no steeper than the
+    // gentlest road that reaches it, built or planned.
+    private void CheckPlatform(
+        CompoundJunction junction, List<RoadStop> stops, IReadOnlyList<RoadStop> planStops, List<int> sections,
+        PlatformCheck platforms)
+    {
+        if (sections.Count == 0)
+        {
+            return;
+        }
+
+        var node = stops.OrderBy(stop => stop.Kind == RoadStopKind.ExistingNode ? 0 : 1).First();
+        var site = node.Kind == RoadStopKind.ExistingNode
+            ? node with { Position = PositionOf(node), HeightTenthMm = _roads.Node(new(node.EntityId)).HeightTenthMm }
+            : planStops.Where(stop => Normal(stop) == node).OrderBy(stop => stop.HeightTenthMm is null).First();
+        var maxRise = _edges.Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To))
+            .Min(edge => _rules.Elevation.MaxRisePpmByType[TypeOf(edge, platforms)]);
+        if (platforms.Elevation.IsPlatformApart(junction, site, maxRise))
+        {
+            AddReason(sections, ClassedReason.NotBuildable(RoadPlanReasons.TerrainAdjustment, 0, 0));
+        }
+    }
+
+    private int TypeOf(Edge edge, PlatformCheck platforms) => edge.Section >= 0
+        ? platforms.TypeIdBySection[edge.Section]
+        : _roads.Section(new(edge.ExistingId)).TypeId;
 
     private JunctionBranch[] BranchesAt(RoadStop node)
     {
