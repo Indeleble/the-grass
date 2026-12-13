@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-012-muros.md y production/stories/terraformacion/historia-015-cancelar.md
+- Depende de: production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md, production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md y production/stories/terraformacion/historia-015-cancelar.md
 - Desbloquea: historia 022 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
