@@ -1,11 +1,11 @@
 # Historia 009: Volúmenes y balance de tierra (F1, F2)
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras integrar la 008)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/terraformacion-009-balance-de-tierra
+> **Rama**: sesion/r92-tierra
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -53,6 +53,8 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~EarthBalanceTests"`: `Con error: 8, Superado: 0, Total: 8`; todos con `System.NotImplementedException` en `SegmentVolumes.Of` o `EarthBalance.Of`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
