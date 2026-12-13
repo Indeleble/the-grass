@@ -1,7 +1,7 @@
 # Historia 011a: Reservas de relleno desde acopios
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,10 +25,10 @@
 - Límite: ninguna reserva de un acopio con agua.
 
 ## Criterios de aceptación
-- [ ] CA-07, CA-10c: sin tierra, «esperando tierra»; la piedra no rellena.
-- [ ] CA-43, CA-60: tierra con suelo arriba, siempre en las mismas celdas.
-- [ ] CA-44, CA-59: todo o nada, del más cercano al más lejano.
-- [ ] CA-93j, CA-93k, CA-93l: un acopio con agua no se reserva ni entrega; una reserva hecha se mantiene sin salir; sin otra tierra, el relleno pasa a Esperando tierra y reserva en el paso siguiente a que el acopio se seque.
+- [x] CA-07, CA-10c: sin tierra, «esperando tierra»; la piedra no rellena. (`Reserve_WithEmptyStockpiles_…`, `Reserve_WithOnlyStone_…`)
+- [x] CA-43, CA-60: tierra con suelo arriba, siempre en las mismas celdas. (`Apply_PutsEarthWithSoilOnTop…`, `Apply_WithoutEarthWithoutSoil_…`, `Reserve_ScarceEarthWithSoil_…`)
+- [x] CA-44, CA-59: todo o nada, del más cercano al más lejano. (`Reserve_ServesTheSegmentsById…`, `Reserve_JoinsStockpiles…`, `Reserve_TakesTheWholeVolumeOrNothing`)
+- [x] CA-93j, CA-93k, CA-93l: un acopio con agua no se reserva ni entrega; una reserva hecha se mantiene sin salir; sin otra tierra, el relleno pasa a Esperando tierra y reserva en el paso siguiente a que el acopio se seque. (`Reserve_SkipsAWetStockpile`, `Reserve_WithTheOnlyEarthUnderWater_…`, `Reserve_AReservationMadeBeforeTheWater…`)
 
 ## Notas de implementación
 - **D57**: la obra reserva todo el tramo de una vez con un comando de terraformación (`terraforming.reserve_earth`), no con `resources.reserve` montón a montón. Su manejador calcula el reparto con lo libre de cada acopio sin agua y, solo si cubre el volumen entero, reserva cada parte por `IStorageSites`, que se amplía con esa operación. Si no lo cubre, no reserva nada.
@@ -46,7 +46,7 @@
 - src/Simulation/World/Terraforming/ReserveEarth.cs
 - src/Simulation/World/Terraforming/EarthReservations.cs
 - src/Simulation/World/Terraforming/Segments.cs
-- src/Simulation/World/Terraforming/WorkOrders.cs
+- src/Simulation/World/Terraforming/StockpilePlacement.cs
 - src/Simulation/World/Terraforming/ApplySegmentHandler.cs
 - src/Simulation/Resources/StorageSites.cs
 - tests/Simulation.Tests/World/Terraforming/EarthReservationTests.cs
@@ -57,7 +57,18 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~EarthReservationTests"`, con firmas vacías; los casos fallan con `System.NotImplementedException : The method or operation is not implemented.` (p. ej. `Reserve_SkipsAWetStockpile`, `Apply_PutsEarthWithSoilOnTopAndTheRestBelow`).
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build` sin warnings; `dotnet format --verify-no-changes` sin cambios; rápidas (`--filter "Category!=Slow"`) 7190 + 1245 en verde; terraformación, recursos y arquitectura con sus lentas, 1064 en verde. Soak: no se pasa (sin SimCli de estas obras; anotado como desviación).
+
+**Decisiones propias**:
+- `[PREGUNTA: aplicada la recomendada]` Las fuentes se toman del acopio más cercano al más lejano; el sustrato (por su número, en orden de id) decide dentro de cada acopio y el orden en que se extiende lo tomado.
+- `[PREGUNTA: aplicada la recomendada]` `reserve_earth` se rechaza entero si algún tramo no es un relleno sin reserva de un encargo vivo; su resultado es el número de tramos servidos.
+- Un acopio en la huella de un encargo sin terminar sigue siendo fuente (su contenido se traslada con las reservas, regla 5).
+- `WorkOrders.cs` no ha hecho falta; en su lugar cambia `StockpilePlacement.cs` (`SourcesNear`).
+
+## Revisión de código
+Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ReserveEarth, EarthReservations, ApplySegmentHandler, Segments, StockpilePlacement, StorageSites
+1. `EarthReservations.CandidateOf` redondea cada lote hacia abajo a múltiplos de 400 cm³ (una unidad de altura en una celda) — Consecuencia: si el transporte parte lotes en cantidades arbitrarias, un relleno puede esperar teniendo en total menos de 400 cm³ más por lote — Propuesta: deuda (disparador: cargas del transporte sobre tierra).
+2. La reserva fija el espesor por celda al reservar y el relleno lo aplica sin volver a mirar el suelo — Consecuencia: si algo cambia esas celdas entre medias (muros 012, cancelación 015), el relleno puede pasarse de su objetivo — Propuesta: deuda (disparador: 012 o 015).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-009-balance-de-tierra.md (implementada), production/stories/terraformacion/historia-010b-2a-sobrante-y-acopio-automatico.md (implementada) y production/stories/recursos-y-materiales/historia-008-reservas.md (hecha)
