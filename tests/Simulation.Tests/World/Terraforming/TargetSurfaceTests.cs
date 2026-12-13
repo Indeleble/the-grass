@@ -122,7 +122,8 @@ public class TargetSurfaceTests
 
         var surface = Surface(terrain, Square(Ground + Units(2)));
 
-        Assert.InRange(WidthEastM(surface), 19.5 - CellM, 19.5 + CellM);
+        // From the border of the area, where the ground is already 0.36 m down: 2.36 / (tan 25 - tan 20).
+        Assert.InRange(WidthEastM(surface), 23.1 - CellM, 23.1 + CellM);
         Assert.DoesNotContain(Cell(East, Middle), surface.Footprint.Unlanded);
     }
 
@@ -139,8 +140,9 @@ public class TargetSurfaceTests
     }
 
     [Theory]
-    [InlineData(4, true)]
-    [InlineData(3.99, false)]
+    // The farthest cell of a 2 m bank is the diagonal one: 3 * sqrt 2 m from the corner of the area.
+    [InlineData(4.25, true)]
+    [InlineData(4.23, false)]
     public void Of_BatterAtTheMaximumWidth_LandsOnlyWithinIt(double maxWidthM, bool lands)
     {
         var surface = TargetSurface.Of(Terrain(), Substrates, maxWidthM, Square(Ground + Units(2)));
