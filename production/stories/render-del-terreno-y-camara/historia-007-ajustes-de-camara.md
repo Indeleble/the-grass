@@ -1,11 +1,11 @@
 # Historia 007: Ajustes de cámara y su validación
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/render-del-terreno-y-camara-007-ajustes-de-camara
+> **Rama**: sesion/r91-camara
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-13
 
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Camera/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Camera"`: `Con error: 14, Superado: 1`; los 14 tests de `CameraSettingsValidatorTests` fallan con `System.NotImplementedException ... at CameraSettingsValidator.Validate` (el que pasa es anterior).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
