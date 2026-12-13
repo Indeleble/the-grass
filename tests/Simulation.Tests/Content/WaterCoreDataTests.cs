@@ -5,16 +5,19 @@ using System.Linq;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Water;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
 
 /// <summary>
-/// Written data against the real schema of the water core parameters (rejilla-del-terreno 002, hidrologia 001).
+/// Written data against the real schema of the water core parameters (rejilla-del-terreno 002, hidrologia 001,
+/// montaje 029).
 /// </summary>
 public sealed class WaterCoreDataTests : IDisposable
 {
     private const string ChunkSide = "chunk_side_cells";
+    private const string MinFlowDepth = "min_flow_depth_m";
     private const string SchemaPath = "water/core/core.schema.json";
 
     private static readonly IReadOnlyDictionary<string, string> BaseValues = new Dictionary<string, string>
@@ -24,6 +27,7 @@ public sealed class WaterCoreDataTests : IDisposable
         ["cfl_alpha"] = "0.85",
         ["cfl_surface_factor"] = "0.7",
         ["diffusion_theta"] = "0.9",
+        [MinFlowDepth] = "0.0001",
         ["activation_period_substeps"] = "8",
         ["min_substeps"] = "2",
         ["gpu_budget_ms_per_frame"] = "4",
@@ -46,11 +50,51 @@ public sealed class WaterCoreDataTests : IDisposable
                 CflAlpha: new Ratio(85, 100),
                 CflSurfaceFactor: new Ratio(7, 10),
                 DiffusionTheta: new Ratio(9, 10),
+                MinFlowDepthMetres: new Ratio(1, 10_000),
                 ActivationPeriodSubsteps: 8,
                 MinSubsteps: 2,
                 GpuBudgetMsPerFrame: new Ratio(4, 1),
                 StormGpuBudgetMsPerFrame: new Ratio(10, 1)),
             parameters);
+    }
+
+    // The root has to read them, and Simulation cannot see Content.
+    [Fact]
+    public void Parameters_Type_IsDeclaredInSimulation()
+    {
+        Assert.Equal(typeof(ContentSet).Assembly, typeof(WaterCoreParameters).Assembly);
+        Assert.Equal("TheGrass.Simulation.Content", typeof(WaterCoreParameters).Namespace);
+    }
+
+    [Fact]
+    public void BaseData_EverythingTheSolverAsksButTheStep_IsReadableFromSimulationTypes()
+    {
+        var content = DataFolderTests.LoadBaseGame();
+        var core = ParametersOf(content);
+        var hydrology = Only<HydrologyParameters>(content, "hydrology");
+
+        var solver = new WaterSolverParameters
+        {
+            StepSeconds = 1,
+            CflAlpha = core.CflAlpha,
+            CflSurfaceFactor = core.CflSurfaceFactor,
+            DiffusionTheta = core.DiffusionTheta,
+            MinSubsteps = core.MinSubsteps,
+            ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
+            MinFlowDepthMetres = core.MinFlowDepthMetres,
+            ManningRoughness = hydrology.Settlement.ManningN,
+        };
+
+        Assert.Equal(new Ratio(1, 10_000), solver.MinFlowDepthMetres);
+        Assert.Equal(new Ratio(35, 1_000), solver.ManningRoughness);
+    }
+
+    [Theory]
+    [InlineData("0.000001")]
+    [InlineData("0.01")]
+    public void Load_APositiveMinFlowDepth_IsAccepted(string written)
+    {
+        Assert.NotNull(Load(MinFlowDepth, written));
     }
 
     [Fact]
@@ -147,6 +191,8 @@ public sealed class WaterCoreDataTests : IDisposable
         { "cfl_surface_factor", "1.01" },
         { "diffusion_theta", "0.49" },
         { "diffusion_theta", "1.01" },
+        { MinFlowDepth, "0" },
+        { MinFlowDepth, "-0.0001" },
         { "activation_period_substeps", "0" },
         { "activation_period_substeps", "17" },
         { "min_substeps", "0" },
@@ -168,6 +214,7 @@ public sealed class WaterCoreDataTests : IDisposable
             baseline with { CflAlpha = new Ratio(8, 10) },
             baseline with { CflSurfaceFactor = new Ratio(8, 10) },
             baseline with { DiffusionTheta = new Ratio(8, 10) },
+            baseline with { MinFlowDepthMetres = new Ratio(2, 10_000) },
             baseline with { ActivationPeriodSubsteps = 4 },
             baseline with { MinSubsteps = 4 },
             baseline with { GpuBudgetMsPerFrame = new Ratio(5, 1) },
@@ -176,7 +223,8 @@ public sealed class WaterCoreDataTests : IDisposable
     }
 
     private static WaterCoreParameters Parameters() => new(
-        16, 8, new Ratio(85, 100), new Ratio(7, 10), new Ratio(9, 10), 8, 2, new Ratio(4, 1), new Ratio(10, 1));
+        16, 8, new Ratio(85, 100), new Ratio(7, 10), new Ratio(9, 10), new Ratio(1, 10_000), 8, 2, new Ratio(4, 1),
+        new Ratio(10, 1));
 
     private static string HashOf(WaterCoreParameters parameters)
     {
@@ -187,10 +235,14 @@ public sealed class WaterCoreDataTests : IDisposable
         }).Hash;
     }
 
-    private static WaterCoreParameters ParametersOf(ContentSet content)
+    private static WaterCoreParameters ParametersOf(ContentSet content) =>
+        Only<WaterCoreParameters>(content, WaterCoreBinding.Name);
+
+    private static T Only<T>(ContentSet content, string name)
+        where T : class, IContentRecord
     {
-        var table = Assert.IsAssignableFrom<IContentTable<WaterCoreParameters>>(content.Tables[WaterCoreBinding.Name]);
-        return table.Get(table.IdOf(WaterCoreBinding.Name));
+        var table = Assert.IsAssignableFrom<IContentTable<T>>(content.Tables[name]);
+        return table.Get(table.IdOf(name));
     }
 
     private void AssertRejected(string key, string? written)
