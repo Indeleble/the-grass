@@ -1,13 +1,13 @@
 # Historia 011: Arrastrar, orbitar y zoom hacia el cursor
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (carpetas de la historia 007)
+> **Estado**: Bloqueada — espera a la 014 (no está en `main`; comprobado el 2026-12-13)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-011-gestos-de-camara
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-13
 
 ## Contexto
 **Condición previa**: permiso de las carpetas de cámara (historia 007).
