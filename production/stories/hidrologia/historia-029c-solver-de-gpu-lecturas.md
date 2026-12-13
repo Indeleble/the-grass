@@ -1,4 +1,4 @@
-# Historia 029c: Solver de GPU: lecturas asíncronas y medida
+# Historia 029c: Solver de GPU: lecturas asíncronas, resumen, valores inválidos y medida
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
 > **Estado**: Lista
@@ -6,17 +6,18 @@
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/hidrologia-029c-solver-de-gpu-lecturas
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-13
 
 ## Contexto
-**Condición previa: permiso del usuario** (`src/WaterGpu/`).
+**Condición previa: permiso del usuario** (`src/WaterGpu/`, el mismo de la 029).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 17
-**Pruebas**: criterios de validación de ADR-0001 (necesitan Godot con ventana)
+**Pruebas**: criterios de validación de ADR-0001 (necesitan Godot con ventana); revisión previa `production/informes/revisiones/gpu-equivalencia-2026-12-13.md` (E1, E2, I2, I3, M3, M4)
 **Requisitos**: TR-agua-022
-**ADR**: ADR-0001 — Método del agua (aprobado), D5
-**Resumen del ADR**: el paso k usa el resumen k − R; si no ha llegado se espera.
-**Versión del ADR**: 2026-11-29 (con sus notas; R = 8)
+**ADR**: ADR-0001 — Método del agua (aprobado), D5; ADR-0012 — Guardado y carga (aprobado), D2, D9, D13 y criterio 7 (parada real del guardado con el agua en la GPU); ADR-0017 — Render del terreno y de sus ediciones (aprobado), D12 (`MaxSurface`)
+**Resumen del ADR**: el paso k usa el resumen k − R; si no ha llegado se espera. El estado para guardar es el que hay en la GPU, sin cambios.
+**Versión del ADR**: ADR-0001 2026-11-29 (con sus notas; R = 8); ADR-0012 2026-12-02; ADR-0017 2026-12-07
+**Decisiones**: D19, D20 del 2026-12-12; D41 (64 bits emulados) y D42 (valor inválido → solver inválido hasta `Load`)
 **Ensamblado**: WaterGpu
 **APIs de Godot**: `RenderingDevice`, `BufferGetDataAsync` (sin verificar en 4.7.2: TR-agua-022; verificar con Context7 antes)
 **Reglas del manifiesto (esta capa)**:
@@ -25,34 +26,39 @@
 - Límite: 4 ms de GPU por fotograma a 60 fps.
 
 ## Criterios de aceptación
-- [ ] `TryTakeSummary` y `WaitSummary` entregan el resumen del paso pedido, igual que el de la gemela dentro de la tolerancia de 029b.
-- [ ] `RequestSheet` y `TryTakeSheet` entregan la lámina con su número de paso.
-- [ ] Retrasar la llegada de una lectura no cambia el hash.
-- [ ] Se anotan los ms por paso medidos, incluidos los dos casos caros: el mapa lleno de películas tras una tormenta (D19) y un embalse de 30 m, que obliga a unos 865 subpasos a todo el mapa activo.
-- [ ] La lámina máxima del resumen es exactamente `techo(agua / 4)` en entero, sin `float` intermedio: el planificador da los mismos subpasos que con la gemela para el mismo estado.
-- [ ] D19: el resumen cuenta las películas de los trozos no calculados, igual que la gemela.
-- [ ] D20: la lectura del estado para guardar entrega el resto por cara como el mismo entero de la gemela; guardado en GPU y cargado en CPU, el estado es idéntico.
+- [ ] CA-HID029c-1 (I3, exacto): `TryTakeSummary` y `WaitSummary` entregan el resumen del paso pedido, y ese resumen es **idéntico, campo a campo**, al que da el resumidor público de la gemela (CA-HID042-4) aplicado a `ExportState()` de ese mismo paso: por trozo, volumen (dos palabras de 32 bits: 256 celdas de `int32` no caben en 32), celdas mojadas, lámina máxima (`techo(agua / 4)` en entero, sin `float` intermedio) y superficie máxima (`fondo / 4 + lámina`, con el fondo ya editado en ese paso; ADR-0017 D12).
+- [ ] CA-HID029c-2 (E2): el resumen lleva también `ServedWithdrawals` y `ServedTransfers` (en el orden de la entrada), `RiverInflowUnits` y `OutflowUnits`, iguales a los que se leyeron en el arnés de la 029d y la 029b.
+- [ ] CA-HID029c-3 (D19, M4): el resumen cuenta las películas de los trozos no calculados, igual que la gemela. `[PREGUNTA: aplicada la recomendada: se resumen todos los trozos en cada paso, sin la caché de la 040, si la medida del criterio 7 lo permite; si no, se copia la caché. Con el criterio 1 el resultado es el mismo por los dos caminos]`.
+- [ ] CA-HID029c-4: `RequestSheet` y `TryTakeSheet` entregan la lámina con su número de paso.
+- [ ] CA-HID029c-5: retrasar la llegada de una lectura no cambia el hash.
+- [ ] CA-HID029c-6 (I2, D42): el núcleo de resumen cuenta las celdas con agua negativa y las caras con caudal no finito, y lee la marca de desbordamiento de `apply_sources` (CA-HID029d-6). Si alguna cuenta no es cero, el solver queda inválido hasta `Load`, como en la historia 041, con un diagnóstico que dice qué cuenta y en qué paso; ningún resumen ni estado posterior se entrega como válido. Casos del arnés: un NaN y un agua negativa inyectados por `Load` en el búfer (saltando la comprobación de la 042 solo en el arnés) y el desbordamiento de la 029d.
+- [ ] CA-HID029c-7 (medida, M3): se anotan los ms por paso medidos, incluidos los dos casos caros: el mapa lleno de películas tras una tormenta (D19) y un embalse de 30 m, que obliga a unos 865 subpasos a todo el mapa activo. Y los ms de `ExportState` a 4 km (parada real del guardado, ADR-0012 criterio 7).
+- [ ] CA-HID029c-8 (D20, E1): la lectura del estado para guardar entrega el resto por cara como el mismo entero de la gemela; guardado en GPU y cargado en CPU, el estado es idéntico.
 
 ## Notas de implementación
 - La retrollamada de lectura y el hilo de render se verifican primero (agua-nucleo, pregunta 10).
+- El resumen se compara con el resumidor de la gemela sobre el estado exportado, no con la dinámica de la gemela: así atrapa cualquier `float` intermedio sin depender de la tolerancia.
+- El volumen y los acumulados de 64 bits se suman en dos palabras (D41) y se recomponen en la CPU.
 
 ## Fuera de alcance
-- Render del agua y núcleo de humedad (sin historia todavía).
+- Render del agua y núcleo de humedad (039). Qué hace la partida ante el solver inválido (la historia que monte el solver en `Game`).
 
 ## Archivos
 - src/WaterGpu/GpuWaterSolver.cs
-- src/WaterGpu/GpuWaterReadback.cs
+- src/WaterGpu/GpuWaterReadback.cs (nuevo)
+- src/WaterGpu/water_summary.glsl (nuevo)
+- Test: tests/WaterGpu.Harness/GpuHarness.cs (casos nuevos)
 
 ## Casos de prueba
-N/A — implementar contra los criterios de aceptación.
+Casos del arnés: `summary-equals-twin`, `summary-served`, `summary-films`, `sheet`, `late-readback`, `invalid-nan`, `invalid-negative`, `invalid-overflow`, `measure-films`, `measure-reservoir`, `measure-export`, `save-gpu-load-cpu`.
 
 ## Evidencias
-**Tipo**: Integración · **Exigido**: prueba con Godot con ventana, con su salida anotada.
+**Tipo**: Integración · **Exigido**: el arnés con ventana, con su salida anotada.
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/hidrologia/historia-029b-solver-de-gpu-nucleo.md; historia-008-retardo-y-estado-exportable.md
+- Depende de: historia-029b-solver-de-gpu-nucleo.md; historia-042-acceso-publico-del-agua.md; historia-008-retardo-y-estado-exportable.md; historia-041-fallo-a-mitad-de-paso.md
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
