@@ -1,7 +1,7 @@
 # Historia 011b: Tierra y piedra comprometidas
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 011a)
+> **Estado**: Bloqueada (no cabe en sus 6 archivos: hace falta un séptimo, `ReserveEarth.cs`; ver «Bloqueo»)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -49,6 +49,11 @@
 - src/Simulation/World/Terraforming/ApplySegmentHandler.cs
 - src/Simulation/Resources/StorageSites.cs
 - tests/Simulation.Tests/World/Terraforming/CommittedEarthTests.cs
+
+## Bloqueo (comprobación previa, 2026-12-13, sesión r110-tierra)
+- **Séptimo archivo.** La 011a dejó el manejador de `terraforming.reserve_earth` en `src/Simulation/World/Terraforming/ReserveEarth.cs`, que pasa a `EarthReservations` solo las celdas del relleno. Para tomar primero lo comprometido hace falta pasarle también el encargo, y liberar lo que sobre cuando ya no queden rellenos sin reserva: hay que tocar ese archivo, que no está en la lista. Los otros seis siguen haciendo falta. Recomendado: admitir `ReserveEarth.cs` como séptimo.
+- **«Por identificador del corte».** Recursos solo sabe el grupo (el encargo), no de qué corte vino. Propuesta: cada tramo de corte guarda en `Segments` lo que comprometió (sitio, variante, cantidad) y entra en el hash.
+- **CA-70b.** `[PREGUNTA]` Un relleno «parado por un muro sin material» sigue Pendiente (no hay estado de parado y los muros son la 012). ¿Quién dice que está parado y desde cuándo? Recomendado: obras lo dice en el comando de liberación, y el test usa un doble.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
