@@ -1,11 +1,11 @@
 # Historia 012b-3: Lo que queda del muro sigue sujetando
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/terraformacion-012b-3-lo-que-queda-del-muro-sujeta
+> **Rama**: sesion/r143-tierra
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-14
 
@@ -54,7 +54,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WallDemolitionTests"`
+```
+Submit_SomeSectionsOfAWallThatHoldsAStep_IsRejectedAndChangesNothing(first: 4, count: 2) [FAIL]  Expected: False  Actual: True
+Submit_SomeSectionsOfAWallThatHoldsAStep_IsRejectedAndChangesNothing(first: 0, count: 1) [FAIL]  Expected: False  Actual: True
+Submit_SomeSectionsOfAWallThatHoldsAStep_IsRejectedAndChangesNothing(first: 1, count: 9) [FAIL]  Expected: False  Actual: True
+Con error: 3, Superado: 23, Total: 26
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
