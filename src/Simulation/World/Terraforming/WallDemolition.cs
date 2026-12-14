@@ -43,6 +43,24 @@ public sealed class WallDemolition(WorkOrderValidation validation)
         return new WorkOrderEvaluation(reason, surface.Footprint.Cells, segments, []);
     }
 
+    /// <summary>The finished section a demolition segment takes down, told by its cell and its crown.</summary>
+    internal static bool TryFindStanding(
+        WorkOrders orders, SegmentId demolition, out Wall wall, out WallSection section)
+    {
+        var (cell, crown) = orders.Segments.CellsOf(demolition)[0];
+        foreach (var (id, found) in orders.Walls.SectionsAt(cell, crown))
+        {
+            if (orders.Segments.TryGet(found.Segment, out var built) && built.State == SegmentState.Finished)
+            {
+                section = found;
+                return orders.Walls.TryGet(id, out wall);
+            }
+        }
+
+        (wall, section) = (default, default);
+        return false;
+    }
+
     private static WorkOrderEvaluation Rejected(ReasonCode reason) => new(reason, [], [], []);
 
     // The sections asked for, in the order of the wall.

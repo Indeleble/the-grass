@@ -93,6 +93,40 @@ public sealed class Walls
         _sections[row] = sections;
     }
 
+    /// <summary>The sections, of any wall, in a cell with a crown.</summary>
+    internal List<(WallId Wall, WallSection Section)> SectionsAt(CellIndex cell, Elevation crown)
+    {
+        var found = new List<(WallId, WallSection)>();
+        foreach (var row in _table.LiveRows)
+        {
+            foreach (var section in _sections[row])
+            {
+                if (section.Cell == cell && section.Crown == crown)
+                {
+                    found.Add((_table.IdAt(row), section));
+                }
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>Takes a section out of its wall, and the wall away with its last one.</summary>
+    internal void Remove(WallId id, SegmentId section)
+    {
+        if (!_table.TryGetRow(id, out var row))
+        {
+            return;
+        }
+
+        _sections[row] = _sections[row].RemoveAll(one => one.Segment == section);
+        if (_sections[row].IsEmpty)
+        {
+            _table.MarkRemoved(row);
+            _table.Compact();
+        }
+    }
+
     internal void WriteState(ICanonicalWriter writer)
     {
         TableExport.WriteOwnedRows(writer, _table);

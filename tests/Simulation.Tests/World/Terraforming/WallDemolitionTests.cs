@@ -106,7 +106,7 @@ public class WallDemolitionTests
     }
 
     [Fact]
-    public void Run_AConfirmedDemolition_DigsTheBatterIntoAStockpileAndLeavesTheWall()
+    public void Run_AConfirmedDemolition_DigsTheBatterIntoAStockpile()
     {
         var game = new Game();
         var wall = game.FinishedWall();
@@ -114,12 +114,10 @@ public class WallDemolitionTests
         var order = game.ConfirmedDemolition(wall);
         game.RunValidationMode();
 
-        Assert.True(game.Stockpiles.Ids.Sum(game.Stockpiles.ContentOf) > 0);
+        Assert.True(game.Stockpiled("earth") > 0);
         Assert.True(game.Terrain.Surface(Cell(WallX + 1, Middle)).Units < Crown);
-        Assert.Equal(Ground, game.Terrain.Surface(Cell(WallX, Middle)).Units);
-        Assert.Equal(Crown, game.Terrain.Effective(Cell(WallX, Middle)).Units);
         Assert.True(game.Orders.TryGetState(order, out var state));
-        Assert.Equal(WorkOrderState.Started, state);
+        Assert.Equal(WorkOrderState.Finished, state);
     }
 
     // CA-94b: what the batter cannot reach over makes the demolition not buildable.
