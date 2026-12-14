@@ -174,6 +174,34 @@ public class WallSupportTests
         Assert.Equal(target, levels[Cell(WallX - 4, FirstZ + 4)]);
     }
 
+    // D95 and D97: natural ground over the crown on one side takes no bank away from the fill on the other.
+    [Fact]
+    public void Evaluate_AFillOnOneSideWithHigherGroundOnTheOther_StillBanks()
+    {
+        var game = new Game(East(5 * Metre));
+        game.ConfirmedOrder([], EastWall(Column(WallX)));
+        game.RunValidationMode();
+
+        var evaluation = game.Evaluate(Level(Block(WallX - 4, WallX), Ground + (4 * Metre)));
+
+        Assert.True(evaluation.IsBuildable);
+        var crown = Ground + (3 * Metre);
+        Assert.Equal(crown + RampMetre, LevelsOf(evaluation)[Cell(WallX - 1, FirstZ + 4)]);
+    }
+
+    // A fill that goes over the wall from both sides buries it: there is nothing left to bank.
+    [Fact]
+    public void Evaluate_AFillOverTheCrownOnBothSides_BuriesTheWall()
+    {
+        var game = FinishedWall();
+        var target = Ground + (7 * Metre / 2);
+
+        var evaluation = game.Evaluate(Level(Block(WallX - 6, WallX + 6), target));
+
+        Assert.True(evaluation.IsBuildable);
+        Assert.Equal(target, LevelsOf(evaluation)[Cell(WallX, FirstZ + 4)]);
+    }
+
     // D64: the wall holds the step between its cell and the ground behind it.
     [Fact]
     public void Evaluate_ACutUnderAWallWithAFillBehind_IsBuildable()
