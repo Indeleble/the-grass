@@ -1,7 +1,7 @@
 # Historia 012b: Demoler muros
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Bloqueada (alcance: unos 10 archivos; ver «Comprobación de 2026-12-14»)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -43,6 +43,24 @@
 - src/Simulation/World/Terraforming/DemolishWallCodec.cs
 - src/Simulation/World/Terraforming/DemolishWallHandler.cs
 - tests/Simulation.Tests/World/Terraforming/WallDemolitionTests.cs
+
+## Comprobación de 2026-12-14 (no implementada)
+Las dependencias (012-1, 012-2, 012-3) están en `main`, pero los 4 archivos listados no bastan. Además de ellos hay que cambiar:
+- `SegmentState.cs`: tipo de tramo de demolición y sus transiciones.
+- `ApplySegmentHandler.cs`: ejecutar el tramo y bajar la celda.
+- `ValidationModeExecutor.cs`: servir el tipo nuevo.
+- `Walls.cs`: retirar segmentos y muros (hoy solo se añaden).
+- `StockpileSurplus.cs`: llevar al acopio material de muro; `Deposit` solo admite volúmenes excavados.
+
+Son unos 10 archivos; el límite es 6.
+
+**Partición propuesta** (la decide la principal):
+- **012b-1, pedir la demolición**: `WallDemolition.cs`, `DemolishWall.cs`, `DemolishWallCodec.cs`, `DemolishWallHandler.cs` y `SegmentState.cs` (5). Cubre CA-94c, CA-94b y el trabajo de F3. La validación excluye del talud y del apoyo el muro que se demuele.
+- **012b-2, ejecutarla**: `ApplySegmentHandler.cs`, `ValidationModeExecutor.cs`, `Walls.cs`, `StockpileSurplus.cs` y `WallDemolition.cs` (5). Cubre CA-94a y el criterio de demoler por segmentos.
+
+**Para 012b-2**: la piedra reservada por el tramo de muro sigue hoy en su acopio (nada la consume sin obras). Si la demolición deposita piedra nueva sin resolver esa reserva, se duplica.
+
+[PREGUNTA] En CA-94a la celda del muro queda a la cota de su base entre dos lados a la altura de la coronación: una zanja de una celda. CA-94a dice «no hay talud». Recomendada: cumplirlo al pie de la letra y no tocar el terreno.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.

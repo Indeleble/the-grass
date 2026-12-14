@@ -43,6 +43,14 @@
 - src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs
 - tests/Simulation.Tests/World/Terraforming/WorkOrderBatchTests.cs
 
+## Comprobación de 2026-12-14 (no implementada)
+No se empezó: en la cadena iba detrás de 012b, que está bloqueada. Estimación por lectura parcial del código: los 5 archivos listados no bastan.
+- El lote debe guardarse para cancelar junto (`WorkOrders.cs`).
+- El balance compartido pasa por `SharingEarthWith`, hoy solo por camino (`WorkOrders.Roads.cs`).
+- Probablemente también `WorkOrderValidation.cs`.
+
+Serían 7 u 8 archivos. Partición posible: **019-1** confirmar el lote; **019-2** balance compartido y cancelación conjunta.
+
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
