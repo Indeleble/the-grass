@@ -1,5 +1,5 @@
 # Épica: Caminos
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 33 (la 010 partida en 010a a 010d, D72, y la 010b en 010b-1 a 010b-3, D77, 2026-12-14; el estado de cada una, en la tabla)
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 35 (la 010 partida en 010a a 010d, D72; la 010b en 010b-1 a 010b-3, D77; y la 024 en 024a a 024c, D110, 2026-12-14; el estado de cada una, en la tabla)
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**) · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; código compartido en `Simulation.Geometry`, `Preview` y `Routing`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]`
 > Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-hidrologia-caminos-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
@@ -59,7 +59,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 010b-2 | La red como lectora y estado | Lógica | Implementada | 0016, 0006 | P-R |
 | 010b-3 | Construir el plano (`roads.build`) | Integración | Implementada | 0003, 0016 | P-R |
 | 010c | Obra en modo de validación y cancelar | Integración | Bloqueada (010b-3) | 0003, 0016 | P-R |
-| 010d | La pasarela al construir | Integración | Bloqueada (017, 024, 018, 010c) | 0003, 0016, 0014 | P-R |
+| 010d | La pasarela al construir | Integración | Bloqueada (024a, 024b, 024c, 018, 010c) | 0003, 0016, 0014 | P-R |
 | 011 | Editar y desmantelar la red | Lógica | Bloqueada (010b-3, 010c) | 0003 | P-R |
 | 012 | Factor de velocidad (F1) | Lógica | Implementada | 0014, 0004 | P-R |
 | 013 | Transitabilidad del paso | Lógica | Implementada | 0014 | P-R |
@@ -73,7 +73,10 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 021 | Guardado y hash de caminos | Integración | Bloqueada (010b-3, 016, 023) | 0012 | P-R |
 | 022 | Determinismo de la red con SimCli | Integración | Bloqueada (021, montaje 019) | 0002 | — |
 | 023 | Agua de un sitio | Integración | Lista | 0014, 0010 | P-R |
-| 024 | Pasarela: geometría del tablero y de los pilares | Lógica | Bloqueada (partir en 024a–c) | 0016, 0014 | P-R |
+| 024 | Pasarela: geometría del tablero y de los pilares (partida en 024a a 024c) | — | Partida | — | — |
+| 024a | Pasarela: tablero y pilares en el plano | Lógica | Lista | 0016, 0004 | P-R |
+| 024b | Pasarela: pasar sobre y bajo caminos, edificios y acopios | Lógica | Bloqueada (024a) | 0016, 0004 | P-R |
+| 024c | Pasarela: el paso de los colonos | Lógica | Bloqueada (024a, 016) | 0014, 0004 | P-R |
 | 025 | Factores de superficie por sustrato en tabla propia | Datos | Implementada | 0007 | — |
 | 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Implementada | 0007 | — |
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Implementada | 0007, 0009 | — |
@@ -90,9 +93,9 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 
 ## Orden
 1. 003 → 004 → (005 tras TD-245/305) · 006 → 007 · 008 · 009.
-2. Terraformación 001 a 009 y 014a → **010a** (en paralelo con terraformación 014c) → **010b-1** y **010b-2** (a la vez) → **010b-3** → **010c** → 011 (→ terraformación 014b). La 010d, tras 017, 024 y 018. El montaje en la partida es `montaje/historia-019`. Donde otra historia dice «depende de la 010»: 016 y 021, de la 010b-3; 011, de la 010b-3 y la 010c. Un corte en T o en X sobre un tramo con la obra sin terminar se rechaza (D78); levantarlo no tiene historia.
+2. Terraformación 001 a 009 y 014a → **010a** (en paralelo con terraformación 014c) → **010b-1** y **010b-2** (a la vez) → **010b-3** → **010c** → 011 (→ terraformación 014b). La 010d, tras 017, 024a a 024c y 018. El montaje en la partida es `montaje/historia-019`. Donde otra historia dice «depende de la 010»: 016 y 021, de la 010b-3; 011, de la 010b-3 y la 010c. Un corte en T o en X sobre un tramo con la obra sin terminar se rechaza (D78); levantarlo no tiene historia.
 3. 012 (con el traslado de `RoadMovementParameters`) · 013 · 014 → 015.
-4. 016 → 023 → 019 → 020; 017 → 024 → 018.
+4. 016 → 023 → 019 → 020; 017 → 024a → 024b; 024c, tras 024a y 016; 018, tras las tres partes de la 024.
 5. 021 (tras 015, 016 y 023) → 022 (tras el cableado de ADR-0029).
 
 ## Definición de hecho de la épica

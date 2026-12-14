@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial** (lo rellena /dev-story): compilación, `IRoadWaterReader` y `RoadFootbridgeRules` no existen (commit del test).
 **Verde final** (lo rellena /dev-story): pruebas rápidas, 7605 de Simulation y 1303 de Presentation; `dotnet format` sin cambios. Soak no pasado (sesión sin soak).
 
-[PREGUNTA: aplicada la recomendada] La pasarela es un tipo de camino (`RoadFootbridgeRules.TypeId`): la orden, el códec y la red no cambian. Quien componga las reglas tiene que darle a ese tipo la pendiente, el ancho y el radio del camino de tierra. Alternativa: una marca propia en cada tramo.
+Confirmado por el usuario (D109): la pasarela es un tipo de camino (`RoadFootbridgeRules.TypeId`): la orden, el códec y la red no cambian. Quien componga las reglas tiene que darle a ese tipo la pendiente, el ancho y el radio del camino de tierra.
 
 ## Revisión de código
 Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: FootbridgePlan, RoadPlanEvaluator, RoadPlan, FixedGradeProfile, IWorldReaders
