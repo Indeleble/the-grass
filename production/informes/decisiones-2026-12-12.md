@@ -123,6 +123,7 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D110 | Caminos 024 se **parte en tres**: 024a tablero y pilares, 024b pasar sobre y bajo, 024c paso de colonos (tras 016) | caminos 024 |
 | D111 | Con D94, demoler parte de un muro en llano **se admite**; solo se rechaza si el talud descalza lo que queda. Corregir la redacción de la regla 9 y CA-108 | terraformación |
 | D112 | La prueba `Run_HashEachStep_PrintsOneHashPerStep` se **acorta a un día** (hoy 37 min) | SimCli |
+| D118 | Aprobada la carpeta `src/Game/Input/` | render 018 |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
 | D113 | (2026-12-14) Se **aprueban las carpetas** `src/Presentation/Tools/` y `tests/Presentation.Tests/Tools/` (permiso P-T de la épica de herramientas). No incluye carpetas nuevas en `src/Game/` | herramientas-de-trazado |
