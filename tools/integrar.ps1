@@ -110,24 +110,43 @@ function Close-Sesion {
     Write-Host 'Worktree y rama retirados.'
 }
 
+# Table rows of one story. The state column is the one headed "Estado" in each table, and the
+# id cell may be a link or carry a mark: "| [027](...) |", "| 008 <star> |".
+function Find-Filas {
+    param([string[]]$Lineas, [string]$Id)
+    $columna = -1
+    for ($i = 0; $i -lt $Lineas.Count; $i++) {
+        if (-not $Lineas[$i].StartsWith('|')) { $columna = -1; continue }
+        $celdas = @($Lineas[$i].Split('|') | ForEach-Object { $_.Trim() })
+        $estado = [array]::IndexOf($celdas, 'Estado')
+        if ($estado -ge 0) { $columna = $estado; continue }
+        if ($columna -lt 0 -or $columna -ge $celdas.Count) { continue }
+        $nombre = ($celdas[1] -replace '^\[([^\]]*)\]\([^)]*\)', '$1') -replace '[^\w-]+$', ''
+        if ($nombre -eq $Id) { [pscustomobject]@{ Linea = $i; Columna = $columna } }
+    }
+}
+
 function Set-HistoriasImplementadas {
     if ($ids.Count -eq 0) { return }
     $ruta = Get-RutaDeEpica
     $texto = [System.IO.File]::ReadAllText($ruta)
     $marcadas = @()
+    # Splitting on "\n" keeps any "\r" at the end of each line, so line endings survive.
+    $lineas = $texto -split "`n"
     foreach ($id in $ids) {
-        # A row is "| id | name | type | state | ...", and the id may be a link: "| [027](...) |".
-        $fila = "(?m)^(\|[ \t]*\[?$([regex]::Escape($id))(?:\]\([^)\r\n]*\))?[ \t]*\|[^|\r\n]*\|[^|\r\n]*\|)[^|\r\n]*\|"
-        if ([regex]::Matches($texto, $fila).Count -ne 1) {
+        $filas = @(Find-Filas $lineas $id)
+        if ($filas.Count -ne 1) {
             Write-Host "FALLA: la fila de la historia $id no esta una sola vez en la epica $Epica."
             $script:fallos++
             continue
         }
-        $texto = [regex]::Replace($texto, $fila, '${1} Implementada |')
+        $celdas = $lineas[$filas[0].Linea].Split('|')
+        $celdas[$filas[0].Columna] = ' Implementada '
+        $lineas[$filas[0].Linea] = $celdas -join '|'
         $marcadas += $id
     }
     if ($marcadas.Count -eq 0) { return }
-    [System.IO.File]::WriteAllText($ruta, $texto, (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText($ruta, ($lineas -join "`n"), (New-Object System.Text.UTF8Encoding($false)))
     $relativa = "production/epics/$Epica.md"
     & git -C $Raiz diff --quiet -- $relativa
     if ($LASTEXITCODE -eq 0) { Write-Host "Epica ${Epica}: ya estaba al dia."; return }
