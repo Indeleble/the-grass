@@ -8,7 +8,7 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>The section of a wall standing in a cell, built or about to be.</summary>
-public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Elevation Crown, StepDirection HighSide)
+public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Elevation Crown, StepDirection Facing)
 {
     /// <summary>The order that built it; the default value for one still to be confirmed.</summary>
     public WorkOrderId Order { get; init; }
@@ -20,7 +20,7 @@ public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Eleva
 
     private int Towards(GridCell wall, GridCell other)
     {
-        var (dx, dz) = StepGeometry.Offset(HighSide);
+        var (dx, dz) = StepGeometry.Offset(Facing);
         return (dx * (other.X - wall.X)) + (dz * (other.Z - wall.Z));
     }
 }
@@ -178,7 +178,7 @@ public sealed class StandingWalls
     private bool IsBuried(ITerrainReader terrain, Dictionary<CellIndex, Elevation> drawn, StandingWall wall)
     {
         var at = _shape.CellAt(wall.Cell);
-        var (dx, dz) = StepGeometry.Offset(wall.HighSide);
+        var (dx, dz) = StepGeometry.Offset(wall.Facing);
         var behind = new GridCell(at.X - dx, at.Z - dz);
 
         return IsOnTheMap(behind) && LevelOf(terrain, drawn, _shape.IndexOf(behind)) > wall.Crown.Units;
@@ -243,7 +243,7 @@ public sealed class StandingWalls
         BankShape shape,
         GridCell at)
     {
-        var (dx, dz) = StepGeometry.Offset(wall.HighSide);
+        var (dx, dz) = StepGeometry.Offset(wall.Facing);
         var beyond = new GridCell(at.X + dx, at.Z + dz);
         if (!IsOnTheMap(beyond))
         {
