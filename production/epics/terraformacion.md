@@ -54,11 +54,11 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 011b | Tierra y piedra comprometidas | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
 | 012-1 | El muro entra en el encargo | Lógica | Implementada | 0003, 0006, 0008 | P-F |
 | 012-2 | Muro terminado, apoyo y talud sobre el muro | Lógica | Implementada | 0006, 0008 | P-F |
-| 012-3 | Material del muro y piedra comprometida | Lógica | Lista (tras 012-2) | 0003, 0004, 0006, 0008 | P-F |
+| 012-3 | Material del muro y piedra comprometida | Lógica | Implementada | 0003, 0004, 0006, 0008 | P-F |
 | 012b | Demoler muros | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 013a | Datos de la generación a la vista | Lógica | Lista (reclama archivos de generación y rejilla) | 0008, 0009 | — |
 | 013 | Roca y paredes | Lógica | Lista | 0008, 0009 | P-F |
-| 014a | Encargos de un camino | Integración | Lista | 0016, 0003, 0008 | P-F |
+| 014a | Encargos de un camino | Integración | Bloqueada | 0016, 0003, 0008 | P-F |
 | 014b | Respetar caminos y borrar lo pisado | Integración | Lista (tras caminos 011, 018 y 024) | 0016, 0003 | P-F |
 | 015 | Cancelar | Lógica | Lista | 0003 | P-F |
 | 016 | Cierres y escalón abierto | Lógica | Lista | 0006, 0008 | P-F |
