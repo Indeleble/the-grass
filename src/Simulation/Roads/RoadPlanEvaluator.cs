@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -30,8 +33,25 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         for (var i = 0; i < plan.Sections.Length; i++)
         {
             var reasons = checks.ReasonsOf(i);
-            result.AddPart(ClassOf(reasons), [.. reasons.Select(reason => reason.Reason)]);
+            var partClass = ClassOf(reasons);
+            result.AddPart(partClass, [.. reasons.Select(reason => reason.Reason)]);
+
+            // What cannot be built has no price.
+            if (partClass != PlanPartClass.NotBuildable)
+            {
+                result.AddCost(RoadPlanCosts.Work, checks.WorkOf(i, world).Milliseconds);
+            }
         }
+    }
+
+    /// <summary>One surface per section of the plan, in its order.</summary>
+    public ImmutableArray<RoadSectionSurface> SurfacesOf(in RoadPlan plan, IWorldReaders world)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(world);
+        var checks = new RoadPlanChecks(plan, world, _rules);
+
+        return [.. Enumerable.Range(0, plan.Sections.Length).Select(checks.SurfaceOf)];
     }
 
     private static PlanPartClass ClassOf(List<ClassedReason> reasons) =>
@@ -69,6 +89,7 @@ internal sealed class RoadPlanChecks
     private readonly Dictionary<(RoadStop, RoadStop), int> _pairs = [];
     private readonly RoadPlanElevation _elevation;
     private readonly RoadPlanJunctions _junctions;
+    private readonly GridShape _shape;
 
     public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
@@ -96,6 +117,7 @@ internal sealed class RoadPlanChecks
             .Select(piece => new PlanEdge(
             piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })), Piece(piece.Section, piece.Stop),
             plan.Sections[piece.Section].WidthMm)).ToList();
+        _shape = world.Terrain.Shape;
         _elevation = new RoadPlanElevation(plan, _topology, roads, rules, new GroundSurface(world.Terrain));
         _junctions = new RoadPlanJunctions(roads, rules, stops, edges, new(_elevation, plan.Sections));
     }
@@ -123,6 +145,42 @@ internal sealed class RoadPlanChecks
 
         return [.. reasons.DistinctBy(IdentityOf)];
     }
+
+    public RoadSectionSurface SurfaceOf(int section)
+    {
+        var source = StripSourceOf(section);
+        if (source.Pieces.Count == 0)
+        {
+            return new([], []);
+        }
+
+        var heightAt = _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]);
+
+        return new(RoadPlanSurface.Strip(_shape, source, heightAt), _junctions.PlatformsOf(section));
+    }
+
+    public Duration WorkOf(int section, IWorldReaders world)
+    {
+        var surface = SurfaceOf(section);
+        if (surface.Strip.IsEmpty)
+        {
+            return default;
+        }
+
+        var source = StripSourceOf(section);
+
+        return RoadPlanSurface.WorkOf(
+            surface,
+            source.BuiltLengthMm * source.WidthMm,
+            _rules.SurfaceWorkPerM2[_plan.Sections[section].TypeId],
+            world.Earthworks);
+    }
+
+    private StripSource StripSourceOf(int section) => new(
+        _topology[section].Axis.AsMemory(),
+        [.. _pieces.Where(piece => piece.Section == section && Piece(section, piece.Stop).Length >= 2)
+            .Select(piece => Piece(section, piece.Stop))],
+        _plan.Sections[section].WidthMm);
 
     // The two ends of a section may share their original height, never also the adjusted one.
     private static (PlanPartClass, string, int, int) IdentityOf(ClassedReason reason) =>

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -24,6 +26,7 @@ internal sealed class RoadPlanJunctions
     private readonly IRoadRulesReader _rules;
     private readonly List<Edge> _edges = [];
     private readonly Dictionary<int, List<ClassedReason>> _reasons = [];
+    private readonly Dictionary<int, List<JunctionPlatform>> _platforms = [];
 
     public RoadPlanJunctions(
         IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan,
@@ -40,6 +43,10 @@ internal sealed class RoadPlanJunctions
 
     /// <summary>The limits broken by the junctions this section of the plan is a branch of.</summary>
     public IEnumerable<ClassedReason> ReasonsOf(int section) => _reasons.GetValueOrDefault(section) ?? [];
+
+    /// <summary>The platforms of the junctions this section of the plan is a branch of.</summary>
+    public ImmutableArray<JunctionPlatform> PlatformsOf(int section) =>
+        _platforms.TryGetValue(section, out var platforms) ? [.. platforms] : [];
 
     /// <summary>The nodes along an existing section once the plan adds its own on it, from its start to its end.</summary>
     public static List<RoadStop> NodesAlong(NearSection near, IEnumerable<RoadStop> planStops)
@@ -136,13 +143,13 @@ internal sealed class RoadPlanJunctions
                 AddReason(sections, ReasonOf(cause));
             }
 
-            CheckPlatform(junction, stops, planStops, sections, platforms);
+            LayPlatform(junction, stops, planStops, sections, platforms);
         }
     }
 
     // A node of the network prevails over the ones the plan adds (rule 3). The platform is no steeper than the
     // gentlest road that reaches it, built or planned.
-    private void CheckPlatform(
+    private void LayPlatform(
         CompoundJunction junction, List<RoadStop> stops, IReadOnlyList<RoadStop> planStops, List<int> sections,
         PlatformCheck platforms)
     {
@@ -156,6 +163,13 @@ internal sealed class RoadPlanJunctions
             ? node with { Position = PositionOf(node), HeightTenthMm = _roads.Node(new(node.EntityId)).HeightTenthMm }
             : planStops.Where(stop => Normal(stop) == node).OrderBy(stop => stop.HeightTenthMm is null).First();
         var reaching = _edges.Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To)).ToList();
+        var maxRise = reaching.Min(edge => _rules.Elevation.MaxRisePpmByType[TypeOf(edge, platforms)]);
+        if (platforms.Elevation.PlatformOf(junction, site, maxRise) is not { } platform)
+        {
+            return;
+        }
+
+        Publish(sections, platform.Published);
 
         // [PREGUNTA: aplicada la recomendada] Only a road that follows the terrain binds its platform to the
         // adjustment of rule 3: among fixed grades the earthworks cut and fill it.
@@ -164,10 +178,22 @@ internal sealed class RoadPlanJunctions
             return;
         }
 
-        var maxRise = reaching.Min(edge => _rules.Elevation.MaxRisePpmByType[TypeOf(edge, platforms)]);
-        if (platforms.Elevation.IsPlatformApart(junction, site, maxRise))
+        if (platform.IsApart)
         {
             AddReason(sections, ClassedReason.NotBuildable(RoadPlanReasons.TerrainAdjustment, 0, 0));
+        }
+    }
+
+    private void Publish(IEnumerable<int> sections, JunctionPlatform platform)
+    {
+        foreach (var section in sections)
+        {
+            if (!_platforms.TryGetValue(section, out var platforms))
+            {
+                _platforms[section] = platforms = [];
+            }
+
+            platforms.Add(platform);
         }
     }
 

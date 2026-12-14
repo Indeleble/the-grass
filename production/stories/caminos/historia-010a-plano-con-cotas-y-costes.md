@@ -1,11 +1,11 @@
 # Historia 010a: El plano publica cotas y costes
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista (2026-12-14: comprobada contra `main`)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/caminos-010a-plano-con-cotas-y-costes
+> **Rama**: sesion/r135-caminos
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-14
 
@@ -26,9 +26,9 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] Costes del plano (pendientes desde la 009): el plano publica el trabajo de la superficie de cada tramo (`build_hours_per_m2` de su tipo) y el de su terraformación. Sin pasarelas, la madera es cero.
-- [ ] CA-96 (terraformación): la plataforma de una unión en ladera de 10° es horizontal de lado y baja 10° en el sentido de la ladera. (Aquí, las cotas que publica el plano; la completa 010b.)
-- [ ] El plano da, por tramo, la cota de cada celda de su franja y las plataformas de sus uniones, con la misma forma que pide el puerto de terraformación (`TargetCell`, `JunctionPlatform`).
+- [x] Costes del plano (pendientes desde la 009): el plano publica el trabajo de la superficie de cada tramo (`build_hours_per_m2` de su tipo) y el de su terraformación. Sin pasarelas, la madera es cero. — `Costs_SurfaceWork_…`, `Costs_AddTheWorkOfTheSegmentsOfTheEarthworks`
+- [x] CA-96 (terraformación): la plataforma de una unión en ladera de 10° es horizontal de lado y baja 10° en el sentido de la ladera. (Aquí, las cotas que publica el plano; la completa 010b.) — `Platform_OnATenDegreeSlope_…`
+- [x] El plano da, por tramo, la cota de cada celda de su franja y las plataformas de sus uniones, con la misma forma que pide el puerto de terraformación (`TargetCell`, `JunctionPlatform`). — `Strip_…`, `Platform_OfFixedGradesOnly_…`, `Earthworks_AreAskedForTheShapeThePlanPublishes`
 
 ## Notas de implementación
 - La interfaz de lectura de movimientos de tierra (evaluar un encargo sin crearlo, con la firma de `IRoadWorkOrders.Evaluate`) se declara en `IWorldReaders.cs`; los tests usan un doble. La implementa terraformación en la 010b (una línea en `RoadWorkOrders.cs`), para no chocar con terraformación 014c.
@@ -55,8 +55,26 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Roads.RoadPlanSurfaceTests"` → 10 fallan, 1 pasa.
+- `System.NotImplementedException ... RoadPlanEvaluator.SurfacesOf` (franja y plataformas).
+- `Assert.Equal() Failure: Expected [road_work, 144000000] Actual []` (costes).
+- Pasa sin implementación solo `Costs_OfASectionThatIsNotBuildable_AreNone`: es la guarda de lo que no debe cobrarse.
+**Verde final** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "Category!=Slow"` → 7511 (Simulation) y 1303 (Presentation) pasan, 0 fallan; `Roads` no tiene lentas y `data/` no cambia. Build sin warnings; `dotnet format --verify-no-changes` OK. Sin soak (cierre sin soak). Los dobles de `IWorldReaders` de `Roads` (`RoadTestWorld`, `…Junctions`, `…Topology`) ganan `Earthworks`.
+
+**Decisiones propias** (`[PREGUNTA: aplicada la recomendada]`):
+- Las cotas salen por `RoadPlanEvaluator.SurfacesOf`; los costes, por `Evaluate`.
+- Un tramo no construible o reutilizado no tiene coste.
+- El área de la superficie es largo construido × ancho.
+- La terraformación de un camino sin confirmar se consulta con el último `RoadGroupId` admitido.
+- `IWorldReaders.Earthworks` tiene una implementación por defecto que lanza, para no tocar los dobles de otros módulos.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los seis de `src/`
+1. Las celdas de un nodo cuentan en la terraformación de todos sus tramos, y el área de los cruces, dos veces en la superficie (F5, regla 6). — Consecuencia: el plano enseña más trabajo del que costará en uniones. — Propuesta: deuda (disparador: 010b, cuando existan los encargos; necesita el área de la unión, fuera de esta historia).
+2. La franja no lleva la rampa `junction_ramp_m` entre la plataforma y el perfil (ADR-0016 D4). — Consecuencia: en terreno curvo puede quedar un escalón al borde de la plataforma. — Propuesta: deuda (disparador: 010b, antes de crear encargos).
+3. `IWorldReaders.Earthworks` no es obligatorio. — Consecuencia: unos lectores que lo olviden fallan al ejecutar, no al compilar. — Propuesta: deuda (disparador: 010b, al escribir `WorldCapture` o los lectores del estado).
+4. Si terraformación rechaza un tramo, el plano no lo dice: solo pierde el coste de sus movimientos. — Consecuencia: se vería construible algo que el encargo rechaza. — Propuesta: deuda (disparador: 010b).
+5. `CheckPlatform` pasaba de 30 líneas y además publicaba. — Propuesta: arreglado en 43ed9bac (`LayPlatform` y `Publish`).
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-005-evaluador-uniones-y-limites.md a historia-009-trabajo-madera-y-plantas.md; production/stories/terraformacion/historia-014a-1-puerto-lector-y-grupo-del-camino.md y historia-014a-2-plataforma-de-la-union.md (todas implementadas)

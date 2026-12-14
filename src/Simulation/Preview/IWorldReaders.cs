@@ -1,7 +1,21 @@
+using System;
+using System.Collections.Immutable;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Preview;
+
+/// <summary>What the earthworks of a road segment would be, without ordering them: the query of
+/// <see cref="IRoadWorkOrders"/>, with the same signature.</summary>
+public interface IRoadEarthworksReader
+{
+    WorkOrderEvaluation Evaluate(
+        RoadGroupId group,
+        ReadOnlySpan<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms = default,
+        ImmutableArray<RoadNodeCells> nodes = default);
+}
 
 /// <summary>
 /// Everything a plan evaluator may read of the world (ADR-0016 D8). Each owner of a plan type adds here the
@@ -12,4 +26,8 @@ public interface IWorldReaders
     IRoadNetworkReader Roads { get; }
 
     ITerrainReader Terrain { get; }
+
+    /// <summary>Only the readers that price a roads plan have it.</summary>
+    IRoadEarthworksReader Earthworks =>
+        throw new NotSupportedException("These readers cannot evaluate the earthworks of a road.");
 }
