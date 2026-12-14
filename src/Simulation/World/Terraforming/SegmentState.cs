@@ -20,6 +20,9 @@ public enum SegmentTask : byte
     Wall,
     Emptying,
     Relocation,
+
+    /// <summary>Takes down the section of a wall: its cell and its crown tell which.</summary>
+    Demolition,
 }
 
 /// <summary>The transition table of a segment.</summary>

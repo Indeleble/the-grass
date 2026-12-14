@@ -133,6 +133,18 @@ public class WallDemolitionTests
         Assert.Equal(WorkOrderRejections.BuildingInFootprint, evaluation.Reason);
     }
 
+    // Rule 9: a hill behind the wall takes far more than the widest batter.
+    [Fact]
+    public void Evaluate_ABatterThatDoesNotLand_IsRejected()
+    {
+        var game = new Game(hill: 100 * Metre);
+        var wall = game.FinishedWall();
+
+        var evaluation = game.Demolition(wall);
+
+        Assert.Equal(WorkOrderRejections.BatterDoesNotLand, evaluation.Reason);
+    }
+
     // CA-94c
     [Fact]
     public void Submit_AWallWhoseOrderIsNotFinished_IsRejected()
@@ -247,10 +259,11 @@ public class WallDemolitionTests
         private readonly ValidationModeExecutor _executor;
         private long _step;
 
-        public Game(CellIndex? building = null)
+        public Game(CellIndex? building = null, int hill = 0)
         {
-            Terrain = TerrainOf(building);
-            Stockpiles = SurplusDoubles.Empty(new ResourceState(SurplusDoubles.Catalogue));
+            Terrain = TerrainOf(building, hill);
+            var resources = new ResourceState(SurplusDoubles.Catalogue);
+            Stockpiles = SurplusDoubles.Empty(resources);
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, Stockpiles, ["silt"], Substrates, Side);
             _validation = new WorkOrderValidation(
                 Terrain, Substrates, TerraformingSamples.Parameters, Orders, surplus);
@@ -262,8 +275,9 @@ public class WallDemolitionTests
             _queue = new CommandQueue(types, new EmitterTable(["terraforming"], []));
             _queue.RegisterHandler(new ConfirmWorkOrderHandler(_validation, Orders));
             _queue.RegisterHandler(new DemolishWallHandler(_demolition, Orders));
-            _queue.RegisterHandler(SurplusDoubles.ApplyHandler(
-                Terrain, new TerrainEditor(Terrain), Orders, ["silt"], Substrates, Side));
+            _queue.RegisterHandler(new ApplySegmentHandler(
+                Terrain, new TerrainEditor(Terrain), Orders, surplus, new StorageSites(resources),
+                TerraformingSamples.Parameters));
             _executor = new ValidationModeExecutor(
                 Orders, _queue.SinkForSystem("terraforming"), substrate: 0, hasSoil: false);
         }
@@ -336,10 +350,12 @@ public class WallDemolitionTests
             return outcome;
         }
 
-        private static TerrainGrid TerrainOf(CellIndex? building)
+        // The hill starts past the cell the wall holds, so that the wall itself is the same.
+        private static TerrainGrid TerrainOf(CellIndex? building, int hill)
         {
             var surface = Enumerable.Range(0, Side * Side)
-                .Select(at => at % Side > WallX ? Crown : Ground)
+                .Select(at => (at % Side) - WallX)
+                .Select(east => east <= 0 ? Ground : east == 1 ? Crown : Crown + hill)
                 .ToArray();
             var occupancy = new byte[Side * Side];
             if (building is { } cell)

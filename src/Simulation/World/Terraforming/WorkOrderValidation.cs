@@ -46,6 +46,15 @@ public sealed class WorkOrderValidation(
 
     internal GridShape Shape => terrain.Shape;
 
+    // Shared with WallDemolition, whose orders are checked and cut like any other.
+    internal ITerrainReader Terrain => terrain;
+
+    internal IReadOnlyList<Substrate> Substrates => substrates;
+
+    internal TerraformingParameters Parameters => parameters;
+
+    internal WorkOrders Orders => orders;
+
     public WorkOrderEvaluation Evaluate(
         ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default) => Evaluate(area, walls, default);
 
@@ -143,7 +152,7 @@ public sealed class WorkOrderValidation(
 
     // What is in the way comes before what the shape of the order lacks. Stockpiles are not in the way: the work
     // empties them (rule 5).
-    private ReasonCode WhyNot(TargetSurface surface, StandingWalls built, RoadSite road)
+    internal ReasonCode WhyNot(TargetSurface surface, StandingWalls built, RoadSite road)
     {
         var footprint = surface.Footprint;
         if (footprint.Cells.Any(cell => orders.IsOverlapped(cell, road)))
@@ -175,7 +184,7 @@ public sealed class WorkOrderValidation(
     }
 
     // Each cut also carries the preparation of the automatic stockpiles it is forecast to make (CA-69a).
-    private SegmentDefinition[] SegmentsOf(PlannedCell[] changed, Footprint footprint)
+    internal SegmentDefinition[] SegmentsOf(PlannedCell[] changed, Footprint footprint)
     {
         var segments = SegmentPlan.Of(terrain.Shape, parameters, changed).Segments;
         long[] cuts =
