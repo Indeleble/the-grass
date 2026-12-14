@@ -45,8 +45,10 @@ public sealed class DirectionalActivationTests
     [InlineData(1, 2, new[] { 1, 3, Middle })]
     [InlineData(14, 14, new[] { Middle, 5, 7, 8 })]
     [InlineData(12, 13, new[] { Middle, 5, 7 })]
-    [InlineData(13, 1, new[] { 1, 2, Middle, 5 })]
-    [InlineData(2, 14, new[] { 3, Middle, 6, 7 })]
+    [InlineData(13, 0, new[] { 1, 2, Middle, 5 })]
+    [InlineData(13, 1, new[] { 1, Middle, 5 })]
+    [InlineData(2, 15, new[] { 3, Middle, 6, 7 })]
+    [InlineData(2, 14, new[] { 3, Middle, 7 })]
     public void OneWetCell_ActivatesACornerOnlyWithinTheReach(int x, int z, int[] expected)
     {
         Assert.Equal(expected, ActiveAfterARefresh(4, (ChunkSide + x, ChunkSide + z)));
@@ -102,8 +104,8 @@ public sealed class DirectionalActivationTests
     [InlineData(1, 2, new[] { Middle })]
     [InlineData(2, 1, new[] { 3, Middle })]
     [InlineData(2, 2, new[] { Middle })]
-    [InlineData(3, 2, new[] { Middle })]
-    [InlineData(3, 3, new[] { 3, Middle })]
+    [InlineData(3, 2, new[] { 3, Middle })]
+    [InlineData(3, 3, new[] { Middle })]
     public void ShortPeriod_ReachesTwoCells(int period, int x, int[] expected)
     {
         Assert.Equal(expected, ActiveAfterARefresh(period, (ChunkSide + x, ChunkSide + 8)));
