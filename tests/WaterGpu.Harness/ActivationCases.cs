@@ -24,6 +24,7 @@ internal static class ActivationCases
         ["save-load-continue"] = SaveLoadContinue,
         ["activation-p1"] = ActivationP1,
         ["activation-p5"] = ActivationP5,
+        ["activation-reach"] = ActivationReach,
         ["films-off"] = () => FilmsStayStill(CoreValley.TwinParameters),
         ["outlet-film"] = OutletFilm,
         ["activation-period"] = ActivationPeriod,
@@ -108,10 +109,12 @@ internal static class ActivationCases
             firstStep: StepsBeforeTheSave + 1);
     }
 
-    // CA-HID029b-9 with P1: computing every chunk and computing the active ones give the same state.
+    // CA-HID029b-9 and CA-HID044-6 with P1: computing every chunk and computing the active ones give the same
+    // state, up to a period as long as the side of a chunk.
     private static string? ActivationP1() =>
-        EveryChunkAgainstActive(CoreValley.DamBreak(), StepsOfTheDam, Calm, 4)
-        ?? EveryChunkAgainstActive(CoreValley.DamBreak(), StepsOfTheDam, Calm, 8);
+        EveryChunkAgainstActive(CoreValley.DamBreak(), StepsOfTheDam, Calm, 1)
+        ?? EveryChunkAgainstActive(CoreValley.DamBreak(), StepsOfTheDam, Calm, 4)
+        ?? EveryChunkAgainstActive(CoreValley.DamBreak(), StepsOfTheDam, Calm, CoreValley.ChunkSide);
 
     // CA-HID029b-9 with P5: a slope that drains and leaves films.
     private static string? ActivationP5()
@@ -119,6 +122,56 @@ internal static class ActivationCases
         var valley = CoreValley.DrainingSlope();
 
         return EveryChunkAgainstActive(valley, StepsOfTheSlope, _ => Draining(valley), 4);
+    }
+
+    // CA-HID044-8: one wet cell in each place of a chunk with neighbours on every side, and two cells each near
+    // one side, make the GPU choose the chunks the twin chooses, with periods of 1 and 4.
+    private static string? ActivationReach()
+    {
+        foreach (var period in new[] { 1, 4 })
+        {
+            var valley = CoreValley.Of((_, _) => 1, (_, _) => 0,
+                CoreValley.TwinParameters with { ActivationPeriodSubsteps = period });
+            using var cpu = valley.NewCpu();
+            using var gpu = valley.NewGpu();
+            const int side = CoreValley.ChunkSide;
+            CellIndex InTheMiddle(int x, int z) => valley.Cell(side + x, side + z);
+            var wetSets = Enumerable.Range(0, side * side)
+                .Select(place => new[] { InTheMiddle(place % side, place / side) })
+                .Append([InTheMiddle(0, side / 2), InTheMiddle(side / 2, 0)]);
+            foreach (var wet in wetSets)
+            {
+                var failure = SameChunks(valley, cpu, gpu, wet, $"period {period}, wet {string.Join(" and ", wet)}");
+                if (failure is not null)
+                {
+                    return failure;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static string? SameChunks(
+        CoreValley valley, CpuWaterSolver cpu, GpuWaterSolver gpu, CellIndex[] wet, string label)
+    {
+        var start = new WaterState(valley.Shape);
+        foreach (var cell in wet)
+        {
+            start.SetWater(cell, CoreValley.UnitsPerMetre / 100);
+        }
+
+        foreach (IWaterSolver solver in new IWaterSolver[] { cpu, gpu })
+        {
+            solver.Load(start);
+            solver.BeginStep(1, new WaterStepInput(), 1);
+            solver.Advance(1);
+        }
+
+        var (expected, actual) = (cpu.ActiveChunkList(), gpu.ActiveChunkList());
+
+        return expected.SequenceEqual(actual) ? null
+            : $"{label}: the GPU chose {string.Join(",", actual)}; the twin {string.Join(",", expected)}";
     }
 
     // CA-HID029b-10: a chunk with films only is not computed; it keeps its water, and its flows and remainders

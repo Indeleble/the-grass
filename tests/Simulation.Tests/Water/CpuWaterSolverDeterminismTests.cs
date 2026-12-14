@@ -32,10 +32,12 @@ public class CpuWaterSolverDeterminismTests
     }
 
     [Theory]
-    [InlineData(3, 3, 9)]
-    [InlineData(0, 0, 4)]
-    [InlineData(7, 3, 6)]
-    public void WetChunk_ActivatesItsThreeByThreeNeighbourhood(int chunkX, int chunkZ, int expected)
+    // A cell at (1, 1) of a chunk of 4 reaches, within 4 cells, the four sides and the north-west corner only
+    // (hidrología 044); the neighbours beyond the map are left out.
+    [InlineData(3, 3, 6)]
+    [InlineData(0, 0, 3)]
+    [InlineData(7, 3, 5)]
+    public void WetChunk_ActivatesTheNeighboursItsWaterCanReach(int chunkX, int chunkZ, int expected)
     {
         var runner = new CountingRunner();
         var shape = new GridShape(32, 32, 4);

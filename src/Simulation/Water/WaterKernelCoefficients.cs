@@ -32,11 +32,16 @@ public sealed class WaterKernelCoefficients
     // Water units of depth in one unit of elevation (0.1 mm): 0.1 L over a cell is 0.025 mm of sheet.
     public const long UnitsPerElevationUnit = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / 1_000_000;
 
+    // The θ diffusion reads the old flow of the face before, one cell beyond the one water can cross in a
+    // substep, and that flow may be left from before the refresh: two cells even with a period of one (D103).
+    public const int MinActivationReachCells = 2;
+
     public WaterKernelCoefficients(WaterSolverParameters parameters, int substeps)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
 
+        ActivationReachCells = Math.Max(parameters.ActivationPeriodSubsteps, MinActivationReachCells);
         SubstepSeconds = (double)parameters.StepSeconds / substeps;
         Theta = ToDouble(parameters.DiffusionTheta);
         MinFlowDepthMetres = ToDouble(parameters.MinFlowDepthMetres);
@@ -45,6 +50,12 @@ public sealed class WaterKernelCoefficients
         FrictionFactor = Gravity * SubstepSeconds * roughness * roughness;
         FilmUnits = LargestFilm();
     }
+
+    /// <summary>
+    /// How far, in rows plus columns, the water of a cell may reach before the next activation: water crosses at
+    /// most one face per substep (D103).
+    /// </summary>
+    public int ActivationReachCells { get; }
 
     /// <summary>Seconds of one substep (Δt).</summary>
     public double SubstepSeconds { get; }

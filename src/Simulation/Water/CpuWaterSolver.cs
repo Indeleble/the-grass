@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
+
+// The GPU harness compares the chunks the GPU chooses with those of the twin (hidrología 044, CA-HID044-8).
+[assembly: InternalsVisibleTo("WaterGpu.Harness")]
 
 namespace TheGrass.Simulation.Water;
 
@@ -29,10 +33,13 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly ActiveChunks _active;
     private readonly WaterChunkSummarizer _summarizer;
 
+    // The reach of water above a film in each cell of a chunk, by its place within the chunk (D103).
+    private readonly int[] _cellReaches;
+
     // Cached, so that a substep allocates nothing of its own.
     private readonly Action<int> _moveChunk;
     private readonly Action<int> _applyChunk;
-    private readonly Predicate<int> _holdsWater;
+    private readonly Func<int, int> _reachOf;
     private readonly Action<int> _stillChunk;
     private readonly Action<int> _stillCell;
 
@@ -71,11 +78,13 @@ public sealed class CpuWaterSolver : IWaterSolver
         _stillCell = StillCell;
         _moveChunk = MoveChunk;
         _applyChunk = position => ApplyChunk(_active[position]);
-        _holdsWater = HoldsWater;
+        _reachOf = ReachOf;
         _stillChunk = StillChunk;
         _parameters = parameters;
         _bed = bed.Select(BedUnits).ToArray();
         _summarizer = new WaterChunkSummarizer(shape, _bed);
+        _cellReaches = ActiveChunks.ReachOfCells(
+            shape.ChunkSideCells, new WaterKernelCoefficients(parameters, 1).ActivationReachCells);
         _moves = new int[shape.FaceCount];
         _faces = new FaceMoves(shape, _bed, _moves);
         _current = new WaterState(shape);
@@ -254,8 +263,8 @@ public sealed class CpuWaterSolver : IWaterSolver
         }
     }
 
-    // Water crosses at most one face per substep: within a period no longer than a chunk it cannot leave the
-    // chunks around the ones that held it.
+    // Water crosses at most one face per substep: within a period no longer than a chunk it cannot go beyond the
+    // neighbours of the ones that held it.
     private static void ThrowIfWaterCouldOutrunTheActiveChunks(GridShape shape, WaterSolverParameters parameters)
     {
         var period = parameters.ActivationPeriodSubsteps;
@@ -280,7 +289,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         if (index % _parameters.ActivationPeriodSubsteps == 0)
         {
             var inputs = index == 0 ? WaterSources.Chunks(_shape, _input!) : _outletChunks;
-            _active.Refresh(_holdsWater, inputs, _stillChunk);
+            _active.Refresh(_reachOf, inputs, _stillChunk);
         }
 
         // Every flow has to be known before any water changes.
@@ -290,30 +299,31 @@ public sealed class CpuWaterSolver : IWaterSolver
         (_current, _next) = (_next, _current);
     }
 
-    // Stops at the first cell above a film, without a closure: it runs for every active chunk at each activation.
-    // Water beyond a film spreads at most one cell per substep, so the period keeps it inside the active chunks.
-    private bool HoldsWater(int chunk)
+    // Where the water above a film of a chunk can reach, without a closure: it runs for every active chunk at each
+    // activation. It stops once the whole block is reached; the table saves the distances of every cell.
+    private int ReachOf(int chunk)
     {
         if (ComputeEveryChunk)
         {
-            return true;
+            return ActiveChunks.WholeBlock;
         }
 
         var film = _flux!.FilmUnits;
         var side = _shape.ChunkSideCells;
         var first = _shape.FirstCellOf(chunk);
-        for (var row = 0; row < side; row++)
+        var reach = 0;
+        for (var row = 0; row < side && reach != ActiveChunks.WholeBlock; row++)
         {
             for (var column = 0; column < side; column++)
             {
                 if (_current.WaterAt(new CellIndex(first + (row * _shape.WidthCells) + column)) > film)
                 {
-                    return true;
+                    reach |= _cellReaches[(row * side) + column];
                 }
             }
         }
 
-        return false;
+        return reach;
     }
 
     private void StillChunk(int chunk)
