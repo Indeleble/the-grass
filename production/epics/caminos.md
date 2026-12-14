@@ -65,15 +65,15 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 013 | Transitabilidad del paso | Lógica | Implementada | 0014 | P-R |
 | 014 | Uso y senderos | Lógica | Implementada | 0014 | P-R |
 | 015 | Barro e infiltración del camino | Lógica | Implementada | 0014 | P-R |
-| 016 | Rejilla de rutas derivada | Integración | Bloqueada (010b-3) | 0014 | P-R |
-| 017 | Pasarela: validación del plano | Lógica | Lista | 0016 | P-R |
+| 016 | Rejilla de rutas derivada | Integración | Lista | 0014 | P-R |
+| 017 | Pasarela: validación del plano | Lógica | Implementada | 0016 | P-R |
 | 018 | Pasarela: tablero y paso cortado | Integración | Lista | 0014 | P-R |
 | 019 | Conectividad por sectores y zonas | Lógica | Lista | 0014 | P-R |
 | 020 | Rescate del colono sin salida | Integración | Lista | 0014 | P-R |
 | 021 | Guardado y hash de caminos | Integración | Bloqueada (010b-3, 016, 023) | 0012 | P-R |
 | 022 | Determinismo de la red con SimCli | Integración | Bloqueada (021, montaje 019) | 0002 | — |
 | 023 | Agua de un sitio | Integración | Lista | 0014, 0010 | P-R |
-| 024 | Pasarela: geometría del tablero y de los pilares | Lógica | Lista | 0016, 0014 | P-R |
+| 024 | Pasarela: geometría del tablero y de los pilares | Lógica | Bloqueada (partir en 024a–c) | 0016, 0014 | P-R |
 | 025 | Factores de superficie por sustrato en tabla propia | Datos | Implementada | 0007 | — |
 | 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Implementada | 0007 | — |
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Implementada | 0007, 0009 | — |
