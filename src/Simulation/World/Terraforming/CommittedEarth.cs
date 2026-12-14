@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Resources;
@@ -12,8 +13,14 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary>What the finished cuts of an order keep in the stockpiles for its fills (terraforming, rule 4). Each
-/// cut segment records its own part; the amounts stay with resources.</summary>
+/// <summary>What a wall segment is built with.</summary>
+/// <param name="Cell">The cell it stands in.</param>
+/// <param name="Quantity">In the amount of a lot of the resource.</param>
+public readonly record struct WallNeed(SegmentId Segment, CellIndex Cell, string ResourceId, long Quantity);
+
+/// <summary>What the finished cuts of an order keep in the stockpiles for its fills, their earth, and for its stone
+/// walls, their stone (terraforming, rule 4). Each cut segment records its own part; the amounts stay with
+/// resources.</summary>
 public static class CommittedEarth
 {
     public static CommitGroupId GroupOf(WorkOrderId order) => new(order.Value);
@@ -31,8 +38,43 @@ public static class CommittedEarth
         return held;
     }
 
+    /// <summary>What the wall segments of the order are built with, wall by wall.</summary>
+    internal static IEnumerable<WallNeed> WallNeeds(
+        WorkOrders orders, TerraformingParameters parameters, WorkOrderId order)
+    {
+        var needs = new List<WallNeed>();
+        foreach (var id in orders.Walls.Of(order))
+        {
+            orders.Walls.TryGet(id, out var wall);
+            var material = parameters.WallMaterials[wall.Material];
+            foreach (var (cell, bottom, crown, segment) in wall.Sections)
+            {
+                var area = WallMaterial.FaceAreaCm2(
+                    StepGeometry.LengthMm(wall.HighSide), crown.Units - bottom.Units);
+                var quantity = WallMaterial.MaterialFor(material, area).CubicCentimetres;
+                needs.Add(new WallNeed(segment, cell, material.ResourceId, quantity));
+            }
+        }
+
+        return needs;
+    }
+
+    /// <summary>The stone the walls without material ask for and no cut keeps yet, in cubic centimetres.</summary>
+    internal static long WantedStone(
+        WorkOrders orders, TerraformingParameters parameters, WorkOrderId order, ExcavatedMaterials materials)
+    {
+        var asked = WallNeeds(orders, parameters, order)
+            .Where(need => need.ResourceId == ExcavatedMaterials.Stone && IsAwaitingMaterial(orders, need.Segment))
+            .Sum(need => need.Quantity);
+        var kept = Of(orders, order)
+            .Where(source => source.Variant.ResourceId == materials.StoneId)
+            .Sum(source => source.Quantity);
+        return Math.Max(0, asked - kept);
+    }
+
     /// <summary>What the fills without earth still ask for and no cut keeps yet, in cubic centimetres.</summary>
-    internal static long Wanted(ITerrainReader terrain, WorkOrders orders, WorkOrderId order)
+    internal static long WantedEarth(
+        ITerrainReader terrain, WorkOrders orders, WorkOrderId order, ExcavatedMaterials materials)
     {
         var units = 0L;
         foreach (var fill in AwaitingFills(orders, order))
@@ -41,7 +83,9 @@ public static class CommittedEarth
                 .Sum(cell => (long)cell.Units);
         }
 
-        var kept = Of(orders, order).Sum(source => source.Quantity);
+        var kept = Of(orders, order)
+            .Where(source => source.Variant.ResourceId == materials.EarthId)
+            .Sum(source => source.Quantity);
         return Math.Max(0, (units * Outcrops.CubicCentimetresPerUnit) - kept);
     }
 
@@ -71,27 +115,41 @@ public static class CommittedEarth
         }
     }
 
-    /// <summary>Frees everything once no fill of the order is left without its reservation.</summary>
-    internal static void ReleaseIfUnwanted(WorkOrders orders, WorkOrderId order, IStorageSites storage)
+    /// <summary>Frees the earth once no fill of the order is left without its reservation, and the stone once no
+    /// wall is left without its own.</summary>
+    internal static void ReleaseIfUnwanted(
+        WorkOrders orders, WorkOrderId order, IStorageSites storage, ExcavatedMaterials materials)
     {
         if (!AwaitingFills(orders, order).Any())
         {
-            Release(orders, order, storage);
+            Release(orders, order, storage, materials.EarthId);
+        }
+
+        if (!orders.Segments.Of(order).ToArray().Any(id => IsAwaitingMaterial(orders, id)))
+        {
+            Release(orders, order, storage, materials.StoneId);
         }
     }
 
-    internal static void Release(WorkOrders orders, WorkOrderId order, IStorageSites storage)
+    /// <summary>Frees what the order keeps of one resource.</summary>
+    internal static void Release(WorkOrders orders, WorkOrderId order, IStorageSites storage, int resourceId)
     {
         foreach (var segment in orders.Segments.Of(order))
         {
-            foreach (var kept in orders.Segments.CommittedOf(segment))
+            var records = orders.Segments.CommittedOf(segment);
+            foreach (var kept in records.Where(kept => kept.Variant.ResourceId == resourceId))
             {
                 storage.ReleaseCommitment(kept.Site, kept.Variant, GroupOf(order), kept.Quantity);
             }
 
-            orders.Segments.Keep(segment, []);
+            orders.Segments.Keep(segment, records.RemoveAll(kept => kept.Variant.ResourceId == resourceId));
         }
     }
+
+    internal static bool IsAwaitingMaterial(WorkOrders orders, SegmentId id) =>
+        orders.Segments.TryGet(id, out var segment)
+        && segment is { Task: SegmentTask.Wall, State: SegmentState.Pending or SegmentState.WaitingForMaterial }
+        && orders.Segments.ReservationOf(id) is null;
 
     internal static bool IsAwaitingEarth(WorkOrders orders, SegmentId id) =>
         orders.Segments.TryGet(id, out var segment)
@@ -202,7 +260,8 @@ public static class ReleaseStalledEarthCodec
 
 /// <summary>Frees the earth of an order whose every fill left without earth has been stopped for more than the
 /// days of the works, and has no cut left to wait for (terraforming, rule 4).</summary>
-public sealed class ReleaseStalledEarthHandler(WorkOrders orders, IStorageSites storage)
+public sealed class ReleaseStalledEarthHandler(
+    WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
     : ICommandHandler<ReleaseStalledEarthCommand>
 {
     // A day of world time, a universal constant (partida/tiempo, rule 1).
@@ -226,9 +285,9 @@ public sealed class ReleaseStalledEarthHandler(WorkOrders orders, IStorageSites 
         {
             if (!CommittedEarth.HasPendingCut(orders, order)
                 && CommittedEarth.AwaitingFills(orders, order).All(stalled.Contains)
-                && CommittedEarth.Of(orders, order).Count > 0)
+                && CommittedEarth.Of(orders, order).Any(kept => kept.Variant.ResourceId == materials.EarthId))
             {
-                CommittedEarth.Release(orders, order, storage);
+                CommittedEarth.Release(orders, order, storage, materials.EarthId);
                 released++;
             }
         }

@@ -10,7 +10,8 @@ namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>Applies <see cref="ApplySegmentCommand"/>: all the cells of the segment or none.</summary>
 public sealed class ApplySegmentHandler(
-    ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage)
+    ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage,
+    TerraformingParameters parameters)
     : ICommandHandler<ApplySegmentCommand>
 {
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
@@ -52,10 +53,10 @@ public sealed class ApplySegmentHandler(
         orders.TryMove(segment.Order, WorkOrderState.Finished);
         RaiseWalls(segment.Id);
 
-        // A fill applied without a reservation leaves nothing to keep its earth for.
-        if (segment.Task == SegmentTask.Fill)
+        // A fill or a wall applied without a reservation leaves nothing to keep its material for.
+        if (segment.Task is SegmentTask.Fill or SegmentTask.Wall)
         {
-            CommittedEarth.ReleaseIfUnwanted(orders, segment.Order, storage);
+            CommittedEarth.ReleaseIfUnwanted(orders, segment.Order, storage, surplus.Materials);
         }
 
         return 0;
@@ -84,7 +85,10 @@ public sealed class ApplySegmentHandler(
     private void Deposit(in Segment cut, in Excavated excavated)
     {
         var claim = new EarthClaim(
-            CommittedEarth.GroupOf(cut.Order), cut.Id, CommittedEarth.Wanted(terrain, orders, cut.Order));
+            CommittedEarth.GroupOf(cut.Order),
+            cut.Id,
+            CommittedEarth.WantedEarth(terrain, orders, cut.Order, surplus.Materials),
+            CommittedEarth.WantedStone(orders, parameters, cut.Order, surplus.Materials));
         var deposit = surplus.Deposit(excavated, storage, claim);
         orders.Segments.Keep(cut.Id, deposit.Committed);
         foreach (var closure in deposit.Closures)

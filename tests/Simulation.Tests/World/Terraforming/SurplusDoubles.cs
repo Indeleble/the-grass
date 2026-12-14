@@ -26,6 +26,7 @@ internal static class SurplusDoubles
             ],
         }),
         Entry("stone", ResourceDefinition.Create("stone", "m3", new Mass(1_000_000))),
+        Entry("wood", ResourceDefinition.Create("wood", "m3", new Mass(1_000_000))),
     ]);
 
     // For the tests of the ground, which do not look at what is left.
@@ -35,7 +36,8 @@ internal static class SurplusDoubles
     {
         var resources = new ResourceState(Catalogue);
         var surplus = Surplus(terrain, orders, Empty(resources), substrateIds, substrates, side);
-        return new ApplySegmentHandler(terrain, editor, orders, surplus, new StorageSites(resources));
+        return new ApplySegmentHandler(
+            terrain, editor, orders, surplus, new StorageSites(resources), TerraformingSamples.Parameters);
     }
 
     public static Stockpiles Empty(ResourceState resources) =>
