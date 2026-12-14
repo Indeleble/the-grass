@@ -57,7 +57,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 010b | Confirmar el plano (partida en 010b-1 a 010b-3) | — | Partida | — | — |
 | 010b-1 | El plano listo para confirmar | Lógica | Implementada | 0016 | P-R |
 | 010b-2 | La red como lectora y estado | Lógica | Implementada | 0016, 0006 | P-R |
-| 010b-3 | Construir el plano (`roads.build`) | Integración | Lista | 0003, 0016 | P-R |
+| 010b-3 | Construir el plano (`roads.build`) | Integración | Implementada | 0003, 0016 | P-R |
 | 010c | Obra en modo de validación y cancelar | Integración | Bloqueada (010b-3) | 0003, 0016 | P-R |
 | 010d | La pasarela al construir | Integración | Bloqueada (017, 024, 018, 010c) | 0003, 0016, 0014 | P-R |
 | 011 | Editar y desmantelar la red | Lógica | Bloqueada (010b-3, 010c) | 0003 | P-R |

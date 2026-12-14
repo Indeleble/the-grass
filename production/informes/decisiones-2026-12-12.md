@@ -100,5 +100,6 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D86 | Al bajar o recortar un muro se recupera material **con la misma regla que al demoler** | terraformación, especificación |
 | D87 | Se puede levantar o subir un **muro libre**, sin desnivel que sujetar todavía | terraformación, especificación |
 | D88 | El muro sujeta **por el lado donde luego se rellene**; la pila entera sujeta hacia el mismo lado | terraformación, especificación |
+| D90 | Antes de integrar la rama del agua: **perfilar y optimizar** la gemela en el valle real (un día de SimCli cuesta unos 10 min con 24 hilos) | hidrología, montaje 018 |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
