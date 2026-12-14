@@ -343,7 +343,7 @@ public class WallDemolitionTests
     [InlineData(1, 8)]
     public void Submit_SomeSectionsThatWouldUndermineTheOthers_IsRejectedAndChangesNothing(int first, int count)
     {
-        var game = new Game(sunk: Column(WallX)[first..(first + count)]);
+        var game = new Game(raised: [.. Column(WallX).Except(Column(WallX)[first..(first + count)])]);
         var wall = game.FinishedWall();
 
         var outcome = game.TryDemolish(wall, Column(WallX)[first..(first + count)]);
@@ -375,7 +375,7 @@ public class WallDemolitionTests
     [Fact]
     public void Evaluate_AWallBesideAnotherOfItsOrder_KeepsTheSupportOfTheOther()
     {
-        var game = new Game(length: 5, sunk: Column(WallX, 5));
+        var game = new Game(length: 5, raised: [Cell(WallX, FirstZ - 1)]);
         var walls = game.FinishedWallAndNeighbour();
 
         var evaluation = game.Demolition(walls[0]);
@@ -429,10 +429,10 @@ public class WallDemolitionTests
             byte material = Stone,
             int higher = 1,
             StepDirection facing = StepDirection.East,
-            CellIndex[]? sunk = null)
+            CellIndex[]? raised = null)
         {
             (_length, _material, _facing) = (length, material, facing);
-            Terrain = TerrainOf(building, hill, higher, sunk ?? []);
+            Terrain = TerrainOf(building, hill, higher, raised ?? []);
             _storage = new StorageSites(_resources);
             Stockpiles = SurplusDoubles.Empty(_resources);
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, Stockpiles, ["silt"], Substrates, Side);
@@ -584,16 +584,16 @@ public class WallDemolitionTests
         }
 
         // The silt stands east of the wall, or west of it. The hill starts past the cell beside the wall, so
-        // that the wall itself is the same. Sunk cells stand a metre under the rest.
-        private static TerrainGrid TerrainOf(CellIndex? building, int hill, int higher, CellIndex[] sunk)
+        // that the wall itself is the same. Raised cells stand a metre over the rest.
+        private static TerrainGrid TerrainOf(CellIndex? building, int hill, int higher, CellIndex[] raised)
         {
             var surface = Enumerable.Range(0, Side * Side)
                 .Select(at => ((at % Side) - WallX) * higher)
                 .Select(side => side <= 0 ? Ground : side == 1 ? Crown : Crown + hill)
                 .ToArray();
-            foreach (var low in sunk)
+            foreach (var high in raised)
             {
-                surface[low.Value] = Ground - Metre;
+                surface[high.Value] = Ground + Metre;
             }
 
             var occupancy = new byte[Side * Side];
