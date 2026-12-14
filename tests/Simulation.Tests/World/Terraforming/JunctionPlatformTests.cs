@@ -154,7 +154,8 @@ public class JunctionPlatformTests
                 Substrates, Side);
             Roads = new RoadWorkOrders(
                 new WorkOrderValidation(Terrain, Substrates, TerraformingSamples.Parameters, orders, forecast),
-                orders);
+                orders,
+                SurplusDoubles.CancelHandler(Terrain, orders, ["silt"], Substrates));
             Orders = orders;
 
             var types = new CommandTypeRegistry();

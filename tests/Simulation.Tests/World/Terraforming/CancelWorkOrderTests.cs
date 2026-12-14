@@ -239,18 +239,18 @@ public class CancelWorkOrderTests
         Assert.Equal(WorkOrderState.Blocked, game.StateOf(blocked));
     }
 
-    private static CellIndex Cell(int x, int z) => new((z * Side) + x);
+    internal static CellIndex Cell(int x, int z) => new((z * Side) + x);
 
-    private static CellIndex[] Cells(int x, int z, int count) =>
+    internal static CellIndex[] Cells(int x, int z, int count) =>
         [.. Enumerable.Range(0, count).Select(i => Cell(x + i, z))];
 
-    private static ImmutableArray<TargetCell> Level(CellIndex[] cells, int units) =>
+    internal static ImmutableArray<TargetCell> Level(CellIndex[] cells, int units) =>
         [.. cells.Select(cell => new TargetCell(cell, new Elevation(units)))];
 
-    private static SegmentDefinition Dig(CellIndex[] cells) =>
+    internal static SegmentDefinition Dig(CellIndex[] cells) =>
         new(SegmentTask.Cut, new Duration(1), Level(cells, Ground - Metre));
 
-    private sealed class Game
+    internal sealed class Game
     {
         private const string Works = "works";
 
@@ -270,7 +270,6 @@ public class CancelWorkOrderTests
         private readonly StorageSites _storage;
         private readonly WorkOrderValidation _validation;
         private readonly CommandQueue _queue;
-        private readonly RoadWorkOrders _roads;
         private long _applied;
 
         public Game()
@@ -295,7 +294,6 @@ public class CancelWorkOrderTests
             var surplus = SurplusDoubles.Surplus(
                 Terrain, Orders, stockpiles, Game.SubstrateIds, Substrates, Side);
             _validation = new WorkOrderValidation(Terrain, Substrates, Parameters, Orders, surplus);
-            _roads = new RoadWorkOrders(_validation, Orders);
 
             var types = new CommandTypeRegistry();
             ReserveEarth.Register(types);
@@ -310,10 +308,14 @@ public class CancelWorkOrderTests
                 _storage));
             _queue.RegisterHandler(
                 new ApplySegmentHandler(Terrain, editor, Orders, surplus, _storage, Parameters));
-            _queue.RegisterHandler(new CancelWorkOrderHandler(Terrain, editor, Orders, _storage, materials));
+            var cancellation = new CancelWorkOrderHandler(Terrain, editor, Orders, _storage, materials);
+            _queue.RegisterHandler(cancellation);
+            Roads = new RoadWorkOrders(_validation, Orders, cancellation);
         }
 
         public TerrainGrid Terrain { get; }
+
+        public RoadWorkOrders Roads { get; }
 
         public WorkOrders Orders { get; } = new();
 
@@ -324,7 +326,7 @@ public class CancelWorkOrderTests
             return Orders.Create([.. evaluation.Segments], [.. evaluation.Footprint]);
         }
 
-        public WorkOrderId RoadOrder(ImmutableArray<TargetCell> area) => _roads.Create(Road, area);
+        public WorkOrderId RoadOrder(ImmutableArray<TargetCell> area) => Roads.Create(Road, area);
 
         public WorkOrderId Walled(StepDirection highSide, params CellIndex[] cells) =>
             Walled(highSide, [], cells);
