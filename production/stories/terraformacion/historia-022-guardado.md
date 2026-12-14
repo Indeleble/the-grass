@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-016-cierres-y-escalon-abierto.md, production/stories/terraformacion/historia-019-lotes-de-terraza.md, production/stories/terraformacion/historia-025-bloqueado-y-revalidacion.md y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
+- Depende de: production/stories/terraformacion/historia-016-cierres-y-escalon-abierto.md, production/stories/terraformacion/historia-019-2-balance-y-cancelacion-del-lote.md, production/stories/terraformacion/historia-025-bloqueado-y-revalidacion.md y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
 - Desbloquea: historia 023 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
