@@ -133,6 +133,11 @@ Recomendación: la 1 (no cambia el resultado; es una enmienda pequeña de agua-n
 - `[PREGUNTA: aplicada la recomendada: el río apagado no se guarda; una partida cargada vuelve a tenerlo. Es una opción de pruebas y de consola, no del jugador]`
 - **Pruebas lentas fuera de `Water` que no terminan por el río:** solo las de `tests/Simulation.Tests/SimCli/SimCliProcessTests.cs` (13, de 1 a 3 días cada una, a unos 6 min por día). Todas pasan por `tools/SimCli`, que no es de esta sesión: ver el informe. Las demás lentas que crean la partida real (`SessionCreationTests`, `HostedGameTests`) no avanzan pasos o avanzan uno, y las de `Session` montan con `SessionFixture.Request()`, que ya va sin río.
 
+### Nota: `--no-river` en SimCli (2026-12-14, aprobado por el usuario)
+- `SimCli --no-river` crea la partida con `NewGameRequest.River = false` y la cabecera escribe `river: off` (con río no se escribe nada). Es la sugerencia 3 de la revisión de D104. Archivos: `SimCliOptions.cs`, `Program.cs`, `RunReport.cs` y `SimCliProcessTests.cs`; las pruebas lentas van con `--no-river`.
+- **Fallo inicial**: `Run_Help_PrintsEveryOptionAndSucceeds` («Not found: "--no-river"») y `Run_TwoDays_...` (SimCli rechazaba la opción y no imprimía hashes).
+- **Verde**: las 27 de `Category=Slow&FullyQualifiedName~SimCli`, en **41,6 min**, y las 9 rápidas de SimCli. `Run_HashEachStep_PrintsOneHashPerStep` se lleva 36 min 41 s (calcula el hash completo en cada uno de sus 2520 pasos); las demás suman unos 5 min.
+
 ## Fuera de alcance
 - Solver de GPU y su montaje en `Game` (hidrología 029 y 013). Humedad, acuífero y estados por celda (sus historias amplían el mismo montaje).
 
