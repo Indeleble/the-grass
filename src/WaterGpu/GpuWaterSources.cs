@@ -34,6 +34,7 @@ internal sealed class GpuWaterSources : IDisposable
     private Rid _served;
     private Rid _overflows;
     private int _withdrawals;
+    private int _transfers;
 
     /// <exception cref="InvalidOperationException">The shader does not compile on this device.</exception>
     public GpuWaterSources(RenderingDevice device, int cellCount)
@@ -57,6 +58,7 @@ internal sealed class GpuWaterSources : IDisposable
         // Checked before anything is freed: a rejected input leaves the last step readable.
         FreeStep();
         _withdrawals = input.Withdrawals.Count;
+        _transfers = input.Transfers.Count;
         _served = NewBuffer(new uint[input.Withdrawals.Count + input.Transfers.Count]);
         _overflows = NewBuffer(new uint[1]);
         var rain = new int[input.Rain.Count];
@@ -73,6 +75,13 @@ internal sealed class GpuWaterSources : IDisposable
         _stepSet = GpuCompute.UniformSet(_device, _shader, 0, bindings);
         Dispatch(requests.Count, arrivals.Count, rain.Length);
     }
+
+    /// <summary>
+    /// The buffers of the last step that the summary copies without reading them: what was served (withdrawals,
+    /// then transfers) and the overflow count, one word.
+    /// </summary>
+    public (Rid Served, int Withdrawals, int Transfers, Rid Overflows) Results =>
+        (_served, _withdrawals, _transfers, _overflows);
 
     /// <summary>Blocking: one read for what was served and one for the overflow count.</summary>
     /// <exception cref="InvalidOperationException">No step has been applied.</exception>

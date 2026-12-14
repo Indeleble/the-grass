@@ -104,6 +104,9 @@ internal sealed class GpuWaterCore : IDisposable
         _device.ComputeListEnd();
     }
 
+    /// <summary>What left through each outlet in the step, two words each (D41), for the summary to copy.</summary>
+    public (Rid Buffer, int Outlets) Outflow => (_outflow, _outletCount);
+
     /// <summary>Blocking: the units that left through the outlets in the step.</summary>
     public long ReadOutflow()
     {

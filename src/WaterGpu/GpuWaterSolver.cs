@@ -21,8 +21,6 @@ internal sealed record GpuServedWater(int[] Withdrawals, int[] Transfers, uint O
 /// </summary>
 public sealed class GpuWaterSolver : IWaterSolver
 {
-    private const string PendingReads = "The summary and the sheet of the GPU are hydrology 029c.";
-
     // The one climate region of the valley (StormRain.ValleyRegion of the twin, which is internal to Simulation).
     private const int ValleyRegion = 0;
 
@@ -31,11 +29,20 @@ public sealed class GpuWaterSolver : IWaterSolver
     private readonly GpuWaterBuffers _buffers;
     private readonly GpuWaterSources _sources;
     private readonly GpuWaterCore _core;
+    private readonly GpuWaterSummary _summary;
+    private readonly GpuWaterReadback _summaryReads;
+    private readonly GpuWaterReadback _sheetReads;
 
     private long _step;
     private int _substeps;
     private int _pendingSubsteps;
+    private long _riverInflow;
+    private long? _requestedSheet;
+    private long? _sheetStep;
     private bool _disposed;
+
+    // Why the solver is invalid until the next Load (D42 and hydrology 041), or null.
+    private string? _failure;
 
     /// <param name="bed">The effective bed of every cell: terrain plus obstacle.</param>
     /// <param name="parameters">Those of data/: the coefficients of each step come from them.</param>
@@ -55,13 +62,17 @@ public sealed class GpuWaterSolver : IWaterSolver
         _bedUnits = bed.Select(BedUnits).ToArray();
         var device = MainDevice();
         _buffers = new GpuWaterBuffers(device, shape, _bedUnits);
+        _summaryReads = new GpuWaterReadback(device);
+        _sheetReads = new GpuWaterReadback(device);
         try
         {
             _sources = new GpuWaterSources(device, shape.CellCount);
             _core = new GpuWaterCore(device, _buffers, shape, parameters);
+            _summary = new GpuWaterSummary(device, _buffers, shape);
         }
         catch
         {
+            _core?.Dispose();
             _sources?.Dispose();
             _buffers.Dispose();
             throw;
@@ -73,8 +84,19 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     /// <summary>For the harness only: uploads the buffers without the checks of a <see cref="WaterState"/>, so
     /// that a NaN or a negative water reaches the GPU.</summary>
-    internal void LoadUnchecked(int[] water, uint[] flowBits, int[] remainders) =>
-        throw new NotImplementedException(PendingReads);
+    internal void LoadUnchecked(int[] water, uint[] flowBits, int[] remainders)
+    {
+        _buffers.Upload(water, flowBits, remainders);
+        StartOver();
+    }
+
+    /// <summary>For the harness only: the summary of the loaded state as if <paramref name="step"/> had just ended,
+    /// as the core caps every flow and a loaded NaN would not outlive a step.</summary>
+    internal void SummarizeLoaded(long step)
+    {
+        _step = step;
+        FinishStep();
+    }
 
     /// <exception cref="ArgumentException">A state of another grid, or a cell whose bed × 4 + water does not fit
     /// 32 bits (the twin, with long, has no such limit). Nothing changes on the GPU.</exception>
@@ -92,14 +114,15 @@ public sealed class GpuWaterSolver : IWaterSolver
         state.CopyTo(water, flowBits, remainders);
         ThrowIfASurfaceOverflows(water);
         _buffers.Upload(water, flowBits, remainders);
-        _pendingSubsteps = 0;
+        StartOver();
     }
 
     /// <summary>
     /// Applies the edits of the bed and the sources of the step on the GPU, before any substep, as the twin does at
     /// its first: every extraction, then the arrivals, then the rain.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The step before still has substeps to run.</exception>
+    /// <exception cref="InvalidOperationException">The step before still has substeps to run, or the solver is
+    /// invalid.</exception>
     /// <exception cref="NotSupportedException">The rain of a region other than the valley's, as in the twin.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map, or an edited bed beyond the
@@ -108,6 +131,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
+        ThrowIfFailed();
         ThrowIfMidStep();
         if (input.Rain.Any(rain => rain.Region != ValleyRegion))
         {
@@ -122,38 +146,84 @@ public sealed class GpuWaterSolver : IWaterSolver
         _step = worldStep;
         _substeps = substeps;
         _pendingSubsteps = substeps;
+        _riverInflow = input.RiverInflows.Sum(inflow => (long)inflow.Units);
     }
 
+    /// <summary>The step that ends here asks for its summary, and for its sheet if it was asked for.</summary>
     public int Advance(int maxSubsteps)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxSubsteps);
+        ThrowIfFailed();
 
-        var run = Math.Min(maxSubsteps, _pendingSubsteps);
-        if (run > 0)
+        try
         {
-            _core.Run(_substeps - _pendingSubsteps, run, ComputeEveryChunk);
-            _pendingSubsteps -= run;
+            return Run(maxSubsteps);
         }
-
-        return _pendingSubsteps;
+        catch (Exception failure)
+        {
+            // Half a step is no state at all (hydrology 041).
+            _failure = $"Step {_step} failed half way: {failure.Message} Load a state to go on.";
+            throw;
+        }
     }
 
-    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
-        throw new NotImplementedException(PendingReads);
+    /// <exception cref="InvalidOperationException">The summary says the state is invalid (D42): so is the solver,
+    /// until the next Load.</exception>
+    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary)
+    {
+        ThrowIfFailed();
+        summary = _summaryReads.TryTake(worldStep, out var bytes) ? Valid(worldStep, bytes) : null!;
 
-    public WaterChunkSummary WaitSummary(long worldStep) => throw new NotImplementedException(PendingReads);
+        return summary is not null;
+    }
 
-    public void RequestSheet(long worldStep) => throw new NotImplementedException(PendingReads);
+    /// <exception cref="InvalidOperationException">The step has not finished, or its state is invalid.</exception>
+    public WaterChunkSummary WaitSummary(long worldStep)
+    {
+        ThrowIfFailed();
 
-    public bool TryTakeSheet(out WaterSheet sheet) => throw new NotImplementedException(PendingReads);
+        return _summaryReads.Holds(worldStep)
+            ? Valid(worldStep, _summaryReads.Wait(worldStep))
+            : throw new InvalidOperationException($"Step {worldStep} has not finished.");
+    }
 
-    public WaterSheet WaitSheet(long worldStep) => throw new NotImplementedException(PendingReads);
+    /// <summary>As the twin: the sheet of a step that has ended is copied now; otherwise when it ends.</summary>
+    public void RequestSheet(long worldStep)
+    {
+        ThrowIfFailed();
+        _requestedSheet = worldStep;
+        if (worldStep == _step && _pendingSubsteps == 0)
+        {
+            CaptureSheet();
+        }
+    }
 
-    /// <summary>Blocking: one read per buffer.</summary>
-    /// <exception cref="InvalidOperationException">The step still has substeps to run.</exception>
+    public bool TryTakeSheet(out WaterSheet sheet)
+    {
+        ThrowIfFailed();
+        sheet = _sheetStep is { } step && _sheetReads.TryTake(step, out var bytes) ? Sheet(step, bytes) : null!;
+
+        return sheet is not null;
+    }
+
+    public WaterSheet WaitSheet(long worldStep)
+    {
+        ThrowIfFailed();
+
+        return _sheetStep == worldStep
+            ? Sheet(worldStep, _sheetReads.Wait(worldStep))
+            : throw new InvalidOperationException($"No sheet of step {worldStep} was asked for and finished.");
+    }
+
+    /// <summary>Blocking: one read per buffer, after every summary in flight, so that no invalid state is saved.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The step still has substeps to run, or the state is invalid.
+    /// </exception>
     public WaterState ExportState()
     {
+        ThrowIfFailed();
         ThrowIfMidStep();
+        ThrowIfAnyStepInvalid();
 
         var water = new int[_shape.CellCount];
         var flowBits = new uint[_shape.FaceCount];
@@ -168,7 +238,7 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     /// <summary>
     /// Blocking, for the harness only: what the sources of the step served, in the order of the input, and how
-    /// many cell sums overflowed int32. The asynchronous read is hydrology 029c.
+    /// many cell sums overflowed int32.
     /// </summary>
     internal GpuServedWater ReadServed() => _sources.ReadServed();
 
@@ -197,9 +267,91 @@ public sealed class GpuWaterSolver : IWaterSolver
         }
 
         _disposed = true;
+        _summary.Dispose();
+        _summaryReads.Dispose();
+        _sheetReads.Dispose();
         _core.Dispose();
         _sources.Dispose();
         _buffers.Dispose();
+    }
+
+    private int Run(int maxSubsteps)
+    {
+        var run = Math.Min(maxSubsteps, _pendingSubsteps);
+        if (run > 0)
+        {
+            _core.Run(_substeps - _pendingSubsteps, run, ComputeEveryChunk);
+            _pendingSubsteps -= run;
+            if (_pendingSubsteps == 0)
+            {
+                FinishStep();
+            }
+        }
+
+        return _pendingSubsteps;
+    }
+
+    private void FinishStep()
+    {
+        _summary.Record(_step, _summaryReads, _sources, _core, _riverInflow);
+        if (_requestedSheet == _step)
+        {
+            CaptureSheet();
+        }
+    }
+
+    private void CaptureSheet()
+    {
+        _sheetReads.RequestCopy(_step, _buffers.Water, _shape.CellCount * sizeof(int));
+        _sheetStep = _step;
+        _requestedSheet = null;
+    }
+
+    private WaterSheet Sheet(long step, byte[] bytes)
+    {
+        var water = new int[_shape.CellCount];
+        Buffer.BlockCopy(bytes, 0, water, 0, Buffer.ByteLength(water));
+        _sheetStep = null;
+
+        return new WaterSheet(step, water);
+    }
+
+    private WaterChunkSummary Valid(long step, byte[] bytes)
+    {
+        _failure = GpuWaterSummary.FaultOf(bytes, step);
+        ThrowIfFailed();
+
+        return _summary.Decode(step, bytes);
+    }
+
+    // The summaries in flight arrive now: a state is not exported past one that says it is invalid.
+    private void ThrowIfAnyStepInvalid()
+    {
+        _summaryReads.SettleAll();
+        _failure = _summaryReads.Arrived()
+            .Select(read => GpuWaterSummary.FaultOf(read.Bytes, read.Step))
+            .FirstOrDefault(fault => fault is not null);
+        ThrowIfFailed();
+    }
+
+    private void ThrowIfFailed()
+    {
+        if (_failure is not null)
+        {
+            throw new InvalidOperationException(_failure);
+        }
+    }
+
+    // A new state: nothing read before it is of it.
+    private void StartOver()
+    {
+        _pendingSubsteps = 0;
+        _failure = null;
+        _requestedSheet = null;
+        _sheetStep = null;
+        _summaryReads.Clear();
+        _sheetReads.Clear();
+        _summary.Clear();
     }
 
     // The Compatibility renderer has no rendering device, and so no compute (ADR-0001 D2).
