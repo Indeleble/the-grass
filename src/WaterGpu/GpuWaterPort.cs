@@ -19,6 +19,12 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
     /// <summary>Why the water of the game is computed on the processor; null while it is on the GPU.</summary>
     public string? Warning { get; private set; }
 
+    /// <summary>
+    /// The GPU solver for a new game (D91): without a GPU that can compute the water, the twin a game has by
+    /// default.
+    /// </summary>
+    public WaterSolverFactory Solver => Into(new SessionPorts()).WaterSolver;
+
     /// <returns>The ports with the GPU solver; the one they had is what a game falls back on.</returns>
     public SessionPorts Into(SessionPorts ports)
     {

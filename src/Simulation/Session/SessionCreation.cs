@@ -40,15 +40,17 @@ public static class SessionCreation
     {
         ArgumentNullException.ThrowIfNull(request);
         var steps = Steps(request.Content);
+        var ports = PortsOf(request);
         var orchestrator = new CreationOrchestrator<GameSession>(
             steps,
             terrain => mount(new SessionRequest(
-                request.Content, request.Seed, request.Mods, request.Ports, terrain, request.DeferredDelaySteps)));
+                request.Content, request.Seed, request.Mods, ports, terrain, request.DeferredDelaySteps)));
         var session = orchestrator.Create(new CreationRequest(request.Seed, request.MapSizeM));
         return new NewGameResult(session, steps.OfType<ValidationStep>().Single().Rejection);
     }
 
-    internal static SessionPorts PortsOf(NewGameRequest request) => throw new NotImplementedException();
+    internal static SessionPorts PortsOf(NewGameRequest request) =>
+        request.WaterSolver is { } solver ? request.Ports with { WaterSolver = solver } : request.Ports;
 
     internal static ICreationStep[] Steps(ContentSet content) =>
     [
