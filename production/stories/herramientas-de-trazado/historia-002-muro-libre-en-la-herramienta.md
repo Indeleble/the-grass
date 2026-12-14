@@ -1,0 +1,47 @@
+# Historia 002: Muro libre en la herramienta, «sigue el terreno» o «plana»
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: **Bloqueada**
+> **Capa**: Presentación
+> **Tipo**: UI
+> **Estimación**: L (probable partición al desbloquear)
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-14
+
+## Bloqueada por
+- El plano común de las herramientas (trazo, confirmar, descartar, deshacer): **sin historia**.
+- Paneles y campos de herramienta en `Game` y envío de comandos desde `Game`: **sin historia**.
+- Render 016, 018 y 019 (terreno, entrada de Godot y escena del valle): sin hacer.
+- Terraformación 027 (muro libre) y 036 (coronación en el encargo): sin hacer.
+
+## Contexto
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 y 23; `mundo/terraformacion`, regla 9a
+**ADR**: ADR-0003, ADR-0010, ADR-0027 (aprobados)
+**Ensamblados**: Presentation, Game · **APIs de Godot**: `Control` (a concretar)
+
+## Criterios de aceptación
+- [ ] CA-100: tipo «libre», línea en llano y 2 m: no pide cotas de los lados; un solo encargo con el muro, con su material y trabajo.
+- [ ] CA-101: cambiar entre «sigue el terreno» y «plana» cambia vista previa y coste; al abrir por primera vez, «sigue el terreno». Con captura.
+- [ ] Sin lado alto que elegir ni mostrar (D95). El tipo «con desnivel» sigue como hoy en la especificación (CA-72).
+- [ ] La forma se ve libre, sin casillas (D37). Textos en `data/locale/en/` y `es/`.
+
+## Archivos (orientativos; se fijan al desbloquear)
+- src/Presentation/Tools/WallToolState.cs
+- src/Presentation/Tools/WallPlan.cs
+- src/Game/Tools/WallToolPanel.cs
+- data/locale/en/ y data/locale/es/
+
+## Casos de prueba
+CA-100 y CA-101 de `pruebas.md` de herramientas de trazado.
+
+## Evidencias
+Test xUnit de la lógica y captura con godot-mcp-runtime revisada por el usuario.
+
+## Dependencias
+- Depende de: [001](historia-001-altura-y-cota-de-coronacion.md) y lo de «Bloqueada por».
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
