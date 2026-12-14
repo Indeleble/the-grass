@@ -30,6 +30,8 @@ public enum BackTrigger
 /// <summary>Which tool and sub-tool are active, and with them which input profile (rules 2, 7 and 9).</summary>
 public sealed class ToolSelector
 {
+    private const string NoToolProfileId = "no_tool";
+
     private static readonly SubTool[] RoadSubTools = [SubTool.Draw, SubTool.Edit, SubTool.Path, SubTool.Footbridge];
 
     private static readonly SubTool[] TerrainSubTools =
@@ -58,8 +60,6 @@ public sealed class ToolSelector
             throw new ArgumentException($"Missing input profiles: {string.Join(", ", missing)}.", nameof(profiles));
         }
     }
-
-    private const string NoToolProfileId = "no_tool";
 
     /// <summary>Null when no tool is open.</summary>
     public ToolKind? Active { get; private set; }
