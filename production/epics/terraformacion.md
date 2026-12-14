@@ -57,7 +57,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 012-3 | Material del muro y piedra comprometida | Lógica | Implementada | 0003, 0004, 0006, 0008 | P-F |
 | 012b-1 | Pedir la demolición de un muro | Lógica | Implementada | 0003, 0006, 0008 | P-F |
 | 012b-2 | Ejecutar la demolición de un muro | Lógica | Implementada | 0003, 0006, 0008 | P-F |
-| 012b-3 | Lo que queda del muro sigue sujetando | Lógica | Lista | 0003, 0008 | P-F |
+| 012b-3 | Lo que queda del muro sigue sujetando | Lógica | Implementada | 0003, 0008 | P-F |
 | 013a | Datos de la generación a la vista | Lógica | Lista (reclama archivos de generación y rejilla) | 0008, 0009 | — |
 | 013 | Roca y paredes | Lógica | Lista | 0008, 0009 | P-F |
 | 014a-1 | Puerto, lector y grupo del camino | Integración | Implementada | 0016, 0003, 0008 | P-F |
