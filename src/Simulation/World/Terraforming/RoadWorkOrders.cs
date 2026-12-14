@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -55,21 +56,10 @@ public interface IRoadWorkOrderReader
 
 /// <summary>How a road asks for the order of one of its segments, or gives it up, inside its own command, so
 /// that both happen or neither does.</summary>
-public interface IRoadWorkOrders : IRoadWorkOrderReader, IOwnerWriteAccess
+public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, IOwnerWriteAccess
 {
-    /// <summary>Whether the order can be built: the validation of any other order, told its group, and the
-    /// slope of its platforms.</summary>
-    /// <param name="surface">The level of each cell of the strip.</param>
-    /// <param name="platforms">Those of the junctions the segment reaches, if any; they prevail over the
-    /// strip.</param>
-    /// <param name="nodes">The nodes the segment ends at.</param>
-    WorkOrderEvaluation Evaluate(
-        RoadGroupId group,
-        ReadOnlySpan<TargetCell> surface,
-        ImmutableArray<JunctionPlatform> platforms = default,
-        ImmutableArray<RoadNodeCells> nodes = default);
-
-    /// <summary>Confirms the order; only after <see cref="Evaluate"/> accepts it.</summary>
+    /// <summary>Confirms the order; only after <see cref="IRoadEarthworksReader.Evaluate"/> accepts it.
+    /// </summary>
     /// <exception cref="InvalidOperationException">The order cannot be built.</exception>
     WorkOrderId Create(
         RoadGroupId group,
@@ -94,6 +84,13 @@ public sealed class RoadWorkOrders(
     // value, never reached by either count.
     private const long RoadCommitGroups = 1L << 62;
 
+    /// <summary>Whether the order can be built: the validation of any other order, told its group, and the
+    /// slope of its platforms.</summary>
+    /// <param name="group">The road.</param>
+    /// <param name="surface">The level of each cell of the strip.</param>
+    /// <param name="platforms">Those of the junctions the segment reaches, if any; they prevail over the
+    /// strip.</param>
+    /// <param name="nodes">The nodes the segment ends at.</param>
     public WorkOrderEvaluation Evaluate(
         RoadGroupId group,
         ReadOnlySpan<TargetCell> surface,

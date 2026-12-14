@@ -4,6 +4,7 @@ using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -11,7 +12,7 @@ namespace TheGrass.Simulation.Roads;
 /// The confirmed network as state: roads, nodes and sections in entity tables (ADR-0006), with the chunk
 /// index of the sections that are not in a final state (ADR-0016 D10). It does not validate drawings.
 /// </summary>
-public sealed class RoadNetwork
+public sealed partial class RoadNetwork
 {
     private const string Owner = "roads";
 
@@ -22,19 +23,29 @@ public sealed class RoadNetwork
     private readonly OwnerIndex<RoadSectionId, RoadId> _sectionRoads;
     private readonly Column<RoadSectionDraft> _sectionData;
     private readonly Column<RoadSectionCondition> _conditions;
+    // Derived from the stroke: kept so that reading an axis does not sample it again.
+    private readonly Column<ReadOnlyMemory<Mm2>> _axes;
+    // Identifiers start at 1, so the default value stands for no order.
+    private readonly Column<WorkOrderId> _workOrders;
     private readonly NetworkChunkIndex _chunks;
+    private readonly int _chunksX;
+    private readonly int _chunksZ;
+    private readonly int _chunkSideMm;
     private readonly long _mapWidthMm;
     private readonly long _mapDepthMm;
 
     public RoadNetwork(int chunksX, int chunksZ, int chunkSideMm)
     {
         _chunks = new(chunksX, chunksZ, chunkSideMm);
+        (_chunksX, _chunksZ, _chunkSideMm) = (chunksX, chunksZ, chunkSideMm);
         _mapWidthMm = (long)chunksX * chunkSideMm;
         _mapDepthMm = (long)chunksZ * chunkSideMm;
         _nodeData = _nodes.AddColumn<NodeData>(Owner);
         _sectionRoads = _sections.AddOwnerIndex<RoadId>(Owner);
         _sectionData = _sections.AddColumn<RoadSectionDraft>(Owner);
         _conditions = _sections.AddColumn<RoadSectionCondition>(Owner);
+        _axes = _sections.AddColumn<ReadOnlyMemory<Mm2>>(Owner);
+        _workOrders = _sections.AddColumn<WorkOrderId>(Owner);
     }
 
     /// <summary>Every section, final ones included, in ascending id order.</summary>
@@ -70,6 +81,20 @@ public sealed class RoadNetwork
         return new(
             id, data.Road, data.Start, data.End, data.TypeId, data.WidthMm, data.PlanMode, data.ProfileMode,
             data.Stroke, _conditions[row]);
+    }
+
+    /// <summary>The terraforming order of the section; none until one is remembered.</summary>
+    public WorkOrderId? WorkOrderOf(RoadSectionId id)
+    {
+        var order = _workOrders[RowOf(_sections, id)];
+
+        return order == default ? null : order;
+    }
+
+    public void RememberWorkOrder(RoadSectionId id, WorkOrderId order)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(order.Value, nameof(order));
+        _workOrders[RowOf(_sections, id)] = order;
     }
 
     /// <summary>The sections a road groups, in ascending id order.</summary>
@@ -177,6 +202,7 @@ public sealed class RoadNetwork
         for (var row = 0; row < _sections.Count; row++)
         {
             Write(writer, _sectionData[row], _conditions[row]);
+            writer.Write(_workOrders[row].Value);
         }
     }
 
@@ -226,6 +252,8 @@ public sealed class RoadNetwork
         _sectionRoads.SetOwner(row, draft.Road);
         _sectionData[row] = draft;
         _conditions[row] = condition;
+        _axes[row] = axis;
+        _workOrders[row] = default;
         _chunks.Add(id.Value, axis);
 
         return id;
