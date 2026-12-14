@@ -34,6 +34,7 @@ internal static class ReadbackCases
         ["invalid-nan"] = () => Invalid(NotFinite, "not finite", stepFirst: false),
         ["invalid-negative"] = () => Invalid(Negative, "negative", stepFirst: true),
         ["invalid-overflow"] = InvalidOverflow,
+        ["invalid-surface"] = () => Invalid(BeyondInt32, "bed plus water", stepFirst: false),
         ["measure-films"] = () => Measure("films after a storm", FilmsEverywhere),
         ["measure-reservoir"] = () => Measure("reservoir of 30 m", Reservoir),
         ["measure-export"] = MeasureExport,
@@ -341,6 +342,10 @@ internal static class ReadbackCases
         flowBits[2 * 33] = BitConverter.SingleToUInt32Bits(float.NaN);
 
     private static void Negative(int[] water, uint[] flowBits) => water[900] = -5;
+
+    // The second debt of 029b: the first cell has a bed of metres, so its bed in water units plus this water
+    // passes int32.
+    private static void BeyondInt32(int[] water, uint[] flowBits) => water[0] = int.MaxValue - 1;
 
     private static (Elevation[] Bed, WaterState Start) FilmsEverywhere(GridShape shape)
     {
