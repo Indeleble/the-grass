@@ -1,7 +1,7 @@
 # Historia 012b-3: Lo que queda del muro sigue sujetando
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -31,10 +31,10 @@ Coincide con D75 y no se cambia: un muro terminado impide el encargo que le quit
 No dice cómo terminar el talud junto a un muro que queda.
 
 ## Criterios de aceptación
-- [ ] Demoler secciones contiguas de un muro con desnivel cuyo talud cortaría, junto a una sección que queda, por debajo de lo que la sujeta (vecina del lado alto bajo su coronación, o cualquier vecina bajo su base, también en diagonal) se rechaza con `wall_without_support` y no cambia nada.
-- [ ] Demoler secciones contiguas de un muro sin desnivel (lado bajo relleno hasta la coronación) es construible; al ejecutarlo desaparecen solo esas secciones, y un encargo posterior que quite el apoyo a una de las que quedan se rechaza con `wall_without_support`.
-- [ ] Demoler el muro entero se comporta como hasta ahora (CA-94a y CA-94b, talud de 3,22 m ± una celda).
-- [ ] Las secciones de otro muro del mismo encargo siguen contando para el apoyo, también si comparten celdas con las que se demuelen y sujetan hacia otro lado.
+- [x] Demoler secciones contiguas de un muro con desnivel cuyo talud cortaría, junto a una sección que queda, por debajo de lo que la sujeta (vecina del lado alto bajo su coronación, o cualquier vecina bajo su base, también en diagonal) se rechaza con `wall_without_support` y no cambia nada. — `Submit_SomeSectionsOfAWallThatHoldsAStep_IsRejectedAndChangesNothing`
+- [x] Demoler secciones contiguas de un muro sin desnivel (lado bajo relleno hasta la coronación) es construible; al ejecutarlo desaparecen solo esas secciones, y un encargo posterior que quite el apoyo a una de las que quedan se rechaza con `wall_without_support`. — `Run_SomeSections_LeavesTheWallWithTheOthers`, `Evaluate_ACutBesideASectionLeftStanding_IsRejected`
+- [x] Demoler el muro entero se comporta como hasta ahora (CA-94a y CA-94b, talud de 3,22 m ± una celda). — `Evaluate_AWallThatHoldsAStep_CutsABatterOnTheHighSide` y los demás de muro entero
+- [x] Las secciones de otro muro del mismo encargo siguen contando para el apoyo, también si comparten celdas con las que se demuelen y sujetan hacia otro lado. — `Evaluate_AWallBesideAnotherOfItsOrder_KeepsTheSupportOfTheOther` (compartir celda no es posible: ver Desviaciones)
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada]` Se aplica el texto de la especificación: se rechaza. **Consecuencia:** en un muro con desnivel apreciable, casi ninguna demolición parcial será construible, porque el talud desde las secciones demolidas llega en diagonal a la tierra de las que quedan. La alternativa (un remate del muro: el talud respeta la tierra de lo que queda y se admite un escalón lateral en los extremos del hueco) cambia la regla 9 y la regla 8 y necesita aprobación.
@@ -61,7 +61,16 @@ Submit_SomeSectionsOfAWallThatHoldsAStep_IsRejectedAndChangesNothing(first: 0, c
 Submit_SomeSectionsOfAWallThatHoldsAStep_IsRejectedAndChangesNothing(first: 1, count: 9) [FAIL]  Expected: False  Actual: True
 Con error: 3, Superado: 23, Total: 26
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet build TheGrass.sln` 0 avisos y `dotnet format --verify-no-changes` limpio; `dotnet test TheGrass.sln --filter "Category!=Slow"` 7544 + 1303 pasan, 0 fallan; lentas de `Terraforming` 12 pasan.
+
+## Desviaciones
+- Criterio 4, «comparten celdas»: un encargo no admite dos muros en una celda (`ConfirmWorkOrder.CheckWalls`), así que se prueba con un muro vecino del mismo encargo. Por lo mismo basta excluir por encargo y celda, sin el lado alto.
+- Las pruebas de la 012b-1 y 012b-2 que demolían parte de un muro con desnivel rellenan antes el lado bajo.
+- Sin soak (decisión del usuario).
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED · Archivos: `WallDemolition.cs`, `WallDemolitionTests.cs`
+Sin cambios obligatorios ni sugerencias. La consecuencia de rechazar casi toda demolición parcial con desnivel ya está anotada en Notas de implementación (D81).
 
 ## Dependencias
 - Depende de: ninguna sin hacer. Implementadas (sin cerrar): production/stories/terraformacion/historia-012b-1-pedir-la-demolicion.md e historia-012b-2-ejecutar-la-demolicion.md
