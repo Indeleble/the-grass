@@ -1,7 +1,7 @@
 # Historia 012b-1: Pedir la demolición de un muro
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -57,8 +57,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `CS0246: WallDemolition` no existe (commit del test).
+**Verde final** (lo rellena /dev-story): `WallDemolitionTests` 15/15; `World.Terraforming` y `Architecture` 888/888; build y formato sin avisos. Sin soak (cierre-sin-soak).
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: WallDemolition, DemolishWall*, SegmentState, WorkOrderValidation
+1. `TryStep` repite el de `WallPlan` — Consecuencia: dos sitios que cambiar para el paso de una celda — Propuesta: unificar en la 012b-2 (toca `Walls.cs`)
+2. [PREGUNTA: aplicada la recomendada] «El muro que se demuele» es el muro entero, también al demoler solo parte: los segmentos que quedan no cuentan para el apoyo ni para el talud. Si contaran, ninguna demolición parcial de un muro con desnivel sería construible — Consecuencia: junto al corte, un segmento que queda puede perder la tierra que sostenía — Propuesta: confirmar con el usuario
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md y production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md (las tres implementadas; ninguna dependencia sin hacer)

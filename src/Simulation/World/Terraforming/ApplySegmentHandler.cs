@@ -46,12 +46,17 @@ public sealed class ApplySegmentHandler(
             }
         }
 
+        if (segment.Task == SegmentTask.Demolition)
+        {
+            TakeDown(segment.Id);
+        }
+
         // Each move is refused when it does not apply: the order is already started, or has segments left.
         orders.TryMove(segment.Order, WorkOrderState.Started);
         orders.TryMove(segment.Id, SegmentState.InProgress);
         orders.TryMove(segment.Id, SegmentState.Finished);
         orders.TryMove(segment.Order, WorkOrderState.Finished);
-        RaiseWalls(segment.Id);
+        RaiseWalls(segment);
 
         // A fill or a wall applied without a reservation leaves nothing to keep its material for.
         if (segment.Task is SegmentTask.Fill or SegmentTask.Wall)
@@ -63,16 +68,18 @@ public sealed class ApplySegmentHandler(
     }
 
     // A finished wall counts as ground up to its crown and never lowers it, so the rise of its cell is worked
-    // out again whenever the ground of the cell changes (rule 9).
-    private void RaiseWalls(SegmentId finished)
+    // out again whenever the ground of the cell changes (rule 9), and goes with the last wall in it.
+    private void RaiseWalls(in Segment finished)
     {
         var walls = new StandingWalls(terrain.Shape, StandingWalls.Finished(orders));
         var rises = new List<CellThickness>();
-        foreach (var (cell, _) in orders.Segments.CellsOf(finished))
+        foreach (var (cell, _) in orders.Segments.CellsOf(finished.Id))
         {
-            if (walls.TryGetCrown(cell, out var crown))
+            var isWalled = walls.TryGetCrown(cell, out var crown);
+            if (isWalled || finished.Task == SegmentTask.Demolition)
             {
-                rises.Add(new CellThickness(cell, Math.Max(0, crown.Units - terrain.Surface(cell).Units)));
+                var rise = isWalled ? Math.Max(0, crown.Units - terrain.Surface(cell).Units) : 0;
+                rises.Add(new CellThickness(cell, rise));
             }
         }
 
@@ -80,6 +87,36 @@ public sealed class ApplySegmentHandler(
         {
             editor.Apply(TerrainEdit.ObstacleRise(rises.ToArray()));
         }
+    }
+
+    // The material the built wall still had reserved is freed where it is; only the rest enters a stockpile,
+    // so that none of it counts twice.
+    private void TakeDown(SegmentId demolition)
+    {
+        WallDemolition.TryFindStanding(orders, demolition, out var wall, out var section);
+        var built = section.Segment;
+        var need = CommittedEarth.WallNeeds(orders, parameters, wall.Order).First(one => one.Segment == built);
+        var quantity = need.Quantity - Free(built, wall.Order);
+        foreach (var closure in surplus.Recover(need.ResourceId, quantity, need.Cell, storage))
+        {
+            StockpileHandler.KeepOccupancy(editor, closure);
+        }
+
+        orders.Walls.Remove(wall.Id, built);
+    }
+
+    // Stone that had come from a cut goes back to what its order keeps before it is let go.
+    private long Free(SegmentId built, WorkOrderId order)
+    {
+        if (orders.Segments.ReservationOf(built) is not { } reservation)
+        {
+            return 0;
+        }
+
+        CommittedEarth.Return(orders.Segments, reservation, storage, CommittedEarth.GroupOf(orders, order));
+        orders.Segments.Reserve(built, default);
+        CommittedEarth.ReleaseIfUnwanted(orders, order, storage, surplus.Materials);
+        return reservation.Sources.Sum(source => source.Quantity);
     }
 
     private void Deposit(in Segment cut, in Excavated excavated)
@@ -118,14 +155,17 @@ public sealed class ApplySegmentHandler(
 
     private bool IsPendingWork(SegmentId id, out Segment segment) =>
         orders.Segments.TryGet(id, out segment)
-        && segment is { State: SegmentState.Pending, Task: SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Wall }
+        && segment.State == SegmentState.Pending
+        && (segment.Task is SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Wall
+            || (segment.Task == SegmentTask.Demolition
+                && WallDemolition.TryFindStanding(orders, id, out _, out _)))
         && orders.TryGetState(segment.Order, out var state)
         && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
 
-    // A wall moves no earth. A fill with its earth reserved lays it; without it, the material of the command.
+    // Neither a wall nor taking one down moves earth. A fill with its earth reserved lays it; without it, the material of the command.
     private List<TerrainEdit> EditsOf(in Segment segment, in ApplySegmentCommand command)
     {
-        if (segment.Task == SegmentTask.Wall)
+        if (segment.Task is SegmentTask.Wall or SegmentTask.Demolition)
         {
             return [];
         }

@@ -93,6 +93,40 @@ public sealed class Walls
         _sections[row] = sections;
     }
 
+    /// <summary>The sections, of any wall, in a cell with a crown.</summary>
+    internal List<(WallId Wall, WallSection Section)> SectionsAt(CellIndex cell, Elevation crown)
+    {
+        var found = new List<(WallId, WallSection)>();
+        foreach (var row in _table.LiveRows)
+        {
+            foreach (var section in _sections[row])
+            {
+                if (section.Cell == cell && section.Crown == crown)
+                {
+                    found.Add((_table.IdAt(row), section));
+                }
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>Takes a section out of its wall, and the wall away with its last one.</summary>
+    internal void Remove(WallId id, SegmentId section)
+    {
+        if (!_table.TryGetRow(id, out var row))
+        {
+            return;
+        }
+
+        _sections[row] = _sections[row].RemoveAll(one => one.Segment == section);
+        if (_sections[row].IsEmpty)
+        {
+            _table.MarkRemoved(row);
+            _table.Compact();
+        }
+    }
+
     internal void WriteState(ICanonicalWriter writer)
     {
         TableExport.WriteOwnedRows(writer, _table);
@@ -130,7 +164,8 @@ internal static class WallPlan
 {
     public static bool ReachesOffTheMap(GridShape shape, ImmutableArray<WallLine> walls) => walls.Any(
         wall => wall.Cells.Any(
-            cell => cell.Value >= shape.CellCount || !TryStep(shape, cell, wall.HighSide, out _)));
+            cell => cell.Value >= shape.CellCount
+                || !TryStep(shape, cell, StepGeometry.Offset(wall.HighSide), out _)));
 
     public static PlannedWall[] Of(
         ITerrainReader terrain,
@@ -154,7 +189,7 @@ internal static class WallPlan
             var sections = ImmutableArray.CreateBuilder<PlannedSection>();
             foreach (var cell in cells)
             {
-                TryStep(terrain.Shape, cell, highSide, out var high);
+                TryStep(terrain.Shape, cell, StepGeometry.Offset(highSide), out var high);
                 var bottom = LevelOf(cell);
                 var drop = LevelOf(high).Units - bottom.Units;
                 if (drop > 0)
@@ -187,11 +222,10 @@ internal static class WallPlan
         return new SegmentDefinition(SegmentTask.Wall, work, [new TargetCell(section.Cell, section.Crown)]);
     }
 
-    private static bool TryStep(GridShape shape, CellIndex from, StepDirection direction, out CellIndex to)
+    internal static bool TryStep(GridShape shape, CellIndex from, (int Dx, int Dz) offset, out CellIndex to)
     {
-        var (dx, dz) = StepGeometry.Offset(direction);
         var position = shape.CellAt(from);
-        var (x, z) = (position.X + dx, position.Z + dz);
+        var (x, z) = (position.X + offset.Dx, position.Z + offset.Dz);
         var isOnTheMap = x >= 0 && x < shape.WidthCells && z >= 0 && z < shape.HeightCells;
         to = isOnTheMap ? shape.IndexOf(new GridCell(x, z)) : default;
         return isOnTheMap;
