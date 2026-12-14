@@ -13,15 +13,12 @@ public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Eleva
     /// <summary>The order that built it; the default value for one still to be confirmed.</summary>
     public WorkOrderId Order { get; init; }
 
-    /// <summary>Whether a cell is on the side of the wall whose ground it holds.</summary>
-    public bool IsOnHighSide(GridCell wall, GridCell other) => Towards(wall, other) > 0;
-
-    public bool IsOnLowSide(GridCell wall, GridCell other) => Towards(wall, other) < 0;
-
-    private int Towards(GridCell wall, GridCell other)
+    /// <summary>The side of the face a cell is on: 1 or -1, or 0 along the line of the wall. Neither is
+    /// particular, the wall holds both (rule 9).</summary>
+    public int SideOf(GridCell wall, GridCell other)
     {
         var (dx, dz) = StepGeometry.Offset(Facing);
-        return (dx * (other.X - wall.X)) + (dz * (other.Z - wall.Z));
+        return Math.Sign((dx * (other.X - wall.X)) + (dz * (other.Z - wall.Z)));
     }
 }
 
@@ -90,12 +87,12 @@ public sealed class StandingWalls
     }
 
     /// <summary>The level a cut bank starts from when it goes past a wall to the ground it holds: that of the
-    /// cell as seen from the other one, up to the crown of the walls that hold its side.</summary>
+    /// cell as seen from one beside its face, up to the crown of its walls.</summary>
     public double CutBankFrom(GridCell from, GridCell to, double bank)
     {
         foreach (var wall in At(from))
         {
-            if (wall.IsOnHighSide(from, to))
+            if (wall.SideOf(from, to) != 0)
             {
                 bank = Math.Max(bank, wall.Crown.Units);
             }
@@ -106,11 +103,11 @@ public sealed class StandingWalls
 
     /// <summary>Whether a fill bank is held back by a face: none goes against it below the crown.</summary>
     public bool Stops(GridCell from, int fromLevel, GridCell to, int toLevel) =>
-        At(to).Any(wall => wall.IsOnHighSide(to, from) && toLevel <= wall.Crown.Units)
-        || At(from).Any(wall => wall.IsOnLowSide(from, to) && fromLevel <= wall.Crown.Units);
+        At(to).Any(wall => wall.SideOf(to, from) != 0 && toLevel <= wall.Crown.Units)
+        || At(from).Any(wall => wall.SideOf(from, to) != 0 && fromLevel <= wall.Crown.Units);
 
     /// <summary>Whether cutting down to these levels leaves a wall without its support: below its base in its
-    /// cell or in one beside it, or below its crown beside it on the high side (rule 9).</summary>
+    /// cell or in one beside it (rule 9).</summary>
     /// <param name="counts">The walls that may not lose it.</param>
     public bool LosesSupport(IEnumerable<PlannedCell> cells, Func<StandingWall, bool> counts)
     {
@@ -158,14 +155,7 @@ public sealed class StandingWalls
         var at = _shape.CellAt(wall.Cell);
         foreach (var next in Around(at).Append(at))
         {
-            var cell = _shape.IndexOf(next);
-            if (!cuts.TryGetValue(cell, out var level))
-            {
-                continue;
-            }
-
-            var holds = !_byCell.ContainsKey(cell) && wall.IsOnHighSide(at, next);
-            if (level < (holds ? wall.Crown : wall.Base).Units)
+            if (cuts.TryGetValue(_shape.IndexOf(next), out var level) && level < wall.Base.Units)
             {
                 return true;
             }
@@ -174,14 +164,17 @@ public sealed class StandingWalls
         return false;
     }
 
-    // A wall with ground over its crown behind it too holds no bank.
+    // A wall with ground over its crown on both sides holds no bank.
     private bool IsBuried(ITerrainReader terrain, Dictionary<CellIndex, Elevation> drawn, StandingWall wall)
     {
         var at = _shape.CellAt(wall.Cell);
         var (dx, dz) = StepGeometry.Offset(wall.Facing);
-        var behind = new GridCell(at.X - dx, at.Z - dz);
 
-        return IsOnTheMap(behind) && LevelOf(terrain, drawn, _shape.IndexOf(behind)) > wall.Crown.Units;
+        bool IsOverTheCrown(GridCell beside) =>
+            IsOnTheMap(beside) && LevelOf(terrain, drawn, _shape.IndexOf(beside)) > wall.Crown.Units;
+
+        return IsOverTheCrown(new GridCell(at.X + dx, at.Z + dz))
+            && IsOverTheCrown(new GridCell(at.X - dx, at.Z - dz));
     }
 
     // Spreads out from the wall over the area for as long as the fill stands over the bank. The cell of the
@@ -223,7 +216,7 @@ public sealed class StandingWalls
         var from = _shape.CellAt(wall.Cell);
         foreach (var next in Around(at))
         {
-            if (wall.IsOnHighSide(from, next) && !_byCell.ContainsKey(_shape.IndexOf(next)) && seen.Add(next))
+            if (wall.SideOf(from, next) != 0 && !_byCell.ContainsKey(_shape.IndexOf(next)) && seen.Add(next))
             {
                 open.Enqueue(next);
             }
@@ -243,16 +236,24 @@ public sealed class StandingWalls
         BankShape shape,
         GridCell at)
     {
+        var from = _shape.CellAt(wall.Cell);
         var (dx, dz) = StepGeometry.Offset(wall.Facing);
-        var beyond = new GridCell(at.X + dx, at.Z + dz);
-        if (!IsOnTheMap(beyond))
+
+        bool GoesOn(int away)
         {
-            return false;
+            var beyond = new GridCell(at.X + (away * dx), at.Z + (away * dz));
+            if (!IsOnTheMap(beyond))
+            {
+                return false;
+            }
+
+            var cell = _shape.IndexOf(beyond);
+            return drawn.ContainsKey(cell) || terrain.Surface(cell).Units >= LimitAt(wall, shape, from, beyond);
         }
 
-        var cell = _shape.IndexOf(beyond);
-        return drawn.ContainsKey(cell)
-            || terrain.Surface(cell).Units >= LimitAt(wall, shape, _shape.CellAt(wall.Cell), beyond);
+        // From the cell of the wall itself the bank may go down either side.
+        var side = wall.SideOf(from, at);
+        return side == 0 ? GoesOn(1) || GoesOn(-1) : GoesOn(side);
     }
 
     // The face is at the border of the cell of the wall, half a cell from its centre.

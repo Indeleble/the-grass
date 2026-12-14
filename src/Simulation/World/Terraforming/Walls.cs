@@ -10,7 +10,7 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>A retaining wall as an order asks for it.</summary>
-/// <param name="HighSide">The way from each cell of the line to the ground the wall holds.</param>
+/// <param name="HighSide">The way the face of each cell of the line looks, in either sense.</param>
 /// <param name="Material">The position of the material in the wall materials of the parameters.</param>
 public readonly record struct WallLine(ImmutableArray<CellIndex> Cells, StepDirection HighSide, byte Material);
 
@@ -158,14 +158,12 @@ public sealed class Walls
 }
 
 /// <summary>Works out the walls of an order before it exists (terraforming, rule 9 and F5).</summary>
-/// <remarks>A wall stands on the level the order leaves in its cell and holds that of the cell on its high side;
+/// <remarks>A wall stands on the level the order leaves in its cell and reaches the higher of its two sides;
 /// the batters are not looked at.</remarks>
 internal static class WallPlan
 {
     public static bool ReachesOffTheMap(GridShape shape, ImmutableArray<WallLine> walls) => walls.Any(
-        wall => wall.Cells.Any(
-            cell => cell.Value >= shape.CellCount
-                || !TryStep(shape, cell, StepGeometry.Offset(wall.HighSide), out _)));
+        wall => wall.Cells.Any(cell => cell.Value >= shape.CellCount || !HasBothSides(shape, cell, wall.HighSide)));
 
     public static PlannedWall[] Of(
         ITerrainReader terrain,
@@ -185,13 +183,16 @@ internal static class WallPlan
         var planned = new PlannedWall[walls.Length];
         for (var at = 0; at < planned.Length; at++)
         {
-            var (cells, highSide, material) = walls[at];
+            var (cells, sent, material) = walls[at];
+            var facing = WithoutSense(sent);
+            var (dx, dz) = StepGeometry.Offset(facing);
             var sections = ImmutableArray.CreateBuilder<PlannedSection>();
             foreach (var cell in cells)
             {
-                TryStep(terrain.Shape, cell, StepGeometry.Offset(highSide), out var high);
+                TryStep(terrain.Shape, cell, (dx, dz), out var one);
+                TryStep(terrain.Shape, cell, (-dx, -dz), out var other);
                 var bottom = LevelOf(cell);
-                var drop = LevelOf(high).Units - bottom.Units;
+                var drop = Math.Max(LevelOf(one).Units, LevelOf(other).Units) - bottom.Units;
                 if (drop > 0)
                 {
                     var height = WallMaterial.HeightUnits(parameters.WallMaterials[material], drop);
@@ -199,10 +200,21 @@ internal static class WallPlan
                 }
             }
 
-            planned[at] = new PlannedWall(highSide, material, cells, sections.ToImmutable());
+            planned[at] = new PlannedWall(facing, material, cells, sections.ToImmutable());
         }
 
         return planned;
+    }
+
+    // Both senses of a face are the same wall, and have to weigh the same in the state. Opposite directions
+    // mirror each other in the order of the enum, so the first of the two stands for both.
+    private static StepDirection WithoutSense(StepDirection facing) =>
+        (StepDirection)Math.Min((int)facing, (int)StepDirection.SouthEast - (int)facing);
+
+    private static bool HasBothSides(GridShape shape, CellIndex cell, StepDirection facing)
+    {
+        var (dx, dz) = StepGeometry.Offset(facing);
+        return TryStep(shape, cell, (dx, dz), out _) && TryStep(shape, cell, (-dx, -dz), out _);
     }
 
     /// <summary>One wall segment for each section, wall by wall.</summary>
