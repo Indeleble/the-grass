@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terraforming;
@@ -41,7 +42,7 @@ internal static class RoadPlanSurface
     private static readonly RoadGroupId PlannedGroup = new((1L << 62) - 1);
 
     /// <summary>Every cell under the width, level across: each one at the height of the axis beside it.</summary>
-    public static ImmutableArray<TargetCell> Strip(GridShape shape, StripSource source, Func<long, int> heightAt)
+    public static ImmutableArray<TargetCell> Strip(GridShape shape, StripSource source, Func<Mm2, long, int> levelAt)
     {
         var rectangles = source.Pieces.SelectMany(piece => Rectangles(piece, source.WidthMm / 2)).ToArray();
         var axes = source.Pieces.Select(piece => piece.ToArray()).ToArray();
@@ -51,7 +52,8 @@ internal static class RoadPlanSurface
         [
             .. CellsOf(runs, shape).Select(cell => new TargetCell(
                 cell.Index,
-                new Elevation(heightAt(RoadPlanTopology.ClosestOn(source.Axis, cell.Centre).LengthAlongMm)))),
+                new Elevation(levelAt(
+                    cell.Centre, RoadPlanTopology.ClosestOn(source.Axis, cell.Centre).LengthAlongMm)))),
         ];
     }
 
@@ -66,13 +68,13 @@ internal static class RoadPlanSurface
     }
 
     /// <summary>The surface by its area, seen from above, and the earthworks by their segments.</summary>
-    public static Duration WorkOf(
+    public static (ReasonCode Rejection, Duration Work) WorkOf(
         RoadSectionSurface surface, long areaMm2, Duration workPerM2, IRoadEarthworksReader earthworks)
     {
         var evaluation = earthworks.Evaluate(PlannedGroup, surface.Strip.AsSpan(), surface.Platforms);
 
-        return evaluation.Segments.Aggregate(
-            RoadWorkCost.Surface(areaMm2, workPerM2).Work, (total, segment) => total + segment.Work);
+        return (evaluation.Reason, evaluation.Segments.Aggregate(
+            RoadWorkCost.Surface(areaMm2, workPerM2).Work, (total, segment) => total + segment.Work));
     }
 
     // One rectangle per chord of the axis, as wide as the road.

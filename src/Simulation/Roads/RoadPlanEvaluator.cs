@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terraforming;
@@ -33,13 +34,25 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         for (var i = 0; i < plan.Sections.Length; i++)
         {
             var reasons = checks.ReasonsOf(i);
+            var work = default(Duration);
+
+            // Terraforming is only asked about what could otherwise be built.
+            if (ClassOf(reasons) != PlanPartClass.NotBuildable)
+            {
+                (var rejection, work) = checks.WorkOf(i, world);
+                if (rejection != ReasonCode.None)
+                {
+                    reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.EarthworksRejected, rejection.Id));
+                }
+            }
+
             var partClass = ClassOf(reasons);
             result.AddPart(partClass, [.. reasons.Select(reason => reason.Reason)]);
 
             // What cannot be built has no price.
             if (partClass != PlanPartClass.NotBuildable)
             {
-                result.AddCost(RoadPlanCosts.Work, checks.WorkOf(i, world).Milliseconds);
+                result.AddCost(RoadPlanCosts.Work, work.Milliseconds);
             }
         }
     }
@@ -154,12 +167,16 @@ internal sealed class RoadPlanChecks
             return new([], []);
         }
 
-        var heightAt = _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]);
+        var levelAt = RoadPlanRamps.Over(
+            source.Axis,
+            _junctions.RampsOf(section),
+            _rules.Elevation.JunctionRampMm,
+            _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]));
 
-        return new(RoadPlanSurface.Strip(_shape, source, heightAt), _junctions.PlatformsOf(section));
+        return new(RoadPlanSurface.Strip(_shape, source, levelAt), _junctions.PlatformsOf(section));
     }
 
-    public Duration WorkOf(int section, IWorldReaders world)
+    public (ReasonCode Rejection, Duration Work) WorkOf(int section, IWorldReaders world)
     {
         var surface = SurfaceOf(section);
         if (surface.Strip.IsEmpty)

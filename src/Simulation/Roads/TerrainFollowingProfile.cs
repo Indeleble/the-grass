@@ -382,11 +382,11 @@ internal sealed class RoadPlanElevation
         Profile(topology.Axis.AsSpan(), topology.Stops.Select((stop, i) => (stops[i], HeightOf(stop))));
 
     /// <summary>
-    /// The platform of a junction, if the node is one, and whether it leaves the ground by more than the
-    /// adjustment. It is the inclined plane of rule 1: the slope of the ground at the node, no steeper than the
-    /// given one.
+    /// The platform of a junction, if the node is one, whether it leaves the ground by more than the adjustment
+    /// and where it ends on each branch. It is the inclined plane of rule 1: the slope of the ground at the node,
+    /// no steeper than the given one.
     /// </summary>
-    public (JunctionPlatform Published, bool IsApart)? PlatformOf(
+    public (JunctionPlatform Published, bool IsApart, ImmutableArray<JunctionCut> Cuts)? PlatformOf(
         CompoundJunction junction, RoadStop node, int maxRisePpm)
     {
         // A node of fewer branches is a bend or the end of a road, not a junction.
@@ -411,7 +411,10 @@ internal sealed class RoadPlanElevation
         var runs = PathFootprint.Cells(polygons, [], shape.WidthCells, shape.HeightCells);
         var cells = RoadPlanSurface.CellsOf(runs, shape).Select(cell => cell.Index);
 
-        return (new([.. cells], platform, maxRisePpm), isApart);
+        var cuts = pieces.Branches.ToArray()
+            .Select(branch => new JunctionCut(branch.Axis.SegmentId, branch.Axis.Node, branch.Cut));
+
+        return (new([.. cells], platform, maxRisePpm), isApart, [.. cuts]);
     }
 
     /// <summary>The height a stop imposes, if it does: that of the network or that of a fixed grade of the plan.
