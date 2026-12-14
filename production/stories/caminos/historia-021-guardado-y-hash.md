@@ -1,13 +1,13 @@
 # Historia 021: Guardado y hash de caminos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (espera a la 010b-3, la 016 y la 023)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/caminos-021-guardado
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Última actualización**: 2026-12-14
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
@@ -32,6 +32,7 @@
 
 ## Notas de implementación
 - La rejilla de rutas se reconstruye al cargar y se comprueba igual a la incremental.
+- El encargo de terraformación de cada tramo (010b-2) se guarda con la red.
 - Las secciones de guardado y de hash se declaran aquí; registrarlas en SimCli y en el juego es de ADR-0029.
 
 ## Fuera de alcance
@@ -51,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-010-confirmar-y-construir.md; historia-015-barro-e-infiltracion.md; historia-016-rejilla-de-rutas.md; historia-023-agua-de-un-sitio.md; production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
+- Depende de: production/stories/caminos/historia-010b-3-construir-el-plano.md (sin hacer; con ella, 010b-1 y 010b-2, sin hacer); historia-016-rejilla-de-rutas.md (sin hacer); historia-023-agua-de-un-sitio.md (sin hacer). Ya disponibles: historia-015-barro-e-infiltracion.md (implementada) y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md (hecha)
 - Desbloquea: historia 022 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
