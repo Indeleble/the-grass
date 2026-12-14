@@ -1,7 +1,7 @@
 # Historia 029e: Solver de GPU: montaje en `Game` y hilo de render
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada en `WaterGpu` y el arnés; **bloqueado el montaje en `Game`** (CA-1, ver «Bloqueo»)
+> **Estado**: Implementada (montaje en `Game` por la entrada solo para el agua, D91, 2026-12-14)
 > **Sesión**: r124-gpu (2026-12-14), rama `sesion/r124-gpu`
 > **Capa**: Núcleo
 > **Tipo**: Integración
@@ -27,7 +27,7 @@
 - Límite: 4 ms de GPU por fotograma a 60 fps.
 
 ## Criterios de aceptación
-- [ ] CA-HID029e-1 (antes CA-HID029b-12): `Game` inyecta el solver de GPU por `SessionPorts.WaterSolver`, sin otro montaje; la simulación no sabe qué solver tiene. — Hecho en `WaterGpu`: `GpuWaterPort.Into(ports)` cambia solo `WaterSolver` (caso `game-ports`). **El montaje en `Game` está hecho y probado con ventana, pero no entra en la rama**: ver «Bloqueo».
+- [x] CA-HID029e-1 (antes CA-HID029b-12): `Game` inyecta el solver de GPU por `SessionPorts.WaterSolver`, sin otro montaje; la simulación no sabe qué solver tiene. — En `WaterGpu`: `GpuWaterPort.Into(ports)` cambia solo `WaterSolver` (caso `game-ports`); `GpuWaterPort.Solver` es esa fábrica con la gemela por defecto como respaldo. En `Game` (D91): `NewGameRequest.WaterSolver` es la única entrada del host, `SessionCreation.PortsOf` la pone en los puertos (`SessionWaterCreationTests`) y la prueba de arquitectura deja a `Game` nombrar solo `WaterSolverFactory`. Ver «Montaje en `Game`».
 - [x] CA-HID029e-2 (M1): todas las llamadas al `RenderingDevice` del solver se hacen desde el hilo de render, por un despachador de `WaterGpu`; ninguna desde el hilo de simulación. Un caso del arnés lo comprueba con el identificador del hilo en cada llamada. — `GpuRenderThread` y `RenderThreadWaterSolver`; caso `render-thread` (11 llamadas: crear, las 9 del paso y liberar; todas con `IsOnRenderThread` y ninguna en el hilo que llama).
 - [x] CA-HID029e-3 (D42): ante el solver inválido (029c, CA-HID029c-6), la partida hace lo que decida esta historia. — El error del solver llega al hilo de simulación tal cual (`InvalidOperationException` con su diagnóstico); el paso falla y `ThreadedSimulationRunner` para y lo devuelve al host (ADR-0002 D7); un `Load` lo recupera. Caso `invalid-in-game`. `[PREGUNTA: aplicada la recomendada en lo que existe: la simulación para. El aviso y «recargar el último guardado» son de la historia que ponga el reloj y la carga en Game: hoy Game crea la partida en pausa y nada la hace avanzar]`
 - [x] CA-HID029e-4 (sin GPU de cómputo, D71 y D80): sin una GPU capaz de calcular el agua (con `gl_compatibility`), el juego arranca, avisa y calcula con el procesador. — `GpuWaterPort` cae en el solver que tenían los puertos (la gemela) y guarda el mensaje de `GpuWaterSolver` en `Warning`; caso `no-compute-game`. El aviso en `Game` (parche) es un `OS.Alert` con ese texto. `[PREGUNTA: aplicada la recomendada: el texto en inglés de GpuWaterSolver hasta que haya pantalla de avisos con textos en data/locale (ADR-0027)]` D80 contradice ADR-0001 D2 («negarse»): falta la nota en el ADR (principal).
@@ -54,13 +54,12 @@ Casos del arnés: `render-thread`, `game-ports`, `invalid-in-game`, `no-compute-
 ## Archivos tocados (2026-12-14)
 - Nuevos en `src/WaterGpu/`: `GpuRenderThread.cs` (despachador), `RenderThreadWaterSolver.cs` (cada llamada al hilo de render), `GpuWaterPort.cs` (el puerto del host y la caída a la gemela). `GpuWaterSolver.cs` no cambia.
 - Arnés: `GameCases.cs` (nuevo), `GpuHarness.cs` (los casos de partida corren en un hilo de trabajo mientras pasan los fotogramas, desde `_Process`), `ReadbackCases.cs` (`Reservoir` y el tamaño del mapa, internos).
-- `Game` (3 archivos): en el parche `historia-029e-game.patch`, no en la rama.
+- `Game` (D91, 2026-12-14): `HostedGame.cs`, `SessionHost.cs`, `TheGrass.Game.csproj`; además `src/Simulation/Session/SessionCreation.cs` y `src/WaterGpu/GpuWaterPort.cs` (5 archivos), y `tests/Simulation.Tests/ArchitectureTests.cs` y `Session/SessionWaterCreationTests.cs`.
 
-## Bloqueo: `Game` no puede nombrar `SessionPorts`
-`ArchitectureTests.Game_NamesNoWorkingStateOfTheSimulation` solo deja a `Game` nombrar `ThreadedSimulationRunner`, `GameSession` y `SessionCreation` (`MountsTheGame`, ADR-0029 D1 y D9). Para dar sus puertos, `HostedGame.Create` necesita `TheGrass.Simulation.Session.SessionPorts`. `tests/Simulation.Tests/ArchitectureTests.cs` no está en mis rutas y ampliar la lista es una decisión de arquitectura: no se ha tocado.
-- **Parche listo**: `production/stories/hidrologia/historia-029e-game.patch` (`git apply` desde la raíz). `HostedGame.Create(dataFolder, seed, Func<SessionPorts, SessionPorts>? ports = null)`; `SessionHost` crea `GpuRenderThread` y `GpuWaterPort`, pasa `water.Into`, avisa si `Warning` no es nulo y, al salir, **cierra el hilo de render antes** de `Game.Dispose()` y luego libera el solver de GPU; el csproj referencia `WaterGpu`.
-- **Probado con ventana** (Godot 4.7.2, escena temporal vacía, como en montaje 013, borrada después): Forward+ → `session: creating` → `created and paused at step 0` → `released`, sin errores; `gl_compatibility` → creada con la gemela, `WARNING: water: on the processor: The water needs a GPU with compute shaders…` y el `OS.Alert` (modal; el proceso se cortó a los 90 s).
-- **Para la principal**: añadir `"TheGrass.Simulation.Session.SessionPorts"` a `MountsTheGame` (recomendada: es lo que ADR-0029 D7 da al host para cambiar un puerto) y aplicar el parche; o decidir otra forma.
+## Montaje en `Game` (D91, 2026-12-14)
+Antes, `Game` no podía nombrar `SessionPorts` (`MountsTheGame`). D91 elige la entrada solo para el agua: `NewGameRequest.WaterSolver` (nulo por defecto: el solver de los puertos) y `MountsTheGame` añade solo `TheGrass.Simulation.Session.WaterSolverFactory`. `HostedGame.Create(dataFolder, seed, WaterSolverFactory? water = null)`; `SessionHost` crea `GpuRenderThread` y `GpuWaterPort`, pasa `water.Solver`, avisa si `Warning` no es nulo y, al salir, **cierra el hilo de render antes** de `Game.Dispose()` y luego libera el solver de GPU. El parche `historia-029e-game.patch` queda sustituido y borrado.
+- **Fallo inicial** (`13414b7a`): `SessionWaterCreationTests` → 2 «NotImplementedException» de `SessionCreation.PortsOf`. **Verde** (`0509a992`): rápidas 7622 + 1303.
+- **Con ventana** (Godot 4.7.2 consola, escena temporal vacía borrada después, tiempo máximo y Godot cerrado siempre): Forward+ en RTX 4070 → `session: creating, seed 'development'` → `created and paused at step 0` → `released` (`--quit-after 2400`, salida 0), sin errores ni aviso; `gl_compatibility` → `created and paused at step 0` y `WARNING: water: on the processor: The water needs a GPU with compute shaders (Vulkan or Direct3D 12)…` con el `OS.Alert` modal (cortado a los 120 s).
 
 ## Medidas (CA-HID029e-5, 2026-12-14)
 Caso `measure-step`: pasos llamados desde un hilo de trabajo por `RenderThreadWaterSolver` (`BeginStep`, `Advance` de todos los subpasos, `WaitSummary`), con el modelo de hilos por defecto (el hilo de render es el principal).
@@ -78,7 +77,7 @@ Caso `measure-step`: pasos llamados desde un hilo de trabajo por `RenderThreadWa
 **Tipo**: Integración · **Exigido**: el arnés con ventana, con su salida anotada, y captura de la partida con el agua de GPU.
 **Fallo inicial** (commit `6842f5f1`, firmas que lanzan `NotImplementedException`): `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case render-thread,game-ports,invalid-in-game,measure-step` → los 4 «FAIL - NotImplementedException»; `--rendering-method gl_compatibility -- --case no-compute-game` → «FAIL - NotImplementedException».
 **Verde final** (commit `47edcd3b`): los 5 casos en PASS (`no-compute-game` con `gl_compatibility`); los 43 casos anteriores del arnés, en PASS en una sola ejecución con el `GpuHarness` nuevo. Build sin warnings; `dotnet format` limpio; rápidas 7344 + 1303 en verde.
-**Captura**: no aplica todavía: `Game` no dibuja el agua (039) y el montaje no está en la rama.
+**Captura**: no aplica todavía: `Game` no dibuja el agua (039). El montaje se verificó con ventana por la salida (ver «Montaje en `Game`»).
 
 ## Dependencias
 - Depende de: historia-029c-solver-de-gpu-lecturas.md (y por ella 029b, 029d, 029); montaje 018
@@ -97,3 +96,7 @@ ADR-0001 M1 (todo el `RenderingDevice` en el hilo de render) y ADR-0029 D7 (el s
 2. **Un paso para el fotograma entero y cuesta 3 fotogramas.** Ver «Medidas». — Consecuencia: tirones de más de 1 s con agua profunda y velocidad máxima ~fps/3. — Propuesta: historia de hidrología: `WaterSimulation` avanza los subpasos en tramos con presupuesto por fotograma y el solver junta en una llamada lo de un paso; medir con el arnés.
 3. `GpuWaterPort.Dispose`: si liberar un solver lanza (hilo cerrado con hilo de render propio), los demás no se liberan. Hoy una partida hace un solver. — Consecuencia: recursos de GPU sin liberar al salir, solo con el modelo multihilo. — Propuesta: deuda menor (disparador: más de un solver por partida o el modelo multihilo).
 4. D80 (calcular con la gemela sin GPU) contradice ADR-0001 D2 («negarse»). — Consecuencia: el ADR no dice lo que hace el código. — Propuesta: nota en ADR-0001 (principal).
+
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SessionCreation.cs, GpuWaterPort.cs, HostedGame.cs, SessionHost.cs, TheGrass.Game.csproj, ArchitectureTests.cs (montaje D91; revisión ligera de la propia sesión)
+ADR-0029 D1 (nota D91): `Game` solo aporta el solver de agua y la raíz sigue montando. TDD: `13414b7a` antes que `0509a992`.
+5. La entrada es solo de `NewGameRequest`: cuando `Game` cargue partidas, la carga (`SessionLoad`, que recibe `SessionRequest`) no tendrá el solver de GPU. — Consecuencia: una partida cargada en `Game` calcularía el agua con la gemela. — Propuesta: deuda (disparador: la historia que ponga la carga en `Game`): la misma entrada estrecha en la petición de carga.
