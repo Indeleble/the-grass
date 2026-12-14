@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
+using TheGrass.Simulation.Time;
 
 namespace TheGrass.Content;
 
@@ -17,7 +20,25 @@ public static class BaseGameContent
 
     /// <returns>The content of the base game with the presentation data of the load, which the host reads.</returns>
     /// <exception cref="ContentLoadException">As in <see cref="Load"/>.</exception>
-    public static LoadedContent LoadWithPresentation(string dataFolder) => throw new System.NotImplementedException();
+    public static LoadedContent LoadWithPresentation(string dataFolder) =>
+        new ContentLoader(dataFolder, Tables(), Validators(), parameters: Parameters()).LoadWithMods();
+
+    /// <returns>What the presentation needs to time the game, without naming the simulation's records.</returns>
+    public static TimeData Time(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var world = Only<WorldTimeParameters>(loaded.Content, WorldTimeBinding.Name);
+        var bands = Presentation<DayBand>(loaded, DayBandsBinding.Name);
+        var presentation = Presentation<TimePresentation>(loaded, TimePresentationBinding.Name);
+        return new TimeData(
+            presentation.Get(presentation.IdOf(TimePresentationBinding.EntryId)),
+            [.. Enumerable.Range(0, bands.Count).Select(bands.Get)],
+            world.WorldStepSeconds,
+            world.MaxStepsPerSecond);
+    }
+
+    private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
+        (IContentTable<T>)loaded.Presentation.Tables[table];
 
     /// <returns>
     /// The request of a new game, with what only data/ says, so that no host reads it on its own.
@@ -45,6 +66,7 @@ public static class BaseGameContent
         .. ResourceCatalogBinding.Tables,
         ResourceCatalogBinding.ReturnForms,
         DayBandsBinding.Table,
+        TimePresentationBinding.Table,
     ];
 
     private static IReadOnlyList<ParameterBinding> Parameters() =>
