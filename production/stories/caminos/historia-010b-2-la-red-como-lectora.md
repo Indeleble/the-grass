@@ -11,6 +11,7 @@
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
+**Sin empezar (2026-12-14, sesión r142-caminos)**: el criterio 3 cambia `src/Simulation/World/Terraforming/RoadWorkOrders.cs` (que `IRoadWorkOrders` herede `IRoadEarthworksReader`), fuera de las rutas dadas a la sesión. Hace falta una sesión con esa ruta reclamada.
 **Origen**: decisiones D72 y D77.
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 6
 **Pruebas**: `pruebas.md` (en borrador); ningún CA propio: prepara la 010b-3
