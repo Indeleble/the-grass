@@ -29,7 +29,9 @@ internal sealed class GroundSurface(ITerrainReader terrain)
     /// <summary>Fine units in a tenth of a millimetre: a unit conversion.</summary>
     public const int FinePerTenthMm = 1_000;
 
-    private const int TenthMmPerMm = Elevation.UnitsPerMetre / 1_000;
+    /// <summary>A unit conversion.</summary>
+    public const int TenthMmPerMm = Elevation.UnitsPerMetre / 1_000;
+
     private const int CellMm = GridResolve.CellSizeMm;
 
     // Millionths of the distance, from a rise in fine units over one cell.
@@ -92,8 +94,8 @@ internal sealed class GroundSurface(ITerrainReader terrain)
             Exact.ToGrid(Exact.Rounded(south, FinePerPpmOverACell)));
     }
 
-    // The first cell centre not before a position.
-    private static int CentreFrom(int position) => ((position + (CellMm / 2) - 1) / CellMm * CellMm) + (CellMm / 2);
+    /// <summary>The first cell centre not before a position.</summary>
+    public static int CentreFrom(int position) => ((position + (CellMm / 2) - 1) / CellMm * CellMm) + (CellMm / 2);
 
     private static (int Low, int High, int Part) Between(int position, int cells)
     {
