@@ -56,7 +56,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 015b | Datos del terreno dibujado | Datos | Lista | 0017, 0007, 0029 | P-V |
 | 016 | Adaptador de Terrain3D | Integración | Lista | 0017 | P-T |
 | 017 | Subida por fotograma | Integración | Lista | 0017, 0010 | P-T |
-| 018 | Entrada de Godot | Integración | Lista | 0011 | P-I |
+| 018 | Entrada de Godot | Integración | Implementada | 0011 | P-I |
 | 019 | Escena del valle | Visual | Lista | 0011, 0017, 0019 | P-S |
 | 020 | Faldón, niebla y capturas | Visual | Lista | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Implementada | 0017, 0010 | P-C, `src/Simulation/Water/` |
