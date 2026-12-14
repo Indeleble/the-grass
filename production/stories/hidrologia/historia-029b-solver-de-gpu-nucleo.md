@@ -36,6 +36,7 @@
 - [ ] CA-HID029b-8 (B3, D42): los trozos con celdas de salida se calculan siempre, como los de cualquier entrada. Una película sobre una celda de salida, en un trozo que sin ella estaría apagado, sale y se cuenta una sola vez, y `OutflowUnits` y el estado exportado son idénticos en la GPU y en la gemela (caso de CA-HID040-7).
 - [ ] CA-HID029b-9 (I4): en las sondas P1 y P5, el hash por paso calculando todos los trozos es el mismo que con activación (equivalente de CA-HID040-2 en la GPU).
 - [ ] CA-HID029b-10 (D19): un trozo con solo películas no se calcula (umbral `lamina_minima` en unidades, el de la 040, recibido en los coeficientes); conserva su agua y deja a cero caudal y resto en las dos copias.
+- [ ] CA-HID029b-12 (antes CA-HID029-6; movido el 2026-12-14 por decisión del usuario): `Game` inyecta el solver de GPU por `SessionPorts`, sin otro montaje, con `src/Game/HostedGame.cs` y las llamadas al `RenderingDevice` hechas desde el hilo de render (salvedad M1 de ADR-0001).
 - [ ] CA-HID029b-11 (B1): `src/WaterGpu` no contiene ninguna constante del núcleo: el sombreador recibe de `WaterKernelCoefficients` (042) todos los coeficientes del paso. Lo comprueba una búsqueda en la revisión de código y un caso del arnés que cambia `lamina_minima` y la rugosidad y sigue igual a la gemela.
 
 ## Notas de implementación

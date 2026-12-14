@@ -1,7 +1,7 @@
 # Historia 029: Solver de GPU: proyecto, búferes, arranque y arnés
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: En curso — INCOMPLETE: CA-HID029-6 parado (necesita `src/Game/HostedGame.cs`, ver «Bloqueos»); el resto, hecho y revisado
+> **Estado**: Implementada (CA-HID029-6 pasó a la 029b por decisión del usuario, 2026-12-14)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -32,7 +32,7 @@
 - [x] CA-HID029-3: los búferes del estado no se filtran ni se normalizan (búferes de almacenamiento, o `R32_SINT` y `R32_SFLOAT`): los bits suben y bajen intactos. — búferes de almacenamiento; `load-export` con −0, subnormales y ±máximo finito
 - [x] CA-HID029-4: el fondo va en `int32`. `Load` rechaza, con el mismo tipo de excepción que la gemela ante un estado inválido, un fondo con el que fondo × 4 + agua desborda 32 bits; la gemela usa `long` y no tiene ese límite. — caso `bed-overflow` (borde exacto aceptado, +1 rechazado con `ArgumentException`, sin cambiar lo cargado)
 - [x] CA-HID029-5: un equipo sin compute falla al arrancar con un diagnóstico. — caso `no-compute` (con `--rendering-method gl_compatibility`)
-- [ ] CA-HID029-6: `Game` inyecta el solver de GPU por `SessionPorts`, sin otro montaje. — **PARADO**: ver «Bloqueos»
+- ~~CA-HID029-6: `Game` inyecta el solver de GPU por `SessionPorts`, sin otro montaje.~~ — **Movido a la 029b** (CA-HID029b-12) por decisión del usuario del 2026-12-14: necesita `HostedGame.cs` y las llamadas al `RenderingDevice` desde el hilo de render (salvedad M1 de ADR-0001).
 - [x] CA-HID029-7 (arnés): existe el arnés con ventana de `tests/WaterGpu.Harness/`: carga los dos solvers en el mismo proceso, ejecuta un caso por nombre y escribe su resultado en la salida estándar con un código de salida distinto de cero si falla. Los criterios 1 a 4 son sus primeros casos; las historias 029d, 029b y 029c añaden los suyos.
 
 ## Notas de implementación
@@ -79,6 +79,7 @@ case no-compute: PASS             (exit=0)
 APIs de `RenderingDevice` verificadas con Context7 (docs de Godot 4.7): `RenderingServer.GetRenderingDevice`, `StorageBufferCreate`, `BufferUpdate`, `BufferGetData` y `FreeRid`.
 
 ## Bloqueos
+- Ninguno. Histórico, resuelto el 2026-12-14 moviendo el criterio a la 029b:
 - **CA-HID029-6 (inyectar en `Game`).** `SessionHost` no llega a `SessionPorts`: la partida la crea `HostedGame.Create(dataFolder, seed)`, con un constructor privado, y cambiarla pide `src/Game/HostedGame.cs`, que no está entre las rutas de la sesión y sería el 7.º archivo. Además, inyectarlo hoy no sirve: el primer paso lanzaría `NotImplementedException` (029b–029d) y el dispositivo principal se usaría desde el hilo de creación y el del ejecutor (salvedad M1 de ADR-0001). Propuesta: mover el criterio a la 029b (o a una historia de montaje tras ella), con `HostedGame.cs` y el envío de las llamadas al hilo de render.
 
 ## Desviaciones
@@ -104,7 +105,7 @@ Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: src/Water
 - Desbloquea: historia 029d de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia `Simulation`.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Nada visible.)
+- [x] /revisar-codigo aprobado (APPROVED WITH SUGGESTIONS; las dos sugerencias, como deuda con disparador en la 029b).
