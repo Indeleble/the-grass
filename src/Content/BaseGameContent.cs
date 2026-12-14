@@ -15,6 +15,10 @@ public static class BaseGameContent
     public static ContentSet Load(string dataFolder) =>
         new ContentLoader(dataFolder, Tables(), Validators(), parameters: Parameters()).Load();
 
+    /// <returns>The content of the base game with the presentation data of the load, which the host reads.</returns>
+    /// <exception cref="ContentLoadException">As in <see cref="Load"/>.</exception>
+    public static LoadedContent LoadWithPresentation(string dataFolder) => throw new System.NotImplementedException();
+
     /// <returns>
     /// The request of a new game, with what only data/ says, so that no host reads it on its own.
     /// </returns>
