@@ -58,8 +58,8 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 014 | Lluvia de la tormenta | Lógica | Implementada | 0023, 0013 | P-W |
 | 015 | Procesos del paso y hash del agua | Integración | Implementada | 0001, 0002 | P-W |
 | 016 | Guardado del agua | Integración | Implementada | 0012, 0001 | P-W |
-| 017 | Capas derivadas del suelo | Lógica | Lista | 0013 | P-W, P-D |
-| 018 | Infiltración en dos clases | Lógica | Lista | 0013 | P-W |
+| 017 | Capas derivadas del suelo | Lógica | Implementada | 0013 | P-W, P-D |
+| 018 | Infiltración en dos clases | Lógica | Implementada | 0013 | P-W |
 | 019 | Tablas φ y ψ | Lógica | Lista | 0013, 0004 | P-W |
 | 020 | Cubo del suelo: evaporación y percolación | Lógica | Lista | 0013 | P-W |
 | 021 | Humedad lateral | Lógica | Lista | 0013 | P-W |
