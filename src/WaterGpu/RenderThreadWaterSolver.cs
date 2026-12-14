@@ -1,40 +1,43 @@
-using System;
 using TheGrass.Simulation.Water;
 
 namespace TheGrass.WaterGpu;
 
-/// <summary>The GPU solver as a game holds it: every call runs on the render thread (hydrology 029e, M1).</summary>
-internal sealed class RenderThreadWaterSolver : IWaterSolver
+/// <summary>
+/// The GPU solver as a game holds it: every call runs on the render thread and the simulation thread waits for it
+/// (hydrology 029e, M1). Each call allocates its closure: a step makes a handful, against substeps of the GPU.
+/// </summary>
+internal sealed class RenderThreadWaterSolver(GpuRenderThread thread, GpuWaterSolver gpu) : IWaterSolver
 {
-    public RenderThreadWaterSolver(GpuRenderThread thread, GpuWaterSolver gpu)
-    {
-        Thread = thread;
-        Gpu = gpu;
-    }
-
-    private GpuRenderThread Thread { get; }
-
-    private GpuWaterSolver Gpu { get; }
-
-    public void Load(WaterState state) => throw new NotImplementedException();
+    public void Load(WaterState state) => thread.Run(() => gpu.Load(state));
 
     public void BeginStep(long worldStep, WaterStepInput input, int substeps) =>
-        throw new NotImplementedException();
+        thread.Run(() => gpu.BeginStep(worldStep, input, substeps));
 
-    public int Advance(int maxSubsteps) => throw new NotImplementedException();
+    public int Advance(int maxSubsteps) => thread.Run(() => gpu.Advance(maxSubsteps));
 
-    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
-        throw new NotImplementedException();
+    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary)
+    {
+        var (taken, read) = thread.Run(() => (gpu.TryTakeSummary(worldStep, out var arrived), arrived));
+        summary = read;
 
-    public WaterChunkSummary WaitSummary(long worldStep) => throw new NotImplementedException();
+        return taken;
+    }
 
-    public void RequestSheet(long worldStep) => throw new NotImplementedException();
+    public WaterChunkSummary WaitSummary(long worldStep) => thread.Run(() => gpu.WaitSummary(worldStep));
 
-    public bool TryTakeSheet(out WaterSheet sheet) => throw new NotImplementedException();
+    public void RequestSheet(long worldStep) => thread.Run(() => gpu.RequestSheet(worldStep));
 
-    public WaterSheet WaitSheet(long worldStep) => throw new NotImplementedException();
+    public bool TryTakeSheet(out WaterSheet sheet)
+    {
+        var (taken, read) = thread.Run(() => (gpu.TryTakeSheet(out var arrived), arrived));
+        sheet = read;
 
-    public WaterState ExportState() => throw new NotImplementedException();
+        return taken;
+    }
 
-    public void Dispose() => throw new NotImplementedException();
+    public WaterSheet WaitSheet(long worldStep) => thread.Run(() => gpu.WaitSheet(worldStep));
+
+    public WaterState ExportState() => thread.Run(gpu.ExportState);
+
+    public void Dispose() => thread.Run(gpu.Dispose);
 }
