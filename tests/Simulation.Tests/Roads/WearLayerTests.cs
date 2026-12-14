@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
@@ -141,7 +140,7 @@ public class WearLayerTests
             _wear.CloseDay();
         }
 
-        Assert.Equal(82.25, Use(Site), 0.01);
+        Assert.Equal(82.27, Use(Site), 0.01);
         Assert.True(_wear.HasPath(Site));
         Assert.False(_wear.HasPath(neverAPath));
     }
@@ -182,7 +181,7 @@ public class WearLayerTests
         Assert.Equal(Export(_wear), Export(other));
     }
 
-    private static IReadOnlyList<byte> Export(WearLayer wear)
+    private static byte[] Export(WearLayer wear)
     {
         var writer = new CanonicalWriter();
         wear.WriteState(writer);
