@@ -1,7 +1,7 @@
 # Historia 010b-1: El plano listo para confirmar
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -26,9 +26,9 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] La franja de un tramo lleva la rampa `junction_ramp_m` entre la plataforma de la unión y el perfil: en un terreno curvo no queda escalón al borde de la plataforma (ADR-0016 D4).
-- [ ] Si la consulta de movimientos de tierra rechaza un tramo, el plano no es construible y el motivo llega a ese tramo con la razón de terraformación (con un doble de `IRoadEarthworksReader`).
-- [ ] Si el plano parte un tramo existente y eso deja mal (solape) una unión vecina que no se fusiona con la nueva, el motivo llega a un tramo del plano.
+- [x] La franja de un tramo lleva la rampa `junction_ramp_m` entre la plataforma de la unión y el perfil: en un terreno curvo no queda escalón al borde de la plataforma (ADR-0016 D4).
+- [x] Si la consulta de movimientos de tierra rechaza un tramo, el plano no es construible y el motivo llega a ese tramo con la razón de terraformación (con un doble de `IRoadEarthworksReader`).
+- [x] Si el plano parte un tramo existente y eso deja mal (solape) una unión vecina que no se fusiona con la nueva, el motivo llega a un tramo del plano.
 
 ## Notas de implementación
 - El código del motivo nuevo va al glosario (lo apunta la sesión principal).
@@ -45,20 +45,28 @@
 - src/Simulation/Roads/TerrainFollowingProfile.cs
 - src/Simulation/Roads/RoadPlanEvaluator.cs
 - src/Simulation/Roads/RoadPlanReasons.cs
+- src/Simulation/Roads/RoadPlanRamps.cs (nuevo, el archivo de margen)
 - tests/Simulation.Tests/Roads/RoadPlanReadyTests.cs
+- tests/Simulation.Tests/Roads/RoadTestWorld.cs (los tramos de prueba que acaban en el mismo punto comparten nodo)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 3 de 3 en rojo (escalón de 305,9 mm al borde de la plataforma; las otras dos, `Buildable` en vez de `NotBuildable`). La del criterio 3 se volvió a comprobar en rojo con el doble de red corregido.
+**Verde final** (lo rellena /dev-story): pruebas rápidas en verde (Simulation 7542, Presentation 1303); compilación sin warnings y `dotnet format` sin cambios. Caminos no tiene pruebas lentas. Sin soak (decisión 2026-12-04).
 
 ## Dependencias
 - Depende de: ninguna sin hacer. La production/stories/caminos/historia-010a-plano-con-cotas-y-costes.md está implementada (sin cerrar).
 - Desbloquea: production/stories/caminos/historia-010b-3-construir-el-plano.md
 - Puede ir a la vez que la 010b-2 (no comparten archivos).
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `RoadPlanRamps`, `RoadPlanJunctions`, `RoadPlanEvaluator`, `RoadPlanSurface`
+1. La pendiente de la rampa no se comprueba contra el máximo del tipo (la especificación no lo pide) — Consecuencia: en terreno muy curvo un plano construible puede tener una rampa más empinada que su tipo — Propuesta: deuda (disparador: la primera vez que se vea en la partida).
+2. La consulta a terraformación va sin las celdas de los nodos y con un grupo provisional — Consecuencia: unir un plano a un nodo de un camino en obra puede dar `earthworks_rejected` por solape de encargos — Propuesta: deuda (disparador: 010b-3, al crear encargos).
+3. `RoadPlanJunctions` pasa de 300 líneas — Consecuencia: cuesta más de mantener — Propuesta: deuda (disparador: la próxima historia que la amplíe).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
