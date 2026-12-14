@@ -1,7 +1,7 @@
 # Historia 010b: Confirmar el plano (`roads.build`)
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a la 010a)
+> **Estado**: Bloqueada (2026-12-14: pasa de 6 archivos; ver «Comprobación previa»)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -24,6 +24,28 @@
 - Obligatorio: comando con códec; IDs en inglés.
 - Prohibido: aplicar un plano con huella distinta.
 - Límite: sin impacto esperado.
+
+## Comprobación previa (2026-12-14, sesión r140-caminos)
+**Veredicto: NEEDS WORK; no se implementa.** Las dependencias están implementadas (010a; comandos 012 Hecha; terraformación 014a-1 a 014a-3), pero la historia pasa de 6 archivos: los seis de «Archivos» no tienen margen y el «Pendiente para 010b» de la 010a pide además:
+
+| Pendiente | Archivos fuera de la lista |
+|---|---|
+| Rampa `junction_ramp_m` entre plataforma y franja, antes de crear encargos | `RoadPlanSurface.cs`, `RoadPlanJunctions.cs`, `TerrainFollowingProfile.cs` |
+| Un tramo que terraformación rechaza no puede verse construible | `RoadPlanEvaluator.cs`, `RoadPlanReasons.cs` |
+| Revisión de la 005, punto 1 (motivo de la unión vecina) | `RoadPlanJunctions.cs` |
+
+Además, `RoadNetwork.cs` (unas 280 líneas) no admite `Axis`, `SectionsNear` y los encargos sin pasar de 300, y los lectores del estado (`IWorldReaders`) aún no existen.
+
+### Partición propuesta `[PREGUNTA: sin aplicar, la decide la principal con el usuario]`
+| Parte | Qué | Archivos de `src/` | Orden |
+|---|---|---|---|
+| 010b-1, el plano listo para confirmar | rampa `junction_ramp_m`; tramo rechazado por terraformación = no construible, con motivo; motivo de la unión vecina | `RoadPlanSurface`, `RoadPlanJunctions`, `TerrainFollowingProfile`, `RoadPlanEvaluator`, `RoadPlanReasons` (5) | 1 |
+| 010b-2, la red como lector | `RoadNetwork` cumple `IRoadNetworkReader` y recuerda el encargo de cada tramo; `IRoadWorkOrders` cumple `IRoadEarthworksReader`; lectores del estado | `RoadNetwork`, `World/Terraforming/RoadWorkOrders`, `RoadStateReaders` (nuevo) y, si la clase se parte, uno más (3-4) | 1, en paralelo con 010b-1 |
+| 010b-3, `roads.build` | comando, códec, manejador, encargos con las celdas de nodo (test del radio `ancho_max_m` / 2); CA-96, CA-64 y CA-70 | `BuildRoadCommands`, `BuildRoadCodecs`, `BuildRoadHandler`, `RoadTerraformingRequest` (4) | 2 |
+
+- El área de los cruces contada dos veces en la superficie (revisión de la 010a, punto 1) queda como deuda: pide el área de la unión y no bloquea construir.
+- `[PREGUNTA]` para 010b-3: si el plano parte en T o en X un tramo que ya tiene encargo sin terminar, ¿qué pasa con ese encargo? La regla 6 dice que cada resto forma su propio grupo, pero no hay operación de terraformación para partirlo. Recomendada: rechazar esa unión con motivo hasta la 011.
+- Nota técnica para 010b-3: `Stroke` es una clase, así que el comando no puede llevar `RoadPlan`; lleva los puntos y primitivas como valores.
 
 ## Criterios de aceptación
 - [ ] El comando `roads.build` crea nodos y tramos confirmados; un plano no construible o con huella vieja se rechaza con su motivo.
