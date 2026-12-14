@@ -145,18 +145,24 @@ public sealed class RoadNetworkReaderTests
         var (start, end) = (new Mm2(80_000, 100_000), new Mm2(120_000, 100_000));
         var network = Network(out var road);
         Add(network, road, start, end);
-        var double_ = new RoadTestNetwork();
-        double_.AddSection(start, 0, end, 0, Width, RoadProfileMode.FollowTerrain);
+        var testNetwork = new RoadTestNetwork();
+        testNetwork.AddSection(start, 0, end, 0, Width, RoadProfileMode.FollowTerrain);
+        var (askedOfState, askedOfDoubles) = (new TestEarthworks(5_000), new TestEarthworks(5_000));
         var plan = new RoadPlan(
         [
             new(new Stroke([new(new(100_000, 80_000)), new(new(100_000, 120_000))], [default(Primitive)]), Width),
         ]);
 
-        var fromState = Evaluate(plan, new RoadStateReaders(network, TestTerrain.Flat, new TestEarthworks(5_000)));
-        var fromDoubles = Evaluate(plan, new RoadTestWorld(double_, TestTerrain.Flat, new TestEarthworks(5_000)));
+        var fromState = Evaluate(plan, new RoadStateReaders(network, TestTerrain.Flat, askedOfState));
+        var fromDoubles = Evaluate(plan, new RoadTestWorld(testNetwork, TestTerrain.Flat, askedOfDoubles));
 
         Assert.NotEmpty(fromState.Costs);
         Assert.Equal(fromDoubles.Fingerprint(), fromState.Fingerprint());
+
+        // The platform of the junction shows that the existing road was read.
+        var (strip, platforms) = Assert.Single(askedOfState.Asked);
+        Assert.NotEmpty(platforms);
+        Assert.Equal(Assert.Single(askedOfDoubles.Asked).Strip, strip);
     }
 
     private static PlanEvaluation Evaluate(RoadPlan plan, IWorldReaders world)
