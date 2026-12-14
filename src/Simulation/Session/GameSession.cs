@@ -70,6 +70,7 @@ public sealed class GameSession : ICreationWorld
         Purposes = ValidatePurposes();
         var game = new SessionBase(request, time, Random, Purposes);
         _time = time;
+        Calendar = new Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay);
 
         // 3: commands.
         var mods = request.Mods.ToList();
@@ -146,6 +147,9 @@ public sealed class GameSession : ICreationWorld
 
     public SimulationWorld World { get; }
 
+    /// <summary>The calendar of the game, which the clock of steps of the host needs (ADR-0002 D7).</summary>
+    public Calendar Calendar { get; }
+
     public ISimulationView View { get; }
 
     /// <summary>Where the player's orders go in, from any thread; what they gave is in the publications.</summary>
@@ -209,7 +213,7 @@ public sealed class GameSession : ICreationWorld
     /// </summary>
     internal void Deliver()
     {
-        var calendar = new Calendar(_time.WorldStepSeconds, _time.DaysPerSeason, _time.StartSecondOfDay);
+        var calendar = Calendar;
         var step = World.StepCount;
         var date = calendar.DateAt(step);
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Content;
+using TheGrass.Presentation.Time;
 
 // One by one: these are all that Game may name of the simulation besides publications and commands.
 using GameSession = TheGrass.Simulation.Session.GameSession;
@@ -10,6 +11,12 @@ using ThreadedSimulationRunner = TheGrass.Simulation.Loop.ThreadedSimulationRunn
 using WaterSolverFactory = TheGrass.Simulation.Session.WaterSolverFactory;
 
 namespace TheGrass.Game;
+
+/// <summary>What the host gives a game to run on it.</summary>
+/// <param name="Time">The real clock the steps are timed with.</param>
+/// <param name="Water">The solver of the water, such as that of the GPU (hydrology 029e); null for the CPU twin.</param>
+/// <param name="CloseRenderThread">Ends every wait of a step for the render thread; null if none waits.</param>
+public sealed record HostServices(IRealTimeSource Time, WaterSolverFactory? Water = null, Action? CloseRenderThread = null);
 
 /// <summary>
 /// A game as the host holds it: created and on the runner with a thread, with no step authorised, which is how it
@@ -22,26 +29,37 @@ public sealed class HostedGame : IDisposable
 
     private const string SeedOption = "--seed";
 
-    private HostedGame(GameSession session)
+    private HostedGame(GameSession session, StepPlanner planner, HostServices host)
     {
         Session = session;
         Runner = new ThreadedSimulationRunner(session.World);
+        var steps = new StepClock(planner, Runner, host.Time, session.Calendar);
+        Clock = new GameClock(steps, Runner, host.CloseRenderThread ?? NoRenderThread);
     }
 
     public GameSession Session { get; }
 
     public ThreadedSimulationRunner Runner { get; }
 
+    /// <summary>What the main thread drives once per frame; it never waits for the simulation.</summary>
+    public GameClock Clock { get; }
+
     /// <summary>Takes seconds: the whole valley is generated, so it does not belong on the main thread.</summary>
-    /// <param name="water">The solver of the water the host gives, such as that of the GPU (hydrology 029e); null
-    /// for the CPU twin.</param>
-    /// <exception cref="ContentLoadException">The data folder has errors.</exception>
-    public static HostedGame Create(string dataFolder, string seed, WaterSolverFactory? water = null)
+    /// <exception cref="ContentLoadException">The data folder has errors, its time data among them.</exception>
+    public static HostedGame Create(string dataFolder, string seed, HostServices host)
     {
-        var content = BaseGameContent.Load(dataFolder);
-        var created = SessionCreation.Create(BaseGameContent.NewGame(content, seed) with { WaterSolver = water });
-        return new HostedGame(created.Session
-            ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}."));
+        ArgumentNullException.ThrowIfNull(host);
+        var loaded = BaseGameContent.LoadWithPresentation(dataFolder);
+        var planner = new StepPlanner(
+            TimeSettingsBootstrap.Settings(loaded), BaseGameContent.Time(loaded).WorldStepSeconds);
+        var created = SessionCreation.Create(
+            BaseGameContent.NewGame(loaded.Content, seed) with { WaterSolver = host.Water });
+        var session = created.Session
+            ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}.");
+
+        // A new game waits in pause once the valley has settled (ADR-0024 D5).
+        planner.FinishSettling();
+        return new HostedGame(session, planner, host);
     }
 
     /// <returns>What follows '--seed' in the command line, or the seed of development.</returns>
@@ -61,5 +79,11 @@ public sealed class HostedGame : IDisposable
             : [$"error: {failure.Message}"];
     }
 
-    public void Dispose() => Runner.Dispose();
+    /// <summary>Closes the render thread first, so that a step waiting for it ends, and then the runner.</summary>
+    public void Dispose() => Clock.Dispose();
+
+    // With the water on the processor no step waits for the render thread.
+    private static void NoRenderThread()
+    {
+    }
 }

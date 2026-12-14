@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-owner": "time",
+  "description": "Only the shape: the safe ranges are checked by the loader, which names the parameter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["time_presentation"],
+  "$defs": {
+    "decimal": { "type": "number", "minimum": 0, "x-class": "natural" },
+    "seconds": { "$ref": "#/$defs/decimal", "x-flow": false }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "time_presentation": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "day_real_s", "slot_min_real_s", "max_step_real_s", "speeds", "auto_pause_by_default",
+          "auto_pause_cooldown_days", "resume_guard_ms", "guard_notice_s", "real_speed_window_s",
+          "real_speed_show_frac", "real_speed_hide_frac", "balance_tolerance_frac"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "day_real_s": { "$ref": "#/$defs/seconds" },
+          "slot_min_real_s": { "$ref": "#/$defs/seconds" },
+          "max_step_real_s": { "$ref": "#/$defs/seconds" },
+          "speeds": {
+            "description": "Multiples of the speed of reference, 1.",
+            "type": "array",
+            "x-class": "natural",
+            "items": { "$ref": "#/$defs/decimal" }
+          },
+          "auto_pause_by_default": { "type": "boolean" },
+          "auto_pause_cooldown_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "x-class": "natural",
+            "x-flow": false,
+            "x-clock": "game_day"
+          },
+          "resume_guard_ms": { "type": "integer", "minimum": 0, "maximum": 2147483647, "x-class": "natural" },
+          "guard_notice_s": { "$ref": "#/$defs/seconds" },
+          "real_speed_window_s": { "$ref": "#/$defs/seconds" },
+          "real_speed_show_frac": { "$ref": "#/$defs/decimal" },
+          "real_speed_hide_frac": { "$ref": "#/$defs/decimal" },
+          "balance_tolerance_frac": { "$ref": "#/$defs/decimal" }
+        }
+      }
+    }
+  }
+}

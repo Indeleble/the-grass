@@ -1,7 +1,7 @@
 # Historia 015: Datos de franjas y velocidades y su validación
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Lista (queda la carga de las velocidades; el validador ya está en `main`)
+> **Estado**: Implementada (2026-12-14, sesión r167-reloj)
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
@@ -35,10 +35,10 @@
 - [x] CA-30 y CA-31: franjas con un solo defecto (suma, solape, duración mínima, sin peso 1, peso fuera de 0,02–1, límites no múltiplos) se rechazan nombrando franja o parámetro.
 - [x] CA-32 y CA-35b: `speeds` (cinco, crecientes, 0,1–100, con el 1) y el máximo de F4 frente a `max_steps_per_s`, exacto.
 - [x] CA-35, CA-35c y CA-21e: rangos y latencia acotada solo a ≥ 1x, con fronteras exactas.
-- [ ] CA-H015-1: `data/game/time/presentation.jsonc` (con su esquema) se carga como tabla de presentación: fuera del `ContentSet` y de su hash. Los valores, los de «Parámetros» de la especificación.
-- [ ] CA-H015-2: `BaseGameContent` entrega a quien la pida la carga con sus datos de presentación; `TimeSettingsBootstrap` reúne esa tabla y `day_bands` en un `TimeSettings` y lo pasa por `TimeSettingsValidator` con `world_step_s` y `max_steps_per_s`. Con el `data/` real no hay errores.
-- [ ] CA-H015-3: un valor inválido en una copia de `data/` hace fallar la carga del arranque nombrando el parámetro; todos los errores en una pasada. Los decimales se leen exactos desde el texto, con como mucho 3 cifras.
-- [ ] CA-H015-4: el validador nombra las franjas `day_bands`, la clave de `data/` (hoy dice `day_slots`).
+- [x] CA-H015-1: `data/game/time/presentation.jsonc` (con su esquema) se carga como tabla de presentación: fuera del `ContentSet` y de su hash. Los valores, los de «Parámetros» de la especificación.
+- [x] CA-H015-2: `BaseGameContent` entrega a quien la pida la carga con sus datos de presentación; `TimeSettingsBootstrap` reúne esa tabla y `day_bands` en un `TimeSettings` y lo pasa por `TimeSettingsValidator` con `world_step_s` y `max_steps_per_s`. Con el `data/` real no hay errores.
+- [x] CA-H015-3: un valor inválido en una copia de `data/` hace fallar la carga del arranque nombrando el parámetro; todos los errores en una pasada. Los decimales se leen exactos desde el texto, con como mucho 3 cifras.
+- [x] CA-H015-4: el validador nombra las franjas `day_bands`, la clave de `data/` (hoy dice `day_slots`).
 
 ## Notas de implementación
 - Valores de la especificación (comprobarlos contra «Parámetros» antes de escribirlos):
@@ -75,18 +75,25 @@ N/A — implementar contra los criterios de aceptación
 **Tipo**: Datos · **Exigido**: el test que valida `data/` contra su esquema y las validaciones cruzadas, en verde.
 **Fallo inicial** (parte hecha, 2026-12-11): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TimeSettingsValidatorTests"` → 78 de 78 con error (`NotImplementedException` en `TimeSettingsValidator.Validate`).
 **Verde final** (parte hecha): `--filter "FullyQualifiedName~Presentation.Tests.Time"` → 133 correctas.
-**Fallo inicial y verde final de lo que queda** (lo rellena /dev-story):
+**Fallo inicial y verde final de lo que queda** (2026-12-14, sesión r167-reloj):
+- Fallo inicial (`0dff0101`): `--filter "FullyQualifiedName~Presentation.Tests.Time.TimeSettings"` → 12 con error: 6 de `TimeSettingsBootstrapTests` (`NotImplementedException` o falta `presentation.jsonc`) y 6 de `TimeSettingsValidatorTests` (dice `day_slots`, se espera `day_bands`).
+- Verde final (`9f53b9a6`): `Presentation.Tests.Time` → 280 correctas. Rápidas: Presentation 1369 y Simulation 7770 correctas. Ha hecho falta añadir la tabla a la lista de bindings de `tests/Simulation.Tests/Time/WorldTimeDataTests.cs` (la ruta se reclamó en la sesión).
+- Esquema: `presentation.schema.json` versión 1, nuevo, sin migración. Valores de balance: los de «Parámetros», sin cambios.
 
 ## Revisión de código
 Fecha: 2026-12-11 · Veredicto de la parte hecha: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: `src/Presentation/Time/{TimeSettings,TimeSettingsValidator}.cs`
 1. Mensajes sin archivo ni línea: el validador recibe valores ya tipados. — Consecuencia: un modder no ve la línea del dato erróneo. — Propuesta: resolverlo al escribir `TimeSettingsBootstrap` (decir al menos el archivo) o anotarlo como deuda.
+
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: TimePresentationBinding, BaseGameContent, TimeSettingsBootstrap, TimeSettingsValidator, data/game/time/presentation.*
+1. `Load` y `LoadWithPresentation` repetían cómo se construye el cargador. — Consecuencia: una lista nueva podía acabar en uno y no en el otro. — Propuesta: arreglado en el commit de refactor siguiente.
+2. Los errores de tiempo ya nombran el archivo y el parámetro (`ContentLoadException`, como el resto de la carga), pero no la línea. — Consecuencia: un modder busca la clave a mano en un archivo corto. — Propuesta: deuda (disparador: pantalla de datos no válidos, CA-35d).
 
 ## Dependencias
 - Depende de: historia 014 de esta épica, registro-de-contenido 012 y montaje 003 y 004 (todas en `main`).
 - Desbloquea: historia 016 de esta épica y herramientas-de-trazado 007.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia: datos de presentación, fuera del hash.)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia nada visible.)
+- [x] /revisar-codigo aprobado.

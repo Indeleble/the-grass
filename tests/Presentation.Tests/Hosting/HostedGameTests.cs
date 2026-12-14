@@ -1,8 +1,11 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using TheGrass.Content;
 using TheGrass.Game;
+using TheGrass.Presentation.Tests.Time;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
@@ -29,12 +32,14 @@ internal static class RepositoryData
 /// <summary>What the host holds after starting (story montaje 013).</summary>
 public sealed class HostedGameTests
 {
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
+
     // CA-MON013-1
     [Trait("Category", "Slow")]
     [Fact]
     public void Create_HandsOverAGamePublishedWholeAndPausedAtStepZero()
     {
-        using var game = HostedGame.Create(RepositoryData.Find(), "1");
+        using var game = Create();
 
         Assert.Equal(GameStatus.InProgress, game.Session.View.GameState.Status);
         Assert.True(game.Session.View.TryTakeNext(out var publication));
@@ -43,12 +48,49 @@ public sealed class HostedGameTests
         Assert.Equal(0, game.Session.World.StepCount);
     }
 
+    // CA-H007-1 and CA-H007-5: paused, the frames authorize nothing; resumed, the steps due at 1x are published.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Frames_AdvanceTheGameOnlyOnceResumed()
+    {
+        var time = new ManualTime();
+        using var game = Create(time);
+        for (var frame = 0; frame < 120; frame++)
+        {
+            time.Now += TimeSpan.FromSeconds(1);
+            Assert.Empty(game.Clock.Frame());
+        }
+
+        game.Clock.Resume();
+        var published = 0L;
+        var watch = Stopwatch.StartNew();
+        while (published < 3 && watch.Elapsed < Patience)
+        {
+            time.Now += TimeSpan.FromSeconds(1);
+            published += game.Clock.Frame().Count;
+            Thread.Sleep(10);
+        }
+
+        Assert.True(published >= 3, $"published {published} steps");
+        Assert.True(game.Session.World.StepCount >= published);
+    }
+
+    // CA-H007-6: the clock of steps reads the calendar of the session, which starts at the start time of data/.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void TheSession_OffersItsCalendar()
+    {
+        using var game = Create();
+
+        Assert.Equal(6 * 3_600, game.Session.Calendar.DateAt(0).SecondOfDay);
+    }
+
     // CA-MON013-4
     [Trait("Category", "Slow")]
     [Fact]
     public void Dispose_ClosesTheRunnerAndCanBeRepeated()
     {
-        var game = HostedGame.Create(RepositoryData.Find(), "1");
+        var game = Create();
 
         game.Dispose();
         game.Dispose();
@@ -68,7 +110,7 @@ public sealed class HostedGameTests
             File.WriteAllText(schedule, File.ReadAllText(schedule).Replace("17:00", "16:00", StringComparison.Ordinal));
             var expected = Assert.Throws<ContentLoadException>(() => BaseGameContent.Load(folder.FullName));
 
-            var failure = Assert.Throws<ContentLoadException>(() => HostedGame.Create(folder.FullName, "1"));
+            var failure = Assert.Throws<ContentLoadException>(() => HostedGame.Create(folder.FullName, "1", new(new ManualTime())));
 
             Assert.Equal(expected.Errors.Select(error => $"error: {error}"), HostedGame.Describe(failure));
         }
@@ -106,6 +148,9 @@ public sealed class HostedGameTests
         Assert.Equal(
             Only<WaterCoreParameters>(content, WaterCoreBinding.Name).ReadDelaySteps, request.DeferredDelaySteps);
     }
+
+    private static HostedGame Create(ManualTime? time = null) =>
+        HostedGame.Create(RepositoryData.Find(), "1", new HostServices(time ?? new ManualTime()));
 
     private static T Only<T>(ContentSet content, string table)
         where T : class, IContentRecord

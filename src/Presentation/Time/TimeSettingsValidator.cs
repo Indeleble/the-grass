@@ -11,7 +11,8 @@ public sealed record TimeSettingsError(string Parameter, string Message);
 /// <summary>Rejects time data out of range; nothing is ever clamped (partida/tiempo, parameters).</summary>
 public static class TimeSettingsValidator
 {
-    private const string Slots = "day_slots";
+    // The key of data/ that holds them: the bands of the specification are the slots here.
+    private const string Slots = "day_bands";
     private const string Speeds = "speeds";
     private const string Latency = "max_step_real_s";
     private const string HideThreshold = "real_speed_hide_frac";

@@ -1,0 +1,46 @@
+// Parameters of world time that only the presentation reads (docs/10-sistemas/partida/tiempo, «Parámetros»).
+// Presentation data: out of the content set and of its hash. The day bands are in day_bands.jsonc.
+// Decimals are read exactly from the text, with at most three decimals; the loader rejects what is out of
+// the safe ranges of the specification and never clamps it.
+{
+  "$schema": "presentation.schema.json",
+  "schema_version": 1,
+  "time_presentation": [
+    {
+      "id": "default",
+
+      // Real seconds of a world day at 1x.
+      "day_real_s": 600,
+
+      // Least real seconds a day band lasts at 1x.
+      "slot_min_real_s": 1,
+
+      // Most real seconds one step may last from 1x up (rule 11, bounded latency).
+      "max_step_real_s": 1,
+
+      // One per key, increasing, with the reference speed 1.
+      "speeds": [0.1, 0.25, 1, 5, 50],
+
+      "auto_pause_by_default": true,
+
+      // Game days before the same warning may pause the game again.
+      "auto_pause_cooldown_days": 2,
+
+      // After an automatic pause, how long the resume key does nothing.
+      "resume_guard_ms": 500,
+
+      // How long the notice that the guard held the key stays visible.
+      "guard_notice_s": 2,
+
+      // The real speed is measured over this window.
+      "real_speed_window_s": 3,
+
+      // The real speed indicator shows under this fraction of the asked speed and hides over the other.
+      "real_speed_show_frac": 0.9,
+      "real_speed_hide_frac": 0.95,
+
+      // Hypothesis, measured by spike R-04.
+      "balance_tolerance_frac": 0.02,
+    },
+  ],
+}

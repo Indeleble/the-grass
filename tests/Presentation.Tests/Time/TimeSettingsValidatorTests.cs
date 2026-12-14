@@ -23,7 +23,7 @@ public class TimeSettingsValidatorTests
     {
         var error = Assert.Single(Validate(Proposed() with { Slots = Slots(slots) }, maxStepsPerSecond: ManySteps));
 
-        Assert.Equal("day_slots", error.Parameter);
+        Assert.Equal("day_bands", error.Parameter);
         Assert.Contains(named, error.Message, StringComparison.Ordinal);
     }
 
@@ -34,7 +34,7 @@ public class TimeSettingsValidatorTests
     {
         var errors = Validate(Proposed() with { Slots = Slots(slots) }, maxStepsPerSecond: ManySteps);
 
-        Assert.Equal("day_slots", Assert.Single(errors).Parameter);
+        Assert.Equal("day_bands", Assert.Single(errors).Parameter);
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public class TimeSettingsValidatorTests
         var errors = Validate(settings, worldStepSeconds: 1_800, maxStepsPerSecond: ManySteps);
 
         Assert.Equal(accepted, errors.Count == 0);
-        Assert.All(errors, error => Assert.Equal("day_slots", error.Parameter));
+        Assert.All(errors, error => Assert.Equal("day_bands", error.Parameter));
     }
 
     [Theory]
@@ -64,7 +64,7 @@ public class TimeSettingsValidatorTests
 
         var errors = Validate(settings, maxStepsPerSecond: ManySteps);
 
-        Assert.Equal(accepted, errors.All(error => error.Parameter != "day_slots"));
+        Assert.Equal(accepted, errors.All(error => error.Parameter != "day_bands"));
     }
 
     [Fact]
