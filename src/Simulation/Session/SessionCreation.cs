@@ -22,6 +22,12 @@ public sealed record NewGameRequest(ContentSet Content, string Seed, int MapSize
     /// <see cref="Ports"/>. The one adapter of the engine a host hands to the root (ADR-0029 D1, D91).
     /// </summary>
     public WaterSolverFactory? WaterSolver { get; init; }
+
+    /// <summary>
+    /// False for a game whose river brings no water (D104): for tests and the console, so that long runs that
+    /// are not about the water end in reasonable time. The rest of the water runs as in a game.
+    /// </summary>
+    public bool River { get; init; } = true;
 }
 
 /// <param name="Session">Null if no game was created.</param>

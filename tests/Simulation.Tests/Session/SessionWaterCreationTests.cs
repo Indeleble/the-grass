@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
@@ -32,9 +33,118 @@ public sealed class SessionWaterCreationTests
         Assert.Same(request.Ports, ports);
     }
 
+    // D104: a game is created with its river unless it is asked otherwise.
+    [Fact]
+    public void ANewGame_HasItsRiverByDefault()
+    {
+        var request = Request();
+
+        Assert.True(request.River);
+        Assert.Same(request.Ports, SessionCreation.PortsOf(request));
+    }
+
+    // D104: without its river, the solver gets every input of a step but the water of the river.
+    [Fact]
+    public void ANewGameWithoutItsRiver_GivesItsSolverEveryInputButTheRiver()
+    {
+        var seen = new SeenInputs();
+        var request = Request() with { WaterSolver = seen.Make, River = false };
+        using var solver = SessionCreation.PortsOf(request).WaterSolver(Shape, [], Parameters);
+        var input = Input();
+
+        solver.BeginStep(1, input, substeps: 1);
+
+        var given = Assert.Single(seen.Inputs);
+        Assert.Empty(given.RiverInflows);
+        Assert.Equal(
+            (input.ElevationEdits, input.Withdrawals, input.Transfers, input.Deposits, input.Rain, input.Outlets),
+            (given.ElevationEdits, given.Withdrawals, given.Transfers, given.Deposits, given.Rain, given.Outlets));
+    }
+
+    // D104: without its river, the solver of the ports, the CPU twin unless the host gives another.
+    [Fact]
+    public void ANewGameWithoutItsRiver_KeepsTheSolverOfItsPortsUnderneath()
+    {
+        var seen = new SeenInputs();
+        var request = Request() with { Ports = new SessionPorts { WaterSolver = seen.Make }, River = false };
+        using var solver = SessionCreation.PortsOf(request).WaterSolver(Shape, [], Parameters);
+
+        solver.BeginStep(1, Input(), substeps: 1);
+
+        Assert.Empty(Assert.Single(seen.Inputs).RiverInflows);
+    }
+
+    private static readonly GridShape Shape = new(2, 2, 2);
+
+    // Never read by the solvers of these tests: those of data/, so that the record is valid.
+    private static readonly WaterSolverParameters Parameters = ParametersOfData();
+
+    private static WaterSolverParameters ParametersOfData()
+    {
+        var core = SessionBase.TableOf<WaterCoreParameters>(SessionFixture.Content).Get(0);
+        return new WaterSolverParameters
+        {
+            StepSeconds = 60,
+            CflAlpha = core.CflAlpha,
+            CflSurfaceFactor = core.CflSurfaceFactor,
+            MinSubsteps = core.MinSubsteps,
+            ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
+            DiffusionTheta = core.DiffusionTheta,
+            ManningRoughness = SessionBase.TableOf<HydrologyParameters>(SessionFixture.Content).Get(0)
+                .Settlement.ManningN,
+            MinFlowDepthMetres = core.MinFlowDepthMetres,
+        };
+    }
+
+    private static WaterStepInput Input() => new()
+    {
+        ElevationEdits = [new BedElevationEdit(new CellIndex(0), new Elevation(3))],
+        Withdrawals = [new WaterWithdrawal(new CellIndex(0), 1, 2, 3)],
+        Transfers = [new WaterTransfer(new CellIndex(0), new CellIndex(1), 1, 2, 3)],
+        Deposits = [new WaterDeposit(new CellIndex(1), 4)],
+        Rain = [new RegionalRain(0, 5)],
+        RiverInflows = [new WaterDeposit(new CellIndex(2), 6)],
+        Outlets = [new CellIndex(3)],
+    };
+
     private static NewGameRequest Request() => new(SessionFixture.Content, "valle-1", 0, ReadDelaySteps);
 
     private static IWaterSolver HostSolver(
         GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters) =>
         throw new System.InvalidOperationException("never made here");
+
+    /// <summary>A solver that only keeps the inputs of its steps.</summary>
+    private sealed class SeenInputs : IWaterSolver
+    {
+        public List<WaterStepInput> Inputs { get; } = [];
+
+        public WaterSolverFactory Make => (_, _, _) => this;
+
+        public void Load(WaterState state)
+        {
+        }
+
+        public void BeginStep(long worldStep, WaterStepInput input, int substeps) => Inputs.Add(input);
+
+        public int Advance(int maxSubsteps) => 0;
+
+        public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
+            throw new System.NotSupportedException();
+
+        public WaterChunkSummary WaitSummary(long worldStep) => throw new System.NotSupportedException();
+
+        public void RequestSheet(long worldStep)
+        {
+        }
+
+        public bool TryTakeSheet(out WaterSheet sheet) => throw new System.NotSupportedException();
+
+        public WaterSheet WaitSheet(long worldStep) => throw new System.NotSupportedException();
+
+        public WaterState ExportState() => throw new System.NotSupportedException();
+
+        public void Dispose()
+        {
+        }
+    }
 }
