@@ -18,7 +18,7 @@
 **ADR**: ADR-0001 — Método del agua (aprobado), D2, D13 y salvedad M1 (llamadas al `RenderingDevice` desde el hilo de render); ADR-0012 — Guardado y carga (aprobado), criterio 7
 **Resumen del ADR**: el solver de GPU vive en el dispositivo principal de Godot; la simulación no lo llama desde su hilo; la partida lo recibe por el mismo puerto que la gemela.
 **Versión del ADR**: ADR-0001 2026-11-29 (con sus notas); ADR-0012 2026-12-02
-**Decisiones**: D69 del 2026-12-14; D42 (solver inválido hasta `Load`)
+**Decisiones**: D69 y D71 del 2026-12-14 (D71: sin GPU capaz de calcular el agua, el juego arranca y avisa; en principio, pendiente del requisito mínimo); D42 (solver inválido hasta `Load`)
 **Ensamblado**: Game, WaterGpu
 **APIs de Godot**: `RenderingServer.CallOnRenderThread`, `RenderingDevice` (verificar con Context7 en 4.7.2 antes)
 **Reglas del manifiesto (esta capa)**:
@@ -29,7 +29,7 @@
 - [ ] CA-HID029e-1 (antes CA-HID029b-12): `Game` inyecta el solver de GPU por `SessionPorts.WaterSolver`, sin otro montaje; la simulación no sabe qué solver tiene.
 - [ ] CA-HID029e-2 (M1): todas las llamadas al `RenderingDevice` del solver se hacen desde el hilo de render, por un despachador de `WaterGpu`; ninguna desde el hilo de simulación. Un caso del arnés lo comprueba con el identificador del hilo en cada llamada.
 - [ ] CA-HID029e-3 (D42): ante el solver inválido (029c, CA-HID029c-6), la partida hace lo que decida esta historia. `[PREGUNTA: recomendada: parar la simulación con un aviso y ofrecer recargar el último guardado]`
-- [ ] CA-HID029e-4 (sin GPU de cómputo): con el renderizador `gl_compatibility`, la partida arranca con la gemela o se niega con el mensaje de `GpuWaterSolver`. `[PREGUNTA: recomendada: se niega, como dice ADR-0001 D2]`
+- [ ] CA-HID029e-4 (sin GPU de cómputo, D71): sin una GPU capaz de calcular el agua (por ejemplo, con el renderizador `gl_compatibility`), el juego arranca y avisa al jugador con el mensaje de `GpuWaterSolver`. `[PREGUNTA: pendiente del usuario: el requisito mínimo de GPU, y con qué solver sigue la partida tras el aviso (la gemela, o ninguna partida nueva). D71 dice «en principio»; ADR-0001 D2 decía negarse, y puede hacer falta una nota en el ADR]`
 - [ ] CA-HID029e-5 (medida, sugerencia 4 de la revisión de la 029b): ms de GPU por fotograma con la partida en marcha a 1x y a la velocidad máxima, frente a los 4 ms.
 
 ## Notas de implementación

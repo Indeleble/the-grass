@@ -1,7 +1,7 @@
 # Historia 029c: Solver de GPU: lecturas asíncronas, resumen, valores inválidos y medida
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Bloqueada — CA-HID029c-5 exige tocar `src/Simulation`, fuera de la lista de archivos (ver «Bloqueos», 2026-12-14)
+> **Estado**: Bloqueada — depende de la 041 (CA-HID029c-6), aún «Lista»; el bloqueo de CA-HID029c-5 lo resolvió la 029f (D70, 2026-12-14)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -29,8 +29,8 @@
 - [ ] CA-HID029c-1 (I3, exacto): `TryTakeSummary` y `WaitSummary` entregan el resumen del paso pedido, y ese resumen es **idéntico, campo a campo**, al que da el resumidor público de la gemela (CA-HID042-4) aplicado a `ExportState()` de ese mismo paso: por trozo, volumen (dos palabras de 32 bits: 256 celdas de `int32` no caben en 32), celdas mojadas, lámina máxima (`techo(agua / 4)` en entero, sin `float` intermedio) y superficie máxima (`fondo / 4 + lámina`, con el fondo ya editado en ese paso; ADR-0017 D12).
 - [ ] CA-HID029c-2 (E2): el resumen lleva también `ServedWithdrawals` y `ServedTransfers` (en el orden de la entrada), `RiverInflowUnits` y `OutflowUnits`, iguales a los que se leyeron en el arnés de la 029d y la 029b.
 - [ ] CA-HID029c-3 (D19, M4): el resumen cuenta las películas de los trozos no calculados, igual que la gemela. `[PREGUNTA: aplicada la recomendada: se resumen todos los trozos en cada paso, sin la caché de la 040, si la medida del criterio 7 lo permite; si no, se copia la caché. Con el criterio 1 el resultado es el mismo por los dos caminos]`.
-- [ ] CA-HID029c-4: `RequestSheet` y `TryTakeSheet` entregan la lámina con su número de paso.
-- [ ] CA-HID029c-5: retrasar la llegada de una lectura no cambia el hash.
+- [ ] CA-HID029c-4: `RequestSheet`, `TryTakeSheet` y `WaitSheet` (029f) entregan la lámina con su número de paso.
+- [ ] CA-HID029c-5: retrasar la llegada de una lectura no cambia el hash. La regla está en la simulación desde la 029f (D70); aquí, un caso del arnés con la GPU (`late-readback`) que compara hashes con la gemela.
 - [ ] CA-HID029c-6 (I2, D42): el núcleo de resumen cuenta las celdas con agua negativa y las caras con caudal no finito, y lee la marca de desbordamiento de `apply_sources` (CA-HID029d-6). Si alguna cuenta no es cero, el solver queda inválido hasta `Load`, como en la historia 041, con un diagnóstico que dice qué cuenta y en qué paso; ningún resumen ni estado posterior se entrega como válido. Casos del arnés: un NaN y un agua negativa inyectados por `Load` en el búfer (saltando la comprobación de la 042 solo en el arnés) y el desbordamiento de la 029d.
 - [ ] CA-HID029c-7 (medida, M3): se anotan los ms por paso medidos, incluidos los dos casos caros: el mapa lleno de películas tras una tormenta (D19) y un embalse de 30 m, que obliga a unos 865 subpasos a todo el mapa activo. Y los ms de `ExportState` a 4 km (parada real del guardado, ADR-0012 criterio 7).
 - [ ] CA-HID029c-8 (D20, E1): la lectura del estado para guardar entrega el resto por cara como el mismo entero de la gemela; guardado en GPU y cargado en CPU, el estado es idéntico.
@@ -58,7 +58,7 @@ Casos del arnés: `summary-equals-twin`, `summary-served`, `summary-films`, `she
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historia-029b-solver-de-gpu-nucleo.md; historia-042-acceso-publico-del-agua.md; historia-008-retardo-y-estado-exportable.md; historia-041-fallo-a-mitad-de-paso.md
+- Depende de: historia-029b-solver-de-gpu-nucleo.md; historia-029f-lamina-pedida-fuera-del-hash.md; historia-042-acceso-publico-del-agua.md; historia-008-retardo-y-estado-exportable.md; historia-041-fallo-a-mitad-de-paso.md
 - Desbloquea: historia-029e-solver-de-gpu-en-game.md (D69)
 
 ## Deuda heredada de la 029b (disparador: esta historia)
@@ -66,6 +66,8 @@ Casos del arnés: `summary-equals-twin`, `summary-served`, `summary-films`, `she
 - Sugerencia 2: fondo × 4 + agua puede pasar de 32 bits en la GPU tras una edición de cota o con las entradas (`Load` lo rechaza, `BeginStep` no); marcarlo en el núcleo de resumen como el desbordamiento de las fuentes (encaja en CA-HID029c-6).
 
 ## Bloqueos
+- **Resuelto por D70 (2026-12-14)**: el usuario decidió sacar el arreglo a `historia-029f-lamina-pedida-fuera-del-hash.md` (implementada): el hash lleva el paso pedido hasta p + R, la lámina entra al publicarse, la simulación la espera con `IWaterSolver.WaitSheet` y el guardado la espera y la guarda. `GpuWaterSolver.WaitSheet` tiene solo la firma; implementarla es de esta historia. Lo que sigue es el análisis original.
+- **Dependencia abierta (2026-12-14)**: la 041 (solver inválido hasta `Load`, base de CA-HID029c-6) está «Lista», sin implementar. Además, esta historia es grande y de núcleo, y por «Cadenas de historias» no se encadena.
 - **CA-HID029c-5 y el hallazgo 3 de `production/informes/revisiones/codigo-2026-12-13.md`** (2026-12-14, sesión r124-gpu). El hash depende de cuándo llega la lámina pedida porque `WaterPublication.WriteState` escribe `_arrivedSheet` entre p y p + R (`src/Simulation/Water/WaterPublication.cs:46-54`). Eso está en `Simulation`, y ningún archivo de `Simulation` está en la lista de esta historia: por el prompt, la sesión para.
   - **Por qué no se arregla solo desde `WaterGpu`**: el solver podría retener la lámina y entregarla justo en p + R (`TryTakeSheet` con espera en ese paso), y el hash de la GPU ya no dependería de la llegada. Pero (a) el solver no conoce R (`WaterSolverParameters` no lo lleva; R sale de la instantánea cargada y una partida cargada conserva el suyo); (b) un `Try` que bloquea rompe el contrato de `IWaterSolver`; (c) una lámina pedida y aún en la GPU no se guarda (`ReadState`: «the twin hands it over at once»), así que guardar entre p y p + R y cargar lanza en p + R. Son reglas de la simulación, no del solver.
   - **Propuesta (la del hallazgo)**: entre p y p + R el hash lleva solo el paso pedido; la lámina entra en el estado al publicarse en p + R, esperándola entonces si no ha llegado (`IWaterSolver.WaitSheet`, simétrico de `WaitSummary`). Archivos que añadir a esta historia: `src/Simulation/Water/WaterPublication.cs`, `src/Simulation/Water/IWaterSolver.cs` y `src/Simulation/Water/CpuWaterSolver.cs` (y sus tests en `tests/Simulation.Tests/Water`). Con los 4 de `src/WaterGpu` ya listados, serían 7: por encima del límite de 6. `[PREGUNTA: recomendada: sacar el arreglo de `Simulation` a una historia pequeña propia, antes de la 029c, que cambia el hash de la gemela y por eso lleva soak; la 029c queda con CA-5 comprobado contra ella]`. Queda además sin decidir qué pasa al guardar con una lámina pedida y no llegada (hallazgo 5 y nota de la 016). `[PREGUNTA: recomendada: el guardado espera la lámina, como `Export` espera los resúmenes, y la guarda junto al paso pedido; no entra en el hash hasta publicarse]`
