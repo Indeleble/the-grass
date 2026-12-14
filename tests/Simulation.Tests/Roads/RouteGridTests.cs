@@ -25,7 +25,7 @@ public class RouteGridTests
     private static readonly Ratio Half = new(1, 2);
 
     // tan 30 degrees, as in data/.
-    private static readonly RouteGridRule Rule = new(new(577_350, 1_000_000), WadingFactor: Half, MudFactor: Half);
+    private static readonly RouteGridRule Rule = new(new(577_350, 1_000_000), WadingFactor: Half, MudFactor: Half, SectorSideCells: 16);
 
     private readonly FakeCells _cells = new();
     private readonly DirtyCells _dirty = new();
@@ -163,6 +163,23 @@ public class RouteGridTests
         Assert.Empty(passability.StepsClosedThisStep.ToArray());
         Assert.Empty(passability.StepsOpenedThisStep.ToArray());
         Assert.Equal(9, passability.RouteGridStep);
+    }
+
+    // ADR-0014 D3: the changed cells come with the bitmap of their sectors, row by row. A 40 x 20 map has 3 x 2.
+    [Fact]
+    public void TheChangedCells_ComeWithTheBitmapOfTheirSectors()
+    {
+        var passability = new Passability(new RouteGrid(40, 20, Rule, _cells), Cost());
+        _cells.Heights[(20, 17)] = 1_000;
+        _dirty.Cells = [new CellIndex((17 * 40) + 20)];
+        var process = new RouteGridProcess(passability, _dirty);
+
+        process.Run(Context(1));
+        Assert.Equal([1UL << 4], passability.SectorsChangedThisStep.ToArray());
+
+        _dirty.Cells = [];
+        process.Run(Context(2));
+        Assert.Equal([0UL], passability.SectorsChangedThisStep.ToArray());
     }
 
     // ADR-0014, "rebuilt = incremental", over seeded edits of every input.

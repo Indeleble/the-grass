@@ -158,7 +158,7 @@ public class MudAndInfiltrationTests
     }
 
     internal static Passability FlatRoutes() => new(
-        new RouteGrid(1, 1, new(One, One, One), new FlatCell()), new StepCost(new ToblerTable(), 1_000));
+        new RouteGrid(1, 1, new(One, One, One, SectorSideCells: 16), new FlatCell()), new StepCost(new ToblerTable(), 1_000));
 
     private static byte[] Export(MudState mud)
     {
