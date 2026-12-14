@@ -56,7 +56,7 @@ public sealed partial class CommandQueue
     public RejectionCounters Rejections { get; } = new();
 
     /// <summary>What <see cref="Outcomes"/> holds, in the order of application.</summary>
-    internal IReadOnlyList<CommandOutcome> AppliedOutcomes => _outcomes.InOrder;
+    internal ReadOnlySpan<CommandOutcome> AppliedOutcomes => _outcomes.InOrder;
 
     /// <summary>True if something sent waits for the next <see cref="ApplyPending"/>.</summary>
     internal bool HasPending => _pending.Count > 0;

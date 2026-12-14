@@ -17,6 +17,7 @@ public class PlayerOutcomePublisherTests
     private const string Publisher = "commands.player_outcomes";
     private const int EightHours = 8 * 3_600;
     private const int SixteenHours = 16 * 3_600;
+    private const int StepsPerDay = 1_440;
 
     private static SetWorkdayCommand Accepted => new(1, EightHours, SixteenHours);
 
@@ -138,7 +139,7 @@ public class PlayerOutcomePublisherTests
         var session = GameSession.Build(SessionFixture.Request(), order);
         session.PlayerInbox.Submit(Accepted);
         session.PlayerInbox.Submit(Rejected);
-        SessionFixture.Run(session, (int)(86_400 / 10));
+        SessionFixture.Run(session, StepsPerDay);
         return session.World.ComputeHash().Total;
     }
 

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace TheGrass.Simulation.Commands;
 
@@ -23,7 +25,8 @@ internal sealed class CommandOutcomes : ICommandOutcomes
     // The same outcomes, in the order they applied.
     private readonly List<CommandOutcome> _inOrder = [];
 
-    public IReadOnlyList<CommandOutcome> InOrder => _inOrder;
+    // A span, so that reading them at every step does not allocate.
+    public ReadOnlySpan<CommandOutcome> InOrder => CollectionsMarshal.AsSpan(_inOrder);
 
     public bool TryGet(CommandTicket ticket, out CommandOutcome outcome) =>
         _byTicket.TryGetValue(ticket, out outcome);
