@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using Godot;
 using TheGrass.Simulation.Water;
 
@@ -13,9 +12,6 @@ namespace TheGrass.WaterGpu;
 /// </summary>
 internal sealed class GpuWaterSources : IDisposable
 {
-    // The local_size_x of water_sources.glsl.
-    private const uint ThreadsPerGroup = 64;
-
     // The passes of water_sources.glsl, in the order they run.
     private const uint TakePass = 0;
     private const uint ArrivePass = 1;
@@ -46,7 +42,7 @@ internal sealed class GpuWaterSources : IDisposable
         _device = device;
         _water = water;
         _cellCount = cellCount;
-        _shader = CompileShader(device);
+        _shader = GpuCompute.CompileShader(device, ShaderName);
         _pipeline = device.ComputePipelineCreate(_shader);
     }
 
@@ -75,7 +71,7 @@ internal sealed class GpuWaterSources : IDisposable
             _water, NewBuffer(requestGroups), NewBuffer(requestEntries), _served,
             NewBuffer(arrivalGroups), NewBuffer(arrivalEntries), NewBuffer(rain), _overflows,
         ];
-        _stepSet = UniformSet(bindings);
+        _stepSet = GpuCompute.UniformSet(_device, _shader, 0, bindings);
         Dispatch(requests.Count, arrivals.Count, rain.Length);
     }
 
@@ -103,25 +99,6 @@ internal sealed class GpuWaterSources : IDisposable
 
         // Freeing the shader frees its pipeline too.
         _device.FreeRid(_shader);
-    }
-
-    private static Rid CompileShader(RenderingDevice device)
-    {
-        using var stream = typeof(GpuWaterSources).Assembly.GetManifestResourceStream(ShaderName)
-            ?? throw new InvalidOperationException($"The assembly has no {ShaderName}.");
-        using var reader = new StreamReader(stream);
-        var source = new RDShaderSource
-        {
-            Language = RenderingDevice.ShaderLanguage.Glsl,
-            SourceCompute = reader.ReadToEnd(),
-        };
-        var spirV = device.ShaderCompileSpirVFromSource(source);
-        if (!string.IsNullOrEmpty(spirV.CompileErrorCompute))
-        {
-            throw new InvalidOperationException($"{ShaderName} does not compile: {spirV.CompileErrorCompute}");
-        }
-
-        return device.ShaderCreateFromSpirV(spirV);
     }
 
     private (uint[] Groups, uint[] Entries) Flatten(IReadOnlyList<CellWaterRequests> requests, int withdrawals)
@@ -187,44 +164,14 @@ internal sealed class GpuWaterSources : IDisposable
         _device.ComputeListEnd();
     }
 
-    private void DispatchPass(long list, uint pass, int threads, int falls)
-    {
-        if (threads == 0)
-        {
-            return;
-        }
+    // The push constant of the shader: pass, threads, falls and a word of padding to 16 bytes.
+    private void DispatchPass(long list, uint pass, int threads, int falls) =>
+        GpuCompute.Dispatch(_device, list, (uint)threads, [pass, (uint)threads, (uint)falls, 0u]);
 
-        // The push constant of the shader: pass, threads, falls and a word of padding to 16 bytes.
-        var constants = new byte[4 * sizeof(uint)];
-        Buffer.BlockCopy(new[] { pass, (uint)threads, (uint)falls, 0u }, 0, constants, 0, constants.Length);
-        _device.ComputeListSetPushConstant(list, constants, (uint)constants.Length);
-        _device.ComputeListDispatch(list, ((uint)threads + ThreadsPerGroup - 1) / ThreadsPerGroup, 1, 1);
-    }
-
-    private Rid UniformSet(Rid[] buffers)
-    {
-        var uniforms = new Godot.Collections.Array<RDUniform>();
-        for (var binding = 0; binding < buffers.Length; binding++)
-        {
-            var uniform = new RDUniform { UniformType = RenderingDevice.UniformType.StorageBuffer, Binding = binding };
-            uniform.AddId(buffers[binding]);
-            uniforms.Add(uniform);
-        }
-
-        return _device.UniformSetCreate(uniforms, _shader, 0);
-    }
-
-    // A storage buffer cannot be empty: an empty list still gets one word, which no thread reads.
+    // An empty list still gets one word, which no thread reads.
     private Rid NewBuffer(Array words)
     {
-        var bytes = new byte[Math.Max(Buffer.ByteLength(words), sizeof(uint))];
-        Buffer.BlockCopy(words, 0, bytes, 0, Buffer.ByteLength(words));
-        var buffer = _device.StorageBufferCreate((uint)bytes.Length, bytes);
-        if (!buffer.IsValid)
-        {
-            throw new InvalidOperationException("The rendering device could not create a buffer of the sources.");
-        }
-
+        var buffer = GpuCompute.StorageBuffer(_device, words);
         _stepBuffers.Add(buffer);
 
         return buffer;
