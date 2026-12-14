@@ -1,7 +1,7 @@
 # Historia 010b-3: Construir el plano (`roads.build`)
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a la 010b-1 y a la 010b-2)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -26,11 +26,11 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] El comando `roads.build` crea nodos y tramos confirmados; un plano no construible o con huella vieja se rechaza con su motivo, sin cambiar nada.
-- [ ] Cada tramo que ajusta el terreno pide su encargo a terraformación por el puerto (grupo del camino, superficie objetivo, plataforma de la unión y celdas de nodo) y la red lo recuerda. No hay rechazo provisional de los trazados que ajustan el terreno (D3).
-- [ ] Un plano que corta en T o en X un tramo con la obra sin terminar (cualquier estado anterior a Construido) no es construible, con su motivo, también en la vista previa (D78).
-- [ ] CA-96 (terraformación): la plataforma de una unión en ladera de 10° es horizontal de lado y baja 10° en el sentido de la ladera.
-- [ ] CA-64 y CA-70: los caminos con terraplén o corte en el cauce y el que sigue el terreno por el lecho son construibles y sin aviso (los casos de pasarela son de la 010d).
+- [x] El comando `roads.build` crea nodos y tramos confirmados; un plano no construible o con huella vieja se rechaza con su motivo, sin cambiar nada.
+- [x] Cada tramo que ajusta el terreno pide su encargo a terraformación por el puerto (grupo del camino, superficie objetivo, plataforma de la unión y celdas de nodo) y la red lo recuerda. No hay rechazo provisional de los trazados que ajustan el terreno (D3).
+- [x] Un plano que corta en T o en X un tramo con la obra sin terminar (cualquier estado anterior a Construido) no es construible, con su motivo, también en la vista previa (D78).
+- [x] CA-96 (terraformación): la plataforma de una unión en ladera de 10° es horizontal de lado y baja 10° en el sentido de la ladera.
+- [x] CA-64 y CA-70: los caminos con terraplén o corte en el cauce y el que sigue el terreno por el lecho son construibles y sin aviso (los casos de pasarela son de la 010d).
 
 ## Notas de implementación
 - `Stroke` es una clase: el comando no puede llevar `RoadPlan`; lleva los puntos y primitivas como valores.
@@ -43,6 +43,14 @@
 - Los muros automáticos de un camino de rasante fija (CA-49b) quedan fuera.
 - Son 6 archivos de `src/`, sin margen. Si el manejador necesita tocar `RoadNetwork`, se para y se consulta.
 
+## Desviaciones y decisiones aplicadas
+- `[PREGUNTA: aplicada la recomendada]` Al partir un tramo existente, o al construir una parte de un arco, se guardan las cuerdas del eje (rectas), no sub-arcos: el camino queda exactamente donde estaba. Un tramo que es todo el trazo dibujado conserva sus arcos.
+- `[PREGUNTA: aplicada la recomendada]` Un plano que sale del mapa no es construible (`off_map`): sin ello el comando fallaría al aplicar (ADR-0003 D6).
+- `[PREGUNTA: aplicada la recomendada]` Un plano que solo reutiliza caminos se acepta, no crea nada y devuelve 0.
+- Cada plano crea un camino (`RoadId`), que es el grupo de sus encargos.
+- El evaluador consulta a terraformación por cada parte entre dos nodos (la que será un tramo), con las celdas de los nodos existentes, y no por sección dibujada. Las celdas compartidas entre partes cuentan dos veces en el coste mostrado.
+- Los tests de la 005 a la 010b-2 con caminos existentes los ponen en Construido (D78).
+
 ## Fuera de alcance
 - Obra y cancelar (010c). Pasarelas (010d). Editar y levantar el rechazo de D78 (011). Montaje en la partida (montaje 019).
 
@@ -54,21 +62,29 @@
 - src/Simulation/Roads/RoadPlanEvaluator.cs
 - src/Simulation/Roads/RoadPlanReasons.cs
 - tests/Simulation.Tests/Roads/BuildRoadTests.cs
+- tests/Simulation.Tests/Roads/ (`RoadTestWorld`, `RoadPlanTopologyTests`, `RoadPlanJunctionsTests`, `RoadPlanSurfaceTests`, `RoadNetworkReaderTests`: adaptados)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit 98c1f830, no compilaba (sin `BuildRoadCommand`, `BuildRoadHandler`, `BuildRoadCodecs`, `BuildRoadRejections` ni los motivos nuevos). El caso del plano que solo reutiliza, en rojo en 5d08dc98 (devolvía 2 en vez de 0).
+**Verde final** (lo rellena /dev-story): rápidas 7581 (Simulation) y 1303 (Presentation); `dotnet format` sin cambios. Caminos no tiene pruebas lentas. Sin soak (aún sin línea base).
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-010b-1-el-plano-listo-para-confirmar.md (sin hacer) e historia-010b-2-la-red-como-lectora.md (sin hacer). Ya disponibles: production/stories/comandos/historia-012-huella-de-confirmacion.md y terraformación 014a-1 a 014a-3 y 014c (implementadas)
+- Depende de: ninguna sin hacer. Implementadas: production/stories/caminos/historia-010b-1-el-plano-listo-para-confirmar.md e historia-010b-2-la-red-como-lectora.md; además production/stories/comandos/historia-012-huella-de-confirmacion.md y terraformación 014a-1 a 014a-3 y 014c (implementadas)
 - Desbloquea: production/stories/caminos/historia-010c-obra-en-validacion-y-cancelar.md; historias 011, 016, 021 y 022 de esta épica
 
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `BuildRoad{Commands,Codecs,Handler}`, `RoadTerraformingRequest`, `RoadPlanEvaluator`, `RoadPlanReasons` (revisión de la propia sesión)
+1. Un plano que solo reutilizaba caminos creaba un camino sin tramos — Consecuencia: estado huérfano — Propuesta: arreglado (test en 5d08dc98, corrección en 2b8af84d).
+2. Los restos de un arco partido se guardan como cuerdas — Consecuencia: la edición no los verá como arcos (ADR-0016 D3 sigue cumplido: son primitivas) — Propuesta: deuda (disparador: caminos 011).
+3. El coste mostrado cuenta dos veces las celdas que comparten dos partes (plataforma y talud) — Consecuencia: trabajo previsto algo mayor que el de los encargos — Propuesta: deuda (disparador: primera pantalla que muestre el coste).
+4. `RoadPlanEvaluator.cs` pasa de 400 líneas y `RoadPlanChecks` queda repartida en dos archivos — Consecuencia: cuesta más de mantener — Propuesta: deuda (disparador: la próxima historia que lo amplíe).
+
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
