@@ -78,4 +78,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D64 | Se autoriza arreglar la **comprobación de pendiente con muros** (`SlopeCheck.cs`) como cambio aparte | terraformación 012-2 |
 | D65 | Junto al **lado alto** de un muro se puede excavar **mientras no se baje de la coronación** (cambia la especificación aprobada, CA-48 e) | terraformación, especificación y pruebas |
 | D66 | Montaje 018 (agua en la raíz) está implementada pero **no se integra**: un día del valle pasa de 30 min de CPU con un hilo. La rama `sesion/r113-montaje` queda **aparcada hasta el cálculo en GPU** (hidrología 029), que se construye encima de ella | montaje 018, hidrología 029 |
+| D67 | Terraformación 014a se **parte en tres**: puerto, lector y grupo del camino (CA-17e, CA-50a, CA-50b); plataforma de la unión (CA-96); nodos compartidos (CA-78). CA-50c, CA-50e y CA-50f pasan a la 014b | terraformación 014a, caminos 010 |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
