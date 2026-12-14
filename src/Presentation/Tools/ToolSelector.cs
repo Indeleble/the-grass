@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Presentation.Input;
+
+namespace TheGrass.Presentation.Tools;
+
+/// <summary>What the selector asks of the plan of a tool, without knowing its shape.</summary>
+public interface IToolPlanSlot
+{
+    bool HasContent { get; }
+
+    /// <summary>Takes one step of the back chain of rule 2b.</summary>
+    /// <param name="undoesPoints">Whether undoing the last point of the stroke counts as a step.</param>
+    /// <returns>False if the plan had nothing to step back from.</returns>
+    bool TryStepBack(bool undoesPoints);
+
+    void ReleaseSelectionAndGesture();
+
+    void FinishStroke();
+}
+
+/// <summary>What asked to go back: the right click never undoes points and never leaves a tool (rule 2b).</summary>
+public enum BackTrigger
+{
+    Escape,
+    RightClick,
+}
+
+/// <summary>Which tool and sub-tool are active, and with them which input profile (rules 2, 7 and 9).</summary>
+public sealed class ToolSelector
+{
+    private static readonly SubTool[] RoadSubTools = [SubTool.Draw, SubTool.Edit, SubTool.Path, SubTool.Footbridge];
+
+    private static readonly SubTool[] TerrainSubTools =
+        [SubTool.Level, SubTool.Excavate, SubTool.Fill, SubTool.SlopedPlane, SubTool.Terrace, SubTool.Wall];
+
+    private readonly IToolPlanSlot _roads;
+    private readonly IToolPlanSlot _terrain;
+    private readonly ToolOptions _roadOptions = new(RoadSubTools[0]);
+    private readonly ToolOptions _terrainOptions = new(TerrainSubTools[0]);
+    private readonly Dictionary<string, InputProfile> _profiles;
+
+    /// <param name="profiles">The profiles of the input catalogue; every one a tool can need must be there.</param>
+    public ToolSelector(IToolPlanSlot roads, IToolPlanSlot terrain, IReadOnlyList<InputProfile> profiles)
+    {
+        ArgumentNullException.ThrowIfNull(roads);
+        ArgumentNullException.ThrowIfNull(terrain);
+        ArgumentNullException.ThrowIfNull(profiles);
+
+        _roads = roads;
+        _terrain = terrain;
+        _profiles = profiles.ToDictionary(profile => profile.Id, StringComparer.Ordinal);
+        var missing = RoadSubTools.Concat(TerrainSubTools).Select(ProfileIdOf).Prepend(NoToolProfileId)
+            .Where(id => !_profiles.ContainsKey(id)).ToList();
+        if (missing.Count > 0)
+        {
+            throw new ArgumentException($"Missing input profiles: {string.Join(", ", missing)}.", nameof(profiles));
+        }
+    }
+
+    private const string NoToolProfileId = "no_tool";
+
+    /// <summary>Null when no tool is open.</summary>
+    public ToolKind? Active { get; private set; }
+
+    /// <summary>Null when no tool is open.</summary>
+    public SubTool? ActiveSubTool => Active is { } tool ? Options(tool).SubTool : null;
+
+    public InputProfile ActiveProfile =>
+        _profiles[ActiveSubTool is { } subTool ? ProfileIdOf(subTool) : NoToolProfileId];
+
+    public ToolOptions Options(ToolKind tool) => tool == ToolKind.Roads ? _roadOptions : _terrainOptions;
+
+    public bool HasPendingPlan(ToolKind tool) => PlanOf(tool).HasContent;
+
+    public void Select(ToolKind tool)
+    {
+        if (Active is { } previous && previous != tool)
+        {
+            PlanOf(previous).ReleaseSelectionAndGesture();
+        }
+
+        Active = tool;
+    }
+
+    /// <summary>The condition of "choose sub-tool n", counting from 1.</summary>
+    public bool HasSubTool(int number) =>
+        Active is { } tool && number >= 1 && number <= SubToolsOf(tool).Length;
+
+    /// <returns>False if the active tool has no sub-tool with that number.</returns>
+    public bool SelectSubTool(int number)
+    {
+        if (!HasSubTool(number))
+        {
+            return false;
+        }
+
+        var tool = Active!.Value;
+        var chosen = SubToolsOf(tool)[number - 1];
+        if (chosen != Options(tool).SubTool)
+        {
+            PlanOf(tool).ReleaseSelectionAndGesture();
+            PlanOf(tool).FinishStroke();
+            Options(tool).SubTool = chosen;
+        }
+
+        return true;
+    }
+
+    /// <summary>Leaves the tool only for Escape, and only when its plan has nothing to step back from.</summary>
+    public void Back(BackTrigger trigger)
+    {
+        if (Active is not { } tool)
+        {
+            return;
+        }
+
+        var escape = trigger == BackTrigger.Escape;
+        if (!PlanOf(tool).TryStepBack(undoesPoints: escape) && escape)
+        {
+            Exit();
+        }
+    }
+
+    /// <summary>Leaves the tools; every plan stays as it is (rule 7).</summary>
+    public void Exit()
+    {
+        if (Active is not { } tool)
+        {
+            return;
+        }
+
+        PlanOf(tool).ReleaseSelectionAndGesture();
+        _roadOptions.RestoreSafeguards();
+        _terrainOptions.RestoreSafeguards();
+        Active = null;
+    }
+
+    private IToolPlanSlot PlanOf(ToolKind tool) => tool == ToolKind.Roads ? _roads : _terrain;
+
+    private static SubTool[] SubToolsOf(ToolKind tool) => tool == ToolKind.Roads ? RoadSubTools : TerrainSubTools;
+
+    // The ids the profiles are declared with in the input data.
+    private static string ProfileIdOf(SubTool subTool) => subTool switch
+    {
+        SubTool.Draw => "roads_draw",
+        SubTool.Edit => "roads_edit",
+        SubTool.Path => "roads_path",
+        SubTool.Footbridge => "roads_footbridge",
+        SubTool.Level => "terrain_level",
+        SubTool.Excavate => "terrain_excavate",
+        SubTool.Fill => "terrain_fill",
+        SubTool.SlopedPlane => "terrain_sloped_plane",
+        SubTool.Terrace => "terrain_terrace",
+        SubTool.Wall => "terrain_wall",
+        _ => throw new ArgumentOutOfRangeException(nameof(subTool), subTool, "Unknown sub-tool."),
+    };
+}

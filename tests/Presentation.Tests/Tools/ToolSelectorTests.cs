@@ -205,14 +205,13 @@ public class ToolSelectorTests
         Assert.Contains("roads_edit", error.Message, StringComparison.Ordinal);
     }
 
-    private static List<InputProfile> Profiles() =>
+    private static readonly string[] ProfileIds =
     [
-        .. new[]
-        {
-            "no_tool", "roads_draw", "roads_edit", "roads_path", "roads_footbridge", "terrain_level",
-            "terrain_excavate", "terrain_fill", "terrain_sloped_plane", "terrain_terrace", "terrain_wall",
-        }.Select(id => new InputProfile(id, [id])),
+        "no_tool", "roads_draw", "roads_edit", "roads_path", "roads_footbridge", "terrain_level",
+        "terrain_excavate", "terrain_fill", "terrain_sloped_plane", "terrain_terrace", "terrain_wall",
     ];
+
+    private static List<InputProfile> Profiles() => [.. ProfileIds.Select(id => new InputProfile(id, [id]))];
 
     private sealed class SubToolCondition(ToolSelector selector) : IActionConditions
     {
