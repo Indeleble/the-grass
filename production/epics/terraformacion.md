@@ -58,8 +58,8 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 012b | Demoler muros | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 013a | Datos de la generación a la vista | Lógica | Lista (reclama archivos de generación y rejilla) | 0008, 0009 | — |
 | 013 | Roca y paredes | Lógica | Lista | 0008, 0009 | P-F |
-| 014a-1 | Puerto, lector y grupo del camino | Integración | Lista | 0016, 0003, 0008 | P-F |
-| 014a-2 | Plataforma de la unión | Integración | Lista (tras 014a-1) | 0016, 0003, 0008 | P-F |
+| 014a-1 | Puerto, lector y grupo del camino | Integración | Implementada | 0016, 0003, 0008 | P-F |
+| 014a-2 | Plataforma de la unión | Integración | Implementada | 0016, 0003, 0008 | P-F |
 | 014a-3 | Nodos compartidos | Integración | Lista (tras 014a-1) | 0016, 0003 | P-F |
 | 014b | Respetar caminos y borrar lo pisado | Integración | **Bloqueada** (pasa de 6 archivos) | 0016, 0003 | P-F |
 | 015 | Cancelar | Lógica | Lista | 0003 | P-F |
