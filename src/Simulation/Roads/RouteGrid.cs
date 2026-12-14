@@ -26,7 +26,9 @@ public interface IRouteCellSource : IRouteSurface
 /// <param name="MaxWalkableRise">`max_walkable_slope_deg` as a rise over a run.</param>
 /// <param name="WadingFactor">`wading_factor`.</param>
 /// <param name="MudFactor">The factor mud puts on a surface.</param>
-public readonly record struct RouteGridRule(Ratio MaxWalkableRise, Ratio WadingFactor, Ratio MudFactor);
+/// <param name="SectorSideCells">Side of the sector, the chunk of the terrain grid (ADR-0014 D5).</param>
+public readonly record struct RouteGridRule(
+    Ratio MaxWalkableRise, Ratio WadingFactor, Ratio MudFactor, int SectorSideCells);
 
 [Flags]
 public enum RouteCellBits : byte
@@ -73,13 +75,15 @@ public sealed class RouteGrid
     private readonly StepPassability _steps;
     private readonly RouteCell[] _cells;
 
-    // Reused from step to step.
+    // Reused from step to step, so that an update does not allocate.
     private readonly List<int> _around = [];
+    private readonly List<int> _dirty = [];
 
     public RouteGrid(int width, int depth, RouteGridRule rule, IRouteCellSource source)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rule.SectorSideCells, nameof(rule));
         (Width, Depth, _rule, _source) = (width, depth, rule, source);
         _steps = new(source, rule.MaxWalkableRise);
         _cells = new RouteCell[checked(width * depth)];
@@ -92,6 +96,8 @@ public sealed class RouteGrid
     public int Width { get; }
 
     public int Depth { get; }
+
+    public int SectorCount => SectorsAlong(Width) * SectorsAlong(Depth);
 
     public ReadOnlySpan<RouteCell> Cells => _cells;
 
@@ -130,24 +136,23 @@ public sealed class RouteGrid
     {
         changes.Clear();
         CollectAround(dirty);
+        SortDirty(dirty);
         var next = 0;
-        var sortedDirty = dirty.ToArray();
-        Array.Sort(sortedDirty, static (left, right) => left.Value.CompareTo(right.Value));
         foreach (var index in _around)
         {
-            while (next < sortedDirty.Length && sortedDirty[next].Value < index)
+            while (next < _dirty.Count && _dirty[next] < index)
             {
                 next++;
             }
 
-            var isDirty = next < sortedDirty.Length && sortedDirty[next].Value == index;
+            var isDirty = next < _dirty.Count && _dirty[next] == index;
             var old = _cells[index];
             var updated = (isDirty ? Read(index) : old) with { OpenSteps = ReadOpenSteps(index) };
             _cells[index] = updated;
             ListSteps(index, old.OpenSteps, updated.OpenSteps, changes);
             if (isDirty || updated != old)
             {
-                changes.AddNode(new(index));
+                changes.AddNode(new(index), SectorOf(index));
             }
         }
     }
@@ -168,6 +173,22 @@ public sealed class RouteGrid
         }
 
         return hasChanged;
+    }
+
+    private int SectorsAlong(int cells) => (cells + _rule.SectorSideCells - 1) / _rule.SectorSideCells;
+
+    private int SectorOf(int index) =>
+        (index / Width / _rule.SectorSideCells * SectorsAlong(Width)) + (index % Width / _rule.SectorSideCells);
+
+    private void SortDirty(ReadOnlySpan<CellIndex> dirty)
+    {
+        _dirty.Clear();
+        foreach (var cell in dirty)
+        {
+            _dirty.Add(cell.Value);
+        }
+
+        _dirty.Sort();
     }
 
     private void CollectAround(ReadOnlySpan<CellIndex> dirty)

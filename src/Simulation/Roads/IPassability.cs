@@ -38,6 +38,9 @@ public interface IPassability
     /// <summary>Every node with a change of passability or of cost alone, in node order.</summary>
     ReadOnlySpan<NodeId> NodesChangedThisStep { get; }
 
+    /// <summary>One bit for each sector with a changed node, sectors row by row.</summary>
+    ReadOnlySpan<ulong> SectorsChangedThisStep { get; }
+
     /// <summary>Last step in which the grid changed. State.</summary>
     long RouteGridStep { get; }
 

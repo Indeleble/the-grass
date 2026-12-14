@@ -14,7 +14,7 @@ public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, I
 {
     private static readonly ZoneId OnlyZone = new(0);
 
-    private readonly RouteGridChanges _changes = new();
+    private readonly RouteGridChanges _changes = new(grid.SectorCount);
 
     public string SystemId => "roads.passability";
 
@@ -23,6 +23,8 @@ public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, I
     public ReadOnlySpan<RouteStep> StepsOpenedThisStep => _changes.Opened;
 
     public ReadOnlySpan<NodeId> NodesChangedThisStep => _changes.Nodes;
+
+    public ReadOnlySpan<ulong> SectorsChangedThisStep => _changes.Sectors;
 
     public long RouteGridStep { get; private set; }
 
@@ -34,7 +36,8 @@ public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, I
     {
         if (!grid.CanStep(origin, destination))
         {
-            throw new InvalidOperationException($"There is no step from node {origin.Value} to node {destination.Value}.");
+            throw new InvalidOperationException(
+                $"There is no step from node {origin.Value} to node {destination.Value}.");
         }
 
         var reached = grid.Cells[destination.Value];

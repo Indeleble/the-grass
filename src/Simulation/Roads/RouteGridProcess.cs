@@ -6,7 +6,8 @@ namespace TheGrass.Simulation.Roads;
 
 /// <summary>
 /// The cells whose terrain, walls, footprints, water band or road section changed in the step being run, in any
-/// order and possibly more than once. A changed face counts for the cell that owns it.
+/// order and possibly more than once. A changed face counts for the cell that owns it. A change made after
+/// `roads.route_grid` has run belongs to the following step.
 /// </summary>
 public interface IRouteDirtyCells
 {
