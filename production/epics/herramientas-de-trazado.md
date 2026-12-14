@@ -42,8 +42,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 007 ★ | [Avanzar la partida sin bloquear el hilo principal (TD-484)](../stories/herramientas-de-trazado/historia-007-avanzar-la-partida-sin-bloquear-el-hilo-principal.md) | Game | Integración | Lista | bucle-y-hash 015; render 018 (tecla) |
 | 008 ★ | [Órdenes del jugador y sus resultados a la vista](../stories/herramientas-de-trazado/historia-008-ordenes-del-jugador-y-sus-resultados-a-la-vista.md) | Simulation | Integración | Implementada | — |
 | 009 ★ | [Seguimiento de las órdenes en cola](../stories/herramientas-de-trazado/historia-009-seguimiento-de-las-ordenes-en-cola.md) | Presentation | Lógica | Implementada | 008 |
-| 010 ★ | [Herramienta activa](../stories/herramientas-de-trazado/historia-010-herramienta-activa.md) | Presentation | Lógica | Lista | — |
-| 011 ★ | [Plano de una herramienta](../stories/herramientas-de-trazado/historia-011-plano-de-una-herramienta.md) | Presentation | Lógica | Lista | 010 |
+| 010 ★ | [Herramienta activa](../stories/herramientas-de-trazado/historia-010-herramienta-activa.md) | Presentation | Lógica | Implementada | — |
+| 011 ★ | [Plano de una herramienta](../stories/herramientas-de-trazado/historia-011-plano-de-una-herramienta.md) | Presentation | Lógica | Implementada | 010 |
 | 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Lista | — |
 | 013 ★ | [Red de caminos publicada](../stories/herramientas-de-trazado/historia-013-red-de-caminos-publicada.md) | Simulation | Integración | Lista | montaje 019 |
 | 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Lista | — |
@@ -58,7 +58,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
 |---|---|---|---|---|
-| 001 | Altura y cota de coronación: el campo común de muro y rellenar | Lógica | Lista | P-T (concedido) |
+| 001 | Altura y cota de coronación: el campo común de muro y rellenar | Lógica | Implementada | P-T (concedido) |
 | 002 | Muro libre en la herramienta: sigue el terreno o plano | UI | **Bloqueada** (espera a 011, 017 y la herramienta de terreno) | P-T, P-G |
 | 003 | Pipeta de cota en muro y en rellenar | UI | **Bloqueada** (002 y rellenar) | P-T |
 | 004 | Vista previa de las zonas no construibles | Visual | **Bloqueada** (002, 012, terraformación 021 y 036) | P-T |
