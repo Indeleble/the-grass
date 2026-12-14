@@ -125,7 +125,7 @@ public sealed class ReserveEarthHandler(
 
     private EarthReservation? ReservationFor(in Segment segment)
     {
-        var group = CommittedEarth.GroupOf(segment.Order);
+        var group = CommittedEarth.GroupOf(orders, segment.Order);
         var committed = CommittedEarth.Of(orders, segment.Order);
         if (segment.Task == SegmentTask.Fill)
         {

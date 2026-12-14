@@ -44,7 +44,11 @@ public sealed class WorkOrderValidation(
     // Area of a cell in cm² times the height of a unit of elevation in cm: units of measure, not balance.
     internal const int Cm3PerElevationUnit = CellSideCm * CellSideCm * CmPerMetre / Elevation.UnitsPerMetre;
 
-    public WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default)
+    internal GridShape Shape => terrain.Shape;
+
+    /// <param name="group">The road the order is of: its other orders do not overlap it.</param>
+    public WorkOrderEvaluation Evaluate(
+        ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default, RoadGroupId group = default)
     {
         walls = walls.IsDefault ? [] : walls;
         var unknown = WhatDoesNotExist(area, walls);
@@ -60,7 +64,7 @@ public sealed class WorkOrderValidation(
             TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area, standing), walls);
 
         // The walls of the order itself lose no support: it is built against them (rule 9).
-        var reason = WhyNot(surface, new StandingWalls(terrain.Shape, built));
+        var reason = WhyNot(surface, new StandingWalls(terrain.Shape, built), group);
         if (reason != ReasonCode.None)
         {
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
@@ -69,8 +73,26 @@ public sealed class WorkOrderValidation(
         return new WorkOrderEvaluation(
             reason,
             surface.Footprint.Cells,
-            [.. WallPlan.Segments(parameters, planned), .. SegmentsOf(surface)],
+            [.. WallPlan.Segments(parameters, planned), .. SegmentsOf(OwnCells(surface, area, group), surface.Footprint)],
             planned);
+    }
+
+    // Where the segments of a road meet, the batters give way to the earlier one, and a level it already plans
+    // is dug or filled once. The drawn area is otherwise its own, or the road would miss its grade.
+    private PlannedCell[] OwnCells(TargetSurface surface, ReadOnlySpan<TargetCell> area, RoadGroupId group)
+    {
+        if (group == default)
+        {
+            return [.. surface.Cells];
+        }
+
+        var drawn = area.ToArray().Select(cell => cell.Cell).ToHashSet();
+        return
+        [
+            .. surface.Cells.Where(cell => drawn.Contains(cell.Cell)
+                ? !orders.IsPlannedByRoad(group, new TargetCell(cell.Cell, cell.Target))
+                : !orders.IsOfEarlierSegment(cell.Cell, group)),
+        ];
     }
 
     private static IEnumerable<StandingWall> Sections(IEnumerable<PlannedWall> walls) => walls.SelectMany(
@@ -112,10 +134,10 @@ public sealed class WorkOrderValidation(
 
     // What is in the way comes before what the shape of the order lacks. Stockpiles are not in the way: the work
     // empties them (rule 5).
-    private ReasonCode WhyNot(TargetSurface surface, StandingWalls built)
+    private ReasonCode WhyNot(TargetSurface surface, StandingWalls built, RoadGroupId group)
     {
         var footprint = surface.Footprint;
-        if (footprint.Cells.Any(cell => orders.TryGetUnfinishedAt(cell, out _)))
+        if (footprint.Cells.Any(cell => orders.IsOverlapped(cell, group)))
         {
             return WorkOrderRejections.OverlapsWorkOrder;
         }
@@ -144,15 +166,15 @@ public sealed class WorkOrderValidation(
     }
 
     // Each cut also carries the preparation of the automatic stockpiles it is forecast to make (CA-69a).
-    private SegmentDefinition[] SegmentsOf(TargetSurface surface)
+    private SegmentDefinition[] SegmentsOf(PlannedCell[] changed, Footprint footprint)
     {
-        var segments = SegmentPlan.Of(terrain.Shape, parameters, [.. surface.Cells]).Segments;
+        var segments = SegmentPlan.Of(terrain.Shape, parameters, changed).Segments;
         long[] cuts =
         [
             .. segments.Where(segment => segment.Kind == SegmentKind.Cut)
                 .Select(segment => VolumeOf(segment).CubicCentimetres),
         ];
-        var automatics = new Queue<int>(forecast.AutomaticsFor(cuts, surface.Footprint.Cells));
+        var automatics = new Queue<int>(forecast.AutomaticsFor(cuts, footprint.Cells));
 
         return
         [
