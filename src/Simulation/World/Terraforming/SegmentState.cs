@@ -44,9 +44,8 @@ public static class SegmentTransitions
             && task is SegmentTask.Cut or SegmentTask.Emptying or SegmentTask.Relocation,
         SegmentState.Finished => from == SegmentState.InProgress,
 
-        // What is finished stays, but for a wall with nothing done at its sides (rule 12).
-        SegmentState.Cancelled => from != SegmentState.Cancelled
-            && (from != SegmentState.Finished || task == SegmentTask.Wall),
+        // What is finished stays (rule 12).
+        SegmentState.Cancelled => from is not (SegmentState.Cancelled or SegmentState.Finished),
         _ => false,
     };
 }
