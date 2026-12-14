@@ -86,4 +86,8 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D72 | Caminos 010 se **parte**: 010a (el plano publica cotas y costes, sin pasarelas) y, en paralelo, cancelar y leer el encargo de un camino desde terraformación; 010b (`roads.build`); 010c (obra en modo de validación y cancelar); pasarelas tras 017, 024 y 018; montaje en la partida aparte | caminos 010 |
 | D73 | Terraformación 012b se **parte en dos** (012b-1 pedir la demolición; 012b-2 ejecutarla) y 019 también (019-1 confirmar el lote; 019-2 balance y cancelación conjunta) | terraformación 012b, 019 |
 | D74 | Al demoler un muro **no se toca el terreno**: la zanja se queda, como dice CA-94a | terraformación 012b-2 |
+| D75 | Al demoler parte de un muro, **los segmentos que quedan siguen sujetando** (hoy deja de sujetar el muro entero) | terraformación 012b, 012-2 |
+| D76 | Un segundo muro sobre uno terminado **se permite para elevarlo**. `[PREGUNTA]` pendiente definir cómo: qué se cobra, qué pasa al demoler | terraformación, especificación |
+| D77 | Caminos 010b se **parte en tres**: 010b-1 (rampa y rechazos), 010b-2 (la red como lectora y estado), 010b-3 (`roads.build`) | caminos 010b |
+| D78 | Un plano que corta en T o en X un tramo con la obra sin terminar **se rechaza** con su motivo, hasta la 011 | caminos 010b-3 |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
