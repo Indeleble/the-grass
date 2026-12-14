@@ -11,8 +11,9 @@ namespace TheGrass.Simulation.Water;
 // cannot be read leaves the water half loaded; the load that reads it is abandoned.
 internal sealed partial class WaterStateHashing : ISavableState
 {
-    // No migration exists: the first version is the only one readable.
-    private const int CurrentVersion = 1;
+    // No migration exists: only the current version is readable. 2: the sheet asked for and waited for goes after
+    // the bytes of the hash, and no longer inside them (historia 029f); no saves of version 1 are kept.
+    private const int CurrentVersion = 2;
 
     public int StateVersion => CurrentVersion;
 
