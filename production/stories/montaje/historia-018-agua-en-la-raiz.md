@@ -8,7 +8,7 @@
 > **Rama**: sesion/r113-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-13
+> **Última actualización**: 2026-12-14 (D79, sesión r124-gpu)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 17 y F0; `partida/tiempo` regla 6
@@ -60,6 +60,26 @@
 - El orden de la fase 2 con el desempate ordinal ya deja `water.*` delante de `work.assign` y `needs.step`; lo fija la lista dorada. `WaterProcesses.cs` no cambia.
 - D60 (estados de las celdas evaluados al empezar con el agua asentada): aquí el agua arranca vacía, así que evaluar al empezar no cambia nada; depende del asentamiento al crear la partida y queda pendiente en `production/stories/generacion-del-mapa/historia-021-asentamiento-del-agua.md`.
 
+## D79: la gemela con todos los núcleos (2026-12-14, sesión r124-gpu)
+**Decisión del usuario (D79)**: la gemela de CPU se calcula por defecto con todos los núcleos en la raíz; el resultado no depende de los hilos (ADR-0002 D6). Resuelve la sugerencia 1 de la revisión sin tocar `tools/`.
+- `SessionWater.CpuSolver` da a `CpuWaterSolver` un `PooledPartitionRunner` (nuevo, `src/Simulation/Water/`) con `Environment.ProcessorCount` hilos como mucho, sobre el grupo de hilos de .NET (`Parallel.For`). No usa `PartitionRunner`: este crea hilos propios que solo se liberan con `Dispose`, y nadie libera el solver de una partida (sugerencia 2); cada partida de los tests dejaría hilos colgados. `[PREGUNTA: aplicada la recomendada]`
+- Mismo contrato que `IPartitionRunner`: todas las particiones corren y se lanza la excepción de la de índice menor.
+- Tests: `TheCpuTwin_ComputesWithEveryCore`, `AnHourOfTheRiver_WithEveryCoreOrOne_GivesTheSameHash` (lenta: una hora de río con todos los núcleos y con un hilo, mismo hash total) y `PooledPartitionRunnerTests` (todas una vez, cuatro a la vez, la excepción de la menor, argumentos).
+- **Fallo inicial** (commit `cdb24204`, firmas que lanzan `NotImplementedException`): 8 con error de 24 en `PooledPartitionRunnerTests` y `SessionWaterTests`, todos por `NotImplementedException`. El de hash pasaba ya (la raíz aún usaba un hilo): es la guarda de D6.
+- **Verde** (commit `5270c932`): rápidas 7344 (`Simulation.Tests`) y 1303 (`Presentation.Tests`); lentas de `Session` y `Water`, 29 de 29; build sin warnings; `dotnet format` limpio.
+
+### Medida: un día del valle real en SimCli (2026-12-14)
+`dotnet run -c Release --no-build --project tools/SimCli -- --seed 1 --days 1`, compilado antes en Release, sin nada más en marcha; equipo con 24 procesadores lógicos. Un hilo se fuerza con `DOTNET_PROCESSOR_COUNT=1` (cambia `Environment.ProcessorCount`; `tools/` no se toca). La partida empieza a las 06:00: el día son 1080 pasos.
+
+| Hilos | Creación | 06:00→12:00 (360 pasos) | 12:00→24:00 (720 pasos) | Día entero | ms por paso |
+|---|---|---|---|---|---|
+| 24 | 4,3 s | 104 s (289 ms/paso) | 492 s (683 ms/paso) | **596 s (9 min 56 s)** | 552 |
+| 1 | ~11 s | 741 s (2058 ms/paso) | no llegó: cortado a los 20 min | >20 min (≈70 min si sigue la proporción) | — |
+
+- Hash a las 12:00 igual con 1 y con 24 hilos (`f0111ffd7b28c296`): D6 se cumple también en el valle real. Hash del día con 24 hilos: `0d59f30b7b59b9c9` (paso 1080); sin violaciones de conservación.
+- Todos los núcleos dan ×7,1 en la primera media jornada. El coste crece con el agua del río (la segunda mitad cuesta 2,4 veces más por paso).
+- Consecuencia: un día de SimCli sigue costando ~10 min; las lentas de `SimCli` (unos 20 días) serían más de 3 horas y el soak de 30 días, unas 5. Lo decide la principal (sugerencia 1, opción (b): perfil del gemelo sobre el valle).
+
 ## Fuera de alcance
 - Solver de GPU y su montaje en `Game` (hidrología 029 y 013). Humedad, acuífero y estados por celda (sus historias amplían el mismo montaje).
 
@@ -87,7 +107,7 @@ El commit `7a795343` ajusta los tests tras el rojo: el río de `data/` cuesta un
 - Soak: sin línea base del agua; no se renueva ninguna (prompt). La lista de ausentes de `tests/Simulation.Tests/soak/baseline-s1-d30.json` sigue diciendo «water»: cambia a `climate`, `needs_water_source` y `soil_moisture` cuando se renueve.
 
 ## Decisiones propias
-- Solver por defecto: el gemelo de CPU con un hilo; un host que quiera más da su propio `WaterSolverFactory` (el resultado no depende de los hilos, ADR-0002 D6). `[PREGUNTA: aplicada la recomendada]` `SessionWater.CpuSolver`.
+- (Sustituida por D79, ver arriba.) Solver por defecto: el gemelo de CPU con un hilo; un host que quiera más da su propio `WaterSolverFactory` (el resultado no depende de los hilos, ADR-0002 D6). `[PREGUNTA: aplicada la recomendada]` `SessionWater.CpuSolver`.
 - Neutros nuevos: `AbsentRain` (nunca llueve), `AbsentYearType` (año normal) y `AbsentCellMoisture` (0 %). IDs nuevos de `AbsentSystems`: `climate` (lluvia o tipo de año neutros; el tipo de año es del clima `[PREGUNTA: aplicada la recomendada]`), `soil_moisture` y `needs_water_source` (sustituye a «water»). Van al glosario por la principal.
 - La instantánea inicial: agua vacía, `NextStep` = `CompletedSteps + 1` y R = `DeferredDelaySteps` copias del resumen del agua vacía, con el paso `CompletedSteps`.
 - La cota antes del primer paso sale de `WaterSimulation.Export().PendingSummaries[0]` (copia el estado; solo mientras `Publication.Summary` es nulo).
@@ -111,3 +131,10 @@ Arquitectura, determinismo y datos sin defectos: ningún valor de diseño en la 
 2. **Nadie libera el solver.** `GameSession` no es `IDisposable`; el gemelo no tiene nada que liberar, el de GPU sí. — Propuesta: deuda (disparador: hidrología 029 o 013, el montaje del solver de GPU).
 3. El constructor de `GameSession` pasa de las 30 líneas (ya lo hacía): los pasos 1 a 10 de ADR-0029 D3 en orden. Excepción justificada; si crece más, extraer los pasos 7 y 8.
 4. La cota antes del primer paso exporta el estado entero (`Export`). Solo ocurre al entregar una partida que no ha dado un paso. Sin acción.
+
+## Revisión de código (D79)
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: PooledPartitionRunner.cs, SessionWater.cs y sus tests (revisión ligera de la propia sesión r124-gpu)
+Comprobaciones: build sin warnings, `dotnet format` limpio, rápidas y lentas de `Session` y `Water` en verde (la batería completa es de la principal). ADR-0002 D6 y manifiesto (`IPartitionRunner`; `Parallel.For` sin estado por hilo): cumple. TDD: test (`cdb24204`) antes que la implementación (`5270c932`).
+1. El primer `Run` creaba un cierre y un array por sección, y el gemelo promete que un subpaso no reserva memoria propia. — Consecuencia: basura en cada subpaso del valle. — Propuesta: arreglado en `5080761d` (delegado cacheado, fallo por campos con cerrojo).
+2. `Parallel.For` comparte el grupo de hilos con el resto del proceso: en `Game`, la creación del valle (`Task.Run`) y la gemela compiten por él. — Consecuencia: ninguna en el resultado (D6); quizá en el tiempo. — Propuesta: medir con la partida en marcha (029e mide el paso).
+3. El coste del gemelo sobre el valle sigue en ~10 min por día con 24 hilos (ver la medida). — Consecuencia: SimCli, sus lentas y el soak siguen sin ser utilizables. — Propuesta: la principal decide la opción (b) de la sugerencia 1 (perfil del gemelo).
