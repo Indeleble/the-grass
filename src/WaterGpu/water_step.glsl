@@ -7,8 +7,9 @@
 //
 // The passes of one substep, with a barrier between them; the first four only at a refresh of the activation:
 //   0. reset   (one thread per chunk): no chunk holds water yet.
-//   1. holds   (per cell): a chunk active before the refresh with a cell above a film holds water.
-//   2. activate (per chunk): active if a chunk of its 3 × 3 holds water or has inputs; still if it stops being.
+//   1. holds   (per cell): a chunk active before the refresh adds the reach of each cell above a film.
+//   2. activate (per chunk): active if the water of a chunk of its 3 × 3 reaches it, or one has inputs; still
+//      if it stops being.
 //   3. still   (per cell): a chunk that stops being active keeps its water in both copies and its faces go still.
 //   4. move    (per cell of an active chunk): the flow, the units and the remainder of its east and south faces.
 //   5. apply   (per cell of an active chunk): what its four faces moved.
@@ -34,7 +35,7 @@ layout(set = 0, binding = 7, std430) restrict buffer Moves { int moves[]; };
 // Per chunk: ACTIVE, and STILLED from the refresh that stopped it until the next one.
 layout(set = 0, binding = 8, std430) restrict buffer ChunkState { uint chunk_state[]; };
 
-// Per chunk: HOLDS, set by any of its cells.
+// Per chunk: the reach of its water, one bit per chunk of its 3 × 3 (ActiveChunks.Toward), set by its cells.
 layout(set = 0, binding = 9, std430) restrict buffer ChunkMarks { uint chunk_marks[]; };
 
 // Set 1: the step.
@@ -48,6 +49,7 @@ layout(set = 1, binding = 0, std430) restrict readonly buffer Coefficients
     int film_units;
     int donor_share;
     int remainder_scale;
+    int activation_reach;
     float substep_seconds;
     float theta;
     float friction_factor;
@@ -83,7 +85,8 @@ const uint DRAIN = 6u;
 
 const uint ACTIVE = 1u;
 const uint STILLED = 2u;
-const uint HOLDS_WATER = 1u;
+// ActiveChunks.WholeBlock: the nine bits of a reach.
+const uint WHOLE_BLOCK = 511u;
 const uint INPUTS = 1u;
 const uint OUTLETS = 2u;
 
@@ -228,18 +231,53 @@ void drain(uint outlet)
     outflow[outlet] = uvec2(low, outflow[outlet].y + carry_out);
 }
 
-// ActiveChunks.Refresh, pass 1: only the chunks that were active look at their water (CpuWaterSolver.HoldsWater).
+// ActiveChunks.Toward: the bit of the chunk so many columns and rows away, each from -1 to 1.
+uint toward(int columns, int rows)
+{
+    return 1u << uint((rows + 1) * 3 + columns + 1);
+}
+
+// ActiveChunks.ReachOfCells: its own chunk, and each neighbour with a cell no more than the reach away in rows
+// plus columns; the nearest cell of a neighbour is one beyond the border.
+uint reach_of(uint cell)
+{
+    int column = int(cell % uint(k.width)) % k.chunk_side;
+    int row = int(cell / uint(k.width)) % k.chunk_side;
+    int columns[3] = int[3](column + 1, 0, k.chunk_side - column);
+    int rows[3] = int[3](row + 1, 0, k.chunk_side - row);
+    uint reach = 0u;
+    for (int dz = -1; dz <= 1; dz++)
+    {
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            reach |= columns[dx + 1] + rows[dz + 1] <= k.activation_reach ? toward(dx, dz) : 0u;
+        }
+    }
+
+    return reach;
+}
+
+// ActiveChunks.Refresh, pass 1: only the chunks that were active look at their water (CpuWaterSolver.ReachOf).
 void holds(uint cell)
 {
     uint chunk = chunk_of(cell);
-    if ((chunk_state[chunk] & ACTIVE) != 0u && (pass.every_chunk != 0u || water_now[cell] > k.film_units))
+    if ((chunk_state[chunk] & ACTIVE) == 0u)
     {
-        atomicOr(chunk_marks[chunk], HOLDS_WATER);
+        return;
+    }
+
+    if (pass.every_chunk != 0u)
+    {
+        atomicOr(chunk_marks[chunk], WHOLE_BLOCK);
+    }
+    else if (water_now[cell] > k.film_units)
+    {
+        atomicOr(chunk_marks[chunk], reach_of(cell));
     }
 }
 
-// ActiveChunks.Refresh, pass 2: the 3 × 3 around each chunk that holds water or has inputs. The inputs of the
-// step count at substep 0; the outlets, at every refresh.
+// ActiveChunks.Refresh, pass 2: active if the water of a chunk of its 3 × 3 reaches it, or one has inputs. The
+// inputs of the step count at substep 0; the outlets, at every refresh.
 void activate(uint chunk)
 {
     uint wanted = pass.substep == 0u ? INPUTS : OUTLETS;
@@ -251,7 +289,8 @@ void activate(uint chunk)
         for (int column = max(0, x - 1); column <= min(k.chunks_x - 1, x + 1); column++)
         {
             uint neighbour = uint(row * k.chunks_x + column);
-            wanted_now = wanted_now || chunk_marks[neighbour] != 0u || (chunk_inputs[neighbour] & wanted) != 0u;
+            bool reached = (chunk_marks[neighbour] & toward(x - column, z - row)) != 0u;
+            wanted_now = wanted_now || reached || (chunk_inputs[neighbour] & wanted) != 0u;
         }
     }
 
