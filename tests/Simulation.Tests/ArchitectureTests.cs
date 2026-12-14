@@ -37,6 +37,9 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.Loop.ThreadedSimulationRunner",
         "TheGrass.Simulation.Session.GameSession",
         "TheGrass.Simulation.Session.SessionCreation",
+
+        // The one adapter of the engine a host gives the root: the solver of the water (ADR-0029 D1, D91).
+        "TheGrass.Simulation.Session.WaterSolverFactory",
     ];
 
     [Fact]
