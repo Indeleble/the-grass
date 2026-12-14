@@ -1,0 +1,132 @@
+diff --git a/src/Game/HostedGame.cs b/src/Game/HostedGame.cs
+index 5941670a..cee8db2a 100644
+--- a/src/Game/HostedGame.cs
++++ b/src/Game/HostedGame.cs
+@@ -6,6 +6,7 @@ using TheGrass.Content;
+ // One by one: these are all that Game may name of the simulation besides publications and commands.
+ using GameSession = TheGrass.Simulation.Session.GameSession;
+ using SessionCreation = TheGrass.Simulation.Session.SessionCreation;
++using SessionPorts = TheGrass.Simulation.Session.SessionPorts;
+ using ThreadedSimulationRunner = TheGrass.Simulation.Loop.ThreadedSimulationRunner;
+ 
+ namespace TheGrass.Game;
+@@ -32,11 +33,15 @@ public sealed class HostedGame : IDisposable
+     public ThreadedSimulationRunner Runner { get; }
+ 
+     /// <summary>Takes seconds: the whole valley is generated, so it does not belong on the main thread.</summary>
++    /// <param name="ports">What the host puts in the ports of the game, such as the GPU water (hydrology 029e).
++    /// </param>
+     /// <exception cref="ContentLoadException">The data folder has errors.</exception>
+-    public static HostedGame Create(string dataFolder, string seed)
++    public static HostedGame Create(string dataFolder, string seed, Func<SessionPorts, SessionPorts>? ports = null)
+     {
+         var content = BaseGameContent.Load(dataFolder);
+-        var created = SessionCreation.Create(BaseGameContent.NewGame(content, seed));
++        var request = BaseGameContent.NewGame(content, seed);
++        var created = SessionCreation.Create(
++            ports is null ? request : request with { Ports = ports(request.Ports) });
+         return new HostedGame(created.Session
+             ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}."));
+     }
+diff --git a/src/Game/SessionHost.cs b/src/Game/SessionHost.cs
+index bf620d3e..d419a757 100644
+--- a/src/Game/SessionHost.cs
++++ b/src/Game/SessionHost.cs
+@@ -4,16 +4,20 @@ using System.Threading;
+ using System.Threading.Tasks;
+ using Godot;
+ using TheGrass.Game.Text;
++using TheGrass.WaterGpu;
+ 
+ namespace TheGrass.Game;
+ 
+ /// <summary>
+ /// The autoload that mounts the game and keeps it (ADR-0029, D21): the engine side of <see cref="HostedGame"/>.
++/// The water of the game runs on the GPU, its calls on the render thread (hydrology 029e).
+ /// </summary>
+ public partial class SessionHost : Node
+ {
+     private const int FailureExitCode = 1;
+ 
++    private readonly GpuRenderThread _renderThread = new();
++    private GpuWaterPort? _water;
+     private Task<HostedGame>? _creation;
+ 
+     /// <summary>The game once it is created, paused; null until then.</summary>
+@@ -25,8 +29,11 @@ public partial class SessionHost : Node
+         var seed = HostedGame.SeedFrom([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]);
+         GD.Print($"session: creating, seed '{seed}'");
+ 
+-        // Off the main thread so that the window stays alive (ADR-0024 D3).
+-        _creation = Task.Run(() => HostedGame.Create(dataFolder, seed));
++        // Off the main thread so that the window stays alive (ADR-0024 D3); the GPU solver is made on the render
++        // thread meanwhile.
++        var water = new GpuWaterPort(_renderThread);
++        _water = water;
++        _creation = Task.Run(() => HostedGame.Create(dataFolder, seed, water.Into));
+     }
+ 
+     public override void _Process(double delta)
+@@ -47,13 +54,17 @@ public partial class SessionHost : Node
+         GD.Print(string.Create(
+             CultureInfo.InvariantCulture,
+             $"session: created and paused at step {Game.Session.World.StepCount}"));
++        WarnIfTheWaterIsOnTheProcessor();
+     }
+ 
+     public override void _ExitTree()
+     {
++        // First, so that a step or a creation waiting for the render thread, which is this one, ends.
++        _renderThread.Close();
+         if (Game is not null)
+         {
+             Game.Dispose();
++            ReleaseTheWater();
+             GD.Print("session: released");
+             return;
+         }
+@@ -66,6 +77,32 @@ public partial class SessionHost : Node
+             TaskScheduler.Default);
+     }
+ 
++    // D71 and D80: without a GPU that can compute the water, the game goes on with the twin and says so.
++    // [PREGUNTA: aplicada la recomendada: the text of GpuWaterSolver in an alert, as Fail does, until there is a
++    // screen of warnings with its texts in data/locale (ADR-0027)]
++    private void WarnIfTheWaterIsOnTheProcessor()
++    {
++        if (_water?.Warning is { } warning)
++        {
++            GD.PushWarning($"water: on the processor: {warning}");
++            OS.Alert(warning);
++        }
++    }
++
++    // On the render thread, the main one by default; with a render thread of its own, closed by now, the GPU
++    // solver is left to the engine.
++    private void ReleaseTheWater()
++    {
++        try
++        {
++            _water?.Dispose();
++        }
++        catch (OperationCanceledException)
++        {
++            GD.PushWarning("water: the GPU solver was not released, its render thread was closed");
++        }
++    }
++
+     private void Fail(Exception failure)
+     {
+         var lines = HostedGame.Describe(failure);
+diff --git a/src/Game/TheGrass.Game.csproj b/src/Game/TheGrass.Game.csproj
+index c4f8d53a..6c7f6970 100644
+--- a/src/Game/TheGrass.Game.csproj
++++ b/src/Game/TheGrass.Game.csproj
+@@ -13,6 +13,7 @@
+     <ProjectReference Include="..\Simulation\Simulation.csproj" />
+     <ProjectReference Include="..\ModApi\ModApi.csproj" />
+     <ProjectReference Include="..\Presentation\Presentation.csproj" />
++    <ProjectReference Include="..\WaterGpu\WaterGpu.csproj" />
+   </ItemGroup>
+ 
+ </Project>
