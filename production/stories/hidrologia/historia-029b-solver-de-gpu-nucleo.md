@@ -1,7 +1,7 @@
 # Historia 029b: Solver de GPU: núcleo de superficie, activación y salida del río
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: En curso — INCOMPLETE: núcleo hecho y revisado (CA 1–11); CA-HID029b-12 (conexión con `Game`) parado por el límite de archivos, ver «Bloqueos»
+> **Estado**: Implementada (CA 1–11; CA-HID029b-12 pasa a la historia 029e por D69)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L (revisada el 2026-12-13 tras sacar las entradas a la 029d; sigue siendo L por activación, salida y acarreo)
@@ -37,7 +37,7 @@
 - [x] CA-HID029b-9 (I4): en las sondas P1 y P5, el hash por paso calculando todos los trozos es el mismo que con activación (equivalente de CA-HID040-2 en la GPU). — `activation-p1` (periodos 4 y 8), `activation-p5` (400 pasos); los dos comprueban que algún trozo se apagó
 - [x] CA-HID029b-10 (D19): un trozo con solo películas no se calcula (umbral `lamina_minima` en unidades, el de la 040, recibido en los coeficientes); conserva su agua y deja a cero caudal y resto en las dos copias. — `films-off` (dos pasos de un subpaso: lee las dos copias; igual a la gemela)
 - [x] CA-HID029b-11 (B1): `src/WaterGpu` no contiene ninguna constante del núcleo: el sombreador recibe de `WaterKernelCoefficients` (042) todos los coeficientes del paso. Lo comprueba una búsqueda en la revisión de código y un caso del arnés que cambia `lamina_minima` y la rugosidad y sigue igual a la gemela. — `coefficients-change`; búsqueda en la revisión: solo constantes matemáticas (1/3, 0,5, 2 de la raíz cúbica, las de la gemela)
-- [ ] CA-HID029b-12 (antes CA-HID029-6; movido el 2026-12-14 por decisión del usuario): `Game` inyecta el solver de GPU por `SessionPorts`, sin otro montaje, con `src/Game/HostedGame.cs` y las llamadas al `RenderingDevice` hechas desde el hilo de render (salvedad M1 de ADR-0001). — **PARADO**: ver «Bloqueos»
+- ~~CA-HID029b-12~~ (antes CA-HID029-6): `Game` inyecta el solver de GPU por `SessionPorts`, desde el hilo de render. — **Movido el 2026-12-14 a la historia 029e (`historia-029e-solver-de-gpu-en-game.md`) por la decisión D69 del usuario**: una historia propia posterior a la 029c.
 
 ## Notas de implementación
 - **Reglas de activación (I4)**, copiadas de `ActiveChunks` y `CpuWaterSolver`; la GPU decide sin leer de vuelta y sin despacho indirecto:
@@ -104,6 +104,7 @@ exit=0
 - Resueltas las deudas del «Pendiente» de la 029d y de la 029: ediciones de cota (en `BeginStep`, validadas antes de cambiar nada), trozos que despiertan las entradas, paso a medias rechazado en `BeginStep` y `ExportState` (`InvalidOperationException`, como la gemela), búferes reutilizables en el núcleo y `Dispose` idempotente. Sigue abierta la salvedad M1 (hilo de render), que es CA-HID029b-12.
 
 ## Bloqueos
+- Resuelto por D69 (2026-12-14): CA-HID029b-12 pasa a la historia 029e. Lo que sigue es el análisis que la motivó.
 - **CA-HID029b-12 (conexión con `Game`).** El núcleo ocupa 6 archivos de `src/` (`GpuWaterSolver`, `GpuWaterBuffers`, `GpuWaterSources`, `GpuWaterCore`, `GpuCompute`, `water_step.glsl`). Conectarlo pide `src/Game/HostedGame.cs`, `SessionHost.cs` y el csproj de `Game` (la referencia a `WaterGpu`), y además enviar las llamadas al `RenderingDevice` al hilo de render (`RenderingServer.CallOnRenderThread`), que vuelve a tocar `WaterGpu`. Serían 9 o más. Además, la partida no podría usarlo todavía: `TryTakeSummary`/`WaitSummary` (029c) lanzan `NotImplementedException`. Propuesta: una historia de montaje propia tras la 029c (`HostedGame`, `SessionHost`, csproj y un despachador al hilo de render en `WaterGpu`), o mover el criterio a la 029c.
 
 ## Desviaciones
@@ -121,7 +122,7 @@ Comprobaciones: build sin warnings, format OK, 8626 rápidas en verde, arnés 29
 
 ## Dependencias
 - Depende de: historia-029d-solver-de-gpu-entradas.md (y por ella 029 y 042); historia-043-acarreo-entero-del-resto.md; historia-005-activacion-hilos-y-reparto.md; historia-013-entrada-y-salida-por-los-bordes.md; historia-040-peliculas-sin-movimiento.md; historia-041-fallo-a-mitad-de-paso.md
-- Desbloquea: historia 029c de esta épica
+- Desbloquea: historia 029c de esta épica (y, tras ella, la 029e)
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
