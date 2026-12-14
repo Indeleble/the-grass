@@ -1,0 +1,68 @@
+# Historia 012b-3: Lo que queda del muro sigue sujetando
+
+> **Épica**: terraformacion (`production/epics/terraformacion.md`)
+> **Estado**: Lista
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: historia/terraformacion-012b-3-lo-que-queda-del-muro-sujeta
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-14
+
+## Contexto
+**Condición previa**: permisos de la historia 001.
+**Origen**: decisión D75; punto 2 de la revisión de la 012b-1.
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 9 (el apoyo; demoler) y regla 11
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-94a, CA-94b; ningún CA cubre la demolición parcial con desnivel
+**Requisitos**: TR-terra-002
+**ADR**: ADR-0003 (estado: aprobado); ADR-0008 (estado: aprobado), D4
+**Resumen del ADR**: la evaluación valida sin mutar y da el motivo del rechazo.
+**Versión del ADR**: ver cabecera de cada ADR
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: rechazo atómico.
+- Prohibido: constantes de balance en el código.
+- Límite: ninguno.
+
+## Lo que dice la especificación
+Coincide con D75 y no se cambia: un muro terminado impide el encargo que le quita el apoyo (cortar bajo su base en su celda o en una vecina, o bajo su coronación en una vecina del lado alto, también en diagonal), la demolición no está entre las excepciones, y una demolición cuyo talud quitaría el apoyo a algo no es construible. Quien se desvía es el código: `WallDemolition` descarta todas las secciones del muro, también las que no se demuelen.
+
+No dice cómo terminar el talud junto a un muro que queda.
+
+## Criterios de aceptación
+- [ ] Demoler secciones contiguas de un muro con desnivel cuyo talud cortaría, junto a una sección que queda, por debajo de lo que la sujeta (vecina del lado alto bajo su coronación, o cualquier vecina bajo su base, también en diagonal) se rechaza con `wall_without_support` y no cambia nada.
+- [ ] Demoler secciones contiguas de un muro sin desnivel (lado bajo relleno hasta la coronación) es construible; al ejecutarlo desaparecen solo esas secciones, y un encargo posterior que quite el apoyo a una de las que quedan se rechaza con `wall_without_support`.
+- [ ] Demoler el muro entero se comporta como hasta ahora (CA-94a y CA-94b, talud de 3,22 m ± una celda).
+- [ ] Las secciones de otro muro del mismo encargo siguen contando para el apoyo, también si comparten celdas con las que se demuelen y sujetan hacia otro lado.
+
+## Notas de implementación
+- `[PREGUNTA: aplicada la recomendada]` Se aplica el texto de la especificación: se rechaza. **Consecuencia:** en un muro con desnivel apreciable, casi ninguna demolición parcial será construible, porque el talud desde las secciones demolidas llega en diagonal a la tierra de las que quedan. La alternativa (un remate del muro: el talud respeta la tierra de lo que queda y se admite un escalón lateral en los extremos del hueco) cambia la regla 9 y la regla 8 y necesita aprobación.
+- Solo se excluyen del talud y del apoyo las secciones que se demuelen (encargo, celda y lado alto).
+- Los tests de la 012b-1 que demuelen parte de un muro con desnivel y esperan que sea construible (`Evaluate_ContiguousSections_DemolishesOnlyThose`) pasan a rellenar el lado bajo, o a esperar el rechazo. Lo mismo los de la 012b-2 por segmentos.
+
+## Fuera de alcance
+- Un segundo muro sobre uno terminado (D76, sin especificar).
+- Remates, muros nuevos o cambios de la comprobación de pendientes.
+
+## Archivos
+- src/Simulation/World/Terraforming/WallDemolition.cs
+- tests/Simulation.Tests/World/Terraforming/WallDemolitionTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit escrito antes y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: ninguna sin hacer. Implementadas (sin cerrar): production/stories/terraformacion/historia-012b-1-pedir-la-demolicion.md e historia-012b-2-ejecutar-la-demolicion.md
+- Desbloquea: Ninguna
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
