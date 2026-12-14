@@ -28,7 +28,14 @@ public sealed class RunnerEquivalenceTests
 
         var threaded = Game();
         var token = TestContext.Current.CancellationToken;
-        var (hash, saves) = await Task.Run(() => RunWhileAsking(threaded), token).WaitAsync(Limit, token);
+        // On a thread of its own, as the host's is, so that the pool, busy with other tests, delays nothing.
+        var (hash, saves) = await Task.Factory
+            .StartNew(
+                () => RunWhileAsking(threaded),
+                token,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default)
+            .WaitAsync(Limit, token);
 
         Assert.True(saves > 0);
         Assert.Equal(inline.World.ComputeHash().Total, hash);
