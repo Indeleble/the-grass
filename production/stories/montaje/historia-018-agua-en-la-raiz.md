@@ -127,6 +127,12 @@ Ganancias estimadas sobre los 365 s de hoy; todas cambian el hash salvo la 1.
 
 Recomendación: la 1 (no cambia el resultado; es una enmienda pequeña de agua-nucleo y del solver de GPU) y, si no basta, medir la 2 con las pruebas de estabilidad. El camino de fondo sigue siendo el solver de GPU (hidrología 029).
 
+## D104: la partida sin río (2026-12-14, sesión r124-gpu)
+`NewGameRequest.River` (por defecto `true`). Con `false`, `SessionCreation.PortsOf` envuelve el solver (el de los puertos o el del host, D91) en `RiverlessWaterSolver` (`SessionWater.WithoutRiver`): recibe toda la entrada del paso salvo `RiverInflows`. El río se quita en el solver para que su reloj, sus picos y sus tiradas sigan igual que con río; solo falta el agua que entraría. Es lo mismo que ya hacía `DryRiverSolver` de `SessionFixture` para las pruebas que montan con `SessionRequest`.
+- **Fallo inicial** (`c4bd7e4b`): 2 de 5 en rojo («Assert.Empty() Failure»: el río seguía llegando). **Verde** (`123cc094`): 6 de 6, con una lenta nueva (una hora del valle real sin río, sin una celda mojada: ~12 s con la generación). En ese commit también se corrigió la comparación del test, que comparaba las listas por referencia.
+- `[PREGUNTA: aplicada la recomendada: el río apagado no se guarda; una partida cargada vuelve a tenerlo. Es una opción de pruebas y de consola, no del jugador]`
+- **Pruebas lentas fuera de `Water` que no terminan por el río:** solo las de `tests/Simulation.Tests/SimCli/SimCliProcessTests.cs` (13, de 1 a 3 días cada una, a unos 6 min por día). Todas pasan por `tools/SimCli`, que no es de esta sesión: ver el informe. Las demás lentas que crean la partida real (`SessionCreationTests`, `HostedGameTests`) no avanzan pasos o avanzan uno, y las de `Session` montan con `SessionFixture.Request()`, que ya va sin río.
+
 ## Fuera de alcance
 - Solver de GPU y su montaje en `Game` (hidrología 029 y 013). Humedad, acuífero y estados por celda (sus historias amplían el mismo montaje).
 
@@ -193,3 +199,10 @@ Comprobaciones: build sin warnings, `dotnet format --verify-no-changes` limpio, 
 2. `MoveFace` lleva seis parámetros (umbral, 4). — Consecuencia: legibilidad. — Propuesta: excepción del bucle caliente, comentada; pasarlos a campos obligaría a que los compartieran las particiones.
 3. El recorrido sin delegado de un trozo aparece dos veces (`FaceMoves.MoveChunk` y `CpuWaterSolver.ApplyChunk`), y `ChunkCells.ForEachCellOf` sigue para lo que no es caliente. — Consecuencia: una duplicación de 8 líneas. — Propuesta: sin acción salvo que aparezca un tercer bucle caliente.
 4. `IsFilm` por unidades depende de que `FilmUnits` no se recorte en `int.MaxValue` (una lámina mínima de más de 53 km). — Propuesta: sin acción; el esquema de `data/` no lo admite.
+
+## Revisión de código (D104)
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SessionCreation.cs, SessionWater.cs, SessionWaterCreationTests.cs (2 de 6). Revisión ligera de la propia sesión r124-gpu, sin subagentes.
+Comprobaciones: build sin warnings, `dotnet format --verify-no-changes` limpio, rápidas en verde (7625 + 1303), lentas de `Session` (14 de 14) y de `Hosting` (2 de 2). TDD: `c4bd7e4b` antes que `123cc094`; en el verde se corrigió también una aserción del test (comparaba por referencia).
+1. `RiverlessWaterSolver` copia la entrada campo a campo (`WaterStepInput` no es un `record`). — Consecuencia: si la entrada gana un campo, la partida sin río lo perdería sin avisar. — Propuesta: deuda (disparador: un campo nuevo en `WaterStepInput`): dar a `WaterStepInput` una copia sin el río, o un test que compare sus propiedades por reflexión.
+2. `DryRiverSolver` (`tests/.../SessionFixture.cs`) es una copia de `RiverlessWaterSolver`. — Consecuencia: dos copias que pueden divergir. — Propuesta: la principal (o la próxima sesión de `Session`): `SessionFixture.Request()` con `SessionWater.WithoutRiver(new SessionPorts().WaterSolver)` y borrar `DryRiverSolver`.
+3. La partida sin río da otro hash que con río, y nada en `AbsentSystems` lo dice. — Consecuencia: dos ejecuciones de SimCli no se podrían comparar sin saber cuál era. — Propuesta: SimCli lo escribe en la cabecera (ver el informe).
