@@ -1,7 +1,7 @@
 # Historia 016: Rejilla de rutas derivada
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a la 010b-3)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: L
@@ -25,10 +25,10 @@
 - Límite: 28 MB a 4 km.
 
 ## Criterios de aceptación
-- [ ] La rejilla se construye de terreno, red, entidades y bandas de agua, y la actualización incremental da lo mismo que reconstruirla.
-- [ ] El paso publica los pasos que dejan de poder darse, los que vuelven y las celdas cambiadas, en orden de celda.
-- [ ] Caminos implementa `IPassability` (ADR-0014): `CanStep`, `StepCostMs`, `StepsClosedThisStep`, `StepsOpenedThisStep`, `NodesChangedThisStep`, `RouteGridStep` y `DailyChangeStep`. `ZoneOf` e `IsMainland` los completa la 019; hasta entonces devuelven la misma zona para todo sitio transitable.
-- [ ] `RouteGridStep` y `DailyChangeStep` son estado: entran en el hash y en el guardado de la 021; `roads.daily` anota `DailyChangeStep`.
+- [x] La rejilla se construye de terreno, red, entidades y bandas de agua, y la actualización incremental da lo mismo que reconstruirla.
+- [x] El paso publica los pasos que dejan de poder darse, los que vuelven y las celdas cambiadas, en orden de celda.
+- [x] Caminos implementa `IPassability` (ADR-0014): `CanStep`, `StepCostMs`, `StepsClosedThisStep`, `StepsOpenedThisStep`, `NodesChangedThisStep`, `RouteGridStep` y `DailyChangeStep`. `ZoneOf` e `IsMainland` los completa la 019; hasta entonces devuelven la misma zona para todo sitio transitable.
+- [x] `RouteGridStep` y `DailyChangeStep` son estado: entran en el hash y en el guardado de la 021; `roads.daily` anota `DailyChangeStep`.
 
 ## Notas de implementación
 - Las bandas de agua llegan de la historia 023 (agua de un sitio); en esta historia, por un doble.
@@ -43,6 +43,7 @@
 - src/Simulation/Roads/RouteGridChanges.cs
 - src/Simulation/Roads/IPassability.cs
 - src/Simulation/Roads/Passability.cs
+- src/Simulation/Roads/DailyRoadsProcess.cs (para que `roads.daily` anote `DailyChangeStep`)
 - tests/Simulation.Tests/Roads/RouteGridTests.cs
 
 ## Casos de prueba
@@ -50,15 +51,23 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `6f56ff39`, el build falla con CS0246 (`NodeId`, `RouteStep`, `Passability`, `RouteGridRule`, `IRouteDirtyCells`, `IRouteCellSource` no existen).
+**Verde final** (lo rellena /dev-story): 2026-12-14, pruebas rápidas 7.623 (Simulation) y 1.303 (Presentation) sin fallos; `dotnet format` limpio. Sin soak (decisión de la tarea). No hay pruebas lentas en Roads.
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-010b-3-construir-el-plano.md (sin hacer; con ella, 010b-1 y 010b-2, sin hacer). Ya disponibles: historia-012-factor-de-velocidad.md e historia-013-transitabilidad-del-paso.md (implementadas) y production/stories/rejilla-del-terreno/historia-006-cambios-del-paso.md (hecha)
 - Desbloquea: historias 018, 019, 020, 023 y 024 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/Roads` (RouteGrid, RouteGridChanges, RouteGridProcess, IPassability, Passability, DailyRoadsProcess) y sus tests. Hecha en la misma sesión que la implementación.
+1. Faltaba el mapa de bits de sectores de las celdas cambiadas (ADR-0014 D3) — Consecuencia: la 019 y la invalidación de rutas no lo tendrían — Propuesta: arreglado (`SectorsChangedThisStep`).
+2. No hay adaptador real de `IRouteCellSource` ni de `IRouteDirtyCells`: los cambios de terreno, entidades, bandas y tramos llegan por dobles — Consecuencia: la rejilla no se alimenta en una partida — Propuesta: deuda (disparador: la raíz de composición de caminos, ADR-0029).
+3. La rejilla relee vegetación y barro en `roads.daily` — Consecuencia: si un proceso que los cambia corre después en el cierre, la rejilla va un día por detrás y no coincide con la reconstruida al cargar — Propuesta: deuda (disparador: la raíz de composición declara ese orden y lo prueba).
+4. `ApplyDailyCosts` recorre el mapa entero (4 millones de celdas a 4 km, tope de 50 ms del cierre) — Consecuencia: el cierre del día puede pasarse — Propuesta: medir con SimCli.
+5. La altura no está en los 7 bytes: toda celda sucia sale en las celdas cambiadas aunque nada haya cambiado — Consecuencia: invalidaciones de más si la fuente marca celdas sin cambios — Propuesta: deuda (disparador: la medida del criterio 4 de ADR-0014).
