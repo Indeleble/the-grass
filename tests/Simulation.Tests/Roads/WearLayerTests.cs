@@ -26,7 +26,7 @@ public class WearLayerTests
     [InlineData(30)]
     public void SixTraversalsADay_MakeAPathOnDayThirtyFive(int daysPerSeason)
     {
-        var process = new DailyRoadsProcess(_wear);
+        var process = Process();
         var context = new StepContext(1, 60, default, default, 1, new Ratio(1, daysPerSeason), ClosesDay: true);
 
         for (var day = 1; day <= 34; day++)
@@ -48,7 +48,7 @@ public class WearLayerTests
     [Fact]
     public void TheDailyStep_RunsAtTheCloseOfTheDay()
     {
-        var descriptor = new DailyRoadsProcess(_wear).Descriptor;
+        var descriptor = Process().Descriptor;
 
         Assert.Equal("roads.daily", descriptor.Id);
         Assert.Equal(StepPhase.Daily, descriptor.Phase);
@@ -181,6 +181,10 @@ public class WearLayerTests
         Assert.Equal(Export(_wear), Export(other));
     }
 
+    // The wear alone: a day without water makes no mud.
+    private DailyRoadsProcess Process() =>
+        new(_wear, new MudState(MudRule.From(excessMm: 2, dryingDays: 2), new Clear(), new Clear()));
+
     private static byte[] Export(WearLayer wear)
     {
         var writer = new CanonicalWriter();
@@ -202,6 +206,13 @@ public class WearLayerTests
     {
         Walk(traversals);
         _wear.CloseDay();
+    }
+
+    private sealed class Clear : IMudGround, IDayExcess
+    {
+        public MudGround At(CellIndex cell) => default;
+
+        public System.ReadOnlySpan<CellExcess> OfClosingDay() => [];
     }
 
     private sealed class Water : IWearWater
