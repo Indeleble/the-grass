@@ -33,7 +33,8 @@ public partial class SessionHost : Node
         // thread meanwhile.
         var water = new GpuWaterPort(_renderThread);
         _water = water;
-        _creation = Task.Run(() => HostedGame.Create(dataFolder, seed, water.Solver));
+        var host = new HostServices(new EngineRealTime(), water.Solver, _renderThread.Close);
+        _creation = Task.Run(() => HostedGame.Create(dataFolder, seed, host));
     }
 
     public override void _Process(double delta)

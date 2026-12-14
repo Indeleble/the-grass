@@ -44,7 +44,14 @@ public partial class ArchitectureTests
 
         // The one adapter of the engine a host gives the root: the solver of the water (ADR-0029 D1, D91).
         "TheGrass.Simulation.Session.WaterSolverFactory",
+
+        // The clock of steps the host drives needs the dates of the steps (ADR-0002 D7); it holds no state.
+        "TheGrass.Simulation.Time.Calendar",
     ];
+
+    // What waits for the simulation thread (TD-484, D91): the main thread is the render thread, and a step of the
+    // water on the GPU waits for it. Saving from Game needs a story of its own that does it off the main thread.
+    private static readonly string[] WaitsForTheSimulation = ["HashState", "RunBetweenSteps", "Saves"];
 
     [Fact]
     public void Game_LinksPresentation()
@@ -84,6 +91,41 @@ public partial class ArchitectureTests
             .Except(MountsTheGame);
 
         Assert.Empty(found);
+    }
+
+    // CA-H007-3 (herramientas 007): the main thread never waits for the simulation.
+    [Fact]
+    public void Game_NeverWaitsForTheSimulation()
+    {
+        var found = Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}"))
+            .SelectMany(path => Waits(File.ReadAllText(path)).Select(call => $"{Path.GetFileName(path)}: {call}"));
+
+        Assert.Empty(found);
+    }
+
+    [Theory]
+    [InlineData("var hash = game.Runner.HashState();", "HashState")]
+    [InlineData("runner.RunBetweenSteps(() => 1);", "RunBetweenSteps")]
+    [InlineData("game.Session.Saves.Save(path);", "Saves")]
+    public void AWaitForTheSimulation_IsDetectedInASource(string source, string expected) =>
+        Assert.Equal([expected], Waits(source));
+
+    [Theory]
+    [InlineData("game.Clock.Frame();")]
+    [InlineData("var savesFolder = SaveFolderBootstrap.Folder();")]
+    [InlineData("using TheGrass.Content.Saves;")]
+    public void ASourceThatDoesNotWait_IsNotMarked(string source) => Assert.Empty(Waits(source));
+
+    // A namespace may share the name of a member: only code is read.
+    private static IEnumerable<string> Waits(string source)
+    {
+        var code = source.Split('\n')
+            .Select(line => line.Trim())
+            .Where(line => !line.StartsWith("using ", StringComparison.Ordinal)
+                && !line.StartsWith("namespace ", StringComparison.Ordinal));
+        var text = string.Join('\n', code);
+        return WaitsForTheSimulation.Where(name => Regex.IsMatch(text, $@"\.{name}\b"));
     }
 
     [Theory]

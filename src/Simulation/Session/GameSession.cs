@@ -146,6 +146,9 @@ public sealed class GameSession : ICreationWorld
 
     public SimulationWorld World { get; }
 
+    /// <summary>The calendar of the game, which the clock of steps of the host needs (ADR-0002 D7).</summary>
+    public Calendar Calendar => throw new System.NotImplementedException();
+
     public ISimulationView View { get; }
 
     /// <summary>Where the player's orders go in, from any thread; what they gave is in the publications.</summary>

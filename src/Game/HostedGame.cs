@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Content;
+using TheGrass.Presentation.Time;
 
 // One by one: these are all that Game may name of the simulation besides publications and commands.
 using GameSession = TheGrass.Simulation.Session.GameSession;
@@ -10,6 +11,12 @@ using ThreadedSimulationRunner = TheGrass.Simulation.Loop.ThreadedSimulationRunn
 using WaterSolverFactory = TheGrass.Simulation.Session.WaterSolverFactory;
 
 namespace TheGrass.Game;
+
+/// <summary>What the host gives a game to run on it.</summary>
+/// <param name="Time">The real clock the steps are timed with.</param>
+/// <param name="Water">The solver of the water, such as that of the GPU (hydrology 029e); null for the CPU twin.</param>
+/// <param name="CloseRenderThread">Ends every wait of a step for the render thread; null if none waits.</param>
+public sealed record HostServices(IRealTimeSource Time, WaterSolverFactory? Water = null, Action? CloseRenderThread = null);
 
 /// <summary>
 /// A game as the host holds it: created and on the runner with a thread, with no step authorised, which is how it
@@ -32,14 +39,15 @@ public sealed class HostedGame : IDisposable
 
     public ThreadedSimulationRunner Runner { get; }
 
+    public GameClock Clock => throw new NotImplementedException();
+
     /// <summary>Takes seconds: the whole valley is generated, so it does not belong on the main thread.</summary>
-    /// <param name="water">The solver of the water the host gives, such as that of the GPU (hydrology 029e); null
-    /// for the CPU twin.</param>
     /// <exception cref="ContentLoadException">The data folder has errors.</exception>
-    public static HostedGame Create(string dataFolder, string seed, WaterSolverFactory? water = null)
+    public static HostedGame Create(string dataFolder, string seed, HostServices host)
     {
+        ArgumentNullException.ThrowIfNull(host);
         var content = BaseGameContent.Load(dataFolder);
-        var created = SessionCreation.Create(BaseGameContent.NewGame(content, seed) with { WaterSolver = water });
+        var created = SessionCreation.Create(BaseGameContent.NewGame(content, seed) with { WaterSolver = host.Water });
         return new HostedGame(created.Session
             ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}."));
     }
