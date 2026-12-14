@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Tools;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+public class ToolSelectorTests
+{
+    private readonly FakePlan _roads = new();
+    private readonly FakePlan _terrain = new();
+    private readonly ToolSelector _selector;
+
+    public ToolSelectorTests() => _selector = new ToolSelector(_roads, _terrain, Profiles());
+
+    [Fact]
+    public void WithoutATool_TheProfileIsTheOneWithoutTools()
+    {
+        Assert.Null(_selector.Active);
+        Assert.Equal("no_tool", _selector.ActiveProfile.Id);
+    }
+
+    [Theory]
+    [InlineData(ToolKind.Roads, SubTool.Draw, "roads_draw")]
+    [InlineData(ToolKind.Terrain, SubTool.Level, "terrain_level")]
+    public void ChoosingATool_ActivatesItsDefaultSubToolAndProfile(ToolKind tool, SubTool expected, string profile)
+    {
+        _selector.Select(tool);
+
+        Assert.Equal(tool, _selector.Active);
+        Assert.Equal(expected, _selector.ActiveSubTool);
+        Assert.Equal(profile, _selector.ActiveProfile.Id);
+    }
+
+    [Fact]
+    public void ChoosingASubTool_ChangesTheProfile()
+    {
+        _selector.Select(ToolKind.Terrain);
+
+        Assert.True(_selector.SelectSubTool(6));
+
+        Assert.Equal(SubTool.Wall, _selector.ActiveSubTool);
+        Assert.Equal("terrain_wall", _selector.ActiveProfile.Id);
+    }
+
+    [Fact]
+    public void ChangingTool_OrLeaving_KeepsEachPlanAndSaysWhichArePending()
+    {
+        _selector.Select(ToolKind.Roads);
+        _roads.HasContent = true;
+
+        _selector.Select(ToolKind.Terrain);
+        _selector.Exit();
+
+        Assert.Null(_selector.Active);
+        Assert.True(_selector.HasPendingPlan(ToolKind.Roads));
+        Assert.False(_selector.HasPendingPlan(ToolKind.Terrain));
+        Assert.DoesNotContain("finish", _roads.Calls);
+    }
+
+    [Fact]
+    public void ChangingTool_CancelsTheGestureAndTheSelection()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        _selector.Select(ToolKind.Terrain);
+
+        Assert.Equal(["release"], _roads.Calls);
+    }
+
+    [Fact]
+    public void EachTool_RemembersItsSubToolAndOptions()
+    {
+        _selector.Select(ToolKind.Roads);
+        _selector.SelectSubTool(2);
+        _selector.Options(ToolKind.Roads).Magnet = false;
+
+        _selector.Select(ToolKind.Terrain);
+        _selector.Options(ToolKind.Terrain).RespectRoads = false;
+        _selector.Select(ToolKind.Roads);
+
+        Assert.Equal(SubTool.Edit, _selector.ActiveSubTool);
+        Assert.False(_selector.Options(ToolKind.Roads).Magnet);
+        Assert.False(_selector.Options(ToolKind.Terrain).RespectRoads);
+    }
+
+    [Fact]
+    public void OpeningAToolAfterLeaving_TurnsTheMagnetAndRespectRoadsOnAgain()
+    {
+        _selector.Select(ToolKind.Terrain);
+        _selector.SelectSubTool(2);
+        _selector.Options(ToolKind.Terrain).RespectRoads = false;
+        _selector.Options(ToolKind.Roads).Magnet = false;
+
+        _selector.Exit();
+        _selector.Select(ToolKind.Terrain);
+
+        Assert.True(_selector.Options(ToolKind.Terrain).RespectRoads);
+        Assert.True(_selector.Options(ToolKind.Roads).Magnet);
+        Assert.Equal(SubTool.Excavate, _selector.ActiveSubTool);
+    }
+
+    [Fact]
+    public void ChangingSubTool_ReleasesCancelsAndFinishesTheStroke()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        _selector.SelectSubTool(2);
+
+        Assert.Equal(["release", "finish"], _roads.Calls);
+    }
+
+    [Fact]
+    public void ChoosingTheSubToolAlreadyActive_TouchesNothing()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        _selector.SelectSubTool(1);
+        _selector.Select(ToolKind.Roads);
+
+        Assert.Empty(_roads.Calls);
+    }
+
+    [Fact]
+    public void EscapeWithNothingToDo_LeavesTheTool()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        _selector.Back(BackTrigger.Escape);
+
+        Assert.Null(_selector.Active);
+    }
+
+    [Fact]
+    public void EscapeWithSomethingToDo_StaysInTheTool()
+    {
+        _selector.Select(ToolKind.Roads);
+        _roads.StepsBack = 1;
+
+        _selector.Back(BackTrigger.Escape);
+
+        Assert.Equal(ToolKind.Roads, _selector.Active);
+    }
+
+    [Fact]
+    public void RightClick_NeverLeavesAndNeverUndoesPoints()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        _selector.Back(BackTrigger.RightClick);
+
+        Assert.Equal(ToolKind.Roads, _selector.Active);
+        Assert.Equal(["back:False"], _roads.Calls);
+    }
+
+    [Theory]
+    [InlineData(ToolKind.Roads, 4, true)]
+    [InlineData(ToolKind.Roads, 5, false)]
+    [InlineData(ToolKind.Terrain, 6, true)]
+    [InlineData(ToolKind.Terrain, 7, false)]
+    [InlineData(ToolKind.Terrain, 0, false)]
+    public void ASubToolExists_OnlyWithinTheActiveTool(ToolKind tool, int number, bool exists)
+    {
+        _selector.Select(tool);
+        var before = _selector.ActiveSubTool;
+
+        Assert.Equal(exists, _selector.HasSubTool(number));
+        if (!exists)
+        {
+            Assert.False(_selector.SelectSubTool(number));
+            Assert.Equal(before, _selector.ActiveSubTool);
+        }
+    }
+
+    [Fact]
+    public void AnActionOfAMissingSubTool_PassesItsInputToTheLevelBelow()
+    {
+        var resolver = new ActionResolver(
+            new ActionCatalogue(
+                [new("sub_tool_5"), new("below")],
+                [new("tools", 3), new("global", 1)],
+                [new("test", ["tools", "global"])],
+                new HashSet<string> { "F5" }),
+            [new InputBinding("sub_tool_5", "tools", "F5"), new InputBinding("below", "global", "F5")],
+            new HashSet<string>());
+        _selector.Select(ToolKind.Roads);
+
+        var found = resolver.TryResolve(
+            new InputProfile("test", ["tools", "global"]), new KeyPress("F5", string.Empty, KeyModifiers.None),
+            InputGesture.Press, new SubToolCondition(_selector), out var action);
+
+        Assert.True(found);
+        Assert.Equal("below", action);
+    }
+
+    [Fact]
+    public void AMissingProfile_IsRejected()
+    {
+        var incomplete = Profiles().Where(profile => profile.Id != "roads_edit").ToList();
+
+        var error = Assert.Throws<ArgumentException>(() => new ToolSelector(_roads, _terrain, incomplete));
+
+        Assert.Contains("roads_edit", error.Message, StringComparison.Ordinal);
+    }
+
+    private static readonly string[] ProfileIds =
+    [
+        "no_tool", "roads_draw", "roads_edit", "roads_path", "roads_footbridge", "terrain_level",
+        "terrain_excavate", "terrain_fill", "terrain_sloped_plane", "terrain_terrace", "terrain_wall",
+    ];
+
+    private static List<InputProfile> Profiles() => [.. ProfileIds.Select(id => new InputProfile(id, [id]))];
+
+    private sealed class SubToolCondition(ToolSelector selector) : IActionConditions
+    {
+        public bool IsMet(string action) => action != "sub_tool_5" || selector.HasSubTool(5);
+    }
+
+    private sealed class FakePlan : IToolPlanSlot
+    {
+        public List<string> Calls { get; } = [];
+
+        public int StepsBack { get; set; }
+
+        public bool HasContent { get; set; }
+
+        public bool TryStepBack(bool undoesPoints)
+        {
+            Calls.Add($"back:{undoesPoints}");
+            return StepsBack-- > 0;
+        }
+
+        public void ReleaseSelectionAndGesture() => Calls.Add("release");
+
+        public void FinishStroke() => Calls.Add("finish");
+    }
+}

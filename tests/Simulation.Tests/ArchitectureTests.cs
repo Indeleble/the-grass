@@ -20,6 +20,10 @@ public partial class ArchitectureTests
     private static readonly string[] ViewNamespaces =
         ["TheGrass.Simulation.Publication", "TheGrass.Simulation.Commands"];
 
+    // Pure functions over integer positions, with no state of the world: the phantom of a tool draws with the
+    // very same geometry that validates it (ADR-0016 D6). Only Presentation; Game asks Presentation.
+    private const string SharedGeometry = "TheGrass.Simulation.Geometry.";
+
     // The step planner lives in Presentation and drives the runner (ADR-0002 D7 and D8). Named one by one:
     // none of these hands out working state.
     private static readonly string[] DrivesTheRunner =
@@ -124,6 +128,7 @@ public partial class ArchitectureTests
 
             var name = $"{metadata.GetString(reference.Namespace)}.{metadata.GetString(reference.Name)}";
             if (!IsViewName(name) && !DrivesTheRunner.Contains(name)
+                && !name.StartsWith(SharedGeometry, StringComparison.Ordinal)
                 && !IsId(simulation.GetType(name, throwOnError: true)!))
             {
                 found.Add(name);
