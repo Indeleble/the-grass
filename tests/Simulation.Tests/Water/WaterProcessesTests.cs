@@ -20,7 +20,7 @@ namespace TheGrass.Simulation.Tests.Water;
 /// </summary>
 public sealed class WaterProcessesTests
 {
-    private const int Delay = 3;
+    internal const int Delay = 3;
     private const int Side = 8;
     private const int Metre = 10_000;
     private const int Floor = 10 * Metre;
@@ -630,9 +630,17 @@ public sealed class WaterProcessesTests
     {
         private int _pending;
 
+        // A sheet already read back but not yet handed over: it arrives only when waited for.
+        private WaterSheet? _held;
+
         public SortedDictionary<long, WaterStepInput> Inputs { get; } = [];
 
         public int PendingSubsteps => _pending;
+
+        /// <summary>Historia 029f: the sheet asked for never arrives before it is waited for, as a slow GPU.</summary>
+        public bool HoldSheets { get; set; }
+
+        public int SheetWaits { get; private set; }
 
         public void Load(WaterState state) => inner.Load(state);
 
@@ -652,7 +660,41 @@ public sealed class WaterProcessesTests
 
         public void RequestSheet(long worldStep) => inner.RequestSheet(worldStep);
 
-        public bool TryTakeSheet(out WaterSheet sheet) => inner.TryTakeSheet(out sheet);
+        public bool TryTakeSheet(out WaterSheet sheet)
+        {
+            if (!HoldSheets)
+            {
+                return inner.TryTakeSheet(out sheet);
+            }
+
+            if (inner.TryTakeSheet(out var arrived))
+            {
+                _held = arrived;
+            }
+
+            sheet = null!;
+
+            return false;
+        }
+
+        public WaterSheet WaitSheet(long worldStep)
+        {
+            SheetWaits++;
+            if (HoldSheets)
+            {
+                TryTakeSheet(out _);
+                if (_held is { } held && held.Step == worldStep)
+                {
+                    _held = null;
+
+                    return held;
+                }
+            }
+
+            return inner.TryTakeSheet(out var sheet) && sheet.Step == worldStep
+                ? sheet
+                : throw new InvalidOperationException($"No sheet of step {worldStep}.");
+        }
 
         public WaterState ExportState() => inner.ExportState();
 
