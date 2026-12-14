@@ -1,7 +1,7 @@
 # Historia 041: Un fallo a mitad de paso no deja el solver a medias
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -43,8 +43,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (3e6ae2ab): `SolverFailureTests`, 5 de 6 en rojo. CA-1 (entradas 0-3: depósito, río, traspaso y lluvia): «Assert.Throws() Failure: No exception was thrown, Expected ArgumentException» en `BeginStep`. CA-2: el segundo `Advance` no lanza (vuelve a aplicar las fuentes). CA-3 ya pasaba y queda como guarda.
+**Verde final** (741060ad): las rápidas de Water, 448/448; las lentas de Water, 21/21 (10 min 39 s). El caso `sources-overflow` del arnés de GPU esperaba el `OverflowException` de la gemela en `Advance`; ahora la gemela rechaza en `BeginStep` con `ArgumentException`, y el caso se ajusta en el commit siguiente (se comprueba al pasar el arnés en la 029c). Sin soak: no hay línea base hasta montaje 017 (desviación anotada).
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CpuWaterSolver.cs, WaterSources.cs, IWaterSolver.cs
+1. `GpuWaterSolver` todavía no cumple el contrato que se documenta en `IWaterSolver`: no queda inválido tras un fallo de `Advance` ni rechaza en `BeginStep` lo que desbordaría. — Consecuencia: con GPU, un fallo a mitad de paso puede volver a aplicar las fuentes. — Propuesta: deuda (disparador: la historia de robustez del despacho de GPU o la de 029b que la recoja; la principal decide dónde).
+2. Si el paso que falla traía `ElevationEdits`, `_bed` ya los tiene aplicados y `Load` no los deshace. — Consecuencia: tras recuperarse, el lecho es el editado; coincide con el terreno si la simulación ya aplicó la orden. — Propuesta: deuda (disparador: la historia de qué hace la simulación ante el fallo, que esta deja fuera de alcance).
 
 ## Dependencias
 - Depende de: 006.
