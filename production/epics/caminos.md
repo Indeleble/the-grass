@@ -56,8 +56,8 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 011 | Editar y desmantelar la red | Lógica | Lista | 0003 | P-R |
 | 012 | Factor de velocidad (F1) | Lógica | Implementada | 0014, 0004 | P-R |
 | 013 | Transitabilidad del paso | Lógica | Implementada | 0014 | P-R |
-| 014 | Uso y senderos | Lógica | Lista | 0014 | P-R |
-| 015 | Barro e infiltración del camino | Lógica | Lista | 0014 | P-R |
+| 014 | Uso y senderos | Lógica | Implementada | 0014 | P-R |
+| 015 | Barro e infiltración del camino | Lógica | Implementada | 0014 | P-R |
 | 016 | Rejilla de rutas derivada | Integración | Lista | 0014 | P-R |
 | 017 | Pasarela: validación del plano | Lógica | Lista | 0016 | P-R |
 | 018 | Pasarela: tablero y paso cortado | Integración | Lista | 0014 | P-R |
