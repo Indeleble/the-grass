@@ -1,0 +1,46 @@
+# Historia 033: Recortar y ampliar un muro
+
+> **Épica**: terraformacion (`production/epics/terraformacion.md`)
+> **Estado**: Lista (tras 030-2)
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-14
+
+## Contexto
+**Origen**: decisiones D82, D85 y D86.
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), reglas 9 (demoler) y 9b
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-108, CA-109, CA-110 (ampliar)
+**Requisitos**: TR-terra-002
+**ADR**: ADR-0003, ADR-0006, ADR-0008 (aprobados)
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+
+## Criterios de aceptación
+- [ ] CA-108: recortar 3 celdas de un extremo deja 7 y devuelve su material; si deja sin apoyo a lo que queda, `wall_without_support`. Se hace con `terraforming.demolish_wall`, que ya lo cubre: aquí solo el test.
+- [ ] CA-109: ampliar 4 celdas por un extremo deja un solo muro, mismo material y lado alto, y paga solo las 4; sin tocar un extremo o pisando otro muro, se rechaza.
+- [ ] CA-110: con el encargo del muro sin terminar, ampliar se rechaza.
+
+## Archivos
+- src/Simulation/World/Terraforming/EditWall.cs
+- src/Simulation/World/Terraforming/EditWallCodec.cs
+- src/Simulation/World/Terraforming/WallEditing.cs
+- src/Simulation/World/Terraforming/Walls.cs
+- src/Simulation/World/Terraforming/ApplySegmentHandler.cs
+- tests/Simulation.Tests/World/Terraforming/WallEditingTests.cs
+
+## Evidencias
+**Exigido**: test xUnit escrito antes y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: historia-030-2-ejecutar-la-subida.md. No va a la vez que la 032-1 ni la 032-2.
+- Desbloquea: 035
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

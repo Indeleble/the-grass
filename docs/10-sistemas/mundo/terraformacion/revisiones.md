@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-12-14): edición y apilado de muros
+Decisiones del usuario D81 a D89 (D76, sustituida por D82). Reglas 1, 9, 9a, 9b, 9c y 12, F5, estados, casos límite, interfaz y preguntas abiertas M1 a M6. `pruebas.md`: CA-62 y CA-73 reescritos, CA-100 a CA-116 nuevos. Se retira la excepción del «muro sin lados». Sin cambio de `estado`. Informe: `production/informes/cambios-de-diseno/impacto-2026-12-14-edicion-de-muros.md`.
+
 ## Cambio admin (2026-12-13): D65, excavar junto al lado alto de un muro
 Decisión del usuario. Regla 9 (apoyo del muro) y caso límite: junto al lado alto se puede cortar mientras la cota no quede por debajo de la coronación. `pruebas.md`: CA-48 (e) precisado y caso (f) nuevo. Sin cambio de `estado`. Informe: `production/informes/cambios-de-diseno/impacto-2026-12-13-corte-junto-a-muro.md`.
 

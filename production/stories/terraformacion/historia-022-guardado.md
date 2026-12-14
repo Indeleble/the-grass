@@ -51,6 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-016-cierres-y-escalon-abierto.md, production/stories/terraformacion/historia-019-2-balance-y-cancelacion-del-lote.md, production/stories/terraformacion/historia-025-bloqueado-y-revalidacion.md y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
 - Desbloquea: historia 023 de esta épica
+- Después de la [035](historia-035-la-pila-bloquea-y-sujeta.md): el guardado cubre también las alturas pedidas, los apilados y las ediciones de muros sin terminar.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

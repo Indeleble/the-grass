@@ -1,0 +1,48 @@
+# Historia 029: Cancelar deja los muros terminados
+
+> **Épica**: terraformacion (`production/epics/terraformacion.md`)
+> **Estado**: Lista
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-14
+
+## Contexto
+**Origen**: decisiones D87 y D89; corrige lo implementado en la [015](historia-015-cancelar.md).
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 12 (muros)
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-62, CA-73
+**Requisitos**: TR-terra-002
+**ADR**: ADR-0003, ADR-0008 (aprobados)
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+
+## Criterios de aceptación
+- [ ] CA-62: cancelar una terraza con sus muros terminados y sin cortes ni rellenos deja los muros y no devuelve material.
+- [ ] CA-73: los tramos de muro terminados se quedan tengan o no algo a sus lados; el pendiente se cancela y su reserva vuelve al acopio.
+
+## Notas de implementación
+- M1, aplicada la recomendada: desaparece `WallsHoldingNothing`.
+- `Cancel_FinishedWallsWithNothingDoneAtTheirSides_RemovesThem` y `Cancel_AWallWithOneSectionBesideAFinishedSegment_KeepsOnlyThatOne` cambian de expectativa.
+
+## Fuera de alcance
+- Cancelar la edición de un muro (031).
+
+## Archivos
+- src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs
+- tests/Simulation.Tests/World/Terraforming/CancelWorkOrderTests.cs
+
+## Evidencias
+**Exigido**: test xUnit escrito antes y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: ninguna sin hacer. No va a la vez que la 016 ni la 019-2 (cancelación).
+- Desbloquea: 031
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
