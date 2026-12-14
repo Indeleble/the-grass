@@ -107,7 +107,7 @@ public sealed class WaterSavingTests
             _ => saved.Water.Requests.Deposit(new WaterDeposit(new CellIndex(At(5, 5)), 10)));
 
         Assert.Equal("water", saved.Water.State.SystemId);
-        Assert.Equal(1, saved.Water.State.StateVersion);
+        Assert.Equal(2, saved.Water.State.StateVersion);
     }
 
     [Fact]
@@ -126,10 +126,11 @@ public sealed class WaterSavingTests
         }
     }
 
-    // No migration exists yet: version 1 is the only one.
+    // No migration exists yet: version 2 (historia 029f, the sheet waited for at the end) is the only one.
     [Theory]
     [InlineData(0)]
-    [InlineData(2)]
+    [InlineData(1)]
+    [InlineData(3)]
     public void SectionOfAnotherVersion_FailsNamingTheWater(int savedStateVersion)
     {
         using var saved = Scripted();
