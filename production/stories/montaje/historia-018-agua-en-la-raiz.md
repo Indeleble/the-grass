@@ -138,6 +138,12 @@ Recomendación: la 1 (no cambia el resultado; es una enmienda pequeña de agua-n
 - **Fallo inicial**: `Run_Help_PrintsEveryOptionAndSucceeds` («Not found: "--no-river"») y `Run_TwoDays_...` (SimCli rechazaba la opción y no imprimía hashes).
 - **Verde**: las 27 de `Category=Slow&FullyQualifiedName~SimCli`, en **41,6 min**, y las 9 rápidas de SimCli. `Run_HashEachStep_PrintsOneHashPerStep` se lleva 36 min 41 s (calcula el hash completo en cada uno de sus 2520 pasos); las demás suman unos 5 min.
 
+### Nota: batería completa y prueba del hash por paso (2026-12-14, D112)
+- **Causa de los dos fallos de la batería completa** (`Run_FourThreads_RunsFourPartitionsAtTheSameTime` y `ThreadedRunnerWithSavesAndPublicationsBetweenSteps_GivesTheHashOfTheInlineOne`): el grupo de hilos de .NET, ocupado por las demás pruebas. No era solo de las pruebas: `Parallel.For` manda al grupo también su primera parte, y el hilo de la simulación, que no es del grupo, no puede hacerla él mismo; con el grupo ocupado, cada subpaso del agua esperaba a que el grupo tuviera un hilo libre. El juego no se colgaba para siempre (el grupo acaba creando hilos), pero se atascaba.
+- **Corrección**: `PooledPartitionRunner` ya no usa `Parallel.For`: el hilo que llama toma particiones y el grupo solo le ayuda; nunca espera a que arranque un ayudante, solo a que terminen las particiones ya tomadas. Test: `Run_FromItsOwnThreadWhileThePoolIsBusy_EndsWithoutThePool`. **Fallo inicial**: `Assert.True() Failure` (la sección no terminó en 30 s con el grupo bloqueado).
+- **Aislamiento de las pruebas**: las de `PooledPartitionRunnerTests` van en la colección `thread pool`, sin paralelismo (la de la barrera necesita cuatro hilos del grupo a la vez; la nueva bloquea el grupo entero). La de equivalencia lanza al anfitrión en un hilo propio (`LongRunning`), como el de Godot.
+- **D112**: `Run_HashEachStep_PrintsOneHashPerStep` cubre un día (1080 pasos) y comprueba además el último hash (24:00, paso 1080). Con la de equivalencia, 15 min 4 s (antes, 36 min 41 s sola).
+
 ## Fuera de alcance
 - Solver de GPU y su montaje en `Game` (hidrología 029 y 013). Humedad, acuífero y estados por celda (sus historias amplían el mismo montaje).
 
