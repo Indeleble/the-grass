@@ -32,6 +32,15 @@ internal sealed class RunReport(TextWriter output, bool perSystem)
         Line($"absent_systems: {Listed(absentSystems)}");
     }
 
+    /// <summary>A line of the header only for a game without its river, so that no one takes it for another.</summary>
+    public void River(bool river)
+    {
+        if (!river)
+        {
+            Line($"river: off");
+        }
+    }
+
     public void ModFailures(IReadOnlyList<ModFailure> failures)
     {
         if (failures.Count == 0)

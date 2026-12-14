@@ -53,11 +53,12 @@ internal static class Program
     {
         var content = BaseGameContent.Load(options.DataFolder);
         var creating = Stopwatch.StartNew();
-        var session = Create(content, options.Seed);
+        var session = Create(content, options);
         creating.Stop();
 
         var report = new RunReport(Console.Out, options.PerSystem);
         report.Header(options.Seed, content.Hash, session.Mods, session.AbsentSystems);
+        report.River(options.River);
 
         var running = Stopwatch.StartNew();
         RunDays(session.World, Only<WorldTimeParameters>(content, WorldTimeBinding.Name), options, report);
@@ -70,11 +71,12 @@ internal static class Program
     }
 
     // The size of the map is the only one data/ offers, so the creation cannot turn it down.
-    private static GameSession Create(ContentSet content, string seed)
+    private static GameSession Create(ContentSet content, SimCliOptions options)
     {
         var mapSizeM = Only<MapGenerationData>(content, MapGenerationBinding.Name).River.MapSizeM;
         var delaySteps = Only<WaterCoreParameters>(content, WaterCoreBinding.Name).ReadDelaySteps;
-        var created = SessionCreation.Create(new NewGameRequest(content, seed, mapSizeM, delaySteps));
+        var request = new NewGameRequest(content, options.Seed, mapSizeM, delaySteps) { River = options.River };
+        var created = SessionCreation.Create(request);
         return created.Session
             ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}.");
     }
