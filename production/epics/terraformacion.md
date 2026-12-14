@@ -62,6 +62,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 014a-2 | Plataforma de la unión | Integración | Implementada | 0016, 0003, 0008 | P-F |
 | 014a-3 | Nodos compartidos | Integración | Implementada | 0016, 0003 | P-F |
 | 014b | Respetar caminos y borrar lo pisado | Integración | **Bloqueada** (pasa de 6 archivos) | 0016, 0003 | P-F |
+| 014c | Cancelar y leer el encargo de un camino | Integración | Lista | 0003, 0016 | P-F |
 | 015 | Cancelar | Lógica | Implementada | 0003 | P-F |
 | 016 | Cierres y escalón abierto | Lógica | Lista | 0006, 0008 | P-F |
 | 017 | Agua sobre un tramo | Integración | Lista (tras hidrología 002 y 015) | 0001, 0002 | P-F |
@@ -92,7 +93,7 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 
 ## Orden
 1. 001 → 002, 003 y 004 en paralelo.
-2. 005 y 006 → 007 → 008 → 009 → **014a-1** → **014a-2** → caminos 010 (con caminos 005 a 009) → caminos 011; 014a-3 tras 014a-1, sin a la vez con 014a-2. En paralelo desde la 007: 021 (sin plantas).
+2. 005 y 006 → 007 → 008 → 009 → **014a-1** → **014a-2** → caminos 010a (con caminos 005 a 009; en paralelo con **014c**, D72) → caminos 010b → caminos 010c (tras 014c) → caminos 011; 014a-3 tras 014a-1, sin a la vez con 014a-2. En paralelo desde la 007: 021 (sin plantas).
 3. 010a → 010b-1 → 010b-2a → 011a → 011b → 012-1 → 012-2 → 012-3 → 012b; 010b-2b y 026 (tras 010b-2a); 015 (tras 011b y 012-3).
 4. 013a → 013 → 016 (tras 015 y 026) → 025 (tras 014a-1 y 014b). 019 y 020 tras 012-3 y 015.
 5. 017 y 018 cuando estén hidrología 002 y 015 (018 tras 013a).
