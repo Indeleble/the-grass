@@ -142,6 +142,8 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     public bool TryTakeSheet(out WaterSheet sheet) => throw new NotImplementedException(PendingReads);
 
+    public WaterSheet WaitSheet(long worldStep) => throw new NotImplementedException(PendingReads);
+
     /// <summary>Blocking: one read per buffer.</summary>
     /// <exception cref="InvalidOperationException">The step still has substeps to run.</exception>
     public WaterState ExportState()

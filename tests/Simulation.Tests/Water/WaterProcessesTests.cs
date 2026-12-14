@@ -691,9 +691,7 @@ public sealed class WaterProcessesTests
                 }
             }
 
-            return inner.TryTakeSheet(out var sheet) && sheet.Step == worldStep
-                ? sheet
-                : throw new InvalidOperationException($"No sheet of step {worldStep}.");
+            return inner.WaitSheet(worldStep);
         }
 
         public WaterState ExportState() => inner.ExportState();

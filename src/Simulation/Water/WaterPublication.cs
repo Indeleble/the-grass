@@ -42,32 +42,57 @@ public sealed class WaterPublication
         }
     }
 
-    // What is published is state too: until the next 2c, the other systems read it as the game left it.
+    // What is published is state too: until the next 2c, the other systems read it as the game left it. The sheet
+    // asked for is not: until p + R only its step is, so that when it arrives changes nothing (D70, historia 029f).
     internal void WriteState(ICanonicalWriter writer)
     {
         writer.Write(_sheetWanted);
         writer.Write(_sheetStep.HasValue);
         writer.Write(_sheetStep ?? 0);
-        WriteOptional(writer, _arrivedSheet, WaterSectionFormat.WriteSheet);
         WriteOptional(writer, Summary, WaterSectionFormat.WriteSummary);
         WriteOptional(writer, Sheet, WaterSectionFormat.WriteSheet);
     }
 
-    // The sheet asked for and still in the solver is not saved: the twin hands it over at once (historia 029).
     internal void ReadState(ICanonicalReader reader, GridShape shape)
     {
         var wanted = reader.ReadBoolean();
         var hasStep = reader.ReadBoolean();
         var step = WaterSectionFormat.AtLeast(reader.ReadInt64(), 0, "step of the sheet asked for");
-        var arrived = ReadOptional(reader, () => WaterSectionFormat.ReadSheet(reader, shape));
         var summary = ReadOptional(reader, () => WaterSectionFormat.ReadSummary(reader, shape));
         var sheet = ReadOptional(reader, () => WaterSectionFormat.ReadSheet(reader, shape));
 
         _sheetWanted = wanted;
         _sheetStep = hasStep ? step : null;
-        _arrivedSheet = arrived;
+        _arrivedSheet = null;
         Summary = summary;
         Sheet = sheet;
+    }
+
+    /// <summary>
+    /// What a save adds to the hash: the sheet asked for and not yet published, waited for if it has not arrived
+    /// (D70). A loaded game has no solver that could still hand it over.
+    /// </summary>
+    internal void WritePendingSheet(ICanonicalWriter writer, WaterSimulation water)
+    {
+        if (_sheetStep is { } asked)
+        {
+            TakeArrivedSheet(water);
+            _arrivedSheet ??= water.WaitSheet(asked);
+        }
+
+        WriteOptional(writer, _arrivedSheet, WaterSectionFormat.WriteSheet);
+    }
+
+    internal void ReadPendingSheet(ICanonicalReader reader, GridShape shape)
+    {
+        var arrived = ReadOptional(reader, () => WaterSectionFormat.ReadSheet(reader, shape));
+        // A save always holds the sheet asked for, and only that one.
+        if (arrived?.Step != _sheetStep)
+        {
+            throw WaterSectionFormat.Corrupt("step of the sheet asked for", arrived?.Step ?? -1);
+        }
+
+        _arrivedSheet = arrived;
     }
 
     private static void WriteOptional<T>(ICanonicalWriter writer, T? value, Action<ICanonicalWriter, T> write)
@@ -94,9 +119,8 @@ public sealed class WaterPublication
         TakeArrivedSheet(water);
         if (step == asked + water.ReadDelaySteps)
         {
-            // The twin delivers it at once; waiting for the one of the GPU is the queue of historia 029.
-            Sheet = _arrivedSheet
-                ?? throw new InvalidOperationException($"The sheet of step {asked} has not arrived at step {step}.");
+            // Waiting instead of publishing later keeps determinism, as for the summary.
+            Sheet = _arrivedSheet ?? water.WaitSheet(asked);
             _arrivedSheet = null;
             _sheetStep = null;
         }

@@ -302,6 +302,8 @@ public sealed class WaterSimulationDelayTests
 
         public bool TryTakeSheet(out WaterSheet sheet) => throw new NotSupportedException();
 
+        public WaterSheet WaitSheet(long worldStep) => throw new NotSupportedException();
+
         public WaterState ExportState() => new(Shape);
 
         public void Dispose()
@@ -338,6 +340,8 @@ public sealed class WaterSimulationDelayTests
         public void RequestSheet(long worldStep) => inner.RequestSheet(worldStep);
 
         public bool TryTakeSheet(out WaterSheet sheet) => inner.TryTakeSheet(out sheet);
+
+        public WaterSheet WaitSheet(long worldStep) => inner.WaitSheet(worldStep);
 
         public WaterState ExportState() => inner.ExportState();
 

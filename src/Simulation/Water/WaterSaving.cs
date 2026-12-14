@@ -16,8 +16,23 @@ internal sealed partial class WaterStateHashing : ISavableState
 
     public int StateVersion => CurrentVersion;
 
-    // Exporting the water already blocks until the solver hands it over, so the copy is the bytes themselves.
-    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
+    // Exporting the water already blocks until the solver hands it over, so the copy is the bytes themselves: those
+    // of the hash and, after them, the sheet asked for and not yet published (D70, historia 029f).
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena)
+    {
+        var writer = new CanonicalWriter();
+        WriteState(writer);
+        var hashedLength = writer.WrittenBytes.Length;
+        publication.WritePendingSheet(writer, water);
+
+        return new SavedWater(arena.Copy<byte>(writer.WrittenBytes), hashedLength);
+    }
+
+    public void ExportState(ICanonicalWriter writer)
+    {
+        WriteState(writer);
+        publication.WritePendingSheet(writer, water);
+    }
 
     public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
     {
@@ -35,6 +50,7 @@ internal sealed partial class WaterStateHashing : ISavableState
         requests.ReadState(reader, shape);
         publication.ReadState(reader, shape);
         cellStates.ReadState(reader);
+        publication.ReadPendingSheet(reader, shape);
         water.Load(new WaterSnapshot(nextStep, state, summaries));
     }
 
@@ -80,6 +96,14 @@ internal sealed partial class WaterStateHashing : ISavableState
         }
 
         return summaries;
+    }
+
+    // The hash is the start of what is saved: the sheet waited for is saved, not hashed.
+    private sealed class SavedWater(ReadOnlyMemory<byte> exported, int hashedLength) : ISaveSnapshot
+    {
+        public void WriteState(ICanonicalWriter writer) => writer.Write(exported.Span[..hashedLength]);
+
+        public void ExportState(ICanonicalWriter writer) => writer.Write(exported.Span);
     }
 }
 

@@ -180,6 +180,12 @@ public sealed class CpuWaterSolver : IWaterSolver
         return sheet is not null;
     }
 
+    // The twin captures the sheet when its step ends: there is nothing to wait for, only something to hand over.
+    public WaterSheet WaitSheet(long worldStep) =>
+        _sheet?.Step == worldStep && TryTakeSheet(out var sheet)
+            ? sheet
+            : throw new InvalidOperationException($"No sheet of step {worldStep} was asked for and finished.");
+
     public WaterState ExportState()
     {
         ThrowIfMidStep();

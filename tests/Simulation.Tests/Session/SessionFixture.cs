@@ -110,6 +110,8 @@ internal sealed class DryRiverSolver(IWaterSolver twin) : IWaterSolver
 
     public bool TryTakeSheet(out WaterSheet sheet) => twin.TryTakeSheet(out sheet);
 
+    public WaterSheet WaitSheet(long worldStep) => twin.WaitSheet(worldStep);
+
     public WaterState ExportState() => twin.ExportState();
 
     public void Dispose() => twin.Dispose();

@@ -59,6 +59,9 @@ public sealed class WaterSimulation
     /// <summary>The sheet asked for, once it has arrived.</summary>
     public bool TryTakeSheet(out WaterSheet sheet) => _solver.TryTakeSheet(out sheet);
 
+    /// <summary>Blocking: the sheet asked for at <paramref name="step"/>, when it is due and has not arrived.</summary>
+    public WaterSheet WaitSheet(long step) => _solver.WaitSheet(step);
+
     /// <summary>
     /// The summary of step k − R, published by the step k under way or last run; null until this instance has
     /// begun a step.

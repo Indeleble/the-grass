@@ -30,6 +30,10 @@ public interface IWaterSolver : IDisposable
 
     bool TryTakeSheet(out WaterSheet sheet);
 
+    /// <summary>Blocking fallback for the sheet asked for at <paramref name="worldStep"/>, as for the summary.</summary>
+    /// <exception cref="InvalidOperationException">That sheet was not asked for, or its step has not finished.</exception>
+    WaterSheet WaitSheet(long worldStep);
+
     /// <summary>Blocking; only at a step boundary (save, hash).</summary>
     WaterState ExportState();
 }
