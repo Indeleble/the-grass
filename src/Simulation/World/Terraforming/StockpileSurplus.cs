@@ -103,21 +103,32 @@ public sealed class StockpileSurplus(
         var claiming = new Claiming(claim, materials);
         foreach (var volume in excavated.Volumes)
         {
-            var left = volume.Volume.CubicCentimetres;
-            while (left > 0)
+            foreach (var (target, quantity) in Spread(volume.Volume.CubicCentimetres, origin, storage))
             {
-                var (target, room) = TargetFor(origin, storage);
-                var quantity = Math.Min(left, room);
                 stockpiles.TryGet(target, out var stockpile);
                 var lot = LotOf(volume, excavated.Cut, quantity);
                 storage.Enter(stockpile.Site, lot);
                 claiming.Take(stockpile.Site, lot, storage);
                 filled.Add(target);
-                left -= quantity;
             }
         }
 
         return new SurplusDeposit([.. filled.Select(stockpiles.OccupancyOf)], claiming.Committed);
+    }
+
+    // The stockpiles that take an amount and how much each, the nearest first. Lazy on purpose: the room of the
+    // next one is only known once the share before it is in.
+    private IEnumerable<(StockpileId Target, long Quantity)> Spread(
+        long amount, (long X, long Z) origin, IStorageSites storage)
+    {
+        var left = amount;
+        while (left > 0)
+        {
+            var (target, room) = TargetFor(origin, storage);
+            var quantity = Math.Min(left, room);
+            yield return (target, quantity);
+            left -= quantity;
+        }
     }
 
     // Commits what arrives until the claim is met.
