@@ -60,15 +60,18 @@ public sealed class CameraRig
     /// <summary>What is seen: the desired values within the limits.</summary>
     public CameraState Effective => _desired with
     {
-        DistanceM = Math.Min(_desired.DistanceM, MaxDistanceM()),
+        DistanceM = Math.Max(_settings.MinDistanceM, ReachableDistanceM() - _limits.ShortfallM),
         PitchDeg = _limits.PitchDeg,
     };
 
     /// <summary>The height of the pivot, in metres: that of the ground or of the water over it.</summary>
     public double PivotHeightM => _limits.PivotHeightM;
 
-    /// <summary>The view is higher than asked because of the ground or the water.</summary>
-    public bool LimitedByGround => _limits.PitchDeg > _desired.PitchDeg;
+    /// <summary>The view is higher or closer than asked because of the ground, the water or what covers the pivot.</summary>
+    public bool LimitedByGround => _limits.LimitedByGround;
+
+    /// <summary>The far view holds the pitch above what was asked (F7).</summary>
+    public bool LimitedByDistance => _limits.LimitedByDistance;
 
     /// <summary>The camera is flying to a point; the turn to north is not a flight.</summary>
     public bool Flying => _flight is not null;
@@ -181,7 +184,10 @@ public sealed class CameraRig
 
     // The controls change the desired values first; the effective ones come from them (rule 5).
     private void Constrain(TimeSpan elapsed) =>
-        _limits.Resolve(_desired with { DistanceM = Effective.DistanceM }, elapsed);
+        _limits.Resolve(_desired with { DistanceM = ReachableDistanceM() }, elapsed);
+
+    // The window limits the distance before anything in the world does (rule 4, F4).
+    private double ReachableDistanceM() => Math.Min(_desired.DistanceM, MaxDistanceM());
 
     private void Zoom(double steps)
     {

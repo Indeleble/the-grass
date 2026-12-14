@@ -59,4 +59,7 @@ public sealed record CameraSettings
 
     /// <summary>How long the camera takes to come back once a limit stops acting.</summary>
     public required double SmoothingSeconds { get; init; }
+
+    /// <summary>How far below the desired pitch the view has to be clear before it comes down from a hill.</summary>
+    public required double SightHysteresisDeg { get; init; }
 }
