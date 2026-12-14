@@ -93,10 +93,7 @@ public class WallDemolitionTests
     {
         var game = new Game();
         var wall = game.FinishedWall();
-        foreach (var cell in Column(WallX - 1))
-        {
-            game.ApplyOneCell(SegmentTask.Fill, cell, Crown);
-        }
+        game.FillLowSide();
 
         var evaluation = game.Demolition(wall);
 
@@ -185,6 +182,7 @@ public class WallDemolitionTests
     {
         var game = new Game();
         var wall = game.FinishedWall();
+        game.FillLowSide();
         CellIndex[] asked = [Cell(WallX, Middle + 1), Cell(WallX, Middle)];
 
         var evaluation = game.Demolition(wall, asked);
@@ -254,10 +252,7 @@ public class WallDemolitionTests
     {
         var game = new Game(length: 5, material: material);
         var wall = game.FinishedWall();
-        foreach (var cell in Column(WallX - 1, 5))
-        {
-            game.ApplyOneCell(SegmentTask.Fill, cell, Crown);
-        }
+        game.FillLowSide();
 
         var order = game.ConfirmedDemolition(wall);
         game.RunValidationMode();
@@ -290,6 +285,7 @@ public class WallDemolitionTests
     {
         var game = new Game();
         var wall = game.FinishedWall();
+        game.FillLowSide();
 
         game.ConfirmedDemolition(wall, Cell(WallX, Middle), Cell(WallX, Middle + 1));
         game.RunValidationMode();
@@ -307,6 +303,7 @@ public class WallDemolitionTests
     {
         var game = new Game(length: 2);
         var wall = game.FinishedWall();
+        game.FillLowSide();
 
         game.ConfirmedDemolition(wall, Cell(WallX, FirstZ));
         game.RunValidationMode();
@@ -314,6 +311,53 @@ public class WallDemolitionTests
         game.RunValidationMode();
 
         Assert.False(game.Orders.Walls.TryGet(wall, out _));
+    }
+
+    // D81: the batter of the sections that go would take the ground the others hold, also on a diagonal.
+    [Theory]
+    [InlineData(4, 2)]
+    [InlineData(0, 1)]
+    [InlineData(1, 9)]
+    public void Submit_SomeSectionsOfAWallThatHoldsAStep_IsRejectedAndChangesNothing(int first, int count)
+    {
+        var game = new Game();
+        var wall = game.FinishedWall();
+
+        var outcome = game.TryDemolish(wall, Column(WallX)[first..(first + count)]);
+
+        Assert.False(outcome.Applied);
+        Assert.Equal(WorkOrderRejections.WallWithoutSupport, outcome.Reason);
+        Assert.True(game.Orders.Walls.TryGet(wall, out var left));
+        Assert.Equal(Column(WallX), left.Sections.Select(section => section.Cell));
+        Assert.Equal(Crown, game.Terrain.Surface(Cell(WallX + 1, Middle)).Units);
+        game.RunValidationMode();
+        Assert.Equal(0, game.Stockpiled("earth"));
+    }
+
+    // D75: what is left of the wall still holds.
+    [Fact]
+    public void Evaluate_ACutBesideASectionLeftStanding_IsRejected()
+    {
+        var game = new Game();
+        var wall = game.FinishedWall();
+        game.FillLowSide();
+        game.ConfirmedDemolition(wall, Cell(WallX, Middle), Cell(WallX, Middle + 1));
+        game.RunValidationMode();
+
+        var evaluation = game.Order(new TargetCell(Cell(WallX + 1, Middle - 2), new Elevation(Ground)));
+
+        Assert.Equal(WorkOrderRejections.WallWithoutSupport, evaluation.Reason);
+    }
+
+    [Fact]
+    public void Evaluate_AWallBesideAnotherOfItsOrder_KeepsTheSupportOfTheOther()
+    {
+        var game = new Game(length: 5);
+        var walls = game.FinishedWallAndNeighbour();
+
+        var evaluation = game.Demolition(walls[0]);
+
+        Assert.Equal(WorkOrderRejections.WallWithoutSupport, evaluation.Reason);
     }
 
     // CA-05b: what the wall had reserved stays where it is, free again, and none of it enters twice.
@@ -422,6 +466,29 @@ public class WallDemolitionTests
             return Orders.Walls.Of(order)[0];
         }
 
+        // A second wall of the same order goes on north of the first cell.
+        public IReadOnlyList<WallId> FinishedWallAndNeighbour()
+        {
+            var order = new WorkOrderId(Applied(_queue.PlayerInbox.Submit(new ConfirmWorkOrderCommand(
+                [],
+                [
+                    new WallLine([.. Column(WallX, _length)], StepDirection.East, _material),
+                    new WallLine([Cell(WallX, FirstZ - 1)], StepDirection.East, _material),
+                ]))).ResultValue);
+            RunValidationMode();
+            return [.. Orders.Walls.Of(order)];
+        }
+
+        public void FillLowSide()
+        {
+            foreach (var cell in Column(WallX - 1, _length))
+            {
+                ApplyOneCell(SegmentTask.Fill, cell, Crown);
+            }
+        }
+
+        public WorkOrderEvaluation Order(params TargetCell[] area) => _validation.Evaluate(area);
+
         public WorkOrderEvaluation Demolition(WallId wall, params CellIndex[] cells) =>
             _demolition.Evaluate(wall, [.. cells]);
 
@@ -453,8 +520,8 @@ public class WallDemolitionTests
                 .Sum(lot => lot.Quantity);
         }
 
-        public CommandOutcome TryDemolish(WallId wall) =>
-            Send(_queue.PlayerInbox.Submit(new DemolishWallCommand(wall)));
+        public CommandOutcome TryDemolish(WallId wall, params CellIndex[] cells) =>
+            Send(_queue.PlayerInbox.Submit(new DemolishWallCommand(wall, [.. cells])));
 
         public void RunValidationMode()
         {
