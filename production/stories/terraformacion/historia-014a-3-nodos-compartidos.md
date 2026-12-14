@@ -1,7 +1,7 @@
 # Historia 014a-3: Nodos compartidos
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001; tras 014a-1)
+> **Estado**: Implementada (2026-12-14)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -25,7 +25,7 @@
 - Límite: proporcional a las celdas de la huella.
 
 ## Criterios de aceptación
-- [ ] CA-78: dentro de un nodo compartido los encargos de los dos caminos no solapan y ninguno quita el apoyo al otro; fuera del nodo, sí solapan.
+- [x] CA-78: dentro de un nodo compartido los encargos de los dos caminos no solapan y ninguno quita el apoyo al otro; fuera del nodo, sí solapan.
 
 ## Notas de implementación
 - Tercera parte de la antigua 014a (decisión D67). Es el lado de terraformación de CA-67 de caminos.
@@ -36,6 +36,7 @@
 ## Archivos
 - src/Simulation/World/Terraforming/RoadWorkOrders.cs
 - src/Simulation/World/Terraforming/WorkOrders.cs
+- src/Simulation/World/Terraforming/WorkOrders.Roads.cs (refactor: deuda 1 de la 014a-1)
 - src/Simulation/World/Terraforming/WorkOrderValidation.cs
 - src/Simulation/World/Terraforming/WallSupport.cs
 - tests/Simulation.Tests/World/Terraforming/SharedNodeTests.cs
@@ -45,8 +46,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit con rejilla real y doble de caminos, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con firmas vacías, `SharedNodeTests` 7 en rojo y 6 en verde: solape dentro del nodo, muros propios o del nodo que bloqueaban y el hash sin nodos.
+**Verde final** (lo rellena /dev-story): rápidas en verde (Presentation 1303, Simulation 7488); Terraforming y Architecture completas, 855; `dotnet format --verify-no-changes` limpio.
+
+## Decisiones de implementación
+- Caminos entrega en el puerto las celdas de cada nodo del tramo (`RoadNodeCells`: las de `ancho_max_m` / 2 o menos); terraformación no calcula geometría de caminos. Son estado del encargo y entran en el hash.
+- Dos encargos de grupos distintos van juntos en una celda solo si los dos la tienen como celda del mismo nodo.
+- Los muros terminados del mismo camino tampoco bloquean (terraformación, regla 9); faltaba desde la 014a-1.
+- `[PREGUNTA: aplicada la recomendada]` «Cada celda compartida es del encargo de menor identificador» se aplica como en la 014a-1: ceden los taludes del encargo posterior; su área dibujada es suya, salvo la cota que ya planea otro.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `World/Terraforming` (5) y `SharedNodeTests.cs`
+1. Terraformación no comprueba las celdas de nodo que recibe — Consecuencia: un nodo mal calculado permitiría solapes o quitaría apoyos — Propuesta: deuda (disparador: caminos 010, test del radio `ancho_max_m` / 2).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-014a-1-puerto-lector-y-grupo-del-camino.md y production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md
@@ -54,7 +65,7 @@ N/A — implementar contra los criterios de aceptación.
 - Conflictos: comparte `RoadWorkOrders.cs` y `WorkOrderValidation.cs` con 014a-2; no a la vez.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
