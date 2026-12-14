@@ -4,6 +4,7 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Routing;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
@@ -48,7 +49,7 @@ public class MudAndInfiltrationTests
     [InlineData(30)]
     public void Mud_DriesAfterTwoGameDays(int daysPerSeason)
     {
-        var process = new DailyRoadsProcess(_wear, _mud);
+        var process = new DailyRoadsProcess(_wear, _mud, FlatRoutes());
         var context = new StepContext(1, 60, default, default, 1, new Ratio(1, daysPerSeason), ClosesDay: true);
         _excess.Set(Site, 3_000);
         process.Run(context);
@@ -92,7 +93,7 @@ public class MudAndInfiltrationTests
     [Fact]
     public void TheMudOfACloseOfDay_ReadsThatDay()
     {
-        var process = new DailyRoadsProcess(_wear, _mud);
+        var process = new DailyRoadsProcess(_wear, _mud, FlatRoutes());
         Assert.Equal(Cadence.DayClose, process.Descriptor.Cadence);
 
         Close(0);
@@ -156,6 +157,9 @@ public class MudAndInfiltrationTests
         Assert.Equal(PathFactor, infiltration.FactorAt(Site));
     }
 
+    internal static Passability FlatRoutes() => new(
+        new RouteGrid(1, 1, new(One, One, One), new FlatCell()), new StepCost(new ToblerTable(), 1_000));
+
     private static byte[] Export(MudState mud)
     {
         var writer = new CanonicalWriter();
@@ -196,6 +200,31 @@ public class MudAndInfiltrationTests
         public RoadOnSite? Road { get; init; }
 
         public RoadOnSite? At(CellIndex cell) => Road;
+    }
+
+    private sealed class FlatCell : IRouteCellSource
+    {
+        public bool HasEastWall(int x, int z) => false;
+
+        public bool HasSouthWall(int x, int z) => false;
+
+        public CellOccupancy Occupancy(int x, int z) => CellOccupancy.None;
+
+        public bool IsWaterImpassable(int x, int z) => false;
+
+        public bool IsWading(int x, int z) => false;
+
+        public int WalkedHeightTenthMm(int x, int z) => 0;
+
+        public bool IsBuiltRoad(int x, int z) => false;
+
+        public bool IsSameBuiltRoad(int x, int z, int otherX, int otherZ) => false;
+
+        public bool IsMuddy(int x, int z) => false;
+
+        public Ratio SurfaceFactor(int x, int z) => One;
+
+        public Ratio VegetationFactor(int x, int z) => One;
     }
 
     private sealed class Dry : IWearWater

@@ -320,7 +320,7 @@ public class RouteGridTests
         return steps;
     }
 
-    private static byte[] Export(IHashableState state)
+    private static byte[] Export(Passability state)
     {
         var writer = new CanonicalWriter();
         state.WriteState(writer);

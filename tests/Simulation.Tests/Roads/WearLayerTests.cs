@@ -183,7 +183,9 @@ public class WearLayerTests
 
     // The wear alone: a day without water makes no mud.
     private DailyRoadsProcess Process() =>
-        new(_wear, new MudState(MudRule.From(excessMm: 2, dryingDays: 2), new Clear(), new Clear()));
+        new(
+            _wear, new MudState(MudRule.From(excessMm: 2, dryingDays: 2), new Clear(), new Clear()),
+            MudAndInfiltrationTests.FlatRoutes());
 
     private static byte[] Export(WearLayer wear)
     {
