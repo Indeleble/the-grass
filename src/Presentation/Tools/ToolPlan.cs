@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using TheGrass.Simulation.Geometry;
+
+namespace TheGrass.Presentation.Tools;
+
+public enum PlanState
+{
+    Empty,
+    Drawing,
+    Planned,
+}
+
+/// <summary>The unconfirmed plan of a tool: several strokes and the one being drawn (rule 1).</summary>
+public sealed class ToolPlan : IToolPlanSlot
+{
+    private const int MillimetresPerMetre = 1000;
+
+    private readonly PlanContent _content = new();
+    private readonly PlanHistory _history;
+    private readonly long _minSpacingSquared;
+
+    /// <param name="minNodeSpacingMm">The node spacing of the roads data; two points may be exactly this apart.</param>
+    public ToolPlan(int minNodeSpacingMm)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minNodeSpacingMm);
+        _minSpacingSquared = (long)minNodeSpacingMm * minNodeSpacingMm;
+        _history = new PlanHistory(_content);
+        Strokes = _content.Strokes.AsReadOnly();
+        CurrentStroke = _content.Current.AsReadOnly();
+    }
+
+    public IReadOnlyList<PlanStroke> Strokes { get; }
+
+    public IReadOnlyList<Mm2> CurrentStroke { get; }
+
+    public PlanState State => _content.Current.Count > 0 ? PlanState.Drawing
+        : _content.Strokes.Count > 0 ? PlanState.Planned
+        : PlanState.Empty;
+
+    public bool HasContent => State != PlanState.Empty;
+
+    public bool CanUndo => _history.CanUndo;
+
+    public bool CanRedo => _history.CanRedo;
+
+    /// <summary>Raised by every change, so that a preview knows when it is stale.</summary>
+    public int Version { get; private set; }
+
+    /// <summary>Adds the resolved point of the cursor, which is rounded to millimetres here and never again.</summary>
+    /// <returns>Null, or the id of the reason why the point was not placed.</returns>
+    public string? PlacePoint(double xMetres, double zMetres)
+    {
+        var point = new Mm2(ToMillimetres(xMetres), ToMillimetres(zMetres));
+        if (_content.Current.Count > 0 && IsTooClose(_content.Current[^1], point))
+        {
+            return JunctionLimits.NodeSpacingReason;
+        }
+
+        Do(new PointPlaced(point));
+        return null;
+    }
+
+    public void FinishStroke()
+    {
+        if (_content.Current.Count > 0)
+        {
+            Do(new StrokeFinished(new PlanStroke(_content.Current)));
+        }
+    }
+
+    /// <summary>Takes in a withdrawn or rejected plan, as new strokes and a single step (rule 8).</summary>
+    public void Return(IReadOnlyList<PlanStroke> strokes)
+    {
+        ArgumentNullException.ThrowIfNull(strokes);
+        if (strokes.Count > 0)
+        {
+            Do(new PlanReturned([.. strokes]));
+        }
+    }
+
+    public void Undo() => RaiseIf(_history.Undo());
+
+    public void Redo() => RaiseIf(_history.Redo());
+
+    public bool TryStepBack(bool undoesPoints)
+    {
+        var undone = undoesPoints && _history.UndoLastPoint();
+        RaiseIf(undone);
+        return undone;
+    }
+
+    // Selection and armed gestures arrive with the sub-tools that have them.
+    public void ReleaseSelectionAndGesture()
+    {
+    }
+
+    /// <summary>Empties the plan and its history; discarding is not a step.</summary>
+    /// <returns>False if the plan has content and the player has not confirmed yet (rule 7).</returns>
+    public bool TryDiscard(bool confirmed)
+    {
+        if (HasContent && !confirmed)
+        {
+            return false;
+        }
+
+        RaiseIf(HasContent);
+        _content.Strokes.Clear();
+        _content.Current.Clear();
+        _history.Clear();
+        return true;
+    }
+
+    private void Do(IPlanStep step)
+    {
+        _history.Do(step);
+        Version++;
+    }
+
+    private void RaiseIf(bool changed) => Version += changed ? 1 : 0;
+
+    private bool IsTooClose(Mm2 last, Mm2 point)
+    {
+        long x = point.X - last.X;
+        long z = point.Z - last.Z;
+        return (x * x) + (z * z) < _minSpacingSquared;
+    }
+
+    private static int ToMillimetres(double metres) =>
+        checked((int)Math.Round(metres * MillimetresPerMetre, MidpointRounding.AwayFromZero));
+}
