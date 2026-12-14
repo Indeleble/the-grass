@@ -71,6 +71,11 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// <summary>A seam for the harness: every chunk is computed, the reference of the activation.</summary>
     internal bool ComputeEveryChunk { get; init; }
 
+    /// <summary>For the harness only: uploads the buffers without the checks of a <see cref="WaterState"/>, so
+    /// that a NaN or a negative water reaches the GPU.</summary>
+    internal void LoadUnchecked(int[] water, uint[] flowBits, int[] remainders) =>
+        throw new NotImplementedException(PendingReads);
+
     /// <exception cref="ArgumentException">A state of another grid, or a cell whose bed × 4 + water does not fit
     /// 32 bits (the twin, with long, has no such limit). Nothing changes on the GPU.</exception>
     public void Load(WaterState state)
