@@ -23,6 +23,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly WaterSolverParameters _parameters;
     private readonly int[] _moves;
     private readonly FaceMoves _faces;
+    private readonly DepthCubeRoots _cubeRoots = new();
     private readonly Dictionary<long, WaterChunkSummary> _summaries = [];
     private readonly IPartitionRunner _partitions;
     private readonly ActiveChunks _active;
@@ -33,8 +34,6 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly Action<int> _applyChunk;
     private readonly Predicate<int> _holdsWater;
     private readonly Action<int> _stillChunk;
-    private readonly Action<int> _moveFaces;
-    private readonly Action<int> _applyMoves;
     private readonly Action<int> _stillCell;
 
     // The state the substep reads and the one it writes; they swap at the end of each substep.
@@ -69,11 +68,9 @@ public sealed class CpuWaterSolver : IWaterSolver
         _partitions = partitions;
         _shape = shape;
         _active = new ActiveChunks(shape);
-        _moveFaces = MoveFaces;
-        _applyMoves = ApplyMoves;
         _stillCell = StillCell;
-        _moveChunk = position => shape.ForEachCellOf(_active[position], _moveFaces);
-        _applyChunk = position => shape.ForEachCellOf(_active[position], _applyMoves);
+        _moveChunk = MoveChunk;
+        _applyChunk = position => ApplyChunk(_active[position]);
         _holdsWater = HoldsWater;
         _stillChunk = StillChunk;
         _parameters = parameters;
@@ -135,7 +132,7 @@ public sealed class CpuWaterSolver : IWaterSolver
         _substeps = substeps;
         _pendingSubsteps = substeps;
         _outflow = 0;
-        _flux = new SurfaceFlux(_parameters, substeps);
+        _flux = new SurfaceFlux(_parameters, substeps, _cubeRoots);
         _outletChunks = WaterSources.OutletChunks(_shape, input);
     }
 
@@ -335,7 +332,22 @@ public sealed class CpuWaterSolver : IWaterSolver
         _next.StillCell(cell, _current);
     }
 
-    private void MoveFaces(int cell) => _faces.MoveFaces(cell, _flux!, _current, _next);
+    private void MoveChunk(int position) => _faces.MoveChunk(_active[position], _flux!, _current, _next);
+
+    // The cells of a chunk visited here rather than through a delegate per cell: the hot loop (D90).
+    private void ApplyChunk(int chunk)
+    {
+        var side = _shape.ChunkSideCells;
+        var width = _shape.WidthCells;
+        var first = _shape.FirstCellOf(chunk);
+        for (var row = 0; row < side; row++)
+        {
+            for (var column = 0; column < side; column++)
+            {
+                ApplyMoves(first + (row * width) + column);
+            }
+        }
+    }
 
     private void ApplyMoves(int cell)
     {

@@ -65,10 +65,13 @@ internal sealed class SurfaceFlux
     private const double UnitDepthMetres = WaterKernelCoefficients.UnitDepthMetres;
 
     private readonly WaterKernelCoefficients _coefficients;
+    private readonly DepthCubeRoots _cubeRoots;
 
-    public SurfaceFlux(WaterSolverParameters parameters, int substeps)
+    /// <param name="cubeRoots">Kept by the solver from one step to the next, as the roots do not change.</param>
+    public SurfaceFlux(WaterSolverParameters parameters, int substeps, DepthCubeRoots cubeRoots)
     {
         _coefficients = new WaterKernelCoefficients(parameters, substeps);
+        _cubeRoots = cubeRoots;
     }
 
     /// <summary>
@@ -77,15 +80,25 @@ internal sealed class SurfaceFlux
     /// </summary>
     public int FilmUnits => _coefficients.FilmUnits;
 
-    public FaceMove Move(in FaceSide from, in FaceSide to, in FaceMemory memory)
-    {
-        var depth = (Math.Max(from.Surface, to.Surface) - Math.Max(from.Bed, to.Bed)) * UnitDepthMetres;
-        if (_coefficients.IsFilm(depth))
-        {
-            return default;
-        }
+    /// <summary>The sheet over a face, in water units of depth: never negative, as no surface is below its bed.</summary>
+    public static long DepthUnits(in FaceSide from, in FaceSide to) =>
+        Math.Max(from.Surface, to.Surface) - Math.Max(from.Bed, to.Bed);
 
-        var flow = Flow(depth, (to.Surface - from.Surface) * UnitDepthMetres / CellSideMetres, memory);
+    /// <summary>
+    /// Whether a face with this sheet carries no flow. The depth in metres grows with the units, so comparing the
+    /// units with <see cref="FilmUnits"/>, found with the same comparison in metres, gives the same answer.
+    /// </summary>
+    public bool IsFilm(long depthUnits) => depthUnits <= _coefficients.FilmUnits;
+
+    /// <summary>
+    /// The move of a face that is not a film (<see cref="IsFilm"/>): the caller tests that first, so that a dry face
+    /// reads none of its old flows.
+    /// </summary>
+    public FaceMove MoveSheet(in FaceSide from, in FaceSide to, in FaceMemory memory, long depthUnits)
+    {
+        var depth = depthUnits * UnitDepthMetres;
+        var slope = (to.Surface - from.Surface) * UnitDepthMetres / CellSideMetres;
+        var flow = Flow(depth, _cubeRoots.Of(depthUnits), slope, memory);
         var donor = flow > 0 ? from.Water : to.Water;
 
         var share = WaterKernelCoefficients.DonorShare;
@@ -95,12 +108,12 @@ internal sealed class SurfaceFlux
         return Transport(flow, donor / share, memory.Remainder);
     }
 
-    private double Flow(double depth, double slope, in FaceMemory memory)
+    private double Flow(double depth, double cubeRoot, double slope, in FaceMemory memory)
     {
         var theta = _coefficients.Theta;
         var carried = (theta * memory.Flow) + ((1 - theta) * memory.NeighbourFlow);
         var driven = carried - (Gravity * depth * _coefficients.SubstepSeconds * slope);
-        var friction = _coefficients.FrictionFactor * Math.Abs(memory.Flow) / (depth * depth * CubeRoot(depth));
+        var friction = _coefficients.FrictionFactor * Math.Abs(memory.Flow) / (depth * depth * cubeRoot);
 
         return driven / (1 + friction);
     }
