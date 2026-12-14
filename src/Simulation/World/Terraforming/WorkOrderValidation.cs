@@ -23,6 +23,10 @@ public sealed record WorkOrderEvaluation(
     IReadOnlyList<SegmentDefinition> Segments,
     IReadOnlyList<PlannedWall> Walls)
 {
+    /// <summary>The cells where a wall with a flat crown would pass what its material holds, for the plan to
+    /// mark them.</summary>
+    public IReadOnlyList<CellIndex> TooHigh { get; init; } = [];
+
     public bool IsBuildable => Reason == ReasonCode.None;
 
     public Duration Work => new(Segments.Sum(segment => segment.Work.Milliseconds));
@@ -58,6 +62,14 @@ public sealed class WorkOrderValidation(
     public WorkOrderEvaluation Evaluate(
         ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default) => Evaluate(area, walls, default);
 
+    /// <summary>The highest base of the line of a wall once the area is done: what the height of a flat top is
+    /// counted over (rule 9a). The line has to be on the map.</summary>
+    public Elevation HighestBase(ReadOnlySpan<TargetCell> area, in WallLine wall)
+    {
+        var levelOf = WallPlan.LevelsAfter(terrain, area);
+        return new Elevation(wall.Cells.Max(cell => levelOf(cell).Units));
+    }
+
     /// <summary>The evaluation of the order of a road, without walls of its own.</summary>
     /// <param name="road">Its other orders, and in their node those of who shares it, do not overlap it.
     /// </param>
@@ -77,6 +89,11 @@ public sealed class WorkOrderValidation(
         }
 
         var planned = WallPlan.Of(terrain, parameters, area, walls);
+        if (RejectionOfTooHigh(planned, area, walls) is { } tooHigh)
+        {
+            return tooHigh;
+        }
+
         StandingWall[] built = [.. StandingWalls.Finished(orders)];
         var standing = new StandingWalls(terrain.Shape, built.Concat(Sections(planned)));
         var surface = WithLines(
@@ -142,10 +159,41 @@ public sealed class WorkOrderValidation(
     }
 
     private ReasonCode WhatNoMaterialHolds(ImmutableArray<WallLine> walls) => walls.Any(
-        wall => wall.HeightUnits is { } height
-            && WallMaterial.HeightUnits(parameters.WallMaterials[wall.Material], height) < height)
+        wall => wall.HeightUnits is { } height && !Holds(wall.Material, height))
         ? WorkOrderRejections.WallTooHigh
         : ReasonCode.None;
+
+    private bool Holds(byte material, long heightUnits) =>
+        heightUnits <= WallMaterial.HeightUnits(parameters.WallMaterials[material], int.MaxValue);
+
+    // Only a flat crown can ask for more here: the other heights are checked or cut to the maximum. It is told
+    // before the ground is worked out, for the same reason as a height no material holds.
+    private WorkOrderEvaluation? RejectionOfTooHigh(
+        IEnumerable<PlannedWall> planned, ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls)
+    {
+        // A level far from the ground does not fit in the difference of two elevations.
+        CellIndex[] tooHigh =
+        [
+            .. planned.SelectMany(wall => wall.Sections
+                    .Where(section => !Holds(wall.Material, (long)section.Crown.Units - section.Base.Units))
+                    .Select(section => section.Cell))
+                .OrderBy(cell => cell.Value),
+        ];
+        if (tooHigh.Length == 0)
+        {
+            return null;
+        }
+
+        CellIndex[] drawn =
+        [
+            .. area.ToArray().Select(cell => cell.Cell)
+                .Concat(walls.SelectMany(wall => wall.Cells))
+                .Distinct()
+                .OrderBy(cell => cell.Value),
+        ];
+
+        return new WorkOrderEvaluation(WorkOrderRejections.WallTooHigh, drawn, [], []) { TooHigh = tooHigh };
+    }
 
     // One wall only in a cell (rule 9b); the unfinished ones are told by the overlap of their orders.
     private static bool IsAnyWalled(ImmutableArray<WallLine> walls, StandingWall[] built)
