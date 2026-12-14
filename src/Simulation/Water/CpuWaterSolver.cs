@@ -23,6 +23,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly WaterSolverParameters _parameters;
     private readonly int[] _moves;
     private readonly FaceMoves _faces;
+    private readonly DepthCubeRoots _cubeRoots = new();
     private readonly Dictionary<long, WaterChunkSummary> _summaries = [];
     private readonly IPartitionRunner _partitions;
     private readonly ActiveChunks _active;
@@ -33,8 +34,6 @@ public sealed class CpuWaterSolver : IWaterSolver
     private readonly Action<int> _applyChunk;
     private readonly Predicate<int> _holdsWater;
     private readonly Action<int> _stillChunk;
-    private readonly Action<int> _moveFaces;
-    private readonly Action<int> _applyMoves;
     private readonly Action<int> _stillCell;
 
     // The state the substep reads and the one it writes; they swap at the end of each substep.
@@ -52,6 +51,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private long _step;
     private long? _requestedSheet;
     private WaterSheet? _sheet;
+    private bool _failed;
 
     /// <param name="bed">The effective bed of every cell: terrain plus obstacle.</param>
     /// <exception cref="ArgumentException">An activation period longer than the side of a chunk.</exception>
@@ -68,11 +68,9 @@ public sealed class CpuWaterSolver : IWaterSolver
         _partitions = partitions;
         _shape = shape;
         _active = new ActiveChunks(shape);
-        _moveFaces = MoveFaces;
-        _applyMoves = ApplyMoves;
         _stillCell = StillCell;
-        _moveChunk = position => shape.ForEachCellOf(_active[position], _moveFaces);
-        _applyChunk = position => shape.ForEachCellOf(_active[position], _applyMoves);
+        _moveChunk = MoveChunk;
+        _applyChunk = position => ApplyChunk(_active[position]);
         _holdsWater = HoldsWater;
         _stillChunk = StillChunk;
         _parameters = parameters;
@@ -115,44 +113,44 @@ public sealed class CpuWaterSolver : IWaterSolver
         _summaries.Clear();
         _requestedSheet = null;
         _sheet = null;
+        _failed = false;
     }
 
     public void BeginStep(long worldStep, WaterStepInput input, int substeps)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
+        ThrowIfFailed();
         ThrowIfMidStep();
         ThrowIfNotSupported(input);
 
         WaterSources.ThrowIfBeyondTheMap(_shape, input);
+        WaterSources.ThrowIfAnyCellWouldOverflow(_current, input);
 
         _step = worldStep;
         _input = input;
         _substeps = substeps;
         _pendingSubsteps = substeps;
         _outflow = 0;
-        _flux = new SurfaceFlux(_parameters, substeps);
+        _flux = new SurfaceFlux(_parameters, substeps, _cubeRoots);
         _outletChunks = WaterSources.OutletChunks(_shape, input);
     }
 
     public int Advance(int maxSubsteps)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxSubsteps);
+        ThrowIfFailed();
 
-        var run = Math.Min(maxSubsteps, _pendingSubsteps);
-        var done = _substeps - _pendingSubsteps;
-        for (var i = 0; i < run; i++)
+        try
         {
-            Substep(done + i);
+            return Run(maxSubsteps);
         }
-
-        _pendingSubsteps -= run;
-        if (run > 0 && _pendingSubsteps == 0)
+        catch
         {
-            FinishStep();
+            // Half a step is no state at all: running it again would take the sources twice.
+            _failed = true;
+            throw;
         }
-
-        return _pendingSubsteps;
     }
 
     public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
@@ -180,8 +178,15 @@ public sealed class CpuWaterSolver : IWaterSolver
         return sheet is not null;
     }
 
+    // The twin captures the sheet when its step ends: there is nothing to wait for, only something to hand over.
+    public WaterSheet WaitSheet(long worldStep) =>
+        _sheet?.Step == worldStep && TryTakeSheet(out var sheet)
+            ? sheet
+            : throw new InvalidOperationException($"No sheet of step {worldStep} was asked for and finished.");
+
     public WaterState ExportState()
     {
+        ThrowIfFailed();
         ThrowIfMidStep();
 
         var state = new WaterState(_shape);
@@ -193,6 +198,32 @@ public sealed class CpuWaterSolver : IWaterSolver
     public void Dispose()
     {
         // Nothing to release: the twin only holds managed memory.
+    }
+
+    private int Run(int maxSubsteps)
+    {
+        var run = Math.Min(maxSubsteps, _pendingSubsteps);
+        var done = _substeps - _pendingSubsteps;
+        for (var i = 0; i < run; i++)
+        {
+            Substep(done + i);
+        }
+
+        _pendingSubsteps -= run;
+        if (run > 0 && _pendingSubsteps == 0)
+        {
+            FinishStep();
+        }
+
+        return _pendingSubsteps;
+    }
+
+    private void ThrowIfFailed()
+    {
+        if (_failed)
+        {
+            throw new InvalidOperationException($"Step {_step} failed half way; load a state to go on.");
+        }
     }
 
     private void ThrowIfMidStep()
@@ -301,7 +332,22 @@ public sealed class CpuWaterSolver : IWaterSolver
         _next.StillCell(cell, _current);
     }
 
-    private void MoveFaces(int cell) => _faces.MoveFaces(cell, _flux!, _current, _next);
+    private void MoveChunk(int position) => _faces.MoveChunk(_active[position], _flux!, _current, _next);
+
+    // The cells of a chunk visited here rather than through a delegate per cell: the hot loop (D90).
+    private void ApplyChunk(int chunk)
+    {
+        var side = _shape.ChunkSideCells;
+        var width = _shape.WidthCells;
+        var first = _shape.FirstCellOf(chunk);
+        for (var row = 0; row < side; row++)
+        {
+            for (var column = 0; column < side; column++)
+            {
+                ApplyMoves(first + (row * width) + column);
+            }
+        }
+    }
 
     private void ApplyMoves(int cell)
     {

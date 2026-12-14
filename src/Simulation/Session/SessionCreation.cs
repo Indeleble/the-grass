@@ -16,6 +16,18 @@ public sealed record NewGameRequest(ContentSet Content, string Seed, int MapSize
     public IReadOnlyList<LoadedMod> Mods { get; init; } = [];
 
     public SessionPorts Ports { get; init; } = new();
+
+    /// <summary>
+    /// The solver of the water the host gives, such as that of the GPU (hydrology 029e); null for that of
+    /// <see cref="Ports"/>. The one adapter of the engine a host hands to the root (ADR-0029 D1, D91).
+    /// </summary>
+    public WaterSolverFactory? WaterSolver { get; init; }
+
+    /// <summary>
+    /// False for a game whose river brings no water (D104): for tests and the console, so that long runs that
+    /// are not about the water end in reasonable time. The rest of the water runs as in a game.
+    /// </summary>
+    public bool River { get; init; } = true;
 }
 
 /// <param name="Session">Null if no game was created.</param>
@@ -34,12 +46,24 @@ public static class SessionCreation
     {
         ArgumentNullException.ThrowIfNull(request);
         var steps = Steps(request.Content);
+        var ports = PortsOf(request);
         var orchestrator = new CreationOrchestrator<GameSession>(
             steps,
             terrain => mount(new SessionRequest(
-                request.Content, request.Seed, request.Mods, request.Ports, terrain, request.DeferredDelaySteps)));
+                request.Content, request.Seed, request.Mods, ports, terrain, request.DeferredDelaySteps)));
         var session = orchestrator.Create(new CreationRequest(request.Seed, request.MapSizeM));
         return new NewGameResult(session, steps.OfType<ValidationStep>().Single().Rejection);
+    }
+
+    internal static SessionPorts PortsOf(NewGameRequest request)
+    {
+        if (request.River && request.WaterSolver is null)
+        {
+            return request.Ports;
+        }
+
+        var solver = request.WaterSolver ?? request.Ports.WaterSolver;
+        return request.Ports with { WaterSolver = request.River ? solver : SessionWater.WithoutRiver(solver) };
     }
 
     internal static ICreationStep[] Steps(ContentSet content) =>

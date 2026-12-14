@@ -113,6 +113,40 @@ public static class WaterSources
     }
 
     /// <summary>
+    /// Refuses a step whose arrivals could overflow a cell, before any water moves. It counts what a transfer asks
+    /// for, not what it will get, nor what the cell itself gives away: only sheets of some 53 km are refused early.
+    /// </summary>
+    /// <exception cref="ArgumentException">A cell whose water and arrivals would not fit.</exception>
+    internal static void ThrowIfAnyCellWouldOverflow(WaterState state, WaterStepInput input)
+    {
+        var rain = input.Rain.Sum(fall => (long)fall.UnitsPerCell);
+        var cells = ArrivalsByCell(input).Select(toCell => (toCell.Cell, Arriving: rain + Requested(toCell, input)));
+        var rained = rain > 0
+            ? Enumerable.Range(0, state.Shape.CellCount).Select(cell => (Cell: new CellIndex(cell), Arriving: rain))
+            : [];
+
+        foreach (var (cell, arriving) in cells.Concat(rained))
+        {
+            if (state.WaterAt(cell) + arriving > int.MaxValue)
+            {
+                throw new ArgumentException($"What reaches cell {cell.Value} would overflow its water.", nameof(input));
+            }
+        }
+    }
+
+    private static long Requested(CellWaterArrivals toCell, WaterStepInput input) =>
+        toCell.Arrivals.Sum(arrival => (long)RequestedUnitsOf(arrival, input));
+
+    // What an arrival brings if its source serves it whole.
+    private static int RequestedUnitsOf(WaterArrival arrival, WaterStepInput input) =>
+        arrival.Kind switch
+        {
+            WaterArrivalKind.Transfer => input.Transfers[arrival.Position].Units,
+            WaterArrivalKind.Deposit => input.Deposits[arrival.Position].Units,
+            _ => input.RiverInflows[arrival.Position].Units,
+        };
+
+    /// <summary>
     /// Empties the outlet cells: what reaches them leaves the map, so that nothing backs up behind them.
     /// </summary>
     /// <returns>The units that left.</returns>
@@ -252,12 +286,9 @@ public static class WaterSources
     }
 
     private static int UnitsOf(WaterArrival arrival, WaterStepInput input, ServedWater served) =>
-        arrival.Kind switch
-        {
-            WaterArrivalKind.Transfer => served.Transfers[arrival.Position],
-            WaterArrivalKind.Deposit => input.Deposits[arrival.Position].Units,
-            _ => input.RiverInflows[arrival.Position].Units,
-        };
+        arrival.Kind == WaterArrivalKind.Transfer
+            ? served.Transfers[arrival.Position]
+            : RequestedUnitsOf(arrival, input);
 
     // Each entry gets its fraction rounded down, and the units left over go one by one in canonical order. A
     // cell that serves everything leaves none over.

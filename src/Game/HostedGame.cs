@@ -7,6 +7,7 @@ using TheGrass.Content;
 using GameSession = TheGrass.Simulation.Session.GameSession;
 using SessionCreation = TheGrass.Simulation.Session.SessionCreation;
 using ThreadedSimulationRunner = TheGrass.Simulation.Loop.ThreadedSimulationRunner;
+using WaterSolverFactory = TheGrass.Simulation.Session.WaterSolverFactory;
 
 namespace TheGrass.Game;
 
@@ -32,11 +33,13 @@ public sealed class HostedGame : IDisposable
     public ThreadedSimulationRunner Runner { get; }
 
     /// <summary>Takes seconds: the whole valley is generated, so it does not belong on the main thread.</summary>
+    /// <param name="water">The solver of the water the host gives, such as that of the GPU (hydrology 029e); null
+    /// for the CPU twin.</param>
     /// <exception cref="ContentLoadException">The data folder has errors.</exception>
-    public static HostedGame Create(string dataFolder, string seed)
+    public static HostedGame Create(string dataFolder, string seed, WaterSolverFactory? water = null)
     {
         var content = BaseGameContent.Load(dataFolder);
-        var created = SessionCreation.Create(BaseGameContent.NewGame(content, seed));
+        var created = SessionCreation.Create(BaseGameContent.NewGame(content, seed) with { WaterSolver = water });
         return new HostedGame(created.Session
             ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}."));
     }

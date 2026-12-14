@@ -1,0 +1,20 @@
+; The harness of the GPU water (hydrology 029, decision D42): a Godot project of its own, so that it never
+; goes into the export of the game.
+;   Godot_v4.7.2-stable_mono_win64.exe --path tests/WaterGpu.Harness -- --case <name>
+
+config_version=5
+
+[application]
+
+config/name="The Grass - GPU water harness"
+config/features=PackedStringArray("4.7", "C#")
+run/main_scene="res://gpu_harness.tscn"
+
+[display]
+
+window/size/viewport_width=320
+window/size/viewport_height=180
+
+[dotnet]
+
+project/assembly_name="WaterGpu.Harness"

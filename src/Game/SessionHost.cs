@@ -4,16 +4,20 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using TheGrass.Game.Text;
+using TheGrass.WaterGpu;
 
 namespace TheGrass.Game;
 
 /// <summary>
 /// The autoload that mounts the game and keeps it (ADR-0029, D21): the engine side of <see cref="HostedGame"/>.
+/// The water of the game runs on the GPU, its calls on the render thread (hydrology 029e).
 /// </summary>
 public partial class SessionHost : Node
 {
     private const int FailureExitCode = 1;
 
+    private readonly GpuRenderThread _renderThread = new();
+    private GpuWaterPort? _water;
     private Task<HostedGame>? _creation;
 
     /// <summary>The game once it is created, paused; null until then.</summary>
@@ -25,8 +29,11 @@ public partial class SessionHost : Node
         var seed = HostedGame.SeedFrom([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]);
         GD.Print($"session: creating, seed '{seed}'");
 
-        // Off the main thread so that the window stays alive (ADR-0024 D3).
-        _creation = Task.Run(() => HostedGame.Create(dataFolder, seed));
+        // Off the main thread so that the window stays alive (ADR-0024 D3); the GPU solver is made on the render
+        // thread meanwhile.
+        var water = new GpuWaterPort(_renderThread);
+        _water = water;
+        _creation = Task.Run(() => HostedGame.Create(dataFolder, seed, water.Solver));
     }
 
     public override void _Process(double delta)
@@ -47,13 +54,17 @@ public partial class SessionHost : Node
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
             $"session: created and paused at step {Game.Session.World.StepCount}"));
+        WarnIfTheWaterIsOnTheProcessor();
     }
 
     public override void _ExitTree()
     {
+        // First, so that a step or a creation waiting for the render thread, which is this one, ends.
+        _renderThread.Close();
         if (Game is not null)
         {
             Game.Dispose();
+            ReleaseTheWater();
             GD.Print("session: released");
             return;
         }
@@ -64,6 +75,32 @@ public partial class SessionHost : Node
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnRanToCompletion,
             TaskScheduler.Default);
+    }
+
+    // D71 and D80: without a GPU that can compute the water, the game goes on with the twin and says so.
+    // [PREGUNTA: aplicada la recomendada: the text of GpuWaterSolver in an alert, as Fail does, until there is a
+    // screen of warnings with its texts in data/locale (ADR-0027)]
+    private void WarnIfTheWaterIsOnTheProcessor()
+    {
+        if (_water?.Warning is { } warning)
+        {
+            GD.PushWarning($"water: on the processor: {warning}");
+            OS.Alert(warning);
+        }
+    }
+
+    // On the render thread, the main one by default; with a render thread of its own, closed by now, the GPU
+    // solver is left to the engine.
+    private void ReleaseTheWater()
+    {
+        try
+        {
+            _water?.Dispose();
+        }
+        catch (OperationCanceledException)
+        {
+            GD.PushWarning("water: the GPU solver was not released, its render thread was closed");
+        }
     }
 
     private void Fail(Exception failure)
