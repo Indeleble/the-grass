@@ -86,14 +86,16 @@ public class JunctionPlatformTests
     public void Create_ACellOfTheStripUnderThePlatform_TakesTheLevelOfThePlane()
     {
         var game = new Game(slopePpm: 0);
+        // Half a metre: a step the ground holds.
+        const int sunk = Ground - (Elevation.UnitsPerMetre / 2);
         var strip = Enumerable.Range(NodeX, 8)
-            .Select(x => new TargetCell(Cell(x, NodeZ), new Elevation(Ground - Elevation.UnitsPerMetre)))
+            .Select(x => new TargetCell(Cell(x, NodeZ), new Elevation(sunk)))
             .ToImmutableArray();
 
         game.Execute(game.Roads.Create(Road, strip, [Platform(0, TenDegreesPpm)]));
 
         Assert.Equal(Ground, game.Terrain.Surface(Cell(NodeX + 1, NodeZ)).Units);
-        Assert.Equal(Ground - Elevation.UnitsPerMetre, game.Terrain.Surface(Cell(NodeX + 6, NodeZ)).Units);
+        Assert.Equal(sunk, game.Terrain.Surface(Cell(NodeX + 6, NodeZ)).Units);
     }
 
     [Fact]

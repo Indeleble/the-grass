@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.World.Terrain;
 
@@ -45,12 +46,18 @@ public interface IRoadFootprintReader
 /// that both happen or neither does.</summary>
 public interface IRoadWorkOrders : IOwnerWriteAccess
 {
-    /// <summary>Whether the order can be built: the validation of any other order, told its group.</summary>
-    WorkOrderEvaluation Evaluate(RoadGroupId group, ReadOnlySpan<TargetCell> surface);
+    /// <summary>Whether the order can be built: the validation of any other order, told its group, and the
+    /// slope of its platforms.</summary>
+    /// <param name="surface">The level of each cell of the strip.</param>
+    /// <param name="platforms">Those of the junctions the segment reaches, if any; they prevail over the
+    /// strip.</param>
+    WorkOrderEvaluation Evaluate(
+        RoadGroupId group, ReadOnlySpan<TargetCell> surface, ImmutableArray<JunctionPlatform> platforms = default);
 
     /// <summary>Confirms the order; only after <see cref="Evaluate"/> accepts it.</summary>
     /// <exception cref="InvalidOperationException">The order cannot be built.</exception>
-    WorkOrderId Create(RoadGroupId group, ImmutableArray<TargetCell> surface);
+    WorkOrderId Create(
+        RoadGroupId group, ImmutableArray<TargetCell> surface, ImmutableArray<JunctionPlatform> platforms = default);
 }
 
 /// <summary>The port of <see cref="IRoadWorkOrders"/>.</summary>
@@ -60,16 +67,25 @@ public sealed class RoadWorkOrders(WorkOrderValidation validation, WorkOrders or
     // value, never reached by either count.
     private const long RoadCommitGroups = 1L << 62;
 
-    public WorkOrderEvaluation Evaluate(RoadGroupId group, ReadOnlySpan<TargetCell> surface)
+    public WorkOrderEvaluation Evaluate(
+        RoadGroupId group, ReadOnlySpan<TargetCell> surface, ImmutableArray<JunctionPlatform> platforms = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(group.Value, nameof(group));
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(group.Value, RoadCommitGroups, nameof(group));
-        return validation.Evaluate(surface, group: group);
+        var area = JunctionPlatform.Lay(surface, platforms, validation.Shape);
+        var evaluation = validation.Evaluate(area, group: group);
+
+        // What is in the way comes before what the shape of the order lacks.
+        var isTooSteep = !platforms.IsDefault && platforms.Any(platform => platform.IsTooSteep);
+        return evaluation.IsBuildable && isTooSteep
+            ? new WorkOrderEvaluation(WorkOrderRejections.SlopeTooSteep, evaluation.Footprint, [], [])
+            : evaluation;
     }
 
-    public WorkOrderId Create(RoadGroupId group, ImmutableArray<TargetCell> surface)
+    public WorkOrderId Create(
+        RoadGroupId group, ImmutableArray<TargetCell> surface, ImmutableArray<JunctionPlatform> platforms = default)
     {
-        var evaluation = Evaluate(group, surface.AsSpan());
+        var evaluation = Evaluate(group, surface.AsSpan(), platforms);
         if (!evaluation.IsBuildable)
         {
             throw new InvalidOperationException(

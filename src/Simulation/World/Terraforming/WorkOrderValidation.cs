@@ -44,6 +44,8 @@ public sealed class WorkOrderValidation(
     // Area of a cell in cm² times the height of a unit of elevation in cm: units of measure, not balance.
     internal const int Cm3PerElevationUnit = CellSideCm * CellSideCm * CmPerMetre / Elevation.UnitsPerMetre;
 
+    internal GridShape Shape => terrain.Shape;
+
     /// <param name="group">The road the order is of: its other orders do not overlap it.</param>
     public WorkOrderEvaluation Evaluate(
         ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default, RoadGroupId group = default)
