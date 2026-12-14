@@ -1,7 +1,7 @@
 # Historia 014a-2: Plataforma de la unión
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001; tras 014a-1)
+> **Estado**: Implementada (2026-12-14)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -25,7 +25,7 @@
 - Límite: proporcional a las celdas de la huella.
 
 ## Criterios de aceptación
-- [ ] CA-96: la plataforma de una unión en ladera de 10° es horizontal de lado y baja 10° en el sentido de la ladera; su corte y su relleno frente al terreno son los del criterio.
+- [x] CA-96: la plataforma de una unión en ladera de 10° es horizontal de lado y baja 10° en el sentido de la ladera; su corte y su relleno frente al terreno son los del criterio.
 
 ## Notas de implementación
 - Segunda parte de la antigua 014a (decisión D67). El puerto de la 014a-1 recibe además la plataforma de las uniones; la `pendiente_max_grados` del camino llega por el puerto, no se lee de caminos.
@@ -46,8 +46,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit con rejilla real, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): el test (commit anterior al de la implementación) no compilaba: faltaban `JunctionPlatform` y el parámetro de plataformas en el puerto.
+**Verde final** (lo rellena /dev-story): rápidas en verde (Presentation 1303, Simulation 7444); Terraforming y Architecture completas, 884; `dotnet format --verify-no-changes` limpio.
+
+## Decisiones de implementación
+- El plano llega hecho (`Geometry.PlatformPlane`, el mismo que ya calcula caminos): terraformación toma la cota en el centro de cada celda. No hizo falta tocar `TargetSurface.cs`.
+- `[PREGUNTA: aplicada la recomendada]` Una plataforma más empinada que su camino se rechaza con el motivo que ya existe (`SlopeTooSteep`), sin un código nuevo.
+- `[PREGUNTA: aplicada la recomendada]` Donde la tira y la plataforma comparten celda manda la plataforma; entre dos plataformas, la primera.
+- `ajuste_terreno_max_m` lo sigue comprobando caminos (`IsPlatformApart`), no terraformación.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED · Archivos: `JunctionPlatform.cs`, `RoadWorkOrders.cs`, `WorkOrderValidation.cs`, `JunctionPlatformTests.cs`
+Sin cambios obligatorios ni sugerencias.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-014a-1-puerto-lector-y-grupo-del-camino.md
