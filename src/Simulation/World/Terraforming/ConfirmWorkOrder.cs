@@ -17,7 +17,7 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 3,
+        Version: 4,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
@@ -56,7 +56,7 @@ public static class ConfirmWorkOrder
     internal static string? CheckWalls(ImmutableArray<WallLine> walls)
     {
         var seen = new HashSet<CellIndex>();
-        foreach (var (cells, facing, _, height) in walls)
+        foreach (var (cells, facing, _, height, flatCrown) in walls)
         {
             if (cells.IsDefaultOrEmpty)
             {
@@ -71,6 +71,11 @@ public static class ConfirmWorkOrder
             if (height <= 0)
             {
                 return "a wall has no height";
+            }
+
+            if (height is not null && flatCrown is not null)
+            {
+                return "a wall asks for both a height and a flat crown";
             }
 
             foreach (var cell in cells)

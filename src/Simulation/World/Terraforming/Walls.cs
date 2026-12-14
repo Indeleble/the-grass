@@ -14,8 +14,14 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <param name="Material">The position of the material in the wall materials of the parameters.</param>
 /// <param name="HeightUnits">The height asked for, over the base of each cell: a free wall (rule 9a). Without it
 /// the wall reaches the higher of its sides.</param>
+/// <param name="FlatCrown">The level a free wall with a flat top is crowned at, instead of a height; a cell whose
+/// base reaches it has no section (rule 9a).</param>
 public readonly record struct WallLine(
-    ImmutableArray<CellIndex> Cells, StepDirection Facing, byte Material, int? HeightUnits = null);
+    ImmutableArray<CellIndex> Cells,
+    StepDirection Facing,
+    byte Material,
+    int? HeightUnits = null,
+    Elevation? FlatCrown = null);
 
 public readonly record struct WallId(long Value) : IEntityId<WallId>
 {
@@ -37,13 +43,17 @@ public readonly record struct PlannedSection(CellIndex Cell, Elevation Base, Ele
 
 /// <summary>A wall as it would be built.</summary>
 /// <param name="Cells">The cells of its line.</param>
-/// <param name="Sections">In the order of the line: in every cell of a free wall, else only where there is a drop
-/// to hold.</param>
+/// <param name="Sections">In the order of the line: in every cell of a free wall that follows the ground, else
+/// only where there is a drop to hold or the base is under the flat crown.</param>
 public sealed record PlannedWall(
     StepDirection Facing,
     byte Material,
     ImmutableArray<CellIndex> Cells,
-    ImmutableArray<PlannedSection> Sections);
+    ImmutableArray<PlannedSection> Sections)
+{
+    /// <summary>The level of its flat top; none if it does not have one.</summary>
+    public Elevation? FlatCrown { get; init; }
+}
 
 public readonly record struct WallSection(CellIndex Cell, Elevation Base, Elevation Crown, SegmentId Segment);
 
@@ -53,17 +63,22 @@ public readonly record struct Wall(
     StepDirection Facing,
     byte Material,
     ImmutableArray<CellIndex> Cells,
-    ImmutableArray<WallSection> Sections);
+    ImmutableArray<WallSection> Sections,
+    Elevation? FlatCrown);
 
 /// <summary>The walls of every work order; only <see cref="WorkOrders"/> writes them.</summary>
 public sealed class Walls
 {
+    // A column does not take a nullable type.
+    private readonly record struct Top(Elevation? FlatCrown);
+
     private readonly EntityTable<WallId> _table = new();
     private readonly OwnerIndex<WallId, WorkOrderId> _orders;
     private readonly Column<StepDirection> _facings;
     private readonly Column<byte> _materials;
     private readonly Column<ImmutableArray<CellIndex>> _cells;
     private readonly Column<ImmutableArray<WallSection>> _sections;
+    private readonly Column<Top> _tops;
 
     internal Walls(string ownerSystemId)
     {
@@ -72,6 +87,7 @@ public sealed class Walls
         _materials = _table.AddColumn<byte>(ownerSystemId);
         _cells = _table.AddColumn<ImmutableArray<CellIndex>>(ownerSystemId);
         _sections = _table.AddColumn<ImmutableArray<WallSection>>(ownerSystemId);
+        _tops = _table.AddColumn<Top>(ownerSystemId);
     }
 
     /// <summary>The walls of an order by ascending id; only valid until a wall is added.</summary>
@@ -81,7 +97,14 @@ public sealed class Walls
     {
         var found = _table.TryGetRow(id, out var row);
         wall = found
-            ? new Wall(id, _orders.Owners[row], _facings[row], _materials[row], _cells[row], _sections[row])
+            ? new Wall(
+                id,
+                _orders.Owners[row],
+                _facings[row],
+                _materials[row],
+                _cells[row],
+                _sections[row],
+                _tops[row].FlatCrown)
             : default;
         return found;
     }
@@ -95,6 +118,7 @@ public sealed class Walls
         _materials[row] = planned.Material;
         _cells[row] = planned.Cells;
         _sections[row] = sections;
+        _tops[row] = new Top(planned.FlatCrown);
     }
 
     /// <summary>The sections, of any wall, in a cell with a crown.</summary>
@@ -158,6 +182,12 @@ public sealed class Walls
                 writer.Write(segment.Value);
             }
         }
+
+        foreach (var top in _tops.Rows)
+        {
+            writer.Write((byte)(top.FlatCrown is null ? 0 : 1));
+            writer.Write(top.FlatCrown?.Units ?? 0);
+        }
     }
 }
 
@@ -175,19 +205,11 @@ internal static class WallPlan
         ReadOnlySpan<TargetCell> area,
         ImmutableArray<WallLine> walls)
     {
-        var targets = new Dictionary<CellIndex, Elevation>(area.Length);
-        foreach (var (cell, target) in area)
-        {
-            targets.Add(cell, target);
-        }
-
-        Elevation LevelOf(CellIndex cell) =>
-            targets.TryGetValue(cell, out var target) ? target : terrain.Surface(cell);
-
+        var levelOf = LevelsAfter(terrain, area);
         var planned = new PlannedWall[walls.Length];
         for (var at = 0; at < planned.Length; at++)
         {
-            var (cells, sent, material, asked) = walls[at];
+            var (cells, sent, material, asked, flatCrown) = walls[at];
             var facing = WithoutSense(sent);
             var (dx, dz) = StepGeometry.Offset(facing);
             var sections = ImmutableArray.CreateBuilder<PlannedSection>();
@@ -195,19 +217,32 @@ internal static class WallPlan
             {
                 TryStep(terrain.Shape, cell, (dx, dz), out var one);
                 TryStep(terrain.Shape, cell, (-dx, -dz), out var other);
-                var bottom = LevelOf(cell);
-                var drop = Math.Max(LevelOf(one).Units, LevelOf(other).Units) - bottom.Units;
+                var bottom = levelOf(cell);
+                var drop = Math.Max(levelOf(one).Units, levelOf(other).Units) - bottom.Units;
                 var height = asked ?? WallMaterial.HeightUnits(parameters.WallMaterials[material], drop);
-                if (height > 0)
+                var crown = flatCrown ?? new Elevation(bottom.Units + height);
+                if (crown.Units > bottom.Units)
                 {
-                    sections.Add(new PlannedSection(cell, bottom, new Elevation(bottom.Units + height)));
+                    sections.Add(new PlannedSection(cell, bottom, crown));
                 }
             }
 
-            planned[at] = new PlannedWall(facing, material, cells, sections.ToImmutable());
+            planned[at] = new PlannedWall(facing, material, cells, sections.ToImmutable()) { FlatCrown = flatCrown };
         }
 
         return planned;
+    }
+
+    /// <summary>The level of each cell once the area of the order is done.</summary>
+    public static Func<CellIndex, Elevation> LevelsAfter(ITerrainReader terrain, ReadOnlySpan<TargetCell> area)
+    {
+        var targets = new Dictionary<CellIndex, Elevation>(area.Length);
+        foreach (var (cell, target) in area)
+        {
+            targets.Add(cell, target);
+        }
+
+        return cell => targets.TryGetValue(cell, out var target) ? target : terrain.Surface(cell);
     }
 
     // Both senses of a face are the same wall, and have to weigh the same in the state. Opposite directions
