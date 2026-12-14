@@ -89,14 +89,9 @@ public sealed class WorkOrderValidation(
         }
 
         var planned = WallPlan.Of(terrain, parameters, area, walls);
-        CellIndex[] tooHigh = [.. CellsTooHigh(planned)];
-        if (tooHigh.Length > 0)
+        if (RejectionOfTooHigh(planned, area, walls) is { } tooHigh)
         {
-            // Before the ground is worked out, for the same reason as a height no material holds.
-            return new WorkOrderEvaluation(WorkOrderRejections.WallTooHigh, DrawnCells(area, walls), [], [])
-            {
-                TooHigh = tooHigh,
-            };
+            return tooHigh;
         }
 
         StandingWall[] built = [.. StandingWalls.Finished(orders)];
@@ -171,21 +166,34 @@ public sealed class WorkOrderValidation(
     private bool Holds(byte material, long heightUnits) =>
         heightUnits <= WallMaterial.HeightUnits(parameters.WallMaterials[material], int.MaxValue);
 
-    // Only a flat crown can ask for more here: the other heights are checked or cut to the maximum. A level far
-    // from the ground does not fit in the difference of two elevations.
-    private IEnumerable<CellIndex> CellsTooHigh(IEnumerable<PlannedWall> walls) => walls
-        .SelectMany(wall => wall.Sections
-            .Where(section => !Holds(wall.Material, (long)section.Crown.Units - section.Base.Units))
-            .Select(section => section.Cell))
-        .OrderBy(cell => cell.Value);
+    // Only a flat crown can ask for more here: the other heights are checked or cut to the maximum. It is told
+    // before the ground is worked out, for the same reason as a height no material holds.
+    private WorkOrderEvaluation? RejectionOfTooHigh(
+        IEnumerable<PlannedWall> planned, ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls)
+    {
+        // A level far from the ground does not fit in the difference of two elevations.
+        CellIndex[] tooHigh =
+        [
+            .. planned.SelectMany(wall => wall.Sections
+                    .Where(section => !Holds(wall.Material, (long)section.Crown.Units - section.Base.Units))
+                    .Select(section => section.Cell))
+                .OrderBy(cell => cell.Value),
+        ];
+        if (tooHigh.Length == 0)
+        {
+            return null;
+        }
 
-    private static CellIndex[] DrawnCells(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls) =>
-    [
-        .. area.ToArray().Select(cell => cell.Cell)
-            .Concat(walls.SelectMany(wall => wall.Cells))
-            .Distinct()
-            .OrderBy(cell => cell.Value),
-    ];
+        CellIndex[] drawn =
+        [
+            .. area.ToArray().Select(cell => cell.Cell)
+                .Concat(walls.SelectMany(wall => wall.Cells))
+                .Distinct()
+                .OrderBy(cell => cell.Value),
+        ];
+
+        return new WorkOrderEvaluation(WorkOrderRejections.WallTooHigh, drawn, [], []) { TooHigh = tooHigh };
+    }
 
     // One wall only in a cell (rule 9b); the unfinished ones are told by the overlap of their orders.
     private static bool IsAnyWalled(ImmutableArray<WallLine> walls, StandingWall[] built)
