@@ -1,7 +1,7 @@
 # Historia 012b-2: Ejecutar la demolición de un muro
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -54,8 +54,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): 6 de 21 tests en rojo: el muro no se retira, no entra material y la celda conserva su subida.
+**Verde final** (lo rellena /dev-story): `World.Terraforming`, `Resources` y `Architecture` 1220/1220; formato sin cambios. Sin soak (cierre-sin-soak).
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ApplySegmentHandler, ValidationModeExecutor, Walls, StockpileSurplus, WallDemolition
+1. Se puede confirmar un segundo muro sobre la celda de uno terminado (comportamiento anterior a esta historia); con dos secciones de igual celda y coronación, el tramo de demolición (que se identifica por ambas) puede retirar la del otro muro — Consecuencia: se quita un muro que el jugador no pidió y, si el material difiere, entra el que no es — Propuesta: deuda (disparador: decidir si un segundo muro en la misma celda es válido)
+2. La previsión de horas de preparación de acopios automáticos solo cuenta los cortes, no el material del muro — Consecuencia: un acopio nuevo para ese material no suma trabajo — Propuesta: deuda (disparador: historia de obras)
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-012b-1-pedir-la-demolicion.md (**sin hacer**)
