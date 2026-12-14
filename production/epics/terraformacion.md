@@ -89,6 +89,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [033](../stories/terraformacion/historia-033-recortar-y-ampliar.md) | Recortar y ampliar un muro | Lógica | Lista (tras 030-2) | 0003, 0006, 0008 | P-F |
 | [034](../stories/terraformacion/historia-034-apilar-muros.md) | Apilar un muro sobre otro | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
 | [035](../stories/terraformacion/historia-035-la-pila-bloquea-y-sujeta.md) | La pila bloquea y sujeta | Lógica | Lista (tras 032-2, 033 y 034) | 0003, 0008 | P-F |
+| [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
@@ -102,7 +103,7 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 - La 011 se partió en 011a (reservas desde acopios) y 011b (tierra y piedra comprometidas); la obra reserva todo el tramo con un comando de terraformación (D57). CA-66 y CA-93m pasan a la 012 `[PREGUNTA: aplicada la recomendada]`.
 - La 012 (muros) se partió en 012-1 (el muro en el encargo: CA-28, CA-72), 012-2 (muro terminado, apoyo y talud: CA-48, CA-51) y 012-3 (material y piedra comprometida: CA-57, CA-66, CA-93m) (D61). Un muro cuenta como terreno hasta su coronación, por segmento, y nunca baja la cota (D62, en la 012-2).
 - La 012b se partió en 012b-1 (pedir la demolición: CA-94b, CA-94c) y 012b-2 (ejecutarla: CA-94a y por segmentos), y la 019 en 019-1 (confirmar el lote) y 019-2 (balance y cancelación conjunta) (D73). Al demoler no se toca el terreno (D74). Al demoler parte de un muro, lo que queda sigue sujetando (D75, historia 012b-3). Elevar un muro con un segundo muro (D76) quedó sustituida por la edición y el apilado de muros (D82 a D89): historias 027 a 035.
-- Muros editables: 027 → 028 → 030-1 → 030-2 → 031 (con 029) → 032-2; 032-1 tras 030-1; 033 tras 030-2; 034 tras 027; 035 al final. No van a la vez las que comparten `Walls.cs` o `WallEditing.cs`. La 022 (guardado) va después de la 035 para cubrir lo nuevo.
+- Muros editables: 027 → 028 → 030-1 → 030-2 → 031 (con 029) → 032-2; 032-1 tras 030-1; 033 tras 030-2; 034 tras 027; 036 (coronación, D93) tras 027 y antes de la 033; 035 al final. No van a la vez las que comparten `Walls.cs` o `WallEditing.cs`. La 022 (guardado) va después de la 035 para cubrir lo nuevo.
 - **Raíz de composición** (D2 del usuario): registrar comandos y códecs, la etapa de la fase 1 (008), el proceso de Bajo agua de la fase 2 (017), las secciones de guardado y hash (022), la tabla de `data/` y el traspaso de los datos de generación (013a) es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register`, su etapa o su proceso; no tocan la raíz.
 - Registrar la tabla de `data/` (001) toca tres sitios: `tools/SimCli/Program.cs`, `DataFolderTests` y `WorldTimeDataTests`. La 001 y la 023 tocan `tools/SimCli/Program.cs`: no van a la vez.
 - Desbloquea: minería (020), caminos 010 (014a-1 y 014a-2), caminos de rasante fija con colonos, herramienta de terreno.

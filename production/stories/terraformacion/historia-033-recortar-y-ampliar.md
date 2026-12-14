@@ -21,6 +21,7 @@
 - [ ] CA-108: recortar 3 celdas de un extremo deja 7 y devuelve su material; si deja sin apoyo a lo que queda, `wall_without_support`. Se hace con `terraforming.demolish_wall`, que ya lo cubre: aquí solo el test.
 - [ ] CA-109: ampliar 4 celdas por un extremo deja un solo muro, mismo material y lado alto, y paga solo las 4; sin tocar un extremo o pisando otro muro, se rechaza.
 - [ ] CA-110: con el encargo del muro sin terminar, ampliar se rechaza.
+- [ ] CA-119: un muro de coronación plana sigue plano al subirlo (030-2) y al ampliarlo (D93).
 
 ## Archivos
 - src/Simulation/World/Terraforming/EditWall.cs
@@ -36,7 +37,7 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historia-030-2-ejecutar-la-subida.md. No va a la vez que la 032-1 ni la 032-2.
+- Depende de: historia-030-2-ejecutar-la-subida.md, historia-036-coronacion-del-muro-libre.md. No va a la vez que la 032-1 ni la 032-2.
 - Desbloquea: 035
 
 ## Definición de hecho (copiada de CLAUDE.md)

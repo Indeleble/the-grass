@@ -175,7 +175,11 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
      - **Demolición parcial** (D81, 2026-12-14): la que dejaría sin apoyo a los segmentos que quedan se rechaza con `muro_sin_apoyo`; los que quedan siguen sujetando (D75).
    - En el MVP no se deterioran.
 9a. **Muro libre y lado que sujeta** (D87 y D88, decisiones del usuario, 2026-12-14).
-   - Se puede levantar o subir un muro donde no hay desnivel que sujetar todavía. Sin desnivel, la altura la pide el jugador, mayor que 0 y sin pasar de la máxima del material; por encima, el encargo no es construible (`muro_demasiado_alto`). Cada segmento mide esa altura sobre su propia base, así que en ladera el muro sigue el terreno. [PREGUNTA: aplicada la recomendada] La alternativa es una coronación horizontal.
+   - Se puede levantar o subir un muro donde no hay desnivel que sujetar todavía. Sin desnivel, la altura la pide el jugador, mayor que 0 y sin pasar de la máxima del material; por encima, el encargo no es construible (`muro_demasiado_alto`). 
+   - **Coronación, a elegir al construir** (D93, decisión del usuario, 2026-12-14):
+     - **Sigue el terreno:** cada segmento mide la altura pedida sobre su propia base. Es la opción marcada al empezar a dibujar. [PREGUNTA: aplicada la recomendada]
+     - **Plana por arriba:** todos los segmentos tienen la misma coronación, la base más alta de la línea más la altura pedida; en las celdas más bajas el muro es más alto. Si algún segmento pasa del máximo del material, el encargo no es construible (`muro_demasiado_alto`). [PREGUNTA: aplicada la recomendada: la altura pedida se cuenta sobre la base más alta]
+     - La elección se guarda con el muro: subir o bajar mueve todos los segmentos por igual, y ampliar un muro plano mantiene su coronación; una celda nueva cuya base quede a esa cota o por encima no se admite, y el máximo del material vale también para ella. [PREGUNTA: aplicada la recomendada]
    - Cuesta material y trabajo por su cara entera (F5), como cualquier muro.
    - **Sujeta por el lado donde luego se rellene.** Mientras ningún lado tiene terreno por encima de su base, el muro no tiene lado alto: solo le quita el apoyo un corte bajo su base. El primer lado cuyo terreno queda por encima de la base pasa a ser el alto y lo sigue siendo mientras lo esté; si los dos lados quedan a la vez, no tiene lado alto hasta que uno quede más alto que el otro. [PREGUNTA: aplicada la recomendada] La alternativa es que el jugador elija el lado al dibujarlo.
    - Se puede rellenar contra cualquiera de sus lados, como contra cualquier muro (regla 9, el apoyo).
@@ -222,7 +226,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
       - los tramos terminados se quedan;
       - los pendientes se cancelan; el trabajo de un tramo en ejecución se pierde y su altura no cambia;
       - lo reservado que aún no ha salido de su origen vuelve a él, sin moverse: a su acopio, o a la tierra comprometida de su encargo (regla 4), que luego va al acopio. Lo que ya va en camino, también el material de un tramo de muro en ejecución, termina en el acopio más cercano al punto donde esté (regla 5) (revisión del 2026-11-23, tercera);
-      - **Muros** (D87 y D89, decisiones del usuario, 2026-12-14; sustituyen la retirada del «muro sin lados» del 2026-11-23). Los tramos de muro terminados se quedan, tengan o no algo hecho a sus lados, porque un muro libre es un muro válido (regla 9a); para quitarlos se demuelen. Lo mismo al cancelar la edición de un muro: cada segmento ya subido, bajado, recortado o ampliado se queda como está, y el material reservado que no se ha usado vuelve al acopio. No hay excepción a "lo terminado no se deshace". [PREGUNTA: aplicada la recomendada] La alternativa es seguir retirando los muros sin lados que no se pidieron como muro libre;
+      - **Muros** (D87, D89 y D92, decisiones del usuario, 2026-12-14; sustituyen la retirada del «muro sin lados» del 2026-11-23). Los tramos de muro terminados se quedan, tengan o no algo hecho a sus lados, porque un muro libre es un muro válido (regla 9a); para quitarlos se demuelen. Lo mismo al cancelar la edición de un muro: cada segmento ya subido, bajado, recortado o ampliado se queda como está, y el material reservado que no se ha usado vuelve al acopio. No hay excepción a "lo terminado no se deshace": los muros que sobren se demuelen (D92);
       - cada borde vertical entre lo hecho y lo no hecho se cierra con un talud de cierre automático, con su trabajo (elección del usuario, 2026-11-23). Los tramos de cierre son tramos del encargo, con sus estados.
         - Un talud de cierre terminado es terreno como cualquier otro: no guarda que vino de una cancelación ni lleva marca (regla 11, "Sin marcas en el terreno").
         - Los cierres se calculan después de devolver lo reservado: primero los que cortan, que entregan su tierra al acopio, y después los que rellenan, cada grupo por orden de identificador de borde (revisión del 2026-11-23, cuarta). Sus tramos siguen el orden mínimo de la regla 3.
@@ -611,14 +615,16 @@ Valores propuestos; se revisan tras el spike y con las especificaciones de obras
 
 Abiertas, con la opción recomendada ya aplicada (cambio admin del 2026-12-14, muros):
 
-- **M1** [PREGUNTA: aplicada la recomendada] Al cancelar, ningún muro terminado se retira ya por quedarse sin lados (regla 12). Alternativa: seguir retirando los que nacieron para sujetar un desnivel.
-- **M2** [PREGUNTA: aplicada la recomendada] Un muro libre mide la altura pedida sobre su base en cada celda y sigue la ladera (regla 9a). Alternativa: coronación horizontal.
+- **M7** [PREGUNTA: aplicada la recomendada] Coronación del muro libre (regla 9a): al dibujar viene marcado «sigue el terreno»; la altura de un muro plano se cuenta sobre la base más alta de la línea; al ampliarlo mantiene su coronación.
 - **M3** [PREGUNTA: aplicada la recomendada] El lado alto de un muro libre lo fija el primer relleno; con los dos lados a la vez, ninguno (regla 9a). Alternativa: elegirlo al dibujar.
 - **M4** [PREGUNTA: aplicada la recomendada] Subir y bajar cambian la altura; recortar y ampliar, la longitud; bajar hasta 0 no se admite (se demuele); subir no cambia el material (regla 9b).
 - **M5** [PREGUNTA: aplicada la recomendada] Apilar es un encargo aparte sobre un muro terminado, se admite el mismo material sobre sí mismo y un encargo no admite dos muros en una celda (regla 9c).
 - **M6** [PREGUNTA: aplicada la recomendada] «Hacia los lados si hay sitio»: se edita lo que no tiene nada encima y el de abajo se puede ampliar por sus extremos; el de arriba solo se amplía sobre el de abajo (regla 9c).
 
 Cerradas:
+
+- ~~M1~~. Cerrada el 2026-12-14 (D92): al cancelar, los muros ya levantados se quedan; los que sobren se demuelen.
+- ~~M2~~. Cerrada el 2026-12-14 (D93): se elige al construir entre seguir el terreno y plana por arriba (regla 9a).
 
 1. ~~Referencia de profundidad del coste de la roca~~ (T-D1). Cerrada el 2026-11-25: en un afloramiento, p se mide desde su base, la superficie que tendría el terreno sin él (`mundo/generacion-del-mapa`, regla 4); aplicado en F3 y la regla 7, con la referencia fija por celda (quinta revisión), y en `pruebas.md` (CA-67, CA-80 a CA-83).
 2. ~~Roca por encima de la base de un afloramiento~~ (F3). Cerrada el 2026-11-25 (decisión del usuario): cuenta con p = 0, solo `factor_trabajo_roca`. En `pruebas.md`: CA-80 y CA-82.

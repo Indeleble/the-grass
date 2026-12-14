@@ -371,6 +371,16 @@ Cada caso se prueba de dos formas, salvo que la fila diga otra cosa:
 
 **Capturas:** el polígono de la unión en las variantes de uniones y el anuncio `union_nodo{n→n+1}` al pasar de `union_ramas_max` se comprueban con los valores vigentes de `data/` (provisionales, ver arriba).
 
+## Cambio admin (2026-12-14): muro libre, edición y apilado (D82 a D93)
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-100 | GIVEN la subherramienta muro con tipo «libre» WHEN se dibuja una línea en llano y se escribe 2 m THEN no pide cotas de los lados, el plano es un solo encargo con el muro, sin cortes ni rellenos, y muestra su material y trabajo | Regla 23 (muro libre) | automático |
+| CA-101 | GIVEN un muro libre en ladera WHEN se cambia la coronación entre «sigue el terreno» y «plana» THEN la vista previa y el coste cambian según `mundo/terraformacion`, CA-117; al abrir la herramienta por primera vez está marcada «sigue el terreno» | Regla 23 (D93) | automático + captura |
+| CA-102 | GIVEN un muro de piedra terminado WHEN desde su ficha se sube, se baja, se recorta y se amplía (un test por caso) THEN el plano tiene un encargo sobre ese muro con solo lo que cambia: lo añadido, o el material que vuelve | Reglas 2 y 23 (editar) | automático |
+| CA-103 | GIVEN un muro de piedra terminado WHEN desde su ficha se apila madera THEN el plano es un encargo propio con el segundo muro; dibujar un muro nuevo sobre sus celdas da `celda_con_muro` | Regla 23 (apilar) | automático |
+| CA-104 | GIVEN una pila WHEN se abre la ficha THEN lista los dos muros; en el de abajo, «bajar» y «demoler» de los segmentos cargados se ven desactivados con `muro_con_carga` | Reglas 2 y 23 | automático |
+
 ## Cambio admin (2026-12-13): la rejilla nunca se ve (D37)
 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |

@@ -90,7 +90,8 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Volver corto (clic derecho) | Subherramienta (4) y Herramientas (3): pasos 1 y 2 | La cadena de la regla 2b, sin deshacer puntos ni salir |
    | Completar el gesto armado (clic) | Subherramienta activa (4) | Hay un gesto armado (regla 2c) |
    | Alternar "respetar caminos" · Colocar acopio · Seleccionar encargo o muro (Ctrl+clic) | Terreno (3) | — · — · Hay un encargo o un muro terminado bajo el cursor |
-   | Demoler muro | Ficha del muro (sin herramienta, o con la de terreno tras Ctrl+clic) | El muro está terminado y su encargo no está sin terminar; si no, se ve desactivado con su motivo |
+   | Demoler muro · Subir · Bajar · Recortar · Ampliar · Apilar encima | Ficha del muro (sin herramienta, o con la de terreno tras Ctrl+clic) | El muro está terminado, su encargo no está sin terminar y, salvo ampliar y apilar, los segmentos elegidos no sostienen otro muro; si no, se ve desactivado con su motivo |
+   | Tipo de muro (con desnivel o libre) · Coronación (sigue el terreno o plana) | Terreno (3) | Subherramienta muro, sin trazo en curso · tipo libre |
    | Modo en planta · Curva de tres puntos · Modo en alzado · Límite de pendiente · Material de los muros | Trazar (4) | — |
    | Trazo libre (arrastre izquierdo) | Trazar (4) | Modo libre |
    | Seleccionar nodo (Ctrl+clic) | Trazar (4) | Hay un nodo del plano o de lo construido bajo el cursor |
@@ -161,6 +162,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    | Tramo de zanja cuyo fondo queda sobre el terreno ("tramo sin excavar") | Construible con aviso | Esta especificación, regla 19 |
    | Madera, piedra u otro material insuficiente (contando la piedra que dará un corte de roca del mismo encargo, lote o camino, y sin contar lo que guardan los acopios con agua: terraformación, regla 5) | Construible con aviso (nota: no cuenta en la revalidación, regla 4) | Esta especificación, casos límite (la espera es de obras) |
    | Muro más alto que su máximo, con talud añadido encima | Ajustada | Terraformación, casos límite y F5 |
+   | Muro libre, subida, ampliación o pila que pasa de la altura máxima de su material (`muro_demasiado_alto`); muro nuevo sobre las celdas de otro (`celda_con_muro`); piedra sobre madera (`piedra_sobre_madera`); apilado que sobresale del muro de abajo; editar o demoler un segmento que sostiene otro muro (`muro_con_carga`) | No construible | Terraformación, reglas 9a, 9b y 9c |
    | Talud encima de un muro que no aterriza (corte) o que no cabe dentro del área o pasa de `ancho_talud_max_m` (relleno) | No construible | Terraformación, regla 9 y F5 |
    | Pasarela cuyo tablero corta el terreno en algún punto, por ejemplo una loma entre los extremos que sube por encima del tablero (`tablero_corta_terreno`). No hay holgura mínima entre el tablero y el terreno, ni condición sobre dónde caen los extremos | No construible | Caminos, regla 9 (decisiones del usuario, 2026-11-25: la única limitación es la física) |
 
@@ -188,7 +190,7 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
    - Un paso enlazado con algo del mundo guarda su posición en metros y su identificador. Si al rehacerlo ese objeto ya no existe, el punto queda en su posición sin enlace y se revalida.
    - **Cancelar último plano confirmado** es una acción aparte de cada herramienta: cancela el último plano confirmado con esa herramienta. Su botón dice qué cancela ("Cancelar camino confirmado, 120 m"). Solo actúa mientras ese plano no haya empezado; si no, su control se ve desactivado con el motivo (regla 2). Si el último plano está en cola, lo retira (regla 8).
    - Un plano ha **empezado** cuando tiene algún efecto irreversible: una planta retirada, material gastado, tierra movida o un tramo terminado. Un colono asignado o en camino no cuenta. Lo decide `construccion/obras`; la herramienta envía el comando y la simulación lo puede rechazar con su motivo.
-   - Después de empezar solo cabe cancelar el encargo o el camino desde su ficha, y lo hecho se queda (`mundo/terraformacion`, regla 12; `logistica/caminos`, regla 11). El diálogo de cancelar lo recuerda y, con una consulta que no cambia el estado, dice qué cierre se encargará (metros de borde, trabajo y tierra estimados), qué bordes quedarán como escalón abierto y por qué, y qué muros sin lados se retirarán (revisión de terraformación, 2026-11-23, segunda y tercera). Todo se rotula como estimado: el resultado real llega con el aviso de cada escalón abierto. Al cancelar un camino, el diálogo suma los de todos sus tramos en obra.
+   - Después de empezar solo cabe cancelar el encargo o el camino desde su ficha, y lo hecho se queda (`mundo/terraformacion`, regla 12; `logistica/caminos`, regla 11). El diálogo de cancelar lo recuerda y, con una consulta que no cambia el estado, dice qué cierre se encargará (metros de borde, trabajo y tierra estimados), qué bordes quedarán como escalón abierto y por qué (revisión de terraformación, 2026-11-23, segunda y tercera). Los muros ya levantados se quedan (D92, 2026-12-14): el diálogo no anuncia ninguno retirado. Todo se rotula como estimado: el resultado real llega con el aviso de cada escalón abierto. Al cancelar un camino, el diálogo suma los de todos sus tramos en obra.
    - Mientras se cierran los bordes, el encargo está en Cerrando: su ficha lo dice, con el progreso del cierre, y el botón de cancelar se ve desactivado con el motivo "ya se está cerrando". La ficha se abre sin herramienta (selección general), en Editar al seleccionar un camino o en la herramienta de terreno con Ctrl+clic sobre un encargo (regla 26).
    - Una edición confirmada que canceló obra pendiente (regla 15) no se puede cancelar con esta acción: lo pendiente ya se perdió.
    - En el modo de validación (regla 8) no hay cancelación de lo confirmado.
@@ -339,6 +341,20 @@ Las teclas, los contextos, los niveles, los perfiles y la asignación por defect
       - El encargo abarca el muro entero o los segmentos contiguos que se elijan.
       - El plano muestra su trabajo, el material que vuelve al acopio y el talud que sustituye al muro donde este contiene un desnivel.
       - Se valida, se confirma y se cancela como cualquier encargo.
+      - Con otro muro apilado encima, los segmentos que lo sostienen no se pueden elegir (`muro_con_carga`).
+    - **Muro libre** (D87, D88 y D93, decisiones del usuario, 2026-12-14; `mundo/terraformacion`, regla 9a).
+      - La subherramienta muro tiene la opción «tipo»: **con desnivel** (el escalón lineal de arriba, que pide las cotas de los dos lados) o **libre**. [PREGUNTA: aplicada la recomendada]
+      - Libre pide solo la línea, el material, la altura del muro y la coronación: **sigue el terreno** (marcada al empezar) o **plana por arriba**. No pide cotas de los lados ni genera cortes ni rellenos.
+      - La vista previa dibuja el muro con su coronación y su coste. No se elige el lado que sujeta: será el que luego se rellene.
+    - **Editar un muro** (D82, D85, D86 y D89, decisiones del usuario, 2026-12-14; `mundo/terraformacion`, regla 9b).
+      - Desde la ficha de un muro terminado, junto a «demoler muro»: **subir**, **bajar**, **recortar** y **ampliar**. Añaden al plano de terreno un encargo sobre el muro entero o sobre segmentos contiguos; ampliar se dibuja prolongando la línea desde un extremo. [PREGUNTA: aplicada la recomendada: en la ficha, sin subherramienta nueva]
+      - Subir y bajar piden la nueva altura (en un muro plano, todos los segmentos se mueven por igual); bajar no llega a 0, para eso se demuele.
+      - El plano muestra solo lo que cambia: el material y el trabajo añadidos, o el material que vuelve al acopio y el talud que sustituye a la parte quitada.
+      - Al cancelar, lo ya hecho se queda y el material sin usar vuelve al acopio. Los muros ya levantados no se retiran nunca solos (D92).
+    - **Apilar** (D82 a D84 y D88; `mundo/terraformacion`, regla 9c).
+      - Desde la ficha de un muro terminado, **apilar encima**: se elige material y altura sobre segmentos contiguos del de abajo; es un encargo propio. [PREGUNTA: aplicada la recomendada]
+      - Dibujar un muro nuevo sobre las celdas de otro no apila: no es construible (`celda_con_muro`) y el motivo remite a editar o apilar desde su ficha.
+      - La ficha de una celda con pila lista sus muros de abajo arriba y deja elegir cuál consultar. [PREGUNTA: aplicada la recomendada]
 24. **Acopios.**
     - La acción "colocar acopio" pone un acopio a mano; el plano muestra su coste de preparación (`horas_preparar_acopio`, `mundo/terraformacion`, regla 5).
     - **Acopio sobre un camino.** Se puede colocar un acopio sobre un camino. Sus celdas no se pueden recorrer mientras guarde algo, y el plano lo avisa (`acopio_corta_camino`, regla 3). Fuera de un camino también corta el paso, sin aviso: se ve en el mundo (`logistica/caminos`, regla 8).
@@ -622,7 +638,7 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
   - Un valor que no es un número se rechaza con un mensaje (texto e icono) y el campo conserva el foco.
   - Acepta coma y punto decimal.
   - La vista previa se recalcula al aplicar el valor.
-- **Fichas** de tramo (regla 16), de camino seleccionado (regla 15), de encargo (regla 26) y de muro terminado, con "demoler muro" (regla 23).
+- **Fichas** de tramo (regla 16), de camino seleccionado (regla 15), de encargo (regla 26) y de muro terminado, con "demoler muro", "subir", "bajar", "recortar", "ampliar" y "apilar encima" (regla 23).
 - **Diálogos:** guardar o salir de la partida con planos sin confirmar (regla 7), descartar un plano con contenido (regla 7), editar un tramo en obra (regla 15), una edición que destruye algo construido (regla 15), desactivar "respetar caminos" al confirmar, con las pérdidas desglosadas (regla 22), y cancelar un plano empezado, con el cierre previsto (regla 6).
 - **Fichas de nodo suelto** (con "reunir con…", regla 15) **y de sitio** (regla 16).
 - **Mensajes breves** para los clics rechazados (casos límite).
@@ -675,4 +691,5 @@ Mientras se use greybox, lo que cuenta es que se lea; el arte final llegará des
 12. ~~Detección de cruces y propuesta de la pasarela~~. Cerrada el 2026-11-26, decisiones del usuario: la herramienta no detecta ni marca cruces; la pasarela es una subherramienta que el jugador elige y engancha a los caminos con el imán (sin vados: decisión del usuario del mismo día), y los accesos llevan las rampas y los taludes que pida la física (reglas 2, 10 y 13). La F2 propone la misma altura en los dos extremos con un margen propio, `margen_propuesta_pasarela_m` (F2, Parámetros).
 13. ~~Horas de la sección de clima~~. Cerrada el 2026-11-26, decisión del usuario (opción a): dos parámetros de `mundo/clima` en `data/`, `hora_muestra_minima` (06:00) y `hora_muestra_maxima` (14:00), provisionales, independientes de la luz y de las franjas (regla 16; CA-55c, CA-55d).
 14. ~~Columna bajo una cara con acequia~~. Cerrada el 2026-11-30, decisión del usuario (recomendada confirmada): No construible en la herramienta de terreno (regla 3, tabla).
+16. **Muro libre, edición y apilado en pantalla** (cambio admin 2026-12-14, regla 23). [PREGUNTA: aplicada la recomendada] (a) muro libre como opción «tipo» de la subherramienta muro; (b) editar y apilar desde la ficha del muro, sin subherramienta nueva; (c) la ficha de una pila lista sus muros. La coronación marcada al empezar es de `mundo/terraformacion`, M7.
 15. ~~Rango seguro de `tolerancia_trazo_libre_m`~~. Cerrada, decisión del usuario, 2026-12-03: rango 0,1–2 m, valor 0,5 m; y `tolerancia_geometrica_m` con mínimo de 1 mm (Parámetros).

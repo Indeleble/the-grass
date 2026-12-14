@@ -26,6 +26,8 @@ origen: sesión en paralelo adr-agua (sin usuario delante)
 > **Actualizado 2026-12-04 con S-7f y S-7g (notas posteriores de ADR-0001 y ADR-0020):** remedio de estabilidad en §3 (difusión θ en la superficie), §4 (`α_sup` en el planificador), §10 (coste por paso) y §11 (referencia de la tormenta).
 >
 > **Actualizado 2026-12-12 (decisiones del usuario D19 y D20):** §2, el resto por cara es el mismo entero de coma fija en GPU y gemela; §3, los trozos solo se activan por agua sobre `lamina_minima`.
+>
+> **Actualizado 2026-12-14 (decisiones del usuario D71 y D80):** la GPU ya no es obligatoria para jugar. Donde este documento diga «GPU obligatoria» (TR-agua-014 incluido): sin una tarjeta capaz, el juego avisa y calcula el agua en el procesador, con la gemela (nota de ADR-0001).
 
 Concreta el ADR-0001 (aprobado) y, para la humedad, el ADR-0013: cómo es por dentro el solver del agua, igual en la GPU y en su gemela de CPU. No decide nada que los ADR no decidan.
 

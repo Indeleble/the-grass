@@ -28,7 +28,7 @@
 
 ## Notas de implementación
 - `WallLine` admite una altura pedida opcional; sin ella manda el desnivel. `terraforming.confirm` pasa a la versión 3.
-- El muro libre mide esa altura sobre la base de cada celda (M2, aplicada la recomendada).
+- El muro libre mide esa altura sobre la base de cada celda («sigue el terreno»); la coronación plana (D93) es de la [036](historia-036-coronacion-del-muro-libre.md).
 - El lado alto del muro libre lo trata la 028; aquí la dirección de `WallLine` sirve para la longitud de la cara.
 
 ## Fuera de alcance
@@ -48,7 +48,7 @@
 
 ## Dependencias
 - Depende de: ninguna sin hacer (012-1, 012-2 y 012-3 implementadas).
-- Desbloquea: 028, 030-1, 034
+- Desbloquea: 028, 030-1, 034, 036
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -9,7 +9,7 @@
 > **Última actualización**: 2026-12-14
 
 ## Contexto
-**Origen**: decisiones D87 y D89; corrige lo implementado en la [015](historia-015-cancelar.md).
+**Origen**: decisiones D87, D89 y D92; corrige lo implementado en la [015](historia-015-cancelar.md).
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 12 (muros)
 **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-62, CA-73
 **Requisitos**: TR-terra-002
@@ -22,7 +22,7 @@
 - [ ] CA-73: los tramos de muro terminados se quedan tengan o no algo a sus lados; el pendiente se cancela y su reserva vuelve al acopio.
 
 ## Notas de implementación
-- M1, aplicada la recomendada: desaparece `WallsHoldingNothing`.
+- D92 (confirmada por el usuario): desaparece `WallsHoldingNothing`; los muros que sobren se demuelen.
 - `Cancel_FinishedWallsWithNothingDoneAtTheirSides_RemovesThem` y `Cancel_AWallWithOneSectionBesideAFinishedSegment_KeepsOnlyThatOne` cambian de expectativa.
 
 ## Fuera de alcance
