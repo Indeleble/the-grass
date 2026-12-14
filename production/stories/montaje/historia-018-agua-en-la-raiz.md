@@ -8,7 +8,7 @@
 > **Rama**: sesion/r113-montaje
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-14 (D79, sesión r124-gpu)
+> **Última actualización**: 2026-12-14 (D79 y D90, sesión r124-gpu)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 17 y F0; `partida/tiempo` regla 6
@@ -80,6 +80,53 @@
 - Todos los núcleos dan ×7,1 en la primera media jornada. El coste crece con el agua del río (la segunda mitad cuesta 2,4 veces más por paso).
 - Consecuencia: un día de SimCli sigue costando ~10 min; las lentas de `SimCli` (unos 20 días) serían más de 3 horas y el soak de 30 días, unas 5. Lo decide la principal (sugerencia 1, opción (b): perfil del gemelo sobre el valle).
 
+## D90: perfil y optimización de la gemela en el valle real (2026-12-14, sesión r124-gpu)
+**Encargo**: medir dónde se va el tiempo de un día de SimCli y aplicar solo las optimizaciones que no cambian el resultado (hash idéntico). Las que cambian la física se proponen.
+
+### Dónde se va el tiempo (sonda temporal, no commiteada; semilla 1, Release, 24 hilos)
+Ventanas de 60 pasos, ms por paso de mundo. La sonda medía con cronómetro cada fase del subpaso y el tiempo de CPU de cada partición.
+
+| Hasta el paso | Subpasos/paso | Trozos activos (de 15 625) | Caras | Aplicar | Activación | Resúmenes y fin del paso | CPU de las particiones |
+|---|---|---|---|---|---|---|---|
+| 60 | 197 | 96 | 83,8 | 20,6 | 6,2 | 0,5 | 830 |
+| 120 | 122 | 263 | 113,8 | 25,0 | 1,4 | 0,8 | 1309 |
+| 180 | 122 | 404 | 143,6 | 33,1 | 2,2 | 1,1 | 2112 |
+| 240 | 140 | 562 | 208,4 | 45,2 | 3,5 | 1,6 | 3442 |
+
+- El gemelo es el 99,7 % del paso; el resto de la raíz no se nota.
+- **Caras ~80 %**, aplicar ~17 %, activación ~1 %. Resúmenes, desagüe de salidas, fuentes y foto del día: menos del 1 % entre todos. La humedad no corre (`soil_moisture` ausente).
+- **Reparto entre hilos**: unas 13 veces el tiempo de pared en CPU (24 hilos lógicos): el paralelismo no es el cuello de botella.
+- **Por qué crece**: el valle empieza seco y el río lo va llenando, así que los trozos activos pasan de 96 a más de 660 en 300 pasos. Los subpasos los fija la lámina más honda del mapa (120-200 por paso). En un trozo activo, la mayoría de las celdas están secas: es el bloque de 3 × 3 alrededor del agua.
+- Coste por celda activa y subpaso: ~140 ns en caras; ~60 ns tras optimizar.
+
+### Optimizaciones aplicadas (no cambian ni un bit)
+1. **Película antes que flujos** (`FaceMoves`, `SurfaceFlux.IsFilm`/`MoveSheet`): la cara se descarta por película antes de leer sus cuatro flujos viejos y su resto. La prueba es entera (`profundidad ≤ FilmUnits`): la profundidad en metros crece con las unidades y `FilmUnits` se halla con la misma comparación en metros, así que la respuesta es la misma.
+2. **Raíz cúbica por tabla** (`DepthCubeRoots`, nuevo): la profundidad de una cara siempre es un número entero de unidades, así que su raíz (la suma más cara de la cara: `DetMath.Pow`, que es exp(log)) se calcula una vez por profundidad y queda en una tabla de 2 MB (hasta 6,5 m; lo más hondo se calcula cada vez). Son los mismos bits; varios hilos pueden rellenar la misma entrada con el mismo valor.
+3. **Sin delegado por celda**: el trozo se recorre en un bucle directo (`FaceMoves.MoveChunk`, `CpuWaterSolver.ApplyChunk`).
+
+**Guardas**: `CpuWaterSolverGoldenTests` (hash del estado tomado *antes* de optimizar, con 1 y 4 hilos: un río, un pozo de 10 m más allá del límite de la raíz, películas y salida) y `DepthCubeRootsTests` (mismos bits que `SurfaceFlux.CubeRoot`, también más allá de la tabla).
+
+### Antes y después (mismo equipo y misma sesión, una tras otra)
+| Versión | 06:00→12:00 | 12:00→24:00 | Día entero | ms por paso | Hash 12:00 | Hash 24:00 |
+|---|---|---|---|---|---|---|
+| antes (`e068d202`) | 87 s | 404 s | 492 s | 455 | `f0111ffd7b28c296` | `0d59f30b7b59b9c9` |
+| después (`b37fdc9a`) | 62 s | 303 s | **365 s** | **338** | `f0111ffd7b28c296` | `0d59f30b7b59b9c9` |
+
+- ×1,35 en el día (×1,4 en la mañana, ×1,33 en la tarde); un A/B intercalado hasta las 12:00 dio 51 y 54 s frente a 84 y 83 s. Sin violaciones de conservación.
+- El «antes» de hoy (492 s) es más rápido que el de D79 (596 s): el equipo tenía otra carga. Por eso se compara en la misma sesión. Una medida suelta del «después» con otra carga en el equipo dio 1770 s y se descartó.
+- Por paso, a las 240: caras de 208 a 94 ms y aplicar de 45 a 26 ms. La tarde gana menos porque hay más celdas mojadas, y en esas sigue mandando la ecuación de la cara.
+
+### Propuestas que cambian el resultado (no aplicadas; decide el usuario)
+Ganancias estimadas sobre los 365 s de hoy; todas cambian el hash salvo la 1.
+1. **Activar solo el vecino al que puede llegar el agua.** Hoy un trozo con agua activa sus 8 vecinos; en un periodo de 8 subpasos el agua avanza como mucho 8 celdas, así que basta con activar el lado al que esté cerca. *Ganancia*: un 25-40 % (menos trozos activos, que son casi todos celdas secas). *Pérdida*: ninguna en el resultado (los tests ya comparan lo disperso con todo activo), pero cambia la regla de `agua-nucleo.md` (aprobado: «un vecino (3 × 3)») y el solver de GPU tendría que hacer lo mismo para seguir igual que la gemela.
+2. **Subpasos un 30 % más largos** (`cfl_surface_factor` de 0,7 a 1,0). *Ganancia*: ~30 %. *Pérdida*: menos margen de estabilidad. Con riadas o pendientes fuertes, el agua puede oscilar o dar picos; habría que repetir las pruebas de estabilidad (lámina plana, pico de riada).
+3. **Lámina mínima más gruesa** (`min_flow_depth_m` de 0,1 a 1 mm). *Ganancia*: un 10-30 % (menos celdas mojadas y trozos activos). *Pérdida*: las láminas finas (charcos someros, el borde de una crecida, el agua que escurre por una ladera) se quedan quietas antes; se ve menos agua moviéndose y el suelo húmedo cambia.
+4. **Subpasos por zona en vez de por todo el mapa.** Hoy la lámina más honda del mapa fija el paso de todo. *Ganancia*: grande donde el agua es somera, quizá un 30-50 %. *Pérdida*: es otro esquema numérico (ADR-0001 y agua-nucleo), y la conservación y el determinismo hay que demostrarlos de nuevo. Es una historia de núcleo, no un ajuste.
+5. **Celdas de 4 m en vez de 2 m.** *Ganancia*: ~×8 (4 veces menos celdas y la mitad de subpasos). *Pérdida*: las acequias, los caminos y las orillas pierden el detalle que pide el diseño. No recomendada.
+6. **Empezar con el agua ya asentada** (D60, generación 021). No acelera el día 1 en sí, pero evita repetir el llenado del valle en cada prueba lenta y en cada soak. Es otra historia, ya prevista.
+
+Recomendación: la 1 (no cambia el resultado; es una enmienda pequeña de agua-nucleo y del solver de GPU) y, si no basta, medir la 2 con las pruebas de estabilidad. El camino de fondo sigue siendo el solver de GPU (hidrología 029).
+
 ## Fuera de alcance
 - Solver de GPU y su montaje en `Game` (hidrología 029 y 013). Humedad, acuífero y estados por celda (sus historias amplían el mismo montaje).
 
@@ -138,3 +185,11 @@ Comprobaciones: build sin warnings, `dotnet format` limpio, rápidas y lentas de
 1. El primer `Run` creaba un cierre y un array por sección, y el gemelo promete que un subpaso no reserva memoria propia. — Consecuencia: basura en cada subpaso del valle. — Propuesta: arreglado en `5080761d` (delegado cacheado, fallo por campos con cerrojo).
 2. `Parallel.For` comparte el grupo de hilos con el resto del proceso: en `Game`, la creación del valle (`Task.Run`) y la gemela compiten por él. — Consecuencia: ninguna en el resultado (D6); quizá en el tiempo. — Propuesta: medir con la partida en marcha (029e mide el paso).
 3. El coste del gemelo sobre el valle sigue en ~10 min por día con 24 hilos (ver la medida). — Consecuencia: SimCli, sus lentas y el soak siguen sin ser utilizables. — Propuesta: la principal decide la opción (b) de la sugerencia 1 (perfil del gemelo).
+
+## Revisión de código (D90)
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DepthCubeRoots.cs (nuevo), SurfaceFlux.cs, FaceMoves.cs, CpuWaterSolver.cs y sus tests (4 de 6). Revisión ligera de la propia sesión r124-gpu, sin subagentes.
+Comprobaciones: build sin warnings, `dotnet format --verify-no-changes` limpio, rápidas en verde (7353 `Simulation.Tests`, 1303 `Presentation.Tests`) y lentas de `Water` (16 de 16). SimCli: hash idéntico a las 12:00 y a las 24:00. TDD: dorado (`e068d202`, en verde antes de tocar nada: guarda de que el resultado no cambia) y tabla (`99b75d6f`, rojo con `NotImplementedException` en 7 de 7) antes que `55a04741` (tabla) y `b37fdc9a` (refactor). El refactor va en un commit aparte del cambio funcional.
+1. `DepthCubeRoots` confía en que escribir un `double` es atómico (x64 y ARM64 de 64 bits) para que varios hilos rellenen la misma entrada sin cerrojo. — Consecuencia: ninguna mientras el proceso sea de 64 bits (lo exige Godot 4 mono). — Propuesta: sin acción; está explicado en la clase.
+2. `MoveFace` lleva seis parámetros (umbral, 4). — Consecuencia: legibilidad. — Propuesta: excepción del bucle caliente, comentada; pasarlos a campos obligaría a que los compartieran las particiones.
+3. El recorrido sin delegado de un trozo aparece dos veces (`FaceMoves.MoveChunk` y `CpuWaterSolver.ApplyChunk`), y `ChunkCells.ForEachCellOf` sigue para lo que no es caliente. — Consecuencia: una duplicación de 8 líneas. — Propuesta: sin acción salvo que aparezca un tercer bucle caliente.
+4. `IsFilm` por unidades depende de que `FilmUnits` no se recorte en `int.MaxValue` (una lámina mínima de más de 53 km). — Propuesta: sin acción; el esquema de `data/` no lo admite.
