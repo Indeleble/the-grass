@@ -113,7 +113,7 @@ public sealed class EarthReservations(
         }
     }
 
-    // Lazy, so the other storages of the colony are only walked when the stockpiles do not have enough.
+    // In the order of rule 9: what the order keeps, the stockpiles and the other storages of the colony.
     private IEnumerable<Candidate> WallCandidates(
         CellIndex cell, int resource, IStorageSites storage, IReadOnlyList<EarthSource> committed)
     {
