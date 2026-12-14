@@ -26,6 +26,7 @@ internal static class SurplusDoubles
             ],
         }),
         Entry("stone", ResourceDefinition.Create("stone", "m3", new Mass(1_000_000))),
+        Entry("wood", ResourceDefinition.Create("wood", "m3", new Mass(1_000_000))),
     ]);
 
     // For the tests of the ground, which do not look at what is left.
