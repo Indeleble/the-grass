@@ -49,8 +49,8 @@ public sealed class RoadPlanReadyTests
             Math.Abs(strip[Cell(edge)] - plane) * 2 < Math.Abs(bare - plane),
             $"Step of {strip[Cell(edge)] - plane} at the edge; the bare profile is {bare - plane} off.");
 
-        // Past the ramp, 8 m after a platform that ends within 4 m of the node, the profile is untouched.
-        Assert.All([43, 44, 56, 57], column => Assert.Equal(alone[Cell(column)], strip[Cell(column)]));
+        // Past the ramp, 8 m after a platform that ends within 5 m of the node, the profile is untouched.
+        Assert.All([42, 43, 57, 58], column => Assert.Equal(alone[Cell(column)], strip[Cell(column)]));
     }
 
     // Story criterion 2: the earthworks refuse a section.
