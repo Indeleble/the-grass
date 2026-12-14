@@ -12,7 +12,7 @@ public static class ConfirmWorkOrderCodec
 {
     public static void AddTo(CommandCodecs codecs) => codecs.Add(new Codec());
 
-    // Each cell of the area as its index and its level, and from version 2 each wall as its side, its material
+    // Each cell of the area as its index and its level, and from version 2 each wall as its facing, its material
     // and its cells; all in the order of the command.
     private sealed class Codec : ICommandCodec<ConfirmWorkOrderCommand>
     {
@@ -28,9 +28,9 @@ public static class ConfirmWorkOrderCodec
             }
 
             writer.WriteCount(command.Walls.Length);
-            foreach (var (cells, highSide, material) in command.Walls)
+            foreach (var (cells, facing, material) in command.Walls)
             {
-                writer.Write((byte)highSide);
+                writer.Write((byte)facing);
                 writer.Write(material);
                 writer.WriteCount(cells.Length);
                 foreach (var cell in cells)
@@ -62,7 +62,7 @@ public static class ConfirmWorkOrderCodec
             var walls = ImmutableArray.CreateBuilder<WallLine>();
             for (var at = 0; at < count; at++)
             {
-                var highSide = (StepDirection)reader.ReadByte();
+                var facing = (StepDirection)reader.ReadByte();
                 var material = reader.ReadByte();
                 var length = reader.ReadCount();
                 var cells = ImmutableArray.CreateBuilder<CellIndex>();
@@ -71,7 +71,7 @@ public static class ConfirmWorkOrderCodec
                     cells.Add(ReadCell(reader));
                 }
 
-                walls.Add(new WallLine(cells.ToImmutable(), highSide, material));
+                walls.Add(new WallLine(cells.ToImmutable(), facing, material));
             }
 
             return walls.ToImmutable();

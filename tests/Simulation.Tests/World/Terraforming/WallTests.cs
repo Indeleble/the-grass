@@ -40,7 +40,7 @@ public class WallTests
 
         var wall = game.OnlyWallOf(id);
         Assert.Equal(Stone, wall.Material);
-        Assert.Equal(StepDirection.North, wall.HighSide);
+        Assert.Equal(StepDirection.North, wall.Facing);
         Assert.Equal(line, wall.Cells);
         Assert.Equal(line, wall.Sections.Select(section => section.Cell));
         Assert.All(wall.Sections, section => Assert.Equal(Ground, section.Base.Units));
@@ -319,8 +319,8 @@ public class WallTests
 
         Assert.Equal(command.Area, read.Area);
         Assert.Equal(
-            command.Walls.Select(wall => (wall.HighSide, wall.Material)),
-            read.Walls.Select(wall => (wall.HighSide, wall.Material)));
+            command.Walls.Select(wall => (wall.Facing, wall.Material)),
+            read.Walls.Select(wall => (wall.Facing, wall.Material)));
         Assert.Equal(command.Walls.SelectMany(wall => wall.Cells), read.Walls.SelectMany(wall => wall.Cells));
     }
 

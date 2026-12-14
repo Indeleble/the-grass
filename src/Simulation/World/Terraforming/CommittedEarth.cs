@@ -55,7 +55,7 @@ public static class CommittedEarth
             foreach (var (cell, bottom, crown, segment) in wall.Sections)
             {
                 var area = WallMaterial.FaceAreaCm2(
-                    StepGeometry.LengthMm(wall.HighSide), crown.Units - bottom.Units);
+                    StepGeometry.LengthMm(wall.Facing), crown.Units - bottom.Units);
                 var quantity = WallMaterial.MaterialFor(material, area).CubicCentimetres;
                 needs.Add(new WallNeed(segment, cell, material.ResourceId, quantity));
             }

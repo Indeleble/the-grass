@@ -115,7 +115,7 @@ public sealed class WorkOrderValidation(
 
     private static IEnumerable<StandingWall> Sections(IEnumerable<PlannedWall> walls) => walls.SelectMany(
         wall => wall.Sections.Select(
-            section => new StandingWall(section.Cell, section.Base, section.Crown, wall.HighSide)));
+            section => new StandingWall(section.Cell, section.Base, section.Crown, wall.Facing)));
 
     private ReasonCode WhatDoesNotExist(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls)
     {

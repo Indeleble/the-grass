@@ -109,18 +109,18 @@ public sealed class WallDemolition(WorkOrderValidation validation)
         var ground = new ColumnGround(terrain, validation.Substrates);
         var batters = new Batters(terrain, ground, validation.Parameters.MaxBatterWidthM, area, standing);
         var higher = sections
-            .Select(section => (Section: section, Side: HigherSide(wall.HighSide, section.Cell)))
+            .Select(section => (Section: section, Side: HigherSide(wall.Facing, section.Cell)))
             .Where(one => one.Side != 0)
             .ToArray();
         foreach (var (section, side) in higher)
         {
-            GrowBatter(batters, wall.HighSide, section.Cell, side);
+            GrowBatter(batters, wall.Facing, section.Cell, side);
         }
 
         PlannedCell[] cuts =
         [
             .. batters.Cells
-                .Where(cell => cell.Target.Units < cell.Current.Units && IsBeside(wall.HighSide, higher, cell.Cell))
+                .Where(cell => cell.Target.Units < cell.Current.Units && IsBeside(wall.Facing, higher, cell.Cell))
                 .OrderBy(cell => cell.Cell.Value),
         ];
         var footprint = new Footprint(
@@ -170,7 +170,7 @@ public sealed class WallDemolition(WorkOrderValidation validation)
     {
         var parameters = validation.Parameters;
         var area = WallMaterial.FaceAreaCm2(
-            StepGeometry.LengthMm(wall.HighSide), section.Crown.Units - section.Base.Units);
+            StepGeometry.LengthMm(wall.Facing), section.Crown.Units - section.Base.Units);
         var face = new WallFace(parameters.WallMaterials[wall.Material].ResourceId, area);
         var work = SegmentWork.Of(
             parameters, new SegmentQuantities { WallsDemolished = [face] }, plantRemovalWork: default);

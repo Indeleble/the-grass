@@ -56,16 +56,16 @@ public static class ConfirmWorkOrder
     internal static string? CheckWalls(ImmutableArray<WallLine> walls)
     {
         var seen = new HashSet<CellIndex>();
-        foreach (var (cells, highSide, _) in walls)
+        foreach (var (cells, facing, _) in walls)
         {
             if (cells.IsDefaultOrEmpty)
             {
                 return "a wall has no cells";
             }
 
-            if (!Enum.IsDefined(highSide))
+            if (!Enum.IsDefined(facing))
             {
-                return $"{(int)highSide} is not a side of a wall";
+                return $"{(int)facing} is not a facing of a wall";
             }
 
             foreach (var cell in cells)

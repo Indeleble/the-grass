@@ -10,9 +10,9 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>A retaining wall as an order asks for it.</summary>
-/// <param name="HighSide">The way the face of each cell of the line looks, in either sense.</param>
+/// <param name="Facing">The way the face of each cell of the line looks, in either sense.</param>
 /// <param name="Material">The position of the material in the wall materials of the parameters.</param>
-public readonly record struct WallLine(ImmutableArray<CellIndex> Cells, StepDirection HighSide, byte Material);
+public readonly record struct WallLine(ImmutableArray<CellIndex> Cells, StepDirection Facing, byte Material);
 
 public readonly record struct WallId(long Value) : IEntityId<WallId>
 {
@@ -36,7 +36,7 @@ public readonly record struct PlannedSection(CellIndex Cell, Elevation Base, Ele
 /// <param name="Cells">The cells of its line.</param>
 /// <param name="Sections">Only where there is a drop to hold, in the order of the line.</param>
 public sealed record PlannedWall(
-    StepDirection HighSide,
+    StepDirection Facing,
     byte Material,
     ImmutableArray<CellIndex> Cells,
     ImmutableArray<PlannedSection> Sections);
@@ -46,7 +46,7 @@ public readonly record struct WallSection(CellIndex Cell, Elevation Base, Elevat
 public readonly record struct Wall(
     WallId Id,
     WorkOrderId Order,
-    StepDirection HighSide,
+    StepDirection Facing,
     byte Material,
     ImmutableArray<CellIndex> Cells,
     ImmutableArray<WallSection> Sections);
@@ -56,7 +56,7 @@ public sealed class Walls
 {
     private readonly EntityTable<WallId> _table = new();
     private readonly OwnerIndex<WallId, WorkOrderId> _orders;
-    private readonly Column<StepDirection> _highSides;
+    private readonly Column<StepDirection> _facings;
     private readonly Column<byte> _materials;
     private readonly Column<ImmutableArray<CellIndex>> _cells;
     private readonly Column<ImmutableArray<WallSection>> _sections;
@@ -64,7 +64,7 @@ public sealed class Walls
     internal Walls(string ownerSystemId)
     {
         _orders = _table.AddOwnerIndex<WorkOrderId>(ownerSystemId);
-        _highSides = _table.AddColumn<StepDirection>(ownerSystemId);
+        _facings = _table.AddColumn<StepDirection>(ownerSystemId);
         _materials = _table.AddColumn<byte>(ownerSystemId);
         _cells = _table.AddColumn<ImmutableArray<CellIndex>>(ownerSystemId);
         _sections = _table.AddColumn<ImmutableArray<WallSection>>(ownerSystemId);
@@ -77,7 +77,7 @@ public sealed class Walls
     {
         var found = _table.TryGetRow(id, out var row);
         wall = found
-            ? new Wall(id, _orders.Owners[row], _highSides[row], _materials[row], _cells[row], _sections[row])
+            ? new Wall(id, _orders.Owners[row], _facings[row], _materials[row], _cells[row], _sections[row])
             : default;
         return found;
     }
@@ -87,7 +87,7 @@ public sealed class Walls
         _table.Add();
         var row = _table.Count - 1;
         _orders.SetOwner(row, order);
-        _highSides[row] = planned.HighSide;
+        _facings[row] = planned.Facing;
         _materials[row] = planned.Material;
         _cells[row] = planned.Cells;
         _sections[row] = sections;
@@ -135,7 +135,7 @@ public sealed class Walls
             writer.Write(order.Value);
         }
 
-        writer.WriteBlock<StepDirection>(_highSides.Rows);
+        writer.WriteBlock<StepDirection>(_facings.Rows);
         writer.WriteBlock<byte>(_materials.Rows);
         foreach (var cells in _cells.Rows)
         {
@@ -163,7 +163,7 @@ public sealed class Walls
 internal static class WallPlan
 {
     public static bool ReachesOffTheMap(GridShape shape, ImmutableArray<WallLine> walls) => walls.Any(
-        wall => wall.Cells.Any(cell => cell.Value >= shape.CellCount || !HasBothSides(shape, cell, wall.HighSide)));
+        wall => wall.Cells.Any(cell => cell.Value >= shape.CellCount || !HasBothSides(shape, cell, wall.Facing)));
 
     public static PlannedWall[] Of(
         ITerrainReader terrain,
@@ -227,7 +227,7 @@ internal static class WallPlan
     {
         // A line that holds ground on a diagonal runs along the other diagonal of its cells.
         var area = WallMaterial.FaceAreaCm2(
-            StepGeometry.LengthMm(wall.HighSide), section.Crown.Units - section.Base.Units);
+            StepGeometry.LengthMm(wall.Facing), section.Crown.Units - section.Base.Units);
         var face = new WallFace(parameters.WallMaterials[wall.Material].ResourceId, area);
         var work = SegmentWork.Of(parameters, new SegmentQuantities { WallsBuilt = [face] }, plantRemovalWork: default);
 

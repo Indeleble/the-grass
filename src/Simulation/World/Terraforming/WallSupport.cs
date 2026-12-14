@@ -68,7 +68,7 @@ public sealed class StandingWalls
                     orders.Segments.TryGet(section.Segment, out var segment);
                     if (segment.State == SegmentState.Finished)
                     {
-                        yield return new StandingWall(section.Cell, section.Base, section.Crown, wall.HighSide)
+                        yield return new StandingWall(section.Cell, section.Base, section.Crown, wall.Facing)
                         {
                             Order = order,
                         };
