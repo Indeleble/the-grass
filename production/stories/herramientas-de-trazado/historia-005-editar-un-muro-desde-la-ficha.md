@@ -9,7 +9,7 @@
 > **Última actualización**: 2026-12-14
 
 ## Bloqueada por
-- La ficha de lo construido y la selección de un muro (clic o Ctrl+clic): **sin historia**.
+- La ficha: su marco, [019](historia-019-consultar-un-sitio-modelo-de-la-ficha.md) y [020](historia-020-ficha-del-sitio-en-pantalla.md) (escritas el 2026-12-14); la selección de un muro (clic o Ctrl+clic): **sin historia**.
 - Los muros publicados a la vista (línea, cotas, material, estado, segmentos): **sin historia**.
 - El plano de herramienta y el envío de comandos desde `Game` ([002](historia-002-muro-libre-en-la-herramienta.md)).
 - Terraformación 030-1 (subir), 032-1 (bajar) y 033 (recortar y ampliar), y 038 para torcer: sin hacer. Demoler ya existe en la simulación (012b).

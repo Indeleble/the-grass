@@ -1,7 +1,7 @@
 # Historia 001: Altura y cota de coronación, el campo común de muro y rellenar
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (pide permiso P-T)
+> **Estado**: Lista (permiso P-T concedido el 2026-12-14, D113)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -14,6 +14,8 @@
 **ADR**: ADR-0010 (aprobado): la interfaz calcula con lo publicado y no toca la simulación
 **Decisiones**: D93, D99, D102, D105
 **Ensamblado**: Presentation · **APIs de Godot**: Ninguna
+
+**Permiso**: el usuario aprobó el 2026-12-14 las carpetas `src/Presentation/Tools/` y `tests/Presentation.Tests/Tools/` (D113). Esta historia ya no espera permiso.
 
 Es un modelo puro: recibe la base más alta de la línea y una lectura de cota de un punto (suelo o coronación de muro), y no necesita la herramienta en pantalla. `Presentation` ya referencia `Simulation` y usa `Elevation`.
 

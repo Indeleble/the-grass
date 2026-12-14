@@ -125,3 +125,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D112 | La prueba `Run_HashEachStep_PrintsOneHashPerStep` se **acorta a un día** (hoy 37 min) | SimCli |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
+| D113 | (2026-12-14) Se **aprueban las carpetas** `src/Presentation/Tools/` y `tests/Presentation.Tests/Tools/` (permiso P-T de la épica de herramientas). No incluye carpetas nuevas en `src/Game/` | herramientas-de-trazado |
+| D114 | (2026-12-14) **Prioridad: las bases de la interfaz**, para probar caminos y muros en el juego: herramienta activa, plano que confirmar (vista previa), envío de órdenes desde `Game` y avance de la partida (resolver ahí la TD-484) y ficha de consulta. Historias 007 a 020 de herramientas-de-trazado | herramientas-de-trazado, TD-484 |

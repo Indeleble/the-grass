@@ -1,0 +1,49 @@
+# Historia 009: Seguimiento de las órdenes: en cola, aplicada, rechazada o retirada
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista (espera a 008)
+> **Capa**: Presentación
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-14
+
+## Contexto
+**Origen**: D114 (envío de órdenes desde `Game`).
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 8 («en cola», retirar, rechazada al aplicarse, «Plano que vuelve») y tabla «Plano confirmado»
+**Requisitos**: TR-trazado-006, TR-trazado-008
+**ADR**: ADR-0003 (aprobado) D5 y D8; ADR-0011 (aprobado): la lógica de la interfaz vive en `Presentation`, sin Godot.
+**Ensamblado**: Presentation · **APIs de Godot**: Ninguna
+
+`Presentation` ya puede nombrar `TheGrass.Simulation.Commands` (prueba de arquitectura): usa `IPlayerCommandInbox` y `CommandOutcome` directamente, sin adaptador en `Game`.
+
+## Criterios de aceptación
+- [ ] CA-H009-1: enviar una orden por el seguidor la deja «en cola» con su tique y la etiqueta de quién la dio (herramienta y plano); el contador de órdenes en cola la cuenta.
+- [ ] CA-H009-2: al leer una publicación con su resultado, la orden pasa a «aplicada» (con su valor, por ejemplo el id del camino) o a «rechazada» con su código de motivo; deja de contar en la cola.
+- [ ] CA-H009-3: retirar una orden en cola llama a `TryWithdraw`; si devuelve verdadero queda «retirada»; si ya estaba sellada, sigue en cola y lo dice (regla 8).
+- [ ] CA-H009-4: una orden rechazada o retirada se entrega una sola vez a su dueño (la herramienta) para que su plano vuelva, en orden de aplicación (regla 8, «Plano que vuelve»).
+- [ ] CA-H009-5: un resultado con un tique que no sigue no hace nada y no lanza.
+
+## Archivos
+- src/Presentation/Tools/OrderTracker.cs (nuevo)
+- src/Presentation/Tools/TrackedOrder.cs (nuevo)
+- tests/Presentation.Tests/Tools/OrderTrackerTests.cs (nuevo)
+
+## Fuera de alcance
+La marca «en cola» en el mundo (018) y el contador en pantalla; el aviso de órdenes rechazadas (`interfaz/avisos`).
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+
+## Dependencias
+- Depende de: 008.
+- Desbloquea: 016.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

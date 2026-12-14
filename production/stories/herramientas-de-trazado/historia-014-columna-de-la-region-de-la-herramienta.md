@@ -1,0 +1,48 @@
+# Historia 014: La columna completa de los trozos de la herramienta abierta
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: S
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-14
+
+## Contexto
+**Origen**: D114. El coste de un camino (movimiento de tierras por estrato) necesita la columna de los trozos que toca el plano; la vista solo la tiene si se publica.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 4 y 5 (coste y balance de tierra por sustrato)
+**Requisitos**: TR-trazado-010
+**ADR**: ADR-0010 (aprobado) D8 y nota del 2026-12-02: `ViewInterest` lleva la región de interés de la herramienta abierta y la columna completa se publica solo para esos trozos; no es estado; ADR-0016 (aprobado) D8.
+**Ensamblado**: Simulation · **APIs de Godot**: Ninguna
+
+**Comprobado en el código (main, 2026-12-14)**: `ViewInterest.ToolRegionChunks` existe (`src/Simulation/Publication/ViewInterest.cs`) pero nadie lo lee: la columna de esos trozos no se publica.
+
+## Criterios de aceptación
+- [ ] CA-H014-1: GIVEN una vista que declara los trozos 3 y 4 como región de la herramienta WHEN termina un paso THEN la publicación lleva la columna completa de esos dos trozos y de ningún otro.
+- [ ] CA-H014-2: si la columna de un trozo de la región no cambió desde la última publicación, se reutiliza (por versión de trozo, ADR-0010 forma C); si la región se vacía, se deja de publicar.
+- [ ] CA-H014-3: una región nueva se publica en el paso siguiente; en pausa, con la publicación de estar en su paso (`StandAt`), sin ejecutar ningún paso.
+- [ ] CA-H014-4: el hash es el mismo con y sin región; la región no se guarda ni se registra.
+
+## Archivos
+- src/Simulation/Publication/ColumnChunkSet.cs (nuevo) `[PREGUNTA: aplicada la recomendada: el nombre y el sitio los ajusta /dev-story al tipo de capa por trozo que ya exista]`
+- src/Simulation/World/Terrain/TerrainPublisher.cs (existe)
+- tests/Simulation.Tests/Publication/ToolRegionColumnTests.cs (nuevo)
+
+## Fuera de alcance
+Calcular la región (lo hace la herramienta en 015, a partir del plano y un margen).
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+
+## Dependencias
+- Depende de: nada pendiente (publicación del terreno, render 001, hecha).
+- Desbloquea: 015.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

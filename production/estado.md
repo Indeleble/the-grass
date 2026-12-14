@@ -33,7 +33,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 4. Cerrar las 171 historias sin cerrar.
 
 ## Sin historia o sin decidir
-- Plano de las herramientas, paneles, envío de comandos desde `Game` y ficha de lo construido: bloquean la interfaz de muros.
+- Bases de la interfaz (D114, prioridad): escritas el 2026-12-14 como herramientas-de-trazado 007 a 021. Falta un ADR para la 021 (consulta de la simulación en la ficha), el permiso de `src/Game/Tools/` y una historia de dibujo de los caminos construidos (render).
 - Falta la historia de canales (H2 de la revisión del agua; nota en ADR-0020).
 - ADR corto del puente necesidades–recursos (bloquea montaje 012).
 - Requisito mínimo de tarjeta gráfica (D71).

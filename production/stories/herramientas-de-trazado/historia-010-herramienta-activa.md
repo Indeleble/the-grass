@@ -1,0 +1,51 @@
+# Historia 010: Herramienta activa, subherramienta y opciones recordadas
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista
+> **Capa**: Presentación
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-14
+
+## Contexto
+**Origen**: D114 (herramienta activa).
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 (acciones con contexto y condición), 2b (volver, pasos 3 y 4), 7 (cambiar de herramienta y salir), 9 (opciones recordadas) y 10 y 17 (subherramientas); `interfaz/camara-y-controles` (aprobada), reglas 15 a 19 (contextos y niveles)
+**Requisitos**: TR-trazado-008
+**ADR**: ADR-0011 (aprobado): estado de la herramienta en `Presentation`, sin Godot.
+**Ensamblado**: Presentation · **APIs de Godot**: Ninguna
+
+Reutiliza el resolutor de acciones (`src/Presentation/Input/ActionResolver.cs`): la herramienta activa decide qué contextos de nivel 3 y 4 están activos.
+
+## Criterios de aceptación
+- [ ] CA-H010-1: sin herramienta, elegir caminos la activa con su subherramienta por defecto (Trazar); elegir terreno, con la suya; el perfil de entrada activo pasa a ser el de la herramienta y su subherramienta.
+- [ ] CA-H010-2: cambiar de herramienta o salir conserva el plano de cada una; el selector dice qué herramientas tienen un plano pendiente (regla 7).
+- [ ] CA-H010-3: cada herramienta recuerda su subherramienta y sus opciones mientras dura la partida; el imán y «respetar caminos» vuelven a activarse al abrir la herramienta tras salir, pero no al pasar a la otra y volver (regla 9).
+- [ ] CA-H010-4: cambiar de subherramienta suelta la selección, cancela el gesto armado y termina el trazo en curso como «terminar trazo» (Estados y transiciones, párrafo final): la herramienta lo pide a su plano por una interfaz, sin conocer su forma.
+- [ ] CA-H010-5: «volver» con Esc sin nada que hacer sale de la herramienta (regla 2b, paso 4); el clic derecho nunca sale.
+- [ ] CA-H010-6: una acción de subherramienta que no existe en la herramienta activa no actúa y su entrada pasa al nivel inferior (regla 2).
+
+## Archivos
+- src/Presentation/Tools/ToolSelector.cs (nuevo)
+- src/Presentation/Tools/ToolKind.cs (nuevo)
+- src/Presentation/Tools/ToolOptions.cs (nuevo)
+- tests/Presentation.Tests/Tools/ToolSelectorTests.cs (nuevo)
+
+## Fuera de alcance
+Las herramientas de la extensión (acequias, zonas, edificios); el selector en pantalla (017); las teclas en `data/` (render 006a).
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+
+## Dependencias
+- Depende de: nada en código.
+- Desbloquea: 011, 017, 019 y, de los muros, 002.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

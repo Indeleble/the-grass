@@ -11,7 +11,7 @@
 ## Bloqueada por
 - Terraformación 021 (evaluador del plano, lista): tiene que dar el motivo **por segmento**, no solo del encargo entero; su historia no lo pide todavía. `[PREGUNTA: aplicada la recomendada: añadirlo como criterio a la 021 cuando se ejecute]`
 - Terraformación 036 (`muro_demasiado_alto` en muro libre): sin hacer.
-- El hilo de la vista previa en `Presentation`, **sin historia**, y el dibujo del plano sobre el terreno en `Game` ([002](historia-002-muro-libre-en-la-herramienta.md)).
+- El hilo de la vista previa en `Presentation`, [012](historia-012-consulta-de-la-vista-previa-en-un-hilo.md) (escrita el 2026-12-14), y el dibujo del plano sobre el terreno en `Game` ([002](historia-002-muro-libre-en-la-herramienta.md)).
 
 ## Contexto
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 3, 4 y 23
