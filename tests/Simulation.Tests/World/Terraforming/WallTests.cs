@@ -40,7 +40,7 @@ public class WallTests
 
         var wall = game.OnlyWallOf(id);
         Assert.Equal(Stone, wall.Material);
-        Assert.Equal(StepDirection.North, wall.HighSide);
+        Assert.Equal(StepDirection.North, wall.Facing);
         Assert.Equal(line, wall.Cells);
         Assert.Equal(line, wall.Sections.Select(section => section.Cell));
         Assert.All(wall.Sections, section => Assert.Equal(Ground, section.Base.Units));
@@ -287,6 +287,126 @@ public class WallTests
         Assert.Equal(WorkOrderRejections.NotOnMap, outcome.Reason);
     }
 
+    // CA-101: a free wall asks for its height, up to what its material holds.
+    [Theory]
+    [InlineData(Stone, 3 * Metre, true)]
+    [InlineData(Stone, (3 * Metre) + (Metre / 100), false)]
+    [InlineData(Wood, 3 * Metre / 2, true)]
+    [InlineData(Wood, (3 * Metre / 2) + (Metre / 100), false)]
+    public void Confirm_AFreeWall_IsBuildableUpToTheMaximumOfItsMaterial(byte material, int height, bool accepted)
+    {
+        var game = new Game(Scarp(_ => 0));
+
+        var outcome = game.Confirm([], FreeWall(Line(3), material, height));
+
+        Assert.Equal(accepted, outcome.Applied);
+        Assert.Equal(accepted ? ReasonCode.None : WorkOrderRejections.WallTooHigh, outcome.Reason);
+        Assert.Equal(accepted ? 1 : 0, game.Orders.Count);
+    }
+
+    // CA-101
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-Metre)]
+    public void CheckShape_AFreeWallWithoutHeight_IsRejected(int height)
+    {
+        var command = new ConfirmWorkOrderCommand([], [FreeWall(Line(1), Stone, height)]);
+
+        Assert.NotNull(ConfirmWorkOrderCommand.CheckShape(command));
+    }
+
+    // D97: the height asked for stands, whatever the ground at the sides of the wall.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(Metre)]
+    [InlineData(5 * Metre)]
+    public void Confirm_AFreeWall_HasTheHeightAskedForWhateverTheDrop(int drop)
+    {
+        var game = new Game(Scarp(_ => drop));
+        var line = Line(3);
+
+        var id = game.ConfirmedOrder([], FreeWall(line, Stone, 2 * Metre));
+
+        var sections = game.OnlyWallOf(id).Sections;
+        Assert.Equal(line, sections.Select(section => section.Cell));
+        Assert.All(sections, section => Assert.Equal(Ground + (2 * Metre), section.Crown.Units));
+    }
+
+    // "Follows the ground": each section measures the height over its own base.
+    [Fact]
+    public void Confirm_AFreeWallAlongACut_MeasuresItsHeightFromTheCutLevel()
+    {
+        var game = new Game(Scarp(_ => 0));
+        var line = Line(3);
+        ImmutableArray<TargetCell> area = [.. line.Select(cell => new TargetCell(cell, new Elevation(Ground - Metre)))];
+
+        var id = game.ConfirmedOrder(area, FreeWall(line, Stone, 2 * Metre));
+
+        Assert.All(game.OnlyWallOf(id).Sections, section =>
+        {
+            Assert.Equal(Ground - Metre, section.Base.Units);
+            Assert.Equal(Ground + Metre, section.Crown.Units);
+        });
+    }
+
+    // CA-124: natural ground over the crown stays as it is, and only the face of the wall is paid for.
+    [Fact]
+    public void Evaluate_AFreeWallAtTheFootOfHigherGround_HasNoBatterNorCut()
+    {
+        var game = new Game(Scarp(_ => 2 * Metre));
+
+        var evaluation = game.Evaluate([], FreeWall(Line(3), Stone, Metre));
+
+        Assert.True(evaluation.IsBuildable);
+        Assert.Equal(Line(3), evaluation.Footprint);
+        Assert.All(evaluation.Segments, segment =>
+        {
+            Assert.Equal(SegmentTask.Wall, segment.Task);
+
+            // 2 m of line by 1 m of height at 4 h/m².
+            Assert.Equal(new Duration(8 * HourMs), segment.Work);
+        });
+        Assert.All(
+            Assert.Single(evaluation.Walls).Sections,
+            section => Assert.Equal(Ground + Metre, section.Crown.Units));
+    }
+
+    [Fact]
+    public void Codec_WritesAndReadsBackTheHeightOfAWall()
+    {
+        var command = new ConfirmWorkOrderCommand(
+            [], [FreeWall(Line(2), Stone, 2 * Metre), Wall([Cell(1, 1)], Wood)]);
+        var codecs = Codecs();
+        var writer = new CanonicalWriter();
+
+        codecs.Write(in command, writer);
+        var read = (ConfirmWorkOrderCommand)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
+
+        Assert.Equal([2 * Metre, null], read.Walls.Select(wall => wall.HeightUnits));
+        Assert.Equal(command.Walls.SelectMany(wall => wall.Cells), read.Walls.SelectMany(wall => wall.Cells));
+    }
+
+    [Fact]
+    public void Codec_ReadsVersionTwoAsWallsWithoutAHeight()
+    {
+        var writer = new CanonicalWriter();
+        writer.Write("terraforming.confirm");
+        writer.Write(2);
+        writer.WriteCount(0);
+        writer.WriteCount(1);
+        writer.Write((byte)StepDirection.North);
+        writer.Write(Wood);
+        writer.WriteCount(1);
+        writer.Write(7);
+
+        var read = (ConfirmWorkOrderCommand)Codecs().Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
+
+        var wall = Assert.Single(read.Walls);
+        Assert.Null(wall.HeightUnits);
+        Assert.Equal(Wood, wall.Material);
+        Assert.Equal([new CellIndex(7)], wall.Cells);
+    }
+
     [Fact]
     public void CheckShape_AMalformedWall_IsRejected()
     {
@@ -319,8 +439,8 @@ public class WallTests
 
         Assert.Equal(command.Area, read.Area);
         Assert.Equal(
-            command.Walls.Select(wall => (wall.HighSide, wall.Material)),
-            read.Walls.Select(wall => (wall.HighSide, wall.Material)));
+            command.Walls.Select(wall => (wall.Facing, wall.Material)),
+            read.Walls.Select(wall => (wall.Facing, wall.Material)));
         Assert.Equal(command.Walls.SelectMany(wall => wall.Cells), read.Walls.SelectMany(wall => wall.Cells));
     }
 
@@ -356,6 +476,9 @@ public class WallTests
 
     private static WallLine Wall(IEnumerable<CellIndex> cells, byte material) =>
         new([.. cells], StepDirection.North, material);
+
+    private static WallLine FreeWall(IEnumerable<CellIndex> cells, byte material, int height) =>
+        new([.. cells], StepDirection.North, material, height);
 
     // Flat up to the line of the wall; north of it, the ground stands at the height given for each column.
     private static Func<int, int, int> Scarp(Func<int, int> height) =>

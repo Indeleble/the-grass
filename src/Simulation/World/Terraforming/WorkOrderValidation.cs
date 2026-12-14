@@ -68,10 +68,12 @@ public sealed class WorkOrderValidation(
         ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls, in RoadSite road)
     {
         walls = walls.IsDefault ? [] : walls;
-        var unknown = WhatDoesNotExist(area, walls);
-        if (unknown != ReasonCode.None)
+        // Before the walls are planned: a height no material holds is no level of the map either.
+        var unfit = WhatDoesNotExist(area, walls);
+        unfit = unfit == ReasonCode.None ? WhatNoMaterialHolds(walls) : unfit;
+        if (unfit != ReasonCode.None)
         {
-            return new WorkOrderEvaluation(unknown, [], [], []);
+            return new WorkOrderEvaluation(unfit, [], [], []);
         }
 
         var planned = WallPlan.Of(terrain, parameters, area, walls);
@@ -81,7 +83,9 @@ public sealed class WorkOrderValidation(
             TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area, standing), walls);
 
         // The walls of the order itself lose no support: it is built against them (rule 9).
-        var reason = WhyNot(surface, new StandingWalls(terrain.Shape, built), road);
+        var reason = IsAnyWalled(walls, built)
+            ? WorkOrderRejections.CellAlreadyWalled
+            : WhyNot(surface, new StandingWalls(terrain.Shape, built), road);
         if (reason != ReasonCode.None)
         {
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
@@ -115,7 +119,7 @@ public sealed class WorkOrderValidation(
 
     private static IEnumerable<StandingWall> Sections(IEnumerable<PlannedWall> walls) => walls.SelectMany(
         wall => wall.Sections.Select(
-            section => new StandingWall(section.Cell, section.Base, section.Crown, wall.HighSide)));
+            section => new StandingWall(section.Cell, section.Base, section.Crown, wall.Facing)));
 
     private ReasonCode WhatDoesNotExist(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls)
     {
@@ -135,6 +139,19 @@ public sealed class WorkOrderValidation(
         return walls.Any(wall => wall.Material >= parameters.WallMaterials.Count)
             ? WorkOrderRejections.UnknownWallMaterial
             : ReasonCode.None;
+    }
+
+    private ReasonCode WhatNoMaterialHolds(ImmutableArray<WallLine> walls) => walls.Any(
+        wall => wall.HeightUnits is { } height
+            && WallMaterial.HeightUnits(parameters.WallMaterials[wall.Material], height) < height)
+        ? WorkOrderRejections.WallTooHigh
+        : ReasonCode.None;
+
+    // One wall only in a cell (rule 9b); the unfinished ones are told by the overlap of their orders.
+    private static bool IsAnyWalled(ImmutableArray<WallLine> walls, StandingWall[] built)
+    {
+        var walled = built.Select(wall => wall.Cell).ToHashSet();
+        return walls.Any(wall => wall.Cells.Any(walled.Contains));
     }
 
     // The cells of a wall are part of the footprint, whether or not the ground changes in them (rule 9).

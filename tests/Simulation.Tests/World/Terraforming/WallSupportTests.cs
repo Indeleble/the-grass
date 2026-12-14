@@ -20,6 +20,7 @@ public class WallSupportTests
     private const int Metre = Elevation.UnitsPerMetre;
     private const int Ground = 100 * Metre;
     private const byte Stone = 0;
+    private const long HourMs = 3_600_000;
 
     // The rise of a metre of run at the 25 degrees of the silt, rounded down.
     private const int RampMetre = 4_663;
@@ -311,6 +312,117 @@ public class WallSupportTests
         Assert.All(outside, cell => Assert.Equal(Ground - Metre + RampMetre, levels[cell]));
     }
 
+    // CA-100. The criteria count cells of 1 m² (pruebas.md); a real cell is 2 m long, so twice the face.
+    [Fact]
+    public void ValidationMode_AFreeWallOnFlatGround_IsBuiltAtTheHeightAskedFor()
+    {
+        var game = new Game((_, _) => Ground);
+
+        var id = game.ConfirmedOrder([], FreeEastWall(2 * Metre));
+        var needs = CommittedEarth.WallNeeds(game.Orders, TerraformingSamples.Parameters, id).ToArray();
+        game.RunValidationMode();
+
+        Assert.True(game.Orders.TryGetState(id, out var state));
+        Assert.Equal(WorkOrderState.Finished, state);
+        Assert.Equal(Length, needs.Length);
+        Assert.Equal(20_000_000, needs.Sum(need => need.Quantity));
+        Assert.Equal(new Duration(160 * HourMs), game.Orders.WorkOf(id));
+        Assert.All(Column(WallX), cell =>
+        {
+            Assert.Equal(Ground, game.Terrain.Surface(cell).Units);
+            Assert.Equal(Ground + (2 * Metre), game.Terrain.Effective(cell).Units);
+        });
+    }
+
+    // CA-102, D94: a free wall holds what is filled against it, and only digging under its base undermines it.
+    [Theory]
+    [InlineData(WallX + 1, Ground, true)]
+    [InlineData(WallX + 1, Ground - (Metre / 100), false)]
+    [InlineData(WallX - 1, Ground, true)]
+    [InlineData(WallX - 1, Ground - (Metre / 100), false)]
+    public void Evaluate_ACutBesideAFilledFreeWall_IsBuildableDownToTheBase(int x, int target, bool isBuildable)
+    {
+        var game = FinishedFreeWall();
+        game.ConfirmedOrder(Level(Column(WallX + 1), Ground + (2 * Metre)));
+        game.RunValidationMode();
+
+        var evaluation = game.Evaluate(Level([Cell(x, FirstZ + 4)], target));
+
+        Assert.Equal(isBuildable ? ReasonCode.None : new ReasonCode(WallWithoutSupport), evaluation.Reason);
+    }
+
+    // CA-103, D95
+    [Fact]
+    public void Evaluate_AFillOnBothSidesOfAFreeWall_TakesNoBankAgainstItsFaces()
+    {
+        var game = FinishedFreeWall();
+        var crown = Ground + (2 * Metre);
+
+        var evaluation = game.Evaluate(
+            Level([.. Block(WallX - 4, WallX - 1), .. Block(WallX + 1, WallX + 4)], crown));
+
+        Assert.True(evaluation.IsBuildable);
+        var levels = LevelsOf(evaluation);
+        Assert.Equal(crown, levels[Cell(WallX - 1, FirstZ + 4)]);
+        Assert.Equal(crown, levels[Cell(WallX + 1, FirstZ + 4)]);
+    }
+
+    // CA-103: taking the wall down cuts only the higher side, from the level of the lower one.
+    [Theory]
+    [InlineData(Metre, true)]
+    [InlineData(2 * Metre, false)]
+    public void Demolish_AFreeWallFilledOnBothSides_CutsOnlyTheHigherOne(int lowerFill, bool hasBank)
+    {
+        var game = FinishedFreeWall();
+        game.ConfirmedOrder(
+        [
+            .. Level(Column(WallX - 1), Ground + lowerFill),
+            .. Level(Column(WallX + 1), Ground + (2 * Metre)),
+        ]);
+        game.RunValidationMode();
+
+        var evaluation = game.Demolish();
+
+        Assert.True(evaluation.IsBuildable);
+        var cuts = evaluation.Segments
+            .Where(segment => segment.Task == SegmentTask.Cut)
+            .SelectMany(segment => segment.Cells)
+            .ToArray();
+        Assert.Equal(hasBank, cuts.Length > 0);
+        Assert.All(cuts, cut =>
+        {
+            Assert.True(Shape.CellAt(cut.Cell).X > WallX);
+            Assert.InRange(cut.Target.Units, Ground + lowerFill, Ground + (2 * Metre) - 1);
+        });
+    }
+
+    // CA-105: one wall only in a cell, finished ones included.
+    [Theory]
+    [InlineData(FirstZ, false)]
+    [InlineData(FirstZ + Length - 1, false)]
+    [InlineData(FirstZ + Length, true)]
+    public void Evaluate_AWallOnACellWithAFinishedWall_IsRejected(int fromZ, bool isBuildable)
+    {
+        var game = FinishedFreeWall();
+        CellIndex[] line = [Cell(WallX, fromZ), Cell(WallX, fromZ + 1)];
+
+        var evaluation = game.Evaluate([], new WallLine([.. line], StepDirection.East, Stone, Metre));
+
+        Assert.Equal(isBuildable ? ReasonCode.None : WorkOrderRejections.CellAlreadyWalled, evaluation.Reason);
+    }
+
+    private static WallLine FreeEastWall(int height) =>
+        new([.. Column(WallX)], StepDirection.East, Stone, height);
+
+    // A stone wall of 2 m on flat ground, built: base 100, crown 102, nothing to hold.
+    private static Game FinishedFreeWall()
+    {
+        var game = new Game((_, _) => Ground);
+        game.ConfirmedOrder([], FreeEastWall(2 * Metre));
+        game.RunValidationMode();
+        return game;
+    }
+
     private static Func<int, int, int> East(int height) => (x, _) => x > WallX ? Ground + height : Ground;
 
     // A stone wall of 2 m, built: base 100, crown 102, the higher ground to the east.
@@ -404,6 +516,10 @@ public class WallSupportTests
             var outcome = Send(_queue.PlayerInbox.Submit(new ConfirmWorkOrderCommand(area, [.. walls])));
             return new WorkOrderId(outcome.ResultValue);
         }
+
+        // Of the only wall of the first order.
+        public WorkOrderEvaluation Demolish() =>
+            new WallDemolition(_validation).Evaluate(Orders.Walls.Of(new WorkOrderId(1))[0]);
 
         public void RunValidationMode()
         {

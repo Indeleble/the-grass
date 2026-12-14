@@ -12,11 +12,12 @@ public static class ConfirmWorkOrderCodec
 {
     public static void AddTo(CommandCodecs codecs) => codecs.Add(new Codec());
 
-    // Each cell of the area as its index and its level, and from version 2 each wall as its side, its material
-    // and its cells; all in the order of the command.
+    // Each cell of the area as its index and its level, and from version 2 each wall as its facing, its material,
+    // from version 3 the height it asks for if any, and its cells; all in the order of the command.
     private sealed class Codec : ICommandCodec<ConfirmWorkOrderCommand>
     {
         private const int FirstVersionWithWalls = 2;
+        private const int FirstVersionWithHeights = 3;
 
         public void Write(in ConfirmWorkOrderCommand command, ICanonicalWriter writer)
         {
@@ -28,10 +29,11 @@ public static class ConfirmWorkOrderCodec
             }
 
             writer.WriteCount(command.Walls.Length);
-            foreach (var (cells, highSide, material) in command.Walls)
+            foreach (var (cells, facing, material, height) in command.Walls)
             {
-                writer.Write((byte)highSide);
+                writer.Write((byte)facing);
                 writer.Write(material);
+                WriteHeight(writer, height);
                 writer.WriteCount(cells.Length);
                 foreach (var cell in cells)
                 {
@@ -53,17 +55,30 @@ public static class ConfirmWorkOrderCodec
             }
 
             return new ConfirmWorkOrderCommand(
-                area.ToImmutable(), version < FirstVersionWithWalls ? [] : ReadWalls(reader));
+                area.ToImmutable(), version < FirstVersionWithWalls ? [] : ReadWalls(reader, version));
         }
 
-        private static ImmutableArray<WallLine> ReadWalls(ICanonicalReader reader)
+        // A flag before the height: none is not the same as a height of zero, which the shape check rejects.
+        private static void WriteHeight(ICanonicalWriter writer, int? height)
+        {
+            writer.Write((byte)(height is null ? 0 : 1));
+            if (height is { } units)
+            {
+                writer.Write(units);
+            }
+        }
+
+        private static ImmutableArray<WallLine> ReadWalls(ICanonicalReader reader, int version)
         {
             var count = reader.ReadCount();
             var walls = ImmutableArray.CreateBuilder<WallLine>();
             for (var at = 0; at < count; at++)
             {
-                var highSide = (StepDirection)reader.ReadByte();
+                var facing = (StepDirection)reader.ReadByte();
                 var material = reader.ReadByte();
+                var height = version >= FirstVersionWithHeights && reader.ReadByte() != 0
+                    ? reader.ReadInt32()
+                    : (int?)null;
                 var length = reader.ReadCount();
                 var cells = ImmutableArray.CreateBuilder<CellIndex>();
                 for (var cell = 0; cell < length; cell++)
@@ -71,7 +86,7 @@ public static class ConfirmWorkOrderCodec
                     cells.Add(ReadCell(reader));
                 }
 
-                walls.Add(new WallLine(cells.ToImmutable(), highSide, material));
+                walls.Add(new WallLine(cells.ToImmutable(), facing, material, height));
             }
 
             return walls.ToImmutable();
