@@ -107,8 +107,9 @@ public sealed class GameClockTests
             render.Close();
         });
         clock.Resume();
-        time.Now += FrameLength;
-        clock.Frame();
+
+        // The first frame takes the resume; the second authorizes the first step.
+        Frames(clock, time, 2);
         Assert.True(render.WaitForPending(Patience), "no step reached the render thread");
 
         var release = Task.Run(clock.Dispose, TestContext.Current.CancellationToken);

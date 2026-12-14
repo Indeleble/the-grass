@@ -62,7 +62,9 @@ public sealed class SingleCompositionRootTests
         var source = string.Concat(GameSources().Select(File.ReadAllText));
         var project = File.ReadAllText(Path.Combine(Root, "src", "Game", "project.godot"));
 
-        string[] expected = ["BaseGameContent.Load(", "SessionCreation.Create(", "new ThreadedSimulationRunner("];
+        // With its presentation data, which the clock of the game needs (herramientas 007).
+        string[] expected =
+            ["BaseGameContent.LoadWithPresentation(", "SessionCreation.Create(", "new ThreadedSimulationRunner("];
         Assert.All(expected, call => Assert.Contains(call, source, StringComparison.Ordinal));
         Assert.All(Forbidden, piece => Assert.DoesNotContain(piece, source, StringComparison.Ordinal));
         Assert.Contains("SessionHost=\"*res://SessionHost.cs\"", project, StringComparison.Ordinal);

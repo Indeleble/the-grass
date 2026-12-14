@@ -37,25 +37,22 @@ public partial class SessionHost : Node
         _creation = Task.Run(() => HostedGame.Create(dataFolder, seed, host));
     }
 
+    /// <summary>Resumes the game; for now by this method, until the pause key arrives (herramientas 018).</summary>
+    public void Resume() => Game?.Clock.Resume();
+
+    /// <summary>Pauses the game; for now by this method, until the pause key arrives (herramientas 018).</summary>
+    public void Pause() => Game?.Clock.Pause();
+
     public override void _Process(double delta)
     {
-        if (_creation is not { IsCompleted: true })
+        if (Game is not null)
         {
-            return;
+            Advance(Game);
         }
-
-        SetProcess(false);
-        if (_creation.Exception is { } failure)
+        else if (_creation is { IsCompleted: true })
         {
-            Fail(failure.GetBaseException());
-            return;
+            TakeTheCreatedGame(_creation);
         }
-
-        Game = _creation.Result;
-        GD.Print(string.Create(
-            CultureInfo.InvariantCulture,
-            $"session: created and paused at step {Game.Session.World.StepCount}"));
-        WarnIfTheWaterIsOnTheProcessor();
     }
 
     public override void _ExitTree()
@@ -76,6 +73,36 @@ public partial class SessionHost : Node
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnRanToCompletion,
             TaskScheduler.Default);
+    }
+
+    // The clock never waits for the simulation (TD-484); a step that failed stops the game, as SimCli does.
+    private void Advance(HostedGame game)
+    {
+        try
+        {
+            game.Clock.Frame();
+        }
+        catch (InvalidOperationException failure)
+        {
+            SetProcess(false);
+            Fail(failure.InnerException ?? failure);
+        }
+    }
+
+    private void TakeTheCreatedGame(Task<HostedGame> creation)
+    {
+        if (creation.Exception is { } failure)
+        {
+            SetProcess(false);
+            Fail(failure.GetBaseException());
+            return;
+        }
+
+        Game = creation.Result;
+        GD.Print(string.Create(
+            CultureInfo.InvariantCulture,
+            $"session: created and paused at step {Game.Session.World.StepCount}"));
+        WarnIfTheWaterIsOnTheProcessor();
     }
 
     // D71 and D80: without a GPU that can compute the water, the game goes on with the twin and says so.
