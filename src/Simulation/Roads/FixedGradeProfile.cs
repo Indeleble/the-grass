@@ -112,7 +112,7 @@ internal sealed class PlanNodeHeights
         var lengths = TerrainFollowingProfile.LengthsOf(axis.AsSpan());
         var distances = vertices.Select(vertex => lengths[vertex]).ToArray();
         _heights.TryAdd(stops[0].Identity, ClickedGround(section, first: true));
-        _heights.TryAdd(stops[^1].Identity, Limited(section, distances));
+        TakeEnd(section, stops[^1], Limited(section, distances));
 
         var known = Enumerable.Range(0, stops.Length).Where(i => _heights.ContainsKey(stops[i].Identity))
             .Select(i => new ProfileSample(distances[i], _heights[stops[i].Identity]))
@@ -127,11 +127,21 @@ internal sealed class PlanNodeHeights
         Note(section, first: false, stops[^1]);
     }
 
+    // The end of a deck gives way to the limit of the player even when its height is written (rule 9).
+    private void TakeEnd(int section, RoadStop end, int height)
+    {
+        var yields = _sections[section] is { IsDeck: true, SlopeLimitPpm: not null } && end.Kind == RoadStopKind.NewNode;
+        if (yields || !_heights.ContainsKey(end.Identity))
+        {
+            _heights[end.Identity] = height;
+        }
+    }
+
     // The height of the second node: the ground of the click, within the limit of the player and of the type from
     // the last node before it that has one.
     private int Limited(int section, long[] distances)
     {
-        var wanted = ClickedGround(section, first: false);
+        var wanted = Click(section, first: false).HeightTenthMm ?? ClickedGround(section, first: false);
         if (_sections[section].SlopeLimitPpm is not { } limit)
         {
             return wanted;

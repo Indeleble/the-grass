@@ -110,7 +110,8 @@ public sealed class FootbridgePlanTests
     public void Road_EndingOnAFootbridge_JoinsOnlyAtItsEnds(int atX, bool isBuildable)
     {
         var world = new RoadTestWorld(NetworkWithAFootbridge(), TestTerrain.Flat);
-        var road = Road(new(atX, 121_000), new(atX, Z));
+        // An access is a fixed grade (rule 9), which takes it up to the deck.
+        var road = Road(new(atX, 121_000), new(atX, Z)) with { ProfileMode = RoadProfileMode.FixedGrade };
 
         var part = Assert.Single(Evaluate(Plan(road), world).Parts);
 
