@@ -1,7 +1,7 @@
 # Historia 012-3: Material del muro y piedra comprometida
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 012-2; permisos de la historia 001)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,9 +25,9 @@
 - Límite: ninguno.
 
 ## Criterios de aceptación
-- [ ] CA-57: la reserva de madera toma acopios y existencias.
-- [ ] CA-66: de 12 m³ de piedra de un corte de roca, 10 quedan comprometidos con el muro de su encargo y los otros encargos no los toman.
-- [ ] CA-93m: el muro no reserva piedra de un acopio con agua; sin otra, pasa a Esperando material, y con 10 m³ en otro acopio sin agua los reserva de ese.
+- [x] CA-57: la reserva de madera toma acopios y existencias.
+- [x] CA-66: de 12 m³ de piedra de un corte de roca, 10 quedan comprometidos con el muro de su encargo y los otros encargos no los toman.
+- [x] CA-93m: el muro no reserva piedra de un acopio con agua; sin otra, pasa a Esperando material, y con 10 m³ en otro acopio sin agua los reserva de ese.
 
 ## Notas de implementación
 - Parte 3 de 3 de la antigua 012 (D61, 2026-12-13).
@@ -54,8 +54,16 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `WallMaterialReservationTests`, 6 de 8 en rojo: `reserve_earth` rechazaba los tramos de muro.
+**Verde final**: `World.Terraforming`, `Resources` y `Architecture` 1137/1137; batería rápida 7386 + 1303 en verde; `dotnet format` sin cambios. Sin soak (no hay desviación nueva: cierre sin soak).
+**Desviaciones**: `Segments.cs` no hizo falta; en su lugar cambia `Resources/StorageSites.cs` (`ReservableLotsOf`), para CA-57: 6 archivos.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ReserveEarth, EarthReservations, CommittedEarth, StockpileSurplus, ApplySegmentHandler, StorageSites
+1. La piedra comprometida no se libera por atasco de los muros (`release_stalled_earth` solo mira rellenos) — Consecuencia: un muro parado mucho tiempo retiene piedra — Propuesta: deuda (disparador: historia de obras que emite el comando)
+2. `ReservableLotsOf` recorre todos los sitios, contra la intención de ADR-0015 — Consecuencia: coste en partidas con muchos almacenamientos — Propuesta: medir con SimCli
+3. `reserve_earth`, `EarthReservations`, `CommittedEarth` y `EarthSource` sirven ya también piedra y madera — Consecuencia: el nombre engaña a quien lo lea — Propuesta: deuda (disparador: 012b o 015; refactor aparte)
+4. `[PREGUNTA: aplicada la recomendada]` Las existencias que no son acopios no tienen posición aquí: se toman por identificador de sitio — Consecuencia: puede no salir del más cercano — Propuesta: deuda (disparador: cableado de `logistica/almacenamiento`)
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md
