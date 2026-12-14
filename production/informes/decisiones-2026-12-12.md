@@ -93,4 +93,12 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D79 | Antes de integrar la rama del agua: **calcular la gemela con todos los núcleos y medir** un día del valle; si no basta, río apagable en consola y pruebas | montaje 018, SimCli |
 | D80 | Tras el aviso por gráfica incapaz, el agua se calcula **con el procesador** | hidrología 029e |
 | D81 | Una demolición parcial que deje sin apoyo a las secciones que quedan **se rechaza** (se cumple la especificación; el remate de extremos queda para más adelante) | terraformación 012b-3 |
+| D82 | Elevar un muro deja **un solo muro**. Habrá una **herramienta de edición de muros** (subir, bajar, recortar, ampliar). Además se puede **apilar** un muro sobre otro: el de arriba impide eliminar o editar el de abajo, salvo hacia los lados si hay sitio. Siempre con la física básica | terraformación, especificación (sustituye a D76) |
+| D83 | El límite de altura por material vale **para la pila entera** | terraformación, especificación |
+| D84 | Se puede poner **madera sobre piedra**, no piedra sobre madera. La pila no pasa del máximo de la piedra y la parte de madera no pasa del de la madera | terraformación, especificación |
+| D85 | Al subir un muro terminado se paga **solo lo añadido** (material y trabajo) | terraformación, especificación |
+| D86 | Al bajar o recortar un muro se recupera material **con la misma regla que al demoler** | terraformación, especificación |
+| D87 | Se puede levantar o subir un **muro libre**, sin desnivel que sujetar todavía | terraformación, especificación |
+| D88 | El muro sujeta **por el lado donde luego se rellene**; la pila entera sujeta hacia el mismo lado | terraformación, especificación |
+| D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
