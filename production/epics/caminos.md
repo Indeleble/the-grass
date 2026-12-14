@@ -55,7 +55,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 010 | Confirmar y construir (partida en 010a a 010d) | — | Partida | — | — |
 | 010a | El plano publica cotas y costes | Lógica | Implementada | 0016, 0004 | P-R |
 | 010b | Confirmar el plano (partida en 010b-1 a 010b-3) | — | Partida | — | — |
-| 010b-1 | El plano listo para confirmar | Lógica | Lista | 0016 | P-R |
+| 010b-1 | El plano listo para confirmar | Lógica | Implementada | 0016 | P-R |
 | 010b-2 | La red como lectora y estado | Lógica | Lista | 0016, 0006 | P-R |
 | 010b-3 | Construir el plano (`roads.build`) | Integración | Bloqueada (010b-1, 010b-2) | 0003, 0016 | P-R |
 | 010c | Obra en modo de validación y cancelar | Integración | Bloqueada (010b-3) | 0003, 0016 | P-R |
