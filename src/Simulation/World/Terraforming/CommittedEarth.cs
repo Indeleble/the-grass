@@ -121,6 +121,40 @@ public static class CommittedEarth
         }
     }
 
+    /// <summary>Undoes a reservation that will not be carried out: what came from a commitment is kept for the
+    /// group again and recorded in its cut.</summary>
+    internal static void Return(
+        Segments segments, in EarthReservation reservation, IStorageSites storage, CommitGroupId group)
+    {
+        foreach (var source in reservation.Sources)
+        {
+            if (source.Cut == default)
+            {
+                storage.Unreserve(source.Site, source.Variant, source.Quantity);
+                continue;
+            }
+
+            storage.Unreserve(source.Site, source.Variant, source.Quantity, group);
+            var records = segments.CommittedOf(source.Cut).ToBuilder();
+            var at = 0;
+            while (at < records.Count && (records[at].Site != source.Site || records[at].Variant != source.Variant))
+            {
+                at++;
+            }
+
+            if (at == records.Count)
+            {
+                records.Add(source);
+            }
+            else
+            {
+                records[at] = records[at] with { Quantity = records[at].Quantity + source.Quantity };
+            }
+
+            segments.Keep(source.Cut, records.ToImmutable());
+        }
+    }
+
     /// <summary>Frees the earth once no fill of the order is left without its reservation, and the stone once no
     /// wall is left without its own.</summary>
     internal static void ReleaseIfUnwanted(

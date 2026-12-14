@@ -36,6 +36,13 @@ public interface IStorageSites : IOwnerWriteAccess
     /// </summary>
     void Reserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group);
 
+    /// <summary>Gives back an amount set aside for a consumer of no group.</summary>
+    void Unreserve(SiteId site, LotVariant variant, long quantity);
+
+    /// <summary>Gives back an amount set aside for a consumer of a group, to its commitment what came from it.
+    /// </summary>
+    void Unreserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group);
+
     /// <summary>Keeps a free amount for a group: nobody else may reserve it.</summary>
     void Commit(SiteId site, LotVariant variant, CommitGroupId group, long quantity);
 
@@ -85,6 +92,19 @@ public sealed class StorageSites(ResourceState state) : IStorageSites
         {
             throw new InvalidOperationException($"Site {site.Value} cannot have that much reserved.");
         }
+    }
+
+    public void Unreserve(SiteId site, LotVariant variant, long quantity) =>
+        Unreserve(site, variant, quantity, default);
+
+    public void Unreserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group)
+    {
+        if (!state.Sites.CanUnreserve(site, variant, quantity, group))
+        {
+            throw new InvalidOperationException($"Site {site.Value} has not that much reserved.");
+        }
+
+        state.Sites.Unreserve(site, variant, quantity, group);
     }
 
     public void Commit(SiteId site, LotVariant variant, CommitGroupId group, long quantity)
