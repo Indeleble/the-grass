@@ -13,7 +13,11 @@ public readonly record struct RoadPlanSection(
     int WidthMm,
     int TypeId = 0,
     RoadProfileMode ProfileMode = RoadProfileMode.FollowTerrain,
-    int? SlopeLimitPpm = null);
+    int? SlopeLimitPpm = null)
+{
+    // Set by the evaluator, never by who draws the plan: a footbridge deck (roads rule 9).
+    internal bool IsDeck { get; init; }
+}
 
 /// <summary>The parameters of the heights of a road, in integer millimetres and millionths.</summary>
 /// <param name="SmoothingLengthMm">`smoothing_length_m`.</param>
@@ -55,6 +59,9 @@ public interface IRoadRulesReader
 
     /// <summary>`build_hours_per_m2` of each road type, by type id.</summary>
     ImmutableArray<Duration> SurfaceWorkPerM2 { get; }
+
+    /// <summary>The footbridges, if the game has them.</summary>
+    RoadFootbridgeRules? Footbridge => null;
 }
 
 /// <summary>The rules as loaded from data/.</summary>
@@ -91,4 +98,6 @@ public sealed class RoadPlanRules : IRoadRulesReader
     public ImmutableArray<RoadTypeLimits> Types { get; }
 
     public ImmutableArray<Duration> SurfaceWorkPerM2 { get; }
+
+    public RoadFootbridgeRules? Footbridge { get; init; }
 }

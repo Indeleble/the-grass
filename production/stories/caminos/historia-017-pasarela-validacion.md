@@ -1,7 +1,7 @@
 # Historia 017: Pasarela: validación del plano
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,13 +25,13 @@
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] CA-40: sin largo máximo; altura de pilares 0–8 m; tablero inclinado de 1,91°.
-- [ ] CA-40g y CA-40i: 15,00° sí y 15,01° no; el límite del jugador ajusta la cota; pilar de 8,01 m no.
-- [ ] CA-40c y CA-40d: no se une un camino sobre el tablero.
-- [ ] CA-35 y CA-52: construibles sin avisos.
-- [ ] CA-69: la pasarela perpendicular de 7 m sobre un cauce de 3 m y la de 15 m sobre una rambla de 11 m son construibles (garantía de cruce).
-- [ ] CA-69c, CA-69g y CA-71: con agua en un extremo, o con el tablero bajo el agua actual, o con un extremo en cada forma del mapa estático, la consulta da la misma clase, los mismos códigos y el mismo coste que en seco; la profundidad actual es solo un dato del plano.
-- [ ] CA-75: sobre llano, cauce o zanja, ningún código de motivo habla de cauce, hondonada ni zanja.
+- [x] CA-40: sin largo máximo; altura de pilares 0–8 m; tablero inclinado de 1,91°.
+- [x] CA-40g y CA-40i: 15,00° sí y 15,01° no; el límite del jugador ajusta la cota; pilar de 8,01 m no.
+- [x] CA-40c y CA-40d: no se une un camino sobre el tablero.
+- [x] CA-35 y CA-52: construibles sin avisos.
+- [x] CA-69: la pasarela perpendicular de 7 m sobre un cauce de 3 m y la de 15 m sobre una rambla de 11 m son construibles (garantía de cruce).
+- [x] CA-69c, CA-69g y CA-71: con agua en un extremo, o con el tablero bajo el agua actual, o con un extremo en cada forma del mapa estático, la consulta da la misma clase, los mismos códigos y el mismo coste que en seco; la profundidad actual es solo un dato del plano.
+- [x] CA-75: sobre llano, cauce o zanja, ningún código de motivo habla de cauce, hondonada ni zanja.
 
 ## Notas de implementación
 - La madera y las horas salen de la historia 009.
@@ -44,6 +44,9 @@
 ## Archivos
 - src/Simulation/Roads/FootbridgePlan.cs
 - src/Simulation/Roads/RoadPlanEvaluator.cs
+- src/Simulation/Roads/RoadPlan.cs
+- src/Simulation/Roads/FixedGradeProfile.cs
+- src/Simulation/Preview/IWorldReaders.cs
 - tests/Simulation.Tests/Roads/FootbridgePlanTests.cs
 
 ## Casos de prueba
@@ -51,8 +54,16 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): compilación, `IRoadWaterReader` y `RoadFootbridgeRules` no existen (commit del test).
+**Verde final** (lo rellena /dev-story): pruebas rápidas, 7605 de Simulation y 1303 de Presentation; `dotnet format` sin cambios. Soak no pasado (sesión sin soak).
+
+[PREGUNTA: aplicada la recomendada] La pasarela es un tipo de camino (`RoadFootbridgeRules.TypeId`): la orden, el códec y la red no cambian. Quien componga las reglas tiene que darle a ese tipo la pendiente, el ancho y el radio del camino de tierra. Alternativa: una marca propia en cada tramo.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: FootbridgePlan, RoadPlanEvaluator, RoadPlan, FixedGradeProfile, IWorldReaders
+1. La altura de los pilares se comprueba en todo el largo, no solo donde hay pilar — Consecuencia: un hoyo estrecho entre dos pilares impide una pasarela que la regla 9 admite — Propuesta: deuda (disparador: 024, al fijar las posiciones).
+2. `BuildRoadHandler` todavía pediría terraformación y no reservaría madera para un tramo del tipo pasarela, y guardaría el modo en alzado pedido — Consecuencia: si se componen las reglas antes de la 010d, se excava bajo el tablero — Propuesta: deuda (disparador: 010d).
+3. Una pasarela que cruza un camino existente se rechaza (`junction_on_crossing`) — Consecuencia: no se puede pasar sobre un camino (CA-62c) — Propuesta: deuda (disparador: 024).
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-007-rasante-fija-y-ajustes-de-altura.md; historia-009-trabajo-madera-y-plantas.md

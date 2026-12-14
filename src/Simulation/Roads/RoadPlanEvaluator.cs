@@ -34,16 +34,12 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         for (var i = 0; i < plan.Sections.Length; i++)
         {
             var reasons = checks.ReasonsOf(i);
-            var work = default(Duration);
+            var cost = default(RoadWorkCost);
 
-            // Terraforming is only asked about what could otherwise be built.
+            // Terraforming is only asked about what could otherwise be built. A footbridge asks it nothing.
             if (ClassOf(reasons) != PlanPartClass.NotBuildable)
             {
-                (var rejection, work) = checks.WorkOf(i, world);
-                if (rejection != ReasonCode.None)
-                {
-                    reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.EarthworksRejected, rejection.Id));
-                }
+                cost = checks.IsFootbridge(i) ? checks.FootbridgeCostOf(i) : EarthworksCostOf(checks, i, world, reasons);
             }
 
             var partClass = ClassOf(reasons);
@@ -52,8 +48,32 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
             // What cannot be built has no price.
             if (partClass != PlanPartClass.NotBuildable)
             {
-                result.AddCost(RoadPlanCosts.Work, work.Milliseconds);
+                result.AddCost(RoadPlanCosts.Work, cost.Work.Milliseconds);
+                result.AddCost(FootbridgePlan.WoodCost, cost.Wood.CubicCentimetres);
             }
+
+            NoteWater(checks, i, world, result);
+        }
+    }
+
+    private static RoadWorkCost EarthworksCostOf(
+        RoadPlanChecks checks, int section, IWorldReaders world, List<ClassedReason> reasons)
+    {
+        var (rejection, work) = checks.WorkOf(section, world);
+        if (rejection != ReasonCode.None)
+        {
+            reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.EarthworksRejected, rejection.Id));
+        }
+
+        return new(work, default);
+    }
+
+    private static void NoteWater(RoadPlanChecks checks, int section, IWorldReaders world, PlanEvaluation result)
+    {
+        if (checks.IsFootbridge(section) && world.Water is { } water
+            && checks.WaterDepthUnder(section, water) is > 0 and var depth)
+        {
+            result.AddNote(new(FootbridgePlan.WaterDepthNote, section, depth));
         }
     }
 
@@ -103,12 +123,14 @@ internal sealed partial class RoadPlanChecks
     private readonly RoadPlanElevation _elevation;
     private readonly RoadPlanJunctions _junctions;
     private readonly GridShape _shape;
+    private readonly ITerrainReader _terrain;
 
     public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
         var roads = world.Roads;
         _asked = plan;
-        plan = RoadPlanLimits.Clamped(plan, rules);
+        plan = FootbridgePlan.Normalised(RoadPlanLimits.Clamped(plan, rules), rules);
+        _terrain = world.Terrain;
         _plan = plan;
         _roads = roads;
         _rules = rules;
@@ -156,6 +178,7 @@ internal sealed partial class RoadPlanChecks
         }
 
         reasons.AddRange(_junctions.ReasonsOf(section));
+        reasons.AddRange(FootbridgeReasonsOf(section));
         reasons.AddRange(RoadPlanLimits.ReasonsOf(
             _asked.Sections[section], _plan.Sections[section], _rules.Types[_plan.Sections[section].TypeId]));
         var reused = _reused[section].Select(road => road is not null).ToList();
@@ -170,7 +193,8 @@ internal sealed partial class RoadPlanChecks
     public RoadSectionSurface SurfaceOf(int section)
     {
         var source = StripSourceOf(section);
-        if (source.Pieces.Count == 0)
+        // A footbridge leaves the ground as it is.
+        if (source.Pieces.Count == 0 || IsFootbridge(section))
         {
             return new([], []);
         }

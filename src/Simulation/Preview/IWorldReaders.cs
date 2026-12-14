@@ -17,6 +17,13 @@ public interface IRoadEarthworksReader
         ImmutableArray<RoadNodeCells> nodes = default);
 }
 
+/// <summary>The water of today, which a roads plan only shows: no rule of it reads the water (roads rule 9).
+/// </summary>
+public interface IRoadWaterReader
+{
+    int DepthMm(CellIndex cell);
+}
+
 /// <summary>
 /// Everything a plan evaluator may read of the world (ADR-0016 D8). Each owner of a plan type adds here the
 /// reading interfaces its rules need, so that the readers of the state and those of a capture offer the same.
@@ -30,4 +37,7 @@ public interface IWorldReaders
     /// <summary>Only the readers that price a roads plan have it.</summary>
     IRoadEarthworksReader Earthworks =>
         throw new NotSupportedException("These readers cannot evaluate the earthworks of a road.");
+
+    /// <summary>Only the readers that show the water have it.</summary>
+    IRoadWaterReader? Water => null;
 }

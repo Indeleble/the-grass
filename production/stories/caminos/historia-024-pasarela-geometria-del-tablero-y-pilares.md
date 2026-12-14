@@ -1,7 +1,7 @@
 # Historia 024: Pasarela: geometría del tablero y de los pilares
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (espera a la 016)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -23,6 +23,15 @@
 - Obligatorio: cotas en 0,1 mm; desempate por menor índice de celda.
 - Prohibido: validar con el agua del momento.
 - Límite: proporcional al largo de la pasarela.
+
+## Partición propuesta (2026-12-14, sin aprobar)
+La 016 no está implementada (`RouteGrid.cs` no existe). Además, la historia entera pasa de 6 archivos: faltan en su lista `RoadPlanTopology.cs` (cruzar un camino sin unirse), `RoadPlanEvaluator.cs` e `IWorldReaders.cs` (edificios y acopios).
+
+| Parte | Criterios | Archivos | Depende de |
+|---|---|---|---|
+| 024a, tablero y pilares en el plano | CA-61, 61b, 61c, 62g, 62i, 36c | FootbridgeGeometry, FootbridgePiers, FootbridgePlan, RoadPlanEvaluator | 017 (hecha) |
+| 024b, sobre y bajo caminos | CA-62c, 62f, 62h, 62j, 62k | RoadPlanTopology, FootbridgePiers, FootbridgePlan, RoadPlanEvaluator, IWorldReaders | 024a |
+| 024c, el paso | CA-60, 60b, 62, 62b | StepPassability, RouteGrid | 024a, 016 |
 
 ## Criterios de aceptación
 - [ ] CA-61 y CA-61b: el tablero no corta el terreno en todo su largo y su ancho (a 0,00 m sobre la loma, no; a 0,25 m y 0,50 m, sí; sin holgura mínima).
