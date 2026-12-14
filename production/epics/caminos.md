@@ -74,7 +74,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 022 | Determinismo de la red con SimCli | Integración | Bloqueada (021, montaje 019) | 0002 | — |
 | 023 | Agua de un sitio | Integración | Lista | 0014, 0010 | P-R |
 | 024 | Pasarela: geometría del tablero y de los pilares (partida en 024a a 024c) | — | Partida | — | — |
-| 024a | Pasarela: tablero y pilares en el plano | Lógica | Lista | 0016, 0004 | P-R |
+| 024a | Pasarela: tablero y pilares en el plano | Lógica | Implementada | 0016, 0004 | P-R |
 | 024b | Pasarela: pasar sobre y bajo caminos, edificios y acopios | Lógica | Bloqueada (024a) | 0016, 0004 | P-R |
 | 024c | Pasarela: el paso de los colonos | Lógica | Bloqueada (024a) | 0014, 0004 | P-R |
 | 025 | Factores de superficie por sustrato en tabla propia | Datos | Implementada | 0007 | — |

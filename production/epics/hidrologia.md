@@ -90,7 +90,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Implementada | 0001, 0020 | P-W |
 | 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Implementada | 0001 | P-W |
 | 043 | Acarreo entero del resto por cara (D40) | Lógica | Implementada | 0001, 0004 | P-W |
-| 044 | Activar solo el trozo vecino al que el agua puede llegar (D103), gemela y GPU | Lógica | Lista | 0001 | P-W, P-G |
+| 044 | Activar solo el trozo vecino al que el agua puede llegar (D103), gemela y GPU | Lógica | Implementada | 0001 | P-W, P-G |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
