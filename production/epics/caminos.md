@@ -1,5 +1,5 @@
 # Épica: Caminos
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 27 (7 implementadas sin cerrar, 20 listas; contadas en las cabeceras el 2026-12-13)
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 31 (la 010 partida en 010a a 010d, D72, 2026-12-14; el estado de cada una, en la tabla)
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**) · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; código compartido en `Simulation.Geometry`, `Preview` y `Routing`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]`
 > Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-hidrologia-caminos-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
@@ -52,7 +52,11 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 007 | Alzado «rasante fija» y ajustes de altura | Lógica | Implementada | 0016, 0004 | P-R |
 | 008 | Radio, ancho y motivos del plano | Lógica | Implementada | 0016 | P-R |
 | 009 | Trabajo, madera y plantas del plano | Lógica | Implementada | 0004 | P-R |
-| 010 | Confirmar y construir en modo de validación | Integración | Bloqueada | 0003, 0016 | P-R |
+| 010 | Confirmar y construir (partida en 010a a 010d) | — | Partida | — | — |
+| 010a | El plano publica cotas y costes | Lógica | Lista | 0016, 0004 | P-R |
+| 010b | Confirmar el plano (`roads.build`) | Integración | Bloqueada (010a) | 0003, 0016 | P-R |
+| 010c | Obra en modo de validación y cancelar | Integración | Bloqueada (010b, terraformación 014c) | 0003, 0016 | P-R |
+| 010d | La pasarela al construir | Integración | Bloqueada (017, 024, 018, 010c) | 0003, 0016, 0014 | P-R |
 | 011 | Editar y desmantelar la red | Lógica | Lista | 0003 | P-R |
 | 012 | Factor de velocidad (F1) | Lógica | Implementada | 0014, 0004 | P-R |
 | 013 | Transitabilidad del paso | Lógica | Implementada | 0014 | P-R |
@@ -77,13 +81,13 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 - **TD-204 (alta):** un evaluador podría escribir en el estado desde la vista previa; disparador, el primer evaluador concreto (historia 004). **TD-245 (alta):** la tira absorbida en una unión compuesta no casa con la unión del otro extremo; antes de la 005. La principal decide si entran en esas historias.
 - TD-305 (vértice compartido por dos tiras) va con TD-245. **Las dos se corrigen antes de la 005** en una historia de geometría compartida (sin escribir; la escribe la principal). `[PREGUNTA: aplicada la recomendada]`
 - La vista previa en juego necesita `geometria-compartida/historia-015` (`WorldCapture`); los tests del evaluador usan lectores de prueba.
-- **Terraformación antes de confirmar y construir** (D3 del usuario, 2026-12-12): la 010 depende de `terraformacion/historia-014a` (puerto de encargos de un camino) y, con ella, de terraformación 001 a 009. No hay rechazo provisional de los trazados que ajustan el terreno.
+- **Terraformación antes de confirmar y construir** (D3 del usuario, 2026-12-12): la 010a y la 010b dependen de `terraformacion/historia-014a` (puerto de encargos de un camino) y, con ella, de terraformación 001 a 009. No hay rechazo provisional de los trazados que ajustan el terreno.
 - **Raíz de composición** (D2 del usuario): registrar comandos y códecs, procesos (`roads.route_grid`, agua de un sitio, corte de la pasarela, `roads.rescue`, `roads.daily`), secciones de guardado y de hash, y las tablas de `data/` en SimCli y el juego es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register` y su `ProcessDeclaration`; no tocan la raíz. La 022 espera a ese cableado.
 - **Registrar una tabla de `data/`** obliga a tocar tres sitios: `tools/SimCli/Program.cs` (`LoadContent`), `tests/Simulation.Tests/Content/DataFolderTests.cs` (`LoadBaseGame`) y `tests/Simulation.Tests/Time/WorldTimeDataTests.cs` (lista duplicada). De las historias de caminos desde la 003, solo la 025 registra una tabla nueva (`road_surfaces`).
 
 ## Orden
 1. 003 → 004 → (005 tras TD-245/305) · 006 → 007 · 008 · 009.
-2. Terraformación 001 a 009 y 014a → **010** → 011 (→ terraformación 014b).
+2. Terraformación 001 a 009 y 014a → **010a** (en paralelo con terraformación 014c) → **010b** → **010c** → 011 (→ terraformación 014b). La 010d, tras 017, 024 y 018. El montaje en la partida es `montaje/historia-019`. Donde otra historia dice «depende de la 010»: 016 y 021, de la 010b; 011, de la 010c.
 3. 012 (con el traslado de `RoadMovementParameters`) · 013 · 014 → 015.
 4. 016 → 023 → 019 → 020; 017 → 024 → 018.
 5. 021 (tras 015, 016 y 023) → 022 (tras el cableado de ADR-0029).

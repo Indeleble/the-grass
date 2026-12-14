@@ -1,0 +1,70 @@
+# Historia 010a: El plano publica cotas y costes
+
+> **Épica**: caminos (`production/epics/caminos.md`)
+> **Estado**: Lista (2026-12-14: comprobada contra `main`)
+> **Capa**: Funcionalidad
+> **Tipo**: Lógica
+> **Estimación**: M
+> **Rama**: historia/caminos-010a-plano-con-cotas-y-costes
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-14
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
+**Origen**: decisión D72; primera parte de la 010.
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), reglas 3, 4, 6 y F5
+**Pruebas**: CA-96 de `mundo/terraformacion/pruebas.md` (parte de cotas)
+**Requisitos**: TR-cam-008, TR-trazado-010
+**ADR**: ADR-0016 (aprobado), D7 y D8; ADR-0004 (aprobado)
+**Resumen del ADR**: el evaluador es puro, solo recibe lectores y publica partes, motivos y costes que entran en la huella.
+**Versión del ADR**: la vigente al empezar
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: cantidades exactas; IDs en inglés.
+- Prohibido: que el evaluador reciba un puerto de escritura.
+- Límite: sin impacto esperado.
+
+## Criterios de aceptación
+- [ ] Costes del plano (pendientes desde la 009): el plano publica el trabajo de la superficie de cada tramo (`build_hours_per_m2` de su tipo) y el de su terraformación. Sin pasarelas, la madera es cero.
+- [ ] CA-96 (terraformación): la plataforma de una unión en ladera de 10° es horizontal de lado y baja 10° en el sentido de la ladera. (Aquí, las cotas que publica el plano; la completa 010b.)
+- [ ] El plano da, por tramo, la cota de cada celda de su franja y las plataformas de sus uniones, con la misma forma que pide el puerto de terraformación (`TargetCell`, `JunctionPlatform`).
+
+## Notas de implementación
+- La interfaz de lectura de movimientos de tierra (evaluar un encargo sin crearlo, con la firma de `IRoadWorkOrders.Evaluate`) se declara en `IWorldReaders.cs`; los tests usan un doble. La implementa terraformación en la 010b (una línea en `RoadWorkOrders.cs`), para no chocar con terraformación 014c.
+- El trabajo de terraformación es la suma de `Work` de los `Segments` de la evaluación.
+- `[PREGUNTA: aplicada la recomendada]` El trabajo se publica con un solo ID de coste, `road_work`, en milisegundos.
+- Las plantas no se cuentan aún: no hay lector de plantas (llegan en la 010c, con doble).
+- Las tasas llegan a `RoadPlanRules` como argumentos ya convertidos; quién las lee de `data/` es el montaje.
+- Son 6 archivos de `src/`, sin margen: un séptimo obliga a parar y consultar.
+
+## Fuera de alcance
+- `roads.build`, red como lector y encargos (010b). Plantas (010c). Pasarelas (010d). Muros automáticos.
+
+## Archivos
+- src/Simulation/Roads/RoadPlan.cs
+- src/Simulation/Roads/RoadPlanEvaluator.cs
+- src/Simulation/Roads/RoadPlanJunctions.cs (hoy calcula las plataformas y no las publica)
+- src/Simulation/Roads/TerrainFollowingProfile.cs
+- src/Simulation/Roads/RoadPlanSurface.cs (nuevo)
+- src/Simulation/Preview/IWorldReaders.cs
+- tests/Simulation.Tests/Roads/RoadPlanSurfaceTests.cs
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/caminos/historia-005-evaluador-uniones-y-limites.md a historia-009-trabajo-madera-y-plantas.md; production/stories/terraformacion/historia-014a-1-puerto-lector-y-grupo-del-camino.md y historia-014a-2-plataforma-de-la-union.md (todas implementadas)
+- Desbloquea: production/stories/caminos/historia-010b-confirmar-el-plano.md
+- En paralelo con: production/stories/terraformacion/historia-014c-cancelar-y-leer-el-encargo-de-un-camino.md (sin archivos comunes)
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
