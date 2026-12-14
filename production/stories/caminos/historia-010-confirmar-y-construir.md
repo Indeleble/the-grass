@@ -1,13 +1,35 @@
 # Historia 010: Confirmar y construir en modo de validación
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista (tras terraformación 014a-1 y 014a-2)
+> **Estado**: Bloqueada (2026-12-14: no está lista contra `main` y pasa de 6 archivos; ver «Comprobación de preparación»)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: L
 > **Rama**: historia/caminos-010-confirmar-y-construir
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-14
+
+## Comprobación de preparación (2026-12-14, sesión r131-caminos)
+Veredicto: **BLOCKED**. No se ha escrito código ni tests.
+
+**Qué falta en `main`**
+1. **Pasarelas en el plano.** La 017 no está implementada (tampoco 018 ni 024) y `RoadPlanSection` no distingue una pasarela. CA-40e, CA-40f, CA-41 y los casos de pasarela de CA-64 y CA-70 no se pueden cumplir. La historia no declara esa dependencia. La madera solo la gastan las pasarelas: hoy no hay nada que reservar.
+2. **Cancelar el encargo.** `IRoadWorkOrders` solo tiene `Evaluate` y `Create`. CA-54 y `roads.cancel` necesitan que terraformación ofrezca cancelar (y que caminos pueda leer el estado del encargo para CA-21), en `src/Simulation/World/Terraforming/`.
+3. **Costes del plano.** El evaluador no publica ninguno (009, desviación) ni las cotas por celda que pide el encargo: el alzado es interno. El trabajo de terraformación sale de `Evaluate`, que está en un puerto de escritura; la vista previa solo puede recibir lectores (ADR-0016, D8). Hace falta una interfaz de lectura.
+4. **La red no se puede leer.** `RoadNetwork` no implementa `IRoadNetworkReader` (faltan `Axis` y `SectionsNear`) y nada implementa `IRoadFootprintReader`.
+5. **La partida no monta** terraformación ni caminos (`SessionStates`), así que `roads.build` no puede llegar a la raíz de composición. La historia ya lo deja fuera.
+
+**Tamaño.** Además de los 6 archivos de la lista hacen falta, al menos, `RoadPlanEvaluator.cs`, `RoadPlan.cs`, `TerrainFollowingProfile.cs`, el lector de huellas, el avance de la obra y `RoadWorkOrders.cs`: unos 12.
+
+**Partición propuesta** `[PREGUNTA]`
+| Orden | Parte | Criterios | Archivos |
+|---|---|---|---|
+| 1 | **010a, el plano publica cotas y costes** (superficie por tramo, plataformas, trabajo de superficie y de terraformación; sin pasarelas) | costes de 009; CA-96 en la parte de cotas | `RoadPlan.cs`, `RoadPlanEvaluator.cs`, `TerrainFollowingProfile.cs`, `RoadPlanSurface.cs` (nuevo), interfaz de lectura de movimientos de tierra (nuevo) |
+| 1 | **Terraformación: cancelar y leer el encargo de un camino** (puede ir en paralelo con 010a) | base de CA-54 y CA-21 | `World/Terraforming/RoadWorkOrders.cs` |
+| 2 | **010b, `roads.build`** (comando, códec, huella, `Clamped`, `IsConfirmable`, un encargo por tramo, la red como lector) | 1.º, 2.º, CA-96, CA-64 y CA-70 sin pasarela | `BuildRoadCommands.cs`, `BuildRoadCodecs.cs`, `BuildRoadHandler.cs`, `RoadTerraformingRequest.cs`, `RoadNetwork.cs` |
+| 3 | **010c, obra en modo de validación y cancelar** (incluye esperar al tramo anterior: revisión de terraformación 014a-1, punto 3) | CA-21, CA-22, CA-54 | `CancelRoadHandler.cs`, avance de la obra, lector de huellas, puerto de plantas con su doble |
+| Tras 017, 024 y 018 | **Pasarela al construir** (madera publicada y reservada) | CA-40e, CA-40f, CA-41, pasarela de CA-64 y CA-70 | por detallar |
+| Aparte | **Montaje de caminos en la partida** (`SessionRoads.cs`), tras integrar o descartar `sesion/r113-montaje` | — | por detallar |
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
