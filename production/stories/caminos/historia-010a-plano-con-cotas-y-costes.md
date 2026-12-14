@@ -1,11 +1,11 @@
 # Historia 010a: El plano publica cotas y costes
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista (2026-12-14: comprobada contra `main`)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/caminos-010a-plano-con-cotas-y-costes
+> **Rama**: sesion/r135-caminos
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-14
 
@@ -55,7 +55,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Roads.RoadPlanSurfaceTests"` → 10 fallan, 1 pasa.
+- `System.NotImplementedException ... RoadPlanEvaluator.SurfacesOf` (franja y plataformas).
+- `Assert.Equal() Failure: Expected [road_work, 144000000] Actual []` (costes).
+- Pasa sin implementación solo `Costs_OfASectionThatIsNotBuildable_AreNone`: es la guarda de lo que no debe cobrarse.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

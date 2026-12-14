@@ -236,6 +236,8 @@ public sealed class RoadPlanJunctionsTests
         public IRoadNetworkReader Roads => roads;
 
         public ITerrainReader Terrain => TestTerrain.Flat;
+
+        public IRoadEarthworksReader Earthworks { get; } = new TestEarthworks();
     }
 
     // Stands for the readers of the state, over a real network whose sections share the nodes at one place.
@@ -301,6 +303,8 @@ internal static class RoadRulesOfData
             // Rises over 2 m at the resolution of the grid: 15° (dirt road) and a steeper type of 30°.
             new RoadElevationRules(8_000, 500, 8_000, [267_950, 577_350]),
             // min_curve_radius_m, min_width_m and max_width_m of the dirt road, for both types.
-            [new(3_000, 1_500, MaxRoadWidthMm), new(3_000, 1_500, MaxRoadWidthMm)]);
+            [new(3_000, 1_500, MaxRoadWidthMm), new(3_000, 1_500, MaxRoadWidthMm)],
+            // 0.5 h/m² (dirt road) and 1 h/m², in milliseconds.
+            [new(1_800_000), new(3_600_000)]);
     }
 }

@@ -34,6 +34,10 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         }
     }
 
+    /// <summary>One surface per section of the plan, in its order.</summary>
+    public ImmutableArray<RoadSectionSurface> SurfacesOf(in RoadPlan plan, IWorldReaders world) =>
+        throw new NotImplementedException();
+
     private static PlanPartClass ClassOf(List<ClassedReason> reasons) =>
         reasons.Count == 0 ? PlanPartClass.Buildable : reasons.Max(reason => reason.Class);
 }

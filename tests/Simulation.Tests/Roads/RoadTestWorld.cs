@@ -1,18 +1,43 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Tests.Roads;
 
-/// <summary>The readers of a test: a network and a terrain.</summary>
-internal sealed class RoadTestWorld(IRoadNetworkReader roads, ITerrainReader terrain) : IWorldReaders
+/// <summary>The readers of a test: a network, a terrain and what its earthworks would take.</summary>
+internal sealed class RoadTestWorld(
+    IRoadNetworkReader roads, ITerrainReader terrain, IRoadEarthworksReader? earthworks = null) : IWorldReaders
 {
     public IRoadNetworkReader Roads => roads;
 
     public ITerrainReader Terrain => terrain;
+
+    public IRoadEarthworksReader Earthworks { get; } = earthworks ?? new TestEarthworks();
+}
+
+/// <summary>Stands for terraforming: it keeps what it is asked and answers segments of the given work.</summary>
+internal sealed class TestEarthworks(params long[] workMs) : IRoadEarthworksReader
+{
+    public List<(TargetCell[] Strip, ImmutableArray<JunctionPlatform> Platforms)> Asked { get; } = [];
+
+    public WorkOrderEvaluation Evaluate(
+        RoadGroupId group,
+        ReadOnlySpan<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms = default,
+        ImmutableArray<RoadNodeCells> nodes = default)
+    {
+        Asked.Add((surface.ToArray(), platforms));
+        return new(
+            ReasonCode.None, [], [.. workMs.Select(ms => new SegmentDefinition(SegmentTask.Cut, new Duration(ms)))], []);
+    }
 }
 
 /// <summary>A network of straight sections, whose axis is the line between their nodes.</summary>
