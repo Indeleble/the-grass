@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
+
+// The GPU harness compares the chunks the GPU chooses with those of the twin (hidrología 044, CA-HID044-8).
+[assembly: InternalsVisibleTo("WaterGpu.Harness")]
 
 namespace TheGrass.Simulation.Water;
 
