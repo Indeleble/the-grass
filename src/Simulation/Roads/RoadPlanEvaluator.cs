@@ -87,6 +87,16 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         return [.. Enumerable.Range(0, plan.Sections.Length).Select(checks.SurfaceOf)];
     }
 
+    /// <summary>The pillars of each section of the plan, in its order: the ones the view draws.</summary>
+    public ImmutableArray<ImmutableArray<FootbridgePier>> PiersOf(in RoadPlan plan, IWorldReaders world)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(world);
+        var checks = new RoadPlanChecks(plan, world, _rules);
+
+        return [.. Enumerable.Range(0, plan.Sections.Length).Select(checks.PiersOf)];
+    }
+
     private static PlanPartClass ClassOf(List<ClassedReason> reasons) =>
         reasons.Count == 0 ? PlanPartClass.Buildable : reasons.Max(reason => reason.Class);
 }

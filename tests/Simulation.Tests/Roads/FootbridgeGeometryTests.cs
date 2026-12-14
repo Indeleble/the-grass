@@ -50,7 +50,7 @@ public sealed class FootbridgeGeometryTests
         AssertBuildableOr(isBuildable, "deck_cuts_terrain", part);
     }
 
-    // CA-61 and CA-61b: the ridge runs along one side, between the edges of the deck and short of its axis.
+    // CA-61 and CA-61b: the ridge runs under one edge of the deck, all along it.
     [Fact]
     public void Deck_DoesNotCutARidgeAlongItsLength()
     {
@@ -133,9 +133,11 @@ public sealed class FootbridgeGeometryTests
         var evaluation = new PlanEvaluation();
         new RoadPlanEvaluator(Rules).Evaluate(Plan(road), world, evaluation);
 
-        var reason = Assert.Single(Assert.Single(evaluation.Parts).Reasons);
-        Assert.Equal(RoadPlanReasons.AdjustedHeight, reason.Code);
-        Assert.Equal([0, 10_000], reason.Parameters);
+        var part = Assert.Single(evaluation.Parts);
+        Assert.Equal(PlanPartClass.Adjusted, part.Class);
+        Assert.Contains(RoadPlanReasons.JoinedNode, part.Reasons.Select(reason => reason.Code));
+        var height = Assert.Single(part.Reasons, reason => reason.Code == RoadPlanReasons.AdjustedHeight);
+        Assert.Equal([0, 10_000], height.Parameters);
     }
 
     private static void AssertBuildableOr(bool isBuildable, string code, PlanPart part)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -11,8 +12,9 @@ namespace TheGrass.Simulation.Roads;
 /// the radius of that type.</summary>
 /// <param name="TypeId">The road type whose sections are footbridges.</param>
 /// <param name="MaxPierHeightMm">`max_pier_height_m`.</param>
+/// <param name="MaxPierSpacingMm">`max_pier_spacing_m`: the longest span of its wood.</param>
 /// <param name="Rates">The work and wood of its deck and pillars (F5).</param>
-public sealed record RoadFootbridgeRules(int TypeId, int MaxPierHeightMm, RoadWorkRates Rates);
+public sealed record RoadFootbridgeRules(int TypeId, int MaxPierHeightMm, int MaxPierSpacingMm, RoadWorkRates Rates);
 
 /// <summary>What the evaluator says of footbridges besides what it says of any section.</summary>
 public static class FootbridgePlan
@@ -27,6 +29,10 @@ public static class FootbridgePlan
     /// <summary>Not buildable: a pillar taller than the maximum. Parameters: its height and the maximum, in mm.
     /// </summary>
     public const string PillarTooTall = "pillar_height";
+
+    /// <summary>Not buildable: the ground cuts the deck. Parameter: how far it stands above it at worst, in mm.
+    /// </summary>
+    public const string DeckCutsTerrain = "deck_cuts_terrain";
 
     /// <summary>Note: water under a footbridge of the plan today. Parameters: the section of the plan and its
     /// depth in mm.</summary>
@@ -45,6 +51,11 @@ internal sealed partial class RoadPlanChecks
     private const int PointsPerSpacing = 4;
 
     public bool IsFootbridge(int section) => _plan.Sections[section].IsDeck;
+
+    /// <summary>The pillars of a footbridge; none for any other section.</summary>
+    public ImmutableArray<FootbridgePier> PiersOf(int section) => IsFootbridge(section)
+        ? FootbridgePiers.Along(_topology[section].Axis.AsSpan(), _rules.Footbridge!.MaxPierSpacingMm, _shape)
+        : [];
 
     /// <summary>The deck and the pillars of a footbridge (F5).</summary>
     public RoadWorkCost FootbridgeCostOf(int section)
@@ -86,7 +97,24 @@ internal sealed partial class RoadPlanChecks
             yield return ClassedReason.NotBuildable(FootbridgePlan.JunctionOnDeck, 0);
         }
 
-        var tallest = GapsUnder(section).Max(sample => sample.Fine);
+        foreach (var reason in DeckAndPierReasonsOf(section))
+        {
+            yield return reason;
+        }
+    }
+
+    // The physical limits of rule 9.
+    private IEnumerable<ClassedReason> DeckAndPierReasonsOf(int section)
+    {
+        var intrusion = IntrusionOf(section);
+        if (intrusion > 0)
+        {
+            // Rounded up, so that a cut is never reported as none.
+            var cut = (intrusion + GroundSurface.FineOfMm(1) - 1) / GroundSurface.FineOfMm(1);
+            yield return ClassedReason.NotBuildable(FootbridgePlan.DeckCutsTerrain, cut);
+        }
+
+        var tallest = TallestPierOf(section);
         var max = _rules.Footbridge!.MaxPierHeightMm;
         if (tallest > GroundSurface.FineOfMm(max))
         {
@@ -95,6 +123,28 @@ internal sealed partial class RoadPlanChecks
         }
     }
 
+    private long IntrusionOf(int section)
+    {
+        var deckAt = _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]);
+
+        return FootbridgeGeometry.Intrusion(
+            [.. PointsAlong(section)], _plan.Sections[section].WidthMm,
+            distance => (long)deckAt(distance) * GroundSurface.FinePerTenthMm, new GroundSurface(_terrain));
+    }
+
+    // From the natural ground to the deck, only where a pillar stands.
+    private long TallestPierOf(int section)
+    {
+        var deckAt = _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]);
+        var ground = new GroundSurface(_terrain);
+
+        return PiersOf(section).Max(pier => GapAt(
+            deckAt, ground, (long)Exact.Rounded(pier.DistanceTenthMm, GroundSurface.TenthMmPerMm), pier.Point));
+    }
+
+    private static long GapAt(Func<long, int> deckAt, GroundSurface ground, long distanceMm, Mm2 point) =>
+        ((long)deckAt(distanceMm) * GroundSurface.FinePerTenthMm) - ground.FineAt(point);
+
     // The height of the deck over the natural ground, in the fine units of the ground.
     private List<(long DistanceMm, long Fine)> GapsUnder(int section)
     {
@@ -102,8 +152,7 @@ internal sealed partial class RoadPlanChecks
         var ground = new GroundSurface(_terrain);
 
         return [.. PointsAlong(section).Select(sample => (
-            sample.DistanceMm,
-            ((long)deckAt(sample.DistanceMm) * GroundSurface.FinePerTenthMm) - ground.FineAt(sample.Point)))];
+            sample.DistanceMm, GapAt(deckAt, ground, sample.DistanceMm, sample.Point)))];
     }
 
     // Points of the axis no farther apart than a quarter of the node spacing, its ends and vertices included.
