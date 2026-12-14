@@ -1,7 +1,7 @@
 # Historia 024c: Pasarela: el paso de los colonos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a las 024a y 016)
+> **Estado**: Bloqueada (espera a la 024a; la 016, implementada)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
