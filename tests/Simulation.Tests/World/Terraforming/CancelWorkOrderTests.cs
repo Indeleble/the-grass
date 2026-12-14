@@ -170,7 +170,7 @@ public class CancelWorkOrderTests
     {
         var game = new Game();
         var store = game.Storage("wood", 5 * CubicMetre);
-        var order = game.Walled(StepDirection.East, Cell(10, 10), Cell(10, 11));
+        var order = game.Walled(StepDirection.East, [Dig(Cells(50, 50, 1))], Cell(10, 10), Cell(10, 11));
         var walls = game.Segments(order).Take(2).ToArray();
         game.Reserve(walls);
         game.Apply(walls[0]);
