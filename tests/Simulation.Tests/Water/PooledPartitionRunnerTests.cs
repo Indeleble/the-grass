@@ -5,7 +5,18 @@ using Xunit;
 
 namespace TheGrass.Simulation.Tests.Water;
 
+/// <summary>
+/// Alone, for the tests that need threads of the pool at the same time or that take them all: run beside the rest
+/// of the suite, its tests would find the pool busy, and theirs would.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class ThreadPoolAlone
+{
+    public const string Name = "thread pool";
+}
+
 /// <summary>The runner of the CPU twin on the thread pool (decision D79).</summary>
+[Collection(ThreadPoolAlone.Name)]
 public sealed class PooledPartitionRunnerTests
 {
     // Only so that a broken runner fails the test instead of hanging it.
@@ -63,6 +74,57 @@ public sealed class PooledPartitionRunnerTests
 
         Assert.Equal("partition 9", thrown.Message);
         Assert.All(runs, count => Assert.Equal(1, count));
+    }
+
+    // The simulation thread is not of the pool: a section must end even when no thread of the pool is free.
+    [Fact]
+    public void Run_FromItsOwnThreadWhileThePoolIsBusy_EndsWithoutThePool()
+    {
+        var runner = new PooledPartitionRunner(4);
+        var runs = new int[64];
+
+        var ended = WhileThePoolIsBusy(() =>
+        {
+            var simulation = new Thread(() =>
+                runner.Run(runs.Length, partition => Interlocked.Increment(ref runs[partition])));
+            simulation.Start();
+            return simulation.Join(Patience);
+        });
+
+        Assert.True(ended);
+        Assert.All(runs, count => Assert.Equal(1, count));
+    }
+
+    // Caps the pool at its minimum and blocks every thread it has; then restores it.
+    private static bool WhileThePoolIsBusy(Func<bool> action)
+    {
+        ThreadPool.GetMaxThreads(out var maxWorkers, out var maxPorts);
+        ThreadPool.GetMinThreads(out var minWorkers, out _);
+        Assert.True(ThreadPool.SetMaxThreads(minWorkers, maxPorts));
+        using var release = new ManualResetEventSlim();
+        var started = 0;
+        try
+        {
+            // One more than fits, so that one waits in the queue as the work of the runner would.
+            for (var blocker = 0; blocker <= minWorkers; blocker++)
+            {
+                ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    Interlocked.Increment(ref started);
+                    release.Wait();
+                });
+            }
+
+            var expected = minWorkers - (Thread.CurrentThread.IsThreadPoolThread ? 1 : 0);
+            Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref started) >= expected, Patience));
+            return action();
+        }
+        finally
+        {
+            release.Set();
+            SpinWait.SpinUntil(() => Volatile.Read(ref started) > minWorkers, Patience);
+            ThreadPool.SetMaxThreads(maxWorkers, maxPorts);
+        }
     }
 
     [Theory]
