@@ -257,6 +257,27 @@ public class CpuWaterSolverFlowTests
         Assert.Equal(1_604, sheet.Water.ToArray().Sum());
     }
 
+    // Historia 029f, CA-HID029f-4: the wait the publication falls back on at p + R.
+    [Fact]
+    public void WaitSheet_HandsOverTheSheetOfTheStepAskedFor_OnlyOnce()
+    {
+        var shape = new GridShape(4, 2, 2);
+        using var solver = new CpuWaterSolver(
+            shape, WaterTestValley.Bed(shape, (_, _) => 3), WaterTestValley.Parameters, WaterTestValley.Runner);
+        solver.Load(new WaterState(shape));
+        solver.BeginStep(9, new WaterStepInput(), 2);
+        solver.RequestSheet(9);
+        solver.Advance(1);
+
+        Assert.Throws<InvalidOperationException>(() => solver.WaitSheet(9));
+
+        solver.Advance(1);
+
+        Assert.Throws<InvalidOperationException>(() => solver.WaitSheet(8));
+        Assert.Equal(9, solver.WaitSheet(9).Step);
+        Assert.Throws<InvalidOperationException>(() => solver.WaitSheet(9));
+    }
+
     [Fact]
     public void InputsOfLaterStories_AreNotSilentlyIgnored()
     {

@@ -99,6 +99,7 @@ public class WaterContractsTests
             "WaterChunkSummary WaitSummary(Int64)",
             "Void RequestSheet(Int64)",
             "Boolean TryTakeSheet(WaterSheet ByRef)",
+            "WaterSheet WaitSheet(Int64)",
             "WaterState ExportState()",
         };
 
