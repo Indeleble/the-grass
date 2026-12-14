@@ -37,6 +37,7 @@ No dice cómo terminar el talud junto a un muro que queda.
 - [x] Las secciones de otro muro del mismo encargo siguen contando para el apoyo, también si comparten celdas con las que se demuelen y sujetan hacia otro lado. — `Evaluate_AWallBesideAnotherOfItsOrder_KeepsTheSupportOfTheOther` (compartir celda no es posible: ver Desviaciones)
 
 ## Notas de implementación
+- **D111 (2026-12-14), posterior a esta historia:** con D94 (historia 028), la demolición parcial solo se rechaza si el talud descalza lo que queda (corta bajo su base); en llano se admite. El rechazo «bajo su coronación» del primer criterio y la consecuencia descrita en la nota siguiente ya no rigen.
 - `[PREGUNTA: aplicada la recomendada]` Se aplica el texto de la especificación: se rechaza. **Consecuencia:** en un muro con desnivel apreciable, casi ninguna demolición parcial será construible, porque el talud desde las secciones demolidas llega en diagonal a la tierra de las que quedan. La alternativa (un remate del muro: el talud respeta la tierra de lo que queda y se admite un escalón lateral en los extremos del hueco) cambia la regla 9 y la regla 8 y necesita aprobación.
 - Solo se excluyen del talud y del apoyo las secciones que se demuelen (encargo, celda y lado alto).
 - Los tests de la 012b-1 que demuelen parte de un muro con desnivel y esperan que sea construible (`Evaluate_ContiguousSections_DemolishesOnlyThose`) pasan a rellenar el lado bajo, o a esperar el rechazo. Lo mismo los de la 012b-2 por segmentos.
