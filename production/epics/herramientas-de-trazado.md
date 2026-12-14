@@ -39,7 +39,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 ### Bases de la interfaz (D114)
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
 |---|---|---|---|---|---|
-| 007 ★ | [Avanzar la partida sin bloquear el hilo principal (TD-484)](../stories/herramientas-de-trazado/historia-007-avanzar-la-partida-sin-bloquear-el-hilo-principal.md) | Game | Integración | Lista | bucle-y-hash 015; render 006a y 018 (tecla) |
+| 007 ★ | [Avanzar la partida sin bloquear el hilo principal (TD-484)](../stories/herramientas-de-trazado/historia-007-avanzar-la-partida-sin-bloquear-el-hilo-principal.md) | Game | Integración | Implementada | bucle-y-hash 015; render 006a y 018 (tecla) |
 | 008 ★ | [Órdenes del jugador y sus resultados a la vista](../stories/herramientas-de-trazado/historia-008-ordenes-del-jugador-y-sus-resultados-a-la-vista.md) | Simulation | Integración | Implementada | — |
 | 009 ★ | [Seguimiento de las órdenes en cola](../stories/herramientas-de-trazado/historia-009-seguimiento-de-las-ordenes-en-cola.md) | Presentation | Lógica | Implementada | 008 |
 | 010 ★ | [Herramienta activa](../stories/herramientas-de-trazado/historia-010-herramienta-activa.md) | Presentation | Lógica | Implementada | — |
