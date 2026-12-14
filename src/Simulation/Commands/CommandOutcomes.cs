@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace TheGrass.Simulation.Commands;
 
@@ -20,10 +22,24 @@ internal sealed class CommandOutcomes : ICommandOutcomes
     // Only looked up, never iterated. Reused between steps, so that it stops allocating.
     private readonly Dictionary<CommandTicket, CommandOutcome> _byTicket = [];
 
+    // The same outcomes, in the order they applied.
+    private readonly List<CommandOutcome> _inOrder = [];
+
+    // A span, so that reading them at every step does not allocate.
+    public ReadOnlySpan<CommandOutcome> InOrder => CollectionsMarshal.AsSpan(_inOrder);
+
     public bool TryGet(CommandTicket ticket, out CommandOutcome outcome) =>
         _byTicket.TryGetValue(ticket, out outcome);
 
-    public void Add(in CommandOutcome outcome) => _byTicket.Add(outcome.Ticket, outcome);
+    public void Add(in CommandOutcome outcome)
+    {
+        _byTicket.Add(outcome.Ticket, outcome);
+        _inOrder.Add(outcome);
+    }
 
-    public void Clear() => _byTicket.Clear();
+    public void Clear()
+    {
+        _byTicket.Clear();
+        _inOrder.Clear();
+    }
 }

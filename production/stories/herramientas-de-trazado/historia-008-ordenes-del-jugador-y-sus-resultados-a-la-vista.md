@@ -1,7 +1,7 @@
 # Historia 008: Las órdenes del jugador entran desde la vista y sus resultados se publican
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -37,7 +37,15 @@ El seguimiento en la vista (009) y el aviso agrupado de órdenes rechazadas (`in
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `aab80055`, no compila (CS1061, `GameSession` sin `PlayerInbox`) · **Verde final**: 6/6 de `PlayerOutcomePublisherTests`; rápidas 7759 + 1303; lentas de `Session` (14) y `Commands` (1); `dotnet format` limpio.
+
+Además de los archivos previstos se tocan `CommandOutcomes.cs` y `CommandQueue.cs` (los resultados no tenían orden de aplicación): 5 archivos sin contar tests.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED · Archivos: PlayerOutcomePublisher, CommandOutcomes, CommandQueue, GameSession, SessionProcesses
+1. Recorrer los resultados reservaba memoria en cada paso y el test del «día» corría seis — Consecuencia: basura por paso y test engañoso — Propuesta: arreglado en `67f57706`.
+
+`SessionProcesses.Publishers` tiene 5 parámetros: es el montaje de la raíz, sin sitio mejor para agruparlos.
 
 ## Dependencias
 - Depende de: nada pendiente (comandos 007 y la raíz de montaje 010a están en `main`). Si choca con 007 en `GameSession.cs`, van en serie.

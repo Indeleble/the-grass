@@ -102,7 +102,7 @@ public sealed class GameSession : ICreationWorld
         Processes = processes;
 
         // 8: publication.
-        var publishers = SessionProcesses.Publishers(game, states, channel, order);
+        var publishers = SessionProcesses.Publishers(game, states, Commands, channel, order);
         publishers.Register(water.Ceiling);
         Publishers = publishers;
         Terrain = states.Terrain;
@@ -147,6 +147,9 @@ public sealed class GameSession : ICreationWorld
     public SimulationWorld World { get; }
 
     public ISimulationView View { get; }
+
+    /// <summary>Where the player's orders go in, from any thread; what they gave is in the publications.</summary>
+    public IPlayerCommandInbox PlayerInbox => Commands.PlayerInbox;
 
     public SaveCoordinator Saves { get; }
 

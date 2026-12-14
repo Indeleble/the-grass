@@ -1,7 +1,7 @@
 # Historia 009: Seguimiento de las órdenes: en cola, aplicada, rechazada o retirada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 008)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -36,7 +36,13 @@ La marca «en cola» en el mundo (018) y el contador en pantalla; el aviso de ó
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `f024fc5f`, no compila (CS0234, no existe `Presentation.Tools`; CS0246, `OrderTracker` y `OrderLabel`) · **Verde final**: 8/8 de `OrderTrackerTests`; rápidas 1311 + 7759; `dotnet format` limpio.
+
+**Para 016 y 018**: quien tome las publicaciones llama a `OrderTracker.Read` con cada una; la herramienta recoge con `TakeSettled` las aplicadas, rechazadas y retiradas. Las órdenes en cola de una partida cargada reciben tiques nuevos y el seguidor no las conoce.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: OrderTracker, TrackedOrder
+1. Una partida guardada con órdenes en cola no las enseña «en cola» al cargarla: su tique cambia y no se guarda de quién eran — Consecuencia: el jugador no puede retirarlas desde su plano — Propuesta: deuda (disparador: guardar y cargar desde el juego, con la marca «en cola» de 018).
 
 ## Dependencias
 - Depende de: 008.
