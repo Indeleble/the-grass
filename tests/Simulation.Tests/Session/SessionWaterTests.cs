@@ -66,6 +66,30 @@ public sealed class SessionWaterTests
         Assert.Equal(ParametersOfData(), madeParameters);
     }
 
+    // D79: the CPU twin of a game computes with every core unless the host says otherwise.
+    [Fact]
+    public void TheCpuTwin_ComputesWithEveryCore() =>
+        Assert.Equal(System.Environment.ProcessorCount, SessionWater.CpuPartitions().ThreadCount);
+
+    // D79 and ADR-0002 D6: the threads change how long the water takes, never the game.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void AnHourOfTheRiver_WithEveryCoreOrOne_GivesTheSameHash()
+    {
+        var everyCore = PlayedWithTheRiver();
+        var request = SessionFixture.RequestWithRiver();
+        var ports = request.Ports with
+        {
+            WaterSolver = (shape, bed, parameters) =>
+                new CpuWaterSolver(shape, bed, parameters, new PartitionRunner(1)),
+        };
+        var oneThread = GameSession.Build(request with { Ports = ports });
+        SessionFixture.Run(oneThread, RiverSteps);
+
+        Assert.NotEqual(0, everyCore.Water.Publication.Summary!.At(new TerrainChunk(0)).WetCells);
+        Assert.Equal(oneThread.World.ComputeHash().Total, everyCore.World.ComputeHash().Total);
+    }
+
     // CA-MON018-2: three days of every water process, deferred states included, with a river that brings nothing;
     // the river of data/ costs about 100 s a day of game on this map.
     [Fact]

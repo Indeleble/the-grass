@@ -32,6 +32,9 @@ internal static class SessionWater
         new CpuWaterSolver(shape, bed, parameters, new PartitionRunner(1));
 #pragma warning restore CA2000
 
+    /// <summary>The partitions of the CPU twin a game gets unless its host gives another solver.</summary>
+    internal static PooledPartitionRunner CpuPartitions() => throw new System.NotImplementedException();
+
     public static MountedWater Mount(SessionBase game, TerrainGrid terrain)
     {
         var hydrology = game.Table<HydrologyParameters>().Get(0);
