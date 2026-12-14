@@ -119,5 +119,7 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D106 | Dos muros de encargos distintos comparten casilla en **L y en T** | terraformación 037 |
 | D107 | Al ampliar un muro, **puede torcer** en el extremo | terraformación 032/033, herramientas |
 | D108 | Al subir o bajar se escribe **cuánto** sube o baja | terraformación 030, herramientas |
+| D109 | La pasarela es **un tipo de camino** (misma orden y misma red) | caminos 017 |
+| D110 | Caminos 024 se **parte en tres**: 024a tablero y pilares, 024b pasar sobre y bajo, 024c paso de colonos (tras 016) | caminos 024 |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
