@@ -81,4 +81,6 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D67 | Terraformación 014a se **parte en tres**: puerto, lector y grupo del camino (CA-17e, CA-50a, CA-50b); plataforma de la unión (CA-96); nodos compartidos (CA-78). CA-50c, CA-50e y CA-50f pasan a la 014b | terraformación 014a, caminos 010 |
 | D68 | Terraformación 014b se **parte en dos**: 014b-1 «respetar caminos» (CA-17c, 32, 50c, 50e, 50f; tras la 014a-1) y 014b-2 borrado de lo pisado, pasarela y restos | terraformación 014b |
 | D69 | La conexión del solver de GPU con el juego (CA-HID029b-12) es una **historia propia** posterior a la 029c | hidrología 029b, 029c |
+| D70 | El hash que depende de cuándo llega la lámina pedida se arregla en una **historia pequeña aparte** antes de la 029c: la simulación la espera en el paso fijado, y al guardar se guarda también la pendiente | hidrología 029c, 029f |
+| D71 | Sin tarjeta gráfica capaz de calcular el agua, el juego **arranca y avisa** (en principio). `[PREGUNTA]` pendiente: cuál es el requisito mínimo de tarjeta gráfica | hidrología 029e |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
