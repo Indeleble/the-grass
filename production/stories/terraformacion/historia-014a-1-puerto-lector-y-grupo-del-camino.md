@@ -1,7 +1,7 @@
 # Historia 014a-1: Puerto, lector y grupo del camino
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001; 6 archivos justos, ver «Comprobación previa»)
+> **Estado**: Implementada (2026-12-14)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: L
@@ -25,11 +25,11 @@
 - Límite: proporcional a las celdas de la huella.
 
 ## Criterios de aceptación
-- [ ] **Puerto de encargos de un camino.** Terraformación ofrece la operación que usa caminos 010 para pedir el encargo de un tramo: grupo del camino y superficie objetivo (la plataforma de sus uniones llega en la 014a-2 y los nodos compartidos en la 014a-3). Se valida con la misma validación de la 007 y crea el encargo en el mismo comando que lo pide (atómico).
-- [ ] **Lector de caminos.** `IRoadFootprintReader` (huella, franja, rasante prevista y estado de cada tramo, grupo y nodos) es de solo lectura; los tests usan un doble.
-- [ ] CA-17e: el encargo que pide un camino de rasante fija, al ejecutarse, deja todos sus tramos.
-- [ ] CA-50a: dos tramos vecinos del mismo camino cuyos taludes comparten celdas no solapan; un encargo ajeno, sí.
-- [ ] CA-50b: entre encargos del mismo camino la tierra del corte va al relleno sin pasar por un acopio.
+- [x] **Puerto de encargos de un camino.** Terraformación ofrece la operación que usa caminos 010 para pedir el encargo de un tramo: grupo del camino y superficie objetivo (la plataforma de sus uniones llega en la 014a-2 y los nodos compartidos en la 014a-3). Se valida con la misma validación de la 007 y crea el encargo en el mismo comando que lo pide (atómico).
+- [x] **Lector de caminos.** `IRoadFootprintReader` (huella, franja, rasante prevista y estado de cada tramo, grupo y nodos) es de solo lectura; los tests usan un doble.
+- [x] CA-17e: el encargo que pide un camino de rasante fija, al ejecutarse, deja todos sus tramos.
+- [x] CA-50a: dos tramos vecinos del mismo camino cuyos taludes comparten celdas no solapan; un encargo ajeno, sí.
+- [x] CA-50b: entre encargos del mismo camino la tierra del corte va al relleno sin pasar por un acopio.
 
 ## Notas de implementación
 - Primera parte de la antigua 014a (partida el 2026-12-14, decisión D67). Las otras: 014a-2 (plataforma de la unión) y 014a-3 (nodos compartidos). CA-50c, CA-50e y CA-50f pasaron a la 014b.
@@ -62,8 +62,19 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit con rejilla real y doble de caminos, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): el test (commit anterior al de la implementación) no compilaba: faltaban `RoadGroupId`, `IRoadWorkOrders`, `RoadWorkOrders`, `IRoadFootprintReader` y `RoadSegmentFootprint`. Con ellos y la regla «cada celda compartida es del tramo anterior», CA-17e fallaba: dos celdas del segundo tramo no llegaban a su rasante.
+**Verde final** (lo rellena /dev-story): rápidas en verde (Presentation 1303, Simulation 7435); Terraforming y Architecture completas, 875; `RoadWorkOrderTests`, 19; `dotnet format --verify-no-changes` limpio.
+
+## Decisiones de implementación
+- `[PREGUNTA: aplicada la recomendada]` Celdas compartidas entre tramos del mismo camino: los taludes del tramo nuevo ceden ante el anterior; su área dibujada es suya (si no, no llega a su rasante), salvo la cota que otro ya planea igual. Si dos áreas piden cotas distintas en una celda, manda la última que se ejecute.
+- «Sin pasar por un acopio» (CA-50b) se cumple como dentro de un mismo encargo: la tierra del corte entra en un acopio ya comprometida con el grupo y nunca queda libre.
+- El grupo de los encargos de camino usa la mitad alta de `CommitGroupId` para no coincidir con los identificadores de encargo.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `World/Terraforming` (6) y `RoadWorkOrderTests.cs`
+1. `WorkOrders` pasa de 300 líneas — Consecuencia: cuesta más de leer y crecerá con 014a-3 y 015 — Propuesta: deuda (disparador: 014a-3, sacar las consultas de solape y grupo).
+2. Cancelar un tramo no suelta lo que los cortes de otros tramos guardan para sus rellenos hasta el siguiente relleno o corte del grupo — Consecuencia: tierra comprometida sin dueño si no queda ninguno — Propuesta: deuda (disparador: historia 015).
+3. Un tramo cuyas celdas ya planea entero otro anterior queda Terminado al crearse, antes de que se mueva la tierra — Consecuencia: caminos podría hacer su superficie antes de tiempo — Propuesta: deuda (disparador: caminos 010, orden entre tramos).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-007-confirmar-y-validez.md, production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md y production/stories/terraformacion/historia-009-balance-de-tierra.md
