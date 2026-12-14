@@ -1,7 +1,7 @@
 # Historia 029c: Solver de GPU: lecturas asíncronas, resumen, valores inválidos y medida
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Bloqueada — depende de la 041 (CA-HID029c-6), aún «Lista»; el bloqueo de CA-HID029c-5 lo resolvió la 029f (D70, 2026-12-14)
+> **Estado**: Implementada (2026-12-14, sesión r124-gpu)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -54,8 +54,27 @@ Casos del arnés: `summary-equals-twin`, `summary-served`, `summary-films`, `she
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: el arnés con ventana, con su salida anotada.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (f9a2672f, el solver solo con la firma de `LoadUnchecked`): `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case <los 12 casos>,sources-overflow` (con ventana): 11 casos «FAIL - NotImplementedException: The summary and the sheet of the GPU are hydrology 029c.»; `measure-export` y `sources-overflow` en PASS (no dependen de las lecturas).
+**Verde final** (38e75e4d y a014b966): los 12 casos en PASS, y los 30 anteriores del arnés también (`no-compute` con `--rendering-method gl_compatibility`). Las rápidas de la solución: 1303 + 7334, todas en verde. Las lentas de Water: 21/21 (9 min 53 s). Caso añadido en la revisión: `invalid-surface`, en PASS. Medidas (CA-7, mapa de 2000 × 2000 celdas, una GPU de escritorio, el resumen incluido):
+- películas tras una tormenta: 2 subpasos, 3,4 ms por paso;
+- embalse de 30 m: 865 subpasos con todo el mapa activo, 1159 ms por paso (≈ 1,34 ms por subpaso);
+- `ExportState` (la parada real del guardado): 95,6 ms (81,7 ms en el arranque en rojo).
+
+**Desviaciones**:
+- Archivos: además de los 3 listados, `GpuWaterSummary.cs` (nuevo; el despacho y la decodificación del resumen) y unos accesores en `GpuWaterSources.cs` y `GpuWaterCore.cs`, para copiar lo servido y lo que salió sin lecturas bloqueantes: 6 archivos de `src`, dentro del límite.
+- CA-5: `[PREGUNTA: aplicada la recomendada: la regla del hash está en la simulación (029f); el caso `late-readback` comprueba que las lecturas tomadas R pasos tarde dan los mismos resúmenes, la misma lámina y el mismo estado que las tomadas al momento, sin comparar con la gemela (la dinámica de la GPU no es la de la gemela bit a bit)]`.
+- CA-6: `[PREGUNTA: aplicada la recomendada: el núcleo recorta el caudal con min/max y un NaN cargado no llega al final de un paso; el caso `invalid-nan` resume el estado cargado sin paso (`SummarizeLoaded`, solo para el arnés)]`. La gemela rechaza en `BeginStep` lo que desbordaría (041); la GPU no conoce el agua sin leerla, así que lo marca y queda inválida al llegar el resumen.
+- CA-3: se resumen todos los trozos en cada paso, sin la caché de la 040; la medida lo permite.
+- Deuda heredada 1 (búferes de las fuentes por paso): la medida no lo pide; queda. Deuda heredada 2 (fondo + agua más allá de 32 bits): se cuenta en el núcleo de resumen y deja el solver inválido.
+- Contrato de la 041 en la GPU: un `Advance` que lanza deja el solver inválido hasta `Load`; `BeginStep` aún no (sus fuentes ya han escrito en la GPU si lanza después).
+- Sin soak: la 029c no cambia `Simulation`.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS (tras arreglar el obligatorio) · Archivos: GpuWaterSolver.cs, GpuWaterSummary.cs, GpuWaterReadback.cs, water_summary.glsl, GpuWaterSources.cs, GpuWaterCore.cs
+1. El recuento «fondo + agua más allá de int32» no tenía caso en el arnés. — Consecuencia: un cambio en el núcleo de resumen podía romperlo sin que nadie lo notara. — Propuesta: arreglado en el commit del caso `invalid-surface`.
+2. `GpuWaterSolver.cs` tiene 429 líneas (umbral ~300): es la fachada de buffers, fuentes, núcleo, resumen y lámina. — Consecuencia: crece con cada historia que la toca. — Propuesta: deuda (disparador: la 029e, que monta el solver; sacar la lámina a su propia clase).
+3. `BeginStep` de la GPU no deja el solver inválido si lanza después de despachar las fuentes (contrato de la 041). — Consecuencia: un fallo del dispositivo a mitad de `BeginStep` deja agua tomada sin paso. — Propuesta: deuda (disparador: la 029e o la historia que trate los fallos del dispositivo).
+4. El paso de un embalse de 30 m a 4 km cuesta 1159 ms (865 subpasos): a 4 ms de GPU por fotograma son unos 290 fotogramas por paso. — Consecuencia: a 1x puede no llegar al ritmo del paso del mundo. — Propuesta: medir con la partida montada (029e) frente al presupuesto de ADR-0001.
 
 ## Dependencias
 - Depende de: historia-029b-solver-de-gpu-nucleo.md; historia-029f-lamina-pedida-fuera-del-hash.md; historia-042-acceso-publico-del-agua.md; historia-008-retardo-y-estado-exportable.md; historia-041-fallo-a-mitad-de-paso.md
@@ -67,7 +86,7 @@ Casos del arnés: `summary-equals-twin`, `summary-served`, `summary-films`, `she
 
 ## Bloqueos
 - **Resuelto por D70 (2026-12-14)**: el usuario decidió sacar el arreglo a `historia-029f-lamina-pedida-fuera-del-hash.md` (implementada): el hash lleva el paso pedido hasta p + R, la lámina entra al publicarse, la simulación la espera con `IWaterSolver.WaitSheet` y el guardado la espera y la guarda. `GpuWaterSolver.WaitSheet` tiene solo la firma; implementarla es de esta historia. Lo que sigue es el análisis original.
-- **Dependencia abierta (2026-12-14)**: la 041 (solver inválido hasta `Load`, base de CA-HID029c-6) está «Lista», sin implementar. Además, esta historia es grande y de núcleo, y por «Cadenas de historias» no se encadena.
+- **Resuelto (2026-12-14)**: la 041 quedó implementada en la misma rama, y la principal encadenó las dos de forma explícita en el prompt de la sesión.
 - **CA-HID029c-5 y el hallazgo 3 de `production/informes/revisiones/codigo-2026-12-13.md`** (2026-12-14, sesión r124-gpu). El hash depende de cuándo llega la lámina pedida porque `WaterPublication.WriteState` escribe `_arrivedSheet` entre p y p + R (`src/Simulation/Water/WaterPublication.cs:46-54`). Eso está en `Simulation`, y ningún archivo de `Simulation` está en la lista de esta historia: por el prompt, la sesión para.
   - **Por qué no se arregla solo desde `WaterGpu`**: el solver podría retener la lámina y entregarla justo en p + R (`TryTakeSheet` con espera en ese paso), y el hash de la GPU ya no dependería de la llegada. Pero (a) el solver no conoce R (`WaterSolverParameters` no lo lleva; R sale de la instantánea cargada y una partida cargada conserva el suyo); (b) un `Try` que bloquea rompe el contrato de `IWaterSolver`; (c) una lámina pedida y aún en la GPU no se guarda (`ReadState`: «the twin hands it over at once»), así que guardar entre p y p + R y cargar lanza en p + R. Son reglas de la simulación, no del solver.
   - **Propuesta (la del hallazgo)**: entre p y p + R el hash lleva solo el paso pedido; la lámina entra en el estado al publicarse en p + R, esperándola entonces si no ha llegado (`IWaterSolver.WaitSheet`, simétrico de `WaitSummary`). Archivos que añadir a esta historia: `src/Simulation/Water/WaterPublication.cs`, `src/Simulation/Water/IWaterSolver.cs` y `src/Simulation/Water/CpuWaterSolver.cs` (y sus tests en `tests/Simulation.Tests/Water`). Con los 4 de `src/WaterGpu` ya listados, serían 7: por encima del límite de 6. `[PREGUNTA: recomendada: sacar el arreglo de `Simulation` a una historia pequeña propia, antes de la 029c, que cambia el hash de la gemela y por eso lleva soak; la 029c queda con CA-5 comprobado contra ella]`. Queda además sin decidir qué pasa al guardar con una lámina pedida y no llegada (hallazgo 5 y nota de la 016). `[PREGUNTA: recomendada: el guardado espera la lámina, como `Export` espera los resúmenes, y la guarda junto al paso pedido; no entra en el hash hasta publicarse]`
