@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Tests.Session;
@@ -80,11 +81,15 @@ public class PlayerOutcomePublisherTests
         var session = GameSession.Build(SessionFixture.Request(mods: ScriptedMod.Loaded("test", _ => { })));
         var withdrawn = session.PlayerInbox.Submit(Accepted);
         Assert.True(session.PlayerInbox.TryWithdraw(withdrawn));
-        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(Accepted);
-        session.Commands.SinkForMod("test").Emit(Accepted);
+
+        // Only systems and mods may send this one. There is no storage, so both are applied and turned down.
+        var fromOutside = new SetStorageAvailabilityCommand(new SiteId(1), true);
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(fromOutside);
+        session.Commands.SinkForMod("test").Emit(fromOutside);
 
         SessionFixture.Run(session, 1);
 
+        Assert.Equal(2, session.Rejections.Entries().Sum(entry => entry.Count));
         Assert.Empty(Published(session));
     }
 

@@ -28,10 +28,15 @@ internal static class SessionProcesses
         ];
 
     public static PublisherRegistry Publishers(
-        SessionBase game, SessionWorldStates states, GameStateChannel status, IRegistrationOrder order)
+        SessionBase game,
+        SessionWorldStates states,
+        CommandQueue queue,
+        GameStateChannel status,
+        IRegistrationOrder order)
     {
         List<IStatePublisher> publishers =
         [
+            new PlayerOutcomePublisher(queue),
             new TerrainPublisher(states.Terrain),
             new SettlerPublication(new LifecycleViewSources(
                 states.Settlers, states.Pregnancies, states.Inputs.Stages, game.Calendar, states.Lifecycle.NameOf)),
