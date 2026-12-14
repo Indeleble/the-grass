@@ -1,0 +1,308 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Godot;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.WaterGpu.Harness;
+
+/// <summary>
+/// The cases of the core of a GPU step against the twin (hydrology 029b). The dynamics may differ within the
+/// thresholds of ADR-0001 (intersection over union of the cells above a film); the integer sums may not: the
+/// balance of every GPU step is checked to the unit.
+/// </summary>
+internal static class CoreCases
+{
+    // The thresholds of ADR-0001 per case (CA-HID029b-1).
+    private const double HydrographIoU = 0.997;
+    private const double ObstacleIoU = 0.99;
+
+    private const int StepsOfTheDam = 24;
+    private const int StepsOfTheRain = 60;
+    private const int StepsOfTheRiver = 80;
+    private const int ObstacleRaised = 30;
+    private const int ObstacleRemoved = 50;
+    private const int RainUnits = 20;
+    private const int RainingSteps = 20;
+    private const int RiverPeakUnits = 40_000;
+    private const int RiverPeakStep = 20;
+    private const int StepsOfTheBalance = 100_000;
+    private const int StepsBetweenChecks = 1_000;
+    private const int RemainderScale = WaterKernelCoefficients.RemainderScale;
+    private const int CarrySweep = 4_096;
+
+    // The river comes in on the three west cells of the bottom of the channel.
+    private static readonly int[] InletRows = [15, 16, 17];
+
+    public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
+    {
+        ["twin-004"] = Twin004,
+        ["twin-006"] = Twin006,
+        ["twin-013"] = Twin013,
+        ["outflow-013"] = Outflow013,
+        ["balance-p1"] = BalanceP1,
+        ["carry-frontiers"] = CarryFrontiers,
+        ["coefficients-change"] = CoefficientsChange,
+    };
+
+    private static WaterStepInput Calm(long step) => new();
+
+    // CA-HID029b-1 with the maps of story 004: a dam that breaks down a step, and an uneven sheet on flat ground.
+    private static string? Twin004() =>
+        AgainstTheTwin(CoreValley.DamBreak(), StepsOfTheDam, Calm, _ => HydrographIoU, "dam break")
+        ?? AgainstTheTwin(
+            CoreValley.Of((_, _) => 1, (x, z) => (x + z) % 3 == 0 ? 0.05 : 0.01), StepsOfTheDam, Calm,
+            _ => HydrographIoU, "uneven sheet");
+
+    // CA-HID029b-1 with the sources of story 006 on a draining slope: rain, withdrawals, a transfer and a deposit.
+    private static string? Twin006()
+    {
+        var valley = CoreValley.DrainingSlope();
+        var outlets = CoreValley.EastColumn(valley.Shape);
+        WaterStepInput InputOf(long step) => new()
+        {
+            Withdrawals = [new(valley.Cell(20, 5), 1, 2, 3_000), new(valley.Cell(10, 10), 1, 1, 500)],
+            Transfers = [new(valley.Cell(12, 12), valley.Cell(4, 28), 1, 1, 800)],
+            Deposits = [new(valley.Cell(2, 2), 1_500)],
+            Rain = step <= RainingSteps ? [new(0, RainUnits)] : [],
+            Outlets = outlets,
+        };
+
+        return AgainstTheTwin(valley, StepsOfTheRain, InputOf, _ => HydrographIoU, "rain and sources");
+    }
+
+    // CA-HID029b-1 with the river of story 013: a hydrograph down a channel, out through the east column, with a
+    // wall across the channel for a while. The transient after the wall goes is written down, with no threshold.
+    private static string? Twin013()
+    {
+        var valley = River();
+        return AgainstTheTwin(valley, StepsOfTheRiver, step => RiverStep(valley, step, withObstacle: true), step =>
+            step < ObstacleRaised ? HydrographIoU : step < ObstacleRemoved ? ObstacleIoU : null, "river");
+    }
+
+    // CA-HID029b-7: on every GPU step of the river, the balance holds to the unit with the outflow taken off.
+    private static string? Outflow013()
+    {
+        var valley = River();
+        using var gpu = valley.NewGpu();
+        gpu.Load(valley.Start);
+        var total = CoreValley.Total(valley.Start);
+        var substeps = valley.SubstepsAfter(valley.Start);
+        var outflow = 0L;
+        for (var step = 1; step <= StepsOfTheRiver; step++)
+        {
+            var input = RiverStep(valley, step, withObstacle: false);
+            gpu.BeginStep(step, input, substeps);
+            gpu.Advance(substeps);
+            var left = gpu.ReadOutflow();
+            outflow += left;
+            var exported = gpu.ExportState();
+            total += valley.Arrived(input) - left;
+            if (CoreValley.Total(exported) != total)
+            {
+                return $"step {step}: {CoreValley.Total(exported)} units; {total} expected with {left} out";
+            }
+
+            substeps = valley.SubstepsAfter(exported);
+        }
+
+        GD.Print($"outflow-013: {outflow} units left through the outlets");
+
+        return outflow > 0 ? null : "no water left the map: the case proves nothing";
+    }
+
+    // CA-HID029b-4 (and CA-HID043-3 on the GPU): after 10⁵ steps of P1 the water is exact and every remainder is
+    // below one unit.
+    private static string? BalanceP1()
+    {
+        var valley = CoreValley.DamBreak(CoreValley.TwinParameters with { StepSeconds = 2 }, side: 16);
+        using var gpu = valley.NewGpu();
+        gpu.Load(valley.Start);
+        var initial = CoreValley.Total(valley.Start);
+        var substeps = valley.SubstepsAfter(valley.Start);
+        for (var step = 1; step <= StepsOfTheBalance; step++)
+        {
+            gpu.BeginStep(step, new WaterStepInput(), substeps);
+            gpu.Advance(substeps);
+            if (step % StepsBetweenChecks != 0)
+            {
+                continue;
+            }
+
+            var state = gpu.ExportState();
+            if (CoreValley.Total(state) != initial)
+            {
+                return $"step {step}: {CoreValley.Total(state)} units; {initial} expected";
+            }
+
+            if (CoreValley.Remainders(state).Any(left => Math.Abs(left) >= RemainderScale))
+            {
+                return $"step {step}: a remainder of one unit or more";
+            }
+        }
+
+        GD.Print($"balance-p1: {StepsOfTheBalance} steps of {substeps} substeps, {initial} units kept");
+
+        return CoreValley.Remainders(gpu.ExportState()).Any(left => left != 0)
+            ? null
+            : "no remainder was left: the case proves nothing";
+    }
+
+    // CA-HID029b-5: the carry of the GPU gives the same (units, remainder) as FaceCarry.Apply of the twin, on the
+    // frontiers of CA-HID043-2 (the movements are those of FaceCarryTests that a float holds) and on a sweep.
+    private static string? CarryFrontiers()
+    {
+        var apply = typeof(WaterState).Assembly.GetType("TheGrass.Simulation.Water.FaceCarry")
+            ?.GetMethod("Apply", BindingFlags.Public | BindingFlags.Static)
+            ?? throw new InvalidOperationException("The twin has no FaceCarry.Apply.");
+        var cases = CarryCases().ToArray();
+        var valley = CoreValley.DamBreak();
+        using var gpu = valley.NewGpu();
+        var (units, remainders) = gpu.ProbeCarry(
+            cases.Select(c => c.Movement).ToArray(), cases.Select(c => c.Remainder).ToArray(),
+            cases.Select(c => c.Cap).ToArray());
+        for (var i = 0; i < cases.Length; i++)
+        {
+            var (movement, remainder, cap) = cases[i];
+            var expected = ((int, int))apply.Invoke(null, [(double)movement, remainder, cap])!;
+            if (expected != (units[i], remainders[i]))
+            {
+                return $"carry of {movement} with {remainder} under {cap}: the GPU gives ({units[i]}, "
+                    + $"{remainders[i]}), the twin {expected}";
+            }
+        }
+
+        return null;
+    }
+
+    private static IEnumerable<(float Movement, int Remainder, int Cap)> CarryCases()
+    {
+        const int Quarter = RemainderScale / 4;
+        const int Half = RemainderScale / 2;
+        const int NoCap = int.MaxValue;
+        (float, int, int)[] frontiers =
+        [
+            (2.5f, 0, NoCap), (0.25f, 0, NoCap), (-2.25f, 0, NoCap), (-0.5f, 0, NoCap),
+            (1.5f, 3 * Quarter, NoCap), (-1.5f, -3 * Quarter, NoCap), (0.5f, Half, NoCap),
+            (1.75f, RemainderScale - 1, NoCap), (1.25f, -Half, NoCap), (-1.25f, Half, NoCap),
+            (0.75f, -Quarter, NoCap), (3f, 5, NoCap), (-3f, -5, NoCap), (0f, Quarter, NoCap),
+            (10.5f, 0, 4), (-10.5f, 0, 4), (4.5f, 3 * Quarter, 4), (3.5f, 3 * Quarter, 4),
+            (0.99999994f, RemainderScale - 1, NoCap), (-0.99999994f, -(RemainderScale - 1), NoCap),
+            (7.9999995f, RemainderScale - 1, NoCap), (-0f, 0, NoCap), (0f, 0, 0),
+        ];
+        foreach (var frontier in frontiers)
+        {
+            yield return frontier;
+        }
+
+        var bits = 2_463_534_242u;
+        uint Next()
+        {
+            bits ^= bits << 13;
+            bits ^= bits >> 17;
+            bits ^= bits << 5;
+            return bits;
+        }
+
+        for (var i = 0; i < CarrySweep; i++)
+        {
+            var movement = ((int)Next() % 100_000) / 97f;
+            var remainder = (int)(Next() % ((2u * RemainderScale) - 1)) - (RemainderScale - 1);
+            var cap = (int)(Next() % 2_000);
+            yield return (movement, remainder, cap);
+        }
+    }
+
+    // CA-HID029b-11: with another lamina_minima and another roughness, the GPU still follows the twin.
+    private static string? CoefficientsChange()
+    {
+        var parameters = CoreValley.TwinParameters with
+        {
+            MinFlowDepthMetres = new Ratio(2, 10_000),
+            ManningRoughness = new Ratio(5, 100),
+        };
+
+        return AgainstTheTwin(CoreValley.DamBreak(parameters), StepsOfTheDam, Calm, _ => HydrographIoU, "coefficients")
+            ?? ActivationCases.FilmsStayStill(parameters);
+    }
+
+    private static CoreValley River() =>
+        CoreValley.Of((x, z) => (0.02 * (CoreValley.Side - x)) + (0.1 * Math.Abs(z - 16)), (_, _) => 0);
+
+    // A triangular hydrograph on three cells of the west border; the wall raises the column x = 16 by a metre.
+    private static WaterStepInput RiverStep(CoreValley valley, long step, bool withObstacle)
+    {
+        var units = (int)(RiverPeakUnits * Math.Max(0, 1 - (Math.Abs(step - RiverPeakStep) / (double)RiverPeakStep)));
+        var edits = !withObstacle ? [] : step == ObstacleRaised ? Wall(valley, raised: true)
+            : step == ObstacleRemoved ? Wall(valley, raised: false) : Array.Empty<BedElevationEdit>();
+
+        return new WaterStepInput
+        {
+            RiverInflows = units == 0 ? [] : [.. InletRows.Select(z => new WaterDeposit(valley.Cell(0, z), units))],
+            Outlets = CoreValley.EastColumn(valley.Shape),
+            ElevationEdits = edits,
+        };
+    }
+
+    private static BedElevationEdit[] Wall(CoreValley valley, bool raised)
+    {
+        const int Metre = 10_000;
+        return Enumerable.Range(0, valley.Shape.HeightCells)
+            .Select(z => valley.Cell(CoreValley.Side / 2, z))
+            .Select(cell => new BedElevationEdit(cell, new Elevation(valley.Bed[cell.Value].Units + (raised ? Metre : 0))))
+            .ToArray();
+    }
+
+    // The same steps on both solvers, with the substeps the twin plans; after each, the balance of the GPU to the
+    // unit and the IoU against the twin, under the threshold of the step (null: written down only).
+    private static string? AgainstTheTwin(
+        CoreValley valley, int steps, Func<long, WaterStepInput> inputOf, Func<long, double?> thresholdOf, string label)
+    {
+        using var cpu = valley.NewCpu();
+        using var gpu = valley.NewGpu();
+        cpu.Load(valley.Start);
+        gpu.Load(valley.Start);
+        var total = CoreValley.Total(valley.Start);
+        var substeps = valley.SubstepsAfter(valley.Start);
+        var worst = 1.0;
+        var worstUnchecked = 1.0;
+        for (var step = 1; step <= steps; step++)
+        {
+            var input = inputOf(step);
+            cpu.BeginStep(step, input, substeps);
+            cpu.Advance(substeps);
+            var summary = cpu.WaitSummary(step);
+            gpu.BeginStep(step, input, substeps);
+            gpu.Advance(substeps);
+            var exported = gpu.ExportState();
+            total += valley.Arrived(input) - gpu.ReadServed().Withdrawals.Sum(units => (long)units) - gpu.ReadOutflow();
+            if (CoreValley.Total(exported) != total)
+            {
+                return $"{label}, step {step}: {CoreValley.Total(exported)} units on the GPU; {total} expected";
+            }
+
+            var iou = valley.WetIoU(cpu.ExportState(), exported);
+            if (thresholdOf(step) is not double threshold)
+            {
+                worstUnchecked = Math.Min(worstUnchecked, iou);
+            }
+            else if (iou < threshold)
+            {
+                return $"{label}, step {step}: IoU {iou:F5} below {threshold}";
+            }
+            else
+            {
+                worst = Math.Min(worst, iou);
+            }
+
+            substeps = WaterSubstepPlanner.Plan(summary, valley.Parameters);
+        }
+
+        GD.Print($"{label}: lowest IoU {worst:F5} under a threshold, {worstUnchecked:F5} written down only");
+
+        return null;
+    }
+}

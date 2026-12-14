@@ -126,6 +126,19 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// </summary>
     internal GpuServedWater ReadServed() => _sources.ReadServed();
 
+    /// <summary>A seam for the harness: every chunk is computed, the reference of the activation.</summary>
+    internal bool ComputeEveryChunk { get; init; }
+
+    /// <summary>Blocking, for the harness only: the units that left through the outlets in the last step.</summary>
+    internal long ReadOutflow() => throw new NotImplementedException(PendingCore);
+
+    /// <summary>Blocking, for the harness only: the chunks the last activation pass chose, ascending.</summary>
+    internal int[] ActiveChunkList() => throw new NotImplementedException(PendingCore);
+
+    /// <summary>For the harness only: the carry of the core on each movement, remainder and donor cap.</summary>
+    internal (int[] Units, int[] Remainders) ProbeCarry(float[] movements, int[] remainders, int[] caps) =>
+        throw new NotImplementedException(PendingCore);
+
     // The sources first: their uniform set holds the water buffer.
     public void Dispose()
     {

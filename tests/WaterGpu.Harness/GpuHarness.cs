@@ -17,7 +17,8 @@ public partial class GpuHarness : Node
     private const int UnknownCaseExitCode = 2;
 
     private static readonly Dictionary<string, Func<string?>> Cases =
-        HarnessCases.All.Concat(SourceCases.All).ToDictionary(pair => pair.Key, pair => pair.Value);
+        HarnessCases.All.Concat(SourceCases.All).Concat(CoreCases.All).Concat(ActivationCases.All)
+            .ToDictionary(pair => pair.Key, pair => pair.Value);
 
     // '--case a,b,c' runs several cases in one launch; the code is non-zero if any of them fails.
     public override void _Ready()
