@@ -113,12 +113,13 @@ public sealed class WallDemolition(WorkOrderValidation validation)
     {
         var terrain = validation.Terrain;
         var level = terrain.Surface(cell);
-        if (TryStep(cell, highSide, -1, out var low) && terrain.Surface(low).Units > level.Units)
+        var (dx, dz) = StepGeometry.Offset(highSide);
+        if (WallPlan.TryStep(terrain.Shape, cell, (-dx, -dz), out var low) && terrain.Surface(low).Units > level.Units)
         {
             level = terrain.Surface(low);
         }
 
-        if (TryStep(cell, highSide, 1, out var high) && terrain.Surface(high).Units > level.Units)
+        if (WallPlan.TryStep(terrain.Shape, cell, (dx, dz), out var high) && terrain.Surface(high).Units > level.Units)
         {
             batters.GrowFrom(new PlannedCell(cell, terrain.Surface(high), level));
         }
@@ -131,17 +132,6 @@ public sealed class WallDemolition(WorkOrderValidation validation)
         var at = shape.CellAt(cell);
         return sections.Any(section => new StandingWall(section.Cell, section.Base, section.Crown, highSide)
             .IsOnHighSide(shape.CellAt(section.Cell), at));
-    }
-
-    private bool TryStep(CellIndex from, StepDirection direction, int sign, out CellIndex to)
-    {
-        var shape = validation.Terrain.Shape;
-        var (dx, dz) = StepGeometry.Offset(direction);
-        var at = shape.CellAt(from);
-        var (x, z) = (at.X + (sign * dx), at.Z + (sign * dz));
-        var isOnTheMap = x >= 0 && x < shape.WidthCells && z >= 0 && z < shape.HeightCells;
-        to = isOnTheMap ? shape.IndexOf(new GridCell(x, z)) : default;
-        return isOnTheMap;
     }
 
     private SegmentDefinition Demolition(in Wall wall, WallSection section)

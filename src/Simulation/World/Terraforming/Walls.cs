@@ -130,7 +130,8 @@ internal static class WallPlan
 {
     public static bool ReachesOffTheMap(GridShape shape, ImmutableArray<WallLine> walls) => walls.Any(
         wall => wall.Cells.Any(
-            cell => cell.Value >= shape.CellCount || !TryStep(shape, cell, wall.HighSide, out _)));
+            cell => cell.Value >= shape.CellCount
+                || !TryStep(shape, cell, StepGeometry.Offset(wall.HighSide), out _)));
 
     public static PlannedWall[] Of(
         ITerrainReader terrain,
@@ -154,7 +155,7 @@ internal static class WallPlan
             var sections = ImmutableArray.CreateBuilder<PlannedSection>();
             foreach (var cell in cells)
             {
-                TryStep(terrain.Shape, cell, highSide, out var high);
+                TryStep(terrain.Shape, cell, StepGeometry.Offset(highSide), out var high);
                 var bottom = LevelOf(cell);
                 var drop = LevelOf(high).Units - bottom.Units;
                 if (drop > 0)
@@ -187,11 +188,10 @@ internal static class WallPlan
         return new SegmentDefinition(SegmentTask.Wall, work, [new TargetCell(section.Cell, section.Crown)]);
     }
 
-    private static bool TryStep(GridShape shape, CellIndex from, StepDirection direction, out CellIndex to)
+    internal static bool TryStep(GridShape shape, CellIndex from, (int Dx, int Dz) offset, out CellIndex to)
     {
-        var (dx, dz) = StepGeometry.Offset(direction);
         var position = shape.CellAt(from);
-        var (x, z) = (position.X + dx, position.Z + dz);
+        var (x, z) = (position.X + offset.Dx, position.Z + offset.Dz);
         var isOnTheMap = x >= 0 && x < shape.WidthCells && z >= 0 && z < shape.HeightCells;
         to = isOnTheMap ? shape.IndexOf(new GridCell(x, z)) : default;
         return isOnTheMap;
