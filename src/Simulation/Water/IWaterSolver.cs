@@ -11,13 +11,19 @@ public sealed record WaterSheet(long Step, ReadOnlyMemory<int> Water);
 /// </summary>
 public interface IWaterSolver : IDisposable
 {
-    /// <summary>Full upload: new game or load.</summary>
+    /// <summary>Full upload: new game or load. The only way back after a failed <see cref="Advance"/>.</summary>
     void Load(WaterState state);
 
     /// <summary>Starts a world step with a substep count already fixed by the simulation.</summary>
+    /// <exception cref="ArgumentException">An entry whose arrivals could overflow its cell; nothing is touched.</exception>
+    /// <exception cref="InvalidOperationException">A failed <see cref="Advance"/> and no <see cref="Load"/> since.</exception>
     void BeginStep(long worldStep, WaterStepInput input, int substeps);
 
-    /// <summary>Runs at most <paramref name="maxSubsteps"/> of the current step; returns how many remain.</summary>
+    /// <summary>
+    /// Runs at most <paramref name="maxSubsteps"/> of the current step; returns how many remain. If it throws, for
+    /// whatever reason, the solver is invalid until <see cref="Load"/>: this and <see cref="BeginStep"/> and
+    /// <see cref="ExportState"/> throw <see cref="InvalidOperationException"/>.
+    /// </summary>
     int Advance(int maxSubsteps);
 
     /// <summary>The per-chunk summary of a finished step; false while the readback is in flight.</summary>

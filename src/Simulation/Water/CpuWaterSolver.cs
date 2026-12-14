@@ -52,6 +52,7 @@ public sealed class CpuWaterSolver : IWaterSolver
     private long _step;
     private long? _requestedSheet;
     private WaterSheet? _sheet;
+    private bool _failed;
 
     /// <param name="bed">The effective bed of every cell: terrain plus obstacle.</param>
     /// <exception cref="ArgumentException">An activation period longer than the side of a chunk.</exception>
@@ -115,16 +116,19 @@ public sealed class CpuWaterSolver : IWaterSolver
         _summaries.Clear();
         _requestedSheet = null;
         _sheet = null;
+        _failed = false;
     }
 
     public void BeginStep(long worldStep, WaterStepInput input, int substeps)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
+        ThrowIfFailed();
         ThrowIfMidStep();
         ThrowIfNotSupported(input);
 
         WaterSources.ThrowIfBeyondTheMap(_shape, input);
+        WaterSources.ThrowIfAnyCellWouldOverflow(_current, input);
 
         _step = worldStep;
         _input = input;
@@ -138,21 +142,18 @@ public sealed class CpuWaterSolver : IWaterSolver
     public int Advance(int maxSubsteps)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxSubsteps);
+        ThrowIfFailed();
 
-        var run = Math.Min(maxSubsteps, _pendingSubsteps);
-        var done = _substeps - _pendingSubsteps;
-        for (var i = 0; i < run; i++)
+        try
         {
-            Substep(done + i);
+            return Run(maxSubsteps);
         }
-
-        _pendingSubsteps -= run;
-        if (run > 0 && _pendingSubsteps == 0)
+        catch
         {
-            FinishStep();
+            // Half a step is no state at all: running it again would take the sources twice.
+            _failed = true;
+            throw;
         }
-
-        return _pendingSubsteps;
     }
 
     public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
@@ -188,6 +189,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     public WaterState ExportState()
     {
+        ThrowIfFailed();
         ThrowIfMidStep();
 
         var state = new WaterState(_shape);
@@ -199,6 +201,32 @@ public sealed class CpuWaterSolver : IWaterSolver
     public void Dispose()
     {
         // Nothing to release: the twin only holds managed memory.
+    }
+
+    private int Run(int maxSubsteps)
+    {
+        var run = Math.Min(maxSubsteps, _pendingSubsteps);
+        var done = _substeps - _pendingSubsteps;
+        for (var i = 0; i < run; i++)
+        {
+            Substep(done + i);
+        }
+
+        _pendingSubsteps -= run;
+        if (run > 0 && _pendingSubsteps == 0)
+        {
+            FinishStep();
+        }
+
+        return _pendingSubsteps;
+    }
+
+    private void ThrowIfFailed()
+    {
+        if (_failed)
+        {
+            throw new InvalidOperationException($"Step {_step} failed half way; load a state to go on.");
+        }
     }
 
     private void ThrowIfMidStep()
