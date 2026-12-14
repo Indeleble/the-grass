@@ -90,4 +90,6 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D76 | Un segundo muro sobre uno terminado **se permite para elevarlo**. `[PREGUNTA]` pendiente definir cómo: qué se cobra, qué pasa al demoler | terraformación, especificación |
 | D77 | Caminos 010b se **parte en tres**: 010b-1 (rampa y rechazos), 010b-2 (la red como lectora y estado), 010b-3 (`roads.build`) | caminos 010b |
 | D78 | Un plano que corta en T o en X un tramo con la obra sin terminar **se rechaza** con su motivo, hasta la 011 | caminos 010b-3 |
+| D79 | Antes de integrar la rama del agua: **calcular la gemela con todos los núcleos y medir** un día del valle; si no basta, río apagable en consola y pruebas | montaje 018, SimCli |
+| D80 | Tras el aviso por gráfica incapaz, el agua se calcula **con el procesador** | hidrología 029e |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
