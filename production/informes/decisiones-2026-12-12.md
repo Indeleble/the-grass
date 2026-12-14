@@ -92,4 +92,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D78 | Un plano que corta en T o en X un tramo con la obra sin terminar **se rechaza** con su motivo, hasta la 011 | caminos 010b-3 |
 | D79 | Antes de integrar la rama del agua: **calcular la gemela con todos los núcleos y medir** un día del valle; si no basta, río apagable en consola y pruebas | montaje 018, SimCli |
 | D80 | Tras el aviso por gráfica incapaz, el agua se calcula **con el procesador** | hidrología 029e |
+| D81 | Una demolición parcial que deje sin apoyo a las secciones que quedan **se rechaza** (se cumple la especificación; el remate de extremos queda para más adelante) | terraformación 012b-3 |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
