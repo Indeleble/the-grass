@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Content;
-using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
@@ -24,16 +23,14 @@ internal sealed record MountedWater(WaterProcesses Processes, WaterCeilingPublis
 internal static class SessionWater
 {
     /// <summary>The CPU twin, the solver of a game unless the host gives another.</summary>
-    // One thread: a host that wants more gives its own; the count never changes the result (ADR-0002 D6). A runner
-    // of one thread starts none, so there is nothing for it to release.
-#pragma warning disable CA2000 // Dispose objects before losing scope
     public static IWaterSolver CpuSolver(
         GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters) =>
-        new CpuWaterSolver(shape, bed, parameters, new PartitionRunner(1));
-#pragma warning restore CA2000
+        new CpuWaterSolver(shape, bed, parameters, CpuPartitions());
 
     /// <summary>The partitions of the CPU twin a game gets unless its host gives another solver.</summary>
-    internal static PooledPartitionRunner CpuPartitions() => throw new System.NotImplementedException();
+    // Every core (D79): the count never changes the result (ADR-0002 D6). On the pool, so that a game, which nobody
+    // disposes, leaves no thread behind.
+    internal static PooledPartitionRunner CpuPartitions() => new(System.Environment.ProcessorCount);
 
     public static MountedWater Mount(SessionBase game, TerrainGrid terrain)
     {
