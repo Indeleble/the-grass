@@ -31,8 +31,8 @@ internal static class ReadbackCases
         ["summary-films"] = SummaryFilms,
         ["sheet"] = Sheet,
         ["late-readback"] = LateReadback,
-        ["invalid-nan"] = () => Invalid(NotFinite, "not finite"),
-        ["invalid-negative"] = () => Invalid(Negative, "negative"),
+        ["invalid-nan"] = () => Invalid(NotFinite, "not finite", stepFirst: false),
+        ["invalid-negative"] = () => Invalid(Negative, "negative", stepFirst: true),
         ["invalid-overflow"] = InvalidOverflow,
         ["measure-films"] = () => Measure("films after a storm", FilmsEverywhere),
         ["measure-reservoir"] = () => Measure("reservoir of 30 m", Reservoir),
@@ -206,8 +206,10 @@ internal static class ReadbackCases
     }
 
     // CA-HID029c-6: a NaN or a negative water loaded straight into the buffer makes the summary of the step
-    // invalid, and the solver with it until a valid Load.
-    private static string? Invalid(Action<int[], uint[]> spoil, string count)
+    // invalid, and the solver with it until a valid Load. [PREGUNTA: aplicada la recomendada: the core caps every
+    // flow with min and max, which drop a NaN, so a loaded NaN never reaches the end of a step; its case summarizes
+    // the loaded state without a step.]
+    private static string? Invalid(Action<int[], uint[]> spoil, string count, bool stepFirst)
     {
         var valley = CoreValley.DamBreak();
         var water = new int[valley.Shape.CellCount];
@@ -217,7 +219,14 @@ internal static class ReadbackCases
         spoil(water, flowBits);
         using var gpu = valley.NewGpu();
         gpu.LoadUnchecked(water, flowBits, remainders);
-        Run(gpu, 1, new WaterStepInput(), 1);
+        if (stepFirst)
+        {
+            Run(gpu, 1, new WaterStepInput(), 1);
+        }
+        else
+        {
+            gpu.SummarizeLoaded(1);
+        }
 
         return InvalidUntilLoad(gpu, valley, 1, count);
     }
