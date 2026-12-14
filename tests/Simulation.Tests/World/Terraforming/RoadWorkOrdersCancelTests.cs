@@ -89,27 +89,26 @@ public class RoadWorkOrdersCancelTests
     public void TryGetState_TellsHowFarAnOrderIs()
     {
         var game = new Game();
-        IRoadWorkOrderReader reader = game.Roads;
         var order = game.Orders.Create([Dig(Cells(10, 10, 1)), Dig(Cells(20, 20, 1))]);
-        Assert.Equal(WorkOrderState.ConfirmedNotStarted, StateOf(reader, order));
+        Assert.Equal(WorkOrderState.ConfirmedNotStarted, game.Roads.StateIn(order));
         Assert.True(game.Roads.CanCancel(order));
 
         game.Apply(game.Segments(order)[0]);
-        Assert.Equal(WorkOrderState.Started, StateOf(reader, order));
+        Assert.Equal(WorkOrderState.Started, game.Roads.StateIn(order));
         Assert.True(game.Roads.CanCancel(order));
 
         game.Apply(game.Segments(order)[1]);
-        Assert.Equal(WorkOrderState.Finished, StateOf(reader, order));
+        Assert.Equal(WorkOrderState.Finished, game.Roads.StateIn(order));
 
         var other = game.RoadOrder(Level(Cells(30, 30, 1), Ground - Metre));
         Assert.True(game.Orders.TryMove(other, WorkOrderState.Blocked));
-        Assert.Equal(WorkOrderState.Blocked, StateOf(reader, other));
+        Assert.Equal(WorkOrderState.Blocked, game.Roads.StateIn(other));
 
         var last = game.RoadOrder(Level(Cells(40, 40, 1), Ground - Metre));
         game.Roads.Cancel(last);
-        Assert.Equal(WorkOrderState.Cancelled, StateOf(reader, last));
+        Assert.Equal(WorkOrderState.Cancelled, game.Roads.StateIn(last));
 
-        Assert.False(reader.TryGetState(new WorkOrderId(99), out _));
+        Assert.False(game.Roads.TryGetState(new WorkOrderId(99), out _));
     }
 
     [Fact]
@@ -140,16 +139,19 @@ public class RoadWorkOrdersCancelTests
         return order;
     }
 
-    private static WorkOrderState StateOf(IRoadWorkOrderReader reader, WorkOrderId order)
-    {
-        Assert.True(reader.TryGetState(order, out var state));
-        return state;
-    }
-
     private static ulong HashOf(Game game)
     {
         var writer = new CanonicalWriter();
         game.Orders.WriteState(writer);
         return writer.ComputeHash();
+    }
+}
+
+internal static class RoadWorkOrderReading
+{
+    public static WorkOrderState StateIn(this IRoadWorkOrderReader reader, WorkOrderId order)
+    {
+        Assert.True(reader.TryGetState(order, out var state));
+        return state;
     }
 }
