@@ -44,8 +44,6 @@ internal static class SurplusDoubles
         TerrainGrid terrain, WorkOrders orders, IReadOnlyList<string> substrateIds,
         IReadOnlyList<Substrate> substrates) =>
         new(
-            terrain,
-            new TerrainEditor(terrain),
             orders,
             new StorageSites(new ResourceState(Catalogue)),
             new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()));

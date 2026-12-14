@@ -1,7 +1,7 @@
 # Historia 028: El muro sujeta los dos lados y solo lo descalza cortar bajo su base
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (cambia código implementado: 012-2, 012b-2, 012b-3)
+> **Estado**: Implementada (cambia código implementado: 012-2, 012b-2, 012b-3)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,11 +25,11 @@
 - `WallDemolition.GrowBatter` e `IsBehind` cortan el talud hacia `wall.HighSide`, el fijado al dibujar.
 
 ## Criterios de aceptación
-- [ ] CA-48: cortar junto a un muro hasta su base es construible por cualquier lado; por debajo de la base, `wall_without_support` (casos e y f cambian de expectativa).
-- [ ] CA-94a: con los dos lados a la coronación, la demolición no lleva talud.
-- [ ] CA-94b: la demolición corta el lado más alto, deducido del terreno al validar, sea cual sea el sentido con que se dibujó el muro.
-- [ ] CA-128: los dos sentidos de la orientación dan los mismos segmentos, coste y hash.
-- [ ] Un relleno contra cualquiera de las dos caras no lleva talud hasta la coronación, y lo que pase de ella lleva el talud de F5 por ese lado.
+- [x] CA-48: cortar junto a un muro hasta su base es construible por cualquier lado; por debajo de la base, `wall_without_support` (casos e y f cambian de expectativa).
+- [x] CA-94a: con los dos lados a la coronación, la demolición no lleva talud.
+- [x] CA-94b: la demolición corta el lado más alto, deducido del terreno al validar, sea cual sea el sentido con que se dibujó el muro.
+- [x] CA-128: los dos sentidos de la orientación dan los mismos segmentos, coste y hash.
+- [x] Un relleno contra cualquiera de las dos caras no lleva talud hasta la coronación, y lo que pase de ella lleva el talud de F5 por ese lado.
 
 ## Notas de implementación
 - Primero un commit de refactor: `StandingWall.HighSide` pasa a `Facing` (orientación de la cara, sin sentido). El resto de los `HighSide` (`WallLine`, `PlannedWall`, `Wall`) los renombra la 027.
@@ -52,8 +52,8 @@
 
 ## Evidencias
 **Exigido**: test xUnit escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: 11 en rojo en `World.Terraforming` (CA-48 e, CA-94b con la cara hacia el lado bajo, CA-128, relleno por la cara oeste); en la revisión, `Evaluate_AFillOnOneSideWithHigherGroundOnTheOther_StillBanks` en rojo.
+**Verde final**: 2026-12-14, `World.Terraforming` completo (427) y la batería rápida (1303 + 7595) en verde; `dotnet format --verify-no-changes` limpio. Sin soak.
 
 ## Dependencias
 - Depende de: ninguna sin hacer (012-2, 012b-2 y 012b-3 implementadas).
@@ -64,4 +64,11 @@
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: WallSupport.cs, Walls.cs, WallDemolition.cs y sus tests
+1. La tierra natural sobre la coronación en un lado dejaba sin talud el relleno del otro (D97) — arreglado.
+2. Con D94 el talud de una demolición parcial en llano no descalza lo que queda, así que ya se acepta; la regla 9 (D81) y CA-108 aún hablan de rechazarla «con desnivel» — Consecuencia: la 033 puede esperar un rechazo que no ocurre — Propuesta: [PREGUNTA: aplicada la recomendada, D94 literal: solo se rechaza si el talud baja de la base de lo que queda]; revisarlo antes de la 033.
+
+Decisión de implementación: el estado guarda la orientación de la cara sin sentido (la primera de las dos opuestas), para que CA-128 dé el mismo hash. La 027 debe conservarlo al renombrar `HighSide`.

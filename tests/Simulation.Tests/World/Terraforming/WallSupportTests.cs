@@ -109,11 +109,11 @@ public class WallSupportTests
         Assert.DoesNotContain(Cell(WallX - 1, FirstZ + 4), evaluation.Footprint);
     }
 
-    // CA-48 (c), (d) and (e): in a wall cell, beside it on the low side and beside it on the high side.
+    // CA-48 (c), (d) and (f): under the base, in a wall cell or beside it on either side.
     [Theory]
     [InlineData(WallX, Ground - Metre)]
     [InlineData(WallX - 1, Ground - Metre)]
-    [InlineData(WallX + 1, Ground + Metre)]
+    [InlineData(WallX + 1, Ground - 1)]
     public void Evaluate_ACutThatTakesTheSupport_IsRejected(int x, int target)
     {
         var game = FinishedWall();
@@ -125,7 +125,8 @@ public class WallSupportTests
 
     [Theory]
     [InlineData(WallX - 1, FirstZ - 1, Ground - Metre, false)]
-    [InlineData(WallX + 1, FirstZ + Length, Ground + Metre, false)]
+    [InlineData(WallX + 1, FirstZ + Length, Ground + Metre, true)]
+    [InlineData(WallX + 1, FirstZ + Length, Ground - Metre, false)]
     // A cut two cells away is buildable while its own bank does not undermine the cell beside the wall.
     [InlineData(WallX - 2, FirstZ + 4, Ground - (Metre / 4), true)]
     [InlineData(WallX - 2, FirstZ + 4, Ground - Metre, false)]
@@ -139,20 +140,66 @@ public class WallSupportTests
         Assert.Equal(isBuildable, evaluation.IsBuildable);
     }
 
-    // CA-48 (e), D65: beside the high face the ground can go down to the crown, not under it.
+    // CA-48 (e), D94: the ground beside either face can go down to the base, not under it.
     [Theory]
-    [InlineData(Ground + (3 * Metre), true)]
-    [InlineData(Ground + (3 * Metre) - 1, false)]
-    public void Evaluate_ACutBesideTheHighFace_IsBuildableDownToTheCrown(int target, bool isBuildable)
+    [InlineData(WallX + 1, Ground, true)]
+    [InlineData(WallX + 1, Ground - 1, false)]
+    [InlineData(WallX - 1, Ground, true)]
+    public void Evaluate_ACutBesideAFace_IsBuildableDownToTheBase(int x, int target, bool isBuildable)
     {
         // 5 m of drop and a stone wall of 3 m: crown 103, the ground behind it at 105.
         var game = new Game(East(5 * Metre));
         game.ConfirmedOrder([], EastWall(Column(WallX)));
         game.RunValidationMode();
 
-        var evaluation = game.Evaluate(Level([Cell(WallX + 1, FirstZ + 4)], target));
+        var evaluation = game.Evaluate(Level([Cell(x, FirstZ + 4)], target));
 
         Assert.Equal(isBuildable ? ReasonCode.None : new ReasonCode(WallWithoutSupport), evaluation.Reason);
+    }
+
+    // D95: the other face holds a fill too, and only what goes over the crown banks up from it.
+    [Fact]
+    public void Evaluate_AFillOverTheCrownOnTheWestFace_BanksUpFromTheCrown()
+    {
+        var game = FinishedWall();
+        var target = Ground + (7 * Metre / 2);
+
+        var evaluation = game.Evaluate(Level(Block(WallX - 6, WallX), target));
+
+        Assert.True(evaluation.IsBuildable);
+        var levels = LevelsOf(evaluation);
+        var crown = Ground + (2 * Metre);
+        Assert.Equal(crown, levels[Cell(WallX, FirstZ + 4)]);
+        Assert.Equal(crown + RampMetre, levels[Cell(WallX - 1, FirstZ + 4)]);
+        Assert.Equal(target, levels[Cell(WallX - 4, FirstZ + 4)]);
+    }
+
+    // D95 and D97: natural ground over the crown on one side takes no bank away from the fill on the other.
+    [Fact]
+    public void Evaluate_AFillOnOneSideWithHigherGroundOnTheOther_StillBanks()
+    {
+        var game = new Game(East(5 * Metre));
+        game.ConfirmedOrder([], EastWall(Column(WallX)));
+        game.RunValidationMode();
+
+        var evaluation = game.Evaluate(Level(Block(WallX - 4, WallX), Ground + (4 * Metre)));
+
+        Assert.True(evaluation.IsBuildable);
+        var crown = Ground + (3 * Metre);
+        Assert.Equal(crown + RampMetre, LevelsOf(evaluation)[Cell(WallX - 1, FirstZ + 4)]);
+    }
+
+    // A fill that goes over the wall from both sides buries it: there is nothing left to bank.
+    [Fact]
+    public void Evaluate_AFillOverTheCrownOnBothSides_BuriesTheWall()
+    {
+        var game = FinishedWall();
+        var target = Ground + (7 * Metre / 2);
+
+        var evaluation = game.Evaluate(Level(Block(WallX - 6, WallX + 6), target));
+
+        Assert.True(evaluation.IsBuildable);
+        Assert.Equal(target, LevelsOf(evaluation)[Cell(WallX, FirstZ + 4)]);
     }
 
     // D64: the wall holds the step between its cell and the ground behind it.
@@ -184,9 +231,9 @@ public class WallSupportTests
         Assert.Equal(ReasonCode.None, game.Evaluate(area).Reason);
     }
 
-    // The wall holds nothing on its low side: a step there is as steep as without it.
+    // D95: the wall holds both sides, so the step on either one goes against its face.
     [Fact]
-    public void Evaluate_AStepOnTheLowSideOfAWall_IsStillTooSteep()
+    public void Evaluate_AStepOnEitherSideOfAWall_IsHeld()
     {
         var game = new Game((_, _) => Ground);
         ImmutableArray<TargetCell> area =
@@ -198,7 +245,7 @@ public class WallSupportTests
 
         var evaluation = game.Evaluate(area, EastWall(Column(WallX)));
 
-        Assert.Equal(WorkOrderRejections.SlopeTooSteep, evaluation.Reason);
+        Assert.Equal(ReasonCode.None, evaluation.Reason);
     }
 
     // CA-48, exception: the segments of its own order are built against its walls.
@@ -266,7 +313,7 @@ public class WallSupportTests
 
     private static Func<int, int, int> East(int height) => (x, _) => x > WallX ? Ground + height : Ground;
 
-    // A stone wall of 2 m, built: base 100, crown 102, high side to the east.
+    // A stone wall of 2 m, built: base 100, crown 102, the higher ground to the east.
     private static Game FinishedWall()
     {
         var game = new Game(East(2 * Metre));

@@ -1,7 +1,7 @@
 # Historia 029: Cancelar deja los muros terminados
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -18,8 +18,8 @@
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] CA-62: cancelar una terraza con sus muros terminados y sin cortes ni rellenos deja los muros y no devuelve material.
-- [ ] CA-73: los tramos de muro terminados se quedan tengan o no algo a sus lados; el pendiente se cancela y su reserva vuelve al acopio.
+- [x] CA-62: cancelar una terraza con sus muros terminados y sin cortes ni rellenos deja los muros y no devuelve material.
+- [x] CA-73: los tramos de muro terminados se quedan tengan o no algo a sus lados; el pendiente se cancela y su reserva vuelve al acopio.
 
 ## Notas de implementación
 - D92 (confirmada por el usuario): desaparece `WallsHoldingNothing`; los muros que sobren se demuelen.
@@ -35,8 +35,8 @@
 
 ## Evidencias
 **Exigido**: test xUnit escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `CancelWorkOrderTests`, 3 en rojo (los muros terminados salían `Cancelled`); en la revisión, `A_segment_takes_only_the_transitions_of_its_table(Wall)` en rojo (`Finished → Cancelled` seguía permitido).
+**Verde final**: 2026-12-14, `World.Terraforming` y `BuildRoadTests` (435) en verde; antes del último arreglo, además `Architecture` (922 en total). `dotnet format --verify-no-changes` limpio en los archivos del manejador. Sin soak.
 
 ## Dependencias
 - Depende de: ninguna sin hacer. No va a la vez que la 016 ni la 019-2 (cancelación).
@@ -46,4 +46,10 @@
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED · Archivos: CancelWorkOrderHandler.cs, SegmentState.cs y sus tests
+1. La tabla de transiciones permitía cancelar un muro terminado, contra la regla 12 — arreglado.
+
+Desviación: `SurplusDoubles.CancelHandler` conserva el parámetro `terrain`, ya sin uso, para no tocar `Roads/BuildRoadTests.cs` (reclamado por otra sesión).
