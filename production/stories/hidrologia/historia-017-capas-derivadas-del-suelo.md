@@ -1,13 +1,13 @@
 # Historia 017: Capas derivadas del suelo
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/hidrologia-017-capas-derivadas-del-suelo
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-14
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/` y `data/water/hydrology/`).
@@ -25,10 +25,10 @@
 - Límite: coste proporcional a las celdas cambiadas.
 
 ## Criterios de aceptación
-- [ ] CA-09e: grava sobre arcilla da la k de la capa armónica y W_max = 120 mm.
-- [ ] CA-10g: W_campo y H_campo ponderadas por retención.
-- [ ] Los cinco sustratos tienen sus cinco propiedades en datos; falta una o `retencion × espesor_capa` < 5 mm se rechaza al cargar.
-- [ ] Al cambiar la columna de una celda solo se recalcula su trozo.
+- [x] CA-09e: grava sobre arcilla da la k de la capa armónica y W_max = 120 mm. — `Layers_OfGravelOverClay_…`
+- [x] CA-10g: W_campo y H_campo ponderadas por retención. — `Layers_OfGravelOverSilt_…`
+- [x] Los cinco sustratos tienen sus cinco propiedades en datos; falta una o `retencion × espesor_capa` < 5 mm se rechaza al cargar. — `Load_ASubstrateWithoutAHydraulicProperty_…`, `Load_ARetention…`
+- [x] Al cambiar la columna de una celda solo se recalcula su trozo. — `Refresh_AfterAChangedColumn_…`
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada]` Las propiedades hidráulicas son «de suelo» (sin implementar): van en `data/water/hydrology/substrate_hydraulics.jsonc` con `x-ref` al catálogo de sustratos, sin tocar `data/world/substrates/`. Suelo puede moverlas.
@@ -51,8 +51,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SoilLayersTests"`, solo con las firmas: 10 fallan y 6 pasan (16); 9 con `System.NotImplementedException` en `SoilLayers` y `Load_ARetentionUnderFiveMillimetres_…` con `Assert.Single() Failure: The collection was empty`. Pasan las de propiedad ausente (ya las rechazaba el esquema de sustratos).
+**Verde final** (lo rellena /dev-story): `SoilLayersTests` 16/16. Rápidas (`--filter "Category!=Slow"`): Presentation 1303/1303, Simulation 7393/7394; el que fallaba (`SpanishRemnantsTests`, un signo `×` en un mensaje de `Content`) se corrigió y pasa. Lentas de `Water` y `Content`: 387/387. `dotnet format --verify-no-changes` limpio. Sin /soak-test (orden de la sesión).
+
+## Desviaciones y decisiones
+- **No se crea `data/water/hydrology/substrate_hydraulics.jsonc` ni su esquema.** La nota de implementación está desfasada: las cinco propiedades ya están en `data/world/substrates/substrates.jsonc` (registro `Substrate`, con esquema que las exige). Una segunda tabla les daría dos dueños. `SubstrateHydraulicsBinding.cs` queda solo con la regla de los 5 mm, registrada en `BaseGameContent` (una línea). `WorldTimeDataTests` no cambia. `[PREGUNTA: aplicada la recomendada]`
+- Humedad lateral de una capa con varios sustratos: media de `k_lateral` ponderada por el espesor (el agua de lado corre a lo largo de los estratos). La especificación (F7) solo dice «el sustrato de la capa activa de b». `[PREGUNTA: aplicada la recomendada]`
+- No se derivan aún el umbral de seco (sale de W_max y `dry_max_moisture_pct`: 021), el tramo (023) ni la máscara de caras (021).
+- `SoilLayers` no se monta todavía en la partida: su consumidor es la historia 032.
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-011-datos-de-hidrologia.md; production/stories/rejilla-del-terreno/historia-004-columna-de-estratos.md; production/stories/montaje/historia-004-lista-unica-del-juego-base.md
@@ -63,3 +69,8 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SoilLayers.cs`, `SubstrateHydraulicsBinding.cs`, `BaseGameContent.cs` (la hizo la misma sesión)
+1. `SoilLayers.Refresh` recorre la versión de todos los trozos en cada llamada — Consecuencia: coste fijo por trozo del mapa aunque no cambie nada — Propuesta: medir con SimCli cuando se monte (032).
+2. CA-13e (la materia orgánica no cambia la hidráulica) se cumple porque las capas no la leen; no hay test — Consecuencia: al implementar `mo_pct` nadie avisaría de que se ha colado — Propuesta: deuda (disparador: primera historia de suelo con `mo_pct`).

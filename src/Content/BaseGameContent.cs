@@ -67,5 +67,6 @@ public static class BaseGameContent
         new RoadTypeValidator(),
         new RoadSurfaceValidator(),
         DayBandsBinding.Validator,
+        SubstrateHydraulicsBinding.Validator,
     ];
 }
