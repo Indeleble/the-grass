@@ -1,7 +1,7 @@
 # Historia 014a: Encargos de un camino
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Bloqueada (comprobación del 2026-12-14: pasa de 6 archivos; ver «Comprobación previa»)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: L
@@ -38,6 +38,13 @@
 - Parte de la antigua historia 014 (partida el 2026-12-12 para romper el ciclo caminos 010 → terraformación 014 → caminos 011 → caminos 010). La otra parte es la 014b.
 - `[PREGUNTA: aplicada la recomendada]` Antes de los acopios y las reservas (010 y 011), un relleno del grupo que no cubre su propia tierra queda «esperando tierra» (regla 4), no se rechaza. Es el alcance mínimo para que caminos 010 funcione.
 - La implementación real de `IRoadFootprintReader` sobre la red la hace caminos (010) y la conecta la raíz de composición (ADR-0029).
+
+## Comprobación previa (2026-12-14, contra `main`)
+Dependencias 007, 008 y 009 hechas. No está lista:
+- **Más de 6 archivos.** Además de los 5 de «Archivos»: el grupo y los nodos del camino son estado del encargo (`WorkOrders.cs`); la tierra del grupo sale de `CommittedEarth.cs`, que hoy agrupa por encargo (`GroupOf`). Van al menos 7.
+- **CA-50c y CA-50f piden «respetar caminos»**, que «Fuera de alcance» deja a la 014b y que `ConfirmWorkOrderCommand` no tiene (comando, codec, handler y `Batters.cs`: 3 o 4 archivos más).
+- CA-50e pide revalidar el encargo del camino al terminar el ajeno, que se solapa con la historia 025.
+- `[PREGUNTA]` Partir propuesta: (1) puerto, lector y grupo del camino (CA-17e, CA-50a, CA-50b), que basta para empezar caminos 010; (2) plataforma de la unión (CA-96); (3) nodos compartidos (CA-78); CA-50c, CA-50e y CA-50f pasan a la 014b.
 
 ## Fuera de alcance
 - «Respetar caminos» y borrar lo pisado (014b). Muros automáticos del camino (012). Pasarelas bajo obras ajenas (014b).
