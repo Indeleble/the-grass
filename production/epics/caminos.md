@@ -53,8 +53,8 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 008 | Radio, ancho y motivos del plano | Lógica | Implementada | 0016 | P-R |
 | 009 | Trabajo, madera y plantas del plano | Lógica | Implementada | 0004 | P-R |
 | 010 | Confirmar y construir (partida en 010a a 010d) | — | Partida | — | — |
-| 010a | El plano publica cotas y costes | Lógica | Lista | 0016, 0004 | P-R |
-| 010b | Confirmar el plano (`roads.build`) | Integración | Bloqueada (010a) | 0003, 0016 | P-R |
+| 010a | El plano publica cotas y costes | Lógica | Implementada | 0016, 0004 | P-R |
+| 010b | Confirmar el plano (`roads.build`) | Integración | Lista | 0003, 0016 | P-R |
 | 010c | Obra en modo de validación y cancelar | Integración | Bloqueada (010b, terraformación 014c) | 0003, 0016 | P-R |
 | 010d | La pasarela al construir | Integración | Bloqueada (017, 024, 018, 010c) | 0003, 0016, 0014 | P-R |
 | 011 | Editar y desmantelar la red | Lógica | Lista | 0003 | P-R |
