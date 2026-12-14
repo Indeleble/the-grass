@@ -84,4 +84,6 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D70 | El hash que depende de cuándo llega la lámina pedida se arregla en una **historia pequeña aparte** antes de la 029c: la simulación la espera en el paso fijado, y al guardar se guarda también la pendiente | hidrología 029c, 029f |
 | D71 | Sin tarjeta gráfica capaz de calcular el agua, el juego **arranca y avisa** (en principio). `[PREGUNTA]` pendiente: cuál es el requisito mínimo de tarjeta gráfica | hidrología 029e |
 | D72 | Caminos 010 se **parte**: 010a (el plano publica cotas y costes, sin pasarelas) y, en paralelo, cancelar y leer el encargo de un camino desde terraformación; 010b (`roads.build`); 010c (obra en modo de validación y cancelar); pasarelas tras 017, 024 y 018; montaje en la partida aparte | caminos 010 |
+| D73 | Terraformación 012b se **parte en dos** (012b-1 pedir la demolición; 012b-2 ejecutarla) y 019 también (019-1 confirmar el lote; 019-2 balance y cancelación conjunta) | terraformación 012b, 019 |
+| D74 | Al demoler un muro **no se toca el terreno**: la zanja se queda, como dice CA-94a | terraformación 012b-2 |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
