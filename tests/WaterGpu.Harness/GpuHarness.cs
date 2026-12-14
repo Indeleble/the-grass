@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 
 namespace TheGrass.WaterGpu.Harness;
@@ -8,6 +9,7 @@ namespace TheGrass.WaterGpu.Harness;
 /// <summary>
 /// Runs one case of the GPU water, named by '--case', prints its outcome to standard output and quits with a
 /// non-zero code if it fails (hydrology 029, CA-HID029-7). It needs a window: the solver runs on the main device.
+/// The cases of a game (hydrology 029e) run on a worker while the frames go by, as the simulation thread would.
 /// </summary>
 public partial class GpuHarness : Node
 {
@@ -21,27 +23,62 @@ public partial class GpuHarness : Node
             .Concat(ReadbackCases.All)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
 
+    private readonly Queue<string> _pending = new();
+    private (string Name, Task<string?> Outcome)? _running;
+    private bool _failed;
+
     // '--case a,b,c' runs several cases in one launch; the code is non-zero if any of them fails.
     public override void _Ready()
     {
         var names = CaseNames(OS.GetCmdlineUserArgs());
-        var unknown = names.FirstOrDefault(name => !Cases.ContainsKey(name));
+        var unknown = names.FirstOrDefault(name => !Cases.ContainsKey(name) && !GameCases.Threaded.ContainsKey(name));
         if (names.Length == 0 || unknown is not null)
         {
-            GD.Print($"harness: unknown case '{unknown}'; known: {string.Join(", ", Cases.Keys)}");
+            var known = Cases.Keys.Concat(GameCases.Threaded.Keys);
+            GD.Print($"harness: unknown case '{unknown}'; known: {string.Join(", ", known)}");
+            SetProcess(false);
             GetTree().Quit(UnknownCaseExitCode);
             return;
         }
 
-        var failed = false;
         foreach (var name in names)
         {
-            var failure = Outcome(Cases[name]);
-            failed |= failure is not null;
-            GD.Print(failure is null ? $"case {name}: PASS" : $"case {name}: FAIL - {failure}");
+            _pending.Enqueue(name);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_running is { } running)
+        {
+            if (!running.Outcome.IsCompleted)
+            {
+                return;
+            }
+
+            Report(running.Name, running.Outcome.Result);
+            _running = null;
         }
 
-        GetTree().Quit(failed ? FailedExitCode : PassedExitCode);
+        while (_pending.TryDequeue(out var name))
+        {
+            if (GameCases.Threaded.TryGetValue(name, out var threaded))
+            {
+                _running = (name, Task.Run(() => Outcome(threaded)));
+                return;
+            }
+
+            Report(name, Outcome(Cases[name]));
+        }
+
+        SetProcess(false);
+        GetTree().Quit(_failed ? FailedExitCode : PassedExitCode);
+    }
+
+    private void Report(string name, string? failure)
+    {
+        _failed |= failure is not null;
+        GD.Print(failure is null ? $"case {name}: PASS" : $"case {name}: FAIL - {failure}");
     }
 
     private static string[] CaseNames(IReadOnlyList<string> arguments) =>

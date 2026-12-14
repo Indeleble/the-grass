@@ -20,8 +20,8 @@ internal static class ReadbackCases
     private const int ReadDelaySteps = 8;
     private const int FramesForARead = 30;
     private const int MeasuredSteps = 2;
-    private const int MapSideCells = 2_000;
-    private const int MapChunkSide = 16;
+    internal const int MapSideCells = 2_000;
+    internal const int MapChunkSide = 16;
     private const double ReservoirMetres = 30;
 
     public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
@@ -361,7 +361,7 @@ internal static class ReadbackCases
         return (bed, start);
     }
 
-    private static (Elevation[] Bed, WaterState Start) Reservoir(GridShape shape)
+    internal static (Elevation[] Bed, WaterState Start) Reservoir(GridShape shape)
     {
         var bed = new Elevation[shape.CellCount];
         var start = new WaterState(shape);
