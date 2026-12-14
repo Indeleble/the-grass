@@ -113,5 +113,7 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D100 | Con pipeta, donde haría falta un muro más alto que el máximo del material **no es construible y se marca** la zona en la vista previa | terraformación, herramientas |
 | D101 | Con pipeta, donde el suelo ya está a la cota o por encima **no se pone muro** | terraformación, herramientas |
 | D102 | La herramienta de **rellenar tiene la misma pipeta**, para que la terraza quede a ras de la coronación | terraformación, herramientas |
+| D103 | Se hará la mejora de **activar solo el vecino hacia el que el agua puede ir** (25–40 %, mismo resultado); enmienda `agua-nucleo.md` y toca también el solver de GPU. Después de integrar la rama | hidrología, ADR |
+| D104 | **Integrar ya la rama del agua**, con el río apagable en consola y pruebas largas | hidrología, montaje 018, SimCli |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
