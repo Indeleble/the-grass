@@ -17,7 +17,7 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 2,
+        Version: 3,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
@@ -56,7 +56,7 @@ public static class ConfirmWorkOrder
     internal static string? CheckWalls(ImmutableArray<WallLine> walls)
     {
         var seen = new HashSet<CellIndex>();
-        foreach (var (cells, facing, _) in walls)
+        foreach (var (cells, facing, _, height) in walls)
         {
             if (cells.IsDefaultOrEmpty)
             {
@@ -66,6 +66,11 @@ public static class ConfirmWorkOrder
             if (!Enum.IsDefined(facing))
             {
                 return $"{(int)facing} is not a facing of a wall";
+            }
+
+            if (height <= 0)
+            {
+                return "a wall has no height";
             }
 
             foreach (var cell in cells)
@@ -99,4 +104,10 @@ public static class WorkOrderRejections
     public static ReasonCode UnknownWallMaterial => new(7);
 
     public static ReasonCode WallWithoutSupport => new(8);
+
+    /// <summary><c>wall_too_high</c>: a wall asks for more than its material holds.</summary>
+    public static ReasonCode WallTooHigh => new(9);
+
+    /// <summary><c>cell_already_walled</c>: a cell of a wall already has a finished one.</summary>
+    public static ReasonCode CellAlreadyWalled => new(10);
 }

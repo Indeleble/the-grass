@@ -12,7 +12,10 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <summary>A retaining wall as an order asks for it.</summary>
 /// <param name="Facing">The way the face of each cell of the line looks, in either sense.</param>
 /// <param name="Material">The position of the material in the wall materials of the parameters.</param>
-public readonly record struct WallLine(ImmutableArray<CellIndex> Cells, StepDirection Facing, byte Material);
+/// <param name="HeightUnits">The height asked for, over the base of each cell: a free wall (rule 9a). Without it
+/// the wall reaches the higher of its sides.</param>
+public readonly record struct WallLine(
+    ImmutableArray<CellIndex> Cells, StepDirection Facing, byte Material, int? HeightUnits = null);
 
 public readonly record struct WallId(long Value) : IEntityId<WallId>
 {
@@ -34,7 +37,8 @@ public readonly record struct PlannedSection(CellIndex Cell, Elevation Base, Ele
 
 /// <summary>A wall as it would be built.</summary>
 /// <param name="Cells">The cells of its line.</param>
-/// <param name="Sections">Only where there is a drop to hold, in the order of the line.</param>
+/// <param name="Sections">In the order of the line: in every cell of a free wall, else only where there is a drop
+/// to hold.</param>
 public sealed record PlannedWall(
     StepDirection Facing,
     byte Material,
@@ -183,7 +187,7 @@ internal static class WallPlan
         var planned = new PlannedWall[walls.Length];
         for (var at = 0; at < planned.Length; at++)
         {
-            var (cells, sent, material) = walls[at];
+            var (cells, sent, material, asked) = walls[at];
             var facing = WithoutSense(sent);
             var (dx, dz) = StepGeometry.Offset(facing);
             var sections = ImmutableArray.CreateBuilder<PlannedSection>();
@@ -193,9 +197,9 @@ internal static class WallPlan
                 TryStep(terrain.Shape, cell, (-dx, -dz), out var other);
                 var bottom = LevelOf(cell);
                 var drop = Math.Max(LevelOf(one).Units, LevelOf(other).Units) - bottom.Units;
-                if (drop > 0)
+                var height = asked ?? WallMaterial.HeightUnits(parameters.WallMaterials[material], drop);
+                if (height > 0)
                 {
-                    var height = WallMaterial.HeightUnits(parameters.WallMaterials[material], drop);
                     sections.Add(new PlannedSection(cell, bottom, new Elevation(bottom.Units + height)));
                 }
             }
