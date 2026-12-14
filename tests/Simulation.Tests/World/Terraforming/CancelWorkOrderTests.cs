@@ -164,9 +164,9 @@ public class CancelWorkOrderTests
         Assert.Equal(5 * CubicMetre, game.FreeAt(store));
     }
 
-    // CA-62: a wall with nothing done at its sides holds nothing.
+    // CA-62: finished walls stay though nothing was cut or filled beside them (D92), and give nothing back.
     [Fact]
-    public void Cancel_FinishedWallsWithNothingDoneAtTheirSides_RemovesThem()
+    public void Cancel_FinishedWallsWithNothingDoneAtTheirSides_KeepsThem()
     {
         var game = new Game();
         var store = game.Storage("wood", 5 * CubicMetre);
@@ -175,46 +175,44 @@ public class CancelWorkOrderTests
         game.Reserve(walls);
         game.Apply(walls[0]);
         game.Apply(walls[1]);
+        var left = game.FreeAt(store);
 
         game.Cancel(order);
 
-        Assert.All(walls, id => Assert.Equal(SegmentState.Cancelled, game.StateOf(id)));
-        Assert.Equal(Ground, game.Terrain.Effective(Cell(10, 10)).Units);
-        Assert.Equal(Ground, game.Terrain.Effective(Cell(10, 11)).Units);
-        Assert.Equal(5 * CubicMetre, game.FreeAt(store));
+        Assert.All(walls, id => Assert.Equal(SegmentState.Finished, game.StateOf(id)));
+        Assert.Equal(Ground + Metre, game.Terrain.Effective(Cell(10, 10)).Units);
+        Assert.Equal(Ground + Metre, game.Terrain.Effective(Cell(10, 11)).Units);
+        Assert.Equal(left, game.FreeAt(store));
+        Assert.True(left < 5 * CubicMetre);
     }
 
-    // CA-62 and CA-73: each section stays or goes by what is done at its own sides, high or low.
+    // CA-73: finished sections stay with or without something beside them; the pending one is given up.
     [Theory]
     [InlineData(1)]
     [InlineData(-1)]
-    public void Cancel_AWallWithOneSectionBesideAFinishedSegment_KeepsOnlyThatOne(int side)
+    public void Cancel_AWallWithAPendingSection_KeepsTheFinishedOnesAndFreesTheRest(int side)
     {
         var game = new Game();
-        var cells = new[] { Cell(10, 10), Cell(10, 12), Cell(10, 14) };
-        var order = game.Walled(StepDirection.East, [Dig([Cell(10 + side, 10)])], cells);
+        var store = game.Storage("wood", 20 * CubicMetre);
+        var order = game.Walled(
+            StepDirection.East, [Dig([Cell(10 + side, 10)])], Cell(10, 10), Cell(10, 12), Cell(10, 14));
         var segments = game.Segments(order);
-        foreach (var segment in segments)
-        {
-            game.Apply(segment);
-        }
+        game.Reserve(segments[0], segments[1]);
+        game.Apply(segments[0]);
+        game.Apply(segments[1]);
+        game.Apply(segments[3]);
+        var left = game.FreeAt(store);
+        game.Reserve(segments[2]);
+        Assert.True(game.FreeAt(store) < left);
 
-        // Every segment finished would finish the order.
-        Assert.Equal(WorkOrderState.Finished, game.StateOf(order));
-        var unfinished = game.Walled(
-            StepDirection.East, [Dig([Cell(30 + side, 30)]), Dig(Cells(50, 50, 1))], Cell(30, 30), Cell(30, 32));
-        var others = game.Segments(unfinished);
-        game.Apply(others[0]);
-        game.Apply(others[1]);
-        game.Apply(others[2]);
-
-        game.Cancel(unfinished);
+        game.Cancel(order);
 
         Assert.Equal(
-            [SegmentState.Finished, SegmentState.Cancelled, SegmentState.Finished, SegmentState.Cancelled],
-            others.Select(game.StateOf));
-        Assert.True(game.Terrain.Effective(Cell(30, 30)).Units > game.Terrain.Surface(Cell(30, 30)).Units);
-        Assert.Equal(game.Terrain.Surface(Cell(30, 32)), game.Terrain.Effective(Cell(30, 32)));
+            [SegmentState.Finished, SegmentState.Finished, SegmentState.Cancelled, SegmentState.Finished],
+            segments.Select(game.StateOf));
+        Assert.Equal(Ground + Metre, game.Terrain.Effective(Cell(10, 10)).Units);
+        Assert.Equal(Ground + Metre, game.Terrain.Effective(Cell(10, 12)).Units);
+        Assert.Equal(left, game.FreeAt(store));
     }
 
     [Fact]
