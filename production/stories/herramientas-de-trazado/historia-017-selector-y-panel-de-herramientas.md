@@ -1,7 +1,7 @@
 # Historia 017: Selector de herramientas y panel del plano en pantalla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (pide permiso P-G; espera a 010 y a render 018 y 019)
+> **Estado**: Lista (espera a 010 y a render 018 y 019)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -10,7 +10,7 @@
 
 ## Contexto
 **Origen**: D114 (herramienta activa, en pantalla).
-**Permiso P-G**: carpeta nueva `src/Game/Tools/` para los nodos de las herramientas. D113 aprobó solo `src/Presentation/Tools/`. `[PREGUNTA: aplicada la recomendada: carpeta propia en Game, como Input/ y Valley/ de render 018 y 019; pedir permiso antes de empezar]`
+**Permiso**: el usuario aprobó el 2026-12-14 la carpeta `src/Game/Tools/` (D115). Esta historia ya no espera permiso.
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 (control desactivado con su motivo), 4 (botón de confirmar siempre activo, «3 problemas», «2 avisos»), 5 (resumen del plano), 7 (marca de plano pendiente en el selector) y Requisitos de interfaz; `interfaz/idioma-y-textos` (aprobada)
 **Requisitos**: TR-trazado-008
 **ADR**: ADR-0011 (aprobado): `Game` solo dibuja el modelo de `Presentation`; ADR-0027 (aprobado): textos en `data/locale/<lang>/`.

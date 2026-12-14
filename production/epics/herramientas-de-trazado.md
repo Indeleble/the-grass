@@ -1,5 +1,5 @@
 # Épica: Herramientas de trazado (bases de la interfaz y muros)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 21 (15 listas, 6 bloqueadas; contadas en la tabla el 2026-12-14)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 21 (16 listas, 5 bloqueadas; contadas en la tabla el 2026-12-14)
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema · **Módulo**: `TheGrass.Presentation` (lógica), `TheGrass.Game` (pantalla) y, para las bases, unas piezas de `TheGrass.Simulation`
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-14 sin usuario delante. `[PREGUNTA: aplicada la recomendada: épica propia y no un apartado de terraformación, porque es otra capa y otro ensamblado]`
 > **Prioridad (D114, 2026-12-14)**: primero las bases de la interfaz (historias 007 a 021), para probar caminos y muros en el juego.
@@ -18,8 +18,8 @@ Lo que el jugador toca para construir: la herramienta activa, el plano que confi
 | Entrada de Godot, escena del valle, Terrain3D en `Game` | **No** (render 016, 018 y 019, listas) |
 | Red de caminos publicada; columna de la región de la herramienta | **No** (013 y 014) |
 | Herramienta, plano, consulta de vista previa, captura, confirmar | **No** (010, 011, 012, 015, 016) |
-| Ficha de un sitio | **No** (019, 020; 021 bloqueada) |
-| Dibujo de los caminos construidos (ADR-0017 D7) | **No**, sin historia |
+| Ficha de un sitio | **No** (019, 020, 021) |
+| Dibujo de los caminos construidos (ADR-0017 D7) | **No** (render 022 y 023) |
 
 ## ADRs que la gobiernan
 | ADR | Resumen | Estado |
@@ -31,10 +31,10 @@ Lo que el jugador toca para construir: la herramienta activa, el plano que confi
 | ADR-0001 (salvedad M1) | El agua de la GPU corre en el hilo de render | aprobado |
 | ADR-0017 | Dibujo sobre el terreno (vista previa y caminos) | aprobado |
 | ADR-0027 | Textos en archivos de idioma | aprobado |
-| — | Consulta de la simulación para la ficha de un sitio | **falta** (bloquea 021) |
+| ADR-0016, nota del 2026-12-14 (D117) | La ficha pide con funciones de consulta puras de cada dueño sobre la captura | aprobado |
 
 ## Historias
-Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T** carpetas `src/Presentation/Tools/` y `tests/Presentation.Tests/Tools/`, **concedido** el 2026-12-14 (D113). **P-G** carpeta `src/Game/Tools/`, **por pedir** (017, 018 y 020).
+Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T** carpetas `src/Presentation/Tools/` y `tests/Presentation.Tests/Tools/`, **concedido** el 2026-12-14 (D113). **P-G** carpeta `src/Game/Tools/`, **concedido** el 2026-12-14 (D115).
 
 ### Bases de la interfaz (D114)
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
@@ -49,11 +49,11 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Lista | — |
 | 015 ★ | [Captura del mundo para un plano de caminos](../stories/herramientas-de-trazado/historia-015-captura-del-mundo-para-un-plano-de-caminos.md) | Simulation + Presentation | Integración | Lista | 012, 013, 014 |
 | 016 ★ | [Confirmar un plano de caminos](../stories/herramientas-de-trazado/historia-016-confirmar-un-plano-de-caminos.md) | Presentation | Lógica | Lista | 009, 011, 015 |
-| 017 ★ | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Lista (pide P-G) | 010; render 018, 019 |
-| 018 ★ | [Trazar y confirmar un camino en el valle](../stories/herramientas-de-trazado/historia-018-trazar-y-confirmar-un-camino-en-el-valle.md) | Game | UI | Lista (P-G) | 007, 016, 017 |
+| 017 ★ | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Lista | 010; render 018, 019 |
+| 018 ★ | [Trazar y confirmar un camino en el valle](../stories/herramientas-de-trazado/historia-018-trazar-y-confirmar-un-camino-en-el-valle.md) | Game | UI | Lista | 007, 016, 017 |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Lista | 010 |
-| 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista (P-G) | 019; render 018, 019 |
-| 021 | [Secciones de la ficha que consultan la simulación](../stories/herramientas-de-trazado/historia-021-secciones-de-la-ficha-que-consultan-la-simulacion.md) | — | Integración | **Bloqueada** (falta ADR) | ADR; 015, 019 |
+| 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 019; render 018, 019 |
+| 021 | [Secciones de la ficha que consultan la simulación](../stories/herramientas-de-trazado/historia-021-secciones-de-la-ficha-que-consultan-la-simulacion.md) | Simulation + Presentation | Integración | Lista | 015, 019 |
 
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
@@ -75,13 +75,11 @@ Las marcadas con ★ y, fuera de esta épica:
    - Grupo B: 009 (tras 008), 011 (tras 010), 013 (tras montaje 019), 007 (tras bucle-y-hash 015).
    - Grupo C: 015 (tras 012, 013, 014) → 016 (tras 009, 011, 015).
    - Grupo D, en `Game`: 017 (tras 010 y render 018, 019) → 018 (tras 007, 016, 017).
-4. **Ver el camino construido**: falta una historia de **dibujo de los caminos construidos** (ADR-0017 D7, campo de distancias en el sombreador del terreno, lee la red de 013). Sin ella, tras confirmar se ve cambiar el terreno de la obra, pero no la franja del camino. Conviene escribirla en la épica de render.
+4. ★ **Ver el camino construido** (épica de render, D116): [022](../stories/render-del-terreno-y-camara/historia-022-campo-de-distancias-de-los-caminos.md) ★, campo de distancias de los caminos (tras 013 y render 015b) → [023](../stories/render-del-terreno-y-camara/historia-023-pintar-los-caminos-en-el-valle.md) ★, pintarlos en el valle (tras 022 y render 016, 017 y 019).
 
 Fuera del camino más corto: la ficha (019, 020, 021) y los muros.
 
 **Archivos compartidos, en serie**: `GameSession.cs` (007 y 008); `ArchitectureTests.cs` (007, 011, 012, 016); `data/locale/*/tools.po` (017 y 020); `ValleyView.cs` (render 019 y 018).
 
 ## Para desbloquear
-- 021: un ADR (o una nota aprobada a ADR-0010 o ADR-0016) que decida cómo llega a la ficha una consulta de la simulación. Recomendada: funciones de consulta puras de cada dueño sobre la captura de 015, en el hilo de la vista previa.
-- P-G: permiso para `src/Game/Tools/`.
 - Muros 002 y 003: además, la herramienta de terreno (plano de terreno y su evaluador, ADR-0016 D9), sin historias todavía.

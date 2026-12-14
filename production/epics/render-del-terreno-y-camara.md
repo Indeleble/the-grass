@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 23 (5 hechas, 8 implementadas sin cerrar, 10 listas; contadas en las cabeceras el 2026-12-14)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 25 (5 hechas, 8 implementadas sin cerrar, 12 listas; contadas en las cabeceras el 2026-12-14)
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11.
@@ -60,6 +60,8 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019 | Escena del valle | Visual | Lista | 0011, 0017, 0019 | P-S |
 | 020 | Faldón, niebla y capturas | Visual | Lista | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Implementada | 0017, 0010 | P-C, `src/Simulation/Water/` |
+| 022 | Campo de distancias de los caminos | Lógica | Lista | 0017, 0010 | — |
+| 023 | Pintar los caminos en el valle | Visual | Lista | 0017 | P-T, P-S |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
@@ -67,7 +69,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 
 **Con la raíz de composición** (ADR-0029, `production/stories/montaje/`): 006a, 006b, 015a y 015b dependen de montaje 004; el valle real de la 019 necesita montaje 010a y 013; el registro del publicador de la 021, el agua montada en `GameSession` (sin historia todavía).
 
-Fuera de esta tanda: selección y fichas (reglas 11–14), seguir entidades y modo adaptativo, ayuda de controles, avisos de mods, dibujo de caminos, fantasma y capas.
+Fuera de esta tanda: selección y fichas (reglas 11–14), seguir entidades y modo adaptativo, ayuda de controles, avisos de mods, fantasma y capas. El dibujo de los caminos construidos entró el 2026-12-14 (D116: 022 y 023).
 
 ## Dependencias
 - Rejilla del terreno y generación del mapa (para tener un valle real; antes puede dibujarse una rejilla de prueba), publicacion-a-la-vista (001 y 011). Terrain3D es una dependencia de terceros: la historia que la añada pide permiso antes.

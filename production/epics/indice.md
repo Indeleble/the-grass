@@ -20,15 +20,15 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 1 | 2 | 0 | Lista |
 | [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 12 | 11 | 1 | 0 | 0 | Lista |
 | [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 18 | 9 | 0 | 2 | Lista |
-| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 23 | 5 | 8 | 10 | 0 | Lista |
-| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 49 | 1 | 30 | 18 | 0 | Lista |
-| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 38 | 0 | 23 | 5 | 7 | Lista |
-| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 55 | 0 | 28 | 25 | 2 | Lista |
+| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 25 | 5 | 8 | 12 | 0 | Lista |
+| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 49 | 1 | 31 | 17 | 0 | Lista |
+| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 38 | 0 | 24 | 4 | 7 | Lista |
+| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 55 | 0 | 29 | 24 | 2 | Lista |
 | [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 4 | 23 | 4 | 2 | Lista |
-| [Herramientas de trazado (muros)](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 6 | 0 | 0 | 1 | 5 | Lista |
-| **Total** | | | **533** | **249** | **171** | **75 (3)** | **35** | |
+| [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 21 | 0 | 0 | 16 | 5 | Lista |
+| **Total** | | | **550** | **249** | **174** | **89 (3)** | **35** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-14. **Sin cerrar** son las `Implementada` (169) y `En curso` (2): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia. El total incluye 3 historias partidas de caminos, que no cuentan en ninguna otra columna.
+Cifras contadas en las cabeceras de las historias el 2026-12-14. **Sin cerrar** son las `Implementada` (172) y `En curso` (2): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia. El total incluye 3 historias partidas de caminos, que no cuentan en ninguna otra columna.
 
 Las épicas de la Base están creadas y divididas en historias.
 
@@ -58,7 +58,7 @@ El orden 1 a 8 es el de la cabecera de cada épica; las demás van detrás.
 | 19 | caminos | 3–9, 15 | `src/Simulation/Roads/` con permiso; TD-204 antes de la 004 y TD-245 antes de la 005 |
 | 20 | terraformacion | 3–5, 8, 9, 15; caminos (014), hidrologia (017 y 018) | 024 bloqueada: vegetación sin historias |
 | 21 | montaje | 4, 5, 7, 8, 11, 12, 14; 18, 19 y 20 para conectar sus sistemas | 012: ADR del puente |
-| 22 | herramientas-de-trazado | 17, 20 | todo salvo la 001: el plano de herramienta, los paneles y la ficha no tienen historia |
+| 22 | herramientas-de-trazado | 17, 20 | 002 a 006 (muros): esperan la herramienta de terreno, sin historias |
 
 Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
@@ -114,4 +114,4 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Siguiente paso
-Plan de corrección del 2026-12-12 (`production/informes/plan-correccion-2026-12-12.md`): códecs, geometría y agua; montar la partida (épica montaje); cerrar las 171 historias sin cerrar y seguir por la base del juego (terreno, hidrología y caminos). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar.
+Plan de corrección del 2026-12-12 (`production/informes/plan-correccion-2026-12-12.md`): códecs, geometría y agua; montar la partida (épica montaje); cerrar las 174 historias sin cerrar y seguir por la base del juego (terreno, hidrología y caminos). Los criterios 2, 3 y 5 de ADR-0004 siguen sin verificar.

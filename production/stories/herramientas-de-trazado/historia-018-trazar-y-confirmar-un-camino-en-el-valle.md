@@ -1,7 +1,7 @@
 # Historia 018: Trazar y confirmar un camino en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (permiso P-G de 017; espera a 007, 016 y 017)
+> **Estado**: Lista (espera a 007, 016 y 017)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -21,7 +21,7 @@
 - [ ] CA-H018-3: «confirmar» (017) llama a la confirmación (016); enviada la orden, el plano se ve con la marca «en cola» hasta que llega su resultado; si se rechaza, el plano vuelve con su motivo.
 - [ ] CA-H018-4: con la partida corriendo (007), la orden se aplica en el paso siguiente; en pausa, al reanudar (regla 8).
 - [ ] CA-H018-5: cada fotograma recoge la consulta (`Collect`) y lee el seguidor de órdenes sin reservar memoria por fotograma.
-- [ ] CA-H018-6: captura revisada por el usuario: un camino trazado, confirmado, «en cola» en pausa y aplicado al reanudar (el terreno de la obra cambia; el camino se ve cuando exista su dibujo, ver Dependencias).
+- [ ] CA-H018-6: captura revisada por el usuario: un camino trazado, confirmado, «en cola» en pausa y aplicado al reanudar (el terreno de la obra cambia; el camino se ve con render 022 y 023).
 
 ## Archivos
 - src/Game/Tools/RoadToolNode.cs (nuevo: entrada → herramienta y plano)
@@ -29,7 +29,7 @@
 - src/Game/Valley/ValleyView.cs (lo crea render 019: aquí se cuelga la herramienta)
 
 ## Fuera de alcance
-Fantasma desde el último punto con imán y anuncios (otra historia de la herramienta de caminos); dibujar los caminos construidos (sin historia: ver la épica).
+Fantasma desde el último punto con imán y anuncios (otra historia de la herramienta de caminos); dibujar los caminos construidos (render 022 y 023).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -39,7 +39,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: 007, 016 y 017; render 010 (picking, implementada), 016 (Terrain3D), 018 y 019; en la simulación, caminos 010c (obra en modo de validación) y montaje 019 y 020 (caminos y terraformación en la raíz), sin los que `roads.build` no se acepta en la partida real.
-- Para **ver** el camino construido: dibujo de los caminos construidos (ADR-0017 D7), sin historia.
+- Para **ver** el camino construido: render 022 y 023 (ADR-0017 D7).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura.)

@@ -1,7 +1,7 @@
 # Historia 020: La ficha del sitio en pantalla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (permiso P-G de 017; espera a 019 y a render 018 y 019)
+> **Estado**: Lista (espera a 019 y a render 018 y 019)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S

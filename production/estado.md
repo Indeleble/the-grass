@@ -5,7 +5,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 ## Dónde estamos
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
 - **Foco (2026-12-11):** completar la base del juego: terreno, hidrología y caminos.
-- **Historias:** 533: 249 hechas, 171 sin cerrar (169 implementadas y 2 en curso), 75 listas, 35 bloqueadas y 3 partidas (contadas en las cabeceras el 2026-12-14). Por épica: `production/epics/indice.md`.
+- **Historias:** 550: 249 hechas, 174 sin cerrar (172 implementadas y 2 en curso), 89 listas, 35 bloqueadas y 3 partidas (contadas en las cabeceras el 2026-12-14). Por épica: `production/epics/indice.md`.
 - **Del 2026-12-14, ya en `main`:**
   - Agua: solver de GPU (hidrología 029 a 029f y 041) montado en `Game`; el agua en la raíz (montaje 018), con la gemela multinúcleo y optimizada y la partida sin río (`SimCli --no-river`).
   - Caminos: 010a, 010b-1 a 010b-3 (`roads.build`), 016 (rejilla de rutas) y 017 (validación de la pasarela).
@@ -30,10 +30,10 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 1. Hidrología 044 (activación del agua) y las historias de humedad del suelo (019 a 023).
 2. Muros: 027 → 036 y 037 → 030 a 035 y 038.
 3. Montaje 019 (caminos) y 020 (terraformación).
-4. Cerrar las 171 historias sin cerrar.
+4. Cerrar las 174 historias sin cerrar.
 
 ## Sin historia o sin decidir
-- Bases de la interfaz (D114, prioridad): escritas el 2026-12-14 como herramientas-de-trazado 007 a 021. Falta un ADR para la 021 (consulta de la simulación en la ficha), el permiso de `src/Game/Tools/` y una historia de dibujo de los caminos construidos (render).
+- Bases de la interfaz (D114, prioridad): herramientas-de-trazado 007 a 021, sin permisos ni ADR pendientes (D115 y D117). Los caminos construidos se dibujan con render 022 y 023 (D116).
 - Falta la historia de canales (H2 de la revisión del agua; nota en ADR-0020).
 - ADR corto del puente necesidades–recursos (bloquea montaje 012).
 - Requisito mínimo de tarjeta gráfica (D71).

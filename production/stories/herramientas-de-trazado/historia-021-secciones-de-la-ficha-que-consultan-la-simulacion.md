@@ -1,7 +1,7 @@
-# Historia 021: Secciones de la ficha que consultan la simulación (caminos, escalón y clima)
+# Historia 021: Secciones de la ficha que consultan la simulación (caminos)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: **Bloqueada** (falta un ADR: cómo llega a la ficha una consulta de la simulación)
+> **Estado**: Lista (espera a 015 y 019)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -12,27 +12,30 @@
 **Origen**: D114 (ficha de consulta).
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 16: velocidad relativa en cada sentido con el desglose de sus factores, motivo si no se puede pasar, uso frente a `umbral_sendero`, escalón abierto con su causa, superficies bajo una pasarela y clima de hoy del sitio. «Todo sale de una consulta de la simulación».
 **Requisitos**: TR-trazado-008
-**ADR**: ninguno lo decide. ADR-0016 D7 cubre la consulta de un **plano** (evaluador puro sobre una captura); ADR-0010 publica lo que ve la vista, pero no el desglose de velocidad, el uso por celda, los escalones abiertos ni el microclima por celda. ADR-0003 dice cómo entran las órdenes, no las consultas.
+**ADR**: ADR-0016 (aprobado), D7, D8 y la nota del 2026-12-14 (D117): funciones de consulta puras de cada dueño sobre la captura, en el hilo de trabajo; ADR-0011 (aprobado).
+**Ensamblado**: Simulation y Presentation · **APIs de Godot**: Ninguna
 
-## Por qué está bloqueada
-Falta decidir, en un ADR (o en una nota a ADR-0010 o ADR-0016 aprobada por el usuario):
-1. si la ficha de un sitio se llena con **datos publicados** (y cuáles: uso, barro, escalones, microclima, a qué cadencia) o con una **consulta pura sobre la captura** como la de D7 (funciones de lectura de cada dueño: velocidad por sentido, motivo de paso);
-2. en qué hilo corre y cómo vuelve al fotograma;
-3. qué parte de cada dueño es «consulta» y su prueba contra el estado.
+**Comprobado en el código (main, 2026-12-14)**: hay paso y coste (`Passability`, `RouteGrid`), uso (`WearLayer.UseThousandths`) y barro (`MudState`). No hay clima, y el escalón abierto es de terraformación 016.
+`[PREGUNTA: aplicada la recomendada: esta historia da la sección de caminos; las de escalón abierto y clima se escriben cuando su dueño tenga qué consultar]`
 
-Recomendación para el ADR: reutilizar la captura de ADR-0016 D7 (015) con funciones de consulta puras de cada dueño, en el mismo hilo de trabajo, para no publicar cada fotograma datos que solo mira una ficha abierta.
-
-## Criterios de aceptación (provisionales, se fijan al desbloquear)
-- [ ] La ficha de un sitio sobre un camino da la velocidad relativa en cada sentido y su desglose en texto («×0,6 barro, ×0,7 pendiente 10 %»), o el motivo si no se puede pasar.
-- [ ] Da el uso como barra y como fracción de `umbral_sendero`.
-- [ ] En el borde de un escalón abierto, su causa y su borde resaltado.
-- [ ] La sección de clima sigue las horas de `hora_muestra_minima` y `hora_muestra_maxima` y muestra «—» antes.
+## Criterios de aceptación
+- [ ] CA-H021-1: la ficha de un sitio sobre un camino da la velocidad relativa en cada sentido y su desglose en texto («×0,6 barro, ×0,7 pendiente 10 %»), o el motivo si no se puede pasar.
+- [ ] CA-H021-2: da el uso como barra y como fracción de `umbral_sendero`.
+- [ ] CA-H021-3: la consulta corre sobre la captura con la interfaz de ejecutor de 012 y da lo mismo que contra el estado (test).
+- [ ] CA-H021-4: mientras no llega, la sección muestra «calculando»; el resultado de un sitio ya deseleccionado se descarta.
+- [ ] CA-H021-5: consultar no cambia el estado ni el hash.
 
 ## Archivos
-Por decidir con el ADR.
+- src/Simulation/Roads/RoadSiteQuery.cs (nuevo: la consulta del dueño sobre los lectores)
+- src/Presentation/Tools/RoadSiteSection.cs (nuevo)
+- src/Presentation/Tools/CaptureBuilder.cs (de 015: uso y barro de la región de la ficha)
+- data/locale/en/tools.po y data/locale/es/tools.po
+- tests/Simulation.Tests/Roads/RoadSiteQueryTests.cs y tests/Presentation.Tests/Tools/RoadSiteSectionTests.cs (nuevos)
+
+Si publicar uso y barro para la captura no cabe en 6 archivos, se parte en 021a (publicar) y 021b (consultar y mostrar).
 
 ## Dependencias
-- Depende de: el ADR que falta; 019 y 015; caminos 012, 014 y 015 (velocidad, uso, barro) y clima.
+- Depende de: 015 y 019; textos en serie con 017 y 020.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

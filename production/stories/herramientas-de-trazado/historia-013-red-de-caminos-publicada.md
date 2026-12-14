@@ -32,7 +32,7 @@
 - tests/Simulation.Tests/Roads/RoadNetworkPublisherTests.cs (nuevo)
 
 ## Fuera de alcance
-La tabla de caras con canal (acequias); la columna de la región de la herramienta (014); dibujar los caminos.
+La tabla de caras con canal (acequias); la columna de la región de la herramienta (014); dibujar los caminos (render 022 y 023).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -42,7 +42,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: montaje 019 (caminos en la raíz).
-- Desbloquea: 015, y el dibujo de los caminos construidos (sin historia: ver la épica).
+- Desbloquea: 015 y render 022 (dibujo de los caminos construidos).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
