@@ -179,7 +179,8 @@ internal static class SourceCases
         return Compare(start, input);
     }
 
-    // CA-HID029d-6: the inputs of a cell beyond int32 are flagged, not wrapped. The twin throws on the same step.
+    // CA-HID029d-6: the inputs of a cell beyond int32 are flagged, not wrapped. The twin refuses the same step
+    // before it starts (hydrology 041).
     private static string? SourcesOverflow()
     {
         var cell = Pit(2, 0);
@@ -187,8 +188,7 @@ internal static class SourceCases
 
         using var cpu = NewCpu();
         cpu.Load(Start((cell, 1)));
-        cpu.BeginStep(1, input, 1);
-        if (Rejection(() => cpu.Advance(1)) != typeof(OverflowException))
+        if (Rejection(() => cpu.BeginStep(1, input, 1)) != typeof(ArgumentException))
         {
             return "the twin does not overflow on this step: the case proves nothing";
         }
@@ -332,7 +332,7 @@ internal static class SourceCases
             return null;
         }
         catch (Exception failure)
-            when (failure is OverflowException or NotSupportedException or ArgumentOutOfRangeException)
+            when (failure is NotSupportedException or ArgumentException)
         {
             return failure.GetType();
         }
