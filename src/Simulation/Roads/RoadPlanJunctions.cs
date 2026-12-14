@@ -27,6 +27,7 @@ internal sealed class RoadPlanJunctions
     private readonly List<Edge> _edges = [];
     private readonly Dictionary<int, List<ClassedReason>> _reasons = [];
     private readonly Dictionary<int, List<JunctionPlatform>> _platforms = [];
+    private readonly RoadPlanRamps _ramps;
 
     public RoadPlanJunctions(
         IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan,
@@ -34,6 +35,7 @@ internal sealed class RoadPlanJunctions
     {
         _roads = roads;
         _rules = rules;
+        _ramps = new(plan);
         _edges.AddRange(plan.Select((edge, i) => new Edge(
             CompoundJunction.ProvisionalId(i), edge.From, edge.To, edge.Axis, edge.WidthMm, edge.Section, 0)));
         var nodes = planStops.Select(Normal).Distinct().ToList();
@@ -47,6 +49,9 @@ internal sealed class RoadPlanJunctions
     /// <summary>The platforms of the junctions this section of the plan is a branch of.</summary>
     public ImmutableArray<JunctionPlatform> PlatformsOf(int section) =>
         _platforms.TryGetValue(section, out var platforms) ? [.. platforms] : [];
+
+    /// <summary>The pieces of this section of the plan that leave a platform.</summary>
+    public IReadOnlyList<RampedPiece> RampsOf(int section) => _ramps.Of(section);
 
     /// <summary>The nodes along an existing section once the plan adds its own on it, from its start to its end.</summary>
     public static List<RoadStop> NodesAlong(NearSection near, IEnumerable<RoadStop> planStops)
@@ -140,7 +145,8 @@ internal sealed class RoadPlanJunctions
             var sections = SectionsOf([.. stops]).ToList();
             if (junction.Cause is { } cause)
             {
-                AddReason(sections, ReasonOf(cause));
+                // A neighbour of the plan has no branch of it: its reason goes to what split the road between.
+                AddReason(sections.Count > 0 ? sections : SectionsSplittingRoadsAt([.. stops]), ReasonOf(cause));
             }
 
             LayPlatform(junction, stops, planStops, sections, platforms);
@@ -170,6 +176,7 @@ internal sealed class RoadPlanJunctions
         }
 
         Publish(sections, platform.Published);
+        _ramps.Add(platform.Cuts, platform.Published.Plane);
 
         // [PREGUNTA: aplicada la recomendada] Only a road that follows the terrain binds its platform to the
         // adjustment of rule 3: among fixed grades the earthworks cut and fill it.
@@ -227,6 +234,21 @@ internal sealed class RoadPlanJunctions
         .Where(edge => edge.Section >= 0 && (stops.Contains(edge.From) || stops.Contains(edge.To)))
         .Select(edge => edge.Section)
         .Distinct();
+
+    // The sections of the plan that reach the nodes of the roads split in two that also end at these stops.
+    private IEnumerable<int> SectionsSplittingRoadsAt(HashSet<RoadStop> stops)
+    {
+        var split = _edges
+            .Where(edge => edge.ExistingId != 0 && edge.SegmentId != edge.ExistingId)
+            .Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To))
+            .Select(edge => edge.ExistingId)
+            .ToHashSet();
+        var ends = _edges.Where(edge => split.Contains(edge.ExistingId))
+            .SelectMany(edge => new[] { edge.From, edge.To })
+            .ToHashSet();
+
+        return SectionsOf(ends);
+    }
 
     private ClassedReason ReasonOf(JunctionCause cause) => cause.Reason switch
     {

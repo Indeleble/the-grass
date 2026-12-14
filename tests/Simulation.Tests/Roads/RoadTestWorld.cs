@@ -45,16 +45,22 @@ internal sealed class RoadTestNetwork : IRoadNetworkReader
 {
     private readonly RoadNetwork _network = new(4, 4, 64_000);
     private readonly RoadId _road;
+    private readonly Dictionary<Mm2, RoadNodeId> _nodes = [];
 
     public RoadTestNetwork() => _road = _network.AddRoad();
 
     public void AddSection(Mm2 start, int startHeight, Mm2 end, int endHeight, int widthMm, RoadProfileMode profile)
     {
         var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
-        var from = _network.AddNode(start, startHeight);
-        var to = _network.AddNode(end, endHeight);
+        var from = NodeAt(start, startHeight);
+        var to = NodeAt(end, endHeight);
         _network.AddSection(new(_road, from, to, 0, widthMm, RoadPlanMode.Straight, profile, stroke));
     }
+
+    // Sections that end at the same point share its node.
+    private RoadNodeId NodeAt(Mm2 position, int height) => _nodes.TryGetValue(position, out var id)
+        ? id
+        : _nodes[position] = _network.AddNode(position, height);
 
     public RoadNode Node(RoadNodeId id) => _network.Node(id);
 
