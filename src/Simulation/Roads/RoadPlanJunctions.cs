@@ -143,13 +143,13 @@ internal sealed class RoadPlanJunctions
                 AddReason(sections, ReasonOf(cause));
             }
 
-            CheckPlatform(junction, stops, planStops, sections, platforms);
+            LayPlatform(junction, stops, planStops, sections, platforms);
         }
     }
 
     // A node of the network prevails over the ones the plan adds (rule 3). The platform is no steeper than the
     // gentlest road that reaches it, built or planned.
-    private void CheckPlatform(
+    private void LayPlatform(
         CompoundJunction junction, List<RoadStop> stops, IReadOnlyList<RoadStop> planStops, List<int> sections,
         PlatformCheck platforms)
     {
@@ -169,15 +169,7 @@ internal sealed class RoadPlanJunctions
             return;
         }
 
-        foreach (var section in sections)
-        {
-            if (!_platforms.TryGetValue(section, out var published))
-            {
-                _platforms[section] = published = [];
-            }
-
-            published.Add(platform.Published);
-        }
+        Publish(sections, platform.Published);
 
         // [PREGUNTA: aplicada la recomendada] Only a road that follows the terrain binds its platform to the
         // adjustment of rule 3: among fixed grades the earthworks cut and fill it.
@@ -189,6 +181,19 @@ internal sealed class RoadPlanJunctions
         if (platform.IsApart)
         {
             AddReason(sections, ClassedReason.NotBuildable(RoadPlanReasons.TerrainAdjustment, 0, 0));
+        }
+    }
+
+    private void Publish(IEnumerable<int> sections, JunctionPlatform platform)
+    {
+        foreach (var section in sections)
+        {
+            if (!_platforms.TryGetValue(section, out var platforms))
+            {
+                _platforms[section] = platforms = [];
+            }
+
+            platforms.Add(platform);
         }
     }
 
