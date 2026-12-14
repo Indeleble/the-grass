@@ -19,7 +19,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-108: recortar 3 celdas de un extremo deja 7 y devuelve su material; si deja sin apoyo a lo que queda, `wall_without_support`. Se hace con `terraforming.demolish_wall`, que ya lo cubre (con el talud simétrico de la 028): aquí solo el test.
-- [ ] CA-109: ampliar 4 celdas por un extremo deja un solo muro, mismo material y orientación; cada segmento nuevo mide lo que el del extremo del que sale; paga solo las 4. Sin salir de un extremo ni del borde de un hueco, torciendo o pisando otro muro, se rechaza.
+- [ ] CA-109: ampliar 4 celdas por un extremo deja un solo muro, mismo material y orientación; cada segmento nuevo mide lo que el del extremo del que sale; paga solo las 4. Sin salir de un extremo ni del borde de un hueco, volviendo sobre el muro o pisando otro, se rechaza. Torcer es de la [038](historia-038-ampliar-torciendo.md): aquí todavía se rechaza.
 - [ ] CA-123: ampliar desde el borde de un hueco hasta cerrarlo es construible; un segmento nuevo de más del máximo da `wall_too_high` (sin talud encima: no hay área).
 - [ ] CA-110: con el encargo del muro sin terminar, ampliar se rechaza.
 - [ ] CA-119: un muro de coronación plana sigue plano al subirlo (030-2) y al ampliarlo; una celda nueva con la base a su cota o por encima no lleva segmento.
@@ -45,7 +45,7 @@
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-030-2-ejecutar-la-subida.md, production/stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md, production/stories/terraformacion/historia-036-coronacion-del-muro-libre.md. No va a la vez que la 032-1 ni la 032-2.
-- Desbloquea: 035
+- Desbloquea: 035, 038
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

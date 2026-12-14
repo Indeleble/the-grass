@@ -20,7 +20,7 @@
 ## Criterios de aceptación
 - [ ] CA-112: madera sobre piedra es construible, son dos muros y el de arriba gasta 1 m³ de madera y 20 h (10 celdas de 1 m); piedra sobre madera, `stone_over_wood`, también con muros entre medias.
 - [ ] CA-122 (apilado): cancelado a medias, los segmentos apilados terminados se quedan y lo reservado vuelve como en la 031.
-- [ ] El de arriba se apoya en un solo muro, el de abajo pedido, y mide la altura pedida sobre su coronación en cada celda (M11, aplicada la recomendada).
+- [ ] El de arriba se apoya en un solo muro, el de abajo pedido, y mide la altura pedida sobre su coronación en cada celda (decidido por el usuario, 2026-12-14).
 - [ ] CA-113: límite de la pila por celda (total con el de la piedra, partes de madera con el de la madera), `wall_too_high`.
 - [ ] CA-114: una línea que se sale del muro de abajo no es construible.
 - [ ] La base de cada segmento apilado es la coronación de debajo; el muro nuevo se construye y la subida de la celda es la de arriba.

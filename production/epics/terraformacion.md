@@ -90,7 +90,8 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [034](../stories/terraformacion/historia-034-apilar-muros.md) | Apilar un muro sobre otro | Lógica | Lista (tras 027 y 031) | 0003, 0004, 0006, 0008 | P-F |
 | [035](../stories/terraformacion/historia-035-la-pila-bloquea-y-sujeta.md) | La pila bloquea lo de abajo y se apoya en su base | Lógica | Lista (tras 032-2, 033 y 034) | 0003, 0008 | P-F |
 | [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre y cota objetivo (D93, D99–D101) | Lógica | Lista (tras 027) | 0003, 0004, 0006, 0008 | P-F |
-| [037](../stories/terraformacion/historia-037-esquinas-entre-encargos.md) | Esquinas entre muros de encargos distintos (D98) | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
+| [037](../stories/terraformacion/historia-037-esquinas-entre-encargos.md) | Esquinas entre muros de encargos distintos, en L y en T (D98, D106) | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
+| [038](../stories/terraformacion/historia-038-ampliar-torciendo.md) | Ampliar un muro torciendo (D107) | Lógica | Lista (tras 033) | 0003, 0006, 0008 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 

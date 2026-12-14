@@ -26,7 +26,7 @@
 
 ## Notas de implementación
 - Reutiliza el talud de `WallDemolition` (simétrico tras la 028), partiendo de la nueva coronación.
-- Motivo nuevo `wall_too_low` (glosario de identificadores; M12, aplicada la recomendada).
+- Motivo nuevo `wall_too_low` (glosario de identificadores; decidido por el usuario, 2026-12-14).
 
 ## Archivos
 - src/Simulation/World/Terraforming/WallEditing.cs

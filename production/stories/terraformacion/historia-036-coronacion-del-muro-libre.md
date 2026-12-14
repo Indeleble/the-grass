@@ -24,7 +24,7 @@
 - [ ] El muro terminado guarda si es plano y su cota C, y entran en el hash.
 
 ## Notas de implementación
-- La simulación solo conoce la cota C: «plana por arriba» con una altura la convierte en C la herramienta (C = base más alta + altura, M7) o el propio comando con un campo de altura; [PREGUNTA: aplicada la recomendada] el comando lleva C, y la consulta de la vista previa calcula la base más alta para la herramienta.
+- La simulación solo conoce la cota C: «plana por arriba» con una altura la convierte en C la herramienta (C = base más alta + altura, M7) o el propio comando con un campo de altura; el comando lleva C (decidido por el usuario, 2026-12-14), y la consulta de la vista previa calcula la base más alta para la herramienta.
 - La pipeta y el cuentagotas que toma la coronación de un muro (D102) son de la interfaz (épica de herramientas de trazado); aquí no hay consulta nueva: la cota de una coronación ya se lee de `StandingWalls.TryGetCrown`.
 - Campo nuevo en el códec de `terraforming.confirm`; la versión sube respecto a la última integrada (027, 034; I8).
 - Las celdas que pasan del máximo van en la evaluación como las de un talud que no aterriza (`Footprint`), para que el plano las marque sobre la forma dibujada (D100, D44).

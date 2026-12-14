@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-12-14): D105 a D108
+Aprobado por el usuario. D106 (esquinas en L y en T) y D107 (ampliar torciendo en el extremo) cambian lo aplicado el mismo día; D105 y D108 lo confirman. Aceptadas M11, M12 y que la orden de la 036 envía la cota. Especificación: reglas 9 y 9b, casos límite, pendiente de arquitectura y preguntas; queda M10 (altura de los segmentos nuevos; torcer solo desde un extremo). `pruebas.md`: CA-109 y CA-125 reescritos; CA-129 nuevo. Herramientas de trazado: regla 23, preguntas 17 y 18 cerradas, CA-108 reescrito y CA-109 nuevo. Historias: 032-1, 033, 034, 036 y 037 ajustadas; 038 nueva (la orientación pasa a cada sección). Sin cambio de `estado`.
+
 ## Cambio admin (2026-12-14): D94 a D102 y correcciones de la revisión de muros
 Aprobado por el usuario. D94 (apoyo: solo descalzar; sustituye a D65), D95 (los dos lados; sustituye a D88 y cierra M3), D96 a D98 (P3 a P5) y D99 a D102 (pipeta de cota en muros y relleno). Corregidos B1 a B4, I1 a I8 y los menores. Especificación: reglas 1, 9, 9a, 9b, 9c y 12, F5, casos límite, interfaz, pendiente de arquitectura y preguntas M8 a M12 (recomendadas aplicadas). `pruebas.md`: CA-48, CA-94a, CA-94b, CA-100, CA-102, CA-103, CA-106, CA-107, CA-109, CA-111, CA-112 y CA-116 reescritos; CA-120 a CA-128 nuevos. Herramientas de trazado: reglas 3, 19 y 23, casos límite y preguntas 17 y 18; CA-104 reescrito y CA-105 a CA-108 nuevos. Historias 022 y 027 a 036 revisadas contra el código; la 028 se reescribe (cambia lo implementado en 012-2, 012b-2 y 012b-3); 037 nueva. Motivo nuevo `wall_too_low` en el glosario. Sin cambio de `estado`.
 
