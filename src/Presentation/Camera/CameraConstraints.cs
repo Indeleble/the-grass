@@ -113,20 +113,14 @@ public sealed class CameraConstraints
         LimitedByGround = PitchDeg > soft || ShortfallM > RoundingM;
     }
 
-    // What covers the pivot cannot be overcome by looking more from above: the camera goes under it (rule 5).
+    // What covers the pivot cannot be overcome by looking more from above. At no pitch is the camera farther over the
+    // pivot than its distance, so keeping that under the cover holds whatever raises the view afterwards (rule 5).
     private double Shorten(CameraState wanted, double seconds)
     {
-        var allowedM = wanted.DistanceM;
         var point = new WorldPoint((float)wanted.PivotX, (float)wanted.PivotZ);
-        if (Ceiling?.UndersideHeightAt(point) is { } undersideM)
-        {
-            var pitchDeg = Math.Max(wanted.PitchDeg, CameraFormulas.FarPitchFloorDeg(_settings, wanted.DistanceM));
-            var headroomM = undersideM - PivotHeightM;
-            if (wanted.DistanceM * Math.Sin(CameraFormulas.Radians(pitchDeg)) > headroomM)
-            {
-                allowedM = Math.Clamp(headroomM, _settings.MinDistanceM, wanted.DistanceM);
-            }
-        }
+        var allowedM = Ceiling?.UndersideHeightAt(point) is { } undersideM
+            ? Math.Min(wanted.DistanceM, Math.Max(_settings.MinDistanceM, undersideM - PivotHeightM))
+            : wanted.DistanceM;
 
         var needed = wanted.DistanceM - allowedM;
         ShortfallM = _shortfall.Towards(needed, seconds, _settings.SmoothingSeconds, onlyFromAbove: true);
