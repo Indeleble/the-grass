@@ -15,8 +15,7 @@ public static class BaseGameContent
     /// <exception cref="ContentLoadException">
     /// The folder has errors, among them a data file that no binding of this list reads.
     /// </exception>
-    public static ContentSet Load(string dataFolder) =>
-        new ContentLoader(dataFolder, Tables(), Validators(), parameters: Parameters()).Load();
+    public static ContentSet Load(string dataFolder) => LoadWithPresentation(dataFolder).Content;
 
     /// <returns>The content of the base game with the presentation data of the load, which the host reads.</returns>
     /// <exception cref="ContentLoadException">As in <see cref="Load"/>.</exception>
