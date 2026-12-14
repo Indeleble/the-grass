@@ -50,7 +50,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 010 | Picking contra la rejilla | Lógica | Implementada | 0017 | P-C |
 | 011 | Gestos de cámara | Lógica | Implementada | 0011 | P-C |
 | 012 | Límites de suelo y agua | Lógica | Implementada | 0017 | P-C |
-| 013 | Vista lejana y terreno interpuesto | Lógica | Lista | 0017 | P-C |
+| 013 | Vista lejana y terreno interpuesto | Lógica | Implementada | 0017 | P-C |
 | 014 | Inicio, carga y vuelo | Lógica | Implementada | 0011 | P-C |
 | 015a | Datos de cámara | Datos | Lista | 0017, 0007, 0029 | P-V |
 | 015b | Datos del terreno dibujado | Datos | Lista | 0017, 0007, 0029 | P-V |
