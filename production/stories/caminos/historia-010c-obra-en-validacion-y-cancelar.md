@@ -1,7 +1,7 @@
 # Historia 010c: Obra en modo de validación y cancelar
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a la 010b y a terraformación 014c)
+> **Estado**: Bloqueada (espera a la 010b-3)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -57,7 +57,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-010b-confirmar-el-plano.md (sin hacer) y production/stories/terraformacion/historia-014c-cancelar-y-leer-el-encargo-de-un-camino.md (sin hacer)
+- Depende de: production/stories/caminos/historia-010b-3-construir-el-plano.md (sin hacer; con ella, 010b-1 y 010b-2, sin hacer). Terraformación 014c (`production/stories/terraformacion/historia-014c-cancelar-y-leer-el-encargo-de-un-camino.md`) está implementada (sin cerrar)
 - Desbloquea: production/stories/caminos/historia-010d-pasarela-al-construir.md; historia 011 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

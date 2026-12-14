@@ -1,13 +1,13 @@
 # Historia 016: Rejilla de rutas derivada
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (espera a la 010b-3)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: L
 > **Rama**: historia/caminos-016-rejilla-de-rutas
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Última actualización**: 2026-12-14
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-010-confirmar-y-construir.md; historia-012-factor-de-velocidad.md; historia-013-transitabilidad-del-paso.md; production/stories/rejilla-del-terreno/historia-006-cambios-del-paso.md
+- Depende de: production/stories/caminos/historia-010b-3-construir-el-plano.md (sin hacer; con ella, 010b-1 y 010b-2, sin hacer). Ya disponibles: historia-012-factor-de-velocidad.md e historia-013-transitabilidad-del-paso.md (implementadas) y production/stories/rejilla-del-terreno/historia-006-cambios-del-paso.md (hecha)
 - Desbloquea: historias 018, 019, 020, 023 y 024 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
