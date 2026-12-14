@@ -460,6 +460,152 @@ public class WallTests
         Assert.True(read.Walls.IsEmpty);
     }
 
+    // CA-117: bases from 100 m to 101 m and 1.5 m asked for.
+    [Fact]
+    public void Confirm_AFlatWall_CrownsEverySectionAtTheHighestBasePlusTheHeight()
+    {
+        var game = new Game(Slope);
+        var highest = game.HighestBase([], FlatWall(Line(3), Stone, default));
+
+        var id = game.ConfirmedOrder([], FlatWall(Line(3), Stone, new Elevation(highest.Units + (3 * Metre / 2))));
+
+        var sections = game.OnlyWallOf(id).Sections;
+        Assert.Equal(new Elevation(Ground + Metre), highest);
+        Assert.All(sections, section => Assert.Equal(Ground + (5 * Metre / 2), section.Crown.Units));
+        Assert.Equal(5 * Metre / 2, sections.Max(section => section.Crown.Units - section.Base.Units));
+    }
+
+    // CA-117
+    [Fact]
+    public void Confirm_AWallFollowingTheGround_MeasuresTheHeightOnEverySection()
+    {
+        var game = new Game(Slope);
+
+        var id = game.ConfirmedOrder([], FreeWall(Line(3), Stone, 3 * Metre / 2));
+
+        Assert.All(
+            game.OnlyWallOf(id).Sections,
+            section => Assert.Equal(3 * Metre / 2, section.Crown.Units - section.Base.Units));
+        Assert.Null(game.OnlyWallOf(id).FlatCrown);
+    }
+
+    // The highest base is the one the order leaves, not the one of the ground.
+    [Fact]
+    public void HighestBase_OfAWallAlongAFill_IsTheFilledLevel()
+    {
+        var game = new Game(Slope);
+
+        var highest = game.HighestBase(
+            [new TargetCell(Cell(FirstX, WallZ), new Elevation(Ground + (2 * Metre)))],
+            FlatWall(Line(3), Stone, default));
+
+        Assert.Equal(new Elevation(Ground + (2 * Metre)), highest);
+    }
+
+    // CA-118: the lowest base is 100 m and the highest 101 m.
+    [Theory]
+    [InlineData(Ground + (3 * Metre), true)]
+    [InlineData(Ground + (3 * Metre) + (Metre / 100), false)]
+    public void Confirm_AFlatWall_IsBuildableUpToTheMaximumOnItsLowestSection(int crown, bool accepted)
+    {
+        var game = new Game(Slope);
+
+        var outcome = game.Confirm([], FlatWall(Line(3), Stone, new Elevation(crown)));
+
+        Assert.Equal(accepted ? ReasonCode.None : WorkOrderRejections.WallTooHigh, outcome.Reason);
+        Assert.Equal(accepted ? 1 : 0, game.Orders.Count);
+    }
+
+    // CA-126, D101: no section where the ground already reaches the level, and still one wall.
+    [Theory]
+    [InlineData(Ground + Metre, 2)]
+    [InlineData(Ground + (Metre / 2), 1)]
+    public void Confirm_AWallToALevel_HasNoSectionWhereTheBaseReachesIt(int crown, int sections)
+    {
+        var game = new Game(Slope);
+
+        var id = game.ConfirmedOrder([], FlatWall(Line(3), Stone, new Elevation(crown)));
+
+        var wall = game.OnlyWallOf(id);
+        Assert.Equal(Line(sections), wall.Sections.Select(section => section.Cell));
+        Assert.Equal(Line(3), wall.Cells);
+        Assert.Equal(new Elevation(crown), wall.FlatCrown);
+    }
+
+    // CA-126, D100: the plan marks the cells where the wall would pass the maximum.
+    [Theory]
+    [InlineData(Ground + (3 * Metre) + (Metre / 4), 1)]
+    [InlineData(int.MaxValue, 3)]
+    public void Evaluate_AWallToALevelAboveTheMaximum_TellsTheCellsThatPassIt(int crown, int tooHigh)
+    {
+        var game = new Game(Slope);
+
+        var evaluation = game.Evaluate([], FlatWall(Line(3), Stone, new Elevation(crown)));
+
+        Assert.Equal(WorkOrderRejections.WallTooHigh, evaluation.Reason);
+        Assert.Equal(Line(tooHigh), evaluation.TooHigh);
+        Assert.Equal(Line(3), evaluation.Footprint);
+        Assert.Empty(evaluation.Segments);
+    }
+
+    [Fact]
+    public void Hash_TellsAFlatWallFromOneThatFollowsTheGround()
+    {
+        var flat = new Game(Scarp(_ => 0));
+        var following = new Game(Scarp(_ => 0));
+
+        flat.ConfirmedOrder([], FlatWall(Line(2), Stone, new Elevation(Ground + Metre)));
+        following.ConfirmedOrder([], FreeWall(Line(2), Stone, Metre));
+
+        Assert.NotEqual(flat.Hash(), following.Hash());
+    }
+
+    [Fact]
+    public void CheckShape_AWallWithAHeightAndALevel_IsRejected()
+    {
+        var wall = FreeWall(Line(1), Stone, Metre) with { FlatCrown = new Elevation(Ground + Metre) };
+
+        Assert.NotNull(ConfirmWorkOrderCommand.CheckShape(new ConfirmWorkOrderCommand([], [wall])));
+    }
+
+    [Fact]
+    public void Codec_WritesAndReadsBackTheLevelOfAWall()
+    {
+        var command = new ConfirmWorkOrderCommand(
+            [], [FlatWall(Line(2), Stone, new Elevation(Ground + Metre)), Wall([Cell(1, 1)], Wood)]);
+        var codecs = Codecs();
+        var writer = new CanonicalWriter();
+
+        codecs.Write(in command, writer);
+        var read = (ConfirmWorkOrderCommand)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
+
+        Assert.Equal([new Elevation(Ground + Metre), null], read.Walls.Select(wall => wall.FlatCrown));
+        Assert.Equal(command.Walls.SelectMany(wall => wall.Cells), read.Walls.SelectMany(wall => wall.Cells));
+    }
+
+    [Fact]
+    public void Codec_ReadsVersionThreeAsWallsWithoutALevel()
+    {
+        var writer = new CanonicalWriter();
+        writer.Write("terraforming.confirm");
+        writer.Write(3);
+        writer.WriteCount(0);
+        writer.WriteCount(1);
+        writer.Write((byte)StepDirection.North);
+        writer.Write(Wood);
+        writer.Write((byte)1);
+        writer.Write(Metre);
+        writer.WriteCount(1);
+        writer.Write(7);
+
+        var read = (ConfirmWorkOrderCommand)Codecs().Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
+
+        var wall = Assert.Single(read.Walls);
+        Assert.Null(wall.FlatCrown);
+        Assert.Equal(Metre, wall.HeightUnits);
+        Assert.Equal([new CellIndex(7)], wall.Cells);
+    }
+
     private static CommandCodecs Codecs()
     {
         var types = new CommandTypeRegistry();
@@ -479,6 +625,12 @@ public class WallTests
 
     private static WallLine FreeWall(IEnumerable<CellIndex> cells, byte material, int height) =>
         new([.. cells], StepDirection.North, material, height);
+
+    private static WallLine FlatWall(IEnumerable<CellIndex> cells, byte material, Elevation crown) =>
+        new([.. cells], StepDirection.North, material, FlatCrown: crown);
+
+    // The ground rises half a metre with each cell of the line, from 100 m at its first one to 101 m.
+    private static int Slope(int x, int z) => Ground + (Math.Clamp(x - FirstX, 0, 2) * Metre / 2);
 
     // Flat up to the line of the wall; north of it, the ground stands at the height given for each column.
     private static Func<int, int, int> Scarp(Func<int, int> height) =>
@@ -526,6 +678,9 @@ public class WallTests
 
         public WorkOrderEvaluation Evaluate(ImmutableArray<TargetCell> area, params WallLine[] walls) =>
             _validation.Evaluate(area.AsSpan(), [.. walls]);
+
+        public Elevation HighestBase(ImmutableArray<TargetCell> area, WallLine wall) =>
+            _validation.HighestBase(area.AsSpan(), wall);
 
         public CommandOutcome Confirm(ImmutableArray<TargetCell> area, params WallLine[] walls)
         {
