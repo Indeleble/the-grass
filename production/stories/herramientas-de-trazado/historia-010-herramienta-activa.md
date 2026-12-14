@@ -1,7 +1,7 @@
 # Historia 010: Herramienta activa, subherramienta y opciones recordadas
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -18,12 +18,12 @@
 Reutiliza el resolutor de acciones (`src/Presentation/Input/ActionResolver.cs`): la herramienta activa decide qué contextos de nivel 3 y 4 están activos.
 
 ## Criterios de aceptación
-- [ ] CA-H010-1: sin herramienta, elegir caminos la activa con su subherramienta por defecto (Trazar); elegir terreno, con la suya; el perfil de entrada activo pasa a ser el de la herramienta y su subherramienta.
-- [ ] CA-H010-2: cambiar de herramienta o salir conserva el plano de cada una; el selector dice qué herramientas tienen un plano pendiente (regla 7).
-- [ ] CA-H010-3: cada herramienta recuerda su subherramienta y sus opciones mientras dura la partida; el imán y «respetar caminos» vuelven a activarse al abrir la herramienta tras salir, pero no al pasar a la otra y volver (regla 9).
-- [ ] CA-H010-4: cambiar de subherramienta suelta la selección, cancela el gesto armado y termina el trazo en curso como «terminar trazo» (Estados y transiciones, párrafo final): la herramienta lo pide a su plano por una interfaz, sin conocer su forma.
-- [ ] CA-H010-5: «volver» con Esc sin nada que hacer sale de la herramienta (regla 2b, paso 4); el clic derecho nunca sale.
-- [ ] CA-H010-6: una acción de subherramienta que no existe en la herramienta activa no actúa y su entrada pasa al nivel inferior (regla 2).
+- [x] CA-H010-1: sin herramienta, elegir caminos la activa con su subherramienta por defecto (Trazar); elegir terreno, con la suya; el perfil de entrada activo pasa a ser el de la herramienta y su subherramienta.
+- [x] CA-H010-2: cambiar de herramienta o salir conserva el plano de cada una; el selector dice qué herramientas tienen un plano pendiente (regla 7).
+- [x] CA-H010-3: cada herramienta recuerda su subherramienta y sus opciones mientras dura la partida; el imán y «respetar caminos» vuelven a activarse al abrir la herramienta tras salir, pero no al pasar a la otra y volver (regla 9).
+- [x] CA-H010-4: cambiar de subherramienta suelta la selección, cancela el gesto armado y termina el trazo en curso como «terminar trazo» (Estados y transiciones, párrafo final): la herramienta lo pide a su plano por una interfaz, sin conocer su forma.
+- [x] CA-H010-5: «volver» con Esc sin nada que hacer sale de la herramienta (regla 2b, paso 4); el clic derecho nunca sale.
+- [x] CA-H010-6: una acción de subherramienta que no existe en la herramienta activa no actúa y su entrada pasa al nivel inferior (regla 2).
 
 ## Archivos
 - src/Presentation/Tools/ToolSelector.cs (nuevo)
@@ -38,14 +38,18 @@ Las herramientas de la extensión (acequias, zonas, edificios); el selector en p
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `ceddd6ec`, no compila (CS0234/CS0246: no existen `TheGrass.Presentation.Tools`, `ToolSelector`, `IToolPlanSlot`) · **Verde final**: `427e03bd`, rápidas en verde (Presentation 1323, Simulation 7753), `dotnet format` sin cambios
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ToolSelector.cs, ToolKind.cs, ToolOptions.cs, ToolSelectorTests.cs
+1. Los perfiles de entrada aún no están en `data/`: el selector fija los ids `no_tool`, `roads_*` y `terrain_*` y exige que existan. — Consecuencia: si los datos usan otros ids, el selector no se construye. — Propuesta: deuda (disparador: historia que escriba los datos de entrada o 017).
 
 ## Dependencias
 - Depende de: nada en código.
 - Desbloquea: 011, 017, 019 y, de los muros, 002.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [x] /revisar-codigo aprobado.
