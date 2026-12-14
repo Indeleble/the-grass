@@ -102,5 +102,7 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D88 | El muro sujeta **por el lado donde luego se rellene**; la pila entera sujeta hacia el mismo lado | terraformación, especificación |
 | D90 | Antes de integrar la rama del agua: **perfilar y optimizar** la gemela en el valle real (un día de SimCli cuesta unos 10 min con 24 hilos) | hidrología, montaje 018 |
 | D91 | El solver de GPU entra en `Game` por una **entrada solo para el agua** (opción C de arquitectura): 5 archivos, la prueba permite solo ese tipo, nota en ADR-0029 D1. El riesgo de bloqueo entre hilos queda como deuda hasta que `Game` haga avanzar o guarde la partida | hidrología 029e, ADR-0029 |
+| D92 | Al cancelar una obra, **los muros ya levantados se quedan**, aunque no tengan tierra a los lados; sobrantes se demuelen (sustituye a la decisión del 2026-11-23 de retirarlos; cambia lo programado en terraformación 015) | terraformación |
+| D93 | Un muro libre en ladera: **se elige al construir** entre seguir el terreno o quedar plano por arriba | terraformación, herramientas de trazado |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
