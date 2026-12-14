@@ -11,6 +11,10 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// earth (roads, rule 6). The default value is no road.</summary>
 public readonly record struct RoadGroupId(long Value);
 
+/// <summary>The cells of a node of the roads: those within half the widest road of it (roads, rule 6).
+/// </summary>
+public readonly record struct RoadNodeCells(long NodeId, ImmutableArray<CellIndex> Cells);
+
 /// <summary>What terraforming needs to know of how far a road segment is. A blocked one keeps what it
 /// was.</summary>
 public enum RoadSegmentStatus : byte
@@ -51,13 +55,20 @@ public interface IRoadWorkOrders : IOwnerWriteAccess
     /// <param name="surface">The level of each cell of the strip.</param>
     /// <param name="platforms">Those of the junctions the segment reaches, if any; they prevail over the
     /// strip.</param>
+    /// <param name="nodes">The nodes the segment ends at.</param>
     WorkOrderEvaluation Evaluate(
-        RoadGroupId group, ReadOnlySpan<TargetCell> surface, ImmutableArray<JunctionPlatform> platforms = default);
+        RoadGroupId group,
+        ReadOnlySpan<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms = default,
+        ImmutableArray<RoadNodeCells> nodes = default);
 
     /// <summary>Confirms the order; only after <see cref="Evaluate"/> accepts it.</summary>
     /// <exception cref="InvalidOperationException">The order cannot be built.</exception>
     WorkOrderId Create(
-        RoadGroupId group, ImmutableArray<TargetCell> surface, ImmutableArray<JunctionPlatform> platforms = default);
+        RoadGroupId group,
+        ImmutableArray<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms = default,
+        ImmutableArray<RoadNodeCells> nodes = default);
 }
 
 /// <summary>The port of <see cref="IRoadWorkOrders"/>.</summary>
@@ -68,12 +79,15 @@ public sealed class RoadWorkOrders(WorkOrderValidation validation, WorkOrders or
     private const long RoadCommitGroups = 1L << 62;
 
     public WorkOrderEvaluation Evaluate(
-        RoadGroupId group, ReadOnlySpan<TargetCell> surface, ImmutableArray<JunctionPlatform> platforms = default)
+        RoadGroupId group,
+        ReadOnlySpan<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms = default,
+        ImmutableArray<RoadNodeCells> nodes = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(group.Value, nameof(group));
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(group.Value, RoadCommitGroups, nameof(group));
         var area = JunctionPlatform.Lay(surface, platforms, validation.Shape);
-        var evaluation = validation.Evaluate(area, group: group);
+        var evaluation = validation.Evaluate(area, road: new RoadSite(group, nodes));
 
         // What is in the way comes before what the shape of the order lacks.
         var isTooSteep = !platforms.IsDefault && platforms.Any(platform => platform.IsTooSteep);
@@ -83,9 +97,12 @@ public sealed class RoadWorkOrders(WorkOrderValidation validation, WorkOrders or
     }
 
     public WorkOrderId Create(
-        RoadGroupId group, ImmutableArray<TargetCell> surface, ImmutableArray<JunctionPlatform> platforms = default)
+        RoadGroupId group,
+        ImmutableArray<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms = default,
+        ImmutableArray<RoadNodeCells> nodes = default)
     {
-        var evaluation = Evaluate(group, surface.AsSpan(), platforms);
+        var evaluation = Evaluate(group, surface.AsSpan(), platforms, nodes);
         if (!evaluation.IsBuildable)
         {
             throw new InvalidOperationException(
@@ -93,7 +110,9 @@ public sealed class RoadWorkOrders(WorkOrderValidation validation, WorkOrders or
         }
 
         // Without its footprint an order would block nothing.
-        return orders.Create([.. evaluation.Segments], [.. evaluation.Footprint], group: group);
+        var order = orders.Create([.. evaluation.Segments], [.. evaluation.Footprint], group: group);
+        orders.JoinNodes(order, nodes);
+        return order;
     }
 
     internal static long CommitGroupOf(RoadGroupId group) => RoadCommitGroups | group.Value;

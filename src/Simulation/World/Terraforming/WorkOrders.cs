@@ -51,12 +51,16 @@ public sealed partial class WorkOrders : IHashableState
     // The road group of the order; 0 if it is not of a road.
     private readonly Column<long> _roadGroups;
 
+    // The cells of the nodes of the order; default if it has none.
+    private readonly Column<ImmutableArray<NodeCell>> _nodeCells;
+
     public WorkOrders()
     {
         _states = _table.AddColumn<WorkOrderState>(Id);
         _blockedFrom = _table.AddColumn<WorkOrderState>(Id);
         _footprints = _table.AddColumn<ImmutableArray<int>>(Id);
         _roadGroups = _table.AddColumn<long>(Id);
+        _nodeCells = _table.AddColumn<ImmutableArray<NodeCell>>(Id);
     }
 
     public string SystemId => Id;
@@ -224,6 +228,17 @@ public sealed partial class WorkOrders : IHashableState
         {
             writer.WriteCount(footprint.Length);
             writer.WriteBlock<int>(footprint.AsSpan());
+        }
+
+        foreach (var nodes in _nodeCells.Rows)
+        {
+            var cells = nodes.IsDefault ? [] : nodes;
+            writer.WriteCount(cells.Length);
+            foreach (var (node, cell) in cells)
+            {
+                writer.Write(node);
+                writer.Write(cell);
+            }
         }
 
         Segments.WriteState(writer);
