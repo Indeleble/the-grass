@@ -188,6 +188,17 @@ public class LineOfSightTests
     }
 
     [Fact]
+    public void Ca12b_WhenAHillWouldLiftTheViewOverTheCover_TheCameraStaysUnderIt()
+    {
+        var rig = Rig(At(200, 5) with { YawDeg = 90 }, Hill(), ceiling: new FakeCeiling(() => 20));
+
+        var view = rig.Effective;
+        var heightM = rig.PivotHeightM + (view.DistanceM * Math.Sin(CameraFormulas.Radians(view.PitchDeg)));
+
+        Assert.True(heightM <= 20, $"{heightM} m, over the cover: {view}");
+    }
+
+    [Fact]
     public void Ca12b_OnceUncovered_TheDistanceComesBackSmoothly()
     {
         double? underside = 20;
