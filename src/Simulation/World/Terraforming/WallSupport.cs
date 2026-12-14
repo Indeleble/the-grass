@@ -164,17 +164,20 @@ public sealed class StandingWalls
         return false;
     }
 
-    // A wall with ground over its crown on both sides holds no bank.
+    // A wall the order fills over its crown on both sides holds no bank. Ground already there does not count.
     private bool IsBuried(ITerrainReader terrain, Dictionary<CellIndex, Elevation> drawn, StandingWall wall)
     {
         var at = _shape.CellAt(wall.Cell);
         var (dx, dz) = StepGeometry.Offset(wall.Facing);
 
-        bool IsOverTheCrown(GridCell beside) =>
-            IsOnTheMap(beside) && LevelOf(terrain, drawn, _shape.IndexOf(beside)) > wall.Crown.Units;
+        bool IsFilledOverTheCrown(GridCell beside) =>
+            IsOnTheMap(beside)
+            && drawn.TryGetValue(_shape.IndexOf(beside), out var target)
+            && target.Units > wall.Crown.Units
+            && target.Units > terrain.Surface(_shape.IndexOf(beside)).Units;
 
-        return IsOverTheCrown(new GridCell(at.X + dx, at.Z + dz))
-            && IsOverTheCrown(new GridCell(at.X - dx, at.Z - dz));
+        return IsFilledOverTheCrown(new GridCell(at.X + dx, at.Z + dz))
+            && IsFilledOverTheCrown(new GridCell(at.X - dx, at.Z - dz));
     }
 
     // Spreads out from the wall over the area for as long as the fill stands over the bank. The cell of the
@@ -265,9 +268,6 @@ public sealed class StandingWalls
 
         return (int)Math.Min(int.MaxValue, wall.Crown.Units + Math.Floor(shape.RisePerM * runM));
     }
-
-    private static int LevelOf(ITerrainReader terrain, Dictionary<CellIndex, Elevation> drawn, CellIndex cell) =>
-        drawn.TryGetValue(cell, out var target) ? target.Units : terrain.Surface(cell).Units;
 
     private bool IsOnTheMap(GridCell cell) =>
         cell.X >= 0 && cell.X < _shape.WidthCells && cell.Z >= 0 && cell.Z < _shape.HeightCells;
