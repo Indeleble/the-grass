@@ -25,8 +25,8 @@ public sealed class SimCliProcessTests
     // A run with its river takes far longer, and what these tests look at is not the water (D104).
     private const string NoRiver = "--no-river";
 
-    // From 6:00, the day closes at 24:00: the first one is shorter than the second.
-    private const int StepsOfTwoDays = 1_080 + 1_440;
+    // From 6:00, the first day closes at 24:00.
+    private const int StepsOfTheFirstDay = 1_080;
 
     // CA-B012-1
     [Trait("Category", "Slow")]
@@ -91,17 +91,18 @@ public sealed class SimCliProcessTests
         Assert.NotEqual(first.Starting("seed: "), second.Starting("seed: "));
     }
 
-    // CA-B012-2
+    // CA-B012-2. One day, as its hash of every step is what costs (D112); the plain run's noon and midnight are in it.
     [Trait("Category", "Slow")]
     [Fact]
     public void Run_HashEachStep_PrintsOneHashPerStep()
     {
-        var run = Run("--seed", "1", "--days", "2", "--hash-each-step", NoRiver);
-        var plain = Run("--seed", "1", "--days", "2", NoRiver);
+        var run = Run("--seed", "1", "--days", "1", "--hash-each-step", NoRiver);
+        var plain = Run("--seed", "1", "--days", "1", NoRiver);
 
         var hashes = run.Starting(HashPrefix);
-        Assert.Equal(StepsOfTwoDays, hashes.Count);
+        Assert.Equal(StepsOfTheFirstDay, hashes.Count);
         Assert.StartsWith("hash day=1 time=06:01 step=1 total=", hashes[0], StringComparison.Ordinal);
+        Assert.StartsWith("hash day=1 time=24:00 step=1080 total=", hashes[^1], StringComparison.Ordinal);
         Assert.Subset(hashes.ToHashSet(), plain.Starting(HashPrefix).ToHashSet());
     }
 

@@ -1,34 +1,27 @@
 using System;
 using System.Runtime.ExceptionServices;
-using System.Threading.Tasks;
+using System.Threading;
 using TheGrass.Simulation.Loop;
 
 namespace TheGrass.Simulation.Water;
 
 /// <summary>
-/// Runs the partitions of the CPU twin on the thread pool, at most <see cref="ThreadCount"/> at a time (decision D79,
-/// montaje 018). It owns no thread, so a game that is never disposed leaves none behind; the count changes how long
-/// a section takes, never its result (ADR-0002 D6). Only one section runs at a time, as with every runner.
+/// Runs the partitions of the CPU twin on the calling thread, helped by the thread pool, at most
+/// <see cref="ThreadCount"/> at a time (decision D79, montaje 018). It owns no thread, so a game that is never
+/// disposed leaves none behind; the count changes how long a section takes, never its result (ADR-0002 D6). Only one
+/// section runs at a time, as with every runner.
 /// </summary>
+/// <remarks>
+/// The caller takes partitions too and never waits for the pool to start a helper: only for the partitions already
+/// taken. Parallel.For queued even its first share to the pool, so the simulation thread, which is not of the pool,
+/// stood still whenever the pool was busy.
+/// </remarks>
 internal sealed class PooledPartitionRunner : IPartitionRunner
 {
-    private readonly ParallelOptions _options;
-    private readonly object _failureLock = new();
-
-    // Cached, so that a substep of the twin allocates no closure of its own.
-    private readonly Action<int> _runPartition;
-
-    // The section under way.
-    private Action<int>? _body;
-    private int _failedPartition;
-    private ExceptionDispatchInfo? _failure;
-
     public PooledPartitionRunner(int threadCount)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(threadCount);
         ThreadCount = threadCount;
-        _options = new ParallelOptions { MaxDegreeOfParallelism = threadCount };
-        _runPartition = RunPartition;
     }
 
     public int ThreadCount { get; }
@@ -37,31 +30,79 @@ internal sealed class PooledPartitionRunner : IPartitionRunner
     {
         ArgumentOutOfRangeException.ThrowIfNegative(partitionCount);
         ArgumentNullException.ThrowIfNull(body);
+        if (partitionCount == 0)
+        {
+            return;
+        }
 
-        _body = body;
-        _failedPartition = int.MaxValue;
-        _failure = null;
-        Parallel.For(0, partitionCount, _options, _runPartition);
-        _body = null;
+        var section = new Section(partitionCount, body);
+        for (var helper = 1; helper < Math.Min(ThreadCount, partitionCount); helper++)
+        {
+            ThreadPool.UnsafeQueueUserWorkItem(section, preferLocal: false);
+        }
 
-        _failure?.Throw();
+        section.Execute();
+        section.WaitUntilDone();
     }
 
-    // Caught here, so that every partition runs and the lowest one's is thrown, as IPartitionRunner says.
-    private void RunPartition(int partition)
+    // One section: its partitions are taken one by one by whoever runs it. A helper the pool starts once the section
+    // is over finds none left and returns.
+    private sealed class Section(int partitionCount, Action<int> body) : IThreadPoolWorkItem
     {
-        try
+        private readonly object _gate = new();
+        private readonly int _partitionCount = partitionCount;
+        private int _lastTaken = -1;
+        private int _pending = partitionCount;
+        private int _failedPartition = int.MaxValue;
+        private ExceptionDispatchInfo? _failure;
+
+        public void Execute()
         {
-            _body!(partition);
-        }
-        catch (Exception exception)
-        {
-            lock (_failureLock)
+            for (var partition = Interlocked.Increment(ref _lastTaken);
+                 partition < _partitionCount;
+                 partition = Interlocked.Increment(ref _lastTaken))
             {
-                if (partition < _failedPartition)
+                RunPartition(partition);
+                if (Interlocked.Decrement(ref _pending) == 0)
                 {
-                    _failedPartition = partition;
-                    _failure = ExceptionDispatchInfo.Capture(exception);
+                    lock (_gate)
+                    {
+                        Monitor.PulseAll(_gate);
+                    }
+                }
+            }
+        }
+
+        // Then throws the exception of the lowest partition that threw, as IPartitionRunner says.
+        public void WaitUntilDone()
+        {
+            lock (_gate)
+            {
+                while (Volatile.Read(ref _pending) > 0)
+                {
+                    Monitor.Wait(_gate);
+                }
+            }
+
+            _failure?.Throw();
+        }
+
+        // Caught here, so that every partition runs.
+        private void RunPartition(int partition)
+        {
+            try
+            {
+                body(partition);
+            }
+            catch (Exception exception)
+            {
+                lock (_gate)
+                {
+                    if (partition < _failedPartition)
+                    {
+                        _failedPartition = partition;
+                        _failure = ExceptionDispatchInfo.Capture(exception);
+                    }
                 }
             }
         }
