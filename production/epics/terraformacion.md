@@ -79,8 +79,8 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 025 | Bloqueado y revalidación | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Lista | 0006, 0008 | P-F |
 | [027](../stories/terraformacion/historia-027-muro-libre.md) | Muro libre y un solo muro por celda | Lógica | Lista (tras 028 y 029) | 0003, 0004, 0006, 0008 | P-F |
-| [028](../stories/terraformacion/historia-028-lado-que-sujeta-el-muro-libre.md) | El muro sujeta los dos lados y solo lo descalza cortar bajo su base (D94, D95; cambia lo implementado) | Lógica | Lista | 0003, 0006, 0008 | P-F |
-| [029](../stories/terraformacion/historia-029-cancelar-deja-los-muros.md) | Cancelar deja los muros terminados | Lógica | Lista | 0003, 0008 | P-F |
+| [028](../stories/terraformacion/historia-028-lado-que-sujeta-el-muro-libre.md) | El muro sujeta los dos lados y solo lo descalza cortar bajo su base (D94, D95; cambia lo implementado) | Lógica | Implementada | 0003, 0006, 0008 | P-F |
+| [029](../stories/terraformacion/historia-029-cancelar-deja-los-muros.md) | Cancelar deja los muros terminados | Lógica | Implementada | 0003, 0008 | P-F |
 | [030-1](../stories/terraformacion/historia-030-1-pedir-subir-un-muro.md) | Pedir subir un muro (misma cantidad, D96) | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
 | [030-2](../stories/terraformacion/historia-030-2-ejecutar-la-subida.md) | Ejecutar la subida | Lógica | Lista (tras 030-1) | 0003, 0006, 0008 | P-F |
 | [031](../stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md) | Cancelar la edición de un muro | Lógica | Lista (tras 029 y 030-2) | 0003, 0004 | P-F |
