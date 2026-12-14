@@ -23,20 +23,25 @@ public readonly record struct EarthReservation(
     public bool IsNone => Layers.IsDefault;
 }
 
-/// <summary>Which earth of which stockpile a fill takes (terraforming, rule 4).</summary>
+/// <summary>Which earth of which stockpile a fill takes, and which material a wall takes and from where
+/// (terraforming, rules 4 and 9).</summary>
 public sealed class EarthReservations(
     Stockpiles stockpiles, StockpilePlacement placement, ExcavatedMaterials materials,
     TerraformingParameters parameters)
 {
-    private const string Earth = "earth";
     private const long CubicCentimetresPerUnit = Outcrops.CubicCentimetresPerUnit;
 
     private readonly int _topLayerUnits =
         (int)Math.Round(parameters.TopLayerThicknessM * Elevation.UnitsPerMetre);
 
-    // An amount of one lot, in units of thickness over a cell.
+    // An amount of one lot: for earth in units of thickness over a cell, for a wall in the amount of the lot, with
+    // no substrate nor soil to tell.
     private readonly record struct Candidate(
         SiteId Site, LotVariant Variant, byte Substrate, bool HasSoil, long Units, SegmentId Cut = default);
+
+    internal ExcavatedMaterials Materials => materials;
+
+    internal TerraformingParameters Parameters => parameters;
 
     /// <summary>Reserves the whole fill or nothing, which is null.</summary>
     /// <param name="fill">What each cell still has to rise, by ascending cell.</param>
@@ -68,6 +73,33 @@ public sealed class EarthReservations(
         var sources = soil.Concat(bare)
             .Select(one => new EarthSource(one.Site, one.Variant, one.Units * CubicCentimetresPerUnit, one.Cut))
             .ToImmutableArray();
+        SetAside(sources, storage, group);
+        return new EarthReservation(Lay(fill, new Heap(soil), new Heap(bare), soilForTop, bareForBottom), sources);
+    }
+
+    /// <summary>Reserves the whole material of a wall segment or nothing, which is null. It takes what its order
+    /// keeps, then the stockpiles nearest first and only then the other storages of the colony, never a wet
+    /// stockpile (rule 9).</summary>
+    public EarthReservation? ReserveWall(
+        in WallNeed need, IStorageSites storage, CommitGroupId group, IReadOnlyList<EarthSource> committed)
+    {
+        ArgumentNullException.ThrowIfNull(storage);
+        ArgumentNullException.ThrowIfNull(committed);
+        var resource = materials.Resources.IdOf(need.ResourceId);
+        var drawn = Draw(WallCandidates(need.Cell, resource, storage, committed), need.Quantity);
+        if (drawn.Sum(one => one.Units) < need.Quantity)
+        {
+            return null;
+        }
+
+        var sources = drawn.Select(one => new EarthSource(one.Site, one.Variant, one.Units, one.Cut))
+            .ToImmutableArray();
+        SetAside(sources, storage, group);
+        return new EarthReservation([], sources);
+    }
+
+    private static void SetAside(ImmutableArray<EarthSource> sources, IStorageSites storage, CommitGroupId group)
+    {
         foreach (var source in sources)
         {
             if (source.Cut == default)
@@ -79,8 +111,27 @@ public sealed class EarthReservations(
                 storage.Reserve(source.Site, source.Variant, source.Quantity, group);
             }
         }
+    }
 
-        return new EarthReservation(Lay(fill, new Heap(soil), new Heap(bare), soilForTop, bareForBottom), sources);
+    // Lazy, so the other storages of the colony are only walked when the stockpiles do not have enough.
+    private IEnumerable<Candidate> WallCandidates(
+        CellIndex cell, int resource, IStorageSites storage, IReadOnlyList<EarthSource> committed)
+    {
+        var usable = placement.SourcesNear(placement.CentreOf([cell])).Select(SiteOf).ToList();
+        foreach (var kept in committed.Where(kept => kept.Variant.ResourceId == resource && usable.Contains(kept.Site)))
+        {
+            yield return new Candidate(kept.Site, kept.Variant, 0, false, kept.Quantity, kept.Cut);
+        }
+
+        var everyStockpile = stockpiles.Ids.Select(SiteOf).ToHashSet();
+        var lots = storage.ReservableLotsOf(resource);
+        var inStockpiles = usable.SelectMany(site => lots.Where(lot => lot.Site == site));
+
+        // [PREGUNTA: aplicada la recomendada — the other storages have no position here: by ascending site]
+        foreach (var (site, variant) in inStockpiles.Concat(lots.Where(lot => !everyStockpile.Contains(lot.Site))))
+        {
+            yield return new Candidate(site, variant, 0, false, storage.ReservableAt(site, variant));
+        }
     }
 
     // What the order keeps, then the free earth of the nearest stockpile first; inside one, by substrate. Neither
@@ -89,7 +140,7 @@ public sealed class EarthReservations(
         IReadOnlyList<CellThickness> fill, IStorageSites storage, IReadOnlyList<EarthSource> committed)
     {
         var centre = placement.CentreOf([.. fill.Select(cell => cell.Cell)]);
-        var earth = materials.Resources.IdOf(Earth);
+        var earth = materials.EarthId;
         var sources = placement.SourcesNear(centre)
             .Select(id => (Lots: stockpiles.LotsOf(id), Site: SiteOf(id)))
             .ToList();

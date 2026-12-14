@@ -36,7 +36,8 @@ internal static class SurplusDoubles
     {
         var resources = new ResourceState(Catalogue);
         var surplus = Surplus(terrain, orders, Empty(resources), substrateIds, substrates, side);
-        return new ApplySegmentHandler(terrain, editor, orders, surplus, new StorageSites(resources));
+        return new ApplySegmentHandler(
+            terrain, editor, orders, surplus, new StorageSites(resources), TerraformingSamples.Parameters);
     }
 
     public static Stockpiles Empty(ResourceState resources) =>

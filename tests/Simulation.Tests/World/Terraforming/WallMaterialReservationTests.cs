@@ -209,7 +209,8 @@ public class WallMaterialReservationTests
             _queue = new CommandQueue(types, new EmitterTable([Works], []));
             _queue.RegisterHandler(new ReserveEarthHandler(terrain, _orders, reservations, _storage));
             _queue.RegisterHandler(
-                new ApplySegmentHandler(terrain, new TerrainEditor(terrain), _orders, surplus, _storage));
+                new ApplySegmentHandler(
+                    terrain, new TerrainEditor(terrain), _orders, surplus, _storage, Parameters));
         }
 
         /// <summary>A storage of the colony that is not a stockpile.</summary>

@@ -9,8 +9,8 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary><c>terraforming.reserve_earth</c>: the works ask for the earth of the fills whose turn it is. The result
-/// value is the number of segments that got theirs.</summary>
+/// <summary><c>terraforming.reserve_earth</c>: the works ask for the material of the fills and the walls whose turn
+/// it is, their earth, stone or wood. The result value is the number of segments that got theirs.</summary>
 public readonly record struct ReserveEarthCommand(ImmutableArray<SegmentId> Segments) : ICommand<WorkOrders>
 {
     public static CommandDeclaration Declaration { get; } = new(
@@ -83,14 +83,15 @@ public static class ReserveEarthCodec
     }
 }
 
-/// <summary>Serves the fills by ascending id, each the whole of its earth or none (terraforming, rule 4).</summary>
+/// <summary>Serves the fills and walls by ascending id, each the whole of its material or none (terraforming,
+/// rules 4 and 9).</summary>
 public sealed class ReserveEarthHandler(
     ITerrainReader terrain, WorkOrders orders, EarthReservations reservations, IStorageSites storage)
     : ICommandHandler<ReserveEarthCommand>
 {
     public CommandResult Validate(in ReserveEarthCommand command, in CommandContext context)
     {
-        var isValid = command.Segments.All(IsAwaitingEarth);
+        var isValid = command.Segments.All(IsAwaiting);
         return new CommandResult(isValid, isValid ? ReasonCode.None : SegmentRejections.NotPending);
     }
 
@@ -99,30 +100,54 @@ public sealed class ReserveEarthHandler(
         var served = 0;
         foreach (var segment in command.Segments.Order())
         {
-            var fill = ApplySegmentHandler.LeftToGo(terrain, orders.Segments.CellsOf(segment), isCut: false);
             orders.Segments.TryGet(segment, out var found);
-            var committed = CommittedEarth.Of(orders, found.Order);
-            if (reservations.Reserve(fill, storage, CommittedEarth.GroupOf(found.Order), committed) is { } reservation)
+            if (ReservationFor(found) is { } reservation)
             {
                 orders.Segments.Reserve(segment, reservation);
                 orders.TryMove(segment, SegmentState.Pending);
                 CommittedEarth.Take(orders.Segments, reservation);
-                CommittedEarth.ReleaseIfUnwanted(orders, found.Order, storage);
+                CommittedEarth.ReleaseIfUnwanted(orders, found.Order, storage, reservations.Materials);
                 served++;
             }
             else
             {
                 // Refused for a closing batter, which never waits (rule 12).
-                orders.TryMove(segment, SegmentState.WaitingForEarth);
+                orders.TryMove(
+                    segment,
+                    found.Task == SegmentTask.Wall
+                        ? SegmentState.WaitingForMaterial
+                        : SegmentState.WaitingForEarth);
             }
         }
 
         return served;
     }
 
-    private bool IsAwaitingEarth(SegmentId id) =>
-        CommittedEarth.IsAwaitingEarth(orders, id)
+    private EarthReservation? ReservationFor(in Segment segment)
+    {
+        var group = CommittedEarth.GroupOf(segment.Order);
+        var committed = CommittedEarth.Of(orders, segment.Order);
+        if (segment.Task == SegmentTask.Fill)
+        {
+            var fill = ApplySegmentHandler.LeftToGo(terrain, orders.Segments.CellsOf(segment.Id), isCut: false);
+            return reservations.Reserve(fill, storage, group, committed);
+        }
+
+        var id = segment.Id;
+        var need = CommittedEarth.WallNeeds(orders, reservations.Parameters, segment.Order)
+            .First(one => one.Segment == id);
+        return reservations.ReserveWall(need, storage, group, committed);
+    }
+
+    private bool IsAwaiting(SegmentId id) =>
+        (CommittedEarth.IsAwaitingEarth(orders, id) || IsAwaitingWall(id))
         && orders.Segments.TryGet(id, out var segment)
         && orders.TryGetState(segment.Order, out var state)
         && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
+
+    // A wall segment without a wall asks for nothing.
+    private bool IsAwaitingWall(SegmentId id) =>
+        CommittedEarth.IsAwaitingMaterial(orders, id)
+        && orders.Segments.TryGet(id, out var segment)
+        && CommittedEarth.WallNeeds(orders, reservations.Parameters, segment.Order).Any(need => need.Segment == id);
 }
