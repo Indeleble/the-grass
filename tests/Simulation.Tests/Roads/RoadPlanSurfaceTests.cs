@@ -157,13 +157,17 @@ public sealed class RoadPlanSurfaceTests
         Evaluate(plan, World(Slope, earthworks));
         var surfaces = Surfaces(plan, World(Slope));
 
-        Assert.Equal(surfaces.Length, earthworks.Asked.Count);
+        // Each section is asked for in its two pieces, one on each side of the crossing.
+        Assert.Equal(2 * surfaces.Length, earthworks.Asked.Count);
         for (var i = 0; i < surfaces.Length; i++)
         {
-            Assert.Equal(surfaces[i].Strip, earthworks.Asked[i].Strip);
+            var pieces = earthworks.Asked.GetRange(2 * i, 2);
             Assert.Equal(
+                surfaces[i].Strip,
+                pieces.SelectMany(piece => piece.Strip).Distinct().OrderBy(cell => cell.Cell.Value));
+            Assert.All(pieces, piece => Assert.Equal(
                 surfaces[i].Platforms.Select(platform => platform.Plane),
-                earthworks.Asked[i].Platforms.Select(platform => platform.Plane));
+                piece.Platforms.Select(platform => platform.Plane)));
         }
     }
 

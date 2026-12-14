@@ -54,7 +54,11 @@ internal sealed class RoadTestNetwork : IRoadNetworkReader
         var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
         var from = NodeAt(start, startHeight);
         var to = NodeAt(end, endHeight);
-        _network.AddSection(new(_road, from, to, 0, widthMm, RoadPlanMode.Straight, profile, stroke));
+        var id = _network.AddSection(new(_road, from, to, 0, widthMm, RoadPlanMode.Straight, profile, stroke));
+
+        // A plan may only cut a road whose works are over (D78).
+        _network.Transition(id, RoadSectionState.UnderConstruction);
+        _network.Transition(id, RoadSectionState.Built);
     }
 
     // Sections that end at the same point share its node.

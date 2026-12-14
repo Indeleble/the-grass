@@ -255,8 +255,12 @@ public sealed class RoadPlanJunctionsTests
         public void AddSection(Mm2 start, Mm2 end, int widthMm)
         {
             var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
-            _network.AddSection(new(
+            var id = _network.AddSection(new(
                 _road, NodeAt(start), NodeAt(end), 0, widthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade, stroke));
+
+            // A plan may only cut a road whose works are over (D78).
+            _network.Transition(id, RoadSectionState.UnderConstruction);
+            _network.Transition(id, RoadSectionState.Built);
         }
 
         public RoadNode Node(RoadNodeId id) => _network.Node(id);

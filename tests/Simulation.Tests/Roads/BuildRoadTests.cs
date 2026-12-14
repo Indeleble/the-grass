@@ -25,6 +25,7 @@ public sealed class BuildRoadTests
     private const int CellMm = 2_000;
     private const int Metre = Elevation.UnitsPerMetre;
     private const int HalfWidestRoadMm = 2_000;
+    private const int Ground = 200 * Metre;
 
     // Tenths of a millimetre of rise per millimetre eastwards on a 10 degree slope.
     private const double TenDegreeRise = 1.76327;
@@ -48,6 +49,21 @@ public sealed class BuildRoadTests
         Assert.Equal(new Mm2(80_000, 100_000), game.Network.Node(section.End).Position);
         Assert.Null(game.Network.WorkOrderOf(id));
         Assert.Equal(0, game.Orders.Count);
+    }
+
+    [Fact]
+    public void Build_APlanThatOnlyReusesRoads_AddsNoRoad()
+    {
+        var game = new Game();
+        var plan = Plan(Along(new(40_000, 100_000), new(80_000, 100_000)));
+        game.Build(plan);
+        var before = game.StateHash();
+
+        var outcome = game.Build(plan);
+
+        Assert.True(outcome.Applied);
+        Assert.Equal(0, outcome.ResultValue);
+        Assert.Equal(before, game.StateHash());
     }
 
     [Fact]
@@ -284,8 +300,10 @@ public sealed class BuildRoadTests
     private static RoadPlanSection Along(Mm2 start, Mm2 end) =>
         new(new Stroke([new(start), new(end)], [default(Primitive)]), Width);
 
+    // The heights of a fixed grade are absolute; here they are given over the ground of the test.
     private static RoadPlanSection Graded(Mm2 start, Mm2 end, int height) => new(
-        new Stroke([new(start, default, height), new(end, default, height)], [default(Primitive)]),
+        new Stroke(
+            [new(start, default, Ground + height), new(end, default, Ground + height)], [default(Primitive)]),
         Width,
         ProfileMode: RoadProfileMode.FixedGrade);
 
@@ -402,7 +420,7 @@ public sealed class BuildRoadTests
         {
             var shape = new GridShape(Side, Side, chunkSideCells: 32);
             var surface = Enumerable.Range(0, shape.CellCount)
-                .Select(cell => (200 * Metre) + heightAt(CentreOf(cell).X, CentreOf(cell).Z))
+                .Select(cell => Ground + heightAt(CentreOf(cell).X, CentreOf(cell).Z))
                 .ToArray();
 
             return new TerrainGrid(new InitialTerrain
