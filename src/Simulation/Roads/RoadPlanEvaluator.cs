@@ -88,7 +88,7 @@ internal readonly record struct ClassedReason(PlanPartClass Class, PlanReason Re
 }
 
 /// <summary>Nodes, rings, reuse, overlaps and junctions of a resolved plan (roads rule 1).</summary>
-internal sealed class RoadPlanChecks
+internal sealed partial class RoadPlanChecks
 {
     private readonly RoadPlan _asked;
     private readonly RoadPlan _plan;
@@ -135,6 +135,9 @@ internal sealed class RoadPlanChecks
         _junctions = new RoadPlanJunctions(roads, rules, stops, edges, new(_elevation, plan.Sections));
     }
 
+    /// <summary>The width a section is built with, within the range of its type.</summary>
+    public int WidthOf(int section) => _plan.Sections[section].WidthMm;
+
     public List<ClassedReason> ReasonsOf(int section)
     {
         var topology = _topology[section];
@@ -145,6 +148,11 @@ internal sealed class RoadPlanChecks
         for (var stop = 0; stop + 1 < topology.Stops.Length; stop++)
         {
             reasons.AddRange(PieceReasons(section, stop));
+        }
+
+        if (topology.Axis.Any(IsOffTheMap))
+        {
+            reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.OffMap, 0));
         }
 
         reasons.AddRange(_junctions.ReasonsOf(section));
@@ -167,31 +175,28 @@ internal sealed class RoadPlanChecks
             return new([], []);
         }
 
-        var levelAt = RoadPlanRamps.Over(
-            source.Axis,
-            _junctions.RampsOf(section),
-            _rules.Elevation.JunctionRampMm,
-            _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]));
-
-        return new(RoadPlanSurface.Strip(_shape, source, levelAt), _junctions.PlatformsOf(section));
+        return new(RoadPlanSurface.Strip(_shape, source, LevelAt(section)), _junctions.PlatformsOf(section));
     }
 
-    public (ReasonCode Rejection, Duration Work) WorkOf(int section, IWorldReaders world)
-    {
-        var surface = SurfaceOf(section);
-        if (surface.Strip.IsEmpty)
-        {
-            return default;
-        }
+    private Func<Mm2, long, int> LevelAt(int section) => RoadPlanRamps.Over(
+        _topology[section].Axis.AsMemory(),
+        _junctions.RampsOf(section),
+        _rules.Elevation.JunctionRampMm,
+        _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]));
 
-        var source = StripSourceOf(section);
+    private bool IsOffTheMap(Mm2 point) =>
+        point.X < 0 || point.Z < 0
+        || point.X > (long)_shape.WidthCells * GridResolve.CellSizeMm
+        || point.Z > (long)_shape.HeightCells * GridResolve.CellSizeMm;
 
-        return RoadPlanSurface.WorkOf(
-            surface,
-            source.BuiltLengthMm * source.WidthMm,
-            _rules.SurfaceWorkPerM2[_plan.Sections[section].TypeId],
-            world.Earthworks);
-    }
+    // A T or an X on a section whose works are not over is not built (D78).
+    private IEnumerable<ClassedReason> CutsOfUnfinishedRoads(int section, int stop) =>
+        new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] }
+            .Where(end => end.Kind == RoadStopKind.OnSection)
+            .Select(end => _roads.Section(new RoadSectionId(end.EntityId)))
+            .Where(cut => cut.Condition.State is RoadSectionState.ConfirmedNotStarted
+                or RoadSectionState.UnderConstruction or RoadSectionState.Blocked)
+            .Select(cut => ClassedReason.NotBuildable(RoadPlanReasons.UnfinishedRoad, cut.Id.Value));
 
     private StripSource StripSourceOf(int section) => new(
         _topology[section].Axis.AsMemory(),
@@ -217,7 +222,7 @@ internal sealed class RoadPlanChecks
             return [ClassedReason.Adjusted(RoadPlanReasons.ReusedRoad, reused.Value)];
         }
 
-        return Ring(section, stop).Concat(Overlaps(section, stop));
+        return Ring(section, stop).Concat(Overlaps(section, stop)).Concat(CutsOfUnfinishedRoads(section, stop));
     }
 
     // Two nodes may be exactly the spacing apart, never less (rule 1).

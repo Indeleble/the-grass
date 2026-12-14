@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+
+namespace TheGrass.Simulation.Roads;
+
+/// <summary>A section of a plan as values: the points and primitives of its stroke and what it is built as.
+/// </summary>
+public readonly record struct BuildRoadSection(
+    ImmutableArray<StrokePoint> Points,
+    ImmutableArray<Primitive> Primitives,
+    int WidthMm,
+    int TypeId,
+    RoadPlanMode PlanMode,
+    RoadProfileMode ProfileMode,
+    int? SlopeLimitPpm);
+
+/// <summary><c>roads.build</c>: the sections of a plan and the fingerprint of what the player saw of it
+/// (ADR-0003 D7). The result value is the id of the new road.</summary>
+public readonly record struct BuildRoadCommand(
+    ImmutableArray<BuildRoadSection> Sections, PlanFingerprint Fingerprint) : ICommand<RoadNetwork>
+{
+    public static CommandDeclaration Declaration { get; } = new(
+        "roads.build",
+        Version: 1,
+        ApplyStage.General,
+        [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
+
+    public static string? CheckShape(in BuildRoadCommand command) => BuildRoads.FlawOf(command.Sections);
+}
+
+/// <summary>The registration of <c>roads.build</c> and the passage between a plan and its command, apart from
+/// the command because a command is only data (ADR-0003 D1).</summary>
+public static class BuildRoads
+{
+    public static void Register(CommandTypeRegistry types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        types.Register<BuildRoadCommand, RoadNetwork>(BuildRoadCommand.Declaration, BuildRoadCommand.CheckShape);
+    }
+
+    /// <param name="planModes">How each section of the plan was drawn, in its order.</param>
+    public static BuildRoadCommand CommandOf(
+        RoadPlan plan, ImmutableArray<RoadPlanMode> planModes, PlanFingerprint seen)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        return new(
+            [.. plan.Sections.Select((section, i) => new BuildRoadSection(
+                [.. section.Stroke.Points], [.. section.Stroke.Primitives], section.WidthMm, section.TypeId,
+                planModes[i], section.ProfileMode, section.SlopeLimitPpm))],
+            seen);
+    }
+
+    /// <summary>The plan a well-formed command carries.</summary>
+    public static RoadPlan PlanOf(in BuildRoadCommand command) =>
+        new([.. command.Sections.Select(section => new RoadPlanSection(
+            StrokeOf(section), section.WidthMm, section.TypeId, section.ProfileMode, section.SlopeLimitPpm))]);
+
+    internal static string? FlawOf(ImmutableArray<BuildRoadSection> sections) =>
+        sections.IsEmpty ? "it has no sections" : sections.Select(FlawOf).FirstOrDefault(flaw => flaw is not null);
+
+    private static Stroke StrokeOf(in BuildRoadSection section) =>
+        new(section.Points.AsSpan(), section.Primitives.AsSpan());
+
+    private static string? FlawOf(BuildRoadSection section)
+    {
+        if (section.Points.IsDefault || section.Primitives.IsDefault)
+        {
+            return "an array of a section is unset";
+        }
+
+        if (!Enum.IsDefined(section.PlanMode) || !Enum.IsDefined(section.ProfileMode))
+        {
+            return "a section has an unknown mode";
+        }
+
+        if (section.WidthMm <= 0 || section.TypeId < 0 || section.SlopeLimitPpm < 0)
+        {
+            return "a width, type or slope limit of a section is out of range";
+        }
+
+        try
+        {
+            _ = StrokeOf(section);
+        }
+        catch (ArgumentException error)
+        {
+            return error.Message;
+        }
+
+        return null;
+    }
+}
+
+/// <summary>Why a <see cref="BuildRoadCommand"/> is rejected, besides
+/// <see cref="RejectionReasons.ResultChanged"/>.</summary>
+public static class BuildRoadRejections
+{
+    /// <summary>A part of the plan cannot be built; the preview says why.</summary>
+    public static ReasonCode NotBuildable => new(1);
+
+    public static ReasonCode UnknownType => new(2);
+}
