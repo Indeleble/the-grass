@@ -1,0 +1,58 @@
+# Historia 010d: La pasarela al construir
+
+> **Épica**: caminos (`production/epics/caminos.md`)
+> **Estado**: Bloqueada (espera a las 017, 024, 018 y 010c; sin archivos detallados)
+> **Capa**: Funcionalidad
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/caminos-010d-pasarela-al-construir
+> **Versión del manifiesto**: 2026-12-08b
+> **Última actualización**: 2026-12-14
+
+## Contexto
+**Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
+**Origen**: decisión D72; parte de pasarela de la 010 (madera publicada y reservada).
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), reglas 6 y 9
+**Pruebas**: `pruebas.md` (en borrador), CA-40e, CA-40f, CA-41, CA-64, CA-70
+**Requisitos**: TR-cam-008, TR-trazado-010
+**ADR**: ADR-0003 (aprobado); ADR-0016 (aprobado); ADR-0014 (aprobado)
+**Resumen del ADR**: el plano viaja como comando con huella; el tablero no cambia el terreno.
+**Versión del ADR**: la vigente al empezar
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: la pasarela reserva toda su madera o nada.
+- Prohibido: encargos bajo el tablero.
+- Límite: sin impacto esperado.
+
+## Criterios de aceptación
+- [ ] CA-40e, CA-40f y CA-41: una pasarela con accesos de rasante fija es construible sin avisos, el plano muestra la terraformación de los accesos con su coste y bajo el tablero no hay encargo ni cambio de terreno.
+- [ ] CA-64 y CA-70: los caminos con terraplén o corte en el cauce, la pasarela sobre el cauce seco y el que sigue el terreno por el lecho son construibles y sin aviso. (Aquí los casos de pasarela.)
+
+## Notas de implementación
+- La madera solo la gastan las pasarelas: el plano la publica y la confirmación la reserva.
+- Antes de lanzarla se comprueba contra `main` y se fija su lista de archivos (6 como máximo).
+
+## Fuera de alcance
+- Validación, geometría, tablero y corte de la pasarela (017, 024, 018). Desmantelarla (011 y obras).
+
+## Archivos
+- Por detallar al cerrarse sus dependencias.
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: production/stories/caminos/historia-017-pasarela-validacion.md, historia-024-pasarela-geometria-del-tablero-y-pilares.md, historia-018-pasarela-tablero-y-paso-cortado.md e historia-010c-obra-en-validacion-y-cancelar.md (todas sin hacer)
+- Desbloquea: nada
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

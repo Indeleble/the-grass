@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
@@ -35,6 +36,8 @@ internal sealed class GroundSurface(ITerrainReader terrain)
     private const int FinePerPpmOverACell = CellMm * TenthMmPerMm * FinePerTenthMm / 1_000_000;
 
     public static long FineOfMm(long millimetres) => millimetres * TenthMmPerMm * FinePerTenthMm;
+
+    public GridShape Shape => terrain.Shape;
 
     /// <summary>Outside the cell centres, the height of the nearest edge.</summary>
     public long FineAt(Mm2 point)
@@ -338,9 +341,7 @@ internal sealed class RoadPlanElevation
             return [];
         }
 
-        var axis = topology.Axis.AsSpan();
-        var lengths = TerrainFollowingProfile.LengthsOf(axis);
-        var stops = topology.StopVertices.Select(vertex => lengths[vertex]).ToArray();
+        var stops = StopDistancesOf(topology);
         var maxRise = _rules.Elevation.MaxRisePpmByType[section.TypeId];
         maxRise = Math.Min(maxRise, section.SlopeLimitPpm ?? maxRise);
         IEnumerable<ProfileFault> faults;
@@ -351,7 +352,7 @@ internal sealed class RoadPlanElevation
         }
         else
         {
-            var profile = Profile(axis, topology.Stops.Select((stop, i) => (stops[i], HeightOf(stop))));
+            var profile = FollowingProfileOf(topology, stops);
             var limits = new ProfileLimits(section.WidthMm, maxRise, _rules.Elevation.MaxTerrainAdjustmentMm);
             faults = profile.Faults(_ground, limits, SpacingMm);
         }
@@ -360,16 +361,38 @@ internal sealed class RoadPlanElevation
             .Any(i => reused[i] && fault.FromMm >= stops[i] && fault.ToMm <= stops[i + 1]));
     }
 
+    /// <summary>The height of the surface of a section at each distance along its axis.</summary>
+    public Func<long, int> HeightsAlong(int index, RoadPlanSection section, RoadSectionTopology topology)
+    {
+        var stops = StopDistancesOf(topology);
+
+        return section.ProfileMode == RoadProfileMode.FixedGrade
+            ? _nodes.ProfileOf(index, stops).HeightAt
+            : FollowingProfileOf(topology, stops).HeightAt;
+    }
+
+    private static long[] StopDistancesOf(RoadSectionTopology topology)
+    {
+        var lengths = TerrainFollowingProfile.LengthsOf(topology.Axis.AsSpan());
+
+        return [.. topology.StopVertices.Select(vertex => lengths[vertex])];
+    }
+
+    private TerrainFollowingProfile FollowingProfileOf(RoadSectionTopology topology, long[] stops) =>
+        Profile(topology.Axis.AsSpan(), topology.Stops.Select((stop, i) => (stops[i], HeightOf(stop))));
+
     /// <summary>
-    /// Whether the platform of a junction leaves the ground by more than the adjustment. It is the inclined plane
-    /// of rule 1: the slope of the ground at the node, no steeper than the given one.
+    /// The platform of a junction, if the node is one, whether it leaves the ground by more than the adjustment
+    /// and where it ends on each branch. It is the inclined plane of rule 1: the slope of the ground at the node,
+    /// no steeper than the given one.
     /// </summary>
-    public bool IsPlatformApart(CompoundJunction junction, RoadStop node, int maxRisePpm)
+    public (JunctionPlatform Published, bool IsApart, ImmutableArray<JunctionCut> Cuts)? PlatformOf(
+        CompoundJunction junction, RoadStop node, int maxRisePpm)
     {
         // A node of fewer branches is a bend or the end of a road, not a junction.
         if (junction.BranchCount < FewestBranchesOfAJunction || junction.Pieces is not { } pieces)
         {
-            return false;
+            return null;
         }
 
         var site = new JunctionSite(node.Position, _ground.AtNode(node.Position), HeightOf(node));
@@ -378,11 +401,20 @@ internal sealed class RoadPlanElevation
             .Platform;
         var allowed = GroundSurface.FineOfMm(_rules.Elevation.MaxTerrainAdjustmentMm);
 
-        return pieces.Pieces.ToArray()
-            .Where(piece => piece.Kind == JunctionPieceKind.Platform)
+        var flats = pieces.Pieces.ToArray().Where(piece => piece.Kind == JunctionPieceKind.Platform).ToList();
+        var isApart = flats
             .SelectMany(piece => GroundSurface.Extremes(pieces.Vertices, piece.Contour))
             .Any(point => Math.Abs(((long)platform.HeightAt(point) * GroundSurface.FinePerTenthMm) - _ground.FineAt(point))
                 > allowed);
+        var polygons = flats.Select(piece => piece.Contour.ToArray().Select(i => pieces.Vertices[i]).ToArray()).ToArray();
+        var shape = _ground.Shape;
+        var runs = PathFootprint.Cells(polygons, [], shape.WidthCells, shape.HeightCells);
+        var cells = RoadPlanSurface.CellsOf(runs, shape).Select(cell => cell.Index);
+
+        var cuts = pieces.Branches.ToArray()
+            .Select(branch => new JunctionCut(branch.Axis.SegmentId, branch.Axis.Node, branch.Cut));
+
+        return (new([.. cells], platform, maxRisePpm), isApart, [.. cuts]);
     }
 
     /// <summary>The height a stop imposes, if it does: that of the network or that of a fixed grade of the plan.

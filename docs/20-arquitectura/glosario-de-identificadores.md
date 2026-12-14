@@ -463,7 +463,8 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | Qué es | Identificador | Origen |
 |---|---|---|
 | comandos de recursos | `resources.enter`, `resources.enter_loose`, `resources.enter_transit`, `resources.leave`, `resources.reserve`, `resources.cancel_reservation`, `resources.pick_up`, `resources.deliver`, `resources.release_commitment`, `resources.remove_storage`, `resources.set_storage_availability` | código |
-| construir y cancelar un camino (propuesto) | `roads.build`, `roads.cancel` | caminos 010 |
+| construir un camino | `roads.build` | código (caminos 010) |
+| cancelar un camino (propuesto) | `roads.cancel` | caminos 010 |
 | editar un camino (propuesto) | `roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle` | caminos 011 |
 | comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
@@ -472,7 +473,10 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | reservar la tierra de los rellenos / liberar la de un relleno parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
 | sistema del estado de los acopios | `world.terraforming.stockpiles` | código |
 | bit de ocupación de una celda cerrada al paso | `NoWalking` (`CellOccupancy`) | código |
-| cancelar, demoler muro y extraer celda (propuesto) | `terraforming.cancel`, `terraforming.demolish_wall`, `terraforming.extract_cell` | terraformación 015, 012b y 020 |
+| demoler un muro | `terraforming.demolish_wall` | código (terraformación 012b) |
+| cancelar un encargo | `terraforming.cancel` | código (terraformación 015) |
+| extraer celda (propuesto) | `terraforming.extract_cell` | terraformación 020 |
+| editar un muro: subir o bajar una misma cantidad (D96), ampliar (propuesto) | `terraforming.edit_wall` | terraformación 030-1 a 033 |
 | procesos de atributos, trabajo y necesidades | `attributes.daily`, `work.assign`, `needs.step` (propuestos), `needs.shelter` | montaje 007 a 009 |
 | proceso: auditoría de conservación de recursos (fase 1) | `resources.audit` | montaje 016; lo registra 010a |
 
@@ -489,6 +493,25 @@ Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 
 | el talud no llega al terreno | `batter_does_not_land` |
 | pendiente excesiva (la misma que la fila `talud` de «Motivos, avisos y notas») | `slope_too_steep` |
 | el material de un muro no existe (`UnknownWallMaterial`, código 7) | `unknown_wall_material` |
+| el encargo quita el apoyo a un muro o una pared de roca (`WallWithoutSupport`, código 8) | `wall_without_support` |
+
+Motivos de los muros editables y apilados (propuestos, terraformación 027 a 035):
+
+| Qué es | Identificador |
+|---|---|
+| la altura pedida o la de la pila pasa del máximo del material | `wall_too_high` |
+| bajar un muro dejaría algún segmento a 0 (D96, terraformación 032-1) | `wall_too_low` |
+| muro nuevo sobre las celdas de otro | `cell_already_walled` |
+| piedra apilada sobre madera | `stone_over_wood` |
+| editar o demoler un segmento que sostiene otro muro | `wall_carries_load` |
+
+Motivos «no construible» del evaluador de caminos (`RoadPlanReasons`, del código):
+
+| Qué es | Identificador |
+|---|---|
+| terraformación no admite las obras de tierra del tramo (parámetro: su motivo) | `earthworks_rejected` |
+| unión en T o en X sobre un tramo con la obra sin terminar (parámetro: tramo) | `unfinished_road` |
+| el eje se sale del mapa | `off_map` |
 
 Motivos de ajuste del evaluador de caminos (`RoadPlanReasons`), además de `node_spacing`, `min_ring` y `overlap`:
 

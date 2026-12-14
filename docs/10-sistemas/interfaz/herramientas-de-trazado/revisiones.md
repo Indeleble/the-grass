@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Herramientas de trazado
 
+## Cambio admin (2026-12-14): muro libre, edición y apilado de muros
+Decisiones del usuario D82 a D89, D92 y D93. Reglas 2, 3 (motivos), 6 (ya no se anuncian muros retirados) y 23, requisitos de interfaz y pregunta abierta 16. `pruebas.md`: CA-100 a CA-104. `estado` sin cambios.
+
 ## Cambio admin (2026-12-03): acequias con trazado libre
 Decisión del usuario (2026-12-03): la herramienta de acequias tiene la misma libertad que la de caminos. En la base solo se amplía el alcance: guías de la regla 11, `tolerancia_trazo_libre_m` y el ajuste del trazo libre valen también para acequias (reglas y criterios en `extension.md` y `pruebas-extension.md`). `estado` sin cambios; sin criterios nuevos en `pruebas.md`.
 

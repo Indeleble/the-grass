@@ -39,7 +39,16 @@ public sealed record ExcavatedMaterials(
     IContentTable<ResourceDefinition> Resources,
     IReadOnlyList<Substrate> Substrates,
     IReadOnlyList<string> SubstrateIds,
-    IExcavatedSoil Soil);
+    IExcavatedSoil Soil)
+{
+    // Text ids of the catalogue of resources, which the behaviour of an excavation names.
+    public const string Earth = "earth";
+    public const string Stone = "stone";
+
+    public int EarthId => Resources.IdOf(Earth);
+
+    public int StoneId => Resources.IdOf(Stone);
+}
 
 /// <summary>What is asked about the ground to make a new stockpile.</summary>
 public sealed record SurplusGround(
@@ -49,8 +58,9 @@ public sealed record SurplusGround(
 public readonly record struct Excavated(
     ReadOnlyMemory<CellThickness> Cut, ImmutableArray<MaterialVolume> Volumes);
 
-/// <summary>What the fills of the order of a cut still ask for of its earth, in cubic centimetres.</summary>
-public readonly record struct EarthClaim(CommitGroupId Group, SegmentId Cut, long Wanted);
+/// <summary>What the order of a cut still asks for of what it digs, in cubic centimetres: earth for its fills and
+/// stone for its walls.</summary>
+public readonly record struct EarthClaim(CommitGroupId Group, SegmentId Cut, long Wanted, long WantedStone);
 
 /// <summary>Where a cut left its material: the edits that close the stockpiles that received it, and what of it was
 /// born committed.</summary>
@@ -72,13 +82,11 @@ public sealed class StockpileSurplus(
     Stockpiles stockpiles, StockpilePlacement placement, ExcavatedMaterials materials, SurplusGround ground)
     : ISurplusForecast
 {
-    // Text ids of the catalogue of resources, which the behaviour of an excavation names.
-    private const string Earth = "earth";
-    private const string Stone = "stone";
+    internal ExcavatedMaterials Materials => materials;
 
     // The storage comes with each call: only command handlers may be given write access.
 
-    /// <summary>Leaves all of it; the earth the claim asks for is committed as it arrives, without ever being
+    /// <summary>Leaves all of it; what the claim asks for is committed as it arrives, without ever being
     /// free.</summary>
     public SurplusDeposit Deposit(in Excavated excavated, IStorageSites storage, in EarthClaim claim)
     {
@@ -92,42 +100,81 @@ public sealed class StockpileSurplus(
 
         var origin = placement.CentreOf([.. excavated.Cut.ToArray().Select(change => change.Cell)]);
         var filled = new SortedSet<StockpileId>();
-        var claiming = new Claiming(claim, materials.Resources.IdOf(Earth));
+        var claiming = new Claiming(claim, materials);
         foreach (var volume in excavated.Volumes)
         {
-            var left = volume.Volume.CubicCentimetres;
-            while (left > 0)
+            foreach (var (target, quantity) in Spread(volume.Volume.CubicCentimetres, origin, storage))
             {
-                var (target, room) = TargetFor(origin, storage);
-                var quantity = Math.Min(left, room);
                 stockpiles.TryGet(target, out var stockpile);
                 var lot = LotOf(volume, excavated.Cut, quantity);
                 storage.Enter(stockpile.Site, lot);
                 claiming.Take(stockpile.Site, lot, storage);
                 filled.Add(target);
-                left -= quantity;
             }
         }
 
         return new SurplusDeposit([.. filled.Select(stockpiles.OccupancyOf)], claiming.Committed);
     }
 
-    // Commits what arrives until the claim is met. Stone is not committed until walls ask for it.
-    private sealed class Claiming(EarthClaim claim, int earth)
+    /// <summary>Leaves in the stockpiles the material of what is taken down in a cell.</summary>
+    /// <returns>The edits that close the stockpiles that received it.</returns>
+    public IReadOnlyList<TerrainEdit> Recover(
+        string resourceId, long quantity, CellIndex from, IStorageSites storage)
+    {
+        ArgumentNullException.ThrowIfNull(storage);
+        var filled = new SortedSet<StockpileId>();
+        foreach (var (target, share) in Spread(quantity, placement.CentreOf([from]), storage))
+        {
+            stockpiles.TryGet(target, out var stockpile);
+            storage.Enter(stockpile.Site, Lot.Create(materials.Resources, resourceId, share));
+            filled.Add(target);
+        }
+
+        return [.. filled.Select(stockpiles.OccupancyOf)];
+    }
+
+    // The stockpiles that take an amount and how much each, the nearest first. Lazy on purpose: the room of the
+    // next one is only known once the share before it is in.
+    private IEnumerable<(StockpileId Target, long Quantity)> Spread(
+        long amount, (long X, long Z) origin, IStorageSites storage)
+    {
+        var left = amount;
+        while (left > 0)
+        {
+            var (target, room) = TargetFor(origin, storage);
+            var quantity = Math.Min(left, room);
+            yield return (target, quantity);
+            left -= quantity;
+        }
+    }
+
+    // Commits what arrives until the claim is met.
+    private sealed class Claiming(EarthClaim claim, ExcavatedMaterials materials)
     {
         private readonly ImmutableArray<EarthSource>.Builder _committed = ImmutableArray.CreateBuilder<EarthSource>();
-        private long _wanted = claim.Wanted;
+        private long _earth = claim.Wanted;
+        private long _stone = claim.WantedStone;
 
         public ImmutableArray<EarthSource> Committed => _committed.ToImmutable();
 
         public void Take(SiteId site, Lot arrived, IStorageSites storage)
         {
-            var kept = Math.Min(arrived.Quantity, _wanted);
-            if (kept > 0 && arrived.Variant.ResourceId == earth)
+            var isEarth = arrived.Variant.ResourceId == materials.EarthId;
+            var kept = Math.Min(arrived.Quantity, isEarth ? _earth : _stone);
+            if (kept <= 0)
             {
-                storage.Commit(site, arrived.Variant, claim.Group, kept);
-                _committed.Add(new EarthSource(site, arrived.Variant, kept, claim.Cut));
-                _wanted -= kept;
+                return;
+            }
+
+            storage.Commit(site, arrived.Variant, claim.Group, kept);
+            _committed.Add(new EarthSource(site, arrived.Variant, kept, claim.Cut));
+            if (isEarth)
+            {
+                _earth -= kept;
+            }
+            else
+            {
+                _stone -= kept;
             }
         }
     }
@@ -196,7 +243,7 @@ public sealed class StockpileSurplus(
     {
         if (materials.Substrates[volume.Substrate].IsRock)
         {
-            return Lot.Create(materials.Resources, Stone, quantity);
+            return Lot.Create(materials.Resources, ExcavatedMaterials.Stone, quantity);
         }
 
         (string, string)[] discrete =
@@ -206,13 +253,13 @@ public sealed class StockpileSurplus(
         ];
         if (!volume.HasSoil)
         {
-            return Lot.Create(materials.Resources, Earth, quantity, discrete);
+            return Lot.Create(materials.Resources, ExcavatedMaterials.Earth, quantity, discrete);
         }
 
         var soil = materials.Soil.ValuesOf(cut, volume.Substrate);
         return Lot.Create(
             materials.Resources,
-            Earth,
+            ExcavatedMaterials.Earth,
             quantity,
             discrete,
             [("organic_matter_pct", soil.OrganicMatterThousandths), ("ph", soil.PhThousandths)]);

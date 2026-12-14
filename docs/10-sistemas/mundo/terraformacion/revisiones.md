@@ -10,6 +10,76 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-12-14): D94 a D102 y correcciones de la revisión de muros
+Aprobado por el usuario. D94 (apoyo: solo descalzar; sustituye a D65), D95 (los dos lados; sustituye a D88 y cierra M3), D96 a D98 (P3 a P5) y D99 a D102 (pipeta de cota en muros y relleno). Corregidos B1 a B4, I1 a I8 y los menores. Especificación: reglas 1, 9, 9a, 9b, 9c y 12, F5, casos límite, interfaz, pendiente de arquitectura y preguntas M8 a M12 (recomendadas aplicadas). `pruebas.md`: CA-48, CA-94a, CA-94b, CA-100, CA-102, CA-103, CA-106, CA-107, CA-109, CA-111, CA-112 y CA-116 reescritos; CA-120 a CA-128 nuevos. Herramientas de trazado: reglas 3, 19 y 23, casos límite y preguntas 17 y 18; CA-104 reescrito y CA-105 a CA-108 nuevos. Historias 022 y 027 a 036 revisadas contra el código; la 028 se reescribe (cambia lo implementado en 012-2, 012b-2 y 012b-3); 037 nueva. Motivo nuevo `wall_too_low` en el glosario. Sin cambio de `estado`.
+
+## Revisión — 2026-12-14 (muros: edición, apilado, muro libre y coronación) — Verdict: NEEDS REVISION (parcial)
+Lean, sin especialistas, sesión `r148-revision`, solo documentos (sin build ni tests). Alcance: lo añadido el 2026-12-14 por D82–D89, D92 y D93 en la especificación (reglas 9, 9a, 9b, 9c y 12, F5, estados, casos límite, interfaz, M1–M7) y en `pruebas.md` (CA-62, CA-73, CA-100–CA-119); en `interfaz/herramientas-de-trazado` (regla 6, regla 23, tablas, fichas, pregunta 16, CA-100–CA-104), y las historias 027–036. Comprobado contra `Walls.cs`, `WallDemolition.cs`, `DemolishWall.cs`, `CommittedEarth.cs`, `ReserveEarth.cs`, `ApplySegmentHandler.cs`, `CancelWorkOrderHandler.cs` y `data/world/terraforming/terraforming.jsonc`.
+
+**Veredicto por partes.** Pueden seguir sin esperar: 027, 029, 034 y 036, con las correcciones menores de abajo. Necesitan antes una decisión: 028, 030-1, 030-2, 032-1, 032-2 y 035 (B1 y B2). Los números de CA-100, CA-104, CA-106, CA-113, CA-117 y CA-118 cuadran con `data/` (piedra 0,5 m³/m², 4 h/m² al levantar, 2 h/m² al demoler, máximo 3 m; madera, máximo 1,5 m).
+
+### Lo que bloquea
+- **B1. El apoyo del lado alto no encaja con el muro libre, la subida ni la pila (física y bloqueo).** La regla 9 (D65) dice que cortar junto al lado alto dejando la cota por debajo de la coronación le quita el apoyo. Eso supone que el terreno del lado alto llega a la coronación, que era cierto cuando todo muro medía su desnivel. Ya no:
+  - un muro libre se tiene en pie solo (D87), pero en cuanto se rellena un poco el lado A, quitar ese relleno, que lo devuelve al estado que el juego acepta, da `muro_sin_apoyo` (CA-102);
+  - con un relleno parcial, o tras **subir** un muro de contención por encima de la tierra que sujeta, o con un muro **apilado** encima (CA-116), el terreno del lado alto ya está por debajo de la coronación: cualquier corte en las celdas vecinas de ese lado, aunque sea de 1 cm, queda prohibido. El jugador no puede tocar nada junto a un muro que ha subido.
+  - Corrección recomendada (pregunta P1): que solo descalzar (cortar por debajo de la base) quite el apoyo, para todos los muros. Así el muro libre, la subida y la pila son coherentes, y el lado alto deja de influir en el apoyo; solo sirve para saber qué talud corta una bajada o una demolición, y se puede deducir del terreno en el momento (sin guardar historia en el estado ni en el hash).
+- **B2. La regla del lado alto de 9a se contradice consigo misma.** Con rellenos sucesivos gana el primero («lo sigue siendo mientras lo esté»), aunque luego el otro lado quede más alto; con rellenos a la vez gana el más alto (y CA-103 lo da por bueno). Físicamente, el lado que empuja es el más alto. Corrección recomendada: el lado alto es siempre el que tiene el terreno más alto sobre la base, y ninguno si están iguales o ninguno pasa de la base (pregunta P2). Con P1 (recomendada) esto solo afecta al talud de bajar y demoler. CA-103 debe decir cómo se observa (qué corte se admite en cada lado), porque «A es el alto» no se ve desde fuera.
+- **B3. «Subir» y «bajar» a «la nueva altura» no está definido para un muro de alturas distintas.** En una ladera, un muro de contención mide 1 m en un extremo y 2 m en el otro (CA-72). La especificación (9b) dice «más altura» y la herramienta «piden la nueva altura»; solo para el muro plano dice que todos se mueven por igual. CA-104 y CA-106 solo prueban muros de altura uniforme. Tampoco está dicho qué pasa al bajar un muro plano más de lo que mide su segmento más corto (ese segmento llegaría a 0). Corrección recomendada (pregunta P3): subir y bajar mueven todos los segmentos elegidos la misma cantidad; si un segmento llega a 0 o pasa del máximo, la edición no es construible con su motivo. Añadir un CA con un muro de alturas distintas y otro con el segmento más corto de un muro plano.
+- **B4. Las historias no cubren dos archivos que hay que tocar (comprobado en el código).**
+  - El lado alto que deduce la 028 no llega a la demolición: `WallDemolition` corta el talud hacia `wall.HighSide`, el que se fijó al dibujar. La 033 dice que recortar «ya lo cubre» `terraforming.demolish_wall` (CA-108, con muro libre), pero ninguna historia antes de la 032-1 toca `WallDemolition.cs`. Corrección: que la 028 incluya `WallDemolition.cs` (le cabe: 4 de 6), o que la 033 pase a depender de la 032-1.
+  - Una edición es otro encargo, y `CommittedEarth.WallNeeds(orders, …, segment.Order)` busca los muros del encargo: un encargo de subir no tiene muros propios. `ReserveEarth.cs` (líneas 137 y 152) lo llama también; la 030-2 no lo lista. Con él son 6 archivos de `src/`: cabe justo, pero hay que añadirlo.
+
+### Importantes (no bloquean, corregir antes de implementar la historia afectada)
+- **I1. Referencia rota del material al demoler.** La regla 9 (Demoler, Material) dice «va al acopio, como el del muro sin lados (regla 12)», y la regla 12 ya no tiene muro sin lados (D92). Bajar y recortar heredan esa regla (D86), así que el destino del material recuperado queda sin definir por escrito. Corrección: escribir la regla directamente (por ejemplo, «al acopio más cercano a la sección, regla 5») y aplicarla a bajar y recortar.
+- **I2. «Vuelve al acopio» contra la regla 12.** D89, la regla 9b, la regla 12 (Muros) y CA-111 dicen que el material reservado sin usar «vuelve al acopio»; la regla general de cancelar dice que lo reservado que no ha salido vuelve a su origen sin moverse (que puede ser las existencias de la colonia), y lo que va en camino, al acopio más cercano. Corrección: decir «vuelve como en cualquier cancelación (regla 12)» y que CA-111 compruebe el origen.
+- **I3. Ediciones simultáneas sobre el mismo muro.** CA-110 solo rechaza la edición cuando el encargo **original** del muro está sin terminar. No se dice qué pasa con dos encargos a la vez sobre los mismos segmentos (subir y bajar, subir y demoler). Probablemente los cubre el solape de huellas de la regla 11 si la huella de una edición incluye las celdas del muro, pero no está escrito. Ojo con el código: `WallDemolition.TryFindStanding` encuentra la sección por su celda y su coronación, que una subida cambia. Corrección: escribir que la huella de cualquier edición incluye las celdas de sus segmentos (y así el solape las rechaza), y añadir un CA.
+- **I4. Cancelar a medias una ampliación o un apilado.** D89 está probado para subir (CA-111) y bajar (032-2), pero no para ampliar (033) ni apilar (034). La 033 no tiene criterio de cancelación. Corrección: un CA por caso, o decir en la 031 que cubre todas las ediciones.
+- **I5. Ampliar: qué es un extremo y qué pasa sin sitio.**
+  - Tras una demolición parcial en medio (D75), el muro tiene un hueco: ¿se puede ampliar para rellenarlo?
+  - ¿La ampliación puede torcer? El modelo (`Wall`: un `HighSide` para toda la línea, y la longitud de la cara sale de él) solo admite la misma orientación.
+  - Una celda nueva cuyo desnivel pasa del máximo del material: en un encargo de área iría talud encima (F5), pero una edición no tiene área.
+  - Corrección recomendada: ampliar solo desde las celdas extremas de la línea y los bordes de un hueco, con la misma orientación y el mismo lado alto; si el desnivel pasa del máximo, no es construible (`muro_demasiado_alto`).
+- **I6. Muro libre con desnivel natural.** 9a dice «sin desnivel, la altura la pide el jugador». Un muro libre trazado a lo largo de una curva de nivel ya tiene un lado más alto. El código de la 027 lo resuelve («con altura pedida manda la altura»), pero la especificación no lo dice. Corrección: «en un muro libre la altura siempre es la pedida, haya o no desnivel; el lado con terreno más alto es el lado alto desde el principio» (y, si la tierra pasa de la coronación, ¿talud?: ver P4).
+- **I7. Esquinas entre muros de encargos distintos.** `celda_con_muro` (027) prohíbe que un muro nuevo comparta una celda con uno terminado. Hoy dos encargos pueden cerrar una esquina compartiendo la celda; desde la 027, no. Es coherente con la regla de un encargo (ya no admite dos muros en una celda), pero cambia lo que el jugador puede hacer (plataformas cerradas con varios encargos). Ver P5.
+- **I8. Tres subidas de versión del mismo códec.** 027, 036 y 034 cambian `WallLine` y el códec de `terraforming.confirm`. La 036 avisa; la 034 no. Corrección: que la 034 diga «no va a la vez que la 036» (hoy solo lo dice la 036) y que suba la versión respecto a la última integrada.
+
+### Menores
+- CA-100 (terraformación): decir «línea ortogonal»; en diagonal la cara mide √2 por celda y no salen 10 m³ ni 80 h.
+- CA-112: añadir material y trabajo del muro apilado (madera 1 m × n celdas), para que el balance de la pila quede probado.
+- CA-104 (herramientas): desactivados con `muro_con_carga` también «subir» y «recortar» de los segmentos cargados, no solo «bajar» y «demoler».
+- Herramientas, tabla de acciones: «apilar encima» desde el muro de abajo sobre segmentos que ya tienen otro encima no está definido; recomendada: se apila desde la ficha del muro de arriba, y desde el de abajo esos segmentos no se pueden elegir.
+- 9c: un muro apilado se apoya en **un solo** muro de abajo (lo implica «desde la ficha»); escribirlo. Tampoco se dice si el de arriba elige coronación (D93); recomendada: sigue la del de abajo.
+- Historia 022: la nota de la 035 nombra «alturas pedidas, apilados y ediciones»; faltan la coronación elegida (036) y, si se guarda, el lado alto deducido (028; con P1 y P2 recomendadas no hace falta guardarlo).
+- Historias 028, 030-1, 034, 035 y 036 están «Lista» con M3–M7 aplicadas sin confirmar; `/story-readiness` las daría NEEDS WORK hasta que el usuario las confirme.
+- Sin contradicción con D75/D81, cancelar (D92) ni los estados: la tabla de estados, la regla 12 y los casos límite están alineados.
+
+### Preguntas para el usuario
+- **P1. ¿Qué le quita el apoyo a un muro?** (B1)
+  - (a) Solo descalzarlo, cortando por debajo de su base. Quitar tierra de un lado nunca lo tumba, porque un muro libre ya se tiene en pie solo. **Recomendada.**
+  - (b) Como hoy: además, cortar junto al lado alto por debajo de la coronación. Consecuencia: junto a un muro subido, apilado o rellenado a medias no se puede cortar nada en ese lado.
+  - (c) Como hoy, pero con el límite en el terreno que sujetaba el muro al terminarlo, no en la coronación. Más fiel a la física, pero hay que guardar ese nivel.
+- **P2. Si los dos lados de un muro libre tienen tierra, ¿cuál sujeta?** (B2)
+  - (a) Siempre el más alto en ese momento. **Recomendada.**
+  - (b) El primero que se rellenó, mientras tenga tierra (lo escrito hoy).
+  - (c) El que elija el jugador al dibujarlo (la alternativa de M3).
+- **P3. Al subir o bajar un muro que no mide lo mismo en todas partes:** (B3)
+  - (a) todos los segmentos suben o bajan la misma cantidad; si alguno llega a 0 o pasa del máximo, no se puede. **Recomendada.**
+  - (b) todos quedan a la misma altura nueva.
+  - (c) todos quedan con la coronación a la misma cota (como un muro plano).
+- **P4. Muro libre con más tierra en un lado que su altura** (por ejemplo, un muro de 1 m al pie de un talud natural de 2 m):
+  - (a) Se admite: la tierra natural ya estaba ahí y no cambia. **Recomendada.**
+  - (b) Lleva talud encima, como F5.
+  - (c) No es construible.
+- **P5. Esquinas: ¿dos muros de encargos distintos pueden compartir la celda de una esquina?** (I7)
+  - (a) No, como dentro de un mismo encargo; la esquina se hace con un solo encargo de área. **Recomendada** por coherencia.
+  - (b) Sí, solo si se cruzan en ángulo (lados altos distintos).
+
+## Cambio admin (2026-12-14): D92 y D93
+D92 confirma que al cancelar los muros levantados se quedan (M1 cerrada). D93: la coronación del muro libre se elige al construir (regla 9a; M2 cerrada, M7 nueva). `pruebas.md`: CA-117 a CA-119. Historia 036 nueva. Sin cambio de `estado`.
+
+## Cambio admin (2026-12-14): edición y apilado de muros
+Decisiones del usuario D81 a D89 (D76, sustituida por D82). Reglas 1, 9, 9a, 9b, 9c y 12, F5, estados, casos límite, interfaz y preguntas abiertas M1 a M6. `pruebas.md`: CA-62 y CA-73 reescritos, CA-100 a CA-116 nuevos. Se retira la excepción del «muro sin lados». Sin cambio de `estado`. Informe: `production/informes/cambios-de-diseno/impacto-2026-12-14-edicion-de-muros.md`.
+
 ## Cambio admin (2026-12-13): D65, excavar junto al lado alto de un muro
 Decisión del usuario. Regla 9 (apoyo del muro) y caso límite: junto al lado alto se puede cortar mientras la cota no quede por debajo de la coronación. `pruebas.md`: CA-48 (e) precisado y caso (f) nuevo. Sin cambio de `estado`. Informe: `production/informes/cambios-de-diseno/impacto-2026-12-13-corte-junto-a-muro.md`.
 

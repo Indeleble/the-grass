@@ -1,13 +1,13 @@
 # Historia 011: Editar y desmantelar la red
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (espera a la 010b-3 y a la 010c)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/caminos-011-editar-y-desmantelar
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Última actualización**: 2026-12-14
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
@@ -35,6 +35,7 @@
 
 ## Notas de implementación
 - La confirmación de editar un tramo en obra (CA-48) necesita obras: fuera.
+- `[PREGUNTA]` La 010b-3 rechaza, «hasta la 011», un plano que corta en T o en X un tramo con la obra sin terminar (D78). Levantar ese rechazo pide partir un encargo de terraformación, operación que no existe, y los archivos de la evaluación y de `roads.build`, que no están en la lista de abajo. Recomendada: historia aparte tras la 011; aquí no se levanta.
 - `EditRoadCommands.cs` declara los comandos de editar (`roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle`; IDs propuestos, van al glosario) y su `Register`; el registro en la raíz de composición es de ADR-0029.
 
 ## Fuera de alcance
@@ -56,7 +57,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-010-confirmar-y-construir.md
+- Depende de: production/stories/caminos/historia-010b-3-construir-el-plano.md (sin hacer) e historia-010c-obra-en-validacion-y-cancelar.md (sin hacer)
 - Desbloquea: production/stories/terraformacion/historia-014b-respetar-caminos-y-borrar-lo-pisado.md
 
 ## Definición de hecho (copiada de CLAUDE.md)

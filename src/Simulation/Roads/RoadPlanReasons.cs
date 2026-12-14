@@ -32,6 +32,10 @@ public static class RoadPlanReasons
     /// stroke and the minimum radius in mm.</summary>
     public const string MinRadius = "min_radius";
 
+    /// <summary>Not buildable: terraforming cannot do the earthworks of the section. Parameter: its reason.
+    /// </summary>
+    public const string EarthworksRejected = "earthworks_rejected";
+
     /// <summary>Adjusted: a width out of the range of its type, kept at its limit. Parameters: the width asked for
     /// and the one used, in mm.</summary>
     public const string AdjustedWidth = "adjusted_width";
@@ -45,4 +49,11 @@ public static class RoadPlanReasons
 
     /// <summary>Adjusted: the stroke runs along an existing road, which it reuses. Parameter: the section id.</summary>
     public const string ReusedRoad = "reused_road";
+
+    /// <summary>Not buildable: a T or an X on a section whose works are not over. Parameter: the section id.
+    /// </summary>
+    public const string UnfinishedRoad = "unfinished_road";
+
+    /// <summary>Not buildable: the axis leaves the map. Parameter: zero.</summary>
+    public const string OffMap = "off_map";
 }

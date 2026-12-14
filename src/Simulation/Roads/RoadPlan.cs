@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
@@ -51,6 +52,9 @@ public interface IRoadRulesReader
 
     /// <summary>The limits of each road type, by type id.</summary>
     ImmutableArray<RoadTypeLimits> Types { get; }
+
+    /// <summary>`build_hours_per_m2` of each road type, by type id.</summary>
+    ImmutableArray<Duration> SurfaceWorkPerM2 { get; }
 }
 
 /// <summary>The rules as loaded from data/.</summary>
@@ -60,9 +64,10 @@ public sealed class RoadPlanRules : IRoadRulesReader
     /// <exception cref="ArgumentNullException">Limits without their fusion distance.</exception>
     public RoadPlanRules(
         int maxRoadWidthMm, JunctionShape junctionShape, JunctionLimits junctionLimits, RoadElevationRules elevation,
-        ImmutableArray<RoadTypeLimits> types)
+        ImmutableArray<RoadTypeLimits> types, ImmutableArray<Duration> surfaceWorkPerM2)
     {
         ArgumentNullException.ThrowIfNull(elevation);
+        SurfaceWorkPerM2 = surfaceWorkPerM2;
         Types = types;
         Elevation = elevation;
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(junctionLimits.MinNodeSpacingMm);
@@ -84,4 +89,6 @@ public sealed class RoadPlanRules : IRoadRulesReader
     public RoadElevationRules Elevation { get; }
 
     public ImmutableArray<RoadTypeLimits> Types { get; }
+
+    public ImmutableArray<Duration> SurfaceWorkPerM2 { get; }
 }

@@ -122,6 +122,9 @@ public sealed class WorkOrderTests
         if (task == SegmentTask.Wall)
         {
             allowed.Add((State.Pending, State.WaitingForMaterial));
+
+            // A finished wall with nothing done at its sides goes when its order is cancelled (rule 12).
+            allowed.Add((State.Finished, State.Cancelled));
         }
 
         if (task is SegmentTask.Cut or SegmentTask.Emptying or SegmentTask.Relocation)

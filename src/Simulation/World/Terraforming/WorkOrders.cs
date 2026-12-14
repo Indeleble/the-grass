@@ -35,7 +35,7 @@ public enum WorkOrderState : byte
 }
 
 /// <summary>The confirmed work orders and their segments, as state.</summary>
-public sealed class WorkOrders : IHashableState
+public sealed partial class WorkOrders : IHashableState
 {
     private const string Id = "world.terraforming.work_orders";
 
@@ -48,11 +48,19 @@ public sealed class WorkOrders : IHashableState
     // The cells of the order, ascending.
     private readonly Column<ImmutableArray<int>> _footprints;
 
+    // The road group of the order; 0 if it is not of a road.
+    private readonly Column<long> _roadGroups;
+
+    // The cells of the nodes of the order; default if it has none.
+    private readonly Column<ImmutableArray<NodeCell>> _nodeCells;
+
     public WorkOrders()
     {
         _states = _table.AddColumn<WorkOrderState>(Id);
         _blockedFrom = _table.AddColumn<WorkOrderState>(Id);
         _footprints = _table.AddColumn<ImmutableArray<int>>(Id);
+        _roadGroups = _table.AddColumn<long>(Id);
+        _nodeCells = _table.AddColumn<ImmutableArray<NodeCell>>(Id);
     }
 
     public string SystemId => Id;
@@ -68,12 +76,15 @@ public sealed class WorkOrders : IHashableState
     /// is finished at once.
     /// </summary>
     /// <param name="walls">Their sections are the first segments, wall by wall.</param>
+    /// <param name="group">The road the order is of, if it is of one.</param>
     public WorkOrderId Create(
         ReadOnlySpan<SegmentDefinition> segments,
         ReadOnlySpan<CellIndex> footprint = default,
-        ReadOnlySpan<PlannedWall> walls = default)
+        ReadOnlySpan<PlannedWall> walls = default,
+        RoadGroupId group = default)
     {
         var order = _table.Add();
+        _roadGroups[_table.Count - 1] = group.Value;
         var cells = ImmutableArray.CreateBuilder<int>(footprint.Length);
         foreach (var cell in footprint)
         {
@@ -124,8 +135,7 @@ public sealed class WorkOrders : IHashableState
     {
         foreach (var row in _table.LiveRows)
         {
-            if (_states[row] is not (WorkOrderState.Finished or WorkOrderState.Cancelled)
-                && _footprints[row].BinarySearch(cell.Value) >= 0)
+            if (IsUnfinishedAt(row, cell))
             {
                 order = _table.IdAt(row);
                 return true;
@@ -135,6 +145,10 @@ public sealed class WorkOrders : IHashableState
         order = default;
         return false;
     }
+
+    private bool IsUnfinishedAt(int row, CellIndex cell) =>
+        _states[row] is not (WorkOrderState.Finished or WorkOrderState.Cancelled)
+        && _footprints[row].BinarySearch(cell.Value) >= 0;
 
     /// <summary>Adds a batter that closes a cancelled order; the order has to be closing.</summary>
     /// <exception cref="InvalidOperationException">The order is not closing.</exception>
@@ -209,10 +223,22 @@ public sealed class WorkOrders : IHashableState
         TableExport.WriteOwnedRows(writer, _table);
         writer.WriteBlock<WorkOrderState>(_states.Rows);
         writer.WriteBlock<WorkOrderState>(_blockedFrom.Rows);
+        writer.WriteBlock<long>(_roadGroups.Rows);
         foreach (var footprint in _footprints.Rows)
         {
             writer.WriteCount(footprint.Length);
             writer.WriteBlock<int>(footprint.AsSpan());
+        }
+
+        foreach (var nodes in _nodeCells.Rows)
+        {
+            var cells = nodes.IsDefault ? [] : nodes;
+            writer.WriteCount(cells.Length);
+            foreach (var (node, cell) in cells)
+            {
+                writer.Write(node);
+                writer.Write(cell);
+            }
         }
 
         Segments.WriteState(writer);

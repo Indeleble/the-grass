@@ -139,6 +139,68 @@ public class WallSupportTests
         Assert.Equal(isBuildable, evaluation.IsBuildable);
     }
 
+    // CA-48 (e), D65: beside the high face the ground can go down to the crown, not under it.
+    [Theory]
+    [InlineData(Ground + (3 * Metre), true)]
+    [InlineData(Ground + (3 * Metre) - 1, false)]
+    public void Evaluate_ACutBesideTheHighFace_IsBuildableDownToTheCrown(int target, bool isBuildable)
+    {
+        // 5 m of drop and a stone wall of 3 m: crown 103, the ground behind it at 105.
+        var game = new Game(East(5 * Metre));
+        game.ConfirmedOrder([], EastWall(Column(WallX)));
+        game.RunValidationMode();
+
+        var evaluation = game.Evaluate(Level([Cell(WallX + 1, FirstZ + 4)], target));
+
+        Assert.Equal(isBuildable ? ReasonCode.None : new ReasonCode(WallWithoutSupport), evaluation.Reason);
+    }
+
+    // D64: the wall holds the step between its cell and the ground behind it.
+    [Fact]
+    public void Evaluate_ACutUnderAWallWithAFillBehind_IsBuildable()
+    {
+        var game = new Game((_, _) => Ground);
+        ImmutableArray<TargetCell> area =
+            [.. Level(Column(WallX), Ground - Metre), .. Level(Block(WallX + 1, WallX + 3), Ground + Metre)];
+
+        var evaluation = game.Evaluate(area, EastWall(Column(WallX)));
+
+        Assert.Equal(ReasonCode.None, evaluation.Reason);
+    }
+
+    // A wall only holds: ground left under its crown behind it is no step down from the crown.
+    [Fact]
+    public void Evaluate_AFillShortOfTheCrownBehindAWall_IsNotAStepDownFromTheCrown()
+    {
+        var game = FinishedWall();
+        foreach (var cell in Column(WallX + 1))
+        {
+            game.ApplyOneCell(SegmentTask.Cut, cell, Ground);
+        }
+
+        ImmutableArray<TargetCell> area =
+            [.. Level(Column(WallX), Ground), .. Level(Column(WallX + 1), Ground + Metre)];
+
+        Assert.Equal(ReasonCode.None, game.Evaluate(area).Reason);
+    }
+
+    // The wall holds nothing on its low side: a step there is as steep as without it.
+    [Fact]
+    public void Evaluate_AStepOnTheLowSideOfAWall_IsStillTooSteep()
+    {
+        var game = new Game((_, _) => Ground);
+        ImmutableArray<TargetCell> area =
+        [
+            .. Level(Column(WallX - 1), Ground),
+            .. Level(Column(WallX), Ground - Metre),
+            .. Level(Column(WallX + 1), Ground + Metre),
+        ];
+
+        var evaluation = game.Evaluate(area, EastWall(Column(WallX)));
+
+        Assert.Equal(WorkOrderRejections.SlopeTooSteep, evaluation.Reason);
+    }
+
     // CA-48, exception: the segments of its own order are built against its walls.
     [Theory]
     [InlineData(WallX, Ground - Metre)]

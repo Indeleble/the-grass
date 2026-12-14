@@ -1,13 +1,13 @@
 # Historia 022: Determinismo de la red con SimCli
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (espera a la 021 y a montaje 019)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/caminos-022-determinismo-simcli
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Última actualización**: 2026-12-14
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 14
@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-021-guardado-y-hash.md; production/stories/bucle-y-hash/historia-012-simcli.md; la historia de cableado de caminos en la raíz de composición (ADR-0029, sin escribir)
+- Depende de: production/stories/caminos/historia-021-guardado-y-hash.md (sin hacer; con ella, 010b-1, 010b-2, 010b-3, 016 y 023, sin hacer); production/stories/montaje/historia-019-caminos-en-la-raiz.md (cableado de caminos en la raíz, sin hacer). Ya disponible: production/stories/bucle-y-hash/historia-012-simcli.md (implementada)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

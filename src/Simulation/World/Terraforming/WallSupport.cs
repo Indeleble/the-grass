@@ -10,6 +10,9 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <summary>The section of a wall standing in a cell, built or about to be.</summary>
 public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Elevation Crown, StepDirection HighSide)
 {
+    /// <summary>The order that built it; the default value for one still to be confirmed.</summary>
+    public WorkOrderId Order { get; init; }
+
     /// <summary>Whether a cell is on the side of the wall whose ground it holds.</summary>
     public bool IsOnHighSide(GridCell wall, GridCell other) => Towards(wall, other) > 0;
 
@@ -68,7 +71,10 @@ public sealed class StandingWalls
                     orders.Segments.TryGet(section.Segment, out var segment);
                     if (segment.State == SegmentState.Finished)
                     {
-                        yield return new StandingWall(section.Cell, section.Base, section.Crown, wall.HighSide);
+                        yield return new StandingWall(section.Cell, section.Base, section.Crown, wall.HighSide)
+                        {
+                            Order = order,
+                        };
                     }
                 }
             }
@@ -83,7 +89,8 @@ public sealed class StandingWalls
         return found;
     }
 
-    /// <summary>The level a cut bank starts from when it goes past a wall to the ground it holds.</summary>
+    /// <summary>The level a cut bank starts from when it goes past a wall to the ground it holds: that of the
+    /// cell as seen from the other one, up to the crown of the walls that hold its side.</summary>
     public double CutBankFrom(GridCell from, GridCell to, double bank)
     {
         foreach (var wall in At(from))
@@ -103,13 +110,14 @@ public sealed class StandingWalls
         || At(from).Any(wall => wall.IsOnLowSide(from, to) && fromLevel <= wall.Crown.Units);
 
     /// <summary>Whether cutting down to these levels leaves a wall without its support: below its base in its
-    /// cell or in one beside it, or at all beside it on the high side (rule 9).</summary>
-    public bool LosesSupport(IEnumerable<PlannedCell> cells)
+    /// cell or in one beside it, or below its crown beside it on the high side (rule 9).</summary>
+    /// <param name="counts">The walls that may not lose it.</param>
+    public bool LosesSupport(IEnumerable<PlannedCell> cells, Func<StandingWall, bool> counts)
     {
         var cuts = cells.Where(cell => cell.Target.Units < cell.Current.Units)
             .ToDictionary(cell => cell.Cell, cell => cell.Target.Units);
 
-        return cuts.Count > 0 && _all.Any(wall => IsUndermined(wall, cuts));
+        return cuts.Count > 0 && _all.Any(wall => counts(wall) && IsUndermined(wall, cuts));
     }
 
     /// <summary>
@@ -156,7 +164,8 @@ public sealed class StandingWalls
                 continue;
             }
 
-            if (level < wall.Base.Units || (!_byCell.ContainsKey(cell) && wall.IsOnHighSide(at, next)))
+            var holds = !_byCell.ContainsKey(cell) && wall.IsOnHighSide(at, next);
+            if (level < (holds ? wall.Crown : wall.Base).Units)
             {
                 return true;
             }

@@ -78,4 +78,42 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D64 | Se autoriza arreglar la **comprobación de pendiente con muros** (`SlopeCheck.cs`) como cambio aparte | terraformación 012-2 |
 | D65 | Junto al **lado alto** de un muro se puede excavar **mientras no se baje de la coronación** (cambia la especificación aprobada, CA-48 e) | terraformación, especificación y pruebas |
 | D66 | Montaje 018 (agua en la raíz) está implementada pero **no se integra**: un día del valle pasa de 30 min de CPU con un hilo. La rama `sesion/r113-montaje` queda **aparcada hasta el cálculo en GPU** (hidrología 029), que se construye encima de ella | montaje 018, hidrología 029 |
+| D67 | Terraformación 014a se **parte en tres**: puerto, lector y grupo del camino (CA-17e, CA-50a, CA-50b); plataforma de la unión (CA-96); nodos compartidos (CA-78). CA-50c, CA-50e y CA-50f pasan a la 014b | terraformación 014a, caminos 010 |
+| D68 | Terraformación 014b se **parte en dos**: 014b-1 «respetar caminos» (CA-17c, 32, 50c, 50e, 50f; tras la 014a-1) y 014b-2 borrado de lo pisado, pasarela y restos | terraformación 014b |
+| D69 | La conexión del solver de GPU con el juego (CA-HID029b-12) es una **historia propia** posterior a la 029c | hidrología 029b, 029c |
+| D70 | El hash que depende de cuándo llega la lámina pedida se arregla en una **historia pequeña aparte** antes de la 029c: la simulación la espera en el paso fijado, y al guardar se guarda también la pendiente | hidrología 029c, 029f |
+| D71 | Sin tarjeta gráfica capaz de calcular el agua, el juego **arranca y avisa** (en principio). `[PREGUNTA]` pendiente: cuál es el requisito mínimo de tarjeta gráfica | hidrología 029e |
+| D72 | Caminos 010 se **parte**: 010a (el plano publica cotas y costes, sin pasarelas) y, en paralelo, cancelar y leer el encargo de un camino desde terraformación; 010b (`roads.build`); 010c (obra en modo de validación y cancelar); pasarelas tras 017, 024 y 018; montaje en la partida aparte | caminos 010 |
+| D73 | Terraformación 012b se **parte en dos** (012b-1 pedir la demolición; 012b-2 ejecutarla) y 019 también (019-1 confirmar el lote; 019-2 balance y cancelación conjunta) | terraformación 012b, 019 |
+| D74 | Al demoler un muro **no se toca el terreno**: la zanja se queda, como dice CA-94a | terraformación 012b-2 |
+| D75 | Al demoler parte de un muro, **los segmentos que quedan siguen sujetando** (hoy deja de sujetar el muro entero) | terraformación 012b, 012-2 |
+| D76 | Un segundo muro sobre uno terminado **se permite para elevarlo**. `[PREGUNTA]` pendiente definir cómo: qué se cobra, qué pasa al demoler | terraformación, especificación |
+| D77 | Caminos 010b se **parte en tres**: 010b-1 (rampa y rechazos), 010b-2 (la red como lectora y estado), 010b-3 (`roads.build`) | caminos 010b |
+| D78 | Un plano que corta en T o en X un tramo con la obra sin terminar **se rechaza** con su motivo, hasta la 011 | caminos 010b-3 |
+| D79 | Antes de integrar la rama del agua: **calcular la gemela con todos los núcleos y medir** un día del valle; si no basta, río apagable en consola y pruebas | montaje 018, SimCli |
+| D80 | Tras el aviso por gráfica incapaz, el agua se calcula **con el procesador** | hidrología 029e |
+| D81 | Una demolición parcial que deje sin apoyo a las secciones que quedan **se rechaza** (se cumple la especificación; el remate de extremos queda para más adelante) | terraformación 012b-3 |
+| D82 | Elevar un muro deja **un solo muro**. Habrá una **herramienta de edición de muros** (subir, bajar, recortar, ampliar). Además se puede **apilar** un muro sobre otro: el de arriba impide eliminar o editar el de abajo, salvo hacia los lados si hay sitio. Siempre con la física básica | terraformación, especificación (sustituye a D76) |
+| D83 | El límite de altura por material vale **para la pila entera** | terraformación, especificación |
+| D84 | Se puede poner **madera sobre piedra**, no piedra sobre madera. La pila no pasa del máximo de la piedra y la parte de madera no pasa del de la madera | terraformación, especificación |
+| D85 | Al subir un muro terminado se paga **solo lo añadido** (material y trabajo) | terraformación, especificación |
+| D86 | Al bajar o recortar un muro se recupera material **con la misma regla que al demoler** | terraformación, especificación |
+| D87 | Se puede levantar o subir un **muro libre**, sin desnivel que sujetar todavía | terraformación, especificación |
+| D88 | El muro sujeta **por el lado donde luego se rellene**; la pila entera sujeta hacia el mismo lado | terraformación, especificación |
+| D90 | Antes de integrar la rama del agua: **perfilar y optimizar** la gemela en el valle real (un día de SimCli cuesta unos 10 min con 24 hilos) | hidrología, montaje 018 |
+| D91 | El solver de GPU entra en `Game` por una **entrada solo para el agua** (opción C de arquitectura): 5 archivos, la prueba permite solo ese tipo, nota en ADR-0029 D1. El riesgo de bloqueo entre hilos queda como deuda hasta que `Game` haga avanzar o guarde la partida | hidrología 029e, ADR-0029 |
+| D92 | Al cancelar una obra, **los muros ya levantados se quedan**, aunque no tengan tierra a los lados; sobrantes se demuelen (sustituye a la decisión del 2026-11-23 de retirarlos; cambia lo programado en terraformación 015) | terraformación |
+| D93 | Un muro libre en ladera: **se elige al construir** entre seguir el terreno o quedar plano por arriba | terraformación, herramientas de trazado |
+| D94 | A un muro solo le quita el apoyo **excavar bajo su base**; quitar tierra de un lado no (sustituye a D65 en este punto; cambia lo programado) | terraformación |
+| D95 | Un muro **sujeta los dos lados**: se puede rellenar cualquiera o ambos hasta su altura; no hay lado alto fijo ni elegido (sustituye a D88) | terraformación |
+| D96 | Al subir o bajar un muro, **todos los segmentos cambian lo mismo**; si alguno llega a cero o pasa del máximo, no se puede | terraformación 030 |
+| D97 | Un muro libre al pie de un talud natural más alto que él **se admite tal cual** | terraformación 027 |
+| D98 | Dos muros de encargos distintos **pueden compartir la casilla de una esquina si forman ángulo** | terraformación 027 |
+| D99 | La herramienta de muros tiene una **pipeta de cota objetivo**: se toma una cota del mapa y la coronación queda a ese nivel en todo el muro; después se rellena una cara y sale una terraza. Los muros sirven, entre otras cosas, para facilitar la terraformación | terraformación, herramientas de trazado |
+| D100 | Con pipeta, donde haría falta un muro más alto que el máximo del material **no es construible y se marca** la zona en la vista previa | terraformación, herramientas |
+| D101 | Con pipeta, donde el suelo ya está a la cota o por encima **no se pone muro** | terraformación, herramientas |
+| D102 | La herramienta de **rellenar tiene la misma pipeta**, para que la terraza quede a ras de la coronación | terraformación, herramientas |
+| D103 | Se hará la mejora de **activar solo el vecino hacia el que el agua puede ir** (25–40 %, mismo resultado); enmienda `agua-nucleo.md` y toca también el solver de GPU. Después de integrar la rama | hidrología, ADR |
+| D104 | **Integrar ya la rama del agua**, con el río apagable en consola y pruebas largas | hidrología, montaje 018, SimCli |
+| D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |

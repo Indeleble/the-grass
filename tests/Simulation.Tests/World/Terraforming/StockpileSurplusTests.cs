@@ -316,7 +316,8 @@ public class StockpileSurplusTests
             _queue.RegisterHandler<StockpileReceiveCommand>(handler);
             _queue.RegisterHandler<EmptyStockpileCommand>(handler);
             _queue.RegisterHandler<RetireStockpileCommand>(handler);
-            _queue.RegisterHandler(new ApplySegmentHandler(_terrain, editor, _orders, surplus, storage));
+            _queue.RegisterHandler(new ApplySegmentHandler(
+                _terrain, editor, _orders, surplus, storage, TerraformingSamples.Parameters));
         }
 
         public Stockpiles Stockpiles { get; }

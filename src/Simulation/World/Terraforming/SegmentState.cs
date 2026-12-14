@@ -20,6 +20,9 @@ public enum SegmentTask : byte
     Wall,
     Emptying,
     Relocation,
+
+    /// <summary>Takes down the section of a wall: its cell and its crown tell which.</summary>
+    Demolition,
 }
 
 /// <summary>The transition table of a segment.</summary>
@@ -40,7 +43,10 @@ public static class SegmentTransitions
         SegmentState.Underwater => from is SegmentState.Pending or SegmentState.InProgress
             && task is SegmentTask.Cut or SegmentTask.Emptying or SegmentTask.Relocation,
         SegmentState.Finished => from == SegmentState.InProgress,
-        SegmentState.Cancelled => from is not (SegmentState.Finished or SegmentState.Cancelled),
+
+        // What is finished stays, but for a wall with nothing done at its sides (rule 12).
+        SegmentState.Cancelled => from != SegmentState.Cancelled
+            && (from != SegmentState.Finished || task == SegmentTask.Wall),
         _ => false,
     };
 }

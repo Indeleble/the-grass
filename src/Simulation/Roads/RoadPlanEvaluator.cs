@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -30,8 +34,37 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         for (var i = 0; i < plan.Sections.Length; i++)
         {
             var reasons = checks.ReasonsOf(i);
-            result.AddPart(ClassOf(reasons), [.. reasons.Select(reason => reason.Reason)]);
+            var work = default(Duration);
+
+            // Terraforming is only asked about what could otherwise be built.
+            if (ClassOf(reasons) != PlanPartClass.NotBuildable)
+            {
+                (var rejection, work) = checks.WorkOf(i, world);
+                if (rejection != ReasonCode.None)
+                {
+                    reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.EarthworksRejected, rejection.Id));
+                }
+            }
+
+            var partClass = ClassOf(reasons);
+            result.AddPart(partClass, [.. reasons.Select(reason => reason.Reason)]);
+
+            // What cannot be built has no price.
+            if (partClass != PlanPartClass.NotBuildable)
+            {
+                result.AddCost(RoadPlanCosts.Work, work.Milliseconds);
+            }
         }
+    }
+
+    /// <summary>One surface per section of the plan, in its order.</summary>
+    public ImmutableArray<RoadSectionSurface> SurfacesOf(in RoadPlan plan, IWorldReaders world)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(world);
+        var checks = new RoadPlanChecks(plan, world, _rules);
+
+        return [.. Enumerable.Range(0, plan.Sections.Length).Select(checks.SurfaceOf)];
     }
 
     private static PlanPartClass ClassOf(List<ClassedReason> reasons) =>
@@ -55,7 +88,7 @@ internal readonly record struct ClassedReason(PlanPartClass Class, PlanReason Re
 }
 
 /// <summary>Nodes, rings, reuse, overlaps and junctions of a resolved plan (roads rule 1).</summary>
-internal sealed class RoadPlanChecks
+internal sealed partial class RoadPlanChecks
 {
     private readonly RoadPlan _asked;
     private readonly RoadPlan _plan;
@@ -69,6 +102,7 @@ internal sealed class RoadPlanChecks
     private readonly Dictionary<(RoadStop, RoadStop), int> _pairs = [];
     private readonly RoadPlanElevation _elevation;
     private readonly RoadPlanJunctions _junctions;
+    private readonly GridShape _shape;
 
     public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
@@ -96,9 +130,13 @@ internal sealed class RoadPlanChecks
             .Select(piece => new PlanEdge(
             piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })), Piece(piece.Section, piece.Stop),
             plan.Sections[piece.Section].WidthMm)).ToList();
+        _shape = world.Terrain.Shape;
         _elevation = new RoadPlanElevation(plan, _topology, roads, rules, new GroundSurface(world.Terrain));
         _junctions = new RoadPlanJunctions(roads, rules, stops, edges, new(_elevation, plan.Sections));
     }
+
+    /// <summary>The width a section is built with, within the range of its type.</summary>
+    public int WidthOf(int section) => _plan.Sections[section].WidthMm;
 
     public List<ClassedReason> ReasonsOf(int section)
     {
@@ -112,6 +150,11 @@ internal sealed class RoadPlanChecks
             reasons.AddRange(PieceReasons(section, stop));
         }
 
+        if (topology.Axis.Any(IsOffTheMap))
+        {
+            reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.OffMap, 0));
+        }
+
         reasons.AddRange(_junctions.ReasonsOf(section));
         reasons.AddRange(RoadPlanLimits.ReasonsOf(
             _asked.Sections[section], _plan.Sections[section], _rules.Types[_plan.Sections[section].TypeId]));
@@ -123,6 +166,43 @@ internal sealed class RoadPlanChecks
 
         return [.. reasons.DistinctBy(IdentityOf)];
     }
+
+    public RoadSectionSurface SurfaceOf(int section)
+    {
+        var source = StripSourceOf(section);
+        if (source.Pieces.Count == 0)
+        {
+            return new([], []);
+        }
+
+        return new(RoadPlanSurface.Strip(_shape, source, LevelAt(section)), _junctions.PlatformsOf(section));
+    }
+
+    private Func<Mm2, long, int> LevelAt(int section) => RoadPlanRamps.Over(
+        _topology[section].Axis.AsMemory(),
+        _junctions.RampsOf(section),
+        _rules.Elevation.JunctionRampMm,
+        _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]));
+
+    private bool IsOffTheMap(Mm2 point) =>
+        point.X < 0 || point.Z < 0
+        || point.X > (long)_shape.WidthCells * GridResolve.CellSizeMm
+        || point.Z > (long)_shape.HeightCells * GridResolve.CellSizeMm;
+
+    // A T or an X on a section whose works are not over is not built (D78).
+    private IEnumerable<ClassedReason> CutsOfUnfinishedRoads(int section, int stop) =>
+        new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] }
+            .Where(end => end.Kind == RoadStopKind.OnSection)
+            .Select(end => _roads.Section(new RoadSectionId(end.EntityId)))
+            .Where(cut => cut.Condition.State is RoadSectionState.ConfirmedNotStarted
+                or RoadSectionState.UnderConstruction or RoadSectionState.Blocked)
+            .Select(cut => ClassedReason.NotBuildable(RoadPlanReasons.UnfinishedRoad, cut.Id.Value));
+
+    private StripSource StripSourceOf(int section) => new(
+        _topology[section].Axis.AsMemory(),
+        [.. _pieces.Where(piece => piece.Section == section && Piece(section, piece.Stop).Length >= 2)
+            .Select(piece => Piece(section, piece.Stop))],
+        _plan.Sections[section].WidthMm);
 
     // The two ends of a section may share their original height, never also the adjusted one.
     private static (PlanPartClass, string, int, int) IdentityOf(ClassedReason reason) =>
@@ -142,7 +222,7 @@ internal sealed class RoadPlanChecks
             return [ClassedReason.Adjusted(RoadPlanReasons.ReusedRoad, reused.Value)];
         }
 
-        return Ring(section, stop).Concat(Overlaps(section, stop));
+        return Ring(section, stop).Concat(Overlaps(section, stop)).Concat(CutsOfUnfinishedRoads(section, stop));
     }
 
     // Two nodes may be exactly the spacing apart, never less (rule 1).

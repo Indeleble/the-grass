@@ -1,7 +1,7 @@
 # Historia 015: Cancelar un encargo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 012-1, 012-2 y 012-3; permisos de la historia 001 y `src/Simulation/Resources/`)
+> **Estado**: Implementada (2026-12-14; lo que va en camino queda para las obras, ver Decisiones)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,9 +25,9 @@
 - Límite: ninguno.
 
 ## Criterios de aceptación
-- [ ] CA-23: cancelar sin empezar no cambia nada.
-- [ ] CA-21a, CA-63: los terminados se quedan; el trabajo en ejecución se pierde; lo reservado vuelve y lo que va en camino llega al acopio más cercano.
-- [ ] CA-62, CA-47 y CA-73: el muro sin lados se retira (por tramo de muro: el que tiene un tramo terminado a un lado se queda) y su material va al acopio.
+- [x] CA-23: cancelar sin empezar no cambia nada.
+- [x] CA-21a, CA-63 (sin la parte en camino): los terminados se quedan; el trabajo en ejecución se pierde; lo reservado vuelve y lo que va en camino llega al acopio más cercano.
+- [x] CA-62, CA-47 y CA-73: el muro sin lados se retira (por tramo de muro: el que tiene un tramo terminado a un lado se queda) y su material va al acopio.
 
 ## Notas de implementación
 - `CancelWorkOrder.cs` declara `terraforming.cancel` y su `Register`; el códec va en `CancelWorkOrderCodec.cs`. El registro real es de ADR-0029.
@@ -43,6 +43,7 @@
 - src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs
 - src/Simulation/World/Terraforming/CommittedEarth.cs
 - src/Simulation/Resources/StorageSites.cs
+- src/Simulation/World/Terraforming/SegmentState.cs
 - tests/Simulation.Tests/World/Terraforming/CancelWorkOrderTests.cs
 
 ## Casos de prueba
@@ -50,15 +51,29 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con el comando, el códec y el manejador vacíos, `CancelWorkOrderTests` (12) y la tabla de transiciones del tramo de muro en rojo: 13 fallos.
+**Verde final** (lo rellena /dev-story): rápidas en verde (Presentation 1303, Simulation 7500); Terraforming, Resources y Architecture completas, 1192; `dotnet format --verify-no-changes` limpio.
+
+## Decisiones de implementación
+- `[PREGUNTA: aplicada la recomendada]` Lo que ya va en camino (CA-21a, 3 m³; CA-63, 5 m³) no lo representa terraformación: está en el sitio de tránsito del transportista y entregarlo en el acopio más cercano es de las obras, que aún no existen. Sin test aquí.
+- Un tramo de muro terminado se queda si un corte o un relleno terminado **de su encargo** ocupa la celda de su lado alto o la del lado bajo; los tramos de muro vecinos no cuentan (CA-73).
+- El material de un muro retirado vuelve a quedar libre soltando su reserva: nada lo consume todavía.
+- Se cancelan los encargos sin empezar y empezados; uno Bloqueado se rechaza hasta la 025. Sin cierres (016), Cerrando se atraviesa en el mismo comando.
+- Lo terminado sigue siendo definitivo salvo el tramo de muro, que admite ahora Terminado → Cancelado (`SegmentState.cs`, sexto archivo).
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `World/Terraforming` (5), `Resources/StorageSites.cs`, `CancelWorkOrderTests.cs`, `WorkOrderTests.cs`
+1. Los lados de un muro solo miran los tramos de su encargo — Consecuencia: al cancelar un muro trazado contra el relleno de un encargo anterior, se retira aunque lo sostenga — Propuesta: deuda (disparador: 016, cierres).
+2. El material de un muro retirado se devuelve soltando la reserva — Consecuencia: cuando las obras consuman el material, el retirado se perdería — Propuesta: deuda (disparador: consumo de material en obras).
+3. `CommittedEarth.cs` pasa de 300 líneas — Consecuencia: cuesta más de leer — Propuesta: deuda (disparador: siguiente cambio; separar el comando `release_stalled_earth`).
+4. Deuda 2 de la 011b (vaciar un acopio solo traslada lo libre) sigue abierta: pide `StockpileCommands.cs` y los registros de los tramos, un séptimo archivo — Consecuencia: el acopio no se vacía mientras un encargo lo tenga — Propuesta: deuda (disparador: 026, vaciar lo pisado).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-011a-reservas-desde-acopios.md, production/stories/terraformacion/historia-011b-tierra-comprometida.md, production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md y production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md
 - Desbloquea: historias 016 y 019 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.

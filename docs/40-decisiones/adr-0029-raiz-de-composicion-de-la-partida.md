@@ -350,6 +350,7 @@ Ninguna.
 - **2026-12-12:** aprobado, con las respuestas de «Preguntas cerradas».
 
 ## Notas posteriores
+- **2026-12-14 (admin; decisión D91 de `production/informes/decisiones-2026-12-12.md`; sin cambiar el texto anterior).** **D1, puntos de entrada:** además de lo que es suyo, el anfitrión (`Game` o SimCli) solo aporta a la raíz **adaptadores del motor** para puertos de la simulación; hoy, uno: el solver de agua de GPU, que entra por una entrada solo para el agua. La raíz sigue siendo la única que monta la partida. El riesgo de bloqueo entre hilos queda como deuda hasta que `Game` haga avanzar o guarde la partida.
 - **2026-12-12 (admin; decisiones D2, D10 y D15 de `production/informes/decisiones-2026-12-12.md`; sin cambiar el texto anterior).**
   - **D2 de este ADR (D15 del usuario):** el montaje **recibe el terreno ya hecho**: generado al crear la partida y, al cargar, regenerado desde la cabecera (ADR-0012 D5). La raíz no genera terreno. La petición (`SessionRequest`) lleva además **el terreno y el paso de arranque de los mods**; el ejemplo de «Interfaces» es orientativo.
   - **Sección del registro de órdenes:** donde D10 escribe `registro-ordenes`, la sección se llama **`command-log`** (nombres en inglés, ADR-0026).

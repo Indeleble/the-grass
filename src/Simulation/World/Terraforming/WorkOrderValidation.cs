@@ -44,7 +44,28 @@ public sealed class WorkOrderValidation(
     // Area of a cell in cm² times the height of a unit of elevation in cm: units of measure, not balance.
     internal const int Cm3PerElevationUnit = CellSideCm * CellSideCm * CmPerMetre / Elevation.UnitsPerMetre;
 
-    public WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default)
+    internal GridShape Shape => terrain.Shape;
+
+    // Shared with WallDemolition, whose orders are checked and cut like any other.
+    internal ITerrainReader Terrain => terrain;
+
+    internal IReadOnlyList<Substrate> Substrates => substrates;
+
+    internal TerraformingParameters Parameters => parameters;
+
+    internal WorkOrders Orders => orders;
+
+    public WorkOrderEvaluation Evaluate(
+        ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default) => Evaluate(area, walls, default);
+
+    /// <summary>The evaluation of the order of a road, without walls of its own.</summary>
+    /// <param name="road">Its other orders, and in their node those of who shares it, do not overlap it.
+    /// </param>
+    internal WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, in RoadSite road) =>
+        Evaluate(area, default, road);
+
+    private WorkOrderEvaluation Evaluate(
+        ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls, in RoadSite road)
     {
         walls = walls.IsDefault ? [] : walls;
         var unknown = WhatDoesNotExist(area, walls);
@@ -60,7 +81,7 @@ public sealed class WorkOrderValidation(
             TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area, standing), walls);
 
         // The walls of the order itself lose no support: it is built against them (rule 9).
-        var reason = WhyNot(surface, new StandingWalls(terrain.Shape, built));
+        var reason = WhyNot(surface, new StandingWalls(terrain.Shape, built), road);
         if (reason != ReasonCode.None)
         {
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
@@ -69,8 +90,27 @@ public sealed class WorkOrderValidation(
         return new WorkOrderEvaluation(
             reason,
             surface.Footprint.Cells,
-            [.. WallPlan.Segments(parameters, planned), .. SegmentsOf(surface)],
+            [.. WallPlan.Segments(parameters, planned), .. SegmentsOf(OwnCells(surface, area, road), surface.Footprint)],
             planned);
+    }
+
+    // Where the segments of a road meet, or two roads in their node, the batters give way to the earlier one,
+    // and a level it already plans is dug or filled once. The drawn area is otherwise its own, or the road
+    // would miss its grade.
+    private PlannedCell[] OwnCells(TargetSurface surface, ReadOnlySpan<TargetCell> area, RoadSite road)
+    {
+        if (road.Group == default)
+        {
+            return [.. surface.Cells];
+        }
+
+        var drawn = area.ToArray().Select(cell => cell.Cell).ToHashSet();
+        return
+        [
+            .. surface.Cells.Where(cell => drawn.Contains(cell.Cell)
+                ? !orders.IsPlannedByRoad(road, new TargetCell(cell.Cell, cell.Target))
+                : !orders.IsOfEarlierSegment(cell.Cell, road)),
+        ];
     }
 
     private static IEnumerable<StandingWall> Sections(IEnumerable<PlannedWall> walls) => walls.SelectMany(
@@ -112,10 +152,10 @@ public sealed class WorkOrderValidation(
 
     // What is in the way comes before what the shape of the order lacks. Stockpiles are not in the way: the work
     // empties them (rule 5).
-    private ReasonCode WhyNot(TargetSurface surface, StandingWalls built)
+    internal ReasonCode WhyNot(TargetSurface surface, StandingWalls built, RoadSite road)
     {
         var footprint = surface.Footprint;
-        if (footprint.Cells.Any(cell => orders.TryGetUnfinishedAt(cell, out _)))
+        if (footprint.Cells.Any(cell => orders.IsOverlapped(cell, road)))
         {
             return WorkOrderRejections.OverlapsWorkOrder;
         }
@@ -130,7 +170,7 @@ public sealed class WorkOrderValidation(
             return WorkOrderRejections.HydraulicWork;
         }
 
-        if (built.LosesSupport(surface.Cells))
+        if (built.LosesSupport(surface.Cells, wall => !orders.GoesWith(wall.Order, wall.Cell, road)))
         {
             return WorkOrderRejections.WallWithoutSupport;
         }
@@ -144,15 +184,15 @@ public sealed class WorkOrderValidation(
     }
 
     // Each cut also carries the preparation of the automatic stockpiles it is forecast to make (CA-69a).
-    private SegmentDefinition[] SegmentsOf(TargetSurface surface)
+    internal SegmentDefinition[] SegmentsOf(PlannedCell[] changed, Footprint footprint)
     {
-        var segments = SegmentPlan.Of(terrain.Shape, parameters, [.. surface.Cells]).Segments;
+        var segments = SegmentPlan.Of(terrain.Shape, parameters, changed).Segments;
         long[] cuts =
         [
             .. segments.Where(segment => segment.Kind == SegmentKind.Cut)
                 .Select(segment => VolumeOf(segment).CubicCentimetres),
         ];
-        var automatics = new Queue<int>(forecast.AutomaticsFor(cuts, surface.Footprint.Cells));
+        var automatics = new Queue<int>(forecast.AutomaticsFor(cuts, footprint.Cells));
 
         return
         [

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 
 namespace TheGrass.Simulation.Resources;
@@ -23,12 +25,23 @@ public interface IStorageSites : IOwnerWriteAccess
     /// <summary>What may be reserved there now: what is free, and nothing if the storage is not available.</summary>
     long ReservableAt(SiteId site, LotVariant variant);
 
+    /// <summary>Every lot of the resource that some available storage lets be reserved, by ascending site and then
+    /// variant. It walks the sites, so it is not for what runs every step.</summary>
+    IReadOnlyList<(SiteId Site, LotVariant Variant)> ReservableLotsOf(int resourceId);
+
     /// <summary>Sets aside for a consumer an amount no greater than <see cref="ReservableAt"/>.</summary>
     void Reserve(SiteId site, LotVariant variant, long quantity);
 
     /// <summary>Sets aside for a consumer of a group, taking what the group committed there before anything free.
     /// </summary>
     void Reserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group);
+
+    /// <summary>Gives back an amount set aside for a consumer of no group.</summary>
+    void Unreserve(SiteId site, LotVariant variant, long quantity);
+
+    /// <summary>Gives back an amount set aside for a consumer of a group, to its commitment what came from it.
+    /// </summary>
+    void Unreserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group);
 
     /// <summary>Keeps a free amount for a group: nobody else may reserve it.</summary>
     void Commit(SiteId site, LotVariant variant, CommitGroupId group, long quantity);
@@ -56,6 +69,15 @@ public sealed class StorageSites(ResourceState state) : IStorageSites
     public long ReservableAt(SiteId site, LotVariant variant) =>
         state.Sites.IsAvailable(site) ? state.Sites.FreeAt(site, variant) : 0;
 
+    public IReadOnlyList<(SiteId Site, LotVariant Variant)> ReservableLotsOf(int resourceId) =>
+    [
+        .. from site in state.Sites.Ids
+           where state.Sites.KindOf(site) == SiteKind.Storage
+           from lot in state.Sites.LotsOf(site)
+           where lot.Variant.ResourceId == resourceId && ReservableAt(site, lot.Variant) > 0
+           select (site, lot.Variant),
+    ];
+
     public void Reserve(SiteId site, LotVariant variant, long quantity)
     {
         if (!state.Sites.TryReserve(site, variant, quantity))
@@ -70,6 +92,19 @@ public sealed class StorageSites(ResourceState state) : IStorageSites
         {
             throw new InvalidOperationException($"Site {site.Value} cannot have that much reserved.");
         }
+    }
+
+    public void Unreserve(SiteId site, LotVariant variant, long quantity) =>
+        Unreserve(site, variant, quantity, default);
+
+    public void Unreserve(SiteId site, LotVariant variant, long quantity, CommitGroupId group)
+    {
+        if (!state.Sites.CanUnreserve(site, variant, quantity, group))
+        {
+            throw new InvalidOperationException($"Site {site.Value} has not that much reserved.");
+        }
+
+        state.Sites.Unreserve(site, variant, quantity, group);
     }
 
     public void Commit(SiteId site, LotVariant variant, CommitGroupId group, long quantity)

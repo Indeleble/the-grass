@@ -285,6 +285,8 @@ public sealed class RoadPlanTopologyTests
         public IRoadNetworkReader Roads => roads;
 
         public TheGrass.Simulation.World.Terrain.ITerrainReader Terrain => TestTerrain.Flat;
+
+        public IRoadEarthworksReader Earthworks { get; } = new TestEarthworks();
     }
 
     // Stands for the readers of the state or of a capture, over a real network.
@@ -307,7 +309,12 @@ public sealed class RoadPlanTopologyTests
             var startNode = _network.AddNode(start, startHeight);
             var endNode = _network.AddNode(end, endHeight);
             var stroke = new Stroke([new StrokePoint(start), new StrokePoint(end)], [default(Primitive)]);
-            return _network.AddSection(new(_road, startNode, endNode, 0, widthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade, stroke));
+            var id = _network.AddSection(new(_road, startNode, endNode, 0, widthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade, stroke));
+
+            // A plan may only cut a road whose works are over (D78).
+            _network.Transition(id, RoadSectionState.UnderConstruction);
+            _network.Transition(id, RoadSectionState.Built);
+            return id;
         }
 
         public TestNetwork Copy()
