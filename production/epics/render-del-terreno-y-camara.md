@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 23 (5 hechas, 4 implementadas sin cerrar, 14 listas; contadas en las cabeceras el 2026-12-13)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 23 (5 hechas, 8 implementadas sin cerrar, 10 listas; contadas en las cabeceras el 2026-12-14)
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11.
