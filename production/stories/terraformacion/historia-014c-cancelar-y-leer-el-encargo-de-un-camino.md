@@ -1,7 +1,7 @@
 # Historia 014c: Cancelar y leer el encargo de un camino
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (2026-12-14)
+> **Estado**: Implementada (2026-12-14)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
@@ -26,10 +26,10 @@
 - Límite: ninguno.
 
 ## Criterios de aceptación
-- [ ] El puerto de encargos de un camino (`IRoadWorkOrders`) cancela un encargo dentro del comando que lo pide, con el mismo efecto que `terraforming.cancel` (015): sin empezar, no cambia nada; empezado, lo terminado se queda y lo reservado vuelve.
-- [ ] Un encargo que no se puede cancelar (terminado, cancelado, desconocido o Bloqueado, hasta la 025) se rechaza sin cambiar nada.
-- [ ] El puerto deja leer el estado de un encargo (sin empezar, empezado, terminado, cancelado, bloqueado), sin escribir.
-- [ ] La cancelación de un tramo no cambia los encargos de los demás tramos de su camino.
+- [x] El puerto de encargos de un camino (`IRoadWorkOrders`) cancela un encargo dentro del comando que lo pide, con el mismo efecto que `terraforming.cancel` (015): sin empezar, no cambia nada; empezado, lo terminado se queda y lo reservado vuelve.
+- [x] Un encargo que no se puede cancelar (terminado, cancelado, desconocido o Bloqueado, hasta la 025) se rechaza sin cambiar nada.
+- [x] El puerto deja leer el estado de un encargo (sin empezar, empezado, terminado, cancelado, bloqueado), sin escribir.
+- [x] La cancelación de un tramo no cambia los encargos de los demás tramos de su camino.
 
 ## Notas de implementación
 - `terraforming.cancel` ya existe (015): se reutiliza su manejador, sin duplicar la lógica.
@@ -48,15 +48,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit `45d048d6`; `RoadWorkOrdersCancelTests.cs: error CS0246: IRoadWorkOrderReader no se encontró` (el puerto aún no tenía lectura ni cancelación).
+**Verde final** (lo rellena /dev-story): commit `a86ef4cb`; rápidas 7507 (Simulation) y 1303 (Presentation) en verde, `dotnet format --verify-no-changes` limpio; la carpeta `Terraforming` no tiene pruebas lentas. Sin soak (desviación acordada).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-014a-1-puerto-lector-y-grupo-del-camino.md y production/stories/terraformacion/historia-015-cancelar.md (las dos implementadas)
 - Desbloquea: production/stories/caminos/historia-010c-obra-en-validacion-y-cancelar.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED · Archivos: RoadWorkOrders.cs, CancelWorkOrderHandler.cs y sus tests. Sin cambios obligatorios ni sugerencias.
