@@ -1,5 +1,5 @@
 # Épica: Hidrología
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 46 (1 hechas, 16 implementadas sin cerrar, 29 listas; contadas en las cabeceras el 2026-12-13)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 48 (1 hecha, 30 implementadas sin cerrar, 17 listas; contadas en las cabeceras el 2026-12-14)
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
 
@@ -70,10 +70,12 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 026 | Inundación junto al cauce | Lógica | Lista | 0001 | P-W |
 | 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |
 | 028 | Nivel de crecida ordinaria | Lógica | Lista | 0001, 0009 | P-W |
-| 029 | Solver de GPU: proyecto, búferes, arranque y arnés | Integración | Lista | 0001, 0029 | P-W, P-G |
-| 029d | Solver de GPU: entradas del paso | Integración | Lista | 0001, 0020 | P-W, P-G |
-| 029b | Solver de GPU: núcleo de superficie, activación y salida del río | Integración | Lista | 0001 | P-W, P-G |
-| 029c | Solver de GPU: lecturas asíncronas, resumen, valores inválidos y medida | Integración | Lista | 0001 | P-W, P-G |
+| 029 | Solver de GPU: proyecto, búferes, arranque y arnés | Integración | Implementada | 0001, 0029 | P-W, P-G |
+| 029d | Solver de GPU: entradas del paso | Integración | Implementada | 0001, 0020 | P-W, P-G |
+| 029b | Solver de GPU: núcleo de superficie, activación y salida del río | Integración | Implementada | 0001 | P-W, P-G |
+| 029c | Solver de GPU: lecturas asíncronas, resumen, valores inválidos y medida | Integración | Implementada | 0001 | P-W, P-G |
+| 029e | Solver de GPU: montaje en `Game` y hilo de render | Integración | Implementada | 0001, 0012 | P-W, P-G |
+| 029f | La lámina pedida entra en el hash al publicarse | Lógica | Implementada | 0001, 0002, 0012 | P-W |
 | 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Implementada | 0001, 0004 | P-W |
 | 031 | Estabilidad de la lámina en llano | Lógica | Implementada | 0001 | P-W y `data/water/core/` |
 | 032 | La humedad corre dentro del paso de la gemela | Integración | Lista | 0013 | P-W |
@@ -85,11 +87,11 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 038 | Lámina y estados publicados (CA-08e, 18d) | Integración | Lista | 0001, 0002 | P-W |
 | 039 | Núcleo de humedad en GPU | Integración | Lista | 0013 | P-W, P-G |
 | 040 | Las películas no activan trozos (D19; antes de la 029) | Lógica | Implementada | 0001 | P-W |
-| 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Lista | 0001, 0020 | P-W |
+| 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Implementada | 0001, 0020 | P-W |
 | 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Implementada | 0001 | P-W |
 | 043 | Acarreo entero del resto por cara (D40) | Lógica | Implementada | 0001, 0004 | P-W |
 
-**Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c. Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
+**Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
 «Lista» significa sin bloqueo de decisión; las dependencias de cada historia dicen cuándo se puede empezar.
 
