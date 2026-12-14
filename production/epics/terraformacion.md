@@ -60,9 +60,9 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 013 | Roca y paredes | Lógica | Lista | 0008, 0009 | P-F |
 | 014a-1 | Puerto, lector y grupo del camino | Integración | Implementada | 0016, 0003, 0008 | P-F |
 | 014a-2 | Plataforma de la unión | Integración | Implementada | 0016, 0003, 0008 | P-F |
-| 014a-3 | Nodos compartidos | Integración | Lista (tras 014a-1) | 0016, 0003 | P-F |
+| 014a-3 | Nodos compartidos | Integración | Implementada | 0016, 0003 | P-F |
 | 014b | Respetar caminos y borrar lo pisado | Integración | **Bloqueada** (pasa de 6 archivos) | 0016, 0003 | P-F |
-| 015 | Cancelar | Lógica | Lista | 0003 | P-F |
+| 015 | Cancelar | Lógica | Implementada | 0003 | P-F |
 | 016 | Cierres y escalón abierto | Lógica | Lista | 0006, 0008 | P-F |
 | 017 | Agua sobre un tramo | Integración | Lista (tras hidrología 002 y 015) | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |

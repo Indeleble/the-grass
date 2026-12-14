@@ -83,4 +83,5 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D69 | La conexión del solver de GPU con el juego (CA-HID029b-12) es una **historia propia** posterior a la 029c | hidrología 029b, 029c |
 | D70 | El hash que depende de cuándo llega la lámina pedida se arregla en una **historia pequeña aparte** antes de la 029c: la simulación la espera en el paso fijado, y al guardar se guarda también la pendiente | hidrología 029c, 029f |
 | D71 | Sin tarjeta gráfica capaz de calcular el agua, el juego **arranca y avisa** (en principio). `[PREGUNTA]` pendiente: cuál es el requisito mínimo de tarjeta gráfica | hidrología 029e |
+| D72 | Caminos 010 se **parte**: 010a (el plano publica cotas y costes, sin pasarelas) y, en paralelo, cancelar y leer el encargo de un camino desde terraformación; 010b (`roads.build`); 010c (obra en modo de validación y cancelar); pasarelas tras 017, 024 y 018; montaje en la partida aparte | caminos 010 |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
