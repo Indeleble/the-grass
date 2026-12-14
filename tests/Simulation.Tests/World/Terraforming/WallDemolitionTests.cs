@@ -22,6 +22,7 @@ public class WallDemolitionTests
     private const int Ground = 100 * Metre;
     private const int Crown = Ground + (3 * Metre / 2);
     private const byte Stone = 0;
+    private const byte Wood = 1;
 
     // The wall runs north to south, holds 1.5 m of silt to its east and stands on flat ground.
     private const int WallX = 30;
@@ -246,10 +247,102 @@ public class WallDemolitionTests
         Assert.Equal(command.Cells, read.Cells);
     }
 
+    // CA-94a: 10 m of a stone wall of 1.5 m hold 7.5 m3 of stone; in wood, 1.5 m3.
+    [Theory]
+    [InlineData(Stone, "stone", 7_500_000)]
+    [InlineData(Wood, "wood", 1_500_000)]
+    public void Run_ADemolitionWithTheLowSideFilled_TakesTheWallDownIntoAStockpile(
+        byte material, string resource, long expected)
+    {
+        var game = new Game(length: 5, material: material);
+        var wall = game.FinishedWall();
+        foreach (var cell in Column(WallX - 1, 5))
+        {
+            game.ApplyOneCell(SegmentTask.Fill, cell, Crown);
+        }
+
+        var order = game.ConfirmedDemolition(wall);
+        game.RunValidationMode();
+
+        Assert.False(game.Orders.Walls.TryGet(wall, out _));
+        Assert.True(game.Orders.TryGetState(order, out var state));
+        Assert.Equal(WorkOrderState.Finished, state);
+        Assert.Equal(expected, game.Stockpiled(resource));
+    }
+
+    // D74: the trench stays, only the rise of the wall goes.
+    [Fact]
+    public void Run_ADemolition_LeavesTheGroundOfTheWallCellsWithoutTheirRise()
+    {
+        var game = new Game();
+        var wall = game.FinishedWall();
+
+        game.ConfirmedDemolition(wall);
+        game.RunValidationMode();
+
+        Assert.All(Column(WallX), cell =>
+        {
+            Assert.Equal(Ground, game.Terrain.Surface(cell).Units);
+            Assert.Equal(Ground, game.Terrain.Effective(cell).Units);
+        });
+    }
+
+    [Fact]
+    public void Run_SomeSections_LeavesTheWallWithTheOthers()
+    {
+        var game = new Game();
+        var wall = game.FinishedWall();
+
+        game.ConfirmedDemolition(wall, Cell(WallX, Middle), Cell(WallX, Middle + 1));
+        game.RunValidationMode();
+
+        Assert.True(game.Orders.Walls.TryGet(wall, out var left));
+        Assert.Equal(
+            Column(WallX).Except([Cell(WallX, Middle), Cell(WallX, Middle + 1)]),
+            left.Sections.Select(section => section.Cell));
+        Assert.Equal(Ground, game.Terrain.Effective(Cell(WallX, Middle)).Units);
+        Assert.Equal(Crown, game.Terrain.Effective(Cell(WallX, Middle - 1)).Units);
+    }
+
+    [Fact]
+    public void Run_TheLastSections_TakesTheWallAway()
+    {
+        var game = new Game(length: 2);
+        var wall = game.FinishedWall();
+
+        game.ConfirmedDemolition(wall, Cell(WallX, FirstZ));
+        game.RunValidationMode();
+        game.ConfirmedDemolition(wall, Cell(WallX, FirstZ + 1));
+        game.RunValidationMode();
+
+        Assert.False(game.Orders.Walls.TryGet(wall, out _));
+    }
+
+    // CA-05b: what the wall had reserved stays where it is, free again, and none of it enters twice.
+    [Fact]
+    public void Run_AWallWithItsStoneReserved_FreesItAndStockpilesNoMore()
+    {
+        var game = new Game(length: 5);
+        var store = game.ColonyStorage("stone", 20_000_000);
+        var wall = game.FinishedWall(reserving: true);
+        Assert.Equal(12_500_000, game.FreeAt(store));
+
+        game.ConfirmedDemolition(wall);
+        game.RunValidationMode();
+
+        Assert.Equal(20_000_000, game.FreeAt(store));
+        Assert.Equal(0, game.Stockpiled("stone"));
+    }
+
     private static CellIndex Cell(int x, int z) => new((z * Side) + x);
 
-    private static CellIndex[] Column(int x) =>
-        [.. Enumerable.Range(FirstZ, Length).Select(z => Cell(x, z))];
+    private static CellIndex[] Column(int x, int length = Length) =>
+        [.. Enumerable.Range(FirstZ, length).Select(z => Cell(x, z))];
+
+    private sealed class NoObstacles : IStockpileObstacles
+    {
+        public StockpileObstacle At(CellIndex cell) => StockpileObstacle.None;
+    }
 
     private sealed class Game
     {
@@ -257,26 +350,39 @@ public class WallDemolitionTests
         private readonly WallDemolition _demolition;
         private readonly CommandQueue _queue;
         private readonly ValidationModeExecutor _executor;
+        private readonly ResourceState _resources = new(SurplusDoubles.Catalogue);
+        private readonly StorageSites _storage;
+        private readonly int _length;
+        private readonly byte _material;
         private long _step;
 
-        public Game(CellIndex? building = null, int hill = 0)
+        public Game(CellIndex? building = null, int hill = 0, int length = Length, byte material = Stone)
         {
+            (_length, _material) = (length, material);
             Terrain = TerrainOf(building, hill);
-            var resources = new ResourceState(SurplusDoubles.Catalogue);
-            Stockpiles = SurplusDoubles.Empty(resources);
+            _storage = new StorageSites(_resources);
+            Stockpiles = SurplusDoubles.Empty(_resources);
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, Stockpiles, ["silt"], Substrates, Side);
             _validation = new WorkOrderValidation(
                 Terrain, Substrates, TerraformingSamples.Parameters, Orders, surplus);
             _demolition = new WallDemolition(_validation);
+            var reservations = new EarthReservations(
+                Stockpiles,
+                new StockpilePlacement(Terrain, new NoObstacles(), Orders, Stockpiles),
+                new ExcavatedMaterials(
+                    SurplusDoubles.Catalogue, Substrates, ["silt"], new SurplusDoubles.FixedSoil()),
+                TerraformingSamples.Parameters);
             var types = new CommandTypeRegistry();
+            ReserveEarth.Register(types);
             ConfirmWorkOrder.Register(types);
             DemolishWall.Register(types);
             ApplySegment.Register(types);
             _queue = new CommandQueue(types, new EmitterTable(["terraforming"], []));
+            _queue.RegisterHandler(new ReserveEarthHandler(Terrain, Orders, reservations, _storage));
             _queue.RegisterHandler(new ConfirmWorkOrderHandler(_validation, Orders));
             _queue.RegisterHandler(new DemolishWallHandler(_demolition, Orders));
             _queue.RegisterHandler(new ApplySegmentHandler(
-                Terrain, new TerrainEditor(Terrain), Orders, surplus, new StorageSites(resources),
+                Terrain, new TerrainEditor(Terrain), Orders, surplus, _storage,
                 TerraformingSamples.Parameters));
             _executor = new ValidationModeExecutor(
                 Orders, _queue.SinkForSystem("terraforming"), substrate: 0, hasSoil: false);
@@ -303,11 +409,17 @@ public class WallDemolitionTests
         public Stockpiles Stockpiles { get; }
 
         public WorkOrderId ConfirmedOrder() => new(Applied(_queue.PlayerInbox.Submit(new ConfirmWorkOrderCommand(
-            [], [new WallLine([.. Column(WallX)], StepDirection.East, Stone)]))).ResultValue);
+            [], [new WallLine([.. Column(WallX, _length)], StepDirection.East, _material)]))).ResultValue);
 
-        public WallId FinishedWall()
+        public WallId FinishedWall(bool reserving = false)
         {
             var order = ConfirmedOrder();
+            if (reserving)
+            {
+                Applied(_queue.SinkForSystem("terraforming").Emit(
+                    new ReserveEarthCommand([.. Orders.Segments.Of(order)])));
+            }
+
             RunValidationMode();
             return Orders.Walls.Of(order)[0];
         }
@@ -315,8 +427,33 @@ public class WallDemolitionTests
         public WorkOrderEvaluation Demolition(WallId wall, params CellIndex[] cells) =>
             _demolition.Evaluate(wall, [.. cells]);
 
-        public WorkOrderId ConfirmedDemolition(WallId wall) =>
-            new(Applied(_queue.PlayerInbox.Submit(new DemolishWallCommand(wall))).ResultValue);
+        public WorkOrderId ConfirmedDemolition(WallId wall, params CellIndex[] cells) =>
+            new(Applied(_queue.PlayerInbox.Submit(new DemolishWallCommand(wall, [.. cells]))).ResultValue);
+
+        /// <summary>A storage of the colony that is not a stockpile.</summary>
+        public SiteId ColonyStorage(string resource, long quantity)
+        {
+            var site = _storage.Create();
+            _storage.Enter(site, Lot.Create(SurplusDoubles.Catalogue, resource, quantity));
+            return site;
+        }
+
+        public long FreeAt(SiteId site) =>
+            _resources.Sites.LotsOf(site).Sum(lot => _storage.FreeAt(site, lot.Variant));
+
+        public long Stockpiled(string resource)
+        {
+            var id = SurplusDoubles.Catalogue.IdOf(resource);
+            return Stockpiles.Ids
+                .Select(stockpile =>
+                {
+                    Assert.True(Stockpiles.TryGet(stockpile, out var found));
+                    return found.Site;
+                })
+                .SelectMany(site => _resources.Sites.LotsOf(site))
+                .Where(lot => lot.Variant.ResourceId == id)
+                .Sum(lot => lot.Quantity);
+        }
 
         public CommandOutcome TryDemolish(WallId wall) =>
             Send(_queue.PlayerInbox.Submit(new DemolishWallCommand(wall)));
