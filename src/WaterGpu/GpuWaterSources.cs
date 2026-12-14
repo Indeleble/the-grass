@@ -24,7 +24,6 @@ internal sealed class GpuWaterSources : IDisposable
     private const string ShaderName = "TheGrass.WaterGpu.water_sources.glsl";
 
     private readonly RenderingDevice _device;
-    private readonly Rid _water;
     private readonly int _cellCount;
     private readonly Rid _shader;
     private readonly Rid _pipeline;
@@ -37,18 +36,18 @@ internal sealed class GpuWaterSources : IDisposable
     private int _withdrawals;
 
     /// <exception cref="InvalidOperationException">The shader does not compile on this device.</exception>
-    public GpuWaterSources(RenderingDevice device, Rid water, int cellCount)
+    public GpuWaterSources(RenderingDevice device, int cellCount)
     {
         _device = device;
-        _water = water;
         _cellCount = cellCount;
         _shader = GpuCompute.CompileShader(device, ShaderName);
         _pipeline = device.ComputePipelineCreate(_shader);
     }
 
     /// <summary>Takes, arrives and rains, in that order, with a barrier between the passes.</summary>
+    /// <param name="water">The copy of the water that holds the state: the copies swap at every substep.</param>
     /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map.</exception>
-    public void Apply(WaterStepInput input)
+    public void Apply(WaterStepInput input, Rid water)
     {
         var requests = WaterSources.RequestsByCell(input);
         var arrivals = WaterSources.ArrivalsByCell(input);
@@ -68,7 +67,7 @@ internal sealed class GpuWaterSources : IDisposable
 
         Rid[] bindings =
         [
-            _water, NewBuffer(requestGroups), NewBuffer(requestEntries), _served,
+            water, NewBuffer(requestGroups), NewBuffer(requestEntries), _served,
             NewBuffer(arrivalGroups), NewBuffer(arrivalEntries), NewBuffer(rain), _overflows,
         ];
         _stepSet = GpuCompute.UniformSet(_device, _shader, 0, bindings);
