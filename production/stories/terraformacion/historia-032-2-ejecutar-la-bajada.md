@@ -18,9 +18,12 @@
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] CA-106: bajar de 2,5 a 1,5 m un muro de 10 celdas recupera 5 m³ de piedra, cuesta 20 h y cuadra el balance.
+- [ ] CA-106: bajar de 2,5 a 1,5 m un muro de 10 celdas recupera 5 m³ de piedra en el acopio con sitio más cercano (regla 9, «Demoler», material; I1), cuesta 20 h y cuadra el balance.
 - [ ] El talud de la bajada va antes que la bajada del muro, como al demoler.
 - [ ] Cancelada a medias, los segmentos bajados se quedan bajados y los demás, como estaban.
+
+## Notas de implementación
+- El material recuperado sale como en `ApplySegmentHandler.TakeDown` (`StockpileSurplus.Recover` desde la celda de la sección), pero solo el de la cara quitada.
 
 ## Archivos
 - src/Simulation/World/Terraforming/ApplySegmentHandler.cs
@@ -34,7 +37,7 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historia-031-cancelar-la-edicion-de-un-muro.md, historia-032-1-pedir-bajar-un-muro.md
+- Depende de: production/stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md, production/stories/terraformacion/historia-032-1-pedir-bajar-un-muro.md
 - Desbloquea: 035
 
 ## Definición de hecho (copiada de CLAUDE.md)

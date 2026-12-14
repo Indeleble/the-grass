@@ -10,6 +10,9 @@ relacionados:
 
 # Revisiones — Terraformación
 
+## Cambio admin (2026-12-14): D94 a D102 y correcciones de la revisión de muros
+Aprobado por el usuario. D94 (apoyo: solo descalzar; sustituye a D65), D95 (los dos lados; sustituye a D88 y cierra M3), D96 a D98 (P3 a P5) y D99 a D102 (pipeta de cota en muros y relleno). Corregidos B1 a B4, I1 a I8 y los menores. Especificación: reglas 1, 9, 9a, 9b, 9c y 12, F5, casos límite, interfaz, pendiente de arquitectura y preguntas M8 a M12 (recomendadas aplicadas). `pruebas.md`: CA-48, CA-94a, CA-94b, CA-100, CA-102, CA-103, CA-106, CA-107, CA-109, CA-111, CA-112 y CA-116 reescritos; CA-120 a CA-128 nuevos. Herramientas de trazado: reglas 3, 19 y 23, casos límite y preguntas 17 y 18; CA-104 reescrito y CA-105 a CA-108 nuevos. Historias 022 y 027 a 036 revisadas contra el código; la 028 se reescribe (cambia lo implementado en 012-2, 012b-2 y 012b-3); 037 nueva. Motivo nuevo `wall_too_low` en el glosario. Sin cambio de `estado`.
+
 ## Revisión — 2026-12-14 (muros: edición, apilado, muro libre y coronación) — Verdict: NEEDS REVISION (parcial)
 Lean, sin especialistas, sesión `r148-revision`, solo documentos (sin build ni tests). Alcance: lo añadido el 2026-12-14 por D82–D89, D92 y D93 en la especificación (reglas 9, 9a, 9b, 9c y 12, F5, estados, casos límite, interfaz, M1–M7) y en `pruebas.md` (CA-62, CA-73, CA-100–CA-119); en `interfaz/herramientas-de-trazado` (regla 6, regla 23, tablas, fichas, pregunta 16, CA-100–CA-104), y las historias 027–036. Comprobado contra `Walls.cs`, `WallDemolition.cs`, `DemolishWall.cs`, `CommittedEarth.cs`, `ReserveEarth.cs`, `ApplySegmentHandler.cs`, `CancelWorkOrderHandler.cs` y `data/world/terraforming/terraforming.jsonc`.
 

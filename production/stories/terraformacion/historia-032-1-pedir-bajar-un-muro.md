@@ -9,22 +9,24 @@
 > **Última actualización**: 2026-12-14
 
 ## Contexto
-**Origen**: decisiones D82 y D86.
+**Origen**: decisiones D82, D86, D95 y D96.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), reglas 9 (demoler) y 9b
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-107, CA-110 (bajar)
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-107, CA-110 (bajar), CA-120 (bajar), CA-121
 **Requisitos**: TR-terra-002
 **ADR**: ADR-0003, ADR-0008 (aprobados)
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] CA-107: bajar un muro que contiene un desnivel incluye el talud que corta el lado alto desde la nueva coronación; con un edificio en la franja, no es construible.
-- [ ] Bajar a 0 o no bajar se rechaza por forma (M4, aplicada la recomendada).
+- [ ] CA-107: bajar un muro que contiene limo incluye el talud que corta, desde la nueva coronación, cada lado con terreno por encima de ella (uno o los dos); con un edificio en la franja, no es construible.
+- [ ] CA-120 (bajar): todos los segmentos bajan la misma cantidad (D96); si el más corto llega a 0, `wall_too_low` sin cambiar el estado; una cantidad ≤ 0 se rechaza por forma.
 - [ ] La bajada que deja sin apoyo a secciones que no cambian se rechaza con `wall_without_support` (D81).
 - [ ] CA-110: con el encargo del muro sin terminar se rechaza con su motivo.
+- [ ] CA-121: su huella incluye las celdas de sus secciones (solape con otra edición o demolición).
 
 ## Notas de implementación
-- Reutiliza el talud de `WallDemolition`, partiendo de la nueva coronación en vez del lado bajo.
+- Reutiliza el talud de `WallDemolition` (simétrico tras la 028), partiendo de la nueva coronación.
+- Motivo nuevo `wall_too_low` (glosario de identificadores; M12, aplicada la recomendada).
 
 ## Archivos
 - src/Simulation/World/Terraforming/WallEditing.cs
@@ -40,7 +42,7 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historia-030-1-pedir-subir-un-muro.md. No va a la vez que la 030-2 ni la 033.
+- Depende de: production/stories/terraformacion/historia-030-1-pedir-subir-un-muro.md (y la 028, por el talud simétrico). No va a la vez que la 030-2 ni la 033.
 - Desbloquea: 032-2
 
 ## Definición de hecho (copiada de CLAUDE.md)

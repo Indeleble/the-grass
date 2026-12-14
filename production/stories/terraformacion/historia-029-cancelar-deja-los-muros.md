@@ -24,6 +24,7 @@
 ## Notas de implementación
 - D92 (confirmada por el usuario): desaparece `WallsHoldingNothing`; los muros que sobren se demuelen.
 - `Cancel_FinishedWallsWithNothingDoneAtTheirSides_RemovesThem` y `Cancel_AWallWithOneSectionBesideAFinishedSegment_KeepsOnlyThatOne` cambian de expectativa.
+- Al quitar `WallsHoldingNothing` desaparece el único uso de `wall.HighSide` en este archivo (lo necesita la 027 para el renombre, D95).
 
 ## Fuera de alcance
 - Cancelar la edición de un muro (031).
@@ -39,7 +40,7 @@
 
 ## Dependencias
 - Depende de: ninguna sin hacer. No va a la vez que la 016 ni la 019-2 (cancelación).
-- Desbloquea: 031
+- Desbloquea: 027, 031
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -476,7 +476,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | demoler un muro | `terraforming.demolish_wall` | código (terraformación 012b) |
 | cancelar un encargo | `terraforming.cancel` | código (terraformación 015) |
 | extraer celda (propuesto) | `terraforming.extract_cell` | terraformación 020 |
-| editar un muro: subir, bajar, ampliar (propuesto) | `terraforming.edit_wall` | terraformación 030-1 a 033 |
+| editar un muro: subir o bajar una misma cantidad (D96), ampliar (propuesto) | `terraforming.edit_wall` | terraformación 030-1 a 033 |
 | procesos de atributos, trabajo y necesidades | `attributes.daily`, `work.assign`, `needs.step` (propuestos), `needs.shelter` | montaje 007 a 009 |
 | proceso: auditoría de conservación de recursos (fase 1) | `resources.audit` | montaje 016; lo registra 010a |
 
@@ -500,6 +500,7 @@ Motivos de los muros editables y apilados (propuestos, terraformación 027 a 035
 | Qué es | Identificador |
 |---|---|
 | la altura pedida o la de la pila pasa del máximo del material | `wall_too_high` |
+| bajar un muro dejaría algún segmento a 0 (D96, terraformación 032-1) | `wall_too_low` |
 | muro nuevo sobre las celdas de otro | `cell_already_walled` |
 | piedra apilada sobre madera | `stone_over_wood` |
 | editar o demoler un segmento que sostiene otro muro | `wall_carries_load` |

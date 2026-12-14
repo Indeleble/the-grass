@@ -21,11 +21,17 @@
 - [ ] CA-104: al terminar sigue siendo un solo muro con la coronación nueva y solo se gastan 5 m³ de piedra y 40 h.
 - [ ] El material reservado y comprometido es el de la cara añadida, no el del muro entero (hoy `CommittedEarth.WallNeeds` cuenta la sección completa).
 - [ ] La subida del obstáculo de cada celda sigue a la coronación nueva al terminar su tramo.
+- [ ] La reserva del material de un tramo de subida encuentra su sección aunque el encargo de la edición no tenga muros propios.
+
+## Notas de implementación (comprobadas en el código, 2026-12-14)
+- `CommittedEarth.WallNeeds(orders, …, segment.Order)` busca los muros **del encargo** del tramo; un encargo de subir no tiene muros propios. Lo llaman `ApplySegmentHandler.cs` (línea 98) y `ReserveEarth.cs` (líneas 137 y 152): los dos tienen que encontrar la sección del muro editado (B4 de la revisión del 2026-12-14).
+- El tramo localiza su sección por el muro, no por la celda y la coronación (`WallDemolition.TryFindStanding` lo hace por coronación, que la subida cambia; I3).
 
 ## Archivos
 - src/Simulation/World/Terraforming/ApplySegmentHandler.cs
 - src/Simulation/World/Terraforming/Walls.cs
 - src/Simulation/World/Terraforming/CommittedEarth.cs
+- src/Simulation/World/Terraforming/ReserveEarth.cs
 - src/Simulation/World/Terraforming/WorkOrders.cs
 - src/Simulation/World/Terraforming/ValidationModeExecutor.cs
 - tests/Simulation.Tests/World/Terraforming/WallEditingTests.cs
@@ -36,7 +42,8 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historia-030-1-pedir-subir-un-muro.md
+- Depende de: production/stories/terraformacion/historia-030-1-pedir-subir-un-muro.md
+- No va a la vez que la 032-1, la 032-2 ni la 033 (`Walls.cs`, `ApplySegmentHandler.cs`).
 - Desbloquea: 031, 032-2, 033
 
 ## Definición de hecho (copiada de CLAUDE.md)

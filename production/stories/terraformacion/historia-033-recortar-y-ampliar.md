@@ -1,7 +1,7 @@
 # Historia 033: Recortar y ampliar un muro
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 030-2)
+> **Estado**: Lista (tras 031 y 036)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -9,19 +9,26 @@
 > **Última actualización**: 2026-12-14
 
 ## Contexto
-**Origen**: decisiones D82, D85 y D86.
-**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), reglas 9 (demoler) y 9b
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-108, CA-109, CA-110 (ampliar)
+**Origen**: decisiones D75, D82, D85, D86, D93 y D97; I5 de la revisión del 2026-12-14.
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), reglas 9 (demoler), 9a y 9b
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-108, CA-109, CA-110 (ampliar), CA-119, CA-122 (ampliar), CA-123
 **Requisitos**: TR-terra-002
 **ADR**: ADR-0003, ADR-0006, ADR-0008 (aprobados)
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] CA-108: recortar 3 celdas de un extremo deja 7 y devuelve su material; si deja sin apoyo a lo que queda, `wall_without_support`. Se hace con `terraforming.demolish_wall`, que ya lo cubre: aquí solo el test.
-- [ ] CA-109: ampliar 4 celdas por un extremo deja un solo muro, mismo material y lado alto, y paga solo las 4; sin tocar un extremo o pisando otro muro, se rechaza.
+- [ ] CA-108: recortar 3 celdas de un extremo deja 7 y devuelve su material; si deja sin apoyo a lo que queda, `wall_without_support`. Se hace con `terraforming.demolish_wall`, que ya lo cubre (con el talud simétrico de la 028): aquí solo el test.
+- [ ] CA-109: ampliar 4 celdas por un extremo deja un solo muro, mismo material y orientación; cada segmento nuevo mide lo que el del extremo del que sale; paga solo las 4. Sin salir de un extremo ni del borde de un hueco, torciendo o pisando otro muro, se rechaza.
+- [ ] CA-123: ampliar desde el borde de un hueco hasta cerrarlo es construible; un segmento nuevo de más del máximo da `wall_too_high` (sin talud encima: no hay área).
 - [ ] CA-110: con el encargo del muro sin terminar, ampliar se rechaza.
-- [ ] CA-119: un muro de coronación plana sigue plano al subirlo (030-2) y al ampliarlo (D93).
+- [ ] CA-119: un muro de coronación plana sigue plano al subirlo (030-2) y al ampliarlo; una celda nueva con la base a su cota o por encima no lleva segmento.
+- [ ] CA-122 (ampliar): cancelada a medias, los segmentos nuevos terminados se quedan y lo reservado vuelve como en la 031.
+- [ ] La huella de la ampliación incluye las celdas nuevas y las del extremo del que sale (CA-121).
+
+## Notas de implementación
+- La orientación es la del muro (`Facing`, tras la 027); la línea nueva sigue esa dirección.
+- La tierra natural más alta que la coronación nueva se admite tal cual (D97).
 
 ## Archivos
 - src/Simulation/World/Terraforming/EditWall.cs
@@ -37,7 +44,7 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historia-030-2-ejecutar-la-subida.md, historia-036-coronacion-del-muro-libre.md. No va a la vez que la 032-1 ni la 032-2.
+- Depende de: production/stories/terraformacion/historia-030-2-ejecutar-la-subida.md, production/stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md, production/stories/terraformacion/historia-036-coronacion-del-muro-libre.md. No va a la vez que la 032-1 ni la 032-2.
 - Desbloquea: 035
 
 ## Definición de hecho (copiada de CLAUDE.md)

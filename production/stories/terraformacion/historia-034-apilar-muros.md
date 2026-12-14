@@ -1,7 +1,7 @@
 # Historia 034: Apilar un muro sobre otro
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 027)
+> **Estado**: Lista (tras 027 y 031)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -11,14 +11,16 @@
 ## Contexto
 **Origen**: decisiones D82 a D84.
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 9c
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-112, CA-113, CA-114
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-112, CA-113, CA-114, CA-122 (apilado)
 **Requisitos**: TR-terra-002
 **ADR**: ADR-0003, ADR-0004, ADR-0006, ADR-0008 (aprobados)
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna
 
 ## Criterios de aceptación
-- [ ] CA-112: madera sobre piedra es construible y son dos muros; piedra sobre madera, `stone_over_wood`, también con muros entre medias.
+- [ ] CA-112: madera sobre piedra es construible, son dos muros y el de arriba gasta 1 m³ de madera y 20 h (10 celdas de 1 m); piedra sobre madera, `stone_over_wood`, también con muros entre medias.
+- [ ] CA-122 (apilado): cancelado a medias, los segmentos apilados terminados se quedan y lo reservado vuelve como en la 031.
+- [ ] El de arriba se apoya en un solo muro, el de abajo pedido, y mide la altura pedida sobre su coronación en cada celda (M11, aplicada la recomendada).
 - [ ] CA-113: límite de la pila por celda (total con el de la piedra, partes de madera con el de la madera), `wall_too_high`.
 - [ ] CA-114: una línea que se sale del muro de abajo no es construible.
 - [ ] La base de cada segmento apilado es la coronación de debajo; el muro nuevo se construye y la subida de la celda es la de arriba.
@@ -44,7 +46,8 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historia-027-muro-libre.md. No va a la vez que la 028 (`Walls.cs`).
+- Depende de: production/stories/terraformacion/historia-027-muro-libre.md, production/stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md (para CA-122).
+- No va a la vez que la 027 ni la 036: las tres cambian `WallLine` y el códec de `terraforming.confirm`, y cada una sube su versión respecto a la última integrada (I8). Tampoco a la vez que otras que tocan `Walls.cs`.
 - Desbloquea: 035
 
 ## Definición de hecho (copiada de CLAUDE.md)

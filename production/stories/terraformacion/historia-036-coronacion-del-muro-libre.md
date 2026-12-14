@@ -1,17 +1,17 @@
-# Historia 036: Coronación del muro libre
+# Historia 036: Coronación del muro libre y cota objetivo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
 > **Estado**: Lista (tras 027)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
-> **Estimación**: S
+> **Estimación**: M
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-14
 
 ## Contexto
-**Origen**: decisión D93.
+**Origen**: decisiones D93 y D99 a D101 (pipeta de cota objetivo).
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 9a
-**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-117, CA-118
+**Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: borrador): CA-117, CA-118, CA-126
 **Requisitos**: TR-terra-002
 **ADR**: ADR-0003, ADR-0004, ADR-0006, ADR-0008 (aprobados)
 **Ensamblado**: Simulation
@@ -20,14 +20,17 @@
 ## Criterios de aceptación
 - [ ] CA-117: con coronación plana todas las coronaciones quedan a la base más alta más la altura pedida; siguiendo el terreno, cada segmento mide la altura pedida.
 - [ ] CA-118: un muro plano cuyo segmento más bajo pasa del máximo del material da `wall_too_high`.
+- [ ] CA-126: con una cota C dada, las celdas con la base a C o por encima no llevan segmento (sigue siendo un muro) y, si alguna pasaría del máximo, `wall_too_high` con esas celdas en la evaluación para que el plano las marque.
+- [ ] El muro terminado guarda si es plano y su cota C, y entran en el hash.
 
 ## Notas de implementación
-- La elección va en `WallLine` junto a la altura pedida y se conserva en el muro terminado (la usan la 033 y la 022).
-- Campo nuevo en el códec de `terraforming.confirm`; la versión sube respecto a la de la 027 si esta ya está integrada.
-- M7 (altura sobre la base más alta), aplicada la recomendada.
+- La simulación solo conoce la cota C: «plana por arriba» con una altura la convierte en C la herramienta (C = base más alta + altura, M7) o el propio comando con un campo de altura; [PREGUNTA: aplicada la recomendada] el comando lleva C, y la consulta de la vista previa calcula la base más alta para la herramienta.
+- La pipeta y el cuentagotas que toma la coronación de un muro (D102) son de la interfaz (épica de herramientas de trazado); aquí no hay consulta nueva: la cota de una coronación ya se lee de `StandingWalls.TryGetCrown`.
+- Campo nuevo en el códec de `terraforming.confirm`; la versión sube respecto a la última integrada (027, 034; I8).
+- Las celdas que pasan del máximo van en la evaluación como las de un talud que no aterriza (`Footprint`), para que el plano las marque sobre la forma dibujada (D100, D44).
 
 ## Fuera de alcance
-- Subir y ampliar un muro plano (030-2 y 033; CA-119 se comprueba en la 033).
+- Subir y ampliar un muro plano (030-2 y 033; CA-119 se comprueba en la 033). La interfaz de la pipeta.
 
 ## Archivos
 - src/Simulation/World/Terraforming/Walls.cs
@@ -42,7 +45,7 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historia-027-muro-libre.md. No va a la vez que la 028 ni la 034 (`Walls.cs`).
+- Depende de: production/stories/terraformacion/historia-027-muro-libre.md. No va a la vez que la 034 ni la 037 (`Walls.cs`, `WorkOrderValidation.cs`, códec).
 - Desbloquea: 033
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -78,18 +78,19 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 024 | Plantas y montones | Integración | **Bloqueada** (vegetación) | 0003, 0006 | P-F |
 | 025 | Bloqueado y revalidación | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Lista | 0006, 0008 | P-F |
-| [027](../stories/terraformacion/historia-027-muro-libre.md) | Muro libre y un solo muro por celda | Lógica | Lista | 0003, 0006, 0008 | P-F |
-| [028](../stories/terraformacion/historia-028-lado-que-sujeta-el-muro-libre.md) | El muro libre sujeta por el lado que se rellene | Lógica | Lista (tras 027) | 0006, 0008 | P-F |
+| [027](../stories/terraformacion/historia-027-muro-libre.md) | Muro libre y un solo muro por celda | Lógica | Lista (tras 028 y 029) | 0003, 0004, 0006, 0008 | P-F |
+| [028](../stories/terraformacion/historia-028-lado-que-sujeta-el-muro-libre.md) | El muro sujeta los dos lados y solo lo descalza cortar bajo su base (D94, D95; cambia lo implementado) | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | [029](../stories/terraformacion/historia-029-cancelar-deja-los-muros.md) | Cancelar deja los muros terminados | Lógica | Lista | 0003, 0008 | P-F |
-| [030-1](../stories/terraformacion/historia-030-1-pedir-subir-un-muro.md) | Pedir subir un muro | Lógica | Lista (tras 028) | 0003, 0006, 0008 | P-F |
+| [030-1](../stories/terraformacion/historia-030-1-pedir-subir-un-muro.md) | Pedir subir un muro (misma cantidad, D96) | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
 | [030-2](../stories/terraformacion/historia-030-2-ejecutar-la-subida.md) | Ejecutar la subida | Lógica | Lista (tras 030-1) | 0003, 0006, 0008 | P-F |
 | [031](../stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md) | Cancelar la edición de un muro | Lógica | Lista (tras 029 y 030-2) | 0003, 0004 | P-F |
 | [032-1](../stories/terraformacion/historia-032-1-pedir-bajar-un-muro.md) | Pedir bajar un muro | Lógica | Lista (tras 030-1) | 0003, 0008 | P-F |
 | [032-2](../stories/terraformacion/historia-032-2-ejecutar-la-bajada.md) | Ejecutar la bajada | Lógica | Lista (tras 031 y 032-1) | 0003, 0008 | P-F |
-| [033](../stories/terraformacion/historia-033-recortar-y-ampliar.md) | Recortar y ampliar un muro | Lógica | Lista (tras 030-2) | 0003, 0006, 0008 | P-F |
-| [034](../stories/terraformacion/historia-034-apilar-muros.md) | Apilar un muro sobre otro | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
-| [035](../stories/terraformacion/historia-035-la-pila-bloquea-y-sujeta.md) | La pila bloquea y sujeta | Lógica | Lista (tras 032-2, 033 y 034) | 0003, 0008 | P-F |
-| [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
+| [033](../stories/terraformacion/historia-033-recortar-y-ampliar.md) | Recortar y ampliar un muro | Lógica | Lista (tras 031 y 036) | 0003, 0006, 0008 | P-F |
+| [034](../stories/terraformacion/historia-034-apilar-muros.md) | Apilar un muro sobre otro | Lógica | Lista (tras 027 y 031) | 0003, 0004, 0006, 0008 | P-F |
+| [035](../stories/terraformacion/historia-035-la-pila-bloquea-y-sujeta.md) | La pila bloquea lo de abajo y se apoya en su base | Lógica | Lista (tras 032-2, 033 y 034) | 0003, 0008 | P-F |
+| [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre y cota objetivo (D93, D99–D101) | Lógica | Lista (tras 027) | 0003, 0004, 0006, 0008 | P-F |
+| [037](../stories/terraformacion/historia-037-esquinas-entre-encargos.md) | Esquinas entre muros de encargos distintos (D98) | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
@@ -102,8 +103,9 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 - La 010 se partió en 010a (ocupación en la rejilla) y 010b (acopios) (D51 del usuario, 2026-12-13). La 010b se partió en 010b-1 (acopios del jugador) y 010b-2 (sobrante y acopio automático) (D52; las horas de amontonar se prevén al confirmar, D53). La 010b-2 se partió en 010b-2a (sobrante y acopio automático) y 010b-2b (previsión de horas) (D54). La 010b-2a no espera a `recursos-y-materiales/historia-013` (bloqueada): la celda libre más cercana se inyecta.
 - La 011 se partió en 011a (reservas desde acopios) y 011b (tierra y piedra comprometidas); la obra reserva todo el tramo con un comando de terraformación (D57). CA-66 y CA-93m pasan a la 012 `[PREGUNTA: aplicada la recomendada]`.
 - La 012 (muros) se partió en 012-1 (el muro en el encargo: CA-28, CA-72), 012-2 (muro terminado, apoyo y talud: CA-48, CA-51) y 012-3 (material y piedra comprometida: CA-57, CA-66, CA-93m) (D61). Un muro cuenta como terreno hasta su coronación, por segmento, y nunca baja la cota (D62, en la 012-2).
-- La 012b se partió en 012b-1 (pedir la demolición: CA-94b, CA-94c) y 012b-2 (ejecutarla: CA-94a y por segmentos), y la 019 en 019-1 (confirmar el lote) y 019-2 (balance y cancelación conjunta) (D73). Al demoler no se toca el terreno (D74). Al demoler parte de un muro, lo que queda sigue sujetando (D75, historia 012b-3). Elevar un muro con un segundo muro (D76) quedó sustituida por la edición y el apilado de muros (D82 a D89): historias 027 a 035.
-- Muros editables: 027 → 028 → 030-1 → 030-2 → 031 (con 029) → 032-2; 032-1 tras 030-1; 033 tras 030-2; 034 tras 027; 036 (coronación, D93) tras 027 y antes de la 033; 035 al final. No van a la vez las que comparten `Walls.cs` o `WallEditing.cs`. La 022 (guardado) va después de la 035 para cubrir lo nuevo.
+- La 012b se partió en 012b-1 (pedir la demolición: CA-94b, CA-94c) y 012b-2 (ejecutarla: CA-94a y por segmentos), y la 019 en 019-1 (confirmar el lote) y 019-2 (balance y cancelación conjunta) (D73). Al demoler no se toca el terreno (D74). Al demoler parte de un muro, lo que queda sigue sujetando (D75, historia 012b-3). Elevar un muro con un segundo muro (D76) quedó sustituida por la edición y el apilado de muros (D82 a D89): historias 027 a 037.
+- Muros editables (D94 a D102 aplicadas el 2026-12-14): **029 → 028 → 027** (la 028 cambia lo implementado: el muro sujeta los dos lados y solo lo descalza cortar bajo su base; la 027 renombra `HighSide` a `Facing` tras quitar la 029 su último uso en la cancelación) → 036 y 037 (una después de otra) → 030-1 → 030-2 → 031 → 032-1 → 032-2; 033 tras 031 y 036; 034 tras 027 y 031; 035 al final. No van a la vez las que comparten `Walls.cs`, `WallDemolition.cs`, `WorkOrderValidation.cs` o `WallEditing.cs`; la 027, la 036 y la 034 suben por turno la versión del códec de `terraforming.confirm`. La 022 (guardado) va después de la 035 para cubrir lo nuevo, sin lado alto (D95).
+- La pipeta de cota de la herramienta de muros y del relleno (D99, D102) es de la interfaz (herramientas de trazado, sin épica de producción todavía); la simulación solo recibe la cota de la coronación (036).
 - **Raíz de composición** (D2 del usuario): registrar comandos y códecs, la etapa de la fase 1 (008), el proceso de Bajo agua de la fase 2 (017), las secciones de guardado y hash (022), la tabla de `data/` y el traspaso de los datos de generación (013a) es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register`, su etapa o su proceso; no tocan la raíz.
 - Registrar la tabla de `data/` (001) toca tres sitios: `tools/SimCli/Program.cs`, `DataFolderTests` y `WorldTimeDataTests`. La 001 y la 023 tocan `tools/SimCli/Program.cs`: no van a la vez.
 - Desbloquea: minería (020), caminos 010 (014a-1 y 014a-2), caminos de rasante fija con colonos, herramienta de terreno.
