@@ -55,8 +55,16 @@ public static class SessionCreation
         return new NewGameResult(session, steps.OfType<ValidationStep>().Single().Rejection);
     }
 
-    internal static SessionPorts PortsOf(NewGameRequest request) =>
-        request.WaterSolver is { } solver ? request.Ports with { WaterSolver = solver } : request.Ports;
+    internal static SessionPorts PortsOf(NewGameRequest request)
+    {
+        if (request.River && request.WaterSolver is null)
+        {
+            return request.Ports;
+        }
+
+        var solver = request.WaterSolver ?? request.Ports.WaterSolver;
+        return request.Ports with { WaterSolver = request.River ? solver : SessionWater.WithoutRiver(solver) };
+    }
 
     internal static ICreationStep[] Steps(ContentSet content) =>
     [

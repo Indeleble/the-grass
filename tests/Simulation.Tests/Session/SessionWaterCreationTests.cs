@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Session;
+using TheGrass.Simulation.Tests.MapGeneration;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -56,9 +58,12 @@ public sealed class SessionWaterCreationTests
 
         var given = Assert.Single(seen.Inputs);
         Assert.Empty(given.RiverInflows);
-        Assert.Equal(
-            (input.ElevationEdits, input.Withdrawals, input.Transfers, input.Deposits, input.Rain, input.Outlets),
-            (given.ElevationEdits, given.Withdrawals, given.Transfers, given.Deposits, given.Rain, given.Outlets));
+        Assert.Equal(input.ElevationEdits, given.ElevationEdits);
+        Assert.Equal(input.Withdrawals, given.Withdrawals);
+        Assert.Equal(input.Transfers, given.Transfers);
+        Assert.Equal(input.Deposits, given.Deposits);
+        Assert.Equal(input.Rain, given.Rain);
+        Assert.Equal(input.Outlets, given.Outlets);
     }
 
     // D104: without its river, the solver of the ports, the CPU twin unless the host gives another.
@@ -73,6 +78,29 @@ public sealed class SessionWaterCreationTests
 
         Assert.Empty(Assert.Single(seen.Inputs).RiverInflows);
     }
+
+    // D104: the valley of a new game without its river stays dry, so a long run of it ends.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void AnHourOfANewGameWithoutItsRiver_LeavesTheMapDry()
+    {
+        var request = new NewGameRequest(SessionFixture.Content, "valle-1", OfferedSizeM, ReadDelaySteps)
+        {
+            River = false,
+        };
+        var session = SessionCreation.Create(request).Session!;
+
+        SessionFixture.Run(session, StepsPerHour);
+
+        var summary = session.Water.Publication.Summary!;
+        Assert.All(
+            Enumerable.Range(0, summary.ChunkCount),
+            chunk => Assert.Equal(0, summary.At(new TerrainChunk(chunk)).WetCells));
+    }
+
+    private const int StepsPerHour = 60;
+
+    private static readonly int OfferedSizeM = MapTestData.Base.River.MapSizeM;
 
     private static readonly GridShape Shape = new(2, 2, 2);
 

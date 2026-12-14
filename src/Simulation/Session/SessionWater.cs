@@ -32,6 +32,10 @@ internal static class SessionWater
     // disposes, leaves no thread behind.
     internal static PooledPartitionRunner CpuPartitions() => new(System.Environment.ProcessorCount);
 
+    /// <summary>The solver of <paramref name="solver"/> fed every input of a step but the river (D104).</summary>
+    public static WaterSolverFactory WithoutRiver(WaterSolverFactory solver) =>
+        (shape, bed, parameters) => new RiverlessWaterSolver(solver(shape, bed, parameters));
+
     public static MountedWater Mount(SessionBase game, TerrainGrid terrain)
     {
         var hydrology = game.Table<HydrologyParameters>().Get(0);
@@ -97,4 +101,43 @@ internal static class SessionWater
         var boundary = new RiverBoundary(game.Request.Terrain.RiverInlets, game.Request.Terrain.RiverOutlets);
         return new WaterInputSources(terrain, terrain.ChangeRecorder.Changes, ports.Rain, river, boundary);
     }
+}
+
+/// <summary>
+/// A solver whose river brings no water (D104). The river is dropped at the solver, so that its clock, its peaks
+/// and their draws go on as in a game with it: only the water that would enter the map is missing.
+/// </summary>
+internal sealed class RiverlessWaterSolver(IWaterSolver solver) : IWaterSolver
+{
+    public void Load(WaterState state) => solver.Load(state);
+
+    public void BeginStep(long worldStep, WaterStepInput input, int substeps) => solver.BeginStep(
+        worldStep,
+        new WaterStepInput
+        {
+            ElevationEdits = input.ElevationEdits,
+            Withdrawals = input.Withdrawals,
+            Transfers = input.Transfers,
+            Deposits = input.Deposits,
+            Rain = input.Rain,
+            Outlets = input.Outlets,
+        },
+        substeps);
+
+    public int Advance(int maxSubsteps) => solver.Advance(maxSubsteps);
+
+    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
+        solver.TryTakeSummary(worldStep, out summary);
+
+    public WaterChunkSummary WaitSummary(long worldStep) => solver.WaitSummary(worldStep);
+
+    public void RequestSheet(long worldStep) => solver.RequestSheet(worldStep);
+
+    public bool TryTakeSheet(out WaterSheet sheet) => solver.TryTakeSheet(out sheet);
+
+    public WaterSheet WaitSheet(long worldStep) => solver.WaitSheet(worldStep);
+
+    public WaterState ExportState() => solver.ExportState();
+
+    public void Dispose() => solver.Dispose();
 }
