@@ -90,12 +90,13 @@ public sealed class WallDemolition(WorkOrderValidation validation)
         validation.Orders.Segments.TryGet(section.Segment, out var segment)
         && segment.State == SegmentState.Finished;
 
-    // The batter climbs from the ground the low side keeps to the ground the wall holds. The wall that comes
-    // down neither holds ground nor loses support.
+    // The batter climbs from the ground the low side keeps to the ground the wall holds. The sections that come
+    // down neither hold ground nor lose support; the rest of the wall still does (D75). An order has at most one
+    // wall in a cell, so the order and the cell tell a section.
     private (TargetSurface Surface, StandingWalls Standing) Batter(Wall wall, WallSection[] sections)
     {
         var terrain = validation.Terrain;
-        var down = wall.Sections.Select(section => section.Cell).ToHashSet();
+        var down = sections.Select(section => section.Cell).ToHashSet();
         var order = wall.Order;
         var standing = new StandingWalls(
             terrain.Shape,
