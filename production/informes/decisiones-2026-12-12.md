@@ -109,5 +109,9 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D96 | Al subir o bajar un muro, **todos los segmentos cambian lo mismo**; si alguno llega a cero o pasa del máximo, no se puede | terraformación 030 |
 | D97 | Un muro libre al pie de un talud natural más alto que él **se admite tal cual** | terraformación 027 |
 | D98 | Dos muros de encargos distintos **pueden compartir la casilla de una esquina si forman ángulo** | terraformación 027 |
+| D99 | La herramienta de muros tiene una **pipeta de cota objetivo**: se toma una cota del mapa y la coronación queda a ese nivel en todo el muro; después se rellena una cara y sale una terraza. Los muros sirven, entre otras cosas, para facilitar la terraformación | terraformación, herramientas de trazado |
+| D100 | Con pipeta, donde haría falta un muro más alto que el máximo del material **no es construible y se marca** la zona en la vista previa | terraformación, herramientas |
+| D101 | Con pipeta, donde el suelo ya está a la cota o por encima **no se pone muro** | terraformación, herramientas |
+| D102 | La herramienta de **rellenar tiene la misma pipeta**, para que la terraza quede a ras de la coronación | terraformación, herramientas |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
