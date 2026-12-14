@@ -154,6 +154,46 @@ public class WallTests
         Assert.Empty(game.Orders.Walls.Of(id).ToArray());
     }
 
+    // CA-128: a wall has no high side, so the sense its face is sent with tells nothing apart.
+    [Theory]
+    [InlineData(StepDirection.North, StepDirection.South, 0, 0)]
+    [InlineData(StepDirection.NorthEast, StepDirection.SouthWest, 0, 0)]
+    [InlineData(StepDirection.North, StepDirection.South, -Metre, Metre)]
+    public void Confirm_AWallFacedEitherWay_IsTheSameWall(
+        StepDirection one, StepDirection other, int south, int north)
+    {
+        // Ground two metres over the wall to the north, or a cut to the south and a fill to the north of it.
+        var height = north == 0 ? 2 * Metre : 0;
+        ImmutableArray<TargetCell> area = north == 0 ? [] :
+        [
+            .. Line(3).Select(cell => new TargetCell(new CellIndex(cell.Value - Side), new Elevation(Ground + north))),
+            .. Line(3).Select(cell => new TargetCell(new CellIndex(cell.Value + Side), new Elevation(Ground + south))),
+        ];
+        var first = new Game(Scarp(_ => height));
+        var second = new Game(Scarp(_ => height));
+
+        var a = first.ConfirmedOrder(area, new WallLine([.. Line(3)], one, Stone));
+        var b = second.ConfirmedOrder(area, new WallLine([.. Line(3)], other, Stone));
+
+        Assert.Equal(first.OnlyWallOf(a).Sections, second.OnlyWallOf(b).Sections);
+        Assert.Equal(3, first.OnlyWallOf(a).Sections.Length);
+        Assert.Equal(first.Orders.WorkOf(a), second.Orders.WorkOf(b));
+        Assert.Equal(first.Hash(), second.Hash());
+    }
+
+    // D95: the wall reaches the higher of its two sides, whichever way it faces.
+    [Fact]
+    public void Confirm_AWallFacedTowardsTheLowerSide_ReachesTheHigherOne()
+    {
+        var game = new Game(Scarp(_ => Metre));
+
+        var id = game.ConfirmedOrder([], new WallLine([.. Line(3)], StepDirection.South, Stone));
+
+        Assert.All(
+            game.OnlyWallOf(id).Sections,
+            section => Assert.Equal(Ground + Metre, section.Crown.Units));
+    }
+
     // The base is the level the order leaves where the wall stands.
     [Fact]
     public void Confirm_AWallAlongACut_StandsOnTheCutLevel()
@@ -236,7 +276,8 @@ public class WallTests
 
     [Theory]
     [InlineData(Side * Side)]
-    [InlineData(5)] // On the north edge: there is no cell on the high side.
+    [InlineData(5)] // On the north edge: there is no cell on one of its sides.
+    [InlineData((Side * (Side - 1)) + 5)] // On the south edge.
     public void Confirm_AWallReachingOffTheMap_IsRejected(int cell)
     {
         var game = new Game(Scarp(_ => Metre));

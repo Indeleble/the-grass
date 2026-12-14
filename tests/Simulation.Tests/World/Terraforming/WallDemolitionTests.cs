@@ -52,6 +52,29 @@ public class WallDemolitionTests
         Assert.DoesNotContain(cuts.Keys, cell => Shape.CellAt(cell).X <= WallX);
     }
 
+    // CA-94b: the batter cuts the side of the silt, wherever it is and whichever way the wall faces.
+    [Theory]
+    [InlineData(1, StepDirection.East)]
+    [InlineData(1, StepDirection.West)]
+    [InlineData(-1, StepDirection.East)]
+    [InlineData(-1, StepDirection.West)]
+    public void Evaluate_AWall_CutsTheHigherSideAsItIsWhenAsked(int higher, StepDirection facing)
+    {
+        var game = new Game(higher: higher, facing: facing);
+        var wall = game.FinishedWall();
+
+        var evaluation = game.Demolition(wall);
+
+        Assert.Equal(ReasonCode.None, evaluation.Reason);
+        var cut = evaluation.Segments.Where(segment => segment.Task == SegmentTask.Cut)
+            .SelectMany(segment => segment.Cells)
+            .Select(cell => Shape.CellAt(cell.Cell))
+            .Where(cell => cell.Z == Middle)
+            .Select(cell => (cell.X - WallX) * higher)
+            .Order();
+        Assert.Equal([1, 2], cut);
+    }
+
     [Fact]
     public void Evaluate_AWall_OrdersTheBatterBeforeOneSegmentPerSection()
     {
@@ -313,14 +336,14 @@ public class WallDemolitionTests
         Assert.False(game.Orders.Walls.TryGet(wall, out _));
     }
 
-    // D81: the batter of the sections that go would take the ground the others hold, also on a diagonal.
+    // D81 with D94: the batter of the sections that go would cut under the base of the others, higher up.
     [Theory]
     [InlineData(4, 2)]
     [InlineData(0, 1)]
-    [InlineData(1, 9)]
-    public void Submit_SomeSectionsOfAWallThatHoldsAStep_IsRejectedAndChangesNothing(int first, int count)
+    [InlineData(1, 8)]
+    public void Submit_SomeSectionsThatWouldUndermineTheOthers_IsRejectedAndChangesNothing(int first, int count)
     {
-        var game = new Game();
+        var game = new Game(sunk: Column(WallX)[first..(first + count)]);
         var wall = game.FinishedWall();
 
         var outcome = game.TryDemolish(wall, Column(WallX)[first..(first + count)]);
@@ -344,7 +367,7 @@ public class WallDemolitionTests
         game.ConfirmedDemolition(wall, Cell(WallX, Middle), Cell(WallX, Middle + 1));
         game.RunValidationMode();
 
-        var evaluation = game.Order(new TargetCell(Cell(WallX + 1, Middle - 2), new Elevation(Ground)));
+        var evaluation = game.Order(new TargetCell(Cell(WallX + 1, Middle - 2), new Elevation(Ground - Metre)));
 
         Assert.Equal(WorkOrderRejections.WallWithoutSupport, evaluation.Reason);
     }
@@ -352,7 +375,7 @@ public class WallDemolitionTests
     [Fact]
     public void Evaluate_AWallBesideAnotherOfItsOrder_KeepsTheSupportOfTheOther()
     {
-        var game = new Game(length: 5);
+        var game = new Game(length: 5, sunk: Column(WallX, 5));
         var walls = game.FinishedWallAndNeighbour();
 
         var evaluation = game.Demolition(walls[0]);
@@ -396,12 +419,20 @@ public class WallDemolitionTests
         private readonly StorageSites _storage;
         private readonly int _length;
         private readonly byte _material;
+        private readonly StepDirection _facing;
         private long _step;
 
-        public Game(CellIndex? building = null, int hill = 0, int length = Length, byte material = Stone)
+        public Game(
+            CellIndex? building = null,
+            int hill = 0,
+            int length = Length,
+            byte material = Stone,
+            int higher = 1,
+            StepDirection facing = StepDirection.East,
+            CellIndex[]? sunk = null)
         {
-            (_length, _material) = (length, material);
-            Terrain = TerrainOf(building, hill);
+            (_length, _material, _facing) = (length, material, facing);
+            Terrain = TerrainOf(building, hill, higher, sunk ?? []);
             _storage = new StorageSites(_resources);
             Stockpiles = SurplusDoubles.Empty(_resources);
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, Stockpiles, ["silt"], Substrates, Side);
@@ -451,7 +482,7 @@ public class WallDemolitionTests
         public Stockpiles Stockpiles { get; }
 
         public WorkOrderId ConfirmedOrder() => new(Applied(_queue.PlayerInbox.Submit(new ConfirmWorkOrderCommand(
-            [], [new WallLine([.. Column(WallX, _length)], StepDirection.East, _material)]))).ResultValue);
+            [], [new WallLine([.. Column(WallX, _length)], _facing, _material)]))).ResultValue);
 
         public WallId FinishedWall(bool reserving = false)
         {
@@ -552,13 +583,19 @@ public class WallDemolitionTests
             return outcome;
         }
 
-        // The hill starts past the cell the wall holds, so that the wall itself is the same.
-        private static TerrainGrid TerrainOf(CellIndex? building, int hill)
+        // The silt stands east of the wall, or west of it. The hill starts past the cell beside the wall, so
+        // that the wall itself is the same. Sunk cells stand a metre under the rest.
+        private static TerrainGrid TerrainOf(CellIndex? building, int hill, int higher, CellIndex[] sunk)
         {
             var surface = Enumerable.Range(0, Side * Side)
-                .Select(at => (at % Side) - WallX)
-                .Select(east => east <= 0 ? Ground : east == 1 ? Crown : Crown + hill)
+                .Select(at => ((at % Side) - WallX) * higher)
+                .Select(side => side <= 0 ? Ground : side == 1 ? Crown : Crown + hill)
                 .ToArray();
+            foreach (var low in sunk)
+            {
+                surface[low.Value] = Ground - Metre;
+            }
+
             var occupancy = new byte[Side * Side];
             if (building is { } cell)
             {
