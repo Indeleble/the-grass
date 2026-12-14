@@ -143,15 +143,30 @@ public class RoadWorkOrderTests
 
     // Roads, rule 6: a shared cell is of the order with the lower id.
     [Fact]
-    public void Create_CellsSharedWithAnEarlierSegment_AreChangedOnlyByTheEarlierOne()
+    public void Create_BattersSharedWithAnEarlierSegment_AreLeftToTheEarlierOne()
     {
         var game = new Game();
         var first = game.Roads.Create(Road, Strip(20, 20, -Depth));
 
         var second = game.Roads.Create(Road, Strip(25, 20, -Depth));
 
-        Assert.Empty(game.CellsOf(first).Intersect(game.CellsOf(second)));
+        var drawn = Strip(25, 20, -Depth).Select(cell => cell.Cell).ToArray();
+        Assert.Empty(game.CellsOf(second).Except(drawn).Intersect(game.CellsOf(first)));
         Assert.Contains(Cell(24, 20), game.CellsOf(first));
+        Assert.DoesNotContain(Cell(24, 20), game.CellsOf(second));
+    }
+
+    [Fact]
+    public void Create_ALevelAnEarlierSegmentAlreadyPlans_IsNotPlannedAgain()
+    {
+        var game = new Game();
+        var first = game.Roads.Create(Road, Strip(20, 20, -Depth));
+
+        var second = game.Roads.Create(Road, Strip(24, 20, -Depth));
+
+        Assert.Contains(Cell(24, 20), game.CellsOf(first));
+        Assert.DoesNotContain(Cell(24, 20), game.CellsOf(second));
+        Assert.Contains(Cell(28, 20), game.CellsOf(second));
     }
 
     // CA-50b
@@ -201,6 +216,20 @@ public class RoadWorkOrderTests
 
         Assert.All(
             game.FillsOf(fill), id => Assert.Equal(SegmentState.WaitingForEarth, game.StateOfSegment(id)));
+    }
+
+    // Rule 4: what the whole group keeps is freed once its stopped fills are the only ones left.
+    [Fact]
+    public void Release_TheFillOfASiblingStalledTooLong_FreesWhatTheCutKept()
+    {
+        var game = new Game();
+        var cut = game.Roads.Create(Road, Strip(10, 10, -Depth));
+        var fill = game.Roads.Create(Road, Strip(40, 40, Depth));
+        game.Execute(cut);
+
+        game.ReleaseStalled(fill);
+
+        Assert.Equal(0, game.Committed(cut));
     }
 
     [Fact]
@@ -303,8 +332,10 @@ public class RoadWorkOrderTests
 
             var types = new CommandTypeRegistry();
             ReserveEarth.Register(types);
+            ReleaseStalledEarth.Register(types);
             ApplySegment.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([Works], []));
+            _queue.RegisterHandler(new ReleaseStalledEarthHandler(Orders, _storage, materials));
             _queue.RegisterHandler(new ReserveEarthHandler(
                 Terrain,
                 Orders,
@@ -350,6 +381,15 @@ public class RoadWorkOrderTests
         public void Reserve(WorkOrderId order)
         {
             _queue.SinkForSystem(Works).Emit(new ReserveEarthCommand([.. FillsOf(order)]));
+            _queue.ApplyPending(++_applied);
+        }
+
+        public void ReleaseStalled(WorkOrderId order)
+        {
+            const int stallDays = 1;
+            var stalled = new Duration(2 * 86_400_000L);
+            _queue.SinkForSystem(Works).Emit(new ReleaseStalledEarthCommand(
+                [.. FillsOf(order).Select(id => new StalledFill(id, stalled))], stallDays));
             _queue.ApplyPending(++_applied);
         }
 

@@ -23,19 +23,24 @@ public readonly record struct WallNeed(SegmentId Segment, CellIndex Cell, string
 /// resources.</summary>
 public static class CommittedEarth
 {
-    public static CommitGroupId GroupOf(WorkOrderId order) => new(order.Value);
+    /// <summary>The order itself, or the road it is of: who the earth and stone are kept for.</summary>
+    public static CommitGroupId GroupOf(WorkOrders orders, WorkOrderId order)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+        var road = orders.RoadGroupOf(order);
+        return new CommitGroupId(road == default ? order.Value : RoadWorkOrders.CommitGroupOf(road));
+    }
 
-    /// <summary>What the order keeps, by ascending cut.</summary>
+    /// <summary>What the group of the order keeps, by ascending cut.</summary>
     public static IReadOnlyList<EarthSource> Of(WorkOrders orders, WorkOrderId order)
     {
         ArgumentNullException.ThrowIfNull(orders);
-        var held = new List<EarthSource>();
-        foreach (var segment in orders.Segments.Of(order))
-        {
-            held.AddRange(orders.Segments.CommittedOf(segment));
-        }
-
-        return held;
+        return
+        [
+            .. SegmentsOfGroup(orders, order)
+                .SelectMany(segment => orders.Segments.CommittedOf(segment))
+                .OrderBy(source => source.Cut.Value),
+        ];
     }
 
     /// <summary>What the wall segments of the order are built with, wall by wall.</summary>
@@ -63,7 +68,8 @@ public static class CommittedEarth
     internal static long WantedStone(
         WorkOrders orders, TerraformingParameters parameters, WorkOrderId order, ExcavatedMaterials materials)
     {
-        var asked = WallNeeds(orders, parameters, order)
+        var asked = orders.SharingEarthWith(order)
+            .SelectMany(member => WallNeeds(orders, parameters, member))
             .Where(need => need.ResourceId == ExcavatedMaterials.Stone && IsAwaitingMaterial(orders, need.Segment))
             .Sum(need => need.Quantity);
         var kept = Of(orders, order)
@@ -125,7 +131,7 @@ public static class CommittedEarth
             Release(orders, order, storage, materials.EarthId);
         }
 
-        if (!orders.Segments.Of(order).ToArray().Any(id => IsAwaitingMaterial(orders, id)))
+        if (!LiveSegmentsOfGroup(orders, order).Any(id => IsAwaitingMaterial(orders, id)))
         {
             Release(orders, order, storage, materials.StoneId);
         }
@@ -134,12 +140,13 @@ public static class CommittedEarth
     /// <summary>Frees what the order keeps of one resource.</summary>
     internal static void Release(WorkOrders orders, WorkOrderId order, IStorageSites storage, int resourceId)
     {
-        foreach (var segment in orders.Segments.Of(order))
+        var group = GroupOf(orders, order);
+        foreach (var segment in SegmentsOfGroup(orders, order))
         {
             var records = orders.Segments.CommittedOf(segment);
             foreach (var kept in records.Where(kept => kept.Variant.ResourceId == resourceId))
             {
-                storage.ReleaseCommitment(kept.Site, kept.Variant, GroupOf(order), kept.Quantity);
+                storage.ReleaseCommitment(kept.Site, kept.Variant, group, kept.Quantity);
             }
 
             orders.Segments.Keep(segment, records.RemoveAll(kept => kept.Variant.ResourceId == resourceId));
@@ -157,13 +164,23 @@ public static class CommittedEarth
         && orders.Segments.ReservationOf(id) is null;
 
     internal static IEnumerable<SegmentId> AwaitingFills(WorkOrders orders, WorkOrderId order) =>
-        orders.Segments.Of(order).ToArray().Where(id => IsAwaitingEarth(orders, id));
+        LiveSegmentsOfGroup(orders, order).Where(id => IsAwaitingEarth(orders, id));
 
     internal static bool HasPendingCut(WorkOrders orders, WorkOrderId order) =>
-        orders.Segments.Of(order).ToArray().Any(id =>
+        LiveSegmentsOfGroup(orders, order).Any(id =>
             orders.Segments.TryGet(id, out var segment)
             && segment.Task == SegmentTask.Cut
             && segment.State is not (SegmentState.Finished or SegmentState.Cancelled));
+
+    private static IEnumerable<SegmentId> SegmentsOfGroup(WorkOrders orders, WorkOrderId order) =>
+        orders.SharingEarthWith(order).SelectMany(member => orders.Segments.Of(member).ToArray());
+
+    // Those of an order given up neither ask for anything nor will dig anything.
+    private static IEnumerable<SegmentId> LiveSegmentsOfGroup(WorkOrders orders, WorkOrderId order) =>
+        orders.SharingEarthWith(order)
+            .Where(member => orders.TryGetState(member, out var state)
+                && state is not (WorkOrderState.Closing or WorkOrderState.Cancelled))
+            .SelectMany(member => orders.Segments.Of(member).ToArray());
 }
 
 /// <summary>A fill the works say is stopped by something other than a cut, and for how long in a row, in world

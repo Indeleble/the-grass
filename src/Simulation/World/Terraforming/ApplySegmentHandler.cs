@@ -85,7 +85,7 @@ public sealed class ApplySegmentHandler(
     private void Deposit(in Segment cut, in Excavated excavated)
     {
         var claim = new EarthClaim(
-            CommittedEarth.GroupOf(cut.Order),
+            CommittedEarth.GroupOf(orders, cut.Order),
             cut.Id,
             CommittedEarth.WantedEarth(terrain, orders, cut.Order, surplus.Materials),
             CommittedEarth.WantedStone(orders, parameters, cut.Order, surplus.Materials));
