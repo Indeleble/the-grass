@@ -46,7 +46,7 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         Store(new FaceIndex((cell * 2) + 1), MoveFace(cell, South, south, here, flux, current), next);
     }
 
-    // Five parameters in the hot loop: what a field would carry is per substep, and the partitions share the fields.
+    // Six parameters in the hot loop: what a field would carry is per substep, and the partitions share the fields.
     private FaceMove MoveFace(int cell, int direction, int neighbour, in FaceSide here, SurfaceFlux flux, WaterState current)
     {
         if (neighbour == Border)
