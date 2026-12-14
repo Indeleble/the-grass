@@ -1,5 +1,5 @@
 # Épica: Hidrología
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 48 (1 hecha, 30 implementadas sin cerrar, 17 listas; contadas en las cabeceras el 2026-12-14)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 49 (1 hecha, 30 implementadas sin cerrar, 18 listas; contadas en las cabeceras el 2026-12-14)
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
 
@@ -90,6 +90,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Implementada | 0001, 0020 | P-W |
 | 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Implementada | 0001 | P-W |
 | 043 | Acarreo entero del resto por cara (D40) | Lógica | Implementada | 0001, 0004 | P-W |
+| 044 | Activar solo el trozo vecino al que el agua puede llegar (D103), gemela y GPU | Lógica | Lista | 0001 | P-W, P-G |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
