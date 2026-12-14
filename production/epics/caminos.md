@@ -65,7 +65,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 013 | Transitabilidad del paso | Lógica | Implementada | 0014 | P-R |
 | 014 | Uso y senderos | Lógica | Implementada | 0014 | P-R |
 | 015 | Barro e infiltración del camino | Lógica | Implementada | 0014 | P-R |
-| 016 | Rejilla de rutas derivada | Integración | Lista | 0014 | P-R |
+| 016 | Rejilla de rutas derivada | Integración | Implementada | 0014 | P-R |
 | 017 | Pasarela: validación del plano | Lógica | Implementada | 0016 | P-R |
 | 018 | Pasarela: tablero y paso cortado | Integración | Lista | 0014 | P-R |
 | 019 | Conectividad por sectores y zonas | Lógica | Lista | 0014 | P-R |
