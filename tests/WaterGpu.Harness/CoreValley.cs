@@ -93,17 +93,24 @@ internal sealed record CoreValley(GridShape Shape, Elevation[] Bed, WaterState S
 
     public static long Total(WaterState state) => Water(state).Sum(units => (long)units);
 
-    /// <summary>Intersection over union of the cells above a film; 1 if neither has any.</summary>
-    public double WetIoU(WaterState expected, WaterState actual)
+    /// <summary>
+    /// A cell deeper than 5 cm is wet: the measure with which the thresholds of ADR-0001 were taken (the IoU of
+    /// the extent above 5 cm of spike-agua-gpu-multirresolucion and S-7 P5). Above a film, the float of the GPU
+    /// and the double of the twin part by one unit at the edge of every sheet.
+    /// </summary>
+    public const int WetUnits = UnitsPerMetre / 20;
+
+    /// <summary>Intersection over union of the cells above <paramref name="wet"/> units; 1 if neither has any.
+    /// </summary>
+    public static double WetIoU(WaterState expected, WaterState actual, int wet)
     {
-        var film = FilmUnits;
         var (a, b) = (Water(expected), Water(actual));
         var both = 0;
         var either = 0;
         for (var cell = 0; cell < a.Length; cell++)
         {
-            both += a[cell] > film && b[cell] > film ? 1 : 0;
-            either += a[cell] > film || b[cell] > film ? 1 : 0;
+            both += a[cell] > wet && b[cell] > wet ? 1 : 0;
+            either += a[cell] > wet || b[cell] > wet ? 1 : 0;
         }
 
         return either == 0 ? 1 : (double)both / either;

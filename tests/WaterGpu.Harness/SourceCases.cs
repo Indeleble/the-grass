@@ -10,8 +10,8 @@ namespace TheGrass.WaterGpu.Harness;
 /// <summary>
 /// The cases of the sources of a step (hydrology 029d). Each runs the same steps on the twin and on the GPU and
 /// compares the state and what was served bit for bit. The map is a chessboard of pits between high dry walls, so
-/// that no water moves in the twin (the GPU runs no substep yet): a pit's surface never reaches the bed of a wall,
-/// and the rain on a wall stays a film.
+/// that no water moves (and the floats of the two solvers cannot part): a pit's surface never reaches the bed of a
+/// wall, and the rain on a wall stays a film.
 /// </summary>
 internal static class SourceCases
 {
@@ -262,6 +262,7 @@ internal static class SourceCases
             cpu.Advance(1);
             var expected = cpu.WaitSummary(step);
             gpu.BeginStep(step, input, 1);
+            gpu.Advance(1);
             var served = gpu.ReadServed();
             var exported = gpu.ExportState();
             total += Arrived(input) - served.Withdrawals.Sum(units => (long)units);

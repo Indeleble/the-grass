@@ -25,14 +25,16 @@ internal static class CoreCases
     private const int StepsOfTheRiver = 80;
     private const int ObstacleRaised = 30;
     private const int ObstacleRemoved = 50;
-    private const int RainUnits = 20;
+    // 1 cm a step.
+    private const int RainUnits = 400;
     private const int RainingSteps = 20;
     private const int RiverPeakUnits = 40_000;
     private const int RiverPeakStep = 20;
     private const int StepsOfTheBalance = 100_000;
     private const int StepsBetweenChecks = 1_000;
     private const int RemainderScale = WaterKernelCoefficients.RemainderScale;
-    private const int CarrySweep = 4_096;
+    // With the frontiers, within the 2048 faces of the map of the probe.
+    private const int CarrySweep = 2_000;
 
     // The river comes in on the three west cells of the bottom of the channel.
     private static readonly int[] InletRows = [15, 16, 17];
@@ -57,10 +59,11 @@ internal static class CoreCases
             CoreValley.Of((_, _) => 1, (x, z) => (x + z) % 3 == 0 ? 0.05 : 0.01), StepsOfTheDam, Calm,
             _ => HydrographIoU, "uneven sheet");
 
-    // CA-HID029b-1 with the sources of story 006 on a draining slope: rain, withdrawals, a transfer and a deposit.
+    // CA-HID029b-1 with the sources of story 006 on the channel of the river, without the river: rain that gathers
+    // deeper than 5 cm, withdrawals, a transfer and a deposit.
     private static string? Twin006()
     {
-        var valley = CoreValley.DrainingSlope();
+        var valley = River();
         var outlets = CoreValley.EastColumn(valley.Shape);
         WaterStepInput InputOf(long step) => new()
         {
@@ -229,6 +232,19 @@ internal static class CoreCases
             ?? ActivationCases.FilmsStayStill(parameters);
     }
 
+    // How far apart the two solvers are, to tell the noise of the float at the edge of the films from a fault.
+    private static string Divergence(WaterState twin, WaterState gpu)
+    {
+        var (a, b) = (CoreValley.Water(twin), CoreValley.Water(gpu));
+        const int Wet = CoreValley.WetUnits;
+        var apart = Enumerable.Range(0, a.Length).Where(cell => a[cell] > Wet != b[cell] > Wet).ToArray();
+        var l1 = Enumerable.Range(0, a.Length).Sum(cell => (long)Math.Abs(a[cell] - b[cell]));
+
+        return $"{apart.Length} cells wet in one only (twin/GPU: "
+            + string.Join(", ", apart.Take(6).Select(cell => $"{a[cell]}/{b[cell]}"))
+            + $"), L1 {l1} of {a.Sum(units => (long)units)} units, deepest {a.Max()}";
+    }
+
     private static CoreValley River() =>
         CoreValley.Of((x, z) => (0.02 * (CoreValley.Side - x)) + (0.1 * Math.Abs(z - 16)), (_, _) => 0);
 
@@ -269,6 +285,11 @@ internal static class CoreCases
         var substeps = valley.SubstepsAfter(valley.Start);
         var worst = 1.0;
         var worstUnchecked = 1.0;
+        var worstAboveFilms = 1.0;
+
+        // Against all the water that has been on the map: what is left at the end of a recession is too little.
+        var largestVolumeGap = 0.0;
+        var entered = total;
         for (var step = 1; step <= steps; step++)
         {
             var input = inputOf(step);
@@ -284,14 +305,19 @@ internal static class CoreCases
                 return $"{label}, step {step}: {CoreValley.Total(exported)} units on the GPU; {total} expected";
             }
 
-            var iou = valley.WetIoU(cpu.ExportState(), exported);
+            var twin = cpu.ExportState();
+            entered += valley.Arrived(input);
+            var iou = CoreValley.WetIoU(twin, exported, CoreValley.WetUnits);
+            worstAboveFilms = Math.Min(worstAboveFilms, CoreValley.WetIoU(twin, exported, valley.FilmUnits));
+            largestVolumeGap = Math.Max(
+                largestVolumeGap, Math.Abs(CoreValley.Total(twin) - total) / (double)Math.Max(1, entered));
             if (thresholdOf(step) is not double threshold)
             {
                 worstUnchecked = Math.Min(worstUnchecked, iou);
             }
             else if (iou < threshold)
             {
-                return $"{label}, step {step}: IoU {iou:F5} below {threshold}";
+                return $"{label}, step {step}: IoU {iou:F5} below {threshold}; {Divergence(twin, exported)}";
             }
             else
             {
@@ -301,7 +327,9 @@ internal static class CoreCases
             substeps = WaterSubstepPlanner.Plan(summary, valley.Parameters);
         }
 
-        GD.Print($"{label}: lowest IoU {worst:F5} under a threshold, {worstUnchecked:F5} written down only");
+        GD.Print($"{label}: lowest IoU above 5 cm {worst:F5} under a threshold, {worstUnchecked:F5} written down "
+            + $"only; data: lowest IoU above the films {worstAboveFilms:F5}, largest volume gap {largestVolumeGap:E2} of "
+            + "the water that entered");
 
         return null;
     }
