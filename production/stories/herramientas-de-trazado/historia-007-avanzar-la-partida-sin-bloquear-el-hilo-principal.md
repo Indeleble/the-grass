@@ -1,7 +1,7 @@
 # Historia 007: Avanzar la partida desde Game sin bloquear el hilo principal (TD-484)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a bucle-y-hash 015; la tecla, a render 018)
+> **Estado**: Lista (espera a bucle-y-hash 015; la tecla, a render 006a y 018)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -20,10 +20,10 @@
 
 ## Criterios de aceptación
 - [ ] CA-H007-1: GIVEN una partida creada y en pausa WHEN se pide reanudar THEN cada fotograma llama una vez a `StepClock.Frame` y los pasos que corresponden a la velocidad elegida se publican; en pausa no se autoriza ninguno.
-- [ ] CA-H007-2 (TD-484): GIVEN un ejecutor cuyo paso espera a un trabajo del hilo de render, y ese hilo es el mismo que llama al fotograma WHEN avanzan 100 fotogramas THEN todos vuelven sin esperar al paso y el paso termina en cuanto el hilo de render atiende su trabajo. Arnés con un `GpuRenderThread` bombeado por el hilo de prueba, sin GPU.
+- [ ] CA-H007-2 (TD-484): GIVEN un ejecutor cuyo paso espera a un trabajo del hilo de render, y ese hilo es el mismo que llama al fotograma WHEN avanzan 100 fotogramas THEN todos vuelven sin esperar al paso y el paso termina en cuanto el hilo de render atiende su trabajo. Arnés con un doble del hilo de render (una cola de trabajos que atiende el hilo de prueba), sin motor ni GPU: el `GpuRenderThread` real llama a `RenderingServer` y no vale en xUnit.
 - [ ] CA-H007-3 (TD-484): un test de arquitectura falla si un archivo de `src/Game` llama a `HashState`, `RunBetweenSteps` o `Saves`: el hilo principal nunca espera a la simulación. Guardar desde `Game` necesitará su propia historia, que lo haga fuera del hilo principal y levante esta prohibición con su porqué.
 - [ ] CA-H007-4: salir con un paso en vuelo que espera al hilo de render termina: `_ExitTree` cierra el hilo de render antes de liberar el ejecutor (test del orden en `HostedGame`, sin motor).
-- [ ] CA-H007-5: las velocidades, la pausa y el paso real máximo salen de `TimeSettings` (datos de bucle-y-hash 015); `Game` no lleva ningún número de diseño. La tecla de pausa es la acción global de `interfaz/camara-y-controles` resuelta por la entrada de render 018.
+- [ ] CA-H007-5: las velocidades, la pausa y el paso real máximo salen de `TimeSettings` (datos de bucle-y-hash 015); `Game` no lleva ningún número de diseño. La tecla de pausa es la acción global de `interfaz/camara-y-controles`: el catálogo de `data/game/controls/` (render 006a) y la entrada de Godot (render 018). Si al implementar no están en `main`, la historia se hace sin la tecla (reanudar y pausar por método) y la tecla pasa a herramientas 018. `[PREGUNTA: aplicada la recomendada]`
 - [ ] CA-H007-6: `GameSession` ofrece su `Calendar`; `Calendar` entra en `MountsTheGame` con su porqué (ADR-0002 D7: el reloj de pasos lo necesita).
 
 ## Archivos
@@ -47,7 +47,8 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación; captura de la partida avanzando con el agua en la GPU, revisada por el usuario. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: bucle-y-hash 015 (velocidades y franjas en `data/`; está En curso y sus rutas son anteriores a ADR-0026); render 018 (entrada de Godot) solo para la tecla y la captura.
+- Depende de: bucle-y-hash 015 (falta cargar las velocidades; da `TimeSettingsBootstrap`, que `HostedGame` usa aquí); render 006a y 018 solo para la tecla.
+- Comparte `tests/Simulation.Tests/ArchitectureTests.cs` con herramientas 012: no van a la vez.
 - Desbloquea: 018 (las órdenes se aplican porque la partida avanza).
 
 ## Definición de hecho (copiada de CLAUDE.md)
