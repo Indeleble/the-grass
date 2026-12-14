@@ -40,6 +40,16 @@ internal static class SurplusDoubles
             terrain, editor, orders, surplus, new StorageSites(resources), TerraformingSamples.Parameters);
     }
 
+    public static CancelWorkOrderHandler CancelHandler(
+        TerrainGrid terrain, WorkOrders orders, IReadOnlyList<string> substrateIds,
+        IReadOnlyList<Substrate> substrates) =>
+        new(
+            terrain,
+            new TerrainEditor(terrain),
+            orders,
+            new StorageSites(new ResourceState(Catalogue)),
+            new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()));
+
     public static Stockpiles Empty(ResourceState resources) =>
         new(resources.Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
 

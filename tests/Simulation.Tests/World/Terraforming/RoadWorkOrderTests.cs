@@ -328,7 +328,8 @@ public class RoadWorkOrderTests
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, _stockpiles, ["silt"], Substrates, Side);
             Validation = new WorkOrderValidation(
                 Terrain, Substrates, TerraformingSamples.Parameters, Orders, surplus);
-            Roads = new RoadWorkOrders(Validation, Orders);
+            Roads = new RoadWorkOrders(
+                Validation, Orders, SurplusDoubles.CancelHandler(Terrain, Orders, ["silt"], Substrates));
 
             var types = new CommandTypeRegistry();
             ReserveEarth.Register(types);

@@ -19,15 +19,24 @@ public sealed class CancelWorkOrderHandler(
 {
     public CommandResult Validate(in CancelWorkOrderCommand command, in CommandContext context)
     {
-        var isCancellable = orders.TryGetState(command.Order, out var state)
-            && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
+        var isCancellable = CanCancel(command.Order);
         return new CommandResult(
             isCancellable, isCancellable ? ReasonCode.None : CancelWorkOrderRejections.NotCancellable);
     }
 
     public long Apply(in CancelWorkOrderCommand command, in CommandContext context)
     {
-        var order = command.Order;
+        Cancel(command.Order);
+        return 0;
+    }
+
+    // Shared with the port of the roads, which cancels inside their own command.
+    internal bool CanCancel(WorkOrderId order) =>
+        orders.TryGetState(order, out var state)
+        && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
+
+    internal void Cancel(WorkOrderId order)
+    {
         SegmentId[] segments = [.. orders.Segments.Of(order)];
         var unsupporting = WallsHoldingNothing(order, segments);
         var group = CommittedEarth.GroupOf(orders, order);
@@ -42,7 +51,6 @@ public sealed class CancelWorkOrderHandler(
         orders.TryMove(order, WorkOrderState.Closing);
         orders.TryMove(order, WorkOrderState.Cancelled);
         CommittedEarth.ReleaseIfUnwanted(orders, order, storage, materials);
-        return 0;
     }
 
     private bool IsUnfinished(SegmentId id) =>

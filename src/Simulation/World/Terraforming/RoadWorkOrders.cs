@@ -46,9 +46,16 @@ public interface IRoadFootprintReader
     IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell);
 }
 
-/// <summary>How a road asks for the order of one of its segments, inside the command that confirms it, so
+/// <summary>What whoever only reads may ask of the order of a road segment.</summary>
+public interface IRoadWorkOrderReader
+{
+    /// <summary>How far the order is; false if there is no such order.</summary>
+    bool TryGetState(WorkOrderId order, out WorkOrderState state);
+}
+
+/// <summary>How a road asks for the order of one of its segments, or gives it up, inside its own command, so
 /// that both happen or neither does.</summary>
-public interface IRoadWorkOrders : IOwnerWriteAccess
+public interface IRoadWorkOrders : IRoadWorkOrderReader, IOwnerWriteAccess
 {
     /// <summary>Whether the order can be built: the validation of any other order, told its group, and the
     /// slope of its platforms.</summary>
@@ -69,10 +76,19 @@ public interface IRoadWorkOrders : IOwnerWriteAccess
         ImmutableArray<TargetCell> surface,
         ImmutableArray<JunctionPlatform> platforms = default,
         ImmutableArray<RoadNodeCells> nodes = default);
+
+    /// <summary>Whether the order can be given up: it exists, is not over and is not blocked.</summary>
+    bool CanCancel(WorkOrderId order);
+
+    /// <summary>Gives up the order as <c>terraforming.cancel</c> does; only if <see cref="CanCancel"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The order cannot be cancelled.</exception>
+    void Cancel(WorkOrderId order);
 }
 
 /// <summary>The port of <see cref="IRoadWorkOrders"/>.</summary>
-public sealed class RoadWorkOrders(WorkOrderValidation validation, WorkOrders orders) : IRoadWorkOrders
+public sealed class RoadWorkOrders(
+    WorkOrderValidation validation, WorkOrders orders, CancelWorkOrderHandler cancellation) : IRoadWorkOrders
 {
     // Commit groups are numbered by work order, so the groups of the roads take the upper half: a technical
     // value, never reached by either count.
@@ -113,6 +129,20 @@ public sealed class RoadWorkOrders(WorkOrderValidation validation, WorkOrders or
         var order = orders.Create([.. evaluation.Segments], [.. evaluation.Footprint], group: group);
         orders.JoinNodes(order, nodes);
         return order;
+    }
+
+    public bool TryGetState(WorkOrderId order, out WorkOrderState state) => orders.TryGetState(order, out state);
+
+    public bool CanCancel(WorkOrderId order) => cancellation.CanCancel(order);
+
+    public void Cancel(WorkOrderId order)
+    {
+        if (!CanCancel(order))
+        {
+            throw new InvalidOperationException($"Work order {order.Value} cannot be cancelled.");
+        }
+
+        cancellation.Cancel(order);
     }
 
     internal static long CommitGroupOf(RoadGroupId group) => RoadCommitGroups | group.Value;

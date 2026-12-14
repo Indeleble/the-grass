@@ -225,7 +225,8 @@ public class SharedNodeTests
                 Side);
             Validation = new WorkOrderValidation(
                 terrain, Substrates, TerraformingSamples.Parameters, Orders, surplus);
-            Roads = new RoadWorkOrders(Validation, Orders);
+            Roads = new RoadWorkOrders(
+                Validation, Orders, SurplusDoubles.CancelHandler(terrain, Orders, ["silt"], Substrates));
         }
 
         public WorkOrders Orders { get; } = new();
