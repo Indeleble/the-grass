@@ -70,6 +70,9 @@ public sealed class CameraRig
     /// <summary>The view is higher than asked because of the ground or the water.</summary>
     public bool LimitedByGround => _limits.PitchDeg > _desired.PitchDeg;
 
+    /// <summary>The far view holds the pitch above what was asked (F7).</summary>
+    public bool LimitedByDistance => throw new NotImplementedException();
+
     /// <summary>The camera is flying to a point; the turn to north is not a flight.</summary>
     public bool Flying => _flight is not null;
 

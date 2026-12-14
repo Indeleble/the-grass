@@ -1,13 +1,13 @@
 # Historia 013: Inclinación a distancia (F7) y terreno interpuesto
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (carpetas de la historia 007)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/render-del-terreno-y-camara-013-vista-lejana-y-terreno-interpuesto
+> **Rama**: sesion/r169-camara
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-14
 
 ## Contexto
 **Condición previa**: permiso de las carpetas de cámara (historia 007).
@@ -47,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit en `tests/Presentation.Tests/Camera/`, escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~LineOfSightTests"` → 12 fallan, 1 pasa (CA-38, que ya cumplía la 012). Ejemplos: `Ca46e(6000)` esperaba 30 y hay 5; `Ca12b(20)` esperaba 20 m y hay 200; `Ca12_Turning…` «cut at yaw 74,88»; `Ca46e(1000)` NotImplementedException (`LimitedByDistance`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -32,6 +32,7 @@ internal static class CameraFixtures
         MinFlightDurationS = 0.3,
         MaxFlightDurationS = 1.0,
         SmoothingSeconds = 0.3,
+        SightHysteresisDeg = 2,
         InitialYawDeg = 0,
         FlightRefDistanceM = 2000,
         OrbitSensitivityDegPerPx = 0.25,
@@ -47,28 +48,50 @@ internal static class CameraFixtures
         new(Cells, Cells, ChunkSide, (float)(mapSizeM / Cells));
 
     /// <summary>A square map whose height in metres is given at the centre of each of its 32 × 32 cells.</summary>
-    public static TerrainHeightSampler Relief(double mapSizeM, Func<double, double, double> heightM)
-    {
-        var cellSideM = mapSizeM / Cells;
-        var layer = new LayerId(1);
-        var chunks = new GridShape(Cells, Cells, ChunkSide).ChunkCount;
-        var grid = new FakeGrid<int>(layer, chunks);
-        var replica = new MirrorLayer<int>(layer, chunks);
-        var registry = ViewFakes.Registry(grid.Publish);
+    public static TerrainHeightSampler Relief(double mapSizeM, Func<double, double, double> heightM) =>
+        new EditableRelief(mapSizeM, heightM).Sampler;
 
-        for (var z = 0; z < Cells; z++)
+    /// <summary>A relief that can be terraformed afterwards, through publications as the game does it.</summary>
+    public sealed class EditableRelief
+    {
+        private readonly double _cellSideM;
+        private readonly FakeGrid<int> _grid;
+        private readonly PublisherRegistry _registry;
+        private readonly ViewMirror _mirror;
+        private long _step;
+
+        public EditableRelief(double mapSizeM, Func<double, double, double> heightM)
         {
-            for (var x = 0; x < Cells; x++)
-            {
-                var metres = heightM((x + 0.5) * cellSideM, (z + 0.5) * cellSideM);
-                var chunk = ((z / ChunkSide) * 2) + (x / ChunkSide);
-                grid.Edit(1, chunk, ((z % ChunkSide) * ChunkSide) + (x % ChunkSide), (int)Math.Round(metres * 10_000));
-            }
+            _cellSideM = mapSizeM / Cells;
+            var layer = new LayerId(1);
+            var chunks = new GridShape(Cells, Cells, ChunkSide).ChunkCount;
+            _grid = new FakeGrid<int>(layer, chunks);
+            var replica = new MirrorLayer<int>(layer, chunks);
+            _registry = ViewFakes.Registry(_grid.Publish);
+            _mirror = new ViewMirror(replica);
+            Set(heightM);
+            Sampler = new TerrainHeightSampler(replica, Layout(mapSizeM));
         }
 
-        registry.Publish(ViewFakes.ContextOf(1));
-        new ViewMirror(replica).Apply(ViewFakes.Take(registry.View));
+        public TerrainHeightSampler Sampler { get; }
 
-        return new TerrainHeightSampler(replica, Layout(mapSizeM));
+        public void Set(Func<double, double, double> heightM)
+        {
+            _step++;
+            for (var z = 0; z < Cells; z++)
+            {
+                for (var x = 0; x < Cells; x++)
+                {
+                    var metres = heightM((x + 0.5) * _cellSideM, (z + 0.5) * _cellSideM);
+                    var chunk = ((z / ChunkSide) * 2) + (x / ChunkSide);
+                    _grid.Edit(_step, chunk, ((z % ChunkSide) * ChunkSide) + (x % ChunkSide), (int)Math.Round(metres * 10_000));
+                }
+            }
+
+            _registry.Publish(ViewFakes.ContextOf(_step));
+            var publication = ViewFakes.Take(_registry.View);
+            _mirror.Apply(publication);
+            _registry.View.Release(publication);
+        }
     }
 }

@@ -44,6 +44,9 @@ public sealed class CameraConstraints
 
     public double PivotHeightM { get; private set; }
 
+    /// <summary>What may cover a point from above; none by default, the ground alone cannot (rule 5).</summary>
+    public IViewCeiling? Ceiling { get; init; }
+
     /// <summary>Forgets the movements in course: the next resolution is where it has to be, without gliding.</summary>
     public void Jump()
     {
