@@ -1,0 +1,162 @@
+# Integrates the branch of a parallel session into main (see .claude/rules/sesiones.md and the
+# /integrar skill). Run it from the main checkout, after reading the session's report:
+#   powershell -NoProfile -File tools/integrar.ps1 -Sesion r151-muros -Resumen "terraformacion 029 y 028" `
+#       -PieArchivo <file with the attribution lines> [-Epica terraformacion -Historias 029,028]
+#       [-Comprobar]            only checks, changes nothing
+#       [-PermitirFuera]        merges files outside the session's claims (after asking the user)
+# Exit code: 0 integrated, 1 stopped before changing anything, 2 merged but a later step failed.
+# ASCII only: Windows PowerShell 5.1 reads a script without BOM as ANSI.
+
+param(
+    [Parameter(Mandatory = $true)][string]$Sesion,
+    [string]$Resumen = '',
+    [string]$PieArchivo = '',
+    [string]$Epica = '',
+    [string[]]$Historias = @(),
+    [switch]$Comprobar,
+    [switch]$PermitirFuera,
+    [string]$Raiz = ''
+)
+
+$ErrorActionPreference = 'Continue'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+. (Join-Path $PSScriptRoot 'reclamos-comun.ps1')
+
+if ([string]::IsNullOrEmpty($Raiz)) { $Raiz = Split-Path $PSScriptRoot -Parent }
+$rama = "sesion/$Sesion"
+$worktree = Join-Path $Raiz ".claude\worktrees\$Sesion"
+# The session launcher rewrites this file on its own, so it is never committed by hand.
+$siempreModificado = 'production/informes/metricas/uso-de-sesiones.csv'
+# With -File, PowerShell passes "a,b" as one string.
+$ids = @($Historias | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
+function Stop-SinCambios {
+    param([string]$Motivo)
+    Write-Host "PARADO, sin cambios: $Motivo"
+    exit 1
+}
+
+function Test-Previo {
+    if ((& git -C $Raiz branch --show-current) -ne 'main') { Stop-SinCambios 'no estas en main.' }
+    & git -C $Raiz rev-parse --verify --quiet $rama | Out-Null
+    if ($LASTEXITCODE -ne 0) { Stop-SinCambios "no existe la rama $rama." }
+    $sucio = @(& git -C $Raiz status --porcelain --untracked-files=no |
+        Where-Object { $_.Substring(3) -ne $siempreModificado })
+    if ($sucio.Count -gt 0) { Stop-SinCambios "main tiene cambios sin commit:`n$($sucio -join "`n")" }
+    if (Test-Path -LiteralPath $worktree) {
+        $pendiente = @(& git -C $worktree status --porcelain)
+        if ($pendiente.Count -gt 0) { Stop-SinCambios "la sesion no ha terminado:`n$($pendiente -join "`n")" }
+    }
+    if (-not $Comprobar -and [string]::IsNullOrWhiteSpace($Resumen)) { Stop-SinCambios 'falta -Resumen.' }
+    if ($ids.Count -gt 0 -and -not (Test-Path -LiteralPath (Get-RutaDeEpica))) {
+        Stop-SinCambios "no existe la epica '$Epica'."
+    }
+}
+
+function Get-RutaDeEpica { return Join-Path $Raiz "production\epics\$Epica.md" }
+
+function Get-ArchivosDeLaRama {
+    return @(& git -C $Raiz -c core.quotepath=off diff --name-only "main...$rama")
+}
+
+function Test-Reclamos {
+    param([string[]]$Archivos)
+    $comun = Get-DirectorioComunDeGit $Raiz
+    $patrones = @(Read-Reclamos $comun | Where-Object { $_.sesion -eq $Sesion } | ForEach-Object { $_.rutas })
+    $fuera = @($Archivos | Where-Object {
+        (Test-RutaDeLaPrincipal $_) -or -not (Test-RutaCoincide $_ $patrones)
+    })
+    if ($fuera.Count -eq 0) { return }
+    $lista = "archivos fuera de los reclamos de '$Sesion':`n  $($fuera -join "`n  ")"
+    if (-not $PermitirFuera) { Stop-SinCambios $lista }
+    Write-Host "AVISO, permitido: $lista"
+}
+
+function Get-Pie {
+    if ([string]::IsNullOrEmpty($PieArchivo)) { return @() }
+    $texto = [System.IO.File]::ReadAllText($PieArchivo).Trim()
+    if (-not $texto) { return @() }
+    return @('-m', $texto)
+}
+
+function Invoke-Fusion {
+    $titulo = "Integra la sesi$([char]0x00F3)n ${Sesion}: $Resumen"
+    $pie = Get-Pie
+    & git -C $Raiz merge --no-ff -q --no-stat $rama -m $titulo @pie 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        $conflictos = @(& git -C $Raiz diff --name-only --diff-filter=U)
+        & git -C $Raiz merge --abort 2>&1 | Out-Null
+        Stop-SinCambios "la fusion falla. En conflicto:`n  $($conflictos -join "`n  ")"
+    }
+    Write-Host "Fusionada $rama."
+}
+
+function Close-Sesion {
+    $comun = Get-DirectorioComunDeGit $Raiz
+    Invoke-ConCerrojo $comun {
+        Save-Reclamos $comun @(Read-Reclamos $comun | Where-Object { $_.sesion -ne $Sesion })
+    } | Out-Null
+    Write-Host 'Reclamos liberados.'
+    if (Test-Path -LiteralPath $worktree) {
+        & git -C $Raiz worktree remove $worktree 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "FALLA: no se pudo retirar $worktree (sesion abierta?). La rama se conserva."
+            $script:fallos++
+            return
+        }
+    }
+    & git -C $Raiz branch -q -d $rama 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Host "FALLA: no se pudo borrar $rama."; $script:fallos++; return }
+    Write-Host 'Worktree y rama retirados.'
+}
+
+function Set-HistoriasImplementadas {
+    if ($ids.Count -eq 0) { return }
+    $ruta = Get-RutaDeEpica
+    $texto = [System.IO.File]::ReadAllText($ruta)
+    $marcadas = @()
+    foreach ($id in $ids) {
+        # A row is "| id | name | type | state | ...", and the id may be a link: "| [027](...) |".
+        $fila = "(?m)^(\|[ \t]*\[?$([regex]::Escape($id))(?:\]\([^)\r\n]*\))?[ \t]*\|[^|\r\n]*\|[^|\r\n]*\|)[^|\r\n]*\|"
+        if ([regex]::Matches($texto, $fila).Count -ne 1) {
+            Write-Host "FALLA: la fila de la historia $id no esta una sola vez en la epica $Epica."
+            $script:fallos++
+            continue
+        }
+        $texto = [regex]::Replace($texto, $fila, '${1} Implementada |')
+        $marcadas += $id
+    }
+    if ($marcadas.Count -eq 0) { return }
+    [System.IO.File]::WriteAllText($ruta, $texto, (New-Object System.Text.UTF8Encoding($false)))
+    $relativa = "production/epics/$Epica.md"
+    & git -C $Raiz diff --quiet -- $relativa
+    if ($LASTEXITCODE -eq 0) { Write-Host "Epica ${Epica}: ya estaba al dia."; return }
+    $pie = Get-Pie
+    & git -C $Raiz commit -q -m "produccion: $Epica $($marcadas -join ', ') implementadas" @pie -- $relativa
+    if ($LASTEXITCODE -ne 0) { Write-Host 'FALLA: no se pudo confirmar la epica.'; $script:fallos++; return }
+    Write-Host "Epica ${Epica}: implementadas $($marcadas -join ', ')."
+}
+
+$script:fallos = 0
+Test-Previo
+$archivos = Get-ArchivosDeLaRama
+Test-Reclamos $archivos
+$commits = @(& git -C $Raiz log --oneline "main..$rama").Count
+Write-Host "${rama}: $commits commits, $($archivos.Count) archivos."
+if ($Comprobar) { Write-Host 'Comprobacion superada; no se ha cambiado nada.'; exit 0 }
+
+Invoke-Fusion
+Close-Sesion
+Set-HistoriasImplementadas
+
+$validador = Join-Path $Raiz 'tools\validar-docs.ps1'
+if ((Test-Path -LiteralPath $validador) -and @($archivos | Where-Object { $_ -match '^(docs|production)/' }).Count -gt 0) {
+    $salida = & powershell -NoProfile -File $validador 2>&1
+    if ($LASTEXITCODE -ne 0) { Write-Host "FALLA: validar-docs:`n$($salida -join "`n")"; $script:fallos++ }
+    else { Write-Host 'validar-docs: sin errores.' }
+}
+if (@($archivos | Where-Object { $_ -match '^src/ModApi/|modapi-surface' }).Count -gt 0) {
+    Write-Host 'AVISO: toca ModApi; pasa tools/comprobar-superficie-modapi.ps1.'
+}
+if ($script:fallos -gt 0) { exit 2 }
+exit 0

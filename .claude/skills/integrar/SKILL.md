@@ -11,6 +11,15 @@ model: sonnet
 
 Integra la rama `sesion/<nombre>` en `main` según `.claude/rules/sesiones.md`. Solo se ejecuta en la sesión principal: si `git branch --show-current` no es `main`, para y dilo.
 
+## Vía rápida (la normal)
+1. Lee el informe de la sesión **antes** de fusionar y escribe en un archivo temporal las líneas de atribución de commit vigentes.
+2. Una sola llamada:
+   `powershell -NoProfile -File "C:\GameDev\The Grass\tools\integrar.ps1" -Sesion <nombre> -Resumen "<resumen>" -PieArchivo "<archivo>" [-Epica <epica> -Historias <ids implementadas>]`
+3. El script comprueba main y el worktree limpios y los reclamos, fusiona, libera, retira worktree y rama, marca las historias y pasa `validar-docs.ps1`. Código 1: ha parado sin cambiar nada (archivos fuera de reclamos: enséñalos y pregunta antes de repetir con `-PermitirFuera`; conflicto: sigue la sección 2). Código 2: fusionado, pero falló un paso posterior; arregla lo que diga.
+4. Sigue con la sección 3. El historial test-antes-que-implementación lo sigues comprobando tú cuando el informe no lo diga.
+
+Las secciones 1, 2 y 4 son el detalle de lo que hace el script y sirven cuando para.
+
 ## 1. Comprobar
 - `main` está limpia: `git status --short`. Si no, para: primero se hace commit o se aparta lo de la principal.
 - El worktree de la sesión está limpio: `git -C "C:/GameDev/The Grass/.claude/worktrees/<nombre>" status --short`. Si no, la sesión no ha terminado: para y dilo.
