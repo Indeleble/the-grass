@@ -115,5 +115,9 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D102 | La herramienta de **rellenar tiene la misma pipeta**, para que la terraza quede a ras de la coronación | terraformación, herramientas |
 | D103 | Se hará la mejora de **activar solo el vecino hacia el que el agua puede ir** (25–40 %, mismo resultado); enmienda `agua-nucleo.md` y toca también el solver de GPU. Después de integrar la rama | hidrología, ADR |
 | D104 | **Integrar ya la rama del agua**, con el río apagable en consola y pruebas largas | hidrología, montaje 018, SimCli |
+| D105 | La pipeta rellena **el mismo campo** que la altura y deja el muro plano por arriba | terraformación, herramientas |
+| D106 | Dos muros de encargos distintos comparten casilla en **L y en T** | terraformación 037 |
+| D107 | Al ampliar un muro, **puede torcer** en el extremo | terraformación 032/033, herramientas |
+| D108 | Al subir o bajar se escribe **cuánto** sube o baja | terraformación 030, herramientas |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
 | D63 | Terraformación 012-2 puede tocar **7 archivos** (entra `ValidationModeExecutor.cs`) | terraformación 012-2 |
