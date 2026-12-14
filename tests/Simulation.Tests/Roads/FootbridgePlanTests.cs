@@ -210,7 +210,7 @@ public sealed class FootbridgePlanTests
             roads.MaxRoadWidthMm, roads.JunctionShape, roads.JunctionLimits,
             roads.Elevation with { MaxRisePpmByType = [267_950, 267_950] }, roads.Types, roads.SurfaceWorkPerM2)
         {
-            Footbridge = new(Deck, MaxPierHeightMm: 8_000, Rates),
+            Footbridge = new(Deck, MaxPierHeightMm: 8_000, MaxPierSpacingMm: 3_000, Rates),
         };
     }
 

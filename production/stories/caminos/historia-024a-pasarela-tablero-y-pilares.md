@@ -1,7 +1,7 @@
 # Historia 024a: Pasarela: tablero y pilares en el plano
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,10 +25,10 @@
 - Límite: proporcional al largo de la pasarela.
 
 ## Criterios de aceptación
-- [ ] CA-61 y CA-61b: el tablero no corta el terreno en todo su largo y su ancho (a 0,00 m sobre la loma, no; a 0,25 m y 0,50 m, sí; sin holgura mínima).
-- [ ] CA-61c: `A_pilares` es el hueco real bajo el tablero, no la altura elegida por el largo.
-- [ ] CA-62g y CA-62i: pilares a 0, 3, 6 y 9 m con 9,00 m; cinco a 2,2525 m con 9,01 m; centrados en el ancho; un pilar en el borde entre dos celdas ocupa la de menor índice.
-- [ ] CA-36c: un camino trazado hasta el extremo de una pasarela suelta se une al extremo y toma la cota del tablero en ese nodo.
+- [x] CA-61 y CA-61b: el tablero no corta el terreno en todo su largo y su ancho (a 0,00 m sobre la loma, no; a 0,25 m y 0,50 m, sí; sin holgura mínima).
+- [x] CA-61c: `A_pilares` es el hueco real bajo el tablero, no la altura elegida por el largo.
+- [x] CA-62g y CA-62i: pilares a 0, 3, 6 y 9 m con 9,00 m; cinco a 2,2525 m con 9,01 m; centrados en el ancho; un pilar en el borde entre dos celdas ocupa la de menor índice.
+- [x] CA-36c: un camino trazado hasta el extremo de una pasarela suelta se une al extremo y toma la cota del tablero en ese nodo.
 
 ## Notas de implementación
 - La validación del plano (pendiente, alturas, uniones sobre el tablero) es de la 017; aquí, su geometría.
@@ -43,15 +43,28 @@
 - src/Simulation/Roads/FootbridgePiers.cs
 - src/Simulation/Roads/FootbridgePlan.cs
 - src/Simulation/Roads/RoadPlanEvaluator.cs
+- src/Simulation/Roads/TerrainFollowingProfile.cs (refactor: dos auxiliares del terreno pasan a públicos)
 - tests/Simulation.Tests/Roads/FootbridgeGeometryTests.cs
+- tests/Simulation.Tests/Roads/FootbridgePlanTests.cs (parámetro nuevo de las reglas)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): compilación (`FootbridgePier`, `PiersOf` y `MaxPierSpacingMm` no existen); con la API puesta y sin la regla, fallan las pruebas del tablero que corta el terreno y la del hoyo entre dos pilares. CA-61c y CA-36c ya los cumplía la 017.
+**Verde final** (lo rellena /dev-story): pruebas rápidas, 7696 de Simulation y 1303 de Presentation; lentas de `Roads`, 3; `dotnet format` sin cambios. Soak no pasado (sesión sin soak).
+
+Quien componga las reglas tiene que dar a `RoadFootbridgeRules.MaxPierSpacingMm` el valor de `max_pier_spacing_m` (`movement.jsonc`). La vista toma los pilares de `RoadPlanEvaluator.PiersOf`. El motivo nuevo `deck_cuts_terrain` (mm que sobresale el terreno) todavía no tiene texto para el jugador.
+
+[PREGUNTA: aplicada la recomendada] La altura de un pilar se mide hasta el terreno del punto donde está (interpolado, como lo dibuja la vista), no hasta la cota del centro de su celda.
+
+## Revisión de código
+Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: FootbridgeGeometry, FootbridgePiers, FootbridgePlan, RoadPlanEvaluator, TerrainFollowingProfile y sus tests
+1. En una pasarela en diagonal o curva, el corte del terreno se comprueba en puntos separados como mucho un cuarto de la separación de nodos, no de forma exacta — Consecuencia: un corte de muy pocos milímetros en un borde podría pasar — Propuesta: deuda (disparador: un caso visto en la vista).
+2. `FootbridgePier.DistanceTenthMm` publica una distancia en 0,1 mm, y ADR-0016 pide geometría pública en milímetros — Consecuencia: quien la lea debe saber la unidad — Propuesta: se mantiene, porque CA-62g pide 2,2525 m.
+
+La sugerencia 1 de la revisión de la 017 (altura comprobada en todo el largo) queda arreglada.
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-013-transitabilidad-del-paso.md; historia-017-pasarela-validacion.md (implementadas)
