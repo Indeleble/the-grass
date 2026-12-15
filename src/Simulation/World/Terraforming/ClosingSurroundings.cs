@@ -1,12 +1,12 @@
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
 /// <summary>What a closing finds around it in the real world (terraforming, rule 12): roads, buildings, the
-/// footprints of other orders and the water of the step, with the same threshold as <see cref="UnderwaterProcess"/>.
-/// A stockpile is not in the way, as the closing empties it (rule 5), unless what it holds fits in no other.
-/// </summary>
+/// footprints of other orders, the stockpiles and the water of the step, with the same threshold as
+/// <see cref="UnderwaterProcess"/>.</summary>
 /// <remarks>The order that is closing has to have no footprint while this is read, or it would find itself.</remarks>
 internal sealed class ClosingSurroundings(
     IRoadFootprintReader roads,
@@ -21,30 +21,28 @@ internal sealed class ClosingSurroundings(
     public bool IsRoad(CellIndex cell) => roads.At(cell).Count > 0;
 
     public bool IsOccupied(CellIndex cell) =>
-        IsRoad(cell)
-        || obstacles.At(cell) != StockpileObstacle.None
-        || orders.TryGetUnfinishedAt(cell, out _)
-        || stockpiles.Ids.Any(id => HasNowhereToEmpty(id, cell));
+        IsRoad(cell) || obstacles.At(cell) != StockpileObstacle.None || orders.TryGetUnfinishedAt(cell, out _);
 
     public bool IsUnderWater(CellIndex cell) => water.DepthMm(cell) >= _entersAtMm;
 
     public bool HasWetStockpile(CellIndex cell) => stockpiles.Ids.Any(id =>
         stockpiles.TryGet(id, out var stockpile) && stockpile.IsWet && stockpile.Cells.Contains(cell));
 
-    // An emptying with no room elsewhere stays pending, and a closing has to end. A wet one is told as water.
-    private bool HasNowhereToEmpty(StockpileId id, CellIndex cell) =>
-        stockpiles.TryGet(id, out var stockpile)
-        && !stockpile.IsWet
-        && stockpile.Cells.Contains(cell)
-        && stockpiles.ContentOf(id) > RoomOutside(id);
+    // All that is trodden goes away together, so the room is that of the others. A wet one is told as water.
+    public bool CanEmptyUnder(IReadOnlySet<CellIndex> cells)
+    {
+        var all = stockpiles.Ids
+            .Select(id => stockpiles.TryGet(id, out var stockpile) ? stockpile : default)
+            .ToLookup(stockpile => stockpile.Cells.Any(cells.Contains));
+        var toCarry = all[true].Where(stockpile => !stockpile.IsWet).Sum(stockpile => stockpiles.ContentOf(stockpile.Id));
+        var room = all[false].Where(CanReceive)
+            .Sum(stockpile => stockpiles.Capacity.CubicCentimetres - stockpiles.ContentOf(stockpile.Id));
 
-    private long RoomOutside(StockpileId source) => stockpiles.Ids
-        .Where(id => id != source && CanReceive(id))
-        .Sum(id => stockpiles.Capacity.CubicCentimetres - stockpiles.ContentOf(id));
+        return toCarry <= room;
+    }
 
     // The same ones an emptying carries to.
-    private bool CanReceive(StockpileId id) =>
-        stockpiles.TryGet(id, out var other)
-        && other is { IsPrepared: true, IsWet: false }
-        && !other.Cells.Any(at => orders.TryGetUnfinishedAt(at, out _));
+    private bool CanReceive(Stockpile stockpile) =>
+        stockpile is { IsPrepared: true, IsWet: false }
+        && !stockpile.Cells.Any(cell => orders.TryGetUnfinishedAt(cell, out _));
 }

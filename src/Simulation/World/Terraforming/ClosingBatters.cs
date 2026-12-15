@@ -19,6 +19,10 @@ internal interface IClosingSurroundings
     bool IsUnderWater(CellIndex cell);
 
     bool HasWetStockpile(CellIndex cell);
+
+    /// <summary>Whether what the stockpiles with any of these cells hold fits in the other stockpiles: a closing
+    /// empties what it treads on (rule 5) and has to end.</summary>
+    bool CanEmptyUnder(IReadOnlySet<CellIndex> cells);
 }
 
 /// <param name="Kept">The cells of the order whose ground stays: those of its finished segments.</param>
@@ -171,7 +175,7 @@ internal sealed class ClosingBatters(
         }
 
         var cells = batter.Cells.Select(cell => cell.Cell).ToArray();
-        if (cells.Any(around.IsOccupied))
+        if (Treads(run, cells))
         {
             return OpenStepCause.Treads;
         }
@@ -189,6 +193,10 @@ internal sealed class ClosingBatters(
 
         return batter.TakesCm3 > run.EarthCm3 ? OpenStepCause.NoEarth : null;
     }
+
+    // With the cells already taken: the stockpiles under all the batters are emptied by the same closing.
+    private bool Treads(Run run, CellIndex[] cells) =>
+        cells.Any(around.IsOccupied) || !around.CanEmptyUnder(run.CellsWith(cells));
 
     private SortedDictionary<ClosingEdgeId, List<CellIndex>> EdgesOf(ClosingRequest request, ColumnGround ground)
     {
@@ -264,6 +272,9 @@ internal sealed class ClosingBatters(
         public List<ClosingBatter> Batters { get; } = [];
 
         public List<OpenStep> OpenSteps { get; } = [];
+
+        public HashSet<CellIndex> CellsWith(IEnumerable<CellIndex> more) =>
+            [.. Batters.SelectMany(batter => batter.Cells.Select(cell => cell.Cell)), .. more];
 
         // What a cut gives is added without passing the largest amount, which stands for "all there is".
         public void Accept(ClosingBatter batter)

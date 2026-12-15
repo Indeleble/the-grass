@@ -278,6 +278,8 @@ public sealed class ClosingBatterTests
         public bool IsUnderWater(CellIndex cell) => Water(cell);
 
         public bool HasWetStockpile(CellIndex cell) => WetStockpile(cell);
+
+        public bool CanEmptyUnder(IReadOnlySet<CellIndex> cells) => true;
     }
 
     private sealed class Scene
