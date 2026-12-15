@@ -33,6 +33,15 @@ public sealed class SegmentPlan
 
     public IReadOnlyList<PlannedSegment> Segments { get; }
 
+    /// <summary>The clearing segments, which go before all the others; the id of one is its position.</summary>
+    public IReadOnlyList<ClearingStore> Clearings { get; private set; } = [];
+
+    /// <summary>Ids of the segments with a cell of the clearing: they wait for it.</summary>
+    public IReadOnlyList<int> SegmentsTouching(int clearing) => throw new NotImplementedException();
+
+    /// <summary>The same plan with a clearing segment for each store the footprint treads on.</summary>
+    public SegmentPlan WithClearings(IReadOnlyList<ClearingStore> stores) => throw new NotImplementedException();
+
     /// <param name="cells">The cells of the order, each once, in any order.</param>
     /// <exception cref="ArgumentException">A segment size that is not a whole number of cells.</exception>
     public static SegmentPlan Of(
