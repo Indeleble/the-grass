@@ -1,23 +1,39 @@
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary>Applies <see cref="ConfirmWorkOrderCommand"/>; the result value is the id of the new order.
-/// </summary>
+/// <summary>Applies <see cref="ConfirmWorkOrderCommand"/>; the result value is the id of the new order, or of the
+/// first of the batch. A batch is confirmed whole or not at all.</summary>
 public sealed class ConfirmWorkOrderHandler(WorkOrderValidation validation, WorkOrders orders)
     : ICommandHandler<ConfirmWorkOrderCommand>
 {
     public CommandResult Validate(in ConfirmWorkOrderCommand command, in CommandContext context)
     {
-        var evaluation = validation.Evaluate(command.Area.AsSpan(), command.Walls);
-        return new CommandResult(evaluation.IsBuildable, evaluation.Reason);
+        var reason = WorkOrderBatch.Check(EvaluateAll(command));
+        return new CommandResult(reason == ReasonCode.None, reason);
     }
 
     // Evaluated again rather than kept from Validate: nothing changes between the two.
     public long Apply(in ConfirmWorkOrderCommand command, in CommandContext context)
     {
-        var evaluation = validation.Evaluate(command.Area.AsSpan(), command.Walls);
-        return orders.Create([.. evaluation.Segments], [.. evaluation.Footprint], [.. evaluation.Walls]).Value;
+        WorkOrderId[] created =
+        [
+            .. EvaluateAll(command).Select(evaluation => orders.Create(
+                [.. evaluation.Segments], [.. evaluation.Footprint], [.. evaluation.Walls])),
+        ];
+        if (created.Length > 1)
+        {
+            orders.JoinBatch(created);
+        }
+
+        return created[0].Value;
     }
+
+    private List<WorkOrderEvaluation> EvaluateAll(in ConfirmWorkOrderCommand command) =>
+    [
+        .. WorkOrderBatch.PartsOf(command)
+            .Select(part => validation.Evaluate(part.Area.AsSpan(), part.Walls)),
+    ];
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
@@ -51,6 +52,9 @@ public sealed partial class WorkOrders : IHashableState
     // The road group of the order; 0 if it is not of a road.
     private readonly Column<long> _roadGroups;
 
+    // The batch the order was confirmed with; 0 if it was confirmed alone.
+    private readonly Column<long> _batches;
+
     // The cells of the nodes of the order; default if it has none.
     private readonly Column<ImmutableArray<NodeCell>> _nodeCells;
 
@@ -60,6 +64,7 @@ public sealed partial class WorkOrders : IHashableState
         _blockedFrom = _table.AddColumn<WorkOrderState>(Id);
         _footprints = _table.AddColumn<ImmutableArray<int>>(Id);
         _roadGroups = _table.AddColumn<long>(Id);
+        _batches = _table.AddColumn<long>(Id);
         _nodeCells = _table.AddColumn<ImmutableArray<NodeCell>>(Id);
     }
 
@@ -68,6 +73,10 @@ public sealed partial class WorkOrders : IHashableState
     public Segments Segments { get; } = new(Id);
 
     public int Count => _table.Count;
+
+    /// <summary>The batch the order was confirmed with; the default value if none.</summary>
+    public BatchId BatchOf(WorkOrderId id) =>
+        _table.TryGetRow(id, out var row) ? new BatchId(_batches[row]) : default;
 
     public Walls Walls { get; } = new(Id);
 
@@ -128,6 +137,76 @@ public sealed partial class WorkOrders : IHashableState
             Walls.Add(order, wall, sections.MoveToImmutable());
         }
     }
+
+    /// <summary>Makes the orders one batch, named after the first. Its walls are served before everything else.
+    /// </summary>
+    internal void JoinBatch(IReadOnlyList<WorkOrderId> members)
+    {
+        foreach (var member in members)
+        {
+            if (_table.TryGetRow(member, out var row))
+            {
+                _batches[row] = members[0].Value;
+            }
+        }
+    }
+
+    /// <summary>The orders of the batch of this one, itself among them, by ascending id; only itself if it is of
+    /// none.</summary>
+    internal IReadOnlyList<WorkOrderId> BatchMatesOf(WorkOrderId id)
+    {
+        var batch = BatchOf(id);
+        if (batch == default)
+        {
+            return [id];
+        }
+
+        var members = new List<WorkOrderId>();
+        foreach (var row in _table.LiveRows)
+        {
+            if (_batches[row] == batch.Value)
+            {
+                members.Add(_table.IdAt(row));
+            }
+        }
+
+        return members;
+    }
+
+    /// <summary>Forgets the batch once every one of its orders is finished or cancelled: the batch is no entity
+    /// (CA-16).</summary>
+    internal void ForgetBatchIfDone(WorkOrderId id)
+    {
+        var batch = BatchOf(id);
+        if (batch == default)
+        {
+            return;
+        }
+
+        var rows = new List<int>();
+        foreach (var row in _table.LiveRows)
+        {
+            if (_batches[row] == batch.Value)
+            {
+                rows.Add(row);
+            }
+        }
+
+        if (rows.All(IsEnded))
+        {
+            foreach (var row in rows)
+            {
+                _batches[row] = 0;
+            }
+        }
+    }
+
+    private bool IsEnded(int row) => _states[row] is WorkOrderState.Finished or WorkOrderState.Cancelled;
+
+    // What a cut keeps for the batch is released with its group, which is then still the batch's.
+    private bool IsKeepingEarth(WorkOrderId id) => BatchMatesOf(id)
+        .SelectMany(member => Segments.Of(member).ToArray())
+        .Any(segment => Segments.CommittedOf(segment).Any());
 
     /// <summary>The order, not finished nor cancelled, whose footprint holds the cell: what whoever places a
     /// building or a stockpile has to ask (terraforming, rule 11).</summary>
@@ -198,24 +277,62 @@ public sealed partial class WorkOrders : IHashableState
 
         _blockedFrom[row] = to == WorkOrderState.Blocked ? _states[row] : default;
         _states[row] = to;
+        if (to is WorkOrderState.Finished or WorkOrderState.Cancelled && !IsKeepingEarth(id))
+        {
+            ForgetBatchIfDone(id);
+        }
+
         return true;
     }
 
     /// <summary>False, and nothing changes, if the transition is not in the table.</summary>
     public bool TryMove(SegmentId id, SegmentState to) => Segments.TryMove(id, to);
 
-    /// <summary>Appends every segment by (order id, segment id), the order in which they are served.</summary>
+    /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The walls
+    /// of a batch go first, where its first order stands: the cuts of one order may rest on the walls of
+    /// another.</summary>
     public void AppendInServiceOrder(List<SegmentId> into)
     {
         ArgumentNullException.ThrowIfNull(into);
+        var wallsDone = new HashSet<long>();
         foreach (var row in _table.LiveRows)
         {
+            var batch = _batches[row];
+            if (batch != 0 && wallsDone.Add(batch))
+            {
+                AppendWallsOfBatch(batch, into);
+            }
+
             foreach (var segment in Segments.Of(_table.IdAt(row)))
             {
-                into.Add(segment);
+                if (batch == 0 || !IsWall(segment))
+                {
+                    into.Add(segment);
+                }
             }
         }
     }
+
+    private void AppendWallsOfBatch(long batch, List<SegmentId> into)
+    {
+        foreach (var row in _table.LiveRows)
+        {
+            if (_batches[row] != batch)
+            {
+                continue;
+            }
+
+            foreach (var segment in Segments.Of(_table.IdAt(row)))
+            {
+                if (IsWall(segment))
+                {
+                    into.Add(segment);
+                }
+            }
+        }
+    }
+
+    private bool IsWall(SegmentId id) => Segments.TryGet(id, out var segment) && segment.Task == SegmentTask.Wall;
 
     public void WriteState(ICanonicalWriter writer)
     {
@@ -224,6 +341,7 @@ public sealed partial class WorkOrders : IHashableState
         writer.WriteBlock<WorkOrderState>(_states.Rows);
         writer.WriteBlock<WorkOrderState>(_blockedFrom.Rows);
         writer.WriteBlock<long>(_roadGroups.Rows);
+        writer.WriteBlock<long>(_batches.Rows);
         foreach (var footprint in _footprints.Rows)
         {
             writer.WriteCount(footprint.Length);

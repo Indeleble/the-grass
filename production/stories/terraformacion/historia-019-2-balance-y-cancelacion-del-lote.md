@@ -1,7 +1,7 @@
 # Historia 019-2: Balance y cancelación conjunta del lote
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -51,8 +51,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit cd708f7e: 5 de 7 tests nuevos fallan por comportamiento (el grupo del lote es el de la orden, cancelar una no cancela el lote, el lote no se olvida al terminar ni al cancelar, la tierra del corte no se guarda para el relleno de otra parte).
+**Verde final** (lo rellena /dev-story): `dotnet test --filter "Category!=Slow&(Terraforming|Architecture|Commands)"`: 1085 en verde; lentas de `Terraforming`: 12 en verde.
+**Decisiones**: grupo de compromiso del lote = `(1L << 61) | id del lote` (el de los caminos es el bit 62). `SharingEarthWith` y `GroupOf` lo usan si la orden no es de un camino. El lote se olvida en `TryMove` si no queda tierra guardada, o al final de `ReleaseIfUnwanted` (el grupo del lote se necesita para soltarla). Cancelar un miembro cancela los no terminados; los terminados se quedan.
+**Revisión** (/revisar-codigo, propia): sin hallazgos bloqueantes.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-019-1-confirmar-el-lote.md (**sin hacer**)
