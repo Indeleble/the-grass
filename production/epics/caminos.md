@@ -58,7 +58,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 010b-1 | El plano listo para confirmar | Lógica | Implementada | 0016 | P-R |
 | 010b-2 | La red como lectora y estado | Lógica | Implementada | 0016, 0006 | P-R |
 | 010b-3 | Construir el plano (`roads.build`) | Integración | Implementada | 0003, 0016 | P-R |
-| 010c | Obra en modo de validación y cancelar | Integración | Bloqueada (010b-3) | 0003, 0016 | P-R |
+| 010c | Obra en modo de validación y cancelar | Integración | Implementada | 0003, 0016 | P-R |
 | 010d | La pasarela al construir | Integración | Bloqueada (024a, 024b, 024c, 018, 010c) | 0003, 0016, 0014 | P-R |
 | 011 | Editar y desmantelar la red | Lógica | Bloqueada (010b-3, 010c) | 0003 | P-R |
 | 012 | Factor de velocidad (F1) | Lógica | Implementada | 0014, 0004 | P-R |
@@ -72,7 +72,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 020 | Rescate del colono sin salida | Integración | Lista | 0014 | P-R |
 | 021 | Guardado y hash de caminos | Integración | Bloqueada (010b-3, 016, 023) | 0012 | P-R |
 | 022 | Determinismo de la red con SimCli | Integración | Bloqueada (021, montaje 019) | 0002 | — |
-| 023 | Agua de un sitio | Integración | Lista | 0014, 0010 | P-R |
+| 023 | Agua de un sitio | Integración | Implementada | 0014, 0010 | P-R |
 | 024 | Pasarela: geometría del tablero y de los pilares (partida en 024a a 024c) | — | Partida | — | — |
 | 024a | Pasarela: tablero y pilares en el plano | Lógica | Implementada | 0016, 0004 | P-R |
 | 024b | Pasarela: pasar sobre y bajo caminos, edificios y acopios | Lógica | Bloqueada (024a) | 0016, 0004 | P-R |
