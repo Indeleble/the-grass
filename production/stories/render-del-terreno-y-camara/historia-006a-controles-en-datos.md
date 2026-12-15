@@ -1,7 +1,7 @@
 # Historia 006a: Asignación por defecto de acciones en datos
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (pide permiso; espera a montaje 004)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: M
@@ -54,8 +54,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga los datos reales, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: el test no compilaba: `ControlsData` y `BaseGameContent.Controls` no existían (commit 2565fd7c).
+**Verde final**: ControlsDataTests (5) y las rápidas de la solución en verde (7865 + 1399); `dotnet format` limpio. Decisiones aplicadas: `[PREGUNTA: aplicada la recomendada: entradas de ratón «mouse_left/right/middle/wheel»; lista de entradas conocidas en datos; perfil `no_tool` solo con Global y Cámara hasta que Selección lo amplíe]`.
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-003-catalogo-de-acciones-y-validacion.md, production/stories/render-del-terreno-y-camara/historia-004-resolutor-de-acciones.md y production/stories/montaje/historia-004-lista-unica-del-juego-base.md
