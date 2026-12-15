@@ -1,7 +1,7 @@
 # Historia 019: Tablas φ y ψ del cubo exponencial
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -44,8 +44,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: commit 8c894dab; no compilaba (CS0246, `BucketTables` no existe).
+**Verde final**: `BucketTablesTests`, 8 de 8; `dotnet format --verify-no-changes` limpio.
+**Decisión aplicada** `[PREGUNTA: aplicada la recomendada]`: para x ≥ 16, φ = 1/x y ψ = (x − 1)/x², porque ψ ≈ 1/x se aparta 0,004 de la curva, más que la cota 2⁻¹⁵. La entrada de la tabla es x en Q16.
+**Revisión** (/revisar-codigo, propia): sin hallazgos. Sin `float`, sin `Math.Exp`, tablas derivadas en memoria con `DetMath`. No toca el estado, así que el hash de la partida no cambia.
 
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-007-detmath-exp-log.md
