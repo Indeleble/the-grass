@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using TheGrass.Simulation.Loop;
 
 namespace TheGrass.Simulation.Publication;
@@ -8,7 +9,14 @@ namespace TheGrass.Simulation.Publication;
 /// True while a <see cref="FullSnapshot"/> is built: every chunk of the layers is to be added, dirty or not, with the
 /// step of its last edit. Nothing but chunks is kept.
 /// </param>
-public readonly record struct PublishContext(StepContext StepContext, bool WholeLayers = false);
+/// <param name="ToolRegionChunks">
+/// Chunks of the region of the open tool, as the view declared them for this publication; default or empty with no
+/// tool, and always empty while whole layers are built. It decides what is published, never what is computed.
+/// </param>
+public readonly record struct PublishContext(
+    StepContext StepContext,
+    bool WholeLayers = false,
+    ImmutableArray<int> ToolRegionChunks = default);
 
 /// <summary>
 /// Write side of the publication, one per owning system or mod (ADR-0010 D3). It writes only the state of its owner

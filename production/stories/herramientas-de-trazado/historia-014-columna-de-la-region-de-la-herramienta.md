@@ -1,7 +1,8 @@
 # Historia 014: La columna completa de los trozos de la herramienta abierta
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada (partida en [014a](historia-014a-la-region-llega-al-publicador.md) (la región llega al publicador, también en pausa) y [014b](historia-014b-columna-por-trozo-de-la-region.md) (la columna). Esta ficha es el índice; los criterios CA-H014-1 a 4 viven en la 014b y la 014a añade los suyos.)
+> **Estado anterior**: Lista
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -16,6 +17,12 @@
 **Ensamblado**: Simulation · **APIs de Godot**: Ninguna
 
 **Comprobado en el código (main, 2026-12-14)**: `ViewInterest.ToolRegionChunks` existe (`src/Simulation/Publication/ViewInterest.cs`) pero nadie lo lee: la columna de esos trozos no se publica.
+
+**Hallazgo de /dev-story (2026-12-15, r186-columna)**: con las rutas de esta ficha no se puede cumplir. Comprobado contra main:
+- `PublishContext` (`IStatePublisher.cs`) no lleva el `ViewInterest`; `PublisherRegistry.Write` lo lee pero no se lo pasa a los publicadores. `TerrainPublisher` no puede saber la región.
+- `PublicationWriter.AddChunk` descarta los trozos con `StateOnly` (publicación en pausa, `PublishBetweenSteps`), así que CA-H014-3 (región nueva publicada en pausa sin ejecutar paso) exige un camino de escritura de trozos de región en ese modo, y que `PublicationPool`/`StepPublication` los entreguen aunque no sean de un paso.
+- Faltan por reclamar: `src/Simulation/Publication/IStatePublisher.cs`, `PublisherRegistry.cs`, `PublicationWriter.cs` y probablemente `PublicationPool.cs`/`StepPublication.cs`. Con `ColumnChunkSet.cs` y `TerrainPublisher.cs` son 6-7 archivos de `src/`: hay que decidir si cabe o se parte (014a: la región llega al publicador y el modo en pausa; 014b: la columna).
+- Formato de la columna `[PREGUNTA]`: los trozos son de 256 valores fijos y la pila de rellenos es de largo variable. Propuesta: capas por trozo para capa superior (sustrato, grosor), fondo (sustrato, cota) y número de rellenos, más una capa de relleno por profundidad (`ColumnFill` unmanaged: sustrato, grosor, `HasSoil`), publicando tantas profundidades como el máximo del trozo. Falta confirmar los ids de capa (la vista los fija en `TerrainViewLayers`, fuera de las rutas).
 
 ## Criterios de aceptación
 - [ ] CA-H014-1: GIVEN una vista que declara los trozos 3 y 4 como región de la herramienta WHEN termina un paso THEN la publicación lleva la columna completa de esos dos trozos y de ningún otro.
