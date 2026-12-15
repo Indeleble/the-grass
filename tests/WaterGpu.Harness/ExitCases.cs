@@ -53,7 +53,8 @@ internal static class ExitCases
         var settled = port.SettleOwedCalls(FramesToSettle);
         var canceled = Ends(queued) && queued.Exception?.GetBaseException() is OperationCanceledException;
 
-        return !settled || port.OwedCalls != 0 ? $"{port.OwedCalls} calls still owed after {FramesToSettle} frames"
+        return !settled || port.OwedCalls != 0
+            ? $"{port.OwedCalls} calls still owed after {FramesToSettle} frames, {thread.Owed} on the render thread"
             : !canceled ? "the queued work did not end as canceled"
             : null;
     }

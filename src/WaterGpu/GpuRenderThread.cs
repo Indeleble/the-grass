@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 
@@ -17,8 +18,11 @@ public sealed class GpuRenderThread
     /// <summary>For the harness only: called on the thread that runs each work, before it.</summary>
     internal Action? Observer { get; set; }
 
+    // Queued and not yet taken by the render thread: the engine owes each one a call into .NET (TD-514).
+    private int _owed;
+
     /// <summary>The works queued for the render thread that it has not taken yet.</summary>
-    public int Owed => throw new NotImplementedException();
+    public int Owed => Volatile.Read(ref _owed);
 
     /// <exception cref="OperationCanceledException">Closed before the work ran.</exception>
     public T Run<T>(Func<T> work)
@@ -30,15 +34,21 @@ public sealed class GpuRenderThread
             return work();
         }
 
+        // Once closed nothing is queued: the engine would call it after .NET has shut down (TD-514).
+        ThrowIfClosed();
         var call = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var observer = Observer;
+        Interlocked.Increment(ref _owed);
         RenderingServer.CallOnRenderThread(Callable.From(() => Execute(call, work, observer)));
         Task.WaitAny(call.Task, _closed.Task);
 
         // A failure of the work is thrown as it was, as if it had run on this thread.
-        return call.Task.IsCompleted
-            ? call.Task.GetAwaiter().GetResult()
-            : throw new OperationCanceledException("The render thread of the GPU water was closed.");
+        if (!call.Task.IsCompleted)
+        {
+            ThrowIfClosed();
+        }
+
+        return call.Task.GetAwaiter().GetResult();
     }
 
     /// <exception cref="OperationCanceledException">Closed before the work ran.</exception>
@@ -59,6 +69,7 @@ public sealed class GpuRenderThread
 #pragma warning disable CA1031 // Do not catch general exception types: it goes back to the thread that asked.
     private void Execute<T>(TaskCompletionSource<T> call, Func<T> work, Action? observer)
     {
+        Interlocked.Decrement(ref _owed);
         if (_closed.Task.IsCompleted)
         {
             call.TrySetCanceled();
@@ -76,4 +87,12 @@ public sealed class GpuRenderThread
         }
     }
 #pragma warning restore CA1031
+
+    private void ThrowIfClosed()
+    {
+        if (_closed.Task.IsCompleted)
+        {
+            throw new OperationCanceledException("The render thread of the GPU water was closed.");
+        }
+    }
 }

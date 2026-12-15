@@ -257,6 +257,9 @@ public sealed class GpuWaterSolver : IWaterSolver
         return _core.ProbeCarry(movements, remainders, caps);
     }
 
+    /// <summary>Its asynchronous reads whose callback has not come yet, also once released (TD-514).</summary>
+    internal int ReadsOwed => _summaryReads.Owed + _sheetReads.Owed;
+
     // The core and the sources first: their uniform sets hold the buffers of the state. A second call does
     // nothing, so that freeing a RID twice writes no error.
     public void Dispose()

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Godot;
 
 namespace TheGrass.WaterGpu;
@@ -21,10 +22,17 @@ internal sealed class GpuWaterReadback : IDisposable
     private readonly object _gate = new();
     private bool _disposed;
 
+    // Asked for and not yet called back, also once dropped or released: the engine owes each one a call into .NET
+    // (TD-514).
+    private int _owed;
+
     public GpuWaterReadback(RenderingDevice device)
     {
         _device = device;
     }
+
+    /// <summary>The asynchronous reads whose callback has not come yet, whether or not they are still wanted.</summary>
+    public int Owed => Volatile.Read(ref _owed);
 
     /// <summary>A buffer of at least <paramref name="bytes"/> for the read of <paramref name="step"/>, to be filled
     /// and then asked for with <see cref="Request"/>. A read of the same step not yet taken is dropped.</summary>
@@ -53,10 +61,12 @@ internal sealed class GpuWaterReadback : IDisposable
             ticket = slot.Ticket;
         }
 
+        Interlocked.Increment(ref _owed);
         var error = _device.BufferGetDataAsync(
-            slot.Buffer, Callable.From<byte[]>(bytes => Arrive(slot, ticket, bytes)), 0, (uint)slot.Size);
+            slot.Buffer, Callable.From<byte[]>(bytes => CallBack(slot, ticket, bytes)), 0, (uint)slot.Size);
         if (error != Error.Ok)
         {
+            Interlocked.Decrement(ref _owed);
             throw new InvalidOperationException($"The read of step {step} could not be asked for: {error}.");
         }
     }
@@ -173,6 +183,12 @@ internal sealed class GpuWaterReadback : IDisposable
         {
             Arrive(slot, ticket, _device.BufferGetData(slot.Buffer, 0, (uint)slot.Size));
         }
+    }
+
+    private void CallBack(Slot slot, int ticket, byte[] bytes)
+    {
+        Interlocked.Decrement(ref _owed);
+        Arrive(slot, ticket, bytes);
     }
 
     // A read that comes after its buffer was waited for, dropped or given to another step is not that step's.
