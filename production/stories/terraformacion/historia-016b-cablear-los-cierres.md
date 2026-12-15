@@ -1,7 +1,7 @@
 # Historia 016b: Cablear los cierres en la cancelación y guardar el escalón abierto
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 016a)
+> **Estado**: **Bloqueada** (2026-12-15: pasa de 6 archivos de `src`; partición propuesta abajo, a la espera de la principal)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -32,6 +32,12 @@ Parte de la historia 016 (ver [índice](historia-016-cierres-y-escalon-abierto.m
 ## Notas de implementación
 - Cambia el estado `OpenSteps` de `WorkOrders`; los pasos de cierre usan `AddClosingSegment` (ya existe).
 - El vaciado de un acopio pisado por un cierre (CA-94h) es la 016c.
+
+## Por qué se para y partición propuesta (2026-12-15)
+Con la 016a hecha, el cableado necesita editar a la vez: `CancelWorkOrderHandler` (nuevas dependencias: terreno, sustratos, parámetros, `EarthReservations`, `IStockpileWater`; los tests lo construyen en `CancelWorkOrderTests` y `SurplusDoubles`), `WorkOrders` (estado del escalón, huella durante Cerrando y `AddClosingSegment`), `OpenSteps` (estado y consulta), `ApplySegmentHandler` (hoy solo cierra Started→Finished: falta Cerrando→Cancelado al terminar el último cierre, CA-21c), `SegmentOrder` (cortes de cierre antes que rellenos) y un adaptador nuevo de `IClosingSurroundings` (caminos, huellas ajenas, agua con umbral de la 017, acopios con agua). Son 7 o más.
+- **016b-1, estado del escalón abierto** (`WorkOrders.cs`, `OpenSteps.cs` y su consulta): columna en el hash, partir al cubrir una parte, causa vigente, desaparece sin desnivel (CA-56, CA-76a, CA-76b). El hash de la partida cambia aquí.
+- **016b-2, cableado de la cancelación** (`CancelWorkOrderHandler.cs`, `ApplySegmentHandler.cs`, `SegmentOrder.cs`, el adaptador de `IClosingSurroundings` y, si hace falta, `WorkOrders.cs` para la huella de Cerrando): CA-21c, CA-41b, CA-52, CA-05d, CA-75, CA-93e, CA-93i.
+- Decisión que hace falta: un cierre que rellena con la tierra de un corte del mismo cierre (CA-74) no puede reservarla en el acto, porque `EarthReservations.Reserve` solo ve los cortes terminados. Recomendada: el relleno reserva solo de los acopios y de lo ya comprometido, y si no alcanza queda como escalón abierto por falta de tierra; CA-74 se prueba entonces con la tierra ya en el acopio. Alternativa: dejar que el corte de cierre se termine en el acto de la cancelación (cambia el modelo de trabajo).
 
 ## Fuera de alcance
 - Vaciado (016c); absorción de bordes por ediciones de camino (caminos).
