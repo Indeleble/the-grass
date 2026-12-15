@@ -73,7 +73,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [016b](../stories/terraformacion/historia-016b-cablear-los-cierres.md) | Cablear los cierres en la cancelación y guardar el escalón abierto (índice de la partición 016b-1 a 016b-3) | Lógica | Partida | 0006, 0008 | P-F |
 | [016b-1](../stories/terraformacion/historia-016b-1-estado-del-escalon-abierto.md) | Estado del escalón abierto | Lógica | Implementada | 0006, 0008 | P-F |
 | [016b-2](../stories/terraformacion/historia-016b-2-cablear-la-cancelacion.md) | Cablear la cancelación con los cierres | Lógica | Implementada | 0006, 0008 | P-F |
-| [016b-3](../stories/terraformacion/historia-016b-3-tierra-de-los-cortes-del-cierre.md) | La tierra de los cortes del mismo cierre (D121) | Lógica | Lista (tras 016b-2) | 0006, 0008 | P-F |
+| [016b-3](../stories/terraformacion/historia-016b-3-tierra-de-los-cortes-del-cierre.md) | La tierra de los cortes del mismo cierre (D121) | Lógica | Implementada | 0006, 0008 | P-F |
 | [016c](../stories/terraformacion/historia-016c-cierre-sobre-un-acopio.md) | Un cierre que pisa un acopio lo vacía antes (CA-94h) | Lógica | Lista (tras 016b-3) | 0006, 0008 | P-F |
 | 017 | Agua sobre un tramo | Integración | Implementada | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
