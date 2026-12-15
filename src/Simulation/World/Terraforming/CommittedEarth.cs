@@ -28,7 +28,13 @@ public static class CommittedEarth
     {
         ArgumentNullException.ThrowIfNull(orders);
         var road = orders.RoadGroupOf(order);
-        return new CommitGroupId(road == default ? order.Value : RoadWorkOrders.CommitGroupOf(road));
+        if (road != default)
+        {
+            return new CommitGroupId(RoadWorkOrders.CommitGroupOf(road));
+        }
+
+        var batch = orders.BatchOf(order);
+        return new CommitGroupId(batch == default ? order.Value : WorkOrderBatch.CommitGroupOf(batch));
     }
 
     /// <summary>What the group of the order keeps, by ascending cut.</summary>
@@ -169,6 +175,9 @@ public static class CommittedEarth
         {
             Release(orders, order, storage, materials.StoneId);
         }
+
+        // After releasing, which still needs the group of the batch.
+        orders.ForgetBatchIfDone(order);
     }
 
     /// <summary>Frees what the order keeps of one resource.</summary>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
@@ -150,6 +151,63 @@ public sealed partial class WorkOrders : IHashableState
         }
     }
 
+    /// <summary>The orders of the batch of this one, itself among them, by ascending id; only itself if it is of
+    /// none.</summary>
+    internal IReadOnlyList<WorkOrderId> BatchMatesOf(WorkOrderId id)
+    {
+        var batch = BatchOf(id);
+        if (batch == default)
+        {
+            return [id];
+        }
+
+        var members = new List<WorkOrderId>();
+        foreach (var row in _table.LiveRows)
+        {
+            if (_batches[row] == batch.Value)
+            {
+                members.Add(_table.IdAt(row));
+            }
+        }
+
+        return members;
+    }
+
+    /// <summary>Forgets the batch once every one of its orders is finished or cancelled: the batch is no entity
+    /// (CA-16).</summary>
+    internal void ForgetBatchIfDone(WorkOrderId id)
+    {
+        var batch = BatchOf(id);
+        if (batch == default)
+        {
+            return;
+        }
+
+        var rows = new List<int>();
+        foreach (var row in _table.LiveRows)
+        {
+            if (_batches[row] == batch.Value)
+            {
+                rows.Add(row);
+            }
+        }
+
+        if (rows.All(IsEnded))
+        {
+            foreach (var row in rows)
+            {
+                _batches[row] = 0;
+            }
+        }
+    }
+
+    private bool IsEnded(int row) => _states[row] is WorkOrderState.Finished or WorkOrderState.Cancelled;
+
+    // What a cut keeps for the batch is released with its group, which is then still the batch's.
+    private bool IsKeepingEarth(WorkOrderId id) => BatchMatesOf(id)
+        .SelectMany(member => Segments.Of(member).ToArray())
+        .Any(segment => Segments.CommittedOf(segment).Any());
+
     /// <summary>The order, not finished nor cancelled, whose footprint holds the cell: what whoever places a
     /// building or a stockpile has to ask (terraforming, rule 11).</summary>
     public bool TryGetUnfinishedAt(CellIndex cell, out WorkOrderId order)
@@ -219,6 +277,11 @@ public sealed partial class WorkOrders : IHashableState
 
         _blockedFrom[row] = to == WorkOrderState.Blocked ? _states[row] : default;
         _states[row] = to;
+        if (to is WorkOrderState.Finished or WorkOrderState.Cancelled && !IsKeepingEarth(id))
+        {
+            ForgetBatchIfDone(id);
+        }
+
         return true;
     }
 

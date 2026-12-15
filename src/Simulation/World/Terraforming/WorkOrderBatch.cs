@@ -21,6 +21,12 @@ public readonly record struct BatchId(long Value);
 /// rejected.</summary>
 internal static class WorkOrderBatch
 {
+    // Commit groups are numbered by work order, and those of the roads take the upper half (bit 62): the groups
+    // of the batches take the bit below. A technical value, never reached by either count.
+    private const long BatchCommitGroups = 1L << 61;
+
+    internal static long CommitGroupOf(BatchId batch) => BatchCommitGroups | batch.Value;
+
     /// <summary>The first part is the order of the command itself.</summary>
     internal static IEnumerable<WorkOrderPart> PartsOf(in ConfirmWorkOrderCommand command) =>
         command.Batch.Insert(0, new WorkOrderPart(command.Area, command.Walls));

@@ -92,7 +92,7 @@ public sealed partial class WorkOrders
         var group = RoadGroupOf(id);
         if (group == default)
         {
-            return [id];
+            return BatchMatesOf(id);
         }
 
         var members = new List<WorkOrderId>();

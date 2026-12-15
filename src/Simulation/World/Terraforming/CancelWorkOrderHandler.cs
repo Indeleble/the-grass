@@ -21,7 +21,12 @@ public sealed class CancelWorkOrderHandler(
 
     public long Apply(in CancelWorkOrderCommand command, in CommandContext context)
     {
-        Cancel(command.Order);
+        // The batch is read first: it is forgotten as its orders end. Those already finished stay.
+        foreach (var member in orders.BatchMatesOf(command.Order).Where(CanCancel))
+        {
+            Cancel(member);
+        }
+
         return 0;
     }
 
