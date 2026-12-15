@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using TheGrass.Presentation.Text;
@@ -120,28 +119,30 @@ public class PatternValidatorTests
         Assert.Contains(PatternIssueKind.PoundInPlural, kinds);
     }
 
-    // The validator runs only at start-up; the criterion is a generous bound, not a benchmark.
-    [Trait("Category", "Slow")]
+    // The validator runs only at start-up. What matters is that its cost does not blow up with the size of the
+    // pattern, so the test counts allocated bytes (deterministic, unlike wall-clock time under load) and
+    // compares a pattern with another eight times longer: linear growth passes, quadratic growth does not.
     [Fact]
-    public void ExamplePattern_ValidatesInUnder50MicrosecondsOnAverage()
+    public void Cost_GrowsLinearlyWithThePatternLength()
     {
-        const string sample = "{n, plural, =0 {none} one {{g, select, female {her} other {them}}} other {{x, number} items}}";
-        const int warmUp = 2_000;
-        const int runs = 20_000;
-        const double limitMicroseconds = 50;
-        for (var i = 0; i < warmUp; i++)
-        {
-            _validator.Validate(Entry, sample);
-        }
+        const string unit = "{n, plural, =0 {none} one {{g, select, female {her} other {them}}} other {{x, number} items}} ";
+        const int shortRepeats = 50;
+        const int longFactor = 8;
+        const double linearTolerance = 1.5;
 
-        var watch = Stopwatch.StartNew();
-        for (var i = 0; i < runs; i++)
-        {
-            _validator.Validate(Entry, sample);
-        }
+        var shortBytes = AllocatedBy(string.Concat(Enumerable.Repeat(unit, shortRepeats)));
+        var longBytes = AllocatedBy(string.Concat(Enumerable.Repeat(unit, shortRepeats * longFactor)));
 
-        watch.Stop();
-        Assert.True(watch.Elapsed.TotalMicroseconds / runs < limitMicroseconds);
+        Assert.True(shortBytes > 0, "nothing was measured");
+        Assert.True(longBytes <= shortBytes * longFactor * linearTolerance, $"{shortBytes} B -> {longBytes} B");
+    }
+
+    private long AllocatedBy(string pattern)
+    {
+        _validator.Validate(Entry, pattern);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _validator.Validate(Entry, pattern);
+        return GC.GetAllocatedBytesForCurrentThread() - before;
     }
 
     [Fact]
