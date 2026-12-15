@@ -1,7 +1,7 @@
 # Historia 019-3: Taludes y muros entre las partes de un lote
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,10 +25,10 @@
 - Límite: ninguno.
 
 ## Criterios de aceptación
-- [ ] CA-H019-3a: el corte de una parte que quitaría el apoyo de un muro planeado por otra parte del lote rechaza todo el lote con `WallWithoutSupport`, igual que si el muro estuviera ya construido.
-- [ ] CA-H019-3b: los muros planeados por las demás partes cuentan como muros en pie al calcular los taludes de cada parte (un muro sujeta ambos lados, D95), igual que los propios y los construidos.
-- [ ] CA-H019-3c: el resultado no depende del orden de las partes en el lote.
-- [ ] CA-H019-3d: un lote de una sola parte, o de partes sin muros, da exactamente lo de hoy (mismo resultado y mismo hash).
+- [x] CA-H019-3a: el corte de una parte que quitaría el apoyo de un muro planeado por otra parte del lote rechaza todo el lote con `WallWithoutSupport`, igual que si el muro estuviera ya construido.
+- [x] CA-H019-3b: los muros planeados por las demás partes cuentan como muros en pie al calcular los taludes de cada parte (un muro sujeta ambos lados, D95), igual que los propios y los construidos.
+- [x] CA-H019-3c: el resultado no depende del orden de las partes en el lote.
+- [x] CA-H019-3d: un lote de una sola parte, o de partes sin muros, da exactamente lo de hoy (mismo resultado y mismo hash).
 
 ## Notas de implementación
 - Dos pasadas en `WorkOrderBatch`: la primera evalúa cada parte sola y saca sus muros planeados (`EvaluateAll` ya lo hace); la segunda vuelve a evaluar cada parte con los muros planeados de las demás como muros en pie. Las huellas no se solapan, así que los niveles de las demás no cambian el suelo que ve una parte; solo los muros importan. Si la segunda pasada cambia un muro planeado, repetir hasta que se estabilice o fijar un máximo técnico justificado.
@@ -51,8 +51,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit e666a1d3: el corte bajo el muro de otra parte se rechazaba con `OverlapsWorkOrder` (id 4) en vez de `WallWithoutSupport` (id 8), en los dos órdenes; el relleno junto al muro ajeno daba lo mismo que solo. CA-H019-3c y 3d ya pasaban (protegen contra regresión).
+**Verde final** (lo rellena /dev-story): commit 7d65092d; rápidas `Category!=Slow`: 7819 en verde; lentas de Terraforming: 12 en verde; `dotnet format --verify-no-changes` limpio. Sin soak (decisión de la tarea).
+**Decisiones**: una sola segunda pasada, sin repetir: el plan de un muro depende solo de su propia área, así que la segunda pasada no cambia lo que planean las demás. Si alguna parte no se puede construir sola se devuelve la primera pasada. Sin muros ajenos no se reevalúa (mismo resultado y hash).
+**Revisión** (/revisar-codigo, propia): sin hallazgos; `ConfirmWorkOrderHandler` solo delega en `WorkOrderBatch.EvaluateAll`. Duplicado evitado compartiendo `WorkOrderValidation.Sections`.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-019-1-confirmar-el-lote.md y production/stories/terraformacion/historia-019-2-balance-y-cancelacion-del-lote.md (implementadas)

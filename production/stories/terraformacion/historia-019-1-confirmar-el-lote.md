@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story): commit 76e0e45a, con la API vacía (`WorkOrderPart`, `Batch`, `BatchOf`): 8 de 12 fallan por comportamiento (versión 5 esperada y 4 real; lote de 3 partes crea 1 orden; solape y edificio aceptados; muros de la parte posterior no van primero; códec sin lote; formas vacías aceptadas).
 **Verde final** (lo rellena /dev-story): commit 3631fabe; `dotnet test --filter "Category!=Slow&(Terraforming|Architecture|Commands)"`: 1078 en verde.
-**Decisiones**: el comando pasa a la versión 5 con `Batch` (las demás partes; la primera es `Area`/`Walls`). Se valida cada parte por separado y luego que no compartan celdas (conflicto entre partes: se rechaza, sin recalcular taludes). El lote se guarda como columna `_batches` (id de la primera orden, 0 si ninguno) y entra en el hash. Límite conocido: el apoyo de un muro frente al corte de otra parte no se comprueba entre partes (solo contra lo ya existente).
+**Decisiones**: el comando pasa a la versión 5 con `Batch` (las demás partes; la primera es `Area`/`Walls`). Se valida cada parte por separado y luego que no compartan celdas (conflicto entre partes: se rechaza). El lote se guarda como columna `_batches` (id de la primera orden, 0 si ninguno) y entra en el hash.
 **Revisión** (/revisar-codigo, propia): sin hallazgos bloqueantes; `WorkOrderValidation.cs` no necesitó cambios.
 
 ## Dependencias
