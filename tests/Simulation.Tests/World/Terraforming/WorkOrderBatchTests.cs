@@ -177,6 +177,117 @@ public class WorkOrderBatchTests
         Assert.True(read.Batch.IsEmpty);
     }
 
+    // CA-33: the earth and stone are shared, as in a road.
+    [Fact]
+    public void Balance_TheCutOfOnePartKeepsItsEarthForTheFillOfAnother()
+    {
+        var game = new CancelWorkOrderTests.Game();
+        var (dug, raised) = TwoOrders(game);
+        game.Orders.JoinBatch([dug, raised]);
+
+        game.ExecuteCuts(dug);
+
+        Assert.True(game.Committed(raised) > 0);
+        Assert.Equal(game.Committed(dug), game.Committed(raised));
+        Assert.Equal([dug, raised], game.Orders.SharingEarthWith(raised));
+    }
+
+    [Fact]
+    public void Balance_WithoutABatch_EachOrderKeepsItsOwn()
+    {
+        var game = new CancelWorkOrderTests.Game();
+        var (dug, raised) = TwoOrders(game);
+
+        game.ExecuteCuts(dug);
+
+        Assert.Equal(0, game.Committed(raised));
+    }
+
+    [Fact]
+    public void GroupOf_ABatch_IsNeitherAnOrderNorARoad()
+    {
+        var game = new CancelWorkOrderTests.Game();
+        var (dug, raised) = TwoOrders(game);
+        game.Orders.JoinBatch([dug, raised]);
+
+        var group = CommittedEarth.GroupOf(game.Orders, raised);
+
+        Assert.Equal(group, CommittedEarth.GroupOf(game.Orders, dug));
+        Assert.DoesNotContain(group.Value, new[] { dug.Value, raised.Value });
+        Assert.NotEqual(RoadWorkOrders.CommitGroupOf(new RoadGroupId(1)), group.Value);
+    }
+
+    // CA-22
+    [Fact]
+    public void Cancel_AnOrderOfABatch_CancelsTheOthersAndKeepsTheFinished()
+    {
+        var game = new CancelWorkOrderTests.Game();
+        var (first, second) = TwoOrders(game);
+        var done = game.Order(Dug(20, 20));
+        game.Execute(done);
+        game.Orders.JoinBatch([first, second, done]);
+
+        game.Cancel(second);
+
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(first));
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(second));
+        Assert.Equal(WorkOrderState.Finished, game.StateOf(done));
+        Assert.All(game.Segments(first), id => Assert.Equal(SegmentState.Cancelled, game.StateOf(id)));
+    }
+
+    [Fact]
+    public void Cancel_AnOrderAlone_LeavesTheOthersAsTheyWere()
+    {
+        var game = new CancelWorkOrderTests.Game();
+        var (first, second) = TwoOrders(game);
+
+        game.Cancel(first);
+
+        Assert.Equal(WorkOrderState.ConfirmedNotStarted, game.StateOf(second));
+    }
+
+    // CA-16
+    [Fact]
+    public void BatchOf_WhenEveryOrderIsFinished_IsForgotten()
+    {
+        var game = new CancelWorkOrderTests.Game();
+        var (first, second) = TwoOrders(game);
+        game.Orders.JoinBatch([first, second]);
+
+        game.Execute(first);
+        Assert.NotEqual(default, game.Orders.BatchOf(first));
+        game.Execute(second);
+
+        Assert.Equal(default, game.Orders.BatchOf(first));
+        Assert.Equal(default, game.Orders.BatchOf(second));
+    }
+
+    [Fact]
+    public void BatchOf_WhenEveryOrderIsCancelled_IsForgotten()
+    {
+        var game = new CancelWorkOrderTests.Game();
+        var (first, second) = TwoOrders(game);
+        game.Orders.JoinBatch([first, second]);
+
+        game.Cancel(first);
+
+        Assert.Equal(default, game.Orders.BatchOf(first));
+        Assert.Equal(default, game.Orders.BatchOf(second));
+    }
+
+    // An order that digs five cells two metres and another that raises two a metre, far apart.
+    private static (WorkOrderId Dug, WorkOrderId Raised) TwoOrders(CancelWorkOrderTests.Game game)
+    {
+        var dug = game.Order(
+            [.. Enumerable.Range(10, 5).Select(x => new TargetCell(Cell(x, 10), new Elevation(Ground - (2 * Metre))))]);
+        var raised = game.Order(
+            [.. Enumerable.Range(40, 2).Select(x => new TargetCell(Cell(x, 40), new Elevation(Ground + Metre)))]);
+        return (dug, raised);
+    }
+
+    private static ImmutableArray<TargetCell> Dug(int x, int z) =>
+        [new TargetCell(Cell(x, z), new Elevation(Ground - (2 * Metre)))];
+
     private static CommandCodecs Codecs()
     {
         var types = new CommandTypeRegistry();
