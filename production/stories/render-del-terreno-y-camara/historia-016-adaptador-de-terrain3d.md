@@ -1,7 +1,7 @@
 # Historia 016: Terrain3D y adaptador `ITerrainView`
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (pide permiso)
+> **Estado**: Implementada (revisada; captura verificada con Terrain3D 1.1.0)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: L
