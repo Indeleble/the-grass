@@ -125,6 +125,7 @@ Tomadas una a una tras la revisión de historias. **Ninguna está aplicada todav
 | D112 | La prueba `Run_HashEachStep_PrintsOneHashPerStep` se **acorta a un día** (hoy 37 min) | SimCli |
 | D118 | Aprobada la carpeta `src/Game/Input/` | render 018 |
 | D119 | (2026-12-15) Aprobadas las carpetas `data/game/terrain_view`, `data/game/camera` y `data/game/controls` | render 015b, 015a y 006a |
+| D122 | (2026-12-15) En los cierres de un encargo cancelado, las celdas compartidas entre bordes se reparten después de descartar los bordes rechazados (cambia los volúmenes del plan) | terraformación 016b-3 / 016c |
 | D121 | (2026-12-15) Cierre de un encargo cancelado: la reserva de tierra cuenta la de los cortes del mismo cierre aunque no estén terminados (se cumple CA-74; no se cambia la regla) | terraformación 016b |
 | D120 | (2026-12-15) El lote de terraformación recalcula taludes y apoyo de los muros contando los de las demás partes (segunda pasada); puerto `IExtractionDelivery` hacia minería aprobado | terraformación 019-3 y 020 |
 | D89 | Al cancelar a medias la obra de subir o bajar un muro, **lo ya hecho se queda** y el material no usado vuelve al acopio | terraformación, especificación |
