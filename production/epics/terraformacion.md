@@ -67,12 +67,12 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 014c | Cancelar y leer el encargo de un camino | Integración | Implementada | 0003, 0016 | P-F |
 | 015 | Cancelar | Lógica | Implementada | 0003 | P-F |
 | 016 | Cierres y escalón abierto | Lógica | Lista | 0006, 0008 | P-F |
-| 017 | Agua sobre un tramo | Integración | Lista (tras hidrología 002 y 015) | 0001, 0002 | P-F |
+| 017 | Agua sobre un tramo | Integración | Implementada | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
 | 019-1 | Confirmar un lote de terraza | Lógica | Implementada | 0003 | P-F |
 | 019-2 | Balance y cancelación conjunta del lote | Lógica | Implementada | 0003 | P-F |
 | 019-3 | Taludes y muros entre las partes del lote | Lógica | Lista | 0003 | P-F |
-| 020 | Aceptación de extracción | Lógica | Lista | 0003, 0008 | P-F |
+| 020 | Aceptación de extracción | Lógica | Implementada | 0003, 0008 | P-F |
 | 021 | Evaluador del plano | Lógica | Lista | 0016 | P-F |
 | 022 | Guardado | Integración | Lista | 0012 | P-F |
 | 023 | Balances, determinismo y soak | Integración | Lista | 0002, 0007 | P-F |
