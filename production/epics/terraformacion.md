@@ -74,7 +74,9 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [016b-1](../stories/terraformacion/historia-016b-1-estado-del-escalon-abierto.md) | Estado del escalón abierto | Lógica | Implementada | 0006, 0008 | P-F |
 | [016b-2](../stories/terraformacion/historia-016b-2-cablear-la-cancelacion.md) | Cablear la cancelación con los cierres | Lógica | Implementada | 0006, 0008 | P-F |
 | [016b-3](../stories/terraformacion/historia-016b-3-tierra-de-los-cortes-del-cierre.md) | La tierra de los cortes del mismo cierre (D121) | Lógica | Implementada | 0006, 0008 | P-F |
-| [016c](../stories/terraformacion/historia-016c-cierre-sobre-un-acopio.md) | Un cierre que pisa un acopio lo vacía antes (CA-94h) | Lógica | Lista (tras 016b-3) | 0006, 0008 | P-F |
+| [016c](../stories/terraformacion/historia-016c-cierre-sobre-un-acopio.md) | Un cierre que pisa un acopio lo vacía antes (índice de la partición 016c-1 y 016c-2) | Lógica | Partida | 0006, 0008 | P-F |
+| [016c-1](../stories/terraformacion/historia-016c-1-el-vaciado-en-un-encargo.md) | El tramo de vaciado dentro de un encargo (CA-94d, CA-94e) | Lógica | Implementada | 0006, 0008 | P-F |
+| [016c-2](../stories/terraformacion/historia-016c-2-el-cierre-usa-el-vaciado.md) | El cierre que pisa un acopio usa el vaciado (CA-94h) | Lógica | Lista (tras 016c-1) | 0006, 0008 | P-F |
 | 017 | Agua sobre un tramo | Integración | Implementada | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
 | 019-1 | Confirmar un lote de terraza | Lógica | Implementada | 0003 | P-F |

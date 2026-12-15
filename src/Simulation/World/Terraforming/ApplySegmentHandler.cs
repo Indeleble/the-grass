@@ -117,13 +117,19 @@ public sealed class ApplySegmentHandler(
     // A segment that touches a store waits for its emptying to finish (rule 3, point 1).
     private bool WaitsForEmptying(in Segment segment)
     {
-        var cells = orders.Segments.CellsOf(segment.Id).ToArray().Select(target => target.Cell).ToHashSet();
+        HashSet<CellIndex>? cells = null;
         foreach (var id in orders.Segments.Of(segment.Order).ToArray())
         {
             orders.Segments.TryGet(id, out var other);
-            if (other.Task == SegmentTask.Emptying
-                && other.State is not (SegmentState.Finished or SegmentState.Cancelled)
-                && orders.Segments.CellsOf(id).ToArray().Any(target => cells.Contains(target.Cell)))
+            if (other.Task != SegmentTask.Emptying
+                || other.State is SegmentState.Finished or SegmentState.Cancelled)
+            {
+                continue;
+            }
+
+            // Only built once the order has a store to wait for, which most never have.
+            cells ??= orders.Segments.CellsOf(segment.Id).ToArray().Select(target => target.Cell).ToHashSet();
+            if (orders.Segments.CellsOf(id).ToArray().Any(target => cells.Contains(target.Cell)))
             {
                 return true;
             }
