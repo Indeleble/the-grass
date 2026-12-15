@@ -1,0 +1,107 @@
+using System;
+using System.IO;
+using System.Linq;
+using TheGrass.Content;
+using TheGrass.Simulation.Content;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Content;
+
+/// <summary>The parameters of the drawn terrain, written as data (render-del-terreno-y-camara 015b).</summary>
+public sealed class TerrainViewDataTests : IDisposable
+{
+    private static readonly string[] Substrates = ["rock", "gravel", "sand", "silt", "clay"];
+
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-terrain-view-");
+
+    public void Dispose() => _folder.Delete(recursive: true);
+
+    [Fact]
+    public void BaseData_TerrainView_HasTheCapsAndAColourPerSubstrate()
+    {
+        var view = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
+
+        Assert.Equal(2, view.RegionsPerFrameMax);
+        Assert.Equal(32, view.UploadsPerFrameMax);
+        Assert.Equal(Substrates.Order(StringComparer.Ordinal), view.SubstrateColours.Keys.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void BaseData_TerrainView_StaysOutOfTheHashOfTheContent()
+    {
+        var loaded = BaseGameContent.LoadWithPresentation(DataFolderTests.Find());
+
+        Assert.DoesNotContain(TerrainViewBinding.Name, loaded.Content.Tables.Keys);
+        Assert.Contains(TerrainViewBinding.Name, loaded.Presentation.Tables.Keys);
+    }
+
+    [Fact]
+    public void Load_SubstrateWithoutColour_IsRejectedNamingIt()
+    {
+        var error = Assert.Single(Failure(Write(colours: Colours(Substrates.Take(4)))).Errors);
+
+        Assert.Contains("clay", error.Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Load_ColourOfAnUnknownSubstrate_IsRejectedNamingIt()
+    {
+        var error = Assert.Single(Failure(Write(colours: Colours(Substrates.Append("lava")))).Errors);
+
+        Assert.Contains("lava", error.Reason, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("regions_per_frame_max")]
+    [InlineData("uploads_per_frame_max")]
+    public void Load_CapThatIsNotPositive_IsRejectedNamingIt(string cap)
+    {
+        var error = Assert.Single(Failure(Write(zeroed: cap)).Errors);
+
+        Assert.Equal(cap, error.Key.Split('.').Last());
+    }
+
+    private ContentLoadException Failure(string _) =>
+        Assert.Throws<ContentLoadException>(() => Load());
+
+    private ContentSet Load() =>
+        new ContentLoader(
+            _folder.FullName,
+            [SubstrateBinding.Table, TerrainViewBinding.Table],
+            [TerrainViewBinding.Validator]).Load();
+
+    private static string Colours(System.Collections.Generic.IEnumerable<string> ids) =>
+        string.Join(",", ids.Select(id => $$"""{ "substrate": "{{id}}", "colour": "#808080" }"""));
+
+    private string Write(string? colours = null, string? zeroed = null)
+    {
+        Copy("world/substrates/substrates.jsonc");
+        Copy("world/substrates/substrates.schema.json");
+        Copy("game/terrain_view/terrain_view.schema.json");
+        var path = Path.Combine(_folder.FullName, TerrainViewBinding.DataPath);
+        File.WriteAllText(
+            path,
+            $$"""
+            {
+              "$schema": "terrain_view.schema.json",
+              "schema_version": 1,
+              "terrain_view": [
+                {
+                  "id": "default",
+                  "regions_per_frame_max": {{(zeroed == "regions_per_frame_max" ? 0 : 2)}},
+                  "uploads_per_frame_max": {{(zeroed == "uploads_per_frame_max" ? 0 : 32)}},
+                  "substrate_colours": [{{colours ?? Colours(Substrates)}}]
+                }
+              ]
+            }
+            """);
+        return path;
+    }
+
+    private void Copy(string relative)
+    {
+        var target = Path.Combine(_folder.FullName, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(Path.Combine(DataFolderTests.Find(), relative), target, overwrite: true);
+    }
+}

@@ -1,0 +1,123 @@
+// Default bindings of the Global and Camera contexts (docs/10-sistemas/interfaz/camara-y-controles, rules 15, 16 and 19).
+// Presentation data: out of the content set and of its hash. Key names are the UI Events codes of the
+// physical key (KeyW, Digit1, Backquote, ArrowUp...). The contexts of tools, selection and panels, and the
+// keys of the layers, the colonist list and the new tools, are added by the systems that own them.
+// The name of an action is its id: what the player reads is in data/locale. The default gesture is 'press'.
+{
+  "$schema": "controls.schema.json",
+  "schema_version": 1,
+  "controls": [
+    {
+      "id": "default",
+
+      // The inputs that exist: a binding to any other fails the load.
+      "inputs": [
+        "KeyA", "KeyB", "KeyC", "KeyD", "KeyE", "KeyF", "KeyG", "KeyH", "KeyI", "KeyJ", "KeyK", "KeyL", "KeyM",
+        "KeyN", "KeyO", "KeyP", "KeyQ", "KeyR", "KeyS", "KeyT", "KeyU", "KeyV", "KeyW", "KeyX", "KeyY", "KeyZ",
+        "Digit0", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9",
+        "Numpad0", "Numpad1", "Numpad2", "Numpad3", "Numpad4", "Numpad5", "Numpad6", "Numpad7", "Numpad8", "Numpad9",
+        "NumpadAdd", "NumpadSubtract", "NumpadMultiply", "NumpadDivide", "NumpadDecimal", "NumpadEnter",
+        "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
+        "Space", "Enter", "Escape", "Tab", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown",
+        "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+        "Backquote", "Minus", "Equal", "BracketLeft", "BracketRight", "Backslash", "Semicolon", "Quote", "Comma",
+        "Period", "Slash", "IntlBackslash",
+        "mouse_left", "mouse_right", "mouse_middle", "mouse_wheel",
+      ],
+
+      // Rule 15: one level each; a higher level covers the keys of a lower one.
+      "contexts": [
+        { "id": "global", "level": 1 },
+        { "id": "camera", "level": 2 },
+      ],
+
+      // Contexts that act together. Selection joins 'no_tool' when its system adds it.
+      "profiles": [
+        { "id": "no_tool", "contexts": ["global", "camera"] },
+      ],
+
+      "actions": [
+        { "id": "pause_toggle" },
+        // One per speed of game/time/presentation.jsonc, from the slowest.
+        { "id": "speed_1" },
+        { "id": "speed_2" },
+        { "id": "speed_3" },
+        { "id": "speed_4" },
+        { "id": "speed_5" },
+        { "id": "tool_roads" },
+        { "id": "tool_terrain" },
+        { "id": "layers_toggle" },
+        { "id": "warnings_next" },
+        { "id": "warnings_previous" },
+        { "id": "warnings_list_toggle" },
+        { "id": "warnings_history_toggle" },
+        { "id": "warnings_pause_cause" },
+        { "id": "north_up" },
+        { "id": "controls_help" },
+        { "id": "quick_save" },
+        { "id": "back" },
+        { "id": "pan_forward" },
+        { "id": "pan_back" },
+        { "id": "pan_left" },
+        { "id": "pan_right" },
+        { "id": "pan_drag" },
+        { "id": "rotate_left" },
+        { "id": "rotate_right" },
+        { "id": "pitch_up" },
+        { "id": "pitch_down" },
+        { "id": "orbit" },
+        { "id": "zoom_in" },
+        { "id": "zoom_out" },
+        { "id": "zoom_wheel" },
+        { "id": "stop_following" },
+        { "id": "toggle_adaptive_rate" },
+      ],
+
+      "bindings": [
+        // Global
+        { "action": "pause_toggle", "context": "global", "input": "Space" },
+        { "action": "speed_1", "context": "global", "input": "Digit1" },
+        { "action": "speed_2", "context": "global", "input": "Digit2" },
+        { "action": "speed_3", "context": "global", "input": "Digit3" },
+        { "action": "speed_4", "context": "global", "input": "Digit4" },
+        { "action": "speed_5", "context": "global", "input": "Digit5" },
+        { "action": "tool_roads", "context": "global", "input": "KeyC" },
+        { "action": "tool_terrain", "context": "global", "input": "KeyT" },
+        { "action": "layers_toggle", "context": "global", "input": "KeyL" },
+        { "action": "warnings_next", "context": "global", "input": "Tab" },
+        { "action": "warnings_previous", "context": "global", "input": "Tab", "modifiers": ["shift"] },
+        { "action": "warnings_list_toggle", "context": "global", "input": "Backquote" },
+        { "action": "warnings_history_toggle", "context": "global", "input": "Backquote", "modifiers": ["shift"] },
+        { "action": "warnings_pause_cause", "context": "global", "input": "Tab", "modifiers": ["ctrl"] },
+        { "action": "north_up", "context": "global", "input": "KeyB" },
+        { "action": "controls_help", "context": "global", "input": "F12" },
+        { "action": "quick_save", "context": "global", "input": "KeyS", "modifiers": ["ctrl"] },
+        { "action": "back", "context": "global", "input": "Escape" },
+        { "action": "back", "context": "global", "input": "mouse_right", "gesture": "click" },
+
+        // Camera: the movement keys are held
+        { "action": "pan_forward", "context": "camera", "input": "KeyW", "gesture": "hold" },
+        { "action": "pan_forward", "context": "camera", "input": "ArrowUp", "gesture": "hold" },
+        { "action": "pan_back", "context": "camera", "input": "KeyS", "gesture": "hold" },
+        { "action": "pan_back", "context": "camera", "input": "ArrowDown", "gesture": "hold" },
+        { "action": "pan_left", "context": "camera", "input": "KeyA", "gesture": "hold" },
+        { "action": "pan_left", "context": "camera", "input": "ArrowLeft", "gesture": "hold" },
+        { "action": "pan_right", "context": "camera", "input": "KeyD", "gesture": "hold" },
+        { "action": "pan_right", "context": "camera", "input": "ArrowRight", "gesture": "hold" },
+        { "action": "pan_drag", "context": "camera", "input": "mouse_right", "gesture": "drag" },
+        { "action": "rotate_left", "context": "camera", "input": "KeyQ", "gesture": "hold" },
+        { "action": "rotate_right", "context": "camera", "input": "KeyE", "gesture": "hold" },
+        { "action": "pitch_up", "context": "camera", "input": "KeyR", "gesture": "hold" },
+        { "action": "pitch_down", "context": "camera", "input": "KeyF", "gesture": "hold" },
+        { "action": "orbit", "context": "camera", "input": "mouse_middle", "gesture": "drag" },
+        { "action": "zoom_in", "context": "camera", "input": "Equal" },
+        { "action": "zoom_in", "context": "camera", "input": "NumpadAdd" },
+        { "action": "zoom_out", "context": "camera", "input": "Minus" },
+        { "action": "zoom_out", "context": "camera", "input": "NumpadSubtract" },
+        { "action": "zoom_wheel", "context": "camera", "input": "mouse_wheel", "gesture": "wheel" },
+        { "action": "stop_following", "context": "camera", "input": "KeyG" },
+        { "action": "toggle_adaptive_rate", "context": "camera", "input": "KeyG", "modifiers": ["shift"] },
+      ],
+    },
+  ],
+}

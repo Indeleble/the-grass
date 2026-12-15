@@ -1,0 +1,60 @@
+// Camera parameters (docs/10-sistemas/interfaz/camara-y-controles, «Parámetros»).
+// Presentation data: out of the content set and of its hash. The safe range of each value is in the schema;
+// the rules between values (min height against min distance, the initial distance in the map...) are checked
+// at start-up by the camera validator.
+{
+  "$schema": "camera.schema.json",
+  "schema_version": 1,
+  "camera": [
+    {
+      "id": "default",
+
+      // F1: keyboard pan speed. F2: scale of one zoom step.
+      "pan_speed_factor": 0.5,
+      "zoom_factor": 1.25,
+
+      // Closest and farthest (F4 ceiling) distance to the pivot, and the margin of the full view.
+      "min_distance_m": 5,
+      "max_distance_cap_m": 15000,
+      "full_view_margin": 1.05,
+      "field_of_view_deg": 50,
+
+      "rotation_speed_deg_per_s": 90,
+      "pitch_speed_deg_per_s": 60,
+      "min_pitch_deg": 5,
+
+      // Start of a new game (yaw 0 is north up).
+      "initial_pitch_deg": 45,
+      "initial_distance_m": 150,
+      "initial_yaw_deg": 0,
+
+      "min_height_above_ground_m": 1.5,
+
+      // Provisional (spike R-06): far view and F7.
+      "view_distance_m": 20000,
+      "far_min_pitch_deg": 30,
+      "pitch_ref_distance_m": 1000,
+      "pitch_far_distance_m": 6000,
+
+      // F6: duration of a flight of the camera.
+      "min_flight_duration_s": 0.3,
+      "max_flight_duration_s": 1.0,
+      "flight_ref_distance_m": 2000,
+
+      "orbit_sensitivity_deg_per_px": 0.25,
+
+      // Below this angle with the ground a point under the cursor does not count (rule 10).
+      "min_grazing_angle_deg": 2,
+
+      // A new player starts without the screen edges moving the camera.
+      "edge_scroll": false,
+      "edge_margin_px": 8,
+
+      // How long the camera takes to come back once a limit stops acting.
+      "smoothing_s": 0.3,
+
+      // How far below the desired pitch the view has to be clear before it comes down from a hill.
+      "sight_hysteresis_deg": 2,
+    },
+  ],
+}

@@ -36,6 +36,30 @@ public static class BaseGameContent
             world.MaxStepsPerSecond);
     }
 
+    /// <returns>How the terrain is drawn, which only the presentation reads.</returns>
+    public static TerrainView TerrainView(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var view = Presentation<TerrainView>(loaded, TerrainViewBinding.Name);
+        return view.Get(view.IdOf(TerrainViewBinding.EntryId));
+    }
+
+    /// <returns>The camera parameters, which the presentation converts and validates.</returns>
+    public static CameraParameters Camera(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var camera = Presentation<CameraParameters>(loaded, CameraBinding.Name);
+        return camera.Get(camera.IdOf(CameraBinding.EntryId));
+    }
+
+    /// <returns>The default controls, which the presentation converts and validates.</returns>
+    public static ControlsData Controls(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var controls = Presentation<ControlsData>(loaded, ControlsBinding.Name);
+        return controls.Get(controls.IdOf(ControlsBinding.EntryId));
+    }
+
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
 
@@ -66,6 +90,9 @@ public static class BaseGameContent
         ResourceCatalogBinding.ReturnForms,
         DayBandsBinding.Table,
         TimePresentationBinding.Table,
+        TerrainViewBinding.Table,
+        CameraBinding.Table,
+        ControlsBinding.Table,
     ];
 
     private static IReadOnlyList<ParameterBinding> Parameters() =>
@@ -93,5 +120,7 @@ public static class BaseGameContent
         new RoadSurfaceValidator(),
         DayBandsBinding.Validator,
         SubstrateHydraulicsBinding.Validator,
+        TerrainViewBinding.Validator,
+        ControlsBinding.Validator,
     ];
 }

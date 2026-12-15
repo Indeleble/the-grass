@@ -1,7 +1,7 @@
 # Historia 015a: Parámetros de cámara en datos
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (pide permiso; espera a 007 y a montaje 004)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
@@ -49,8 +49,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga los datos reales, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: el test no compilaba: `CameraParameters` y `BaseGameContent.Camera` no existían (commit 5ff44feb).
+**Verde final**: CameraDataTests (6) y 1986 rápidas de Content, Architecture y Time en verde; `dotnet format` limpio. `SightHysteresisDeg` (r169) = 2 con rango 0,5–5 en el esquema. La conversión a `CameraSettings` la hará Game (el test la hace campo a campo).
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-007-ajustes-de-camara.md y production/stories/montaje/historia-004-lista-unica-del-juego-base.md
