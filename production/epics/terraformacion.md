@@ -78,7 +78,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 023 | Balances, determinismo y soak | Integración | Lista | 0002, 0007 | P-F |
 | 024 | Plantas y montones | Integración | **Bloqueada** (vegetación) | 0003, 0006 | P-F |
 | 025 | Bloqueado y revalidación | Lógica | Lista | 0003, 0006, 0008 | P-F |
-| 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Lista | 0006, 0008 | P-F |
+| 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Implementada | 0006, 0008 | P-F |
 | [027](../stories/terraformacion/historia-027-muro-libre.md) | Muro libre y un solo muro por celda | Lógica | Lista (tras 028 y 029) | 0003, 0004, 0006, 0008 | P-F |
 | [028](../stories/terraformacion/historia-028-lado-que-sujeta-el-muro-libre.md) | El muro sujeta los dos lados y solo lo descalza cortar bajo su base (D94, D95; cambia lo implementado) | Lógica | Implementada | 0003, 0006, 0008 | P-F |
 | [029](../stories/terraformacion/historia-029-cancelar-deja-los-muros.md) | Cancelar deja los muros terminados | Lógica | Implementada | 0003, 0008 | P-F |
