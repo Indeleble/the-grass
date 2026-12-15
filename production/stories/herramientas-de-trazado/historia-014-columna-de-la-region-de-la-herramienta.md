@@ -17,6 +17,12 @@
 
 **Comprobado en el código (main, 2026-12-14)**: `ViewInterest.ToolRegionChunks` existe (`src/Simulation/Publication/ViewInterest.cs`) pero nadie lo lee: la columna de esos trozos no se publica.
 
+**Hallazgo de /dev-story (2026-12-15, r186-columna)**: con las rutas de esta ficha no se puede cumplir. Comprobado contra main:
+- `PublishContext` (`IStatePublisher.cs`) no lleva el `ViewInterest`; `PublisherRegistry.Write` lo lee pero no se lo pasa a los publicadores. `TerrainPublisher` no puede saber la región.
+- `PublicationWriter.AddChunk` descarta los trozos con `StateOnly` (publicación en pausa, `PublishBetweenSteps`), así que CA-H014-3 (región nueva publicada en pausa sin ejecutar paso) exige un camino de escritura de trozos de región en ese modo, y que `PublicationPool`/`StepPublication` los entreguen aunque no sean de un paso.
+- Faltan por reclamar: `src/Simulation/Publication/IStatePublisher.cs`, `PublisherRegistry.cs`, `PublicationWriter.cs` y probablemente `PublicationPool.cs`/`StepPublication.cs`. Con `ColumnChunkSet.cs` y `TerrainPublisher.cs` son 6-7 archivos de `src/`: hay que decidir si cabe o se parte (014a: la región llega al publicador y el modo en pausa; 014b: la columna).
+- Formato de la columna `[PREGUNTA]`: los trozos son de 256 valores fijos y la pila de rellenos es de largo variable. Propuesta: capas por trozo para capa superior (sustrato, grosor), fondo (sustrato, cota) y número de rellenos, más una capa de relleno por profundidad (`ColumnFill` unmanaged: sustrato, grosor, `HasSoil`), publicando tantas profundidades como el máximo del trozo. Falta confirmar los ids de capa (la vista los fija en `TerrainViewLayers`, fuera de las rutas).
+
 ## Criterios de aceptación
 - [ ] CA-H014-1: GIVEN una vista que declara los trozos 3 y 4 como región de la herramienta WHEN termina un paso THEN la publicación lleva la columna completa de esos dos trozos y de ningún otro.
 - [ ] CA-H014-2: si la columna de un trozo de la región no cambió desde la última publicación, se reutiliza (por versión de trozo, ADR-0010 forma C); si la región se vacía, se deja de publicar.
