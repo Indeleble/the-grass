@@ -137,6 +137,8 @@ public sealed class CancelClosingTests
     public void Reserve_AClosingFillWhoseEarthComesFromAClosingCut_IsServedWhenTheCutIsDone()
     {
         var game = new ClosingGame();
+        // Takes what the cut gives, which would otherwise make a stockpile in the way of the batters.
+        game.Stockpile(0, ClosingGame.Cell(40, 40));
         var (order, _) = game.StartedOrderWithACutAndAFill();
         game.Cancel(order);
         var closing = game.ClosingSegments(order);
@@ -200,9 +202,9 @@ public sealed class CancelClosingTests
     public void Cancel_AClosingOverADryStockpile_EmptiesItBeforeTheBattersThatTouchIt()
     {
         var game = new ClosingGame();
+        var far = game.Stockpile(0, ClosingGame.Cell(40, 40));
         var (order, _, _) = game.StartedOrder();
         var trodden = game.Stockpile(TenCubicMetres, ClosingGame.Cell(2, 1));
-        var far = game.Stockpile(0, ClosingGame.Cell(40, 40));
 
         game.Cancel(order);
 
@@ -264,6 +266,7 @@ public sealed class CancelClosingTests
     {
         var game = new ClosingGame();
         var (order, _, _) = game.StartedOrder();
+        game.FillEveryStockpile();
         game.Stockpile(held, ClosingGame.Cell(2, 1));
 
         game.Cancel(order);
@@ -329,9 +332,9 @@ public sealed class CancelClosingTests
     public void Cancel_AClosingWithAnEmptying_ReservesTheEarthOfItsFillsAfterwards()
     {
         var game = new ClosingGame();
+        game.Stockpile(0, ClosingGame.Cell(40, 40));
         var (order, _) = game.StartedOrderWithACutAndAFill(rise: 1);
         game.Stockpile(TenCubicMetres, ClosingGame.Cell(2, 4));
-        game.Stockpile(0, ClosingGame.Cell(40, 40));
 
         game.Cancel(order);
 
@@ -340,6 +343,26 @@ public sealed class CancelClosingTests
         Assert.NotEmpty(fills);
         Assert.Contains(closing, id => game.TaskOf(id) == SegmentTask.Emptying);
         Assert.All(fills, id => Assert.Null(game.Orders.Segments.ReservationOf(id)));
+    }
+
+    // What the order had kept for its fills in a stockpile that is emptied is free again, or it would stay kept at a
+    // site that no longer exists.
+    [Fact]
+    public void Cancel_AClosingWithAnEmptying_FreesWhatTheOrderKeptInThatStockpile()
+    {
+        var game = new ClosingGame();
+        var far = game.Stockpile(0, ClosingGame.Cell(40, 40));
+        var (order, segments) = game.StartedOrderWithACutAndAFill(rise: 1);
+        var trodden = game.Stockpile(TenCubicMetres, ClosingGame.Cell(2, 4));
+        game.Keep(trodden, order, segments[0], TenCubicMetres);
+
+        game.Cancel(order);
+
+        Assert.Empty(CommittedEarth.Of(game.Orders, order));
+        var emptying = game.ClosingSegments(order).Single(id => game.TaskOf(id) == SegmentTask.Emptying);
+        game.Apply(emptying);
+        Assert.False(game.Stockpiles.TryGet(trodden, out _));
+        Assert.True(game.Stockpiles.ContentOf(far) >= TenCubicMetres);
     }
 
     private sealed class Carrier(StorageSites storage) : IReservationCarrier
@@ -463,6 +486,27 @@ public sealed class CancelClosingTests
             }
 
             return id;
+        }
+
+        public void FillEveryStockpile()
+        {
+            foreach (var id in Stockpiles.Ids)
+            {
+                Stockpiles.TryGet(id, out var stockpile);
+                _storage.Enter(stockpile.Site, Lot.Create(
+                    SurplusDoubles.Catalogue,
+                    "earth",
+                    Stockpiles.Capacity.CubicCentimetres - Stockpiles.ContentOf(id),
+                    [("substrate", "silt"), ("soil", "without")]));
+            }
+        }
+
+        public void Keep(StockpileId stockpile, WorkOrderId order, SegmentId cut, long quantity)
+        {
+            Stockpiles.TryGet(stockpile, out var kept);
+            var variant = Stockpiles.LotsOf(stockpile)[0].Variant;
+            _storage.Commit(kept.Site, variant, CommittedEarth.GroupOf(Orders, order), quantity);
+            Orders.Segments.Keep(cut, [new EarthSource(kept.Site, variant, quantity, cut)]);
         }
 
         public void RunWater() => _underwater.Run(default);
