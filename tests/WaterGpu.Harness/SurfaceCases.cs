@@ -27,8 +27,14 @@ internal static class SurfaceCases
     private const int MeasuredFrames = 120;
     private const double NanosecondsPerMillisecond = 1e6;
     private const double BytesPerMegabyte = 1 << 20;
-    private const string PaintBegins = "water_surface_begin";
-    private const string PaintEnds = "water_surface_end";
+    private const int MeasuredSteps = 20;
+    private const int FramesToCollect = 5;
+    private const string BeginMark = ":begin";
+    private const string EndMark = ":end";
+    private const string Alone = "refresh alone";
+    private const string Step = "step";
+    private const string AfterStep = "refresh after a step";
+    private const string Again = "refresh again";
 
     public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
     {
@@ -236,16 +242,17 @@ internal static class SurfaceCases
             : null;
     }
 
-    // CA-H024-6: ms of GPU of a refresh on the reservoir of 4 km of 029c, one per frame, and the memory of the
-    // texture.
+    // CA-H024-6: ms of GPU of a refresh on the reservoir of 4 km of 029c and the memory of the texture. A refresh is
+    // timed alone, one per frame; then after a step of the solver in the same frame, and again right after it: the
+    // first of those waits for the GPU to finish the step, the second does not.
     private static string? MeasureSurface()
     {
         var shape = new GridShape(ReadbackCases.MapSideCells, ReadbackCases.MapSideCells, ReadbackCases.MapChunkSide);
         var (bed, start) = ReadbackCases.Reservoir(shape);
+        var substeps = new CoreValley(shape, bed, start, CoreValley.TwinParameters).SubstepsAfter(start);
         var thread = new GpuRenderThread();
         var gpu = thread.Run(() => new GpuWaterSolver(shape, bed, CoreValley.TwinParameters));
-        var times = new List<double>();
-        ulong lastFrame = 0;
+        var times = new GpuTimes();
         try
         {
             thread.Run(() => gpu.Load(start));
@@ -253,9 +260,31 @@ internal static class SurfaceCases
             {
                 thread.Run(() =>
                 {
-                    lastFrame = CollectPaintTimes(times, lastFrame);
-                    PaintTimed(gpu.Surface!);
+                    times.Collect();
+                    Timed(Alone, () => Repaint(gpu.Surface!));
                 });
+            }
+
+            for (var step = 1; step <= MeasuredSteps; step++)
+            {
+                var number = step;
+                thread.Run(() =>
+                {
+                    times.Collect();
+                    gpu.TryTakeSummary(number - 1, out _);
+                    Timed(Step, () =>
+                    {
+                        gpu.BeginStep(number, new WaterStepInput(), substeps);
+                        gpu.Advance(substeps);
+                    });
+                    Timed(AfterStep, () => gpu.Surface!.Refresh());
+                    Timed(Again, () => Repaint(gpu.Surface!));
+                });
+            }
+
+            for (var frame = 0; frame < FramesToCollect; frame++)
+            {
+                thread.Run(times.Collect);
             }
         }
         finally
@@ -263,55 +292,87 @@ internal static class SurfaceCases
             thread.Run(gpu.Dispose);
         }
 
-        var sorted = times.Order().ToArray();
-        double Percentile(int percent) => sorted.Length == 0 ? double.NaN : sorted[(sorted.Length - 1) * percent / 100];
-        var median = Percentile(50);
         var megabytes = (double)shape.CellCount * ChannelsPerTexel * sizeof(float) / BytesPerMegabyte;
-        GD.Print($"measure: refresh of the surface, {shape.WidthCells} x {shape.HeightCells} cells: median "
-            + $"{median:F3} ms of GPU, p95 {Percentile(95):F3} ms, max {Percentile(100):F3} ms, "
-            + $"{sorted.Length} frames; texture {megabytes:F1} MiB");
+        GD.Print($"measure: surface of {shape.WidthCells} x {shape.HeightCells} cells, texture {megabytes:F1} MiB, "
+            + $"{substeps} substeps a step; ms of GPU: {times.Describe(Alone)}; {times.Describe(Step)}; "
+            + $"{times.Describe(AfterStep)}; {times.Describe(Again)}");
 
-        return sorted.Length == 0 ? "no time of the GPU was captured"
-            : median > MaxPaintMilliseconds ? $"a median of {median:F3} ms is over {MaxPaintMilliseconds} ms"
+        var alone = times.Median(Alone);
+        return double.IsNaN(alone) || double.IsNaN(times.Median(Again)) ? "no time of the GPU was captured"
+            : alone > MaxPaintMilliseconds ? $"a median of {alone:F3} ms is over {MaxPaintMilliseconds} ms"
             : null;
     }
 
-    private static void PaintTimed(GpuWaterSurface surface)
+    private static void Repaint(GpuWaterSurface surface)
+    {
+        surface.MarkChanged();
+        surface.Refresh();
+    }
+
+    private static void Timed(string what, Action work)
     {
         var device = RenderingServer.GetRenderingDevice();
-        surface.MarkChanged();
-        device.CaptureTimestamp(PaintBegins);
-        surface.Refresh();
-        device.CaptureTimestamp(PaintEnds);
+        device.CaptureTimestamp(what + BeginMark);
+        work();
+        device.CaptureTimestamp(what + EndMark);
     }
 
     // The timestamps of a frame come back some frames later: each frame is taken once.
-    private static ulong CollectPaintTimes(List<double> times, ulong lastFrame)
+    private sealed class GpuTimes
     {
-        var device = RenderingServer.GetRenderingDevice();
-        var frame = device.GetCapturedTimestampsFrame();
-        if (frame == lastFrame)
+        private readonly Dictionary<string, List<double>> _times = [];
+        private ulong _lastFrame;
+
+        public void Collect()
         {
-            return lastFrame;
+            var device = RenderingServer.GetRenderingDevice();
+            var frame = device.GetCapturedTimestampsFrame();
+            if (frame == _lastFrame)
+            {
+                return;
+            }
+
+            _lastFrame = frame;
+            var begins = new Dictionary<string, ulong>();
+            for (uint i = 0; i < device.GetCapturedTimestampsCount(); i++)
+            {
+                var name = device.GetCapturedTimestampName(i);
+                var time = device.GetCapturedTimestampGpuTime(i);
+                if (name.EndsWith(BeginMark, StringComparison.Ordinal))
+                {
+                    begins[name[..^BeginMark.Length]] = time;
+                }
+                else if (name.EndsWith(EndMark, StringComparison.Ordinal)
+                    && begins.Remove(name[..^EndMark.Length], out var begun))
+                {
+                    Of(name[..^EndMark.Length]).Add((time - begun) / NanosecondsPerMillisecond);
+                }
+            }
         }
 
-        ulong? begin = null;
-        for (uint i = 0; i < device.GetCapturedTimestampsCount(); i++)
+        public double Median(string what) => Percentile(what, 50);
+
+        public string Describe(string what) =>
+            $"{what} median {Median(what):F3}, p95 {Percentile(what, 95):F3}, max {Percentile(what, 100):F3} "
+            + $"({Of(what).Count})";
+
+        private double Percentile(string what, int percent)
         {
-            var name = device.GetCapturedTimestampName(i);
-            var time = device.GetCapturedTimestampGpuTime(i);
-            if (name == PaintBegins)
-            {
-                begin = time;
-            }
-            else if (name == PaintEnds && begin is { } started)
-            {
-                times.Add((time - started) / NanosecondsPerMillisecond);
-                begin = null;
-            }
+            var sorted = Of(what).Order().ToArray();
+
+            return sorted.Length == 0 ? double.NaN : sorted[(sorted.Length - 1) * percent / 100];
         }
 
-        return frame;
+        private List<double> Of(string what)
+        {
+            if (!_times.TryGetValue(what, out var times))
+            {
+                times = [];
+                _times[what] = times;
+            }
+
+            return times;
+        }
     }
 
     private static string? Painted(GpuWaterSurface surface, int[] bed, int[] water, string when)
