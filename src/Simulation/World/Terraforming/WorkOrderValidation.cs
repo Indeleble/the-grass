@@ -60,7 +60,8 @@ public sealed class WorkOrderValidation(
     internal WorkOrders Orders => orders;
 
     public WorkOrderEvaluation Evaluate(
-        ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default) => Evaluate(area, walls, default);
+        ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default) =>
+        Evaluate(area, walls, default, []);
 
     /// <summary>The highest base of the line of a wall once the area is done: what the height of a flat top is
     /// counted over (rule 9a). The line has to be on the map.</summary>
@@ -74,10 +75,19 @@ public sealed class WorkOrderValidation(
     /// <param name="road">Its other orders, and in their node those of who shares it, do not overlap it.
     /// </param>
     internal WorkOrderEvaluation Evaluate(ReadOnlySpan<TargetCell> area, in RoadSite road) =>
-        Evaluate(area, default, road);
+        Evaluate(area, default, road, []);
+
+    /// <summary>The evaluation of an order of a batch, with the walls the other parts plan counted as standing:
+    /// they hold the ground and may not lose their support (terraforming, rule 10).</summary>
+    internal WorkOrderEvaluation Evaluate(
+        ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls, IReadOnlyList<StandingWall> ofOthers) =>
+        Evaluate(area, walls, default, ofOthers);
 
     private WorkOrderEvaluation Evaluate(
-        ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls, in RoadSite road)
+        ReadOnlySpan<TargetCell> area,
+        ImmutableArray<WallLine> walls,
+        in RoadSite road,
+        IReadOnlyList<StandingWall> ofOthers)
     {
         walls = walls.IsDefault ? [] : walls;
         // Before the walls are planned: a height no material holds is no level of the map either.
@@ -95,14 +105,14 @@ public sealed class WorkOrderValidation(
         }
 
         StandingWall[] built = [.. StandingWalls.Finished(orders)];
-        var standing = new StandingWalls(terrain.Shape, built.Concat(Sections(planned)));
+        var standing = new StandingWalls(terrain.Shape, built.Concat(Sections(planned)).Concat(ofOthers));
         var surface = WithLines(
             TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area, standing), walls);
 
         // The walls of the order itself lose no support: it is built against them (rule 9).
         var reason = IsAnyWalled(walls, built)
             ? WorkOrderRejections.CellAlreadyWalled
-            : WhyNot(surface, new StandingWalls(terrain.Shape, built), road);
+            : WhyNot(surface, new StandingWalls(terrain.Shape, built.Concat(ofOthers)), road);
         if (reason != ReasonCode.None)
         {
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
@@ -134,7 +144,7 @@ public sealed class WorkOrderValidation(
         ];
     }
 
-    private static IEnumerable<StandingWall> Sections(IEnumerable<PlannedWall> walls) => walls.SelectMany(
+    internal static IEnumerable<StandingWall> Sections(IEnumerable<PlannedWall> walls) => walls.SelectMany(
         wall => wall.Sections.Select(
             section => new StandingWall(section.Cell, section.Base, section.Crown, wall.Facing)));
 
