@@ -1,0 +1,95 @@
+using System;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Water;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Water;
+
+public sealed class BucketTablesTests
+{
+    private const int Q16 = 16;
+    private const double One = 1 << Q16;
+    private const double MaxError = 1.0 / (1 << 15);
+    private const long Range = 16L << Q16;
+
+    private static readonly BucketTables Tables = new();
+
+    // Reference at double precision, from DetMath so the test stays off Math.Exp.
+    private static double Phi(double x) => x == 0 ? 1.0 : (1.0 - DetMath.Exp(-x)) / x;
+
+    private static double Psi(double x) => x == 0 ? 0.5 : (x - 1.0 + DetMath.Exp(-x)) / (x * x);
+
+    [Fact]
+    public void Phi_and_psi_stay_within_the_error_bound_on_a_fine_mesh()
+    {
+        // 4099 is coprime with the table step, so the mesh visits points between the entries.
+        for (long x = 0; x < Range; x += 4099)
+        {
+            var real = x / One;
+            Assert.True(Math.Abs((Tables.PhiQ16(x) / One) - Phi(real)) <= MaxError, $"phi at {real}");
+            Assert.True(Math.Abs((Tables.PsiQ16(x) / One) - Psi(real)) <= MaxError, $"psi at {real}");
+        }
+    }
+
+    [Theory]
+    [InlineData(16.0)]
+    [InlineData(40.0)]
+    [InlineData(1000.0)]
+    public void Beyond_the_table_both_tend_to_the_inverse_of_x(double x)
+    {
+        var xQ16 = (long)(x * One);
+
+        Assert.True(Math.Abs((Tables.PhiQ16(xQ16) / One) - (1.0 / x)) <= MaxError);
+        Assert.True(Math.Abs((Tables.PsiQ16(xQ16) / One) - (1.0 / x)) <= MaxError);
+    }
+
+    [Fact]
+    public void Zero_gives_phi_one_and_psi_one_half()
+    {
+        Assert.Equal(1 << Q16, Tables.PhiQ16(0));
+        Assert.Equal(1 << (Q16 - 1), Tables.PsiQ16(0));
+    }
+
+    [Fact]
+    public void A_negative_x_is_rejected()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Tables.PhiQ16(-1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Tables.PsiQ16(-1));
+    }
+
+    [Fact]
+    public void Both_are_non_increasing()
+    {
+        long previousPhi = long.MaxValue;
+        long previousPsi = long.MaxValue;
+        for (long x = 0; x < Range * 2; x += 977)
+        {
+            var phi = Tables.PhiQ16(x);
+            var psi = Tables.PsiQ16(x);
+            Assert.True(phi <= previousPhi && psi <= previousPsi, $"at {x}");
+            previousPhi = phi;
+            previousPsi = psi;
+        }
+    }
+
+    [Fact]
+    public void Golden_vector_of_the_two_tables()
+    {
+        // Changing the tables changes results: raise the version when this vector changes (ADR-0004 D11).
+        const int entriesPerTable = (16 * 256) + 1;
+        Assert.Equal(entriesPerTable, BucketTables.EntryCount);
+
+        long checksum = 0;
+        for (var entry = 0; entry < entriesPerTable; entry++)
+        {
+            long x = (long)entry << (Q16 - 8);
+            checksum = unchecked((checksum * 1_000_003) + Tables.PhiQ16(x));
+            checksum = unchecked((checksum * 1_000_003) + Tables.PsiQ16(x));
+        }
+
+        Assert.Equal(GoldenChecksum, checksum);
+    }
+
+    // Filled with the first green run, once the entries above are checked against the real curves.
+    private const long GoldenChecksum = 0;
+}
