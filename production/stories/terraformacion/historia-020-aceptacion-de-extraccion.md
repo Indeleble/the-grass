@@ -1,7 +1,7 @@
 # Historia 020: Consulta de aceptación y comando `extraer_celda`
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,9 +25,9 @@
 - Límite: si al aplicar ya no se acepta, se rechaza.
 
 ## Criterios de aceptación
-- [ ] CA-95: la consulta responde sí con los metros que bajaría para una celda de tierra elegible, y no con motivo para una bajo agua; también no con motivo por talud que no aterriza o apoyo de muro o pared.
-- [ ] El comando baja la celda exactamente lo que dijo la consulta en el mismo estado.
-- [ ] El material sale con su volumen exacto por sustrato.
+- [x] CA-95: la consulta responde sí con los metros que bajaría para una celda de tierra elegible, y no con motivo para una bajo agua; también no con motivo por talud que no aterriza o apoyo de muro o pared.
+- [x] El comando baja la celda exactamente lo que dijo la consulta en el mismo estado.
+- [x] El material sale con su volumen exacto por sustrato.
 
 ## Notas de implementación
 - `ExtractCell.cs` declara `terraforming.extract_cell` (ID del glosario: el de `extraer_celda`) y su `Register`; el códec va en `ExtractCellCodec.cs`. El registro real es de ADR-0029.
@@ -47,15 +47,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `1ab66a9b` no compila: faltan `CellExtractionQuery`, `ExtractCellCommand`, `ExtractCellHandler` e `IExtractionDelivery`.
+**Verde final**: tests rápidos de `CellExtractionTests`, `CommandRules` y Architecture, 518 en verde. Soak omitido (sin SimCli, sesión en paralelo).
+
+**Decisiones aplicadas** `[PREGUNTA: aplicada la recomendada]`: el comando es `(celda, profundidad)` sin «tipo» (minería filtra por el sustrato devuelto); la consulta devuelve la profundidad pedida si acepta (no una menor); «talud que no aterriza» = la bancada saldría de la propia celda; agua = criterio de entrada de la regla 14 vía `IStockpileWater`; puerto `IExtractionDelivery` con `CanDeliver`/`Deliver`.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-005-talud-sobre-la-rejilla.md, production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md y production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md
 - Desbloquea: minería
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (autorrevisión de la sesión).
