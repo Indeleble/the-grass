@@ -112,7 +112,7 @@ public sealed class WorkOrderValidation(
         // The walls of the order itself lose no support: it is built against them (rule 9).
         var reason = IsAnyWalled(walls, built)
             ? WorkOrderRejections.CellAlreadyWalled
-            : WhyNot(surface, new StandingWalls(terrain.Shape, built.Concat(ofOthers)), road);
+            : WhyNot(surface, new StandingWalls(terrain.Shape, built.Concat(ofOthers).Concat(FacesAround(surface))), road);
         if (reason != ReasonCode.None)
         {
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
@@ -124,6 +124,10 @@ public sealed class WorkOrderValidation(
             [.. WallPlan.Segments(parameters, planned), .. SegmentsOf(OwnCells(surface, area, road), surface.Footprint)],
             planned);
     }
+
+    // The faces of rock count as built walls for the support, wherever the order changes the ground (rule 9).
+    private IEnumerable<StandingWall> FacesAround(TargetSurface surface) => RockFaces.Standing(
+        terrain, substrates, surface.Cells.Where(cell => cell.Target != cell.Current).Select(cell => cell.Cell));
 
     // Where the segments of a road meet, or two roads in their node, the batters give way to the earlier one,
     // and a level it already plans is dug or filled once. The drawn area is otherwise its own, or the road

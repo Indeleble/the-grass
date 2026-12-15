@@ -13,6 +13,10 @@ public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Eleva
     /// <summary>The order that built it; the default value for one still to be confirmed.</summary>
     public WorkOrderId Order { get; init; }
 
+    /// <summary>A face of rock rather than a built wall: cutting its own rock lowers or removes it, so only a cut
+    /// beside it, under its base, takes its support away (rule 7).</summary>
+    public bool IsRock { get; init; }
+
     /// <summary>The side of the face a cell is on: 1 or -1, or 0 along the line of the wall. Neither is
     /// particular, the wall holds both (rule 9).</summary>
     public int SideOf(GridCell wall, GridCell other)
@@ -153,7 +157,7 @@ public sealed class StandingWalls
     private bool IsUndermined(StandingWall wall, Dictionary<CellIndex, int> cuts)
     {
         var at = _shape.CellAt(wall.Cell);
-        foreach (var next in Around(at).Append(at))
+        foreach (var next in wall.IsRock ? Around(at) : Around(at).Append(at))
         {
             if (cuts.TryGetValue(_shape.IndexOf(next), out var level) && level < wall.Base.Units)
             {
