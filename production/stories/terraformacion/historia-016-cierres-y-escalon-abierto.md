@@ -1,7 +1,7 @@
 # Historia 016: Taludes de cierre y escalón abierto
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Partida (2026-12-15): índice de [016a](historia-016a-calculo-de-cierres.md), [016b](historia-016b-cablear-los-cierres.md) y [016c](historia-016c-cierre-sobre-un-acopio.md); los criterios de abajo se reparten entre ellas
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
