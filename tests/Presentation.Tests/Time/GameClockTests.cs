@@ -72,13 +72,17 @@ public sealed class GameClockTests
         var time = new ManualTime();
         using var runner = new RenderBoundRunner(render);
         using var clock = Clock(runner, time, runner, render.Close);
+        using var stop = new CancellationTokenSource();
+        const int stepsToPublish = 3;
         var published = 0;
 
+        // No wall-clock measure: the frames go on until the runner thread has published some steps, however late
+        // the scheduler runs it. A frame that waited for its step would never return, and only that hits the patience.
         var frames = Task.Factory.StartNew(
             () =>
             {
                 clock.ChooseSpeed(FiftyTimes);
-                for (var frame = 0; frame < 100; frame++)
+                while (published < stepsToPublish && !stop.IsCancellationRequested)
                 {
                     time.Now += FrameLength;
                     published += clock.Frame().Count;
@@ -89,8 +93,10 @@ public sealed class GameClockTests
             TaskCreationOptions.LongRunning,
             TaskScheduler.Default);
 
-        Assert.True(await Finishes(frames), "a frame waited for the step that waits for it");
-        Assert.True(published > 0);
+        var finished = await Finishes(frames);
+        await stop.CancelAsync();
+        Assert.True(finished, "a frame waited for the step that waits for it");
+        Assert.True(published >= stepsToPublish);
     }
 
     // CA-H007-4: releasing with a step in flight on the render thread ends: the render thread is closed first.
