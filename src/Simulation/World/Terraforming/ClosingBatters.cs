@@ -47,6 +47,8 @@ internal sealed class ClosingBatters(
 {
     private const double CellM = GridResolve.CellSizeMm / 1000.0;
 
+    public ITerrainReader Terrain => terrain;
+
     public ClosingPlan Plan(ClosingRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -117,7 +119,7 @@ internal sealed class ClosingBatters(
             edge.Kind == SegmentKind.Cut ? volumes.Soil.Sum(material => material.Volume.CubicCentimetres) : 0);
         if (CauseOf(request, run, batter, beside, isUnlanded) is { } cause)
         {
-            run.OpenSteps.Add(new OpenStep(edge, cause, beside));
+            run.OpenSteps.Add(new OpenStep(edge, cause, [.. beside.OrderBy(cell => cell.Value)]));
             return;
         }
 

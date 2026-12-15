@@ -111,4 +111,18 @@ public sealed class PublicationWriter
             _pool.Writing.AddChunk(layer, chunkIndex, version, values);
         }
     }
+
+    /// <summary>
+    /// Like <see cref="AddChunk{T}"/> for a chunk of the region of the open tool, which the view asked for and no step
+    /// has delivered: it is also written when a step is published again between steps, and not into a full snapshot,
+    /// which the region never belongs to. Same exceptions as <see cref="AddChunk{T}"/>.
+    /// </summary>
+    public void AddRegionChunk<T>(LayerId layer, int chunkIndex, long version, ReadOnlySpan<T> values)
+        where T : unmanaged
+    {
+        if (WholeLayers is null)
+        {
+            _pool.Writing.AddChunk(layer, chunkIndex, version, values);
+        }
+    }
 }

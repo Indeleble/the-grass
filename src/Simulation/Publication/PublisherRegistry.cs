@@ -105,7 +105,7 @@ public sealed class PublisherRegistry : IStepPublisher
     // The interest is read once per publication, so that the whole of it is built for the same one.
     private void Write(in StepContext context, ViewInterest interest)
     {
-        var publish = new PublishContext(context);
+        var publish = new PublishContext(context, ToolRegionChunks: interest.ToolRegionChunks);
         _pool.Open(context.Step, context.Date);
         foreach (var publisher in _publishers)
         {
