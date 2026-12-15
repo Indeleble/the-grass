@@ -31,6 +31,13 @@ internal static class WorkOrderBatch
     internal static IEnumerable<WorkOrderPart> PartsOf(in ConfirmWorkOrderCommand command) =>
         command.Batch.Insert(0, new WorkOrderPart(command.Area, command.Walls));
 
+    /// <summary>What each part is, in the order of the parts.</summary>
+    internal static List<WorkOrderEvaluation> EvaluateAll(
+        WorkOrderValidation validation, IEnumerable<WorkOrderPart> parts) =>
+    [
+        .. parts.Select(part => validation.Evaluate(part.Area.AsSpan(), part.Walls)),
+    ];
+
     internal static ReasonCode Check(IReadOnlyList<WorkOrderEvaluation> parts)
     {
         foreach (var part in parts)

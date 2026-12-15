@@ -94,6 +94,89 @@ public class WorkOrderBatchTests
         Assert.Contains(SegmentTask.Cut, tasks);
     }
 
+    // CA-H019-3a: the wall of a later part is as good as a built one.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Confirm_ACutThatUnderminesTheWallOfAnotherPart_RejectsTheWholeBatch(bool wallFirst)
+    {
+        var game = new Game();
+        var walled = Walled();
+        var undermining = Part(DugBesideTheWall());
+
+        var outcome = wallFirst
+            ? game.Confirm(walled.Area, walled.Walls, undermining)
+            : game.Confirm(undermining.Area, walled);
+
+        Assert.False(outcome.Applied);
+        Assert.Equal(WorkOrderRejections.WallWithoutSupport, outcome.Reason);
+        Assert.Equal(0, game.Orders.Count);
+    }
+
+    // CA-H019-3b: the wall of another part holds the fill beside it, as a built one does.
+    [Fact]
+    public void Evaluate_AFillBesideTheWallOfAnotherPart_IsWorkedOutAgainstThatWall()
+    {
+        var game = new Game();
+        var walled = Walled();
+        var fill = new WorkOrderPart([new TargetCell(Cell(11, 39), new Elevation(Ground + (2 * Metre)))]);
+
+        var alone = game.Evaluate(fill);
+        var inBatch = game.EvaluateBatch(walled, fill)[1];
+
+        Assert.NotEqual(Describe(alone), Describe(inBatch));
+    }
+
+    // CA-H019-3c
+    [Fact]
+    public void Evaluate_TheOrderOfTheParts_DoesNotChangeWhatEachOneIs()
+    {
+        var game = new Game();
+        var walled = Walled();
+        var fill = new WorkOrderPart([new TargetCell(Cell(11, 39), new Elevation(Ground + (2 * Metre)))]);
+
+        var forward = game.EvaluateBatch(walled, fill);
+        var backward = game.EvaluateBatch(fill, walled);
+
+        Assert.Equal(Describe(forward[0]), Describe(backward[1]));
+        Assert.Equal(Describe(forward[1]), Describe(backward[0]));
+    }
+
+    // CA-H019-3d
+    [Fact]
+    public void Evaluate_PartsWithoutWalls_AreWhatTheyAreAlone()
+    {
+        var game = new Game();
+        var first = Part(Cut(10, 10));
+        var second = Part(Cut(30, 30));
+
+        var inBatch = game.EvaluateBatch(first, second);
+
+        Assert.Equal(Describe(game.Evaluate(first)), Describe(inBatch[0]));
+        Assert.Equal(Describe(game.Evaluate(second)), Describe(inBatch[1]));
+    }
+
+    private static string Describe(WorkOrderEvaluation evaluation) => string.Join(
+        '|',
+        evaluation.Reason,
+        string.Join(',', evaluation.Footprint.Select(cell => cell.Value)),
+        string.Join(
+            ',',
+            evaluation.Segments.SelectMany(segment => segment.Cells.Select(cell => $"{cell.Cell.Value}:{cell.Target.Units}"))));
+
+    // A wall along x at z = 40, with its ground dug a metre.
+    private static WorkOrderPart Walled()
+    {
+        CellIndex[] line = [Cell(10, 40), Cell(11, 40), Cell(12, 40)];
+        return new WorkOrderPart(
+            [.. line.Select(cell => new TargetCell(cell, new Elevation(Ground - Metre)))],
+            [new WallLine([.. line], StepDirection.North, Stone)]);
+    }
+
+    // Two metres down, beside the end of the wall: below its base.
+    private static ImmutableArray<TargetCell> DugBesideTheWall() =>
+        [new TargetCell(Cell(13, 41), new Elevation(Ground - (2 * Metre)))];
+
     [Fact]
     public void ServiceOrder_WithoutABatch_IsByOrderAndSegment()
     {
@@ -308,6 +391,7 @@ public class WorkOrderBatchTests
     private sealed class Game
     {
         private readonly CommandQueue _queue;
+        private readonly WorkOrderValidation _validation;
 
         public Game(CellIndex? building = null)
         {
@@ -322,7 +406,7 @@ public class WorkOrderBatchTests
             var stockpiles = SurplusDoubles.Empty(resources);
             var id = stockpiles.Add([new CellIndex((Side * Side) - 1)], new StorageSites(resources).Create());
             stockpiles.MarkPrepared(id);
-            var validation = new WorkOrderValidation(
+            _validation = new WorkOrderValidation(
                 terrain,
                 Substrates,
                 TerraformingSamples.Parameters,
@@ -331,7 +415,7 @@ public class WorkOrderBatchTests
             var types = new CommandTypeRegistry();
             ConfirmWorkOrder.Register(types);
             _queue = new CommandQueue(types, new EmitterTable(["validation"], []));
-            _queue.RegisterHandler(new ConfirmWorkOrderHandler(validation, Orders));
+            _queue.RegisterHandler(new ConfirmWorkOrderHandler(_validation, Orders));
         }
 
         private static IReadOnlyList<Substrate> Substrates { get; } =
@@ -356,6 +440,15 @@ public class WorkOrderBatchTests
 
         public CommandOutcome Confirm(ImmutableArray<TargetCell> area, ImmutableArray<WallLine> walls) =>
             Send(new ConfirmWorkOrderCommand(area, walls));
+
+        public CommandOutcome Confirm(
+            ImmutableArray<TargetCell> area, ImmutableArray<WallLine> walls, params WorkOrderPart[] batch) =>
+            Send(new ConfirmWorkOrderCommand(area, walls, [.. batch]));
+
+        public WorkOrderEvaluation Evaluate(WorkOrderPart part) => EvaluateBatch(part)[0];
+
+        public List<WorkOrderEvaluation> EvaluateBatch(params WorkOrderPart[] parts) =>
+            WorkOrderBatch.EvaluateAll(_validation, parts);
 
         public SegmentTask TaskOf(SegmentId id)
         {
