@@ -71,7 +71,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
 | 019-1 | Confirmar un lote de terraza | Lógica | Implementada | 0003 | P-F |
 | 019-2 | Balance y cancelación conjunta del lote | Lógica | Implementada | 0003 | P-F |
-| 019-3 | Taludes y muros entre las partes del lote | Lógica | Lista | 0003 | P-F |
+| 019-3 | Taludes y muros entre las partes del lote | Lógica | Implementada | 0003 | P-F |
 | 020 | Aceptación de extracción | Lógica | Implementada | 0003, 0008 | P-F |
 | 021 | Evaluador del plano | Lógica | Lista | 0016 | P-F |
 | 022 | Guardado | Integración | Lista | 0012 | P-F |
