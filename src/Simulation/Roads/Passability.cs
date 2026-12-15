@@ -26,6 +26,10 @@ public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, I
 
     public ReadOnlySpan<ulong> SectorsChangedThisStep => _changes.Sectors;
 
+    public int SectorCount => grid.SectorCount;
+
+    public int SectorsRelabelledThisStep { get; private set; }
+
     public long RouteGridStep { get; private set; }
 
     public long DailyChangeStep { get; private set; }
