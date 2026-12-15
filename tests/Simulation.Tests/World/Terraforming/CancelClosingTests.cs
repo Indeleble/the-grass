@@ -282,6 +282,26 @@ public sealed class CancelClosingTests
         Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
     }
 
+    // Each of the two would fit in the other, but both go: the room has to be outside all that the batters tread.
+    [Fact]
+    public void Cancel_AClosingOverTwoStockpilesThatOnlyFitInEachOther_StillEnds()
+    {
+        var game = new ClosingGame();
+        var (order, _, _) = game.StartedOrder();
+        game.FillEveryStockpile();
+        game.Stockpile(1, ClosingGame.Cell(1, 1));
+        game.Stockpile(1, ClosingGame.Cell(4, 1));
+
+        game.Cancel(order);
+
+        foreach (var id in game.ClosingSegments(order))
+        {
+            game.Apply(id);
+        }
+
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
+    }
+
     // An empty stockpile needs no room: its emptying only takes it away.
     [Fact]
     public void Cancel_AClosingOverAnEmptyStockpile_TakesItAway()
