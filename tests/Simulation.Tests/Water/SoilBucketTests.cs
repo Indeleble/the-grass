@@ -66,7 +66,7 @@ public sealed class SoilBucketTests
                 Soil.SetWater(new CellIndex(cell), (uint)Fine(waterMm));
             }
 
-            Bucket = new SoilBucket(Layers, Soil, Tables, MaxTranspirationQ16: (int)(0.8 * One));
+            Bucket = new SoilBucket(Layers, Soil, Tables, maxTranspirationQ16: (int)(0.8 * One));
         }
 
         public SoilLayers Layers { get; }
@@ -202,9 +202,9 @@ public sealed class SoilBucketTests
     {
         var ground = new Ground(Layer(180, 20), waterMm: 170);
 
-        var flows = RunDay(ground, Input(0, 0, 0, 0) with { AquiferRoom = Fine(1) }, days: 2);
+        var flows = ground.Bucket.Step(Cell, 4 * One, Input(0, 0, 0, 0) with { AquiferRoom = Fine(1) });
 
-        Assert.True(flows.Percolation <= Fine(1));
+        Assert.Equal(Fine(1), flows.Percolation);
     }
 
     // CA-10c: more plants never percolate less, whatever they ask to transpire.

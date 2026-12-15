@@ -1,7 +1,7 @@
 # Historia 020: Cubo del suelo: evaporación, plantas y percolación
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -52,8 +52,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: commit ec5aec4d; no compilaba (tipos `SoilBucket`, `OpenWaterEvaporation` y `ShoreCover` sin implementar).
+**Verde final**: `SoilBucketTests` y `OpenWaterEvaporationTests` en verde; rápidas y `Water` en verde; build sin warnings; `dotnet format` limpio. Sin soak (hash de partida sin cambios: nada lo usa aún).
+
+## Revisión de código
+Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SoilBucket.cs, OpenWaterEvaporation.cs, ShoreCover.cs
+1. Corregido: constante `Unit` sin uso en SoilBucket y literal «et0_mm_dia» en comentarios (lo detectó SpanishRemnantsTests) — arreglado en el commit de cierre.
+2. D19 (películas de los trozos que la superficie no calcula, historia 040) no se implementa aquí: depende de la 040 — Consecuencia: la evaporación libre solo toca la lámina de `WaterState` hasta que exista la 040 — Propuesta: deuda (disparador: historia 040).
+3. CA-13d: `ShoreCover.At` recorre el radio por celda en cada subpaso — Consecuencia: coste en mapas grandes — Propuesta: medir con SimCli.
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-017-capas-derivadas-del-suelo.md; historia-018-infiltracion-en-dos-clases.md; historia-019-tablas-phi-y-psi.md
