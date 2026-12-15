@@ -1,0 +1,107 @@
+using System;
+using System.IO;
+using System.Linq;
+using TheGrass.Content;
+using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Tests.Hosting;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Tests.Content;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Input;
+
+/// <summary>The default bindings of the global and camera contexts, written as data (render-del-terreno-y-camara 006a).</summary>
+public sealed class ControlsDataTests : IDisposable
+{
+    private readonly DirectoryInfo _copy = Directory.CreateTempSubdirectory("thegrass-controls-");
+
+    public void Dispose() => _copy.Delete(recursive: true);
+
+    // CA-29 and CA-29b on the real data, without keyboard layouts (006b).
+    [Fact]
+    public void BaseData_Controls_PassTheBindingValidator()
+    {
+        var data = LoadBase();
+
+        var faults = BindingValidator.Validate(CatalogueOf(data), BindingsOf(data), []);
+
+        Assert.Empty(faults);
+    }
+
+    [Fact]
+    public void BaseData_Controls_HaveTheKeysOfRule19ForGlobalAndCamera()
+    {
+        var bindings = BindingsOf(LoadBase());
+
+        Assert.Contains(new InputBinding("pause_toggle", "global", "Space"), bindings);
+        Assert.Contains(new InputBinding("speed_3", "global", "Digit3"), bindings);
+        Assert.Contains(new InputBinding("quick_save", "global", "KeyS", Modifiers: KeyModifiers.Ctrl), bindings);
+        Assert.Contains(new InputBinding("pan_forward", "camera", "KeyW", Gesture: InputGesture.Hold), bindings);
+        Assert.Contains(new InputBinding("orbit", "camera", "mouse_middle", Gesture: InputGesture.Drag), bindings);
+        Assert.Contains(new InputBinding("zoom_wheel", "camera", "mouse_wheel", Gesture: InputGesture.Wheel), bindings);
+    }
+
+    [Fact]
+    public void BaseData_Controls_HaveOneSpeedKeyPerSpeedOfTheClock()
+    {
+        var loaded = BaseGameContent.LoadWithPresentation(RepositoryData.Find());
+        var speeds = BaseGameContent.Time(loaded).Presentation.Speeds.Count;
+
+        var speedActions = LoadBase().Actions.Count(action => action.Id.StartsWith("speed_", StringComparison.Ordinal));
+
+        Assert.Equal(speeds, speedActions);
+    }
+
+    // The data of a mistake: a key that does not exist, named by file and action.
+    [Fact]
+    public void Load_UnknownKey_FailsNamingTheFileAndTheAction()
+    {
+        Rewrite("\"input\": \"KeyW\"", "\"input\": \"Banana\"");
+
+        var failure = Assert.Throws<ContentLoadException>(() => BaseGameContent.LoadWithPresentation(_copy.FullName));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Equal(ControlsBinding.DataPath, error.File);
+        Assert.Contains("pan_forward", error.Reason, StringComparison.Ordinal);
+        Assert.Contains("Banana", error.Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Controls_StayOutOfTheHashOfTheData()
+    {
+        var before = BaseGameContent.Load(RepositoryData.Find()).Hash;
+        Rewrite("\"id\": \"camera\", \"level\": 2", "\"id\": \"camera\", \"level\": 3");
+
+        Assert.Equal(before, BaseGameContent.Load(_copy.FullName).Hash);
+    }
+
+    private static ControlsData LoadBase() =>
+        BaseGameContent.Controls(BaseGameContent.LoadWithPresentation(RepositoryData.Find()));
+
+    // The conversion that Game does: Content does not reference Presentation.
+    private static ActionCatalogue CatalogueOf(ControlsData data) => new(
+        [.. data.Actions.Select(action => new ActionDefinition(action.Id, action.HasButton))],
+        [.. data.Contexts.Select(context => new InputContext(context.Id, context.Level))],
+        [.. data.Profiles.Select(profile => new InputProfile(profile.Id, profile.Contexts))],
+        data.Inputs.ToHashSet());
+
+    private static InputBinding[] BindingsOf(ControlsData data) =>
+    [
+        .. data.Bindings.Select(binding => new InputBinding(
+            binding.Action,
+            binding.Context,
+            binding.Input,
+            KeyBasis.Position,
+            binding.Modifiers.Aggregate(KeyModifiers.None, (all, name) => all | Enum.Parse<KeyModifiers>(name, ignoreCase: true)),
+            Enum.Parse<InputGesture>(binding.Gesture.Replace("_", string.Empty, StringComparison.Ordinal), ignoreCase: true))),
+    ];
+
+    private void Rewrite(string from, string to)
+    {
+        DataCopy.Of(RepositoryData.Find(), _copy.FullName);
+        var path = Path.Combine(_copy.FullName, ControlsBinding.DataPath);
+        var text = File.ReadAllText(path);
+        Assert.Contains(from, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(from, to, StringComparison.Ordinal));
+    }
+}
