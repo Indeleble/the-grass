@@ -1,7 +1,7 @@
 # Historia 026: Vaciar lo pisado: acopios y almacenamientos
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -48,8 +48,22 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit 29ba5657): los 9 tests de `ClearingOfStoresTests` fallan con `NotImplementedException` (firmas sin cuerpo).
+**Verde final** (commit 0f314153): los 9 en verde; `Category!=Slow` de la solución en verde salvo 2 tests de arquitectura (el editor de terreno y `IStorageSites` solo se dan a manejadores), corregidos dando el almacenamiento por llamada y devolviendo las ediciones de terreno; esos tests, los de Terraforming (567 rápidas, 12 lentas) y el formato, en verde. Sin soak (decisión de la sesión).
+
+## Decisiones de diseño
+- El vaciado de un acopio es atómico (`IStorageSites.Move`); el coste del transporte lo lleva el trabajo del tramo. Lo reservado o comprometido viaja con su reserva por `IReservationCarrier` (su dueño la reasigna).
+- Un almacenamiento de logística lo vacía su dueño por `IStoragePort.Empty`; terraformación solo decide cuándo (agua) y el orden.
+- Si los demás acopios no tienen sitio, no se mueve nada (`NoRoom`): no se pierde contenido. [PREGUNTA: aplicada la recomendada — el desbordamiento a un acopio automático nuevo queda sin hacer: pendiente de decidir con quien cablee el tramo]
+- CA-94f: ya se cumplía con el cierre por contenido de `Stockpiles.OccupancyOf`; el test lo fija.
+
+## Pendiente de cablear (fuera de los 4 archivos)
+`SegmentOrder` (pone los vaciados antes de los cortes), `WorkOrderValidation.SegmentsOf`/`Definition` (crea los tramos `SegmentTask.Emptying` desde `plan.Clearings`) y el manejador que llama a `ClearingOfStores.Clear` y aplica las ediciones, con `UnderwaterProcess` para el estado Bajo agua del tramo.
+
+## Revisión de código
+Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ClearingOfStores.cs, IStoragePort.cs, SegmentPlan.cs
+1. `RoomsOutside` hace `footprint.Contains` sobre una colección que puede ser un array: coste lineal por celda con huellas grandes — Consecuencia: lentitud solo con huellas muy grandes — Propuesta: medir con SimCli al cablear el tramo.
+2. El tramo de vaciado aún no está en `SegmentOrder` ni en la validación — Consecuencia: ningún encargo real lo ejecuta hasta cablearlo — Propuesta: historia 016 o una de cableado (disparador: CA-94h).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-010b-2a-sobrante-y-acopio-automatico.md y production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md
