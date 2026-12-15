@@ -34,10 +34,10 @@ public sealed class ClosingBatterTests
 
         Assert.Empty(plan.OpenSteps);
         Assert.All(plan.Batters, batter => Assert.Equal(SegmentKind.Cut, batter.Edge.Kind));
+        // 2.14 m of run for 1 m of drop: a cell is 2 m wide, so the batter takes the first cell only.
         var row = LevelsInRow(plan);
-        Assert.Equal([EdgeX + 1, EdgeX + 2], row.Keys.Order());
-        Assert.InRange(row[EdgeX + 1], Ground, Ground + Metre);
-        Assert.InRange(row[EdgeX + 2], row[EdgeX + 1] + 1, Ground + Metre);
+        Assert.Equal([EdgeX + 1], row.Keys);
+        Assert.InRange(row[EdgeX + 1], Ground + 4_600, Ground + 4_700);
         Assert.All(plan.Batters, batter => Assert.Equal(0, batter.TakesCm3));
         Assert.True(plan.Batters.Sum(batter => batter.GivesCm3) > 0);
     }
@@ -51,8 +51,8 @@ public sealed class ClosingBatterTests
         Assert.Empty(plan.OpenSteps);
         Assert.All(plan.Batters, batter => Assert.Equal(SegmentKind.Fill, batter.Edge.Kind));
         var row = LevelsInRow(plan);
-        Assert.Equal([EdgeX + 1, EdgeX + 2], row.Keys.Order());
-        Assert.True(row[EdgeX + 1] > row[EdgeX + 2]);
+        Assert.Equal([EdgeX + 1], row.Keys);
+        Assert.InRange(row[EdgeX + 1], Ground + Metre - 4_700, Ground + Metre - 4_600);
         Assert.True(plan.Batters.Sum(batter => batter.TakesCm3) > 0);
     }
 
@@ -87,8 +87,8 @@ public sealed class ClosingBatterTests
 
         Assert.Empty(plan.OpenSteps);
         var row = LevelsInRow(plan);
-        Assert.Equal([EdgeX + 1, EdgeX + 2], row.Keys.Order());
-        Assert.All(row.Values, level => Assert.InRange(level, Ground + (2 * Metre), Ground + (3 * Metre)));
+        Assert.Equal([EdgeX + 1], row.Keys);
+        Assert.InRange(row[EdgeX + 1], Ground + (2 * Metre) + 4_600, Ground + (2 * Metre) + 4_700);
     }
 
     // CA-74: the cut is worked out first although its edge has the higher cell, and its earth feeds the fill.
@@ -110,10 +110,11 @@ public sealed class ClosingBatterTests
     public void Plan_TheEarthIsEnoughToTheLastCubicCentimetre_ReservesItAll()
     {
         var scene = new Scene(Heights.HighWest);
-        var needed = scene.Plan(Kept(10), earthCm3: long.MaxValue).Batters.Sum(batter => batter.TakesCm3);
+        var edge = Cell(EdgeX, Row);
+        var needed = scene.PlanOne(edge, earthCm3: long.MaxValue).Batters.Sum(batter => batter.TakesCm3);
 
-        var enough = scene.Plan(Kept(10), earthCm3: needed);
-        var short_ = scene.Plan(Kept(10), earthCm3: needed - 1);
+        var enough = scene.PlanOne(edge, earthCm3: needed);
+        var short_ = scene.PlanOne(edge, earthCm3: needed - 1);
 
         Assert.Empty(enough.OpenSteps);
         Assert.Equal(needed, enough.Batters.Sum(batter => batter.TakesCm3));
@@ -157,7 +158,7 @@ public sealed class ClosingBatterTests
     [Fact]
     public void Plan_TheBatterUndermineAWall_LeavesAStepThatLosesSupport()
     {
-        var wall = new StandingWall(Cell(EdgeX + 3, Row), new Elevation(Ground + Metre), new Elevation(Ground + Metre + 5_000), StepDirection.East);
+        var wall = new StandingWall(Cell(EdgeX + 2, Row), new Elevation(Ground + Metre), new Elevation(Ground + Metre + 5_000), StepDirection.East);
         var scene = new Scene(Heights.HighEast) { Walls = [wall] };
 
         var plan = scene.PlanOne(Cell(EdgeX, Row), earthCm3: 0);

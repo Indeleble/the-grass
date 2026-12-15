@@ -19,7 +19,8 @@ public enum OpenStepCause : byte
 /// each by cell: the order the closings are worked out in.</summary>
 public readonly record struct ClosingEdgeId(CellIndex Cell, SegmentKind Kind) : IComparable<ClosingEdgeId>
 {
-    public int CompareTo(ClosingEdgeId other) => throw new NotImplementedException();
+    public int CompareTo(ClosingEdgeId other) =>
+        Kind != other.Kind ? Kind.CompareTo(other.Kind) : Cell.Value.CompareTo(other.Cell.Value);
 
     public static bool operator <(ClosingEdgeId left, ClosingEdgeId right) => left.CompareTo(right) < 0;
 
@@ -35,6 +36,9 @@ internal sealed record OpenStep(ClosingEdgeId Edge, OpenStepCause Cause, IReadOn
 
 internal static class OpenSteps
 {
+    /// <summary>Whether a drop is steeper than the steepest earth stands at: 25.00 degrees is not vertical, 25.01
+    /// is.</summary>
+    /// <param name="riseUnits">In units of elevation.</param>
     public static bool HasVerticalDrop(double riseUnits, double runM, double limitDeg) =>
-        throw new NotImplementedException();
+        riseUnits > ColumnGround.RisePerM(limitDeg) * runM;
 }
