@@ -59,7 +59,9 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 012b-2 | Ejecutar la demolición de un muro | Lógica | Implementada | 0003, 0006, 0008 | P-F |
 | 012b-3 | Lo que queda del muro sigue sujetando | Lógica | Implementada | 0003, 0008 | P-F |
 | 013a | Datos de la generación a la vista | Lógica | Implementada | 0008, 0009 | — |
-| 013 | Roca y paredes | Lógica | Parcial (CA-68 y 68b hechos; falta partirla) | 0008, 0009 | P-F |
+| 013 | Roca: volumen vivo de los afloramientos (CA-68 y 68b) | Lógica | Implementada |
+| 013b | Piedra del corte y referencia de roca | Lógica | Lista |
+| 013c | Cara de roca y paredes | Lógica | Lista | 0008, 0009 | P-F |
 | 014a-1 | Puerto, lector y grupo del camino | Integración | Implementada | 0016, 0003, 0008 | P-F |
 | 014a-2 | Plataforma de la unión | Integración | Implementada | 0016, 0003, 0008 | P-F |
 | 014a-3 | Nodos compartidos | Integración | Implementada | 0016, 0003 | P-F |

@@ -1,7 +1,7 @@
 # Historia 013: Roca: piedra, afloramientos y paredes
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Parcial (solo CA-68 y CA-68b; el resto necesita tocar validación, lotes y aplicación de tramos, fuera de las rutas reclamadas)
+> **Estado**: Implementada (solo CA-68 y CA-68b; partida el 2026-12-15: la piedra y la referencia de roca pasan a la 013b y la cara de roca y las paredes a la 013c)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
