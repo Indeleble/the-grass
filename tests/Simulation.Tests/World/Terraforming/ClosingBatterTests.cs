@@ -203,6 +203,23 @@ public sealed class ClosingBatterTests
         Assert.Equal(OpenStepCause.UnderWater, Assert.Single(plan.OpenSteps).Cause);
     }
 
+    // D122: a cell two borders share goes to one that is closed, so a rejected border takes none from the other.
+    [Fact]
+    public void Plan_ABorderIsRejected_TheOtherOneKeepsTheCellsTheyShare()
+    {
+        var (first, second) = (Cell(EdgeX, Row), Cell(EdgeX, Row + 1));
+        var alone = new Scene(Heights.HighEast).PlanOne(second, earthCm3: 0);
+        var treadOnTheFirstOnly = Cell(EdgeX + 1, Row - 1);
+        var scene = new Scene(Heights.HighEast) { Around = { Occupied = cell => cell == treadOnTheFirstOnly } };
+
+        var plan = scene.Plan([first, second], earthCm3: 0);
+
+        Assert.Equal(OpenStepCause.Treads, Assert.Single(plan.OpenSteps).Cause);
+        Assert.Equal(
+            alone.Batters.SelectMany(batter => batter.Cells).Select(cell => cell.Cell),
+            plan.Batters.SelectMany(batter => batter.Cells).Select(cell => cell.Cell));
+    }
+
     // CA-76c: 25.00 degrees is no vertical drop; 25.01 is.
     [Theory]
     [InlineData(25.00, false)]
