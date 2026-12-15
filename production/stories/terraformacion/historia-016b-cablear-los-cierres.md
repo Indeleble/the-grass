@@ -1,7 +1,9 @@
 # Historia 016b: Cablear los cierres en la cancelación y guardar el escalón abierto
 
+> Índice de la partición. Fichas: [016b-1 estado del escalón abierto](historia-016b-1-estado-del-escalon-abierto.md) (Implementada), [016b-2 cablear la cancelación](historia-016b-2-cablear-la-cancelacion.md) (Implementada) y [016b-3 la tierra de los cortes del mismo cierre](historia-016b-3-tierra-de-los-cortes-del-cierre.md) (Lista). Los criterios de abajo se reparten: CA-56, CA-76a, CA-76b y el hash, en la 016b-1; CA-21c, CA-93e, CA-52, CA-05d y CA-93i, en la 016b-2; CA-75 completo y CA-41b con corte (D121), en la 016b-3.
+
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: **Bloqueada** (2026-12-15: pasa de 6 archivos de `src`; partición propuesta abajo, a la espera de la principal)
+> **Estado**: **Partida** (2026-12-15) en 016b-1, 016b-2 y 016b-3; esta ficha es el índice
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
