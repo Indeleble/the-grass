@@ -130,6 +130,70 @@ public sealed class CancelClosingTests
         Assert.Empty(game.ClosingSegments(order));
     }
 
+    // CA-74 (wiring), CA-41b: the fill of a closing is served with the earth of the cut of the same closing, once the
+    // cut is done, and never goes through waiting for earth.
+    [Fact]
+    public void Reserve_AClosingFillWhoseEarthComesFromAClosingCut_IsServedWhenTheCutIsDone()
+    {
+        var game = new ClosingGame();
+        var (order, _) = game.StartedOrderWithACutAndAFill();
+        game.Cancel(order);
+        var closing = game.ClosingSegments(order);
+        var fill = closing.First(id => game.TaskOf(id) == SegmentTask.Fill);
+        var cuts = closing.Where(id => game.TaskOf(id) == SegmentTask.Cut).ToArray();
+        Assert.NotEmpty(cuts);
+        Assert.Null(game.Orders.Segments.ReservationOf(fill));
+
+        Assert.Equal(0, game.Reserve(fill));
+        Assert.Equal(SegmentState.Pending, game.StateOf(fill));
+        foreach (var cut in cuts)
+        {
+            game.Apply(cut);
+        }
+
+        Assert.Equal(1, game.Reserve(fill));
+        Assert.NotNull(game.Orders.Segments.ReservationOf(fill));
+        Assert.Equal(SegmentState.Pending, game.StateOf(fill));
+    }
+
+    // CA-41b: the fill of a closing that finds its earth in a stockpile reserves all of it when the order is
+    // cancelled and never waits.
+    [Fact]
+    public void Cancel_AClosingFillWithEarthInAStockpile_ReservesItAtOnce()
+    {
+        var game = new ClosingGame();
+        var (order, _) = game.StartedOrderWithACutAndAFill(rise: 1);
+
+        game.Cancel(order);
+
+        var fills = game.ClosingSegments(order).Where(id => game.TaskOf(id) == SegmentTask.Fill).ToArray();
+        Assert.NotEmpty(fills);
+        Assert.Contains(fills, id => game.Orders.Segments.ReservationOf(id) is not null);
+        Assert.All(fills, id => Assert.Equal(SegmentState.Pending, game.StateOf(id)));
+    }
+
+    // CA-75: what the order had reserved in a stockpile that would be empty without it goes back first, so the
+    // closing reserves it.
+    [Fact]
+    public void Cancel_WhenTheOrderHeldTheOnlyEarth_TheClosingFillReservesIt()
+    {
+        var game = new ClosingGame();
+        var order = game.Orders.Create(
+            [ClosingGame.Dig(ClosingGame.Row(0)), ClosingGame.Raise(ClosingGame.Row(3), 1), ClosingGame.Raise(ClosingGame.Row(4).Take(3).ToArray(), 1)],
+            [.. ClosingGame.Row(0), .. ClosingGame.Row(3), .. ClosingGame.Row(4)]);
+        var segments = game.Orders.Segments.Of(order).ToArray();
+        game.Apply(segments[0]);
+        game.Apply(segments[1]);
+        Assert.Equal(1, game.Reserve(segments[2]));
+
+        game.Cancel(order);
+
+        var fills = game.ClosingSegments(order).Where(id => game.TaskOf(id) == SegmentTask.Fill).ToArray();
+        Assert.NotEmpty(fills);
+        Assert.Empty(game.Orders.OpenStepsOf(order));
+        Assert.All(fills, id => Assert.NotNull(game.Orders.Segments.ReservationOf(id)));
+    }
+
     private sealed class Water : IStockpileWater
     {
         private readonly Dictionary<CellIndex, int> _depths = [];
@@ -201,12 +265,13 @@ public sealed class CancelClosingTests
             var types = new CommandTypeRegistry();
             ApplySegment.Register(types);
             CancelWorkOrder.Register(types);
+            ReserveEarth.Register(types);
             _queue = new CommandQueue(types, new EmitterTable(["works"], []));
             _queue.RegisterHandler(new ApplySegmentHandler(
                 Terrain, new TerrainEditor(Terrain), Orders, surplus, storage, TerraformingSamples.Parameters));
-            _queue.RegisterHandler(new CancelWorkOrderHandler(
-                Orders, storage, new EarthReservations(stockpiles, placement, materials, TerraformingSamples.Parameters),
-                closing));
+            var reservations = new EarthReservations(stockpiles, placement, materials, TerraformingSamples.Parameters);
+            _queue.RegisterHandler(new CancelWorkOrderHandler(Orders, storage, reservations, closing));
+            _queue.RegisterHandler(new ReserveEarthHandler(Terrain, Orders, reservations, storage));
         }
 
         public TerrainGrid Terrain { get; }
@@ -234,6 +299,31 @@ public sealed class CancelClosingTests
             return (order, done, Row(1));
         }
 
+        // Row 0 is dug and row 3 is raised, both finished; rows 1 and 4 were to follow and are not.
+        public (WorkOrderId Order, SegmentId[] Done) StartedOrderWithACutAndAFill(int rise = 3)
+        {
+            var order = Orders.Create(
+                [Dig(Row(0)), Dig(Row(1)), Raise(Row(3), rise), Dig(Row(4))], [.. Row(0), .. Row(1), .. Row(3), .. Row(4)]);
+            var all = Orders.Segments.Of(order).ToArray();
+            Apply(all[0]);
+            Apply(all[2]);
+            return (order, all);
+        }
+
+        public static SegmentDefinition Raise(CellIndex[] cells, int metres) => new(
+            SegmentTask.Fill,
+            new Duration(1),
+            [.. cells.Select(cell => new TargetCell(cell, new Elevation(Ground + (metres * Metre))))]);
+
+        public SegmentTask TaskOf(SegmentId id)
+        {
+            Orders.Segments.TryGet(id, out var segment);
+            return segment.Task;
+        }
+
+        public long Reserve(SegmentId segment) => SendCount(_queue.SinkForSystem("works")
+            .Emit(new ReserveEarthCommand([segment])));
+
         public SegmentId[] ClosingSegments(WorkOrderId order) => [.. Orders.Segments.Of(order).ToArray().Where(id =>
             Orders.Segments.TryGet(id, out var segment) && segment.IsClosing)];
 
@@ -254,6 +344,8 @@ public sealed class CancelClosingTests
             Assert.True(Orders.Segments.TryGet(id, out var segment));
             return segment.State;
         }
+
+        private long SendCount(CommandTicket ticket) => Send(ticket).ResultValue;
 
         private CommandOutcome Send(CommandTicket ticket)
         {

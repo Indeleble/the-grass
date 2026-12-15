@@ -64,7 +64,7 @@ internal sealed class ClosingBatters(
             [
                 .. batters.Cells.Where(cell => owners[cell.Cell] == edge).OrderBy(cell => cell.Cell.Value),
             ];
-            Close(request, run, (edge, beside), (cells, batters.Unlanded.Contains(edge.Cell)));
+            Close(request, run, new Border(edge, beside, batters.Unlanded.Contains(edge.Cell)), cells);
         }
 
         return new ClosingPlan(run.Batters, run.OpenSteps);
@@ -97,15 +97,10 @@ internal sealed class ClosingBatters(
             : kind == SegmentKind.Cut ? level < held.Level : level > held.Level;
 
     // Nothing to do where the face is all rock: the batter finds no cell to change.
-    private void Close(
-        ClosingRequest request,
-        Run run,
-        (ClosingEdgeId Edge, List<CellIndex> Beside) border,
-        (PlannedCell[] Cells, bool IsUnlanded) result)
+    private void Close(ClosingRequest request, Run run, Border border, PlannedCell[] cells)
     {
-        var (edge, beside) = border;
-        var (cells, isUnlanded) = result;
-        if (cells.Length == 0 && !isUnlanded)
+        var edge = border.Edge;
+        if (cells.Length == 0 && !border.IsUnlanded)
         {
             return;
         }
@@ -117,24 +112,23 @@ internal sealed class ClosingBatters(
             cells,
             edge.Kind == SegmentKind.Fill ? volumes.Fill.CubicCentimetres : 0,
             edge.Kind == SegmentKind.Cut ? volumes.Soil.Sum(material => material.Volume.CubicCentimetres) : 0);
-        if (CauseOf(request, run, batter, beside, isUnlanded) is { } cause)
+        if (CauseOf(request, run, batter, border) is { } cause)
         {
-            run.OpenSteps.Add(new OpenStep(edge, cause, [.. beside.OrderBy(cell => cell.Value)]));
+            run.OpenSteps.Add(new OpenStep(edge, cause, [.. border.Beside.OrderBy(cell => cell.Value)]));
             return;
         }
 
         run.Accept(batter);
     }
 
-    private OpenStepCause? CauseOf(
-        ClosingRequest request, Run run, ClosingBatter batter, List<CellIndex> beside, bool isUnlanded)
+    private OpenStepCause? CauseOf(ClosingRequest request, Run run, ClosingBatter batter, Border border)
     {
-        if (around.IsRoad(batter.Edge.Cell) && beside.Any(around.IsRoad))
+        if (around.IsRoad(batter.Edge.Cell) && border.Beside.Any(around.IsRoad))
         {
             return OpenStepCause.BetweenRoads;
         }
 
-        if (isUnlanded)
+        if (border.IsUnlanded)
         {
             return OpenStepCause.NotLanding;
         }
@@ -221,6 +215,9 @@ internal sealed class ClosingBatters(
 
         return batters;
     }
+
+    // A border to close: its edge, the cells of the step beside it and whether its batter finds no ground to land on.
+    private sealed record Border(ClosingEdgeId Edge, List<CellIndex> Beside, bool IsUnlanded);
 
     // What has been worked out so far: the earth left and the cells already taken.
     private sealed class Run(long earthCm3)

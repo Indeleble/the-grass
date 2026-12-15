@@ -111,12 +111,15 @@ public sealed class ReserveEarthHandler(
             }
             else
             {
-                // Refused for a closing batter, which never waits (rule 12).
-                orders.TryMove(
-                    segment,
-                    found.Task == SegmentTask.Wall
-                        ? SegmentState.WaitingForMaterial
-                        : SegmentState.WaitingForEarth);
+                // A closing batter never waits: it is served when the cuts of its closing are done (rule 12).
+                if (!found.IsClosing)
+                {
+                    orders.TryMove(
+                        segment,
+                        found.Task == SegmentTask.Wall
+                            ? SegmentState.WaitingForMaterial
+                            : SegmentState.WaitingForEarth);
+                }
             }
         }
 
@@ -143,7 +146,8 @@ public sealed class ReserveEarthHandler(
         (CommittedEarth.IsAwaitingEarth(orders, id) || IsAwaitingWall(id))
         && orders.Segments.TryGet(id, out var segment)
         && orders.TryGetState(segment.Order, out var state)
-        && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
+        && (state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started
+            || (state == WorkOrderState.Closing && segment.IsClosing));
 
     // A wall segment without a wall asks for nothing.
     private bool IsAwaitingWall(SegmentId id) =>

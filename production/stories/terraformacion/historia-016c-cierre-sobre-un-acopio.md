@@ -1,7 +1,7 @@
 # Historia 016c: Un cierre que pisa un acopio lo vacía antes
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 016b)
+> **Estado**: Bloqueada: hay que partirla (2026-12-15)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -25,6 +25,12 @@ Parte de la historia 016 (ver [índice](historia-016-cierres-y-escalon-abierto.m
 - src/Simulation/World/Terraforming/WorkOrderValidation.cs
 - src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs
 - tests/Simulation.Tests/World/Terraforming/ClosingBatterTests.cs
+
+## Partición propuesta (sesión r188-tierra, 2026-12-15)
+Al empezar se ve que el tramo `SegmentTask.Emptying` no existe más que en el enum y en la tabla de transiciones: ningún código lo crea, lo ordena ni lo aplica (`IsPendingWork` de `ApplySegmentHandler` solo admite corte, relleno, muro y derribo; `UnderwaterProcess` solo evalúa cortes; `ClosingSurroundings.IsOccupied` cuenta un acopio seco como pisada y daría escalón abierto «Treads»). Un cierre con un tramo de vaciado que nadie aplica no terminaría nunca. Hacerlo entero son 8 o más archivos de `src` y toca `ApplySegmentHandler`, fuera de las rutas reclamadas. Se propone:
+- **016c-1: el tramo de vaciado en un encargo.** `SegmentOrder`, `WorkOrderValidation.SegmentsOf`/`Definition`, `ValidationModeExecutor`, `ApplySegmentHandler` (rama `Emptying` que llama a `ClearingOfStores.Clear`, aplica sus ediciones y deja el tramo en Bajo agua si `UnderWater`; recibe `ClearingOfStores`), `UnderwaterProcess` (evalúa también los vaciados). CA-94d/e de la 026, ya cumplidos como cálculo.
+- **016c-2: el cierre lo usa (CA-94h).** `CancelWorkOrderHandler` (añade el vaciado antes de los tramos del cierre que pisan el acopio), `ClosingSurroundings` (un acopio seco con contenido no es pisada; con agua, escalón abierto), `WorkOrders.AddClosingSegment` si hace falta. Depende de 016c-1.
+Rutas nuevas a reclamar para la 016c-1: `src/Simulation/World/Terraforming/ApplySegmentHandler.cs` y sus tests.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):

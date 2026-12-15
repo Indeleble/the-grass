@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using TheGrass.Simulation.World.Terrain;
 
@@ -16,11 +15,7 @@ internal sealed class ClosingSurroundings(
     IStockpileWater water,
     TerraformingParameters parameters) : IClosingSurroundings
 {
-    // A unit of measure, not balance: the hysteresis is in metres and the water in millimetres.
-    private const double MillimetresPerMetre = 1000;
-
-    private readonly int _entersAtMm =
-        stockpiles.VisibleDepthMm + (int)Math.Round(parameters.UnderwaterHysteresisM * MillimetresPerMetre);
+    private readonly int _entersAtMm = UnderwaterProcess.EntersAtMm(stockpiles, parameters);
 
     public bool IsRoad(CellIndex cell) => roads.At(cell).Count > 0;
 

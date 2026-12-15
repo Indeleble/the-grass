@@ -218,11 +218,12 @@ public static class CommittedEarth
     private static IEnumerable<SegmentId> SegmentsOfGroup(WorkOrders orders, WorkOrderId order) =>
         orders.SharingEarthWith(order).SelectMany(member => orders.Segments.Of(member).ToArray());
 
-    // Those of an order given up neither ask for anything nor will dig anything.
+    // Those of an order given up neither ask for anything nor will dig anything; those of its closing do, and the
+    // earth of a closing cut is kept for the closing fills (rule 12).
     private static IEnumerable<SegmentId> LiveSegmentsOfGroup(WorkOrders orders, WorkOrderId order) =>
         orders.SharingEarthWith(order)
             .Where(member => orders.TryGetState(member, out var state)
-                && state is not (WorkOrderState.Closing or WorkOrderState.Cancelled))
+                && state != WorkOrderState.Cancelled)
             .SelectMany(member => orders.Segments.Of(member).ToArray());
 }
 
