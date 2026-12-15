@@ -1,7 +1,7 @@
 # Historia 013c: Cara de roca y paredes
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,9 +25,9 @@
 - Límite: ninguno.
 
 ## Criterios de aceptación
-- [ ] La cara de roca a la vista es una entidad; cortarla la rebaja.
-- [ ] CA-86a: otro encargo que solo corta roca en las celdas de una pared es construible y la rebaja.
-- [ ] CA-86b: uno ajeno que rellena en ellas también lo es, y la pared sobre limo se trata como dice el criterio.
+- [x] La cara de roca a la vista es una entidad; cortarla la rebaja.
+- [x] CA-86a: otro encargo que solo corta roca en las celdas de una pared es construible y la rebaja.
+- [x] CA-86b: uno ajeno que rellena en ellas también lo es, y la pared sobre limo se trata como dice el criterio.
 
 ## Notas de implementación
 - `RockFaces.cs` es el archivo que la 013 dejó sin hacer; la validación de paredes toca `WorkOrderValidation.cs` y `WallSupport.cs`.
@@ -48,15 +48,15 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: f9ad5bdc, no compila (falta RockFaces).
+**Verde final**: 584 rápidas y 12 lentas de Terraforming en verde; build sin avisos; formato limpio. Revisión propia: sin bloqueos. Sin soak (desviación anotada); el hash de la partida no cambia (la cara de roca se deriva, no se guarda).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-013-roca-y-paredes.md (parte hecha); no a la vez con otra historia que edite `WorkOrderValidation.cs`
 - Desbloquea: historia 016 de esta épica, con la 013b
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado.
