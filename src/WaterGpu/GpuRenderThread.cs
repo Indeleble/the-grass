@@ -34,11 +34,17 @@ public sealed class GpuRenderThread
             return work();
         }
 
-        // Once closed nothing is queued: the engine would call it after .NET has shut down (TD-514).
-        ThrowIfClosed();
+        // Once closed nothing is queued: the engine would call it after .NET has shut down (TD-514). Counted before
+        // the check, so that whoever settles the owed calls after closing sees a work that passed it.
+        Interlocked.Increment(ref _owed);
+        if (_closed.Task.IsCompleted)
+        {
+            Interlocked.Decrement(ref _owed);
+            ThrowIfClosed();
+        }
+
         var call = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var observer = Observer;
-        Interlocked.Increment(ref _owed);
         RenderingServer.CallOnRenderThread(Callable.From(() => Execute(call, work, observer)));
         Task.WaitAny(call.Task, _closed.Task);
 
