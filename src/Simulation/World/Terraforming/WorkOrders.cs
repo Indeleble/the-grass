@@ -137,6 +137,19 @@ public sealed partial class WorkOrders : IHashableState
         }
     }
 
+    /// <summary>Makes the orders one batch, named after the first. Its walls are served before everything else.
+    /// </summary>
+    internal void JoinBatch(IReadOnlyList<WorkOrderId> members)
+    {
+        foreach (var member in members)
+        {
+            if (_table.TryGetRow(member, out var row))
+            {
+                _batches[row] = members[0].Value;
+            }
+        }
+    }
+
     /// <summary>The order, not finished nor cancelled, whose footprint holds the cell: what whoever places a
     /// building or a stockpile has to ask (terraforming, rule 11).</summary>
     public bool TryGetUnfinishedAt(CellIndex cell, out WorkOrderId order)
@@ -212,18 +225,51 @@ public sealed partial class WorkOrders : IHashableState
     /// <summary>False, and nothing changes, if the transition is not in the table.</summary>
     public bool TryMove(SegmentId id, SegmentState to) => Segments.TryMove(id, to);
 
-    /// <summary>Appends every segment by (order id, segment id), the order in which they are served.</summary>
+    /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The walls
+    /// of a batch go first, where its first order stands: the cuts of one order may rest on the walls of
+    /// another.</summary>
     public void AppendInServiceOrder(List<SegmentId> into)
     {
         ArgumentNullException.ThrowIfNull(into);
+        var wallsDone = new HashSet<long>();
         foreach (var row in _table.LiveRows)
         {
+            var batch = _batches[row];
+            if (batch != 0 && wallsDone.Add(batch))
+            {
+                AppendWallsOfBatch(batch, into);
+            }
+
             foreach (var segment in Segments.Of(_table.IdAt(row)))
             {
-                into.Add(segment);
+                if (batch == 0 || !IsWall(segment))
+                {
+                    into.Add(segment);
+                }
             }
         }
     }
+
+    private void AppendWallsOfBatch(long batch, List<SegmentId> into)
+    {
+        foreach (var row in _table.LiveRows)
+        {
+            if (_batches[row] != batch)
+            {
+                continue;
+            }
+
+            foreach (var segment in Segments.Of(_table.IdAt(row)))
+            {
+                if (IsWall(segment))
+                {
+                    into.Add(segment);
+                }
+            }
+        }
+    }
+
+    private bool IsWall(SegmentId id) => Segments.TryGet(id, out var segment) && segment.Task == SegmentTask.Wall;
 
     public void WriteState(ICanonicalWriter writer)
     {
@@ -232,6 +278,7 @@ public sealed partial class WorkOrders : IHashableState
         writer.WriteBlock<WorkOrderState>(_states.Rows);
         writer.WriteBlock<WorkOrderState>(_blockedFrom.Rows);
         writer.WriteBlock<long>(_roadGroups.Rows);
+        writer.WriteBlock<long>(_batches.Rows);
         foreach (var footprint in _footprints.Rows)
         {
             writer.WriteCount(footprint.Length);

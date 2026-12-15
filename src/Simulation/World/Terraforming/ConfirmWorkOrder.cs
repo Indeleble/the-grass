@@ -22,27 +22,28 @@ public readonly record struct ConfirmWorkOrderCommand(
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",
-        Version: 4,
+        Version: 5,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
     public static string? CheckShape(in ConfirmWorkOrderCommand command)
     {
-        if (command.Area.IsEmpty && command.Walls.IsEmpty)
+        var first = ConfirmWorkOrder.CheckPart(command.Area, command.Walls);
+        if (first is not null)
         {
-            return "it has no cells";
+            return first;
         }
 
-        var seen = new HashSet<CellIndex>(command.Area.Length);
-        foreach (var (cell, _) in command.Area)
+        foreach (var (area, walls) in command.Batch)
         {
-            if (!seen.Add(cell))
+            var part = ConfirmWorkOrder.CheckPart(area, walls);
+            if (part is not null)
             {
-                return $"cell {cell.Value} is repeated";
+                return part;
             }
         }
 
-        return ConfirmWorkOrder.CheckWalls(command.Walls);
+        return null;
     }
 }
 
@@ -55,6 +56,25 @@ public static class ConfirmWorkOrder
         ArgumentNullException.ThrowIfNull(types);
         types.Register<ConfirmWorkOrderCommand, WorkOrders>(
             ConfirmWorkOrderCommand.Declaration, ConfirmWorkOrderCommand.CheckShape);
+    }
+
+    internal static string? CheckPart(ImmutableArray<TargetCell> area, ImmutableArray<WallLine> walls)
+    {
+        if (area.IsDefaultOrEmpty && walls.IsDefaultOrEmpty)
+        {
+            return "it has no cells";
+        }
+
+        var seen = new HashSet<CellIndex>(area.IsDefault ? 0 : area.Length);
+        foreach (var (cell, _) in area.IsDefault ? [] : area)
+        {
+            if (!seen.Add(cell))
+            {
+                return $"cell {cell.Value} is repeated";
+            }
+        }
+
+        return CheckWalls(walls.IsDefault ? [] : walls);
     }
 
     // A cell holds one wall.
