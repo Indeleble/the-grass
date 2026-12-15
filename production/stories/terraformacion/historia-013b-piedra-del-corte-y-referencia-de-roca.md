@@ -1,7 +1,7 @@
 # Historia 013b: Piedra del corte y referencia de roca
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada (cableado del predicado pendiente, ver Evidencias)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -49,8 +49,15 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: build roto, faltaban `TerrainGrid.ReferenceSurface` y `WorkOrders.AppendInServiceOrder(into, feedsWall)` (commit 5f573069).
+**Verde final**: RockStoneTests 4/4 y Terraforming 546/546; rápidas ver informe de sesión.
+**Hecho**: CA-10a/10d ya estaban cubiertos por `StockpileSurplusTests.Cut_OfRock_EntersAsStone` (la roca sale del `tipo`, sustrato "granite"). Referencia: `TerrainGrid.ReferenceSurface(cell)`, no cambia con las obras (no se añadió a `ITerrainReader`: otro archivo de `src`). Orden: la sobrecarga con predicado pone los cortes que dan piedra antes de los muros de su encargo o lote.
+**Pendiente (cableado, fuera de los archivos de la historia)**: quien sirve el lote (`ValidationModeExecutor.cs` y el servicio real de Obras) debe pasar el predicado «corte de roca pendiente de un muro de piedra que espera piedra»; necesita terreno, sustratos y estado de los muros. También exponer `ReferenceSurface` en `ITerrainReader` cuando lo lea la 013c o la raíz de composición.
+
+## Revisión de código
+Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainGrid.cs, WorkOrders.cs, RockStoneTests.cs
+1. La sobrecarga con predicado recorría todas las filas por cada orden sin lote (O(n²)) — Consecuencia: coste por paso en cada llamada — Propuesta: arreglado en el commit de revisión de la 013b.
+2. El predicado no está cableado en ningún servicio — Consecuencia: CA-46 solo se cumple con quien llame con predicado — Propuesta: deuda (disparador: historia que monte el servicio de Obras o la raíz de composición, ADR-0029).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-013-roca-y-paredes.md (parte hecha) y production/stories/terraformacion/historia-013a-datos-de-generacion-a-la-vista.md

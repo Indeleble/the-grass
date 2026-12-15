@@ -306,7 +306,7 @@ public sealed partial class WorkOrders : IHashableState
             var batch = _batches[row];
             if (batch == 0)
             {
-                AppendWhere(other => other == row, feedsWall, into);
+                AppendPicked(row, feedsWall, into);
             }
             else if (batchesDone.Add(batch))
             {
@@ -328,17 +328,20 @@ public sealed partial class WorkOrders : IHashableState
     {
         foreach (var row in _table.LiveRows)
         {
-            if (!isInGroup(row))
+            if (isInGroup(row))
             {
-                continue;
+                AppendPicked(row, isPicked, into);
             }
+        }
+    }
 
-            foreach (var segment in Segments.Of(_table.IdAt(row)))
+    private void AppendPicked(int row, Func<SegmentId, bool> isPicked, List<SegmentId> into)
+    {
+        foreach (var segment in Segments.Of(_table.IdAt(row)))
+        {
+            if (isPicked(segment))
             {
-                if (isPicked(segment))
-                {
-                    into.Add(segment);
-                }
+                into.Add(segment);
             }
         }
     }
