@@ -1,0 +1,36 @@
+// Keyboard layouts (docs/10-sistemas/interfaz/camara-y-controles, rule 20): the letter that each physical key
+// writes. Key names are the UI Events codes of the physical key, as in controls.jsonc. Presentation data: out of
+// the content set and of its hash. A key that writes no letter (the comma of AZERTY on KeyM) is not listed.
+{
+  "$schema": "keyboard_layouts.schema.json",
+  "schema_version": 1,
+  "keyboard_layouts": [
+    {
+      "id": "qwerty",
+      "letters_by_physical_key": {
+        "KeyA": "a", "KeyB": "b", "KeyC": "c", "KeyD": "d", "KeyE": "e", "KeyF": "f", "KeyG": "g", "KeyH": "h",
+        "KeyI": "i", "KeyJ": "j", "KeyK": "k", "KeyL": "l", "KeyM": "m", "KeyN": "n", "KeyO": "o", "KeyP": "p",
+        "KeyQ": "q", "KeyR": "r", "KeyS": "s", "KeyT": "t", "KeyU": "u", "KeyV": "v", "KeyW": "w", "KeyX": "x",
+        "KeyY": "y", "KeyZ": "z",
+      },
+    },
+    {
+      "id": "azerty",
+      "letters_by_physical_key": {
+        "KeyA": "q", "KeyB": "b", "KeyC": "c", "KeyD": "d", "KeyE": "e", "KeyF": "f", "KeyG": "g", "KeyH": "h",
+        "KeyI": "i", "KeyJ": "j", "KeyK": "k", "KeyL": "l", "Semicolon": "m", "KeyN": "n", "KeyO": "o", "KeyP": "p",
+        "KeyQ": "a", "KeyR": "r", "KeyS": "s", "KeyT": "t", "KeyU": "u", "KeyV": "v", "KeyW": "z", "KeyX": "x",
+        "KeyY": "y", "KeyZ": "w",
+      },
+    },
+    {
+      "id": "qwertz",
+      "letters_by_physical_key": {
+        "KeyA": "a", "KeyB": "b", "KeyC": "c", "KeyD": "d", "KeyE": "e", "KeyF": "f", "KeyG": "g", "KeyH": "h",
+        "KeyI": "i", "KeyJ": "j", "KeyK": "k", "KeyL": "l", "KeyM": "m", "KeyN": "n", "KeyO": "o", "KeyP": "p",
+        "KeyQ": "q", "KeyR": "r", "KeyS": "s", "KeyT": "t", "KeyU": "u", "KeyV": "v", "KeyW": "w", "KeyX": "x",
+        "KeyY": "z", "KeyZ": "y",
+      },
+    },
+  ],
+}

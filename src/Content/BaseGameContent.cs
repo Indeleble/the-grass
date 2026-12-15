@@ -61,8 +61,12 @@ public static class BaseGameContent
     }
 
     /// <returns>The keyboard layouts, which the presentation converts.</returns>
-    public static IReadOnlyList<KeyboardLayoutData> KeyboardLayouts(LoadedContent loaded) =>
-        throw new NotImplementedException();
+    public static IReadOnlyList<KeyboardLayoutData> KeyboardLayouts(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var layouts = Presentation<KeyboardLayoutData>(loaded, KeyboardLayoutBinding.Name);
+        return [.. Enumerable.Range(0, layouts.Count).Select(layouts.Get)];
+    }
 
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
@@ -97,6 +101,7 @@ public static class BaseGameContent
         TerrainViewBinding.Table,
         CameraBinding.Table,
         ControlsBinding.Table,
+        KeyboardLayoutBinding.Table,
     ];
 
     private static IReadOnlyList<ParameterBinding> Parameters() =>
