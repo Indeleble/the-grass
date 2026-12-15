@@ -1,7 +1,7 @@
 # Historia 013: Roca: piedra, afloramientos y paredes
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Parcial (solo CA-68 y CA-68b; el resto necesita tocar validación, lotes y aplicación de tramos, fuera de las rutas reclamadas)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -45,8 +45,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: build roto, faltaba la clase de volumen vivo (commit e4a26393). Nota: la clase se llama `LiveOutcrops` en `Outcrops.cs` porque `EarthReservations` ya usa `Outcrops` de MapGeneration.
+**Verde final**: RockTests 5/5 (CA-68, CA-68b). Pendiente: CA-10a/d, referencia en TerrainGrid, cara de roca, CA-46, CA-86a/b.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/terraformacion/historia-010b-2a-sobrante-y-acopio-automatico.md y production/stories/terraformacion/historia-013a-datos-de-generacion-a-la-vista.md (con ella, `generacion-del-mapa/historia-013` y `020`, implementadas). No depende de `generacion-del-mapa/historia-022` (bloqueada, y no es la que da los datos).

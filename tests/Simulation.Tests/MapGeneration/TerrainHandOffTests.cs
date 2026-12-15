@@ -66,6 +66,62 @@ public sealed class TerrainHandOffTests
             Enumerable.Range(0, grid.Shape.CellCount).Count(cell => grid.Column(new CellIndex(cell)).FillCount > 0));
     }
 
+    [Fact]
+    public void HandOff_CarriesTheOutcropsInTheOrderOfGeneration()
+    {
+        var (valley, handOff) = (Valley.Value, TerrainHandOff.Of(Valley.Value));
+        var made = valley.Skeleton.Outcrops;
+
+        Assert.NotEmpty(made);
+        Assert.Equal(made.Count, handOff.Outcrops.Count);
+        Assert.Equal(handOff.Outcrops.Count, handOff.Outcrops.Select(o => o.Id).Distinct().Count());
+        for (var i = 0; i < made.Count; i++)
+        {
+            Assert.Equal(made[i].Volume, handOff.Outcrops[i].InitialVolume);
+            Assert.Equal(
+                made[i].Cells.Select(c => (c.Cell, c.Base)),
+                handOff.Outcrops[i].Cells.Select(c => (c.Cell.Value, c.Base)));
+        }
+    }
+
+    [Fact]
+    public void HandOff_CarriesTheStaticWaterMap()
+    {
+        var (valley, handOff) = (Valley.Value, TerrainHandOff.Of(Valley.Value));
+        var (made, water) = (valley.Water, handOff.StaticWater);
+
+        Assert.NotEmpty(made.Channel);
+        Assert.Equal(made.Channel, water.Channel.Select(c => c.Value));
+        Assert.Equal(made.Wadis, water.Wadis.Select(c => c.Value));
+        Assert.Equal(made.Meanders, water.Meanders.Select(c => c.Value));
+        Assert.Equal(made.Pond, water.Pond.Select(c => c.Value));
+        Assert.Equal(made.Entries, water.Entries.Select(c => c.Value));
+        Assert.Equal(made.Exits, water.Exits.Select(c => c.Value));
+    }
+
+    [Fact]
+    public void HandOff_MadeTwiceFromTheSameValley_GivesTheSameData()
+    {
+        var first = TerrainHandOff.Of(Valley.Value);
+        var second = TerrainHandOff.Of(Generate());
+
+        Assert.Equal(first.Outcrops, second.Outcrops, new OutcropComparer());
+        Assert.Equal(first.StaticWater.Channel, second.StaticWater.Channel);
+        Assert.Equal(first.StaticWater.Wadis, second.StaticWater.Wadis);
+        Assert.Equal(first.StaticWater.Meanders, second.StaticWater.Meanders);
+        Assert.Equal(first.StaticWater.Pond, second.StaticWater.Pond);
+        Assert.Equal(first.StaticWater.Entries, second.StaticWater.Entries);
+        Assert.Equal(first.StaticWater.Exits, second.StaticWater.Exits);
+    }
+
+    private sealed class OutcropComparer : IEqualityComparer<InitialOutcrop>
+    {
+        public bool Equals(InitialOutcrop? x, InitialOutcrop? y) =>
+            x!.Id == y!.Id && x.InitialVolume == y.InitialVolume && x.Cells.SequenceEqual(y.Cells);
+
+        public int GetHashCode(InitialOutcrop obj) => obj.Id.GetHashCode(StringComparison.Ordinal);
+    }
+
     [Trait("Category", "Slow")]
     [Fact]
     public void SavedAndLoadedOverTheValleyMadeAgain_HasTheSameHash()

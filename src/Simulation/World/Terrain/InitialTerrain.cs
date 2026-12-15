@@ -40,4 +40,11 @@ public sealed record InitialTerrain
 
     /// <summary>The cells of the edge where the river leaves, by cell index; on the same terms.</summary>
     public IReadOnlyList<CellIndex> RiverOutlets { get; init; } = [];
+
+    /// <summary>The outcrops in the order of generation. Not read by the grid: terraforming takes them at the
+    /// start of the game, and they are never saved.</summary>
+    public IReadOnlyList<InitialOutcrop> Outcrops { get; init; } = [];
+
+    /// <summary>The static water map, on the same terms.</summary>
+    public InitialStaticWater StaticWater { get; init; } = new();
 }
