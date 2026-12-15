@@ -34,8 +34,25 @@ internal static class TerrainHandOff
             ],
             RiverInlets = Cells(content.Water.Entries),
             RiverOutlets = Cells(content.Water.Exits),
+            Outcrops = [.. content.Skeleton.Outcrops.Select(OutcropOf)],
+            StaticWater = StaticWaterOf(content.Water),
         };
     }
+
+    private static InitialOutcrop OutcropOf(Outcrop outcrop, int order) => new(
+        $"outcrop-{order}",
+        [.. outcrop.Cells.Select(cell => new InitialOutcropCell(new CellIndex(cell.Cell), cell.Base))],
+        outcrop.Volume);
+
+    private static InitialStaticWater StaticWaterOf(StaticWaterMap water) => new()
+    {
+        Channel = Cells(water.Channel),
+        Wadis = Cells(water.Wadis),
+        Meanders = Cells(water.Meanders),
+        Pond = Cells(water.Pond),
+        Entries = Cells(water.Entries),
+        Exits = Cells(water.Exits),
+    };
 
     private static CellIndex[] Cells(int[] indices) => [.. indices.Select(index => new CellIndex(index))];
 }

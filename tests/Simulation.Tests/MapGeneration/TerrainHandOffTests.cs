@@ -106,7 +106,12 @@ public sealed class TerrainHandOffTests
         var second = TerrainHandOff.Of(Generate());
 
         Assert.Equal(first.Outcrops, second.Outcrops, new OutcropComparer());
-        Assert.Equal(first.StaticWater, second.StaticWater);
+        Assert.Equal(first.StaticWater.Channel, second.StaticWater.Channel);
+        Assert.Equal(first.StaticWater.Wadis, second.StaticWater.Wadis);
+        Assert.Equal(first.StaticWater.Meanders, second.StaticWater.Meanders);
+        Assert.Equal(first.StaticWater.Pond, second.StaticWater.Pond);
+        Assert.Equal(first.StaticWater.Entries, second.StaticWater.Entries);
+        Assert.Equal(first.StaticWater.Exits, second.StaticWater.Exits);
     }
 
     private sealed class OutcropComparer : IEqualityComparer<InitialOutcrop>

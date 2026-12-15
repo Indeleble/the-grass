@@ -1,7 +1,7 @@
 # Historia 013a: Datos de la generación a la vista de terraformación
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (pide reclamar `src/Simulation/MapGeneration/` y `src/Simulation/World/Terrain/`)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -48,8 +48,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: build roto, faltaban InitialOutcrop, InitialStaticWater y los campos de InitialTerrain (commit 70951f4b).
+**Verde final**: TerrainHandOffTests 6/6 (4 rápidas + 2 lentas), format limpio; el hash de la generación y de la partida no cambia (los campos nuevos no se guardan). Revisión propia: sin hallazgos.
 
 ## Dependencias
 - Depende de: production/stories/generacion-del-mapa/historia-013-afloramientos-y-roca.md, historia-015-mapa-estatico-del-agua.md y historia-020-volcado-a-la-rejilla.md (las tres implementadas)
