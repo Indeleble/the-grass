@@ -130,6 +130,32 @@ public sealed class CancelClosingTests
         Assert.Empty(game.ClosingSegments(order));
     }
 
+    // CA-74 (wiring), CA-41b: the fill of a closing is served with the earth of the cut of the same closing, once the
+    // cut is done, and never goes through waiting for earth.
+    [Fact]
+    public void Reserve_AClosingFillWhoseEarthComesFromAClosingCut_IsServedWhenTheCutIsDone()
+    {
+        var game = new ClosingGame();
+        var (order, _) = game.StartedOrderWithACutAndAFill();
+        game.Cancel(order);
+        var closing = game.ClosingSegments(order);
+        var fill = closing.First(id => game.TaskOf(id) == SegmentTask.Fill);
+        var cuts = closing.Where(id => game.TaskOf(id) == SegmentTask.Cut).ToArray();
+        Assert.NotEmpty(cuts);
+        Assert.Null(game.Orders.Segments.ReservationOf(fill));
+
+        Assert.Equal(0, game.Reserve(fill));
+        Assert.Equal(SegmentState.Pending, game.StateOf(fill));
+        foreach (var cut in cuts)
+        {
+            game.Apply(cut);
+        }
+
+        Assert.Equal(1, game.Reserve(fill));
+        Assert.NotNull(game.Orders.Segments.ReservationOf(fill));
+        Assert.Equal(SegmentState.Pending, game.StateOf(fill));
+    }
+
     private sealed class Water : IStockpileWater
     {
         private readonly Dictionary<CellIndex, int> _depths = [];
@@ -201,12 +227,13 @@ public sealed class CancelClosingTests
             var types = new CommandTypeRegistry();
             ApplySegment.Register(types);
             CancelWorkOrder.Register(types);
+            ReserveEarth.Register(types);
             _queue = new CommandQueue(types, new EmitterTable(["works"], []));
             _queue.RegisterHandler(new ApplySegmentHandler(
                 Terrain, new TerrainEditor(Terrain), Orders, surplus, storage, TerraformingSamples.Parameters));
-            _queue.RegisterHandler(new CancelWorkOrderHandler(
-                Orders, storage, new EarthReservations(stockpiles, placement, materials, TerraformingSamples.Parameters),
-                closing));
+            var reservations = new EarthReservations(stockpiles, placement, materials, TerraformingSamples.Parameters);
+            _queue.RegisterHandler(new CancelWorkOrderHandler(Orders, storage, reservations, closing));
+            _queue.RegisterHandler(new ReserveEarthHandler(Terrain, Orders, reservations, storage));
         }
 
         public TerrainGrid Terrain { get; }
@@ -234,6 +261,30 @@ public sealed class CancelClosingTests
             return (order, done, Row(1));
         }
 
+        // Row 0 is dug and row 3 is raised, both finished; rows 1 and 4 were to follow and are not.
+        public (WorkOrderId Order, SegmentId[] Done) StartedOrderWithACutAndAFill()
+        {
+            var raise = new SegmentDefinition(
+                SegmentTask.Fill,
+                new Duration(1),
+                [.. Row(3).Select(cell => new TargetCell(cell, new Elevation(Ground + 3 * Metre)))]);
+            var order = Orders.Create(
+                [Dig(Row(0)), Dig(Row(1)), raise, Dig(Row(4))], [.. Row(0), .. Row(1), .. Row(3), .. Row(4)]);
+            var all = Orders.Segments.Of(order).ToArray();
+            Apply(all[0]);
+            Apply(all[2]);
+            return (order, all);
+        }
+
+        public SegmentTask TaskOf(SegmentId id)
+        {
+            Orders.Segments.TryGet(id, out var segment);
+            return segment.Task;
+        }
+
+        public long Reserve(SegmentId segment) => SendCount(_queue.SinkForSystem("works")
+            .Emit(new ReserveEarthCommand([segment])));
+
         public SegmentId[] ClosingSegments(WorkOrderId order) => [.. Orders.Segments.Of(order).ToArray().Where(id =>
             Orders.Segments.TryGet(id, out var segment) && segment.IsClosing)];
 
@@ -254,6 +305,8 @@ public sealed class CancelClosingTests
             Assert.True(Orders.Segments.TryGet(id, out var segment));
             return segment.State;
         }
+
+        private long SendCount(CommandTicket ticket) => Send(ticket).ResultValue;
 
         private CommandOutcome Send(CommandTicket ticket)
         {
