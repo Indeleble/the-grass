@@ -464,18 +464,21 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 |---|---|---|
 | comandos de recursos | `resources.enter`, `resources.enter_loose`, `resources.enter_transit`, `resources.leave`, `resources.reserve`, `resources.cancel_reservation`, `resources.pick_up`, `resources.deliver`, `resources.release_commitment`, `resources.remove_storage`, `resources.set_storage_availability` | código |
 | construir un camino | `roads.build` | código (caminos 010) |
-| cancelar un camino (propuesto) | `roads.cancel` | caminos 010 |
+| cancelar un camino (por camino, respeta lo hecho; se registra en el montaje 019) | `roads.cancel` | código (caminos 010c) |
+| proceso del agua de cada sitio de camino (con histéresis y cadencia) | `roads.site_water` | código (caminos 023) |
+| nota del plano: sitio intransitable ahora | `impassable_now` | código (caminos 023) |
 | editar un camino (propuesto) | `roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle` | caminos 011 |
 | comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
-| confirmar un encargo de terraformación (versión 2: lleva también los muros de contención) | `terraforming.confirm` | código (terraformación 007 y 012-1) |
+| confirmar un encargo de terraformación (versión 5: muros de contención y, en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1 y 019-3) |
 | colocar un acopio / dar por preparado / recibir material / vaciar / retirar | `terraforming.place_stockpile`, `terraforming.prepare_stockpile`, `terraforming.stockpile_receive`, `terraforming.empty_stockpile`, `terraforming.retire_stockpile` | código |
 | reservar la tierra de los rellenos / liberar la de un relleno parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
 | sistema del estado de los acopios | `world.terraforming.stockpiles` | código |
 | bit de ocupación de una celda cerrada al paso | `NoWalking` (`CellOccupancy`) | código |
 | demoler un muro | `terraforming.demolish_wall` | código (terraformación 012b) |
 | cancelar un encargo | `terraforming.cancel` | código (terraformación 015) |
-| extraer celda (propuesto) | `terraforming.extract_cell` | terraformación 020 |
+| extraer celda (etapa Terrain; puerto `IExtractionDelivery` hacia minería) | `terraforming.extract_cell` | código (terraformación 020) |
+| proceso del agua sobre un tramo | `terraforming.underwater` | código (terraformación 017) |
 | editar un muro: subir o bajar una misma cantidad (D96), ampliar (propuesto) | `terraforming.edit_wall` | terraformación 030-1 a 033 |
 | procesos de atributos, trabajo y necesidades | `attributes.daily`, `work.assign`, `needs.step` (propuestos), `needs.shelter` | montaje 007 a 009 |
 | proceso: auditoría de conservación de recursos (fase 1) | `resources.audit` | montaje 016; lo registra 010a |
