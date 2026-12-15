@@ -58,6 +58,12 @@ public sealed class ApplySegmentHandler(
         orders.TryMove(segment.Order, WorkOrderState.Finished);
         RaiseWalls(segment);
 
+        // The last batter of a closing order ends it (rule 12).
+        if (orders.TryMove(segment.Order, WorkOrderState.Cancelled))
+        {
+            CommittedEarth.ReleaseIfUnwanted(orders, segment.Order, storage, surplus.Materials);
+        }
+
         // A fill or a wall applied without a reservation leaves nothing to keep its material for.
         if (segment.Task is SegmentTask.Fill or SegmentTask.Wall)
         {
@@ -160,7 +166,8 @@ public sealed class ApplySegmentHandler(
             || (segment.Task == SegmentTask.Demolition
                 && WallDemolition.TryFindStanding(orders, id, out _, out _)))
         && orders.TryGetState(segment.Order, out var state)
-        && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
+        && (state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started
+            || (state == WorkOrderState.Closing && segment.IsClosing));
 
     // Neither a wall nor taking one down moves earth. A fill with its earth reserved lays it; without it, the material of the command.
     private List<TerrainEdit> EditsOf(in Segment segment, in ApplySegmentCommand command)
