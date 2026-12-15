@@ -53,6 +53,17 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
             }
 
             NoteWater(checks, i, world, result);
+            NoteImpassableNow(checks, i, world, result);
+        }
+    }
+
+    // Data, not a reason (roads rule 9): a road over water too deep to cross is built all the same.
+    private void NoteImpassableNow(RoadPlanChecks checks, int section, IWorldReaders world, PlanEvaluation result)
+    {
+        if (!checks.IsFootbridge(section) && _rules.Wading is { } wading && world.Water is { } water
+            && checks.WaterDepthUnder(section, water) is var depth && depth > wading.MaxWadeableDepthMm)
+        {
+            result.AddNote(new(SiteWaterState.ImpassableNowNote, section, depth));
         }
     }
 
