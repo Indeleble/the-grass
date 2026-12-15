@@ -1,7 +1,7 @@
 # Historia 016a: Cálculo de los taludes de cierre y del escalón abierto
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -46,8 +46,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `262a71ee`, 16 de 16 en `ClosingBatterTests` fallan con `NotImplementedException` (esqueleto sin implementar).
+**Verde final**: `3895aaee`, 16 de 16 en verde; build sin warnings y `dotnet format` limpio. Durante la implementación se corrigió el test (la celda mide 2 m: 2,14 m de talud es una celda) y el reparto de celdas entre bordes.
+
+## Revisión de código
+Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ClosingBatters.cs, OpenSteps.cs, ClosingBatterTests.cs
+1. `Close` y `CauseOf` pasan de 4 parámetros (tuplas para esquivarlo) — Consecuencia: solo legibilidad — Propuesta: un tipo pequeño si la 016b lo vuelve a tocar.
+2. `OwnersOf` reparte las celdas compartidas antes de saber qué bordes se rechazan — Consecuencia: si el borde dueño de una celda se rechaza y el otro se acepta, esa celda queda sin cerrar — Propuesta: deuda (disparador: 016b, si un caso real de cancelación deja un tramo sin cerrar).
 
 ## Dependencias
 - Depende de: historias 013, 013b, 013c y 015 (todas integradas).

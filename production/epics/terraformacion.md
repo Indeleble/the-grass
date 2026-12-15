@@ -69,7 +69,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 014c | Cancelar y leer el encargo de un camino | Integración | Implementada | 0003, 0016 | P-F |
 | 015 | Cancelar | Lógica | Implementada | 0003 | P-F |
 | 016 | Cierres y escalón abierto (índice de la partición 016a-c) | Lógica | Partida | 0006, 0008 | P-F |
-| [016a](../stories/terraformacion/historia-016a-calculo-de-cierres.md) | Cálculo de los taludes de cierre y del escalón abierto | Lógica | Lista | 0006, 0008 | P-F |
+| [016a](../stories/terraformacion/historia-016a-calculo-de-cierres.md) | Cálculo de los taludes de cierre y del escalón abierto | Lógica | Implementada | 0006, 0008 | P-F |
 | [016b](../stories/terraformacion/historia-016b-cablear-los-cierres.md) | Cablear los cierres en la cancelación y guardar el escalón abierto | Lógica | Lista (tras 016a) | 0006, 0008 | P-F |
 | [016c](../stories/terraformacion/historia-016c-cierre-sobre-un-acopio.md) | Un cierre que pisa un acopio lo vacía antes (CA-94h) | Lógica | Lista (tras 016b) | 0006, 0008 | P-F |
 | 017 | Agua sobre un tramo | Integración | Implementada | 0001, 0002 | P-F |
