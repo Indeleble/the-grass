@@ -36,6 +36,14 @@ public static class BaseGameContent
             world.MaxStepsPerSecond);
     }
 
+    /// <returns>How the terrain is drawn, which only the presentation reads.</returns>
+    public static TerrainView TerrainView(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var view = Presentation<TerrainView>(loaded, TerrainViewBinding.Name);
+        return view.Get(view.IdOf(TerrainViewBinding.EntryId));
+    }
+
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
 
@@ -66,6 +74,7 @@ public static class BaseGameContent
         ResourceCatalogBinding.ReturnForms,
         DayBandsBinding.Table,
         TimePresentationBinding.Table,
+        TerrainViewBinding.Table,
     ];
 
     private static IReadOnlyList<ParameterBinding> Parameters() =>
@@ -93,5 +102,6 @@ public static class BaseGameContent
         new RoadSurfaceValidator(),
         DayBandsBinding.Validator,
         SubstrateHydraulicsBinding.Validator,
+        TerrainViewBinding.Validator,
     ];
 }

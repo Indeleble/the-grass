@@ -1,7 +1,7 @@
 # Historia 015b: Parámetros del terreno dibujado en datos
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (pide permiso; espera a montaje 004)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
@@ -51,8 +51,8 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga los datos reales, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: el test no compilaba: `TerrainViewBinding` y `BaseGameContent.TerrainView` no existían (commit 1fc1e2cc).
+**Verde final**: 1986 rápidas de Content, Architecture y Time en verde; `dotnet format` limpio. Nota: la cobertura de sustratos la valida `TerrainViewRules`; el sustrato inexistente lo rechaza `x-ref`. La carpeta y los dos archivos de tests (WorldTimeDataTests) ya llevan la tabla.
 
 ## Dependencias
 - Depende de: production/stories/montaje/historia-004-lista-unica-del-juego-base.md y production/stories/publicacion-a-la-vista/historia-016-tope-de-subidas-al-render.md

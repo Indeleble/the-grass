@@ -1,0 +1,24 @@
+// How the terrain is drawn (render-del-terreno-y-camara 015b; ADR-0017 D3, ADR-0029 D1).
+// Presentation data: out of the content set and of its hash.
+{
+  "$schema": "terrain_view.schema.json",
+  "schema_version": 1,
+  "terrain_view": [
+    {
+      "id": "default",
+
+      // Most regions, and most uploads in all of them, that one frame sends to the terrain.
+      "regions_per_frame_max": 2,
+      "uploads_per_frame_max": 32,
+
+      // One colour per substrate of world/substrates, as #rrggbb.
+      "substrate_colours": [
+        { "substrate": "rock", "colour": "#7d7a75" },
+        { "substrate": "gravel", "colour": "#9c968a" },
+        { "substrate": "sand", "colour": "#d2b97c" },
+        { "substrate": "silt", "colour": "#7a6a52" },
+        { "substrate": "clay", "colour": "#a0603f" },
+      ],
+    },
+  ],
+}
