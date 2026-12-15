@@ -27,6 +27,11 @@ public sealed class UnderwaterProcess(
     public ProcessDescriptor Descriptor { get; } =
         new("terraforming.underwater", StepPhase.PerStep, Cadence.EveryStep, ["water.publish"], []);
 
+    /// <summary>The depth of water, in millimetres, from which a cell counts as under water: the one the stockpiles
+    /// see plus the hysteresis. The closings use the same one.</summary>
+    internal static int EntersAtMm(Stockpiles stockpiles, TerraformingParameters parameters) =>
+        stockpiles.VisibleDepthMm + (int)Math.Round(parameters.UnderwaterHysteresisM * MillimetresPerMetre);
+
     public void Run(in StepContext context)
     {
         stockpiles.EvaluateWater(water);
@@ -34,7 +39,7 @@ public sealed class UnderwaterProcess(
         _segments.Clear();
         orders.AppendInServiceOrder(_segments);
         var leavesBelowMm = stockpiles.VisibleDepthMm;
-        var entersAtMm = leavesBelowMm + (int)Math.Round(parameters.UnderwaterHysteresisM * MillimetresPerMetre);
+        var entersAtMm = EntersAtMm(stockpiles, parameters);
         foreach (var id in _segments)
         {
             orders.Segments.TryGet(id, out var segment);
