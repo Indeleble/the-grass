@@ -10,10 +10,15 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// retaining walls drawn with it.</summary>
 /// <remarks>Player, mod and validation mode send the same command (terraforming, rule 16).</remarks>
 public readonly record struct ConfirmWorkOrderCommand(
-    ImmutableArray<TargetCell> Area, ImmutableArray<WallLine> Walls = default) : ICommand<WorkOrders>
+    ImmutableArray<TargetCell> Area,
+    ImmutableArray<WallLine> Walls = default,
+    ImmutableArray<WorkOrderPart> Batch = default) : ICommand<WorkOrders>
 {
     // An order without walls can leave them out: the queue rejects an unset array.
     public ImmutableArray<WallLine> Walls { get; init; } = Walls.IsDefault ? [] : Walls;
+
+    /// <summary>The orders confirmed together with this one, which is the first of the batch.</summary>
+    public ImmutableArray<WorkOrderPart> Batch { get; init; } = Batch.IsDefault ? [] : Batch;
 
     public static CommandDeclaration Declaration { get; } = new(
         "terraforming.confirm",

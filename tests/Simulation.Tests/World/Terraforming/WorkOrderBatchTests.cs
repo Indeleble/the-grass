@@ -1,0 +1,286 @@
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.World.Terraforming;
+
+// Confirming a batch of orders together (terraforming, rule 10; CA-33: no overlap and walls first).
+public class WorkOrderBatchTests
+{
+    private const int Side = 64;
+    private const int Ground = 100 * Elevation.UnitsPerMetre;
+    private const int Metre = Elevation.UnitsPerMetre;
+    private const byte Stone = 0;
+
+    private static readonly GridShape Shape = new(Side, Side, chunkSideCells: 16);
+
+    [Fact]
+    public void Confirm_ABatch_CreatesAnOrderPerPartAndAnswersTheFirst()
+    {
+        var game = new Game();
+
+        var outcome = game.Confirm(Cut(10, 10), Part(Cut(30, 30)), Part(Cut(50, 50)));
+
+        Assert.True(outcome.Applied);
+        Assert.Equal(3, game.Orders.Count);
+        var first = new WorkOrderId(outcome.ResultValue);
+        Assert.NotEqual(default, game.Orders.BatchOf(first));
+        Assert.Equal(
+            [game.Orders.BatchOf(first), game.Orders.BatchOf(first)],
+            [game.Orders.BatchOf(new WorkOrderId(first.Value + 1)), game.Orders.BatchOf(new WorkOrderId(first.Value + 2))]);
+    }
+
+    [Fact]
+    public void Confirm_AnOrderAlone_BelongsToNoBatch()
+    {
+        var game = new Game();
+
+        var outcome = game.Confirm(Cut(10, 10));
+
+        Assert.Equal(default, game.Orders.BatchOf(new WorkOrderId(outcome.ResultValue)));
+    }
+
+    // CA-33: no overlap.
+    [Fact]
+    public void Confirm_PartsThatShareACell_RejectsTheWholeBatch()
+    {
+        var game = new Game();
+
+        var outcome = game.Confirm(Cut(20, 20), Part(Cut(22, 20)));
+
+        Assert.False(outcome.Applied);
+        Assert.Equal(WorkOrderRejections.OverlapsWorkOrder, outcome.Reason);
+        Assert.Equal(0, game.Orders.Count);
+    }
+
+    // All or nothing: the first part is fine, the second stands on a building.
+    [Fact]
+    public void Confirm_OnePartThatCannotBeBuilt_CreatesNothing()
+    {
+        var game = new Game(building: Cell(31, 30));
+
+        var outcome = game.Confirm(Cut(10, 10), Part(Cut(30, 30)));
+
+        Assert.False(outcome.Applied);
+        Assert.Equal(WorkOrderRejections.BuildingInFootprint, outcome.Reason);
+        Assert.Equal(0, game.Orders.Count);
+    }
+
+    // CA-33: walls first, also those of the parts that come later.
+    [Fact]
+    public void ServiceOrder_AWallOfALaterPart_GoesBeforeTheCutsOfTheFirst()
+    {
+        var game = new Game();
+        CellIndex[] line = [Cell(10, 40), Cell(11, 40), Cell(12, 40)];
+        ImmutableArray<TargetCell> dug = [.. line.Select(cell => new TargetCell(cell, new Elevation(Ground - Metre)))];
+        var walled = new WorkOrderPart(dug, [new WallLine([.. line], StepDirection.North, Stone)]);
+
+        Assert.True(game.Confirm(Cut(30, 20), walled).Applied);
+        var served = new List<SegmentId>();
+        game.Orders.AppendInServiceOrder(served);
+
+        var tasks = served.Select(id => game.TaskOf(id)).ToList();
+        Assert.Equal(Enumerable.Repeat(SegmentTask.Wall, 3), tasks.Take(3));
+        Assert.DoesNotContain(SegmentTask.Wall, tasks.Skip(3));
+        Assert.Contains(SegmentTask.Cut, tasks);
+    }
+
+    [Fact]
+    public void ServiceOrder_WithoutABatch_IsByOrderAndSegment()
+    {
+        var game = new Game();
+        CellIndex[] line = [Cell(10, 40), Cell(11, 40)];
+        ImmutableArray<TargetCell> dug = [.. line.Select(cell => new TargetCell(cell, new Elevation(Ground - Metre)))];
+        Assert.True(game.Confirm(Cut(30, 20)).Applied);
+        Assert.True(game.Confirm(dug, walls: [new WallLine([.. line], StepDirection.North, Stone)]).Applied);
+
+        var served = new List<SegmentId>();
+        game.Orders.AppendInServiceOrder(served);
+
+        Assert.Equal(SegmentTask.Cut, game.TaskOf(served[0]));
+    }
+
+    [Fact]
+    public void Hash_TheSameOrdersInABatchOrApart_Differ()
+    {
+        var apart = new Game();
+        apart.Confirm(Cut(10, 10));
+        apart.Confirm(Cut(30, 30));
+        var together = new Game();
+        together.Confirm(Cut(10, 10), Part(Cut(30, 30)));
+
+        Assert.NotEqual(apart.Hash(), together.Hash());
+    }
+
+    [Fact]
+    public void CheckShape_AnEmptyPart_IsMalformed()
+    {
+        var command = new ConfirmWorkOrderCommand(Cut(10, 10), default, [Part([])]);
+
+        Assert.NotNull(ConfirmWorkOrderCommand.CheckShape(command));
+        Assert.Null(ConfirmWorkOrderCommand.CheckShape(new ConfirmWorkOrderCommand(Cut(10, 10), default, [Part(Cut(30, 30))])));
+    }
+
+    [Fact]
+    public void CheckShape_ACellRepeatedInAPart_IsMalformed()
+    {
+        var command = new ConfirmWorkOrderCommand(
+            Cut(10, 10), default, [Part(Cut(30, 30).AddRange(Cut(30, 30)))]);
+
+        Assert.NotNull(ConfirmWorkOrderCommand.CheckShape(command));
+    }
+
+    [Fact]
+    public void Codec_WritesAndReadsBackTheBatch()
+    {
+        var command = new ConfirmWorkOrderCommand(
+            Cut(10, 10),
+            default,
+            [Part(Cut(30, 30)), new WorkOrderPart(Cut(40, 40), [new WallLine([Cell(5, 5)], StepDirection.South, Stone)])]);
+        var codecs = Codecs();
+        var writer = new CanonicalWriter();
+
+        codecs.Write(in command, writer);
+        var read = (ConfirmWorkOrderCommand)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
+
+        Assert.Equal(command.Area, read.Area);
+        Assert.Equal(2, read.Batch.Length);
+        Assert.Equal(command.Batch[0].Area, read.Batch[0].Area);
+        Assert.Equal(command.Batch[1].Area, read.Batch[1].Area);
+        Assert.Equal(StepDirection.South, Assert.Single(read.Batch[1].Walls).Facing);
+        Assert.Equal([Cell(5, 5)], Assert.Single(read.Batch[1].Walls).Cells);
+    }
+
+    [Fact]
+    public void Codec_ReadsVersionFourAsAnOrderWithoutABatch()
+    {
+        var writer = new CanonicalWriter();
+        writer.Write("terraforming.confirm");
+        writer.Write(4);
+        writer.WriteCount(1);
+        writer.Write(7);
+        writer.Write(Ground);
+        writer.WriteCount(0);
+
+        var read = (ConfirmWorkOrderCommand)Codecs().Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
+
+        Assert.Equal([new TargetCell(new CellIndex(7), new Elevation(Ground))], read.Area);
+        Assert.True(read.Batch.IsEmpty);
+    }
+
+    private static CommandCodecs Codecs()
+    {
+        var types = new CommandTypeRegistry();
+        ConfirmWorkOrder.Register(types);
+        var codecs = new CommandCodecs(types);
+        ConfirmWorkOrderCodec.AddTo(codecs);
+        return codecs;
+    }
+
+    private static CellIndex Cell(int x, int z) => new((z * Side) + x);
+
+    private static ImmutableArray<TargetCell> Cut(int x, int z) =>
+        [new TargetCell(Cell(x, z), new Elevation(Ground - Metre))];
+
+    private static WorkOrderPart Part(ImmutableArray<TargetCell> area) => new(area);
+
+    // A flat valley of silt, the queue and the handler.
+    private sealed class Game
+    {
+        private readonly CommandQueue _queue;
+
+        public Game(CellIndex? building = null)
+        {
+            var occupancy = new byte[Side * Side];
+            if (building is { } cell)
+            {
+                occupancy[cell.Value] = (byte)CellOccupancy.NoBuilding;
+            }
+
+            var terrain = Flat(occupancy);
+            var resources = new ResourceState(SurplusDoubles.Catalogue);
+            var stockpiles = SurplusDoubles.Empty(resources);
+            var id = stockpiles.Add([new CellIndex((Side * Side) - 1)], new StorageSites(resources).Create());
+            stockpiles.MarkPrepared(id);
+            var validation = new WorkOrderValidation(
+                terrain,
+                Substrates,
+                TerraformingSamples.Parameters,
+                Orders,
+                SurplusDoubles.Surplus(terrain, Orders, stockpiles, ["silt"], Substrates, Side));
+            var types = new CommandTypeRegistry();
+            ConfirmWorkOrder.Register(types);
+            _queue = new CommandQueue(types, new EmitterTable(["validation"], []));
+            _queue.RegisterHandler(new ConfirmWorkOrderHandler(validation, Orders));
+        }
+
+        private static IReadOnlyList<Substrate> Substrates { get; } =
+        [
+            new()
+            {
+                Type = SubstrateType.Soil,
+                InfiltrationMmPerDay = new Ratio(1, 1),
+                RetentionMmPerM = new Ratio(1, 1),
+                PercolationMmPerDay = new Ratio(1, 1),
+                LateralMmPerDay = new Ratio(1, 1),
+                FieldCapacityPct = new Ratio(1, 1),
+                MaxBatterAngleDeg = 25,
+            },
+        ];
+
+        public WorkOrders Orders { get; } = new();
+
+        public CommandOutcome Confirm(
+            ImmutableArray<TargetCell> area, params WorkOrderPart[] batch) =>
+            Send(new ConfirmWorkOrderCommand(area, default, [.. batch]));
+
+        public CommandOutcome Confirm(ImmutableArray<TargetCell> area, ImmutableArray<WallLine> walls) =>
+            Send(new ConfirmWorkOrderCommand(area, walls));
+
+        public SegmentTask TaskOf(SegmentId id)
+        {
+            Assert.True(Orders.Segments.TryGet(id, out var segment));
+            return segment.Task;
+        }
+
+        public ulong Hash()
+        {
+            var writer = new CanonicalWriter();
+            Orders.WriteState(writer);
+            return writer.ComputeHash();
+        }
+
+        private CommandOutcome Send(ConfirmWorkOrderCommand command)
+        {
+            var ticket = _queue.PlayerInbox.Submit(command);
+            _queue.ApplyPending(1);
+            Assert.True(_queue.Outcomes.TryGet(ticket, out var outcome));
+            return outcome;
+        }
+
+        private static TerrainGrid Flat(byte[] occupancy)
+        {
+            var surface = Enumerable.Repeat(Ground, Side * Side).ToArray();
+            return new TerrainGrid(new InitialTerrain
+            {
+                Shape = Shape,
+                SubstrateIds = ["silt"],
+                Surface = surface,
+                ReferenceSurface = surface,
+                TopLayerSubstrate = new byte[Side * Side],
+                BottomSubstrate = new byte[Side * Side],
+                BottomTop = surface.Select(level => level - (10 * Metre)).ToArray(),
+                Occupancy = occupancy,
+            });
+        }
+    }
+}

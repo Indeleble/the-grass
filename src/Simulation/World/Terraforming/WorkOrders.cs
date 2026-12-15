@@ -51,6 +51,9 @@ public sealed partial class WorkOrders : IHashableState
     // The road group of the order; 0 if it is not of a road.
     private readonly Column<long> _roadGroups;
 
+    // The batch the order was confirmed with; 0 if it was confirmed alone.
+    private readonly Column<long> _batches;
+
     // The cells of the nodes of the order; default if it has none.
     private readonly Column<ImmutableArray<NodeCell>> _nodeCells;
 
@@ -60,6 +63,7 @@ public sealed partial class WorkOrders : IHashableState
         _blockedFrom = _table.AddColumn<WorkOrderState>(Id);
         _footprints = _table.AddColumn<ImmutableArray<int>>(Id);
         _roadGroups = _table.AddColumn<long>(Id);
+        _batches = _table.AddColumn<long>(Id);
         _nodeCells = _table.AddColumn<ImmutableArray<NodeCell>>(Id);
     }
 
@@ -68,6 +72,10 @@ public sealed partial class WorkOrders : IHashableState
     public Segments Segments { get; } = new(Id);
 
     public int Count => _table.Count;
+
+    /// <summary>The batch the order was confirmed with; the default value if none.</summary>
+    public BatchId BatchOf(WorkOrderId id) =>
+        _table.TryGetRow(id, out var row) ? new BatchId(_batches[row]) : default;
 
     public Walls Walls { get; } = new(Id);
 
