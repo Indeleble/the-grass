@@ -233,9 +233,10 @@ public sealed partial class WorkOrders : IHashableState
         _states[row] is not (WorkOrderState.Finished or WorkOrderState.Cancelled)
         && _footprints[row].BinarySearch(cell.Value) >= 0;
 
-    /// <summary>Adds a batter that closes a cancelled order; the order has to be closing.</summary>
+    /// <summary>Adds a segment that closes a cancelled order: a batter or the emptying of a stockpile its batters
+    /// tread on. The order has to be closing.</summary>
     /// <exception cref="InvalidOperationException">The order is not closing.</exception>
-    /// <exception cref="ArgumentException">A batter is either a cut or a fill.</exception>
+    /// <exception cref="ArgumentException">A closing has only cuts, fills and emptyings.</exception>
     public SegmentId AddClosingSegment(WorkOrderId order, SegmentDefinition segment)
     {
         if (!TryGetState(order, out var state) || state != WorkOrderState.Closing)
@@ -243,9 +244,9 @@ public sealed partial class WorkOrders : IHashableState
             throw new InvalidOperationException($"Work order {order.Value} is not closing.");
         }
 
-        if (segment.Task is not (SegmentTask.Cut or SegmentTask.Fill))
+        if (segment.Task is not (SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Emptying))
         {
-            throw new ArgumentException($"A closing batter cannot be a {segment.Task}.", nameof(segment));
+            throw new ArgumentException($"A closing cannot have a {segment.Task}.", nameof(segment));
         }
 
         return Segments.Add(order, segment, isClosing: true);
@@ -363,8 +364,39 @@ public sealed partial class WorkOrders : IHashableState
         return true;
     }
 
-    /// <summary>False, and nothing changes, if the transition is not in the table.</summary>
-    public bool TryMove(SegmentId id, SegmentState to) => Segments.TryMove(id, to);
+    /// <summary>False, and nothing changes, if the transition is not in the table. A closing emptying that is given
+    /// up takes with it the batters that wait for it, which would otherwise be done over what the stockpile holds.
+    /// </summary>
+    public bool TryMove(SegmentId id, SegmentState to)
+    {
+        if (!Segments.TryMove(id, to))
+        {
+            return false;
+        }
+
+        if (to == SegmentState.Cancelled
+            && Segments.TryGet(id, out var segment)
+            && segment is { IsClosing: true, Task: SegmentTask.Emptying })
+        {
+            GiveUpBattersOver(segment);
+        }
+
+        return true;
+    }
+
+    private void GiveUpBattersOver(in Segment emptying)
+    {
+        var cells = Segments.CellsOf(emptying.Id).ToArray().Select(target => target.Cell).ToHashSet();
+        foreach (var other in Segments.Of(emptying.Order))
+        {
+            Segments.TryGet(other, out var segment);
+            var isBatter = segment is { IsClosing: true, Task: SegmentTask.Cut or SegmentTask.Fill };
+            if (isBatter && Segments.CellsOf(other).ToArray().Any(target => cells.Contains(target.Cell)))
+            {
+                Segments.TryMove(other, SegmentState.Cancelled);
+            }
+        }
+    }
 
     /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The walls
     /// of a batch go first, where its first order stands: the cuts of one order may rest on the walls of
