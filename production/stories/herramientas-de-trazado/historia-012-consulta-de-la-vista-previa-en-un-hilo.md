@@ -1,13 +1,13 @@
 # Historia 012: La consulta de la vista previa en un hilo de trabajo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Sesión**: Opus (hilos)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-14
+> **Última actualización**: 2026-12-15
 
 ## Contexto
 **Origen**: D114 (plano que confirmar: vista previa).
@@ -19,12 +19,12 @@
 **Comprobado en el código (main, 2026-12-14)**: existen `IPlanEvaluator<TPlan>`, `IWorldReaders`, `PlanEvaluation` y `PlanFingerprint` en `src/Simulation/Preview/`; no existen `WorldCapture`, `PreviewRequest`, `PreviewResult` ni `IPreviewExecutor`. La prueba de arquitectura no deja a `Presentation` nombrar `TheGrass.Simulation.Preview`.
 
 ## Criterios de aceptación
-- [ ] CA-H012-1: genérica sobre el plano: recibe (id de plano, versión, plano, lectores de la captura) y devuelve (id, versión, paso de la captura, `PlanEvaluation`, huella, correcto o error).
-- [ ] CA-H012-2: como mucho una consulta corre y una espera; una petición nueva sustituye a la que espera; al terminar la que corre se lanza la que espera.
-- [ ] CA-H012-3: el resultado de otro plano o de una versión superada no se da como actual; se ofrece solo como «último recibido, calculando» (por versiones, sin reloj).
-- [ ] CA-H012-4: una excepción del evaluador vuelve como estado de error: la validez es desconocida y «se puede confirmar» es falso hasta una consulta correcta.
-- [ ] CA-H012-5: con el ejecutor en línea, el mismo resultado que con el de hilo para la misma secuencia de peticiones (sin carreras); el de hilo nunca llama a nada del hilo principal: el resultado se recoge al llamar a `Collect()` en el fotograma.
-- [ ] CA-H012-6: `Presentation` puede nombrar `TheGrass.Simulation.Preview` (ADR-0016 D7 y D8); se añade a lo permitido de `ArchitectureTests` con su porqué.
+- [x] CA-H012-1: genérica sobre el plano: recibe (id de plano, versión, plano, lectores de la captura) y devuelve (id, versión, paso de la captura, `PlanEvaluation`, huella, correcto o error).
+- [x] CA-H012-2: como mucho una consulta corre y una espera; una petición nueva sustituye a la que espera; al terminar la que corre se lanza la que espera.
+- [x] CA-H012-3: el resultado de otro plano o de una versión superada no se da como actual; se ofrece solo como «último recibido, calculando» (por versiones, sin reloj).
+- [x] CA-H012-4: una excepción del evaluador vuelve como estado de error: la validez es desconocida y «se puede confirmar» es falso hasta una consulta correcta.
+- [x] CA-H012-5: con el ejecutor en línea, el mismo resultado que con el de hilo para la misma secuencia de peticiones (sin carreras); el de hilo nunca llama a nada del hilo principal: el resultado se recoge al llamar a `Collect()` en el fotograma.
+- [x] CA-H012-6: `Presentation` puede nombrar `TheGrass.Simulation.Preview` (ADR-0016 D7 y D8); se añade a lo permitido de `ArchitectureTests` con su porqué.
 
 ## Archivos
 - src/Presentation/Tools/PreviewQuery.cs (nuevo)
@@ -41,14 +41,14 @@ La captura del mundo (015); la cancelación cooperativa entre tramos y el cálcu
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: d5bfaf9e, no compilaba (CS0246: faltaban `PreviewQuery`, `PreviewCapture`, `IPreviewExecutor`, `PreviewResult`). **Verde final**: 8e670e9b, Presentation.Tests 1411 y ArchitectureTests 38 en verde, build sin warnings y `dotnet format` limpio.
 
 ## Dependencias
 - Depende de: nada en código (se prueba con un evaluador de prueba).
 - Desbloquea: 015, 016 y, de los muros, 004.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (APPROVED, 2026-12-15, sin cambios obligatorios ni sugerencias).
