@@ -126,3 +126,24 @@ public static class BuildRoadCodecs
         }
     }
 }
+
+/// <summary>The codec of <c>roads.cancel</c> (ADR-0003 D11).</summary>
+public static class CancelRoadCodecs
+{
+    public static void AddTo(CommandCodecs codecs)
+    {
+        ArgumentNullException.ThrowIfNull(codecs);
+        codecs.Add(new Codec());
+    }
+
+    private sealed class Codec : ICommandCodec<CancelRoadCommand>
+    {
+        public void Write(in CancelRoadCommand command, ICanonicalWriter writer) => writer.Write(command.Road.Value);
+
+        public CancelRoadCommand Read(ICanonicalReader reader, int version)
+        {
+            var road = reader.ReadInt64();
+            return road > 0 ? new(new RoadId(road)) : throw new InvalidDataException($"Road {road}.");
+        }
+    }
+}

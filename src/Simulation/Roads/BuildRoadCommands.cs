@@ -96,6 +96,37 @@ public static class BuildRoads
     }
 }
 
+/// <summary><c>roads.cancel</c>: gives up the sections of a road that are not built; what is done stays (roads,
+/// states and transitions).</summary>
+public readonly record struct CancelRoadCommand(RoadId Road) : ICommand<RoadNetwork>
+{
+    public static CommandDeclaration Declaration { get; } = new(
+        "roads.cancel",
+        Version: 1,
+        ApplyStage.General,
+        [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
+
+    public static string? CheckShape(in CancelRoadCommand command) =>
+        command.Road.Value > 0 ? null : "it names no road";
+}
+
+/// <summary>The registration of <c>roads.cancel</c>.</summary>
+public static class CancelRoads
+{
+    public static void Register(CommandTypeRegistry types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        types.Register<CancelRoadCommand, RoadNetwork>(CancelRoadCommand.Declaration, CancelRoadCommand.CheckShape);
+    }
+}
+
+/// <summary>Why a <see cref="CancelRoadCommand"/> is rejected.</summary>
+public static class CancelRoadRejections
+{
+    /// <summary>The road has no section to give up, or the order of one cannot be given up.</summary>
+    public static ReasonCode NotCancellable => new(1);
+}
+
 /// <summary>Why a <see cref="BuildRoadCommand"/> is rejected, besides
 /// <see cref="RejectionReasons.ResultChanged"/>.</summary>
 public static class BuildRoadRejections

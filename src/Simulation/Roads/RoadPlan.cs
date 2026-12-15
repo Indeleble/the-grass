@@ -62,6 +62,9 @@ public interface IRoadRulesReader
 
     /// <summary>The footbridges, if the game has them.</summary>
     RoadFootbridgeRules? Footbridge => null;
+
+    /// <summary>What the water of a site is compared with; without it a plan says nothing of the water.</summary>
+    RoadWadingRule? Wading => null;
 }
 
 /// <summary>The rules as loaded from data/.</summary>
@@ -100,4 +103,6 @@ public sealed class RoadPlanRules : IRoadRulesReader
     public ImmutableArray<Duration> SurfaceWorkPerM2 { get; }
 
     public RoadFootbridgeRules? Footbridge { get; init; }
+
+    public RoadWadingRule? Wading { get; init; }
 }
