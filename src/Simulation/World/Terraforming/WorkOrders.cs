@@ -251,6 +251,21 @@ public sealed partial class WorkOrders : IHashableState
         return Segments.Add(order, segment, isClosing: true);
     }
 
+    /// <summary>Replaces the footprint of an order: while it closes, what it did and its batters (rule 12).
+    /// </summary>
+    /// <returns>False, and nothing changes, if there is no such order.</returns>
+    public bool SetFootprint(WorkOrderId order, IEnumerable<CellIndex> cells)
+    {
+        ArgumentNullException.ThrowIfNull(cells);
+        if (!_table.TryGetRow(order, out var row))
+        {
+            return false;
+        }
+
+        _footprints[row] = [.. cells.Select(cell => cell.Value).Distinct().Order()];
+        return true;
+    }
+
     /// <summary>Keeps a border that a cancellation left as it is; the order has to be closing.</summary>
     /// <returns>False, and nothing changes, if the order is not closing.</returns>
     public bool AddOpenStep(WorkOrderId order, OpenStep step)

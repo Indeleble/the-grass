@@ -77,6 +77,19 @@ public sealed class EarthReservations(
         return new EarthReservation(Lay(fill, new Heap(soil), new Heap(bare), soilForTop, bareForBottom), sources);
     }
 
+    /// <summary>The earth a fill could reserve now, in cubic centimetres, from the free earth of every stockpile
+    /// and from what the cuts of its order keep.</summary>
+    public long AvailableEarthCm3(IStorageSites storage, IReadOnlyList<EarthSource> committed)
+    {
+        ArgumentNullException.ThrowIfNull(storage);
+        ArgumentNullException.ThrowIfNull(committed);
+        var earth = materials.EarthId;
+        var free = stockpiles.Ids.Sum(id => stockpiles.LotsOf(id)
+            .Where(lot => lot.Variant.ResourceId == earth)
+            .Sum(lot => storage.ReservableAt(SiteOf(id), lot.Variant)));
+        return free + committed.Where(kept => kept.Variant.ResourceId == earth).Sum(kept => kept.Quantity);
+    }
+
     /// <summary>Reserves the whole material of a wall segment or nothing, which is null. It takes what its order
     /// keeps, then the stockpiles nearest first and only then the other storages of the colony, never a wet
     /// stockpile (rule 9).</summary>

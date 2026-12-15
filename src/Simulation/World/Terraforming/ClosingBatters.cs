@@ -47,6 +47,8 @@ internal sealed class ClosingBatters(
 {
     private const double CellM = GridResolve.CellSizeMm / 1000.0;
 
+    public ITerrainReader Terrain => terrain;
+
     public ClosingPlan Plan(ClosingRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);

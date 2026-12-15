@@ -1,6 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
@@ -89,5 +92,68 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
         }
     }
 
-    private void Close(WorkOrderId order) => throw new System.NotImplementedException(reservations?.ToString());
+    // The borders between what is done and what is not are closed with batters, cuts first (rule 12). What was
+    // reserved is already back, so the earth counted is what the fills can reserve now.
+    private void Close(WorkOrderId order)
+    {
+        var closing = batters!;
+        var kept = CellsOf(order, SegmentState.Finished);
+        var unfinished = CellsOf(order, SegmentState.Cancelled);
+        unfinished.ExceptWith(kept);
+
+        // The order does not find its own footprint in the way of its batters.
+        orders.SetFootprint(order, []);
+        var earth = reservations!.AvailableEarthCm3(storage, CommittedEarth.Of(orders, order));
+        var walls = new StandingWalls(closing.Terrain.Shape, StandingWalls.Finished(orders));
+        var plan = closing.Plan(new ClosingRequest(kept, unfinished, walls, earth));
+        foreach (var step in plan.OpenSteps)
+        {
+            orders.AddOpenStep(order, step);
+        }
+
+        var batterCells = plan.Batters.SelectMany(batter => batter.Cells.Select(cell => cell.Cell));
+        orders.SetFootprint(order, kept.Concat(batterCells));
+        foreach (var batter in plan.Batters)
+        {
+            Order(order, batter, closing.Terrain);
+        }
+    }
+
+    private HashSet<CellIndex> CellsOf(WorkOrderId order, SegmentState state) =>
+    [
+        .. orders.Segments.Of(order).ToArray()
+            .Where(id => orders.Segments.TryGet(id, out var segment) && segment.State == state)
+            .SelectMany(id => orders.Segments.CellsOf(id).ToArray().Select(target => target.Cell)),
+    ];
+
+    private void Order(WorkOrderId order, ClosingBatter batter, ITerrainReader terrain)
+    {
+        var isFill = batter.Edge.Kind == SegmentKind.Fill;
+        var quantities = isFill
+            ? new SegmentQuantities { Fill = new Volume(batter.TakesCm3) }
+            : new SegmentQuantities { SoilCut = new Volume(batter.GivesCm3) };
+        var id = orders.AddClosingSegment(
+            order,
+            new SegmentDefinition(
+                isFill ? SegmentTask.Fill : SegmentTask.Cut,
+                SegmentWork.Of(reservations!.Parameters, quantities, plantRemovalWork: default),
+                [.. batter.Cells.Select(cell => new TargetCell(cell.Cell, cell.Target))]));
+        if (isFill)
+        {
+            Reserve(order, id, terrain);
+        }
+    }
+
+    // A fill that finds its earth now keeps it; one that needs the earth of the cuts of its closing is served
+    // when they are done (story 016b-3).
+    private void Reserve(WorkOrderId order, SegmentId fill, ITerrainReader terrain)
+    {
+        var left = ApplySegmentHandler.LeftToGo(terrain, orders.Segments.CellsOf(fill), isCut: false);
+        var group = CommittedEarth.GroupOf(orders, order);
+        if (reservations!.Reserve(left, storage, group, CommittedEarth.Of(orders, order)) is { } reservation)
+        {
+            orders.Segments.Reserve(fill, reservation);
+            CommittedEarth.Take(orders.Segments, reservation);
+        }
+    }
 }
