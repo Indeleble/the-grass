@@ -68,7 +68,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 016 | Rejilla de rutas derivada | Integración | Implementada | 0014 | P-R |
 | 017 | Pasarela: validación del plano | Lógica | Implementada | 0016 | P-R |
 | 018 | Pasarela: tablero y paso cortado | Integración | Lista | 0014 | P-R |
-| 019 | Conectividad por sectores y zonas | Lógica | Lista | 0014 | P-R |
+| 019 | Conectividad por sectores y zonas | Lógica | Implementada | 0014 | P-R |
 | 020 | Rescate del colono sin salida | Integración | Lista | 0014 | P-R |
 | 021 | Guardado y hash de caminos | Integración | Bloqueada (010b-3, 016, 023) | 0012 | P-R |
 | 022 | Determinismo de la red con SimCli | Integración | Bloqueada (021, montaje 019) | 0002 | — |
