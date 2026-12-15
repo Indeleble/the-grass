@@ -8,10 +8,31 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// reserved goes back where it was; a finished wall stays, whatever is at its sides (rule 12).</summary>
 /// <remarks>Material already on its way is the works' to deliver. A blocked order is cancelled by story 025.
 /// </remarks>
-public sealed class CancelWorkOrderHandler(
-    WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
-    : ICommandHandler<CancelWorkOrderCommand>
+public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderCommand>
 {
+    private readonly WorkOrders orders;
+    private readonly IStorageSites storage;
+    private readonly ExcavatedMaterials materials;
+    private readonly ClosingBatters? batters;
+    private readonly EarthReservations? reservations;
+
+    /// <summary>Without closings: what is not finished is given up and the order ends at once.</summary>
+    public CancelWorkOrderHandler(WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
+    {
+        this.orders = orders;
+        this.storage = storage;
+        this.materials = materials;
+    }
+
+    /// <summary>With closings: a started order closes the borders it leaves before it is cancelled.</summary>
+    internal CancelWorkOrderHandler(
+        WorkOrders orders, IStorageSites storage, EarthReservations reservations, ClosingBatters batters)
+        : this(orders, storage, reservations.Materials)
+    {
+        this.reservations = reservations;
+        this.batters = batters;
+    }
+
     public CommandResult Validate(in CancelWorkOrderCommand command, in CommandContext context)
     {
         var isCancellable = CanCancel(command.Order);
@@ -44,8 +65,12 @@ public sealed class CancelWorkOrderHandler(
             GiveUp(id, group);
         }
 
-        // Only a started order goes through closing, where it has nothing to close yet (story 016).
-        orders.TryMove(order, WorkOrderState.Closing);
+        // Only a started order goes through closing.
+        if (orders.TryMove(order, WorkOrderState.Closing) && batters is not null)
+        {
+            Close(order);
+        }
+
         orders.TryMove(order, WorkOrderState.Cancelled);
         CommittedEarth.ReleaseIfUnwanted(orders, order, storage, materials);
     }
@@ -63,4 +88,6 @@ public sealed class CancelWorkOrderHandler(
             orders.Segments.Reserve(id, default);
         }
     }
+
+    private void Close(WorkOrderId order) => throw new System.NotImplementedException(reservations?.ToString());
 }
