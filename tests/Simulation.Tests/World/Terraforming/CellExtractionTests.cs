@@ -114,7 +114,8 @@ public class CellExtractionTests
         world.Orders.Create([new SegmentDefinition(
             SegmentTask.Cut,
             new Duration(1),
-            [new TargetCell(Centre, new Elevation(Ground - Metre))])]);
+            [new TargetCell(Centre, new Elevation(Ground - Metre))])],
+            [Centre]);
 
         var answer = world.Query.Ask(Centre, Metre / 4);
 
@@ -229,7 +230,7 @@ public class CellExtractionTests
     {
         var declaration = ExtractCellCommand.Declaration;
 
-        Assert.Equal("terraforming.extract_cell", declaration.Id);
+        Assert.Equal("terraforming.extract_cell", declaration.TextId);
         Assert.Equal(ApplyStage.Terrain, declaration.Stage);
         Assert.Equal([CommandOrigin.System], declaration.Origins);
     }
