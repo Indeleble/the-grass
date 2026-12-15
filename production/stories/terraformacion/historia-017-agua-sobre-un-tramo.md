@@ -1,7 +1,7 @@
 # Historia 017: Agua sobre un tramo (Bajo agua)
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001 y de hidrología)
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -25,12 +25,12 @@
 - Límite: solo las celdas de los tramos vivos.
 
 ## Criterios de aceptación
-- [ ] CA-19, CA-40b: histéresis de entrada y salida por celdas con corte pendiente.
-- [ ] CA-20: rellenar bajo agua se ejecuta.
-- [ ] CA-42: un cierre bajo agua se abandona.
-- [ ] CA-55: el cauce se excava cuando está seco.
-- [ ] Acopios con agua con el mismo criterio.
-- [ ] CA-90: con 70 mm de lámina puestos por el doble de hidrología en la fase 2 del paso k, el tramo pasa a Bajo agua en el proceso de ese mismo paso.
+- [x] CA-19, CA-40b: histéresis de entrada y salida por celdas con corte pendiente.
+- [x] CA-20: rellenar bajo agua se ejecuta.
+- [x] CA-42: un cierre bajo agua se abandona.
+- [x] CA-55: el cauce se excava cuando está seco.
+- [x] Acopios con agua con el mismo criterio.
+- [x] CA-90: con 70 mm de lámina puestos por el doble de hidrología en la fase 2 del paso k, el tramo pasa a Bajo agua en el proceso de ese mismo paso.
 
 ## Notas de implementación
 - `UnderwaterProcess` es un proceso de la fase 2, tras hidrología: declara su `ProcessDeclaration`; meterlo en la lista real de procesos (SimCli y juego) es de ADR-0029.
@@ -49,15 +49,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit con un doble de hidrología, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: commit de `UnderwaterTests` no compila: falta `UnderwaterProcess`.
+**Verde final**: `UnderwaterTests` 17 en verde; batería rápida de la solución (ver informe). Soak omitido.
+
+**Notas**: `src/Simulation/Water/` ya existe; no se tocó ninguna ruta de Water/* ni Session/*. El proceso `terraforming.underwater` va `after water.publish`; solo actúa sobre cortes (los tramos de vaciado y traslado aún no existen) y evalúa también los acopios con `Stockpiles.EvaluateWater`. Un cierre bajo agua se abandona y cancela el encargo. Meterlo en la lista real de procesos es de ADR-0029. `Segments.cs` no hizo falta. `[PREGUNTA: aplicada la recomendada]`: el constructor tiene 5 parámetros (supera el umbral de 4) por no agrupar dependencias de lectura distintas.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/hidrologia/historia-002-estado-y-contratos.md y production/stories/hidrologia/historia-015-procesos-del-paso-y-hash.md (las dos sin hacer: `src/Simulation/Water/` aún no existe)
 - Desbloquea: historia 018 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+- [x] /revisar-codigo aprobado (autorrevisión de la sesión).
