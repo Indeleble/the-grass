@@ -52,6 +52,9 @@ public partial class SessionHost : Node
         if (Game is not null)
         {
             Advance(Game);
+
+            // Once per frame, not per step: at 50x a frame runs several steps and the render shows one (render 024).
+            _water?.RefreshSurface();
         }
         else if (_creation is { IsCompleted: true })
         {

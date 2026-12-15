@@ -32,6 +32,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private readonly GpuWaterSummary _summary;
     private readonly GpuWaterReadback _summaryReads;
     private readonly GpuWaterReadback _sheetReads;
+    private readonly GpuWaterSurface? _surface;
 
     private long _step;
     private int _substeps;
@@ -69,9 +70,11 @@ public sealed class GpuWaterSolver : IWaterSolver
             _sources = new GpuWaterSources(device, shape.CellCount);
             _core = new GpuWaterCore(device, _buffers, shape, parameters);
             _summary = new GpuWaterSummary(device, _buffers, shape);
+            _surface = GpuWaterSurface.IsSupported(device) ? new GpuWaterSurface(device, _buffers, shape) : null;
         }
         catch
         {
+            _summary?.Dispose();
             _core?.Dispose();
             _sources?.Dispose();
             _buffers.Dispose();
@@ -142,6 +145,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         var edits = input.ElevationEdits.Select(edit => (edit.Cell.Value, Units: BedUnits(edit.Bed))).ToArray();
         _sources.Apply(input, _buffers.Water);
         ApplyElevationEdits(edits);
+        _surface?.MarkChanged();
         _core.BeginStep(input, substeps);
         _step = worldStep;
         _substeps = substeps;
@@ -259,16 +263,22 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     /// <summary>The surface the render reads (render 024); null once released or on a device without its format.
     /// </summary>
-    internal GpuWaterSurface? Surface => throw new NotImplementedException();
+    internal GpuWaterSurface? Surface => _disposed ? null : _surface;
 
     /// <summary>Blocking, for the harness only: the water of the current copy, also half way through a step.
     /// </summary>
-    internal int[] ReadWater() => throw new NotImplementedException();
+    internal int[] ReadWater()
+    {
+        var water = new int[_shape.CellCount];
+        _buffers.Download(water, new uint[_shape.FaceCount], new int[_shape.FaceCount]);
+
+        return water;
+    }
 
     /// <summary>Its asynchronous reads whose callback has not come yet, also once released (TD-514).</summary>
     internal int ReadsOwed => _summaryReads.Owed + _sheetReads.Owed;
 
-    // The core and the sources first: their uniform sets hold the buffers of the state. A second call does
+    // The surface, the core and the sources first: their uniform sets hold the buffers of the state. A second call does
     // nothing, so that freeing a RID twice writes no error.
     public void Dispose()
     {
@@ -278,6 +288,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         }
 
         _disposed = true;
+        _surface?.Dispose();
         _summary.Dispose();
         _summaryReads.Dispose();
         _sheetReads.Dispose();
@@ -293,6 +304,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         {
             _core.Run(_substeps - _pendingSubsteps, run, ComputeEveryChunk);
             _pendingSubsteps -= run;
+            _surface?.MarkChanged();
             if (_pendingSubsteps == 0)
             {
                 FinishStep();
@@ -357,6 +369,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private void StartOver()
     {
         _pendingSubsteps = 0;
+        _surface?.MarkChanged();
         _failure = null;
         _requestedSheet = null;
         _sheetStep = null;

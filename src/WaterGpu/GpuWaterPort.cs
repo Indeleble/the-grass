@@ -20,6 +20,9 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
     private readonly List<GpuWaterSolver> _gpus = [];
     private readonly object _gate = new();
 
+    // Made once, so that a refresh on the render thread allocates nothing per frame.
+    private Func<bool>? _refresh;
+
     /// <summary>Why the water of the game is computed on the processor; null while it is on the GPU.</summary>
     public string? Warning { get; private set; }
 
@@ -44,12 +47,13 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
 
     /// <summary>The texture of the water surface of the game (render 024); null without GPU water or once released.
     /// </summary>
-    public WaterSurfaceTexture? Surface => throw new NotImplementedException();
+    public WaterSurfaceTexture? Surface => Latest()?.Surface?.Texture;
 
     /// <summary>Paints the water into its surface on the render thread, if it changed since the last call; once per
     /// frame.</summary>
     /// <returns>Whether it painted.</returns>
-    public bool RefreshSurface() => throw new NotImplementedException();
+    /// <exception cref="OperationCanceledException">Called off the render thread once it was closed.</exception>
+    public bool RefreshSurface() => thread.Run(_refresh ??= RefreshLatest);
 
     /// <summary>
     /// Lets frames go by, on the main thread, until the engine has made every call it owes (TD-514): one made after
@@ -89,6 +93,18 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
             }
 
             _made.Clear();
+        }
+    }
+
+    // On the render thread: the solver is released there too, so it cannot go while it paints.
+    private bool RefreshLatest() => Latest()?.Surface?.Refresh() ?? false;
+
+    // A game has one water at a time: that of the last game made, until it is released.
+    private GpuWaterSolver? Latest()
+    {
+        lock (_gate)
+        {
+            return _gpus.Count > 0 ? _gpus[^1] : null;
         }
     }
 

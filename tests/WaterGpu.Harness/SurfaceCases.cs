@@ -264,11 +264,12 @@ internal static class SurfaceCases
         }
 
         var sorted = times.Order().ToArray();
-        var median = sorted.Length == 0 ? double.NaN : sorted[sorted.Length / 2];
+        double Percentile(int percent) => sorted.Length == 0 ? double.NaN : sorted[(sorted.Length - 1) * percent / 100];
+        var median = Percentile(50);
         var megabytes = (double)shape.CellCount * ChannelsPerTexel * sizeof(float) / BytesPerMegabyte;
         GD.Print($"measure: refresh of the surface, {shape.WidthCells} x {shape.HeightCells} cells: median "
-            + $"{median:F3} ms of GPU, max {(sorted.Length == 0 ? double.NaN : sorted[^1]):F3} ms, "
-            + $"{sorted.Length} frames; texture {megabytes:F1} MB");
+            + $"{median:F3} ms of GPU, p95 {Percentile(95):F3} ms, max {Percentile(100):F3} ms, "
+            + $"{sorted.Length} frames; texture {megabytes:F1} MiB");
 
         return sorted.Length == 0 ? "no time of the GPU was captured"
             : median > MaxPaintMilliseconds ? $"a median of {median:F3} ms is over {MaxPaintMilliseconds} ms"
