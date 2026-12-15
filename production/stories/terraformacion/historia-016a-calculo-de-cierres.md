@@ -54,6 +54,9 @@ Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ClosingBa
 1. `Close` y `CauseOf` pasan de 4 parámetros (tuplas para esquivarlo) — Consecuencia: solo legibilidad — Propuesta: un tipo pequeño si la 016b lo vuelve a tocar.
 2. `OwnersOf` reparte las celdas compartidas antes de saber qué bordes se rechazan — Consecuencia: si el borde dueño de una celda se rechaza y el otro se acepta, esa celda queda sin cerrar — Propuesta: deuda (disparador: 016b, si un caso real de cancelación deja un tramo sin cerrar).
 
+## Ajuste D122 (2026-12-15, sesión r189-vaciado)
+Decisión del usuario: las celdas compartidas entre bordes se reparten después de descartar los bordes rechazados (cierra la sugerencia 2 de la revisión). Test que falla primero: `e41396cc` (`Plan_ABorderIsRejected_TheOtherOneKeepsTheCellsTheyShare`). `ClosingBatters.Plan` repite el reparto sin los bordes rechazados hasta que no aparece ninguno nuevo. Excepción [PREGUNTA: aplicada la recomendada]: un borde rechazado por falta de tierra (`NoEarth`) conserva sus celdas, porque liberarlas pide más tierra a los demás y cae en cascada (rompía `CancelClosingTests`). Cambia los volúmenes del plan; no se renueva la línea base del soak (D18).
+
 ## Dependencias
 - Depende de: historias 013, 013b, 013c y 015 (todas integradas).
 - Desbloquea: 016b.

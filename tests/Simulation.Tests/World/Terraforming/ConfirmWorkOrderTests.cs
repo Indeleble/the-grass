@@ -197,7 +197,7 @@ public class ConfirmWorkOrderTests
 
         Assert.Equal(
             [typeof(ITerrainReader), typeof(IReadOnlyList<Substrate>), typeof(TerraformingParameters),
-                typeof(WorkOrders), typeof(ISurplusForecast)],
+                typeof(WorkOrders), typeof(ISurplusForecast), typeof(ClearingOfStores)],
             read);
     }
 

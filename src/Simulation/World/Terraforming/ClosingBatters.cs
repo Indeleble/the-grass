@@ -53,22 +53,56 @@ internal sealed class ClosingBatters(
     {
         ArgumentNullException.ThrowIfNull(request);
         var ground = new ColumnGround(terrain, substrates);
-        var run = new Run(request.EarthCm3);
         var grown = EdgesOf(request, ground)
             .Select(edge => (edge.Key, Beside: edge.Value, Batters: GrowBatters(request, ground, edge.Key, edge.Value)))
             .ToArray();
-        var owners = OwnersOf(grown.Select(one => (one.Key, one.Batters)));
+        var rejected = new Dictionary<ClosingEdgeId, OpenStepCause>();
+        while (true)
+        {
+            var run = new Run(request.EarthCm3);
+            var before = rejected.Count;
+            PlanOnce(request, run, grown, rejected);
+            if (rejected.Count == before)
+            {
+                return new ClosingPlan(run.Batters, run.OpenSteps);
+            }
+        }
+    }
+
+    // The cells that borders share go only to the borders that are not rejected, so that a rejected border takes
+    // none from the others; a border found rejected now makes the pass run again without it.
+    private void PlanOnce(
+        ClosingRequest request,
+        Run run,
+        (ClosingEdgeId Key, List<CellIndex> Beside, Batters Batters)[] grown,
+        Dictionary<ClosingEdgeId, OpenStepCause> rejected)
+    {
+        var owners = OwnersOf(grown.Where(one => !rejected.ContainsKey(one.Key)).Select(one => (one.Key, one.Batters)));
+        var rejectedBefore = rejected.Keys.ToHashSet();
         foreach (var (edge, beside, batters) in grown)
         {
+            var border = new Border(edge, beside, batters.Unlanded.Contains(edge.Cell));
+            if (rejectedBefore.Contains(edge))
+            {
+                run.OpenSteps.Add(OpenStepOf(border, rejected[edge]));
+                continue;
+            }
+
             PlannedCell[] cells =
             [
                 .. batters.Cells.Where(cell => owners[cell.Cell] == edge).OrderBy(cell => cell.Cell.Value),
             ];
-            Close(request, run, new Border(edge, beside, batters.Unlanded.Contains(edge.Cell)), cells);
+            // A border short of earth keeps its cells: freeing them would ask the others for more earth than the
+            // stores hold, and each one that fell short would free more.
+            if (Close(request, run, border, cells) is { } cause && cause != OpenStepCause.NoEarth)
+            {
+                rejected[edge] = cause;
+            }
         }
-
-        return new ClosingPlan(run.Batters, run.OpenSteps);
     }
+
+    private static OpenStep OpenStepOf(Border border, OpenStepCause cause) =>
+        new(border.Edge, cause, [.. border.Beside.OrderBy(cell => cell.Value)]);
 
     // Where banks overlap, the cell goes to the one that cuts deepest or fills highest, and a cut keeps it from
     // a fill; a tie goes to the border that comes first.
@@ -97,12 +131,13 @@ internal sealed class ClosingBatters(
             : kind == SegmentKind.Cut ? level < held.Level : level > held.Level;
 
     // Nothing to do where the face is all rock: the batter finds no cell to change.
-    private void Close(ClosingRequest request, Run run, Border border, PlannedCell[] cells)
+    // Returns the cause when the border is left as an open step.
+    private OpenStepCause? Close(ClosingRequest request, Run run, Border border, PlannedCell[] cells)
     {
         var edge = border.Edge;
         if (cells.Length == 0 && !border.IsUnlanded)
         {
-            return;
+            return null;
         }
 
         var volumes = SegmentVolumes.Of(
@@ -114,11 +149,13 @@ internal sealed class ClosingBatters(
             edge.Kind == SegmentKind.Cut ? volumes.Soil.Sum(material => material.Volume.CubicCentimetres) : 0);
         if (CauseOf(request, run, batter, border) is { } cause)
         {
-            run.OpenSteps.Add(new OpenStep(edge, cause, [.. border.Beside.OrderBy(cell => cell.Value)]));
-            return;
+            run.OpenSteps.Add(OpenStepOf(border, cause));
+            return cause;
         }
 
         run.Accept(batter);
+
+        return null;
     }
 
     private OpenStepCause? CauseOf(ClosingRequest request, Run run, ClosingBatter batter, Border border)

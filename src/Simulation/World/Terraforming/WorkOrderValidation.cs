@@ -39,7 +39,8 @@ public sealed class WorkOrderValidation(
     IReadOnlyList<Substrate> substrates,
     TerraformingParameters parameters,
     WorkOrders orders,
-    ISurplusForecast forecast)
+    ISurplusForecast forecast,
+    ClearingOfStores? clearing = null)
 {
 
     private const int CellSideCm = GridResolve.CellSizeMm / 10;
@@ -121,9 +122,21 @@ public sealed class WorkOrderValidation(
         return new WorkOrderEvaluation(
             reason,
             surface.Footprint.Cells,
-            [.. WallPlan.Segments(parameters, planned), .. SegmentsOf(OwnCells(surface, area, road), surface.Footprint)],
+            [
+                .. EmptyingsOf(surface.Footprint),
+                .. WallPlan.Segments(parameters, planned),
+                .. SegmentsOf(OwnCells(surface, area, road), surface.Footprint),
+            ],
             planned);
     }
+
+    // One per stockpile or storage the footprint treads on, before every other segment (rule 5). The ground
+    // does not change in its cells; the work of carrying is not in data yet, so it takes no time.
+    private IEnumerable<SegmentDefinition> EmptyingsOf(Footprint footprint) =>
+        (clearing?.StoresOn(footprint.Cells) ?? []).Select(store => new SegmentDefinition(
+            SegmentTask.Emptying,
+            default,
+            [.. store.Cells.Select(cell => new TargetCell(cell, terrain.Surface(cell)))]));
 
     // The faces of rock are held up like the built walls, by whoever digs, in every check of the ground (rule 9).
     private bool LosesRockSupport(TargetSurface surface)

@@ -1,7 +1,7 @@
 # Historia 016c: Un cierre que pisa un acopio lo vacía antes
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Bloqueada: hay que partirla (2026-12-15)
+> **Estado**: Partida en 016c-1 ([el vaciado en un encargo](historia-016c-1-el-vaciado-en-un-encargo.md), Implementada) y 016c-2 ([el cierre usa el vaciado](historia-016c-2-el-cierre-usa-el-vaciado.md), Lista); este archivo queda como índice (2026-12-15)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S

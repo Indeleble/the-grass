@@ -11,7 +11,7 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <summary>Applies <see cref="ApplySegmentCommand"/>: all the cells of the segment or none.</summary>
 public sealed class ApplySegmentHandler(
     ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage,
-    TerraformingParameters parameters)
+    TerraformingParameters parameters, ClearingOfStores? clearing = null)
     : ICommandHandler<ApplySegmentCommand>
 {
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
@@ -35,6 +35,11 @@ public sealed class ApplySegmentHandler(
     public long Apply(in ApplySegmentCommand command, in CommandContext context)
     {
         orders.Segments.TryGet(command.Segment, out var segment);
+        if (segment.Task == SegmentTask.Emptying && !Empty(segment))
+        {
+            return 0;
+        }
+
         foreach (var edit in EditsOf(segment, command))
         {
             var volumes = editor.Apply(edit);
@@ -71,6 +76,66 @@ public sealed class ApplySegmentHandler(
         }
 
         return 0;
+    }
+
+    // Whether the store is empty now. Under water it waits there (rule 14); with no room elsewhere it stays pending,
+    // as nothing is ever lost. A store that is gone already leaves nothing to do.
+    private bool Empty(in Segment emptying)
+    {
+        var cells = orders.Segments.CellsOf(emptying.Id).ToArray().Select(target => target.Cell).ToArray();
+        var footprint = EmptyingFootprint(emptying.Order);
+        foreach (var store in clearing!.StoresOn(cells))
+        {
+            var result = clearing.Clear(store.Site, footprint, storage);
+            foreach (var edit in result.Edits)
+            {
+                StockpileHandler.KeepOccupancy(editor, edit);
+            }
+
+            if (result.Outcome == ClearingOutcome.UnderWater)
+            {
+                orders.TryMove(emptying.Id, SegmentState.Underwater);
+            }
+
+            if (result.Outcome != ClearingOutcome.Cleared)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // What the order treads on: the stores that go away with it are no place to carry anything to.
+    private List<CellIndex> EmptyingFootprint(WorkOrderId order) =>
+    [
+        .. orders.Segments.Of(order).ToArray()
+            .Where(id => orders.Segments.TryGet(id, out var other) && other.Task == SegmentTask.Emptying)
+            .SelectMany(id => orders.Segments.CellsOf(id).ToArray().Select(target => target.Cell)),
+    ];
+
+    // A segment that touches a store waits for its emptying to finish (rule 3, point 1).
+    private bool WaitsForEmptying(in Segment segment)
+    {
+        HashSet<CellIndex>? cells = null;
+        foreach (var id in orders.Segments.Of(segment.Order).ToArray())
+        {
+            orders.Segments.TryGet(id, out var other);
+            if (other.Task != SegmentTask.Emptying
+                || other.State is SegmentState.Finished or SegmentState.Cancelled)
+            {
+                continue;
+            }
+
+            // Only built once the order has a store to wait for, which most never have.
+            cells ??= orders.Segments.CellsOf(segment.Id).ToArray().Select(target => target.Cell).ToHashSet();
+            if (orders.Segments.CellsOf(id).ToArray().Any(target => cells.Contains(target.Cell)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // A finished wall counts as ground up to its crown and never lowers it, so the rise of its cell is worked
@@ -162,17 +227,23 @@ public sealed class ApplySegmentHandler(
     private bool IsPendingWork(SegmentId id, out Segment segment) =>
         orders.Segments.TryGet(id, out segment)
         && segment.State == SegmentState.Pending
-        && (segment.Task is SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Wall
-            || (segment.Task == SegmentTask.Demolition
-                && WallDemolition.TryFindStanding(orders, id, out _, out _)))
+        && IsWorkToDo(segment)
         && orders.TryGetState(segment.Order, out var state)
         && (state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started
             || (state == WorkOrderState.Closing && segment.IsClosing));
 
+    private bool IsWorkToDo(in Segment segment) => segment.Task switch
+    {
+        SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Wall => !WaitsForEmptying(segment),
+        SegmentTask.Emptying => clearing is not null,
+        SegmentTask.Demolition => WallDemolition.TryFindStanding(orders, segment.Id, out _, out _),
+        _ => false,
+    };
+
     // Neither a wall nor taking one down moves earth. A fill with its earth reserved lays it; without it, the material of the command.
     private List<TerrainEdit> EditsOf(in Segment segment, in ApplySegmentCommand command)
     {
-        if (segment.Task is SegmentTask.Wall or SegmentTask.Demolition)
+        if (segment.Task is SegmentTask.Wall or SegmentTask.Demolition or SegmentTask.Emptying)
         {
             return [];
         }
