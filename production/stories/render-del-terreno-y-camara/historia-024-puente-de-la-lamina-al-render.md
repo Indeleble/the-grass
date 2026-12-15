@@ -1,12 +1,12 @@
 # Historia 024: Puente de la lámina del solver de GPU al render
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (pide permiso)
+> **Estado**: En curso (permiso del usuario: D123, 2026-12-15; sesión r191-puente-agua)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
 > **Modelo**: Opus, con revisión aparte (trabajo de GPU sobre los búferes del solver)
-> **Rama**: historia/render-del-terreno-y-camara-024-puente-de-la-lamina
+> **Rama**: sesion/r191-puente-agua
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-15
 
@@ -78,7 +78,7 @@ Casos del arnés: `surface-values`, `surface-mid-step`, `surface-read-only`, `su
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: los casos del arnés escritos antes que la implementación y en verde, con su salida anotada, y la medida de CA-H024-6.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (solo firmas: `GpuWaterSurface`, `WaterSurfaceTexture`, `GpuWaterSolver.Surface` y `ReadWater`, `GpuWaterPort.Surface` y `RefreshSurface`): `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case surface-values,surface-mid-step,surface-read-only,surface-idle,surface-released,surface-thread,measure-surface` (con ventana) y `--rendering-method gl_compatibility -- --case surface-no-compute`: los 8 casos «FAIL - NotImplementedException: The method or operation is not implemented.», salida 1.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -257,6 +257,14 @@ public sealed class GpuWaterSolver : IWaterSolver
         return _core.ProbeCarry(movements, remainders, caps);
     }
 
+    /// <summary>The surface the render reads (render 024); null once released or on a device without its format.
+    /// </summary>
+    internal GpuWaterSurface? Surface => throw new NotImplementedException();
+
+    /// <summary>Blocking, for the harness only: the water of the current copy, also half way through a step.
+    /// </summary>
+    internal int[] ReadWater() => throw new NotImplementedException();
+
     /// <summary>Its asynchronous reads whose callback has not come yet, also once released (TD-514).</summary>
     internal int ReadsOwed => _summaryReads.Owed + _sheetReads.Owed;
 

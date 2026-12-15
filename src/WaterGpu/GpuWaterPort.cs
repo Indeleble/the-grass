@@ -42,6 +42,15 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
         }
     }
 
+    /// <summary>The texture of the water surface of the game (render 024); null without GPU water or once released.
+    /// </summary>
+    public WaterSurfaceTexture? Surface => throw new NotImplementedException();
+
+    /// <summary>Paints the water into its surface on the render thread, if it changed since the last call; once per
+    /// frame.</summary>
+    /// <returns>Whether it painted.</returns>
+    public bool RefreshSurface() => throw new NotImplementedException();
+
     /// <summary>
     /// Lets frames go by, on the main thread, until the engine has made every call it owes (TD-514): one made after
     /// the engine has shut .NET down ends the process with an access violation. Call it after releasing the water.
