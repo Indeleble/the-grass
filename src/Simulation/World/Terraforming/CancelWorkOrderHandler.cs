@@ -18,6 +18,7 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
     private readonly ExcavatedMaterials materials;
     private readonly ClosingBatters? batters;
     private readonly EarthReservations? reservations;
+    private readonly ClearingOfStores? clearing;
 
     /// <summary>Without closings: what is not finished is given up and the order ends at once.</summary>
     public CancelWorkOrderHandler(WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
@@ -28,12 +29,15 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
     }
 
     /// <summary>With closings: a started order closes the borders it leaves before it is cancelled.</summary>
+    /// <param name="clearing">Empties the stockpiles the batters tread on; null if nothing does.</param>
     internal CancelWorkOrderHandler(
-        WorkOrders orders, IStorageSites storage, EarthReservations reservations, ClosingBatters batters)
+        WorkOrders orders, IStorageSites storage, EarthReservations reservations, ClosingBatters batters,
+        ClearingOfStores? clearing = null)
         : this(orders, storage, reservations.Materials)
     {
         this.reservations = reservations;
         this.batters = batters;
+        this.clearing = clearing;
     }
 
     public CommandResult Validate(in CancelWorkOrderCommand command, in CommandContext context)
@@ -111,11 +115,49 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
             orders.AddOpenStep(order, step);
         }
 
-        var batterCells = plan.Batters.SelectMany(batter => batter.Cells.Select(cell => cell.Cell));
+        CellIndex[] batterCells = [.. plan.Batters.SelectMany(batter => batter.Cells.Select(cell => cell.Cell))];
         orders.SetFootprint(order, kept.Concat(batterCells));
+
+        // Before the batters, which wait for them (rule 5).
+        var emptyings = AddEmptyings(order, batterCells, closing.Terrain);
         foreach (var batter in plan.Batters)
         {
-            Order(order, batter, closing.Terrain);
+            var fill = Order(order, batter);
+
+            // With something still to be carried away, the earth a fill would reserve now may be named at a
+            // stockpile that is about to go: the fills reserve afterwards, like those that wait for a closing cut.
+            if (fill is { } id && emptyings == 0)
+            {
+                Reserve(order, id, closing.Terrain);
+            }
+        }
+    }
+
+    private int AddEmptyings(WorkOrderId order, CellIndex[] batterCells, ITerrainReader terrain)
+    {
+        var stores = clearing?.StoresOn(batterCells) ?? [];
+        foreach (var store in stores)
+        {
+            LetGoOfWhatIsKeptAt(order, store.Site);
+            orders.AddClosingSegment(
+                order,
+                new SegmentDefinition(
+                    SegmentTask.Emptying,
+                    default,
+                    [.. store.Cells.Select(cell => new TargetCell(cell, terrain.Surface(cell)))]));
+        }
+
+        return stores.Count;
+    }
+
+    // What the cuts of the order keep names its site, and this one is going: it is carried away as free earth.
+    private void LetGoOfWhatIsKeptAt(WorkOrderId order, SiteId site)
+    {
+        var group = CommittedEarth.GroupOf(orders, order);
+        foreach (var kept in CommittedEarth.Of(orders, order).Where(kept => kept.Site == site))
+        {
+            storage.ReleaseCommitment(kept.Site, kept.Variant, group, kept.Quantity);
+            orders.Segments.Keep(kept.Cut, orders.Segments.CommittedOf(kept.Cut).Remove(kept));
         }
     }
 
@@ -126,7 +168,8 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
             .SelectMany(id => orders.Segments.CellsOf(id).ToArray().Select(target => target.Cell)),
     ];
 
-    private void Order(WorkOrderId order, ClosingBatter batter, ITerrainReader terrain)
+    // Returns the segment if it is a fill.
+    private SegmentId? Order(WorkOrderId order, ClosingBatter batter)
     {
         var isFill = batter.Edge.Kind == SegmentKind.Fill;
         var quantities = isFill
@@ -138,10 +181,7 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
                 isFill ? SegmentTask.Fill : SegmentTask.Cut,
                 SegmentWork.Of(reservations!.Parameters, quantities, plantRemovalWork: default),
                 [.. batter.Cells.Select(cell => new TargetCell(cell.Cell, cell.Target))]));
-        if (isFill)
-        {
-            Reserve(order, id, terrain);
-        }
+        return isFill ? id : null;
     }
 
     // A fill that finds its earth now keeps it; one that needs the earth of the cuts of its closing is served

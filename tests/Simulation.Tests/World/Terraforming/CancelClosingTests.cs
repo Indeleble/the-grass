@@ -19,6 +19,7 @@ public sealed class CancelClosingTests
     private const int Metre = Elevation.UnitsPerMetre;
     private const int Ground = 100 * Metre;
     private const int RowLength = 6;
+    private const long TenCubicMetres = 10_000_000;
 
     private static readonly string[] SubstrateIds = ["silt"];
 
@@ -136,6 +137,8 @@ public sealed class CancelClosingTests
     public void Reserve_AClosingFillWhoseEarthComesFromAClosingCut_IsServedWhenTheCutIsDone()
     {
         var game = new ClosingGame();
+        // Takes what the cut gives, which would otherwise make a stockpile in the way of the batters.
+        game.Stockpile(0, ClosingGame.Cell(40, 40));
         var (order, _) = game.StartedOrderWithACutAndAFill();
         game.Cancel(order);
         var closing = game.ClosingSegments(order);
@@ -194,6 +197,215 @@ public sealed class CancelClosingTests
         Assert.All(fills, id => Assert.NotNull(game.Orders.Segments.ReservationOf(id)));
     }
 
+    // CA-94h: the batter over a dry stockpile is ordered behind its emptying.
+    [Fact]
+    public void Cancel_AClosingOverADryStockpile_EmptiesItBeforeTheBattersThatTouchIt()
+    {
+        var game = new ClosingGame();
+        var far = game.Stockpile(0, ClosingGame.Cell(40, 40));
+        var (order, _, _) = game.StartedOrder();
+        var trodden = game.Stockpile(TenCubicMetres, ClosingGame.Cell(2, 1));
+
+        game.Cancel(order);
+
+        var closing = game.ClosingSegments(order);
+        Assert.Equal(SegmentTask.Emptying, game.TaskOf(closing[0]));
+        Assert.Single(closing, id => game.TaskOf(id) == SegmentTask.Emptying);
+        var touching = closing.Skip(1).Where(id => game.Touches(id, ClosingGame.Cell(2, 1))).ToArray();
+        Assert.NotEmpty(touching);
+        Assert.All(touching, id => Assert.False(game.TryApply(id)));
+        foreach (var id in closing)
+        {
+            game.Apply(id);
+        }
+
+        Assert.False(game.Stockpiles.TryGet(trodden, out _));
+        Assert.True(game.Stockpiles.ContentOf(far) >= TenCubicMetres);
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
+    }
+
+    [Fact]
+    public void Cancel_AClosingThatTreadsNoStockpile_HasNoEmptying()
+    {
+        var game = new ClosingGame();
+        var (order, _, _) = game.StartedOrder();
+        game.Stockpile(TenCubicMetres, ClosingGame.Cell(40, 40));
+
+        game.Cancel(order);
+
+        Assert.DoesNotContain(game.ClosingSegments(order), id => game.TaskOf(id) == SegmentTask.Emptying);
+    }
+
+    // CA-94h (water): the water is on the other cell of the stockpile, so it is the stockpile that stops the border.
+    [Theory]
+    [InlineData(69, false)]
+    [InlineData(70, true)]
+    public void Cancel_AClosingOverAStockpileWithWater_LeavesTheBorderOpenFromTheThreshold(int depthMm, bool isOpen)
+    {
+        var game = new ClosingGame();
+        var (order, _, _) = game.StartedOrder();
+        var trodden = game.Stockpile(TenCubicMetres, ClosingGame.Cell(2, 1), ClosingGame.Cell(2, 10));
+        game.Stockpile(0, ClosingGame.Cell(40, 40));
+        game.Stockpile(0, ClosingGame.Cell(42, 40));
+        game.Water.Set([ClosingGame.Cell(2, 10)], depthMm);
+        game.Stockpiles.EvaluateWater(game.Water);
+
+        game.Cancel(order);
+
+        var closing = game.ClosingSegments(order);
+        Assert.Equal(isOpen, game.Orders.OpenStepsOf(order).Any(step => step.Cause == OpenStepCause.UnderWater));
+        Assert.Equal(isOpen, !closing.Any(id => game.Touches(id, ClosingGame.Cell(2, 1))));
+        Assert.Equal(TenCubicMetres, game.Stockpiles.ContentOf(trodden));
+    }
+
+    // An emptying with nowhere to carry to would wait for ever, so the border is left as it is and closing ends.
+    [Theory]
+    [InlineData(TenCubicMetres)]
+    [InlineData(1)]
+    public void Cancel_AClosingOverAStockpileWithNoRoomElsewhere_LeavesAStepThatTreads(long held)
+    {
+        var game = new ClosingGame();
+        var (order, _, _) = game.StartedOrder();
+        game.FillEveryStockpile();
+        game.Stockpile(held, ClosingGame.Cell(2, 1));
+
+        game.Cancel(order);
+
+        var closing = game.ClosingSegments(order);
+        Assert.DoesNotContain(closing, id => game.Touches(id, ClosingGame.Cell(2, 1)));
+        Assert.Contains(game.Orders.OpenStepsOf(order), step => step.Cause == OpenStepCause.Treads);
+        foreach (var id in closing)
+        {
+            game.Apply(id);
+        }
+
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
+    }
+
+    // Each of the two would fit in the other, but both go: the room has to be outside all that the batters tread.
+    [Fact]
+    public void Cancel_AClosingOverTwoStockpilesThatOnlyFitInEachOther_StillEnds()
+    {
+        var game = new ClosingGame();
+        var (order, _, _) = game.StartedOrder();
+        game.FillEveryStockpile();
+        game.Stockpile(1, ClosingGame.Cell(1, 1));
+        game.Stockpile(1, ClosingGame.Cell(4, 1));
+
+        game.Cancel(order);
+
+        foreach (var id in game.ClosingSegments(order))
+        {
+            game.Apply(id);
+        }
+
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
+    }
+
+    // An empty stockpile needs no room: its emptying only takes it away.
+    [Fact]
+    public void Cancel_AClosingOverAnEmptyStockpile_TakesItAway()
+    {
+        var game = new ClosingGame();
+        var (order, _, _) = game.StartedOrder();
+        var trodden = game.Stockpile(0, ClosingGame.Cell(2, 1));
+
+        game.Cancel(order);
+
+        var closing = game.ClosingSegments(order);
+        Assert.Equal(SegmentTask.Emptying, game.TaskOf(closing[0]));
+        game.Apply(closing[0]);
+        Assert.False(game.Stockpiles.TryGet(trodden, out _));
+    }
+
+    // Water that reaches the stockpile after the cancellation gives up the emptying and the batters that wait for
+    // it, or they would be laid over its content; the closing still ends.
+    [Fact]
+    public void Underwater_AClosingEmptying_GivesUpTheBattersThatTouchItsStockpile()
+    {
+        var game = new ClosingGame();
+        var (order, _, _) = game.StartedOrder();
+        var trodden = game.Stockpile(TenCubicMetres, ClosingGame.Cell(2, 1), ClosingGame.Cell(2, 10));
+        game.Stockpile(0, ClosingGame.Cell(40, 40));
+        game.Stockpile(0, ClosingGame.Cell(42, 40));
+        game.Cancel(order);
+        var closing = game.ClosingSegments(order);
+        var touching = closing.Where(id => game.Touches(id, ClosingGame.Cell(2, 1))).ToArray();
+        Assert.Contains(touching, id => game.TaskOf(id) == SegmentTask.Cut);
+        game.Water.Set([ClosingGame.Cell(2, 10)], 70);
+
+        game.RunWater();
+
+        Assert.All(touching, id => Assert.Equal(SegmentState.Cancelled, game.StateOf(id)));
+        var rest = closing.Except(touching).ToArray();
+        foreach (var id in rest)
+        {
+            game.Apply(id);
+        }
+
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
+        Assert.Equal(TenCubicMetres, game.Stockpiles.ContentOf(trodden));
+    }
+
+    // Earth reserved before the emptying would stay named at a site that is about to go.
+    [Fact]
+    public void Cancel_AClosingWithAnEmptying_ReservesTheEarthOfItsFillsAfterwards()
+    {
+        var game = new ClosingGame();
+        game.Stockpile(0, ClosingGame.Cell(40, 40));
+        var (order, _) = game.StartedOrderWithACutAndAFill(rise: 1);
+        game.Stockpile(TenCubicMetres, ClosingGame.Cell(2, 4));
+
+        game.Cancel(order);
+
+        var closing = game.ClosingSegments(order);
+        var fills = closing.Where(id => game.TaskOf(id) == SegmentTask.Fill).ToArray();
+        Assert.NotEmpty(fills);
+        Assert.Contains(closing, id => game.TaskOf(id) == SegmentTask.Emptying);
+        Assert.All(fills, id => Assert.Null(game.Orders.Segments.ReservationOf(id)));
+    }
+
+    // What the order had kept for its fills in a stockpile that is emptied is free again, or it would stay kept at a
+    // site that no longer exists.
+    [Fact]
+    public void Cancel_AClosingWithAnEmptying_FreesWhatTheOrderKeptInThatStockpile()
+    {
+        var game = new ClosingGame();
+        var far = game.Stockpile(0, ClosingGame.Cell(40, 40));
+        var (order, segments) = game.StartedOrderWithACutAndAFill(rise: 1);
+        var trodden = game.Stockpile(TenCubicMetres, ClosingGame.Cell(2, 4));
+        game.Keep(trodden, order, segments[0], TenCubicMetres);
+
+        game.Cancel(order);
+
+        Assert.Empty(CommittedEarth.Of(game.Orders, order));
+        var emptying = game.ClosingSegments(order).Single(id => game.TaskOf(id) == SegmentTask.Emptying);
+        game.Apply(emptying);
+        Assert.False(game.Stockpiles.TryGet(trodden, out _));
+        Assert.True(game.Stockpiles.ContentOf(far) >= TenCubicMetres);
+    }
+
+    private sealed class Carrier(StorageSites storage) : IReservationCarrier
+    {
+        public void Follow(SiteId source, SiteId destination, LotVariant variant, long quantity)
+        {
+            storage.Unreserve(source, variant, quantity);
+            storage.Move(source, destination, variant, quantity);
+            storage.Reserve(destination, variant, quantity);
+        }
+    }
+
+    private sealed class NoStorages : IStoragePort
+    {
+        public IReadOnlyList<ClearingStore> StoragesOn(IReadOnlyCollection<CellIndex> footprint) => [];
+
+        public bool IsWet(SiteId storage) => false;
+
+        public void Empty(SiteId storage, IReadOnlyCollection<CellIndex> footprint)
+        {
+        }
+    }
+
     private sealed class Water : IStockpileWater
     {
         private readonly Dictionary<CellIndex, int> _depths = [];
@@ -236,6 +448,8 @@ public sealed class CancelClosingTests
         ];
 
         private readonly CommandQueue _queue;
+        private readonly StorageSites _storage;
+        private readonly UnderwaterProcess _underwater;
         private long _applied;
 
         public ClosingGame()
@@ -253,9 +467,11 @@ public sealed class CancelClosingTests
                 Occupancy = new byte[Side * Side],
             });
             var resources = new ResourceState(SurplusDoubles.Catalogue);
-            var storage = new StorageSites(resources);
-            var stockpiles = SurplusDoubles.Empty(resources);
+            var storage = _storage = new StorageSites(resources);
+            var stockpiles = Stockpiles = SurplusDoubles.Empty(resources);
             var placement = new StockpilePlacement(Terrain, new NoObstacles(), Orders, stockpiles);
+            var clearing = new ClearingOfStores(stockpiles, placement, new Carrier(storage), new NoStorages());
+            _underwater = new UnderwaterProcess(Orders, Terrain, stockpiles, Water, TerraformingSamples.Parameters);
             var materials = new ExcavatedMaterials(
                 SurplusDoubles.Catalogue, Substrates, SubstrateIds, new SurplusDoubles.FixedSoil());
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, stockpiles, SubstrateIds, Substrates, Side);
@@ -268,13 +484,58 @@ public sealed class CancelClosingTests
             ReserveEarth.Register(types);
             _queue = new CommandQueue(types, new EmitterTable(["works"], []));
             _queue.RegisterHandler(new ApplySegmentHandler(
-                Terrain, new TerrainEditor(Terrain), Orders, surplus, storage, TerraformingSamples.Parameters));
+                Terrain, new TerrainEditor(Terrain), Orders, surplus, storage, TerraformingSamples.Parameters, clearing));
             var reservations = new EarthReservations(stockpiles, placement, materials, TerraformingSamples.Parameters);
-            _queue.RegisterHandler(new CancelWorkOrderHandler(Orders, storage, reservations, closing));
+            _queue.RegisterHandler(new CancelWorkOrderHandler(Orders, storage, reservations, closing, clearing));
             _queue.RegisterHandler(new ReserveEarthHandler(Terrain, Orders, reservations, storage));
         }
 
         public TerrainGrid Terrain { get; }
+
+        public Stockpiles Stockpiles { get; }
+
+        public StockpileId Stockpile(long held, params CellIndex[] cells)
+        {
+            var site = _storage.Create();
+            var id = Stockpiles.Add([.. cells], site);
+            Stockpiles.MarkPrepared(id);
+            if (held > 0)
+            {
+                _storage.Enter(site, Lot.Create(
+                    SurplusDoubles.Catalogue, "earth", held, [("substrate", "silt"), ("soil", "without")]));
+            }
+
+            return id;
+        }
+
+        public void FillEveryStockpile()
+        {
+            foreach (var id in Stockpiles.Ids)
+            {
+                Stockpiles.TryGet(id, out var stockpile);
+                _storage.Enter(stockpile.Site, Lot.Create(
+                    SurplusDoubles.Catalogue,
+                    "earth",
+                    Stockpiles.Capacity.CubicCentimetres - Stockpiles.ContentOf(id),
+                    [("substrate", "silt"), ("soil", "without")]));
+            }
+        }
+
+        public void Keep(StockpileId stockpile, WorkOrderId order, SegmentId cut, long quantity)
+        {
+            Stockpiles.TryGet(stockpile, out var kept);
+            var variant = Stockpiles.LotsOf(stockpile)[0].Variant;
+            _storage.Commit(kept.Site, variant, CommittedEarth.GroupOf(Orders, order), quantity);
+            Orders.Segments.Keep(cut, [new EarthSource(kept.Site, variant, quantity, cut)]);
+        }
+
+        public void RunWater() => _underwater.Run(default);
+
+        public bool Touches(SegmentId segment, CellIndex cell) =>
+            Orders.Segments.CellsOf(segment).ToArray().Any(target => target.Cell == cell);
+
+        public bool TryApply(SegmentId segment) => Send(
+            _queue.SinkForSystem("works").Emit(new ApplySegmentCommand(segment, 0, HasSoil: false))).Applied;
 
         public WorkOrders Orders { get; } = new();
 
