@@ -16,7 +16,7 @@ Lo que el jugador toca para construir: la herramienta activa, el plano que confi
 | Buzón del jugador (`IPlayerCommandInbox`) y evaluador puro de caminos (`RoadPlanEvaluator`) | Existe, pero `GameSession` no expone el buzón y los resultados no se publican (008) |
 | `Game` hace avanzar la partida | **No**: la crea y la deja en pausa (007, TD-484) |
 | Entrada de Godot, escena del valle, Terrain3D en `Game` | **No** (render 016, 018 y 019, listas) |
-| Red de caminos publicada; columna de la región de la herramienta | **No** (013 y 014) |
+| Red de caminos publicada; columna de la región de la herramienta | **No** (013) |
 | Herramienta, plano, consulta de vista previa, captura, confirmar | **No** (010, 011, 012, 015, 016) |
 | Ficha de un sitio | **No** (019, 020, 021) |
 | Dibujo de los caminos construidos (ADR-0017 D7) | **No** (render 022 y 023) |
@@ -46,8 +46,10 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 011 ★ | [Plano de una herramienta](../stories/herramientas-de-trazado/historia-011-plano-de-una-herramienta.md) | Presentation | Lógica | Implementada | 010 |
 | 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Implementada | — |
 | 013 ★ | [Red de caminos publicada](../stories/herramientas-de-trazado/historia-013-red-de-caminos-publicada.md) | Simulation | Integración | Lista | montaje 019 |
-| 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Lista | — |
-| 015 ★ | [Captura del mundo para un plano de caminos](../stories/herramientas-de-trazado/historia-015-captura-del-mundo-para-un-plano-de-caminos.md) | Simulation + Presentation | Integración | Lista | 012, 013, 014 |
+| 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Implementada (014a, 014b) | — |
+| 014a | [La región llega a los publicadores, también en pausa](../stories/herramientas-de-trazado/historia-014a-la-region-llega-al-publicador.md) | Simulation | Integración | Implementada | — |
+| 014b | [Columna por trozo de la región](../stories/herramientas-de-trazado/historia-014b-columna-por-trozo-de-la-region.md) | Simulation | Integración | Lista | 014a (hecha) |
+| 015 ★ | [Captura del mundo para un plano de caminos](../stories/herramientas-de-trazado/historia-015-captura-del-mundo-para-un-plano-de-caminos.md) | Simulation + Presentation | Integración | Lista | 012, 013, 014b |
 | 016 ★ | [Confirmar un plano de caminos](../stories/herramientas-de-trazado/historia-016-confirmar-un-plano-de-caminos.md) | Presentation | Lógica | Lista | 009, 011, 015 |
 | 017 ★ | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Lista | 010; render 018, 019 |
 | 018 ★ | [Trazar y confirmar un camino en el valle](../stories/herramientas-de-trazado/historia-018-trazar-y-confirmar-un-camino-en-el-valle.md) | Game | UI | Lista | 007, 016, 017 |
