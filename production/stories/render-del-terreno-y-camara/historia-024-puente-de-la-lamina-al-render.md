@@ -1,7 +1,7 @@
 # Historia 024: Puente de la lámina del solver de GPU al render
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: En curso (permiso del usuario: D123, 2026-12-15; sesión r191-puente-agua)
+> **Estado**: Implementada (2026-12-15, sesión r191-puente-agua; permiso del usuario: D123)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -37,14 +37,14 @@
 **No hace falta un spike**: S-4 (`docs/30-investigacion/spike-agua-render-paso-local.md`) ya usó este camino en Godot 4.7.2 mono, con el solver y el render en el mismo fotograma: un núcleo de pintado a una textura RGBA32F leída con `Texture2Drd`, **0,2 ms** de GPU a 4 km, con un texel por cada 2 × 2 celdas. Aquí hay un texel por celda (cuatro veces más): su coste está sin medir y lo mide CA-H024-6. El prototipo no se copia.
 
 ## Criterios de aceptación
-- [ ] CA-H024-1: GIVEN un estado cargado en el solver WHEN se refresca la superficie THEN la textura, leída por el arnés, da en cada celda la cota de la superficie (cama más agua) con un error ≤ 1 mm y la profundidad con un error ≤ 0,1 mm respecto a `ExportState` y la cama.
-- [ ] CA-H024-2: lo mismo tras un número par y otro impar de subpasos (las dos copias), a mitad de un paso, tras una edición de la cama y tras un `Load`.
-- [ ] CA-H024-3: refrescar no cambia el agua: `ExportState` y los resúmenes son iguales bit a bit con un refresco entre cada dos subpasos y sin ninguno.
-- [ ] CA-H024-4: sin cambios desde el último refresco no se despacha nada (en pausa el coste es 0); varios pasos en un fotograma dan un solo despacho.
-- [ ] CA-H024-5: en un camino normal no hay ninguna lectura de GPU a CPU, y todas las llamadas al dispositivo se hacen en el hilo de render (como el caso `render-thread` de hidrología 029e).
-- [ ] CA-H024-6: medida anotada en la ficha: ms de GPU del refresco a 4 km (2000 × 2000) y memoria de la textura. Límite: ≤ 1 ms. `[PREGUNTA: aplicada la recomendada: 1 ms como tope propio del pintado dentro de los 4 ms del agua; S-4 midió 0,2 con la cuarta parte de texeles]`
-- [ ] CA-H024-7: al salir y al descartar una partida no hay errores de RID ni llamadas pendientes (casos de salida de hidrología 045 en verde).
-- [ ] CA-H024-8: sin GPU capaz de calcular el agua (la gemela, D80), el puerto no ofrece superficie (nulo) y nada falla.
+- [x] CA-H024-1 (`surface-values`): GIVEN un estado cargado en el solver WHEN se refresca la superficie THEN la textura, leída por el arnés, da en cada celda la cota de la superficie (cama más agua) con un error ≤ 1 mm y la profundidad con un error ≤ 0,1 mm respecto a `ExportState` y la cama.
+- [x] CA-H024-2 (`surface-mid-step`): lo mismo tras un número par y otro impar de subpasos (las dos copias), a mitad de un paso, tras una edición de la cama y tras un `Load`.
+- [x] CA-H024-3 (`surface-read-only`): refrescar no cambia el agua: `ExportState` y los resúmenes son iguales bit a bit con un refresco entre cada dos subpasos y sin ninguno.
+- [x] CA-H024-4 (`surface-idle`): sin cambios desde el último refresco no se despacha nada (en pausa el coste es 0); varios pasos en un fotograma dan un solo despacho.
+- [x] CA-H024-5 (`surface-thread`; ninguna lectura síncrona: `GpuWaterSurface` no llama a ningún `Get…Data`): en un camino normal no hay ninguna lectura de GPU a CPU, y todas las llamadas al dispositivo se hacen en el hilo de render (como el caso `render-thread` de hidrología 029e).
+- [x] CA-H024-6 (`measure-surface`; cifras en Evidencias): medida anotada en la ficha: ms de GPU del refresco a 4 km (2000 × 2000) y memoria de la textura. Límite: ≤ 1 ms. `[PREGUNTA: aplicada la recomendada: 1 ms como tope propio del pintado dentro de los 4 ms del agua; S-4 midió 0,2 con la cuarta parte de texeles]`
+- [x] CA-H024-7 (`surface-released`, `owed-on-exit`, `closed-queues-nothing`, y 14 cierres con ventana): al salir y al descartar una partida no hay errores de RID ni llamadas pendientes (casos de salida de hidrología 045 en verde).
+- [x] CA-H024-8 (`surface-no-compute`, `no-compute-game`): sin GPU capaz de calcular el agua (la gemela, D80), el puerto no ofrece superficie (nulo) y nada falla.
 
 ## Notas de implementación
 - Clase nueva `GpuWaterSurface` (interna, con lo mínimo público para `Game`): la textura, el sombreador `water_surface.glsl`, su canal y dos conjuntos de uniformes, uno por copia del agua. Lee `_water[Current]` y `_bed`, declarados `readonly`.
@@ -65,13 +65,12 @@
 ## Archivos
 - src/WaterGpu/GpuWaterSurface.cs (nuevo)
 - src/WaterGpu/water_surface.glsl (nuevo; el csproj ya incrusta `*.glsl`)
-- src/WaterGpu/GpuWaterBuffers.cs (acceso de lectura a las dos copias y a la cama)
-- src/WaterGpu/GpuWaterSolver.cs
-- src/WaterGpu/GpuWaterPort.cs
-- src/Game/SessionHost.cs
-- Test: tests/WaterGpu.Harness/SurfaceCases.cs (nuevo) y tests/WaterGpu.Harness/GpuHarness.cs
+- src/WaterGpu/GpuWaterSolver.cs (crea la superficie, la marca al cambiar el estado y la libera la primera; `Surface` y `ReadWater` para el arnés)
+- src/WaterGpu/GpuWaterPort.cs (`Surface` y `RefreshSurface`)
+- src/Game/SessionHost.cs (un refresco por fotograma tras `Advance`)
+- Test: tests/WaterGpu.Harness/SurfaceCases.cs (nuevo) y tests/WaterGpu.Harness/GpuHarness.cs (casos en hilo aparte de varias clases)
 
-6 archivos de 6, sin contar los de test.
+5 archivos de 6, sin contar los de test: `GpuWaterBuffers.cs` no hizo falta (`StateBindings` ya da cada copia del agua y la cama, como en `GpuWaterSummary`).
 
 ## Casos de prueba
 Casos del arnés: `surface-values`, `surface-mid-step`, `surface-read-only`, `surface-idle`, `surface-thread`, `surface-no-compute`, `measure-surface`.
@@ -79,7 +78,21 @@ Casos del arnés: `surface-values`, `surface-mid-step`, `surface-read-only`, `su
 ## Evidencias
 **Tipo**: Integración · **Exigido**: los casos del arnés escritos antes que la implementación y en verde, con su salida anotada, y la medida de CA-H024-6.
 **Fallo inicial** (solo firmas: `GpuWaterSurface`, `WaterSurfaceTexture`, `GpuWaterSolver.Surface` y `ReadWater`, `GpuWaterPort.Surface` y `RefreshSurface`): `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case surface-values,surface-mid-step,surface-read-only,surface-idle,surface-released,surface-thread,measure-surface` (con ventana) y `--rendering-method gl_compatibility -- --case surface-no-compute`: los 8 casos «FAIL - NotImplementedException: The method or operation is not implemented.», salida 1.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (`78f88795`, medida ampliada en `212c286e`): arnés `surface-values, surface-mid-step, surface-read-only, surface-idle, surface-released, render-thread, game-ports, invalid-in-game, summary-equals-twin, summary-served, sheet, late-readback, save-gpu-load-cpu, owed-on-exit, closed-queues-nothing, surface-thread, measure-surface` en PASS, salida 0; con `gl_compatibility`, `surface-no-compute, no-compute-game` en PASS. Rápidas: Presentation 1423 y Simulation 7981 en verde; lentas de `Hosting`: 5. Build sin warnings y `dotnet format` sin cambios (solución y arnés).
+- **CA-H024-6, medida** (arnés, embalse de 4 km, 2000 × 2000, 865 subpasos por paso): refresco solo **0,146 ms** de GPU de mediana (p95 0,147; máx. 0,159; 120 fotogramas); justo después de un paso en el mismo fotograma, 0,088 (p95 0,134); repetido, 0,134 (p95 0,182). Textura `R32G32Sfloat`: **30,5 MiB** (32 MB). Dentro del 1 ms del criterio y del tope de 1,2 ms de D123.
+- **En juego** (Godot con ventana, partida de 4 km a 1x; escena temporal borrada): mediana 0,20-0,25 ms por refresco, pero cerca del 40 % de los refrescos da 1,3-3,1 ms, en parejas, justo tras un fotograma con trabajo del solver. Una ventana vacía en esos mismos fotogramas da 0,00 ms: es la barrera del refresco esperando a que la GPU acabe el paso del fotograma anterior (todos los subpasos en una llamada, **TD-485**), no el pintado. No se cuenta contra el tope del refresco; queda para quien resuelva TD-485 medir el agua entera por fotograma.
+- **Cierres con ventana** (`Godot_v4.7.2-stable_mono_win64.exe`, código final salvo dos medidas con sellos temporales en `SessionHost`, ya quitados): 14 de 14 limpios, salida 0, «session: released» y sin avisos de llamadas debidas: 1 durante la creación, 9 por `SceneTree.Quit` con pasos en marcha y 4 por la petición de cierre de la ventana. godot-mcp en modo `attach`: enlazado y captura tomada (ventana gris: nada se dibuja hasta la 026).
+- **Decisiones propias**:
+  - `[PREGUNTA: aplicada la recomendada: sin la variante R32G32B32A32Sfloat. El almacenamiento de R32G32Sfloat es obligatorio en Vulkan y en Direct3D 12; si `TextureIsFormatSupportedForUsage` lo negara, el solver sigue y no hay superficie (el agua no se dibuja, como sin GPU capaz). Así se evita compilar el sombreador con otro formato de imagen]`
+  - Despacho en 2D, grupos de 8 × 8 (`water_surface.glsl`); la conversión a metros divide por 40 000 unidades por metro, sacadas de `WaterKernelCoefficients.UnitDepthMetres`.
+  - `GpuWaterPort.Surface` y `RefreshSurface` usan la última partida hecha mientras no se libere; liberada, `Surface` es nulo.
+  - La textura lleva también `CanCopyFromBit`, solo para que el arnés la lea.
+- **Desviaciones**: ninguna sobre el alcance.
+
+## Revisión de código
+Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Archivos: GpuWaterSurface, water_surface.glsl, GpuWaterSolver, GpuWaterPort, SessionHost
+1. Si la textura no se puede crear (`InvalidOperationException`, p. ej. sin memoria de vídeo en un mapa de 8 km, 128 MB), falla el solver entero y la partida no se crea; el puerto solo recoge `NotSupportedException`. — Consecuencia: sin VRAM para la superficie, el jugador no puede jugar en vez de jugar sin agua visible. — Propuesta: deuda (disparador: mapas de 8 km o la 026 si decide que el agua sin superficie es aceptable).
+2. Con un hilo de render propio (modelo de hilos no predeterminado), `RefreshSurface` desde `_Process` espera cada fotograma a que el hilo de render la ejecute. — Consecuencia: un tirón por fotograma si el proyecto cambia de modelo de hilos. — Propuesta: deuda (disparador: cambiar `rendering/driver/threads/thread_model`).
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-029e-solver-de-gpu-en-game.md y production/stories/hidrologia/historia-045-cierre-con-el-agua-de-la-gpu.md (implementadas)
@@ -87,7 +100,7 @@ Casos del arnés: `surface-values`, `surface-mid-step`, `surface-read-only`, `su
 - Desbloquea: historia 026 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: la simulación no cambia)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: nada se dibuja hasta la 026)
-- [ ] /revisar-codigo aprobado.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: la simulación no cambia)
+- [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: nada se dibuja hasta la 026)
+- [x] /revisar-codigo aprobado.
