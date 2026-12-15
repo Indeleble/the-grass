@@ -20,8 +20,12 @@ public partial class GpuHarness : Node
 
     private static readonly Dictionary<string, Func<string?>> Cases =
         HarnessCases.All.Concat(SourceCases.All).Concat(CoreCases.All).Concat(ActivationCases.All)
-            .Concat(ReadbackCases.All).Concat(ExitCases.All)
+            .Concat(ReadbackCases.All).Concat(ExitCases.All).Concat(SurfaceCases.All)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
+
+    // Run on a worker while the frames go by, as the simulation thread would.
+    private static readonly Dictionary<string, Func<string?>> Threaded =
+        GameCases.Threaded.Concat(SurfaceCases.Threaded).ToDictionary(pair => pair.Key, pair => pair.Value);
 
     private readonly Queue<string> _pending = new();
     private (string Name, Task<string?> Outcome)? _running;
@@ -31,10 +35,10 @@ public partial class GpuHarness : Node
     public override void _Ready()
     {
         var names = CaseNames(OS.GetCmdlineUserArgs());
-        var unknown = names.FirstOrDefault(name => !Cases.ContainsKey(name) && !GameCases.Threaded.ContainsKey(name));
+        var unknown = names.FirstOrDefault(name => !Cases.ContainsKey(name) && !Threaded.ContainsKey(name));
         if (names.Length == 0 || unknown is not null)
         {
-            var known = Cases.Keys.Concat(GameCases.Threaded.Keys);
+            var known = Cases.Keys.Concat(Threaded.Keys);
             GD.Print($"harness: unknown case '{unknown}'; known: {string.Join(", ", known)}");
             SetProcess(false);
             GetTree().Quit(UnknownCaseExitCode);
@@ -62,7 +66,7 @@ public partial class GpuHarness : Node
 
         while (_pending.TryDequeue(out var name))
         {
-            if (GameCases.Threaded.TryGetValue(name, out var threaded))
+            if (Threaded.TryGetValue(name, out var threaded))
             {
                 _running = (name, Task.Run(() => Outcome(threaded)));
                 return;
