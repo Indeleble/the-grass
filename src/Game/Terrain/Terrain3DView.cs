@@ -14,6 +14,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
 {
     private const string NodeClass = "Terrain3D";
     private const string TextureClass = "Terrain3DTextureAsset";
+    // The side of a published chunk: 256 values (ChunkDeltaSet.ValuesPerChunk), checked against the layout in Build.
     private const int ChunkSideCells = 16;
 
     // Terrain3D's enum values: no collision, and every map type (ADR-0017 D1, D4).
@@ -46,6 +47,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
     public void Build(TerrainBuildSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
+        ValidateSource(source);
         if (!IsInsideTree())
         {
             throw new InvalidOperationException("The terrain view must be in the scene tree before it builds.");
@@ -62,7 +64,20 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         CommitUploads();
     }
 
-    public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights) => WriteChunk(chunkIndex, heights);
+    public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
+    {
+        if (_data is null)
+        {
+            throw new InvalidOperationException("The terrain view has not been built.");
+        }
+
+        if (heights.Length != _scratchHeights.Length)
+        {
+            throw new ArgumentException($"A chunk has {_scratchHeights.Length} heights, not {heights.Length}.", nameof(heights));
+        }
+
+        WriteChunk(chunkIndex, heights);
+    }
 
     public void CommitUploads()
     {
@@ -73,6 +88,22 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
 
         _data.Call("update_maps", AllMapTypes, false, false);
         _pending.Clear();
+    }
+
+    private static void ValidateSource(TerrainBuildSource source)
+    {
+        var layout = source.Layout;
+        var size = source.RegionSizeCells;
+        if (layout.ChunkSideCells != ChunkSideCells)
+        {
+            throw new ArgumentException($"The publication's chunks are {ChunkSideCells} cells wide, not {layout.ChunkSideCells}.", nameof(source));
+        }
+
+        if (size <= 0 || size % ChunkSideCells != 0 || layout.WidthCells % size != 0 || layout.HeightCells % size != 0)
+        {
+            throw new ArgumentException(
+                $"Regions of {size} cells are not whole chunks that tile a map of {layout.WidthCells} × {layout.HeightCells}.", nameof(source));
+        }
     }
 
     private void CreateTerrain(TerrainHeightLayout layout)
