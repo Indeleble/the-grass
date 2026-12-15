@@ -7,6 +7,7 @@ using TheGrass.Content;
 using TheGrass.Game;
 using TheGrass.Presentation.Tests.Time;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Tests.Content;
@@ -98,6 +99,22 @@ public sealed class HostedGameTests
         Assert.Throws<ObjectDisposedException>(() => game.Runner.Authorize(1));
     }
 
+    // CA-HID045-3 (TD-515): the game closes the render thread while its runner is still open, so that a step waiting
+    // for the render thread ends before the runner waits for it.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Dispose_ClosesTheRenderThreadBeforeTheRunner()
+    {
+        HostedGame? game = null;
+        bool? runnerOpenAtClose = null;
+        game = HostedGame.Create(
+            RepositoryData.Find(), "1", new HostServices(new ManualTime(), CloseRenderThread: () => runnerOpenAtClose = IsOpen(game!.Runner)));
+
+        game.Dispose();
+
+        Assert.True(runnerOpenAtClose);
+    }
+
     // CA-MON013-2: the schedule SimCli refuses is refused here with the same errors.
     [Fact]
     public void Create_WithAScheduleOffTheDayBands_FailsWithTheErrorsOfTheContent()
@@ -151,6 +168,19 @@ public sealed class HostedGameTests
 
     private static HostedGame Create(ManualTime? time = null) =>
         HostedGame.Create(RepositoryData.Find(), "1", new HostServices(time ?? new ManualTime()));
+
+    private static bool IsOpen(ThreadedSimulationRunner runner)
+    {
+        try
+        {
+            runner.TryTakeResult(out _);
+            return true;
+        }
+        catch (ObjectDisposedException)
+        {
+            return false;
+        }
+    }
 
     private static T Only<T>(ContentSet content, string table)
         where T : class, IContentRecord

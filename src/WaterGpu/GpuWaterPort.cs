@@ -25,6 +25,14 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
     /// </summary>
     public WaterSolverFactory Solver => Into(new SessionPorts()).WaterSolver;
 
+    /// <summary>The calls the engine still owes to the GPU water: reads in flight and work queued on the render
+    /// thread.</summary>
+    public int OwedCalls => throw new NotImplementedException();
+
+    /// <summary>Lets frames go by, on the main thread, until the engine has made every call it owes.</summary>
+    /// <returns>False if some call was still owed after <paramref name="maxFrames"/> frames.</returns>
+    public bool SettleOwedCalls(int maxFrames) => throw new NotImplementedException();
+
     /// <returns>The ports with the GPU solver; the one they had is what a game falls back on.</returns>
     public SessionPorts Into(SessionPorts ports)
     {

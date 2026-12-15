@@ -17,6 +17,9 @@ public sealed class GpuRenderThread
     /// <summary>For the harness only: called on the thread that runs each work, before it.</summary>
     internal Action? Observer { get; set; }
 
+    /// <summary>The works queued for the render thread that it has not taken yet.</summary>
+    public int Owed => throw new NotImplementedException();
+
     /// <exception cref="OperationCanceledException">Closed before the work ran.</exception>
     public T Run<T>(Func<T> work)
     {
