@@ -44,7 +44,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 009 ★ | [Seguimiento de las órdenes en cola](../stories/herramientas-de-trazado/historia-009-seguimiento-de-las-ordenes-en-cola.md) | Presentation | Lógica | Implementada | 008 |
 | 010 ★ | [Herramienta activa](../stories/herramientas-de-trazado/historia-010-herramienta-activa.md) | Presentation | Lógica | Implementada | — |
 | 011 ★ | [Plano de una herramienta](../stories/herramientas-de-trazado/historia-011-plano-de-una-herramienta.md) | Presentation | Lógica | Implementada | 010 |
-| 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Lista | — |
+| 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Implementada | — |
 | 013 ★ | [Red de caminos publicada](../stories/herramientas-de-trazado/historia-013-red-de-caminos-publicada.md) | Simulation | Integración | Lista | montaje 019 |
 | 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Lista | — |
 | 015 ★ | [Captura del mundo para un plano de caminos](../stories/herramientas-de-trazado/historia-015-captura-del-mundo-para-un-plano-de-caminos.md) | Simulation + Presentation | Integración | Lista | 012, 013, 014 |
