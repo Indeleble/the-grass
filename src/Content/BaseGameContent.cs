@@ -60,6 +60,10 @@ public static class BaseGameContent
         return controls.Get(controls.IdOf(ControlsBinding.EntryId));
     }
 
+    /// <returns>The keyboard layouts, which the presentation converts.</returns>
+    public static IReadOnlyList<KeyboardLayoutData> KeyboardLayouts(LoadedContent loaded) =>
+        throw new NotImplementedException();
+
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
 
