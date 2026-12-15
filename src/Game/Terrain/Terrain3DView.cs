@@ -23,6 +23,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
     // A universal unit conversion: the relief is in 0.1 mm (ADR-0008 D2).
     private const float ElevationUnitsPerMetre = 10_000f;
 
+    // A technical size: the smallest texture the engine accepts for a smooth ground.
+    private const int PlainTextureSide = 16;
+
     // Placeholder ground until the substrate colours of data/game/terrain_view are wired (a later story).
     private static readonly Color PlainGround = new(0.55f, 0.52f, 0.45f);
 
@@ -79,6 +82,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         _pending.Clear();
 
         var terrain = ClassDB.Instantiate(NodeClass).As<Node>();
+        // The assets live in memory, never in a file: the engine warns on exit unless it is told so.
+        terrain.Set("free_editor_textures", false);
         AddChild(terrain);
         // The size must be set once the node is in the tree (ADR-0017 D1).
         terrain.Set("region_size", _regionSizeCells);
@@ -98,9 +103,13 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
     {
         terrain.Get("material").As<GodotObject>().Set("show_checkered", false);
 
-        var texture = ClassDB.Instantiate(TextureClass).As<GodotObject>();
-        texture.Set("albedo_color", PlainGround);
-        terrain.Get("assets").As<GodotObject>().Call("set_texture", 0, texture);
+        var plain = Image.CreateEmpty(PlainTextureSide, PlainTextureSide, true, Image.Format.Rgba8);
+        plain.Fill(PlainGround);
+        plain.GenerateMipmaps();
+
+        var texture = ClassDB.Instantiate(TextureClass).As<Resource>();
+        texture.Set("albedo_texture", ImageTexture.CreateFromImage(plain));
+        terrain.Get("assets").As<GodotObject>().Set("texture_list", new Godot.Collections.Array<Resource> { texture });
     }
 
     private void CreateRegions(TerrainHeightLayout layout)
