@@ -42,7 +42,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 003 | Catálogo de acciones y validación | Lógica | Hecha | 0011 | — |
 | 004 | Resolutor de acciones | Lógica | Hecha | 0011 | — |
 | 005 | Gestos de ratón | Lógica | Hecha | 0011 | — |
-| 006a | Controles en datos | Datos | Lista | 0011, 0007, 0029 | P-K |
+| 006a | Controles en datos | Datos | Implementada | 0011, 0007, 0029 | P-K |
 | 006b | Distribuciones de teclado | Datos | Lista | 0011, 0007, 0029 | P-K |
 | 007 | Ajustes de cámara | Lógica | Implementada | 0011 | P-C |
 | 008 | Estado y teclado | Lógica | Implementada | 0011, 0017 | P-C |
@@ -52,8 +52,8 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 012 | Límites de suelo y agua | Lógica | Implementada | 0017 | P-C |
 | 013 | Vista lejana y terreno interpuesto | Lógica | Implementada | 0017 | P-C |
 | 014 | Inicio, carga y vuelo | Lógica | Implementada | 0011 | P-C |
-| 015a | Datos de cámara | Datos | Lista | 0017, 0007, 0029 | P-V |
-| 015b | Datos del terreno dibujado | Datos | Lista | 0017, 0007, 0029 | P-V |
+| 015a | Datos de cámara | Datos | Implementada | 0017, 0007, 0029 | P-V |
+| 015b | Datos del terreno dibujado | Datos | Implementada | 0017, 0007, 0029 | P-V |
 | 016 | Adaptador de Terrain3D | Integración | Lista | 0017 | P-T |
 | 017 | Subida por fotograma | Integración | Lista | 0017, 0010 | P-T |
 | 018 | Entrada de Godot | Integración | Implementada | 0011 | P-I |
