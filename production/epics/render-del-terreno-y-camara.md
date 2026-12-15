@@ -43,7 +43,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 004 | Resolutor de acciones | Lógica | Hecha | 0011 | — |
 | 005 | Gestos de ratón | Lógica | Hecha | 0011 | — |
 | 006a | Controles en datos | Datos | Implementada | 0011, 0007, 0029 | P-K |
-| 006b | Distribuciones de teclado | Datos | Lista | 0011, 0007, 0029 | P-K |
+| 006b | Distribuciones de teclado | Datos | Implementada | 0011, 0007, 0029 | P-K |
 | 007 | Ajustes de cámara | Lógica | Implementada | 0011 | P-C |
 | 008 | Estado y teclado | Lógica | Implementada | 0011, 0017 | P-C |
 | 009 | Proyección y recorte | Lógica | Implementada | 0011, 0017 | P-C |
