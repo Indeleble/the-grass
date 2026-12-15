@@ -24,6 +24,11 @@ public partial class ArchitectureTests
     // very same geometry that validates it (ADR-0016 D6). Only Presentation; Game asks Presentation.
     private const string SharedGeometry = "TheGrass.Simulation.Geometry.";
 
+    // The evaluators of plans and the readers they receive: the preview of Presentation evaluates a plan on a
+    // capture of what was published, in a worker thread, with the evaluator of the owner (ADR-0016 D7 and D8).
+    // They only read and mutate nothing.
+    private const string PlanPreview = "TheGrass.Simulation.Preview.";
+
     // The step planner lives in Presentation and drives the runner (ADR-0002 D7 and D8). Named one by one:
     // none of these hands out working state.
     private static readonly string[] DrivesTheRunner =
@@ -171,6 +176,7 @@ public partial class ArchitectureTests
             var name = $"{metadata.GetString(reference.Namespace)}.{metadata.GetString(reference.Name)}";
             if (!IsViewName(name) && !DrivesTheRunner.Contains(name)
                 && !name.StartsWith(SharedGeometry, StringComparison.Ordinal)
+                && !name.StartsWith(PlanPreview, StringComparison.Ordinal)
                 && !IsId(simulation.GetType(name, throwOnError: true)!))
             {
                 found.Add(name);
