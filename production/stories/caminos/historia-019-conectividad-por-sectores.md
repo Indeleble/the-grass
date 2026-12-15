@@ -1,7 +1,7 @@
 # Historia 019: Conectividad por sectores y zonas
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -49,8 +49,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): commit e35e36be, 6 de 6 en rojo (todos los sitios en la zona 0; `SectorsRelabelledThisStep` en 0).
+**Verde final** (lo rellena /dev-story): ConnectivityTests y RouteGridTests 24/24; rápidas 7889/7889; `dotnet format --verify-no-changes` limpio. Sin soak (decisión del usuario, sesión sin ventana).
+**Desviación**: se tocó también `Passability.cs` (no estaba en la lista de archivos) y `RouteGrid.cs` (`SectorOf` pública y `SectorSide`, `SectorsAcross`); el reclamo de `Passability.cs` se hizo en la propia sesión. `RouteGridProcess.cs` no cambia.
+**Nota de coste**: tras cada cambio se reetiquetan solo los sectores tocados y se reenlazan ellos y sus vecinos; la unión de zonas recorre las piezas de los sectores (no las celdas). El tamaño de sector sale de `RouteGridRule`.
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-016-rejilla-de-rutas.md

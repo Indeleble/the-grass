@@ -97,7 +97,15 @@ public sealed class RouteGrid
 
     public int Depth { get; }
 
-    public int SectorCount => SectorsAlong(Width) * SectorsAlong(Depth);
+    public int SectorCount => SectorsAcross * SectorsAlong(Depth);
+
+    public int SectorSide => _rule.SectorSideCells;
+
+    public int SectorsAcross => SectorsAlong(Width);
+
+    /// <summary>The sector, row by row, of the cell.</summary>
+    public int SectorOf(int index) =>
+        (index / Width / _rule.SectorSideCells * SectorsAcross) + (index % Width / _rule.SectorSideCells);
 
     public ReadOnlySpan<RouteCell> Cells => _cells;
 
@@ -176,9 +184,6 @@ public sealed class RouteGrid
     }
 
     private int SectorsAlong(int cells) => (cells + _rule.SectorSideCells - 1) / _rule.SectorSideCells;
-
-    private int SectorOf(int index) =>
-        (index / Width / _rule.SectorSideCells * SectorsAlong(Width)) + (index % Width / _rule.SectorSideCells);
 
     private void SortDirty(ReadOnlySpan<CellIndex> dirty)
     {
