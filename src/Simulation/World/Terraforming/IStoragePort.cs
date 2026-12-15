@@ -5,8 +5,8 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary>A stockpile or a storage that the footprint of an order treads on, and the cells of it that are
-/// trodden.</summary>
+/// <summary>A stockpile or a storage that the footprint of an order treads on, with the cells that go away with
+/// it: all those of a stockpile, and those the storage gives up.</summary>
 /// <param name="Cells">Ascending.</param>
 public readonly record struct ClearingStore(SiteId Site, ImmutableArray<CellIndex> Cells);
 

@@ -32,7 +32,7 @@ public class ClearingOfStoresTests
         var far = game.Stockpile(0, 0, Cell(50, 20));
         var before = game.TotalEverywhere();
 
-        var outcome = game.Clearing.Clear(game.SiteOf(trodden), [Cell(20, 20)]);
+        var outcome = game.Clear(game.SiteOf(trodden), [Cell(20, 20)]);
 
         Assert.Equal(ClearingOutcome.Cleared, outcome);
         Assert.Equal(FortyCubicMetres, game.Stockpiles.ContentOf(near));
@@ -56,7 +56,7 @@ public class ClearingOfStoresTests
         game.Water[Cell(23, 20)] = WaterMm;
         game.EvaluateWater();
 
-        var outcome = game.Clearing.Clear(game.SiteOf(trodden), [Cell(20, 20), Cell(22, 20)]);
+        var outcome = game.Clear(game.SiteOf(trodden), [Cell(20, 20), Cell(22, 20)]);
 
         Assert.Equal(ClearingOutcome.Cleared, outcome);
         Assert.Equal(FortyCubicMetres, game.Stockpiles.ContentOf(free));
@@ -74,7 +74,7 @@ public class ClearingOfStoresTests
         game.Water[Cell(20, 20)] = WaterMm;
         game.EvaluateWater();
 
-        var waiting = game.Clearing.Clear(game.SiteOf(trodden), [Cell(20, 20)]);
+        var waiting = game.Clear(game.SiteOf(trodden), [Cell(20, 20)]);
 
         Assert.Equal(ClearingOutcome.UnderWater, waiting);
         Assert.Equal(FortyCubicMetres, game.Stockpiles.ContentOf(trodden));
@@ -83,7 +83,7 @@ public class ClearingOfStoresTests
         game.Water.Clear();
         game.EvaluateWater();
 
-        Assert.Equal(ClearingOutcome.Cleared, game.Clearing.Clear(game.SiteOf(trodden), [Cell(20, 20)]));
+        Assert.Equal(ClearingOutcome.Cleared, game.Clear(game.SiteOf(trodden), [Cell(20, 20)]));
         Assert.Equal(FortyCubicMetres, game.Stockpiles.ContentOf(other));
     }
 
@@ -95,7 +95,7 @@ public class ClearingOfStoresTests
         var trodden = game.Stockpile(FortyCubicMetres, TenCubicMetres, Cell(20, 20));
         game.Stockpile(game.Stockpiles.Capacity.CubicCentimetres, 0, Cell(30, 20));
 
-        var outcome = game.Clearing.Clear(game.SiteOf(trodden), [Cell(20, 20)]);
+        var outcome = game.Clear(game.SiteOf(trodden), [Cell(20, 20)]);
 
         Assert.Equal(ClearingOutcome.NoRoom, outcome);
         Assert.Equal(FortyCubicMetres, game.Stockpiles.ContentOf(trodden));
@@ -114,9 +114,8 @@ public class ClearingOfStoresTests
 
         var stores = game.Clearing.StoresOn([Cell(21, 20), Cell(25, 20), Cell(1, 1)]);
 
-        Assert.Equal(
-            [new ClearingStore(game.SiteOf(first), [Cell(20, 20), Cell(21, 20)]), storage],
-            stores);
+        Assert.Equal([game.SiteOf(first), storage.Site], stores.Select(store => store.Site));
+        Assert.Equal([Cell(20, 20), Cell(21, 20)], stores[0].Cells);
     }
 
     // CA-94i
@@ -127,7 +126,7 @@ public class ClearingOfStoresTests
         var storage = new ClearingStore(new SiteId(900), [Cell(25, 20)]);
         game.Port.Stores.Add(storage);
 
-        var outcome = game.Clearing.Clear(storage.Site, [Cell(25, 20)]);
+        var outcome = game.Clear(storage.Site, [Cell(25, 20)]);
 
         Assert.Equal(ClearingOutcome.Cleared, outcome);
         Assert.Equal([(storage.Site, 1)], game.Port.Emptied.Select(call => (call.Site, call.Cells)));
@@ -142,7 +141,7 @@ public class ClearingOfStoresTests
         game.Port.Stores.Add(storage);
         game.Port.Wet.Add(storage.Site);
 
-        var outcome = game.Clearing.Clear(storage.Site, [Cell(25, 20)]);
+        var outcome = game.Clear(storage.Site, [Cell(25, 20)]);
 
         Assert.Equal(ClearingOutcome.UnderWater, outcome);
         Assert.Empty(game.Port.Emptied);
@@ -159,7 +158,7 @@ public class ClearingOfStoresTests
 
         Assert.True(game.IsClosed(Cell(20, 20)) && game.IsClosed(Cell(21, 20)));
 
-        game.Clearing.Clear(game.SiteOf(onRoad), [Cell(20, 20)]);
+        game.Clear(game.SiteOf(onRoad), [Cell(20, 20)]);
 
         Assert.False(game.IsClosed(Cell(20, 20)));
         Assert.Equal(FortyCubicMetres, game.Stockpiles.ContentOf(other));
@@ -178,7 +177,7 @@ public class ClearingOfStoresTests
 
         var plan = SegmentPlan.Of(Shape, TerraformingSamples.Parameters, cells).WithClearings([store]);
 
-        Assert.Equal([store], plan.Clearings);
+        Assert.Equal([store.Site], plan.Clearings.Select(clearing => clearing.Site));
         Assert.Equal(2, plan.Segments.Count);
         var waiting = plan.SegmentsTouching(0);
         Assert.Equal([plan.Segments.Single(segment => segment.Cells.Any(cell => cell.Cell == Cell(1, 1))).Id], waiting);
@@ -198,8 +197,19 @@ public class ClearingOfStoresTests
             Storage = new StorageSites(_resources);
             Editor = new TerrainEditor(Terrain);
             var placement = new StockpilePlacement(Terrain, Obstacles, new WorkOrders(), Stockpiles);
-            Clearing = new ClearingOfStores(
-                Stockpiles, placement, Storage, Editor, new CarrierDouble(Storage), Port);
+            Clearing = new ClearingOfStores(Stockpiles, placement, new CarrierDouble(Storage), Port);
+        }
+
+        // What the handler of the clearing does: ask, and apply the edits it is given.
+        public ClearingOutcome Clear(SiteId store, IReadOnlyCollection<CellIndex> footprint)
+        {
+            var result = Clearing.Clear(store, footprint, Storage);
+            foreach (var edit in result.Edits)
+            {
+                StockpileHandler.KeepOccupancy(Editor, edit);
+            }
+
+            return result.Outcome;
         }
 
         public TerrainGrid Terrain { get; }
