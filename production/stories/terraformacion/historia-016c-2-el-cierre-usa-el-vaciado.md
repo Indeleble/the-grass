@@ -1,11 +1,11 @@
 # Historia 016c-2: El cierre que pisa un acopio usa el vaciado
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 016c-1)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/terraformacion-016c-2-el-cierre-usa-el-vaciado
+> **Rama**: sesion/r192-cierre-usa-vaciado
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-15
 
@@ -43,7 +43,13 @@ Parte de la historia 016c (ver [índice](historia-016c-cierre-sobre-un-acopio.md
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CancelClosingTests"` → 6 fallan, 12 pasan:
+- `Cancel_AClosingOverADryStockpile_…` y `Cancel_AClosingOverAnEmptyStockpile_TakesItAway`: `Expected: Emptying, Actual: Cut`
+- `Cancel_AClosingWithAnEmptying_…`: `Assert.Contains() Failure` (no hay tramo `Emptying`)
+- `Cancel_AClosingOverAStockpileWithNoRoomElsewhere_…` (2 casos): `Assert.DoesNotContain() Failure` (se encarga el talud sobre el acopio)
+- `Underwater_AClosingEmptying_…`: `Expected: Cancelled, Actual: Pending`
+
+El caso de 70 mm ya pasaba: el cálculo es de la 016a.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

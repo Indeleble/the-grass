@@ -28,8 +28,10 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
     }
 
     /// <summary>With closings: a started order closes the borders it leaves before it is cancelled.</summary>
+    /// <param name="clearing">Empties the stockpiles the batters tread on; null if nothing does.</param>
     internal CancelWorkOrderHandler(
-        WorkOrders orders, IStorageSites storage, EarthReservations reservations, ClosingBatters batters)
+        WorkOrders orders, IStorageSites storage, EarthReservations reservations, ClosingBatters batters,
+        ClearingOfStores? clearing = null)
         : this(orders, storage, reservations.Materials)
     {
         this.reservations = reservations;
