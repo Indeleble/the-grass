@@ -44,6 +44,14 @@ public static class BaseGameContent
         return view.Get(view.IdOf(TerrainViewBinding.EntryId));
     }
 
+    /// <returns>The camera parameters, which the presentation converts and validates.</returns>
+    public static CameraParameters Camera(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var camera = Presentation<CameraParameters>(loaded, CameraBinding.Name);
+        return camera.Get(camera.IdOf(CameraBinding.EntryId));
+    }
+
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
 
@@ -75,6 +83,7 @@ public static class BaseGameContent
         DayBandsBinding.Table,
         TimePresentationBinding.Table,
         TerrainViewBinding.Table,
+        CameraBinding.Table,
     ];
 
     private static IReadOnlyList<ParameterBinding> Parameters() =>

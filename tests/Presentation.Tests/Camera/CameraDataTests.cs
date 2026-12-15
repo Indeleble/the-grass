@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using TheGrass.Content;
 using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Tests.Hosting;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
