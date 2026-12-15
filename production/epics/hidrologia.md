@@ -60,8 +60,8 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 016 | Guardado del agua | Integración | Implementada | 0012, 0001 | P-W |
 | 017 | Capas derivadas del suelo | Lógica | Implementada | 0013 | P-W, P-D |
 | 018 | Infiltración en dos clases | Lógica | Implementada | 0013 | P-W |
-| 019 | Tablas φ y ψ | Lógica | Lista | 0013, 0004 | P-W |
-| 020 | Cubo del suelo: evaporación y percolación | Lógica | Lista | 0013 | P-W |
+| 019 | Tablas φ y ψ | Lógica | Implementada | 0013, 0004 | P-W |
+| 020 | Cubo del suelo: evaporación y percolación | Lógica | Implementada | 0013 | P-W |
 | 021 | Humedad lateral | Lógica | Lista | 0013 | P-W |
 | 022 | Calendario de subpasos de humedad | Lógica | Lista | 0013 | P-W |
 | 023 | Acuífero por tramos y descarga | Lógica | Lista | 0013 | P-W |
