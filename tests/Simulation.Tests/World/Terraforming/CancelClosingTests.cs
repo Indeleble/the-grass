@@ -156,6 +156,44 @@ public sealed class CancelClosingTests
         Assert.Equal(SegmentState.Pending, game.StateOf(fill));
     }
 
+    // CA-41b: the fill of a closing that finds its earth in a stockpile reserves all of it when the order is
+    // cancelled and never waits.
+    [Fact]
+    public void Cancel_AClosingFillWithEarthInAStockpile_ReservesItAtOnce()
+    {
+        var game = new ClosingGame();
+        var (order, _) = game.StartedOrderWithACutAndAFill(rise: 1);
+
+        game.Cancel(order);
+
+        var fills = game.ClosingSegments(order).Where(id => game.TaskOf(id) == SegmentTask.Fill).ToArray();
+        Assert.NotEmpty(fills);
+        Assert.Contains(fills, id => game.Orders.Segments.ReservationOf(id) is not null);
+        Assert.All(fills, id => Assert.Equal(SegmentState.Pending, game.StateOf(id)));
+    }
+
+    // CA-75: what the order had reserved in a stockpile that would be empty without it goes back first, so the
+    // closing reserves it.
+    [Fact]
+    public void Cancel_WhenTheOrderHeldTheOnlyEarth_TheClosingFillReservesIt()
+    {
+        var game = new ClosingGame();
+        var order = game.Orders.Create(
+            [ClosingGame.Dig(ClosingGame.Row(0)), ClosingGame.Raise(ClosingGame.Row(3), 1), ClosingGame.Raise(ClosingGame.Row(4).Take(3).ToArray(), 1)],
+            [.. ClosingGame.Row(0), .. ClosingGame.Row(3), .. ClosingGame.Row(4)]);
+        var segments = game.Orders.Segments.Of(order).ToArray();
+        game.Apply(segments[0]);
+        game.Apply(segments[1]);
+        Assert.Equal(1, game.Reserve(segments[2]));
+
+        game.Cancel(order);
+
+        var fills = game.ClosingSegments(order).Where(id => game.TaskOf(id) == SegmentTask.Fill).ToArray();
+        Assert.NotEmpty(fills);
+        Assert.Empty(game.Orders.OpenStepsOf(order));
+        Assert.All(fills, id => Assert.NotNull(game.Orders.Segments.ReservationOf(id)));
+    }
+
     private sealed class Water : IStockpileWater
     {
         private readonly Dictionary<CellIndex, int> _depths = [];
@@ -262,19 +300,20 @@ public sealed class CancelClosingTests
         }
 
         // Row 0 is dug and row 3 is raised, both finished; rows 1 and 4 were to follow and are not.
-        public (WorkOrderId Order, SegmentId[] Done) StartedOrderWithACutAndAFill()
+        public (WorkOrderId Order, SegmentId[] Done) StartedOrderWithACutAndAFill(int rise = 3)
         {
-            var raise = new SegmentDefinition(
-                SegmentTask.Fill,
-                new Duration(1),
-                [.. Row(3).Select(cell => new TargetCell(cell, new Elevation(Ground + 3 * Metre)))]);
             var order = Orders.Create(
-                [Dig(Row(0)), Dig(Row(1)), raise, Dig(Row(4))], [.. Row(0), .. Row(1), .. Row(3), .. Row(4)]);
+                [Dig(Row(0)), Dig(Row(1)), Raise(Row(3), rise), Dig(Row(4))], [.. Row(0), .. Row(1), .. Row(3), .. Row(4)]);
             var all = Orders.Segments.Of(order).ToArray();
             Apply(all[0]);
             Apply(all[2]);
             return (order, all);
         }
+
+        public static SegmentDefinition Raise(CellIndex[] cells, int metres) => new(
+            SegmentTask.Fill,
+            new Duration(1),
+            [.. cells.Select(cell => new TargetCell(cell, new Elevation(Ground + (metres * Metre))))]);
 
         public SegmentTask TaskOf(SegmentId id)
         {
