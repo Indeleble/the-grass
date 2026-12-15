@@ -1,7 +1,7 @@
 # Historia 014: La columna completa de los trozos de la herramienta abierta
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Partida en [014a](historia-014a-la-region-llega-al-publicador.md) (la región llega al publicador, también en pausa) y [014b](historia-014b-columna-por-trozo-de-la-region.md) (la columna). Esta ficha es el índice; los criterios CA-H014-1 a 4 viven en la 014b y la 014a añade los suyos.
+> **Estado**: Implementada (partida en [014a](historia-014a-la-region-llega-al-publicador.md) (la región llega al publicador, también en pausa) y [014b](historia-014b-columna-por-trozo-de-la-region.md) (la columna). Esta ficha es el índice; los criterios CA-H014-1 a 4 viven en la 014b y la 014a añade los suyos.)
 > **Estado anterior**: Lista
 > **Capa**: Base
 > **Tipo**: Integración

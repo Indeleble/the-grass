@@ -27,6 +27,7 @@ public class ToolRegionColumnTests
     private readonly TerrainGrid _grid = new(Flat());
     private readonly PublisherRegistry _registry = new();
     private long _step;
+    private StepPublication? _held;
 
     public ToolRegionColumnTests() => _registry.Register(new TerrainPublisher(_grid));
 
@@ -50,8 +51,8 @@ public class ToolRegionColumnTests
         Assert.Equal(TopLayerUnits, ValueAt<int>(publication, TerrainViewLayers.ColumnTopThickness, 0, 0));
         Assert.Equal(Rock, ValueAt<byte>(publication, TerrainViewLayers.ColumnBottomSubstrate, 0, 0));
         Assert.Equal(Surface - TopLayerUnits, ValueAt<int>(publication, TerrainViewLayers.ColumnBottomTop, 0, 0));
-        Assert.Equal(0, ValueAt<byte>(publication, TerrainViewLayers.ColumnFillCount, 0, 0));
-        Assert.Equal(1, ValueAt<byte>(publication, TerrainViewLayers.ColumnFillCount, 0, ChunkSide + 1));
+        Assert.Equal<ushort>(0, ValueAt<ushort>(publication, TerrainViewLayers.ColumnFillCount, 0, 0));
+        Assert.Equal<ushort>(1, ValueAt<ushort>(publication, TerrainViewLayers.ColumnFillCount, 0, ChunkSide + 1));
         Assert.Equal(
             new ColumnFill(Rubble, true, FillUnits),
             ValueAt<ColumnFill>(publication, TerrainViewLayers.ColumnFillAt(0), 0, ChunkSide + 1));
@@ -185,12 +186,16 @@ public class ToolRegionColumnTests
 
     private StepPublication Run(ImmutableArray<int> region)
     {
+        if (_held is { } previous)
+        {
+            _registry.View.Release(previous);
+        }
+
         _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = region });
         _registry.Publish(StepContextAt(_step));
         Assert.True(_registry.View.TryTakeNext(out var publication));
-        var kept = publication;
-        _registry.View.Release(publication);
+        _held = publication;
 
-        return kept;
+        return publication;
     }
 }
