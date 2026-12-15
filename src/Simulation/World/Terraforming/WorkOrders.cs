@@ -291,21 +291,32 @@ public sealed partial class WorkOrders : IHashableState
     /// <summary>Appends every segment by (order id, segment id), the order in which they are served. The walls
     /// of a batch go first, where its first order stands: the cuts of one order may rest on the walls of
     /// another.</summary>
-    public void AppendInServiceOrder(List<SegmentId> into)
+    public void AppendInServiceOrder(List<SegmentId> into) => AppendInServiceOrder(into, _ => false);
+
+    /// <summary>The same order, except that the cuts that give stone to a wall that waits for it go before the
+    /// walls of their order or batch, whether or not they give all of it (rule 3, point 2).</summary>
+    /// <param name="feedsWall">Whether the segment is such a cut: the caller knows the rock and the walls.</param>
+    public void AppendInServiceOrder(List<SegmentId> into, Func<SegmentId, bool> feedsWall)
     {
         ArgumentNullException.ThrowIfNull(into);
-        var wallsDone = new HashSet<long>();
+        ArgumentNullException.ThrowIfNull(feedsWall);
+        var batchesDone = new HashSet<long>();
         foreach (var row in _table.LiveRows)
         {
             var batch = _batches[row];
-            if (batch != 0 && wallsDone.Add(batch))
+            if (batch == 0)
             {
-                AppendWallsOfBatch(batch, into);
+                AppendPicked(row, feedsWall, into);
+            }
+            else if (batchesDone.Add(batch))
+            {
+                AppendWhere(other => _batches[other] == batch, feedsWall, into);
+                AppendWhere(other => _batches[other] == batch, IsWall, into);
             }
 
             foreach (var segment in Segments.Of(_table.IdAt(row)))
             {
-                if (batch == 0 || !IsWall(segment))
+                if (!feedsWall(segment) && (batch == 0 || !IsWall(segment)))
                 {
                     into.Add(segment);
                 }
@@ -313,21 +324,24 @@ public sealed partial class WorkOrders : IHashableState
         }
     }
 
-    private void AppendWallsOfBatch(long batch, List<SegmentId> into)
+    private void AppendWhere(Func<int, bool> isInGroup, Func<SegmentId, bool> isPicked, List<SegmentId> into)
     {
         foreach (var row in _table.LiveRows)
         {
-            if (_batches[row] != batch)
+            if (isInGroup(row))
             {
-                continue;
+                AppendPicked(row, isPicked, into);
             }
+        }
+    }
 
-            foreach (var segment in Segments.Of(_table.IdAt(row)))
+    private void AppendPicked(int row, Func<SegmentId, bool> isPicked, List<SegmentId> into)
+    {
+        foreach (var segment in Segments.Of(_table.IdAt(row)))
+        {
+            if (isPicked(segment))
             {
-                if (IsWall(segment))
-                {
-                    into.Add(segment);
-                }
+                into.Add(segment);
             }
         }
     }

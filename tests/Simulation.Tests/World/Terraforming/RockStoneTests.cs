@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.World.Terraforming;
+
+/// <summary>The reference of the rock and the cut that gives stone to a wall (terraforming, rules 3, 7 and 9;
+/// CA-46 and CA-46b without water).</summary>
+public sealed class RockStoneTests
+{
+    private const int Side = 16;
+    private const int Metre = Elevation.UnitsPerMetre;
+    private const int Ground = 100 * Metre;
+    private const int InitialSurface = Ground + (3 * Metre);
+
+    [Fact]
+    public void ReferenceSurface_IsTheInitialOneAndNoWorkChangesIt()
+    {
+        var cell = new CellIndex(40);
+        var terrain = Grid();
+        var editor = new TerrainEditor(terrain);
+
+        editor.Apply(TerrainEdit.Excavation(new[] { new CellThickness(cell, 2 * Metre) }));
+        editor.Apply(TerrainEdit.Fill(new[] { new CellThickness(cell, 5 * Metre) }, 0, hasSoil: false));
+
+        Assert.Equal(new Elevation(Ground), terrain.ReferenceSurface(cell));
+        Assert.Equal(new Elevation(Ground + (6 * Metre)), terrain.Surface(cell));
+    }
+
+    // CA-46: the cut that gives the stone goes before the wall that waits for it.
+    [Fact]
+    public void ServiceOrder_TheCutOfStoneOfAnOrder_GoesBeforeItsWall()
+    {
+        var orders = new WorkOrders();
+        var order = orders.Create([Segment(SegmentTask.Wall, 1), Segment(SegmentTask.Cut, 2)]);
+        var (wall, cut) = (orders.Segments.Of(order)[0], orders.Segments.Of(order)[1]);
+
+        var served = Served(orders, feedsWall: id => id == cut);
+
+        Assert.Equal([cut, wall], served);
+    }
+
+    // CA-46: also when the cut is of another part of the same batch, which would otherwise come after the walls.
+    [Fact]
+    public void ServiceOrder_TheCutOfStoneOfABatch_GoesBeforeTheWallsOfEveryPart()
+    {
+        var orders = new WorkOrders();
+        var first = orders.Create([Segment(SegmentTask.Cut, 1)]);
+        var second = orders.Create([Segment(SegmentTask.Wall, 2), Segment(SegmentTask.Cut, 3)]);
+        orders.JoinBatch([first, second]);
+        var ownCut = orders.Segments.Of(first)[0];
+        var wall = orders.Segments.Of(second)[0];
+        var stoneCut = orders.Segments.Of(second)[1];
+
+        var served = Served(orders, feedsWall: id => id == stoneCut);
+
+        Assert.Equal([stoneCut, wall, ownCut], served);
+    }
+
+    // CA-46b without water: nothing else changes the order, and without a cut of stone the wall goes first.
+    [Fact]
+    public void ServiceOrder_WithoutACutOfStone_KeepsTheWallsFirst()
+    {
+        var orders = new WorkOrders();
+        var first = orders.Create([Segment(SegmentTask.Cut, 1)]);
+        var second = orders.Create([Segment(SegmentTask.Wall, 2), Segment(SegmentTask.Cut, 3)]);
+        orders.JoinBatch([first, second]);
+
+        var served = Served(orders, feedsWall: _ => false);
+
+        var plain = new List<SegmentId>();
+        orders.AppendInServiceOrder(plain);
+        Assert.Equal(plain, served);
+        Assert.Equal(SegmentTask.Wall, TaskOf(orders, served[0]));
+    }
+
+    private static List<SegmentId> Served(WorkOrders orders, System.Func<SegmentId, bool> feedsWall)
+    {
+        var served = new List<SegmentId>();
+        orders.AppendInServiceOrder(served, feedsWall);
+        return served;
+    }
+
+    private static SegmentTask TaskOf(WorkOrders orders, SegmentId id)
+    {
+        Assert.True(orders.Segments.TryGet(id, out var segment));
+        return segment.Task;
+    }
+
+    private static SegmentDefinition Segment(SegmentTask task, int x) => new(
+        task, new TheGrass.ModApi.Numerics.Duration(1), [new TargetCell(new CellIndex(x), new Elevation(Ground))]);
+
+    private static TerrainGrid Grid()
+    {
+        var count = Side * Side;
+        var reference = Enumerable.Repeat(Ground, count).ToArray();
+        return new TerrainGrid(new InitialTerrain
+        {
+            Shape = new GridShape(Side, Side, chunkSideCells: 8),
+            SubstrateIds = ["rock"],
+            Surface = Enumerable.Repeat(InitialSurface, count).ToArray(),
+            ReferenceSurface = reference,
+            TopLayerSubstrate = new byte[count],
+            BottomSubstrate = new byte[count],
+            BottomTop = Enumerable.Repeat(Ground - Metre, count).ToArray(),
+            Occupancy = new byte[count],
+        });
+    }
+}

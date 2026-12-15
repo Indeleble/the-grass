@@ -125,6 +125,15 @@ public sealed class WorkOrderValidation(
             planned);
     }
 
+    // The faces of rock are held up like the built walls, by whoever digs, in every check of the ground (rule 9).
+    private bool LosesRockSupport(TargetSurface surface)
+    {
+        var faces = RockFaces.Standing(
+            terrain, substrates, surface.Cells.Where(cell => cell.Target != cell.Current).Select(cell => cell.Cell));
+
+        return new StandingWalls(terrain.Shape, faces).LosesSupport(surface.Cells, _ => true);
+    }
+
     // Where the segments of a road meet, or two roads in their node, the batters give way to the earlier one,
     // and a level it already plans is dug or filled once. The drawn area is otherwise its own, or the road
     // would miss its grade.
@@ -245,7 +254,8 @@ public sealed class WorkOrderValidation(
             return WorkOrderRejections.HydraulicWork;
         }
 
-        if (built.LosesSupport(surface.Cells, wall => !orders.GoesWith(wall.Order, wall.Cell, road)))
+        if (built.LosesSupport(surface.Cells, wall => !orders.GoesWith(wall.Order, wall.Cell, road))
+            || LosesRockSupport(surface))
         {
             return WorkOrderRejections.WallWithoutSupport;
         }

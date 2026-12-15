@@ -70,6 +70,10 @@ public sealed partial class TerrainGrid : ITerrainReader
 
     public Elevation Surface(CellIndex cell) => new(_surface[cell.Value]);
 
+    /// <summary>The surface the map started with: the depth reference of the rock where there is no outcrop. It is
+    /// never copied elsewhere and no work changes it (terraforming, rule 7).</summary>
+    public Elevation ReferenceSurface(CellIndex cell) => new(_referenceSurface[cell.Value]);
+
     public CellOccupancy Occupancy(CellIndex cell) => (CellOccupancy)_occupancy[cell.Value];
 
     public Elevation Effective(CellIndex cell) => new(checked(_surface[cell.Value] + _obstacleRises.Of(cell)));
