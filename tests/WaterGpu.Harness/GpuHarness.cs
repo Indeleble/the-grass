@@ -20,7 +20,7 @@ public partial class GpuHarness : Node
 
     private static readonly Dictionary<string, Func<string?>> Cases =
         HarnessCases.All.Concat(SourceCases.All).Concat(CoreCases.All).Concat(ActivationCases.All)
-            .Concat(ReadbackCases.All)
+            .Concat(ReadbackCases.All).Concat(ExitCases.All)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
 
     private readonly Queue<string> _pending = new();

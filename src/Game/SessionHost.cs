@@ -16,6 +16,10 @@ public partial class SessionHost : Node
 {
     private const int FailureExitCode = 1;
 
+    // Technical value: a read of the device arrives within the frames it keeps in flight (2 or 3); far more than
+    // that means a lost device, and quitting is not held for it.
+    private const int FramesToSettleTheWater = 30;
+
     private readonly GpuRenderThread _renderThread = new();
     private GpuWaterPort? _water;
     private Task<HostedGame>? _creation;
@@ -63,6 +67,7 @@ public partial class SessionHost : Node
         {
             Game.Dispose();
             ReleaseTheWater();
+            SettleTheWater();
             GD.Print("session: released");
             return;
         }
@@ -73,6 +78,7 @@ public partial class SessionHost : Node
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnRanToCompletion,
             TaskScheduler.Default);
+        SettleTheWater();
     }
 
     // The clock never waits for the simulation (TD-484); a step that failed stops the game, as SimCli does.
@@ -128,6 +134,16 @@ public partial class SessionHost : Node
         catch (OperationCanceledException)
         {
             GD.PushWarning("water: the GPU solver was not released, its render thread was closed");
+        }
+    }
+
+    // TD-514: a call the engine makes into the water after it has shut .NET down ends the process with an access
+    // violation, so every call it owes is made now.
+    private void SettleTheWater()
+    {
+        if (_water is { } water && !water.SettleOwedCalls(FramesToSettleTheWater))
+        {
+            GD.PushWarning($"water: the engine still owes {water.OwedCalls} calls to the GPU water on quitting");
         }
     }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Water;
@@ -14,6 +15,9 @@ namespace TheGrass.WaterGpu;
 public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
 {
     private readonly List<IWaterSolver> _made = [];
+
+    // Kept once released: their reads in flight are still owed callbacks.
+    private readonly List<GpuWaterSolver> _gpus = [];
     private readonly object _gate = new();
 
     /// <summary>Why the water of the game is computed on the processor; null while it is on the GPU.</summary>
@@ -24,6 +28,36 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
     /// default.
     /// </summary>
     public WaterSolverFactory Solver => Into(new SessionPorts()).WaterSolver;
+
+    /// <summary>The calls the engine still owes to the GPU water: reads in flight and work queued on the render
+    /// thread.</summary>
+    public int OwedCalls
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return thread.Owed + _gpus.Sum(gpu => gpu.ReadsOwed);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Lets frames go by, on the main thread, until the engine has made every call it owes (TD-514): one made after
+    /// the engine has shut .NET down ends the process with an access violation. Call it after releasing the water.
+    /// </summary>
+    /// <returns>False if some call was still owed after <paramref name="maxFrames"/> frames.</returns>
+    public bool SettleOwedCalls(int maxFrames)
+    {
+        // The sync runs the work queued on the render thread; the draw brings the reads of the device.
+        for (var frame = 0; frame < maxFrames && OwedCalls > 0; frame++)
+        {
+            RenderingServer.ForceSync();
+            RenderingServer.ForceDraw(swapBuffers: false);
+        }
+
+        return OwedCalls == 0;
+    }
 
     /// <returns>The ports with the GPU solver; the one they had is what a game falls back on.</returns>
     public SessionPorts Into(SessionPorts ports)
@@ -54,10 +88,12 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
     {
         try
         {
-            var solver = new RenderThreadWaterSolver(thread, thread.Run(() => new GpuWaterSolver(shape, bed, parameters)));
+            var gpu = thread.Run(() => new GpuWaterSolver(shape, bed, parameters));
+            var solver = new RenderThreadWaterSolver(thread, gpu);
             lock (_gate)
             {
                 _made.Add(solver);
+                _gpus.Add(gpu);
             }
 
             return solver;
