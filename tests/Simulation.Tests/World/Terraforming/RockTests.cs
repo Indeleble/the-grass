@@ -71,7 +71,7 @@ public sealed class RockTests
         Assert.Equal(new Volume(300_000_000), outcrops.VolumeOf("outcrop-0"));
     }
 
-    private static Outcrops Made() => new([
+    private static LiveOutcrops Made() => new([
         new InitialOutcrop(
             "outcrop-0", [new InitialOutcropCell(Cell, Base)], new Volume(300_000_000)),
     ]);
