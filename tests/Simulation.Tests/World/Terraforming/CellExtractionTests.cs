@@ -7,6 +7,7 @@ using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Tests.Commands;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -238,6 +239,39 @@ public class CellExtractionTests
     [InlineData(-5)]
     public void CheckShape_ADepthThatIsNotPositive_IsRejected(int depth) =>
         Assert.NotNull(ExtractCellCommand.CheckShape(new ExtractCellCommand(Centre, depth)));
+
+    [Fact]
+    public void Codec_WritesAndReadsBackTheCellAndTheDepth()
+    {
+        var codecs = Codecs();
+        var command = new ExtractCellCommand(Centre, Metre / 4);
+
+        Assert.Equal(command, CommandCodecChecks.RoundTrip(codecs, command));
+    }
+
+    [Theory]
+    [InlineData(-1, 1)]
+    [InlineData(0, 0)]
+    [InlineData(0, -3)]
+    public void Codec_ACellOrDepthThatCannotBe_IsInvalidData(int cell, int depth)
+    {
+        var bytes = CommandCodecChecks.Framed("terraforming.extract_cell", 1, writer =>
+        {
+            writer.Write(cell);
+            writer.Write(depth);
+        });
+
+        CommandCodecChecks.AssertInvalid(Codecs(), bytes);
+    }
+
+    private static CommandCodecs Codecs()
+    {
+        var types = new CommandTypeRegistry();
+        ExtractCell.Register(types);
+        var codecs = new CommandCodecs(types);
+        ExtractCellCodec.AddTo(codecs);
+        return codecs;
+    }
 
     private const int WallX = 30;
     private const int FirstZ = 20;
