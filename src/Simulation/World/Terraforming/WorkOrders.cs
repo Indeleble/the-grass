@@ -247,6 +247,23 @@ public sealed partial class WorkOrders : IHashableState
         return Segments.Add(order, segment, isClosing: true);
     }
 
+    /// <summary>Keeps a border that a cancellation left as it is; the order has to be closing.</summary>
+    /// <returns>False, and nothing changes, if the order is not closing.</returns>
+    public bool AddOpenStep(WorkOrderId order, OpenStep step) => throw new NotImplementedException();
+
+    /// <summary>The open steps an order left, by edge.</summary>
+    public ImmutableArray<OpenStep> OpenStepsOf(WorkOrderId order) => throw new NotImplementedException();
+
+    /// <summary>The open step that has the cell among its cells or as its edge, with the cause that holds now.
+    /// Reading does not change the state.</summary>
+    /// <param name="currentCause">Works out the cause that holds now from the one kept.</param>
+    public bool TryGetOpenStepAt(CellIndex cell, Func<OpenStep, OpenStepCause> currentCause, out OpenStep step) =>
+        throw new NotImplementedException();
+
+    /// <summary>Takes the cells out of every open step: another order left them without a vertical drop or
+    /// covered them. A step with no cells left ends; one with some goes on in them.</summary>
+    public void ClearOpenSteps(IReadOnlySet<CellIndex> resolved) => throw new NotImplementedException();
+
     public bool TryGetState(WorkOrderId id, out WorkOrderState state)
     {
         var found = _table.TryGetRow(id, out var row);

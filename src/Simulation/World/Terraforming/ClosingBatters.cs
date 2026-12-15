@@ -117,7 +117,7 @@ internal sealed class ClosingBatters(
             edge.Kind == SegmentKind.Cut ? volumes.Soil.Sum(material => material.Volume.CubicCentimetres) : 0);
         if (CauseOf(request, run, batter, beside, isUnlanded) is { } cause)
         {
-            run.OpenSteps.Add(new OpenStep(edge, cause, beside));
+            run.OpenSteps.Add(new OpenStep(edge, cause, [.. beside.OrderBy(cell => cell.Value)]));
             return;
         }
 

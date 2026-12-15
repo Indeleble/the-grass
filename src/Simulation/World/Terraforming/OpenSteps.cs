@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Immutable;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -31,8 +31,8 @@ public readonly record struct ClosingEdgeId(CellIndex Cell, SegmentKind Kind) : 
     public static bool operator >=(ClosingEdgeId left, ClosingEdgeId right) => left.CompareTo(right) >= 0;
 }
 
-/// <summary>A border left as it is: the cells of the order beside it.</summary>
-internal sealed record OpenStep(ClosingEdgeId Edge, OpenStepCause Cause, IReadOnlyList<CellIndex> Cells);
+/// <summary>A border left as it is: the cells of the order beside it, ascending.</summary>
+public sealed record OpenStep(ClosingEdgeId Edge, OpenStepCause Cause, ImmutableArray<CellIndex> Cells);
 
 internal static class OpenSteps
 {
