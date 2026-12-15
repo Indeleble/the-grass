@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 25 (5 hechas, 8 implementadas sin cerrar, 12 listas; contadas en las cabeceras el 2026-12-14)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 28 (5 hechas, 15 implementadas sin cerrar, 7 listas, 1 bloqueada; contadas en las cabeceras el 2026-12-15)
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11.
@@ -11,7 +11,8 @@ Primer hito visible: el valle generado dibujado con Terrain3D detrás de `ITerra
 | ADR | Resumen de la decisión | Estado |
 |---|---|---|
 | ADR-0017 | Terrain3D 1.1.0 tras `ITerrainView`, subida de ediciones por regiones con tope, LOD, picking y cámara contra la rejilla | aprobado |
-| ADR-0010 | Publicación del estado y contrato con la vista | aprobado |
+| ADR-0010 | Publicación del estado y contrato con la vista; agua visible desde el solver de GPU (D9) | aprobado |
+| ADR-0001 | Método del agua: la vista lee del solver sin modificarlo; 4 ms de GPU por fotograma | aprobado |
 | ADR-0011 | `Presentation`: lógica de cámara sin Godot | aprobado |
 | ADR-0019 | Luz y entorno (solo lo mínimo para ver el terreno; su épica es aparte) | aprobado |
 | ADR-0007 | Datos y validación; los datos de presentación no entran en el hash (punto 11) | aprobado |
@@ -29,11 +30,12 @@ Primer hito visible: el valle generado dibujado con Terrain3D detrás de `ITerra
 | TR-camara-003 | Asignación de acciones en `data/` | ✅ (ver registro TR) |
 | TR-camara-006 | Cámara frente a terreno y agua que cambian | ✅ ADR-0017 D12 |
 | TR-camara-007 | Foco de la interfaz | ✅ (ver registro TR) |
+| TR-agua-006 | Contrato del agua con la vista | ✅ ADR-0010 D9 (024 a 026: solo la superficie; las capas, no) |
 
 Fuera de la primera tanda: TR-camara-004 y 005 (seguir entidades), TR-cam-004 y TR-trazado-007 (caminos y fantasma), TR-render-003 (presupuesto, sin GPU mínima medida).
 
 ## Historias
-Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/` · **P-K** `data/game/controls/` · **P-V** `data/game/camera/` + `data/game/terrain_view/` · **P-T** dependencia Terrain3D 1.1.0 (`src/Game/addons/terrain_3d/`) + `src/Game/Terrain/` · **P-I** `src/Game/Input/` · **P-S** `src/Game/Valley/`.
+Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/` · **P-K** `data/game/controls/` · **P-V** `data/game/camera/` + `data/game/terrain_view/` · **P-T** dependencia Terrain3D 1.1.0 (`src/Game/addons/terrain_3d/`) + `src/Game/Terrain/` · **P-I** `src/Game/Input/` · **P-S** `src/Game/Valley/` · **P-G** `src/WaterGpu/` + `src/Game/SessionHost.cs` · **P-D** `data/game/water_view/` · **P-W** `src/Game/Water/`. P-G, P-D y P-W están sin conceder (2026-12-15).
 
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
@@ -62,14 +64,17 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 021 | Cota del agua para la cámara | Lógica | Implementada | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Lista | 0017, 0010 | — |
 | 023 | Pintar los caminos en el valle | Visual | Lista | 0017 | P-T, P-S |
+| 024 | Puente de la lámina del solver de GPU al render | Integración | Lista | 0010, 0001 | P-G (pide permiso) |
+| 025 | Datos del agua dibujada | Datos | Lista | 0007, 0029, 0010 | P-D (pide permiso) |
+| 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019, 024, 025) | 0010, 0017, 0001 | P-W (pide permiso), P-S |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
-**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b.
+**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b, 025 · `ValleyView.cs`: 019, y después 020, 023 y 026 en serie.
 
 **Con la raíz de composición** (ADR-0029, `production/stories/montaje/`): 006a, 006b, 015a y 015b dependen de montaje 004; el valle real de la 019 necesita montaje 010a y 013; el registro del publicador de la 021, el agua montada en `GameSession` (sin historia todavía).
 
-Fuera de esta tanda: selección y fichas (reglas 11–14), seguir entidades y modo adaptativo, ayuda de controles, avisos de mods, fantasma y capas. El dibujo de los caminos construidos entró el 2026-12-14 (D116: 022 y 023).
+Fuera de esta tanda: selección y fichas (reglas 11–14), seguir entidades y modo adaptativo, ayuda de controles, avisos de mods, fantasma y capas. El dibujo de los caminos construidos entró el 2026-12-14 (D116: 022 y 023) y el de la superficie del agua, el 2026-12-15 (024 a 026). Sin historia: la pasada de arte del agua (olas, reflejo, flujo, turbidez y noche).
 
 ## Dependencias
 - Rejilla del terreno y generación del mapa (para tener un valle real; antes puede dibujarse una rejilla de prueba), publicacion-a-la-vista (001 y 011). Terrain3D es una dependencia de terceros: la historia que la añada pide permiso antes.
