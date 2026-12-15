@@ -25,7 +25,8 @@ public sealed class ValidationModeExecutor(WorkOrders orders, ICommandSink comma
             if (segment is
                 {
                     State: SegmentState.Pending,
-                    Task: SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Wall or SegmentTask.Demolition,
+                    Task: SegmentTask.Cut or SegmentTask.Fill or SegmentTask.Wall or SegmentTask.Demolition
+                        or SegmentTask.Emptying,
                 })
             {
                 commands.Emit(new ApplySegmentCommand(id, substrate, hasSoil));

@@ -43,7 +43,7 @@ public sealed class UnderwaterProcess(
         foreach (var id in _segments)
         {
             orders.Segments.TryGet(id, out var segment);
-            if (segment.Task == SegmentTask.Cut)
+            if (segment.Task is SegmentTask.Cut or SegmentTask.Emptying)
             {
                 Evaluate(segment, entersAtMm, leavesBelowMm);
             }
@@ -76,12 +76,14 @@ public sealed class UnderwaterProcess(
         orders.TryMove(segment.Order, WorkOrderState.Cancelled);
     }
 
-    // Only the cells with a cut still pending count: the others of the segment may be under any water.
+    // Only the cells with a cut still pending count: the others of the segment may be under any water. In an
+    // emptying every cell counts, as the whole store waits.
     private bool HasWaterAtLeast(SegmentId id, int thresholdMm)
     {
+        var isEmptying = orders.Segments.TryGet(id, out var segment) && segment.Task == SegmentTask.Emptying;
         foreach (var (cell, target) in orders.Segments.CellsOf(id))
         {
-            if (target.Units < terrain.Surface(cell).Units && water.DepthMm(cell) >= thresholdMm)
+            if ((isEmptying || target.Units < terrain.Surface(cell).Units) && water.DepthMm(cell) >= thresholdMm)
             {
                 return true;
             }
