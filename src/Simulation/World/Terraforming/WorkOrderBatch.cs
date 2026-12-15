@@ -31,6 +31,39 @@ internal static class WorkOrderBatch
     internal static IEnumerable<WorkOrderPart> PartsOf(in ConfirmWorkOrderCommand command) =>
         command.Batch.Insert(0, new WorkOrderPart(command.Area, command.Walls));
 
+    /// <summary>What each part is, in the order of the parts. A first pass evaluates each one alone; the second
+    /// evaluates it again with the walls the others plan as standing ones, for the batters and the support.
+    /// The plan of a wall depends on its own area only, so the second pass cannot change what the others
+    /// plan and one is enough.</summary>
+    internal static List<WorkOrderEvaluation> EvaluateAll(
+        WorkOrderValidation validation, IEnumerable<WorkOrderPart> parts)
+    {
+        WorkOrderPart[] all = [.. parts];
+        List<WorkOrderEvaluation> alone =
+        [
+            .. all.Select(part => validation.Evaluate(part.Area.AsSpan(), part.Walls)),
+        ];
+        // A part that cannot be built alone rejects the batch whatever the others do, and plans no walls.
+        if (alone.Any(part => !part.IsBuildable))
+        {
+            return alone;
+        }
+
+        return [.. all.Select((part, index) => WithOthers(validation, part, WallsOfOthers(alone, index), alone[index]))];
+    }
+
+    private static WorkOrderEvaluation WithOthers(
+        WorkOrderValidation validation, WorkOrderPart part, StandingWall[] ofOthers, WorkOrderEvaluation alone) =>
+        ofOthers.Length == 0
+            ? alone
+            : validation.Evaluate(part.Area.AsSpan(), part.Walls, ofOthers);
+
+    private static StandingWall[] WallsOfOthers(List<WorkOrderEvaluation> alone, int part) =>
+    [
+        .. alone.Where((_, index) => index != part)
+            .SelectMany(evaluation => WorkOrderValidation.Sections(evaluation.Walls)),
+    ];
+
     internal static ReasonCode Check(IReadOnlyList<WorkOrderEvaluation> parts)
     {
         foreach (var part in parts)

@@ -32,8 +32,5 @@ public sealed class ConfirmWorkOrderHandler(WorkOrderValidation validation, Work
     }
 
     private List<WorkOrderEvaluation> EvaluateAll(in ConfirmWorkOrderCommand command) =>
-    [
-        .. WorkOrderBatch.PartsOf(command)
-            .Select(part => validation.Evaluate(part.Area.AsSpan(), part.Walls)),
-    ];
+        WorkOrderBatch.EvaluateAll(validation, WorkOrderBatch.PartsOf(command));
 }
