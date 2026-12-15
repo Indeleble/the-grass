@@ -27,7 +27,7 @@ public sealed class RoadWorkTests
         world.Progress.Advance(section);
         Assert.Equal(RoadSectionState.ConfirmedNotStarted, world.Network.Section(section).Condition.State);
 
-        world.Orders.States[world.Network.WorkOrderOf(section)!.Value] = WorkOrderState.Started;
+        world.Orders.States[world.Network.WorkOrderOf(section)!.Value.Value] = WorkOrderState.Started;
         world.Progress.Advance(section);
         Assert.Equal(RoadSectionState.UnderConstruction, world.Network.Section(section).Condition.State);
         Assert.Equal(0, world.Plants.Removals);
@@ -41,7 +41,7 @@ public sealed class RoadWorkTests
         var section = world.AddSection(order: WorkOrderState.Started);
         world.Progress.Advance(section);
 
-        world.Orders.States[world.Network.WorkOrderOf(section)!.Value] = WorkOrderState.Finished;
+        world.Orders.States[world.Network.WorkOrderOf(section)!.Value.Value] = WorkOrderState.Finished;
         world.Progress.Advance(section);
 
         Assert.Equal(RoadSectionState.Built, world.Network.Section(section).Condition.State);
@@ -96,7 +96,7 @@ public sealed class RoadWorkTests
 
         Assert.True(outcome.Applied);
         Assert.Equal(RoadSectionState.Cancelled, world.Network.Section(section).Condition.State);
-        Assert.Equal([world.Network.WorkOrderOf(section)!.Value], world.Orders.Cancelled);
+        Assert.Equal([world.Network.WorkOrderOf(section)!.Value.Value], world.Orders.Cancelled);
     }
 
     // CA-54: what is done stays; here a finished order of an unfinished section, and a built section.
@@ -114,7 +114,7 @@ public sealed class RoadWorkTests
         Assert.True(outcome.Applied);
         Assert.Equal(RoadSectionState.Built, world.Network.Section(built).Condition.State);
         Assert.Equal(RoadSectionState.Cancelled, world.Network.Section(done).Condition.State);
-        Assert.True(world.Network.Section(done).Condition.HasStarted == false);
+        Assert.False(world.Network.Section(done).Condition.HasStarted);
         Assert.Empty(world.Orders.Cancelled);
     }
 
@@ -150,7 +150,7 @@ public sealed class RoadWorkTests
         var types = new CommandTypeRegistry();
         CancelRoads.Register(types);
         var codecs = new CommandCodecs(types);
-        BuildRoadCodecs.AddTo(codecs);
+        CancelRoadCodecs.AddTo(codecs);
         var command = new CancelRoadCommand(new RoadId(7));
         var writer = new CanonicalWriter();
 
