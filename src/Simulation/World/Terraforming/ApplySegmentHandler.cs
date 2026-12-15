@@ -11,9 +11,11 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <summary>Applies <see cref="ApplySegmentCommand"/>: all the cells of the segment or none.</summary>
 public sealed class ApplySegmentHandler(
     ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage,
-    TerraformingParameters parameters)
+    TerraformingParameters parameters, ClearingOfStores? clearing = null)
     : ICommandHandler<ApplySegmentCommand>
 {
+    internal ClearingOfStores? Clearing => clearing;
+
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
     {
         if (!IsPendingWork(command.Segment, out var segment))

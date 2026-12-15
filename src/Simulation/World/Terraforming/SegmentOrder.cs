@@ -8,6 +8,9 @@ public enum OrderStepKind
 {
     Wall,
     Segment,
+
+    /// <summary>The clearing of a store, which goes before the rest (rule 3, point 1).</summary>
+    Emptying,
 }
 
 /// <param name="Id">The wall or the segment, according to the kind.</param>
