@@ -9,12 +9,10 @@ namespace TheGrass.Simulation.Roads;
 /// Roads' answer to <see cref="IPassability"/>, over the derived grid. Its state is the two change steps: they
 /// cannot be worked out from a grid built again.
 /// </summary>
-/// <remarks>Zones are those of one connected map until the connectivity of historia 019.</remarks>
 public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, IHashableState
 {
-    private static readonly ZoneId OnlyZone = new(0);
-
     private readonly RouteGridChanges _changes = new(grid.SectorCount);
+    private readonly ConnectivityZones _zones = new(grid);
 
     public string SystemId => "roads.passability";
 
@@ -53,9 +51,9 @@ public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, I
         return cost.Milliseconds(grid.DirectionOf(origin, destination), slowness, slope);
     }
 
-    public ZoneId ZoneOf(NodeId node) => grid.Cells[node.Value].IsWalkable ? OnlyZone : ZoneId.None;
+    public ZoneId ZoneOf(NodeId node) => _zones.ZoneOf(node);
 
-    public bool IsMainland(ZoneId zone) => zone == OnlyZone;
+    public bool IsMainland(ZoneId zone) => _zones.IsMainland(zone);
 
     public void WriteState(ICanonicalWriter writer)
     {
@@ -80,6 +78,7 @@ public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, I
     internal void Update(long step, ReadOnlySpan<CellIndex> dirty)
     {
         grid.Update(dirty, _changes);
+        SectorsRelabelledThisStep = _zones.Update(_changes.Sectors);
         if (!_changes.Nodes.IsEmpty)
         {
             // A day close has already counted as the following step.
