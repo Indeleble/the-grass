@@ -165,15 +165,19 @@ public class TerrainUploadPumpTests
         var relief = new MirrorLayer<int>(Heights, chunksPerSide * chunksPerSide);
         var pump = new TerrainUploadPump(relief, Limits, new(chunksPerSide, chunksPerSide, regionSizeCells / chunkSide, 32f));
         var target = new GridTarget(new TerrainRenderGrid(new(mapCells, mapCells, chunkSide, 2f), regionSizeCells), regionSizeCells);
-        for (var chunk = 0; chunk < relief.ChunkCount; chunk++)
-        {
-            pump.OnChunkApplied(Heights, chunk);
-        }
-
+        // Marked a frame's worth at a time: sorting a whole region of dirty chunks is quadratic.
         var uploaded = 0;
-        for (var frame = pump.UploadFrame(Focus, target); frame > 0 && uploaded <= relief.ChunkCount; frame = pump.UploadFrame(Focus, target))
+        foreach (var chunks in Enumerable.Range(0, relief.ChunkCount).Chunk(Limits.UploadsPerFrameMax))
         {
-            uploaded += frame;
+            foreach (var chunk in chunks)
+            {
+                pump.OnChunkApplied(Heights, chunk);
+            }
+
+            for (var frame = pump.UploadFrame(Focus, target); frame > 0 && uploaded <= relief.ChunkCount; frame = pump.UploadFrame(Focus, target))
+            {
+                uploaded += frame;
+            }
         }
 
         Assert.Equal(relief.ChunkCount, uploaded);

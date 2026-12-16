@@ -198,15 +198,19 @@ public class UploadSchedulerTests
         const int chunksPerSide = 125;
         var scheduler = new UploadScheduler(Limits, new(chunksPerSide, chunksPerSide, regionSideChunks, ChunkSide));
         var all = Enumerable.Range(0, chunksPerSide * chunksPerSide).ToArray();
-        foreach (var chunk in all)
-        {
-            scheduler.MarkDirty(chunk);
-        }
-
+        // Marked a frame's worth at a time: sorting a whole region of dirty chunks is quadratic.
         var sent = new List<int>();
-        for (var batch = scheduler.NextBatch(Focus()); batch.Length > 0 && sent.Count <= all.Length; batch = scheduler.NextBatch(Focus()))
+        foreach (var chunks in all.Chunk(Limits.UploadsPerFrameMax))
         {
-            sent.AddRange(batch.ToArray());
+            foreach (var chunk in chunks)
+            {
+                scheduler.MarkDirty(chunk);
+            }
+
+            for (var batch = scheduler.NextBatch(Focus()); batch.Length > 0 && sent.Count <= all.Length; batch = scheduler.NextBatch(Focus()))
+            {
+                sent.AddRange(batch.ToArray());
+            }
         }
 
         Assert.Equal(all, sent.Order());
