@@ -46,6 +46,7 @@
 - Opacidad 0 justo en la profundidad mínima visible, y sube en `edge_fade_depth_m`: así una celda muestra agua si y solo si cumple el umbral de los estados (CA-08e).
 - Transparente, sin sombra propia, sin escribir profundidad y con prioridad de dibujo por debajo de las marcas (ADR-0019: el agua no tapa ninguna marca). Luz normal de la escena; los parámetros globales de cielo de ADR-0019 llegan con su épica.
 - La medida del viewport no incluye el cómputo (ADR-0019, SP-8): por eso CA-H026-6 usa marcas propias.
+- **Revisión del especialista (decisión del usuario, 2026-12-16):** además de `/revisar-codigo`, el sombreador, el material y el coste de GPU los revisa el agente `godot-shaders-specialist` (solo lectura: no edita), antes de pasar la historia a Implementada; su informe va a la sección `## Revisión de código`. Con el sombreador hecho, la sesión lo lanza con el agente `godot-shaders-specialist` pidiéndole: orilla, transparencia, orden de dibujo, coste por píxel y por vértice y riesgos en GPU modestas (GTX 1660).
 - **Para las capturas**: una partida nueva empieza con el valle **seco** (montaje 018), porque el asentamiento del agua al crear la partida no existe (generacion-del-mapa 021, TD-448). Hay que reanudar y esperar a que entre el río (tras ~300 pasos había más de 660 trozos activos). Anotar semilla y paso.
 
 ## Preguntas
