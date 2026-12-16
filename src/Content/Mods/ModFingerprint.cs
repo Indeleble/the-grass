@@ -16,6 +16,10 @@ public static class ModFingerprint
     // [PREGUNTA: aplicada la recomendada — the private dependencies of the assembly are every .dll of the folder]
     private const string LibraryExtension = ".dll";
 
+    // Windows loads a file whatever the case of its name. The same rule on every system gives one fingerprint for
+    // the same folder; on a case-sensitive one it can only take in more files, never leave a loaded one out.
+    private const StringComparison PathComparison = StringComparison.OrdinalIgnoreCase;
+
     /// <summary>Only for a mod with a sound manifest.</summary>
     public static byte[] Of(DiscoveredMod mod)
     {
@@ -36,7 +40,7 @@ public static class ModFingerprint
         var declared = new[] { manifest.Assembly, manifest.Pck ?? manifest.Id + ".pck" }
             .OfType<string>()
             .Select(relative => Path.GetFullPath(Path.Combine(folder, relative)))
-            .ToHashSet(StringComparer.Ordinal);
+            .ToHashSet(StringComparer.FromComparison(PathComparison));
         return Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .Select(path => (Relative: Path.GetRelativePath(folder, path).Replace('\\', '/'), Path: path))
             .Where(file => IsLoaded(file.Relative) || declared.Contains(Path.GetFullPath(file.Path)))
@@ -50,9 +54,9 @@ public static class ModFingerprint
             return false;
         }
 
-        return relative == ModDiscovery.ManifestFile
-            || relative.StartsWith(ModDiscovery.DataFolder + "/", StringComparison.Ordinal)
-            || relative.EndsWith(LibraryExtension, StringComparison.Ordinal);
+        return string.Equals(relative, ModDiscovery.ManifestFile, PathComparison)
+            || relative.StartsWith(ModDiscovery.DataFolder + "/", PathComparison)
+            || relative.EndsWith(LibraryExtension, PathComparison);
     }
 
     // Lengths go in front of what varies, so that two different lists never give the same bytes.
