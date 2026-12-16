@@ -44,7 +44,8 @@ public sealed class MoveNodeHandler(
             return Rejected(EditRoadRejections.NotEditable);
         }
 
-        if (PlanOf(sections, command.Node, command.To) is not { } plan)
+        if (network.Node(command.Node).Position == command.To
+            || PlanOf(sections, command.Node, command.To) is not { } plan)
         {
             return Rejected(EditRoadRejections.NotBuildable);
         }
@@ -239,8 +240,11 @@ public sealed class SplitSectionHandler(RoadNetwork network, IRoadRulesReader ru
             return new(false, EditRoadRejections.NoSuchTarget);
         }
 
-        // The order of a section whose works are not over cannot be split in two (D78).
-        if (network.Section(command.Section).Condition.State is not (RoadSectionState.Built or RoadSectionState.Cut))
+        // The order of a section whose works are not over cannot be split in two (D78), and nothing joins a
+        // footbridge on its deck (rule 9).
+        var section = network.Section(command.Section);
+        if (section.Condition.State is not (RoadSectionState.Built or RoadSectionState.Cut)
+            || section.TypeId == rules.Footbridge?.TypeId)
         {
             return new(false, EditRoadRejections.NotEditable);
         }
