@@ -53,7 +53,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: historias 006a, 006b, 011, 013, 014, 015a, 015b, 016, 017 y 018 de `production/stories/render-del-terreno-y-camara/` y production/stories/montaje/historia-004-lista-unica-del-juego-base.md
+- Depende de: historias 006a, 006b, 011, 013, 014, 015a, 015b, 016, 017, 018 y 027 (media celda del terreno: va antes que esta) de `production/stories/render-del-terreno-y-camara/` y production/stories/montaje/historia-004-lista-unica-del-juego-base.md
 - Para el valle real (sin ellas, relieve de prueba): production/stories/montaje/historia-013-game-monta-con-hilo.md y la generación del mapa. La 013 y esta tocan `src/Game/project.godot`: en serie.
 - Desbloquea: historia 020 de esta épica
 

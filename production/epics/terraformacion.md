@@ -1,5 +1,5 @@
 # Épica: Terraformación
-> **Capa**: Funcionalidad · **Estado**: Congelada (solo defectos con test y huecos de criterios) · **Historias**: 57 tras el recorte del 2026-12-16 (47 hechas, 6 listas, 4 bloqueadas; más 10 aplazadas en [muros-editables](muros-editables.md))
+> **Capa**: Funcionalidad · **Estado**: Congelada (solo defectos con test y huecos de criterios) · **Historias**: 58: las 57 del recorte del 2026-12-16 y la 039 (47 hechas, 7 listas, 4 bloqueadas; más 10 aplazadas en [muros-editables](muros-editables.md))
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` · **Módulo**: `TheGrass.Simulation.World.Terraforming`
 > **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 por orden del usuario, sin informe de puerta de fase propio.
@@ -98,6 +98,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [028](../stories/terraformacion/historia-028-lado-que-sujeta-el-muro-libre.md) | El muro sujeta los dos lados y solo lo descalza cortar bajo su base (D94, D95; cambia lo implementado) | Lógica | Hecha | 0003, 0006, 0008 | P-F |
 | [029](../stories/terraformacion/historia-029-cancelar-deja-los-muros.md) | Cancelar deja los muros terminados | Lógica | Hecha | 0003, 0008 | P-F |
 | [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre y cota objetivo (D93, D99–D101) | Lógica | Hecha | 0003, 0004, 0006, 0008 | P-F |
+| [039](../stories/terraformacion/historia-039-base-de-afloramiento-como-pared.md) | La base de un afloramiento sobre roca es base de pared (D126; entra con la épica congelada como hueco de CA-86a) y reserva de un talud de cierre abandonado (defecto con test) | Lógica | Lista | 0003, 0006, 0008, 0009 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 

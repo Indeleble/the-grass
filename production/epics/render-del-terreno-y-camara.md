@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 28 (5 hechas, 18 implementadas sin cerrar, 4 listas, 1 bloqueada; contadas en las cabeceras el 2026-12-16)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 29 (la 027 añadida el 2026-12-16; el recuento por estado, en la tabla)
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11.
@@ -59,7 +59,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 016 | Adaptador de Terrain3D | Integración | Implementada | 0017 | P-T |
 | 017 | Subida por fotograma | Integración | Implementada | 0017, 0010 | P-T |
 | 018 | Entrada de Godot | Integración | Hecha | 0011 | P-I |
-| 019 | Escena del valle | Visual | Lista | 0011, 0017, 0019 | P-S |
+| 019 | Escena del valle (después de la 027) | Visual | Lista (espera 027) | 0011, 0017, 0019 | P-S |
 | 020 | Faldón, niebla y capturas | Visual | Lista | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Lista | 0017, 0010 | — |
@@ -67,6 +67,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
 | 025 | Datos del agua dibujada | Datos | Hecha | 0007, 0029, 0010 | P-D |
 | 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019, 024, 025) | 0010, 0017, 0001 | P-W (pide permiso), P-S |
+| 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019) | Visual | Lista | 0017 | P-T |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
