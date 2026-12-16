@@ -1,5 +1,5 @@
 # Épica: Caminos
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 38 (23 implementadas sin cerrar, 5 listas, 7 bloqueadas y 3 partidas; contadas en las cabeceras el 2026-12-14; la 010 partida en 010a a 010d, D72; la 010b en 010b-1 a 010b-3, D77; y la 024 en 024a a 024c, D110, 2026-12-14; el estado de cada una, en la tabla)
+> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 45 (el 2026-12-16 se añadieron 029a a 029g: 5 listas y 2 bloqueadas; antes, 38: 23 implementadas sin cerrar, 5 listas, 7 bloqueadas y 3 partidas, contadas en las cabeceras el 2026-12-14; la 010 partida en 010a a 010d, D72; la 010b en 010b-1 a 010b-3, D77; y la 024 en 024a a 024c, D110, 2026-12-14; el estado de cada una, en la tabla)
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**) · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; código compartido en `Simulation.Geometry`, `Preview` y `Routing`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]`
 > Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-hidrologia-caminos-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
@@ -81,6 +81,13 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Implementada | 0007 | — |
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Implementada | 0007, 0009 | — |
 | 028 | Datos de las uniones (previa de la 005) | Datos | Implementada | 0016, 0007 | — |
+| 029a | Pasarela: nodos de tablero en la rejilla de rutas | Lógica | Lista | 0014, 0004 | P-R |
+| 029b | Pasarela: el tablero en `Passability` y en las zonas | Lógica | Bloqueada (029a) | 0014 | P-R |
+| 029c | Pasarela: los pilares se guardan en el tramo | Integración | Lista | 0016, 0006, 0012 | P-R |
+| 029d | Pasarela: reglas desde `data/` y obstáculos reales en el plano | Integración | Lista | 0016, 0007, 0029 | P-R |
+| 029e | Pasarela: fuente real de la rejilla, con tableros y altura libre | Integración | Bloqueada (029a, 029b) | 0014, 0008, 0029 | P-R |
+| 029f | Pasarela: medir los vanos sobre caminos en una pasarela larga | Integración | Lista | 0016 | P-R |
+| 029g | Pasarela: textos de los seis motivos nuevos | Datos | Lista | 0027, 0026, 0016 | — |
 
 ## Dependencias y avisos
 - Geometría compartida (015 y la acequia 014 no hacen falta), entidades, comandos, rejilla del terreno, guardado (todo hecho salvo geometría 015).
@@ -97,6 +104,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 3. 012 (con el traslado de `RoadMovementParameters`) · 013 · 014 → 015.
 4. 016 → 023 → 019 → 020; 017 → 024a → 024b; 024c, tras 024a y 016; 018, tras las tres partes de la 024.
 5. 021 (tras 015, 016 y 023) → 022 (tras el cableado de ADR-0029).
+6. Para que un colono cruce una pasarela (revisiones de 024b y 024c): 029a → 029b → 029e; 029c, 029d, 029f y 029g, en cualquier momento (029c y 029d antes de la 010d). La 018 va después de la 029a y la 029b. El registro en la partida es de `montaje/historia-019`; el colono andando, de rutas y transporte.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done.
