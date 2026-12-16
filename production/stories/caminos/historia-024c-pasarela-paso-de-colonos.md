@@ -1,11 +1,11 @@
 # Historia 024c: Pasarela: el paso de los colonos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a la 024a; la 016, implementada)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/caminos-024c-paso-de-colonos
+> **Rama**: sesion/r195-pasarela
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-14 (partida de la 024, D110)
 
@@ -45,6 +45,13 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FootbridgePassabilityTests"`: 18 fallan, 4 pasan (los casos con altura libre suficiente, que ya se recorrían).
+```
+OntoTheFirstSiteOfADetachedFootbridge(10000, True)  System.NotImplementedException (StepPassability.CanStepBetweenGroundAndDeck)
+FromTheBedUnderADeck_ThereIsNoStepOntoIt(3, 3, 5000) System.NotImplementedException
+UnderADeck_ACellIsWalkedOnlyWithTheClearance(17500, False)  falla: la celda se recorre
+TheRouteGrid_ClosesTheStepsUnderADeckThatIsFinishedLater    falla: el paso sigue abierto
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

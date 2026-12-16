@@ -79,13 +79,14 @@ public sealed class RouteGrid
     private readonly List<int> _around = [];
     private readonly List<int> _dirty = [];
 
-    public RouteGrid(int width, int depth, RouteGridRule rule, IRouteCellSource source)
+    /// <param name="underDeck">Null where there are no decks.</param>
+    public RouteGrid(int width, int depth, RouteGridRule rule, IRouteCellSource source, UnderDeckRule? underDeck = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rule.SectorSideCells, nameof(rule));
         (Width, Depth, _rule, _source) = (width, depth, rule, source);
-        _steps = new(source, rule.MaxWalkableRise);
+        _steps = new(source, rule.MaxWalkableRise, underDeck);
         _cells = new RouteCell[checked(width * depth)];
         for (var index = 0; index < _cells.Length; index++)
         {
