@@ -1,7 +1,7 @@
 # Historia 017: Capas derivadas del suelo
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -74,3 +74,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SoilLayers.cs`, `SubstrateHydraulicsBinding.cs`, `BaseGameContent.cs` (la hizo la misma sesión)
 1. `SoilLayers.Refresh` recorre la versión de todos los trozos en cada llamada — Consecuencia: coste fijo por trozo del mapa aunque no cambie nada — Propuesta: medir con SimCli cuando se monte (032).
 2. CA-13e (la materia orgánica no cambia la hidráulica) se cumple porque las capas no la leen; no hay test — Consecuencia: al implementar `mo_pct` nadie avisaría de que se ha colado — Propuesta: deuda (disparador: primera historia de suelo con `mo_pct`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

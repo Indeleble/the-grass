@@ -1,7 +1,7 @@
 # Historia 045: Salir del juego con el agua de la GPU sin violación de acceso (TD-514, TD-515)
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada (2026-12-15, sesión r170-cierre)
+> **Estado**: Hecha (2026-12-16)
 > **Sesión**: r170-cierre (2026-12-15), rama `sesion/r170-cierre`
 > **Capa**: Núcleo
 > **Tipo**: Integración
@@ -59,3 +59,6 @@ Fecha: 2026-12-15 · Veredicto: APPROVED (autorrevisión, tras arreglar el defec
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia la simulación.)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible; el cierre se verifica con ventana y códigos de salida.)
 - [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

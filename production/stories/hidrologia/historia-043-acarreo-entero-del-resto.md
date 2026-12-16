@@ -1,7 +1,7 @@
 # Historia 043: Acarreo entero del resto por cara
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -76,3 +76,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SurfaceFlux.cs, FaceCarryTests.cs, WaterTestValley.cs
 Comprobaciones: build 0 warnings, formato limpio, rápidas y lentas de Water en verde. ADR-0001 y ADR-0004 D10: COMPLIANT (truncado comprobado con `DetMath.ToInt64Checked`, resto en `int` de 2⁻³⁰). Arquitectura: CLEAN. TDD: test (14d8d073) antes que la implementación (05c28f89).
 1. CA-HID043-3 se prueba en un valle de 16×16 (rotura de presa de 2 m, 10⁵ pasos), no en la sonda P1 de tamaño completo — Consecuencia: un resto fuera de rango que solo apareciera a escala P1 no se vería hasta el soak con agua — Propuesta: deuda (disparador: montaje 018, primer soak con agua montada).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

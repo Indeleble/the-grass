@@ -1,7 +1,7 @@
 # Historia 015: Procesos del paso y hash del agua
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -92,3 +92,6 @@ Con error! - Con error:    18, Superado:     0, Omitido:     0, Total:    18
   1. Un traslado repetido con otro destino tumba el paso en 2a; si un sistema puede emitirlo, rechazarlo al pedir con un aviso (cuando exista el primer emisor de traslados, riego).
   2. `water.step` atiende en línea: con el solver de GPU y el ejecutor en hilo violaría «nunca `IWaterSolver` de GPU desde el hilo de simulación»; 029 tiene que poner la cola antes de montarlo.
   3. `WaterStateHashing` exporta la lámina entera en cada hash (copia); bien a las 12:00 y 24:00, revisar si SimCli pide hash por paso en mapas grandes.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

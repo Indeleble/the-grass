@@ -1,7 +1,7 @@
 # Historia 025: Estados diarios por celda
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -75,3 +75,6 @@ Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CellWater
 2. El paso diferido supone que el retardo de `DeferredDayState` es la R del agua; si no, falla con el mismo diagnóstico. — Consecuencia: un montaje con dos R distintas no arranca el primer día. — Propuesta: deuda (disparador: montaje 018, que dé a los dos la misma R de `data/`).
 3. Antes del primer paso diferido todas las celdas están Seco y nunca mojadas, también el cauce. — Consecuencia: un lector del primer día (caminos, clima) ve el río seco hasta el paso R del día 2. — Propuesta: deuda (disparador: la primera historia que lea los estados), con [PREGUNTA] si conviene evaluar la lámina asentada al empezar.
 4. `WaterStateHashing` tiene cinco parámetros, uno por dueño de una parte del estado, escritos en ese orden: excepción justificada al umbral de cuatro.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

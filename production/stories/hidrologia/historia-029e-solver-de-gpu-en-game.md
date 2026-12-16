@@ -1,7 +1,7 @@
 # Historia 029e: Solver de GPU: montaje en `Game` y hilo de render
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada (montaje en `Game` por la entrada solo para el agua, D91, 2026-12-14)
+> **Estado**: Hecha (2026-12-16)
 > **Sesión**: r124-gpu (2026-12-14), rama `sesion/r124-gpu`
 > **Capa**: Núcleo
 > **Tipo**: Integración
@@ -100,3 +100,6 @@ ADR-0001 M1 (todo el `RenderingDevice` en el hilo de render) y ADR-0029 D7 (el s
 Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SessionCreation.cs, GpuWaterPort.cs, HostedGame.cs, SessionHost.cs, TheGrass.Game.csproj, ArchitectureTests.cs (montaje D91; revisión ligera de la propia sesión)
 ADR-0029 D1 (nota D91): `Game` solo aporta el solver de agua y la raíz sigue montando. TDD: `13414b7a` antes que `0509a992`.
 5. La entrada es solo de `NewGameRequest`: cuando `Game` cargue partidas, la carga (`SessionLoad`, que recibe `SessionRequest`) no tendrá el solver de GPU. — Consecuencia: una partida cargada en `Game` calcularía el agua con la gemela. — Propuesta: deuda (disparador: la historia que ponga la carga en `Game`): la misma entrada estrecha en la petición de carga.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

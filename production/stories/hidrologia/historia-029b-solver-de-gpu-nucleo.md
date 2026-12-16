@@ -1,7 +1,7 @@
 # Historia 029b: Solver de GPU: núcleo de superficie, activación y salida del río
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada (CA 1–11; CA-HID029b-12 pasa a la historia 029e por D69)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L (revisada el 2026-12-13 tras sacar las entradas a la 029d; sigue siendo L por activación, salida y acarreo)
@@ -129,3 +129,6 @@ Comprobaciones: build sin warnings, format OK, 8626 rápidas en verde, arnés 29
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia `Simulation`; sin soak, por el prompt.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Nada visible.)
 - [x] /revisar-codigo aprobado (APPROVED WITH SUGGESTIONS, en la propia sesión).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

@@ -1,7 +1,7 @@
 # Historia 030: Correcciones de la gemela y decisiones D8 a D10
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -69,3 +69,6 @@
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS (de lo que cambia esta historia) · Archivos: `SurfaceFlux.cs`, `CpuWaterSolverFlowTests.cs` · Revisión de la propia sesión, no independiente.
 1. **Fuera del alcance, sin arreglar; defecto anterior (historias 003 y 004):** en llano, con 32 × 32 celdas o más y los subpasos del planificador (83), la lámina se desestabiliza: partiendo de 0,2–0,5 m, hay celdas que bajan a 0,05 mm y suben a 0,7 m, todavía en el paso 500. Con 64 × 64 también; con 8 × 8 y 16 × 16, no. Con 200 o 600 subpasos fijos es estable, y con 100 mucho más suave. El escenario es abrupto (hasta 0,25 m entre celdas vecinas) y el test usa el resumen del paso anterior, no el de hace 8. — Consecuencia: el agua oscila sin sentido físico en mapas grandes; el balance se conserva — Propuesta: historia de corrección antes de la 005, con revisión en Opus. [PREGUNTA: el usuario decide]
 2. Ningún test vigila ADR-0004 D10 en las conversiones de `double` a entero — Consecuencia: otra conversión directa pasaría sin aviso — Propuesta: deuda (disparador: nueva conversión en `Simulation` detectada en revisión).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

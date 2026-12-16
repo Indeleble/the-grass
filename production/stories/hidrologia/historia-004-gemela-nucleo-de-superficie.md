@@ -1,7 +1,7 @@
 # Historia 004: Gemela: núcleo de superficie
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -90,3 +90,6 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CpuWater
 2. Onda residual en agua en llano por el resto de unidades — Consecuencia: láminas quietas con rizado de mm y trozos que no llegan a dormirse — Propuesta: deuda (disparador: validación de la gemela frente a la 2D de referencia, o historia 005 al activar trozos).
 3. La gemela guarda los resúmenes hasta que alguien los recoge — Consecuencia: crece la memoria si no se recogen — Propuesta: deuda (disparador: historia 008).
 4. La gemela recorre todas las celdas con llamadas comprobadas a `WaterState` — Consecuencia: puede ser lenta a 4 km — Propuesta: medir con SimCli tras la historia 005.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

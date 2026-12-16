@@ -1,7 +1,7 @@
 # Historia 018: Infiltración en dos clases
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -72,3 +72,6 @@ Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `Infiltra
 1. El vertido escribe en la lámina fuera de la entrada del paso del solver — Consecuencia: si 032 lo cablea así, el agua vertida en un trozo inactivo no lo reactiva y se queda quieta; además, sumar `StormRain.At` duplicaría la lluvia — Propuesta: deuda (disparador: historia 032; en GPU, 039, fundido en la entrada de lluvia).
 2. `SoilWater` (agua, restos, exceso y pendiente) no está aún en el hash ni en el guardado — Consecuencia: al montarlo, cargar perdería el agua del suelo — Propuesta: deuda (disparador: historia 033).
 3. Cada subpaso y cada paso de tormenta recorren todas las celdas en un hilo — Consecuencia: coste desconocido en la gemela con mapas grandes — Propuesta: medir con SimCli al montar (032).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

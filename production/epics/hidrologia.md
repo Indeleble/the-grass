@@ -43,41 +43,41 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
 | 001 | Parámetros del solver en datos | Datos | Hecha | 0001 | — |
-| 002 | Estado del agua y contratos | Lógica | Implementada | 0001 | P-W |
-| 003 | Planificador de subpasos | Lógica | Implementada | 0001 | P-W |
-| 004 | Gemela: núcleo de superficie | Lógica | Implementada | 0001 | P-W |
-| 005 | Activación, hilos y reparto del paso | Lógica | Implementada | 0001 | P-W |
-| 006 | Entradas del paso y extracciones | Lógica | Implementada | 0001, 0020 | P-W |
-| 007 | Cotas editadas y obstáculos | Lógica | Implementada | 0001, 0008 | P-W |
-| 008 | Retardo de lectura y estado exportable | Integración | Implementada | 0001 | P-W |
-| 009 | Asentamiento no explícito | Lógica | Implementada | 0001, 0009 | P-W |
-| 010 | Bucle de asentamiento y convergencia | Lógica | Implementada | 0001, 0009 | P-W |
-| 011 | Datos de hidrología y validación | Datos | Implementada | 0007 | P-W, P-D |
-| 012 | Caudal de entrada y pico | Lógica | Implementada | 0004, 0005 | P-W, P-D |
-| 013 | Entrada y salida por los bordes | Lógica | Implementada | 0001 | P-W |
-| 014 | Lluvia de la tormenta | Lógica | Implementada | 0023, 0013 | P-W |
-| 015 | Procesos del paso y hash del agua | Integración | Implementada | 0001, 0002 | P-W |
-| 016 | Guardado del agua | Integración | Implementada | 0012, 0001 | P-W |
-| 017 | Capas derivadas del suelo | Lógica | Implementada | 0013 | P-W, P-D |
-| 018 | Infiltración en dos clases | Lógica | Implementada | 0013 | P-W |
+| 002 | Estado del agua y contratos | Lógica | Hecha | 0001 | P-W |
+| 003 | Planificador de subpasos | Lógica | Hecha | 0001 | P-W |
+| 004 | Gemela: núcleo de superficie | Lógica | Hecha | 0001 | P-W |
+| 005 | Activación, hilos y reparto del paso | Lógica | Hecha | 0001 | P-W |
+| 006 | Entradas del paso y extracciones | Lógica | Hecha | 0001, 0020 | P-W |
+| 007 | Cotas editadas y obstáculos | Lógica | Hecha | 0001, 0008 | P-W |
+| 008 | Retardo de lectura y estado exportable | Integración | Hecha | 0001 | P-W |
+| 009 | Asentamiento no explícito | Lógica | Hecha | 0001, 0009 | P-W |
+| 010 | Bucle de asentamiento y convergencia | Lógica | Hecha | 0001, 0009 | P-W |
+| 011 | Datos de hidrología y validación | Datos | Hecha | 0007 | P-W, P-D |
+| 012 | Caudal de entrada y pico | Lógica | Hecha | 0004, 0005 | P-W, P-D |
+| 013 | Entrada y salida por los bordes | Lógica | Hecha | 0001 | P-W |
+| 014 | Lluvia de la tormenta | Lógica | Hecha | 0023, 0013 | P-W |
+| 015 | Procesos del paso y hash del agua | Integración | Hecha | 0001, 0002 | P-W |
+| 016 | Guardado del agua | Integración | Hecha | 0012, 0001 | P-W |
+| 017 | Capas derivadas del suelo | Lógica | Hecha | 0013 | P-W, P-D |
+| 018 | Infiltración en dos clases | Lógica | Hecha | 0013 | P-W |
 | 019 | Tablas φ y ψ | Lógica | Implementada | 0013, 0004 | P-W |
-| 020 | Cubo del suelo: evaporación y percolación | Lógica | Implementada | 0013 | P-W |
+| 020 | Cubo del suelo: evaporación y percolación | Lógica | Hecha | 0013 | P-W |
 | 021 | Humedad lateral | Lógica | Lista | 0013 | P-W |
 | 022 | Calendario de subpasos de humedad | Lógica | Lista | 0013 | P-W |
 | 023 | Acuífero por tramos y descarga | Lógica | Lista | 0013 | P-W |
 | 024 | Aportes y saldo de agua retirada | Lógica | Lista | 0020 | P-W |
-| 025 | Estados diarios por celda | Lógica | Implementada | 0001, 0022 | P-W |
+| 025 | Estados diarios por celda | Lógica | Hecha | 0001, 0022 | P-W |
 | 026 | Inundación junto al cauce | Lógica | Lista | 0001 | P-W |
 | 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |
 | 028 | Nivel de crecida ordinaria | Lógica | Lista | 0001, 0009 | P-W |
-| 029 | Solver de GPU: proyecto, búferes, arranque y arnés | Integración | Implementada | 0001, 0029 | P-W, P-G |
-| 029d | Solver de GPU: entradas del paso | Integración | Implementada | 0001, 0020 | P-W, P-G |
-| 029b | Solver de GPU: núcleo de superficie, activación y salida del río | Integración | Implementada | 0001 | P-W, P-G |
-| 029c | Solver de GPU: lecturas asíncronas, resumen, valores inválidos y medida | Integración | Implementada | 0001 | P-W, P-G |
-| 029e | Solver de GPU: montaje en `Game` y hilo de render | Integración | Implementada | 0001, 0012 | P-W, P-G |
-| 029f | La lámina pedida entra en el hash al publicarse | Lógica | Implementada | 0001, 0002, 0012 | P-W |
-| 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Implementada | 0001, 0004 | P-W |
-| 031 | Estabilidad de la lámina en llano | Lógica | Implementada | 0001 | P-W y `data/water/core/` |
+| 029 | Solver de GPU: proyecto, búferes, arranque y arnés | Integración | Hecha | 0001, 0029 | P-W, P-G |
+| 029d | Solver de GPU: entradas del paso | Integración | Hecha | 0001, 0020 | P-W, P-G |
+| 029b | Solver de GPU: núcleo de superficie, activación y salida del río | Integración | Hecha | 0001 | P-W, P-G |
+| 029c | Solver de GPU: lecturas asíncronas, resumen, valores inválidos y medida | Integración | Hecha | 0001 | P-W, P-G |
+| 029e | Solver de GPU: montaje en `Game` y hilo de render | Integración | Hecha | 0001, 0012 | P-W, P-G |
+| 029f | La lámina pedida entra en el hash al publicarse | Lógica | Hecha | 0001, 0002, 0012 | P-W |
+| 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Hecha | 0001, 0004 | P-W |
+| 031 | Estabilidad de la lámina en llano | Lógica | Hecha | 0001 | P-W y `data/water/core/` |
 | 032 | La humedad corre dentro del paso de la gemela | Integración | Lista | 0013 | P-W |
 | 033 | Cierre del día de la humedad y el acuífero, hash y guardado | Integración | Lista | 0013, 0012 | P-W |
 | 034 | Publicación de la foto de H | Integración | Lista | 0013, 0010 | P-W |
@@ -86,12 +86,12 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Lista | 0013, 0002 | P-W |
 | 038 | Lámina y estados publicados (CA-08e, 18d) | Integración | Lista | 0001, 0002 | P-W |
 | 039 | Núcleo de humedad en GPU | Integración | Lista | 0013 | P-W, P-G |
-| 040 | Las películas no activan trozos (D19; antes de la 029) | Lógica | Implementada | 0001 | P-W |
-| 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Implementada | 0001, 0020 | P-W |
-| 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Implementada | 0001 | P-W |
-| 043 | Acarreo entero del resto por cara (D40) | Lógica | Implementada | 0001, 0004 | P-W |
-| 044 | Activar solo el trozo vecino al que el agua puede llegar (D103), gemela y GPU | Lógica | Implementada | 0001 | P-W, P-G |
-| 045 | Cierre limpio de Godot con el agua en la GPU (TD-514, TD-515) | Integración | Implementada | 0001 | P-G |
+| 040 | Las películas no activan trozos (D19; antes de la 029) | Lógica | Hecha | 0001 | P-W |
+| 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Hecha | 0001, 0020 | P-W |
+| 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Hecha | 0001 | P-W |
+| 043 | Acarreo entero del resto por cara (D40) | Lógica | Hecha | 0001, 0004 | P-W |
+| 044 | Activar solo el trozo vecino al que el agua puede llegar (D103), gemela y GPU | Lógica | Hecha | 0001 | P-W, P-G |
+| 045 | Cierre limpio de Godot con el agua en la GPU (TD-514, TD-515) | Integración | Hecha | 0001 | P-G |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 

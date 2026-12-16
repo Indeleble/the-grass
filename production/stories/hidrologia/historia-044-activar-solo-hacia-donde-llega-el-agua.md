@@ -1,7 +1,7 @@
 # Historia 044: Activar solo el trozo vecino al que el agua puede llegar
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -102,3 +102,6 @@ Comando: `dotnet run -c Release --no-build --project tools/SimCli -- --seed 1 --
 ## Revisión de código
 Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ActiveChunks, CpuWaterSolver, WaterKernelCoefficients, water_step.glsl, GpuWaterCore
 1. Los `InternalsVisibleTo` de Simulation están repartidos (KeyedRandom.cs y CpuWaterSolver.cs) — Consecuencia: quien busque qué ensamblados ven lo interno puede no encontrar uno — Propuesta: deuda (disparador: el próximo InternalsVisibleTo de Simulation; reunirlos en un AssemblyInfo, ruta de la principal)
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

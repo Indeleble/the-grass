@@ -1,7 +1,7 @@
 # Historia 002: Estado del agua y contratos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -77,3 +77,6 @@ Assert.Throws() Failure: No exception was thrown  (listas fuera de orden en Wate
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/Water/` (4)
 1. Las entradas de `WaterStepInput` no rechazan unidades negativas — Consecuencia: un depósito negativo podría dejar una celda bajo 0 — Propuesta: deuda (disparador: historia 006, que aplica las listas).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

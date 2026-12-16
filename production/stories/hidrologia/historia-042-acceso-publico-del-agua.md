@@ -1,7 +1,7 @@
 # Historia 042: Acceso público mínimo al agua para el solver de GPU
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -79,3 +79,6 @@ Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: WaterKern
 Comprobaciones: build 0 warnings, formato limpio, rápidas y lentas de Water en verde. ADR-0001, ADR-0004 y ADR-0012: COMPLIANT (los caudales cruzan como bits; nada nuevo exento de `float`; carga atómica con las mismas validaciones que `SetFlow` y `SetWater`). Arquitectura: CLEAN, sin `InternalsVisibleTo` nuevo. TDD: test (e3f8dc32) antes que la implementación (1cd3af20).
 1. `WaterSubstepPlanner` calcula su propio lado de celda (`GridResolve.CellSizeMm × 0,001`) en vez de leer `WaterKernelCoefficients.CellSideMetres` — Consecuencia: si cambia el lado de celda, el planificador y el núcleo podrían divergir sin que falle nada — Propuesta: deuda (disparador: próxima historia que toque `WaterSubstepPlanner.cs`; esta no lo tocaba por su lista de archivos).
 2. `WaterSources.Apply` reparte ahora por grupos (listas y un `SortedDictionary` por paso, no por subpaso) — Consecuencia: algo más de asignación por paso con muchas peticiones — Propuesta: medir con SimCli cuando el agua esté montada (018).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

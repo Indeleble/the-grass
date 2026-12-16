@@ -1,7 +1,7 @@
 # Historia 029: Solver de GPU: proyecto, búferes, arranque y arnés
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada (CA-HID029-6 pasó a la 029b por decisión del usuario, 2026-12-14)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -109,3 +109,6 @@ Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: src/Water
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia `Simulation`.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Nada visible.)
 - [x] /revisar-codigo aprobado (APPROVED WITH SUGGESTIONS; las dos sugerencias, como deuda con disparador en la 029b).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)
