@@ -84,6 +84,13 @@ public sealed class WorkOrderValidation(
         ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls, IReadOnlyList<StandingWall> ofOthers) =>
         Evaluate(area, walls, default, ofOthers);
 
+    /// <summary>The walls an order plans, whether or not it can be built: a batch counts them before it knows
+    /// which of its parts stand only thanks to another. None if the lines cannot be planned at all.</summary>
+    internal StandingWall[] PlannedSectionsOf(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls) =>
+        WhyNotPlanned(area, walls) == ReasonCode.None
+            ? [.. Sections(WallPlan.Of(terrain, parameters, area, walls))]
+            : [];
+
     private WorkOrderEvaluation Evaluate(
         ReadOnlySpan<TargetCell> area,
         ImmutableArray<WallLine> walls,
@@ -91,9 +98,7 @@ public sealed class WorkOrderValidation(
         IReadOnlyList<StandingWall> ofOthers)
     {
         walls = walls.IsDefault ? [] : walls;
-        // Before the walls are planned: a height no material holds is no level of the map either.
-        var unfit = WhatDoesNotExist(area, walls);
-        unfit = unfit == ReasonCode.None ? WhatNoMaterialHolds(walls) : unfit;
+        var unfit = WhyNotPlanned(area, walls);
         if (unfit != ReasonCode.None)
         {
             return new WorkOrderEvaluation(unfit, [], [], []);
@@ -199,6 +204,13 @@ public sealed class WorkOrderValidation(
         return walls.Any(wall => wall.Material >= parameters.WallMaterials.Count)
             ? WorkOrderRejections.UnknownWallMaterial
             : ReasonCode.None;
+    }
+
+    // Asked before the walls are planned: a height no material holds is no level of the map either.
+    private ReasonCode WhyNotPlanned(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls)
+    {
+        var unfit = WhatDoesNotExist(area, walls);
+        return unfit == ReasonCode.None ? WhatNoMaterialHolds(walls) : unfit;
     }
 
     private ReasonCode WhatNoMaterialHolds(ImmutableArray<WallLine> walls) => walls.Any(
