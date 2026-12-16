@@ -17,8 +17,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
     // The side of a published chunk: 256 values (ChunkDeltaSet.ValuesPerChunk), checked against the layout in Build.
     private const int ChunkSideCells = 16;
 
-    // Terrain3D's enum values: no collision, and every map type (ADR-0017 D1, D4).
+    // Terrain3D's enum values: no collision, the height map and every map type (ADR-0017 D1, D3, D4).
     private const int CollisionDisabled = 0;
+    private const int HeightMapType = 0;
     private const int AllMapTypes = 3;
 
     // A universal unit conversion: the relief is in 0.1 mm (ADR-0008 D2).
@@ -61,7 +62,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
             WriteChunk(chunk, source.Relief.Chunk(chunk));
         }
 
-        CommitUploads();
+        Commit(AllMapTypes);
     }
 
     public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
@@ -79,14 +80,23 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         WriteChunk(chunkIndex, heights);
     }
 
-    public void CommitUploads()
+    public void CommitUploads() => Commit(HeightMapType);
+
+    private void Commit(int mapType)
     {
         if (_pending.Count == 0 || _data is null)
         {
             return;
         }
 
-        _data.Call("update_maps", AllMapTypes, false, false);
+        _data.Call("update_maps", mapType, false, false);
+        // The engine sends every region flagged as edited and never lowers the flag: left up, each commit would send
+        // again every region touched since the build.
+        foreach (var location in _pending)
+        {
+            _regions[location].Region.Set("edited", false);
+        }
+
         _pending.Clear();
     }
 
