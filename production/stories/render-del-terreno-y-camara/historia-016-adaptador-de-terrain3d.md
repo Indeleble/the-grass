@@ -56,8 +56,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: capturas con godot-mcp-runtime en `production/informes/capturas/` y revisión del usuario.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: commit `93b77a71`: `Terrain3DIsolationTests` en rojo porque no existían el adaptador ni su interfaz.
+**Verde final**: batería completa del 2026-12-16 sobre `b12ea44a`, PASS (Presentation 1439/1439, Simulation 8893/8893; `production/informes/baterias/2026-12-16-bateria.md`). La sesión de la 016 (integrada en `4b167d36`) no dejó cifras propias ni archivos de captura; `3db0ff57` dice «verificado con captura». El adaptador se volvió a ejercitar en la 017, con capturas y medida sobre un mapa de 2048 × 2048 celdas (`production/informes/capturas/2026-12-16-render-017-medida.md`), pendientes de la revisión del usuario.
+
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: CHANGES REQUIRED · Archivos: `ITerrainView.cs`, `Terrain3DView.cs` (con la corrección `9717fa3a` de la 017), `TerrainBuildSource.cs`, `project.godot`, `Terrain3DIsolationTests.cs`
+Revisión del módulo en una pasada (r203), tras el filtro sin modelo; Fase 7 (Godot 4.7 y Terrain3D 1.1.0) por lectura, sin ejecutar Godot. TDD: test 93b77a71 antes que 45132fd5. Aislamiento de tipos (ADR-0017 D2), colisión desactivada (D4) y escritura por `BlitRect` con un `update_maps` por commit (D3): conformes. Sin asignaciones de nodos ni señales por fotograma.
+1. **Obligatorio.** El adaptador rechaza el mapa real. `src/Game/Terrain/Terrain3DView.cs:112` exige que `RegionSizeCells` divida exactamente al mapa, y `CreateRegions` (líneas 158-159) cuenta las regiones con división entera. El mapa de 4 km tiene 2000 × 2000 celdas y 2000 no es divisible por ningún `region_size` de Terrain3D (potencias de 2 de 64 a 2048); ADR-0017 D2 pide 4 regiones de 1024 para ese mapa. La medida de la 017 usó 2048 × 2048, por eso no apareció. — Consecuencia: `Build` lanza `ArgumentException` con el valle real (render 019). — Propuesta: redondear hacia arriba el número de regiones, rellenar el sobrante (D6) y probarlo con 2000 celdas, test primero.
+2. El desplazamiento de media celda depende de que el nodo Terrain3D respete `position` (`Terrain3DView.cs:137`); no hay test, captura guardada ni confirmación en su documentación que lo compruebe. — Consecuencia: si el motor lo ignorara, el terreno quedaría 1 m corrido respecto a `TerrainHeightSampler`, los caminos y el agua. — Propuesta: verificar con captura en render 019 o 026 (CA-H026-1 ya mira la media celda). UNVERIFIED.
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-001-publicador-del-terreno.md, production/stories/render-del-terreno-y-camara/historia-002-muestreo-de-altura.md y production/stories/render-del-terreno-y-camara/historia-015b-datos-del-terreno-dibujado.md

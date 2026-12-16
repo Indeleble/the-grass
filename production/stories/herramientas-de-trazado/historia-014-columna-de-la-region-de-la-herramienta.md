@@ -42,7 +42,11 @@ Calcular la región (lo hace la herramienta en 015, a partir del plano y un marg
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: los de sus dos mitades: `d8274d36` (014a, faltaban `ToolRegionChunks` y `AddRegionChunk`) y `571c7c7c` (014b, faltaban las capas de columna y `ColumnFill`). · **Verde final**: implementada por 014a (`db3aadb2`) y 014b (`04878960`), integradas en `3a506c71`; batería completa del 2026-12-16 sobre `b12ea44a`, PASS (Presentation 1439/1439, Simulation 8893/8893; `production/informes/baterias/2026-12-16-bateria.md`).
+
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ficha índice; el código es el de [014a](historia-014a-la-region-llega-al-publicador.md) y [014b](historia-014b-columna-por-trozo-de-la-region.md)
+Revisión del módulo en una pasada (r203), tras el filtro sin modelo. 014a: APPROVED. 014b: APPROVED WITH SUGGESTIONS; la única sugerencia (columna no reenviada al reabrir la herramienta entre dos publicaciones) está escrita en la 014b con su disparador.
 
 ## Dependencias
 - Depende de: nada pendiente (publicación del terreno, render 001, hecha).
