@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-017-pasarela-validacion.md, historia-024-pasarela-geometria-del-tablero-y-pilares.md, historia-018-pasarela-tablero-y-paso-cortado.md e historia-010c-obra-en-validacion-y-cancelar.md (todas sin hacer)
+- Depende de: production/stories/caminos/historia-017-pasarela-validacion.md, historia-024-pasarela-geometria-del-tablero-y-pilares.md, historia-018-pasarela-tablero-y-paso-cortado.md e historia-010c-obra-en-validacion-y-cancelar.md (todas sin hacer); además 029c, 029d y 029e (pilares guardados en el tramo, reglas y obstáculos reales, fuente real de la rejilla)
 - Desbloquea: nada
 
 ## Definición de hecho (copiada de CLAUDE.md)

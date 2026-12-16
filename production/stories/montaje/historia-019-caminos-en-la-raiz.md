@@ -56,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 010a, 018; caminos 010, 011, 014, 015, 016, 018, 020, 021 y 023; [020](historia-020-terraformacion-en-la-raiz.md) (terraformación en la raíz).
+- Depende de: 010a, 018; caminos 010, 011, 014, 015, 016, 018, 020, 021, 023, 029d y 029e (las implementaciones de producción de las reglas de la pasarela, el lector de obstáculos y la fuente de la rejilla; a esta historia solo le queda registrarlas); [020](historia-020-terraformacion-en-la-raiz.md) (terraformación en la raíz).
 - Desbloquea: caminos 022 (determinismo de la red).
 
 ## Definición de hecho (copiada de CLAUDE.md)

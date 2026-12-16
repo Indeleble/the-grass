@@ -75,8 +75,8 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 023 | Agua de un sitio | Integración | Implementada | 0014, 0010 | P-R |
 | 024 | Pasarela: geometría del tablero y de los pilares (partida en 024a a 024c) | — | Partida | — | — |
 | 024a | Pasarela: tablero y pilares en el plano | Lógica | Implementada | 0016, 0004 | P-R |
-| 024b | Pasarela: pasar sobre y bajo caminos, edificios y acopios | Lógica | Bloqueada (024a) | 0016, 0004 | P-R |
-| 024c | Pasarela: el paso de los colonos | Lógica | Bloqueada (024a) | 0014, 0004 | P-R |
+| 024b | Pasarela: pasar sobre y bajo caminos, edificios y acopios | Lógica | Implementada | 0016, 0004 | P-R |
+| 024c | Pasarela: el paso de los colonos | Lógica | Implementada (a nivel de regla; rutas en 029a-b) | 0014, 0004 | P-R |
 | 025 | Factores de superficie por sustrato en tabla propia | Datos | Implementada | 0007 | — |
 | 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Implementada | 0007 | — |
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Implementada | 0007, 0009 | — |

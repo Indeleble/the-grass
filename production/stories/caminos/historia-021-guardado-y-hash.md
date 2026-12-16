@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-010b-3-construir-el-plano.md (sin hacer; con ella, 010b-1 y 010b-2, sin hacer); historia-016-rejilla-de-rutas.md (sin hacer); historia-023-agua-de-un-sitio.md (sin hacer). Ya disponibles: historia-015-barro-e-infiltracion.md (implementada) y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md (hecha)
+- Depende de: production/stories/caminos/historia-010b-3-construir-el-plano.md (sin hacer; con ella, 010b-1 y 010b-2, sin hacer); historia-016-rejilla-de-rutas.md (sin hacer); historia-023-agua-de-un-sitio.md (sin hacer); 029c (los pilares de la pasarela se guardan con el tramo y entran en el guardado y el hash). Ya disponibles: historia-015-barro-e-infiltracion.md (implementada) y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md (hecha)
 - Desbloquea: historia 022 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

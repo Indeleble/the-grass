@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-016-rejilla-de-rutas.md; historia-017-pasarela-validacion.md; historia-024-pasarela-geometria-del-tablero-y-pilares.md
+- Depende de: production/stories/caminos/historia-016-rejilla-de-rutas.md; historia-017-pasarela-validacion.md; historia-024-pasarela-geometria-del-tablero-y-pilares.md; 029a y 029b (comparten `RouteGrid.cs`: el tablero en la rejilla y en las zonas va antes)
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
