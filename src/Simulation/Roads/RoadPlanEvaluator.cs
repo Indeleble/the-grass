@@ -145,10 +145,12 @@ internal sealed partial class RoadPlanChecks
     private readonly RoadPlanJunctions _junctions;
     private readonly GridShape _shape;
     private readonly ITerrainReader _terrain;
+    private readonly IRoadObstacleReader? _obstacles;
 
     public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
         var roads = world.Roads;
+        _obstacles = world.Obstacles;
         _asked = plan;
         plan = FootbridgePlan.Normalised(RoadPlanLimits.Clamped(plan, rules), rules);
         _terrain = world.Terrain;
@@ -427,6 +429,8 @@ internal sealed partial class RoadPlanChecks
         return topology.Axis.AsMemory()[from..(topology.StopVertices[stop + 1] + 1)];
     }
 
+    // What a piece can reuse or overlap: a road and a footbridge do neither with each other (rule 9).
     private List<NearSection> NearPiece(int section, ReadOnlyMemory<Mm2> piece) =>
-        RoadPlanTopology.Near(_roads, _rules, piece.Span, _plan.Sections[section].WidthMm);
+        [.. RoadPlanTopology.Near(_roads, _rules, piece.Span, _plan.Sections[section].WidthMm)
+            .Where(near => !FootbridgePlan.AreOnTwoLevels(_rules, _plan.Sections[section].TypeId, near.Section.TypeId))];
 }

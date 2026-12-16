@@ -116,6 +116,7 @@ internal sealed class SectionResolver
     private readonly Mm2[] _axis;
     private readonly List<NearSection> _near;
     private readonly IEnumerable<Mm2[]> _otherAxes;
+    private readonly List<NearSection> _onItsLevel;
 
     /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
     public SectionResolver(
@@ -127,6 +128,7 @@ internal sealed class SectionResolver
         _axis = planAxes[index];
         _near = RoadPlanTopology.Near(roads, rules, _axis, section.WidthMm);
         _otherAxes = planAxes.Where((_, other) => other != index);
+        _onItsLevel = [.. _near.Where(near => !FootbridgePlan.AreOnTwoLevels(rules, section.TypeId, near.Section.TypeId))];
     }
 
     public RoadSectionTopology Resolve()
@@ -236,9 +238,10 @@ internal sealed class SectionResolver
         return (best.Chord, best.Foot);
     }
 
+    // A road and a footbridge that cross away from their ends pass one over the other (rule 9).
     private IEnumerable<InteriorStop> Crossings()
     {
-        foreach (var near in _near)
+        foreach (var near in _onItsLevel)
         {
             for (var i = 0; i + 1 < _axis.Length; i++)
             {
