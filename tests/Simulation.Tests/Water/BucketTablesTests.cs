@@ -102,12 +102,14 @@ public sealed class BucketTablesTests
 
     private static long Checksum(BucketTables tables)
     {
+        // Read from the arrays: at x = 16 the public reads use the asymptote and never touch the last entry.
+        var phi = Entries(tables, "_phiQ16");
+        var psi = Entries(tables, "_psiQ16");
         long checksum = 0;
         for (var entry = 0; entry < EntriesPerTable; entry++)
         {
-            long x = (long)entry << (Q16 - 8);
-            checksum = unchecked((checksum * 1_000_003) + tables.PhiQ16(x));
-            checksum = unchecked((checksum * 1_000_003) + tables.PsiQ16(x));
+            checksum = unchecked((checksum * 1_000_003) + phi[entry]);
+            checksum = unchecked((checksum * 1_000_003) + psi[entry]);
         }
 
         return checksum;
