@@ -37,51 +37,51 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
-| 001 | Parámetros en datos | Datos | Implementada | 0004 | P-F, P-D |
-| 002 | Trabajo y material | Lógica | Implementada | 0004 | P-F |
-| 003 | Talud y muro como fórmulas | Lógica | Implementada | 0004 | P-F |
-| 004 | Tramos y orden | Lógica | Implementada | 0008 | P-F |
-| 005 | Talud sobre la rejilla | Lógica | Implementada | 0008, 0016 | P-F |
-| 006 | Encargos como estado | Lógica | Implementada | 0005, 0006 | P-F |
-| 007 | Confirmar y validez | Lógica | Implementada | 0003 | P-F |
-| 008 | Aplicar tramo en validación | Integración | Implementada | 0008 | P-F |
-| 009 | Balance de tierra | Lógica | Implementada | 0004, 0008 | P-F |
-| 010a | Ocupación de celdas por entidad en la rejilla | Lógica | Implementada | 0008, 0003 | `src/Simulation/World/Terrain/` |
-| 010b-1 | Acopios que coloca el jugador | Lógica | Implementada | 0006, 0008 | P-F, `src/Simulation/Resources/` |
-| 010b-2a | Sobrante de las obras y acopio automático | Lógica | Implementada | 0006, 0008, 0015 | P-F, `src/Simulation/Resources/` |
-| 010b-2b | Previsión de las horas de amontonar el sobrante | Lógica | Implementada | 0006, 0008 | P-F |
-| 011a | Reservas de relleno desde acopios | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
-| 011b | Tierra y piedra comprometidas | Lógica | Implementada | 0003, 0004 | P-F, `src/Simulation/Resources/` |
-| 012-1 | El muro entra en el encargo | Lógica | Implementada | 0003, 0006, 0008 | P-F |
-| 012-2 | Muro terminado, apoyo y talud sobre el muro | Lógica | Implementada | 0006, 0008 | P-F |
-| 012-3 | Material del muro y piedra comprometida | Lógica | Implementada | 0003, 0004, 0006, 0008 | P-F |
-| 012b-1 | Pedir la demolición de un muro | Lógica | Implementada | 0003, 0006, 0008 | P-F |
-| 012b-2 | Ejecutar la demolición de un muro | Lógica | Implementada | 0003, 0006, 0008 | P-F |
-| 012b-3 | Lo que queda del muro sigue sujetando | Lógica | Implementada | 0003, 0008 | P-F |
+| 001 | Parámetros en datos | Datos | Hecha | 0004 | P-F, P-D |
+| 002 | Trabajo y material | Lógica | Hecha | 0004 | P-F |
+| 003 | Talud y muro como fórmulas | Lógica | Hecha | 0004 | P-F |
+| 004 | Tramos y orden | Lógica | Hecha | 0008 | P-F |
+| 005 | Talud sobre la rejilla | Lógica | Hecha | 0008, 0016 | P-F |
+| 006 | Encargos como estado | Lógica | Hecha | 0005, 0006 | P-F |
+| 007 | Confirmar y validez | Lógica | Hecha | 0003 | P-F |
+| 008 | Aplicar tramo en validación | Integración | Hecha | 0008 | P-F |
+| 009 | Balance de tierra | Lógica | Hecha | 0004, 0008 | P-F |
+| 010a | Ocupación de celdas por entidad en la rejilla | Lógica | Hecha | 0008, 0003 | `src/Simulation/World/Terrain/` |
+| 010b-1 | Acopios que coloca el jugador | Lógica | Hecha | 0006, 0008 | P-F, `src/Simulation/Resources/` |
+| 010b-2a | Sobrante de las obras y acopio automático | Lógica | Hecha | 0006, 0008, 0015 | P-F, `src/Simulation/Resources/` |
+| 010b-2b | Previsión de las horas de amontonar el sobrante | Lógica | Hecha | 0006, 0008 | P-F |
+| 011a | Reservas de relleno desde acopios | Lógica | Hecha | 0003, 0004 | P-F, `src/Simulation/Resources/` |
+| 011b | Tierra y piedra comprometidas | Lógica | Hecha | 0003, 0004 | P-F, `src/Simulation/Resources/` |
+| 012-1 | El muro entra en el encargo | Lógica | Hecha | 0003, 0006, 0008 | P-F |
+| 012-2 | Muro terminado, apoyo y talud sobre el muro | Lógica | Hecha | 0006, 0008 | P-F |
+| 012-3 | Material del muro y piedra comprometida | Lógica | Hecha | 0003, 0004, 0006, 0008 | P-F |
+| 012b-1 | Pedir la demolición de un muro | Lógica | Hecha | 0003, 0006, 0008 | P-F |
+| 012b-2 | Ejecutar la demolición de un muro | Lógica | Hecha | 0003, 0006, 0008 | P-F |
+| 012b-3 | Lo que queda del muro sigue sujetando | Lógica | Hecha | 0003, 0008 | P-F |
 | 013a | Datos de la generación a la vista | Lógica | Implementada | 0008, 0009 | — |
 | 013 | Roca: volumen vivo de los afloramientos (CA-68 y 68b) | Lógica | Implementada |
-| 013b | Piedra del corte y referencia de roca | Lógica | Implementada |
+| 013b | Piedra del corte y referencia de roca | Lógica | Hecha |
 | 013c | Cara de roca y paredes | Lógica | Implementada | 0008, 0009 | P-F |
-| 014a-1 | Puerto, lector y grupo del camino | Integración | Implementada | 0016, 0003, 0008 | P-F |
-| 014a-2 | Plataforma de la unión | Integración | Implementada | 0016, 0003, 0008 | P-F |
-| 014a-3 | Nodos compartidos | Integración | Implementada | 0016, 0003 | P-F |
+| 014a-1 | Puerto, lector y grupo del camino | Integración | Hecha | 0016, 0003, 0008 | P-F |
+| 014a-2 | Plataforma de la unión | Integración | Hecha | 0016, 0003, 0008 | P-F |
+| 014a-3 | Nodos compartidos | Integración | Hecha | 0016, 0003 | P-F |
 | 014b | Respetar caminos y borrar lo pisado | Integración | Partida (014b-1 a 014b-4) | 0016, 0003 | P-F |
 | 014b-1 | «Respetar caminos»: la opción, la franja y el talud contra el camino | Integración | Lista | 0003, 0008, 0016 | P-F |
 | 014b-2 | Obra ajena sobre un camino: solape, quién manda y borrar lo pisado | Integración | Bloqueada (espera 014b-1) | 0003, 0016, 0029 | P-F |
 | 014b-3 | Obra ajena bajo una pasarela | Integración | Bloqueada (espera 014b-2) | 0003, 0016 | P-F |
 | 014b-4 | Encargos de los restos de un camino y bordes absorbidos | Integración | Bloqueada (espera 014b-2) | 0003, 0008, 0016 | P-F |
-| 014c | Cancelar y leer el encargo de un camino | Integración | Implementada | 0003, 0016 | P-F |
-| 015 | Cancelar | Lógica | Implementada | 0003 | P-F |
+| 014c | Cancelar y leer el encargo de un camino | Integración | Hecha | 0003, 0016 | P-F |
+| 015 | Cancelar | Lógica | Hecha | 0003 | P-F |
 | 016 | Cierres y escalón abierto (índice de la partición 016a-c) | Lógica | Partida | 0006, 0008 | P-F |
-| [016a](../stories/terraformacion/historia-016a-calculo-de-cierres.md) | Cálculo de los taludes de cierre y del escalón abierto | Lógica | Implementada | 0006, 0008 | P-F |
+| [016a](../stories/terraformacion/historia-016a-calculo-de-cierres.md) | Cálculo de los taludes de cierre y del escalón abierto | Lógica | Hecha | 0006, 0008 | P-F |
 | [016b](../stories/terraformacion/historia-016b-cablear-los-cierres.md) | Cablear los cierres en la cancelación y guardar el escalón abierto (índice de la partición 016b-1 a 016b-3) | Lógica | Partida | 0006, 0008 | P-F |
-| [016b-1](../stories/terraformacion/historia-016b-1-estado-del-escalon-abierto.md) | Estado del escalón abierto | Lógica | Implementada | 0006, 0008 | P-F |
-| [016b-2](../stories/terraformacion/historia-016b-2-cablear-la-cancelacion.md) | Cablear la cancelación con los cierres | Lógica | Implementada | 0006, 0008 | P-F |
-| [016b-3](../stories/terraformacion/historia-016b-3-tierra-de-los-cortes-del-cierre.md) | La tierra de los cortes del mismo cierre (D121) | Lógica | Implementada | 0006, 0008 | P-F |
+| [016b-1](../stories/terraformacion/historia-016b-1-estado-del-escalon-abierto.md) | Estado del escalón abierto | Lógica | Hecha | 0006, 0008 | P-F |
+| [016b-2](../stories/terraformacion/historia-016b-2-cablear-la-cancelacion.md) | Cablear la cancelación con los cierres | Lógica | Hecha | 0006, 0008 | P-F |
+| [016b-3](../stories/terraformacion/historia-016b-3-tierra-de-los-cortes-del-cierre.md) | La tierra de los cortes del mismo cierre (D121) | Lógica | Hecha | 0006, 0008 | P-F |
 | [016c](../stories/terraformacion/historia-016c-cierre-sobre-un-acopio.md) | Un cierre que pisa un acopio lo vacía antes (índice de la partición 016c-1 y 016c-2) | Lógica | Partida | 0006, 0008 | P-F |
-| [016c-1](../stories/terraformacion/historia-016c-1-el-vaciado-en-un-encargo.md) | El tramo de vaciado dentro de un encargo (CA-94d, CA-94e) | Lógica | Implementada | 0006, 0008 | P-F |
-| [016c-2](../stories/terraformacion/historia-016c-2-el-cierre-usa-el-vaciado.md) | El cierre que pisa un acopio usa el vaciado (CA-94h) | Lógica | Implementada | 0006, 0008 | P-F |
-| [016c-3](../stories/terraformacion/historia-016c-3-reservas-al-vaciar-un-acopio.md) | Las reservas y la tierra comprometida siguen a lo que sale de un acopio vaciado | Lógica | Implementada | 0006, 0008 | P-F |
+| [016c-1](../stories/terraformacion/historia-016c-1-el-vaciado-en-un-encargo.md) | El tramo de vaciado dentro de un encargo (CA-94d, CA-94e) | Lógica | Hecha | 0006, 0008 | P-F |
+| [016c-2](../stories/terraformacion/historia-016c-2-el-cierre-usa-el-vaciado.md) | El cierre que pisa un acopio usa el vaciado (CA-94h) | Lógica | Hecha | 0006, 0008 | P-F |
+| [016c-3](../stories/terraformacion/historia-016c-3-reservas-al-vaciar-un-acopio.md) | Las reservas y la tierra comprometida siguen a lo que sale de un acopio vaciado | Lógica | Hecha | 0006, 0008 | P-F |
 | 017 | Agua sobre un tramo | Integración | Implementada | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
 | 019-1 | Confirmar un lote de terraza | Lógica | Implementada | 0003 | P-F |
@@ -93,10 +93,10 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 023 | Balances, determinismo y soak | Integración | Lista | 0002, 0007 | P-F |
 | 024 | Plantas y montones | Integración | **Bloqueada** (vegetación) | 0003, 0006 | P-F |
 | 025 | Bloqueado y revalidación | Lógica | Lista | 0003, 0006, 0008 | P-F |
-| 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Implementada | 0006, 0008 | P-F |
-| [027](../stories/terraformacion/historia-027-muro-libre.md) | Muro libre y un solo muro por celda | Lógica | Lista (tras 028 y 029) | 0003, 0004, 0006, 0008 | P-F |
-| [028](../stories/terraformacion/historia-028-lado-que-sujeta-el-muro-libre.md) | El muro sujeta los dos lados y solo lo descalza cortar bajo su base (D94, D95; cambia lo implementado) | Lógica | Implementada | 0003, 0006, 0008 | P-F |
-| [029](../stories/terraformacion/historia-029-cancelar-deja-los-muros.md) | Cancelar deja los muros terminados | Lógica | Implementada | 0003, 0008 | P-F |
+| 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Hecha | 0006, 0008 | P-F |
+| [027](../stories/terraformacion/historia-027-muro-libre.md) | Muro libre y un solo muro por celda | Lógica | Hecha | 0003, 0004, 0006, 0008 | P-F |
+| [028](../stories/terraformacion/historia-028-lado-que-sujeta-el-muro-libre.md) | El muro sujeta los dos lados y solo lo descalza cortar bajo su base (D94, D95; cambia lo implementado) | Lógica | Hecha | 0003, 0006, 0008 | P-F |
+| [029](../stories/terraformacion/historia-029-cancelar-deja-los-muros.md) | Cancelar deja los muros terminados | Lógica | Hecha | 0003, 0008 | P-F |
 | [030-1](../stories/terraformacion/historia-030-1-pedir-subir-un-muro.md) | Pedir subir un muro (misma cantidad, D96) | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
 | [030-2](../stories/terraformacion/historia-030-2-ejecutar-la-subida.md) | Ejecutar la subida | Lógica | Lista (tras 030-1) | 0003, 0006, 0008 | P-F |
 | [031](../stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md) | Cancelar la edición de un muro | Lógica | Lista (tras 029 y 030-2) | 0003, 0004 | P-F |
@@ -105,7 +105,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [033](../stories/terraformacion/historia-033-recortar-y-ampliar.md) | Recortar y ampliar un muro | Lógica | Lista (tras 031 y 036) | 0003, 0006, 0008 | P-F |
 | [034](../stories/terraformacion/historia-034-apilar-muros.md) | Apilar un muro sobre otro | Lógica | Lista (tras 027 y 031) | 0003, 0004, 0006, 0008 | P-F |
 | [035](../stories/terraformacion/historia-035-la-pila-bloquea-y-sujeta.md) | La pila bloquea lo de abajo y se apoya en su base | Lógica | Lista (tras 032-2, 033 y 034) | 0003, 0008 | P-F |
-| [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre y cota objetivo (D93, D99–D101) | Lógica | Implementada | 0003, 0004, 0006, 0008 | P-F |
+| [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre y cota objetivo (D93, D99–D101) | Lógica | Hecha | 0003, 0004, 0006, 0008 | P-F |
 | [037](../stories/terraformacion/historia-037-esquinas-entre-encargos.md) | Esquinas entre muros de encargos distintos, en L y en T (D98, D106) | Lógica | Lista (tras 027) | 0003, 0006, 0008 | P-F |
 | [038](../stories/terraformacion/historia-038-ampliar-torciendo.md) | Ampliar un muro torciendo (D107) | Lógica | Lista (tras 033) | 0003, 0006, 0008 | P-F |
 

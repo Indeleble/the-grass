@@ -1,7 +1,7 @@
 # Historia 012-1: El muro entra en el encargo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -87,3 +87,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/World/Terraforming/` (6) y `WallTests.cs`
 1. La longitud de cara sale solo del lado alto, no del trazo — Consecuencia: en muros oblicuos con lado alto recto, el trabajo (y en la 012-3 el material) no coincide con la línea dibujada — Propuesta: deuda (disparador: historia 012-3).
 2. La comprobación de pendiente y los taludes no conocen los muros: un escalón vertical entre dos celdas del área con muro se rechaza por `SlopeTooSteep`, y un corte junto a un muro sigue calculando talud detrás — Consecuencia: el jugador no puede encargar aún esos muros — Propuesta: deuda (disparador: historia 012-2).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

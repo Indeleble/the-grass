@@ -1,7 +1,7 @@
 # Historia 016c-2: El cierre que pisa un acopio usa el vaciado
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada (2026-12-15)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -73,3 +73,6 @@ Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CancelWor
 2. `ClearingOfStores` mueve el contenido y retira el sitio, pero no reescribe las `EarthReservation.Sources` ni los `CommittedOf` de los tramos que lo nombran (de cualquier encargo, también los normales de la 016c-1). Comprobado con un test temporal: un relleno de cierre que reserva antes de aplicarse su vaciado sigue nombrando el sitio retirado — Consecuencia: al devolver o liberar esa tierra se opera sobre un sitio que no existe — Propuesta: deuda (disparador: antes de crear `ClearingOfStores` en la raíz de composición).
 3. Los rellenos de un cierre con vaciado reservan después; otro encargo puede llevarse antes la tierra que `ClosingBatters` contó — Consecuencia: relleno de cierre Pendiente sin tierra fuera del modo de validación, contra «un cierre que espere tierra» — Propuesta: deuda (disparador: la historia que cablee quién pide `terraforming.reserve_earth`).
 4. El hueco se comprueba al cancelar; si se ocupa antes de aplicarse el vaciado, `NoRoom` lo deja Pendiente — Consecuencia: ese cierre no termina hasta que vuelva a haber hueco — Propuesta: deuda (disparador: historia 025, revalidación).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

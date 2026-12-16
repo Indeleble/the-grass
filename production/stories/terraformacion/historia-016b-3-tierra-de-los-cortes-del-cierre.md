@@ -1,7 +1,7 @@
 # Historia 016b-3: La tierra de los cortes del mismo cierre
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada (2026-12-15)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -62,3 +62,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CommittedEarth.cs, ReserveEarth.cs, ClosingBatters.cs, ClosingSurroundings.cs, UnderwaterProcess.cs, CancelClosingTests.cs
 1. `ClosingBatters.OwnersOf` reparte las celdas entre bordes antes de saber cuáles se rechazan, así que un borde que queda como escalón abierto aún se queda sus celdas — Consecuencia: otro borde puede perder celdas que nadie cierra; cambiaría los volúmenes del plan, es de diseño — Propuesta: deuda (disparador: cuando un test de CA-93 lo muestre o se decida en `/propagate-design-change`; [PREGUNTA] a la principal)
 2. `CauseOf` y `Close` de 5 y 4 parámetros, y el umbral de agua duplicado entre `ClosingSurroundings` y `UnderwaterProcess` — Consecuencia: dos umbrales podían divergir — Propuesta: arreglado en f23c9990
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

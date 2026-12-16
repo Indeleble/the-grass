@@ -1,7 +1,7 @@
 # Historia 010b-2a: Sobrante de las obras y acopio automático
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -90,3 +90,5 @@ Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `Stockpil
 1. Un corte que no mueve nada dividía por cero en el reparto — Consecuencia: la partida caía al terminar el tramo — Propuesta: arreglado (commit `fix(terraformacion-010b-2a)`, con su test antes).
 2. Un automático cuyo contenido reservado sale por comandos de recursos no se retira solo (CA-29d) — Consecuencia: queda un acopio vacío en el mapa y su celda cerrada — Propuesta: deuda (disparador: historia de transporte, o la primera que consuma una reserva de un acopio; la misma que el punto 2 de la 010b-1).
 
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

@@ -1,7 +1,7 @@
 # Historia 029: Cancelar deja los muros terminados
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -53,3 +53,6 @@ Fecha: 2026-12-14 · Veredicto: APPROVED · Archivos: CancelWorkOrderHandler.cs,
 1. La tabla de transiciones permitía cancelar un muro terminado, contra la regla 12 — arreglado.
 
 Desviación: `SurplusDoubles.CancelHandler` conserva el parámetro `terrain`, ya sin uso, para no tocar `Roads/BuildRoadTests.cs` (reclamado por otra sesión).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

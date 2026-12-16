@@ -1,7 +1,7 @@
 # Historia 014c: Cancelar y leer el encargo de un camino
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada (2026-12-14)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
@@ -63,3 +63,6 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Revisión de código
 Fecha: 2026-12-14 · Veredicto: APPROVED · Archivos: RoadWorkOrders.cs, CancelWorkOrderHandler.cs y sus tests. Sin cambios obligatorios ni sugerencias.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

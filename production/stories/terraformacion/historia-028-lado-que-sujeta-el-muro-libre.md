@@ -1,7 +1,7 @@
 # Historia 028: El muro sujeta los dos lados y solo lo descalza cortar bajo su base
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada (cambia código implementado: 012-2, 012b-2, 012b-3)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -72,3 +72,6 @@ Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: WallSuppo
 2. Con D94 el talud de una demolición parcial en llano no descalza lo que queda, así que ya se acepta; la regla 9 (D81) y CA-108 aún hablan de rechazarla «con desnivel» — Consecuencia: la 033 puede esperar un rechazo que no ocurre — Propuesta: [PREGUNTA: aplicada la recomendada, D94 literal: solo se rechaza si el talud baja de la base de lo que queda]; revisarlo antes de la 033.
 
 Decisión de implementación: el estado guarda la orientación de la cara sin sentido (la primera de las dos opuestas), para que CA-128 dé el mismo hash. La 027 debe conservarlo al renombrar `HighSide`.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

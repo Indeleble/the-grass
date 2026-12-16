@@ -1,7 +1,7 @@
 # Historia 016c-1: El tramo de vaciado dentro de un encargo
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada (2026-12-15)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -66,3 +66,6 @@ Fecha: 2026-12-15 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los de la
 1. `WaitsForEmptying` recorre los tramos del encargo en cada validación (con `ToArray` de los tramos) — Consecuencia: coste lineal por tramo con encargos muy grandes; el conjunto de celdas solo se construye si hay un vaciado pendiente — Propuesta: medir con SimCli cuando la raíz de composición lo active.
 2. `ApplySegmentHandler` roza las 300 líneas — Consecuencia: legibilidad — Propuesta: extraer el vaciado a una clase cuando la 016c-2 lo vuelva a tocar.
 3. Un vaciado sin sitio (`NoRoom`) queda Pendiente y el ejecutor de validación lo reenvía cada paso — Consecuencia: ruido en las órdenes, no en el estado — Propuesta: que el aviso lo decida la 016c-2 o la 025.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

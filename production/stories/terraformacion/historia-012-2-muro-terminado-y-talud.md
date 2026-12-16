@@ -1,7 +1,7 @@
 # Historia 012-2: Muro terminado, apoyo y talud sobre el muro
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -102,3 +102,6 @@ Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SlopeChe
 
 6. `SlopeCheck` contaba el muro como escalón propio cuando el terreno de detrás quedaba bajo la coronación — Consecuencia: rellenar contra un muro podía rechazarse por pendiente — Propuesta: arreglado en `e91c81b2`.
 7. `StandingWalls.CutBankFrom` sirve ahora también a la comprobación de pendiente y su nombre solo habla del talud de corte — Consecuencia: quien lo lea desde `SlopeCheck` puede entenderlo mal — Propuesta: deuda (disparador: próxima historia que toque `Batters.cs`; renombrar a `LevelTowards`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

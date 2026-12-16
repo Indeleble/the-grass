@@ -1,7 +1,7 @@
 # Historia 016c-3: Las reservas siguen a lo que sale de un acopio vaciado
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada (2026-12-16)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -71,3 +71,6 @@ Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SetAsideR
 2. WorkOrders.GiveUpBattersOver cancela taludes sin devolver lo que tuvieran reservado — Consecuencia: tierra reservada para siempre por un tramo cancelado, si el relleno reservó antes de abandonarse su vaciado (por lectura, sin test) — Propuesta: deuda (disparador: la historia que cablee quién pide terraforming.reserve_earth).
 3. IStoragePort.Empty no dice adónde va cada cosa, y ReserveWall puede reservar en almacenamientos de logística — Consecuencia: el mismo defecto de esta historia con un almacenamiento que se vacía entero — Propuesta: deuda (disparador: implementar IStoragePort en logística).
 4. IReservationCarrier.Follow no lleva grupo — Consecuencia: lo comprometido por alguien que no sea un tramo no se podría acarrear — Propuesta: deuda (disparador: el primer sistema fuera de terraformación que comprometa material en un acopio).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)
