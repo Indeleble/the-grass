@@ -1,7 +1,7 @@
 # Historia 012: Las versiones por trozo se guardan
 
 > **Épica**: rejilla-del-terreno (`production/epics/rejilla-del-terreno.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -76,3 +76,6 @@ N/A — implementar contra los criterios de aceptación.
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainChangeRecorder, TerrainGridSaving, TerrainGridSnapshot. La hizo la misma sesión que implementó.
 1. La rejilla lee la versión 1, pero `StateSectionSet` la rechaza antes — Consecuencia: la nota «un guardado de la versión 1 se lee» no se cumple por la carga completa — Propuesta: deuda TD-443 (disparador: vertical slice).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)
