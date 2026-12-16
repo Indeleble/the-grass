@@ -47,17 +47,17 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 016 | Vegetación de arranque | Lógica | Hecha | ADR-0009 |
 | 017 | Dispersas, ribera y nopalera | Lógica | Hecha | ADR-0009 |
 | 018 | Entrega, hash y trozo suelto | Integración | Hecha | ADR-0009 |
-| 019 | Garantías sobre 100 semillas | Lógica | Implementada (BLOCKED: CA-27) | ADR-0009 |
+| 019 | Garantías sobre 100 semillas | Lógica | Hecha | ADR-0009 |
 | 020 | Volcado a la rejilla | Integración | Hecha | ADR-0009, ADR-0008 |
 | 021 | Asentamiento del agua | Integración | Bloqueada (hidrología) | ADR-0009, ADR-0001 |
 | 022 | Barrido y tiempo | Integración | Bloqueada (SimCli, vista, 021) | ADR-0009 |
-| 023 | Comprobaciones de CA-12c, CA-12d y CA-05b | Lógica | Implementada | ADR-0009 |
-| 024 | Paredes de rambla sobre escarpe | Lógica | Implementada | ADR-0009 |
-| 025 | Umbral de boca con la caída del valle | Lógica | Implementada | ADR-0009 |
-| 026 | Sección del canal profundo | Lógica | Implementada | ADR-0009 |
-| 027 | Ancho de rambla al borde exacto (D13) | Lógica | Implementada | ADR-0009 |
-| 028 | Escarpes oblicuos bajo la rambla | Lógica | Implementada (parcial: `valle-65` con pendiente 0,005) | ADR-0009 |
-| 029 | Cauce sin celdas salientes | Lógica | Implementada | ADR-0009 |
+| 023 | Comprobaciones de CA-12c, CA-12d y CA-05b | Lógica | Hecha | ADR-0009 |
+| 024 | Paredes de rambla sobre escarpe | Lógica | Hecha | ADR-0009 |
+| 025 | Umbral de boca con la caída del valle | Lógica | Hecha | ADR-0009 |
+| 026 | Sección del canal profundo | Lógica | Hecha | ADR-0009 |
+| 027 | Ancho de rambla al borde exacto (D13) | Lógica | Hecha | ADR-0009 |
+| 028 | Escarpes oblicuos bajo la rambla | Lógica | Hecha | ADR-0009 |
+| 029 | Cauce sin celdas salientes | Lógica | Hecha | ADR-0009 |
 
 ## Dependencias
 - Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).

@@ -1,7 +1,7 @@
 # Historia 019: Función de garantías sobre 100 semillas
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada (parcial: CA-27 aplazado)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: L
@@ -89,3 +89,6 @@ Release, `GeneratorVersion` 4, 47 min, todos los `HundredSeeds_*`. Datos base y 
 
 ## Actualización 2026-12-12 (sesión r34)
 V19 retirada (D5) y CA-27 sin `Skip`, resuelto en la historia 026. Barrido de 100 semillas en Release: datos base y pendientes extremas sin fallos; canal profundo, CA-12d en 17 semillas, corregido después (esas 17 pasan; las otras 83 no se han repetido). Ver las evidencias de la 026.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones aceptadas en bloque por el usuario el 2026-12-16; revision retroactiva APPROVED o APPROVED WITH SUGGESTIONS; CA-27 de la 019 resuelto por la 026 (verificado)

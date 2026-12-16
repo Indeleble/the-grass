@@ -1,7 +1,7 @@
 # Historia 028: CA-05d en los escarpes que cruza una rambla
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -78,3 +78,6 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStream
 3. `DryStreams` pasaba de 300 líneas — Consecuencia: costaba cambiar la sección — Propuesta: arreglado en `36daa58b`.
 
 Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, WadiSection, ValleyProfile, GeneratedMap, ValleySeeds, ValleyHashTests · Pasada del módulo: sin hallazgos nuevos propios; la sugerencia 2 sigue vigente con su disparador (ver también 024 punto 3 y 027 punto 1).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones aceptadas en bloque por el usuario el 2026-12-16; revision retroactiva APPROVED o APPROVED WITH SUGGESTIONS; CA-27 de la 019 resuelto por la 026 (verificado)

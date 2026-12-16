@@ -1,7 +1,7 @@
 # Historia 024: Paredes de rambla sobre escarpe (C2 y C5)
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada (parcial: CA-05d falla en semillas con escarpe oblicuo)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -73,3 +73,6 @@ Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStream
 
 ## Cerrado por la historia 028 (2026-12-12)
 CA-05d pasa en las 100 semillas con los datos base y con pendiente 0,0002; con 0,005 queda `valle-65`.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones aceptadas en bloque por el usuario el 2026-12-16; revision retroactiva APPROVED o APPROVED WITH SUGGESTIONS; CA-27 de la 019 resuelto por la 026 (verificado)

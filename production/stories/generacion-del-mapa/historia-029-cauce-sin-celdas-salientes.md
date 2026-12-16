@@ -1,7 +1,7 @@
 # Historia 029: Cauce sin celdas salientes (CA-12d en `valle-94`)
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -57,3 +57,6 @@ Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: ChunkRelief, DryStreams, S
 
 Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ChunkRelief, DryStreams, StaticWaterMapTests, ValleySeeds · Pasada del módulo.
 1. `ChunkRelief.IsInChannel` cuenta como vecinas las celdas dentro del radio antes de podar (`src/Simulation/MapGeneration/ChunkRelief.cs:99-108`), en una sola pasada: si una de las dos vecinas de una celda es a su vez un diente, la celda se queda con una. El test del invariante solo recorre `valle-1` (`tests/Simulation.Tests/MapGeneration/StaticWaterMapTests.cs:48`). No se ha reproducido — Consecuencia: «toda celda del cauce tiene al menos dos vecinas de cauce» no está garantizado por construcción y podría volver un CA-12d como el de `valle-94` — Propuesta: deuda (disparador: un CA-12d nuevo en el barrido o cambio del ancho de cauce), comprobar el invariante sobre las 100 semillas.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones aceptadas en bloque por el usuario el 2026-12-16; revision retroactiva APPROVED o APPROVED WITH SUGGESTIONS; CA-27 de la 019 resuelto por la 026 (verificado)
