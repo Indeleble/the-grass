@@ -4,6 +4,8 @@
 #       -PieArchivo <file with the attribution lines> [-Epica terraformacion -Historias 029,028]
 #       [-Comprobar]            only checks, changes nothing
 #       [-PermitirFuera]        merges files outside the session's claims (after asking the user)
+#       [-SinEvidencias]        merges although a story marked Implementada lacks its evidence or its
+#                               code review (tools/comprobar-historia.ps1); only after asking the user
 # Exit code: 0 integrated, 1 stopped before changing anything, 2 merged but a later step failed.
 # ASCII only: Windows PowerShell 5.1 reads a script without BOM as ANSI.
 
@@ -15,6 +17,7 @@ param(
     [string[]]$Historias = @(),
     [switch]$Comprobar,
     [switch]$PermitirFuera,
+    [switch]$SinEvidencias,
     [string]$Raiz = ''
 )
 
@@ -70,6 +73,17 @@ function Test-Reclamos {
     $lista = "archivos fuera de los reclamos de '$Sesion':`n  $($fuera -join "`n  ")"
     if (-not $PermitirFuera) { Stop-SinCambios $lista }
     Write-Host "AVISO, permitido: $lista"
+}
+
+# A story the branch marks Implementada or Hecha must carry its evidence and its code review.
+function Test-Evidencias {
+    $comprobador = Join-Path $Raiz 'tools\comprobar-historia.ps1'
+    if (-not (Test-Path -LiteralPath $comprobador)) { return }
+    $salida = @(& powershell -NoProfile -File $comprobador -Rama $rama -Raiz $Raiz 2>&1)
+    if ($LASTEXITCODE -eq 0) { return }
+    $texto = $salida -join "`n"
+    if (-not $SinEvidencias) { Stop-SinCambios "historias sin evidencias o sin revision de codigo:`n$texto" }
+    Write-Host "AVISO, permitido: $texto"
 }
 
 function Get-Pie {
@@ -160,6 +174,7 @@ $script:fallos = 0
 Test-Previo
 $archivos = Get-ArchivosDeLaRama
 Test-Reclamos $archivos
+Test-Evidencias
 $commits = @(& git -C $Raiz log --oneline "main..$rama").Count
 Write-Host "${rama}: $commits commits, $($archivos.Count) archivos."
 if ($Comprobar) { Write-Host 'Comprobacion superada; no se ha cambiado nada.'; exit 0 }
