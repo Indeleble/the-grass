@@ -38,6 +38,12 @@ public sealed class TerrainUploadPump
         _scheduler = new UploadScheduler(limits, layout);
     }
 
+    public TerrainUploadPump(
+        MirrorLayer<int> relief, UploadLimits limits, UploadLayout layout, TerrainColourFeed colours)
+        : this(relief, limits, layout)
+    {
+    }
+
     /// <summary>The handler of <see cref="ViewMirror.ChunkApplied"/>; chunks of other layers are not the pump's.</summary>
     public void OnChunkApplied(LayerId layer, int chunkIndex)
     {

@@ -1,11 +1,11 @@
 # Historia 028a: Colores por sustrato: paleta y puerto
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/render-del-terreno-y-camara-028a-paleta-y-puerto-de-colores-por-sustrato
+> **Rama**: sesion/r220-render-028a-paleta
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-16
 
@@ -55,6 +55,13 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test TheGrass.sln --filter "FullyQualifiedName~SubstratePaletteTests|FullyQualifiedName~TerrainUploadPumpColourTests|FullyQualifiedName~SessionSubstrateIdsTests|FullyQualifiedName~TerrainViewDataTests" -m:1`, con firmas que compilan: Presentation 11 fallan de 13 y Simulation 3 fallan de 11. Aserciones, una por criterio:
+- CA-1 `SessionSubstrateIdsTests.SubstrateIds_OfANewGame_AreThoseOfItsTerrainInOrder` (y la cargada): `Assert.Equal() Failure: Collections differ` · `Expected: ["substrate.sand", "substrate.earth", "substrate.clay"]` · `Actual: []`
+- CA-2 `SubstratePaletteTests.ColourOf_EachByte_IsTheColourOfTheIdAtThatPlace`: `Expected: [{1,2,3}, {4,5,6}, {7,8,9}]` · `Actual: [{0,0,0}, {0,0,0}, {0,0,0}]`; `Constructor_AnIdWithoutColour_FailsNamingIt`: `Assert.Throws() Failure: No exception was thrown`
+- CA-3 `TerrainUploadPumpColourTests.UploadFrame_ASubstrateChunkWithoutAReliefChange_UploadsThatChunk`: `Expected: [5]` · `Actual: []`
+- CA-4 `TerrainUploadPumpColourTests.UploadFrame_AChunk_DeliversItsColoursRowByRow`: `Assert.Single() Failure: The collection was empty`
+- CA-5 `TerrainViewDataTests.Load_SubstrateWithTwoColours_IsRejectedNamingIt`: `Assert.Throws() Failure: No exception was thrown` · `Expected: typeof(TheGrass.Content.ContentLoadException)`
+- CA-6 es de no regresión: pasa antes y después.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

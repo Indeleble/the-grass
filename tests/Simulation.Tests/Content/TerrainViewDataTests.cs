@@ -51,6 +51,15 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Contains("lava", error.Reason, StringComparison.Ordinal);
     }
 
+    // CA-H028a-5
+    [Fact]
+    public void Load_SubstrateWithTwoColours_IsRejectedNamingIt()
+    {
+        var error = Assert.Single(Failure(Write(colours: Colours(Substrates.Append("sand")))).Errors);
+
+        Assert.Contains("'sand'", error.Reason, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("regions_per_frame_max")]
     [InlineData("uploads_per_frame_max")]
