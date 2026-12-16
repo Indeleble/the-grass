@@ -44,6 +44,9 @@ public static class BaseGameContent
         return view.Get(view.IdOf(TerrainViewBinding.EntryId));
     }
 
+    /// <returns>How the water is drawn, with the least depth that hydrology calls water.</returns>
+    public static WaterView WaterView(LoadedContent loaded) => throw new NotImplementedException();
+
     /// <returns>The camera parameters, which the presentation converts and validates.</returns>
     public static CameraParameters Camera(LoadedContent loaded)
     {

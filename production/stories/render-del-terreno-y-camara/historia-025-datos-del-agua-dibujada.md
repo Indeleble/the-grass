@@ -1,13 +1,13 @@
 # Historia 025: Datos del agua dibujada
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (pide permiso)
+> **Estado**: En curso (permiso concedido: D123, 2026-12-15)
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: historia/render-del-terreno-y-camara-025-datos-del-agua-dibujada
+> **Rama**: sesion/r194-datos-agua
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-15
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Origen**: parámetros de la superficie del agua que dibuja la 026. Va aparte, como la 015b del terreno, para no pasar de 6 archivos.
@@ -68,6 +68,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga los datos reales, escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterViewDataTests"`, con solo firmas: fallan los casos de `WaterViewDataTests`, todos por la firma vacía:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Content.WaterViewBinding.get_Table() in ...\src\Content\WaterViewBinding.cs:line 31
+   at ...WaterViewDataTests.LoaderOf(String field, String written)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
