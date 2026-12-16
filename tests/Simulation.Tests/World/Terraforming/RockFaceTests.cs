@@ -113,6 +113,51 @@ public sealed class RockFaceTests
         Assert.Equal(WorkOrderRejections.WallWithoutSupport, evaluation.Reason);
     }
 
+    // The generation hands the rock of an outcrop over as a stratum of the pile (TerrainHandOff).
+    [Fact]
+    public void Evaluate_ACutUnderTheBaseOfRockHandedOverInThePile_HasNoSupport()
+    {
+        var validation = Validated(WithRockInThePile(under: SiltId));
+
+        var evaluation = validation.Evaluate([new TargetCell(Beside, new Elevation(Ground - (Metre / 2)))]);
+
+        Assert.Equal(WorkOrderRejections.WallWithoutSupport, evaluation.Reason);
+    }
+
+    // What the generation lays under an outcrop today: rock all the way down, so there is nothing to undermine.
+    [Fact]
+    public void Standing_RockInThePileOverRockAllTheWayDown_IsNoFace()
+    {
+        var terrain = WithRockInThePile(under: RockId);
+
+        Assert.Empty(RockFaces.Standing(terrain, Substrates, [Plateau]));
+    }
+
+    private static TerrainGrid WithRockInThePile(byte under)
+    {
+        var count = Side * Side;
+        var reference = Enumerable.Repeat(Ground, count).ToArray();
+        var surface = reference.ToArray();
+        surface[Plateau.Value] = Ground + Metre;
+        var strata = Enumerable.Repeat(SiltId, count).ToArray();
+        strata[Plateau.Value] = under;
+        var bottomTop = Enumerable.Repeat(Ground - Metre, count).ToArray();
+        bottomTop[Plateau.Value] = under == RockId ? Ground : Ground - Metre;
+
+        return new TerrainGrid(new InitialTerrain
+        {
+            Shape = Shape,
+            SubstrateIds = ["rock", "silt"],
+            Surface = surface,
+            ReferenceSurface = reference,
+            TopLayerSubstrate = strata,
+            BottomSubstrate = strata,
+            BottomTop = bottomTop,
+            Occupancy = new byte[count],
+            FillStrata = [new FillStratumRow(Plateau, RockId, Metre, HasSoil: false)],
+        });
+    }
+
     private static WorkOrderValidation Validated(TerrainGrid terrain)
     {
         var orders = new WorkOrders();
