@@ -27,6 +27,8 @@ public sealed partial class RoadNetwork
     private readonly Column<ReadOnlyMemory<Mm2>> _axes;
     // Identifiers start at 1, so the default value stands for no order.
     private readonly Column<WorkOrderId> _workOrders;
+    // The same for no replacement: only a section being replaced names one.
+    private readonly Column<RoadSectionId> _replacements;
     private readonly NetworkChunkIndex _chunks;
     private readonly int _chunksX;
     private readonly int _chunksZ;
@@ -46,6 +48,7 @@ public sealed partial class RoadNetwork
         _conditions = _sections.AddColumn<RoadSectionCondition>(Owner);
         _axes = _sections.AddColumn<ReadOnlyMemory<Mm2>>(Owner);
         _workOrders = _sections.AddColumn<WorkOrderId>(Owner);
+        _replacements = _sections.AddColumn<RoadSectionId>(Owner);
     }
 
     /// <summary>Every section, final ones included, in ascending id order.</summary>
@@ -97,8 +100,43 @@ public sealed partial class RoadNetwork
         _workOrders[RowOf(_sections, id)] = order;
     }
 
+    /// <summary>Whether there is such a section and it is not in a final state.</summary>
+    public bool HasLiveSection(RoadSectionId id) =>
+        _sections.TryGetRow(id, out var row) && !RoadSectionTransitions.IsFinal(_conditions[row].State);
+
     /// <summary>The section whose works will replace this one; none unless it is being replaced.</summary>
-    public RoadSectionId? ReplacementOf(RoadSectionId id) => throw new NotImplementedException();
+    public RoadSectionId? ReplacementOf(RoadSectionId id)
+    {
+        var replacement = _replacements[RowOf(_sections, id)];
+
+        return replacement == default ? null : replacement;
+    }
+
+    /// <summary>
+    /// The section is walked as built until <paramref name="replacement"/> is built, which ends it, or
+    /// cancelled, which gives it back (roads rule 11).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No such section, or it cannot be replaced.</exception>
+    public void Replace(RoadSectionId id, RoadSectionId replacement)
+    {
+        _ = RowOf(_sections, replacement);
+        Transition(id, RoadSectionState.BeingReplaced);
+        _replacements[RowOf(_sections, id)] = replacement;
+    }
+
+    /// <summary>The sections that <paramref name="from"/> was going to replace wait for <paramref name="to"/>.
+    /// </summary>
+    public void HandOverReplacements(RoadSectionId from, RoadSectionId to)
+    {
+        _ = RowOf(_sections, to);
+        for (var row = 0; row < _sections.Count; row++)
+        {
+            if (_replacements[row] == from)
+            {
+                _replacements[row] = to;
+            }
+        }
+    }
 
     /// <summary>The sections a road groups, in ascending id order.</summary>
     public ReadOnlySpan<RoadSectionId> SectionsOf(RoadId road) => _sectionRoads.OwnedBy(road);
@@ -127,6 +165,29 @@ public sealed partial class RoadNetwork
         }
 
         _conditions[row] = next;
+        if (next.State != RoadSectionState.BeingReplaced)
+        {
+            _replacements[row] = default;
+        }
+
+        if (target is RoadSectionState.Built or RoadSectionState.Cancelled)
+        {
+            EndReplacementsBy(id, target);
+        }
+    }
+
+    private void EndReplacementsBy(RoadSectionId replacement, RoadSectionState outcome)
+    {
+        for (var row = 0; row < _sections.Count; row++)
+        {
+            if (_replacements[row] != replacement)
+            {
+                continue;
+            }
+
+            var asBefore = _conditions[row].IsCut ? RoadSectionState.Cut : RoadSectionState.Built;
+            Transition(_sections.Ids[row], outcome == RoadSectionState.Built ? RoadSectionState.Replaced : asBefore);
+        }
     }
 
     /// <summary>
@@ -150,6 +211,7 @@ public sealed partial class RoadNetwork
     public IReadOnlyList<RoadSectionId> Split(RoadSectionId id, ReadOnlySpan<RoadSectionDraft> parts)
     {
         var condition = _conditions[RowOf(_sections, id)];
+        var replacement = _replacements[RowOf(_sections, id)];
 
         // Called for its check alone, before anything is validated or written.
         _ = RoadSectionTransitions.Apply(condition, RoadSectionState.Split);
@@ -164,6 +226,7 @@ public sealed partial class RoadNetwork
         for (var i = 0; i < parts.Length; i++)
         {
             added[i] = Insert(parts[i], axes[i], condition);
+            _replacements[_sections.Count - 1] = replacement;
         }
 
         return added;
@@ -206,6 +269,7 @@ public sealed partial class RoadNetwork
         {
             Write(writer, _sectionData[row], _conditions[row]);
             writer.Write(_workOrders[row].Value);
+            writer.Write(_replacements[row].Value);
         }
     }
 
@@ -257,6 +321,7 @@ public sealed partial class RoadNetwork
         _conditions[row] = condition;
         _axes[row] = axis;
         _workOrders[row] = default;
+        _replacements[row] = default;
         _chunks.Add(id.Value, axis);
 
         return id;
