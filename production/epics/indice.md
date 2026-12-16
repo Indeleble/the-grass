@@ -6,30 +6,30 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 |---|---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 22 | 22 | 0 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | 0 | Hecha |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 34 | 1 | 3 (2) | 0 | Lista |
-| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 19 | 15 | 4 | 0 | 0 | Lista |
-| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 17 | 10 | 1 (1) | 0 | Lista |
-| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 10 | 5 | 1 | 1 | Lista |
-| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 11 | 5 | 1 | 0 | Lista |
-| [Tablas de entidades](entidades.md) | Base | transversal | 17 | 14 | 2 | 0 | 1 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 23 | 16 | 6 | 0 | 1 | Lista |
-| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 5 | 8 | 0 | 5 | Lista |
-| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 3 | 2 | 1 | 2 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 35 | 0 | 3 (2) | 0 | Lista |
+| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 19 | 19 | 0 | 0 | 0 | Hecha |
+| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 27 | 0 | 1 (1) | 0 | Lista |
+| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 15 | 0 | 1 | 1 | Lista |
+| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 16 | 0 | 1 | 0 | Lista |
+| [Tablas de entidades](entidades.md) | Base | transversal | 17 | 16 | 0 | 0 | 1 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 23 | 22 | 0 | 0 | 1 | Lista |
+| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 13 | 0 | 0 | 5 | Lista |
+| [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 5 | 0 | 1 | 2 | Lista |
 | [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 21 | 0 | 3 | 5 | Lista |
-| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 18 | 5 | 0 | 2 | Lista |
-| [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 14 | 1 | 2 | 0 | Lista |
-| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 12 | 11 | 1 | 0 | 0 | Lista |
-| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 18 | 9 | 0 | 2 | Lista |
-| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 25 | 5 | 8 | 12 | 0 | Lista |
-| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 49 | 1 | 31 | 17 | 0 | Lista |
-| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 38 | 0 | 24 | 4 | 7 | Lista |
-| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 57 | 47 | 0 | 6 | 4 | Congelada (recorte del 2026-12-16) |
+| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 23 | 0 | 0 | 2 | Lista |
+| [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 15 | 0 | 2 | 0 | Lista |
+| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 12 | 12 | 0 | 0 | 0 | Hecha |
+| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 27 | 0 | 0 | 2 | Lista |
+| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 29 | 21 | 2 | 5 | 1 | Lista |
+| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 51 | 35 | 0 | 16 | 0 | Lista |
+| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 45 | 30 | 0 | 7 | 5 | Lista |
+| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 62 | 47 | 0 | 7 | 4 | Congelada (recorte del 2026-12-16) |
 | [Muros editables](muros-editables.md) | Funcionalidad | mundo/terraformacion | 10 | 0 | 0 | 10 | 0 | Aplazada (salen de terraformación, 2026-12-16) |
-| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 4 | 23 | 4 | 2 | Lista |
-| [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 21 | 0 | 0 | 16 | 5 | Lista |
-| **Total** | | | **550** | **249** | **174** | **89 (3)** | **35** | |
+| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 26 | 1 | 4 | 2 | Lista |
+| [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 23 | 10 | 0 | 8 | 5 | Lista |
+| **Total** | | | **582** | **467** | **3** | **69** | **36** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-14. **Sin cerrar** son las `Implementada` (172) y `En curso` (2): su código está en `main` y les falta `/story-done`. El motivo de las que ya se intentaron cerrar está al final de cada historia. El total incluye 3 historias partidas de caminos, que no cuentan en ninguna otra columna.
+Cifras contadas en las cabeceras de las historias el 2026-12-16 con `tools/contar-historias.ps1`. **Sin cerrar** son las `Implementada` (2, render 016 y 017) y `En curso` (1, montaje 017): su código está en `main` y les falta `/story-done`. El total incluye 7 historias partidas (3 de caminos, 4 de terraformación) que no cuentan en ninguna otra columna, y las 10 de muros-editables figuran en sus Listas y en las de terraformación solo una vez. Si un recuento no cuadra, pasa `tools/comprobar-epicas.ps1`.
 
 Las épicas de la Base están creadas y divididas en historias.
 

@@ -5,7 +5,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 ## Dónde estamos
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
 - **Foco (2026-12-11):** completar la base del juego: terreno, hidrología y caminos.
-- **Historias:** 579: 467 hechas, 3 sin cerrar (render 016 y 017, y montaje 017 en curso), 66 listas, 36 bloqueadas y 7 partidas (`tools/contar-historias.ps1`, 2026-12-16). El 2026-12-16 se cerraron 218 en lote (`/story-done lote`, `tools/cerrar-lote.ps1`); regla y tope de 20 en `.claude/rules/sesiones.md`. Batería completa PASS: 10.371 (`production/informes/baterias/`). Por épica: `production/epics/indice.md`.
+- **Historias:** 582: 467 hechas, 3 sin cerrar (render 016 y 017, y montaje 017 en curso), 69 listas (10 de ellas en la épica aplazada muros-editables), 36 bloqueadas y 7 partidas (`tools/contar-historias.ps1`, 2026-12-16). El 2026-12-16 se cerraron 218 en lote (`/story-done lote`, `tools/cerrar-lote.ps1`); regla y tope de 20 en `.claude/rules/sesiones.md`. Batería completa PASS: 10.371 (`production/informes/baterias/`). Por épica: `production/epics/indice.md`.
 - **Del 2026-12-14, ya en `main`:**
   - Agua: solver de GPU (hidrología 029 a 029f y 041) montado en `Game`; el agua en la raíz (montaje 018), con la gemela multinúcleo y optimizada y la partida sin río (`SimCli --no-river`).
   - Caminos: 010a, 010b-1 a 010b-3 (`roads.build`), 016 (rejilla de rutas) y 017 (validación de la pasarela).
