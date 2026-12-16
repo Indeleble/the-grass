@@ -61,7 +61,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 013a | Datos de la generación a la vista | Lógica | Hecha | 0008, 0009 | — |
 | 013 | Roca: volumen vivo de los afloramientos (CA-68 y 68b) | Lógica | Hecha |
 | 013b | Piedra del corte y referencia de roca | Lógica | Hecha |
-| 013c | Cara de roca y paredes | Lógica | Implementada | 0008, 0009 | P-F |
+| 013c | Cara de roca y paredes | Lógica | Hecha | 0008, 0009 | P-F |
 | 014a-1 | Puerto, lector y grupo del camino | Integración | Hecha | 0016, 0003, 0008 | P-F |
 | 014a-2 | Plataforma de la unión | Integración | Hecha | 0016, 0003, 0008 | P-F |
 | 014a-3 | Nodos compartidos | Integración | Hecha | 0016, 0003 | P-F |
@@ -82,11 +82,11 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [016c-1](../stories/terraformacion/historia-016c-1-el-vaciado-en-un-encargo.md) | El tramo de vaciado dentro de un encargo (CA-94d, CA-94e) | Lógica | Hecha | 0006, 0008 | P-F |
 | [016c-2](../stories/terraformacion/historia-016c-2-el-cierre-usa-el-vaciado.md) | El cierre que pisa un acopio usa el vaciado (CA-94h) | Lógica | Hecha | 0006, 0008 | P-F |
 | [016c-3](../stories/terraformacion/historia-016c-3-reservas-al-vaciar-un-acopio.md) | Las reservas y la tierra comprometida siguen a lo que sale de un acopio vaciado | Lógica | Hecha | 0006, 0008 | P-F |
-| 017 | Agua sobre un tramo | Integración | Implementada | 0001, 0002 | P-F |
+| 017 | Agua sobre un tramo | Integración | Hecha | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
-| 019-1 | Confirmar un lote de terraza | Lógica | Implementada | 0003 | P-F |
+| 019-1 | Confirmar un lote de terraza | Lógica | Hecha | 0003 | P-F |
 | 019-2 | Balance y cancelación conjunta del lote | Lógica | Hecha | 0003 | P-F |
-| 019-3 | Taludes y muros entre las partes del lote | Lógica | Implementada | 0003 | P-F |
+| 019-3 | Taludes y muros entre las partes del lote | Lógica | Hecha | 0003 | P-F |
 | 020 | Aceptación de extracción | Lógica | Hecha | 0003, 0008 | P-F |
 | 021 | Evaluador del plano | Lógica | Lista | 0016 | P-F |
 | 022 | Guardado | Integración | Lista | 0012 | P-F |

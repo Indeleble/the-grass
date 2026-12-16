@@ -1,7 +1,7 @@
 # Historia 019-3: Taludes y muros entre las partes de un lote
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -70,3 +70,6 @@ Fecha: 2026-12-16 · Veredicto: APPROVED · Archivos: `WorkOrderBatch.cs`, `Work
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: defectos de la revision arreglados por r205 con su test antes; decisiones aceptadas en bloque por el usuario el 2026-12-16; pendientes menores anotados en las fichas
