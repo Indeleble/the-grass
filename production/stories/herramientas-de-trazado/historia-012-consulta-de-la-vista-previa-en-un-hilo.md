@@ -43,6 +43,12 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: d5bfaf9e, no compilaba (CS0246: faltaban `PreviewQuery`, `PreviewCapture`, `IPreviewExecutor`, `PreviewResult`). **Verde final**: 8e670e9b, Presentation.Tests 1411 y ArchitectureTests 38 en verde, build sin warnings y `dotnet format` limpio.
 
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: CHANGES REQUIRED · Archivos: `PreviewQuery.cs`, `PreviewResult.cs`, `IPreviewExecutor.cs`, `ThreadPreviewExecutor.cs`, `PreviewQueryTests.cs`, `ArchitectureTests.cs`
+Revisión del módulo en una pasada (r203), tras el filtro sin modelo. Batería citada: `production/informes/baterias/2026-12-16-bateria.md` (b12ea44a). TDD: d5bfaf9e antes que 8e670e9b. Sustituye al APPROVED anotado en la definición de hecho el 2026-12-15.
+1. **Obligatorio.** Una excepción del evaluador con `Message` vacío no vuelve como estado de error (CA-H012-4, ADR-0016 D7): `src/Presentation/Tools/PreviewQuery.cs:83` pasa `exception.Message` a `PreviewResult.Failure`, que lanza si es vacío (`src/Presentation/Tools/PreviewResult.cs:53`), ya dentro del `catch`. — Consecuencia: con el ejecutor en línea la excepción sale por `Request`; con el de hilo la tarea muere sin dejar resultado, `_running` no baja nunca y la vista previa se queda en «calculando» sin admitir más consultas. — Propuesta: test con `new InvalidOperationException("")` en los dos ejecutores y usar el nombre del tipo cuando no haya mensaje.
+2. Pedir otra vez el mismo plano y versión con una captura nueva (revalidación, regla 4) deja `Current` y `CanConfirm` en la respuesta de la captura anterior mientras corre la nueva (`PreviewQuery.cs:22`). — Consecuencia: si el flujo de confirmar se fía de `CanConfirm`, puede enviar con una validación vieja. — Propuesta: deuda (disparador: la historia que conecte confirmar, 015 o 016).
+
 ## Dependencias
 - Depende de: nada en código (se prueba con un evaluador de prueba).
 - Desbloquea: 015, 016 y, de los muros, 004.

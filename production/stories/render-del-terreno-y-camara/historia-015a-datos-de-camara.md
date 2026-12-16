@@ -52,6 +52,11 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial**: el test no compilaba: `CameraParameters` y `BaseGameContent.Camera` no existían (commit 5ff44feb).
 **Verde final**: CameraDataTests (6) y 1986 rápidas de Content, Architecture y Time en verde; `dotnet format` limpio. `SightHysteresisDeg` (r169) = 2 con rango 0,5–5 en el esquema. La conversión a `CameraSettings` la hará Game (el test la hace campo a campo).
 
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `camera.jsonc` y su esquema, `CameraBinding.cs`, `BaseGameContent.cs`, `CameraDataTests.cs`
+Revisión del módulo en una pasada (r203), tras el filtro sin modelo. Batería citada: `production/informes/baterias/2026-12-16-bateria.md` (b12ea44a). TDD: test 5ff44feb antes que af6c74e2.
+1. La conversión `CameraParameters` → `CameraSettings` solo existe en el test (`CameraDataTests.cs:75`) y `CameraSettingsValidator` no se llama todavía en `src/`. — Consecuencia: un campo olvidado o cruzado en la conversión de `Game` pasaría con este test en verde, y las reglas entre parámetros no se comprobarían al arrancar. — Propuesta: deuda (disparador: render 019: conversión única en producción, probada, y validador al arrancar).
+
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-007-ajustes-de-camara.md y production/stories/montaje/historia-004-lista-unica-del-juego-base.md
 - Desbloquea: historia 019 de esta épica

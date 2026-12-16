@@ -51,6 +51,11 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial**: commit `6caf1d03` (test con esqueleto): `KeyboardLayoutDataTests` en rojo porque `BaseGameContent.KeyboardLayouts` y los datos no existían aún.
 **Verde final**: commit `2fefa70a`. Rápidas: Presentation 1422 y Simulation 7971 en verde. Lentas: Content 371 y Session 14 en verde; SimCli 27 (20 min 47 s) en verde. Desviación: sin `/soak-test` (no cambia la simulación). Sin cambios en `SingleCompositionRootTests`: no hizo falta. Los criterios quedan cumplidos; CA-34c pasa con las tres distribuciones.
 
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `keyboard_layouts.jsonc` y su esquema, `KeyboardLayoutBinding.cs`, `BaseGameContent.cs`, `KeyboardLayoutDataTests.cs`
+Revisión del módulo en una pasada (r203), tras el filtro sin modelo. Batería citada: `production/informes/baterias/2026-12-16-bateria.md` (b12ea44a). TDD: test 6caf1d03 antes que 2fefa70a.
+1. Las teclas físicas de una distribución no se cruzan con `inputs` de `controls.jsonc` (el esquema admite cualquier `^[A-Za-z0-9]+$`, `keyboard_layouts.schema.json:27`), y que cada letra salga en una sola tecla solo lo comprueba el test sobre los datos base; `BindingValidator.cs:92` se queda con la primera sin avisar. — Consecuencia: en una distribución nueva o de un mod, una errata (`KyeW`) o una letra repetida carga sin error y la acción por letra cae en otra tecla. — Propuesta: deuda (disparador: la primera asignación por letra o la primera distribución de un mod).
+
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-006a-controles-en-datos.md
 - Desbloquea: historia 019 de esta épica

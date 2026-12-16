@@ -37,6 +37,10 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: d8274d36, no compila (faltan `ToolRegionChunks` y `AddRegionChunk`) · **Verde final**: 74 pruebas de Publication; format sin cambios; el hash de la partida no cambia (solo vista; soak no necesario)
 
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED · Archivos: `IStatePublisher.cs`, `PublisherRegistry.cs`, `PublicationWriter.cs`, `ToolRegionPublicationTests.cs`
+Revisión del módulo en una pasada (r203), tras el filtro sin modelo. Batería citada: `production/informes/baterias/2026-12-16-bateria.md` (b12ea44a). TDD: d8274d36 antes que db3aadb2. Sin Godot en `Simulation`; el interés se lee una vez por publicación (ADR-0010 D8); los tres criterios tienen test. Sin cambios obligatorios ni sugerencias.
+
 ## Dependencias
 - Depende de: nada pendiente.
 - Desbloquea: 014b.

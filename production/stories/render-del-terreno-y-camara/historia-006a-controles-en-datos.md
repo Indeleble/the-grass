@@ -57,6 +57,12 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial**: el test no compilaba: `ControlsData` y `BaseGameContent.Controls` no existían (commit 2565fd7c).
 **Verde final**: ControlsDataTests (5) y las rápidas de la solución en verde (7865 + 1399); `dotnet format` limpio. Decisiones aplicadas: `[PREGUNTA: aplicada la recomendada: entradas de ratón «mouse_left/right/middle/wheel»; lista de entradas conocidas en datos; perfil `no_tool` solo con Global y Cámara hasta que Selección lo amplíe]`.
 
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `controls.jsonc` y su esquema, `ControlsBinding.cs`, `BaseGameContent.cs`, `ControlsDataTests.cs`
+Revisión del módulo en una pasada (r203), tras el filtro sin modelo. Batería citada: `production/informes/baterias/2026-12-16-bateria.md` (b12ea44a). TDD: test 2565fd7c antes que 3ff0b8dd.
+1. La carga solo comprueba que la entrada existe (`src/Content/ControlsBinding.cs:91`); acción, contexto y conflictos los comprueba `BindingValidator`, que hoy no llama nadie en `src/`. La descripción del esquema da por hecho que sí. — Consecuencia: un conflicto de teclas o una acción mal escrita en `data/` no impide arrancar, en contra de la regla 16, en cuanto se conecten los controles sin esa llamada. — Propuesta: deuda (disparador: la historia que conecte los controles en `Game`, render 019: llamar a `BindingValidator.ThrowIfInvalid` al arrancar).
+2. La conversión de `modifiers` y `gesture` a los tipos de `Presentation` solo existe en los tests, y dos veces (`ControlsDataTests.cs:88`, `KeyboardLayoutDataTests.cs:65`). — Consecuencia: los tests validan una conversión que no será la del juego; un error en la de `Game` no lo verían. — Propuesta: deuda (mismo disparador: una sola conversión en código de producción y los dos tests la usan).
+
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-003-catalogo-de-acciones-y-validacion.md, production/stories/render-del-terreno-y-camara/historia-004-resolutor-de-acciones.md y production/stories/montaje/historia-004-lista-unica-del-juego-base.md
 - Desbloquea: historias 006b y 019 de esta épica

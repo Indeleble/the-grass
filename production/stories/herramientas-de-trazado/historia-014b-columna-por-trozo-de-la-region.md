@@ -38,7 +38,12 @@ Calcular la región (lo hace la herramienta en 015).
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `571c7c7c`, en rojo: faltaban las capas de columna y `ColumnFill`. · **Verde final**: `04878960`, integrada en `3a506c71` (la sesión no dejó cifras propias); batería completa del 2026-12-16 sobre `b12ea44a`, PASS (Presentation 1439/1439, Simulation 8893/8893; `production/informes/baterias/2026-12-16-bateria.md`).
+
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `ColumnChunkSet.cs`, `ColumnFill.cs`, `TerrainPublisher.cs`, `TerrainViewLayers.cs`, `ToolRegionColumnTests.cs`
+Revisión del módulo en una pasada (r203), tras el filtro sin modelo. TDD: 571c7c7c antes que 04878960. Sin Godot, sin cambios de estado ni de hash; los cuatro criterios tienen test.
+1. Que un trozo ha salido de la región solo se anota al publicar con la región nueva (`src/Simulation/World/Terrain/TerrainPublisher.cs:93`). Si la vista pasa de [3] a [] y otra vez a [3] antes de la siguiente publicación, la columna de 3 cuenta como ya enviada (línea 100) y no se reenvía. — Consecuencia: si la herramienta descarta su columna al cerrarse, al reabrirla en seguida se queda sin columna (y sin coste de tierras) hasta que se edite ese trozo. — Propuesta: deuda (disparador: herramientas 015, la primera que consume la columna: conservarla en la vista o identificar cada apertura de la región).
 
 ## Dependencias
 - Depende de: 014a.
