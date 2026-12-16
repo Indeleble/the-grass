@@ -1,7 +1,7 @@
 # Historia 024b: Pasarela: pasar sobre y bajo caminos, edificios y acopios
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,8 +25,8 @@
 - Límite: proporcional al largo de la pasarela.
 
 ## Criterios de aceptación
-- [ ] CA-62f, CA-62h y CA-62j: sobre un camino, ningún pilar cae en su franja (salvo el del extremo que es su acceso) y el vano sobre él no pasa de `separacion_pilares_m`.
-- [ ] CA-62c y CA-62k: sobre un camino hace falta `altura_libre_min_m`; sobre un edificio o un acopio no es construible; un camino nuevo bajo un tablero necesita esa altura libre y no puede cruzar la celda de un pilar.
+- [x] CA-62f, CA-62h y CA-62j: sobre un camino, ningún pilar cae en su franja (salvo el del extremo que es su acceso) y el vano sobre él no pasa de `separacion_pilares_m`. — `Deck_OverARoad_*`, `PillarOfAnEnd_*`, `SpanOverARoad_*` (que el camino de debajo siga transitable es de la 024c)
+- [x] CA-62c y CA-62k: sobre un camino hace falta `altura_libre_min_m`; sobre un edificio o un acopio no es construible; un camino nuevo bajo un tablero necesita esa altura libre y no puede cruzar la celda de un pilar. — `Deck_OverARoad_LeavesItTheClearance`, `Deck_OverABuildingOrAStockpile_IsNotBuildable`, `Road_UnderABuiltDeck_*`
 
 ## Notas de implementación
 - Revisión de la 017, sugerencia 3: hoy una pasarela que cruza un camino existente se rechaza (`junction_on_crossing`); cruzar sin unirse está en `RoadPlanTopology`.
@@ -58,6 +58,22 @@ PillarOfAnEnd_OnARoadThatIsNoAccess       Collection: ["overlap"]  Not found: "p
 Deck_OverARoad_TracedTheOtherWay          Expected: Buildable  Actual: NotBuildable
 ```
 **Verde final** (lo rellena /dev-story):
+
+**Verde final** (tras los arreglos de la revisión): `dotnet test TheGrass.sln --filter "Category!=Slow"`: 9436 pasan, 0 fallan; `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~Roads"`: 3 pasan; build sin warnings; `dotnet format --verify-no-changes` OK. Sin cambios en `data/`. /soak-test completo: lo pasa la principal.
+
+**Decisiones propias**:
+- [PREGUNTA: aplicada la recomendada] «Celda del camino» es la de `RoadPlanSurface.Strip` (centro bajo el ancho o celda que cruza el eje), y la misma cuenta para lo que cubre el tablero sobre edificios y acopios (`FootbridgePlan.cs`).
+- [PREGUNTA: aplicada la recomendada] La superficie de un camino existente es el terreno, o la rampa entre sus nodos si es de rasante fija y queda por encima (`ExistingSurfaceOf`).
+- [PREGUNTA: aplicada la recomendada] Los pilares de una pasarela ya trazada se recalculan con los caminos de `RoadId` menor que el suyo (no se guardan) (`RoadsBefore`).
+- Motivos nuevos: `deck_clearance`, `span_over_road`, `pier_on_road`, `crosses_pier`, `deck_over_building`, `deck_over_stockpile` (sin texto en `data/locale/` todavía).
+
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: FootbridgePlan, FootbridgePiers, RoadPlanTopology, RoadPlanEvaluator, IWorldReaders
+1. Una pasarela que cruzaba un camino por el nodo entre dos de sus tramos se unía a él y se rechazaba — Consecuencia: CA-62c fallaba con un camino de varios tramos — Propuesta: arreglado (commit `fix(caminos-024b)`, con su test antes).
+2. Los pilares de una pasarela hecha se recalculaban por id de tramo y partir el camino de debajo los movía — Consecuencia: CA-62k aceptaba un camino por la celda de un pilar — Propuesta: arreglado (mismo commit).
+3. Los pilares no se guardan: borrar o desmantelar un camino anterior a la pasarela los mueve — Consecuencia: la validación de abajo y la vista usarían pilares que no son los construidos — Propuesta: deuda (disparador: 018 o 010d, guardar los pilares en el tramo al confirmar).
+4. `IWorldReaders.Obstacles` no lo da ningún lector de producción (`RoadStateReaders`), y `RoadFootbridgeRules` tampoco se construye desde `data/` fuera de los tests — Consecuencia: en partida, la regla de edificios y acopios no se aplicaría — Propuesta: deuda (disparador: la historia que conecte la pasarela a la partida).
+5. `FootbridgePiers.SpansOver` avanza de 0,1 mm en 0,1 mm por cada celda de un tramo largo sobre camino — Consecuencia: previa lenta si se traza una pasarela larga a lo largo de un camino — Propuesta: medir con SimCli.
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-024a-pasarela-tablero-y-pilares.md
