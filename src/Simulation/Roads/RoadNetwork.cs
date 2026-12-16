@@ -97,6 +97,9 @@ public sealed partial class RoadNetwork
         _workOrders[RowOf(_sections, id)] = order;
     }
 
+    /// <summary>The section whose works will replace this one; none unless it is being replaced.</summary>
+    public RoadSectionId? ReplacementOf(RoadSectionId id) => throw new NotImplementedException();
+
     /// <summary>The sections a road groups, in ascending id order.</summary>
     public ReadOnlySpan<RoadSectionId> SectionsOf(RoadId road) => _sectionRoads.OwnedBy(road);
 

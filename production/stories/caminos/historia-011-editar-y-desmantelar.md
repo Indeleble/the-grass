@@ -1,20 +1,20 @@
 # Historia 011: Editar y desmantelar la red
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a la 010b-3 y a la 010c)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/caminos-011-editar-y-desmantelar
+> **Rama**: sesion/r200-editar-red
 > **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-14
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 11
 **Pruebas**: `pruebas.md` (en borrador), CA-23b, CA-45, CA-46, CA-76, CA-76b, CA-78 (la parte del camino)
 **Requisitos**: TR-cam-008
-**ADR**: ADR-0003 (aprobado); ADR-0029 — raíz de composición (**sin escribir**)
+**ADR**: ADR-0003 (aprobado); ADR-0029 (aprobado; la raíz la monta montaje 019)
 **Resumen del ADR**: las ediciones son comandos atómicos.
 **Versión del ADR**: la vigente al empezar
 **Ensamblado**: Simulation
@@ -53,11 +53,16 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Roads.EditRoadTests"`, con solo firmas:
+- `SplittingASectionBeingReplaced_KeepsItsReplacementInBothParts` — `NotImplementedException` en `MoveNodeHandler.Preview`
+- `MoveNode_OfASectionWhoseOrderCannotBeGivenUp_IsRejectedAndNothingChanges` — `NotImplementedException` en `MoveNodeHandler.Validate`
+- `SplitSection_AtTheLimits_IsApplied` — `NotImplementedException` en `SplitSectionHandler.Validate`
+- `AReplacedSection_StaysUntilItsReplacementIsBuilt` — `NotImplementedException` en `MoveNodeHandler.Preview`
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-010b-3-construir-el-plano.md (sin hacer) e historia-010c-obra-en-validacion-y-cancelar.md (sin hacer)
+- Depende de: ninguna sin hacer. Implementadas y en `main` (comprobado el 2026-12-16): production/stories/caminos/historia-010b-3-construir-el-plano.md e historia-010c-obra-en-validacion-y-cancelar.md
 - Desbloquea: production/stories/terraformacion/historia-014b-respetar-caminos-y-borrar-lo-pisado.md
 
 ## Definición de hecho (copiada de CLAUDE.md)
