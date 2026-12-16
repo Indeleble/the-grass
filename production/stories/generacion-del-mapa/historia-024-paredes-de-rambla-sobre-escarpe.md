@@ -40,6 +40,8 @@
 - `WadiWalls_OverAScarp_AreNoSteeperThanTheGroundMayBe`: pendiente combinada 0,441 frente a un máximo de 0,364.
 - `valle-15: CA-05d (1): soft scarp 0,21 at (2505, 2235)` y `valle-21: CA-05d (1): soft scarp 0,21 at (1803, 3237)`.
 
+**Verde final**: batería completa PASS del 2026-12-16 sobre `b12ea44a` (8893 + 1439 tests, `production/informes/baterias/2026-12-16-bateria.md`); módulo `MapGeneration` sobre `a01461c3`: 181/181 (Debug, sin los `HundredSeeds_*`, que son `Explicit`). El CA-05d pendiente lo cerró la 028.
+
 ## Dependencias
 - Depende de: historia 023
 - Desbloquea: historias 010 y 019
@@ -65,6 +67,9 @@ Tests de la historia en verde; ver el barrido en la historia 019.
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, GeneratedMap, LandformTests, ValleyHashTests
 1. La pared supone terreno llano a lo ancho de la rambla — Consecuencia: CA-05d falla donde el escarpe es oblicuo — Propuesta: historia nueva (pared medida contra el terreno de cada lado).
 2. El fondo plano de la rambla se estrecha a unos 0,4 m — Consecuencia: la rambla se ve distinta — Propuesta: revisión visual del usuario cuando haya vista.
+
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, WadiSection, GeneratedMap, LandformTests, ValleySeeds, ValleyHashTests · Pasada del módulo. La sugerencia 1 quedó resuelta en la 028.
+3. `WadiWalls_OverAScarp_AreNoSteeperThanTheGroundMayBe` talla sobre una muestra `ValleyForm.Terrace` (`tests/Simulation.Tests/MapGeneration/LandformTests.cs:214`) y desde la 028 la pared de un escarpe sale de otra rama (`src/Simulation/MapGeneration/DryStreams.cs:99-105`, `WadiSection.ScarpCut`) — Consecuencia: una pared demasiado empinada sobre escarpe dejaría este test en verde; solo la vería CA-05d en las semillas de la batería — Propuesta: deuda (disparador: próximo cambio de `ScarpCut` o de sus constantes), añadir el caso con muestra de escarpe.
 
 ## Cerrado por la historia 028 (2026-12-12)
 CA-05d pasa en las 100 semillas con los datos base y con pendiente 0,0002; con 0,005 queda `valle-65`.

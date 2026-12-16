@@ -35,6 +35,8 @@ La huella de la rambla (distancia máxima del centro de una celda al eje) pasa d
 ## Evidencias
 **Fallo inicial**: `Guarantees_HoldOnTheHardSeeds`: `valle-13: CA-12c (4): wadi 10,029 m`, `valle-15: CA-12c (2): wadi 10,123 m`.
 
+**Verde final**: batería completa PASS del 2026-12-16 sobre `b12ea44a` (8893 + 1439 tests, `production/informes/baterias/2026-12-16-bateria.md`); módulo `MapGeneration` sobre `a01461c3`: 181/181 (Debug, sin los `HundredSeeds_*`, que son `Explicit`).
+
 ## Dependencias
 - Depende de: historia 023
 - Desbloquea: historias 015 y 019
@@ -50,3 +52,6 @@ La huella de la rambla (distancia máxima del centro de una celda al eje) pasa d
 
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: DryStreams, BankProbe, StaticWaterMapTests, ValleyGuarantees.River
+
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los mismos · Pasada del módulo.
+1. Sobre escarpe la huella crece 0,25 m (`src/Simulation/MapGeneration/DryStreams.cs:90`): por construcción una rambla oblicua a la rejilla podría llegar a unos 10,5 m frente al tope de 10 m, y CA-12c solo mide una sección de cada cinco (`tests/Simulation.Tests/MapGeneration/ValleyGuarantees.River.cs:217`). No se ha observado ninguna que se pase — Consecuencia: «ninguna rambla pasa del máximo más una celda» está comprobado por muestreo, no garantizado — Propuesta: deuda (disparador: próximo cambio de `ScarpReachM` o del ancho de rambla), medir todas las secciones sobre escarpe.

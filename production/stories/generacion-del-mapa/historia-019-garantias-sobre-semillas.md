@@ -51,6 +51,10 @@ N/A — implementar contra los criterios de aceptación.
 **Barrido de 100 semillas**: no ejecutado aquí (`HundredSeeds_*` son `Explicit`; el barrido largo es de la 022).
 **Autorrevisión** (`/revisar-codigo`): arquitectura (solo Simulation, sin Godot), determinismo (sin azar nuevo; versión del generador subida), datos (sin números de diseño nuevos), TDD (test en `f11454ad` antes del arreglo `f1723156`), código limpio (cambio de 3 líneas con comentario del porqué). Sin hallazgos bloqueantes; la historia no queda completa por CA-27.
 
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ValleyGuarantees (y parciales), ValleySeeds, ValleyGuaranteeTests · Una pasada del módulo con 023 a 029. Batería completa PASS del 2026-12-16 (`b12ea44a`) y módulo `MapGeneration` 181/181 (`a01461c3`, Debug).
+1. Los `HundredSeeds_*` son `Explicit` y no entran ni en la batería completa; la batería normal solo lleva 2 semillas y las que ya fallaron — Consecuencia: un cambio futuro del generador puede romper «pasa en las 100 semillas» con todo en verde, como ocurrió el 2026-12-12 — Propuesta: deuda (disparador: próxima subida de `GeneratorVersion`, pasar el barrido antes de integrarla).
+
 ## Dependencias
 - Depende de: historia 018
 - Desbloquea: historia 022

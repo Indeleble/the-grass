@@ -47,6 +47,8 @@
 - `valle-13: CA-12c (1): 6 m wide` · `valle-29: CA-05b (1): t=1005 side=1` · `valle-68: CA-05b (1): t=3645 side=1` · `valle-57: CA-12d (1): steep bank`.
 - Pasan ya, como guardas de que no se relaja: las tres orillas empinadas sintéticas y la orilla llana.
 
+**Verde final**: batería completa PASS del 2026-12-16 sobre `b12ea44a` (8893 + 1439 tests, `production/informes/baterias/2026-12-16-bateria.md`); módulo `MapGeneration` sobre `a01461c3`: 181/181 (Debug, sin los `HundredSeeds_*`, que son `Explicit`).
+
 ## Dependencias
 - Depende de: historia 019
 - Desbloquea: historias 015 y 019
@@ -64,6 +66,9 @@
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: BankProbe, ValleyGuarantees.{River,Valley}, StaticWaterMapTests
 1. El ancho de rambla se cuenta a pasos y oculta hasta 0,12 m de exceso — Consecuencia: CA-12c puede pasar con ramblas algo más anchas que el máximo — Propuesta: decisión del usuario (ver Desviaciones).
+
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: BankProbe(+Tests), ValleyGuarantees.{River,Valley}, StaticWaterMapTests, ValleySeeds · Pasada del módulo. La sugerencia 1 quedó resuelta en la 027.
+2. `BankProbe.IsFlatBank` da la orilla por llana sin medir si los puntos a `edge` y a `edge` + 2 m caen en la misma celda (`tests/Simulation.Tests/MapGeneration/BankProbe.cs:65`), posible con un rayo oblicuo, y ningún test sintético lo cubre — Consecuencia: CA-12d puede no ver un escalón empinado justo detrás de esa celda — Propuesta: deuda (disparador: próximo cambio de `BankProbe` o un fallo visual de orilla en diagonal).
 
 ## Preguntas resueltas (2026-12-12)
 Ancho de rambla: D13, historia 027. `valle-94`: diente de rejilla, corregido en el generador sin cambiar el criterio, historia 029.

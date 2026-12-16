@@ -43,6 +43,8 @@ Tras el fundido de la llanura junto a la curva del inicio, los escarpes van obli
 ## Evidencias
 **Fallo inicial** (generador anterior, semillas difíciles): `valle-25: CA-05d (1): soft scarp 0,18`, `valle-54: CA-05d (1): soft scarp 0,17`.
 
+**Verde final**: batería completa PASS del 2026-12-16 sobre `b12ea44a` (8893 + 1439 tests, `production/informes/baterias/2026-12-16-bateria.md`); módulo `MapGeneration` sobre `a01461c3`: 181/181 (Debug, sin los `HundredSeeds_*`, que son `Explicit`).
+
 ## Decisiones propias
 1. En escarpe oblicuo la rambla es menos honda (mínimo 0,66 de `profundidad_rambla_m`). CA-07e solo mide terrazas. Sustituida por la corrección de `valle-65` (D25).
 
@@ -74,3 +76,5 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStream
 1. `valle-65` incumplía CA-05d — Consecuencia: CA-04b no se cumplía — Propuesta: arreglado en `143dade6`.
 2. Las constantes técnicas de la rambla (recuperación 0,1, mínimo 0,38, margen 1,1, 0,3 sobre el lecho, alcance 0,25) están ajustadas midiendo — Consecuencia: con otros datos o mods CA-05d o CA-12c pueden fallar — Propuesta: deuda (disparador: cambio de ancho o profundidad de rambla, o de pendiente de escarpe).
 3. `DryStreams` pasaba de 300 líneas — Consecuencia: costaba cambiar la sección — Propuesta: arreglado en `36daa58b`.
+
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: DryStreams, WadiSection, ValleyProfile, GeneratedMap, ValleySeeds, ValleyHashTests · Pasada del módulo: sin hallazgos nuevos propios; la sugerencia 2 sigue vigente con su disparador (ver también 024 punto 3 y 027 punto 1).
