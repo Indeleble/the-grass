@@ -1,7 +1,7 @@
 # Historia 028a: Colores por sustrato: paleta y puerto
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -26,12 +26,12 @@ La 020 exige ver «colores por sustrato distinguibles», y ninguna historia los 
 - Límite: subidas ≤ 2 ms de CPU por fotograma (p99); sin asignaciones por fotograma.
 
 ## Criterios de aceptación
-- [ ] CA-H028a-1: `GameSession` expone, de solo lectura, los IDs de texto de sustrato en el orden al que apuntan los `byte` publicados. Test con una partida nueva y con una cargada. `[PREGUNTA: aplicada la recomendada: propiedad pública de solo lectura en GameSession; la alternativa, deducir el orden del contenido, puede no valer en una partida cargada]`
-- [ ] CA-H028a-2: `SubstratePalette` se construye con esos IDs y los colores de `TerrainView.SubstrateColours`, y da el color de cada `byte`; un ID sin color hace fallar la construcción nombrándolo; con los mismos IDs en otro orden, cada sustrato conserva su color.
-- [ ] CA-H028a-3: un trozo de la capa de sustrato marca sucio ese trozo en `TerrainUploadPump` aunque su relieve no haya cambiado; si cambian las dos capas en el mismo paso, el trozo cuenta una sola vez contra los topes.
-- [ ] CA-H028a-4: al subir un trozo, `TerrainUploadPump` entrega a `ITerrainColourTarget` sus 16 × 16 colores, fila por fila, leídos de la réplica en el momento de subir (un trozo que esperó sube con su versión más nueva). Sin destino de colores, la bomba se comporta como hoy y sus tests actuales siguen en verde.
-- [ ] CA-H028a-5: un sustrato con dos colores en `terrain_view.jsonc` hace fallar la carga nombrándolo (punto 1 de la revisión de la 015b, cuyo disparador es esta historia).
-- [ ] CA-H028a-6: Determinismo: la lectura nueva no cambia el hash del estado.
+- [x] CA-H028a-1: `GameSession` expone, de solo lectura, los IDs de texto de sustrato en el orden al que apuntan los `byte` publicados. Test con una partida nueva y con una cargada. `[PREGUNTA: aplicada la recomendada: propiedad pública de solo lectura en GameSession; la alternativa, deducir el orden del contenido, puede no valer en una partida cargada]`
+- [x] CA-H028a-2: `SubstratePalette` se construye con esos IDs y los colores de `TerrainView.SubstrateColours`, y da el color de cada `byte`; un ID sin color hace fallar la construcción nombrándolo; con los mismos IDs en otro orden, cada sustrato conserva su color.
+- [x] CA-H028a-3: un trozo de la capa de sustrato marca sucio ese trozo en `TerrainUploadPump` aunque su relieve no haya cambiado; si cambian las dos capas en el mismo paso, el trozo cuenta una sola vez contra los topes.
+- [x] CA-H028a-4: al subir un trozo, `TerrainUploadPump` entrega a `ITerrainColourTarget` sus 16 × 16 colores, fila por fila, leídos de la réplica en el momento de subir (un trozo que esperó sube con su versión más nueva). Sin destino de colores, la bomba se comporta como hoy y sus tests actuales siguen en verde.
+- [x] CA-H028a-5: un sustrato con dos colores en `terrain_view.jsonc` hace fallar la carga nombrándolo (punto 1 de la revisión de la 015b, cuyo disparador es esta historia).
+- [x] CA-H028a-6: Determinismo: la lectura nueva no cambia el hash del estado.
 
 ## Notas de implementación
 - Puerto primero: `ITerrainColourTarget` es una interfaz aparte de `ITerrainUploadTarget`, para que esta historia compile sin tocar `Terrain3DView` y se pruebe con un doble.
@@ -63,6 +63,18 @@ N/A — implementar contra los criterios de aceptación.
 - CA-5 `TerrainViewDataTests.Load_SubstrateWithTwoColours_IsRejectedNamingIt`: `Assert.Throws() Failure: No exception was thrown` · `Expected: typeof(TheGrass.Content.ContentLoadException)`
 - CA-6 es de no regresión: pasa antes y después.
 **Verde final** (lo rellena /dev-story):
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 1470/1470, Simulation 8140/8140.
+- `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~Session"`: 14/14; con `~Content`: 371/371.
+- `dotnet format TheGrass.sln --verify-no-changes` limpio; `tools/comprobar-premisas.ps1` sin hallazgos.
+- Tests por criterio: CA-1 y CA-6 `SessionSubstrateIdsTests`; CA-2 `SubstratePaletteTests`; CA-3 y CA-4 `TerrainUploadPumpColourTests` (y `TerrainUploadPumpTests` sin cambios); CA-5 `TerrainViewDataTests.Load_SubstrateWithTwoColours_IsRejectedNamingIt`.
+- SimCli `--seed 1 --days 1`: arranca, hash en el paso 360 `f0111ffd7b28c296`; parada ahí por memoria, sin comparar con la linea base. **Soak pendiente de la principal al integrar** (D18: esta sesión no renueva la línea base). No se ha tocado estado, publicación ni `data/`: no se espera cambio de hash.
+
+**Decisiones propias**
+- `Presentation` no referencia `Content`: la paleta usa su propio `PaintColour` (en `ITerrainColourTarget.cs`) y el host convierte desde `TerrainColour`.
+- La bomba recibe réplica, paleta y destino juntos en `TerrainColourFeed`, por un segundo constructor.
+- `ITerrainColourTarget` no tiene commit propio: los colores se hacen visibles con `ITerrainUploadTarget.CommitUploads` del mismo fotograma.
+- Todo trozo que sube entrega alturas y colores, lo haya ensuciado una capa u otra.
+- D125: la bomba no sabe de regiones ni de margen (lo resuelven `UploadScheduler` y el destino); la segunda capa usa el mismo índice de trozo.
 
 ## Dependencias
 - Depende de: ninguna abierta (001, 015b y 017 están hechas o implementadas).
@@ -74,3 +86,8 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es la 028b)
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: GameSession.cs, SubstratePalette.cs, ITerrainColourTarget.cs, TerrainUploadPump.cs, TerrainViewRules.cs
+1. `TerrainUploader.UploadSnapshot` dibuja la réplica entera con `Build` y vacía la bomba: esos trozos no pasan por `ITerrainColourTarget` — Consecuencia: si la 028b solo conecta el `TerrainColourFeed`, una partida nueva o cargada se ve sin colores hasta que cada trozo cambie — Propuesta: deuda (disparador: 028b, pintar también en `Build`).
+2. Un trozo sucio solo por sustrato vuelve a subir también sus alturas — Consecuencia: posible coste de CPU por fotograma sin medir — Propuesta: medir en CA-H028b-6 (p99 de `UploadFrame` con 32 trozos).
