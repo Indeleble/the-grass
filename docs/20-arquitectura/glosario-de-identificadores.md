@@ -478,6 +478,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | demoler un muro | `terraforming.demolish_wall` | código (terraformación 012b) |
 | cancelar un encargo | `terraforming.cancel` | código (terraformación 015) |
 | extraer celda (etapa Terrain; puerto `IExtractionDelivery` hacia minería) | `terraforming.extract_cell` | código (terraformación 020) |
+| liberar la tierra comprometida de un encargo en cierre que termina (lo emite `UnderwaterProcess`; un proceso no escribe en almacenes) | `terraforming.release_ended_order` | código (terraformación 017); se registra al cablear ADR-0029 |
 | proceso del agua sobre un tramo | `terraforming.underwater` | código (terraformación 017) |
 | editar un muro: subir o bajar una misma cantidad (D96), ampliar (propuesto) | `terraforming.edit_wall` | terraformación 030-1 a 033 |
 | procesos de atributos, trabajo y necesidades | `attributes.daily`, `work.assign`, `needs.step` (propuestos), `needs.shelter` | montaje 007 a 009 |
