@@ -20,8 +20,9 @@ Cierra una historia: comprueba cada criterio contra pruebas reales, informa de l
 ## Modo lote: `/story-done lote <épica>` (decisión del usuario, 2026-12-16)
 Es la forma oficial de cerrar historias que vienen de sesiones sin ventana. Cierra todas las `Implementada` de una épica en una pasada, con lo humano en una sola tabla. Sustituye a la fase 2 por historia; el resto de reglas (nunca arreglar desde aquí, nada de cerrar sin el sí del usuario) se mantiene.
 
+**Ahorro de tokens: lo mecánico lo hace un script, no tú.** Ejecuta `powershell -NoProfile -File "C:\GameDev\The Grass\tools\cerrar-lote.ps1" -Epica <épica>` y trabaja solo con su salida (una línea por historia: COMPLETE, NOT ASSESSED o BLOCKED, con el motivo). No leas las fichas enteras: solo las secciones de las que necesites una línea para preguntar al usuario. Los puntos 1 y 2 siguientes describen lo que el script comprueba; no lo repitas a mano. Para cerrar: `… -Epica <épica> -Cerrar <ids> -Notas "<lo que aceptó el usuario>"` (un solo commit; rechaza lo que no sea COMPLETE).
 1. **Lista:** las historias `Implementada` de la épica (cabecera de cada ficha, no la tabla). Si son más de 15, hazlas por grupos de la misma carpeta de código.
-2. **Mecánico, sin preguntar:**
+2. **Mecánico, sin preguntar (lo comprueba `cerrar-lote.ps1`):**
    - `powershell -NoProfile -File "C:\GameDev\The Grass\tools\comprobar-historia.ps1" -Epica <épica>`: evidencias (fallo inicial y verde final) y sección `## Revisión de código`.
    - Batería y soak: no se repiten por historia. Se cita el último registro de `production/informes/baterias/` (commit y fecha) y se comprueba que el código no ha cambiado desde entonces: `git diff --stat <commit del registro> HEAD -- src tests data` vacío. Si ha cambiado, o no hay registro, **NOT ASSESSED** y se pide a la principal que pase la batería (no la pasas tú).
    - Test antes que implementación: `git log --oneline --reverse` de los archivos de `## Archivos` de la historia; el primer `test(...)` va antes del primer `feat/fix`. Excepciones de `CLAUDE.md` (Datos, presentación pura, shaders).
