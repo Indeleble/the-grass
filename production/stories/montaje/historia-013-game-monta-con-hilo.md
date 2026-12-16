@@ -1,7 +1,7 @@
 # Historia 013: `Game` monta la partida con el ejecutor con hilo
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada (captura pendiente de revisión del usuario)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Integración (con verificación por captura)
 > **Estimación**: M
@@ -93,3 +93,6 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: HostedGam
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia la simulación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

@@ -1,7 +1,7 @@
 # Historia 004: Lista única del juego base en `Content`; SimCli la usa
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -72,3 +72,6 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: BaseGameC
 - Sin rama propia: commits en `main` (sesión admin sin ventana).
 - El test de CA-MON004-2 se corrigió en df9a59d1: prohibía también `WorldTimeBinding.Name`, con el que SimCli lee una tabla ya cargada.
 - Tras demostrar la equivalencia, `DataFolderTests.LoadBaseGame` llama a `BaseGameContent.Load`.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

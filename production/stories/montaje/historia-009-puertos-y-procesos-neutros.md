@@ -1,7 +1,7 @@
 # Historia 009: Puertos neutros y procesos neutros (`attributes.daily`, `work.assign`)
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -73,3 +73,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: AbsentPorts.cs, AbsentProcesses.cs, SessionPorts.cs
 Automáticas: OK (batería de la historia) · ADR-0029: COMPLIANT · Arquitectura: CLEAN · TDD: OK (test antes que feat)
 1. `AbsentHomeCellSource` da la celda 0, que puede ser una celda real — Consecuencia: si el agua real llegara antes que edificios, el agua sobrante se devolvería a esa celda — Propuesta: deuda (disparador: la historia que sustituya `IWaterSource`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

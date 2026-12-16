@@ -1,7 +1,7 @@
 # Historia 018: El agua en la raíz — procesos, hash, guardado y publicador de cota
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -217,3 +217,6 @@ Comprobaciones: build sin warnings, `dotnet format --verify-no-changes` limpio, 
 1. `RiverlessWaterSolver` copia la entrada campo a campo (`WaterStepInput` no es un `record`). — Consecuencia: si la entrada gana un campo, la partida sin río lo perdería sin avisar. — Propuesta: deuda (disparador: un campo nuevo en `WaterStepInput`): dar a `WaterStepInput` una copia sin el río, o un test que compare sus propiedades por reflexión.
 2. `DryRiverSolver` (`tests/.../SessionFixture.cs`) es una copia de `RiverlessWaterSolver`. — Consecuencia: dos copias que pueden divergir. — Propuesta: la principal (o la próxima sesión de `Session`): `SessionFixture.Request()` con `SessionWater.WithoutRiver(new SessionPorts().WaterSolver)` y borrar `DryRiverSolver`.
 3. La partida sin río da otro hash que con río, y nada en `AbsentSystems` lo dice. — Consecuencia: dos ejecuciones de SimCli no se podrían comparar sin saber cuál era. — Propuesta: SimCli lo escribe en la cabecera (ver el informe).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

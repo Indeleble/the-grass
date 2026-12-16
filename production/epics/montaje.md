@@ -33,39 +33,39 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 ## Historias
 | # | Historia | Tipo | Estado | Sesión | Depende de |
 |---|---|---|---|---|---|
-| 001 | [Códecs de ciclo de vida y necesidades](../stories/montaje/historia-001-codecs-de-ciclo-de-vida-y-necesidades.md) | Lógica | Implementada | normal | — |
-| 002 | [Códecs de recursos, reservas y transferencias](../stories/montaje/historia-002-codecs-de-recursos-reservas-y-transferencias.md) | Lógica | Implementada | normal | — |
-| 003 | [Franjas horarias en `data/` y su validador](../stories/montaje/historia-003-franjas-horarias-en-datos.md) | Datos | Implementada | **admin** (SimCli) | — |
-| 004 | [Lista única del juego base](../stories/montaje/historia-004-lista-unica-del-juego-base.md) | Integración | Implementada | **admin** (SimCli) | 003 |
-| 005 | [Operación «entre pasos» en los ejecutores](../stories/montaje/historia-005-operacion-entre-pasos.md) | Lógica | Implementada | normal | — |
-| 006 | [Muertes y nacimientos a varios suscriptores](../stories/montaje/historia-006-muertes-y-nacimientos-a-varios-suscriptores.md) | Lógica | Implementada | normal | — |
-| 007 | [`lifecycle.daily` como proceso](../stories/montaje/historia-007-paso-diario-del-ciclo-de-vida.md) | Lógica | Implementada | normal | 006 |
-| 008a | [`needs.step` como proceso](../stories/montaje/historia-008a-proceso-de-necesidades.md) | Lógica | Implementada | normal | 006 |
-| 008b | [`needs.shelter` y cambio de jornada como proceso](../stories/montaje/historia-008b-refugio-y-cambio-de-jornada.md) | Lógica | Implementada | normal | 007 |
-| 009 | [Puertos neutros y procesos neutros](../stories/montaje/historia-009-puertos-y-procesos-neutros.md) | Lógica | Implementada | normal | — |
-| 021 | [La forma de los comandos de recursos valida el contenido](../stories/montaje/historia-021-forma-de-los-comandos-contra-el-contenido.md) | Lógica | Implementada | normal | 002 |
+| 001 | [Códecs de ciclo de vida y necesidades](../stories/montaje/historia-001-codecs-de-ciclo-de-vida-y-necesidades.md) | Lógica | Hecha | normal | — |
+| 002 | [Códecs de recursos, reservas y transferencias](../stories/montaje/historia-002-codecs-de-recursos-reservas-y-transferencias.md) | Lógica | Hecha | normal | — |
+| 003 | [Franjas horarias en `data/` y su validador](../stories/montaje/historia-003-franjas-horarias-en-datos.md) | Datos | Hecha | **admin** (SimCli) | — |
+| 004 | [Lista única del juego base](../stories/montaje/historia-004-lista-unica-del-juego-base.md) | Integración | Hecha | **admin** (SimCli) | 003 |
+| 005 | [Operación «entre pasos» en los ejecutores](../stories/montaje/historia-005-operacion-entre-pasos.md) | Lógica | Hecha | normal | — |
+| 006 | [Muertes y nacimientos a varios suscriptores](../stories/montaje/historia-006-muertes-y-nacimientos-a-varios-suscriptores.md) | Lógica | Hecha | normal | — |
+| 007 | [`lifecycle.daily` como proceso](../stories/montaje/historia-007-paso-diario-del-ciclo-de-vida.md) | Lógica | Hecha | normal | 006 |
+| 008a | [`needs.step` como proceso](../stories/montaje/historia-008a-proceso-de-necesidades.md) | Lógica | Hecha | normal | 006 |
+| 008b | [`needs.shelter` y cambio de jornada como proceso](../stories/montaje/historia-008b-refugio-y-cambio-de-jornada.md) | Lógica | Hecha | normal | 007 |
+| 009 | [Puertos neutros y procesos neutros](../stories/montaje/historia-009-puertos-y-procesos-neutros.md) | Lógica | Hecha | normal | — |
+| 021 | [La forma de los comandos de recursos valida el contenido](../stories/montaje/historia-021-forma-de-los-comandos-contra-el-contenido.md) | Lógica | Hecha | normal | 002 |
 | 010a | [La raíz](../stories/montaje/historia-010a-la-raiz.md) | Integración | Hecha | normal | 001, 002, 006, 007, 008a, 008b, 009, 016, 021 |
-| 010b | [SimCli monta con la raíz](../stories/montaje/historia-010b-simcli-monta-con-la-raiz.md) | Integración | Implementada | **admin** (SimCli) | 004, 010a, 023 |
-| 011 | [Cargar por la raíz](../stories/montaje/historia-011-crear-y-cargar-por-la-raiz.md) | Integración | Implementada | normal | 005, 010a, 024, 025, 026 |
+| 010b | [SimCli monta con la raíz](../stories/montaje/historia-010b-simcli-monta-con-la-raiz.md) | Integración | Hecha | **admin** (SimCli) | 004, 010a, 023 |
+| 011 | [Cargar por la raíz](../stories/montaje/historia-011-crear-y-cargar-por-la-raiz.md) | Integración | Hecha | normal | 005, 010a, 024, 025, 026 |
 | 011b | [Crear por la raíz: entrega, registro de órdenes y auditoría](../stories/montaje/historia-011b-crear-por-la-raiz.md) | Integración | **Bloqueada** (023) | normal | 005, 010a, 011, 015, 023 |
 | 012 | [Puente necesidades–recursos](../stories/montaje/historia-012-puente-necesidades-recursos.md) | Integración | **Bloqueada** (ADR propio sin escribir) | normal | ADR del puente; 008a, 010a |
-| 013 | [`Game` monta con el ejecutor con hilo](../stories/montaje/historia-013-game-monta-con-hilo.md) | Integración/Visual | Implementada | normal | 004, 005, 010a, 010b, 023 |
+| 013 | [`Game` monta con el ejecutor con hilo](../stories/montaje/historia-013-game-monta-con-hilo.md) | Integración/Visual | Hecha | normal | 004, 005, 010a, 010b, 023 |
 | 014 | [Retirar `SubscriberPhase`](../stories/montaje/historia-014-retirar-subscriberphase.md) | Refactor | Lista | normal | 010a |
 | 015 | [Registro de órdenes en el guardado](../stories/montaje/historia-015-registro-de-ordenes-en-el-guardado.md) | Lógica | Lista | normal | 001, 002, 005 |
-| 016 | [Auditoría de conservación en la partida](../stories/montaje/historia-016-auditoria-de-conservacion.md) | Lógica | Implementada | normal | — |
+| 016 | [Auditoría de conservación en la partida](../stories/montaje/historia-016-auditoria-de-conservacion.md) | Lógica | Hecha | normal | — |
 | 017 | [Primera línea base del soak](../stories/montaje/historia-017-primera-linea-base-del-soak.md) | Integración | En curso | normal | 010b, 011 |
-| 018 | [El agua en la raíz](../stories/montaje/historia-018-agua-en-la-raiz.md) | Integración | Implementada | normal | 004, 010a; hidrologia 008, 011, 012, 014, 015, 016; render 021 |
+| 018 | [El agua en la raíz](../stories/montaje/historia-018-agua-en-la-raiz.md) | Integración | Hecha | normal | 004, 010a; hidrologia 008, 011, 012, 014, 015, 016; render 021 |
 | 019 | [Los caminos en la raíz](../stories/montaje/historia-019-caminos-en-la-raiz.md) | Integración | Lista | normal | 010a, 018, 020; caminos 010 a 023 |
 | 020 | [La terraformación en la raíz](../stories/montaje/historia-020-terraformacion-en-la-raiz.md) | Integración | Lista | normal | 004, 010a, 018; terraformación 001 a 022 (ver historia) |
-| 022 | [El valle a partir del contenido](../stories/montaje/historia-022-valle-desde-el-contenido.md) | Integración | Implementada | normal | 004, 010a; terraformación 001 |
-| 023 | [Crear una partida: el orquestador sobre la raíz](../stories/montaje/historia-023-creacion-por-el-orquestador-y-la-raiz.md) | Integración | Implementada | normal | 010a, 022; estado-de-la-partida 002, 004 |
+| 022 | [El valle a partir del contenido](../stories/montaje/historia-022-valle-desde-el-contenido.md) | Integración | Hecha | normal | 004, 010a; terraformación 001 |
+| 023 | [Crear una partida: el orquestador sobre la raíz](../stories/montaje/historia-023-creacion-por-el-orquestador-y-la-raiz.md) | Integración | Hecha | normal | 010a, 022; estado-de-la-partida 002, 004 |
 | 024 | [La raíz admite cargar](../stories/montaje/historia-024-raiz-apta-para-cargar.md) | Integración | Hecha | **admin** | 010a |
 | 025 | [Neutros de salud y suministro](../stories/montaje/historia-025-neutros-de-salud-y-suministro.md) | Integración | Hecha | **admin** (ADR) | 010a, 024 |
 | 026 | [Privación en el cierre del día](../stories/montaje/historia-026-muerte-por-privacion-en-el-cierre-del-dia.md) | Lógica | Hecha | **admin** | 025 |
-| 027 | [La carga compara los mods y los lados del mapa con la cabecera](../stories/montaje/historia-027-la-carga-compara-mods-y-lados.md) | Integración | Implementada | — | — |
-| 028 | [Al cargar mandan el paso del mundo y el calendario guardados](../stories/montaje/historia-028-mandan-el-paso-y-el-calendario-guardados.md) | Integración | Implementada | — | — |
-| 029 | [Parámetros del solver de agua](../stories/montaje/historia-029-parametros-del-solver-de-agua.md) | Datos | Implementada | normal | — |
-| 030 | [Celdas del río en el terreno inicial](../stories/montaje/historia-030-celdas-del-rio-en-el-terreno-inicial.md) | Integración | Implementada | normal | — |
+| 027 | [La carga compara los mods y los lados del mapa con la cabecera](../stories/montaje/historia-027-la-carga-compara-mods-y-lados.md) | Integración | Hecha | — | — |
+| 028 | [Al cargar mandan el paso del mundo y el calendario guardados](../stories/montaje/historia-028-mandan-el-paso-y-el-calendario-guardados.md) | Integración | Hecha | — | — |
+| 029 | [Parámetros del solver de agua](../stories/montaje/historia-029-parametros-del-solver-de-agua.md) | Datos | Hecha | normal | — |
+| 030 | [Celdas del río en el terreno inicial](../stories/montaje/historia-030-celdas-del-rio-en-el-terreno-inicial.md) | Integración | Hecha | normal | — |
 
 001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018, 019 y 020 conectan el agua, los caminos y la terraformación a la raíz cuando sus épicas entregan el código. 021 sale de la [revisión de código de montaje](../../production/informes/revisiones/codigo-montaje-2026-12-12.md) (I-1) y va antes de 010a. 022 y 023 salen de D15 y D16 (2026-12-12): conectan el orquestador de ADR-0024 con la raíz.
 

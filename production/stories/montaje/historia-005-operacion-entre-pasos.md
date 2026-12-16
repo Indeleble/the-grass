@@ -1,7 +1,7 @@
 # Historia 005: Operación «entre pasos» en los dos ejecutores; guardado y publicación por ella
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -82,3 +82,6 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simu
 2. `RunBetweenSteps` pasaba de las 30 líneas — Consecuencia: mantenimiento — Propuesta: arreglado (`refactor(montaje-005)`).
 3. `InlineSimulationRunner.RunBetweenSteps` llamado desde dentro de un paso actúa a mitad de paso, así que `TakeBetweenSteps` copiaría un estado a medias — Consecuencia: un llamante del hilo de la simulación que use la vía equivocada guarda mal sin aviso (hoy no hay ninguno) — Propuesta: deuda (disparador: historia 011 o 013, al cablear el guardado; lanzar si el mundo está dando un paso).
 4. `ThreadedSimulationRunner` supera las 300 líneas (unas 390) — Consecuencia: mantenimiento — Propuesta: deuda (disparador: la próxima operación que se añada al ejecutor).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

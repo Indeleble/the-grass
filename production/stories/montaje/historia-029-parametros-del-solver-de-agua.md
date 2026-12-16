@@ -1,7 +1,7 @@
 # Historia 029: Parámetros del solver de agua que la raíz puede leer
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
@@ -71,3 +71,5 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `WaterCoreParameters.cs`, `WaterCoreBinding.cs`, `core.jsonc`, `core.schema.json`, `WaterCoreDataTests.cs`
 1. `min_flow_depth_m` no tiene máximo en el esquema (ni la historia ni la especificación dan uno) — Consecuencia: un mod con un valor grande (p. ej. 1) deja el agua superficial parada sin error al cargar — Propuesta: deuda (disparador: un rango en agua-nucleo o el primer mod que cambie parámetros del agua). **Resuelta (D55, 2026-12-13):** máximo 0,01 m en el esquema; un valor mayor falla nombrando archivo y clave (test `f37add25`, después el esquema). No queda deuda.
 
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

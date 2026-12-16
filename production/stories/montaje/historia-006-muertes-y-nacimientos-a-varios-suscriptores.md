@@ -1,7 +1,7 @@
 # Historia 006: Muertes y nacimientos hacia varios suscriptores
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -74,3 +74,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: LifecycleSubscribers.cs, NeedsLifecycleEvents.cs
 Automáticas: OK (batería de la historia) · ADR-0029: COMPLIANT · Arquitectura: CLEAN · TDD: OK (d9f294e8 antes que bbc9c36e)
 1. Los manejadores siguen aceptando un único oyente cualquiera — Consecuencia: la raíz podría pasarles necesidades directamente y recursos no soltaría reservas — Propuesta: la raíz (010a) les pasa `LifecycleSubscribers`; lo cubre su test de montaje.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

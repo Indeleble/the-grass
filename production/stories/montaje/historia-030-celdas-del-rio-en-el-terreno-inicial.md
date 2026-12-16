@@ -1,7 +1,7 @@
 # Historia 030: Las celdas de entrada y salida del río llegan en el terreno inicial
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -60,3 +60,6 @@ N/A — implementar contra los criterios de aceptación.
 ## Revisión de código
 Fecha: 2026-12-13 · Veredicto: APPROVED · Archivos: `InitialTerrain.cs`, `TerrainHandOff.cs`, `RiverCellsHandOffTests.cs`, `TerrainHandOffTests.cs`
 ADR-0009 D11 y ADR-0029 D3, manifiesto 2026-12-12b: cumple. TDD: `a9c8dec7` (test) antes que `ea770a2e` (implementación). Sin cambios obligatorios ni sugerencias.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

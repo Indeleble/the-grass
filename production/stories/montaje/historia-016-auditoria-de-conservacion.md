@@ -1,7 +1,7 @@
 # Historia 016: Auditoría de conservación en la partida
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -80,3 +80,6 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simu
 1. `ConservationCheck` asigna memoria en cada paso (`Check` copia todos los sitios) — Consecuencia: el coste crece con los sitios y los lotes — Propuesta: medir con SimCli; si se nota, comprobar al cierre del día (nota de implementación).
 2. `resources.audit` es un proceso nuevo que no está en las notas de ADR-0002 ni en el glosario de identificadores — Consecuencia: la lista dorada de 010a no tiene fuente documental — Propuesta: deuda (disparador: 010a).
 3. Nadie registra `ConservationCheck` ni lee `Violations` todavía — Consecuencia: en una partida la comprobación no corre hasta montar la raíz — Propuesta: deuda (disparador: 010a registra el proceso; 010b lo escribe en el informe de SimCli).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)
