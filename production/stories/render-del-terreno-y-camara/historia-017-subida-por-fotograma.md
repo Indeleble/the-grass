@@ -1,13 +1,13 @@
 # Historia 017: Subida de las ediciones del terreno con tope
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (permisos de la historia 016)
+> **Estado**: Implementada (revisada; capturas pendientes de la revisión del usuario)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-017-subida-por-fotograma
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Condición previa**: permisos de la historia 016.
@@ -47,8 +47,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: medición y capturas en `production/informes/`.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainUploadPumpTests"` — 11 de 11 fallan con `System.NotImplementedException` en `TerrainUploadPump` (commit `979806d0`).
+**Verde final** (lo rellena /dev-story): los 11 en verde (`e75fdb99`); rápidas de la solución: 1.434 de Presentation y 7.992 de Simulation, 0 fallos; `dotnet format --verify-no-changes` limpio; `Game` compila sin warnings. Sin carpetas con lentas tocadas. Soak N/A (no cambia la simulación).
+**Criterios**: [x] tope de 2 regiones y 32 trozos, y todos terminan subiéndose — `TerrainUploadPumpTests` · [x] `FullSnapshot` fuera del tope — `Clear_*` para la bomba y, en Godot, 4 regiones en 430 ms sin nada pendiente después · [x] medición: p99 1,99 ms (sin margen) · [x] capturas de la obra de 144 trozos en 5 fotogramas. Informe y capturas: `production/informes/capturas/2026-12-16-render-017-medida.md`.
+**Lo que no cuadraba**: el adaptador de la 016 no bajaba `edited` tras `update_maps`, así que cada fotograma volvía a subir todas las regiones (p99 16,71 ms). Corregido en `9717fa3a`, junto con pedir solo el mapa de alturas en las ediciones. **Desviación**: la corrección no tiene test automático que falle antes (`Presentation.Tests` no puede cargar Godot); su evidencia es la medición antes y después.
+**Archivos, además de los previstos**: `src/Presentation/View/TerrainUploadPump.cs` (el reparto, para poder probarlo sin Godot; reclamado por la sesión).
+
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión con `/revisar-codigo`, misma sesión, sin subagentes) · Archivos: `TerrainUploadPump.cs`, `TerrainUploader.cs`, `ITerrainView.cs`, `Terrain3DView.cs`, `TerrainUploadPumpTests.cs`. Sin cambios obligatorios.
+1. `CommitUploads` pide solo el mapa de alturas, que es lo único que se escribe hoy — Consecuencia: cuando se suba el color por sustrato (ADR-0017 D3), las ediciones no cambiarían de color — Propuesta: deuda (disparador: la historia que escriba el mapa de color o suba la columna).
+2. `TerrainUploader` exige llamar a `UploadSnapshot` tras aplicar cada `FullSnapshot` y antes del primer `UploadFrame` — Consecuencia: sin ello, `UploadFrame` lanza en una partida nueva y una carga a media partida sube el mapa con tope — Propuesta: deuda (disparador: render 019, que lo conecta).
+3. El p99 medido es 1,99 ms con un límite de 2, en una sola pasada Debug — Consecuencia: un equipo o una escena algo más cargados incumplen el presupuesto — Propuesta: volver a medir en la escena del valle (render 019).
 
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-016-adaptador-de-terrain3d.md, production/stories/render-del-terreno-y-camara/historia-001-publicador-del-terreno.md y production/stories/publicacion-a-la-vista/historia-016-tope-de-subidas-al-render.md
