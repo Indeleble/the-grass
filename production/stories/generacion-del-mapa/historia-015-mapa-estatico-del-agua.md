@@ -1,7 +1,7 @@
 # Historia 015: Mapa estático del agua y orillas
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -75,3 +75,6 @@ No se cierra. `StaticWaterMapTests` pasa (también su barrido de 100 semillas, s
 - Pendiente del cauce 0,005, `HundredSeeds_MeetTheGuaranteesAtTheExtremeGradients`: CA-12d en unas 50 de las 100 semillas. Con 0,0002, CA-12c en `valle-13` y CA-12d en `valle-57`.
 Falta explicar por qué difieren los dos barridos y corregir la causa. Siguiente paso: `/dev-story`, junto con la 019. TD-420 sigue abierta.
 El resto de la definición de hecho se cumple (build, format, tests de la suite, revisión APPROVED WITH SUGGESTIONS); sin soak.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

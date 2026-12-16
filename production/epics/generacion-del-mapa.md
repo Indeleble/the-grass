@@ -43,7 +43,7 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 012 | Drenaje y registro | Lógica | Hecha | ADR-0009 |
 | 013 | Afloramientos y roca | Lógica | Hecha | ADR-0009 |
 | 014 | Forma del valle y estratos | Lógica | Hecha | ADR-0009, ADR-0008 |
-| 015 | Mapa estático del agua | Lógica | Implementada (BLOCKED: CA-12c y CA-12d) | ADR-0009 |
+| 015 | Mapa estático del agua | Lógica | Hecha | ADR-0009 |
 | 016 | Vegetación de arranque | Lógica | Hecha | ADR-0009 |
 | 017 | Dispersas, ribera y nopalera | Lógica | Hecha | ADR-0009 |
 | 018 | Entrega, hash y trozo suelto | Integración | Hecha | ADR-0009 |
