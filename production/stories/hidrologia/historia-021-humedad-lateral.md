@@ -6,7 +6,7 @@
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/hidrologia-021-humedad-lateral
-> **Versión del manifiesto**: 2026-12-08b
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-11
 
 ## Contexto

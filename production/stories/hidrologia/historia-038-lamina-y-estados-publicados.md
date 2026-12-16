@@ -24,6 +24,15 @@
 - [ ] CA-08e: 30 días con río, tormentas y evaporación; al cerrar cada día, la profundidad publicada es ≥ `profundidad_visible_min_m` si y solo si el estado es Con agua o Inundado, y el estado no cambia entre dos cierres.
 - [ ] CA-18d: lo que hidrología publica no incluye el nivel de crecida, ninguna previsión ni estado de tablero; ningún sitio de la llanura está Inundado mientras no llega el agua y sí al cubrirlo; (r53) bajo la pasarela solo se publica la cota de la superficie del agua de cada paso. Camino y pasarela son dobles del test (caminos sin implementar).
 
+## Notas de implementación
+- Manifiesto 2026-12-12b (ADR-0029 D3, D4, D7): lo que se publique sale de procesos registrados por la raíz (lista dorada de orden si cambia). Hoy la humedad de los estados por celda la da el neutro `AbsentCellMoisture`; el criterio no depende de ella.
+
+## Presupuesto de rendimiento
+`[PREGUNTA: aplicada la recomendada: lo que esta historia añade a la publicación ≤ 2 ms por cierre de día a 4 km en la máquina de referencia de agua-nucleo §10, sin ningún recorrido del mapa nuevo por paso. Valor propuesto para data/water/core/core.jsonc como water_states_publish_budget_ms = 2; se anota en Evidencias, la clave no se añade hasta que algo la lea.]`
+
+## Fuera de alcance
+- Dibujar el agua (render 026). Los avisos (interfaz). Caminos y pasarela reales (aquí, dobles). La foto de H (034b). La GPU.
+
 ## Archivos
 - src/Simulation/Water/WaterPublication.cs
 - src/Simulation/Water/WaterProcesses.cs

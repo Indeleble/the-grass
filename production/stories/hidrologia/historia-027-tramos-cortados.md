@@ -6,8 +6,8 @@
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: historia/hidrologia-027-tramos-cortados
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -31,6 +31,7 @@
 
 ## Notas de implementación
 - Las secciones (celdas de orilla a orilla por punto de la línea central) llegan como argumento.
+- Manifiesto 2026-12-12b (ADR-0029 D3, D4): si la evaluación entra como proceso nuevo o con una arista nueva, la registra la raíz y se actualiza la lista dorada de orden.
 
 ## Fuera de alcance
 - La capa de la interfaz.

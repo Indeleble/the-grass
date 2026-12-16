@@ -6,8 +6,8 @@
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/hidrologia-028-nivel-de-crecida
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -30,7 +30,8 @@
 - [ ] Devuelve el nivel de la celda de cauce más cercana al punto de inicio, para la garantía de generación.
 
 ## Notas de implementación
-- `[PREGUNTA: aplicada la recomendada]` El régimen estacionario se calcula con el mismo método no explícito de la historia 009 y el caudal de pico.
+- `[confirmada por el usuario, 2026-12-16]` El régimen estacionario se calcula con el mismo método no explícito de la historia 009 y el caudal de pico.
+- Comprobado en el código (2026-12-16): `ChannelSteadyDepth.Metres` devuelve hoy **una sola profundidad para todo el río** (trata el cauce entero como un tramo: anchura media y pendiente media) y `WaterSettlingStart` la usa como punto de partida. CA-18a pide nivel **por celda**: esa profundidad no vale como resultado, solo como estado inicial de la iteración, y el test usa un cauce con dos anchuras o dos pendientes en el que el nivel difiera entre tramos.
 
 ## Fuera de alcance
 - La comprobación sobre semillas (CA-18c, con generación).

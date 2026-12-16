@@ -24,6 +24,14 @@
 - [ ] CA-19d: corte de 0,5 m en limo sobre limo (W = 150, sin lámina nueva) y sobre grava (W_max = 110, W = 110, lámina +40 mm); el agua total de la celda se conserva.
 - [ ] (reescrito r53) GIVEN una celda rellenada con grava sobre limo WHEN llega a la gemela su trozo sucio con las capas ya recalculadas por 017 (W_max, k, W_campo) THEN el núcleo recorta W al nuevo W_max y pasa el exceso a la lámina en 0,1 L enteros con resto por celda; el agua total de la celda se conserva (ADR-0013 D9). Recalcular las capas es de 017, no de esta historia.
 
+- [ ] Determinismo: con varias celdas en varios trozos sucios, el resultado (W, restos y lámina) es igual bit a bit con 1 y con 16 hilos y con las ediciones recibidas en otro orden; los trozos sucios se procesan en orden de índice.
+
+## Presupuesto de rendimiento
+`[PREGUNTA: aplicada la recomendada: coste proporcional a los trozos sucios, ≤ 0,2 ms por trozo de 16 × 16 en la máquina de referencia de agua-nucleo §10 y 0 sin ediciones. Valor propuesto para data/water/core/core.jsonc como soil_edit_budget_ms_per_chunk = 0.2; se anota en Evidencias, la clave no se añade hasta que algo la lea.]`
+
+## Fuera de alcance
+- Recalcular W_max, k y W_campo (017). Quién hace el corte o el relleno (terraformación). La misma regla en GPU (039c). Hash y guardado (033b).
+
 ## Archivos
 - src/Simulation/Water/SoilColumnEdits.cs (nuevo)
 - src/Simulation/Water/SoilStep.cs
@@ -39,8 +47,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 007, 017, 032.
-- Desbloquea: 039 (la GPU repite la regla).
+- Depende de: 007, 017, 032b.
+- Desbloquea: 039c (la GPU repite la regla).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -6,8 +6,8 @@
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: historia/hidrologia-022-calendario-de-humedad
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -30,15 +30,14 @@
 - [ ] Un parámetro que no permita un subpaso por paso (N > 1.440 − R_h) lanza al construir.
 
 ## Notas de implementación
-- El planificador solo dice cuándo y con qué Δt; quien ejecuta es la gemela (018–021) en su integración posterior con `IWaterSolver`.
-- La integración dentro de la petición del agua de la subfase 2b se hace aquí solo si los contratos lo permiten sin tocar más de 6 archivos; si no, se para y se consulta.
+- El planificador solo dice cuándo y con qué Δt; quien ejecuta es la gemela (018–021) en su integración posterior con `IWaterSolver` (032a), y quien lo llama en la partida es la 033a.
+- Esta historia **no añade ningún campo a `WaterStepInput`**: lo añade la 032a. `RiverlessWaterSolver` copia hoy los campos uno a uno (`src/Simulation/Session/SessionWater.cs:114-124`), así que un campo añadido aquí se perdería sin avisar en las partidas sin río.
 
 ## Fuera de alcance
-- La foto de H (publicación).
+- Meter el subpaso en la entrada del paso y ejecutarlo (032a) o llamarlo desde la partida (033a). La foto de H (034a, 034b).
 
 ## Archivos
 - src/Simulation/Water/SoilSubstepPlanner.cs
-- src/Simulation/Water/WaterStepInput.cs
 - tests/Simulation.Tests/Water/SoilSubstepPlannerTests.cs
 
 ## Casos de prueba
@@ -51,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-002-estado-y-contratos.md; historia-011-datos-de-hidrologia.md
-- Desbloquea: Ninguna
+- Desbloquea: 032a, 033a, 037
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

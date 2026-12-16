@@ -6,8 +6,8 @@
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/hidrologia-024-aportes-y-saldo
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -26,7 +26,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-15d, CA-15f y CA-15i: un aporte nunca pasa del saldo del propio sistema.
-- [ ] CA-15e: un aporte al suelo llena el hueco y el exceso pasa a la lámina.
+- [ ] CA-15e, solo la lógica pura: dados W, W_max y un aporte al suelo, el cálculo devuelve cuánto entra en el suelo (hasta llenar el hueco) y cuánto pasa a la lámina, y la suma es el aporte. No se aplica dentro de un paso: hasta la 032a no hay entrada hacia el suelo, y es ella la que lo comprueba dentro del paso. `[PREGUNTA: aplicada la recomendada: acotar CA-15e a lógica pura aquí en vez de moverlo entero a la 032a]`
 - [ ] CA-15h (parte del saldo): en el mismo paso, un aporte no puede usar el saldo de una extracción aún sin respuesta (salvo el traslado, que cierra en el acto), y el resultado es igual con cualquier orden de llegada.
 - [ ] CA-15k: el saldo sube lo servido, no lo pedido; el traslado queda en 0; guardar y cargar con peticiones sin respuesta da el mismo hash.
 - [ ] El saldo y las peticiones sin respuesta entran en el hash y en el guardado.
@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-006-entradas-y-extracciones.md; historia-015-procesos-del-paso-y-hash.md; historia-016-guardado-del-agua.md; historia-018-infiltracion-en-dos-clases.md
-- Desbloquea: Ninguna
+- Desbloquea: 032a, 034b, 036, 039c
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

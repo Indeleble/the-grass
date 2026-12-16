@@ -1,7 +1,7 @@
 # Épica: Hidrología
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 49 (1 hecha, 30 implementadas sin cerrar, 18 listas; contadas en las cabeceras el 2026-12-14)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 62 (35 hechas, 22 listas y 5 partidas; contadas en las cabeceras el 2026-12-16)
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
-> **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
+> **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
 
 ## Visión general
 Toda el agua del valle: río de entrada y salida, lámina superficial, lluvia, infiltración, humedad del suelo, acuífero, extracciones y aportes, y los estados diarios por celda y por tramo. Primero la **gemela en CPU** dentro de `src/Simulation` (sirve a tests, SimCli y soak, y desbloquea el asentamiento de la generación); el solver de GPU va al final, detrás de `IWaterSolver`.
@@ -78,21 +78,32 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 029f | La lámina pedida entra en el hash al publicarse | Lógica | Hecha | 0001, 0002, 0012 | P-W |
 | 030 | Correcciones de la gemela y decisiones D8 a D10 | Lógica | Hecha | 0001, 0004 | P-W |
 | 031 | Estabilidad de la lámina en llano | Lógica | Hecha | 0001 | P-W y `data/water/core/` |
-| 032 | La humedad corre dentro del paso de la gemela | Integración | Lista | 0013 | P-W |
-| 033 | Cierre del día de la humedad y el acuífero, hash y guardado | Integración | Lista | 0013, 0012 | P-W |
-| 034 | Publicación de la foto de H | Integración | Lista | 0013, 0010 | P-W |
+| 032 | La humedad corre dentro del paso de la gemela (índice) | Integración | Partida | 0013 | P-W |
+| 032a | El subpaso normal de humedad en la gemela (CA-43, 45, 15e) | Integración | Lista | 0013 | P-W |
+| 032b | Tormenta, factor y sumas de percolación en la gemela (D19) | Integración | Lista | 0013 | P-W |
+| 033 | Cierre del día de la humedad y el acuífero, hash y guardado (índice) | Integración | Partida | 0013, 0012 | P-W |
+| 033a | Cierre del día y montaje del suelo en la partida (CA-44) | Integración | Lista | 0013, 0002, 0029 | P-W |
+| 033b | Hash y guardado de la humedad y el acuífero (CA-22a, 22d) | Integración | Lista | 0013, 0012, 0002 | P-W |
+| 034 | Publicación de la foto de H (índice) | Integración | Partida | 0013, 0010 | P-W |
+| 034a | Foto de H y su puerto en el solver, con decoradores y stub de GPU | Integración | Lista | 0013 | P-W, P-G |
+| 034b | Publicación de la foto, capa dispersa, hash y guardado | Integración | Lista | 0013, 0010 | P-W |
 | 035 | Agua del suelo al cortar o rellenar (CA-19d) | Lógica | Lista | 0013, 0008 | P-W |
 | 036 | Saldo de agua del valle (CA-02a, 02b, 06b, 20c) | Integración | Lista | 0001, 0013, 0020 | P-W |
 | 037 | Tasas lentas, primer día y fechas (CA-28, 28c, 31, 32) | Integración | Lista | 0013, 0002 | P-W |
 | 038 | Lámina y estados publicados (CA-08e, 18d) | Integración | Lista | 0001, 0002 | P-W |
-| 039 | Núcleo de humedad en GPU | Integración | Lista | 0013 | P-W, P-G |
+| 039 | Núcleo de humedad en GPU (índice) | Integración | Partida | 0013 | P-W, P-G |
+| 039a | Humedad en GPU: búferes y sombreador del subpaso normal | Integración | Lista | 0013 | P-G |
+| 039b | Humedad en GPU: foto, percolación e hilo de render | Integración | Lista | 0013 | P-G |
+| 039c | Humedad en GPU: paridad de tormenta, cortes, aportes y películas | Integración | Lista | 0013 | P-G |
 | 040 | Las películas no activan trozos (D19; antes de la 029) | Lógica | Hecha | 0001 | P-W |
 | 041 | Un fallo a mitad de paso no deja el solver a medias (H3) | Lógica | Hecha | 0001, 0020 | P-W |
 | 042 | Acceso público mínimo al agua para el solver de GPU (D39) | Lógica | Hecha | 0001 | P-W |
 | 043 | Acarreo entero del resto por cara (D40) | Lógica | Hecha | 0001, 0004 | P-W |
 | 044 | Activar solo el trozo vecino al que el agua puede llegar (D103), gemela y GPU | Lógica | Hecha | 0001 | P-W, P-G |
 | 045 | Cierre limpio de Godot con el agua en la GPU (TD-514, TD-515) | Integración | Hecha | 0001 | P-G |
-| 046 | Repartir los subpasos del agua entre fotogramas, con presupuesto de GPU (TD-485; tras render 026) | Integración | Lista | 0001, 0002, 0010 | P-G |
+| 046 | Repartir los subpasos del agua entre fotogramas, con presupuesto de GPU (TD-485; índice) | Integración | Partida | 0001, 0002, 0010 | P-G |
+| 046a | El presupuesto de GPU del solver por fotograma, en datos | Datos | Lista | 0001, 0007 | — |
+| 046b | Bomba de subpasos entre fotogramas (TD-485; tras render 026) | Integración | Lista | 0001, 0002, 0010 | P-G |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
@@ -106,8 +117,8 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | CA-19d | Historia 035 |
 | CA-28, 28c, 31, 32 | Historia 037 |
 | CA-19g | [Montaje 019](../stories/montaje/historia-019-caminos-en-la-raiz.md) (CA-MON019-7): solo se puede comprobar con la pasarela montada |
-| Publicación de la foto de H | Historia 034 (antes, 032 y 033) |
-| Núcleo de humedad en GPU | Historia 039 |
+| Publicación de la foto de H | Historias 034a y 034b |
+| Núcleo de humedad en GPU | Historias 039a a 039c |
 | CA-15g (molino) | Excluido: no hay molino ni lectura de caudal por celda; la define la historia que traiga el molino (TD-434) |
 | CA-28b (valle entero) | Excluido: es una medida sin umbral que fija el spike R-04 (TD-435) |
 | CA-33, parte de `tormentas_por_estacion` | Excluido hasta que el parámetro exista en `data/` (es de clima; TD-436). `dias_pico_crecida` es de la historia 011 |

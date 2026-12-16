@@ -6,8 +6,8 @@
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/hidrologia-026-inundacion
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-11
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -16,7 +16,7 @@
 **Requisitos**: TR-agua-021
 **ADR**: ADR-0022 — Avisos (aprobado), D5; ADR-0001
 **Resumen del ADR**: hidrología publica la lista de sitios que entran y la de los que salen de Inundado, en orden de índice.
-**Versión del ADR**: la vigente al empezar
+**Versión del ADR**: ADR-0022 2026-12-03 · ADR-0001 2026-11-29 (con sus notas)
 **Ensamblado**: Simulation
 **APIs de Godot**: Ninguna (solo Simulation)
 **Reglas del manifiesto (esta capa)**:
@@ -29,9 +29,11 @@
 - [ ] CA-17b: histéresis estricta.
 - [ ] CA-17d: la orilla es la más alta de los puntos cercanos dentro de `tolerancia_orilla_m`.
 - [ ] CA-47: listas de entradas y salidas.
+- [ ] Determinismo de las listas: la de entradas y la de salidas van en orden creciente de índice de celda y son idénticas, elemento a elemento, en dos ejecuciones con la misma lámina y con el cauce y sus puntos pasados en otro orden.
 
 ## Notas de implementación
 - La línea central del cauce con su fondo y profundidad llega como argumento (generación).
+- Manifiesto 2026-12-12b (ADR-0029 D3, D4): si la evaluación entra como proceso nuevo o con una arista nueva, la registra la raíz y se actualiza la lista dorada de orden.
 
 ## Fuera de alcance
 - El aviso (interfaz/avisos).

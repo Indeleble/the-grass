@@ -30,6 +30,9 @@
 - `WaterBalance` junta lo que ya cuenta cada pieza; es diagnóstico, no estado. Lo reutiliza el soak (CA-25).
 - Un balance que no cierra es un fallo de la pieza que lo pierde: se anota y se consulta, no se corrige aquí.
 
+## Fuera de alcance
+- Corregir una pieza que pierda agua (se anota y se consulta). El soak largo (CA-25). Plantas reales (aquí, un doble). La GPU. Mostrar el saldo al jugador.
+
 ## Archivos
 - src/Simulation/Water/WaterBalance.cs (nuevo)
 - src/Simulation/Water/WaterSimulation.cs
@@ -44,7 +47,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 007, 013, 014, 021, 024, 027, 033 (y con ella 018, 020, 023 y 032).
+- Depende de: 007, 013, 014, 021, 024, 027, 033b (y con ella 018, 020, 023, 032a, 032b y 033a).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
