@@ -174,6 +174,24 @@ public class PreviewQueryTests
         Assert.True(query.CanConfirm);
     }
 
+    // A failure result needs a text: without one, the thread executor would never leave a result.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnExceptionWithAnEmptyMessage_IsAnErrorStateNamingItsType(bool threaded)
+    {
+        _evaluator.FailWith = new InvalidOperationException(string.Empty);
+        var query = new PreviewQuery<int>(_evaluator, threaded ? new ThreadPreviewExecutor() : new InlinePreviewExecutor());
+
+        query.Request("road", 1, 1, _capture);
+        Settle(query);
+
+        var current = query.Current!;
+        Assert.False(current.Succeeded);
+        Assert.Equal(nameof(InvalidOperationException), current.Error);
+        Assert.False(query.CanConfirm);
+    }
+
     // CA-H012-5
     [Fact]
     public void TheThreadExecutor_AnswersLikeTheInlineOne_ForTheSameRequests()
