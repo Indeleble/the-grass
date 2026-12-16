@@ -48,12 +48,16 @@ public sealed class ClearingOfStores(
     }
 
     /// <summary>Empties a store of what the footprint treads on, if it can be done now.</summary>
-    public ClearingResult Clear(SiteId store, IReadOnlyCollection<CellIndex> footprint, IStorageSites storage)
+    /// <param name="orders">Their segments may have something set aside in a stockpile: it follows the content.
+    /// </param>
+    public ClearingResult Clear(
+        SiteId store, IReadOnlyCollection<CellIndex> footprint, IStorageSites storage, WorkOrders orders)
     {
         ArgumentNullException.ThrowIfNull(footprint);
         ArgumentNullException.ThrowIfNull(storage);
+        ArgumentNullException.ThrowIfNull(orders);
         return stockpiles.OfSite(store) is { } id
-            ? ClearStockpile(id, footprint, storage)
+            ? ClearStockpile(id, footprint, storage, orders)
             : ClearStorage(store, footprint);
     }
 
@@ -69,7 +73,7 @@ public sealed class ClearingOfStores(
     }
 
     private ClearingResult ClearStockpile(
-        StockpileId id, IReadOnlyCollection<CellIndex> footprint, IStorageSites storage)
+        StockpileId id, IReadOnlyCollection<CellIndex> footprint, IStorageSites storage, WorkOrders orders)
     {
         stockpiles.TryGet(id, out var source);
         if (source.IsWet)
@@ -78,13 +82,13 @@ public sealed class ClearingOfStores(
         }
 
         var rooms = RoomsOutside(id, footprint);
-        var lots = stockpiles.LotsOf(id).ToArray();
-        if (lots.Sum(lot => lot.Quantity) > rooms.Sum(room => room.Free))
+        if (stockpiles.ContentOf(id) > rooms.Sum(room => room.Free))
         {
             return new ClearingResult(ClearingOutcome.NoRoom, []);
         }
 
-        foreach (var lot in lots)
+        new SetAsideRelocation(orders, source.Site, rooms).Run(storage);
+        foreach (var lot in stockpiles.LotsOf(id).ToArray())
         {
             Carry(source.Site, lot, rooms, storage);
         }
@@ -102,10 +106,16 @@ public sealed class ClearingOfStores(
     [
         .. placement.ReceiversFor(source)
             .Where(id => stockpiles.TryGet(id, out var other) && !other.Cells.Any(footprint.Contains))
-            .Select(id => new Room(id, stockpiles.Capacity.CubicCentimetres - stockpiles.ContentOf(id))),
+            .Select(id => new Room(id, SiteOf(id), stockpiles.Capacity.CubicCentimetres - stockpiles.ContentOf(id))),
     ];
 
-    // What is set aside goes with its reservation; the rest is free and just moves.
+    private SiteId SiteOf(StockpileId id)
+    {
+        stockpiles.TryGet(id, out var stockpile);
+        return stockpile.Site;
+    }
+
+    // What is still set aside, which is of no segment, goes with its reservation; the rest is free and just moves.
     private void Carry(SiteId source, Lot lot, List<Room> rooms, IStorageSites storage)
     {
         var setAside = lot.Quantity - storage.FreeAt(source, lot.Variant);
@@ -114,15 +124,14 @@ public sealed class ClearingOfStores(
         {
             var share = Math.Min(left, rooms[at].Free);
             var withReservation = Math.Min(share, setAside);
-            stockpiles.TryGet(rooms[at].Id, out var target);
             if (withReservation > 0)
             {
-                reservations.Follow(source, target.Site, lot.Variant, withReservation);
+                reservations.Follow(source, rooms[at].Site, lot.Variant, withReservation);
             }
 
             if (share > withReservation)
             {
-                storage.Move(source, target.Site, lot.Variant, share - withReservation);
+                storage.Move(source, rooms[at].Site, lot.Variant, share - withReservation);
             }
 
             setAside -= withReservation;
@@ -130,6 +139,4 @@ public sealed class ClearingOfStores(
             rooms[at] = rooms[at] with { Free = rooms[at].Free - share };
         }
     }
-
-    private readonly record struct Room(StockpileId Id, long Free);
 }

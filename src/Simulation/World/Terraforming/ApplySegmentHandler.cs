@@ -86,7 +86,7 @@ public sealed class ApplySegmentHandler(
         var footprint = EmptyingFootprint(emptying.Order);
         foreach (var store in clearing!.StoresOn(cells))
         {
-            var result = clearing.Clear(store.Site, footprint, storage);
+            var result = clearing.Clear(store.Site, footprint, storage, orders);
             foreach (var edit in result.Edits)
             {
                 StockpileHandler.KeepOccupancy(editor, edit);

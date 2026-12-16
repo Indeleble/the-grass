@@ -203,7 +203,7 @@ public class ClearingOfStoresTests
         // What the handler of the clearing does: ask, and apply the edits it is given.
         public ClearingOutcome Clear(SiteId store, IReadOnlyCollection<CellIndex> footprint)
         {
-            var result = Clearing.Clear(store, footprint, Storage);
+            var result = Clearing.Clear(store, footprint, Storage, new WorkOrders());
             foreach (var edit in result.Edits)
             {
                 StockpileHandler.KeepOccupancy(Editor, edit);
