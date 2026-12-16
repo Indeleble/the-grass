@@ -165,6 +165,72 @@ public sealed class FootbridgeCrossingTests
         Assert.DoesNotContain("junction_on_crossing", part.Reasons.Select(reason => reason.Code));
     }
 
+    // Rule 9: the road under a deck may have a node there, between two of its sections.
+    [Fact]
+    public void Deck_OverANodeOfARoad_DoesNotJoinIt()
+    {
+        var network = new RoadTestNetwork();
+        network.AddSection(new(63_000, 81_000), Ground, new(63_000, Z), Ground, 1_500, RoadProfileMode.FixedGrade);
+        network.AddSection(new(63_000, Z), Ground, new(63_000, 121_000), Ground, 1_500, RoadProfileMode.FixedGrade);
+
+        var part = Assert.Single(
+            Evaluate(Plan(Footbridge(60_000, 9_000, 30_000)), new RoadTestWorld(network, Flat)).Parts);
+
+        AssertBuildableOr(true, string.Empty, part);
+    }
+
+    // The road at x = 63 m put a pillar of the deck in column 33; splitting that road later moves no pillar.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PillarsOfABuiltDeck_DoNotMoveWhenTheRoadUnderItIsSplit(bool isSplit)
+    {
+        var network = new RoadNetwork(4, 4, 64_000);
+        var older = network.AddRoad();
+        var (south, north) = (new Mm2(63_000, 81_000), new Mm2(63_000, 121_000));
+        var (from, to) = (network.AddNode(south, Ground), network.AddNode(north, Ground));
+        var road = network.AddSection(StraightDraft(older, (from, south), (to, north), Dirt, 1_500));
+        Build(network, road);
+        var (west, east) = (new Mm2(60_000, Z), new Mm2(80_000, Z));
+        Build(network, network.AddSection(StraightDraft(
+            network.AddRoad(),
+            (network.AddNode(west, Ground + 30_000), west), (network.AddNode(east, Ground + 30_000), east),
+            Deck, DeckWidth)));
+        if (isSplit)
+        {
+            var cut = new Mm2(63_000, 88_000);
+            var node = network.AddNode(cut, Ground);
+            network.Split(road, [
+                StraightDraft(older, (from, south), (node, cut), Dirt, 1_500),
+                StraightDraft(older, (node, cut), (to, north), Dirt, 1_500),
+            ]);
+        }
+
+        var plan = Plan(new RoadPlanSection(
+            new Stroke(
+                [new StrokePoint(new(67_000, 92_000), HeightTenthMm: Ground),
+                    new StrokePoint(new(67_000, 110_000), HeightTenthMm: Ground)],
+                [default(Primitive)]),
+            1_500,
+            Dirt,
+            RoadProfileMode.FixedGrade));
+
+        var part = Assert.Single(Evaluate(plan, new RoadTestWorld(network, Flat)).Parts);
+
+        AssertBuildableOr(false, "crosses_pier", part);
+    }
+
+    private static RoadSectionDraft StraightDraft(
+        RoadId road, (RoadNodeId Id, Mm2 At) start, (RoadNodeId Id, Mm2 At) end, int typeId, int widthMm) => new(
+        road, start.Id, end.Id, typeId, widthMm, RoadPlanMode.Straight, RoadProfileMode.FixedGrade,
+        new Stroke([new StrokePoint(start.At), new StrokePoint(end.At)], [default(Primitive)]));
+
+    private static void Build(RoadNetwork network, RoadSectionId id)
+    {
+        network.Transition(id, RoadSectionState.UnderConstruction);
+        network.Transition(id, RoadSectionState.Built);
+    }
+
     // Rule 9: a footbridge does not pass over another one.
     [Fact]
     public void Deck_OverAnotherDeck_IsNotBuildable()
