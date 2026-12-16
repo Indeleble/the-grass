@@ -1,7 +1,7 @@
 # Historia 005: Evaluador: uniones y sus límites
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -97,3 +97,6 @@ Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadPlanJ
 1. Un tramo existente que el plano parte acorta la rama de la unión vecina; si esa unión vecina no se fusiona con la nueva y por eso queda mal (solape), el motivo no llega a ningún tramo del plano. — Consecuencia: un plano raro se ve construible y lo rechazaría la construcción. — Propuesta: deuda (disparador: caminos 010, confirmar y construir).
 2. Las ramas en arco se aproximan por su primera cuerda; con una flecha grande, el ángulo y el núcleo pueden desviarse algo de los de la malla. — Consecuencia: el ángulo cerca del límite puede decidirse distinto que en la malla. — Propuesta: deuda (disparador: la malla de la unión o el primer tramo curvo en el playtest).
 3. TD-242 (tramo interior curvo de una unión compuesta) sigue abierta: aquí solo se usa `Merge`.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

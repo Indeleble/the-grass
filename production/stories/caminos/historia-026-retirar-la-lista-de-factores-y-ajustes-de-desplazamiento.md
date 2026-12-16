@@ -1,7 +1,7 @@
 # Historia 026: Retirar la lista de factores y ajustes de los datos de desplazamiento
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
@@ -67,3 +67,6 @@ Con error: 2, Superado: 12, Total: 14
 
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: RoadMovementBinding, RoadMovementValidator, movement.jsonc y esquema, RoadMovementDataTests
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

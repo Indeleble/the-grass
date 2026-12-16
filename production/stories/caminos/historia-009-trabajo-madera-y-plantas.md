@@ -1,7 +1,7 @@
 # Historia 009: Trabajo, madera y plantas del plano
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -66,3 +66,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadWorkCost.cs, RoadWorkCostTests.cs
 1. El evaluador no publica trabajo ni madera — Consecuencia: la herramienta no puede enseñar el coste ni entrar en la huella de confirmación — Propuesta: deuda (disparador: historia 010).
 2. Cada parte se redondea a la mitad hacia arriba (ADR-0004 pide no redondear en silencio; está documentado en el tipo) — Consecuencia: si la 010 recalcula la madera desde otras partes, lo reservado y lo gastado pueden diferir en 1 cm³ — Propuesta: deuda (disparador: historia 010; reservar el mismo valor que publica el plano).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

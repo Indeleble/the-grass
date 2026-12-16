@@ -1,7 +1,7 @@
 # Historia 028: Datos de las uniones
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
@@ -89,3 +89,6 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Revisión de código
 Fecha: 2026-12-13 · Veredicto: APPROVED · Archivos: junctions.jsonc, junctions.schema.json, RoadJunctionBinding.cs y sus tests (`git diff main...HEAD`). Revisión hecha por la misma sesión que implementó. ADR-0016 D2/D4 y ADR-0007: COMPLIANT. Sin cambios obligatorios ni sugerencias.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

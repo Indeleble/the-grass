@@ -1,7 +1,7 @@
 # Historia 015: Barro e infiltración del camino
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -65,3 +65,6 @@ Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: MudState.
 1. `data/` no dice qué sustratos se embarran (limo y arcilla) ni qué tipo de camino es de tierra; llegan por `IMudGround` — Consecuencia: quien monte el puerto puede escribirlos en el código — Propuesta: deuda (disparador: montaje de caminos en la partida; van a `data/logistics/roads/`).
 2. El cierre cuesta los sitios embarrados más las celdas con exceso de agua, que en una tormenta pueden ser todo el mapa (la especificación embarra limo y arcilla sin camino; el «Límite» de esta historia dice solo celdas de camino) — Consecuencia: el cierre del día puede pasar de 50 ms (ADR-0014, pregunta 25) — Propuesta: medir con SimCli al montar.
 3. Sin montar: la partida no registra `roads.daily`, hidrología no publica el exceso del día ni lee `RoadInfiltration`, y `roads.daily` no declara ir después de hidrología — Consecuencia: en el juego no hay barro ni cambia la infiltración — Propuesta: deuda (disparador: montaje de caminos en la partida, tras la hidrología 018).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

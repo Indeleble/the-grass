@@ -1,7 +1,7 @@
 # Historia 001: Tipos de camino en datos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: M
@@ -81,3 +81,6 @@ SimCli `--seed 1 --days 1`: carga sin errores, `total=0c0c57747ca2133c` al cerra
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadTypeBinding, RoadTypeValidator, types.jsonc y esquema, SimCli/Program.cs, RoadTypesTests
 1. La pendiente del camino de tierra sigue en `limits.jsonc` y en `types.jsonc`; el test de coincidencia solo cubre el juego base. — Consecuencia: un mod que cambie el tipo no cambia lo que comprueba la generación. — Propuesta: deuda (disparador: antes de admitir mods que toquen `road_types`; la generación lee el tipo y se quita el bloque `dirt_road` de `limits.jsonc`).
 2. Los ayudantes `Real` y `Factor` se repiten en `SubstrateBinding` y `RoadTypeBinding`. — Consecuencia: cada tabla nueva vuelve a copiarlos. — Propuesta: deuda (disparador: siguiente tabla con reales; refactor en commit aparte, sobre `SourceEntry`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

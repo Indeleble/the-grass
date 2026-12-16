@@ -1,7 +1,7 @@
 # Historia 010b-2: La red como lectora y estado
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -67,3 +67,6 @@ N/A — implementar contra los criterios de aceptación.
 ## Revisión de código
 Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `RoadNetwork.cs`, `RoadNetwork.Reader.cs`, `RoadStateReaders.cs`, `RoadWorkOrders.cs`, `RoadNetworkReaderTests.cs` (revisión de la propia sesión)
 1. `RoadNetwork.Split` no pasa el encargo a las partes (nacen sin ninguno) — Consecuencia: si se parte un tramo con un encargo vivo (p. ej. uno en sustitución), la red lo pierde y no se puede cancelar con el tramo — Propuesta: deuda (disparador: caminos 011, al levantar D78 o editar un tramo).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

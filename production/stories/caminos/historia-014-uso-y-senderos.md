@@ -1,7 +1,7 @@
 # Historia 014: Uso y senderos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -62,3 +62,6 @@ N/A — implementar contra los criterios de aceptación.
 ## Revisión de código
 Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: WearLayer.cs, DailyRoadsProcess.cs, WearLayerTests.cs
 1. La partida no registra `roads.daily` ni la capa de uso (`Session` es de otra tarea) y nadie llama a `AddTraversal` — Consecuencia: en el juego no nacen senderos y el uso no entra en el hash — Propuesta: deuda (disparador: montaje de caminos en la partida; guardado en la historia 021, rejilla de rutas y `DailyChangeStep` en la 016).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

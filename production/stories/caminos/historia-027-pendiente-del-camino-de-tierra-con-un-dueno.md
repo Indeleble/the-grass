@@ -1,7 +1,7 @@
 # Historia 027: La pendiente del camino de tierra, con un solo dueño
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
@@ -65,3 +65,6 @@ BaseData_RoadLimits_DoNotRepeatTheSlopeOfTheDirtRoad
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: MapGenerationRules, limits.jsonc y esquema, types.jsonc, tests de generación
 1. V12 busca la entrada `dirt_road` con `Single`: si el juego base la quitara o renombrara, la carga lanza una excepción en lugar de un error de contenido. — Consecuencia: diagnóstico sin archivo ni clave para quien edite `types.jsonc`; un mod no puede provocarlo. — Propuesta: deuda (disparador: segundo tipo de camino que cruce cauces o renombrado de tipos).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

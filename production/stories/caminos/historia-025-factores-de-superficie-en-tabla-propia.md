@@ -1,7 +1,7 @@
 # Historia 025: Factores de superficie por sustrato en tabla propia
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: S
@@ -70,3 +70,6 @@ Con error: 9, Superado: 0, Total: 9
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadSurfaceBinding, surfaces.jsonc y esquema, SimCli/Program.cs, RoadSurfaceDataTests
 1. El validador de «todo sustrato tiene factor» hay que registrarlo a mano en cada cargador (las tablas no traen validadores). — Consecuencia: una raíz de composición que lo olvide deja pasar el hueco sin error. — Propuesta: deuda (disparador: raíz de composición de ADR-0029, junto con el hallazgo 6).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

@@ -1,7 +1,7 @@
 # Historia 016: Rejilla de rutas derivada
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: L
@@ -71,3 +71,6 @@ Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simu
 3. La rejilla relee vegetación y barro en `roads.daily` — Consecuencia: si un proceso que los cambia corre después en el cierre, la rejilla va un día por detrás y no coincide con la reconstruida al cargar — Propuesta: deuda (disparador: la raíz de composición declara ese orden y lo prueba).
 4. `ApplyDailyCosts` recorre el mapa entero (4 millones de celdas a 4 km, tope de 50 ms del cierre) — Consecuencia: el cierre del día puede pasarse — Propuesta: medir con SimCli.
 5. La altura no está en los 7 bytes: toda celda sucia sale en las celdas cambiadas aunque nada haya cambiado — Consecuencia: invalidaciones de más si la fuente marca celdas sin cambios — Propuesta: deuda (disparador: la medida del criterio 4 de ADR-0014).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

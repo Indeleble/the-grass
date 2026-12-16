@@ -1,7 +1,7 @@
 # Historia 002: Datos de desplazamiento, uso y pasarela
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Funcionalidad
 > **Tipo**: Datos
 > **Estimación**: M
@@ -86,3 +86,6 @@ Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadMovem
 1. La carga exigía un factor por sustrato, y un mod de datos no puede cambiar un archivo de parámetros: cualquier mod con un sustrato nuevo no cargaba. — Consecuencia: mods de sustratos imposibles. — Propuesta: arreglado en 165a4513.
 2. Un sustrato de un mod no tiene factor de superficie. — Consecuencia: el coste del paso no sabe qué usar sobre él. — Propuesta: deuda (disparador: antes de la historia 012; recomendado: mover el factor a `substrates.jsonc`).
 3. `Real`, `Factor` y `Rate` se escriben por tercera vez (`Section`). — Consecuencia: cada binding nuevo vuelve a copiarlos. — Propuesta: deuda, junto con la sugerencia 2 de la historia 001.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

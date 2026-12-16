@@ -43,44 +43,44 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
-| 001 | Tipos de camino en datos | Datos | Implementada | 0007 | — |
-| 002 | Datos de desplazamiento, uso y pasarela | Datos | Implementada | 0007, 0014 | — |
-| 003 | La red como estado | Lógica | Implementada | 0016, 0006 | P-R |
-| 004 | Evaluador: nodos, cruces y solapes | Lógica | Implementada | 0016 | P-R |
-| 005 | Evaluador: uniones y sus límites | Lógica | Implementada | 0016 | P-R |
-| 006 | Alzado «seguir el terreno» | Lógica | Implementada | 0016, 0008 | P-R |
-| 007 | Alzado «rasante fija» y ajustes de altura | Lógica | Implementada | 0016, 0004 | P-R |
-| 008 | Radio, ancho y motivos del plano | Lógica | Implementada | 0016 | P-R |
-| 009 | Trabajo, madera y plantas del plano | Lógica | Implementada | 0004 | P-R |
+| 001 | Tipos de camino en datos | Datos | Hecha | 0007 | — |
+| 002 | Datos de desplazamiento, uso y pasarela | Datos | Hecha | 0007, 0014 | — |
+| 003 | La red como estado | Lógica | Hecha | 0016, 0006 | P-R |
+| 004 | Evaluador: nodos, cruces y solapes | Lógica | Hecha | 0016 | P-R |
+| 005 | Evaluador: uniones y sus límites | Lógica | Hecha | 0016 | P-R |
+| 006 | Alzado «seguir el terreno» | Lógica | Hecha | 0016, 0008 | P-R |
+| 007 | Alzado «rasante fija» y ajustes de altura | Lógica | Hecha | 0016, 0004 | P-R |
+| 008 | Radio, ancho y motivos del plano | Lógica | Hecha | 0016 | P-R |
+| 009 | Trabajo, madera y plantas del plano | Lógica | Hecha | 0004 | P-R |
 | 010 | Confirmar y construir (partida en 010a a 010d) | — | Partida | — | — |
-| 010a | El plano publica cotas y costes | Lógica | Implementada | 0016, 0004 | P-R |
+| 010a | El plano publica cotas y costes | Lógica | Hecha | 0016, 0004 | P-R |
 | 010b | Confirmar el plano (partida en 010b-1 a 010b-3) | — | Partida | — | — |
-| 010b-1 | El plano listo para confirmar | Lógica | Implementada | 0016 | P-R |
-| 010b-2 | La red como lectora y estado | Lógica | Implementada | 0016, 0006 | P-R |
-| 010b-3 | Construir el plano (`roads.build`) | Integración | Implementada | 0003, 0016 | P-R |
-| 010c | Obra en modo de validación y cancelar | Integración | Implementada | 0003, 0016 | P-R |
+| 010b-1 | El plano listo para confirmar | Lógica | Hecha | 0016 | P-R |
+| 010b-2 | La red como lectora y estado | Lógica | Hecha | 0016, 0006 | P-R |
+| 010b-3 | Construir el plano (`roads.build`) | Integración | Hecha | 0003, 0016 | P-R |
+| 010c | Obra en modo de validación y cancelar | Integración | Hecha | 0003, 0016 | P-R |
 | 010d | La pasarela al construir | Integración | Bloqueada (024a, 024b, 024c, 018, 010c) | 0003, 0016, 0014 | P-R |
-| 011 | Editar y desmantelar la red | Lógica | Implementada | 0003 | P-R |
-| 012 | Factor de velocidad (F1) | Lógica | Implementada | 0014, 0004 | P-R |
-| 013 | Transitabilidad del paso | Lógica | Implementada | 0014 | P-R |
-| 014 | Uso y senderos | Lógica | Implementada | 0014 | P-R |
-| 015 | Barro e infiltración del camino | Lógica | Implementada | 0014 | P-R |
-| 016 | Rejilla de rutas derivada | Integración | Implementada | 0014 | P-R |
-| 017 | Pasarela: validación del plano | Lógica | Implementada | 0016 | P-R |
+| 011 | Editar y desmantelar la red | Lógica | Hecha | 0003 | P-R |
+| 012 | Factor de velocidad (F1) | Lógica | Hecha | 0014, 0004 | P-R |
+| 013 | Transitabilidad del paso | Lógica | Hecha | 0014 | P-R |
+| 014 | Uso y senderos | Lógica | Hecha | 0014 | P-R |
+| 015 | Barro e infiltración del camino | Lógica | Hecha | 0014 | P-R |
+| 016 | Rejilla de rutas derivada | Integración | Hecha | 0014 | P-R |
+| 017 | Pasarela: validación del plano | Lógica | Hecha | 0016 | P-R |
 | 018 | Pasarela: tablero y paso cortado | Integración | Lista | 0014 | P-R |
 | 019 | Conectividad por sectores y zonas | Lógica | Implementada | 0014 | P-R |
 | 020 | Rescate del colono sin salida | Integración | Lista | 0014 | P-R |
 | 021 | Guardado y hash de caminos | Integración | Bloqueada (010b-3, 016, 023) | 0012 | P-R |
 | 022 | Determinismo de la red con SimCli | Integración | Bloqueada (021, montaje 019) | 0002 | — |
-| 023 | Agua de un sitio | Integración | Implementada | 0014, 0010 | P-R |
+| 023 | Agua de un sitio | Integración | Hecha | 0014, 0010 | P-R |
 | 024 | Pasarela: geometría del tablero y de los pilares (partida en 024a a 024c) | — | Partida | — | — |
-| 024a | Pasarela: tablero y pilares en el plano | Lógica | Implementada | 0016, 0004 | P-R |
-| 024b | Pasarela: pasar sobre y bajo caminos, edificios y acopios | Lógica | Implementada | 0016, 0004 | P-R |
-| 024c | Pasarela: el paso de los colonos | Lógica | Implementada (a nivel de regla; rutas en 029a-b) | 0014, 0004 | P-R |
-| 025 | Factores de superficie por sustrato en tabla propia | Datos | Implementada | 0007 | — |
-| 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Implementada | 0007 | — |
-| 027 | Pendiente del camino de tierra con un solo dueño | Datos | Implementada | 0007, 0009 | — |
-| 028 | Datos de las uniones (previa de la 005) | Datos | Implementada | 0016, 0007 | — |
+| 024a | Pasarela: tablero y pilares en el plano | Lógica | Hecha | 0016, 0004 | P-R |
+| 024b | Pasarela: pasar sobre y bajo caminos, edificios y acopios | Lógica | Hecha | 0016, 0004 | P-R |
+| 024c | Pasarela: el paso de los colonos | Lógica | Hecha | 0014, 0004 | P-R |
+| 025 | Factores de superficie por sustrato en tabla propia | Datos | Hecha | 0007 | — |
+| 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Hecha | 0007 | — |
+| 027 | Pendiente del camino de tierra con un solo dueño | Datos | Hecha | 0007, 0009 | — |
+| 028 | Datos de las uniones (previa de la 005) | Datos | Hecha | 0016, 0007 | — |
 | 029a | Pasarela: nodos de tablero en la rejilla de rutas | Lógica | Lista | 0014, 0004 | P-R |
 | 029b | Pasarela: el tablero en `Passability` y en las zonas | Lógica | Bloqueada (029a) | 0014 | P-R |
 | 029c | Pasarela: los pilares se guardan en el tramo | Integración | Lista | 0016, 0006, 0012 | P-R |
