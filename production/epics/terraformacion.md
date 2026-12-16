@@ -1,8 +1,8 @@
 # Épica: Terraformación
-> **Capa**: Funcionalidad · **Estado**: Congelada (solo defectos con test y huecos de criterios) · **Historias**: 58: las 57 del recorte del 2026-12-16 y la 039 (47 hechas, 7 listas, 4 bloqueadas; más 10 aplazadas en [muros-editables](muros-editables.md))
+> **Capa**: Funcionalidad · **Estado**: Congelada (solo defectos con test y huecos de criterios) · **Historias**: 59 sin contar las partidas: las 57 del recorte del 2026-12-16, la 039 y una más por partir la 022 en 022a y 022b (47 hechas, 7 listas, 5 bloqueadas; contadas el 2026-12-16; más 10 aplazadas en [muros-editables](muros-editables.md))
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` · **Módulo**: `TheGrass.Simulation.World.Terraforming`
 > **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: **borrador**)
-> **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 por orden del usuario, sin informe de puerta de fase propio.
+> **Manifiesto de control**: 2026-12-12b (las historias hechas citan el anterior) · Creada el 2026-12-11 por orden del usuario, sin informe de puerta de fase propio.
 > Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-terraformacion-render-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
 
 ## Visión general
@@ -22,7 +22,7 @@ Encargos de allanar, excavar y elevar que cambian la rejilla por tramos, con tal
 | ADR-0007 | Datos y esquemas | aprobado |
 | ADR-0009 | Generación: afloramientos y mapa estático del agua | aprobado |
 | ADR-0015 | Índices espaciales (celda libre más cercana) | aprobado |
-| ADR-0029 | Raíz de composición única para SimCli y el juego (D2 del usuario, 2026-12-12) | **sin escribir** (sesión r8-adr-raiz) |
+| ADR-0029 | Raíz de composición única para SimCli y el juego (D2 del usuario, 2026-12-12) | aprobado |
 
 ## Requisitos
 | TR-ID | Requisito | ADR |
@@ -89,8 +89,10 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 019-3 | Taludes y muros entre las partes del lote | Lógica | Hecha | 0003 | P-F |
 | 020 | Aceptación de extracción | Lógica | Hecha | 0003, 0008 | P-F |
 | 021 | Evaluador del plano | Lógica | Lista | 0016 | P-F |
-| 022 | Guardado | Integración | Lista | 0012 | P-F |
-| 023 | Balances, determinismo y soak | Integración | Lista | 0002, 0007 | P-F |
+| 022 | Guardado (partida en 022a y 022b) | — | Partida | — | — |
+| [022a](../stories/terraformacion/historia-022a-guardado-de-encargos-tramos-y-muros.md) | Guardado de encargos, tramos y muros | Integración | Lista | 0012, 0006 | P-F |
+| [022b](../stories/terraformacion/historia-022b-guardado-de-acopios-y-afloramientos.md) | Guardado de acopios y afloramientos | Integración | Lista | 0012, 0006 | P-F |
+| 023 | Balances, determinismo y soak | Integración | Bloqueada (022a, 022b, montaje 020b) | 0002, 0007, 0029 | P-F |
 | 024 | Plantas y montones | Integración | **Bloqueada** (vegetación; sale de esta épica el 2026-12-16 y espera a la de vegetación) | 0003, 0006 | P-F |
 | 025 | Bloqueado y revalidación | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Hecha | 0006, 0008 | P-F |
@@ -114,7 +116,7 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 - La 011 se partió en 011a (reservas desde acopios) y 011b (tierra y piedra comprometidas); la obra reserva todo el tramo con un comando de terraformación (D57). CA-66 y CA-93m pasan a la 012 `[PREGUNTA: aplicada la recomendada]`.
 - La 012 (muros) se partió en 012-1 (el muro en el encargo: CA-28, CA-72), 012-2 (muro terminado, apoyo y talud: CA-48, CA-51) y 012-3 (material y piedra comprometida: CA-57, CA-66, CA-93m) (D61). Un muro cuenta como terreno hasta su coronación, por segmento, y nunca baja la cota (D62, en la 012-2).
 - La 012b se partió en 012b-1 (pedir la demolición: CA-94b, CA-94c) y 012b-2 (ejecutarla: CA-94a y por segmentos), y la 019 en 019-1 (confirmar el lote) y 019-2 (balance y cancelación conjunta) (D73). Al demoler no se toca el terreno (D74). Al demoler parte de un muro, lo que queda sigue sujetando (D75, historia 012b-3). Elevar un muro con un segundo muro (D76) quedó sustituida por la edición y el apilado de muros (D82 a D89): historias 027 a 037.
-- Muros editables (D94 a D102 aplicadas el 2026-12-14): **029 → 028 → 027** (la 028 cambia lo implementado: el muro sujeta los dos lados y solo lo descalza cortar bajo su base; la 027 renombra `HighSide` a `Facing` tras quitar la 029 su último uso en la cancelación) → 036 y 037 (una después de otra) → 030-1 → 030-2 → 031 → 032-1 → 032-2; 033 tras 031 y 036; 034 tras 027 y 031; 035 al final. No van a la vez las que comparten `Walls.cs`, `WallDemolition.cs`, `WorkOrderValidation.cs` o `WallEditing.cs`; la 027, la 036 y la 034 suben por turno la versión del códec de `terraforming.confirm`. (Recorte del 2026-12-16: 030-1 a 035, 037 y 038 pasan a la épica muros-editables.) La 022 (guardado) **ya no espera a la 035**: cada historia de muros-editables amplía luego el guardado.
+- Muros editables (D94 a D102 aplicadas el 2026-12-14): **029 → 028 → 027** (la 028 cambia lo implementado: el muro sujeta los dos lados y solo lo descalza cortar bajo su base; la 027 renombra `HighSide` a `Facing` tras quitar la 029 su último uso en la cancelación) → 036 y 037 (una después de otra) → 030-1 → 030-2 → 031 → 032-1 → 032-2; 033 tras 031 y 036; 034 tras 027 y 031; 035 al final. No van a la vez las que comparten `Walls.cs`, `WallDemolition.cs`, `WorkOrderValidation.cs` o `WallEditing.cs`; la 027, la 036 y la 034 suben por turno la versión del códec de `terraforming.confirm`. (Recorte del 2026-12-16: 030-1 a 035, 037 y 038 pasan a la épica muros-editables.) La 022 (guardado, hoy 022a y 022b) **no espera a la 035 ni a la 025**: cada historia de muros-editables amplía luego el guardado, y el estado anterior de un Bloqueado ya existe en `WorkOrders`.
 - La pipeta de cota de la herramienta de muros y del relleno (D99, D102) es de la interfaz (épica [herramientas-de-trazado](herramientas-de-trazado.md), historias 001 y 003); la simulación solo recibe la cota de la coronación (036). La vista previa de zonas no construibles (su historia 004) pide que el evaluador de la 021 dé el motivo por segmento.
 - **Raíz de composición** (D2 del usuario): registrar comandos y códecs, la etapa de la fase 1 (008), el proceso de Bajo agua de la fase 2 (017), las secciones de guardado y hash (022), la tabla de `data/` y el traspaso de los datos de generación (013a) es de ADR-0029 y de su historia de cableado. Las historias declaran su `Register`, su etapa o su proceso; no tocan la raíz.
 - Registrar la tabla de `data/` (001) toca tres sitios: `tools/SimCli/Program.cs`, `DataFolderTests` y `WorldTimeDataTests`. La 001 y la 023 tocan `tools/SimCli/Program.cs`: no van a la vez.
@@ -126,8 +128,8 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 3. 010a → 010b-1 → 010b-2a → 011a → 011b → 012-1 → 012-2 → 012-3 → 012b-1 → 012b-2 → 012b-3; 010b-2b y 026 (tras 010b-2a); 015 (tras 011b y 012-3).
 4. 013a → 013 → 016 (tras 015 y 026) → 025 (tras 014a-1 y 014b). 019-1 y 020 tras 012-3 y 015; 019-2 tras 019-1. La 012b-1 y la 019-1 no van a la vez (`WorkOrderValidation.cs`), ni la 016 con la 019-2 (cancelación).
 5. 017 y 018 cuando estén hidrología 002 y 015 (018 tras 013a).
-6. 014b-1 → 014b-2 → 014b-3 → 014b-4 (la 3 y la 4 no van en paralelo), sin esperar a caminos 011, 018 ni 024. La 025, tras 014b-3 y 014b-4; la 022, tras la 025.
-7. 022 (tras 016, 019-2 y 025) → 023 (tras el cableado de ADR-0029). La 024 sigue bloqueada por vegetación.
+6. 014b-1 → 014b-2 → 014b-3 → 014b-4 (la 3 y la 4 no van en paralelo), sin esperar a caminos 011, 018 ni 024. La 025, tras 014b-3 y 014b-4.
+7. 022a y 022b, en paralelo y ya (no esperan a la 025) → montaje 020b → 023. La 024 sigue bloqueada por vegetación.
 
 ## Definición de hecho de la épica
 - Todas las historias cerradas con /story-done.

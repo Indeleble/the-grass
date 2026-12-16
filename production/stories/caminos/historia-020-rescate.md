@@ -6,13 +6,12 @@
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/caminos-020-rescate
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-12
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
 
 ## Contexto
-**Condición previa: permiso del usuario** (`src/Simulation/Roads/`).
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 8 (rescate)
-**Pruebas**: `pruebas.md` (en borrador), CA-53a, CA-53b, CA-53e, CA-53f, CA-53g, CA-53h, CA-53i, CA-53n
+**Pruebas**: `pruebas.md` (en borrador), CA-53a, CA-53b, CA-53e, CA-53f, CA-53g (sin la parte de la pasarela), CA-53h, CA-53i, CA-53n
 **Requisitos**: TR-cam-003
 **ADR**: ADR-0014 (aprobado); ADR-0002 (aprobado)
 **Resumen del ADR**: `roads.rescue` corre al final de la fase 2 y emite una orden que se aplica en la fase 1 siguiente.
@@ -27,19 +26,23 @@
 ## Criterios de aceptación
 - [ ] CA-53a y CA-53i: al sitio con salida más cercano de la zona de su destino.
 - [ ] CA-53b: con salidas no hay rescate.
-- [ ] CA-53f y CA-53g: radio inclusivo; nunca dentro de una pasarela.
+- [ ] CA-53f: radio inclusivo.
+- [ ] ~~CA-53g, «nunca dentro de una pasarela»~~ **Aplazado a la épica [pasarelas](../../epics/pasarelas.md) (2026-12-16; no cuenta para cerrar esta historia):** no hay pasarelas que registrar hasta esa épica.
 - [ ] CA-53n: una orden hacia un sitio que se cierra se descarta.
 - [ ] CA-53e: con dos sitios a la misma distancia va al de menor índice de celda (ADR-0014, ya aprobado).
 - [ ] CA-53h: el rescate no suma travesía al uso del día.
 
 ## Notas de implementación
 - Posiciones y destinos de colonos por un puerto (doble de colonos).
-- `RescueCommand.cs` declara el comando y su `Register`; `roads.rescue` declara su `ProcessDeclaration` (final de la fase 2). Los dos registros reales son de ADR-0029.
+- `RescueCommand.cs` declara el comando y su `Register`; `roads.rescue` declara su `ProcessDeclaration` (final de la fase 2). Los dos registros reales son de [montaje 019c](../montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md).
+
+## Hash montado
+No lo cambia (no está en la raíz hasta montaje 019c). El soak solo se compara.
 
 ## Fuera de alcance
-- El aviso y el reintento diario con aviso (CA-53c, d).
+- El aviso y el reintento diario con aviso (CA-53c, d). Lo de la pasarela.
 
-## Archivos
+## Archivos (4 de producción)
 - src/Simulation/Roads/RescueProcess.cs
 - src/Simulation/Roads/RescueCommand.cs
 - src/Simulation/Roads/RescueCodec.cs
@@ -55,8 +58,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/caminos/historia-019-conectividad-por-sectores.md; historia-014-uso-y-senderos.md (CA-53h)
-- Desbloquea: Ninguna
+- Depende de: ninguna sin hacer. Hechas: [019](historia-019-conectividad-por-sectores.md) y [014](historia-014-uso-y-senderos.md) (CA-53h).
+- Desbloquea: [montaje 019c](../montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md). Fuera de la ruta hacia ver un camino construido.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
