@@ -153,7 +153,7 @@ public sealed class GameSession : ICreationWorld
     public ISimulationView View { get; }
 
     /// <summary>The substrate text ids, in the order the published substrate bytes point into.</summary>
-    public IReadOnlyList<string> SubstrateIds => Terrain.SubstrateIds.Where(_ => false).ToList().AsReadOnly();
+    public IReadOnlyList<string> SubstrateIds => Terrain.SubstrateIds;
 
     /// <summary>Where the player's orders go in, from any thread; what they gave is in the publications.</summary>
     public IPlayerCommandInbox PlayerInbox => Commands.PlayerInbox;
