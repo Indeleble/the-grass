@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -17,10 +18,14 @@ public sealed class UnderwaterProcess(
     ITerrainReader terrain,
     Stockpiles stockpiles,
     IStockpileWater water,
-    TerraformingParameters parameters) : IStepProcess
+    TerraformingParameters parameters,
+    IStorageSites storage,
+    ExcavatedMaterials materials) : IStepProcess
 {
     // A unit of measure, not balance: the hysteresis is in metres and the water in millimetres.
     private const double MillimetresPerMetre = 1000;
+
+    internal (IStorageSites Storage, ExcavatedMaterials Materials) Commitments { get; } = (storage, materials);
 
     private readonly List<SegmentId> _segments = [];
 

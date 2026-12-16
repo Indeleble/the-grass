@@ -155,7 +155,7 @@ public class EmptyingTests
             Handler = new ApplySegmentHandler(
                 Terrain, editor, Orders, surplus, Storage, TerraformingSamples.Parameters, clearing);
             _underwater = new UnderwaterProcess(
-                Orders, Terrain, Stockpiles, _water, TerraformingSamples.Parameters);
+                Orders, Terrain, Stockpiles, _water, TerraformingSamples.Parameters, Storage, surplus.Materials);
         }
 
         public TerrainGrid Terrain { get; }

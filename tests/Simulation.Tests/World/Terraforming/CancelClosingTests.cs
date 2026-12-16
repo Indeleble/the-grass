@@ -471,9 +471,10 @@ public sealed class CancelClosingTests
             var stockpiles = Stockpiles = SurplusDoubles.Empty(resources);
             var placement = new StockpilePlacement(Terrain, new NoObstacles(), Orders, stockpiles);
             var clearing = new ClearingOfStores(stockpiles, placement, new Carrier(storage), new NoStorages());
-            _underwater = new UnderwaterProcess(Orders, Terrain, stockpiles, Water, TerraformingSamples.Parameters);
             var materials = new ExcavatedMaterials(
                 SurplusDoubles.Catalogue, Substrates, SubstrateIds, new SurplusDoubles.FixedSoil());
+            _underwater = new UnderwaterProcess(
+                Orders, Terrain, stockpiles, Water, TerraformingSamples.Parameters, storage, materials);
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, stockpiles, SubstrateIds, Substrates, Side);
             var around = new ClosingSurroundings(
                 new NoRoads(), new NoObstacles(), Orders, stockpiles, Water, TerraformingSamples.Parameters);
