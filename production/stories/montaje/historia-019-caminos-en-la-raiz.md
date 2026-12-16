@@ -22,7 +22,7 @@
 
 ## Criterios de aceptación
 - [ ] CA-MON019-1: `GameSession.Build` registra con su manejador y su códec `roads.build`, `roads.cancel`, los comandos de editar (`roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle`) y `roads.rescue`; quitar un códec hace fallar `Build` nombrando el comando.
-- [ ] CA-MON019-2: los procesos de caminos (`roads.daily`, `roads.route_grid`, el agua de cada sitio, el corte de la pasarela y `roads.rescue`) están en la lista dorada con su fase y sus aristas; el rescate, al final de la fase 2. Los identificadores que aquí no se nombran (agua de cada sitio, corte de la pasarela) son los que declaren caminos 016 y 018; la lista dorada los fija por su ID, no por descripción.
+- [ ] CA-MON019-2: los procesos de caminos (`roads.daily`, `roads.route_grid`, el agua de cada sitio y `roads.rescue`) están en la lista dorada con su fase y sus aristas; el rescate, al final de la fase 2. Los identificadores que aquí no se nombran (agua de cada sitio) son los que declare caminos 016; la lista dorada los fija por su ID, no por descripción. El corte de la pasarela (caminos 018) queda fuera hasta la épica pasarelas (recorte del 2026-12-16).
 - [ ] CA-MON019-3: la red, el uso, el barro, los estados, el agua de cada sitio, `RouteGridStep` y `DailyChangeStep` entran en el hash y en el guardado (caminos 021); guardar, cargar y continuar da el mismo hash.
 - [ ] CA-MON019-4: el agua de cada sitio lee la lámina del agua montada en 018, sin doble.
 - [ ] CA-MON019-5: un `roads.build` en un mundo montado por la raíz crea el tramo y su encargo de terraformación, sin dobles de terraformación.
