@@ -56,6 +56,14 @@ N/A — implementar contra los criterios de aceptación.
 **Decisiones**: grupo de compromiso del lote = `(1L << 61) | id del lote` (el de los caminos es el bit 62). `SharingEarthWith` y `GroupOf` lo usan si la orden no es de un camino. El lote se olvida en `TryMove` si no queda tierra guardada, o al final de `ReleaseIfUnwanted` (el grupo del lote se necesita para soltarla). Cancelar un miembro cancela los no terminados; los terminados se quedan.
 **Revisión** (/revisar-codigo, propia): sin hallazgos bloqueantes.
 
+## Revisión de código
+**Resultado**: APPROVED WITH SUGGESTIONS · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa).
+
+Arquitectura, determinismo, datos y TDD sin hallazgos. Sugerencias:
+- `src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs:53`: `CanCancel` deja fuera a los miembros en `Blocked`. Consecuencia: cancelar un lote con un encargo bloqueado deja ese encargo vivo (CA-22). La historia que cancele bloqueados (025) debe cubrir el caso de lote con un test.
+- `src/Simulation/World/Terraforming/CancelWorkOrderHandler.cs:53-56`: cada miembro calcula sus taludes de cierre mientras los miembros de id mayor siguen sin cancelar y con su huella. Consecuencia posible (no comprobada): un escalón abierto donde el talud habría cabido. Merece un test con dos partes contiguas empezadas.
+- Ver la fuga de tierra comprometida anotada en la 017: en un lote impide además olvidar el lote.
+
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-019-1-confirmar-el-lote.md (**sin hacer**)
 - No a la vez con la 016 (**sin hacer**; las dos cambian la cancelación). CA-22 no la necesita: Cerrando ya existe, aunque todavía sin taludes de cierre.

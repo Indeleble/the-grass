@@ -56,6 +56,12 @@ N/A — implementar contra los criterios de aceptación.
 **Decisiones**: el comando pasa a la versión 5 con `Batch` (las demás partes; la primera es `Area`/`Walls`). Se valida cada parte por separado y luego que no compartan celdas (conflicto entre partes: se rechaza). El lote se guarda como columna `_batches` (id de la primera orden, 0 si ninguno) y entra en el hash.
 **Revisión** (/revisar-codigo, propia): sin hallazgos bloqueantes; `WorkOrderValidation.cs` no necesitó cambios.
 
+## Revisión de código
+**Resultado**: CHANGES REQUIRED · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa). Hallazgo por lectura, sin test de reproducción todavía.
+
+Defecto:
+1. `src/Simulation/World/Terraforming/WorkOrders.cs:115` y `:138`: `AddWalls` da por hecho que las secciones de los muros son los primeros segmentos (`ids[next++]` desde 0), pero `WorkOrderValidation.cs:126-127` pone antes los vaciados desde `b4820a7d` (016c-1, posterior a esta historia). Consecuencia: en un encargo, solo o de un lote, que tiene un muro y pisa un acopio o almacén, las secciones quedan ligadas a los segmentos equivocados (la primera, al vaciado): material, orden y «muro terminado» se leen de otro tramo. Arreglo: emparejar las secciones con los segmentos de tarea `Wall`, con test de muro + acopio en la huella. El código propio de la 019-1 no tiene otros hallazgos.
+
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md, production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md y production/stories/terraformacion/historia-015-cancelar.md (las cuatro implementadas; ninguna dependencia sin hacer)
 - No a la vez con la 012b-1 (comparten `WorkOrderValidation.cs`)

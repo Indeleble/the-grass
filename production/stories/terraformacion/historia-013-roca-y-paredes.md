@@ -48,6 +48,12 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial**: build roto, faltaba la clase de volumen vivo (commit e4a26393). Nota: la clase se llama `LiveOutcrops` en `Outcrops.cs` porque `EarthReservations` ya usa `Outcrops` de MapGeneration.
 **Verde final**: RockTests 5/5 (CA-68, CA-68b). Pendiente: CA-10a/d, referencia en TerrainGrid, cara de roca, CA-46, CA-86a/b.
 
+## Revisión de código
+**Resultado**: APPROVED WITH SUGGESTIONS · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa).
+
+Arquitectura, determinismo, datos y TDD sin hallazgos. Sugerencias:
+- `src/Simulation/World/Terraforming/Outcrops.cs:48`: `LiveOutcrops.Cut` no sabe de qué material es el intervalo y todavía no tiene consumidor. Consecuencia: si al conectarla se le pasa la superficie entera, cortar un relleno de tierra puesto sobre un afloramiento rebajado le restará roca. La historia que la conecte debe pasar solo el intervalo de roca, con su test.
+
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/terraformacion/historia-010b-2a-sobrante-y-acopio-automatico.md y production/stories/terraformacion/historia-013a-datos-de-generacion-a-la-vista.md (con ella, `generacion-del-mapa/historia-013` y `020`, implementadas). No depende de `generacion-del-mapa/historia-022` (bloqueada, y no es la que da los datos).
 - Desbloquea: historia 016 de esta épica
