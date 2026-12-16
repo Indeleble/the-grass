@@ -2,7 +2,7 @@
 titulo: Terraformación
 sistema: mundo/terraformacion
 estado: aprobado
-fecha: 2026-11-26
+fecha: 2026-12-16
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -104,7 +104,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
    - **Acopio pisado por una obra** (decisión del usuario, 2026-11-25; sustituye «hace esa parte no construible, como un edificio»).
      - **Validez.** Un encargo nuevo cuya huella pisa un acopio es construible: la obra lo vacía antes de cambiar esas celdas, como retira las plantas (regla 13).
      - **Tramo de vaciado.** El vaciado es un tramo del encargo y va antes que los tramos cuya huella toca el acopio (regla 3, punto 1).
-     - **Adónde va lo que guarda.** Todo lo que guarda, también lo reservado y lo comprometido, se lleva con transporte a los demás acopios por cercanía, y conserva sus reservas. Se salta los acopios con agua y los que estén en la huella de un encargo sin terminar. Lo que no cabe va a uno automático (reglas 4 y 5).
+     - **Adónde va lo que guarda.** Todo lo que guarda, también lo reservado y lo comprometido, se lleva con transporte a los demás acopios por cercanía, y conserva sus reservas. Se salta los acopios con agua y los que estén en la huella de un encargo sin terminar. Lo que no cabe va a uno automático (reglas 4 y 5), salvo en el vaciado de un tramo de cierre, que no crea acopios automáticos (regla 12; D124, 2026-12-16).
      - **Coste.** El del transporte, como «vaciar acopio».
      - **Con agua.** Mientras el acopio está con agua no sale nada de él. El tramo de vaciado está Bajo agua, con el criterio de lámina de la regla 14 sobre las celdas del acopio, y los tramos que dependen de él esperan.
      - **Al terminar.** Ya vacío, el acopio se retira, también si lo colocó el jugador, y su sitio queda para la obra.
@@ -245,7 +245,7 @@ Momento de referencia: el jugador baja la altura objetivo de una franja de la ll
         - cuando habría que rellenar y no hay tierra que reservar entera;
         - cuando los dos lados son caminos;
         - cuando el talud de cierre no aterriza (regla 8 y F4);
-        - cuando el talud pisaría un edificio, un camino o la huella de otro encargo que no sea de su lote ni de su grupo de camino, o le quitaría el apoyo a un muro o a una pared de roca (reglas 9 y 11). Un acopio no es causa: el cierre lo vacía como cualquier obra (regla 5). Si el acopio está con agua, el borde queda como escalón abierto con causa agua.
+        - cuando el talud pisaría un edificio, un camino o la huella de otro encargo que no sea de su lote ni de su grupo de camino, o le quitaría el apoyo a un muro o a una pared de roca (reglas 9 y 11). Un acopio no es causa por sí mismo: el cierre lo vacía como cualquier obra (regla 5), siempre que todo lo que guarda quepa en los demás acopios. Un cierre nunca crea un acopio automático para ese vaciado: si no cabe, no se encarga y el borde queda como escalón abierto, con la causa de pisar (`Treads`), hasta que haya sitio (D124, decisión del usuario, 2026-12-16). Si el acopio está con agua, el borde queda como escalón abierto con causa agua.
 
         Si un tramo de cierre ya encargado queda bajo agua, se abandona y su borde queda igual. Así Cerrando siempre termina.
       - Un escalón abierto es un objeto del mundo: una cara vertical de tierra que se ve como terreno, sin marca de obra. Se puede consultar y dice su causa y su borde. Su marca (icono y patrón con la causa) solo se ve con una herramienta de terreno abierta, porque es información para la obra siguiente (regla 15; criterio del usuario, 2026-11-25). Se avisa al quedar abierto (regla 15). Deja de existir, con su aviso, cuando un encargo posterior deja ese borde sin desnivel vertical o lo cubre con un muro (revisión del 2026-11-23, tercera; elección del usuario, 2026-11-23). Un borde está sin desnivel vertical cuando su pendiente no pasa del menor `angulo_talud_max_grados` de tierra. Si otra obra cubre solo parte del borde, el escalón se parte y sigue en el resto. La consulta da la causa vigente, recalculada en ese momento, sin cambiar el estado (revisión del 2026-11-23, cuarta).
@@ -493,7 +493,7 @@ La fórmula se define como:
 - **Si el jugador coloca un acopio donde hoy hay agua:** se acepta; los colonos no lo preparan ni lo usan mientras esté con agua (regla 5, con la histéresis de la regla 14).
 - **Si el acopio más cercano está con agua:** el excedente, lo comprometido, lo vaciado y lo devuelto van al siguiente por cercanía, o a uno automático nuevo (regla 5); lo que ya iba hacia él espera a que el agua se vaya. Una reserva nueva también se lo salta y toma de los siguientes; una hecha antes de que llegara el agua se mantiene y su transporte espera (pregunta 8).
 - **Si la única tierra o el único material disponible están en acopios con agua:** el tramo queda Esperando tierra o Esperando material, con su marca y el aviso en el acto de la regla 15, y reserva cuando el acopio sale de con agua. Lo que guarda sigue en las existencias (regla 5; pregunta 8, opción a). Un cierre que tendría que rellenar con esa tierra no se encarga y el borde queda como escalón abierto por falta de tierra (regla 12).
-- **Si un cierre no se puede hacer** (bajo agua, sin tierra, entre dos caminos, con un talud que no aterriza, sobre algo que no se puede pisar o quitando el apoyo a un muro o una pared de roca; un acopio, solo si está con agua): el borde queda como escalón abierto, con su aviso, y el encargo termina de cancelarse (regla 12). El escalón se ve como terreno; su marca, solo con una herramienta de terreno abierta. Se puede consultar y desaparece cuando otra obra deja el borde sin desnivel vertical.
+- **Si un cierre no se puede hacer** (bajo agua, sin tierra, entre dos caminos, con un talud que no aterriza, sobre algo que no se puede pisar o quitando el apoyo a un muro o una pared de roca; un acopio, solo si está con agua o si lo que guarda no cabe en los demás): el borde queda como escalón abierto, con su aviso, y el encargo termina de cancelarse (regla 12). El escalón se ve como terreno; su marca, solo con una herramienta de terreno abierta. Se puede consultar y desaparece cuando otra obra deja el borde sin desnivel vertical.
 - **Si un encargo cierra la entrada o la salida del río:** es construible; el caudal sigue entrando por los puntos de entrada del borde (`agua/hidrologia`, regla 2) y el agua se embalsa donde la orografía la deje (regla 11; `agua/hidrologia`, regla 13).
 - **Si se excava roca muy honda:** se puede, pero cada metro cúbico cuesta más (regla 7, F3).
 - **Si una tierra comprometida se queda parada:** queda libre tras `dias_atasco_aviso` días de su relleno parado por una causa ajena (regla 4).

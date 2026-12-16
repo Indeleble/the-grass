@@ -2,7 +2,7 @@
 titulo: Pruebas — Terraformación
 sistema: mundo/terraformacion
 estado: borrador
-fecha: 2026-11-26
+fecha: 2026-12-16
 relacionados:
   - docs/10-sistemas/mundo/terraformacion/especificacion.md
   - docs/10-sistemas/agua/hidrologia/pruebas.md
@@ -171,7 +171,8 @@ Los nombres entre comillas invertidas son parámetros de `data/` (ver la especif
 | CA-94i | GIVEN un almacenamiento con 6 m³ libres y 2 reservados en dos celdas, otro almacenamiento con hueco más lejos y un encargo cuya huella pisa una de sus celdas WHEN se valida y se ejecuta THEN es construible; el tramo de vaciado va antes que los tramos que tocan esa celda; lo reservado viaja con su reserva al otro almacenamiento; al terminar el vaciado la celda deja de ser del almacenamiento; y CA-05 cuadra | Regla 5 (almacenamiento pisado), regla 3 (punto 1); almacenamiento, regla 14 | automático (doble de obras) |
 | CA-94j | GIVEN el caso de CA-94i con 70 mm de agua sobre la celda pisada WHEN se ejecuta THEN el tramo de vaciado está Bajo agua con su marca, no sale nada y los tramos que tocan la celda no empiezan; los demás tramos del encargo siguen; cuando el agua baja de `profundidad_visible_min_m`, se vacía | Reglas 5 y 14 | automático (doble de obras) |
 | CA-94g | GIVEN un acopio dentro de la huella de un encargo sin terminar, y un excedente cuyo acopio más cercano es ese WHEN termina el tramo THEN el excedente va al siguiente por cercanía | Regla 5 | automático (doble de obras) |
-| CA-94h | GIVEN un encargo empezado cuyo único borde vertical tendría un cierre que pisa un acopio con contenido, sin agua y, en otro test, con 70 mm de agua WHEN se cancela THEN sin agua el cierre se encarga y vacía antes el acopio; con agua, el borde queda como escalón abierto con causa agua | Regla 12 (escalón abierto), regla 5 | automático (doble de obras) |
+| CA-94h | GIVEN un encargo empezado cuyo único borde vertical tendría un cierre que pisa un acopio con contenido que cabe en los demás acopios, sin agua y, en otro test, con 70 mm de agua WHEN se cancela THEN sin agua el cierre se encarga y vacía antes el acopio; con agua, el borde queda como escalón abierto con causa agua | Regla 12 (escalón abierto), regla 5 | automático (doble de obras) |
+| CA-94i | GIVEN el encargo de CA-94h, sin agua, con un acopio cuyo contenido no cabe en los demás acopios WHEN se cancela THEN el cierre no se encarga, no se crea ningún acopio automático, el contenido no se mueve y el borde queda como escalón abierto con causa `Treads` | Regla 12 (escalón abierto; D124), regla 5 | automático (doble de obras) |
 | CA-65a | GIVEN el resto de un camino partido cuyo encargo nuevo no es construible, sin empezar y en obra (un test por caso) WHEN se consulta THEN el encargo está Bloqueado, con su marca y un aviso | Estados del encargo, regla 15 | automático (doble de obras) |
 | CA-65b | GIVEN un encargo Bloqueado WHEN termina la obra que lo impedía y vuelve a ser construible THEN vuelve al estado del que venía | Estados del encargo | automático (doble de obras) |
 | CA-65d | GIVEN el encargo C de un camino sin empezar, con un talud de relleno sobre celdas que comparte con un encargo ajeno E sin "respetar caminos" WHEN termina E, que baja 3 m esas celdas, y el talud de C ya no aterriza THEN C pasa a Bloqueado en ese paso, con su marca y un solo aviso | Estados del encargo (obra ajena), regla 15 | automático (doble de obras) |
