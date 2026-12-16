@@ -23,7 +23,8 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 25 | 5 | 8 | 12 | 0 | Lista |
 | [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 49 | 1 | 31 | 17 | 0 | Lista |
 | [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 38 | 0 | 24 | 4 | 7 | Lista |
-| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 55 | 0 | 29 | 24 | 2 | Lista |
+| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 57 | 47 | 0 | 6 | 4 | Congelada (recorte del 2026-12-16) |
+| [Muros editables](muros-editables.md) | Funcionalidad | mundo/terraformacion | 10 | 0 | 0 | 10 | 0 | Aplazada (salen de terraformación, 2026-12-16) |
 | [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 4 | 23 | 4 | 2 | Lista |
 | [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 21 | 0 | 0 | 16 | 5 | Lista |
 | **Total** | | | **550** | **249** | **174** | **89 (3)** | **35** | |
