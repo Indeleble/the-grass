@@ -59,6 +59,14 @@ Una sesión sin ventana puede hacer varias historias seguidas en su rama:
 - si una queda incompleta o bloqueada, la sesión para y lo dice; lo ya terminado se integra;
 - el prompt nombra las historias en orden y las rutas de todas se reclaman al empezar.
 
+## Cierre de historias (decisión del usuario, 2026-12-16)
+Una historia no está hecha hasta que `/story-done` la pasa a `Hecha`; las sesiones sin ventana la dejan `Implementada`. Para que no se acumulen:
+- **La sesión deja la ficha completa:** `Estado: Implementada`, `## Evidencias` con **Fallo inicial** y **Verde final** (salvo Datos y Visual) y la sección `## Revisión de código` escrita (ver `dev-story` y `revisar-codigo`). `tools/comprobar-historia.ps1` lo comprueba.
+- **`integrar.ps1` no integra** una rama con una historia `Implementada` sin eso, ni con una implementación sin un commit `test(...)` antes. Solo se salta con `-SinEvidencias`, tras preguntar al usuario.
+- **Registro de baterías y soaks:** cada vez que la principal pasa la batería completa o el soak, anota un archivo en `production/informes/baterias/` (formato en su README) con el commit, la fecha y el resultado. Es lo que citan los cierres: no se repite la batería por historia.
+- **Cierre en lote:** `/story-done lote <épica>` cierra de una vez todas las `Implementada` de una épica; el usuario responde solo capturas, decisiones propias y criterios sin test, en una tabla.
+- **Tope:** con **20 o más historias sin cerrar** (recuento de `production/estado.md`), la principal propone un lote de cierre antes de repartir trabajo nuevo. El recuento se actualiza al integrar y al cerrar.
+
 ## Herramientas en un worktree
 - `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.
 - El MCP de Godot recibe la ruta del propio worktree, nunca la de `C:\GameDev\The Grass`.

@@ -1,10 +1,10 @@
 ---
 name: story-done
-description: "Cierra una historia terminada: comprueba la Definición de hecho de CLAUDE.md (build sin warnings, tests en verde, test antes que implementación en el historial, soak, captura revisada por el usuario, /revisar-codigo), cada criterio, el alcance y las decisiones propias del agente. Solo la arranca el usuario."
+description: "Cierra una historia terminada: comprueba la Definición de hecho de CLAUDE.md (build sin warnings, tests en verde, test antes que implementación en el historial, soak, captura revisada por el usuario, /revisar-codigo), cada criterio, el alcance y las decisiones propias del agente. Una a una, o en lote por épica (`/story-done lote <épica>`, la forma habitual con sesiones sin ventana). Solo la arranca el usuario."
 argument-hint: "<ruta-de-historia>"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(dotnet build *), Bash(dotnet test *), Bash(dotnet format *), Bash(git status*), Bash(git log *), Bash(git diff *), Bash(git branch*), Bash(git add *), Bash(git commit *), Bash(git switch *), Bash(git merge *)
+allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(powershell -NoProfile -File *comprobar-historia.ps1*), Bash(dotnet build *), Bash(dotnet test *), Bash(dotnet format *), Bash(git status*), Bash(git log *), Bash(git diff *), Bash(git branch*), Bash(git add *), Bash(git commit *), Bash(git switch *), Bash(git merge *)
 model: sonnet
 ---
 
@@ -16,6 +16,25 @@ Cierra una historia: comprueba cada criterio contra pruebas reales, informa de l
 - Lee `CLAUDE.md` (Definición de hecho) y `.claude/rules/production.md`.
 - **Nunca arregles nada desde aquí.** Si algo falla, se informa y se pregunta. Arreglar es `/dev-story`.
 - Lo que el código *dice* que pasa no prueba lo que el juego *hace*: un criterio de comportamiento se demuestra con un test que pasa, una captura o la respuesta del usuario.
+
+## Modo lote: `/story-done lote <épica>` (decisión del usuario, 2026-12-16)
+Es la forma oficial de cerrar historias que vienen de sesiones sin ventana. Cierra todas las `Implementada` de una épica en una pasada, con lo humano en una sola tabla. Sustituye a la fase 2 por historia; el resto de reglas (nunca arreglar desde aquí, nada de cerrar sin el sí del usuario) se mantiene.
+
+1. **Lista:** las historias `Implementada` de la épica (cabecera de cada ficha, no la tabla). Si son más de 15, hazlas por grupos de la misma carpeta de código.
+2. **Mecánico, sin preguntar:**
+   - `powershell -NoProfile -File "C:\GameDev\The Grass\tools\comprobar-historia.ps1" -Epica <épica>`: evidencias (fallo inicial y verde final) y sección `## Revisión de código`.
+   - Batería y soak: no se repiten por historia. Se cita el último registro de `production/informes/baterias/` (commit y fecha) y se comprueba que el código no ha cambiado desde entonces: `git diff --stat <commit del registro> HEAD -- src tests data` vacío. Si ha cambiado, o no hay registro, **NOT ASSESSED** y se pide a la principal que pase la batería (no la pasas tú).
+   - Test antes que implementación: `git log --oneline --reverse` de los archivos de `## Archivos` de la historia; el primer `test(...)` va antes del primer `feat/fix`. Excepciones de `CLAUDE.md` (Datos, presentación pura, shaders).
+   - Alcance: archivos de `## Archivos` frente a los cambiados; más de 6 de `src` sin la aprobación anotada es **BLOCKED**.
+   - Premisas: `using Godot` en `src/Simulation` o `src/ModApi`, `DateTime.Now` o `Random` sin semilla en la simulación, literales de diseño fuera de `data/`.
+   - Soak: si la historia cambia la simulación, el registro de soak cita un commit posterior al último de la historia; si no, **NOT ASSESSED** (no es BLOCKED: lo pasa la principal una vez para todo el lote).
+3. **Humano, en una sola tabla por épica** (una pregunta por tanda de hasta cuatro): una fila por cosa que el usuario debe responder.
+   - **Capturas:** las historias visibles; enséñalas y pregunta «¿las das por buenas?» (`Sí` / `No: <qué>` / `No las he revisado`).
+   - **Decisiones propias del agente:** una línea por decisión que el jugador pueda notar (de los informes de las sesiones y las secciones de la ficha). Pregunta por cada grupo: `Todas se quedan` / `Se cambia: <cuál>`.
+   - **Criterios sin test** de comportamiento: `Sí, se cumple` / `No` / `Lo compruebo jugando` (DEFERRED).
+4. **Informe del lote:** una fila por historia con su veredicto (`COMPLETE`, `COMPLETE WITH NOTES`, `NOT ASSESSED`, `BLOCKED`) y el motivo. Las `BLOCKED` y `NOT ASSESSED` no se cierran; se dice qué las resuelve (casi siempre: una revisión que falta, o la batería y el soak).
+5. **Cerrar solo con el sí del usuario** sobre el informe entero (o por filas). Para cada `COMPLETE` / `COMPLETE WITH NOTES` aceptada: fase 6, puntos 1 a 3 (estado `Hecha`, `## Notas de cierre`, fila de la épica y deuda si procede). **Un solo commit por épica** (`docs(<épica>): cierra N historias`), solo con esos archivos. No se fusiona nada: el lote se ejecuta en `main` con el árbol limpio.
+6. **Contador:** al terminar, actualiza el recuento de «sin cerrar» de `production/estado.md`.
 
 ## Fase 1: La historia
 La ruta que se escribe tras el nombre de la skill. Sin ruta: las historias `En curso`; si hay varias, pregunta. Lee la historia entera y localiza su rama.

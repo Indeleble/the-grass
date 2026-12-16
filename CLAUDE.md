@@ -40,6 +40,7 @@ GDD -> ADR -> épica -> historia -> /dev-story -> /revisar-codigo -> /story-done
 - Una historia por rama; commits pequeños.
 - Si una tarea toca más de 6 archivos (los de test no cuentan) o sale del alcance de la historia: para y consulta.
 - Haz /clear entre historias.
+- Una historia no está hecha hasta `/story-done`; las sesiones sin ventana se cierran en lote (`/story-done lote <épica>`). Con 20 o más sin cerrar, se cierra un lote antes de repartir trabajo nuevo (`.claude/rules/sesiones.md`).
 - Excepción: una sesión en paralelo sin ventana puede hacer seguidas hasta 2 historias del mismo módulo (3 si son muy pequeñas), según «Cadenas de historias» de `.claude/rules/sesiones.md`.
 
 ## Sesiones en paralelo
