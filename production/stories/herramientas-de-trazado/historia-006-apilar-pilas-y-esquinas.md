@@ -5,6 +5,7 @@
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
+> **Rama**: sesion/dev-herramientas-006
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-14
 
@@ -15,6 +16,7 @@
 ## Contexto
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 23 (apilar y esquinas); `mundo/terraformacion`, reglas 9b y 9c
 **ADR**: ADR-0003, ADR-0010, ADR-0027 (aprobados)
+**Versión del ADR**: ADR-0003 2026-11-30; ADR-0010 2026-12-01; ADR-0027 2026-12-08
 **Decisiones**: D82 a D84, D98, D106
 **Ensamblados**: Presentation, Game · **APIs de Godot**: `Control`
 

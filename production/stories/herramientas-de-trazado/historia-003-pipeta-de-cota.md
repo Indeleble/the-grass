@@ -5,6 +5,7 @@
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
+> **Rama**: sesion/dev-herramientas-003
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-14
 
@@ -17,6 +18,7 @@
 ## Contexto
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 12, 19 y 23; `mundo/terraformacion`, reglas 1 y 9a
 **ADR**: ADR-0010 (aprobado)
+**Versión del ADR**: ADR-0010 2026-12-01
 **Decisiones**: D99, D102, D105
 **Ensamblados**: Presentation, Game · **APIs de Godot**: `InputEvent` (vía el resolutor)
 

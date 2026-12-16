@@ -5,12 +5,13 @@
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: L (probable partición al desbloquear)
+> **Rama**: sesion/dev-herramientas-002
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-14
 
 ## Bloqueada por
 - El plano común de las herramientas (trazo, confirmar, descartar, deshacer): [011](historia-011-plano-de-una-herramienta.md) y [016](historia-016-confirmar-un-plano-de-caminos.md) (escritas el 2026-12-14, D114).
-- Paneles y campos de herramienta en `Game` y envío de comandos desde `Game`: [017](historia-017-selector-y-panel-de-herramientas.md), [007](historia-007-avanzar-la-partida-sin-bloquear-el-hilo-principal.md), [008](historia-008-ordenes-del-jugador-y-sus-resultados-a-la-vista.md) y [009](historia-009-seguimiento-de-las-ordenes-en-cola.md).
+- Paneles y campos de herramienta en `Game` y envío de comandos desde `Game`: [017a](historia-017a-selector-de-herramientas.md) y [017b](historia-017b-panel-de-la-herramienta.md), [007](historia-007-avanzar-la-partida-sin-bloquear-el-hilo-principal.md), [008](historia-008-ordenes-del-jugador-y-sus-resultados-a-la-vista.md) y [009](historia-009-seguimiento-de-las-ordenes-en-cola.md).
 - La herramienta de terreno (plano de terreno y su evaluador en la vista previa, ADR-0016 D9): **sin historia**.
 - Render 016, 018 y 019 (terreno, entrada de Godot y escena del valle): sin hacer.
 - Terraformación 027 (muro libre) y 036 (coronación en el encargo): sin hacer.
@@ -18,6 +19,7 @@
 ## Contexto
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 18 y 23; `mundo/terraformacion`, regla 9a
 **ADR**: ADR-0003, ADR-0010, ADR-0027 (aprobados)
+**Versión del ADR**: ADR-0003 2026-11-30; ADR-0010 2026-12-01; ADR-0027 2026-12-08
 **Ensamblados**: Presentation, Game · **APIs de Godot**: `Control` (a concretar)
 
 ## Criterios de aceptación

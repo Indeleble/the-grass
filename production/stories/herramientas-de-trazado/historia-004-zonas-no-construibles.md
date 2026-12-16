@@ -5,6 +5,7 @@
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
+> **Rama**: sesion/dev-herramientas-004
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-14
 
@@ -16,6 +17,7 @@
 ## Contexto
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 3, 4 y 23
 **ADR**: ADR-0016 (aprobado), D8 y D9
+**Versión del ADR**: ADR-0016 2026-12-02
 **Decisiones**: D37, D45, D100, D101
 **Ensamblados**: Presentation, Game · **APIs de Godot**: mallas de la vista previa (a concretar)
 
