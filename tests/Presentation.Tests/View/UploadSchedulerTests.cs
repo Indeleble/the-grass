@@ -189,10 +189,43 @@ public class UploadSchedulerTests
         Assert.Throws<ArgumentOutOfRangeException>(() => _scheduler.MarkDirty(chunk));
     }
 
-    [Fact]
-    public void Constructor_RegionsThatDoNotDivideTheMap_Throws()
+    // The real map is 125 chunks a side: regions of 1024 cells (64 chunks) or 2048 (128) reach past it (D125).
+    [Theory]
+    [InlineData(64)]
+    [InlineData(128)]
+    public void NextBatch_TheRealMapWithRegionsThatReachPastIt_SendsEveryChunkExactlyOnce(int regionSideChunks)
     {
-        Assert.Throws<ArgumentException>(() => new UploadScheduler(Limits, Layout with { RegionSideChunks = 5 }));
+        const int chunksPerSide = 125;
+        var scheduler = new UploadScheduler(Limits, new(chunksPerSide, chunksPerSide, regionSideChunks, ChunkSide));
+        var all = Enumerable.Range(0, chunksPerSide * chunksPerSide).ToArray();
+        foreach (var chunk in all)
+        {
+            scheduler.MarkDirty(chunk);
+        }
+
+        var sent = new List<int>();
+        for (var batch = scheduler.NextBatch(Focus()); batch.Length > 0 && sent.Count <= all.Length; batch = scheduler.NextBatch(Focus()))
+        {
+            sent.AddRange(batch.ToArray());
+        }
+
+        Assert.Equal(all, sent.Order());
+    }
+
+    // A region cut short by the east edge must not read on into the first chunks of the next row.
+    [Fact]
+    public void NextBatch_ARegionCutByTheEastEdge_DoesNotTakeChunksOfTheNextRow()
+    {
+        const int chunksPerSide = 125;
+        var scheduler = new UploadScheduler(new(1, 32), new(chunksPerSide, chunksPerSide, 64, ChunkSide));
+        var eastEdge = chunksPerSide - 1;
+        scheduler.MarkDirty(eastEdge);
+        scheduler.MarkDirty(chunksPerSide);
+        var pivot = new WorldPoint(chunksPerSide * ChunkSide, 0);
+
+        var batch = scheduler.NextBatch(new(pivot, Nowhere, Nowhere));
+
+        Assert.Equal([eastEdge], batch.ToArray());
     }
 
     private static UploadFocus Focus(WorldPoint? min = null, WorldPoint? max = null) =>

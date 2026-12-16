@@ -153,6 +153,34 @@ public class TerrainUploadPumpTests
         Assert.Throws<ArgumentException>(() => new TerrainUploadPump(new MirrorLayer<int>(Heights, 4), Limits, Layout));
     }
 
+    // The real valley (D125): 125 chunks a side, drawn over regions that reach 48 cells past it.
+    [Theory]
+    [InlineData(1024)]
+    [InlineData(2048)]
+    public void UploadFrame_TheRealMap_WritesEveryChunkAndItsMarginInsideTheRenderGrid(int regionSizeCells)
+    {
+        const int chunkSide = 16;
+        const int mapCells = 2000;
+        const int chunksPerSide = mapCells / chunkSide;
+        var relief = new MirrorLayer<int>(Heights, chunksPerSide * chunksPerSide);
+        var pump = new TerrainUploadPump(relief, Limits, new(chunksPerSide, chunksPerSide, regionSizeCells / chunkSide, 32f));
+        var target = new GridTarget(new TerrainRenderGrid(new(mapCells, mapCells, chunkSide, 2f), regionSizeCells), regionSizeCells);
+        for (var chunk = 0; chunk < relief.ChunkCount; chunk++)
+        {
+            pump.OnChunkApplied(Heights, chunk);
+        }
+
+        var uploaded = 0;
+        for (var frame = pump.UploadFrame(Focus, target); frame > 0 && uploaded <= relief.ChunkCount; frame = pump.UploadFrame(Focus, target))
+        {
+            uploaded += frame;
+        }
+
+        Assert.Equal(relief.ChunkCount, uploaded);
+        Assert.Equal(128 * 128, target.Blocks);
+        Assert.InRange(target.MostRegionsInACommit, 1, Limits.RegionsPerFrameMax);
+    }
+
     private void Publish(FakeGrid<int> grid, int[] chunks, int value)
     {
         _step++;
@@ -188,6 +216,38 @@ public class TerrainUploadPumpTests
         }
 
         public void CommitUploads() => Calls.Add("commit");
+    }
+
+    // Writes as the terrain adapter does: the blocks of each chunk, its margin included.
+    private sealed class GridTarget(TerrainRenderGrid grid, int regionSizeCells) : ITerrainUploadTarget
+    {
+        private readonly HashSet<(int X, int Z)> _touched = [];
+        private readonly int[] _block = new int[256];
+
+        public int Blocks { get; private set; }
+
+        public int MostRegionsInACommit { get; private set; }
+
+        public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
+        {
+            for (var ordinal = 0; ordinal < grid.BlockCountOf(chunkIndex); ordinal++)
+            {
+                var block = grid.BlockOf(chunkIndex, ordinal);
+                Assert.InRange(block.RegionX, 0, grid.RegionsX - 1);
+                Assert.InRange(block.RegionZ, 0, grid.RegionsZ - 1);
+                Assert.InRange(block.CellX, 0, regionSizeCells - 16);
+                Assert.InRange(block.CellZ, 0, regionSizeCells - 16);
+                grid.FillBlock(chunkIndex, in block, heights, _block);
+                _touched.Add((block.RegionX, block.RegionZ));
+                Blocks++;
+            }
+        }
+
+        public void CommitUploads()
+        {
+            MostRegionsInACommit = Math.Max(MostRegionsInACommit, _touched.Count);
+            _touched.Clear();
+        }
     }
 
     private sealed class SilentTarget : ITerrainUploadTarget
