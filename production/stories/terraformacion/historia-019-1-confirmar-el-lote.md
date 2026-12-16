@@ -57,10 +57,9 @@ N/A — implementar contra los criterios de aceptación.
 **Revisión** (/revisar-codigo, propia): sin hallazgos bloqueantes; `WorkOrderValidation.cs` no necesitó cambios.
 
 ## Revisión de código
-**Resultado**: CHANGES REQUIRED · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa). Hallazgo por lectura, sin test de reproducción todavía.
+Fecha: 2026-12-16 · Veredicto: APPROVED · Archivos: `WorkOrders.cs`, `WorkOrderBatchTests.cs` · nueva pasada tras arreglar el defecto de la revisión retroactiva (filtro previo: premisas y batería rápida).
 
-Defecto:
-1. `src/Simulation/World/Terraforming/WorkOrders.cs:115` y `:138`: `AddWalls` da por hecho que las secciones de los muros son los primeros segmentos (`ids[next++]` desde 0), pero `WorkOrderValidation.cs:126-127` pone antes los vaciados desde `b4820a7d` (016c-1, posterior a esta historia). Consecuencia: en un encargo, solo o de un lote, que tiene un muro y pisa un acopio o almacén, las secciones quedan ligadas a los segmentos equivocados (la primera, al vaciado): material, orden y «muro terminado» se leen de otro tramo. Arreglo: emparejar las secciones con los segmentos de tarea `Wall`, con test de muro + acopio en la huella. El código propio de la 019-1 no tiene otros hallazgos.
+1. Con un vaciado delante, las secciones de los muros se ligaban a segmentos equivocados (desde b4820a7d, la 016c-1) — Consecuencia: material, orden y «muro terminado» leídos de otro tramo — Propuesta: arreglado en cafd1a15 (test 53129c6d; fallo inicial: se esperaban los segmentos 2 y 3 y quedaban el 1 y el 2). Se emparejan con los segmentos de tarea `Wall`.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md, production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md y production/stories/terraformacion/historia-015-cancelar.md (las cuatro implementadas; ninguna dependencia sin hacer)

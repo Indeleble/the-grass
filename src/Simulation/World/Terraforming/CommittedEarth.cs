@@ -227,6 +227,72 @@ public static class CommittedEarth
             .SelectMany(member => orders.Segments.Of(member).ToArray());
 }
 
+/// <summary><c>terraforming.release_ended_order</c>: frees what an order that was cancelled outside a handler still
+/// keeps in the stockpiles, and forgets its batch if it was the last one (terraforming, rule 4).</summary>
+public readonly record struct ReleaseEndedOrderCommand(WorkOrderId Order) : ICommand<WorkOrders>
+{
+    public static CommandDeclaration Declaration { get; } = new(
+        "terraforming.release_ended_order",
+        Version: 1,
+        ApplyStage.General,
+        [CommandOrigin.System]);
+
+    public static string? CheckShape(in ReleaseEndedOrderCommand command) =>
+        command.Order.Value > 0 ? null : "it names no work order";
+}
+
+/// <summary>The registration of <c>terraforming.release_ended_order</c>.</summary>
+public static class ReleaseEndedOrder
+{
+    public static void Register(CommandTypeRegistry types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        types.Register<ReleaseEndedOrderCommand, WorkOrders>(
+            ReleaseEndedOrderCommand.Declaration, ReleaseEndedOrderCommand.CheckShape);
+    }
+}
+
+/// <summary>The codec of <c>terraforming.release_ended_order</c> (ADR-0003 D11).</summary>
+public static class ReleaseEndedOrderCodec
+{
+    public static void AddTo(CommandCodecs codecs)
+    {
+        ArgumentNullException.ThrowIfNull(codecs);
+        codecs.Add(new Codec());
+    }
+
+    private sealed class Codec : ICommandCodec<ReleaseEndedOrderCommand>
+    {
+        public void Write(in ReleaseEndedOrderCommand command, ICanonicalWriter writer) =>
+            writer.Write(command.Order.Value);
+
+        public ReleaseEndedOrderCommand Read(ICanonicalReader reader, int version)
+        {
+            var order = reader.ReadInt64();
+            return order > 0
+                ? new ReleaseEndedOrderCommand(new WorkOrderId(order))
+                : throw new InvalidDataException($"A release of work order {order}.");
+        }
+    }
+}
+
+public sealed class ReleaseEndedOrderHandler(
+    WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
+    : ICommandHandler<ReleaseEndedOrderCommand>
+{
+    public CommandResult Validate(in ReleaseEndedOrderCommand command, in CommandContext context)
+    {
+        var hasEnded = orders.TryGetState(command.Order, out var state) && state == WorkOrderState.Cancelled;
+        return new CommandResult(hasEnded, hasEnded ? ReasonCode.None : CancelWorkOrderRejections.NotCancellable);
+    }
+
+    public long Apply(in ReleaseEndedOrderCommand command, in CommandContext context)
+    {
+        CommittedEarth.ReleaseIfUnwanted(orders, command.Order, storage, materials);
+        return 0;
+    }
+}
+
 /// <summary>A fill the works say is stopped by something other than a cut, and for how long in a row, in world
 /// time.</summary>
 public readonly record struct StalledFill(SegmentId Segment, Duration StalledFor);

@@ -53,17 +53,51 @@ public static class RockFaces
 
     private static StandingWall? TryFace(ITerrainReader terrain, IReadOnlyList<Substrate> substrates, CellIndex cell)
     {
-        var column = terrain.Column(cell);
-        var isBareRockOverAnotherStratum = column.FillCount == 0
-            && column.TopLayerThickness > 0
-            && substrates[column.TopLayerSubstrate].IsRock
-            && !substrates[column.BottomSubstrate].IsRock;
-        if (!isBareRockOverAnotherStratum || LowerSide(terrain, cell) is not { } facing)
+        if (BaseOfBareRock(terrain, substrates, cell) is not { } rockBase
+            || LowerSide(terrain, cell) is not { } facing)
         {
             return null;
         }
 
-        return new StandingWall(cell, column.BottomTop, terrain.Surface(cell), facing) { IsRock = true };
+        return new StandingWall(cell, rockBase, terrain.Surface(cell), facing) { IsRock = true };
+    }
+
+    // Where the rock that shows at the surface ends, going down the pile and then the top layer. None if no rock
+    // shows, or if it goes on into a bottom of rock, which has no floor.
+    private static Elevation? BaseOfBareRock(
+        ITerrainReader terrain, IReadOnlyList<Substrate> substrates, CellIndex cell)
+    {
+        var column = terrain.Column(cell);
+        var level = terrain.Surface(cell).Units;
+        var depth = 0;
+        for (; depth < column.FillCount && substrates[column.FillFromTop(depth).Substrate].IsRock; depth++)
+        {
+            level -= column.FillFromTop(depth).Thickness;
+        }
+
+        if (depth < column.FillCount)
+        {
+            return depth > 0 ? new Elevation(level) : null;
+        }
+
+        return BaseUnderThePile(column, substrates, new Elevation(level), isRockInThePile: depth > 0);
+    }
+
+    private static Elevation? BaseUnderThePile(
+        StrataColumnView column, IReadOnlyList<Substrate> substrates, Elevation underPile, bool isRockInThePile)
+    {
+        var isBottomRock = substrates[column.BottomSubstrate].IsRock;
+        if (column.TopLayerThickness == 0)
+        {
+            return isRockInThePile && !isBottomRock ? underPile : null;
+        }
+
+        if (substrates[column.TopLayerSubstrate].IsRock)
+        {
+            return isBottomRock ? null : column.BottomTop;
+        }
+
+        return isRockInThePile ? underPile : null;
     }
 
     private static StepDirection? LowerSide(ITerrainReader terrain, CellIndex cell)

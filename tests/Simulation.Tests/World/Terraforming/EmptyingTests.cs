@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -155,7 +156,14 @@ public class EmptyingTests
             Handler = new ApplySegmentHandler(
                 Terrain, editor, Orders, surplus, Storage, TerraformingSamples.Parameters, clearing);
             _underwater = new UnderwaterProcess(
-                Orders, Terrain, Stockpiles, _water, TerraformingSamples.Parameters);
+                Orders, Terrain, Stockpiles, _water, TerraformingSamples.Parameters, new NoCommands());
+        }
+
+        // Nothing these tests put under water ends an order.
+        private sealed class NoCommands : ICommandSink
+        {
+            public CommandTicket Emit<TCommand>(in TCommand command)
+                where TCommand : struct => throw new InvalidOperationException("No command was expected.");
         }
 
         public TerrainGrid Terrain { get; }

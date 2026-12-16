@@ -471,7 +471,6 @@ public sealed class CancelClosingTests
             var stockpiles = Stockpiles = SurplusDoubles.Empty(resources);
             var placement = new StockpilePlacement(Terrain, new NoObstacles(), Orders, stockpiles);
             var clearing = new ClearingOfStores(stockpiles, placement, new Carrier(storage), new NoStorages());
-            _underwater = new UnderwaterProcess(Orders, Terrain, stockpiles, Water, TerraformingSamples.Parameters);
             var materials = new ExcavatedMaterials(
                 SurplusDoubles.Catalogue, Substrates, SubstrateIds, new SurplusDoubles.FixedSoil());
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, stockpiles, SubstrateIds, Substrates, Side);
@@ -482,7 +481,11 @@ public sealed class CancelClosingTests
             ApplySegment.Register(types);
             CancelWorkOrder.Register(types);
             ReserveEarth.Register(types);
+            ReleaseEndedOrder.Register(types);
             _queue = new CommandQueue(types, new EmitterTable(["works"], []));
+            _queue.RegisterHandler(new ReleaseEndedOrderHandler(Orders, storage, materials));
+            _underwater = new UnderwaterProcess(
+                Orders, Terrain, stockpiles, Water, TerraformingSamples.Parameters, _queue.SinkForSystem("works"));
             _queue.RegisterHandler(new ApplySegmentHandler(
                 Terrain, new TerrainEditor(Terrain), Orders, surplus, storage, TerraformingSamples.Parameters, clearing));
             var reservations = new EarthReservations(stockpiles, placement, materials, TerraformingSamples.Parameters);

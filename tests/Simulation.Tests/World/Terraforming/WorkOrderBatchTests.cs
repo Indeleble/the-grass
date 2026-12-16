@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -94,6 +95,36 @@ public class WorkOrderBatchTests
         Assert.Contains(SegmentTask.Cut, tasks);
     }
 
+    // The emptyings of the stores an order treads on come before its walls.
+    [Fact]
+    public void Create_WallsAfterAnEmptying_TiesEachSectionToItsOwnSegment()
+    {
+        var orders = new WorkOrders();
+        var (first, second) = (Cell(10, 40), Cell(11, 40));
+        ImmutableArray<TargetCell> At(CellIndex cell) => [new TargetCell(cell, new Elevation(Ground))];
+        var wall = new PlannedWall(
+            StepDirection.North,
+            Stone,
+            [first, second],
+            [
+                new PlannedSection(first, new Elevation(Ground), new Elevation(Ground + Metre)),
+                new PlannedSection(second, new Elevation(Ground), new Elevation(Ground + Metre)),
+            ]);
+
+        var order = orders.Create(
+            [
+                new SegmentDefinition(SegmentTask.Emptying, default, At(Cell(30, 30))),
+                new SegmentDefinition(SegmentTask.Wall, default, At(first)),
+                new SegmentDefinition(SegmentTask.Wall, default, At(second)),
+                new SegmentDefinition(SegmentTask.Cut, default, At(Cell(12, 40))),
+            ],
+            walls: [wall]);
+
+        var segments = orders.Segments.Of(order).ToArray();
+        Assert.True(orders.Walls.TryGet(orders.Walls.Of(order)[0], out var built));
+        Assert.Equal(segments[1..3], built.Sections.Select(section => section.Segment));
+    }
+
     // CA-H019-3a: the wall of a later part is as good as a built one.
     [Theory]
     [InlineData(false)]
@@ -125,6 +156,28 @@ public class WorkOrderBatchTests
         var inBatch = game.EvaluateBatch(walled, fill)[1];
 
         Assert.NotEqual(Describe(alone), Describe(inBatch));
+    }
+
+    // CA-H019-3b: the same when the fill cannot be built without that wall, as its bank would not land.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Confirm_AFillThatOnlyLandsAgainstTheWallOfAnotherPart_AppliesTheBatch(bool wallFirst)
+    {
+        const int Edge = 20;
+        var game = new Game(dropsSouthOf: Edge);
+        CellIndex[] line = [.. Enumerable.Range(25, 11).Select(x => Cell(x, Edge))];
+        var walled = new WorkOrderPart(
+            [.. line.Select(cell => new TargetCell(cell, new Elevation(Ground)))],
+            [new WallLine([.. line], StepDirection.North, Stone, HeightUnits: Metre)]);
+        var fill = new WorkOrderPart([new TargetCell(Cell(30, Edge - 1), new Elevation(Ground + Metre))]);
+        Assert.Equal(WorkOrderRejections.BatterDoesNotLand, game.Evaluate(fill).Reason);
+
+        var outcome = wallFirst
+            ? game.Confirm(walled.Area, walled.Walls, fill)
+            : game.Confirm(fill.Area, walled);
+
+        Assert.True(outcome.Applied, $"Rejected with {outcome.Reason}.");
     }
 
     // CA-H019-3c
@@ -393,7 +446,7 @@ public class WorkOrderBatchTests
         private readonly CommandQueue _queue;
         private readonly WorkOrderValidation _validation;
 
-        public Game(CellIndex? building = null)
+        public Game(CellIndex? building = null, int dropsSouthOf = Side)
         {
             var occupancy = new byte[Side * Side];
             if (building is { } cell)
@@ -401,7 +454,7 @@ public class WorkOrderBatchTests
                 occupancy[cell.Value] = (byte)CellOccupancy.NoBuilding;
             }
 
-            var terrain = Flat(occupancy);
+            var terrain = Flat(occupancy, dropsSouthOf);
             var resources = new ResourceState(SurplusDoubles.Catalogue);
             var stockpiles = SurplusDoubles.Empty(resources);
             var id = stockpiles.Add([new CellIndex((Side * Side) - 1)], new StorageSites(resources).Create());
@@ -471,9 +524,14 @@ public class WorkOrderBatchTests
             return outcome;
         }
 
-        private static TerrainGrid Flat(byte[] occupancy)
+        // Flat up to the row given; south of it the ground falls a metre a row, more than a fill bank does.
+        private static TerrainGrid Flat(byte[] occupancy, int dropsSouthOf)
         {
-            var surface = Enumerable.Repeat(Ground, Side * Side).ToArray();
+            int[] surface =
+            [
+                .. Enumerable.Range(0, Side * Side)
+                    .Select(cell => Ground - (Math.Max(0, (cell / Side) - dropsSouthOf) * Metre)),
+            ];
             return new TerrainGrid(new InitialTerrain
             {
                 Shape = Shape,

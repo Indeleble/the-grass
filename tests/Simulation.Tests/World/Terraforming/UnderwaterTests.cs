@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Time;
@@ -119,6 +120,50 @@ public class UnderwaterTests
         Assert.Equal(WorkOrderState.Cancelled, state);
     }
 
+    // CA-42, rule 4: an order that ends keeps nothing in the stockpiles, whichever way it ends.
+    [Fact]
+    public void Run_AClosingBatterUnderwater_FreesTheEarthItsOrderKept()
+    {
+        var world = new World();
+        var order = world.ClosingOrder(Dug);
+        var kept = world.KeepEarth(order, Cell(40, 40), 1_000);
+        Assert.Equal(0, world.FreeAt(kept));
+        world.Water.Depths[Dug] = EntersMm;
+
+        world.Run();
+        world.ApplyCommands();
+
+        Assert.Empty(CommittedEarth.Of(world.Orders, order));
+        Assert.Equal(1_000, world.FreeAt(kept));
+    }
+
+    // The command that frees it is only for an order that has ended.
+    [Fact]
+    public void ReleaseEndedOrder_AnOrderStillClosing_IsRejected()
+    {
+        var world = new World();
+        var order = world.ClosingOrder(Dug);
+        var kept = world.KeepEarth(order, Cell(40, 40), 1_000);
+
+        Assert.False(world.TryRelease(order));
+        Assert.Equal(0, world.FreeAt(kept));
+    }
+
+    [Fact]
+    public void ReleaseEndedOrderCodec_WritesAndReadsBackTheOrder()
+    {
+        var types = new CommandTypeRegistry();
+        ReleaseEndedOrder.Register(types);
+        var codecs = new CommandCodecs(types);
+        ReleaseEndedOrderCodec.AddTo(codecs);
+        var command = new ReleaseEndedOrderCommand(new WorkOrderId(7));
+        var writer = new CanonicalWriter();
+
+        codecs.Write(in command, writer);
+
+        Assert.Equal(command, codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray())));
+    }
+
     // Water never invalidates an order: it only stops the work.
     [Fact]
     public void Run_WaterOverAnOrder_NeverCancelsIt()
@@ -228,24 +273,58 @@ public class UnderwaterTests
     {
         private readonly TerrainGrid _terrain = Flat();
         private readonly CommandQueue _queue;
+        private readonly StorageSites _storage;
         private long _step;
 
         public World()
         {
             var resources = new ResourceState(SurplusDoubles.Catalogue);
+            _storage = new StorageSites(resources);
             Stockpiles = new Stockpiles(resources.Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
             var types = new CommandTypeRegistry();
             StockpileCommands.Register(types, new LotVariantCodec(SurplusDoubles.Catalogue));
-            _queue = new CommandQueue(types, new EmitterTable(["haulage"], []));
+            ReleaseEndedOrder.Register(types);
+            _queue = new CommandQueue(types, new EmitterTable(["haulage", "terraforming"], []));
+            _queue.RegisterHandler(new ReleaseEndedOrderHandler(
+                Orders,
+                _storage,
+                new ExcavatedMaterials(SurplusDoubles.Catalogue, [], [], new SurplusDoubles.FixedSoil())));
             _queue.RegisterHandler<PlaceStockpileCommand>(new StockpileHandler(
                 Stockpiles,
                 new StockpilePlacement(_terrain, new Obstacles(), Orders, Stockpiles),
-                new StorageSites(resources),
+                _storage,
                 new TerrainEditor(_terrain),
                 Water,
                 new Haulage()));
-            Process = new UnderwaterProcess(Orders, _terrain, Stockpiles, Water, TerraformingSamples.Parameters);
+            Process = new UnderwaterProcess(
+                Orders, _terrain, Stockpiles, Water, TerraformingSamples.Parameters,
+                _queue.SinkForSystem("terraforming"));
         }
+
+        public void ApplyCommands() => _queue.ApplyPending(++_step);
+
+        public bool TryRelease(WorkOrderId order)
+        {
+            var ticket = _queue.SinkForSystem("terraforming").Emit(new ReleaseEndedOrderCommand(order));
+            ApplyCommands();
+            Assert.True(_queue.Outcomes.TryGet(ticket, out var outcome));
+            return outcome.Applied;
+        }
+
+        public (SiteId Site, LotVariant Variant) KeepEarth(WorkOrderId order, CellIndex at, long quantity)
+        {
+            var id = PlaceStockpile(at);
+            Assert.True(Stockpiles.TryGet(id, out var stockpile));
+            _storage.Enter(stockpile.Site, Lot.Create(
+                SurplusDoubles.Catalogue, "earth", quantity, [("substrate", "silt"), ("soil", "without")]));
+            var variant = Stockpiles.LotsOf(id)[0].Variant;
+            _storage.Commit(stockpile.Site, variant, CommittedEarth.GroupOf(Orders, order), quantity);
+            var cut = Orders.Segments.Of(order)[0];
+            Orders.Segments.Keep(cut, [new EarthSource(stockpile.Site, variant, quantity, cut)]);
+            return (stockpile.Site, variant);
+        }
+
+        public long FreeAt((SiteId Site, LotVariant Variant) kept) => _storage.FreeAt(kept.Site, kept.Variant);
 
         public WorkOrders Orders { get; } = new();
 

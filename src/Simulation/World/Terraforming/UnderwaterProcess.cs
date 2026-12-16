@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
 
@@ -17,7 +18,8 @@ public sealed class UnderwaterProcess(
     ITerrainReader terrain,
     Stockpiles stockpiles,
     IStockpileWater water,
-    TerraformingParameters parameters) : IStepProcess
+    TerraformingParameters parameters,
+    ICommandSink commands) : IStepProcess
 {
     // A unit of measure, not balance: the hysteresis is in metres and the water in millimetres.
     private const double MillimetresPerMetre = 1000;
@@ -73,7 +75,11 @@ public sealed class UnderwaterProcess(
         }
 
         orders.TryMove(segment.Id, SegmentState.Cancelled);
-        orders.TryMove(segment.Order, WorkOrderState.Cancelled);
+        // What the order keeps is in the stockpiles, which only a handler writes to.
+        if (orders.TryMove(segment.Order, WorkOrderState.Cancelled))
+        {
+            commands.Emit(new ReleaseEndedOrderCommand(segment.Order));
+        }
     }
 
     // Only the cells with a cut still pending count: the others of the segment may be under any water. In an
