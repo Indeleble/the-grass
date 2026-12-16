@@ -94,6 +94,36 @@ public class WorkOrderBatchTests
         Assert.Contains(SegmentTask.Cut, tasks);
     }
 
+    // The emptyings of the stores an order treads on come before its walls.
+    [Fact]
+    public void Create_WallsAfterAnEmptying_TiesEachSectionToItsOwnSegment()
+    {
+        var orders = new WorkOrders();
+        var (first, second) = (Cell(10, 40), Cell(11, 40));
+        ImmutableArray<TargetCell> At(CellIndex cell) => [new TargetCell(cell, new Elevation(Ground))];
+        var wall = new PlannedWall(
+            StepDirection.North,
+            Stone,
+            [first, second],
+            [
+                new PlannedSection(first, new Elevation(Ground), new Elevation(Ground + Metre)),
+                new PlannedSection(second, new Elevation(Ground), new Elevation(Ground + Metre)),
+            ]);
+
+        var order = orders.Create(
+            [
+                new SegmentDefinition(SegmentTask.Emptying, default, At(Cell(30, 30))),
+                new SegmentDefinition(SegmentTask.Wall, default, At(first)),
+                new SegmentDefinition(SegmentTask.Wall, default, At(second)),
+                new SegmentDefinition(SegmentTask.Cut, default, At(Cell(12, 40))),
+            ],
+            walls: [wall]);
+
+        var segments = orders.Segments.Of(order).ToArray();
+        Assert.True(orders.Walls.TryGet(orders.Walls.Of(order)[0], out var built));
+        Assert.Equal(segments[1..3], built.Sections.Select(section => section.Segment));
+    }
+
     // CA-H019-3a: the wall of a later part is as good as a built one.
     [Theory]
     [InlineData(false)]
