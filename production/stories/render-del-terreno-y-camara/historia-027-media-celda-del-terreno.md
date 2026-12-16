@@ -1,11 +1,11 @@
 # Historia 027: Media celda del terreno dibujado, en el sombreador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
-> **Rama**: historia/render-del-terreno-y-camara-027-media-celda-del-terreno
+> **Rama**: sesion/r219-render-027-media-celda
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-16
 
@@ -70,7 +70,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: capturas con godot-mcp-runtime y revisión del usuario; test xUnit antes que la implementación para CA-H027-7 (el sombreador es la excepción TDD de CLAUDE.md).
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Tests.View.TerrainRenderGridTests"`, con `DrawOffsetMetres` declarada y sin valor: 5 fallan, 2 pasan (la celda (0, 0) con 2 m y con 1 m, que ya cae en la franja plana del borde).
+- `TheDrawOffset_IsHalfTheCellSide(2, 1)`: `Assert.Equal() Failure: Expected: 1, Actual: 0`
+- `TheDrawOffset_IsHalfTheCellSide(1, 0,5)`: `Assert.Equal() Failure: Expected: 0,5, Actual: 0`
+- `TheDrawnPointOfACell_IsTheCentreTheSamplerReads` en (2, 17, 9), (2, 31, 31) y (1, 31, 31): `Assert.Equal() Failure: Expected: 200, Actual: 50` (la media de cuatro celdas)
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
