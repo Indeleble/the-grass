@@ -131,6 +131,21 @@ public sealed class EditRoadTests
     }
 
     [Fact]
+    public void MoveNode_ToWhereItAlreadyIs_IsRejectedAndNothingChanges()
+    {
+        var game = new Game();
+        var centre = game.Node(Centre);
+        game.Built(game.Node(West), centre);
+        var before = game.StateHash();
+
+        var outcome = game.Move(centre, Centre);
+
+        Assert.False(outcome.Applied);
+        Assert.Equal(EditRoadRejections.NotBuildable, outcome.Reason);
+        Assert.Equal(before, game.StateHash());
+    }
+
+    [Fact]
     public void MoveNode_ANodeWithoutSections_IsRejected()
     {
         var game = new Game();
@@ -404,6 +419,20 @@ public sealed class EditRoadTests
         var before = game.StateHash();
 
         var outcome = game.Send(new SplitSectionCommand(section, new(80_000, 100_000)));
+
+        Assert.Equal(EditRoadRejections.NotEditable, outcome.Reason);
+        Assert.Equal(before, game.StateHash());
+    }
+
+    // Nothing joins a footbridge on its deck (roads rule 9).
+    [Fact]
+    public void SplitSection_OfAFootbridge_IsRejectedAndNothingChanges()
+    {
+        var game = new Game();
+        var footbridge = game.Built(game.Node(West), game.Node(Centre), typeId: Game.FootbridgeType);
+        var before = game.StateHash();
+
+        var outcome = game.Send(new SplitSectionCommand(footbridge, new(80_000, 100_000)));
 
         Assert.Equal(EditRoadRejections.NotEditable, outcome.Reason);
         Assert.Equal(before, game.StateHash());
