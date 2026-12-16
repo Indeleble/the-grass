@@ -6,7 +6,7 @@
 > **Tipo**: Datos
 > **Estimación**: S
 > **Rama**: historia/hidrologia-001-parametros-del-solver
-> **Versión del manifiesto**: 2026-12-08b
+> **Versión del manifiesto**: 2026-12-12b (implementada con 2026-12-08b)
 > **Última actualización**: 2026-12-12
 
 ## Contexto

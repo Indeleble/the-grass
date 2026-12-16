@@ -1,0 +1,64 @@
+# Historia 032a: El subpaso normal de humedad en la gemela
+
+> **Épica**: hidrologia (`production/epics/hidrologia.md`)
+> **Estado**: Lista
+> **Capa**: Núcleo
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/hidrologia-032a-subpaso-de-humedad
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
+
+## Contexto
+Parte de la [032](historia-032-humedad-en-el-paso-de-la-gemela.md).
+**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), F0, F2 a F4, F7
+**Pruebas**: `pruebas.md` (en borrador), CA-45 (dentro del paso), CA-43 (dentro del paso), CA-15e (dentro del paso)
+**Requisitos**: TR-agua-017
+**ADR**: ADR-0013 (aprobado), D1, D2, D4, D7, D12
+**Resumen del ADR**: F2, F3, F4 y F7 corren en el solver, repartidos en subpasos según el calendario, sobre la lámina del solver.
+**Versión del ADR**: 2026-12-01
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+
+## Criterios de aceptación
+- [ ] En un paso con subpaso de humedad, la gemela aplica infiltración lenta, cubo y lateral sobre la lámina de ese paso, en el orden de ADR-0013; en los demás pasos no toca el suelo.
+- [ ] Cada celda evapora como agua libre o como suelo según tenga lámina en ese subpaso, nunca las dos (CA-45).
+- [ ] El resultado es igual con 1 y con 16 hilos y con el paso repartido (CA-43).
+- [ ] El agua de un mundo de prueba (lámina + suelo + lo evaporado y percolado) se conserva exacta paso a paso.
+- [ ] Sin capas de suelo cargadas, la superficie da el mismo resultado que antes.
+- [ ] CA-15e dentro del paso: un aporte al suelo que llega en la entrada del paso se aplica con el cálculo puro de la 024 (llena el hueco, el exceso pasa a la lámina) y el agua total se conserva.
+- [ ] Los campos nuevos de `WaterStepInput` (subpaso de humedad con su Δt y aportes al suelo) llegan al solver interior a través de `RiverlessWaterSolver`: la copia campo a campo de `SessionWater.cs:114-124` se sustituye por un método de `WaterStepInput` que devuelve la entrada sin río, y un test comprueba por reflexión que ninguna propiedad salvo `RiverInflows` se pierde.
+
+## Presupuesto de rendimiento
+`[PREGUNTA: aplicada la recomendada: subpaso de humedad de la gemela ≤ 40 ms a 4 km, 16 hilos, máquina de referencia de agua-nucleo §10; un paso sin subpaso de humedad no añade más de un 1 %. Valor propuesto para data/water/core/core.jsonc como twin_soil_substep_budget_ms = 40; en esta historia se mide y se anota en Evidencias, no se añade la clave hasta que algo la lea. El tope de 4 ms por fotograma y D123 son de GPU y no se aplican a la gemela.]`
+
+## Fuera de alcance
+- Pasada de la tormenta, factor y sumas de percolación, trozos sin calcular (032b). Cierre del día y montaje (033a). Hash y guardado (033b). Foto de H (034a, 034b). GPU (039a a 039c).
+
+## Archivos
+- src/Simulation/Water/SoilStep.cs (nuevo)
+- src/Simulation/Water/CpuWaterSolver.cs
+- src/Simulation/Water/WaterState.cs
+- src/Simulation/Water/WaterStepInput.cs
+- src/Simulation/Session/SessionWater.cs (solo la copia de `RiverlessWaterSolver`)
+- Test: tests/Simulation.Tests/Water/SoilStepTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: 005, 015, 017, 018, 020, 021, 022, 024, 040.
+- Desbloquea: 032b.
+- Conflictos: comparte `CpuWaterSolver.cs` con 032b, 034a y 035; no a la vez.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

@@ -6,7 +6,7 @@
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: historia/hidrologia-023-acuifero
-> **Versión del manifiesto**: 2026-12-08b
+> **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-11
 
 ## Contexto
@@ -32,6 +32,7 @@
 
 ## Notas de implementación
 - La línea central del cauce y las celdas llegan como argumento. Los pozos son una lista de peticiones (obras hidráulicas sin implementar).
+- Manifiesto 2026-12-12b (ADR-0007 D7, `x-clock`): `aquifer_discharge_per_day` es por **día natural** y no lleva `"x-clock": "game_day"`. El «día natural» de CA-14a es literal; un día de juego integra `factor_calendario` días naturales. No se lee k como tasa por día de juego.
 
 ## Fuera de alcance
 - El comando de pozos.

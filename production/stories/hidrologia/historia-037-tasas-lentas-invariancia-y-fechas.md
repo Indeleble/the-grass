@@ -27,9 +27,12 @@
 - [ ] CA-32: al cerrar el último día de primavera, la evaporación y la lluvia son de primavera y el primer paso siguiente lleva el caudal de verano; al cerrar el invierno, el tipo de año que se cierra.
 
 ## Notas de implementación
-- Es sobre todo prueba de lo hecho en 009, 010, 014, 022 y 033; un fallo se corrige en la pieza y, si no cabe, se consulta.
+- Es sobre todo prueba de lo hecho en 009, 010, 014, 022 y 033a; un fallo se corrige en la pieza y, si no cabe, se consulta.
 - (r53) Manifiesto 2026-12-12b: los datos por día de juego llevan `"x-clock": "game_day"` y no se multiplican por `factor_calendario`; CA-28 lo pone a prueba.
-- El piso del test depende de la pregunta abierta 4 de la especificación: `[PREGUNTA: aplicada la recomendada: 5 mm, como CA-28c]`.
+- El piso del test depende de la pregunta abierta 4 de la especificación: `[confirmada por el usuario, 2026-12-16: 5 mm, como CA-28c]`.
+
+## Fuera de alcance
+- Calibrar tasas o tolerancias de `data/`. CA-28b (valle entero, TD-435). Hash y guardado (033b). La foto de H (034a, 034b) y la GPU (039a a 039c).
 
 ## Archivos
 - src/Simulation/Water/WaterSettlingRun.cs
@@ -46,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 009, 010, 012, 014, 022, 033.
+- Depende de: 009, 010, 012, 014, 022, 033a.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
