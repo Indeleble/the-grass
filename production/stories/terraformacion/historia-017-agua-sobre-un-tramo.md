@@ -54,6 +54,12 @@ N/A — implementar contra los criterios de aceptación.
 
 **Notas**: `src/Simulation/Water/` ya existe; no se tocó ninguna ruta de Water/* ni Session/*. El proceso `terraforming.underwater` va `after water.publish`; solo actúa sobre cortes (los tramos de vaciado y traslado aún no existen) y evalúa también los acopios con `Stockpiles.EvaluateWater`. Un cierre bajo agua se abandona y cancela el encargo. Meterlo en la lista real de procesos es de ADR-0029. `Segments.cs` no hizo falta. `[PREGUNTA: aplicada la recomendada]`: el constructor tiene 5 parámetros (supera el umbral de 4) por no agrupar dependencias de lectura distintas.
 
+## Revisión de código
+**Resultado**: CHANGES REQUIRED · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa). Hallazgo por lectura, sin test de reproducción todavía.
+
+Defecto:
+1. `src/Simulation/World/Terraforming/UnderwaterProcess.cs:75-76`: al abandonar un tramo de cierre bajo agua se pasa el encargo a `Cancelled` sin llamar a `CommittedEarth.ReleaseIfUnwanted` (la otra vía a `Cancelled`, `ApplySegmentHandler.cs:67-69`, sí lo hace). Caso: cierre con tierra guardada por sus cortes para un talud de relleno que espera a un vaciado; el vaciado queda bajo agua, se cancela, `WorkOrders.GiveUpBattersOver` cancela el relleno y el encargo termina. Consecuencia: esa tierra queda comprometida en los acopios para siempre para un encargo cancelado, y si era de un lote, el lote no se olvida (CA-16). Arreglo: liberar tras el cambio de estado, con test.
+
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-008-aplicar-tramo-en-validacion.md, production/stories/hidrologia/historia-002-estado-y-contratos.md y production/stories/hidrologia/historia-015-procesos-del-paso-y-hash.md (las dos sin hacer: `src/Simulation/Water/` aún no existe)
 - Desbloquea: historia 018 de esta épica

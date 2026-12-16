@@ -51,6 +51,11 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial**: build roto, faltaban InitialOutcrop, InitialStaticWater y los campos de InitialTerrain (commit 70951f4b).
 **Verde final**: TerrainHandOffTests 6/6 (4 rápidas + 2 lentas), format limpio; el hash de la generación y de la partida no cambia (los campos nuevos no se guardan). Revisión propia: sin hallazgos.
 
+## Revisión de código
+**Resultado**: APPROVED · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa).
+
+Sin hallazgos en arquitectura, determinismo, datos, TDD ni código limpio. Nota para quien consuma el traspaso: la roca de los afloramientos llega como `FillStrata` (`src/Simulation/MapGeneration/TerrainHandOff.cs:29`), es decir con `FillCount > 0`; ver el defecto anotado en la 013c.
+
 ## Dependencias
 - Depende de: production/stories/generacion-del-mapa/historia-013-afloramientos-y-roca.md, historia-015-mapa-estatico-del-agua.md y historia-020-volcado-a-la-rejilla.md (las tres implementadas)
 - Desbloquea: historias 013 y 018 de esta épica

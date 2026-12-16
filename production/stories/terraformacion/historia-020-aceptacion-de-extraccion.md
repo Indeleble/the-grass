@@ -52,6 +52,14 @@ N/A — implementar contra los criterios de aceptación.
 
 **Decisiones aplicadas** `[PREGUNTA: aplicada la recomendada]`: el comando es `(celda, profundidad)` sin «tipo» (minería filtra por el sustrato devuelto); la consulta devuelve la profundidad pedida si acepta (no una menor); «talud que no aterriza» = la bancada saldría de la propia celda; agua = criterio de entrada de la regla 14 vía `IStockpileWater`; puerto `IExtractionDelivery` con `CanDeliver`/`Deliver`.
 
+## Revisión de código
+**Resultado**: APPROVED WITH SUGGESTIONS · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa).
+
+Arquitectura, determinismo, datos y TDD sin hallazgos. Sugerencias:
+- `src/Simulation/World/Terraforming/ExtractCellHandler.cs:15-23`: el handler comprueba `delivery.CanDeliver` y `editor.CanApply`, la consulta no. Consecuencia: la consulta puede responder sí a una extracción que el comando rechazará en el mismo estado, y minería podría reintentarla sin fin. Decidir al conectar minería si la consulta los incluye.
+- `src/Simulation/World/Terraforming/CellExtractionQuery.cs:26-27`: repite el umbral de entrada de `UnderwaterProcess.EntersAtMm` con otro redondeo (suma y redondea, en vez de redondear cada término). Consecuencia: con valores fraccionarios de milímetro en `data/`, extracción y tramos pueden discrepar en 1 mm. Usar una sola función.
+- La protección de paredes de roca de esta consulta hereda el defecto 1 de la 013c (afloramientos).
+
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-005-talud-sobre-la-rejilla.md, production/stories/terraformacion/historia-012-1-muro-en-el-encargo.md, production/stories/terraformacion/historia-012-2-muro-terminado-y-talud.md y production/stories/terraformacion/historia-012-3-material-y-piedra-del-muro.md
 - Desbloquea: minería

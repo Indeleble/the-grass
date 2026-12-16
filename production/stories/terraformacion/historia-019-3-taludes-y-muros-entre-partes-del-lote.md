@@ -56,6 +56,12 @@ N/A — implementar contra los criterios de aceptación.
 **Decisiones**: una sola segunda pasada, sin repetir: el plan de un muro depende solo de su propia área, así que la segunda pasada no cambia lo que planean las demás. Si alguna parte no se puede construir sola se devuelve la primera pasada. Sin muros ajenos no se reevalúa (mismo resultado y hash).
 **Revisión** (/revisar-codigo, propia): sin hallazgos; `ConfirmWorkOrderHandler` solo delega en `WorkOrderBatch.EvaluateAll`. Duplicado evitado compartiendo `WorkOrderValidation.Sections`.
 
+## Revisión de código
+**Resultado**: CHANGES REQUIRED · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa). Hallazgo por lectura, sin test de reproducción todavía.
+
+Defecto:
+1. `src/Simulation/World/Terraforming/WorkOrderBatch.cs:46-50`: si una parte no es construible sola se devuelve la primera pasada, con el argumento de que las demás no pueden cambiarlo. No es cierto: un muro en pie detiene un talud de relleno (`Batters.cs:136`, `StandingWalls.Stops`). Consecuencia: un lote en el que el relleno de la parte B solo aterriza gracias al muro que planea la parte A se rechaza con `BatterDoesNotLand`, aunque con ese muro ya construido B sería válido; incumple CA-H019-3b. El test de 3b solo cubre una parte que ya es construible sola. Arreglo: planear los muros de todas las partes antes de decidir si alguna es inconstruible, con test de ese caso en los dos órdenes.
+
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-019-1-confirmar-el-lote.md y production/stories/terraformacion/historia-019-2-balance-y-cancelacion-del-lote.md (implementadas)
 - Desbloquea: historia 022 de esta épica
