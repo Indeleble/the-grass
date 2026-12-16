@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
@@ -65,6 +66,18 @@ public sealed class Segments
 
     /// <summary>The segments of an order by ascending id; only valid until a segment is added.</summary>
     public ReadOnlySpan<SegmentId> Of(WorkOrderId order) => _orders.OwnedBy(order);
+
+    /// <summary>Every segment, of whatever order, by ascending id.</summary>
+    internal IReadOnlyList<SegmentId> All()
+    {
+        var ids = new List<SegmentId>(_table.Count);
+        foreach (var row in _table.LiveRows)
+        {
+            ids.Add(_table.IdAt(row));
+        }
+
+        return ids;
+    }
 
     public bool TryGet(SegmentId id, out Segment segment)
     {
