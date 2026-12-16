@@ -13,8 +13,10 @@ namespace TheGrass.Simulation.Roads;
 /// <param name="TypeId">The road type whose sections are footbridges.</param>
 /// <param name="MaxPierHeightMm">`max_pier_height_m`.</param>
 /// <param name="MaxPierSpacingMm">`max_pier_spacing_m`: the longest span of its wood.</param>
+/// <param name="MinClearanceMm">`min_clearance_height_m`: what a person needs under a deck.</param>
 /// <param name="Rates">The work and wood of its deck and pillars (F5).</param>
-public sealed record RoadFootbridgeRules(int TypeId, int MaxPierHeightMm, int MaxPierSpacingMm, RoadWorkRates Rates);
+public sealed record RoadFootbridgeRules(
+    int TypeId, int MaxPierHeightMm, int MaxPierSpacingMm, int MinClearanceMm, RoadWorkRates Rates);
 
 /// <summary>What the evaluator says of footbridges besides what it says of any section.</summary>
 public static class FootbridgePlan

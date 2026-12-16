@@ -1,11 +1,11 @@
 # Historia 024b: Pasarela: pasar sobre y bajo caminos, edificios y acopios
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a la 024a)
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/caminos-024b-sobre-y-bajo
+> **Rama**: sesion/r195-pasarela
 > **Versión del manifiesto**: 2026-12-08b
 > **Última actualización**: 2026-12-14 (partida de la 024, D110)
 
@@ -49,6 +49,14 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FootbridgeCrossingTests"`: 15 fallan, 3 pasan (guardas: acceso, edificio al lado, pasarela sobre pasarela).
+```
+Road_UnderABuiltDeck(...crosses_pier)     Collection: ["junction_on_crossing"]  Not found: "crosses_pier"
+Road_UnderABuiltDeck(...deck_clearance)   Collection: ["junction_on_crossing"]  Not found: "deck_clearance"
+SpanOverARoad(64000, 4000, False)         Collection: ["junction_on_crossing", "slope_too_steep", "slope_too_steep"]  Not found: "span_over_road"
+PillarOfAnEnd_OnARoadThatIsNoAccess       Collection: ["overlap"]  Not found: "pier_on_road"
+Deck_OverARoad_TracedTheOtherWay          Expected: Buildable  Actual: NotBuildable
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
