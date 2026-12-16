@@ -24,6 +24,20 @@ public interface IRoadWaterReader
     int DepthMm(CellIndex cell);
 }
 
+/// <summary>What stands on a cell that no deck may pass over (roads rule 9).</summary>
+public enum DeckObstacle
+{
+    None,
+    Building,
+    Stockpile,
+}
+
+/// <summary>The buildings and stockpiles, as a footbridge plan reads them.</summary>
+public interface IRoadObstacleReader
+{
+    DeckObstacle At(CellIndex cell);
+}
+
 /// <summary>
 /// Everything a plan evaluator may read of the world (ADR-0016 D8). Each owner of a plan type adds here the
 /// reading interfaces its rules need, so that the readers of the state and those of a capture offer the same.
@@ -40,4 +54,7 @@ public interface IWorldReaders
 
     /// <summary>Only the readers that show the water have it.</summary>
     IRoadWaterReader? Water => null;
+
+    /// <summary>Only the readers of a world with buildings and stockpiles have it.</summary>
+    IRoadObstacleReader? Obstacles => null;
 }
