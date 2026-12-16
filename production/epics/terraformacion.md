@@ -58,8 +58,8 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 012b-1 | Pedir la demolición de un muro | Lógica | Hecha | 0003, 0006, 0008 | P-F |
 | 012b-2 | Ejecutar la demolición de un muro | Lógica | Hecha | 0003, 0006, 0008 | P-F |
 | 012b-3 | Lo que queda del muro sigue sujetando | Lógica | Hecha | 0003, 0008 | P-F |
-| 013a | Datos de la generación a la vista | Lógica | Implementada | 0008, 0009 | — |
-| 013 | Roca: volumen vivo de los afloramientos (CA-68 y 68b) | Lógica | Implementada |
+| 013a | Datos de la generación a la vista | Lógica | Hecha | 0008, 0009 | — |
+| 013 | Roca: volumen vivo de los afloramientos (CA-68 y 68b) | Lógica | Hecha |
 | 013b | Piedra del corte y referencia de roca | Lógica | Hecha |
 | 013c | Cara de roca y paredes | Lógica | Implementada | 0008, 0009 | P-F |
 | 014a-1 | Puerto, lector y grupo del camino | Integración | Hecha | 0016, 0003, 0008 | P-F |
@@ -85,9 +85,9 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 017 | Agua sobre un tramo | Integración | Implementada | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
 | 019-1 | Confirmar un lote de terraza | Lógica | Implementada | 0003 | P-F |
-| 019-2 | Balance y cancelación conjunta del lote | Lógica | Implementada | 0003 | P-F |
+| 019-2 | Balance y cancelación conjunta del lote | Lógica | Hecha | 0003 | P-F |
 | 019-3 | Taludes y muros entre las partes del lote | Lógica | Implementada | 0003 | P-F |
-| 020 | Aceptación de extracción | Lógica | Implementada | 0003, 0008 | P-F |
+| 020 | Aceptación de extracción | Lógica | Hecha | 0003, 0008 | P-F |
 | 021 | Evaluador del plano | Lógica | Lista | 0016 | P-F |
 | 022 | Guardado | Integración | Lista | 0012 | P-F |
 | 023 | Balances, determinismo y soak | Integración | Lista | 0002, 0007 | P-F |
