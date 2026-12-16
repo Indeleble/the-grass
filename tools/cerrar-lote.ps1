@@ -12,6 +12,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Epica,
     [string[]]$Cerrar = @(),
     [string]$Notas = '',
+    [switch]$Todas,
     [string]$PieArchivo = '',
     [string]$Raiz = ''
 )
@@ -36,7 +37,7 @@ function Get-Bateria {
 
 function Get-IdDeHistoria {
     param([string]$Nombre)
-    return [regex]::Match($Nombre, '^historia-(\d+[a-z]?(?:-\d+)?)-').Groups[1].Value
+    return [regex]::Match($Nombre, '^historia-(\d+[a-z]?(?:-\d+[a-z]?)?)-').Groups[1].Value
 }
 
 function Get-ArchivosSrc {
@@ -92,12 +93,13 @@ foreach ($f in Get-ChildItem $carpeta -Filter 'historia-*.md' | Sort-Object Name
     $veredictos += [pscustomobject]@{ Id = $id; Veredicto = $veredicto; Motivo = $motivo; Archivo = $f.FullName; Nombre = $f.Name }
 }
 if ($cerrar.Count -eq 0) {
-    foreach ($v in $veredictos) { Write-Host ("{0,-13} {1,-8} {2}" -f $v.Veredicto, $v.Id, $v.Motivo) }
+    foreach ($v in ($veredictos | Where-Object { $Todas -or $_.Veredicto -ne 'COMPLETE' })) { Write-Host ("{0,-13} {1,-8} {2}" -f $v.Veredicto, $v.Id, $v.Motivo) }
     $listas = @($veredictos | Where-Object { $_.Veredicto -eq 'COMPLETE' } | ForEach-Object { $_.Id })
     Write-Host "Implementadas: $($veredictos.Count). Completas: $($listas.Count) ($($listas -join ',')). Bateria: $(if ($bateria.Ok) { $bateria.Nombre + ' al dia' } else { $bateria.Motivo })."
     exit 0
 }
 
+if ($cerrar -contains 'todas') { $cerrar = @($veredictos | Where-Object { $_.Veredicto -eq 'COMPLETE' } | ForEach-Object { $_.Id }) }
 $fecha = Get-Date -Format 'yyyy-MM-dd'
 $rutaEpica = Join-Path $Raiz "production\epics\$Epica.md"
 $lineasEpica = [System.IO.File]::ReadAllText($rutaEpica, [System.Text.Encoding]::UTF8) -split "`n"
@@ -120,5 +122,5 @@ $pie = @()
 if ($PieArchivo -and (Test-Path -LiteralPath $PieArchivo)) { $pie = @('-m', [System.IO.File]::ReadAllText($PieArchivo).Trim()) }
 & git -C $Raiz add -- $archivos
 & git -C $Raiz commit -q -m "docs($Epica): cierra $($cerradas.Count) historias ($($cerradas -join ', '))" @pie -- $archivos
-Write-Host "Cerradas en $Epica : $($cerradas -join ', '). Un commit."
+Write-Host "Cerradas en $Epica : $($cerradas.Count) historias. Un commit."
 exit 0
