@@ -33,11 +33,18 @@ public sealed class TerrainRenderGrid
         RegionsX = RegionsToCover(layout.WidthCells, regionSizeCells);
         RegionsZ = RegionsToCover(layout.HeightCells, regionSizeCells);
         (_blocksX, _blocksZ) = (RegionsX * regionSizeCells / side, RegionsZ * regionSizeCells / side);
+        DrawOffsetMetres = layout.CellSideMetres / 2f;
     }
 
     public int RegionsX { get; }
 
     public int RegionsZ { get; }
+
+    /// <summary>
+    /// What the drawn ground moves on X and on Z. The engine puts each height point on a corner of its cell and it
+    /// belongs at the centre (ADR-0017 D2).
+    /// </summary>
+    public float DrawOffsetMetres { get; }
 
     /// <summary>How many blocks take their heights from the chunk: its own and, on the far edges, those of the margin.</summary>
     public int BlockCountOf(int chunkIndex) => ColumnsOf(chunkIndex % _chunksX) * RowsOf(chunkIndex / _chunksX);
