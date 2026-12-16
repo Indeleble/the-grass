@@ -1,7 +1,7 @@
 # Historia 016: Estados del planificador: pausa, reanudar y velocidades
 
 > **Épica**: bucle-y-hash (`production/epics/bucle-y-hash.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -69,3 +69,6 @@ Fecha: 2026-12-11 · Veredicto: APPROVED (autorrevisión) · Archivos: `src/Pres
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)
