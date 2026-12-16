@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Water;
 using Xunit;
@@ -77,18 +78,39 @@ public sealed class BucketTablesTests
     public void Golden_vector_of_the_two_tables()
     {
         // Changing the tables changes results: raise the version when this vector changes (ADR-0004 D11).
-        const int entriesPerTable = (16 * 256) + 1;
-        Assert.Equal(entriesPerTable, BucketTables.EntryCount);
+        Assert.Equal(EntriesPerTable, BucketTables.EntryCount);
+        Assert.Equal(GoldenChecksum, Checksum(Tables));
+    }
 
+    [Theory]
+    [InlineData("_phiQ16")]
+    [InlineData("_psiQ16")]
+    public void The_golden_vector_notices_a_change_in_the_last_entry(string table)
+    {
+        var changed = new BucketTables();
+        Entries(changed, table)[EntriesPerTable - 1]++;
+
+        Assert.NotEqual(GoldenChecksum, Checksum(changed));
+    }
+
+    private const int EntriesPerTable = (16 * 256) + 1;
+
+    private static int[] Entries(BucketTables tables, string field) =>
+        (int[])typeof(BucketTables)
+            .GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(tables)!;
+
+    private static long Checksum(BucketTables tables)
+    {
         long checksum = 0;
-        for (var entry = 0; entry < entriesPerTable; entry++)
+        for (var entry = 0; entry < EntriesPerTable; entry++)
         {
             long x = (long)entry << (Q16 - 8);
-            checksum = unchecked((checksum * 1_000_003) + Tables.PhiQ16(x));
-            checksum = unchecked((checksum * 1_000_003) + Tables.PsiQ16(x));
+            checksum = unchecked((checksum * 1_000_003) + tables.PhiQ16(x));
+            checksum = unchecked((checksum * 1_000_003) + tables.PsiQ16(x));
         }
 
-        Assert.Equal(GoldenChecksum, checksum);
+        return checksum;
     }
 
     // Taken from the first run in which the error-bound test above was green.
