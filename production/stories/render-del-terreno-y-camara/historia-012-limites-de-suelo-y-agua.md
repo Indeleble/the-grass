@@ -1,7 +1,7 @@
 # Historia 012: Altura mínima sobre suelo y agua (límite duro)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -84,3 +84,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CameraConstraints.cs`, `IWaterSurfaceView.cs`, `CameraRig.cs`, `CameraFormulas.cs`, `CameraSettings.cs`, tests de `Camera/`
 1. Nada rechaza `SmoothingSeconds` ≤ 0; con 0 la vuelta da NaN — Consecuencia: cámara rota con datos mal escritos — Propuesta: deuda (disparador: historia 015a, que lo lleva a `data/` con su rango 0,1–1).
 2. Al desplazarse sobre una pendiente, la altura del pivote varía ligeramente con la tasa de fotogramas (el objetivo cambia en cada fotograma); la vuelta con objetivo fijo no — Consecuencia: diferencia de centímetros entre equipos, solo visual — Propuesta: deuda (disparador: si se nota en la historia 019).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sin parte visible propia: la comprobacion visual queda DEFERRED a render 019 (decision del usuario 2026-12-16); decisiones aceptadas en bloque

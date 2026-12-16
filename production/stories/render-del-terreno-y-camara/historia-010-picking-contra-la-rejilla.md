@@ -1,7 +1,7 @@
 # Historia 010: Punto del suelo bajo el cursor (rayo contra la rejilla)
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -60,3 +60,6 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Revisión de código
 Fecha: 2026-12-13 · Veredicto: APPROVED · Archivos: `TerrainPicker.cs`, `TerrainPickerTests.cs`, `CameraFixtures.cs`
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sin parte visible propia: la comprobacion visual queda DEFERRED a render 019 (decision del usuario 2026-12-16); decisiones aceptadas en bloque

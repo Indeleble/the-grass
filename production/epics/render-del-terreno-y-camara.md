@@ -46,26 +46,26 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 005 | Gestos de ratón | Lógica | Hecha | 0011 | — |
 | 006a | Controles en datos | Datos | Hecha | 0011, 0007, 0029 | P-K |
 | 006b | Distribuciones de teclado | Datos | Hecha | 0011, 0007, 0029 | P-K |
-| 007 | Ajustes de cámara | Lógica | Implementada | 0011 | P-C |
-| 008 | Estado y teclado | Lógica | Implementada | 0011, 0017 | P-C |
-| 009 | Proyección y recorte | Lógica | Implementada | 0011, 0017 | P-C |
-| 010 | Picking contra la rejilla | Lógica | Implementada | 0017 | P-C |
-| 011 | Gestos de cámara | Lógica | Implementada | 0011 | P-C |
-| 012 | Límites de suelo y agua | Lógica | Implementada | 0017 | P-C |
-| 013 | Vista lejana y terreno interpuesto | Lógica | Implementada | 0017 | P-C |
-| 014 | Inicio, carga y vuelo | Lógica | Implementada | 0011 | P-C |
+| 007 | Ajustes de cámara | Lógica | Hecha | 0011 | P-C |
+| 008 | Estado y teclado | Lógica | Hecha | 0011, 0017 | P-C |
+| 009 | Proyección y recorte | Lógica | Hecha | 0011, 0017 | P-C |
+| 010 | Picking contra la rejilla | Lógica | Hecha | 0017 | P-C |
+| 011 | Gestos de cámara | Lógica | Hecha | 0011 | P-C |
+| 012 | Límites de suelo y agua | Lógica | Hecha | 0017 | P-C |
+| 013 | Vista lejana y terreno interpuesto | Lógica | Hecha | 0017 | P-C |
+| 014 | Inicio, carga y vuelo | Lógica | Hecha | 0011 | P-C |
 | 015a | Datos de cámara | Datos | Hecha | 0017, 0007, 0029 | P-V |
 | 015b | Datos del terreno dibujado | Datos | Hecha | 0017, 0007, 0029 | P-V |
 | 016 | Adaptador de Terrain3D | Integración | Implementada | 0017 | P-T |
 | 017 | Subida por fotograma | Integración | Implementada | 0017, 0010 | P-T |
-| 018 | Entrada de Godot | Integración | Implementada | 0011 | P-I |
+| 018 | Entrada de Godot | Integración | Hecha | 0011 | P-I |
 | 019 | Escena del valle | Visual | Lista | 0011, 0017, 0019 | P-S |
 | 020 | Faldón, niebla y capturas | Visual | Lista | 0017 | P-T, P-S |
-| 021 | Cota del agua para la cámara | Lógica | Implementada | 0017, 0010 | P-C, `src/Simulation/Water/` |
+| 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Lista | 0017, 0010 | — |
 | 023 | Pintar los caminos en el valle | Visual | Lista | 0017 | P-T, P-S |
-| 024 | Puente de la lámina del solver de GPU al render | Integración | Implementada | 0010, 0001 | P-G |
-| 025 | Datos del agua dibujada | Datos | Implementada | 0007, 0029, 0010 | P-D |
+| 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
+| 025 | Datos del agua dibujada | Datos | Hecha | 0007, 0029, 0010 | P-D |
 | 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019, 024, 025) | 0010, 0017, 0001 | P-W (pide permiso), P-S |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.

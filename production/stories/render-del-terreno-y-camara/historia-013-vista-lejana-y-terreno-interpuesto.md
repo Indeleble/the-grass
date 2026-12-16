@@ -1,7 +1,7 @@
 # Historia 013: Inclinación a distancia (F7) y terreno interpuesto
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -78,3 +78,6 @@ Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `LineOfSi
 2. Nada rechaza `SightHysteresisDeg` < 0 — Consecuencia: con un dato mal escrito la vista baja antes de ver el pivote y oscila — Propuesta: deuda (disparador: historia 015a, con su rango 0,5–5).
 3. La línea de vista recorre hasta unas 6400 muestras por resolución a la distancia máxima, el doble mientras retiene — Consecuencia: posible coste de fotograma, sin medir — Propuesta: medir en la historia 019.
 4. Con el pivote retrasado cuesta arriba, la línea puede subir la vista y la histéresis retenerla — Consecuencia: inclinación más alta de la pedida hasta que el terreno se despeja — Propuesta: deuda (disparador: si se nota en la historia 019).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sin parte visible propia: la comprobacion visual queda DEFERRED a render 019 (decision del usuario 2026-12-16); decisiones aceptadas en bloque

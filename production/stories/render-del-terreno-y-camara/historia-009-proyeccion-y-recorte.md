@@ -1,7 +1,7 @@
 # Historia 009: Proyección, rayo del cursor y planos de recorte
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -66,3 +66,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CameraProjection.cs`, `CameraClipping.cs`, `CameraProjectionTests.cs`
 1. El cercano al 1 % de la distancia recortaba el suelo con la cámara a 1,5 m y 1000 m de distancia — Consecuencia: agujeros en el terreno cercano — Propuesta: arreglado en `bddc4118` (test) y `4a7bca54` (0,1 %; tope de la relación 200 000).
 2. `CameraProjection` no admite una vista de alto cero (ventana minimizada): `System.Numerics` lanza — Consecuencia: excepción si `Game` la construye minimizado — Propuesta: deuda (disparador: historia 019, que no la construye mientras `CameraRig` esté congelada).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sin parte visible propia: la comprobacion visual queda DEFERRED a render 019 (decision del usuario 2026-12-16); decisiones aceptadas en bloque

@@ -1,7 +1,7 @@
 # Historia 008: Estado de la cámara y movimiento con teclado
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -72,3 +72,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CameraState.cs`, `CameraRig.cs`, `CameraFormulas.cs`
 1. Con la ventana minimizada (proporción `NaN`, 0 o infinita) la distancia efectiva salía `NaN`, contra los casos límite de la especificación — Consecuencia: la cámara se rompía al minimizar — Propuesta: arreglado (test `WithTheWindowMinimised_TheCameraIsFrozen` y su `fix`).
 2. El constructor acepta el estado inicial sin recortar (pivote fuera del mapa, distancia o inclinación fuera de rango) — Consecuencia: una cámara cargada con valores fuera de rango se ve así hasta que se mueve — Propuesta: deuda (disparador: 014, carga y CA-40).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sin parte visible propia: la comprobacion visual queda DEFERRED a render 019 (decision del usuario 2026-12-16); decisiones aceptadas en bloque

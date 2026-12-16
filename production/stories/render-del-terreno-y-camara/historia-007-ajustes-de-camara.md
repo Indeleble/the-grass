@@ -1,7 +1,7 @@
 # Historia 007: Ajustes de cámara y su validación
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -70,3 +70,6 @@ Claves de `data/` que usa el validador y que la 015a escribirá: `pan_speed_fact
 ## Revisión de código
 Fecha: 2026-12-13 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `CameraSettings.cs`, `CameraSettingsValidator.cs`, `CameraFormulas.cs`
 1. El validador comprueba solo las relaciones de «Validación al arrancar», no el «Rango seguro» de cada parámetro (`CameraSettingsValidator.cs`) — Consecuencia: un `zoom_factor` de 1 o una velocidad negativa arrancan y la cámara no responde bien — Propuesta: deuda (disparador: 015a, que pone los rangos en `camera.schema.json`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sin parte visible propia: la comprobacion visual queda DEFERRED a render 019 (decision del usuario 2026-12-16); decisiones aceptadas en bloque
