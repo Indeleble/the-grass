@@ -28,6 +28,13 @@ function Get-Problemas {
     if ($tipo -notin @('Datos', 'Visual') -and $seccion -notmatch 'Fallo inicial') {
         $problemas += 'Evidencias sin "Fallo inicial"'
     }
+    # Rule 7 of "Practicas de epica": a compile error alone is not the expected failure. Only for stories still Implementada.
+    $fallo = [regex]::Match($seccion, '(?s)Fallo inicial\*\*(.*?)(?=\*\*Verde final|\z)').Groups[1].Value
+    if ($estado.Groups[1].Value -eq 'Implementada' -and $tipo -notin @('Datos', 'Visual') -and
+        $fallo -match '(?i)no compila|does not compile|error CS\d+' -and
+        $fallo -notmatch '(?i)assert|aserci|expected|esperaba|but was|pero fue|actual') {
+        $problemas += 'Fallo inicial solo dice que no compila: anota la asercion que falla'
+    }
     $verde = [regex]::Match($seccion, '(?s)Verde final\*\*(.*)').Groups[1].Value
     $verde = ($verde -replace '\(lo rellena[^)]*\):?', '') -replace '\s+', ' '
     if ($verde.Trim().Length -lt 15) { $problemas += 'Evidencias sin "Verde final" rellenado' }
