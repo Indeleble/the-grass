@@ -55,7 +55,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-016-cierres-y-escalon-abierto.md, production/stories/terraformacion/historia-014a-encargos-de-un-camino.md y production/stories/terraformacion/historia-014b-respetar-caminos-y-borrar-lo-pisado.md
+- Depende de: production/stories/terraformacion/historia-016-cierres-y-escalon-abierto.md, production/stories/terraformacion/historia-014a-encargos-de-un-camino.md y las historias 014b-3 y 014b-4 (la 014b es ahora un índice partido en 014b-1 a 014b-4; la 025 se hace cargo de la revalidación de CA-50e, [PREGUNTA: aplicada la recomendada; ver el informe de r199])
 - Desbloquea: historia 022 de esta épica
 
 ## Definición de hecho (copiada de CLAUDE.md)

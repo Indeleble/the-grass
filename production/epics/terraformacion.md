@@ -65,7 +65,11 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 014a-1 | Puerto, lector y grupo del camino | Integración | Implementada | 0016, 0003, 0008 | P-F |
 | 014a-2 | Plataforma de la unión | Integración | Implementada | 0016, 0003, 0008 | P-F |
 | 014a-3 | Nodos compartidos | Integración | Implementada | 0016, 0003 | P-F |
-| 014b | Respetar caminos y borrar lo pisado | Integración | **Bloqueada** (pasa de 6 archivos) | 0016, 0003 | P-F |
+| 014b | Respetar caminos y borrar lo pisado | Integración | Partida (014b-1 a 014b-4) | 0016, 0003 | P-F |
+| 014b-1 | «Respetar caminos»: la opción, la franja y el talud contra el camino | Integración | Lista | 0003, 0008, 0016 | P-F |
+| 014b-2 | Obra ajena sobre un camino: solape, quién manda y borrar lo pisado | Integración | Bloqueada (espera 014b-1) | 0003, 0016, 0029 | P-F |
+| 014b-3 | Obra ajena bajo una pasarela | Integración | Bloqueada (espera 014b-2) | 0003, 0016 | P-F |
+| 014b-4 | Encargos de los restos de un camino y bordes absorbidos | Integración | Bloqueada (espera 014b-2) | 0003, 0008, 0016 | P-F |
 | 014c | Cancelar y leer el encargo de un camino | Integración | Implementada | 0003, 0016 | P-F |
 | 015 | Cancelar | Lógica | Implementada | 0003 | P-F |
 | 016 | Cierres y escalón abierto (índice de la partición 016a-c) | Lógica | Partida | 0006, 0008 | P-F |
@@ -76,7 +80,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [016b-3](../stories/terraformacion/historia-016b-3-tierra-de-los-cortes-del-cierre.md) | La tierra de los cortes del mismo cierre (D121) | Lógica | Implementada | 0006, 0008 | P-F |
 | [016c](../stories/terraformacion/historia-016c-cierre-sobre-un-acopio.md) | Un cierre que pisa un acopio lo vacía antes (índice de la partición 016c-1 y 016c-2) | Lógica | Partida | 0006, 0008 | P-F |
 | [016c-1](../stories/terraformacion/historia-016c-1-el-vaciado-en-un-encargo.md) | El tramo de vaciado dentro de un encargo (CA-94d, CA-94e) | Lógica | Implementada | 0006, 0008 | P-F |
-| [016c-2](../stories/terraformacion/historia-016c-2-el-cierre-usa-el-vaciado.md) | El cierre que pisa un acopio usa el vaciado (CA-94h) | Lógica | Lista (tras 016c-1) | 0006, 0008 | P-F |
+| [016c-2](../stories/terraformacion/historia-016c-2-el-cierre-usa-el-vaciado.md) | El cierre que pisa un acopio usa el vaciado (CA-94h) | Lógica | Implementada | 0006, 0008 | P-F |
 | [016c-3](../stories/terraformacion/historia-016c-3-reservas-al-vaciar-un-acopio.md) | Las reservas y la tierra comprometida siguen a lo que sale de un acopio vaciado | Lógica | Implementada | 0006, 0008 | P-F |
 | 017 | Agua sobre un tramo | Integración | Implementada | 0001, 0002 | P-F |
 | 018 | Conexión con el agua | Lógica | Lista | 0009 | P-F |
@@ -129,7 +133,7 @@ Fuera de esta épica: marcas y avisos (regla 15, CA-34a a 34d), capturas (CA-38 
 3. 010a → 010b-1 → 010b-2a → 011a → 011b → 012-1 → 012-2 → 012-3 → 012b-1 → 012b-2 → 012b-3; 010b-2b y 026 (tras 010b-2a); 015 (tras 011b y 012-3).
 4. 013a → 013 → 016 (tras 015 y 026) → 025 (tras 014a-1 y 014b). 019-1 y 020 tras 012-3 y 015; 019-2 tras 019-1. La 012b-1 y la 019-1 no van a la vez (`WorkOrderValidation.cs`), ni la 016 con la 019-2 (cancelación).
 5. 017 y 018 cuando estén hidrología 002 y 015 (018 tras 013a).
-6. 014b tras caminos 011, 018 y 024.
+6. 014b-1 → 014b-2 → 014b-3 → 014b-4 (la 3 y la 4 no van en paralelo), sin esperar a caminos 011, 018 ni 024. La 025, tras 014b-3 y 014b-4; la 022, tras la 025.
 7. 022 (tras 016, 019-2 y 025) → 023 (tras el cableado de ADR-0029). La 024 sigue bloqueada por vegetación.
 
 ## Definición de hecho de la épica
