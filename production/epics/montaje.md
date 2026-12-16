@@ -1,5 +1,5 @@
 # Épica: Montaje de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 33 (4 hechas, 22 implementadas sin cerrar, 1 en curso, 4 listas, 2 bloqueadas; contadas en las cabeceras el 2026-12-14) · **Manifiesto**: 2026-12-12 · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
+> **Capa**: Base · **Estado**: Lista · **Historias**: 39 (26 hechas, 1 en curso, 4 listas, 6 bloqueadas y 2 partidas; contadas en las cabeceras el 2026-12-16, tras partir la 019 y la 020) · **Manifiesto**: 2026-12-12b · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
 > **Especificación**: transversal; `partida/tiempo` (regla 6), `colonos/ciclo-de-vida`, `colonos/necesidades`, `produccion/recursos-y-materiales` y `partida/guardado` (aprobadas) · **Módulo**: raíz de composición (`TheGrass.Simulation.Session`, carpeta `src/Simulation/Session/`, autorizada en ADR-0029 D1) y lista del juego base (`TheGrass.Content`)
 
 ## Visión general
@@ -55,8 +55,14 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 016 | [Auditoría de conservación en la partida](../stories/montaje/historia-016-auditoria-de-conservacion.md) | Lógica | Hecha | normal | — |
 | 017 | [Primera línea base del soak](../stories/montaje/historia-017-primera-linea-base-del-soak.md) | Integración | En curso | normal | 010b, 011 |
 | 018 | [El agua en la raíz](../stories/montaje/historia-018-agua-en-la-raiz.md) | Integración | Hecha | normal | 004, 010a; hidrologia 008, 011, 012, 014, 015, 016; render 021 |
-| 019 | [Los caminos en la raíz](../stories/montaje/historia-019-caminos-en-la-raiz.md) | Integración | Lista | normal | 010a, 018, 020; caminos 010 a 023 |
-| 020 | [La terraformación en la raíz](../stories/montaje/historia-020-terraformacion-en-la-raiz.md) | Integración | Lista | normal | 004, 010a, 018; terraformación 001 a 022 (ver historia) |
+| 019 | [Los caminos en la raíz](../stories/montaje/historia-019-caminos-en-la-raiz.md) (partida en 019p, 019a, 019b y 019c) | — | Partida | — | — |
+| 019p | [Los parámetros de caminos, visibles para la raíz](../stories/montaje/historia-019p-parametros-de-caminos-visibles-para-la-raiz.md) | Refactor | Lista | normal | — |
+| 019a | [La red de caminos y sus comandos en la raíz](../stories/montaje/historia-019a-red-y-comandos-de-caminos-en-la-raiz.md) | Integración | Bloqueada (019p, 020b, caminos 021a) | normal | 019p, 020b; caminos 021a |
+| 019b | [La obra de un camino llega a construido](../stories/montaje/historia-019b-obra-de-caminos-hasta-construido.md) | Integración | Bloqueada (019a) | normal | 019a |
+| 019c | [Uso, barro, rejilla de rutas, agua de sitio y rescate](../stories/montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md) | Integración | Bloqueada (019b, caminos 020 y 021b) | normal | 019b; caminos 020, 021b |
+| 020 | [La terraformación en la raíz](../stories/montaje/historia-020-terraformacion-en-la-raiz.md) (partida en 020a y 020b) | — | Partida | — | — |
+| 020a | [Adaptadores de los puertos de terraformación](../stories/montaje/historia-020a-adaptadores-de-terraformacion.md) | Integración | Lista | normal | 010a, 018 |
+| 020b | [La terraformación montada en la raíz](../stories/montaje/historia-020b-terraformacion-montada.md) | Integración | Bloqueada (020a, terraformación 022a y 022b) | normal | 020a; terraformación 022a, 022b |
 | 022 | [El valle a partir del contenido](../stories/montaje/historia-022-valle-desde-el-contenido.md) | Integración | Hecha | normal | 004, 010a; terraformación 001 |
 | 023 | [Crear una partida: el orquestador sobre la raíz](../stories/montaje/historia-023-creacion-por-el-orquestador-y-la-raiz.md) | Integración | Hecha | normal | 010a, 022; estado-de-la-partida 002, 004 |
 | 024 | [La raíz admite cargar](../stories/montaje/historia-024-raiz-apta-para-cargar.md) | Integración | Hecha | **admin** | 010a |
@@ -76,13 +82,14 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 4. **Grupo 4:** 010a.
 5. **Grupo 5:** 014 y 022 (tras 010a y terraformación 001); después 023.
 6. **Grupo 6 (tras 023):** 010b (admin); después 013 (tras 010b) y 017; 011b tras 023 y 015. La 012 cuando exista su ADR.
-7. **Después, al ritmo de sus épicas:** 018 (agua), 020 (terraformación) y 019 (caminos), en ese orden.
+7. **Después, hasta ver un camino construido (fichas partidas el 2026-12-16):** en serie por `Session/`, 020a → 020b → 019a → 019b → 019c. Fuera de `Session/` y en paralelo: 019p, terraformación 022a y 022b (antes de la 020b), caminos 021a (antes de la 019a) y caminos 020 y 021b (antes de la 019c). La ruta crítica termina en la 019b; la 019c no hace falta para ver el camino.
 
-Conflictos de archivos a vigilar: 001 y 015 (códecs y `OrderLog`), 005 y 015 (`SaveCoordinator`), 007 y 008b (descriptor de `needs.shelter`), 003 y 004 (`Program.cs`). La raíz (`src/Simulation/Session/`) solo la tocan 009, 010a, 011, 018 a 020, 022 y 023.
+Conflictos de archivos a vigilar: 001 y 015 (códecs y `OrderLog`), 005 y 015 (`SaveCoordinator`), 007 y 008b (descriptor de `needs.shelter`), 003 y 004 (`Program.cs`). La raíz (`src/Simulation/Session/`) solo la tocan 009, 010a, 011, 018, 020a, 020b, 019a a 019c, 022 y 023.
 
 ## Bloqueos
 - **012:** espera el ADR corto del puente necesidades–recursos (ADR-0029 D10, pregunta cerrada 9). Mientras, el neutro de 009.
-- **019 y terraformación 023:** esperan a la 020, que a su vez espera al código de terraformación.
+- **019a y terraformación 023:** esperan a la 020b, que a su vez espera al guardado de terraformación (022a y 022b). La 020a no espera a nada.
+- **Línea base del soak:** 020b, 019a y 019c cambian el hash montado y la renuevan con OK del usuario; 019p, 020a y 019b solo comparan (ver cada ficha).
 - **010b, 013 (y por ellas 017, el soak):** esperan a 023 (D16). 023 espera a: que estado-de-la-partida 004 admita montar el mundo entre la generación y el asentamiento; estado-de-la-partida 002 (permiso para su carpeta de `data/`); 022, que espera a terraformación 001 (permiso) por el espesor de la capa; y 010a.
 - **011b:** espera a 023 y 015.
 - **Manifiesto:** la versión 2026-12-12 ya incluye ADR-0029; las historias 001 a 017 citan la anterior y `/dev-story` la actualiza.

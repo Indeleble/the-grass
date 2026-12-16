@@ -1,60 +1,19 @@
 # Historia 022: Guardado de la terraformación
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (permisos de la historia 001)
+> **Estado**: Partida (2026-12-16) en 022a y 022b
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/terraformacion-022-guardado
-> **Versión del manifiesto**: 2026-12-08b
-> **Última actualización**: 2026-12-14
+> **Rama**: — (partida)
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
 
-## Contexto
-**Condición previa**: permisos de la historia 001.
-**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), estados y regla 16
-**Pruebas**: criterios de abajo
-**Requisitos**: TR-terra-002, TR-terra-009 (resuelto como «se recalcula»: la referencia no se guarda)
-**ADR**: ADR-0012 (estado: aprobado); ADR-0029 — raíz de composición (**sin escribir**)
-**Resumen del ADR**: cada dueño guarda sus secciones; cargar y seguir da el mismo hash.
-**Versión del ADR**: ver cabecera del ADR
-**Ensamblado**: Simulation
-**APIs de Godot**: Ninguna
-**Reglas del manifiesto (esta capa)**:
-- Obligatorio: nombres de sección en inglés.
-- Prohibido: guardar lo derivable.
-- Límite: ninguno.
+## Por qué se partió
+El informe de preparación del 2026-12-16 (ruta hacia ver un camino construido en el valle) la dejó sin estar lista: listaba dos archivos de producción, pero contra el código de `main` hay que hacer `ISavableState` de `WorkOrders` (con `Segments` y `Walls`), de `Stockpiles` y de `LiveOutcrops`, que hoy ni siquiera entra en el hash. Además dependía de la 025 y decía esperar a la 035; ninguna hace falta: `WorkOrders._blockedFrom` ya existe en `main` y la 035 está aplazada (épica muros-editables; cada historia suya ampliará luego el guardado).
 
-## Criterios de aceptación
-- [ ] GIVEN encargos (con el estado anterior de un Bloqueado), lotes, tramos, reservas, comprometida, acopios, muros, paredes, escalones y el volumen vivo de cada afloramiento WHEN se guarda y carga THEN el hash es el mismo.
-- [ ] La referencia de roca **no** se guarda: tras cargar se recalcula de la generación y es igual (prohibido guardar lo derivable).
-- [ ] Seguir N pasos tras cargar da el mismo hash que sin guardar.
+## En qué se partió
+- [022a](historia-022a-guardado-de-encargos-tramos-y-muros.md): `WorkOrders`, `Segments` y `Walls` (encargos con su estado anterior de Bloqueado, lotes, tramos, reservas, comprometida, muros, paredes y escalones).
+- [022b](historia-022b-guardado-de-acopios-y-afloramientos.md): `Stockpiles` y `LiveOutcrops` (acopios y volumen vivo de cada afloramiento; la referencia de roca no se guarda).
 
-## Notas de implementación
-- Las secciones de guardado y de hash se declaran aquí; registrarlas en SimCli y en el juego es de ADR-0029.
-
-## Fuera de alcance
-- Migraciones.
-
-## Archivos
-- src/Simulation/World/Terraforming/TerraformingSaving.cs
-- src/Simulation/World/Terraforming/TerraformingHashing.cs
-- tests/Simulation.Tests/World/Terraforming/TerraformingSavingTests.cs
-
-## Casos de prueba
-N/A — implementar contra los criterios de aceptación.
-
-## Evidencias
-**Tipo**: Integración · **Exigido**: test xUnit de ida y vuelta, escrito antes y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
-
-## Dependencias
-- Depende de: production/stories/terraformacion/historia-016-cierres-y-escalon-abierto.md, production/stories/terraformacion/historia-019-2-balance-y-cancelacion-del-lote.md, production/stories/terraformacion/historia-025-bloqueado-y-revalidacion.md y production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md
-- Desbloquea: historia 023 de esta épica
-- Después de la [035](historia-035-la-pila-bloquea-y-sujeta.md): el guardado cubre también, de cada muro, la orientación de su cara, si su coronación es plana y su cota (036), los apilados, las esquinas (037) y las ediciones de muros sin terminar. **No guarda ningún lado alto** (D95): el lado más alto se deduce del terreno cuando hace falta.
-
-## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+No se implementa nada desde esta ficha.

@@ -1,6 +1,6 @@
 # Historia 029c: Pasarela: los pilares se guardan en el tramo
 
-> **Épica**: caminos (`production/epics/caminos.md`)
+> **Épica**: pasarelas (`production/epics/pasarelas.md`; aplazada. Movida desde caminos el 2026-12-16: los pilares son de la pasarela)
 > **Estado**: Lista
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
@@ -35,7 +35,7 @@
 
 ## Notas de implementación
 - `RoadsBefore` deja de usarse para pasarelas de la red; la vista de una pasarela construida lee los pilares del tramo.
-- El guardado en disco de la red es de la 021: esta historia deja los pilares en la fila o en sus columnas exportadas, y la 021 los incluye en su ida y vuelta.
+- El guardado en disco de la red es de la [021a](historia-021a-guardado-de-la-red.md), que se hace antes y sin pilares: esta historia amplía esa sección (sube su versión) y añade su ida y vuelta.
 - Si hacen falta más de 6 archivos de `src/` (por ejemplo, códecs o el plano listo para confirmar), se para y se consulta.
 
 ## Fuera de alcance
@@ -59,7 +59,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: ninguna sin hacer. Implementadas: [010b-3](historia-010b-3-construir-el-plano.md), [024b](historia-024b-pasarela-sobre-y-bajo.md)
-- Desbloquea: 010d; la 021 incluye los pilares en el guardado
+- Desbloquea: 010d. No bloquea el guardado de caminos (021a) ni el montaje (019a a 019c)
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
