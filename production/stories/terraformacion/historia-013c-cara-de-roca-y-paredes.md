@@ -52,11 +52,12 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final**: 584 rápidas y 12 lentas de Terraforming en verde; build sin avisos; formato limpio. Revisión propia: sin bloqueos. Sin soak (desviación anotada); el hash de la partida no cambia (la cara de roca se deriva, no se guarda).
 
 ## Revisión de código
-**Resultado**: CHANGES REQUIRED · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa). Hallazgos por lectura, sin test de reproducción todavía.
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `RockFaces.cs`, `WorkOrderValidation.cs`, `RockFaceTests.cs` · nueva pasada tras arreglar los dos defectos de la revisión retroactiva (filtro previo: premisas y batería rápida).
 
-Defectos:
-1. `src/Simulation/World/Terraforming/RockFaces.cs:57`: se exige `column.FillCount == 0`, pero la generación entrega la roca de los afloramientos como estrato de relleno (`src/Simulation/MapGeneration/TerrainHandOff.cs:29-33`). Consecuencia: en un mapa generado ninguna pared de un afloramiento es entidad, y un encargo ajeno que corta el limo bajo su base se acepta en vez de dar `WallWithoutSupport` (CA-86a y CA-86b parten precisamente de un afloramiento). `RockFaceTests` no lo ve porque pone la roca en `TopLayerSubstrate`. Arreglo: reconocer la roca del estrato superior de la pila, con un test sobre un afloramiento entregado por `TerrainHandOff`.
-2. `src/Simulation/World/Terraforming/WallSupport.cs:160` con `WorkOrderValidation.cs:144-147`: las caras se calculan sobre el suelo actual y no se descartan las que el propio encargo quita. Consecuencia: un encargo que excava entera la roca de una cara (celda de la cara por debajo de su base) y corta también una celda vecina por debajo de esa base se rechaza con `WallWithoutSupport`, aunque al terminar no quede pared que sostener. Arreglo: no contar la cara cuyo nivel objetivo en su celda es menor o igual que su base, con test.
+1. La roca entregada como estrato de la pila no se reconocía como pared — Consecuencia: con esa roca sobre limo se aceptaba cortar bajo su base — Propuesta: arreglado en 645e5493 (test d95a5f4c; fallo inicial: se esperaba `WallWithoutSupport` y se aceptaba).
+2. Se rechazaba quitar entera una cara y cortar a su lado bajo su base — Consecuencia: encargo válido rechazado — Propuesta: arreglado en ad971d9a (test 7d62e1b1). Solo cuenta la roca que quita el área dibujada; la que alcanza un talud sigue siendo descalce (CA-86b).
+3. La generación actual entrega los afloramientos sobre roca hasta el fondo, así que en mapas generados no salen paredes de roca, tampoco con el arreglo 1 (`Standing_RockInThePileOverRockAllTheWayDown_IsNoFace`) — Consecuencia: CA-86a no se da en un afloramiento generado — Propuesta: deuda (disparador: decidir si la base de un afloramiento sobre roca cuenta como base de pared).
+4. La validación mira el estado final del encargo — Consecuencia: si se cancela tras el corte vecino y antes de quitar la roca, la cara queda descalzada (por lectura, sin test) — Propuesta: deuda (disparador: orden de servicio de los tramos o cierres con paredes de roca).
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-013-roca-y-paredes.md (parte hecha); no a la vez con otra historia que edite `WorkOrderValidation.cs`

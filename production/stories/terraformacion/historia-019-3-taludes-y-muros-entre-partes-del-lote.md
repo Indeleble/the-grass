@@ -57,10 +57,9 @@ N/A — implementar contra los criterios de aceptación.
 **Revisión** (/revisar-codigo, propia): sin hallazgos; `ConfirmWorkOrderHandler` solo delega en `WorkOrderBatch.EvaluateAll`. Duplicado evitado compartiendo `WorkOrderValidation.Sections`.
 
 ## Revisión de código
-**Resultado**: CHANGES REQUIRED · 2026-12-16 · revisión retroactiva de la épica en una pasada (filtro previo: premisas y batería completa). Hallazgo por lectura, sin test de reproducción todavía.
+Fecha: 2026-12-16 · Veredicto: APPROVED · Archivos: `WorkOrderBatch.cs`, `WorkOrderValidation.cs`, `WorkOrderBatchTests.cs` · nueva pasada tras arreglar el defecto de la revisión retroactiva (filtro previo: premisas y batería rápida).
 
-Defecto:
-1. `src/Simulation/World/Terraforming/WorkOrderBatch.cs:46-50`: si una parte no es construible sola se devuelve la primera pasada, con el argumento de que las demás no pueden cambiarlo. No es cierto: un muro en pie detiene un talud de relleno (`Batters.cs:136`, `StandingWalls.Stops`). Consecuencia: un lote en el que el relleno de la parte B solo aterriza gracias al muro que planea la parte A se rechaza con `BatterDoesNotLand`, aunque con ese muro ya construido B sería válido; incumple CA-H019-3b. El test de 3b solo cubre una parte que ya es construible sola. Arreglo: planear los muros de todas las partes antes de decidir si alguna es inconstruible, con test de ese caso en los dos órdenes.
+1. Se rechazaba un lote cuya parte solo es construible gracias al muro que planea otra — Consecuencia: incumplía CA-H019-3b — Propuesta: arreglado en b29c9e30 (test 26f76635, en los dos órdenes; fallo inicial: `BatterDoesNotLand`). Los muros de todas las partes se planean antes de juzgar ninguna; sustituye a lo dicho en Evidencias sobre devolver la primera pasada.
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-019-1-confirmar-el-lote.md y production/stories/terraformacion/historia-019-2-balance-y-cancelacion-del-lote.md (implementadas)
