@@ -50,8 +50,38 @@ public sealed class StepPassability(IRouteSurface surface, Ratio maxWalkableRise
 
     /// <summary>Whether the step between the ground of a cell and a site of a deck can be taken, in either
     /// direction.</summary>
-    public bool CanStepBetweenGroundAndDeck(int x, int z, DeckSite site) =>
-        throw new NotImplementedException();
+    public bool CanStepBetweenGroundAndDeck(int x, int z, DeckSite site)
+    {
+        if (!site.IsEnd || underDeck is null || underDeck.Decks.LowestDeckTenthMm(x, z) is not null
+            || DirectionTowards(site.X - x, site.Z - z) is not { } direction || !CanStandOn(x, z))
+        {
+            return false;
+        }
+
+        var rise = (long)site.HeightTenthMm - surface.WalkedHeightTenthMm(x, z);
+
+        return surface.IsSameBuiltRoad(x, z, site.X, site.Z)
+            || (StepGeometry.IsOpen(surface, x, z, direction)
+                && IsWithinSlope(rise, RunTenthMm(direction), maxWalkableRise));
+    }
+
+    private static StepDirection? DirectionTowards(int dx, int dz)
+    {
+        foreach (var direction in StepGeometry.Directions)
+        {
+            if (StepGeometry.Offset(direction) == (dx, dz))
+            {
+                return direction;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether a deck leaves too little over the ground of the cell for anyone to walk under it.</summary>
+    internal bool IsWallUnderDeck(int x, int z) =>
+        underDeck?.Decks.LowestDeckTenthMm(x, z) is { } deck
+        && (long)deck - surface.WalkedHeightTenthMm(x, z) < underDeck.MinClearanceTenthMm;
 
     /// <summary>The slope of the walked surface along the step, to the nearest per mille, halves away from zero;
     /// positive uphill.</summary>
@@ -78,7 +108,6 @@ public sealed class StepPassability(IRouteSurface surface, Ratio maxWalkableRise
     }
 
     private bool CanStandOn(int x, int z) =>
-        (surface.Occupancy(x, z) & CellOccupancy.NoWalking) == 0 && !surface.IsWaterImpassable(x, z);
-
-    internal UnderDeckRule? UnderDeck => underDeck;
+        (surface.Occupancy(x, z) & CellOccupancy.NoWalking) == 0 && !surface.IsWaterImpassable(x, z)
+        && !IsWallUnderDeck(x, z);
 }
