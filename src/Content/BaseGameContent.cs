@@ -5,6 +5,7 @@ using TheGrass.Simulation.Content;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
+using TheGrass.Simulation.Water;
 
 namespace TheGrass.Content;
 
@@ -42,6 +43,16 @@ public static class BaseGameContent
         ArgumentNullException.ThrowIfNull(loaded);
         var view = Presentation<TerrainView>(loaded, TerrainViewBinding.Name);
         return view.Get(view.IdOf(TerrainViewBinding.EntryId));
+    }
+
+    /// <returns>How the water is drawn, with the least depth that hydrology calls water.</returns>
+    public static WaterView WaterView(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var view = Presentation<WaterViewParameters>(loaded, WaterViewBinding.Name);
+        return new WaterView(
+            view.Get(view.IdOf(WaterViewBinding.EntryId)),
+            Only<HydrologyParameters>(loaded.Content, HydrologyBinding.Name).Surface.VisibleMinDepthM);
     }
 
     /// <returns>The camera parameters, which the presentation converts and validates.</returns>
@@ -99,6 +110,7 @@ public static class BaseGameContent
         DayBandsBinding.Table,
         TimePresentationBinding.Table,
         TerrainViewBinding.Table,
+        WaterViewBinding.Table,
         CameraBinding.Table,
         ControlsBinding.Table,
         KeyboardLayoutBinding.Table,
