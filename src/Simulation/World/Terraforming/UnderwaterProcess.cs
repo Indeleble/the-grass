@@ -25,8 +25,6 @@ public sealed class UnderwaterProcess(
     // A unit of measure, not balance: the hysteresis is in metres and the water in millimetres.
     private const double MillimetresPerMetre = 1000;
 
-    internal (IStorageSites Storage, ExcavatedMaterials Materials) Commitments { get; } = (storage, materials);
-
     private readonly List<SegmentId> _segments = [];
 
     public ProcessDescriptor Descriptor { get; } =
@@ -78,7 +76,10 @@ public sealed class UnderwaterProcess(
         }
 
         orders.TryMove(segment.Id, SegmentState.Cancelled);
-        orders.TryMove(segment.Order, WorkOrderState.Cancelled);
+        if (orders.TryMove(segment.Order, WorkOrderState.Cancelled))
+        {
+            CommittedEarth.ReleaseIfUnwanted(orders, segment.Order, storage, materials);
+        }
     }
 
     // Only the cells with a cut still pending count: the others of the segment may be under any water. In an
