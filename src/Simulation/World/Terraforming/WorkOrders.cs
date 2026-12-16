@@ -88,7 +88,7 @@ public sealed partial class WorkOrders : IHashableState
     /// Adds an order and its segments, numbered in the order given. Without segments it changes nothing and
     /// is finished at once.
     /// </summary>
-    /// <param name="walls">Their sections are the first segments, wall by wall.</param>
+    /// <param name="walls">Their sections are the wall segments, wall by wall.</param>
     /// <param name="group">The road the order is of, if it is of one.</param>
     public WorkOrderId Create(
         ReadOnlySpan<SegmentDefinition> segments,
@@ -106,13 +106,17 @@ public sealed partial class WorkOrders : IHashableState
 
         cells.Sort();
         _footprints[_table.Count - 1] = cells.MoveToImmutable();
-        var ids = new SegmentId[segments.Length];
-        for (var at = 0; at < segments.Length; at++)
+        var wallSegments = new List<SegmentId>();
+        foreach (var segment in segments)
         {
-            ids[at] = Segments.Add(order, segments[at], isClosing: false);
+            var id = Segments.Add(order, segment, isClosing: false);
+            if (segment.Task == SegmentTask.Wall)
+            {
+                wallSegments.Add(id);
+            }
         }
 
-        AddWalls(order, walls, ids);
+        AddWalls(order, walls, wallSegments);
         if (segments.IsEmpty)
         {
             _states[_table.Count - 1] = WorkOrderState.Finished;
@@ -122,7 +126,7 @@ public sealed partial class WorkOrders : IHashableState
     }
 
     // Where there is no drop there is no wall (rule 9).
-    private void AddWalls(WorkOrderId order, ReadOnlySpan<PlannedWall> walls, ReadOnlySpan<SegmentId> ids)
+    private void AddWalls(WorkOrderId order, ReadOnlySpan<PlannedWall> walls, List<SegmentId> ids)
     {
         var next = 0;
         foreach (var wall in walls)
