@@ -5,7 +5,7 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 ## Dónde estamos
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
 - **Foco (2026-12-11):** completar la base del juego: terreno, hidrología y caminos.
-- **Historias:** 582: 467 hechas, 3 sin cerrar (render 016 y 017, y montaje 017 en curso), 69 listas (10 de ellas en la épica aplazada muros-editables), 36 bloqueadas y 7 partidas (`tools/contar-historias.ps1`, 2026-12-16). El 2026-12-16 se cerraron 218 en lote (`/story-done lote`, `tools/cerrar-lote.ps1`); regla y tope de 20 en `.claude/rules/sesiones.md`. Batería completa PASS: 10.371 (`production/informes/baterias/`). Por épica: `production/epics/indice.md`.
+- **Historias:** 621: 468 hechas, 4 sin cerrar (render 016, 017, 027 y 028a), 78 listas (10 en muros-editables y 8 en pasarelas, aplazadas), 48 bloqueadas y 23 partidas (`tools/contar-historias.ps1`, 2026-12-16, tras partir muchas fichas). Soak del 2026-12-16 PASS WITH CONCERNS y línea base renovada con el agua montada (`production/informes/soak/soak-s1-d30-2026-12-16.md`). El 2026-12-16 se cerraron 218 en lote (`/story-done lote`, `tools/cerrar-lote.ps1`); regla y tope de 20 en `.claude/rules/sesiones.md`. Batería completa PASS: 10.371 (`production/informes/baterias/`). Por épica: `production/epics/indice.md`.
 - **Del 2026-12-14, ya en `main`:**
   - Agua: solver de GPU (hidrología 029 a 029f y 041) montado en `Game`; el agua en la raíz (montaje 018), con la gemela multinúcleo y optimizada y la partida sin río (`SimCli --no-river`).
   - Caminos: 010a, 010b-1 a 010b-3 (`roads.build`), 016 (rejilla de rutas) y 017 (validación de la pasarela).
@@ -30,13 +30,11 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 - Anteriores: en el mismo archivo, D1 a D65; `decisiones-2026-12-07.md` y `decisiones-2026-12-05.md`.
 
 ## Siguiente
-1. Para ver el valle: render 019 (escena del valle), 026 (agua), 020 (faldón) y 022 y 023 (caminos dibujados); herramientas 013, 015 a 018.
-2. Para construir un camino: terraformación 025 y 022 (esperan a 014b), caminos 011, 018, 020, 021, 029a a 029e y la huella (`RoadFootprints`, historia propia); montaje 020 y 019 (pueden pedir partirse).
-3. Reservas al vaciar un acopio (016c-3, en curso), antes de cablear `ClearingOfStores` en la raíz.
-4. Muros: 030 a 035 y 038; las historias de humedad del suelo (019 a 023).
-5. Soak y renovación de la línea base (D18, necesita tu visto bueno): cierra también montaje 017 (en curso).
-6. Render 016 (media celda, corregida en el sombreador, D-media-celda) y 017 (p99 de subida con el mapa de 2.000, repetir con la máquina en reposo); render 019 con el p99.
-7. Terraformación 013: la base de un afloramiento sobre roca cuenta como pared (D126); registrar `terraforming.release_ended_order` al cablear ADR-0029; nota en ADR-0013 D5 sobre psi (admin).
+Épicas aplazadas el 2026-12-16 (no se lanzan hasta el primer hito visible): `muros-editables` (030-1 a 038) y `pasarelas` (018, 029a a 029g, 010d). Terraformación y caminos, congeladas.
+1. Ruta hacia un camino construido (fichas partidas el 2026-12-16): ola 1 en paralelo, terraformación 022a y 022b, caminos 021a, montaje 019p; montaje 020a en serie por `Session/`; luego 020b, 019a y 019b (renuevan línea base con OK). Fuera de la ruta: caminos 021b y 020, montaje 019c, caminos 022, terraformación 023.
+2. Ruta hacia ver el valle: render 027 y 028a hechas; falta remedir el p99 de la 017 con la máquina en reposo (criterio previo de la 019a), 019a/019b/019c, 028b, 020, 022 y 023 (herramientas 013a → 013b y 015 → 016, 017 → 018). Capturas de render 027 por revisar (`production/informes/capturas/2026-12-16-render-027-*`).
+3. Hidrología (se hace entera, fichas partidas el 2026-12-16): ya, en paralelo, 021, 022, 023, 024, 026 y 028; después 032a → 032b, 033a/b, 034a/b, 035 a 039 y 046 tras render 026.
+4. Terraformación 039 (D126, afloramiento sobre roca como pared y fuga de `GiveUpBattersOver`); registrar `terraforming.release_ended_order` al cablear ADR-0029.
 
 ## Sin historia o sin decidir
 - Bases de la interfaz (D114, prioridad): herramientas-de-trazado 007 a 021, sin permisos ni ADR pendientes (D115 y D117). Los caminos construidos se dibujan con render 022 y 023 (D116).

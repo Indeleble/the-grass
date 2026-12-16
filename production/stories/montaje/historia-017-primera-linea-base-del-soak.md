@@ -1,7 +1,7 @@
 # Historia 017: Primera línea base del soak
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso (implementada el 2026-12-12; pendiente de /story-done)
+> **Estado**: Hecha (2026-12-16; implementada el 2026-12-12; línea base renovada el 2026-12-16 con el agua montada y el OK del usuario, informe `production/informes/soak/soak-s1-d30-2026-12-16.md`: determinismo OK, PASS WITH CONCERNS por no medir coste ni memoria)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S

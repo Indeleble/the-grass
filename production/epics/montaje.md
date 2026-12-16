@@ -1,5 +1,5 @@
 # Épica: Montaje de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 39 (26 hechas, 1 en curso, 4 listas, 6 bloqueadas y 2 partidas; contadas en las cabeceras el 2026-12-16, tras partir la 019 y la 020) · **Manifiesto**: 2026-12-12b · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
+> **Capa**: Base · **Estado**: Lista · **Historias**: 39 (27 hechas, 0 en curso, 4 listas, 6 bloqueadas y 2 partidas; contadas en las cabeceras el 2026-12-16, tras partir la 019 y la 020) · **Manifiesto**: 2026-12-12b · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
 > **Especificación**: transversal; `partida/tiempo` (regla 6), `colonos/ciclo-de-vida`, `colonos/necesidades`, `produccion/recursos-y-materiales` y `partida/guardado` (aprobadas) · **Módulo**: raíz de composición (`TheGrass.Simulation.Session`, carpeta `src/Simulation/Session/`, autorizada en ADR-0029 D1) y lista del juego base (`TheGrass.Content`)
 
 ## Visión general
@@ -53,7 +53,7 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 014 | [Retirar `SubscriberPhase`](../stories/montaje/historia-014-retirar-subscriberphase.md) | Refactor | Lista | normal | 010a |
 | 015 | [Registro de órdenes en el guardado](../stories/montaje/historia-015-registro-de-ordenes-en-el-guardado.md) | Lógica | Lista | normal | 001, 002, 005 |
 | 016 | [Auditoría de conservación en la partida](../stories/montaje/historia-016-auditoria-de-conservacion.md) | Lógica | Hecha | normal | — |
-| 017 | [Primera línea base del soak](../stories/montaje/historia-017-primera-linea-base-del-soak.md) | Integración | En curso | normal | 010b, 011 |
+| 017 | [Primera línea base del soak](../stories/montaje/historia-017-primera-linea-base-del-soak.md) | Integración | Hecha | normal | 010b, 011 |
 | 018 | [El agua en la raíz](../stories/montaje/historia-018-agua-en-la-raiz.md) | Integración | Hecha | normal | 004, 010a; hidrologia 008, 011, 012, 014, 015, 016; render 021 |
 | 019 | [Los caminos en la raíz](../stories/montaje/historia-019-caminos-en-la-raiz.md) (partida en 019p, 019a, 019b y 019c) | — | Partida | — | — |
 | 019p | [Los parámetros de caminos, visibles para la raíz](../stories/montaje/historia-019p-parametros-de-caminos-visibles-para-la-raiz.md) | Refactor | Lista | normal | — |
