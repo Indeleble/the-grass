@@ -113,7 +113,7 @@ public sealed class WorkOrderValidation(
         // The walls of the order itself lose no support: it is built against them (rule 9).
         var reason = IsAnyWalled(walls, built)
             ? WorkOrderRejections.CellAlreadyWalled
-            : WhyNot(surface, new StandingWalls(terrain.Shape, built.Concat(ofOthers)), road);
+            : WhyNot(surface, new StandingWalls(terrain.Shape, built.Concat(ofOthers)), road, area);
         if (reason != ReasonCode.None)
         {
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
@@ -139,12 +139,23 @@ public sealed class WorkOrderValidation(
             [.. store.Cells.Select(cell => new TargetCell(cell, terrain.Surface(cell)))]));
 
     // The faces of rock are held up like the built walls, by whoever digs, in every check of the ground (rule 9).
-    private bool LosesRockSupport(TargetSurface surface)
+    private bool LosesRockSupport(TargetSurface surface, ReadOnlySpan<TargetCell> drawn)
     {
+        var levels = new Dictionary<CellIndex, int>();
+        foreach (var (cell, target) in drawn)
+        {
+            levels[cell] = target.Units;
+        }
+
+        // A face whose rock the drawn area takes whole leaves nothing to hold up. A batter that reaches under it
+        // is not that: it is what undermines it.
+        bool IsLeftStanding(StandingWall face) =>
+            !levels.TryGetValue(face.Cell, out var level) || level > face.Base.Units;
+
         var faces = RockFaces.Standing(
             terrain, substrates, surface.Cells.Where(cell => cell.Target != cell.Current).Select(cell => cell.Cell));
 
-        return new StandingWalls(terrain.Shape, faces).LosesSupport(surface.Cells, _ => true);
+        return new StandingWalls(terrain.Shape, faces).LosesSupport(surface.Cells, IsLeftStanding);
     }
 
     // Where the segments of a road meet, or two roads in their node, the batters give way to the earlier one,
@@ -249,7 +260,9 @@ public sealed class WorkOrderValidation(
 
     // What is in the way comes before what the shape of the order lacks. Stockpiles are not in the way: the work
     // empties them (rule 5).
-    internal ReasonCode WhyNot(TargetSurface surface, StandingWalls built, RoadSite road)
+    /// <param name="drawn">The area of the order; none where the whole surface is batters.</param>
+    internal ReasonCode WhyNot(
+        TargetSurface surface, StandingWalls built, RoadSite road, ReadOnlySpan<TargetCell> drawn = default)
     {
         var footprint = surface.Footprint;
         if (footprint.Cells.Any(cell => orders.IsOverlapped(cell, road)))
@@ -268,7 +281,7 @@ public sealed class WorkOrderValidation(
         }
 
         if (built.LosesSupport(surface.Cells, wall => !orders.GoesWith(wall.Order, wall.Cell, road))
-            || LosesRockSupport(surface))
+            || LosesRockSupport(surface, drawn))
         {
             return WorkOrderRejections.WallWithoutSupport;
         }
