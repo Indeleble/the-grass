@@ -53,12 +53,12 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 015 | [Captura y lectores](../stories/geometria-compartida/historia-015-captura-y-lectores.md) | Integración | Bloqueada (rejilla del terreno) | 0016, 0010 |
 | 016 | [Primitivas del paso y su coste](../stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md) | Lógica | Hecha | 0014, 0016 |
 | 017 | [Índice por trozo de la red](../stories/geometria-compartida/historia-017-indice-por-trozo-de-la-red.md) | Lógica | Hecha | 0015, 0016, 0008 |
-| 018 | [La tira absorbida casa con la unión del otro extremo (TD-245)](../stories/geometria-compartida/historia-018-tira-absorbida-y-union-del-otro-extremo.md) | Lógica | Implementada | 0016 |
-| 019 | [Una sola cota en los vértices compartidos (TD-305)](../stories/geometria-compartida/historia-019-cota-unica-en-vertices-compartidos.md) | Lógica | Implementada | 0016, 0004 |
-| 020 | [Pie exacto sobre cuerdas largas](../stories/geometria-compartida/historia-020-pie-exacto-en-cuerdas-largas.md) | Lógica | Implementada | 0016, 0004 |
-| 021 | [Ida y vuelta al final del trazo libre](../stories/geometria-compartida/historia-021-ida-y-vuelta-al-final-del-trazo.md) | Lógica | Implementada | 0016 |
-| 022 | [Regla de la esquina en acequias](../stories/geometria-compartida/historia-022-regla-de-la-esquina-en-acequias.md) | Lógica | Implementada | 0016, 0020 |
-| 023 | [Redondeo y error de la curva de uniones](../stories/geometria-compartida/historia-023-redondeo-y-error-de-la-curva-de-uniones.md) | Datos | Implementada | 0016, 0007 |
+| 018 | [La tira absorbida casa con la unión del otro extremo (TD-245)](../stories/geometria-compartida/historia-018-tira-absorbida-y-union-del-otro-extremo.md) | Lógica | Hecha | 0016 |
+| 019 | [Una sola cota en los vértices compartidos (TD-305)](../stories/geometria-compartida/historia-019-cota-unica-en-vertices-compartidos.md) | Lógica | Hecha | 0016, 0004 |
+| 020 | [Pie exacto sobre cuerdas largas](../stories/geometria-compartida/historia-020-pie-exacto-en-cuerdas-largas.md) | Lógica | Hecha | 0016, 0004 |
+| 021 | [Ida y vuelta al final del trazo libre](../stories/geometria-compartida/historia-021-ida-y-vuelta-al-final-del-trazo.md) | Lógica | Hecha | 0016 |
+| 022 | [Regla de la esquina en acequias](../stories/geometria-compartida/historia-022-regla-de-la-esquina-en-acequias.md) | Lógica | Hecha | 0016, 0020 |
+| 023 | [Redondeo y error de la curva de uniones](../stories/geometria-compartida/historia-023-redondeo-y-error-de-la-curva-de-uniones.md) | Datos | Hecha | 0016, 0007 |
 
 Sin historia: enganche de caminos sin imán (`separacion_nodos_min_m`, reutilizar paralelos), que aplica el evaluador de caminos en su épica; compuertas (su historia es de obras hidráulicas; S-7e hecho); coste del fantasma y de la consulta (criterios 4 y 5, herramienta de caminos).
 

@@ -1,7 +1,7 @@
 # Historia 023: Redondeo y error de la curva de distancias de las uniones
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
@@ -76,3 +76,6 @@ Pasan ya antes del cambio: las mitades 0,0015, 1,0015 y −0,0015 (al par y lejo
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: `RoadJunctionBinding.cs`, `RoadJunctionBindingTests.cs`, `KeyedRandomStatisticsTests.cs`
 Sin cambios obligatorios ni sugerencias. ADR-0016 D2 y ADR-0007 cumplidos; test (9350be25) anterior a la implementación (d2145748).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)
