@@ -66,7 +66,7 @@ Cobertura: 11 de 11 por ADRs aprobados.
 | 012 | [Muerte por privación y lectura para ciclo de vida](../stories/necesidades/historia-012-muerte-por-privacion.md) · M | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; CA-99 de ciclo de vida parcial: la parte del mod en ciclo de vida 011) | 0003, 0002 |
 | 013 | [Avisos de carencia y textos](../stories/necesidades/historia-013-avisos-de-carencia-y-textos.md) · M | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; sin cablear; rendimiento sin medir; desviación de ADR-0022; TD-322 a TD-324) | 0022, 0027 |
 | 014 | [Nacimiento, muerte y horas de trabajo](../stories/necesidades/historia-014-nacimiento-muerte-y-horas-de-trabajo.md) · S | Integración | Hecha (2026-12-10; sin soak: no existe SimCli; sin cablear; CA-43 parcial: horas en trabajo; TD-325 y TD-326) | 0003, 0006 |
-| 015 | [Órdenes del jugador, auditoría de comandos, guardado y mods](../stories/necesidades/historia-015-ordenes-auditoria-guardado-y-mods.md) · M | Integración | Implementada | 0012, 0021 |
+| 015 | [Órdenes del jugador, auditoría de comandos, guardado y mods](../stories/necesidades/historia-015-ordenes-auditoria-guardado-y-mods.md) · M | Integración | Hecha | 0012, 0021 |
 | 016 | [Determinismo y soak de veinte años](../stories/necesidades/historia-016-determinismo-y-soak.md) · M | Lógica | Lista | 0002, 0004 |
 | 017 | [Presentación: colonos, leña y panel](../stories/necesidades/historia-017-presentacion.md) · M | UI | Lista | 0010, 0027 |
 
