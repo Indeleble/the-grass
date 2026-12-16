@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Text.Json.Nodes;
 
 namespace TheGrass.Content;
 
@@ -28,5 +30,28 @@ public static class WaterViewBinding
     public const string EntryId = "default";
 
     /// <summary>Presentation data: it stays out of the content set and of its hash (ADR-0007, Decision 11).</summary>
-    public static TableBinding Table => throw new NotImplementedException();
+    public static TableBinding Table =>
+        TableBinding.Presentation(Name, DataPath, new SchemaMigrations(1), Typed);
+
+    private static WaterViewParameters Typed(SourceEntry entry, ICollection<ContentError> errors)
+    {
+        var values = entry.Value;
+        return new WaterViewParameters(
+            Colour(values, "shallow_colour"),
+            Colour(values, "deep_colour"),
+            Number(values, "deep_colour_depth_m"),
+            Number(values, "shallow_opacity"),
+            Number(values, "deep_opacity"),
+            Number(values, "edge_fade_depth_m"));
+    }
+
+    // Read as decimal so that '0.1' is exactly that text and not a nearby binary value, then widened.
+    private static double Number(JsonObject values, string name) => (double)values[name]!.GetValue<decimal>();
+
+    // The schema only lets '#rrggbb' through.
+    private static TerrainColour Colour(JsonObject values, string name)
+    {
+        var channels = Convert.FromHexString(values[name]!.GetValue<string>().AsSpan(1));
+        return new TerrainColour(channels[0], channels[1], channels[2]);
+    }
 }
