@@ -120,6 +120,22 @@ public class SetAsideRelocationTests
         Assert.Equal(2 * Kept, game.CommittedAt(near, cut));
     }
 
+    // A finished wall keeps its reservation, so its batch may not be forgotten: the group it was reserved for is the
+    // batch's.
+    [Fact]
+    public void Apply_TheEmptying_MovesTheReservationOfAWallWhoseBatchIsForgotten()
+    {
+        var game = new Game();
+        var trodden = game.Stockpile(Held, Cell(20, 20));
+        var near = game.Stockpile(0, Cell(30, 20));
+        var (cut, wall) = game.FinishedWallOfAForgottenBatch(trodden, Kept);
+
+        game.Empty(trodden);
+
+        Assert.Equal([new EarthSource(game.SiteOf(near), game.Earth, Kept, cut)], game.SourcesOf(wall));
+        Assert.Equal(Kept, game.ReservedAt(near));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -233,6 +249,28 @@ public class SetAsideRelocationTests
             var reservation = new EarthReservation([], sources);
             _orders.Segments.Reserve(fill, reservation);
             CommittedEarth.Take(_orders.Segments, reservation);
+        }
+
+        public (SegmentId Cut, SegmentId Wall) FinishedWallOfAForgottenBatch(StockpileId at, long quantity)
+        {
+            // Not the first of the batch nor alone in it, so that the group of the batch is not its own.
+            var first = _orders.Create([Definition(SegmentTask.Cut, Cell(7, 7))]);
+            var order = _orders.Create([Definition(SegmentTask.Cut, Cell(8, 8)), Definition(SegmentTask.Wall, Cell(9, 9))]);
+            _orders.JoinBatch([first, order]);
+            var cut = SegmentOf(order, 0);
+            var wall = SegmentOf(order, 1);
+            var batchGroup = GroupOf(cut);
+            Storage.Commit(SiteOf(at), Earth, batchGroup, quantity);
+            _orders.Segments.Keep(cut, [new EarthSource(SiteOf(at), Earth, quantity, cut)]);
+            ReserveFromCut(cut, wall);
+            Assert.True(_orders.TryMove(cut, SegmentState.InProgress));
+            Assert.True(_orders.TryMove(cut, SegmentState.Finished));
+            Assert.True(_orders.TryMove(wall, SegmentState.InProgress));
+            Assert.True(_orders.TryMove(wall, SegmentState.Finished));
+            Assert.True(_orders.TryMove(order, WorkOrderState.Started));
+            Assert.True(_orders.TryMove(order, WorkOrderState.Finished));
+            Assert.True(_orders.TryMove(first, WorkOrderState.Cancelled));
+            return (cut, wall);
         }
 
         public void Return(SegmentId fill) => CommittedEarth.Return(
