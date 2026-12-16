@@ -80,7 +80,11 @@ public sealed class PreviewQuery<TPlan>(IPlanEvaluator<TPlan> evaluator, IPrevie
         catch (Exception exception)
 #pragma warning restore CA1031
         {
-            return PreviewResult.Failure(planId, version, capture.Step, exception.Message);
+            return PreviewResult.Failure(planId, version, capture.Step, DescriptionOf(exception));
         }
     }
+
+    // A failure needs a text, and an exception may carry none.
+    private static string DescriptionOf(Exception exception) =>
+        string.IsNullOrEmpty(exception.Message) ? exception.GetType().Name : exception.Message;
 }
