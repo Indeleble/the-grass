@@ -60,7 +60,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 010b-3 | Construir el plano (`roads.build`) | Integración | Implementada | 0003, 0016 | P-R |
 | 010c | Obra en modo de validación y cancelar | Integración | Implementada | 0003, 0016 | P-R |
 | 010d | La pasarela al construir | Integración | Bloqueada (024a, 024b, 024c, 018, 010c) | 0003, 0016, 0014 | P-R |
-| 011 | Editar y desmantelar la red | Lógica | Bloqueada (010b-3, 010c) | 0003 | P-R |
+| 011 | Editar y desmantelar la red | Lógica | Implementada | 0003 | P-R |
 | 012 | Factor de velocidad (F1) | Lógica | Implementada | 0014, 0004 | P-R |
 | 013 | Transitabilidad del paso | Lógica | Implementada | 0014 | P-R |
 | 014 | Uso y senderos | Lógica | Implementada | 0014 | P-R |
