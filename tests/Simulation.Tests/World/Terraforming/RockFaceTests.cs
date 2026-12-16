@@ -113,6 +113,18 @@ public sealed class RockFaceTests
         Assert.Equal(WorkOrderRejections.WallWithoutSupport, evaluation.Reason);
     }
 
+    // Once the order is done no face is left to hold up.
+    [Fact]
+    public void Evaluate_AnOrderThatTakesTheWholeFaceAwayAndCutsBesideItUnderItsBase_IsBuildable()
+    {
+        var validation = Validated(World());
+        var under = new Elevation(Ground - (Metre / 2));
+
+        var evaluation = validation.Evaluate([new TargetCell(Plateau, under), new TargetCell(Beside, under)]);
+
+        Assert.True(evaluation.IsBuildable, $"Rejected with {evaluation.Reason}.");
+    }
+
     // The generation hands the rock of an outcrop over as a stratum of the pile (TerrainHandOff).
     [Fact]
     public void Evaluate_ACutUnderTheBaseOfRockHandedOverInThePile_HasNoSupport()
