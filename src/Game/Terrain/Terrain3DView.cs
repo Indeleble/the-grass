@@ -14,6 +14,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
 {
     private const string NodeClass = "Terrain3D";
     private const string TextureClass = "Terrain3DTextureAsset";
+    private const string SurfaceShaderPath = "res://Terrain/terrain_surface.gdshader";
     // The side of a published chunk: 256 values (ChunkDeltaSet.ValuesPerChunk), checked against the layout in Build.
     private const int ChunkSideCells = 16;
 
@@ -123,13 +124,19 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         terrain.Set("vertex_spacing", layout.CellSideMetres);
         terrain.Set("collision_mode", CollisionDisabled);
         ApplyPlainMaterial(terrain);
-
-        // A height point sits at the centre of its cell, so the ground moves half a cell (ADR-0017 D2).
-        var half = layout.CellSideMetres / 2f;
-        terrain.Set("position", new Vector3(half, 0f, half));
+        ApplySurfaceShader(terrain, _grid!.DrawOffsetMetres);
 
         _terrain = terrain;
         _data = terrain.Get("data").As<GodotObject>();
+    }
+
+    private static void ApplySurfaceShader(GodotObject terrain, float drawOffsetMetres)
+    {
+        var material = terrain.Get("material").As<GodotObject>();
+        material.Set("shader_override", GD.Load<Shader>(SurfaceShaderPath));
+        material.Set("shader_override_enabled", true);
+        material.Call("update");
+        material.Call("set_shader_param", "draw_offset_m", drawOffsetMetres);
     }
 
     private static void ApplyPlainMaterial(GodotObject terrain)
