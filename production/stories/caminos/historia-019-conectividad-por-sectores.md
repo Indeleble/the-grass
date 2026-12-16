@@ -54,6 +54,15 @@ N/A — implementar contra los criterios de aceptación.
 **Desviación**: se tocó también `Passability.cs` (no estaba en la lista de archivos) y `RouteGrid.cs` (`SectorOf` pública y `SectorSide`, `SectorsAcross`); el reclamo de `Passability.cs` se hizo en la propia sesión. `RouteGridProcess.cs` no cambia.
 **Nota de coste**: tras cada cambio se reetiquetan solo los sectores tocados y se reenlazan ellos y sus vecinos; la unión de zonas recorre las piezas de los sectores (no las celdas). El tamaño de sector sale de `RouteGridRule`.
 
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ConnectivitySectors.cs, ConnectivityZones.cs, RouteGridProcess.cs, ConnectivityTests.cs (y Passability.cs y RouteGrid.cs, de la desviación)
+
+Automáticas: no repetidas en esta sesión; `comprobar-premisas.ps1` sin hallazgos y batería completa PASS (`production/informes/baterias/2026-12-16-bateria.md`). Arquitectura y determinismo sin incidencias; test (e35e36be) antes que implementación (9460ddc7). Sin cambios obligatorios.
+
+1. ADR DRIFT (ADR-0014 D5: «una arista si hay algún paso entre ellas»): `src/Simulation/Roads/ConnectivitySectors.cs:83` guarda un enlace por cada paso entre celdas, sin deduplicar por par de regiones, y `src/Simulation/Roads/ConnectivityZones.cs:137-143` los recorre todos en cada paso con algún cambio. — Consecuencia: el coste y la memoria de reetiquetar crecen con las celdas de borde de todo el mapa, no con el grafo de regiones; a 4-8 km puede salirse de lo medido en el spike. — Propuesta: medir con SimCli y deduplicar al reenlazar.
+2. MINOR DEVIATION (D5: `ZoneOf` en O(1), región en 1 byte por celda): `ConnectivityZones.cs:53` resuelve con `Find`, que recorre y escribe `_parent`, y `ConnectivitySectors.cs:20` usa 4 bytes por celda. — Consecuencia: `ZoneOf` no es una lectura pura (riesgo si la historia 020 lo consulta desde hilos) y a 16 M de celdas son unos 48 MB de más. — Propuesta: deuda (disparador: primera consulta de zona fuera de la fase secuencial, o medida de memoria a 8 km); aplanar `_parent` al final de `Join`.
+3. `tests/Simulation.Tests/Roads/ConnectivityTests.cs:101` acepta de 1 a 8 sectores reetiquetados cuando la edición toca exactamente 1. — Consecuencia: una regresión que reetiquete casi todo el mapa deja en verde el test del criterio «solo los sectores tocados». — Propuesta: deuda (disparador: próxima historia que toque `ConnectivityZones`); afirmar el valor exacto.
+
 ## Dependencias
 - Depende de: production/stories/caminos/historia-016-rejilla-de-rutas.md
 - Desbloquea: historia 020 de esta épica
