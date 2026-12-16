@@ -31,17 +31,12 @@ public sealed class UploadScheduler
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limits.RegionsPerFrameMax, nameof(limits));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limits.UploadsPerFrameMax, nameof(limits));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(layout.RegionSideChunks, nameof(layout));
-        if (layout.ChunksX % layout.RegionSideChunks != 0 || layout.ChunksZ % layout.RegionSideChunks != 0)
-        {
-            throw new ArgumentException(
-                $"Regions of {layout.RegionSideChunks} chunks do not divide a map of {layout.ChunksX} × {layout.ChunksZ}.",
-                nameof(layout));
-        }
 
         _limits = limits;
         _layout = layout;
-        _regionsX = layout.ChunksX / layout.RegionSideChunks;
-        _regionCount = _regionsX * (layout.ChunksZ / layout.RegionSideChunks);
+        // The regions are those of the render grid: the last ones may reach past the map (D125).
+        _regionsX = TerrainRenderGrid.RegionsToCover(layout.ChunksX, layout.RegionSideChunks);
+        _regionCount = _regionsX * TerrainRenderGrid.RegionsToCover(layout.ChunksZ, layout.RegionSideChunks);
         _dirty = new bool[layout.ChunksX * layout.ChunksZ];
         _batch = new int[limits.UploadsPerFrameMax];
         _picked = new int[limits.RegionsPerFrameMax];
@@ -102,13 +97,13 @@ public sealed class UploadScheduler
 
     private bool TryRankOf(int region, in UploadFocus focus, out Rank rank)
     {
-        var side = _layout.RegionSideChunks;
         var first = FirstChunkOf(region);
+        var (columns, rows) = MapChunksOf(region);
         var anyDirty = false;
         var anyVisible = false;
-        for (var cell = 0; cell < side * side; cell++)
+        for (var cell = 0; cell < columns * rows; cell++)
         {
-            var chunk = first + ((cell / side) * _layout.ChunksX) + (cell % side);
+            var chunk = first + ((cell / columns) * _layout.ChunksX) + (cell % columns);
             if (_dirty[chunk])
             {
                 anyDirty = true;
@@ -148,12 +143,12 @@ public sealed class UploadScheduler
 
     private int CollectDirtyChunks(int region)
     {
-        var side = _layout.RegionSideChunks;
         var first = FirstChunkOf(region);
+        var (columns, rows) = MapChunksOf(region);
         var found = 0;
-        for (var cell = 0; cell < side * side; cell++)
+        for (var cell = 0; cell < columns * rows; cell++)
         {
-            var chunk = first + ((cell / side) * _layout.ChunksX) + (cell % side);
+            var chunk = first + ((cell / columns) * _layout.ChunksX) + (cell % columns);
             if (_dirty[chunk])
             {
                 _inRegion[found++] = chunk;
@@ -186,6 +181,15 @@ public sealed class UploadScheduler
 
     private int FirstChunkOf(int region) =>
         (region / _regionsX * _layout.RegionSideChunks * _layout.ChunksX) + (region % _regionsX * _layout.RegionSideChunks);
+
+    // How many columns and rows of chunks of the map the region holds; the rest of it is margin.
+    private (int Columns, int Rows) MapChunksOf(int region)
+    {
+        var side = _layout.RegionSideChunks;
+        return (
+            Math.Min(side, _layout.ChunksX - (region % _regionsX * side)),
+            Math.Min(side, _layout.ChunksZ - (region / _regionsX * side)));
+    }
 
     private WorldPoint ChunkCentre(int chunk) => new(
         ((chunk % _layout.ChunksX) + 0.5f) * _layout.ChunkSideMetres,

@@ -69,7 +69,8 @@ public sealed class TerrainRenderGrid
 
     private static bool IsWholeChunks(int cells, int side) => cells > 0 && side > 0 && cells % side == 0;
 
-    private static int RegionsToCover(int cells, int regionSide) => (cells + regionSide - 1) / regionSide;
+    /// <summary>Whole regions that cover a side of the map, in whatever unit both lengths are given.</summary>
+    internal static int RegionsToCover(int side, int regionSide) => (side + regionSide - 1) / regionSide;
 
     private int ColumnsOf(int chunkX) => chunkX == _chunksX - 1 ? _blocksX - chunkX : 1;
 
