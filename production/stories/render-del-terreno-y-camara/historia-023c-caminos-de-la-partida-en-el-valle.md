@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: [023b](historia-023b-sombreador-de-caminos.md) (y por ella, de la 027), [019b](historia-019b-camara-en-el-valle.md) y herramientas-de-trazado 013 (red publicada).
 - Comparte `ValleyView.cs` con 019c, 020, 026, 028b y herramientas-de-trazado 018: en serie.
-- Para verlo en una partida real: montaje 019 y 020 y caminos 010c.
+- Para verlo en una partida real: montaje 019a, 019b (el tramo llega a `Built`) y 020b, y caminos 010c.
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)
