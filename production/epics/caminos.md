@@ -1,5 +1,5 @@
 # Épica: Caminos
-> **Capa**: Funcionalidad · **Estado**: Lista · **Historias**: 45 (el 2026-12-16 se añadieron 029a a 029g: 5 listas y 2 bloqueadas; antes, 38: 23 implementadas sin cerrar, 5 listas, 7 bloqueadas y 3 partidas, contadas en las cabeceras el 2026-12-14; la 010 partida en 010a a 010d, D72; la 010b en 010b-1 a 010b-3, D77; y la 024 en 024a a 024c, D110, 2026-12-14; el estado de cada una, en la tabla)
+> **Capa**: Funcionalidad · **Estado**: Congelada (recorte del 2026-12-16: la pasarela pasa a [pasarelas](pasarelas.md)) · **Historias**: 37 tras el recorte (30 hechas, 4 listas, 2 bloqueadas y 3 partidas; más 8 aplazadas en pasarelas); historia previa: 45 (el 2026-12-16 se añadieron 029a a 029g: 5 listas y 2 bloqueadas; antes, 38: 23 implementadas sin cerrar, 5 listas, 7 bloqueadas y 3 partidas, contadas en las cabeceras el 2026-12-14; la 010 partida en 010a a 010d, D72; la 010b en 010b-1 a 010b-3, D77; y la 024 en 024a a 024c, D110, 2026-12-14; el estado de cada una, en la tabla)
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**) · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; código compartido en `Simulation.Geometry`, `Preview` y `Routing`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]`
 > Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-hidrologia-caminos-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
@@ -59,7 +59,6 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 010b-2 | La red como lectora y estado | Lógica | Hecha | 0016, 0006 | P-R |
 | 010b-3 | Construir el plano (`roads.build`) | Integración | Hecha | 0003, 0016 | P-R |
 | 010c | Obra en modo de validación y cancelar | Integración | Hecha | 0003, 0016 | P-R |
-| 010d | La pasarela al construir | Integración | Bloqueada (024a, 024b, 024c, 018, 010c) | 0003, 0016, 0014 | P-R |
 | 011 | Editar y desmantelar la red | Lógica | Hecha | 0003 | P-R |
 | 012 | Factor de velocidad (F1) | Lógica | Hecha | 0014, 0004 | P-R |
 | 013 | Transitabilidad del paso | Lógica | Hecha | 0014 | P-R |
@@ -67,7 +66,6 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 015 | Barro e infiltración del camino | Lógica | Hecha | 0014 | P-R |
 | 016 | Rejilla de rutas derivada | Integración | Hecha | 0014 | P-R |
 | 017 | Pasarela: validación del plano | Lógica | Hecha | 0016 | P-R |
-| 018 | Pasarela: tablero y paso cortado | Integración | Lista | 0014 | P-R |
 | 019 | Conectividad por sectores y zonas | Lógica | Hecha | 0014 | P-R |
 | 020 | Rescate del colono sin salida | Integración | Lista | 0014 | P-R |
 | 021 | Guardado y hash de caminos | Integración | Bloqueada (010b-3, 016, 023) | 0012 | P-R |
@@ -81,13 +79,9 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Hecha | 0007 | — |
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Hecha | 0007, 0009 | — |
 | 028 | Datos de las uniones (previa de la 005) | Datos | Hecha | 0016, 0007 | — |
-| 029a | Pasarela: nodos de tablero en la rejilla de rutas | Lógica | Lista | 0014, 0004 | P-R |
-| 029b | Pasarela: el tablero en `Passability` y en las zonas | Lógica | Bloqueada (029a) | 0014 | P-R |
 | 029c | Pasarela: los pilares se guardan en el tramo | Integración | Lista | 0016, 0006, 0012 | P-R |
-| 029d | Pasarela: reglas desde `data/` y obstáculos reales en el plano | Integración | Lista | 0016, 0007, 0029 | P-R |
-| 029e | Pasarela: fuente real de la rejilla, con tableros y altura libre | Integración | Bloqueada (029a, 029b) | 0014, 0008, 0029 | P-R |
-| 029f | Pasarela: medir los vanos sobre caminos en una pasarela larga | Integración | Lista | 0016 | P-R |
-| 029g | Pasarela: textos de los seis motivos nuevos | Datos | Lista | 0027, 0026, 0016 | — |
+
+**Recorte del 2026-12-16 (decisión del usuario, tras el `/scope-check`):** la pasarela (018, 029a, 029b, 029d, 029e, 029f, 029g y 010d) pasa a la épica [pasarelas](pasarelas.md), aplazada; sus fichas siguen en `production/stories/caminos/`. La 029c (pilares en el guardado) se queda, porque la 021 depende de ella. Esta épica queda **congelada** en 37 historias. El primer camino no cruza el río (sin vados). Montaje 019 ya no depende de la pasarela.
 
 ## Dependencias y avisos
 - Geometría compartida (015 y la acequia 014 no hacen falta), entidades, comandos, rejilla del terreno, guardado (todo hecho salvo geometría 015).

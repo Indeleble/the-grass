@@ -22,7 +22,8 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 27 | 0 | 0 | 2 | Lista |
 | [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 29 | 21 | 2 | 5 | 1 | Lista |
 | [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 51 | 35 | 0 | 16 | 0 | Lista |
-| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 45 | 30 | 0 | 7 | 5 | Lista |
+| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 37 | 30 | 0 | 4 | 2 | Congelada (recorte del 2026-12-16) |
+| [Pasarelas](pasarelas.md) | Funcionalidad | logistica/caminos | 8 | 0 | 0 | 5 | 3 | Aplazada (salen de caminos, 2026-12-16) |
 | [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 62 | 47 | 0 | 7 | 4 | Congelada (recorte del 2026-12-16) |
 | [Muros editables](muros-editables.md) | Funcionalidad | mundo/terraformacion | 10 | 0 | 0 | 10 | 0 | Aplazada (salen de terraformación, 2026-12-16) |
 | [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 26 | 1 | 4 | 2 | Lista |

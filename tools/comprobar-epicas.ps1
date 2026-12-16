@@ -55,8 +55,14 @@ foreach ($e in Get-ChildItem (Join-Path $Raiz 'production\epics') -Filter $filtr
             $cabecera = Select-String -Path $f.FullName -Pattern '^> \*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
             if ($cabecera -and (Get-Estado $cabecera.Matches[0].Groups[1].Value) -eq 'Partida') { continue }
             if (-not $vistos.ContainsKey($f.Name)) {
-                $otra = if ($nombre -eq 'terraformacion') { Select-String -Path (Join-Path $Raiz 'production\epics\muros-editables.md') -Pattern ([regex]::Escape($f.Name)) -List } else { $null }
-                if (-not $otra) { Write-Host "$nombre : $($f.Name) no esta en la tabla"; $hallazgos++ }
+                # Stories moved to a deferred epic stay in the folder of their original one.
+                $idFicha = [regex]::Match($f.Name, '^historia-(\d+[a-z]?(?:-\d+[a-z]?)?)-').Groups[1].Value
+                $aplazada = $false
+                foreach ($destino in @('muros-editables', 'pasarelas')) {
+                    $ruta = Join-Path $Raiz "production\epics\$destino.md"
+                    if ((Test-Path $ruta) -and (Select-String -Path $ruta -Pattern ('^\|\s*(\[)?' + [regex]::Escape($idFicha) + '[\]\s|]') -List)) { $aplazada = $true }
+                }
+                if (-not $aplazada) { Write-Host "$nombre : $($f.Name) no esta en la tabla"; $hallazgos++ }
             }
         }
     }

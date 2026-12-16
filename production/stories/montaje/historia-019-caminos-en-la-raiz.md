@@ -28,7 +28,7 @@
 - [ ] CA-MON019-5: un `roads.build` en un mundo montado por la raíz crea el tramo y su encargo de terraformación, sin dobles de terraformación.
 - [ ] CA-MON019-6: lo que aún no tiene sistema (plantas retiradas, posiciones de colonos) tiene neutro `Absent…` anotado en `AbsentSystems`.
 
-- [ ] CA-MON019-7 (hidrología CA-19g): GIVEN una pasarela sobre un cauce y una crecida que pasa de su tablero y baja THEN el hash del agua es igual que sin la pasarela, hidrología no publica ningún estado del tablero y la cota publicada bajo él es la del agua; el Cortado lo pone caminos.
+- [ ] ~~CA-MON019-7~~ **Aplazado a la épica pasarelas (2026-12-16; no cuenta para cerrar esta historia)** (hidrología CA-19g): GIVEN una pasarela sobre un cauce y una crecida que pasa de su tablero y baja THEN el hash del agua es igual que sin la pasarela, hidrología no publica ningún estado del tablero y la cota publicada bajo él es la del agua; el Cortado lo pone caminos.
 
 ## Notas de implementación
 - Los parámetros de caminos salen de `BaseGameContent.Load` (004); las tablas `road_*` ya están en la lista de SimCli.
@@ -56,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 010a, 018; caminos 010, 011, 014, 015, 016, 018, 020, 021, 023, 029d y 029e (las implementaciones de producción de las reglas de la pasarela, el lector de obstáculos y la fuente de la rejilla; a esta historia solo le queda registrarlas); [020](historia-020-terraformacion-en-la-raiz.md) (terraformación en la raíz).
+- Depende de: 010a; caminos 010 (sin la 010d), 011, 014, 015, 016, 020, 021 y 023. **Recorte del 2026-12-16 (decisión del usuario, scope-check de caminos):** la pasarela (caminos 018, 029a, 029b, 029d, 029e, 029f, 029g y 010d) pasa a la épica aplazada [pasarelas](../../epics/pasarelas.md); esta historia ya no depende de ella ni registra sus reglas, y registra la fuente de la rejilla de rutas sin tableros. Cuando se haga la pasarela, su épica registrará lo suyo en la raíz; [020](historia-020-terraformacion-en-la-raiz.md) (terraformación en la raíz).
 - Desbloquea: caminos 022 (determinismo de la red).
 
 ## Definición de hecho (copiada de CLAUDE.md)
