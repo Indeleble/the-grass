@@ -1,7 +1,7 @@
 # Historia 014a: La región de la herramienta llega a los publicadores, también en pausa
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -50,3 +50,6 @@ Revisión del módulo en una pasada (r203), tras el filtro sin modelo. Batería 
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: datos del publicador sin parte visible; decisiones aceptadas en bloque por el usuario el 2026-12-16; revision retroactiva
