@@ -92,6 +92,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 043 | Acarreo entero del resto por cara (D40) | Lógica | Hecha | 0001, 0004 | P-W |
 | 044 | Activar solo el trozo vecino al que el agua puede llegar (D103), gemela y GPU | Lógica | Hecha | 0001 | P-W, P-G |
 | 045 | Cierre limpio de Godot con el agua en la GPU (TD-514, TD-515) | Integración | Hecha | 0001 | P-G |
+| 046 | Repartir los subpasos del agua entre fotogramas, con presupuesto de GPU (TD-485; tras render 026) | Integración | Lista | 0001, 0002, 0010 | P-G |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
