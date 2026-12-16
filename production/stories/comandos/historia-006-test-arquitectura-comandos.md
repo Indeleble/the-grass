@@ -1,7 +1,7 @@
 # Historia 006: El test de arquitectura vigila los comandos
 
 > **Épica**: comandos (`production/epics/comandos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -82,3 +82,6 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CommandRu
 
 ## Bloqueo resuelto (2026-12-11)
 - Las historias 017, 018 y 019 corrigen los seis comandos: `CommandRulesTests.KnownViolations` está vacía y `Simulation_Commands_BreakNoRuleBeyondTheKnownOnes` en verde, así que CA-C006-1 se cumple. El estado no se cambia: falta repetir `/story-done`.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

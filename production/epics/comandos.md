@@ -41,7 +41,7 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | 003 | [Cola y emisores](../stories/comandos/historia-003-cola-y-emisores.md) · M | Lógica | Hecha | 0003 |
 | 004 | [Resultados, rechazos y diagnóstico](../stories/comandos/historia-004-resultados-y-rechazos.md) · S | Lógica | Hecha | 0003 |
 | 005 | [Atomicidad entre dueños](../stories/comandos/historia-005-atomicidad-entre-duenos.md) · S | Lógica | Hecha | 0003 |
-| 006 | [Test de arquitectura de comandos](../stories/comandos/historia-006-test-arquitectura-comandos.md) · S | Lógica | Implementada | 0003 |
+| 006 | [Test de arquitectura de comandos](../stories/comandos/historia-006-test-arquitectura-comandos.md) · S | Lógica | Hecha | 0003 |
 | 007 | [Buzón del jugador](../stories/comandos/historia-007-buzon-del-jugador.md) · M | Lógica | Hecha | 0003 |
 | 008 | [Registro de órdenes y repetición](../stories/comandos/historia-008-registro-de-ordenes.md) · M | Lógica | Hecha | 0003 |
 | 009 | [Instante y viaje encadenado](../stories/comandos/historia-009-instante-y-viaje-encadenado.md) · S | Lógica | Hecha | 0003, 0002 |
@@ -52,9 +52,9 @@ Sin bloqueos por ADR. ADR-0021 (aprobado) fija la superficie (historia 015), el 
 | 014 | [Guardar y cargar la cola](../stories/comandos/historia-014-guardar-y-cargar-la-cola.md) · S | Integración | Hecha | 0012, 0003 |
 | 015 | [Comandos de mod: ticket y resultado](../stories/comandos/historia-015-comandos-en-modapi.md) · M | Integración | Hecha | 0021, 0003 |
 | 016 | [Etapa de nacimientos](../stories/comandos/historia-016-etapa-de-nacimientos.md) · S | Lógica | Hecha | 0003 |
-| 017 | [La causa de muerte viaja como entero](../stories/comandos/historia-017-la-causa-de-muerte-viaja-como-entero.md) · S | Lógica | Implementada | 0003 |
-| 018 | [La variante de lote es un valor](../stories/comandos/historia-018-la-variante-de-lote-es-un-valor.md) · M | Lógica | Implementada | 0003 |
-| 019 | [Entradas y salidas de recursos sin texto ni clases](../stories/comandos/historia-019-entradas-y-salidas-sin-texto-ni-clases.md) · M | Lógica | Implementada | 0003 |
+| 017 | [La causa de muerte viaja como entero](../stories/comandos/historia-017-la-causa-de-muerte-viaja-como-entero.md) · S | Lógica | Hecha | 0003 |
+| 018 | [La variante de lote es un valor](../stories/comandos/historia-018-la-variante-de-lote-es-un-valor.md) · M | Lógica | Hecha | 0003 |
+| 019 | [Entradas y salidas de recursos sin texto ni clases](../stories/comandos/historia-019-entradas-y-salidas-sin-texto-ni-clases.md) · M | Lógica | Hecha | 0003 |
 
 Notas de la división (2026-12-03):
 - Las historias 012 y 013 esperan a la 001 de bucle-y-hash (escritor canónico); la 014, al contrato `ISavableState` (`production/stories/guardado-y-carga/historia-002-contrato-isavablestate.md`); la 015, a numeros-exactos 011.
