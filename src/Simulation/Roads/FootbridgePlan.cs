@@ -302,7 +302,8 @@ internal sealed partial class RoadPlanChecks
     // under it later kept off them and does not move them.
     private List<NearSection> RoadsBefore(NearSection deck) =>
         [.. RoadPlanTopology.Near(_roads, _rules, deck.Axis.Span, deck.Section.WidthMm)
-            .Where(near => near.Section.Id < deck.Section.Id)
+            // By road, not by section: the parts of a split section keep their road and get new ids.
+            .Where(near => near.Section.Road < deck.Section.Road)
             .Where(near => FootbridgePlan.AreOnTwoLevels(_rules, deck.Section.TypeId, near.Section.TypeId))
             .Where(near => !SharesANode(deck.Section, near.Section))];
 

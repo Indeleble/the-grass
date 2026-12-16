@@ -117,6 +117,7 @@ internal sealed class SectionResolver
     private readonly List<NearSection> _near;
     private readonly IEnumerable<Mm2[]> _otherAxes;
     private readonly List<NearSection> _onItsLevel;
+    private readonly List<NearSection> _withNodesToJoin;
 
     /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
     public SectionResolver(
@@ -129,6 +130,8 @@ internal sealed class SectionResolver
         _near = RoadPlanTopology.Near(roads, rules, _axis, section.WidthMm);
         _otherAxes = planAxes.Where((_, other) => other != index);
         _onItsLevel = [.. _near.Where(near => !FootbridgePlan.AreOnTwoLevels(rules, section.TypeId, near.Section.TypeId))];
+        // A road joins the end of a footbridge it passes by; a footbridge passes over the nodes of a road.
+        _withNodesToJoin = section.TypeId == rules.Footbridge?.TypeId ? _onItsLevel : _near;
     }
 
     public RoadSectionTopology Resolve()
@@ -210,7 +213,7 @@ internal sealed class SectionResolver
     // A stroke that passes closer than the spacing to a node, without ending there, joins it (rule 1).
     private IEnumerable<InteriorStop> PassedNodes(RoadStop start, RoadStop end)
     {
-        var nodes = _near.SelectMany(near => new[] { near.Section.Start, near.Section.End }).Distinct().Order();
+        var nodes = _withNodesToJoin.SelectMany(near => new[] { near.Section.Start, near.Section.End }).Distinct().Order();
         foreach (var id in nodes)
         {
             var node = _roads.Node(id);
