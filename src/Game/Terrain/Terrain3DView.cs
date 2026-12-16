@@ -132,8 +132,13 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
 
     private static void ApplySurfaceShader(GodotObject terrain, float drawOffsetMetres)
     {
+        // Without it the ground would be drawn half a cell off, silently.
+        var shader = GD.Load<Shader>(SurfaceShaderPath)
+            ?? throw new InvalidOperationException($"The terrain shader {SurfaceShaderPath} could not be loaded.");
+        // The engine builds the bounds of its meshes without the offset.
+        terrain.Set("cull_margin", drawOffsetMetres);
         var material = terrain.Get("material").As<GodotObject>();
-        material.Set("shader_override", GD.Load<Shader>(SurfaceShaderPath));
+        material.Set("shader_override", shader);
         material.Set("shader_override_enabled", true);
         material.Call("update");
         material.Call("set_shader_param", "draw_offset_m", drawOffsetMetres);

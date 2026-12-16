@@ -8,6 +8,7 @@
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
 // before its place. Central differences belong to the height point itself. The distant normal is left as generated.
 // Consequence for code added to this shader: `v_vertex` is in texel space; its world position is v_vertex + offset.
+// Terrain3D's own CPU queries (get_height, get_intersection) and its instancer know nothing of the offset.
 // Upgrading Terrain3D means deriving this file again.
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx, skip_vertex_transform;
