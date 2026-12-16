@@ -33,14 +33,14 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
 
     private readonly Dictionary<Vector2I, RegionImage> _regions = [];
     private readonly HashSet<Vector2I> _pending = [];
+    private readonly int[] _scratchBlock = new int[ChunkSideCells * ChunkSideCells];
     private readonly float[] _scratchHeights = new float[ChunkSideCells * ChunkSideCells];
     private readonly byte[] _scratchBytes = new byte[ChunkSideCells * ChunkSideCells * sizeof(float)];
     private readonly Image _scratch = Image.CreateEmpty(ChunkSideCells, ChunkSideCells, false, Image.Format.Rf);
 
     private GodotObject? _terrain;
     private GodotObject? _data;
-    private int _chunksX;
-    private int _regionSizeCells;
+    private TerrainRenderGrid? _grid;
 
     /// <summary>Wraps what the loop of one region needs: the engine object and its height image.</summary>
     private readonly record struct RegionImage(GodotObject Region, Image Heights);
@@ -54,9 +54,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
             throw new InvalidOperationException("The terrain view must be in the scene tree before it builds.");
         }
 
-        (_chunksX, _regionSizeCells) = (source.Layout.WidthCells / source.Layout.ChunkSideCells, source.RegionSizeCells);
-        CreateTerrain(source.Layout);
-        CreateRegions(source.Layout);
+        _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
+        CreateTerrain(source.Layout, source.RegionSizeCells);
+        CreateRegions(_grid);
         for (var chunk = 0; chunk < source.Relief.ChunkCount; chunk++)
         {
             WriteChunk(chunk, source.Relief.Chunk(chunk));
@@ -102,21 +102,13 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
 
     private static void ValidateSource(TerrainBuildSource source)
     {
-        var layout = source.Layout;
-        var size = source.RegionSizeCells;
-        if (layout.ChunkSideCells != ChunkSideCells)
+        if (source.Layout.ChunkSideCells != ChunkSideCells)
         {
-            throw new ArgumentException($"The publication's chunks are {ChunkSideCells} cells wide, not {layout.ChunkSideCells}.", nameof(source));
-        }
-
-        if (size <= 0 || size % ChunkSideCells != 0 || layout.WidthCells % size != 0 || layout.HeightCells % size != 0)
-        {
-            throw new ArgumentException(
-                $"Regions of {size} cells are not whole chunks that tile a map of {layout.WidthCells} × {layout.HeightCells}.", nameof(source));
+            throw new ArgumentException($"The publication's chunks are {ChunkSideCells} cells wide, not {source.Layout.ChunkSideCells}.", nameof(source));
         }
     }
 
-    private void CreateTerrain(TerrainHeightLayout layout)
+    private void CreateTerrain(TerrainHeightLayout layout, int regionSizeCells)
     {
         _terrain?.Free();
         _regions.Clear();
@@ -127,7 +119,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         terrain.Set("free_editor_textures", false);
         AddChild(terrain);
         // The size must be set once the node is in the tree (ADR-0017 D1).
-        terrain.Set("region_size", _regionSizeCells);
+        terrain.Set("region_size", regionSizeCells);
         terrain.Set("vertex_spacing", layout.CellSideMetres);
         terrain.Set("collision_mode", CollisionDisabled);
         ApplyPlainMaterial(terrain);
@@ -153,13 +145,11 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         terrain.Get("assets").As<GodotObject>().Set("texture_list", new Godot.Collections.Array<Resource> { texture });
     }
 
-    private void CreateRegions(TerrainHeightLayout layout)
+    private void CreateRegions(TerrainRenderGrid grid)
     {
-        var regionsX = layout.WidthCells / _regionSizeCells;
-        var regionsZ = layout.HeightCells / _regionSizeCells;
-        for (var z = 0; z < regionsZ; z++)
+        for (var z = 0; z < grid.RegionsZ; z++)
         {
-            for (var x = 0; x < regionsX; x++)
+            for (var x = 0; x < grid.RegionsX; x++)
             {
                 var location = new Vector2I(x, z);
                 var region = _data!.Call("add_region_blank", location, false).As<GodotObject>();
@@ -170,18 +160,28 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
 
     private void WriteChunk(int chunkIndex, ReadOnlySpan<int> heights)
     {
-        for (var cell = 0; cell < heights.Length; cell++)
+        var grid = _grid!;
+        for (var ordinal = 0; ordinal < grid.BlockCountOf(chunkIndex); ordinal++)
         {
-            _scratchHeights[cell] = heights[cell] / ElevationUnitsPerMetre;
+            var block = grid.BlockOf(chunkIndex, ordinal);
+            grid.FillBlock(chunkIndex, in block, heights, _scratchBlock);
+            WriteBlock(in block);
+        }
+    }
+
+    private void WriteBlock(in RenderBlock block)
+    {
+        for (var cell = 0; cell < _scratchBlock.Length; cell++)
+        {
+            _scratchHeights[cell] = _scratchBlock[cell] / ElevationUnitsPerMetre;
         }
 
         MemoryMarshal.AsBytes(_scratchHeights.AsSpan()).CopyTo(_scratchBytes);
         _scratch.SetData(ChunkSideCells, ChunkSideCells, false, Image.Format.Rf, _scratchBytes);
 
-        var firstCell = new Vector2I(chunkIndex % _chunksX, chunkIndex / _chunksX) * ChunkSideCells;
-        var location = firstCell / _regionSizeCells;
+        var location = new Vector2I(block.RegionX, block.RegionZ);
         var target = _regions[location];
-        target.Heights.BlitRect(_scratch, new Rect2I(0, 0, ChunkSideCells, ChunkSideCells), firstCell % _regionSizeCells);
+        target.Heights.BlitRect(_scratch, new Rect2I(0, 0, ChunkSideCells, ChunkSideCells), new Vector2I(block.CellX, block.CellZ));
         target.Region.Set("edited", true);
         _pending.Add(location);
     }
