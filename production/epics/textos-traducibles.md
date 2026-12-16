@@ -57,15 +57,15 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 014 | [Elección de idioma: defecto, guardado ausente y Restablecer](../stories/textos-traducibles/historia-014-eleccion-de-idioma.md) | Lógica | Hecha | 0027 |
 | 015 | [Cambio de idioma sin tocar la simulación](../stories/textos-traducibles/historia-015-cambio-de-idioma-sin-tocar-la-simulacion.md) | Integración | Hecha | 0027, 0022 |
 | 016 | [Advertencias de textos por mod y recorrido con mods](../stories/textos-traducibles/historia-016-advertencias-de-textos-por-mod.md) | Integración | Hecha | 0027, 0021 |
-| 017 | [`Game`: lectura de carpetas y arranque de textos](../stories/textos-traducibles/historia-017-game-arranque-de-textos.md) | Integración | Implementada (sin cerrar: NOT ASSESSED) | 0027, 0011 |
-| 018 | [`Game`: entrega al motor y refresco de controles](../stories/textos-traducibles/historia-018-game-entrega-al-motor-y-refresco.md) | Integración | Implementada (sin cerrar: NOT ASSESSED) | 0027 |
-| 019 | [`Game`: tipografía y glifos](../stories/textos-traducibles/historia-019-game-tipografia-y-glifos.md) | Integración | Implementada (sin cerrar: BLOCKED) | 0027 |
-| 020 | [`Game`: pseudoidioma en escena y nombre recortable](../stories/textos-traducibles/historia-020-game-pseudoidioma-y-nombre-recortable.md) | UI | Implementada (sin cerrar: BLOCKED) | 0027 |
+| 017 | [`Game`: lectura de carpetas y arranque de textos](../stories/textos-traducibles/historia-017-game-arranque-de-textos.md) | Integración | Hecha | 0027, 0011 |
+| 018 | [`Game`: entrega al motor y refresco de controles](../stories/textos-traducibles/historia-018-game-entrega-al-motor-y-refresco.md) | Integración | Hecha | 0027 |
+| 019 | [`Game`: tipografía y glifos](../stories/textos-traducibles/historia-019-game-tipografia-y-glifos.md) | Integración | Hecha | 0027 |
+| 020 | [`Game`: pseudoidioma en escena y nombre recortable](../stories/textos-traducibles/historia-020-game-pseudoidioma-y-nombre-recortable.md) | UI | Hecha | 0027 |
 | 021 | [Fila «Idioma» y Restablecer en Opciones](../stories/textos-traducibles/historia-021-fila-idioma-y-restablecer.md) | UI | Bloqueada (pantalla y ajustes) | 0027 |
 | 022 | [Marca de advertencia de textos en el gestor de mods](../stories/textos-traducibles/historia-022-marca-de-advertencia-en-el-gestor-de-mods.md) | UI | Bloqueada (pantalla y gestor) | 0027, 0021 |
 | 023 | [Corrección del «texto anterior» y del arranque con mods](../stories/textos-traducibles/historia-023-correccion-del-texto-anterior-y-del-arranque-con-mods.md) | Integración | Hecha | 0027, 0021 |
 | 024 | [Los metadatos de idioma erróneos de un mod no impiden el arranque](../stories/textos-traducibles/historia-024-metadatos-de-idioma-de-un-mod-no-impiden-el-arranque.md) | Integración | Hecha | 0027, 0021 |
-| 025 | [Un patrón inglés mal formado no deja el juego sin textos](../stories/textos-traducibles/historia-025-un-patron-ingles-mal-formado-no-deja-el-juego-sin-textos.md) | Lógica | Implementada | 0027 |
+| 025 | [Un patrón inglés mal formado no deja el juego sin textos](../stories/textos-traducibles/historia-025-un-patron-ingles-mal-formado-no-deja-el-juego-sin-textos.md) | Lógica | Hecha | 0027 |
 
 ### Cobertura de `pruebas.md`
 | CA | Historia | CA | Historia |

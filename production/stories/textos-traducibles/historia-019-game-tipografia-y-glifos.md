@@ -1,7 +1,7 @@
 # Historia 019: `Game`: tipografía y glifos
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación (`Game`)
 > **Tipo**: Integración
 > **Estimación**: S
@@ -99,3 +99,6 @@ probe CA-22 male_names: 30 names, 171 characters, 0 missing
 probe CA-22 neutral_names: 30 names, 127 characters, 0 missing
 ```
 - Con esto queda resuelto el motivo del bloqueo. La tipografía y las marcas `⟦ ⟧` no cambian.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

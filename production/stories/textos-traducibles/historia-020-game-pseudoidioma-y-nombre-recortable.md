@@ -1,7 +1,7 @@
 # Historia 020: `Game`: pseudoidioma en escena y nombre recortable
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación (`Game`)
 > **Tipo**: UI
 > **Estimación**: M
@@ -93,3 +93,6 @@ Hecha por la propia sesión, sin agente. El único cambio obligatorio (nombrar u
 ## Intento de cierre (2026-12-11): BLOCKED
 - CA-20 (captura) sin cumplir: no hay captura guardada ni revisada por el usuario (todavía no hay pantallas; la sesión vio una escena de ejemplo y no la guardó). Lo resuelve una captura de esa escena revisada por el usuario, o que el usuario decida aplazarla a la primera historia de pantalla.
 - Lo demás está en regla: resto de criterios cubiertos, test `897d277b` antes que feat `e961584b` (arreglo `a49daea8`), build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-414 a TD-417).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

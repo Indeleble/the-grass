@@ -1,7 +1,7 @@
 # Historia 017: `Game`: lectura de carpetas y arranque de textos
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación (`Game`)
 > **Tipo**: Integración
 > **Estimación**: M
@@ -86,3 +86,6 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game
 - La medida de carga está incompleta: solo editor y juego base (989 ms y 126 ms). Faltan el mod de ejemplo (no hay cargador de mods) y el exportado (no hay `export_presets.cfg`). Lo resuelven esas dos piezas, o que el usuario acepte cerrar y dejar la medida como deuda con su historia.
 - Lo demás está en regla: resto de criterios cubiertos, test `2a984366` antes que feat `0856a0d8`, build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (el patrón inglés mal formado es la historia 025; deuda TD-410 y TD-411).
 - Al cerrarla hay que revisar las deudas con disparador en esta historia: TD-149, TD-201, TD-217, TD-218 y TD-219.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

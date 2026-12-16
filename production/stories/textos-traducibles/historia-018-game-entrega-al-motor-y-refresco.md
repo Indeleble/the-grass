@@ -1,7 +1,7 @@
 # Historia 018: `Game`: entrega al motor y refresco de controles
 
 > **Épica**: textos-traducibles (`production/epics/textos-traducibles.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación (`Game`)
 > **Tipo**: Integración
 > **Estimación**: M
@@ -90,3 +90,6 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Game
 ## Intento de cierre (2026-12-11): NOT ASSESSED
 - La medida del coste de `PropagateNotification` está solo en el editor (unos 92 a 104 ms con 2000 etiquetas); falta el exportado (no hay `export_presets.cfg`). Lo resuelve medirlo, o que el usuario acepte cerrar con la medida del editor.
 - Lo demás está en regla: criterios cubiertos por `EngineLocaleCodeTests`, `TextBootstrapTests` y la ejecución anotada en el motor; test `8d24cab0` antes que feat `ad327a83`; build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-412; la sugerencia 2 se descarta).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)
