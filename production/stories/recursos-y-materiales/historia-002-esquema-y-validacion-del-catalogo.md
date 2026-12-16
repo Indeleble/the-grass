@@ -1,7 +1,7 @@
 # Historia 002: Esquema del catálogo y validaciones cruzadas
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: M
@@ -101,3 +101,6 @@ Fecha: 2026-12-11 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los de ar
 ## Intento de cierre (2026-12-11): NOT ASSESSED
 - El criterio de rendimiento («dentro del presupuesto de carga de datos») no está medido: `ContentLoaderPerformanceTests` no incluye el catálogo. Lo resuelve medir la carga con el catálogo (o que el usuario acepte cerrar sin la medida).
 - Lo demás está en regla: CA-03, 03b, 04, REC002-4 y determinismo con test; test `b9190e5e` antes que feat `82f2c936`; build sin warnings y formato limpio; autorrevisión APPROVED WITH SUGGESTIONS (deuda TD-406 y TD-407); soak aplazado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria.md (commit b12ea44a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: decisiones propias de las sesiones aceptadas en bloque por el usuario el 2026-12-16 (las visibles se ven aparte); criterios sin test de comportamiento: se comprueban jugando (DEFERRED)

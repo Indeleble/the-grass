@@ -37,20 +37,20 @@ TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo c
 | # | Historia | Tipo | Estado | ADR |
 |---|---|---|---|---|
 | 001 | [Definición tipada del catálogo](../stories/recursos-y-materiales/historia-001-definicion-tipada-del-catalogo.md) | Lógica | Hecha | 0007, 0004 |
-| 002 | [Esquema y validación](../stories/recursos-y-materiales/historia-002-esquema-y-validacion-del-catalogo.md) | Datos | Implementada (sin cerrar: NOT ASSESSED) | 0007 |
+| 002 | [Esquema y validación](../stories/recursos-y-materiales/historia-002-esquema-y-validacion-del-catalogo.md) | Datos | Hecha | 0007 |
 | 003 | [Recursos del MVP](../stories/recursos-y-materiales/historia-003-recursos-del-mvp.md) | Datos | Hecha | 0007 |
-| 004 | [Validación del deterioro](../stories/recursos-y-materiales/historia-004-validacion-del-deterioro.md) | Datos | Implementada | 0007 |
+| 004 | [Validación del deterioro](../stories/recursos-y-materiales/historia-004-validacion-del-deterioro.md) | Datos | Hecha | 0007 |
 | 005 | [Sitios, lotes y mezcla](../stories/recursos-y-materiales/historia-005-sitios-lotes-y-mezcla.md) | Lógica | Hecha | 0004, 0006, 0012 |
-| 006 | [Entradas y salidas con dueño](../stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md) | Integración | Implementada (sin cerrar: BLOCKED) | 0003 |
+| 006 | [Entradas y salidas con dueño](../stories/recursos-y-materiales/historia-006-entradas-y-salidas-con-dueno.md) | Integración | Hecha | 0003 |
 | 007 | [Existencias F3](../stories/recursos-y-materiales/historia-007-existencias-f3.md) | Lógica | Hecha | 0003, 0004 |
 | 008 | [Reservas](../stories/recursos-y-materiales/historia-008-reservas.md) | Lógica | Hecha | 0003 |
-| 009 | [Traspasos indivisibles](../stories/recursos-y-materiales/historia-009-traspasos-indivisibles.md) | Integración | Implementada | 0003 |
-| 010 | [Cuenta de conservación F4](../stories/recursos-y-materiales/historia-010-cuenta-de-conservacion-f4.md) | Integración | Implementada | N/A |
-| 011 | [Guardado de recursos](../stories/recursos-y-materiales/historia-011-guardado-completo-de-recursos.md) | Integración | Implementada | 0012 |
-| 012 | [Montones como sitios](../stories/recursos-y-materiales/historia-012-montones-como-sitios.md) | Lógica | Implementada | 0003, 0006 |
+| 009 | [Traspasos indivisibles](../stories/recursos-y-materiales/historia-009-traspasos-indivisibles.md) | Integración | Hecha | 0003 |
+| 010 | [Cuenta de conservación F4](../stories/recursos-y-materiales/historia-010-cuenta-de-conservacion-f4.md) | Integración | Hecha | N/A |
+| 011 | [Guardado de recursos](../stories/recursos-y-materiales/historia-011-guardado-completo-de-recursos.md) | Integración | Hecha | 0012 |
+| 012 | [Montones como sitios](../stories/recursos-y-materiales/historia-012-montones-como-sitios.md) | Lógica | Hecha | 0003, 0006 |
 | 013 | [Celda libre más cercana](../stories/recursos-y-materiales/historia-013-celda-libre-mas-cercana.md) | Integración | Bloqueada (rejilla, agua) | 0003, 0008, 0015 |
 | 014 | [Montones bajo agua](../stories/recursos-y-materiales/historia-014-montones-bajo-agua.md) | Integración | Bloqueada (agua) | 0001, 0002, 0010 |
-| 015 | [Almacenamiento que deja de existir](../stories/recursos-y-materiales/historia-015-almacenamiento-que-deja-de-existir.md) | Lógica | Implementada | 0003 |
+| 015 | [Almacenamiento que deja de existir](../stories/recursos-y-materiales/historia-015-almacenamiento-que-deja-de-existir.md) | Lógica | Hecha | 0003 |
 | 016 | [Índices de existencias y reservas](../stories/recursos-y-materiales/historia-016-indices-de-existencias-y-reservas.md) | Integración | Bloqueada (007, 008, entidades 011) | 0015, 0003 |
 | 017 | [Instancias de los montones](../stories/recursos-y-materiales/historia-017-instancias-de-los-montones.md) | Lógica | Bloqueada (012; render de instancias) | 0018 |
 | 018 | [Dibujo de los montones](../stories/recursos-y-materiales/historia-018-dibujo-de-los-montones.md) | Visual | Bloqueada (017; render de instancias) | 0018 |
