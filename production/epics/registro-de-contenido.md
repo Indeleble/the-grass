@@ -46,7 +46,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 011 | [`ContentLoader` de extremo a extremo](../stories/registro-de-contenido/historia-011-cargador-de-contenido.md) · M | Integración | Hecha | 0007 |
 | 012 | [Datos de presentación](../stories/registro-de-contenido/historia-012-datos-de-presentacion.md) · S | Integración | Hecha | 0007, 0011 |
 | 013 | [Carga en Godot y en el juego exportado](../stories/registro-de-contenido/historia-013-carga-en-godot-y-exportado.md) · M | Integración | Lista | 0007 |
-| 014 | [Manifiesto, orden y huella de mods](../stories/registro-de-contenido/historia-014-manifiesto-orden-y-huella-de-mods.md) · L · vertical slice | Integración | Implementada | 0021, 0007 |
+| 014 | [Manifiesto, orden y huella de mods](../stories/registro-de-contenido/historia-014-manifiesto-orden-y-huella-de-mods.md) · L · vertical slice | Integración | Hecha | 0021, 0007 |
 | 015 | [Inspección y contexto de carga; `ModApi` 1.0.0](../stories/registro-de-contenido/historia-015-inspeccion-y-contexto-de-carga.md) · L · vertical slice | Integración | Lista | 0021 |
 | 016 | [`add_to` y `remove_from`](../stories/registro-de-contenido/historia-016-anadir-a-y-quitar-de.md) · S · vertical slice | Lógica | Hecha | 0021, 0007 |
 | 017 | [`.pck` de mods](../stories/registro-de-contenido/historia-017-pck-de-mods.md) · L · vertical slice | Integración | Lista | 0021 |

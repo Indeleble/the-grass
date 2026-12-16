@@ -1,7 +1,7 @@
 # Historia 014: Carpeta y manifiesto de mods, orden de carga y huella
 
 > **Épica**: registro-de-contenido (`production/epics/registro-de-contenido.md`)
-> **Estado**: Implementada — vertical slice (ADR-0021 D12: en el MVP no hay cargador)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
@@ -88,3 +88,6 @@ Segunda pasada, sobre el arreglo (sesión r208), con `comprobar-premisas.ps1` si
 
 1. Un archivo que el juego carga podía quedar fuera de la huella por mayúsculas en Windows (`"pck": "Extra.pck"` con `extra.pck`, ensamblado declarado `Code.bin` con `code.bin`, `Alpha.pck` por defecto, `.DLL`, carpeta `Data/`). — Consecuencia: se cambiaba el paquete, los datos o el código de un mod y la huella no cambiaba. — Arreglado en ce440e8a (test antes, 505e7b30: 5 casos en rojo, `Assert.NotEqual() Failure: Collections are equal`; después 44 de 44). `ModFingerprint` casa los nombres con `OrdinalIgnoreCase` en todos los sistemas; el orden y la ruta que se hashea siguen siendo los de disco, así que no cambia la huella de los casos que ya funcionaban. En un sistema que distingue mayúsculas solo puede incluir archivos de más. `ModDiscovery` no se toca.
 2. Sigue en pie la sugerencia del 2026-12-11: `ModDiscovery.cs:51` y `ModFingerprint.cs:28` dejan salir `IOException` o `UnauthorizedAccessException`. — Consecuencia: un solo archivo de mod bloqueado o sin permiso aborta el descubrimiento de todos los mods en vez de dejar ese Con error. — Propuesta: deuda (disparador: historia 015, cargador en el juego).
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: defecto de la revision arreglado por r208 con su test antes; decisiones aceptadas en bloque por el usuario el 2026-12-16
