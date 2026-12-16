@@ -39,14 +39,14 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 ### Bases de la interfaz (D114)
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
 |---|---|---|---|---|---|
-| 007 ★ | [Avanzar la partida sin bloquear el hilo principal (TD-484)](../stories/herramientas-de-trazado/historia-007-avanzar-la-partida-sin-bloquear-el-hilo-principal.md) | Game | Integración | Implementada | bucle-y-hash 015; render 006a y 018 (tecla) |
-| 008 ★ | [Órdenes del jugador y sus resultados a la vista](../stories/herramientas-de-trazado/historia-008-ordenes-del-jugador-y-sus-resultados-a-la-vista.md) | Simulation | Integración | Implementada | — |
-| 009 ★ | [Seguimiento de las órdenes en cola](../stories/herramientas-de-trazado/historia-009-seguimiento-de-las-ordenes-en-cola.md) | Presentation | Lógica | Implementada | 008 |
-| 010 ★ | [Herramienta activa](../stories/herramientas-de-trazado/historia-010-herramienta-activa.md) | Presentation | Lógica | Implementada | — |
-| 011 ★ | [Plano de una herramienta](../stories/herramientas-de-trazado/historia-011-plano-de-una-herramienta.md) | Presentation | Lógica | Implementada | 010 |
-| 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Implementada | — |
+| 007 ★ | [Avanzar la partida sin bloquear el hilo principal (TD-484)](../stories/herramientas-de-trazado/historia-007-avanzar-la-partida-sin-bloquear-el-hilo-principal.md) | Game | Integración | Hecha | bucle-y-hash 015; render 006a y 018 (tecla) |
+| 008 ★ | [Órdenes del jugador y sus resultados a la vista](../stories/herramientas-de-trazado/historia-008-ordenes-del-jugador-y-sus-resultados-a-la-vista.md) | Simulation | Integración | Hecha | — |
+| 009 ★ | [Seguimiento de las órdenes en cola](../stories/herramientas-de-trazado/historia-009-seguimiento-de-las-ordenes-en-cola.md) | Presentation | Lógica | Hecha | 008 |
+| 010 ★ | [Herramienta activa](../stories/herramientas-de-trazado/historia-010-herramienta-activa.md) | Presentation | Lógica | Hecha | — |
+| 011 ★ | [Plano de una herramienta](../stories/herramientas-de-trazado/historia-011-plano-de-una-herramienta.md) | Presentation | Lógica | Hecha | 010 |
+| 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Hecha | — |
 | 013 ★ | [Red de caminos publicada](../stories/herramientas-de-trazado/historia-013-red-de-caminos-publicada.md) | Simulation | Integración | Lista | montaje 019 |
-| 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Implementada (014a, 014b) | — |
+| 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Hecha | — |
 | 014a | [La región llega a los publicadores, también en pausa](../stories/herramientas-de-trazado/historia-014a-la-region-llega-al-publicador.md) | Simulation | Integración | Hecha | — |
 | 014b | [Columna por trozo de la región](../stories/herramientas-de-trazado/historia-014b-columna-por-trozo-de-la-region.md) | Simulation | Integración | Hecha | 014a (hecha) |
 | 015 ★ | [Captura del mundo para un plano de caminos](../stories/herramientas-de-trazado/historia-015-captura-del-mundo-para-un-plano-de-caminos.md) | Simulation + Presentation | Integración | Lista | 012, 013, 014b |
@@ -60,7 +60,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
 |---|---|---|---|---|
-| 001 | Altura y cota de coronación: el campo común de muro y rellenar | Lógica | Implementada | P-T (concedido) |
+| 001 | Altura y cota de coronación: el campo común de muro y rellenar | Lógica | Hecha | P-T (concedido) |
 | 002 | Muro libre en la herramienta: sigue el terreno o plano | UI | **Bloqueada** (espera a 011, 017 y la herramienta de terreno) | P-T, P-G |
 | 003 | Pipeta de cota en muro y en rellenar | UI | **Bloqueada** (002 y rellenar) | P-T |
 | 004 | Vista previa de las zonas no construibles | Visual | **Bloqueada** (002, 012, terraformación 021 y 036) | P-T |

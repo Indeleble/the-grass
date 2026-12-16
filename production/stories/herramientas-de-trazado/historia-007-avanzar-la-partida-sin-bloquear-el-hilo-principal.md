@@ -1,7 +1,7 @@
 # Historia 007: Avanzar la partida desde Game sin bloquear el hilo principal (TD-484)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-14, sesión r167-reloj), sin la tecla de pausa (pasa a herramientas 018)
+> **Estado**: Hecha (2026-12-16)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -68,3 +68,6 @@ Fecha: 2026-12-14 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión) · Ar
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Solo una propiedad pública; el hash no cambia.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Verificado con ventana y registro; sin captura porque el MCP pedía confirmación. Pendiente del usuario.)
 - [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sin parte visible propia: la comprobacion visual queda DEFERRED a render 019 y a herramientas 017 y 018 (decision del usuario 2026-12-16); decisiones aceptadas en bloque

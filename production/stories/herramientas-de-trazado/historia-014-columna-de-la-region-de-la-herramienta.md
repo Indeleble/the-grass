@@ -1,7 +1,7 @@
 # Historia 014: La columna completa de los trozos de la herramienta abierta
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (partida en [014a](historia-014a-la-region-llega-al-publicador.md) (la región llega al publicador, también en pausa) y [014b](historia-014b-columna-por-trozo-de-la-region.md) (la columna). Esta ficha es el índice; los criterios CA-H014-1 a 4 viven en la 014b y la 014a añade los suyos.)
+> **Estado**: Hecha (2026-12-16)
 > **Estado anterior**: Lista
 > **Capa**: Base
 > **Tipo**: Integración
@@ -57,3 +57,6 @@ Revisión del módulo en una pasada (r203), tras el filtro sin modelo. 014a: APP
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-16 (cierre en lote) · **Evidencias**: 2026-12-16-bateria-b.md (commit 41d9ed06), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sin parte visible propia: la comprobacion visual queda DEFERRED a render 019 y a herramientas 017 y 018 (decision del usuario 2026-12-16); decisiones aceptadas en bloque
