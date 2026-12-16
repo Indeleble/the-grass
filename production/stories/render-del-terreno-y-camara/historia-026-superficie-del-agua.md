@@ -1,7 +1,7 @@
 # Historia 026: Superficie del agua en el valle: malla y sombreador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019, 024 y 025; pide permiso)
+> **Estado**: Bloqueada (espera a 019b; 024 y 025 hechas; `src/Game/Valley/` pendiente de confirmar por el usuario)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -77,9 +77,9 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-016-adaptador-de-terrain3d.md (implementada), production/stories/render-del-terreno-y-camara/historia-019-escena-del-valle.md (lista; espera a la 017), production/stories/render-del-terreno-y-camara/historia-024-puente-de-la-lamina-al-render.md y production/stories/render-del-terreno-y-camara/historia-025-datos-del-agua-dibujada.md
+- Depende de: production/stories/render-del-terreno-y-camara/historia-016-adaptador-de-terrain3d.md (implementada), production/stories/render-del-terreno-y-camara/historia-019b-camara-en-el-valle.md (la 019 está partida; hace falta el valle con cámara), production/stories/render-del-terreno-y-camara/historia-024-puente-de-la-lamina-al-render.md y production/stories/render-del-terreno-y-camara/historia-025-datos-del-agua-dibujada.md
 - Para el valle real hace falta el valle generado en la 019: con su relieve de prueba no hay agua.
-- Comparte `ValleyView.cs` con 020, 023 y herramientas-de-trazado 018: en serie.
+- Comparte `ValleyView.cs` con 019c, 020, 023c, 028b y herramientas-de-trazado 018: en serie.
 - Mejoran el resultado sin bloquear: TD-485 (subpasos repartidos por fotograma) y production/stories/generacion-del-mapa/historia-021-asentamiento-del-agua.md (empezar con el agua asentada).
 - Desbloquea: la pasada de arte del agua (sin historia)
 

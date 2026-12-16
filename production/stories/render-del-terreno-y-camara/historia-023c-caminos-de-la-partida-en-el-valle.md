@@ -1,0 +1,64 @@
+# Historia 023c: Los caminos de la partida en el valle
+
+> **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
+> **Estado**: Bloqueada (espera a 023b, 019b y a la red publicada; permiso P-S pendiente de confirmar por el usuario)
+> **Capa**: Presentación
+> **Tipo**: Visual
+> **Estimación**: S
+> **Rama**: historia/render-del-terreno-y-camara-023c-caminos-de-la-partida-en-el-valle
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-16
+
+## Contexto
+Parte 3 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la red publicada de la partida pasa por `RoadFieldTracker` (022), la bomba (023a) y el adaptador (023b) dentro de la escena del valle.
+
+**Condición previa**: `[PREGUNTA]` permiso para `src/Game/Valley/`, **pendiente de confirmar por el usuario**.
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), requisitos visuales
+**Requisitos**: TR-cam-004, TR-render-002
+**ADR**: ADR-0017 (estado: aprobado), D7; ADR-0010 (estado: aprobado), red publicada como objeto inmutable
+**Resumen del ADR**: la vista lee la red publicada y sube solo las teselas que cambian.
+**Versión del ADR**: ADR-0017 2026-12-07 (nota posterior 2026-12-16) · ADR-0010 2026-12-01
+**Ensamblado**: Game y Presentation
+**APIs de Godot**: Ninguna nueva
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: se lee lo publicado; cada publicación se devuelve con `Release`.
+- Prohibido: reglas de caminos en `Game`; reservar memoria por fotograma.
+- Límite: subidas ≤ 2 ms de CPU por fotograma (p99).
+
+## Criterios de aceptación
+- [ ] CA-H023c-1: dada una publicación con la red, `ValleyTerrainFeed` la entrega a `RoadFieldTracker` una vez por versión de la red, y una publicación sin cambios de red no marca teselas. Test antes que la implementación.
+- [ ] CA-H023c-2: en el valle generado, con una red de prueba que tiene un camino construido, una unión de tres ramas y un tramo en obra, los tres se ven sobre el terreno sin huecos entre teselas vecinas.
+- [ ] CA-H023c-3: al quitar un tramo, su franja desaparece y el terreno recupera su color por sustrato (captura antes y después).
+- [ ] CA-H023c-4 (antes CA-H023-6): capturas (cerca, lejos, una unión y una obra), con la semilla anotada, en `production/informes/capturas/` y revisadas por el usuario.
+
+## Notas de implementación
+- Comprobar al empezar qué expone la red publicada de herramientas-de-trazado 013. Si hace falta un archivo de producción fuera de los dos listados (por ejemplo en `HostedGame` o en `Simulation`), se recuenta antes de dar la historia por Lista.
+
+## Fuera de alcance
+- Construir caminos desde la interfaz (herramientas-de-trazado 018), pasarelas, muros, acequias.
+
+## Archivos
+- src/Presentation/View/ValleyTerrainFeed.cs (de 019a)
+- src/Game/Valley/ValleyView.cs (de 019a)
+
+2 archivos de producción, sin contar los de test.
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Visual · **Exigido**: test xUnit antes que la implementación para CA-H023c-1; capturas con godot-mcp-runtime revisadas por el usuario.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: [023b](historia-023b-sombreador-de-caminos.md) (y por ella, de la 027), [019b](historia-019b-camara-en-el-valle.md) y herramientas-de-trazado 013 (red publicada).
+- Comparte `ValleyView.cs` con 019c, 020, 026, 028b y herramientas-de-trazado 018: en serie.
+- Para verlo en una partida real: montaje 019 y 020 y caminos 010c.
+- Desbloquea: Ninguna
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
