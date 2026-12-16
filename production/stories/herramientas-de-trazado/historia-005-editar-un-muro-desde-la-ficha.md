@@ -5,6 +5,7 @@
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: L (probable partición: demoler y subir o bajar; recortar y ampliar)
+> **Rama**: sesion/dev-herramientas-005
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-14
 
@@ -17,6 +18,7 @@
 ## Contexto
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 2 y 23; `mundo/terraformacion`, regla 9b y «Requisitos de interfaz»
 **ADR**: ADR-0003, ADR-0010, ADR-0027 (aprobados)
+**Versión del ADR**: ADR-0003 2026-11-30; ADR-0010 2026-12-01; ADR-0027 2026-12-08
 **Decisiones**: D82, D85, D86, D92, D96, D107, D108
 **Ensamblados**: Presentation, Game · **APIs de Godot**: `Control`
 

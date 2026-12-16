@@ -5,14 +5,16 @@
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
+> **Rama**: sesion/dev-herramientas-020
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-14
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Origen**: D114 (ficha de consulta).
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 16; `interfaz/camara-y-controles` (aprobada), Requisitos de interfaz («Ficha de lo seleccionado: un sitio fijo en pantalla»; 1280×720)
 **Requisitos**: TR-trazado-008
 **ADR**: ADR-0011 (aprobado); ADR-0027 (aprobado).
+**Versión del ADR**: ADR-0011 2026-12-01; ADR-0027 2026-12-08
 **Ensamblado**: Game · **APIs de Godot**: `Control`, `Label`, `MeshInstance3D` (resalte de la celda)
 
 ## Criterios de aceptación
@@ -22,11 +24,14 @@
 - [ ] CA-H020-4: captura a 1280×720 revisada por el usuario.
 
 ## Archivos
+Producción: 5.
 - src/Game/Tools/SiteSheet.tscn (nuevo)
-- src/Game/Tools/SiteSheet.cs (nuevo)
-- src/Game/Tools/CellHighlight.cs (nuevo)
-- data/locale/en/tools.po (de 017)
-- data/locale/es/tools.po (de 017)
+- src/Game/Tools/SiteSheet.cs (nuevo, con el contorno de la celda)
+- src/Game/Valley/ValleyView.cs (de render 019: se cuelga en la misma capa «Ui» que 017a)
+- data/locale/en/tools.po (de 017a)
+- data/locale/es/tools.po (de 017a)
+
+`[PREGUNTA: aplicada la recomendada: se cuelga desde ValleyView.cs, como el selector de 017a, y el contorno de la celda va dentro de SiteSheet.cs para no pasar de 5 archivos]`
 
 ## Fuera de alcance
 Secciones que necesitan una consulta de la simulación (021).
@@ -38,7 +43,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
 ## Dependencias
-- Depende de: 019; render 018 y 019. Comparte los archivos de textos con 017: en serie.
+- Depende de: 019 y 017a (crea `tools.po` y la capa «Ui»); render 018 y 019. En serie con 017a, 017b, 018a, 018b y 021b por los textos, y con 017a, 018b y render 023 por `ValleyView.cs`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura.)

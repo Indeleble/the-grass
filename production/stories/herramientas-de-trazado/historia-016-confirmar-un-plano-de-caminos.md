@@ -1,18 +1,20 @@
 # Historia 016: Confirmar un plano de caminos: revalidar y enviar la orden
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 009, 011 y 015)
+> **Estado**: Lista (espera a 015b)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
+> **Rama**: sesion/dev-herramientas-016
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-14
+> **Última actualización**: 2026-12-16
 
 ## Contexto
 **Origen**: D114 (plano que confirmar y envío de órdenes).
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 4 (confirmar, «3 problemas», siguiente problema, revalidación) y regla 8 (en cola, rechazada, plano que vuelve); estados Plano → Confirmando → Sin plano o Plano
 **Requisitos**: TR-trazado-002, TR-trazado-004, TR-trazado-006
 **ADR**: ADR-0016 (aprobado) D7 («Confirmar»: consulta sobre la publicación más reciente, comparar clase, códigos y coste con lo que el jugador veía; si coinciden, la orden sale por el buzón con la huella) y D2; ADR-0003 (aprobado) D7 (huella) y D8 (buzón).
+**Versión del ADR**: ADR-0003 2026-11-30; ADR-0016 2026-12-02
 **Ensamblado**: Presentation · **APIs de Godot**: Ninguna
 
 **Comprobado en el código (main, 2026-12-14)**: `BuildRoads.CommandOf(...)` arma `BuildRoadCommand` (tramos y huella) desde un `RoadPlan`; ambos están en `TheGrass.Simulation.Roads`, que `Presentation` no puede nombrar hoy.
@@ -41,8 +43,9 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: 009, 011 y 015.
-- Desbloquea: 018.
+- Depende de: 009 y 011 (hechas) y 015b.
+- Deuda de la revisión de 012 con disparador aquí: al revalidar el mismo plano y versión con una captura nueva, `PreviewQuery.CanConfirm` conserva la respuesta anterior; confirmar no puede fiarse de ella (lo cubre el test de CA-H016-3).
+- Desbloquea: 018b.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
