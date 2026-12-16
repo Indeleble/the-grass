@@ -1,7 +1,7 @@
 # Historia 025: Datos del agua dibujada
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: En curso — INCOMPLETE: falta registrar `WaterViewBinding.Table` en `tests/Simulation.Tests/Time/WorldTimeDataTests.cs:73`, fuera de las rutas de la sesión. Con eso y el test en verde, Implementada. (Permiso de la carpeta: D123, 2026-12-15.)
+> **Estado**: Implementada (la principal registró `WaterViewBinding.Table` en `WorldTimeDataTests.cs:73` el 2026-12-16; `WorldTimeDataTests` 60/60). (Permiso de la carpeta: D123, 2026-12-15.)
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
