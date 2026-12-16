@@ -196,7 +196,7 @@ public sealed partial class WorkOrders : IHashableState
             }
         }
 
-        if (rows.All(IsEnded))
+        if (rows.All(IsEnded) && !rows.Any(HasWallHoldingEarthOfACut))
         {
             foreach (var row in rows)
             {
@@ -206,6 +206,14 @@ public sealed partial class WorkOrders : IHashableState
     }
 
     private bool IsEnded(int row) => _states[row] is WorkOrderState.Finished or WorkOrderState.Cancelled;
+
+    // A finished wall gives its material back when it is taken down or moves with its stockpile: what came from a
+    // cut is reserved for the group of the batch, which has to be found again until then.
+    private bool HasWallHoldingEarthOfACut(int row) => Segments.Of(_table.IdAt(row)).ToArray().Any(id =>
+        Segments.TryGet(id, out var segment)
+        && segment is { Task: SegmentTask.Wall, State: SegmentState.Finished }
+        && Segments.ReservationOf(id) is { } reservation
+        && reservation.Sources.Any(source => source.Cut != default));
 
     // What a cut keeps for the batch is released with its group, which is then still the batch's.
     private bool IsKeepingEarth(WorkOrderId id) => BatchMatesOf(id)
