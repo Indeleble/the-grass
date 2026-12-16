@@ -258,6 +258,27 @@ public sealed class ModDiscoveryTests : IDisposable
         Assert.Equal(loaded, !before.SequenceEqual(after));
     }
 
+    // CA-RC014-4: Windows finds these files whatever their case, so the fingerprint must find them too. The declared
+    // names are set on the discovered manifest, so the comparison of paths is tested on any file system.
+    [Theory]
+    [InlineData(null, "Extra.pck", "alpha/extra.pck")]
+    [InlineData("Code.bin", null, "alpha/code.bin")]
+    [InlineData(null, null, "alpha/Alpha.pck")]
+    [InlineData(null, null, "alpha/lib/helper.DLL")]
+    [InlineData(null, null, "alpha/Data/resources/extra.jsonc")]
+    public void Of_ALoadedFileWhoseCaseDiffersOnDisk_IsInTheFingerprint(string? assembly, string? pck, string path)
+    {
+        WriteMod("alpha", Manifest("alpha"));
+        var found = Discover("alpha").Single();
+        var mod = found with { Manifest = found.Manifest! with { Assembly = assembly, Pck = pck } };
+        WriteFile(path, "one");
+        var before = ModFingerprint.Of(mod);
+
+        File.WriteAllText(Resolve(path), "two");
+
+        Assert.NotEqual(before, ModFingerprint.Of(mod));
+    }
+
     [Fact]
     public void Of_AFileRenamedWithTheSameBytes_ChangesTheFingerprint()
     {
