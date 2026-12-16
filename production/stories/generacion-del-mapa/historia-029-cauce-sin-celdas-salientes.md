@@ -34,6 +34,8 @@ En `valle-94`, s = 3268 m: la celda (1441, 1667) queda 13 mm fuera del radio del
 ## Evidencias
 **Fallo inicial**: `Channel_HasNoToothOfOneCell` (dientes en (2403, 2811) y otros) y `valle-94: CA-12d (1): steep bank at (1442, 1666)`.
 
+**Verde final**: batería completa PASS del 2026-12-16 sobre `b12ea44a` (8893 + 1439 tests, `production/informes/baterias/2026-12-16-bateria.md`); módulo `MapGeneration` sobre `a01461c3`: 181/181 (Debug, sin los `HundredSeeds_*`, que son `Explicit`).
+
 ## Decisiones propias
 1. Se corrige en el generador (el cauce pierde sus celdas salientes) y no en la comprobación. Cambia el conjunto de celdas del cauce, que hidrología usa. `[PREGUNTA: aplicada la recomendada]`
 
@@ -52,3 +54,6 @@ En `valle-94`, s = 3268 m: la celda (1441, 1667) queda 13 mm fuera del radio del
 
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: ChunkRelief, DryStreams, StaticWaterMapTests
+
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ChunkRelief, DryStreams, StaticWaterMapTests, ValleySeeds · Pasada del módulo.
+1. `ChunkRelief.IsInChannel` cuenta como vecinas las celdas dentro del radio antes de podar (`src/Simulation/MapGeneration/ChunkRelief.cs:99-108`), en una sola pasada: si una de las dos vecinas de una celda es a su vez un diente, la celda se queda con una. El test del invariante solo recorre `valle-1` (`tests/Simulation.Tests/MapGeneration/StaticWaterMapTests.cs:48`). No se ha reproducido — Consecuencia: «toda celda del cauce tiene al menos dos vecinas de cauce» no está garantizado por construcción y podría volver un CA-12d como el de `valle-94` — Propuesta: deuda (disparador: un CA-12d nuevo en el barrido o cambio del ancho de cauce), comprobar el invariante sobre las 100 semillas.

@@ -40,6 +40,8 @@
 - `Guarantees_HoldAtTheExtremeGradients(0,005)`: `valle-4: CA-12d (1): steep bank at (3685, 2140)`.
 - `valle-2` con 0,005, que señalaba el diagnóstico, ya pasa desde la 024.
 
+**Verde final**: batería completa PASS del 2026-12-16 sobre `b12ea44a` (8893 + 1439 tests, `production/informes/baterias/2026-12-16-bateria.md`); módulo `MapGeneration` sobre `a01461c3`: 181/181 (Debug, sin los `HundredSeeds_*`, que son `Explicit`).
+
 ## Dependencias
 - Depende de: historia 024 (misma subida de `GeneratorVersion`)
 - Desbloquea: historias 015 y 019
@@ -55,3 +57,5 @@ Tests en verde; con `pendiente_cauce_min` 0,005 el barrido ya solo falla CA-12d 
 
 ## Revisión de código
 Fecha: 2026-12-12 · Veredicto: APPROVED · Archivos: DryStreams, LandformTests, ValleyGuaranteeTests
+
+Fecha: 2026-12-16 · Veredicto: APPROVED · Archivos: DryStreams (`MouthSill`), LandformTests, ValleySeeds, ValleyGuaranteeTests · Pasada del módulo, sin hallazgos.

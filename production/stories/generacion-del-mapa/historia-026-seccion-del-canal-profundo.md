@@ -50,6 +50,8 @@
 
 **Segundo fallo** (barrido): CA-12d en 17 semillas con canal profundo (`valle-3`, `6`, `23`…): el umbral de la boca quedaba bajo la cabeza de la pared. Test `BesideTheMouthsOfTheWadis` en `5a47c503`, arreglo en `648ef5e5`.
 
+**Verde final**: batería completa PASS del 2026-12-16 sobre `b12ea44a` (8893 + 1439 tests, `production/informes/baterias/2026-12-16-bateria.md`); módulo `MapGeneration` sobre `a01461c3`: 181/181 (Debug, sin los `HundredSeeds_*`, que son `Explicit`). El detalle de la sesión original, abajo.
+
 ## Verde
 - `dotnet test TheGrass.sln -c Release`: 1119 + 6887 superados, 0 omitidos; build y formato sin warnings.
 - Barrido de 100 semillas (Release, 51 min, sobre `143dade6`): 7 de 8 pasan (datos base, pendientes 0,0002 y 0,005, drenaje, afloramientos, orillas, hash); el canal profundo fallaba solo CA-12d en 17 semillas. Tras `648ef5e5` esas 17 pasan. **No se ha repetido** sobre las otras 83. El arreglo no toca datos con el canal no profundo.
@@ -59,6 +61,8 @@
 Fecha: 2026-12-12 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ChunkRelief, StartPond, DryStreams, MapFinishing, MapGenerationRules
 1. `BankSection` vive en `ChunkRelief.cs` y lo usan también `DryStreams` y `MapFinishing` — Consecuencia: cuesta encontrar la sección del cauce — Propuesta: deuda (disparador: próximo cambio de la sección), a su propio archivo.
 2. El talud de la conexión de la charca no entra en las piezas del remate, solo el del cauce — Consecuencia: con otros datos el drenaje podría retocarlo — Propuesta: deuda (disparador: CA-27 o CA-07b fallando junto a la charca).
+
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: ChunkRelief, StartPond, DryStreams, MapFinishing, GeneratedMap, MapGenerationRules y sus tests · Pasada del módulo: sin hallazgos nuevos; las sugerencias 1 y 2 siguen vigentes con su disparador (`MapFinishing.cs:43` mide solo la distancia al cauce).
 
 ## Dependencias
 - Depende de: cambio de la especificación; historias 023 a 025
