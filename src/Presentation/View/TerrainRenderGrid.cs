@@ -33,6 +33,7 @@ public sealed class TerrainRenderGrid
         RegionsX = RegionsToCover(layout.WidthCells, regionSizeCells);
         RegionsZ = RegionsToCover(layout.HeightCells, regionSizeCells);
         (_blocksX, _blocksZ) = (RegionsX * regionSizeCells / side, RegionsZ * regionSizeCells / side);
+        DrawOffsetMetres = layout.CellSideMetres / 2f;
     }
 
     public int RegionsX { get; }
