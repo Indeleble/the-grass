@@ -1,7 +1,7 @@
 # Historia 024c: Pasarela: el paso de los colonos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,8 +25,8 @@
 - Límite: proporcional al largo de la pasarela.
 
 ## Criterios de aceptación
-- [ ] CA-62 y CA-62b: bajo el tablero, una celda con 2,00 m libres se recorre y una con 1,75 m es una pared; del lecho al tablero no hay paso.
-- [ ] CA-60 y CA-60b: del terreno al primer sitio de una pasarela suelta se pasa a 0,50 m (26,57°) y no a 0,75 m (36,87°); con un acceso terminado, sí.
+- [x] CA-62 y CA-62b: bajo el tablero, una celda con 2,00 m libres se recorre y una con 1,75 m es una pared; del lecho al tablero no hay paso. — `UnderADeck_*`, `TheRouteGrid_*`, `FromTheBedUnderADeck_ThereIsNoStepOntoIt`
+- [x] CA-60 y CA-60b: del terreno al primer sitio de una pasarela suelta se pasa a 0,50 m (26,57°) y no a 0,75 m (36,87°); con un acceso terminado, sí. — `OntoTheFirstSiteOfADetachedFootbridge_*` (a sus dos ángulos sobre la celda de 2 m: 1,00 m y 1,50 m; ver decisiones), `FromAFinishedAccess_TheStepOntoTheDeckIsOpen`
 
 ## Notas de implementación
 - Se prueba con la transitabilidad de la 013 y la rejilla de la 016, con un doble del terreno.
@@ -53,6 +53,19 @@ UnderADeck_ACellIsWalkedOnlyWithTheClearance(17500, False)  falla: la celda se r
 TheRouteGrid_ClosesTheStepsUnderADeckThatIsFinishedLater    falla: el paso sigue abierto
 ```
 **Verde final** (lo rellena /dev-story):
+
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: 9458 pasan, 0 fallan; `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~Roads"`: 3 pasan; build sin warnings; `dotnet format --verify-no-changes` OK. Sin cambios en `data/`. /soak-test completo: lo pasa la principal.
+
+**Decisiones propias**:
+- [PREGUNTA: aplicada la recomendada] CA-60 está escrito para una celda de 1 m y la rejilla es de 2 m (ADR-0001): se prueban sus dos ángulos (1,00 m y 1,50 m sobre 2 m) y el límite de 30°. Con la celda real, 0,75 m son 20,6° y se sube. Hay que corregir el texto de CA-60 en `pruebas.md`.
+- [PREGUNTA: aplicada la recomendada] Del suelo a un extremo solo se pasa desde una celda vecina que no esté bajo ningún tablero (`CanStepBetweenGroundAndDeck`).
+- Se entrega la regla de paso de los sitios de tablero y la pared bajo el tablero en la rejilla. Los nodos de tablero como nodos de `RouteGrid` (ids, zonas, coste) quedan pendientes: necesitan `Passability` y `ConnectivityZones`.
+
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: StepPassability, RouteGrid
+1. La capa de nodos de tablero de ADR-0014 D4 no está en la rejilla: nadie llama a `CanStepBetweenGroundAndDeck` fuera de los tests — Consecuencia: ninguna ruta cruza una pasarela ni su zona une las dos orillas — Propuesta: deuda (disparador: antes de la 018 o con la historia que conecte la pasarela a la partida; toca `Passability` y `ConnectivityZones`).
+2. `IRouteSurface.WalkedHeightTenthMm` documenta «el tablero si lo hay», y la altura libre se mide contra esa cota como suelo — Consecuencia: una fuente que siga ese comentario convertiría en pared todo lo que hay bajo cualquier tablero, por alto que esté — Propuesta: deuda (mismo disparador: cambiar el contrato a «el suelo bajo el tablero»; `IRouteSurface.cs` no estaba reclamado).
+3. Ningún código de producción construye `UnderDeckRule` — Consecuencia: en partida no se aplicaría la altura libre aunque haya pasarelas — Propuesta: deuda (mismo disparador; leer `min_clearance_height_m`).
 
 ## Dependencias
 - Depende de: production/stories/caminos/historia-024a-pasarela-tablero-y-pilares.md; historia-016-rejilla-de-rutas.md
