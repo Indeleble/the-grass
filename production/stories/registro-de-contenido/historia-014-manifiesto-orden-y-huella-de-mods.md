@@ -80,3 +80,11 @@ N/A — implementar contra los criterios de aceptación
 - [PREGUNTA: aplicada la recomendada] `mod.jsonc` lleva `$schema` y `schema_version` obligatorios, como `data/`.
 - [PREGUNTA: aplicada la recomendada] El id `base` se rechaza.
 - [PREGUNTA: aplicada la recomendada] Las dependencias privadas del ensamblado son todos los `.dll` de la carpeta del mod; entran en la huella.
+
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: CHANGES REQUIRED · Archivos: ModManifest.cs, mod.schema.json, ModDiscovery.cs, LoadOrder.cs, ModFingerprint.cs, ModDiscoveryTests.cs
+
+Automáticas: no repetidas en esta sesión; `comprobar-premisas.ps1` sin hallazgos y batería completa PASS (`production/informes/baterias/2026-12-16-bateria.md`). Sin Godot; tests antes que implementación (e5424553 → ba13b972, f3589893 → ff84008f). Sustituye el veredicto de la autorrevisión del 2026-12-11; hallazgos por lectura del código, sin ejecutar.
+
+1. **Obligatorio.** Un archivo que el juego carga puede quedar fuera de la huella por mayúsculas en Windows. `src/Content/Mods/ModDiscovery.cs:90` da por bueno el archivo declarado con `File.Exists` (no distingue mayúsculas), pero `src/Content/Mods/ModFingerprint.cs:39,42` lo busca con `StringComparer.Ordinal`: con `"pck": "Extra.pck"` y `extra.pck` en disco, el manifiesto es válido y el `.pck` no se hashea. Lo mismo con un ensamblado declarado sin extensión `.dll` en minúsculas, y con `ModFingerprint.cs:54-55` frente a una carpeta `Data/` (que `ModDiscovery.cs:96` sí reconoce como datos) o una dependencia `.DLL`. Contradice CA-RC014-4 y ADR-0021 D9. — Consecuencia: se cambia el paquete, los datos o el código de un mod y la huella no cambia, así que una partida guardada se abre sin avisar de que el mod es otro. — Propuesta: test primero con la diferencia de mayúsculas; después, rechazar en descubrimiento los nombres que no coincidan exactamente con el disco o casar sin distinguir mayúsculas. No arreglado aquí (sesión de solo revisión).
+2. Sigue en pie la sugerencia del 2026-12-11: `ModDiscovery.cs:51` y `ModFingerprint.cs:28` dejan salir `IOException` o `UnauthorizedAccessException`. — Consecuencia: un solo archivo de mod bloqueado o sin permiso aborta el descubrimiento de todos los mods en vez de dejar ese Con error. — Propuesta: deuda (disparador: historia 015, cargador en el juego).

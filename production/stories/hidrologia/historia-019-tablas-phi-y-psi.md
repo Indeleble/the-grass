@@ -49,6 +49,14 @@ N/A — implementar contra los criterios de aceptación.
 **Decisión aplicada** `[PREGUNTA: aplicada la recomendada]`: para x ≥ 16, φ = 1/x y ψ = (x − 1)/x², porque ψ ≈ 1/x se aparta 0,004 de la curva, más que la cota 2⁻¹⁵. La entrada de la tabla es x en Q16.
 **Revisión** (/revisar-codigo, propia): sin hallazgos. Sin `float`, sin `Math.Exp`, tablas derivadas en memoria con `DetMath`. No toca el estado, así que el hash de la partida no cambia.
 
+## Revisión de código
+Fecha: 2026-12-16 · Veredicto: CHANGES REQUIRED · Archivos: BucketTables.cs, BucketTablesTests.cs
+
+Automáticas: no repetidas en esta sesión; `comprobar-premisas.ps1` sin hallazgos y batería completa PASS (`production/informes/baterias/2026-12-16-bateria.md`). Implementación sin defectos encontrados; test (8c894dab) antes que implementación (7eaee4e8).
+
+1. **Obligatorio.** El vector dorado no cubre la última entrada de ninguna de las dos tablas: en `tests/Simulation.Tests/Water/BucketTablesTests.cs:86-88`, `entry = 4096` da `x = 16 << 16`, que `src/Simulation/Water/BucketTables.cs:45` y `:54` resuelven con la asíntota sin leer `_phiQ16[4096]` ni `_psiQ16[4096]`. Esas dos entradas sí se usan al interpolar en (16 − 2⁻⁸, 16). Contradice el criterio «vector dorado del contenido de las dos tablas». — Consecuencia: esas entradas pueden cambiar (y con ellas el resultado) con el dorado en verde y sin subir la versión (ADR-0004 D11). — Propuesta: incluir en la suma una lectura que dependa de la entrada 4096 (por ejemplo `x = (16 << 16) - 1`) y regenerar `GoldenChecksum`; no arreglado aquí (sesión de solo revisión).
+2. ADR DRIFT: ADR-0013 D5 y el primer criterio dicen «para x ≥ 16, φ ≈ ψ ≈ 1/x»; el código usa ψ = (x − 1)/x² (`BucketTables.cs:54`, decisión ya anotada en Evidencias). — Consecuencia: quien escriba la gemela de GPU siguiendo el texto del ADR obtendrá un ψ distinto, unos 0,004 en x = 16. — Propuesta: deuda (disparador: historia que implemente φ/ψ en el solver de GPU); proponer a la principal la nota en ADR-0013.
+
 ## Dependencias
 - Depende de: production/stories/numeros-exactos/historia-007-detmath-exp-log.md
 - Desbloquea: historia 020 de esta épica
