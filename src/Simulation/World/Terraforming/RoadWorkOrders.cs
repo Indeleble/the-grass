@@ -141,11 +141,8 @@ public sealed class RoadWorkOrders(
 
     public bool TryGetState(WorkOrderId order, out WorkOrderState state) => orders.TryGetState(order, out state);
 
-    public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint)
-    {
-        footprint = new RoadWorkOrderFootprint([], []);
-        return true;
-    }
+    public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
+        orders.TryGetRoadFootprint(order, out footprint);
 
     public bool CanCancel(WorkOrderId order) => cancellation.CanCancel(order);
 

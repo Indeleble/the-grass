@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
@@ -29,6 +30,43 @@ public sealed partial class WorkOrders
                 .OrderBy(cell => cell.Node)
                 .ThenBy(cell => cell.Cell),
         ];
+    }
+
+    /// <summary>The cells of the order and the levels its own cuts and fills take them to. An emptying has the
+    /// surface as it is and a wall or a demolition a crown, which are no levels of the ground; what closes a
+    /// cancelled order is not what it was asked for.</summary>
+    internal bool TryGetRoadFootprint(WorkOrderId id, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint)
+    {
+        if (!_table.TryGetRow(id, out var row))
+        {
+            footprint = null;
+            return false;
+        }
+
+        footprint = new RoadWorkOrderFootprint(
+            [.. _footprints[row].Distinct().Select(cell => new CellIndex(cell))], TargetLevelsOf(id));
+        return true;
+    }
+
+    private ImmutableArray<TargetCell> TargetLevelsOf(WorkOrderId id)
+    {
+        // The segments of an order come by ascending id, so the last one to name a cell prevails.
+        var levels = new SortedDictionary<int, TargetCell>();
+        foreach (var segmentId in Segments.Of(id))
+        {
+            Segments.TryGet(segmentId, out var segment);
+            if (segment is not { IsClosing: false, Task: SegmentTask.Cut or SegmentTask.Fill })
+            {
+                continue;
+            }
+
+            foreach (var target in Segments.CellsOf(segmentId))
+            {
+                levels[target.Cell.Value] = target;
+            }
+        }
+
+        return [.. levels.Values];
     }
 
     /// <summary>The road the order is of; the default value if none.</summary>
