@@ -74,6 +74,7 @@ El oficio tiene dos efectos. El primero es continuo: quien sabe más rinde más 
 13. **Generación.** Cuántos son y qué edades tienen lo decide `partida/inicio-y-fin`. Este sistema les da:
     - un innato por atributo, sacado con la semilla (F8);
     - un **oficio previo**, solo si su edad es mayor que `edad_aprendizaje_pleno_anios`: entre `oficios_previos_min` y `oficios_previos_max` categorías (propuesta: 1 y 2), distintas y elegidas con la semilla, por igual, entre las que llevan la marca `oficio_previo` en `data/`. Su habilidad es la que habría ganado trabajando `fraccion_jornada_vida_previa` de la jornada desde esa edad hasta la suya (F7). Organización no es oficio previo (propuesta).
+    - **Un fundador maestro cantero garantizado** (decisión del usuario, 2026-12-17): uno de los fundadores, elegido con la semilla entre los de más edad, tiene Piedra en `habilidad_maestro_fundador` o más (propuesta: 80), sea cual sea su sorteo.
 
 **Niveles y técnicas** (decisiones del usuario, 2026-12-17)
 14. **Niveles de oficio.** Cada habilidad se lee en tres niveles, con umbrales en `data/`:
@@ -87,7 +88,8 @@ El oficio tiene dos efectos. El primero es continuo: quien sabe más rinde más 
     - **Ejercible.** Está descubierta y **al menos un colono vivo** tiene el nivel exigido en su categoría. Solo entonces se puede encargar o ejecutar el contenido que la requiere.
     - **Afianzada.** Está ejercible con `colonos_para_afianzar` colonos vivos o más con el nivel (propuesta: 3). Es un estado de lectura, para que el jugador sepa que ya no depende de una persona. No la protege: si todos faltan, se duerme igual.
     - **Dormida.** Está descubierta y ningún colono vivo tiene el nivel. Vuelve a ser ejercible en cuanto alguien lo alcance, sin reinvestigar. Lo ya construido con ella no desaparece; qué pasa con lo que está a medias o hay que reparar lo decide el dueño de ese contenido.
-    - El estado se deduce de «descubierta» y de las habilidades de los vivos. **No se guarda quién sabe qué técnica.**
+    - **Margen para dormirse.** Una técnica que ya es ejercible sigue siéndolo mientras algún vivo tenga habilidad ≥ nivel exigido − `margen_dormir_tecnica` (propuesta: 3). Para despertar una dormida hace falta el nivel entero. Así no se duerme y se despierta cada pocos días por décimas de desuso.
+    - De cada técnica se guardan «descubierta» y «despierta» (por el margen); lo demás se deduce de las habilidades de los vivos. **No se guarda quién sabe qué técnica.**
 
 **Lo que el jugador no puede hacer:** cambiar atributos o habilidades ni decidir la herencia.
 
@@ -174,9 +176,11 @@ Se usan innatos, nunca valores efectivos. Si un progenitor ha muerto, valen sus 
 ### F4. Aprendizaje de la habilidad
 Por día y por categoría, sumando las entradas de horas de esa categoría, todas con la foto del día:
 
-`Δhabilidad = tasa_habilidad_por_anio / 365,25 × dias_practica × factor_aprendizaje_edad(edad) × (principal_efectivo / 100) × factor_cabeza × (100 − habilidad) / 100`
+`Δhabilidad = tasa_habilidad_por_anio / 365,25 × dias_practica × factor_aprendizaje_edad(edad) × (principal_efectivo / 100) × factor_cabeza × factor_maestro × (100 − habilidad) / 100`
 
 con `factor_cabeza = factor_cabeza_min + factor_cabeza_rango × cabeza_efectiva / 100`.
+
+`factor_maestro` es `factor_aprender_con_maestro` (propuesta: 1,5) en las horas trabajadas **junto a un maestro de esa categoría** (`colonos/trabajo`, regla 44, que decide qué horas lo son) y 1 en las demás. La foto del día incluye quién era maestro antes de aplicar ningún Δ. Las calibraciones de abajo son sin maestro.
 
 **Rango:** con 0,7 y 0,6, el factor va de 0,706 a 1,3. La habilidad tiende a 100 sin llegar.
 **Calibración** (a tiempo completo, desde habilidad 0, principal y Cabeza en 50): de 16 a 46 años, 89,7; de 30 a 45, 61,2; de 40 a 50, 38,5; de 30 a 60, 76,7. Con principal y Cabeza en 80, de 16 a 46, 98,6; de 30 a 60, 93,6.
@@ -219,7 +223,7 @@ Para cada uno de los `n_oficios` del colono, la integral cerrada de F4 desde `ed
 12. **Un progenitor muerto antes del nacimiento:** F3 usa sus innatos congelados.
 13. **Solo se conoce un progenitor:** el que falta cuenta con innato `media_poblacion`. `[PREGUNTA]` a `colonos/ciclo-de-vida`: si puede darse.
 14. **El último colono con el nivel muere:** la técnica pasa a Dormida en el mismo paso en que se aplica la muerte.
-15. **El último colono con el nivel baja de nivel por desuso:** la técnica pasa a Dormida al aplicarse el desuso. Vuelve en cuanto recupere el nivel.
+15. **El último colono con el nivel baja por desuso:** la técnica pasa a Dormida cuando ninguno queda en el nivel − `margen_dormir_tecnica` o por encima. Vuelve en cuanto alguien tenga el nivel entero.
 16. **El primer día de la partida:** F6 usa `factor_calendario`; F5, los días que suma ese día. Las técnicas se evalúan ya con el oficio previo de los fundadores.
 17. **Jornada más larga que la de referencia:** se aprende proporcionalmente más; no se acota.
 18. **Un mod cambia `dias_por_estacion`:** un año de calendario a tiempo completo sigue siendo un año de práctica.
@@ -250,8 +254,8 @@ Para cada uno de los `n_oficios` del colono, la integral cerrada de F4 desde `ed
 | Definición | Campos | Valor inicial propuesto |
 |---|---|---|
 | `atributos` | `id`, `practicable`, `declina_con_edad` | Cuerpo (sí, sí), Manos (sí, no), Cabeza (sí, no), Salud (no, sí) |
-| `categorias_habilidad` | `id`, `atributo_referencia`, `oficio_previo` | Madera, Piedra, Construcción, Logística, Minería, Artesanía → Cuerpo; Agricultura, Recolección → Cabeza; Organización → Cabeza. Todas con `oficio_previo` = sí salvo Minería, Artesanía y Organización |
-| `tecnicas` | `id`, `categoria`, `nivel` (oficial o maestro), `descubierta_al_inicio` | 3 o 4 en el MVP, por decidir (Preguntas abiertas, 2) |
+| `categorias_habilidad` | `id`, `atributo_referencia`, `oficio_previo` | Madera, Construcción, Logística, Minería → Cuerpo; Piedra, Artesanía → Manos; Agricultura, Recolección, Organización → Cabeza. Todas con `oficio_previo` = sí salvo Minería, Artesanía y Organización |
+| `tecnicas` | `id`, `categoria`, `nivel` (oficial o maestro), `descubierta_al_inicio` Las cuatro del MVP (decisión del usuario, 2026-12-17): **trasmocho** (Madera, oficial: talar dejando que el árbol rebrote; dormida, se tala a ras), **acolchado con paja** (Agricultura, oficial: menos evaporación en el campo), **acequia revestida de piedra** (Construcción, oficial: menos pérdida por el lecho) y **terraza de piedra seca alta** (Piedra, maestro, con puestos de principal Manos: permite cultivar laderas). Sus efectos los especifica cada dueño de contenido |
 
 **Valores**
 
@@ -281,6 +285,9 @@ Para cada uno de los `n_oficios` del colono, la integral cerrada de F4 desde `ed
 | `habilidad_oficial` | 40 | 10–70 |
 | `habilidad_maestro` | 75 | 41–99 |
 | `colonos_para_afianzar` | 3 | 2–20 |
+| `margen_dormir_tecnica` | 3 | 0–15 |
+| `factor_aprender_con_maestro` | 1,5 | 1–3 |
+| `habilidad_maestro_fundador` | 80 | `habilidad_maestro`–99 |
 
 ## Requisitos visuales y sonoros
 Sin señales propias ni sonido. Se ve por sus efectos: el ritmo de trabajo, el andar de un anciano y, sobre todo, lo que la colonia puede o no puede levantar.
@@ -306,5 +313,5 @@ Sin señales propias ni sonido. Se ve por sus efectos: el ritmo de trabajo, el a
 
 ## Preguntas abiertas
 1. **[PREGUNTA] (a `colonos/ciclo-de-vida`)** Si puede darse un nacimiento con un solo progenitor conocido (caso 13).
-2. **[PREGUNTA] Cuáles son las 3 o 4 técnicas del MVP.** Condición ya fijada: deben estar al alcance de un oficial o de un maestro que se pueda tener en las primeras horas de juego (un año son 10 h reales a 1x), o el jugador no las verá.
+2. **Resuelta (usuario, 2026-12-17):** las técnicas del MVP son trasmocho, acolchado con paja, acequia revestida de piedra y terraza de piedra seca alta (Parámetros).
 3. **[PREGUNTA] Umbrales de nivel (40 y 75) y `colonos_para_afianzar` (3).** Aplicada la recomendada; se calibran con la primera partida jugable.
