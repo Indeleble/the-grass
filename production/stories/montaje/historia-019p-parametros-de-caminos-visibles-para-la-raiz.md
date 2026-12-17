@@ -1,14 +1,14 @@
 # Historia 019p: Los parámetros de caminos, visibles para la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Refactor
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-019p
+> **Rama**: sesion/r228-montaje-019p
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), reglas 2 y 13
@@ -47,7 +47,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Refactor · **Exigido**: test xUnit escrito antes que el traslado y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadParametersVisibilityTests"`, con las firmas vacías en `Simulation.Roads` y los tipos todavía en `Content`. Falla la aserción `Assert.Null(exception)` de los tres tests de CA-MON019p-2; el test del hash (caracterización, CA-MON019p-3) pasa.
+- `TableOf_RoadType_IsFoundInTheBaseGame` — `Assert.Null() Failure: Value is not null` · `The content has no table of 'RoadType'.`
+- `TableOf_RoadJunctionParameters_IsFoundInTheBaseGame` — `Assert.Null() Failure: Value is not null` · `The content has no table of 'RoadJunctionParameters'.`
+- `TableOf_RoadMovementParameters_IsFoundInTheBaseGame` — `Assert.Null() Failure: Value is not null` · `The content has no table of 'RoadMovementParameters'.`
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
