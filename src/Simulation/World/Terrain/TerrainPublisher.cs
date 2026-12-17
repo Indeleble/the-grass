@@ -11,6 +11,7 @@ public sealed class TerrainPublisher : IStatePublisher
     private readonly int[] _relief = new int[ChunkDeltaSet.ValuesPerChunk];
     private readonly byte[] _substrate = new byte[ChunkDeltaSet.ValuesPerChunk];
     private readonly ColumnChunkSet _column = new();
+    private readonly GroundRulesChunkSet _groundRules;
 
     // The version of the column last sent for each chunk of the region, or NotSent: a column is sent again only when it
     // has changed or its chunk has left the region and come back.
@@ -29,6 +30,7 @@ public sealed class TerrainPublisher : IStatePublisher
         }
 
         _terrain = terrain;
+        _groundRules = new GroundRulesChunkSet(terrain);
         _columnSent = new long[terrain.Shape.ChunkCount];
         Array.Fill(_columnSent, NotSent);
     }
@@ -45,9 +47,22 @@ public sealed class TerrainPublisher : IStatePublisher
             PublishSubstrate(chunk, step, context.WholeLayers, writer);
             if (!context.WholeLayers)
             {
-                PublishColumn(chunk, context.ToolRegionChunks, writer);
+                PublishToolRegion(chunk, context.ToolRegionChunks, writer);
             }
         }
+    }
+
+    private void PublishToolRegion(TerrainChunk chunk, ImmutableArray<int> region, PublicationWriter writer)
+    {
+        if (region.IsDefaultOrEmpty || !region.Contains(chunk.Value))
+        {
+            _columnSent[chunk.Value] = NotSent;
+            _groundRules.Forget(chunk);
+            return;
+        }
+
+        PublishColumn(chunk, writer);
+        _groundRules.WriteWhatChanged(chunk, writer);
     }
 
     // A chunk is new in this step when its last edit is this step; whole layers send every chunk.
@@ -88,14 +103,8 @@ public sealed class TerrainPublisher : IStatePublisher
         writer.AddChunk<byte>(TerrainViewLayers.Substrate, chunk.Value, version, _substrate);
     }
 
-    private void PublishColumn(TerrainChunk chunk, ImmutableArray<int> region, PublicationWriter writer)
+    private void PublishColumn(TerrainChunk chunk, PublicationWriter writer)
     {
-        if (region.IsDefaultOrEmpty || !region.Contains(chunk.Value))
-        {
-            _columnSent[chunk.Value] = NotSent;
-            return;
-        }
-
         var version = _terrain.ChunkVersion(chunk, TerrainLayerGroup.Column);
         if (version == _columnSent[chunk.Value])
         {
