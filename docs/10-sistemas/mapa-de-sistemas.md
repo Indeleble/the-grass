@@ -76,7 +76,7 @@ Estado de la especificación leído de las cabeceras.
 | 29 | produccion/cocina | Funcionalidad | Vertical slice | sin especificación | procesos, nutrición |
 | 30 | colonos/salud | Funcionalidad | Vertical slice | borrador (2026-12-09; núcleo, prevención y herboristería; enfermería y hospital aplazados) | necesidades, nutrición, edificios, clima (humo y polvo), procesos (residuos), atributos (Salud efectiva) |
 | 31 | colonos/animo | Funcionalidad | Vertical slice («primera versión» de D30 = vertical slice; decisión del usuario, 2026-11-30) | sin especificación | necesidades, edificios, estado ecológico |
-| 32 | produccion/herramientas | Funcionalidad | Vertical slice | sin especificación | recursos, procesos, trabajo, atributos (Destreza) |
+| 32 | produccion/herramientas | Funcionalidad | Vertical slice | sin especificación | recursos, procesos, trabajo, atributos (Manos) |
 | 33 | progresion/investigacion | Funcionalidad | Vertical slice | sin especificación | trabajo, atributos, edificios |
 | 34 | progresion/tecnologias | Funcionalidad | Vertical slice | sin especificación | investigación, recursos |
 | 35 | progresion/ruinas | Funcionalidad | Vertical slice | sin especificación | generación, recolección, investigación |
@@ -93,7 +93,7 @@ Estado de la especificación leído de las cabeceras.
 | 46 | partida/guardado | Presentación | Vertical slice (en el MVP, el guardado mínimo: guardar, cargar, borrar y autoguardado) | aprobado (2026-12-03; cambio admin del 2026-12-03: formato del MVP) | tiempo, inicio y fin, opciones y mods, cámara y controles; débiles: capas de información, avisos, ciclo de luz. El estado que se guarda lo exporta cada sistema (ADR-0012) |
 | 47 | partida/opciones-y-mods | Presentación | Vertical slice (en el MVP: menú de opciones, alto contraste, reducir movimiento y volúmenes general y de avisos) | aprobado (2026-11-30; propagado ADR-0012 el 2026-12-02) | guardado, tiempo, ciclo de luz, cámara y controles, capas de información, avisos; ModApi (ADR-0021, aprobado el 2026-12-03; sin propagar) |
 | 48 | interfaz/ciclo-de-luz | Presentación | MVP | aprobado (2026-11-26) | tiempo; clima (débil: día cubierto) |
-| 49 | colonos/transporte | Núcleo | MVP | aprobado (2026-11-29; subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Velocidad efectiva), terraformación y generación (relieve) |
+| 49 | colonos/transporte | Núcleo | MVP | aprobado (2026-11-29; subsistema nuevo, decisión del usuario, 2026-11-26) | caminos, atributos (Cuerpo), terraformación y generación (relieve) |
 | 50 | interfaz/idioma-y-textos | Presentación | MVP | aprobado (2026-12-06; subsistema nuevo, decisión del usuario del 2026-12-05; revisión independiente y 6 decisiones del 2026-12-06; propagado a opciones y mods, avisos y tiempo el 2026-12-06) | opciones y mods, avisos, ciclo de vida (sexo y nombres), tiempo (débil: fecha y hora); ADR-0027 |
 
 ### Partes aplazadas dentro de un subsistema

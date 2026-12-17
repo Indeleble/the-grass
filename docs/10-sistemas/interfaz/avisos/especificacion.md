@@ -23,6 +23,8 @@ relacionados:
 
 # Avisos
 
+> **Cambio admin 2026-12-17** (decisión del usuario). Tipo de aviso nuevo, informativo: **técnica dormida**, cuando una técnica deja de ser ejercible (`colonos/atributos-y-habilidades`, regla 15), con la técnica y la causa (murió quien la sabía, o se perdió por desuso). Solo cuando ya ha ocurrido: nunca se avisa de que podría dormirse. Los colonos sin trabajo **no** son un aviso: son un contador permanente (`colonos/trabajo`, regla 42).
+
 ## Resumen
 
 Los avisos de la colonia: lo que los sistemas de la simulación dicen al jugador cuando algo **ya pasa** (un camino cortado por el agua, colonos atrapados en una isla, una obra parada). Esta especificación fija el catálogo de avisos (quién los emite, cuáles son críticos, qué datos llevan y adónde llevan la vista), su ciclo de vida (aparece, se agrupa, se visita, se descarta, se resuelve solo), la lista y el historial, las marcas de estado que dibuja en el mundo (isla, «atrapado», «nadie llega») y el contrato con la pausa automática de `partida/tiempo`. No decide cuándo pasa un estado: eso es del sistema que lo emite. Un aviso nunca es el único sitio donde se ve un estado crítico: el mundo lo muestra antes, y el aviso lleva la vista allí.

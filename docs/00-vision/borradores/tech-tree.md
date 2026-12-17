@@ -1,3 +1,5 @@
+> **Nota del 2026-12-17 (decisión del usuario), manda sobre lo que sigue donde choque:** la práctica vive en personas, no en un contador colectivo del dominio. Un maestro hace intuir la técnica, el investigador la descubre con él (a veces con un libro), y solo se puede ejercer mientras viva alguien con el nivel: si muere el último, se duerme. Ver `docs/10-sistemas/colonos/atributos-y-habilidades/especificacion.md`, regla 15. «Inteligencia» es ahora el atributo Cabeza.
+
 ## Concepto Central
 
 La colonia no investiga en el vacío — **aprende haciendo y reflexionando**. El conocimiento tecnológico emerge de dos fuentes complementarias que deben actuar juntas para producir avances reales:

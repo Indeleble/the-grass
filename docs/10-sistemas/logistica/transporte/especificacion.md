@@ -44,7 +44,7 @@ Lo que mueve la mercancía de un sitio a otro. Mira lo que hay que mover (monton
 
 **Quién acarrea qué en el MVP** (acarreo mixto, decisión del usuario, 2026-11-27, ya aprobada en `colonos/trabajo`, regla 29):
 - Los **genéricos de cada dominio** llevan lo suyo desde su zona de explotación a la pila local de su zona urbana: no solo la salida `carga` (los frutos), también **sus propios montones** (lo talado, lo extraído). Es parte de su proceso (recolección, minería) y este subsistema no lo reparte ni lo trata como demanda (C-B1, decisión del usuario, 2026-11-30, opción b). Recolección y minería toman la carga de un viaje de F1 y F2 de este subsistema, como referencia común.
-- Los **porteadores** (genéricos de una zona urbana de dominio logística) y el **campamento** (mientras tenga aforo) llevan todo lo demás: entre almacenamientos, de montones a almacenamientos, material a las obras, traslados y vaciados.
+- Los **porteadores**, donde los haya (regla 2b; el campamento no los da, cambio admin 2026-12-17 que manda sobre toda mención posterior al campamento como porteador), llevan todo lo demás: entre almacenamientos, de montones a almacenamientos, material a las obras, traslados y vaciados.
 
 ## Fantasía del jugador
 
