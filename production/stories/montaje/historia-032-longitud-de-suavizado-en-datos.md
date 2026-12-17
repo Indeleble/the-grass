@@ -1,7 +1,7 @@
 # Historia 032: La longitud de suavizado de los caminos, en `data/`
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
@@ -21,10 +21,10 @@
 **Comprobado en el código (2026-12-17, `main` en 75959549)**: `smoothing_length_m` no está en ningún archivo de `data/` (solo en `RoadElevationRules.SmoothingLengthMm` y en tests). Su vecino de la misma regla, `max_terrain_adjustment_m`, está en `data/logistics/roads/movement.jsonc` y lo carga `RoadMovementBinding` en `RoadMovementParameters` (en `Simulation` desde la 019p).
 
 ## Criterios de aceptación
-- [ ] CA-MON032-1: `data/logistics/roads/movement.jsonc` tiene `smoothing_length_m` = 8, obligatoria en `movement.schema.json` con mínimo 2 y máximo 30.
-- [ ] CA-MON032-2: un test obtiene con `SessionBase.TableOf<RoadMovementParameters>` sobre el contenido del juego base el valor 8.
-- [ ] CA-MON032-3: un archivo sin la clave, o con 1 o con 31, no pasa la carga, y el error nombra la clave.
-- [ ] CA-MON032-4: el valor entra en `RoadMovementParameters.WriteCanonical`: dos tablas iguales salvo él dan hashes de contenido distintos.
+- [x] CA-MON032-1: `data/logistics/roads/movement.jsonc` tiene `smoothing_length_m` = 8, obligatoria en `movement.schema.json` con mínimo 2 y máximo 30. — `BaseData_SmoothingLength_HasTheApprovedValue`, `Load_SmoothingLengthAtTheEndsOfTheRange_IsAccepted`
+- [x] CA-MON032-2: un test obtiene con `SessionBase.TableOf<RoadMovementParameters>` sobre el contenido del juego base el valor 8. — `BaseData_SmoothingLength_HasTheApprovedValue`
+- [x] CA-MON032-3: un archivo sin la clave, o con 1 o con 31, no pasa la carga, y el error nombra la clave. — `Load_SmoothingLengthMissingOrOutOfRange_IsRejectedNamingTheKey`
+- [x] CA-MON032-4: el valor entra en `RoadMovementParameters.WriteCanonical`: dos tablas iguales salvo él dan hashes de contenido distintos. — `WriteCanonical_TablesThatDifferOnlyInTheSmoothingLength_HaveDifferentHashes`
 
 ## Hash montado
 **Cambia `data_hash`; no cambia el hash de estado** (nadie lee el valor hasta la 019a-1). El soak solo se compara con la línea base por sus hashes de estado.
@@ -44,6 +44,7 @@
 - src/Simulation/Roads/RoadParameters.cs
 - tests/Simulation.Tests/Content/RoadSmoothingLengthDataTests.cs (nuevo)
 - tests/Simulation.Tests/Roads/RoadParametersVisibilityTests.cs (se borra el test del hash)
+- tests/Simulation.Tests/Roads/RoadPlanJunctionsTests.cs (solo un comentario, de la revisión)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -56,6 +57,14 @@ N/A — implementar contra los criterios de aceptación.
 - `Load_SmoothingLengthMissingOrOutOfRange_IsRejectedNamingTheKey(null)`: `Assert.IsType() Failure: Value is null · Expected: ContentLoadException`
 - `Load_SmoothingLengthAtTheEndsOfTheRange_IsAccepted("2" y "30")`: `Assert.Null() Failure · movement.jsonc:1 [smoothing_length_m] key not allowed`
 **Verde final** (lo rellena /dev-story):
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 9720 pasan, 0 fallan; `dotnet format TheGrass.sln --verify-no-changes` limpio.
+- Lentas (`Category=Slow`): Content 371, Session 14, Roads 3 y SimCli 27, todas en verde.
+- SimCli `--seed 1 --days 1`, parado tras su primer punto de control: día 1 12:00, paso 360, `total=f0111ffd7b28c296` (hash de estado sin cambios); `data_hash` nuevo `3a0357639988be26e68d959edd660d607896fa4b77296f23d42ca93e90d1fd20`. Sin soak (D18).
+- Cambio de esquema: clave obligatoria nueva, sin subir `schema_version` ni migración (mismo criterio que caminos-028, `d266bb82`).
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadParameters.cs, RoadMovementBinding.cs, movement.jsonc, movement.schema.json
+1. `RoadPlanJunctionsTests.cs:306` decía que `smoothing_length_m` no estaba en `data/` — Consecuencia: quien haga la 019a-1 leería un dato falso — Propuesta: arreglado en el commit `test(montaje-032): corrige el comentario…`
 
 ## Dependencias
 - Depende de: ninguna sin hacer (019p implementada). No toca `src/Simulation/Session/` ni comparte archivos con la [033](historia-033-horas-de-retirar-planta-en-datos.md): puede ir en paralelo.
