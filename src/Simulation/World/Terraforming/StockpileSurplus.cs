@@ -185,8 +185,12 @@ public sealed class StockpileSurplus(
     {
         ArgumentNullException.ThrowIfNull(cuts);
         ArgumentNullException.ThrowIfNull(footprint);
-        var capacity = stockpiles.Capacity.CubicCentimetres;
-        var free = RoomOutside(footprint.ToHashSet());
+        return AutomaticsFor(cuts, RoomOutside(footprint.ToHashSet()), stockpiles.Capacity.CubicCentimetres);
+    }
+
+    // Shared with what is published of the stockpiles, which forecasts the same from its own room.
+    internal static int[] AutomaticsFor(IReadOnlyList<long> cuts, long free, long capacity)
+    {
         var made = new int[cuts.Count];
         for (var at = 0; at < made.Length; at++)
         {

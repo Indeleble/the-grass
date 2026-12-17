@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -112,37 +113,112 @@ public sealed partial class WorkOrders
     internal bool GoesWith(WorkOrderId order, CellIndex cell, in RoadSite site) =>
         _table.TryGetRow(order, out var row) && GoesWith(row, cell, site);
 
-    private bool GoesWith(int row, CellIndex cell, in RoadSite site)
+    private bool GoesWith(int row, CellIndex cell, in RoadSite site) => TieAt(row).GoesWith(cell, site);
+
+    private RoadTie TieAt(int row) => new(_roadGroups[row], _nodeCells[row]);
+
+    /// <summary>What is published of the orders, by ascending id: the unfinished ones, and the ended ones of a road,
+    /// whose walls still go with it.</summary>
+    internal ImmutableArray<PublishedWorkOrder> OrdersToPublish()
     {
-        if (site.Group == default || _roadGroups[row] == 0)
+        var published = ImmutableArray.CreateBuilder<PublishedWorkOrder>();
+        foreach (var row in _table.LiveRows)
         {
-            return false;
-        }
-
-        if (_roadGroups[row] == site.Group.Value)
-        {
-            return true;
-        }
-
-        if (site.Nodes.IsDefault || _nodeCells[row].IsDefault)
-        {
-            return false;
-        }
-
-        foreach (var node in site.Nodes)
-        {
-            if (node.Cells.Contains(cell)
-                && _nodeCells[row].BinarySearch(new NodeCell(node.NodeId, cell.Value), NodeCell.Order) >= 0)
+            if (IsPublished(row))
             {
-                return true;
+                published.Add(Published(row));
             }
         }
 
-        return false;
+        return published.ToImmutable();
+    }
+
+    /// <summary>Whether <see cref="OrdersToPublish"/> would give the same again.</summary>
+    internal bool StillPublishes(ImmutableArray<PublishedWorkOrder> published)
+    {
+        var at = 0;
+        foreach (var row in _table.LiveRows)
+        {
+            if (IsPublished(row) && (at == published.Length || !IsStillTrue(published[at++], row)))
+            {
+                return false;
+            }
+        }
+
+        return at == published.Length;
+    }
+
+    private bool IsPublished(int row) => !IsEnded(row) || _roadGroups[row] != 0;
+
+    private PublishedWorkOrder Published(int row)
+    {
+        var id = _table.IdAt(row);
+        if (IsEnded(row))
+        {
+            return new PublishedWorkOrder(id, false, TieAt(row), [], [], []);
+        }
+
+        var targets = ImmutableArray.CreateBuilder<TargetCell>();
+        foreach (var segment in Segments.Of(id))
+        {
+            targets.AddRange(Segments.CellsOf(segment));
+        }
+
+        return new PublishedWorkOrder(
+            id, true, TieAt(row), _footprints[row], [.. Segments.Of(id)], targets.ToImmutable());
+    }
+
+    // Footprints and node cells are replaced whole when they change, so their references tell.
+    private bool IsStillTrue(PublishedWorkOrder published, int row)
+    {
+        var id = _table.IdAt(row);
+        if (published.Id != id.Value || published.IsUnfinished == IsEnded(row) || published.Road != TieAt(row))
+        {
+            return false;
+        }
+
+        return IsEnded(row)
+            || (published.Footprint == _footprints[row] && published.Segments.AsSpan().SequenceEqual(Segments.Of(id)));
+    }
+
+    /// <summary>The road of an order and the cells of its nodes: all it takes to say whether it goes with a site,
+    /// whether asked of the state or of what was published.</summary>
+    internal readonly record struct RoadTie(long Group, ImmutableArray<NodeCell> NodeCells)
+    {
+        /// <summary>Whether the site is of the same road, or the cell is of a node both end at. An order of no road
+        /// goes with nothing.</summary>
+        public bool GoesWith(CellIndex cell, in RoadSite site)
+        {
+            if (site.Group == default || Group == 0)
+            {
+                return false;
+            }
+
+            if (Group == site.Group.Value)
+            {
+                return true;
+            }
+
+            if (site.Nodes.IsDefault || NodeCells.IsDefault)
+            {
+                return false;
+            }
+
+            foreach (var node in site.Nodes)
+            {
+                if (node.Cells.Contains(cell)
+                    && NodeCells.BinarySearch(new NodeCell(node.NodeId, cell.Value), NodeCell.Order) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 
     // A cell of a node the order ends at, sorted by node and then by cell.
-    private readonly record struct NodeCell(long Node, int Cell)
+    internal readonly record struct NodeCell(long Node, int Cell)
     {
         public static readonly Comparer<NodeCell> Order = Comparer<NodeCell>.Create(
             static (left, right) => (left.Node, left.Cell).CompareTo((right.Node, right.Cell)));

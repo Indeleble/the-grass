@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.Publication;
+
+/// <summary>A work order as published: an unfinished one, or one of a road, whose nodes are still asked for after
+/// it has ended.</summary>
+public sealed class PublishedWorkOrder
+{
+    internal PublishedWorkOrder(
+        WorkOrderId id,
+        bool isUnfinished,
+        WorkOrders.RoadTie road,
+        ImmutableArray<int> footprint,
+        ImmutableArray<SegmentId> segments,
+        ImmutableArray<TargetCell> targets)
+    {
+        (Id, IsUnfinished, Road) = (id.Value, isUnfinished, road);
+        (Footprint, Segments, Targets) = (footprint, segments, targets);
+    }
+
+    public long Id { get; }
+
+    public bool IsUnfinished { get; }
+
+    /// <summary>The road the order is of; 0 if none.</summary>
+    public long RoadGroup => Road.Group;
+
+    /// <summary>Its cells, ascending; empty once it has ended.</summary>
+    public ImmutableArray<int> Footprint { get; }
+
+    /// <summary>The cells of all its segments with the level each one ends at, segment by segment; empty once it
+    /// has ended.</summary>
+    public ImmutableArray<TargetCell> Targets { get; }
+
+    internal WorkOrders.RoadTie Road { get; }
+
+    // The cells of a segment never change, so the same ids are the same targets.
+    internal ImmutableArray<SegmentId> Segments { get; }
+}
+
+/// <param name="Cells">Ascending.</param>
+/// <param name="FreeRoomCm3">Its capacity less everything it holds, set aside or not.</param>
+public readonly record struct PublishedStockpile(
+    long Id, long Site, ImmutableArray<CellIndex> Cells, bool IsPrepared, bool IsWet, long FreeRoomCm3);
+
+/// <summary>
+/// The work orders, standing walls, stockpiles and storages of one step, shared by reference (ADR-0010, note of
+/// 2026-12-02) as a single object: an order is priced reading all of them from the same step.
+/// </summary>
+public sealed class PublishedEarthworks : SharedSnapshot, ISurplusForecast
+{
+    // In the order of Orders, so that an id is found by binary search.
+    private readonly long[] _orderIds;
+
+    internal PublishedEarthworks(
+        ImmutableArray<PublishedWorkOrder> orders,
+        ImmutableArray<StandingWall> walls,
+        ImmutableArray<PublishedStockpile> stockpiles,
+        ImmutableArray<ClearingStore> storages,
+        long stockpileCapacityCm3)
+    {
+        (Orders, Walls, Stockpiles, Storages) = (orders, walls, stockpiles, storages);
+        StockpileCapacityCm3 = stockpileCapacityCm3;
+        _orderIds = [.. orders.Select(order => order.Id)];
+    }
+
+    /// <summary>By ascending id.</summary>
+    public ImmutableArray<PublishedWorkOrder> Orders { get; }
+
+    /// <summary>The finished sections, in the order the state gives them.</summary>
+    public ImmutableArray<StandingWall> Walls { get; }
+
+    /// <summary>By ascending id.</summary>
+    public ImmutableArray<PublishedStockpile> Stockpiles { get; }
+
+    /// <summary>The piles and warehouses, by ascending site.</summary>
+    public ImmutableArray<ClearingStore> Storages { get; }
+
+    public long StockpileCapacityCm3 { get; }
+
+    /// <summary>The stockpiles, then the storages, that have a cell in the footprint.</summary>
+    public IReadOnlyList<ClearingStore> StoresOn(IReadOnlyCollection<CellIndex> footprint)
+    {
+        ArgumentNullException.ThrowIfNull(footprint);
+        var trodden = footprint.ToHashSet();
+        return
+        [
+            .. Stockpiles.Where(stockpile => stockpile.Cells.Any(trodden.Contains))
+                .Select(stockpile => new ClearingStore(new(stockpile.Site), stockpile.Cells)),
+            .. Storages.Where(storage => storage.Cells.Any(trodden.Contains)),
+        ];
+    }
+
+    public IReadOnlyList<int> AutomaticsFor(IReadOnlyList<long> cuts, IReadOnlyList<CellIndex> footprint)
+    {
+        ArgumentNullException.ThrowIfNull(cuts);
+        ArgumentNullException.ThrowIfNull(footprint);
+        var trodden = footprint.ToHashSet();
+        var free = Stockpiles
+            .Where(stockpile => stockpile is { IsPrepared: true, IsWet: false }
+                && !stockpile.Cells.Any(cell => trodden.Contains(cell) || IsUnderAWorkOrder(cell)))
+            .Sum(stockpile => stockpile.FreeRoomCm3);
+
+        return StockpileSurplus.AutomaticsFor(cuts, free, StockpileCapacityCm3);
+    }
+
+    internal bool IsOverlapped(CellIndex cell, in RoadSite site)
+    {
+        foreach (var order in Orders)
+        {
+            if (Holds(order, cell) && !order.Road.GoesWith(cell, site))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal bool IsOfEarlierSegment(CellIndex cell, in RoadSite site)
+    {
+        foreach (var order in Orders)
+        {
+            if (Holds(order, cell) && order.Road.GoesWith(cell, site))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal bool IsPlannedByRoad(in RoadSite site, in TargetCell planned)
+    {
+        foreach (var order in Orders)
+        {
+            if (Holds(order, planned.Cell)
+                && order.Road.GoesWith(planned.Cell, site)
+                && order.Targets.Contains(planned))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal bool GoesWith(WorkOrderId order, CellIndex cell, in RoadSite site)
+    {
+        var row = Array.BinarySearch(_orderIds, order.Value);
+        return row >= 0 && Orders[row].Road.GoesWith(cell, site);
+    }
+
+    // An order that has ended is published without a footprint.
+    private static bool Holds(PublishedWorkOrder order, CellIndex cell) =>
+        order.Footprint.BinarySearch(cell.Value) >= 0;
+
+    private bool IsUnderAWorkOrder(CellIndex cell) => Orders.Any(order => Holds(order, cell));
+}
