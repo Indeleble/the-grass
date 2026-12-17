@@ -13,8 +13,10 @@ internal sealed partial class WaterStateHashing : ISavableState
 {
     // No migration exists: only the current version is readable. 2: the sheet asked for and waited for goes after
     // the bytes of the hash, and no longer inside them (historia 029f). 3: the balances of withdrawn water and who
-    // waits for each withdrawal in flight, after the summaries (historia 024a). No saves of older versions are kept.
-    private const int CurrentVersion = 3;
+    // waits for each withdrawal in flight, after the summaries (historia 024a).
+    // 4: the returns not yet closed, and the systems of the requests by text id (historia 024). No saves of older
+    // versions are kept.
+    private const int CurrentVersion = 4;
 
     public int StateVersion => CurrentVersion;
 
@@ -89,7 +91,7 @@ internal sealed partial class WaterStateHashing : ISavableState
         return (balances, waiting);
     }
 
-    private static int SystemOf(string id, IReadOnlyList<string> systemIds)
+    internal static int SystemOf(string id, IReadOnlyList<string> systemIds)
     {
         for (var system = 0; system < systemIds.Count; system++)
         {

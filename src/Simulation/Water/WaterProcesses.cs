@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
@@ -21,28 +22,35 @@ public sealed record WaterInputSources(
     RiverInflow River,
     RiverBoundary Boundary);
 
+/// <summary>Water a system asks to put back in a cell, out of what it withdrew and has not returned.</summary>
+public readonly record struct WaterReturn(CellIndex Cell, int System, long Requester, int Units);
+
 /// <summary>
-/// The withdrawals, transfers and deposits the other systems ask for; subphase 2a closes them into the input of its
-/// step, in canonical order whatever the order of arrival (ADR-0002 D3; ADR-0020 D7). Two requests with the same key
-/// add up; two transfers with the same source, system and requester but other destinations are rejected when the
-/// step closes them.
+/// The withdrawals, transfers, deposits and returns the other systems ask for; subphase 2a closes them into the input
+/// of its step, in canonical order whatever the order of arrival (ADR-0002 D3; ADR-0020 D7). Two requests with the
+/// same key add up; two transfers with the same source, system and requester but other destinations are rejected when
+/// the step closes them. Kept and closed with the canonical number of each system (<see cref="WaterLedger"/>).
 /// </summary>
 public sealed class WaterRequests
 {
+    private readonly WaterLedger _ledger;
     private readonly List<WaterWithdrawal> _withdrawals = [];
     private readonly List<WaterTransfer> _transfers = [];
     private readonly List<WaterDeposit> _deposits = [];
+    private readonly List<WaterReturn> _returns = [];
+
+    internal WaterRequests(WaterLedger ledger) => _ledger = ledger;
 
     public void Withdraw(WaterWithdrawal withdrawal)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(withdrawal.Units, nameof(withdrawal));
-        _withdrawals.Add(withdrawal);
+        _withdrawals.Add(withdrawal with { System = _ledger.CanonicalNumberOf(withdrawal.System) });
     }
 
     public void Transfer(WaterTransfer transfer)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(transfer.Units, nameof(transfer));
-        _transfers.Add(transfer);
+        _transfers.Add(transfer with { System = _ledger.CanonicalNumberOf(transfer.System) });
     }
 
     public void Deposit(WaterDeposit deposit)
@@ -51,42 +59,94 @@ public sealed class WaterRequests
         _deposits.Add(deposit);
     }
 
-    /// <summary>The requests since the last close, in canonical order; they are not asked for again.</summary>
+    public void Return(WaterReturn give)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(give.Units, nameof(give));
+        _returns.Add(give with { System = _ledger.CanonicalNumberOf(give.System) });
+    }
+
+    /// <summary>
+    /// The requests since the last close, in canonical order; they are not asked for again. The returns are cut here
+    /// against the balances as they are before the step settles anything, and what is granted joins the deposits.
+    /// </summary>
     internal (WaterWithdrawal[] Withdrawals, WaterTransfer[] Transfers, WaterDeposit[] Deposits) Close()
     {
-        var closed = (Withdrawals(), Transfers(), Deposits());
+        var closed = (Withdrawals(), Transfers(), Deposits([.. _deposits, .. Granted()]));
         _withdrawals.Clear();
         _transfers.Clear();
         _deposits.Clear();
+        _returns.Clear();
 
         return closed;
     }
 
-    // In closed form, so that the order of arrival does not change the hash.
+    // In canonical order, so that who is cut when a balance is not enough does not depend on who asked first.
+    private List<WaterDeposit> Granted()
+    {
+        var granted = new List<WaterDeposit>();
+        foreach (var give in Returns())
+        {
+            var units = (int)_ledger.GrantCanonical(give.System, give.Units);
+            if (units > 0)
+            {
+                granted.Add(new WaterDeposit(give.Cell, units));
+            }
+        }
+
+        return granted;
+    }
+
+    // In closed form, so that the order of arrival does not change the hash, and with the systems by text id.
     internal void WriteState(ICanonicalWriter writer)
     {
         var withdrawals = Withdrawals();
+        var transfers = Transfers();
+        var returns = Returns();
+        var named = withdrawals.Select(take => take.System)
+            .Concat(transfers.Select(move => move.System))
+            .Concat(returns.Select(give => give.System))
+            .Distinct()
+            .Order()
+            .ToArray();
+        writer.WriteCount(named.Length);
+        foreach (var system in named)
+        {
+            writer.Write(_ledger.SystemIds[system]);
+        }
+
         writer.WriteCount(withdrawals.Length);
         foreach (var take in withdrawals)
         {
             writer.Write(take.Cell.Value);
-            writer.Write(take.System);
+            writer.Write(Array.IndexOf(named, take.System));
             writer.Write(take.Requester);
             writer.Write(take.Units);
         }
 
-        var transfers = Transfers();
         writer.WriteCount(transfers.Length);
         foreach (var move in transfers)
         {
             writer.Write(move.Source.Value);
             writer.Write(move.Destination.Value);
-            writer.Write(move.System);
+            writer.Write(Array.IndexOf(named, move.System));
             writer.Write(move.Requester);
             writer.Write(move.Units);
         }
 
-        var deposits = Deposits();
+        WriteDeposits(writer);
+        writer.WriteCount(returns.Length);
+        foreach (var give in returns)
+        {
+            writer.Write(give.Cell.Value);
+            writer.Write(Array.IndexOf(named, give.System));
+            writer.Write(give.Requester);
+            writer.Write(give.Units);
+        }
+    }
+
+    private void WriteDeposits(ICanonicalWriter writer)
+    {
+        var deposits = Deposits(_deposits);
         writer.WriteCount(deposits.Length);
         foreach (var deposit in deposits)
         {
@@ -98,11 +158,12 @@ public sealed class WaterRequests
     // Replaces the requests with those WriteState wrote; already merged, they close as they were.
     internal void ReadState(ICanonicalReader reader, GridShape shape)
     {
+        var named = ReadSystems(reader);
         var withdrawals = new WaterWithdrawal[reader.ReadCount()];
         for (var i = 0; i < withdrawals.Length; i++)
         {
             withdrawals[i] = new WaterWithdrawal(
-                WaterSectionFormat.Cell(reader, shape), reader.ReadInt32(), reader.ReadInt64(), Units(reader));
+                WaterSectionFormat.Cell(reader, shape), System(reader, named), reader.ReadInt64(), Units(reader));
         }
 
         var transfers = new WaterTransfer[reader.ReadCount()];
@@ -110,7 +171,7 @@ public sealed class WaterRequests
         {
             transfers[i] = new WaterTransfer(
                 WaterSectionFormat.Cell(reader, shape), WaterSectionFormat.Cell(reader, shape),
-                reader.ReadInt32(), reader.ReadInt64(), Units(reader));
+                System(reader, named), reader.ReadInt64(), Units(reader));
         }
 
         var deposits = new WaterDeposit[reader.ReadCount()];
@@ -119,9 +180,46 @@ public sealed class WaterRequests
             deposits[i] = new WaterDeposit(WaterSectionFormat.Cell(reader, shape), Units(reader));
         }
 
+        var returns = new WaterReturn[reader.ReadCount()];
+        for (var i = 0; i < returns.Length; i++)
+        {
+            returns[i] = new WaterReturn(
+                WaterSectionFormat.Cell(reader, shape), System(reader, named), reader.ReadInt64(), Units(reader));
+        }
+
         Replace(_withdrawals, withdrawals);
         Replace(_transfers, transfers);
         Replace(_deposits, deposits);
+        Replace(_returns, returns);
+    }
+
+    // The canonical number of each text id the section names, at its position there.
+    private int[] ReadSystems(ICanonicalReader reader)
+    {
+        var named = new int[reader.ReadCount()];
+        string? previous = null;
+        for (var position = 0; position < named.Length; position++)
+        {
+            var id = reader.ReadString();
+            if (previous is not null && string.CompareOrdinal(previous, id) >= 0)
+            {
+                throw new InvalidDataException($"System 'water' cannot load the system '{id}' out of order.");
+            }
+
+            named[position] = WaterStateHashing.SystemOf(id, _ledger.SystemIds);
+            previous = id;
+        }
+
+        return named;
+    }
+
+    private static int System(ICanonicalReader reader, int[] named)
+    {
+        var position = reader.ReadInt32();
+
+        return (uint)position < (uint)named.Length
+            ? named[position]
+            : throw WaterSectionFormat.Corrupt("system position", position);
     }
 
     private static int Units(ICanonicalReader reader) => WaterSectionFormat.Units(reader, "requested water");
@@ -143,8 +241,13 @@ public sealed class WaterRequests
         move => (move.Source.Value, move.System, move.Requester, move.Destination.Value),
         (first, second) => first with { Units = checked(first.Units + second.Units) });
 
-    private WaterDeposit[] Deposits() => Merged(
-        _deposits,
+    private WaterReturn[] Returns() => Merged(
+        _returns,
+        give => (give.Cell.Value, give.System, give.Requester),
+        (first, second) => first with { Units = checked(first.Units + second.Units) });
+
+    private static WaterDeposit[] Deposits(List<WaterDeposit> deposits) => Merged(
+        deposits,
         deposit => deposit.Cell.Value,
         (first, second) => first with { Units = checked(first.Units + second.Units) });
 
@@ -181,6 +284,7 @@ public sealed class WaterProcesses
         ArgumentNullException.ThrowIfNull(cellStates);
         ArgumentNullException.ThrowIfNull(moisture);
         CellStates = cellStates;
+        Requests = new WaterRequests(water.Ledger);
 
         var inputs = new InputsProcess(sources, Requests);
         All = Array.AsReadOnly<IStepProcess>(
@@ -193,7 +297,7 @@ public sealed class WaterProcesses
         State = new WaterStateHashing(water, sources, Requests, Publication, cellStates);
     }
 
-    public WaterRequests Requests { get; } = new();
+    public WaterRequests Requests { get; }
 
     public WaterPublication Publication { get; } = new();
 
