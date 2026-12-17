@@ -11,7 +11,14 @@ relacionados:
 
 # Pruebas — Transporte
 
-> **Pendiente de ampliación (cambio admin 2026-12-17).** Faltan los criterios de la regla 2b (acarreo propio y porteadores condicionados a un organizador). Los que usan porteadores necesitan un organizador en activo en el arnés, y «Fuerza» es ahora el atributo Cuerpo.
+> **Cambio admin 2026-12-17.** Los criterios que usan porteadores se prueban con un organizador en activo en el arnés, y «Fuerza» es el atributo Cuerpo. El campamento no da porteadores (en CA-42, la condición es solo «ningún puesto de acarreo cubierto»). Criterios de la regla 2b:
+>
+> | ID | Criterio | Origen | Verificación |
+> |---|---|---|---|
+> | CA-201 | GIVEN una zona sin organizador con material por mover dentro de ella WHEN se publican puestos THEN no hay ningún puesto de acarreo y lo lleva quien lo produce o quien lo necesita | Regla 2b | automático (doble) |
+> | CA-202 | GIVEN la misma zona WHEN su organizador entra en activo THEN se publican puestos de acarreo para el movimiento interno, y no para el movimiento hacia otra zona | Regla 2b | automático (doble) |
+> | CA-203 | GIVEN dos zonas con organizador y ninguna zona de logística WHEN hay material que llevar de una a otra THEN no hay porteadores para ese viaje; con una zona de logística con organizador en activo, sí | Regla 2b | automático (doble) |
+> | CA-204 | GIVEN un porteador con carga a medio viaje WHEN el organizador de su zona muere THEN termina de dejar la carga en un sitio válido (no se pierde material) y su puesto se retira | Regla 2b; trabajo, regla 37 | automático (doble) |
 
 Los nombres entre comillas invertidas son parámetros de `data/`, con los valores iniciales de la especificación salvo que el criterio diga otros.
 
