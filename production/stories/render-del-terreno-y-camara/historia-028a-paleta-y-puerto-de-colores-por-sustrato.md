@@ -79,7 +79,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: ninguna abierta (001, 015b y 017 están hechas o implementadas).
 - Comparte `TerrainViewRules.cs` y sus datos con 019c, 022 y 023a: en serie.
-- Desbloquea: [028b](historia-028b-pintar-los-colores-por-sustrato.md).
+- Desbloquea: [028b-1](historia-028b-1-color-en-el-puerto-la-rejilla-y-el-adaptador.md).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

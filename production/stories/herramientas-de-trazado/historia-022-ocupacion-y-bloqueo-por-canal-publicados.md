@@ -1,0 +1,55 @@
+# Historia 022: Ocupación y bloqueo por canal de la región, publicados
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: sesion/dev-herramientas-022
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-17
+
+## Contexto
+**Origen**: informe de preparación del 2026-12-17. La tasación de un camino (`WorkOrderValidation.WhyNot`) pregunta a `ITerrainReader.Occupancy` (línea 285) e `ITerrainReader.IsColumnLocked` (línea 290), y ninguna de las dos cosas se publica: sin ellas la captura (015a) no puede dar lo mismo que el estado.
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 3, 4 y 5
+**Requisitos**: TR-trazado-010
+**ADR**: ADR-0016 (aprobado) D8: lo que un evaluador lee debe estar publicado; ADR-0010 (aprobado) D8 y nota del 2026-12-02.
+**Versión del ADR**: ADR-0016 2026-12-02; ADR-0010 2026-12-01
+**Ensamblado**: Simulation · **APIs de Godot**: Ninguna
+
+**Comprobado en el código (main, 2026-12-17)**: `TerrainPublisher` publica de la región solo la columna (`ColumnChunkSet`) y la reenvía por la versión de `TerrainLayerGroup.Column`; la ocupación tiene su propio grupo (`TerrainLayerGroup.Occupancy`) y `IsColumnLocked` se deriva de los canales (`TerrainGrid.cs:85`).
+
+## Criterios de aceptación
+- [ ] CA-H022-1: GIVEN una vista que declara los trozos 3 y 4 como región THEN la publicación lleva, por celda de esos dos trozos y de ningún otro, los bits de `CellOccupancy` y si la columna está bloqueada por un canal, con los mismos valores que `ITerrainReader` en ese paso.
+- [ ] CA-H022-2: un cambio de ocupación sin cambio de columna reenvía el trozo; un canal nuevo o quitado en una cara de una celda del trozo (también si la cara es de una celda del trozo vecino) reenvía su bloqueo.
+- [ ] CA-H022-3: sin cambios no se reenvía nada; con la región vacía no se publica nada; en pausa, una región nueva sale con `StandAt`, sin ejecutar pasos.
+- [ ] CA-H022-4: el hash es el mismo con y sin región; lo publicado no se guarda.
+
+`[PREGUNTA: aplicada la recomendada: dos capas de byte por trozo (ocupación y bloqueo ya derivado), en vez de publicar la tabla de canales y derivar el bloqueo en la captura]`
+
+## Archivos
+Producción: 3, con tope de 5.
+- src/Simulation/World/Terrain/TerrainViewLayers.cs (existe: dos ids)
+- src/Simulation/World/Terrain/GroundRulesChunkSet.cs (nuevo: lee y escribe las dos capas)
+- src/Simulation/World/Terrain/TerrainPublisher.cs (existe)
+- tests/Simulation.Tests/Publication/ToolRegionGroundRulesTests.cs (nuevo; no cuenta)
+
+## Fuera de alcance
+Órdenes, muros y acopios (023 y 024); replicarlas en `Presentation` (015b-3); ya registrado el publicador, no se toca la raíz.
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+
+## Dependencias
+- Depende de: 014b (hecha).
+- Comparte `TerrainViewLayers.cs` y `TerrainPublisher.cs` con nadie abierto en esta épica.
+- Desbloquea: 015a y 015b-3.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (El hash no cambia.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

@@ -12,7 +12,7 @@
 ## Contexto
 Parte 3 de 3 de la [019](historia-019-escena-del-valle.md): con el valle y la cámara en pantalla, se mide si el terreno cabe en el fotograma y los topes quedan escritos en datos.
 
-**Condición previa**: `[PREGUNTA]` permiso para `src/Game/Valley/`, **pendiente de confirmar por el usuario** (el mismo de la 019a).
+**Condición previa**: permiso P-S para `src/Game/Valley/`, **concedido por el usuario el 2026-12-17 (D128)**; es el mismo de la 019a.
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), requisitos visuales
 **Pruebas**: criterio de validación 2 de ADR-0017
 **Requisitos**: TR-render-001, TR-terra-001
@@ -60,7 +60,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: [019b](historia-019b-camara-en-el-valle.md) (y por ella, de la 027 y de la remedición del p99 de la 017, que es criterio previo de la 019a y no se hace aquí).
-- Comparte `terrain_view.jsonc`, su esquema y `TerrainViewBinding.cs` con 022 y 023a, y `ValleyView.cs` con 020, 023c, 026 y 028b: en serie.
+- Comparte `terrain_view.jsonc`, su esquema y `TerrainViewBinding.cs` con 022 y 023a, y `ValleyView.cs` con 020, 023b, 023c, 026 y 028b-2: en serie.
 - Desbloquea: Ninguna.
 
 ## Definición de hecho (copiada de CLAUDE.md)

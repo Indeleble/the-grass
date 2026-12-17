@@ -1,7 +1,7 @@
 # Historia 013b: El publicador de la red de caminos, registrado en la raíz
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 013a y a montaje 019a)
+> **Estado**: Lista (espera a 013a y a montaje 019a-2)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -41,8 +41,8 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: 013a y montaje 019a (red y comandos; fichas en `production/stories/montaje/`, partida de la [019](../montaje/historia-019-caminos-en-la-raiz.md) el 2026-12-16, ya sin pasarela). Publicar la red no necesita que el tramo llegue a `Built` (019b). No depende de caminos 018, 029a, 029b, 029d a 029g ni 010d.
-- Desbloquea: 018b y, en una partida real, render 022 y 023.
+- Depende de: 013a y montaje [019a-2](../montaje/historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) (CA-H013b-1 necesita un `roads.build` aceptado; la red sola la monta 019a-1). Publicar la red no necesita que el tramo llegue a `Built` (019b). No depende de caminos 018, 029a, 029b, 029d a 029g ni 010d.
+- Desbloquea: 018b-1 y, en una partida real, render 022 y 023.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 35 ejecutables (21 hechas, 2 implementadas, 3 listas y 9 bloqueadas) y 2 partidas (019 y 023, que quedan como índice)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 37 ejecutables y 3 partidas (019, 023 y 028b, que quedan como índice); 029 añadida y 028b partida el 2026-12-17
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-12b (las fichas anteriores conservan la versión con la que se escribieron) · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11. 027 añadida, 019 y 023 partidas y 028a-028b añadidas el 2026-12-16.
@@ -35,7 +35,7 @@ Primer hito visible: el valle generado dibujado con Terrain3D detrás de `ITerra
 Fuera de la primera tanda: TR-camara-004 y 005 (seguir entidades), TR-cam-004 y TR-trazado-007 (caminos y fantasma), TR-render-003 (presupuesto, sin GPU mínima medida).
 
 ## Historias
-Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/` · **P-K** `data/game/controls/` · **P-V** `data/game/camera/` + `data/game/terrain_view/` · **P-T** dependencia Terrain3D 1.1.0 (`src/Game/addons/terrain_3d/`) + `src/Game/Terrain/` · **P-I** `src/Game/Input/` · **P-S** `src/Game/Valley/` · **P-G** `src/WaterGpu/` + `src/Game/SessionHost.cs` · **P-D** `data/game/water_view/` · **P-W** `src/Game/Water/`. **P-S está pendiente de confirmar por el usuario.** P-G, P-D y P-W constan aprobados en D123.
+Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/` · **P-K** `data/game/controls/` · **P-V** `data/game/camera/` + `data/game/terrain_view/` · **P-T** dependencia Terrain3D 1.1.0 (`src/Game/addons/terrain_3d/`) + `src/Game/Terrain/` · **P-I** `src/Game/Input/` · **P-S** `src/Game/Valley/` · **P-G** `src/WaterGpu/` + `src/Game/SessionHost.cs` · **P-D** `data/game/water_view/` · **P-W** `src/Game/Water/`. **P-S concedido por el usuario el 2026-12-17 (D128).** P-G, P-D y P-W constan aprobados en D123.
 
 | # | Historia | Tipo | Estado | ADR | Permiso |
 |---|---|---|---|---|---|
@@ -63,23 +63,26 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019a | El valle en pantalla (primer hito) | Visual | Bloqueada (remedición del p99 de la 017) | 0017, 0010, 0019, 0029 | P-S (concedido, D128) |
 | 019b | La cámara en el valle | Visual | Bloqueada (019a) | 0011, 0017, 0029 | P-T, P-S |
 | 019c | Presupuesto de fotograma del valle | Integración | Bloqueada (019b) | 0017, 0007, 0029 | P-V, P-S |
-| 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b, 028b) | 0017 | P-T, P-S |
+| 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Lista | 0017, 0010 | — |
 | 023 | Pintar los caminos en el valle (índice de 023a a 023c) | Visual | Partida | 0017 | P-T, P-S |
 | 023a | Puerto y tope de teselas de camino | Lógica | Bloqueada (022) | 0017, 0007, 0011 | P-V |
-| 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 027, 028b) | 0017 | P-T |
-| 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b, herramientas 013) | 0017, 0010 | P-S |
+| 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 027, 028b-2) | 0017 | P-T, P-S |
+| 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b, 029, herramientas 013a) | 0017, 0010 | P-S |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
 | 025 | Datos del agua dibujada | Datos | Hecha | 0007, 0029, 0010 | P-D |
 | 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019b) | 0010, 0017, 0001 | P-W, P-S |
-| 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019a) | Visual | Lista | 0017 | P-T |
-| 028a | Colores por sustrato: paleta y puerto | Lógica | Lista | 0017, 0010 | — |
-| 028b | Colores por sustrato: pintar el terreno (antes que la 020) | Visual | Bloqueada (027, 019b, 028a) | 0017 | P-T, P-S |
+| 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019a) | Visual | Implementada | 0017 | P-T |
+| 028a | Colores por sustrato: paleta y puerto | Lógica | Implementada | 0017, 0010 | — |
+| 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
+| 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Lista | 0017 | P-T |
+| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Bloqueada (019b, 028b-1) | 0017 | P-T, P-S |
+| 029 | `ViewMirror` tolera capas que no replica | Lógica | Lista | 0010, 0011 | — |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
-**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b, 025 · `ValleyView.cs`: 019a → 019b, y después 019c, 028b, 020, 023c y 026 en serie · `Terrain3DView.cs`: 027, 019b, 028b y 023b en serie · `terrain_surface.gdshader`: 027 → 028b → 023b · `terrain_view.jsonc`, su esquema y su código en `Content`: 019c, 022, 023a y 028a en serie.
+**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b, 025 · `ValleyView.cs`: 019a → 019b, y después 019c, 028b-2, 020, 023b, 023c y 026 en serie · `Terrain3DView.cs`: 027, 019b, 028b-1 y 023b en serie · `terrain_surface.gdshader`: 027 → 028b-2 → 023b · `terrain_view.jsonc`, su esquema y su código en `Content`: 019c, 022, 023a y 028a en serie.
 
 **Con la raíz de composición** (ADR-0029, `production/stories/montaje/`): 006a, 006b, 015a y 015b dependen de montaje 004; el valle real de la 019a usa montaje 010a y 013; el registro del publicador de la 021, el agua montada en `GameSession` (sin historia todavía).
 

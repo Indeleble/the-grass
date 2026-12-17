@@ -43,7 +43,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
 ## Dependencias
-- Depende de: 019 y 017a (crea `tools.po` y la capa «Ui»); render 018 y 019. En serie con 017a, 017b, 018a, 018b y 021b por los textos, y con 017a, 018b y render 023 por `ValleyView.cs`.
+- Depende de: 019 y 017a (crea `tools.po` y la capa «Ui»); render 018 y 019. En serie con 017a, 017b, 018a-2, 018b-2 y 021b-2 por los textos, y con 017a, 018a-1, 018b-1 y render 023 por `ValleyView.cs` (permiso P-S concedido, D128).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura.)

@@ -1,7 +1,7 @@
 # Historia 023b: Caminos en el sombreador del terreno
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 023a, 027 y 028b)
+> **Estado**: Bloqueada (espera a 023a, 027 y 028b-2)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -33,6 +33,7 @@ Parte 2 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): el ada
 - [ ] CA-H023b-6: capturas en `production/informes/capturas/` revisadas por el usuario.
 
 ## Notas de implementación
+- **Paso de los datos al adaptador**: color de construido, color en obra, paso de la trama y ancho del borde los carga la 023a en `TerrainViewBinding`. `ValleyView` los lee de `BaseGameContent` y los entrega en `TerrainBuildSource`; `Terrain3DView` los pone como parámetros del sombreador en `Build`. El sombreador no tiene valores por defecto para ellos. CA-H023b-4 comprueba la cadena entera. `[PREGUNTA: aplicada la recomendada: los datos viajan en TerrainBuildSource, como la paleta de la 028b-1, y no por un método nuevo del puerto]`
 - **Se parte de `terrain_surface.gdshader` (027), con lo que le haya añadido la 028b.** No se crea un `terrain_roads.gdshader` aparte: el material tiene un solo sombreador y uno nuevo desharía la corrección de media celda. `[PREGUNTA: aplicada la recomendada: ampliar el sombreador de la 027 en lugar del archivo nuevo que preveía la ficha original]`
 - El sombreador de `prototypes/spike-render` no se copia: se reescribe.
 - **Revisión del especialista**, como en la 027 y la 026: `godot-shaders-specialist` (solo lectura) revisa sombreador, material y coste de GPU antes de pasar la historia a Implementada.
@@ -44,8 +45,10 @@ Parte 2 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): el ada
 - src/Game/Terrain/ITerrainView.cs
 - src/Game/Terrain/Terrain3DView.cs
 - src/Game/Terrain/terrain_surface.gdshader (de 027)
+- src/Game/Terrain/TerrainBuildSource.cs (lleva los colores y la trama cargados de datos)
+- src/Game/Valley/ValleyView.cs (de 019a: los lee de `BaseGameContent`; permiso P-S, D128)
 
-3 archivos de producción.
+5 archivos de producción, recontados contra `main` el 2026-12-17.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -56,7 +59,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [023a](historia-023a-puerto-y-tope-de-teselas-de-camino.md), [027](historia-027-media-celda-del-terreno.md) (ambas sustituyen el sombreador del mismo material: la 027 va antes) y [028b](historia-028b-pintar-los-colores-por-sustrato.md) (mismo adaptador y mismo sombreador).
+- Depende de: [023a](historia-023a-puerto-y-tope-de-teselas-de-camino.md), [027](historia-027-media-celda-del-terreno.md) (ambas sustituyen el sombreador del mismo material: la 027 va antes) y [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md) (mismo adaptador, mismo sombreador y mismo `ValleyView.cs`).
 - Desbloquea: [023c](historia-023c-caminos-de-la-partida-en-el-valle.md).
 
 ## Definición de hecho (copiada de CLAUDE.md)

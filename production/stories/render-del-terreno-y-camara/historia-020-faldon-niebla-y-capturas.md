@@ -1,7 +1,7 @@
 # Historia 020: Faldón, niebla y capturas de lejos
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b y 028b; permiso P-S pendiente de confirmar por el usuario)
+> **Estado**: Bloqueada (espera a 019b y 028b-2; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-16
 
 ## Contexto
-**Condición previa**: `[PREGUNTA]` permiso para `src/Game/Valley/`, **pendiente de confirmar por el usuario**.
+**Condición previa**: permiso P-S para `src/Game/Valley/`, **concedido por el usuario el 2026-12-17 (D128)**.
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), requisitos visuales (borde del mapa, «Lejos»)
 **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: borrador): CA-46b, CA-46c (sin vegetación ni caminos)
 **Requisitos**: TR-render-001
@@ -33,7 +33,8 @@
 
 ## Notas de implementación
 - La relación entre lo lejano y lo cercano la da `CameraClipping`.
-- El faldón trabaja sobre el material que dejan la 027 (sombreador) y la 028b (colores).
+- El faldón trabaja sobre el material que dejan la 027 (sombreador) y la 028b-2 (colores).
+- La medida de GPU necesita su propia sonda: la de la 019c mide el fotograma entero y no sirve. Va en `TerrainGpuProbe.cs`, con marcas de `RenderingDevice.CaptureTimestamp`, activa solo con un argumento de línea de órdenes. `[PREGUNTA: aplicada la recomendada: la sonda de GPU entre los archivos de esta historia, en vez de hacerla depender de la 019c]`
 
 ## Fuera de alcance
 - Color de la niebla del ciclo de luz (ADR-0019).
@@ -42,8 +43,9 @@
 - src/Game/Terrain/MapSkirt.cs (nuevo)
 - src/Game/Valley/ValleyView.cs (de 019a)
 - src/Game/Valley/Valley.tscn (de 019a)
+- src/Game/Terrain/TerrainGpuProbe.cs (nuevo)
 
-3 archivos de producción.
+4 archivos de producción.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -54,8 +56,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [019b](historia-019b-camara-en-el-valle.md) (valle y cámara) y [028b](historia-028b-pintar-los-colores-por-sustrato.md) (colores por sustrato, que exige el criterio de niebla).
-- Comparte `ValleyView.cs` con 019c, 023c, 026 y 028b: en serie.
+- Depende de: [019b](historia-019b-camara-en-el-valle.md) (valle y cámara) y [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md) (colores por sustrato, que exige el criterio de niebla).
+- Comparte `ValleyView.cs` con 019c, 023b, 023c, 026 y 028b-2: en serie.
 - Desbloquea: Ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

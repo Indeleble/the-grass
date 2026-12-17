@@ -1,7 +1,7 @@
 # Historia 016: Confirmar un plano de caminos: revalidar y enviar la orden
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 015b)
+> **Estado**: Lista (espera a 015b-3)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -25,7 +25,7 @@
 - [ ] CA-H016-3: confirmar pasa a Confirmando y lanza una consulta (012) sobre la última publicación; si clase, códigos de motivo o coste necesario difieren de lo visto, o si la vista estaba «calculando» o con error, no envía y vuelve a Plano marcando la primera diferencia.
 - [ ] CA-H016-4: si coinciden, envía `roads.build` con la huella por el seguidor de órdenes (009): el plano queda Sin plano y la orden «en cola» con el plano guardado para que pueda volver.
 - [ ] CA-H016-5: una orden rechazada o retirada devuelve su plano a la herramienta (011, CA-H011-6) con el motivo del rechazo.
-- [ ] CA-H016-6: `Presentation` puede nombrar, uno a uno, `BuildRoadCommand`, `BuildRoadSection`, `BuildRoads`, `RoadPlan` y `RoadPlanEvaluator` (ADR-0016 D7 y D8: la vista arma la orden y evalúa con el evaluador del dueño); se añaden a lo permitido de `ArchitectureTests` con su porqué.
+- [ ] CA-H016-6: `Presentation` puede nombrar, uno a uno, `BuildRoadCommand`, `BuildRoadSection`, `BuildRoads`, `RoadPlan`, `RoadPlanSection`, `RoadPlanMode`, `RoadProfileMode` y `RoadPlanEvaluator` (ADR-0016 D7 y D8: la vista arma la orden, con sus tramos, su modo de planta y su modo de alzado, y evalúa con el evaluador del dueño); se añaden a lo permitido de `ArchitectureTests` con su porqué, y ningún otro tipo de `TheGrass.Simulation.Roads`.
 
 ## Archivos
 - src/Presentation/Tools/RoadPlanAssembler.cs (nuevo)
@@ -43,9 +43,9 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: 009 y 011 (hechas) y 015b.
+- Depende de: 009 y 011 (hechas) y 015b-3.
 - Deuda de la revisión de 012 con disparador aquí: al revalidar el mismo plano y versión con una captura nueva, `PreviewQuery.CanConfirm` conserva la respuesta anterior; confirmar no puede fiarse de ella (lo cubre el test de CA-H016-3).
-- Desbloquea: 018b.
+- Desbloquea: 025.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

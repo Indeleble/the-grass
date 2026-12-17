@@ -1,7 +1,7 @@
 # Historia 019b: La cámara en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la 019a; permiso P-S pendiente de confirmar por el usuario)
+> **Estado**: Bloqueada (espera a la 019a; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -12,7 +12,7 @@
 ## Contexto
 Parte 2 de 3 de la [019](historia-019-escena-del-valle.md): la cámara fija de la 019a pasa a ser la de órbita de `Presentation`, movida con los controles.
 
-**Condición previa: permiso P-S, pendiente. El usuario no lo ha concedido todavía** (es el mismo de la 019a). `[PREGUNTA]` ¿Se autoriza `src/Game/Valley/`?
+**Condición previa: permiso P-S para `src/Game/Valley/`, concedido por el usuario el 2026-12-17 (D128)**; es el mismo de la 019a.
 - Con P-S se pueden escribir `CameraNode.cs`, `PivotMarker.cs` y los cambios en `ValleyView.cs` y `Valley.tscn`, y con esta hecha quedan libres de ella la 019c, la 020 y la 026.
 - P-S no quita la dependencia de la 019a.
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), reglas 1–7 y requisitos visuales
@@ -67,8 +67,8 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: [019a](historia-019a-valle-en-pantalla.md) (y por ella, de la 027 y de la remedición del p99 de la 017).
 - Ya disponibles: 006a, 006b, 011, 013, 014, 015a y 018.
-- Comparte `Terrain3DView.cs` con 027, 028b y 023b: en serie.
-- Desbloquea: [019c](historia-019c-presupuesto-de-fotograma-del-valle.md), 020 y 026.
+- Comparte `Terrain3DView.cs` con 027, 028b-1 y 023b: en serie.
+- Desbloquea: [019c](historia-019c-presupuesto-de-fotograma-del-valle.md), 020, 026, 028b-2 y herramientas-de-trazado 018a-1.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura.)
