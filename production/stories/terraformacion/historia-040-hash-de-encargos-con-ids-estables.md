@@ -1,0 +1,76 @@
+# Historia 040: El hash de encargos, tramos y muros usa IDs estables
+
+> **Épica**: terraformacion (`production/epics/terraformacion.md`)
+> **Estado**: Lista
+> **Capa**: Funcionalidad
+> **Tipo**: Integración
+> **Estimación**: S
+> **Rama**: sesion/dev-terraformacion-040
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-17
+
+## Contexto
+**Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), regla 16
+**Pruebas**: criterios de abajo
+**Requisitos**: TR-terra-002
+**ADR**: ADR-0012 (aprobado), D1, D11 y D12; ADR-0006 (aprobado); ADR-0029 — raíz de composición (aprobado)
+**Resumen del ADR**: lo guardado nombra el contenido por su ID de texto, así que un mod puede desplazar los enteros de carga sin invalidar la partida; cargar y seguir da el mismo hash.
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Defecto** (entra con la épica congelada como defecto con test): hallazgo 1 de la revisión de la [022a](historia-022a-guardado-de-encargos-tramos-y-muros.md).
+**Comprobado en el código (2026-12-17, `main` en 0db8a3ea)**:
+- El guardado ya va por ID de texto: `WorkOrderContentWriter` y `WorkOrderContentReader` en `WorkOrders.Saving.cs` (022a). El hash no: `WorkOrders.WriteState` llama a `Segments.WriteState` y `Walls.WriteState`, que escriben enteros de carga.
+- Enteros de carga que entran hoy en el hash: el sustrato (byte) de cada capa de una reserva; `ResourceId`, los índices de valor discreto y los índices de atributo continuo de cada `LotVariant` en reservas y tierra comprometida (`Segments.cs`); y el índice de material de cada muro (`Walls.cs`).
+- `WorldLoader` compara el hash del mundo cargado con el de la partida y, si difieren, la rechaza como dañada.
+- `OpenSteps.Save` solo escribe celdas y enumerados del código: no hay que cambiarlo. `Stockpiles.WriteState` no escribe ningún entero de contenido.
+- El test `Content_is_saved_by_text_id_so_other_load_integers_mean_the_same` cubre la importación con otros enteros, pero no compara el hash: por eso el defecto pasa en verde.
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: IDs de texto estables en lo que se guarda y se hashea; orden canónico ordinal.
+- Prohibido: hashear enteros asignados al cargar el contenido.
+
+## Criterios de aceptación
+- [ ] CA-T040-1 (reproduce el defecto, se escribe primero): GIVEN un mundo con un encargo cuyo tramo tiene una reserva de `earth`, guardado con un catálogo WHEN se carga por `WorldLoader` con el mismo catálogo más un recurso que ordena antes (`clay_brick`) THEN la carga se acepta. Antes del arreglo se rechaza porque el hash no coincide.
+- [ ] CA-T040-2: GIVEN la misma partida WHEN se carga con los sustratos en otro orden de byte THEN la carga se acepta y el hash de `WorkOrders` es igual al guardado.
+- [ ] CA-T040-3: GIVEN un muro de `stone` WHEN se carga con la lista de materiales de muro en otro orden THEN la carga se acepta y el muro sigue siendo de `stone`.
+- [ ] CA-T040-4: GIVEN tierra comprometida de una variante con un atributo discreto y otro continuo WHEN se carga con un catálogo que añade un atributo delante en la lista y un valor delante en los del discreto, sin quitar nada de lo guardado, THEN el hash es igual. Si el mod cambia el número de atributos discretos del recurso, sigue valiendo lo que ya hace 022a (se rechaza) y esta historia no lo cambia.
+- [ ] CA-T040-5: el orden en que se hashean fuentes, capas y muros no depende de ningún entero de carga (caso con dos recursos cuyo orden numérico se invierte entre los dos catálogos).
+- [ ] CA-T040-6: el hash sigue distinguiendo el contenido: dos estados iguales salvo el recurso de una fuente, el sustrato de una capa o el material de un muro dan hashes distintos.
+- [ ] CA-T040-7: la versión 1 de la sección guardada no cambia: los bytes de `ExportState` para un estado fijo son los mismos que en `main` (valor tomado antes del cambio). Solo cambia `WriteState`.
+
+## Hash montado
+**Lo cambia a propósito**: `The_hash_of_a_state_already_covered_has_not_changed` (CA-T022a-7) se sustituye por el valor nuevo, igual en dos ejecuciones. Terraformación todavía no está en la raíz, así que va **antes** de [montaje 020b](../montaje/historia-020b-terraformacion-montada.md): la sección se monta ya con el hash nuevo y la línea base se renueva **una sola vez**, allí, con OK del usuario (017, D18). Si al implementarla 020b ya estuviera integrada, la renovación con OK del usuario es de esta historia.
+
+## Notas de implementación
+- `[PREGUNTA: aplicada la recomendada — WriteState escribe la misma codificación que ExportState (listas ordenadas de IDs de texto delante y posiciones en ellas), reutilizando WorkOrderContentWriter; la alternativa es escribir el ID de texto en cada referencia, que duplica la codificación]`.
+- `[PREGUNTA: aplicada la recomendada — unos WorkOrders construidos sin WorkOrderSaveContent pueden hashearse mientras ninguna fila nombre contenido (lo usan tests con new WorkOrders()) y lanzan InvalidOperationException si alguna lo nombra; la alternativa es exigir el contenido en el constructor, que toca muchos tests]`.
+- No se migran partidas: ninguna partida del juego contiene todavía esta sección.
+- Si `LiveOutcrops` (022b) acaba hasheando algún entero de carga, se anota y se consulta: no está en esta historia.
+
+## Fuera de alcance
+- Registrar la sección en la raíz (montaje 020b). Acopios y afloramientos (022b). Migraciones. Cambiar el formato guardado. Muros editables.
+
+## Archivos (4 de producción)
+- src/Simulation/World/Terraforming/WorkOrders.cs
+- src/Simulation/World/Terraforming/WorkOrders.Saving.cs
+- src/Simulation/World/Terraforming/Segments.cs
+- src/Simulation/World/Terraforming/Walls.cs
+- tests/Simulation.Tests/World/Terraforming/WorkOrdersStableHashTests.cs (nuevo)
+- tests/Simulation.Tests/World/Terraforming/WorkOrdersSavingTests.cs (valor del hash de CA-T022a-7)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit que reproduce el rechazo erróneo, escrito antes que el arreglo y en verde después.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: [022a](historia-022a-guardado-de-encargos-tramos-y-muros.md) (integrada). No comparte archivos de producción con la [022b](historia-022b-guardado-de-acopios-y-afloramientos.md).
+- Desbloquea: [montaje 020b](../montaje/historia-020b-terraformacion-montada.md) (va antes, para no renovar la línea base dos veces).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (El hash cambia a propósito: ver «Hash montado».)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
