@@ -1,11 +1,11 @@
 # Historia 033: Las horas de retirar una planta, en `data/`
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-033
+> **Rama**: sesion/r245-montaje-033
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
@@ -48,7 +48,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga el valor, escrito antes que el cambio y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con solo la firma `PlantRemoval` sin `required`, sin binding ni datos.
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~PlantRemovalDataTests"` → 5 fallan, 2 pasan:
+- `BaseData_PlantRemoval_HasTheApprovedValue`: `Assert.Equal() Failure: Expected: Duration { Milliseconds = 3600000 } Actual: Duration { Milliseconds = 0 }`
+- `Load_PlantRemovalMissingOrOutOfRange_IsRejectedNamingTheKey(null)`: `Assert.Contains() Failure: Filter not matched in collection: []`
+- `Load_PlantRemovalAtTheEndsOfTheRange_IsAccepted("0.1")` y `("8")`: `Assert.Empty() Failure: [plant_removal_h] key not allowed`
+- `WriteCanonical_TablesThatDifferOnlyInThePlantRemoval_HaveDifferentHashes`: `Assert.NotEqual() Failure: Strings are equal`
+- Pasan ya los casos `0` y `9`: antes del cambio la clave se rechaza entera.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
