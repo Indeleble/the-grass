@@ -1,11 +1,11 @@
 # Historia 023: Órdenes, muros y acopios para la tasación: tipo y publicador
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-herramientas-023
+> **Rama**: sesion/r252-herramientas-023
 > **Sesión**: Opus (lectores compartidos con la simulación)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
@@ -44,7 +44,15 @@ Registrar el publicador en la raíz (024); los lectores de la captura (015b-2); 
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación.
+
+**Fallo inicial** (con firmas que compilan y publican un objeto vacío): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~EarthworksPublisherTests"`. Fallan por aserción, por ejemplo:
+- `StoresOn_GivesWhatTheClearingGivesInTheSameOrder(cells: "100 400")`: `Assert.Equal() Failure: Collections differ` · `Expected: ["2:100", "901:100"]` · `Actual: []`
+- `AutomaticsFor_GivesWhatTheSurplusOfTheStateGives(kind: "partly full")`: `Assert.Equal() Failure: Collections differ` · `Expected: [0, 1, 1, 2]` · `Actual: []`
+- `Publish_SharesTheUnfinishedOrdersByAscendingIdWithTheirFootprints`: `Expected: [1, 2, 3, 5]` · `Actual: []`
+- `TheHash_IsTheSameWithAndWithoutThePublisher`: `Expected: 4` · `Actual: 0`
+
+**Verde final**: —
 
 ## Dependencias
 - Depende de: nada pendiente (encargos, muros y acopios existen en el código). No espera a la raíz.
