@@ -55,6 +55,21 @@ public sealed partial class RoadNetwork
     /// <summary>Every section, final ones included, in ascending id order.</summary>
     public IReadOnlyList<RoadSectionId> SectionIds => _sections.Ids.ToArray();
 
+    /// <summary>Every node, in ascending id order.</summary>
+    internal ReadOnlySpan<RoadNodeId> NodeIds => _nodes.Ids;
+
+    /// <summary>
+    /// Grows with every change of a node, of a section or of its condition, so that the publisher knows when
+    /// to build again. It is not state: it is neither hashed nor saved.
+    /// </summary>
+    internal long Revision { get; private set; }
+
+    internal int ChunksX => _chunksX;
+
+    internal int ChunksZ => _chunksZ;
+
+    internal int ChunkSideMm => _chunkSideMm;
+
     public RoadId AddRoad() => _roads.Add();
 
     public RoadNodeId AddNode(Mm2 position, int heightTenthMm)
@@ -62,6 +77,7 @@ public sealed partial class RoadNetwork
         ThrowIfOutsideTheMap(position);
         var id = _nodes.Add();
         _nodeData[_nodes.Count - 1] = new(position, heightTenthMm);
+        Revision++;
 
         return id;
     }
@@ -166,6 +182,7 @@ public sealed partial class RoadNetwork
         }
 
         _conditions[row] = next;
+        Revision++;
         if (next.State != RoadSectionState.BeingReplaced)
         {
             _replacements[row] = default;
@@ -204,6 +221,7 @@ public sealed partial class RoadNetwork
         }
 
         _conditions[row] = condition with { IsCut = isCut };
+        Revision++;
     }
 
     /// <summary>
@@ -243,6 +261,7 @@ public sealed partial class RoadNetwork
 
         _sections.MarkRemoved(row);
         _sections.Compact();
+        Revision++;
     }
 
     /// <summary>The canonical export: tables in a fixed order, rows by id, no derived index.</summary>
@@ -324,6 +343,7 @@ public sealed partial class RoadNetwork
         _workOrders[row] = default;
         _replacements[row] = default;
         _chunks.Add(id.Value, axis);
+        Revision++;
 
         return id;
     }

@@ -75,6 +75,7 @@ public sealed partial class RoadNetwork : ISavableState
     public void RebuildDerived(ILoadContext context)
     {
         _chunks = new(_chunksX, _chunksZ, _chunkSideMm);
+        Revision++;
         for (var row = 0; row < _sections.Count; row++)
         {
             var axis = AxisOf(_sectionData[row]);

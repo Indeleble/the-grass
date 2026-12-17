@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Roads;
 
 namespace TheGrass.Simulation.Publication;
 
@@ -58,20 +60,69 @@ public readonly record struct PublishedRoadSection(
 /// </summary>
 public sealed class PublishedRoadNetwork : SharedSnapshot
 {
-    public IReadOnlyList<PublishedRoadNode> Nodes => throw new NotImplementedException();
+    private readonly PublishedRoadNode[] _nodes;
+    private readonly PublishedRoadSection[] _sections;
+    // Both in the order of the arrays above, so that an id is found by binary search.
+    private readonly long[] _nodeIds;
+    private readonly long[] _sectionIds;
+    private readonly Mm2[][] _axes;
+    private readonly long[][] _sectionsByChunk;
+    private readonly int _chunksX;
+    private readonly int _chunksZ;
+    private readonly int _chunkSideMm;
 
-    public IReadOnlyList<PublishedRoadSection> Sections => throw new NotImplementedException();
+    internal PublishedRoadNetwork(
+        PublishedRoadNode[] nodes,
+        PublishedRoadSection[] sections,
+        Mm2[][] axes,
+        (int X, int Z, int SideMm, long[][] Sections) chunks)
+    {
+        (_nodes, _sections, _axes) = (nodes, sections, axes);
+        (_chunksX, _chunksZ, _chunkSideMm, _sectionsByChunk) = chunks;
+        _nodeIds = [.. nodes.Select(node => node.Id)];
+        _sectionIds = [.. sections.Select(section => section.Id)];
+        Nodes = Array.AsReadOnly(nodes);
+        Sections = Array.AsReadOnly(sections);
+    }
 
-    public PublishedRoadNode Node(long id) => throw new NotImplementedException();
+    public IReadOnlyList<PublishedRoadNode> Nodes { get; }
 
-    public PublishedRoadSection Section(long id) => throw new NotImplementedException();
+    public IReadOnlyList<PublishedRoadSection> Sections { get; }
+
+    /// <exception cref="InvalidOperationException">No such node.</exception>
+    public PublishedRoadNode Node(long id) => _nodes[RowOf(_nodeIds, id, "node")];
+
+    /// <exception cref="InvalidOperationException">No such section.</exception>
+    public PublishedRoadSection Section(long id) => _sections[RowOf(_sectionIds, id, "section")];
 
     /// <summary>The sampled axis of a section, from its start node to its end node.</summary>
-    public ReadOnlyMemory<Mm2> Axis(long id) => throw new NotImplementedException();
+    /// <exception cref="InvalidOperationException">No such section.</exception>
+    public ReadOnlyMemory<Mm2> Axis(long id) => _axes[RowOf(_sectionIds, id, "section")];
 
     /// <summary>
     /// The sections not in a final state whose axis may pass through the box, in ascending id order: what the
     /// network of the state answered in that step.
     /// </summary>
-    public IReadOnlyList<long> SectionsNear(Mm2 min, Mm2 max) => throw new NotImplementedException();
+    public IReadOnlyList<long> SectionsNear(Mm2 min, Mm2 max)
+    {
+        var found = new SortedSet<long>();
+        var (west, east) = RoadNetwork.ChunkRange(min.X, max.X, _chunksX, _chunkSideMm);
+        var (north, south) = RoadNetwork.ChunkRange(min.Z, max.Z, _chunksZ, _chunkSideMm);
+        for (var z = north; z <= south; z++)
+        {
+            for (var x = west; x <= east; x++)
+            {
+                found.UnionWith(_sectionsByChunk[(z * _chunksX) + x]);
+            }
+        }
+
+        return [.. found];
+    }
+
+    private static int RowOf(long[] ids, long id, string what)
+    {
+        var row = Array.BinarySearch(ids, id);
+
+        return row >= 0 ? row : throw new InvalidOperationException($"There is no published road {what} {id}.");
+    }
 }
