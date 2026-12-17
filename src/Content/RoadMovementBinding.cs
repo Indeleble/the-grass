@@ -32,6 +32,7 @@ public static class RoadMovementBinding
             WaterHysteresisM = root.Real("water_hysteresis_m"),
             MaxVegetationSlowdown = root.Factor("max_vegetation_slowdown"),
             MaxTerrainAdjustmentM = root.Real("max_terrain_adjustment_m"),
+            SmoothingLengthM = root.Real("smoothing_length_m"),
         };
     }
 
