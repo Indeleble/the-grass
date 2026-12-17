@@ -497,27 +497,11 @@ public sealed partial class WorkOrders : IHashableState
 
         foreach (var row in _table.LiveRows)
         {
-            WriteOpenSteps(writer, OpenStepsAt(row));
+            OpenSteps.Save(writer, OpenStepsAt(row));
         }
 
         Segments.WriteState(writer);
         Walls.WriteState(writer);
-    }
-
-    private static void WriteOpenSteps(ICanonicalWriter writer, ImmutableArray<OpenStep> steps)
-    {
-        writer.WriteCount(steps.Length);
-        foreach (var (edge, cause, cells) in steps)
-        {
-            writer.Write(edge.Cell.Value);
-            writer.Write((byte)edge.Kind);
-            writer.Write((byte)cause);
-            writer.WriteCount(cells.Length);
-            foreach (var cell in cells)
-            {
-                writer.Write(cell.Value);
-            }
-        }
     }
 
     // The transition table of an order. "Confirmed to finished" is only for an order without changes, which
