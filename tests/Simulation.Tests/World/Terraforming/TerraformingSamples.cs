@@ -25,6 +25,7 @@ internal static class TerraformingSamples
         StockpileCapacity = new Volume(2_000_000_000),
         StockpilePreparation = new Duration(28_800_000),
         UnderwaterHysteresisM = 0.02,
+        PlantRemoval = new Duration(3_600_000),
     };
 
     public static WallMaterialParameters Wall(string id) =>
