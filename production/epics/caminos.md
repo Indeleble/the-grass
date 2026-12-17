@@ -69,7 +69,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 019 | Conectividad por sectores y zonas | Lógica | Hecha | 0014 | P-R |
 | 020 | Rescate del colono sin salida | Integración | Bloqueada (montaje 034) | 0014 | P-R |
 | 021 | Guardado y hash de caminos (partida en 021a y 021b) | — | Partida | — | — |
-| 021a | Guardado y hash de la red de caminos | Integración | Lista | 0012, 0006 | P-R |
+| 021a | Guardado y hash de la red de caminos | Integración | Hecha | 0012, 0006 | P-R |
 | 021b | Guardado de uso, barro, agua de sitio y pasos de la rejilla | Integración | Lista | 0012, 0014 | P-R |
 | 022 | Determinismo de la red | Integración | Bloqueada (021a, montaje 019b) | 0002, 0003 | — |
 | 023 | Agua de un sitio | Integración | Hecha | 0014, 0010 | P-R |
