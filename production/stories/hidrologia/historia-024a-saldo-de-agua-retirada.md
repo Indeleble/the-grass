@@ -12,7 +12,7 @@
 ## Contexto
 Parte 1 de 2 de la [024](historia-024-aportes-y-saldo-de-agua.md), partida el 2026-12-17: contada contra el código de `main`, la ficha entera tocaba 6 archivos de producción. Aquí van el saldo y su estado; en la 024, los aportes por las peticiones.
 
-**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Condición previa: concedido** (`src/Simulation/Water/`; permiso del usuario, D128, 2026-12-17, «doy permisos»).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 12 y casos límite
 **Pruebas**: `pruebas.md` (en borrador), CA-15d, CA-15e, CA-15f, CA-15i (parte pura), CA-15k
 **Requisitos**: TR-agua-020

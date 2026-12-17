@@ -7,10 +7,10 @@
 > **Estimación**: M
 > **Rama**: historia/hidrologia-026-inundacion
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
-**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Condición previa: concedido** (`src/Simulation/Water/`; permiso del usuario, D128, 2026-12-17, «doy permisos»).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 14
 **Pruebas**: `pruebas.md` (en borrador), CA-17a, CA-17b, CA-17c, CA-17d, CA-47
 **Requisitos**: TR-agua-021
@@ -30,8 +30,13 @@
 - [ ] CA-17d: la orilla es la más alta de los puntos cercanos dentro de `tolerancia_orilla_m`.
 - [ ] CA-47: listas de entradas y salidas.
 - [ ] Determinismo de las listas: la de entradas y la de salidas van en orden creciente de índice de celda y son idénticas, elemento a elemento, en dos ejecuciones con la misma lámina y con el cauce y sus puntos pasados en otro orden.
+- [ ] La histéresis es estado y sobrevive al guardado: GIVEN el escenario de CA-17b con la celda ya Inundada y la superficie en la orilla + 0,17 (dentro de la banda), y otra celda nunca inundada con la superficie a esa misma altura sobre su orilla WHEN se guarda, se carga y se evalúa el día siguiente THEN la primera sigue Inundado, la segunda sigue sin inundar, y el hash y las listas de entradas y salidas son iguales a los de la misma partida seguida sin guardar.
+
+## Hash montado
+Toca `CellWaterStates`, que **ya está montado en la raíz** (`SessionWater.cs`), **entra en el hash** (`WaterStateHashing.WriteState`) y **se guarda** (`WriteState` / `ReadState`). Inundado, o lo que se añada para la histéresis, tiene que entrar en los dos. Sin ninguna celda inundada, los bytes hasheados y guardados de un estado fijo no cambian (test con el valor tomado antes del cambio) y el soak solo se compara. Si el hash de la partida de la línea base cambia, se para: renovarla pide OK del usuario (017, D18).
 
 ## Notas de implementación
+- `[PREGUNTA: aplicada la recomendada — la histéresis se guarda como el propio estado Inundado de la celda en CellWaterStates, sin columna nueva, así que no cambia el formato de la sección]`.
 - La línea central del cauce con su fondo y profundidad llega como argumento (generación).
 - Manifiesto 2026-12-12b (ADR-0029 D3, D4): si la evaluación entra como proceso nuevo o con una arista nueva, la registra la raíz y se actualiza la lista dorada de orden.
 

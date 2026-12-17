@@ -1,7 +1,7 @@
 # Historia 019a-2: Los comandos de caminos y sus huellas en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a 019a-1 y 020b)
+> **Estado**: Bloqueada (espera a 019a-1, 020b y terraformación 041)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -24,7 +24,7 @@
 - [ ] CA-MON019a2-1: `GameSession.Build` registra con su handler y su códec `roads.build`, `roads.cancel`, `roads.move_node`, `roads.split_section`, `roads.delete_segment` y `roads.dismantle`; quitar un códec hace fallar `Build` nombrando el comando.
 - [ ] CA-MON019a2-2: un `roads.build` en un mundo montado por la raíz, sobre terreno que pide desmonte, crea el tramo en `ConfirmedNotStarted` y su encargo de terraformación, sin dobles de terraformación.
 - [ ] CA-MON019a2-3: con ese camino confirmado, guardar, cargar y continuar da el mismo hash.
-- [ ] CA-MON019a2-4: `RoadFootprints` implementa `IRoadFootprintReader` sobre la red. GIVEN un tramo vivo con encargo THEN `At` de una celda de su huella lo devuelve con su grupo, su estado (`NotStarted`, `UnderConstruction`, `Built` o `Replacing`), su franja, su cota prevista y sus nodos, por identificador ascendente; `At` de una celda fuera devuelve vacío; un tramo en estado final no aparece.
+- [ ] CA-MON019a2-4: `RoadFootprints` implementa `IRoadFootprintReader` sobre la red y sobre la lectura del encargo de [terraformación 041](../terraformacion/historia-041-lector-de-huella-y-cotas-del-encargo-de-un-camino.md). GIVEN un tramo vivo con encargo THEN `At` de una celda de su huella lo devuelve con su grupo, su estado (`NotStarted`, `UnderConstruction`, `Built` o `Replacing`), su franja, su cota prevista y sus nodos, por identificador ascendente; `At` de una celda fuera devuelve vacío; un tramo en estado final no aparece. La huella es la que da la 041; la franja, las celdas de `RoadPlanSurface` para el eje y el ancho guardados en la red; la cota prevista de una celda de la franja, la objetivo de la 041. Un caso con una celda de la franja que ya estaba a su cota (el encargo no la cambia) devuelve la superficie de esa celda.
 - [ ] CA-MON019a2-5: la raíz pone esa `RoadFootprints` en la referencia diferida que deja preparada la 020b, sin tocar `SessionTerraforming.cs`.
 - [ ] CA-MON019a2-6: `roads` deja de estar en `AbsentSystems`: se quita su entrada de `SessionPorts.AbsentSystems`.
 
@@ -34,7 +34,8 @@
 ## Notas de implementación
 - La raíz solo conecta. `RoadFootprints` es comportamiento de caminos y vive en `src/Simulation/Roads/`. Si falta un `Register`, un códec o un handler en caminos, se para y se consulta.
 - Los handlers se registran desde `SessionRoads`, llamado por `GameSession`: `SessionStates.cs` no se toca.
-- La franja y la cota prevista de un tramo se derivan de lo guardado en la red y de su encargo; no se añade estado nuevo. Si no se pueden derivar, se para y se consulta.
+- La franja y la cota prevista de un tramo se derivan de lo guardado en la red y de su encargo; no se añade estado nuevo. `IRoadWorkOrders` no expone hoy la huella ni las cotas (`_footprints` es privado): las da terraformación 041, antes que esta historia. Aquí no se toca `src/Simulation/World/Terraforming/`; siguen siendo 5 archivos de producción (recontado el 2026-12-17). Si aun así algo no se puede derivar, se para y se consulta.
+- `[PREGUNTA: aplicada la recomendada — una celda de la franja sin cota en su encargo toma la del encargo de otro tramo del mismo grupo si la planea (la comparte con el de identificador menor) y, si ninguno la cambia, la superficie actual leída por ITerrainReader]`.
 - El ciclo terraformación ↔ caminos (caminos pide encargos, terraformación lee huellas) se cierra en `GameSession` con esa referencia diferida.
 
 ## Fuera de alcance
@@ -59,7 +60,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [019a-1](historia-019a-1-red-de-caminos-en-la-raiz.md) y [020b](historia-020b-terraformacion-montada.md) (le da `IRoadWorkOrders` y la referencia diferida de huellas).
+- Depende de: [019a-1](historia-019a-1-red-de-caminos-en-la-raiz.md), [020b](historia-020b-terraformacion-montada.md) (le da `IRoadWorkOrders` y la referencia diferida de huellas) y [terraformación 041](../terraformacion/historia-041-lector-de-huella-y-cotas-del-encargo-de-un-camino.md) (lector de huella y cotas del encargo).
 - Desbloquea: [019b](historia-019b-obra-de-caminos-hasta-construido.md); herramientas 013b.
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -1,13 +1,13 @@
 # Historia 020: Rescate del colono sin salida
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (espera a montaje 034)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/caminos-020-rescate
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 8 (rescate)
@@ -34,6 +34,7 @@
 
 ## Notas de implementación
 - Posiciones y destinos de colonos por un puerto (doble de colonos).
+- El radio se lee de `RoadMovementParameters` (`rescue_max_radius_m`), que añade [montaje 034](../montaje/historia-034-radio-de-rescate-en-datos.md): esta historia no toca `data/`, esquemas ni bindings y sigue en 4 archivos. `[PREGUNTA: aplicada la recomendada — el radio sale a una historia de datos pequeña; con clave, esquema y binding aquí, serían 8 archivos]`.
 - `RescueCommand.cs` declara el comando y su `Register`; `roads.rescue` declara su `ProcessDeclaration` (final de la fase 2). Los dos registros reales son de [montaje 019c](../montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md).
 
 ## Hash montado
@@ -58,7 +59,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: ninguna sin hacer. Hechas: [019](historia-019-conectividad-por-sectores.md) y [014](historia-014-uso-y-senderos.md) (CA-53h).
+- Depende de: [montaje 034](../montaje/historia-034-radio-de-rescate-en-datos.md) (el radio en `data/`). Hechas: [019](historia-019-conectividad-por-sectores.md) y [014](historia-014-uso-y-senderos.md) (CA-53h).
 - Desbloquea: [montaje 019c](../montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md). Fuera de la ruta hacia ver un camino construido.
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-16
 
 ## Contexto
-**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Condición previa: concedido** (`src/Simulation/Water/`; permiso del usuario, D128, 2026-12-17, «doy permisos»).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), F0
 **Pruebas**: `pruebas.md` (en borrador), CA-41
 **Requisitos**: TR-agua-017

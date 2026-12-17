@@ -1,5 +1,5 @@
 # Épica: Caminos
-> **Capa**: Funcionalidad · **Estado**: Congelada (recorte del 2026-12-16: la pasarela pasa a [pasarelas](pasarelas.md)) · **Historias**: 38 (30 hechas, 3 listas, 1 bloqueada y 4 partidas; más 9 aplazadas en pasarelas; contadas el 2026-12-16, con la 021 partida y la 029c movida); historia previa: 45 (el 2026-12-16 se añadieron 029a a 029g: 5 listas y 2 bloqueadas; antes, 38: 23 implementadas sin cerrar, 5 listas, 7 bloqueadas y 3 partidas, contadas en las cabeceras el 2026-12-14; la 010 partida en 010a a 010d, D72; la 010b en 010b-1 a 010b-3, D77; y la 024 en 024a a 024c, D110, 2026-12-14; el estado de cada una, en la tabla)
+> **Capa**: Funcionalidad · **Estado**: Congelada (recorte del 2026-12-16: la pasarela pasa a [pasarelas](pasarelas.md)) · **Historias**: 38 (30 hechas, 2 listas, 2 bloqueadas y 4 partidas; más 9 aplazadas en pasarelas; contadas el 2026-12-16, con la 021 partida y la 029c movida); historia previa: 45 (el 2026-12-16 se añadieron 029a a 029g: 5 listas y 2 bloqueadas; antes, 38: 23 implementadas sin cerrar, 5 listas, 7 bloqueadas y 3 partidas, contadas en las cabeceras el 2026-12-14; la 010 partida en 010a a 010d, D72; la 010b en 010b-1 a 010b-3, D77; y la 024 en 024a a 024c, D110, 2026-12-14; el estado de cada una, en la tabla)
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**) · **Módulo**: Caminos (`TheGrass.Simulation.Roads`; código compartido en `Simulation.Geometry`, `Preview` y `Routing`)
 > **Manifiesto de control**: 2026-12-12b (las historias hechas citan el anterior) · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]`
 > Corregida el 2026-12-12 (sesión r8-historias) según `production/informes/revisiones/historias-hidrologia-caminos-2026-12-12.md` y las decisiones D2 y D3 de `production/informes/decisiones-2026-12-12.md`.
@@ -67,7 +67,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 016 | Rejilla de rutas derivada | Integración | Hecha | 0014 | P-R |
 | 017 | Pasarela: validación del plano | Lógica | Hecha | 0016 | P-R |
 | 019 | Conectividad por sectores y zonas | Lógica | Hecha | 0014 | P-R |
-| 020 | Rescate del colono sin salida | Integración | Lista | 0014 | P-R |
+| 020 | Rescate del colono sin salida | Integración | Bloqueada (montaje 034) | 0014 | P-R |
 | 021 | Guardado y hash de caminos (partida en 021a y 021b) | — | Partida | — | — |
 | 021a | Guardado y hash de la red de caminos | Integración | Lista | 0012, 0006 | P-R |
 | 021b | Guardado de uso, barro, agua de sitio y pasos de la rejilla | Integración | Lista | 0012, 0014 | P-R |
@@ -98,7 +98,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 2. Terraformación 001 a 009 y 014a → **010a** (en paralelo con terraformación 014c) → **010b-1** y **010b-2** (a la vez) → **010b-3** → **010c** → 011 (→ terraformación 014b). La 010d, tras 017, 024a a 024c y 018. El montaje en la partida es `montaje/historia-019`. Donde otra historia dice «depende de la 010»: 016 y 021, de la 010b-3; 011, de la 010b-3 y la 010c. Un corte en T o en X sobre un tramo con la obra sin terminar se rechaza (D78); levantarlo no tiene historia.
 3. 012 (con el traslado de `RoadMovementParameters`) · 013 · 014 → 015.
 4. 016 → 023 → 019 → 020; 017 → 024a → 024b; 024c, tras 024a y 016; 018, tras las tres partes de la 024.
-5. 021a, 021b y 020, en paralelo y ya. 021a → montaje 019a → montaje 019b → 022. La 020 y la 021b → montaje 019c.
+5. 021a y 021b, en paralelo y ya; la 020, tras montaje 034 (el radio de rescate en `data/`). 021a → montaje 019a → montaje 019b → 022. La 020 y la 021b → montaje 019c.
 6. La pasarela, con su orden, en la épica [pasarelas](pasarelas.md).
 
 ## Definición de hecho de la épica
