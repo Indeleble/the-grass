@@ -31,7 +31,7 @@
 
 ## Notas de implementación
 - Los valores por material de muro (madera, piedra) van aquí, indexados por el ID del recurso de material.
-- `horas_retirar_planta` es de recolección (`plant_removal_h`) y `dias_atasco_aviso` de obras (`stall_alert_days`): aquí no se definen, porque `ParameterOwnership` exige un dueño por parámetro. Quien los use los cita (`x-cites`) cuando exista su tabla, o los recibe como argumento hasta entonces.
+- `horas_retirar_planta` (`plant_removal_h`) es de terraformación desde montaje 033 (2026-12-17; antes se atribuía a recolección) y `dias_atasco_aviso` de obras (`stall_alert_days`): aquí no se definen, porque `ParameterOwnership` exige un dueño por parámetro. Quien los use los cita (`x-cites`) cuando exista su tabla, o los recibe como argumento hasta entonces.
 - Registrar la tabla obliga a tocar los tres cargadores de `data/`: `tools/SimCli/Program.cs` (`LoadContent`), `DataFolderTests.LoadBaseGame` y la lista duplicada de `WorldTimeDataTests`. Cuando exista la raíz de composición de ADR-0029, el registro de SimCli irá allí.
 
 ## Fuera de alcance
