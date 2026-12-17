@@ -1,13 +1,13 @@
 # Historia 023: Acuífero por tramos y descarga
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-023-acuifero
+> **Rama**: sesion/r249-hidrologia-023
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Condición previa: concedido** (`src/Simulation/Water/`; permiso del usuario, D128, 2026-12-17, «doy permisos»).
@@ -48,7 +48,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Water.AquiferTests"`, con firmas vacías. Los 32 casos fallan por su aserción:
+```
+TwoKilometresOfChannelMakeFourReaches: Assert.Equal() Failure: Values differ  Expected: 4  Actual: 0
+AHundredThousandCubicMetresDischarge995InOneNaturalDay: Assert.Single() Failure: The collection was empty
+PercolationEntersAsAConstantRateAlongTheDay: Assert.InRange() Failure  Range: (582,35456 - 582,35476)  Actual: 0
+AReachStartsAtTheInitialFractionOfItsCapacity: Assert.Equal() Failure  Expected: 983040000  Actual: 0
+DuringSettlementTheVolumeDoesNotChangeAndTheDischargeIsThatOfTheFixedVolume: Assert.Single() Failure: The collection was empty
+EveryChannelAndPondCellOfTheReachGetsTheSameInEveryStep: Assert.Equal() Failure: Collections differ
+AReachWithoutChannelCellsCannotBeGivenDischarge: Assert.Throws() Failure: No exception was thrown
+Con error! - Con error: 32, Superado: 0, Omitido: 0, Total: 32
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
