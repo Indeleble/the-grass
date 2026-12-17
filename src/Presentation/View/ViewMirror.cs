@@ -21,8 +21,8 @@ public sealed class ViewMirror
     }
 
     /// <summary>
-    /// Takes the chunks of <paramref name="publication"/>; every publication is applied, in order. Throws
-    /// <see cref="InvalidOperationException"/> for a chunk of a layer that is not replicated.
+    /// Takes the chunks of <paramref name="publication"/>; every publication is applied, in order. Chunks of a
+    /// layer that is not replicated are skipped: one publication serves replicas of different layers.
     /// </summary>
     public void Apply(StepPublication publication)
     {
@@ -52,12 +52,7 @@ public sealed class ViewMirror
     {
         foreach (ref readonly var header in chunks.Headers)
         {
-            if (!_layers.TryGetValue(header.Layer, out var layer))
-            {
-                throw new InvalidOperationException($"Layer {header.Layer.Value} is published but not replicated.");
-            }
-
-            if (header.Version > afterStep)
+            if (header.Version > afterStep && _layers.TryGetValue(header.Layer, out var layer))
             {
                 layer.Apply(chunks, in header);
                 ChunkApplied?.Invoke(header.Layer, header.ChunkIndex);
