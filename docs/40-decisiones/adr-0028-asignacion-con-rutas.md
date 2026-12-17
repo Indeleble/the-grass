@@ -11,6 +11,8 @@ sustituye:
 
 **Aprobado por el usuario el 2026-12-07**, junto con ADR-0014, 0015, 0017, 0018 y 0019.
 
+**Nota del 2026-12-17 (cambio de diseño aprobado por el usuario; no cambia la decisión).** Los porteadores pasan a existir solo donde hay un organizador en activo, y hasta entonces cada colono acarrea lo suyo (`logistica/transporte`, regla 2b). D2 y D3 siguen valiendo cuando hay porteadores. Quedan por resolver en la historia correspondiente: la retirada de porteadores con un viaje o una ronda en curso y la elección de fuente del colono que va a por su propio material. TR-trab-008.
+
 Redactado sin usuario delante (`sesion/corregir-adr`). **Nace de partir ADR-0015** (decidido por el usuario, 2026-12-06, U5, novena ronda de `production/informes/decisiones-2026-12-05.md`): recoge lo que dependía de ADR-0014, es decir, la antigua D6 de ADR-0015 (porteadores y fuentes por coste de camino) y la llegada de su D5 («en el sitio»). Donde había alternativa se ha escrito la recomendada, marcada «asumida por el usuario al aprobar (2026-12-07)» y listada en «Preguntas resueltas». Recoge también los puntos I3.2 a I3.4 de la [revisión de arquitectura del 2026-12-06](../20-arquitectura/revision-arquitectura-2026-12-06.md).
 
 **Corregido el 2026-12-07 (`sesion/corregir-adr-spikes`)** con las cifras de SP-6b ([`spike-rutas-b.md`](../30-investigacion/spike-rutas-b.md), comprobaciones 3, 6 y 7) y las decisiones del usuario de la ronda 11 ([`decisiones-2026-12-07.md`](../../production/informes/decisiones-2026-12-07.md): R1, R3 y R9). Cambian el spike, D3 (valores de ronda revisados), D6 (presupuesto), riesgos, rendimiento y criterios.

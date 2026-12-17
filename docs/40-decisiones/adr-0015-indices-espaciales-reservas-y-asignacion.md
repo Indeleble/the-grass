@@ -11,6 +11,8 @@ sustituye:
 
 **Aprobado por el usuario el 2026-12-07**, junto con ADR-0014, 0017, 0018, 0019 y 0028. Las recomendadas aplicadas quedan marcadas «asumida por el usuario al aprobar (2026-12-07)» y listadas en «Preguntas resueltas». Las notas de corrección siguientes son historial.
 
+**Nota del 2026-12-17 (cambio de diseño aprobado por el usuario; no cambia la decisión).** La cobertura automática de puestos deja de ser global: solo corre dentro del alcance de un organizador en activo, y el resto de asignaciones son órdenes del jugador (`colonos/trabajo`, reglas 36 a 44). D5 sigue valiendo sobre ese conjunto menor. Al hacer la historia de asignación hay que comprobar el encaje de las clases y de la condición «solo si algo cambió» con los eventos nuevos (nombramiento, muerte del organizador, cambio de tope). TR-trab-008.
+
 **Corregido y partido el 2026-12-06 (`sesion/corregir-adr`)** tras la revisión de arquitectura independiente ([`revision-arquitectura-2026-12-06.md`](../20-arquitectura/revision-arquitectura-2026-12-06.md): B1, I1, I3, I5 y G9) y las decisiones del usuario del mismo día (novena ronda de `production/informes/decisiones-2026-12-05.md`):
 - **U1:** las reservas entre sistemas van **por comando**; D3 ya no propone el lote publicado.
 - **U5:** el ADR se **parte**. Aquí queda lo que no depende de ADR-0014: D1 a D4, D5 sin la llegada, D7 a D9. **D6 (porteadores y fuentes por coste de camino) y la llegada de D5 («en el sitio») pasan a [ADR-0028](adr-0028-asignacion-con-rutas.md)**, que depende de ADR-0014 y de este. La numeración D1 a D9 y P1 a P11 se conserva para no romper las citas.
