@@ -182,7 +182,7 @@ public sealed class GameSessionTests
         Assert.Equal(
             [
                 "alerts", "attributes", "buildings", "campsite", "climate", "founders", "health", "logistics",
-                "needs_resources_bridge", "needs_water_source", "roads", "settlement", "settler_transport", "soil",
+                "needs_resources_bridge", "needs_water_source", "roads", "settler_transport", "soil",
                 "soil_moisture", "storage", "work",
             ],
             session.AbsentSystems);

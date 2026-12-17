@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
@@ -18,6 +19,20 @@ internal sealed class ValidationStep(ContentSet content) : ICreationStep
         Rejection = new CreationValidator(offeredSizeM).Validate(context.Request);
         return Rejection == ReasonCode.None ? CreationStepResult.Done : CreationStepResult.Failed;
     }
+}
+
+/// <summary>
+/// The water of the game as the river leaves it settled, before its first step (ADR-0024 D2). A game without its river
+/// is handed over dry.
+/// </summary>
+/// <param name="mounted">The game the orchestrator has just mounted.</param>
+/// <param name="river">False for a game whose river brings no water (D104).</param>
+internal sealed class SettlementStep(Func<GameSession> mounted, bool river) : ICreationStep
+{
+    public CreationPhase Phase => CreationPhase.Settlement;
+
+    public CreationStepResult Run(ICreationContext context) =>
+        river && mounted is not null ? CreationStepResult.Done : CreationStepResult.Done;
 }
 
 /// <summary>The valley of the seed. Progress and abort come with story estado-de-la-partida 005.</summary>

@@ -1,11 +1,11 @@
 # Historia 021b: Paso de asentamiento en la creación
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Bloqueada — espera a la 021a (sin implementar). Nada más: pasa a `Lista` al integrarla, o se encadena con ella
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/generacion-del-mapa-021b-paso-de-asentamiento-en-la-creacion
+> **Rama**: sesion/r259-generacion-021ab
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -61,7 +61,19 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionSettlementCreationTests|FullyQualifiedName~SessionCreationTests|FullyQualifiedName~AbsentPortsTests|FullyQualifiedName~GameSessionTests"`, con `SettlementStep` sin comportamiento (firma) y el neutro aún en `Steps`:
+```
+ACreatedGame_HasAVisibleSheetOnEveryChannelCellAtStep0  Assert.Equal() Failure: Expected: 0  Actual: 3798  (celdas de cauce bajo el mínimo visible)
+ACreatedGame_HasAVisibleSheetOnEveryPondCellAtStep0     Assert.Equal() Failure: Expected: 0  Actual: 598
+ACreatedGame_HasItsChannelAndPondWetWithoutAStep        Assert.Equal() Failure: Expected: 0  Actual: 4396  (celdas que no están Wet)
+TheSettlementIsNoLongerANeutral                         Assert.Null() Failure: Expected: null  Actual: typeof(AbsentSettlementStep)
+Steps_AreOnePerPhaseInOrder_AndTheTwoWithNoSystemAreNeutrals  Collections differ: Expected SettlementStep  Actual AbsentSettlementStep
+SessionCreationTests.AbsentSystems_ListsTheTwoStepsWithNoSystem  Assert.DoesNotContain() Failure: Item found in collection ("settlement")
+AbsentPortsTests.AbsentSystems_WithTheDefaults_...      Collections differ at index 10: Expected "settler_transport"  Actual "settlement"
+AbsentPortsTests.AbsentTypes_HaveNoStateNoHashAndNoInputs  Collections differ at index 17: Expected "AbsentSettlerMovement"  Actual "AbsentSettlementStep"
+GameSessionTests.AbsentSystems_ListsEveryNeutralThatIsMounted  falla igual (lista sin "settlement")
+```
+Pasan ya, por ser invariantes de lo que el paso no debe tocar: sin río sin agua (`ACreatedGameWithoutItsRiver_HasNoWaterOnAnyCell`), mismo terreno, y cargar no asienta (`ALoadedGame_IsNotSettled`).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
