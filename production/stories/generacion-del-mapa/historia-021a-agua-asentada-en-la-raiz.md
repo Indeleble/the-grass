@@ -1,7 +1,7 @@
 # Historia 021a: Agua asentada en la raíz
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -32,14 +32,14 @@ Una operación interna de `GameSession` que asienta el agua de una partida reci�
 ## Criterios de aceptación
 Todos sobre una `GameSession` montada con el valle generado de la semilla `valle-1`, el tamaño ofrecido y el contenido de `data/`. «Visible» es `visible_min_depth_m` de `data/water/hydrology/hydrology.jsonc`.
 
-- [ ] **CA-19a**: antes de asentar, ninguna celda tiene agua; después, **toda** celda de `StaticWater.Channel` tiene en `WaterSimulation.Export().State` una lámina ≥ visible. `Channel` no está vacía (el test lo afirma, para no pasar en vacío).
-- [ ] **CA-19b**: lo mismo para **toda** celda de `StaticWater.Pond`, que no está vacía.
-- [ ] **CA-28**: después de asentar, la cota efectiva de todas las celdas y las seis listas de `StaticWater` son iguales, elemento a elemento, a las de antes, y el hash del valle de la semilla es el mismo que sin asentar.
-- [ ] **D60**: después de asentar y **sin dar ningún paso**, `CellStates.At` es `Wet` y `DaysWithoutSheetAt` es 0 en toda celda de cauce y de charca; una celda sin lámina visible sigue con `DaysWithoutSheetAt` = `CellWaterStates.NeverWet`.
-- [ ] **Resúmenes**: después de asentar y sin dar pasos, los R `PendingSummaries` cuentan celdas mojadas en los trozos del cauce (es con lo que planifican los R primeros pasos y con lo que se publica el techo del agua).
-- [ ] **Determinismo**: dos sesiones de la misma semilla, asentadas, dan el mismo hash del sistema `water`.
-- [ ] **Guardado**: una sesión asentada, guardada en el paso 0 y cargada, da el mismo hash del sistema `water` sin volver a asentar.
-- [ ] **Solo al empezar**: asentar una sesión que ya ha dado un paso se rechaza y su hash no cambia.
+- [x] **CA-19a** (`Settling_LeavesAVisibleSheetOnEveryChannelCell`): antes de asentar, ninguna celda tiene agua; después, **toda** celda de `StaticWater.Channel` tiene en `WaterSimulation.Export().State` una lámina ≥ visible. `Channel` no está vacía (el test lo afirma, para no pasar en vacío).
+- [x] **CA-19b** (`Settling_LeavesAVisibleSheetOnEveryPondCell`): lo mismo para **toda** celda de `StaticWater.Pond`, que no está vacía.
+- [x] **CA-28** (`Settling_ChangesNeitherTheGroundNorTheCellsMeantForWater`): después de asentar, la cota efectiva de todas las celdas y las seis listas de `StaticWater` son iguales, elemento a elemento, a las de antes, y el hash del valle de la semilla es el mismo que sin asentar.
+- [x] **D60** (`Settling_LeavesChannelAndPondWetWithoutRunningAStep`, `Settling_LeavesACellWithoutAVisibleSheetAsNeverWet`): después de asentar y **sin dar ningún paso**, `CellStates.At` es `Wet` y `DaysWithoutSheetAt` es 0 en toda celda de cauce y de charca; una celda sin lámina visible sigue con `DaysWithoutSheetAt` = `CellWaterStates.NeverWet`.
+- [x] **Resúmenes** (`Settling_LeavesThePendingSummariesCountingTheWetChannel`): después de asentar y sin dar pasos, los R `PendingSummaries` cuentan celdas mojadas en los trozos del cauce (es con lo que planifican los R primeros pasos y con lo que se publica el techo del agua).
+- [x] **Determinismo** (`TwoGamesOfTheSameSeed_SettleToTheSameWaterHash`): dos sesiones de la misma semilla, asentadas, dan el mismo hash del sistema `water`.
+- [x] **Guardado** (`ASettledGame_SavedAndLoaded_KeepsItsWaterHash`): una sesión asentada, guardada en el paso 0 y cargada, da el mismo hash del sistema `water` sin volver a asentar.
+- [x] **Solo al empezar** (`SettlingAGameThatHasRunAStep_IsRefusedAndChangesNothing`): asentar una sesión que ya ha dado un paso se rechaza y su hash no cambia.
 
 ## Notas de implementación
 - **D60** (decisión del usuario, `production/informes/decisiones-2026-12-12.md`; deuda 3 de hidrología 025) es el criterio D60 de arriba: no queda nada pendiente de ella.
@@ -59,12 +59,17 @@ Todos sobre una `GameSession` montada con el valle generado de la semilla `valle
 - Nivel de crecida ordinaria (hidrología 028).
 
 ## Archivos
-Contados contra el código del 2026-12-17: 3 de producción.
+Reales: 3 de producción.
 - `src/Simulation/Session/SessionWaterSettlement.cs` (nuevo)
-- `src/Simulation/Session/SessionWater.cs` (`MountedWater` conserva la `WaterSimulation`; `Start` admite el agua con la que se empieza)
-- `src/Simulation/Session/GameSession.cs` (la operación interna)
+- `src/Simulation/Session/SessionWater.cs` (`MountedWater` conserva la `WaterSimulation`; `Start` admite el agua con la que se empieza; `BedOf`)
+- `src/Simulation/Session/GameSession.cs` (`SettleWater()` interna y `WaterSimulation`)
 
 Tests (no cuentan): `tests/Simulation.Tests/Session/SessionWaterSettlementTests.cs`.
+
+## Decisiones propias
+- `GameSession.SettleWater()` rechaza con `InvalidOperationException` si `World.StepCount != 0`.
+- El caudal es `SpringM3PerS` × factor del calendario, como dice la nota de implementación (`SessionWaterSettlement.River`).
+- El estado por celda se evalúa con una foto `WaterSheet` del paso `CompletedSteps` (0) hecha con el agua asentada.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -82,7 +87,9 @@ ASettledGame_SavedAndLoaded_KeepsItsWaterHash           Assert.Equal() Failure: 
 SettlingAGameThatHasRunAStep_IsRefusedAndChangesNothing Assert.IsType() Failure: Value is null  Expected: typeof(System.InvalidOperationException)
 ```
 Pasan ya, por ser invariantes de lo que asentar no debe tocar: `Settling_ChangesNeitherTheGroundNorTheCellsMeantForWater` (CA-28) y `Settling_LeavesACellWithoutAVisibleSheetAsNeverWet`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionWaterSettlementTests"`: 9 de 9 pasan. Rápidas (`Category!=Slow`): 8496 pasan, 0 fallan. `dotnet build` sin warnings y `dotnet format --verify-no-changes` limpios. `tools/comprobar-premisas.ps1`: sin hallazgos. Las lentas de `Session`, `MapGeneration` y `Water` se pasan una vez al final de la cadena (prompt).
+**Hash**: SimCli semilla 1, 1 día: día 1 12:00 `6d3abf55e47410c0`, igual que antes (nadie llama a la operación). Día 1 24:00 `f7f59fff8f79e6dc`. Es la base de comparación de la 021b: `timing total_ms=270371.6` (1080 pasos, río de hoy, con `--per-system`).
+**Hallazgo 1 de hidrología 009**: de las 3798 celdas de cauce, 0 quedan exactamente en el mínimo visible por `RaiseToVisible` (lo imprime `Settling_LeavesAVisibleSheetOnEveryChannelCell`).
 
 ## Dependencias
 - Depende de (todas `Hecha`): hidrología 009, 010, 011 y 025; montaje 018; generación 018 y 020.
@@ -93,3 +100,8 @@ Pasan ya, por ser invariantes de lo que asentar no debe tocar: `Settling_Changes
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SessionWaterSettlement.cs`, `SessionWater.cs`, `GameSession.cs`
+Filtro previo: build sin warnings, format limpio, rápidas en verde (8496), `comprobar-premisas.ps1` sin hallazgos. Arquitectura (sin Godot, sin azar ni reloj, valores de `data/`) y TDD (test `47c6ff2c` antes de la implementación `1ef1a21b`) limpios; cada criterio tiene su test.
+1. `SettleWater` solo comprueba `StepCount != 0`: una partida cargada de un guardado del paso 0 se podría asentar de nuevo y machacaría su agua guardada — Consecuencia: ninguna hoy, porque solo la 021b la llamará, desde la creación — Propuesta: deuda (disparador: cualquier llamador que no sea el paso de creación; entonces rechazar también `LoadsASave`, con su test).
