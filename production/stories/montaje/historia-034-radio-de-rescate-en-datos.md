@@ -1,11 +1,11 @@
 # Historia 034: El radio de rescate de los caminos, en `data/`
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a 032)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-034
+> **Rama**: sesion/r248-montaje-034
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
@@ -49,7 +49,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga el valor, escrito antes que el cambio y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadRescueRadiusDataTests"`, con solo la firma `RescueMaxRadiusM` (sin binding, sin clave, sin hash): 5 fallan, 2 pasan.
+- `BaseData_RescueMaxRadius_HasTheApprovedValue`: `Assert.Equal() Failure: Expected: 20, Actual: 0`
+- `Load_..._MissingOrOutOfRange_...(null)`: `Assert.IsType() Failure: Value is null, Expected: typeof(ContentLoadException)`
+- `Load_..._AtTheEndsOfTheRange_IsAccepted("5")` y `("100")`: `Assert.Null() Failure: [rescue_max_radius_m] key not allowed`
+- `WriteCanonical_TablesThatDifferOnlyInTheRescueMaxRadius_HaveDifferentHashes`: `Assert.NotEqual() Failure: Strings are equal`
+- Pasan ya `("4")` y `("101")`, porque el esquema anterior rechaza la clave entera; con la clave admitida quedan sostenidos por `minimum` y `maximum`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
