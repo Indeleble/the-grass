@@ -14,7 +14,8 @@ public delegate IWaterSolver WaterSolverFactory(
     GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters);
 
 /// <summary>The water of a game: its processes and state, and the ceiling it publishes for the camera.</summary>
-internal sealed record MountedWater(WaterProcesses Processes, WaterCeilingPublisher Ceiling);
+internal sealed record MountedWater(
+    WaterSimulation Simulation, WaterProcesses Processes, WaterCeilingPublisher Ceiling);
 
 /// <summary>
 /// The water of a game, as the root mounts it (story montaje-018). It starts empty: the settled water of a new
@@ -58,7 +59,7 @@ internal static class SessionWater
         // Until the first step, the summary the first step plans with (render 021).
         var ceiling = new WaterCeilingPublisher(
             () => processes.Publication.Summary ?? simulation.Export().PendingSummaries[0]);
-        return new MountedWater(processes, ceiling);
+        return new MountedWater(simulation, processes, ceiling);
     }
 
     // Manning is that of the settlement, so that settling and stepping share one roughness (montaje 029).

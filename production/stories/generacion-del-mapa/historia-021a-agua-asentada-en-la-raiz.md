@@ -1,11 +1,11 @@
 # Historia 021a: Agua asentada en la raíz
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/generacion-del-mapa-021a-agua-asentada-en-la-raiz
+> **Rama**: sesion/r259-generacion-021ab
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -71,7 +71,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionWaterSettlementTests"`, con `GameSession.SettleWater()` sin comportamiento: 7 de 9 fallan, cada uno en su aserción.
+```
+Settling_LeavesAVisibleSheetOnEveryChannelCell          Assert.Equal() Failure: Expected: 0  Actual: 3798   (celdas de cauce bajo el mínimo visible)
+Settling_LeavesAVisibleSheetOnEveryPondCell             Assert.Equal() Failure: Expected: 0  Actual: 598    (celdas de charca bajo el mínimo visible)
+Settling_LeavesChannelAndPondWetWithoutRunningAStep     Assert.Equal() Failure: Expected: 0  Actual: 4396   (celdas que no están Wet)
+Settling_LeavesThePendingSummariesCountingTheWetChannel Assert.All() Failure: 8 out of 8 items in the collection did not pass (WetCells = 0 en los 201 trozos del cauce)
+TwoGamesOfTheSameSeed_SettleToTheSameWaterHash          Assert.NotEqual() Failure: Expected: Not 11114358142329705075  Actual: 11114358142329705075
+ASettledGame_SavedAndLoaded_KeepsItsWaterHash           Assert.Equal() Failure: Expected: 0  Actual: 3798   (la partida cargada no tiene el cauce lleno)
+SettlingAGameThatHasRunAStep_IsRefusedAndChangesNothing Assert.IsType() Failure: Value is null  Expected: typeof(System.InvalidOperationException)
+```
+Pasan ya, por ser invariantes de lo que asentar no debe tocar: `Settling_ChangesNeitherTheGroundNorTheCellsMeantForWater` (CA-28) y `Settling_LeavesACellWithoutAVisibleSheetAsNeverWet`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

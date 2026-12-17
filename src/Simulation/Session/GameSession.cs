@@ -86,6 +86,7 @@ public sealed class GameSession : ICreationWorld
         // Before the handlers: those of terraforming read the water.
         var water = SessionWater.Mount(game, states.Terrain);
         Water = water.Processes;
+        WaterSimulation = water.Simulation;
         RoadFootprints = new DeferredRoadFootprints(request.Ports.RoadFootprints);
         Terraforming = SessionTerraforming.Mount(game, states, Water.Publication, RoadFootprints);
         Roads = SessionRoads.Mount(game, states.Terrain.Shape);
@@ -207,6 +208,14 @@ public sealed class GameSession : ICreationWorld
     internal TerrainGrid Terrain { get; }
 
     internal WaterProcesses Water { get; }
+
+    internal WaterSimulation WaterSimulation { get; }
+
+    /// <summary>Fills a game that has not run a step with its settled water (hydrology rule 16).</summary>
+    internal void SettleWater()
+    {
+        _ = World.StepCount;
+    }
 
     internal RollPurposeRegistry Purposes { get; }
 
