@@ -29,7 +29,8 @@ public sealed partial class RoadNetwork
     private readonly Column<WorkOrderId> _workOrders;
     // The same for no replacement: only a section being replaced names one.
     private readonly Column<RoadSectionId> _replacements;
-    private readonly NetworkChunkIndex _chunks;
+    // Replaced whole when a saved network is loaded.
+    private NetworkChunkIndex _chunks;
     private readonly int _chunksX;
     private readonly int _chunksZ;
     private readonly int _chunkSideMm;
