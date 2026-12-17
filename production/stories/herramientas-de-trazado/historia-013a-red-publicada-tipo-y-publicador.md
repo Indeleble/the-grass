@@ -1,13 +1,13 @@
 # Historia 013a: La red de caminos publicada: tipo y publicador
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-herramientas-013a
+> **Rama**: sesion/r246-herramientas-013a
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Origen**: primera mitad de la [013](historia-013-red-de-caminos-publicada.md) (D114). Es el puerto entre la simulación y sus lectores de la vista (015a, render 022), sin raíz de composición.
@@ -42,7 +42,14 @@ Registrar el publicador en la raíz (013b); los lectores de la captura (015a); p
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación.
+
+**Fallo inicial** (solo firmas; `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadNetworkPublisherTests"`, compila y falla por aserción):
+- `Publish_AfterANewNode_SharesANewObject`, `Publish_SharesTheTypeOfEachSection`, `SectionsNear_GivesWhatTheReaderOfTheStateGivesInTheSameOrder` y los demás que publican: `Assert.Single() Failure: The collection was empty` (la publicación no lleva ningún `PublishedRoadNetwork`).
+- `StateOf_EveryStateOfASection_HasItsOwnPublishedValue`: `NotImplementedException`.
+- Pasan ya con solo firmas, por ser guardas: nombres de los modos, «no se guarda» y el hash sin cambios.
+
+**Verde final**: —
 
 ## Dependencias
 - Depende de: nada pendiente (la red existe en el código). No espera a montaje 019 ni a la pasarela.
