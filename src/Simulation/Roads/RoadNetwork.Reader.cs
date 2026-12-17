@@ -13,8 +13,8 @@ public sealed partial class RoadNetwork : IRoadNetworkReader
     public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max)
     {
         var found = new SortedSet<RoadSectionId>();
-        var (west, east) = ChunkRange(min.X, max.X, _chunksX);
-        var (north, south) = ChunkRange(min.Z, max.Z, _chunksZ);
+        var (west, east) = ChunkRange(min.X, max.X, _chunksX, _chunkSideMm);
+        var (north, south) = ChunkRange(min.Z, max.Z, _chunksZ, _chunkSideMm);
         for (var z = north; z <= south; z++)
         {
             for (var x = west; x <= east; x++)
@@ -27,6 +27,7 @@ public sealed partial class RoadNetwork : IRoadNetworkReader
     }
 
     // A chunk includes its borders, so the chunk a coordinate divides into always holds what is there.
-    private (int First, int Last) ChunkRange(int from, int to, int count) =>
-        (Math.Clamp(from / _chunkSideMm, 0, count - 1), Math.Clamp(to / _chunkSideMm, 0, count - 1));
+    // Shared with the published network, which must answer with the very same chunks.
+    internal static (int First, int Last) ChunkRange(int from, int to, int count, int chunkSideMm) =>
+        (Math.Clamp(from / chunkSideMm, 0, count - 1), Math.Clamp(to / chunkSideMm, 0, count - 1));
 }
