@@ -1,7 +1,7 @@
 # Historia 022: Ocupación y bloqueo por canal de la región, publicados
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -20,10 +20,10 @@
 **Comprobado en el código (main, 2026-12-17)**: `TerrainPublisher` publica de la región solo la columna (`ColumnChunkSet`) y la reenvía por la versión de `TerrainLayerGroup.Column`; la ocupación tiene su propio grupo (`TerrainLayerGroup.Occupancy`) y `IsColumnLocked` se deriva de los canales (`TerrainGrid.cs:85`).
 
 ## Criterios de aceptación
-- [ ] CA-H022-1: GIVEN una vista que declara los trozos 3 y 4 como región THEN la publicación lleva, por celda de esos dos trozos y de ningún otro, los bits de `CellOccupancy` y si la columna está bloqueada por un canal, con los mismos valores que `ITerrainReader` en ese paso.
-- [ ] CA-H022-2: un cambio de ocupación sin cambio de columna reenvía el trozo; un canal nuevo o quitado en una cara de una celda del trozo (también si la cara es de una celda del trozo vecino) reenvía su bloqueo.
-- [ ] CA-H022-3: sin cambios no se reenvía nada; con la región vacía no se publica nada; en pausa, una región nueva sale con `StandAt`, sin ejecutar pasos.
-- [ ] CA-H022-4: el hash es el mismo con y sin región; lo publicado no se guarda.
+- [x] CA-H022-1: GIVEN una vista que declara los trozos 3 y 4 como región THEN la publicación lleva, por celda de esos dos trozos y de ningún otro, los bits de `CellOccupancy` y si la columna está bloqueada por un canal, con los mismos valores que `ITerrainReader` en ese paso. — `Publish_ARegionOfChunksThreeAndFour_*`, `Publish_TheOccupancyOfEachCell_IsThatOfTheReader`, `Publish_TheLockOfEachCell_IsThatOfTheReader`
+- [x] CA-H022-2: un cambio de ocupación sin cambio de columna reenvía el trozo; un canal nuevo o quitado en una cara de una celda del trozo (también si la cara es de una celda del trozo vecino) reenvía su bloqueo. — `Publish_AnOccupancyChangeWithoutAColumnChange_SendsTheChunkAgain`, `Publish_ANewChannel*`, `Publish_AChannelTakenAway_SendsTheLockAgainUnlocked`
+- [x] CA-H022-3: sin cambios no se reenvía nada; con la región vacía no se publica nada; en pausa, una región nueva sale con `StandAt`, sin ejecutar pasos. — `Publish_NothingChanged_SendsNothingAgain`, `Publish_AnEmptyRegion_CarriesNeitherLayer`, `Publish_ARegionThatWasEmptiedAndComesBack_SendsBothAgain`, `PublishBetweenSteps_ANewRegion_DeliversBothWithoutRunningAStep`
+- [x] CA-H022-4: el hash es el mismo con y sin región; lo publicado no se guarda. — `Publish_WithARegion_GivesTheSameHashAsWithoutOne`; no se añade estado al guardado
 
 `[PREGUNTA: aplicada la recomendada: dos capas de byte por trozo (ocupación y bloqueo ya derivado), en vez de publicar la tabla de canales y derivar el bloqueo en la captura]`
 
@@ -49,7 +49,13 @@ N/A — implementar contra los criterios de aceptación.
 - `Publish_ANewChannelOnAFaceOfTheWesternChunk_SendsTheLockAgain` (CA-H022-2): `Expected: [4] · Actual: []`
 - `Publish_TheLockOfEachCell_IsThatOfTheReader` (CA-H022-1): `Assert.Single() Failure: The collection did not contain any matching items`
 
-**Verde final**: —
+**Verde final** (`605386e4`):
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 8264 (Simulation) y 1481 (Presentation), 0 fallan; build sin warnings; `dotnet format TheGrass.sln --verify-no-changes` sin cambios.
+- Lentas de publicación (`PublicationPoolTests`, en `Publicacion/`): 1 pasa. En `Terrain` no hay lentas con esa etiqueta.
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `TerrainViewLayers.cs`, `GroundRulesChunkSet.cs`, `TerrainPublisher.cs`, `ToolRegionGroundRulesTests.cs`
+1. Las dos capas se reenvían por separado y la versión de `ColumnLock` es el máximo de `Faces` del trozo, su vecino oeste y su vecino norte — Consecuencia: si quien las replique espera que lleguen juntas o compara la versión con `Faces` del propio trozo, leerá bloqueos viejos o ninguno — Propuesta: deuda (disparador: historias 015a y 015b-3).
 
 ## Dependencias
 - Depende de: 014b (hecha).
