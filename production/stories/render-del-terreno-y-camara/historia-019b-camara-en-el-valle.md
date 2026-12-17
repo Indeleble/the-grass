@@ -1,13 +1,13 @@
 # Historia 019b: La cámara en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la 019a; permiso P-S concedido el 2026-12-17, D128)
+> **Estado**: Bloqueada (espera a la 019a, que espera a la remedición del p99 de la 017; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-17: sin otra pega
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-019b-camara-en-el-valle
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-17 (/story-readiness)
 
 ## Contexto
 Parte 2 de 3 de la [019](historia-019-escena-del-valle.md): la cámara fija de la 019a pasa a ser la de órbita de `Presentation`, movida con los controles.
@@ -54,7 +54,8 @@ Parte 2 de 3 de la [019](historia-019-escena-del-valle.md): la cámara fija de l
 - src/Game/Valley/Valley.tscn (de 019a)
 - src/Game/Terrain/Terrain3DView.cs (solo si CA-H019b-5 encuentra trozos que faltan)
 
-5 archivos de producción como máximo, recontados contra `main` el 2026-12-17; 4 si el recorte está bien con el margen de la 027.
+5 archivos de producción como máximo, recontados contra `main` en 92144009 (2026-12-17): `src/Game/Valley/` aún no existe (lo crea la 019a); `CameraRig`, `ActionResolver` y `GestureRecognizer` ya están en `src/Presentation/`; 4 si el recorte está bien con el margen de la 027.
+**Hash**: no toca simulación; el del día 1 12:00 sigue siendo `b8dd4e089ab7259d`. Sin soak.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.

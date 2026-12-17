@@ -1,14 +1,14 @@
 # Historia 019b: La obra de un camino llega a construido
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a 019a-2 y 033)
+> **Estado**: Bloqueada (espera solo a 019a-2; 033 Hecha. Pasa a Lista al integrarse la 019a-2). /story-readiness del 2026-12-17 contra `main` en 92144009: criterios, enlaces y 5 archivos en orden
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/dev-montaje-019b
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-17 (/story-readiness)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 6 (primero el encargo, después la superficie); `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobado), reglas 2, 3 y 5
@@ -18,7 +18,7 @@
 **Versión del ADR**: ADR-0029 2026-12-12
 **Ensamblado**: Simulation (`src/Simulation/Roads/`, `src/Simulation/Session/`)
 **APIs de Godot**: Ninguna
-**Comprobado en el código (2026-12-17, `main` en 75959549)**: `RoadWorkProgress.Advance` existe y pasa un tramo a `UnderConstruction` o a `Built` según su encargo, pero **nadie lo llama**: no hay proceso. `IRoadPlants` no tiene implementación en `src/`. `ApplySegmentHandler` deposita lo excavado por `StockpileSurplus`, cuyos puertos de producción monta 020a. Nadie construye `RoadWorkRates` en `src/`: `plant_removal_h` lo pone en `data/` la 033 y los ritmos de pasarela ya están en `movement.jsonc`.
+**Comprobado en el código (2026-12-17, `main` en 92144009)**: `RoadWorkProgress.Advance` existe y pasa un tramo a `UnderConstruction` o a `Built` según su encargo, pero **nadie lo llama**: no hay proceso. `IRoadPlants` no tiene implementación en `src/`. `ApplySegmentHandler` deposita lo excavado por `StockpileSurplus`, cuyos puertos de producción monta 020a. Nadie construye `RoadWorkRates` en `src/`: `plant_removal_h` lo pone en `data/` la 033 y los ritmos de pasarela ya están en `movement.jsonc`.
 
 ## Criterios de aceptación
 - [ ] CA-MON019b-1: `RoadWorkProcess` es un `IStepProcess` de caminos que llama a `RoadWorkProgress.Advance` para cada tramo en `ConfirmedNotStarted` o `UnderConstruction`, por identificador ascendente. Está en la lista dorada con su ID (`roads.work`), su fase y sus aristas, después de que se hayan aplicado los tramos de terraformación del paso. Sus aristas solo nombran procesos registrados (`ProcessSchedule` lanza con uno que no existe).
@@ -44,9 +44,11 @@ Los monta [020a](historia-020a-adaptadores-de-terraformacion.md); esta historia 
 | `IStockpileHaulage` | Neutro | Nadie acarrea entre acopios; lo excavado no lo necesita |
 
 ## Hash montado
-**No debe cambiar el hash por día** del soak sin caminos (el proceso no tiene estado propio): se compara con la línea base renovada tras 019a-2. La lista de ausentes gana `vegetation`; si la comparación incluye la cabecera, se renueva **con OK del usuario**. Si cambia el hash de algún día, es una regresión.
+**No debe cambiar el hash por día** del soak sin caminos (el proceso no tiene estado propio): se compara con la línea base renovada tras 019a-2. Hash vigente hoy del día 1 12:00: `b8dd4e089ab7259d` (generación 021b; el `f0111ffd7b28c296` y los anteriores están obsoletos); tras la 019a-2 será el que ella anote, y esta historia debe dar ese mismo. **Soak que pide**: corto de 10 días (`--seed 1 --days 10`, dos ejecuciones a la vez) comparado con `baseline-s1-d10.json`, que sale de la renovación de la línea base de 30 días (la hace la principal con OK del usuario; hoy no existe). La lista de ausentes gana `vegetation`; si la comparación incluye la cabecera, se renueva **con OK del usuario**. Si cambia el hash de algún día, es una regresión.
 
 ## Notas de implementación
+- **Recuento (2026-12-17)**: 5 de producción, **siempre que la 019a-2 haya ampliado `SessionRoads.Mount`** para recibir `Terraforming` (da `IRoadWorkOrderReader`) y `request.Ports` (da `IRoadPlants`); si no, `GameSession.cs` sería el sexto y se para y se consulta (ver la nota de firma de la 019a-2).
+- **Aristas de `roads.work`** (`[PREGUNTA: aplicada la recomendada — fase PerStep, cadencia EveryStep, sin predecesores de terraformación]`): `ValidationModeExecutor` (`terraforming.validation_executor`) corre en la fase `Commands`, que va antes que `PerStep`, así que «después de aplicados los tramos» lo da la fase y no una arista. Sucesor recomendado: `roads.route_grid` solo si ese proceso está montado (019c-1); mientras tanto, ninguno. Se actualiza el test `ProcessOrderGoldenTests`.
 - `RoadWorkRates` sale del contenido (`TerraformingParameters.PlantRemoval` de la 033 y `RoadMovementParameters.Footbridge`) y se monta en `SessionRoadRules.cs`, que crea la 019a-1. Si algún valor no está en `data/`, se para y se consulta.
 - `[PREGUNTA: aplicada la recomendada — en el modo de validación el relleno se aplica con el material del comando, sin reservar tierra: es lo que hace hoy ValidationModeExecutor y nadie emite terraforming.reserve. La tierra del relleno no sale por tanto del desmonte, que queda entero (o liberado) en acopios. La alternativa es que el modo de validación reserve antes de rellenar, que es una historia de terraformación aparte y la épica está congelada]`.
 - Si el proceso necesita algo de `GameSession.cs` o `SessionStates.cs`, falta CA-MON019a1-4: se para y se consulta.
