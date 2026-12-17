@@ -28,6 +28,8 @@ Tercera ronda (2026-11-21): D30 un ánimo básico entra en el núcleo de la prim
 
 Cuarta ronda (2026-11-21): D37 no hay manantial. El mapa lo cruza un antiguo río que hoy solo lleva un caudal mínimo: entra por un borde del mapa y sale por otro. El arroyo y la charca ya existen al empezar. El valle conserva los rasgos del antiguo río: lecho seco, terrazas fluviales, meandros abandonados, llanura aluvial y sedimentos. Sustituye al manantial de D10 y de los borradores. D38 los biomas no son entidades del mapa: la vegetación está o no está según las condiciones de cada sitio. D39 el generador elige el punto de inicio, que es viable para la vida y está más o menos centrado en el mapa.
 
+Quinta ronda (2026-12-17): D40 los atributos se heredan de padre y madre y no crecen trabajando; lo que crece es el oficio, en tres niveles (aprendiz, oficial, maestro), y la maestría abre técnicas que se duermen si nadie vivo sabe ejercerlas. D41 al principio el jugador asigna a las personas a mano y cada trabajador acarrea lo suyo; una oficina con organizador automatiza la asignación y trae los porteadores de su zona.
+
 **Nota sobre fuentes.** El PDF de referencias visuales (`borradores/The_Grass_Referencias_Visuales.pdf`) no se ha podido leer todavía. La sección de estética no lo incorpora.
 
 ---
@@ -66,7 +68,7 @@ Son candidatos. Los pilares definitivos los escribe el usuario o los propone el 
 
 1. **El ecosistema es la infraestructura** (B: lore 6.1, ecology, water). Lo que la colonia puede hacer depende de agua, suelo y vegetación simulados, y lo que hace los transforma. Ajustado a D14: la vegetación cambia el suelo, el agua y el microclima local, no la lluvia regional.
    - Prueba (P): entre un indicador global y un efecto local visible en el terreno, se elige el efecto local.
-2. **Condiciones, no órdenes** (B: logistics, ecology, colonist-mood, agriculture). El jugador diseña redes, zonas y prioridades; colonos y naturaleza responden. No se ordena "que haya bosque": se crean las condiciones.
+2. **Condiciones, no órdenes** (B: logistics, ecology, colonist-mood, agriculture). El jugador diseña redes, zonas, prioridades e instituciones; colonos y naturaleza responden. Al principio organiza él a las personas y después construye lo que hace que se organicen solas (D41). No se ordena "que haya bosque": se crean las condiciones.
    - Prueba (P): entre dar una orden directa y crear las condiciones para que ocurra, se eligen las condiciones.
 3. **Nada desaparece** (B: zone-system, agriculture, lore 12.1). Todo proceso deja subproductos con destino y toda intervención tiene consecuencias.
    - Prueba (P): entre un proceso limpio y uno que deja un subproducto aprovechable, se elige el subproducto.
@@ -79,7 +81,7 @@ Son candidatos. Los pilares definitivos los escribe el usuario o los propone el 
 
 ## 3. Bucle principal
 
-- **Día a día (B: zone-system, agriculture).** El jugador delimita zonas, traza caminos y canales, dibuja edificios y fija prioridades y límites de stock. Los colonos se asignan a los puestos y ejecutan el trabajo; los transportistas unen los almacenes. El jugador no mueve recursos a mano.
+- **Día a día (B: zone-system, agriculture).** El jugador delimita zonas, traza caminos y canales, dibuja edificios y fija prioridades y límites de stock. Al principio el jugador asigna a los colonos a edificios y zonas, y cada uno acarrea lo suyo. Con oficinas y organizadores, los colonos se asignan solos y aparecen los transportistas (D41). El jugador no mueve recursos a mano.
 - **Estacional (B: agriculture, water).** Las estaciones estructuran el trabajo del campo y el balance del agua. El verano es la estación crítica. Crecidas, sequías y desbordes forman parte del año (D12).
 - **Largo plazo (B: water, ecology).** Agua, humedad y salud del suelo, vegetación, cultivos y ganado, alimento y materiales, población sana, tecnología, y de nuevo más capacidad de transformar agua y suelo. La sucesión ecológica se mide en años de juego, no en días.
 - **Generacional (B: colonist-attributes, medicine).** Los colonos crecen, aprenden, heredan rasgos de sus padres, envejecen y mueren. Una colonia que no cuida a sus jóvenes puede colapsar. La muerte se vincula al ecosistema por el ritual del árbol y los bosques funerarios, que son un detalle de ambiente y no la identidad del juego (D15, B: ecology, colonist-mood).
@@ -123,8 +125,8 @@ Resumen de visión. Las reglas, fórmulas y cifras van a las especificaciones po
 
 - **Escala (D2).** Hasta unos cientos de colonos, cada uno simulado como individuo, con nombre, edad, familia y trayectoria. La viabilidad técnica de esa escala es una cuestión de arquitectura (→ ADR).
 - **Inicio.** Un grupo pequeño: los borradores hablan de 12 colonos de entre 16 y 45 años, con atributos aleatorios (B: colonist-attributes, medicine). No es configurable por ahora (D19).
-- **Núcleo de la primera versión (D9).** Atributos, habilidad base, edad y herencia. Los atributos, con herencia parcial de los padres, crecen con la práctica. La habilidad base crece con el trabajo en una categoría (B: colonist-attributes).
-- **Necesidades y trabajo.** Un colono necesita agua, comida, descanso, refugio y calor, y trabaja en los puestos que generan las zonas. Se asigna automáticamente al puesto que mejor encaja con sus atributos (B: zone-system); el jugador puede, si quiere, fijar cupos o colonos a mano, pero nunca lo necesita (decisión del usuario, 2026-11-28).
+- **Núcleo de la primera versión (D9).** Atributos, habilidad base, edad y herencia. Los atributos se heredan de padre y madre y marcan lo rápido que se aprende. Lo que crece con la práctica es el oficio: aprendiz, oficial y maestro. La maestría abre técnicas, que solo se pueden ejercer mientras viva alguien con el nivel (D40).
+- **Necesidades y trabajo.** Un colono necesita agua, comida, descanso, refugio y calor, y trabaja en los puestos que generan las zonas. En una zona con organizador se asigna automáticamente al puesto que mejor encaja (B: zone-system); sin organizador, lo asigna el jugador a un edificio o a una zona, y ahí se queda hasta que lo cambie (D41).
 - **Ciclo de vida (B: colonist-attributes, medicine).** Infancia, adolescencia, adultez, madurez, vejez y muerte probabilística. Los niños consumen y no trabajan. Hay nacimientos y emparejamientos. La esperanza de vida es una estadística emergente de las condiciones de la colonia, no un número fijo.
 - **Ánimo, tiempo libre y ocio (D30, D31).** Un ánimo básico forma parte del núcleo y se amplía por fases. Con tiempo libre y buen ánimo, los colonos decoran su entorno, buscan sitios agradables, cuidan plantas, socializan y practican formas de ocio que se van abriendo. Ganar tiempo libre es una forma de progreso. Toda actividad autónoma deja huella o lee el mundo y nunca exige atención del jugador.
 - **Documentado para después (D9).** Techo genético, rasgos innatos y adquiridos, especializaciones, educación completa y escuelas, y afinidades. Siguen en `colonist-attributes.md` y `colonist-mood.md`; no son parte del núcleo inicial. Hay que decidir cuándo entran (P), ya que el pilar 5 los toca de cerca. El ánimo con decoración autónoma y los eventos sociales ya no están aquí: ver D30 y D31.
@@ -157,7 +159,7 @@ Resumen de visión. Las reglas, fórmulas y cifras van a las especificaciones po
 - Sin indicadores ecológicos globales que sustituyan a la simulación (B: lore 12.1.4). Los parámetros derivados existen por zona y se pueden consultar, pero no son el juego.
 - Sin objetivo impuesto, hitos ni victoria (D4): sandbox puro.
 - Sin soluciones mágicas que regeneren el ecosistema de golpe (B: lore 12.1.3, 12.4).
-- Sin microgestión obligatoria de colonos individuales (B: colonist-mood).
+- Sin microgestión de colonos individuales que crezca con la colonia: lo que al principio se hace a mano se delega construyendo organización (B: colonist-mood, D41).
 - Sin árbol tecnológico lineal por edades (B: lore 7).
 - Sin física de fluidos real (B: water H-01).
 - Sin que reforestar cambie la lluvia regional (D14).

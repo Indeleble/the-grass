@@ -64,16 +64,16 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 
 ## Pilar 2. Condiciones, no órdenes
 
-**Enunciado.** El jugador diseña redes, zonas y prioridades; los colonos y la naturaleza responden. No se ordena el resultado, se crean las condiciones.
+**Enunciado.** El jugador diseña redes, zonas, prioridades e instituciones; los colonos y la naturaleza responden. Al principio organiza él a las personas; a medida que la colonia crece, construye lo que hace que se organicen solas. No se ordena el resultado, se crean las condiciones.
 
 **Qué significa.**
 - Se ordenan causas (un canal, una zona, un vivero, una prioridad, un límite de stock), no efectos ("que haya bosque", "que este colono esté contento").
 - Plantar o regar es poner una causa; que la planta prospere, se reproduzca o muera es de la simulación.
-- Los colonos se asignan solos al puesto que mejor encaja y el jugador no mueve recursos a mano (Desc §3, §6). El jugador no **necesita** microgestionar colonos individuales: la asignación es automática; si quiere, puede fijar cupos y colonos a mano (decisión del usuario, 2026-11-27).
+- El jugador no mueve recursos a mano. Sí asigna personas a edificios y zonas mientras esa zona no tenga organizador; con organizador, la asignación es automática y puede intervenir si quiere (Desc §3, §6; decisión del usuario, 2026-12-17).
+- Ninguna colonia grande debe exigir microgestión de personas: la salida es siempre construir organización.
 - Las herramientas de trazado (caminos, canales, terrazas, zonas, plantas de edificio) son la forma principal de actuar y son parte fundamental del juego (Desc §4).
-- (P) Asignar un colono a mano es opcional y nunca necesario para que la colonia funcione (decisión del usuario, 2026-11-27).
 
-**Prueba de diseño.** Entre dar una orden directa y crear las condiciones para que ocurra, elegimos las condiciones (Desc §2). Corolario (P): entre una opción por colono y una política por zona, edificio o prioridad, elegimos la política.
+**Prueba de diseño.** Entre dar una orden directa y crear las condiciones para que ocurra, elegimos las condiciones (Desc §2). Corolario (P): entre una opción por colono y una política por zona, edificio o prioridad, elegimos la política, salvo en la asignación de puestos de una zona sin organizador.
 
 **Cumple.**
 - Dibujar una zona y que su función emerja de lo que contiene (Desc §4, Zonas).
@@ -83,7 +83,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 
 **No cumple.**
 - Un botón "plantar bosque aquí" que genera el bosque.
-- Marcar a un colono "en descanso", o que la colonia **exija** reasignaciones a mano para funcionar (`colonist-mood.md`, "Intervención directa": ver C-2 de la revisión; decisión del usuario, 2026-11-27).
+- Marcar a un colono "en descanso", o que una zona **con organizador** exija reasignaciones a mano para funcionar (`colonist-mood.md`, "Intervención directa": ver C-2 de la revisión; decisión del usuario, 2026-12-17).
 - Una acción "regar el mapa".
 
 **Origen.** Desc §2 pilar 2, §3 Día a día, §6 Necesidades y trabajo, §9; B: `logistics.md`, `ecology.md`, `colonist-mood.md`, `agriculture.md`; Lore 12.1.3 (sin soluciones mágicas).
@@ -156,7 +156,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 
 **Qué significa.**
 - Hasta unos cientos de colonos individuales, con nombre, edad, familia y trayectoria (D2).
-- Núcleo de la primera versión: atributos con herencia parcial de los padres, habilidad base que crece con el trabajo, edad y ciclo de vida (D9).
+- Núcleo de la primera versión: atributos heredados de padre y madre, oficio que crece con el trabajo hasta la maestría, edad y ciclo de vida (D9, D40). Lo que la colonia puede hacer depende en parte de quién sabe hacerlo.
 - Un ánimo básico entra en el núcleo y se amplía por fases (D30).
 - El tiempo libre es un eje de progreso (D31): al principio casi todo es trabajo, y una buena gestión reduce las horas necesarias. Con tiempo libre y buen ánimo, los colonos actúan por su cuenta: decoran su entorno, buscan sitios agradables, cuidan plantas, socializan y practican un ocio ligado a su oficio, su especialidad o sus intereses, con nuevas formas de ocio que se van abriendo.
 - Límite de la autonomía (D31): toda actividad autónoma deja huella en el mundo o lee el mundo, y nunca exige la atención del jugador. Es lo que separa el "sistema vivo" de un simulador de vida de colonos.
@@ -167,7 +167,7 @@ Idea central del lore: el planeta no necesita volver a ser como era; necesita vo
 **Prueba de diseño.** Entre un colono intercambiable y un individuo con trayectoria, elegimos el individuo (Desc §2). Corolario (P): entre una mecánica que trata a la población como un número y otra que deja huella en personas concretas, elegimos la segunda, siempre que el jugador pueda gestionarla sin microgestión obligatoria (pilar 2).
 
 **Cumple.**
-- Una hija hereda la destreza de su madre, y si la colonia no la dejó trabajar de joven, no la desarrolla.
+- Una hija hereda las manos de su madre, y si la colonia no la dejó trabajar de joven, nunca llega a maestra con ellas.
 - Un colono contento decora su puerta con flores; uno angustiado arrastra los pies al trabajo (B: `colonist-mood.md`).
 - El árbol de un difunto crece, o muere, según el valle donde se plantó; si muere, el árbol muerto o su tocón deja ver el sitio y se puede replantar (D36).
 - Una alfarera que en su tiempo libre modela piezas que acaban en las ventanas del barrio (D31).
@@ -225,7 +225,7 @@ Fuente: Desc §9 y Lore 12.1 y 12.4. Cada uno con el pilar al que protege.
 | Sin indicadores ecológicos globales que sustituyan a la simulación. | Pilar 1 | Lore 12.1.4; Desc §9 |
 | Sin objetivo impuesto, hitos ni victoria (sandbox puro). | Pilares 1 y 5 | D4; Lore 14 |
 | Sin soluciones mágicas que regeneren el ecosistema de golpe. | Pilares 1 y 3 | Lore 12.1.3, 12.4 |
-| Sin microgestión **obligatoria** de colonos individuales. | Pilares 2 y 5 | B: `colonist-mood.md`; Desc §9; decisión del usuario, 2026-11-27 |
+| Sin microgestión de colonos individuales que **crezca con la colonia**: lo que al principio se hace a mano se delega construyendo organización. | Pilares 2 y 5 | B: `colonist-mood.md`; Desc §9; decisión del usuario, 2026-12-17 |
 | Sin árbol tecnológico lineal por edades. | Pilar 4 | Lore 7.2; Desc §9 |
 | Sin física de fluidos real: un modelo simplificado y creíble. | Alcance | B: `water.md` H-01 |
 | Sin que reforestar cambie la lluvia regional. | Pilar 1 | D14 |
