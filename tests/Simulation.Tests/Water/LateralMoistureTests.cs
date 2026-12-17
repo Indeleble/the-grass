@@ -212,13 +212,19 @@ public sealed class LateralMoistureTests
         var ground = new Ground();
         var centre = Ground.At(5, 4);
         var max = ground.Layers.At(centre).MaxWater;
-        ground.Soil.SetWater(centre, max - (3 * Unit));
+        for (var index = 0; index < Shape.CellCount; index++)
+        {
+            ground.Soil.SetWater(new CellIndex(index), max - (3 * Unit));
+        }
+
+        ground.Soil.SetWater(Ground.At(3, 4), 0);
         ground.Sheet.SetWater(Ground.At(4, 4), 8);
 
         ground.Substep(naturalDaysQ16: 64 * One);
 
+        // Only the dry neighbour is served, with a quarter of the sheet; the other three have no room for a unit.
+        Assert.Equal(6, ground.Sheet.WaterAt(Ground.At(4, 4)));
         Assert.Equal(max - (3 * Unit), ground.Soil.WaterAt(centre));
-        Assert.True(ground.Soil.WaterAt(Ground.At(3, 4)) > 0, "the sheet does give to its dry neighbours");
     }
 
     [Fact]
