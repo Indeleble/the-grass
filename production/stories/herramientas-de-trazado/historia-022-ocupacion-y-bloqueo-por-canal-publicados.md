@@ -52,6 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (`605386e4`):
 - `dotnet test TheGrass.sln --filter "Category!=Slow"`: 8264 (Simulation) y 1481 (Presentation), 0 fallan; build sin warnings; `dotnet format TheGrass.sln --verify-no-changes` sin cambios.
 - Lentas de publicación (`PublicationPoolTests`, en `Publicacion/`): 1 pasa. En `Terrain` no hay lentas con esa etiqueta.
+- Hash montado sin cambios: SimCli `--seed 1 --days 1`, `day=1 time=12:00 step=360 total=f0111ffd7b28c296` (parada tras ese punto; sin soak).
 
 ## Revisión de código
 Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `TerrainViewLayers.cs`, `GroundRulesChunkSet.cs`, `TerrainPublisher.cs`, `ToolRegionGroundRulesTests.cs`
