@@ -195,16 +195,17 @@ internal sealed class AbsentStoragePort : IStoragePort
 
 /// <summary>Carries what is set aside at a stockpile that is emptied, and sets it aside again where it arrives.
 /// </summary>
-// [PREGUNTA: aplicada la recomendada — what the segments hold is moved by terraforming itself; what is left is set
-// aside for nobody in particular, so reserving it again is all there is to follow]
+// What is set aside moves as it is held, as a transfer of resources moves it: reservations and commitments keep
+// their group.
 internal sealed class StoredReservationCarrier(ResourceState resources) : IReservationCarrier
 {
     public void Follow(SiteId source, SiteId destination, LotVariant variant, long quantity)
     {
-        var storage = new StorageSites(resources);
-        storage.Unreserve(source, variant, quantity);
-        storage.Move(source, destination, variant, quantity);
-        storage.Reserve(destination, variant, quantity);
+        var sites = resources.Sites;
+        var part = sites.HoldAt(source, variant).ShareFor(quantity);
+        sites.Unset(source, part);
+        new StorageSites(resources).Move(source, destination, variant, quantity);
+        sites.Reset(destination, part);
     }
 }
 
