@@ -49,7 +49,10 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 018 | Entrega, hash y trozo suelto | Integración | Hecha | ADR-0009 |
 | 019 | Garantías sobre 100 semillas | Lógica | Hecha | ADR-0009 |
 | 020 | Volcado a la rejilla | Integración | Hecha | ADR-0009, ADR-0008 |
-| 021 | Asentamiento del agua | Integración | Bloqueada (hidrología) | ADR-0009, ADR-0001 |
+| 021 | Asentamiento del agua | Integración | Partida (2026-12-17) en 021a, 021b y 021c | ADR-0009, ADR-0001 |
+| 021a | Agua asentada en la raíz | Integración | Lista | ADR-0009, ADR-0001, ADR-0024 |
+| 021b | Paso de asentamiento en la creación | Integración | Bloqueada (021a) | ADR-0024, ADR-0029 |
+| 021c | Días del solver en el asentamiento | Integración | Bloqueada (021b, día real del solver, medida con ventana) | ADR-0001, ADR-0009, ADR-0024 |
 | 022 | Barrido y tiempo | Integración | Bloqueada (SimCli, vista, 021) | ADR-0009 |
 | 023 | Comprobaciones de CA-12c, CA-12d y CA-05b | Lógica | Hecha | ADR-0009 |
 | 024 | Paredes de rambla sobre escarpe | Lógica | Hecha | ADR-0009 |
