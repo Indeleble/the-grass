@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-16
 
 ## Contexto
-**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Condición previa: concedido** (`src/Simulation/Water/`; permiso del usuario, D128, 2026-12-17, «doy permisos»).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), «Estados y transiciones» (cauce)
 **Pruebas**: `pruebas.md` (en borrador), CA-20a, CA-20b, CA-20f, CA-18g
 **Requisitos**: TR-agua-021

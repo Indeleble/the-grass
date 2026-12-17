@@ -12,7 +12,7 @@
 ## Contexto
 Parte 2 de 2: el saldo, las peticiones en vuelo y su estado son de la [024a](historia-024a-saldo-de-agua-retirada.md) (partición del 2026-12-17: la ficha entera tocaba 6 archivos de producción contra el código de `main`). Conserva el número 024 porque es la que cierra el conjunto del que dependen 032a, 034b, 036 y 039c.
 
-**Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Condición previa: concedido** (`src/Simulation/Water/`; permiso del usuario, D128, 2026-12-17, «doy permisos»).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 12 y casos límite
 **Pruebas**: `pruebas.md` (en borrador), CA-15d, CA-15f, CA-15h (parte del saldo), CA-15i
 **Requisitos**: TR-agua-020

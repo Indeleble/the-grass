@@ -1,5 +1,5 @@
 # Épica: Hidrología
-> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 63 (35 hechas, 23 listas y 5 partidas; contadas en las cabeceras el 2026-12-16, más la 024a añadida el 2026-12-17)
+> **Capa**: Núcleo · **Estado**: Lista · **Historias**: 63 (35 hechas, 22 listas, 1 bloqueada y 5 partidas; contadas en las cabeceras el 2026-12-16, más la 024a añadida y la 028 bloqueada el 2026-12-17)
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios de las historias pueden cambiar con ella) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-11 sin usuario delante y sin informe de puerta de fase propio. `[PREGUNTA: aplicada la recomendada]` Se crea como las demás épicas de la ronda, a petición de la sesión principal.
 
@@ -70,7 +70,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 025 | Estados diarios por celda | Lógica | Hecha | 0001, 0022 | P-W |
 | 026 | Inundación junto al cauce | Lógica | Lista | 0001 | P-W |
 | 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |
-| 028 | Nivel de crecida ordinaria | Lógica | Lista | 0001, 0009 | P-W |
+| 028 | Nivel de crecida ordinaria | Lógica | Bloqueada (cálculo estacionario por celda, sin historia) | 0001, 0009 | P-W |
 | 029 | Solver de GPU: proyecto, búferes, arranque y arnés | Integración | Hecha | 0001, 0029 | P-W, P-G |
 | 029d | Solver de GPU: entradas del paso | Integración | Hecha | 0001, 0020 | P-W, P-G |
 | 029b | Solver de GPU: núcleo de superficie, activación y salida del río | Integración | Hecha | 0001 | P-W, P-G |

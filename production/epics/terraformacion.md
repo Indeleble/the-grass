@@ -1,5 +1,5 @@
 # Épica: Terraformación
-> **Capa**: Funcionalidad · **Estado**: Congelada (solo defectos con test y huecos de criterios) · **Historias**: 60 sin contar las partidas: las 57 del recorte del 2026-12-16, la 039, una más por partir la 022 en 022a y 022b y la 040 (defecto, 2026-12-17) (47 hechas, 8 listas, 5 bloqueadas; contadas el 2026-12-16, con la 040 sumada; más 10 aplazadas en [muros-editables](muros-editables.md))
+> **Capa**: Funcionalidad · **Estado**: Congelada (solo defectos con test y huecos de criterios) · **Historias**: 61 sin contar las partidas: las 57 del recorte del 2026-12-16, la 039, una más por partir la 022 en 022a y 022b, la 040 (defecto, 2026-12-17) y la 041 (hueco, 2026-12-17) (47 hechas, 9 listas, 5 bloqueadas; contadas el 2026-12-16, con la 040 y la 041 sumadas; más 10 aplazadas en [muros-editables](muros-editables.md))
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` · **Módulo**: `TheGrass.Simulation.World.Terraforming`
 > **Pruebas**: `docs/10-sistemas/mundo/terraformacion/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-12b (las historias hechas citan el anterior) · Creada el 2026-12-11 por orden del usuario, sin informe de puerta de fase propio.
@@ -102,6 +102,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre y cota objetivo (D93, D99–D101) | Lógica | Hecha | 0003, 0004, 0006, 0008 | P-F |
 | [039](../stories/terraformacion/historia-039-base-de-afloramiento-como-pared.md) | La base de un afloramiento sobre roca es base de pared (D126; entra con la épica congelada como hueco de CA-86a) y reserva de un talud de cierre abandonado (defecto con test) | Lógica | Lista | 0003, 0006, 0008, 0009 | P-F |
 | [040](../stories/terraformacion/historia-040-hash-de-encargos-con-ids-estables.md) | El hash de encargos, tramos y muros usa IDs estables (defecto con test de la 022a; antes de montaje 020b) | Integración | Lista | 0012, 0006, 0029 | P-F |
+| [041](../stories/terraformacion/historia-041-lector-de-huella-y-cotas-del-encargo-de-un-camino.md) | Leer la huella y las cotas objetivo del encargo de un camino (hueco con test; antes de montaje 019a-2) | Integración | Lista | 0016, 0003, 0029 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 

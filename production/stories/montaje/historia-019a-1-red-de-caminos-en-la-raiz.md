@@ -21,7 +21,7 @@
 **Comprobado en el código (2026-12-17, `main` en 75959549)**: `RoadNetwork.Create(...)` y su guardado existen (caminos 021a) y nombran los tipos por la tabla `road_types`, que `SessionLoad.Register` (`SessionLoad.cs:163`) no registra. `RoadType`, `RoadJunctionParameters` y `RoadMovementParameters` ya se leen con `SessionBase.TableOf<T>` (019p), igual que `RoadLimitParameters`. Nadie construye `RoadPlanRules` en `src/`. `GameSession` compone la lista del hash (`GameSession.cs:113-116`), así que añadir estados no toca `SessionStates.cs`.
 
 ## Criterios de aceptación
-- [ ] CA-MON019a1-1: la `RoadPlanRules` de la partida se monta desde las tablas del contenido (`road_types`, uniones, límites y movimiento, con `smoothing_length_m` de la 032); un test comprueba en ella un valor de `types.jsonc`, otro de `junctions.jsonc`, `min_node_spacing_m` y `smoothing_length_m`. Sin pasarelas. Si falta algún valor en `data/`, se para y se consulta: no se escribe en el código.
+- [ ] CA-MON019a1-1: la `RoadPlanRules` de la partida se monta desde las tablas del contenido (`road_types`, uniones, límites y movimiento, con `smoothing_length_m` de la 032); un test comprueba en ella un valor de `types.jsonc`, otro de `junctions.jsonc`, `min_node_spacing_m` y `smoothing_length_m`. Sin pasarelas. Si falta algún valor en `data/`, se para y se consulta: no se escribe en el código. `MaxRisePpmByType` se obtiene de `max_slope_deg` como `WadiSection.Tangent(grados)` × 1 000 000 **redondeado hacia abajo**; el test comprueba, con el `max_slope_deg` de `types.jsonc`, que el entero es ese suelo, es decir, que no supera la pendiente máxima.
 - [ ] CA-MON019a1-2: `GameSession.Build` crea la red con `RoadNetwork.Create(...)` y la mete en el hash y en el guardado (`roads.network`).
 - [ ] CA-MON019a1-3: `SessionLoad` registra la tabla `road_types` en el `ContentIdResolver`: un mundo montado cuya red tiene un tramo (sembrado por el test) se guarda, se carga por `SessionLoad.Load` y da el mismo hash.
 - [ ] CA-MON019a1-4: `SessionRoads` expone a `GameSession` la lista de estados del hash y la de procesos de caminos (vacía aquí), de modo que 019b, 019c-1 y 019c-2 añadan los suyos sin tocar `GameSession.cs` ni `SessionStates.cs`.
@@ -31,7 +31,8 @@
 
 ## Notas de implementación
 - **Aviso de caminos 021a (2026-12-17):** crear la red con `RoadNetwork.Create(...)`, porque con `new` falla en el primer hash; y registrar la tabla `road_types` en el `ContentIdResolver`, o se rechazará todo guardado con caminos.
-- La raíz solo conecta. `SessionRoadRules.cs` convierte unidades y tipos, sin reglas propias. Si la conversión de `max_slope_deg` a `MaxRisePpmByType` no tiene ya una función entera determinista en `Simulation`, se para y se consulta.
+- La raíz solo conecta. `SessionRoadRules.cs` convierte unidades y tipos, sin reglas propias.
+- `[PREGUNTA: aplicada la recomendada — no hay en Simulation una función entera para pasar max_slope_deg a ppm (comprobado el 2026-12-17): se autoriza WadiSection.Tangent (double sobre DetMath, WadiSection.cs:66, ya determinista; Batter.cs:49 hace lo mismo) × 1 000 000 con Math.Floor, dentro de SessionRoadRules.cs; se prefiere a escribir una función entera nueva]`. `WadiSection` se llama tal cual: no se mueve ni se toca, así que siguen siendo 4 archivos de producción (recontado el 2026-12-17). El 1 000 000 es la conversión de unidades a partes por millón, no un valor de diseño.
 - `roads` **sigue** en `AbsentSystems` hasta la 019a-2: sin comandos ni huellas no hay caminos para el jugador.
 
 ## Fuera de alcance
