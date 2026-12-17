@@ -1,0 +1,64 @@
+# Historia 032: La longitud de suavizado de los caminos, en `data/`
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Datos
+> **Estimación**: S
+> **Rama**: sesion/dev-montaje-032
+> **Sesión**: normal
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-17
+
+## Contexto
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 3 y «Parámetros» (`longitud_suavizado_m` = 8, rango 2–30 m)
+**Requisitos**: TR-cam-008
+**ADR**: ADR-0029 (aprobado), D2; ADR-0007 (aprobado)
+**Resumen del ADR**: la raíz recibe el contenido ya cargado y monta `RoadPlanRules` desde sus tablas; ningún valor de diseño va en el código.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: Content y Simulation (`src/Simulation/Roads/`)
+**APIs de Godot**: Ninguna
+**Comprobado en el código (2026-12-17, `main` en 75959549)**: `smoothing_length_m` no está en ningún archivo de `data/` (solo en `RoadElevationRules.SmoothingLengthMm` y en tests). Su vecino de la misma regla, `max_terrain_adjustment_m`, está en `data/logistics/roads/movement.jsonc` y lo carga `RoadMovementBinding` en `RoadMovementParameters` (en `Simulation` desde la 019p).
+
+## Criterios de aceptación
+- [ ] CA-MON032-1: `data/logistics/roads/movement.jsonc` tiene `smoothing_length_m` = 8, obligatoria en `movement.schema.json` con mínimo 2 y máximo 30.
+- [ ] CA-MON032-2: un test obtiene con `SessionBase.TableOf<RoadMovementParameters>` sobre el contenido del juego base el valor 8.
+- [ ] CA-MON032-3: un archivo sin la clave, o con 1 o con 31, no pasa la carga, y el error nombra la clave.
+- [ ] CA-MON032-4: el valor entra en `RoadMovementParameters.WriteCanonical`: dos tablas iguales salvo él dan hashes de contenido distintos.
+
+## Hash montado
+**Cambia `data_hash`; no cambia el hash de estado** (nadie lee el valor hasta la 019a-1). El soak solo se compara con la línea base por sus hashes de estado.
+
+## Notas de implementación
+- `RoadParametersVisibilityTests.Hash_OfTheMovedTables_IsTheOneFromBeforeTheMove` (019p) pina el hash de esta tabla y **se pondrá en rojo**: se borra aquí, como prevé el punto 1 de la revisión de la 019p.
+- `[PREGUNTA: aplicada la recomendada — la clave va en movement.jsonc, junto a max_terrain_adjustment_m, que es el otro parámetro del alzado; la alternativa es junctions.jsonc, donde está junction_ramp_m]`.
+- El valor sale sin cambios de la especificación aprobada: no es un ajuste de balance. El cambio de esquema se anota en el informe; si la clave obligatoria nueva pide subir `schema_version` y escribir una migración que no quepa en los archivos listados, se para y se consulta.
+
+## Fuera de alcance
+- Construir `RoadPlanRules` (019a-1). `plant_removal_h` (033). El «/ 4» del muestreo de la regla 3.
+
+## Archivos (4 de producción)
+- data/logistics/roads/movement.jsonc
+- data/logistics/roads/movement.schema.json
+- src/Content/RoadMovementBinding.cs
+- src/Simulation/Roads/RoadParameters.cs
+- tests/Simulation.Tests/Content/RoadSmoothingLengthDataTests.cs (nuevo)
+- tests/Simulation.Tests/Roads/RoadParametersVisibilityTests.cs (se borra el test del hash)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Datos · **Exigido**: test xUnit que carga el valor, escrito antes que el cambio y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: ninguna sin hacer (019p implementada). No toca `src/Simulation/Session/` ni comparte archivos con la [033](historia-033-horas-de-retirar-planta-en-datos.md): puede ir en paralelo.
+- Desbloquea: [019a-1](historia-019a-1-red-de-caminos-en-la-raiz.md).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No debe cambiar el hash de estado: solo se compara.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

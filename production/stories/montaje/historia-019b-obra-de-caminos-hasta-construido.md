@@ -1,14 +1,14 @@
 # Historia 019b: La obra de un camino llega a construido
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a 019a)
+> **Estado**: Bloqueada (espera a 019a-2 y 033)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/dev-montaje-019b
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 6 (primero el encargo, después la superficie); `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobado), reglas 2, 3 y 5
@@ -18,10 +18,10 @@
 **Versión del ADR**: ADR-0029 2026-12-12
 **Ensamblado**: Simulation (`src/Simulation/Roads/`, `src/Simulation/Session/`)
 **APIs de Godot**: Ninguna
-**Comprobado en el código (2026-12-16)**: `RoadWorkProgress.Advance` existe y pasa un tramo a `UnderConstruction` o a `Built` según su encargo, pero **nadie lo llama**: no hay proceso. `IRoadPlants` no tiene implementación en `src/`. `ApplySegmentHandler` deposita lo excavado por `StockpileSurplus`, cuyos puertos de producción monta 020a.
+**Comprobado en el código (2026-12-17, `main` en 75959549)**: `RoadWorkProgress.Advance` existe y pasa un tramo a `UnderConstruction` o a `Built` según su encargo, pero **nadie lo llama**: no hay proceso. `IRoadPlants` no tiene implementación en `src/`. `ApplySegmentHandler` deposita lo excavado por `StockpileSurplus`, cuyos puertos de producción monta 020a. Nadie construye `RoadWorkRates` en `src/`: `plant_removal_h` lo pone en `data/` la 033 y los ritmos de pasarela ya están en `movement.jsonc`.
 
 ## Criterios de aceptación
-- [ ] CA-MON019b-1: `RoadWorkProcess` es un `IStepProcess` de caminos que llama a `RoadWorkProgress.Advance` para cada tramo en `ConfirmedNotStarted` o `UnderConstruction`, por identificador ascendente. Está en la lista dorada con su ID (`roads.work`), su fase y sus aristas, después de que se hayan aplicado los tramos de terraformación del paso.
+- [ ] CA-MON019b-1: `RoadWorkProcess` es un `IStepProcess` de caminos que llama a `RoadWorkProgress.Advance` para cada tramo en `ConfirmedNotStarted` o `UnderConstruction`, por identificador ascendente. Está en la lista dorada con su ID (`roads.work`), su fase y sus aristas, después de que se hayan aplicado los tramos de terraformación del paso. Sus aristas solo nombran procesos registrados (`ProcessSchedule` lanza con uno que no existe).
 - [ ] CA-MON019b-2: **un `roads.build` en un mundo montado por la raíz llega a un tramo `Built`** en un número acotado de pasos que el test fija, sin llamar a `Advance` ni a ningún handler desde el test.
 - [ ] CA-MON019b-3: GIVEN un plano cuyo encargo tiene un desmonte y un relleno THEN, cuando el tramo está `Built`, el encargo está `Finished` y la superficie de cada celda de ambos está en su cota objetivo.
 - [ ] CA-MON019b-4: **la tierra sobrante tiene destino.** En ese mismo mundo, sin ningún acopio previo del jugador, el volumen excavado es igual al que ha entrado en acopios automáticos, ninguno de ellos está sobre la huella del camino y ningún comando de aplicar tramo queda rechazado ni pendiente.
@@ -38,24 +38,25 @@ Los monta [020a](historia-020a-adaptadores-de-terraformacion.md); esta historia 
 |---|---|---|
 | `INearestFreeCell` | Real: búsqueda sobre la rejilla | El desmonte crea acopios automáticos cerca |
 | `IStockpileWater` | Real: lámina del agua montada en 018 | No se amontona en celdas con agua visible |
-| `IAutomaticStockpileGround` | Real desde 019a (huellas de caminos) | No se amontona sobre el camino |
+| `IAutomaticStockpileGround` | Real desde 019a-2 (huellas de caminos) | No se amontona sobre el camino |
 | `IExcavatedSoil` | Neutro | La tierra con suelo entra con los valores mínimos del catálogo |
 | `IStockpileObstacles` | Neutro | No hay edificios que estorben |
 | `IStockpileHaulage` | Neutro | Nadie acarrea entre acopios; lo excavado no lo necesita |
 
 ## Hash montado
-**No debe cambiar el hash por día** del soak sin caminos (el proceso no tiene estado propio): se compara con la línea base renovada tras 019a. La lista de ausentes gana `vegetation`; si la comparación incluye la cabecera, se renueva **con OK del usuario**. Si cambia el hash de algún día, es una regresión.
+**No debe cambiar el hash por día** del soak sin caminos (el proceso no tiene estado propio): se compara con la línea base renovada tras 019a-2. La lista de ausentes gana `vegetation`; si la comparación incluye la cabecera, se renueva **con OK del usuario**. Si cambia el hash de algún día, es una regresión.
 
 ## Notas de implementación
-- `RoadWorkRates` sale del contenido. Si algún valor no está en `data/`, se para y se consulta.
+- `RoadWorkRates` sale del contenido (`TerraformingParameters.PlantRemoval` de la 033 y `RoadMovementParameters.Footbridge`) y se monta en `SessionRoadRules.cs`, que crea la 019a-1. Si algún valor no está en `data/`, se para y se consulta.
 - `[PREGUNTA: aplicada la recomendada — en el modo de validación el relleno se aplica con el material del comando, sin reservar tierra: es lo que hace hoy ValidationModeExecutor y nadie emite terraforming.reserve. La tierra del relleno no sale por tanto del desmonte, que queda entero (o liberado) en acopios. La alternativa es que el modo de validación reserve antes de rellenar, que es una historia de terraformación aparte y la épica está congelada]`.
-- Si el proceso necesita algo de `GameSession.cs` o `SessionStates.cs`, falta CA-MON019a-7: se para y se consulta.
+- Si el proceso necesita algo de `GameSession.cs` o `SessionStates.cs`, falta CA-MON019a1-4: se para y se consulta.
 
 ## Fuera de alcance
-- Obra con colonos. Retirar plantas de verdad. Uso, barro, rejilla, agua de sitio y rescate (019c). Verlo en el valle (render).
+- Obra con colonos. Retirar plantas de verdad. Uso, barro, rejilla, agua de sitio (019c-1) y rescate (019c-2). Verlo en el valle (render).
 
-## Archivos (4 de producción)
+## Archivos (5 de producción)
 - src/Simulation/Roads/RoadWorkProcess.cs (nuevo)
+- src/Simulation/Session/SessionRoadRules.cs
 - src/Simulation/Session/SessionRoads.cs
 - src/Simulation/Session/SessionPorts.cs
 - src/Simulation/Session/AbsentPorts.cs
@@ -70,8 +71,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [019a](historia-019a-red-y-comandos-de-caminos-en-la-raiz.md) (y por ella 019p, 020a y 020b).
-- Desbloquea: [019c](historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md), [caminos 022](../caminos/historia-022-determinismo-de-la-red.md).
+- Depende de: [019a-2](historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) (y por ella 019a-1 y 020b) y [033](historia-033-horas-de-retirar-planta-en-datos.md).
+- Desbloquea: [019c-1](historia-019c-1-uso-barro-agua-de-sitio-y-rejilla-en-la-raiz.md), [caminos 022](../caminos/historia-022-determinismo-de-la-red.md).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

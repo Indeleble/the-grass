@@ -1,0 +1,64 @@
+# Historia 019a-1: La red de caminos y sus reglas en la raíz
+
+> **Épica**: montaje (`production/epics/montaje.md`)
+> **Estado**: Bloqueada (espera a 032)
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: sesion/dev-montaje-019a-1
+> **Sesión**: normal
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-17
+
+## Contexto
+**Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), reglas 2, 3, 6 y 13
+**Requisitos**: TR-cam-008, TR-cam-011
+**ADR**: ADR-0029 (aprobado), D1, D2 y D3; ADR-0012, ADR-0016 D8 (aprobados)
+**Resumen del ADR**: la raíz monta cada estado desde el contenido ya cargado; falla al montar si un estado del hash no se puede guardar.
+**Versión del ADR**: ADR-0029 2026-12-12
+**Ensamblado**: Simulation (`src/Simulation/Session/`)
+**APIs de Godot**: Ninguna
+**Comprobado en el código (2026-12-17, `main` en 75959549)**: `RoadNetwork.Create(...)` y su guardado existen (caminos 021a) y nombran los tipos por la tabla `road_types`, que `SessionLoad.Register` (`SessionLoad.cs:163`) no registra. `RoadType`, `RoadJunctionParameters` y `RoadMovementParameters` ya se leen con `SessionBase.TableOf<T>` (019p), igual que `RoadLimitParameters`. Nadie construye `RoadPlanRules` en `src/`. `GameSession` compone la lista del hash (`GameSession.cs:113-116`), así que añadir estados no toca `SessionStates.cs`.
+
+## Criterios de aceptación
+- [ ] CA-MON019a1-1: la `RoadPlanRules` de la partida se monta desde las tablas del contenido (`road_types`, uniones, límites y movimiento, con `smoothing_length_m` de la 032); un test comprueba en ella un valor de `types.jsonc`, otro de `junctions.jsonc`, `min_node_spacing_m` y `smoothing_length_m`. Sin pasarelas. Si falta algún valor en `data/`, se para y se consulta: no se escribe en el código.
+- [ ] CA-MON019a1-2: `GameSession.Build` crea la red con `RoadNetwork.Create(...)` y la mete en el hash y en el guardado (`roads.network`).
+- [ ] CA-MON019a1-3: `SessionLoad` registra la tabla `road_types` en el `ContentIdResolver`: un mundo montado cuya red tiene un tramo (sembrado por el test) se guarda, se carga por `SessionLoad.Load` y da el mismo hash.
+- [ ] CA-MON019a1-4: `SessionRoads` expone a `GameSession` la lista de estados del hash y la de procesos de caminos (vacía aquí), de modo que 019b, 019c-1 y 019c-2 añadan los suyos sin tocar `GameSession.cs` ni `SessionStates.cs`.
+
+## Hash montado
+**Lo cambia a propósito** (entra la sección de la red, aunque esté vacía): dos ejecuciones con el mismo hash nuevo y **renovar la línea base con OK del usuario** (017, D18). Si se integra en la misma tanda que la 019a-2, se renueva una sola vez.
+
+## Notas de implementación
+- **Aviso de caminos 021a (2026-12-17):** crear la red con `RoadNetwork.Create(...)`, porque con `new` falla en el primer hash; y registrar la tabla `road_types` en el `ContentIdResolver`, o se rechazará todo guardado con caminos.
+- La raíz solo conecta. `SessionRoadRules.cs` convierte unidades y tipos, sin reglas propias. Si la conversión de `max_slope_deg` a `MaxRisePpmByType` no tiene ya una función entera determinista en `Simulation`, se para y se consulta.
+- `roads` **sigue** en `AbsentSystems` hasta la 019a-2: sin comandos ni huellas no hay caminos para el jugador.
+
+## Fuera de alcance
+- Comandos, handlers, huellas y `AbsentSystems` (019a-2). Procesos (019b, 019c). Pasarelas.
+
+## Archivos (4 de producción)
+- src/Simulation/Session/SessionRoadRules.cs (nuevo)
+- src/Simulation/Session/SessionRoads.cs (nuevo)
+- src/Simulation/Session/GameSession.cs
+- src/Simulation/Session/SessionLoad.cs
+- tests/Simulation.Tests/Session/SessionRoadNetworkTests.cs (nuevo)
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de: [032](historia-032-longitud-de-suavizado-en-datos.md). Implementadas: [019p](historia-019p-parametros-de-caminos-visibles-para-la-raiz.md), [020a](historia-020a-adaptadores-de-terraformacion.md) y [caminos 021a](../caminos/historia-021a-guardado-de-la-red.md).
+- **No depende de 020b**: la red, sus reglas y su guardado no piden nada a terraformación. Solo comparten `GameSession.cs`, así que van en serie, en cualquier orden. **No** depende de caminos 020, 021b ni 029c, ni de la pasarela.
+- Desbloquea: [019a-2](historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (El hash cambia a propósito: renovar la línea base con OK del usuario.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.
