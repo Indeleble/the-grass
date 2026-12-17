@@ -1,13 +1,13 @@
 # Historia 021: Humedad lateral
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-021-humedad-lateral
+> **Rama**: sesion/r227-hidrologia-021
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-11
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
@@ -39,13 +39,20 @@
 - src/Simulation/Water/LateralMoisture.cs
 - src/Simulation/Water/ClosedFaces.cs
 - tests/Simulation.Tests/Water/LateralMoistureTests.cs
+- tests/Simulation.Tests/Water/ClosedFacesTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~LateralMoistureTests|FullyQualifiedName~ClosedFacesTests"`, con firmas que compilan y no hacen nada: 15 fallan y 2 pasan (los controles negativos: llano sin caras cerradas y escalón bajo el umbral). Aserciones que fallan:
+- CA-11, `BesideAPondInSilt_After30Days_…`: `Assert.True` — `H at 1 cells: 0`
+- CA-12, `AWall_BetweenAPondAndDrySoil_LetsNothingThrough`: `Assert.True` — `without the wall the moisture gets there`
+- CA-12, `AWall_ClosesTheFourFacesOfItsCell`: `Assert.Equal() Failure: Collections differ`, `Actual: []` (igual en roca, escalón y esquina)
+- CA-43, `TheResult_IsTheSameInAnyOrderAndWith1Or16Threads`: `Assert.NotEqual` sobre la huella inicial (nada se ha movido)
+- D7, `EachFace_GivesAtMostAQuarterOfWhatTheGiverCanCede`: `Expected: 1000`, `Actual: 0`
+- D7, `ASheet_GivesWholeUnitsOf100Millilitres`: `Expected: 3`, `Actual: 7`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
