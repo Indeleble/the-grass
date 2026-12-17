@@ -76,7 +76,7 @@ public sealed class SessionTerraformingTests
         Assert.Contains($"'{textId}'", error.Message, StringComparison.Ordinal);
     }
 
-    // CA-MON020b-2: confirmed and sent in step 0, applied in phase 1 of step 1 and in the changes of that step.
+    // CA-MON020b-2: confirmed and sent in step 1, applied in phase 1 of step 2 and in the changes of that step.
     [Fact]
     public void AConfirmedCut_ChangesTheHeightInPhaseOneOfTheNextStep()
     {
@@ -89,7 +89,8 @@ public sealed class SessionTerraformingTests
         SessionFixture.Run(session, 1);
         Assert.Equal(TargetLevel, session.Terrain.Surface(Cell(16, 16)).Units);
         var changes = session.Terrain.ChangeRecorder.Changes;
-        Assert.Equal(1, changes.Step);
+        // Steps count from 1: this is the second, the one after that of the confirmation.
+        Assert.Equal(2, changes.Step);
         Assert.Contains(Cell(16, 16), changes.ChangedCells.ToArray());
     }
 
@@ -252,7 +253,7 @@ public sealed class SessionTerraformingTests
         Assert.False(Pile(session.Terraforming, new StockpileId(1)).IsWet);
 
         // Up to and including the step MidDay + 2R + 1.
-        SessionFixture.Run(session, (2 * R) + 2);
+        SessionFixture.Run(session, (2 * R) + 1);
         Assert.True(Pile(session.Terraforming, new StockpileId(1)).IsWet);
     }
 
@@ -268,8 +269,8 @@ public sealed class SessionTerraformingTests
         var water = new FloodedSolver { FloodsFrom = MidDay + phase };
         var session = GameSession.Build(water.Request());
         Place(session, Cell(4, 4));
-        var closings = Enumerable.Range(0, 2 * 1_440)
-            .Where(step => session.Calendar.DateAt(step + 1).SecondOfDay == 0)
+        var closings = Enumerable.Range(1, 2 * 1_440)
+            .Where(step => session.Calendar.DateAt(step).SecondOfDay == 0)
             .ToArray();
 
         // Past the deferred evaluation of the second close, which throws without its photo.
