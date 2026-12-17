@@ -21,10 +21,13 @@ public sealed class ProcessOrderGoldenTests
         Assert.Equal(
             [
                 "Commands: resources.audit",
+                "Commands: terraforming.validation_executor",
                 "Commands: terrain.changes",
                 "PerStep: water.inputs",
                 "PerStep: water.step",
                 "PerStep: water.publish",
+                "PerStep: terraforming.sheet_requests",
+                "PerStep: terraforming.underwater",
                 "PerStep: work.assign",
                 "PerStep: needs.step",
                 "Daily: attributes.daily",

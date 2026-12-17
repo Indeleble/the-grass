@@ -95,7 +95,7 @@ public sealed class AbsentPortsTests
                 "AbsentHomeCellSource", "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations",
                 "AbsentNeedSources", "AbsentNeedSupply", "AbsentRain", "AbsentRoadFootprints", "AbsentSettlementStep",
                 "AbsentSettlerMovement", "AbsentStockpileHaulage", "AbsentStockpileObstacles",
-                "AbsentWaterSource", "AbsentWorkAssign", "AbsentYearType",
+                "AbsentStoragePort", "AbsentWaterSource", "AbsentWorkAssign", "AbsentYearType",
             ],
             absent.Select(type => type.Name));
         foreach (var type in absent)

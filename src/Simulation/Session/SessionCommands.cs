@@ -39,7 +39,8 @@ internal static class SessionCommands
 
     public static SessionQueue Mount(SessionBase game, IEnumerable<string> modIds)
     {
-        var emitters = new EmitterTable([CreationEmitter, LifecycleEmitter, NeedsEmitter], modIds);
+        var emitters = new EmitterTable(
+            [CreationEmitter, LifecycleEmitter, NeedsEmitter, SessionTerraforming.Emitter], modIds);
         var resources = game.Table<ResourceDefinition>();
 
         // No system with code owns a flow yet.
@@ -48,6 +49,7 @@ internal static class SessionCommands
         var content = new ResourceCommandContent(resources, game.Table<ReturnForm>(), flows);
         var types = Types(game.Time, content);
         var codecs = Codecs(types, content);
+        SessionTerraforming.AddCodecs(codecs, content.Variants, game.Request.Terrain.SubstrateIds);
         RequireCodecs(types, codecs);
         return new SessionQueue(types, new CommandQueue(types, emitters), codecs, content);
     }
@@ -67,6 +69,7 @@ internal static class SessionCommands
         ResourceCommands.Register(types, resources.Variants, resources.FlowCodec, resources.ReturnForms);
         ReservationCommands.Register(types, resources.Variants);
         TransferCommands.Register(types, resources.Variants, resources.FlowCodec);
+        SessionTerraforming.Register(types, resources.Variants);
         types.Close();
         return types;
     }

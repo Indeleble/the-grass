@@ -82,7 +82,13 @@ public sealed class GameSession : ICreationWorld
         // 4 and 5: states, and the events between systems.
         var channel = new GameStateChannel();
         var states = SessionStates.Build(game, new GameStatePublisher(channel));
-        SessionStates.Handle(Commands, game, states, commands.Resources);
+
+        // Before the handlers: those of terraforming read the water.
+        var water = SessionWater.Mount(game, states.Terrain);
+        Water = water.Processes;
+        RoadFootprints = new DeferredRoadFootprints(request.Ports.RoadFootprints);
+        Terraforming = SessionTerraforming.Mount(game, states, Water.Publication, RoadFootprints);
+        SessionStates.Handle(Commands, game, states, commands.Resources, Terraforming);
         Settlers = states.Settlers;
         Needs = states.Needs;
         Health = states.Inputs.Health;
@@ -95,9 +101,8 @@ public sealed class GameSession : ICreationWorld
         // 7: processes.
         SimulationStep? step = null;
         var processes = SessionProcesses.Build(game, states, Commands, () => step!.StepCount);
-        var water = SessionWater.Mount(game, states.Terrain);
-        Water = water.Processes;
         processes.AddRange(Water.All);
+        processes.AddRange(Terraforming.Processes(Commands));
         processes.Add(ModHost);
         order.Reorder(processes);
         Processes = processes;
@@ -110,7 +115,7 @@ public sealed class GameSession : ICreationWorld
         View = publishers.View;
 
         // 9 and 10: the world and its saves.
-        var hashed = SessionStates.Hashed(states);
+        var hashed = SessionStates.Hashed(states, Terraforming);
         hashed.Add(Water.State);
         hashed.AddRange(ModHost.SaveSections);
         order.Reorder(hashed);
@@ -201,6 +206,11 @@ public sealed class GameSession : ICreationWorld
     internal WaterProcesses Water { get; }
 
     internal RollPurposeRegistry Purposes { get; }
+
+    internal SessionTerraforming Terraforming { get; }
+
+    /// <summary>What terraforming reads the roads through; whoever mounts them sets its target.</summary>
+    internal DeferredRoadFootprints RoadFootprints { get; }
 
     CommandQueue ICreationWorld.Commands => Commands;
 
