@@ -9,8 +9,8 @@ namespace TheGrass.Simulation.Water;
 /// <summary>
 /// The state of the water in the hash (ADR-0002 D11; ADR-0001 D13, point 6): the exported sheet with the flow and the
 /// remainder of every face, the R pending summaries with who waits for each of their withdrawals, the water each
-/// system has withdrawn and not returned, the remainders of the river, the requests not yet closed, the
-/// sheet asked for, what is published and the states of the last day evaluated with the days without visible water.
+/// system has withdrawn and not returned, the remainders of the river, the requests not yet closed (returns
+/// included), the sheet asked for, what is published and the states of the last day evaluated with the days without visible water.
 /// Soil and aquifer are added by their own historias.
 /// </summary>
 // Five parameters: one per owner of a part of the state, written in this order.

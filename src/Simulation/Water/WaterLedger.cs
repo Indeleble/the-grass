@@ -9,12 +9,15 @@ public readonly record struct SoilReturn(long ToSoilUnits, long ToSheetUnits);
 
 /// <summary>
 /// The water each system has withdrawn and not yet returned (hydrology, rule 12), in units of 0.1 L, and the steps
-/// still waiting to know how much they were served (ADR-0020 D7). In memory a system is its number in the requests;
-/// its text id is what the hash and the save write.
+/// still waiting to know how much they were served (ADR-0020 D7). A caller names a system by the number it was
+/// registered with. Inside, in the input of a step and in a snapshot a system is its canonical number, the position
+/// of its text id in ordinal order: the order of the requests, and who gets the unit left over of a split, do not
+/// depend on the order of registration. Its text id is what the hash and the save write.
 /// </summary>
 public sealed class WaterLedger
 {
     private readonly string[] _systemIds;
+    private readonly int[] _canonicalNumbers;
     private readonly long[] _balances;
 
     // The system of every position of the withdrawals of each step not yet settled, oldest first.
@@ -23,15 +26,17 @@ public sealed class WaterLedger
     public WaterLedger(IReadOnlyList<string> systemIds)
     {
         ArgumentNullException.ThrowIfNull(systemIds);
-        _systemIds = [.. systemIds];
+        _systemIds = [.. systemIds.Order(StringComparer.Ordinal)];
         if (_systemIds.Distinct(StringComparer.Ordinal).Count() != _systemIds.Length)
         {
             throw new ArgumentException("Two systems share a text id.", nameof(systemIds));
         }
 
+        _canonicalNumbers = [.. systemIds.Select(id => Array.IndexOf(_systemIds, id))];
         _balances = new long[_systemIds.Length];
     }
 
+    /// <summary>The text id of each system, at the position of its canonical number.</summary>
     internal IReadOnlyList<string> SystemIds => Array.AsReadOnly(_systemIds);
 
     /// <summary>What a return to the soil fills of the gap of the cell, and what is left for its sheet.</summary>
@@ -43,17 +48,24 @@ public sealed class WaterLedger
         return new SoilReturn(toSoil, returnedUnits - toSoil);
     }
 
-    public long BalanceOf(int system) => _balances[system];
+    public long BalanceOf(int system) => _balances[_canonicalNumbers[system]];
 
     /// <summary>How much of a return the system may make; it leaves its balance.</summary>
-    public long Grant(int system, long requestedUnits)
+    public long Grant(int system, long requestedUnits) => GrantCanonical(_canonicalNumbers[system], requestedUnits);
+
+    internal long GrantCanonical(int canonicalNumber, long requestedUnits)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(requestedUnits);
-        var granted = Math.Min(_balances[system], requestedUnits);
-        _balances[system] -= granted;
+        var granted = Math.Min(_balances[canonicalNumber], requestedUnits);
+        _balances[canonicalNumber] -= granted;
 
         return granted;
     }
+
+    internal int CanonicalNumberOf(int system) =>
+        (uint)system < (uint)_canonicalNumbers.Length
+            ? _canonicalNumbers[system]
+            : throw new ArgumentException($"System {system} asks for water and has no text id.", nameof(system));
 
     internal void ThrowIfUnknown(IReadOnlyList<WaterWithdrawal> withdrawals)
     {
