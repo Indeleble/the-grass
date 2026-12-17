@@ -25,6 +25,7 @@ Las historias siguen en `production/stories/caminos/` (sus enlaces no se mueven)
 | 029f | Pasarela: medir los vanos sobre caminos en una pasarela larga | Integración | Lista | 0016 | P-R |
 | 029g | Pasarela: textos de los seis motivos nuevos | Datos | Lista | 0027, 0026, 0016 | — |
 | 010d | La pasarela al construir | Integración | Bloqueada (024a, 024b, 024c, 018, 010c) | 0003, 0016, 0014 | P-R |
+| — | [Montaje 031: las pasarelas en la raíz](../stories/montaje/historia-031-pasarelas-en-la-raiz.md) (es de la épica de montaje; no cuenta en el recuento de esta) | Integración | Bloqueada (épica aplazada; 018, 029c, 029d, 029e, 010d, montaje 019c) | 0029, 0012, 0014, 0016 | — |
 
 ## Orden
 029a → 029b → 029e → 018 → 010d; 029c, 029d, 029f y 029g son independientes entre sí (029c y 029d antes de la 010d).

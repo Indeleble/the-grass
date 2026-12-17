@@ -58,6 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: [020a](historia-020a-adaptadores-de-terraformacion.md), [terraformación 022a](../terraformacion/historia-022a-guardado-de-encargos-tramos-y-muros.md) y [terraformación 022b](../terraformacion/historia-022b-guardado-de-acopios-y-afloramientos.md). Hechas: 004, 010a y 018.
+- **Aviso (2026-12-17):** depende también de [terraformación 040](../terraformacion/historia-040-hash-de-encargos-con-ids-estables.md) (hash por ID de texto), que va antes de montar la sección para no renovar la línea base dos veces.
 - Desbloquea: [019a](historia-019a-red-y-comandos-de-caminos-en-la-raiz.md), [terraformación 023](../terraformacion/historia-023-determinismo-y-soak.md).
 
 ## Definición de hecho (copiada de CLAUDE.md)
