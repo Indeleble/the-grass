@@ -283,18 +283,23 @@ Casi todo el balance de una obra es de su dueño (horas y material de terraforma
 
 | Tipo | Categoría | Atributo principal | Atributo secundario | Material |
 |---|---|---|---|---|
-| `retirar_planta` | Madera | Fuerza | Destreza | no |
-| `corte_tierra`, `relleno`, `elevar` | Construcción | Fuerza | Resistencia | relleno y elevar: tierra |
-| `corte_roca` | Piedra | Fuerza | Resistencia | no |
-| `muro_madera`, `muro_piedra` | Construcción | Destreza | Fuerza | sí |
-| `superficie_camino` | Construcción | Fuerza | Resistencia | no |
-| `pasarela` | Construcción | Destreza | Fuerza | madera |
-| `demolicion` (muro, pasarela) | Construcción | Fuerza | Destreza | no |
-| `preparar_almacenamiento`, `preparar_acopio` | Construcción | Fuerza | Resistencia | no |
-| `cimientos_edificio` | Construcción | Fuerza | Resistencia | sí |
-| `muros_edificio`, `tejado_edificio` | Construcción | Destreza | Fuerza | sí |
-| `demolicion_edificio` | Construcción | Fuerza | Destreza | no |
+| `retirar_planta` | Madera | Cuerpo | Manos | no |
+| `corte_tierra`, `relleno`, `elevar` | Construcción | Cuerpo | — | relleno y elevar: tierra |
+| `corte_roca` | Piedra | Cuerpo | — | no |
+| `muro_madera`, `muro_piedra` | Construcción | Manos | Cuerpo | sí |
+| `superficie_camino` | Construcción | Cuerpo | — | no |
+| `pasarela` | Construcción | Manos | Cuerpo | madera |
+| `demolicion` (muro, pasarela) | Construcción | Cuerpo | Manos | no |
+| `preparar_almacenamiento`, `preparar_acopio` | Construcción | Cuerpo | — | no |
+| `cimientos_edificio` | Construcción | Cuerpo | — | sí |
+| `muros_edificio`, `tejado_edificio` | Construcción | Manos | Cuerpo | sí |
+| `demolicion_edificio` | Construcción | Cuerpo | Manos | no |
 | `traslado`, `vaciado` | — (transporte) | — | — | los pide transporte |
+
+**Cambio admin 2026-12-17** (aprobado por el usuario):
+- Atributos de la tabla pasados a Cuerpo, Manos y Cabeza (`colonos/atributos-y-habilidades`, regla 1).
+- **Técnicas.** Un tipo de tramo puede declarar una técnica requerida (atributos, regla 15). Un encargo que la requiere no se puede confirmar mientras esté dormida, y lo dice con la causa. Si la técnica se duerme con la obra empezada, sus tramos dejan de ser ejecutables y la obra queda en pausa con lo hecho intacto, hasta que vuelva a ser ejercible. `[PREGUNTA: aplicada la recomendada]`
+- **Quién construye.** Los puestos de obra los cubre la cuadrilla de obras (`colonos/trabajo`, regla 40). Sin porteadores, el constructor va a por su material (`logistica/transporte`, regla 2b).
 
 Parámetros que obras **lee** y no define: `tamano_tramo_m`, `horas_*`, `profundidad_visible_min_m`, `histeresis_bajo_agua_m` y `dias_atasco_aviso` (terraformación e hidrología), `horas_preparar_almacenamiento_por_m2` (almacenamiento) y `fraccion_trabajo_desmantelar_pasarela` (caminos).
 
