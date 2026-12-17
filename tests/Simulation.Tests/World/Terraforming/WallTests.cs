@@ -674,7 +674,10 @@ public class WallTests
             },
         ];
 
-        public WorkOrders Orders { get; } = new();
+        public WorkOrders Orders { get; } = new(new WorkOrderSaveContent(
+            SurplusDoubles.Catalogue,
+            ["silt"],
+            [.. TerraformingSamples.Parameters.WallMaterials.Select(material => material.ResourceId)]));
 
         public WorkOrderEvaluation Evaluate(ImmutableArray<TargetCell> area, params WallLine[] walls) =>
             _validation.Evaluate(area.AsSpan(), [.. walls]);

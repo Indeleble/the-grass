@@ -143,40 +143,6 @@ public sealed class Segments
         return true;
     }
 
-    internal void WriteState(ICanonicalWriter writer)
-    {
-        TableExport.WriteOwnedRows(writer, _table);
-        foreach (var order in _orders.Owners.Rows)
-        {
-            writer.Write(order.Value);
-        }
-
-        writer.WriteBlock<SegmentTask>(_tasks.Rows);
-        writer.WriteBlock<bool>(_closing.Rows);
-        writer.WriteBlock<SegmentState>(_states.Rows);
-        writer.WriteBlock<Duration>(_work.Rows);
-        foreach (var cells in _cells.Rows)
-        {
-            writer.WriteCount(cells.Length);
-            foreach (var (cell, target) in cells)
-            {
-                writer.Write(cell.Value);
-                writer.Write(target.Units);
-            }
-        }
-
-        foreach (var reservation in _reservations.Rows)
-        {
-            Write(writer, reservation);
-        }
-
-        foreach (var committed in _committed.Rows)
-        {
-            writer.WriteCount(committed.Length);
-            Write(writer, committed);
-        }
-    }
-
     internal sealed record SavedRows(
         OwnedRows<SegmentId> Table,
         WorkOrderId[] Owners,
@@ -351,42 +317,6 @@ public sealed class Segments
             _cells[row] = rows.Cells[row];
             _reservations[row] = rows.Reservations[row];
             _committed[row] = rows.Committed[row];
-        }
-    }
-
-    private static void Write(ICanonicalWriter writer, EarthReservation reservation)
-    {
-        writer.Write(!reservation.IsNone);
-        if (reservation.IsNone)
-        {
-            return;
-        }
-
-        writer.WriteCount(reservation.Layers.Length);
-        foreach (var (cell, substrate, hasSoil, units) in reservation.Layers)
-        {
-            writer.Write(cell.Value);
-            writer.Write(substrate);
-            writer.Write(hasSoil);
-            writer.Write(units);
-        }
-
-        writer.WriteCount(reservation.Sources.Length);
-        Write(writer, reservation.Sources);
-    }
-
-    private static void Write(ICanonicalWriter writer, ImmutableArray<EarthSource> sources)
-    {
-        foreach (var (site, variant, quantity, cut) in sources)
-        {
-            writer.Write(site.Value);
-            writer.Write(variant.ResourceId);
-            writer.WriteCount(variant.Discrete.Length);
-            writer.WriteBlock<int>(variant.Discrete.AsSpan());
-            writer.WriteCount(variant.Continuous.Length);
-            writer.WriteBlock<int>(variant.Continuous.AsSpan());
-            writer.Write(quantity);
-            writer.Write(cut.Value);
         }
     }
 }

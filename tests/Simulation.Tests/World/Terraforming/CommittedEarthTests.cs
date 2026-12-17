@@ -306,7 +306,10 @@ public class CommittedEarthTests
         private readonly ResourceState _resources;
         private readonly StorageSites _storage;
         private readonly Stockpiles _stockpiles;
-        private readonly WorkOrders _orders = new();
+        private readonly WorkOrders _orders = new(new WorkOrderSaveContent(
+            SurplusDoubles.Catalogue,
+            CommittedEarthTests.SubstrateIds,
+            [.. TerraformingSamples.Parameters.WallMaterials.Select(material => material.ResourceId)]));
         private readonly CommandQueue _queue;
         private readonly Water _water = new();
         private long _applied;

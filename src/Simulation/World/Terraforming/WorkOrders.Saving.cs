@@ -33,6 +33,13 @@ public sealed partial class WorkOrders : ISavableState
 
     public int StateVersion => CurrentVersion;
 
+    // The hash has the encoding of the save: a load with other load integers has to hash the same (ADR-0012 D1).
+    public void WriteState(ICanonicalWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        Write(writer, _content, CopyRows());
+    }
+
     public void ExportState(ICanonicalWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -65,8 +72,11 @@ public sealed partial class WorkOrders : ISavableState
     {
     }
 
-    private WorkOrderSaveContent SaveContent() => _content
-        ?? throw new InvalidOperationException("These work orders were built without the content a save needs.");
+    private WorkOrderSaveContent SaveContent() => Required(_content);
+
+    internal static WorkOrderSaveContent Required(WorkOrderSaveContent? content) => content
+        ?? throw new InvalidOperationException(
+            "These work orders were built without the content that a save or a hash needs.");
 
     private SavedRows CopyRows()
     {
@@ -89,7 +99,7 @@ public sealed partial class WorkOrders : ISavableState
         return new SavedRows(orders, Segments.CopyRows(), Walls.CopyRows());
     }
 
-    private static void Write(ICanonicalWriter writer, WorkOrderSaveContent content, SavedRows rows)
+    private static void Write(ICanonicalWriter writer, WorkOrderSaveContent? content, SavedRows rows)
     {
         var ids = WorkOrderContentWriter.Write(writer, content, rows.Segments, rows.Walls);
         WriteOrders(writer, rows.Orders);
@@ -218,30 +228,34 @@ public sealed partial class WorkOrders : ISavableState
 /// place in the list.</summary>
 internal sealed class WorkOrderContentWriter
 {
-    private readonly WorkOrderSaveContent _content;
+    private readonly WorkOrderSaveContent? _content;
     private readonly List<string> _resources;
     private readonly List<string> _substrates;
 
-    private WorkOrderContentWriter(WorkOrderSaveContent content, List<string> resources, List<string> substrates)
+    private WorkOrderContentWriter(WorkOrderSaveContent? content, List<string> resources, List<string> substrates)
     {
         _content = content;
         _resources = resources;
         _substrates = substrates;
     }
 
+    /// <param name="content">May be null while no row names content; a row that does needs it.</param>
     public static WorkOrderContentWriter Write(
-        ICanonicalWriter writer, WorkOrderSaveContent content, Segments.SavedRows segments, Walls.SavedRows walls)
+        ICanonicalWriter writer, WorkOrderSaveContent? content, Segments.SavedRows segments, Walls.SavedRows walls)
     {
         var sources = segments.Reservations.Where(one => !one.IsNone).SelectMany(one => one.Sources)
             .Concat(segments.Committed.SelectMany(one => one));
-        var resources = Sorted(sources.Select(source => content.Resources.TextIdOf(source.Variant.ResourceId))
-            .Concat(walls.Materials.Select(material => content.WallMaterialResourceIds[material])));
+        var resources = Sorted(sources.Select(source => Resources(content).TextIdOf(source.Variant.ResourceId))
+            .Concat(walls.Materials.Select(material => WorkOrders.Required(content).WallMaterialResourceIds[material])));
         var substrates = Sorted(segments.Reservations.Where(one => !one.IsNone).SelectMany(one => one.Layers)
-            .Select(layer => content.SubstrateIds[layer.Substrate]));
+            .Select(layer => WorkOrders.Required(content).SubstrateIds[layer.Substrate]));
         ContentIdList.Write(writer, resources);
         ContentIdList.Write(writer, substrates);
         return new WorkOrderContentWriter(content, resources, substrates);
     }
+
+    private static IContentTable<ResourceDefinition> Resources(WorkOrderSaveContent? content) =>
+        WorkOrders.Required(content).Resources;
 
     public static void WriteTable<TId>(ICanonicalWriter writer, OwnedRows<TId> table)
         where TId : unmanaged, IEntityId<TId>
@@ -255,16 +269,17 @@ internal sealed class WorkOrderContentWriter
     }
 
     public void WriteSubstrate(ICanonicalWriter writer, byte substrate) =>
-        writer.Write(PositionIn(_substrates, _content.SubstrateIds[substrate]));
+        writer.Write(PositionIn(_substrates, WorkOrders.Required(_content).SubstrateIds[substrate]));
 
     public void WriteWallMaterial(ICanonicalWriter writer, byte material) =>
-        writer.Write(PositionIn(_resources, _content.WallMaterialResourceIds[material]));
+        writer.Write(PositionIn(_resources, WorkOrders.Required(_content).WallMaterialResourceIds[material]));
 
     // Attributes and their values go as text: their indexes are places in the definition of the resource.
     public void WriteVariant(ICanonicalWriter writer, LotVariant variant)
     {
-        var definition = _content.Resources.Get(variant.ResourceId);
-        writer.Write(PositionIn(_resources, _content.Resources.TextIdOf(variant.ResourceId)));
+        var resources = Resources(_content);
+        var definition = resources.Get(variant.ResourceId);
+        writer.Write(PositionIn(_resources, resources.TextIdOf(variant.ResourceId)));
         var discrete = definition.Attributes.OfType<DiscreteAttributeDefinition>().ToArray();
         writer.WriteCount(variant.Discrete.Length);
         for (var i = 0; i < variant.Discrete.Length; i++)
