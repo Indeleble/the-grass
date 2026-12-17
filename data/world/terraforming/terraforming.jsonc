@@ -1,7 +1,7 @@
 // Parameters of terraforming (docs/10-sistemas/mundo/terraformacion/especificacion.md, "Parameters").
 // Proposed values, to be revisited after the spike and with the specifications of building and work.
-// The batter angle of each substrate is in world/substrates; the work to remove a plant belongs to
-// gathering and the days before a stall warning to building.
+// The batter angle of each substrate is in world/substrates and the days before a stall warning
+// belong to building.
 {
   "$schema": "terraforming.schema.json",
   "schema_version": 1,
@@ -31,4 +31,5 @@
   "stockpile_capacity_m3": 2000,
   "stockpile_preparation_h": 8,
   "underwater_hysteresis_m": 0.02,
+  "plant_removal_h": 1, // Per plant. Shared by roads, mining and gathering.
 }

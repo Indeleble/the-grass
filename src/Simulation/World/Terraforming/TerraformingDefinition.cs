@@ -44,6 +44,9 @@ public sealed record TerraformingParameters : IContentRecord
 
     public required double UnderwaterHysteresisM { get; init; }
 
+    /// <summary>Work to remove one plant. Roads, mining and gathering share it.</summary>
+    public required Duration PlantRemoval { get; init; }
+
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -64,6 +67,7 @@ public sealed record TerraformingParameters : IContentRecord
         writer.WriteInteger(StockpileCapacity.CubicCentimetres);
         writer.WriteInteger(StockpilePreparation.Milliseconds);
         writer.WriteDouble(UnderwaterHysteresisM);
+        writer.WriteInteger(PlantRemoval.Milliseconds);
     }
 
     private static void Write(ContentHashWriter writer, WallMaterialParameters wall)

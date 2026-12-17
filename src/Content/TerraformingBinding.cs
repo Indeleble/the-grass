@@ -41,6 +41,7 @@ public static class TerraformingBinding
             StockpileCapacity = values.Volume("stockpile_capacity_m3"),
             StockpilePreparation = values.Duration("stockpile_preparation_h"),
             UnderwaterHysteresisM = values.Real("underwater_hysteresis_m"),
+            PlantRemoval = values.Duration("plant_removal_h"),
         };
     }
 

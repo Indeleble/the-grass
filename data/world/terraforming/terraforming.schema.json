@@ -6,7 +6,8 @@
   "required": [
     "segment_size_m", "top_layer_thickness_m", "excavation_work_per_m3_h", "fill_work_per_m3_h",
     "outcrop_rock_work_factor", "massive_rock_work_factor", "rock_work_increase_per_m", "wall_materials",
-    "max_batter_width_m", "stockpile_capacity_m3", "stockpile_preparation_h", "underwater_hysteresis_m"
+    "max_batter_width_m", "stockpile_capacity_m3", "stockpile_preparation_h", "underwater_hysteresis_m",
+    "plant_removal_h"
   ],
   "properties": {
     "$schema": { "type": "string" },
@@ -30,7 +31,8 @@
     "max_batter_width_m": { "type": "number", "minimum": 10, "maximum": 200, "x-class": "natural" },
     "stockpile_capacity_m3": { "type": "number", "minimum": 200, "maximum": 20000, "x-class": "natural" },
     "stockpile_preparation_h": { "type": "number", "minimum": 0, "maximum": 100, "x-class": "natural", "x-flow": false },
-    "underwater_hysteresis_m": { "type": "number", "minimum": 0.01, "maximum": 0.1, "x-class": "natural" }
+    "underwater_hysteresis_m": { "type": "number", "minimum": 0.01, "maximum": 0.1, "x-class": "natural" },
+    "plant_removal_h": { "type": "number", "minimum": 0.1, "maximum": 8, "x-class": "natural", "x-flow": false }
   },
   "$defs": {
     "wall_material": {
