@@ -32,6 +32,7 @@
 **Lo cambia a propósito** (entran secciones y procesos nuevos): dos ejecuciones con el mismo hash nuevo y **renovar la línea base con OK del usuario** (017, D18).
 
 ## Notas de implementación
+- **Aviso de montaje 020a (2026-12-17):** `PublishedStockpileWater` lee la lámina publicada, que solo se pide al cerrar el día; montado tal cual, `terraforming.underwater` vería una inundación hasta un día tarde: esta historia decide cada cuánto pedirla (`[PREGUNTA]`). Medir con SimCli `GridNearestFreeCell`, que recorre toda la rejilla por cada acopio automático nuevo. `AbsentSystems` gana `logistics`, `roads` y `soil`: la línea base pide renovarse (OK del usuario).
 - **Aviso de terraformación 022a (2026-12-17):** hay que construir `new WorkOrders(WorkOrderSaveContent)`; con `new WorkOrders()` el primer guardado lanza `InvalidOperationException`. Además, `WriteState` hashea enteros de carga: si un mod añade un recurso y desplaza los números, una partida válida se rechazaría al cargar como dañada. Arreglarlo cambia el hash, así que va como historia aparte con OK del usuario por el soak; hay que decidirlo antes de montar la sección (o aquí, o en terraformación 023).
 - La raíz solo conecta: si falta un códec, un `Register` o una declaración de proceso en terraformación, se para y se consulta, no se escribe aquí.
 - `[PREGUNTA: aplicada la recomendada — el material con el que ValidationModeExecutor rellena es el primer sustrato de la tabla que no es roca, sin suelo, tomado del contenido; la alternativa es una clave nueva en data/world/terraforming/]`.
