@@ -1,52 +1,66 @@
 # Historia 026: Pausa y velocidades con el teclado
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a render 019b)
+> **Estado**: Bloqueada (espera a render 019b, que espera a render 019a; sin preguntas para el usuario)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: sesion/dev-herramientas-026
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-17 (/story-readiness contra el código)
 
 ## Contexto
 **Origen**: D129 (primer hito visible). La herramientas 007 pasó la tecla de pausa a «herramientas 018», y ninguna de las partes de la 018 la recogió.
-**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobado), reglas de pausa y velocidades; `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (aprobado), acciones globales
-**ADR**: ADR-0002 (aprobado) D7 y D8; ADR-0011 (aprobado); ADR-0024 (aprobado) D3
+**Especificación**: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobado), reglas 7, 9 y 11, «Estados y transiciones» y CA-19 de sus pruebas; `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (aprobado), regla 15 (contexto global y campo de texto) y regla 9
+**Requisitos TR**: N/A: cablea piezas que ya existen, sin requisito técnico nuevo
+**ADR**: ADR-0002 (aprobado) D7 y D8; ADR-0011 (aprobado); ADR-0024 (aprobado) D5 (la partida nace en pausa)
 **Ensamblado**: Presentation (decisión) y Game (cableado)
-**APIs de Godot**: ninguna nueva: se usa `GodotInputAdapter` (render 018)
-**Comprobado en el código (2026-12-17, `main`)**: `GameClock` ya tiene `Resume`, `Pause` y `ChooseSpeed`; `SessionHost.Resume()` y `Pause()` existen y nadie los llama; `pause_toggle` (Espacio) y `speed_1` a `speed_5` (1 a 5) están en `data/game/controls/controls.jsonc` y ningún código los lee.
+**APIs de Godot**: ninguna nueva: se usa `GodotInputAdapter` (render 018), incluido su `TextFieldHasFocus`
+**Rendimiento**: sin impacto esperado: solo se actúa al pulsar una tecla.
+
+**Comprobado en el código (2026-12-17, rama desde `b9dada1c`)**:
+- `GameClock` tiene `Resume`, `Pause` y `ChooseSpeed(int)`, pero **no `Toggle`**: `TimeAction.Toggle` existe en `TimeControlState` y nadie lo encola. Se añade aquí.
+- `GameClock` solo encola; `StepClock.Frame` toma las órdenes en orden. Una reanudación surte efecto en ese fotograma; una pausa con un paso corto en curso, al terminar ese paso (regla 11; los tramos largos se paran en el acto).
+- `StepPlanner.Request` **lanza** con un índice de velocidad fuera de rango: `TimeActions` tiene que filtrar antes. `TimeSettingsValidator` exige exactamente 5 velocidades, así que el caso «sin velocidad» solo se da en test.
+- `HostedGame` crea el `StepClock` **sin `AutoPause` ni `ResumeGuard`**: en la partida montada no hay hoy pausa automática ni guarda. CA-H026-2 se prueba con xUnit.
+- `SessionHost.Resume()` y `Pause()` existen y nadie los llama; no hacen falta (se usa `Game.Clock`) y esta historia no los toca.
+- `pause_toggle` (Espacio) y `speed_1` a `speed_5` (1 a 5) están en `data/game/controls/controls.jsonc`, contexto `global`, y ningún código de `src/` los lee. No hay datos nuevos.
+- `ValleyView.cs` no existe todavía (lo crea render 019a) y el cableado `GodotInputAdapter` → `ActionResolver` lo hace render 019b, en `ValleyView.cs` o en `CameraNode.cs`.
+- De montaje no falta nada: reloj, ejecutor en su hilo y `SessionHost._Process` llamando a `Clock.Frame()` ya están. De render hacen falta 019a (escena, y quien toma y devuelve las publicaciones) y 019b (entrada cableada).
 
 ## Criterios de aceptación
-- [ ] CA-H026-1: GIVEN una partida en pausa WHEN se dispara `pause_toggle` THEN el fotograma siguiente la reanuda a la velocidad elegida; otra pulsación la pausa. Dos pulsaciones entre dos fotogramas la dejan como estaba.
-- [ ] CA-H026-2: GIVEN una partida en pausa automática WHEN se dispara `pause_toggle` THEN se reanuda.
-- [ ] CA-H026-3: `speed_n` elige la velocidad n de `game/time/presentation.jsonc` y reanuda; un `speed_n` sin velocidad en los datos no hace nada.
-- [ ] CA-H026-4: con un campo de texto enfocado, ni Espacio ni las cifras cambian el tiempo.
-- [ ] CA-H026-5: en el valle, con entrada simulada (godot-mcp-runtime): Espacio hace avanzar el número de paso, Espacio otra vez lo detiene (lecturas anotadas), revisado por el usuario.
+- [ ] CA-H026-1: GIVEN una partida en pausa WHEN se dispara `pause_toggle` THEN el fotograma siguiente la deja corriendo a la velocidad elegida. GIVEN una partida corriendo WHEN se dispara THEN queda en pausa en ese fotograma si no hay paso corto en curso y, si lo hay, al terminar ese paso. Dos pulsaciones entre dos fotogramas la dejan como estaba (se encola `TimeAction.Toggle`, no se decide pausa o reanudación al pulsar). Test xUnit.
+- [ ] CA-H026-2: GIVEN un `StepClock` con `AutoPause`, sin guarda, en pausa automática WHEN se dispara `pause_toggle` THEN queda corriendo. Test xUnit.
+- [ ] CA-H026-3: GIVEN las 5 velocidades de `game/time/presentation.jsonc` WHEN se dispara `speed_n` (n de 1 a 5) THEN queda elegida la de índice n−1 y la partida corre, también si estaba en pausa. GIVEN menos de n velocidades WHEN se dispara `speed_n` THEN no se encola nada ni se lanza excepción. Test xUnit.
+- [ ] CA-H026-4: GIVEN un campo de texto enfocado WHEN llegan `pause_toggle` o `speed_n` THEN no se encola nada (test xUnit con el foco como dato de entrada; `Game` le pasa `GodotInputAdapter.TextFieldHasFocus`).
+- [ ] CA-H026-5: en el valle, con entrada simulada (godot-mcp-runtime): Espacio hace avanzar el número de paso y Espacio otra vez lo detiene (tres lecturas anotadas), revisado por el usuario.
+- [ ] CA-H026-6 (determinismo): no se toca `src/Simulation` ni `data/`; el hash de la partida montada del día 1 a las 12:00 sigue siendo `f0111ffd7b28c296`.
 
 ## Notas de implementación
-- La traducción de acción a orden de reloj va en `Presentation` y es lo que se prueba con xUnit; `Game` solo la conecta a la entrada que deja cableada la render 019b.
-- Si la 019b no expone el `ActionResolver`, se recuentan los archivos antes de empezar.
+- La traducción de acción a orden de reloj va en `Presentation` (`TimeActions`, con `GameClock` y el número de velocidades) y es lo que se prueba con xUnit; `Game` solo le pasa la acción resuelta.
+- Antes de `SessionHost.Game` no nulo, las pulsaciones se ignoran.
+- Si el `IActionConditions` o el `ActionResolver` de la 019b no dejan llegar las acciones globales sin abrir un quinto archivo, se recuenta antes de empezar.
 
-## Archivos (4 de producción como máximo)
+## Archivos (3 o 4 de producción)
 - src/Presentation/Time/TimeActions.cs (nuevo)
-- src/Presentation/Time/GameClock.cs
-- src/Game/Valley/ValleyView.cs (de 019a)
-- src/Game/SessionHost.cs (solo quitar o usar `Resume` y `Pause`)
+- src/Presentation/Time/GameClock.cs (compartido con 027a)
+- src/Game/Valley/ValleyView.cs (compartido; lo crea render 019a)
+- src/Game/Valley/CameraNode.cs (compartido; lo crea render 019b; solo si es quien tiene el `ActionResolver`)
 
 ## Fuera de alcance
-- Reloj y velocidad en pantalla (027). Pausa automática por avisos. Botones.
+- Reloj y velocidad en pantalla (027a y 027b). Pausa automática por avisos y guarda de reanudación en la partida montada. Botones.
 
 ## Evidencias
-**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; comprobación en el valle para CA-H026-5.
+**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación (CA-H026-1 a 4); comprobación en el valle para CA-H026-5; hash del día 1 para CA-H026-6. Sin soak: no cambia la simulación.
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [render 019b](../render-del-terreno-y-camara/historia-019b-camara-en-el-valle.md).
-- Comparte `ValleyView.cs` con render 019c, 020, 026 y herramientas 017a, 018a-1, 018b-1, 020 y 027: en serie.
-- Desbloquea: [027](historia-027-reloj-y-velocidad-en-pantalla.md), 018b-2.
+- Depende de: [render 019b](../render-del-terreno-y-camara/historia-019b-camara-en-el-valle.md) (y por ella, de [render 019a](../render-del-terreno-y-camara/historia-019a-valle-en-pantalla.md)).
+- Comparte `GameClock.cs` con [027a](historia-027a-modelo-del-reloj-y-textos.md): en serie, en cualquier orden.
+- Comparte `ValleyView.cs` con render 019c, 020 y herramientas 017a, 018a-1, 018b-1, 020 y 027b: en serie.
+- Desbloquea: [027b](historia-027b-reloj-y-velocidad-en-el-valle.md), 018b-2.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
