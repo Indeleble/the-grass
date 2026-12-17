@@ -6,6 +6,7 @@ using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Time;
@@ -163,6 +164,7 @@ public static class SessionLoad
     private static void Register(ContentIdResolver contentIds, SessionRequest request)
     {
         contentIds.Register("resources", SessionBase.TableOf<ResourceDefinition>(request.Content));
+        contentIds.Register("road_types", SessionBase.TableOf<RoadType>(request.Content));
         contentIds.RegisterCodes("substrates", Substrates(request.Terrain));
         contentIds.RegisterCodes(LifecycleStateCodec.DeathCauseTable, textId =>
             DeathCauses.CodeOf(textId) is var code && code != DeathCauses.NoCode ? code : ContentRefColumn.None);
