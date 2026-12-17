@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Commands;
@@ -61,6 +62,7 @@ public sealed class GameSession : ICreationWorld
 {
     private readonly ModFailureLog _failures = new();
     private readonly WorldTimeParameters _time;
+    private readonly SessionWaterSettlement _settlement;
 
     private GameSession(SessionRequest request, IRegistrationOrder order)
     {
@@ -87,6 +89,7 @@ public sealed class GameSession : ICreationWorld
         var water = SessionWater.Mount(game, states.Terrain);
         Water = water.Processes;
         WaterSimulation = water.Simulation;
+        _settlement = new SessionWaterSettlement(game, states.Terrain, water);
         RoadFootprints = new DeferredRoadFootprints(request.Ports.RoadFootprints);
         Terraforming = SessionTerraforming.Mount(game, states, Water.Publication, RoadFootprints);
         Roads = SessionRoads.Mount(game, states.Terrain.Shape);
@@ -212,9 +215,15 @@ public sealed class GameSession : ICreationWorld
     internal WaterSimulation WaterSimulation { get; }
 
     /// <summary>Fills a game that has not run a step with its settled water (hydrology rule 16).</summary>
+    /// <exception cref="InvalidOperationException">The game has run a step.</exception>
     internal void SettleWater()
     {
-        _ = World.StepCount;
+        if (World.StepCount != 0)
+        {
+            throw new InvalidOperationException($"A game at step {World.StepCount} cannot settle its water.");
+        }
+
+        _settlement.Settle();
     }
 
     internal RollPurposeRegistry Purposes { get; }

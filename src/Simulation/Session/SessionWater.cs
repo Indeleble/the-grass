@@ -40,12 +40,11 @@ internal static class SessionWater
     public static MountedWater Mount(SessionBase game, TerrainGrid terrain)
     {
         var hydrology = game.Table<HydrologyParameters>().Get(0);
-        var bed = Enumerable.Range(0, terrain.Shape.CellCount)
-            .Select(cell => terrain.Effective(new CellIndex(cell)))
-            .ToArray();
+        var bed = BedOf(terrain);
         var parameters = SolverParameters(game, hydrology);
         var solver = game.Request.Ports.WaterSolver(terrain.Shape, bed, parameters);
-        var simulation = new WaterSimulation(solver, parameters, Start(game.Request, terrain.Shape, bed));
+        var simulation = new WaterSimulation(
+            solver, parameters, Start(game.Request, new WaterState(terrain.Shape), bed));
         var processes = new WaterProcesses(
             simulation,
             Sources(game, terrain, hydrology),
@@ -61,6 +60,11 @@ internal static class SessionWater
             () => processes.Publication.Summary ?? simulation.Export().PendingSummaries[0]);
         return new MountedWater(simulation, processes, ceiling);
     }
+
+    /// <summary>The effective bed of every cell, the one the solver and the settlement work on.</summary>
+    internal static Elevation[] BedOf(TerrainGrid terrain) => Enumerable.Range(0, terrain.Shape.CellCount)
+        .Select(cell => terrain.Effective(new CellIndex(cell)))
+        .ToArray();
 
     // Manning is that of the settlement, so that settling and stepping share one roughness (montaje 029).
     private static WaterSolverParameters SolverParameters(SessionBase game, HydrologyParameters hydrology)
@@ -81,9 +85,8 @@ internal static class SessionWater
 
     // The first step of the world is the next one, and its R first steps plan with the water it starts with. R is
     // that of the deferred day close, so that the photo of a day is published when its states are evaluated.
-    private static WaterSnapshot Start(SessionRequest request, GridShape shape, Elevation[] bed)
+    internal static WaterSnapshot Start(SessionRequest request, WaterState state, Elevation[] bed)
     {
-        var state = new WaterState(shape);
         var bedUnits = bed.Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit)
             .ToArray();
         var summary = new WaterChunkSummary(
