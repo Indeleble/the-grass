@@ -1,5 +1,5 @@
 # Épica: Herramientas de trazado (bases de la interfaz y muros)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 39 ejecutables (10 hechas, 22 listas, 7 bloqueadas) y 9 partidas que no cuentan (013, 015, 015b, 017, 018, 018a, 018b, 021, 021b), además de la 014, partida y hecha por sus dos partes; recontadas el 2026-12-17
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 40 ejecutables (10 hechas, 23 listas, 7 bloqueadas) y 10 partidas que no cuentan (013, 015, 015b, 017, 018, 018a, 018b, 021, 021b, 027), además de la 014, partida y hecha por sus dos partes; recontadas el 2026-12-17
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema · **Módulo**: `TheGrass.Presentation` (lógica), `TheGrass.Game` (pantalla) y, para las bases, unas piezas de `TheGrass.Simulation`
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-14 sin usuario delante. `[PREGUNTA: aplicada la recomendada: épica propia y no un apartado de terraformación, porque es otra capa y otro ensamblado]`
 > **Prioridad (D114, 2026-12-14)**: primero las bases de la interfaz (historias 007 a 025), para probar caminos y muros en el juego.
@@ -80,7 +80,9 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 021b-1 | [La consulta de caminos de un sitio](../stories/herramientas-de-trazado/historia-021b-1-consulta-de-caminos-del-sitio.md) | Simulation | Integración | Lista | 015b-2, 021a |
 | 021b-2 | [La sección de caminos en la ficha](../stories/herramientas-de-trazado/historia-021b-2-seccion-de-caminos-en-la-ficha.md) | Presentation | Integración | Lista | 015b-3, 017a, 019, 021b-1 |
 | 026 ★ | [Pausa y velocidades con el teclado](../stories/herramientas-de-trazado/historia-026-pausa-y-velocidades-con-el-teclado.md) | Presentation + Game | Integración | Bloqueada | render 019b |
-| 027 ★ | [Reloj y velocidad en pantalla](../stories/herramientas-de-trazado/historia-027-reloj-y-velocidad-en-pantalla.md) | Presentation + Game | UI | Bloqueada | 026 |
+| 027 ★ | [Reloj y velocidad en pantalla](../stories/herramientas-de-trazado/historia-027-reloj-y-velocidad-en-pantalla.md) | Presentation + Game | UI | Partida | en 027a y 027b |
+| 027a ★ | [Modelo del reloj y sus textos](../stories/herramientas-de-trazado/historia-027a-modelo-del-reloj-y-textos.md) | Presentation | Lógica | Lista | 007 |
+| 027b ★ | [Reloj y velocidad en el valle](../stories/herramientas-de-trazado/historia-027b-reloj-y-velocidad-en-el-valle.md) | Game | UI | Bloqueada | 027a, 026 |
 
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
@@ -105,7 +107,7 @@ Las marcadas con ★ y, fuera de esta épica:
 
 Fuera del camino más corto: la ficha (019, 020, 021a, 021b-1, 021b-2) y los muros. La pasarela está aplazada (épica `pasarelas`) y no es dependencia de ninguna de estas historias.
 
-**Archivos compartidos, en serie**: `SessionProcesses.cs` (013b, 021a y 024); `SessionRoads.cs` (013b, 021a y 025); `WorkOrders.Roads.cs` (023 y 015b-1); `CaptureReaders.cs` (015a, 015b-2 y 021b-1); `CaptureBuilder.cs` y `RegionMirror.cs` (015b-3 y 021b-2); `ToolSelectorBar.cs` (017a, 017b, 018a-1, 018b-1); `data/locale/*/tools.po` (017a, 017b, 018a-2, 018b-2, 020, 021b-2); `ValleyView.cs` (render 019, 017a, 018a-1, 018b-1, 020 y render 023b y 023c).
+**Archivos compartidos, en serie**: `SessionProcesses.cs` (013b, 021a y 024); `SessionRoads.cs` (013b, 021a y 025); `WorkOrders.Roads.cs` (023 y 015b-1); `CaptureReaders.cs` (015a, 015b-2 y 021b-1); `CaptureBuilder.cs` y `RegionMirror.cs` (015b-3 y 021b-2); `ToolSelectorBar.cs` (017a, 017b, 018a-1, 018b-1); `data/locale/*/tools.po` (017a, 017b, 018a-2, 018b-2, 020, 021b-2); `ValleyView.cs` (render 019, 017a, 018a-1, 018b-1, 020, 026, 027b y render 023b y 023c); `GameClock.cs` (026 y 027a).
 
 ## Para desbloquear
 - Muros 002 y 003: además, la herramienta de terreno (plano de terreno y su evaluador, ADR-0016 D9), sin historias todavía.
