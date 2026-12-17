@@ -1,11 +1,11 @@
 # Historia 019a-1: La red de caminos y sus reglas en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a 032)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-019a-1
+> **Rama**: sesion/r253-montaje-019a-1
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
@@ -50,7 +50,14 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionRoadNetworkTests"`, solo con firmas (reglas de relleno, lista de estados vacía): 12 fallan de 12, todos por aserción.
+- `Build_PutsTheNetworkInTheHash`: `Assert.Contains() Failure: Item not found in collection · Not found: "roads.network"` (CA-2)
+- `Rules_TakeTheNodeSpacingFromTheLimitsTable`: `Assert.Equal() Failure · Expected: 2000 · Actual: 1` (CA-1)
+- `Rules_TakeTheSmoothingLengthAndTheTerrainAdjustmentFromTheMovementTable`: `Expected: 8000 · Actual: 0` (CA-1)
+- `Rules_TheSteepestRiseIsTheFloorOfTheTangentOfTheMaxSlope`: `Expected: 267949 · Actual: 0` (CA-1)
+- `AWorldWithASection_SavedAndLoadedByTheRoot_GivesTheSameHash`: `Assert.Single() Failure: The collection was empty` (CA-3, no hay red en la partida)
+- `Roads_HandTheirStatesToTheHash`: `Assert.Single() Failure: The collection was empty` (CA-4)
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
