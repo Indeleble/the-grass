@@ -1,13 +1,13 @@
 # Historia 021b: Guardado de uso, barro, agua de sitio y pasos de la rejilla
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: historia/caminos-021b-guardado-uso-barro-agua
+> **Rama**: sesion/r255-caminos-021b
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), «Pendiente de arquitectura»
@@ -51,7 +51,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --no-build --filter "FullyQualifiedName~RoadStatesSavingTests"`, con el test compilando y ningún cambio en `src/`. Falla la aserción `Assert.IsAssignableFrom<ISavableState>` de cada uno de los cuatro sistemas, por ejemplo en `ImpossibleSection_IsRejected`:
+```
+Assert.IsAssignableFrom() Failure: Value is an incompatible type
+Expected: typeof(TheGrass.Simulation.Saving.ISavableState)
+Actual:   typeof(TheGrass.Simulation.Roads.WearLayer)
+...
+Actual:   typeof(TheGrass.Simulation.Roads.SiteWaterState)
+...
+Actual:   typeof(TheGrass.Simulation.Roads.Passability)
+```
+(`MudState` falla igual, en los casos `roads.mud`.)
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
