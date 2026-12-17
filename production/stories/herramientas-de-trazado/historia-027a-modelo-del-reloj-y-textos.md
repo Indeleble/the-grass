@@ -1,11 +1,11 @@
 # Historia 027a: Modelo del reloj y sus textos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-herramientas-027a
+> **Rama**: sesion/r258-herramientas-027a
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
@@ -52,6 +52,9 @@ Parte 1 de 2 de la [027](historia-027-reloj-y-velocidad-en-pantalla.md). No usa 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests xUnit antes que la implementación. Sin soak: no cambia la simulación.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ClockReadoutTests"`, con solo firmas (`NotImplementedException`) y sin `time.po`:
+- `TheOtherKeysOfTheCalendarFormatter_AreInThePoFiles(en)`: `Assert.Equal() Failure: Strings differ` — `Expected: "Day 12, Spring"` / `Actual: "[[ui.calendar.date]]"` (y lo mismo en `es`: `Expected: "Día 12, Primavera"`).
+- `TheStateText_*`, `TheDateText_*` y los de `Readout`: `System.NotImplementedException` en `ClockReadout.StateText`, `ClockReadout.DateText` y `StepClock.get_Readout`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -58,6 +58,9 @@ public sealed class StepClock
         _guard = guard;
     }
 
+    /// <summary>The date at the last step published, with the state and the speed asked for.</summary>
+    public ClockReadout Readout => throw new NotImplementedException();
+
     private bool IsRunning => _planner.Effective.Run == TimeRunState.Running;
 
     /// <summary>One frame: runs the steps due, publishes those ended and only then takes the inputs.</summary>
