@@ -1,7 +1,7 @@
 # Historia 020a: Adaptadores de los puertos de terraformación
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -21,12 +21,12 @@
 **Comprobado en el código (2026-12-16)**: no tienen implementación en `src/`: `INearestFreeCell`, `IStockpileWater`, `IAutomaticStockpileGround`, `IExcavatedSoil`, `IStockpileObstacles`, `IStockpileHaulage`, `IRoadFootprintReader`. `ApplySegmentHandler` deposita lo excavado con `StockpileSurplus`, que necesita los cuatro primeros: sin ellos un desmonte no se aplica. El agua está montada (018). El catálogo de recursos (`data/resources/resources.jsonc`) exige `organic_matter_pct` y `ph` dentro de un rango a la tierra con suelo.
 
 ## Criterios de aceptación
-- [ ] CA-MON020a-1: `INearestFreeCell`, real. GIVEN un punto y un predicado THEN devuelve la celda libre de menor distancia, con empate por menor índice de celda; con ninguna celda libre devuelve falso.
-- [ ] CA-MON020a-2: `IStockpileWater`, real. GIVEN un mundo con el agua de 018 y una lámina sembrada de profundidad conocida en una celda THEN `DepthMm` devuelve esa profundidad, y 0 en una celda seca.
-- [ ] CA-MON020a-3: `IAutomaticStockpileGround`, sobre un `IRoadFootprintReader` y los acopios. GIVEN un lector con un tramo en la celda A y un acopio mojado en la B THEN es cierto en A y en B y falso en otra.
-- [ ] CA-MON020a-4: neutros en `AbsentPorts`, cada uno con su efecto escrito en la clase y un test: `AbsentExcavatedSoil` (no hay sistema de suelo: devuelve el mínimo de cada atributo leído del catálogo de recursos, y `Lot.Create` de tierra con suelo lo acepta), `AbsentStockpileObstacles` (no hay edificios: `None`), `AbsentStockpileHaulage` (no hay transporte: nadie acarrea) y `AbsentRoadFootprints` (caminos sin montar: ninguna huella, hasta 019a).
-- [ ] CA-MON020a-5: `SessionPorts` expone los que puede sustituir un anfitrión o un test, y su `AbsentSystems` nombra los sistemas que faltan por ellos.
-- [ ] CA-MON020a-6: con esos adaptadores, un `StockpileSurplus` montado sobre un mundo de la raíz deposita un desmonte sin acopios previos en un acopio automático, y el volumen que entra es el excavado.
+- [x] CA-MON020a-1: `INearestFreeCell`, real. GIVEN un punto y un predicado THEN devuelve la celda libre de menor distancia, con empate por menor índice de celda; con ninguna celda libre devuelve falso. — `SessionTerraformingPortsTests.NearestFreeCell_*`
+- [x] CA-MON020a-2: `IStockpileWater`, real. GIVEN un mundo con el agua de 018 y una lámina sembrada de profundidad conocida en una celda THEN `DepthMm` devuelve esa profundidad, y 0 en una celda seca. — `SessionTerraformingPortsTests.Water_*`
+- [x] CA-MON020a-3: `IAutomaticStockpileGround`, sobre un `IRoadFootprintReader` y los acopios. GIVEN un lector con un tramo en la celda A y un acopio mojado en la B THEN es cierto en A y en B y falso en otra. — `SessionTerraformingPortsTests.Ground_IsTakenByARoadAndByAWetStockpile`
+- [x] CA-MON020a-4: neutros en `AbsentPorts`, cada uno con su efecto escrito en la clase y un test: `AbsentExcavatedSoil` (no hay sistema de suelo: devuelve el mínimo de cada atributo leído del catálogo de recursos, y `Lot.Create` de tierra con suelo lo acepta), `AbsentStockpileObstacles` (no hay edificios: `None`), `AbsentStockpileHaulage` (no hay transporte: nadie acarrea) y `AbsentRoadFootprints` (caminos sin montar: ninguna huella, hasta 019a). — `SessionTerraformingPortsTests.ExcavatedSoil_WithoutSoil_*`, `Obstacles_WithoutBuildings_AreNone`, `Haulage_WithoutLogistics_CarriesNothing`, `RoadFootprints_WithoutRoads_AreNone`
+- [x] CA-MON020a-5: `SessionPorts` expone los que puede sustituir un anfitrión o un test, y su `AbsentSystems` nombra los sistemas que faltan por ellos. — `SessionTerraformingPortsTests.AbsentSystems_*` y `ExcavatedSoil_OfAHost_TakesThePlaceOfTheNeutral`
+- [x] CA-MON020a-6: con esos adaptadores, un `StockpileSurplus` montado sobre un mundo de la raíz deposita un desmonte sin acopios previos en un acopio automático, y el volumen que entra es el excavado. — `SessionTerraformingPortsTests.Surplus_OnAWorldOfTheRoot_LeavesACutInAnAutomaticStockpile`
 
 ## Hash montado
 **No lo cambia**: nada se registra todavía en el bucle ni en el hash. El soak solo se compara con la línea base. Si `AbsentSystems` gana nombres y la comparación incluye la cabecera, se renueva con OK del usuario.
@@ -45,6 +45,8 @@
 - src/Simulation/Session/SessionPorts.cs
 - src/Simulation/Session/AbsentPorts.cs
 - tests/Simulation.Tests/Session/SessionTerraformingPortsTests.cs (nuevo)
+- tests/Simulation.Tests/Session/AbsentPortsTests.cs (listas de neutros y de `AbsentSystems`)
+- tests/Simulation.Tests/Session/GameSessionTests.cs (lista de `AbsentSystems`)
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -68,7 +70,16 @@ AbsentPortsTests.AbsentSystems_ListsBuildingsUntilItsFourPortsAreReplaced [FAIL]
 SessionTerraformingPortsTests.NearestFreeCell_WithNoneFree_SaysSo [FAIL]
    System.NotImplementedException (GridNearestFreeCell.TryFind)
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-17):
+- `dotnet build TheGrass.sln`: 0 advertencias, 0 errores. `dotnet format TheGrass.sln --verify-no-changes`: sin cambios.
+- `dotnet test TheGrass.sln --no-build --filter "Category!=Slow"`: 8214 en Simulation.Tests y 1477 en Presentation.Tests, 0 fallan.
+- `dotnet test tests/Simulation.Tests --no-build --filter "Category=Slow&FullyQualifiedName~Session"`: 14, 0 fallan.
+- SimCli `--seed 1 --days 1`, detenido tras su primer punto de control: día 1 12:00, paso 360, `total=f0111ffd7b28c296`, igual que `baseline-s1-d30.json`. Soak completo no pasado.
+
+## Desviaciones y decisiones propias
+- `AbsentSystems` gana `logistics`, `roads` y `soil`; `buildings` cubre también `StockpileObstacles`. La cabecera de `baseline-s1-d30.json` ya no coincide: renovarla es del usuario (D18). No se ha tocado.
+- `SessionPorts.ExcavatedSoil` es nulable: su neutro necesita el catálogo y lo da `ExcavatedSoilFor(resources)`.
+- `DepthMm` lee la última lámina publicada, en milímetros enteros hacia abajo; 0 hasta que haya una.
 
 ## Dependencias
 - Depende de: ninguna sin hacer. Hechas: 010a y 018; terraformación 010a a 010b-2a. **No** espera a terraformación 022a ni 022b.
@@ -79,3 +90,9 @@ SessionTerraformingPortsTests.NearestFreeCell_WithNoneFree_SaysSo [FAIL]
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No debe cambiar el hash: solo se compara.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SessionTerraformingPorts.cs`, `SessionPorts.cs`, `AbsentPorts.cs` y sus tests
+Sin cambios obligatorios. `comprobar-premisas.ps1`: sin hallazgos.
+1. `PublishedStockpileWater` lee la lámina publicada, que solo se pide al cerrar el día y llega R pasos después; `IStockpileWater` habla del agua del paso — Consecuencia: montado tal cual, `terraforming.underwater` vería una inundación hasta un día tarde (regla 14) — Propuesta: deuda (disparador: historia que monte `terraforming.underwater`, 020b).
+2. `GridNearestFreeCell` recorre toda la rejilla por cada acopio automático nuevo — Consecuencia: posible pico en el paso que aplica un desmonte en un mapa grande — Propuesta: medir con SimCli en 020b; lo sustituye el índice de ADR-0015.
