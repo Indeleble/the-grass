@@ -62,11 +62,11 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 018 | Infiltración en dos clases | Lógica | Hecha | 0013 | P-W |
 | 019 | Tablas φ y ψ | Lógica | Hecha | 0013, 0004 | P-W |
 | 020 | Cubo del suelo: evaporación y percolación | Lógica | Hecha | 0013 | P-W |
-| 021 | Humedad lateral | Lógica | Lista | 0013 | P-W |
-| 022 | Calendario de subpasos de humedad | Lógica | Lista | 0013 | P-W |
-| 023 | Acuífero por tramos y descarga | Lógica | Lista | 0013 | P-W |
-| 024a | Saldo de agua retirada y peticiones en vuelo (antes que la 024) | Lógica | Lista | 0020, 0012 | P-W |
-| 024 | Aportes contra el saldo de agua retirada | Lógica | Lista | 0020, 0012 | P-W |
+| 021 | Humedad lateral | Lógica | Hecha | 0013 | P-W |
+| 022 | Calendario de subpasos de humedad | Lógica | Hecha | 0013 | P-W |
+| 023 | Acuífero por tramos y descarga | Lógica | Hecha | 0013 | P-W |
+| 024a | Saldo de agua retirada y peticiones en vuelo (antes que la 024) | Lógica | Hecha | 0020, 0012 | P-W |
+| 024 | Aportes contra el saldo de agua retirada | Lógica | Hecha | 0020, 0012 | P-W |
 | 025 | Estados diarios por celda | Lógica | Hecha | 0001, 0022 | P-W |
 | 026 | Inundación junto al cauce | Lógica | Lista | 0001 | P-W |
 | 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |

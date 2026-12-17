@@ -1,7 +1,7 @@
 # Historia 021: Humedad lateral
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-17)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -84,3 +84,6 @@ Sin cambios obligatorios. ADR-0013 D7: conforme. TDD: test antes que `feat`.
 2. `ClosedFaces.Derive` recorre el mapa entero y no se deriva por trozos sucios como pide ADR-0013 D9 (`ClosedFaces.cs:28`) — Consecuencia: si se llama tras cada edición, el coste crece con el mapa — Propuesta: deuda (disparador: la historia que la monte); medir con SimCli.
 3. Un muro cierra su celda aunque esté enterrado bajo un relleno (`ClosedFaces.cs:96`) — Consecuencia: el suelo por encima de un muro enterrado no recibiría humedad lateral — Propuesta: deuda (disparador: conectar `StandingWalls.Finished` al montar).
 4. El test de CA-11 copia los valores de limo y el 15 % en lugar de leerlos de `data/` (`LateralMoistureTests.cs:23`) — Consecuencia: una recalibración en `data/` puede romper CA-11 sin que falle ningún test — Propuesta: deuda (disparador: primer cambio de `lateral_k_mm_per_day` o `dry_max_moisture_pct`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-17 (cierre en lote) · **Evidencias**: 2026-12-17-bateria-b.md (commit 847f69fc), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-17 (bateria-b PASS). Decision propia confirmada: en 024, si varios aportes de un sistema superan su saldo se conceden por orden de celda y peticionario sin reparto proporcional.
