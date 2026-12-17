@@ -1,7 +1,7 @@
 # Historia 041: Leer la huella y las cotas objetivo del encargo de un camino
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
@@ -27,11 +27,11 @@
 - Prohibido: estado nuevo; exponer `WorkOrders` o `Segments` a caminos.
 
 ## Criterios de aceptación
-- [ ] CA-T041-1 (se escribe primero): GIVEN un encargo de camino creado con `IRoadWorkOrders.Create` que corta unas celdas y rellena otras WHEN se lee por `IRoadWorkOrderReader` THEN devuelve la huella completa del encargo, taludes incluidos, en orden creciente de celda y sin repetidos.
-- [ ] CA-T041-2: del mismo encargo devuelve la cota objetivo de cada celda que cambian sus tramos `Cut` y `Fill` que no son de cierre, en orden creciente de celda y con una entrada por celda; si una celda está en varios, manda el de identificador mayor.
-- [ ] CA-T041-3: un tramo `Emptying` o `Wall` del encargo no aporta cotas, y un tramo de cierre tampoco.
-- [ ] CA-T041-4: un encargo que no existe devuelve `false`. Uno sin tramos (nada que mover) devuelve `true` con su huella y sin cotas.
-- [ ] CA-T041-5: tras exportar e importar `WorkOrders`, la lectura da lo mismo, elemento a elemento. Leer no cambia el hash de `WorkOrders`.
+- [x] CA-T041-1 (se escribe primero): GIVEN un encargo de camino creado con `IRoadWorkOrders.Create` que corta unas celdas y rellena otras WHEN se lee por `IRoadWorkOrderReader` THEN devuelve la huella completa del encargo, taludes incluidos, en orden creciente de celda y sin repetidos. — `AnOrderThatCutsAndFills_GivesItsWholeFootprintBattersIncluded`, `ACellHeldTwice_GivesItOnceAndInAscendingOrder`
+- [x] CA-T041-2: del mismo encargo devuelve la cota objetivo de cada celda que cambian sus tramos `Cut` y `Fill` que no son de cierre, en orden creciente de celda y con una entrada por celda; si una celda está en varios, manda el de identificador mayor. — `CutsAndFills_GiveTheTargetOfEachCellInAscendingOrder`, `ACellInSeveralSegments_TakesTheOneWithTheHigherId`, `TheSegmentsOfAnotherOrder_GiveNothing`
+- [x] CA-T041-3: un tramo `Emptying` o `Wall` del encargo no aporta cotas, y un tramo de cierre tampoco. — `ASegmentThatIsNeitherCutNorFill_GivesNoLevels`, `AClosingSegment_GivesNoLevels`
+- [x] CA-T041-4: un encargo que no existe devuelve `false`. Uno sin tramos (nada que mover) devuelve `true` con su huella y sin cotas. — `AnOrderThatDoesNotExist_IsFalse`, `AnOrderWithoutSegments_GivesItsFootprintAndNoLevels`
+- [x] CA-T041-5: tras exportar e importar `WorkOrders`, la lectura da lo mismo, elemento a elemento. Leer no cambia el hash de `WorkOrders`. — `AfterASaveAndALoad_GivesTheSame`, `Reading_DoesNotChangeTheHash`
 
 ## Hash montado
 No lo cambia: solo añade una lectura sobre estado que ya existe. El soak solo se compara.
@@ -70,7 +70,15 @@ TryGetFootprint_AnOrderThatDoesNotExist_IsFalse
   Actual:   True
 Con error: 16, Superado: 0, Omitido: 0, Total: 16
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): sobre `58736018`, 2026-12-17.
+- `dotnet build TheGrass.sln`: 0 advertencias, 0 errores. `dotnet format TheGrass.sln --verify-no-changes`: sin cambios.
+- `dotnet test TheGrass.sln --no-build --filter "Category!=Slow"`: 8484 de Simulation y 1481 de Presentation, 0 fallan.
+- `dotnet test tests/Simulation.Tests --no-build --filter "Category=Slow&FullyQualifiedName~Terraforming"`: 12 pasan; con `~Roads`: 3 pasan.
+- SimCli, semilla 1: `hash day=1 time=12:00 step=360 total=4adbe9a3cfd22e95`, igual que en `main`; parado tras ese punto, sin soak.
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED · Archivos: `RoadWorkOrders.cs`, `WorkOrders.Roads.cs` y sus tests
+Filtro previo: `tools/comprobar-premisas.ps1` sin hallazgos y batería rápida en verde. Una pasada, sin cambios obligatorios ni sugerencias.
 
 ## Dependencias
 - Depende de: ninguna sin hacer (014a-1, 014a-3 y 014c hechas; 022a implementada). No comparte archivos de producción con la [040](historia-040-hash-de-encargos-con-ids-estables.md).
