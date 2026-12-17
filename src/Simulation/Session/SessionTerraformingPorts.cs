@@ -43,6 +43,8 @@ public sealed class GridNearestFreeCell(GridShape shape) : INearestFreeCell
 }
 
 /// <summary>The depth of the last sheet the water has published; dry until there is one.</summary>
+// [PREGUNTA: aplicada la recomendada — the published sheet is the only per-cell water there is between saves, and
+// it is asked for when a day closes: whoever mounts terraforming.underwater (020b) says how often it needs one]
 public sealed class PublishedStockpileWater(WaterPublication water) : IStockpileWater
 {
     // A unit of measure: a unit of water is an elevation unit (0.1 mm) over one square metre of the cell.

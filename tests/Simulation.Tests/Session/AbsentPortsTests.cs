@@ -208,7 +208,7 @@ public sealed class AbsentPortsTests
         Assert.DoesNotContain("settler_transport", new SessionPorts { Movement = double_ }.AbsentSystems);
     }
 
-    // Buildings answers three ports: it stays absent while any of them is still neutral.
+    // Buildings answers four ports: it stays absent while any of them is still neutral.
     [Fact]
     public void AbsentSystems_ListsBuildingsUntilItsFourPortsAreReplaced()
     {
