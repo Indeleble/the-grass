@@ -196,7 +196,7 @@ Provisionales: cada sistema los confirma al especificarse (o al propagar).
 
 **A `colonos/atributos-y-habilidades`** (confirma su contrato provisional; cambia su pregunta 1 y 3)
 5. La edad se lee del contador al leer; la de un Fallecido es la que tenía al morir. Un nacimiento tiene siempre **dos padres conocidos** en el MVP (ahora siempre una mujer y un hombre; atributos no lee el sexo); el caso 13 de atributos (un solo padre) no se da, y queda para mods o ampliaciones.
-6. Al aplicarse `nacer` en la fase 1, atributos calcula los innatos del recién nacido con su F3, con las ganancias de los padres de ese momento, antes de que nadie lea al hijo (subcaso 1 de su pregunta 3).
+6. Al aplicarse `nacer` en la fase 1, atributos calcula los innatos del recién nacido con su F3, a partir de los innatos de la madre y del padre (cambio admin 2026-12-17: no se hereda lo practicado), antes de que nadie lea al hijo (subcaso 1 de su pregunta 3).
 7. Ver a los padres (su requisito 9): este sistema da los dos padres de cada colono, también fallecidos, y la pareja y los hijos.
 8. Etapas visibles (su requisito 8): este sistema define cinco etapas; la vista distingue al menos niño, adulto y anciano por la silueta o la postura (Requisitos visuales).
 

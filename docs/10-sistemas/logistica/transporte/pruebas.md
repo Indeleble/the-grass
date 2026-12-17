@@ -11,6 +11,8 @@ relacionados:
 
 # Pruebas — Transporte
 
+> **Pendiente de ampliación (cambio admin 2026-12-17).** Faltan los criterios de la regla 2b (acarreo propio y porteadores condicionados a un organizador). Los que usan porteadores necesitan un organizador en activo en el arnés, y «Fuerza» es ahora el atributo Cuerpo.
+
 Los nombres entre comillas invertidas son parámetros de `data/`, con los valores iniciales de la especificación salvo que el criterio diga otros.
 
 **Cómo se prueban.**

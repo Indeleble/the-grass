@@ -8,6 +8,8 @@ relacionados: [./especificacion.md]
 
 # Pruebas — Trabajo
 
+> **Pendiente de reescritura (cambio admin 2026-12-17).** La asignación es manual hasta que la zona tiene organizador (especificación, sección G). Los criterios de asignación automática siguen valiendo **con un organizador en activo declarado en el arnés**; los que usan el campamento o una fracción global de aprendices, y los atributos anteriores, hay que reescribirlos, y faltan los de las reglas 36 a 43. No se crean historias de este sistema antes de esa pasada.
+
 Con los valores propuestos en «Parámetros» de la especificación, salvo que el criterio diga otros. Las cifras salen de las fórmulas F1 a F6.
 
 Convenciones:
