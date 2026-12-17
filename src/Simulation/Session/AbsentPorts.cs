@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Resources;
@@ -251,12 +252,28 @@ public sealed class AbsentEffectiveHealth(Ratio referencePoints) : IEffectiveHea
     public Ratio EffectiveHealthOf(SettlerId settler) => referencePoints;
 }
 
+/// <summary>
+/// Waits for soil: earth with soil must carry organic matter and pH, so what is dug carries the least the catalogue
+/// of resources allows of each, whatever the cut.
+/// </summary>
+// [PREGUNTA: aplicada la recomendada — the minimum of each range, instead of values of its own in data/]
 public sealed class AbsentExcavatedSoil(IContentTable<ResourceDefinition> resources) : IExcavatedSoil
 {
+    // Lots take their continuous values in thousandths: a unit of measure.
+    private const int Thousand = 1000;
+
     public SoilValues ValuesOf(ReadOnlyMemory<CellThickness> cut, byte substrate) =>
-        throw new NotImplementedException(resources.ToString());
+        new(MinimumOf("organic_matter_pct"), MinimumOf("ph"));
+
+    private long MinimumOf(string attributeId)
+    {
+        var earth = resources.Get(resources.IdOf(ExcavatedMaterials.Earth));
+        var range = earth.Attributes.OfType<ContinuousAttributeDefinition>().Single(one => one.Id == attributeId);
+        return (long)Math.Ceiling(range.Minimum * Thousand);
+    }
 }
 
+/// <summary>Waits for buildings, storages and footbridges: nothing is in the way of a stockpile.</summary>
 public sealed class AbsentStockpileObstacles : IStockpileObstacles
 {
     private AbsentStockpileObstacles()
@@ -265,9 +282,10 @@ public sealed class AbsentStockpileObstacles : IStockpileObstacles
 
     public static AbsentStockpileObstacles Instance { get; } = new();
 
-    public StockpileObstacle At(CellIndex cell) => throw new NotImplementedException();
+    public StockpileObstacle At(CellIndex cell) => StockpileObstacle.None;
 }
 
+/// <summary>Waits for logistics: nobody carries, so what a stockpile is asked to hand over stays in it.</summary>
 public sealed class AbsentStockpileHaulage : IStockpileHaulage
 {
     private AbsentStockpileHaulage()
@@ -276,9 +294,12 @@ public sealed class AbsentStockpileHaulage : IStockpileHaulage
 
     public static AbsentStockpileHaulage Instance { get; } = new();
 
-    public void Haul(in StockpileHaul haul) => throw new NotImplementedException();
+    public void Haul(in StockpileHaul haul)
+    {
+    }
 }
 
+/// <summary>Waits for roads to be mounted (montaje 019a): no cell is under one.</summary>
 public sealed class AbsentRoadFootprints : IRoadFootprintReader
 {
     private AbsentRoadFootprints()
@@ -287,5 +308,5 @@ public sealed class AbsentRoadFootprints : IRoadFootprintReader
 
     public static AbsentRoadFootprints Instance { get; } = new();
 
-    public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) => throw new NotImplementedException();
+    public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) => [];
 }

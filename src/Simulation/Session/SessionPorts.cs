@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TheGrass.Simulation.Settlers.Lifecycle;
-using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Settlers.Lifecycle;
+using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terraforming;
 
@@ -52,7 +52,7 @@ public sealed record SessionPorts
     public IRoadFootprintReader RoadFootprints { get; init; } = AbsentRoadFootprints.Instance;
 
     public IExcavatedSoil ExcavatedSoilFor(IContentTable<ResourceDefinition> resources) =>
-        throw new NotImplementedException();
+        ExcavatedSoil ?? new AbsentExcavatedSoil(resources);
 
     /// <summary>
     /// The systems a neutral stands for, in ordinal order, so that two runs can be compared knowing what world
@@ -66,19 +66,23 @@ public sealed record SessionPorts
             ("buildings",
                 HomeCells is AbsentHomeCellSource
                 || HousingPlaces is AbsentHousingPlaces
-                || HomeCapacity is AbsentHomeCapacity),
+                || HomeCapacity is AbsentHomeCapacity
+                || StockpileObstacles is AbsentStockpileObstacles),
             ("campsite", true),
 
             // [PREGUNTA: aplicada la recomendada — the type of year is of climate, as the rain]
             ("climate", Rain is AbsentRain || YearTypes is AbsentYearType),
             ("founders", true),
             ("health", ExtraDeathRisk is AbsentExtraDeathRisk),
+            ("logistics", StockpileHaulage is AbsentStockpileHaulage),
             ("needs_resources_bridge", Reservations is AbsentNeedReservations || Supply is AbsentNeedSupply),
 
             // The drinking water of needs, not hydrology, which is mounted.
             ("needs_water_source", Water is AbsentWaterSource),
+            ("roads", RoadFootprints is AbsentRoadFootprints),
             ("settlement", true),
             ("settler_transport", Movement is AbsentSettlerMovement),
+            ("soil", ExcavatedSoil is null),
             ("soil_moisture", CellMoisture is AbsentCellMoisture),
             ("storage", Sources is AbsentNeedSources),
             ("work", true),
