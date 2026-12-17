@@ -1,6 +1,8 @@
 using System;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Text;
+using TheGrass.Simulation.Time;
+using WorldDate = TheGrass.Presentation.Text.WorldDate;
 
 namespace TheGrass.Presentation.Time;
 
@@ -13,7 +15,30 @@ namespace TheGrass.Presentation.Time;
 /// <param name="Speed">The speed asked for.</param>
 public readonly record struct ClockReadout(WorldDate Date, bool IsPaused, Ratio Speed)
 {
-    public string DateText(WorldDateFormatter formatter) => throw new NotImplementedException();
+    private static readonly TextKey PausedKey = new("ui.time.paused.label");
+    private static readonly TextKey SpeedKey = new("ui.time.speed.label");
 
-    public string StateText(ITextCatalogue catalogue) => throw new NotImplementedException();
+    // Built once: reading the clock every frame must not allocate. In the order of the values of 'Season'.
+    private static readonly SeasonId[] Seasons = [new("spring"), new("summer"), new("autumn"), new("winter")];
+
+    public string DateText(WorldDateFormatter formatter)
+    {
+        ArgumentNullException.ThrowIfNull(formatter);
+        return formatter.DateWithTime(Date);
+    }
+
+    public string StateText(ITextCatalogue catalogue)
+    {
+        ArgumentNullException.ThrowIfNull(catalogue);
+        return IsPaused
+            ? catalogue.Text(PausedKey)
+            : catalogue.Format(SpeedKey, TextArguments.Of(("speed", (decimal)Speed.Numerator / Speed.Denominator)));
+    }
+
+    internal static ClockReadout Of(Simulation.Time.WorldDate date, StepPlanner planner)
+    {
+        var asked = planner.Requested;
+        var shown = new WorldDate(checked((int)date.Year), Seasons[(int)date.Season], date.Day, date.Hour, date.Minute);
+        return new(shown, asked.Run != TimeRunState.Running, planner.Speeds[asked.ChosenSpeed]);
+    }
 }

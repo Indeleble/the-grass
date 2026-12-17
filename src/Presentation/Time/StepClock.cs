@@ -32,6 +32,7 @@ public sealed class StepClock
     private readonly List<StepResult> _published = [];
 
     private long _nextStep = 1;
+    private long _lastPublishedStep;
     private TimeSpan _nextStart;
 
     /// <param name="stepCap">Most steps authorized and not finished; null for the one of ADR-0002 D8.</param>
@@ -59,7 +60,7 @@ public sealed class StepClock
     }
 
     /// <summary>The date at the last step published, with the state and the speed asked for.</summary>
-    public ClockReadout Readout => throw new NotImplementedException();
+    public ClockReadout Readout => ClockReadout.Of(_calendar.DateAt(_lastPublishedStep), _planner);
 
     private bool IsRunning => _planner.Effective.Run == TimeRunState.Running;
 
@@ -92,6 +93,11 @@ public sealed class StepClock
         foreach (var input in inputs)
         {
             Take(input, now);
+        }
+
+        if (_published.Count > 0)
+        {
+            _lastPublishedStep = _published[^1].Step;
         }
 
         _previousFrame = now;

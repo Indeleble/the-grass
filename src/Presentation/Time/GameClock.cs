@@ -34,7 +34,7 @@ public sealed class GameClock : IDisposable
     }
 
     /// <summary>What the clock on screen shows, as of the last frame.</summary>
-    public ClockReadout Readout => throw new NotImplementedException();
+    public ClockReadout Readout => _steps.Readout;
 
     public void Resume() => _asked.Add(new TimeInput(TimeAction.Resume));
 
