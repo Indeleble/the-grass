@@ -303,7 +303,7 @@ internal static class RoadRulesOfData
             MaxRoadWidthMm,
             junctions.Shape,
             new JunctionLimits(junctions.Angles, junctions.MaxBranches, MinNodeSpacingMm, junctions.MinDistance),
-            // smoothing_length_m is not in data/ yet; max_terrain_adjustment_m and junction_ramp_m are.
+            // smoothing_length_m, max_terrain_adjustment_m and junction_ramp_m, in millimetres.
             // Rises over 2 m at the resolution of the grid: 15° (dirt road) and a steeper type of 30°.
             new RoadElevationRules(8_000, 500, 8_000, [267_950, 577_350]),
             // min_curve_radius_m, min_width_m and max_width_m of the dirt road, for both types.
