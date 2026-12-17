@@ -1,7 +1,7 @@
 # Historia 023c: Los caminos de la partida en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 023b, 019b y a la red publicada; permiso P-S pendiente de confirmar por el usuario)
+> **Estado**: Bloqueada (espera a 023b, 019b, 029 y a la red publicada; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
@@ -12,7 +12,7 @@
 ## Contexto
 Parte 3 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la red publicada de la partida pasa por `RoadFieldTracker` (022), la bomba (023a) y el adaptador (023b) dentro de la escena del valle.
 
-**Condición previa**: `[PREGUNTA]` permiso para `src/Game/Valley/`, **pendiente de confirmar por el usuario**.
+**Condición previa**: permiso P-S para `src/Game/Valley/`, **concedido por el usuario el 2026-12-17 (D128)**.
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (estado: aprobado), requisitos visuales
 **Requisitos**: TR-cam-004, TR-render-002
 **ADR**: ADR-0017 (estado: aprobado), D7; ADR-0010 (estado: aprobado), red publicada como objeto inmutable
@@ -32,7 +32,8 @@ Parte 3 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la red
 - [ ] CA-H023c-4 (antes CA-H023-6): capturas (cerca, lejos, una unión y una obra), con la semilla anotada, en `production/informes/capturas/` y revisadas por el usuario.
 
 ## Notas de implementación
-- Comprobar al empezar qué expone la red publicada de herramientas-de-trazado 013. Si hace falta un archivo de producción fuera de los dos listados (por ejemplo en `HostedGame` o en `Simulation`), se recuenta antes de dar la historia por Lista.
+- Comprobar al empezar qué expone la red publicada de herramientas-de-trazado 013. Si hace falta un archivo de producción fuera de los tres listados (por ejemplo en `HostedGame` o en `Simulation`), se recuenta antes de dar la historia por Lista.
+- **Cómo se inyecta la red de prueba** (CA-H023c-2 a 4): `RoadFieldSample.cs`, solo `#if DEBUG`, construye en C# un objeto de red publicada (013a) con un camino construido, una unión de tres ramas y un tramo en obra, y el mismo objeto sin un tramo para CA-H023c-3. `ValleyView` expone, también solo en Debug, `ShowSampleRoads(string name)`, que lo entrega a `ValleyTerrainFeed` por la misma entrada que la red de una publicación. La captura lo llama por nombre con `run_script` de godot-mcp-runtime. No hay `PreviewResult` en esta historia. `[PREGUNTA: aplicada la recomendada: muestra compilada solo en Debug, como en herramientas 018a-2, en vez de esperar a poder construir caminos en la partida real]`
 
 ## Fuera de alcance
 - Construir caminos desde la interfaz (herramientas-de-trazado 018), pasarelas, muros, acequias.
@@ -40,8 +41,9 @@ Parte 3 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la red
 ## Archivos
 - src/Presentation/View/ValleyTerrainFeed.cs (de 019a)
 - src/Game/Valley/ValleyView.cs (de 019a)
+- src/Game/Valley/RoadFieldSample.cs (nuevo, solo Debug)
 
-2 archivos de producción, sin contar los de test.
+3 archivos de producción contando `ValleyView`, sin contar los de test.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -52,8 +54,8 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [023b](historia-023b-sombreador-de-caminos.md) (y por ella, de la 027), [019b](historia-019b-camara-en-el-valle.md) y herramientas-de-trazado 013 (red publicada).
-- Comparte `ValleyView.cs` con 019c, 020, 026, 028b y herramientas-de-trazado 018: en serie.
+- Depende de: [023b](historia-023b-sombreador-de-caminos.md) (y por ella, de la 027), [019b](historia-019b-camara-en-el-valle.md), [029](historia-029-viewmirror-tolera-capas-que-no-replica.md) (con una región de herramienta abierta, la publicación trae capas que la réplica del valle no tiene) y herramientas-de-trazado 013a (red publicada; en partida real, 013b).
+- Comparte `ValleyView.cs` con 019c, 020, 023b, 026, 028b-2 y herramientas-de-trazado 018a-1 y 018b-1: en serie.
 - Para verlo en una partida real: montaje 019a, 019b (el tramo llega a `Built`) y 020b, y caminos 010c.
 - Desbloquea: Ninguna
 

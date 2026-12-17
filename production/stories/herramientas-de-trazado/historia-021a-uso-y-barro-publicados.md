@@ -1,7 +1,7 @@
 # Historia 021a: Uso y barro de la región de la ficha, publicados
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 013b)
+> **Estado**: Lista (espera a 013b, montaje 019c-1 y render 029)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -36,7 +36,7 @@ Producción: 4, con tope de 5.
 - tests/Simulation.Tests/Roads/RoadGroundPublisherTests.cs (nuevo; no cuenta)
 
 ## Fuera de alcance
-La consulta y su sección en la ficha (021b); clima y escalón abierto (sin dueño que consultar todavía).
+La consulta (021b-1) y su sección en la ficha (021b-2); clima y escalón abierto (sin dueño que consultar todavía).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -45,8 +45,8 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: 013b (registro de publicadores de caminos, mismos archivos: en serie); 014a (hecha).
-- Desbloquea: 021b.
+- Depende de: 013b (registro de publicadores de caminos, mismos archivos: en serie; también con 024 por `SessionProcesses.cs`); montaje [019c-1](../montaje/historia-019c-1-uso-barro-agua-de-sitio-y-rejilla-en-la-raiz.md) (sin ella no hay uso ni barro en la partida); [render 029](../render-del-terreno-y-camara/historia-029-viewmirror-tolera-capas-que-no-replica.md) (publica capas de trozos que la réplica del valle no tiene); 014a (hecha).
+- Desbloquea: 021b-1.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

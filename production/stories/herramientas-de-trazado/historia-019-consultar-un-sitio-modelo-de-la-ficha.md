@@ -37,7 +37,7 @@ Producción: 3.
 - tests/Presentation.Tests/Tools/SiteInspectionTests.cs (nuevo; no cuenta)
 
 ## Fuera de alcance
-La sección de caminos (021b), las de escalón y clima, la profundidad del agua; la ficha de un tramo o de un muro (regla 16 y muros 005); seleccionar objetos superpuestos.
+La sección de caminos (021b-1 y 021b-2), las de escalón y clima, la profundidad del agua; la ficha de un tramo o de un muro (regla 16 y muros 005); seleccionar objetos superpuestos.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.

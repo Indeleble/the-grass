@@ -48,8 +48,8 @@ Parte 1 de 3 de la [019](historia-019-escena-del-valle.md) y primer hito visible
 - El `TerrainHeightLayout` no lo expone nadie hoy: `HostedGame` puede componerlo con la forma del `InitialTerrain` de la petición con la que crea la partida y `GridResolve.CellSizeMm`, dentro del mismo archivo. Si hiciera falta abrir `GameSession` u otro sexto archivo de producción, parar y partir.
 - `ViewMirror` no se toca.
 
-## Propuesta aparte (sin historia)
-- Que `ViewMirror` tolere trozos de capas que no replica (hoy lanza, `ViewMirror.cs:57`). Disparador: la primera historia que active capas de columna o de herramienta con el valle en pantalla. Iría con su test y en su propia ficha.
+## Aparte
+- Que `ViewMirror` tolere trozos de capas que no replica (hoy lanza, `ViewMirror.cs:57`) es la historia [029](historia-029-viewmirror-tolera-capas-que-no-replica.md).
 
 ## Fuera de alcance
 - Tolerancia de `ViewMirror` a capas no replicadas, controles y marca del pivote (019b), medidas de fotograma (019c), comprobación del recorte del relieve (019b), colores, faldón, niebla, agua, caminos, plantas, interfaz.

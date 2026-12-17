@@ -1,7 +1,7 @@
 # Historia 026: Superficie del agua en el valle: malla y sombreador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b; 024 y 025 hechas; `src/Game/Valley/` pendiente de confirmar por el usuario)
+> **Estado**: Bloqueada (espera a 019b; 024 y 025 hechas; permiso P-S para `src/Game/Valley/` concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -10,7 +10,7 @@
 > **Última actualización**: 2026-12-15
 
 ## Contexto
-**Condición previa: permiso del usuario** para la carpeta nueva `src/Game/Water/`; usa la de la 019 (`src/Game/Valley/`).
+**Condición previa**: carpeta `src/Game/Water/` aprobada (P-W, D123); usa la de la 019 (`src/Game/Valley/`, P-S, concedido el 2026-12-17, D128).
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 6, Estados y Requisitos visuales («Borde del agua», «Lámina por paso»)
 **Pruebas**: `docs/10-sistemas/agua/hidrologia/pruebas.md` (borrador), CA-27 toma A, solo la lámina del cauce con borde fundido
 **Requisitos**: TR-agua-006, TR-render-002, TR-render-003
@@ -79,7 +79,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: production/stories/render-del-terreno-y-camara/historia-016-adaptador-de-terrain3d.md (implementada), production/stories/render-del-terreno-y-camara/historia-019b-camara-en-el-valle.md (la 019 está partida; hace falta el valle con cámara), production/stories/render-del-terreno-y-camara/historia-024-puente-de-la-lamina-al-render.md y production/stories/render-del-terreno-y-camara/historia-025-datos-del-agua-dibujada.md
 - Para el valle real hace falta el valle generado en la 019: con su relieve de prueba no hay agua.
-- Comparte `ValleyView.cs` con 019c, 020, 023c, 028b y herramientas-de-trazado 018: en serie.
+- Comparte `ValleyView.cs` con 019c, 020, 023b, 023c, 028b-2 y herramientas-de-trazado 018a-1 y 018b-1: en serie.
 - Mejoran el resultado sin bloquear: TD-485 (subpasos repartidos por fotograma) y production/stories/generacion-del-mapa/historia-021-asentamiento-del-agua.md (empezar con el agua asentada).
 - Desbloquea: la pasada de arte del agua (sin historia)
 

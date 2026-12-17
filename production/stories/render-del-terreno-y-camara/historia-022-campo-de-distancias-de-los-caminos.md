@@ -1,12 +1,13 @@
 # Historia 022: El campo de distancias de los caminos, por teselas
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (espera a herramientas-de-trazado 013 y a 015b)
+> **Estado**: Lista (espera a herramientas-de-trazado 013a)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
+> **Rama**: historia/render-del-terreno-y-camara-022-campo-de-distancias-de-los-caminos
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-14
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Origen**: D116: dibujar en el valle los caminos construidos y en obra.
@@ -34,7 +35,7 @@
 - src/Presentation/View/RoadFieldTracker.cs (nuevo: teselas sucias al cambiar la red)
 - data/game/terrain_view/terrain_view.jsonc (de 015b)
 - data/game/terrain_view/terrain_view.schema.json
-- src/Content/TerrainViewRules.cs (de 015b)
+- src/Content/TerrainViewBinding.cs (de 015b)
 - tests/Presentation.Tests/View/RoadFieldTests.cs (nuevo)
 
 ## Fuera de alcance
@@ -47,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: herramientas-de-trazado 013 (red publicada) y 015b (datos del terreno dibujado).
+- Depende solo de: herramientas-de-trazado [013a](../herramientas-de-trazado/historia-013a-red-publicada-tipo-y-publicador.md) (tipo y publicador de la red; no espera a 013b). Los datos del terreno dibujado (015b de esta épica) ya están hechos.
 - Desbloquea: 023.
 
 ## Definición de hecho (copiada de CLAUDE.md)

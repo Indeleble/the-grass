@@ -11,7 +11,7 @@
 
 ## Contexto
 **Origen**: primera mitad de la [017](historia-017-selector-y-panel-de-herramientas.md) (D114).
-**Permiso**: carpeta `src/Game/Tools/`, concedido el 2026-12-14 (D115).
+**Permiso**: carpeta `src/Game/Tools/`, concedido el 2026-12-14 (D115); `ValleyView.cs` está en `src/Game/Valley/` (P-S), concedido el 2026-12-17 (D128).
 **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 7 (marca de plano pendiente en el selector) y Requisitos de interfaz; `interfaz/idioma-y-textos` (aprobada)
 **Requisitos**: TR-trazado-008
 **ADR**: ADR-0011 (aprobado): `Game` solo dibuja el modelo de `Presentation`; ADR-0027 (aprobado): textos en `data/locale/<lang>/`.
@@ -28,7 +28,7 @@
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada: el selector se cuelga desde ValleyView.cs, que lo instancia dentro de un CanvasLayer «Ui» y le pasa ToolSelector; no se añade a mano en Valley.tscn, porque necesita recibir el modelo. Si render 019 (que otra sesión está partiendo) deja definida otra capa de interfaz, se usa esa]`
-- Comparte `ValleyView.cs` con 018b, 020 (si lo toca) y render 023: en serie.
+- Comparte `ValleyView.cs` con 018a-1, 018b-1, 020 (si lo toca) y render 023: en serie.
 - Las teclas de las herramientas entran en `data/game/controls/`; aquí bastan los botones.
 
 ## Archivos
@@ -40,7 +40,7 @@ Producción: 5.
 - data/locale/es/tools.po (nuevo)
 
 ## Fuera de alcance
-El panel de la herramienta y su resumen (017b); trazar con el ratón (018a y 018b).
+El panel de la herramienta y su resumen (017b); trazar con el ratón (018a-1 y siguientes).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.

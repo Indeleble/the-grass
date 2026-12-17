@@ -1,8 +1,8 @@
 # Épica: Herramientas de trazado (bases de la interfaz y muros)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 28 (10 hechas, 13 listas, 5 bloqueadas; y 5 partidas que no cuentan; `contar-historias.ps1 -PorEpica`, 2026-12-16)
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 37 ejecutables (10 hechas, 22 listas, 5 bloqueadas) y 9 partidas que no cuentan (013, 015, 015b, 017, 018, 018a, 018b, 021, 021b), además de la 014, partida y hecha por sus dos partes; recontadas el 2026-12-17
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema · **Módulo**: `TheGrass.Presentation` (lógica), `TheGrass.Game` (pantalla) y, para las bases, unas piezas de `TheGrass.Simulation`
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-14 sin usuario delante. `[PREGUNTA: aplicada la recomendada: épica propia y no un apartado de terraformación, porque es otra capa y otro ensamblado]`
-> **Prioridad (D114, 2026-12-14)**: primero las bases de la interfaz (historias 007 a 021), para probar caminos y muros en el juego.
+> **Prioridad (D114, 2026-12-14)**: primero las bases de la interfaz (historias 007 a 025), para probar caminos y muros en el juego.
 
 ## Visión general
 Lo que el jugador toca para construir: la herramienta activa, el plano que confirma con su vista previa, el envío de órdenes desde `Game` (y el avance de la partida, que resuelve la TD-484) y la ficha de consulta. Encima van los muros (001 a 006): muro libre, pipeta de cota, vista previa de zonas no construibles y ficha del muro.
@@ -34,7 +34,7 @@ Lo que el jugador toca para construir: la herramienta activa, el plano que confi
 | ADR-0016, nota del 2026-12-14 (D117) | La ficha pide con funciones de consulta puras de cada dueño sobre la captura | aprobado |
 
 ## Historias
-Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T** carpetas `src/Presentation/Tools/` y `tests/Presentation.Tests/Tools/`, **concedido** el 2026-12-14 (D113). **P-G** carpeta `src/Game/Tools/`, **concedido** el 2026-12-14 (D115).
+Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T** carpetas `src/Presentation/Tools/` y `tests/Presentation.Tests/Tools/`, **concedido** el 2026-12-14 (D113). **P-G** carpeta `src/Game/Tools/`, **concedido** el 2026-12-14 (D115). Las que tocan `ValleyView.cs` usan además P-S (`src/Game/Valley/`), **concedido** el 2026-12-17 (D128).
 
 ### Bases de la interfaz (D114)
 | # | Historia | Ensamblado | Tipo | Estado | Depende de |
@@ -47,25 +47,38 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Hecha | — |
 | 013 | [Red de caminos publicada](../stories/herramientas-de-trazado/historia-013-red-de-caminos-publicada.md) | Simulation | Integración | Partida | en 013a y 013b |
 | 013a ★ | [La red publicada: tipo y publicador](../stories/herramientas-de-trazado/historia-013a-red-publicada-tipo-y-publicador.md) | Simulation | Integración | Lista | — |
-| 013b ★ | [El publicador de la red, en la raíz](../stories/herramientas-de-trazado/historia-013b-red-publicada-en-la-raiz.md) | Simulation | Integración | Lista | 013a, montaje 019 |
+| 013b ★ | [El publicador de la red, en la raíz](../stories/herramientas-de-trazado/historia-013b-red-publicada-en-la-raiz.md) | Simulation | Integración | Lista | 013a, montaje 019a-2 |
 | 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Hecha | — |
 | 014a | [La región llega a los publicadores, también en pausa](../stories/herramientas-de-trazado/historia-014a-la-region-llega-al-publicador.md) | Simulation | Integración | Hecha | — |
 | 014b | [Columna por trozo de la región](../stories/herramientas-de-trazado/historia-014b-columna-por-trozo-de-la-region.md) | Simulation | Integración | Hecha | 014a (hecha) |
 | 015 | [Captura del mundo para un plano de caminos](../stories/herramientas-de-trazado/historia-015-captura-del-mundo-para-un-plano-de-caminos.md) | Simulation + Presentation | Integración | Partida | en 015a y 015b |
-| 015a ★ | [Lectores de la captura: red y terreno](../stories/herramientas-de-trazado/historia-015a-lectores-de-la-captura-red-y-terreno.md) | Simulation | Integración | Lista | 013a, 014b |
-| 015b ★ | [Montar la captura y poner precio al plano](../stories/herramientas-de-trazado/historia-015b-montar-la-captura-y-poner-precio.md) | Simulation + Presentation | Integración | Lista | 012, 014b, 015a |
-| 016 ★ | [Confirmar un plano de caminos](../stories/herramientas-de-trazado/historia-016-confirmar-un-plano-de-caminos.md) | Presentation | Lógica | Lista | 009, 011, 015b |
+| 022 ★ | [Ocupación y bloqueo por canal de la región, publicados](../stories/herramientas-de-trazado/historia-022-ocupacion-y-bloqueo-por-canal-publicados.md) | Simulation | Integración | Lista | 014b |
+| 023 ★ | [Órdenes, muros y acopios para la tasación: tipo y publicador](../stories/herramientas-de-trazado/historia-023-ordenes-muros-y-acopios-publicados.md) | Simulation | Integración | Lista | — |
+| 024 ★ | [El publicador de encargos, muros y acopios, en la raíz](../stories/herramientas-de-trazado/historia-024-publicador-de-encargos-en-la-raiz.md) | Simulation | Integración | Lista | 023, montaje 020b |
+| 015a ★ | [Lectores de la captura: red y terreno](../stories/herramientas-de-trazado/historia-015a-lectores-de-la-captura-red-y-terreno.md) | Simulation | Integración | Lista | 013a, 014b, 022, 023 |
+| 015b | [Montar la captura y poner precio al plano](../stories/herramientas-de-trazado/historia-015b-montar-la-captura-y-poner-precio.md) | Simulation + Presentation | Integración | Partida | en 015b-1, 015b-2 y 015b-3 |
+| 015b-1 ★ | [La tasación lee encargos y acopios por un puerto](../stories/herramientas-de-trazado/historia-015b-1-la-tasacion-lee-encargos-y-acopios-por-puerto.md) | Simulation | Integración | Lista | — |
+| 015b-2 ★ | [El lector de tierras de la captura](../stories/herramientas-de-trazado/historia-015b-2-lector-de-tierras-de-la-captura.md) | Simulation | Integración | Lista | 015a, 015b-1, 023 |
+| 015b-3 ★ | [Montar la captura desde la réplica](../stories/herramientas-de-trazado/historia-015b-3-montar-la-captura-desde-la-replica.md) | Presentation | Integración | Lista | 015b-2, 022, render 029 |
+| 016 ★ | [Confirmar un plano de caminos](../stories/herramientas-de-trazado/historia-016-confirmar-un-plano-de-caminos.md) | Presentation | Lógica | Lista | 009, 011, 015b-3 |
+| 025 ★ | [Montaje de reglas y evaluador de caminos](../stories/herramientas-de-trazado/historia-025-montaje-de-reglas-y-evaluador-de-caminos.md) | Presentation + Game | Integración | Lista | 015b-3, 016, montaje 019a-2 |
 | 017 | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Partida | en 017a y 017b |
 | 017a ★ | [Selector de herramientas](../stories/herramientas-de-trazado/historia-017a-selector-de-herramientas.md) | Game | UI | Lista | 010; render 018, 019 |
 | 017b ★ | [Panel de la herramienta, con sus textos](../stories/herramientas-de-trazado/historia-017b-panel-de-la-herramienta.md) | Game | UI | Lista | 011, 012, 017a |
 | 018 | [Trazar y confirmar un camino en el valle](../stories/herramientas-de-trazado/historia-018-trazar-y-confirmar-un-camino-en-el-valle.md) | Game | UI | Partida | en 018a y 018b |
-| 018a ★ | [Trazar y dibujar el plano de un camino](../stories/herramientas-de-trazado/historia-018a-dibujar-el-plano-de-un-camino.md) | Game | UI | Lista | 017b; render 010, 016, 018, 019 |
-| 018b ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-confirmar-y-seguir-la-orden.md) | Game | UI | Lista | 007, 013b, 016, 018a |
+| 018a | [Trazar y dibujar el plano de un camino](../stories/herramientas-de-trazado/historia-018a-dibujar-el-plano-de-un-camino.md) | Game | UI | Partida | en 018a-1 y 018a-2 |
+| 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Lista | 017b, render 019b |
+| 018a-2 ★ | [La validez del plano, a la vista](../stories/herramientas-de-trazado/historia-018a-2-validez-del-plano-a-la-vista.md) | Game | UI | Lista | 018a-1 |
+| 018b | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-confirmar-y-seguir-la-orden.md) | Game | UI | Partida | en 018b-1 y 018b-2 |
+| 018b-1 ★ | [La consulta del plano, en vivo en el valle](../stories/herramientas-de-trazado/historia-018b-1-consulta-en-vivo-en-el-valle.md) | Game | UI | Lista | 013b, 018a-2, 024, 025, render 029 |
+| 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Lista | 007, 018b-1; montaje 019a-2, 019b, 020b; caminos 010c |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Lista | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |
 | 021 | [Secciones de la ficha que consultan la simulación](../stories/herramientas-de-trazado/historia-021-secciones-de-la-ficha-que-consultan-la-simulacion.md) | Simulation + Presentation | Integración | Partida | en 021a y 021b |
-| 021a | [Uso y barro de la región, publicados](../stories/herramientas-de-trazado/historia-021a-uso-y-barro-publicados.md) | Simulation | Integración | Lista | 013b, 014a |
-| 021b | [Sección de caminos de la ficha](../stories/herramientas-de-trazado/historia-021b-seccion-de-caminos-de-la-ficha.md) | Simulation + Presentation | Integración | Lista | 015b, 017a, 019, 021a |
+| 021a | [Uso y barro de la región, publicados](../stories/herramientas-de-trazado/historia-021a-uso-y-barro-publicados.md) | Simulation | Integración | Lista | 013b, 014a, montaje 019c-1, render 029 |
+| 021b | [Sección de caminos de la ficha](../stories/herramientas-de-trazado/historia-021b-seccion-de-caminos-de-la-ficha.md) | Simulation + Presentation | Integración | Partida | en 021b-1 y 021b-2 |
+| 021b-1 | [La consulta de caminos de un sitio](../stories/herramientas-de-trazado/historia-021b-1-consulta-de-caminos-del-sitio.md) | Simulation | Integración | Lista | 015b-2, 021a |
+| 021b-2 | [La sección de caminos en la ficha](../stories/herramientas-de-trazado/historia-021b-2-seccion-de-caminos-en-la-ficha.md) | Presentation | Integración | Lista | 015b-3, 017a, 019, 021b-1 |
 
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
@@ -80,17 +93,17 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 ## ★ Camino más corto: «el jugador traza un camino, lo confirma y ve construirse»
 Las marcadas con ★ y, fuera de esta épica:
 
-1. **Simulación** (aceptar y aplicar `roads.build` en la partida real): caminos 010c (obra en modo de validación: la obra es instantánea) → montaje 020 (terraformación en la raíz) → montaje 019 (caminos en la raíz).
-2. **Ver el valle y tocarlo**: render 016 (Terrain3D), 018 (entrada de Godot) y 019 (escena del valle). Bucle-y-hash 015 (velocidades en `data/`).
+1. **Simulación** (aceptar y aplicar `roads.build` en la partida real): caminos 010c (obra en modo de validación: la obra es instantánea) → montaje 020b (terraformación en la raíz) → montaje 019a-1, 019a-2 y 019b (caminos en la raíz).
+2. **Ver el valle y tocarlo**: render 016 (Terrain3D), 018 (entrada de Godot), 019a y 019b (escena del valle y cámara), 029 (`ViewMirror`). Bucle-y-hash 015 (velocidades en `data/`).
 3. **Bases, en paralelo donde se puede**:
    - Hechas: 007 a 012 y 014, 014a, 014b.
-   - Sin Godot: 013a → 015a → 015b → 016. En paralelo, 013b (tras 013a y montaje 019).
-   - En `Game`: 017a (tras render 018, 019) → 017b → 018a → 018b (tras 013b, 016 y 018a).
-4. ★ **Ver el camino construido** (épica de render, D116): [022](../stories/render-del-terreno-y-camara/historia-022-campo-de-distancias-de-los-caminos.md) ★, campo de distancias de los caminos (tras 013a y render 015b; en partida real, 013b) → [023](../stories/render-del-terreno-y-camara/historia-023-pintar-los-caminos-en-el-valle.md) ★, pintarlos en el valle (tras 022 y render 016, 017 y 019).
+   - Sin Godot: {013a, 022, 023, 015b-1} → 015a → 015b-2 → 015b-3 → 016 → 025. En paralelo, 013b (tras montaje 019a-2) y 024 (tras montaje 020b).
+   - En `Game`: 017a → 017b → 018a-1 → 018a-2 → 018b-1 (tras 013b, 024 y 025) → 018b-2.
+4. ★ **Ver el camino construido** (épica de render, D116): [022](../stories/render-del-terreno-y-camara/historia-022-campo-de-distancias-de-los-caminos.md) ★, campo de distancias de los caminos (tras 013a; en partida real, 013b) → [023](../stories/render-del-terreno-y-camara/historia-023-pintar-los-caminos-en-el-valle.md) ★, pintarlos en el valle (023a → 023b → 023c).
 
-Fuera del camino más corto: la ficha (019, 020, 021a, 021b) y los muros. La pasarela está aplazada (épica `pasarelas`) y no es dependencia de ninguna de estas historias.
+Fuera del camino más corto: la ficha (019, 020, 021a, 021b-1, 021b-2) y los muros. La pasarela está aplazada (épica `pasarelas`) y no es dependencia de ninguna de estas historias.
 
-**Archivos compartidos, en serie**: `SessionProcesses.cs` y `SessionRoads.cs` (013b y 021a); `CaptureBuilder.cs` (015b y 021b); `ToolSelectorBar.cs` (017a, 017b, 018a); `data/locale/*/tools.po` (017a, 017b, 018a, 018b, 020, 021b); `ValleyView.cs` (render 019, 017a, 018b, 020 y render 023).
+**Archivos compartidos, en serie**: `SessionProcesses.cs` (013b, 021a y 024); `SessionRoads.cs` (013b, 021a y 025); `WorkOrders.Roads.cs` (023 y 015b-1); `CaptureReaders.cs` (015a, 015b-2 y 021b-1); `CaptureBuilder.cs` y `RegionMirror.cs` (015b-3 y 021b-2); `ToolSelectorBar.cs` (017a, 017b, 018a-1, 018b-1); `data/locale/*/tools.po` (017a, 017b, 018a-2, 018b-2, 020, 021b-2); `ValleyView.cs` (render 019, 017a, 018a-1, 018b-1, 020 y render 023b y 023c).
 
 ## Para desbloquear
 - Muros 002 y 003: además, la herramienta de terreno (plano de terreno y su evaluador, ADR-0016 D9), sin historias todavía.

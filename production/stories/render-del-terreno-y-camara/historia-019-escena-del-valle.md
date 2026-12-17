@@ -28,4 +28,4 @@ Orden: 019a → 019b → 019c, en serie (comparten `ValleyView.cs`).
 - La remedición del p99 de la 017 no se deja para dentro de la escena (sería circular: la escena esperaría a una medida que esperaba a la escena). Es criterio previo de la 019a y se hace con una escena temporal.
 
 ## Condición previa de las tres partes
-`[PREGUNTA]` El permiso para la carpeta nueva `src/Game/Valley/` (P-S) está **pendiente de confirmar por el usuario**. No consta como concedido.
+El permiso para la carpeta nueva `src/Game/Valley/` (P-S) está **concedido por el usuario el 2026-12-17 (D128)**.
