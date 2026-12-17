@@ -161,6 +161,39 @@ public sealed class SessionTerraformingTests
         }
     }
 
+    // CA-MON020b-1: what is set aside in a stockpile that an order empties follows the content, for the same group.
+    [Fact]
+    public void Confirm_OverAStockpileWithAnAmountReservedForAGroup_CarriesItWithItsReservation()
+    {
+        const long Amount = 10;
+        var session = GameSession.Build(SessionFixture.Request());
+        Place(session, Cell(16, 16));
+        Place(session, Cell(27, 27));
+        SessionFixture.Run(session, 1);
+        var system = session.Commands.SinkForSystem(SessionFixture.Creation);
+        system.Emit(new PrepareStockpileCommand(new StockpileId(1)));
+        system.Emit(new PrepareStockpileCommand(new StockpileId(2)));
+        SessionFixture.Run(session, 1);
+
+        var resources = session.World.SavableStates().OfType<ResourceState>().Single();
+        var storage = new StorageSites(resources);
+        var trodden = Pile(session.Terraforming, new StockpileId(1)).Site;
+        var lot = Lot.Create(SessionBase.TableOf<ResourceDefinition>(SessionFixture.Content), "stone", Amount);
+        var group = new CommitGroupId(7);
+        storage.Enter(trodden, lot);
+        storage.Commit(trodden, lot.Variant, group, Amount);
+        storage.Reserve(trodden, lot.Variant, Amount, group);
+
+        Confirm(session);
+        var error = Record.Exception(() => SessionFixture.Run(session, 12));
+
+        Assert.Null(error);
+        Assert.False(storage.Exists(trodden));
+        var holder = Assert.Single(resources.Sites.Ids, site => resources.Sites.ReservedAt(site, lot.Variant) > 0);
+        Assert.Equal(Amount, resources.Sites.ReservedAt(holder, lot.Variant));
+        Assert.Equal(Amount, resources.Sites.HoldAt(holder, lot.Variant).TakenFrom(group));
+    }
+
     // CA-MON020b-6
     [Fact]
     public void RoadFootprints_AreTheAbsentOnesUntilTheyAreReplaced()
