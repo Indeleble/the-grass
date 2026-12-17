@@ -1,7 +1,7 @@
 # Historia 022b: Guardado de acopios y afloramientos
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
@@ -23,12 +23,12 @@
 - Prohibido: guardar lo derivable.
 
 ## Criterios de aceptación
-- [ ] CA-T022b-1: `Stockpiles` implementa `ISavableState`. GIVEN un acopio del jugador sin preparar, uno preparado y mojado y uno automático WHEN se exporta e importa THEN celdas, sitio, preparado, mojado y automático son iguales y el hash es el mismo.
-- [ ] CA-T022b-2: tras cargar, el siguiente acopio creado recibe el mismo identificador que sin guardar.
-- [ ] CA-T022b-3: `LiveOutcrops` implementa `ISavableState` con su `SystemId` propio. GIVEN un afloramiento cortado en parte y otro agotado WHEN se exporta e importa sobre una instancia hecha de la misma generación THEN el volumen vivo de cada uno es el mismo y el agotado sigue agotado.
-- [ ] CA-T022b-4: la referencia de roca **no** se guarda: la sección no contiene ni celdas ni bases, y tras cargar `BaseOf` devuelve lo de la generación.
-- [ ] CA-T022b-5: una sección que nombra un afloramiento que la generación no tiene se rechaza con `InvalidDataException`.
-- [ ] CA-T022b-6: el hash de `Stockpiles` no cambia respecto a `main`; el de `LiveOutcrops` se escribe en orden estable (el de generación), sin iterar diccionarios.
+- [x] CA-T022b-1: `Stockpiles` implementa `ISavableState`. GIVEN un acopio del jugador sin preparar, uno preparado y mojado y uno automático WHEN se exporta e importa THEN celdas, sitio, preparado, mojado y automático son iguales y el hash es el mismo. — `Stockpiles_come_back_as_they_were_with_the_same_hash`
+- [x] CA-T022b-2: tras cargar, el siguiente acopio creado recibe el mismo identificador que sin guardar. — `The_next_stockpile_gets_the_id_it_would_have_got`
+- [x] CA-T022b-3: `LiveOutcrops` implementa `ISavableState` con su `SystemId` propio. GIVEN un afloramiento cortado en parte y otro agotado WHEN se exporta e importa sobre una instancia hecha de la misma generación THEN el volumen vivo de cada uno es el mismo y el agotado sigue agotado. — `Outcrops_have_their_own_section`, `Outcrops_come_back_with_their_live_volume_and_the_spent_one_stays_spent`
+- [x] CA-T022b-4: la referencia de roca **no** se guarda: la sección no contiene ni celdas ni bases, y tras cargar `BaseOf` devuelve lo de la generación. — `The_section_of_outcrops_has_ids_and_volumes_and_neither_cells_nor_bases`, `After_a_load_the_base_is_the_one_of_generation`
+- [x] CA-T022b-5: una sección que nombra un afloramiento que la generación no tiene se rechaza con `InvalidDataException`. — `A_section_naming_an_outcrop_generation_has_not_is_rejected_and_changes_nothing`
+- [x] CA-T022b-6: el hash de `Stockpiles` no cambia respecto a `main`; el de `LiveOutcrops` se escribe en orden estable (el de generación), sin iterar diccionarios. — `The_hash_of_stockpiles_has_not_changed`, `Outcrops_are_hashed_in_the_order_of_generation`
 
 ## Hash montado
 No lo cambia por sí sola (nada de esto está en la raíz). Entra en el hash montado con [montaje 020b](../montaje/historia-020b-terraformacion-montada.md). El soak solo se compara.
@@ -59,6 +59,20 @@ N/A — implementar contra los criterios de aceptación.
 - `A_section_naming_an_outcrop_generation_has_not_is_rejected_and_changes_nothing` y `A_truncated_section_of_stockpiles_is_rejected_wherever_it_is_cut_and_changes_nothing`: `Assert.Throws() Failure: No exception was thrown / Expected: typeof(System.IO.InvalidDataException)`
 
 **Verde final** (lo rellena /dev-story):
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 9710 pasan, 0 fallan (8233 de simulación, 1477 de presentación).
+- `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~Terraforming"`: 12 pasan, 0 fallan.
+- `StockpilesSavingTests`: 19 de 19. `dotnet build TheGrass.sln` sin warnings, `dotnet format --verify-no-changes` limpio en los archivos tocados, `tools/comprobar-premisas.ps1` sin hallazgos.
+- El hash de `Stockpiles` no cambia (`The_hash_of_stockpiles_has_not_changed`) y nada de esto está montado; la línea base no se ha tocado. Sin soak propio: se compara con montaje 020b.
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada — la sección world.terraforming.outcrops lista todos los afloramientos de la generación, en su orden, con ID de texto, si sigue vivo y su volumen; al cargar se rechaza si falta, sobra o cambia de sitio alguno]` (`Outcrops.cs`). La alternativa, guardar solo los cortados, ocupa menos y acepta una generación con afloramientos de más.
+- El hash de `LiveOutcrops` son los mismos bytes que su sección.
+- La sección de acopios no nombra contenido (celdas, sitio y tres booleanos), así que no lleva lista de IDs de texto: lo que guarda cada acopio es de recursos.
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: Stockpiles.cs, StockpilesSaving.cs, Outcrops.cs, StockpilesSavingTests.cs
+1. `Stockpiles` tiene dos codificaciones de las mismas columnas (`WriteState` para el hash y `StockpilesSaving.Write` para el guardado), como en la 022a — Consecuencia: una columna nueva añadida solo a una se perdería al cargar o quedaría fuera del hash — Propuesta: deuda (disparador: la próxima columna nueva de `Stockpiles`; unificar sin cambiar los bytes).
+2. `LiveOutcrops` rechaza una sección cuyos IDs no coincidan en número y orden con los de la generación con que se construyó — Consecuencia: si montaje 020b lo construye vacío o con otra generación que la de la partida guardada, ninguna partida con afloramientos carga — Propuesta: deuda (disparador: montaje 020b; construirlo con la generación de la partida antes de importar y probar guardar y cargar montado).
 
 ## Dependencias
 - Depende de: ninguna sin hacer. Puede ir en paralelo con la [022a](historia-022a-guardado-de-encargos-tramos-y-muros.md): no comparten archivos.
