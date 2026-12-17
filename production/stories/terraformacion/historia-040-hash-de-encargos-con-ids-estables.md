@@ -1,11 +1,11 @@
 # Historia 040: El hash de encargos, tramos y muros usa IDs estables
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sesion/dev-terraformacion-040
+> **Rama**: sesion/r238-terraformacion-040
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -62,7 +62,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit que reproduce el rechazo erróneo, escrito antes que el arreglo y en verde después.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WorkOrdersStableHashTests"`, con el código de producción de `main` (65f3ead9): 6 fallan, 5 pasan (guardas de CA-T040-6, CA-T040-7 y el hash sin contenido).
+- CA-T040-1 `A_save_loads_with_a_resource_that_sorts_before_the_saved_ones`, línea 39: `Assert.Equal() Failure · Expected: Loaded · Actual: Damaged`
+- CA-T040-2 `A_save_loads_with_the_substrates_in_another_byte_order`, línea 51: `Expected: Loaded · Actual: Damaged`
+- CA-T040-3 `A_save_loads_with_the_wall_materials_in_another_order`, línea 63: `Expected: Loaded · Actual: Damaged`
+- CA-T040-4 `Committed_earth_hashes_the_same_with_an_attribute_and_a_value_added_in_front`, línea 80: `Expected: Loaded · Actual: Damaged`
+- CA-T040-5 `Sources_layers_and_walls_hash_the_same_when_every_numeric_order_is_reversed`, línea 94: `Expected: Loaded · Actual: Damaged`
+- `Orders_without_content_refuse_to_hash_a_row_that_names_some`, línea 138: `Assert.Throws() Failure: No exception was thrown · Expected: typeof(System.InvalidOperationException)`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
