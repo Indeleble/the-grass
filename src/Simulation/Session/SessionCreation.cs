@@ -71,7 +71,7 @@ public static class SessionCreation
     [
         new ValidationStep(content),
         new GenerationStep(content),
-        AbsentSettlementStep.Instance,
+        new SettlementStep(mounted, river),
         AbsentCampsiteStep.Instance,
         AbsentFoundersStep.Instance,
     ];

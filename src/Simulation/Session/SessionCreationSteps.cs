@@ -31,8 +31,15 @@ internal sealed class SettlementStep(Func<GameSession> mounted, bool river) : IC
 {
     public CreationPhase Phase => CreationPhase.Settlement;
 
-    public CreationStepResult Run(ICreationContext context) =>
-        river && mounted is not null ? CreationStepResult.Done : CreationStepResult.Done;
+    public CreationStepResult Run(ICreationContext context)
+    {
+        if (river)
+        {
+            mounted().SettleWater();
+        }
+
+        return CreationStepResult.Done;
+    }
 }
 
 /// <summary>The valley of the seed. Progress and abort come with story estado-de-la-partida 005.</summary>
