@@ -45,4 +45,5 @@
 
   "max_terrain_adjustment_m": 0.5,
   "smoothing_length_m": 8,
+  "rescue_max_radius_m": 20,
 }
