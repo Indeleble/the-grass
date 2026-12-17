@@ -1,7 +1,7 @@
 # Historia 019a-1: La red de caminos y sus reglas en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -58,12 +58,26 @@ N/A — implementar contra los criterios de aceptación.
 - `AWorldWithASection_SavedAndLoadedByTheRoot_GivesTheSameHash`: `Assert.Single() Failure: The collection was empty` (CA-3, no hay red en la partida)
 - `Roads_HandTheirStatesToTheHash`: `Assert.Single() Failure: The collection was empty` (CA-4)
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): 12/12 de `SessionRoadNetworkTests`; rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: 9.961 pasan, 0 fallan (8.480 + 1.481); lentas de `Session` y `Content`: 385 pasan, 0 fallan; `dotnet format --verify-no-changes` limpio en `src/Simulation/Session/` y `tests/Simulation.Tests/Session/`. Se actualizó la lista de estados guardables de `GameSessionTests.Build_RegistersTheStatesByTheirWrappersAndSavesAtStepZero`, que ahora incluye `roads.network`.
+
+**Hash montado nuevo** (2026-12-17, implementación en 2c20d5eb; `dotnet run --project tools/SimCli -c Release -- --seed 1 --days 1 --per-system`, dos ejecuciones seguidas):
+
+| Punto | Ejecución 1 | Ejecución 2 |
+|---|---|---|
+| día 1 12:00, paso 360, total (antes en main: `4adbe9a3cfd22e95`) | `6d3abf55e47410c0` | `6d3abf55e47410c0` |
+| día 1 12:00, `roads.network` | `217a8c4a746bd4d2` | `217a8c4a746bd4d2` |
+
+La primera se paró tras las 12:00; la segunda llegó a las 24:00 (total `f7f59fff8f79e6dc`, una sola medida). Sin soak y sin renovar la línea base.
 
 ## Dependencias
 - Depende de: [032](historia-032-longitud-de-suavizado-en-datos.md). Implementadas: [019p](historia-019p-parametros-de-caminos-visibles-para-la-raiz.md), [020a](historia-020a-adaptadores-de-terraformacion.md) y [caminos 021a](../caminos/historia-021a-guardado-de-la-red.md).
 - **No depende de 020b**: la red, sus reglas y su guardado no piden nada a terraformación. Solo comparten `GameSession.cs`, así que van en serie, en cualquier orden. **No** depende de caminos 020, 021b ni 029c, ni de la pasarela.
 - Desbloquea: [019a-2](historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md).
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `GameSession.cs`, `SessionLoad.cs`, `SessionRoadRules.cs`, `SessionRoads.cs` y sus tests
+Comprobado: premisas sin hallazgos; rápidas y lentas de Session y Content en verde; tests antes que la implementación; ADR-0029 D2 y D3 cumplidos. Sin cambios obligatorios.
+1. `SessionRoadRules.From` lee `max_slope_deg` con `WadiSection.Tangent`, una función de la generación del mapa (autorizado en las notas de la ficha) — Consecuencia: un cambio en esa función por motivos del uadi cambiaría la pendiente máxima de los caminos y el comportamiento de la partida — Propuesta: deuda (disparador: la próxima historia que modifique `WadiSection.Tangent`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
