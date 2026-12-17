@@ -271,6 +271,22 @@ public sealed class AquiferTests
         Assert.InRange(discharge.StateOf(0).OwedFine, 0, (3 * FinePerTenth) - 1);
     }
 
+    [Theory]
+    [InlineData(StepsPerDay / 2)]
+    [InlineData(StepsPerDay / 4)]
+    public void ASmallDischargeIsSpreadAlongTheWholeDay(int tenths)
+    {
+        var discharge = DischargeOver(Cell(10, 1));
+        discharge.BeginDay([tenths * FinePerTenth, 0, 0, 0]);
+
+        var quarters = Enumerable.Range(0, 4)
+            .Select(_ => Enumerable.Range(0, StepsPerDay / 4)
+                .Sum(_ => discharge.TakeStep().Sum(deposit => (long)deposit.Units)))
+            .ToArray();
+
+        Assert.Equal(Enumerable.Repeat(tenths / 4L, 4), quarters);
+    }
+
     [Fact]
     public void WhatDoesNotMakeAWholeShareIsOwedToTheNextDay()
     {
