@@ -33,6 +33,7 @@
 **Lo cambia a propósito** (entra la sección de la red, aunque esté vacía, y cambia la lista de ausentes): dos ejecuciones con el mismo hash nuevo y **renovar la línea base con OK del usuario** (017, D18).
 
 ## Notas de implementación
+- **Aviso de caminos 021a (2026-12-17):** crear la red con `RoadNetwork.Create(...)`, porque con `new` falla en el primer hash; y registrar la tabla `road_types` en el `ContentIdResolver`, o se rechazará todo guardado con caminos.
 - La raíz solo conecta. `RoadFootprints` es comportamiento de caminos y vive en `src/Simulation/Roads/`. Si falta un `Register`, un códec o un handler en caminos, se para y se consulta.
 - La franja y la cota prevista de un tramo se derivan de lo guardado en la red y de su encargo; no se añade estado nuevo. Si no se pueden derivar, se para y se consulta.
 - El ciclo terraformación ↔ caminos (caminos pide encargos, terraformación lee huellas) se cierra en `GameSession` con la referencia diferida que deja preparada 020b.
