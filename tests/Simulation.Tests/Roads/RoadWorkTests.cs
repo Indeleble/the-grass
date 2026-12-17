@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -180,6 +181,9 @@ public sealed class RoadWorkTests
 
         public bool TryGetState(WorkOrderId order, out WorkOrderState state) =>
             States.TryGetValue(order.Value, out state);
+
+        public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
+            throw new NotSupportedException();
 
         public bool CanCancel(WorkOrderId order) =>
             States.TryGetValue(order.Value, out var state)

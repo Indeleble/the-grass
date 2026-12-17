@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Preview;
@@ -47,11 +48,21 @@ public interface IRoadFootprintReader
     IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell);
 }
 
+/// <summary>What the order of a road segment takes of the ground. The strip under the width of the road is not
+/// here: the roads derive it from their network.</summary>
+/// <param name="Footprint">All the cells of the order, batters included, ascending and without repeats.</param>
+/// <param name="TargetLevels">The level of each cell its own cuts and fills change, by ascending cell.</param>
+public sealed record RoadWorkOrderFootprint(
+    ImmutableArray<CellIndex> Footprint, ImmutableArray<TargetCell> TargetLevels);
+
 /// <summary>What whoever only reads may ask of the order of a road segment.</summary>
 public interface IRoadWorkOrderReader
 {
     /// <summary>How far the order is; false if there is no such order.</summary>
     bool TryGetState(WorkOrderId order, out WorkOrderState state);
+
+    /// <summary>The footprint and the target levels of the order; false if there is no such order.</summary>
+    bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint);
 }
 
 /// <summary>How a road asks for the order of one of its segments, or gives it up, inside its own command, so
@@ -129,6 +140,12 @@ public sealed class RoadWorkOrders(
     }
 
     public bool TryGetState(WorkOrderId order, out WorkOrderState state) => orders.TryGetState(order, out state);
+
+    public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint)
+    {
+        footprint = new RoadWorkOrderFootprint([], []);
+        return true;
+    }
 
     public bool CanCancel(WorkOrderId order) => cancellation.CanCancel(order);
 

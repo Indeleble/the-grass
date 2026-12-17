@@ -1,11 +1,11 @@
 # Historia 041: Leer la huella y las cotas objetivo del encargo de un camino
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sesion/dev-terraformacion-041
+> **Rama**: sesion/r254-terraformacion-041
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -54,7 +54,22 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadWorkOrderFootprintTests"`, con `TryGetFootprint` devolviendo `true` y un resultado vacío. 16 fallan de 16, todos por aserción:
+```
+TryGetFootprint_AnOrderThatCutsAndFills_GivesItsWholeFootprintBattersIncluded
+  Assert.Equal() Failure: Collections differ
+  Expected: CellIndex[] [CellIndex { Value = 520 }, CellIndex { Value = 521 }, ···]
+  Actual:   ImmutableArray<CellIndex> []
+TryGetFootprint_Reading_DoesNotChangeTheHash
+  Assert.Equal() Failure: Collections differ
+  Expected: [TargetCell { Cell = CellIndex { Value = 4 }, Target = Elevation { Units = 100 } }]
+  Actual:   []
+TryGetFootprint_AnOrderThatDoesNotExist_IsFalse
+  Assert.False() Failure
+  Expected: False
+  Actual:   True
+Con error: 16, Superado: 0, Omitido: 0, Total: 16
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
