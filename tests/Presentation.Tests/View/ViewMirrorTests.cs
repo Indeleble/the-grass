@@ -172,16 +172,91 @@ public class ViewMirrorTests
     }
 
     [Fact]
-    public void AChunkOfALayerThatIsNotReplicatedIsADefect()
+    public void TheReplicatedLayersAreCopiedBesideOneThatIsNotReplicated()
     {
-        var grid = new FakeGrid<int>(new LayerId(9), 1);
-        grid.Edit(1, chunk: 0, cell: 0, value: 1);
-        var registry = Registry(grid.Publish);
-        var consumer = new PublicationConsumer(registry.View, Mirror(out _, out _));
-
+        var registry = Registry(WithForeignLayer(1, out var foreign, out var heightsGrid, out var zonesGrid));
+        foreign.Edit(1, chunk: 0, cell: 0, value: 9);
+        heightsGrid.Edit(1, chunk: 3, cell: 2, value: 42);
+        zonesGrid.Edit(1, chunk: 4, cell: 1, value: 7);
+        var mirror = Mirror(out var heights, out var zones);
         registry.Publish(ContextOf(1));
+        var publication = Take(registry.View);
 
-        Assert.Throws<InvalidOperationException>(() => consumer.Consume());
+        Assert.Null(Record.Exception(() => mirror.Apply(publication)));
+        Assert.Equal(42, heights.Chunk(3)[2]);
+        Assert.Equal(7, zones.Chunk(4)[1]);
+    }
+
+    [Fact]
+    public void ALayerThatIsNotReplicatedRaisesNoChunkApplied()
+    {
+        var registry = Registry(WithForeignLayer(1, out var foreign, out var heightsGrid, out var zonesGrid));
+        foreign.Edit(1, chunk: 0, cell: 0, value: 9);
+        heightsGrid.Edit(1, chunk: 3, cell: 0, value: 42);
+        zonesGrid.Edit(1, chunk: 4, cell: 0, value: 7);
+        var mirror = Mirror(out _, out _);
+        var applied = new List<(LayerId, int)>();
+        mirror.ChunkApplied += (layer, chunk) => applied.Add((layer, chunk));
+        registry.Publish(ContextOf(1));
+        var publication = Take(registry.View);
+
+        Assert.Null(Record.Exception(() => mirror.Apply(publication)));
+        Assert.Equal([(Heights, 3), (Zones, 4)], applied);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AFullSnapshotSetsTheSameOriginWithOrWithoutALayerThatIsNotReplicated(bool withForeignLayer)
+    {
+        const long Origin = 9;
+        var values = new int[ChunkDeltaSet.ValuesPerChunk];
+        var later = false;
+        var registry = Registry((in PublishContext context, PublicationWriter writer) =>
+        {
+            if (later)
+            {
+                writer.AddChunk<int>(Heights, 0, Origin, values);
+                writer.AddChunk<int>(Heights, 1, Origin + 1, values);
+                return;
+            }
+
+            if (withForeignLayer)
+            {
+                writer.AddChunk<int>(new LayerId(9), 0, Origin, values);
+            }
+
+            writer.AddChunk<int>(Heights, 2, 3, values);
+        });
+        registry.StandAt(ContextOf(Origin));
+        var mirror = Mirror(out _, out _);
+        registry.View.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
+        Assert.True(registry.PublishBetweenSteps());
+        var snapshot = Take(registry.View);
+
+        Assert.Null(Record.Exception(() => mirror.Apply(snapshot)));
+        Assert.Equal(3, mirror.ChunkVersion(Heights, 2));
+
+        // The origin is private: it shows in which of the later chunks are still taken.
+        later = true;
+        registry.Publish(ContextOf(Origin + 1));
+        mirror.Apply(Take(registry.View));
+
+        Assert.Equal(0, mirror.ChunkVersion(Heights, 0));
+        Assert.Equal(Origin + 1, mirror.ChunkVersion(Heights, 1));
+    }
+
+    [Fact]
+    public void TheVersionOfALayerThatIsNotReplicatedIsStillRejectedAfterItsChunksArrive()
+    {
+        var registry = Registry(WithForeignLayer(1, out var foreign, out _, out _));
+        foreign.Edit(1, chunk: 0, cell: 0, value: 9);
+        var mirror = Mirror(out _, out _);
+        registry.Publish(ContextOf(1));
+        var publication = Take(registry.View);
+
+        Assert.Null(Record.Exception(() => mirror.Apply(publication)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mirror.ChunkVersion(foreign.Layer, 0));
     }
 
     [Fact]
@@ -239,6 +314,21 @@ public class ViewMirrorTests
         }
 
         Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+    }
+
+    // The foreign layer goes first, so that stopping at it would leave the other two uncopied.
+    private static PublishAction WithForeignLayer(
+        int chunks, out FakeGrid<int> foreign, out FakeGrid<int> heights, out FakeGrid<byte> zones)
+    {
+        var foreignGrid = foreign = new FakeGrid<int>(new LayerId(9), chunks);
+        var heightsGrid = heights = new FakeGrid<int>(Heights, Chunks);
+        var zonesGrid = zones = new FakeGrid<byte>(Zones, Chunks);
+        return (in PublishContext context, PublicationWriter writer) =>
+        {
+            foreignGrid.Publish(in context, writer);
+            heightsGrid.Publish(in context, writer);
+            zonesGrid.Publish(in context, writer);
+        };
     }
 
     private static ViewMirror Mirror(out MirrorLayer<int> heights, out MirrorLayer<byte> zones)

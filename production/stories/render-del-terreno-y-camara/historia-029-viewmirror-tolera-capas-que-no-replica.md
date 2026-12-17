@@ -1,11 +1,11 @@
 # Historia 029: `ViewMirror` tolera capas que no replica
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/render-del-terreno-y-camara-029-viewmirror-tolera-capas-que-no-replica
+> **Rama**: sesion/r242-render-029
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -42,7 +42,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ViewMirrorTests"`, con `ViewMirror.cs` sin tocar. 4 fallan, 15 pasan (el caso `withForeignLayer: False` es el control y pasa). Fallan en la aserción `Assert.Null(Record.Exception(() => mirror.Apply(...)))`:
+- `TheReplicatedLayersAreCopiedBesideOneThatIsNotReplicated`
+- `ALayerThatIsNotReplicatedRaisesNoChunkApplied`
+- `AFullSnapshotSetsTheSameOriginWithOrWithoutALayerThatIsNotReplicated(withForeignLayer: True)`
+- `TheVersionOfALayerThatIsNotReplicatedIsStillRejectedAfterItsChunksArrive`
+
+```
+Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   System.InvalidOperationException: Layer 9 is published but not replicated.
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
