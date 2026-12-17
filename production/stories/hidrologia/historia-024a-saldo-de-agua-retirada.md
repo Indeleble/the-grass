@@ -1,7 +1,7 @@
 # Historia 024a: Saldo de agua retirada y peticiones en vuelo
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -27,12 +27,12 @@ Parte 1 de 2 de la [024](historia-024-aportes-y-saldo-de-agua.md), partida el 20
 - Límite: sin impacto esperado.
 
 ## Criterios de aceptación
-- [ ] CA-15d, CA-15f y CA-15i, solo la lógica pura de `WaterLedger`: lo que concede a un aporte nunca pasa del saldo del propio sistema, y el saldo de otro sistema no cuenta. El camino de la petición hasta el paso es de la 024.
-- [ ] CA-15e, solo la lógica pura: dados W, W_max y un aporte al suelo, el cálculo devuelve cuánto entra en el suelo (hasta llenar el hueco) y cuánto pasa a la lámina, y la suma es el aporte. No se aplica dentro de un paso: hasta la 032a no hay entrada hacia el suelo, y es ella la que lo comprueba dentro del paso. `[PREGUNTA: aplicada la recomendada: acotar CA-15e a lógica pura aquí en vez de moverlo entero a la 032a]`
-- [ ] CA-15k: el saldo sube lo servido, no lo pedido, cuando el paso k usa el resumen de k − R y no cuando ese resumen llega del solver; el traslado no lo mueve.
-- [ ] El resumen devuelve lo servido **por posición** (`ServedWithdrawals`), sin decir de quién es cada entrada: la simulación conserva, por cada paso sin responder, el sistema de cada posición de su lista de extracciones, y lo exporta en `WaterSnapshot` junto a los R resúmenes pendientes.
-- [ ] El saldo y las peticiones en vuelo entran en el hash y en el guardado (`StateVersion` 2 → 3); guardar y cargar con peticiones sin respuesta da el mismo hash y el mismo saldo R pasos después.
-- [ ] En el hash y en el guardado el sistema va como **ID de texto** (lista de IDs en orden ordinal delante y posición en ella, ADR-0012 D1), nunca como el `int` de memoria: la misma partida con los sistemas registrados en otro orden da el mismo hash. Un ID que el juego no conoce hace fallar la carga con su nombre.
+- [x] CA-15d, CA-15f y CA-15i, solo la lógica pura de `WaterLedger`: lo que concede a un aporte nunca pasa del saldo del propio sistema, y el saldo de otro sistema no cuenta. El camino de la petición hasta el paso es de la 024.
+- [x] CA-15e, solo la lógica pura: dados W, W_max y un aporte al suelo, el cálculo devuelve cuánto entra en el suelo (hasta llenar el hueco) y cuánto pasa a la lámina, y la suma es el aporte. No se aplica dentro de un paso: hasta la 032a no hay entrada hacia el suelo, y es ella la que lo comprueba dentro del paso. `[PREGUNTA: aplicada la recomendada: acotar CA-15e a lógica pura aquí en vez de moverlo entero a la 032a]`
+- [x] CA-15k: el saldo sube lo servido, no lo pedido, cuando el paso k usa el resumen de k − R y no cuando ese resumen llega del solver; el traslado no lo mueve.
+- [x] El resumen devuelve lo servido **por posición** (`ServedWithdrawals`), sin decir de quién es cada entrada: la simulación conserva, por cada paso sin responder, el sistema de cada posición de su lista de extracciones, y lo exporta en `WaterSnapshot` junto a los R resúmenes pendientes.
+- [x] El saldo y las peticiones en vuelo entran en el hash y en el guardado (`StateVersion` 2 → 3); guardar y cargar con peticiones sin respuesta da el mismo hash y el mismo saldo R pasos después.
+- [x] En el hash y en el guardado el sistema va como **ID de texto** (lista de IDs en orden ordinal delante y posición en ella, ADR-0012 D1), nunca como el `int` de memoria: la misma partida con los sistemas registrados en otro orden da el mismo hash. Un ID que el juego no conoce hace fallar la carga con su nombre. *(Con salvedad: dos sistemas extrayendo de la misma celda; punto 1 de la revisión.)*
 
 ## Notas de implementación
 - `WaterWithdrawal.System` y `WaterTransfer.System` son hoy `int` (`WaterStepInput.cs:12` y `:14`). Se quedan `int` en memoria; `WaterLedger` tiene la tabla entre ese entero y el ID de texto en inglés. `[PREGUNTA: aplicada la recomendada: ID de texto en el guardado y en el hash, siguiendo ADR-0012 D1; D1 lo dice para referencias a contenido y aquí se aplica igual a los sistemas]`
@@ -70,7 +70,37 @@ N/A — implementar contra los criterios de aceptación.
 - `WaterLedgerTests.Balance_DoesNotRise_WhenTheSummaryOnlyArrivesFromTheSolver` — `Assert.Equal() Failure: Collections differ · Expected: [1, 0] · Actual: []`
 - `WaterLedgerTests.Hash_IncludesWhoWaitsForEachPosition` — `Assert.NotEqual() Failure: Values are equal`
 - `WaterSavingTests.Section_RoundTrips_UnderItsEnglishNameAndVersion` — `Expected: 3 · Actual: 2`
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story), sobre `cd2d97bd`:
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 8384 en `Simulation.Tests` y 1481 en `Presentation.Tests`, 0 fallan. Build sin warnings; `dotnet format --verify-no-changes` limpio.
+- `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~Water"`: 28 pasan, 0 fallan.
+- `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~Session"`: 14 pasan, 0 fallan.
+
+**Hash montado** (`dotnet run --project tools/SimCli -c Release -- --seed 1 --days 1 --per-system`, dos ejecuciones seguidas, idénticas en total y en los nueve sistemas; `conservation_violation: none`):
+
+| Punto | total (línea base → nuevo) | `water` (línea base → nuevo) |
+|---|---|---|
+| día 1 12:00, paso 360 | `f0111ffd7b28c296` → `8bb943b6427d9e34` | `2a74483e78458924` → `ec6a476f3f37c8ee` |
+| día 1 24:00, paso 1080 | `0d59f30b7b59b9c9` → `37ec49c5baaf8b36` | `f2700f868b24f80d` → `ffb66cdd2a029c3f` |
+
+Los otros ocho sistemas (`commands`, `game.status`, `loop.clock`, `loop.deferred_day`, `resources`, `settlers.lifecycle`, `settlers.needs`, `world.terrain`) dan en ambos puntos el hash de `tests/Simulation.Tests/soak/baseline-s1-d30.json`. Divergencia esperada: **sin soak y sin renovar la línea base** en esta sesión; lo hace la principal al final de la cadena 024a → 024.
+
+**Tests por criterio** (`WaterLedgerTests` salvo que se diga otro):
+- CA-15d, CA-15f, CA-15i: `Return_WithinTheBalance_IsGrantedWhole`, `Return_BeyondTheBalance_IsCutToIt`, `Return_ByAnotherSystem_GetsNothingAndLeavesTheOwnersBalance`.
+- CA-15e: `ReturnToTheSoil_FillsTheGapAndSendsTheRestToTheSheet`.
+- CA-15k: `Balance_RisesByWhatWasServed_InTheStepThatUsesTheSummaryRStepsLater`, `Balance_DoesNotRise_WhenTheSummaryOnlyArrivesFromTheSolver`, `Transfer_DoesNotMoveTheBalance`.
+- Posiciones en vuelo: `Balance_DoesNotRise_WhenTheSummaryOnlyArrivesFromTheSolver`, `Hash_IncludesWhoWaitsForEachPosition`.
+- Hash y guardado: `SavedWithRequestsInFlight_HashesTheSameAndReachesTheSameBalance`, `Hash_IncludesTheBalance`, `WaterSavingTests.Section_RoundTrips_UnderItsEnglishNameAndVersion`.
+- ID de texto: `Hash_DoesNotDependOnTheOrderTheSystemsAreRegisteredIn` (sistemas en celdas distintas; ver punto 1 de la revisión), `SaveLoadedWithTheSystemsInAnotherOrder_GivesEachItsBalance`, `SaveWithASystemTheGameDoesNotKnow_FailsNamingIt`.
+
+**Decisiones propias**:
+- La sección lista solo los sistemas con saldo o con peticiones en vuelo, no todos los registrados: registrar un sistema nuevo que no ha pedido agua no cambia el hash (`WaterStateHashing.WriteLedger`).
+- La tabla de IDs entra por un constructor nuevo de `WaterSimulation`; el de tres argumentos tiene tabla vacía, y un paso con una extracción de un sistema sin ID se rechaza antes de llegar al solver.
+- Los tests de guardado que importaban con versión 1 (y fallaban por la versión, no por lo que probaban) importan ahora con la versión actual.
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: los 5 de producción y sus tests · Filtro previo: `comprobar-premisas.ps1` sin hallazgos y rápidas en verde.
+1. `WaterStepInput` y `WaterRequests` ordenan por el `int` del sistema: si dos sistemas extraen **de la misma celda**, registrarlos en otro orden cambia el orden de sus posiciones en vuelo (y a quién va la unidad sobrante del reparto), así que el hash sí cambia. El criterio «registrados en otro orden, mismo hash» solo queda cubierto con extracciones en celdas distintas — Consecuencia: dos juegos con los mismos mods en otro orden divergirían; hoy a nadie, no hay sistemas que extraigan en la partida montada — Propuesta: deuda (disparador: historia 024, que toca `WaterProcesses.cs`; ordenar por ID de texto, p. ej. dando los `int` en orden ordinal de ID). No se arregla aquí porque pide tocar archivos de producción fuera de los 5 (sexto archivo: parar).
+2. `SessionWater` construye `WaterSimulation` sin tabla de IDs — Consecuencia: la primera extracción en la partida montada lanzará «has no text id» hasta que se le pase la tabla — Propuesta: deuda (disparador: la historia que monte el primer sistema que extraiga agua; `Session/` está fuera de alcance aquí).
 
 ## Dependencias
 - Depende de: production/stories/hidrologia/historia-006-entradas-y-extracciones.md; historia-015-procesos-del-paso-y-hash.md; historia-016-guardado-del-agua.md; historia-018-infiltracion-en-dos-clases.md
