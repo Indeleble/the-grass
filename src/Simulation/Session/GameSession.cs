@@ -88,6 +88,7 @@ public sealed class GameSession : ICreationWorld
         Water = water.Processes;
         RoadFootprints = new DeferredRoadFootprints(request.Ports.RoadFootprints);
         Terraforming = SessionTerraforming.Mount(game, states, Water.Publication, RoadFootprints);
+        Roads = SessionRoads.Mount(game, states.Terrain.Shape);
         SessionStates.Handle(Commands, game, states, commands.Resources, Terraforming);
         Settlers = states.Settlers;
         Needs = states.Needs;
@@ -103,6 +104,7 @@ public sealed class GameSession : ICreationWorld
         var processes = SessionProcesses.Build(game, states, Commands, () => step!.StepCount);
         processes.AddRange(Water.All);
         processes.AddRange(Terraforming.Processes(Commands));
+        processes.AddRange(Roads.Processes);
         processes.Add(ModHost);
         order.Reorder(processes);
         Processes = processes;
@@ -117,6 +119,7 @@ public sealed class GameSession : ICreationWorld
         // 9 and 10: the world and its saves.
         var hashed = SessionStates.Hashed(states, Terraforming);
         hashed.Add(Water.State);
+        hashed.AddRange(Roads.States);
         hashed.AddRange(ModHost.SaveSections);
         order.Reorder(hashed);
         SessionStates.RequireSavable(hashed);
@@ -208,6 +211,8 @@ public sealed class GameSession : ICreationWorld
     internal RollPurposeRegistry Purposes { get; }
 
     internal SessionTerraforming Terraforming { get; }
+
+    internal SessionRoads Roads { get; }
 
     /// <summary>What terraforming reads the roads through; whoever mounts them sets its target.</summary>
     internal DeferredRoadFootprints RoadFootprints { get; }

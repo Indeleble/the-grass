@@ -294,9 +294,10 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "settlers.lifecycle",
-                "settlers.needs", "water", "world.terraforming.outcrops", "world.terraforming.sheet_requests",
-                "world.terraforming.stockpiles", "world.terraforming.work_orders", "world.terrain",
+                "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "roads.network",
+                "settlers.lifecycle", "settlers.needs", "water", "world.terraforming.outcrops",
+                "world.terraforming.sheet_requests", "world.terraforming.stockpiles",
+                "world.terraforming.work_orders", "world.terrain",
             ],
             session.World.SavableStates().Select(state => state.SystemId));
         Assert.NotNull(session.Saves.RequestSave(SaveMode.Frozen).Sections);
