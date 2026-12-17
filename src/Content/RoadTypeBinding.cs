@@ -1,45 +1,9 @@
-using System;
 using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Roads;
 
 namespace TheGrass.Content;
-
-/// <summary>One type of road the player can lay (roads rules 2 and 13).</summary>
-public sealed record RoadType : IContentRecord
-{
-    public required Ratio SurfaceFactor { get; init; }
-
-    public required double MaxSlopeDeg { get; init; }
-
-    public required double MinCurveRadiusM { get; init; }
-
-    public required double MinWidthM { get; init; }
-
-    public required double MaxWidthM { get; init; }
-
-    public required double BuildHoursPerM2 { get; init; }
-
-    public required Ratio InfiltrationFactor { get; init; }
-
-    public void WriteCanonical(ContentHashWriter writer)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        Write(writer, SurfaceFactor);
-        writer.WriteDouble(MaxSlopeDeg);
-        writer.WriteDouble(MinCurveRadiusM);
-        writer.WriteDouble(MinWidthM);
-        writer.WriteDouble(MaxWidthM);
-        writer.WriteDouble(BuildHoursPerM2);
-        Write(writer, InfiltrationFactor);
-    }
-
-    private static void Write(ContentHashWriter writer, Ratio ratio)
-    {
-        writer.WriteInteger(ratio.Numerator);
-        writer.WriteInteger(ratio.Denominator);
-    }
-}
 
 /// <summary>How the catalogue of road types is loaded from data/.</summary>
 public static class RoadTypeBinding

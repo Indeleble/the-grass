@@ -296,7 +296,7 @@ internal static class RoadRulesOfData
 
     private static RoadPlanRules Load()
     {
-        var table = (IContentTable<TheGrass.Content.RoadJunctionParameters>)DataFolderTests.LoadBaseGame().Tables[RoadJunctionBinding.Name];
+        var table = (IContentTable<RoadJunctionParameters>)DataFolderTests.LoadBaseGame().Tables[RoadJunctionBinding.Name];
         var junctions = table.Get(table.IdOf(RoadJunctionBinding.Name));
 
         return new(

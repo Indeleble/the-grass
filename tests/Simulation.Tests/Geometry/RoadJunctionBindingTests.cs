@@ -4,6 +4,7 @@ using System.IO;
 using TheGrass.Content;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
 

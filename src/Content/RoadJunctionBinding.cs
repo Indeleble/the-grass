@@ -6,52 +6,9 @@ using System.Text.Json.Nodes;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Roads;
 
 namespace TheGrass.Content;
-
-/// <summary>The parameters of road junctions that the simulation reads.</summary>
-public sealed record RoadJunctionParameters : IContentRecord
-{
-    public required JunctionDistanceCurve MinDistance { get; init; }
-
-    public required JunctionShape Shape { get; init; }
-
-    public required JunctionAngleLimits Angles { get; init; }
-
-    /// <summary>The minimum angle as data/ writes it: the hash cannot see inside <see cref="Angles"/>.</summary>
-    public required Ratio MinAngleDeg { get; init; }
-
-    public required Ratio NarrowRoadMinAngleDeg { get; init; }
-
-    public required int MaxBranches { get; init; }
-
-    public required int RampMm { get; init; }
-
-    public void WriteCanonical(ContentHashWriter writer)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        Write(writer, MinAngleDeg);
-        Write(writer, NarrowRoadMinAngleDeg);
-        writer.WriteInteger(Angles.NarrowRoadMaxWidthMm);
-        writer.WriteInteger(MaxBranches);
-        writer.WriteInteger(Shape.CornerRadiusMm);
-        writer.WriteInteger(Shape.MaxTangentMm);
-        writer.WriteInteger(Shape.ToleranceMm);
-        writer.WriteInteger(RampMm);
-        writer.WriteInteger(MinDistance.Points.Length);
-        foreach (var point in MinDistance.Points)
-        {
-            writer.WriteInteger(point.WidthMm);
-            writer.WriteInteger(point.DistanceMm);
-        }
-    }
-
-    private static void Write(ContentHashWriter writer, Ratio ratio)
-    {
-        writer.WriteInteger(ratio.Numerator);
-        writer.WriteInteger(ratio.Denominator);
-    }
-}
 
 /// <summary>How the parameters of road junctions are loaded from data/.</summary>
 public static class RoadJunctionBinding
