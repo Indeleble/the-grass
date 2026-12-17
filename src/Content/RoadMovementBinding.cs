@@ -33,6 +33,7 @@ public static class RoadMovementBinding
             MaxVegetationSlowdown = root.Factor("max_vegetation_slowdown"),
             MaxTerrainAdjustmentM = root.Real("max_terrain_adjustment_m"),
             SmoothingLengthM = root.Real("smoothing_length_m"),
+            RescueMaxRadiusM = root.Real("rescue_max_radius_m"),
         };
     }
 

@@ -151,6 +151,8 @@ public sealed record RoadMovementParameters : IContentRecord
 
     public required double SmoothingLengthM { get; init; }
 
+    public required double RescueMaxRadiusM { get; init; }
+
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -162,6 +164,7 @@ public sealed record RoadMovementParameters : IContentRecord
         RoadParameterHash.Write(writer, MaxVegetationSlowdown);
         writer.WriteDouble(MaxTerrainAdjustmentM);
         writer.WriteDouble(SmoothingLengthM);
+        writer.WriteDouble(RescueMaxRadiusM);
     }
 
     private static void Write(ContentHashWriter writer, RoadMudParameters mud)
