@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
@@ -37,7 +39,7 @@ public interface IMudGround
 }
 
 /// <summary>The muddy sites and the days each one still needs to dry (roads rule 8).</summary>
-public sealed class MudState(MudRule rule, IMudGround ground, IDayExcess excess) : IHashableState
+public sealed class MudState(MudRule rule, IMudGround ground, IDayExcess excess) : ISavableState
 {
     private readonly List<Site> _sites = [];
 
@@ -77,6 +79,52 @@ public sealed class MudState(MudRule rule, IMudGround ground, IDayExcess excess)
             writer.Write(site.Cell);
             writer.Write(site.DaysLeft);
         }
+    }
+
+    public int StateVersion => 1;
+
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
+
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+        var sites = ReadSites(reader);
+
+        // Last, so that a load that fails changes nothing.
+        _sites.Clear();
+        _rows.Clear();
+        foreach (var site in sites)
+        {
+            _rows.Add(site.Cell, _sites.Count);
+            _sites.Add(site);
+        }
+    }
+
+    // The rows are filled by the import: nothing is left to rebuild.
+    public void RebuildDerived(ILoadContext context)
+    {
+    }
+
+    // A site with no days left has already left the state.
+    private static Site[] ReadSites(ICanonicalReader reader)
+    {
+        var sites = new Site[reader.ReadCount()];
+        var previous = -1;
+        for (var row = 0; row < sites.Length; row++)
+        {
+            var site = new Site(reader.ReadInt32(), reader.ReadInt32());
+            if (site.Cell <= previous || site.DaysLeft <= 0)
+            {
+                throw new InvalidDataException(
+                    $"The mud cannot be loaded: the site of cell {site.Cell} is out of order or has no days left.");
+            }
+
+            sites[row] = site;
+            previous = site.Cell;
+        }
+
+        return sites;
     }
 
     private static bool TurnsToMud(MudGround ground) =>

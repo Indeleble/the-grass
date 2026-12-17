@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Routing;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
@@ -9,10 +11,10 @@ namespace TheGrass.Simulation.Roads;
 /// Roads' answer to <see cref="IPassability"/>, over the derived grid. Its state is the two change steps: they
 /// cannot be worked out from a grid built again.
 /// </summary>
-public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, IHashableState
+public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, ISavableState
 {
     private readonly RouteGridChanges _changes = new(grid.SectorCount);
-    private readonly ConnectivityZones _zones = new(grid);
+    private ConnectivityZones _zones = new(grid);
 
     public string SystemId => "roads.passability";
 
@@ -60,6 +62,46 @@ public sealed class Passability(RouteGrid grid, StepCost cost) : IPassability, I
         ArgumentNullException.ThrowIfNull(writer);
         writer.Write(RouteGridStep);
         writer.Write(DailyChangeStep);
+    }
+
+    public int StateVersion => 1;
+
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
+
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+        var (routeGridStep, dailyChangeStep) = (reader.ReadInt64(), reader.ReadInt64());
+
+        // A daily change counts as a change of the grid, so it is never the later of the two.
+        if (dailyChangeStep < 0 || routeGridStep < dailyChangeStep)
+        {
+            throw new InvalidDataException(
+                $"The passability cannot be loaded: grid step {routeGridStep} and daily step {dailyChangeStep}.");
+        }
+
+        (RouteGridStep, DailyChangeStep) = (routeGridStep, dailyChangeStep);
+    }
+
+    /// <summary>Reads the whole grid and its zones again from what the other systems have imported.</summary>
+    public void RebuildDerived(ILoadContext context)
+    {
+        // Row by row, so that the lists of changes, which keep their room, never grow to the size of the map.
+        var row = new CellIndex[grid.Width];
+        for (var z = 0; z < grid.Depth; z++)
+        {
+            for (var x = 0; x < row.Length; x++)
+            {
+                row[x] = new((z * grid.Width) + x);
+            }
+
+            grid.Update(row, _changes);
+        }
+
+        _changes.Clear();
+        _zones = new(grid);
+        SectorsRelabelledThisStep = 0;
     }
 
     /// <summary>
