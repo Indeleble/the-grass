@@ -79,10 +79,10 @@ Lo que nunca debe sentir: que tiene que asignar colonos a una celda (pilar 2); q
 
      | ID | Sustrato objetivo | Da | Categoría (P) | Atributos (P) |
      |---|---|---|---|---|
-     | `picar_roca` | cualquier sustrato con `tipo` = `roca` (MVP: `roca`) | `piedra` | Minería (pregunta 15) | Fuerza; Resistencia |
-     | `cavar_arcilla` | `arcilla` | `tierra` (sustrato `arcilla`) | Minería | Fuerza; Resistencia |
-     | `cavar_grava` | `grava` | `tierra` (sustrato `grava`) | Minería | Fuerza; Resistencia |
-     | `cavar_arena` | `arena` | `tierra` (sustrato `arena`) | Minería | Fuerza; Resistencia |
+     | `picar_roca` | cualquier sustrato con `tipo` = `roca` (MVP: `roca`) | `piedra` | Minería (pregunta 15) | Cuerpo |
+     | `cavar_arcilla` | `arcilla` | `tierra` (sustrato `arcilla`) | Minería | Cuerpo |
+     | `cavar_grava` | `grava` | `tierra` (sustrato `grava`) | Minería | Cuerpo |
+     | `cavar_arena` | `arena` | `tierra` (sustrato `arena`) | Minería | Cuerpo |
 
    - **Limo:** no es un tipo del MVP. El limo es la capa fértil de la llanura y las terrazas; trasladarlo es terraformación, que conserva su suelo (terraformación, regla 6). Pregunta 6.
    - Un mod puede añadir tipos (otro sustrato, una mena) con el mismo esquema. Un tipo sin sustrato objetivo, con un sustrato que no existe, con un recurso que no existe o con trabajo ≤ 0 se rechaza al arrancar (Parámetros).

@@ -68,8 +68,8 @@ Lo que nunca debe sentir: que tiene que asignar colonos a plantas o a cestas (pi
 
      | ID | Objetivo | Comando | Da | Trabajo | Salida | Categoría (P) |
      |---|---|---|---|---|---|---|
-     | `talar` | Plantas vivas o muertas en pie de las especies talables (regla 4) | `talar` (vegetación, regla 21) | madera, leña y residuo vegetal (vegetación, F11) | `horas_retirar_planta` por planta (compartido con terraformación) | `monton` | Madera; principal Fuerza, secundario Resistencia (pregunta 14) |
-     | `recoger_frutos` | Plantas con frutos maduros de las especies con cosecha (regla 5) | `cosechar` (vegetación, F1 de aquí) | `comida` (kg) | `rend_frutos_kg_h` kg por hora (F2) | `carga` | Recolección; principal Conocimiento natural, secundario Destreza (pregunta 14) |
+     | `talar` | Plantas vivas o muertas en pie de las especies talables (regla 4) | `talar` (vegetación, regla 21) | madera, leña y residuo vegetal (vegetación, F11) | `horas_retirar_planta` por planta (compartido con terraformación) | `monton` | Madera; principal Cuerpo, sin secundario (pregunta 14; atributos del 2026-12-17) |
+     | `recoger_frutos` | Plantas con frutos maduros de las especies con cosecha (regla 5) | `cosechar` (vegetación, F1 de aquí) | `comida` (kg) | `rend_frutos_kg_h` kg por hora (F2) | `carga` | Recolección; principal Cabeza, secundario Manos (pregunta 14; atributos del 2026-12-17) |
 
    - Un mod puede añadir tipos (otra planta, otro recurso) con el mismo esquema. Un tipo sin objetivo, sin recurso que dar o con un comando que no existe se rechaza al arrancar (Parámetros).
 3. **Zonas de explotación de recolección** (M; sustituye al `area_recoleccion`, que ya no es una subzona; zonas, reglas 14 y 15 propuestas).

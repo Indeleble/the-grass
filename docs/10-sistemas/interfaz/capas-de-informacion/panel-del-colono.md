@@ -93,8 +93,8 @@ Un cronista de la colonia. Conoce a cada colono por lo que ha vivido (de quién 
 
 10. **Familia.** Padres, pareja e hijos, **enlazados, también los fallecidos** (atributos, requisito 9; ciclo de vida). Un enlace abre la ficha del otro colono sin mover la cámara ni cambiar la selección del mundo (regla 3) y añade al historial del panel (regla 14). Un padre fallecido se escribe con «Fallecido» y no se oculta. Sin pareja, sin hijos o con un solo padre registrado: texto («Sin pareja», «Sin hijos», «Padre: no consta»); no se inventa.
 
-11. **Atributos.** Los diez atributos **agrupados en físicos, mentales y sociales** (los grupos y los atributos añadidos por mods salen de `data/`), cada uno con **valor efectivo entero (la parte entera) y barra**, nunca solo color.
-    - **Desglose** al pasar el puntero o con el foco del teclado (también con un botón «Ver desglose» por atributo, para quien no tiene puntero), siempre en **partes enteras que suman exactamente el valor mostrado**: innato ⌊i⌋, práctica ⌊i+g⌋ − ⌊i⌋, edad = ⌊valor efectivo⌋ − ⌊i+g⌋ (0 o negativo); si el clamp sube el valor a 1, el desglose dice «mínimo» (atributos, Requisitos de interfaz).
+11. **Atributos.** Cuerpo, Manos, Cabeza y Salud (y los que añadan mods, desde `data/`), cada uno con **valor efectivo entero (la parte entera) y barra**, nunca solo color. Cada oficio muestra además su **nivel** en texto (aprendiz, oficial, maestro). (Cambio admin 2026-12-17: antes eran diez atributos en tres grupos.)
+    - **Desglose** en Cuerpo y Salud cuando la edad resta, al pasar el puntero, con el foco del teclado o con un botón «Ver desglose», en **partes enteras que suman exactamente el valor mostrado**: innato ⌊i⌋ y edad = ⌊valor efectivo⌋ − ⌊i⌋; si el clamp sube el valor a 1, dice «mínimo». No hay parte de práctica.
     - Número, barra y desglose salen **de una sola lectura** del valor efectivo (se evalúa al leer; atributos, regla 12): nunca se calculan por separado en la interfaz.
     - El efecto de las partes enteras (un ±1 por un efecto real menor) está aceptado por el usuario (atributos); el panel no lo corrige ni lo explica con otro texto.
 

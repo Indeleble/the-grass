@@ -18,6 +18,8 @@ relacionados:
 
 # Transporte de colonos
 
+> **Cambio admin 2026-12-17** (aprobado por el usuario). El atributo Velocidad ya no existe: donde este documento dice **Velocidad efectiva** se lee el valor efectivo de **Cuerpo** (`colonos/atributos-y-habilidades`, regla 1), con el mismo rango y la misma F1. Ya no cambia con la práctica, solo con la edad.
+
 ## Resumen
 
 El movimiento de los colonos por el mapa. Recibe de necesidades, trabajo, ocio y transporte logístico la intención de ir a un sitio, y mueve al colono por la ruta más rápida (o casi: regla 3) a la velocidad que le dan su Velocidad efectiva, lo que lleva a cuestas y el suelo que pisa. Es el único dueño de la posición de un colono. No sabe de recursos ni de por qué se va: solo cuánto se tarda, y cuándo se ha llegado.
