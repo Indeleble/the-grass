@@ -3,13 +3,17 @@ using System.Linq;
 using System.Reflection;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Time;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Session;
@@ -87,9 +91,10 @@ public sealed class AbsentPortsTests
         Assert.Equal(
             [
                 "AbsentAttributesDaily", "AbsentCampsiteStep", "AbsentCellMoisture", "AbsentDeclineAges",
-                "AbsentEffectiveHealth", "AbsentExtraDeathRisk", "AbsentFoundersStep", "AbsentHomeCapacity",
+                "AbsentEffectiveHealth", "AbsentExcavatedSoil", "AbsentExtraDeathRisk", "AbsentFoundersStep", "AbsentHomeCapacity",
                 "AbsentHomeCellSource", "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations",
-                "AbsentNeedSources", "AbsentNeedSupply", "AbsentRain", "AbsentSettlementStep", "AbsentSettlerMovement",
+                "AbsentNeedSources", "AbsentNeedSupply", "AbsentRain", "AbsentRoadFootprints", "AbsentSettlementStep",
+                "AbsentSettlerMovement", "AbsentStockpileHaulage", "AbsentStockpileObstacles",
                 "AbsentWaterSource", "AbsentWorkAssign", "AbsentYearType",
             ],
             absent.Select(type => type.Name));
@@ -106,6 +111,16 @@ public sealed class AbsentPortsTests
                 Assert.Equal([typeof(Ratio)], given.Select(parameter => parameter.ParameterType));
                 var kept = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                 Assert.Equal([typeof(Ratio)], kept.Select(field => field.FieldType));
+                continue;
+            }
+
+            // Montaje 020a: the soil neutral reads the ranges of the catalogue it is given.
+            if (type.Name == "AbsentExcavatedSoil")
+            {
+                var given = type.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                    .SelectMany(constructor => constructor.GetParameters());
+                Assert.Equal(
+                    [typeof(IContentTable<ResourceDefinition>)], given.Select(parameter => parameter.ParameterType));
                 continue;
             }
 
@@ -175,8 +190,9 @@ public sealed class AbsentPortsTests
     {
         Assert.Equal(
             [
-                "attributes", "buildings", "campsite", "climate", "founders", "health", "needs_resources_bridge",
-                "needs_water_source", "settlement", "settler_transport", "soil_moisture", "storage", "work",
+                "attributes", "buildings", "campsite", "climate", "founders", "health", "logistics",
+                "needs_resources_bridge", "needs_water_source", "roads", "settlement", "settler_transport", "soil",
+                "soil_moisture", "storage", "work",
             ],
             new SessionPorts().AbsentSystems);
     }
@@ -194,13 +210,13 @@ public sealed class AbsentPortsTests
 
     // Buildings answers three ports: it stays absent while any of them is still neutral.
     [Fact]
-    public void AbsentSystems_ListsBuildingsUntilItsThreePortsAreReplaced()
+    public void AbsentSystems_ListsBuildingsUntilItsFourPortsAreReplaced()
     {
         var double_ = new Present();
-        var two = new SessionPorts { HomeCells = double_, HousingPlaces = double_ };
+        var three = new SessionPorts { HomeCells = double_, HousingPlaces = double_, HomeCapacity = double_ };
 
-        Assert.Contains("buildings", two.AbsentSystems);
-        Assert.DoesNotContain("buildings", (two with { HomeCapacity = double_ }).AbsentSystems);
+        Assert.Contains("buildings", three.AbsentSystems);
+        Assert.DoesNotContain("buildings", (three with { StockpileObstacles = double_ }).AbsentSystems);
     }
 
     // CA-MON025-2
@@ -249,8 +265,10 @@ public sealed class AbsentPortsTests
 
     private sealed class Present
         : INeedSources, IWaterSource, IHomeCellSource, INeedReservations, ISettlerMovement, IHousingPlaces,
-            IHomeCapacity, IExtraDeathRisk, INeedSupply
+            IHomeCapacity, IExtraDeathRisk, INeedSupply, IStockpileObstacles
     {
+        public StockpileObstacle At(CellIndex cell) => default;
+
         public Ratio ExtraYearlyRisk(SettlerId settler) => new(1, 2);
 
         public void Consume(in NeedConsumption consumption)

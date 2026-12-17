@@ -1,9 +1,13 @@
 using System;
+using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using WaterWithdrawal = TheGrass.Simulation.Settlers.Needs.WaterWithdrawal;
 
@@ -245,4 +249,43 @@ public sealed class AbsentExtraDeathRisk : IExtraDeathRisk
 public sealed class AbsentEffectiveHealth(Ratio referencePoints) : IEffectiveHealthSource
 {
     public Ratio EffectiveHealthOf(SettlerId settler) => referencePoints;
+}
+
+public sealed class AbsentExcavatedSoil(IContentTable<ResourceDefinition> resources) : IExcavatedSoil
+{
+    public SoilValues ValuesOf(ReadOnlyMemory<CellThickness> cut, byte substrate) =>
+        throw new NotImplementedException(resources.ToString());
+}
+
+public sealed class AbsentStockpileObstacles : IStockpileObstacles
+{
+    private AbsentStockpileObstacles()
+    {
+    }
+
+    public static AbsentStockpileObstacles Instance { get; } = new();
+
+    public StockpileObstacle At(CellIndex cell) => throw new NotImplementedException();
+}
+
+public sealed class AbsentStockpileHaulage : IStockpileHaulage
+{
+    private AbsentStockpileHaulage()
+    {
+    }
+
+    public static AbsentStockpileHaulage Instance { get; } = new();
+
+    public void Haul(in StockpileHaul haul) => throw new NotImplementedException();
+}
+
+public sealed class AbsentRoadFootprints : IRoadFootprintReader
+{
+    private AbsentRoadFootprints()
+    {
+    }
+
+    public static AbsentRoadFootprints Instance { get; } = new();
+
+    public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) => throw new NotImplementedException();
 }

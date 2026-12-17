@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Simulation.Session;
 
@@ -38,6 +41,18 @@ public sealed record SessionPorts
     public IYearTypeSource YearTypes { get; init; } = AbsentYearType.Instance;
 
     public ICellMoisture CellMoisture { get; init; } = AbsentCellMoisture.Instance;
+
+    /// <summary>Null while there is no soil system: its neutral is made with the catalogue.</summary>
+    public IExcavatedSoil? ExcavatedSoil { get; init; }
+
+    public IStockpileObstacles StockpileObstacles { get; init; } = AbsentStockpileObstacles.Instance;
+
+    public IStockpileHaulage StockpileHaulage { get; init; } = AbsentStockpileHaulage.Instance;
+
+    public IRoadFootprintReader RoadFootprints { get; init; } = AbsentRoadFootprints.Instance;
+
+    public IExcavatedSoil ExcavatedSoilFor(IContentTable<ResourceDefinition> resources) =>
+        throw new NotImplementedException();
 
     /// <summary>
     /// The systems a neutral stands for, in ordinal order, so that two runs can be compared knowing what world

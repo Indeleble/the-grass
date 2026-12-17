@@ -1,14 +1,14 @@
 # Historia 020a: Adaptadores de los puertos de terraformación
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-020a
+> **Rama**: sesion/r229-montaje-020a
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobado), reglas 5 y 14
@@ -51,7 +51,23 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (firmas compilando, sin comportamiento):
+`dotnet test tests/Simulation.Tests --filter "Category!=Slow&(FullyQualifiedName~SessionTerraformingPortsTests|FullyQualifiedName~AbsentPortsTests|FullyQualifiedName~GameSessionTests)"`
+```
+SessionTerraformingPortsTests.AbsentSystems_NameTheSoilTheRoadsAndTheLogistics [FAIL]
+   Assert.Contains() Failure: Item not found in collection
+   Collection: ["attributes", "buildings", "campsite", "climate", "founders", ···]
+   Not found:  "soil"
+AbsentPortsTests.AbsentSystems_WithTheDefaults_ListsEverySystemWithANeutral [FAIL]
+   Assert.Equal() Failure: Collections differ at index 6
+   Expected: "logistics"
+   Actual:   "needs_resources_bridge"
+AbsentPortsTests.AbsentSystems_ListsBuildingsUntilItsFourPortsAreReplaced [FAIL]
+   Assert.Contains() Failure: Item not found in collection
+   Not found:  "buildings"
+SessionTerraformingPortsTests.NearestFreeCell_WithNoneFree_SaysSo [FAIL]
+   System.NotImplementedException (GridNearestFreeCell.TryFind)
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
