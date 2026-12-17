@@ -1,11 +1,11 @@
 # Historia 032: La longitud de suavizado de los caminos, en `data/`
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-032
+> **Rama**: sesion/r239-montaje-032
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
@@ -50,7 +50,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga el valor, escrito antes que el cambio y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadSmoothingLengthDataTests"`, con la propiedad declarada pero sin clave, binding ni hash: 5 fallan, 2 pasan (1 y 31, que se rechazan ya porque la clave no está permitida).
+- `BaseData_SmoothingLength_HasTheApprovedValue`: `Assert.Equal() Failure · Expected: 8 · Actual: 0`
+- `WriteCanonical_TablesThatDifferOnlyInTheSmoothingLength_HaveDifferentHashes`: `Assert.NotEqual() Failure: Strings are equal`
+- `Load_SmoothingLengthMissingOrOutOfRange_IsRejectedNamingTheKey(null)`: `Assert.IsType() Failure: Value is null · Expected: ContentLoadException`
+- `Load_SmoothingLengthAtTheEndsOfTheRange_IsAccepted("2" y "30")`: `Assert.Null() Failure · movement.jsonc:1 [smoothing_length_m] key not allowed`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -149,6 +149,8 @@ public sealed record RoadMovementParameters : IContentRecord
 
     public required double MaxTerrainAdjustmentM { get; init; }
 
+    public double SmoothingLengthM { get; init; }
+
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
