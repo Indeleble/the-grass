@@ -1,7 +1,7 @@
 # Historia 019p: Los parámetros de caminos, visibles para la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Refactor
 > **Estimación**: S
@@ -21,9 +21,9 @@
 **Comprobado en el código (2026-12-16)**: `RoadType` está declarado en `src/Content/RoadTypeBinding.cs`, `RoadJunctionParameters` en `RoadJunctionBinding.cs` y `RoadMovementParameters` (con sus registros anidados) en `RoadMovementBinding.cs`. `Simulation` no referencia `Content`. Ningún otro archivo de `src/` ni de `tools/` los nombra, y nadie construye `RoadPlanRules` en `src/`. Es el mismo caso que ya está resuelto con `TerraformingParameters` y `HydrologyParameters`, que viven en `Simulation`.
 
 ## Criterios de aceptación
-- [ ] CA-MON019p-1: `RoadType`, `RoadJunctionParameters` y `RoadMovementParameters` se declaran en `TheGrass.Simulation.Roads`; los tres `*Binding` de `Content` siguen cargándolos desde los mismos archivos de `data/`.
-- [ ] CA-MON019p-2: un test de `Simulation.Tests` obtiene con `SessionBase.TableOf<T>` las tres tablas del contenido del juego base.
-- [ ] CA-MON019p-3: el hash del contenido del juego base es el mismo que en `main` (test con el valor tomado antes del cambio).
+- [x] CA-MON019p-1: `RoadType`, `RoadJunctionParameters` y `RoadMovementParameters` se declaran en `TheGrass.Simulation.Roads`; los tres `*Binding` de `Content` siguen cargándolos desde los mismos archivos de `data/`. — `RoadParametersVisibilityTests.TableOf_*`
+- [x] CA-MON019p-2: un test de `Simulation.Tests` obtiene con `SessionBase.TableOf<T>` las tres tablas del contenido del juego base. — `RoadParametersVisibilityTests.TableOf_*`
+- [x] CA-MON019p-3: el hash del contenido del juego base es el mismo que en `main` (test con el valor tomado antes del cambio). — `Hash_OfTheMovedTables_IsTheOneFromBeforeTheMove` y `data_hash` de SimCli
 
 ## Hash montado
 No lo cambia. El soak solo se compara con la línea base.
@@ -52,7 +52,21 @@ N/A — implementar contra los criterios de aceptación.
 - `TableOf_RoadJunctionParameters_IsFoundInTheBaseGame` — `Assert.Null() Failure: Value is not null` · `The content has no table of 'RoadJunctionParameters'.`
 - `TableOf_RoadMovementParameters_IsFoundInTheBaseGame` — `Assert.Null() Failure: Value is not null` · `The content has no table of 'RoadMovementParameters'.`
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story), sobre `f90d9357`:
+- `dotnet build TheGrass.sln` sin warnings; `dotnet format TheGrass.sln --verify-no-changes` limpio.
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 9670 pasan (8193 + 1477), 0 fallan.
+- Lentas: `Content` 371, `Session` 14, `SimCli` 27; 0 fallan.
+- SimCli, semilla 12345, antes y después del traslado: `data_hash` `689cbe336edaa5460abf55c3bae13ba67d29940fef230c26e8246cefc910bfa9` y hash de estado del día 1 `33f94a124d7191f0`, idénticos (ejecuciones paradas tras el día 1; el soak queda para la principal).
+- `tools/comprobar-premisas.ps1`: sin hallazgos.
+
+**Decisiones propias**:
+- El test permanente de CA-MON019p-3 pina el hash de las tres tablas trasladadas, no el de todo el juego base, que se rompería con cualquier cambio de `data/`; el `data_hash` completo se comparó con SimCli (arriba).
+- Se tocan además seis tests existentes, solo en la resolución de nombres (`using TheGrass.Simulation.Roads`; `RoadPlanJunctionsTests` estuvo calificado en el commit de test y vuelve a como estaba).
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `src/Simulation/Roads/RoadParameters.cs`, los tres `src/Content/Road*Binding.cs`, `RoadParametersVisibilityTests.cs`
+Traslado sin cambios de campos, validación ni orden de `WriteCanonical` (diff contra `bc0bd140`); conforme con ADR-0029 D1 y D2; test antes que el traslado; premisas sin hallazgos. Sin cambios obligatorios.
+1. `Hash_OfTheMovedTables_IsTheOneFromBeforeTheMove` pina un valor que depende de `data/logistics/roads/{types,junctions,movement}.jsonc` — Consecuencia: la primera historia que cambie balance de esos tres archivos verá este test en rojo sin haber roto nada — Propuesta: deuda (disparador: esa historia; puede borrar el test, que ya cumplió su función en el traslado).
 
 ## Dependencias
 - Depende de: ninguna sin hacer. No toca `src/Simulation/Session/`: puede ir en paralelo con 020a y 020b.
