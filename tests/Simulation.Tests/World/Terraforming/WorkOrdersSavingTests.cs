@@ -1,0 +1,407 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.Tests.Resources;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+using State = TheGrass.Simulation.World.Terraforming.SegmentState;
+
+namespace TheGrass.Simulation.Tests.World.Terraforming;
+
+public sealed class WorkOrdersSavingTests
+{
+    // Taken from WriteState before WorkOrders could be saved (CA-T022a-7).
+    private const ulong HashBeforeSaving = 9_734_111_454_848_766_720;
+
+    private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
+    private static readonly string[] WallMaterials = ["stone", "wood"];
+
+    [Theory]
+    [InlineData(WorkOrderState.Started, WorkOrderState.ConfirmedNotStarted)]
+    [InlineData(WorkOrderState.ConfirmedNotStarted, WorkOrderState.Started)]
+    public void A_blocked_order_goes_back_to_what_it_was_and_not_to_the_other(
+        WorkOrderState before, WorkOrderState other)
+    {
+        var orders = New();
+        var id = orders.Create([Define(SegmentTask.Cut, 1)]);
+        if (before == WorkOrderState.Started)
+        {
+            Move(orders, id, WorkOrderState.Started);
+        }
+
+        Move(orders, id, WorkOrderState.Blocked);
+
+        var loaded = Reload(orders);
+
+        Assert.Equal(Hash(orders), Hash(loaded));
+        Assert.False(loaded.TryMove(id, other));
+        Assert.True(loaded.TryMove(id, before));
+    }
+
+    [Fact]
+    public void Orders_in_every_state_come_back_in_it()
+    {
+        var orders = New();
+        var expected = new Dictionary<WorkOrderId, WorkOrderState>();
+        foreach (var state in Enum.GetValues<WorkOrderState>())
+        {
+            expected.Add(OrderIn(orders, state), state);
+        }
+
+        var loaded = Reload(orders);
+
+        Assert.Equal(Hash(orders), Hash(loaded));
+        foreach (var (id, state) in expected)
+        {
+            Assert.True(loaded.TryGetState(id, out var found));
+            Assert.Equal(state, found);
+        }
+    }
+
+    [Fact]
+    public void A_road_order_keeps_its_group_its_nodes_and_its_footprint()
+    {
+        var orders = New();
+        var group = new RoadGroupId(7);
+        var id = orders.Create([Define(SegmentTask.Cut, 4)], [new CellIndex(9), new CellIndex(4)], group: group);
+        ImmutableArray<RoadNodeCells> nodes = [new RoadNodeCells(31, [new CellIndex(9)])];
+        orders.JoinNodes(id, nodes);
+        var otherRoad = new RoadSite(new RoadGroupId(8), nodes);
+
+        var loaded = Reload(orders);
+
+        Assert.Equal(group, loaded.RoadGroupOf(id));
+        Assert.True(loaded.GoesWith(id, new CellIndex(9), otherRoad));
+        Assert.False(loaded.GoesWith(id, new CellIndex(4), otherRoad));
+        Assert.True(loaded.TryGetUnfinishedAt(new CellIndex(4), out var at));
+        Assert.Equal(id, at);
+        Assert.False(loaded.TryGetUnfinishedAt(new CellIndex(5), out _));
+    }
+
+    [Fact]
+    public void A_batch_is_served_in_the_same_sequence()
+    {
+        var orders = New();
+        var first = orders.Create([Define(SegmentTask.Cut, 1)]);
+        var second = orders.Create([Define(SegmentTask.Wall, 2)], walls: [Planned(0, 2)]);
+        orders.JoinBatch([first, second]);
+
+        var loaded = Reload(orders);
+
+        Assert.Equal(new BatchId(first.Value), loaded.BatchOf(second));
+        Assert.Equal(ServiceOrderOf(orders), ServiceOrderOf(loaded));
+        Assert.Equal([2L, 1L], ServiceOrderOf(loaded));
+    }
+
+    [Fact]
+    public void Segments_keep_their_state_reservation_committed_earth_work_and_cells()
+    {
+        var orders = New();
+        var (order, ids) = OrderWithASegmentInEachState(orders);
+
+        var loaded = Reload(orders);
+
+        Assert.Equal(ids, loaded.Segments.Of(order).ToArray());
+        foreach (var id in ids)
+        {
+            Assert.True(orders.Segments.TryGet(id, out var saved));
+            Assert.True(loaded.Segments.TryGet(id, out var found));
+            Assert.Equal(saved, found);
+            Assert.Equal(orders.Segments.CellsOf(id).ToArray(), loaded.Segments.CellsOf(id).ToArray());
+            Assert.Equal(orders.Segments.CommittedOf(id), loaded.Segments.CommittedOf(id));
+            var reservation = orders.Segments.ReservationOf(id);
+            var reloaded = loaded.Segments.ReservationOf(id);
+            Assert.Equal(reservation?.Layers, reloaded?.Layers);
+            Assert.Equal(reservation?.Sources, reloaded?.Sources);
+        }
+
+        Assert.Equal(Hash(orders), Hash(loaded));
+    }
+
+    [Fact]
+    public void Walls_and_open_steps_come_back_as_they_were()
+    {
+        var orders = New();
+        var (half, finished, closing) = WallsAndAnOpenStep(orders);
+
+        var loaded = Reload(orders);
+
+        foreach (var order in new[] { half, finished })
+        {
+            var id = Assert.Single(loaded.Walls.Of(order).ToArray());
+            Assert.True(orders.Walls.TryGet(id, out var saved));
+            Assert.True(loaded.Walls.TryGet(id, out var found));
+            Assert.Equal(saved.Order, found.Order);
+            Assert.Equal(saved.Facing, found.Facing);
+            Assert.Equal(saved.Material, found.Material);
+            Assert.Equal(saved.Cells, found.Cells);
+            Assert.Equal(saved.Sections, found.Sections);
+            Assert.Equal(saved.FlatCrown, found.FlatCrown);
+        }
+
+        var step = Assert.Single(loaded.OpenStepsOf(closing));
+        Assert.Equal(OpenStepCause.UnderWater, step.Cause);
+        Assert.Equal(new ClosingEdgeId(new CellIndex(12), SegmentKind.Fill), step.Edge);
+        Assert.Equal([new CellIndex(12), new CellIndex(13)], step.Cells);
+    }
+
+    [Fact]
+    public void New_orders_segments_and_walls_get_the_ids_they_would_have_got()
+    {
+        var orders = New();
+        var (order, _) = OrderWithASegmentInEachState(orders);
+        var loaded = Reload(orders);
+
+        var expected = orders.Create([Define(SegmentTask.Wall, 40)], walls: [Planned(1, 40)]);
+        var found = loaded.Create([Define(SegmentTask.Wall, 40)], walls: [Planned(1, 40)]);
+
+        Assert.NotEqual(order, found);
+        Assert.Equal(expected, found);
+        Assert.Equal(orders.Segments.Of(expected).ToArray(), loaded.Segments.Of(found).ToArray());
+        Assert.Equal(orders.Walls.Of(expected).ToArray(), loaded.Walls.Of(found).ToArray());
+    }
+
+    [Fact]
+    public void Content_is_saved_by_text_id_so_other_load_integers_mean_the_same()
+    {
+        var orders = New();
+        var (order, _) = OrderWithASegmentInEachState(orders);
+
+        // "clay_brick" sorts before every other resource, and the substrates come the other way round.
+        var resources = ResourceFixtures.Catalogue("clay_brick");
+        string[] substrates = [Substrates[1], Substrates[0]];
+        var loaded = new WorkOrders(new WorkOrderSaveContent(resources, substrates, ["clay_brick", "stone", "wood"]));
+        Import(loaded, Export(orders), new Context(resources, substrates));
+
+        var segments = loaded.Segments.Of(order).ToArray();
+        Assert.Equal(orders.Segments.Of(order).ToArray(), segments);
+        var fill = loaded.Segments.ReservationOf(segments[1]);
+        Assert.NotNull(fill);
+        Assert.Equal((byte)0, Assert.Single(fill.Value.Layers).Substrate);
+        Assert.Equal(resources.IdOf("earth"), Assert.Single(fill.Value.Sources).Variant.ResourceId);
+        Assert.True(loaded.Walls.TryGet(Assert.Single(loaded.Walls.Of(order).ToArray()), out var wall));
+        Assert.Equal((byte)2, wall.Material);
+    }
+
+    [Fact]
+    public void The_copy_for_a_background_save_writes_the_bytes_of_the_export()
+    {
+        var orders = New();
+        var (_, ids) = OrderWithASegmentInEachState(orders);
+        WallsAndAnOpenStep(orders);
+        var expected = Export(orders);
+
+        var snapshot = orders.CaptureForSave(new SnapshotArena());
+        orders.TryMove(ids[0], State.InProgress);
+        orders.Create([Define(SegmentTask.Cut, 90)]);
+
+        var writer = new CanonicalWriter();
+        snapshot.ExportState(writer);
+        Assert.NotEmpty(expected);
+        Assert.Equal(expected, writer.WrittenBytes.ToArray());
+    }
+
+    [Fact]
+    public void A_truncated_section_is_rejected_wherever_it_is_cut_and_changes_nothing()
+    {
+        var orders = New();
+        OrderWithASegmentInEachState(orders);
+        WallsAndAnOpenStep(orders);
+        var saved = Export(orders);
+        var target = New();
+        var empty = Hash(target);
+
+        Assert.Throws<InvalidDataException>(() => Import(target, []));
+        for (var length = 1; length < saved.Length; length++)
+        {
+            Assert.Throws<InvalidDataException>(() => Import(target, saved[..length]));
+        }
+
+        Assert.Equal(empty, Hash(target));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void A_section_of_a_version_it_does_not_know_is_rejected(int version)
+    {
+        var orders = New();
+        var saved = Export(orders);
+
+        Assert.Throws<InvalidDataException>(
+            () => orders.ImportState(new CanonicalReader(saved), version, NewContext()));
+    }
+
+    [Fact]
+    public void The_hash_of_a_state_already_covered_has_not_changed()
+    {
+        var orders = New();
+        OrderWithASegmentInEachState(orders);
+        WallsAndAnOpenStep(orders);
+
+        Assert.Equal(HashBeforeSaving, Hash(orders));
+    }
+
+    private static WorkOrders New() =>
+        new(new WorkOrderSaveContent(ResourceFixtures.Catalogue(), Substrates, WallMaterials));
+
+    private static Context NewContext() => new(ResourceFixtures.Catalogue(), Substrates);
+
+    private static byte[] Export(WorkOrders orders)
+    {
+        var writer = new CanonicalWriter();
+        orders.ExportState(writer);
+        return writer.WrittenBytes.ToArray();
+    }
+
+    private static void Import(WorkOrders orders, byte[] saved, ILoadContext? context = null)
+    {
+        context ??= NewContext();
+        orders.ImportState(new CanonicalReader(saved), orders.StateVersion, context);
+        orders.RebuildDerived(context);
+    }
+
+    private static WorkOrders Reload(WorkOrders orders)
+    {
+        var loaded = New();
+        Import(loaded, Export(orders));
+        return loaded;
+    }
+
+    private static ulong Hash(WorkOrders orders) => new StateHasher([orders]).Compute().Total;
+
+    private static SegmentDefinition Define(SegmentTask task, int cell) => new(
+        task, new Duration(1_000 + cell), [new TargetCell(new CellIndex(cell), new Elevation(5_000 + cell))]);
+
+    private static PlannedWall Planned(byte material, int cell) => new(
+        StepDirection.North,
+        material,
+        [new CellIndex(cell)],
+        [new PlannedSection(new CellIndex(cell), new Elevation(100), new Elevation(900))])
+    {
+        FlatCrown = material == 1 ? new Elevation(900) : null,
+    };
+
+    private static void Move(WorkOrders orders, WorkOrderId id, WorkOrderState to) =>
+        Assert.True(orders.TryMove(id, to));
+
+    private static void Move(WorkOrders orders, SegmentId id, params State[] path)
+    {
+        foreach (var to in path)
+        {
+            Assert.True(orders.TryMove(id, to));
+        }
+    }
+
+    private static WorkOrderId OrderIn(WorkOrders orders, WorkOrderState state)
+    {
+        var id = orders.Create([Define(SegmentTask.Cut, 1)]);
+        WorkOrderState[] path = state switch
+        {
+            WorkOrderState.ConfirmedNotStarted => [],
+            WorkOrderState.Started => [WorkOrderState.Started],
+            WorkOrderState.Blocked => [WorkOrderState.Blocked],
+            WorkOrderState.Closing => [WorkOrderState.Started, WorkOrderState.Closing],
+            WorkOrderState.Cancelled => [WorkOrderState.Cancelled],
+            _ => [WorkOrderState.Started],
+        };
+        foreach (var to in path)
+        {
+            Move(orders, id, to);
+        }
+
+        if (state == WorkOrderState.Finished)
+        {
+            Move(orders, orders.Segments.Of(id)[0], State.InProgress, State.Finished);
+            Move(orders, id, WorkOrderState.Finished);
+        }
+
+        return id;
+    }
+
+    private static (WorkOrderId Order, SegmentId[] Segments) OrderWithASegmentInEachState(WorkOrders orders)
+    {
+        var order = orders.Create(
+            [
+                Define(SegmentTask.Cut, 20),
+                Define(SegmentTask.Fill, 21),
+                Define(SegmentTask.Wall, 22),
+                Define(SegmentTask.Cut, 23),
+                Define(SegmentTask.Cut, 24),
+                Define(SegmentTask.Cut, 25),
+                Define(SegmentTask.Cut, 26),
+            ],
+            walls: [Planned(1, 22)]);
+        var ids = orders.Segments.Of(order).ToArray();
+        Move(orders, ids[1], State.WaitingForEarth);
+        Move(orders, ids[2], State.WaitingForMaterial);
+        Move(orders, ids[3], State.InProgress);
+        Move(orders, ids[4], State.Underwater);
+        Move(orders, ids[5], State.InProgress, State.Finished);
+        Move(orders, ids[6], State.Cancelled);
+
+        var earth = new LotVariant(ResourceFixtures.Catalogue().IdOf("earth"), [1, 0], [0, 1]);
+        orders.Segments.Reserve(ids[1], new EarthReservation(
+            [new FillLayer(new CellIndex(21), 1, true, 300)],
+            [new EarthSource(new SiteId(5), earth, 4_000, ids[5])]));
+        orders.Segments.Keep(ids[5], [new EarthSource(new SiteId(6), earth, 2_500)]);
+        return (order, ids);
+    }
+
+    private static (WorkOrderId Half, WorkOrderId Finished, WorkOrderId Closing) WallsAndAnOpenStep(
+        WorkOrders orders)
+    {
+        var two = new PlannedWall(
+            StepDirection.West,
+            0,
+            [new CellIndex(30), new CellIndex(31)],
+            [
+                new PlannedSection(new CellIndex(30), new Elevation(100), new Elevation(700)),
+                new PlannedSection(new CellIndex(31), new Elevation(200), new Elevation(800)),
+            ]);
+        var half = orders.Create([Define(SegmentTask.Wall, 30), Define(SegmentTask.Wall, 31)], walls: [two]);
+        Move(orders, orders.Segments.Of(half)[0], State.InProgress, State.Finished);
+
+        var finished = orders.Create([Define(SegmentTask.Wall, 32)], walls: [Planned(1, 32)]);
+        Move(orders, finished, WorkOrderState.Started);
+        Move(orders, orders.Segments.Of(finished)[0], State.InProgress, State.Finished);
+        Move(orders, finished, WorkOrderState.Finished);
+
+        var closing = OrderIn(orders, WorkOrderState.Closing);
+        Assert.True(orders.AddOpenStep(closing, new OpenStep(
+            new ClosingEdgeId(new CellIndex(12), SegmentKind.Fill),
+            OpenStepCause.UnderWater,
+            [new CellIndex(12), new CellIndex(13)])));
+        return (half, finished, closing);
+    }
+
+    private static long[] ServiceOrderOf(WorkOrders orders)
+    {
+        var ids = new List<SegmentId>();
+        orders.AppendInServiceOrder(ids);
+        return [.. ids.Select(id => id.Value)];
+    }
+
+    private sealed class Context(IContentTable<ResourceDefinition> resources, IReadOnlyList<string> substrates)
+        : ILoadContext
+    {
+        public SaveHeader Header => throw new NotSupportedException("This test gives no header.");
+
+        public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds) => table switch
+        {
+            "resources" => [.. savedTextIds.Select(resources.IdOf)],
+            "substrates" => [.. savedTextIds.Select(id => substrates.ToList().IndexOf(id))],
+            _ => throw new ArgumentOutOfRangeException(nameof(table), table, "No such content table."),
+        };
+    }
+}

@@ -55,6 +55,13 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit de ida y vuelta, escrito antes y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WorkOrdersSavingTests"`, con firmas que compilan y no hacen nada: 13 fallan por aserción, 1 pasa (CA-T022a-7, que es la guarda de regresión: su valor se tomó de `WriteState` antes del cambio). Entre ellas:
+- `A_batch_is_served_in_the_same_sequence`: `Assert.Equal() Failure: Values differ / Expected: BatchId { Value = 1 } / Actual: BatchId { Value = 0 }`
+- `Segments_keep_their_state_reservation_committed_earth_work_and_cells`: `Assert.Equal() Failure: Collections differ / Expected: [SegmentId { Value = 1 }, ···] / Actual: []`
+- `Walls_and_open_steps_come_back_as_they_were`: `Assert.Single() Failure: The collection was empty`
+- `New_orders_segments_and_walls_get_the_ids_they_would_have_got`: `Assert.NotEqual() Failure: Expected: Not WorkOrderId { Value = 1 } / Actual: WorkOrderId { Value = 1 }`
+- `A_truncated_section_is_rejected_wherever_it_is_cut_and_changes_nothing` y `A_section_of_a_version_it_does_not_know_is_rejected`: `Assert.Throws() Failure: No exception was thrown / Expected: typeof(System.IO.InvalidDataException)`
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
