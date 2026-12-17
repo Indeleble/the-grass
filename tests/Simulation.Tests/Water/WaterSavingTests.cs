@@ -107,7 +107,7 @@ public sealed class WaterSavingTests
             _ => saved.Water.Requests.Deposit(new WaterDeposit(new CellIndex(At(5, 5)), 10)));
 
         Assert.Equal("water", saved.Water.State.SystemId);
-        Assert.Equal(2, saved.Water.State.StateVersion);
+        Assert.Equal(3, saved.Water.State.StateVersion);
     }
 
     [Fact]
@@ -122,15 +122,15 @@ public sealed class WaterSavingTests
         for (var length = 0; length < exported.Length; length++)
         {
             var cut = exported.AsMemory(0, length);
-            Assert.Throws<InvalidDataException>(() => Import(target, cut, savedStateVersion: 1));
+            Assert.Throws<InvalidDataException>(() => Import(target, cut, target.Water.State.StateVersion));
         }
     }
 
-    // No migration exists yet: version 2 (historia 029f, the sheet waited for at the end) is the only one.
+    // No migration exists yet: version 3 (historia 024a, the balances and the requests in flight) is the only one.
     [Theory]
     [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(3)]
+    [InlineData(2)]
+    [InlineData(4)]
     public void SectionOfAnotherVersion_FailsNamingTheWater(int savedStateVersion)
     {
         using var saved = Scripted();
@@ -154,7 +154,7 @@ public sealed class WaterSavingTests
         BinaryPrimitives.WriteInt32LittleEndian(exported.AsSpan(offset), value);
         using var target = Scripted();
 
-        Assert.Throws<InvalidDataException>(() => Import(target, exported, savedStateVersion: 1));
+        Assert.Throws<InvalidDataException>(() => Import(target, exported, target.Water.State.StateVersion));
     }
 
     private static void Import(TestWorld target, ReadOnlyMemory<byte> section, int savedStateVersion) =>

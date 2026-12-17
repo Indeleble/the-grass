@@ -521,7 +521,8 @@ public sealed class WaterProcessesTests
             long stormStep = -1,
             long nextWaterStep = 1,
             int startSecondOfDay = 0,
-            double moisturePct = 0)
+            double moisturePct = 0,
+            IReadOnlyList<string>? systemIds = null)
         {
             _grid = Grid();
             var bed = Enumerable.Range(0, Shape.CellCount).Select(cell => _grid.Effective(new CellIndex(cell))).ToArray();
@@ -532,7 +533,9 @@ public sealed class WaterProcessesTests
                 0, Enumerable.Repeat(new ChunkWater(0, 0, 0, new Elevation(0)), Shape.ChunkCount).ToArray());
             var pendingSummaries = Enumerable.Repeat(dry, Delay - 1).Prepend(pending ?? dry).ToArray();
             var snapshot = new WaterSnapshot(nextWaterStep, state ?? new WaterState(Shape), pendingSummaries);
-            var simulation = new WaterSimulation(Solver, WaterTestValley.Parameters, snapshot);
+            var simulation = new WaterSimulation(
+                Solver, WaterTestValley.Parameters, snapshot, systemIds ?? ["colonists", "irrigation", "waterworks"]);
+            Simulation = simulation;
 
             (River, Boundary) = WaterProcessesTests.River();
             Water = new WaterProcesses(
@@ -549,6 +552,8 @@ public sealed class WaterProcessesTests
         public RecordingSolver Solver { get; }
 
         public WaterProcesses Water { get; }
+
+        public WaterSimulation Simulation { get; }
 
         public RiverInflow River { get; }
 

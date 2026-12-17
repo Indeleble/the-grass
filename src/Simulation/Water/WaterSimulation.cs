@@ -17,14 +17,28 @@ public sealed class WaterSimulation
 
     /// <summary>Loads the snapshot into the solver, which stays owned by the caller.</summary>
     public WaterSimulation(IWaterSolver solver, WaterSolverParameters parameters, WaterSnapshot snapshot)
+        : this(solver, parameters, snapshot, [])
+    {
+    }
+
+    /// <summary>
+    /// As the other constructor, for a game whose systems withdraw water: <paramref name="systemIds"/> gives the text
+    /// id of each system, at the position of its number in the requests.
+    /// </summary>
+    public WaterSimulation(
+        IWaterSolver solver, WaterSolverParameters parameters, WaterSnapshot snapshot, IReadOnlyList<string> systemIds)
     {
         ArgumentNullException.ThrowIfNull(solver);
         ArgumentNullException.ThrowIfNull(parameters);
 
         _solver = solver;
         _parameters = parameters;
+        Ledger = new WaterLedger(systemIds);
         Load(snapshot);
     }
+
+    /// <summary>The water withdrawn and not yet returned, by system (hydrology, rule 12).</summary>
+    public WaterLedger Ledger { get; }
 
     /// <summary>The world step the next <see cref="BeginStep"/> runs.</summary>
     public long NextStep => _nextStep;
@@ -39,8 +53,11 @@ public sealed class WaterSimulation
         ArgumentOutOfRangeException.ThrowIfNegative(snapshot.NextStep);
         ArgumentOutOfRangeException.ThrowIfZero(snapshot.PendingSummaries.Count);
 
-        // First, as the solver is what refuses the state of another grid.
+        Ledger.ThrowIfCannotContinueFrom(snapshot);
+
+        // Before anything is replaced, as the solver is what refuses the state of another grid.
         _solver.Load(snapshot.State);
+        Ledger.Load(snapshot);
         _unused.Clear();
         foreach (var summary in snapshot.PendingSummaries)
         {
@@ -71,6 +88,8 @@ public sealed class WaterSimulation
     /// <summary>Plans the next world step and starts it in the solver.</summary>
     public void BeginStep(WaterStepInput input)
     {
+        ArgumentNullException.ThrowIfNull(input);
+        Ledger.ThrowIfUnknown(input.Withdrawals);
         ReadArrivedSummaries();
         if (_unused.Count == 0)
         {
@@ -80,8 +99,11 @@ public sealed class WaterSimulation
         var lagged = _unused.Peek();
         _solver.BeginStep(_nextStep, input, WaterSubstepPlanner.Plan(lagged, _parameters));
 
-        // Only now: a step the solver rejects has used nothing.
+        // Only now: a step the solver rejects has used nothing. The balances move with the use of the summary, not
+        // with its arrival, so that they do not depend on how fast the solver answers.
         _unused.Dequeue();
+        Ledger.Settle(lagged.ServedWithdrawals);
+        Ledger.Await(input.Withdrawals);
         Published = lagged;
         _nextStep++;
     }
@@ -99,7 +121,7 @@ public sealed class WaterSimulation
             WaitForNextSummary();
         }
 
-        return new WaterSnapshot(_nextStep, state, Array.AsReadOnly(_unused.ToArray()));
+        return Ledger.AddTo(new WaterSnapshot(_nextStep, state, Array.AsReadOnly(_unused.ToArray())));
     }
 
     // Reading them as they arrive keeps the solver from holding them; the order of use does not change.

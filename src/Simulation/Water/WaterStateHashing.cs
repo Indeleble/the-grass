@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.World.Terrain;
 
@@ -6,7 +8,8 @@ namespace TheGrass.Simulation.Water;
 
 /// <summary>
 /// The state of the water in the hash (ADR-0002 D11; ADR-0001 D13, point 6): the exported sheet with the flow and the
-/// remainder of every face, the R pending summaries, the remainders of the river, the requests not yet closed, the
+/// remainder of every face, the R pending summaries with who waits for each of their withdrawals, the water each
+/// system has withdrawn and not returned, the remainders of the river, the requests not yet closed, the
 /// sheet asked for, what is published and the states of the last day evaluated with the days without visible water.
 /// Soil and aquifer are added by their own historias.
 /// </summary>
@@ -28,6 +31,7 @@ internal sealed partial class WaterStateHashing(
         writer.Write(snapshot.NextStep);
         WriteSheet(writer, snapshot.State);
         WriteSummaries(writer, snapshot.PendingSummaries);
+        WriteLedger(writer, snapshot, water.Ledger.SystemIds);
         writer.Write(sources.River.Remainder);
         writer.Write(sources.Boundary.Remainder);
         requests.WriteState(writer);
@@ -51,6 +55,33 @@ internal sealed partial class WaterStateHashing(
             // By its bits: -0 and 0 differ.
             writer.Write(state.FlowAt(face));
             writer.Write(state.RemainderAt(face));
+        }
+    }
+
+    // The systems by text id in ordinal order, and then by their position in that list: neither the hash nor a save
+    // depends on the order the systems were registered in (ADR-0012 D1). Only those with something to say.
+    private static void WriteLedger(ICanonicalWriter writer, WaterSnapshot snapshot, IReadOnlyList<string> systemIds)
+    {
+        var named = Enumerable.Range(0, systemIds.Count)
+            .Where(system => snapshot.RetiredBalances[system] > 0
+                || snapshot.PendingWithdrawalSystems.Any(waiting => waiting.Contains(system)))
+            .OrderBy(system => systemIds[system], StringComparer.Ordinal)
+            .ToArray();
+        writer.WriteCount(named.Length);
+        foreach (var system in named)
+        {
+            writer.Write(systemIds[system]);
+            writer.Write(snapshot.RetiredBalances[system]);
+        }
+
+        // One list per pending summary, so their number is already written.
+        foreach (var waiting in snapshot.PendingWithdrawalSystems)
+        {
+            writer.WriteCount(waiting.Count);
+            foreach (var system in waiting)
+            {
+                writer.Write(Array.IndexOf(named, system));
+            }
         }
     }
 

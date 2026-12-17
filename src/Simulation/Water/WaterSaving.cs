@@ -12,8 +12,9 @@ namespace TheGrass.Simulation.Water;
 internal sealed partial class WaterStateHashing : ISavableState
 {
     // No migration exists: only the current version is readable. 2: the sheet asked for and waited for goes after
-    // the bytes of the hash, and no longer inside them (historia 029f); no saves of version 1 are kept.
-    private const int CurrentVersion = 2;
+    // the bytes of the hash, and no longer inside them (historia 029f). 3: the balances of withdrawn water and who
+    // waits for each withdrawal in flight, after the summaries (historia 024a). No saves of older versions are kept.
+    private const int CurrentVersion = 3;
 
     public int StateVersion => CurrentVersion;
 
@@ -44,6 +45,7 @@ internal sealed partial class WaterStateHashing : ISavableState
         var nextStep = WaterSectionFormat.AtLeast(reader.ReadInt64(), 0, "next step");
         var state = ReadSheet(reader, shape);
         var summaries = ReadSummaries(reader, shape);
+        var (balances, waiting) = ReadLedger(reader, summaries, water.Ledger.SystemIds);
         var river = reader.ReadInt64();
         WaterSectionFormat.Accepted(() => sources.River.Restore(river), "river remainder", river);
         var inlets = reader.ReadInt64();
@@ -52,7 +54,68 @@ internal sealed partial class WaterStateHashing : ISavableState
         publication.ReadState(reader, shape);
         cellStates.ReadState(reader);
         publication.ReadPendingSheet(reader, shape);
-        water.Load(new WaterSnapshot(nextStep, state, summaries));
+        water.Load(new WaterSnapshot(nextStep, state, summaries)
+        {
+            RetiredBalances = balances,
+            PendingWithdrawalSystems = waiting,
+        });
+    }
+
+    private static (long[] Balances, int[][] Waiting) ReadLedger(
+        ICanonicalReader reader, WaterChunkSummary[] summaries, IReadOnlyList<string> systemIds)
+    {
+        var balances = new long[systemIds.Count];
+        var named = new int[reader.ReadCount()];
+        string? previous = null;
+        for (var position = 0; position < named.Length; position++)
+        {
+            var id = reader.ReadString();
+            if (previous is not null && string.CompareOrdinal(previous, id) >= 0)
+            {
+                throw new InvalidDataException($"System 'water' cannot load the system '{id}' out of order.");
+            }
+
+            named[position] = SystemOf(id, systemIds);
+            balances[named[position]] = WaterSectionFormat.AtLeast(reader.ReadInt64(), 0, "withdrawn water");
+            previous = id;
+        }
+
+        var waiting = new int[summaries.Length][];
+        for (var i = 0; i < waiting.Length; i++)
+        {
+            waiting[i] = ReadWaiting(reader, summaries[i], named);
+        }
+
+        return (balances, waiting);
+    }
+
+    private static int SystemOf(string id, IReadOnlyList<string> systemIds)
+    {
+        for (var system = 0; system < systemIds.Count; system++)
+        {
+            if (string.Equals(systemIds[system], id, StringComparison.Ordinal))
+            {
+                return system;
+            }
+        }
+
+        throw new InvalidDataException(
+            $"System 'water' cannot load water withdrawn by '{id}', a system this game does not know.");
+    }
+
+    private static int[] ReadWaiting(ICanonicalReader reader, WaterChunkSummary summary, int[] named)
+    {
+        WaterSectionFormat.ExpectCount(reader, summary.ServedWithdrawals.Count, "withdrawals in flight");
+        var systems = new int[summary.ServedWithdrawals.Count];
+        for (var i = 0; i < systems.Length; i++)
+        {
+            var position = reader.ReadInt32();
+            systems[i] = (uint)position < (uint)named.Length
+                ? named[position]
+                : throw WaterSectionFormat.Corrupt("system position", position);
+        }
+
+        return systems;
     }
 
     // The solver is loaded in the import: nothing of the water is derived.
