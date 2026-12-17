@@ -1,0 +1,85 @@
+# Historia 021a: Agua asentada en la raíz
+
+> **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
+> **Estado**: Lista
+> **Capa**: Base
+> **Tipo**: Integración
+> **Estimación**: M
+> **Rama**: historia/generacion-del-mapa-021a-agua-asentada-en-la-raiz
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-17
+
+## Contexto
+**Especificación**: `docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md` (aprobado), regla 9; `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), regla 16
+**Pruebas**: `pruebas.md` de generación (en borrador), CA-19a, CA-19b y CA-28
+**Requisitos**: TR-mapa-010, TR-mapa-002, TR-agua-010
+**ADR** (aprobados): ADR-0009 D11 y D13; ADR-0001 D12; ADR-0024 D2; ADR-0029
+**Ensamblado**: Simulation
+**APIs de Godot**: Ninguna
+**Reglas del manifiesto (esta capa)**:
+- Obligatorio: el asentamiento es de hidrología; el dueño del agua se inicia «como al importar un guardado», no por comandos (ADR-0024 D2).
+- Prohibido: el agua asentada en el hash del valle.
+- Límite: dentro de los 50 s del asentamiento (ADR-0009 D13). El no explícito se midió en 0,44–0,72 s a 4 km sobre un valle sintético (hidrología 009).
+
+## Qué entrega
+Una operación interna de `GameSession` que asienta el agua de una partida recién montada, antes de su primer paso. **Nadie la llama todavía**: la conecta la 021b.
+
+1. Con el terreno montado y `InitialTerrain.StaticWater` (cauce, charca, entradas, salidas) forma el `SettlingValley`. El lecho es `TerrainGrid.Effective` de cada celda, el mismo que recibe el solver.
+2. Llama a `WaterSettlingStart.Build`, que es **el método no explícito del ADR-0009 D13** y ya existe. `ManningN` sale de `HydrologyParameters.Settlement`, `VisibleMinDepthM` de `HydrologyParameters.Surface`.
+3. Carga el resultado en la `WaterSimulation` montada con `Load(WaterSnapshot)`, que ya existe: mismo `NextStep` que hoy y los R resúmenes pendientes calculados sobre el agua asentada (hoy se calculan sobre el agua vacía en `SessionWater.Start`).
+4. Evalúa `CellWaterStates.Evaluate` con la foto del agua asentada y la humedad de `SessionPorts.CellMoisture` (D60).
+
+## Criterios de aceptación
+Todos sobre una `GameSession` montada con el valle generado de la semilla `valle-1`, el tamaño ofrecido y el contenido de `data/`. «Visible» es `visible_min_depth_m` de `data/water/hydrology/hydrology.jsonc`.
+
+- [ ] **CA-19a**: antes de asentar, ninguna celda tiene agua; después, **toda** celda de `StaticWater.Channel` tiene en `WaterSimulation.Export().State` una lámina ≥ visible. `Channel` no está vacía (el test lo afirma, para no pasar en vacío).
+- [ ] **CA-19b**: lo mismo para **toda** celda de `StaticWater.Pond`, que no está vacía.
+- [ ] **CA-28**: después de asentar, la cota efectiva de todas las celdas y las seis listas de `StaticWater` son iguales, elemento a elemento, a las de antes, y el hash del valle de la semilla es el mismo que sin asentar.
+- [ ] **D60**: después de asentar y **sin dar ningún paso**, `CellStates.At` es `Wet` y `DaysWithoutSheetAt` es 0 en toda celda de cauce y de charca; una celda sin lámina visible sigue con `DaysWithoutSheetAt` = `CellWaterStates.NeverWet`.
+- [ ] **Resúmenes**: después de asentar y sin dar pasos, los R `PendingSummaries` cuentan celdas mojadas en los trozos del cauce (es con lo que planifican los R primeros pasos y con lo que se publica el techo del agua).
+- [ ] **Determinismo**: dos sesiones de la misma semilla, asentadas, dan el mismo hash del sistema `water`.
+- [ ] **Guardado**: una sesión asentada, guardada en el paso 0 y cargada, da el mismo hash del sistema `water` sin volver a asentar.
+- [ ] **Solo al empezar**: asentar una sesión que ya ha dado un paso se rechaza y su hash no cambia.
+
+## Notas de implementación
+- **D60** (decisión del usuario, `production/informes/decisiones-2026-12-12.md`; deuda 3 de hidrología 025) es el criterio D60 de arriba: no queda nada pendiente de ella.
+- `[PREGUNTA: aplicada la recomendada — el caudal del asentamiento es `SpringM3PerS` × factor de calendario, año normal y sin pico]`. Es lo que `RiverInflow` mete en un paso de primavera sin pico (el factor solo escala el caudal base) y lo que pide la regla 16 («el mismo régimen que la partida»): 1,83 m³/s con los datos de hoy. No se llama a `RiverInflow.TakeStep`, que movería su resto.
+- El suelo y el acuífero de la regla 16 no entran: no están montados en la raíz. Ver 021c.
+- La tabla de IDs de texto que `SessionWater` no pasa a `WaterSimulation` (pendiente de hidrología 024 y 024a) **no hace falta aquí**: asentar no extrae, traslada ni devuelve agua. Su disparador sigue siendo el primer sistema montado que pida agua.
+- Los tests generan el valle entero: `[Trait("Category", "Slow")]` si pasan de 10 s; conviene generar una vez por clase.
+- Hallazgo 1 de la revisión de hidrología 009 (lámina de régimen con meandros): anotar en Evidencias cuántas celdas de cauce quedan exactamente en el mínimo visible porque lo forzó `RaiseToVisible`, si sale sin coste. No es criterio.
+
+## Hash y soak
+- **El hash de la partida no cambia**: la operación no se llama desde la creación. El punto del día 1 12:00 de SimCli con semilla 1 debe ser idéntico al de `main`.
+- **Sin soak.**
+
+## Fuera de alcance
+- 021b: llamarla desde la creación, quitar el paso neutro.
+- 021c: días del solver, CA-19c.
+- Nivel de crecida ordinaria (hidrología 028).
+
+## Archivos
+Contados contra el código del 2026-12-17: 3 de producción.
+- `src/Simulation/Session/SessionWaterSettlement.cs` (nuevo)
+- `src/Simulation/Session/SessionWater.cs` (`MountedWater` conserva la `WaterSimulation`; `Start` admite el agua con la que se empieza)
+- `src/Simulation/Session/GameSession.cs` (la operación interna)
+
+Tests (no cuentan): `tests/Simulation.Tests/Session/SessionWaterSettlementTests.cs`.
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Dependencias
+- Depende de (todas `Hecha`): hidrología 009, 010, 011 y 025; montaje 018; generación 018 y 020.
+- Desbloquea: [021b](historia-021b-paso-de-asentamiento-en-la-creacion.md)
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.
