@@ -82,8 +82,8 @@ internal static class SessionStates
             new LifecycleInputs(stages, health));
     }
 
-    public static List<IHashableState> Hashed(SessionWorldStates states) =>
-        [states.Lifecycle, states.Needs, states.Resources, states.Status, states.Terrain];
+    public static List<IHashableState> Hashed(SessionWorldStates states, SessionTerraforming terraforming) =>
+        [states.Lifecycle, states.Needs, states.Resources, states.Status, states.Terrain, .. terraforming.States];
 
     /// <summary>A state that cannot be saved would only fail at the first save.</summary>
     public static void RequireSavable(IReadOnlyList<IHashableState> states)
@@ -99,8 +99,13 @@ internal static class SessionStates
 
     /// <summary>The handlers of every command, and who hears of each death and birth.</summary>
     public static void Handle(
-        CommandQueue queue, SessionBase game, SessionWorldStates states, ResourceCommandContent resources)
+        CommandQueue queue,
+        SessionBase game,
+        SessionWorldStates states,
+        ResourceCommandContent resources,
+        SessionTerraforming terraforming)
     {
+        terraforming.Handle(queue);
         var events = Events(states);
         var traits = new SettlerTraitsRoller(
             game.Random,
