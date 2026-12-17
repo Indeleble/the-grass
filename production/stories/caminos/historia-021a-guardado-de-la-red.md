@@ -1,13 +1,13 @@
 # Historia 021a: Guardado y hash de la red de caminos
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/caminos-021a-guardado-de-la-red
+> **Rama**: sesion/r226-caminos-021a
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), «Pendiente de arquitectura»
@@ -51,7 +51,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación; /soak-test cuando haya línea base.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadNetworkSavingTests"`, con firmas que compilan y sin comportamiento: 17 de 18 en rojo por aserción (el que pasaba comparaba dos exportaciones vacías y ya exige `NotEmpty`).
+- `SystemId_IsThatOfTheNetwork`: `Assert.Equal() Failure: Strings differ` — Expected: "roads.network", Actual: ""
+- `AfterLoading_TheNextIdsAreThoseWithoutSaving`: `Assert.Equal() Failure: Values differ` — Expected: (3, 31, 17), Actual: (1, 1, 1)
+- `RebuildDerived_GivesTheSameAxes`: `Assert.Equal() Failure: Collections differ` — Actual: []
+- `MissingRoadType_IsRecordedByTheResolverAndRefusesTheSection`: `Assert.Throws() Failure: No exception was thrown` — Expected: InvalidDataException
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
