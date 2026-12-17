@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Simulation.Session;
 
@@ -39,6 +42,18 @@ public sealed record SessionPorts
 
     public ICellMoisture CellMoisture { get; init; } = AbsentCellMoisture.Instance;
 
+    /// <summary>Null while there is no soil system: its neutral is made with the catalogue.</summary>
+    public IExcavatedSoil? ExcavatedSoil { get; init; }
+
+    public IStockpileObstacles StockpileObstacles { get; init; } = AbsentStockpileObstacles.Instance;
+
+    public IStockpileHaulage StockpileHaulage { get; init; } = AbsentStockpileHaulage.Instance;
+
+    public IRoadFootprintReader RoadFootprints { get; init; } = AbsentRoadFootprints.Instance;
+
+    public IExcavatedSoil ExcavatedSoilFor(IContentTable<ResourceDefinition> resources) =>
+        ExcavatedSoil ?? new AbsentExcavatedSoil(resources);
+
     /// <summary>
     /// The systems a neutral stands for, in ordinal order, so that two runs can be compared knowing what world
     /// each one was. Attributes and work have no port: their neutrals are processes; settlement, campsite and
@@ -51,19 +66,23 @@ public sealed record SessionPorts
             ("buildings",
                 HomeCells is AbsentHomeCellSource
                 || HousingPlaces is AbsentHousingPlaces
-                || HomeCapacity is AbsentHomeCapacity),
+                || HomeCapacity is AbsentHomeCapacity
+                || StockpileObstacles is AbsentStockpileObstacles),
             ("campsite", true),
 
             // [PREGUNTA: aplicada la recomendada — the type of year is of climate, as the rain]
             ("climate", Rain is AbsentRain || YearTypes is AbsentYearType),
             ("founders", true),
             ("health", ExtraDeathRisk is AbsentExtraDeathRisk),
+            ("logistics", StockpileHaulage is AbsentStockpileHaulage),
             ("needs_resources_bridge", Reservations is AbsentNeedReservations || Supply is AbsentNeedSupply),
 
             // The drinking water of needs, not hydrology, which is mounted.
             ("needs_water_source", Water is AbsentWaterSource),
+            ("roads", RoadFootprints is AbsentRoadFootprints),
             ("settlement", true),
             ("settler_transport", Movement is AbsentSettlerMovement),
+            ("soil", ExcavatedSoil is null),
             ("soil_moisture", CellMoisture is AbsentCellMoisture),
             ("storage", Sources is AbsentNeedSources),
             ("work", true),
