@@ -1,13 +1,13 @@
 # Historia 022: Calendario de subpasos de humedad
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/hidrologia-022-calendario-de-humedad
+> **Rama**: sesion/r247-hidrologia-022
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Condición previa: concedido** (`src/Simulation/Water/`; permiso del usuario, D128, 2026-12-17, «doy permisos»).
@@ -45,7 +45,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SoilSubstepPlannerTests"`, con firmas que compilan y sin comportamiento: 23 fallan, 0 pasan. Aserciones:
+- `TheLastSubstepRunsTheLeadStepsBeforeTheLastStepOfTheDay(day: 61)`: `Assert.Equal() Failure: Values differ — Expected: 88900, Actual: 0`
+- `TheNaturalDaysInQ16DoNotDriftFromTheExactTotal`: `Assert.Equal() Failure: Values differ — Expected: 299213, Actual: 0`
+- `AsManySubstepsAsStepsLeftByTheLeadIsAccepted`: `Assert.Equal() Failure: Values differ — Expected: 1420, Actual: 0`
+- `MoreSubstepsThanStepsLeftByTheLeadIsRefused`: `Assert.Throws() Failure: No exception was thrown — Expected: typeof(System.ArgumentOutOfRangeException)`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
