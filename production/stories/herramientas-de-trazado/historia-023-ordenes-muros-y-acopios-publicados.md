@@ -1,7 +1,7 @@
 # Historia 023: Órdenes, muros y acopios para la tasación: tipo y publicador
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-17)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -79,3 +79,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `PublishedEarthworks.cs`, `EarthworksPublisher.cs`, `WorkOrders.Roads.cs`, `StockpileSurplus.cs`, `EarthworksPublisherTests.cs`
 1. Para saber si algo cambió, `EarthworksPublisher` recorre en cada paso todos los tramos (`StandingWalls.Finished`, también los terminados) y reserva las filas de acopios; la forma B de ADR-0010 apunta a coste 0 por paso — Consecuencia: el coste por paso puede crecer con el historial de obras en cuanto se registre — Propuesta: medir con SimCli en la historia 024.
 2. El orden por sitio ascendente de los almacenes es contrato del `Func` inyectado y el publicador no lo comprueba — Consecuencia: si quien lo conecte los da en otro orden, `StoresOn` deja de coincidir con `ClearingOfStores.StoresOn` y con él el orden de los tramos de vaciado de la vista previa — Propuesta: deuda (disparador: historia 024, al conectar el `Func`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-17 (cierre en lote) · **Evidencias**: 2026-12-17-bateria-b.md (commit 847f69fc), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-17 (bateria-b PASS).

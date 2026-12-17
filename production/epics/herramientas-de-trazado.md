@@ -1,5 +1,5 @@
 # Épica: Herramientas de trazado (bases de la interfaz y muros)
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 37 ejecutables (10 hechas, 22 listas, 5 bloqueadas) y 9 partidas que no cuentan (013, 015, 015b, 017, 018, 018a, 018b, 021, 021b), además de la 014, partida y hecha por sus dos partes; recontadas el 2026-12-17
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 39 ejecutables (10 hechas, 22 listas, 7 bloqueadas) y 9 partidas que no cuentan (013, 015, 015b, 017, 018, 018a, 018b, 021, 021b), además de la 014, partida y hecha por sus dos partes; recontadas el 2026-12-17
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema · **Módulo**: `TheGrass.Presentation` (lógica), `TheGrass.Game` (pantalla) y, para las bases, unas piezas de `TheGrass.Simulation`
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-14 sin usuario delante. `[PREGUNTA: aplicada la recomendada: épica propia y no un apartado de terraformación, porque es otra capa y otro ensamblado]`
 > **Prioridad (D114, 2026-12-14)**: primero las bases de la interfaz (historias 007 a 025), para probar caminos y muros en el juego.
@@ -46,14 +46,14 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 011 ★ | [Plano de una herramienta](../stories/herramientas-de-trazado/historia-011-plano-de-una-herramienta.md) | Presentation | Lógica | Hecha | 010 |
 | 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Hecha | — |
 | 013 | [Red de caminos publicada](../stories/herramientas-de-trazado/historia-013-red-de-caminos-publicada.md) | Simulation | Integración | Partida | en 013a y 013b |
-| 013a ★ | [La red publicada: tipo y publicador](../stories/herramientas-de-trazado/historia-013a-red-publicada-tipo-y-publicador.md) | Simulation | Integración | Lista | — |
+| 013a ★ | [La red publicada: tipo y publicador](../stories/herramientas-de-trazado/historia-013a-red-publicada-tipo-y-publicador.md) | Simulation | Integración | Hecha | — |
 | 013b ★ | [El publicador de la red, en la raíz](../stories/herramientas-de-trazado/historia-013b-red-publicada-en-la-raiz.md) | Simulation | Integración | Lista | 013a, montaje 019a-2 |
 | 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Hecha | — |
 | 014a | [La región llega a los publicadores, también en pausa](../stories/herramientas-de-trazado/historia-014a-la-region-llega-al-publicador.md) | Simulation | Integración | Hecha | — |
 | 014b | [Columna por trozo de la región](../stories/herramientas-de-trazado/historia-014b-columna-por-trozo-de-la-region.md) | Simulation | Integración | Hecha | 014a (hecha) |
 | 015 | [Captura del mundo para un plano de caminos](../stories/herramientas-de-trazado/historia-015-captura-del-mundo-para-un-plano-de-caminos.md) | Simulation + Presentation | Integración | Partida | en 015a y 015b |
-| 022 ★ | [Ocupación y bloqueo por canal de la región, publicados](../stories/herramientas-de-trazado/historia-022-ocupacion-y-bloqueo-por-canal-publicados.md) | Simulation | Integración | Lista | 014b |
-| 023 ★ | [Órdenes, muros y acopios para la tasación: tipo y publicador](../stories/herramientas-de-trazado/historia-023-ordenes-muros-y-acopios-publicados.md) | Simulation | Integración | Lista | — |
+| 022 ★ | [Ocupación y bloqueo por canal de la región, publicados](../stories/herramientas-de-trazado/historia-022-ocupacion-y-bloqueo-por-canal-publicados.md) | Simulation | Integración | Hecha | 014b |
+| 023 ★ | [Órdenes, muros y acopios para la tasación: tipo y publicador](../stories/herramientas-de-trazado/historia-023-ordenes-muros-y-acopios-publicados.md) | Simulation | Integración | Hecha | — |
 | 024 ★ | [El publicador de encargos, muros y acopios, en la raíz](../stories/herramientas-de-trazado/historia-024-publicador-de-encargos-en-la-raiz.md) | Simulation | Integración | Lista | 023, montaje 020b |
 | 015a ★ | [Lectores de la captura: red y terreno](../stories/herramientas-de-trazado/historia-015a-lectores-de-la-captura-red-y-terreno.md) | Simulation | Integración | Lista | 013a, 014b, 022, 023 |
 | 015b | [Montar la captura y poner precio al plano](../stories/herramientas-de-trazado/historia-015b-montar-la-captura-y-poner-precio.md) | Simulation + Presentation | Integración | Partida | en 015b-1, 015b-2 y 015b-3 |
@@ -79,6 +79,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 021b | [Sección de caminos de la ficha](../stories/herramientas-de-trazado/historia-021b-seccion-de-caminos-de-la-ficha.md) | Simulation + Presentation | Integración | Partida | en 021b-1 y 021b-2 |
 | 021b-1 | [La consulta de caminos de un sitio](../stories/herramientas-de-trazado/historia-021b-1-consulta-de-caminos-del-sitio.md) | Simulation | Integración | Lista | 015b-2, 021a |
 | 021b-2 | [La sección de caminos en la ficha](../stories/herramientas-de-trazado/historia-021b-2-seccion-de-caminos-en-la-ficha.md) | Presentation | Integración | Lista | 015b-3, 017a, 019, 021b-1 |
+| 026 ★ | [Pausa y velocidades con el teclado](../stories/herramientas-de-trazado/historia-026-pausa-y-velocidades-con-el-teclado.md) | Presentation + Game | Integración | Bloqueada | render 019b |
+| 027 ★ | [Reloj y velocidad en pantalla](../stories/herramientas-de-trazado/historia-027-reloj-y-velocidad-en-pantalla.md) | Presentation + Game | UI | Bloqueada | 026 |
 
 ### Muros
 | # | Historia | Tipo | Estado | Permiso |
