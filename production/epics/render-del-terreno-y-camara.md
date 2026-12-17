@@ -78,7 +78,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
 | 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Lista | 0017 | P-T |
 | 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Bloqueada (019b, 028b-1) | 0017 | P-T, P-S |
-| 029 | `ViewMirror` tolera capas que no replica | Lógica | Lista | 0010, 0011 | — |
+| 029 | `ViewMirror` tolera capas que no replica | Lógica | Implementada | 0010, 0011 | — |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
