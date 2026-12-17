@@ -31,7 +31,7 @@ public readonly record struct Stockpile(
     StockpileId Id, ImmutableArray<CellIndex> Cells, SiteId Site, bool IsPrepared, bool IsWet, bool IsAutomatic);
 
 /// <summary>The stockpiles of the colony, as state; what they hold is in resources.</summary>
-public sealed class Stockpiles : IHashableState
+public sealed partial class Stockpiles : IHashableState
 {
     private const string Id = "world.terraforming.stockpiles";
     private const int MillimetresPerMetre = 1000;

@@ -1,13 +1,13 @@
 # Historia 022b: Guardado de acopios y afloramientos
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/terraformacion-022b-guardado-acopios
+> **Rama**: sesion/r231-terraformacion-022b
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-17
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (estado: aprobado), reglas 5, 7 y 16
@@ -51,6 +51,13 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit de ida y vuelta, escrito antes y en verde.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~StockpilesSavingTests"`, con firmas que compilan y no hacen nada: 18 fallan por aserción, 1 pasa (`The_hash_of_stockpiles_has_not_changed`, la guarda de CA-T022b-6: su valor se tomó de `WriteState` antes del cambio). Entre ellas:
+- `The_next_stockpile_gets_the_id_it_would_have_got`: `Assert.Equal() Failure: Values differ / Expected: StockpileId { Value = 4 } / Actual: StockpileId { Value = 1 }`
+- `Outcrops_have_their_own_section`: `Expected: "world.terraforming.outcrops" / Actual: "unnamed"`
+- `Outcrops_are_hashed_in_the_order_of_generation`: `Assert.Equal() Failure: Collections differ / Expected: [2, 0, 0, 0, 9, ···] / Actual: []`
+- `The_copy_for_a_background_save_of_stockpiles_writes_the_bytes_of_the_export`: `Assert.NotEmpty() Failure: Collection was empty`
+- `A_section_naming_an_outcrop_generation_has_not_is_rejected_and_changes_nothing` y `A_truncated_section_of_stockpiles_is_rejected_wherever_it_is_cut_and_changes_nothing`: `Assert.Throws() Failure: No exception was thrown / Expected: typeof(System.IO.InvalidDataException)`
+
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
@@ -11,8 +13,33 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// falls only with the rock cut above the base, and the outcrop is gone when none is left, though its cells keep
 /// their base as the depth reference.
 /// </summary>
-public sealed class LiveOutcrops
+public sealed class LiveOutcrops : ISavableState
 {
+    public string SystemId => "unnamed";
+
+    public int StateVersion => 1;
+
+    public void WriteState(ICanonicalWriter writer)
+    {
+    }
+
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => new Snapshot();
+
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+    {
+    }
+
+    public void RebuildDerived(ILoadContext context)
+    {
+    }
+
+    private sealed class Snapshot : ISaveSnapshot
+    {
+        public void WriteState(ICanonicalWriter writer)
+        {
+        }
+    }
+
     private readonly Dictionary<CellIndex, (string Id, Elevation Base)> _cells = [];
     private readonly Dictionary<string, Volume> _volumes = [];
     private readonly List<string> _ids = [];
