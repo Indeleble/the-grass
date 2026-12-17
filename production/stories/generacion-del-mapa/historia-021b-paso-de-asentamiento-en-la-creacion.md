@@ -1,11 +1,11 @@
 # Historia 021b: Paso de asentamiento en la creación
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Bloqueada — espera a la 021a (sin implementar). Nada más: pasa a `Lista` al integrarla, o se encadena con ella
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: historia/generacion-del-mapa-021b-paso-de-asentamiento-en-la-creacion
+> **Rama**: sesion/r259-generacion-021ab
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -24,12 +24,12 @@
 El paso real de la fase `Settlement`, en el sitio de `AbsentSettlementStep`: llama a la operación de la 021a sobre la sesión que el orquestador acaba de montar. `Game` y SimCli no se tocan: los dos crean la partida por `SessionCreation.Create`.
 
 ## Criterios de aceptación
-- [ ] **CA-19a de punta a punta**: `SessionCreation.Create` con la semilla `valle-1` y río devuelve una partida en el paso 0 en la que toda celda de `StaticWater.Channel` tiene lámina ≥ `visible_min_depth_m`.
-- [ ] **CA-19b de punta a punta**: lo mismo para toda celda de `StaticWater.Pond`.
-- [ ] **D60 de punta a punta**: en esa misma partida, sin dar pasos, cauce y charca están `Wet`.
-- [ ] **Sin río** (D104): la misma petición con `River = false` se entrega sin agua en ninguna celda, como hoy.
-- [ ] **Cargar no asienta**: cargar un guardado no ejecuta el paso; el hash de `water` es el guardado.
-- [ ] **El neutro desaparece**: `AbsentSettlementStep` no existe y `settlement` no está en `AbsentSystems`; `campamento` y `fundadores` siguen neutros.
+- [x] **CA-19a de punta a punta** (`ACreatedGame_HasAVisibleSheetOnEveryChannelCellAtStep0`): `SessionCreation.Create` con la semilla `valle-1` y río devuelve una partida en el paso 0 en la que toda celda de `StaticWater.Channel` tiene lámina ≥ `visible_min_depth_m`.
+- [x] **CA-19b de punta a punta** (`ACreatedGame_HasAVisibleSheetOnEveryPondCellAtStep0`): lo mismo para toda celda de `StaticWater.Pond`.
+- [x] **D60 de punta a punta** (`ACreatedGame_HasItsChannelAndPondWetWithoutAStep`): en esa misma partida, sin dar pasos, cauce y charca están `Wet`.
+- [x] **Sin río** (D104; `ACreatedGameWithoutItsRiver_HasNoWaterOnAnyCell`): la misma petición con `River = false` se entrega sin agua en ninguna celda, como hoy.
+- [x] **Cargar no asienta** (`ALoadedGame_IsNotSettled`): cargar un guardado no ejecuta el paso; el hash de `water` es el guardado.
+- [x] **El neutro desaparece** (`TheSettlementIsNoLongerANeutral`, `AbsentPortsTests`, `GameSessionTests`): `AbsentSettlementStep` no existe y `settlement` no está en `AbsentSystems`; `campamento` y `fundadores` siguen neutros.
 
 ## Notas de implementación
 - `[PREGUNTA: aplicada la recomendada — el paso recibe la sesión montada por un cierre de `SessionCreation.Create` sobre su función `mount`]`. Así no se amplían `ICreationContext` ni `ICreationWorld`, que añadirían dos o tres archivos.
@@ -48,21 +48,48 @@ El paso real de la fase `Settlement`, en el sitio de `AbsentSettlementStep`: lla
 - Dibujar el agua (render 026).
 
 ## Archivos
-Contados contra el código del 2026-12-17: 4 de producción.
-- `src/Simulation/Session/SessionCreationSteps.cs` (el paso real)
+Reales: 4 de producción.
+- `src/Simulation/Session/SessionCreationSteps.cs` (`SettlementStep`)
 - `src/Simulation/Session/SessionCreation.cs` (lo pone en `Steps` y le da la sesión; `River = false` no asienta)
 - `src/Simulation/Session/AbsentCreationSteps.cs` (se quita el neutro)
 - `src/Simulation/Session/SessionPorts.cs` (se quita `settlement` de los ausentes)
 
-Tests (no cuentan): `tests/Simulation.Tests/Session/SessionSettlementCreationTests.cs` y los tres de las notas. Los que crean el valle entero, `[Trait("Category", "Slow")]`.
+Tests (no cuentan): `SessionSettlementCreationTests.cs` (nuevo, lento) y los de las notas: `SessionCreationTests`, `AbsentPortsTests`, `GameSessionTests`.
+
+## Decisiones propias
+- `SessionCreation.Steps(content, mounted, river)`: el paso recibe un `Func<GameSession>` y el valor de `River`; `Create` guarda la sesión que devuelve `mount` en una variable local que lee el cierre.
+- `River = false` salta el asentamiento dentro del paso (no lo quita de la secuencia): la fase `Settlement` sigue existiendo, como exige el orquestador.
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionSettlementCreationTests|FullyQualifiedName~SessionCreationTests|FullyQualifiedName~AbsentPortsTests|FullyQualifiedName~GameSessionTests"`, con `SettlementStep` sin comportamiento (firma) y el neutro aún en `Steps`:
+```
+ACreatedGame_HasAVisibleSheetOnEveryChannelCellAtStep0  Assert.Equal() Failure: Expected: 0  Actual: 3798  (celdas de cauce bajo el mínimo visible)
+ACreatedGame_HasAVisibleSheetOnEveryPondCellAtStep0     Assert.Equal() Failure: Expected: 0  Actual: 598
+ACreatedGame_HasItsChannelAndPondWetWithoutAStep        Assert.Equal() Failure: Expected: 0  Actual: 4396  (celdas que no están Wet)
+TheSettlementIsNoLongerANeutral                         Assert.Null() Failure: Expected: null  Actual: typeof(AbsentSettlementStep)
+Steps_AreOnePerPhaseInOrder_AndTheTwoWithNoSystemAreNeutrals  Collections differ: Expected SettlementStep  Actual AbsentSettlementStep
+SessionCreationTests.AbsentSystems_ListsTheTwoStepsWithNoSystem  Assert.DoesNotContain() Failure: Item found in collection ("settlement")
+AbsentPortsTests.AbsentSystems_WithTheDefaults_...      Collections differ at index 10: Expected "settler_transport"  Actual "settlement"
+AbsentPortsTests.AbsentTypes_HaveNoStateNoHashAndNoInputs  Collections differ at index 17: Expected "AbsentSettlerMovement"  Actual "AbsentSettlementStep"
+GameSessionTests.AbsentSystems_ListsEveryNeutralThatIsMounted  falla igual (lista sin "settlement")
+```
+Pasan ya, por ser invariantes de lo que el paso no debe tocar: sin río sin agua (`ACreatedGameWithoutItsRiver_HasNoWaterOnAnyCell`), mismo terreno, y cargar no asienta (`ALoadedGame_IsNotSettled`).
+**Verde final** (lo rellena /dev-story): los 54 tests de las cuatro clases pasan; rápidas (`Category!=Slow`) 8496 pasan, 0 fallan; lentas de `Session` (30), `MapGeneration` (64) y `Water` (21) en verde. Build sin warnings, `dotnet format --verify-no-changes` limpio, `tools/comprobar-premisas.ps1` sin hallazgos.
+**Hash y coste (SimCli, semilla 1, 1 día, `--per-system`, dos ejecuciones idénticas)**:
+
+| Punto | Antes (021a = `main`) | Ahora |
+|---|---|---|
+| día 1 12:00, total | `6d3abf55e47410c0` | `b8dd4e089ab7259d` |
+| día 1 12:00, `water` | (no medido, solo el total) | `dd1c84be0f5732bd` |
+| día 1 24:00, total | `f7f59fff8f79e6dc` | `85298827815ebb70` |
+| día 1 24:00, `water` | `56f4410dbbee2438` | `a45506bd1902b508` |
+
+Los demás sistemas no divergen: a las 24:00 coinciden `commands`, `game.status`, `loop.clock`, `loop.deferred_day`, `resources`, `roads.network`, `settlers.*` y `world.*` (incluido `world.terrain` `1274227aa51cae1b`); solo cambia `water` y, con él, el total. Sin rechazos ni violaciones de conservación.
+**Tiempo de un día con río lleno** (1080 pasos, `-c Release`, con otra sesión compilando): antes `total_ms=270371.6` (250,3 ms por paso); ahora `218170.4` y `220944.3` (202,0 y 204,6 ms por paso), con `create_ms` 4357–4487 (antes 4074). No se dispara: no sube. La diferencia hacia abajo es ruido de carga de la máquina, no una mejora; el soak no debería alargarse por esto.
 
 ## Dependencias
 - Depende de: [021a](historia-021a-agua-asentada-en-la-raiz.md) (Lista, sin implementar).
@@ -73,3 +100,7 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-17 · Veredicto: APPROVED · Archivos: `SessionCreationSteps.cs`, `SessionCreation.cs`, `AbsentCreationSteps.cs`, `SessionPorts.cs`
+Filtro previo: build sin warnings, format limpio, rápidas y lentas de `Session`, `MapGeneration` y `Water` en verde, `comprobar-premisas.ps1` sin hallazgos. Arquitectura (sin Godot, sin azar ni reloj, orden de fases del orquestador respetado, sin valores de diseño) y TDD (test `aea673c3` antes de la implementación `248bd57c`) limpios; cada criterio tiene su test. Sin cambios obligatorios ni sugerencias.

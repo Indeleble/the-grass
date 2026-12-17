@@ -93,7 +93,7 @@ public sealed class AbsentPortsTests
                 "AbsentAttributesDaily", "AbsentCampsiteStep", "AbsentCellMoisture", "AbsentDeclineAges",
                 "AbsentEffectiveHealth", "AbsentExcavatedSoil", "AbsentExtraDeathRisk", "AbsentFoundersStep", "AbsentHomeCapacity",
                 "AbsentHomeCellSource", "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations",
-                "AbsentNeedSources", "AbsentNeedSupply", "AbsentRain", "AbsentRoadFootprints", "AbsentSettlementStep",
+                "AbsentNeedSources", "AbsentNeedSupply", "AbsentRain", "AbsentRoadFootprints",
                 "AbsentSettlerMovement", "AbsentStockpileHaulage", "AbsentStockpileObstacles",
                 "AbsentStoragePort", "AbsentWaterSource", "AbsentWorkAssign", "AbsentYearType",
             ],
@@ -191,7 +191,7 @@ public sealed class AbsentPortsTests
         Assert.Equal(
             [
                 "attributes", "buildings", "campsite", "climate", "founders", "health", "logistics",
-                "needs_resources_bridge", "needs_water_source", "roads", "settlement", "settler_transport", "soil",
+                "needs_resources_bridge", "needs_water_source", "roads", "settler_transport", "soil",
                 "soil_moisture", "storage", "work",
             ],
             new SessionPorts().AbsentSystems);
