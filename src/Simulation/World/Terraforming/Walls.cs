@@ -282,41 +282,6 @@ public sealed class Walls
             _tops[row] = new Top(rows.FlatCrowns[row]);
         }
     }
-
-    internal void WriteState(ICanonicalWriter writer)
-    {
-        TableExport.WriteOwnedRows(writer, _table);
-        foreach (var order in _orders.Owners.Rows)
-        {
-            writer.Write(order.Value);
-        }
-
-        writer.WriteBlock<StepDirection>(_facings.Rows);
-        writer.WriteBlock<byte>(_materials.Rows);
-        foreach (var cells in _cells.Rows)
-        {
-            writer.WriteCount(cells.Length);
-            writer.WriteBlock<CellIndex>(cells.AsSpan());
-        }
-
-        foreach (var sections in _sections.Rows)
-        {
-            writer.WriteCount(sections.Length);
-            foreach (var (cell, bottom, crown, segment) in sections)
-            {
-                writer.Write(cell.Value);
-                writer.Write(bottom.Units);
-                writer.Write(crown.Units);
-                writer.Write(segment.Value);
-            }
-        }
-
-        foreach (var top in _tops.Rows)
-        {
-            writer.Write((byte)(top.FlatCrown is null ? 0 : 1));
-            writer.Write(top.FlatCrown?.Units ?? 0);
-        }
-    }
 }
 
 /// <summary>Works out the walls of an order before it exists (terraforming, rule 9 and F5).</summary>

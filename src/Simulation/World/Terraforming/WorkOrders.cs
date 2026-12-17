@@ -470,40 +470,6 @@ public sealed partial class WorkOrders : IHashableState
 
     private bool IsWall(SegmentId id) => Segments.TryGet(id, out var segment) && segment.Task == SegmentTask.Wall;
 
-    public void WriteState(ICanonicalWriter writer)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        TableExport.WriteOwnedRows(writer, _table);
-        writer.WriteBlock<WorkOrderState>(_states.Rows);
-        writer.WriteBlock<WorkOrderState>(_blockedFrom.Rows);
-        writer.WriteBlock<long>(_roadGroups.Rows);
-        writer.WriteBlock<long>(_batches.Rows);
-        foreach (var footprint in _footprints.Rows)
-        {
-            writer.WriteCount(footprint.Length);
-            writer.WriteBlock<int>(footprint.AsSpan());
-        }
-
-        foreach (var nodes in _nodeCells.Rows)
-        {
-            var cells = nodes.IsDefault ? [] : nodes;
-            writer.WriteCount(cells.Length);
-            foreach (var (node, cell) in cells)
-            {
-                writer.Write(node);
-                writer.Write(cell);
-            }
-        }
-
-        foreach (var row in _table.LiveRows)
-        {
-            OpenSteps.Save(writer, OpenStepsAt(row));
-        }
-
-        Segments.WriteState(writer);
-        Walls.WriteState(writer);
-    }
-
     // The transition table of an order. "Confirmed to finished" is only for an order without changes, which
     // is already finished when it is created.
     private bool IsAllowed(int row, WorkOrderState to) => _states[row] switch
