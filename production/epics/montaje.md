@@ -56,7 +56,7 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 017 | [Primera línea base del soak](../stories/montaje/historia-017-primera-linea-base-del-soak.md) | Integración | Hecha | normal | 010b, 011 |
 | 018 | [El agua en la raíz](../stories/montaje/historia-018-agua-en-la-raiz.md) | Integración | Hecha | normal | 004, 010a; hidrologia 008, 011, 012, 014, 015, 016; render 021 |
 | 019 | [Los caminos en la raíz](../stories/montaje/historia-019-caminos-en-la-raiz.md) (partida en 019p, 019a, 019b y 019c) | — | Partida | — | — |
-| 019p | [Los parámetros de caminos, visibles para la raíz](../stories/montaje/historia-019p-parametros-de-caminos-visibles-para-la-raiz.md) | Refactor | Implementada | normal | — |
+| 019p | [Los parámetros de caminos, visibles para la raíz](../stories/montaje/historia-019p-parametros-de-caminos-visibles-para-la-raiz.md) | Refactor | Hecha | normal | — |
 | 019a | [La red de caminos y sus comandos en la raíz](../stories/montaje/historia-019a-red-y-comandos-de-caminos-en-la-raiz.md) (partida en 019a-1 y 019a-2) | — | Partida | — | — |
 | 019a-1 | [La red de caminos y sus reglas en la raíz](../stories/montaje/historia-019a-1-red-de-caminos-en-la-raiz.md) | Integración | Bloqueada (032) | normal | 019p, 020a, 032; caminos 021a |
 | 019a-2 | [Los comandos de caminos y sus huellas en la raíz](../stories/montaje/historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) | Integración | Bloqueada (019a-1, 020b, terraformación 041) | normal | 019a-1, 020b; terraformación 041 |
@@ -65,8 +65,8 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 019c-1 | [Uso, barro, agua de sitio y rejilla de rutas en la raíz](../stories/montaje/historia-019c-1-uso-barro-agua-de-sitio-y-rejilla-en-la-raiz.md) | Integración | Bloqueada (019b, caminos 021b) | normal | 019b; caminos 021b |
 | 019c-2 | [El rescate de caminos en la raíz](../stories/montaje/historia-019c-2-rescate-en-la-raiz.md) | Integración | Bloqueada (019c-1, caminos 020) | normal | 019c-1; caminos 020 |
 | 020 | [La terraformación en la raíz](../stories/montaje/historia-020-terraformacion-en-la-raiz.md) (partida en 020a y 020b) | — | Partida | — | — |
-| 020a | [Adaptadores de los puertos de terraformación](../stories/montaje/historia-020a-adaptadores-de-terraformacion.md) | Integración | Implementada | normal | 010a, 018 |
-| 020b | [La terraformación montada en la raíz](../stories/montaje/historia-020b-terraformacion-montada.md) | Integración | Bloqueada (terraformación 040) | normal | 020a; terraformación 022a, 022b, 040 |
+| 020a | [Adaptadores de los puertos de terraformación](../stories/montaje/historia-020a-adaptadores-de-terraformacion.md) | Integración | Hecha | normal | 010a, 018 |
+| 020b | [La terraformación montada en la raíz](../stories/montaje/historia-020b-terraformacion-montada.md) | Integración | Hecha | normal | 020a; terraformación 022a, 022b, 040 |
 | 022 | [El valle a partir del contenido](../stories/montaje/historia-022-valle-desde-el-contenido.md) | Integración | Hecha | normal | 004, 010a; terraformación 001 |
 | 023 | [Crear una partida: el orquestador sobre la raíz](../stories/montaje/historia-023-creacion-por-el-orquestador-y-la-raiz.md) | Integración | Hecha | normal | 010a, 022; estado-de-la-partida 002, 004 |
 | 024 | [La raíz admite cargar](../stories/montaje/historia-024-raiz-apta-para-cargar.md) | Integración | Hecha | **admin** | 010a |
@@ -76,9 +76,9 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 028 | [Al cargar mandan el paso del mundo y el calendario guardados](../stories/montaje/historia-028-mandan-el-paso-y-el-calendario-guardados.md) | Integración | Hecha | — | — |
 | 029 | [Parámetros del solver de agua](../stories/montaje/historia-029-parametros-del-solver-de-agua.md) | Datos | Hecha | normal | — |
 | 030 | [Celdas del río en el terreno inicial](../stories/montaje/historia-030-celdas-del-rio-en-el-terreno-inicial.md) | Integración | Hecha | normal | — |
-| 032 | [La longitud de suavizado de los caminos, en `data/`](../stories/montaje/historia-032-longitud-de-suavizado-en-datos.md) | Datos | Lista | normal | — |
-| 033 | [Las horas de retirar una planta, en `data/`](../stories/montaje/historia-033-horas-de-retirar-planta-en-datos.md) | Datos | Lista | normal | — |
-| 034 | [El radio de rescate de los caminos, en `data/`](../stories/montaje/historia-034-radio-de-rescate-en-datos.md) | Datos | Bloqueada (032) | normal | 032 |
+| 032 | [La longitud de suavizado de los caminos, en `data/`](../stories/montaje/historia-032-longitud-de-suavizado-en-datos.md) | Datos | Hecha | normal | — |
+| 033 | [Las horas de retirar una planta, en `data/`](../stories/montaje/historia-033-horas-de-retirar-planta-en-datos.md) | Datos | Hecha | normal | — |
+| 034 | [El radio de rescate de los caminos, en `data/`](../stories/montaje/historia-034-radio-de-rescate-en-datos.md) | Datos | Hecha | normal | 032 |
 
 001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018, 019 y 020 conectan el agua, los caminos y la terraformación a la raíz cuando sus épicas entregan el código. 021 sale de la [revisión de código de montaje](../../production/informes/revisiones/codigo-montaje-2026-12-12.md) (I-1) y va antes de 010a. 022 y 023 salen de D15 y D16 (2026-12-12): conectan el orquestador de ADR-0024 con la raíz.
 

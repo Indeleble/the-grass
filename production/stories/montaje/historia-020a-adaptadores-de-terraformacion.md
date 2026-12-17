@@ -1,7 +1,7 @@
 # Historia 020a: Adaptadores de los puertos de terraformación
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-17)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -96,3 +96,6 @@ Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SessionT
 Sin cambios obligatorios. `comprobar-premisas.ps1`: sin hallazgos.
 1. `PublishedStockpileWater` lee la lámina publicada, que solo se pide al cerrar el día y llega R pasos después; `IStockpileWater` habla del agua del paso — Consecuencia: montado tal cual, `terraforming.underwater` vería una inundación hasta un día tarde (regla 14) — Propuesta: deuda (disparador: historia que monte `terraforming.underwater`, 020b).
 2. `GridNearestFreeCell` recorre toda la rejilla por cada acopio automático nuevo — Consecuencia: posible pico en el paso que aplica un desmonte en un mapa grande — Propuesta: medir con SimCli en 020b; lo sustituye el índice de ADR-0015.
+
+## Notas de cierre
+**Cerrada**: 2026-12-17 (cierre en lote) · **Evidencias**: 2026-12-17-bateria-b.md (commit 847f69fc), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-17 (bateria-b PASS). Decisiones propias confirmadas por el usuario: CA-3 de 019p fija las tres tablas de caminos; claves nuevas en data/ sin subir schema_version.
