@@ -198,8 +198,9 @@ public sealed class ClockReadoutTests
     [InlineData("es", true, "1", "En pausa")]
     [InlineData("en", false, "0.1", "0.1x")]
     [InlineData("en", false, "0.25", "0.25x")]
-    [InlineData("es", false, "0.1", "0,1x")]
-    [InlineData("es", false, "0.25", "0,25x")]
+    // Spanish declares the decimal point too (idioma-y-textos, rule 9).
+    [InlineData("es", false, "0.1", "0.1x")]
+    [InlineData("es", false, "0.25", "0.25x")]
     [InlineData("en", false, "1", "1x")]
     [InlineData("es", false, "5", "5x")]
     [InlineData("es", false, "50", "50x")]
@@ -210,6 +211,20 @@ public sealed class ClockReadoutTests
 
         Assert.Equal(expected, readout.StateText(catalogue));
         Assert.Empty(catalogue.Diagnostics);
+    }
+
+    // The separator is the one the language declares: neither the code nor the pattern fixes it.
+    [Fact]
+    public void TheSpeedText_UsesTheDecimalSeparatorOfTheLanguage()
+    {
+        var translated = LocaleData.Base().Translated;
+        var metadata = new LanguageMetadataValidator(LocaleData.Origin).Validate(translated);
+        var catalogue = new TextCatalogue(
+            translated,
+            [.. metadata.Languages.Select(language => language with { DecimalSeparator = ',', GroupSeparator = '.' })]);
+        catalogue.SelectLanguage("es");
+
+        Assert.Equal("0,25x", new ClockReadout(Date(1, "spring", 1, 6, 0), false, Number("0.25")).StateText(catalogue));
     }
 
     [Theory]
