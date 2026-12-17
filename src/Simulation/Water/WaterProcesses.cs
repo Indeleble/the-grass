@@ -21,6 +21,9 @@ public sealed record WaterInputSources(
     RiverInflow River,
     RiverBoundary Boundary);
 
+/// <summary>Water a system asks to put back in a cell, out of what it withdrew and has not returned.</summary>
+public readonly record struct WaterReturn(CellIndex Cell, int System, long Requester, int Units);
+
 /// <summary>
 /// The withdrawals, transfers and deposits the other systems ask for; subphase 2a closes them into the input of its
 /// step, in canonical order whatever the order of arrival (ADR-0002 D3; ADR-0020 D7). Two requests with the same key
@@ -50,6 +53,10 @@ public sealed class WaterRequests
         ArgumentOutOfRangeException.ThrowIfNegative(deposit.Units, nameof(deposit));
         _deposits.Add(deposit);
     }
+
+    private readonly List<WaterReturn> _returns = [];
+
+    public void Return(WaterReturn give) => _returns.Add(give);
 
     /// <summary>The requests since the last close, in canonical order; they are not asked for again.</summary>
     internal (WaterWithdrawal[] Withdrawals, WaterTransfer[] Transfers, WaterDeposit[] Deposits) Close()

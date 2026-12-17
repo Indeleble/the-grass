@@ -1,11 +1,11 @@
 # Historia 024: Aportes contra el saldo de agua retirada
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: historia/hidrologia-024-aportes-y-saldo
+> **Rama**: sesion/r251-hidrologia-024
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -56,7 +56,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con firmas que compilan (`Return` solo apunta la petición), `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterLedgerTests|FullyQualifiedName~WaterSavingTests"` → 14 en rojo, 35 en verde. Aserciones que fallan, entre ellas:
+- `WaterLedgerTests.AskedReturn_BeyondTheBalance_IsCutToIt` — `Assert.Equal() Failure: Collections differ · Expected: [WaterDeposit { Cell = 27, Units = 75000 }] · Actual: []`
+- `WaterLedgerTests.AskedReturn_CannotUseAWithdrawalNotYetAnswered` — `Expected: [WaterDeposit { Cell = 27, Units = 1 }] · Actual: []`
+- `WaterLedgerTests.SavedWithReturnsNotYetClosed_HashesTheSameAndReachesTheSameBalance` — `Expected: 74900 · Actual: 75000`
+- `WaterLedgerTests.Hash_IncludesTheReturnsNotYetClosed` — `Assert.NotEqual() Failure: Values are equal`
+- `WaterLedgerTests.Hash_DoesNotDependOnTheOrderTheSystemsAreRegisteredIn_WithdrawingFromOneCell(steps: 3)` — `Expected: 11244729703081542081 · Actual: 17845149493952641020` (el punto 1 de la revisión de la 024a)
+- `WaterSavingTests.SectionOfAnotherVersion_FailsNamingTheWater(savedStateVersion: 3)` — `Assert.Throws() Failure: No exception was thrown`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
