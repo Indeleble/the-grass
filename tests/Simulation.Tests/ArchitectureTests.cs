@@ -37,6 +37,9 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.Loop.StepResult",
         "TheGrass.Simulation.Time.Calendar",
         "TheGrass.Simulation.Time.WorldDate",
+
+        // The season is a field of the date of a step: a plain value of four cases the clock on screen shows (027a).
+        "TheGrass.Simulation.Time.Season",
     ];
 
     // What a host needs to mount a game and run it (ADR-0029 D1 and D9). Only for Game, and one by one, so that
