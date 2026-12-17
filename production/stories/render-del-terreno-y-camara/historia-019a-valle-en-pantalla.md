@@ -1,7 +1,7 @@
 # Historia 019a: El valle en pantalla
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la remedición del p99 de la 017 y a que el usuario confirme el permiso P-S)
+> **Estado**: Bloqueada (espera a la remedición del p99 de la 017; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -12,7 +12,7 @@
 ## Contexto
 Parte 1 de 3 de la [019](historia-019-escena-del-valle.md) y primer hito visible: se abre el juego y se ve el terreno del valle generado. Sin controles de cámara todavía (019b).
 
-**Condición previa: permiso P-S, pendiente. El usuario no lo ha concedido todavía.** `[PREGUNTA]` ¿Se autoriza la carpeta nueva `src/Game/Valley/`?
+**Condición previa: permiso P-S, concedido por el usuario el 2026-12-17 (D128; la carpeta ya estaba aprobada en D127).**
 - Con P-S se pueden crear `ValleyView.cs` y `Valley.tscn`, es decir, esta historia, y detrás de ella la 019b, la 019c y lo que escribe en esa carpeta (020, 023c, 026 y 028b), cada una con sus demás dependencias.
 - P-S no sustituye a la remedición del p99 (CA-H019a-0).
 **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` (estado: aprobado), requisitos visuales
@@ -72,7 +72,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [027](historia-027-media-celda-del-terreno.md) (media celda en el sombreador; ya `Implementada`), del permiso P-S (pendiente) y de la **remedición del p99 de la [017](historia-017-subida-por-fotograma.md) con la máquina en reposo** (punto A de su revisión r207; es CA-H019a-0).
+- Depende de: [027](historia-027-media-celda-del-terreno.md) (media celda en el sombreador; ya `Implementada`), del permiso P-S (concedido, D128) y de la **remedición del p99 de la [017](historia-017-subida-por-fotograma.md) con la máquina en reposo** (punto A de su revisión r207; es CA-H019a-0).
 - Ya disponibles: 015b, 016 y 017 de esta épica, y montaje 004 y 013.
 - Desbloquea: [019b](historia-019b-camara-en-el-valle.md).
 
