@@ -4,8 +4,11 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
 
-/// <summary>What a reach still has to pour, in units f, and the steps left to do it. Part of the state.</summary>
-public readonly record struct ReachDischargeState(long OwedFine, int StepsLeft);
+/// <summary>What a reach still has to pour. Part of the state.</summary>
+/// <param name="OwedFine">Water of the reach not poured yet, in units f.</param>
+/// <param name="StepsLeft">Steps left of the day.</param>
+/// <param name="SharePerCell">What each cell gets along the whole day, in units of 0.1 L.</param>
+public readonly record struct ReachDischargeState(long OwedFine, int StepsLeft, long SharePerCell);
 
 /// <summary>
 /// Pours the discharge of a day into the channel and pond cells of each reach along the steps of the next
@@ -47,7 +50,10 @@ public sealed class ReachDischarge
 
         for (var reach = 0; reach < _states.Length; reach++)
         {
-            _states[reach] = new ReachDischargeState(checked(_states[reach].OwedFine + discharge[reach]), _stepsPerDay);
+            var owed = checked(_states[reach].OwedFine + discharge[reach]);
+            var cells = _reaches.ChannelCellsOf(reach).Count;
+            var share = cells == 0 ? 0 : owed / (cells * FinePerTenthOfLitre);
+            _states[reach] = new ReachDischargeState(owed, _stepsPerDay, share);
         }
     }
 
@@ -74,6 +80,7 @@ public sealed class ReachDischarge
         foreach (var state in states)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(state.OwedFine, nameof(states));
+            ArgumentOutOfRangeException.ThrowIfNegative(state.SharePerCell, nameof(states));
             ArgumentOutOfRangeException.ThrowIfNegative(state.StepsLeft, nameof(states));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(state.StepsLeft, _stepsPerDay, nameof(states));
         }
@@ -81,11 +88,13 @@ public sealed class ReachDischarge
         states.CopyTo(_states);
     }
 
-    // Dividing what is owed by the steps left spreads it evenly without keeping the total of the day.
-    private static ReachDischargeState Pour(
+    // Each step pours what the running total of the day gains in it, so that a share smaller than a unit
+    // per step still arrives along the whole day.
+    private ReachDischargeState Pour(
         ReachDischargeState state, IReadOnlyList<CellIndex> cells, List<WaterDeposit> deposits)
     {
-        var share = cells.Count == 0 ? 0 : state.OwedFine / ((long)state.StepsLeft * cells.Count * FinePerTenthOfLitre);
+        var step = _stepsPerDay - state.StepsLeft;
+        var share = PouredAfter(state.SharePerCell, step + 1) - PouredAfter(state.SharePerCell, step);
         if (share > 0)
         {
             var units = checked((int)share);
@@ -95,6 +104,12 @@ public sealed class ReachDischarge
             }
         }
 
-        return new ReachDischargeState(state.OwedFine - (share * cells.Count * FinePerTenthOfLitre), state.StepsLeft - 1);
+        return state with
+        {
+            OwedFine = state.OwedFine - (share * cells.Count * FinePerTenthOfLitre),
+            StepsLeft = state.StepsLeft - 1,
+        };
     }
+
+    private long PouredAfter(long sharePerCell, int steps) => (long)((Int128)sharePerCell * steps / _stepsPerDay);
 }
