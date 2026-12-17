@@ -26,6 +26,19 @@ public sealed class WaterSimulation
         Load(snapshot);
     }
 
+    /// <summary>
+    /// As the other constructor, for a game whose systems withdraw water: <paramref name="systemIds"/> gives the text
+    /// id of each system, at the position of its number in the requests.
+    /// </summary>
+    public WaterSimulation(
+        IWaterSolver solver, WaterSolverParameters parameters, WaterSnapshot snapshot, IReadOnlyList<string> systemIds)
+        : this(solver, parameters, snapshot)
+    {
+    }
+
+    /// <summary>The water withdrawn and not yet returned, by system (hydrology, rule 12).</summary>
+    public WaterLedger Ledger { get; } = new([]);
+
     /// <summary>The world step the next <see cref="BeginStep"/> runs.</summary>
     public long NextStep => _nextStep;
 

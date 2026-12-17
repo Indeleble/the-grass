@@ -13,6 +13,15 @@ namespace TheGrass.Simulation.Water;
 /// </param>
 public sealed record WaterSnapshot(long NextStep, WaterState State, IReadOnlyList<WaterChunkSummary> PendingSummaries)
 {
+    /// <summary>The water each system has withdrawn and not yet returned, in units of 0.1 L, by system.</summary>
+    public IReadOnlyList<long> RetiredBalances { get; init; } = [];
+
+    /// <summary>
+    /// For each pending summary, the system of every position of the withdrawals of its step: a summary says how
+    /// much was served, not to whom. Empty when no step has asked for anything.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<int>> PendingWithdrawalSystems { get; init; } = [];
+
     /// <summary>A game about to run step 0: the first R steps plan with the summary of the initial state.</summary>
     public static WaterSnapshot Initial(WaterState state, WaterChunkSummary summary, int readDelaySteps)
     {

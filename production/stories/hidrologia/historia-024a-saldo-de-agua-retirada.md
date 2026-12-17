@@ -1,11 +1,11 @@
 # Historia 024a: Saldo de agua retirada y peticiones en vuelo
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-024a-saldo-de-agua-retirada
+> **Rama**: sesion/r250-hidrologia-024a
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -63,7 +63,13 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): con firmas que compilan y sin comportamiento, `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterLedgerTests|FullyQualifiedName~WaterSavingTests"` → 23 en rojo, 13 en verde. Aserciones que fallan, entre ellas:
+- `WaterLedgerTests.Return_WithinTheBalance_IsGrantedWhole` — `Assert.Equal() Failure: Values differ · Expected: 60000 · Actual: 0`
+- `WaterLedgerTests.ReturnToTheSoil_FillsTheGapAndSendsTheRestToTheSheet(10, 10, 5, 0, 5)` — `Expected: SoilReturn { ToSoilUnits = 0, ToSheetUnits = 50000 } · Actual: SoilReturn { ToSoilUnits = 0, ToSheetUnits = 0 }`
+- `WaterLedgerTests.Balance_RisesByWhatWasServed_InTheStepThatUsesTheSummaryRStepsLater` — `Expected: 75000 · Actual: 0`
+- `WaterLedgerTests.Balance_DoesNotRise_WhenTheSummaryOnlyArrivesFromTheSolver` — `Assert.Equal() Failure: Collections differ · Expected: [1, 0] · Actual: []`
+- `WaterLedgerTests.Hash_IncludesWhoWaitsForEachPosition` — `Assert.NotEqual() Failure: Values are equal`
+- `WaterSavingTests.Section_RoundTrips_UnderItsEnglishNameAndVersion` — `Expected: 3 · Actual: 2`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
