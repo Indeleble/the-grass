@@ -1,11 +1,11 @@
 # Historia 022: Ocupación y bloqueo por canal de la región, publicados
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: sesion/dev-herramientas-022
+> **Rama**: sesion/r244-herramientas-022
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
 
@@ -41,7 +41,15 @@ Producción: 3, con tope de 5.
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación.
+
+**Fallo inicial** (solo tests y los dos ids de capa, sin comportamiento; compila):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ToolRegionGroundRulesTests"` → 16 fallan, 0 pasan. Aserciones que fallan:
+- `Publish_ARegionOfChunksThreeAndFour_CarriesTheLockOfThoseTwoAndNoOther` (CA-H022-1): `Assert.Equal() Failure: Collections differ · Expected: [3, 4] · Actual: []`
+- `Publish_ANewChannelOnAFaceOfTheWesternChunk_SendsTheLockAgain` (CA-H022-2): `Expected: [4] · Actual: []`
+- `Publish_TheLockOfEachCell_IsThatOfTheReader` (CA-H022-1): `Assert.Single() Failure: The collection did not contain any matching items`
+
+**Verde final**: —
 
 ## Dependencias
 - Depende de: 014b (hecha).

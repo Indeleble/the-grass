@@ -15,6 +15,15 @@ public static class TerrainViewLayers
     private const int FirstColumnLayer = 16;
     private const int FirstFillLayer = 32;
 
+    // What else a work order asks of the cells of the tool's region (ADR-0016 D8), below the fills, which have no end.
+    private const int FirstGroundRuleLayer = 24;
+
+    /// <summary>The bits of <see cref="CellOccupancy"/> of each cell, a <see cref="byte"/>.</summary>
+    public static LayerId Occupancy { get; } = new(FirstGroundRuleLayer);
+
+    /// <summary>Whether a channel locks the column of each cell, a <see cref="byte"/>: 1 if it does, 0 if not.</summary>
+    public static LayerId ColumnLock { get; } = new(FirstGroundRuleLayer + 1);
+
     /// <summary>The substrate of the top layer of each cell, a <see cref="byte"/>.</summary>
     public static LayerId ColumnTopSubstrate { get; } = new(FirstColumnLayer);
 
