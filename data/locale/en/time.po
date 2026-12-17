@@ -1,0 +1,42 @@
+# Texts of the calendar and of the clock on screen (ADR-0027 D2 and D4).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. A date without its time.
+msgid "ui.calendar.date"
+msgstr "Day {day}, {season}"
+
+#. A date with the 24-hour time, as the clock on screen shows it.
+msgid "ui.calendar.date_time"
+msgstr "Day {day}, {season} · {time}"
+
+#. The 24-hour time; both parts arrive with two digits.
+msgid "ui.calendar.time"
+msgstr "{hour}:{minute}"
+
+#. The year of the game, counted from 1.
+msgid "ui.calendar.year"
+msgstr "Year {year}"
+
+#. Name of a season, as a date gives it.
+msgid "seasons.spring.name"
+msgstr "Spring"
+
+msgid "seasons.summer.name"
+msgstr "Summer"
+
+msgid "seasons.autumn.name"
+msgstr "Autumn"
+
+msgid "seasons.winter.name"
+msgstr "Winter"
+
+#. State of the clock on screen while time does not run.
+msgid "ui.time.paused.label"
+msgstr "Paused"
+
+#. State of the clock on screen while time runs: the speed as a multiple of the normal one.
+msgid "ui.time.speed.label"
+msgstr "{speed, number}x"

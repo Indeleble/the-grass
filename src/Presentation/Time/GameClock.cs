@@ -33,6 +33,9 @@ public sealed class GameClock : IDisposable
         _closeRenderThread = closeRenderThread;
     }
 
+    /// <summary>What the clock on screen shows, as of the last frame.</summary>
+    public ClockReadout Readout => _steps.Readout;
+
     public void Resume() => _asked.Add(new TimeInput(TimeAction.Resume));
 
     public void Pause() => _asked.Add(new TimeInput(TimeAction.Pause));
