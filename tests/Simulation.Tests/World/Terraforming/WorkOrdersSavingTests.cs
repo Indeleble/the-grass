@@ -20,8 +20,8 @@ namespace TheGrass.Simulation.Tests.World.Terraforming;
 
 public sealed class WorkOrdersSavingTests
 {
-    // Taken from WriteState before WorkOrders could be saved (CA-T022a-7).
-    private const ulong HashBeforeSaving = 9_734_111_454_848_766_720;
+    // Pins the encoding of the hash (CA-T022a-7). Changed on purpose by story 040, which hashes content by text id.
+    private const ulong PinnedHash = 2_317_444_176_730_949_288;
 
     private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
     private static readonly string[] WallMaterials = ["stone", "wood"];
@@ -249,7 +249,7 @@ public sealed class WorkOrdersSavingTests
         OrderWithASegmentInEachState(orders);
         WallsAndAnOpenStep(orders);
 
-        Assert.Equal(HashBeforeSaving, Hash(orders));
+        Assert.Equal(PinnedHash, Hash(orders));
     }
 
     private static WorkOrders New() =>
