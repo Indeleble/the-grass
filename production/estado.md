@@ -30,10 +30,26 @@ Fuente única y corta del estado actual. La actualiza la sesión principal al in
 - Anteriores: en el mismo archivo, D1 a D65; `decisiones-2026-12-07.md` y `decisiones-2026-12-05.md`.
 
 ## Siguiente
+> **Para la sesión que organiza (nota del 2026-12-17):** el usuario cambió la cola (D129) en otra sesión, que **no ha lanzado nada ni va a lanzar**. Qué se lanza, cuándo y en qué parejas lo organizas tú. Te encuentras:
+> - La cola nueva, justo debajo. Manda sobre el orden de los puntos 1 a 4.
+> - Dos fichas nuevas sin revisar por `/story-readiness`: herramientas 026 y 027. Archivos contados antes de existir `ValleyView.cs` (lo crea render 019a): recontar al desbloquearlas.
+> - Generación 021: revisar y reescribir la ficha antes de lanzarla, con la nota D60 que ya lleva.
+> - Lo que frena el paso a es remedir el p99 de render 017, que pide la máquina en reposo.
+> - Obra al instante: ya lo hace el modo de validación (`ValidationModeExecutor`, caminos 010c); no hace falta historia. Montaje 019b sigue haciendo falta para que alguien llame a `RoadWorkProgress.Advance`.
+> - Posible desfase: `GameSession` ya monta `SessionTerraforming`, pero la épica de montaje da la 020b por bloqueada. Conciliar antes de lanzar esa rama.
+> - Los cambios de esta nota y de D129 (estado, decisiones, épica de herramientas, fichas herramientas 026 y 027, ficha de generación 021) están **sin commit en `main`**.
+
+**Primer hito visible (D129, 2026-12-17): agua y tiempo.** Valle con río, pausa y velocidades, caminos trazables que se construyen al instante. MVP sin colonos. Orden:
+- a. Remedir el p99 de render 017 → render 019a → 019b (valle en pantalla con cámara).
+- b. Tras 019b: render 026 (dibujar el agua) y herramientas 026 → 027 (pausa, velocidades y reloj).
+- c. En paralelo: generación 021 (empezar con el río lleno). Figura bloqueada por un motivo caducado: **revisar la ficha contra el código antes de lanzarla**.
+- d. En paralelo: la ruta hacia un camino construido (punto 1) y las ★ de `herramientas-de-trazado` hasta 018b-2 y render 023.
+- Se retrasa hasta después del hito: ficha de consulta (herramientas 019 a 021), hidrología que no haga falta para ver correr el río, menú, semilla, guardar y cargar, cancelar y demoler desde la interfaz.
+
 Épicas aplazadas el 2026-12-16 (no se lanzan hasta el primer hito visible): `muros-editables` (030-1 a 038) y `pasarelas` (018, 029a a 029g, 010d). Terraformación y caminos, congeladas.
 1. Ruta hacia un camino construido (fichas partidas el 2026-12-16): ola 1 en paralelo, terraformación 022a y 022b, caminos 021a, montaje 019p; montaje 020a en serie por `Session/`; luego 020b, 019a y 019b (renuevan línea base con OK). Fuera de la ruta: caminos 021b y 020, montaje 019c, caminos 022, terraformación 023.
 2. Ruta hacia ver el valle: render 027 y 028a hechas; falta remedir el p99 de la 017 con la máquina en reposo (criterio previo de la 019a), 019a/019b/019c, 028b, 020, 022 y 023 (herramientas 013a → 013b y 015 → 016, 017 → 018). Capturas de render 027 por revisar (`production/informes/capturas/2026-12-16-render-027-*`).
-3. Hidrología (se hace entera, fichas partidas el 2026-12-16): ya, en paralelo, 021, 022, 023, 024, 026 y 028; después 032a → 032b, 033a/b, 034a/b, 035 a 039 y 046 tras render 026.
+3. Hidrología (se hace entera, pero **detrás del hito de D129**; fichas partidas el 2026-12-16): en paralelo, 021, 022, 023, 024, 026 y 028; después 032a → 032b, 033a/b, 034a/b, 035 a 039 y 046 tras render 026.
 4. Terraformación 039 (D126, afloramiento sobre roca como pared y fuga de `GiveUpBattersOver`); registrar `terraforming.release_ended_order` al cablear ADR-0029.
 
 ## Sin historia o sin decidir

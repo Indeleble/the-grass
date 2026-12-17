@@ -1,7 +1,7 @@
 # Historia 021: Asentamiento del agua
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Bloqueada — hidrología y el solver del agua no existen todavía
+> **Estado**: Bloqueada — por revisar contra el código antes de lanzarla: hidrología y el solver ya existen (el motivo original caducó) y la lista de archivos es del 2026-12-10. Entra en el primer hito visible (D129)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
