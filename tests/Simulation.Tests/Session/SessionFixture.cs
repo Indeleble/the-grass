@@ -63,7 +63,8 @@ internal static class SessionFixture
         return new InitialTerrain
         {
             Shape = new GridShape(MapSide, MapSide, ChunkSide),
-            SubstrateIds = ["substrate.earth"],
+            // One of data/: terraforming reads the substrates of the map from the catalogue.
+            SubstrateIds = ["silt"],
             Surface = levels,
             ReferenceSurface = levels,
             TopLayerSubstrate = new byte[MapSide * MapSide],

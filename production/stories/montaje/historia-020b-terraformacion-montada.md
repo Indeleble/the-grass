@@ -1,11 +1,11 @@
 # Historia 020b: La terraformación montada en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a terraformación 040)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-montaje-020b
+> **Rama**: sesion/r243-montaje-020b
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
@@ -60,7 +60,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionTerraformingTests|FullyQualifiedName~ProcessOrderGoldenTests|FullyQualifiedName~GameSessionTests.Build_ClosesTheRegistry|FullyQualifiedName~GameSessionTests.Build_RegistersTheStates"`, con firmas vacías y compilando.
+- `ProcessOrderGoldenTests.Order_OfTheProcessesOfTheRoot_IsThisOne`: `Assert.Equal() Failure: Collections differ at index 1` · `Expected: "Commands: terraforming.validation_executor"` · `Actual: "Commands: terrain.changes"`.
+- `SessionTerraformingTests.TheStatesOfTerraforming_AreInTheSave(world.terraforming.stockpiles)`: `Assert.Contains() Failure: Item not found in collection` · `Not found: "world.terraforming.stockpiles"`.
+- Los que envían comandos: `System.ArgumentException : Command type 'ConfirmWorkOrderCommand' is not registered.`
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

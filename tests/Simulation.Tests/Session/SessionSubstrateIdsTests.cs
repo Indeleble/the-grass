@@ -10,7 +10,7 @@ namespace TheGrass.Simulation.Tests.Session;
 public sealed class SessionSubstrateIdsTests
 {
     // Not in alphabetical order, so that a list sorted on the way out is told apart.
-    private static readonly string[] Ids = ["substrate.sand", "substrate.earth", "substrate.clay"];
+    private static readonly string[] Ids = ["sand", "silt", "clay"];
 
     // CA-H028a-1
     [Fact]

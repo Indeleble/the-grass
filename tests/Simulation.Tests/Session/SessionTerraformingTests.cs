@@ -1,0 +1,464 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.Session;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Session;
+
+/// <summary>Terraforming mounted in the root (story montaje-020b), with the content of data/ and no doubles of it.
+/// </summary>
+public sealed class SessionTerraformingTests
+{
+    private const int Side = 32;
+    private const int Ground = 100_000;
+    private const int TargetLevel = Ground - 3_000;
+    private const int R = 8;
+
+    // Far from both closings of the day, and a whole number of nothing in particular.
+    private const int MidDay = 101;
+
+    // CA-MON020b-1
+    [Fact]
+    public void Build_GivesEveryCommandOfTerraformingAHandler()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var variant = new LotVariant(0, [], default);
+        var missing = new List<string>();
+
+        void Sendable<TCommand>(TCommand command)
+            where TCommand : struct
+        {
+            var error = Record.Exception(() => session.Commands.CheckSendable(CommandOrigin.System, in command));
+            if (error is InvalidOperationException)
+            {
+                missing.Add(error.Message);
+            }
+        }
+
+        Sendable(new ConfirmWorkOrderCommand([new TargetCell(Cell(3, 3), new Elevation(TargetLevel))]));
+        Sendable(new ApplySegmentCommand(new SegmentId(1), 0, false));
+        Sendable(new CancelWorkOrderCommand(new WorkOrderId(1)));
+        Sendable(new ReserveEarthCommand([new SegmentId(1)]));
+        Sendable(new ReleaseEndedOrderCommand(new WorkOrderId(1)));
+        Sendable(new ReleaseStalledEarthCommand([new StalledFill(new SegmentId(1), default)], 1));
+        Sendable(new DemolishWallCommand(new WallId(1)));
+        Sendable(new PlaceStockpileCommand([Cell(3, 3)]));
+        Sendable(new PrepareStockpileCommand(new StockpileId(1)));
+        Sendable(new StockpileReceiveCommand(new SiteId(1), new StockpileId(1), variant, 1));
+        Sendable(new EmptyStockpileCommand(new StockpileId(1)));
+        Sendable(new RetireStockpileCommand(new StockpileId(1)));
+
+        Assert.Empty(missing);
+    }
+
+    // CA-MON020b-1: the check Build makes, on the registry of the game.
+    [Theory]
+    [InlineData("terraforming.confirm")]
+    [InlineData("terraforming.apply_segment")]
+    [InlineData("terraforming.demolish_wall")]
+    [InlineData("terraforming.stockpile_receive")]
+    public void RequireCodecs_WithoutThoseOfTerraforming_NamesTheCommand(string textId)
+    {
+        var types = GameSession.Build(SessionFixture.Request()).CommandTypes;
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => SessionCommands.RequireCodecs(types, new CommandCodecs(types)));
+
+        Assert.Contains($"'{textId}'", error.Message, StringComparison.Ordinal);
+    }
+
+    // CA-MON020b-2: confirmed and sent in step 0, applied in phase 1 of step 1 and in the changes of that step.
+    [Fact]
+    public void AConfirmedCut_ChangesTheHeightInPhaseOneOfTheNextStep()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        Confirm(session);
+
+        SessionFixture.Run(session, 1);
+        Assert.Equal(Ground, session.Terrain.Surface(Cell(16, 16)).Units);
+
+        SessionFixture.Run(session, 1);
+        Assert.Equal(TargetLevel, session.Terrain.Surface(Cell(16, 16)).Units);
+        var changes = session.Terrain.ChangeRecorder.Changes;
+        Assert.Equal(1, changes.Step);
+        Assert.Contains(Cell(16, 16), changes.ChangedCells.ToArray());
+    }
+
+    // CA-MON020b-3
+    [Fact]
+    public void Confirm_OfACut_EndsFinishedWithWhatWasDugInAnAutomaticStockpile()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        Confirm(session);
+
+        SessionFixture.Run(session, 10);
+
+        var terraforming = session.Terraforming;
+        Assert.True(terraforming.Orders.TryGetState(new WorkOrderId(1), out var state));
+        Assert.Equal(WorkOrderState.Finished, state);
+        Assert.Equal(TargetLevel, session.Terrain.Surface(Cell(16, 16)).Units);
+        var piles = terraforming.Stockpiles.Ids.Select(id => Pile(terraforming, id)).ToArray();
+        Assert.NotEmpty(piles);
+        Assert.All(piles, pile => Assert.True(pile.IsAutomatic));
+        Assert.True(terraforming.Stockpiles.Ids.Sum(terraforming.Stockpiles.ContentOf) > 0);
+        Assert.Empty(session.ConservationViolations);
+    }
+
+    // CA-MON020b-4: saved with the order confirmed and its cut not applied yet.
+    [Fact]
+    public void AnOrderHalfDone_SavedLoadedAndContinued_GivesTheSameHash()
+    {
+        var played = GameSession.Build(SessionFixture.Request());
+        Confirm(played);
+        SessionFixture.Run(played, 1);
+
+        var loaded = Loaded(played, SessionFixture.Request());
+        SessionFixture.Run(played, 10);
+        SessionFixture.Run(loaded, 10);
+
+        Assert.True(loaded.Terraforming.Orders.TryGetState(new WorkOrderId(1), out var state));
+        Assert.Equal(WorkOrderState.Finished, state);
+        Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+    }
+
+    // CA-MON020b-4: every section of terraforming is in the hash.
+    [Theory]
+    [InlineData("world.terraforming.work_orders")]
+    [InlineData("world.terraforming.stockpiles")]
+    [InlineData("world.terraforming.outcrops")]
+    [InlineData("world.terraforming.sheet_requests")]
+    public void TheStatesOfTerraforming_AreInTheSave(string systemId)
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+
+        Assert.Contains(systemId, session.World.SavableStates().Select(state => state.SystemId));
+    }
+
+    // CA-MON020b-5
+    [Fact]
+    public void Outcrops_OfACreatedAndOfALoadedWorld_AreThoseOfGeneration()
+    {
+        var created = GameSession.Build(WithOutcrops());
+
+        var loaded = Loaded(created, WithOutcrops());
+
+        foreach (var session in new[] { created, loaded })
+        {
+            var outcrops = session.Terraforming.Outcrops;
+            Assert.Equal(["outcrop-0", "outcrop-1"], outcrops.Ids);
+            Assert.Equal(new Volume(5_000_000), outcrops.VolumeOf("outcrop-1"));
+            Assert.Equal(new Elevation(Ground - 700), outcrops.BaseOf(Cell(20, 4)));
+        }
+    }
+
+    // CA-MON020b-6
+    [Fact]
+    public void RoadFootprints_AreTheAbsentOnesUntilTheyAreReplaced()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+
+        Assert.Same(AbsentRoadFootprints.Instance, session.RoadFootprints.Target);
+    }
+
+    // CA-MON020b-6: the automatic stockpile keeps off the roads of the reader put in afterwards.
+    [Fact]
+    public void RoadFootprints_Replaced_AreWhatTerraformingReads()
+    {
+        var free = GameSession.Build(SessionFixture.Request());
+        Confirm(free);
+        SessionFixture.Run(free, 10);
+        var taken = PileCells(free);
+        Assert.NotEmpty(taken);
+
+        var session = GameSession.Build(SessionFixture.Request());
+        session.RoadFootprints.Target = new Roads(taken);
+        Confirm(session);
+        SessionFixture.Run(session, 10);
+
+        Assert.NotEmpty(PileCells(session));
+        Assert.Empty(PileCells(session).Intersect(taken));
+    }
+
+    // CA-MON020b-7
+    [Fact]
+    public void RoadWorkOrders_AreThoseOfTheOrdersOfTheGame()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        Confirm(session);
+        SessionFixture.Run(session, 1);
+
+        Assert.True(session.Terraforming.RoadWorkOrders.TryGetState(new WorkOrderId(1), out var state));
+        Assert.Equal(WorkOrderState.ConfirmedNotStarted, state);
+    }
+
+    // CA-MON020b-8
+    [Fact]
+    public void Sheet_WithoutStockpiles_IsNotAskedForDuringTheDay()
+    {
+        var water = new FloodedSolver { FloodsFrom = 0 };
+        var session = GameSession.Build(water.Request());
+
+        SessionFixture.Run(session, MidDay);
+
+        Assert.Empty(water.SheetsAskedAt);
+    }
+
+    // CA-MON020b-8
+    [Fact]
+    public void Sheet_WithAStockpileInADryChunk_IsNotAskedForDuringTheDay()
+    {
+        var water = new FloodedSolver { FloodsFrom = 0 };
+        var session = GameSession.Build(water.Request());
+        Place(session, Cell(28, 28));
+
+        SessionFixture.Run(session, MidDay);
+
+        Assert.Empty(water.SheetsAskedAt);
+    }
+
+    // CA-MON020b-8: the request follows water.publish of the step that sees the water, so the next 2c serves it.
+    [Fact]
+    public void Sheet_WithAStockpileInAWetChunk_IsAskedForInThatStep()
+    {
+        var water = new FloodedSolver { FloodsFrom = MidDay };
+        var session = GameSession.Build(water.Request());
+        Place(session, Cell(4, 4));
+
+        SessionFixture.Run(session, MidDay + R);
+        Assert.Empty(water.SheetsAskedAt);
+
+        SessionFixture.Run(session, 2);
+        Assert.Equal([MidDay + R + 1], water.SheetsAskedAt);
+    }
+
+    // CA-MON020b-8
+    [Fact]
+    public void AFloodOverAStockpile_IsSeenWithinTwoDelaysAndAStep()
+    {
+        var water = new FloodedSolver { FloodsFrom = MidDay };
+        var session = GameSession.Build(water.Request());
+        Place(session, Cell(4, 4));
+
+        SessionFixture.Run(session, MidDay);
+        Assert.False(Pile(session.Terraforming, new StockpileId(1)).IsWet);
+
+        // Up to and including the step MidDay + 2R + 1.
+        SessionFixture.Run(session, (2 * R) + 2);
+        Assert.True(Pile(session.Terraforming, new StockpileId(1)).IsWet);
+    }
+
+    // CA-MON020b-8: the photo of the day close must not be held back by a sheet asked for a stockpile, whatever
+    // the step the water came at.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(5)]
+    [InlineData(7)]
+    public void Sheet_AskedForAStockpile_LeavesThePhotoOfEachDayCloseInItsStep(int phase)
+    {
+        var water = new FloodedSolver { FloodsFrom = MidDay + phase };
+        var session = GameSession.Build(water.Request());
+        Place(session, Cell(4, 4));
+        var closings = Enumerable.Range(0, 2 * 1_440)
+            .Where(step => session.Calendar.DateAt(step + 1).SecondOfDay == 0)
+            .ToArray();
+
+        // Past the deferred evaluation of the second close, which throws without its photo.
+        SessionFixture.Run(session, closings[1] + R + 2);
+
+        Assert.Equal(closings[1] + R + 2, session.World.StepCount);
+        Assert.All(closings[..2], closing => Assert.Contains(closing, water.SheetsAskedAt));
+    }
+
+    // CA-MON020b-8
+    [Fact]
+    public void SavedBetweenTheRequestAndTheArrival_LoadedAndContinued_GivesTheSameHash()
+    {
+        var water = new FloodedSolver { FloodsFrom = MidDay };
+        var played = GameSession.Build(water.Request());
+        Place(played, Cell(4, 4));
+        SessionFixture.Run(played, MidDay + R + 3);
+        Assert.NotEmpty(water.SheetsAskedAt);
+
+        var loaded = Loaded(played, new FloodedSolver { FloodsFrom = MidDay }.Request());
+        SessionFixture.Run(played, 3 * R);
+        SessionFixture.Run(loaded, 3 * R);
+
+        Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+    }
+
+    private static CellIndex Cell(int x, int z) => new((z * Side) + x);
+
+    private static void Confirm(GameSession session) =>
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(Cell(16, 16), new Elevation(TargetLevel))]));
+
+    private static void Place(GameSession session, CellIndex cell) =>
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(new PlaceStockpileCommand([cell]));
+
+    private static Stockpile Pile(SessionTerraforming terraforming, StockpileId id)
+    {
+        Assert.True(terraforming.Stockpiles.TryGet(id, out var stockpile));
+        return stockpile;
+    }
+
+    private static CellIndex[] PileCells(GameSession session) =>
+        [.. session.Terraforming.Stockpiles.Ids.SelectMany(id => Pile(session.Terraforming, id).Cells)];
+
+    private static SessionRequest WithOutcrops()
+    {
+        var request = SessionFixture.Request();
+        return request with
+        {
+            Terrain = request.Terrain with
+            {
+                Outcrops =
+                [
+                    Outcrop("outcrop-0", Cell(10, 4), Ground - 500, 3_000_000),
+                    Outcrop("outcrop-1", Cell(20, 4), Ground - 700, 5_000_000),
+                ],
+            },
+        };
+    }
+
+    private static InitialOutcrop Outcrop(string id, CellIndex cell, int baseUnits, long cubicCentimetres) =>
+        new(id, [new InitialOutcropCell(cell, baseUnits)], new Volume(cubicCentimetres));
+
+    private static GameSession Loaded(GameSession played, SessionRequest request)
+    {
+        var sections = played.Saves.RequestSave(SaveMode.Frozen).Sections!;
+        var loaded = GameSession.Build(request with
+        {
+            LoadsASave = true,
+            CompletedSteps = played.World.StepCount,
+        });
+        SaveCoordinator.Restore(sections, loaded.World, new SameContent());
+        return loaded;
+    }
+
+    private sealed class SameContent : ILoadContext
+    {
+        public SaveHeader Header => throw new NotSupportedException();
+
+        public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds)
+        {
+            var resources = SessionBase.TableOf<ResourceDefinition>(SessionFixture.Content);
+            return table == "resources"
+                ? [.. savedTextIds.Select(resources.IdOf)]
+                : [.. Enumerable.Range(0, savedTextIds.Count)];
+        }
+    }
+
+    private sealed class Roads(IReadOnlyCollection<CellIndex> cells) : IRoadFootprintReader
+    {
+        public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) => cells.Contains(cell)
+            ? [new RoadSegmentFootprint(1, new RoadGroupId(1), RoadSegmentStatus.Built, [cell], [cell], [], [])]
+            : [];
+    }
+
+    /// <summary>The dry twin, which from a step on reports water in the first chunk and hands over sheets with it.
+    /// </summary>
+    private sealed class FloodedSolver
+    {
+        // A sheet counts 40 units to the millimetre over a cell of 2 x 2 m: 500 mm.
+        private const int FloodUnits = 500 * 40;
+
+        public long FloodsFrom { get; init; }
+
+        public List<int> SheetsAskedAt { get; } = [];
+
+        public SessionRequest Request()
+        {
+            var request = SessionFixture.Request();
+            return request with
+            {
+                Ports = request.Ports with
+                {
+                    WaterSolver = (shape, bed, parameters) =>
+                        new Solver(this, DryRiverSolver.Make(shape, bed, parameters), shape),
+                },
+            };
+        }
+
+        private WaterChunkSummary Wet(WaterChunkSummary summary, GridShape shape)
+        {
+            var chunks = Enumerable.Range(0, summary.ChunkCount)
+                .Select(chunk => summary.At(new TerrainChunk(chunk)))
+                .ToArray();
+            if (summary.Step >= FloodsFrom)
+            {
+                var first = shape.ChunkOf(Cell(4, 4)).Value;
+                chunks[first] = chunks[first] with { WetCells = 1 };
+            }
+
+            return new WaterChunkSummary(summary.Step, chunks);
+        }
+
+        private WaterSheet Wet(WaterSheet sheet, GridShape shape)
+        {
+            if (sheet.Step < FloodsFrom)
+            {
+                return sheet;
+            }
+
+            var water = new int[shape.CellCount];
+            water[Cell(4, 4).Value] = FloodUnits;
+            return sheet with { Water = water };
+        }
+
+        private sealed class Solver(FloodedSolver owner, IWaterSolver inner, GridShape shape) : IWaterSolver
+        {
+            public void Load(WaterState state) => inner.Load(state);
+
+            public void BeginStep(long worldStep, WaterStepInput input, int substeps) =>
+                inner.BeginStep(worldStep, input, substeps);
+
+            public int Advance(int maxSubsteps) => inner.Advance(maxSubsteps);
+
+            public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary)
+            {
+                var taken = inner.TryTakeSummary(worldStep, out summary);
+                if (taken)
+                {
+                    summary = owner.Wet(summary, shape);
+                }
+
+                return taken;
+            }
+
+            public WaterChunkSummary WaitSummary(long worldStep) => owner.Wet(inner.WaitSummary(worldStep), shape);
+
+            public void RequestSheet(long worldStep)
+            {
+                owner.SheetsAskedAt.Add((int)worldStep);
+                inner.RequestSheet(worldStep);
+            }
+
+            public bool TryTakeSheet(out WaterSheet sheet)
+            {
+                var taken = inner.TryTakeSheet(out sheet);
+                if (taken)
+                {
+                    sheet = owner.Wet(sheet, shape);
+                }
+
+                return taken;
+            }
+
+            public WaterSheet WaitSheet(long worldStep) => owner.Wet(inner.WaitSheet(worldStep), shape);
+
+            public WaterState ExportState() => inner.ExportState();
+
+            public void Dispose() => inner.Dispose();
+        }
+    }
+}

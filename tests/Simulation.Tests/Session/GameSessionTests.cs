@@ -46,6 +46,11 @@ public sealed class GameSessionTests
                 "resources.cancel_reservation", "resources.deliver", "resources.enter", "resources.enter_loose",
                 "resources.enter_transit", "resources.leave", "resources.pick_up", "resources.release_commitment",
                 "resources.remove_storage", "resources.reserve", "resources.set_storage_availability",
+                "terraforming.apply_segment", "terraforming.cancel", "terraforming.confirm",
+                "terraforming.demolish_wall", "terraforming.empty_stockpile", "terraforming.place_stockpile",
+                "terraforming.prepare_stockpile", "terraforming.release_ended_order",
+                "terraforming.release_stalled_earth", "terraforming.reserve_earth", "terraforming.retire_stockpile",
+                "terraforming.stockpile_receive",
             ],
             session.CommandTypes.Registrations.Select(command => command.Declaration.TextId)
                 .Order(StringComparer.Ordinal));
@@ -290,7 +295,8 @@ public sealed class GameSessionTests
         Assert.Equal(
             [
                 "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "settlers.lifecycle",
-                "settlers.needs", "water", "world.terrain",
+                "settlers.needs", "water", "world.terraforming.outcrops", "world.terraforming.sheet_requests",
+                "world.terraforming.stockpiles", "world.terraforming.work_orders", "world.terrain",
             ],
             session.World.SavableStates().Select(state => state.SystemId));
         Assert.NotNull(session.Saves.RequestSave(SaveMode.Frozen).Sections);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Water;
@@ -55,6 +56,14 @@ public sealed class PublishedStockpileWater(WaterPublication water) : IStockpile
     // Whole millimetres downwards: rounding up would call water what is not yet seen as water.
     public int DepthMm(CellIndex cell) =>
         water.Sheet is { } sheet ? sheet.Water.Span[cell.Value] / UnitsPerMillimetre : 0;
+}
+
+/// <summary>The roads terraforming asks about, whoever they turn out to be: they are mounted after it.</summary>
+public sealed class DeferredRoadFootprints(IRoadFootprintReader target) : IRoadFootprintReader
+{
+    public IRoadFootprintReader Target { get; set; } = target;
+
+    public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) => throw new NotImplementedException();
 }
 
 /// <summary>No automatic stockpile on a road nor on a stockpile under water.</summary>
