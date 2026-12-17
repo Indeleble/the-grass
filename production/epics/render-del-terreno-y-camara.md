@@ -60,7 +60,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 017 | Subida por fotograma | Integración | Implementada | 0017, 0010 | P-T |
 | 018 | Entrada de Godot | Integración | Hecha | 0011 | P-I |
 | 019 | Escena del valle (índice de 019a a 019c) | Visual | Partida | 0011, 0017, 0019 | P-S |
-| 019a | El valle en pantalla (primer hito) | Visual | Bloqueada (027, remedición del p99 de la 017, P-S) | 0017, 0010, 0019, 0029 | P-S |
+| 019a | El valle en pantalla (primer hito) | Visual | Bloqueada (remedición del p99 de la 017, P-S) | 0017, 0010, 0019, 0029 | P-S |
 | 019b | La cámara en el valle | Visual | Bloqueada (019a) | 0011, 0017, 0029 | P-T, P-S |
 | 019c | Presupuesto de fotograma del valle | Integración | Bloqueada (019b) | 0017, 0007, 0029 | P-V, P-S |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b, 028b) | 0017 | P-T, P-S |
