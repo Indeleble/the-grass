@@ -155,6 +155,134 @@ public sealed class Walls
         }
     }
 
+    internal sealed record SavedRows(
+        OwnedRows<WallId> Table,
+        WorkOrderId[] Owners,
+        StepDirection[] Facings,
+        byte[] Materials,
+        ImmutableArray<CellIndex>[] Cells,
+        ImmutableArray<WallSection>[] Sections,
+        Elevation?[] FlatCrowns);
+
+    internal SavedRows CopyRows()
+    {
+        _table.EnsureNoMarkedRows();
+        var crowns = new Elevation?[_table.Count];
+        for (var row = 0; row < crowns.Length; row++)
+        {
+            crowns[row] = _tops[row].FlatCrown;
+        }
+
+        return new SavedRows(
+            new OwnedRows<WallId>(_table.NextId, _table.Ids.ToArray()),
+            _orders.Owners.Rows.ToArray(),
+            _facings.Rows.ToArray(),
+            _materials.Rows.ToArray(),
+            _cells.Rows.ToArray(),
+            _sections.Rows.ToArray(),
+            crowns);
+    }
+
+    internal static void WriteRows(ICanonicalWriter writer, SavedRows rows, WorkOrderContentWriter content)
+    {
+        WorkOrderContentWriter.WriteTable(writer, rows.Table);
+        for (var row = 0; row < rows.Table.Ids.Length; row++)
+        {
+            writer.Write(rows.Owners[row].Value);
+            writer.Write((byte)rows.Facings[row]);
+            content.WriteWallMaterial(writer, rows.Materials[row]);
+            writer.WriteCount(rows.Cells[row].Length);
+            foreach (var cell in rows.Cells[row])
+            {
+                writer.Write(cell.Value);
+            }
+
+            writer.WriteCount(rows.Sections[row].Length);
+            foreach (var (cell, bottom, crown, segment) in rows.Sections[row])
+            {
+                writer.Write(cell.Value);
+                writer.Write(bottom.Units);
+                writer.Write(crown.Units);
+                writer.Write(segment.Value);
+            }
+
+            writer.Write(rows.FlatCrowns[row] is not null);
+            writer.Write(rows.FlatCrowns[row]?.Units ?? 0);
+        }
+    }
+
+    /// <exception cref="InvalidDataException">No save writes this.</exception>
+    internal static SavedRows ReadRows(ICanonicalReader reader, WorkOrderContentReader content)
+    {
+        var table = TableImport.ReadOwnedRows<WallId>(reader);
+        var count = table.Ids.Length;
+        var rows = new SavedRows(
+            table, new WorkOrderId[count], new StepDirection[count], new byte[count],
+            new ImmutableArray<CellIndex>[count], new ImmutableArray<WallSection>[count], new Elevation?[count]);
+        for (var row = 0; row < count; row++)
+        {
+            rows.Owners[row] = new WorkOrderId(reader.ReadInt64());
+            rows.Facings[row] = (StepDirection)reader.ReadByte();
+            WorkOrderContentReader.Require(
+                Enum.IsDefined(rows.Facings[row]), $"wall {table.Ids[row].Value} faces no direction");
+            rows.Materials[row] = content.ReadWallMaterial(reader);
+            rows.Cells[row] = LoadCells(reader);
+            rows.Sections[row] = LoadSections(reader);
+            var hasFlatCrown = reader.ReadBoolean();
+            var crown = new Elevation(reader.ReadInt32());
+            rows.FlatCrowns[row] = hasFlatCrown ? crown : null;
+        }
+
+        return rows;
+    }
+
+    private static ImmutableArray<CellIndex> LoadCells(ICanonicalReader reader)
+    {
+        var cells = new CellIndex[reader.ReadCount()];
+        for (var i = 0; i < cells.Length; i++)
+        {
+            cells[i] = LoadCell(reader);
+        }
+
+        return [.. cells];
+    }
+
+    private static CellIndex LoadCell(ICanonicalReader reader)
+    {
+        var value = reader.ReadInt32();
+        WorkOrderContentReader.Require(value >= 0, $"{value} is not a cell of a wall");
+        return new CellIndex(value);
+    }
+
+    private static ImmutableArray<WallSection> LoadSections(ICanonicalReader reader)
+    {
+        var sections = new WallSection[reader.ReadCount()];
+        for (var i = 0; i < sections.Length; i++)
+        {
+            var cell = LoadCell(reader);
+            var (bottom, crown) = (new Elevation(reader.ReadInt32()), new Elevation(reader.ReadInt32()));
+            var segment = reader.ReadInt64();
+            WorkOrderContentReader.Require(segment > 0, "a wall section is of no segment");
+            sections[i] = new WallSection(cell, bottom, crown, new SegmentId(segment));
+        }
+
+        return [.. sections];
+    }
+
+    internal void Restore(SavedRows rows)
+    {
+        TableImport.Restore(_table, rows.Table);
+        for (var row = 0; row < rows.Table.Ids.Length; row++)
+        {
+            _orders.SetOwner(row, rows.Owners[row]);
+            _facings[row] = rows.Facings[row];
+            _materials[row] = rows.Materials[row];
+            _cells[row] = rows.Cells[row];
+            _sections[row] = rows.Sections[row];
+            _tops[row] = new Top(rows.FlatCrowns[row]);
+        }
+    }
+
     internal void WriteState(ICanonicalWriter writer)
     {
         TableExport.WriteOwnedRows(writer, _table);
