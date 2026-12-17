@@ -19,6 +19,8 @@ relacionados:
 
 # Transporte
 
+> **Cambio admin 2026-12-17** (aprobado por el usuario). Los porteadores **no existen desde el principio**: llegan con los organizadores (regla 2b). La capacidad de carga sale del atributo **Cuerpo** (donde este documento dice Fuerza) y la categoría Logística tiene Cuerpo de atributo de referencia (donde dice Resistencia).
+
 ## Resumen
 
 Lo que mueve la mercancía de un sitio a otro. Mira lo que hay que mover (montones sin recoger, almacenamientos con exceso o con un destino de más prioridad con hueco, material que pide una obra, traslados y vaciados) y lo reparte entre los **porteadores**, colonos que llevan una carga limitada por su Fuerza: van al origen, cargan, caminan hasta el destino y descargan. En el MVP todo es **a pie**. Animales, carros, caravanas y ferrocarril son fases posteriores y aquí solo se esbozan. El jugador no mueve nada ni ordena a nadie: crea las condiciones (almacenes, prioridades, límites, caminos, una zona de logística) y los porteadores hacen el resto.
@@ -70,6 +72,12 @@ Momento de referencia: el jugador sube la prioridad de la pila junto a las casas
    - Un porteador sin viaje que hacer espera en su sitio (la zona de logística o el campamento) y, si no hay demanda, está en ocio como cualquier genérico sin tarea (`colonos/trabajo`, caso 40; `colonos/ocio`).
    - **Jornada del puesto.** Hereda la jornada por defecto de la colonia, como el resto de puestos sin edificio (`colonos/trabajo`, regla 35). Este subsistema no declara jornada propia. (Decisión del usuario, 2026-11-30: pregunta 6.)
    - **Horas de trabajo.** Un porteador trabaja mientras ejecuta su viaje, incluida la ida al origen y la vuelta sin carga: «estar en el sitio» de un puesto de acarreo es «tener un viaje en curso» (este subsistema lo publica a trabajo). Es lo que hace crecer su habilidad de Logística. Un puesto de acarreo **no tiene sitio al que ir** para `colonos/trabajo`: trabajo no emite «ir al puesto» a estos puestos y solo este subsistema manda al porteador (intención `acarreo` al origen o al destino del viaje), sin que dos motivos compitan por él (C-B4, decisión del usuario, 2026-11-30). (Decisión del usuario, 2026-11-30: pregunta 8.)
+2b. **Cuándo hay porteadores** (Cambio admin 2026-12-17, decisión del usuario; manda sobre la regla 2, la regla 5 y la Visión general donde supongan porteadores desde el principio).
+   - **Sin organizador no hay porteadores.** Cada trabajador lleva lo que produce y va a por lo que necesita: dentro de su zona, entre zonas y hacia las obras (el constructor va a por su piedra). Es parte de su propio trabajo, con la capacidad de carga de F1 y el movimiento de `colonos/transporte`, y le quita tiempo de producir (`colonos/trabajo`, regla 41). El campamento no publica puestos de acarreo.
+   - **Una zona con organizador en activo** (`produccion/zonas`, regla 18) publica puestos de acarreo para las demandas **con origen y destino dentro de su alcance**, y los cubre con su propio aforo. Sus productores dejan de acarrear.
+   - **Las demandas entre zonas y hacia las obras** pasan a porteadores cuando existe una **zona urbana de dominio logística con organizador en activo**. Hasta entonces las hace el propio trabajador.
+   - **Si el organizador deja de estar en activo**, sus puestos de acarreo se retiran: los viajes sin cargar se cancelan, una carga en la mano se termina de llevar, y se vuelve al acarreo propio.
+   - El **almacén central** está previsto para más adelante y no está diseñado.
 3. **Modos de transporte** (esquema de `data/`, abierto a mods). Un **modo** declara: la carga máxima en masa y en volumen aparente, el factor de velocidad, qué colono o animal lo mueve, qué tipos de camino y de pendiente admite y qué consume. En el MVP existe un solo modo: **`a_pie`**, con un colono que carga a cuestas (F1). Los demás modos son fase posterior (regla 15). Un modo nuevo no cambia las reglas de demandas, viajes y destinos: solo cambian la capacidad y el movimiento.
 4. **Capacidad de carga** (F1, F2). Un porteador a pie carga como mucho una masa que depende de su Fuerza efectiva (`carga_ref_kg` con Fuerza 50) y un volumen aparente (el factor de apilado de `logistica/almacenamiento`, regla 7, aplicado a lo que lleva a cuestas).
    - **Un solo lote por viaje:** un recurso, una variante, un origen. No se mezclan recursos en un viaje (MVP).
