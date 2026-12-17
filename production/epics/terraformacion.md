@@ -90,8 +90,8 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 020 | Aceptación de extracción | Lógica | Hecha | 0003, 0008 | P-F |
 | 021 | Evaluador del plano | Lógica | Lista | 0016 | P-F |
 | 022 | Guardado (partida en 022a y 022b) | — | Partida | — | — |
-| [022a](../stories/terraformacion/historia-022a-guardado-de-encargos-tramos-y-muros.md) | Guardado de encargos, tramos y muros | Integración | Lista | 0012, 0006 | P-F |
-| [022b](../stories/terraformacion/historia-022b-guardado-de-acopios-y-afloramientos.md) | Guardado de acopios y afloramientos | Integración | Lista | 0012, 0006 | P-F |
+| [022a](../stories/terraformacion/historia-022a-guardado-de-encargos-tramos-y-muros.md) | Guardado de encargos, tramos y muros | Integración | Hecha | 0012, 0006 | P-F |
+| [022b](../stories/terraformacion/historia-022b-guardado-de-acopios-y-afloramientos.md) | Guardado de acopios y afloramientos | Integración | Hecha | 0012, 0006 | P-F |
 | 023 | Balances, determinismo y soak | Integración | Bloqueada (022a, 022b, montaje 020b) | 0002, 0007, 0029 | P-F |
 | 024 | Plantas y montones | Integración | **Bloqueada** (vegetación; sale de esta épica el 2026-12-16 y espera a la de vegetación) | 0003, 0006 | P-F |
 | 025 | Bloqueado y revalidación | Lógica | Lista | 0003, 0006, 0008 | P-F |
@@ -101,7 +101,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [029](../stories/terraformacion/historia-029-cancelar-deja-los-muros.md) | Cancelar deja los muros terminados | Lógica | Hecha | 0003, 0008 | P-F |
 | [036](../stories/terraformacion/historia-036-coronacion-del-muro-libre.md) | Coronación del muro libre y cota objetivo (D93, D99–D101) | Lógica | Hecha | 0003, 0004, 0006, 0008 | P-F |
 | [039](../stories/terraformacion/historia-039-base-de-afloramiento-como-pared.md) | La base de un afloramiento sobre roca es base de pared (D126; entra con la épica congelada como hueco de CA-86a) y reserva de un talud de cierre abandonado (defecto con test) | Lógica | Lista | 0003, 0006, 0008, 0009 | P-F |
-| [040](../stories/terraformacion/historia-040-hash-de-encargos-con-ids-estables.md) | El hash de encargos, tramos y muros usa IDs estables (defecto con test de la 022a; antes de montaje 020b) | Integración | Lista | 0012, 0006, 0029 | P-F |
+| [040](../stories/terraformacion/historia-040-hash-de-encargos-con-ids-estables.md) | El hash de encargos, tramos y muros usa IDs estables (defecto con test de la 022a; antes de montaje 020b) | Integración | Hecha | 0012, 0006, 0029 | P-F |
 | [041](../stories/terraformacion/historia-041-lector-de-huella-y-cotas-del-encargo-de-un-camino.md) | Leer la huella y las cotas objetivo del encargo de un camino (hueco con test; antes de montaje 019a-2) | Integración | Lista | 0016, 0003, 0029 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.

@@ -1,7 +1,7 @@
 # Historia 040: El hash de encargos, tramos y muros usa IDs estables
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-17)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
@@ -90,3 +90,6 @@ Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: WorkOrder
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (El hash cambia a propósito: ver «Hash montado».)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-17 (cierre en lote) · **Evidencias**: 2026-12-17-bateria-b.md (commit 847f69fc), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-17 (bateria-b PASS). Decision propia confirmada: la seccion de afloramientos del guardado es todo o nada.
