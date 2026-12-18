@@ -36,9 +36,21 @@
         { "id": "camera", "level": 2 },
       ],
 
-      // Contexts that act together. Selection joins 'no_tool' when its system adds it.
+      // Contexts that act together. Selection joins 'no_tool' when its system adds it. Each sub-tool has its
+      // own profile; for now they keep global and camera, so that the camera and the clock answer with any
+      // tool, and the contexts of the tools join them when their actions exist.
       "profiles": [
         { "id": "no_tool", "contexts": ["global", "camera"] },
+        { "id": "roads_draw", "contexts": ["global", "camera"] },
+        { "id": "roads_edit", "contexts": ["global", "camera"] },
+        { "id": "roads_path", "contexts": ["global", "camera"] },
+        { "id": "roads_footbridge", "contexts": ["global", "camera"] },
+        { "id": "terrain_level", "contexts": ["global", "camera"] },
+        { "id": "terrain_excavate", "contexts": ["global", "camera"] },
+        { "id": "terrain_fill", "contexts": ["global", "camera"] },
+        { "id": "terrain_sloped_plane", "contexts": ["global", "camera"] },
+        { "id": "terrain_terrace", "contexts": ["global", "camera"] },
+        { "id": "terrain_wall", "contexts": ["global", "camera"] },
       ],
 
       "actions": [
