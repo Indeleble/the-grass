@@ -52,7 +52,7 @@ public sealed class ViewMirror
     {
         foreach (ref readonly var header in chunks.Headers)
         {
-            if (header.Version > afterStep && _layers.TryGetValue(header.Layer, out var layer))
+            if (_layers.TryGetValue(header.Layer, out var layer) && (layer.IgnoresOrigin || header.Version > afterStep))
             {
                 layer.Apply(chunks, in header);
                 ChunkApplied?.Invoke(header.Layer, header.ChunkIndex);
