@@ -70,7 +70,8 @@ public sealed class CameraController
         }
     }
 
-    public void ButtonChanged(PointerButton button, ScreenPoint point, KeyModifiers modifiers, bool down)
+    public void ButtonChanged(
+        PointerButton button, ScreenPoint point, KeyModifiers modifiers, bool down, bool overInterface = false)
     {
         _cursor = point;
         if (down)
