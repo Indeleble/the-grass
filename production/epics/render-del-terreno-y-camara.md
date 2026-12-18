@@ -67,7 +67,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019b-3 | La cámara en pantalla | Visual | Hecha | 0011, 0017, 0029 | P-T, P-S |
 | 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Hecha | 0017 | P-T |
 | 019c | Presupuesto de fotograma del valle | Integración | Implementada (CA-6 pendiente del usuario; abre la 031) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
-| 031 | Subida del terreno con miles de trozos sucios (abierta por el CA-H019c-5) | Lógica | Lista | 0017 | — |
+| 031 | Subida del terreno con miles de trozos sucios (abierta por el CA-H019c-5) | Lógica | Implementada (CA-H031-4, p99, pendiente de remedir en reposo) | 0017 | — |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
