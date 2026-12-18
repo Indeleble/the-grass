@@ -61,29 +61,33 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 018 | Entrada de Godot | Integración | Hecha | 0011 | P-I |
 | 019 | Escena del valle (índice de 019a a 019c) | Visual | Partida | 0011, 0017, 0019 | P-S |
 | 019a | El valle en pantalla (primer hito) | Visual | Implementada | 0017, 0010, 0019, 0029 | P-S (concedido, D128) |
-| 019b | La cámara en el valle | Visual | Lista | 0011, 0017, 0029 | P-T, P-S |
-| 019c | Presupuesto de fotograma del valle | Integración | Bloqueada (019b, Lista en curso; readiness 2026-12-18 OK) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
-| 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b, 028b-2) | 0017 | P-T, P-S |
+| 019b | La cámara en el valle (índice de 019b-1 a 019b-4) | Visual | Partida | 0011, 0017, 0029 | P-T, P-S |
+| 019b-1 | Umbrales de los gestos en datos | Datos | Lista | 0011 | — |
+| 019b-2 | Conversión de datos y controlador de la cámara | Lógica | Bloqueada (019b-1) | 0011, 0017, 0029 | P-S |
+| 019b-3 | La cámara en pantalla | Visual | Bloqueada (019b-2) | 0011, 0017, 0029 | P-T, P-S |
+| 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Bloqueada (019b-3) | 0017 | P-T |
+| 019c | Presupuesto de fotograma del valle | Integración | Bloqueada (019b-3; readiness 2026-12-18 OK) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
+| 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Lista (013a Hecha; readiness 2026-12-18 OK) | 0017, 0010 | P-V |
 | 023 | Pintar los caminos en el valle (índice de 023a a 023c) | Visual | Partida | 0017 | P-T, P-S |
 | 023a | Puerto y tope de teselas de camino | Lógica | Bloqueada (022 Lista; readiness 2026-12-18 OK) | 0017, 0007, 0011 | P-V |
 | 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 028b-2; 027 Implementada) | 0017 | P-T, P-S (concedido, D128) |
-| 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b; 029 Implementada y herramientas 013a Hecha) | 0017, 0010 | P-S (concedido, D128) |
+| 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b-3; 029 Implementada y herramientas 013a Hecha) | 0017, 0010 | P-S (concedido, D128) |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
 | 025 | Datos del agua dibujada | Datos | Hecha | 0007, 0029, 0010 | P-D |
-| 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019b; dibuja también en el paso 0, en pausa y tras un Load: CA-H026-9) | 0010, 0017, 0001 | P-W, P-S |
+| 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019b-3; dibuja también en el paso 0, en pausa y tras un Load: CA-H026-9) | 0010, 0017, 0001 | P-W, P-S |
 | 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019a) | Visual | Implementada | 0017 | P-T |
 | 028a | Colores por sustrato: paleta y puerto | Lógica | Implementada | 0017, 0010 | — |
 | 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
 | 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Lista | 0017 | P-T |
-| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Bloqueada (019b, 028b-1) | 0017 | P-T, P-S |
+| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Bloqueada (019b-3, 028b-1) | 0017 | P-T, P-S |
 | 029 | `ViewMirror` tolera capas que no replica | Lógica | Implementada | 0010, 0011 | — |
 | 030 | Subida del terreno sin asignaciones (antes que la 019a) | Integración | Implementada | 0017 | P-T |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
-**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b, 025 · `ValleyView.cs`: 019a → 019b, y después 019c, 028b-2, 020, 023b, 023c y 026 en serie · `Terrain3DView.cs`: 027, 019b, 028b-1 y 023b en serie · `terrain_surface.gdshader`: 027 → 028b-2 → 023b · `terrain_view.jsonc`, su esquema y su código en `Content`: 019c, 022, 023a y 028a en serie.
+**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b, 025 · `ValleyView.cs`: 019a → 019b-3, y después 019c, 028b-2, 020, 023b, 023c y 026 en serie · `Terrain3DView.cs`: 027, 019b-4, 028b-1 y 023b en serie · `terrain_surface.gdshader`: 027 → 028b-2 → 023b · `terrain_view.jsonc`, su esquema y su código en `Content`: 019c, 022, 023a y 028a en serie.
 
 **Con la raíz de composición** (ADR-0029, `production/stories/montaje/`): 006a, 006b, 015a y 015b dependen de montaje 004; el valle real de la 019a usa montaje 010a y 013; el registro del publicador de la 021, el agua montada en `GameSession` (sin historia todavía).
 
