@@ -1,7 +1,7 @@
 # Historia 027b: Reloj y velocidad en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 027a y 026; por la 026, a render 019a y 019b-3)
+> **Estado**: Lista (027a Hecha; 026 Implementada e integrada el 2026-12-18; render 019a y 019b-3 Hechas)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
