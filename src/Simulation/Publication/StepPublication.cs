@@ -32,6 +32,7 @@ public sealed class StepPublication
     private long _step;
     private long _firstStep;
     private PublishedDate _date;
+    private ImmutableArray<int> _toolRegion = [];
 
     internal StepPublication()
     {
@@ -70,22 +71,26 @@ public sealed class StepPublication
             : [];
 
     /// <summary>The region of the tool this publication was built for; empty if none was open.</summary>
-    public ImmutableArray<int> ToolRegionChunks => Readable(ImmutableArray<int>.Empty);
+    public ImmutableArray<int> ToolRegionChunks => Readable(_toolRegion);
 
     /// <summary>Dirty chunks of every step in it, by layer and chunk index.</summary>
     public ChunkDeltaSet Chunks => Readable(_chunks);
 
-    internal void Open(long step, WorldDate date)
+    internal void Open(long step, WorldDate date, ImmutableArray<int> toolRegion)
     {
         Clear(_events);
         _chunks.Clear();
-        Merge(step, date);
+        Merge(step, date, toolRegion);
         _firstStep = step;
     }
 
-    /// <summary>Opens it again for a later step without losing what has not reached the view.</summary>
-    internal void Merge(long step, WorldDate date)
+    /// <summary>
+    /// Opens it again for a later step without losing what has not reached the view. The region is the last one: the
+    /// publisher forgets what it sent by the region of the step it sees, so the view must forget by the same one.
+    /// </summary>
+    internal void Merge(long step, WorldDate date, ImmutableArray<int> toolRegion)
     {
+        _toolRegion = toolRegion.IsDefault ? [] : toolRegion;
         Clear(_state);
         Clear(_shared);
         _colonists.Clear();

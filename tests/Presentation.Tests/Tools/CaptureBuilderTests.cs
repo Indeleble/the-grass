@@ -246,16 +246,17 @@ public class CaptureBuilderTests
     // The view declares the plan, and the simulation publishes the given chunks for the region it read.
     private void DeclareAndPublish(long step, int[] plan, IEnumerable<int> chunks)
     {
-        var declared = _builder.Declare(plan, ViewInterest.None);
-        _registry.View.SetInterest(declared);
+        _builder.Declare(plan, ViewInterest.None);
         PublishAndApply(step, chunks);
     }
 
     private void ApplyView()
     {
-        var publication = Take(_registry.View);
-        _builder.Apply(publication);
-        _registry.View.Release(publication);
+        while (_registry.View.TryTakeNext(out var publication))
+        {
+            _builder.Apply(publication);
+            _registry.View.Release(publication);
+        }
     }
 
     private PublishedObjects PublishAndApply(long step, IEnumerable<int> chunks)
@@ -263,6 +264,7 @@ public class CaptureBuilderTests
         _step = step;
         _region.Clear();
         _region.UnionWith(chunks);
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = _builder.Region });
         _registry.Publish(ContextOf(step));
         var publication = Take(_registry.View);
         _builder.Apply(publication);
