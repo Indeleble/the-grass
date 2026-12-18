@@ -147,6 +147,43 @@ public class TerrainUploadPumpTests
         Assert.Equal(0, allocated);
     }
 
+    // The measured scene of render 030: 2048 cells a side, 4 regions, 32 chunks edited per frame in 2 regions.
+    [Fact]
+    public void UploadFrame_TheMeasuredSceneOverSixHundredFrames_AllocatesNothingOutsideTheTarget()
+    {
+        const int chunksPerSide = 128;
+        const int regionSide = 64;
+        const int frames = 600;
+        var relief = new MirrorLayer<int>(Heights, chunksPerSide * chunksPerSide);
+        var pump = new TerrainUploadPump(relief, Limits, new(chunksPerSide, chunksPerSide, regionSide, 32f));
+        var silent = new SilentTarget();
+        MarkSixteenInEachOfTwoRegions(pump, frame: -1);
+        pump.UploadFrame(Focus, silent);
+
+        var uploaded = 0;
+        var allocated = 0L;
+        for (var frame = 0; frame < frames; frame++)
+        {
+            MarkSixteenInEachOfTwoRegions(pump, frame);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            uploaded += pump.UploadFrame(Focus, silent);
+            allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+
+        Assert.Equal(frames * Limits.UploadsPerFrameMax, uploaded);
+        Assert.Equal(0, allocated);
+
+        static void MarkSixteenInEachOfTwoRegions(TerrainUploadPump pump, int frame)
+        {
+            var row = (frame + regionSide) % regionSide * chunksPerSide;
+            for (var column = 0; column < 16; column++)
+            {
+                pump.OnChunkApplied(Heights, row + column);
+                pump.OnChunkApplied(Heights, row + column + regionSide);
+            }
+        }
+    }
+
     [Fact]
     public void Constructor_AReliefThatDoesNotMatchTheLayout_Throws()
     {
