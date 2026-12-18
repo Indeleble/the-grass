@@ -1,0 +1,143 @@
+using System;
+using Godot;
+using TheGrass.Content;
+using TheGrass.Game.Input;
+using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Input;
+using TheGrass.Presentation.View;
+
+namespace TheGrass.Game.Valley;
+
+/// <summary>
+/// The camera of the valley (story 019b-3): forwards the events of the input to the controller of <c>Presentation</c>
+/// and copies what it sees to the camera of the engine. No camera logic here (ADR-0011, ADR-0017 D6).
+/// </summary>
+public partial class CameraNode : Camera3D
+{
+    private GodotInputAdapter _input = null!;
+    private PivotMarker _marker = null!;
+    private CameraController? _controller;
+
+    public override void _Ready()
+    {
+        _input = GetNode<GodotInputAdapter>("../Input");
+        _marker = GetNode<PivotMarker>("../PivotMarker");
+    }
+
+    /// <summary>The valley exists: the camera stands over its centre, as the data of the camera say, and listens.</summary>
+    public void Attach(TerrainHeightSampler ground, TerrainHeightLayout layout, HostedGame game)
+    {
+        var settings = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
+        var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
+        var side = layout.WidthCells * layout.CellSideMetres;
+        var size = GetViewport().GetVisibleRect().Size;
+        // The water is not published until the render story 026: until then the camera respects the ground only.
+        var world = new CameraWorld(
+            ground, layout, new WaterCeilingMirror(layout), side, new CameraViewport(settings.FieldOfViewDeg, (int)size.X, (int)size.Y));
+
+        _controller = new CameraController(settings, controls, world, new EngineRealTime());
+        _controller.Rig.FlyTo(side / 2, side / 2, reduceMotion: true);
+        Subscribe();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_controller is not { } controller)
+        {
+            return;
+        }
+
+        controller.Tick(TimeSpan.FromSeconds(delta));
+        CopyToEngine(controller);
+        ShowMarker(controller);
+    }
+
+    public override void _ExitTree() => Unsubscribe();
+
+    private void CopyToEngine(CameraController controller)
+    {
+        var projection = controller.Projection;
+        var view = projection.View;
+        var clip = controller.Clip;
+
+        // The columns of the basis are the right, the up and the back of the view.
+        var basis = new Basis(
+            new Vector3(view.M11, view.M21, view.M31),
+            new Vector3(view.M12, view.M22, view.M32),
+            new Vector3(view.M13, view.M23, view.M33));
+        Transform = new Transform3D(basis, new Vector3(projection.Position.X, projection.Position.Y, projection.Position.Z));
+        Fov = (float)controller.FieldOfViewDeg;
+        Near = (float)clip.NearM;
+        Far = (float)clip.FarM;
+    }
+
+    private void ShowMarker(CameraController controller)
+    {
+        if (controller.OrbitPoint is not { } point)
+        {
+            _marker.Hide();
+            return;
+        }
+
+        var depth = controller.Projection.DepthOf(point);
+        var metresPerPixel = (float)CameraProjection.MetresPerPixel(depth, controller.FieldOfViewDeg, controller.ViewHeightPx);
+        _marker.ShowAt(new Vector3(point.X, point.Y, point.Z), metresPerPixel);
+    }
+
+    private void Subscribe()
+    {
+        _input.KeyPressed += OnKeyPressed;
+        _input.KeyReleased += OnKeyReleased;
+        _input.ButtonPressed += OnButtonPressed;
+        _input.ButtonReleased += OnButtonReleased;
+        _input.PointerMoved += OnPointerMoved;
+        _input.WheelTurned += OnWheelTurned;
+        _input.FocusLost += OnFocusLost;
+        GetViewport().SizeChanged += OnViewportResized;
+    }
+
+    private void Unsubscribe()
+    {
+        if (_controller is null)
+        {
+            return;
+        }
+
+        _input.KeyPressed -= OnKeyPressed;
+        _input.KeyReleased -= OnKeyReleased;
+        _input.ButtonPressed -= OnButtonPressed;
+        _input.ButtonReleased -= OnButtonReleased;
+        _input.PointerMoved -= OnPointerMoved;
+        _input.WheelTurned -= OnWheelTurned;
+        _input.FocusLost -= OnFocusLost;
+        GetViewport().SizeChanged -= OnViewportResized;
+    }
+
+    // The adapter already drops the repeat events of a held key, so each press here is a real one.
+    private void OnKeyPressed(KeyPress press) => _controller!.KeyChanged(press, down: true);
+
+    private void OnKeyReleased(string physicalKey) =>
+        _controller!.KeyChanged(new KeyPress(physicalKey, string.Empty), down: false);
+
+    private void OnButtonPressed(PointerButton button, ScreenPoint point, KeyModifiers modifiers) =>
+        _controller!.ButtonChanged(button, point, modifiers, down: true, overInterface: GetViewport().GuiGetHoveredControl() is not null);
+
+    private void OnButtonReleased(PointerButton button, ScreenPoint point) =>
+        _controller!.ButtonChanged(button, point, KeyModifiers.None, down: false);
+
+    private void OnPointerMoved(ScreenPoint point) => _controller!.PointerMoved(point);
+
+    private void OnWheelTurned(float steps, KeyModifiers modifiers, ScreenPoint point)
+    {
+        _controller!.PointerMoved(point);
+        _controller.Wheel(steps, modifiers);
+    }
+
+    private void OnFocusLost() => _controller!.LoseFocus();
+
+    private void OnViewportResized()
+    {
+        var size = GetViewport().GetVisibleRect().Size;
+        _controller!.Resize((int)size.X, (int)size.Y);
+    }
+}
