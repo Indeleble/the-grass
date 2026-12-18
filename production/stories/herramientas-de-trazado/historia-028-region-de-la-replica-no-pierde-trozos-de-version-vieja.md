@@ -1,0 +1,58 @@
+# Historia 028: La región de la réplica no pierde los trozos de versión vieja
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Lista
+> **Capa**: Presentación
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: sesion/r2xx-herramientas-028
+> **Sesión**: Opus (réplica compartida con el valle)
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-18
+
+## Contexto
+**Origen**: hallazgo 3 de la revisión independiente de la cadena 015a → 025 (sesión r294, informe en el scratchpad de r296; hallazgo `PLAUSIBLE`, sin probar). Arreglo de la [015b-3](historia-015b-3-montar-la-captura-desde-la-replica.md). Bloquea 018b-1 y 018a-1.
+**Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobado), reglas 3, 4 y 5
+**Requisitos**: TR-trazado-010
+**ADR**: ADR-0016 (aprobado) D7 y D8; ADR-0010 (aprobado) D4
+**Versión del ADR**: ADR-0016 2026-12-02; ADR-0010 2026-12-01
+**Ensamblado**: Presentation · **APIs de Godot**: Ninguna
+**Comprobado en el código (2026-12-18, `main` en ba1dad43)**:
+- Los trozos de la región se publican con la versión de edición del trozo (`GroundRulesChunkSet.cs:42,50`; `ColumnChunkSet.Write`, llamado desde `TerrainPublisher.PublishColumn`), que es 0 si nunca se editó.
+- `ViewMirror.Apply(ChunkDeltaSet, afterStep)` descarta todo trozo con `header.Version > afterStep` falso, y `afterStep` es `_originStep` desde que llegó una `FullSnapshot` (`ViewMirror.cs:39,55`). Los trozos de región no van nunca en la instantánea (`PublicationWriter.AddRegionChunk` no escribe con `WholeLayers`), así que el filtro no les protege de nada.
+- El publicador solo reenvía un trozo cuando cambia su versión o tras salir y volver a la región (`TerrainPublisher._columnSent`, `GroundRulesChunkSet`). Un trozo descartado no se reenvía: `HasArrived` no se cumple nunca y `CaptureBuilder.Build` falla siempre con «have not arrived».
+- **El arreglo del informe no basta**: enviar la región con `max(versión, paso de entrada)` falla en el caso de la partida en pausa (donde el juego arranca): `PublishBetweenSteps` construye la instantánea con `OriginStep` = último paso y publica el trozo con ese mismo paso; `Version > OriginStep` sigue siendo falso. El arreglo es que las capas de región **no pasen por el filtro de origen**.
+
+## Criterios de aceptación
+- [ ] CA-H028-1 (primero, confirma o descarta el hallazgo 3): GIVEN una réplica que ha recibido una `FullSnapshot` de origen en el paso 10 y una publicación del paso 12 con un trozo de región de versión 0 (nunca editado), y otro de versión 5 (editado antes del origen) WHEN se aplican THEN `HasArrived` es cierto para los dos y `Build` monta la captura. Si pasa antes del arreglo, la ficha se cierra con el hallazgo descartado y los demás criterios sobran. — `CaptureBuilderTests`
+- [ ] CA-H028-2: GIVEN el juego en pausa en el paso 10, la instantánea de origen 10 y el trozo de región publicado en esa misma llamada a `PublishBetweenSteps` (versión ≤ 10) THEN llega a la réplica. — test con publicaciones reales de `PublisherRegistry`
+- [ ] CA-H028-3: las capas de región se aplican siempre, sin filtro de origen; las demás capas de la réplica del valle conservan su filtro (un trozo de relieve de versión ≤ origen sigue descartándose). — `ViewMirrorTests`
+- [ ] CA-H028-4: el hash de estado del día 1 12:00 sigue siendo `b8dd4e089ab7259d` (nada de Simulation cambia).
+
+## Archivos
+Producción: 3, con tope de 5. Contados contra el código actual.
+- src/Presentation/View/MirrorLayer.cs (marca de capa de región: no filtra por origen)
+- src/Presentation/View/ViewMirror.cs (aplica las capas de región sin filtro de origen)
+- src/Presentation/Tools/RegionMirror.cs (crea sus capas de región con la marca)
+- tests/Presentation.Tests/Tools/CaptureBuilderTests.cs y tests/Presentation.Tests/View/ViewMirrorTests.cs (no cuentan)
+
+## Fuera de alcance
+Olvidar trozos (029); topes de profundidad (031); la partida real en el valle (018b-1). No se cambia la versión con que Simulation publica la región.
+`[PREGUNTA: aplicada la recomendada — el arreglo va en la réplica (la marca de región) y no en el publicador (max(versión, paso)), porque este último no cubre la pausa con instantánea del mismo paso y obligaría a tocar Simulation; si el usuario prefiere el publicador, es otra historia en Simulation]`
+
+## Casos de prueba
+N/A — implementar contra los criterios de aceptación.
+
+## Evidencias
+**Exigido**: test xUnit escrito antes que el arreglo (CA-H028-1 y 2, con firmas que compilan).
+**Fallo inicial**: esperado — `Assert.True() Failure` en `HasArrived(chunk)` (CA-H028-1) y `Assert.Null() Failure: Value: CaptureOutcome { Error = "Chunks … have not arrived from the publication." }` sobre `outcome.Error`; el trozo de versión 0 o ≤ origen no llega. Si no falla, el hallazgo se descarta y se anota aquí.
+
+## Dependencias
+- Depende de: 015b-3 y render 029 (hechas).
+- Desbloquea: 029, 031 y 032 (en serie por `RegionMirror.cs`/`CaptureBuilder.cs`), 018b-1 y 018a-1.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado.

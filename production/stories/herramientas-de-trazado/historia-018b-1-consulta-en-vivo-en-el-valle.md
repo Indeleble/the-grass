@@ -1,7 +1,7 @@
 # Historia 018b-1: La consulta del plano, en vivo en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 013b, 018a-2, 024, 025 y render 029)
+> **Estado**: Lista (espera a 013b, 018a-2, 024, 025, render 029 y 028–031)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -40,7 +40,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md). Si el cableado pide lógica nueva, se para: va con TDD en `Presentation`.
 
 ## Dependencias
-- Depende de: 013b, 018a-2, 024, 025 y [render 029](../render-del-terreno-y-camara/historia-029-viewmirror-tolera-capas-que-no-replica.md).
+- Depende de: 013b, 018a-2, 024, 025 y [render 029](../render-del-terreno-y-camara/historia-029-viewmirror-tolera-capas-que-no-replica.md); **A1/A2 hechas**: [028](historia-028-region-de-la-replica-no-pierde-trozos-de-version-vieja.md), [029](historia-029-la-replica-olvida-lo-que-el-publicador-olvido.md), [030](historia-030-tope-de-la-columna-y-margen-de-la-region-en-datos.md) y [031](historia-031-topes-de-la-captura-y-build-sin-excepciones.md) (revisión r294; 030 da los valores de `marginChunks` y `fillDepths` que esta historia lee para construir `CaptureBuilder`). Ninguna historia se monta sobre la 015b-3 mientras 028–031 sigan abiertas (práctica 3 de épica).
 - En serie por `ValleyView.cs` con 017a, 018a-1 y las de render que lo tocan.
 - Desbloquea: 018b-2.
 
