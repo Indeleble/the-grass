@@ -36,6 +36,38 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Equal(2_000, view.RoadFieldMarginMm);
     }
 
+    // CA-H019c-1
+    [Fact]
+    public void BaseData_TerrainView_HasTheFrameBudget()
+    {
+        var view = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
+
+        Assert.Equal(60, view.FrameRateMedianMinHz);
+        Assert.Equal(25, view.FrameTimeP99MaxMs);
+    }
+
+    // CA-H019c-1
+    [Theory]
+    [InlineData("frame_rate_median_min_hz")]
+    [InlineData("frame_time_p99_max_ms")]
+    public void Load_FrameBudgetThatIsNotPositive_IsRejectedNamingIt(string cap)
+    {
+        var error = Assert.Single(Failure(Write(zeroed: cap)).Errors);
+
+        Assert.Equal(cap, error.Key.Split('.').Last());
+    }
+
+    // CA-H019c-1
+    [Theory]
+    [InlineData("frame_rate_median_min_hz")]
+    [InlineData("frame_time_p99_max_ms")]
+    public void Load_FrameBudgetThatIsMissing_IsRejectedNamingIt(string cap)
+    {
+        var error = Assert.Single(Failure(Write(missing: cap)).Errors);
+
+        Assert.Contains(cap, error.Key + error.Reason, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void BaseData_TerrainView_StaysOutOfTheHashOfTheContent()
     {
@@ -94,8 +126,11 @@ public sealed class TerrainViewDataTests : IDisposable
     private static string Colours(System.Collections.Generic.IEnumerable<string> ids) =>
         string.Join(",", ids.Select(id => $$"""{ "substrate": "{{id}}", "colour": "#808080" }"""));
 
-    private string Write(string? colours = null, string? zeroed = null)
+    private string Write(string? colours = null, string? zeroed = null, string? missing = null)
     {
+        string Budget(string name, int value) =>
+            name == missing ? string.Empty : $"\"{name}\": {(zeroed == name ? 0 : value)},";
+
         Copy("world/substrates/substrates.jsonc");
         Copy("world/substrates/substrates.schema.json");
         Copy("game/terrain_view/terrain_view.schema.json");
@@ -113,6 +148,8 @@ public sealed class TerrainViewDataTests : IDisposable
                   "uploads_per_frame_max": {{(zeroed == "uploads_per_frame_max" ? 0 : 32)}},
                   "road_field_cell_mm": {{(zeroed == "road_field_cell_mm" ? 0 : 500)}},
                   "road_field_margin_mm": {{(zeroed == "road_field_margin_mm" ? 0 : 2000)}},
+                  {{Budget("frame_rate_median_min_hz", 60)}}
+                  {{Budget("frame_time_p99_max_ms", 25)}}
                   "substrate_colours": [{{colours ?? Colours(Substrates)}}]
                 }
               ]

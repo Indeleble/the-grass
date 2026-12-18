@@ -1,7 +1,7 @@
 # Historia 019c: Presupuesto de fotograma del valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (019b-3 Implementada e integrada el 2026-12-18; medir también el doble cálculo de `Projection` por fotograma que anotó su revisión). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios comprobables, enlaces aprobados, 5 archivos de producción recontados (`ValleyView.cs` ya existe por la 019a; `ValleyFrameProbe.cs` nuevo). Permisos: P-S concedido (D128); P-V (`data/game/terrain_view/`) ya en uso por la 015b Hecha, sin concesión explícita nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: P-V vigente]`. Sin hash montado (datos de presentación fuera del hash; sin soak). Pide medición y captura/informe de rendimiento revisado por el usuario (CA-H019c-6)
+> **Estado**: En curso (sesión sesion/r279-render-019c). Antes: Lista (019b-3 Implementada e integrada el 2026-12-18; medir también el doble cálculo de `Projection` por fotograma que anotó su revisión). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios comprobables, enlaces aprobados, 5 archivos de producción recontados (`ValleyView.cs` ya existe por la 019a; `ValleyFrameProbe.cs` nuevo). Permisos: P-S concedido (D128); P-V (`data/game/terrain_view/`) ya en uso por la 015b Hecha, sin concesión explícita nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: P-V vigente]`. Sin hash montado (datos de presentación fuera del hash; sin soak). Pide medición y captura/informe de rendimiento revisado por el usuario (CA-H019c-6)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -55,7 +55,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación para CA-H019c-1; medición en `production/informes/rendimiento/`.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TerrainViewDataTests"` (con firmas: `TerrainView` gana `FrameRateMedianMinHz` y `FrameTimeP99MaxMs`, aún sin leer) — 12 fallan, 3 pasan.
+- `BaseData_TerrainView_HasTheFrameBudget` (CA-H019c-1): `Assert.Equal() Failure — Expected: 60, Actual: 0`.
+- `Load_FrameBudgetThatIsNotPositive_IsRejectedNamingIt` y `Load_FrameBudgetThatIsMissing_IsRejectedNamingIt`: el esquema aún no conoce los campos (`key not allowed (All values fail against the false schema)`), así que no hay error que nombre el valor ≤ 0 o ausente.
+- Los demás fallos (`Load_CapThatIsNotPositive…`, `Assert.Single() Failure: The collection contained 3 items`) son efecto de que el escritor de los tests ya emite los campos nuevos.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

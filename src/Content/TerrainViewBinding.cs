@@ -17,7 +17,9 @@ public sealed record TerrainView(
     int UploadsPerFrameMax,
     IReadOnlyDictionary<string, TerrainColour> SubstrateColours,
     int RoadFieldCellMm,
-    int RoadFieldMarginMm);
+    int RoadFieldMarginMm,
+    int FrameRateMedianMinHz,
+    int FrameTimeP99MaxMs);
 
 /// <summary>How the parameters of the drawn terrain are loaded from data/.</summary>
 public static class TerrainViewBinding
@@ -54,7 +56,9 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "uploads_per_frame_max"),
             colours,
             IntegerOf(entry.Value, "road_field_cell_mm"),
-            IntegerOf(entry.Value, "road_field_margin_mm"));
+            IntegerOf(entry.Value, "road_field_margin_mm"),
+            0,
+            0);
     }
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.
