@@ -53,17 +53,18 @@ public sealed class ValleyTerrainFeed
     }
 
     /// <returns>The replica of what the valley draws: the relief, which comes out too, and the substrate.</returns>
-    public static ViewMirror NewMirror(TerrainHeightLayout layout, out MirrorLayer<int> relief)
-    {
-        var chunks = (layout.WidthCells / layout.ChunkSideCells) * (layout.HeightCells / layout.ChunkSideCells);
-        relief = new MirrorLayer<int>(ReliefLayer, chunks);
-        return new ViewMirror(relief, new MirrorLayer<byte>(SubstrateLayer, chunks));
-    }
+    public static ViewMirror NewMirror(TerrainHeightLayout layout, out MirrorLayer<int> relief) =>
+        NewMirror(layout, out relief, out _);
 
     /// <returns>The replica of what the valley draws, with its relief and its substrate, which come out too.</returns>
     public static ViewMirror NewMirror(
-        TerrainHeightLayout layout, out MirrorLayer<int> relief, out MirrorLayer<byte> substrate) =>
-        throw new NotImplementedException();
+        TerrainHeightLayout layout, out MirrorLayer<int> relief, out MirrorLayer<byte> substrate)
+    {
+        var chunks = (layout.WidthCells / layout.ChunkSideCells) * (layout.HeightCells / layout.ChunkSideCells);
+        relief = new MirrorLayer<int>(ReliefLayer, chunks);
+        substrate = new MirrorLayer<byte>(SubstrateLayer, chunks);
+        return new ViewMirror(relief, substrate);
+    }
 
     /// <summary>True once the terrain has been built from the full snapshot.</summary>
     public bool Built { get; private set; }
