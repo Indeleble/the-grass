@@ -66,6 +66,9 @@ public partial class ValleyView : Node3D
             return;
         }
 
+        // The order of the two _Process is not fixed: the focus may lag the camera by a frame, which is harmless
+        // because it only orders the uploads.
+        _focus = _camera.UploadFocus;
         var uploaded = _feed.Frame(in _focus);
         if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
         {

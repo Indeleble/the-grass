@@ -54,6 +54,9 @@ public partial class CameraNode : Camera3D
         Subscribe();
     }
 
+    /// <summary>What the render uploads first: the pivot and the ground in view (valid once <see cref="Attach"/> has run).</summary>
+    public UploadFocus UploadFocus => _controller!.UploadFocus;
+
     public override void _Process(double delta)
     {
         if (_controller is not { } controller)

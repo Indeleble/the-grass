@@ -27,6 +27,8 @@ public sealed class CameraController
     private CameraState _effective;
     private ClipPlanes _clip;
     private CameraProjection _projection;
+    private UploadFocus _uploadFocus;
+    private readonly double _mapSizeM;
 
     public CameraController(CameraSettings settings, ConvertedControls controls, CameraWorld world, IRealTimeSource time)
     {
@@ -34,6 +36,7 @@ public sealed class CameraController
         ArgumentNullException.ThrowIfNull(world);
 
         _settings = settings;
+        _mapSizeM = world.MapSizeM;
         _viewport = world.Viewport with { FieldOfViewDeg = settings.FieldOfViewDeg };
         _actions = new CameraActions(controls, ProfileId);
         _recognizer = new GestureRecognizer(controls.Gestures, time, _actions);
@@ -61,8 +64,8 @@ public sealed class CameraController
     /// <summary>The effective camera of this frame as a value (position and view), for the node to copy to the engine.</summary>
     public CameraProjection Projection => _projection;
 
-    /// <summary>What the render uploads first: stub until story 032 gives it.</summary>
-    public UploadFocus UploadFocus => new(new WorldPoint(0, 0), new WorldPoint(0, 0), new WorldPoint(_viewport.WidthPx, 0));
+    /// <summary>What the render uploads first: the pivot and the box of ground in view, of the last <see cref="Tick"/>.</summary>
+    public UploadFocus UploadFocus => _uploadFocus;
 
     public double FieldOfViewDeg => _settings.FieldOfViewDeg;
 
@@ -143,6 +146,8 @@ public sealed class CameraController
         _effective = Rig.Effective;
         _clip = CameraClipping.For(_settings, _effective.DistanceM);
         _projection = new CameraProjection(_effective, Rig.PivotHeightM, _viewport, _clip);
+        var (min, max) = _projection.VisibleGround(_mapSizeM);
+        _uploadFocus = new UploadFocus(new WorldPoint((float)_effective.PivotX, (float)_effective.PivotZ), min, max);
     }
 
     private static double AspectOf(CameraViewport viewport) =>
