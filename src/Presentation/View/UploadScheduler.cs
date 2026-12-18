@@ -24,7 +24,7 @@ public sealed class UploadScheduler
     private readonly bool[] _dirty;
     private readonly int[] _batch;
     private readonly int[] _picked;
-    private readonly int[] _inRegion;
+    private readonly Rank[] _keptRanks;
 
     public UploadScheduler(UploadLimits limits, UploadLayout layout)
     {
@@ -40,7 +40,7 @@ public sealed class UploadScheduler
         _dirty = new bool[layout.ChunksX * layout.ChunksZ];
         _batch = new int[limits.UploadsPerFrameMax];
         _picked = new int[limits.RegionsPerFrameMax];
-        _inRegion = new int[layout.RegionSideChunks * layout.RegionSideChunks];
+        _keptRanks = new Rank[limits.UploadsPerFrameMax];
     }
 
     /// <summary>How many chunk ranks have been computed so far: a step count that does not depend on the machine.</summary>
@@ -128,55 +128,53 @@ public sealed class UploadScheduler
 
     private int TakeChunksOf(int region, in UploadFocus focus, int count)
     {
-        var inRegion = CollectDirtyChunks(region);
-        SortByRank(_inRegion.AsSpan(0, inRegion), in focus);
-        foreach (var chunk in _inRegion.AsSpan(0, inRegion))
+        var room = _limits.UploadsPerFrameMax - count;
+        var taken = SelectBestDirtyChunks(region, room, count, in focus);
+        for (var n = count; n < count + taken; n++)
         {
-            if (count == _limits.UploadsPerFrameMax)
-            {
-                break;
-            }
-
-            _batch[count++] = chunk;
-            _dirty[chunk] = false;
+            _dirty[_batch[n]] = false;
         }
 
-        return count;
+        return count + taken;
     }
 
-    private int CollectDirtyChunks(int region)
+    // Keeps only the best `room` chunks, in order, in _batch from `start`: one rank per dirty chunk, no full sort
+    // (a big works site fills a region with thousands of dirty chunks and only a frame's worth leaves).
+    private int SelectBestDirtyChunks(int region, int room, int start, in UploadFocus focus)
     {
         var first = FirstChunkOf(region);
         var (columns, rows) = MapChunksOf(region);
-        var found = 0;
+        var kept = 0;
         for (var cell = 0; cell < columns * rows; cell++)
         {
             var chunk = first + ((cell / columns) * _layout.ChunksX) + (cell % columns);
             if (_dirty[chunk])
             {
-                _inRegion[found++] = chunk;
+                kept = KeepIfAmongBest(chunk, ChunkRank(chunk, in focus), room, start, kept);
             }
         }
 
-        return found;
+        return kept;
     }
 
-    // Insertion sort: a region holds few chunks, and it allocates nothing.
-    private void SortByRank(Span<int> chunks, in UploadFocus focus)
+    private int KeepIfAmongBest(int chunk, Rank rank, int room, int start, int kept)
     {
-        for (var next = 1; next < chunks.Length; next++)
+        if (kept == room && !rank.Precedes(_keptRanks[kept - 1]))
         {
-            var moving = chunks[next];
-            var movingRank = ChunkRank(moving, in focus);
-            var slot = next;
-            while (slot > 0 && movingRank.Precedes(ChunkRank(chunks[slot - 1], in focus)))
-            {
-                chunks[slot] = chunks[slot - 1];
-                slot--;
-            }
-
-            chunks[slot] = moving;
+            return kept;
         }
+
+        var slot = kept < room ? kept : kept - 1;
+        while (slot > 0 && rank.Precedes(_keptRanks[slot - 1]))
+        {
+            _keptRanks[slot] = _keptRanks[slot - 1];
+            _batch[start + slot] = _batch[start + slot - 1];
+            slot--;
+        }
+
+        _keptRanks[slot] = rank;
+        _batch[start + slot] = chunk;
+        return kept < room ? kept + 1 : kept;
     }
 
     private Rank ChunkRank(int chunk, in UploadFocus focus)
