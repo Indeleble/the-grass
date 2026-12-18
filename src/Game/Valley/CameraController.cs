@@ -24,6 +24,11 @@ public sealed class CameraController
     private CameraViewport _viewport;
     private ScreenPoint? _cursor;
     private double _zoomSteps;
+    private CameraState _effective;
+    private ClipPlanes _clip;
+    private CameraProjection _projection;
+    private UploadFocus _uploadFocus;
+    private readonly double _mapSizeM;
 
     public CameraController(CameraSettings settings, ConvertedControls controls, CameraWorld world, IRealTimeSource time)
     {
@@ -31,6 +36,7 @@ public sealed class CameraController
         ArgumentNullException.ThrowIfNull(world);
 
         _settings = settings;
+        _mapSizeM = world.MapSizeM;
         _viewport = world.Viewport with { FieldOfViewDeg = settings.FieldOfViewDeg };
         _actions = new CameraActions(controls, ProfileId);
         _recognizer = new GestureRecognizer(controls.Gestures, time, _actions);
@@ -40,18 +46,26 @@ public sealed class CameraController
         Rig = new CameraRig(settings, limits, AspectOf(_viewport), start);
         var picker = new TerrainPicker(world.Ground, world.Layout, settings.MinGrazingAngleDeg);
         _gestures = new CameraGestures(settings, Rig, picker, world.Water);
+        TakeSnapshot();
     }
 
     /// <summary>The rig, for what the caller asks of the camera by itself: flying to a point, turning to north.</summary>
     public CameraRig Rig { get; }
 
-    /// <summary>What is seen: what the node copies to the camera of the engine.</summary>
-    public CameraState Effective => Rig.Effective;
+    /// <summary>
+    /// What is seen: what the node copies to the camera of the engine. These three are the snapshot of the last
+    /// <see cref="Tick"/>, computed once there: a change of the rig or of the view between two ticks (a flight, a
+    /// resize) shows in the next snapshot, not in the current one.
+    /// </summary>
+    public CameraState Effective => _effective;
 
-    public ClipPlanes Clip => CameraClipping.For(_settings, Rig.Effective.DistanceM);
+    public ClipPlanes Clip => _clip;
 
     /// <summary>The effective camera of this frame as a value (position and view), for the node to copy to the engine.</summary>
-    public CameraProjection Projection => new(Rig.Effective, Rig.PivotHeightM, _viewport, Clip);
+    public CameraProjection Projection => _projection;
+
+    /// <summary>What the render uploads first: the pivot and the box of ground in view, of the last <see cref="Tick"/>.</summary>
+    public UploadFocus UploadFocus => _uploadFocus;
 
     public double FieldOfViewDeg => _settings.FieldOfViewDeg;
 
@@ -68,8 +82,14 @@ public sealed class CameraController
     }
 
     /// <summary>A key goes down or up; the engine's repeat events of a key held must not be forwarded (each one would zoom).</summary>
-    public void KeyChanged(KeyPress press, bool down)
+    public void KeyChanged(KeyPress press, bool down, bool textFieldFocused = false)
     {
+        // A release is always processed so no key stays held; only a press is swallowed by the text field.
+        if (down && textFieldFocused)
+        {
+            return;
+        }
+
         _actions.KeyChanged(press, down);
         if (down)
         {
@@ -118,6 +138,16 @@ public sealed class CameraController
         var edges = _cursor is { } cursor ? _gestures.EdgeMoves(cursor, _viewport) : CameraMoves.None;
         Rig.Update(_actions.Moves() | edges, _zoomSteps, elapsed);
         _zoomSteps = 0;
+        TakeSnapshot();
+    }
+
+    private void TakeSnapshot()
+    {
+        _effective = Rig.Effective;
+        _clip = CameraClipping.For(_settings, _effective.DistanceM);
+        _projection = new CameraProjection(_effective, Rig.PivotHeightM, _viewport, _clip);
+        var (min, max) = _projection.VisibleGround(_mapSizeM);
+        _uploadFocus = new UploadFocus(new WorldPoint((float)_effective.PivotX, (float)_effective.PivotZ), min, max);
     }
 
     private static double AspectOf(CameraViewport viewport) =>

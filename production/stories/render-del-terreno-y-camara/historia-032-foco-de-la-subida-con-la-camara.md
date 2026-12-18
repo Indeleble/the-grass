@@ -1,7 +1,7 @@
 # Historia 032: Foco de la subida con la cámara
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (4 archivos de producción, contados contra `main` en `ba1dad43` el 2026-12-18; sin ADR por aprobar). Va antes de la [020](historia-020-faldon-niebla-y-capturas.md). Abierta por la revisión independiente de render (r295, hallazgo 6)
+> **Estado**: Implementada (4 archivos de producción, contados contra `main` en `ba1dad43` el 2026-12-18; sin ADR por aprobar). Va antes de la [020](historia-020-faldon-niebla-y-capturas.md). Abierta por la revisión independiente de render (r295, hallazgo 6)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -54,8 +54,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (esperado, lo rellena /dev-story): con la firma de la caja visible ya compilando y devolviendo la caja vacía, `CameraProjectionTests.GroundBox_TopDownCameraOverTheCentre_...` falla con la aserción «caja mínima (0, 0) ≠ (x₀, z₀) calculada» (CA-H032-1a), y el test del foco falla con «el primer lote trae el trozo del extremo opuesto» (CA-H032-2). «No compila» no cuenta.
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `aa8b3397`, con `VisibleGround` y `UploadFocus` ya compilando y devolviendo una caja degenerada): `CameraProjectionTests.VisibleGround_TopDownOverTheCentre_IsACentredBoxOfKnownSide` falla con `Expected: 1917,10…, Actual: 2000` (caja mínima); `VisibleGround_WithTheHorizonInView_IsClippedToTheMap` con `Expected: 0, Actual: 2099,6`; `VisibleGround_FromACorner_…` con valor fuera del mapa (`-259,8`); `CameraControllerTests.UploadFocus_AfterMovingThePivot_…` con `Expected: WorldPoint { X = 500, Z = 500 }, Actual: { X = 0, Z = 0 }`; `UploadFocus_FedToTheScheduler_…` con `Expected: [13734, 1260], Actual: [1260, 13734]` (sube antes el trozo del origen que el del pivote).
+**Verde final**: rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: 1721 (Presentation) y 8593 (Simulation) correctas, 0 con error, build sin warnings; `comprobar-premisas.ps1` sin hallazgos. Feat `ce06d564`.
+**Desviaciones anotadas**:
+- CA-H032-4 (orden en el valle con 64 + 64 trozos) no se ejecuta en el motor: esta sesión no abre Godot. Lo cubre `UploadFocus_FedToTheScheduler_UploadsFirstWhatIsInViewNearTheNewPivot` (mismo planificador y el foco real del controlador). Queda para la primera captura/sonda del valle (`--valley-probe`).
+- La caja se calcula sobre el plano a la altura del pivote, no sobre el relieve real (suficiente para ordenar la subida; la 020 puede afinarla si la necesita para el faldón).
+- `ValleyView.Start` sigue fijando el foco de pantalla completa solo para el escenario de la sonda (`ProbeSetupOf`); en marcha el foco es el vivo de la cámara, así que la sonda mide ahora el escenario con el foco real.
+- Cableado en `ValleyView.cs` (4 archivos de producción: `CameraProjection`, `CameraController`, `CameraNode` para exponer el foco y `ValleyView`).
+
+## Revisión de código
+Autorrevisión según `/revisar-codigo` (una pasada, misma sesión): la caja se calcula en `Presentation` (`CameraProjection.VisibleGround`, solo valores, sin reservas: test de 600 llamadas a 0 B), el controlador la guarda con la instantánea del `Tick` (sin lógica de cámara en los nodos), `CameraNode` solo expone el foco y `ValleyView` lo copia cada fotograma, con una frase sobre el desfase de un fotograma. Sin números de diseño (`CornerCount` es una constante geométrica comentada; el plano y el recorte lejano salen de la proyección). Un rayo que no toca el suelo usa el plano lejano; el recorte al mapa garantiza mínimo ≤ máximo. Test `aa8b3397` antes que feat `ce06d564`. **Sin cambios obligatorios.**
+Sugerencia: con un relieve muy alto la caja sobre el plano del pivote puede quedarse corta; disparador: que la 020 o una obra grande la necesite exacta.
 
 ## Dependencias
 - Depende de: [019b-3](historia-019b-3-camara-en-pantalla.md) (cámara en pantalla, Hecha) y [031](historia-031-subida-con-miles-de-trozos-sucios.md) (el orden que usa el foco).

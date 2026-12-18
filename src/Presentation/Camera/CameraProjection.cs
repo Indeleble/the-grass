@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using TheGrass.Presentation.View;
 
 namespace TheGrass.Presentation.Camera;
 
@@ -16,12 +17,17 @@ public readonly record struct CameraRay(Vector3 Origin, Vector3 Direction);
 /// </summary>
 public readonly struct CameraProjection
 {
+    // The four corners of the view: top left, top right, bottom left, bottom right.
+    private const int CornerCount = 4;
+
     private readonly Vector3 _forward;
     private readonly Vector3 _right;
     private readonly Vector3 _up;
     private readonly float _tanHalfVertical;
     private readonly float _aspect;
     private readonly Vector2 _viewPx;
+    private readonly float _groundHeight;
+    private readonly float _farM;
 
     public CameraProjection(CameraState effective, double pivotHeightM, CameraViewport viewport, ClipPlanes planes)
     {
@@ -34,6 +40,8 @@ public readonly struct CameraProjection
         _up = (ahead * (float)sinPitch) + (Vector3.UnitY * (float)cosPitch);
         _right = Vector3.Cross(_forward, _up);
 
+        _groundHeight = (float)pivotHeightM;
+        _farM = (float)planes.FarM;
         var pivot = new Vector3((float)effective.PivotX, (float)pivotHeightM, (float)effective.PivotZ);
         Position = pivot - (_forward * (float)effective.DistanceM);
 
@@ -77,6 +85,28 @@ public readonly struct CameraProjection
             Vector3.Dot(offset, _right) / (depth * _tanHalfVertical * _aspect),
             -Vector3.Dot(offset, _up) / (depth * _tanHalfVertical));
         return (normalised + Vector2.One) / 2 * _viewPx;
+    }
+
+    /// <summary>
+    /// The box of ground the view covers, in metres, cut to the map: the corners of the view cast on the plane of the
+    /// pivot. A corner that looks at the horizon, or beyond the far plane, counts at the far plane.
+    /// </summary>
+    public (WorldPoint Min, WorldPoint Max) VisibleGround(double mapSizeM)
+    {
+        var (minX, minZ, maxX, maxZ) = (float.MaxValue, float.MaxValue, float.MinValue, float.MinValue);
+        for (var corner = 0; corner < CornerCount; corner++)
+        {
+            var ray = RayThrough(new Vector2(corner % 2 * _viewPx.X, corner / 2 * _viewPx.Y));
+            var reach = ray.Direction.Y < 0 ? Math.Min((_groundHeight - ray.Origin.Y) / ray.Direction.Y, _farM) : _farM;
+            var point = ray.Origin + (ray.Direction * reach);
+            (minX, minZ) = (Math.Min(minX, point.X), Math.Min(minZ, point.Z));
+            (maxX, maxZ) = (Math.Max(maxX, point.X), Math.Max(maxZ, point.Z));
+        }
+
+        var side = (float)mapSizeM;
+        return (
+            new WorldPoint(Math.Clamp(minX, 0, side), Math.Clamp(minZ, 0, side)),
+            new WorldPoint(Math.Clamp(maxX, 0, side), Math.Clamp(maxZ, 0, side)));
     }
 
     public CameraRay RayThrough(Vector2 pixel)

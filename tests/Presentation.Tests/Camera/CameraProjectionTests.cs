@@ -174,6 +174,60 @@ public class CameraProjectionTests
     }
 
     [Fact]
+    public void VisibleGround_TopDownOverTheCentre_IsACentredBoxOfKnownSide()
+    {
+        var (min, max) = Look(new CameraState(2000, 2000, 100, 0, 90)).VisibleGround(MapSizeM);
+
+        var halfHeight = 100 * Math.Tan(25 * Math.PI / 180);
+        var halfWidth = halfHeight * 1920 / 1080;
+        Assert.Equal(2000 - halfWidth, min.X, 0.01);
+        Assert.Equal(2000 - halfHeight, min.Z, 0.01);
+        Assert.Equal(2000 + halfWidth, max.X, 0.01);
+        Assert.Equal(2000 + halfHeight, max.Z, 0.01);
+    }
+
+    [Fact]
+    public void VisibleGround_WithTheHorizonInView_IsClippedToTheMap()
+    {
+        var (min, max) = Look(new CameraState(2000, 2000, 100, 0, 5)).VisibleGround(MapSizeM);
+
+        Assert.Equal(0, min.Z);
+        Assert.InRange(min.X, 0, 2000);
+        Assert.InRange(max.X, 2000, MapSizeM);
+        Assert.InRange(max.Z, 2000, MapSizeM);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(MapSizeM, MapSizeM, 180)]
+    [InlineData(0, MapSizeM, 90)]
+    public void VisibleGround_FromACorner_StaysInTheMapWithTheMinimumUnderTheMaximum(double x, double z, double yawDeg)
+    {
+        var (min, max) = Look(new CameraState(x, z, 300, yawDeg, 30)).VisibleGround(MapSizeM);
+
+        Assert.InRange(min.X, 0, MapSizeM);
+        Assert.InRange(min.Z, 0, MapSizeM);
+        Assert.InRange(max.X, 0, MapSizeM);
+        Assert.InRange(max.Z, 0, MapSizeM);
+        Assert.True(min.X <= max.X && min.Z <= max.Z);
+    }
+
+    [Fact]
+    public void VisibleGround_AllocatesNothing()
+    {
+        var view = Look(new CameraState(2000, 2000, 100, 63, 40));
+        _ = view.VisibleGround(MapSizeM);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var frame = 0; frame < 600; frame++)
+        {
+            _ = view.VisibleGround(MapSizeM);
+        }
+
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+    }
+
+    [Fact]
     public void ProjectingAndCasting_AllocateNothing()
     {
         var state = new CameraState(2000, 2000, 100, 63, 40);

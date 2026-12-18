@@ -1,7 +1,7 @@
 # Historia 034: Teclas de la cámara con un campo de texto enfocado
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (2 archivos de producción, contados contra `main` en `ba1dad43` el 2026-12-18). Abierta por la revisión independiente de render (r295, hallazgo 7). No se ve hoy (el MVP no tiene campos de texto), pero sí con el primer panel
+> **Estado**: Implementada (2 archivos de producción, contados contra `main` en `ba1dad43` el 2026-12-18). Abierta por la revisión independiente de render (r295, hallazgo 7). No se ve hoy (el MVP no tiene campos de texto), pero sí con el primer panel
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -49,8 +49,12 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (esperado, lo rellena /dev-story): con la nueva sobrecarga ya compilando pero ignorando el parámetro, `CameraControllerTests.KeyChanged_WithATextFieldFocused_DoesNotMoveTheCamera` falla con la aserción «pivote movido de (x₀, z₀) a (x₁, z₁), esperado sin cambio» (CA-H034-1a).
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `3dbedf96`, firma con el parámetro ya compilando pero ignorado): `KeyChanged_WithATextFieldFocused_DoesNotMoveTheCamera` falla con `Assert.Equal() Failure: Expected: 2000, Actual: 1925` (pivote movido) y `KeyChanged_ZoomKeyWithATextFieldFocused_DoesNotZoom` con `Expected: 150, Actual: 120` (distancia). El de liberación pasa ya (CA-H034-2 es regresión).
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: 8593 correctas, 0 con error; `comprobar-premisas.ps1` sin hallazgos. Feat `100dbaf0`.
+CA-H034-4: verificación manual aplazada al primer panel con campo de texto (`[PREGUNTA: aplicada la recomendada: sin escena de prueba nueva]`).
+
+## Revisión de código
+Autorrevisión según `/revisar-codigo` (una pasada, misma sesión): la decisión de ignorar la pulsación vive en `CameraController` (sin motor, probada); el nodo solo pasa el aviso, leído una vez por pulsación y compartido con las acciones del reloj; la liberación siempre se procesa (sin tecla pegada, test); sin números de diseño; test `3dbedf96` antes que feat `100dbaf0`. **Sin cambios obligatorios ni sugerencias.**
 
 ## Dependencias
 - Depende de: [019b-3](historia-019b-3-camara-en-pantalla.md) (Hecha) y [018](historia-018-entrada-de-godot.md) (adaptador).

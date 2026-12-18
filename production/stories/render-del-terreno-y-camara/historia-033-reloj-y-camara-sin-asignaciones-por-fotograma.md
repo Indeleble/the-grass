@@ -1,7 +1,7 @@
 # Historia 033: Reloj y cámara sin asignaciones por fotograma
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (3 archivos de producción, contados contra `main` en `ba1dad43` el 2026-12-18). Abierta por la revisión independiente de render (r295, hallazgos 8 y 10). **Módulo**: `StepClock.cs` es de `src/Presentation/Time/` (módulo bucle-y-hash, historias 017–021) y la cámara es de esta épica; se hace aquí porque nace de la revisión de render y la mide la sonda de la 019c `[PREGUNTA: aplicada la recomendada: una sola historia en esta épica, con aviso a la principal por si prefiere mover la mitad del reloj a bucle-y-hash]`
+> **Estado**: Implementada (3 archivos de producción, contados contra `main` en `ba1dad43` el 2026-12-18). Abierta por la revisión independiente de render (r295, hallazgos 8 y 10). **Módulo**: `StepClock.cs` es de `src/Presentation/Time/` (módulo bucle-y-hash, historias 017–021) y la cámara es de esta épica; se hace aquí porque nace de la revisión de render y la mide la sonda de la 019c `[PREGUNTA: aplicada la recomendada: una sola historia en esta épica, con aviso a la principal por si prefiere mover la mitad del reloj a bucle-y-hash]`
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -54,8 +54,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación.
-**Fallo inicial** (esperado, lo rellena /dev-story): `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames` falla con la aserción «bytes reservados > 0» (CA-H033-1; esperado 0), y `CameraControllerTests.Tick_EvaluatesTheRigOncePerTick` con «evaluaciones del rig = 4, esperadas 1» (CA-H033-3). Las firmas ya compilan antes del test.
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `7761e0b0`, firmas ya compilando): `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames` falla con `Assert.Equal() Failure: Expected: 0, Actual: 1065600` (5 pasos por fotograma) y `Actual: 604800` (2,5 por fotograma, con tramos atrasados y tope); `CameraControllerTests.RigChangedBetweenTicks_ShowsInTheNextSnapshotNotInTheCurrentOne` falla con `Expected: CameraState { PivotX = 2000, … }, Actual: CameraState { PivotX = 500, … }` (la «instantánea» cambiaba entre dos `Tick`).
+**Verde final**: rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"` (1713 de Presentation y 8593 de Simulation, 0 con error; tras ajustar un test, `Wheel_OverTheGround_ComesCloser`, que ahora hace `Tick` antes de leer `Effective`); `comprobar-premisas.ps1` sin hallazgos. Feat `26bedc43` (reloj) y `c5f5ada0` (cámara).
+**Desviaciones anotadas**:
+- CA-H033-2: los valores fijados salen de ejecutar `Frame_WithLateStretchesAndTheCap_PublishesTheSameStepsInTheSameOrder` sobre el código previo (498 pasos publicados, último 498, suma 124251, patrón por fotograma `0323…`); el test no cambia con el feat.
+- CA-H033-3: sin contador de evaluaciones del rig (exigiría un gancho de prueba en `CameraRig`); lo cubre `Tick_GivesTheSnapshotOfTheRigAsItStandsThen` (igualdad con el cálculo directo) más el test de CA-H033-4, que prueba que lo que ve el motor es el valor guardado en el `Tick`.
+- No se midió con la sonda `--valley-probe` (la ficha no lo exige; el test de 0 B del reloj sí lo exige y pasa).
+- `CameraNode.cs` no cambió: ya leía `Projection`/`Clip` del controlador, que ahora son la instantánea (tres archivos de producción: `StepClock.cs`, `ClockStretch.cs`, que gana `Reuse`, y `CameraController.cs`).
+
+## Revisión de código
+Autorrevisión según `/revisar-codigo` (una pasada, misma sesión): `StepClock` mantiene el comportamiento (mismos pasos y orden, fijado en test) y no reserva en marcha (bucles a mano, `_due` y pila `_spare` reutilizados, `Frame` devuelve `_published` válido hasta el siguiente `Frame`; `SessionHost` ignora el valor y los tests lo leen en el acto). Los tramos solo vuelven a la pila tras salir de `_stretches` y tras `PublishAlerts`, así que ningún tramo vivo se reutiliza. La cámara calcula una sola vez por `Tick`, sin lógica nueva en el nodo. Sin números de diseño; test `7761e0b0` antes que feat. **Sin cambios obligatorios.**
+Sugerencia: el reloj sigue reservando un `ClockStretch` por paso hasta que la pila se llena (calentamiento); es una reserva acotada, no por fotograma en régimen estable.
 
 ## Dependencias
 - Depende de: [019b-3](historia-019b-3-camara-en-pantalla.md) (Hecha) y bucle-y-hash 017 (reloj de pasos).
