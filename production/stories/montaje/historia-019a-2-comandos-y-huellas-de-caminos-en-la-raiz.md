@@ -58,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadFootprintsTests|FullyQualifiedName~SessionRoadsTests"` — 26 fallan, 1 pasa (27). `RoadFootprintsTests.*`: `NotImplementedException` en `RoadFootprints.At` (firma sin comportamiento). `SessionRoadsTests`: `RequireCodecs_WithoutThoseOfRoads_NamesTheCommand`: `Assert.Contains() Failure: Not found: "'roads.cancel'"` (los seis, el mensaje solo nombra los comandos de otros sistemas); `Build_OverGroundThatAsksForACut_…`: `ArgumentException: Command type 'BuildRoadCommand' is not registered`; `RoadFootprints_AreTheOnesOfTheRoot…`: `Assert.IsType() Failure: Expected RoadFootprints, Actual AbsentRoadFootprints`; `AbsentSystems_NoLongerListRoads`: `Assert.DoesNotContain() Failure: Found "roads"`.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
