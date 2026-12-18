@@ -29,6 +29,17 @@ public partial class ArchitectureTests
     // They only read and mutate nothing.
     private const string PlanPreview = "TheGrass.Simulation.Preview.";
 
+    // What the capture of the preview is mounted from (herramientas 015b-3): the shape of the map, a chunk, a fill of
+    // a column, and the ids of the layers the region is published in. Plain values and ids, named one by one: none
+    // of them hands out working state.
+    private static readonly string[] MountsTheCapture =
+    [
+        "TheGrass.Simulation.World.Terrain.GridShape",
+        "TheGrass.Simulation.World.Terrain.TerrainChunk",
+        "TheGrass.Simulation.World.Terrain.ColumnFill",
+        "TheGrass.Simulation.World.Terrain.TerrainViewLayers",
+    ];
+
     // The step planner lives in Presentation and drives the runner (ADR-0002 D7 and D8). Named one by one:
     // none of these hands out working state.
     private static readonly string[] DrivesTheRunner =
@@ -177,7 +188,7 @@ public partial class ArchitectureTests
             }
 
             var name = $"{metadata.GetString(reference.Namespace)}.{metadata.GetString(reference.Name)}";
-            if (!IsViewName(name) && !DrivesTheRunner.Contains(name)
+            if (!IsViewName(name) && !DrivesTheRunner.Contains(name) && !MountsTheCapture.Contains(name)
                 && !name.StartsWith(SharedGeometry, StringComparison.Ordinal)
                 && !name.StartsWith(PlanPreview, StringComparison.Ordinal)
                 && !IsId(simulation.GetType(name, throwOnError: true)!))

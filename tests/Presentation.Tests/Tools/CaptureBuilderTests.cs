@@ -1,0 +1,255 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Presentation.Tests.View;
+using TheGrass.Presentation.Tools;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+using static TheGrass.Presentation.Tests.View.ViewFakes;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+// The capture is mounted from the replica of what was published, never from the state (ADR-0016 D7).
+public class CaptureBuilderTests
+{
+    private const int ChunkSide = 16;
+    private const int Cells = ChunkSide * ChunkSide;
+    private const int ReliefOfChunk = 100;
+    private const int TopThickness = 7;
+    private const int FillSlot = 5;
+    private const int Margin = 1;
+    private const int FillDepths = 2;
+    private const int Plan = 5;
+
+    private static readonly GridShape Shape = new(4 * ChunkSide, 4 * ChunkSide, ChunkSide);
+    private static readonly int[] AroundThePlan = [0, 1, 2, 4, 5, 6, 8, 9, 10];
+
+    private readonly PublisherRegistry _registry = new();
+    private readonly CaptureBuilder _builder = new(Shape, Margin, FillDepths);
+    private readonly HashSet<int> _region = [];
+    private readonly Dictionary<int, long> _regionVersion = [];
+    private long _step;
+
+    public CaptureBuilderTests()
+    {
+        _registry.Register(new FakePublisher(PublishTheWorld));
+        _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
+        _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
+    }
+
+    [Fact]
+    public void Declare_ThePlanChunks_AddsTheMarginAndKeepsTheRestOfTheInterest()
+    {
+        var valley = new ViewInterest([new LayerId(9)], NeedsFullSnapshot: true);
+
+        var declared = _builder.Declare([Plan], valley);
+
+        Assert.Equal(AroundThePlan, declared.ToolRegionChunks);
+        Assert.Equal(valley.ActiveLayers, declared.ActiveLayers);
+        Assert.True(declared.NeedsFullSnapshot);
+        Assert.Equal(AroundThePlan, _builder.Region);
+    }
+
+    [Fact]
+    public void Declare_AtTheEdgeOfTheMap_DoesNotGoOutsideIt()
+    {
+        var declared = _builder.Declare([3], ViewInterest.None);
+
+        Assert.Equal([2, 3, 6, 7], declared.ToolRegionChunks);
+    }
+
+    [Fact]
+    public void Close_WithNoToolOpen_LeavesTheRegionEmpty()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+
+        var closed = _builder.Close(new ViewInterest([], false));
+
+        Assert.Empty(closed.ToolRegionChunks);
+        Assert.Empty(_builder.Region);
+    }
+
+    [Fact]
+    public void Build_WithEverythingArrived_HoldsTheChunksOfTheRegionTheStepAndTheObjectsByReference()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+        var published = PublishAndApply(7, AroundThePlan);
+
+        var outcome = _builder.Build([Plan]);
+
+        Assert.Null(outcome.Error);
+        var capture = outcome.Capture!;
+        Assert.Equal(7, capture.Step);
+        Assert.Equal(AroundThePlan, capture.Chunks.Select(chunk => chunk.Chunk.Value));
+        Assert.Same(published.Roads, capture.Roads);
+        Assert.Same(published.Earthworks, capture.Earthworks);
+        var chunk = capture.Chunk(new TerrainChunk(Plan));
+        Assert.Equal(ReliefOfChunk + Plan, chunk.Surface(0).Units);
+        Assert.Equal(TopThickness, chunk.Column(0, new CellIndex(0)).TopLayerThickness);
+        Assert.Equal(1, chunk.Column(FillSlot, new CellIndex(0)).FillCount);
+        Assert.Equal((CellOccupancy)2, chunk.Occupancy(0));
+        Assert.True(chunk.IsColumnLocked(0));
+        Assert.False(chunk.IsColumnLocked(1));
+    }
+
+    [Fact]
+    public void Build_AChunkThePlanNeedsThatHasNotArrived_IsAQueryErrorAndNoCapture()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan.Where(chunk => chunk != 6));
+
+        var outcome = _builder.Build([Plan]);
+
+        Assert.Null(outcome.Capture);
+        Assert.Contains("6", outcome.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_BeforeTheRoadsAndTheEarthworksHaveArrived_IsAQueryErrorAndNoCapture()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+
+        var outcome = _builder.Build([Plan]);
+
+        Assert.Null(outcome.Capture);
+        Assert.NotNull(outcome.Error);
+    }
+
+    [Fact]
+    public void Build_AfterOnlyOneChunkChanged_ReusesTheOthersAndCopiesThatOne()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan);
+        var before = _builder.Build([Plan]).Capture!;
+
+        PublishAndApply(8, [Plan]);
+        var after = _builder.Build([Plan]).Capture!;
+
+        Assert.Equal(8, after.Step);
+        Assert.Same(before.Chunk(new TerrainChunk(4)), after.Chunk(new TerrainChunk(4)));
+        Assert.NotSame(before.Chunk(new TerrainChunk(Plan)), after.Chunk(new TerrainChunk(Plan)));
+    }
+
+    [Fact]
+    public void Build_TheRegionClosedAndReopenedBeforeTheNextPublication_StillHasTheColumnOfTheChunk()
+    {
+        _builder.Declare([3], ViewInterest.None);
+        PublishAndApply(7, [2, 3, 6, 7]);
+
+        _builder.Declare([], ViewInterest.None);
+        _builder.Declare([3], ViewInterest.None);
+        var outcome = _builder.Build([3]);
+
+        Assert.Null(outcome.Error);
+        var chunk = outcome.Capture!.Chunk(new TerrainChunk(3));
+        Assert.Equal(TopThickness, chunk.Column(0, new CellIndex(0)).TopLayerThickness);
+        Assert.Equal((CellOccupancy)2, chunk.Occupancy(0));
+        Assert.True(chunk.IsColumnLocked(0));
+    }
+
+    private PublishedObjects PublishAndApply(long step, IEnumerable<int> chunks)
+    {
+        _step = step;
+        _region.Clear();
+        _region.UnionWith(chunks);
+        _registry.Publish(ContextOf(step));
+        var publication = Take(_registry.View);
+        _builder.Apply(publication);
+        var objects = new PublishedObjects(
+            publication.Shared<PublishedRoadNetwork>()[0], publication.Shared<PublishedEarthworks>()[0]);
+        _registry.View.Release(publication);
+
+        return objects;
+    }
+
+    // Every chunk of the region is sent again, with a new version, only for the chunks of the step.
+    private void PublishTheWorld(in PublishContext context, PublicationWriter writer)
+    {
+        foreach (var chunk in _region)
+        {
+            writer.AddChunk<int>(Relief, chunk, _step, Filled(ReliefOfChunk + chunk));
+            writer.AddRegionChunk<byte>(Occupancy, chunk, _step, Filled<byte>(2));
+            writer.AddRegionChunk<byte>(ColumnLock, chunk, _step, ColumnLockOf());
+            writer.AddRegionChunk<byte>(TopSubstrate, chunk, _step, Filled<byte>(1));
+            writer.AddRegionChunk<int>(TopThicknessLayer, chunk, _step, Filled(TopThickness));
+            writer.AddRegionChunk<byte>(BottomSubstrate, chunk, _step, Filled<byte>(2));
+            writer.AddRegionChunk<int>(BottomTop, chunk, _step, Filled(50));
+            writer.AddRegionChunk<ushort>(FillCount, chunk, _step, FillCountOf());
+            writer.AddRegionChunk<ColumnFill>(FillAt0, chunk, _step, Filled(new ColumnFill(1, true, 40)));
+        }
+    }
+
+    private static T[] Filled<T>(T value) => Enumerable.Repeat(value, Cells).ToArray();
+
+    private static byte[] ColumnLockOf() => [1, .. new byte[Cells - 1]];
+
+    private static ushort[] FillCountOf()
+    {
+        var counts = new ushort[Cells];
+        counts[FillSlot] = 1;
+        return counts;
+    }
+
+    private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), Parameters, 0);
+
+    private static TerraformingParameters Parameters => new()
+    {
+        SegmentSizeM = 4,
+        TopLayerThicknessM = 1,
+        ExcavationWorkPerM3H = new Ratio(2, 1),
+        FillWorkPerM3H = new Ratio(1, 1),
+        OutcropRockWorkFactor = new Ratio(6, 1),
+        MassiveRockWorkFactor = new Ratio(12, 1),
+        RockWorkIncreasePerM = new Ratio(1, 10),
+        WallMaterials = [],
+        MaxBatterWidthM = 50,
+        StockpileCapacity = new Volume(2_000_000_000),
+        StockpilePreparation = new Duration(28_800_000),
+        UnderwaterHysteresisM = 0.02,
+        PlantRemoval = new Duration(3_600_000),
+    };
+
+    private static LayerId Relief => TerrainViewLayers.Relief;
+
+    private static LayerId Occupancy => TerrainViewLayers.Occupancy;
+
+    private static LayerId ColumnLock => TerrainViewLayers.ColumnLock;
+
+    private static LayerId TopSubstrate => TerrainViewLayers.ColumnTopSubstrate;
+
+    private static LayerId TopThicknessLayer => TerrainViewLayers.ColumnTopThickness;
+
+    private static LayerId BottomSubstrate => TerrainViewLayers.ColumnBottomSubstrate;
+
+    private static LayerId BottomTop => TerrainViewLayers.ColumnBottomTop;
+
+    private static LayerId FillCount => TerrainViewLayers.ColumnFillCount;
+
+    private static LayerId FillAt0 => TerrainViewLayers.ColumnFillAt(0);
+
+    private sealed record PublishedObjects(PublishedRoadNetwork Roads, PublishedEarthworks Earthworks);
+
+    private sealed class NoAudit : IResourceAudit
+    {
+        public void Entered(LotVariant variant, long quantity)
+        {
+        }
+
+        public void Left(LotVariant variant, long quantity)
+        {
+        }
+
+        public void Restart(IEnumerable<Lot> held)
+        {
+        }
+
+        public IReadOnlyList<ConservationViolation> Check(ResourceSites sites) => [];
+    }
+}
