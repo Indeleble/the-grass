@@ -43,6 +43,9 @@ public sealed class UploadScheduler
         _inRegion = new int[layout.RegionSideChunks * layout.RegionSideChunks];
     }
 
+    /// <summary>How many chunk ranks have been computed so far: a step count that does not depend on the machine.</summary>
+    public long RankEvaluations { get; private set; }
+
     /// <summary>Marks a chunk as changed; marking it again before it leaves changes nothing.</summary>
     public void MarkDirty(int chunkIndex)
     {
@@ -176,8 +179,11 @@ public sealed class UploadScheduler
         }
     }
 
-    private Rank ChunkRank(int chunk, in UploadFocus focus) =>
-        new(IsVisible(chunk, in focus), DistanceSquaredToPivot(ChunkCentre(chunk), in focus), chunk);
+    private Rank ChunkRank(int chunk, in UploadFocus focus)
+    {
+        RankEvaluations++;
+        return new(IsVisible(chunk, in focus), DistanceSquaredToPivot(ChunkCentre(chunk), in focus), chunk);
+    }
 
     private int FirstChunkOf(int region) =>
         (region / _regionsX * _layout.RegionSideChunks * _layout.ChunksX) + (region % _regionsX * _layout.RegionSideChunks);
