@@ -130,10 +130,11 @@ public partial class CameraNode : Camera3D
     // The adapter already drops the repeat events of a held key, so each press here is a real one.
     private void OnKeyPressed(KeyPress press)
     {
-        _controller!.KeyChanged(press, down: true);
+        var textFieldFocused = _input.TextFieldHasFocus;
+        _controller!.KeyChanged(press, down: true, textFieldFocused);
         if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
         {
-            _timeActions.Handle(action, _input.TextFieldHasFocus);
+            _timeActions.Handle(action, textFieldFocused);
         }
     }
 
