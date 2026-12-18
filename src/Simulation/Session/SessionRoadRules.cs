@@ -6,6 +6,7 @@ using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Simulation.Session;
 
@@ -19,6 +20,7 @@ internal static class SessionRoadRules
     private const int MillimetresPerMetre = 1_000;
     private const int MillisecondsPerHour = 3_600_000;
     private const int PartsPerMillion = 1_000_000;
+    private const int CubicCentimetresPerCubicMetre = 1_000_000;
 
     public static RoadPlanRules From(SessionBase game)
     {
@@ -34,6 +36,22 @@ internal static class SessionRoadRules
             [.. types.Select(LimitsOf)],
             [.. types.Select(type => new Duration((long)Math.Round(type.BuildHoursPerM2 * MillisecondsPerHour)))]);
     }
+
+    /// <summary>The rates that price the work of a road, from the data of terraforming and of road movement.</summary>
+    public static RoadWorkRates WorkRatesOf(SessionBase game)
+    {
+        var footbridge = game.Table<RoadMovementParameters>().Get(0).Footbridge;
+        return new RoadWorkRates(
+            game.Table<TerraformingParameters>().Get(0).PlantRemoval,
+            Hours(footbridge.DeckBuildHoursPerM),
+            Hours(footbridge.PierBuildHoursPerM2),
+            CubicMetres(footbridge.DeckWoodM3PerM),
+            CubicMetres(footbridge.PierWoodM3PerM2));
+    }
+
+    private static Duration Hours(double hours) => new((long)Math.Round(hours * MillisecondsPerHour));
+
+    private static Volume CubicMetres(double metres) => new((long)Math.Round(metres * CubicCentimetresPerCubicMetre));
 
     // In the order of the table, which is that of the type ids.
     private static RoadType[] TypesOf(IContentTable<RoadType> table) =>

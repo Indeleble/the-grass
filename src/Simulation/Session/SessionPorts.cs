@@ -86,6 +86,7 @@ public sealed record SessionPorts
             ("soil", ExcavatedSoil is null),
             ("soil_moisture", CellMoisture is AbsentCellMoisture),
             ("storage", Sources is AbsentNeedSources),
+            ("vegetation", RoadPlants is AbsentRoadPlants),
             ("work", true),
         }
         .Where(entry => entry.IsAbsent)
