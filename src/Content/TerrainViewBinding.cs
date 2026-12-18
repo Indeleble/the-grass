@@ -21,7 +21,12 @@ public sealed record TerrainView(
     int RoadFieldCellMm,
     int RoadFieldMarginMm,
     int FrameRateMedianMinHz,
-    int FrameTimeP99MaxMs);
+    int FrameTimeP99MaxMs,
+    TerrainColour RoadBuiltColour,
+    TerrainColour RoadInWorksColour,
+    int RoadPatternStepMm,
+    int RoadEdgeWidthMm,
+    int RoadTilesPerFrameMax);
 
 /// <summary>How the parameters of the drawn terrain are loaded from data/.</summary>
 public static class TerrainViewBinding
@@ -60,7 +65,12 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "road_field_cell_mm"),
             IntegerOf(entry.Value, "road_field_margin_mm"),
             IntegerOf(entry.Value, "frame_rate_median_min_hz"),
-            IntegerOf(entry.Value, "frame_time_p99_max_ms"));
+            IntegerOf(entry.Value, "frame_time_p99_max_ms"),
+            default,
+            default,
+            0,
+            0,
+            0);
     }
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.

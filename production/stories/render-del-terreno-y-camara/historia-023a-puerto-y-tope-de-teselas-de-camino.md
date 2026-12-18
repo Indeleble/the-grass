@@ -52,7 +52,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadFieldUploadPumpTests|FullyQualifiedName~TerrainViewDataTests"`): los 6 de `RoadFieldUploadPumpTests` fallan con `System.NotImplementedException` (firmas vacías de `RoadFieldUploadPump`); los de `TerrainViewDataTests` de datos de camino fallan por aserción: `Assert.Single() Failure: The collection contained 4 items` (el esquema actual rechaza los campos `road_*` nuevos) y `BaseData_TerrainView_HasTheRoadDrawing` espera `RoadTilesPerFrameMax == 2` y recibe 0.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
