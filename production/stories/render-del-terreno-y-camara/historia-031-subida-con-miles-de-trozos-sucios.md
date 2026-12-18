@@ -1,7 +1,7 @@
 # Historia 031: Subida del terreno con miles de trozos sucios
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (abierta el 2026-12-18 por el CA-H019c-5 de la 019c; archivos contados contra `main`: 1 de producción)
+> **Estado**: Implementada (CA-1 a CA-3 cumplidos; CA-4 pendiente de remedir en reposo: p50 cumple, p99 con carga 2,9–3,6 ms. Abierta el 2026-12-18 por el CA-H019c-5 de la 019c; 1 archivo de producción)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -50,8 +50,15 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit antes que la implementación y medición en `production/informes/rendimiento/`.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: commit `8ad4db14`. `NextBatch_ARegionOf4096DirtyChunks_RanksEachChunkAFewTimesAtMost` falla con la aserción «2038131 rank evaluations for 4096 dirty chunks» (cota 2 × 4096); la firma `RankEvaluations` ya compilaba. Los otros 23 tests, en verde.
+**Verde final**: commit `c340c938`. `UploadSchedulerTests` 24/24; `dotnet test TheGrass.sln --filter "Category!=Slow"` en verde (8562 en Simulation.Tests y el resto); `tools/comprobar-premisas.ps1` sin hallazgos. Medida en `production/informes/rendimiento/rendimiento-subida-031-2026-12-18.md`: ordenación confirmada como causa; en el valle (con carga) p50 0,7–0,8 ms, p99 2,9–3,6 ms, primer fotograma 3,8–4,0 ms (antes 8,7 / 99 / 101).
+
+## Revisión de código
+Una pasada (sesión sin ventana, tras el filtro sin modelo). Veredicto: **aprobado**.
+- `UploadScheduler` sigue sin Godot ni datos de diseño; orden determinista por (visible, distancia, índice), con el índice como desempate total, así que el top-k es idéntico a los primeros k de la ordenación completa.
+- Sin reservas por fotograma: `_keptRanks` se crea en el constructor; test de 0 B con la región llena.
+- Menor: `RankEvaluations` es un contador público solo de diagnóstico (coste insignificante); se podría pasar a `internal` con `InternalsVisibleTo`. Menor: `NextBatch` aún recorre las celdas de la región tres veces por región escogida (`BestRegion`, `TryRankOf`, selección); es lineal y queda para la remedida en reposo.
+- No se hizo la sugerencia de `UploadLayout` (fuera del mínimo).
 
 ## Dependencias
 - Depende de: [019c](historia-019c-presupuesto-de-fotograma-del-valle.md) (su medida), [017](historia-017-subida-por-fotograma.md)
