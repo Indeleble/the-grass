@@ -1,7 +1,7 @@
 # Historia 031: Topes de la captura y `Build` sin excepciones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base + Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -53,6 +53,25 @@ N/A — implementar contra los criterios de aceptación.
 - CA-H031-3 `CaptureBuilderTests.Build_AColumnDeeperThanTheReplica_…`: `System.InvalidOperationException : Chunk 0 has columns 3 fills deep; the replica holds 2.` (Build lanza en vez de devolver `CaptureOutcome`).
 - CA-H031-4 `RoadPlanControllerTests.AColumnDeeperThanTheReplica_…`: la misma `InvalidOperationException` sube desde `Frame()`.
 - CA-H031-2 `SessionToolRegionTests`: pasa ya en el commit de tests, porque el nuevo parámetro del constructor del publicador obliga a cablear la raíz en las firmas (no puede compilar sin ello); queda como test de regresión del cableado.
+
+**Verde final** (commit 8fa9e09f): rápidas (`Category!=Slow`) Simulation 8598 + Presentation 1708 pasan; lentas `Publication` 1 y `Session` 30 pasan; build sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-premisas.ps1` sin hallazgos. SimCli `--seed 1 --days 1` (Release, una ejecución): día 1 12:00 `b8dd4e089ab7259d` y 24:00 `85298827815ebb70`, ambos sin cambio (CA-H031-6).
+
+## Criterios
+- [x] CA-H031-1 — `ToolRegionColumnTests.Publish_AColumnWithMoreFillsThanTheCap_…`
+- [x] CA-H031-2 — `SessionToolRegionTests.ARegionOfTheView_GetsItsColumnFromThePublisherOfTheRoot` (el valor sale de `TerraformingParameters`, sin literal)
+- [x] CA-H031-3 — `CaptureBuilderTests.Build_AColumnDeeperThanTheReplica_…` y `Build_AColumnAsDeepAsTheReplica_IsCaptured`
+- [x] CA-H031-4 — `RoadPlanControllerTests.AColumnDeeperThanTheReplica_…`
+- [x] CA-H031-5 — `CaptureBuilder` ya recibía `marginChunks` y `fillDepths` sin valores por defecto; no hay cambio de código. Quien lo construye (018b-1) los lee de `TerraformingParameters`.
+- [x] CA-H031-6 — SimCli, ver arriba.
+
+## Desviaciones y decisiones
+- **`required` NO aplicado** (petición de la sesión): pasar `ColumnFillsDepthMax` y `ToolRegionMarginChunks` a `required` toca `TerraformingDefinition.cs`, un 6.º archivo de producción (tope de la ficha: 5), y obliga a ajustar `TerraformingSamples.cs`, `CaptureBuilderTests.cs` y `RoadPlanControllerTests.cs`. Se para y se informa; queda para una historia pequeña aparte.
+- Decisión propia: `RegionMirror.IsTooDeep(chunk)` y `FillDepths` son públicos; `Take` sigue lanzando si se le pide un trozo no llegado o demasiado profundo (contrato: `Build` pregunta antes).
+- Reclamo añadido: `tests/Simulation.Tests/World/Terrain/TerrainPublisherTests.cs` (el nuevo parámetro del constructor la obliga a cambiar).
+- `SessionToolRegionTests` pasa ya en el commit de tests: el cableado de la raíz no compila sin el nuevo parámetro.
+
+## Revisión de código
+Una pasada (autorrevisión, tras el filtro sin modelo: premisas sin hallazgos y batería rápida en verde). Sin defectos. Sugerencias: (1) `IsTooDeep` asigna un array por trozo en cada `Build`; no está en la ruta de cero asignaciones (`Take` ya copia) y no se optimiza; (2) pasar los dos campos de 030 a `required` (ver Desviaciones).
 
 ## Dependencias
 - Depende de: 030 (claves en `data/`) y 029 (en serie por `RegionMirror.cs` y `CaptureBuilder.cs`); 028.
