@@ -55,7 +55,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 022 ★ | [Ocupación y bloqueo por canal de la región, publicados](../stories/herramientas-de-trazado/historia-022-ocupacion-y-bloqueo-por-canal-publicados.md) | Simulation | Integración | Hecha | 014b |
 | 023 ★ | [Órdenes, muros y acopios para la tasación: tipo y publicador](../stories/herramientas-de-trazado/historia-023-ordenes-muros-y-acopios-publicados.md) | Simulation | Integración | Hecha | — |
 | 024 ★ | [El publicador de encargos, muros y acopios, en la raíz](../stories/herramientas-de-trazado/historia-024-publicador-de-encargos-en-la-raiz.md) | Simulation | Integración | Lista | 023, montaje 020b |
-| 015a ★ | [Lectores de la captura: red y terreno](../stories/herramientas-de-trazado/historia-015a-lectores-de-la-captura-red-y-terreno.md) | Simulation | Integración | Lista | 013a, 014b, 022, 023 (todas Hechas) |
+| 015a ★ | [Lectores de la captura: red y terreno](../stories/herramientas-de-trazado/historia-015a-lectores-de-la-captura-red-y-terreno.md) | Simulation | Integración | Implementada | 013a, 014b, 022, 023 (todas Hechas) |
 | 015b | [Montar la captura y poner precio al plano](../stories/herramientas-de-trazado/historia-015b-montar-la-captura-y-poner-precio.md) | Simulation + Presentation | Integración | Partida | en 015b-1, 015b-2 y 015b-3 |
 | 015b-1 ★ | [La tasación lee encargos y acopios por un puerto](../stories/herramientas-de-trazado/historia-015b-1-la-tasacion-lee-encargos-y-acopios-por-puerto.md) | Simulation | Integración | Lista | — |
 | 015b-2 ★ | [El lector de tierras de la captura](../stories/herramientas-de-trazado/historia-015b-2-lector-de-tierras-de-la-captura.md) | Simulation | Integración | Lista | 015a, 015b-1 (023 Hecha) |
