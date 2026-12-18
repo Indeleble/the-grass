@@ -1,7 +1,7 @@
 # Historia 019b-1: Los umbrales de los gestos en datos
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (sin dependencias abiertas; 3 archivos de producción contados contra el código el 2026-12-18)
+> **Estado**: Implementada (2026-12-18; la cierra `/story-done`)
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
@@ -46,8 +46,10 @@ N/A — implementar contra los criterios de aceptación (tests de datos).
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: tests antes que la implementación (firma compila, aserción falla); validación del esquema.
-**Fallo inicial**: (lo rellena /dev-story; no vale «no compila»)
-**Verde final**: (lo rellena /dev-story)
+**Fallo inicial** (commit `8964bcc8`, firma de `ControlsData` con los dos campos a 0): `BaseData_Controls_CarryTheGestureThresholds` falla con `Assert.Equal() Failure: Expected: 6, Actual: 0`; los casos de `Load_ThresholdNotPositiveOrMissing…` y `GestureThresholds_StayOutOfTheHashOfTheData` fallan en la precondición de `Rewrite` (la clave no existe aún en el archivo). 6 de 11 en rojo.
+**Verde final** (commit `e1dfa7da`): `ControlsDataTests` 11/11; `Presentation.Tests` rápidas 1566/1566; `Simulation.Tests` lentas de `Content` 371/371; rápidas de Content/Architecture/Data 2158/2158; `ArchitectureTests` 42/42; `comprobar-premisas.ps1` sin hallazgos. Build sin warnings y formato verificados por el hook tras cada edición.
+
+**Decisión de datos**: `drag_threshold_px` y `double_click_interval_s` son claves obligatorias nuevas de la entrada `default` sin subir `schema_version` ni migración (datos de presentación sin publicar, como 015b/022). Valores 6 px y 0,35 s (`[PREGUNTA: aplicada la recomendada]`, los confirma el usuario). Esquema: `exclusiveMinimum: 0`, máximos 64 px y 2 s; el segundo con `x-flow: false`. `ControlsData` los expone como `decimal` (la 019b-2 los convierte a `float`).
 
 ## Dependencias
 - Depende de: nada abierto (018 hecha: `GestureRecognizer`).
@@ -59,3 +61,7 @@ N/A — implementar contra los criterios de aceptación (tests de datos).
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Fecha: 2026-12-18 · Veredicto: APPROVED · Archivos: data/game/controls/controls.jsonc, controls.schema.json, src/Content/ControlsBinding.cs, ControlsDataTests.cs
+Sin cambios obligatorios ni sugerencias con consecuencia. Premisas limpias, ADR-0011/0026 respetados, TDD con test antes (8964bcc8 < e1dfa7da), sin Godot ni números de diseño en código, los umbrales quedan fuera del hash.
