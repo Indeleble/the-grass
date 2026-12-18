@@ -46,7 +46,8 @@ public sealed class GameSessionTests
                 "resources.cancel_reservation", "resources.deliver", "resources.enter", "resources.enter_loose",
                 "resources.enter_transit", "resources.leave", "resources.pick_up", "resources.release_commitment",
                 "resources.remove_storage", "resources.reserve", "resources.set_storage_availability",
-                "terraforming.apply_segment", "terraforming.cancel", "terraforming.confirm",
+                "roads.build", "roads.cancel", "roads.delete_segment", "roads.dismantle", "roads.move_node",
+                "roads.split_section", "terraforming.apply_segment", "terraforming.cancel", "terraforming.confirm",
                 "terraforming.demolish_wall", "terraforming.empty_stockpile", "terraforming.place_stockpile",
                 "terraforming.prepare_stockpile", "terraforming.release_ended_order",
                 "terraforming.release_stalled_earth", "terraforming.reserve_earth", "terraforming.retire_stockpile",
@@ -182,7 +183,7 @@ public sealed class GameSessionTests
         Assert.Equal(
             [
                 "alerts", "attributes", "buildings", "campsite", "climate", "founders", "health", "logistics",
-                "needs_resources_bridge", "needs_water_source", "roads", "settler_transport", "soil",
+                "needs_resources_bridge", "needs_water_source", "settler_transport", "soil",
                 "soil_moisture", "storage", "work",
             ],
             session.AbsentSystems);

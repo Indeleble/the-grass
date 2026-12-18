@@ -4,6 +4,7 @@ using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Time;
@@ -70,6 +71,9 @@ internal static class SessionCommands
         ReservationCommands.Register(types, resources.Variants);
         TransferCommands.Register(types, resources.Variants, resources.FlowCodec);
         SessionTerraforming.Register(types, resources.Variants);
+        BuildRoads.Register(types);
+        CancelRoads.Register(types);
+        EditRoads.Register(types);
         types.Close();
         return types;
     }
@@ -82,6 +86,9 @@ internal static class SessionCommands
         ResourceCommandCodecs.AddTo(codecs, resources.Variants, resources.FlowCodec, resources.ReturnForms);
         ReservationCommandCodecs.AddTo(codecs, resources.Variants);
         TransferCommandCodecs.AddTo(codecs, resources.Variants, resources.FlowCodec);
+        BuildRoadCodecs.AddTo(codecs);
+        CancelRoadCodecs.AddTo(codecs);
+        EditRoadCodecs.AddTo(codecs);
         return codecs;
     }
 

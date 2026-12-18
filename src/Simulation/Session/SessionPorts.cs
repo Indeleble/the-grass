@@ -79,7 +79,6 @@ public sealed record SessionPorts
 
             // The drinking water of needs, not hydrology, which is mounted.
             ("needs_water_source", Water is AbsentWaterSource),
-            ("roads", RoadFootprints is AbsentRoadFootprints),
             ("settler_transport", Movement is AbsentSettlerMovement),
             ("soil", ExcavatedSoil is null),
             ("soil_moisture", CellMoisture is AbsentCellMoisture),

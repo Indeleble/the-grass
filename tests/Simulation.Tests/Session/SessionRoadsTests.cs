@@ -130,7 +130,7 @@ public sealed class SessionRoadsTests
         Assert.DoesNotContain("roads", new SessionPorts().AbsentSystems);
     }
 
-    // What a player does: look at the plan and confirm what was seen, then let two steps go by.
+    // What a player does: look at the plan and confirm what was seen, then let the step that applies it go by.
     private static void Send(GameSession session)
     {
         var plan = new RoadPlan([new RoadPlanSection(
@@ -145,6 +145,6 @@ public sealed class SessionRoadsTests
         var command = BuildRoads.CommandOf(plan, [RoadPlanMode.Straight], evaluation.Fingerprint());
 
         session.Commands.SinkForSystem(SessionFixture.Creation).Emit(command);
-        SessionFixture.Run(session, 2);
+        SessionFixture.Run(session, 1);
     }
 }

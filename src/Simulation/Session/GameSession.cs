@@ -92,8 +92,16 @@ public sealed class GameSession : ICreationWorld
         _settlement = new SessionWaterSettlement(game, states.Terrain, water);
         RoadFootprints = new DeferredRoadFootprints(request.Ports.RoadFootprints);
         Terraforming = SessionTerraforming.Mount(game, states, Water.Publication, RoadFootprints);
-        Roads = SessionRoads.Mount(game, states.Terrain.Shape);
+        Roads = SessionRoads.Mount(game, states, Terraforming);
+
+        // The roads are mounted now; unless a host gave its own, terraforming reads them.
+        if (RoadFootprints.Target is AbsentRoadFootprints)
+        {
+            RoadFootprints.Target = Roads.Footprints;
+        }
+
         SessionStates.Handle(Commands, game, states, commands.Resources, Terraforming);
+        Roads.Handle(Commands);
         Settlers = states.Settlers;
         Needs = states.Needs;
         Health = states.Inputs.Health;
