@@ -53,8 +53,8 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "regions_per_frame_max"),
             IntegerOf(entry.Value, "uploads_per_frame_max"),
             colours,
-            0,
-            0);
+            IntegerOf(entry.Value, "road_field_cell_mm"),
+            IntegerOf(entry.Value, "road_field_margin_mm"));
     }
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.
