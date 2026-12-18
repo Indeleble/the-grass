@@ -42,6 +42,17 @@ public sealed class WorkOrderValidation(
     ISurplusForecast forecast,
     ClearingOfStores? clearing = null)
 {
+    // Signature only: it still reads the concrete orders (story 015b-1, first step).
+    internal WorkOrderValidation(
+        ITerrainReader terrain,
+        IReadOnlyList<Substrate> substrates,
+        TerraformingParameters parameters,
+        IWorkOrderSites sites,
+        ISurplusForecast forecast,
+        IStoreSites? stores = null)
+        : this(terrain, substrates, parameters, new WorkOrders(), forecast, null)
+    {
+    }
 
     private const int CellSideCm = GridResolve.CellSizeMm / 10;
     private const int CmPerMetre = 100;
