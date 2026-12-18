@@ -24,6 +24,9 @@ public sealed class CameraController
     private CameraViewport _viewport;
     private ScreenPoint? _cursor;
     private double _zoomSteps;
+    private CameraState _effective;
+    private ClipPlanes _clip;
+    private CameraProjection _projection;
 
     public CameraController(CameraSettings settings, ConvertedControls controls, CameraWorld world, IRealTimeSource time)
     {
@@ -40,18 +43,23 @@ public sealed class CameraController
         Rig = new CameraRig(settings, limits, AspectOf(_viewport), start);
         var picker = new TerrainPicker(world.Ground, world.Layout, settings.MinGrazingAngleDeg);
         _gestures = new CameraGestures(settings, Rig, picker, world.Water);
+        TakeSnapshot();
     }
 
     /// <summary>The rig, for what the caller asks of the camera by itself: flying to a point, turning to north.</summary>
     public CameraRig Rig { get; }
 
-    /// <summary>What is seen: what the node copies to the camera of the engine.</summary>
-    public CameraState Effective => Rig.Effective;
+    /// <summary>
+    /// What is seen: what the node copies to the camera of the engine. These three are the snapshot of the last
+    /// <see cref="Tick"/>, computed once there: a change of the rig or of the view between two ticks (a flight, a
+    /// resize) shows in the next snapshot, not in the current one.
+    /// </summary>
+    public CameraState Effective => _effective;
 
-    public ClipPlanes Clip => CameraClipping.For(_settings, Rig.Effective.DistanceM);
+    public ClipPlanes Clip => _clip;
 
     /// <summary>The effective camera of this frame as a value (position and view), for the node to copy to the engine.</summary>
-    public CameraProjection Projection => new(Rig.Effective, Rig.PivotHeightM, _viewport, Clip);
+    public CameraProjection Projection => _projection;
 
     public double FieldOfViewDeg => _settings.FieldOfViewDeg;
 
@@ -124,6 +132,14 @@ public sealed class CameraController
         var edges = _cursor is { } cursor ? _gestures.EdgeMoves(cursor, _viewport) : CameraMoves.None;
         Rig.Update(_actions.Moves() | edges, _zoomSteps, elapsed);
         _zoomSteps = 0;
+        TakeSnapshot();
+    }
+
+    private void TakeSnapshot()
+    {
+        _effective = Rig.Effective;
+        _clip = CameraClipping.For(_settings, _effective.DistanceM);
+        _projection = new CameraProjection(_effective, Rig.PivotHeightM, _viewport, _clip);
     }
 
     private static double AspectOf(CameraViewport viewport) =>

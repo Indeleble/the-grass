@@ -145,6 +145,7 @@ public sealed class CameraControllerTests
         _controller.PointerMoved(Middle);
 
         _controller.Wheel(1, KeyModifiers.None);
+        _controller.Tick(TimeSpan.Zero);
 
         Assert.True(_controller.Effective.DistanceM < before);
     }
