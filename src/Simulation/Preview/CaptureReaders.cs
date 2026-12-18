@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Preview;
@@ -10,6 +13,8 @@ namespace TheGrass.Simulation.Preview;
 /// </summary>
 public sealed class CaptureReaders : IWorldReaders
 {
+    private readonly CaptureEarthworksReader? _earthworks;
+
     public CaptureReaders(WorldCapture capture)
     {
         ArgumentNullException.ThrowIfNull(capture);
@@ -17,7 +22,21 @@ public sealed class CaptureReaders : IWorldReaders
         Terrain = new CaptureTerrainReader(capture);
     }
 
+    /// <param name="substrates">The catalogue the earthworks are priced with.</param>
+    /// <param name="parameters">The terraforming parameters, already loaded.</param>
+    public CaptureReaders(
+        WorldCapture capture, IReadOnlyList<Substrate> substrates, TerraformingParameters parameters)
+        : this(capture)
+    {
+        _earthworks = new CaptureEarthworksReader(Terrain, substrates, parameters, capture.Earthworks);
+    }
+
     public IRoadNetworkReader Roads { get; }
 
     public ITerrainReader Terrain { get; }
+
+    /// <summary>The earthworks of a road; only a capture built with the parameters of terraforming has them.
+    /// </summary>
+    public IRoadEarthworksReader Earthworks =>
+        _earthworks ?? throw new NotSupportedException("These readers were built without the parameters to price earthworks.");
 }

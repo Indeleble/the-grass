@@ -1,11 +1,11 @@
 # Historia 015b-2: El lector de movimiento de tierras de la captura
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 015a y 015b-1; 023 Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 4 archivos nuevos en `src/Simulation/Preview/` en orden
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-herramientas-015b-2
+> **Rama**: sesion/r281-herramientas-015b-2
 > **Sesión**: Opus (lectores compartidos con la simulación)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
@@ -42,7 +42,18 @@ Montar la captura desde la réplica (015b-3); planos de terreno, muros y acequia
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación.
+
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CaptureEarthworksReaderTests"`; firmas que compilan, el lector de la captura devuelve una evaluación vacía): 8 fallan por aserción, 1 pasa (`Readers_OfferNoWater…`, el agua ya era `null`):
+- `Evaluate_APlanOverAWorldWithRoads_…` — `Assert.Equal` de `PlanFingerprint`: esperado 12097666478364466850, obtenido 4767538258330316883.
+- `Evaluate_ASegmentOverTheCapture_…(ForeignUnfinishedOrder)` — `ReasonCode` esperado 4 (`OverlapsWorkOrder`), obtenido 0.
+- `…(ColumnLockedByAChannel)` — esperado 3 (`HydraulicWork`), obtenido 0.
+- `…(NoBuildingCell)` — esperado 2 (`BuildingInFootprint`), obtenido 0.
+- `…(StandingWallBesideTheDig)` — esperado 8 (`WallWithoutSupport`), obtenido 0.
+- `…(Plain)` y `…(StockpileUnderTheFootprint)` — `Footprint` esperado `[2802, 2866, …]`, obtenido `[]`.
+- `Evaluate_AStockpileUnderTheFootprint_…` — esperado `[Emptying]`, obtenido vacío.
+
+**Verde final**: —
 
 ## Dependencias
 - Depende de: 015a y 015b-1 (023 Hecha). Toca `CaptureReaders.cs` de 015a: en serie después de ella. Hash y soak: ninguno.
