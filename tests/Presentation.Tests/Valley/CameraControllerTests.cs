@@ -56,6 +56,37 @@ public sealed class CameraControllerTests
     }
 
     [Fact]
+    public void KeyChanged_WithATextFieldFocused_DoesNotMoveTheCamera()
+    {
+        _controller.KeyChanged(new KeyPress("KeyW", "w"), down: true, textFieldFocused: true);
+        _controller.Tick(Second);
+
+        Assert.Equal(2000, Desired.PivotZ);
+    }
+
+    [Fact]
+    public void KeyChanged_ZoomKeyWithATextFieldFocused_DoesNotZoom()
+    {
+        var before = _controller.Effective.DistanceM;
+
+        _controller.KeyChanged(new KeyPress("Equal", "="), down: true, textFieldFocused: true);
+        _controller.Tick(TimeSpan.FromMilliseconds(16));
+
+        Assert.Equal(before, _controller.Effective.DistanceM);
+    }
+
+    [Fact]
+    public void KeyChanged_ReleaseWithATextFieldFocused_StopsTheHeldKey()
+    {
+        var key = new KeyPress("KeyW", "w");
+        _controller.KeyChanged(key, down: true);
+        _controller.KeyChanged(key, down: false, textFieldFocused: true);
+        _controller.Tick(Second);
+
+        Assert.Equal(2000, Desired.PivotZ);
+    }
+
+    [Fact]
     public void LoseFocus_StopsTheHeldKeys()
     {
         _controller.KeyChanged(new KeyPress("KeyW", "w"), down: true);

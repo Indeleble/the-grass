@@ -68,7 +68,7 @@ public sealed class CameraController
     }
 
     /// <summary>A key goes down or up; the engine's repeat events of a key held must not be forwarded (each one would zoom).</summary>
-    public void KeyChanged(KeyPress press, bool down)
+    public void KeyChanged(KeyPress press, bool down, bool textFieldFocused = false)
     {
         _actions.KeyChanged(press, down);
         if (down)
