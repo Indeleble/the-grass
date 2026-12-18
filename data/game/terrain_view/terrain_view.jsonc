@@ -21,6 +21,14 @@
       "road_field_cell_mm": 500,
       "road_field_margin_mm": 2000,
 
+      // How the roads are painted on the terrain (023): the colour of a built road and of one in works, the step of the
+      // pattern along them, the width of their edge, and most road tiles one frame uploads (ADR-0017 D7, provisional).
+      "road_built_colour": "#8a847a",
+      "road_in_works_colour": "#b89a5c",
+      "road_pattern_step_mm": 1000,
+      "road_edge_width_mm": 150,
+      "road_tiles_per_frame_max": 2,
+
       // One colour per substrate of world/substrates, as #rrggbb.
       "substrate_colours": [
         { "substrate": "rock", "colour": "#7d7a75" },

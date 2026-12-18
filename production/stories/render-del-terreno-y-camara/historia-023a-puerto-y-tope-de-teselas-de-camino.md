@@ -1,13 +1,13 @@
 # Historia 023a: Puerto y tope por fotograma de las teselas de camino
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (022 Hecha el 2026-12-18; 019c integrada). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios comprobables, ADR y especificación aprobados, 5 archivos de producción recontados (`TerrainUploadPump` existe como modelo en `src/Presentation/View/`). Solo P-V (ya en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`). Sin hash montado ni soak ni captura. Pasa a Lista al integrarse la 022
+> **Estado**: Implementada (2026-12-18, rama `sesion/r282-render-023a`; pendiente de `/story-done`). Antes Lista (022 Hecha el 2026-12-18; 019c integrada). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios comprobables, ADR y especificación aprobados, 5 archivos de producción recontados (`TerrainUploadPump` existe como modelo en `src/Presentation/View/`). Solo P-V (ya en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`). Sin hash montado ni soak ni captura. Pasa a Lista al integrarse la 022
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/render-del-terreno-y-camara-023a-puerto-y-tope-de-teselas-de-camino
+> **Rama**: sesion/r282-render-023a
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 Parte 1 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la interfaz por la que una tesela de distancias llega al terreno dibujado, quién reparte las subidas por fotograma y los datos de dibujo. Sin Godot.
@@ -25,11 +25,11 @@ Parte 1 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la int
 - Límite: subidas ≤ 2 ms de CPU por fotograma (p99).
 
 ## Criterios de aceptación
-- [ ] CA-H023a-1: `IRoadFieldTarget` ofrece escribir la tesela de un trozo de vista, quitarla y confirmar lo escrito en el fotograma; se prueba con un doble.
-- [ ] CA-H023a-2 (antes CA-H023-4): con más teselas marcadas que el tope, cada fotograma se suben como mucho las del tope y las demás en los siguientes, hasta subirlas todas; solo se suben las que `RoadFieldTracker` marcó.
-- [ ] CA-H023a-3: una tesela que se queda sin camino llega al destino como quitada; una tesela que vuelve a cambiar mientras espera sube una vez, con su versión más nueva.
-- [ ] CA-H023a-4: un fotograma sin teselas marcadas no llama al destino ni asigna memoria.
-- [ ] CA-H023a-5 (antes CA-H023-5, los datos): color de camino construido, color de camino en obra, paso de la trama, ancho del borde y tope de teselas por fotograma se cargan de `data/game/terrain_view/`; un valor ausente, no positivo o un color mal escrito hace fallar la carga nombrándolo, y el hash de `data/` no cambia. `[PREGUNTA: aplicada la recomendada: tope inicial de 2 teselas por fotograma, el provisional de ADR-0017 D7]`
+- [x] CA-H023a-: `IRoadFieldTarget` ofrece escribir la tesela de un trozo de vista, quitarla y confirmar lo escrito en el fotograma; se prueba con un doble.
+- [x] CA-H023a- (antes CA-H023-4): con más teselas marcadas que el tope, cada fotograma se suben como mucho las del tope y las demás en los siguientes, hasta subirlas todas; solo se suben las que `RoadFieldTracker` marcó.
+- [x] CA-H023a-: una tesela que se queda sin camino llega al destino como quitada; una tesela que vuelve a cambiar mientras espera sube una vez, con su versión más nueva.
+- [x] CA-H023a-: un fotograma sin teselas marcadas no llama al destino ni asigna memoria.
+- [x] CA-H023a- (antes CA-H023-5, los datos): color de camino construido, color de camino en obra, paso de la trama, ancho del borde y tope de teselas por fotograma se cargan de `data/game/terrain_view/`; un valor ausente, no positivo o un color mal escrito hace fallar la carga nombrándolo, y el hash de `data/` no cambia. `[PREGUNTA: aplicada la recomendada: tope inicial de 2 teselas por fotograma, el provisional de ADR-0017 D7]`
 
 ## Notas de implementación
 - Misma forma que `TerrainUploadPump` e `ITerrainUploadTarget` (017): la lógica del reparto en `Presentation`, probada sin Godot.
@@ -52,8 +52,19 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test TheGrass.sln --filter "FullyQualifiedName~RoadFieldUploadPumpTests|FullyQualifiedName~TerrainViewDataTests"`): los 6 de `RoadFieldUploadPumpTests` fallan con `System.NotImplementedException` (firmas vacías de `RoadFieldUploadPump`); los de `TerrainViewDataTests` de datos de camino fallan por aserción: `Assert.Single() Failure: The collection contained 4 items` (el esquema actual rechaza los campos `road_*` nuevos) y `BaseData_TerrainView_HasTheRoadDrawing` espera `RoadTilesPerFrameMax == 2` y recibe 0.
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"` — Presentation 1621 pasan, Simulation 8573 pasan, 0 fallan; lentas `Category=Slow&FullyQualifiedName~Content` 371 pasan; build sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-premisas.ps1` sin hallazgos. Sin batería completa, soak ni captura (hash de estado `b8dd4e089ab7259d` intacto; solo cambia `data_hash`).
+
+## Decisiones propias y datos
+- Campos nuevos obligatorios en `terrain_view` (`road_built_colour` `#8a847a`, `road_in_works_colour` `#b89a5c`, `road_pattern_step_mm` 1000, `road_edge_width_mm` 150, `road_tiles_per_frame_max` 2) **sin subir `schema_version` ni migración**, como 022 y 019c. Los valores de color, paso y borde son provisionales de presentación (la 023b los ajusta a la vista). `[PREGUNTA: aplicada la recomendada: tope 2, el provisional de ADR-0017 D7]`.
+- Orden de subida: FIFO por orden de marcado (el tracker marca en orden ascendente), sin foco de cámara; la tesela se genera al subir con las secciones de ese fotograma, así que una que espera sube con su versión más nueva. `[PREGUNTA: aplicada la recomendada: FIFO; foco de cámara, si hace falta, en otra historia]`.
+- Quitar = `Generate` devuelve null → `RemoveTile`.
+
+## Revisión de código
+Una pasada, tras `comprobar-premisas.ps1` y la batería rápida. Veredicto: aprobada.
+- Arquitectura: `Presentation` sin Godot; datos de dibujo y tope en `data/`, sin literales de diseño en el código.
+- 0 B por fotograma sin marcas: cola y banderas preasignadas; el test lo mide.
+- Sin defectos. Sugerencia menor (no bloquea): `Mark` no valida el rango del índice porque solo lo llama el tracker, que ya lo acota; si otro origen marcara, validar en la frontera.
 
 ## Dependencias
 - Depende de: [022](historia-022-campo-de-distancias-de-los-caminos.md). No depende de la escena ni del sombreador.
