@@ -69,8 +69,8 @@ public static class ControlsBinding
                 TextOf(item, "input"),
                 [.. Items(item, "modifiers").Select(modifier => modifier!.GetValue<string>())],
                 item["gesture"]?.GetValue<string>() ?? DefaultGesture))],
-            0m,
-            0m);
+            NumberOf(values, "drag_threshold_px"),
+            NumberOf(values, "double_click_interval_s"));
     }
 
     // An optional list that is not written is empty.
