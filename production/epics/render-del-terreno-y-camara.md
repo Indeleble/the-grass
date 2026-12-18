@@ -87,7 +87,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 028a | Colores por sustrato: paleta y puerto | Lógica | Hecha | 0017, 0010 | — |
 | 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
 | 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Implementada | 0017 | P-T |
-| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Lista (4 archivos, ampliada por la revisión r295: textura base blanca y captura a zoom máximo) | 0017 | P-T, P-S |
+| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Implementada (capturas por revisar; CA-H028b-6 p99 de subida ≈ 7 ms frente a 2 ms, abre arreglo con la 031) | 0017 | P-T, P-S |
 | 029 | `ViewMirror` tolera capas que no replica | Lógica | Hecha | 0010, 0011 | — |
 | 030 | Subida del terreno sin asignaciones (antes que la 019a) | Integración | Hecha | 0017 | P-T |
 
