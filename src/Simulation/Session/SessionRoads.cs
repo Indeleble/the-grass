@@ -1,33 +1,58 @@
 using System.Collections.Generic;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Session;
 
 /// <summary>
-/// The roads of one game, as the root mounts them (story montaje-019a-1): their rules, what of them goes into the
-/// hash and the save, and their processes. It only connects. Nothing lays a road yet.
+/// The roads of one game, as the root mounts them (stories montaje-019a-1 and 019a-2): their rules, what of them
+/// goes into the hash and the save, the handlers of their commands and the footprints terraforming reads. It only
+/// connects. Nothing builds a road yet.
 /// </summary>
 internal sealed class SessionRoads
 {
-    private SessionRoads(SessionBase game, GridShape shape)
+    private readonly ITerrainReader _terrain;
+    private readonly IRoadWorkOrders _orders;
+
+    // The states and the terraforming come here for the 019b, which needs them for the work of the roads.
+    private SessionRoads(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming)
     {
+        var shape = states.Terrain.Shape;
+        _terrain = states.Terrain;
+        _orders = terraforming.RoadWorkOrders;
         Rules = SessionRoadRules.From(game);
         Network = RoadNetwork.Create(
             shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>());
         States = [Network];
+        Footprints = new RoadFootprints(Network, _orders, _terrain);
     }
 
     public RoadPlanRules Rules { get; }
 
     public RoadNetwork Network { get; }
 
+    /// <summary>What terraforming reads of the roads.</summary>
+    public RoadFootprints Footprints { get; }
+
     public IReadOnlyList<IHashableState> States { get; }
 
     public IReadOnlyList<IStepProcess> Processes { get; } = [];
 
-    public static SessionRoads Mount(SessionBase game, GridShape shape) => new(game, shape);
+    public static SessionRoads Mount(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming) =>
+        new(game, states, terraforming);
+
+    public void Handle(CommandQueue queue)
+    {
+        queue.RegisterHandler(new BuildRoadHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new CancelRoadHandler(Network, _orders));
+        queue.RegisterHandler(new MoveNodeHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new SplitSectionHandler(Network, Rules));
+        queue.RegisterHandler(new DeleteSegmentHandler(Network, _orders, Rules));
+        queue.RegisterHandler(new DismantleRoadHandler(Network, _orders, Rules));
+    }
 }

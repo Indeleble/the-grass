@@ -147,13 +147,12 @@ public sealed class SessionRoadNetworkTests
 
     // CA-MON019a1-4
     [Fact]
-    public void Roads_HaveNoProcessesYetAndStayAbsent()
+    public void Roads_HaveNoProcessesYet()
     {
         var session = GameSession.Build(SessionFixture.Request());
 
         Assert.Single(session.Roads.States);
         Assert.Empty(session.Roads.Processes);
-        Assert.Contains("roads", session.AbsentSystems);
     }
 
     private static RoadPlanRules Rules() => GameSession.Build(SessionFixture.Request()).Roads.Rules;

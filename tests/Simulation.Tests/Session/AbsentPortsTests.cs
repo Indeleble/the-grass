@@ -191,7 +191,7 @@ public sealed class AbsentPortsTests
         Assert.Equal(
             [
                 "attributes", "buildings", "campsite", "climate", "founders", "health", "logistics",
-                "needs_resources_bridge", "needs_water_source", "roads", "settler_transport", "soil",
+                "needs_resources_bridge", "needs_water_source", "settler_transport", "soil",
                 "soil_moisture", "storage", "work",
             ],
             new SessionPorts().AbsentSystems);
