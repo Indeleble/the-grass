@@ -30,6 +30,7 @@ internal static class SessionProcesses
     public static PublisherRegistry Publishers(
         SessionBase game,
         SessionWorldStates states,
+        SessionTerraforming terraforming,
         CommandQueue queue,
         GameStateChannel status,
         IRegistrationOrder order)
@@ -38,6 +39,7 @@ internal static class SessionProcesses
         [
             new PlayerOutcomePublisher(queue),
             new TerrainPublisher(states.Terrain),
+            terraforming.Publisher,
             new SettlerPublication(new LifecycleViewSources(
                 states.Settlers, states.Pregnancies, states.Inputs.Stages, game.Calendar, states.Lifecycle.NameOf)),
         ];
