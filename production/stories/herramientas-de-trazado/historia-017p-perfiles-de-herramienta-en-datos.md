@@ -1,7 +1,7 @@
 # Historia 017p: Los perfiles de entrada de las herramientas, en datos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (abierta el 2026-12-18 por el bloqueo de la 017a; archivos contados contra `main`: 1 de producción, 2 con el esquema si hace falta)
+> **Estado**: En curso (abierta el 2026-12-18 por el bloqueo de la 017a; archivos contados contra `main`: 1 de producción, 2 con el esquema si hace falta)
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
@@ -47,6 +47,10 @@ N/A — implementar contra los criterios de aceptación (tests de datos).
 ## Evidencias
 **Tipo**: Datos · **Exigido**: tests antes que la implementación (el test de `ToolSelector` con los datos reales falla hoy con `ArgumentException`); validación del esquema.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolSelectorDataTests|FullyQualifiedName~ControlsDataTests"` — 4 fallan, 11 pasan:
+- `ToolSelectorDataTests.BaseData_Profiles_BuildTheSelectorAndGiveEveryToolItsProfile`: `System.ArgumentException : Missing input profiles: roads_draw, roads_edit, … terrain_wall.`
+- `ToolSelectorDataTests.BaseData_EveryToolProfile_KeepsTheGlobalAndCameraContexts`: `Assert.Equal() Failure: Expected: 10, Actual: 0`
+- `ControlsDataTests.Load_DuplicateProfileId_FailsNamingTheProfile` y `Load_ProfileWithUnknownContext_FailsNamingTheProfile`: `Assert.Throws() Failure: No exception was thrown` (la carga hoy no valida ni ids de perfil repetidos ni contextos desconocidos; por eso se toca también `src/Content/ControlsBinding.cs`, 3.er archivo de producción).
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
