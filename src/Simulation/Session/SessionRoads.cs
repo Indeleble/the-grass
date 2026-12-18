@@ -41,6 +41,7 @@ internal sealed class SessionRoads
             shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>());
         Planning = PlanningOf(game, states, shape);
         States = [Network];
+        Publisher = new RoadNetworkPublisher(Network);
         Footprints = new RoadFootprints(Network, _orders, _terrain);
         Processes =
         [
@@ -60,6 +61,9 @@ internal sealed class SessionRoads
 
     /// <summary>What terraforming reads of the roads.</summary>
     public RoadFootprints Footprints { get; }
+
+    /// <summary>Publishes the network; the root registers it. It is no state: the hash does not see it.</summary>
+    public RoadNetworkPublisher Publisher { get; }
 
     public IReadOnlyList<IHashableState> States { get; }
 
