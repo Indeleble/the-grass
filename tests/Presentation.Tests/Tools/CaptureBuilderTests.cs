@@ -155,6 +155,56 @@ public class CaptureBuilderTests
     }
 
     [Fact]
+    public void Build_ARegionPublishedWithoutTheChunk_ForgetsItAndGetsItAgainWithNewData()
+    {
+        DeclareAndPublish(7, [3], [2, 3, 6, 7]);
+        DeclareAndPublish(8, [], []);
+
+        var forgotten = _builder.Build([3]);
+
+        Assert.Null(forgotten.Capture);
+        Assert.Contains("have not arrived", forgotten.Error, StringComparison.Ordinal);
+
+        DeclareAndPublish(9, [3], [2, 3, 6, 7]);
+        var again = _builder.Build([3]);
+
+        Assert.Null(again.Error);
+        Assert.Equal(9, again.Capture!.Step);
+    }
+
+    [Fact]
+    public void Build_TheRegionClosedAndReopenedBeforeTheNextPublication_KeepsTheChunkWhenThePublicationCarriesIt()
+    {
+        DeclareAndPublish(7, [3], [2, 3, 6, 7]);
+        _builder.Declare([], ViewInterest.None);
+        DeclareAndPublish(8, [3], []);
+
+        var outcome = _builder.Build([3]);
+
+        Assert.Null(outcome.Error);
+    }
+
+    [Fact]
+    public void Build_AChunkClosedAndEditedMeanwhile_NeverGivesTheOldColumn()
+    {
+        DeclareAndPublish(7, [3], [2, 3, 6, 7]);
+        DeclareAndPublish(8, [], []);
+        _builder.Declare([3], ViewInterest.None);
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = _builder.Region });
+        _step = 9;
+        _region.Clear();
+        _registry.Publish(ContextOf(9));
+        var publication = Take(_registry.View);
+        _builder.Apply(publication);
+        _registry.View.Release(publication);
+
+        var outcome = _builder.Build([3]);
+
+        Assert.Null(outcome.Capture);
+        Assert.Contains("have not arrived", outcome.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Build_RegionChunksWithAVersionAtOrBeforeTheSnapshotOrigin_HaveArrived()
     {
         const int NeverEdited = 5;
@@ -191,6 +241,14 @@ public class CaptureBuilderTests
 
         Assert.Null(outcome.Error);
         Assert.NotNull(outcome.Capture);
+    }
+
+    // The view declares the plan, and the simulation publishes the given chunks for the region it read.
+    private void DeclareAndPublish(long step, int[] plan, IEnumerable<int> chunks)
+    {
+        var declared = _builder.Declare(plan, ViewInterest.None);
+        _registry.View.SetInterest(declared);
+        PublishAndApply(step, chunks);
     }
 
     private void ApplyView()

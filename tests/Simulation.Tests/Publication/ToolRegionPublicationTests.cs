@@ -75,6 +75,44 @@ public class ToolRegionPublicationTests
         Assert.Empty(_publisher.WholeLayersRegion);
     }
 
+    [Fact]
+    public void Publish_TheRegionOfTheInterest_IsKeptInThePublication()
+    {
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [3] });
+
+        _registry.Publish(StepContextAt(5));
+
+        Assert.True(_registry.View.TryTakeNext(out var publication));
+        Assert.Equal([3], publication.ToolRegionChunks);
+    }
+
+    [Fact]
+    public void Publish_NoToolOpen_GivesAPublicationWithAnEmptyRegion()
+    {
+        _registry.Publish(StepContextAt(5));
+
+        Assert.True(_registry.View.TryTakeNext(out var publication));
+        Assert.Empty(publication.ToolRegionChunks);
+    }
+
+    [Fact]
+    public void Publish_MergedPublications_KeepTheRegionOfTheLastStep()
+    {
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [3] });
+        _registry.Publish(StepContextAt(5));
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [4] });
+        _registry.Publish(StepContextAt(6));
+
+        var publications = new System.Collections.Generic.List<StepPublication>();
+        while (_registry.View.TryTakeNext(out var next))
+        {
+            publications.Add(next);
+        }
+
+        Assert.Equal([3], publications[0].ToolRegionChunks);
+        Assert.Equal([4], publications[^1].ToolRegionChunks);
+    }
+
     private static StepContext StepContextAt(long step) => default(StepContext) with { Step = step };
 
     private static (LayerId Layer, int Chunk)[] HeadersOf(StepPublication publication) =>

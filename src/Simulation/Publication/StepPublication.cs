@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Time;
 
@@ -67,6 +68,9 @@ public sealed class StepPublication
         Readable(_shared).TryGetValue(typeof(TSnapshot), out var column)
             ? ((SharedColumn<TSnapshot>)column).Snapshots
             : [];
+
+    /// <summary>The region of the tool this publication was built for; empty if none was open.</summary>
+    public ImmutableArray<int> ToolRegionChunks => Readable(ImmutableArray<int>.Empty);
 
     /// <summary>Dirty chunks of every step in it, by layer and chunk index.</summary>
     public ChunkDeltaSet Chunks => Readable(_chunks);

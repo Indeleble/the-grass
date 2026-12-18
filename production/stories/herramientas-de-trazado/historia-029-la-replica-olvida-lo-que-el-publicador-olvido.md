@@ -45,7 +45,9 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Exigido**: test xUnit escrito antes que la implementación, con firmas que compilan (`StepPublication.ToolRegionChunks` devolviendo vacío).
-**Fallo inicial**: esperado — CA-H029-1: `Assert.Equal() Failure` (esperado `[3]`, real `[]`) sobre `publication.ToolRegionChunks`; CA-H029-2: `Assert.False() Failure` en `HasArrived(A)` tras la publicación sin A.
+**Fallo inicial** (con `StepPublication.ToolRegionChunks` devolviendo vacío):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ToolRegionPublicationTests"`: `Publish_TheRegionOfTheInterest_IsKeptInThePublication` y `Publish_MergedPublications_KeepTheRegionOfTheLastStep` — `Assert.Equal() Failure: Collections differ · Expected: [3] · Actual: []`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CaptureBuilderTests"`: `Build_ARegionPublishedWithoutTheChunk_ForgetsItAndGetsItAgainWithNewData` y `Build_AChunkClosedAndEditedMeanwhile_NeverGivesTheOldColumn` — `Assert.Null() Failure: Value is not null` (la captura se monta con el trozo que debía haberse olvidado).
 
 ## Dependencias
 - Depende de: 028 (en serie por `RegionMirror.cs`).
