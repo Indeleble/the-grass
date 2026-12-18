@@ -4,7 +4,7 @@
 > **Estado**: Bloqueada (espera a 023b y 019b-3; la 029 está Implementada y herramientas 013a Hecha; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: 3 archivos de producción recontados (`ValleyTerrainFeed.cs` solo recibe hoy `ViewMirror`: añadir la entrada de la red es parte de la historia). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario
 > **Capa**: Presentación
 > **Tipo**: Visual
-> **Estimación**: S
+> **Estimación**: S (M con CA-H023c-5 y CA-H023c-6: 5 archivos)
 > **Rama**: historia/render-del-terreno-y-camara-023c-caminos-de-la-partida-en-el-valle
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-16
@@ -30,6 +30,8 @@ Parte 3 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la red
 - [ ] CA-H023c-2: en el valle generado, con una red de prueba que tiene un camino construido, una unión de tres ramas y un tramo en obra, los tres se ven sobre el terreno sin huecos entre teselas vecinas.
 - [ ] CA-H023c-3: al quitar un tramo, su franja desaparece y el terreno recupera su color por sustrato (captura antes y después).
 - [ ] CA-H023c-4 (antes CA-H023-6): capturas (cerca, lejos, una unión y una obra), con la semilla anotada, en `production/informes/capturas/` y revisadas por el usuario.
+- [ ] CA-H023c-5 (revisión r295, hallazgo 5): `RoadFieldTracker.Update` solo se llama cuando cambia la publicación de la red (nueva versión), nunca por fotograma: `ValleyTerrainFeed` guarda la versión que entregó y, con la misma, no llama ni construye `RoadFieldSection.DrawnIn`. `Update` hace `ToDictionary`, `SortedSet` y LINQ y `DrawnIn` copia los ejes, y todo eso asigna. Test antes que la implementación: dos fotogramas con la misma versión de red producen una sola llamada (doble o contador del tracker); aserción que falla hoy: «llamadas a `Update` = 1» (esperado) frente a las 2 de la entrega ingenua por fotograma.
+- [ ] CA-H023c-6 (revisión r295, hallazgo 12): `RoadFieldTile.Generate` no usa LINQ ni reserva en el camino de `ReachWith` / `Touches`: se recorre el eje con bucles y `nearby` se llena con un bucle. El coste de una tesela queda acotado y medido: se anota, para un camino de 1 000 puntos de eje y de 10 000, el tiempo de `Generate` de una tesela y los bytes reservados (sin tope, `road_tiles_per_frame_max` cuenta teselas y no trabajo); si la tesela más cara supera 1 ms, se propone un tope por trabajo (secciones cercanas × segmentos) y no se rebaja el límite de 2 ms. Test antes que la implementación: la reserva de `Generate` con una sola sección, sin las propias de la tesela y su lista de salida, es 0 B (aserción: `GC.GetAllocatedBytesForCurrentThread()` frente al de la llamada de referencia); fallo inicial esperado: > 0 B por los enumeradores de `Axis.Min` / `Axis.Max` y de `Where`.
 
 ## Notas de implementación
 - Comprobar al empezar qué expone la red publicada de herramientas-de-trazado 013. Si hace falta un archivo de producción fuera de los tres listados (por ejemplo en `HostedGame` o en `Simulation`), se recuenta antes de dar la historia por Lista.
@@ -42,8 +44,10 @@ Parte 3 de 3 de la [023](historia-023-pintar-los-caminos-en-el-valle.md): la red
 - src/Presentation/View/ValleyTerrainFeed.cs (de 019a)
 - src/Game/Valley/ValleyView.cs (de 019a)
 - src/Game/Valley/RoadFieldSample.cs (nuevo, solo Debug)
+- src/Presentation/View/RoadFieldTile.cs (CA-H023c-6, sin LINQ)
+- src/Presentation/View/RoadFieldTracker.cs (CA-H023c-5, si hace falta exponer la comparación por versión; si basta con `ValleyTerrainFeed`, no se toca)
 
-3 archivos de producción contando `ValleyView`, sin contar los de test.
+5 archivos de producción (4 sin `RoadFieldTracker.cs`), recontados el 2026-12-18 contra `main` en `ba1dad43` al añadir CA-H023c-5 y CA-H023c-6 (revisión r295, hallazgos 5 y 12); sin contar los de test (`RoadFieldTests.cs`, `RoadFieldUploadPumpTests.cs`).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
