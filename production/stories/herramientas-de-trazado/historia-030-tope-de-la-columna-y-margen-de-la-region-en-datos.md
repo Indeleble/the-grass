@@ -1,11 +1,11 @@
 # Historia 030: Tope de rellenos de la columna y margen de la región, en `data/`
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: sesion/r2xx-herramientas-030
+> **Rama**: sesion/r303-herramientas-030
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
@@ -50,7 +50,27 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga los valores, escrito antes que el cambio.
-**Fallo inicial**: esperado — `Assert.Equal() Failure: Expected: 8 / Actual: 0` en `BaseData_ColumnFillsDepthMax_HasTheProvisionalValue` y `key not allowed` en la carga con la clave nueva.
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ToolRegionDataTests"` (commit 95631223, con firmas que compilan):
+- `BaseData_ColumnFillsDepthMax_HasTheProvisionalValue` — `Assert.Equal() Failure: Values differ / Expected: 8 / Actual: 0`
+- `BaseData_ToolRegionMarginChunks_HasTheProvisionalValue` — `Expected: 1 / Actual: 0`
+- `WriteCanonical_EachValueChangesTheHash` — `Assert.NotEqual() Failure: Strings are equal`
+- `Load_AMissingKey_FailsNamingIt(tool_region_margin_chunks)` — `Assert.True() Failure`
+- `Load_AValueOnTheBoundary_IsAccepted(...)` — `Assert.Empty() Failure: Collection was not empty`
+
+**Verde final** (commit d64a66f9): `ToolRegionDataTests` + `TerraformingDataTests` 55 pasan; rápidas (`Category!=Slow`) 8593 + 1705 pasan; lentas `Content` 381 pasan; build sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-premisas.ps1` sin hallazgos. SimCli `--seed 1 --days 1` (Release): día 1 12:00 `b8dd4e089ab7259d` (sin cambio); `data_hash` nuevo `9c7211c4f116c42d4edeab622a446849f3de953d29582d074f5b095e3c135fa2`.
+
+## Criterios
+- [x] CA-H030-1 — `BaseData_*_HasTheProvisionalValue`, `Load_AValueOnTheBoundary_IsAccepted` (valores 8 y 1 confirmados por el usuario el 2026-12-18 como provisionales)
+- [x] CA-H030-2 — `BaseData_*_HasTheProvisionalValue`
+- [x] CA-H030-3 — `Load_AMissingKey_FailsNamingIt`, `Load_AValueOutOfRange_FailsNamingTheKey`
+- [x] CA-H030-4 — `WriteCanonical_EachValueChangesTheHash`
+- [x] CA-H030-5 — SimCli día 1 12:00 `b8dd4e089ab7259d`
+
+## Desviaciones y decisiones propias
+- `ColumnFillsDepthMax` y `ToolRegionMarginChunks` NO son `required` en `TerraformingParameters`: otros tres archivos de test (`TerraformingSamples.cs`, `CaptureBuilderTests.cs`, `RoadPlanControllerTests.cs`) construyen el registro y no están reclamados. La obligatoriedad real la da el esquema. Propuesta: pasarlos a `required` en 031, ajustando esos tres tests.
+
+## Revisión de código
+Una pasada (autorrevisión, tras el filtro sin modelo: premisas sin hallazgos y batería rápida en verde). Sin defectos. Sugerencia pendiente: el valor por defecto 0 de las dos propiedades solo es alcanzable desde tests; pasar a `required` en 031 (ver arriba).
 
 ## Dependencias
 - Depende de: nada pendiente.
