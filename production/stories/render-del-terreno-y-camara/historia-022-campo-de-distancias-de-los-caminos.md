@@ -1,7 +1,7 @@
 # Historia 022: El campo de distancias de los caminos, por teselas
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-18). Antes: Lista. /story-readiness del 2026-12-18 contra `main` en 10f30d6c: herramientas-de-trazado 013a **Hecha** (2026-12-17; `PublishedRoadNetwork` con `Sections` en `src/Simulation/Publication/`); 015b Hecha. 5 archivos de producción recontados (sin tocar `src/Game`: P-T y P-S no intervienen; P-V ya en uso por la 015b). Sin hash montado ni soak (Presentation y datos fuera del hash); sin captura (lo visible es la 023). Serie con 019c y 023a en `terrain_view.jsonc`, su esquema y `TerrainViewBinding.cs`
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -67,3 +67,6 @@ Una pasada, tras el filtro sin modelo (premisas sin hallazgos, rápidas en verde
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es la 023)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo): capturas pendientes (016, 017, 027, 019a, 019b-3, 019b-4) aceptadas por el usuario; bateria 2026-12-18 PASS

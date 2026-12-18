@@ -1,7 +1,7 @@
 # Historia 019a: El valle en pantalla
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-18, sesión r265-render-019a; la cierra la principal). Antes: Lista (CA-H019a-0 cumplido el 2026-12-18 tras la 030, medido con la partida ya creada; permiso P-S concedido el 2026-12-17, D128)
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -92,3 +92,6 @@ Una pasada, tras el filtro (`comprobar-premisas` sin hallazgos y batería rápid
 - Observación 1 (menor): `ValleyView` guarda `_ground!` y `_game!` con `!`; es seguro porque `FrameTheValley` solo se llama tras `Start`. Se puede ordenar mejor en la 019b, que sustituye la cámara.
 - Observación 2 (menor): la luz y el ambiente son números en `Valley.tscn`, provisionales hasta la épica de luz.
 - Observación 3: el relieve se lee con poco contraste desde 45° y el exterior del mapa es un plano del mismo gris; es faldón/niebla/colores (fuera de alcance).
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo): capturas pendientes (016, 017, 027, 019a, 019b-3, 019b-4) aceptadas por el usuario; bateria 2026-12-18 PASS

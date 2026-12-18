@@ -1,7 +1,7 @@
 # Historia 028a: Colores por sustrato: paleta y puerto
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -91,3 +91,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-16 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: GameSession.cs, SubstratePalette.cs, ITerrainColourTarget.cs, TerrainUploadPump.cs, TerrainViewRules.cs
 1. `TerrainUploader.UploadSnapshot` dibuja la réplica entera con `Build` y vacía la bomba: esos trozos no pasan por `ITerrainColourTarget` — Consecuencia: si la 028b solo conecta el `TerrainColourFeed`, una partida nueva o cargada se ve sin colores hasta que cada trozo cambie — Propuesta: deuda (disparador: 028b, pintar también en `Build`).
 2. Un trozo sucio solo por sustrato vuelve a subir también sus alturas — Consecuencia: posible coste de CPU por fotograma sin medir — Propuesta: medir en CA-H028b-6 (p99 de `UploadFrame` con 32 trozos).
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo): capturas pendientes (016, 017, 027, 019a, 019b-3, 019b-4) aceptadas por el usuario; bateria 2026-12-18 PASS

@@ -1,7 +1,7 @@
 # Historia 030: Subida del terreno sin asignaciones
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (revisada; la cierra la principal)
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -67,3 +67,6 @@ Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión con `/
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo): capturas pendientes (016, 017, 027, 019a, 019b-3, 019b-4) aceptadas por el usuario; bateria 2026-12-18 PASS
