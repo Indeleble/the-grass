@@ -56,6 +56,36 @@ public sealed class CameraControllerTests
     }
 
     [Fact]
+    public void Tick_GivesTheSnapshotOfTheRigAsItStandsThen()
+    {
+        _controller.KeyChanged(new KeyPress("KeyW", "w"), down: true);
+        _controller.Tick(Second);
+
+        Assert.Equal(_controller.Rig.Effective, _controller.Effective);
+        Assert.Equal(CameraClipping.For(CameraFixtures.Initial, _controller.Rig.Effective.DistanceM), _controller.Clip);
+        Assert.Equal(_controller.Rig.Effective.PivotZ, _controller.Effective.PivotZ);
+    }
+
+    [Fact]
+    public void RigChangedBetweenTicks_ShowsInTheNextSnapshotNotInTheCurrentOne()
+    {
+        _controller.Tick(Second);
+        var seen = _controller.Effective;
+        var position = _controller.Projection.Position;
+
+        _controller.Rig.FlyTo(500, 500, reduceMotion: true);
+        _controller.Resize(800, 450);
+
+        Assert.Equal(seen, _controller.Effective);
+        Assert.Equal(position, _controller.Projection.Position);
+
+        _controller.Tick(Second);
+
+        Assert.NotEqual(seen, _controller.Effective);
+        Assert.NotEqual(position, _controller.Projection.Position);
+    }
+
+    [Fact]
     public void KeyChanged_WithATextFieldFocused_DoesNotMoveTheCamera()
     {
         _controller.KeyChanged(new KeyPress("KeyW", "w"), down: true, textFieldFocused: true);

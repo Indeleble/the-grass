@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Presentation.Time;
@@ -172,6 +173,48 @@ public class StepClockTests
         Assert.Equal(1_080, rig.Runner.Run[^1]);
         Assert.Equal(1_080, rig.Published[^1]);
         Assert.Contains(true, closes);
+    }
+
+    [Theory]
+    [InlineData(5.0)]
+    [InlineData(2.5)]
+    public void Frame_RunningClock_AllocatesNothingOverSixHundredFrames(double stepsPerFrame)
+    {
+        // At 2.5 steps per frame the runner is behind the 5 due, so stretches pile up and the cap loses time.
+        var rig = new ClockRig(ShortDay);
+        rig.Resume(FiftyTimes);
+        rig.Runner.StepsPerFrame = stepsPerFrame;
+        rig.Frames(120);
+
+        var allocated = 0L;
+        for (var frame = 0; frame < 600; frame++)
+        {
+            rig.Time.Now += ClockRig.FrameLength;
+            rig.Runner.Work();
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            rig.Clock.Frame();
+            allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+
+        Assert.Equal(0, allocated);
+    }
+
+    [Fact]
+    public void Frame_WithLateStretchesAndTheCap_PublishesTheSameStepsInTheSameOrder()
+    {
+        var rig = new ClockRig(ShortDay, stepCap: 3);
+        rig.Resume(FiftyTimes);
+        rig.Runner.StepsPerFrame = 2.5;
+
+        var perFrame = new System.Text.StringBuilder();
+        for (var frame = 0; frame < 200; frame++)
+        {
+            perFrame.Append(rig.Frame().Count);
+        }
+
+        var text = perFrame.ToString();
+        // Fixed from the run before story 033 (the clock published the same before and after).
+        Assert.Equal("032323232323|232323232323|498|498|124251", $"{text[..12]}|{text[^12..]}|{rig.Published.Count}|{rig.Published[^1]}|{rig.Published.Sum()}");
     }
 
     /// <summary>At 50x with a runner that stops finishing, so that steps are due and not run.</summary>
