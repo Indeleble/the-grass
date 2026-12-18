@@ -132,6 +132,29 @@ public sealed class CaptureEarthworksReaderTests
         MaxBatterAngleDeg = 25,
     };
 
+    private sealed class NoObstacles : IStockpileObstacles
+    {
+        public StockpileObstacle At(CellIndex cell) => StockpileObstacle.None;
+    }
+
+    private sealed class NoCarrier : IReservationCarrier
+    {
+        public void Follow(SiteId source, SiteId destination, LotVariant variant, long quantity)
+        {
+        }
+    }
+
+    private sealed class NoStorages : IStoragePort
+    {
+        public IReadOnlyList<ClearingStore> StoragesOn(IReadOnlyCollection<CellIndex> footprint) => [];
+
+        public bool IsWet(SiteId storage) => false;
+
+        public void Empty(SiteId storage, IReadOnlyCollection<CellIndex> footprint)
+        {
+        }
+    }
+
     // Bumpy ground, so that every strip needs cuts and fills, and a road that the plan crosses.
     private sealed class World
     {
@@ -155,7 +178,13 @@ public sealed class CaptureEarthworksReaderTests
             var resources = new ResourceState(SurplusDoubles.Catalogue);
             _stockpiles = SurplusDoubles.Empty(resources);
             var surplus = SurplusDoubles.Surplus(_grid, _orders, _stockpiles, ["silt"], Substrates, MapSide);
-            var validation = new WorkOrderValidation(_grid, Substrates, TerraformingSamples.Parameters, _orders, surplus);
+            var clearing = new ClearingOfStores(
+                _stockpiles,
+                new StockpilePlacement(_grid, new NoObstacles(), _orders, _stockpiles),
+                new NoCarrier(),
+                new NoStorages());
+            var validation = new WorkOrderValidation(
+                _grid, Substrates, TerraformingSamples.Parameters, _orders, surplus, clearing);
             _earthworks = new RoadWorkOrders(
                 validation, _orders, SurplusDoubles.CancelHandler(_grid, _orders, ["silt"], Substrates));
             _registry.Register(new RoadNetworkPublisher(_network));
