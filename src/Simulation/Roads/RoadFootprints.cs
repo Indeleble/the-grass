@@ -17,6 +17,9 @@ public sealed class RoadFootprints(RoadNetwork network, IRoadWorkOrderReader ord
     private static readonly Comparer<CellIndex> ByCell = Comparer<CellIndex>.Create(
         (left, right) => left.Value.CompareTo(right.Value));
 
+    private static readonly Comparer<TargetCell> TargetByCell = Comparer<TargetCell>.Create(
+        (left, right) => left.Cell.Value.CompareTo(right.Cell.Value));
+
     public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) =>
     [
         .. LiveOrdered().Select(id => (Id: id, Footprint: FootprintOf(id)))
@@ -45,9 +48,6 @@ public sealed class RoadFootprints(RoadNetwork network, IRoadWorkOrderReader ord
         level = at >= 0 ? order.TargetLevels[at].Target : default;
         return at >= 0;
     }
-
-    private static readonly Comparer<TargetCell> TargetByCell = Comparer<TargetCell>.Create(
-        (left, right) => left.Cell.Value.CompareTo(right.Cell.Value));
 
     private IEnumerable<RoadSectionId> LiveOrdered() =>
         network.SectionIds.Where(network.HasLiveSection).OrderBy(id => id.Value);
