@@ -26,6 +26,16 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Equal(Substrates.Order(StringComparer.Ordinal), view.SubstrateColours.Keys.Order(StringComparer.Ordinal));
     }
 
+    // CA-H022-7
+    [Fact]
+    public void BaseData_TerrainView_HasTheResolutionAndTheMarginOfTheRoadField()
+    {
+        var view = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
+
+        Assert.Equal(500, view.RoadFieldCellMm);
+        Assert.Equal(2_000, view.RoadFieldMarginMm);
+    }
+
     [Fact]
     public void BaseData_TerrainView_StaysOutOfTheHashOfTheContent()
     {
@@ -63,6 +73,8 @@ public sealed class TerrainViewDataTests : IDisposable
     [Theory]
     [InlineData("regions_per_frame_max")]
     [InlineData("uploads_per_frame_max")]
+    [InlineData("road_field_cell_mm")]
+    [InlineData("road_field_margin_mm")]
     public void Load_CapThatIsNotPositive_IsRejectedNamingIt(string cap)
     {
         var error = Assert.Single(Failure(Write(zeroed: cap)).Errors);
@@ -99,6 +111,8 @@ public sealed class TerrainViewDataTests : IDisposable
                   "id": "default",
                   "regions_per_frame_max": {{(zeroed == "regions_per_frame_max" ? 0 : 2)}},
                   "uploads_per_frame_max": {{(zeroed == "uploads_per_frame_max" ? 0 : 32)}},
+                  "road_field_cell_mm": {{(zeroed == "road_field_cell_mm" ? 0 : 500)}},
+                  "road_field_margin_mm": {{(zeroed == "road_field_margin_mm" ? 0 : 2000)}},
                   "substrate_colours": [{{colours ?? Colours(Substrates)}}]
                 }
               ]

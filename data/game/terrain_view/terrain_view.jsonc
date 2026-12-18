@@ -11,6 +11,11 @@
       "regions_per_frame_max": 2,
       "uploads_per_frame_max": 32,
 
+      // The road field (022): the distance between two samples, and how far from the edge of a road it keeps its
+      // distance. A chunk must hold a whole number of cells.
+      "road_field_cell_mm": 500,
+      "road_field_margin_mm": 2000,
+
       // One colour per substrate of world/substrates, as #rrggbb.
       "substrate_colours": [
         { "substrate": "rock", "colour": "#7d7a75" },

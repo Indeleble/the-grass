@@ -15,11 +15,13 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "regions_per_frame_max", "uploads_per_frame_max", "substrate_colours"],
+        "required": ["id", "regions_per_frame_max", "uploads_per_frame_max", "road_field_cell_mm", "road_field_margin_mm", "substrate_colours"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
           "regions_per_frame_max": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
           "uploads_per_frame_max": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "road_field_cell_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "road_field_margin_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
           "substrate_colours": {
             "type": "array",
             "items": {
