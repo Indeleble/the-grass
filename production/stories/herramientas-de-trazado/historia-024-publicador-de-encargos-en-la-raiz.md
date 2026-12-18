@@ -1,7 +1,7 @@
 # Historia 024: El publicador de encargos, muros y acopios, registrado en la raíz
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 023 y a montaje 020b)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -36,7 +36,7 @@ El tipo publicado y su publicador (023).
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionEarthworksPublicationTests"`: los 3 tests fallan por aserción, sin publicador registrado: `AConfirmedOrder_IsInThePublicationOfTheStepThatAppliesIt` y `ALoadedGame_IsDeliveredWithItsOrdersBeforeAnyStep` y `AStepThatTouchesNoEarthworks_PublishesTheSameReferenceAsTheBefore` → `Assert.Equal() Failure: Values differ — Expected: 1 / Actual: 0` (ninguna publicación lleva `PublishedEarthworks`). · **Verde final**: —
 
 ## Dependencias
 - Depende de: 023 y montaje [020b](../montaje/historia-020b-terraformacion-montada.md).
