@@ -86,6 +86,17 @@ Salen de `production/informes/retrospectivas/retro-terraformacion-2026-12-16.md`
 7. **Fallo inicial con aserción.** En TDD se dejan primero firmas que compilen y el **Fallo inicial** anota la aserción que falla; «no compila» no cuenta por sí solo. `tools/comprobar-historia.ps1` lo comprueba.
 8. **Índices de épica por script.** `tools/comprobar-epicas.ps1` compara la tabla y la cabecera de cada épica con las cabeceras de sus fichas y avisa de lo desfasado. La principal lo pasa al integrar y al cerrar un lote (todavía no lo llama `integrar.ps1`).
 
+## Revisión independiente y agentes especialistas (decisión del usuario, 2026-12-18)
+Salen de comparar las autorrevisiones con las revisiones independientes del 2026-12-18 (`r294`, `r295`), que encontraron defectos serios que las primeras no vieron. «Sin subagentes por defecto» sigue valiendo para **implementar**; para **revisar**, lo siguiente es obligatorio:
+1. **Revisión independiente por módulo.** Cada 8-10 historias `Implementada` de un módulo (práctica 3 de épica), la principal reparte una sesión **de solo lectura**, distinta de las que escribieron el código, que sigue «Revisión de código, siempre en dos pasos» (filtro sin modelo primero) y entrega hallazgos verificados con archivo:línea. De sus hallazgos salen historias de arreglo (fichas `Lista`, ≤ 5 archivos) y ninguna historia se construye sobre un módulo con un hallazgo serio abierto. Las historias del módulo no pasan a `Hecha` sin esa revisión o sin un registro de por qué no hacía falta.
+2. **Agente especialista solo donde el riesgo lo pide**, siempre en solo lectura y con contexto limpio:
+   - **Sombreadores y materiales** (`.gdshader`, `Terrain3DView`, 028b-2, 023b): `godot-shaders-specialist` revisa antes de pasar la historia a `Implementada`. Si la historia lo exige por escrito (como la 028b-2), no se salta.
+   - **Código con Godot de los hallazgos de la réplica y la subida** (herramientas 028-033, render 032-036): una pasada de `godot-csharp-specialist` tras la última del grupo.
+   - **Criterios de aceptación de historias de núcleo antes de `Lista`**: `qa-tester` (¿cada criterio es comprobable y tiene su test?). Solo núcleo, no todas.
+   - El resto (implementar, UI, datos) sigue en la propia sesión: delegar relee los mismos documentos y pierde contexto.
+3. **Historias visuales: ningún cierre en lote sin captura revisada.** la principal cierra con `cerrar-lote.ps1 -Cerrar <ids>` solo las historias con criterio de captura que el usuario ha aceptado explícitamente (nunca con «cierra todo» sin listarlas); las demás quedan `Implementada` con la lista de «qué debe mirar». Las sesiones sin ventana que no puedan tomar capturas lo anotan en la ficha, nunca las dan por hechas.
+4. **Scripts que lo vigilan:** `integrar.ps1` pasa `comprobar-epicas.ps1` al integrar ramas con `production/` (avisa, no bloquea: la tabla la actualiza la principal justo después) y `comprobar-historia.ps1` falla si se llama sin `-Ruta`, `-Rama` o `-Epica`, o con `-Ruta`/`-Epica` que no encuentran historias.
+
 ## Herramientas en un worktree
 - `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.
 - El MCP de Godot recibe la ruta del propio worktree, nunca la de `C:\GameDev\The Grass`.

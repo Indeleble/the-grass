@@ -189,6 +189,13 @@ if ((Test-Path -LiteralPath $validador) -and @($archivos | Where-Object { $_ -ma
     if ($LASTEXITCODE -ne 0) { Write-Host "FALLA: validar-docs:`n$($salida -join "`n")"; $script:fallos++ }
     else { Write-Host 'validar-docs: sin errores.' }
 }
+$comprobadorEpicas = Join-Path $Raiz 'tools\comprobar-epicas.ps1'
+if ((Test-Path -LiteralPath $comprobadorEpicas) -and @($archivos | Where-Object { $_ -match '^production/' }).Count -gt 0) {
+    $salidaEpicas = (& powershell -NoProfile -File $comprobadorEpicas 2>&1) -join "`n"
+    # Not a failure: the principal still has to update the epic table after integrating, so only warn.
+    if ($salidaEpicas -match 'sin desfases') { Write-Host 'comprobar-epicas: sin desfases.' }
+    else { Write-Host "AVISO: comprobar-epicas (actualiza la tabla de la epica y vuelve a pasarlo):`n$salidaEpicas" }
+}
 if (@($archivos | Where-Object { $_ -match '^src/ModApi/|modapi-surface' }).Count -gt 0) {
     Write-Host 'AVISO: toca ModApi; pasa tools/comprobar-superficie-modapi.ps1.'
 }
