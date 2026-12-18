@@ -48,6 +48,15 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
+**Fallo inicial** (solo lo comprobable sin Godot, CA-H017a-3): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolSelectorTextsTests"` sin los `.po`: falla la aserción `Assert.False(string.IsNullOrWhiteSpace(text))` de `EveryKeyOfTheSelector_HasANonEmptyTextInEachLanguage` (6 casos), p. ej. «'tools.selector.roads' has no text in 'es'.»
+**Verde**: `--filter "ToolSelectorTextsTests|NoLiterals|Locale"` en `Presentation.Tests`: 131 correctas.
+
+## Estado de la sesión r293: BLOQUEADA por un 6.º archivo
+`ToolSelector` (010) exige en su constructor los perfiles de entrada `roads_draw`, `roads_edit`, `roads_path`, `roads_footbridge`, `terrain_level`, `terrain_excavate`, `terrain_fill`, `terrain_sloped_plane`, `terrain_terrace` y `terrain_wall`, y `data/game/controls/controls.jsonc` solo declara `no_tool` (su cabecera dice que los contextos de herramientas los añaden los sistemas dueños). Al instanciarlo en `ValleyView.Start` lanza `ArgumentException` («Missing input profiles»), así que el selector nunca se muestra (comprobado en ejecución: el reloj sale, la barra no). Falta añadir esos perfiles (y, si hace falta, sus contextos) a `controls.jsonc`: **6.º archivo de producción**, fuera del alcance de las 5 de la ficha. Nada más falta: escena, script, textos y cableado están hechos y compilan. Pendiente tras el desbloqueo: capturas (CA-H017a-4), `/revisar-codigo`, `Implementada`.
+`[PREGUNTA: la recomendada es ampliar esta historia a 6 archivos (controls.jsonc con los 10 perfiles de herramienta, cada uno con los contextos global y camera) o crear una historia 017a-0 de datos; decide el usuario]`
+
+**Decisiones propias**: selector en el borde inferior centrado, para no solapar el reloj de la esquina superior izquierda `[PREGUNTA: aplicada la recomendada]`; icono de la marca = cuadrado de color más el texto «Plano pendiente»/«Plan pending»; `MouseFilter` Ignore en todo salvo los botones; sin clase sin Godot que probar (la lógica es leer `ToolSelector`), por eso el único test es el de claves.
+
 ## Dependencias
 - Depende de: 010 (hecha); render 018 (Hecha) y 019a (Implementada, integrada: crea `ValleyView.cs`). **Choque**: `ValleyView.cs` y `Valley.tscn` los toca también render 019b-3 (la cámara en pantalla; la 019b está partida en 019b-1 a 019b-4): en serie, 017a después de la 019b-3 o antes, nunca a la vez. Sin choque con la ruta de simulación (otro conjunto de archivos): en paralelo con montaje, caminos y las historias 013b/015/016.
 - Desbloquea: 017b.
