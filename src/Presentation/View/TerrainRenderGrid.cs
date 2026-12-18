@@ -74,6 +74,11 @@ public sealed class TerrainRenderGrid
         }
     }
 
+    public void FillColourBlock(int chunkIndex, in RenderBlock block, ReadOnlySpan<PaintColour> chunk, Span<PaintColour> destination)
+    {
+        _ = _chunkSide;
+    }
+
     private static bool IsWholeChunks(int cells, int side) => cells > 0 && side > 0 && cells % side == 0;
 
     /// <summary>Whole regions that cover a side of the map, in whatever unit both lengths are given.</summary>
