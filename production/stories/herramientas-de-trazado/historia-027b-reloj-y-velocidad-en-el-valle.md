@@ -1,11 +1,11 @@
 # Historia 027b: Reloj y velocidad en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (027a Hecha; 026 Implementada e integrada el 2026-12-18; render 019a y 019b-3 Hechas)
+> **Estado**: En curso (2026-12-18)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
-> **Rama**: sesion/dev-herramientas-027b
+> **Rama**: sesion/r289-herramientas-027b-tdd
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-17
@@ -38,8 +38,21 @@ Parte 2 de 2 de la [027](historia-027-reloj-y-velocidad-en-pantalla.md): dibuja 
 
 ## Evidencias
 **Tipo**: UI · **Exigido**: presentación pura (la lógica y sus tests son de la 027a): capturas con godot-mcp-runtime y revisión del usuario. Sin soak: no cambia la simulación; el hash montado no cambia.
-**Fallo inicial**: N/A (presentación pura)
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ClockTextGateTests"`: 6 fallan, 1 pasa (`BeforeAttaching_ThereIsNoText`, que es una guarda y ya vale con la firma). Aserciones: `Assert.Equal() Failure: Strings differ · Expected: "Día 1, Primavera · 06:00\nEn pausa" · Actual: ""`; `Assert.EndsWith() Failure · Expected end: "\n5x"`; `Assert.Null() Failure: Value is not null · Actual: ""`.
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: 8582 pasan, 0 fallan · build sin warnings · `dotnet format --verify-no-changes` OK · `tools/comprobar-premisas.ps1`: sin hallazgos. Hash de estado sin cambio (no se toca Simulation ni `data/`).
+**Capturas** (español, 1280x720, Godot a mano con `--path` al worktree + `run_project attach`): `production/informes/capturas/2026-12-18-herramientas-027b-pausa.png` (Día 1, Primavera · 06:00 / En pausa), `-velocidad-3.png` (Día 1, Primavera · 08:00 / 1x tras pulsar 3) y `-puntero-encima.png` (puntero sobre la etiqueta).
+**Qué debe mirar el usuario**: esquina superior izquierda con dos líneas, día y estación y hora, y debajo «En pausa» o la velocidad; cambia con Espacio y 1 a 5 (1→…, 3→1x, 5→50x); antes de que exista la partida no se ve nada (primera captura en blanco, luego aparece).
+**Avance de la partida en el valle**: sí avanza. Con la velocidad 3 pasó de 07:57 a 08:00 en 1,5 s y a 50x de 06:01 a 07:50 en 5 s (minutos, no pasos).
+**Desviaciones**: CA-H027b-2 no probado con rueda: `simulate_input` no tiene rueda y no se montó la sonda. Solo se comprobó el puntero encima (captura) y que el código pone `MouseFilter.Ignore` en `Label` y `MarginContainer`.
+**Decisiones propias**: nombre del autoload `Texts` y esquina superior izquierda con margen de 8 px (valor técnico en una constante). `[PREGUNTA: aplicada la recomendada: esquina superior izquierda, tipografía y tema por defecto]`. La etiqueta es un `CanvasLayer` hijo de `ValleyView`, sin tocar `Valley.tscn`.
+
+## Revisión de código
+Una pasada (2026-12-18), tras `comprobar-premisas` (sin hallazgos) y la batería rápida en verde. Veredicto: **aprobado con sugerencias**.
+- CA-H027b-3 cumplido: `ClockLabel._Process` sale si `ClockReadout` es igual al anterior (comparación de `record struct`, sin reserva); la cadena se compone solo al cambiar. `ClockReadout.Of` reutiliza la tabla de estaciones.
+- CA-H027b-2: `Label` y `MarginContainer` con `MouseFilter.Ignore`; `CanvasLayer` no es `Control`. Rueda sin probar (ver Desviaciones).
+- Arquitectura: solo lee `GameClock.Readout`, sin reglas ni comandos; sin Godot en Simulation; margen como constante técnica comentada.
+- Sugerencia 1: si cambia el idioma en marcha, el texto no se recompone hasta que cambie el reloj (el catálogo se captura en `Attach`); cuando exista el cambio de idioma en el valle, suscribir `ClockLabel`.
+- Sugerencia 2: `ValleyView` busca el autoload por ruta `/root/Texts`, como ya hace con `/root/SessionHost`; coherente.
 
 ## Dependencias
 - Depende de: [027a](historia-027a-modelo-del-reloj-y-textos.md) y [026](historia-026-pausa-y-velocidades-con-el-teclado.md) (por ella, de render 019a y 019b-3).
