@@ -72,7 +72,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
 | 023 | Pintar los caminos en el valle (índice de 023a a 023c) | Visual | Partida | 0017 | P-T, P-S |
-| 023a | Puerto y tope de teselas de camino | Lógica | Bloqueada (022 Lista; readiness 2026-12-18 OK) | 0017, 0007, 0011 | P-V |
+| 023a | Puerto y tope de teselas de camino | Lógica | Lista (022 Hecha; readiness 2026-12-18 OK) | 0017, 0007, 0011 | P-V |
 | 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 028b-2; 027 Implementada) | 0017 | P-T, P-S (concedido, D128) |
 | 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b-3; 029 Implementada y herramientas 013a Hecha) | 0017, 0010 | P-S (concedido, D128) |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
