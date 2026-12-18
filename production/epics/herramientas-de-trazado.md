@@ -61,7 +61,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 015b-2 ★ | [El lector de tierras de la captura](../stories/herramientas-de-trazado/historia-015b-2-lector-de-tierras-de-la-captura.md) | Simulation | Integración | Implementada | 015a, 015b-1 (023 Hecha) |
 | 015b-3 ★ | [Montar la captura desde la réplica](../stories/herramientas-de-trazado/historia-015b-3-montar-la-captura-desde-la-replica.md) | Presentation | Integración | Implementada | 015b-2, 022, render 029 |
 | 016 ★ | [Confirmar un plano de caminos](../stories/herramientas-de-trazado/historia-016-confirmar-un-plano-de-caminos.md) | Presentation | Lógica | Implementada | 009, 011, 015b-3 |
-| 025 ★ | [Montaje de reglas y evaluador de caminos](../stories/herramientas-de-trazado/historia-025-montaje-de-reglas-y-evaluador-de-caminos.md) | Presentation + Game | Integración | Lista | 015b-3, 016, montaje 019a-2 |
+| 025 ★ | [Montaje de reglas y evaluador de caminos](../stories/herramientas-de-trazado/historia-025-montaje-de-reglas-y-evaluador-de-caminos.md) | Presentation + Game | Integración | Implementada | 015b-3, 016, montaje 019a-2 |
 | 017 | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Partida | en 017a y 017b |
 | 017a ★ | [Selector de herramientas](../stories/herramientas-de-trazado/historia-017a-selector-de-herramientas.md) | Game | UI | Lista | 010; render 018 (Hecha), 019a (Implementada); en serie con render 019b |
 | 017b ★ | [Panel de la herramienta, con sus textos](../stories/herramientas-de-trazado/historia-017b-panel-de-la-herramienta.md) | Game | UI | Lista | 011, 012, 017a |
