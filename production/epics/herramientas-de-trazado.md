@@ -47,7 +47,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Hecha | — |
 | 013 | [Red de caminos publicada](../stories/herramientas-de-trazado/historia-013-red-de-caminos-publicada.md) | Simulation | Integración | Partida | en 013a y 013b |
 | 013a ★ | [La red publicada: tipo y publicador](../stories/herramientas-de-trazado/historia-013a-red-publicada-tipo-y-publicador.md) | Simulation | Integración | Hecha | — |
-| 013b ★ | [El publicador de la red, en la raíz](../stories/herramientas-de-trazado/historia-013b-red-publicada-en-la-raiz.md) | Simulation | Integración | Bloqueada (montaje 019a-2, en curso) | 013a (Hecha), montaje 019a-2 |
+| 013b ★ | [El publicador de la red, en la raíz](../stories/herramientas-de-trazado/historia-013b-red-publicada-en-la-raiz.md) | Simulation | Integración | Lista (montaje 019a-2 Hecha) | 013a (Hecha), montaje 019a-2 |
 | 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Hecha | — |
 | 014a | [La región llega a los publicadores, también en pausa](../stories/herramientas-de-trazado/historia-014a-la-region-llega-al-publicador.md) | Simulation | Integración | Hecha | — |
 | 014b | [Columna por trozo de la región](../stories/herramientas-de-trazado/historia-014b-columna-por-trozo-de-la-region.md) | Simulation | Integración | Hecha | 014a (hecha) |

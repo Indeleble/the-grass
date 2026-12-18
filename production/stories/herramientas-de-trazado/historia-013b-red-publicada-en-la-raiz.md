@@ -1,7 +1,7 @@
 # Historia 013b: El publicador de la red de caminos, registrado en la raíz
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a montaje 019a-2, en curso en otra sesión; 013a Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden, 2 archivos; pasa a Lista al integrarse la 019a-2
+> **Estado**: Lista (montaje 019a-2 Hecha el 2026-12-18; 013a Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden, 2 archivos; pasa a Lista al integrarse la 019a-2
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
