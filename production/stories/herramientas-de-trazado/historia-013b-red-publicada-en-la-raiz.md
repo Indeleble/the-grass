@@ -1,7 +1,7 @@
 # Historia 013b: El publicador de la red de caminos, registrado en la raíz
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (montaje 019a-2 Hecha el 2026-12-18; 013a Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden, 2 archivos; pasa a Lista al integrarse la 019a-2
+> **Estado**: En curso (antes: Lista; montaje 019a-2 Hecha el 2026-12-18; 013a Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden, 2 archivos; pasa a Lista al integrarse la 019a-2
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -38,7 +38,7 @@ El tipo publicado y su publicador (013a); la pasarela (épica aplazada).
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionRoadPublicationTests"` — los 3 tests fallan con `Assert.NotNull() Failure: Value is null` en `LastNetwork` (aserción «la vista recibió un `PublishedRoadNetwork`»): ninguna publicación lleva la red porque no hay publicador registrado. · **Verde final**: —
 
 ## Dependencias
 - Depende de: 013a (Hecha) y montaje [019a-2](../montaje/historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) (CA-H013b-1 necesita un `roads.build` aceptado; la red sola la monta 019a-1). Publicar la red no necesita que el tramo llegue a `Built` (019b). No depende de caminos 018, 029a, 029b, 029d a 029g ni 010d.
