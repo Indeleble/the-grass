@@ -26,6 +26,7 @@
   <!-- The engine-free classes of 'Game' are compiled in: this project must never reference Godot, and 'Game' does. -->
   <ItemGroup>
     <Compile Include="..\..\src\Game\HostedGame.cs" Link="Linked\HostedGame.cs" />
+    <Compile Include="..\..\src\Game\Terrain\TerrainBuildSource.cs" Link="Linked\TerrainBuildSource.cs" />
     <Compile Include="..\..\src\Game\Valley\CameraDataConversion.cs" Link="Linked\CameraDataConversion.cs" />
     <Compile Include="..\..\src\Game\Valley\ControlsDataConversion.cs" Link="Linked\ControlsDataConversion.cs" />
     <Compile Include="..\..\src\Game\Valley\CameraActions.cs" Link="Linked\CameraActions.cs" />
