@@ -45,6 +45,9 @@ public partial class ArchitectureTests
     // reader of rules only, named one by one: no other type of the roads.
     private static readonly string[] ConfirmsARoadsPlan =
     [
+        // The rules the owner evaluates with (herramientas 025): the evaluator of the view and that of the
+        // revalidation are built from the very reader the handlers of the commands use. It only reads.
+        "TheGrass.Simulation.Roads.IRoadRulesReader",
         "TheGrass.Simulation.Roads.BuildRoadCommand",
         "TheGrass.Simulation.Roads.BuildRoadSection",
         "TheGrass.Simulation.Roads.BuildRoads",
