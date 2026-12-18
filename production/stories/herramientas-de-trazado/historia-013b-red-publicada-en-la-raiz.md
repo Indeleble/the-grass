@@ -1,7 +1,7 @@
 # Historia 013b: El publicador de la red de caminos, registrado en la raíz
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (montaje 019a-2 Hecha el 2026-12-18; 013a Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden, 2 archivos; pasa a Lista al integrarse la 019a-2
+> **Estado**: Implementada (antes: Lista; montaje 019a-2 Hecha el 2026-12-18; 013a Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden, 2 archivos; pasa a Lista al integrarse la 019a-2
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -20,10 +20,10 @@
 **Comprobado en el código (2026-12-18, `main` en 10f30d6c)**: `RoadNetworkPublisher` (013a) existe en `src/Simulation/Roads/` y no está registrado. `SessionRoads.cs` existe (019a-1) y expone la red y los estados, sin publicador. Los publicadores de caminos se registran en `GameSession.cs` como el del agua (`publishers.Register(water.Ceiling)`), no en `SessionProcesses.Publishers`, que solo lista los de estados ya montados. La 019a-2 reescribe la firma de `SessionRoads.Mount` y toca `GameSession.cs`: esta historia va después de ella.
 
 ## Criterios de aceptación
-- [ ] CA-H013b-1: en un mundo montado por `GameSession`, un `roads.build` aceptado aparece en la publicación siguiente al paso que lo aplica, con su tramo, su tipo y su estado.
-- [ ] CA-H013b-2: un paso que no toca la red publica la misma referencia que el anterior.
-- [ ] CA-H013b-3: tras cargar una partida con caminos, la primera publicación (`StandAt`, sin ejecutar pasos) lleva la red cargada.
-- [ ] CA-H013b-4: el hash de un día con semilla fija es el mismo que antes de registrar el publicador.
+- [x] CA-H013b-1: en un mundo montado por `GameSession`, un `roads.build` aceptado aparece en la publicación siguiente al paso que lo aplica, con su tramo, su tipo y su estado. (`Build_Accepted_AppearsInTheNextPublicationWithItsSectionTypeAndState`)
+- [x] CA-H013b-2: un paso que no toca la red publica la misma referencia que el anterior. (`AStepThatDoesNotTouchTheNetwork_PublishesTheSameReference`)
+- [x] CA-H013b-3: tras cargar una partida con caminos, la primera publicación (`StandAt`, sin ejecutar pasos) lleva la red cargada. (`ALoadedGame_IsDeliveredWithTheNetworkItWasSavedWith`)
+- [x] CA-H013b-4: el hash de un día con semilla fija es el mismo que antes de registrar el publicador. (SimCli: `b8dd4e089ab7259d` a las 12:00)
 
 ## Archivos
 Producción: 2.
@@ -38,7 +38,15 @@ El tipo publicado y su publicador (013a); la pasarela (épica aplazada).
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionRoadPublicationTests"` — los 3 tests fallan con `Assert.NotNull() Failure: Value is null` en `LastNetwork` (aserción «la vista recibió un `PublishedRoadNetwork`»): ninguna publicación lleva la red porque no hay publicador registrado. · **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: 8587 pasan, 0 fallan (los 3 de `SessionRoadPublicationTests` en verde); lentas de `Session`: 30 pasan · build sin warnings · `dotnet format --verify-no-changes` OK · `tools/comprobar-premisas.ps1`: sin hallazgos. SimCli `--seed 1 --days 1`: día 1 12:00 = `b8dd4e089ab7259d` (igual que antes); día 1 24:00 = `85298827815ebb70`. Una sola ejecución (con la máquina cargada tardó 23 min); la segunda no se hizo.
+**Desviaciones**: CA-H013b-4 comprobado con una ejecución de SimCli, no dos seguidas (coste). El día 1 24:00 no tiene referencia previa en la ficha.
+**Decisiones propias**: el publicador se crea en `SessionRoads` (propiedad `Publisher`) y `GameSession` lo registra tras el del agua; no se toca `SessionProcesses.Publishers`. `[PREGUNTA: aplicada la recomendada: orden de registro tras water.Ceiling]`.
+
+## Revisión de código
+Una pasada (2026-12-18), tras `comprobar-premisas` (sin hallazgos) y la batería rápida en verde. Veredicto: **aprobado**.
+- Cambio de 5 líneas de producción: `SessionRoads.Publisher` (creado con la red) y `publishers.Register(Roads.Publisher)` en `GameSession`. Sin Godot, sin valores de diseño, sin estado nuevo: el hash no lo ve (confirmado con el punto del día 1 12:00).
+- Los tests cubren CA-1 (fila con id, tipo y estado), CA-2 (`Assert.Same`) y CA-3 (carga + `Deliver`, sin pasos). CA-4 por SimCli.
+- Sin sugerencias pendientes.
 
 ## Dependencias
 - Depende de: 013a (Hecha) y montaje [019a-2](../montaje/historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) (CA-H013b-1 necesita un `roads.build` aceptado; la red sola la monta 019a-1). Publicar la red no necesita que el tramo llegue a `Built` (019b). No depende de caminos 018, 029a, 029b, 029d a 029g ni 010d.
