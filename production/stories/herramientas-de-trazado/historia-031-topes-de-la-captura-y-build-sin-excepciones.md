@@ -1,11 +1,11 @@
 # Historia 031: Topes de la captura y `Build` sin excepciones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base + Presentación
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/r2xx-herramientas-031
+> **Rama**: sesion/r305-herramientas-031
 > **Sesión**: Opus (toca el publicador y la raíz)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
@@ -48,7 +48,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Exigido**: test xUnit escrito antes que la implementación, con firmas que compilan.
-**Fallo inicial**: esperado — CA-H031-3: `Assert.Throws() Failure` invertido: el test espera `outcome.Error` y recibe `System.InvalidOperationException: Chunk 3 has columns 9 fills deep; the replica holds 8` desde `Build`; CA-H031-1: `Assert.Equal() Failure` (capas de relleno publicadas 9, esperadas 8).
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ToolRegionColumnTests"` y `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CaptureBuilderTests|FullyQualifiedName~RoadPlanControllerTests"`:
+- CA-H031-1 `ToolRegionColumnTests.Publish_AColumnWithMoreFillsThanTheCap_…`: `Assert.Empty() Failure: Collection was not empty` (la capa `ColumnFillAt(2)` se publica pese al tope 2).
+- CA-H031-3 `CaptureBuilderTests.Build_AColumnDeeperThanTheReplica_…`: `System.InvalidOperationException : Chunk 0 has columns 3 fills deep; the replica holds 2.` (Build lanza en vez de devolver `CaptureOutcome`).
+- CA-H031-4 `RoadPlanControllerTests.AColumnDeeperThanTheReplica_…`: la misma `InvalidOperationException` sube desde `Frame()`.
+- CA-H031-2 `SessionToolRegionTests`: pasa ya en el commit de tests, porque el nuevo parámetro del constructor del publicador obliga a cablear la raíz en las firmas (no puede compilar sin ello); queda como test de regresión del cableado.
 
 ## Dependencias
 - Depende de: 030 (claves en `data/`) y 029 (en serie por `RegionMirror.cs` y `CaptureBuilder.cs`); 028.

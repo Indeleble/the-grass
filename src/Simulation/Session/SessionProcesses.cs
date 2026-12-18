@@ -8,6 +8,7 @@ using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Session;
@@ -38,7 +39,7 @@ internal static class SessionProcesses
         List<IStatePublisher> publishers =
         [
             new PlayerOutcomePublisher(queue),
-            new TerrainPublisher(states.Terrain),
+            new TerrainPublisher(states.Terrain, game.Table<TerraformingParameters>().Get(0).ColumnFillsDepthMax),
             terraforming.Publisher,
             new SettlerPublication(new LifecycleViewSources(
                 states.Settlers, states.Pregnancies, states.Inputs.Stages, game.Calendar, states.Lifecycle.NameOf)),

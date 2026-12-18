@@ -40,6 +40,7 @@ public class RoadPlanControllerTests
     private readonly List<DeferredExecutor> _executors = [];
     private readonly RoadPlanController _controller;
     private long _step;
+    private ushort _fillCount;
 
     public RoadPlanControllerTests()
     {
@@ -168,6 +169,23 @@ public class RoadPlanControllerTests
         Assert.False(_controller.View!.Succeeded);
     }
 
+    // CA-H031-4
+    [Fact]
+    public void AColumnDeeperThanTheReplica_IsAFailedQueryInTheView_AndNeverThrows()
+    {
+        _fillCount = FillDepths + 1;
+        Publish(7);
+        Draw();
+
+        _controller.Frame();
+        _controller.Confirm();
+        _controller.Frame();
+
+        Assert.False(_controller.View!.Succeeded);
+        Assert.Equal(ConfirmationResult.QueryFailed, _controller.Outcome!.Result);
+        Assert.Empty(_inbox.Submitted);
+    }
+
     // CA-H025-5
     [Fact]
     public void AFrameWithNothingNew_AllocatesNothing()
@@ -244,7 +262,7 @@ public class RoadPlanControllerTests
             writer.AddRegionChunk<int>(TerrainViewLayers.ColumnTopThickness, chunk, _step, Filled(7));
             writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnBottomSubstrate, chunk, _step, Filled<byte>(2));
             writer.AddRegionChunk<int>(TerrainViewLayers.ColumnBottomTop, chunk, _step, Filled(50));
-            writer.AddRegionChunk<ushort>(TerrainViewLayers.ColumnFillCount, chunk, _step, Filled<ushort>(0));
+            writer.AddRegionChunk<ushort>(TerrainViewLayers.ColumnFillCount, chunk, _step, Filled(_fillCount));
             writer.AddRegionChunk<ColumnFill>(
                 TerrainViewLayers.ColumnFillAt(0), chunk, _step, Filled(new ColumnFill(1, true, 40)));
         }

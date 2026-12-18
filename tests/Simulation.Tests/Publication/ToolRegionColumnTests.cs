@@ -17,6 +17,7 @@ public class ToolRegionColumnTests
     private const int Surface = 100_000;
     private const int TopLayerUnits = 3_000;
     private const int FillUnits = 200;
+    private const int FillsDepthMax = 2;
 
     private const byte TopSoil = 0;
     private const byte Rock = 1;
@@ -29,7 +30,7 @@ public class ToolRegionColumnTests
     private long _step;
     private StepPublication? _held;
 
-    public ToolRegionColumnTests() => _registry.Register(new TerrainPublisher(_grid));
+    public ToolRegionColumnTests() => _registry.Register(new TerrainPublisher(_grid, FillsDepthMax));
 
     [Fact]
     public void Publish_ARegionOfTwoChunks_CarriesTheColumnOfThoseTwoAndNoOther()
@@ -56,6 +57,21 @@ public class ToolRegionColumnTests
         Assert.Equal(
             new ColumnFill(Rubble, true, FillUnits),
             ValueAt<ColumnFill>(publication, TerrainViewLayers.ColumnFillAt(0), 0, ChunkSide + 1));
+    }
+
+    [Fact]
+    public void Publish_AColumnWithMoreFillsThanTheCap_CarriesOnlyTheLayersOfTheCapAndTheRealCount()
+    {
+        var cell = At(1, 1);
+        Edit(TerrainEdit.Fill(new[] { new CellThickness(cell, FillUnits) }, Rubble, hasSoil: true));
+        Edit(TerrainEdit.Fill(new[] { new CellThickness(cell, FillUnits) }, Rubble, hasSoil: false));
+        Edit(TerrainEdit.Fill(new[] { new CellThickness(cell, FillUnits) }, Rock, hasSoil: true));
+
+        var publication = Run([0]);
+
+        Assert.Equal<ushort>(FillsDepthMax + 1, ValueAt<ushort>(publication, TerrainViewLayers.ColumnFillCount, 0, ChunkSide + 1));
+        Assert.Equal([0], ChunksOf(publication, TerrainViewLayers.ColumnFillAt(FillsDepthMax - 1)));
+        Assert.Empty(ChunksOf(publication, TerrainViewLayers.ColumnFillAt(FillsDepthMax)));
     }
 
     [Fact]

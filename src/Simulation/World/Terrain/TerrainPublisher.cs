@@ -18,9 +18,11 @@ public sealed class TerrainPublisher : IStatePublisher
     private readonly long[] _columnSent;
     private const long NotSent = -1;
 
-    public TerrainPublisher(ITerrainReader terrain)
+    /// <param name="columnFillsDepthMax">The most fills deep that the column of a chunk publishes.</param>
+    public TerrainPublisher(ITerrainReader terrain, int columnFillsDepthMax)
     {
         ArgumentNullException.ThrowIfNull(terrain);
+        ArgumentOutOfRangeException.ThrowIfNegative(columnFillsDepthMax);
         var side = terrain.Shape.ChunkSideCells;
         if (side * side != ChunkDeltaSet.ValuesPerChunk)
         {
