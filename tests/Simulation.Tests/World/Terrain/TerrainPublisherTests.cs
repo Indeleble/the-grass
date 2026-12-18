@@ -16,6 +16,7 @@ public class TerrainPublisherTests
     private const int Cells = MapSide * MapSide;
     private const int Surface = 100_000;
     private const int TopLayerUnits = 3_000;
+    private const int FillsDepthMax = 8;
 
     private const byte TopSoil = 0;
     private const byte Rock = 1;
@@ -27,7 +28,7 @@ public class TerrainPublisherTests
     private readonly PublisherRegistry _registry = new();
     private long _step;
 
-    public TerrainPublisherTests() => _registry.Register(new TerrainPublisher(_grid));
+    public TerrainPublisherTests() => _registry.Register(new TerrainPublisher(_grid, FillsDepthMax));
 
     [Fact]
     public void Publish_AStepThatMovesTwoChunks_SendsThoseTwoReliefChunksWithItsStep()
@@ -117,7 +118,7 @@ public class TerrainPublisherTests
     [Fact]
     public void Publish_AStepOnItsWarmPath_AllocatesNothingPerChunk()
     {
-        var publisher = new TerrainPublisher(_grid);
+        var publisher = new TerrainPublisher(_grid, FillsDepthMax);
         var registry = new PublisherRegistry();
         registry.Register(publisher);
         for (var step = 0; step < 3; step++)
@@ -138,7 +139,7 @@ public class TerrainPublisherTests
     {
         var grid = new TerrainGrid(Flat(new GridShape(MapSide, MapSide, ChunkSide / 2)));
 
-        Assert.Throws<ArgumentException>(() => new TerrainPublisher(grid));
+        Assert.Throws<ArgumentException>(() => new TerrainPublisher(grid, FillsDepthMax));
     }
 
     [Fact]

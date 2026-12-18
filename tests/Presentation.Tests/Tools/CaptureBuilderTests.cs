@@ -36,6 +36,7 @@ public class CaptureBuilderTests
     private readonly HashSet<int> _region = [];
     private readonly Dictionary<int, long> _regionVersion = [];
     private long _step;
+    private ushort _fillsAtTheSlot = 1;
 
     public CaptureBuilderTests()
     {
@@ -109,6 +110,35 @@ public class CaptureBuilderTests
 
         Assert.Null(outcome.Capture);
         Assert.Contains("6", outcome.Error, StringComparison.Ordinal);
+    }
+
+    // CA-H031-3
+    [Fact]
+    public void Build_AColumnDeeperThanTheReplica_IsAQueryErrorNamingTheChunk_AndNeverThrows()
+    {
+        _fillsAtTheSlot = FillDepths + 1;
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan);
+
+        var outcome = _builder.Build([Plan]);
+
+        Assert.Null(outcome.Capture);
+        Assert.Contains("deeper than 2 fills", outcome.Error, StringComparison.Ordinal);
+        Assert.Contains("0, 1, 2, 4, 5, 6, 8, 9, 10", outcome.Error, StringComparison.Ordinal);
+    }
+
+    // CA-H031-3: a column exactly at the cap is still captured.
+    [Fact]
+    public void Build_AColumnAsDeepAsTheReplica_IsCaptured()
+    {
+        _fillsAtTheSlot = FillDepths;
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan);
+
+        var outcome = _builder.Build([Plan]);
+
+        Assert.Null(outcome.Error);
+        Assert.Equal(FillDepths, outcome.Capture!.Chunk(new TerrainChunk(Plan)).Column(FillSlot, new CellIndex(0)).FillCount);
     }
 
     [Fact]
@@ -297,10 +327,10 @@ public class CaptureBuilderTests
 
     private static byte[] ColumnLockOf() => [1, .. new byte[Cells - 1]];
 
-    private static ushort[] FillCountOf()
+    private ushort[] FillCountOf()
     {
         var counts = new ushort[Cells];
-        counts[FillSlot] = 1;
+        counts[FillSlot] = _fillsAtTheSlot;
         return counts;
     }
 

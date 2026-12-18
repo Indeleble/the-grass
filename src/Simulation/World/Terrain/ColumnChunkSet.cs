@@ -18,7 +18,15 @@ internal sealed class ColumnChunkSet
     private readonly int[] _bottomTop = new int[Cells];
     private readonly ushort[] _fillCount = new ushort[Cells];
     private readonly List<ColumnFill[]> _fillsByDepth = [];
+    private readonly int _depthMax;
     private int _depths;
+
+    /// <param name="depthMax">The most fill layers published; a deeper pile is cut and its real count still published.</param>
+    public ColumnChunkSet(int depthMax)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(depthMax);
+        _depthMax = depthMax;
+    }
 
     public void Read(ITerrainReader terrain, TerrainChunk chunk)
     {
@@ -57,7 +65,7 @@ internal sealed class ColumnChunkSet
         _bottomSubstrate[slot] = column.BottomSubstrate;
         _bottomTop[slot] = column.BottomTop.Units;
         _fillCount[slot] = checked((ushort)column.FillCount);
-        for (var depth = 0; depth < column.FillCount; depth++)
+        for (var depth = 0; depth < Math.Min(column.FillCount, _depthMax); depth++)
         {
             var fill = column.FillFromTop(depth);
             DepthLayer(depth)[slot] = new ColumnFill(fill.Substrate, fill.HasSoil, fill.Thickness);

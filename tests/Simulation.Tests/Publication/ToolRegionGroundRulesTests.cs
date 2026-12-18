@@ -17,6 +17,7 @@ public class ToolRegionGroundRulesTests
     private const int ChunksDeep = 2;
     private const int Cells = ChunkSide * ChunkSide * ChunksWide * ChunksDeep;
     private const int Surface = 100_000;
+    private const int FillsDepthMax = 8;
 
     // Chunks by rows: 0 1 2 over 3 4 5. Chunk 4 has chunk 3 to the west and chunk 1 to the north.
     private static readonly GridShape Shape = new(ChunksWide * ChunkSide, ChunksDeep * ChunkSide, ChunkSide);
@@ -29,7 +30,7 @@ public class ToolRegionGroundRulesTests
     private long _step;
     private StepPublication? _held;
 
-    public ToolRegionGroundRulesTests() => _registry.Register(new TerrainPublisher(_grid));
+    public ToolRegionGroundRulesTests() => _registry.Register(new TerrainPublisher(_grid, FillsDepthMax));
 
     [Fact]
     public void Publish_ARegionOfChunksThreeAndFour_CarriesTheOccupancyOfThoseTwoAndNoOther()
