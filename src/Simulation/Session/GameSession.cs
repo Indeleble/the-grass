@@ -240,6 +240,9 @@ public sealed class GameSession : ICreationWorld
 
     internal SessionRoads Roads { get; }
 
+    /// <summary>What a view evaluates a roads plan with: the rules of the handlers and the readers of a capture.</summary>
+    public RoadPlanning RoadPlanning => Roads.Planning;
+
     /// <summary>What terraforming reads the roads through; whoever mounts them sets its target.</summary>
     internal DeferredRoadFootprints RoadFootprints { get; }
 

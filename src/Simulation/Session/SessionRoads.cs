@@ -1,13 +1,24 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Session;
+
+/// <summary>What a view needs to evaluate a roads plan as the owner does (ADR-0016 D7 and D8).</summary>
+/// <param name="Rules">The very rules the handlers of the commands evaluate with: data/ is not read again.</param>
+/// <param name="ReadersOf">The readers of a capture, with what prices the earthworks of a road.</param>
+/// <param name="Shape">The map, to know which chunks a plan touches.</param>
+public sealed record RoadPlanning(
+    IRoadRulesReader Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape);
 
 /// <summary>
 /// The roads of one game, as the root mounts them (stories montaje-019a-1 and 019a-2): their rules, what of them
@@ -28,6 +39,7 @@ internal sealed class SessionRoads
         Rules = SessionRoadRules.From(game);
         Network = RoadNetwork.Create(
             shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>());
+        Planning = PlanningOf(game, states, shape);
         States = [Network];
         Footprints = new RoadFootprints(Network, _orders, _terrain);
         Processes =
@@ -41,6 +53,9 @@ internal sealed class SessionRoads
 
     public RoadPlanRules Rules { get; }
 
+    /// <summary>What a view evaluates a plan with: the same rules as the handlers and the readers of a capture.</summary>
+    public RoadPlanning Planning { get; }
+
     public RoadNetwork Network { get; }
 
     /// <summary>What terraforming reads of the roads.</summary>
@@ -49,6 +64,16 @@ internal sealed class SessionRoads
     public IReadOnlyList<IHashableState> States { get; }
 
     public IReadOnlyList<IStepProcess> Processes { get; }
+
+    // The earthworks of a capture are priced with the substrates in the order of the bytes of the terrain.
+    private RoadPlanning PlanningOf(SessionBase game, SessionWorldStates states, GridShape shape)
+    {
+        var table = game.Table<Substrate>();
+        var substrates = states.Terrain.SubstrateIds.Select(id => table.Get(table.IdOf(id))).ToArray();
+        var parameters = game.Table<TerraformingParameters>().Get(0);
+
+        return new RoadPlanning(Rules, capture => new CaptureReaders(capture, substrates, parameters), shape);
+    }
 
     public static SessionRoads Mount(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming) =>
         new(game, states, terraforming);

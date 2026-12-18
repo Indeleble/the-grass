@@ -122,6 +122,27 @@ public class PlanConfirmationTests
         Assert.Equal([new Mm2(0, 0), new Mm2(0, 9000), new Mm2(0, 0)], visited);
     }
 
+    // Debt of the review of 016: the cursor starts again when the plan changes.
+    [Fact]
+    public void TheNextProblem_StartsAtTheFirstPartAgainWhenThePlanChanges()
+    {
+        TwoStrokes();
+        _evaluator.Script = (_, result) =>
+        {
+            result.AddPart(PlanPartClass.NotBuildable, new PlanReason("a"));
+            result.AddPart(PlanPartClass.NotBuildable, new PlanReason("b"));
+        };
+        Seen();
+        Assert.Equal(new Mm2(0, 0), _confirmation.NextProblem());
+
+        _plan.PlacePoint(40, 40);
+        Seen();
+        _plan.FinishStroke();
+        Seen();
+
+        Assert.Equal(new Mm2(0, 0), _confirmation.NextProblem());
+    }
+
     // CA-H016-2
     [Fact]
     public void WithNoProblem_TheNextProblemGoesThroughTheWarnings_AndWithNoneAtAllIsNull()
