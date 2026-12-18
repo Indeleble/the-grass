@@ -1,7 +1,7 @@
 # Historia 026: Pausa y velocidades con el teclado
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a render 019b-3, que espera a 019b-1, 019b-2 y render 019a, y esta a la remedición del p99 de la 017; sin preguntas para el usuario). La parte sin Godot (CA-H026-1 a 4) no depende de render y puede hacerse antes: ver nota
+> **Estado**: Lista (render 019b-3, 019a y la remedición del p99 de la 017 Hechas el 2026-12-18; `CameraNode` y `ValleyView` existen; sin preguntas para el usuario). La parte sin Godot (CA-H026-1 a 4) no depende de render y puede hacerse antes: ver nota
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
