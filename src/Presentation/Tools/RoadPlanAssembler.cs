@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
 
@@ -17,9 +18,23 @@ public sealed record AssembledRoadPlan(
 /// <param name="typeId">The id of the dirt road type, from the data of the roads.</param>
 public sealed class RoadPlanAssembler(int widthMm, int typeId)
 {
-    public int WidthMm { get; } = widthMm;
+    // A stroke of a single point is a start that was never continued: it draws no road.
+    private const int MinPointsOfASection = 2;
 
-    public int TypeId { get; } = typeId;
+    /// <summary>One section per stroke with a road in it, a polyline that follows the terrain.</summary>
+    public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes)
+    {
+        ArgumentNullException.ThrowIfNull(strokes);
+        var drawn = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection).ToList();
+        var sections = drawn.Select(SectionOf).ToImmutableArray();
+        var modes = drawn.Select(_ => RoadPlanMode.Straight).ToImmutableArray();
+        return new(new RoadPlan(sections), modes, [.. drawn.Select(stroke => stroke.Points[0])]);
+    }
 
-    public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes) => throw new NotImplementedException();
+    private RoadPlanSection SectionOf(PlanStroke stroke)
+    {
+        var points = stroke.Points.Select(point => new StrokePoint(point)).ToArray();
+        var lines = new Primitive[points.Length - 1];
+        return new RoadPlanSection(new Stroke(points, lines), widthMm, typeId, RoadProfileMode.FollowTerrain);
+    }
 }
