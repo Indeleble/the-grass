@@ -48,6 +48,14 @@ public partial class ArchitectureTests
         // The rules the owner evaluates with (herramientas 025): the evaluator of the view and that of the
         // revalidation are built from the very reader the handlers of the commands use. It only reads.
         "TheGrass.Simulation.Roads.IRoadRulesReader",
+
+        // The width of the road the tool draws is read from the limits of its type: a plain value.
+        "TheGrass.Simulation.Roads.RoadTypeLimits",
+
+        // The readers of the world an evaluator receives (ADR-0016 D8): the tool only implements the ones it hands
+        // to a query that has no capture, to refuse them. They read and mutate nothing.
+        "TheGrass.Simulation.Roads.IRoadNetworkReader",
+        "TheGrass.Simulation.World.Terrain.ITerrainReader",
         "TheGrass.Simulation.Roads.BuildRoadCommand",
         "TheGrass.Simulation.Roads.BuildRoadSection",
         "TheGrass.Simulation.Roads.BuildRoads",

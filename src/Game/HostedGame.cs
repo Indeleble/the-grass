@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Content;
 using TheGrass.Presentation.Time;
+using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
 // One by one: these are all that Game may name of the simulation besides publications and commands.
@@ -34,6 +35,8 @@ public sealed class HostedGame : IDisposable
         GameSession session, LoadedContent content, TerrainHeightLayout terrainLayout, StepPlanner planner, HostServices host)
     {
         (Session, Content, TerrainLayout) = (session, content, terrainLayout);
+        var planning = session.RoadPlanning;
+        RoadWorld = new RoadToolWorld(planning.Rules, planning.ReadersOf, planning.Shape);
         Runner = new ThreadedSimulationRunner(session.World);
         var steps = new StepClock(planner, Runner, host.Time, session.Calendar);
         Clock = new GameClock(steps, Runner, host.CloseRenderThread ?? NoRenderThread);
@@ -46,6 +49,9 @@ public sealed class HostedGame : IDisposable
 
     /// <summary>The map as the view draws it.</summary>
     public TerrainHeightLayout TerrainLayout { get; }
+
+    /// <summary>What the roads tool evaluates a plan with: the rules of this game and the readers of a capture.</summary>
+    public RoadToolWorld RoadWorld { get; }
 
     public ThreadedSimulationRunner Runner { get; }
 

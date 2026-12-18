@@ -76,6 +76,17 @@ public sealed class HostedGameTests
         Assert.Equal(new TerrainHeightLayout(cells, cells, 16, GridResolve.CellSizeMm / 1_000f), game.TerrainLayout);
     }
 
+    // CA-H025-1: the roads tool evaluates with the rules of the game, without reading data/ again.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Create_ExposesTheRulesAndTheMapForTheRoadsTool()
+    {
+        using var game = Create();
+
+        Assert.Same(game.Session.RoadPlanning.Rules, game.RoadWorld.Rules);
+        Assert.Equal(game.Session.RoadPlanning.Shape, game.RoadWorld.Shape);
+    }
+
     // CA-H007-1 and CA-H007-5: paused, the frames authorize nothing; resumed, the steps due at 1x are published.
     [Trait("Category", "Slow")]
     [Fact]

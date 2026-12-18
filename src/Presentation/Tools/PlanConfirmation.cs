@@ -62,6 +62,7 @@ public sealed class PlanConfirmation(
     private Pending? _pending;
     private ConfirmationOutcome? _outcome;
     private int _problemCursor;
+    private long _cursorVersion;
     private long _ordersGiven;
 
     public bool IsConfirming => _pending is not null;
@@ -107,7 +108,12 @@ public sealed class PlanConfirmation(
     /// <summary>Called every frame: takes the revalidation and the orders that left the queue.</summary>
     public void Poll()
     {
-        TakeBackSettledOrders();
+        // Only an order of this tool can come back, so a frame with none sent asks the tracker for nothing.
+        if (_sentStrokes.Count > 0)
+        {
+            TakeBackSettledOrders();
+        }
+
         if (_pending is not { } pending)
         {
             return;
@@ -130,6 +136,11 @@ public sealed class PlanConfirmation(
     /// <returns>Where to take the view for the next problem, or warning if there is no problem; null if none.</returns>
     public Mm2? NextProblem()
     {
+        if (_cursorVersion != plan.Version)
+        {
+            (_problemCursor, _cursorVersion) = (0, plan.Version);
+        }
+
         var seen = SeenOf(plan.Version);
         var parts = PartsOf(seen, PlanPartClass.NotBuildable);
         parts = parts.Count > 0 ? parts : PartsOf(seen, PlanPartClass.Adjusted);
@@ -139,7 +150,14 @@ public sealed class PlanConfirmation(
         }
 
         var part = parts[_problemCursor++ % parts.Count];
-        return StartOf(assembler.Assemble(plan.Strokes), part);
+        return StartOf(assembler.Assemble(StrokesSeen(plan)), part);
+    }
+
+    /// <summary>The strokes the view evaluates: those finished and the one in progress.</summary>
+    public static IReadOnlyList<PlanStroke> StrokesSeen(ToolPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return plan.CurrentStroke.Count == 0 ? plan.Strokes : [.. plan.Strokes, new PlanStroke(plan.CurrentStroke)];
     }
 
     private void Settle(Pending pending, PreviewResult answer)
