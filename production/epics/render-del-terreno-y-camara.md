@@ -60,7 +60,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 017 | Subida por fotograma | Integración | Implementada | 0017, 0010 | P-T |
 | 018 | Entrada de Godot | Integración | Hecha | 0011 | P-I |
 | 019 | Escena del valle (índice de 019a a 019c) | Visual | Partida | 0011, 0017, 0019 | P-S |
-| 019a | El valle en pantalla (primer hito) | Visual | Bloqueada (remedición del p99 de la 017) | 0017, 0010, 0019, 0029 | P-S (concedido, D128) |
+| 019a | El valle en pantalla (primer hito) | Visual | Lista | 0017, 0010, 0019, 0029 | P-S (concedido, D128) |
 | 019b | La cámara en el valle | Visual | Bloqueada (019a) | 0011, 0017, 0029 | P-T, P-S |
 | 019c | Presupuesto de fotograma del valle | Integración | Bloqueada (019b) | 0017, 0007, 0029 | P-V, P-S |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b, 028b-2) | 0017 | P-T, P-S |
@@ -79,7 +79,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Lista | 0017 | P-T |
 | 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Bloqueada (019b, 028b-1) | 0017 | P-T, P-S |
 | 029 | `ViewMirror` tolera capas que no replica | Lógica | Implementada | 0010, 0011 | — |
-| 030 | Subida del terreno sin asignaciones (antes que la 019a) | Integración | En curso | 0017 | P-T |
+| 030 | Subida del terreno sin asignaciones (antes que la 019a) | Integración | Implementada | 0017 | P-T |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 

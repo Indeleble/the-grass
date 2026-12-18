@@ -113,3 +113,58 @@ Diagnóstico en Release, tres pasadas, con la subida envuelta en un cronómetro 
 
 ### Cierre de esta sesión
 Cada ejecución terminó con `GetTree().Quit()` (código 0) y no quedó ningún proceso Godot vivo (comprobado tras cada tanda). Escena y script temporales borrados. Godot generó archivos `.uid` en `src/Game/` y `src/Game/addons/terrain_3d/icons/terrain3d.svg.import`, sin commitear: la principal puede borrarlos.
+
+## Tras la 030 (2026-12-18)
+[Historia 030](../../stories/render-del-terreno-y-camara/historia-030-subida-sin-asignaciones.md): `Terrain3DView` guarda en campos los nombres y los argumentos que pasa al motor (commit `660ebc4d`). Única sesión activa, sin compilaciones ni otros Godot; Release comprobado en cada pasada (`IsJITOptimizerDisabled` = False en `Game` y `Presentation`); Godot lanzado directamente con `--path`; p99 por rango (valor 594 de 600).
+
+**Resumen**: `UploadFrame` pasa de 3 504 a **0 B por fotograma**. Pero el diagnóstico anterior atribuía mal la cola: las recolecciones no las provocaba esa basura (2 MB en 600 fotogramas), sino **la generación del mundo en segundo plano** (`SessionHost` crea la partida «development» mientras se mide: 560 a 700 MB asignados por otros hilos durante los 600 fotogramas). Midiendo cuando la partida ya existe, que es cuando la 019a construye el terreno, **cumple con margen: p99 de 0,70 a 1,42 ms en doce pasadas de doce**, y también cumplía el código anterior.
+
+### 1. Origen de las asignaciones (perfil por llamada, 1 000 llamadas tras 200 de calentamiento)
+| Llamada | B por llamada |
+|---|---|
+| `region.Set("edited", true)` (nombre como texto) | 96 |
+| `new StringName("edited")` sola | 96 |
+| `region.Set(<StringName en campo>, true)` | 0 |
+| `scratch.SetData(…, byte[])`, `BlitRect`, búsqueda en el diccionario, `HashSet.Add`, `foreach` del `HashSet` | 0 |
+| `data.Call("update_maps", 0, false, false)` (texto y `params`) | 240 |
+| `data.Call(<StringName en campo>, 0, false, false)` (`params`) | 144 |
+| `data.Call(<StringName en campo>, <Variant[] en campo>)` | 0 |
+
+Los 96 B por trozo eran el `StringName` que se crea al pasar `"edited"` como texto; el `Variant` de un `bool` no asigna. Los 432 B del commit: 240 de `update_maps` (96 del nombre y 144 de la lista de argumentos) y 2 × 96 de bajar `edited` en dos regiones. 32 × 96 + 432 = 3 504.
+
+### 2. Mismo procedimiento que las medidas anteriores (la partida se está creando mientras se mide)
+| Pasada (Release, tras la 030) | p50 | p99 | máx. | B/fotograma | Recolecciones gen0 dentro |
+|---|---|---|---|---|---|
+| 1 | 0,61 ms | **2,07 ms** | 3,86 ms | 0 | 22 |
+| 2 | 0,51 ms | **1,80 ms** | 4,03 ms | 0 | 12 |
+| 3 | 0,52 ms | **2,08 ms** | 4,11 ms | 0 | 6 |
+
+**Así no cumple en las tres** (2 de 3 por encima, por centésimas). Con 0 B en el hilo principal sigue habiendo 32 o 33 recolecciones de gen0 durante los 600 fotogramas: en ese tramo el proceso asigna 560 a 697 MB y el hilo principal 101 KB (todo fuera de `UploadFrame`). Las recolecciones las dispara el hilo que genera el mundo y paran a todos los hilos; caen dentro de `UploadFrame` según la parte del fotograma que ocupa. Sin las pasadas con recolección dentro, el p99 es de 1,69 a 1,74 ms. Antes del arreglo, con esta misma escena: 2,14 ms (7 dentro) y 1,34 ms (1 dentro), 3 504 B: la dispersión entre pasadas es mayor que el efecto del arreglo.
+
+### 3. Con la partida ya creada (lo que hará el valle: CA-H019a-5 construye el terreno cuando `SessionHost.Game` existe)
+La escena espera a `SessionHost.Game` y mide desde ahí. Proceso entero durante los 600 fotogramas: 170 KB asignados, 0 recolecciones.
+
+| Serie (Release, 3 pasadas) | p50 | p99 | máx. | B/fotograma | gen0 dentro |
+|---|---|---|---|---|---|
+| **Antes de la 030**, 2048, partida en pausa | 0,44 / 0,44 / 0,46 ms | 1,01 / 0,97 / 0,84 ms | 7,96 / 7,14 / 9,99 ms | 3 504 | 1 / 1 / 1 |
+| **Tras la 030**, 2048, partida en pausa | 0,41 / 0,54 / 0,48 ms | **0,72 / 1,06 / 1,05 ms** | 4,57 / 4,13 / 3,85 ms | 0 | 0 / 0 / 0 |
+| Tras la 030, 2048, simulación corriendo a 1x (`Resume`) | 0,43 / 0,45 / 0,53 ms | 0,93 / 0,96 / 0,96 ms | 5,34 / 12,33 / 5,34 ms | 0 (mediana) | 0 / 0 / 0 |
+
+- El arreglo quita la única recolección que la basura propia provocaba cada ~600 fotogramas (el máximo baja de 7 a 10 ms a unos 4 ms, que es el fotograma #0); el p99 ya cumplía sin él en este estado.
+- Con la simulación corriendo, 2 o 3 fotogramas de 600 muestran ~1 MB asignado en el hilo principal dentro de `UploadFrame` y duran de 3,4 a 12,3 ms. No es código de la subida (la mediana sigue en 0 B). Hipótesis sin confirmar: las llamadas del agua al hilo de render (`GpuRenderThread`) se ejecutan cuando el motor vacía su cola dentro de `update_maps`. Son menos del 1 % a 1x; a 5x o 50x podrían pasar del 1 % y entrar en el p99. No se ha medido.
+
+### 4. Series del CA-H019a-0 (tras la 030, partida creada y en pausa, tres pasadas alternadas)
+| Serie | p50 | p99 por pasada | Mediana de los p99 | máx. | B/fotograma | gen0 dentro |
+|---|---|---|---|---|---|---|
+| 2.000 celdas, 32 trozos en 2 regiones | 0,46 / 0,42 / 0,44 ms | 0,70 / 1,33 / 0,75 ms | **0,75 ms** | 3,83 a 4,38 ms | 0 | 0 |
+| 2.000 celdas, 32 trozos del borde este | 0,51 / 0,49 / 0,56 ms | 1,42 / 1,17 / 1,10 ms | **1,17 ms** | 3,77 a 4,35 ms | 0 | 0 |
+| 2.048 celdas (control) | 0,52 / 0,54 / 0,42 ms | 0,76 / 1,21 / 0,77 ms | **0,77 ms** | 3,64 a 4,32 ms | 0 | 0 |
+
+En todas subieron 19 200 trozos (32 por fotograma). **Cumple ≤ 2 ms en las nueve pasadas.** El máximo es siempre el fotograma #0 (primer uso, JIT).
+
+### Qué no cuadra y qué queda
+- **El p50 de hoy (0,41 a 0,61 ms) es la mitad del de ayer (0,97 a 1,13 ms)**, también con el código anterior. La escena se reescribió (la de ayer se borró) y puede no editar los mismos trozos; los 3 504 B por fotograma sí coinciden exactamente. La causa de la diferencia no está identificada (patrón de edición o estado del equipo).
+- El planificador no se ha tocado: no hacía falta para el límite.
+- La medida es con el motor del editor, no con una compilación exportada.
+- **Decisión que queda al usuario**: dar por bueno que el CA-H019a-0 se mide con la partida ya creada (aplicado como recomendada en la 019a). Si se quiere exigir el límite también mientras se genera el mundo, lo que hay que reducir es la basura de la generación (cientos de MB), no la subida.
+- Cada ejecución acabó con código 0 (`session: released` cuando la partida existía) y no quedó ningún proceso Godot. Escena y script temporales borrados.
