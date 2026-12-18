@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/dev-herramientas-017b
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Origen**: segunda mitad de la [017](historia-017-selector-y-panel-de-herramientas.md) (D114).
@@ -50,7 +50,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
 ## Dependencias
-- Depende de: 017a; 011 y 012 (hechas). Textos en serie con 018a-2, 018b-2, 020 y 021b-2.
+- Depende de: 017a; 011 y 012 (hechas). Comparte `ToolSelectorBar.cs`, `tools.po` con 017a: en serie después de ella. Textos en serie con 018a-2, 018b-2, 020 y 021b-2.
 - Desbloquea: 018a-1.
 
 ## Definición de hecho (copiada de CLAUDE.md)

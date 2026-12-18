@@ -1,13 +1,13 @@
 # Historia 020: Rescate del colono sin salida
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a montaje 034)
+> **Estado**: Lista (montaje 034 Hecha el 2026-12-17; /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 4 archivos en orden, todos nuevos en `src/Simulation/Roads/`, sin choque con otras historias)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/caminos-020-rescate
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 8 (rescate)
@@ -60,7 +60,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: [montaje 034](../montaje/historia-034-radio-de-rescate-en-datos.md) (el radio en `data/`). Hechas: [019](historia-019-conectividad-por-sectores.md) y [014](historia-014-uso-y-senderos.md) (CA-53h).
-- Desbloquea: [montaje 019c](../montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md). Fuera de la ruta hacia ver un camino construido.
+- Desbloquea: [montaje 019c-2](../montaje/historia-019c-2-rescate-en-la-raiz.md). Fuera de la ruta hacia ver un camino construido.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

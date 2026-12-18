@@ -67,7 +67,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 016 | Rejilla de rutas derivada | Integración | Hecha | 0014 | P-R |
 | 017 | Pasarela: validación del plano | Lógica | Hecha | 0016 | P-R |
 | 019 | Conectividad por sectores y zonas | Lógica | Hecha | 0014 | P-R |
-| 020 | Rescate del colono sin salida | Integración | Bloqueada (montaje 034) | 0014 | P-R |
+| 020 | Rescate del colono sin salida | Integración | Lista (034 Hecha; repasada el 2026-12-18) | 0014 | P-R |
 | 021 | Guardado y hash de caminos (partida en 021a y 021b) | — | Partida | — | — |
 | 021a | Guardado y hash de la red de caminos | Integración | Hecha | 0012, 0006 | P-R |
 | 021b | Guardado de uso, barro, agua de sitio y pasos de la rejilla | Integración | Lista | 0012, 0014 | P-R |
@@ -98,7 +98,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 2. Terraformación 001 a 009 y 014a → **010a** (en paralelo con terraformación 014c) → **010b-1** y **010b-2** (a la vez) → **010b-3** → **010c** → 011 (→ terraformación 014b). La 010d, tras 017, 024a a 024c y 018. El montaje en la partida es `montaje/historia-019`. Donde otra historia dice «depende de la 010»: 016 y 021, de la 010b-3; 011, de la 010b-3 y la 010c. Un corte en T o en X sobre un tramo con la obra sin terminar se rechaza (D78); levantarlo no tiene historia.
 3. 012 (con el traslado de `RoadMovementParameters`) · 013 · 014 → 015.
 4. 016 → 023 → 019 → 020; 017 → 024a → 024b; 024c, tras 024a y 016; 018, tras las tres partes de la 024.
-5. 021a y 021b, en paralelo y ya; la 020, tras montaje 034 (el radio de rescate en `data/`). 021a → montaje 019a → montaje 019b → 022. La 020 y la 021b → montaje 019c.
+5. 021a y 021b, en paralelo y ya; la 020, tras montaje 034 (el radio de rescate en `data/`). 021a → montaje 019a → montaje 019b → 022. La 020 → montaje 019c-2; la 021b → montaje 019c-1a (la 019c-1 se partió el 2026-12-18 en 019c-1a y 019c-1b).
 6. La pasarela, con su orden, en la épica [pasarelas](pasarelas.md).
 
 ## Definición de hecho de la épica
