@@ -42,7 +42,6 @@ public sealed class ValleyFrameProbe : IDisposable
     private readonly InputEventMouseButton _zoomOut = new() { ButtonIndex = MouseButton.WheelDown, Pressed = true, Factor = 1 };
     private readonly InputEventMouseButton _zoomIn = new() { ButtonIndex = MouseButton.WheelUp, Pressed = true, Factor = 1 };
     private readonly double[] _frameMs = new double[MeasuredFrames];
-    private readonly double[] _processMs = new double[MeasuredFrames];
     private readonly Func<float> _cameraHeight;
     private readonly float[] _heights = new float[HeightSamples];
     private ValleyProbeSetup? _setup;
@@ -52,6 +51,7 @@ public sealed class ValleyFrameProbe : IDisposable
     private int _warmUpFrames;
     private int _frame;
     private long _allocatedAtStart;
+    private long _lastFrameStart;
     private Phase _phase = Phase.Warming;
 
     public ValleyFrameProbe(Func<float> cameraHeight) => _cameraHeight = cameraHeight;
@@ -87,7 +87,7 @@ public sealed class ValleyFrameProbe : IDisposable
 
     /// <summary>Call once per frame, after the terrain of the valley is built.</summary>
     /// <returns>True when the probe has printed its report and the game can quit.</returns>
-    public bool Frame(double delta, int uploaded)
+    public bool Frame(int uploaded)
     {
         if (_setup is null)
         {
@@ -100,7 +100,7 @@ public sealed class ValleyFrameProbe : IDisposable
                 Warm(uploaded);
                 break;
             case Phase.Route:
-                Route(delta);
+                Route();
                 break;
             case Phase.Uploads:
                 MeasureUploads();
@@ -121,13 +121,16 @@ public sealed class ValleyFrameProbe : IDisposable
 
         GD.Print($"probe: warm after {_warmUpFrames} frames (idle {_idleFrames})");
         _allocatedAtStart = GC.GetAllocatedBytesForCurrentThread();
+        _lastFrameStart = Stopwatch.GetTimestamp();
         _phase = Phase.Route;
     }
 
-    private void Route(double delta)
+    private void Route()
     {
-        _frameMs[_frame] = delta * MillisecondsPerSecond;
-        _processMs[_frame] = Performance.GetMonitor(Performance.Monitor.TimeProcess) * MillisecondsPerSecond;
+        // The clock, not the delta of the engine: that one is smoothed to multiples of the refresh rate.
+        var now = Stopwatch.GetTimestamp();
+        _frameMs[_frame] = Stopwatch.GetElapsedTime(_lastFrameStart, now).TotalMilliseconds;
+        _lastFrameStart = now;
         if (_frame % (MeasuredFrames / HeightSamples) == 0)
         {
             _heights[_frame / (MeasuredFrames / HeightSamples)] = _cameraHeight();
@@ -200,7 +203,7 @@ public sealed class ValleyFrameProbe : IDisposable
             $"probe: rate {Verdict(fps >= setup.FrameRateMedianMinHz)} (>= {setup.FrameRateMedianMinHz} Hz), p99 {Verdict(p99 <= setup.FrameTimeP99MaxMs)} (<= {setup.FrameTimeP99MaxMs} ms)"));
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
-            $"probe: process (all nodes) p50 {Percentile(_processMs, 0.50):F3} ms, p99 {Percentile(_processMs, 0.99):F3} ms; allocated {allocatedBytes / (double)MeasuredFrames:F1} B per frame"));
+            $"probe: allocated {allocatedBytes / (double)MeasuredFrames:F1} B per frame on the main thread"));
         GD.Print("probe: camera height (m) along the route: " + string.Join(' ', Array.ConvertAll(_heights, h => h.ToString("F0", CultureInfo.InvariantCulture))));
     }
 
@@ -209,7 +212,7 @@ public sealed class ValleyFrameProbe : IDisposable
         var times = _uploadFrameMs.AsSpan(0, _uploadFrameCount);
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
-            $"probe: UploadFrame over {_uploadFrameCount} frames of a region dirty at once: p50 {Percentile(times, 0.50):F3} ms, p99 {Percentile(times, 0.99):F3} ms, max {Percentile(times, 1.0):F3} ms"));
+            $"probe: UploadFrame over {_uploadFrameCount} frames of a region dirty at once: first {times[0]:F3} ms, p50 {Percentile(times, 0.50):F3} ms, p99 {Percentile(times, 0.99):F3} ms, max {Percentile(times, 1.0):F3} ms"));
     }
 
     private static string Verdict(bool met) => met ? "met" : "NOT met";

@@ -49,7 +49,7 @@ public partial class ValleyView : Node3D
         }
 
         var uploaded = _feed.Frame(in _focus);
-        if (_probe is not null && _feed.Built && _probe.Frame(delta, uploaded))
+        if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
         {
             GetTree().Quit();
         }
