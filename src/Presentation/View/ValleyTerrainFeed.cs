@@ -24,18 +24,50 @@ public sealed class ValleyTerrainFeed
     private readonly ViewMirror _mirror;
     private readonly ITerrainDraw _draw;
 
-    public ValleyTerrainFeed(ISimulationView view, ViewMirror mirror, ITerrainDraw draw) =>
+    /// <summary>States the interest of the valley: the whole replica once, and no layer or region of a tool.</summary>
+    public ValleyTerrainFeed(ISimulationView view, ViewMirror mirror, ITerrainDraw draw)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(mirror);
+        ArgumentNullException.ThrowIfNull(draw);
         (_view, _mirror, _draw) = (view, mirror, draw);
+        view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
+    }
 
     /// <summary>True once the terrain has been built from the full snapshot.</summary>
     public bool Built { get; private set; }
 
+    /// <summary>Takes what is ready, then builds the terrain if its snapshot has arrived, or uploads the frame's batch.</summary>
     /// <returns>How many chunks went up this frame.</returns>
     public int Frame(in UploadFocus focus)
     {
-        ArgumentNullException.ThrowIfNull(_view);
-        ArgumentNullException.ThrowIfNull(_mirror);
-        ArgumentNullException.ThrowIfNull(_draw);
-        return 0;
+        var snapshotArrived = TakeEverythingReady();
+        if (snapshotArrived && !Built)
+        {
+            _draw.UploadSnapshot();
+            Built = true;
+        }
+
+        return Built ? _draw.UploadFrame(in focus) : 0;
+    }
+
+    private bool TakeEverythingReady()
+    {
+        var snapshotArrived = false;
+        while (_view.TryTakeNext(out var publication))
+        {
+            try
+            {
+                _mirror.Apply(publication);
+                snapshotArrived |= publication.Shared<FullSnapshot>().Length > 0;
+            }
+            finally
+            {
+                // The valley does not interpolate: nothing of the publication is kept.
+                _view.Release(publication);
+            }
+        }
+
+        return snapshotArrived;
     }
 }

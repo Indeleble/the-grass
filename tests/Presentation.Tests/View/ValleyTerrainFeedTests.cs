@@ -123,7 +123,7 @@ public class ValleyTerrainFeedTests
 
     private void PublishWhole()
     {
-        _registry.View.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
+        // The feed has stated its interest on creation: the whole replica and no layer of the tool.
         Assert.True(_registry.PublishBetweenSteps());
     }
 

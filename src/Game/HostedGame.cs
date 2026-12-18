@@ -6,6 +6,7 @@ using TheGrass.Presentation.Time;
 using TheGrass.Presentation.View;
 
 // One by one: these are all that Game may name of the simulation besides publications and commands.
+using GridResolve = TheGrass.Simulation.Geometry.GridResolve;
 using GameSession = TheGrass.Simulation.Session.GameSession;
 using SessionCreation = TheGrass.Simulation.Session.SessionCreation;
 using ThreadedSimulationRunner = TheGrass.Simulation.Loop.ThreadedSimulationRunner;
@@ -30,9 +31,14 @@ public sealed class HostedGame : IDisposable
 
     private const string SeedOption = "--seed";
 
-    private HostedGame(GameSession session, StepPlanner planner, HostServices host)
+    // Universal unit conversion, and the side of a published chunk (ADR-0008 D5).
+    private const int MillimetresPerMetre = 1_000;
+    private const int PublishedChunkSideCells = 16;
+
+    private HostedGame(
+        GameSession session, LoadedContent content, TerrainHeightLayout terrainLayout, StepPlanner planner, HostServices host)
     {
-        Session = session;
+        (Session, Content, TerrainLayout) = (session, content, terrainLayout);
         Runner = new ThreadedSimulationRunner(session.World);
         var steps = new StepClock(planner, Runner, host.Time, session.Calendar);
         Clock = new GameClock(steps, Runner, host.CloseRenderThread ?? NoRenderThread);
@@ -41,7 +47,7 @@ public sealed class HostedGame : IDisposable
     public GameSession Session { get; }
 
     /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
-    public LoadedContent Content { get; } = null!;
+    public LoadedContent Content { get; }
 
     /// <summary>The map as the view draws it.</summary>
     public TerrainHeightLayout TerrainLayout { get; }
@@ -59,14 +65,21 @@ public sealed class HostedGame : IDisposable
         var loaded = BaseGameContent.LoadWithPresentation(dataFolder);
         var planner = new StepPlanner(
             TimeSettingsBootstrap.Settings(loaded), BaseGameContent.Time(loaded).WorldStepSeconds);
-        var created = SessionCreation.Create(
-            BaseGameContent.NewGame(loaded.Content, seed) with { WaterSolver = host.Water });
+        var request = BaseGameContent.NewGame(loaded.Content, seed) with { WaterSolver = host.Water };
+        var created = SessionCreation.Create(request);
         var session = created.Session
             ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}.");
 
         // A new game waits in pause once the valley has settled (ADR-0024 D5).
         planner.FinishSettling();
-        return new HostedGame(session, planner, host);
+        return new HostedGame(session, loaded, LayoutOf(request.MapSizeM), planner, host);
+    }
+
+    // The map is square, of whole cells; the chunk is that of the publication (ADR-0008 D5, technical).
+    private static TerrainHeightLayout LayoutOf(int mapSizeM)
+    {
+        var cells = mapSizeM * MillimetresPerMetre / GridResolve.CellSizeMm;
+        return new TerrainHeightLayout(cells, cells, PublishedChunkSideCells, (float)GridResolve.CellSizeMm / MillimetresPerMetre);
     }
 
     /// <returns>What follows '--seed' in the command line, or the seed of development.</returns>
