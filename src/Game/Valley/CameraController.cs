@@ -60,6 +60,7 @@ public sealed class CameraController
         Rig.ViewAspect = AspectOf(_viewport);
     }
 
+    /// <summary>A key goes down or up; the engine's repeat events of a key held must not be forwarded (each one would zoom).</summary>
     public void KeyChanged(KeyPress press, bool down)
     {
         _actions.KeyChanged(press, down);
@@ -87,7 +88,7 @@ public sealed class CameraController
         _gestures.Handle(_recognizer.Move(point), _viewport);
     }
 
-    /// <summary>The wheel zooms towards the point under the cursor, or towards the pivot if the cursor was never seen.</summary>
+    /// <summary>The wheel zooms towards the point under the cursor, or under the centre of the view if the cursor was never seen.</summary>
     public void Wheel(float steps, KeyModifiers modifiers)
     {
         var zoom = _actions.ZoomOfWheel(modifiers, steps);
