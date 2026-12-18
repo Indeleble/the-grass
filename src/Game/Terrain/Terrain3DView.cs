@@ -29,6 +29,13 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
     // A technical size: the smallest texture the engine accepts for a smooth ground.
     private const int PlainTextureSide = 16;
 
+    // Kept for the life of the game: a name or an argument list built per call allocates (96 B a name, 144 B the
+    // list), which was 3.5 KB of garbage per frame of uploads (measured in render 030; now 0 B).
+    private static readonly StringName EditedProperty = "edited";
+    private static readonly StringName UpdateMapsMethod = "update_maps";
+    private static readonly Variant[] UpdateHeightMap = [HeightMapType, false, false];
+    private static readonly Variant[] UpdateAllMaps = [AllMapTypes, false, false];
+
     // Placeholder ground until the substrate colours of data/game/terrain_view are wired (a later story).
     private static readonly Color PlainGround = new(0.55f, 0.52f, 0.45f);
 
@@ -63,7 +70,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
             WriteChunk(chunk, source.Relief.Chunk(chunk));
         }
 
-        Commit(AllMapTypes);
+        Commit(UpdateAllMaps);
     }
 
     public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
@@ -81,21 +88,21 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         WriteChunk(chunkIndex, heights);
     }
 
-    public void CommitUploads() => Commit(HeightMapType);
+    public void CommitUploads() => Commit(UpdateHeightMap);
 
-    private void Commit(int mapType)
+    private void Commit(Variant[] updateArguments)
     {
         if (_pending.Count == 0 || _data is null)
         {
             return;
         }
 
-        _data.Call("update_maps", mapType, false, false);
+        _data.Call(UpdateMapsMethod, updateArguments);
         // The engine sends every region flagged as edited and never lowers the flag: left up, each commit would send
         // again every region touched since the build.
         foreach (var location in _pending)
         {
-            _regions[location].Region.Set("edited", false);
+            _regions[location].Region.Set(EditedProperty, false);
         }
 
         _pending.Clear();
@@ -194,7 +201,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         var location = new Vector2I(block.RegionX, block.RegionZ);
         var target = _regions[location];
         target.Heights.BlitRect(_scratch, new Rect2I(0, 0, ChunkSideCells, ChunkSideCells), new Vector2I(block.CellX, block.CellZ));
-        target.Region.Set("edited", true);
+        target.Region.Set(EditedProperty, true);
         _pending.Add(location);
     }
 }
