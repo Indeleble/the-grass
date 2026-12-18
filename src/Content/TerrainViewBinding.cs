@@ -66,11 +66,11 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "road_field_margin_mm"),
             IntegerOf(entry.Value, "frame_rate_median_min_hz"),
             IntegerOf(entry.Value, "frame_time_p99_max_ms"),
-            default,
-            default,
-            0,
-            0,
-            0);
+            ColourOf(entry.Value["road_built_colour"]!.GetValue<string>()),
+            ColourOf(entry.Value["road_in_works_colour"]!.GetValue<string>()),
+            IntegerOf(entry.Value, "road_pattern_step_mm"),
+            IntegerOf(entry.Value, "road_edge_width_mm"),
+            IntegerOf(entry.Value, "road_tiles_per_frame_max"));
     }
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.
