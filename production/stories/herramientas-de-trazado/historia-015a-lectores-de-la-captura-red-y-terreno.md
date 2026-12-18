@@ -1,7 +1,7 @@
 # Historia 015a: Los lectores de la captura: red y terreno
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (antes Lista: 013a, 022 y 023 Hechas el 2026-12-17; /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 4 archivos en orden, todos nuevos en `src/Simulation/Preview/`; `Preview/` solo tiene hoy `IPlanEvaluator`, `IWorldReaders`, `PlanEvaluation` y `PlanFingerprint`)
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -71,3 +71,6 @@ Una pasada de `/revisar-codigo` por la propia sesión (sin subagentes), tras el 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Lectores nuevos; el hash no cambia.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo); bateria 2026-12-18 PASS

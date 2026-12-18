@@ -55,9 +55,9 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 022 ★ | [Ocupación y bloqueo por canal de la región, publicados](../stories/herramientas-de-trazado/historia-022-ocupacion-y-bloqueo-por-canal-publicados.md) | Simulation | Integración | Hecha | 014b |
 | 023 ★ | [Órdenes, muros y acopios para la tasación: tipo y publicador](../stories/herramientas-de-trazado/historia-023-ordenes-muros-y-acopios-publicados.md) | Simulation | Integración | Hecha | — |
 | 024 ★ | [El publicador de encargos, muros y acopios, en la raíz](../stories/herramientas-de-trazado/historia-024-publicador-de-encargos-en-la-raiz.md) | Simulation | Integración | Lista | 023, montaje 020b |
-| 015a ★ | [Lectores de la captura: red y terreno](../stories/herramientas-de-trazado/historia-015a-lectores-de-la-captura-red-y-terreno.md) | Simulation | Integración | Implementada | 013a, 014b, 022, 023 (todas Hechas) |
+| 015a ★ | [Lectores de la captura: red y terreno](../stories/herramientas-de-trazado/historia-015a-lectores-de-la-captura-red-y-terreno.md) | Simulation | Integración | Hecha | 013a, 014b, 022, 023 (todas Hechas) |
 | 015b | [Montar la captura y poner precio al plano](../stories/herramientas-de-trazado/historia-015b-montar-la-captura-y-poner-precio.md) | Simulation + Presentation | Integración | Partida | en 015b-1, 015b-2 y 015b-3 |
-| 015b-1 ★ | [La tasación lee encargos y acopios por un puerto](../stories/herramientas-de-trazado/historia-015b-1-la-tasacion-lee-encargos-y-acopios-por-puerto.md) | Simulation | Integración | Implementada | — |
+| 015b-1 ★ | [La tasación lee encargos y acopios por un puerto](../stories/herramientas-de-trazado/historia-015b-1-la-tasacion-lee-encargos-y-acopios-por-puerto.md) | Simulation | Integración | Hecha | — |
 | 015b-2 ★ | [El lector de tierras de la captura](../stories/herramientas-de-trazado/historia-015b-2-lector-de-tierras-de-la-captura.md) | Simulation | Integración | Lista | 015a, 015b-1 (023 Hecha) |
 | 015b-3 ★ | [Montar la captura desde la réplica](../stories/herramientas-de-trazado/historia-015b-3-montar-la-captura-desde-la-replica.md) | Presentation | Integración | Lista | 015b-2, 022, render 029 |
 | 016 ★ | [Confirmar un plano de caminos](../stories/herramientas-de-trazado/historia-016-confirmar-un-plano-de-caminos.md) | Presentation | Lógica | Lista | 009, 011, 015b-3 |
@@ -81,7 +81,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 021b-2 | [La sección de caminos en la ficha](../stories/herramientas-de-trazado/historia-021b-2-seccion-de-caminos-en-la-ficha.md) | Presentation | Integración | Lista | 015b-3, 017a, 019, 021b-1 |
 | 026 ★ | [Pausa y velocidades con el teclado](../stories/herramientas-de-trazado/historia-026-pausa-y-velocidades-con-el-teclado.md) | Presentation + Game | Integración | Bloqueada (CA-H026-1 a 4 sin Godot, adelantables) | render 019b |
 | 027 ★ | [Reloj y velocidad en pantalla](../stories/herramientas-de-trazado/historia-027-reloj-y-velocidad-en-pantalla.md) | Presentation + Game | UI | Partida | en 027a y 027b |
-| 027a ★ | [Modelo del reloj y sus textos](../stories/herramientas-de-trazado/historia-027a-modelo-del-reloj-y-textos.md) | Presentation | Lógica | Implementada | 007 |
+| 027a ★ | [Modelo del reloj y sus textos](../stories/herramientas-de-trazado/historia-027a-modelo-del-reloj-y-textos.md) | Presentation | Lógica | Hecha | 007 |
 | 027b ★ | [Reloj y velocidad en el valle](../stories/herramientas-de-trazado/historia-027b-reloj-y-velocidad-en-el-valle.md) | Game | UI | Bloqueada | 027a, 026 |
 
 ### Muros
