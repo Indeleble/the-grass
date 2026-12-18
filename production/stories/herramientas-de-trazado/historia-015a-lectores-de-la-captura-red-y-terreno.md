@@ -1,11 +1,11 @@
 # Historia 015a: Los lectores de la captura: red y terreno
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (013a, 022 y 023 Hechas el 2026-12-17; /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 4 archivos en orden, todos nuevos en `src/Simulation/Preview/`; `Preview/` solo tiene hoy `IPlanEvaluator`, `IWorldReaders`, `PlanEvaluation` y `PlanFingerprint`)
+> **Estado**: En curso (antes Lista: 013a, 022 y 023 Hechas el 2026-12-17; /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 4 archivos en orden, todos nuevos en `src/Simulation/Preview/`; `Preview/` solo tiene hoy `IPlanEvaluator`, `IWorldReaders`, `PlanEvaluation` y `PlanFingerprint`)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-herramientas-015a
+> **Rama**: sesion/r277-herramientas-015a
 > **Sesión**: Opus (lectores compartidos con la simulación)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
@@ -45,7 +45,7 @@ Publicar lo que falta (022, 023 y 024); el lector de movimiento de tierras (015b
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~CaptureReadersTests"` con solo firmas: 11 de 12 fallan por aserción, p. ej. `RoadReader_GivesTheNodesSectionsAxesAndSectionsNear…` y `TerrainReader_GivesTheColumnOfEveryCellOfTheChunks` → `Assert.Equal() Failure: Values differ`; `RoadReader_SectionsNear_…` → `Assert.Equal() Failure: Collections differ`; `TerrainReader_ACellOfAChunkNotCaptured_…` → `Assert.Throws() Failure: No exception was thrown`; `WorldCapture_IsACopy_…` → `Assert.Equal() Failure: Values differ`. Los que lanzan `NotSupportedException`/`NotImplementedException` son las firmas aún sin cuerpo (`Chunks`, `Chunk`, `Shape` del lector, `CaptureReaders.Roads/Terrain`). · **Verde final**: —
 
 ## Dependencias
 - Depende de: 013a, 022 y 023 (todas Hechas; no espera a 024); 014b (hecha). No espera a 013b ni a montaje. Sin choque de archivos con ninguna otra historia de la ruta: puede ir en paralelo con montaje y con 013b, y en serie con 015b-1 solo si esta toca `IWorldReaders`, que no toca.
