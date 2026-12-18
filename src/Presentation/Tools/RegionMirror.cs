@@ -39,14 +39,15 @@ public sealed class RegionMirror
         ArgumentOutOfRangeException.ThrowIfNegative(fillDepths);
         var chunks = shape.ChunkCount;
         _relief = new(TerrainViewLayers.Relief, chunks);
-        _occupancy = new(TerrainViewLayers.Occupancy, chunks);
-        _columnLock = new(TerrainViewLayers.ColumnLock, chunks);
-        _topSubstrate = new(TerrainViewLayers.ColumnTopSubstrate, chunks);
-        _topThickness = new(TerrainViewLayers.ColumnTopThickness, chunks);
-        _bottomSubstrate = new(TerrainViewLayers.ColumnBottomSubstrate, chunks);
-        _bottomTop = new(TerrainViewLayers.ColumnBottomTop, chunks);
-        _fillCount = new(TerrainViewLayers.ColumnFillCount, chunks);
-        _fills = [.. Enumerable.Range(0, fillDepths).Select(depth => new MirrorLayer<ColumnFill>(TerrainViewLayers.ColumnFillAt(depth), chunks))];
+        _occupancy = new(TerrainViewLayers.Occupancy, chunks, ignoresOrigin: true);
+        _columnLock = new(TerrainViewLayers.ColumnLock, chunks, ignoresOrigin: true);
+        _topSubstrate = new(TerrainViewLayers.ColumnTopSubstrate, chunks, ignoresOrigin: true);
+        _topThickness = new(TerrainViewLayers.ColumnTopThickness, chunks, ignoresOrigin: true);
+        _bottomSubstrate = new(TerrainViewLayers.ColumnBottomSubstrate, chunks, ignoresOrigin: true);
+        _bottomTop = new(TerrainViewLayers.ColumnBottomTop, chunks, ignoresOrigin: true);
+        _fillCount = new(TerrainViewLayers.ColumnFillCount, chunks, ignoresOrigin: true);
+        _fills = [.. Enumerable.Range(0, fillDepths).Select(depth =>
+            new MirrorLayer<ColumnFill>(TerrainViewLayers.ColumnFillAt(depth), chunks, ignoresOrigin: true))];
         _mirror = new ViewMirror([_relief, _occupancy, _columnLock, _topSubstrate, _topThickness, _bottomSubstrate, _bottomTop, _fillCount, .. _fills]);
         _mirror.ChunkApplied += NoteArrival;
     }

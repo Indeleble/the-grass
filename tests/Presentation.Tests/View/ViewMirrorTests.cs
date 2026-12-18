@@ -66,6 +66,38 @@ public class ViewMirrorTests
         Assert.Equal(0, mirror.ChunkVersion(Heights, 1));
     }
 
+    [Fact]
+    public void RegionLayersAreAppliedWhateverTheirVersionButTheOthersKeepTheOriginFilter()
+    {
+        var stale = new int[ChunkDeltaSet.ValuesPerChunk];
+        var edited = Enumerable.Repeat(7, ChunkDeltaSet.ValuesPerChunk).ToArray();
+        var later = false;
+        var registry = Registry((in PublishContext context, PublicationWriter writer) =>
+        {
+            writer.AddChunk<int>(Heights, 0, 4, stale);
+            if (later)
+            {
+                writer.AddChunk<int>(Heights, 1, 4, stale);
+                writer.AddRegionChunk<int>(Zones, 1, 0, edited);
+            }
+        });
+        registry.StandAt(ContextOf(5));
+        var heights = new MirrorLayer<int>(Heights, Chunks);
+        var zones = new MirrorLayer<int>(Zones, Chunks, ignoresOrigin: true);
+        var mirror = new ViewMirror(heights, zones);
+        var consumer = new PublicationConsumer(registry.View, mirror);
+        registry.View.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
+        registry.PublishBetweenSteps();
+        consumer.Consume();
+
+        later = true;
+        registry.Publish(ContextOf(6));
+        consumer.Consume();
+
+        Assert.Equal(7, zones.Chunk(1)[0]);
+        Assert.Equal(0, mirror.ChunkVersion(Heights, 1));
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
