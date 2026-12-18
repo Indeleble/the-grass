@@ -10,8 +10,14 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 
 /// <summary>How the terrain is drawn, which only the presentation reads.</summary>
 /// <param name="SubstrateColours">The colour of each substrate, by its id.</param>
+/// <param name="RoadFieldCellMm">The distance between two samples of the road field.</param>
+/// <param name="RoadFieldMarginMm">How far from the edge of a road the field keeps its distance.</param>
 public sealed record TerrainView(
-    int RegionsPerFrameMax, int UploadsPerFrameMax, IReadOnlyDictionary<string, TerrainColour> SubstrateColours);
+    int RegionsPerFrameMax,
+    int UploadsPerFrameMax,
+    IReadOnlyDictionary<string, TerrainColour> SubstrateColours,
+    int RoadFieldCellMm,
+    int RoadFieldMarginMm);
 
 /// <summary>How the parameters of the drawn terrain are loaded from data/.</summary>
 public static class TerrainViewBinding
@@ -46,7 +52,9 @@ public static class TerrainViewBinding
         return new TerrainView(
             IntegerOf(entry.Value, "regions_per_frame_max"),
             IntegerOf(entry.Value, "uploads_per_frame_max"),
-            colours);
+            colours,
+            0,
+            0);
     }
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.
