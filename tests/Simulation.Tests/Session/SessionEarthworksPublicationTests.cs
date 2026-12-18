@@ -39,7 +39,7 @@ public sealed class SessionEarthworksPublicationTests
         Confirm(session);
         SessionFixture.Run(session, StepsToFinish);
         var before = LastPublished(session);
-        Assert.Equal(1, before.OrderCount);
+        Assert.NotEqual(0, before.StockpileCount);
 
         SessionFixture.Run(session, 1);
         var after = LastPublished(session);
@@ -53,7 +53,7 @@ public sealed class SessionEarthworksPublicationTests
     {
         var saved = GameSession.Build(SessionFixture.Request());
         Confirm(saved);
-        SessionFixture.Run(saved, StepsToFinish);
+        SessionFixture.Run(saved, 1);
 
         var load = SessionLoad.Load(
             new MemoryStream(SessionContinuityTests.SaveFile(saved)),
@@ -61,16 +61,20 @@ public sealed class SessionEarthworksPublicationTests
             new ContentAliasTable([]));
         Assert.Null(load.Result.Detail);
 
-        Assert.Equal(1, LastPublished(load.Session!).OrderCount);
+        Assert.True(load.Session!.Terraforming.Orders.TryGetState(new WorkOrderId(1), out var state));
+        Assert.Equal(WorkOrderState.ConfirmedNotStarted, state);
+        var taken = LastPublished(load.Session!);
+        Assert.NotNull(taken.Earthworks);
+        Assert.Equal(1, taken.OrderCount);
     }
 
     private static Taken LastPublished(GameSession session)
     {
-        Taken last = new(null, 0);
+        Taken last = new(null, 0, 0);
         while (session.View.TryTakeNext(out var publication))
         {
             var earthworks = publication.Shared<PublishedEarthworks>();
-            last = earthworks.Length == 0 ? last : new(earthworks[0], earthworks[0].Orders.Length);
+            last = earthworks.Length == 0 ? last : new(earthworks[0], earthworks[0].Orders.Length, earthworks[0].Stockpiles.Length);
             session.View.Release(publication);
         }
 
@@ -81,5 +85,5 @@ public sealed class SessionEarthworksPublicationTests
         session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
             new ConfirmWorkOrderCommand([new TargetCell(new CellIndex((16 * Side) + 16), new Elevation(TargetLevel))]));
 
-    private sealed record Taken(PublishedEarthworks? Earthworks, int OrderCount);
+    private sealed record Taken(PublishedEarthworks? Earthworks, int OrderCount, int StockpileCount);
 }
