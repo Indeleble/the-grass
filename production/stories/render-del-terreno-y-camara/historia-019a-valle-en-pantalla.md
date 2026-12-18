@@ -1,7 +1,7 @@
 # Historia 019a: El valle en pantalla
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (CA-H019a-0 cumplido el 2026-12-18 tras la 030, medido con la partida ya creada; permiso P-S concedido el 2026-12-17, D128)
+> **Estado**: Implementada (2026-12-18, sesión r265-render-019a; la cierra la principal). Antes: Lista (CA-H019a-0 cumplido el 2026-12-18 tras la 030, medido con la partida ya creada; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -30,12 +30,12 @@ Parte 1 de 3 de la [019](historia-019-escena-del-valle.md) y primer hito visible
 
 ## Criterios de aceptación
 - [x] **CA-H019a-0 (previo: antes del primer commit de la historia). CUMPLE (2026-12-18, tras la 030, Release, tres pasadas alternadas: mediana de los p99 de 0,75 ms en 2.000 celdas con 2 regiones, 1,17 ms en el borde este y 0,77 ms en el control de 2.048; 0 B por fotograma y 0 recolecciones dentro; informe en `production/informes/capturas/2026-12-16-render-017-medida.md`, «Tras la 030»). Las medidas anteriores que no cumplían (3,10 ms en Debug, 3,17 ms en Release) se tomaron mientras `SessionHost` generaba el mundo en segundo plano. `[PREGUNTA: aplicada la recomendada: se mide con la partida ya creada, que es cuando esta historia construye el terreno (CA-H019a-5); midiendo durante la creación, tras la 030 da 2,07, 1,80 y 2,08 ms]`** Se remide el p99 de `TerrainUploader.UploadFrame` de la 017 con la máquina en reposo (sin otras sesiones, compilaciones ni Godot abiertos), en una escena temporal que no se versiona y que no depende de esta historia: mapa de 2.000 celdas, 32 trozos por fotograma en 2 regiones y 32 trozos del borde este, tres pasadas de 600 fotogramas alternadas con el control de 2.048. Se anotan p50 y p99 de cada pasada en `production/informes/capturas/`. Pasa si la mediana de los tres p99 es ≤ 2 ms en las dos series. Si no pasa, la historia no empieza: se avisa, porque lo que falta es perfilar la 017. `[PREGUNTA: aplicada la recomendada: mediana de los p99 de tres pasadas, compilación Debug como las medidas anteriores]`
-- [ ] CA-H019a-1: `HostedGame` expone el contenido cargado (el `LoadedContent` con el que se creó la partida, datos de presentación incluidos), sin volver a leer `data/`. Test en `HostedGameTests`, antes que la implementación.
-- [ ] CA-H019a-2: dada una `ISimulationView` con la publicación entera de una partida sin región de herramienta abierta (sus únicas capas de trozos son `Relief` y `Substrate`), `ValleyTerrainFeed`, con un `ViewMirror` que replica esas dos, deja la réplica completa, avisa una vez de que ya se puede construir el terreno y devuelve con `Release` cada publicación tomada, también las que solo traen filas que el valle no usa (la cota del agua, `ChunkWaterCeilingRow`). El valle no pide capas de columna ni trozos de región (`ToolRegionChunks` vacío). Tests con doble, antes que la implementación. `[PREGUNTA: aplicada la recomendada: el criterio se limita a las capas replicadas, porque ViewMirror.cs:57 lanza con un trozo de una capa que no replica; la tolerancia queda como propuesta aparte]`
-- [ ] CA-H019a-3: dado un paso posterior que cambia un trozo de relieve, la réplica lo recoge y el trozo llega a `TerrainUploader` por `ViewMirror.ChunkApplied`. Test.
-- [ ] CA-H019a-4: `TerrainUploader.UploadSnapshot` se llama una vez, tras aplicar el `FullSnapshot` y antes del primer `UploadFrame` (contrato del punto 2 de la revisión inicial de la 017). Test del orden en `Presentation`.
-- [ ] CA-H019a-5: al arrancar el proyecto se abre `Valley.tscn` y, cuando `SessionHost.Game` existe, se ve el relieve del valle generado entero, iluminado, con una cámara fija. Antes de que exista la partida la ventana responde. Captura con la semilla anotada.
-- [ ] CA-H019a-6: el arranque y el cierre de la ventana acaban con código 0 y `session: released`, sin errores nuevos en la salida (anotado).
+- [x] CA-H019a-1: `HostedGame` expone el contenido cargado (el `LoadedContent` con el que se creó la partida, datos de presentación incluidos), sin volver a leer `data/`. Test en `HostedGameTests`, antes que la implementación.
+- [x] CA-H019a-2: dada una `ISimulationView` con la publicación entera de una partida sin región de herramienta abierta (sus únicas capas de trozos son `Relief` y `Substrate`), `ValleyTerrainFeed`, con un `ViewMirror` que replica esas dos, deja la réplica completa, avisa una vez de que ya se puede construir el terreno y devuelve con `Release` cada publicación tomada, también las que solo traen filas que el valle no usa (la cota del agua, `ChunkWaterCeilingRow`). El valle no pide capas de columna ni trozos de región (`ToolRegionChunks` vacío). Tests con doble, antes que la implementación. `[PREGUNTA: aplicada la recomendada: el criterio se limita a las capas replicadas, porque ViewMirror.cs:57 lanza con un trozo de una capa que no replica; la tolerancia queda como propuesta aparte]`
+- [x] CA-H019a-3: dado un paso posterior que cambia un trozo de relieve, la réplica lo recoge y el trozo llega a `TerrainUploader` por `ViewMirror.ChunkApplied`. Test.
+- [x] CA-H019a-4: `TerrainUploader.UploadSnapshot` se llama una vez, tras aplicar el `FullSnapshot` y antes del primer `UploadFrame` (contrato del punto 2 de la revisión inicial de la 017). Test del orden en `Presentation`.
+- [x] CA-H019a-5 (captura de la sesión; pendiente de revisión del usuario): al arrancar el proyecto se abre `Valley.tscn` y, cuando `SessionHost.Game` existe, se ve el relieve del valle generado entero, iluminado, con una cámara fija. Antes de que exista la partida la ventana responde. Captura con la semilla anotada.
+- [x] CA-H019a-6: el arranque y el cierre de la ventana acaban con código 0 y `session: released`, sin errores nuevos en la salida (anotado).
 - [ ] CA-H019a-7: capturas en `production/informes/capturas/` revisadas por el usuario.
 
 ## Notas de implementación
@@ -68,8 +68,10 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: tests xUnit antes que la implementación para CA-H019a-1 a 4; capturas con godot-mcp-runtime y revisión del usuario; informe de la medida de CA-H019a-0.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `test(render-019a)`, con firmas que compilan y no hacen nada): 7 de 8 pruebas nuevas fallan por aserción: `Create_ExposesTheContentItWasCreatedWith` → `Assert.NotNull() Failure: Value is null`; `Frame_WithTheWholePublication_LeavesTheReplicaWholeAndBuildsOnce` → `Assert.Equal() Failure: Expected: 77, Actual: 0`; `Frame_AStepThatChangesAReliefChunk_ReachesTheReplicaAndTheChunkEvent` → `Expected: 123, Actual: 0`; `Frame_GivesBackEveryPublicationItTook…` → `Assert.True() Failure (Taken > 0)`; `Create_ExposesTheLayoutOfTheMapTheViewDraws`, `Frame_TheSnapshotGoesUpBeforeTheFirstFrameOfUploads` y `Frame_AsksForNoColumnLayersNorToolRegion` fallan con el valor por defecto (rejilla vacía, registro vacío, interés nulo). `Frame_WithNothingPublished_DrawsNothing` pasa por construcción (control).
+**Verde final**: `ValleyTerrainFeedTests` 6/6; `Create_Exposes*` (lentas) 2/2; Presentation `Category!=Slow` 1529/1529; build sin warnings; `tools/comprobar-premisas.ps1` sin hallazgos.
+**Capturas (CA-H019a-5/-7)**: Godot 4.7.2 directo con `--path` a este worktree, `--write-movie` a 10 fps, 1.152 × 648, semilla `1` (`-- --seed 1`), compilación Debug. `production/informes/capturas/2026-12-18-render-019a-valle-semilla-1.png`: el valle entero visto desde el sur a 45°, relieve con el cauce y sus terrazas, sombreado por el sol (no negro ni vacío); el terreno de alrededor es el plano gris del propio Terrain3D (faldón y niebla quedan fuera de alcance). `…-ventana-antes-de-la-partida.png`: fotograma 20, la ventana ya dibuja el fondo mientras se genera el mundo. Salida: código 0, `session: creating`, `created and paused at step 0`, `session: released`, sin líneas ERROR ni WARNING. Para repetirlo en un worktree nuevo hace falta una importación previa (`--headless --import`): sin ella Terrain3D no se registra.
+**Decisiones aplicadas**: `ValleyTerrainFeed` declara el interés (`ViewInterest([], NeedsFullSnapshot: true)`) y libera cada publicación en el acto (el valle no interpola). Encuadre: distancia = mitad del lado del mapa × `full_view_margin` / sen(fov/2), con inclinación, giro y campo de visión de `data/` de cámara. Luz y ambiente provisionales en `Valley.tscn`. `HostedGame` expone además `TerrainLayout` (la rejilla que sale del tamaño del mapa de la petición). Tamaño de región 1024 y plano cercano 5 m, valores técnicos con comentario en `ValleyView`. Los `.uid` e `.import` que Godot generó no se commitean.
 
 ## Dependencias
 - La bloqueaba la [030](historia-030-subida-sin-asignaciones.md) (quita las asignaciones de `UploadFrame` y remide el CA-H019a-0): `Implementada` el 2026-12-18.
@@ -78,7 +80,15 @@ N/A — implementar contra los criterios de aceptación.
 - Desbloquea: [019b](historia-019b-camara-en-el-valle.md).
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [~] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Revisión de código
+Una pasada, tras el filtro (`comprobar-premisas` sin hallazgos y batería rápida de Presentation en verde). Veredicto: aprobado con observaciones.
+- Arquitectura: la lógica vive en `ValleyTerrainFeed` (Presentation, sin Godot, con test); `ValleyView` solo conecta y coloca la cámara. El terreno se toca solo por `ITerrainView`/`TerrainUploader`. `Game` no lee `data/` aparte: todo sale de `HostedGame.Content`.
+- Sin asignaciones por fotograma en `_Process` (`in _focus`, nodos cacheados en `_Ready`).
+- Observación 1 (menor): `ValleyView` guarda `_ground!` y `_game!` con `!`; es seguro porque `FrameTheValley` solo se llama tras `Start`. Se puede ordenar mejor en la 019b, que sustituye la cámara.
+- Observación 2 (menor): la luz y el ambiente son números en `Valley.tscn`, provisionales hasta la épica de luz.
+- Observación 3: el relieve se lee con poco contraste desde 45° y el exterior del mapa es un plano del mismo gris; es faldón/niebla/colores (fuera de alcance).
