@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using TheGrass.Simulation.Time;
@@ -53,15 +54,15 @@ internal sealed class PublicationPool : ISimulationView
     public bool HoldsUnsent => _merging;
 
     /// <summary>Opens the buffer being written for <paramref name="step"/>.</summary>
-    public void Open(long step, WorldDate date)
+    public void Open(long step, WorldDate date, ImmutableArray<int> toolRegion)
     {
         if (_merging)
         {
-            Writing.Merge(step, date);
+            Writing.Merge(step, date, toolRegion);
         }
         else
         {
-            Writing.Open(step, date);
+            Writing.Open(step, date, toolRegion);
         }
     }
 

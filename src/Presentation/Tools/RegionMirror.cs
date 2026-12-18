@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Preview;
@@ -10,8 +11,9 @@ namespace TheGrass.Presentation.Tools;
 
 /// <summary>
 /// The replica of what a plan is evaluated against: the relief of the map and the column, occupancy and column lock
-/// of the chunks of the tool's region. It never forgets a chunk, so that a region that closes and reopens before the
-/// next publication still has its data (the simulation does not send again what it did not stop sending).
+/// of the chunks of the tool's region. It forgets a chunk only when a publication built for a region without it arrives:
+/// the publisher forgot it then too, and a region that closes and reopens before that still has its data (the
+/// simulation does not send again what it did not stop sending).
 /// </summary>
 public sealed class RegionMirror
 {
@@ -52,7 +54,11 @@ public sealed class RegionMirror
         _mirror.ChunkApplied += NoteArrival;
     }
 
-    public void Apply(StepPublication publication) => _mirror.Apply(publication);
+    public void Apply(StepPublication publication)
+    {
+        _mirror.Apply(publication);
+        ForgetOutside(publication.ToolRegionChunks);
+    }
 
     /// <summary>Whether every layer of the chunk has reached the replica.</summary>
     public bool HasArrived(int chunk) =>
@@ -76,6 +82,23 @@ public sealed class RegionMirror
         var copy = Copy(chunk);
         _taken[chunk] = (versions, copy);
         return copy;
+    }
+
+    // The publisher forgot what it sent for a chunk outside the region it built the publication with, and sends it
+    // again when the chunk comes back; the relief is sent for the whole map and is never forgotten.
+    private void ForgetOutside(ImmutableArray<int> region)
+    {
+        var outside = _hasColumn.Where(chunk => !region.Contains(chunk))
+            .Concat(_hasOccupancy.Where(chunk => !region.Contains(chunk)))
+            .Concat(_hasLock.Where(chunk => !region.Contains(chunk)))
+            .ToArray();
+        foreach (var chunk in outside)
+        {
+            _hasColumn.Remove(chunk);
+            _hasOccupancy.Remove(chunk);
+            _hasLock.Remove(chunk);
+            _taken.Remove(chunk);
+        }
     }
 
     private void NoteArrival(LayerId layer, int chunk)

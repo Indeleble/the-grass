@@ -224,6 +224,9 @@ public class RoadPlanControllerTests
     private void Publish(long step)
     {
         _step = step;
+
+        // The fake publishes every chunk, so the interest declares them all: the replica forgets what the region lacks.
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [.. Enumerable.Range(0, AllChunks)] });
         _registry.Publish(ContextOf(step));
         var publication = Take(_registry.View);
         _capture.Apply(publication);

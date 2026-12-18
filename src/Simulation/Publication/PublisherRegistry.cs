@@ -106,7 +106,7 @@ public sealed class PublisherRegistry : IStepPublisher
     private void Write(in StepContext context, ViewInterest interest)
     {
         var publish = new PublishContext(context, ToolRegionChunks: interest.ToolRegionChunks);
-        _pool.Open(context.Step, context.Date);
+        _pool.Open(context.Step, context.Date, interest.ToolRegionChunks);
         foreach (var publisher in _publishers)
         {
             publisher.Publish(in publish, _writer);

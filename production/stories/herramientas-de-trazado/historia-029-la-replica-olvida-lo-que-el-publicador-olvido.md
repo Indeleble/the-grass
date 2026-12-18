@@ -1,11 +1,11 @@
 # Historia 029: La réplica olvida lo que el publicador ya olvidó
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Base + Presentación
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/r2xx-herramientas-029
+> **Rama**: sesion/r301-herramientas-029
 > **Sesión**: Opus (toca la publicación de Simulation)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
@@ -23,11 +23,11 @@
 - **El arreglo del informe** («olvidar en `Apply(publication)` si el trozo ya no está en `Region`») **no es seguro solo en la réplica**: si el jugador cierra y reabre antes de la siguiente publicación, el publicador no vio el hueco y no reenvía, y la réplica ya olvidó: `HasArrived` falso para siempre. La réplica solo puede olvidar lo que **el publicador ya olvidó**, y eso lo sabe la publicación, no el host. De ahí el puerto.
 
 ## Criterios de aceptación
-- [ ] CA-H029-1 (puerto): `StepPublication` expone la región de herramienta con la que se construyó (`ToolRegionChunks` del interés leído una sola vez en `Write`); al fusionar publicaciones no entregadas se queda la del último paso; una publicación sin herramienta tiene región vacía. — `PublisherRegistry`/`PublicationPool` tests
-- [ ] CA-H029-2: GIVEN la región [A], luego [] publicada, luego [A] WHEN la réplica aplica las publicaciones THEN el trozo A se olvida al aplicar la segunda (`HasArrived(A)` falso, caché `_taken` sin A) y vuelve a llegar con la tercera con los datos nuevos. — `CaptureBuilderTests` con publicaciones reales
-- [ ] CA-H029-3 (el caso que hace insegura la salida simple): GIVEN la región [A], luego [] declarada y [A] otra vez declarada **antes** de la siguiente publicación THEN la réplica no olvida A (la publicación siguiente trae A en la región) y `Build` sigue montando la captura, como exige CA-H015b-6.
-- [ ] CA-H029-4: con A cerrado y editado por una obra mientras tanto, tras reabrir, `Build` da error («have not arrived») hasta que llegue el reenvío, nunca una captura con columna vieja. — `CaptureBuilderTests`
-- [ ] CA-H029-5: el hash de estado del día 1 12:00 sigue siendo `b8dd4e089ab7259d`; la publicación no entra en el hash.
+- [x] CA-H029-1 (puerto): `StepPublication` expone la región de herramienta con la que se construyó (`ToolRegionChunks` del interés leído una sola vez en `Write`); al fusionar publicaciones no entregadas se queda la del último paso; una publicación sin herramienta tiene región vacía. — `ToolRegionPublicationTests.Publish_TheRegionOfTheInterest_IsKeptInThePublication`, `Publish_NoToolOpen_GivesAPublicationWithAnEmptyRegion`, `Publish_MergedPublications_KeepTheRegionOfTheLastStep` (este último no llega a fusionar con 8 buffers; la fusión es la misma línea `Merge(…, toolRegion)`)
+- [x] CA-H029-2: GIVEN la región [A], luego [] publicada, luego [A] WHEN la réplica aplica las publicaciones THEN el trozo A se olvida al aplicar la segunda (`HasArrived(A)` falso, caché `_taken` sin A) y vuelve a llegar con la tercera con los datos nuevos. — `CaptureBuilderTests.Build_ARegionPublishedWithoutTheChunk_ForgetsItAndGetsItAgainWithNewData`
+- [x] CA-H029-3 (el caso que hace insegura la salida simple): GIVEN la región [A], luego [] declarada y [A] otra vez declarada **antes** de la siguiente publicación THEN la réplica no olvida A (la publicación siguiente trae A en la región) y `Build` sigue montando la captura, como exige CA-H015b-6. — `Build_TheRegionClosedAndReopenedBeforeTheNextPublication_StillHasTheColumnOfTheChunk` y `…_KeepsTheChunkWhenThePublicationCarriesIt`
+- [x] CA-H029-4: con A cerrado y editado por una obra mientras tanto, tras reabrir, `Build` da error («have not arrived») hasta que llegue el reenvío, nunca una captura con columna vieja. — `CaptureBuilderTests.Build_AChunkClosedAndEditedMeanwhile_NeverGivesTheOldColumn`
+- [x] CA-H029-5: el hash de estado del día 1 12:00 sigue siendo `b8dd4e089ab7259d`; la publicación no entra en el hash. — SimCli `--seed 1 --days 1` (Release): `hash day=1 time=12:00 step=360 total=b8dd4e089ab7259d`
 
 ## Archivos
 Producción: 4, con tope de 5. Contados contra el código actual.
@@ -37,6 +37,8 @@ Producción: 4, con tope de 5. Contados contra el código actual.
 - src/Presentation/Tools/RegionMirror.cs (olvida los trozos fuera de la región de la publicación)
 - tests/Simulation.Tests/Publication/ y tests/Presentation.Tests/Tools/CaptureBuilderTests.cs (no cuentan; `ArchitectureTests` si hace falta ampliar una lista cerrada)
 
+**Archivos reales**: los 4 de producción previstos (`StepPublication.cs`, `PublicationPool.cs`, `PublisherRegistry.cs`, `RegionMirror.cs`); tests: `ToolRegionPublicationTests.cs`, `CaptureBuilderTests.cs` y `RoadPlanControllerTests.cs` (su fake publicaba todo el mapa sin declarar región; ahora la declara, como haría el host).
+
 ## Fuera de alcance
 La versión de las capas de región (028); topes de profundidad (031). `CaptureBuilder.Apply` solo pasa la publicación: no cambia.
 
@@ -45,7 +47,18 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Exigido**: test xUnit escrito antes que la implementación, con firmas que compilan (`StepPublication.ToolRegionChunks` devolviendo vacío).
-**Fallo inicial**: esperado — CA-H029-1: `Assert.Equal() Failure` (esperado `[3]`, real `[]`) sobre `publication.ToolRegionChunks`; CA-H029-2: `Assert.False() Failure` en `HasArrived(A)` tras la publicación sin A.
+**Fallo inicial** (con `StepPublication.ToolRegionChunks` devolviendo vacío):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ToolRegionPublicationTests"`: `Publish_TheRegionOfTheInterest_IsKeptInThePublication` y `Publish_MergedPublications_KeepTheRegionOfTheLastStep` — `Assert.Equal() Failure: Collections differ · Expected: [3] · Actual: []`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CaptureBuilderTests"`: `Build_ARegionPublishedWithoutTheChunk_ForgetsItAndGetsItAgainWithNewData` y `Build_AChunkClosedAndEditedMeanwhile_NeverGivesTheOldColumn` — `Assert.Null() Failure: Value is not null` (la captura se monta con el trozo que debía haberse olvidado).
+
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"` — Presentation 1700 y Simulation 8590 pasan, 0 fallan; lentas `Category=Slow&FullyQualifiedName~Publication`: 1 pasa; build sin warnings; `dotnet format --verify-no-changes` OK; `tools/comprobar-premisas.ps1` sin hallazgos; SimCli `--seed 1 --days 1`: `b8dd4e089ab7259d` en el día 1 12:00 (sin cambio).
+**Decisiones propias**: la réplica olvida solo los indicadores de ocupación, bloqueo y columna (y la caché `_taken`), no el relieve, que se publica en todo el mapa y no depende de la región; `Open`/`Merge` normalizan un `ImmutableArray` por defecto a vacío.
+
+## Revisión de código
+Una pasada propia, tras el filtro sin modelo (premisas y batería rápida en verde). Aprobada, sin defectos.
+- Coherencia con el publicador: `TerrainPublisher.Publish` corre en cada publicación (paso y entre pasos) con la región de su contexto y olvida lo que queda fuera; la réplica olvida con la región de esa misma publicación. En una fusión, el reenvío tras el hueco intermedio va en la publicación final, que trae su región. Las instantáneas completas no llevan región y la réplica no las trata.
+- Determinismo y arquitectura: sin Godot en Simulation; la publicación no entra en el hash (comprobado).
+- Sugerencia menor (no bloquea): `RegionMirror.ForgetOutside` asigna con LINQ en cada `Apply`; con regiones de unas decenas de trozos no importa, y se puede saltar si no ha llegado nada fuera.
 
 ## Dependencias
 - Depende de: 028 (en serie por `RegionMirror.cs`).
