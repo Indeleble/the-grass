@@ -58,9 +58,9 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 019 | [Los caminos en la raíz](../stories/montaje/historia-019-caminos-en-la-raiz.md) (partida en 019p, 019a, 019b y 019c) | — | Partida | — | — |
 | 019p | [Los parámetros de caminos, visibles para la raíz](../stories/montaje/historia-019p-parametros-de-caminos-visibles-para-la-raiz.md) | Refactor | Hecha | normal | — |
 | 019a | [La red de caminos y sus comandos en la raíz](../stories/montaje/historia-019a-red-y-comandos-de-caminos-en-la-raiz.md) (partida en 019a-1 y 019a-2) | — | Partida | — | — |
-| 019a-1 | [La red de caminos y sus reglas en la raíz](../stories/montaje/historia-019a-1-red-de-caminos-en-la-raiz.md) | Integración | Implementada | normal | 019p, 020a, 032; caminos 021a |
-| 019a-2 | [Los comandos de caminos y sus huellas en la raíz](../stories/montaje/historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) | Integración | Implementada (2026-12-18; hash sin cambio `b8dd4e089ab7259d`) | normal | 019a-1, 020b; terraformación 041 |
-| 019b | [La obra de un camino llega a construido](../stories/montaje/historia-019b-obra-de-caminos-hasta-construido.md) | Integración | Implementada | normal | 019a-2, 033 |
+| 019a-1 | [La red de caminos y sus reglas en la raíz](../stories/montaje/historia-019a-1-red-de-caminos-en-la-raiz.md) | Integración | Hecha | normal | 019p, 020a, 032; caminos 021a |
+| 019a-2 | [Los comandos de caminos y sus huellas en la raíz](../stories/montaje/historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) | Integración | Hecha | normal | 019a-1, 020b; terraformación 041 |
+| 019b | [La obra de un camino llega a construido](../stories/montaje/historia-019b-obra-de-caminos-hasta-construido.md) | Integración | Hecha | normal | 019a-2, 033 |
 | 019c | [Uso, barro, rejilla de rutas, agua de sitio y rescate](../stories/montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md) (partida en 019c-1 y 019c-2; la 019c-1, a su vez, en 019c-1a y 019c-1b) | — | Partida | — | — |
 | 019c-1 | [Uso, barro, agua de sitio y rejilla de rutas en la raíz](../stories/montaje/historia-019c-1-uso-barro-agua-de-sitio-y-rejilla-en-la-raiz.md) (partida en 019c-1a y 019c-1b el 2026-12-18) | — | Partida | — | — |
 | 019c-1a | [El uso y el barro del suelo, en la raíz](../stories/montaje/historia-019c-1a-uso-y-barro-en-la-raiz.md) | Integración | Bloqueada (caminos 021b; 019a-2) | normal | caminos 021b; 019a-2 |
@@ -81,7 +81,7 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 032 | [La longitud de suavizado de los caminos, en `data/`](../stories/montaje/historia-032-longitud-de-suavizado-en-datos.md) | Datos | Hecha | normal | — |
 | 033 | [Las horas de retirar una planta, en `data/`](../stories/montaje/historia-033-horas-de-retirar-planta-en-datos.md) | Datos | Hecha | normal | — |
 | 034 | [El radio de rescate de los caminos, en `data/`](../stories/montaje/historia-034-radio-de-rescate-en-datos.md) | Datos | Hecha | normal | 032 |
-| 035 | [La cadencia de lectura de la lámina de los caminos, en `data/`](../stories/montaje/historia-035-cadencia-de-la-lamina-de-caminos-en-datos.md) | Datos | Implementada | normal | — |
+| 035 | [La cadencia de lectura de la lámina de los caminos, en `data/`](../stories/montaje/historia-035-cadencia-de-la-lamina-de-caminos-en-datos.md) | Datos | Hecha | normal | — |
 
 001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018, 019 y 020 conectan el agua, los caminos y la terraformación a la raíz cuando sus épicas entregan el código. 021 sale de la [revisión de código de montaje](../../production/informes/revisiones/codigo-montaje-2026-12-12.md) (I-1) y va antes de 010a. 022 y 023 salen de D15 y D16 (2026-12-12): conectan el orquestador de ADR-0024 con la raíz.
 

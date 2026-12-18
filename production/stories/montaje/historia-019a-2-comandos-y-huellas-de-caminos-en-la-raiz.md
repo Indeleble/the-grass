@@ -1,7 +1,7 @@
 # Historia 019a-2: Los comandos de caminos y sus huellas en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada (sesión sin ventana r264, 2026-12-18; pendiente de `/story-done`)
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -82,3 +82,6 @@ Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadFootp
 Automáticas: build 0 warnings, format limpio, premisas sin hallazgos, rápidas y lentas de Session, Roads y Content en verde. ADRs: COMPLIANT (la raíz solo conecta; huellas por el puerto de solo lectura). Arquitectura: CLEAN. TDD: test `1934bdcf` antes que feat `8b9b9add`.
 1. `RoadFootprints.At` recorre todos los tramos vivos y recalcula la franja de cada uno que toca la celda, en cada llamada — Consecuencia: terraformación la llama por celda; con redes grandes puede costar en el cierre de días — Propuesta: medir con SimCli cuando la 019b ponga caminos reales; si pesa, índice por trozo o caché invalidada por la red.
 2. `Dismantling` → `Replacing` y `Cut` → `Built` son decisiones propias sin texto en la especificación — Consecuencia: si terraformación espera otro estado, una pila automática podría caer sobre un camino en desmontaje — Propuesta: confirmar con el usuario en `/story-done` o al cerrar terraformación 041.
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo); bateria 2026-12-18 PASS; 019a-2: Cut->Built y BeingReplaced/Dismantling->Replacing aplicados como recomendada

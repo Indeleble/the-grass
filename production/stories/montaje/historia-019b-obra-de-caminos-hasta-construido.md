@@ -1,7 +1,7 @@
 # Historia 019b: La obra de un camino llega a construido
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Implementada (2026-12-18, sesión r274-montaje-019b; hash día 1 12:00 `b8dd4e089ab7259d` sin cambio; la cierra la principal con `/story-done`)
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -92,3 +92,6 @@ Una pasada propia (sin subagentes), tras `comprobar-premisas.ps1` sin hallazgos 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (El hash por día no debe cambiar: se compara.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo); bateria 2026-12-18 PASS; 019a-2: Cut->Built y BeingReplaced/Dismantling->Replacing aplicados como recomendada
