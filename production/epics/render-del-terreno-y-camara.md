@@ -65,7 +65,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019b-1 | Umbrales de los gestos en datos | Datos | Implementada | 0011 | — |
 | 019b-2 | Conversión de datos y controlador de la cámara | Lógica | Implementada | 0011, 0017, 0029 | P-S |
 | 019b-3 | La cámara en pantalla | Visual | Implementada | 0011, 0017, 0029 | P-T, P-S |
-| 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Lista | 0017 | P-T |
+| 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Implementada | 0017 | P-T |
 | 019c | Presupuesto de fotograma del valle | Integración | Lista (readiness 2026-12-18 OK) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
