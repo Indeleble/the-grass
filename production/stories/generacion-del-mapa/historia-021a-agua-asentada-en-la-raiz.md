@@ -1,7 +1,7 @@
 # Historia 021a: Agua asentada en la raíz
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -105,3 +105,6 @@ Pasan ya, por ser invariantes de lo que asentar no debe tocar: `Settling_Changes
 Fecha: 2026-12-17 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `SessionWaterSettlement.cs`, `SessionWater.cs`, `GameSession.cs`
 Filtro previo: build sin warnings, format limpio, rápidas en verde (8496), `comprobar-premisas.ps1` sin hallazgos. Arquitectura (sin Godot, sin azar ni reloj, valores de `data/`) y TDD (test `47c6ff2c` antes de la implementación `1ef1a21b`) limpios; cada criterio tiene su test.
 1. `SettleWater` solo comprueba `StepCount != 0`: una partida cargada de un guardado del paso 0 se podría asentar de nuevo y machacaría su agua guardada — Consecuencia: ninguna hoy, porque solo la 021b la llamará, desde la creación — Propuesta: deuda (disparador: cualquier llamador que no sea el paso de creación; entonces rechazar también `LoadsASave`, con su test).
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo); bateria 2026-12-18 PASS

@@ -1,7 +1,7 @@
 # Historia 021b: Paso de asentamiento en la creación
 
 > **Épica**: generacion-del-mapa (`production/epics/generacion-del-mapa.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -104,3 +104,6 @@ Los demás sistemas no divergen: a las 24:00 coinciden `commands`, `game.status`
 ## Revisión de código
 Fecha: 2026-12-17 · Veredicto: APPROVED · Archivos: `SessionCreationSteps.cs`, `SessionCreation.cs`, `AbsentCreationSteps.cs`, `SessionPorts.cs`
 Filtro previo: build sin warnings, format limpio, rápidas y lentas de `Session`, `MapGeneration` y `Water` en verde, `comprobar-premisas.ps1` sin hallazgos. Arquitectura (sin Godot, sin azar ni reloj, orden de fases del orquestador respetado, sin valores de diseño) y TDD (test `aea673c3` antes de la implementación `248bd57c`) limpios; cada criterio tiene su test. Sin cambios obligatorios ni sugerencias.
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo); bateria 2026-12-18 PASS
