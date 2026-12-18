@@ -1,7 +1,7 @@
 # Historia 023a: Puerto y tope por fotograma de las teselas de camino
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la 022)
+> **Estado**: Bloqueada (espera solo a la 022, que está Lista). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios comprobables, ADR y especificación aprobados, 5 archivos de producción recontados (`TerrainUploadPump` existe como modelo en `src/Presentation/View/`). Solo P-V (ya en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`). Sin hash montado ni soak ni captura. Pasa a Lista al integrarse la 022
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M

@@ -1,7 +1,7 @@
 # Historia 022: El campo de distancias de los caminos, por teselas
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (espera a herramientas-de-trazado 013a)
+> **Estado**: Lista. /story-readiness del 2026-12-18 contra `main` en 10f30d6c: herramientas-de-trazado 013a **Hecha** (2026-12-17; `PublishedRoadNetwork` con `Sections` en `src/Simulation/Publication/`); 015b Hecha. 5 archivos de producción recontados (sin tocar `src/Game`: P-T y P-S no intervienen; P-V ya en uso por la 015b). Sin hash montado ni soak (Presentation y datos fuera del hash); sin captura (lo visible es la 023). Serie con 019c y 023a en `terrain_view.jsonc`, su esquema y `TerrainViewBinding.cs`
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M

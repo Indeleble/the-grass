@@ -1,7 +1,7 @@
 # Historia 028b-1: Colores por sustrato: puerto, rejilla y adaptador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (espera a 027 y 028a)
+> **Estado**: Lista (027 y 028a ya Implementadas). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: `ITerrainColourTarget`/`PaintColour`/`SubstratePalette` existen (028a); `TerrainRenderGrid` solo tiene `FillBlock` de alturas y `Terrain3DView`/`TerrainBuildSource` no tienen color: 4 archivos de producción confirmados. Comparte `Terrain3DView.cs` con la 019b (Lista, en otra sesión): no lanzar a la vez que ella. P-T en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak; pide una captura de no regresión
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
