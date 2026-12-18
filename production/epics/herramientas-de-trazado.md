@@ -72,7 +72,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 018a-2 ★ | [La validez del plano, a la vista](../stories/herramientas-de-trazado/historia-018a-2-validez-del-plano-a-la-vista.md) | Game | UI | Lista | 018a-1 |
 | 018b | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-confirmar-y-seguir-la-orden.md) | Game | UI | Partida | en 018b-1 y 018b-2 |
 | 018b-1 ★ | [La consulta del plano, en vivo en el valle](../stories/herramientas-de-trazado/historia-018b-1-consulta-en-vivo-en-el-valle.md) | Game | UI | Lista | 013b, 018a-2, 024, 025, render 029; arreglos 028–031 |
-| 028 | [La región de la réplica no pierde trozos de versión vieja](../stories/herramientas-de-trazado/historia-028-region-de-la-replica-no-pierde-trozos-de-version-vieja.md) | Presentation | Lógica | Lista | 015b-3, render 029 (hechas) |
+| 028 | [La región de la réplica no pierde trozos de versión vieja](../stories/herramientas-de-trazado/historia-028-region-de-la-replica-no-pierde-trozos-de-version-vieja.md) | Presentation | Lógica | Implementada | 015b-3, render 029 (hechas) |
 | 029 | [La réplica olvida lo que el publicador ya olvidó](../stories/herramientas-de-trazado/historia-029-la-replica-olvida-lo-que-el-publicador-olvido.md) | Simulation + Presentation | Integración | Lista | 028 |
 | 030 | [Tope de rellenos de la columna y margen de la región, en datos](../stories/herramientas-de-trazado/historia-030-tope-de-la-columna-y-margen-de-la-region-en-datos.md) | Base | Datos | Lista | — |
 | 031 | [Topes de la captura y Build sin excepciones](../stories/herramientas-de-trazado/historia-031-topes-de-la-captura-y-build-sin-excepciones.md) | Simulation + Presentation | Integración | Lista | 028, 029, 030 |
