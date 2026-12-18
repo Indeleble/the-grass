@@ -56,6 +56,38 @@ public sealed class CameraControllerTests
     }
 
     [Fact]
+    public void UploadFocus_AfterMovingThePivot_HasTheNewPivotAndABoxAroundIt()
+    {
+        _controller.Rig.FlyTo(500, 500, reduceMotion: true);
+        _controller.Tick(TimeSpan.Zero);
+
+        var focus = _controller.UploadFocus;
+
+        Assert.Equal(new WorldPoint(500, 500), focus.Pivot);
+        Assert.True(focus.VisibleMin.X <= 500 && focus.VisibleMax.X >= 500);
+        Assert.True(focus.VisibleMin.Z <= 500 && focus.VisibleMax.Z >= 500);
+        Assert.True(focus.VisibleMax.X < MapSizeM / 2, "The box follows the camera, not the whole map.");
+    }
+
+    [Fact]
+    public void UploadFocus_FedToTheScheduler_UploadsFirstWhatIsInViewNearTheNewPivot()
+    {
+        const int chunksPerSide = 125;
+        var scheduler = new UploadScheduler(new UploadLimits(25, 32), new UploadLayout(chunksPerSide, chunksPerSide, 5, 32));
+        _controller.Rig.FlyTo(3500, 3500, reduceMotion: true);
+        _controller.Tick(TimeSpan.Zero);
+        var nearOrigin = (10 * chunksPerSide) + 10;
+        var nearPivot = (109 * chunksPerSide) + 109;
+        scheduler.MarkDirty(nearOrigin);
+        scheduler.MarkDirty(nearPivot);
+
+        var focus = _controller.UploadFocus;
+        var batch = scheduler.NextBatch(in focus);
+
+        Assert.Equal([nearPivot, nearOrigin], batch.ToArray());
+    }
+
+    [Fact]
     public void Tick_GivesTheSnapshotOfTheRigAsItStandsThen()
     {
         _controller.KeyChanged(new KeyPress("KeyW", "w"), down: true);

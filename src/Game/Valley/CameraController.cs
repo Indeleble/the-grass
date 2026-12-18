@@ -61,6 +61,9 @@ public sealed class CameraController
     /// <summary>The effective camera of this frame as a value (position and view), for the node to copy to the engine.</summary>
     public CameraProjection Projection => _projection;
 
+    /// <summary>What the render uploads first: stub until story 032 gives it.</summary>
+    public UploadFocus UploadFocus => new(new WorldPoint(0, 0), new WorldPoint(0, 0), new WorldPoint(_viewport.WidthPx, 0));
+
     public double FieldOfViewDeg => _settings.FieldOfViewDeg;
 
     public int ViewHeightPx => _viewport.HeightPx;

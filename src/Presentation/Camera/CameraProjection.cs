@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using TheGrass.Presentation.View;
 
 namespace TheGrass.Presentation.Camera;
 
@@ -78,6 +79,10 @@ public readonly struct CameraProjection
             -Vector3.Dot(offset, _up) / (depth * _tanHalfVertical));
         return (normalised + Vector2.One) / 2 * _viewPx;
     }
+
+    /// <summary>The box of ground the view covers; stub until story 032 gives it.</summary>
+    public (WorldPoint Min, WorldPoint Max) VisibleGround(double mapSizeM) =>
+        (new WorldPoint(Position.X, Position.Z), new WorldPoint(Position.X, Position.Z));
 
     public CameraRay RayThrough(Vector2 pixel)
     {
