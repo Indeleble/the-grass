@@ -1,7 +1,7 @@
 # Historia 019b: La obra de un camino llega a construido
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera solo a 019a-2; 033 Hecha. Pasa a Lista al integrarse la 019a-2). /story-readiness del 2026-12-17 contra `main` en 92144009: criterios, enlaces y 5 archivos en orden
+> **Estado**: Lista (019a-2 Implementada e integrada el 2026-12-18, con `Mount(game, states, terraforming)` ya ampliada; 033 Hecha. El hash medido tras la 019a-2 no cambió: día 1 12:00 `b8dd4e089ab7259d`). /story-readiness del 2026-12-17 contra `main` en 92144009: criterios, enlaces y 5 archivos en orden
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
