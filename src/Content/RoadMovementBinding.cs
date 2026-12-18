@@ -34,6 +34,7 @@ public static class RoadMovementBinding
             MaxTerrainAdjustmentM = root.Real("max_terrain_adjustment_m"),
             SmoothingLengthM = root.Real("smoothing_length_m"),
             RescueMaxRadiusM = root.Real("rescue_max_radius_m"),
+            SiteWaterCadenceSteps = root.Count("site_water_cadence_steps"),
         };
     }
 
@@ -87,6 +88,9 @@ public static class RoadMovementBinding
 
             return (int)days;
         }
+
+        // A plain count of steps: the schema has made sure that it is an integer within a small range.
+        public int Count(string name) => (int)Values[name]!;
 
         public double Real(string name)
         {

@@ -1,11 +1,11 @@
 # Historia 035: La cadencia de lectura de la lámina de los caminos, en `data/`
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista (/story-readiness del 2026-12-18 contra `main` en 10f30d6c)
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: sesion/dev-montaje-035
+> **Rama**: sesion/r275-montaje-035
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
@@ -22,10 +22,10 @@
 **Comprobado en el código (2026-12-18, `main` en 10f30d6c)**: la clave no está en `data/` ni en `src/` (solo se cita en el comentario de `SiteWaterProcess.cs`, que la recibe por constructor). Los parámetros de desplazamiento de caminos ya tienen binding y esquema propios (034 como modelo).
 
 ## Criterios de aceptación
-- [ ] CA-MON035-1: `data/logistics/roads/movement.jsonc` tiene `site_water_cadence_steps` = 15, obligatoria en `movement.schema.json` con mínimo 5 y máximo 60.
-- [ ] CA-MON035-2: un test lee con `SessionBase.TableOf<RoadMovementParameters>` sobre el contenido del juego base el valor 15.
-- [ ] CA-MON035-3: un archivo sin la clave, o con 4 o con 61, no pasa la carga, y el error nombra la clave.
-- [ ] CA-MON035-4: el valor entra en `RoadMovementParameters.WriteCanonical`: dos tablas iguales salvo él dan hashes de contenido distintos.
+- [x] CA-MON035-1 (`BaseData_SiteWaterCadence_HasTheProvisionalValue`, `Load_..._IsAccepted`): `data/logistics/roads/movement.jsonc` tiene `site_water_cadence_steps` = 15, obligatoria en `movement.schema.json` con mínimo 5 y máximo 60.
+- [x] CA-MON035-2 (`BaseData_SiteWaterCadence_HasTheProvisionalValue`): un test lee con `SessionBase.TableOf<RoadMovementParameters>` sobre el contenido del juego base el valor 15.
+- [x] CA-MON035-3 (`Load_SiteWaterCadenceMissingOrOutOfRange_IsRejectedNamingTheKey`): un archivo sin la clave, o con 4 o con 61, no pasa la carga, y el error nombra la clave.
+- [x] CA-MON035-4 (`WriteCanonical_..._HaveDifferentHashes`): el valor entra en `RoadMovementParameters.WriteCanonical`: dos tablas iguales salvo él dan hashes de contenido distintos.
 
 ## Hash montado
 **Cambia `data_hash`; no cambia el hash de estado** (nadie lo lee hasta 019c-1b). Hash de estado de referencia, día 1 12:00 en `main`: `b8dd4e089ab7259d` (la 019a-2 lo cambiará). Soak: solo se compara.
@@ -49,8 +49,15 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga el valor, escrito antes que el cambio y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
-**Verde final** (lo rellena /dev-story): —
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadSiteWaterCadenceDataTests"` — 5 fallan, 2 pasan. `BaseData_SiteWaterCadence_HasTheProvisionalValue`: `Assert.Equal() Failure: Expected: 15 / Actual: 0`; `WriteCanonical_..._HaveDifferentHashes`: `Assert.NotEqual() Failure: Strings are equal`; `Load_..._IsAccepted("5"/"60")`: `key not allowed` (el esquema aún no la admite); `Load_...MissingOrOutOfRange(null)`: `Assert.IsType() Failure: Value is null` (no se rechaza la clave ausente).
+**Verde final**: `dotnet build TheGrass.sln` sin warnings; `dotnet format TheGrass.sln --verify-no-changes` limpio; rápidas (`--filter "Category!=Slow"`) 8533 + 1615, 0 fallan; lentas 0 fallan en Content (371), Session (30) y SimCli (27). Los 7 tests de la historia en verde.
+- SimCli `--seed 1 --days 1`, dos ejecuciones iguales (salvo el tiempo): día 1 12:00, paso 360, `total=b8dd4e089ab7259d` (hash de estado sin cambios); `data_hash` nuevo `a5dba1e1cc076b715463beea8997de5cda29b337a17c0b485ce325a4ce43cc4e`. Sin soak (hash de estado igual).
+- Cambio de esquema: `site_water_cadence_steps`, clave obligatoria nueva (entero 5–60), sin subir `schema_version` ni migración (mismo patrón que 032, 033 y 034; confirmado por el usuario el 2026-12-17).
+- Decisiones propias: la clave vive en `movement.jsonc` (decisión ya aplicada en la ficha); se lee con `Section.Count` (el esquema garantiza entero y rango), sin ampliar `QuantityConverter`; `x-class: natural` (cuenta de pasos, no tiempo en `_s/_h/_day`).
+
+## Revisión de código
+Fecha: 2026-12-18 · Veredicto: APPROVED · Archivos: `movement.jsonc`, `movement.schema.json`, `RoadMovementBinding.cs`, `RoadParameters.cs`, `RoadSiteWaterCadenceDataTests.cs`
+Sin cambios obligatorios. Premisas sin hallazgos; build, formato, rápidas y lentas de lo tocado en verde; commit `test` antes del `feat`; valor y rango iguales a los de la especificación. Sugerencia menor (no aplicada): `Section.Count` castea sin comprobar; es seguro porque el esquema valida el entero y el rango antes del binding, igual que `GameDays`.
 
 ## Dependencias
 - Depende de: nada pendiente (034 Hecha).
