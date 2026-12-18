@@ -1,7 +1,7 @@
 # Historia 027b: Reloj y velocidad en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 027a y 026; por la 026, a render 019a y 019b)
+> **Estado**: Bloqueada (espera a 027a y 026; por la 026, a render 019a y 019b-3)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
@@ -42,7 +42,7 @@ Parte 2 de 2 de la [027](historia-027-reloj-y-velocidad-en-pantalla.md): dibuja 
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [027a](historia-027a-modelo-del-reloj-y-textos.md) y [026](historia-026-pausa-y-velocidades-con-el-teclado.md) (por ella, de render 019a y 019b).
+- Depende de: [027a](historia-027a-modelo-del-reloj-y-textos.md) y [026](historia-026-pausa-y-velocidades-con-el-teclado.md) (por ella, de render 019a y 019b-3).
 - Comparte `ValleyView.cs` con 026: en serie.
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | [023a](historia-023a-puerto-y-tope-de-teselas-de-camino.md) Puerto, tope por fotograma y datos | CA-H023-4, CA-H023-5 (los datos) | 5 | Bloqueada | 022 |
 | [023b](historia-023b-sombreador-de-caminos.md) Adaptador y sombreador | CA-H023-1, 2, 3 y 5 (su uso), con teselas de prueba | 5 | Bloqueada | 023a, 027, 028b-2 |
-| [023c](historia-023c-caminos-de-la-partida-en-el-valle.md) Caminos de la partida en el valle | CA-H023-6 | 3 | Bloqueada | 023b, 019b, 029 |
+| [023c](historia-023c-caminos-de-la-partida-en-el-valle.md) Caminos de la partida en el valle | CA-H023-6 | 3 | Bloqueada | 023b, 019b-3, 029 |
 
 Orden: 023a → 023b → 023c.
 

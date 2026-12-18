@@ -1,7 +1,7 @@
 # Historia 023b: Caminos en el sombreador del terreno
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 023a y 028b-2; la 027 ya está Implementada). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: 5 archivos de producción recontados; comparte `Terrain3DView.cs`, `TerrainBuildSource.cs` y `ValleyView.cs` con 028b-1/028b-2/019b: en serie, después de 028b-2. Permisos: P-S concedido (D128); P-T en uso por 016/027/030 Implementadas, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak. Pide capturas revisadas por el usuario y revisión del `godot-shaders-specialist`
+> **Estado**: Bloqueada (espera a 023a y 028b-2; la 027 ya está Implementada). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: 5 archivos de producción recontados; comparte `Terrain3DView.cs`, `TerrainBuildSource.cs` y `ValleyView.cs` con 028b-1/028b-2/019b-3 (`ValleyView.cs`) y 019b-4 (`Terrain3DView.cs`): en serie, después de 028b-2. Permisos: P-S concedido (D128); P-T en uso por 016/027/030 Implementadas, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak. Pide capturas revisadas por el usuario y revisión del `godot-shaders-specialist`
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M

@@ -1,7 +1,7 @@
 # Historia 023c: Los caminos de la partida en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 023b y 019b; la 029 está Implementada y herramientas 013a Hecha; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: 3 archivos de producción recontados (`ValleyTerrainFeed.cs` solo recibe hoy `ViewMirror`: añadir la entrada de la red es parte de la historia). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario
+> **Estado**: Bloqueada (espera a 023b y 019b-3; la 029 está Implementada y herramientas 013a Hecha; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: 3 archivos de producción recontados (`ValleyTerrainFeed.cs` solo recibe hoy `ViewMirror`: añadir la entrada de la red es parte de la historia). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [023b](historia-023b-sombreador-de-caminos.md) (y por ella, de la 027), [019b](historia-019b-camara-en-el-valle.md), [029](historia-029-viewmirror-tolera-capas-que-no-replica.md) (con una región de herramienta abierta, la publicación trae capas que la réplica del valle no tiene) y herramientas-de-trazado 013a (red publicada; en partida real, 013b).
+- Depende de: [023b](historia-023b-sombreador-de-caminos.md) (y por ella, de la 027), [019b-3](historia-019b-3-camara-en-pantalla.md), [029](historia-029-viewmirror-tolera-capas-que-no-replica.md) (con una región de herramienta abierta, la publicación trae capas que la réplica del valle no tiene) y herramientas-de-trazado 013a (red publicada; en partida real, 013b).
 - Comparte `ValleyView.cs` con 019c, 020, 023b, 026, 028b-2 y herramientas-de-trazado 018a-1 y 018b-1: en serie.
 - Para verlo en una partida real: montaje 019a, 019b (el tramo llega a `Built`) y 020b, y caminos 010c.
 - Desbloquea: Ninguna
