@@ -1,7 +1,7 @@
 # Historia 041: Leer la huella y las cotas objetivo del encargo de un camino
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: S
@@ -89,3 +89,6 @@ Filtro previo: `tools/comprobar-premisas.ps1` sin hallazgos y batería rápida e
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No debe cambiar el hash: solo se compara.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo); bateria 2026-12-18 PASS
