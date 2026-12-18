@@ -14,6 +14,12 @@ using TheGrass.Simulation.World.Terrain;
 // Generates the valley of seed 1 through the public path of the game and paints it from above (throwaway).
 var root = args[0];
 var outputPrefix = args[1];
+if (args.Length > 2 && args[2] == "diagnose")
+{
+    Diagnose.Run(root, outputPrefix);
+    return;
+}
+
 var content = BaseGameContent.Load(Path.Combine(root, "data"));
 var table = (IContentTable<MapGenerationData>)content.Tables[MapGenerationBinding.Name];
 var size = table.Get(table.IdOf(MapGenerationBinding.Name)).River.MapSizeM;
