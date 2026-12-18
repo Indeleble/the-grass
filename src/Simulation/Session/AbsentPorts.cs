@@ -4,6 +4,7 @@ using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
@@ -297,6 +298,18 @@ public sealed class AbsentStockpileHaulage : IStockpileHaulage
     public void Haul(in StockpileHaul haul)
     {
     }
+}
+
+/// <summary>Waits for vegetation: there are no plants to clear from the surface of a road.</summary>
+public sealed class AbsentRoadPlants : IRoadPlants
+{
+    private AbsentRoadPlants()
+    {
+    }
+
+    public static AbsentRoadPlants Instance { get; } = new();
+
+    public int RemoveUnder(RoadSectionId section) => 0;
 }
 
 /// <summary>Waits for roads to be mounted (montaje 019a): no cell is under one.</summary>

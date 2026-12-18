@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Water;
@@ -50,6 +51,8 @@ public sealed record SessionPorts
     public IStockpileHaulage StockpileHaulage { get; init; } = AbsentStockpileHaulage.Instance;
 
     public IRoadFootprintReader RoadFootprints { get; init; } = AbsentRoadFootprints.Instance;
+
+    public IRoadPlants RoadPlants { get; init; } = AbsentRoadPlants.Instance;
 
     public IExcavatedSoil ExcavatedSoilFor(IContentTable<ResourceDefinition> resources) =>
         ExcavatedSoil ?? new AbsentExcavatedSoil(resources);
