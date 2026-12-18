@@ -1,7 +1,7 @@
 # Historia 019a: El valle en pantalla
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (la remedición del 2026-12-17 no cumple: mediana de los p99 de 3,10 ms > 2 ms; falta perfilar la 017; permiso P-S concedido el 2026-12-17, D128)
+> **Estado**: Bloqueada (CA-H019a-0 no cumple ni en Release: mediana de los p99 de 3,17 ms > 2 ms en las tres pasadas del 2026-12-18, tras 3,10 ms en Debug; la cola son recolecciones de basura dentro de `UploadFrame`, ver [medida](../../informes/capturas/2026-12-16-render-017-medida.md); espera la decisión del usuario sobre la 017; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
