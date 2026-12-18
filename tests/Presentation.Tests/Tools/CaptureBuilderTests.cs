@@ -176,6 +176,23 @@ public class CaptureBuilderTests
         Assert.NotNull(outcome.Capture);
     }
 
+    [Fact]
+    public void Build_PausedWithTheRegionPublishedInTheSameCallAsTheSnapshot_HasTheRegion()
+    {
+        var declared = _builder.Declare([Plan], ViewInterest.None) with { NeedsFullSnapshot = true };
+        _region.UnionWith(AroundThePlan);
+        _step = 10;
+        _registry.Publish(ContextOf(10));
+        _registry.View.SetInterest(declared);
+        Assert.True(_registry.PublishBetweenSteps());
+        ApplyView();
+
+        var outcome = _builder.Build([Plan]);
+
+        Assert.Null(outcome.Error);
+        Assert.NotNull(outcome.Capture);
+    }
+
     private void ApplyView()
     {
         var publication = Take(_registry.View);

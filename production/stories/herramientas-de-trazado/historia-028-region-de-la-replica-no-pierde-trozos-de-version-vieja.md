@@ -1,11 +1,11 @@
 # Historia 028: La región de la réplica no pierde los trozos de versión vieja
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/r2xx-herramientas-028
+> **Rama**: sesion/r300-herramientas-028
 > **Sesión**: Opus (réplica compartida con el valle)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
@@ -24,10 +24,10 @@
 - **El arreglo del informe no basta**: enviar la región con `max(versión, paso de entrada)` falla en el caso de la partida en pausa (donde el juego arranca): `PublishBetweenSteps` construye la instantánea con `OriginStep` = último paso y publica el trozo con ese mismo paso; `Version > OriginStep` sigue siendo falso. El arreglo es que las capas de región **no pasen por el filtro de origen**.
 
 ## Criterios de aceptación
-- [ ] CA-H028-1 (primero, confirma o descarta el hallazgo 3): GIVEN una réplica que ha recibido una `FullSnapshot` de origen en el paso 10 y una publicación del paso 12 con un trozo de región de versión 0 (nunca editado), y otro de versión 5 (editado antes del origen) WHEN se aplican THEN `HasArrived` es cierto para los dos y `Build` monta la captura. Si pasa antes del arreglo, la ficha se cierra con el hallazgo descartado y los demás criterios sobran. — `CaptureBuilderTests`
-- [ ] CA-H028-2: GIVEN el juego en pausa en el paso 10, la instantánea de origen 10 y el trozo de región publicado en esa misma llamada a `PublishBetweenSteps` (versión ≤ 10) THEN llega a la réplica. — test con publicaciones reales de `PublisherRegistry`
-- [ ] CA-H028-3: las capas de región se aplican siempre, sin filtro de origen; las demás capas de la réplica del valle conservan su filtro (un trozo de relieve de versión ≤ origen sigue descartándose). — `ViewMirrorTests`
-- [ ] CA-H028-4: el hash de estado del día 1 12:00 sigue siendo `b8dd4e089ab7259d` (nada de Simulation cambia).
+- [x] CA-H028-1 (primero, confirma o descarta el hallazgo 3): GIVEN una réplica que ha recibido una `FullSnapshot` de origen en el paso 10 y una publicación del paso 12 con un trozo de región de versión 0 (nunca editado), y otro de versión 5 (editado antes del origen) WHEN se aplican THEN `HasArrived` es cierto para los dos y `Build` monta la captura. **Hallazgo confirmado: falló antes del arreglo.** — `CaptureBuilderTests.Build_RegionChunksWithAVersionAtOrBeforeTheSnapshotOrigin_HaveArrived`
+- [x] CA-H028-2: GIVEN el juego en pausa en el paso 10, la instantánea de origen 10 y el trozo de región publicado en esa misma llamada a `PublishBetweenSteps` (versión ≤ 10) THEN llega a la réplica. — `CaptureBuilderTests.Build_PausedWithTheRegionPublishedInTheSameCallAsTheSnapshot_HasTheRegion` (publicaciones reales de `PublisherRegistry`; escrito tras el arreglo, no se ejecutó en rojo: con el filtro anterior, versión 10 con origen 10 se descartaba)
+- [x] CA-H028-3: las capas de región se aplican siempre, sin filtro de origen; las demás capas de la réplica del valle conservan su filtro. — `ViewMirrorTests.RegionLayersAreAppliedWhateverTheirVersionButTheOthersKeepTheOriginFilter` (más `ChunksOfTheOriginStepOfTheSnapshotOrEarlierAreIgnored`, ya existente, para el relieve)
+- [x] CA-H028-4: el hash de estado del día 1 12:00 no cambia: no se toca nada de Simulation (git diff solo en `src/Presentation` y `tests/Presentation.Tests`); sin SimCli, por indicación del prompt.
 
 ## Archivos
 Producción: 3, con tope de 5. Contados contra el código actual.
@@ -51,12 +51,23 @@ N/A — implementar contra los criterios de aceptación.
 - `ViewMirrorTests.RegionLayersAreAppliedWhateverTheirVersionButTheOthersKeepTheOriginFilter` (CA-H028-3): `Assert.Equal() Failure: Values differ · Expected: 7 · Actual: 0`.
 - Firma añadida para compilar: `MirrorLayer<T>(id, chunkCount, ignoresOrigin = false)` sin comportamiento.
 
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"` — Presentation.Tests 1696 pasan, Simulation.Tests 8587 pasan, 0 fallan; `dotnet test tests/Presentation.Tests` entero (1704, con lentas) en verde antes del último test; build sin warnings; `dotnet format --verify-no-changes` OK; `tools/comprobar-premisas.ps1` sin hallazgos.
+
+**Decisiones propias**: el marcador es un parámetro `ignoresOrigin` (propiedad `IgnoresOrigin`) de `MirrorLayer`; en `RegionMirror` lo llevan todas las capas salvo el relieve, que viaja en la instantánea y conserva el filtro. Un `ViewMirror` aplica una capa marcada con cualquier versión.
+
+## Revisión de código
+Una pasada, tras el filtro sin modelo (premisas y batería rápida en verde). Diff de 3 archivos de producción.
+- Arquitectura: solo `src/Presentation`, sin Godot ni cambios en Simulation; determinismo y datos sin cambios (no hay valores de diseño nuevos).
+- Corrección: el relieve sigue filtrado por origen, y las ocho capas de columna, ocupación y cierre (todas `AddRegionChunk` en el publicador) se aplican siempre. Reaplicar un trozo de región con versión vieja sobre uno más nuevo solo ocurre si el publicador reenvía uno viejo, y no lo hace (reenvía por cambio de versión o al reentrar).
+- Limpieza: un parámetro opcional con nombre y una propiedad; sin duplicación nueva. Tests con un solo motivo de fallo.
+- Resultado: sin defectos ni sugerencias pendientes.
+
 ## Dependencias
 - Depende de: 015b-3 y render 029 (hechas).
 - Desbloquea: 029, 031 y 032 (en serie por `RegionMirror.cs`/`CaptureBuilder.cs`), 018b-1 y 018a-1.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
