@@ -29,7 +29,7 @@ public sealed class ClearingOfStores(
     Stockpiles stockpiles,
     StockpilePlacement placement,
     IReservationCarrier reservations,
-    IStoragePort port)
+    IStoragePort port) : IStoreSites
 {
     /// <summary>The stockpiles, then the storages, that have a cell in the footprint. A stockpile goes away whole,
     /// so all its cells count.</summary>

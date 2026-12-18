@@ -13,8 +13,21 @@ internal readonly record struct RoadSite(RoadGroupId Group, ImmutableArray<RoadN
 
 // What the orders say to each other: overlap, the groups of the roads and the nodes they share
 // (terraforming, rules 9 and 11; roads, rule 6).
-public sealed partial class WorkOrders
+public sealed partial class WorkOrders : IWorkOrderSites
 {
+    // The port is internal and its members are explicit, so the orders keep their own internal methods.
+    bool IWorkOrderSites.IsOverlapped(CellIndex cell, in RoadSite site) => IsOverlapped(cell, site);
+
+    bool IWorkOrderSites.IsOfEarlierSegment(CellIndex cell, in RoadSite site) => IsOfEarlierSegment(cell, site);
+
+    bool IWorkOrderSites.IsPlannedByRoad(in RoadSite site, in TargetCell planned) =>
+        IsPlannedByRoad(site, planned);
+
+    bool IWorkOrderSites.GoesWith(WorkOrderId order, CellIndex cell, in RoadSite site) =>
+        GoesWith(order, cell, site);
+
+    IEnumerable<StandingWall> IWorkOrderSites.FinishedWalls() => StandingWalls.Finished(this);
+
     /// <summary>Records the nodes the order of a road ends at, with their cells.</summary>
     internal void JoinNodes(WorkOrderId order, ImmutableArray<RoadNodeCells> nodes)
     {

@@ -1,7 +1,7 @@
 # Historia 015b-1: La tasación lee encargos y acopios por un puerto
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (/story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden; 5 archivos de producción, tope: `WorkOrderValidation.cs:41,43` sigue pidiendo `WorkOrders` y `ClearingOfStores` concretos; 023 ya Hecha, sin el choque de `WorkOrders.Roads.cs`)
+> **Estado**: Implementada (2026-12-18, sesión r278-herramientas-015b-1; falta `/story-done`)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -43,7 +43,22 @@ Implementar las interfaces sobre la captura (015b-2); publicar nada (022 a 024).
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación, con firmas que compilen. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación, con firmas que compilen.
+**Fallo inicial** (commit `test(terraforming)`, firmas compiladas con un constructor que ignoraba el doble), `ValuationByPortTests`:
+- `Evaluate_ACellTheSitesSayIsOverlapped_IsRejectedWithoutAnyWorkOrders`: esperado `OverlapsWorkOrder` (Id 4), real `None` (Id 0).
+- `Evaluate_ADigBesideAStandingWallOfTheSites_LosesItsSupport`: esperado `WallWithoutSupport` (Id 8), real `None`.
+- `Evaluate_AStoreTheStoresSayIsUnderTheFootprint_StartsWithItsEmptying`: esperado `Emptying`, real `Cut`.
+**Verde final**: rápidas (`Category!=Slow`) 8544 Simulation + 1615 Presentation en verde; lentas de `Terraforming`, 12 en verde. Build sin warnings. `comprobar-premisas.ps1`: sin hallazgos. Hash de estado (semilla 1, 1 día, dos ejecuciones): `b8dd4e089ab7259d` en el día 1 12:00, igual que `main`.
+
+**Archivos reales**: 4 de producción, no 5: `IWorkOrderSites.cs` (nuevo), `WorkOrderValidation.cs`, `WorkOrders.Roads.cs`, `ClearingOfStores.cs`. `WallSupport.cs` no cambia: `StandingWalls.Finished(WorkOrders)` sigue y `WorkOrders` lo expone por el puerto (`FinishedWalls()`).
+**Test existente editado** (CA-H015b1-4 pedía no editarlos): `ConfirmWorkOrderTests.Validation_ReadsNothingOfTheWater` fija los tipos del constructor; cambian por diseño a `IWorkOrderSites`/`IStoreSites` y a un constructor interno (el puerto habla de `RoadSite`, interno). El resto, sin tocar.
+**[PREGUNTA: aplicada la recomendada]** `WallDemolition` y `CellExtractionQuery` necesitan los `WorkOrders` concretos (muros, segmentos, estados), que ninguna captura tiene. Para no pasar de 5 archivos, `WorkOrderValidation.Orders` sigue existiendo y lanza `InvalidOperationException` si la tasación no es sobre el estado. 015b-2 decide cómo demuele una captura.
+
+## Revisión de código
+Una pasada, 2026-12-18, tras el filtro (premisas sin hallazgos, batería rápida y lentas de `Terraforming` en verde). **Aprobada**, con una nota:
+- Arquitectura: el puerto no toca Godot; el estado no cambia (los métodos de `WorkOrders` son los mismos, solo se reenvían). Determinismo igual: no hay colecciones ni azar nuevos.
+- Menor: `WorkOrderValidation.Orders` hace un `as WorkOrders` con excepción. Es deuda con disparador: 015b-2, antes de que una captura demuela muros. Los consumidores son `WallDemolition` y `CellExtractionQuery`.
+- Menor: el constructor deja de ser público (el puerto es interno por `RoadSite`); solo lo llaman `SessionTerraforming` y los tests.
 
 ## Dependencias
 - Depende de: nada pendiente (013a, 022 y 023 Hechas). Sin choque con montaje ni con 015a (archivos distintos, en `World/Terraforming/`): en paralelo con ambas. Hash y soak: ninguno (el hash del día 1 12:00 no cambia; se comprueba con el punto de `main`).
