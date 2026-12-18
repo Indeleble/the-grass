@@ -53,6 +53,8 @@ N/A — implementar contra los criterios de aceptación.
 **Fallo inicial**: commit `8ad4db14`. `NextBatch_ARegionOf4096DirtyChunks_RanksEachChunkAFewTimesAtMost` falla con la aserción «2038131 rank evaluations for 4096 dirty chunks» (cota 2 × 4096); la firma `RankEvaluations` ya compilaba. Los otros 23 tests, en verde.
 **Verde final**: commit `c340c938`. `UploadSchedulerTests` 24/24; `dotnet test TheGrass.sln --filter "Category!=Slow"` en verde (8562 en Simulation.Tests y el resto); `tools/comprobar-premisas.ps1` sin hallazgos. Medida en `production/informes/rendimiento/rendimiento-subida-031-2026-12-18.md`: ordenación confirmada como causa; en el valle (con carga) p50 0,7–0,8 ms, p99 2,9–3,6 ms, primer fotograma 3,8–4,0 ms (antes 8,7 / 99 / 101).
 
+**Remedida en reposo (CA-H031-4, sigue abierto)**: `production/informes/rendimiento/rendimiento-subida-031-reposo-2026-12-18.md`. Tres pasadas sin carga: p50 1,14–1,30 ms (cumple), p99 3,67–4,60 ms y primer fotograma 4,2–5,8 ms (no cumplen 2 ms). Propuestas en el informe (repartir el recorrido de los sucios entre fotogramas, recomendada, o aceptar un primer fotograma como único pico); decide el usuario. Límite sin tocar.
+
 ## Revisión de código
 Una pasada (sesión sin ventana, tras el filtro sin modelo). Veredicto: **aprobado**.
 - `UploadScheduler` sigue sin Godot ni datos de diseño; orden determinista por (visible, distancia, índice), con el índice como desempate total, así que el top-k es idéntico a los primeros k de la ordenación completa.

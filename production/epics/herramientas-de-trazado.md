@@ -47,7 +47,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 012 ★ | [Consulta de la vista previa en un hilo](../stories/herramientas-de-trazado/historia-012-consulta-de-la-vista-previa-en-un-hilo.md) | Presentation | Lógica | Hecha | — |
 | 013 | [Red de caminos publicada](../stories/herramientas-de-trazado/historia-013-red-de-caminos-publicada.md) | Simulation | Integración | Partida | en 013a y 013b |
 | 013a ★ | [La red publicada: tipo y publicador](../stories/herramientas-de-trazado/historia-013a-red-publicada-tipo-y-publicador.md) | Simulation | Integración | Hecha | — |
-| 013b ★ | [El publicador de la red, en la raíz](../stories/herramientas-de-trazado/historia-013b-red-publicada-en-la-raiz.md) | Simulation | Integración | Lista (montaje 019a-2 Hecha) | 013a (Hecha), montaje 019a-2 |
+| 013b ★ | [El publicador de la red, en la raíz](../stories/herramientas-de-trazado/historia-013b-red-publicada-en-la-raiz.md) | Simulation | Integración | Implementada | 013a (Hecha), montaje 019a-2 |
 | 014 ★ | [Columna de la región de la herramienta](../stories/herramientas-de-trazado/historia-014-columna-de-la-region-de-la-herramienta.md) | Simulation | Integración | Hecha | — |
 | 014a | [La región llega a los publicadores, también en pausa](../stories/herramientas-de-trazado/historia-014a-la-region-llega-al-publicador.md) | Simulation | Integración | Hecha | — |
 | 014b | [Columna por trozo de la región](../stories/herramientas-de-trazado/historia-014b-columna-por-trozo-de-la-region.md) | Simulation | Integración | Hecha | 014a (hecha) |
@@ -63,14 +63,21 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 016 ★ | [Confirmar un plano de caminos](../stories/herramientas-de-trazado/historia-016-confirmar-un-plano-de-caminos.md) | Presentation | Lógica | Implementada | 009, 011, 015b-3 |
 | 025 ★ | [Montaje de reglas y evaluador de caminos](../stories/herramientas-de-trazado/historia-025-montaje-de-reglas-y-evaluador-de-caminos.md) | Presentation + Game | Integración | Implementada | 015b-3, 016, montaje 019a-2 |
 | 017 | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Partida | en 017a y 017b |
-| 017a ★ | [Selector de herramientas](../stories/herramientas-de-trazado/historia-017a-selector-de-herramientas.md) | Game | UI | Lista | 010; render 018 (Hecha), 019a (Implementada); en serie con render 019b |
+| 017p ★ | [Los perfiles de entrada de las herramientas, en datos](../stories/herramientas-de-trazado/historia-017p-perfiles-de-herramienta-en-datos.md) | Content (datos) | Datos | Implementada | 019b-1 (Hecha) |
+| 017a ★ | [Selector de herramientas](../stories/herramientas-de-trazado/historia-017a-selector-de-herramientas.md) | Game | UI | Lista (017p Implementada; el trabajo hecho está en la rama `sesion/r293-herramientas-017a`, que trae `main` y sigue) | 010; render 018 (Hecha), 019a (Implementada); en serie con render 019b |
 | 017b ★ | [Panel de la herramienta, con sus textos](../stories/herramientas-de-trazado/historia-017b-panel-de-la-herramienta.md) | Game | UI | Lista | 011, 012, 017a |
 | 018 | [Trazar y confirmar un camino en el valle](../stories/herramientas-de-trazado/historia-018-trazar-y-confirmar-un-camino-en-el-valle.md) | Game | UI | Partida | en 018a y 018b |
 | 018a | [Trazar y dibujar el plano de un camino](../stories/herramientas-de-trazado/historia-018a-dibujar-el-plano-de-un-camino.md) | Game | UI | Partida | en 018a-1 y 018a-2 |
-| 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Lista | 017b, render 019b |
+| 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Lista | 017b, render 019b; arreglos 028–031 |
 | 018a-2 ★ | [La validez del plano, a la vista](../stories/herramientas-de-trazado/historia-018a-2-validez-del-plano-a-la-vista.md) | Game | UI | Lista | 018a-1 |
 | 018b | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-confirmar-y-seguir-la-orden.md) | Game | UI | Partida | en 018b-1 y 018b-2 |
-| 018b-1 ★ | [La consulta del plano, en vivo en el valle](../stories/herramientas-de-trazado/historia-018b-1-consulta-en-vivo-en-el-valle.md) | Game | UI | Lista | 013b, 018a-2, 024, 025, render 029 |
+| 018b-1 ★ | [La consulta del plano, en vivo en el valle](../stories/herramientas-de-trazado/historia-018b-1-consulta-en-vivo-en-el-valle.md) | Game | UI | Lista | 013b, 018a-2, 024, 025, render 029; arreglos 028–031 |
+| 028 | [La región de la réplica no pierde trozos de versión vieja](../stories/herramientas-de-trazado/historia-028-region-de-la-replica-no-pierde-trozos-de-version-vieja.md) | Presentation | Lógica | Lista | 015b-3, render 029 (hechas) |
+| 029 | [La réplica olvida lo que el publicador ya olvidó](../stories/herramientas-de-trazado/historia-029-la-replica-olvida-lo-que-el-publicador-olvido.md) | Simulation + Presentation | Integración | Lista | 028 |
+| 030 | [Tope de rellenos de la columna y margen de la región, en datos](../stories/herramientas-de-trazado/historia-030-tope-de-la-columna-y-margen-de-la-region-en-datos.md) | Base | Datos | Lista | — |
+| 031 | [Topes de la captura y Build sin excepciones](../stories/herramientas-de-trazado/historia-031-topes-de-la-captura-y-build-sin-excepciones.md) | Simulation + Presentation | Integración | Lista | 028, 029, 030 |
+| 032 | [Reevaluar el plano solo si cambia la captura](../stories/herramientas-de-trazado/historia-032-reevaluar-el-plano-solo-si-cambia-la-captura.md) | Presentation | Lógica | Lista | 031 |
+| 033 | [Limpieza de los lectores de la captura](../stories/herramientas-de-trazado/historia-033-limpieza-de-los-lectores-de-la-captura.md) | Presentation + Simulation | Lógica | Lista | 032 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Lista | 007, 018b-1; montaje 019a-2, 019b, 020b; caminos 010c |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Lista | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |

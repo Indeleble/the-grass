@@ -92,13 +92,36 @@ public static class ControlsBinding
             var entry = Objects(data.Document.Root!, Name).Single();
             var known = Items(entry, "inputs").Select(input => input!.GetValue<string>()).ToHashSet();
 
-            return Objects(entry, "bindings")
+            var unknownInputs = Objects(entry, "bindings")
                 .Select((binding, index) => (binding, index))
                 .Where(pair => !known.Contains(TextOf(pair.binding, "input")))
                 .Select(pair => report.At(
                     $"/{Name}/0/bindings/{pair.index}/input",
                     $"action '{TextOf(pair.binding, "action")}' in context '{TextOf(pair.binding, "context")}': "
                     + $"unknown input '{TextOf(pair.binding, "input")}'"));
+
+            return unknownInputs.Concat(ProfileFaults(entry, report));
+        }
+
+        private static IEnumerable<ContentError> ProfileFaults(JsonNode entry, FileReport report)
+        {
+            var contexts = Objects(entry, "contexts").Select(context => TextOf(context, "id")).ToHashSet();
+            var seen = new HashSet<string>();
+            foreach (var (profile, index) in Objects(entry, "profiles").Select((profile, index) => (profile, index)))
+            {
+                var id = TextOf(profile, "id");
+                if (!seen.Add(id))
+                {
+                    yield return report.At($"/{Name}/0/profiles/{index}/id", $"profile '{id}' is declared twice");
+                }
+
+                foreach (var context in Items(profile, "contexts").Select(item => item!.GetValue<string>())
+                             .Where(context => !contexts.Contains(context)))
+                {
+                    yield return report.At(
+                        $"/{Name}/0/profiles/{index}/contexts", $"profile '{id}': unknown context '{context}'");
+                }
+            }
         }
     }
 }

@@ -67,7 +67,12 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019b-3 | La cámara en pantalla | Visual | Hecha | 0011, 0017, 0029 | P-T, P-S |
 | 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Hecha | 0017 | P-T |
 | 019c | Presupuesto de fotograma del valle | Integración | Implementada (CA-6 pendiente del usuario; abre la 031) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
-| 031 | Subida del terreno con miles de trozos sucios (abierta por el CA-H019c-5) | Lógica | Implementada (CA-H031-4, p99, pendiente de remedir en reposo) | 0017 | — |
+| 031 | Subida del terreno con miles de trozos sucios (abierta por el CA-H019c-5) | Lógica | Implementada (CA-H031-4: p99 3,7–4,6 ms en reposo, abierto; decide el usuario) | 0017 | — |
+| 032 | Foco de la subida con la cámara (antes que la 020) | Lógica | Lista | 0017 | P-S |
+| 033 | Reloj y cámara sin asignaciones por fotograma | Lógica | Lista | 0002, 0017 | P-S |
+| 034 | Teclas de la cámara con un campo de texto enfocado | Lógica | Lista | 0011, 0017 | P-S |
+| 035 | Sonda sin asignaciones propias | Integración | Lista (mejor tras la 033) | 0017 | P-S |
+| 036 | Refactor de `Terrain3DView`, `UploadLayout` compartido y pico vertical | Integración | Bloqueada (028b-2) | 0017 | P-T, P-S |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
@@ -82,7 +87,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 028a | Colores por sustrato: paleta y puerto | Lógica | Hecha | 0017, 0010 | — |
 | 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
 | 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Implementada | 0017 | P-T |
-| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Lista (recontar archivos) | 0017 | P-T, P-S |
+| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Lista (4 archivos, ampliada por la revisión r295: textura base blanca y captura a zoom máximo) | 0017 | P-T, P-S |
 | 029 | `ViewMirror` tolera capas que no replica | Lógica | Hecha | 0010, 0011 | — |
 | 030 | Subida del terreno sin asignaciones (antes que la 019a) | Integración | Hecha | 0017 | P-T |
 

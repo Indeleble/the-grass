@@ -124,6 +124,7 @@ public sealed class GameSession : ICreationWorld
         // 8: publication.
         var publishers = SessionProcesses.Publishers(game, states, Commands, channel, order);
         publishers.Register(water.Ceiling);
+        publishers.Register(Roads.Publisher);
         Publishers = publishers;
         Terrain = states.Terrain;
         View = publishers.View;
