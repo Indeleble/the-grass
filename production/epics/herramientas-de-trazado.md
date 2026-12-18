@@ -81,7 +81,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 021b-2 | [La sección de caminos en la ficha](../stories/herramientas-de-trazado/historia-021b-2-seccion-de-caminos-en-la-ficha.md) | Presentation | Integración | Lista | 015b-3, 017a, 019, 021b-1 |
 | 026 ★ | [Pausa y velocidades con el teclado](../stories/herramientas-de-trazado/historia-026-pausa-y-velocidades-con-el-teclado.md) | Presentation + Game | Integración | Bloqueada (CA-H026-1 a 4 sin Godot, adelantables) | render 019b |
 | 027 ★ | [Reloj y velocidad en pantalla](../stories/herramientas-de-trazado/historia-027-reloj-y-velocidad-en-pantalla.md) | Presentation + Game | UI | Partida | en 027a y 027b |
-| 027a ★ | [Modelo del reloj y sus textos](../stories/herramientas-de-trazado/historia-027a-modelo-del-reloj-y-textos.md) | Presentation | Lógica | Lista | 007 |
+| 027a ★ | [Modelo del reloj y sus textos](../stories/herramientas-de-trazado/historia-027a-modelo-del-reloj-y-textos.md) | Presentation | Lógica | Implementada | 007 |
 | 027b ★ | [Reloj y velocidad en el valle](../stories/herramientas-de-trazado/historia-027b-reloj-y-velocidad-en-el-valle.md) | Game | UI | Bloqueada | 027a, 026 |
 
 ### Muros

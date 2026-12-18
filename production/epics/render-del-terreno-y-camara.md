@@ -64,12 +64,12 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019b | La cámara en el valle (índice de 019b-1 a 019b-4) | Visual | Partida | 0011, 0017, 0029 | P-T, P-S |
 | 019b-1 | Umbrales de los gestos en datos | Datos | Implementada | 0011 | — |
 | 019b-2 | Conversión de datos y controlador de la cámara | Lógica | Implementada | 0011, 0017, 0029 | P-S |
-| 019b-3 | La cámara en pantalla | Visual | Lista | 0011, 0017, 0029 | P-T, P-S |
-| 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Bloqueada (019b-3) | 0017 | P-T |
-| 019c | Presupuesto de fotograma del valle | Integración | Bloqueada (019b-3; readiness 2026-12-18 OK) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
+| 019b-3 | La cámara en pantalla | Visual | Implementada | 0011, 0017, 0029 | P-T, P-S |
+| 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Lista | 0017 | P-T |
+| 019c | Presupuesto de fotograma del valle | Integración | Lista (readiness 2026-12-18 OK) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
-| 022 | Campo de distancias de los caminos | Lógica | Lista (013a Hecha; readiness 2026-12-18 OK) | 0017, 0010 | P-V |
+| 022 | Campo de distancias de los caminos | Lógica | Implementada | 0017, 0010 | P-V |
 | 023 | Pintar los caminos en el valle (índice de 023a a 023c) | Visual | Partida | 0017 | P-T, P-S |
 | 023a | Puerto y tope de teselas de camino | Lógica | Bloqueada (022 Lista; readiness 2026-12-18 OK) | 0017, 0007, 0011 | P-V |
 | 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 028b-2; 027 Implementada) | 0017 | P-T, P-S (concedido, D128) |

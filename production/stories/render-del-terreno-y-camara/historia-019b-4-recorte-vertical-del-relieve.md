@@ -1,7 +1,7 @@
 # Historia 019b-4: El recorte vertical del relieve con la cámara real
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la 019b-3: hace falta la cámara real para las capturas)
+> **Estado**: Lista (019b-3 Implementada e integrada el 2026-12-18; comparte `Terrain3DView.cs` con 028b-1: no en paralelo)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
