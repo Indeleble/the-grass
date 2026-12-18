@@ -72,6 +72,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
+- Bloqueada por: [030](historia-030-subida-sin-asignaciones.md) (quita las asignaciones de `UploadFrame` y remide el CA-H019a-0).
 - Depende de: [027](historia-027-media-celda-del-terreno.md) (media celda en el sombreador; ya `Implementada`), del permiso P-S (concedido, D128) y de la **remedición del p99 de la [017](historia-017-subida-por-fotograma.md) con la máquina en reposo** (punto A de su revisión r207; es CA-H019a-0).
 - Ya disponibles: 015b, 016 y 017 de esta épica, y montaje 004 y 013.
 - Desbloquea: [019b](historia-019b-camara-en-el-valle.md).
