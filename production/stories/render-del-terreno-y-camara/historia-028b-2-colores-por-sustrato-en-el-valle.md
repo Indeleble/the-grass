@@ -1,11 +1,11 @@
 # Historia 028b-2: Colores por sustrato, en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (019b-3 Hecha; 028b-1 Implementada e integrada el 2026-12-18). Debe verificar con el motor el camino de color que la 028b-1 dejó sin ejercer: propiedad `color_map`, tipo de mapa 2, opacidad 128 de una región en blanco. Ampliada el 2026-12-18 con la revisión independiente de render (r295, hallazgos 1 y 2): textura base blanca y captura a zoom máximo con `generate_mipmaps`. Archivos recontados el 2026-12-18 contra `main` en `ba1dad43`: 4 de producción (≤ 5), sin partición; si el arreglo de mipmaps obliga a tocar un quinto archivo se mantiene y, con un sexto, se parte en 028b-2a/b y la ficha pasa a `Bloqueada`. `ValleyView.cs` lo reclama a la vez la sesión de herramientas 017a: en serie
+> **Estado**: En curso (019b-3 Hecha; 028b-1 Implementada e integrada el 2026-12-18). Debe verificar con el motor el camino de color que la 028b-1 dejó sin ejercer: propiedad `color_map`, tipo de mapa 2, opacidad 128 de una región en blanco. Ampliada el 2026-12-18 con la revisión independiente de render (r295, hallazgos 1 y 2): textura base blanca y captura a zoom máximo con `generate_mipmaps`. Archivos recontados el 2026-12-18 contra `main` en `ba1dad43`: 4 de producción (≤ 5), sin partición; si el arreglo de mipmaps obliga a tocar un quinto archivo se mantiene y, con un sexto, se parte en 028b-2a/b y la ficha pasa a `Bloqueada`. `ValleyView.cs` lo reclama a la vez la sesión de herramientas 017a: en serie
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
-> **Rama**: historia/render-del-terreno-y-camara-028b-2-colores-por-sustrato-en-el-valle
+> **Rama**: sesion/r299-render-028b-2
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
 
@@ -58,7 +58,17 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: presentación pura: capturas con godot-mcp-runtime, medida de CA-H028b-6 y revisión del usuario (excepción TDD de CLAUDE.md; la lógica con test es de la 028a y la 028b-1).
-**Fallo inicial**: N/A (presentación pura)
+**Fallo inicial** (la parte sin motor sí lleva test: paleta desde `data/`, réplica del sustrato y bomba con color):
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TerrainUploaderTests|FullyQualifiedName~SubstratePaletteConversionTests|FullyQualifiedName~NewMirror_GivesOutTheSubstrateReplicaItFills"` → 4 fallan, 1 pasa (`UploadFrame_WithoutColoursInTheSource_SendsNoColour`, el comportamiento de antes):
+```
+TerrainUploaderTests.UploadFrame_ASubstrateChangeWithoutRelief_SendsTheColoursOfItsChunkAndCommits
+   Assert.Equal() Failure: Collections differ
+   Expected: [Tuple (2, 5, PaintColour { Red = 160, Green = 96, Blue = 63 })]
+   Actual:   []
+SubstratePaletteConversionTests.PaletteOf_BaseData_GivesEachSubstrateItsColourByTheOrderOfTheGame  System.NotImplementedException
+SubstratePaletteConversionTests.PaletteOf_OneColourChangedInData_ChangesThatSubstrateOnly            System.NotImplementedException
+ValleyTerrainFeedTests.NewMirror_GivesOutTheSubstrateReplicaItFills                                  System.NotImplementedException
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

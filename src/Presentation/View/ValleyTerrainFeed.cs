@@ -60,6 +60,11 @@ public sealed class ValleyTerrainFeed
         return new ViewMirror(relief, new MirrorLayer<byte>(SubstrateLayer, chunks));
     }
 
+    /// <returns>The replica of what the valley draws, with its relief and its substrate, which come out too.</returns>
+    public static ViewMirror NewMirror(
+        TerrainHeightLayout layout, out MirrorLayer<int> relief, out MirrorLayer<byte> substrate) =>
+        throw new NotImplementedException();
+
     /// <summary>True once the terrain has been built from the full snapshot.</summary>
     public bool Built { get; private set; }
 

@@ -53,6 +53,18 @@ public class ValleyTerrainFeedTests
         Assert.Equal(0, ValleyTerrainFeed.NewMirror(new TerrainHeightLayout(32, 32, 16, 2f), out _).ChunkVersion(TerrainViewLayers.Substrate, 3));
     }
 
+    // Story 028b-2: the valley paints from the very substrate replica the mirror fills.
+    [Fact]
+    public void NewMirror_GivesOutTheSubstrateReplicaItFills()
+    {
+        var mirror = ValleyTerrainFeed.NewMirror(new TerrainHeightLayout(32, 32, 16, 2f), out var relief, out var substrate);
+
+        Assert.Equal(TerrainViewLayers.Relief, relief.Id);
+        Assert.Equal(TerrainViewLayers.Substrate, substrate.Id);
+        Assert.Equal(4, substrate.ChunkCount);
+        Assert.Equal(0, mirror.ChunkVersion(TerrainViewLayers.Substrate, 3));
+    }
+
     // CA-H019a-2
     [Fact]
     public void Frame_WithTheWholePublication_LeavesTheReplicaWholeAndBuildsOnce()
