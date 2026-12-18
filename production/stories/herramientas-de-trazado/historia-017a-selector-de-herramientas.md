@@ -1,13 +1,13 @@
 # Historia 017a: El selector de herramientas en pantalla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a render 018 y 019)
+> **Estado**: Lista (render 018 Hecha; render 019a Implementada e integrada; ver choque con 019b). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 5 archivos en orden; `src/Game/Valley/` ya existe (`Valley.tscn`, `ValleyView.cs`); `src/Game/Tools/` y `tools.po` no
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
 > **Rama**: sesion/dev-herramientas-017a
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Origen**: primera mitad de la [017](historia-017-selector-y-panel-de-herramientas.md) (D114).
@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
 ## Dependencias
-- Depende de: 010 (hecha); render 018 (entrada) y 019 (escena del valle, o la parte de su partición que cree `ValleyView.cs`).
+- Depende de: 010 (hecha); render 018 (Hecha) y 019a (Implementada, integrada: crea `ValleyView.cs`). **Choque**: `ValleyView.cs` y `Valley.tscn` los toca también render 019b (cámara, Lista): en serie, 017a después de la 019b o antes, nunca a la vez. Sin choque con la ruta de simulación (otro conjunto de archivos): en paralelo con montaje, caminos y las historias 013b/015/016.
 - Desbloquea: 017b.
 
 ## Definición de hecho (copiada de CLAUDE.md)

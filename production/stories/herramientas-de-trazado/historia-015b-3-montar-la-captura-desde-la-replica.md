@@ -1,14 +1,14 @@
 # Historia 015b-3: Montar la captura desde la réplica y declarar la región
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 015b-2, 022 y render 029)
+> **Estado**: Lista (espera a 015b-2; 022 Hecha, render 029 Implementada pendiente de cerrar). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 2 archivos de producción nuevos en `src/Presentation/Tools/` en orden
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/dev-herramientas-015b-3
 > **Sesión**: Opus (lectores compartidos con la simulación)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Origen**: parte 3 de 3 de la [015b](historia-015b-montar-la-captura-y-poner-precio.md).

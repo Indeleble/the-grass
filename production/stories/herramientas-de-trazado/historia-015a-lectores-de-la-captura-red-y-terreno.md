@@ -1,14 +1,14 @@
 # Historia 015a: Los lectores de la captura: red y terreno
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 013a, 022 y 023)
+> **Estado**: Lista (013a, 022 y 023 Hechas el 2026-12-17; /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 4 archivos en orden, todos nuevos en `src/Simulation/Preview/`; `Preview/` solo tiene hoy `IPlanEvaluator`, `IWorldReaders`, `PlanEvaluation` y `PlanFingerprint`)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/dev-herramientas-015a
 > **Sesión**: Opus (lectores compartidos con la simulación)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Origen**: primera mitad de la [015](historia-015-captura-del-mundo-para-un-plano-de-caminos.md) (D114, vista previa).
@@ -48,7 +48,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: 013a, 022 y 023 (el tipo publicado; no espera a 024); 014b (hecha). No espera a 013b ni a montaje.
+- Depende de: 013a, 022 y 023 (todas Hechas; no espera a 024); 014b (hecha). No espera a 013b ni a montaje. Sin choque de archivos con ninguna otra historia de la ruta: puede ir en paralelo con montaje y con 013b, y en serie con 015b-1 solo si esta toca `IWorldReaders`, que no toca.
 - Desbloquea: 015b-2 y 021b-1.
 
 ## Definición de hecho (copiada de CLAUDE.md)

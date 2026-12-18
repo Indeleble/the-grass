@@ -1,14 +1,14 @@
 # Historia 015b-1: La tasación lee encargos y acopios por un puerto
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Lista (/story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden; 5 archivos de producción, tope: `WorkOrderValidation.cs:41,43` sigue pidiendo `WorkOrders` y `ClearingOfStores` concretos; 023 ya Hecha, sin el choque de `WorkOrders.Roads.cs`)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/dev-herramientas-015b-1
 > **Sesión**: Opus (lectores compartidos con la simulación)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Origen**: parte 1 de 3 de la [015b](historia-015b-montar-la-captura-y-poner-precio.md); puerto primero.
@@ -46,7 +46,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación, con firmas que compilen. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: nada pendiente. Puede ir en paralelo con 013a, 022 y 023 (con 023 comparte `WorkOrders.Roads.cs`: en serie con ella).
+- Depende de: nada pendiente (013a, 022 y 023 Hechas). Sin choque con montaje ni con 015a (archivos distintos, en `World/Terraforming/`): en paralelo con ambas. Hash y soak: ninguno (el hash del día 1 12:00 no cambia; se comprueba con el punto de `main`).
 - Desbloquea: 015b-2.
 
 ## Definición de hecho (copiada de CLAUDE.md)

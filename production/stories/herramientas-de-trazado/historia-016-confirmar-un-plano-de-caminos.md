@@ -1,13 +1,13 @@
 # Historia 016: Confirmar un plano de caminos: revalidar y enviar la orden
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 015b-3)
+> **Estado**: Lista (espera a 015b-3). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden; 3 archivos de producción (`RoadPlanAssembler.cs`, `PlanConfirmation.cs`, `ArchitectureTests.cs`; el test de arquitectura no cuenta si se tiene por test) nuevos en `src/Presentation/Tools/`; hoy no existen
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/dev-herramientas-016
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Origen**: D114 (plano que confirmar y envío de órdenes).

@@ -1,14 +1,14 @@
 # Historia 015b-2: El lector de movimiento de tierras de la captura
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 015a, 015b-1 y 023)
+> **Estado**: Lista (espera a 015a y 015b-1; 023 Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 4 archivos nuevos en `src/Simulation/Preview/` en orden
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/dev-herramientas-015b-2
 > **Sesión**: Opus (lectores compartidos con la simulación)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Origen**: parte 2 de 3 de la [015b](historia-015b-montar-la-captura-y-poner-precio.md).
@@ -45,7 +45,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
 
 ## Dependencias
-- Depende de: 015a, 015b-1 y 023.
+- Depende de: 015a y 015b-1 (023 Hecha). Toca `CaptureReaders.cs` de 015a: en serie después de ella. Hash y soak: ninguno.
 - Desbloquea: 015b-3 y 021b-1.
 
 ## Definición de hecho (copiada de CLAUDE.md)
