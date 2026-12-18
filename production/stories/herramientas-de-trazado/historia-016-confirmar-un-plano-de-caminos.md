@@ -1,11 +1,11 @@
 # Historia 016: Confirmar un plano de caminos: revalidar y enviar la orden
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 015b-3). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden; 3 archivos de producción (`RoadPlanAssembler.cs`, `PlanConfirmation.cs`, `ArchitectureTests.cs`; el test de arquitectura no cuenta si se tiene por test) nuevos en `src/Presentation/Tools/`; hoy no existen
+> **Estado**: En curso. (Antes: Lista, espera a 015b-3.) /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden; 3 archivos de producción (`RoadPlanAssembler.cs`, `PlanConfirmation.cs`, `ArchitectureTests.cs`; el test de arquitectura no cuenta si se tiene por test) nuevos en `src/Presentation/Tools/`; hoy no existen
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: sesion/dev-herramientas-016
+> **Rama**: sesion/r286-herramientas-016
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
 
@@ -40,7 +40,7 @@ Rasante fija, pasarelas, curvas y trazo libre; cancelar lo confirmado (regla 6, 
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanConfirmationTests"`: 20 tests de `PlanConfirmationTests` fallan, todos con `System.NotImplementedException : The method or operation is not implemented.` en las firmas vacías de `RoadPlanAssembler.Assemble`, `PlanConfirmation.Confirm`, `Poll`, `NextProblem`, `IsConfirming` y `Outcome` (los criterios aún sin código; p. ej. CA-H016-4 `WhenTheyCoincide_TheOrderIsSentWithTheFingerprint_AndThePlanLeavesTheTool` no llega a su `Assert.IsType<BuildRoadCommand>`). · **Verde final**: —
 
 ## Dependencias
 - Depende de: 009 y 011 (hechas) y 015b-3.
