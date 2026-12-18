@@ -1,0 +1,20 @@
+using TheGrass.Content;
+using TheGrass.Game.Valley;
+using TheGrass.Presentation.Tests.Hosting;
+using TheGrass.Simulation.Content;
+
+namespace TheGrass.Presentation.Tests.Valley;
+
+/// <summary>The real data of the camera and the controls, as the game loads them.</summary>
+internal static class ValleyFixtures
+{
+    public const string Profile = "no_tool";
+
+    public static ControlsData ControlsData { get; } =
+        BaseGameContent.Controls(BaseGameContent.LoadWithPresentation(RepositoryData.Find()));
+
+    public static CameraParameters CameraData { get; } =
+        BaseGameContent.Camera(BaseGameContent.LoadWithPresentation(RepositoryData.Find()));
+
+    public static ConvertedControls Controls { get; } = ControlsDataConversion.Convert(ControlsData);
+}
