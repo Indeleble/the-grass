@@ -68,9 +68,9 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Hecha | 0017 | P-T |
 | 019c | Presupuesto de fotograma del valle | Integración | Implementada (CA-6 pendiente del usuario; abre la 031) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
 | 031 | Subida del terreno con miles de trozos sucios (abierta por el CA-H019c-5) | Lógica | Implementada (CA-H031-4: p99 3,7–4,6 ms en reposo, abierto; decide el usuario) | 0017 | — |
-| 032 | Foco de la subida con la cámara (antes que la 020) | Lógica | Lista | 0017 | P-S |
-| 033 | Reloj y cámara sin asignaciones por fotograma | Lógica | Lista | 0002, 0017 | P-S |
-| 034 | Teclas de la cámara con un campo de texto enfocado | Lógica | Lista | 0011, 0017 | P-S |
+| 032 | Foco de la subida con la cámara (antes que la 020) | Lógica | Implementada | 0017 | P-S |
+| 033 | Reloj y cámara sin asignaciones por fotograma | Lógica | Implementada | 0002, 0017 | P-S |
+| 034 | Teclas de la cámara con un campo de texto enfocado | Lógica | Implementada | 0011, 0017 | P-S |
 | 035 | Sonda sin asignaciones propias | Integración | Lista (mejor tras la 033) | 0017 | P-S |
 | 036 | Refactor de `Terrain3DView`, `UploadLayout` compartido y pico vertical | Integración | Bloqueada (028b-2) | 0017 | P-T, P-S |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
