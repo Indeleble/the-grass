@@ -1,7 +1,7 @@
 # Historia 026: Superficie del agua en el valle: malla y sombreador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b, que espera a 019a; 024 y 025 Hechas; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-17: 4 archivos de producción, criterio de «dibujar sin pasos» añadido
+> **Estado**: Bloqueada (espera a 019b-3, que espera a 019b-2 y esta a 019b-1 y a 019a; 024 y 025 Hechas; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-17: 4 archivos de producción, criterio de «dibujar sin pasos» añadido
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -78,7 +78,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-016-adaptador-de-terrain3d.md (implementada), production/stories/render-del-terreno-y-camara/historia-019b-camara-en-el-valle.md (la 019 está partida; hace falta el valle con cámara), production/stories/render-del-terreno-y-camara/historia-024-puente-de-la-lamina-al-render.md y production/stories/render-del-terreno-y-camara/historia-025-datos-del-agua-dibujada.md
+- Depende de: production/stories/render-del-terreno-y-camara/historia-016-adaptador-de-terrain3d.md (implementada), production/stories/render-del-terreno-y-camara/historia-019b-3-camara-en-pantalla.md (la 019 y la 019b están partidas; hace falta el valle con cámara en pantalla), production/stories/render-del-terreno-y-camara/historia-024-puente-de-la-lamina-al-render.md y production/stories/render-del-terreno-y-camara/historia-025-datos-del-agua-dibujada.md
 - Para el valle real hace falta el valle generado en la 019: con su relieve de prueba no hay agua.
 - Comparte `ValleyView.cs` con 019c, 020, 023b, 023c, 028b-2 y herramientas-de-trazado 018a-1 y 018b-1: en serie.
 - Mejora el resultado sin bloquear: TD-485 (subpasos repartidos por fotograma). El asentamiento del agua al crear (generación 021a y 021b) ya está en `main`.

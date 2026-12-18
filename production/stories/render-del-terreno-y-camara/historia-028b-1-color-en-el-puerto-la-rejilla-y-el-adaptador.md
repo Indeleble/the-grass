@@ -1,7 +1,7 @@
 # Historia 028b-1: Colores por sustrato: puerto, rejilla y adaptador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (027 y 028a ya Implementadas). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: `ITerrainColourTarget`/`PaintColour`/`SubstratePalette` existen (028a); `TerrainRenderGrid` solo tiene `FillBlock` de alturas y `Terrain3DView`/`TerrainBuildSource` no tienen color: 4 archivos de producción confirmados. Comparte `Terrain3DView.cs` con la 019b (Lista, en otra sesión): no lanzar a la vez que ella. P-T en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak; pide una captura de no regresión
+> **Estado**: Lista (027 y 028a ya Implementadas). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: `ITerrainColourTarget`/`PaintColour`/`SubstratePalette` existen (028a); `TerrainRenderGrid` solo tiene `FillBlock` de alturas y `Terrain3DView`/`TerrainBuildSource` no tienen color: 4 archivos de producción confirmados. Comparte `Terrain3DView.cs` con la 019b-4 (recorte vertical, solo si encuentra trozos que faltan): no lanzar a la vez que ella. P-T en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak; pide una captura de no regresión
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Dependencias
 - Depende de: [027](historia-027-media-celda-del-terreno.md) y [028a](historia-028a-paleta-y-puerto-de-colores-por-sustrato.md). No necesita la escena.
-- Comparte `Terrain3DView.cs` con 019b y 023b: en serie.
+- Comparte `Terrain3DView.cs` con 019b-4 y 023b: en serie.
 - Desbloquea: [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md).
 
 ## Definición de hecho (copiada de CLAUDE.md)

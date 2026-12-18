@@ -1,7 +1,7 @@
 # Historia 028b-2: Colores por sustrato, en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b y 028b-1)
+> **Estado**: Bloqueada (espera a 019b-3 y 028b-1)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -58,7 +58,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [028b-1](historia-028b-1-color-en-el-puerto-la-rejilla-y-el-adaptador.md) y [019b](historia-019b-camara-en-el-valle.md) (valle y cámara en pantalla).
+- Depende de: [028b-1](historia-028b-1-color-en-el-puerto-la-rejilla-y-el-adaptador.md) y [019b-3](historia-019b-3-camara-en-pantalla.md) (valle y cámara en pantalla).
 - Comparte el sombreador con 023b, y `ValleyView.cs` con 019c, 020, 023b, 023c y 026: en serie.
 - Desbloquea: [020](historia-020-faldon-niebla-y-capturas.md) y [023b](historia-023b-sombreador-de-caminos.md).
 

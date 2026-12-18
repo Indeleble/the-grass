@@ -1,7 +1,7 @@
 # Historia 026: Pausa y velocidades con el teclado
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a render 019b, que espera a render 019a y a la remedición del p99 de la 017; sin preguntas para el usuario). La parte sin Godot (CA-H026-1 a 4) no depende de render y puede hacerse antes: ver nota
+> **Estado**: Bloqueada (espera a render 019b-3, que espera a 019b-1, 019b-2 y render 019a, y esta a la remedición del p99 de la 017; sin preguntas para el usuario). La parte sin Godot (CA-H026-1 a 4) no depende de render y puede hacerse antes: ver nota
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -26,8 +26,8 @@
 - `HostedGame` crea el `StepClock` **sin `AutoPause` ni `ResumeGuard`**: en la partida montada no hay hoy pausa automática ni guarda. CA-H026-2 se prueba con xUnit.
 - `SessionHost.Resume()` y `Pause()` existen y nadie los llama; no hacen falta (se usa `Game.Clock`) y esta historia no los toca.
 - `pause_toggle` (Espacio) y `speed_1` a `speed_5` (1 a 5) están en `data/game/controls/controls.jsonc`, contexto `global`, y ningún código de `src/` los lee. No hay datos nuevos.
-- `ValleyView.cs` no existe todavía (lo crea render 019a) y el cableado `GodotInputAdapter` → `ActionResolver` lo hace render 019b, en `ValleyView.cs` o en `CameraNode.cs`.
-- De montaje no falta nada: reloj, ejecutor en su hilo y `SessionHost._Process` llamando a `Clock.Frame()` ya están. De render hacen falta 019a (escena, y quien toma y devuelve las publicaciones) y 019b (entrada cableada).
+- `ValleyView.cs` no existe todavía (lo crea render 019a) y el cableado `GodotInputAdapter` → `ActionResolver` lo hace render 019b-3, en `ValleyView.cs` o en `CameraNode.cs`.
+- De montaje no falta nada: reloj, ejecutor en su hilo y `SessionHost._Process` llamando a `Clock.Frame()` ya están. De render hacen falta 019a (escena, y quien toma y devuelve las publicaciones) y 019b-3 (entrada cableada; el controlador de acciones `CameraActions` sale de la 019b-2).
 
 ## Criterios de aceptación
 - [ ] CA-H026-1: GIVEN una partida en pausa WHEN se dispara `pause_toggle` THEN el fotograma siguiente la deja corriendo a la velocidad elegida. GIVEN una partida corriendo WHEN se dispara THEN queda en pausa en ese fotograma si no hay paso corto en curso y, si lo hay, al terminar ese paso. Dos pulsaciones entre dos fotogramas la dejan como estaba (se encola `TimeAction.Toggle`, no se decide pausa o reanudación al pulsar). Test xUnit.
@@ -39,16 +39,16 @@
 
 ## Notas de implementación
 - **Recuento (2026-12-17)**: 3 de producción sin Godot (`TimeActions.cs` nuevo, `GameClock.cs` con `Toggle`) más `ValleyView.cs`; 4 con `CameraNode.cs`. Confirmado: `GameClock` no tiene `Toggle`, `TimeAction.Toggle` existe (`TimeControlState.cs`) y `pause_toggle`/`speed_1..5` están en `data/game/controls/controls.jsonc`. Tests en `tests/Presentation.Tests/Time/`.
-- **Parte partible** `[PREGUNTA: aplicada la recomendada — si se quiere adelantar trabajo, una sesión puede hacer ya `TimeActions`, `GameClock.Toggle` y los CA-H026-1 a 4 (sin Godot ni render), dejando CA-H026-5 y el cableado en `ValleyView` para cuando exista la 019b; comparte `GameClock.cs` con 027a (Implementada, ya en `main`)]`. Si el usuario no quiere partirla, se queda entera tras render 019b.
+- **Parte partible** `[PREGUNTA: aplicada la recomendada — si se quiere adelantar trabajo, una sesión puede hacer ya `TimeActions`, `GameClock.Toggle` y los CA-H026-1 a 4 (sin Godot ni render), dejando CA-H026-5 y el cableado en `ValleyView` para cuando exista la 019b-3; comparte `GameClock.cs` con 027a (Implementada, ya en `main`)]`. Si el usuario no quiere partirla, se queda entera tras render 019b.
 - La traducción de acción a orden de reloj va en `Presentation` (`TimeActions`, con `GameClock` y el número de velocidades) y es lo que se prueba con xUnit; `Game` solo le pasa la acción resuelta.
 - Antes de `SessionHost.Game` no nulo, las pulsaciones se ignoran.
-- Si el `IActionConditions` o el `ActionResolver` de la 019b no dejan llegar las acciones globales sin abrir un quinto archivo, se recuenta antes de empezar.
+- Si el `IActionConditions` o el `ActionResolver` de la 019b-2 o la 019b-3 no dejan llegar las acciones globales sin abrir un quinto archivo, se recuenta antes de empezar.
 
 ## Archivos (3 o 4 de producción)
 - src/Presentation/Time/TimeActions.cs (nuevo)
 - src/Presentation/Time/GameClock.cs (compartido con 027a)
 - src/Game/Valley/ValleyView.cs (compartido; lo crea render 019a)
-- src/Game/Valley/CameraNode.cs (compartido; lo crea render 019b; solo si es quien tiene el `ActionResolver`)
+- src/Game/Valley/CameraNode.cs (compartido; lo crea render 019b-3; solo si es quien tiene el `ActionResolver`)
 
 ## Fuera de alcance
 - Reloj y velocidad en pantalla (027a y 027b). Pausa automática por avisos y guarda de reanudación en la partida montada. Botones.
@@ -59,7 +59,7 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [render 019b](../render-del-terreno-y-camara/historia-019b-camara-en-el-valle.md) (y por ella, de [render 019a](../render-del-terreno-y-camara/historia-019a-valle-en-pantalla.md)).
+- Depende de: [render 019b-3](../render-del-terreno-y-camara/historia-019b-3-camara-en-pantalla.md) (y por ella, de [render 019a](../render-del-terreno-y-camara/historia-019a-valle-en-pantalla.md)).
 - Comparte `GameClock.cs` con [027a](historia-027a-modelo-del-reloj-y-textos.md): en serie, en cualquier orden.
 - Comparte `ValleyView.cs` con render 019c, 020 y herramientas 017a, 018a-1, 018b-1, 020 y 027b: en serie.
 - Desbloquea: [027b](historia-027b-reloj-y-velocidad-en-el-valle.md), 018b-2.

@@ -1,7 +1,7 @@
 # Historia 020: Faldón, niebla y capturas de lejos
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b y 028b-2; permiso P-S concedido el 2026-12-17, D128)
+> **Estado**: Bloqueada (espera a 019b-3 y 028b-2; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -56,7 +56,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [019b](historia-019b-camara-en-el-valle.md) (valle y cámara) y [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md) (colores por sustrato, que exige el criterio de niebla).
+- Depende de: [019b-3](historia-019b-3-camara-en-pantalla.md) (valle y cámara en pantalla) y [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md) (colores por sustrato, que exige el criterio de niebla).
 - Comparte `ValleyView.cs` con 019c, 023b, 023c, 026 y 028b-2: en serie.
 - Desbloquea: Ninguna
 
