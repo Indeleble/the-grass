@@ -1,7 +1,7 @@
 # Historia 019b-2: Conversión de datos y controlador de la cámara
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la 019b-1: los umbrales de los gestos en datos)
+> **Estado**: Implementada (2026-12-18; la cierra `/story-done`)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -60,8 +60,16 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests xUnit antes que la implementación (firmas que compilan; el **Fallo inicial** anota la aserción que falla).
-**Fallo inicial**: (lo rellena /dev-story)
-**Verde final**: (lo rellena /dev-story)
+**Fallo inicial** (commit del test, firmas que compilan con valores neutros): 35 de 48 en rojo por aserción, p. ej. `Assert.Equal() Expected: Forward, Actual: None` (`CameraActionsTests.Moves_HeldKey_GivesItsMove`), `Expected: GestureSettings { DragThresholdPx = 6, DoubleClickIntervalS = 0,35 }, Actual: { 0, 0 }` (`ControlsDataConversionTests`), `Assert.NotNull() Failure: Value of type 'Nullable<Vector3>' does not have a value` (`CameraControllerTests.MiddleDrag_…`), `Expected: CameraState { 2000, 2000, 150, 0, 45 }, Actual: { 0, 0, 0, 0, 0 }` (`EffectiveAndClip_…`).
+**Verde final**: `Presentation.Tests` rápidas 1614/1614 (48 nuevas en `Valley/`); `ArchitectureTests` 42/42; `dotnet build TheGrass.sln` 0 warnings; `comprobar-premisas.ps1` sin hallazgos. `dotnet format --verify-no-changes` solo objeta `tests/Presentation.Tests/Hosting/HostedGameTests.cs` (orden de usings, anterior a esta rama, no tocado).
+
+**Decisiones**: perfil fijo `no_tool` (constante en `CameraController`); `CameraWorld` agrupa suelo, rejilla, agua, tamaño del mapa y vista para no pasar de 4 parámetros; la cámara nace en el centro del mapa (la 019b-3 la lleva al punto de inicio con `Rig.FlyTo(..., reduceMotion: true)`); `KnownActions` incluye `stop_following` y `toggle_adaptive_rate` como acciones aún sin efecto, para que el test de coherencia con `data/` cubra todo el contexto de cámara.
+
+## Revisión de código
+Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: src/Game/Valley/{CameraDataConversion,ControlsDataConversion,CameraActions,CameraController}.cs
+1. `CameraController.ButtonChanged` no pasa `overInterface` a `GestureRecognizer.Press` — Consecuencia: la 019b-3 no podría ignorar un clic sobre la interfaz sin tocar este archivo — Propuesta: la 019b-3 añade el parámetro opcional con su test (cableado de nodos).
+2. `KeyChanged(down: true)` suma un paso de zoom por evento; los eventos de repetición de tecla del motor lo multiplicarían — Consecuencia: zoom por tecla acelerado al mantenerla — Propuesta: documentado en el comentario del método; la 019b-3 no reenvía los eco (`Echo`).
+Premisas limpias, `ArchitectureTests` en verde, TDD con test antes (commit `test(render-019b-2)` anterior al `feat`), sin Godot ni números de diseño (los ids de acción son comportamiento), `CameraController` 118 líneas.
 
 ## Dependencias
 - Depende de: [019b-1](historia-019b-1-umbrales-de-los-gestos-en-datos.md). Ya disponibles: 006a, 006b, 011, 013, 014, 015a, 018 y 019a (`TerrainHeightSampler`, `HostedGame.Content`).
