@@ -42,6 +42,8 @@ public static class TerraformingBinding
             StockpilePreparation = values.Duration("stockpile_preparation_h"),
             UnderwaterHysteresisM = values.Real("underwater_hysteresis_m"),
             PlantRemoval = values.Duration("plant_removal_h"),
+            ColumnFillsDepthMax = values.Whole("column_fills_depth_max"),
+            ToolRegionMarginChunks = values.Whole("tool_region_margin_chunks"),
         };
     }
 
@@ -87,6 +89,9 @@ public static class TerraformingBinding
             file.Quantities.TryDuration(At(name), out var duration, out var error)
                 ? duration
                 : Reported(error, default(Duration));
+
+        // The schema bounds it to a small whole number.
+        public int Whole(string name) => (int)file.Value[name]!.GetValue<decimal>();
 
         private string At(string name) => JsonPointerText.Child(pointer, name);
 
