@@ -27,7 +27,9 @@ public sealed record ControlsData(
     IReadOnlyList<ControlContext> Contexts,
     IReadOnlyList<ControlProfile> Profiles,
     IReadOnlyList<ControlAction> Actions,
-    IReadOnlyList<ControlBinding> Bindings);
+    IReadOnlyList<ControlBinding> Bindings,
+    decimal DragThresholdPx,
+    decimal DoubleClickIntervalS);
 
 /// <summary>How the default controls are loaded from data/.</summary>
 public static class ControlsBinding
@@ -66,7 +68,9 @@ public static class ControlsBinding
                 TextOf(item, "context"),
                 TextOf(item, "input"),
                 [.. Items(item, "modifiers").Select(modifier => modifier!.GetValue<string>())],
-                item["gesture"]?.GetValue<string>() ?? DefaultGesture))]);
+                item["gesture"]?.GetValue<string>() ?? DefaultGesture))],
+            NumberOf(values, "drag_threshold_px"),
+            NumberOf(values, "double_click_interval_s"));
     }
 
     // An optional list that is not written is empty.

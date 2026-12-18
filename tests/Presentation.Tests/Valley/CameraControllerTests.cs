@@ -1,0 +1,153 @@
+using System;
+using TheGrass.Game.Valley;
+using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Tests.Camera;
+using TheGrass.Presentation.Tests.Time;
+using TheGrass.Presentation.View;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Valley;
+
+/// <summary>CA-H019b-10c, 10d and 10e: keys, pointer and wheel move the rig of the camera.</summary>
+public sealed class CameraControllerTests
+{
+    private const double MapSizeM = 4000;
+    private static readonly CameraViewport View = new(50, 1600, 900);
+    private static readonly ScreenPoint Middle = new(800, 450);
+    private static readonly TimeSpan Second = TimeSpan.FromSeconds(1);
+
+    private readonly CameraController _controller;
+
+    public CameraControllerTests()
+    {
+        var world = new CameraWorld(
+            CameraFixtures.Relief(MapSizeM, (_, _) => 0), CameraFixtures.Layout(MapSizeM), new Dry(), MapSizeM, View);
+        _controller = new CameraController(CameraFixtures.Initial, ValleyFixtures.Controls, world, new ManualTime());
+    }
+
+    private sealed class Dry : IWaterSurfaceView
+    {
+        public float? SurfaceHeightAt(WorldPoint point) => null;
+    }
+
+    private CameraState Desired => _controller.Rig.Desired;
+
+    private void Drag(PointerButton button, ScreenPoint from, ScreenPoint to)
+    {
+        _controller.PointerMoved(from);
+        _controller.ButtonChanged(button, from, KeyModifiers.None, down: true);
+        _controller.PointerMoved(to);
+        _controller.PointerMoved(new ScreenPoint(to.X + 1, to.Y));
+    }
+
+    [Fact]
+    public void Tick_HeldKey_MovesTheCameraUntilItIsReleased()
+    {
+        var key = new KeyPress("KeyW", "w");
+        _controller.KeyChanged(key, down: true);
+        _controller.Tick(Second);
+        var moved = Desired.PivotZ;
+        _controller.KeyChanged(key, down: false);
+        _controller.Tick(Second);
+
+        Assert.True(moved < 2000, "W moves the pivot towards the north (-Z).");
+        Assert.Equal(moved, Desired.PivotZ);
+    }
+
+    [Fact]
+    public void LoseFocus_StopsTheHeldKeys()
+    {
+        _controller.KeyChanged(new KeyPress("KeyW", "w"), down: true);
+
+        _controller.LoseFocus();
+        _controller.Tick(Second);
+
+        Assert.Equal(2000, Desired.PivotZ);
+    }
+
+    [Fact]
+    public void Tick_ZoomKey_ComesCloser()
+    {
+        var before = _controller.Effective.DistanceM;
+
+        _controller.KeyChanged(new KeyPress("Equal", "="), down: true);
+        _controller.Tick(TimeSpan.FromMilliseconds(16));
+
+        Assert.True(_controller.Effective.DistanceM < before);
+    }
+
+    [Fact]
+    public void Wheel_OverTheGround_ComesCloser()
+    {
+        var before = _controller.Effective.DistanceM;
+        _controller.PointerMoved(Middle);
+
+        _controller.Wheel(1, KeyModifiers.None);
+
+        Assert.True(_controller.Effective.DistanceM < before);
+    }
+
+    [Theory]
+    [InlineData(2, 2, 102, 102)]
+    [InlineData(1598, 2, 1498, 102)]
+    [InlineData(2, 898, 102, 798)]
+    [InlineData(1598, 898, 1498, 798)]
+    [InlineData(800, 450, 700, 400)]
+    public void RightDrag_FromTheCentreAndFromEachCorner_PansTheGround(float fromX, float fromY, float toX, float toY)
+    {
+        Drag(PointerButton.Right, new ScreenPoint(fromX, fromY), new ScreenPoint(toX, toY));
+
+        var moved = Math.Abs(Desired.PivotX - 2000) + Math.Abs(Desired.PivotZ - 2000);
+        Assert.True(moved > 1, $"The pivot moved {moved} m.");
+    }
+
+    [Fact]
+    public void LeftDrag_IsNotOfTheCamera()
+    {
+        Drag(PointerButton.Left, Middle, new ScreenPoint(700, 400));
+
+        Assert.Equal(new CameraState(2000, 2000, 150, 0, 45), Desired);
+    }
+
+    [Fact]
+    public void MiddleDrag_OrbitsAroundThePointUnderTheCursorAndLetsGo()
+    {
+        Drag(PointerButton.Middle, Middle, new ScreenPoint(900, 450));
+
+        Assert.NotNull(_controller.OrbitPoint);
+        Assert.NotEqual(0, Desired.YawDeg);
+
+        _controller.ButtonChanged(PointerButton.Middle, new ScreenPoint(901, 450), KeyModifiers.None, down: false);
+
+        Assert.Null(_controller.OrbitPoint);
+    }
+
+    [Fact]
+    public void LoseFocus_InTheMiddleOfADrag_LetsGoOfThePoint()
+    {
+        Drag(PointerButton.Middle, Middle, new ScreenPoint(900, 450));
+
+        _controller.LoseFocus();
+
+        Assert.Null(_controller.OrbitPoint);
+    }
+
+    [Fact]
+    public void EffectiveAndClip_ComeFromTheRigAndTheClippingOfItsDistance()
+    {
+        Assert.Equal(_controller.Rig.Effective, _controller.Effective);
+        Assert.Equal(CameraClipping.For(CameraFixtures.Initial, _controller.Rig.Effective.DistanceM), _controller.Clip);
+    }
+
+    [Fact]
+    public void Resize_ToNothing_FreezesTheCamera()
+    {
+        _controller.Resize(0, 0);
+        _controller.KeyChanged(new KeyPress("KeyW", "w"), down: true);
+
+        _controller.Tick(Second);
+
+        Assert.Equal(2000, Desired.PivotZ);
+    }
+}

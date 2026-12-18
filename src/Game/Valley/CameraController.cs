@@ -1,0 +1,119 @@
+using System;
+using System.Numerics;
+using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Time;
+using TheGrass.Presentation.View;
+
+namespace TheGrass.Game.Valley;
+
+/// <summary>What the camera stands over: the relief, the water, the size of the map and the size of the view.</summary>
+public sealed record CameraWorld(
+    TerrainHeightSampler Ground, TerrainHeightLayout Layout, IWaterSurfaceView Water, double MapSizeM, CameraViewport Viewport);
+
+/// <summary>Joins the keys, the pointer and the wheel to the rig of the camera; the nodes of Godot only forward events.</summary>
+public sealed class CameraController
+{
+    // The MVP has no tools: the profile of the camera alone is always the one in force (a tool will change it).
+    private const string ProfileId = "no_tool";
+
+    private readonly CameraSettings _settings;
+    private readonly CameraActions _actions;
+    private readonly GestureRecognizer _recognizer;
+    private readonly CameraGestures _gestures;
+    private CameraViewport _viewport;
+    private ScreenPoint? _cursor;
+    private double _zoomSteps;
+
+    public CameraController(CameraSettings settings, ConvertedControls controls, CameraWorld world, IRealTimeSource time)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(world);
+
+        _settings = settings;
+        _viewport = world.Viewport with { FieldOfViewDeg = settings.FieldOfViewDeg };
+        _actions = new CameraActions(controls, ProfileId);
+        _recognizer = new GestureRecognizer(controls.Gestures, time, _actions);
+
+        var limits = new CameraConstraints(settings, world.Ground, world.Water, world.MapSizeM);
+        var start = CameraRig.NewGame(settings, world.MapSizeM / 2, world.MapSizeM / 2);
+        Rig = new CameraRig(settings, limits, AspectOf(_viewport), start);
+        var picker = new TerrainPicker(world.Ground, world.Layout, settings.MinGrazingAngleDeg);
+        _gestures = new CameraGestures(settings, Rig, picker, world.Water);
+    }
+
+    /// <summary>The rig, for what the caller asks of the camera by itself: flying to a point, turning to north.</summary>
+    public CameraRig Rig { get; }
+
+    /// <summary>What is seen: what the node copies to the camera of the engine.</summary>
+    public CameraState Effective => Rig.Effective;
+
+    public ClipPlanes Clip => CameraClipping.For(_settings, Rig.Effective.DistanceM);
+
+    /// <summary>The point of the ground an orbit turns around, for its mark; null when none is going on.</summary>
+    public Vector3? OrbitPoint => _gestures.OrbitPoint;
+
+    /// <summary>The size of the view in logical pixels; a window with no area freezes the camera.</summary>
+    public void Resize(int widthPx, int heightPx)
+    {
+        _viewport = _viewport with { WidthPx = widthPx, HeightPx = heightPx };
+        Rig.ViewAspect = AspectOf(_viewport);
+    }
+
+    /// <summary>A key goes down or up; the engine's repeat events of a key held must not be forwarded (each one would zoom).</summary>
+    public void KeyChanged(KeyPress press, bool down)
+    {
+        _actions.KeyChanged(press, down);
+        if (down)
+        {
+            _zoomSteps += _actions.ZoomOfPress(press);
+        }
+    }
+
+    public void ButtonChanged(PointerButton button, ScreenPoint point, KeyModifiers modifiers, bool down)
+    {
+        _cursor = point;
+        if (down)
+        {
+            _recognizer.Press(button, point, modifiers);
+            return;
+        }
+
+        _gestures.Handle(_recognizer.Release(button, point), _viewport);
+    }
+
+    public void PointerMoved(ScreenPoint point)
+    {
+        _cursor = point;
+        _gestures.Handle(_recognizer.Move(point), _viewport);
+    }
+
+    /// <summary>The wheel zooms towards the point under the cursor, or under the centre of the view if the cursor was never seen.</summary>
+    public void Wheel(float steps, KeyModifiers modifiers)
+    {
+        var zoom = _actions.ZoomOfWheel(modifiers, steps);
+        if (zoom != 0)
+        {
+            _gestures.Wheel(zoom, _cursor ?? CentreOf(_viewport), _viewport);
+        }
+    }
+
+    public void LoseFocus()
+    {
+        _actions.ReleaseAll();
+        _zoomSteps = 0;
+        _gestures.Handle(_recognizer.LoseFocus(), _viewport);
+    }
+
+    public void Tick(TimeSpan elapsed)
+    {
+        var edges = _cursor is { } cursor ? _gestures.EdgeMoves(cursor, _viewport) : CameraMoves.None;
+        Rig.Update(_actions.Moves() | edges, _zoomSteps, elapsed);
+        _zoomSteps = 0;
+    }
+
+    private static double AspectOf(CameraViewport viewport) =>
+        viewport.HeightPx > 0 ? (double)viewport.WidthPx / viewport.HeightPx : 0;
+
+    private static ScreenPoint CentreOf(CameraViewport viewport) => new(viewport.WidthPx / 2f, viewport.HeightPx / 2f);
+}
