@@ -1,7 +1,7 @@
 # Historia 019c: Presupuesto de fotograma del valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la 019b)
+> **Estado**: Bloqueada (espera solo a la 019b, Lista y en curso en otra sesión; pasa a Lista al integrarse). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios comprobables, enlaces aprobados, 5 archivos de producción recontados (`ValleyView.cs` ya existe por la 019a; `ValleyFrameProbe.cs` nuevo). Permisos: P-S concedido (D128); P-V (`data/game/terrain_view/`) ya en uso por la 015b Hecha, sin concesión explícita nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: P-V vigente]`. Sin hash montado (datos de presentación fuera del hash; sin soak). Pide medición y captura/informe de rendimiento revisado por el usuario (CA-H019c-6)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M

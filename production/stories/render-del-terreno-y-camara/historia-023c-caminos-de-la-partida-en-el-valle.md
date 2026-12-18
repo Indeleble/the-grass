@@ -1,7 +1,7 @@
 # Historia 023c: Los caminos de la partida en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 023b, 019b, 029 y a la red publicada; permiso P-S concedido el 2026-12-17, D128)
+> **Estado**: Bloqueada (espera a 023b y 019b; la 029 está Implementada y herramientas 013a Hecha; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: 3 archivos de producción recontados (`ValleyTerrainFeed.cs` solo recibe hoy `ViewMirror`: añadir la entrada de la red es parte de la historia). Sin hash montado ni soak. Pide capturas con semilla anotada revisadas por el usuario
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
