@@ -7,8 +7,10 @@ using TheGrass.Presentation.View;
 namespace TheGrass.Game.Terrain;
 
 /// <summary>
-/// The Terrain3D adapter (ADR-0017 D1-D4): one height point per cell centre, written straight into the image of each
-/// region and sent to the card once per commit. The extension is reached by name, so no engine type leaks out.
+/// The Terrain3D adapter (ADR-0017 D1-D4): one height point and one colour per cell centre, written straight into the
+/// images of each region and sent to the card once per commit. The ground texture is white, so the colour map is what
+/// shows: a build without colours leaves the engine's blank white map. The extension is reached by name, so no engine
+/// type leaks out.
 /// </summary>
 public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColourTarget
 {
@@ -31,7 +33,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     // A universal unit conversion: the relief is in 0.1 mm (ADR-0008 D2).
     private const float ElevationUnitsPerMetre = 10_000f;
 
-    // A technical size: the smallest texture the engine accepts for a smooth ground.
+    // A technical size: the smallest texture the engine accepts for a smooth ground. Terrain3D needs one in its list,
+    // but the shader multiplies the colour map by it: white is the neutral factor, so the ground shows the colours of
+    // data/ untouched (story 028b-2, review r295 finding 1).
     private const int PlainTextureSide = 16;
 
     // Kept for the life of the game: a name or an argument list built per call allocates (96 B a name, 144 B the
@@ -39,12 +43,11 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private static readonly StringName EditedProperty = "edited";
     private static readonly StringName ColourMapProperty = "color_map";
     private static readonly StringName UpdateMapsMethod = "update_maps";
-    private static readonly Variant[] UpdateColourMap = [ColourMapType, false, false];
+    // The colour map is written at its full size only: its smaller levels must be rebuilt, or the shader, which reads
+    // them from far away (region_mip >= 4), draws the blank white of the engine (story 028b-2, seen at 288 × 162).
+    private static readonly Variant[] UpdateColourMap = [ColourMapType, false, true];
     private static readonly Variant[] UpdateHeightMap = [HeightMapType, false, false];
-    private static readonly Variant[] UpdateAllMaps = [AllMapTypes, false, false];
-
-    // Placeholder ground until the substrate colours of data/game/terrain_view are wired (a later story).
-    private static readonly Color PlainGround = new(0.55f, 0.52f, 0.45f);
+    private static readonly Variant[] UpdateAllMaps = [AllMapTypes, false, true];
 
     private readonly Dictionary<Vector2I, RegionImage> _regions = [];
     private readonly HashSet<Vector2I> _pending = [];
@@ -196,7 +199,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         terrain.Get("material").As<GodotObject>().Set("show_checkered", false);
 
         var plain = Image.CreateEmpty(PlainTextureSide, PlainTextureSide, true, Image.Format.Rgba8);
-        plain.Fill(PlainGround);
+        plain.Fill(Colors.White);
         plain.GenerateMipmaps();
 
         var texture = ClassDB.Instantiate(TextureClass).As<Resource>();

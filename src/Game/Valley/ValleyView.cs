@@ -82,11 +82,15 @@ public partial class ValleyView : Node3D
     private void Start(HostedGame game)
     {
         var layout = game.TerrainLayout;
-        var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief);
+        var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief, out var substrate);
         var view = BaseGameContent.TerrainView(game.Content);
         var limits = new UploadLimits(view.RegionsPerFrameMax, view.UploadsPerFrameMax);
+        var colours = new TerrainColourFeed(
+            substrate, SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds), _terrain);
 
-        _uploader = new TerrainUploader(_terrain, mirror, new TerrainBuildSource(layout, relief, RegionSizeCells), limits);
+        var source = new TerrainBuildSource(layout, relief, RegionSizeCells) { Colours = colours };
+
+        _uploader = new TerrainUploader(_terrain, mirror, source, limits);
         _feed = new ValleyTerrainFeed(game.Session.View, mirror, new UploaderDraw(_uploader));
 
         var side = layout.WidthCells * layout.CellSideMetres;
@@ -94,7 +98,7 @@ public partial class ValleyView : Node3D
         _camera.Attach(new TerrainHeightSampler(relief, layout), layout, game);
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         _toolBar.Attach(ToolSelectorOf(game), _texts.Catalogue);
-        _probe?.Attach(ProbeSetupOf(view, limits, relief, layout));
+        _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
     }
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
@@ -105,10 +109,12 @@ public partial class ValleyView : Node3D
         return new ToolSelector(new ToolPlan(spacingMm), new ToolPlan(spacingMm), profiles);
     }
 
-    // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe.
+    // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;
+    // it carries the colours too, so that each chunk measured goes up with its heights and its colours (CA-H028b-6).
     private ValleyProbeSetup ProbeSetupOf(
-        TerrainView view, UploadLimits limits, MirrorLayer<int> relief, TerrainHeightLayout layout)
+        TerrainView view, UploadLimits limits, TerrainBuildSource source, TerrainColourFeed colours)
     {
+        var (layout, relief) = (source.Layout, source.Relief);
         var chunkSide = layout.ChunkSideCells;
         var uploadLayout = new UploadLayout(
             layout.WidthCells / chunkSide,
@@ -118,7 +124,7 @@ public partial class ValleyView : Node3D
         return new ValleyProbeSetup(
             view.FrameRateMedianMinHz,
             view.FrameTimeP99MaxMs,
-            new TerrainUploadPump(relief, limits, uploadLayout),
+            new TerrainUploadPump(relief, limits, uploadLayout, colours),
             relief.Id,
             _terrain,
             uploadLayout,
