@@ -1,9 +1,11 @@
 using System;
+using System.Linq;
 using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Input;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Time;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Valley;
@@ -14,9 +16,17 @@ namespace TheGrass.Game.Valley;
 /// </summary>
 public partial class CameraNode : Camera3D
 {
+    // The MVP has no tools, so the profile of the camera alone is the one in force (the same as the controller's).
+    private const string ProfileId = "no_tool";
+
     private GodotInputAdapter _input = null!;
     private PivotMarker _marker = null!;
     private CameraController? _controller;
+
+    // The keys of the clock (story 026): resolved with the same controls as the camera's, and handed to the clock.
+    private ActionResolver _resolver = null!;
+    private InputProfile _profile = null!;
+    private TimeActions _timeActions = null!;
 
     public override void _Ready()
     {
@@ -37,6 +47,10 @@ public partial class CameraNode : Camera3D
 
         _controller = new CameraController(settings, controls, world, new EngineRealTime());
         _controller.Rig.FlyTo(side / 2, side / 2, reduceMotion: true);
+
+        _resolver = new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys);
+        _profile = controls.Catalogue.Profiles.Single(profile => profile.Id == ProfileId);
+        _timeActions = new TimeActions(game.Clock, TimeSettingsBootstrap.Settings(game.Content).Speeds.Count);
         Subscribe();
     }
 
@@ -114,7 +128,14 @@ public partial class CameraNode : Camera3D
     }
 
     // The adapter already drops the repeat events of a held key, so each press here is a real one.
-    private void OnKeyPressed(KeyPress press) => _controller!.KeyChanged(press, down: true);
+    private void OnKeyPressed(KeyPress press)
+    {
+        _controller!.KeyChanged(press, down: true);
+        if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
+        {
+            _timeActions.Handle(action, _input.TextFieldHasFocus);
+        }
+    }
 
     private void OnKeyReleased(string physicalKey) =>
         _controller!.KeyChanged(new KeyPress(physicalKey, string.Empty), down: false);
@@ -139,5 +160,13 @@ public partial class CameraNode : Camera3D
     {
         var size = GetViewport().GetVisibleRect().Size;
         _controller!.Resize((int)size.X, (int)size.Y);
+    }
+
+    // Nothing in the MVP conditions the actions of the clock: the one that resolves can act.
+    private sealed class AlwaysMet : IActionConditions
+    {
+        public static readonly AlwaysMet Instance = new();
+
+        public bool IsMet(string action) => true;
     }
 }
