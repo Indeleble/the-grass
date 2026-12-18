@@ -1,14 +1,14 @@
 # Historia 026: Pausa y velocidades con el teclado
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a render 019b, que espera a render 019a; sin preguntas para el usuario)
+> **Estado**: Bloqueada (espera a render 019b, que espera a render 019a y a la remedición del p99 de la 017; sin preguntas para el usuario). La parte sin Godot (CA-H026-1 a 4) no depende de render y puede hacerse antes: ver nota
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: sesion/dev-herramientas-026
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17 (/story-readiness contra el código)
+> **Última actualización**: 2026-12-17 (/story-readiness contra el código, `main` en 92144009)
 
 ## Contexto
 **Origen**: D129 (primer hito visible). La herramientas 007 pasó la tecla de pausa a «herramientas 018», y ninguna de las partes de la 018 la recogió.
@@ -35,9 +35,11 @@
 - [ ] CA-H026-3: GIVEN las 5 velocidades de `game/time/presentation.jsonc` WHEN se dispara `speed_n` (n de 1 a 5) THEN queda elegida la de índice n−1 y la partida corre, también si estaba en pausa. GIVEN menos de n velocidades WHEN se dispara `speed_n` THEN no se encola nada ni se lanza excepción. Test xUnit.
 - [ ] CA-H026-4: GIVEN un campo de texto enfocado WHEN llegan `pause_toggle` o `speed_n` THEN no se encola nada (test xUnit con el foco como dato de entrada; `Game` le pasa `GodotInputAdapter.TextFieldHasFocus`).
 - [ ] CA-H026-5: en el valle, con entrada simulada (godot-mcp-runtime): Espacio hace avanzar el número de paso y Espacio otra vez lo detiene (tres lecturas anotadas), revisado por el usuario.
-- [ ] CA-H026-6 (determinismo): no se toca `src/Simulation` ni `data/`; el hash de la partida montada del día 1 a las 12:00 sigue siendo `f0111ffd7b28c296`.
+- [ ] CA-H026-6 (determinismo): no se toca `src/Simulation` ni `data/`; el hash de la partida montada del día 1 a las 12:00 sigue siendo `b8dd4e089ab7259d` (vigente tras generación 021b; el `f0111ffd7b28c296` está obsoleto).
 
 ## Notas de implementación
+- **Recuento (2026-12-17)**: 3 de producción sin Godot (`TimeActions.cs` nuevo, `GameClock.cs` con `Toggle`) más `ValleyView.cs`; 4 con `CameraNode.cs`. Confirmado: `GameClock` no tiene `Toggle`, `TimeAction.Toggle` existe (`TimeControlState.cs`) y `pause_toggle`/`speed_1..5` están en `data/game/controls/controls.jsonc`. Tests en `tests/Presentation.Tests/Time/`.
+- **Parte partible** `[PREGUNTA: aplicada la recomendada — si se quiere adelantar trabajo, una sesión puede hacer ya `TimeActions`, `GameClock.Toggle` y los CA-H026-1 a 4 (sin Godot ni render), dejando CA-H026-5 y el cableado en `ValleyView` para cuando exista la 019b; comparte `GameClock.cs` con 027a (Implementada, ya en `main`)]`. Si el usuario no quiere partirla, se queda entera tras render 019b.
 - La traducción de acción a orden de reloj va en `Presentation` (`TimeActions`, con `GameClock` y el número de velocidades) y es lo que se prueba con xUnit; `Game` solo le pasa la acción resuelta.
 - Antes de `SessionHost.Game` no nulo, las pulsaciones se ignoran.
 - Si el `IActionConditions` o el `ActionResolver` de la 019b no dejan llegar las acciones globales sin abrir un quinto archivo, se recuenta antes de empezar.

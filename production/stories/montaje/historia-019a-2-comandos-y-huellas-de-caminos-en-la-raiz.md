@@ -1,14 +1,14 @@
 # Historia 019a-2: Los comandos de caminos y sus huellas en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a 019a-1, 020b y terraformación 041)
+> **Estado**: Lista (019a-1 y 041 Implementadas e integradas en `main`, 020b Hecha; /story-readiness del 2026-12-17 contra `main` en 92144009)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: sesion/dev-montaje-019a-2
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-17 (/story-readiness)
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), reglas 6, 8 y 11
@@ -18,7 +18,7 @@
 **Versión del ADR**: ADR-0029 2026-12-12
 **Ensamblado**: Simulation (`src/Simulation/Session/`, `src/Simulation/Roads/`)
 **APIs de Godot**: Ninguna
-**Comprobado en el código (2026-12-17, `main` en 75959549)**: los comandos, sus `Register`, códecs y handlers de construir, cancelar y editar existen en `src/Simulation/Roads/`; los handlers piden un `IRoadWorkOrders`, que expone la terraformación montada en 020b. `IRoadFootprintReader` no tiene implementación real en `src/` (solo `AbsentRoadFootprints`). Quien pone `roads` en la lista de ausentes es `SessionPorts.cs:82`, por el tipo del puerto; `SessionProcesses.AbsentSystems` solo la copia.
+**Comprobado en el código (2026-12-17, `main` en 92144009)**: los comandos, sus `Register`, códecs y handlers de construir, cancelar y editar existen en `src/Simulation/Roads/`; los handlers piden un `IRoadWorkOrders`, que expone la terraformación montada en 020b. `IRoadFootprintReader` no tiene implementación real en `src/` (solo `AbsentRoadFootprints`). Quien pone `roads` en la lista de ausentes es `SessionPorts.cs:82`, por el tipo del puerto; `SessionProcesses.AbsentSystems` solo la copia.
 
 ## Criterios de aceptación
 - [ ] CA-MON019a2-1: `GameSession.Build` registra con su handler y su códec `roads.build`, `roads.cancel`, `roads.move_node`, `roads.split_section`, `roads.delete_segment` y `roads.dismantle`; quitar un códec hace fallar `Build` nombrando el comando.
@@ -29,9 +29,11 @@
 - [ ] CA-MON019a2-6: `roads` deja de estar en `AbsentSystems`: se quita su entrada de `SessionPorts.AbsentSystems`.
 
 ## Hash montado
-**Lo cambia a propósito** (entran comandos y cambia la lista de ausentes): dos ejecuciones con el mismo hash nuevo y **renovar la línea base con OK del usuario** (017, D18). Si se integra en la misma tanda que la 019a-1, se renueva una sola vez.
+**Lo cambia a propósito** (entran comandos y cambia la lista de ausentes). Hash montado vigente de partida: día 1 12:00 `b8dd4e089ab7259d` (montaje con el río asentado, generación 021b; el `f0111ffd7b28c296` y los anteriores están obsoletos); la sesión anota el nuevo.
+**Soak que pide**: corto de 10 días (`--seed 1 --days 10`), con las dos ejecuciones a la vez y con el mismo hash nuevo; no hay `baseline-s1-d10.json` (la línea base de 30 días está pendiente de renovar tras generación 021b), así que **la renovación de la línea base con OK del usuario la hace la principal** (D18) una sola vez para esta y las demás historias de la tanda (019a-1 ya integrada).
 
 ## Notas de implementación
+- **Firma de `SessionRoads.Mount`** (comprobado 2026-12-17: hoy es `Mount(game, shape)`, y `GameSession.cs:95` lo llama antes de `SessionStates.Handle`): esta historia la amplía para recibir `states`, `Terraforming` (da `RoadWorkOrders`) y `request.Ports`, de modo que la 019b (proceso de obra, `IRoadPlants`) no vuelva a abrir `GameSession.cs` y se quede en 5 archivos.
 - La raíz solo conecta. `RoadFootprints` es comportamiento de caminos y vive en `src/Simulation/Roads/`. Si falta un `Register`, un códec o un handler en caminos, se para y se consulta.
 - Los handlers se registran desde `SessionRoads`, llamado por `GameSession`: `SessionStates.cs` no se toca.
 - La franja y la cota prevista de un tramo se derivan de lo guardado en la red y de su encargo; no se añade estado nuevo. `IRoadWorkOrders` no expone hoy la huella ni las cotas (`_footprints` es privado): las da terraformación 041, antes que esta historia. Aquí no se toca `src/Simulation/World/Terraforming/`; siguen siendo 5 archivos de producción (recontado el 2026-12-17). Si aun así algo no se puede derivar, se para y se consulta.
@@ -41,7 +43,7 @@
 ## Fuera de alcance
 - Que el tramo llegue a `Built` (019b). Uso, barro, rejilla, agua de sitio y rescate (019c-1, 019c-2). Pasarelas. Publicar la red para la vista (herramientas 013b).
 
-## Archivos (5 de producción)
+## Archivos (5 de producción, recontados el 2026-12-17 contra `main`)
 - src/Simulation/Roads/RoadFootprints.cs (nuevo)
 - src/Simulation/Session/SessionRoads.cs
 - src/Simulation/Session/SessionCommands.cs

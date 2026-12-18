@@ -1,5 +1,5 @@
 # Épica: Montaje de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 46 (27 hechas, 2 implementadas, 4 listas, 9 bloqueadas y 4 partidas; contadas en la tabla el 2026-12-17, tras partir la 019a y la 019c y añadir la 034) · **Manifiesto**: 2026-12-12b · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
+> **Capa**: Base · **Estado**: Lista · **Historias**: 46 (27 hechas, 2 implementadas, 5 listas, 8 bloqueadas y 4 partidas; contadas en la tabla el 2026-12-17, tras partir la 019a y la 019c y añadir la 034) · **Manifiesto**: 2026-12-12b · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
 > **Especificación**: transversal; `partida/tiempo` (regla 6), `colonos/ciclo-de-vida`, `colonos/necesidades`, `produccion/recursos-y-materiales` y `partida/guardado` (aprobadas) · **Módulo**: raíz de composición (`TheGrass.Simulation.Session`, carpeta `src/Simulation/Session/`, autorizada en ADR-0029 D1) y lista del juego base (`TheGrass.Content`)
 
 ## Visión general
@@ -59,8 +59,8 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 019p | [Los parámetros de caminos, visibles para la raíz](../stories/montaje/historia-019p-parametros-de-caminos-visibles-para-la-raiz.md) | Refactor | Hecha | normal | — |
 | 019a | [La red de caminos y sus comandos en la raíz](../stories/montaje/historia-019a-red-y-comandos-de-caminos-en-la-raiz.md) (partida en 019a-1 y 019a-2) | — | Partida | — | — |
 | 019a-1 | [La red de caminos y sus reglas en la raíz](../stories/montaje/historia-019a-1-red-de-caminos-en-la-raiz.md) | Integración | Bloqueada (032) | normal | 019p, 020a, 032; caminos 021a |
-| 019a-2 | [Los comandos de caminos y sus huellas en la raíz](../stories/montaje/historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) | Integración | Bloqueada (019a-1, 020b, terraformación 041) | normal | 019a-1, 020b; terraformación 041 |
-| 019b | [La obra de un camino llega a construido](../stories/montaje/historia-019b-obra-de-caminos-hasta-construido.md) | Integración | Bloqueada (019a-2, 033) | normal | 019a-2, 033 |
+| 019a-2 | [Los comandos de caminos y sus huellas en la raíz](../stories/montaje/historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) | Integración | Lista (019a-1 y 041 Implementadas, 020b Hecha; 5 archivos) | normal | 019a-1, 020b; terraformación 041 |
+| 019b | [La obra de un camino llega a construido](../stories/montaje/historia-019b-obra-de-caminos-hasta-construido.md) | Integración | Bloqueada (019a-2; 033 Hecha; 5 archivos si la 019a-2 amplía `SessionRoads.Mount`) | normal | 019a-2, 033 |
 | 019c | [Uso, barro, rejilla de rutas, agua de sitio y rescate](../stories/montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md) (partida en 019c-1 y 019c-2) | — | Partida | — | — |
 | 019c-1 | [Uso, barro, agua de sitio y rejilla de rutas en la raíz](../stories/montaje/historia-019c-1-uso-barro-agua-de-sitio-y-rejilla-en-la-raiz.md) | Integración | Bloqueada (019b, caminos 021b) | normal | 019b; caminos 021b |
 | 019c-2 | [El rescate de caminos en la raíz](../stories/montaje/historia-019c-2-rescate-en-la-raiz.md) | Integración | Bloqueada (019c-1, caminos 020) | normal | 019c-1; caminos 020 |
