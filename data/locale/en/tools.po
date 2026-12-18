@@ -1,0 +1,17 @@
+# Texts of the tool selector on screen (ADR-0027 D2).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Name of the roads tool in the selector.
+msgid "tools.selector.roads"
+msgstr "Roads"
+
+#. Name of the terrain tool in the selector.
+msgid "tools.selector.terrain"
+msgstr "Terrain"
+
+#. Mark of a tool that has an unconfirmed plan, shown next to its icon.
+msgid "tools.selector.pending_plan"
+msgstr "Plan pending"
