@@ -59,7 +59,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 015b | [Montar la captura y poner precio al plano](../stories/herramientas-de-trazado/historia-015b-montar-la-captura-y-poner-precio.md) | Simulation + Presentation | Integración | Partida | en 015b-1, 015b-2 y 015b-3 |
 | 015b-1 ★ | [La tasación lee encargos y acopios por un puerto](../stories/herramientas-de-trazado/historia-015b-1-la-tasacion-lee-encargos-y-acopios-por-puerto.md) | Simulation | Integración | Hecha | — |
 | 015b-2 ★ | [El lector de tierras de la captura](../stories/herramientas-de-trazado/historia-015b-2-lector-de-tierras-de-la-captura.md) | Simulation | Integración | Implementada | 015a, 015b-1 (023 Hecha) |
-| 015b-3 ★ | [Montar la captura desde la réplica](../stories/herramientas-de-trazado/historia-015b-3-montar-la-captura-desde-la-replica.md) | Presentation | Integración | Lista | 015b-2, 022, render 029 |
+| 015b-3 ★ | [Montar la captura desde la réplica](../stories/herramientas-de-trazado/historia-015b-3-montar-la-captura-desde-la-replica.md) | Presentation | Integración | Implementada | 015b-2, 022, render 029 |
 | 016 ★ | [Confirmar un plano de caminos](../stories/herramientas-de-trazado/historia-016-confirmar-un-plano-de-caminos.md) | Presentation | Lógica | Lista | 009, 011, 015b-3 |
 | 025 ★ | [Montaje de reglas y evaluador de caminos](../stories/herramientas-de-trazado/historia-025-montaje-de-reglas-y-evaluador-de-caminos.md) | Presentation + Game | Integración | Lista | 015b-3, 016, montaje 019a-2 |
 | 017 | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Partida | en 017a y 017b |
