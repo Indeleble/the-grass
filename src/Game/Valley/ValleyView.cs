@@ -3,7 +3,6 @@ using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Terrain;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Game.Valley;
 
@@ -62,9 +61,7 @@ public partial class ValleyView : Node3D
     private void Start(HostedGame game)
     {
         var layout = game.TerrainLayout;
-        var chunks = (layout.WidthCells / layout.ChunkSideCells) * (layout.HeightCells / layout.ChunkSideCells);
-        var relief = new MirrorLayer<int>(TerrainViewLayers.Relief, chunks);
-        var mirror = new ViewMirror(relief, new MirrorLayer<byte>(TerrainViewLayers.Substrate, chunks));
+        var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief);
         var view = BaseGameContent.TerrainView(game.Content);
         var limits = new UploadLimits(view.RegionsPerFrameMax, view.UploadsPerFrameMax);
 

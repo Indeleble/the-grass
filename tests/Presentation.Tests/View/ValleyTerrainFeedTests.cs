@@ -43,6 +43,16 @@ public class ValleyTerrainFeedTests
         _substrate.Edit(3, chunk: 1, cell: 0, value: 3);
     }
 
+    [Fact]
+    public void TheLayersTheValleyReplicates_AreThoseTheSimulationPublishes()
+    {
+        ValleyTerrainFeed.NewMirror(new TerrainHeightLayout(32, 32, 16, 2f), out var relief);
+
+        Assert.Equal(TerrainViewLayers.Relief, relief.Id);
+        Assert.Equal(0, _mirror.ChunkVersion(TerrainViewLayers.Substrate, 0));
+        Assert.Equal(0, ValleyTerrainFeed.NewMirror(new TerrainHeightLayout(32, 32, 16, 2f), out _).ChunkVersion(TerrainViewLayers.Substrate, 3));
+    }
+
     // CA-H019a-2
     [Fact]
     public void Frame_WithTheWholePublication_LeavesTheReplicaWholeAndBuildsOnce()

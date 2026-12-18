@@ -1,4 +1,5 @@
 using System;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Presentation.View;
@@ -32,6 +33,31 @@ public sealed class ValleyTerrainFeed
         ArgumentNullException.ThrowIfNull(draw);
         (_view, _mirror, _draw) = (view, mirror, draw);
         view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
+    }
+
+    // Universal unit conversion, and the side of a published chunk (ADR-0008 D5, technical).
+    private const int MillimetresPerMetre = 1_000;
+    private const int PublishedChunkSideCells = 16;
+
+    // The ids of the terrain layers as the simulation publishes them: the view may not name its type
+    // (ArchitectureTests), so a test holds them equal to TerrainViewLayers.
+    internal static readonly LayerId ReliefLayer = new(1);
+    internal static readonly LayerId SubstrateLayer = new(2);
+
+    /// <returns>The layout of the square map that the game draws, from the side of its map in metres.</returns>
+    public static TerrainHeightLayout LayoutOf(int mapSizeM)
+    {
+        var cells = mapSizeM * MillimetresPerMetre / GridResolve.CellSizeMm;
+        return new TerrainHeightLayout(
+            cells, cells, PublishedChunkSideCells, (float)GridResolve.CellSizeMm / MillimetresPerMetre);
+    }
+
+    /// <returns>The replica of what the valley draws: the relief, which comes out too, and the substrate.</returns>
+    public static ViewMirror NewMirror(TerrainHeightLayout layout, out MirrorLayer<int> relief)
+    {
+        var chunks = (layout.WidthCells / layout.ChunkSideCells) * (layout.HeightCells / layout.ChunkSideCells);
+        relief = new MirrorLayer<int>(ReliefLayer, chunks);
+        return new ViewMirror(relief, new MirrorLayer<byte>(SubstrateLayer, chunks));
     }
 
     /// <summary>True once the terrain has been built from the full snapshot.</summary>
