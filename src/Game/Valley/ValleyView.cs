@@ -2,6 +2,8 @@ using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Terrain;
 using TheGrass.Game.Text;
+using TheGrass.Game.Tools;
+using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Valley;
@@ -15,6 +17,9 @@ public partial class ValleyView : Node3D
     // Technical value: the side of a drawn region (ADR-0017 D1; the measured one, 2 × 2 regions for the real map).
     private const int RegionSizeCells = 1024;
 
+    // Technical value: where the scene of the selector lives in the project.
+    private const string ToolBarScene = "res://Tools/ToolSelectorBar.tscn";
+
     private Terrain3DView _terrain = null!;
     private CameraNode _camera = null!;
     private SessionHost _host = null!;
@@ -24,6 +29,7 @@ public partial class ValleyView : Node3D
     private ValleyFrameProbe? _probe;
     private GameTexts _texts = null!;
     private ClockLabel _clockLabel = null!;
+    private ToolSelectorBar _toolBar = null!;
 
     public override void _Ready()
     {
@@ -33,6 +39,12 @@ public partial class ValleyView : Node3D
         _texts = GetNode<GameTexts>("/root/Texts");
         _clockLabel = new ClockLabel();
         AddChild(_clockLabel);
+
+        // The selector sits at the bottom edge, centred: the corner at the top left is the clock's.
+        _toolBar = GD.Load<PackedScene>(ToolBarScene).Instantiate<ToolSelectorBar>();
+        var ui = new CanvasLayer();
+        ui.AddChild(_toolBar);
+        AddChild(ui);
 
         // Only the command line creates the probe of the frame budget (story 019c); without it there is none.
         if (ValleyFrameProbe.IsRequested())
@@ -81,7 +93,16 @@ public partial class ValleyView : Node3D
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
         _camera.Attach(new TerrainHeightSampler(relief, layout), layout, game);
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
+        _toolBar.Attach(ToolSelectorOf(game), _texts.Catalogue);
         _probe?.Attach(ProbeSetupOf(view, limits, relief, layout));
+    }
+
+    // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
+    private static ToolSelector ToolSelectorOf(HostedGame game)
+    {
+        var spacingMm = game.Session.RoadPlanning.Rules.MinNodeSpacingMm;
+        var profiles = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content)).Catalogue.Profiles;
+        return new ToolSelector(new ToolPlan(spacingMm), new ToolPlan(spacingMm), profiles);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe.
