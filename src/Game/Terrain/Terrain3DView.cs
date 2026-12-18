@@ -7,8 +7,10 @@ using TheGrass.Presentation.View;
 namespace TheGrass.Game.Terrain;
 
 /// <summary>
-/// The Terrain3D adapter (ADR-0017 D1-D4): one height point per cell centre, written straight into the image of each
-/// region and sent to the card once per commit. The extension is reached by name, so no engine type leaks out.
+/// The Terrain3D adapter (ADR-0017 D1-D4): one height point and one colour per cell centre, written straight into the
+/// images of each region and sent to the card once per commit. The ground texture is white, so the colour map is what
+/// shows: a build without colours leaves the engine's blank white map. The extension is reached by name, so no engine
+/// type leaks out.
 /// </summary>
 public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColourTarget
 {
@@ -41,9 +43,11 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private static readonly StringName EditedProperty = "edited";
     private static readonly StringName ColourMapProperty = "color_map";
     private static readonly StringName UpdateMapsMethod = "update_maps";
-    private static readonly Variant[] UpdateColourMap = [ColourMapType, false, false];
+    // The colour map is written at its full size only: its smaller levels must be rebuilt, or the shader, which reads
+    // them from far away (region_mip >= 4), draws the blank white of the engine (story 028b-2, seen at 288 × 162).
+    private static readonly Variant[] UpdateColourMap = [ColourMapType, false, true];
     private static readonly Variant[] UpdateHeightMap = [HeightMapType, false, false];
-    private static readonly Variant[] UpdateAllMaps = [AllMapTypes, false, false];
+    private static readonly Variant[] UpdateAllMaps = [AllMapTypes, false, true];
 
     private readonly Dictionary<Vector2I, RegionImage> _regions = [];
     private readonly HashSet<Vector2I> _pending = [];
