@@ -59,7 +59,14 @@ public sealed class TerrainRenderGrid
     }
 
     /// <summary>Writes the heights of one block of the chunk, row by row.</summary>
-    public void FillBlock(int chunkIndex, in RenderBlock block, ReadOnlySpan<int> chunk, Span<int> destination)
+    public void FillBlock(int chunkIndex, in RenderBlock block, ReadOnlySpan<int> chunk, Span<int> destination) =>
+        FillBlock<int>(chunkIndex, in block, chunk, destination);
+
+    /// <summary>Writes the colours of one block of the chunk, row by row, with the same rule as the heights.</summary>
+    public void FillColourBlock(int chunkIndex, in RenderBlock block, ReadOnlySpan<PaintColour> chunk, Span<PaintColour> destination) =>
+        FillBlock<PaintColour>(chunkIndex, in block, chunk, destination);
+
+    private void FillBlock<T>(int chunkIndex, in RenderBlock block, ReadOnlySpan<T> chunk, Span<T> destination)
     {
         var offsetX = (block.RegionX * _regionSide) + block.CellX - (chunkIndex % _chunksX * _chunkSide);
         var offsetZ = (block.RegionZ * _regionSide) + block.CellZ - (chunkIndex / _chunksX * _chunkSide);

@@ -1,0 +1,43 @@
+using System;
+using System.Collections.Generic;
+using TheGrass.Game.Terrain;
+using TheGrass.Presentation.View;
+using TheGrass.Simulation.Publication;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Terrain;
+
+// What the view is given to build the ground: the colours come with the source, or not at all.
+public class TerrainBuildSourceTests
+{
+    private const int ChunkSide = 16;
+    private const int RegionSizeCells = 32;
+
+    private static readonly TerrainHeightLayout Layout = new(32, 32, ChunkSide, 2f);
+
+    [Fact]
+    public void ASourceWithoutColours_HasNoFeed()
+    {
+        var source = new TerrainBuildSource(Layout, new MirrorLayer<int>(new LayerId(1), 4), RegionSizeCells);
+
+        Assert.Null(source.Colours);
+    }
+
+    [Fact]
+    public void ASourceWithColours_CarriesTheFeedItWasGiven()
+    {
+        var palette = new SubstratePalette(["clay"], new Dictionary<string, PaintColour> { ["clay"] = new(1, 2, 3) });
+        var feed = new TerrainColourFeed(new MirrorLayer<byte>(new LayerId(2), 4), palette, new NoTarget());
+
+        var source = new TerrainBuildSource(Layout, new MirrorLayer<int>(new LayerId(1), 4), RegionSizeCells) { Colours = feed };
+
+        Assert.Same(feed, source.Colours);
+    }
+
+    private sealed class NoTarget : ITerrainColourTarget
+    {
+        public void UploadColours(int chunkIndex, ReadOnlySpan<PaintColour> colours)
+        {
+        }
+    }
+}
