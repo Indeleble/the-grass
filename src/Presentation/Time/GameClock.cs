@@ -40,7 +40,8 @@ public sealed class GameClock : IDisposable
 
     public void Pause() => _asked.Add(new TimeInput(TimeAction.Pause));
 
-    public void Toggle() => _asked.Clear();
+    /// <summary>Queued as a toggle, not decided now: the frame that takes it knows whether the game runs (herramientas 026).</summary>
+    public void Toggle() => _asked.Add(new TimeInput(TimeAction.Toggle));
 
     /// <param name="speed">Index in 'speeds'; choosing a speed also resumes.</param>
     public void ChooseSpeed(int speed) => _asked.Add(new TimeInput(TimeAction.ChooseSpeed, speed));
