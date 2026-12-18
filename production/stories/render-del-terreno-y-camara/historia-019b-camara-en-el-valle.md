@@ -1,7 +1,7 @@
 # Historia 019b: La cámara en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la 019a, que espera a la remedición del p99 de la 017; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-17: sin otra pega
+> **Estado**: Lista (019a Implementada e integrada el 2026-12-18; p99 de la 017 resuelto por la 030; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-17: sin otra pega
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
