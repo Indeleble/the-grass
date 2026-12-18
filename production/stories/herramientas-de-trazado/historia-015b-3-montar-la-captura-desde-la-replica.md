@@ -1,11 +1,11 @@
 # Historia 015b-3: Montar la captura desde la réplica y declarar la región
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 015b-2; 022 Hecha, render 029 Implementada pendiente de cerrar). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 2 archivos de producción nuevos en `src/Presentation/Tools/` en orden
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
-> **Rama**: sesion/dev-herramientas-015b-3
+> **Rama**: sesion/r284-herramientas-015b-3
 > **Sesión**: Opus (lectores compartidos con la simulación)
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-18
@@ -37,7 +37,9 @@ Lectores y tasación (015a y 015b-2); enganchar la captura a la escena (018b-1);
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación.
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CaptureBuilderTests"` — 8 tests con firmas vacías: «Con error: 8, Superado: 0» por `System.NotImplementedException : The method or operation is not implemented.` en `CaptureBuilder.Declare/Close/Build` (Declare_ThePlanChunks_AddsTheMarginAndKeepsTheRestOfTheInterest, Build_WithEverythingArrived_HoldsTheChunks…, Build_AChunkThePlanNeedsThatHasNotArrived…, Build_TheRegionClosedAndReopened…, etc.). Aserción esperada una vez con cuerpo: p. ej. `Assert.Equal(AroundThePlan, declared.ToolRegionChunks)`.
+**Verde final**: —
 
 ## Dependencias
 - Depende de: 015b-2, 022 y [render 029](../render-del-terreno-y-camara/historia-029-viewmirror-tolera-capas-que-no-replica.md) (las capas de región llegan en la misma publicación que lee el `ViewMirror` del valle); 012 y 014b (hechas). Los tests no esperan a 024; la partida real, sí.
