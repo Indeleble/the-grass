@@ -23,6 +23,7 @@ public sealed class ProcessOrderGoldenTests
                 "Commands: resources.audit",
                 "Commands: terraforming.validation_executor",
                 "Commands: terrain.changes",
+                "PerStep: roads.work",
                 "PerStep: water.inputs",
                 "PerStep: water.step",
                 "PerStep: water.publish",

@@ -94,7 +94,7 @@ public sealed class AbsentPortsTests
                 "AbsentEffectiveHealth", "AbsentExcavatedSoil", "AbsentExtraDeathRisk", "AbsentFoundersStep", "AbsentHomeCapacity",
                 "AbsentHomeCellSource", "AbsentHousingPlaces", "AbsentNeedAlerts", "AbsentNeedReservations",
                 "AbsentNeedSources", "AbsentNeedSupply", "AbsentRain", "AbsentRoadFootprints",
-                "AbsentSettlerMovement", "AbsentStockpileHaulage", "AbsentStockpileObstacles",
+                "AbsentRoadPlants", "AbsentSettlerMovement", "AbsentStockpileHaulage", "AbsentStockpileObstacles",
                 "AbsentStoragePort", "AbsentWaterSource", "AbsentWorkAssign", "AbsentYearType",
             ],
             absent.Select(type => type.Name));
@@ -192,7 +192,7 @@ public sealed class AbsentPortsTests
             [
                 "attributes", "buildings", "campsite", "climate", "founders", "health", "logistics",
                 "needs_resources_bridge", "needs_water_source", "settler_transport", "soil",
-                "soil_moisture", "storage", "work",
+                "soil_moisture", "storage", "vegetation", "work",
             ],
             new SessionPorts().AbsentSystems);
     }

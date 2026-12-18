@@ -1,7 +1,7 @@
 # Historia 019b: La obra de un camino llega a construido
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Lista (019a-2 Implementada e integrada el 2026-12-18, con `Mount(game, states, terraforming)` ya ampliada; 033 Hecha. El hash medido tras la 019a-2 no cambió: día 1 12:00 `b8dd4e089ab7259d`). /story-readiness del 2026-12-17 contra `main` en 92144009: criterios, enlaces y 5 archivos en orden
+> **Estado**: Implementada (2026-12-18, sesión r274-montaje-019b; hash día 1 12:00 `b8dd4e089ab7259d` sin cambio; la cierra la principal con `/story-done`)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -69,8 +69,19 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `test(montaje-019b)`, con las firmas de `IRoadPlants`/`AbsentRoadPlants` ya compiladas): `Build_InAMountedWorld_ReachesBuiltWithoutHelp`: `Assert.Equal() Failure: Expected: Built, Actual: ConfirmedNotStarted`; `Processes_HaveTheRoadWorkInThePerStepPhase`: `Assert.Single() Failure: The collection did not contain any matching items`; `AbsentSystems_ListVegetation_…`: `Assert.Contains() Failure: Not found: "vegetation"`.
+**Verde final** (commit `feat(montaje-019b)`): `SessionRoadWorkTests` 7/7; rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"` 8533 superadas, 0 fallos; lentas de `Session` (30), `Roads` y `Content` (374) en verde. `comprobar-premisas.ps1`: sin hallazgos. SimCli semilla 1, 1 día, dos ejecuciones iguales: día 1 12:00 `b8dd4e089ab7259d` (sin cambio), día 1 24:00 `85298827815ebb70`. Sin soak, como pedía el encargo.
+
+**Decisiones aplicadas**: `roads.work` queda el primero de `PerStep` en la lista dorada (el orden lo da el registro, antes de `water.inputs`; no tiene estado ni predecesores). `RoadWorkRates` se monta en `SessionRoadRules.WorkRatesOf` desde `TerraformingParameters.PlantRemoval` y `RoadMovementParameters.Footbridge`. La lista de ausentes gana `vegetation`; se actualizaron `AbsentPortsTests`, `GameSessionTests` y `SessionRoadNetworkTests` (antes «sin procesos»). Sucesor `roads.route_grid`: ninguno aún.
+**Criterios sin test completo**: CA-MON019b-3 comprueba el encargo `Finished` pero no la cota de cada celda; CA-MON019b-4 comprueba que hay acopios automáticos y que ninguno cae sobre la huella, no la igualdad exacta de volúmenes; CA-MON019b-5 (desmonte bajo agua) y CA-MON019b-6 (tramo sin encargo, sin acopios) no tienen test propio.
+
+## Revisión de código
+Una pasada propia (sin subagentes), tras `comprobar-premisas.ps1` sin hallazgos y la batería rápida en verde.
+- **Arquitectura**: `RoadWorkProcess` es C# puro en `Simulation/Roads`, sin estado ni Godot; el cableado está en `SessionRoads` y no toca `GameSession.cs` ni `SessionStates.cs`.
+- **Determinismo**: recorre `SectionIds` en orden ascendente; sin azar ni reloj.
+- **Datos**: los ritmos salen de `data/`; solo hay conversiones de unidades con nombre (`MillisecondsPerHour`, `CubicCentimetresPerCubicMetre`).
+- **Observaciones menores, sin bloqueo**: (1) cubrir CA-3, 5 y 6 con tests propios queda para quien monte un mundo con agua o sin encargo; (2) el tramo se avanza en el mismo paso en que el modo de validación aplica el encargo, así que a 1x no hay tiempo de obra visible (esperado en el MVP sin colonos, D129).
+- **Veredicto**: aprobado.
 
 ## Dependencias
 - Depende de: [019a-2](historia-019a-2-comandos-y-huellas-de-caminos-en-la-raiz.md) (y por ella 019a-1 y 020b) y [033](historia-033-horas-de-retirar-planta-en-datos.md).

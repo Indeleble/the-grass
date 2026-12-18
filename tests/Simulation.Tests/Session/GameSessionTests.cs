@@ -184,7 +184,7 @@ public sealed class GameSessionTests
             [
                 "alerts", "attributes", "buildings", "campsite", "climate", "founders", "health", "logistics",
                 "needs_resources_bridge", "needs_water_source", "settler_transport", "soil",
-                "soil_moisture", "storage", "work",
+                "soil_moisture", "storage", "vegetation", "work",
             ],
             session.AbsentSystems);
         Assert.Empty(session.Mods);

@@ -147,12 +147,13 @@ public sealed class SessionRoadNetworkTests
 
     // CA-MON019a1-4
     [Fact]
-    public void Roads_HaveNoProcessesYet()
+    public void Roads_HaveOnlyTheWorkProcess()
     {
         var session = GameSession.Build(SessionFixture.Request());
 
         Assert.Single(session.Roads.States);
-        Assert.Empty(session.Roads.Processes);
+        var process = Assert.Single(session.Roads.Processes);
+        Assert.Equal("roads.work", process.Descriptor.Id);
     }
 
     private static RoadPlanRules Rules() => GameSession.Build(SessionFixture.Request()).Roads.Rules;

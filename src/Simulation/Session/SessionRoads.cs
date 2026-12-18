@@ -30,6 +30,13 @@ internal sealed class SessionRoads
             shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>());
         States = [Network];
         Footprints = new RoadFootprints(Network, _orders, _terrain);
+        Processes =
+        [
+            new RoadWorkProcess(
+                Network,
+                new RoadWorkProgress(
+                    Network, _orders, game.Request.Ports.RoadPlants, SessionRoadRules.WorkRatesOf(game))),
+        ];
     }
 
     public RoadPlanRules Rules { get; }
@@ -41,7 +48,7 @@ internal sealed class SessionRoads
 
     public IReadOnlyList<IHashableState> States { get; }
 
-    public IReadOnlyList<IStepProcess> Processes { get; } = [];
+    public IReadOnlyList<IStepProcess> Processes { get; }
 
     public static SessionRoads Mount(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming) =>
         new(game, states, terraforming);
