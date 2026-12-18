@@ -216,6 +216,60 @@ public class UploadSchedulerTests
         Assert.Equal(all, sent.Order());
     }
 
+    // One region of 4096 dirty chunks (a big works site), the real caps: the work must not grow with the square of them.
+    private const int BigRegionSide = 64;
+
+    private static UploadScheduler BigRegionScheduler()
+    {
+        var scheduler = new UploadScheduler(Limits, new(BigRegionSide, BigRegionSide, BigRegionSide, ChunkSide));
+        for (var chunk = 0; chunk < BigRegionSide * BigRegionSide; chunk++)
+        {
+            scheduler.MarkDirty(chunk);
+        }
+
+        return scheduler;
+    }
+
+    [Fact]
+    public void NextBatch_ARegionOf4096DirtyChunks_RanksEachChunkAFewTimesAtMost()
+    {
+        var scheduler = BigRegionScheduler();
+        const int dirty = BigRegionSide * BigRegionSide;
+
+        _ = scheduler.NextBatch(Focus()).Length;
+
+        Assert.True(scheduler.RankEvaluations <= 2L * dirty, $"{scheduler.RankEvaluations} rank evaluations for {dirty} dirty chunks");
+    }
+
+    [Fact]
+    public void NextBatch_ARegionOf4096DirtyChunks_TakesTheNearestToThePivotInOrder()
+    {
+        var scheduler = BigRegionScheduler();
+
+        var batch = scheduler.NextBatch(Focus()).ToArray();
+
+        // Nothing is in view, so it goes by distance to the pivot (chunk 0,0), ties by index.
+        var expected = Enumerable.Range(0, BigRegionSide * BigRegionSide)
+            .OrderBy(chunk => ((chunk % BigRegionSide) * (chunk % BigRegionSide)) + ((chunk / BigRegionSide) * (chunk / BigRegionSide)))
+            .ThenBy(chunk => chunk)
+            .Take(Limits.UploadsPerFrameMax)
+            .ToArray();
+        Assert.Equal(expected, batch);
+    }
+
+    [Fact]
+    public void NextBatch_ARegionOf4096DirtyChunksOnceWarm_AllocatesNothing()
+    {
+        var scheduler = BigRegionScheduler();
+        _ = scheduler.NextBatch(Focus()).Length;
+        _ = scheduler.NextBatch(Focus()).Length;
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _ = scheduler.NextBatch(Focus()).Length;
+
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+    }
+
     // A region cut short by the east edge must not read on into the first chunks of the next row.
     [Fact]
     public void NextBatch_ARegionCutByTheEastEdge_DoesNotTakeChunksOfTheNextRow()
