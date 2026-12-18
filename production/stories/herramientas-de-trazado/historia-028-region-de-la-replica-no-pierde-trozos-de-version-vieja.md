@@ -45,7 +45,11 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Exigido**: test xUnit escrito antes que el arreglo (CA-H028-1 y 2, con firmas que compilan).
-**Fallo inicial**: esperado — `Assert.True() Failure` en `HasArrived(chunk)` (CA-H028-1) y `Assert.Null() Failure: Value: CaptureOutcome { Error = "Chunks … have not arrived from the publication." }` sobre `outcome.Error`; el trozo de versión 0 o ≤ origen no llega. Si no falla, el hallazgo se descarta y se anota aquí.
+**Fallo inicial** (hallazgo 3 CONFIRMADO, no descartado):
+- Comando: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RegionLayersAreApplied|FullyQualifiedName~AtOrBeforeTheSnapshotOrigin"`
+- `CaptureBuilderTests.Build_RegionChunksWithAVersionAtOrBeforeTheSnapshotOrigin_HaveArrived` (CA-H028-1): `Assert.Null() Failure: Value is not null · Expected: null · Actual: "Chunks 5, 6 have not arrived from the publication."` (los trozos de versión 0 y 5, con origen 10).
+- `ViewMirrorTests.RegionLayersAreAppliedWhateverTheirVersionButTheOthersKeepTheOriginFilter` (CA-H028-3): `Assert.Equal() Failure: Values differ · Expected: 7 · Actual: 0`.
+- Firma añadida para compilar: `MirrorLayer<T>(id, chunkCount, ignoresOrigin = false)` sin comportamiento.
 
 ## Dependencias
 - Depende de: 015b-3 y render 029 (hechas).

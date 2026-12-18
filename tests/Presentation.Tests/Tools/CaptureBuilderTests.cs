@@ -154,6 +154,35 @@ public class CaptureBuilderTests
         Assert.True(chunk.IsColumnLocked(0));
     }
 
+    [Fact]
+    public void Build_RegionChunksWithAVersionAtOrBeforeTheSnapshotOrigin_HaveArrived()
+    {
+        const int NeverEdited = 5;
+        const int EditedBeforeTheOrigin = 6;
+        var declared = _builder.Declare([Plan], ViewInterest.None) with { NeedsFullSnapshot = true };
+        _region.UnionWith(AroundThePlan);
+        _step = 10;
+        _registry.StandAt(ContextOf(10));
+        _registry.View.SetInterest(declared);
+        Assert.True(_registry.PublishBetweenSteps());
+        ApplyView();
+        _regionVersion[NeverEdited] = 0;
+        _regionVersion[EditedBeforeTheOrigin] = 5;
+
+        PublishAndApply(12, AroundThePlan);
+        var outcome = _builder.Build([Plan]);
+
+        Assert.Null(outcome.Error);
+        Assert.NotNull(outcome.Capture);
+    }
+
+    private void ApplyView()
+    {
+        var publication = Take(_registry.View);
+        _builder.Apply(publication);
+        _registry.View.Release(publication);
+    }
+
     private PublishedObjects PublishAndApply(long step, IEnumerable<int> chunks)
     {
         _step = step;
@@ -175,14 +204,15 @@ public class CaptureBuilderTests
         foreach (var chunk in _region)
         {
             writer.AddChunk<int>(Relief, chunk, _step, Filled(ReliefOfChunk + chunk));
-            writer.AddRegionChunk<byte>(Occupancy, chunk, _step, Filled<byte>(2));
-            writer.AddRegionChunk<byte>(ColumnLock, chunk, _step, ColumnLockOf());
-            writer.AddRegionChunk<byte>(TopSubstrate, chunk, _step, Filled<byte>(1));
-            writer.AddRegionChunk<int>(TopThicknessLayer, chunk, _step, Filled(TopThickness));
-            writer.AddRegionChunk<byte>(BottomSubstrate, chunk, _step, Filled<byte>(2));
-            writer.AddRegionChunk<int>(BottomTop, chunk, _step, Filled(50));
-            writer.AddRegionChunk<ushort>(FillCount, chunk, _step, FillCountOf());
-            writer.AddRegionChunk<ColumnFill>(FillAt0, chunk, _step, Filled(new ColumnFill(1, true, 40)));
+            var version = _regionVersion.GetValueOrDefault(chunk, _step);
+            writer.AddRegionChunk<byte>(Occupancy, chunk, version, Filled<byte>(2));
+            writer.AddRegionChunk<byte>(ColumnLock, chunk, version, ColumnLockOf());
+            writer.AddRegionChunk<byte>(TopSubstrate, chunk, version, Filled<byte>(1));
+            writer.AddRegionChunk<int>(TopThicknessLayer, chunk, version, Filled(TopThickness));
+            writer.AddRegionChunk<byte>(BottomSubstrate, chunk, version, Filled<byte>(2));
+            writer.AddRegionChunk<int>(BottomTop, chunk, version, Filled(50));
+            writer.AddRegionChunk<ushort>(FillCount, chunk, version, FillCountOf());
+            writer.AddRegionChunk<ColumnFill>(FillAt0, chunk, version, Filled(new ColumnFill(1, true, 40)));
         }
     }
 
