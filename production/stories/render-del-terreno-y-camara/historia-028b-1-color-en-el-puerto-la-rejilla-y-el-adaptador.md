@@ -1,7 +1,7 @@
 # Historia 028b-1: Colores por sustrato: puerto, rejilla y adaptador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (027 y 028a ya Implementadas). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: `ITerrainColourTarget`/`PaintColour`/`SubstratePalette` existen (028a); `TerrainRenderGrid` solo tiene `FillBlock` de alturas y `Terrain3DView`/`TerrainBuildSource` no tienen color: 4 archivos de producción confirmados. Comparte `Terrain3DView.cs` con la 019b-4 (recorte vertical, solo si encuentra trozos que faltan): no lanzar a la vez que ella. P-T en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak; pide una captura de no regresión
+> **Estado**: Implementada (2026-12-18, sesión r285-render-028b-1; falta `/story-done`). Antes: Lista (027 y 028a ya Implementadas). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: `ITerrainColourTarget`/`PaintColour`/`SubstratePalette` existen (028a); `TerrainRenderGrid` solo tiene `FillBlock` de alturas y `Terrain3DView`/`TerrainBuildSource` no tienen color: 4 archivos de producción confirmados. Comparte `Terrain3DView.cs` con la 019b-4 (recorte vertical, solo si encuentra trozos que faltan): no lanzar a la vez que ella. P-T en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`. Sin hash montado ni soak; pide una captura de no regresión
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -47,7 +47,19 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación para CA-H028b1-1; captura de no regresión.
 **Fallo inicial** (lo rellena /dev-story):
+Con firmas que compilan (`FillColourBlock` vacío; `TerrainBuildSource.Colours` que siempre devuelve `null`), en `tests/Presentation.Tests`:
+- CA-H028b1-1 `TerrainRenderGridTests.EveryCellOfTheGrid_IsPainted_WithTheColourOfTheNearestMapCell` (2 casos, mapa real 2000 y 80 × 48): `Cell (1, 0) is PaintColour { Red = 0, Green = 0, Blue = 0 }, not PaintColour { Red = 1, Green = 0, Blue = 1 }.` (commit `dd3d887a`).
+- CA-H028b1-2 `TerrainBuildSourceTests.ASourceWithColours_CarriesTheFeedItWasGiven`: `Assert.Same() Failure: Values are not the same instance` (commit `310dbb15`); `ASourceWithoutColours_HasNoFeed` pasa antes y después (no regresión).
+- CA-H028b1-3 (adaptador) no se puede probar en xUnit sin el motor: su comportamiento sin paleta se comprueba con la captura, y la parte con paleta queda para 028b-2 (que la conecta). Es el límite de la historia tipo Integración.
 **Verde final** (lo rellena /dev-story):
+- `dotnet test TheGrass.sln --filter "Category!=Slow"` en el proyecto Presentation: 1628/1628 (incluye `Terrain3DIsolationTests`); `dotnet build` 0 warnings; `dotnet format --verify-no-changes` limpio; `tools/comprobar-premisas.ps1` sin hallazgos. Simulation no se ha tocado (hash igual). Commits: `dd3d887a` test, `b0f416e5` feat rejilla, `310dbb15` test, `b6c8482a` feat adaptador.
+- CA-H028b1-4, captura de no regresión: `production/informes/capturas/2026-12-18-render-028b-1-valle-semilla-1-sin-paleta.png` (Godot 4.7.2 con `--path` a este worktree, semilla 1, Debug, 1.152 × 648). **Qué debe mirar el usuario**: que es el mismo valle de `2026-12-18-render-019a-valle-semilla-1.png` (cauce con terrazas, relieve sombreado, plano gris de Terrain3D alrededor); está más alejada porque la cámara arranca cerca y se retiró con `Minus`. Sin paleta no hay color nuevo: debe verse igual que antes.
+
+## Revisión de código
+Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainRenderGrid.cs, TerrainBuildSource.cs, Terrain3DView.cs (filtro previo: `comprobar-premisas.ps1` sin hallazgos, batería rápida en verde)
+1. El camino de color del adaptador no se ha ejercido contra el motor (la partida aún no pasa paleta): `color_map` de la región, el tipo de mapa `2` y la opacidad `128` de una región en blanco son lo que dicen la extensión y el sombreador, no una medición — Consecuencia: si el motor crea el mapa de color vacío o con otro formato, `BlitRect` no escribiría nada o fallaría en la primera partida con paleta — Propuesta: comprobarlo en 028b-2 (captura con paleta); no hay corrección que hacer aquí.
+2. `Terrain3DView.cs` pasa de 260 a 295 líneas y `WriteColourBlock` repite la forma de `WriteBlock`; `WriteWholeColours` repite la conversión sustrato→color de la bomba — Consecuencia: ninguna hoy, es mantenimiento — Propuesta: deuda menor, extraer cuando entre un tercer tipo de mapa (control/agua).
+3. Sin sugerencias de arquitectura ni de determinismo: sin `Godot` en Presentation, sin números de diseño nuevos (los dos valores técnicos del motor llevan su comentario), sin asignación por fotograma (nombres `StringName` y listas de argumentos estáticos, como pide render 030), `UploadScheduler` intacto.
 
 ## Dependencias
 - Depende de: [027](historia-027-media-celda-del-terreno.md) y [028a](historia-028a-paleta-y-puerto-de-colores-por-sustrato.md). No necesita la escena.
