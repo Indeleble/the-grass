@@ -40,6 +40,21 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terrain.TerrainViewLayers",
     ];
 
+    // What the view needs to confirm a roads plan (herramientas 016, ADR-0016 D7 and D8): it arms the command with its
+    // sections, their plan mode and profile mode, and evaluates with the evaluator of the owner. Values and a
+    // reader of rules only, named one by one: no other type of the roads.
+    private static readonly string[] ConfirmsARoadsPlan =
+    [
+        "TheGrass.Simulation.Roads.BuildRoadCommand",
+        "TheGrass.Simulation.Roads.BuildRoadSection",
+        "TheGrass.Simulation.Roads.BuildRoads",
+        "TheGrass.Simulation.Roads.RoadPlan",
+        "TheGrass.Simulation.Roads.RoadPlanSection",
+        "TheGrass.Simulation.Roads.RoadPlanMode",
+        "TheGrass.Simulation.Roads.RoadProfileMode",
+        "TheGrass.Simulation.Roads.RoadPlanEvaluator",
+    ];
+
     // The step planner lives in Presentation and drives the runner (ADR-0002 D7 and D8). Named one by one:
     // none of these hands out working state.
     private static readonly string[] DrivesTheRunner =
@@ -188,10 +203,7 @@ public partial class ArchitectureTests
             }
 
             var name = $"{metadata.GetString(reference.Namespace)}.{metadata.GetString(reference.Name)}";
-            if (!IsViewName(name) && !DrivesTheRunner.Contains(name) && !MountsTheCapture.Contains(name)
-                && !name.StartsWith(SharedGeometry, StringComparison.Ordinal)
-                && !name.StartsWith(PlanPreview, StringComparison.Ordinal)
-                && !IsId(simulation.GetType(name, throwOnError: true)!))
+            if (!IsNamedByName(name) && !IsId(simulation.GetType(name, throwOnError: true)!))
             {
                 found.Add(name);
             }
@@ -199,6 +211,13 @@ public partial class ArchitectureTests
 
         return found;
     }
+
+    // What the view may name by its name: the views, the lists of types named one by one and the shared namespaces.
+    private static bool IsNamedByName(string name) =>
+        IsViewName(name) || DrivesTheRunner.Contains(name) || MountsTheCapture.Contains(name)
+        || ConfirmsARoadsPlan.Contains(name)
+        || name.StartsWith(SharedGeometry, StringComparison.Ordinal)
+        || name.StartsWith(PlanPreview, StringComparison.Ordinal);
 
     // An id names an entity without giving its state, and the publications carry them.
     private static bool IsId(Type type) =>
