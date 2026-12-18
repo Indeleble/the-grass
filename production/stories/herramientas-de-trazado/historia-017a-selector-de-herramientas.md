@@ -1,7 +1,7 @@
 # Historia 017a: El selector de herramientas en pantalla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (2026-12-18: espera a la 017p, los perfiles de herramienta en `controls.jsonc`; el trabajo hecho —escena, script, textos y cableado— está en la rama `sesion/r293-herramientas-017a`, que traerá `main` con `git merge main` y seguirá) (antes: Lista; render 018 Hecha; render 019a Implementada e integrada; ver choque con 019b-3). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 5 archivos en orden; `src/Game/Valley/` ya existe (`Valley.tscn`, `ValleyView.cs`); `src/Game/Tools/` y `tools.po` no
+> **Estado**: Lista (render 018 Hecha; render 019a Implementada e integrada; ver choque con 019b-3). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 5 archivos en orden; `src/Game/Valley/` ya existe (`Valley.tscn`, `ValleyView.cs`); `src/Game/Tools/` y `tools.po` no
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
