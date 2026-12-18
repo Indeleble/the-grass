@@ -173,6 +173,15 @@ public sealed class CaptureReadersTests
     }
 
     [Fact]
+    public void CapturedChunk_ACellWithMoreFillsThanLayers_IsRefused()
+    {
+        var (ground, column) = LayersOf(new TerrainChunk(3));
+
+        Assert.Throws<ArgumentException>(
+            () => new CapturedChunk(new TerrainChunk(3), ground, column with { FillsByDepth = [] }));
+    }
+
+    [Fact]
     public void Readers_OfferNoWater_AndNoReadingTheTaxationDoesNotUse()
     {
         IWorldReaders readers = new CaptureReaders(Capture());

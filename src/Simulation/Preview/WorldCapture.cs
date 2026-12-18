@@ -45,6 +45,10 @@ public sealed class CapturedChunk
             CopyOf(column.BottomTop, nameof(column)),
             CopyOf(column.FillCount, nameof(column)),
             [.. column.FillsByDepth.Select(fills => CopyOf(fills, nameof(column)))]);
+        if (_column.FillCount.Max() > _column.FillsByDepth.Count)
+        {
+            throw new ArgumentException("A cell has fills at a depth that no layer holds.", nameof(column));
+        }
     }
 
     public TerrainChunk Chunk { get; }
