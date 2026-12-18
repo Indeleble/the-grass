@@ -212,17 +212,10 @@ public sealed class CaptureEarthworksReaderTests
         private TargetCell[] Cut() =>
             [.. Strip.Select(cell => new TargetCell(cell, new Elevation(_grid.Surface(cell).Units - _depth)))];
 
-        private static PlanEvaluation Evaluate(IWorldReaders readers)
+        private PlanEvaluation Evaluate(IWorldReaders readers)
         {
             var evaluation = new PlanEvaluation();
-            new RoadPlanEvaluator(RoadRulesOfData.Rules).Evaluate(
-                new RoadPlan(
-                [
-                    new(new Stroke(
-                        [new(new(100_000, 80_000)), new(new(100_000, 120_000))], [default(Primitive)]), RoadWidthMm),
-                ]),
-                readers,
-                evaluation);
+            new RoadPlanEvaluator(RoadRulesOfData.Rules).Evaluate(_plan, readers, evaluation);
             return evaluation;
         }
 
