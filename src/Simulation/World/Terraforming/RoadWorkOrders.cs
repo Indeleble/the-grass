@@ -106,6 +106,16 @@ public sealed class RoadWorkOrders(
         RoadGroupId group,
         ReadOnlySpan<TargetCell> surface,
         ImmutableArray<JunctionPlatform> platforms = default,
+        ImmutableArray<RoadNodeCells> nodes = default) =>
+        EvaluateWith(validation, group, surface, platforms, nodes);
+
+    /// <summary>The same evaluation over any validation: the state's and a capture's give one answer
+    /// (ADR-0016, D8).</summary>
+    internal static WorkOrderEvaluation EvaluateWith(
+        WorkOrderValidation validation,
+        RoadGroupId group,
+        ReadOnlySpan<TargetCell> surface,
+        ImmutableArray<JunctionPlatform> platforms = default,
         ImmutableArray<RoadNodeCells> nodes = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(group.Value, nameof(group));
