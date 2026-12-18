@@ -1,7 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://Valley/ValleyView.cs" id="1_view"]
 [ext_resource type="Script" path="res://Terrain/Terrain3DView.cs" id="2_terrain"]
+
+[ext_resource type="Script" path="res://Valley/CameraNode.cs" id="3_camera"]
+[ext_resource type="Script" path="res://Valley/PivotMarker.cs" id="4_marker"]
+[ext_resource type="Script" path="res://Input/GodotInputAdapter.cs" id="5_input"]
 
 [sub_resource type="Environment" id="Environment_valley"]
 background_mode = 1
@@ -17,6 +21,13 @@ script = ExtResource("1_view")
 script = ExtResource("2_terrain")
 
 [node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("3_camera")
+
+[node name="PivotMarker" type="MeshInstance3D" parent="."]
+script = ExtResource("4_marker")
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("5_input")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.5, 0.8, 0)

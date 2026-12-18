@@ -103,6 +103,17 @@ public sealed class CameraControllerTests
     }
 
     [Fact]
+    public void RightDrag_StartedOverTheInterface_IsNotOfTheCamera()
+    {
+        _controller.PointerMoved(Middle);
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true, overInterface: true);
+        _controller.PointerMoved(new ScreenPoint(700, 400));
+        _controller.PointerMoved(new ScreenPoint(701, 400));
+
+        Assert.Equal(new CameraState(2000, 2000, 150, 0, 45), Desired);
+    }
+
+    [Fact]
     public void LeftDrag_IsNotOfTheCamera()
     {
         Drag(PointerButton.Left, Middle, new ScreenPoint(700, 400));

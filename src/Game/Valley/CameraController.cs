@@ -50,6 +50,13 @@ public sealed class CameraController
 
     public ClipPlanes Clip => CameraClipping.For(_settings, Rig.Effective.DistanceM);
 
+    /// <summary>The effective camera of this frame as a value (position and view), for the node to copy to the engine.</summary>
+    public CameraProjection Projection => new(Rig.Effective, Rig.PivotHeightM, _viewport, Clip);
+
+    public double FieldOfViewDeg => _settings.FieldOfViewDeg;
+
+    public int ViewHeightPx => _viewport.HeightPx;
+
     /// <summary>The point of the ground an orbit turns around, for its mark; null when none is going on.</summary>
     public Vector3? OrbitPoint => _gestures.OrbitPoint;
 
@@ -70,12 +77,13 @@ public sealed class CameraController
         }
     }
 
-    public void ButtonChanged(PointerButton button, ScreenPoint point, KeyModifiers modifiers, bool down)
+    public void ButtonChanged(
+        PointerButton button, ScreenPoint point, KeyModifiers modifiers, bool down, bool overInterface = false)
     {
         _cursor = point;
         if (down)
         {
-            _recognizer.Press(button, point, modifiers);
+            _recognizer.Press(button, point, modifiers, overInterface);
             return;
         }
 
