@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 38 ejecutables y 3 partidas (019, 023 y 028b, que quedan como índice); 029 añadida y 028b partida el 2026-12-17; 030 añadida el 2026-12-18
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 38 ejecutables y 3 partidas (019, 023 y 028b, que quedan como índice); 029 añadida y 028b partida el 2026-12-17; 030 añadida el 2026-12-18; 031 añadida el 2026-12-18 (abierta por la medida de la 019c)
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-12b (las fichas anteriores conservan la versión con la que se escribieron) · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11. 027 añadida, 019 y 023 partidas y 028a-028b añadidas el 2026-12-16.
@@ -66,7 +66,8 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019b-2 | Conversión de datos y controlador de la cámara | Lógica | Hecha | 0011, 0017, 0029 | P-S |
 | 019b-3 | La cámara en pantalla | Visual | Hecha | 0011, 0017, 0029 | P-T, P-S |
 | 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Hecha | 0017 | P-T |
-| 019c | Presupuesto de fotograma del valle | Integración | Lista (readiness 2026-12-18 OK) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
+| 019c | Presupuesto de fotograma del valle | Integración | Implementada (CA-6 pendiente del usuario; abre la 031) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
+| 031 | Subida del terreno con miles de trozos sucios (abierta por el CA-H019c-5) | Lógica | Lista | 0017 | — |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
