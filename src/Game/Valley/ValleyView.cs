@@ -1,6 +1,7 @@
 using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Terrain;
+using TheGrass.Game.Text;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Valley;
@@ -21,12 +22,17 @@ public partial class ValleyView : Node3D
     private ValleyTerrainFeed? _feed;
     private UploadFocus _focus;
     private ValleyFrameProbe? _probe;
+    private GameTexts _texts = null!;
+    private ClockLabel _clockLabel = null!;
 
     public override void _Ready()
     {
         _terrain = GetNode<Terrain3DView>("Terrain");
         _camera = GetNode<CameraNode>("Camera");
         _host = GetNode<SessionHost>("/root/SessionHost");
+        _texts = GetNode<GameTexts>("/root/Texts");
+        _clockLabel = new ClockLabel();
+        AddChild(_clockLabel);
 
         // Only the command line creates the probe of the frame budget (story 019c); without it there is none.
         if (ValleyFrameProbe.IsRequested())
@@ -74,6 +80,7 @@ public partial class ValleyView : Node3D
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
         _camera.Attach(new TerrainHeightSampler(relief, layout), layout, game);
+        _clockLabel.Attach(game.Clock, _texts.Catalogue);
         _probe?.Attach(ProbeSetupOf(view, limits, relief, layout));
     }
 
