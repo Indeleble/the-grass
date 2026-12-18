@@ -62,9 +62,9 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019 | Escena del valle (índice de 019a a 019c) | Visual | Partida | 0011, 0017, 0019 | P-S |
 | 019a | El valle en pantalla (primer hito) | Visual | Implementada | 0017, 0010, 0019, 0029 | P-S (concedido, D128) |
 | 019b | La cámara en el valle (índice de 019b-1 a 019b-4) | Visual | Partida | 0011, 0017, 0029 | P-T, P-S |
-| 019b-1 | Umbrales de los gestos en datos | Datos | Lista | 0011 | — |
-| 019b-2 | Conversión de datos y controlador de la cámara | Lógica | Bloqueada (019b-1) | 0011, 0017, 0029 | P-S |
-| 019b-3 | La cámara en pantalla | Visual | Bloqueada (019b-2) | 0011, 0017, 0029 | P-T, P-S |
+| 019b-1 | Umbrales de los gestos en datos | Datos | Implementada | 0011 | — |
+| 019b-2 | Conversión de datos y controlador de la cámara | Lógica | Implementada | 0011, 0017, 0029 | P-S |
+| 019b-3 | La cámara en pantalla | Visual | Lista | 0011, 0017, 0029 | P-T, P-S |
 | 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Bloqueada (019b-3) | 0017 | P-T |
 | 019c | Presupuesto de fotograma del valle | Integración | Bloqueada (019b-3; readiness 2026-12-18 OK) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |

@@ -1,7 +1,7 @@
 # Historia 019b-3: La cámara en pantalla
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la 019b-2; 019a Implementada e integrada el 2026-12-18; permiso P-S concedido el 2026-12-17, D128)
+> **Estado**: Lista (019b-2 Implementada e integrada el 2026-12-18; 019a Implementada e integrada el 2026-12-18; permiso P-S concedido el 2026-12-17, D128)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
