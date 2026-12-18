@@ -20,12 +20,19 @@ public partial class ValleyView : Node3D
     private TerrainUploader? _uploader;
     private ValleyTerrainFeed? _feed;
     private UploadFocus _focus;
+    private ValleyFrameProbe? _probe;
 
     public override void _Ready()
     {
         _terrain = GetNode<Terrain3DView>("Terrain");
         _camera = GetNode<CameraNode>("Camera");
         _host = GetNode<SessionHost>("/root/SessionHost");
+
+        // Only the command line creates the probe of the frame budget (story 019c); without it there is none.
+        if (ValleyFrameProbe.IsRequested())
+        {
+            _probe = new ValleyFrameProbe(() => _camera.GlobalPosition.Y);
+        }
     }
 
     public override void _Process(double delta)
@@ -41,10 +48,18 @@ public partial class ValleyView : Node3D
             return;
         }
 
-        _feed.Frame(in _focus);
+        var uploaded = _feed.Frame(in _focus);
+        if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
+        {
+            GetTree().Quit();
+        }
     }
 
-    public override void _ExitTree() => _uploader?.Dispose();
+    public override void _ExitTree()
+    {
+        _uploader?.Dispose();
+        _probe?.Dispose();
+    }
 
     private void Start(HostedGame game)
     {
@@ -59,6 +74,28 @@ public partial class ValleyView : Node3D
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
         _camera.Attach(new TerrainHeightSampler(relief, layout), layout, game);
+        _probe?.Attach(ProbeSetupOf(view, limits, relief, layout));
+    }
+
+    // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe.
+    private ValleyProbeSetup ProbeSetupOf(
+        TerrainView view, UploadLimits limits, MirrorLayer<int> relief, TerrainHeightLayout layout)
+    {
+        var chunkSide = layout.ChunkSideCells;
+        var uploadLayout = new UploadLayout(
+            layout.WidthCells / chunkSide,
+            layout.HeightCells / chunkSide,
+            RegionSizeCells / chunkSide,
+            chunkSide * layout.CellSideMetres);
+        return new ValleyProbeSetup(
+            view.FrameRateMedianMinHz,
+            view.FrameTimeP99MaxMs,
+            new TerrainUploadPump(relief, limits, uploadLayout),
+            relief.Id,
+            _terrain,
+            uploadLayout,
+            _focus,
+            GetViewport().GetVisibleRect().Size);
     }
 
     private sealed class UploaderDraw(TerrainUploader uploader) : ITerrainDraw

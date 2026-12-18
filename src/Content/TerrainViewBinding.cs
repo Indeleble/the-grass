@@ -12,12 +12,16 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="SubstrateColours">The colour of each substrate, by its id.</param>
 /// <param name="RoadFieldCellMm">The distance between two samples of the road field.</param>
 /// <param name="RoadFieldMarginMm">How far from the edge of a road the field keeps its distance.</param>
+/// <param name="FrameRateMedianMinHz">The median frame rate the valley on screen must reach.</param>
+/// <param name="FrameTimeP99MaxMs">The longest frame, at the 99th percentile, the valley on screen may take.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
     IReadOnlyDictionary<string, TerrainColour> SubstrateColours,
     int RoadFieldCellMm,
-    int RoadFieldMarginMm);
+    int RoadFieldMarginMm,
+    int FrameRateMedianMinHz,
+    int FrameTimeP99MaxMs);
 
 /// <summary>How the parameters of the drawn terrain are loaded from data/.</summary>
 public static class TerrainViewBinding
@@ -54,7 +58,9 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "uploads_per_frame_max"),
             colours,
             IntegerOf(entry.Value, "road_field_cell_mm"),
-            IntegerOf(entry.Value, "road_field_margin_mm"));
+            IntegerOf(entry.Value, "road_field_margin_mm"),
+            IntegerOf(entry.Value, "frame_rate_median_min_hz"),
+            IntegerOf(entry.Value, "frame_time_p99_max_ms"));
     }
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.
