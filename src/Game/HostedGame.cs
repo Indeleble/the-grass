@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Content;
 using TheGrass.Presentation.Time;
+using TheGrass.Presentation.View;
 
 // One by one: these are all that Game may name of the simulation besides publications and commands.
 using GameSession = TheGrass.Simulation.Session.GameSession;
@@ -38,6 +39,12 @@ public sealed class HostedGame : IDisposable
     }
 
     public GameSession Session { get; }
+
+    /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
+    public LoadedContent Content { get; } = null!;
+
+    /// <summary>The map as the view draws it.</summary>
+    public TerrainHeightLayout TerrainLayout { get; }
 
     public ThreadedSimulationRunner Runner { get; }
 
