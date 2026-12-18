@@ -153,6 +153,8 @@ public sealed record RoadMovementParameters : IContentRecord
 
     public required double RescueMaxRadiusM { get; init; }
 
+    public int SiteWaterCadenceSteps { get; init; }
+
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);

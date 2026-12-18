@@ -49,7 +49,7 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: test xUnit que carga el valor, escrito antes que el cambio y en verde.
-**Fallo inicial** (lo rellena /dev-story): —
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RoadSiteWaterCadenceDataTests"` — 5 fallan, 2 pasan. `BaseData_SiteWaterCadence_HasTheProvisionalValue`: `Assert.Equal() Failure: Expected: 15 / Actual: 0`; `WriteCanonical_..._HaveDifferentHashes`: `Assert.NotEqual() Failure: Strings are equal`; `Load_..._IsAccepted("5"/"60")`: `key not allowed` (el esquema aún no la admite); `Load_...MissingOrOutOfRange(null)`: `Assert.IsType() Failure: Value is null` (no se rechaza la clave ausente).
 **Verde final** (lo rellena /dev-story): —
 
 ## Dependencias
