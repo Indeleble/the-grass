@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
@@ -191,13 +192,13 @@ public class ConfirmWorkOrderTests
     [Fact]
     public void Validation_ReadsNothingOfTheWater()
     {
-        var read = typeof(WorkOrderValidation).GetConstructors().Single().GetParameters()
+        var read = typeof(WorkOrderValidation).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).Single().GetParameters()
             .Select(parameter => parameter.ParameterType)
             .ToArray();
 
         Assert.Equal(
             [typeof(ITerrainReader), typeof(IReadOnlyList<Substrate>), typeof(TerraformingParameters),
-                typeof(WorkOrders), typeof(ISurplusForecast), typeof(ClearingOfStores)],
+                typeof(IWorkOrderSites), typeof(ISurplusForecast), typeof(IStoreSites)],
             read);
     }
 
