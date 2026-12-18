@@ -40,6 +40,8 @@ public sealed class GameClock : IDisposable
 
     public void Pause() => _asked.Add(new TimeInput(TimeAction.Pause));
 
+    public void Toggle() => _asked.Clear();
+
     /// <param name="speed">Index in 'speeds'; choosing a speed also resumes.</param>
     public void ChooseSpeed(int speed) => _asked.Add(new TimeInput(TimeAction.ChooseSpeed, speed));
 

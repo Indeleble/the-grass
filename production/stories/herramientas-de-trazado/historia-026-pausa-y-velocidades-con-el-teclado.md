@@ -1,7 +1,7 @@
 # Historia 026: Pausa y velocidades con el teclado
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (render 019b-3, 019a y la remedición del p99 de la 017 Hechas el 2026-12-18; `CameraNode` y `ValleyView` existen; sin preguntas para el usuario). La parte sin Godot (CA-H026-1 a 4) no depende de render y puede hacerse antes: ver nota
+> **Estado**: En curso (antes Lista: render 019b-3, 019a y la remedición del p99 de la 017 Hechas el 2026-12-18; `CameraNode` y `ValleyView` existen; sin preguntas para el usuario). La parte sin Godot (CA-H026-1 a 4) no depende de render y puede hacerse antes: ver nota
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -55,7 +55,7 @@
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación (CA-H026-1 a 4); comprobación en el valle para CA-H026-5; hash del día 1 para CA-H026-6. Sin soak: no cambia la simulación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~TimeActionsTests"` con firmas vacías (`TimeActions.Handle` devuelve falso, `GameClock.Toggle` no encola): 6 fallan, 5 pasan (los negativos, esperados). `PauseToggle_WhenRunning_PausesInTheNextFrame`: `Assert.Equal() Failure: Expected: Paused / Actual: Running`; `SpeedKey_ChoosesTheSpeedAndRuns` (speed_1, speed_3, speed_5): `Assert.True() Failure: Expected: True / Actual: False`; y los de reanudar desde pausa y desde pausa automática, por la misma razón.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
