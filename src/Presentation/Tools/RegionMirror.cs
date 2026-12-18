@@ -64,13 +64,19 @@ public sealed class RegionMirror
     public bool HasArrived(int chunk) =>
         _hasRelief.Contains(chunk) && _hasOccupancy.Contains(chunk) && _hasLock.Contains(chunk) && _hasColumn.Contains(chunk);
 
+    /// <summary>How many fills deep the columns of the replica may be.</summary>
+    public int FillDepths => _fills.Length;
+
+    /// <summary>Whether a column of the chunk, which has arrived, holds more fills than the replica has layers for.</summary>
+    public bool IsTooDeep(int chunk) => _fillCount.Chunk(chunk).ToArray().Max() > _fills.Length;
+
     /// <summary>A copy of the chunk, or the one already taken if none of its layers changed since.</summary>
-    /// <exception cref="InvalidOperationException">The chunk has not arrived, or its column is deeper than the replica.</exception>
+    /// <exception cref="InvalidOperationException">The chunk has not arrived or is too deep: the caller asks first.</exception>
     public CapturedChunk Take(int chunk)
     {
-        if (!HasArrived(chunk))
+        if (!HasArrived(chunk) || IsTooDeep(chunk))
         {
-            throw new InvalidOperationException($"Chunk {chunk} has not arrived in the replica.");
+            throw new InvalidOperationException($"Chunk {chunk} has not arrived in the replica, or is too deep for it.");
         }
 
         var versions = VersionsOf(chunk);
@@ -131,11 +137,6 @@ public sealed class RegionMirror
     {
         var counts = _fillCount.Chunk(chunk).ToArray();
         var depths = counts.Max();
-        if (depths > _fills.Length)
-        {
-            throw new InvalidOperationException($"Chunk {chunk} has columns {depths} fills deep; the replica holds {_fills.Length}.");
-        }
-
         var column = new ChunkColumnLayers(
             _topSubstrate.Chunk(chunk).ToArray(),
             _topThickness.Chunk(chunk).ToArray(),

@@ -78,6 +78,12 @@ public sealed class CaptureBuilder
             return new(null, $"Chunks {string.Join(", ", missing)} have not arrived from the publication.");
         }
 
+        var tooDeep = needed.Where(_replica.IsTooDeep).ToArray();
+        if (tooDeep.Length > 0)
+        {
+            return new(null, $"Chunks {string.Join(", ", tooDeep)} have a column deeper than {_replica.FillDepths} fills.");
+        }
+
         var capture = new WorldCapture(
             _step, _shape, needed.Select(_replica.Take), new CapturedObjects(_roads, _earthworks));
 
