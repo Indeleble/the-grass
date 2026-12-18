@@ -1,7 +1,7 @@
 # Historia 028b-2: Colores por sustrato, en el valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b-3 y 028b-1)
+> **Estado**: Lista (019b-3 Hecha; 028b-1 Implementada e integrada el 2026-12-18). Debe verificar con el motor el camino de color que la 028b-1 dejó sin ejercer: propiedad `color_map`, tipo de mapa 2, opacidad 128 de una región en blanco; y comprobar si `terrain_surface.gdshader` usa el mapa de color. Recontar archivos antes de empezar
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M

@@ -81,8 +81,8 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019a) | Visual | Hecha | 0017 | P-T |
 | 028a | Colores por sustrato: paleta y puerto | Lógica | Hecha | 0017, 0010 | — |
 | 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
-| 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Lista | 0017 | P-T |
-| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Bloqueada (019b-3, 028b-1) | 0017 | P-T, P-S |
+| 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Implementada | 0017 | P-T |
+| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Lista (recontar archivos) | 0017 | P-T, P-S |
 | 029 | `ViewMirror` tolera capas que no replica | Lógica | Hecha | 0010, 0011 | — |
 | 030 | Subida del terreno sin asignaciones (antes que la 019a) | Integración | Hecha | 0017 | P-T |
 
