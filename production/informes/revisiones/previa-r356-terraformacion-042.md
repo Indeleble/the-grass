@@ -31,5 +31,13 @@
 
 Hallazgos: 0 serios, 0 medios, 1 menor (R1).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso (2026-12-19, sesión r361-repaso-r356, solo lectura)
+- Commits repasados: `0cc42362` (refactor, borra `StockpileSurplus.Recover`, solo 17 líneas quitadas) y `ab31963e` (ficha). Sin compilar ni pasar tests (otra sesión compila); la ficha anota rápidas, lenta `World`, premisas y formato en verde.
+- **R1 cerrado.** `git grep` en la rama sobre `src`, `tests`, `tools` y `docs`: ninguna referencia a `Recover` (ni `nameof`, ni cadena para reflexión, ni `cref`); solo coinciden `Recovering…`/`Recovers…` de otros tests y DLL binarias de Terrain3D.
+- Sin código huérfano: `Spread`, `TargetFor`, `MakeAutomatic`, `IsFree` y `placement.CentreOf` siguen en uso desde `Deposit` (`StockpileSurplus.cs:101-106`); `materials`, `stockpiles` y `placement` también.
+- Comentarios ciertos: `WorkOrders.cs:214` y `SetAsideRelocation.cs:34` dicen que el muro terminado «devuelve su material» al demolerlo; tras la 042 `TakeDown` libera su reserva (`ApplySegmentHandler.cs:165-174`), que es lo que describen.
+- Ficha: 2 archivos de producción, bien contados; el párrafo nuevo coincide con el diff. Sin defectos nuevos.
+- Nota para la principal (fuera de la rama): `historia-032-2-ejecutar-la-bajada.md:26` (Lista) aún dice «`StockpileSurplus.Recover` desde la celda de la sección»; además la regla 9 de la especificación (`especificacion.md:167`), CA-94a y CA-106 dicen que la piedra recuperada «va al acopio más cercano», mientras que tras la 042 se queda libre donde estaba reservada. Conviene reescribir la nota de la 032-2 y decidir la redacción con el cruce H3.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
