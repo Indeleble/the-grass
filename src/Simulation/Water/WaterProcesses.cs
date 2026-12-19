@@ -153,21 +153,35 @@ public sealed class WaterRequests
     /// </summary>
     internal (WaterWithdrawal[] Withdrawals, WaterTransfer[] Transfers, WaterDeposit[] Deposits) Close()
     {
-        var closed = (Withdrawals(), OneDestinationPerKey(Transfers()), Deposits([.. _deposits, .. Granted()]));
-        _withdrawals.Clear();
-        _transfers.Clear();
-        _deposits.Clear();
-        _returns.Clear();
+        // Emptied whatever happens, so that a close that fails is not repeated on every step after it.
+        try
+        {
+            var overflowed = 0;
+            var tooLarge = new List<WaterTransferRejection>();
+            var withdrawals = Withdrawals(_ => overflowed++);
+            var transfers = OneDestinationPerKey(
+                Transfers(move => tooLarge.Add(new WaterTransferRejection(move, WaterTransferRejection.UnitsOverflow))),
+                tooLarge);
+            var deposits = Deposits(_deposits, _ => overflowed++);
+            var granted = Granted(deposits, () => overflowed++);
+            OverflowedRequests = overflowed;
 
-        return closed;
+            return (withdrawals, transfers, Deposits([.. deposits, .. granted], _ => overflowed++));
+        }
+        finally
+        {
+            _withdrawals.Clear();
+            _transfers.Clear();
+            _deposits.Clear();
+            _returns.Clear();
+        }
     }
 
     // The input keeps one transfer per source, system and requester. The first by destination goes, so that which is
     // left out does not depend on who asked first; the rest are only noted, and touch neither the ledger nor the water.
-    private WaterTransfer[] OneDestinationPerKey(WaterTransfer[] transfers)
+    private WaterTransfer[] OneDestinationPerKey(WaterTransfer[] transfers, List<WaterTransferRejection> rejected)
     {
         var kept = new List<WaterTransfer>(transfers.Length);
-        var rejected = new List<WaterTransferRejection>();
         foreach (var move in transfers)
         {
             if (kept.Count > 0 && SameKey(kept[^1], move))
@@ -179,20 +193,39 @@ public sealed class WaterRequests
             kept.Add(move);
         }
 
-        RejectedTransfers = rejected;
+        RejectedTransfers = [.. rejected
+            .OrderBy(rejection => TransferKey(rejection.Transfer))
+            .ThenBy(rejection => rejection.Transfer.Units)];
         return [.. kept];
     }
 
     private static bool SameKey(WaterTransfer first, WaterTransfer second) =>
         first.Source == second.Source && first.System == second.System && first.Requester == second.Requester;
 
-    // In canonical order, so that who is cut when a balance is not enough does not depend on who asked first.
-    private List<WaterDeposit> Granted()
+    // In canonical order, so that who is cut when a balance is not enough does not depend on who asked first. A return
+    // that would not fit beside what already reaches its cell is left out before the ledger grants it.
+    private List<WaterDeposit> Granted(WaterDeposit[] deposits, Action overflow)
     {
         var granted = new List<WaterDeposit>();
-        foreach (var give in Returns())
+        var position = 0;
+        var cell = -1;
+        var arriving = 0L;
+        foreach (var give in Returns(_ => overflow()))
         {
+            if (give.Cell.Value != cell)
+            {
+                cell = give.Cell.Value;
+                arriving = DepositedAt(deposits, cell, ref position);
+            }
+
+            if (arriving + give.Units > int.MaxValue)
+            {
+                overflow();
+                continue;
+            }
+
             var units = (int)_ledger.GrantCanonical(give.System, give.Units);
+            arriving += units;
             if (units > 0)
             {
                 granted.Add(new WaterDeposit(give.Cell, units));
@@ -202,12 +235,24 @@ public sealed class WaterRequests
         return granted;
     }
 
+    // The deposits are merged, one per cell and by cell, and the returns come by cell: the position only moves on.
+    private static int DepositedAt(WaterDeposit[] deposits, int cell, ref int position)
+    {
+        while (position < deposits.Length && deposits[position].Cell.Value < cell)
+        {
+            position++;
+        }
+
+        return position < deposits.Length && deposits[position].Cell.Value == cell ? deposits[position].Units : 0;
+    }
+
     // In closed form, so that the order of arrival does not change the hash, and with the systems by text id.
     internal void WriteState(ICanonicalWriter writer)
     {
-        var withdrawals = Withdrawals();
-        var transfers = Transfers();
-        var returns = Returns();
+        // What a close would leave out for not fitting is not part of the state.
+        var withdrawals = Withdrawals(_ => { });
+        var transfers = Transfers(_ => { });
+        var returns = Returns(_ => { });
         var named = withdrawals.Select(take => take.System)
             .Concat(transfers.Select(move => move.System))
             .Concat(returns.Select(give => give.System))
@@ -252,7 +297,7 @@ public sealed class WaterRequests
 
     private void WriteDeposits(ICanonicalWriter writer)
     {
-        var deposits = Deposits(_deposits);
+        var deposits = Deposits(_deposits, _ => { });
         writer.WriteCount(deposits.Length);
         foreach (var deposit in deposits)
         {
@@ -337,38 +382,55 @@ public sealed class WaterRequests
     }
 
     // Withdrawals are not summed by cell: each requester keeps its share (ADR-0020 D7).
-    private WaterWithdrawal[] Withdrawals() => Merged(
+    private WaterWithdrawal[] Withdrawals(Action<WaterWithdrawal> overflow) => Merged(
         _withdrawals,
         take => (take.Cell.Value, take.System, take.Requester),
-        (first, second) => first with { Units = checked(first.Units + second.Units) });
+        take => take.Units,
+        (take, units) => take with { Units = units },
+        overflow);
 
-    private WaterTransfer[] Transfers() => Merged(
-        _transfers,
-        move => (move.Source.Value, move.System, move.Requester, move.Destination.Value),
-        (first, second) => first with { Units = checked(first.Units + second.Units) });
+    private WaterTransfer[] Transfers(Action<WaterTransfer> overflow) => Merged(
+        _transfers, TransferKey, move => move.Units, (move, units) => move with { Units = units }, overflow);
 
-    private WaterReturn[] Returns() => Merged(
+    private static (int Source, int System, long Requester, int Destination) TransferKey(WaterTransfer move) =>
+        (move.Source.Value, move.System, move.Requester, move.Destination.Value);
+
+    private WaterReturn[] Returns(Action<WaterReturn> overflow) => Merged(
         _returns,
         give => (give.Cell.Value, give.System, give.Requester),
-        (first, second) => first with { Units = checked(first.Units + second.Units) });
+        give => give.Units,
+        (give, units) => give with { Units = units },
+        overflow);
 
-    private static WaterDeposit[] Deposits(List<WaterDeposit> deposits) => Merged(
+    private static WaterDeposit[] Deposits(List<WaterDeposit> deposits, Action<WaterDeposit> overflow) => Merged(
         deposits,
         deposit => deposit.Cell.Value,
-        (first, second) => first with { Units = checked(first.Units + second.Units) });
+        deposit => deposit.Units,
+        (deposit, units) => deposit with { Units = units },
+        overflow);
 
-    private static T[] Merged<T, TKey>(List<T> requests, Func<T, TKey> keyOf, Func<T, T, T> add)
+    // Requests of the same key add up, smallest first, so that the one that does not fit, left out and passed to
+    // overflow, is the largest whatever the order of arrival (historia 050).
+    private static T[] Merged<T, TKey>(
+        List<T> requests, Func<T, TKey> keyOf, Func<T, int> unitsOf, Func<T, int, T> withUnits, Action<T> overflow)
     {
         var merged = new List<T>(requests.Count);
-        foreach (var request in requests.OrderBy(keyOf))
+        foreach (var request in requests.OrderBy(keyOf).ThenBy(unitsOf))
         {
-            if (merged.Count > 0 && EqualityComparer<TKey>.Default.Equals(keyOf(merged[^1]), keyOf(request)))
+            if (merged.Count == 0 || !EqualityComparer<TKey>.Default.Equals(keyOf(merged[^1]), keyOf(request)))
             {
-                merged[^1] = add(merged[^1], request);
+                merged.Add(request);
                 continue;
             }
 
-            merged.Add(request);
+            var sum = (long)unitsOf(merged[^1]) + unitsOf(request);
+            if (sum > int.MaxValue)
+            {
+                overflow(request);
+                continue;
+            }
+
+            merged[^1] = withUnits(merged[^1], (int)sum);
         }
 
         return [.. merged];
