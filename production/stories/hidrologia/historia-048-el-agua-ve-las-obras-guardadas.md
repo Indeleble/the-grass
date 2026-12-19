@@ -15,7 +15,7 @@
 Producción: ≤ 4 propuestos por la revisión (`WaterSaving.cs`, `WaterProcesses.cs` y, si hace falta exponer las celdas editadas, `TerrainGrid*.cs`). Recontar contra `main`; si salen más de 5, partir.
 
 **Recuento contra `main` (2026-12-19, r355): 3 archivos de producción**, dentro del tope de 5 (confirmado al terminar):
-- `src/Simulation/Water/WaterProcesses.cs`: `WaterInputSources` lleva el lecho sobre el que se montó el solver (`MountedBed`) y `LoadedBedEdits`; `water.inputs` emite una vez lo pendiente de la carga junto con los cambios de la fase 1; el constructor rechaza un lecho de otra malla.
+- `src/Simulation/Water/WaterProcesses.cs`: `WaterInputSources` recibe el lecho sobre el que se montó el solver y lo guarda `LoadedBedEdits` hasta el primer paso; `water.inputs` emite una vez lo pendiente de la carga junto con los cambios de la fase 1; el constructor rechaza un lecho de otra malla.
 - `src/Simulation/Water/WaterSaving.cs`: `RebuildDerived` anota las celdas cuyo lecho efectivo difiere del montado.
 - `src/Simulation/Session/SessionWater.cs`: pasa a las fuentes el mismo `bed` con que construye el solver.
 No hace falta tocar `TerrainGrid*.cs`: `ITerrainReader.Effective` basta. Tests: `tests/Simulation.Tests/Session/SessionContinuityTests.cs` y `tests/Simulation.Tests/Water/WaterProcessesTests.cs`.
@@ -24,7 +24,7 @@ No hace falta tocar `TerrainGrid*.cs`: `ITerrainReader.Effective` basta. Tests: 
 Depende de: 007, 008, 015, 016, 029f (hechas). Registro: `hallazgos-abiertos.md` (r354). Bloquea: 047, 033b, 034b.
 
 ## Decisiones propias
-- La referencia es el lecho con que se construyó el solver (`MountedBed`, el `bed` de `SessionWater.Mount`), no `InitialTerrain.Surface`: es exacto aunque algo editara el terreno antes de montar el agua. Coste: se retiene un `Elevation[]` por celda (4 B/celda) durante la partida. Si pesa, alternativa: comparar con `InitialTerrain.Surface` (ya retenido por la petición), que hoy da lo mismo en una carga.
+- La referencia es el lecho con que se construyó el solver (`MountedBed`, el `bed` de `SessionWater.Mount`), no `InitialTerrain.Surface`: es exacto aunque algo editara el terreno antes de montar el agua. Coste: un `Elevation[]` por celda (4 B/celda) hasta el primer `water.inputs`, que lo suelta (m2 de la revisión previa); una carga solo entra en una sesión que no ha dado pasos.
 - Las celdas pendientes no se guardan: son derivadas; un guardado hecho justo tras cargar las recalcula al cargarse.
 - Orden: celdas ascendentes por índice (bucle sobre el arreglo); la unión con los cambios de la fase 1 la ordena y deduplica `WaterElevationEdits.From`.
 
@@ -54,12 +54,33 @@ Arreglo de la revisión (commit `test(hidrologia-048)` 377e5d4b): `WaterProcesse
 - `tools/comprobar-premisas.ps1` sobre los 3 archivos de producción: sin hallazgos.
 - Soak: no lanzado (prohibido por tiempo en esta sesión); la principal mide el día 1 (`--seed 1 --days 1`) al integrar.
 
+**Arreglos de la revisión previa (m1 y m2 de `previa-r355-hidrologia-048.md`)**
+
+Fallo inicial (commit `test` c13b2652, sin el arreglo):
+- m2: `WaterProcessesTests.FirstInput_ReleasesTheMountedBed(load: true/false)`: `Assert.False() Failure / Expected: False / Actual: True` en los dos casos: el lecho montado seguía vivo tras el primer paso.
+- m1: `WaterProcessesTests.FirstInputAfterALoad_JoinsTheLoadedEditsAndThoseOfPhaseOne` es un test de caracterización: la unión ya funcionaba y el test pasa con el código de entonces. Su fallo se demuestra por mutación (abajo).
+
+Mutaciones (2026-12-19, con el arreglo 62d4bcab aplicado y deshechas después; el árbol quedó limpio):
+- m1, `EditsOf` con solo `[.. resent]`: falla `FirstInputAfterALoad_JoinsTheLoadedEditsAndThoseOfPhaseOne` (1 con error, 2 superados).
+- m1, `EditsOf` con solo `[.. changed]`: falla el mismo test (1 con error, 2 superados).
+- m2, sin `_mountedBed = null;` en `LoadedBedEdits.Take()`: fallan los dos casos de `FirstInput_ReleasesTheMountedBed` (2 con error, 1 superado).
+
+Verde final (tras el `fix` 62d4bcab, sin otra sesión compilando):
+- `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Simulation 8682/8682. Presentation 1869/1870: falló `StepClockTests.Frame_RunningClock_AllocatesNothingOverSixHundredFrames(5)` (TD-520, intermitente); repetido aislado, `StepClockTests` 13/13.
+- Lentas: `Category=Slow&FullyQualifiedName~Water` 38/38; `~Session` 30/30.
+- `dotnet format --verify-no-changes`: sin cambios. Build sin warnings.
+- `tools/comprobar-premisas.ps1` sobre `WaterProcesses.cs` y `WaterSaving.cs`: sin hallazgos.
+
 ## Revisión de código
 Fecha: 2026-12-19 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `WaterProcesses.cs`, `WaterSaving.cs`, `SessionWater.cs` (autorrevisión; falta la independiente previa a integrar)
 1. `WaterProcesses` no comprobaba que `MountedBed` tuviera una cota por celda; con una lista corta, la carga dejaba celdas sin reenviar sin avisar — Consecuencia: divergencia silenciosa tras cargar si un montaje pasa otro lecho — Propuesta: arreglado en 377e5d4b (test) → 180dee60 (fix).
 2. El nuevo `EditsOf` reservaba una lista vacía en cada paso sin cambios — Consecuencia: basura por paso en el bucle de la simulación — Propuesta: arreglado en 112253c6 (refactor).
 3. Se retiene el lecho montado (4 B/celda) toda la partida — Consecuencia: memoria en mapas grandes — Propuesta: medir con SimCli; si pesa, comparar con `InitialTerrain.Surface` (ver Decisiones propias).
 4. Sin test de GPU de la carga con obras — Consecuencia: la equivalencia CPU/GPU tras cargar se apoya en que la GPU aplica `ElevationEdits` igual que la CPU (ya probado por sus tests de equivalencia) — Propuesta: añadir el caso en la próxima historia que toque la batería de equivalencia de la GPU.
+
+**Revisión independiente previa** (`production/informes/revisiones/previa-r355-hidrologia-048.md`, r364: CON DEFECTOS, 2 menores). Arreglados en la rama el 2026-12-19; falta el repaso del revisor:
+- m1 (menor, la unión de lo pendiente de la carga con los cambios de la fase 1 no tenía test) — **cerrado**: `FirstInputAfterALoad_JoinsTheLoadedEditsAndThoseOfPhaseOne` (c13b2652); cae si `EditsOf` pierde cualquiera de las dos partes (mutaciones en Evidencias).
+- m2 (menor, el lecho montado se retenía toda la partida para usarlo una vez) — **cerrado**: `FirstInput_ReleasesTheMountedBed` (c13b2652) → 62d4bcab: `WaterInputSources` pasa de record posicional a clase y solo `LoadedBedEdits` guarda el lecho, que suelta en el primer `Take()`. Cierra también el punto 3 de la autorrevisión.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
