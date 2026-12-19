@@ -49,6 +49,9 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: 007, 013, 014, 021, 024, 027, 033b (y con ella 018, 020, 023, 032a, 032b y 033a).
 
+## Criterio añadido por la revisión r354 (2026-12-19, m4)
+- [ ] CA-H036-R1: el saldo de agua del valle y su resumen cuentan también `SoilWater.Remainders` (fracción de lámina) y `PendingRain`, que son agua superficial fuera de `WaterState`; test: el saldo cierra con lluvia pendiente y restos de lámina.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.

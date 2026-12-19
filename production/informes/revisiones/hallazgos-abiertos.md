@@ -73,6 +73,29 @@ Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arre
 | r343-a | `RoadPlanEvaluator.cs:112` da a cada parte la clase más alta de sus razones (`Adjusted` sobre `Buildable`): una parte con razón de aviso y de ajuste sale `Adjusted` y su aviso no se cuenta; choca con la regla 3 de la especificación (con aviso > ajustada). Anterior a la rama | medio | herramientas 037 (Bloqueada: contar archivos antes de pasarla a Lista) | Abierto (historia escrita) |
 | r343-b | ¿Cuentan como «N avisos» las notas del modelo («intransitable ahora»)? Aplicada: no | decisión | 018b-1b (confirmar al verlo en pantalla) | Abierto (`[PREGUNTA: aplicada la recomendada]`) |
 
+## Revisión independiente retroactiva de terraformación (r353, 2026-12-19)
+Informe: `2026-12-19-terraformacion-revision-independiente.md`. 0 serios, 4 medios, 9 menores. Decisión del usuario: los menores se apuntan y se valora arreglarlos.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| H1 | Muro hecho sin material (modo de validación) devuelve piedra al demolerlo | medio | terraformación 042 | Abierto (Lista) |
+| H2 | El cierre al cancelar cuenta tierra de acopios mojados que luego no puede reservar | medio | terraformación 043 | Abierto (Lista) |
+| H3 | Nadie consume lo reservado: el relleno o muro terminado lo deja apartado en el acopio (latente, nadie emite `reserve_earth`) | medio (latente) | criterio en la primera historia de obras que emita `terraforming.reserve_earth` (puerto primero, práctica 6); mientras, no emitirlo en validación | Abierto (sin historia de obras todavía; recordar al crearla) |
+| — | `LiveOutcrops.Cut` sin conectar: el volumen vivo del afloramiento no baja | medio | terraformación 044 | Abierto (Lista) |
+| H4, M1, M2, M3 | Redondeo por lote, `while` sin tope, umbral duplicado, carga de muros sin validar | menor | terraformación 045 (limpieza) | Abierto (Lista) |
+| H5, H6 | Procesos que recorren todos los tramos cada paso; vaciado sin sitio reintentado entero | menor | disparador de TD-463 / historia 023 (medir antes de tocar) | Abierto (apuntado) |
+| M4, M5 | Hueco de receptores sin lo que va en camino; `OfSite` reserva una lista por consulta | menor | descartados por ahora (motivo en el informe) | Descartado |
+| M6 | Dos `[PREGUNTA: aplicada la recomendada]` sin confirmar: `EarthReservations.cs:143`, `SessionTerraforming.cs:173` | decisión | lista de decisiones del usuario | Abierto |
+
+## Revisión independiente retroactiva de hidrología desde la 005 (r354, 2026-12-19)
+Informe: `2026-12-19-hidrologia-revision-independiente.md`. 1 serio, 1 medio, 6 menores.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| S1 | Al cargar, el solver (CPU y GPU) sigue con el lecho generado, sin las ediciones del guardado; la partida cargada diverge en cuanto el agua pasa por una celda editada | serio | hidrología 048 (bloquea 047, 033b, 034b) | Abierto (Lista) |
+| M1 | Dos traslados desde la misma celda con otro destino tumban el paso y dejan descontadas las devoluciones (latente) | medio | hidrología 049 (antes de acequias y riego) | Abierto (Lista) |
+| m1, m2 (parte barata) | Resto por cara sin validar al cargar; reservas por paso en el resumen y las llegadas | menor | hidrología 050 (limpieza) | Abierto (Lista) |
+| m3, m4, m5 | Hueco del acuífero por celda; agua superficial fuera de `WaterState`; resumen congelado de trozos quietos | menor | criterios CA-H032b-R1, CA-H036-R1 y CA-H032a-R1 | Abierto (criterios escritos) |
+| m6 | `TryTakeSummary` sin tope y `RequestSheet` de un paso pasado | menor | descartado (motivo en el informe) | Descartado |
+
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
 |---|---|---|

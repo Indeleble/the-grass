@@ -57,6 +57,9 @@ N/A — implementar contra los criterios de aceptación.
 - Desbloquea: 032b.
 - Conflictos: comparte `CpuWaterSolver.cs` con 032b, 034a y 035; no a la vez.
 
+## Criterio añadido por la revisión r354 (2026-12-19, m5)
+- [ ] CA-H032a-R1: cuando infiltración y evaporación corran sobre todo el mapa, los trozos quietos cambian de agua sin activarse: el resumen congelado de un trozo quieto (`WaterChunkSummarizer.cs:53-56`) no puede dar un `MaxDepth` ni un volumen viejos al planificador, y `StillCell` mantiene las dos copias iguales. Test: un trozo quieto cuya agua cambia por evaporación se resume con el valor nuevo.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.

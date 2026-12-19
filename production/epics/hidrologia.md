@@ -105,6 +105,9 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 046 | Repartir los subpasos del agua entre fotogramas, con presupuesto de GPU (TD-485; índice) | Integración | Partida | 0001, 0002, 0010 | P-G |
 | 046a | El presupuesto de GPU del solver por fotograma, en datos | Datos | Hecha | 0001, 0007 | — |
 | 046b | Bomba de subpasos entre fotogramas (TD-485; tras render 026) | Integración | Lista | 0001, 0002, 0010 | P-G |
+| 048 | [Al cargar una partida, el agua ve las obras guardadas (S1 de la revisión r354)](../stories/hidrologia/historia-048-el-agua-ve-las-obras-guardadas.md) | Lógica | Lista | 0001, 0029 | P-W |
+| 049 | [Dos traslados desde la misma celda no tumban el paso (M1 de r354)](../stories/hidrologia/historia-049-traslados-repetidos-no-tumban-el-paso.md) | Lógica | Lista | 0001 | P-W |
+| 050 | [Limpieza de hidrología: guardado corrupto y reservas por paso (m1 y m2 de r354)](../stories/hidrologia/historia-050-limpieza-de-carga-y-coste-por-paso.md) | Lógica | Lista | 0001, 0029 | P-W |
 | 047 | [La inundación junto al cauce, montada en la partida](../stories/hidrologia/historia-047-inundacion-montada-en-la-partida.md) | Integración | Bloqueada (entrega de la línea central del cauce; contar archivos) | 0001, 0029 | P-W |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
