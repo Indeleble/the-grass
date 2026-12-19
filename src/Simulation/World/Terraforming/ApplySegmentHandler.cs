@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.World.Terrain;
 
@@ -11,9 +12,13 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <summary>Applies <see cref="ApplySegmentCommand"/>: all the cells of the segment or none.</summary>
 public sealed class ApplySegmentHandler(
     ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage,
-    TerraformingParameters parameters, ClearingOfStores? clearing = null)
+    TerraformingParameters parameters, ClearingOfStores? clearing = null, LiveOutcrops? outcrops = null,
+    IReadOnlyList<Substrate>? substrates = null)
     : ICommandHandler<ApplySegmentCommand>
 {
+    // Signature only for now: the rock a cut takes does not reach the outcrops yet.
+    private bool CutsOutcrops => outcrops is not null && substrates is not null;
+
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
     {
         if (!IsPendingWork(command.Segment, out var segment))
