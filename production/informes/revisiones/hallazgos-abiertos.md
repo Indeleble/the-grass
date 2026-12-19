@@ -44,14 +44,14 @@
 Informe: `2026-12-19-herramientas-028-033-especialista.md`.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| 1 | Sin guarda entre la profundidad de la réplica y la del publicador | medio | 035 (CA-H035-1) | Abierto |
+| 1 | Sin guarda entre la profundidad de la réplica y la del publicador | medio | 035 (CA-H035-1) | Cerrado (035 Implementada, 2026-12-19; la réplica cuenta las capas llegadas) |
 | 2 | La réplica creada tras la instantánea completa nunca recibe el relieve | medio | 018b-1 (CA-H018b1-5) | Abierto |
-| 3 | Confirmar captura otros trozos que `Declare` | medio | 035 (CA-H035-2) | Abierto |
-| 4 | `ForgetOutside` reserva memoria en cada `Apply` | menor | 035 (CA-H035-3) | Abierto |
-| 5 | Sin test de «una sola copia por capa» | menor | 035 (CA-H035-4) | Abierto |
-| 6 | El test de fusión no fuerza la fusión | medio | 035 (CA-H035-5) | Abierto |
+| 3 | Confirmar captura otros trozos que `Declare` | medio | 035 (CA-H035-2) | Ya no se sostenía (`Confirm` llama a `FinishStroke()` antes); test de regresión en 035 |
+| 4 | `ForgetOutside` reserva memoria en cada `Apply` | menor | 035 (CA-H035-3) | Cerrado (035) |
+| 5 | Sin test de «una sola copia por capa» | menor | 035 (CA-H035-4) | Cerrado (035, comprobado por mutación) |
+| 6 | El test de fusión no fuerza la fusión | medio | 035 (CA-H035-5) | Cerrado (035, comprobado por mutación) |
 | 7 | `Signature` por referencia: un host que republique la red cada paso reevaluaría siempre | menor | 018b-1 (comprobarlo al montar el host) | Abierto |
-| — | Eje degenerado `Start == End` sin test; commits `test` con cambios de `src/` | menor | 035 (test) | Abierto |
+| 8 | Eje degenerado `Start == End`: `CaptureRoadReader.PolylineOf` lanza `ArgumentException` (defecto real, hallado por r312) | medio | 036 (herramientas) | Abierto |
 
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |

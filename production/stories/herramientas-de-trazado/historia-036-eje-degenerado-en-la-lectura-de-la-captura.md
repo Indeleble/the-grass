@@ -1,0 +1,23 @@
+# Historia 036: Eje degenerado en la lectura de la captura
+
+> **Épica**: herramientas-de-trazado · **Capa**: Simulation (Preview) · **Tipo**: Lógica · **Tamaño**: XS · **Estado**: Lista
+> **Origen**: hallazgo medio de la sesión r312 (historia 035), registrado en `production/informes/revisiones/hallazgos-abiertos.md`.
+> **Depende de**: 033 (hecha en main).
+
+## Problema
+`CaptureRoadReader.PolylineOf` (`src/Simulation/Preview/CaptureRoadReader.cs:55-72`) lee un tramo cuyo eje publicado no tiene dos puntos distintos como la recta entre sus nodos. Si los dos nodos están en el mismo sitio, `new Stroke(...)` lanza `ArgumentException` («Two consecutive points of a stroke cannot coincide»). Una captura con un tramo así rompe la consulta del plano en vez de leerse.
+
+## Alcance
+Un archivo de producción: `src/Simulation/Preview/CaptureRoadReader.cs`. Test en `tests/Simulation.Tests/Preview/CaptureReadersTests.cs`.
+
+## Criterios de aceptación
+- **CA-H036-1**: un tramo cuyos nodos `Start` y `End` coinciden y sin muestras de eje no lanza: se lee sin trazo útil, el tramo se omite de la consulta y la captura sigue siendo válida.
+- **CA-H036-2**: un tramo con eje de un solo punto distinto y nodos coincidentes se trata igual (CA-H036-1).
+- **CA-H036-3**: los tramos normales (eje con dos o más puntos, o nodos distintos) se leen igual que antes (test de regresión).
+- **CA-H036-4**: la omisión se anota en un comentario que explique el porqué (un tramo sin longitud no tiene geometría que consultar). `[PREGUNTA: aplicada la recomendada — omitir el tramo en vez de lanzar]`
+
+## Fallo inicial esperado
+`CaptureReadersTests`: con nodos coincidentes, la aserción «no lanza» falla con `ArgumentException`.
+
+## Definición de hecho
+Build sin warnings y tests en verde. El historial muestra el test antes que la implementación. Cambia la simulación solo en lectura de la captura: el hash no cambia; basta el punto del día 1 12:00.
