@@ -1,7 +1,7 @@
 # Historia 045: El imán en el valle: anillo del radio real, anuncio y Alt
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 043 y 044)
+> **Estado**: Bloqueada (espera a 040, 043 y 044)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -15,8 +15,8 @@
 **Ensamblado**: Game · **APIs de Godot**: `MeshInstance3D`/`ImmediateMesh`, `Label3D`
 
 ## Criterios de aceptación
-- [ ] CA-H045-1: con Trazar activo, cada fotograma en que el cursor o la cámara se mueven `RoadToolNode` pide el punto resuelto a la 043 (sin reservar memoria por fotograma); sin punto bajo el cursor no hay anillo ni anuncio.
-- [ ] CA-H045-2: con ancla, un anillo marca el punto de enganche con el radio real del imán en el suelo (el mayor de `magnet_distance_px` convertido a metros en ese punto y el mínimo en metros); y junto a él, el icono y el texto del anuncio de la 044. Sin ancla, ni anillo ni anuncio.
+- [ ] CA-H045-1: `RoadToolNode` crea el `RoadMagnet` de la 043 con la red publicada y los parámetros de la 042 (copiados de `DrawingToolParameters`, de `Content`, al registro de parámetros de `Presentation`) y se lo pasa a `RoadToolInput` (`RoadToolNode.cs:64`); con Trazar activo, cada fotograma en que el cursor o la cámara se mueven pide el punto resuelto (sin reservar memoria por fotograma); sin punto bajo el cursor no hay anillo ni anuncio.
+- [ ] CA-H045-2: con ancla, un anillo marca el punto de enganche con el radio real del imán en el suelo (el menor de `snap_distance_px` convertido a metros en ese punto y `max_snap_distance_m`, y nunca menos de `min_node_spacing_m`, que engancha siempre: CA-H043-2); y junto a él, el icono y el texto del anuncio de la 044. Sin ancla, ni anillo ni anuncio.
 - [ ] CA-H045-3: mientras se mantiene Alt («suspender imán») no hay enganche; la acción «alternar imán» lo apaga y lo enciende (alternativa a mantener, regla 2c), y al cerrar y abrir la herramienta vuelve activado. `controls.jsonc` añade a `inputs` las teclas Alt, el contexto de Trazar (nivel 4) en el perfil `roads_draw` y las dos acciones con la asignación de `interfaz/camara-y-controles`, regla 19 (I: alternar imán; Alt mantenida: suspender; Alt es un estado, no un modificador, regla 16 de esa especificación, línea 161).
 - [ ] CA-H045-4 (captura, la revisa el usuario): con un camino del plano ya puesto, el cursor cerca de su extremo (prolongar), de un nodo intermedio (unión a nodo), a mitad de tramo (T) y cruzándolo (X); y con Alt pulsado (sin anillo). Semilla anotada.
 
@@ -25,12 +25,12 @@
 ## Archivos
 Producción: 4, recontados contra `a79dbf7d`.
 - src/Game/Tools/MagnetMarker.cs (nuevo: anillo e icono con texto)
-- src/Game/Tools/RoadToolNode.cs (cursor por fotograma, Alt y la acción de alternar)
+- src/Game/Tools/RoadToolNode.cs (crea el imán y se lo pasa a `RoadToolInput`; cursor por fotograma, Alt y la acción de alternar)
 - data/game/controls/controls.jsonc (teclas, contexto de Trazar y acciones)
 - src/Game/Valley/ValleyView.cs (pasa la red publicada y los parámetros de la 042 a la herramienta; permiso P-S, D128)
 
 ## Dependencias
-- Depende de: 043 y 044; 040 (comparte `RoadToolNode.cs`: en serie). En serie por `ValleyView.cs` con render 020, 023b, 023c y 026 y con 018b-1b.
+- Depende de: 040, 043 y 044 (con la 040 comparte `RoadToolNode.cs`, `ValleyView.cs` y la `RoadToolSetup` que lleva las reglas: va después). La 042 llega por la 043. En serie por `ValleyView.cs` con render 020, 023b, 023c y 026 y con 018b-1b.
 - Desbloquea: 046.
 
 ## Definición de hecho (copiada de CLAUDE.md)

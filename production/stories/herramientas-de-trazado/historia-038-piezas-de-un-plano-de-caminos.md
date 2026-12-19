@@ -17,40 +17,43 @@
 **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] CA-H038-1: una función pura pública (nombre provisional `RoadPlanPieces.Of(plano, lector de la red, reglas)`) devuelve la partición del plano: una lista de vértices `Mm2` compartida y, por pieza, su contorno (índices), su tipo (tira de tramo, plataforma de unión, nodo de 2 ramas: quiebro o cambio de ancho), su identificador según ADR-0016 D4 (provisional en el plano) y la parte del plano a la que pertenece.
-- [ ] CA-H038-2 (I9): las piezas son disjuntas salvo en sus bordes y su unión es la de las bandas de los tramos y los polígonos de unión, en el escenario de `caminomal2.png`: cuatro trazos rectos en zigzag con quiebros de 30°, 60°, 90° y 150° y dos trazos que se cruzan a 60°, con anchos 1,5 y 4 m.
-- [ ] CA-H038-3: ningún contorno se cruza consigo mismo (polígono simple) en un quiebro de 30°, 45°, 90° o 135° con 1,5 y 4 m de ancho: el defecto del borde interior de `caminomal2.png`. Aserción que falla hoy: no hay piezas que medir (la función no existe; las firmas se dejan compilando primero, práctica 7).
-- [ ] CA-H038-4: dos trazos del plano que se cruzan dan un nodo X con una sola plataforma (CU-02, CU-11); un trazo que acaba sobre otro da una plataforma de 3 ramas (CU-01); dos uniones a menos de `union_distancia_min_m` dan una unión compuesta con un solo polígono (U2, CU-07). Con un camino del lector de la red, la plataforma y las tiras del tramo existente partido salen marcadas «existente que cambia» (ADR-0017 D9).
+- [ ] CA-H038-1: una función pura pública (nombre provisional `RoadPlanPieces.Of(plano, lector de la red, reglas)`) devuelve la partición del plano: una lista de vértices `Mm2` compartida; por pieza, su contorno (índices), su tipo (tira de tramo, plataforma de unión, nodo de 2 ramas: quiebro o cambio de ancho), su identificador según ADR-0016 D4 (provisional en el plano) y la parte del plano a la que pertenece; y **las aristas del borde** (pares de índices que solo tiene una pieza), calculadas dentro de `Simulation` con `SharedVertexList.Border`. `SharedVertexList` es `internal` (`SharedVertexList.cs:10`) y sigue así: lo que la 040 lee desde `Presentation` es esta salida pública, no la clase.
+- [ ] CA-H038-2 (I9): las piezas son disjuntas salvo en sus bordes y su unión es la de las bandas de los tramos y los polígonos de unión, en el escenario de `caminomal2.png`: cuatro trazos rectos en zigzag con desvíos de 30°, 60°, 90° y 150° (el de 150° deja 30° entre las ramas: el límite que se admite, como CU-01 y CU-05) y dos trazos que se cruzan a 60°, con anchos 1,5 y 4 m.
+- [ ] CA-H038-3: ningún contorno se cruza consigo mismo (polígono simple) en un desvío de 30°, 45°, 90° o 135° con 1,5 y 4 m de ancho: el defecto del borde interior de `caminomal2.png`. Aserción que falla hoy: no hay piezas que medir (la función no existe; las firmas se dejan compilando primero, práctica 7).
+- [ ] CA-H038-4 (I9 en cada caso, los del prototipo `geometria-uniones`): dos trazos del plano que se cruzan dan un nodo X con una sola plataforma (CU-02, CU-11; prototipo `x_obl`); un trazo que acaba sobre otro da una plataforma de 3 ramas a 90° y a 30°, el límite exacto que se admite (CU-01; `t90`, `t30`); tres ramas a 120° dan una Y de una plataforma (`y3`); un nodo de 5 ramas, `union_ramas_max`, da una plataforma (CU-04; `star5`); un anillo de 4 nodos da piezas cuya unión tiene el hueco interior sin cubrir (`anillo`); dos uniones a menos de `union_distancia_min_m` dan una unión compuesta con un solo polígono (U2, CU-07; `lateral`); anchos 1,5 y 4 m en la misma unión (CU-10; `anchos`). `ladera10` no aplica a la partición: las piezas son la planta y la cota de la plataforma es de `RoadPlanElevation`; un test lo fija (el mismo plano sobre llano y sobre una ladera del 10 % da las mismas piezas). Con un camino del lector de la red, la plataforma y las tiras del tramo existente partido salen marcadas «existente que cambia» (ADR-0017 D9).
 - [ ] CA-H038-5: cada tramo tiene una sola tira aunque tenga uniones en los dos extremos (ninguna zona con dos dueños; caso de TD-245, geometría 018).
-- [ ] CA-H038-6: `RoadPlanJunctions` obtiene sus uniones de la misma función (sin un segundo cálculo); los tests de `RoadPlanEvaluator` siguen en verde y la huella del plano no cambia (las piezas son derivadas, no estructurales: ADR-0016 D3 y D8).
-- [ ] CA-H038-7 (I10, determinismo): dos construcciones dan el mismo hash de piezas; girar el caso 17° o 90° o trasladarlo a (3900, 3900) da la misma topología y la misma geometría tras deshacer la transformación (± `tolerancia_geometrica_m`).
-- [ ] CA-H038-8: extremo libre de un trazo: la tira acaba recta en el nodo, como la construye hoy la simulación. `[PREGUNTA: aplicada la recomendada: no se añade casquete redondo; cambiaría la huella en celdas y la ocupación, que son de caminos (regla 1, huella), y lo decide el usuario: ver el informe de análisis, decisión D-1]`
-- [ ] CA-H038-9: el coste de la función para el plano de CA-83 (1 km, 40 nodos) se mide y se anota (p95); el presupuesto de ADR-0016 D6 es ≤ 2 ms por fotograma. Si lo pasa, se anota en la ficha y se abre una historia de incremental; no bloquea esta.
+- [ ] CA-H038-6: `RoadPlanJunctions` obtiene sus uniones de la misma función (sin un segundo cálculo): las paradas y las aristas del plano que hoy se arman en el constructor de `RoadPlanChecks` (`RoadPlanEvaluator.cs:161-180`: reutilizados, anillos, `Clamped`, `FootbridgePlan.Normalised`) se sacan a una función que usan los dos; los tests de `RoadPlanEvaluator` siguen en verde y la huella del plano no cambia (las piezas son derivadas, no estructurales: ADR-0016 D3 y D8).
+- [ ] CA-H038-7 (I7 e I10, determinismo): el hash de las piezas es el de I7: topología y geometría canónicas **sin identificadores**, con las coordenadas cuantizadas a `tolerancia_geometrica_m` (función y escritor de ADR-0002); dos construcciones dan el mismo hash; girar el caso 17° o 90° o trasladarlo a (3900, 3900) da la misma topología y la misma geometría tras deshacer la transformación (± `tolerancia_geometrica_m`).
+- [ ] CA-H038-8: extremo libre de un trazo: la tira acaba recta en el nodo, como la construye hoy la simulación. **Decisión del usuario D-1 (2026-12-19): extremo recto.** Un remate redondo sería otra historia con su propagación a `logistica/caminos`.
+- [ ] CA-H038-9 (identificador estable, ADR-0016 D4): añadir al plano un trazo lejano (que no toca ninguna unión existente) no cambia el identificador, el contorno ni el orden de los vértices de las piezas que ya había; y en una unión compuesta el identificador es el del menor de sus nodos.
+- [ ] CA-H038-10: el coste de la función para el plano de CA-83 (1 km, 40 nodos) se mide y se anota (p95); el presupuesto de ADR-0016 D6 es ≤ 2 ms por fotograma. Si lo pasa, se anota en la ficha y se abre una historia de incremental; no bloquea esta.
 
 ## Notas de implementación
-- Comprobado en `a79dbf7d`: `JunctionBuilder` exige al menos 2 ramas (`JunctionBuilder.cs:170`) y ya prueba quiebros (`JunctionShapeTests.Build_BendAtAnyAllowedAngle_StillPartitions`); `SharedVertexList.Border` da el contorno de las aristas que solo tiene una pieza (lo usará la 040 para el borde único).
+- Comprobado en `a79dbf7d`: `JunctionBuilder` exige al menos 2 ramas (`JunctionBuilder.cs:170`) y ya prueba quiebros (`JunctionShapeTests.Build_BendAtAnyAllowedAngle_StillPartitions`); `SharedVertexList.Border` da el contorno de las aristas que solo tiene una pieza, pero es `internal` (`SharedVertexList.cs:10`, revisión previa, hallazgo 3): la función de esta historia, en el mismo ensamblado, lo usa y entrega las aristas del borde en su salida pública (CA-H038-1). Si hiciera falta cambiar `SharedVertexList`, sería el 6.º archivo: se para y se parte (tiras de tramo por un lado, uniones y borde por otro).
 - `CompoundJunction.Merge` corta cada tira donde la toma la unión del otro extremo (`BranchAxis.JoinFarEnd`): la función de esta historia junta esas tiras en una por tramo, o las reparte sin solape; no se reescribe el constructor de uniones.
 - Sin datos nuevos: los límites y la forma salen de `data/logistics/roads/junctions.jsonc` (caminos 028) por `IRoadRulesReader`.
 
 ## Archivos
-Producción: 3-4, recontados contra `a79dbf7d`.
-- src/Simulation/Roads/RoadPlanPieces.cs (nuevo: la partición del plano)
+Producción: 3 seguros y 2 condicionales (5 como mucho), recontados contra `0f66c30e` tras la revisión previa (hallazgo 3).
+- src/Simulation/Roads/RoadPlanPieces.cs (nuevo: la partición del plano y las aristas del borde)
 - src/Simulation/Roads/RoadPlanJunctions.cs (toma las uniones de la función nueva en lugar de calcularlas aparte)
+- src/Simulation/Roads/RoadPlanEvaluator.cs (el constructor de `RoadPlanChecks`, `:161-180`, deja de armar las paradas y aristas aparte: las saca a la función que comparten)
 - src/Simulation/Geometry/JunctionPieces.cs (si hay que exponer el corte de cada rama para coser la tira del tramo)
 - src/Simulation/Roads/RoadPlanTopology.cs (solo si las aristas del plano con sus cruces no se pueden pedir sin evaluar; si no, no se toca)
 
 ## Fuera de alcance
-Redondear los quiebros del modo recto (039); dibujar (040); el fantasma hasta el cursor (046); publicar las piezas de la red construida (propuesta P-1 del informe de análisis); pasarelas (sus pilares y tablero son de ADR-0018).
+Redondear los quiebros del modo recto (039); dibujar (040); el fantasma hasta el cursor (046); publicar las piezas de la red construida ([052](historia-052-la-red-publicada-lleva-las-piezas.md), propuesta P-1 del informe de análisis); el remate redondo del extremo libre (descartado por D-1); pasarelas (sus pilares y tablero son de ADR-0018).
 
 ## Casos de prueba
-Los de `pruebas.md` citados (CU-01, CU-02, CU-05, CU-07, CU-11; I1, I2, I9, I10) más el escenario de `caminomal2.png` de CA-H038-2.
+Los de `pruebas.md` citados (CU-01, CU-02, CU-04, CU-05, CU-07, CU-10, CU-11; I1, I2, I7, I9, I10), los del prototipo `geometria-uniones` (`t90`, `t30`, `x_obl`, `y3`, `anchos`, `star5`, `lateral`, `anillo`; `ladera10` como test de que la cota no cambia la planta) y el escenario de `caminomal2.png` de CA-H038-2.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción que falla (práctica 7) y **Verde final** (los rellena /dev-story).
 
 ## Dependencias
 - Depende de: geometría 010, 011 y 018 (Hechas); caminos 004, 005 y 028 (Hechas).
-- Desbloquea: 039 (usa la partición para comprobar el quiebro redondeado), 040, 044 y 046.
+- En serie con 039 por `RoadPlanEvaluator.cs` (la 039 puede ir antes: está `Lista` y esta espera al `qa-tester`); no depende de ella ni la desbloquea.
+- Desbloquea: 040, 046 y 052.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

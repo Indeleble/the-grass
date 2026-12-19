@@ -18,17 +18,18 @@
 ## Criterios de aceptación
 - [ ] CA-H039-1: una función pública de `Simulation.Geometry` (nombre provisional `StraightStroke.Round(puntos, CurveLimits)`, reutiliza `Biarc.Fillet.Round`) pone en cada quiebro de un trazo recto un arco de radio `radio_curva_min_m` tangente a los dos tramos; los extremos del trazo no se mueven y cada arco nuevo queda marcado como ajustado. Con quiebros de 90° y 45° (CU-05) el radio del arco es el mínimo ± `tolerancia_geometrica_m` (I6).
 - [ ] CA-H039-2: puntos alineados (dentro de la tolerancia) no añaden arco ni marca de ajuste.
-- [ ] CA-H039-3: un quiebro sin sitio para su arco (tramos más cortos que el alcance, o dos quiebros seguidos cuyos arcos se pisan) queda sin redondear y la parte sale No construible con `min_radius`. `[PREGUNTA: aplicada la recomendada: no se borra el punto como hace el trazo libre, porque en modo recto cada clic es un nodo que puso el jugador; el motivo dice que la curva es demasiado cerrada]`
-- [ ] CA-H039-4: un quiebro de 170° (10° entre ramas) es No construible con `junction_angle` (CU-05: se aplica el límite del nodo aunque tenga 2 ramas). Si el evaluador ya lo da, el test lo fija; si no, se añade al evaluador.
-- [ ] CA-H039-5: `RoadPlanAssembler` redondea cada trazo con el radio del tipo (`IRoadRulesReader.Types`) y `AssembledRoadPlan` dice qué tramos salen ajustados; el plano que se consulta y el que se confirma llevan los arcos (misma huella en los dos). `RoadPlanController` le pasa el radio.
+- [ ] CA-H039-3: **la clase la da el evaluador, no la herramienta.** Hoy `RoadPlanLimits.ReasonsOf` solo mira la flecha de cada primitiva (`RoadPlanLimits.cs:43-51`), así que un quiebro entre dos rectas sin arco no da nada. Se añade: en un trazo, un cambio de dirección entre dos primitivas seguidas mayor que `tolerancia_geometrica_m` sin arco entre ellas es una curva de radio 0, No construible con `min_radius` en esa parte (regla 2: «ninguna curva, de ningún modo, puede ser más cerrada que `radio_curva_min_m`»). `StraightStroke.Round` deja sin redondear el quiebro que no tiene sitio para su arco (tramos más cortos que el alcance R·tan(desvío/2), o dos quiebros seguidos cuyos arcos se pisan), y por eso esa parte sale No construible con `min_radius`. Test antes que la implementación, en `RoadPlanLimits` (aserción que falla hoy: una polilínea con un quiebro de 90° sin arco sale construible). `[PREGUNTA: aplicada la recomendada: no se borra el punto como hace el trazo libre, porque en modo recto cada clic es un nodo que puso el jugador; el motivo dice que la curva es demasiado cerrada]`
+- [ ] CA-H039-4 (CU-05, precedencia: **primero el ángulo, después el sitio**): en cada quiebro se mira antes el ángulo entre ramas (180° − desvío) con la misma función de límites de las uniones (`JunctionLimits`, `union_angulo_min_grados` y su valor con ramas cortas). Si es menor, `StraightStroke.Round` no lo redondea y el evaluador da `junction_angle`, no `min_radius`: un quiebro de 170° (10° entre ramas) es No construible con `junction_angle` aunque su arco tampoco cupiera (a 170° el alcance sería R·tan 85° ≈ 11,4 R). Un desvío de 150° (30° entre ramas, el límite exacto) se admite y se redondea si cabe. Los quiebros de 90° y 45° con sitio salen Ajustada (CU-05) y sin `junction_angle`.- [ ] CA-H039-5: `RoadPlanAssembler` redondea cada trazo con el radio del tipo (`IRoadRulesReader.Types`) y `AssembledRoadPlan` dice qué tramos salen ajustados; el plano que se consulta y el que se confirma llevan los arcos (misma huella en los dos). `RoadPlanController` le pasa el radio.
 - [ ] CA-H039-6: el punto del clic en un quiebro deja de estar en el eje: los puntos de control del trazo pasan a ser el inicio y el fin del arco, como en el ajuste del trazo libre. `[PREGUNTA: aplicada la recomendada: así lo hace ya StrokeFitting; la silueta original se ve en la 041]`
+- [ ] CA-H039-7: los tests del evaluador y del manejador que hoy dan por construible una polilínea con quiebros sin arco se revisan uno a uno: la regla 2 dice que no lo es. Si son más de unos pocos o tocan otro módulo, se para y se cuenta.
 
 ## Archivos
-Producción: 3 (4 si CA-H039-4 pide tocar el evaluador), recontados contra `a79dbf7d`.
-- src/Simulation/Geometry/StraightStroke.cs (nuevo: redondear los quiebros de un trazo recto)
+Producción: 4, y 5 si hace falta el condicional; recontados contra `0f66c30e` tras la revisión previa (hallazgo 7).
+- src/Simulation/Geometry/StraightStroke.cs (nuevo: redondear los quiebros de un trazo recto, con la precedencia de CA-H039-4)
+- src/Simulation/Roads/RoadPlanLimits.cs (`ReasonsOf`: quiebro sin arco = `min_radius`, salvo que el ángulo dé `junction_angle`)
 - src/Presentation/Tools/RoadPlanAssembler.cs (redondea y dice qué tramos se ajustan)
-- src/Presentation/Tools/RoadPlanController.cs (pasa el radio del tipo al ensamblador, `RoadPlanController.cs:113`)
-- src/Simulation/Roads/RoadPlanEvaluator.cs (solo si el quiebro de 170° no sale ya con `junction_angle`)
+- src/Presentation/Tools/RoadPlanController.cs (pasa el radio del tipo y los límites del ángulo al ensamblador, `RoadPlanController.cs:113`)
+- src/Simulation/Roads/RoadPlanEvaluator.cs (solo si la llamada a `RoadPlanLimits.ReasonsOf` tiene que pasarle los límites del ángulo de las uniones porque `RoadTypeLimits` no los trae)
 
 ## Fuera de alcance
 Dibujar la curva (040, que dibuja las piezas del trazo ya redondeado); la silueta original y la etiqueta del ajuste (041); el modo curva (047); el trazo libre.
@@ -37,11 +38,12 @@ Dibujar la curva (040, que dibuja las piezas del trazo ya redondeado); la siluet
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción que falla y **Verde final** (los rellena /dev-story).
 
 ## Dependencias
-- Depende de: geometría 003, 004 y 006 (Hechas); caminos 008 (Hecha: el evaluador rechaza un radio menor que el mínimo).
+- Depende de: geometría 003, 004 y 006 (Hechas); caminos 005 (Hecha: límites de las uniones) y 008 (Hecha: el evaluador rechaza un radio menor que el mínimo).
+- En serie con 038 por `RoadPlanEvaluator.cs` (si se toca) y con 050 por `RoadPlanAssembler.cs`, y con 051 por `RoadPlanController.cs`. No depende de la 038: puede ir primero.
 - Desbloquea: 040 (dibuja el trazo redondeado) y 041.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Función pura de geometría: basta el punto del día 1 12:00.)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Cambia el evaluador, que también usa el manejador del comando: si la partida del soak construye caminos, soak corto de 10 días; si no, basta el punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es la 040.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
