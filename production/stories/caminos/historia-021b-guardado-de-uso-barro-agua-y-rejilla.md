@@ -1,7 +1,7 @@
 # Historia 021b: Guardado de uso, barro, agua de sitio y pasos de la rejilla
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M
@@ -79,3 +79,6 @@ Actual:   typeof(TheGrass.Simulation.Roads.Passability)
 ## Revisión de código
 Fecha: 2026-12-19 · Veredicto: APPROVED · Archivos: `WearLayer.cs`, `MudState.cs`, `SiteWaterState.cs`, `Passability.cs`, `RoadStatesSavingTests.cs`
 Filtro sin modelo previo: premisas sin hallazgos, batería rápida y lentas de `Roads` en verde, `dotnet format` sin cambios. ADR-0012 (importar todo antes de tocar el estado, rechazo con `InvalidDataException`, versión por sistema), ADR-0014 D3 (los dos pasos se guardan, la rejilla y las zonas se reconstruyen) y manifiesto 2026-12-12b: conforme. TDD: `88db583e` test antes de `18e81df9` feat. Sin cambios obligatorios ni sugerencias con consecuencia.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria-b.md (commit cc04f63f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-19: bateria 2026-12-19-bateria-b PASS; Roads lentas 3/3.
