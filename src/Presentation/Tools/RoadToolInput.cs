@@ -13,10 +13,35 @@ public sealed class RoadToolInput(ToolSelector selector, ToolPlan plan, Func<Scr
     /// <returns>True if the click was the tool's: the roads tool drawing is active.</returns>
     public bool Click(ScreenPoint point, bool doubleClick)
     {
-        _ = (selector, plan, groundUnder, point, doubleClick);
-        return false;
+        if (!IsDrawing)
+        {
+            return false;
+        }
+
+        if (doubleClick)
+        {
+            plan.FinishStroke();
+        }
+        else if (groundUnder(point) is { } ground)
+        {
+            // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
+            plan.PlacePoint(ground.X, ground.Z);
+        }
+
+        return true;
     }
 
     /// <returns>True if the key was the tool's.</returns>
-    public bool Finish() => selector is null || plan is null;
+    public bool Finish()
+    {
+        if (!IsDrawing)
+        {
+            return false;
+        }
+
+        plan.FinishStroke();
+        return true;
+    }
+
+    private bool IsDrawing => selector is { Active: ToolKind.Roads, ActiveSubTool: SubTool.Draw };
 }

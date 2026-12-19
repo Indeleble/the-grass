@@ -76,6 +76,7 @@ public class RoadToolInputTests
     public void Enter_FinishesTheStrokeOnlyWithTheRoadsToolDrawing()
     {
         _roads.PlacePoint(1, 1);
+        _roads.PlacePoint(30, 1);
 
         var without = _input.Finish();
         _selector.Select(ToolKind.Roads);
