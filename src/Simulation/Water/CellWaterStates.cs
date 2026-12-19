@@ -84,11 +84,12 @@ public sealed class CellWaterStates
         }
 
         var water = photo.Water.Span;
+        flood?.Evaluate(water, _visibleUnits, _states);
         for (var index = 0; index < _states.Length; index++)
         {
             var cell = new CellIndex(index);
             var visible = water[index] >= _visibleUnits;
-            _states[index] = visible ? CellWaterState.Wet : WithoutSheet(moisture.PercentAt(cell));
+            _states[index] = visible ? WithSheet(index, flood) : WithoutSheet(moisture.PercentAt(cell));
             _daysWithoutSheet[index] = visible ? 0 : OneMoreDay(_daysWithoutSheet[index]);
         }
     }
@@ -122,6 +123,9 @@ public sealed class CellWaterStates
 
     // A cell that never had water stays that way rather than counting from the start of the game.
     private static int OneMoreDay(int days) => days == NeverWet ? NeverWet : days + 1;
+
+    private static CellWaterState WithSheet(int cell, FloodStates? flood) =>
+        flood?.IsFlooded(cell) == true ? CellWaterState.Flooded : CellWaterState.Wet;
 
     private CellWaterState WithoutSheet(double moisturePct) =>
         moisturePct >= _dryMaxMoisturePct ? CellWaterState.Damp : CellWaterState.Dry;
