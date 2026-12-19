@@ -10,7 +10,7 @@ relacionados:
 
 # Previa de `sesion/r405-render-038` (historia 038)
 
-Revisor: r407-previa-r405 (Opus, solo lectura). Diff `main...sesion/r405-render-038`, 3 commits (83934f70..926cf715).
+Revisor: r407-previa-r405 (Opus, solo lectura). Diff `main...sesion/r405-render-038`, 3 commits (83934f70..926cf715). Repaso: r415-repaso-r405 (`5d14eda4`, `2658d0d8`).
 Alcance: CA-H038-1 y CA-H038-4. CA-H038-2 y 3 son de la 038b y no cuentan como hallazgo.
 
 ## Filtro sin modelo
@@ -32,6 +32,15 @@ Alcance: CA-H038-1 y CA-H038-4. CA-H038-2 y 3 son de la 038b y no cuentan como h
 - `src/Game/Valley/CameraNode.cs:38`: `Attach(..., WaterCeilingMirror water, ...)`. La cámara solo lo pasa a `CameraWorld`, que pide `IWaterSurfaceView` (`CameraController.cs:12`). Solo el feed necesita la clase concreta (por `Apply`).
 - Escenario: en la 038b, `GroundUnder` necesitará la superficie bajo el cursor. Si llega otra implementación (separar techo y superficie) o un doble, `Attach` obliga a cambiar la firma, o a que la cámara vea `Apply` y pueda alimentar el espejo por su cuenta. Incumple «dependencias hacia abstracciones» de `CLAUDE.md`.
 - Arreglo: tipar el parámetro como `IWaterSurfaceView`. Es un refactor de firma sin cambio de comportamiento: va en un commit `refactor(...)` aparte y no necesita test nuevo.
+- **Estado: CERRADO** (repaso de r415, abajo).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Repaso (r415-repaso-r405, Opus, solo lectura, sin compilar)
+Commits revisados: `5d14eda4` (refactor) y `2658d0d8` (ficha).
+- **Solo la firma.** `5d14eda4` cambia una única línea (`CameraNode.cs:38`, `WaterCeilingMirror` → `IWaterSurfaceView`). El cuerpo solo pasa `water` a `CameraWorld` (`:46`), que ya pedía la interfaz, así que no se pierde nada que expusiera solo la clase concreta. `using TheGrass.Presentation.View` sigue haciendo falta por `TerrainHeightSampler`.
+- **Llamadores.** `git grep` en la rama: el único llamador de `CameraNode.Attach` es `ValleyView.cs:113`. Le pasa el mismo `water` que crea en `:108` y que comparte con el feed, así que el espejo sigue siendo único. Los demás `Attach` pertenecen a otros tipos y no se ven afectados.
+- **Forma.** El commit `refactor(render-038)` va aparte, sin cambios funcionales ni de tests.
+- **Ficha.** Tiene un solo **Verde final** (`5d14eda4`, con `main` fusionado): Presentation 1873 y Simulation 8752. Las cifras son coherentes: la subida de 8748 a 8752 viene de la fusión de `main` (`68b377f6`), y Presentation no cambia porque el refactor no añade tests.
+- Sin defectos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
