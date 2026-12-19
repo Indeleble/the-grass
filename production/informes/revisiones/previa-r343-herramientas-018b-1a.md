@@ -51,5 +51,11 @@ Revisor: sesión r350-repaso-r343 (Opus, solo lectura) · 2026-12-19 · Commits 
 - **Dónde:** `PlanConfirmation.cs:226` (`IsWarned`) copia `PlanSummary.cs:36` (`IsWarning`), y `WarnedPartsOf` repite `PartsOf`. El comentario «The same parts the summary counts» depende de que las dos sigan iguales: si una cambia y la otra no, vuelve el defecto del hallazgo 1.
 - **Arreglo (refactor, en su propio commit):** dejar un solo predicado `internal static` (en `PlanSummary`) y un `PartsOf` que reciba el predicado.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Segundo repaso
+Revisor: sesión r352-repaso2-r343 (Opus, solo lectura) · 2026-12-19 · Commits `56332de5` (fix), `0fdd6fba` (refactor) y `89f39bdf` (ficha). Filtro: `comprobar-premisas.ps1 -Ruta src/Presentation` desde el worktree de r343, sin hallazgos. Producción: los mismos 4 archivos.
+- **4 (menor): cerrado.** `RegionMirror.TakeChecked` es `internal` (`RegionMirror.cs:114`); solo lo usan `Take` (`:109`) y `CaptureBuilder.cs:110`, del mismo ensamblado. Ni `src/Game` ni `tests/` lo llaman, y `Presentation` no tiene `InternalsVisibleTo`. La ficha ya no dice que lo cubre el test de asignaciones.
+- **5 (menor): cerrado.** Hay un solo predicado, `PlanSummary.IsWarning` (`internal static`, `PlanSummary.cs:36`), que usan `Of` y `PlanConfirmation.WarnedPartsOf` (`:224`). `PartsOf` recibe un `Func<PlanPart,bool>`, y `ProblemPartsOf` mantiene la condición `Class == NotBuildable`. Es un refactor sin cambio de conducta, porque las condiciones antes y después del diff son idénticas. Los tests de los dos caminos fijan los mismos casos: `Buildable` con razón cuenta como aviso, y `Adjusted` con razón y `Buildable` sin razón no cuentan (`PlanSummaryTests:15,33`; `PlanConfirmationTests:148`). Si alguien vuelve a duplicar la regla y la cambia en uno de esos casos, falla un test.
+- Sin defectos nuevos en estos commits ni en la ficha.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
