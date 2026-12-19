@@ -237,6 +237,24 @@ public class RoadPlanControllerTests
         Assert.Empty(_inbox.Submitted);
     }
 
+    // CA-H035-2: a stroke in progress far from the finished ones is declared, and the confirmation captures the same.
+    [Fact]
+    public void Confirm_WithAStrokeInProgressInOtherChunks_CapturesWhatWasDeclared()
+    {
+        Draw();
+        _plan.PlacePoint(InsideChunkFive + 100, InsideChunkFive + 100);
+        _plan.PlacePoint(InsideChunkFive + 110, InsideChunkFive + 100);
+        var declared = _controller.Declare(ViewInterest.None).ToolRegionChunks;
+        Publish(7, [.. declared]);
+        _controller.Frame();
+
+        _controller.Confirm();
+        _controller.Frame();
+
+        Assert.Equal(ConfirmationResult.Sent, _controller.Outcome!.Result);
+        Assert.Equal([7L, 7L], _evaluator.StepsRead);
+    }
+
     // CA-H025-5
     [Fact]
     public void AFrameWithNothingNew_AllocatesNothing()
