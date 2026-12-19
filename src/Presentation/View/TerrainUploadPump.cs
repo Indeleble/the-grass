@@ -26,6 +26,7 @@ public sealed class TerrainUploadPump
     private readonly TerrainColourFeed? _colours;
     private readonly PaintColour[] _chunkColours = [];
     private UploadScheduler _scheduler;
+    private int _chunkFramesSinceMipmaps;
 
     public TerrainUploadPump(MirrorLayer<int> relief, UploadLimits limits, UploadLayout layout)
     {
@@ -57,16 +58,30 @@ public sealed class TerrainUploadPump
     }
 
     /// <summary>Whether chunks wait to go up or colour mipmaps wait to be rebuilt.</summary>
-    public bool HasPendingWork => _scheduler.DirtyCount > 0;
+    public bool HasPendingWork => _scheduler.DirtyCount > 0 || (_colours?.Target.HasStaleColourMipmaps ?? false);
 
     /// <summary>Forgets what waits: for when the whole replica has just been drawn, outside the cap.</summary>
-    public void Clear() => _scheduler = new UploadScheduler(_limits, _layout);
+    public void Clear()
+    {
+        _scheduler = new UploadScheduler(_limits, _layout);
+        _chunkFramesSinceMipmaps = 0;
+    }
 
-    /// <summary>Uploads the batch of one frame and commits it once; nothing is committed without chunks.</summary>
+    /// <summary>
+    /// Spends one frame: on the colour mipmaps when they are due (see <see cref="IsMipmapFrameDue"/>), which uploads no
+    /// chunk, or else on a batch of chunks, committed once; nothing is committed without chunks.
+    /// </summary>
     /// <returns>How many chunks went up.</returns>
     public int UploadFrame(in UploadFocus focus, ITerrainUploadTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);
+        if (IsMipmapFrameDue())
+        {
+            _colours!.Target.RefreshColourMipmaps(_limits.ColourMipmapRegionsPerFrameMax);
+            _chunkFramesSinceMipmaps = 0;
+            return 0;
+        }
+
         var batch = _scheduler.NextBatch(in focus);
         foreach (var chunk in batch)
         {
@@ -80,9 +95,23 @@ public sealed class TerrainUploadPump
         if (batch.Length > 0)
         {
             target.CommitUploads();
+            _chunkFramesSinceMipmaps++;
         }
 
         return batch.Length;
+    }
+
+    // Mipmaps wait for the chunks to drain, but never longer than the interval of chunk frames in a row, so the far
+    // colour is not left behind for the whole of a long job (ADR-0017 D3, story 037-2).
+    private bool IsMipmapFrameDue()
+    {
+        if (_colours is null || !_colours.Target.HasStaleColourMipmaps)
+        {
+            _chunkFramesSinceMipmaps = 0;
+            return false;
+        }
+
+        return _scheduler.DirtyCount == 0 || _chunkFramesSinceMipmaps >= _limits.ColourMipmapIntervalFrames - 1;
     }
 
     private void UploadColoursOf(int chunk, TerrainColourFeed feed)
