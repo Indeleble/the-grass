@@ -246,6 +246,31 @@ public class EarthReservationTests
         Assert.Empty(game.Violations());
     }
 
+    // CA-H043-3: the count of earth is what a fill could reserve, so a wet stockpile adds nothing.
+    [Fact]
+    public void AvailableEarth_WithAWetAndADryStockpile_CountsOnlyTheDryOne()
+    {
+        var game = new Game();
+        var wet = game.Stockpile(Cell(25, 20));
+        var dry = game.Stockpile(Cell(30, 20));
+        game.Put(wet, "silt", soil: false, 50 * CubicMetre);
+        game.Put(dry, "silt", soil: false, 20 * CubicMetre);
+        game.Soak(wet, 300);
+
+        Assert.Equal(20 * CubicMetre, game.Available());
+    }
+
+    // CA-H043-1: whole units only, as Reserve counts them (a unit is 400 cm3).
+    [Fact]
+    public void AvailableEarth_CountsWholeUnitsOfEachLot()
+    {
+        var game = new Game();
+        var dry = game.Stockpile(Cell(30, 20));
+        game.Put(dry, "silt", soil: false, (20 * CubicMetre) + 399);
+
+        Assert.Equal(20 * CubicMetre, game.Available());
+    }
+
     [Fact]
     public void Reserve_ASegmentThatIsNotAFill_IsRejected()
     {
@@ -341,6 +366,7 @@ public class EarthReservationTests
             [.. TerraformingSamples.Parameters.WallMaterials.Select(material => material.ResourceId)]));
         private readonly CommandQueue _queue;
         private readonly Water _water = new();
+        private readonly EarthReservations _reservations;
         private long _applied;
 
         public Game()
@@ -363,7 +389,7 @@ public class EarthReservationTests
             var placement = new StockpilePlacement(Terrain, new NoObstacles(), _orders, _stockpiles);
             var materials = new ExcavatedMaterials(
                 SurplusDoubles.Catalogue, [], EarthReservationTests.SubstrateIds, new SurplusDoubles.FixedSoil());
-            var reservations = new EarthReservations(
+            var reservations = _reservations = new EarthReservations(
                 _stockpiles, placement, materials, TerraformingSamples.Parameters);
 
             var emitters = new EmitterTable([Works, "terraforming"], []);
@@ -399,6 +425,8 @@ public class EarthReservationTests
 
         public void PutStone(StockpileId id, long quantity) =>
             _storage.Enter(SiteOf(id), Lot.Create(SurplusDoubles.Catalogue, "stone", quantity));
+
+        public long Available() => _reservations.AvailableEarthCm3(_storage, []);
 
         public void Soak(StockpileId id, int depthMm)
         {
