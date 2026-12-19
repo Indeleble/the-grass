@@ -15,12 +15,52 @@ namespace TheGrass.Simulation.Water;
 /// <param name="Rain">The storm of the climate.</param>
 /// <param name="River">The water the river brings in each step.</param>
 /// <param name="Boundary">Where that water enters and where the river leaves the map.</param>
+/// <param name="MountedBed">The effective bed of every cell the solver was built on.</param>
 public sealed record WaterInputSources(
     ITerrainReader Terrain,
     TerrainChangeSet TerrainChanges,
     IRainSource Rain,
     RiverInflow River,
-    RiverBoundary Boundary);
+    RiverBoundary Boundary,
+    IReadOnlyList<Elevation> MountedBed)
+{
+    /// <summary>The cells a load left for the first input to send again.</summary>
+    internal LoadedBedEdits LoadedBed { get; } = new();
+}
+
+/// <summary>
+/// The cells whose effective bed a load found away from the one the solver was built on: the solver is mounted on the
+/// valley of the seed before the save is read, so the works of the save reach it as the edits of the first input
+/// after the load (historia 048; ADR-0029 criterion 4).
+/// </summary>
+internal sealed class LoadedBedEdits
+{
+    private CellIndex[] _pending = [];
+
+    // Ascending by cell, so that the input is the same whatever the map.
+    public void NoteLoad(ITerrainReader terrain, IReadOnlyList<Elevation> mountedBed)
+    {
+        var cells = new List<CellIndex>();
+        for (var cell = 0; cell < mountedBed.Count; cell++)
+        {
+            var index = new CellIndex(cell);
+            if (terrain.Effective(index) != mountedBed[cell])
+            {
+                cells.Add(index);
+            }
+        }
+
+        _pending = [.. cells];
+    }
+
+    /// <summary>The cells noted by the last load, once.</summary>
+    public CellIndex[] Take()
+    {
+        var pending = _pending;
+        _pending = [];
+        return pending;
+    }
+}
 
 /// <summary>Water a system asks to put back in a cell, out of what it withdrew and has not returned.</summary>
 public readonly record struct WaterReturn(CellIndex Cell, int System, long Requester, int Units);
@@ -333,11 +373,18 @@ public sealed class WaterProcesses
             };
         }
 
-        // A set published by an earlier step was already used by it.
-        private IReadOnlyList<BedElevationEdit> EditsOf(long step) =>
-            sources.TerrainChanges.Step == step
-                ? WaterElevationEdits.From(sources.Terrain, sources.TerrainChanges.ChangedCells)
-                : [];
+        // A set published by an earlier step was already used by it. What a load left goes with the first one.
+        private IReadOnlyList<BedElevationEdit> EditsOf(long step)
+        {
+            var resent = sources.LoadedBed.Take();
+            var changed = sources.TerrainChanges.Step == step
+                ? sources.TerrainChanges.ChangedCells
+                : ReadOnlySpan<CellIndex>.Empty;
+
+            return resent.Length == 0
+                ? WaterElevationEdits.From(sources.Terrain, changed)
+                : WaterElevationEdits.From(sources.Terrain, [.. resent, .. changed]);
+        }
     }
 
     // 2b: the step k, planned with the summary of k − R. The queue to the main thread is attended inline here, as in

@@ -540,7 +540,8 @@ public sealed class WaterProcessesTests
             (River, Boundary) = WaterProcessesTests.River();
             Water = new WaterProcesses(
                 simulation,
-                new WaterInputSources(_grid, _grid.ChangeRecorder.Changes, new OneStorm(stormStep), River, Boundary),
+                new WaterInputSources(
+                    _grid, _grid.ChangeRecorder.Changes, new OneStorm(stormStep), River, Boundary, bed),
                 new CellWaterStates(Shape, VisibleMinDepthM, DryMaxMoisturePct, MudStripDays),
                 new CellWaterStatesTests.FixedMoisture(moisturePct));
 

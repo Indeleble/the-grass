@@ -47,7 +47,7 @@ internal static class SessionWater
             solver, parameters, Start(game.Request, new WaterState(terrain.Shape), bed));
         var processes = new WaterProcesses(
             simulation,
-            Sources(game, terrain, hydrology),
+            Sources(game, terrain, hydrology, bed),
             new CellWaterStates(
                 terrain.Shape,
                 hydrology.Surface.VisibleMinDepthM,
@@ -95,7 +95,8 @@ internal static class SessionWater
             request.CompletedSteps + 1, state, Enumerable.Repeat(summary, request.DeferredDelaySteps).ToArray());
     }
 
-    private static WaterInputSources Sources(SessionBase game, TerrainGrid terrain, HydrologyParameters hydrology)
+    private static WaterInputSources Sources(
+        SessionBase game, TerrainGrid terrain, HydrologyParameters hydrology, Elevation[] bed)
     {
         var ports = game.Request.Ports;
         var peak = new FloodPeak(
@@ -103,7 +104,7 @@ internal static class SessionWater
         var river = new RiverInflow(
             hydrology.Inflow, peak, new RiverClock(game.Calendar.Factor, game.Time.WorldStepSeconds), ports.YearTypes);
         var boundary = new RiverBoundary(game.Request.Terrain.RiverInlets, game.Request.Terrain.RiverOutlets);
-        return new WaterInputSources(terrain, terrain.ChangeRecorder.Changes, ports.Rain, river, boundary);
+        return new WaterInputSources(terrain, terrain.ChangeRecorder.Changes, ports.Rain, river, boundary, bed);
     }
 }
 
