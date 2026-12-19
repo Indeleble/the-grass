@@ -209,6 +209,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _regions.Clear();
         _pending.Clear();
         _coloursWritten = false;
+        // A failed rebuild must not leave the old regions' indices waiting for a refresh.
+        _stale.Clear();
 
         var terrain = ClassDB.Instantiate(NodeClass).As<Node>();
         // The assets live in memory, never in a file: the engine warns on exit unless it is told so.
