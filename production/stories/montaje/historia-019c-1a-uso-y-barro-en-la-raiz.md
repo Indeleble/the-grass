@@ -1,7 +1,7 @@
 # Historia 019c-1a: El uso y el barro del suelo, en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a caminos 021b, hecha en otra rama como Implementada pendiente de integrar; pasa a Lista al integrarse). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 5 archivos en orden
+> **Estado**: Lista (caminos 021b integrada como Implementada el 2026-12-19; era Bloqueada hasta entonces). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 5 archivos en orden
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
