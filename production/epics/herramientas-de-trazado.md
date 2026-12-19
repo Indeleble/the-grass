@@ -71,7 +71,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Lista | 017b, render 019b; arreglos 028–031 |
 | 018a-2 ★ | [La validez del plano, a la vista](../stories/herramientas-de-trazado/historia-018a-2-validez-del-plano-a-la-vista.md) | Game | UI | Lista | 018a-1 |
 | 018b | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-confirmar-y-seguir-la-orden.md) | Game | UI | Partida | en 018b-1 y 018b-2 |
-| 018b-1 ★ | [La consulta del plano, en vivo en el valle](../stories/herramientas-de-trazado/historia-018b-1-consulta-en-vivo-en-el-valle.md) | Game | UI | Lista | 013b, 018a-2, 024, 025, render 029; arreglos 028–031 |
+| 018b-1 ★ | [La consulta del plano, en vivo en el valle](../stories/herramientas-de-trazado/historia-018b-1-consulta-en-vivo-en-el-valle.md) | Game | UI | Lista | 013b, 018a-2, 024, 025, render 029; arreglos 028–031 y 035 |
 | 028 | [La región de la réplica no pierde trozos de versión vieja](../stories/herramientas-de-trazado/historia-028-region-de-la-replica-no-pierde-trozos-de-version-vieja.md) | Presentation | Lógica | Hecha | 015b-3, render 029 (hechas) |
 | 029 | [La réplica olvida lo que el publicador ya olvidó](../stories/herramientas-de-trazado/historia-029-la-replica-olvida-lo-que-el-publicador-olvido.md) | Simulation + Presentation | Integración | Hecha | 028 |
 | 030 | [Tope de rellenos de la columna y margen de la región, en datos](../stories/herramientas-de-trazado/historia-030-tope-de-la-columna-y-margen-de-la-region-en-datos.md) | Base | Datos | Hecha | — |
@@ -79,6 +79,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 032 | [Reevaluar el plano solo si cambia la captura](../stories/herramientas-de-trazado/historia-032-reevaluar-el-plano-solo-si-cambia-la-captura.md) | Presentation | Lógica | Implementada | 031 |
 | 033 | [Limpieza de los lectores de la captura](../stories/herramientas-de-trazado/historia-033-limpieza-de-los-lectores-de-la-captura.md) | Presentation + Simulation | Lógica | Implementada | 032 |
 | 034 | [Las dos claves de la región, obligatorias en el registro](../stories/herramientas-de-trazado/historia-034-claves-de-la-region-obligatorias-en-el-registro.md) | Base | Lógica | Lista | 030, 031 (hechas) |
+| 035 | [Cruces de la réplica y la captura (tres correcciones y sus tests)](../stories/herramientas-de-trazado/historia-035-cruces-de-la-replica-y-la-captura.md) | Presentation | Lógica | Lista | 028–033 (en main) |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Lista | 007, 018b-1; montaje 019a-2, 019b, 020b; caminos 010c |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Lista | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |
