@@ -1,5 +1,5 @@
 # Épica: Generación del mapa
-> **Capa**: Base · **Estado**: Lista · **Historias**: 29 (18 hechas, 9 implementadas sin cerrar, 2 bloqueadas; contadas en las cabeceras el 2026-12-13)
+> **Capa**: Base · **Estado**: Lista · **Historias**: 33 (18 hechas, 9 implementadas sin cerrar, 6 bloqueadas; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: `docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md` · **Módulo**: Generación (en `src/Simulation`, valores en `data/mundo/`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 
@@ -61,6 +61,10 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 027 | Ancho de rambla al borde exacto (D13) | Lógica | Hecha | ADR-0009 |
 | 028 | Escarpes oblicuos bajo la rambla | Lógica | Hecha | ADR-0009 |
 | 029 | Cauce sin celdas salientes | Lógica | Hecha | ADR-0009 |
+| 030 | Ramblas con trazado natural | Lógica | Bloqueada | ADR-0009 |
+| 031 | Meandro abandonado y charca con forma natural | Lógica | Bloqueada | ADR-0009 |
+| 032 | Garantías sobre 100 semillas y línea base del soak con formas naturales | Integración | Bloqueada | ADR-0009 |
+| 033 | Claves de forma natural de ramblas y meandros en `data/` | Datos | Bloqueada | ADR-0009 |
 
 ## Dependencias
 - Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).
