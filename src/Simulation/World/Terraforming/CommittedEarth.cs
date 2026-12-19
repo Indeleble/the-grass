@@ -171,12 +171,7 @@ public static class CommittedEarth
 
             storage.Unreserve(source.Site, source.Variant, source.Quantity, group);
             var records = segments.CommittedOf(source.Cut).ToBuilder();
-            var at = 0;
-            while (at < records.Count && (records[at].Site != source.Site || records[at].Variant != source.Variant))
-            {
-                at++;
-            }
-
+            var at = IndexOfRecord(records, source);
             if (at == records.Count)
             {
                 records.Add(source);
