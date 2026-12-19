@@ -70,7 +70,7 @@ Informe: `2026-12-19-herramientas-revision-independiente.md`. Veredicto: 019, 03
 Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arreglan en ella; aquí queda lo que sale de la rama.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| r343-a | `RoadPlanEvaluator.cs:112` da a cada parte la clase más alta de sus razones (`Adjusted` sobre `Buildable`): una parte con razón de aviso y de ajuste sale `Adjusted` y su aviso no se cuenta; choca con la regla 3 de la especificación (con aviso > ajustada). Anterior a la rama | medio | pendiente: historia pequeña en el evaluador (caminos / herramientas), a escribir antes de repartir trabajo nuevo de ese módulo | Abierto (historia sin escribir: la principal la escribe al integrar r343) |
+| r343-a | `RoadPlanEvaluator.cs:112` da a cada parte la clase más alta de sus razones (`Adjusted` sobre `Buildable`): una parte con razón de aviso y de ajuste sale `Adjusted` y su aviso no se cuenta; choca con la regla 3 de la especificación (con aviso > ajustada). Anterior a la rama | medio | herramientas 037 (Bloqueada: contar archivos antes de pasarla a Lista) | Abierto (historia escrita) |
 | r343-b | ¿Cuentan como «N avisos» las notas del modelo («intransitable ahora»)? Aplicada: no | decisión | 018b-1b (confirmar al verlo en pantalla) | Abierto (`[PREGUNTA: aplicada la recomendada]`) |
 
 ## Otros pendientes que salieron de sesiones (no son revisión)
