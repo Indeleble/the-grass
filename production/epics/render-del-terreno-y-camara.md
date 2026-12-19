@@ -75,7 +75,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 036 | Refactor de `Terrain3DView`, `UploadLayout` compartido y pico vertical | Integración | Bloqueada (028b-2) | 0017 | P-T, P-S |
 | 037 | Subida repartida entre fotogramas (índice de 037-1 y 037-2; cierra CA-H031-4 y CA-H028b-6) | Lógica | Partida | 0017 | P-V, P-S, P-T |
 | 037-1 | Planificador sin recorrer todos los sucios y topes de mipmaps en datos | Lógica | Implementada | 0017, 0007 | P-V, P-S |
-| 037-2 | Mipmaps de color repartidos entre fotogramas | Integración | Lista tras la 037-1 (en serie con la 036 por `Terrain3DView.cs` y con la 035 por la sonda) | 0017, 0007 | P-T, P-S |
+| 037-2 | Mipmaps de color repartidos entre fotogramas | Integración | Implementada | 0017, 0007 | P-T, P-S |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
