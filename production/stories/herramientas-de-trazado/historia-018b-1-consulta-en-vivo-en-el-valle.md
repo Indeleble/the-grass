@@ -23,6 +23,7 @@
 - [ ] CA-H018b1-2: con la herramienta cerrada, la región declarada queda vacía y el valle sigue dibujando sin errores (depende de render 029).
 - [ ] CA-H018b1-3: cada fotograma recoge la consulta sin reservar memoria por fotograma.
 - [ ] CA-H018b1-4: captura revisada por el usuario: un plano trazado en la partida real con su clase y su coste, y otro con una parte no construible.
+- [ ] CA-H018b1-5 (revisión del especialista, 2026-12-19, riesgo 2): la réplica de región recibe la publicación que contiene la `FullSnapshot` antes de abrir la herramienta (o se pide en su interés al crearla): con la réplica creada después de la instantánea, `HasArrived` se cumple y `Build` no falla con «have not arrived» (test con el host real o un doble que reproduzca el orden). Además `CaptureBuilder` se construye con `ColumnFillsDepthMax` y `ToolRegionMarginChunks` de `TerraformingParameters`, sin literales.
 
 ## Archivos
 Producción: 3, con tope de 5.
