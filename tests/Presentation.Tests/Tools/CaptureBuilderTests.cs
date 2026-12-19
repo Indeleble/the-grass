@@ -408,6 +408,24 @@ public class CaptureBuilderTests
         Assert.InRange(allocated, copied, copied * 3 / 2);
     }
 
+    // CA-H018b1a-2 (finding 16): asking again with nothing changed does not copy the fill counts to check depth,
+    // nor reserve lists for the missing and too-deep chunks.
+    [Fact]
+    public void Build_NothingChanged_ReservesNoCopyOfAnyLayer()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan);
+        _builder.Build([Plan]);
+        var fillCountOfAChunk = Cells * sizeof(ushort);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var outcome = _builder.Build([Plan]);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Null(outcome.Error);
+        Assert.True(allocated < fillCountOfAChunk * 2, $"Reserved {allocated} bytes.");
+    }
+
     // CA-H035-4
     [Fact]
     public void Build_NothingChanged_GivesTheSameChunks_AndAnyOfTheFourVersionsChangingGivesAnother()
