@@ -10,7 +10,7 @@ relacionados:
 
 # Revisión previa de `sesion/r408-montaje-036` (montaje 036)
 
-Revisor: sesión r410-previa-r408 (Opus, solo lectura). Diff `main...sesion/r408-montaje-036`: 5 commits (88082ded..edb0239f); producción 2 archivos (`SessionLoad.cs`, `LoadResult.cs`), tests 2, ficha 1. Origen: M1 de `2026-12-19-montaje-guardado-revision-independiente.md`.
+Revisor: sesión r410-previa-r408 (Opus, solo lectura); repaso: r412-repaso-r408. Diff `main...sesion/r408-montaje-036`: 5 commits (88082ded..edb0239f); producción 2 archivos (`SessionLoad.cs`, `LoadResult.cs`), tests 2, ficha 1. Origen: M1 de `2026-12-19-montaje-guardado-revision-independiente.md`.
 
 ## Filtro sin modelo
 - `comprobar-premisas.ps1 -Ruta src/Simulation/Session` y `-Ruta src/Simulation/Saving`: sin hallazgos. Se pasó sobre `main` (el worktree del revisor); las 20 líneas nuevas de la rama se leyeron con `git show` y no traen Godot, reloj, azar ni `GetHashCode`.
@@ -39,5 +39,11 @@ El texto de jugador de `DataDiffers` (CA-H036-4, y en general el aviso de la reg
 ## Fuera de alcance (sin hallazgo)
 - CA-56 pide que el guardado siguiente anote el hash nuevo: hoy ninguna cabecera se construye en producción (solo en tests), así que no aplica a esta rama.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+## Repaso (sesión r412-repaso-r408, Opus, solo lectura)
+Commit `73507fc8` (`docs(montaje)`, uno solo para los dos menores: aceptable, ninguno es funcional). `git show --stat`: solo `SessionLoad.cs` (1 línea, dentro del `<param>`) y la ficha (1 línea). Sin compilar ni pasar tests: no cambia código ejecutable.
+- **m1 · cerrado.** `SessionLoad.cs:32` dice ahora que el decisor elige ante mods distintos y si se entra con otro `data/`, y que sin él cualquier diferencia de mods o de datos rechaza la carga. Exacto: con `decisions` nulo, `ModsRefusal` solo sigue si no hay avisos ni bloqueo (`:123-125`) y los datos pasan por `RefusesEverything`, que responde «no» (`:134`, `:146-153`).
+- **m2 · cerrado.** La decisión aplicada de la ficha (línea 18) remite a TD-525 de `production/informes/deuda-tecnica.md` (en `main`, línea 531), que recoge (a) el texto de jugador de `DataDiffers` (y `ModsDiffer`) en `data/locale/en|es` y (b) el decisor obligatorio del anfitrión, con disparador «la historia que ponga la carga en el juego o en SimCli». Ficha y TD-525 dicen lo mismo; ya no se cita la historia de interfaz inexistente.
+- Un solo **Verde final** en la ficha (línea 23). Sin defectos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
