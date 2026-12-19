@@ -33,7 +33,7 @@ public class RoadPlanControllerTests
     private static readonly GridShape Shape = new(4 * ChunkSide, 4 * ChunkSide, ChunkSide);
 
     private readonly PublisherRegistry _registry = new();
-    private readonly CaptureBuilder _capture = new(Shape, Parameters with { ColumnFillsDepthMax = FillDepths, ToolRegionMarginChunks = Margin });
+    private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
     private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
     private readonly ScriptedEvaluator _evaluator = new();
     private readonly FakeInbox _inbox = new();

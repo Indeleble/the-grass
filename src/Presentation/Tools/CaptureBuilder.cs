@@ -4,7 +4,6 @@ using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
-using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
@@ -33,19 +32,15 @@ public sealed class CaptureBuilder
     private int[] _regionPlan = [];
     private ImmutableArray<int> _region = [];
 
-    /// <param name="parameters">The same parameters the publisher of the columns is built with: the replica has as many
-    /// fill layers as it publishes, and the capture the margin of the tool region, from a single origin.</param>
-    public CaptureBuilder(GridShape shape, TerraformingParameters parameters)
+    /// <param name="marginChunks">How many chunks around the plan the capture also holds.</param>
+    /// <param name="fillDepths">How many fills deep a column of the replica may be.</param>
+    public CaptureBuilder(GridShape shape, int marginChunks, int fillDepths)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        ArgumentNullException.ThrowIfNull(parameters);
-        ArgumentOutOfRangeException.ThrowIfNegative(parameters.ToolRegionMarginChunks);
-        (_shape, _marginChunks) = (shape, parameters.ToolRegionMarginChunks);
-        _replica = new RegionMirror(shape, parameters.ColumnFillsDepthMax);
+        ArgumentOutOfRangeException.ThrowIfNegative(marginChunks);
+        (_shape, _marginChunks) = (shape, marginChunks);
+        _replica = new RegionMirror(shape, fillDepths);
     }
-
-    /// <summary>How many fills deep a column of the replica may be.</summary>
-    public int FillDepths => _replica.FillDepths;
 
     /// <summary>The chunks last declared; empty with no tool open.</summary>
     public ImmutableArray<int> Region { get; private set; } = [];

@@ -32,12 +32,13 @@ public class CaptureBuilderTests
     private static readonly int[] AroundThePlan = [0, 1, 2, 4, 5, 6, 8, 9, 10];
 
     private readonly PublisherRegistry _registry = new();
-    private readonly CaptureBuilder _builder = new(Shape, Parameters with { ColumnFillsDepthMax = FillDepths, ToolRegionMarginChunks = Margin });
+    private readonly CaptureBuilder _builder = new(Shape, Margin, FillDepths);
     private readonly HashSet<int> _region = [];
     private readonly Dictionary<int, long> _regionVersion = [];
     private readonly Dictionary<LayerId, long> _layerVersion = [];
     private long _step;
     private ushort _fillsAtTheSlot = 1;
+    private int _publisherCap = int.MaxValue;
 
     public CaptureBuilderTests()
     {
@@ -214,12 +215,25 @@ public class CaptureBuilderTests
         Assert.Equal(FillDepths, outcome.Capture!.Chunk(new TerrainChunk(Plan)).Column(FillSlot, new CellIndex(0)).FillCount);
     }
 
-    // CA-H035-1: the replica has the depth of the publisher, from the one value in the parameters.
+    // CA-H035-1: a replica deeper than the publisher must not evaluate layers the publisher never sent.
     [Fact]
-    public void TheReplica_TakesItsDepthFromTheParametersThePublisherIsBuiltWith()
+    public void Build_AColumnAboveTheCapOfThePublisher_IsTooDeepEvenIfTheReplicaHasRoomForIt()
     {
-        Assert.Equal(FillDepths, _builder.FillDepths);
-        Assert.Equal(Parameters.ColumnFillsDepthMax, new CaptureBuilder(Shape, Parameters).FillDepths);
+        var deeperReplica = new CaptureBuilder(Shape, Margin, FillDepths + 2);
+        _publisherCap = FillDepths;
+        _fillsAtTheSlot = FillDepths + 1;
+        deeperReplica.Declare([Plan], ViewInterest.None);
+        _region.UnionWith(AroundThePlan);
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = deeperReplica.Region });
+        _registry.Publish(ContextOf(7));
+        var publication = Take(_registry.View);
+        deeperReplica.Apply(publication);
+        _registry.View.Release(publication);
+
+        var outcome = deeperReplica.Build([Plan]);
+
+        Assert.Null(outcome.Capture);
+        Assert.Contains("deeper than", outcome.Error, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -508,7 +522,13 @@ public class CaptureBuilderTests
             writer.AddRegionChunk<byte>(BottomSubstrate, chunk, version, Filled<byte>(2));
             writer.AddRegionChunk<int>(BottomTop, chunk, version, Filled(50));
             writer.AddRegionChunk<ushort>(FillCount, chunk, _layerVersion.GetValueOrDefault(FillCount, version), FillCountOf());
-            writer.AddRegionChunk<ColumnFill>(FillAt0, chunk, version, Filled(new ColumnFill(1, true, 40)));
+
+            // As the publisher does: as many fill layers as the deepest pile, up to its cap.
+            for (var depth = 0; depth < Math.Min(Math.Max(_fillsAtTheSlot, (ushort)1), _publisherCap); depth++)
+            {
+                writer.AddRegionChunk<ColumnFill>(
+                    TerrainViewLayers.ColumnFillAt(depth), chunk, version, Filled(new ColumnFill(1, true, 40)));
+            }
         }
     }
 
