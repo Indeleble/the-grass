@@ -81,7 +81,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Hecha | 0007 | — |
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Hecha | 0007, 0009 | — |
 | 028 | Datos de las uniones (previa de la 005) | Datos | Hecha | 0016, 0007 | — |
-| 030 | [Una unión sobre un tramo en reemplazo se rechaza (M1 de la revisión r357)](../stories/caminos/historia-030-union-sobre-un-tramo-en-reemplazo.md) | Lógica | Lista | 0001 | — |
+| 030 | [Una unión sobre un tramo en reemplazo se rechaza (M1 de la revisión r357)](../stories/caminos/historia-030-union-sobre-un-tramo-en-reemplazo.md) | Lógica | Implementada | 0001 | — |
 | 031 | [Dividir un tramo usa la cota del perfil (M2 de r357; TD-480)](../stories/caminos/historia-031-dividir-con-la-cota-del-perfil.md) | Lógica | Lista | 0001 | — |
 | 032 | [Limpieza de la red de caminos (m5, m6 y m8 de r357)](../stories/caminos/historia-032-limpieza-de-la-red-de-caminos.md) | Lógica | Lista | 0001 | — |
 
