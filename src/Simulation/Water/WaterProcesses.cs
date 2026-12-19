@@ -386,9 +386,12 @@ public sealed class WaterProcesses
                 ? sources.TerrainChanges.ChangedCells
                 : ReadOnlySpan<CellIndex>.Empty;
 
-            return resent.Length == 0
-                ? WaterElevationEdits.From(sources.Terrain, changed)
-                : WaterElevationEdits.From(sources.Terrain, [.. resent, .. changed]);
+            if (resent.Length == 0)
+            {
+                return changed.IsEmpty ? [] : WaterElevationEdits.From(sources.Terrain, changed);
+            }
+
+            return WaterElevationEdits.From(sources.Terrain, [.. resent, .. changed]);
         }
     }
 
