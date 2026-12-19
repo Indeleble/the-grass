@@ -1,7 +1,7 @@
 # Historia 015b-2: El lector de movimiento de tierras de la captura
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
@@ -77,3 +77,6 @@ Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: CaptureEa
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (El hash no cambia.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min, 2026-12-19-bateria.md); 017a y 027b quedan Implementada (sin capturas / rueda no probada).

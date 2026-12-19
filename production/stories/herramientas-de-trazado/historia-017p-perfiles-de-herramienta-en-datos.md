@@ -1,7 +1,7 @@
 # Historia 017p: Los perfiles de entrada de las herramientas, en datos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (abierta el 2026-12-18 por el bloqueo de la 017a; archivos contados contra `main`: 1 de producción, 2 con el esquema si hace falta)
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
@@ -78,3 +78,6 @@ Una pasada (filtro sin modelo: premisas sin hallazgos y batería rápida en verd
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min, 2026-12-19-bateria.md); 017a y 027b quedan Implementada (sin capturas / rueda no probada).

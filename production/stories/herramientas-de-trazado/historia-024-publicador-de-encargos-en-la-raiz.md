@@ -1,7 +1,7 @@
 # Historia 024: El publicador de encargos, muros y acopios, registrado en la raíz
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -58,3 +58,6 @@ Criterios: [x] CA-H024-1 `AConfirmedOrder_IsInThePublicationOfTheStepThatApplies
 Fecha: 2026-12-19 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SessionTerraforming.cs, SessionProcesses.cs, GameSession.cs, SessionEarthworksPublicationTests.cs
 Automáticas: build sin warnings, format limpio, rápidas y lentas de `Session` en verde, premisas sin hallazgos. ADR-0029/0010: COMPLIANT (la raíz registra el publicador; nada de él entra en hash ni guardado). Arquitectura: CLEAN. TDD: `test` 94e257d1 antes de `feat` 50a85eaf.
 1. `SessionProcesses.Publishers` pasa a 6 parámetros (ya tenía 5, por encima de los 4 orientativos) — Consecuencia: la 013b añadirá otro y la firma crecerá; las dos sesiones tocan la misma llamada de `GameSession.cs` y habrá que fusionarla a mano — Propuesta: deuda (disparador: la 013b; agrupar `states`, `terraforming` y `roads` en un solo parámetro de montaje al integrarla).
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min, 2026-12-19-bateria.md); 017a y 027b quedan Implementada (sin capturas / rueda no probada).

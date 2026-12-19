@@ -1,7 +1,7 @@
 # Historia 026: Pausa y velocidades con el teclado
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (antes Lista: render 019b-3, 019a y la remedición del p99 de la 017 Hechas el 2026-12-18; `CameraNode` y `ValleyView` existen; sin preguntas para el usuario). La parte sin Godot (CA-H026-1 a 4) no depende de render y puede hacerse antes: ver nota
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -80,3 +80,6 @@ Una pasada (2026-12-18, la propia sesión, tras `comprobar-premisas.ps1` sin hal
 - Sugerencia 1 (menor): `CameraNode` repite del camino de la cámara el id de perfil `no_tool`, un `ActionResolver` propio y un `IActionConditions` que siempre cumple (`CameraController`/`CameraActions` los tienen privados). Evitarlo pedía un 5.º archivo (`CameraController.cs` o `CameraActions.cs`). Propuesta: cuando llegue la 018 (herramientas), una sola resolución de acciones globales y de cámara que comparta el perfil.
 - Sugerencia 2 (menor, preexistente): con un campo de texto enfocado, las teclas de movimiento de la cámara siguen actuando; esta historia solo lo evita para el reloj.
 - Sin pausa automática ni guarda en la partida montada (fuera de alcance): CA-H026-2 queda probado solo con xUnit.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min, 2026-12-19-bateria.md); 017a y 027b quedan Implementada (sin capturas / rueda no probada).

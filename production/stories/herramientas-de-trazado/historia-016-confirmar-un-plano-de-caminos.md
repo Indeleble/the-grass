@@ -1,7 +1,7 @@
 # Historia 016: Confirmar un plano de caminos: revalidar y enviar la orden
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-18, sesión r286). Antes: Lista; /story-readiness del 2026-12-18 contra `main` en 10f30d6c
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -65,3 +65,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `RoadPlanAssembler.cs`, `PlanConfirmation.cs`, `ArchitectureTests.cs`
 1. `NextProblem` conserva su cursor al cambiar el plano o la vista — Consecuencia: tras editar, «siguiente problema» puede empezar por la mitad de la lista, no por la primera parte — Propuesta: deuda (disparador: historia de la interfaz de confirmar, 025, que lo conecta al botón; reiniciar el cursor con `plan.Version`)
 2. La vista del plano que se evalúa no incluye el trazo en curso, y confirmar lo termina antes de revalidar — Consecuencia: con un trazo en curso la revalidación suele diferir de lo visto (parte nueva) y el jugador debe confirmar dos veces — Propuesta: deuda (disparador: 025/011, si el resumen del plano debe evaluar también el trazo en curso)
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min, 2026-12-19-bateria.md); 017a y 027b quedan Implementada (sin capturas / rueda no probada).

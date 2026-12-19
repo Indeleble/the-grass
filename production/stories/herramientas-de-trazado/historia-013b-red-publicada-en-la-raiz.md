@@ -1,7 +1,7 @@
 # Historia 013b: El publicador de la red de caminos, registrado en la raíz
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (antes: Lista; montaje 019a-2 Hecha el 2026-12-18; 013a Hecha). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios y enlaces en orden, 2 archivos; pasa a Lista al integrarse la 019a-2
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
@@ -59,3 +59,6 @@ Una pasada (2026-12-18), tras `comprobar-premisas` (sin hallazgos) y la batería
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min, 2026-12-19-bateria.md); 017a y 027b quedan Implementada (sin capturas / rueda no probada).

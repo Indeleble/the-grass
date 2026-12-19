@@ -1,7 +1,7 @@
 # Historia 025: Montaje de reglas y evaluador de caminos en `Presentation`
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -73,3 +73,6 @@ Filtro previo: `comprobar-premisas.ps1` sin hallazgos; batería rápida en verde
 2. `ChunksOf` muestrea cada segmento a medio trozo, no recorre las celdas — Consecuencia: ninguna con el margen de trozos de `CaptureBuilder` (≥1); si se pusiera margen 0, un segmento diagonal podría rozar un trozo sin pedirlo — Propuesta: ninguna hoy; anotar si el margen pasa a datos con 0
 3. `RoadPlanController` mezcla el montaje de las consultas, el cálculo de trozos y el muestreo (~190 líneas, bajo el umbral de 300) — Consecuencia: ninguna ahora — Propuesta: extraer el cálculo de trozos a una clase propia si lo necesita otra herramienta (muros, 018b-2)
 4. Pruebas: la captura publicada se copia de `CaptureBuilderTests` — Consecuencia: duplicación en tests — Propuesta: extraer un doble compartido cuando haya una tercera suite que lo use
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min, 2026-12-19-bateria.md); 017a y 027b quedan Implementada (sin capturas / rueda no probada).
