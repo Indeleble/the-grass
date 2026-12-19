@@ -187,8 +187,22 @@ public sealed class CancelClosingTests
         game.Cancel(order);
 
         Assert.Contains(game.Orders.OpenStepsOf(order), step => step.Cause == OpenStepCause.NoEarth);
-        Assert.DoesNotContain(
-            game.ClosingSegments(order), id => game.StateOf(id) == SegmentState.WaitingForEarth);
+        // The closing is carried out as planned: its cuts are applied, its fills reserve and are applied, and the
+        // order ends without any wait for the stockpile to dry.
+        var closing = game.ClosingSegments(order);
+        foreach (var cut in closing.Where(id => game.TaskOf(id) == SegmentTask.Cut))
+        {
+            game.Apply(cut);
+        }
+
+        foreach (var fill in closing.Where(id => game.TaskOf(id) == SegmentTask.Fill))
+        {
+            Assert.Equal(1, game.Reserve(fill));
+            Assert.NotNull(game.Orders.Segments.ReservationOf(fill));
+            game.Apply(fill);
+        }
+
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
     }
 
     // CA-75: what the order had reserved in a stockpile that would be empty without it goes back first, so the
