@@ -43,6 +43,13 @@ Consulta real (018b-1), confirmar y «en cola» (018b-2).
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
 
+## Bloqueo (sesión r324, 2026-12-19)
+Estado real: **sigue `Lista`, no `Implementada`**. Implementado y confirmado: textos en/es (commits `test` y `feat` de los `.po`) y el dibujo del plano con trama, color y texto por parte (commit `feat` de `PlanDrawing`, `RoadToolNode`, `PreviewSamples`). Compila sin warnings y `dotnet format` limpio. Dos tests rápidos fallan por la arquitectura:
+1. `ArchitectureTests.Game_NamesNoWorkingStateOfTheSimulation`: `src/Game/Tools` nombra `TheGrass.Simulation.Geometry` (`Mm2`), `.Preview` (`PreviewResult`, `PlanPartClass`, `PlanPart`) y `.Roads` (`RoadPlanReasons`, solo `PreviewSamples`). Esos espacios solo los nombra `Presentation` («Game asks Presentation»).
+2. `NoLiteralsInCodeTests.Ca23_...`: la clave `"tools.reason." + reason.Code` es una concatenación; la única marca admitida es `// text-literal-ok: debug`.
+Salida recomendada (necesita archivos de `Presentation` fuera de lo reclamado y excede los 5 archivos de producción): un tipo en `src/Presentation/Tools` (por ejemplo `PlanMarkModel`) que reciba el `PreviewResult`, y devuelva por parte su clase propia y sus `TextKey` ya resueltas desde una tabla código→clave, más sus tests xUnit. `Game` solo dibujaría ese modelo. `PreviewSamples` sigue la misma vía.
+Captura (CA-H018a-5): no intentada, porque el código aún no está aprobado. Qué debe mirar el usuario: plano «mixed» (azul liso / rojo con aspas / ámbar con rayas), «calculating» (gris con puntos) y «failed», todos con el texto encima.
+
 ## Evidencias
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
