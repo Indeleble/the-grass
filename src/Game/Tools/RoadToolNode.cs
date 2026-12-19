@@ -88,7 +88,8 @@ public partial class RoadToolNode : Node3D
         _drawing.Redraw(marks);
     }
 
-#if DEBUG
+#if TOOLS
+    // TOOLS is defined by Godot only in Debug builds, the ones where Presentation has DEBUG and so PlanMarkSamples.
     /// <summary>Shows a fixed answer over the plan as it is, for the captures: 'mixed', 'calculating' or 'failed'.</summary>
     public void ShowSample(string name) => ShowResult(PlanMarkSamples.Of(name, _plan));
 #endif
