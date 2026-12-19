@@ -41,6 +41,32 @@ public sealed class BankElevationTests
         Assert.InRange(banks.DistancesMeasured, 1, (long)LongChannelCells * MostDistancesPerCell);
     }
 
+    // The bank is worked out once per cell in the daily step of a large flood, so it must leave no garbage behind. The
+    // first half of the floodplain row warms the lists to the most points a cell sees (five zones away from the ends);
+    // the cells of the second half, not yet worked out, see no more than that and walk three rings each, so whatever
+    // they allocate is garbage by zone or by cell, and the tolerance is 0 bytes.
+    [Fact]
+    public void WorkingOutTheBankOfACell_AllocatesNothing_OnceWarm()
+    {
+        var shape = new GridShape(LongChannelCells, 64, 16);
+        var points = Enumerable.Range(0, LongChannelCells)
+            .Select(x => new ChannelBankPoint(Centre(shape, new GridCell(x, 0)), new Elevation(10_000 + x)))
+            .ToArray();
+        var banks = new BankElevation(shape, points, 60);
+        for (var x = 0; x < LongChannelCells / 2; x++)
+        {
+            _ = banks.TryGetAt(shape.IndexOf(new GridCell(x, FloodplainRow)), out _);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var x = LongChannelCells / 2; x < LongChannelCells; x++)
+        {
+            _ = banks.TryGetAt(shape.IndexOf(new GridCell(x, FloodplainRow)), out _);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
     // A meander whose loops come within the tolerance of each other, with banks that rise and fall along it.
     [Theory]
     [InlineData(0)]
