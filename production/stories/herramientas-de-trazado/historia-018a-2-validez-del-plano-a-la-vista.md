@@ -24,16 +24,16 @@
 
 ## Cómo se inyecta el dato de prueba
 - `RoadToolNode` expone `ShowResult(PreviewResult?)`; es la misma entrada que usará 018b-1 con la consulta real (`null` es «calculando»).
-- Para las capturas, `PlanMarkSamples.cs` (en Presentation, solo `#if DEBUG`) construye en C# tres resultados fijos con `PreviewResult.Success` y `PreviewResult.Failure` sobre el plano que haya trazado, y `RoadToolNode` expone, bajo `#if TOOLS` (Debug de Godot), `ShowSample(string name)` con `mixed`, `calculating` y `failed`. La captura lo llama con `run_script` de godot-mcp-runtime pasando el nombre: GDScript no puede construir un `PreviewResult`.
+- Para las capturas, `PlanMarkSamples.cs` (en Presentation, clase pura sin guarda de compilación; solo la usa el punto de entrada de depuración de Game) construye en C# tres resultados fijos con `PreviewResult.Success` y `PreviewResult.Failure` sobre el plano que haya trazado, y `RoadToolNode` expone, bajo `#if TOOLS` (Debug de Godot), `ShowSample(string name)` con `mixed`, `calculating` y `failed`. La captura lo llama con `run_script` de godot-mcp-runtime pasando el nombre: GDScript no puede construir un `PreviewResult`.
 - `ValleyView.cs` no se toca: el nodo ya está enganchado desde 018a-1.
 
 `[PREGUNTA: aplicada la recomendada: muestras compiladas solo en Debug e invocadas por nombre, en vez de un argumento de línea de órdenes o de un nodo de pruebas en la escena]`
 
 ## Archivos
-Producción: 5.
+Producción: 6 (`PlanMarkModel.cs` es de la 018a-2a y aquí solo lo toca el arreglo de la revisión).
 - src/Game/Tools/RoadToolNode.cs (de 018a-1)
 - src/Game/Tools/PlanDrawing.cs (de 018a-1: clases, tramas y motivos)
-- src/Presentation/Tools/PlanMarkSamples.cs (nuevo, solo Debug; empezó como `PreviewSamples.cs` en Game)
+- src/Presentation/Tools/PlanMarkSamples.cs (nuevo, sin guarda `#if`; empezó como `PreviewSamples.cs` en Game)
 - src/Presentation/Tools/PlanMarkModel.cs (de 018a-2a)
 - data/locale/en/tools.po (de 017a)
 - data/locale/es/tools.po (de 017a)
@@ -51,7 +51,7 @@ Histórico (la ficha está `Implementada`; el bloqueo se resolvió abajo). Estad
 Salida recomendada (necesita archivos de `Presentation` fuera de lo reclamado y excede los 5 archivos de producción): un tipo en `src/Presentation/Tools` (por ejemplo `PlanMarkModel`) que reciba el `PreviewResult`, y devuelva por parte su clase propia y sus `TextKey` ya resueltas desde una tabla código→clave, más sus tests xUnit. `Game` solo dibujaría ese modelo. `PreviewSamples` sigue la misma vía.
 Captura (CA-H018a-5): no intentada, porque el código aún no está aprobado. Qué debe mirar el usuario: plano «mixed» (azul liso / rojo con aspas / ámbar con rayas), «calculating» (gris con puntos) y «failed», todos con el texto encima.
 
-**Resuelto (2026-12-19, cadena con la 018a-2a):** `Game` ya no nombra `Simulation.Geometry`, `.Preview` ni `.Roads`. `PlanMarkModel` (Presentation) da por trazo la clase propia, las `TextKey` y el tramo en metros; `PlanDrawing` solo dibuja ese modelo y `RoadToolNode` lo relee por referencia. Las muestras de Debug pasaron a `src/Presentation/Tools/PlanMarkSamples.cs` (`#if DEBUG`). `ArchitectureTests.Game_NamesNoWorkingStateOfTheSimulation` y `NoLiteralsInCodeTests` en verde sin marcas de excepción nuevas.
+**Resuelto (2026-12-19, cadena con la 018a-2a):** `Game` ya no nombra `Simulation.Geometry`, `.Preview` ni `.Roads`. `PlanMarkModel` (Presentation) da por trazo la clase propia, las `TextKey` y el tramo en metros; `PlanDrawing` solo dibuja ese modelo y `RoadToolNode` lo relee por referencia. Las muestras de Debug pasaron a `src/Presentation/Tools/PlanMarkSamples.cs` (entonces con `#if DEBUG`, quitado después: ver «Revisión de código», arreglo N1). `ArchitectureTests.Game_NamesNoWorkingStateOfTheSimulation` y `NoLiteralsInCodeTests` en verde sin marcas de excepción nuevas.
 
 ## Evidencias
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
@@ -61,6 +61,8 @@ Captura (CA-H018a-5): no intentada, porque el código aún no está aprobado. Qu
 **Verde final**: build sin warnings, `dotnet format` limpio, batería rápida en verde, lentas de `Content` y `Session` en verde, `comprobar-premisas` sin hallazgos. Los textos en/es tienen su propio test (commits `test` antes de `feat`).
 
 **Verde tras la revisión previa (2026-12-19)**: fallo inicial del arreglo 1 (`bd2c7a37`): `Expected: "tools.status.calculating"`, `Actual: "tools.status.query_failed"`. Después: batería rápida en verde (un test de asignaciones de `StepClockTests` falló una vez bajo carga de otra sesión y pasa solo, 13/13), `dotnet build` de Game en Debug, Release y ExportDebug sin warnings, `dotnet format` y `comprobar-premisas` limpios. No se tocó `data/locale`.
+
+**Fallo inicial del arreglo N1 (no es un test xUnit: condicional de compilación)**: `dotnet build TheGrass.sln -c Release --nologo -v q` → `PlanMarkModelTests.cs(172,20): error CS0103: El nombre 'PlanMarkSamples' no existe en el contexto actual` y `RoadToolNode.cs(94,55): error CS0103 ...`; 0 advertencias, 2 errores. Lo reproduce además el test de Presentation que usa `PlanMarkSamples` sin guarda.
 
 **Commits intermedios que no son puntos de bisección** (no se reescriben, sin rebase): `ecc2fabb` compila pero falla `ArchitectureTests` y `NoLiteralsInCodeTests` (es el estado del «Bloqueo»); `3632ac66` es un `git mv` puro que no compila (CS0122: `PreviewSamples` interno quedó en Presentation y `RoadToolNode` aún lo llamaba), lo arregla `aef47260`. Usar `git bisect skip`.
 
@@ -73,9 +75,10 @@ Pasada propia tras el filtro (premisas y batería rápida): sin hallazgos serios
 - Textos: sin literales en Game; las claves salen del modelo. OK.
 - Menor: `PlanDrawing.Redraw` crea el `string.Join` por parte al redibujar, no por fotograma; aceptable.
 
-Revisión independiente previa (`previa-r324-herramientas-018a-2.md`), 6 hallazgos, todos arreglados en la rama:
+Revisión independiente previa (`previa-r324-herramientas-018a-2.md`), 7 hallazgos (6 + N1 del repaso), todos arreglados en la rama:
 1. Medio, «consulta fallida» con respuesta de otra versión: `PlanMarkModel` solo la muestra si `Version` coincide; si no, «calculando». Test `AFailureForAnotherVersionOfThePlan_SaysCalculating_NotFailed`, antes (`bd2c7a37`).
-2. Medio, `#if DEBUG` entre ensamblados: `ShowSample` pasa a `#if TOOLS` (Godot lo define solo en Debug). Verificado: `dotnet build src/Game` en Debug, Release y ExportDebug compila sin warnings; `PlanMarkSamples` sigue fuera de Release. Sin test posible (condicional de compilación).
+2. Medio, `#if DEBUG` entre ensamblados: `ShowSample` pasa a `#if TOOLS` (Godot lo define solo en Debug). Verificado: `dotnet build src/Game` en Debug, Release y ExportDebug compila sin warnings; Sin test posible (condicional de compilación). Su verificación en Release quedó corta: ver 7.
+7. Menor (N1 del repaso), `TheGrass.sln` en `Release` compila Game como `Debug` (con `TOOLS`) y Presentation como `Release`: con `#if DEBUG` en `PlanMarkSamples`, `dotnet build TheGrass.sln -c Release` daba CS0103. Arreglo: quitar el `#if DEBUG` (clase pura, sin Godot; `ShowSample` sigue bajo `#if TOOLS`) y ajustar los comentarios. Ficha: `Producción` corregido a 6 (N2).
 3. Menor, trama de «Ajustada»: ahora rayas a lo largo del trazo (`y % bloque < línea`), distintas del rayado diagonal y cruzado de «No construible»; sigue sin depender solo del color y con texto. Presentación pura: captura pendiente (mismo «Qué debe mirar el usuario»; ahora «ámbar con rayas a lo largo del trazo»).
 4. Menor, commits rotos: anotados arriba en Evidencias.
 5. Menor, ficha: «Bloqueo» marcado como histórico y `## Archivos` al día.

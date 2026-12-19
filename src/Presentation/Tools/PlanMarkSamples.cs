@@ -1,4 +1,3 @@
-#if DEBUG
 using System;
 using System.Linq;
 using TheGrass.Simulation.Preview;
@@ -7,8 +6,8 @@ using TheGrass.Simulation.Roads;
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>
-/// Fixed answers of the preview for the captures of story 018a-2, built over the plan that is drawn. Only in Debug:
-/// the real answers come from the query (story 018b-1). They live here because the game names no type of the simulation.
+/// Fixed answers of the preview for the captures of story 018a-2, built over the plan that is drawn. Pure code, but
+/// only the game's debug entry point uses it: the real answers come from the query (story 018b-1). They live here because the game names no type of the simulation.
 /// </summary>
 public static class PlanMarkSamples
 {
@@ -50,4 +49,3 @@ public static class PlanMarkSamples
         return evaluation;
     }
 }
-#endif
