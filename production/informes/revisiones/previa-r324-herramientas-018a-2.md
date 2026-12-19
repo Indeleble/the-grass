@@ -58,5 +58,11 @@ Nuevos:
 - Descartado: `e025cf17` mezcla el arreglo 1 (conducta) con el cambio de nombre de la constante (refactor). Separarlos exige reescribir la historia, y eso está prohibido. El refactor son 3 líneas sin cambio de conducta y lo cubren los tests. La principal puede fusionar con `--squash` si quiere.
 - Sin defectos: el comentario de `PlanDrawing.cs:31-32` coincide con las tramas, y el test cruzado con el ensamblador no depende ni de `TOOLS` ni de `DEBUG`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+### Segundo repaso (r337, 2026-12-19)
+Solo lectura de `b8416762` sobre `sesion/r324-herramientas-018a-2`, sin compilar.
+- **N1 cerrado.** `PlanMarkSamples.cs` ya no lleva guarda `#if` y existe en todas las configuraciones. Solo lo nombran `RoadToolNode.cs:94` (dentro de `#if TOOLS`, `:91`) y `PlanMarkModelTests.cs:172` (sin guarda y sin necesitarla). `TheGrass.Game.csproj:15` referencia Presentation sin condición. Así compilan Debug y Release de la solución (Game en Debug, con `TOOLS`) y también ExportDebug y ExportRelease del proyecto suelto (sin `TOOLS` no hay `ShowSample`). En el flujo de la partida, nadie llama a `ShowSample` ni a `PlanMarkSamples`.
+- **N2 cerrado.** La ficha dice «Producción: 6» y lista 6 rutas. Son las del diff `main...` en `src/` y `data/`, menos `PlanMarkClass.cs`, que pertenece a la 018a-2a.
+- Los comentarios nuevos son correctos: `RoadToolNode.cs:92` (`TOOLS` solo en el editor y en Debug) y el resumen de `PlanMarkSamples`. La ficha (Cómo se inyecta, Resuelto, Evidencias con el fallo inicial de N1, punto 7) está al día. Detalle sin consecuencia: la marca `[PREGUNTA …]` dice «muestras compiladas solo en Debug». Recoge la decisión de entonces, y la entrada (`ShowSample`) sigue siendo solo de Debug.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
