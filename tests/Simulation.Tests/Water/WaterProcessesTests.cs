@@ -140,6 +140,15 @@ public sealed class WaterProcessesTests
         Assert.Empty(world.Solver.Inputs[2].Deposits);
     }
 
+    // Historia 048: a load compares every cell with the bed the solver was built on, so that bed has one per cell.
+    [Fact]
+    public void Build_WithAMountedBedOfAnotherGrid_Throws()
+    {
+        var error = Assert.Throws<ArgumentException>(() => new TestWorld(mountedBed: [new Elevation(0)]));
+
+        Assert.Equal("sources", error.ParamName);
+    }
+
     // The rain of the storm reaches the input of its step (historia 014).
     [Fact]
     public void StormOfAStep_FallsInThatStep()
@@ -522,7 +531,8 @@ public sealed class WaterProcessesTests
             long nextWaterStep = 1,
             int startSecondOfDay = 0,
             double moisturePct = 0,
-            IReadOnlyList<string>? systemIds = null)
+            IReadOnlyList<string>? systemIds = null,
+            Elevation[]? mountedBed = null)
         {
             _grid = Grid();
             var bed = Enumerable.Range(0, Shape.CellCount).Select(cell => _grid.Effective(new CellIndex(cell))).ToArray();
@@ -541,7 +551,7 @@ public sealed class WaterProcessesTests
             Water = new WaterProcesses(
                 simulation,
                 new WaterInputSources(
-                    _grid, _grid.ChangeRecorder.Changes, new OneStorm(stormStep), River, Boundary, bed),
+                    _grid, _grid.ChangeRecorder.Changes, new OneStorm(stormStep), River, Boundary, mountedBed ?? bed),
                 new CellWaterStates(Shape, VisibleMinDepthM, DryMaxMoisturePct, MudStripDays),
                 new CellWaterStatesTests.FixedMoisture(moisturePct));
 
