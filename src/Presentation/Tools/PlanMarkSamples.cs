@@ -1,17 +1,16 @@
 #if DEBUG
 using System;
 using System.Linq;
-using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 
-namespace TheGrass.Game.Tools;
+namespace TheGrass.Presentation.Tools;
 
 /// <summary>
 /// Fixed answers of the preview for the captures of story 018a-2, built over the plan that is drawn. Only in Debug:
-/// the real answers come from the query (story 018b-1).
+/// the real answers come from the query (story 018b-1). They live here because the game names no type of the simulation.
 /// </summary>
-internal static class PreviewSamples
+public static class PlanMarkSamples
 {
     private const string SamplePlanId = "sample";
     private const long SampleCaptureStep = 0;
