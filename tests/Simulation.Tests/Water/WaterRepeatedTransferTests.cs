@@ -39,6 +39,32 @@ public sealed class WaterRepeatedTransferTests
             world.Water.Requests.RejectedTransfers);
     }
 
+    // CA-H049-3 with three destinations asked out of order: the lowest goes and both others are rejected, in
+    // canonical order, whatever the order of arrival.
+    [Theory]
+    [InlineData(0, 1, 2)]
+    [InlineData(2, 1, 0)]
+    [InlineData(1, 2, 0)]
+    public void ThreeDestinations_KeepTheLowest_AndRejectTheOtherTwo(int first, int second, int third)
+    {
+        var highest = new WaterTransfer(Source, new CellIndex(At(5, 5)), Irrigation, Requester, Ask);
+        WaterTransfer[] asked = [First, Second, highest];
+        using var world = Filled();
+        world.Water.Requests.Transfer(asked[first]);
+        world.Water.Requests.Transfer(asked[second]);
+        world.Water.Requests.Transfer(asked[third]);
+
+        RunsWithoutFailing(world, 1);
+
+        Assert.Equal([First], LastInput(world).Transfers);
+        Assert.Equal(
+            [
+                new WaterTransferRejection(Second, WaterTransferRejection.SourceRepeated),
+                new WaterTransferRejection(highest, WaterTransferRejection.SourceRepeated),
+            ],
+            world.Water.Requests.RejectedTransfers);
+    }
+
     // CA-H049-2: the return granted before the rejection stays granted, and the rejection takes nothing more.
     [Fact]
     public void Rejection_LeavesTheBalanceAndTheGrantedReturn()
