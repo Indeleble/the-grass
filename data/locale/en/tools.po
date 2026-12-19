@@ -85,6 +85,65 @@ msgstr "Calculating…"
 msgid "tools.status.query_failed"
 msgstr "The plan could not be checked"
 
+#. Class of a part of the plan, written over it next to its pattern (validity is never only a colour).
+msgid "tools.class.buildable"
+msgstr "Can be built"
+
+msgid "tools.class.adjusted"
+msgstr "Adjusted"
+
+msgid "tools.class.not_buildable"
+msgstr "Cannot be built"
+
+#. Why a part of the plan is adjusted or cannot be built; one per reason code of the roads evaluator.
+msgid "tools.reason.node_spacing"
+msgstr "A new node is too close to another one"
+
+msgid "tools.reason.min_ring"
+msgstr "A ring needs at least three nodes"
+
+msgid "tools.reason.overlap"
+msgstr "It touches another road without a shared node"
+
+msgid "tools.reason.junction_angle"
+msgstr "Two branches of the junction are too close in angle"
+
+msgid "tools.reason.junction_branches"
+msgstr "The junction has too many branches"
+
+msgid "tools.reason.slope_too_steep"
+msgstr "Too steep for this road"
+
+msgid "tools.reason.terrain_adjustment"
+msgstr "Too far from the ground"
+
+msgid "tools.reason.min_radius"
+msgstr "The curve is too tight for this road"
+
+msgid "tools.reason.earthworks_rejected"
+msgstr "The earthworks it needs cannot be done"
+
+msgid "tools.reason.adjusted_width"
+msgstr "The width was kept within the limits of the road"
+
+msgid "tools.reason.adjusted_height"
+msgstr "A fixed height was adjusted"
+
+msgid "tools.reason.joined_node"
+msgstr "It joins a nearby node"
+
+msgid "tools.reason.reused_road"
+msgstr "It runs along an existing road and reuses it"
+
+msgid "tools.reason.unfinished_road"
+msgstr "The road it joins is not finished yet"
+
+msgid "tools.reason.off_map"
+msgstr "It leaves the map"
+
+msgid "tools.reason.unknown"
+msgstr "It cannot be built for a reason that has no text yet"
+
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
 msgstr "Work: {amount, number} h"

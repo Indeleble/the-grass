@@ -97,9 +97,13 @@ function Test-RevisionPrevia {
     $soloRevisiones = @($Archivos | Where-Object { $_ -notlike 'production/informes/revisiones/*' }).Count -eq 0
     if ($soloRevisiones) { return }
     $ruta = "production/informes/revisiones/previa-$Sesion.md"
-    $texto = (& git -C $Raiz show "${rama}:$ruta" 2>$null) -join "`n"
-    if ([string]::IsNullOrWhiteSpace($texto) -and (Test-Path -LiteralPath (Join-Path $Raiz $ruta))) {
+    # main wins: the reviewer's branch is merged first, and the session's own branch may carry an older copy.
+    $texto = ''
+    if (Test-Path -LiteralPath (Join-Path $Raiz $ruta)) {
         $texto = [System.IO.File]::ReadAllText((Join-Path $Raiz $ruta))
+    }
+    if ([string]::IsNullOrWhiteSpace($texto)) {
+        $texto = (& git -C $Raiz show "${rama}:$ruta" 2>$null) -join "`n"
     }
     $motivo = $null
     if ([string]::IsNullOrWhiteSpace($texto)) { $motivo = "falta la revision independiente previa ($ruta)." }
