@@ -1,7 +1,7 @@
 # Historia 046a: El presupuesto de GPU del solver por fotograma, en datos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -39,8 +39,20 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: validación del contenido en verde, con su test del binding.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (commit `42b9d2ac`, `test(hidrologia-046a)`; firma del campo compilando con valor 0): `BaseData_WaterView_HasTheStartingValues` — `Assert.Equal` falla: esperado `SolverGpuBudgetMsPerFrame = 2,8`, real `0`; `BaseData_SolverBudget_PlusTheRefreshCap_FitsTheBudgetOfTheWater` y los demás casos de `Load_*` fallan con `solver_gpu_budget_ms_per_frame ... key not allowed` (esquema sin la clave).
+**Verde final** (commit `205fe5ef`): `WaterViewDataTests` 28/28; rápidas 8613/8613; lentas de `Content` 381/381 y `Session` 30/30; `SimCli` lentas 27/27.
+
+## Decisiones y notas
+- Clave nueva `solver_gpu_budget_ms_per_frame` en `water_view` (no existía con otro nombre; `gpu_budget_ms_per_frame` y `storm_gpu_budget_ms_per_frame` son de `data/water/core/`). Obligatoria; `exclusiveMinimum 0`, `maximum 33`.
+- `schema_version` sigue en 1: solo se añade una clave y se actualiza el archivo base, sin migración.
+- `[PREGUNTA: aplicada la recomendada: el tope de 1,2 ms de D123 no es un dato propio; el test lo lleva como constante del diseño, con su porqué. Si el usuario lo quiere en datos, es otra historia]`
+- Datos de presentación: fuera del hash del contenido.
+
+## Revisión de código
+Una pasada (2026-12-19), tras `comprobar-premisas.ps1` (sin hallazgos), batería rápida (8613 en verde) y `dotnet format --verify-no-changes` (limpio). Veredicto: **aprobado**.
+- Arquitectura: el valor vive en `data/` y se lee en `Content`; sin Godot; presentación fuera del hash. Sin números de diseño en el código.
+- Test: el 1,2 ms de D123 es una constante del test con su porqué (decisión de diseño, no dato). Refactor de la búsqueda de la tabla de `water core` en commit aparte.
+- Menor, sin acción: el esquema fija `maximum 33` (un fotograma a 30 Hz) como cota técnica, no de diseño.
 
 ## Dependencias
 - Depende de: Ninguna.
