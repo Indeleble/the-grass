@@ -1,11 +1,11 @@
 # Historia 034: Las dos claves de la región, obligatorias en el registro
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (2026-12-19; archivos contados contra `main` tras integrar la 031: 1 de producción)
+> **Estado**: Implementada (2026-12-19)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: XS
-> **Rama**: sesion/<nombre>-herramientas-034
+> **Rama**: sesion/r311-herramientas-034
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-19
@@ -42,7 +42,24 @@ Producción: 1.
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: primero el commit `test(...)` con los tres tests pasando valores explícitos (compila y pasa antes del cambio); **Fallo inicial**: como el cambio es de compilación, el fallo esperado es el error CS9035 («required member must be set») al marcar `required` sin ajustar un test; se anota la aserción equivalente: un test de arquitectura o de reflexión (`typeof(TerraformingParameters).GetProperty("ColumnFillsDepthMax")` con `RequiredMemberAttribute`) que falla antes del cambio con `Assert.NotNull() Failure`. · **Verde final**: (lo rellena la sesión).
+**Exigido**: primero el commit `test(...)` con los tres tests pasando valores explícitos (compila y pasa antes del cambio); **Fallo inicial**: como el cambio es de compilación, el fallo esperado es el error CS9035 («required member must be set») al marcar `required` sin ajustar un test; se anota la aserción equivalente: un test de arquitectura o de reflexión (`typeof(TerraformingParameters).GetProperty("ColumnFillsDepthMax")` con `RequiredMemberAttribute`) que falla antes del cambio con `Assert.NotNull() Failure`. · **Verde final**: `dotnet build` 0 avisos; `dotnet format --verify-no-changes` limpio; `dotnet test TheGrass.sln --filter "Category!=Slow"` 8604 + 1761 en verde, 0 fallos; lentas de `Content` (381) y `Session` (30) en verde; `comprobar-premisas.ps1` sin hallazgos. No se ejecuta SimCli (no cambia ningún valor; CA-H034-4 sin tocar el estado).
+
+**Fallo inicial** (2026-12-19): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RegionKeys_AreRequiredMembers"`
+```
+ToolRegionDataTests.RegionKeys_AreRequiredMembers(property: "ToolRegionMarginChunks") [FAIL]
+ToolRegionDataTests.RegionKeys_AreRequiredMembers(property: "ColumnFillsDepthMax") [FAIL]
+Assert.NotNull() Failure: Value is null
+Con error: 2, Superado: 0
+```
+
+## Criterios cumplidos
+- [x] CA-H034-1 — `ToolRegionDataTests.RegionKeys_AreRequiredMembers` (y la compilación de la solución).
+- [x] CA-H034-2 — `TerraformingSamples`, `CaptureBuilderTests` y `RoadPlanControllerTests` pasan 8 y 1 (comentario: valores del juego base); batería rápida en verde.
+- [x] CA-H034-3 — `ToolRegionDataTests.BaseData_*` en verde.
+- [x] CA-H034-4 — sin cambios de valores ni de `data/`; hash sin tocar (no se ejecuta SimCli por encargo).
+
+## Revisión de código
+Una pasada (sesión autora, filtro sin modelo pasado: premisas y batería). Cambio de dos palabras (`required`) más valores explícitos en tres tests; sin lógica nueva, sin Godot, sin números de diseño en `src/`. Los tests repiten 8 y 1 en tres sitios (duplicación aceptada: cada uno construye su registro propio y cita su origen). Sin defectos. Sugerencias pendientes: ninguna.
 
 ## Dependencias
 - Depende de: 030 y 031 (Hechas o Implementadas en `main`).

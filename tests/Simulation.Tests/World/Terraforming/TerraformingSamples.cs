@@ -26,6 +26,9 @@ internal static class TerraformingSamples
         StockpilePreparation = new Duration(28_800_000),
         UnderwaterHysteresisM = 0.02,
         PlantRemoval = new Duration(3_600_000),
+        // The values of the base game (data/world/terraforming/terraforming.jsonc).
+        ColumnFillsDepthMax = 8,
+        ToolRegionMarginChunks = 1,
     };
 
     public static WallMaterialParameters Wall(string id) =>

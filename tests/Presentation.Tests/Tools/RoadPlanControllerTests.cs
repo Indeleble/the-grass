@@ -344,6 +344,9 @@ public class RoadPlanControllerTests
         StockpilePreparation = new Duration(28_800_000),
         UnderwaterHysteresisM = 0.02,
         PlantRemoval = new Duration(3_600_000),
+        // The values of the base game (data/world/terraforming/terraforming.jsonc).
+        ColumnFillsDepthMax = 8,
+        ToolRegionMarginChunks = 1,
     };
 
     // Inline, or held until the test finishes it, to see answers that arrive late.
