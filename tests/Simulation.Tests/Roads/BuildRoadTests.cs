@@ -175,7 +175,7 @@ public sealed class BuildRoadTests
 
         Assert.Equal(PlanPartClass.NotBuildable, part.Class);
         var reason = Assert.Single(part.Reasons);
-        Assert.Equal(RoadPlanReasons.UnfinishedRoad, reason.Code);
+        Assert.Equal(RoadPlanReasons.RoadBeingReplaced, reason.Code);
         Assert.Equal([(int)old.Value], reason.Parameters);
         Assert.Equal(BuildRoadRejections.NotBuildable, outcome.Reason);
         Assert.Equal(before, game.StateHash());
@@ -195,6 +195,44 @@ public sealed class BuildRoadTests
         Assert.False(outcome.Applied);
         Assert.Equal(RoadSectionState.Replaced, game.Network.Section(old).Condition.State);
         Assert.Equal(2, game.Network.SectionIds.Count);
+    }
+
+    // Review M1 of 030: joining the node that goes away with the move leaves the same orphan junction, by four doors.
+    [Theory]
+    [InlineData(100_000, 80_000, 100_000, 100_000)] // ends at the node
+    [InlineData(99_000, 80_000, 99_000, 100_000)] // a T closer than the spacing, made a junction at the node
+    [InlineData(101_000, 80_000, 101_000, 120_000)] // passes by the node
+    [InlineData(50_000, 100_000, 90_000, 100_000)] // runs along the section
+    public void Build_JoiningTheNodeOfASectionBeingReplaced_IsNotBuildable(int fromX, int fromZ, int toX, int toZ)
+    {
+        var game = new Game();
+        var (old, _) = game.BeingReplaced();
+        var plan = Plan(Along(new(fromX, fromZ), new(toX, toZ)));
+        var before = game.StateHash();
+
+        var part = Assert.Single(game.Preview(plan).Parts);
+        var outcome = game.Build(plan);
+
+        Assert.Equal(PlanPartClass.NotBuildable, part.Class);
+        Assert.Contains(part.Reasons, reason => reason.Code == RoadPlanReasons.RoadBeingReplaced
+            && reason.Parameters.SequenceEqual([(int)old.Value]));
+        Assert.Equal(BuildRoadRejections.NotBuildable, outcome.Reason);
+        Assert.Equal(before, game.StateHash());
+    }
+
+    // The node the replacement shares and its new node keep a live section: they are still joined.
+    [Theory]
+    [InlineData(40_000, 80_000, 40_000, 100_000)]
+    [InlineData(120_000, 60_000, 100_000, 60_000)]
+    public void Build_JoiningTheNodesOfAReplacement_StaysBuildable(int fromX, int fromZ, int toX, int toZ)
+    {
+        var game = new Game();
+        game.BeingReplacedSharingANode();
+
+        var plan = Plan(Along(new(fromX, fromZ), new(toX, toZ)));
+
+        Assert.NotEqual(PlanPartClass.NotBuildable, Assert.Single(game.Preview(plan).Parts).Class);
+        Assert.True(game.Build(plan).Applied);
     }
 
     // CA-H030-3: a finished and stable section is still joined.
@@ -477,6 +515,16 @@ public sealed class BuildRoadTests
             Network.Replace(old, replacement);
 
             return (old, replacement);
+        }
+
+        // As a move of the end node does: the replacement keeps the start node of the old section.
+        public void BeingReplacedSharingANode()
+        {
+            Build(Plan(Along(new(40_000, 100_000), new(100_000, 100_000))));
+            var old = Assert.Single(Network.SectionIds);
+            MoveTo(old, RoadSectionState.Built);
+            Build(Plan(Along(new(40_000, 100_000), new(100_000, 60_000))));
+            Network.Replace(old, Network.SectionIds.Single(id => id != old));
         }
 
         public ulong StateHash()
