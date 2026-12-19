@@ -58,6 +58,78 @@ public class CaptureBuilderTests
         Assert.Equal(AroundThePlan, _builder.Region);
     }
 
+    // CA-H032-1
+    [Fact]
+    public void Declare_TheSameRegionAgain_GivesBackTheInterestItReceived_AndAnotherRegionANewOne()
+    {
+        var first = _builder.Declare([Plan], ViewInterest.None);
+
+        var again = _builder.Declare([Plan], first);
+        var other = _builder.Declare([3], again);
+
+        Assert.Same(first, again);
+        Assert.NotSame(again, other);
+        Assert.Equal([2, 3, 6, 7], other.ToolRegionChunks);
+    }
+
+    // CA-H032-2: the host may declare every frame; a paused game must not publish again for it.
+    [Fact]
+    public void Declare_EveryFrameWithThePlanStill_PublishesBetweenStepsOnlyTheFirstTime()
+    {
+        _step = 10;
+        _registry.Publish(ContextOf(10));
+        ApplyView();
+        var interest = ViewInterest.None;
+        var published = new List<bool>();
+
+        for (var frame = 0; frame < 4; frame++)
+        {
+            interest = _builder.Declare([Plan], interest);
+            _registry.View.SetInterest(interest);
+            published.Add(_registry.PublishBetweenSteps());
+            ApplyView();
+        }
+
+        Assert.Equal([true, false, false, false], published);
+    }
+
+    // CA-H032-5: the cost is measured in bytes, not in milliseconds.
+    [Fact]
+    public void Declare_TheSameStrokeAgain_ReservesNoMemory()
+    {
+        int[] plan = [Plan];
+        var interest = _builder.Declare(plan, ViewInterest.None);
+        interest = _builder.Declare(plan, interest);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var frame = 0; frame < 100; frame++)
+        {
+            interest = _builder.Declare(plan, interest);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    // CA-H032-3
+    [Fact]
+    public void Signature_ChangesWhenAChunkArrivesOrIsEdited_AndNotWhenNothingChanged()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan.Where(chunk => chunk != 6));
+        var withoutChunkSix = _builder.Signature([Plan]);
+
+        PublishAndApply(8, [6]);
+        var arrived = _builder.Signature([Plan]);
+        PublishAndApply(9, []);
+        var nothingNew = _builder.Signature([Plan]);
+        PublishAndApply(10, [Plan]);
+        var edited = _builder.Signature([Plan]);
+
+        Assert.NotEqual(withoutChunkSix, arrived);
+        Assert.Equal(arrived, nothingNew);
+        Assert.NotEqual(nothingNew, edited);
+    }
+
     [Fact]
     public void Declare_AtTheEdgeOfTheMap_DoesNotGoOutsideIt()
     {

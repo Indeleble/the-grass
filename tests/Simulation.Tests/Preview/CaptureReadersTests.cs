@@ -181,6 +181,22 @@ public sealed class CaptureReadersTests
             () => new CapturedChunk(new TerrainChunk(3), ground, column with { FillsByDepth = [] }));
     }
 
+    // CA-H032-5: the layers handed over are kept, not copied again, and are still checked.
+    [Fact]
+    public void CapturedChunk_TakingOwnership_KeepsTheLayersItIsGiven_AndStillChecksThem()
+    {
+        var (ground, column) = LayersOf(new TerrainChunk(0));
+
+        var owned = CapturedChunk.TakingOwnership(new TerrainChunk(0), ground, column);
+        ground.Relief[0] = 12_345;
+
+        Assert.Equal(12_345, owned.Surface(0).Units);
+        Assert.Throws<ArgumentException>(
+            () => CapturedChunk.TakingOwnership(new TerrainChunk(0), ground with { Occupancy = new byte[3] }, column));
+        Assert.Throws<ArgumentException>(
+            () => CapturedChunk.TakingOwnership(new TerrainChunk(0), ground, column with { FillsByDepth = [] }));
+    }
+
     [Fact]
     public void Readers_OfferNoWater_AndNoReadingTheTaxationDoesNotUse()
     {

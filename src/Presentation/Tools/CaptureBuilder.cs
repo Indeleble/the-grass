@@ -11,6 +11,11 @@ namespace TheGrass.Presentation.Tools;
 /// <summary>What <see cref="CaptureBuilder.Build"/> gave: a capture, or why there is none yet.</summary>
 public sealed record CaptureOutcome(WorldCapture? Capture, string? Error);
 
+/// <summary>What a capture holds, to know whether a new publication changed what a plan reads: the versions of the
+/// chunks of its region, which of them have arrived, and the published network and earthworks by reference.</summary>
+public readonly record struct CaptureSignature(
+    long Chunks, PublishedRoadNetwork? Roads, PublishedEarthworks? Earthworks);
+
 /// <summary>
 /// Mounts the capture a plan is evaluated against from the replica, on the main thread, and declares the region the
 /// replica has to receive (ADR-0016 D7). It reads the publications the view takes, never the state.
@@ -57,6 +62,9 @@ public sealed class CaptureBuilder
 
         return current with { ToolRegionChunks = Region };
     }
+
+    /// <summary>What a capture of these plan chunks would hold; equal signatures give captures of equal content.</summary>
+    public CaptureSignature Signature(IEnumerable<int> planChunks) => new(_step * 0, null, null);
 
     /// <returns><paramref name="current"/> with an empty region, as with no tool open.</returns>
     public ViewInterest Close(ViewInterest current) => Declare([], current);

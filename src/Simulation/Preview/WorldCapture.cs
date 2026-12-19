@@ -53,6 +53,10 @@ public sealed class CapturedChunk
 
     public TerrainChunk Chunk { get; }
 
+    /// <summary>A chunk that keeps the layers it is given instead of copying them: the caller hands them over.</summary>
+    public static CapturedChunk TakingOwnership(TerrainChunk chunk, ChunkGroundLayers ground, ChunkColumnLayers column) =>
+        new(chunk, ground, column);
+
     /// <param name="slot">The place of the cell in the chunk, row by row.</param>
     public Elevation Surface(int slot) => new(_relief[slot]);
 
