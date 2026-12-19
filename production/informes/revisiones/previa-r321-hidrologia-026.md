@@ -51,5 +51,28 @@
 ## Pendiente fuera de alcance (no es un hallazgo)
 - El montaje en la raíz, tal como lo anota la ficha (`ChannelBankPoint` desde generación, `WaterProcesses` con `FloodStates`, lista dorada si entra una arista nueva) y el SimCli del día 1, que la principal compara al integrar con `b8dd4e089ab7259d` / `85298827815ebb70`.
 
+## Repaso (2026-12-19, sesión r338-repaso-r321, solo lectura; `f98b299e..703b6f5b`; sin compilar ni pasar tests)
+- **1 [MEDIO] coste de la orilla: CERRADO.** `BankElevation.cs` reparte los puntos en zonas (recuento y prefijo, sin LINQ) y recorre anillos de Chebyshev. Cada distancia se calcula una vez y se guarda en `_seen`, y los anillos no se solapan.
+  - **Parada**: un punto de una zona fuera de los anillos 0..r está a más de r·lado, también si la zona está antes del origen (`ZoneAlong` redondea hacia abajo: el centro queda estrictamente dentro de su zona y el punto de la frontera cae en la zona siguiente). Por eso, `nearest ≤ r·lado` asegura que ya se vio el más cercano. Después se sigue hasta que r·lado ≥ mínimo + tolerancia, de modo que todo punto con distancia ≤ alcance ya está visto.
+  - **Igualdad exacta**: el mínimo y el máximo son funciones del conjunto, se usan la misma `DetMath.Sqrt`, el mismo `≤` y el mismo alcance que en la fuerza bruta. Los empates de distancia o de orilla no necesitan desempate porque el resultado es el valor, no el punto.
+  - **Casos límite**:
+    - cauce de un punto: zona 1×1;
+    - cauce vacío: `TryGetAt` falso;
+    - celda fuera de la extensión del cauce o en el borde: filas acotadas y columnas saltadas, y los anillos crecen hasta cubrir las zonas.
+  - **Test de igualdad**: un meandro barajado, con 64×64 celdas (muchas fuera de la extensión) y tolerancias de 0, 0,7 (lado de una celda), 15, 60 y 500 (una sola zona). Basta.
+  - **Constante `MostZonesPerPoint = 4`**: es aritmética entera y siempre termina (1×1 ≤ 4). La prueba de corrección vale para cualquier lado > 0, así que no cambia el resultado. Está justificada como valor técnico.
+  - **Test de coste**: cuenta distancias (`DistancesMeasured` ≤ 2000·200), no tiempo.
+- **2 [MENOR] cauce seco: CERRADO.** Con la mutación «sembrar todo el cauce», `(6,0)` queda conectada sin agua, alcanza `(6,1)` a orilla + 0,4 (> margen 0,2) y la marca Inundado. El test exige Wet, así que la mutación falla. El comentario de CA-47 ya es cierto: `(3,2)` se seca y `(3,3)` queda aislada.
+- **3 [MENOR] `FloodLimits`: CERRADO.**
+  - El record ya no existe (sin usos en `src/`, `tests/` ni `tools/`). `FloodStates` recibe `HydrologyFloodParameters`, y no queda otra copia de los campos.
+  - El constructor aplica `ThrowIfGreaterThanOrEqual`, lo mismo que `HydrologyValidator.cs:55` (`>=` → error) y que la especificación (l. 383). Lo cubre un test con 0,2 y 0,3.
+- **Determinismo de lo nuevo**: los arrays se rellenan en el orden de entrada y no hay diccionarios ni conjuntos. El orden de las zonas no afecta a `Min`/`Max`.
+- **Hash y guardado**: no cambian. `BankElevation` es derivado y no se guarda, y `WaterProcesses` sigue sin inundación. Lo medirá la principal al integrar.
+- **4 [MENOR, nuevo] reserva de memoria por zona en el bucle por celda.**
+  - **Dónde**: `BankElevation.cs`, `AddRing`, `into.AddRange(new ArraySegment<ChannelBankPoint>(…))`.
+  - **Qué pasa**: en net8.0 se elige el método de instancia `List<T>.AddRange(IEnumerable<T>)` antes que la extensión con `ReadOnlySpan<T>`, así que cada `ArraySegment` se encajona (una reserva por zona visitada y por celda).
+  - **Escenario**: la crecida de 50 000 celdas del hallazgo 1, con unas 10-25 zonas por celda, genera de 0,5 a 1,2 millones de objetos efímeros en el paso diario, justo la basura de LINQ que el hallazgo 1 pedía quitar.
+  - **Arreglo**: `into.AddRange(_sorted.AsSpan(start, count))` (se elige la extensión de .NET 8) o un `for`. Si se quiere red, un test con `GC.GetAllocatedBytesForCurrentThread` alrededor de `TryGetAt` tras calentar.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 1
