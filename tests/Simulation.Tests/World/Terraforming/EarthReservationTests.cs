@@ -346,11 +346,12 @@ public class EarthReservationTests
         game.Put(stockpile, "silt", soil: true, 800);
         var kept = game.Commit(stockpile, (Cut: 2, Quantity: 600));
 
+        var available = game.Available(kept);
         var reservation = game.ReserveDirect(Cell(20, 20), 2, kept);
 
+        Assert.Equal(800, available);
         Assert.NotNull(reservation);
         Assert.Equal(800, reservation.Value.Sources.Sum(source => source.Quantity));
-        Assert.Equal(800, game.Available(kept));
     }
 
     [Fact]

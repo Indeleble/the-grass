@@ -41,6 +41,9 @@ public sealed class EarthReservations(
     {
         // For earth: what each cut keeps of the lot, in cubic centimetres (the default cut for free earth).
         public ImmutableArray<EarthSource> Pieces { get; init; } = [];
+
+        // Where in the pieces, in cubic centimetres, the units of this candidate start.
+        public long Offset { get; init; }
     }
 
     internal ExcavatedMaterials Materials => materials;
@@ -76,7 +79,7 @@ public sealed class EarthReservations(
         var bareForBottom = Math.Min(bareHave, bareNeed);
         var soil = Draw(candidates.Where(one => one.HasSoil), soilForTop + bareNeed - bareForBottom);
         var bare = Draw(candidates.Where(one => !one.HasSoil), bareForBottom + soilNeed - soilForTop);
-        var sources = soil.Concat(bare).SelectMany(SourcesOf).ToImmutableArray();
+        var sources = Merged(soil.Concat(bare).SelectMany(SourcesOf));
         SetAside(sources, storage, group);
         return new EarthReservation(Lay(fill, new Heap(soil), new Heap(bare), soilForTop, bareForBottom), sources);
     }
@@ -157,16 +160,7 @@ public sealed class EarthReservations(
         var sources = placement.SourcesNear(centre)
             .Select(id => (Lots: stockpiles.LotsOf(id), Site: SiteOf(id)))
             .ToList();
-        var pieces = new List<Candidate>();
-        foreach (var kept in committed.Where(kept => kept.Variant.ResourceId == earth))
-        {
-            pieces.AddRange(sources
-                .Where(source => source.Site == kept.Site)
-                .SelectMany(source => source.Lots.Where(lot => lot.Variant == kept.Variant))
-                .Select(lot => CandidateOf(kept.Site, lot, kept.Quantity) with { Pieces = [kept] }));
-        }
-
-        var candidates = Joined(pieces);
+        var candidates = KeptCandidates(committed, sources, earth, storage);
         foreach (var (lots, site) in sources)
         {
             candidates.AddRange(lots
@@ -180,36 +174,84 @@ public sealed class EarthReservations(
         return candidates;
     }
 
-    // What several cuts keep of one lot is one candidate: the units are counted on the sum, not cut by cut, so that
-    // two halves make a whole one. A candidate of less than a unit is no source.
-    private static List<Candidate> Joined(List<Candidate> pieces)
+    // What the cuts keep stays in the order of the cuts. The units of a lot are counted on the running sum, not cut
+    // by cut, so that two halves make a whole one: a cut gets the units its piece completes. Then, for each lot, the
+    // unit that its free rest completes together with the committed rest (the free rest keeps its own place).
+    private List<Candidate> KeptCandidates(
+        IReadOnlyList<EarthSource> committed,
+        List<(IReadOnlyList<Lot> Lots, SiteId Site)> sources,
+        int earth,
+        IStorageSites storage)
     {
-        var joined = new List<Candidate>();
-        foreach (var piece in pieces)
+        var kept = committed.Where(one => one.Variant.ResourceId == earth).ToList();
+        var candidates = new List<Candidate>();
+        var sums = new Dictionary<(SiteId, LotVariant), long>();
+        foreach (var piece in kept)
         {
-            var at = joined.FindIndex(one => one.Site == piece.Site && one.Variant == piece.Variant);
-            if (at < 0)
+            var lot = LotOf(sources, piece);
+            if (lot is null)
             {
-                joined.Add(piece);
+                continue;
             }
-            else
+
+            var key = (piece.Site, piece.Variant);
+            var before = sums.GetValueOrDefault(key);
+            var after = before + piece.Quantity;
+            sums[key] = after;
+            var units = (after / CubicCentimetresPerUnit) - (before / CubicCentimetresPerUnit);
+            if (units > 0)
             {
-                joined[at] = joined[at] with { Pieces = joined[at].Pieces.AddRange(piece.Pieces) };
+                candidates.Add(CandidateOf(piece.Site, lot, 0) with
+                {
+                    Units = units,
+                    Offset = before / CubicCentimetresPerUnit * CubicCentimetresPerUnit,
+                    Pieces = [.. kept.Where(one => (one.Site, one.Variant) == key)],
+                });
             }
         }
 
-        return
-        [
-            .. joined
-                .Select(one => one with { Units = one.Pieces.Sum(part => part.Quantity) / CubicCentimetresPerUnit })
-                .Where(one => one.Units > 0),
-        ];
+        foreach (var ((site, variant), sum) in sums)
+        {
+            var free = storage.ReservableAt(site, variant);
+            var completed = ((sum + free) / CubicCentimetresPerUnit)
+                - (sum / CubicCentimetresPerUnit) - (free / CubicCentimetresPerUnit);
+            if (completed > 0)
+            {
+                var lot = LotOf(sources, new EarthSource(site, variant, 0))!;
+                candidates.Add(CandidateOf(site, lot, 0) with
+                {
+                    Units = completed,
+                    Offset = sum / CubicCentimetresPerUnit * CubicCentimetresPerUnit,
+                    Pieces =
+                    [
+                        .. kept.Where(one => (one.Site, one.Variant) == (site, variant)),
+                        new EarthSource(site, variant, free),
+                    ],
+                });
+            }
+        }
+
+        return candidates;
     }
 
-    // The units drawn of a candidate, in cubic centimetres, taken from its pieces in order.
+    private static Lot? LotOf(List<(IReadOnlyList<Lot> Lots, SiteId Site)> sources, EarthSource piece)
+    {
+        foreach (var (lots, site) in sources.Where(source => source.Site == piece.Site))
+        {
+            foreach (var lot in lots.Where(lot => lot.Variant == piece.Variant))
+            {
+                return lot;
+            }
+        }
+
+        return null;
+    }
+
+    // The units drawn of a candidate, in cubic centimetres, taken from its pieces in order after its offset.
     private static IEnumerable<EarthSource> SourcesOf(Candidate drawn)
     {
         var left = drawn.Units * CubicCentimetresPerUnit;
+        var skip = drawn.Offset;
         foreach (var piece in drawn.Pieces)
         {
             if (left == 0)
@@ -217,10 +259,37 @@ public sealed class EarthReservations(
                 yield break;
             }
 
-            var taken = Math.Min(left, piece.Quantity);
+            if (skip >= piece.Quantity)
+            {
+                skip -= piece.Quantity;
+                continue;
+            }
+
+            var taken = Math.Min(left, piece.Quantity - skip);
             yield return piece with { Quantity = taken };
+            skip = 0;
             left -= taken;
         }
+    }
+
+    // Consecutive sources of one lot and one cut are one.
+    private static ImmutableArray<EarthSource> Merged(IEnumerable<EarthSource> sources)
+    {
+        var merged = new List<EarthSource>();
+        foreach (var source in sources)
+        {
+            if (merged.Count > 0 && merged[^1] is var last
+                && (last.Site, last.Variant, last.Cut) == (source.Site, source.Variant, source.Cut))
+            {
+                merged[^1] = last with { Quantity = last.Quantity + source.Quantity };
+            }
+            else
+            {
+                merged.Add(source);
+            }
+        }
+
+        return [.. merged];
     }
 
     private SiteId SiteOf(StockpileId id)
