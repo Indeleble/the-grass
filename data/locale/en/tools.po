@@ -15,3 +15,95 @@ msgstr "Terrain"
 #. Mark of a tool that has an unconfirmed plan, shown next to its icon.
 msgid "tools.selector.pending_plan"
 msgstr "Plan pending"
+
+#. Names of the sub-tools in the panel.
+msgid "tools.sub.draw"
+msgstr "Draw"
+
+msgid "tools.sub.edit"
+msgstr "Edit"
+
+msgid "tools.sub.path"
+msgstr "Path"
+
+msgid "tools.sub.footbridge"
+msgstr "Footbridge"
+
+msgid "tools.sub.level"
+msgstr "Level"
+
+msgid "tools.sub.excavate"
+msgstr "Excavate"
+
+msgid "tools.sub.fill"
+msgstr "Fill"
+
+msgid "tools.sub.sloped_plane"
+msgstr "Sloped plane"
+
+msgid "tools.sub.terrace"
+msgstr "Terrace"
+
+msgid "tools.sub.wall"
+msgstr "Wall"
+
+#. Buttons of the panel.
+msgid "tools.action.confirm"
+msgstr "Confirm"
+
+msgid "tools.action.discard"
+msgstr "Discard"
+
+msgid "tools.action.undo"
+msgstr "Undo"
+
+msgid "tools.action.redo"
+msgstr "Redo"
+
+#. Counts shown with the confirm button. 'count' is the number of parts that cannot be built.
+msgid "tools.confirm.problems"
+msgstr "{count, plural, one {{count, number} problem} other {{count, number} problems}}"
+
+#. 'count' is the number of parts with a warning.
+msgid "tools.confirm.warnings"
+msgstr "{count, plural, one {{count, number} warning} other {{count, number} warnings}}"
+
+#. Why a control is disabled.
+msgid "tools.disabled.undo"
+msgstr "Nothing to undo"
+
+msgid "tools.disabled.redo"
+msgstr "Nothing to redo"
+
+msgid "tools.disabled.discard"
+msgstr "There is no plan to discard"
+
+#. State of the plan summary.
+msgid "tools.status.calculating"
+msgstr "Calculating…"
+
+msgid "tools.status.query_failed"
+msgstr "The plan could not be checked"
+
+#. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
+msgid "tools.summary.cost.road_work"
+msgstr "Work: {amount} h"
+
+msgid "tools.summary.cost.road_wood"
+msgstr "Wood: needs {amount} m³"
+
+msgid "tools.summary.cost.other"
+msgstr "{item}: needs {amount}"
+
+#. Dialog for discarding the plan.
+msgid "tools.discard.title"
+msgstr "Discard plan"
+
+msgid "tools.discard.question"
+msgstr "The plan you have drawn will be lost."
+
+msgid "tools.discard.confirm"
+msgstr "Discard"
+
+msgid "tools.discard.keep"
+msgstr "Keep plan"
