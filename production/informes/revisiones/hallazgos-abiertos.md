@@ -158,6 +158,22 @@ Informe: `2026-12-19-ciclovida-recursos-revision-independiente.md`. 0 serios, 3 
 | 7, 8 | Ningún test obliga a cerrar los objetos de un esquema; `ResourceSites` y `SchemaLinker` pasan de 300 líneas | menor | TD-524 (test de esquemas en el próximo esquema nuevo; refactor aparte) | Apuntado en la deuda |
 No revisado a fondo: el interior del cargador (`ContentLoader`, `SchemaValidator`, `LayerComposer`, `Mods/`, `Saves/`, `Locale/`), con mucha deuda ya triada. Nota: la primera historia que dé existencias reales debe declarar su tipo de entrada con `ResourceOwnership.Declare`; hasta entonces toda entrada de recursos se rechaza.
 
+## Auditoría de vinculación de spikes (r417, 2026-12-19)
+Informe: `auditoria-spikes-2026-12-19.md`. Dos prototipos con PROCEED (`geometria-uniones`, `alineacion-trazado`) llegaron al ADR y a la especificación pero no a una historia: el dibujo de caminos salió sin curvas, uniones ni imán. Regla nueva: `.claude/rules/spikes.md` y `tools/comprobar-spikes.ps1` (hoy 45 hallazgos heredados, modo aviso).
+| # | Hueco | Gravedad | Historia o destino | Estado |
+|---|---|---|---|---|
+| H1 | Imán, guías A1-A4, curva, trazo libre y fantasma con uniones: ninguna historia de presentación (la geometría 004, 006, 009-012, 020, 021 está hecha) | serio | historias 038-049 de herramientas-de-trazado (sesión r413) | Abierto (r413 escribiéndolas) |
+| H2 | La red no guarda ni publica las piezas de las uniones: render 022 pinta por eje y ancho, sin plataforma ni esquinas redondeadas | serio | 2 historias: publicar las piezas y render 022b (campo de distancias desde ellas) | Abierto (por escribir) |
+| H3 | El aspecto aprobado (borde irregular y textura de tierra, K8) no es criterio de la 023b | medio | criterio nuevo en render 023b | Abierto (por escribir) |
+| H4 | Alzado, Sendero y Editar caminos sin historias de pantalla | medio | herramientas-de-trazado, tras H1 (4-6 historias) | Abierto |
+| H5 | Canales, conductos y compuertas (S-7 a S-7e, ADR-0020) sin épica | medio | épica aplazada `obras-hidraulicas` | Abierto (decisión del usuario: crear carpeta/épica) |
+| H6 | Instancias (ADR-0018) y luz (ADR-0019) sin épica | medio | épicas aplazadas `render-de-instancias` y `luz-y-entorno` | Abierto (idem) |
+| H7 | Rutas a escala sin épica (6 `[PREGUNTA]` con disparador «primera historia de rutas») | menor | épica aplazada `rutas-y-transporte-de-colonos` | Abierto |
+| H8 | Guías en Pasarela y al mover un nodo: «propuesta sin probar» sin destino | menor | pregunta en la épica `pasarelas` o fila D | Abierto |
+| H9 | `vida-de-un-colono/INFORME.md` sigue «PENDIENTE DEL USUARIO» aunque el índice lo da por decidido | menor | anotar la decisión en el informe | Abierto |
+| H10 | `prototypes/indice.md` lista 5 de 38 carpetas | menor | índice completo + tabla `## Destino` por spike | Abierto |
+| H11 | El aspecto de una unión con tramo curvo no se ha visto nunca | menor | captura en CA-H023c-4 | Abierto (por escribir) |
+
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
 |---|---|---|
