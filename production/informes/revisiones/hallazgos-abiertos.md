@@ -51,7 +51,7 @@ Informe: `2026-12-19-herramientas-028-033-especialista.md`.
 | 5 | Sin test de «una sola copia por capa» | menor | 035 (CA-H035-4) | Cerrado (035, comprobado por mutación) |
 | 6 | El test de fusión no fuerza la fusión | medio | 035 (CA-H035-5) | Cerrado (035, comprobado por mutación) |
 | 7 | `Signature` por referencia: un host que republique la red cada paso reevaluaría siempre | menor | 018b-1 (comprobarlo al montar el host) | Abierto |
-| 8 | Eje degenerado `Start == End`: `CaptureRoadReader.PolylineOf` lanza `ArgumentException` (defecto real, hallado por r312) | medio | 036 (herramientas) | Abierto |
+| 8 | Eje degenerado `Start == End`: `CaptureRoadReader.PolylineOf` lanza `ArgumentException` (defecto real, hallado por r312) | medio | 036 (herramientas) | Cerrado (036 Implementada, 2026-12-19) |
 
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
