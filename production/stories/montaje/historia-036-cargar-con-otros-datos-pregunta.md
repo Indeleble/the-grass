@@ -15,7 +15,7 @@ Producción: 2 (`SessionLoad.cs`, `LoadResult.cs`; `ModSetCheck.cs` no cambia); 
 
 ## Decisiones aplicadas
 - [PREGUNTA: aplicada la recomendada] El estado propio es `LoadStatus.DataDiffers`, con el detalle técnico de los dos hashes y sin informe paralelo al de mods. Sin decisor, un hash distinto rechaza (un decisor interno que responde «no»).
-- [PREGUNTA: aplicada la recomendada] Sin texto de jugador nuevo en `data/locale`: ningún estado de `LoadStatus` tiene hoy texto allí (lo pondrá el host al mostrar el diálogo), así que CA-H036-4 se cumple en el identificador y queda el texto para la historia de interfaz de la carga.
+- [PREGUNTA: aplicada la recomendada] Sin texto de jugador nuevo en `data/locale`: ningún estado de `LoadStatus` tiene hoy texto allí (lo pondrá el host al mostrar el diálogo), así que CA-H036-4 se cumple en el identificador y el texto de jugador del rechazo, junto con la obligación de que el anfitrión pase un decisor (sin él, la carga se rechaza), quedan pendientes y registrados como TD-525 en `production/informes/deuda-tecnica.md`.
 
 ## Evidencias
 **Fallo inicial** (commit `test(montaje)`, con el estado nuevo como única firma): `Load_OfASaveOfOtherData_WithoutADecision_IsRefused` y `Load_OfASaveOfOtherData_FollowsTheDecision(false)` fallan con `Assert.Equal() Failure: Expected: DataDiffers, Actual: Loaded`.

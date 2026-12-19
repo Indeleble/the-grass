@@ -29,7 +29,7 @@ public static class SessionLoad
     /// <param name="request">
     /// What the host hands for the game of a header: its mods and the valley of its seed (ADR-0029 D2, D15).
     /// </param>
-    /// <param name="decisions">What the player chooses if the mods differ; without it any difference refuses.</param>
+    /// <param name="decisions">What the player chooses if the mods differ, and whether to enter with a different <c>data/</c>; without it any difference in mods or data refuses the load.</param>
     public static SessionLoadResult Load(
         Stream save, Func<SaveHeader, SessionRequest> request, ContentAliasTable aliases,
         ILoadDecisions? decisions = null)
