@@ -4,9 +4,6 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
 
-/// <summary><c>flood_margin_m</c> and <c>flood_hysteresis_m</c> (hydrology rule 14).</summary>
-public readonly record struct FloodLimits(double MarginM, double HysteresisM);
-
 /// <summary>
 /// Which cells are Flooded on the day (hydrology rule 14) and the lists of those that entered and left the state,
 /// by cell index, for the alerts (ADR-0022 D5). A cell is Flooded when its visible water is connected to the river
@@ -39,15 +36,19 @@ public sealed class FloodStates
     /// <param name="banks">The bank beside each cell.</param>
     /// <param name="channel">The cells of the river channel in the static map of the water, in any order.</param>
     /// <param name="bed">The bed the water stands on, which the terrain may change during the game.</param>
-    /// <param name="limits">From data/.</param>
+    /// <param name="flood">From data/: <c>flood_margin_m</c> and <c>flood_hysteresis_m</c>.</param>
     public FloodStates(
-        BankElevation banks, IReadOnlyList<CellIndex> channel, Func<CellIndex, Elevation> bed, FloodLimits limits)
+        BankElevation banks,
+        IReadOnlyList<CellIndex> channel,
+        Func<CellIndex, Elevation> bed,
+        HydrologyFloodParameters flood)
     {
         ArgumentNullException.ThrowIfNull(banks);
         ArgumentNullException.ThrowIfNull(channel);
         ArgumentNullException.ThrowIfNull(bed);
-        ArgumentOutOfRangeException.ThrowIfNegative(limits.HysteresisM, nameof(limits));
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(limits.HysteresisM, limits.MarginM, nameof(limits));
+        ArgumentNullException.ThrowIfNull(flood);
+        ArgumentOutOfRangeException.ThrowIfNegative(flood.HysteresisM, nameof(flood));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(flood.HysteresisM, flood.MarginM, nameof(flood));
 
         var cells = banks.Shape.CellCount;
         _banks = banks;
@@ -59,8 +60,8 @@ public sealed class FloodStates
         }
 
         _bed = bed;
-        _enterUnits = WaterUnits(limits.MarginM);
-        _stayUnits = _enterUnits - WaterUnits(limits.HysteresisM);
+        _enterUnits = WaterUnits(flood.MarginM);
+        _stayUnits = _enterUnits - WaterUnits(flood.HysteresisM);
         _connected = new bool[cells];
         _flooded = new bool[cells];
     }

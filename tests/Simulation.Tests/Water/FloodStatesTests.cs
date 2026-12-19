@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Water;
@@ -215,7 +216,15 @@ public sealed class FloodStatesTests
         Assert.Equal(8927541745462651046UL, writer.ComputeHash());
     }
 
-    private static FloodLimits Limits => new(MarginM, HysteresisM);
+    private static HydrologyFloodParameters Limits { get; } = new()
+    {
+        PeakInflowFactor = new Ratio(4, 1),
+        PeakDays = 7,
+        MarginM = MarginM,
+        HysteresisM = HysteresisM,
+        BankToleranceM = ToleranceM,
+        MudStripDays = 10,
+    };
 
     private static ICellMoisture Dry { get; } = new CellWaterStatesTests.FixedMoisture(0);
 
