@@ -32,7 +32,7 @@ Producción: 4, y 5 si hace falta el condicional; recontados contra `0f66c30e` t
 - src/Simulation/Roads/RoadPlanEvaluator.cs (solo si la llamada a `RoadPlanLimits.ReasonsOf` tiene que pasarle los límites del ángulo de las uniones porque `RoadTypeLimits` no los trae)
 
 ## Fuera de alcance
-Dibujar la curva (040, que dibuja las piezas del trazo ya redondeado); la silueta original y la etiqueta del ajuste (041); el modo curva (047); el trazo libre.
+Dibujar la curva (040, que dibuja las piezas del trazo ya redondeado); la silueta original y la etiqueta del ajuste (041); el modo curva (050 y 051, antes 047); el trazo libre.
 
 ## Evidencias
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción que falla y **Verde final** (los rellena /dev-story).

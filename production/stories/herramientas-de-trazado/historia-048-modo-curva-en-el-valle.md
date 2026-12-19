@@ -35,7 +35,7 @@ Producción: 5, recontados contra `a79dbf7d`.
 - Depende de: 051 (y por ella 050), 040 y 041 (la silueta de la curva abierta al mínimo de CA-H048-4); para ver el arco hasta el cursor antes del clic, 046. En serie por `RoadToolNode.cs`, `controls.jsonc` y `tools.po` con 041, 044, 045 y 046; por `ToolPanel.cs` con 017b.
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura; la lógica es de la 047.)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura; la lógica es de la 050 y la 051.)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

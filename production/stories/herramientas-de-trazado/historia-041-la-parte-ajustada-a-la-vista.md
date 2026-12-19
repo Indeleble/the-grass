@@ -15,9 +15,9 @@
 **Ensamblado**: Presentation y Game · **APIs de Godot**: `ImmediateMesh` (líneas)
 
 ## Criterios de aceptación
-- [ ] CA-H041-1: una parte que la 039 marca como ajustada sale en `PlanMarkModel` con clase «Ajustada» (o la más grave si la evaluación da otra peor: regla 3) y con el motivo `tools.reason.rounded_corner`, aunque la evaluación la dé construible. Test antes que la implementación.
+- [ ] CA-H041-1 (`pruebas.md` CA-10): una parte que la 039 (o la 051, en curva) marca como ajustada sale en `PlanMarkModel` con clase «Ajustada» (o la más grave si la evaluación da otra peor: regla 3) y con el motivo `min_radius` (`radio_minimo` en la especificación; glosario, línea 210), aunque la evaluación la dé construible. No se crea un código nuevo: el mismo motivo sirve para Ajustada y para No construible, y la clase dice cuál es. Test antes que la implementación.
 - [ ] CA-H041-2: la marca lleva la polilínea original del jugador (los clics), y `PlanDrawing` la dibuja como silueta discontinua sobre la pieza ajustada.
-- [ ] CA-H041-3: `data/locale/en/tools.po` y `data/locale/es/tools.po` tienen `tools.reason.rounded_corner` («Corner opened to the minimum radius» / «Esquina abierta al radio mínimo»); el validador de idiomas sigue en verde.
+- [ ] CA-H041-3: el texto de `tools.reason.min_radius` (hoy «The curve is too tight for this road» / «La curva es demasiado cerrada para este camino», `data/locale/*/tools.po:120-121`) pasa a uno que sirva a las dos clases: «Curve held to this road's minimum radius» / «Curva al radio mínimo de este camino». `[PREGUNTA: aplicada la recomendada: un solo código y un texto neutro; la clase (Ajustada o No construible) ya va con su icono y su texto]`. El validador de idiomas sigue en verde.
 - [ ] CA-H041-4 (captura, la revisa el usuario): un trazo con un quiebro de 90° y otro de 45°, con la semilla anotada.
 
 **Qué debe mirar el usuario en la captura**: que se entiende sin color que la esquina se ha cambiado (silueta discontinua de la esquina que dibujó, curva encima) y que la etiqueta dice por qué.
@@ -26,8 +26,8 @@
 Producción: 4, recontados contra `a79dbf7d`.
 - src/Presentation/Tools/PlanMarkModel.cs (clase y motivo del ajuste; polilínea original)
 - src/Game/Tools/PlanDrawing.cs (silueta discontinua)
-- data/locale/en/tools.po
-- data/locale/es/tools.po
+- data/locale/en/tools.po (texto de `tools.reason.min_radius`)
+- data/locale/es/tools.po (ídem)
 
 ## Dependencias
 - Depende de: 039 y 040. En serie por `data/locale/*/tools.po` con 017b, 018a-2, 018b-2, 020, 021b-2 y 044.
