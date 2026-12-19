@@ -36,6 +36,12 @@ public class TerrainBuildSourceTests
 
     private sealed class NoTarget : ITerrainColourTarget
     {
+        public bool HasStaleColourMipmaps => false;
+
+        public void RefreshColourMipmaps(int regionsMax)
+        {
+        }
+
         public void UploadColours(int chunkIndex, ReadOnlySpan<PaintColour> colours)
         {
         }

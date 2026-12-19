@@ -172,6 +172,102 @@ public class TerrainUploadPumpColourTests
         Assert.Throws<ArgumentException>(() => new TerrainUploadPump(_relief, Limits, Layout, feed));
     }
 
+    // CA-H037-2-2 (b) and (a): the eighth frame in a row with mipmaps pending is theirs, and uploads no chunk.
+    [Fact]
+    public void UploadFrame_MipmapsStaleForSevenChunkFrames_SpendsTheEighthOnMipmapsOnly()
+    {
+        MarkAllDirty();
+        var uploaded = new List<int>();
+
+        for (var frame = 0; frame < 8; frame++)
+        {
+            uploaded.Add(_pump.UploadFrame(Focus, _target));
+        }
+
+        Assert.Equal([2, 2, 2, 2, 2, 2, 2, 0], uploaded);
+        Assert.Single(_target.RefreshRequests);
+    }
+
+    // CA-H037-2-2 (c): with no chunk left, the mipmaps go until none is stale; then there is no work.
+    [Fact]
+    public void UploadFrame_ChunkQueueEmptyAndMipmapsStale_RefreshesUntilNoneIsStale()
+    {
+        _target.Silent = false;
+        _pump.OnChunkApplied(Heights, 0);
+        _pump.UploadFrame(Focus, _target);
+        _target.StaleRegions = 3;
+        Assert.True(_pump.HasPendingWork);
+
+        for (var frame = 0; frame < 3; frame++)
+        {
+            Assert.Equal(0, _pump.UploadFrame(Focus, _target));
+        }
+
+        Assert.Equal(3, _target.RefreshRequests.Count);
+        Assert.False(_pump.HasPendingWork);
+    }
+
+    // CA-H037-2-2 (d): a mipmap frame asks for no more regions than the limit.
+    [Fact]
+    public void UploadFrame_MipmapFrames_AskForAtMostTheRegionLimit()
+    {
+        _pump.OnChunkApplied(Heights, 0);
+        _pump.UploadFrame(Focus, _target);
+        _target.StaleRegions = 3;
+
+        while (_pump.HasPendingWork)
+        {
+            _pump.UploadFrame(Focus, _target);
+        }
+
+        Assert.NotEmpty(_target.RefreshRequests);
+        Assert.All(_target.RefreshRequests, requested => Assert.Equal(Limits.ColourMipmapRegionsPerFrameMax, requested));
+    }
+
+    // CA-H037-2-2 (e): without a colour feed there is no mipmap frame.
+    [Fact]
+    public void UploadFrame_WithoutAColourFeed_NeverSpendsAFrameOnMipmaps()
+    {
+        var pump = new TerrainUploadPump(_relief, Limits, Layout);
+        _target.StaleRegions = 2;
+        pump.OnChunkApplied(Heights, 0);
+
+        pump.UploadFrame(Focus, _target);
+        pump.UploadFrame(Focus, _target);
+
+        Assert.Empty(_target.RefreshRequests);
+        Assert.False(pump.HasPendingWork);
+    }
+
+    // CA-H037-2-3: the chunks go up in the same order whether or not mipmap frames sit between them.
+    [Fact]
+    public void UploadFrame_WithMipmapFrames_UploadsChunksInTheOrderOfAPumpWithoutColours()
+    {
+        var plain = new TerrainUploadPump(_relief, Limits, Layout);
+        var plainTarget = new RecordingTarget();
+        foreach (var chunk in Enumerable.Range(0, ChunkCount))
+        {
+            _pump.OnChunkApplied(Heights, chunk);
+            plain.OnChunkApplied(Heights, chunk);
+        }
+
+        for (var frame = 0; frame < 10; frame++)
+        {
+            _pump.UploadFrame(Focus, _target);
+            plain.UploadFrame(Focus, plainTarget);
+        }
+
+        Assert.Equal(plainTarget.Heights, _target.Heights);
+    }
+
+    private void MarkAllDirty()
+    {
+        foreach (var chunk in Enumerable.Range(0, ChunkCount))
+        {
+            _pump.OnChunkApplied(Heights, chunk);
+        }
+    }
+
     private long NextStep() => ++_step;
 
     private void Publish(PublishAction body)
@@ -202,6 +298,7 @@ public class TerrainUploadPumpColourTests
 
         public void UploadColours(int chunkIndex, ReadOnlySpan<PaintColour> colours)
         {
+            StaleRegions = Math.Max(StaleRegions, 1);
             if (!Silent)
             {
                 Calls.Add("colours");
@@ -214,6 +311,22 @@ public class TerrainUploadPumpColourTests
             if (!Silent)
             {
                 Calls.Add("commit");
+            }
+        }
+
+        // Regions with colour written whose mipmaps are not rebuilt: one for any colour upload, more if a test sets it.
+        public int StaleRegions { get; set; }
+
+        public List<int> RefreshRequests { get; } = [];
+
+        public bool HasStaleColourMipmaps => StaleRegions > 0;
+
+        public void RefreshColourMipmaps(int regionsMax)
+        {
+            StaleRegions = Math.Max(0, StaleRegions - regionsMax);
+            if (!Silent)
+            {
+                RefreshRequests.Add(regionsMax);
             }
         }
     }

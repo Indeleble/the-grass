@@ -123,6 +123,12 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         WriteChunkColours(chunkIndex, colours);
     }
 
+    public bool HasStaleColourMipmaps => false;
+
+    public void RefreshColourMipmaps(int regionsMax)
+    {
+    }
+
     // The colour map goes to the card only in the frames that wrote colour.
     public void CommitUploads() => Commit(UpdateHeightMap, _coloursWritten ? UpdateColourMap : null);
 

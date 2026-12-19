@@ -14,6 +14,12 @@ public interface ITerrainColourTarget
     /// <see cref="ITerrainUploadTarget.CommitUploads"/>.
     /// </summary>
     void UploadColours(int chunkIndex, ReadOnlySpan<PaintColour> colours);
+
+    /// <summary>Whether some region has colour written whose smaller levels (mipmaps) are not rebuilt yet.</summary>
+    bool HasStaleColourMipmaps { get; }
+
+    /// <summary>Rebuilds the mipmaps of at most <paramref name="regionsMax"/> regions, those that have waited longest.</summary>
+    void RefreshColourMipmaps(int regionsMax);
 }
 
 /// <summary>What the upload pump needs to paint: the replica of the substrate in sight, its colours and where they go.</summary>

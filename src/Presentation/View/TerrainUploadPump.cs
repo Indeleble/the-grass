@@ -56,6 +56,9 @@ public sealed class TerrainUploadPump
         }
     }
 
+    /// <summary>Whether chunks wait to go up or colour mipmaps wait to be rebuilt.</summary>
+    public bool HasPendingWork => _scheduler.DirtyCount > 0;
+
     /// <summary>Forgets what waits: for when the whole replica has just been drawn, outside the cap.</summary>
     public void Clear() => _scheduler = new UploadScheduler(_limits, _layout);
 
