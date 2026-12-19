@@ -1,13 +1,13 @@
 # Historia 019: Consultar un sitio: selección del punto y modelo de la ficha
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 010)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: sesion/dev-herramientas-019
+> **Rama**: sesion/r315-herramientas-019
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-19
 
 ## Contexto
 **Origen**: D114 (ficha de consulta).
@@ -43,7 +43,13 @@ La sección de caminos (021b-1 y 021b-2), las de escalón y clima, la profundida
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~SiteInspectionTests|FullyQualifiedName~GroundSectionTests"` con las firmas compilando y sin comportamiento: 6 fallan y 9 pasan (los de «cerrado»: herramienta activa, sin punto, fuera del mapa, cielo, cerrar, abrir una herramienta, que con la firma vacía ya dan el estado cerrado). Aserciones que fallan:
+- `SiteInspectionTests.WithoutATool_ConsultingAPointOfTheGround_SelectsItsCellAndOpens`: `Assert.True() Failure, Expected: True, Actual: False`
+- `SiteInspectionTests.TheSheet_IsTheLinesOfEverySection_InTheirFixedOrder`: `Expected ["site.first", "site.second"], Actual []`
+- `GroundSectionTests.TheLine_IsTheHeightOfTheGroundOfTheCell`, `AfterAPublication_TheLineFollowsTheNewHeight`, `TheSection_GivesNoWaterDepthAndOnlyTheHeight`: `Assert.Single() Failure: The collection was empty`
+- `GroundSectionTests.WithoutNewPublications_TheLineKeepsTheLastHeight`: `Sequence contains no elements`
+
+**Verde final**: —
 
 ## Dependencias
 - Depende de: 010 (saber si hay herramienta activa).
