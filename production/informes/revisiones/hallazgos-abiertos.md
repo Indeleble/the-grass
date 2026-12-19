@@ -108,7 +108,7 @@ Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 
 | m7, m9 | Mover nodo de pasarela terminada; `adjusted_height` con cota vieja | menor (latente) | criterios CA-H010d-R1 y R2 | Abierto (criterios escritos) |
 | m2, m3 | Coste por paso de `RoadWorkProcess` y `RoadFootprints.At` | menor | disparador de TD-463 y TD-469 (medir antes de tocar) | Abierto (apuntado) |
 | m1 | Deuda colgada de historias cerradas: reapuntar TD-465, 466, 477, 480, 496; cerrar TD-468 | contabilidad | la principal, registro de deuda | Abierto |
-| m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | a confirmar con la herramienta | Abierto |
+| m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | decidido por el usuario (2026-12-19): la herramienta reajusta la curva antes de enviar el comando; se recoge en la historia de la herramienta de mover nodo | Decidido, falta historia |
 | m11 | `ConnectivitySectors.ForEachCell` reserva un cierre por llamada | menor | descartado (motivo en el informe) | Descartado |
 
 ## Revisión independiente retroactiva de generación del mapa (r358, 2026-12-19)
