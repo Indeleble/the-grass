@@ -38,6 +38,7 @@ Dibujar (018a-2), la consulta real (018b-1), confirmar (018b-2).
 - Código de motivo desconocido → `tools.reason.unknown` (clave nueva en `en` y `es`, antes no existía).
 
 ## Revisión de código
+Revisión previa independiente (2026-12-19), hallazgos de esta historia, arreglados: (1) «consulta fallida» solo si el fallo es de la versión actual (test `AFailureForAnotherVersionOfThePlan_SaysCalculating_NotFailed`, fallo inicial `Expected tools.status.calculating / Actual tools.status.query_failed`, commit `bd2c7a37`); (6) `PlanMarkModel.MinPointsOfAPart` es la única definición del modelo y de las muestras, y dos tests lo cruzan con `RoadPlanAssembler`. Detalle en la ficha 018a-2.
 Pasada propia tras el filtro (`comprobar-premisas`, batería rápida): sin hallazgos serios.
 - Arquitectura: el modelo vive en `Presentation`, sin Godot; solo nombra tipos de Simulation para leer el resultado. OK.
 - Datos/textos: todas las claves son literales completos de `new TextKey("...")`, comprobadas por `NoLiteralsInCodeTests`. OK.
