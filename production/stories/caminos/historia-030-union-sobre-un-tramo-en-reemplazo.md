@@ -12,16 +12,19 @@
 
 ## Archivos
 Producción: 1-2 (`RoadPlanEvaluator.cs` y, si el código es propio, `RoadPlanReasons.cs`); texto del motivo en `data/locale` si es nuevo; test en `BuildRoadTests.cs`. Recontar contra `main`.
-Real: 1 archivo de producción (`RoadPlanEvaluator.cs`, `BeingReplaced` entra en `CutsOfUnfinishedRoads`); se reutiliza `unfinished_road` y su texto («El camino al que se une aún no está terminado»), sin código ni locale nuevos.
+Real: 5 archivos de producción tras la revisión previa: `RoadPlanEvaluator.cs` (`CutsOfUnfinishedRoads`, `JoinsOfReplacedRoads`, reaprovechamiento), `RoadPlanReasons.cs` (`road_being_replaced`), `data/locale/en/tools.po`, `data/locale/es/tools.po` y `src/Presentation/Tools/PlanMarkModel.cs` (mapa código → texto; reclamado aparte). Glosario: propuesta en el informe.
 
 ## Evidencias
 - **Fallo inicial** (commit `test(caminos): 030…`): `Build_CuttingASectionBeingReplaced_IsNotBuildableAndDoesNotSplitIt` (endZ 100000 y 120000) falla con `Assert.Equal() Failure: Expected: NotBuildable, Actual: Buildable`; `Build_AcrossASectionBeingReplaced_LeavesNoRoadWithoutItsJunctionOnceTheWorksEnd` falla con `Assert.False() Failure: Expected: False, Actual: True` (el plan se aceptaba). Los casos de CA-H030-3 pasaban ya, como debe ser (sin cambio).
-- **Verde final**: `Roads` 637/637; solución con `Category!=Slow`: Simulation 8699 y Presentation 1870 en verde; lentas `Roads` 3/3; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos. Soak no medido (el hash no se mide en esta sesión por encargo).
+- **Fallo inicial de la revisión previa** (commit `test(caminos): 030 unirse al nodo…`): `Build_JoiningTheNodeOfASectionBeingReplaced_IsNotBuildable` (cuatro formas: acabar en B, T a menos del espaciado, pasar junto a B, reaprovechar A–B) y el caso de tramo en reemplazo con el código nuevo fallan con `Expected: NotBuildable, Actual: Adjusted`. Las guardas `Build_JoiningTheNodesOfAReplacement_StaysBuildable` (nodo A compartido y B') pasaban ya.
+- **Verde final (tras la revisión previa)**: `BuildRoadTests` 33/33; solución `Category!=Slow` Simulation 8713 y Presentation 1872; lentas `Roads` 3/3 y `Content` 381/381; `dotnet format` limpio; premisas sin hallazgos.
+- **Verde final (primera pasada)**: `Roads` 637/637; solución con `Category!=Slow`: Simulation 8699 y Presentation 1870 en verde; lentas `Roads` 3/3; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos. Soak no medido (el hash no se mide en esta sesión por encargo).
 
 ## Revisión de código
 - Cambio de una condición en `RoadPlanEvaluator.cs`: sin números de diseño, sin Godot, determinista. Sin duplicación: reutiliza la razón existente.
 - CA-H030-2 se comprueba a nivel de red: el plan se rechaza, el tramo nuevo no parte el viejo y al terminar el reemplazo solo quedan los dos tramos (sin T huérfana).
-- Sin hallazgos abiertos. Pendiente para la revisión independiente previa a integrar.
+- Revisión previa (M1, m1) cerrada en la rama: se rechaza toda unión cuyo nodo o tramo destino tenga como único tramo vivo uno En reemplazo (nodo B, T cerca de B, paso junto a B, reaprovechamiento), con `road_being_replaced` y texto propio en `en`/`es`; se mantienen A, B' y los tramos terminados. Comentario de `UnfinishedRoad` corregido. Propuesta de glosario en el informe de sesión.
+- Pendiente: repaso del revisor y veredicto.
 
 ## Dependencias
 Depende de: 004, 010b-3, 011 (hechas). Registro: `hallazgos-abiertos.md` (r357).
