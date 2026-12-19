@@ -9,10 +9,12 @@ using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
+using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World;
 using TheGrass.Simulation.World.Terrain;
 using TheGrass.TestMods;
 using Xunit;
+using WaterState = TheGrass.Simulation.Water.WaterState;
 
 namespace TheGrass.Simulation.Tests.Session;
 
@@ -21,6 +23,16 @@ public sealed class SessionContinuityTests
 {
     private const int StepsPerDay = 1_440;
     private const int SecondsPerHour = 3_600;
+
+    // Those of the fixture: a flat valley at this level, 32 cells a side, the river entering at cell 1.
+    private const int Ground = 100_000;
+    private const int DitchDepth = 1_000;
+    private const int ObstacleRise = 1_000;
+    private const int StepsBeforeTheWorks = 10;
+    private const int StepsBeforeTheSave = 10;
+    private const int StepsAfterTheLoad = 20;
+    private static readonly CellIndex Ditch = new(33);
+    private static readonly CellIndex Obstacle = new(34);
 
     // CA-MON011-1 and 9: N days give the hash of N/2 + save + mount + load + N/2.
     [Fact]
@@ -108,6 +120,53 @@ public sealed class SessionContinuityTests
             loaded.Terrain.ChunkVersion(chunk, TerrainLayerGroup.Relief));
     }
 
+    // CA-H048-1 and 4: a ditch dug where the river wets and an obstacle raised beside it are seen by the loaded water.
+    [Fact]
+    public void SavedAfterADitchAndAnObstacleByTheRiver_GoesOnAsTheGameThatWasNeverSaved()
+    {
+        var continuous = WithWorksByTheRiver();
+        var loaded = LoadedWithRiver(SaveFile(continuous), new RecordingSolver());
+
+        SessionFixture.Run(continuous, StepsAfterTheLoad);
+        SessionFixture.Run(loaded, StepsAfterTheLoad);
+
+        Assert.True(WaterOf(continuous)[Ditch.Value] > 0, "The river never reached the ditch.");
+        Assert.Equal(WaterOf(continuous), WaterOf(loaded));
+        Assert.Equal(continuous.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+    }
+
+    // CA-H048-2: the first input after the load carries the cells whose bed is no longer the generated one.
+    [Fact]
+    public void Load_SendsTheEditedBedInTheFirstInputOnly()
+    {
+        var recorder = new RecordingSolver();
+        var loaded = LoadedWithRiver(SaveFile(WithWorksByTheRiver()), recorder);
+
+        SessionFixture.Run(loaded, 2);
+
+        Assert.Equal(
+            [new BedElevationEdit(Ditch, new Elevation(Ground - DitchDepth)),
+                new BedElevationEdit(Obstacle, new Elevation(Ground + ObstacleRise))],
+            recorder.Inputs[0].ElevationEdits);
+        Assert.Empty(recorder.Inputs[1].ElevationEdits);
+    }
+
+    // CA-H048-3: a game without works sends no edit after its load, so its hash does not change.
+    [Fact]
+    public void Load_OfAGameWithoutWorks_SendsNoEdit()
+    {
+        var saved = GameSession.Build(SessionFixture.RequestWithRiver());
+        SessionFixture.Run(saved, StepsBeforeTheWorks);
+        var recorder = new RecordingSolver();
+        var loaded = LoadedWithRiver(SaveFile(saved), recorder);
+
+        SessionFixture.Run(saved, 1);
+        SessionFixture.Run(loaded, 1);
+
+        Assert.Empty(recorder.Inputs[0].ElevationEdits);
+        Assert.Equal(saved.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+    }
+
     [Fact]
     public void Load_OfADamagedFile_GivesNoGame()
     {
@@ -130,6 +189,35 @@ public sealed class SessionContinuityTests
             new DieCommand(new SettlerId(1), DeathCauses.CodeOf(DeathCauses.FoodDeprivation)));
         SessionFixture.Run(session, StepsPerDay - 1);
         return session;
+    }
+
+    // The river of the fixture enters at cell 1, on the first row; the cells below it are wet within a few steps.
+    private static GameSession WithWorksByTheRiver()
+    {
+        var session = GameSession.Build(SessionFixture.RequestWithRiver());
+        SessionFixture.Run(session, StepsBeforeTheWorks);
+        var editor = new TerrainEditor(session.Terrain);
+        editor.Apply(TerrainEdit.Excavation(new CellThickness[] { new(Ditch, DitchDepth) }));
+        editor.Apply(TerrainEdit.ObstacleRise(new CellThickness[] { new(Obstacle, ObstacleRise) }));
+        SessionFixture.Run(session, StepsBeforeTheSave);
+        return session;
+    }
+
+    private static GameSession LoadedWithRiver(byte[] save, RecordingSolver recorder)
+    {
+        var load = SessionLoad.Load(
+            new MemoryStream(save),
+            _ => SessionFixture.RequestWithRiver() with { Ports = new SessionPorts { WaterSolver = recorder.Make } },
+            new ContentAliasTable([]));
+
+        Assert.Null(load.Result.Detail);
+        return load.Session!;
+    }
+
+    private static int[] WaterOf(GameSession session)
+    {
+        var state = session.WaterSimulation.Export().State;
+        return [.. Enumerable.Range(0, state.Shape.CellCount).Select(cell => state.WaterAt(new CellIndex(cell)))];
     }
 
     private static LoadedMod Loadable(CounterMod mod) => new("counter", "1.0.0", mod);
@@ -222,6 +310,43 @@ public sealed class SessionContinuityTests
         while (view.TryTakeNext(out var publication))
         {
             view.Release(publication);
+        }
+    }
+
+    // The CPU twin with the river, keeping every input it is given.
+    private sealed class RecordingSolver
+    {
+        public List<WaterStepInput> Inputs { get; } = [];
+
+        public IWaterSolver Make(GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters) =>
+            new Recording(new SessionPorts().WaterSolver(shape, bed, parameters), Inputs);
+
+        private sealed class Recording(IWaterSolver twin, List<WaterStepInput> inputs) : IWaterSolver
+        {
+            public void Load(WaterState state) => twin.Load(state);
+
+            public void BeginStep(long worldStep, WaterStepInput input, int substeps)
+            {
+                inputs.Add(input);
+                twin.BeginStep(worldStep, input, substeps);
+            }
+
+            public int Advance(int maxSubsteps) => twin.Advance(maxSubsteps);
+
+            public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
+                twin.TryTakeSummary(worldStep, out summary);
+
+            public WaterChunkSummary WaitSummary(long worldStep) => twin.WaitSummary(worldStep);
+
+            public void RequestSheet(long worldStep) => twin.RequestSheet(worldStep);
+
+            public bool TryTakeSheet(out WaterSheet sheet) => twin.TryTakeSheet(out sheet);
+
+            public WaterSheet WaitSheet(long worldStep) => twin.WaitSheet(worldStep);
+
+            public WaterState ExportState() => twin.ExportState();
+
+            public void Dispose() => twin.Dispose();
         }
     }
 
