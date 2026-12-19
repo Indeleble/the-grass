@@ -90,7 +90,7 @@ public sealed class PlanConfirmation(
             return;
         }
 
-        var problems = PartsOf(seen, PlanPartClass.NotBuildable);
+        var problems = ProblemPartsOf(seen);
         if (problems.Count > 0)
         {
             _outcome = new(ConfirmationResult.Problems, plan.Version)
@@ -142,8 +142,8 @@ public sealed class PlanConfirmation(
         }
 
         var seen = SeenOf(plan.Version);
-        var parts = PartsOf(seen, PlanPartClass.NotBuildable);
-        parts = parts.Count > 0 ? parts : PartsOf(seen, PlanPartClass.Adjusted);
+        var parts = ProblemPartsOf(seen);
+        parts = parts.Count > 0 ? parts : WarnedPartsOf(seen);
         if (parts.Count == 0)
         {
             return null;
@@ -212,10 +212,16 @@ public sealed class PlanConfirmation(
     private PreviewResult? SeenOf(long version) =>
         ports.Seen.Current is { Succeeded: true } seen && seen.Version == version ? seen : null;
 
-    private static List<int> PartsOf(PreviewResult? seen, PlanPartClass partClass) =>
+    private static List<int> PartsOf(PreviewResult? seen, Func<PlanPart, bool> matches) =>
         seen?.Evaluation is { } evaluation
-            ? [.. Enumerable.Range(0, evaluation.Parts.Count).Where(i => evaluation.Parts[i].Class == partClass)]
+            ? [.. Enumerable.Range(0, evaluation.Parts.Count).Where(i => matches(evaluation.Parts[i]))]
             : [];
+
+    private static List<int> ProblemPartsOf(PreviewResult? seen) =>
+        PartsOf(seen, part => part.Class == PlanPartClass.NotBuildable);
+
+    // The same rule the summary counts warnings with, so the two cannot drift apart.
+    private static List<int> WarnedPartsOf(PreviewResult? seen) => PartsOf(seen, PlanSummary.IsWarning);
 
     private static Mm2? StartOf(AssembledRoadPlan assembled, int part) =>
         part < assembled.SectionStarts.Length ? assembled.SectionStarts[part] : null;

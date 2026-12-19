@@ -93,22 +93,37 @@ public sealed class CaptureBuilder
         }
 
         var needed = RegionOf(planChunks);
-        var missing = needed.Where(chunk => !_replica.HasArrived(chunk)).ToArray();
-        if (missing.Length > 0)
+        // Only a failed capture reserves the lists of the chunks that are not there: the usual one reserves none.
+        if (HasChunkWhere(needed, missing: true))
         {
+            var missing = needed.Where(chunk => !_replica.HasArrived(chunk));
             return new(null, $"Chunks {string.Join(", ", missing)} have not arrived from the publication.");
         }
 
-        var tooDeep = needed.Where(_replica.IsTooDeep).ToArray();
-        if (tooDeep.Length > 0)
+        if (HasChunkWhere(needed, missing: false))
         {
+            var tooDeep = needed.Where(_replica.IsTooDeep);
             return new(null, $"Chunks {string.Join(", ", tooDeep)} have a column deeper than {_replica.FillDepths} fills.");
         }
 
         var capture = new WorldCapture(
-            _step, _shape, needed.Select(_replica.Take), new CapturedObjects(_roads, _earthworks));
+            _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks));
 
         return new(capture, null);
+    }
+
+    // A loop with direct calls: a delegate for each check would reserve memory on every call.
+    private bool HasChunkWhere(ImmutableArray<int> chunks, bool missing)
+    {
+        foreach (var chunk in chunks)
+        {
+            if (missing ? !_replica.HasArrived(chunk) : _replica.IsTooDeep(chunk))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static T? LastOf<T>(ReadOnlySpan<T> published)

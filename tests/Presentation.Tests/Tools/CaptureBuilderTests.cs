@@ -408,6 +408,27 @@ public class CaptureBuilderTests
         Assert.InRange(allocated, copied, copied * 3 / 2);
     }
 
+    // CA-H018b1a-2 (finding 16): asking again with nothing changed does not copy the fill counts to check depth,
+    // nor reserve lists for the missing and too-deep chunks.
+    [Fact]
+    public void Build_NothingChanged_ReservesNoCopyOfAnyLayer()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan);
+        _builder.Build([Plan]);
+        var fillCountOfAChunk = Cells * sizeof(ushort);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var outcome = _builder.Build([Plan]);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Null(outcome.Error);
+        // What is left is the capture itself (its list and enumerators): 1600 bytes measured, with a margin of about 100.
+        // Tight on purpose: the delegates and iterators of the old Where/ToArray in Build (about 250 bytes) must fail it.
+        const int CaptureItselfBound = 1700;
+        Assert.True(allocated < CaptureItselfBound, $"Reserved {allocated} bytes, one copy of a fill count is {fillCountOfAChunk}.");
+    }
+
     // CA-H035-4
     [Fact]
     public void Build_NothingChanged_GivesTheSameChunks_AndAnyOfTheFourVersionsChangingGivesAnother()

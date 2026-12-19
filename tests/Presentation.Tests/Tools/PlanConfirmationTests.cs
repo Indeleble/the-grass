@@ -151,10 +151,20 @@ public class PlanConfirmationTests
         _evaluator.Script = (_, result) =>
         {
             result.AddPart(PlanPartClass.Buildable);
-            result.AddPart(PlanPartClass.Adjusted, new PlanReason("terrain_adjusted"));
+            result.AddPart(PlanPartClass.Buildable, new PlanReason("a_warning"));
         };
         Seen();
         Assert.Equal(new Mm2(0, 5000), _confirmation.NextProblem());
+
+        // An adjusted part is not a warning (rule 3 of the spec): nothing to go to.
+        _evaluator.Script = (_, result) =>
+        {
+            result.AddPart(PlanPartClass.Adjusted, new PlanReason("terrain_adjusted"));
+            result.AddPart(PlanPartClass.Adjusted, new PlanReason("terrain_adjusted"));
+        };
+        _plan.PlacePoint(30, 30);
+        Seen();
+        Assert.Null(_confirmation.NextProblem());
 
         _evaluator.Script = (_, result) =>
         {
