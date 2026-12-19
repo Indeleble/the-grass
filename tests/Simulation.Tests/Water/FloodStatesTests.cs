@@ -171,7 +171,7 @@ public sealed class FloodStatesTests
         Assert.Equal([Cell(1, 1), Cell(3, 1), Cell(3, 2)], flood.Entered);
         Assert.Empty(flood.Left);
 
-        // (1,1) dries, (3,2) is cut off, (3,1) stays and (2,1) and (0,1) come in.
+        // (1,1) and (3,2) dry, (3,3) has water but is cut off by (3,2), (3,1) stays and (2,1) and (0,1) come in.
         states.Evaluate(valley.Photo(0.3, Cell(3, 1), Cell(2, 1), Cell(0, 1), Cell(3, 3)), Dry, flood);
         Assert.Equal([Cell(0, 1), Cell(2, 1)], flood.Entered);
         Assert.Equal([Cell(1, 1), Cell(3, 2)], flood.Left);
