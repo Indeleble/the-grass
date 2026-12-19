@@ -160,34 +160,27 @@ public sealed class ApplySegmentHandler(
         }
     }
 
-    // The material the built wall still had reserved is freed where it is; only the rest enters a stockpile,
-    // so that none of it counts twice.
+    // Only what the wall took (its reservation) comes back, freed where it is; a wall raised without material
+    // took none, so taking it down creates none.
     private void TakeDown(SegmentId demolition)
     {
         WallDemolition.TryFindStanding(orders, demolition, out var wall, out var section);
         var built = section.Segment;
-        var need = CommittedEarth.WallNeeds(orders, parameters, wall.Order).First(one => one.Segment == built);
-        var quantity = need.Quantity - Free(built, wall.Order);
-        foreach (var closure in surplus.Recover(need.ResourceId, quantity, need.Cell, storage))
-        {
-            StockpileHandler.KeepOccupancy(editor, closure);
-        }
-
+        Free(built, wall.Order);
         orders.Walls.Remove(wall.Id, built);
     }
 
     // Stone that had come from a cut goes back to what its order keeps before it is let go.
-    private long Free(SegmentId built, WorkOrderId order)
+    private void Free(SegmentId built, WorkOrderId order)
     {
         if (orders.Segments.ReservationOf(built) is not { } reservation)
         {
-            return 0;
+            return;
         }
 
         CommittedEarth.Return(orders.Segments, reservation, storage, CommittedEarth.GroupOf(orders, order));
         orders.Segments.Reserve(built, default);
         CommittedEarth.ReleaseIfUnwanted(orders, order, storage, surplus.Materials);
-        return reservation.Sources.Sum(source => source.Quantity);
     }
 
     private void Deposit(in Segment cut, in Excavated excavated)

@@ -266,12 +266,11 @@ public class WallDemolitionTests
         Assert.Equal(command.Cells, read.Cells);
     }
 
-    // CA-94a: 10 m of a stone wall of 1.5 m hold 7.5 m3 of stone; in wood, 1.5 m3.
+    // H1 (r353): a wall raised without reserving took no material, so taking it down returns none.
     [Theory]
-    [InlineData(Stone, "stone", 7_500_000)]
-    [InlineData(Wood, "wood", 1_500_000)]
-    public void Run_ADemolitionWithTheLowSideFilled_TakesTheWallDownIntoAStockpile(
-        byte material, string resource, long expected)
+    [InlineData(Stone, "stone")]
+    [InlineData(Wood, "wood")]
+    public void Run_ADemolitionOfAWallBuiltWithoutReservation_StockpilesNothing(byte material, string resource)
     {
         var game = new Game(length: 5, material: material);
         var wall = game.FinishedWall();
@@ -283,7 +282,25 @@ public class WallDemolitionTests
         Assert.False(game.Orders.Walls.TryGet(wall, out _));
         Assert.True(game.Orders.TryGetState(order, out var state));
         Assert.Equal(WorkOrderState.Finished, state);
-        Assert.Equal(expected, game.Stockpiled(resource));
+        Assert.Equal(0, game.Stockpiled(resource));
+    }
+
+    // Conservation: building and demolishing again never leaves more stone than the colony put in.
+    [Fact]
+    public void Run_RepeatedCyclesOfReservedWalls_NeverIncreaseTheStone()
+    {
+        var game = new Game(length: 5);
+        var store = game.ColonyStorage("stone", 20_000_000);
+        for (var cycle = 0; cycle < 2; cycle++)
+        {
+            var wall = game.FinishedWall(reserving: true);
+            game.FillLowSide();
+            game.ConfirmedDemolition(wall);
+            game.RunValidationMode();
+        }
+
+        Assert.Equal(20_000_000, game.FreeAt(store));
+        Assert.Equal(0, game.Stockpiled("stone"));
     }
 
     // D74: the trench stays, only the rise of the wall goes.
