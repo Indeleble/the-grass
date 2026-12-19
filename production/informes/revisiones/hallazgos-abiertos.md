@@ -110,6 +110,17 @@ Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 
 | m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | a confirmar con la herramienta | Abierto |
 | m11 | `ConnectivitySectors.ForEachCell` reserva un cierre por llamada | menor | descartado (motivo en el informe) | Descartado |
 
+## Revisión independiente retroactiva de generación del mapa (r358, 2026-12-19)
+Informe: `2026-12-19-generacion-revision-independiente.md`. 0 serios, 1 medio, 10 menores. Su riesgo está en los datos que no son los base (mods), no en el determinismo, que resiste.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| M1 | Las garantías nunca se comprueban con datos fuera de los base (CA-23 sin test): un mod con otros `niveles_terraza`, ramblas o meandros generaría valles sin red | medio | generación 034 (con m6, m7 y m8 como criterios) | Abierto (Lista) |
+| m1, m2 | Punto de inicio devuelve el ancla sin avisar; paso de las polilíneas a mano | menor | generación 035 (limpieza) | Abierto (Lista) |
+| m4, m5 | Trozo rehecho incompleto y sin uso; la partida no recibe el punto de inicio, formas, plantas ni polilíneas | menor | TD-518 y TD-517 (con disparador) | Apuntado en la deuda |
+| m6, m7, m8 | Perpendiculares, hash de referencia y vecinas del cauce solo en `valle-1` | menor | criterios de la 034 | Abierto (Lista) |
+| m3, m9, m10 | Constantes de ajuste de la rejilla; memoria a 8 km (D19); faltas sin diagnóstico | menor | descartados (motivo en el informe); m3: nombrarlas en ADR-0009 D14 la próxima vez que se toque | Descartado |
+| nota 030 | El tallado de las ramblas (`DryStreams.cs:88`) y la máscara del ruido (`NoiseMask.cs:65`) miden por el segmento recto: la 030 debe cambiar los dos a la vez | nota | generación 030 (Bloqueada) | Apuntado |
+
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
 |---|---|---|
