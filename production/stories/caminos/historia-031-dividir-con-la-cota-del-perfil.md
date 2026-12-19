@@ -7,7 +7,7 @@
 ## Criterios de aceptación
 - [x] CA-H031-1: en un tramo «seguir el terreno», dividirlo crea el nodo a la cota del perfil en ese punto; en rasante fija, a la cota lineal (sin cambio).
 - [x] CA-H031-2 (test sustituido): `EditRoadTests.cs:374-382` (`SplitSection_TheNodeTakesTheHeightOfTheSectionThere`), que hoy exige la cota lineal sobre un tramo `FollowTerrain`, se reescribe para exigir la del perfil en ese modo y la lineal en rasante fija.
-- [x] CA-H031-3: escenario del informe: tramo de 40 m con extremos a la misma cota que cruza un lomo de 3 m, dividido en la cresta → el nodo queda sobre el suelo (no 3 m por debajo) y un camino nuevo unido a él no sale con `terrain_adjustment` ni excava 3 m.
+- [x] CA-H031-3 (reescrito tras la revisión previa, regla 3 de `caminos` `especificacion.md:92-95`: el suavizado del perfil a `longitud_suavizado_m` = 8 m cuenta dentro de `ajuste_terreno_max_m` = 0,5 m): escenario del informe, tramo de 40 m con extremos a la misma cota. (a) Sobre un lomo triangular de 3 m el nodo nace a la cota del perfil, ~2,4 m (rango 2–3 m, CA-H031-1), ya no 3 m bajo el suelo; ahí el propio tramo existente queda ~0,6 m bajo la cresta y saldría `terrain_adjustment`, así que no se exige «sin ajuste». (b) Sobre una cresta plana de 8 m, que el propio tramo puede seguir, dividir en ella y unir un camino nuevo al nodo no da `terrain_adjustment` ni excava 3 m (`SplitSection_AtTheCrestOfARidge_…`). El defecto del informe queda cerrado.
 
 ## Archivos
 Producción: 1-2 (`EditRoadHandlers.cs`, y `TerrainFollowingProfile.cs` si hay que exponer `ImposedByTheNetwork`); tests no cuentan. Recontar contra `main`.
@@ -22,7 +22,7 @@ Producción: 1-2 (`EditRoadHandlers.cs`, y `TerrainFollowingProfile.cs` si hay q
 - `RoadPlanElevation.HeightOnSection` (estático, `internal`) comparte el cálculo con `ImposedByTheNetwork`: sin duplicación; devuelve `null` en rasante fija y entonces el manejador usa la interpolación lineal. Sin números de diseño, sin Godot, determinista.
 - Producción: 3 archivos (`TerrainFollowingProfile.cs`, `EditRoadHandlers.cs`, `SessionRoads.cs`).
 - Cambio al test CA-H031-3: el lomo triangular de 3 m no podía dar «sin ajuste» (el perfil suavizado a 8 m deja el nodo 0,67 m bajo la cresta, sobre el máximo de 0,5 m); se usa una cresta plana de 8 m. El lomo triangular sigue en CA-H031-1 (rango 2–3 m).
-- Pendiente: revisión independiente previa a integrar.
+- Revisión previa (`previa-r387-caminos-031.md`, 3 menores) cerrada: m1 TD-481 sigue abierta: dividir añade una llamada que recalcula el perfil entero; medir cuando se trate TD-481 (esta historia solo cierra TD-480; el registro de deuda lo cambia la principal); m2 CA-H031-3 reescrito arriba; m3 `SessionFixture.Terrain` muestrea el centro de la celda y usa `GridResolve.CellSizeMm`, y el test de sesión pone el pico en 33 000 (centro de celda).
 
 ## Dependencias
 Depende de: 011 (hecha). Registro: `hallazgos-abiertos.md` (r357). Cierra TD-480 (reapuntar).
