@@ -51,6 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Integración · **Exigido**: medición en `production/informes/rendimiento/`.
 **Fallo inicial** (esperado, lo rellena /dev-story): la sonda actual da una sola cifra de `183–240 B` por fotograma en la ruta con eventos, sin fase de reposo ni de cámara sin eventos: CA-H035-1 espera tres cifras y no hay dos de ellas. La primera pasada tras añadir las fases debe mostrar (a) y (b) medidos contra el 0 B esperado.
+**Fallo inicial medido** (2026-12-19, sonda sin cambios, `-c Debug -p:Optimize=true`, con carga): `probe: allocated 139.2 B per frame on the main thread` y ninguna línea de reposo ni de cámara sin eventos. Aserción que falla: CA-H035-1 exige tres líneas de bytes por fotograma (reposo, cámara sin eventos, ruta con eventos; mediana y máximo) y la sonda imprime una sola cifra media. No hay test automático posible (la sonda necesita el motor): el fallo es esta salida.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
