@@ -28,6 +28,9 @@ public partial class GodotInputAdapter : Node
     /// <summary>Steps are positive towards the player's target (wheel up) and may be fractional.</summary>
     public event Action<float, KeyModifiers, ScreenPoint>? WheelTurned;
 
+    /// <summary>The pointer left the window: its last position is no longer where it is.</summary>
+    public event Action? PointerLeft;
+
     /// <summary>The window lost the focus: every button is up. Held keys are released before this.</summary>
     public event Action? FocusLost;
 
@@ -77,6 +80,12 @@ public partial class GodotInputAdapter : Node
 
     public override void _Notification(int what)
     {
+        if (what == NotificationWMMouseExit)
+        {
+            PointerLeft?.Invoke();
+            return;
+        }
+
         if (what != NotificationWMWindowFocusOut)
         {
             return;

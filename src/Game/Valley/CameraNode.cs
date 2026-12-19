@@ -117,6 +117,7 @@ public partial class CameraNode : Camera3D
         _input.PointerMoved += OnPointerMoved;
         _input.WheelTurned += OnWheelTurned;
         _input.FocusLost += OnFocusLost;
+        _input.PointerLeft += OnPointerLeft;
         GetViewport().SizeChanged += OnViewportResized;
     }
 
@@ -134,6 +135,7 @@ public partial class CameraNode : Camera3D
         _input.PointerMoved -= OnPointerMoved;
         _input.WheelTurned -= OnWheelTurned;
         _input.FocusLost -= OnFocusLost;
+        _input.PointerLeft -= OnPointerLeft;
         GetViewport().SizeChanged -= OnViewportResized;
     }
 
@@ -166,6 +168,8 @@ public partial class CameraNode : Camera3D
     }
 
     private void OnFocusLost() => _controller!.LoseFocus();
+
+    private void OnPointerLeft() => _controller!.PointerLeft();
 
     private void OnViewportResized()
     {
