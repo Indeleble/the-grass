@@ -32,9 +32,9 @@ Después de la 043 (mismo archivo `EarthReservations.cs`). Registro: `hallazgos-
 
 **Implementación**: `1c83b140` (H4) y `905b97f6` (M1), cada una después de su test. Revisión previa: R1 y R2 `a8843a9e`, R3 `8764a18d`, R4 (refactor aparte) `Return` con `IndexOfRecord`; R5 `296fcdc1`.
 
-**Verde final tras R5**: rápidas 8721 (Simulation) y 1872 (Presentation) correctas; lentas `World` 1 y `Session` 30; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sobre `src/Simulation/World/Terraforming` sin hallazgos.
+- R6 (test): el caso de R5 coincidía con el orden ascendente de la variante (grava antes que limo en `resources.jsonc`). `Reserve_WithTheCutsInTheOppositeOrder_TakesTheLotThatAppearsFirst` es su simétrico (limo en el corte 2, grava en el 3; esperado limo). Mutación en `KeptCandidates`: recorrer `firstSeen` por variante ascendente hace caer solo el simétrico; descendente hace caer solo el de R5; ambas revertidas.
 
-**Verde final** (anterior, sobre el estado de la rama, parcial, tras R1-R4): `dotnet test TheGrass.sln --filter "Category!=Slow"` 8709 correctas (Simulation) y 1870 (Presentation), 0 con error; lentas `World` 1 y `Session` 30 correctas; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sobre `src/Simulation/World/Terraforming`: sin hallazgos. Hash no medido con SimCli (indicación de la tarea); los casos con múltiplos de 400 cm³ y un solo corte por sitio y variante dan los mismos candidatos y fuentes que antes.
+**Verde final** (tras R6): `dotnet test TheGrass.sln --filter "Category!=Slow"` 8722 correctas (Simulation) y 1872 (Presentation), 0 con error; lentas `World` 1 y `Session` 30 correctas (tras R5, sin código nuevo desde entonces); `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sobre `src/Simulation/World/Terraforming` sin hallazgos. Hash no medido con SimCli (indicación de la tarea); los casos con múltiplos de 400 cm³ y un solo corte por sitio y variante dan los mismos candidatos y fuentes que antes.
 
 ## Revisión de código
 Autorrevisión de CA-1 y CA-2 (la independiente la reparte la principal).
