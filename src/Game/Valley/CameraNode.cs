@@ -35,15 +35,15 @@ public partial class CameraNode : Camera3D
     }
 
     /// <summary>The valley exists: the camera stands over its centre, as the data of the camera say, and listens.</summary>
-    public void Attach(TerrainHeightSampler ground, TerrainHeightLayout layout, HostedGame game)
+    public void Attach(TerrainHeightSampler ground, WaterCeilingMirror water, TerrainHeightLayout layout, HostedGame game)
     {
         var settings = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
         var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
         var side = layout.WidthCells * layout.CellSideMetres;
         var size = GetViewport().GetVisibleRect().Size;
-        // The water is not published until the render story 026: until then the camera respects the ground only.
+        // The water mirror is fed by the valley's feed with every publication (story 038).
         var world = new CameraWorld(
-            ground, layout, new WaterCeilingMirror(layout), side, new CameraViewport(settings.FieldOfViewDeg, (int)size.X, (int)size.Y));
+            ground, layout, water, side, new CameraViewport(settings.FieldOfViewDeg, (int)size.X, (int)size.Y));
 
         _controller = new CameraController(settings, controls, world, new EngineRealTime());
         _controller.Rig.FlyTo(side / 2, side / 2, reduceMotion: true);

@@ -92,6 +92,7 @@ public sealed class ValleyTerrainFeed
             try
             {
                 _mirror.Apply(publication);
+                _water?.Apply(publication);
                 snapshotArrived |= publication.Shared<FullSnapshot>().Length > 0;
             }
             finally
