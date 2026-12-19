@@ -105,7 +105,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [041](../stories/terraformacion/historia-041-lector-de-huella-y-cotas-del-encargo-de-un-camino.md) | Leer la huella y las cotas objetivo del encargo de un camino (hueco con test; antes de montaje 019a-2) | Integración | Hecha | 0016, 0003, 0029 | P-F |
 | [042](../stories/terraformacion/historia-042-demolicion-de-muro-sin-material.md) | Demoler un muro hecho sin material no crea piedra (defecto con test; hallazgo H1 de la revisión r353) | Lógica | Implementada | 0001 | P-F |
 | [043](../stories/terraformacion/historia-043-cierre-cuenta-solo-tierra-reservable.md) | El cierre al cancelar solo cuenta la tierra que puede reservar (defecto con test; H2 de r353) | Lógica | Implementada | 0001 | P-F |
-| [044](../stories/terraformacion/historia-044-conectar-el-corte-de-afloramientos.md) | Conectar `LiveOutcrops.Cut` para que el volumen vivo del afloramiento baje (defecto con test; medio de r353) | Integración | Lista | 0001, 0029 | P-F |
+| [044](../stories/terraformacion/historia-044-conectar-el-corte-de-afloramientos.md) | Conectar `LiveOutcrops.Cut` para que el volumen vivo del afloramiento baje (defecto con test; medio de r353) | Integración | Implementada | 0001, 0029 | P-F |
 | [045](../stories/terraformacion/historia-045-limpieza-de-reservas-y-cargas.md) | Limpieza de reservas, umbral del agua y cargas de muros (menores H4, M1-M3 de r353) | Lógica | Lista | 0001 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
