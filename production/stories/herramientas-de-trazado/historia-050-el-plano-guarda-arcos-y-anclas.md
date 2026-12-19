@@ -20,12 +20,13 @@
 - [ ] CA-H050-3 (CA-H047-6): deshacer quita el arco entero en un paso y rehacer lo devuelve; `UndoLastPoint` también quita el arco entero (un paso por clic, regla 6).
 - [ ] CA-H050-4: `PlanConfirmation.StrokesSeen` arma el trazo en curso con sus arcos y sus anclas: la consulta y la confirmación ven lo mismo que el plano.
 - [ ] CA-H050-5 (CA-H047-5): `RoadPlanAssembler` manda cada primitiva guardada en el `Stroke` (recta o arco con su flecha), el ancla de cada punto en su `StrokePoint` y `RoadPlanMode.Curve` en los trazos con algún arco (`Straight` en los demás); la consulta y la confirmación llevan exactamente esos trazos. Con un plano armado en el test con un arco de radio 10 m y otro de 5,5 m que acaban en un tramo, la evaluación da la unión limpia de CU-03.
+- [ ] CA-H050-6 (regla 11 «Clic sobre lo propio»: «un clic enganchado al extremo de un trazo lo prolonga (vuelve a Dibujando)»): `ToolPlan.Reopen(trazo, extremo)` vuelve a abrir un trazo terminado por su extremo final o inicial (invertido) como trazo en curso, con sus primitivas y anclas, en un solo paso que deshacer devuelve tal cual. Lo llama el imán (CA-H043-6).
 
 ## Archivos
 Producción: 5, recontados contra `0f66c30e`.
 - src/Presentation/Tools/PlanStroke.cs (`PlanStroke` y `PlanContent`: anclas y primitivas)
-- src/Presentation/Tools/ToolPlan.cs (`PlacePoint` con ancla y `PlaceArc`)
-- src/Presentation/Tools/PlanHistory.cs (paso de arco; deshacer por clic)
+- src/Presentation/Tools/ToolPlan.cs (`PlacePoint` con ancla, `PlaceArc` y `Reopen`)
+- src/Presentation/Tools/PlanHistory.cs (pasos de arco y de reabrir; deshacer por clic)
 - src/Presentation/Tools/PlanConfirmation.cs (`StrokesSeen` con arcos y anclas, `:157-160`)
 - src/Presentation/Tools/RoadPlanAssembler.cs (primitivas, anclas y modo `Curve`)
 
