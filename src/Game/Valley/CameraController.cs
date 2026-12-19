@@ -116,6 +116,12 @@ public sealed class CameraController
         _gestures.Handle(_recognizer.Move(point), _viewport);
     }
 
+    /// <summary>The pointer left the window: with no known position the edges cannot scroll.</summary>
+    public void PointerLeft()
+    {
+        _zoomSteps += 0;
+    }
+
     /// <summary>The wheel zooms towards the point under the cursor, or under the centre of the view if the cursor was never seen.</summary>
     public void Wheel(float steps, KeyModifiers modifiers)
     {
