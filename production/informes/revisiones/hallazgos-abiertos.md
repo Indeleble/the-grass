@@ -102,7 +102,7 @@ Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
 | M1 | Una T o una X sobre un tramo En reemplazo se pierde al terminar la obra nueva (`RoadPlanEvaluator.cs:240-246`) | medio | caminos 030 | Cerrado por 030 (integrada 2026-12-19, tras revisión previa que añadió el caso del nodo B y el código `road_being_replaced`; glosario al día) |
-| M2 | Dividir un tramo que sigue el terreno pone el nodo a cota lineal, fuera del perfil (`EditRoadHandlers.cs:262,280-293`; TD-480) | medio | caminos 031 | Abierto (Lista) |
+| M2 | Dividir un tramo que sigue el terreno pone el nodo a cota lineal, fuera del perfil (`EditRoadHandlers.cs:262,280-293`; TD-480) | medio | caminos 031 | Cerrado por 031 (integrada 2026-12-19; hash sin cambio: la partida inicial no divide tramos; TD-480 cerrada, TD-481 sigue abierta) |
 | m5, m6, m8 | Carga de la red sin validar; `RemoveSection` sin uso; separación al dividir | menor | caminos 032 (limpieza) | Abierto (Lista) |
 | m4 | `ChangedThisStep` no siempre ascendente | menor (latente) | criterio CA-H029e-R1 | Abierto (criterio escrito) |
 | m7, m9 | Mover nodo de pasarela terminada; `adjusted_height` con cota vieja | menor (latente) | criterios CA-H010d-R1 y R2 | Abierto (criterios escritos) |
