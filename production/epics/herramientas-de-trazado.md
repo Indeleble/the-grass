@@ -82,7 +82,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 035 | [Cruces de la réplica y la captura (tres correcciones y sus tests)](../stories/herramientas-de-trazado/historia-035-cruces-de-la-replica-y-la-captura.md) | Presentation | Lógica | Implementada | 028–033 (en main) |
 | 036 | [Eje degenerado en la lectura de la captura](../stories/herramientas-de-trazado/historia-036-eje-degenerado-en-la-lectura-de-la-captura.md) | Simulation | Lógica | Implementada | 033 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Lista | 007, 018b-1; montaje 019a-2, 019b, 020b; caminos 010c |
-| 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Lista | 010 |
+| 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Implementada | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |
 | 021 | [Secciones de la ficha que consultan la simulación](../stories/herramientas-de-trazado/historia-021-secciones-de-la-ficha-que-consultan-la-simulacion.md) | Simulation + Presentation | Integración | Partida | en 021a y 021b |
 | 021a | [Uso y barro de la región, publicados](../stories/herramientas-de-trazado/historia-021a-uso-y-barro-publicados.md) | Simulation | Integración | Lista | 013b, 014a, montaje 019c-1a, render 029 |
