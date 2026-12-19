@@ -256,6 +256,25 @@ public class CameraGesturesTests
         scene.AssertUnder(point, cursor);
     }
 
+    // Same ceiling in both scenes, so the rig's limits agree: only the surface under the cursor tells them apart.
+    private static CameraState WheelOver(FakeWater water)
+    {
+        var scene = new Scene(Centre, water: water);
+
+        scene.Gestures.Wheel(1, new ScreenPoint(1100, 600), View);
+
+        return scene.Rig.Desired;
+    }
+
+    [Fact]
+    public void CaH038b2_Wheel_WithHigherWaterNextDoor_ZoomsTowardsTheGroundNotTheSurface()
+    {
+        var withoutSurface = WheelOver(WaterOnlyNextDoor());
+        var withSurface = WheelOver(new FakeWater(_ => 10, _ => 10));
+
+        Assert.NotEqual(withSurface, withoutSurface);
+    }
+
     [Fact]
     public void Ca08c_Wheel_MovesThePivotTowardsThePoint()
     {
