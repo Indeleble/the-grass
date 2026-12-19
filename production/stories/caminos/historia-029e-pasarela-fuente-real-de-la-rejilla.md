@@ -61,6 +61,9 @@ N/A — implementar contra los criterios de aceptación.
 - Depende de: [029a](historia-029a-pasarela-nodos-de-tablero-en-la-rejilla.md) y [029b](historia-029b-pasarela-tablero-en-zonas.md) (sin hacer). Implementadas: [002](historia-002-datos-de-desplazamiento-uso-y-pasarela.md), [016](historia-016-rejilla-de-rutas.md), [023](historia-023-agua-de-un-sitio.md)
 - Desbloquea: 010d; montaje 019 (registro)
 
+## Criterio añadido por la revisión r357 (2026-12-19, m4)
+- [ ] CA-H029e-R1: `SiteWaterState.ChangedThisStep` (`SiteWaterState.cs:242-244`, `SiteWaterProcess.cs:347-358`) dice «ascending» pero junta las celdas reabiertas (en orden) y las bloqueadas (en el orden del puerto): `[50, 10]` es posible. Cuando esta historia le dé un consumidor, la lista sale en orden ascendente real, con test.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
