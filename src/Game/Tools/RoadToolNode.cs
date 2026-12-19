@@ -1,0 +1,99 @@
+using System.Numerics;
+using Godot;
+using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Tools;
+using TheGrass.Presentation.View;
+
+namespace TheGrass.Game.Tools;
+
+/// <summary>What the roads tool node needs of the valley.</summary>
+/// <param name="Camera">The camera whose rays the cursor is cast through.</param>
+/// <param name="Picker">Finds the ground under a ray.</param>
+/// <param name="ReachM">How far along the ray the ground is looked for.</param>
+/// <param name="Selector">Says whether the roads tool is the active one.</param>
+/// <param name="Plan">The plan of the roads tool.</param>
+/// <param name="Ground">The relief the plan is drawn on.</param>
+/// <param name="WidthM">The width of the strip.</param>
+/// <param name="SampleStepM">The distance between the samples of the strip along a stroke.</param>
+public sealed record RoadToolSetup(
+    Camera3D Camera,
+    TerrainPicker Picker,
+    double ReachM,
+    ToolSelector Selector,
+    ToolPlan Plan,
+    TerrainHeightSampler Ground,
+    float WidthM,
+    float SampleStepM);
+
+/// <summary>
+/// The roads tool in the valley (story 018a-1): forwards the click and the Enter key to <see cref="RoadToolInput"/> and
+/// draws the plan it builds. The point under the cursor is the one of <see cref="TerrainPicker"/>, over the replica of
+/// the relief. No rules here.
+/// </summary>
+public partial class RoadToolNode : Node3D
+{
+    private PlanDrawing _drawing = null!;
+    private Camera3D _camera = null!;
+    private TerrainPicker _picker = null!;
+    private double _reachM;
+    private ToolPlan _plan = null!;
+    private RoadToolInput? _input;
+    private int _drawnVersion = -1;
+
+    public override void _Ready()
+    {
+        _drawing = new PlanDrawing();
+        AddChild(_drawing);
+    }
+
+    /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the roads tool.</summary>
+    public void Attach(RoadToolSetup world)
+    {
+        (_camera, _picker, _reachM, _plan) = (world.Camera, world.Picker, world.ReachM, world.Plan);
+        _drawing.Attach(world.Ground, world.WidthM, world.SampleStepM);
+        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_input is null || _drawnVersion == _plan.Version)
+        {
+            return;
+        }
+
+        _drawnVersion = _plan.Version;
+        _drawing.Redraw(_plan);
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (_input is null)
+        {
+            return;
+        }
+
+        var used = @event switch
+        {
+            InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click =>
+                _input.Click(new ScreenPoint(click.Position.X, click.Position.Y), click.DoubleClick),
+            InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Enter or Key.KpEnter } => _input.Finish(),
+            _ => false,
+        };
+        if (used)
+        {
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private System.Numerics.Vector3? GroundUnder(ScreenPoint point)
+    {
+        var screen = new Godot.Vector2(point.X, point.Y);
+        var origin = _camera.ProjectRayOrigin(screen);
+        var direction = _camera.ProjectRayNormal(screen);
+        var ray = new CameraRay(
+            new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
+            new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
+        return _picker.PointUnder(ray, _reachM);
+    }
+}

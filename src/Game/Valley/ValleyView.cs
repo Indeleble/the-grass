@@ -3,6 +3,7 @@ using TheGrass.Content;
 using TheGrass.Game.Terrain;
 using TheGrass.Game.Text;
 using TheGrass.Game.Tools;
+using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
@@ -17,6 +18,9 @@ public partial class ValleyView : Node3D
     // Technical value: the side of a drawn region (ADR-0017 D1; the measured one, 2 × 2 regions for the real map).
     private const int RegionSizeCells = 1024;
 
+    // Technical value: the unit of the widths of the roads data.
+    private const float MillimetresPerMetre = 1000f;
+
     // Technical value: where the scene of the selector lives in the project.
     private const string ToolBarScene = "res://Tools/ToolSelectorBar.tscn";
 
@@ -30,6 +34,7 @@ public partial class ValleyView : Node3D
     private GameTexts _texts = null!;
     private ClockLabel _clockLabel = null!;
     private ToolSelectorBar _toolBar = null!;
+    private RoadToolNode _roadTool = null!;
 
     public override void _Ready()
     {
@@ -41,6 +46,8 @@ public partial class ValleyView : Node3D
         AddChild(_clockLabel);
 
         // The selector sits at the bottom edge, centred: the corner at the top left is the clock's.
+        _roadTool = new RoadToolNode();
+        AddChild(_roadTool);
         _toolBar = GD.Load<PackedScene>(ToolBarScene).Instantiate<ToolSelectorBar>();
         var ui = new CanvasLayer();
         ui.AddChild(_toolBar);
@@ -104,16 +111,31 @@ public partial class ValleyView : Node3D
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
         _camera.Attach(new TerrainHeightSampler(relief, layout), layout, game);
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
-        _toolBar.Attach(ToolSelectorOf(game), _texts.Catalogue);
+        var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
+        var selector = ToolSelectorOf(game, roadsPlan);
+        _toolBar.Attach(selector, _texts.Catalogue);
+        _roadTool.Attach(RoadToolSetupOf(game, new TerrainHeightSampler(relief, layout), layout, selector, roadsPlan));
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
     }
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
-    private static ToolSelector ToolSelectorOf(HostedGame game)
+    private static ToolSelector ToolSelectorOf(HostedGame game, ToolPlan roadsPlan)
     {
         var spacingMm = game.Session.RoadPlanning.Rules.MinNodeSpacingMm;
         var profiles = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content)).Catalogue.Profiles;
-        return new ToolSelector(new ToolPlan(spacingMm), new ToolPlan(spacingMm), profiles);
+        return new ToolSelector(roadsPlan, new ToolPlan(spacingMm), profiles);
+    }
+
+    // The strip has the width of the first type of road, as the controller of the plan does (until the tools offer types).
+    private RoadToolSetup RoadToolSetupOf(
+        HostedGame game, TerrainHeightSampler ground, TerrainHeightLayout layout, ToolSelector selector, ToolPlan plan)
+    {
+        var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
+        var widthMm = game.Session.RoadPlanning.Rules.Types[0].MinWidthMm;
+        var picker = new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg);
+        return new RoadToolSetup(
+            _camera, picker, camera.ViewDistanceM, selector, plan, ground,
+            widthMm / MillimetresPerMetre, (float)layout.CellSideMetres);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;
