@@ -21,7 +21,7 @@
 - [ ] CA-H018b-2: «confirmar» llama a la confirmación (025, que delega en 016); enviada la orden, el plano se ve con la marca «en cola» (`tools.status.queued`) hasta que llega su resultado.
 - [ ] CA-H018b-3: si la orden se rechaza o se retira, el plano vuelve con su motivo en texto (`tools.rejected.<código>`, en `en` y `es`).
 - [ ] CA-H018b-4: con la partida corriendo (007), la orden se aplica en el paso siguiente; en pausa, al reanudar (regla 8).
-- [ ] CA-H018b-5 (revisión independiente r322, hallazgo 14, medio): con el diálogo de descartar abierto, el teclado no actúa fuera de él (Espacio, 1-5 y cámara quedan bloqueados): el adaptador de entrada lee `IsDialogOpen` antes de entregar las teclas; test en `tests/Presentation.Tests` y captura del diálogo. Cumple CA-H017b-4, que hoy no se cumple porque «Descartar» sigue desactivado.
+- [ ] CA-H018b-7 (revisión independiente r322, hallazgo 14, medio): con el diálogo de descartar abierto, el teclado no actúa fuera de él (Espacio, 1-5 y cámara quedan bloqueados): el adaptador de entrada lee `IsDialogOpen` antes de entregar las teclas; test en `tests/Presentation.Tests` y captura del diálogo. Cumple CA-H017b-4, que hoy no se cumple porque «Descartar» sigue desactivado.
 - [ ] CA-H018b-5: cada fotograma lee el seguidor de órdenes sin reservar memoria por fotograma.
 - [ ] CA-H018b-6: captura revisada por el usuario: un camino trazado, confirmado, «en cola» en pausa y aplicado al reanudar (el terreno de la obra cambia; el camino se ve con render 022 y 023). En el informe se anota el tiempo observado entre mover un punto y ver el resultado, frente al objetivo de 100 ms.
 
