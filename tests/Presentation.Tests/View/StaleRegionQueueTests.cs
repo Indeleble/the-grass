@@ -108,6 +108,23 @@ public class StaleRegionQueueTests
         Assert.Equal(0, queue.Count);
     }
 
+    // A rebuild of the terrain clears the queue; the same queue must then take new writes in their own order.
+    [Fact]
+    public void Clear_ThenWrites_WaitsInTheNewOrder()
+    {
+        var queue = new StaleRegionQueue(8);
+        queue.MarkWritten(1);
+        queue.MarkWritten(2);
+        queue.Clear();
+        queue.MarkWritten(2);
+        queue.MarkWritten(1);
+
+        var batch = new int[3];
+
+        Assert.Equal(2, queue.PickOldest(3, batch));
+        Assert.Equal([2, 1], batch[..2]);
+    }
+
     // CA-H037-3-5
     [Fact]
     public void PickOldestAndMark_InTheSteadyState_AllocateNothing()
@@ -175,6 +192,21 @@ public class StaleRegionQueueTests
 
         Assert.Equal(4096, uploaded);
         Assert.InRange(frames, 1, 147);
+        // The bound only means something if mipmap frames were interleaved with the drain (about 18 of them).
+        Assert.InRange(target.Refreshes, 1, 147);
+    }
+
+    // CA-H037-3-4: the model that guards the pump tests refuses a refresh between a write and its commit, and accepts it after.
+    [Fact]
+    public void RegionModel_RefreshBetweenWriteAndCommit_Throws()
+    {
+        var model = new RegionModel(new UploadLayout(8, 8, 4, 32f), new UploadLimits(2, 2, 8, 1));
+        model.UploadChunk(0, ReadOnlySpan<int>.Empty);
+
+        Assert.Throws<InvalidOperationException>(() => model.RefreshColourMipmaps(1));
+
+        model.CommitUploads();
+        model.RefreshColourMipmaps(1);
     }
 
     private static TerrainUploadPump NewPump(UploadLayout layout, UploadLimits limits, int chunkCount, RegionModel target)
@@ -205,6 +237,7 @@ public class StaleRegionQueueTests
         private readonly StaleRegionQueue _queue;
         private readonly int[] _batch;
         private readonly int[] _staleSinceFrame;
+        private bool _uncommittedWrites;
 
         public RegionModel(UploadLayout layout, UploadLimits limits)
         {
@@ -225,14 +258,17 @@ public class StaleRegionQueueTests
 
         public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
         {
+            _uncommittedWrites = true;
         }
 
         public void CommitUploads()
         {
+            _uncommittedWrites = false;
         }
 
         public void UploadColours(int chunkIndex, ReadOnlySpan<PaintColour> colours)
         {
+            _uncommittedWrites = true;
             var region = RegionOf(chunkIndex);
             if (!_queue.Contains(region))
             {
@@ -242,8 +278,14 @@ public class StaleRegionQueueTests
             _queue.MarkWritten(region);
         }
 
+        // CA-H037-3-4: the adapter refuses a refresh while writes wait for their commit; the model keeps the pump to it.
         public void RefreshColourMipmaps(int regionsMax)
         {
+            if (_uncommittedWrites)
+            {
+                throw new InvalidOperationException("Chunks were written and not committed.");
+            }
+
             var count = _queue.PickOldest(regionsMax, _batch);
             for (var n = 0; n < count; n++)
             {
