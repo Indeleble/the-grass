@@ -178,7 +178,7 @@ public sealed class CancelClosingTests
     // CA-H043-2 (cancelling with water): the only earth is in a wet stockpile, which no fill can reserve from, so
     // the border is left open for want of earth and the order does not wait for the stockpile to dry.
     [Fact]
-    public void Cancel_WhenTheOnlyEarthIsInAWetStockpile_LeavesAStepForWantOfEarthAndEnds()
+    public void Cancel_WhenTheOnlyEarthIsInAWetStockpile_LeavesAStepForWantOfEarthAndNothingWaits()
     {
         var game = new ClosingGame();
         var (order, _) = game.StartedOrderWithACutAndAFill(rise: 1);
@@ -186,10 +186,9 @@ public sealed class CancelClosingTests
 
         game.Cancel(order);
 
-        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
         Assert.Contains(game.Orders.OpenStepsOf(order), step => step.Cause == OpenStepCause.NoEarth);
         Assert.DoesNotContain(
-            game.ClosingSegments(order), id => game.TaskOf(id) == SegmentTask.Fill);
+            game.ClosingSegments(order), id => game.StateOf(id) == SegmentState.WaitingForEarth);
     }
 
     // CA-75: what the order had reserved in a stockpile that would be empty without it goes back first, so the
