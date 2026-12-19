@@ -28,6 +28,14 @@ public sealed class ToolRegionDataTests : IDisposable
     public void BaseData_ToolRegionMarginChunks_HasTheProvisionalValue() =>
         Assert.Equal(1, ParametersOf(DataFolderTests.LoadBaseGame()).ToolRegionMarginChunks);
 
+    [Theory]
+    [InlineData(nameof(TerraformingParameters.ColumnFillsDepthMax))]
+    [InlineData(nameof(TerraformingParameters.ToolRegionMarginChunks))]
+    public void RegionKeys_AreRequiredMembers(string property) =>
+        Assert.NotNull(Attribute.GetCustomAttribute(
+            typeof(TerraformingParameters).GetProperty(property)!,
+            typeof(System.Runtime.CompilerServices.RequiredMemberAttribute)));
+
     [Trait("Category", "Slow")]
     [Theory]
     [InlineData(ColumnFills)]

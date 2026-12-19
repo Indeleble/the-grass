@@ -44,6 +44,14 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Exigido**: primero el commit `test(...)` con los tres tests pasando valores explícitos (compila y pasa antes del cambio); **Fallo inicial**: como el cambio es de compilación, el fallo esperado es el error CS9035 («required member must be set») al marcar `required` sin ajustar un test; se anota la aserción equivalente: un test de arquitectura o de reflexión (`typeof(TerraformingParameters).GetProperty("ColumnFillsDepthMax")` con `RequiredMemberAttribute`) que falla antes del cambio con `Assert.NotNull() Failure`. · **Verde final**: (lo rellena la sesión).
 
+**Fallo inicial** (2026-12-19): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~RegionKeys_AreRequiredMembers"`
+```
+ToolRegionDataTests.RegionKeys_AreRequiredMembers(property: "ToolRegionMarginChunks") [FAIL]
+ToolRegionDataTests.RegionKeys_AreRequiredMembers(property: "ColumnFillsDepthMax") [FAIL]
+Assert.NotNull() Failure: Value is null
+Con error: 2, Superado: 0
+```
+
 ## Dependencias
 - Depende de: 030 y 031 (Hechas o Implementadas en `main`).
 - Choques: ninguno conocido; `TerraformingDefinition.cs` lo tocan también las historias de datos de `terraforming.jsonc` (en serie con ellas).
