@@ -258,7 +258,7 @@ public sealed class CameraGestures
             return null;
         }
 
-        var surface = _water.SurfaceHeightAt(new WorldPoint(ground.X, ground.Z));
+        var surface = _water.CeilingAt(new WorldPoint(ground.X, ground.Z));
         return surface > ground.Y ? MeetsHeight(ray, surface.Value) ?? ground : ground;
     }
 

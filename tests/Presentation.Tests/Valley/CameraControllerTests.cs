@@ -28,7 +28,9 @@ public sealed class CameraControllerTests
 
     private sealed class Dry : IWaterSurfaceView
     {
-        public float? SurfaceHeightAt(WorldPoint point) => null;
+        public float? CeilingAt(WorldPoint point) => null;
+
+        public float? SurfaceAt(WorldPoint point) => null;
     }
 
     private CameraState Desired => _controller.Rig.Desired;

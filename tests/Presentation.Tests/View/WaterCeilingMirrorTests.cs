@@ -30,16 +30,16 @@ public class WaterCeilingMirrorTests
         _registry.Register(new WaterCeilingPublisher(() => new WaterChunkSummary(0, _chunks)));
 
     [Fact]
-    public void SurfaceHeightAt_WithoutAnyPublication_IsNull() =>
-        Assert.Null(_water.SurfaceHeightAt(CentreOfChunk(1, 1)));
+    public void CeilingAt_WithoutAnyPublication_IsNull() =>
+        Assert.Null(_water.CeilingAt(CentreOfChunk(1, 1)));
 
     [Fact]
-    public void SurfaceHeightAt_AWetChunk_IsItsCeilingInMetres()
+    public void CeilingAt_AWetChunk_IsItsCeilingInMetres()
     {
         Fill(1, 1, 25_000);
         Publish();
 
-        Assert.Equal(2.5f, _water.SurfaceHeightAt(CentreOfChunk(1, 1)));
+        Assert.Equal(2.5f, _water.CeilingAt(CentreOfChunk(1, 1)));
     }
 
     [Theory]
@@ -47,44 +47,44 @@ public class WaterCeilingMirrorTests
     [InlineData(1, 0)]
     [InlineData(2, 2)]
     [InlineData(0, 1)]
-    public void SurfaceHeightAt_NextToAWetChunk_IsItsCeiling(int x, int z)
+    public void CeilingAt_NextToAWetChunk_IsItsCeiling(int x, int z)
     {
         Fill(1, 1, 25_000);
         Publish();
 
-        Assert.Equal(2.5f, _water.SurfaceHeightAt(CentreOfChunk(x, z)));
+        Assert.Equal(2.5f, _water.CeilingAt(CentreOfChunk(x, z)));
     }
 
     [Theory]
     [InlineData(3, 1)]
     [InlineData(1, 3)]
     [InlineData(3, 3)]
-    public void SurfaceHeightAt_TwoChunksAway_IsNull(int x, int z)
+    public void CeilingAt_TwoChunksAway_IsNull(int x, int z)
     {
         Fill(1, 1, 25_000);
         Publish();
 
-        Assert.Null(_water.SurfaceHeightAt(CentreOfChunk(x, z)));
+        Assert.Null(_water.CeilingAt(CentreOfChunk(x, z)));
     }
 
     [Fact]
-    public void SurfaceHeightAt_BetweenSeveralWetChunks_IsTheHighest()
+    public void CeilingAt_BetweenSeveralWetChunks_IsTheHighest()
     {
         Fill(0, 0, 10_000);
         Fill(2, 2, 30_000);
         Fill(1, 0, 20_000);
         Publish();
 
-        Assert.Equal(3f, _water.SurfaceHeightAt(CentreOfChunk(1, 1)));
+        Assert.Equal(3f, _water.CeilingAt(CentreOfChunk(1, 1)));
     }
 
     [Fact]
-    public void SurfaceHeightAt_OutsideTheMap_IsThatOfTheNearestChunk()
+    public void CeilingAt_OutsideTheMap_IsThatOfTheNearestChunk()
     {
         Fill(0, 3, 25_000);
         Publish();
 
-        Assert.Equal(2.5f, _water.SurfaceHeightAt(new WorldPoint(-500f, 5_000f)));
+        Assert.Equal(2.5f, _water.CeilingAt(new WorldPoint(-500f, 5_000f)));
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class WaterCeilingMirrorTests
         _chunks[IndexOf(1, 1)] = default;
         Publish();
 
-        Assert.Null(_water.SurfaceHeightAt(CentreOfChunk(1, 1)));
+        Assert.Null(_water.CeilingAt(CentreOfChunk(1, 1)));
     }
 
     // CA-13: 0.8 m of water over a flat bed at zero.

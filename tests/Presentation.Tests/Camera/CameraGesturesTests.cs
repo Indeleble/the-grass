@@ -100,6 +100,46 @@ public class CameraGesturesTests
         scene.AssertUnder(grabbed, new ScreenPoint(900, 500));
     }
 
+    // Water that rises in a neighbouring chunk (a ceiling) but is not under the cursor: the picked point is the ground.
+    private static FakeWater WaterOnlyNextDoor() => new(_ => 10, _ => null);
+
+    [Fact]
+    public void CaH038b2_RightDrag_WithHigherWaterNextDoor_GrabsTheGround()
+    {
+        var scene = new Scene(Centre, water: WaterOnlyNextDoor());
+        var from = new ScreenPoint(700, 500);
+        var grabbed = scene.Under(from);
+
+        scene.Drag(PointerButton.Right, from, new ScreenPoint(900, 500));
+
+        scene.AssertUnder(grabbed, new ScreenPoint(900, 500));
+    }
+
+    [Fact]
+    public void CaH038b2_OrbitMark_WithHigherWaterNextDoor_IsOnTheGround()
+    {
+        var scene = new Scene(Centre, water: WaterOnlyNextDoor());
+        var from = new ScreenPoint(700, 500);
+        var ground = scene.Under(from);
+
+        scene.Gestures.Handle(new GestureEvent(GestureKind.DragStart, PointerButton.Middle, from, from), View);
+
+        Assert.Equal(ground.Y, scene.Gestures.OrbitPoint!.Value.Y, 0.01);
+    }
+
+    [Fact]
+    public void CaH038b2_Wheel_WithHigherWaterNextDoor_KeepsTheGroundUnderTheCursor()
+    {
+        var scene = new Scene(Centre, water: WaterOnlyNextDoor());
+        var cursor = new ScreenPoint(700, 500);
+        var ground = scene.Under(cursor);
+
+        scene.Gestures.Wheel(2, cursor, View);
+        scene.Rig.Update(CameraMoves.None, 0, TimeSpan.FromSeconds(5));
+
+        scene.AssertUnder(ground, cursor);
+    }
+
     [Fact]
     public void Ca03b_RightDragFromTheSky_DoesNotPan()
     {
