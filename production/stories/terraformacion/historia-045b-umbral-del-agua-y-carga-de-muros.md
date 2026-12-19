@@ -1,6 +1,6 @@
 # Historia 045b: Una sola fuente para el umbral del agua y carga de muros validada
 
-> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Bloqueada (espera la integración de la 045, que cierra H4 y M1) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Lista (la 045 ya está integrada) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: menores M2 y M3 de la revisión r353 (`2026-12-19-terraformacion-revision-independiente.md`), que la 045 no pudo hacer: con el código actual tocaban 6 archivos de producción (regla de parar en más de 5). Recuento de la sesión r382.
 > **Especificación**: `mundo/terraformacion` (aprobada) · **ADR**: ADR-0001 (aprobado)
 

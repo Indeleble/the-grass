@@ -1,14 +1,14 @@
 # Historia 045: Limpieza de reservas, umbral del agua y cargas de muros
 
-> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: En curso (CA-1 y CA-2 hechos; CA-3 y CA-4 bloqueados por reclamos, ver Evidencias) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Implementada (CA-1 y CA-2; CA-3 y CA-4 pasan a la 045b por el límite de archivos) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: menores H4, M1, M2 y M3 de la revisión r353 (`2026-12-19-terraformacion-revision-independiente.md`), agrupados por su recomendación.
 > **Especificación**: `mundo/terraformacion` (aprobada) · **ADR**: ADR-0001 (aprobado)
 
 ## Criterios de aceptación
 - [x] CA-H045-1 (H4): las reservas suman por sitio y variante antes de truncar a unidades (`EarthReservations.cs:166,173,197`), y filtran los candidatos con `Units = 0` (también los comprometidos); caso: comprometido partido 1,5 + 1,5 unidades reserva 3, no `null`.
 - [x] CA-H045-2 (M1): `CommittedEarth.Take` (`:111`) falla con un error con nombre si el invariante se rompe, no con `IndexOutOfRange`.
-- [ ] CA-H045-3 (M2): `UnderwaterProcess` (`:34-35`) usa el umbral de entrada al agua que ya tiene `Stockpiles` (`_entersWaterAtMm`), una sola fuente.
-- [ ] CA-H045-4 (M3): la carga de `Walls` (`:257-270`) comprueba que el tramo de cada sección exista y sea de muro; un guardado corrupto da «guardado dañado».
+- [ ] ~~CA-H045-3 (M2)~~ (movido a la 045b): `UnderwaterProcess` (`:34-35`) usa el umbral de entrada al agua que ya tiene `Stockpiles` (`_entersWaterAtMm`), una sola fuente.
+- [ ] ~~CA-H045-4 (M3)~~ (movido a la 045b): la carga de `Walls` (`:257-270`) comprueba que el tramo de cada sección exista y sea de muro; un guardado corrupto da «guardado dañado».
 - [ ] CA-H045-5: sin cambio de hash en los casos normales; cada punto con su test antes.
 
 ## Archivos
