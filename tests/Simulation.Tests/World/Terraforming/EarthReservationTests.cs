@@ -271,6 +271,52 @@ public class EarthReservationTests
         Assert.Equal(20 * CubicMetre, game.Available());
     }
 
+    // CA-H045-1: what two cuts keep of one lot adds up before it is cut into units: 1.5 + 1.5 are 3.
+    [Fact]
+    public void Reserve_WithTheCommittedEarthSplitInTwoCuts_AddsItUpBeforeTruncating()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 20));
+        game.Put(stockpile, "silt", soil: true, 1_200);
+        var kept = game.Commit(stockpile, (Cut: 2, Quantity: 600), (Cut: 3, Quantity: 600));
+
+        var reservation = game.ReserveDirect(Cell(20, 20), 3, kept);
+
+        Assert.NotNull(reservation);
+        Assert.Equal(1_200, reservation.Value.Sources.Sum(source => source.Quantity));
+        Assert.Equal([2L, 3L], reservation.Value.Sources.Select(source => source.Cut.Value));
+        Assert.Equal(1_200, game.Reserved(stockpile));
+    }
+
+    // CA-H045-1: a candidate of less than a unit is no source, committed or not.
+    [Fact]
+    public void Reserve_WithCommittedEarthOfLessThanAUnit_DrawsNothingFromIt()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 20));
+        game.Put(stockpile, "silt", soil: true, 399);
+        var kept = game.Commit(stockpile, (Cut: 2, Quantity: 399));
+
+        Assert.Null(game.ReserveDirect(Cell(20, 20), 1, kept));
+        Assert.Equal(0, game.Available(kept));
+    }
+
+    // CA-H045-1: the count and the reservation see the same earth, with commitments too.
+    [Fact]
+    public void AvailableEarth_WithCommittedEarthSplitInTwoCuts_IsWhatReserveCanTake()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 20));
+        game.Put(stockpile, "silt", soil: true, 1_300);
+        var kept = game.Commit(stockpile, (Cut: 2, Quantity: 600), (Cut: 3, Quantity: 600));
+
+        var available = game.Available(kept);
+
+        Assert.Equal(1_200, available);
+        Assert.NotNull(game.ReserveDirect(Cell(20, 20), (int)(available / 400), kept));
+        Assert.Null(game.ReserveDirect(Cell(21, 20), 1, kept));
+    }
+
     [Fact]
     public void Reserve_ASegmentThatIsNotAFill_IsRejected()
     {
@@ -427,6 +473,22 @@ public class EarthReservationTests
             _storage.Enter(SiteOf(id), Lot.Create(SurplusDoubles.Catalogue, "stone", quantity));
 
         public long Available() => _reservations.AvailableEarthCm3(_storage, []);
+
+        public long Available(IReadOnlyList<EarthSource> committed) =>
+            _reservations.AvailableEarthCm3(_storage, committed);
+
+        // What the finished cuts keep of the lot of the stockpile, for the group of the fills.
+        public IReadOnlyList<EarthSource> Commit(StockpileId id, params (long Cut, long Quantity)[] cuts)
+        {
+            var variant = Assert.Single(_stockpiles.LotsOf(id)).Variant;
+            _storage.Commit(SiteOf(id), variant, Group, cuts.Sum(cut => cut.Quantity));
+            return [.. cuts.Select(cut => new EarthSource(SiteOf(id), variant, cut.Quantity, new SegmentId(cut.Cut)))];
+        }
+
+        public EarthReservation? ReserveDirect(CellIndex cell, int units, IReadOnlyList<EarthSource> committed) =>
+            _reservations.Reserve([new CellThickness(cell, units)], _storage, Group, committed);
+
+        private static CommitGroupId Group => new(1);
 
         public void Soak(StockpileId id, int depthMm)
         {
