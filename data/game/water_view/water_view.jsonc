@@ -19,6 +19,10 @@
 
       // Depth above the least visible one over which the shore goes from transparent to its opacity.
       "edge_fade_depth_m": 0.05,
+
+      // GPU milliseconds per frame the solver may use. With the 1.2 ms cap for the refresh and the surface
+      // (decision D123) it stays within gpu_budget_ms_per_frame of the water core. Presentation: the result does not change.
+      "solver_gpu_budget_ms_per_frame": 2.8,
     },
   ],
 }

@@ -67,8 +67,7 @@ public sealed class WaterViewDataTests : IDisposable
     public void Load_SolverBudgetAbsent_IsRejectedNamingIt()
     {
         var loader = LoaderOf("edge_fade_depth_m", "0.05");
-        var path = Path.Combine(_folder.FullName, WaterViewBinding.DataPath);
-        File.WriteAllText(path, File.ReadAllText(path).Replace("\"solver_gpu_budget_ms_per_frame\": 2.8,", "", StringComparison.Ordinal));
+        Replace(WaterViewBinding.DataPath, ",\"solver_gpu_budget_ms_per_frame\": 2.8", "");
 
         var errors = Assert.Throws<ContentLoadException>(() => loader.LoadWithMods()).Errors;
 

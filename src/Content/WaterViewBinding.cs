@@ -44,7 +44,7 @@ public static class WaterViewBinding
             Number(values, "shallow_opacity"),
             Number(values, "deep_opacity"),
             Number(values, "edge_fade_depth_m"),
-            0);
+            Number(values, "solver_gpu_budget_ms_per_frame"));
     }
 
     // Read as decimal so that '0.1' is exactly that text and not a nearby binary value, then widened.

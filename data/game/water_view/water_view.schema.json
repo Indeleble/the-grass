@@ -17,7 +17,7 @@
         "additionalProperties": false,
         "required": [
           "id", "shallow_colour", "deep_colour", "deep_colour_depth_m",
-          "shallow_opacity", "deep_opacity", "edge_fade_depth_m"
+          "shallow_opacity", "deep_opacity", "edge_fade_depth_m", "solver_gpu_budget_ms_per_frame"
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
@@ -26,7 +26,8 @@
           "deep_colour_depth_m": { "type": "number", "exclusiveMinimum": 0.2, "maximum": 100, "x-class": "natural" },
           "shallow_opacity": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
           "deep_opacity": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
-          "edge_fade_depth_m": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "x-class": "natural" }
+          "edge_fade_depth_m": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "x-class": "natural" },
+          "solver_gpu_budget_ms_per_frame": { "type": "number", "exclusiveMinimum": 0, "maximum": 33, "x-class": "natural" }
         }
       }
     }
