@@ -95,7 +95,8 @@ public readonly record struct WaterTransferRejection(WaterTransfer Transfer, str
 /// The withdrawals, transfers, deposits and returns the other systems ask for; subphase 2a closes them into the input
 /// of its step, in canonical order whatever the order of arrival (ADR-0002 D3; ADR-0020 D7). Two requests with the
 /// same key add up; of two transfers with the same source, system and requester but other destinations, the step keeps
-/// the first by destination and notes the other in <see cref="RejectedTransfers"/> (historia 049). Kept and closed with the canonical number of each system (<see cref="WaterLedger"/>).
+/// the first by destination and notes the other in <see cref="RejectedTransfers"/> (historia 049).
+/// Kept and closed with the canonical number of each system (<see cref="WaterLedger"/>).
 /// </summary>
 public sealed class WaterRequests
 {
