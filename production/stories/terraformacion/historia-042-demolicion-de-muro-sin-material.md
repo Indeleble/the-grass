@@ -24,6 +24,8 @@ Recontado contra `main`: 1 archivo de producción (`ApplySegmentHandler.cs`), co
 ## Revisión de código
 Una pasada, sin hallazgos serios ni medios. `TakeDown` queda más corto y con una sola responsabilidad; se retiran `need` y `quantity`, que ya no tenían uso. `Free` pasa a `void` (nadie usaba su retorno). Sin números de diseño, sin Godot, determinista (no se añade iteración sin orden). Menor anotado: con una reserva parcial, el resto del muro tampoco entra en acopio, coherente con «solo lo que tomó». Veredicto: aprobado a falta de la revisión independiente.
 
+Revisión independiente previa: R1 (menor, `StockpileSurplus.Recover` sin llamadores) **cerrado** borrando el método en un commit `refactor` aparte (sin llamadas en `src`, `tests` ni `tools`; no tenía tests; los comentarios restantes sobre devolver el material describen la reserva liberada, que sigue siendo cierto). Producción total de la historia: 2 archivos (`ApplySegmentHandler.cs`, `StockpileSurplus.cs`). Rápidas (8675 + 1870), lenta `World`, premisas y `dotnet format` en verde.
+
 ## Dependencias
 Depende de: 012b-2, 027 (hechas). Registro: `hallazgos-abiertos.md` (revisión r353).
 
