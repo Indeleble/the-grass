@@ -29,6 +29,8 @@ public sealed class CaptureBuilder
     private PublishedRoadNetwork? _roads;
     private PublishedEarthworks? _earthworks;
     private long _step;
+    private int[] _regionPlan = [];
+    private ImmutableArray<int> _region = [];
 
     /// <param name="marginChunks">How many chunks around the plan the capture also holds.</param>
     /// <param name="fillDepths">How many fills deep a column of the replica may be.</param>
@@ -53,33 +55,44 @@ public sealed class CaptureBuilder
         _step = publication.Step;
     }
 
-    /// <returns><paramref name="current"/> with the region of the plan: its chunks and the margin around them.</returns>
-    public ViewInterest Declare(IEnumerable<int> planChunks, ViewInterest current)
+    /// <returns><paramref name="current"/> itself if it already carries the region of the plan (its chunks and the
+    /// margin around them), else a copy that does: the host may declare every frame, and the publication compares the
+    /// interest by reference.</returns>
+    public ViewInterest Declare(ReadOnlySpan<int> planChunks, ViewInterest current)
     {
-        ArgumentNullException.ThrowIfNull(planChunks);
         ArgumentNullException.ThrowIfNull(current);
-        Region = WithMargin(planChunks);
+        Region = RegionOf(planChunks);
 
-        return current with { ToolRegionChunks = Region };
+        return current.ToolRegionChunks.AsSpan().SequenceEqual(Region.AsSpan())
+            ? current
+            : current with { ToolRegionChunks = Region };
     }
 
     /// <summary>What a capture of these plan chunks would hold; equal signatures give captures of equal content.</summary>
-    public CaptureSignature Signature(IEnumerable<int> planChunks) => new(_step * 0, null, null);
+    public CaptureSignature Signature(ReadOnlySpan<int> planChunks)
+    {
+        var chunks = 0L;
+        foreach (var chunk in RegionOf(planChunks))
+        {
+            chunks = RegionMirror.Mix(RegionMirror.Mix(chunks, chunk), _replica.StampOf(chunk));
+        }
+
+        return new CaptureSignature(chunks, _roads, _earthworks);
+    }
 
     /// <returns><paramref name="current"/> with an empty region, as with no tool open.</returns>
     public ViewInterest Close(ViewInterest current) => Declare([], current);
 
     /// <summary>A capture of the chunks of the plan and the margin, or the reason it cannot be mounted yet: a query
     /// error, never an evaluation over data that is missing.</summary>
-    public CaptureOutcome Build(IEnumerable<int> planChunks)
+    public CaptureOutcome Build(ReadOnlySpan<int> planChunks)
     {
-        ArgumentNullException.ThrowIfNull(planChunks);
         if (_roads is null || _earthworks is null)
         {
             return new(null, "The road network or the earthworks have not been published yet.");
         }
 
-        var needed = WithMargin(planChunks);
+        var needed = RegionOf(planChunks);
         var missing = needed.Where(chunk => !_replica.HasArrived(chunk)).ToArray();
         if (missing.Length > 0)
         {
@@ -101,7 +114,19 @@ public sealed class CaptureBuilder
     private static T? LastOf<T>(ReadOnlySpan<T> published)
         where T : class => published.Length == 0 ? null : published[^1];
 
-    private ImmutableArray<int> WithMargin(IEnumerable<int> chunks)
+    // The region of the last plan chunks given: asking again for the same ones reserves nothing.
+    private ImmutableArray<int> RegionOf(ReadOnlySpan<int> planChunks)
+    {
+        if (!_regionPlan.AsSpan().SequenceEqual(planChunks))
+        {
+            _regionPlan = planChunks.ToArray();
+            _region = WithMargin(planChunks);
+        }
+
+        return _region;
+    }
+
+    private ImmutableArray<int> WithMargin(ReadOnlySpan<int> chunks)
     {
         var around = new SortedSet<int>();
         foreach (var chunk in chunks)

@@ -31,20 +31,25 @@ public sealed class CapturedChunk
 
     /// <exception cref="ArgumentException">A layer that does not have the values of a chunk.</exception>
     public CapturedChunk(TerrainChunk chunk, ChunkGroundLayers ground, ChunkColumnLayers column)
+        : this(chunk, ground, column, copy: true)
+    {
+    }
+
+    private CapturedChunk(TerrainChunk chunk, ChunkGroundLayers ground, ChunkColumnLayers column, bool copy)
     {
         ArgumentNullException.ThrowIfNull(ground);
         ArgumentNullException.ThrowIfNull(column);
         Chunk = chunk;
-        _relief = CopyOf(ground.Relief, nameof(ground));
-        _occupancy = CopyOf(ground.Occupancy, nameof(ground));
-        _columnLock = CopyOf(ground.ColumnLock, nameof(ground));
+        _relief = LayerOf(ground.Relief, nameof(ground), copy);
+        _occupancy = LayerOf(ground.Occupancy, nameof(ground), copy);
+        _columnLock = LayerOf(ground.ColumnLock, nameof(ground), copy);
         _column = new ChunkColumnLayers(
-            CopyOf(column.TopSubstrate, nameof(column)),
-            CopyOf(column.TopThickness, nameof(column)),
-            CopyOf(column.BottomSubstrate, nameof(column)),
-            CopyOf(column.BottomTop, nameof(column)),
-            CopyOf(column.FillCount, nameof(column)),
-            [.. column.FillsByDepth.Select(fills => CopyOf(fills, nameof(column)))]);
+            LayerOf(column.TopSubstrate, nameof(column), copy),
+            LayerOf(column.TopThickness, nameof(column), copy),
+            LayerOf(column.BottomSubstrate, nameof(column), copy),
+            LayerOf(column.BottomTop, nameof(column), copy),
+            LayerOf(column.FillCount, nameof(column), copy),
+            [.. column.FillsByDepth.Select(fills => LayerOf(fills, nameof(column), copy))]);
         if (_column.FillCount.Max() > _column.FillsByDepth.Count)
         {
             throw new ArgumentException("A cell has fills at a depth that no layer holds.", nameof(column));
@@ -53,9 +58,10 @@ public sealed class CapturedChunk
 
     public TerrainChunk Chunk { get; }
 
-    /// <summary>A chunk that keeps the layers it is given instead of copying them: the caller hands them over.</summary>
+    /// <summary>A chunk that keeps the layers it is given instead of copying them: the caller hands them over and
+    /// never writes them again.</summary>
     public static CapturedChunk TakingOwnership(TerrainChunk chunk, ChunkGroundLayers ground, ChunkColumnLayers column) =>
-        new(chunk, ground, column);
+        new(chunk, ground, column, copy: false);
 
     /// <param name="slot">The place of the cell in the chunk, row by row.</param>
     public Elevation Surface(int slot) => new(_relief[slot]);
@@ -84,9 +90,9 @@ public sealed class CapturedChunk
         };
     }
 
-    private static T[] CopyOf<T>(T[] layer, string parameter) =>
+    private static T[] LayerOf<T>(T[] layer, string parameter, bool copy) =>
         layer.Length == Cells
-            ? [.. layer]
+            ? (copy ? [.. layer] : layer)
             : throw new ArgumentException($"A chunk has {Cells} values per layer, not {layer.Length}.", parameter);
 }
 

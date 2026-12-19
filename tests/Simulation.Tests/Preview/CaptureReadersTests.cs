@@ -193,8 +193,9 @@ public sealed class CaptureReadersTests
         Assert.Equal(12_345, owned.Surface(0).Units);
         Assert.Throws<ArgumentException>(
             () => CapturedChunk.TakingOwnership(new TerrainChunk(0), ground with { Occupancy = new byte[3] }, column));
+        var (stacked, deepColumn) = LayersOf(new TerrainChunk(3));
         Assert.Throws<ArgumentException>(
-            () => CapturedChunk.TakingOwnership(new TerrainChunk(0), ground, column with { FillsByDepth = [] }));
+            () => CapturedChunk.TakingOwnership(new TerrainChunk(3), stacked, deepColumn with { FillsByDepth = [] }));
     }
 
     [Fact]
