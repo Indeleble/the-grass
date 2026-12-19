@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Godot;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Game.Tools;
 
@@ -21,6 +20,7 @@ public partial class PlanDrawing : MeshInstance3D
     private static readonly Color StripColour = new(0.85f, 0.8f, 0.55f, 0.85f);
 
     private readonly ImmediateMesh _mesh = new();
+    private readonly List<Vector2> _points = [];
     private readonly List<Vector2> _samples = [];
     private TerrainHeightSampler _ground = null!;
     private float _widthM;
@@ -55,20 +55,32 @@ public partial class PlanDrawing : MeshInstance3D
         _mesh.ClearSurfaces();
         foreach (var stroke in plan.Strokes)
         {
-            DrawStroke(stroke.Points);
+            _points.Clear();
+            foreach (var point in stroke.Points)
+            {
+                _points.Add(MetresOf(point.X, point.Z));
+            }
+
+            DrawStroke();
         }
 
-        DrawStroke(plan.CurrentStroke);
+        _points.Clear();
+        foreach (var point in plan.CurrentStroke)
+        {
+            _points.Add(MetresOf(point.X, point.Z));
+        }
+
+        DrawStroke();
     }
 
-    private void DrawStroke(IReadOnlyList<Mm2> points)
+    private void DrawStroke()
     {
-        if (points.Count < 2)
+        if (_points.Count < 2)
         {
             return;
         }
 
-        Sample(points);
+        Sample();
         _mesh.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip);
         for (var index = 0; index < _samples.Count; index++)
         {
@@ -81,13 +93,13 @@ public partial class PlanDrawing : MeshInstance3D
     }
 
     // The points of the stroke with more in between, in metres.
-    private void Sample(IReadOnlyList<Mm2> points)
+    private void Sample()
     {
         _samples.Clear();
-        _samples.Add(MetresOf(points[0]));
-        for (var index = 1; index < points.Count; index++)
+        _samples.Add(_points[0]);
+        for (var index = 1; index < _points.Count; index++)
         {
-            var (from, to) = (MetresOf(points[index - 1]), MetresOf(points[index]));
+            var (from, to) = (_points[index - 1], _points[index]);
             var parts = Math.Max(1, (int)Math.Ceiling(from.DistanceTo(to) / _stepM));
             for (var part = 1; part <= parts; part++)
             {
@@ -107,6 +119,6 @@ public partial class PlanDrawing : MeshInstance3D
     private void AddVertex(Vector2 point) => _mesh.SurfaceAddVertex(
         new Vector3(point.X, _ground.HeightAt(new WorldPoint(point.X, point.Y)) + LiftOverGroundM, point.Y));
 
-    private static Vector2 MetresOf(Mm2 point) =>
-        new((float)(point.X / MillimetresPerMetre), (float)(point.Z / MillimetresPerMetre));
+    private static Vector2 MetresOf(int xMm, int zMm) =>
+        new((float)(xMm / MillimetresPerMetre), (float)(zMm / MillimetresPerMetre));
 }
