@@ -57,7 +57,9 @@ public sealed class EarthReservations(
         ArgumentNullException.ThrowIfNull(committed);
         var soilNeed = fill.Sum(cell => (long)Math.Min(cell.Units, _topLayerUnits));
         var bareNeed = fill.Sum(cell => (long)cell.Units) - soilNeed;
-        var candidates = fill.Count == 0 ? [] : CandidatesFor(fill, storage, committed);
+        var candidates = fill.Count == 0
+            ? []
+            : CandidatesFor(placement.CentreOf([.. fill.Select(cell => cell.Cell)]), storage, committed);
         var soilHave = candidates.Where(one => one.HasSoil).Sum(one => one.Units);
         var bareHave = candidates.Where(one => !one.HasSoil).Sum(one => one.Units);
         if (soilHave + bareHave < soilNeed + bareNeed)
@@ -83,11 +85,8 @@ public sealed class EarthReservations(
     {
         ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(committed);
-        var earth = materials.EarthId;
-        var free = stockpiles.Ids.Sum(id => stockpiles.LotsOf(id)
-            .Where(lot => lot.Variant.ResourceId == earth)
-            .Sum(lot => storage.ReservableAt(SiteOf(id), lot.Variant)));
-        return free + committed.Where(kept => kept.Variant.ResourceId == earth).Sum(kept => kept.Quantity);
+        // The origin only orders the sources, so it does not change the sum.
+        return CandidatesFor((0, 0), storage, committed).Sum(one => one.Units) * CubicCentimetresPerUnit;
     }
 
     /// <summary>Reserves the whole material of a wall segment or nothing, which is null. It takes what its order
@@ -150,9 +149,8 @@ public sealed class EarthReservations(
     // What the order keeps, then the free earth of the nearest stockpile first; inside one, by substrate. Neither
     // comes from a wet stockpile, which is not a source.
     private List<Candidate> CandidatesFor(
-        IReadOnlyList<CellThickness> fill, IStorageSites storage, IReadOnlyList<EarthSource> committed)
+        (long X, long Z) centre, IStorageSites storage, IReadOnlyList<EarthSource> committed)
     {
-        var centre = placement.CentreOf([.. fill.Select(cell => cell.Cell)]);
         var earth = materials.EarthId;
         var sources = placement.SourcesNear(centre)
             .Select(id => (Lots: stockpiles.LotsOf(id), Site: SiteOf(id)))
