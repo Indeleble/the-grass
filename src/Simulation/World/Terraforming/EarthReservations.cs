@@ -79,8 +79,8 @@ public sealed class EarthReservations(
         return new EarthReservation(Lay(fill, new Heap(soil), new Heap(bare), soilForTop, bareForBottom), sources);
     }
 
-    /// <summary>The earth a fill could reserve now, in cubic centimetres, from the free earth of every stockpile
-    /// and from what the cuts of its order keep.</summary>
+    /// <summary>The earth a fill could reserve now, in cubic centimetres: whole units of the stockpiles that are
+    /// sources (never a wet one), including what the cuts of its order keep in them.</summary>
     public long AvailableEarthCm3(IStorageSites storage, IReadOnlyList<EarthSource> committed)
     {
         ArgumentNullException.ThrowIfNull(storage);
