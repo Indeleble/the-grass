@@ -49,7 +49,7 @@ public partial class ValleyView : Node3D
         // Only the command line creates the probe of the frame budget (story 019c); without it there is none.
         if (ValleyFrameProbe.IsRequested())
         {
-            _probe = new ValleyFrameProbe(() => _camera.GlobalPosition.Y);
+            _probe = new ValleyFrameProbe(() => _camera.GlobalPosition.Y, _camera.ProbeKey);
         }
     }
 

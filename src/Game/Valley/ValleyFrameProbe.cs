@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using Godot;
 using TheGrass.Game.Terrain;
 using TheGrass.Presentation.View;
@@ -22,8 +23,10 @@ public sealed record ValleyProbeSetup(
 /// <summary>
 /// Measures the whole frame of the valley along a fixed route of the camera (story 019c) and prints it against the budget
 /// of the data. It exists only when the command line asks for it (<see cref="Argument"/>); the valley drives it once per
-/// frame, so it is not a node. The route zooms out to the farthest distance and back to the ground with the wheel of the
-/// mouse, through the input of the engine, so the camera is moved by the same path as the player's.
+/// frame, so it is not a node. It measures the bytes allocated per frame in three phases (story 035), so the origin of a
+/// reserve can be told: at rest, with the camera moved by held keys (no events), and along the route, which zooms out to the
+/// farthest distance and back to the ground with the wheel of the mouse, through the input of the engine, so the camera is
+/// moved by the same path as the player's.
 /// </summary>
 public sealed class ValleyFrameProbe : IDisposable
 {
@@ -38,11 +41,16 @@ public sealed class ValleyFrameProbe : IDisposable
     private const int FramesPerRoutePhase = MeasuredFrames / 2;
     private const int HeightSamples = 12;
     private const double MillisecondsPerSecond = 1000.0;
+    private const int AllocationPhases = 3;
+    private const string ForwardKey = "KeyW";
+    private const string BackKey = "KeyS";
 
     private readonly InputEventMouseButton _zoomOut = new() { ButtonIndex = MouseButton.WheelDown, Pressed = true, Factor = 1 };
     private readonly InputEventMouseButton _zoomIn = new() { ButtonIndex = MouseButton.WheelUp, Pressed = true, Factor = 1 };
     private readonly double[] _frameMs = new double[MeasuredFrames];
+    private readonly long[][] _allocated = Enumerable.Range(0, AllocationPhases).Select(_ => new long[MeasuredFrames]).ToArray();
     private readonly Func<float> _cameraHeight;
+    private readonly Action<string, bool> _cameraKey;
     private readonly float[] _heights = new float[HeightSamples];
     private ValleyProbeSetup? _setup;
     private double[] _uploadFrameMs = [];
@@ -50,15 +58,31 @@ public sealed class ValleyFrameProbe : IDisposable
     private int _idleFrames;
     private int _warmUpFrames;
     private int _frame;
-    private long _allocatedAtStart;
+    private long _lastAllocated;
     private long _lastFrameStart;
     private Phase _phase = Phase.Warming;
 
-    public ValleyFrameProbe(Func<float> cameraHeight) => _cameraHeight = cameraHeight;
+    /// <param name="cameraHeight">The height of the camera over the sea, for the route.</param>
+    /// <param name="cameraKey">Presses (true) or releases (false) a physical key of the camera, as the player's keyboard would.</param>
+    public ValleyFrameProbe(Func<float> cameraHeight, Action<string, bool> cameraKey)
+    {
+        _cameraHeight = cameraHeight;
+        _cameraKey = cameraKey;
+    }
+
+    // The slots of the allocation series: one per measured phase.
+    private enum AllocationPhase
+    {
+        Idle,
+        Moving,
+        Route,
+    }
 
     private enum Phase
     {
         Warming,
+        Idle,
+        Moving,
         Route,
         Uploads,
         Done,
@@ -94,13 +118,24 @@ public sealed class ValleyFrameProbe : IDisposable
             return false;
         }
 
+        // Frame to frame, the whole of it: what the engine and the rest of the game reserve is in the difference.
+        var allocatedNow = GC.GetAllocatedBytesForCurrentThread();
+        var allocatedInFrame = allocatedNow - _lastAllocated;
+        _lastAllocated = allocatedNow;
+
         switch (_phase)
         {
             case Phase.Warming:
                 Warm(uploaded);
                 break;
+            case Phase.Idle:
+                Idle(allocatedInFrame);
+                break;
+            case Phase.Moving:
+                Moving(allocatedInFrame);
+                break;
             case Phase.Route:
-                Route();
+                Route(allocatedInFrame);
                 break;
             case Phase.Uploads:
                 MeasureUploads();
@@ -120,13 +155,50 @@ public sealed class ValleyFrameProbe : IDisposable
         }
 
         GD.Print($"probe: warm after {_warmUpFrames} frames (idle {_idleFrames})");
-        _allocatedAtStart = GC.GetAllocatedBytesForCurrentThread();
+        _phase = Phase.Idle;
+    }
+
+    // (a) Rest: no camera in motion and no events.
+    private void Idle(long allocatedInFrame)
+    {
+        _allocated[(int)AllocationPhase.Idle][_frame] = allocatedInFrame;
+        if (++_frame < MeasuredFrames)
+        {
+            return;
+        }
+
+        PrintAllocations("rest", AllocationPhase.Idle);
+        _frame = 0;
+        _cameraKey(ForwardKey, true);
+        _phase = Phase.Moving;
+    }
+
+    // (b) The camera moves by held keys, straight into the controller: no input events of the engine.
+    private void Moving(long allocatedInFrame)
+    {
+        _allocated[(int)AllocationPhase.Moving][_frame] = allocatedInFrame;
+        if (++_frame == FramesPerRoutePhase)
+        {
+            _cameraKey(ForwardKey, false);
+            _cameraKey(BackKey, true);
+        }
+
+        if (_frame < MeasuredFrames)
+        {
+            return;
+        }
+
+        _cameraKey(BackKey, false);
+        PrintAllocations("camera by keys, no events", AllocationPhase.Moving);
+        _frame = 0;
         _lastFrameStart = Stopwatch.GetTimestamp();
         _phase = Phase.Route;
     }
 
-    private void Route()
+    // (c) The route with the events of the wheel, through the input of the engine.
+    private void Route(long allocatedInFrame)
     {
+        _allocated[(int)AllocationPhase.Route][_frame] = allocatedInFrame;
         // The clock, not the delta of the engine: that one is smoothed to multiples of the refresh rate.
         var now = Stopwatch.GetTimestamp();
         _frameMs[_frame] = Stopwatch.GetElapsedTime(_lastFrameStart, now).TotalMilliseconds;
@@ -146,7 +218,8 @@ public sealed class ValleyFrameProbe : IDisposable
             return;
         }
 
-        PrintRoute(GC.GetAllocatedBytesForCurrentThread() - _allocatedAtStart);
+        PrintRoute();
+        PrintAllocations("route with wheel events", AllocationPhase.Route);
         StartUploads();
     }
 
@@ -184,7 +257,7 @@ public sealed class ValleyFrameProbe : IDisposable
         _phase = Phase.Done;
     }
 
-    private void PrintRoute(long allocatedBytes)
+    private void PrintRoute()
     {
         var setup = _setup!;
         var p50 = Percentile(_frameMs, 0.50);
@@ -201,10 +274,16 @@ public sealed class ValleyFrameProbe : IDisposable
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
             $"probe: rate {Verdict(fps >= setup.FrameRateMedianMinHz)} (>= {setup.FrameRateMedianMinHz} Hz), p99 {Verdict(p99 <= setup.FrameTimeP99MaxMs)} (<= {setup.FrameTimeP99MaxMs} ms)"));
+        GD.Print("probe: camera height (m) along the route: " + string.Join(' ', Array.ConvertAll(_heights, h => h.ToString("F0", CultureInfo.InvariantCulture))));
+    }
+
+    private void PrintAllocations(string label, AllocationPhase phase)
+    {
+        var bytes = _allocated[(int)phase];
+        var sorted = bytes.OrderBy(b => b).ToArray();
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
-            $"probe: allocated {allocatedBytes / (double)MeasuredFrames:F1} B per frame on the main thread"));
-        GD.Print("probe: camera height (m) along the route: " + string.Join(' ', Array.ConvertAll(_heights, h => h.ToString("F0", CultureInfo.InvariantCulture))));
+            $"probe: allocated per frame ({label}), main thread: median {sorted[sorted.Length / 2]} B, max {sorted[^1]} B, mean {bytes.Average():F1} B"));
     }
 
     private void PrintUploads()
