@@ -149,6 +149,73 @@ public sealed class WaterProcessesTests
         Assert.Equal("sources", error.ParamName);
     }
 
+    // Historia 048 (m1 of its review): a save with works in course, and phase 1 edits more cells in the first step
+    // after the load. That input carries both, in cell order, and a cell in both only once.
+    [Fact]
+    public void FirstInputAfterALoad_JoinsTheLoadedEditsAndThoseOfPhaseOne()
+    {
+        var loaded = new CellIndex(At(2, 3));
+        var both = new CellIndex(At(4, 4));
+        var edited = new CellIndex(At(3, 3));
+        var mounted = TestWorld.GridBed();
+        mounted[loaded.Value] = new Elevation(Floor - Metre);
+        mounted[both.Value] = new Elevation(Floor - Metre);
+        using var world = new TestWorld(mountedBed: mounted);
+        world.Water.State.RebuildDerived(null!);
+        world.OnCommands = step =>
+        {
+            if (step == 1)
+            {
+                world.Raise(edited, Metre);
+                world.Raise(both, Metre);
+            }
+        };
+
+        world.Run(2);
+
+        Assert.Equal(
+            [
+                new BedElevationEdit(loaded, new Elevation(Floor)),
+                new BedElevationEdit(edited, new Elevation(Floor + Metre)),
+                new BedElevationEdit(both, new Elevation(Floor + Metre)),
+            ],
+            world.Solver.Inputs[1].ElevationEdits);
+        Assert.Empty(world.Solver.Inputs[2].ElevationEdits);
+    }
+
+    // Historia 048 (m2 of its review): the mounted bed is used once, so the first input lets it go, loaded or not.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FirstInput_ReleasesTheMountedBed(bool load)
+    {
+        var (world, mounted) = WorldWithATrackedBed(load);
+        using (world)
+        {
+            world.Run(1);
+
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+
+            Assert.False(mounted.IsAlive);
+        }
+    }
+
+    // Out of line, so that no local of the test keeps the bed alive.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static (TestWorld World, WeakReference Mounted) WorldWithATrackedBed(bool load)
+    {
+        var mounted = TestWorld.GridBed();
+        var world = new TestWorld(mountedBed: mounted);
+        if (load)
+        {
+            world.Water.State.RebuildDerived(null!);
+        }
+
+        return (world, new WeakReference(mounted));
+    }
+
     // The rain of the storm reaches the input of its step (historia 014).
     [Fact]
     public void StormOfAStep_FallsInThatStep()
@@ -608,6 +675,14 @@ public sealed class WaterProcessesTests
         }
 
         public void Dispose() => Solver.Dispose();
+
+        /// <summary>A new copy of the effective bed of every cell of the valley, as the solver is built on.</summary>
+        public static Elevation[] GridBed()
+        {
+            var grid = Grid();
+
+            return Enumerable.Range(0, Shape.CellCount).Select(cell => grid.Effective(new CellIndex(cell))).ToArray();
+        }
 
         private static bool IsRim(int cell) => cell % Side is 0 or Side - 1 || cell / Side is 0 or Side - 1;
 
