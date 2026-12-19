@@ -18,7 +18,11 @@ public interface ITerrainColourTarget
     /// <summary>Whether some region has colour written whose smaller levels (mipmaps) are not rebuilt yet.</summary>
     bool HasStaleColourMipmaps { get; }
 
-    /// <summary>Rebuilds the mipmaps of at most <paramref name="regionsMax"/> regions, those that have waited longest.</summary>
+    /// <summary>
+    /// Rebuilds the mipmaps of at most <paramref name="regionsMax"/> regions, those that have waited longest. Every write
+    /// must be committed first (<see cref="ITerrainUploadTarget.CommitUploads"/>): the target throws
+    /// <see cref="InvalidOperationException"/> otherwise, or it would drop what is still unsent.
+    /// </summary>
     void RefreshColourMipmaps(int regionsMax);
 }
 

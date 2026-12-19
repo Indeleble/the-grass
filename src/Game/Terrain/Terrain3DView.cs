@@ -139,6 +139,12 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             throw new InvalidOperationException("The terrain view has not been built.");
         }
 
+        // Lowering "edited" below would drop the heights and colours written but not yet committed (review r341, finding 2).
+        if (_pending.Count > 0)
+        {
+            throw new InvalidOperationException("Chunks were written and not committed: call CommitUploads before RefreshColourMipmaps.");
+        }
+
         var count = _stale.PickOldest(regionsMax, _refreshBatch);
         if (count == 0)
         {
