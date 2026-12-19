@@ -820,7 +820,7 @@ public sealed class EditRoadTests
             _queue = new CommandQueue(types, new EmitterTable([], []));
             _move = new MoveNodeHandler(Network, Orders, _terrain, rules);
             _queue.RegisterHandler(_move);
-            _queue.RegisterHandler(new SplitSectionHandler(Network, rules));
+            _queue.RegisterHandler(new SplitSectionHandler(Network, _terrain, rules));
             _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, rules));
             _queue.RegisterHandler(new DismantleRoadHandler(Network, Orders, rules));
             _queue.RegisterHandler(new CancelRoadHandler(Network, Orders));
