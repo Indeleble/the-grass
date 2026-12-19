@@ -25,7 +25,7 @@ internal sealed class LineOfSight(TerrainHeightSampler ground, IWaterSurfaceView
         var point = new WorldPoint((float)x, (float)z);
         double level = ground.HeightAt(point);
 
-        return water.SurfaceHeightAt(point) is { } surface ? Math.Max(level, surface) : level;
+        return water.CeilingAt(point) is { } surface ? Math.Max(level, surface) : level;
     }
 
     /// <summary>

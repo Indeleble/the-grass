@@ -100,6 +100,33 @@ public class CameraGesturesTests
         scene.AssertUnder(grabbed, new ScreenPoint(900, 500));
     }
 
+    // Water that rises in a neighbouring chunk (a ceiling) but is not under the cursor: the picked point is the ground.
+    private static FakeWater WaterOnlyNextDoor() => new(_ => 10, _ => null);
+
+    [Fact]
+    public void CaH038b2_RightDrag_WithHigherWaterNextDoor_GrabsTheGround()
+    {
+        var scene = new Scene(Centre, water: WaterOnlyNextDoor());
+        var from = new ScreenPoint(700, 500);
+        var grabbed = scene.Under(from);
+
+        scene.Drag(PointerButton.Right, from, new ScreenPoint(900, 500));
+
+        scene.AssertUnder(grabbed, new ScreenPoint(900, 500));
+    }
+
+    [Fact]
+    public void CaH038b2_OrbitMark_WithHigherWaterNextDoor_IsOnTheGround()
+    {
+        var scene = new Scene(Centre, water: WaterOnlyNextDoor());
+        var from = new ScreenPoint(700, 500);
+        var ground = scene.Under(from);
+
+        scene.Gestures.Handle(new GestureEvent(GestureKind.DragStart, PointerButton.Middle, from, from), View);
+
+        Assert.Equal(ground.Y, scene.Gestures.OrbitPoint!.Value.Y, 0.01);
+    }
+
     [Fact]
     public void Ca03b_RightDragFromTheSky_DoesNotPan()
     {
@@ -227,6 +254,25 @@ public class CameraGesturesTests
 
         Assert.InRange(scene.Rig.Desired.DistanceM, 75, 85);
         scene.AssertUnder(point, cursor);
+    }
+
+    // Same ceiling in both scenes, so the rig's limits agree: only the surface under the cursor tells them apart.
+    private static CameraState WheelOver(FakeWater water)
+    {
+        var scene = new Scene(Centre, water: water);
+
+        scene.Gestures.Wheel(1, new ScreenPoint(1100, 600), View);
+
+        return scene.Rig.Desired;
+    }
+
+    [Fact]
+    public void CaH038b2_Wheel_WithHigherWaterNextDoor_ZoomsTowardsTheGroundNotTheSurface()
+    {
+        var withoutSurface = WheelOver(WaterOnlyNextDoor());
+        var withSurface = WheelOver(new FakeWater(_ => 10, _ => 10));
+
+        Assert.NotEqual(withSurface, withoutSurface);
     }
 
     [Fact]

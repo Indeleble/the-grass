@@ -154,7 +154,7 @@ public class ValleyTerrainFeedTests
         feed.Frame(in Focus);
 
         var chunkTwoCentre = new WorldPoint(40f, 8f);
-        Assert.Equal(0.0005f, water.SurfaceHeightAt(chunkTwoCentre));
+        Assert.Equal(0.0005f, water.CeilingAt(chunkTwoCentre));
     }
 
     private void PublishWhole()
