@@ -87,7 +87,11 @@ public partial class ValleyView : Node3D
         var layout = game.TerrainLayout;
         var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief, out var substrate);
         var view = BaseGameContent.TerrainView(game.Content);
-        var limits = new UploadLimits(view.RegionsPerFrameMax, view.UploadsPerFrameMax, view.ColourMipmapIntervalFrames, view.ColourMipmapRegionsPerFrameMax);
+        var limits = new UploadLimits(
+            view.RegionsPerFrameMax,
+            view.UploadsPerFrameMax,
+            view.ColourMipmapIntervalFrames,
+            view.ColourMipmapRegionsPerFrameMax);
         var colours = new TerrainColourFeed(
             substrate, SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds), _terrain);
 
@@ -124,10 +128,13 @@ public partial class ValleyView : Node3D
             layout.HeightCells / chunkSide,
             RegionSizeCells / chunkSide,
             chunkSide * layout.CellSideMetres);
+        var pump = ValleyFrameProbe.IsReliefOnly()
+            ? new TerrainUploadPump(relief, limits, uploadLayout)
+            : new TerrainUploadPump(relief, limits, uploadLayout, colours);
         return new ValleyProbeSetup(
             view.FrameRateMedianMinHz,
             view.FrameTimeP99MaxMs,
-            new TerrainUploadPump(relief, limits, uploadLayout, colours),
+            pump,
             relief.Id,
             _terrain,
             uploadLayout,

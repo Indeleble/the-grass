@@ -33,6 +33,9 @@ public sealed class ValleyFrameProbe : IDisposable
     /// <summary>The command-line argument that creates the probe; without it nothing here runs.</summary>
     public const string Argument = "--valley-probe";
 
+    /// <summary>With the probe: the pump of the upload measurement carries no colours, so only the relief is measured (story 037-1).</summary>
+    public const string ReliefOnlyArgument = "--valley-probe-relief-only";
+
     // Technical values of the measurement protocol, not of the design (the story fixes the 600 frames).
     private const int MeasuredFrames = 600;
     private const int IdleFramesToWarm = 60;
@@ -95,8 +98,13 @@ public sealed class ValleyFrameProbe : IDisposable
     }
 
     /// <summary>True when the command line asks for the probe.</summary>
-    public static bool IsRequested() =>
-        Array.IndexOf(OS.GetCmdlineArgs(), Argument) >= 0 || Array.IndexOf(OS.GetCmdlineUserArgs(), Argument) >= 0;
+    public static bool IsRequested() => IsOnCommandLine(Argument);
+
+    /// <summary>True when the command line asks for the upload measurement without the colours.</summary>
+    public static bool IsReliefOnly() => IsOnCommandLine(ReliefOnlyArgument);
+
+    private static bool IsOnCommandLine(string argument) =>
+        Array.IndexOf(OS.GetCmdlineArgs(), argument) >= 0 || Array.IndexOf(OS.GetCmdlineUserArgs(), argument) >= 0;
 
     /// <summary>The valley exists: the measurement can start.</summary>
     public void Attach(ValleyProbeSetup setup)

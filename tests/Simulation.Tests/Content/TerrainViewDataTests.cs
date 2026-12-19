@@ -242,6 +242,8 @@ public sealed class TerrainViewDataTests : IDisposable
                   "id": "default",
                   "regions_per_frame_max": {{(zeroed == "regions_per_frame_max" ? 0 : 2)}},
                   "uploads_per_frame_max": {{(zeroed == "uploads_per_frame_max" ? 0 : 32)}},
+                  {{Pace(mipmapOverride, "colour_mipmap_interval_frames", 8)}}
+                  {{Pace(mipmapOverride, "colour_mipmap_regions_per_frame_max", 1)}}
                   "road_field_cell_mm": {{(zeroed == "road_field_cell_mm" ? 0 : 500)}},
                   "road_field_margin_mm": {{(zeroed == "road_field_margin_mm" ? 0 : 2000)}},
                   {{Budget("frame_rate_median_min_hz", 60)}}
@@ -251,7 +253,6 @@ public sealed class TerrainViewDataTests : IDisposable
                   {{Budget("road_pattern_step_mm", 1000)}}
                   {{Budget("road_edge_width_mm", 150)}}
                   {{Budget("road_tiles_per_frame_max", 2)}}
-                  {{MipmapPace(mipmapOverride)}}
                   "substrate_colours": [{{colours ?? Colours(Substrates)}}]
                 }
               ]
@@ -260,8 +261,8 @@ public sealed class TerrainViewDataTests : IDisposable
         return path;
     }
 
-    private static string MipmapPace((string Name, int Value)? pace) =>
-        pace is { } set ? $"\"{set.Name}\": {set.Value}," : string.Empty;
+    private static string Pace((string Name, int Value)? overridden, string name, int value) =>
+        $"\"{name}\": {(overridden is { } set && set.Name == name ? set.Value : value)},";
 
     private static void CopyFolder(string from, string to)
     {

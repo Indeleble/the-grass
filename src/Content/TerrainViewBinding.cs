@@ -12,6 +12,8 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="SubstrateColours">The colour of each substrate, by its id.</param>
 /// <param name="RoadFieldCellMm">The distance between two samples of the road field.</param>
 /// <param name="RoadFieldMarginMm">How far from the edge of a road the field keeps its distance.</param>
+/// <param name="ColourMipmapIntervalFrames">One frame in this many, with colour mipmaps pending, goes to them.</param>
+/// <param name="ColourMipmapRegionsPerFrameMax">Most regions whose colour mipmaps one such frame rebuilds.</param>
 /// <param name="FrameRateMedianMinHz">The median frame rate the valley on screen must reach.</param>
 /// <param name="FrameTimeP99MaxMs">The longest frame, at the 99th percentile, the valley on screen may take.</param>
 public sealed record TerrainView(
@@ -73,8 +75,8 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "road_pattern_step_mm"),
             IntegerOf(entry.Value, "road_edge_width_mm"),
             IntegerOf(entry.Value, "road_tiles_per_frame_max"),
-            0,
-            0);
+            IntegerOf(entry.Value, "colour_mipmap_interval_frames"),
+            IntegerOf(entry.Value, "colour_mipmap_regions_per_frame_max"));
     }
 
     // The schema has bounded it; an integer may still be written as '2.0', which only decimal reads.
