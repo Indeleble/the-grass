@@ -36,5 +36,20 @@ Revisor: sesión r346-previa-r343 (Opus, solo lectura) · Fecha: 2026-12-19 · D
 - Ya existía antes de esta rama: `PlanConfirmation.NextProblem` (`PlanConfirmation.cs:146`) recorre como «avisos» las partes `Adjusted` e ignora las `Buildable` con razón. Choca con la regla 4 igual que el hallazgo 1. Se arregla junto con él, o va a la 018b-1b.
 - `[PREGUNTA]` para la principal: los avisos que el modelo lleva como notas (`PlanEvaluation.Notes`, p. ej. «intransitable ahora», regla 3) no tienen parte y no entran en «N avisos». ¿Deben contarse? Además, el orden del enum (`Adjusted` > `Buildable`) es el contrario al de la especificación (con aviso > ajustada) cuando una parte tiene las dos causas.
 
+## Repaso
+Revisor: sesión r350-repaso-r343 (Opus, solo lectura) · 2026-12-19 · Commits `abdbc051` (test), `56d9a610` (fix) y `8d0219fd` (ficha). Filtro: `comprobar-premisas.ps1 -Raiz <worktree r343> -Ruta src/Presentation`, sin hallazgos (la ruta existe: con una inexistente avisa). Producción: 4 archivos.
+- **1 (medio): cerrado.** `PlanSummary.IsWarning` y `PlanConfirmation.NextProblem` cuentan ahora solo las `Buildable` con razón. Por lectura, los tres tests fallan con el código anterior (3≠0, 2≠1, `null`≠`Mm2(0,5000)`), y el bloque nuevo de `NextProblem` (solo `Adjusted` → `null`) también. Las partes sin razón y las notas quedan fuera, anotado. **Las dos causas a la vez:** `RoadPlanEvaluator.cs:112` da la clase máxima de las razones, así que una parte con una razón de aviso y una ajustada sale `Adjusted` y su aviso no se cuenta. Es una desviación de la regla 3 que ya estaba en `Simulation`, no de esta rama, y va a `hallazgos-abiertos.md` (018b-1b o el evaluador).
+- **2 (menor): cerrado.** `Build` llama a `TakeChecked` y `Take` mantiene su guarda y delega en él, sin duplicar código. `Build` da el mismo resultado que antes: el orden, los mensajes y la captura no cambian, y cuando se llega a `TakeChecked` ya están comprobados el «llegado» y el «demasiado profundo».
+- **3 (menor): cerrado.** El test mide solo su hilo (`GetAllocatedBytesForCurrentThread`) y calienta antes. Lo único que puede variar es que la promoción del JIT a tier 1 y el análisis de escape de .NET 10 quiten reservas: el valor solo puede bajar, así que el test no da falsos fallos. Con 100 B de margen, la mutación anotada (+200 B) falla. Una reserva suelta de menos de 100 B pasaría, pero es razonable.
+
+### 4. Menor (nuevo): `TakeChecked` es público y se salta la guarda
+- **Dónde:** `src/Presentation/Tools/RegionMirror.cs:114`. Su único usuario es `CaptureBuilder`, que está en el mismo ensamblado.
+- **Escenario:** si `Game` llama a `TakeChecked` con un trozo demasiado profundo, `Copy` toma solo `_fills.Take(depths)` capas, y la captura queda truncada sin ningún error. Si se llama con uno que no ha llegado, copia datos vacíos.
+- **Arreglo:** declararlo `internal`, como `Mix`. Corregir además en la ficha «lo cubre el de asignaciones»: la doble comprobación no reserva memoria y ese test no la detecta.
+
+### 5. Menor (nuevo): la regla de qué es un aviso está escrita dos veces
+- **Dónde:** `PlanConfirmation.cs:226` (`IsWarned`) copia `PlanSummary.cs:36` (`IsWarning`), y `WarnedPartsOf` repite `PartsOf`. El comentario «The same parts the summary counts» depende de que las dos sigan iguales: si una cambia y la otra no, vuelve el defecto del hallazgo 1.
+- **Arreglo (refactor, en su propio commit):** dejar un solo predicado `internal static` (en `PlanSummary`) y un `PartsOf` que reciba el predicado.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 2
