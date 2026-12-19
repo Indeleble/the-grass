@@ -26,6 +26,8 @@
 ## Criterios de aceptación
 - [ ] CA-GUA015-1: GIVEN `--seed` y `--days` WHEN SimCli simula la mitad, guarda a archivo, carga y simula el resto THEN el hash final es el de la ejecución seguida.
 - [ ] CA-GUA015-2: informa del tamaño, la parada de guardado y el tiempo de carga.
+- [ ] CA-GUA015-R1 (M2 de la revisión r396, 2026-12-19): la composición de la partida se guarda y se restaura. Hoy el río apagado (`NewGameRequest.River`, `SessionCreation.PortsOf` `:59-68`) y la lista `AbsentSystems` no se guardan ni se comparan (`SessionLoad.OfTheSave` `:155-161` toma los puertos del anfitrión): una partida sin río (`--no-river`, modo de los soaks largos) vuelve a tener río al cargar y diverge desde el primer paso. `GameSession` expone `RiverFlows` (o la lista de ausentes con `river`); va al guardado como sección `session.composition` (o campo de cabecera versionado); `SessionLoad` aplica `WithoutRiver` si el guardado lo dice y rechaza o avisa si los ausentes difieren. Test: crear sin río, guardar, cargar y correr un día da el hash de la partida no guardada. ≤ 4 archivos.
+- [ ] CA-GUA015-R2 (m6 de r396): una prueba de guardar, cargar y SEGUIR con todo a la vez (río, colonos, obras, caminos y un mod) sobre el valle generado y asentado, que compara el hash tras N pasos con la partida no guardada (S1 de hidrología solo salía al seguir con agua sobre una celda editada).
 - [ ] Determinismo: continuidad exacta.
 - [ ] Rendimiento: las cifras se registran; el presupuesto de parada no se exige hasta el vertical slice. «Guardando…» antes de la parada es de Presentación.
 

@@ -134,6 +134,30 @@ Informe: `2026-12-19-render-hecho-revision-independiente.md`. 0 serios, 2 medios
 | 7 | Valores de diseño de la marca de la órbita en el código (`PivotMarker.cs:10-12`) | menor | TD-519 (deuda: llevarlos a `data/` con la historia de colores de la interfaz) | Apuntado en la deuda |
 | 9 | Segunda instantánea completa tras `Built` no reconstruye | menor (latente) | descartado hasta que exista la carga en sesión | Descartado |
 
+## Revisión independiente retroactiva de montaje y guardado (r396, 2026-12-19)
+Informe: `2026-12-19-montaje-guardado-revision-independiente.md`. 0 serios, 2 medios, 6 menores. Los bloqueantes de las revisiones del 2026-12-12 están cerrados en el código.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| M1 | Cargar con otro `data/` entra sin aviso: `ModSetCheck.AcceptData` solo lo llaman los tests (`SessionLoad.cs:119-137`) | medio | montaje 036 | Abierto (Lista) |
+| M2 | La composición de la partida (río apagado, puertos ausentes) no se guarda: `--no-river` vuelve a tener río al cargar | medio | criterio CA-GUA015-R1 en guardado-y-carga 015 | Abierto (criterio escrito) |
+| m1, m2, m3, m4 | Carga que lanza en vez de «dañado»; puerto muerto `RoadFootprints`; neutros de terraformación sin declarar; sin manejador por comando | menor | montaje 037 (limpieza; partir si pasa de 5 archivos) | Abierto (Lista) |
+| m5 | La raíz crece por encima de los umbrales de tamaño (`GameSession` 312 líneas, constructor de 80) | menor (calidad) | TD-521 (refactor; disparador: montar 019c-1a) | Apuntado en la deuda |
+| m6 | No hay prueba de guardar, cargar y seguir con todo a la vez | menor (cobertura) | criterio CA-GUA015-R2 en guardado-y-carga 015 | Abierto (criterio escrito) |
+No revisado: cómo se escribe un guardado desde una partida real (no existe hasta 015), el interior de agua, caminos y terraformación, y `src/Game`.
+
+## Revisión independiente retroactiva de ciclo de vida, recursos y registro (r397, 2026-12-19)
+Informe: `2026-12-19-ciclovida-recursos-revision-independiente.md`. 0 serios, 3 medios, 5 menores. Ciclo de vida y recursos CON DEFECTOS; registro de contenido CON SUGERENCIAS.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| 1 | La cadencia de publicación está en `data/` y no la lee nadie; `"step"` no casa con `PublicationCadences.Parse` | medio | ciclo-de-vida 030 | Abierto (Lista) |
+| 2 | `funerary_species` sin `x-ref` aunque el catálogo de especies ya existe | medio | ciclo-de-vida 031 | Abierto (Lista) |
+| 3 | Rangos de atributos continuos en `double` escalados a milésimas (`1.005` rechaza el máximo exacto) | medio | recursos-y-materiales 019 | Abierto (Lista) |
+| 5 | La carga del ciclo de vida no comprueba parejas recíprocas ni sexo de madre y padre | menor | ciclo-de-vida 032 | Abierto (Lista) |
+| 4 | Riesgo de desbordamiento `checked` en la probabilidad diaria de muerte (familia TD-268) | menor | TD-522 (disparador: un mod con tasas de muchos decimales o Salud efectiva real) | Apuntado en la deuda |
+| 6 | La auditoría de conservación copia todos los sitios por paso y no cuenta Σq·a | menor | TD-523 (medir antes de cambiar, decisión aplicada) | Apuntado en la deuda |
+| 7, 8 | Ningún test obliga a cerrar los objetos de un esquema; `ResourceSites` y `SchemaLinker` pasan de 300 líneas | menor | TD-524 (test de esquemas en el próximo esquema nuevo; refactor aparte) | Apuntado en la deuda |
+No revisado a fondo: el interior del cargador (`ContentLoader`, `SchemaValidator`, `LayerComposer`, `Mods/`, `Saves/`, `Locale/`), con mucha deuda ya triada. Nota: la primera historia que dé existencias reales debe declarar su tipo de entrada con `ResourceOwnership.Declare`; hasta entonces toda entrada de recursos se rechaza.
+
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
 |---|---|---|
