@@ -159,6 +159,60 @@ public sealed class BuildRoadTests
         Assert.Equal(before, game.StateHash());
     }
 
+    // Story caminos 030 (CA-H030-1): a section being replaced is not a stable one to join (D78).
+    [Theory]
+    [InlineData(120_000)]
+    [InlineData(100_000)]
+    public void Build_CuttingASectionBeingReplaced_IsNotBuildableAndDoesNotSplitIt(int endZ)
+    {
+        var game = new Game();
+        var (old, _) = game.BeingReplaced();
+        var plan = Plan(Along(new(70_000, 80_000), new(70_000, endZ)));
+        var before = game.StateHash();
+
+        var part = Assert.Single(game.Preview(plan).Parts);
+        var outcome = game.Build(plan);
+
+        Assert.Equal(PlanPartClass.NotBuildable, part.Class);
+        var reason = Assert.Single(part.Reasons);
+        Assert.Equal(RoadPlanReasons.UnfinishedRoad, reason.Code);
+        Assert.Equal([(int)old.Value], reason.Parameters);
+        Assert.Equal(BuildRoadRejections.NotBuildable, outcome.Reason);
+        Assert.Equal(before, game.StateHash());
+    }
+
+    // CA-H030-2: the scenario of the review; the road across used to be left without its junction.
+    [Fact]
+    public void Build_AcrossASectionBeingReplaced_LeavesNoRoadWithoutItsJunctionOnceTheWorksEnd()
+    {
+        var game = new Game();
+        var (old, replacement) = game.BeingReplaced();
+        var plan = Plan(Along(new(70_000, 80_000), new(70_000, 120_000)));
+
+        var outcome = game.Build(plan);
+        game.MoveTo(replacement, RoadSectionState.Built);
+
+        Assert.False(outcome.Applied);
+        Assert.Equal(RoadSectionState.Replaced, game.Network.Section(old).Condition.State);
+        Assert.Equal(2, game.Network.SectionIds.Count);
+    }
+
+    // CA-H030-3: a finished and stable section is still joined.
+    [Theory]
+    [InlineData(120_000)]
+    [InlineData(100_000)]
+    public void Build_CuttingABuiltSection_StaysBuildable(int endZ)
+    {
+        var game = new Game();
+        game.Build(Plan(Along(new(40_000, 100_000), new(100_000, 100_000))));
+        game.MoveTo(Assert.Single(game.Network.SectionIds), RoadSectionState.Built);
+
+        var plan = Plan(Along(new(70_000, 80_000), new(70_000, endZ)));
+
+        Assert.Empty(Assert.Single(game.Preview(plan).Parts).Reasons);
+        Assert.True(game.Build(plan).Applied);
+    }
+
     [Fact]
     public void Build_AcrossABuiltSection_SplitsBothAtOneNode()
     {
@@ -410,6 +464,19 @@ public sealed class BuildRoadTests
             {
                 Network.Transition(id, state);
             }
+        }
+
+        // A built section that a second one, built elsewhere, is going to replace.
+        public (RoadSectionId Old, RoadSectionId Replacement) BeingReplaced()
+        {
+            Build(Plan(Along(new(40_000, 100_000), new(100_000, 100_000))));
+            var old = Assert.Single(Network.SectionIds);
+            MoveTo(old, RoadSectionState.Built);
+            Build(Plan(Along(new(40_000, 60_000), new(100_000, 60_000))));
+            var replacement = Network.SectionIds.Single(id => id != old);
+            Network.Replace(old, replacement);
+
+            return (old, replacement);
         }
 
         public ulong StateHash()
