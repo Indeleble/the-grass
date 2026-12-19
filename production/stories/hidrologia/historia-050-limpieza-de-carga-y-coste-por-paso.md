@@ -40,6 +40,7 @@ Depende de: 005, 030, 031, 007, 008 (hechas). Después de la 048 (mismo `WaterSa
 - Lentas: `Category=Slow&FullyQualifiedName~Water` 38/38; `Category=Slow&FullyQualifiedName~Session` 30/30.
 - `dotnet format --verify-no-changes`: sin cambios. Build sin warnings.
 - `tools/comprobar-premisas.ps1` sobre `src/Simulation/Water` y `tests/Simulation.Tests/Water`: sin hallazgos.
+- Hallazgo 1 de la previa (c7f78bc1, solo tests): casos que se aceptan (±(2³⁰−1)) en `LoadFrom` y en la carga, y estado de destino intacto tras el fallo. Mutación rápida en `WaterState.cs:130`: `>=` por `>` → 2 con error (los de 2³⁰ se rechazan); `>= RemainderScale - 1` → 2 con error (los nuevos de 2³⁰−1). Revertida. Water 589 + 4 nuevos pasan.
 - Hash con SimCli: no medido en la sesión (lo mide la principal).
 
 ## Revisión de código
