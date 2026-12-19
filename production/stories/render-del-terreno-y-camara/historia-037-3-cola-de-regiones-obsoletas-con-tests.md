@@ -1,7 +1,7 @@
 # Historia 037-3: Cola de regiones obsoletas en Presentation, con sus tests
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: revisión independiente r341 (`production/informes/revisiones/2026-12-19-render-subida-revision-independiente.md`): 1 medio y 1 menor sobre la 037-2.
 > **Especificación**: `mundo/render-del-terreno-y-camara` (aprobada) · **ADR**: ADR-0017 (aprobado)
@@ -14,13 +14,29 @@
 - [ ] CA-H037-3-5: el comportamiento visible no cambia; sin reservas nuevas por fotograma.
 
 ## Archivos
-Producción: 2 (contados por el revisor r341; recontar contra `main` antes de empezar).
-- src/Presentation/Terrain/StaleRegionQueue.cs (nuevo, en carpeta existente; `[PREGUNTA: aplicada la recomendada: archivo nuevo en Presentation/Terrain, sin carpeta nueva; el usuario lo confirma al integrar]`)
+Producción: 3 (recontados contra el código actual el 2026-12-19; ≤ 5, sin corte).
+- src/Presentation/View/StaleRegionQueue.cs (nuevo). `src/Presentation/Terrain` no existe: la pieza va junto a `TerrainUploadPump`, en `src/Presentation/View` (namespace `TheGrass.Presentation.View`). `[PREGUNTA: aplicada la recomendada: carpeta View, sin carpeta nueva; el usuario lo confirma al integrar]`
 - src/Game/Terrain/Terrain3DView.cs (consulta la cola y añade la comprobación)
-- Tests (no cuentan): tests/Presentation.Tests/Terrain/StaleRegionQueue*
+- src/Presentation/View/ITerrainColourTarget.cs (solo documenta el invariante en el puerto)
+- Tests (no cuentan): tests/Presentation.Tests/View/StaleRegionQueueTests.cs
 
 ## Evidencias
 **Exigido**: TDD; «Fallo inicial» con aserción (firmas primero). Remedir en reposo la sonda sigue pendiente aparte.
+
+**Fallo inicial** (real, commit `fe248053`, firmas compiladas con cuerpos que no hacen nada): 6 de 10 tests fallan por aserción, p. ej. `PickOldest_RegionsWrittenInTurn_GoesInTheOrderTheyWaited` (esperado 2, real 0), `MarkWritten_AfterTheRefreshOfThatRegion_WaitsAgainAfterTheOthers` (esperado `[2, 1]`, real `[0, 0]`), `PickOldest_ARegionWrittenAgainWhileWaiting_KeepsItsPlace` (esperado 5, real 0) y `Pump_ThreeRegionsDirtiedInTurns_NoneWaitsBeyondTheBound` (sin refrescos). El test de 4096 trozos pasa también con la firma vacía, porque ningún mip queda pendiente: solo vigila la cota ≤ 147 de la bomba (128 fotogramas de trozos + 19 de mips) frente a cambios futuros.
+
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 1862 y Simulation 8672 en verde; `StaleRegionQueueTests` 10/10; `comprobar-premisas.ps1` sin hallazgos; `dotnet format --verify-no-changes` limpio; 0 warnings. Commits: `fe248053` test, `44d5106c` feat cola, `60ad36f2` refactor adaptador (aparte), `01ed4580` feat comprobación.
+
+**CA-H037-3-4**: la comprobación (`InvalidOperationException` si `_pending` no está vacío) vive en `Terrain3DView`, que depende de Godot y no se puede ejercer en `Presentation.Tests`; sin test automático, verificada por lectura. El invariante queda escrito en el puerto `ITerrainColourTarget`. Pendiente para quien pueda ejecutar la sonda: ver que no salta en la medición.
+
+**CA-H037-3-5**: sin cambio visible; la cola no reserva tras el constructor (test `PickOldestAndMark_InTheSteadyState_AllocateNothing`). Sin captura (no aplica).
+
+## Revisión de código
+Pasada propia tras el filtro (premisas sin hallazgos, batería rápida en verde); sin subagentes.
+- **`StaleRegionQueue`**: sin Godot, determinista, solo índices enteros; `_waitingSince` y `Count` se dimensionan en el constructor, sin reservas después (test de 0 B). El recorrido por índice con `<` estricto da el desempate por el índice menor sin código aparte. `CA1711` (sufijo `Queue`) se suprime con motivo: es una fila por antigüedad, no una cola de `System.Collections` (nombre fijado por la ficha).
+- **Adaptador**: `Terrain3DView` convierte índice ↔ `Vector2I` en `RegionIndex`/`LocationOf` y ya no decide nada; `_refreshBatch` es un `int[]` fijo. La comprobación de `_pending` va antes de elegir regiones, así no se baja ninguna marca con escrituras sin subir. `Build` limpia la cola tras `UpdateAllMaps`.
+- **Menores**: `PickOldest` sigue siendo O(regiones × regionsMax) (irrelevante con tope 1). CA-H037-3-4 sin test por depender de Godot (anotado en Evidencias).
+- Veredicto: aprobada con los dos menores. Revisión independiente previa a la integración: la reparte la principal.
 
 ## Dependencias
 - Depende de: 037-2 (Implementada, integrada). Específico de shaders: no.
