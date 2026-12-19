@@ -135,7 +135,7 @@ public sealed class SessionRoadsTests
     [Fact]
     public void SplitSection_OnASectionFollowingTheTerrain_TheNodeOfTheSessionTakesTheHeightOfTheProfile()
     {
-        const int peakX = 32_000;
+        const int peakX = 33_000; // the centre of a cell, where the fixture samples the relief
         var session = GameSession.Build(SessionFixture.RequestOverRelief(
             (x, _) => Math.Max(0, 3 * Elevation.UnitsPerMetre - (Math.Abs(x - peakX) * 3 * Elevation.UnitsPerMetre / 10_000))));
         var network = session.Roads.Network;

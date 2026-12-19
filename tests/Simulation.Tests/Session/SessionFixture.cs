@@ -4,6 +4,7 @@ using System.Linq;
 using TheGrass.ModApi;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Session;
@@ -25,7 +26,7 @@ internal static class SessionFixture
     private const int ChunkSide = 16;
     private const int Ground = 100_000;
     private const int ReadDelaySteps = 8;
-    private const int CellMm = 2_000;
+    private const int CellMm = GridResolve.CellSizeMm;
 
     public static readonly ContentSet Content = DataFolderTests.LoadBaseGame();
 
@@ -58,14 +59,14 @@ internal static class SessionFixture
         }
     }
 
-    /// <summary>The same world with a lift (in height units) at each point of the ground, given its x and z in mm.</summary>
+    /// <summary>The same world with a lift (in height units) at each point of the ground, given the x and z in mm of the centre of its cell.</summary>
     public static SessionRequest RequestOverRelief(Func<int, int, int> lift) =>
         Request() with { Terrain = Terrain(lift) };
 
     private static InitialTerrain Terrain(Func<int, int, int>? lift = null)
     {
         var levels = Enumerable.Range(0, MapSide * MapSide)
-            .Select(cell => Ground + (lift?.Invoke((cell % MapSide) * CellMm, (cell / MapSide) * CellMm) ?? 0))
+            .Select(cell => Ground + (lift?.Invoke((cell % MapSide * CellMm) + (CellMm / 2), (cell / MapSide * CellMm) + (CellMm / 2)) ?? 0))
             .ToArray();
         return new InitialTerrain
         {
