@@ -32,9 +32,10 @@ public class CaptureBuilderTests
     private static readonly int[] AroundThePlan = [0, 1, 2, 4, 5, 6, 8, 9, 10];
 
     private readonly PublisherRegistry _registry = new();
-    private readonly CaptureBuilder _builder = new(Shape, Margin, FillDepths);
+    private readonly CaptureBuilder _builder = new(Shape, Parameters with { ColumnFillsDepthMax = FillDepths, ToolRegionMarginChunks = Margin });
     private readonly HashSet<int> _region = [];
     private readonly Dictionary<int, long> _regionVersion = [];
+    private readonly Dictionary<LayerId, long> _layerVersion = [];
     private long _step;
     private ushort _fillsAtTheSlot = 1;
 
@@ -213,6 +214,14 @@ public class CaptureBuilderTests
         Assert.Equal(FillDepths, outcome.Capture!.Chunk(new TerrainChunk(Plan)).Column(FillSlot, new CellIndex(0)).FillCount);
     }
 
+    // CA-H035-1: the replica has the depth of the publisher, from the one value in the parameters.
+    [Fact]
+    public void TheReplica_TakesItsDepthFromTheParametersThePublisherIsBuiltWith()
+    {
+        Assert.Equal(FillDepths, _builder.FillDepths);
+        Assert.Equal(Parameters.ColumnFillsDepthMax, new CaptureBuilder(Shape, Parameters).FillDepths);
+    }
+
     [Fact]
     public void Build_BeforeTheRoadsAndTheEarthworksHaveArrived_IsAQueryErrorAndNoCapture()
     {
@@ -345,6 +354,114 @@ public class CaptureBuilderTests
         Assert.NotNull(outcome.Capture);
     }
 
+    // CA-H035-3: with no tool open nothing is held and nothing is reserved per publication.
+    [Fact]
+    public void Apply_WithNoToolOpen_ReservesNoMemory()
+    {
+        _registry.Publish(ContextOf(7));
+        var publication = Take(_registry.View);
+        _builder.Apply(publication);
+        _builder.Apply(publication);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var call = 0; call < 100; call++)
+        {
+            _builder.Apply(publication);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        _registry.View.Release(publication);
+    }
+
+    // CA-H035-4: each layer of a chunk is copied once, not once to read it and again to own it.
+    [Fact]
+    public void Build_CopiesEachLayerOfTheChunksOnce()
+    {
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan);
+        _builder.Build([Plan]);
+        PublishAndApply(8, AroundThePlan);
+
+        // Relief, occupancy, lock, top substrate, top thickness, bottom substrate, bottom top, fill count and one fill layer.
+        var payloadPerChunk = Cells * (4 + 1 + 1 + 1 + 4 + 1 + 4 + 2 + System.Runtime.CompilerServices.Unsafe.SizeOf<ColumnFill>());
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var outcome = _builder.Build([Plan]);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Null(outcome.Error);
+        var copied = (long)payloadPerChunk * AroundThePlan.Length;
+        Assert.InRange(allocated, copied, copied * 3 / 2);
+    }
+
+    // CA-H035-4
+    [Fact]
+    public void Build_NothingChanged_GivesTheSameChunks_AndAnyOfTheFourVersionsChangingGivesAnother()
+    {
+        var layers = new[] { Relief, FillCount, Occupancy, ColumnLock };
+        _regionVersion[Plan] = 1;
+        _layerVersion[Relief] = 1;
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan);
+        var first = _builder.Build([Plan]).Capture!.Chunk(new TerrainChunk(Plan));
+        PublishAndApply(8, AroundThePlan);
+        Assert.Same(first, _builder.Build([Plan]).Capture!.Chunk(new TerrainChunk(Plan)));
+
+        var version = 1;
+        foreach (var layer in layers)
+        {
+            var before = _builder.Build([Plan]).Capture!.Chunk(new TerrainChunk(Plan));
+            _layerVersion[layer] = ++version;
+            PublishAndApply(8 + version, AroundThePlan);
+
+            var after = _builder.Build([Plan]).Capture!.Chunk(new TerrainChunk(Plan));
+
+            Assert.NotSame(before, after);
+            Assert.Same(after, _builder.Build([Plan]).Capture!.Chunk(new TerrainChunk(Plan)));
+        }
+    }
+
+    // CA-H035-5: merged publications (the view held every buffer) leave the replica as the publisher left it.
+    [Fact]
+    public void Apply_MergedPublications_ForgetsByTheRegionOfTheLastOne()
+    {
+        var held = new List<StepPublication>();
+        _builder.Declare([3], ViewInterest.None);
+        for (var step = 1; step <= 7; step++)
+        {
+            PublishOnly(step, [2, 3, 6, 7]);
+        }
+
+        while (_registry.View.TryTakeNext(out var next))
+        {
+            held.Add(next);
+        }
+
+        PublishOnly(8, [2, 3, 6, 7]);
+        PublishOnly(9, []);
+        foreach (var publication in held)
+        {
+            _registry.View.Release(publication);
+        }
+
+        PublishOnly(10, []);
+        ApplyView();
+
+        // What the first steps sent was forgotten by the region of the last one, as the publisher did.
+        var outcome = _builder.Build([3]);
+        Assert.Null(outcome.Capture);
+        Assert.Contains("have not arrived", outcome.Error, StringComparison.Ordinal);
+    }
+
+    private void PublishOnly(long step, int[] region)
+    {
+        _step = step;
+        _region.Clear();
+        _region.UnionWith(region);
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [.. region] });
+        _registry.Publish(ContextOf(step));
+    }
+
     // The view declares the plan, and the simulation publishes the given chunks for the region it read.
     private void DeclareAndPublish(long step, int[] plan, IEnumerable<int> chunks)
     {
@@ -382,15 +499,15 @@ public class CaptureBuilderTests
     {
         foreach (var chunk in _region)
         {
-            writer.AddChunk<int>(Relief, chunk, _step, Filled(ReliefOfChunk + chunk));
+            writer.AddChunk<int>(Relief, chunk, _layerVersion.GetValueOrDefault(Relief, _step), Filled(ReliefOfChunk + chunk));
             var version = _regionVersion.GetValueOrDefault(chunk, _step);
-            writer.AddRegionChunk<byte>(Occupancy, chunk, version, Filled<byte>(2));
-            writer.AddRegionChunk<byte>(ColumnLock, chunk, version, ColumnLockOf());
+            writer.AddRegionChunk<byte>(Occupancy, chunk, _layerVersion.GetValueOrDefault(Occupancy, version), Filled<byte>(2));
+            writer.AddRegionChunk<byte>(ColumnLock, chunk, _layerVersion.GetValueOrDefault(ColumnLock, version), ColumnLockOf());
             writer.AddRegionChunk<byte>(TopSubstrate, chunk, version, Filled<byte>(1));
             writer.AddRegionChunk<int>(TopThicknessLayer, chunk, version, Filled(TopThickness));
             writer.AddRegionChunk<byte>(BottomSubstrate, chunk, version, Filled<byte>(2));
             writer.AddRegionChunk<int>(BottomTop, chunk, version, Filled(50));
-            writer.AddRegionChunk<ushort>(FillCount, chunk, version, FillCountOf());
+            writer.AddRegionChunk<ushort>(FillCount, chunk, _layerVersion.GetValueOrDefault(FillCount, version), FillCountOf());
             writer.AddRegionChunk<ColumnFill>(FillAt0, chunk, version, Filled(new ColumnFill(1, true, 40)));
         }
     }

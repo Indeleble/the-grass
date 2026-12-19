@@ -33,7 +33,7 @@ public class RoadPlanControllerTests
     private static readonly GridShape Shape = new(4 * ChunkSide, 4 * ChunkSide, ChunkSide);
 
     private readonly PublisherRegistry _registry = new();
-    private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
+    private readonly CaptureBuilder _capture = new(Shape, Parameters with { ColumnFillsDepthMax = FillDepths, ToolRegionMarginChunks = Margin });
     private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
     private readonly ScriptedEvaluator _evaluator = new();
     private readonly FakeInbox _inbox = new();
@@ -235,6 +235,24 @@ public class RoadPlanControllerTests
         Assert.False(_controller.View!.Succeeded);
         Assert.Equal(ConfirmationResult.QueryFailed, _controller.Outcome!.Result);
         Assert.Empty(_inbox.Submitted);
+    }
+
+    // CA-H035-2: a stroke in progress far from the finished ones is declared, and the confirmation captures the same.
+    [Fact]
+    public void Confirm_WithAStrokeInProgressInOtherChunks_CapturesWhatWasDeclared()
+    {
+        Draw();
+        _plan.PlacePoint(InsideChunkFive + 100, InsideChunkFive + 100);
+        _plan.PlacePoint(InsideChunkFive + 110, InsideChunkFive + 100);
+        var declared = _controller.Declare(ViewInterest.None).ToolRegionChunks;
+        Publish(7, [.. declared]);
+        _controller.Frame();
+
+        _controller.Confirm();
+        _controller.Frame();
+
+        Assert.Equal(ConfirmationResult.Sent, _controller.Outcome!.Result);
+        Assert.Equal([7L, 7L], _evaluator.StepsRead);
     }
 
     // CA-H025-5

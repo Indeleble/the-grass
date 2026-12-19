@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
@@ -41,6 +42,15 @@ public sealed class CaptureBuilder
         (_shape, _marginChunks) = (shape, marginChunks);
         _replica = new RegionMirror(shape, fillDepths);
     }
+
+    // Stub of CA-H035-1 (signature that compiles): the replica takes its depth from the parameters in the next commit.
+    public CaptureBuilder(GridShape shape, TerraformingParameters parameters)
+        : this(shape, parameters.ToolRegionMarginChunks, parameters.ColumnFillsDepthMax + 1)
+    {
+    }
+
+    /// <summary>How many fills deep a column of the replica may be.</summary>
+    public int FillDepths => _replica.FillDepths;
 
     /// <summary>The chunks last declared; empty with no tool open.</summary>
     public ImmutableArray<int> Region { get; private set; } = [];

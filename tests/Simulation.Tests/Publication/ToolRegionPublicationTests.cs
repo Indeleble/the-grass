@@ -113,6 +113,98 @@ public class ToolRegionPublicationTests
         Assert.Equal([4], publications[^1].ToolRegionChunks);
     }
 
+    // CA-H035-5: with every buffer held by the view the next steps merge into the one being written (note: the
+    // test above never reaches that, it has free buffers).
+    [Fact]
+    public void Publish_MoreStepsThanBuffers_MergeIntoOne_WhichKeepsTheChunksOfAllAndTheRegionOfTheLast()
+    {
+        var held = FillEveryBuffer();
+        PublishWithRegion(8, [4]);
+        PublishWithRegion(9, [5]);
+        ReleaseAll(held);
+
+        PublishWithRegion(10, [6]);
+
+        var merged = TakeLast();
+        Assert.Equal(10, merged.Step);
+        Assert.Equal([6], merged.ToolRegionChunks);
+        Assert.Equal([4, 5, 6], HeadersOf(merged).Where(header => header.Layer == RegionLayer).Select(header => header.Chunk));
+    }
+
+    // CA-H035-5: the region changes while the buffer holds what the view has not been given.
+    [Fact]
+    public void PublishBetweenSteps_ANewRegionWhileTheBufferHoldsUnsent_IsPublishedAndTheMergedOneCarriesIt()
+    {
+        var held = FillEveryBuffer();
+        PublishWithRegion(8, [4]);
+        PublishWithRegion(9, [5]);
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [7] });
+
+        Assert.True(_registry.PublishBetweenSteps());
+        ReleaseAll(held);
+        Assert.True(_registry.PublishBetweenSteps());
+
+        var merged = TakeLast();
+        Assert.Equal([7], merged.ToolRegionChunks);
+
+        // The chunks of the region are also written between steps (the region of the new interest is delivered).
+        Assert.Equal([4, 5, 7], HeadersOf(merged).Where(header => header.Layer == RegionLayer).Select(header => header.Chunk));
+    }
+
+    // CA-H035-5: a pause, a full snapshot and a new region in the same call.
+    [Fact]
+    public void PublishBetweenSteps_ASnapshotAndANewRegionAtOnce_CarriesTheRegionAndNoRegionChunk()
+    {
+        _registry.StandAt(StepContextAt(7));
+        _registry.View.SetInterest(new ViewInterest([], true) { ToolRegionChunks = [3, 4] });
+
+        Assert.True(_registry.PublishBetweenSteps());
+
+        var publication = TakeLast();
+        Assert.Equal([3, 4], publication.ToolRegionChunks);
+        var snapshot = Assert.Single(publication.Shared<FullSnapshot>().ToArray());
+        Assert.Equal([3, 4], HeadersOf(publication).Where(header => header.Layer == RegionLayer).Select(header => header.Chunk));
+        Assert.DoesNotContain(snapshot.Chunks.Headers.ToArray(), header => header.Layer == RegionLayer);
+    }
+
+    // Seven steps fill the seven buffers the view can be handed; the next two are written into the eighth.
+    private System.Collections.Generic.List<StepPublication> FillEveryBuffer()
+    {
+        for (var step = 1; step <= 7; step++)
+        {
+            PublishWithRegion(step, [3]);
+        }
+
+        var held = new System.Collections.Generic.List<StepPublication>();
+        while (_registry.View.TryTakeNext(out var next))
+        {
+            held.Add(next);
+        }
+
+        Assert.Equal(7, held.Count);
+        return held;
+    }
+
+    private void PublishWithRegion(long step, int[] region)
+    {
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [.. region] });
+        _registry.Publish(StepContextAt(step));
+    }
+
+    private void ReleaseAll(System.Collections.Generic.List<StepPublication> held)
+    {
+        foreach (var publication in held)
+        {
+            _registry.View.Release(publication);
+        }
+    }
+
+    private StepPublication TakeLast()
+    {
+        Assert.True(_registry.View.TryTakeNext(out var publication));
+        return publication;
+    }
+
     private static StepContext StepContextAt(long step) => default(StepContext) with { Step = step };
 
     private static (LayerId Layer, int Chunk)[] HeadersOf(StepPublication publication) =>
