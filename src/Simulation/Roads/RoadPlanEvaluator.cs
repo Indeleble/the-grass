@@ -236,13 +236,14 @@ internal sealed partial class RoadPlanChecks
         || point.X > (long)_shape.WidthCells * GridResolve.CellSizeMm
         || point.Z > (long)_shape.HeightCells * GridResolve.CellSizeMm;
 
-    // A T or an X on a section whose works are not over is not built (D78).
+    // A T or an X on a section whose works are not over, or that is waiting to be replaced, is not built
+    // (D78): splitting it would leave the parts waiting for the replacement and the new road without its junction.
     private IEnumerable<ClassedReason> CutsOfUnfinishedRoads(int section, int stop) =>
         new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] }
             .Where(end => end.Kind == RoadStopKind.OnSection)
             .Select(end => _roads.Section(new RoadSectionId(end.EntityId)))
             .Where(cut => cut.Condition.State is RoadSectionState.ConfirmedNotStarted
-                or RoadSectionState.UnderConstruction or RoadSectionState.Blocked)
+                or RoadSectionState.UnderConstruction or RoadSectionState.Blocked or RoadSectionState.BeingReplaced)
             .Select(cut => ClassedReason.NotBuildable(RoadPlanReasons.UnfinishedRoad, cut.Id.Value));
 
     private StripSource StripSourceOf(int section) => new(
