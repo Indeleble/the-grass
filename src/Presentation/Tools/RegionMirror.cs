@@ -95,7 +95,7 @@ public sealed class RegionMirror
     /// replica: it has no layer for them, or the publisher cut them (it publishes the real count and not more layers
     /// than its cap, which the replica does not know).</summary>
     public bool IsTooDeep(int chunk) =>
-        _fillCount.Chunk(chunk).ToArray().Max() > Math.Min(_fills.Length, _fillsArrived[chunk]);
+        DeepestOf(_fillCount.Chunk(chunk)) > Math.Min(_fills.Length, _fillsArrived[chunk]);
 
     /// <summary>A copy of the chunk, or the one already taken if none of its layers changed since.</summary>
     /// <exception cref="InvalidOperationException">The chunk has not arrived or is too deep: the caller asks first.</exception>
@@ -182,10 +182,22 @@ public sealed class RegionMirror
         _mirror.ChunkVersion(TerrainViewLayers.Occupancy, chunk),
         _mirror.ChunkVersion(TerrainViewLayers.ColumnLock, chunk));
 
+    // Reads the replica in place: asking whether a chunk is too deep copies nothing.
+    private static int DeepestOf(ReadOnlySpan<ushort> counts)
+    {
+        var deepest = 0;
+        foreach (var count in counts)
+        {
+            deepest = Math.Max(deepest, count);
+        }
+
+        return deepest;
+    }
+
     private CapturedChunk Copy(int chunk)
     {
         var counts = _fillCount.Chunk(chunk).ToArray();
-        var depths = counts.Max();
+        var depths = DeepestOf(counts);
         var column = new ChunkColumnLayers(
             _topSubstrate.Chunk(chunk).ToArray(),
             _topThickness.Chunk(chunk).ToArray(),
