@@ -126,8 +126,8 @@ Informe: `2026-12-19-generacion-revision-independiente.md`. 0 serios, 1 medio, 1
 Informe: `2026-12-19-render-hecho-revision-independiente.md`. 0 serios, 2 medios, 8 menores.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| 1 | La cota del agua de la cámara no la alimenta nadie (`CameraNode.cs:44-46`): «nunca bajo el agua» no actúa en el juego | medio | render 038 (antes o junto a render 026) | Abierto (Lista) |
-| 2 | `GroundUnder` elige el suelo contra el techo conservador del agua (3×3 trozos), no la superficie bajo el cursor (latente hasta el 1) | medio | render 038 | Abierto (Lista) |
+| 1 | La cota del agua de la cámara no la alimenta nadie (`CameraNode.cs:44-46`): «nunca bajo el agua» no actúa en el juego | medio | render 038 (antes o junto a render 026) | Cerrado por 038 (integrada 2026-12-19; captura pendiente del usuario) |
+| 2 | `GroundUnder` elige el suelo contra el techo conservador del agua (3×3 trozos), no la superficie bajo el cursor (latente hasta el 1) | medio | render 038 | Abierto (038b, Lista) |
 | 3, 4, 8 | Desplazamiento por bordes sin foco; `LineOfSight` a 1 m fijo y más allá del borde; `"no_tool"` duplicado | menor | render 039 (limpieza) | Abierto (Lista) |
 | 6, 10 | `Free()` inmediato del nodo anterior; dos clases `TerrainRenderGridTests` | menor | criterios CA-H036-R1 y R2 | Abierto (criterios escritos) |
 | 5 | Cuatro alturas del sombreador por el camino lento (`terrain_surface.gdshader:548-551`) | menor | medir con la sonda antes de decidir; descartar si no se nota | Abierto (apuntado) |
