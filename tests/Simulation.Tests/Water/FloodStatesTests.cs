@@ -112,6 +112,27 @@ public sealed class FloodStatesTests
         Assert.Equal(CellWaterState.Dry, states.At(Cell(6, 1)));
     }
 
+    // CA-17c: below the dam the channel is dry, so it connects nothing: a storm pool beside it is not a flood.
+    [Fact]
+    public void CA17c_PoolBesideTheDryChannelBelowADam_IsNotFlooded()
+    {
+        var valley = new Valley();
+        var dam = Cell(5, 0);
+        valley.Bed[dam.Value] = new Elevation(30_000);
+        var pool = Cell(6, 1);
+        var water = valley.Water(0.4, [Cell(4, 1), pool]);
+        foreach (var downstream in new[] { dam, Cell(6, 0), Cell(7, 0) })
+        {
+            water[downstream.Value] = 0;
+        }
+
+        var states = States();
+        states.Evaluate(new WaterSheet(1, water), Dry, valley.Flood());
+
+        Assert.Equal(CellWaterState.Flooded, states.At(Cell(4, 1)));
+        Assert.Equal(CellWaterState.Wet, states.At(pool));
+    }
+
     // CA-17d: the site is 10 m from the loop downstream and 40 m from the one upstream, 0.25 m higher of bank.
     [Theory]
     [InlineData(60, 12_500, CellWaterState.Wet)]
