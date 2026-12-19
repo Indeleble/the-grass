@@ -19,7 +19,7 @@ public sealed class SessionLoadModsTests
         var started = false;
         LoadedMod[] mods = installed is null ? [] : [Mod("alpha", installed, () => started = true)];
 
-        var load = Load(Saved(Mod("alpha", "1.0.0")), new Decisions(Answer: true), mods);
+        var load = Load(Saved(Mod("alpha", "1.0.0")), new Decisions(true), mods);
 
         Assert.Equal(LoadStatus.ModsDiffer, load.Result.Status);
         Assert.True(load.Result.Mods!.Blocked);
@@ -31,7 +31,7 @@ public sealed class SessionLoadModsTests
     [Fact]
     public void Load_WithAnotherVersionOfAMod_EntersIfThePlayerSaysSo()
     {
-        var load = Load(Saved(Mod("alpha", "1.0.0")), new Decisions(Answer: true), Mod("alpha", "1.1.0"));
+        var load = Load(Saved(Mod("alpha", "1.0.0")), new Decisions(true), Mod("alpha", "1.1.0"));
 
         Assert.Equal(LoadStatus.Loaded, load.Result.Status);
         Assert.NotNull(load.Session);
@@ -59,7 +59,7 @@ public sealed class SessionLoadModsTests
 
         var load = Load(
             Saved(Mod("alpha", "1.0.0")),
-            new Decisions(Answer: true),
+            new Decisions(true),
             Mod("alpha", "1.0.0"),
             Mod("beta", "1.0.0", () => started = true));
 
@@ -85,6 +85,47 @@ public sealed class SessionLoadModsTests
         Assert.Null(load.Session);
     }
 
+    // CA-H036-1, CA-H036-3: a save of other data is refused without a decision, and nothing is mounted.
+    [Fact]
+    public void Load_OfASaveOfOtherData_WithoutADecision_IsRefused()
+    {
+        var load = Load(SavedWithDataHash("x"), decisions: null);
+
+        Assert.Equal(LoadStatus.DataDiffers, load.Result.Status);
+        Assert.Null(load.Session);
+        Assert.Null(load.Result.World);
+    }
+
+    // CA-H036-2, CA-H036-3: the player decides.
+    [Theory]
+    [InlineData(true, LoadStatus.Loaded)]
+    [InlineData(false, LoadStatus.DataDiffers)]
+    public void Load_OfASaveOfOtherData_FollowsTheDecision(bool answer, LoadStatus expected)
+    {
+        var decisions = new Decisions(answer);
+
+        var load = Load(SavedWithDataHash("x"), decisions);
+
+        Assert.Equal(expected, load.Result.Status);
+        Assert.Equal(answer, load.Session is not null);
+    }
+
+    // CA-H036-3: with the same data nothing is asked and the game loads as ever.
+    [Fact]
+    public void Load_OfASaveOfTheSameData_DoesNotAsk()
+    {
+        var decisions = new Decisions(Answer: false);
+
+        var load = Load(Saved(), decisions);
+
+        Assert.Equal(LoadStatus.Loaded, load.Result.Status);
+        Assert.Equal(0, decisions.DataAsked);
+    }
+
+    private static byte[] SavedWithDataHash(string hash) =>
+        SessionContinuityTests.SaveFile(
+            GameSession.Build(SessionFixture.Request()), header => header with { DataHash = hash });
+
     private static LoadedMod Mod(string id, string version, System.Action? started = null) =>
         new(id, version, new ScriptedMod(_ => started?.Invoke()));
 
@@ -98,10 +139,16 @@ public sealed class SessionLoadModsTests
             new ContentAliasTable([]),
             decisions);
 
-    private sealed record Decisions(bool Answer) : ILoadDecisions
+    private sealed class Decisions(bool Answer) : ILoadDecisions
     {
+        public int DataAsked { get; private set; }
+
         public bool EnterWithModDifferences(ModSetReport report) => Answer;
 
-        public bool EnterWithChangedData(string savedHash, string currentHash) => Answer;
+        public bool EnterWithChangedData(string savedHash, string currentHash)
+        {
+            DataAsked++;
+            return Answer;
+        }
     }
 }

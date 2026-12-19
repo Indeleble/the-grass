@@ -19,6 +19,9 @@ public enum LoadStatus
 
     /// <summary>The mods are not those of the save, and the load does not go on.</summary>
     ModsDiffer,
+
+    /// <summary>The <c>data/</c> of this run is not that of the save, and the load does not go on.</summary>
+    DataDiffers,
 }
 
 /// <summary>What reading or loading a save gave. Neither changes anything of the game being played.</summary>
