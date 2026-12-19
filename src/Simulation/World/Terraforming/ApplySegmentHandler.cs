@@ -109,8 +109,8 @@ public sealed class ApplySegmentHandler(
             var left = thickness;
             for (var depth = 0; depth < column.FillCount && left > 0; depth++)
             {
-                var fill = column.FillFromTop(depth);
-                TakeRock(cell, fill.Substrate, level, Math.Min(left, fill.Thickness), out var taken);
+                // What was laid over the outcrop is not its rock, whatever it is made of (rule 7).
+                var taken = Math.Min(left, column.FillFromTop(depth).Thickness);
                 (level, left) = (level - taken, left - taken);
             }
 
