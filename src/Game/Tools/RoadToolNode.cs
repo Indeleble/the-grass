@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Godot;
+using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
@@ -38,8 +41,11 @@ public partial class RoadToolNode : Node3D
     private TerrainPicker _picker = null!;
     private double _reachM;
     private ToolPlan _plan = null!;
+    private PlanMarkModel _marks = null!;
     private RoadToolInput? _input;
-    private int _drawnVersion = -1;
+    private ITextCatalogue _catalogue = null!;
+    private IReadOnlyList<PlanMark>? _drawnMarks;
+    private bool _languageChanged;
 
     public override void _Ready()
     {
@@ -51,20 +57,42 @@ public partial class RoadToolNode : Node3D
     public void Attach(RoadToolSetup world)
     {
         (_camera, _picker, _reachM, _plan) = (world.Camera, world.Picker, world.ReachM, world.Plan);
-        _drawing.Attach(world.Ground, world.WidthM, world.SampleStepM);
+        _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
+        _catalogue.LanguageChanged += () => _languageChanged = true;
+        _marks = new PlanMarkModel(world.Plan);
+        _drawing.Attach(world.Ground, world.WidthM, world.SampleStepM, _catalogue);
         _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder);
     }
 
+    /// <summary>
+    /// What the preview answered for the plan; null while it calculates. An answer for another version of the plan
+    /// counts as none. The same entry the real query will use (story 018b-1).
+    /// </summary>
+    public void ShowResult(PreviewResult? result) => _marks.Show(result);
+
+    // The model gives the same list while nothing changes, so drawing again is a reference comparison.
     public override void _Process(double delta)
     {
-        if (_input is null || _drawnVersion == _plan.Version)
+        if (_input is null)
         {
             return;
         }
 
-        _drawnVersion = _plan.Version;
-        _drawing.Redraw(_plan);
+        var marks = _marks.Marks;
+        if (ReferenceEquals(marks, _drawnMarks) && !_languageChanged)
+        {
+            return;
+        }
+
+        (_drawnMarks, _languageChanged) = (marks, false);
+        _drawing.Redraw(marks);
     }
+
+#if TOOLS
+    // TOOLS is defined by Godot only in editor and Debug builds, so exported releases carry no sample entry point.
+    /// <summary>Shows a fixed answer over the plan as it is, for the captures: 'mixed', 'calculating' or 'failed'.</summary>
+    public void ShowSample(string name) => ShowResult(PlanMarkSamples.Of(name, _plan));
+#endif
 
     public override void _UnhandledInput(InputEvent @event)
     {
