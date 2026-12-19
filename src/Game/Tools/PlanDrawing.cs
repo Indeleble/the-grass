@@ -28,7 +28,8 @@ public partial class PlanDrawing : MeshInstance3D
     private const int LabelFontSizePx = 48;
     private const int LabelOutlinePx = 12;
 
-    // The colours differ in hue and in lightness, and each class has its own pattern as well (rule 3 of the tools).
+    // The colours differ in hue and in lightness, and each class has its own pattern as well (rule 3 of the tools):
+    // dots for unknown, plain for buildable, stripes along the road for adjusted and crossed diagonals for not buildable.
     private static readonly Color UnknownColour = new(0.8f, 0.8f, 0.8f, 0.85f);
     private static readonly Color BuildableColour = new(0.35f, 0.65f, 0.95f, 0.85f);
     private static readonly Color AdjustedColour = new(0.98f, 0.75f, 0.2f, 0.85f);
@@ -50,7 +51,7 @@ public partial class PlanDrawing : MeshInstance3D
         Mesh = _mesh;
         _materials[0] = MaterialOf(UnknownColour, PatternOf((x, y) => x % PatternBlockPx < PatternLinePx && y % PatternBlockPx < PatternLinePx));
         _materials[1] = MaterialOf(BuildableColour, null);
-        _materials[2] = MaterialOf(AdjustedColour, PatternOf((x, y) => (x + y) % PatternSizePx < PatternLinePx));
+        _materials[2] = MaterialOf(AdjustedColour, PatternOf((_, y) => y % PatternBlockPx < PatternLinePx));
         _materials[3] = MaterialOf(
             NotBuildableColour,
             PatternOf((x, y) => (x + y) % PatternSizePx < PatternLinePx || (x - y + PatternSizePx) % PatternSizePx < PatternLinePx));
