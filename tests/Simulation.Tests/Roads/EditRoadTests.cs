@@ -370,15 +370,55 @@ public sealed class EditRoadTests
         Assert.Equal(untouched, game.HashOf(other));
     }
 
+    // CA-H031-2: on a fixed grade the height of the section there is the linear one.
     [Fact]
-    public void SplitSection_TheNodeTakesTheHeightOfTheSectionThere()
+    public void SplitSection_OnAFixedGrade_TheNodeTakesTheLinearHeight()
     {
         var game = new Game();
-        var divided = game.Built(game.Node(West, Ground), game.Node(Centre, Ground + 4_000));
+        var divided = game.Built(
+            game.Node(West, Ground), game.Node(Centre, Ground + 4_000), RoadProfileMode.FixedGrade);
 
         var outcome = game.Send(new SplitSectionCommand(divided, new(70_000, 100_000)));
 
         Assert.Equal(Ground + 1_000, game.Network.Node(new RoadNodeId(outcome.ResultValue)).HeightTenthMm);
+    }
+
+    // The ridge of 3 m the review found: a section of 40 m with both ends on the same height crosses it.
+    private static readonly Func<int, int, int> Ridge =
+        (x, _) => Math.Max(0, 3 * Metre - (Math.Abs(x - 80_000) * 3 * Metre / 10_000));
+
+    // CA-H031-1: following the terrain, the node is born at the height of the profile there.
+    [Fact]
+    public void SplitSection_OnASectionFollowingTheTerrain_TheNodeTakesTheHeightOfTheProfile()
+    {
+        var game = new Game(Ridge);
+        var divided = game.Built(game.Node(West), game.Node(Centre));
+
+        var outcome = game.Send(new SplitSectionCommand(divided, new(80_000, 100_000)));
+
+        var height = game.Network.Node(new RoadNodeId(outcome.ResultValue)).HeightTenthMm;
+        Assert.InRange(height, Ground + (2 * Metre), Ground + (3 * Metre));
+    }
+
+    // CA-H031-3: the node stays on the ground and a road joined to it asks for no adjustment.
+    [Fact]
+    public void SplitSection_AtTheCrestOfARidge_TheNodeIsOnTheGroundAndAJoinNeedsNoAdjustment()
+    {
+        var game = new Game(Ridge);
+        var divided = game.Built(game.Node(West), game.Node(Centre));
+        var outcome = game.Send(new SplitSectionCommand(divided, new(80_000, 100_000)));
+        var node = new RoadNodeId(outcome.ResultValue);
+        var join = new RoadPlan([new RoadPlanSection(
+            new Stroke([new(new(80_000, 70_000)), new(new(80_000, 100_000), new Anchor(AnchorKind.Node, node.Value))],
+                [default(Primitive)]),
+            Width)]);
+
+        var evaluation = game.Preview(join);
+
+        var part = Assert.Single(evaluation.Parts);
+        Assert.DoesNotContain(part.Reasons, reason => reason.Code == RoadPlanReasons.TerrainAdjustment);
+        Assert.NotEqual(PlanPartClass.NotBuildable, part.Class);
+        Assert.InRange(game.Network.Node(node).HeightTenthMm, Ground + (2 * Metre), Ground + (3 * Metre));
     }
 
     // The node spacing of data/ is 2 m and the road is 4 m wide.
@@ -765,6 +805,14 @@ public sealed class EditRoadTests
         public RoadNetwork Network { get; } = new(4, 4, 64_000);
 
         public FakeOrders Orders { get; } = new();
+
+        public PlanEvaluation Preview(RoadPlan plan)
+        {
+            var evaluation = new PlanEvaluation();
+            new RoadPlanEvaluator(RoadRulesOfData.Rules)
+                .Evaluate(plan, new RoadStateReaders(Network, _terrain, Orders), evaluation);
+            return evaluation;
+        }
 
         public static RoadSectionDraft Draft(
             Game game, RoadId road, RoadNodeId start, RoadNodeId end,
