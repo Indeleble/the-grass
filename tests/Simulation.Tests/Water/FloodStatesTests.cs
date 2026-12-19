@@ -200,6 +200,21 @@ public sealed class FloodStatesTests
         Assert.Equal(keptFlood.Left, loadedFlood.Left);
     }
 
+    // The hysteresis must be less than the margin, as the specification and the validator demand.
+    [Theory]
+    [InlineData(0.2)]
+    [InlineData(0.3)]
+    public void AHysteresisNotLessThanTheMargin_IsRejected(double hysteresisM)
+    {
+        var valley = new Valley();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => new FloodStates(
+            new BankElevation(Shape, Valley.Points, ToleranceM),
+            Valley.Channel,
+            valley.BedAt,
+            Limits with { HysteresisM = hysteresisM }));
+    }
+
     // Without any cell flooded, the bytes hashed and saved are those of before historia 026.
     [Fact]
     public void WithoutFloodedCells_TheBytesOfTheStateDoNotChange()
