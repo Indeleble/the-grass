@@ -17,11 +17,11 @@ public sealed class WaterRepeatedTransferTests
     private const long Requester = 7;
 
     private static readonly CellIndex Source = new(At(4, 4));
-    private static readonly CellIndex NearDestination = new(At(3, 3));
-    private static readonly CellIndex FarDestination = new(At(2, 2));
+    private static readonly CellIndex LowDestination = new(At(2, 2));
+    private static readonly CellIndex HighDestination = new(At(3, 3));
 
-    private static readonly WaterTransfer First = new(Source, NearDestination, Irrigation, Requester, Ask);
-    private static readonly WaterTransfer Second = new(Source, FarDestination, Irrigation, Requester, Ask);
+    private static readonly WaterTransfer First = new(Source, LowDestination, Irrigation, Requester, Ask);
+    private static readonly WaterTransfer Second = new(Source, HighDestination, Irrigation, Requester, Ask);
 
     // CA-H049-1 and CA-H049-3.
     [Fact]
@@ -45,13 +45,13 @@ public sealed class WaterRepeatedTransferTests
     {
         using var world = WithBalance();
         var owned = world.Simulation.Ledger.BalanceOf(Colonists);
-        world.Water.Requests.Return(new WaterReturn(NearDestination, Colonists, Requester, Given));
+        world.Water.Requests.Return(new WaterReturn(LowDestination, Colonists, Requester, Given));
         world.Water.Requests.Transfer(First);
         world.Water.Requests.Transfer(Second);
 
         RunsWithoutFailing(world, 1);
 
-        Assert.Equal([new WaterDeposit(NearDestination, Given)], LastInput(world).Deposits);
+        Assert.Equal([new WaterDeposit(LowDestination, Given)], LastInput(world).Deposits);
         Assert.Equal(owned - Given, world.Simulation.Ledger.BalanceOf(Colonists));
         Assert.Equal(0, world.Simulation.Ledger.BalanceOf(Irrigation));
     }
