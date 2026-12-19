@@ -104,16 +104,30 @@ public static class CommittedEarth
     /// <summary>Takes out of the records of the cuts what a fill has just reserved of them.</summary>
     internal static void Take(Segments segments, in EarthReservation reservation)
     {
+        // Every cut is worked out before any is written, so a broken invariant leaves the records as they were.
+        var rebuilt = new SortedDictionary<long, ImmutableArray<EarthSource>.Builder>();
         foreach (var taken in reservation.Sources.Where(source => source.Cut != default))
         {
-            var records = segments.CommittedOf(taken.Cut).ToBuilder();
-            var at = 0;
-            while (records[at].Site != taken.Site || records[at].Variant != taken.Variant)
+            if (!rebuilt.TryGetValue(taken.Cut.Value, out var records))
             {
-                at++;
+                records = segments.CommittedOf(taken.Cut).ToBuilder();
+                rebuilt[taken.Cut.Value] = records;
+            }
+
+            var at = IndexOfRecord(records, taken);
+            if (at == records.Count)
+            {
+                throw new InvalidOperationException(
+                    $"Cut {taken.Cut.Value} keeps no earth at site {taken.Site.Value} for the reservation.");
             }
 
             var left = records[at].Quantity - taken.Quantity;
+            if (left < 0)
+            {
+                throw new InvalidOperationException(
+                    $"Cut {taken.Cut.Value} keeps less earth at site {taken.Site.Value} than the reservation takes.");
+            }
+
             if (left == 0)
             {
                 records.RemoveAt(at);
@@ -122,9 +136,24 @@ public static class CommittedEarth
             {
                 records[at] = records[at] with { Quantity = left };
             }
-
-            segments.Keep(taken.Cut, records.ToImmutable());
         }
+
+        foreach (var (cut, records) in rebuilt)
+        {
+            segments.Keep(new SegmentId(cut), records.ToImmutable());
+        }
+    }
+
+    // Where the record of the lot of a source is, or the count if the cut keeps none of it.
+    private static int IndexOfRecord(ImmutableArray<EarthSource>.Builder records, in EarthSource source)
+    {
+        var at = 0;
+        while (at < records.Count && (records[at].Site != source.Site || records[at].Variant != source.Variant))
+        {
+            at++;
+        }
+
+        return at;
     }
 
     /// <summary>Undoes a reservation that will not be carried out: what came from a commitment is kept for the
@@ -142,12 +171,7 @@ public static class CommittedEarth
 
             storage.Unreserve(source.Site, source.Variant, source.Quantity, group);
             var records = segments.CommittedOf(source.Cut).ToBuilder();
-            var at = 0;
-            while (at < records.Count && (records[at].Site != source.Site || records[at].Variant != source.Variant))
-            {
-                at++;
-            }
-
+            var at = IndexOfRecord(records, source);
             if (at == records.Count)
             {
                 records.Add(source);

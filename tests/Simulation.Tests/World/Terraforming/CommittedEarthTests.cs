@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -30,6 +31,49 @@ public class CommittedEarthTests
 
     private static readonly GridShape Shape = new(Side, Side, chunkSideCells: 16);
     private static readonly string[] SubstrateIds = ["silt", "gravel"];
+
+    // CA-H045-2: a reservation that names earth the cut does not keep is a broken invariant, said by name.
+    [Fact]
+    public void Take_OfEarthTheCutDoesNotKeep_FailsWithANamedError()
+    {
+        var orders = new WorkOrders(new WorkOrderSaveContent(SurplusDoubles.Catalogue, SubstrateIds, []));
+        var order = orders.Create(
+        [
+            new SegmentDefinition(SegmentTask.Cut, new Duration(1), [new TargetCell(Cell(1, 1), new Elevation(Ground - 1))]),
+        ]);
+        var cut = orders.Segments.Of(order)[0];
+        var variant = Lot.Create(
+            SurplusDoubles.Catalogue, "earth", 400, [("substrate", "silt"), ("soil", "with")]).Variant;
+        orders.Segments.Keep(cut, [new EarthSource(new SiteId(1), variant, 400, cut)]);
+        var reservation = new EarthReservation([], [new EarthSource(new SiteId(2), variant, 400, cut)]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => CommittedEarth.Take(orders.Segments, reservation));
+
+        Assert.Contains("keeps no earth", failure.Message, StringComparison.Ordinal);
+    }
+
+    // R3: a record with less than what is taken is the same broken invariant, and nothing is left half done.
+    [Fact]
+    public void Take_MoreThanTheCutKeeps_FailsWithANamedErrorAndKeepsTheRecords()
+    {
+        var orders = new WorkOrders(new WorkOrderSaveContent(SurplusDoubles.Catalogue, SubstrateIds, []));
+        var order = orders.Create(
+        [
+            new SegmentDefinition(SegmentTask.Cut, new Duration(1), [new TargetCell(Cell(1, 1), new Elevation(Ground - 1))]),
+        ]);
+        var cut = orders.Segments.Of(order)[0];
+        var variant = Lot.Create(
+            SurplusDoubles.Catalogue, "earth", 400, [("substrate", "silt"), ("soil", "with")]).Variant;
+        var site = new SiteId(1);
+        orders.Segments.Keep(cut, [new EarthSource(site, variant, 400, cut)]);
+        var reservation = new EarthReservation(
+            [], [new EarthSource(site, variant, 100, cut), new EarthSource(site, variant, 400, cut)]);
+
+        var failure = Assert.Throws<InvalidOperationException>(() => CommittedEarth.Take(orders.Segments, reservation));
+
+        Assert.Contains("keeps less", failure.Message, StringComparison.Ordinal);
+        Assert.Equal(400, Assert.Single(orders.Segments.CommittedOf(cut)).Quantity);
+    }
 
     // CA-70a
     [Fact]
