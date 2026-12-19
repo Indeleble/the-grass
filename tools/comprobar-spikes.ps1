@@ -35,7 +35,7 @@ foreach ($dir in Get-ChildItem (Join-Path $root 'prototypes') -Directory | Where
             if (-not (Test-Path (Join-Path $root "production/epics/$($Matches[1]).md"))) { $findings.Add("destino: '$name' fila B apunta a una epica aplazada que no existe: $($Matches[1])") }
         }
         elseif ($state -match '^B') { $findings.Add("destino: '$name' fila B sin 'epica aplazada: <archivo>': $row") }
-        if ($state -match '^D' -and $cells.Count -lt 7) { $findings.Add("destino: '$name' fila D sin motivo: $row") }
+        if ($state -match '^D' -and $row -notmatch '(?i)motivo\s*:') { $findings.Add("destino: '$name' fila D sin 'motivo: ...': $row") }
     }
 }
 
