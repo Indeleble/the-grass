@@ -40,9 +40,8 @@ public sealed class WaterViewDataTests : IDisposable
     {
         var loaded = BaseGameContent.LoadWithPresentation(DataFolderTests.Find());
         var solverMs = BaseGameContent.WaterView(loaded).Parameters.SolverGpuBudgetMsPerFrame;
-        var waterMs = ((IContentTable<WaterCoreParameters>)loaded.Content.Tables[WaterCoreBinding.Name])
-            .Get(((IContentTable<WaterCoreParameters>)loaded.Content.Tables[WaterCoreBinding.Name])
-                .IdOf(WaterCoreBinding.Name)).GpuBudgetMsPerFrame;
+        var core = (IContentTable<WaterCoreParameters>)loaded.Content.Tables[WaterCoreBinding.Name];
+        var waterMs = core.Get(core.IdOf(WaterCoreBinding.Name)).GpuBudgetMsPerFrame;
 
         // Decimal, so that 2.8 + 1.2 is exactly 4 and not a nearby binary value.
         var total = Ratio.ParseDecimal(((decimal)solverMs + RefreshAndSurfaceCapMs).ToString(CultureInfo.InvariantCulture));
