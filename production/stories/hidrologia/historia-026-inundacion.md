@@ -1,13 +1,13 @@
 # Historia 026: Inundación junto al cauce
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: historia/hidrologia-026-inundacion
+> **Rama**: sesion/r321-hidrologia-026
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-19
 
 ## Contexto
 **Condición previa: concedido** (`src/Simulation/Water/`; permiso del usuario, D128, 2026-12-17, «doy permisos»).
@@ -54,7 +54,20 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: test xUnit escrito antes que la implementación y en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FloodStatesTests"` con firmas vacías que compilan (`BankElevation.TryGetAt` sin orilla, listas vacías, `Evaluate` que no mira la inundación) — 10 fallan, 2 pasan, todos por aserción:
+```
+CA17b_FallingSurface_LeavesFloodedOnlyBelowMarginMinusHysteresis [FAIL]
+  Assert.Equal() Failure: Collections differ  Expected: [Flooded, Flooded, Flooded, Wet]  Actual: [Wet, Wet, Wet, Wet]
+CA17d_BankBetweenTwoLoops_IsTheHighestWithinTheTolerance(60, 12500, Wet) [FAIL]
+  Assert.True() Failure  Expected: True  Actual: False   (TryGetAt)
+CA47_EnteredAndLeft_ListOnlyTheCellsThatChanged_ByIndex [FAIL]
+  Assert.Equal() Failure: Collections differ  Expected: [9, 11, 19]  Actual: []
+CA17a_…, CA17c_…, Hysteresis_SurvivesSaveAndLoad, CA17b_RisingSurface(0,2001, Flooded) [FAIL]
+  Assert.Equal() Failure: Values differ  Expected: Flooded  Actual: Wet
+WithoutFloodedCells_TheBytesOfTheStateDoNotChange [FAIL]
+  Expected: 0  Actual: 8927541745462651046   → valor tomado con el código de la 025 y fijado en el test
+```
+Pasan sin implementación, como es de esperar: `CA17b_RisingSurface(0,2, Wet)` (no inunda) y `EnteredAndLeft_AreTheSame_…` (dos listas vacías son iguales); con la implementación prueban lo que dicen.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

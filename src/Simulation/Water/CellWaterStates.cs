@@ -4,12 +4,13 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
 
-/// <summary>The state of a cell for the day (hydrology, «Estados y transiciones»). Flooded comes with historia 026.</summary>
+/// <summary>The state of a cell for the day (hydrology, «Estados y transiciones»).</summary>
 public enum CellWaterState : byte
 {
     Dry,
     Damp,
     Wet,
+    Flooded,
 }
 
 /// <summary>The moisture of the soil by cell, in percent, until the photo of H exists (historia 025).</summary>
@@ -71,7 +72,8 @@ public sealed class CellWaterStates
     internal static int VisibleUnits(double visibleMinDepthM) =>
         (int)Math.Ceiling(Math.Round(visibleMinDepthM * UnitsPerMetre, RoundingDigits));
 
-    internal void Evaluate(WaterSheet photo, ICellMoisture moisture)
+    /// <param name="flood">Which cells are Flooded; none without it.</param>
+    internal void Evaluate(WaterSheet photo, ICellMoisture moisture, FloodStates? flood = null)
     {
         ArgumentNullException.ThrowIfNull(photo);
         ArgumentNullException.ThrowIfNull(moisture);
