@@ -1,46 +1,34 @@
 # Historia 047: Modo curva: tangente y de tres puntos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (puede ir en paralelo con 040-046 salvo por `RoadToolInput.cs`, `PlanStroke.cs` y `RoadPlanAssembler.cs`, que comparte con 039 y 043: en serie)
+> **Estado**: Partida el 2026-12-19 en [050](historia-050-el-plano-guarda-arcos-y-anclas.md) (el plano guarda arcos y anclas, y deshace por clic) y [051](historia-051-modo-curva-opciones-y-gesto.md) (modo curva: opciones y gesto) tras el recuento real de la revisión previa (`previa-r413-historias-caminos.md`, hallazgo 1: 6 archivos, no 4). Esta ficha queda como índice y como fuente del recuento.
 > **Capa**: Presentación
 > **Tipo**: Lógica
-> **Estimación**: M
+> **Estimación**: M (las dos partes juntas)
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19
+> **Última actualización**: 2026-12-19 (recuento real y corte)
 
 ## Contexto
 **Origen**: análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md`: el usuario pide giros con curva. La geometría ya está hecha (`CurveModes.FromTangent` y `CurveModes.ThreePoints`, `src/Simulation/Geometry/CurveModes.cs:16` y `:39`, geometría 004 Hecha) y `PublishedRoadPlanMode`/`RoadPlanMode` ya tienen `Curve`; pero la herramienta solo arma rectas (`RoadPlanAssembler.Assemble` pone `RoadPlanMode.Straight` en todo, `RoadPlanAssembler.cs:30`) y `PlanStroke` solo guarda puntos.
-**Especificación**: `logistica/caminos` (aprobada), regla 2 «Curva» («sale tangente al tramo anterior y termina donde el jugador hace clic … Con una tecla cambia a curva de tres puntos (inicio, punto de control y final), para la primera curva de un camino o para curvas libres») y «Radio mínimo»; `interfaz/herramientas-de-trazado` (aprobada), regla 2 (acciones «Modo en planta · Curva de tres puntos», Trazar 4), regla 2c («el segundo punto de una curva de tres puntos» es un gesto armado), regla 9 (opciones recordadas mientras dura la partida), regla 10 (opciones de Trazar); `pruebas.md` CU-03 y CU-05 (en curva tangente).
-**ADR**: ADR-0016 (aprobado) D3 (curva tangente = un arco; tres puntos = uno o dos arcos tangentes; abrir al radio mínimo es la misma función y la parte queda ajustada).
-**Ensamblado**: Presentation · **APIs de Godot**: ninguna
+**Especificación**: `logistica/caminos` (aprobada), regla 2 «Curva» y «Radio mínimo»; `interfaz/herramientas-de-trazado` (aprobada), reglas 2, 2c, 6, 9 y 10; `pruebas.md` CU-03 y CU-05 (en curva tangente).
+**ADR**: ADR-0016 (aprobado) D3.
 
-## Criterios de aceptación
-- [ ] CA-H047-1: `ToolOptions` guarda el modo en planta de Trazar (recto o curva; en curva, tangente o de tres puntos), lo recuerda mientras dura la partida y empieza en recto. `[PREGUNTA: aplicada la recomendada: el modo libre queda fuera de esta historia; las acciones lo saltan hasta que tenga la suya]`
-- [ ] CA-H047-2: en curva tangente, cada clic añade a `PlanStroke` el arco de `CurveModes.FromTangent` desde el último punto con la tangente de salida del tramo anterior; el primer tramo de un trazo, sin tangente previa, es una recta. `[PREGUNTA: aplicada la recomendada: la regla 2 manda usar la curva de tres puntos para la primera curva; el primer tramo en tangente sale recto]`
-- [ ] CA-H047-3: en curva de tres puntos, el primer clic tras el último punto arma el gesto (punto de control) y el segundo pone el final con `CurveModes.ThreePoints` (uno o dos arcos); Esc o clic derecho cancela el gesto armado (regla 2b paso 1); un clic sin punto bajo el cursor no lo completa.
-- [ ] CA-H047-4: un arco pedido más cerrado que `radio_curva_min_m` se abre al mínimo y la parte queda marcada ajustada (la misma marca de la 039 y la 041).
-- [ ] CA-H047-5: `RoadPlanAssembler` manda los arcos como primitivas del `Stroke` (flecha en milímetros) y `RoadPlanMode.Curve` en esos tramos; la consulta y la confirmación llevan exactamente esos trazos (CU-03: una unión sobre una curva de radio 10 m y de 5,5 m es limpia).
-- [ ] CA-H047-6: deshacer quita el arco entero (un paso por clic, regla 6).
+## Recuento real contra el código (2026-12-19, `0f66c30e`): 6 archivos, más de 5 → se parte
+1. `src/Presentation/Tools/ToolOptions.cs`: el modo en planta.
+2. `src/Presentation/Tools/RoadToolInput.cs`: el clic en curva y el gesto armado de tres puntos.
+3. `src/Presentation/Tools/PlanStroke.cs`: `PlanStroke` y `PlanContent` (`PlanStroke.cs:8-19`) solo guardan `Mm2`; hacen falta las primitivas.
+4. `src/Presentation/Tools/RoadPlanAssembler.cs`: hoy crea `new Primitive[n]` (rectas) y `RoadPlanMode.Straight` (`:30,36-38`).
+5. `src/Presentation/Tools/ToolPlan.cs`: los puntos entran por `PlacePoint(double, double)` (`:52`), que guarda un `Mm2` en `PlanContent.Current`; guardar un arco necesita su propia entrada.
+6. `src/Presentation/Tools/PlanHistory.cs`: deshacer revierte un `PointPlaced` (`:16-18`) y `UndoLastPoint` busca el último `PointPlaced` (`:35-38`); «deshacer quita el arco entero» necesita un paso propio.
+7. Además, `src/Presentation/Tools/PlanConfirmation.cs:157-160` (`StrokesSeen`) arma el trazo en curso desde `ToolPlan.CurrentStroke`, que son solo puntos: sin tocarlo, el trazo en curso perdería sus arcos y sus anclas en la consulta.
+8. Y `src/Presentation/Tools/RoadPlanController.cs:157-185` (`ChunksOf`) declara la región por las cuerdas entre puntos: un arco con flecha grande sale de los trozos declarados.
 
-## Archivos
-Producción: 4, recontados contra `a79dbf7d`.
-- src/Presentation/Tools/ToolOptions.cs (modo en planta)
-- src/Presentation/Tools/RoadToolInput.cs (clic en curva y gesto armado de tres puntos)
-- src/Presentation/Tools/PlanStroke.cs (primitivas: recta o arco)
-- src/Presentation/Tools/RoadPlanAssembler.cs (arcos y modo `Curve`)
+**Corte**:
+- **[050](historia-050-el-plano-guarda-arcos-y-anclas.md) — el plano guarda arcos y anclas** (5 archivos: 3, 4, 5, 6 y 7). Base común de esta historia y del imán (043): cada punto con su ancla y cada tramo con su primitiva, un paso de deshacer por clic, y el ensamblador que los manda.
+- **[051](historia-051-modo-curva-opciones-y-gesto.md) — modo curva: opciones y gesto** (3 archivos: 1, 2 y 8), tras la 050.
 
-## Fuera de alcance
-Teclas M y X, el modo en el panel y el fantasma del arco en el valle (048); el modo libre.
-
-## Evidencias
-**Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción y **Verde final**.
+Los criterios CA-H047-1 a 6 se reparten así: 1 y 3 → 051; 2 → 051 (la entrada del arco es de la 050); 4 → 051 (la marca de ajuste); 5 → 050; 6 → 050.
 
 ## Dependencias
-- Depende de: geometría 003, 004 y 005 (Hechas). En serie con 039 y 043 por los archivos compartidos.
-- Desbloquea: 048.
-
-## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es la 048.)
-- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+- 050 depende de geometría 003, 004 y 005 (Hechas); 051 depende de 050.
+- Desbloquea (por sus partes): 043 (anclas, por la 050) y 048 (por la 051).
