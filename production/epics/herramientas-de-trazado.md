@@ -78,6 +78,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 031 | [Topes de la captura y Build sin excepciones](../stories/herramientas-de-trazado/historia-031-topes-de-la-captura-y-build-sin-excepciones.md) | Simulation + Presentation | Integración | Hecha | 028, 029, 030 |
 | 032 | [Reevaluar el plano solo si cambia la captura](../stories/herramientas-de-trazado/historia-032-reevaluar-el-plano-solo-si-cambia-la-captura.md) | Presentation | Lógica | Lista | 031 |
 | 033 | [Limpieza de los lectores de la captura](../stories/herramientas-de-trazado/historia-033-limpieza-de-los-lectores-de-la-captura.md) | Presentation + Simulation | Lógica | Lista | 032 |
+| 034 | [Las dos claves de la región, obligatorias en el registro](../stories/herramientas-de-trazado/historia-034-claves-de-la-region-obligatorias-en-el-registro.md) | Base | Lógica | Lista | 030, 031 (hechas) |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Lista | 007, 018b-1; montaje 019a-2, 019b, 020b; caminos 010c |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Lista | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |
