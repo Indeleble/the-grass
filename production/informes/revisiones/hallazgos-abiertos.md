@@ -134,6 +134,17 @@ Informe: `2026-12-19-render-hecho-revision-independiente.md`. 0 serios, 2 medios
 | 7 | Valores de diseño de la marca de la órbita en el código (`PivotMarker.cs:10-12`) | menor | TD-519 (deuda: llevarlos a `data/` con la historia de colores de la interfaz) | Apuntado en la deuda |
 | 9 | Segunda instantánea completa tras `Built` no reconstruye | menor (latente) | descartado hasta que exista la carga en sesión | Descartado |
 
+## Revisión independiente retroactiva de montaje y guardado (r396, 2026-12-19)
+Informe: `2026-12-19-montaje-guardado-revision-independiente.md`. 0 serios, 2 medios, 6 menores. Los bloqueantes de las revisiones del 2026-12-12 están cerrados en el código.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| M1 | Cargar con otro `data/` entra sin aviso: `ModSetCheck.AcceptData` solo lo llaman los tests (`SessionLoad.cs:119-137`) | medio | montaje 036 | Abierto (Lista) |
+| M2 | La composición de la partida (río apagado, puertos ausentes) no se guarda: `--no-river` vuelve a tener río al cargar | medio | criterio CA-GUA015-R1 en guardado-y-carga 015 | Abierto (criterio escrito) |
+| m1, m2, m3, m4 | Carga que lanza en vez de «dañado»; puerto muerto `RoadFootprints`; neutros de terraformación sin declarar; sin manejador por comando | menor | montaje 037 (limpieza; partir si pasa de 5 archivos) | Abierto (Lista) |
+| m5 | La raíz crece por encima de los umbrales de tamaño (`GameSession` 312 líneas, constructor de 80) | menor (calidad) | TD-521 (refactor; disparador: montar 019c-1a) | Apuntado en la deuda |
+| m6 | No hay prueba de guardar, cargar y seguir con todo a la vez | menor (cobertura) | criterio CA-GUA015-R2 en guardado-y-carga 015 | Abierto (criterio escrito) |
+No revisado: cómo se escribe un guardado desde una partida real (no existe hasta 015), el interior de agua, caminos y terraformación, y `src/Game`.
+
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
 |---|---|---|
