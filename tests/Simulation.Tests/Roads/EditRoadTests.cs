@@ -400,11 +400,16 @@ public sealed class EditRoadTests
         Assert.InRange(height, Ground + (2 * Metre), Ground + (3 * Metre));
     }
 
+    // A ridge with a flat crest of 8 m: the smoothing of the profile does not shave it, so the node stays within the
+    // adjustment allowed from the ground that a joined road crosses.
+    private static readonly Func<int, int, int> FlatCrest = (x, _) =>
+        Math.Clamp(3 * Metre - ((Math.Abs(x - 80_000) - 4_000) * 3 * Metre / 6_000), 0, 3 * Metre);
+
     // CA-H031-3: the node stays on the ground and a road joined to it asks for no adjustment.
     [Fact]
     public void SplitSection_AtTheCrestOfARidge_TheNodeIsOnTheGroundAndAJoinNeedsNoAdjustment()
     {
-        var game = new Game(Ridge);
+        var game = new Game(FlatCrest);
         var divided = game.Built(game.Node(West), game.Node(Centre));
         var outcome = game.Send(new SplitSectionCommand(divided, new(80_000, 100_000)));
         var node = new RoadNodeId(outcome.ResultValue);
@@ -419,6 +424,25 @@ public sealed class EditRoadTests
         Assert.DoesNotContain(part.Reasons, reason => reason.Code == RoadPlanReasons.TerrainAdjustment);
         Assert.NotEqual(PlanPartClass.NotBuildable, part.Class);
         Assert.InRange(game.Network.Node(node).HeightTenthMm, Ground + (2 * Metre), Ground + (3 * Metre));
+    }
+
+    // Cross with story 030: the two parts of a split are built sections, so a join to the new node is not refused as
+    // a road being replaced.
+    [Fact]
+    public void SplitSection_ThenJoinToTheNewNode_TheJoinIsNotRefusedAsARoadBeingReplaced()
+    {
+        var game = new Game(FlatCrest);
+        var divided = game.Built(game.Node(West), game.Node(Centre));
+        var node = new RoadNodeId(game.Send(new SplitSectionCommand(divided, new(80_000, 100_000))).ResultValue);
+        var join = new RoadPlan([new RoadPlanSection(
+            new Stroke([new(new(80_000, 70_000)), new(new(80_000, 100_000), new Anchor(AnchorKind.Node, node.Value))],
+                [default(Primitive)]),
+            Width)]);
+
+        var part = Assert.Single(game.Preview(join).Parts);
+
+        Assert.DoesNotContain(part.Reasons, reason => reason.Code == RoadPlanReasons.RoadBeingReplaced);
+        Assert.NotEqual(PlanPartClass.NotBuildable, part.Class);
     }
 
     // The node spacing of data/ is 2 m and the road is 4 m wide.

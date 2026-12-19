@@ -25,6 +25,7 @@ internal static class SessionFixture
     private const int ChunkSide = 16;
     private const int Ground = 100_000;
     private const int ReadDelaySteps = 8;
+    private const int CellMm = 2_000;
 
     public static readonly ContentSet Content = DataFolderTests.LoadBaseGame();
 
@@ -57,9 +58,15 @@ internal static class SessionFixture
         }
     }
 
-    private static InitialTerrain Terrain()
+    /// <summary>The same world with a lift (in height units) at each point of the ground, given its x and z in mm.</summary>
+    public static SessionRequest RequestOverRelief(Func<int, int, int> lift) =>
+        Request() with { Terrain = Terrain(lift) };
+
+    private static InitialTerrain Terrain(Func<int, int, int>? lift = null)
     {
-        var levels = Enumerable.Repeat(Ground, MapSide * MapSide).ToArray();
+        var levels = Enumerable.Range(0, MapSide * MapSide)
+            .Select(cell => Ground + (lift?.Invoke((cell % MapSide) * CellMm, (cell / MapSide) * CellMm) ?? 0))
+            .ToArray();
         return new InitialTerrain
         {
             Shape = new GridShape(MapSide, MapSide, ChunkSide),
