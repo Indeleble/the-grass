@@ -62,6 +62,9 @@ Una pasada (sesión sin ventana, tras el filtro sin modelo). Veredicto: **aproba
 - Menor: `RankEvaluations` es un contador público solo de diagnóstico (coste insignificante); se podría pasar a `internal` con `InternalsVisibleTo`. Menor: `NextBatch` aún recorre las celdas de la región tres veces por región escogida (`BestRegion`, `TryRankOf`, selección); es lineal y queda para la remedida en reposo.
 - No se hizo la sugerencia de `UploadLayout` (fuera del mínimo).
 
+## Desviaciones
+- **CA-H031-4 se cierra con la historia [037](historia-037-subida-repartida-entre-fotogramas.md)** (decisión del usuario, 2026-12-18: «repartir el recorrido de los trozos sucios entre fotogramas, conservando el orden»). En concreto lo cierra la [037-1](historia-037-1-planificador-sin-recorrer-todos-los-sucios.md) con su CA-H037-1-6 (sonda `--valley-probe-relief-only`, máquina libre, p99 ≤ 2 ms con el primer fotograma). Al pasar, la 037-1 marca aquí CA-H031-4. Esta ficha sigue `Implementada` hasta entonces; el límite de 2 ms no cambia.
+
 ## Dependencias
 - Depende de: [019c](historia-019c-presupuesto-de-fotograma-del-valle.md) (su medida), [017](historia-017-subida-por-fotograma.md)
 - Desbloquea: nada.
