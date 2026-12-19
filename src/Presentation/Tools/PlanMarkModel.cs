@@ -16,8 +16,10 @@ public sealed record PlanMark(PlanMarkClass Class, IReadOnlyList<TextKey> Texts,
 /// </summary>
 public sealed class PlanMarkModel(ToolPlan plan)
 {
+    /// <summary>A stroke with fewer points draws no road and is no part; the assembler has the same rule (a test crosses them).</summary>
+    public const int MinPointsOfAPart = 2;
+
     private const double MillimetresPerMetre = 1000;
-    private const int MinPointsOfARoad = 2;
 
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
@@ -79,7 +81,7 @@ public sealed class PlanMarkModel(ToolPlan plan)
     private List<PlanMark> Build()
     {
         var evaluation = CurrentEvaluation();
-        var status = _result is { Succeeded: false } ? QueryFailedKey : CalculatingKey;
+        var status = _result is { Succeeded: false } && _result.Version == _plan.Version ? QueryFailedKey : CalculatingKey;
         var marks = new List<PlanMark>();
         foreach (var stroke in _plan.Strokes)
         {
@@ -97,7 +99,7 @@ public sealed class PlanMarkModel(ToolPlan plan)
     // A stroke with fewer than two points draws no road and is no part of the plan.
     private static void AddMark(List<PlanMark> marks, IReadOnlyList<Mm2> points, PlanEvaluation? evaluation, TextKey status)
     {
-        if (points.Count < MinPointsOfARoad)
+        if (points.Count < MinPointsOfAPart)
         {
             return;
         }

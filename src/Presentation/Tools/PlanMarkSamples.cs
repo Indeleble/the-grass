@@ -26,7 +26,7 @@ public static class PlanMarkSamples
 
     // A stroke with fewer than two points is not a part of the plan.
     private static int PartsOf(ToolPlan plan) =>
-        PlanConfirmation.StrokesSeen(plan).Count(stroke => stroke.Points.Count >= 2);
+        PlanConfirmation.StrokesSeen(plan).Count(stroke => stroke.Points.Count >= PlanMarkModel.MinPointsOfAPart);
 
     private static PlanEvaluation Mixed(int parts)
     {
