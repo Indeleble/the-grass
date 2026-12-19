@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terrain;
@@ -69,15 +68,33 @@ public sealed class BankElevation
         return true;
     }
 
+    /// <summary>The distances from a cell to a point of the centre line worked out so far, to bound the cost.</summary>
+    internal long DistancesMeasured { get; private set; }
+
     private int HighestNear(Mm2 centre)
     {
-        var reach = _points.Min(point => DistanceMm(centre, point.Position)) + _toleranceMm;
+        var nearest = double.MaxValue;
+        foreach (var point in _points)
+        {
+            nearest = Math.Min(nearest, DistanceMm(centre, point.Position));
+        }
 
-        return _points.Where(point => DistanceMm(centre, point.Position) <= reach).Max(point => point.Bank.Units);
+        var reach = nearest + _toleranceMm;
+        var highest = int.MinValue;
+        foreach (var point in _points)
+        {
+            if (DistanceMm(centre, point.Position) <= reach)
+            {
+                highest = Math.Max(highest, point.Bank.Units);
+            }
+        }
+
+        return highest;
     }
 
-    private static double DistanceMm(Mm2 from, Mm2 to)
+    private double DistanceMm(Mm2 from, Mm2 to)
     {
+        DistancesMeasured++;
         var dx = (long)to.X - from.X;
         var dz = (long)to.Z - from.Z;
 
