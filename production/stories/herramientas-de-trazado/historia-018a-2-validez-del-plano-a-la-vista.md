@@ -1,7 +1,7 @@
 # Historia 018a-2: La validez del plano, a la vista
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 018a-1)
+> **Estado**: Implementada (r324, 2026-12-19); captura CA-H018a-5 PENDIENTE (ver «Qué debe mirar el usuario»)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -50,8 +50,21 @@ Estado real: **sigue `Lista`, no `Implementada`**. Implementado y confirmado: te
 Salida recomendada (necesita archivos de `Presentation` fuera de lo reclamado y excede los 5 archivos de producción): un tipo en `src/Presentation/Tools` (por ejemplo `PlanMarkModel`) que reciba el `PreviewResult`, y devuelva por parte su clase propia y sus `TextKey` ya resueltas desde una tabla código→clave, más sus tests xUnit. `Game` solo dibujaría ese modelo. `PreviewSamples` sigue la misma vía.
 Captura (CA-H018a-5): no intentada, porque el código aún no está aprobado. Qué debe mirar el usuario: plano «mixed» (azul liso / rojo con aspas / ámbar con rayas), «calculating» (gris con puntos) y «failed», todos con el texto encima.
 
+**Resuelto (2026-12-19, cadena con la 018a-2a):** `Game` ya no nombra `Simulation.Geometry`, `.Preview` ni `.Roads`. `PlanMarkModel` (Presentation) da por trazo la clase propia, las `TextKey` y el tramo en metros; `PlanDrawing` solo dibuja ese modelo y `RoadToolNode` lo relee por referencia. Las muestras de Debug pasaron a `src/Presentation/Tools/PlanMarkSamples.cs` (`#if DEBUG`). `ArchitectureTests.Game_NamesNoWorkingStateOfTheSimulation` y `NoLiteralsInCodeTests` en verde sin marcas de excepción nuevas.
+
 ## Evidencias
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
+
+**Verde**: build sin warnings, `dotnet format` limpio, batería rápida en verde, lentas de `Content` y `Session` en verde, `comprobar-premisas` sin hallazgos. Los textos en/es tienen su propio test (commits `test` antes de `feat`).
+
+**Captura CA-H018a-5: PENDIENTE** (el puente del MCP no enlaza desde worktrees; no se da por hecha). Qué debe mirar el usuario, llamando a `ShowSample` con `mixed`, `calculating` y `failed` sobre un plano de varios trazos: «mixed»: parte construible azul lisa, con problema roja con aspas, con aviso ámbar con rayas, cada una con su texto de clase y motivo encima; «calculating»: gris con puntos y «calculando»; «failed»: gris con puntos y el texto de consulta fallida. Que el texto se lea sin depender del color y cambie al cambiar de idioma.
+
+## Revisión de código
+Pasada propia tras el filtro (premisas y batería rápida): sin hallazgos serios.
+- Arquitectura: Game solo dibuja el modelo; no nombra espacios de Simulation; las muestras viven en Presentation. OK.
+- Memoria por fotograma: `_Process` compara la referencia de la lista del modelo; `PlanDrawing` reutiliza `_samples`, `_lines` y las etiquetas; solo se reserva al redibujar (cambio del plan, del resultado o del idioma). OK.
+- Textos: sin literales en Game; las claves salen del modelo. OK.
+- Menor: `PlanDrawing.Redraw` crea el `string.Join` por parte al redibujar, no por fotograma; aceptable.
 
 ## Dependencias
 - Depende de: 018a-1; 012 (hecha). Textos en serie con 017b, 018b-2, 020 y 021b-2.
