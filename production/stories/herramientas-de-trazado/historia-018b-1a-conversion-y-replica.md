@@ -1,7 +1,7 @@
 # Historia 018b-1a: Conversión del resultado de la consulta y réplica sin copias dobles
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-19, sesión r343; pendiente de revisión independiente) — antes Lista (corte de la 018b-1 decidido el 2026-12-19 tras el recuento real de la sesión r342: 8 archivos, más de 5)
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), reglas 3 y 4 · **ADR**: ADR-0011, ADR-0016 (aprobados)
 > **Origen**: nota de la 017b (conversión `PreviewResult → PlanSummary`), hallazgo 16 de la revisión r322 (copias dobles del trozo) y riesgo 7 del especialista (firma por referencia). Recuento con archivo:línea en la ficha 018b-1.
@@ -55,3 +55,6 @@ Una pasada (sesión autora, sin subagentes; filtro sin modelo pasado). `PlanSumm
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: solo tests de Simulation)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria-b.md (commit cc04f63f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-19: revision independiente previa APROBADA, bateria completa 2026-12-19-bateria-b PASS; sin captura ni medicion pendiente del usuario.

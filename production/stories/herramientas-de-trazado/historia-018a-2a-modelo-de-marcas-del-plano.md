@@ -1,7 +1,7 @@
 # Historia 018a-2a: Modelo de marcas del plano (clase y texto de cada parte, sin Godot)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (r324, 2026-12-19; CA-5 comprobado al adaptar la 018a-2) (creada el 2026-12-19 al bloquear la 018a-2 por arquitectura; ver `## Bloqueo` de la 018a-2)
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: la 018a-2 (r324) comprobó que `src/Game/Tools` no puede nombrar `Simulation.Geometry`, `.Preview` ni `.Roads` (`ArchitectureTests.Game_NamesNoWorkingStateOfTheSimulation`) y que la clave `"tools.reason." + code` rompe `NoLiteralsInCodeTests`. La solución es un modelo en `Presentation`.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 3 (validez a la vista, nunca solo por color) · **ADR**: ADR-0011, ADR-0017, ADR-0027 (aprobados)
@@ -53,3 +53,6 @@ Pasada propia tras el filtro (`comprobar-premisas`, batería rápida): sin halla
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A; lo visible es la 018a-2)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria-b.md (commit cc04f63f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-19: revision independiente previa APROBADA, bateria completa 2026-12-19-bateria-b PASS; sin captura ni medicion pendiente del usuario.

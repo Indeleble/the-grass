@@ -1,7 +1,7 @@
 # Historia 019: Consultar un sitio: selección del punto y modelo de la ficha
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -68,3 +68,6 @@ N/A — implementar contra los criterios de aceptación.
 Fecha: 2026-12-19 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: SiteInspection.cs, ISiteSection.cs, GroundSection.cs
 1. `SiteInspection.Selected` cierra la ficha al leerse con una herramienta activa; si una herramienta se abre y se cierra sin ninguna lectura entre medias, la ficha sigue abierta — Consecuencia: la ficha podría reaparecer tras usar una herramienta si la vista no la lee cada fotograma — Propuesta: deuda (disparador: cableado de 020, donde la vista lee la ficha cada fotograma; si no, un evento `Changed` en `ToolSelector`).
 2. `Selected` muta estado al leerse (un getter con efecto) — Consecuencia: lectura menos obvia para quien mantenga el código — Propuesta: se resuelve junto con la 1.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria-b.md (commit cc04f63f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-19: revision independiente previa APROBADA, bateria completa 2026-12-19-bateria-b PASS; sin captura ni medicion pendiente del usuario.

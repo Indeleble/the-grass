@@ -1,7 +1,7 @@
 # Historia 034: Las dos claves de la región, obligatorias en el registro
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (2026-12-19)
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: XS
@@ -71,3 +71,6 @@ Una pasada (sesión autora, filtro sin modelo pasado: premisas y batería). Camb
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (No cambia el estado: basta el punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria-b.md (commit cc04f63f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-19: revision independiente previa APROBADA, bateria completa 2026-12-19-bateria-b PASS; sin captura ni medicion pendiente del usuario.
