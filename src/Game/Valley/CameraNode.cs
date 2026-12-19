@@ -35,7 +35,7 @@ public partial class CameraNode : Camera3D
     }
 
     /// <summary>The valley exists: the camera stands over its centre, as the data of the camera say, and listens.</summary>
-    public void Attach(TerrainHeightSampler ground, WaterCeilingMirror water, TerrainHeightLayout layout, HostedGame game)
+    public void Attach(TerrainHeightSampler ground, IWaterSurfaceView water, TerrainHeightLayout layout, HostedGame game)
     {
         var settings = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
         var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
