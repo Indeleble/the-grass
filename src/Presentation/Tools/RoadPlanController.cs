@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
@@ -33,11 +34,16 @@ public sealed class RoadPlanController
     private readonly CaptureBuilder _capture;
     private readonly RoadToolWorld _world;
 
-    // Null if the game has no rules: nothing can be evaluated or sent.
+    // Null if the game has no rules or no road types: nothing can be evaluated or sent.
     private readonly RoadTool? _tool;
 
     private long _askedVersion = -1;
+    private CaptureSignature _askedSignature;
     private bool _stale;
+
+    // The chunks of the plan as the view sees it, kept for the version they were worked out for.
+    private int _chunksVersion = -1;
+    private ImmutableArray<int> _seenChunks = [];
     private ConfirmationOutcome? _unavailable;
 
     public RoadPlanController(ToolPlan plan, CaptureBuilder capture, OrderTracker orders, RoadToolWorld world)
@@ -47,7 +53,7 @@ public sealed class RoadPlanController
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
         (_plan, _capture, _world) = (plan, capture, world);
-        _tool = world.Rules is { } rules ? ToolOf(rules, orders) : null;
+        _tool = world.Rules is { Types.IsDefaultOrEmpty: false } rules ? ToolOf(rules, orders) : null;
     }
 
     public ToolPlan Plan => _plan;
@@ -69,15 +75,17 @@ public sealed class RoadPlanController
         }
 
         _tool.Confirmation.Poll();
-        if (_askedVersion != _plan.Version || _stale)
+        if (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged()))
         {
             Ask(_tool);
         }
 
+        _stale = false;
+
         _tool.Seen.Collect();
     }
 
-    /// <summary>The view took a publication: what the plan is evaluated against has changed.</summary>
+    /// <summary>The view took a publication: what the plan is evaluated against may have changed.</summary>
     public void PublicationApplied() => _stale = true;
 
     public void Confirm()
@@ -96,7 +104,7 @@ public sealed class RoadPlanController
 
     /// <returns><paramref name="current"/> with the chunks of the plan, so that the replica receives them.</returns>
     public ViewInterest Declare(ViewInterest current) =>
-        _capture.Declare(ChunksOf(PlanConfirmation.StrokesSeen(_plan)), current);
+        _capture.Declare(SeenChunks().AsSpan(), current);
 
     private RoadTool ToolOf(IRoadRulesReader rules, OrderTracker orders)
     {
@@ -106,33 +114,47 @@ public sealed class RoadPlanController
         var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
         var revalidation = new PreviewQuery<RoadPlan>(
             new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
-        var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(_plan.Strokes));
+        var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(ChunksOf(_plan.Strokes)));
 
         return new RoadTool(assembler, seen, new PlanConfirmation(_plan, assembler, ports, orders));
     }
 
+    private bool WhatItReadsChanged() => _capture.Signature(SeenChunks().AsSpan()) != _askedSignature;
+
     private void Ask(RoadTool tool)
     {
-        (_askedVersion, _stale) = (_plan.Version, false);
-        var strokes = PlanConfirmation.StrokesSeen(_plan);
-        var assembled = tool.Assembler.Assemble(strokes);
+        _askedVersion = _plan.Version;
+        var chunks = SeenChunks();
+        _askedSignature = _capture.Signature(chunks.AsSpan());
+        var assembled = tool.Assembler.Assemble(PlanConfirmation.StrokesSeen(_plan));
         if (!assembled.Plan.Sections.IsEmpty)
         {
-            tool.Seen.Request(PlanConfirmation.ToolId, _plan.Version, assembled.Plan, CaptureOf(strokes));
+            tool.Seen.Request(PlanConfirmation.ToolId, _plan.Version, assembled.Plan, CaptureOf(chunks));
         }
     }
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
-    private PreviewCapture CaptureOf(IReadOnlyList<PlanStroke> strokes)
+    private PreviewCapture CaptureOf(ImmutableArray<int> chunks)
     {
-        var built = _capture.Build(ChunksOf(strokes));
+        var built = _capture.Build(chunks.AsSpan());
         return built.Capture is { } capture
             ? new PreviewCapture(_world.ReadersOf(capture), capture.Step)
             : new PreviewCapture(new MissingReaders(built.Error ?? "No capture."), 0);
     }
 
+    private ImmutableArray<int> SeenChunks()
+    {
+        if (_chunksVersion != _plan.Version)
+        {
+            _seenChunks = ChunksOf(PlanConfirmation.StrokesSeen(_plan));
+            _chunksVersion = _plan.Version;
+        }
+
+        return _seenChunks;
+    }
+
     // The chunks the strokes pass through, also those in the middle of a long segment.
-    private SortedSet<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
+    private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
         var half = Math.Max(1, _world.Shape.ChunkSideCells * GridResolve.CellSizeMm / 2);
@@ -148,7 +170,7 @@ public sealed class RoadPlanController
             }
         }
 
-        return chunks;
+        return [.. chunks];
     }
 
     private void AddBetween(SortedSet<int> chunks, Mm2 from, Mm2 to, int step)

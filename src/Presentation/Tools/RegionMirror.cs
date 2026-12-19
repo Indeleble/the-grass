@@ -64,6 +64,23 @@ public sealed class RegionMirror
     public bool HasArrived(int chunk) =>
         _hasRelief.Contains(chunk) && _hasOccupancy.Contains(chunk) && _hasLock.Contains(chunk) && _hasColumn.Contains(chunk);
 
+    /// <summary>A number that changes when any layer of the chunk does, or when the chunk arrives or is forgotten;
+    /// -1 while the chunk has not arrived.</summary>
+    public long StampOf(int chunk)
+    {
+        if (!HasArrived(chunk))
+        {
+            return -1;
+        }
+
+        var versions = VersionsOf(chunk);
+        return Mix(Mix(Mix(versions.Relief, versions.Column), versions.Occupancy), versions.Lock);
+    }
+
+    /// <summary>Mixes a value into a running 64-bit hash (FNV-1a prime: a technical constant, not a design value).
+    /// It is only compared within a run, never saved.</summary>
+    internal static long Mix(long hash, long value) => unchecked((hash ^ value) * 1_099_511_628_211L);
+
     /// <summary>How many fills deep the columns of the replica may be.</summary>
     public int FillDepths => _fills.Length;
 
@@ -147,7 +164,8 @@ public sealed class RegionMirror
         var ground = new ChunkGroundLayers(
             _relief.Chunk(chunk).ToArray(), _occupancy.Chunk(chunk).ToArray(), _columnLock.Chunk(chunk).ToArray());
 
-        return new CapturedChunk(new TerrainChunk(chunk), ground, column);
+        // The arrays are copies made here, so the capture takes them without copying again.
+        return CapturedChunk.TakingOwnership(new TerrainChunk(chunk), ground, column);
     }
 
     private readonly record struct ChunkVersions(long Relief, long Column, long Occupancy, long Lock);

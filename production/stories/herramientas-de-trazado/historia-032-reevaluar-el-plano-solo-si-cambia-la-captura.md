@@ -1,7 +1,7 @@
 # Historia 032: Reevaluar el plano solo si cambia la captura
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -47,7 +47,31 @@ N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
 **Exigido**: test xUnit escrito antes que la implementación, con firmas que compilan (`Signature` devolviendo siempre una constante, `Declare` como hoy).
-**Fallo inicial**: esperado — CA-H032-1: `Assert.Same() Failure: Values are not the same instance`; CA-H032-4: `Assert.Equal() Failure` en el número de consultas lanzadas (esperado 0 tras la publicación sin cambios, real 1).
+**Fallo inicial** (commit b6df5eee): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CaptureBuilderTests|FullyQualifiedName~RoadPlanControllerTests"` y `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CaptureReadersTests"`:
+- CA-H032-1 `Declare_TheSameRegionAgain_…`: `Assert.Same() Failure: Values are not the same instance`.
+- CA-H032-2 `Declare_EveryFrameWithThePlanStill_PublishesBetweenStepsOnlyTheFirstTime`: `Expected: [True, False, False, False] Actual: [True, True, True, True]`.
+- CA-H032-3 `Signature_ChangesWhenAChunkArrivesOrIsEdited_…`: `Assert.NotEqual() Failure: Values are equal` (la firma de relleno es constante).
+- CA-H032-4 `APublicationThatChangesNothingThePlanReads_AsksNothing`: `Assert.Equal() Failure: Expected: [7] Actual: [7, 8]`. `AChunkThatArrivesAfterAFailedQuery_AsksAgain` pasa ya (se pregunta siempre): queda como test de regresión de que la firma no se come la nueva consulta.
+- CA-H032-5 `Declare_TheSameStrokeAgain_ReservesNoMemory`: `Assert.Equal() Failure: Expected: 0 Actual: 64800`; `CapturedChunk_TakingOwnership_…`: `Expected: 12345 Actual: 100000` (el relleno copiaba).
+
+**Verde final** (commit 8e564566): rápidas (`Category!=Slow`) Presentation 1730 y Simulation 8599 pasan; lentas de `Presentation` (8) y `Publication` (1) pasan, `Preview` no tiene ninguna lenta; build sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-premisas.ps1` sin hallazgos. SimCli `--seed 1 --days 1` (Release, una ejecución al terminar la cadena 032+033): día 1 12:00 `b8dd4e089ab7259d` y 24:00 `85298827815ebb70`, sin cambio.
+
+## Criterios
+- [x] CA-H032-1 — `CaptureBuilderTests.Declare_TheSameRegionAgain_…`
+- [x] CA-H032-2 — `CaptureBuilderTests.Declare_EveryFrameWithThePlanStill_…` (con `PublisherRegistry` real)
+- [x] CA-H032-3 — `CaptureBuilderTests.Signature_…`
+- [x] CA-H032-4 — `RoadPlanControllerTests.APublicationThatChangesNothingThePlanReads_AsksNothing` y `AChunkThatArrivesAfterAFailedQuery_AsksAgain`
+- [x] CA-H032-5 — `CaptureBuilderTests.Declare_TheSameStrokeAgain_ReservesNoMemory` (0 bytes en 100 llamadas) y `CaptureReadersTests.CapturedChunk_TakingOwnership_…`
+- [x] CA-H032-6 — los tests de 015a y 015b-3 siguen en verde; hash del día 1 sin cambio (SimCli, arriba).
+
+## Desviaciones y decisiones
+- `Declare`, `Build` y `Signature` reciben `ReadOnlySpan<int>` (no `IEnumerable<int>`) para no asignar; `CaptureBuilder` recuerda la última lista de trozos del trazo y su región, y `RoadPlanController` recuerda los trozos por versión del plano.
+- `CaptureSignature` vive en `CaptureBuilder.cs` (un `record struct`; los objetos publicados se comparan por referencia). Para no pasar de 4 archivos de producción no se creó fichero propio.
+
+## Revisión de código
+Fecha: 2026-12-19 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: RoadPlanController.cs, CaptureBuilder.cs, RegionMirror.cs, WorldCapture.cs (tras el filtro sin modelo: premisas sin hallazgos y batería rápida en verde). Sin defectos.
+1. Ningún test fija por separado que `RegionMirror.Take` copie cada capa una sola vez; solo se prueba que `TakingOwnership` no copia — Consecuencia: volver a `new CapturedChunk(...)` en `Take` duplicaría la copia sin que ningún test falle — Propuesta: medir con SimCli si la réplica llega a ser un punto caliente (018b-2).
+2. `Build` al confirmar usa los trazos sin el que está en curso, y `Declare` los vistos: la caché de una sola entrada de `CaptureBuilder` se reemplaza al alternar — Consecuencia: una asignación puntual al confirmar, sin efecto en el fotograma — Propuesta: sin cambio.
 
 ## Dependencias
 - Depende de: 031 (en serie por `RegionMirror.cs` y `CaptureBuilder.cs`), 029 y 028.

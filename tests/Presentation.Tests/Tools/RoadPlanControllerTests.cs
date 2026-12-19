@@ -41,6 +41,7 @@ public class RoadPlanControllerTests
     private readonly RoadPlanController _controller;
     private long _step;
     private ushort _fillCount;
+    private HashSet<int>? _sent;
 
     public RoadPlanControllerTests()
     {
@@ -93,6 +94,39 @@ public class RoadPlanControllerTests
 
         Assert.Equal([7L, 8L], _evaluator.StepsRead);
         Assert.Equal(8, _controller.View!.CaptureStep);
+    }
+
+    // CA-H032-4: what the plan reads did not change, so nothing is asked.
+    [Fact]
+    public void APublicationThatChangesNothingThePlanReads_AsksNothing()
+    {
+        Publish(7);
+        Draw();
+        _controller.Frame();
+
+        Publish(8, sent: []);
+        _controller.PublicationApplied();
+        _controller.Frame();
+
+        Assert.Equal([7L], _evaluator.StepsRead);
+    }
+
+    // CA-H032-4: the chunk that was missing arrives later, and that is a change.
+    [Fact]
+    public void AChunkThatArrivesAfterAFailedQuery_AsksAgain()
+    {
+        var withoutChunkSix = Enumerable.Range(0, AllChunks).Where(chunk => chunk != 6).ToHashSet();
+        Publish(7, withoutChunkSix);
+        Draw();
+        _controller.Frame();
+        Assert.False(_controller.View!.Succeeded);
+
+        Publish(8, sent: [6]);
+        _controller.PublicationApplied();
+        _controller.Frame();
+
+        Assert.True(_controller.View!.Succeeded);
+        Assert.Equal(8, _controller.View.CaptureStep);
     }
 
     // CA-H025-3
@@ -152,6 +186,23 @@ public class RoadPlanControllerTests
         Assert.Equal(ConfirmationResult.QueryFailed, withoutRules.Outcome!.Result);
         Assert.Empty(_inbox.Submitted);
         Assert.Null(withoutRules.View);
+    }
+
+    // CA-H033-3
+    [Fact]
+    public void WithNoRoadTypes_TheControllerHasNoTool_LikeWithNoRules()
+    {
+        var withoutTypes = NewController(new TestRules { Types = [] });
+        Publish(7);
+        Draw();
+
+        withoutTypes.Frame();
+        withoutTypes.Confirm();
+        withoutTypes.Frame();
+
+        Assert.Null(withoutTypes.View);
+        Assert.Equal(ConfirmationResult.QueryFailed, withoutTypes.Outcome!.Result);
+        Assert.Empty(_inbox.Submitted);
     }
 
     // CA-H025-4
@@ -239,9 +290,10 @@ public class RoadPlanControllerTests
         _plan.FinishStroke();
     }
 
-    private void Publish(long step)
+    // Only the chunks of `sent` go in the publication (all of them by default).
+    private void Publish(long step, HashSet<int>? sent = null)
     {
-        _step = step;
+        (_step, _sent) = (step, sent);
 
         // The fake publishes every chunk, so the interest declares them all: the replica forgets what the region lacks.
         _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [.. Enumerable.Range(0, AllChunks)] });
@@ -255,6 +307,11 @@ public class RoadPlanControllerTests
     {
         for (var chunk = 0; chunk < AllChunks; chunk++)
         {
+            if (_sent is not null && !_sent.Contains(chunk))
+            {
+                continue;
+            }
+
             writer.AddChunk<int>(TerrainViewLayers.Relief, chunk, _step, Filled(100));
             writer.AddRegionChunk<byte>(TerrainViewLayers.Occupancy, chunk, _step, Filled<byte>(2));
             writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnLock, chunk, _step, Filled<byte>(0));
@@ -353,7 +410,7 @@ public class RoadPlanControllerTests
 
         public RoadElevationRules Elevation => throw new NotSupportedException();
 
-        public ImmutableArray<RoadTypeLimits> Types { get; } = [new RoadTypeLimits(0, 1500, 4000)];
+        public ImmutableArray<RoadTypeLimits> Types { get; init; } = [new RoadTypeLimits(0, 1500, 4000)];
 
         public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
     }

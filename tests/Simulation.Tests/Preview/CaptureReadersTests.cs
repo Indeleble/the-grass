@@ -181,6 +181,47 @@ public sealed class CaptureReadersTests
             () => new CapturedChunk(new TerrainChunk(3), ground, column with { FillsByDepth = [] }));
     }
 
+    // CA-H032-5: the layers handed over are kept, not copied again, and are still checked.
+    [Fact]
+    public void CapturedChunk_TakingOwnership_KeepsTheLayersItIsGiven_AndStillChecksThem()
+    {
+        var (ground, column) = LayersOf(new TerrainChunk(0));
+
+        var owned = CapturedChunk.TakingOwnership(new TerrainChunk(0), ground, column);
+        ground.Relief[0] = 12_345;
+
+        Assert.Equal(12_345, owned.Surface(0).Units);
+        Assert.Throws<ArgumentException>(
+            () => CapturedChunk.TakingOwnership(new TerrainChunk(0), ground with { Occupancy = new byte[3] }, column));
+        var (stacked, deepColumn) = LayersOf(new TerrainChunk(3));
+        Assert.Throws<ArgumentException>(
+            () => CapturedChunk.TakingOwnership(new TerrainChunk(3), stacked, deepColumn with { FillsByDepth = [] }));
+    }
+
+    // CA-H033-1: a stroke has two points at least, so a section with no usable axis reads as the line between its nodes.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Section_WithAnAxisOfLessThanTwoDistinctPoints_IsTheStraightLineBetweenItsNodes_AndNeverThrows(int axisPoints)
+    {
+        var (start, end) = (new Mm2(0, 0), new Mm2(10_000, 0));
+        var roads = new PublishedRoadNetwork(
+            [new PublishedRoadNode(1, start, 0), new PublishedRoadNode(2, end, 0)],
+            [new PublishedRoadSection(
+                10, 1, 1, 2, 0, 2_000, PublishedRoadPlanMode.Straight, PublishedRoadProfileMode.FollowTerrain,
+                PublishedRoadSectionState.Cancelled, HasStarted: false, IsCut: false)],
+            [Enumerable.Repeat(start, axisPoints).ToArray()],
+            (1, 1, 64_000, [[10]]));
+        var capture = new WorldCapture(
+            CapturedStep, Shape, [], new CapturedObjects(roads, new PublishedEarthworks([], [], [], [], 0)));
+
+        var stroke = new CaptureRoadReader(capture).Section(new RoadSectionId(10)).Stroke;
+
+        Assert.Equal([start, end], stroke.Points.ToArray().Select(point => point.Position));
+        Assert.Single(stroke.Primitives.ToArray());
+    }
+
     [Fact]
     public void Readers_OfferNoWater_AndNoReadingTheTaxationDoesNotUse()
     {
