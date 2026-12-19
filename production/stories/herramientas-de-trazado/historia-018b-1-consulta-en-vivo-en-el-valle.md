@@ -42,6 +42,7 @@ N/A — implementar contra los criterios de aceptación.
 ## Dependencias
 - Depende de: 013b, 018a-2, 024, 025 y [render 029](../render-del-terreno-y-camara/historia-029-viewmirror-tolera-capas-que-no-replica.md); **A1/A2 hechas**: [028](historia-028-region-de-la-replica-no-pierde-trozos-de-version-vieja.md), [029](historia-029-la-replica-olvida-lo-que-el-publicador-olvido.md), [030](historia-030-tope-de-la-columna-y-margen-de-la-region-en-datos.md) y [031](historia-031-topes-de-la-captura-y-build-sin-excepciones.md) (revisión r294; 030 da los valores de `marginChunks` y `fillDepths` que esta historia lee para construir `CaptureBuilder`). Ninguna historia se monta sobre la 015b-3 mientras 028–031 sigan abiertas (práctica 3 de épica).
 - En serie por `ValleyView.cs` con 017a, 018a-1 y las de render que lo tocan.
+- **Nota de la 017b (2026-12-19)**: el panel recibe un `PlanSummary` neutro porque `Game` no puede nombrar `TheGrass.Simulation.Preview`. Falta la conversión `PreviewResult → PlanSummary` en `src/Presentation/Tools` (con su test); se hace aquí o en una historia pequeña previa (contar archivos). Con ella se toman las 4 capturas pendientes de la 017b (resultado inyectado, «Calculando…», consulta fallida y diálogo de descartar).
 - Desbloquea: 018b-2.
 
 ## Definición de hecho (copiada de CLAUDE.md)

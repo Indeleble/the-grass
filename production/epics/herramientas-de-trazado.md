@@ -65,7 +65,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 017 | [Selector y panel de herramientas](../stories/herramientas-de-trazado/historia-017-selector-y-panel-de-herramientas.md) | Game | UI | Partida | en 017a y 017b |
 | 017p ★ | [Los perfiles de entrada de las herramientas, en datos](../stories/herramientas-de-trazado/historia-017p-perfiles-de-herramienta-en-datos.md) | Content (datos) | Datos | Hecha | 019b-1 (Hecha) |
 | 017a ★ | [Selector de herramientas](../stories/herramientas-de-trazado/historia-017a-selector-de-herramientas.md) | Game | UI | Implementada (capturas CA-H017a-4 pendientes) | 010; render 018 (Hecha), 019a (Implementada); en serie con render 019b |
-| 017b ★ | [Panel de la herramienta, con sus textos](../stories/herramientas-de-trazado/historia-017b-panel-de-la-herramienta.md) | Game | UI | Lista | 011, 012, 017a |
+| 017b ★ | [Panel de la herramienta, con sus textos](../stories/herramientas-de-trazado/historia-017b-panel-de-la-herramienta.md) | Game | UI | Implementada (capturas por revisar; faltan la conversión `PreviewResult → PlanSummary` y 4 capturas con datos, en 018b-1) | 011, 012, 017a |
 | 018 | [Trazar y confirmar un camino en el valle](../stories/herramientas-de-trazado/historia-018-trazar-y-confirmar-un-camino-en-el-valle.md) | Game | UI | Partida | en 018a y 018b |
 | 018a | [Trazar y dibujar el plano de un camino](../stories/herramientas-de-trazado/historia-018a-dibujar-el-plano-de-un-camino.md) | Game | UI | Partida | en 018a-1 y 018a-2 |
 | 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Lista | 017b, render 019b; arreglos 028–031 |
