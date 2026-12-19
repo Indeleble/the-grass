@@ -1,7 +1,7 @@
 # Historia 018b-1: La consulta del plano, en vivo en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 013b, 018a-2, 024, 025, render 029 y 028–031)
+> **Estado**: Partida el 2026-12-19 en 018b-1a (conversión y réplica) y 018b-1b (sesión en el valle) tras el recuento real de la sesión r342 (8 archivos, más de 5). Esta ficha queda como índice y como fuente del recuento.
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
