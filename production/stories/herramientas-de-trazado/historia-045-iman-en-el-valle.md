@@ -1,0 +1,40 @@
+# Historia 045: El imán en el valle: anillo del radio real, anuncio y Alt
+
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
+> **Estado**: Bloqueada (espera a 043 y 044)
+> **Capa**: Presentación
+> **Tipo**: UI
+> **Estimación**: M
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-19
+
+## Contexto
+**Origen**: análisis `production/informes/revisiones/analisis-caminos-2026-12-19.md`: «no hay imán ni feedback de snap». `RoadToolNode` (`src/Game/Tools/RoadToolNode.cs:97-115`) solo atiende el clic y la tecla Intro: no sigue el cursor ni lee Alt. `controls.jsonc` no tiene contexto de nivel 4 para Trazar ni las teclas Alt y Mayús en `inputs` (`data/game/controls/controls.jsonc:19-37`).
+**Especificación**: `interfaz/herramientas-de-trazado` (aprobada), regla 2 (acciones «Alternar imán · Suspender imán (mantener)», contexto Trazar, nivel 4; alternativa a mantener pulsado, regla 2c), regla 9 (el imán vuelve a activarse al abrir la herramienta), regla 11, Requisitos visuales «Imán y uniones» («el punto de enganche se marca con un anillo del radio real del imán y el anuncio de la regla 11, icono y texto»), Parámetros (nota de `distancia_iman_px`: «el anillo del imán se dibuja con su radio real») y Requisitos de interfaz «Accesibilidad» (imán que se puede desactivar).
+**ADR**: ADR-0011 (aprobado): entrada por acciones con nombre y lógica sin Godot; ADR-0017 (aprobado) D9 (marcas en el mundo: sin sombreado, sin niebla, con desplazamiento de profundidad; nunca solo por color).
+**Ensamblado**: Game · **APIs de Godot**: `MeshInstance3D`/`ImmediateMesh`, `Label3D`
+
+## Criterios de aceptación
+- [ ] CA-H045-1: con Trazar activo, cada fotograma en que el cursor o la cámara se mueven `RoadToolNode` pide el punto resuelto a la 043 (sin reservar memoria por fotograma); sin punto bajo el cursor no hay anillo ni anuncio.
+- [ ] CA-H045-2: con ancla, un anillo marca el punto de enganche con el radio real del imán en el suelo (el mayor de `magnet_distance_px` convertido a metros en ese punto y el mínimo en metros); y junto a él, el icono y el texto del anuncio de la 044. Sin ancla, ni anillo ni anuncio.
+- [ ] CA-H045-3: mientras se mantiene Alt («suspender imán») no hay enganche; la acción «alternar imán» lo apaga y lo enciende (alternativa a mantener, regla 2c), y al cerrar y abrir la herramienta vuelve activado. `controls.jsonc` añade a `inputs` las teclas Alt, el contexto de Trazar (nivel 4) en el perfil `roads_draw` y las dos acciones con la asignación de `interfaz/camara-y-controles`, regla 19 (I: alternar imán; Alt mantenida: suspender; Alt es un estado, no un modificador, regla 16 de esa especificación, línea 161).
+- [ ] CA-H045-4 (captura, la revisa el usuario): con un camino del plano ya puesto, el cursor cerca de su extremo (prolongar), de un nodo intermedio (unión a nodo), a mitad de tramo (T) y cruzándolo (X); y con Alt pulsado (sin anillo). Semilla anotada.
+
+**Qué debe mirar el usuario en la captura**: que el anillo se ve sin tapar el camino, del tamaño en que de verdad engancha; que el icono y el texto dicen qué pasará antes de hacer clic; que con Alt el cursor deja de pegarse; y que se distingue sin color (forma del icono y texto).
+
+## Archivos
+Producción: 4, recontados contra `a79dbf7d`.
+- src/Game/Tools/MagnetMarker.cs (nuevo: anillo e icono con texto)
+- src/Game/Tools/RoadToolNode.cs (cursor por fotograma, Alt y la acción de alternar)
+- data/game/controls/controls.jsonc (teclas, contexto de Trazar y acciones)
+- src/Game/Valley/ValleyView.cs (pasa la red publicada y los parámetros de la 042 a la herramienta; permiso P-S, D128)
+
+## Dependencias
+- Depende de: 043 y 044; 040 (comparte `RoadToolNode.cs`: en serie). En serie por `ValleyView.cs` con render 020, 023b, 023c y 026 y con 018b-1b.
+- Desbloquea: 046.
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Presentación pura: captura; la lógica es de la 043 y la 044.)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
