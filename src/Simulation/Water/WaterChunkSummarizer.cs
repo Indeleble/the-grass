@@ -12,6 +12,9 @@ public sealed class WaterChunkSummarizer
     // The summary of each chunk when it was left out; only the entries of the chunks left out are read.
     private readonly ChunkWater[] _still;
 
+    // What Summarize hands back, the same array every step (m2 of the review r354).
+    private readonly ChunkWater[] _chunks;
+
     /// <param name="shape">The grid of the solver.</param>
     /// <param name="bed">The effective bed of every cell in water units of depth; the solver edits it.</param>
     internal WaterChunkSummarizer(GridShape shape, long[] bed)
@@ -19,6 +22,7 @@ public sealed class WaterChunkSummarizer
         _shape = shape;
         _bed = bed;
         _still = new ChunkWater[shape.ChunkCount];
+        _chunks = new ChunkWater[shape.ChunkCount];
     }
 
     /// <summary>
@@ -55,29 +59,39 @@ public sealed class WaterChunkSummarizer
     /// </summary>
     internal void Still(int chunk, WaterState state) => _still[chunk] = Of(_shape, _bed, chunk, state);
 
-    /// <summary>The chunks left out read as they were left; a dry one reads as an empty summary.</summary>
+    /// <summary>
+    /// The chunks left out read as they were left; a dry one reads as an empty summary. The array is the summarizer's
+    /// own, filled again by the next call: whoever keeps it copies it, as <see cref="WaterChunkSummary"/> does.
+    /// </summary>
     internal ChunkWater[] Summarize(ActiveChunks active, WaterState state)
     {
-        var chunks = (ChunkWater[])_still.Clone();
+        Array.Copy(_still, _chunks, _chunks.Length);
         for (var i = 0; i < active.Count; i++)
         {
-            chunks[active[i]] = Of(_shape, _bed, active[i], state);
+            _chunks[active[i]] = Of(_shape, _bed, active[i], state);
         }
 
-        return chunks;
+        return _chunks;
     }
 
+    // The cells walked here rather than through a delegate, which would be a closure per chunk and step (m2 of r354).
     private static ChunkWater Of(GridShape shape, long[] bed, int chunk, WaterState state)
     {
         var summary = default(ChunkWater);
-        shape.ForEachCellOf(chunk, cell =>
+        var side = shape.ChunkSideCells;
+        var first = shape.FirstCellOf(chunk);
+        for (var row = 0; row < side; row++)
         {
-            var water = state.WaterAt(new CellIndex(cell));
-            if (water > 0)
+            var start = first + (row * shape.WidthCells);
+            for (var cell = start; cell < start + side; cell++)
             {
-                summary = With(summary, bed[cell], water);
+                var water = state.WaterAt(new CellIndex(cell));
+                if (water > 0)
+                {
+                    summary = With(summary, bed[cell], water);
+                }
             }
-        });
+        }
 
         return summary;
     }

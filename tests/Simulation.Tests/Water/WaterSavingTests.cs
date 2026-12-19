@@ -26,6 +26,9 @@ public sealed class WaterSavingTests
     private const int CellCountOffset = sizeof(long);
     private const int FirstCellOffset = CellCountOffset + sizeof(int);
 
+    // After the 8 × 8 cells, the number of faces and the flow of face 0.
+    private const int FirstRemainderOffset = FirstCellOffset + (8 * 8 * sizeof(int)) + sizeof(int) + sizeof(double);
+
     // CA-22d. At 3 before the storm, at 7 with the sheet asked for at 6 and not yet published, at 10 with it
     // published; with requests asked between steps at every cut.
     [Theory]
@@ -155,6 +158,43 @@ public sealed class WaterSavingTests
         using var target = Scripted();
 
         Assert.Throws<InvalidDataException>(() => Import(target, exported, target.Water.State.StateVersion));
+    }
+
+    // CA-H050-1: a remainder of a whole unit or more is a corrupt save, not an overflow steps later in FaceCarry.
+    [Theory]
+    [InlineData(WaterKernelCoefficients.RemainderScale)]
+    [InlineData(-WaterKernelCoefficients.RemainderScale)]
+    [InlineData(int.MinValue)]
+    public void SectionWithARemainderOfAWholeUnitOrMore_Fails(int remainder)
+    {
+        using var saved = Scripted();
+        saved.Run(3);
+        var exported = SavableStateRoundTrip.Exported(saved.Water.State);
+        BinaryPrimitives.WriteInt32LittleEndian(exported.AsSpan(FirstRemainderOffset), remainder);
+        using var target = Scripted();
+        var before = SavableStateRoundTrip.Exported(target.Water.State);
+
+        var error = Assert.Throws<InvalidDataException>(
+            () => Import(target, exported, target.Water.State.StateVersion));
+
+        Assert.Contains("remainder", error.Message, StringComparison.Ordinal);
+        Assert.Equal(before, SavableStateRoundTrip.Exported(target.Water.State));
+    }
+
+    [Theory]
+    [InlineData(WaterKernelCoefficients.RemainderScale - 1)]
+    [InlineData(-(WaterKernelCoefficients.RemainderScale - 1))]
+    public void SectionWithTheLargestRemainderBelowAWholeUnit_Loads(int remainder)
+    {
+        using var saved = Scripted();
+        saved.Run(3);
+        var exported = SavableStateRoundTrip.Exported(saved.Water.State);
+        BinaryPrimitives.WriteInt32LittleEndian(exported.AsSpan(FirstRemainderOffset), remainder);
+        using var target = Scripted();
+
+        Import(target, exported, target.Water.State.StateVersion);
+
+        Assert.Equal(exported, SavableStateRoundTrip.Exported(target.Water.State));
     }
 
     private static void Import(TestWorld target, ReadOnlyMemory<byte> section, int savedStateVersion) =>

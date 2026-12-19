@@ -33,7 +33,16 @@ public sealed class WaterState
 
     internal int RemainderAt(FaceIndex face) => _remainders[face.Value];
 
+    // Unchecked: the solver writes it every substep, and FaceCarry always leaves it below a whole unit.
     internal void SetRemainder(FaceIndex face, int remainder) => _remainders[face.Value] = remainder;
+
+    /// <summary>A remainder from outside the solver, such as a save, refused if it is a whole unit or more.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A remainder of 2³⁰ or more in absolute value.</exception>
+    internal void LoadRemainder(FaceIndex face, int remainder)
+    {
+        ThrowIfNotARemainder(remainder);
+        SetRemainder(face, remainder);
+    }
 
     // A cell with the water of another state and its two faces still.
     internal void StillCell(int cell, WaterState water)
@@ -72,12 +81,18 @@ public sealed class WaterState
     /// value is rejected.
     /// </summary>
     /// <exception cref="ArgumentException">A buffer that is not the length of the map.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">Negative water, or a flow that is not finite.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Negative water, a flow that is not finite, or a remainder of a whole unit or more.
+    /// </exception>
     public void LoadFrom(int[] water, uint[] flowBits, int[] remainders)
     {
         ThrowIfNotTheMap(water, flowBits, remainders);
         ThrowIfAnyNegative(water);
         ThrowIfAnyNotFinite(flowBits);
+        foreach (var remainder in remainders)
+        {
+            ThrowIfNotARemainder(remainder);
+        }
 
         water.CopyTo(_water, 0);
         CopyBits(flowBits, _flows);
@@ -106,6 +121,15 @@ public sealed class WaterState
         foreach (var units in water)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(units, nameof(water));
+        }
+    }
+
+    // FaceCarry adds a remainder and a fraction, both below 2³⁰ in absolute value, so that the sum fits in an int.
+    private static void ThrowIfNotARemainder(int remainder)
+    {
+        if (remainder <= -WaterKernelCoefficients.RemainderScale || remainder >= WaterKernelCoefficients.RemainderScale)
+        {
+            throw new ArgumentOutOfRangeException(nameof(remainder), remainder, "A remainder is a whole unit or more.");
         }
     }
 

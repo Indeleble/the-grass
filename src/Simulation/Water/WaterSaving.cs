@@ -146,7 +146,8 @@ internal sealed partial class WaterStateHashing : ISavableState
                 throw WaterSectionFormat.Corrupt("flow", flow);
             }
 
-            state.SetRemainder(face, reader.ReadInt32());
+            var remainder = reader.ReadInt32();
+            WaterSectionFormat.Accepted(() => state.LoadRemainder(face, remainder), "remainder", remainder);
         }
 
         return state;

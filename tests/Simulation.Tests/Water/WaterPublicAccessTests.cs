@@ -78,6 +78,38 @@ public sealed class WaterPublicAccessTests
             () => state.LoadFrom(water, new uint[Shape.FaceCount], new int[Shape.FaceCount]));
     }
 
+    // CA-H050-1: a remainder is a fraction of a unit, below 2³⁰ in absolute value; FaceCarry overflows otherwise.
+    [Theory]
+    [InlineData(WaterKernelCoefficients.RemainderScale)]
+    [InlineData(-WaterKernelCoefficients.RemainderScale)]
+    [InlineData(int.MinValue)]
+    public void LoadingARemainderOfAWholeUnitOrMore_IsRejected(int remainder)
+    {
+        var state = new WaterState(Shape);
+        var remainders = new int[Shape.FaceCount];
+        remainders[^1] = remainder;
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => state.LoadFrom(Ones(Shape.CellCount), new uint[Shape.FaceCount], remainders));
+        Assert.Equal(0, state.WaterAt(new CellIndex(0)));
+    }
+
+    [Theory]
+    [InlineData(WaterKernelCoefficients.RemainderScale - 1)]
+    [InlineData(-(WaterKernelCoefficients.RemainderScale - 1))]
+    public void LoadingTheLargestRemainderBelowAWholeUnit_IsAccepted(int remainder)
+    {
+        var state = new WaterState(Shape);
+        var remainders = new int[Shape.FaceCount];
+        remainders[^1] = remainder;
+        state.LoadFrom(Ones(Shape.CellCount), new uint[Shape.FaceCount], remainders);
+
+        var copied = new int[Shape.FaceCount];
+        state.CopyTo(new int[Shape.CellCount], new uint[Shape.FaceCount], copied);
+
+        Assert.Equal(remainder, copied[^1]);
+    }
+
     [Theory]
     [InlineData(-1, 0, 0)]
     [InlineData(0, 1, 0)]

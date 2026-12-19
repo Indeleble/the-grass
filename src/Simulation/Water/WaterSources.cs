@@ -26,7 +26,7 @@ public enum WaterArrivalKind
 /// <summary>Water that reaches a cell: a transfer, a deposit or a river inflow, at its position in its list.</summary>
 public readonly record struct WaterArrival(WaterArrivalKind Kind, int Position);
 
-/// <summary>What reaches one cell, in the order the twin adds it.</summary>
+/// <summary>What reaches one cell: the transfers, then the deposits, then the river.</summary>
 public sealed record CellWaterArrivals(CellIndex Cell, IReadOnlyList<WaterArrival> Arrivals);
 
 /// <summary>
@@ -64,8 +64,8 @@ public static class WaterSources
     }
 
     /// <summary>
-    /// What reaches each cell in a step, by ascending cell and within a cell in the order the twin adds it: the
-    /// discharges of the transfers, then the deposits, then the river.
+    /// What reaches each cell in a step, by ascending cell and within a cell: the discharges of the transfers, then
+    /// the deposits, then the river. The twin adds them list by list instead; the water of each cell is the same.
     /// </summary>
     public static IReadOnlyList<CellWaterArrivals> ArrivalsByCell(WaterStepInput input)
     {
@@ -194,18 +194,27 @@ public static class WaterSources
             Take(state, ofCell, served);
         }
 
-        // Every extraction is out before anything arrives, whatever the order of the cells.
-        foreach (var toCell in ArrivalsByCell(input))
+        // Every extraction is out before anything arrives. The arrivals go in the order of their lists, not grouped by
+        // cell: the sum of a cell is the same in any order, and the check before the step already grouped them once
+        // and made sure that it fits (m2 of the review r354).
+        for (var i = 0; i < input.Transfers.Count; i++)
         {
-            foreach (var arrival in toCell.Arrivals)
-            {
-                Add(state, toCell.Cell, UnitsOf(arrival, input, served));
-            }
+            Add(state, input.Transfers[i].Destination, served.Transfers[i]);
         }
 
+        Arrive(state, input.Deposits);
+        Arrive(state, input.RiverInflows);
         Fall(state, input.Rain);
 
         return served;
+    }
+
+    private static void Arrive(WaterState state, IReadOnlyList<WaterDeposit> deposits)
+    {
+        for (var i = 0; i < deposits.Count; i++)
+        {
+            Add(state, deposits[i].Cell, deposits[i].Units);
+        }
     }
 
     // The climate is regional and uniform: its one region covers every cell.
@@ -284,11 +293,6 @@ public static class WaterSources
         Share(ofCell.Requests, total, requested, served);
         state.SetWater(ofCell.Cell, water - total);
     }
-
-    private static int UnitsOf(WaterArrival arrival, WaterStepInput input, ServedWater served) =>
-        arrival.Kind == WaterArrivalKind.Transfer
-            ? served.Transfers[arrival.Position]
-            : RequestedUnitsOf(arrival, input);
 
     // Each entry gets its fraction rounded down, and the units left over go one by one in canonical order. A
     // cell that serves everything leaves none over.
