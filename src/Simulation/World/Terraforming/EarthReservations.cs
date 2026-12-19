@@ -186,6 +186,8 @@ public sealed class EarthReservations(
         var kept = committed.Where(one => one.Variant.ResourceId == earth).ToList();
         var candidates = new List<Candidate>();
         var sums = new Dictionary<(SiteId, LotVariant), long>();
+        // A map's enumeration order is not a contract: the order of first appearance is kept apart.
+        var firstSeen = new List<(SiteId, LotVariant)>();
         foreach (var piece in kept)
         {
             var lot = LotOf(sources, piece);
@@ -195,6 +197,11 @@ public sealed class EarthReservations(
             }
 
             var key = (piece.Site, piece.Variant);
+            if (!sums.ContainsKey(key))
+            {
+                firstSeen.Add(key);
+            }
+
             var before = sums.GetValueOrDefault(key);
             var after = before + piece.Quantity;
             sums[key] = after;
@@ -210,8 +217,9 @@ public sealed class EarthReservations(
             }
         }
 
-        foreach (var ((site, variant), sum) in sums)
+        foreach (var (site, variant) in firstSeen)
         {
+            var sum = sums[(site, variant)];
             var free = storage.ReservableAt(site, variant);
             var completed = ((sum + free) / CubicCentimetresPerUnit)
                 - (sum / CubicCentimetresPerUnit) - (free / CubicCentimetresPerUnit);
