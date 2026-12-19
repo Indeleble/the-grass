@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.World.Terrain;
 
@@ -11,9 +13,12 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <summary>Applies <see cref="ApplySegmentCommand"/>: all the cells of the segment or none.</summary>
 public sealed class ApplySegmentHandler(
     ITerrainReader terrain, ITerrainEditor editor, WorkOrders orders, StockpileSurplus surplus, IStorageSites storage,
-    TerraformingParameters parameters, ClearingOfStores? clearing = null)
+    TerraformingParameters parameters, ClearingOfStores? clearing = null, LiveOutcrops? outcrops = null,
+    IReadOnlyList<Substrate>? substrates = null)
     : ICommandHandler<ApplySegmentCommand>
 {
+    private static readonly Volume PerElevationUnit = new(Outcrops.CubicCentimetresPerUnit);
+
     public CommandResult Validate(in ApplySegmentCommand command, in CommandContext context)
     {
         if (!IsPendingWork(command.Segment, out var segment))
@@ -42,6 +47,11 @@ public sealed class ApplySegmentHandler(
 
         foreach (var edit in EditsOf(segment, command))
         {
+            if (segment.Task == SegmentTask.Cut)
+            {
+                TakeRockFromOutcrops(edit.Cells.Span);
+            }
+
             var volumes = editor.Apply(edit);
 
             // Before the order finishes, so that its own footprint still takes no stockpile.
@@ -76,6 +86,47 @@ public sealed class ApplySegmentHandler(
         }
 
         return 0;
+    }
+
+    // Walks each column as the editor digs it, top down, and hands the outcrop only the intervals of rock, never the
+    // soil (the outcrop clamps them to what is above its base). Read before the edit, while the column is intact.
+    private void TakeRockFromOutcrops(ReadOnlySpan<CellThickness> cut)
+    {
+        if (outcrops is null || substrates is null)
+        {
+            return;
+        }
+
+        foreach (var (cell, thickness) in cut)
+        {
+            if (!outcrops.IsOutcropCell(cell))
+            {
+                continue;
+            }
+
+            var column = terrain.Column(cell);
+            var level = terrain.Surface(cell).Units;
+            var left = thickness;
+            for (var depth = 0; depth < column.FillCount && left > 0; depth++)
+            {
+                // What was laid over the outcrop is not its rock, whatever it is made of (rule 7).
+                var taken = Math.Min(left, column.FillFromTop(depth).Thickness);
+                (level, left) = (level - taken, left - taken);
+            }
+
+            var fromTopLayer = Math.Min(left, column.TopLayerThickness);
+            TakeRock(cell, column.TopLayerSubstrate, level, fromTopLayer, out var inTopLayer);
+            TakeRock(cell, column.BottomSubstrate, level - inTopLayer, left - inTopLayer, out _);
+        }
+    }
+
+    private void TakeRock(CellIndex cell, byte substrate, int top, int units, out int taken)
+    {
+        taken = units;
+        if (units > 0 && substrates![substrate].IsRock)
+        {
+            outcrops!.Cut(cell, new Elevation(top), new Elevation(top - units), PerElevationUnit);
+        }
     }
 
     // Whether the store is empty now. Under water it waits there (rule 14); with no room elsewhere it stays pending,

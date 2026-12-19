@@ -330,6 +330,39 @@ public sealed class SessionTerraformingTests
         Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
     }
 
+    // Story 044 (M1 of its review): the line of Handle that hands the outcrops to the handler is the only thing that
+    // makes a cut of a real game lower their volume; the handler alone cannot tell it was left out.
+    [Fact]
+    public void AConfirmedCutOfRock_OnAnOutcropOfTheGame_LowersItsLiveVolume()
+    {
+        const long initial = 100_000_000;
+        const long perUnit = 400;
+        var session = GameSession.Build(WithRockAndAnOutcropAt(Cell(16, 16), Ground - 10_000, initial));
+        Confirm(session);
+
+        SessionFixture.Run(session, 3);
+
+        Assert.Equal(TargetLevel, session.Terrain.Surface(Cell(16, 16)).Units);
+        var cutUnits = Ground - TargetLevel;
+        Assert.Equal(new Volume(initial - (cutUnits * perUnit)), session.Terraforming.Outcrops.VolumeOf("outcrop-0"));
+    }
+
+    private static SessionRequest WithRockAndAnOutcropAt(CellIndex cell, int baseUnits, long cubicCentimetres)
+    {
+        var request = SessionFixture.Request();
+        var rock = Enumerable.Repeat((byte)1, Side * Side).ToArray();
+        return request with
+        {
+            Terrain = request.Terrain with
+            {
+                SubstrateIds = ["silt", "rock"],
+                TopLayerSubstrate = rock,
+                BottomSubstrate = rock,
+                Outcrops = [Outcrop("outcrop-0", cell, baseUnits, cubicCentimetres)],
+            },
+        };
+    }
+
     private static CellIndex Cell(int x, int z) => new((z * Side) + x);
 
     private static void Confirm(GameSession session) =>

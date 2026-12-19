@@ -133,7 +133,7 @@ internal sealed class SessionTerraforming
         var editor = new TerrainEditor(_terrain);
         queue.RegisterHandler(new ConfirmWorkOrderHandler(_validation, Orders));
         queue.RegisterHandler(new ApplySegmentHandler(
-            _terrain, editor, Orders, _surplus, storage, _parameters, _clearing));
+            _terrain, editor, Orders, _surplus, storage, _parameters, _clearing, Outcrops, _materials.Substrates));
         queue.RegisterHandler(CancelHandler());
         queue.RegisterHandler(new ReserveEarthHandler(_terrain, Orders, _reservations, storage));
         queue.RegisterHandler(new ReleaseEndedOrderHandler(Orders, storage, _materials));
