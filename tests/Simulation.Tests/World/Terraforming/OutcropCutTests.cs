@@ -91,6 +91,40 @@ public sealed class OutcropCutTests
         Assert.Equal(new Volume(InitialVolume), game.Outcrops.VolumeOf("outcrop-0"));
     }
 
+    // m2 of the review: the walk goes from the top layer to the bottom inside one column.
+    [Fact]
+    public void Cut_ThroughSoilOverRockInOneColumn_TakesOnlyTheRockPart()
+    {
+        var game = new Game(Silt, baseBelow: 5 * Metre, bottom: Granite, topLayer: Metre / 2);
+
+        game.Cut(Metre, OutcropCell);
+
+        Assert.Equal(new Volume(InitialVolume - (OneMetreOfCell / 2)), game.Outcrops.VolumeOf("outcrop-0"));
+    }
+
+    [Fact]
+    public void Cut_ThroughASoilFillOverRockInOneColumn_TakesOnlyTheRockPart()
+    {
+        var game = new Game(Granite, baseBelow: 5 * Metre);
+        game.Fill(Metre / 2, OutcropCell, Silt);
+
+        game.Cut(Metre, OutcropCell);
+
+        Assert.Equal(new Volume(InitialVolume - (OneMetreOfCell / 2)), game.Outcrops.VolumeOf("outcrop-0"));
+    }
+
+    // m1 of the review (rule 7): rock laid over the outcrop is not the rock of the outcrop.
+    [Fact]
+    public void Cut_OfRockFilledOverAnOutcrop_ChangesNoVolume()
+    {
+        var game = new Game(Granite, baseBelow: 5 * Metre);
+        game.Fill(Metre, OutcropCell, Granite);
+
+        game.Cut(Metre, OutcropCell);
+
+        Assert.Equal(new Volume(InitialVolume), game.Outcrops.VolumeOf("outcrop-0"));
+    }
+
     private static ulong Hash(IHashableState state) => new StateHasher([state]).Compute().Total;
 
     private static byte[] Export(LiveOutcrops outcrops)
@@ -121,9 +155,10 @@ public sealed class OutcropCutTests
         private readonly CommandQueue _queue;
         private long _step;
 
-        public Game(byte top, int baseBelow)
+        // A top layer of `topLayer` units over a bottom of another substrate, or one substrate all the way down.
+        public Game(byte top, int baseBelow, byte? bottom = null, int topLayer = 20 * Metre)
         {
-            _terrain = Flat(top);
+            _terrain = Flat(top, bottom ?? top, topLayer);
             Outcrops = Generated(baseBelow);
             var resources = new ResourceState(SurplusDoubles.Catalogue);
             var stockpiles = SurplusDoubles.Empty(resources);
@@ -152,16 +187,21 @@ public sealed class OutcropCutTests
                 new Volume(InitialVolume)),
         ]);
 
-        public void Cut(int depth, CellIndex cell)
+        public void Cut(int depth, CellIndex cell) => Apply(SegmentTask.Cut, -depth, cell, Silt);
+
+        public void Fill(int height, CellIndex cell, byte substrate) =>
+            Apply(SegmentTask.Fill, height, cell, substrate);
+
+        private void Apply(SegmentTask task, int rise, CellIndex cell, byte substrate)
         {
             var order = _orders.Create(
                 [new SegmentDefinition(
-                    SegmentTask.Cut,
+                    task,
                     new Duration(1),
-                    [new TargetCell(cell, new Elevation(_terrain.Surface(cell).Units - depth))])],
+                    [new TargetCell(cell, new Elevation(_terrain.Surface(cell).Units + rise))])],
                 [cell]);
             var segment = _orders.Segments.Of(order)[0];
-            var ticket = _queue.SinkForSystem("works").Emit(new ApplySegmentCommand(segment, Silt, false));
+            var ticket = _queue.SinkForSystem("works").Emit(new ApplySegmentCommand(segment, substrate, false));
             _queue.ApplyPending(++_step);
             Assert.True(_queue.Outcomes.TryGet(ticket, out var outcome));
             Assert.True(outcome.Applied, $"Rejected with {outcome.Reason}.");
@@ -178,7 +218,7 @@ public sealed class OutcropCutTests
             MaxBatterAngleDeg = 25,
         };
 
-        private static TerrainGrid Flat(byte top)
+        private static TerrainGrid Flat(byte top, byte bottom, int topLayer)
         {
             var surface = Enumerable.Repeat(Ground, Side * Side).ToArray();
             return new TerrainGrid(new InitialTerrain
@@ -188,8 +228,8 @@ public sealed class OutcropCutTests
                 Surface = surface,
                 ReferenceSurface = surface,
                 TopLayerSubstrate = Enumerable.Repeat(top, Side * Side).ToArray(),
-                BottomSubstrate = Enumerable.Repeat(top, Side * Side).ToArray(),
-                BottomTop = surface.Select(level => level - (20 * Metre)).ToArray(),
+                BottomSubstrate = Enumerable.Repeat(bottom, Side * Side).ToArray(),
+                BottomTop = surface.Select(level => level - topLayer).ToArray(),
                 Occupancy = new byte[Side * Side],
             });
         }
