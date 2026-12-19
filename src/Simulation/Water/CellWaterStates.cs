@@ -4,12 +4,13 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
 
-/// <summary>The state of a cell for the day (hydrology, «Estados y transiciones»). Flooded comes with historia 026.</summary>
+/// <summary>The state of a cell for the day (hydrology, «Estados y transiciones»).</summary>
 public enum CellWaterState : byte
 {
     Dry,
     Damp,
     Wet,
+    Flooded,
 }
 
 /// <summary>The moisture of the soil by cell, in percent, until the photo of H exists (historia 025).</summary>
@@ -71,7 +72,8 @@ public sealed class CellWaterStates
     internal static int VisibleUnits(double visibleMinDepthM) =>
         (int)Math.Ceiling(Math.Round(visibleMinDepthM * UnitsPerMetre, RoundingDigits));
 
-    internal void Evaluate(WaterSheet photo, ICellMoisture moisture)
+    /// <param name="flood">Which cells are Flooded; none without it.</param>
+    internal void Evaluate(WaterSheet photo, ICellMoisture moisture, FloodStates? flood = null)
     {
         ArgumentNullException.ThrowIfNull(photo);
         ArgumentNullException.ThrowIfNull(moisture);
@@ -82,11 +84,12 @@ public sealed class CellWaterStates
         }
 
         var water = photo.Water.Span;
+        flood?.Evaluate(water, _visibleUnits, _states);
         for (var index = 0; index < _states.Length; index++)
         {
             var cell = new CellIndex(index);
             var visible = water[index] >= _visibleUnits;
-            _states[index] = visible ? CellWaterState.Wet : WithoutSheet(moisture.PercentAt(cell));
+            _states[index] = visible ? WithSheet(index, flood) : WithoutSheet(moisture.PercentAt(cell));
             _daysWithoutSheet[index] = visible ? 0 : OneMoreDay(_daysWithoutSheet[index]);
         }
     }
@@ -120,6 +123,9 @@ public sealed class CellWaterStates
 
     // A cell that never had water stays that way rather than counting from the start of the game.
     private static int OneMoreDay(int days) => days == NeverWet ? NeverWet : days + 1;
+
+    private static CellWaterState WithSheet(int cell, FloodStates? flood) =>
+        flood?.IsFlooded(cell) == true ? CellWaterState.Flooded : CellWaterState.Wet;
 
     private CellWaterState WithoutSheet(double moisturePct) =>
         moisturePct >= _dryMaxMoisturePct ? CellWaterState.Damp : CellWaterState.Dry;
