@@ -85,6 +85,62 @@ msgstr "Calculando…"
 msgid "tools.status.query_failed"
 msgstr "No se pudo comprobar el plano"
 
+#. Class of a part of the plan, written over it next to its pattern (validity is never only a colour).
+msgid "tools.class.buildable"
+msgstr "Se puede construir"
+
+msgid "tools.class.adjusted"
+msgstr "Ajustado"
+
+msgid "tools.class.not_buildable"
+msgstr "No se puede construir"
+
+#. Why a part of the plan is adjusted or cannot be built; one per reason code of the roads evaluator.
+msgid "tools.reason.node_spacing"
+msgstr "Un nodo nuevo está demasiado cerca de otro"
+
+msgid "tools.reason.min_ring"
+msgstr "Un anillo necesita al menos tres nodos"
+
+msgid "tools.reason.overlap"
+msgstr "Toca otro camino sin compartir un nodo"
+
+msgid "tools.reason.junction_angle"
+msgstr "Dos ramales del cruce forman un ángulo demasiado cerrado"
+
+msgid "tools.reason.junction_branches"
+msgstr "El cruce tiene demasiados ramales"
+
+msgid "tools.reason.slope_too_steep"
+msgstr "Demasiada pendiente para este camino"
+
+msgid "tools.reason.terrain_adjustment"
+msgstr "Demasiado lejos del suelo"
+
+msgid "tools.reason.min_radius"
+msgstr "La curva es demasiado cerrada para este camino"
+
+msgid "tools.reason.earthworks_rejected"
+msgstr "No se pueden hacer los movimientos de tierra que necesita"
+
+msgid "tools.reason.adjusted_width"
+msgstr "El ancho se ha dejado dentro de los límites del camino"
+
+msgid "tools.reason.adjusted_height"
+msgstr "Se ha ajustado una altura fija"
+
+msgid "tools.reason.joined_node"
+msgstr "Se une a un nodo cercano"
+
+msgid "tools.reason.reused_road"
+msgstr "Sigue un camino existente y lo reutiliza"
+
+msgid "tools.reason.unfinished_road"
+msgstr "El camino al que se une aún no está terminado"
+
+msgid "tools.reason.off_map"
+msgstr "Sale del mapa"
+
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
 msgstr "Trabajo: {amount, number} h"
