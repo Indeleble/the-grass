@@ -19,5 +19,8 @@ Un archivo de producción: `src/Simulation/Preview/CaptureRoadReader.cs`. Test e
 ## Fallo inicial esperado
 `CaptureReadersTests`: con nodos coincidentes, la aserción «no lanza» falla con `ArgumentException`.
 
+## Evidencias
+- **Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SectionsNear_ASectionWhoseNodesCoincide"` — `CaptureReadersTests.SectionsNear_ASectionWhoseNodesCoincideAndHasNoAxisToSpeakOf_IsLeftOut_AndNeverThrows` (axisPoints 0 y 1) falla por aserción: `Expected: [RoadSectionId { Value = 11 }]` / `Actual: [10, 11]`. La consulta aún da el tramo degenerado, cuya lectura (`Section(10)`) lanza `ArgumentException` en `new Stroke`; quien consume (`RoadPlanTopology.Near`) llama a `Section` por cada id de la consulta.
+
 ## Definición de hecho
 Build sin warnings y tests en verde. El historial muestra el test antes que la implementación. Cambia la simulación solo en lectura de la captura: el hash no cambia; basta el punto del día 1 12:00.
