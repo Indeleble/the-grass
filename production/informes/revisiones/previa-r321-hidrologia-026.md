@@ -74,5 +74,15 @@
   - **Escenario**: la crecida de 50 000 celdas del hallazgo 1, con unas 10-25 zonas por celda, genera de 0,5 a 1,2 millones de objetos efímeros en el paso diario, justo la basura de LINQ que el hallazgo 1 pedía quitar.
   - **Arreglo**: `into.AddRange(_sorted.AsSpan(start, count))` (se elige la extensión de .NET 8) o un `for`. Si se quiere red, un test con `GC.GetAllocatedBytesForCurrentThread` alrededor de `TryGetAt` tras calentar.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Segundo repaso (2026-12-19, sesión r340-repaso2-r321, solo lectura; `d5752dce..83324d98`; sin compilar ni pasar tests)
+- **4 [MENOR] reserva por zona: CERRADO.**
+  - **Sobrecarga**: todos los `.csproj` son `net8.0`. `ReadOnlySpan<T>` es un `ref struct` y no se convierte a `IEnumerable<T>`, así que el método de instancia no es aplicable y se elige `CollectionExtensions.AddRange(this List<T>, ReadOnlySpan<T>)` (.NET 8, `System.Collections.Generic`, ya importado).
+  - **Alias**: el span se toma sobre `_sorted`, que no se toca después del constructor; se copia en `_ring`, otra lista; y no sale de la expresión.
+  - **Test**: 2000 puntos con zonas de 60 m (30 puntos; la última tiene 20) y la fila a 20 m, de modo que cada celda recorre los anillos 0-2 (5 zonas, 150 puntos y como mucho 60 por anillo). La primera mitad lleva `_seen` y `_ring` a su capacidad máxima e instancia y compila las mismas rutas; la segunda no supera esas cuentas.
+  - **Estabilidad**: `GetAllocatedBytesForCurrentThread` es exacto y solo cuenta el hilo del test, que es síncrono. El JIT por niveles y el OSR reservan memoria nativa, no del montón gestionado. La carga de otras sesiones no interviene, así que no veo causa de intermitencia, salvo que se ejecute con instrumentación de cobertura.
+  - **Fallo inicial**: 157 760 B / 1000 celdas ≈ 4,93 encajonados de 32 B (`ArraySegment`: cabecera + referencia + dos `int`), que cuadra con 5 zonas por celda y menos en el extremo. El test va antes que el arreglo (`d5752dce` → `bf811758`).
+- **Resultado**: el test de igualdad con la fuerza bruta (meandro y 5 tolerancias) no cambia; el diff de tests solo añade líneas.
+- **Ficha y comentarios**: el comentario de `AddRing` dice la verdad. `## Revisión de código` y las `## Evidencias` (con su «Verde final (tras el repaso)») recogen el hallazgo 4. **Sin hallazgos nuevos.**
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
