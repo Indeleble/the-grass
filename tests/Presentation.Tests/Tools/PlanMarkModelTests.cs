@@ -128,6 +128,53 @@ public class PlanMarkModelTests
     }
 
     [Fact]
+    public void AFailureForAnotherVersionOfThePlan_SaysCalculating_NotFailed()
+    {
+        var plan = PlanOfStrokes(1);
+        var model = new PlanMarkModel(plan);
+        model.Show(PreviewResult.Failure(PlanId, plan.Version, 0, "failed"));
+
+        plan.PlacePoint(50, 50);
+
+        Assert.Equal([MissingStatusKey], Keys(model.Marks[0]));
+    }
+
+    [Fact]
+    public void TheModelAndTheAssemblerAgreeOnWhichStrokesAreParts()
+    {
+        var plan = new ToolPlan(NodeSpacingMm);
+        plan.PlacePoint(0, 0);
+        plan.FinishStroke();
+        plan.PlacePoint(0, 20);
+        plan.PlacePoint(10, 20);
+        plan.FinishStroke();
+        plan.PlacePoint(0, 40);
+        var model = new PlanMarkModel(plan);
+        model.Show(null);
+
+        var assembled = new RoadPlanAssembler(1000, 1).Assemble([.. PlanConfirmation.StrokesSeen(plan)]);
+
+        Assert.Equal(assembled.Plan.Sections.Length, model.Marks.Count);
+    }
+
+    [Fact]
+    public void TheSamplesBuildOneEvaluationPartPerPartOfTheModel()
+    {
+        var plan = new ToolPlan(NodeSpacingMm);
+        plan.PlacePoint(0, 0);
+        plan.FinishStroke();
+        plan.PlacePoint(0, 20);
+        plan.PlacePoint(10, 20);
+        plan.FinishStroke();
+        plan.PlacePoint(0, 40);
+        plan.PlacePoint(10, 40);
+        var model = new PlanMarkModel(plan);
+        model.Show(PlanMarkSamples.Of("mixed", plan));
+
+        Assert.All(model.Marks, mark => Assert.NotEqual(PlanMarkClass.Unknown, mark.Class));
+    }
+
+    [Fact]
     public void ReadingAgainWithTheSameResultAndPlan_GivesTheSameList()
     {
         var plan = PlanOfStrokes(1);
