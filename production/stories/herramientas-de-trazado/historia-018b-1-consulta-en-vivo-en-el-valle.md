@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/dev-herramientas-018b-1
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-19 (recuento real: 8 archivos; propuesta de corte en `## Archivos`)
 
 ## Contexto
 **Origen**: parte 1 de 2 de la [018b](historia-018b-confirmar-y-seguir-la-orden.md) (D114).
@@ -30,6 +30,23 @@ Producción: 3, con tope de 5.
 - src/Game/Tools/RoadToolSession.cs (nuevo: conecta controlador, nodo y panel)
 - src/Game/Tools/ToolSelectorBar.cs (de 017a: entrega el panel y el nodo)
 - src/Game/Valley/ValleyView.cs (de render 019a: le pasa la partida, la publicación y la región)
+
+### Recuento real contra el código (2026-12-19, sesión r342): 8 archivos, más de 5 → se parte
+Contado mirando el código de `main` en `ba9d9b8c`. La historia **no se implementa así**; propuesta de corte al final.
+1. `src/Game/Tools/RoadToolSession.cs` (nuevo): une controlador, nodo y panel por fotograma.
+2. `src/Game/Valley/ValleyView.cs`: crea la sesión en `Start` y le pasa la partida, la vista y los dos enteros de datos.
+3. `src/Game/Tools/ToolPanel.cs`: `PlanSummary` y `CostLine` viven aquí (`ToolPanel.cs:11,18`) y `Presentation` no puede nombrar `Game`; para que la conversión `PreviewResult → PlanSummary` esté en `Presentation` (con su test) hay que mover los dos tipos.
+4. `src/Presentation/Tools/PlanSummary.cs` (nuevo): los dos tipos movidos y la conversión desde `PreviewResult` (nota de la 017b).
+5. `src/Presentation/Tools/` + un archivo nuevo (p. ej. `RoadToolFeed.cs`): la vista de la herramienta. Hoy `ValleyTerrainFeed` (`src/Presentation/View/ValleyTerrainFeed.cs:86-104`) toma cada publicación, la aplica a su réplica y la devuelve en el mismo bucle: nadie se la da a `CaptureBuilder.Apply`, y la interés se fija una vez en su constructor (`:35`). Hace falta un envoltorio de `ISimulationView` (o tocar `ValleyTerrainFeed`, fuera de lo reclamado) que aplique cada publicación a `CaptureBuilder` antes de devolverla, avise a `RoadPlanController.PublicationApplied` y declare la región conservando `NeedsFullSnapshot`. Creado en `Start` junto al alimentador, recibe la publicación con la `FullSnapshot` (CA-H018b1-5, riesgo 2).
+6. `src/Presentation/Tools/RegionMirror.cs`: hallazgo 16 (r322 n.º 3): `IsTooDeep` copia el trozo con `.ToArray().Max()` (`:98`) y `Take` lo vuelve a llamar (`:104`).
+7. `src/Presentation/Tools/CaptureBuilder.cs`: mismo hallazgo, los `Where/ToArray` de `Build` (`:96,102`).
+8. Los dos enteros de datos: `ColumnFillsDepthMax` y `ToolRegionMarginChunks` solo existen en `TerraformingParameters` (Simulation), que ni `Game` (lista cerrada de `HostedGame.cs:9-13`) ni `Presentation` pueden nombrar. Hace falta un accesor en `src/Content/BaseGameContent.cs` (como `TerrainView`, `Camera`), **fuera de las rutas reclamadas**; la alternativa (`RoadPlanning` en `SessionRoads.cs` + `RoadToolWorld` + `HostedGame.cs`) son 3 archivos.
+- `ToolSelectorBar.cs` ya no hace falta: `Panel` es público desde la 017b (`ToolSelectorBar.cs:39`).
+- **Riesgo 7, comprobado en lectura:** `RoadNetworkPublisher.cs:45-49` y `EarthworksPublisher.cs:30-42` comparten el mismo `_current` mientras no cambia la revisión o el contenido, así que la firma por referencia no cambia cada paso. Falta un test que lo fije (en `tests/Simulation.Tests`, fuera de lo reclamado); va en la 018b-1a si se reclama esa ruta.
+
+**Corte propuesto** (la principal decide y reclama):
+- **018b-1a — conversión y réplica** (Presentación, TDD, 4 archivos): 3, 4, 6 y 7. Criterios: conversión `PreviewResult → PlanSummary` (éxito, fallo de consulta, costes); hallazgo 16 con test de asignaciones de `Build` sin cambios y «demasiado profundo» una vez por trozo; test del riesgo 7 si se reclama su ruta de tests.
+- **018b-1b — sesión en el valle** (4 archivos, tras la 1a): 1, 2, 5 y 8 (reclamar `src/Content/BaseGameContent.cs`). Criterios: CA-H018b-1, -2, -3, -4 (captura) y -5 (doble de `ISimulationView` que entrega la `FullSnapshot` en la primera publicación).
 
 ## Fuera de alcance
 Confirmar, «en cola» y rechazos (018b-2); la lógica del controlador (025).
