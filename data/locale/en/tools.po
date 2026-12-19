@@ -141,6 +141,9 @@ msgstr "The road it joins is not finished yet"
 msgid "tools.reason.off_map"
 msgstr "It leaves the map"
 
+msgid "tools.reason.unknown"
+msgstr "It cannot be built for a reason that has no text yet"
+
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
 msgstr "Work: {amount, number} h"
