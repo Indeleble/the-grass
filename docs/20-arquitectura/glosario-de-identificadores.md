@@ -518,6 +518,13 @@ Motivos «no construible» del evaluador de caminos (`RoadPlanReasons`, del cód
 | unión sobre un tramo En reemplazo, o en un nodo cuyo único tramo vivo lo es (parámetro: tramo En reemplazo; texto `tools.reason.road_being_replaced`) | `road_being_replaced` |
 | el eje se sale del mapa | `off_map` |
 
+Diagnósticos técnicos de traslados de agua (`RejectedTransfers`, sin texto para el jugador, no van a localización):
+
+| Qué es | Identificador |
+|---|---|
+| dos traslados piden la misma fuente en el mismo paso (se rechaza el segundo en orden canónico) | `water.transfer_source_repeated` |
+| dos peticiones de la misma clave no caben en un entero (se rechaza la mayor) | `water.transfer_units_overflow` |
+
 Motivos de ajuste del evaluador de caminos (`RoadPlanReasons`), además de `node_spacing`, `min_ring` y `overlap`:
 
 | Qué es | Identificador |
