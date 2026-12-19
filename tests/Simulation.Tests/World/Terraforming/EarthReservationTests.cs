@@ -370,6 +370,22 @@ public class EarthReservationTests
         Assert.Equal([Gravel], reservation.Value.Layers.Select(layer => layer.Substrate));
     }
 
+    // R6: mirror of the case above, so that no fixed order by variant (ascending or descending) can pass both.
+    [Fact]
+    public void Reserve_WithTheCutsInTheOppositeOrder_TakesTheLotThatAppearsFirst()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 20));
+        game.Put(stockpile, "gravel", soil: true, 400);
+        game.Put(stockpile, "silt", soil: true, 400);
+        var kept = game.CommitLots(stockpile, ("silt", Cut: 2, Quantity: 200), ("gravel", Cut: 3, Quantity: 200));
+
+        var reservation = game.ReserveDirect(Cell(20, 20), 1, kept);
+
+        Assert.NotNull(reservation);
+        Assert.Equal([Silt], reservation.Value.Layers.Select(layer => layer.Substrate));
+    }
+
     [Fact]
     public void Reserve_ASegmentThatIsNotAFill_IsRejected()
     {
