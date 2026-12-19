@@ -1,6 +1,6 @@
 # Historia 038b: La cámara separa el techo del agua de la superficie bajo el cursor
 
-> **Épica**: render-del-terreno-y-camara · **Estado**: Bloqueada (espera la integración de la 038) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: render-del-terreno-y-camara · **Estado**: Lista (la 038 ya está integrada) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: segunda mitad de la 038, partida por el recuento de la sesión r405 (7 archivos de producción contra `main`). Hallazgo 2 (medio) de `2026-12-19-render-hecho-revision-independiente.md` (r363).
 > **Especificación**: `interfaz/camara-y-controles` (aprobada), reglas 1 y 5 · **ADR**: ADR-0017 D12 (aprobado)
 
