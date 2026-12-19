@@ -1,6 +1,6 @@
 # Revisión previa: r372-hidrologia-049
 
-> **Revisor**: r376-previa-r372 (solo lectura, Opus) · **Fecha**: 2026-12-19 · **Diff**: `main...sesion/r372-hidrologia-049` (77de392a)
+> **Revisor**: r376-previa-r372 (solo lectura, Opus) · **Fecha**: 2026-12-19 · **Diff**: `main...sesion/r372-hidrologia-049` (77de392a; repaso hasta e4dd07ac)
 > **Historia**: `production/stories/hidrologia/historia-049-traslados-repetidos-no-tumban-el-paso.md` · **Origen**: M1 de `2026-12-19-hidrologia-revision-independiente.md`
 
 ## Filtro sin modelo
@@ -40,8 +40,16 @@ Arreglo: un caso en `WaterRepeatedTransferTests` con tres destinos pedidos en de
 - **Menor, preexistente:** `Merged` suma con `checked` (`WaterProcesses.cs:323-339`). Dos peticiones de la misma clave cuya suma pase de `int.MaxValue` lanzan `OverflowException` dentro de `Close` (`:146`) antes de vaciar las listas: el paso cae en cada paso siguiente con las mismas peticiones, y si desborda en `Deposits(...)` ya se ha ejecutado `Granted()`, que vuelve a descontar las devoluciones en cada reintento. Solo con cantidades absurdas (un mod o un error); va contra el espíritu de CA-H049-3 pero no es el alcance de 049.
 - **Decisión para el montaje de acequias o riego** (ya en la autorrevisión, punto 1): nadie lee `RejectedTransfers` ni lo servido por posición; un solicitante que pida cada paso los dos destinos dejará sin agua el mayor para siempre, sin saberlo. Debe resolverse en la historia que monte el primer consumidor.
 
-## Veredicto
-Código correcto y determinista; cierra M1. Quedan tres menores de ficha, estilo y cobertura, arreglables en la rama (m3 con su test antes).
+## Repaso (r380-repaso-r372, 2026-12-19)
+Diff revisado: `84de24b7`, `d1cad2e6`, `e4dd07ac` (rama hasta e4dd07ac). Sin compilar ni pasar tests.
+- **m3: cerrado.** `ThreeDestinations_KeepTheLowest_AndRejectTheOtherTwo` (`WaterRepeatedTransferTests.cs:42-66`) es un `Theory` con tres órdenes de llegada distintos: (0,1,2) canónico, (2,1,0) inverso y (1,2,0) con el del medio primero. Los destinos `At(2,2)` < `At(3,3)` < `At(5,5)` (`At` = z·Side + x) comparten origen, sistema y solicitante. Comprueba la identidad del que pasa (`Transfers == [First]`) y de los dos rechazados, en orden canónico y con su diagnóstico, no solo el recuento. Las dos mutaciones de la ficha son creíbles: con `&& rejected.Count == 0`, C pasaría y `WaterStepInput` lanzaría la misma `ArgumentException … position 1` del Fallo inicial; con el destino invertido, quedaría C y fallaría `Assert.Equal`. El commit es `test` y pasa sin cambios de producción, como corresponde a un test de cobertura.
+- **m2: cerrado.** `d1cad2e6` solo parte una línea de comentario XML (`WaterProcesses.cs:98-99`) en dos líneas `///` con el mismo texto. Ningún cambio de código.
+- **m1: cerrado.** La ficha cita `5a1628f9`, `f62234aa`, `84de24b7` y `d1cad2e6`. Los cuatro están en `git log main..sesion/r372-hidrologia-049`. Ya no aparecen `80425b1f` ni `fdab3e01`.
+- **Ficha honesta.** El Verde final sube de 207 a 210 en Water (el theory añade 3 casos) y de 8690 a 8693 en Simulation; cuadra. La Revisión de código separa la autorrevisión de la independiente y deja el repaso como pendiente. La DoD sigue sin marcar el soak (lo mide la principal) ni la revisión independiente (lo cierra este repaso).
+- **Hallazgos nuevos:** ninguno.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Veredicto
+Código correcto y determinista; cierra M1. Los tres menores (m1, m2 y m3) están arreglados en la rama y el repaso no encuentra defectos nuevos. Lo de «Fuera del diff» queda para `hallazgos-abiertos.md`.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
