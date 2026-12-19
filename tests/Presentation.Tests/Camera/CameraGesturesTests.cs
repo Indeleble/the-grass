@@ -128,16 +128,18 @@ public class CameraGesturesTests
     }
 
     [Fact]
-    public void CaH038b2_Wheel_WithHigherWaterNextDoor_KeepsTheGroundUnderTheCursor()
+    public void CaH038b2_Wheel_WithHigherWaterNextDoor_ZoomsTowardsTheGroundLikeOverDryLand()
     {
-        var scene = new Scene(Centre, water: WaterOnlyNextDoor());
+        var wet = new Scene(Centre, water: WaterOnlyNextDoor());
+        var dry = new Scene(Centre);
         var cursor = new ScreenPoint(700, 500);
-        var ground = scene.Under(cursor);
 
-        scene.Gestures.Wheel(2, cursor, View);
-        scene.Rig.Update(CameraMoves.None, 0, TimeSpan.FromSeconds(5));
+        wet.Gestures.Wheel(2, cursor, View);
+        dry.Gestures.Wheel(2, cursor, View);
 
-        scene.AssertUnder(ground, cursor);
+        Assert.Equal(dry.Rig.Desired.PivotX, wet.Rig.Desired.PivotX, 0.01);
+        Assert.Equal(dry.Rig.Desired.PivotZ, wet.Rig.Desired.PivotZ, 0.01);
+        Assert.Equal(dry.Rig.Desired.DistanceM, wet.Rig.Desired.DistanceM, 0.01);
     }
 
     [Fact]
