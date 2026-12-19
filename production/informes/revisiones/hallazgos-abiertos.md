@@ -145,6 +145,19 @@ Informe: `2026-12-19-montaje-guardado-revision-independiente.md`. 0 serios, 2 me
 | m6 | No hay prueba de guardar, cargar y seguir con todo a la vez | menor (cobertura) | criterio CA-GUA015-R2 en guardado-y-carga 015 | Abierto (criterio escrito) |
 No revisado: cómo se escribe un guardado desde una partida real (no existe hasta 015), el interior de agua, caminos y terraformación, y `src/Game`.
 
+## Revisión independiente retroactiva de ciclo de vida, recursos y registro (r397, 2026-12-19)
+Informe: `2026-12-19-ciclovida-recursos-revision-independiente.md`. 0 serios, 3 medios, 5 menores. Ciclo de vida y recursos CON DEFECTOS; registro de contenido CON SUGERENCIAS.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| 1 | La cadencia de publicación está en `data/` y no la lee nadie; `"step"` no casa con `PublicationCadences.Parse` | medio | ciclo-de-vida 030 | Abierto (Lista) |
+| 2 | `funerary_species` sin `x-ref` aunque el catálogo de especies ya existe | medio | ciclo-de-vida 031 | Abierto (Lista) |
+| 3 | Rangos de atributos continuos en `double` escalados a milésimas (`1.005` rechaza el máximo exacto) | medio | recursos-y-materiales 019 | Abierto (Lista) |
+| 5 | La carga del ciclo de vida no comprueba parejas recíprocas ni sexo de madre y padre | menor | ciclo-de-vida 032 | Abierto (Lista) |
+| 4 | Riesgo de desbordamiento `checked` en la probabilidad diaria de muerte (familia TD-268) | menor | TD-522 (disparador: un mod con tasas de muchos decimales o Salud efectiva real) | Apuntado en la deuda |
+| 6 | La auditoría de conservación copia todos los sitios por paso y no cuenta Σq·a | menor | TD-523 (medir antes de cambiar, decisión aplicada) | Apuntado en la deuda |
+| 7, 8 | Ningún test obliga a cerrar los objetos de un esquema; `ResourceSites` y `SchemaLinker` pasan de 300 líneas | menor | TD-524 (test de esquemas en el próximo esquema nuevo; refactor aparte) | Apuntado en la deuda |
+No revisado a fondo: el interior del cargador (`ContentLoader`, `SchemaValidator`, `LayerComposer`, `Mods/`, `Saves/`, `Locale/`), con mucha deuda ya triada. Nota: la primera historia que dé existencias reales debe declarar su tipo de entrada con `ResourceOwnership.Declare`; hasta entonces toda entrada de recursos se rechaza.
+
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
 |---|---|---|

@@ -1,0 +1,23 @@
+# Historia 031: `funerary_species` se valida contra el catálogo de especies con `x-ref`
+
+> **Épica**: ciclo-de-vida · **Estado**: Lista · **Capa**: Núcleo · **Tipo**: Datos · **Estimación**: S
+> **Origen**: hallazgo 2 (medio) de `2026-12-19-ciclovida-recursos-revision-independiente.md` (r397): `lifecycle.schema.json:135-141` no lleva `x-ref`; `BaseGameContent.cs:122` llama a `LifecycleBinding.Parameters()` sin especies, así que `FuneraryTreesExist` (`LifecycleBinding.cs:227-237`) no comprueba nada; los comentarios de `LifecycleBinding.cs:37-39` y `lifecycle.jsonc:88` dicen que vegetación no tiene catálogo, pero existe `data/ecology/vegetation/species.jsonc` (`SpeciesBinding.cs:13`, tabla `species`). Una errata o un mod que retire una especie pasa la carga y falla tarde, al plantar el árbol del difunto.
+> **Especificación**: `colonos/ciclo-de-vida` (aprobada) y las reglas de datos (`data.md`: «una referencia a un ID de otra tabla se declara con `x-ref`») · **ADR**: ADR-0007
+
+## Criterios de aceptación
+- [ ] CA-H031-1: `"x-ref": "species"` en los `items` de `funerary_species` del esquema; el `ReferenceValidator` ya cubre los archivos de parámetros.
+- [ ] CA-H031-2: se retira el parámetro `vegetationSpecies` y `FuneraryTreesExist`, y se corrigen los comentarios obsoletos.
+- [ ] CA-H031-3: test: una especie inexistente (`"popler"`) da error de carga con su línea; el dato base carga sin error.
+- [ ] CA-H031-4: sin cambio de hash.
+
+## Archivos
+Producción: ≤ 3 (`lifecycle.schema.json`, `LifecycleBinding.cs`, `BaseGameContent.cs`; y `lifecycle.jsonc` solo por el comentario). Recontar contra `main`.
+
+## Dependencias
+Depende de: ciclo-de-vida 026, registro-de-contenido (hechas). Registro: `hallazgos-abiertos.md` (r397).
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: solo validación de carga)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
