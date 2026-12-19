@@ -260,6 +260,27 @@ public class TerrainUploadPumpColourTests
         Assert.Equal(plainTarget.Heights, _target.Heights);
     }
 
+    // CA-H037-2-7: chunk frames and mipmap frames alike reserve nothing.
+    [Fact]
+    public void UploadFrame_WithMipmapFramesAmongTheChunkFrames_AllocatesNothingOver600Frames()
+    {
+        _target.Silent = true;
+        for (var warm = 0; warm < 20; warm++)
+        {
+            _pump.OnChunkApplied(Heights, warm % ChunkCount);
+            _pump.UploadFrame(Focus, _target);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var frame = 0; frame < 600; frame++)
+        {
+            _pump.OnChunkApplied(Heights, frame % ChunkCount);
+            _pump.UploadFrame(Focus, _target);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
     private void MarkAllDirty()
     {
         foreach (var chunk in Enumerable.Range(0, ChunkCount))

@@ -43,6 +43,8 @@ public sealed class ValleyFrameProbe : IDisposable
     private const int FramesPerWheelStep = 10;
     private const int FramesPerRoutePhase = MeasuredFrames / 2;
     private const int HeightSamples = 12;
+    // Protocol of the measurement: one timed mipmap frame per this many chunk frames (the interval of data/ is 8).
+    private const int MipmapFrameEveryChunkFrames = 8;
     private const double MillisecondsPerSecond = 1000.0;
     private const int AllocationPhases = 3;
     private const string ForwardKey = "KeyW";
@@ -273,11 +275,30 @@ public sealed class ValleyFrameProbe : IDisposable
         if (uploaded > 0)
         {
             _chunkFrameMs[_chunkFrameCount++] = elapsedMs;
+            MeasureMipmapFrameEvery(setup);
         }
         else
         {
             _mipmapFrameMs[_mipmapFrameCount++] = elapsedMs;
         }
+    }
+
+    // The pump of the valley (the live one) shares the terrain with this probe and rebuilds the pending mipmaps as soon as
+    // it sees them, so the probe's own pump seldom spends a frame on them. The cost of such a frame is timed here, by
+    // calling the port for one region after every few chunk frames: the cost, not the cadence (story 037-2, CA-H037-2-6).
+    private void MeasureMipmapFrameEvery(ValleyProbeSetup setup)
+    {
+        if (setup.Target is not ITerrainColourTarget { HasStaleColourMipmaps: true } colours
+            || _chunkFrameCount % MipmapFrameEveryChunkFrames != 0)
+        {
+            return;
+        }
+
+        var start = Stopwatch.GetTimestamp();
+        colours.RefreshColourMipmaps(1);
+        var elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        _uploadFrameMs[_uploadFrameCount++] = elapsedMs;
+        _mipmapFrameMs[_mipmapFrameCount++] = elapsedMs;
     }
 
     private void PrintRoute()
