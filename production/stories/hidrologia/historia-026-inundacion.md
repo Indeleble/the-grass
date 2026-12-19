@@ -1,7 +1,7 @@
 # Historia 026: Inundación junto al cauce
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -104,3 +104,6 @@ Pasan sin implementación, como es de esperar: `CA17b_RisingSurface(0,2, Wet)` (
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [x] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria-b.md (commit cc04f63f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-19: revision independiente previa APROBADA (026) o de datos (046a), bateria 2026-12-19-bateria-b PASS; hash del dia 1 sin cambios.

@@ -1,7 +1,7 @@
 # Historia 046a: El presupuesto de GPU del solver por fotograma, en datos
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -63,3 +63,6 @@ Una pasada (2026-12-19), tras `comprobar-premisas.ps1` (sin hallazgos), batería
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria-b.md (commit cc04f63f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-19: revision independiente previa APROBADA (026) o de datos (046a), bateria 2026-12-19-bateria-b PASS; hash del dia 1 sin cambios.

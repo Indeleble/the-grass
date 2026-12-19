@@ -68,7 +68,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 024a | Saldo de agua retirada y peticiones en vuelo (antes que la 024) | Lógica | Hecha | 0020, 0012 | P-W |
 | 024 | Aportes contra el saldo de agua retirada | Lógica | Hecha | 0020, 0012 | P-W |
 | 025 | Estados diarios por celda | Lógica | Hecha | 0001, 0022 | P-W |
-| 026 | Inundación junto al cauce | Lógica | Implementada | 0001 | P-W |
+| 026 | Inundación junto al cauce | Lógica | Hecha | 0001 | P-W |
 | 027 | Tramos del cauce cortados | Lógica | Lista | 0001 | P-W |
 | 028 | Nivel de crecida ordinaria | Lógica | Bloqueada (cálculo estacionario por celda, sin historia) | 0001, 0009 | P-W |
 | 029 | Solver de GPU: proyecto, búferes, arranque y arnés | Integración | Hecha | 0001, 0029 | P-W, P-G |
@@ -103,7 +103,7 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 044 | Activar solo el trozo vecino al que el agua puede llegar (D103), gemela y GPU | Lógica | Hecha | 0001 | P-W, P-G |
 | 045 | Cierre limpio de Godot con el agua en la GPU (TD-514, TD-515) | Integración | Hecha | 0001 | P-G |
 | 046 | Repartir los subpasos del agua entre fotogramas, con presupuesto de GPU (TD-485; índice) | Integración | Partida | 0001, 0002, 0010 | P-G |
-| 046a | El presupuesto de GPU del solver por fotograma, en datos | Datos | Implementada | 0001, 0007 | — |
+| 046a | El presupuesto de GPU del solver por fotograma, en datos | Datos | Hecha | 0001, 0007 | — |
 | 046b | Bomba de subpasos entre fotogramas (TD-485; tras render 026) | Integración | Lista | 0001, 0002, 0010 | P-G |
 | 047 | [La inundación junto al cauce, montada en la partida](../stories/hidrologia/historia-047-inundacion-montada-en-la-partida.md) | Integración | Bloqueada (entrega de la línea central del cauce; contar archivos) | 0001, 0029 | P-W |
 
