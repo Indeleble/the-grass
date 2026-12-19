@@ -54,7 +54,7 @@ N/A — implementar contra los criterios de aceptación.
 - CA-H032-4 `APublicationThatChangesNothingThePlanReads_AsksNothing`: `Assert.Equal() Failure: Expected: [7] Actual: [7, 8]`. `AChunkThatArrivesAfterAFailedQuery_AsksAgain` pasa ya (se pregunta siempre): queda como test de regresión de que la firma no se come la nueva consulta.
 - CA-H032-5 `Declare_TheSameStrokeAgain_ReservesNoMemory`: `Assert.Equal() Failure: Expected: 0 Actual: 64800`; `CapturedChunk_TakingOwnership_…`: `Expected: 12345 Actual: 100000` (el relleno copiaba).
 
-**Verde final** (commit 8e564566): rápidas (`Category!=Slow`) Presentation 1730 y Simulation 8599 pasan; lentas de `Presentation` (8) y `Publication` (1) pasan, `Preview` no tiene ninguna lenta; build sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-premisas.ps1` sin hallazgos. Hash del día 1: ver la 033 (SimCli una vez al terminar la cadena).
+**Verde final** (commit 8e564566): rápidas (`Category!=Slow`) Presentation 1730 y Simulation 8599 pasan; lentas de `Presentation` (8) y `Publication` (1) pasan, `Preview` no tiene ninguna lenta; build sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-premisas.ps1` sin hallazgos. SimCli `--seed 1 --days 1` (Release, una ejecución al terminar la cadena 032+033): día 1 12:00 `b8dd4e089ab7259d` y 24:00 `85298827815ebb70`, sin cambio.
 
 ## Criterios
 - [x] CA-H032-1 — `CaptureBuilderTests.Declare_TheSameRegionAgain_…`
@@ -62,7 +62,7 @@ N/A — implementar contra los criterios de aceptación.
 - [x] CA-H032-3 — `CaptureBuilderTests.Signature_…`
 - [x] CA-H032-4 — `RoadPlanControllerTests.APublicationThatChangesNothingThePlanReads_AsksNothing` y `AChunkThatArrivesAfterAFailedQuery_AsksAgain`
 - [x] CA-H032-5 — `CaptureBuilderTests.Declare_TheSameStrokeAgain_ReservesNoMemory` (0 bytes en 100 llamadas) y `CaptureReadersTests.CapturedChunk_TakingOwnership_…`
-- [x] CA-H032-6 — los tests de 015a y 015b-3 siguen en verde; hash del día 1 en la 033.
+- [x] CA-H032-6 — los tests de 015a y 015b-3 siguen en verde; hash del día 1 sin cambio (SimCli, arriba).
 
 ## Desviaciones y decisiones
 - `Declare`, `Build` y `Signature` reciben `ReadOnlySpan<int>` (no `IEnumerable<int>`) para no asignar; `CaptureBuilder` recuerda la última lista de trozos del trazo y su región, y `RoadPlanController` recuerda los trozos por versión del plano.
