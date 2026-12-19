@@ -60,6 +60,10 @@ N/A — implementar contra los criterios de aceptación.
 - Comparte `ValleyView.cs` con 019c, 020, 023b, 023c, 026, 032 y herramientas 017a: en serie.
 - Desbloquea: [023b](historia-023b-sombreador-de-caminos.md) con una clase del adaptador sin duplicación.
 
+## Criterios añadidos por la revisión r363 (2026-12-19, menores 6 y 10)
+- [ ] CA-H036-R1 (6): `Terrain3DView.CreateTerrain` libera el nodo anterior con `RemoveChild` + `QueueFree`, no con `Free()` inmediato en mitad de `_Process` (`Terrain3DView.cs:208`); latente (hoy un solo `Build` por partida).
+- [ ] CA-H036-R2 (10): las dos clases `TerrainRenderGridTests` (`tests/Presentation.Tests/Terrain/` y `.../View/`) se unen en una, junto a la clase de producción.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Refactor y presentación pura: sin test nuevo.)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)

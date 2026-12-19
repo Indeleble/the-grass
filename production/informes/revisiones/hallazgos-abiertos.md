@@ -121,6 +121,18 @@ Informe: `2026-12-19-generacion-revision-independiente.md`. 0 serios, 1 medio, 1
 | m3, m9, m10 | Constantes de ajuste de la rejilla; memoria a 8 km (D19); faltas sin diagnóstico | menor | descartados (motivo en el informe); m3: nombrarlas en ADR-0009 D14 la próxima vez que se toque | Descartado |
 | nota 030 | El tallado de las ramblas (`DryStreams.cs:88`) y la máscara del ruido (`NoiseMask.cs:65`) miden por el segmento recto: la 030 debe cambiar los dos a la vez | nota | generación 030 (Bloqueada) | Apuntado |
 
+## Revisión independiente retroactiva del render hecho (r363, 2026-12-19)
+Informe: `2026-12-19-render-hecho-revision-independiente.md`. 0 serios, 2 medios, 8 menores.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| 1 | La cota del agua de la cámara no la alimenta nadie (`CameraNode.cs:44-46`): «nunca bajo el agua» no actúa en el juego | medio | render 038 (antes o junto a render 026) | Abierto (Lista) |
+| 2 | `GroundUnder` elige el suelo contra el techo conservador del agua (3×3 trozos), no la superficie bajo el cursor (latente hasta el 1) | medio | render 038 | Abierto (Lista) |
+| 3, 4, 8 | Desplazamiento por bordes sin foco; `LineOfSight` a 1 m fijo y más allá del borde; `"no_tool"` duplicado | menor | render 039 (limpieza) | Abierto (Lista) |
+| 6, 10 | `Free()` inmediato del nodo anterior; dos clases `TerrainRenderGridTests` | menor | criterios CA-H036-R1 y R2 | Abierto (criterios escritos) |
+| 5 | Cuatro alturas del sombreador por el camino lento (`terrain_surface.gdshader:548-551`) | menor | medir con la sonda antes de decidir; descartar si no se nota | Abierto (apuntado) |
+| 7 | Valores de diseño de la marca de la órbita en el código (`PivotMarker.cs:10-12`) | menor | TD-519 (deuda: llevarlos a `data/` con la historia de colores de la interfaz) | Apuntado en la deuda |
+| 9 | Segunda instantánea completa tras `Built` no reconstruye | menor (latente) | descartado hasta que exista la carga en sesión | Descartado |
+
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |
 |---|---|---|
