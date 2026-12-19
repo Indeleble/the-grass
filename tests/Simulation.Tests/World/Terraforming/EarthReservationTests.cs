@@ -317,6 +317,42 @@ public class EarthReservationTests
         Assert.Null(game.ReserveDirect(Cell(21, 20), 1, []));
     }
 
+    // CA-H045-5 (R1): joining what the cuts keep must not change the order between cuts: silt(c2), gravel(c2), silt(c3).
+    [Fact]
+    public void Reserve_WithSeveralLotsAndCuts_DrawsInTheOrderOfTheCuts()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 20));
+        game.Put(stockpile, "silt", soil: true, 800);
+        game.Put(stockpile, "gravel", soil: true, 400);
+        var kept = game.CommitLots(
+            stockpile, ("silt", Cut: 2, Quantity: 400), ("gravel", Cut: 2, Quantity: 400), ("silt", Cut: 3, Quantity: 400));
+
+        var reservation = game.ReserveDirect(Cell(20, 20), 2, kept);
+
+        Assert.NotNull(reservation);
+        Assert.Equal(
+            [(2L, 400L), (2L, 400L)], reservation.Value.Sources.Select(source => (source.Cut.Value, source.Quantity)));
+        Assert.Equal(
+            [Silt, Gravel], reservation.Value.Layers.Select(layer => layer.Substrate));
+    }
+
+    // R2: the committed rest and the free rest of one lot make a unit together: 600 + 200 are 2 units of 400.
+    [Fact]
+    public void Reserve_WithCommittedAndFreeEarthOfOneLot_AddsThemUpBeforeTruncating()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 20));
+        game.Put(stockpile, "silt", soil: true, 800);
+        var kept = game.Commit(stockpile, (Cut: 2, Quantity: 600));
+
+        var reservation = game.ReserveDirect(Cell(20, 20), 2, kept);
+
+        Assert.NotNull(reservation);
+        Assert.Equal(800, reservation.Value.Sources.Sum(source => source.Quantity));
+        Assert.Equal(800, game.Available(kept));
+    }
+
     [Fact]
     public void Reserve_ASegmentThatIsNotAFill_IsRejected()
     {
@@ -483,6 +519,22 @@ public class EarthReservationTests
             var variant = Assert.Single(_stockpiles.LotsOf(id)).Variant;
             _storage.Commit(SiteOf(id), variant, Group, cuts.Sum(cut => cut.Quantity));
             return [.. cuts.Select(cut => new EarthSource(SiteOf(id), variant, cut.Quantity, new SegmentId(cut.Cut)))];
+        }
+
+        // As Commit, for a stockpile with several lots of soil earth: each piece names its substrate.
+        public List<EarthSource> CommitLots(
+            StockpileId id, params (string Substrate, long Cut, long Quantity)[] cuts)
+        {
+            var pieces = new List<EarthSource>();
+            foreach (var (substrate, cut, quantity) in cuts)
+            {
+                var variant = Lot.Create(
+                    SurplusDoubles.Catalogue, "earth", quantity, [("substrate", substrate), ("soil", "with")]).Variant;
+                _storage.Commit(SiteOf(id), variant, Group, quantity);
+                pieces.Add(new EarthSource(SiteOf(id), variant, quantity, new SegmentId(cut)));
+            }
+
+            return pieces;
         }
 
         public EarthReservation? ReserveDirect(CellIndex cell, int units, IReadOnlyList<EarthSource> committed) =>
