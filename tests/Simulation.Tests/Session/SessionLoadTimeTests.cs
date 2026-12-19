@@ -134,5 +134,14 @@ public sealed class SessionLoadTimeTests
         SessionLoad.Load(
             new MemoryStream(save),
             _ => SessionFixture.Request() with { Content = content },
-            new ContentAliasTable([]));
+            new ContentAliasTable([]),
+            new EntersWithChangedData());
+
+    // These tests load on purpose with another data/, so the player answers yes to entering.
+    private sealed class EntersWithChangedData : ILoadDecisions
+    {
+        public bool EnterWithModDifferences(ModSetReport report) => false;
+
+        public bool EnterWithChangedData(string savedHash, string currentHash) => true;
+    }
 }
