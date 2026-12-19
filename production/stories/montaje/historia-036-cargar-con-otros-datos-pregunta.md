@@ -20,9 +20,9 @@ Producción: 2 (`SessionLoad.cs`, `LoadResult.cs`; `ModSetCheck.cs` no cambia); 
 ## Evidencias
 **Fallo inicial** (commit `test(montaje)`, con el estado nuevo como única firma): `Load_OfASaveOfOtherData_WithoutADecision_IsRefused` y `Load_OfASaveOfOtherData_FollowsTheDecision(false)` fallan con `Assert.Equal() Failure: Expected: DataDiffers, Actual: Loaded`.
 
-**Verde final**: `SessionLoadModsTests` 13/13; batería rápida: 8749 superadas y 3 fallos, todos en `SessionLoadTimeTests` (ver pendiente); lentas `Session` 30/30; `dotnet format` y `comprobar-premisas` limpios.
+**Verde final**: `SessionLoad*` 23/23; batería rápida 8752 superadas, 0 fallos (antes 8749 y 3 fallos en `SessionLoadTimeTests`); lentas `Session` 30/30; `dotnet format --verify-no-changes` limpio y `comprobar-premisas` limpio.
 
-**Pendiente (otra sesión)**: `SessionLoadTimeTests.cs` (CA-MON028) carga a propósito con otro `data/` y sin decisor, y ahora se rechaza. Arreglo propuesto en ese archivo, que no está reclamado por esta sesión: pasar a `SessionLoad.Load` un decisor que responde «sí» (`EnterWithChangedData`) en su `Load`.
+**Arreglo de `SessionLoadTimeTests.cs`** (commit `test(montaje)` aparte): las pruebas CA-MON028 cargan a propósito con otro `data/`, y sin decisor la carga ahora se rechaza (`DataDiffers`). Su helper `Load` pasa a `SessionLoad.Load` un decisor que responde «sí» a `EnterWithChangedData`; no cambia lo que prueban.
 
 ## Revisión de código
 - Cambio mínimo: `AcceptData` ya existía y solo se llama tras aceptar los mods, con el decisor o con uno interno que rechaza todo si el host no da ninguno; no se duplica lógica.
