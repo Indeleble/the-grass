@@ -24,14 +24,15 @@ public sealed class ValleyTerrainFeed
     private readonly ISimulationView _view;
     private readonly ViewMirror _mirror;
     private readonly ITerrainDraw _draw;
+    private readonly WaterCeilingMirror? _water;
 
     /// <summary>States the interest of the valley: the whole replica once, and no layer or region of a tool.</summary>
-    public ValleyTerrainFeed(ISimulationView view, ViewMirror mirror, ITerrainDraw draw)
+    public ValleyTerrainFeed(ISimulationView view, ViewMirror mirror, ITerrainDraw draw, WaterCeilingMirror? water = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(draw);
-        (_view, _mirror, _draw) = (view, mirror, draw);
+        (_view, _mirror, _draw, _water) = (view, mirror, draw, water);
         view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
     }
 
@@ -91,6 +92,7 @@ public sealed class ValleyTerrainFeed
             try
             {
                 _mirror.Apply(publication);
+                _water?.Apply(publication);
                 snapshotArrived |= publication.Shared<FullSnapshot>().Length > 0;
             }
             finally

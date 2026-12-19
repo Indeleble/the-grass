@@ -143,6 +143,20 @@ public class ValleyTerrainFeedTests
         Assert.Contains((Relief, 2), applied);
     }
 
+    // CA-H038-1: the camera's water mirror is fed with every publication the valley takes.
+    [Fact]
+    public void Frame_APublicationWithWater_ReachesTheWaterMirrorOfTheCamera()
+    {
+        var water = new WaterCeilingMirror(new TerrainHeightLayout(48, 32, 16, 1f));
+        var feed = new ValleyTerrainFeed(_view, _mirror, new LoggingDraw(_log), water);
+        PublishWhole();
+
+        feed.Frame(in Focus);
+
+        var chunkTwoCentre = new WorldPoint(40f, 8f);
+        Assert.Equal(0.0005f, water.SurfaceHeightAt(chunkTwoCentre));
+    }
+
     private void PublishWhole()
     {
         // The feed has stated its interest on creation: the whole replica and no layer of the tool.

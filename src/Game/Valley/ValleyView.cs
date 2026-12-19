@@ -105,11 +105,12 @@ public partial class ValleyView : Node3D
         var source = new TerrainBuildSource(layout, relief, RegionSizeCells) { Colours = colours };
 
         _uploader = new TerrainUploader(_terrain, mirror, source, limits);
-        _feed = new ValleyTerrainFeed(game.Session.View, mirror, new UploaderDraw(_uploader));
+        var water = new WaterCeilingMirror(layout);
+        _feed = new ValleyTerrainFeed(game.Session.View, mirror, new UploaderDraw(_uploader), water);
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
-        _camera.Attach(new TerrainHeightSampler(relief, layout), layout, game);
+        _camera.Attach(new TerrainHeightSampler(relief, layout), water, layout, game);
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
         var selector = ToolSelectorOf(game, roadsPlan);
