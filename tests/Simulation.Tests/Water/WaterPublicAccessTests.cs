@@ -95,6 +95,22 @@ public sealed class WaterPublicAccessTests
     }
 
     [Theory]
+    [InlineData(WaterKernelCoefficients.RemainderScale - 1)]
+    [InlineData(-(WaterKernelCoefficients.RemainderScale - 1))]
+    public void LoadingTheLargestRemainderBelowAWholeUnit_IsAccepted(int remainder)
+    {
+        var state = new WaterState(Shape);
+        var remainders = new int[Shape.FaceCount];
+        remainders[^1] = remainder;
+        state.LoadFrom(Ones(Shape.CellCount), new uint[Shape.FaceCount], remainders);
+
+        var copied = new int[Shape.FaceCount];
+        state.CopyTo(new int[Shape.CellCount], new uint[Shape.FaceCount], copied);
+
+        Assert.Equal(remainder, copied[^1]);
+    }
+
+    [Theory]
     [InlineData(-1, 0, 0)]
     [InlineData(0, 1, 0)]
     [InlineData(0, 0, -1)]

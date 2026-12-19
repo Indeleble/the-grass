@@ -172,11 +172,29 @@ public sealed class WaterSavingTests
         var exported = SavableStateRoundTrip.Exported(saved.Water.State);
         BinaryPrimitives.WriteInt32LittleEndian(exported.AsSpan(FirstRemainderOffset), remainder);
         using var target = Scripted();
+        var before = SavableStateRoundTrip.Exported(target.Water.State);
 
         var error = Assert.Throws<InvalidDataException>(
             () => Import(target, exported, target.Water.State.StateVersion));
 
         Assert.Contains("remainder", error.Message, StringComparison.Ordinal);
+        Assert.Equal(before, SavableStateRoundTrip.Exported(target.Water.State));
+    }
+
+    [Theory]
+    [InlineData(WaterKernelCoefficients.RemainderScale - 1)]
+    [InlineData(-(WaterKernelCoefficients.RemainderScale - 1))]
+    public void SectionWithTheLargestRemainderBelowAWholeUnit_Loads(int remainder)
+    {
+        using var saved = Scripted();
+        saved.Run(3);
+        var exported = SavableStateRoundTrip.Exported(saved.Water.State);
+        BinaryPrimitives.WriteInt32LittleEndian(exported.AsSpan(FirstRemainderOffset), remainder);
+        using var target = Scripted();
+
+        Import(target, exported, target.Water.State.StateVersion);
+
+        Assert.Equal(exported, SavableStateRoundTrip.Exported(target.Water.State));
     }
 
     private static void Import(TestWorld target, ReadOnlyMemory<byte> section, int savedStateVersion) =>
