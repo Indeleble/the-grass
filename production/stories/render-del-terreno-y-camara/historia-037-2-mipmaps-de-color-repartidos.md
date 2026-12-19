@@ -1,7 +1,7 @@
 # Historia 037-2: Mipmaps de color repartidos entre fotogramas
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista tras la 037-1 (2026-12-19, sesión r309). Parte 2 de 2 de la [037](historia-037-subida-repartida-entre-fotogramas.md). 4 archivos de producción contados contra `main` en `ee4e98e9` (≤ 5). En serie con la 036 (`Terrain3DView.cs`).
+> **Estado**: Implementada (2026-12-19, sesión r317; CA-H037-2-5 sin captura y CA-H037-2-6 medido con la máquina cargada: ver Evidencias). Antes: Lista tras la 037-1 (2026-12-19, sesión r309). Parte 2 de 2 de la [037](historia-037-subida-repartida-entre-fotogramas.md). 4 archivos de producción contados contra `main` en `ee4e98e9` (≤ 5). En serie con la 036 (`Terrain3DView.cs`).
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -74,11 +74,24 @@ N/A: implementar contra los criterios de aceptación.
 - `..._ChunkQueueEmptyAndMipmapsStale_RefreshesUntilNoneIsStale` falla con «Expected HasPendingWork false, Actual true».
 - El test de orden (CA-H037-2-3) **pasa** antes del cambio: se anota.
 
-**Verde final**: (lo escribe `/dev-story`).
-**Captura y medición**: CA-H037-2-5 y CA-H037-2-6.
+**Fallo inicial** (real, commit `7f23d9bb`, firmas compiladas):
+- `UploadFrame_MipmapsStaleForSevenChunkFrames_SpendsTheEighthOnMipmapsOnly`: «Collections differ. Expected: [···, 2, 2, 2, 2, 0] · Actual: [···, 2, 2, 2, 2, 2]».
+- `UploadFrame_ChunkQueueEmptyAndMipmapsStale_RefreshesUntilNoneIsStale`: «Assert.True() Failure · Expected: True · Actual: False» (`HasPendingWork` con mips pendientes).
+- El test de orden (CA-H037-2-3) y el de tope por región pasaron/fallaron según lo previsto (el de orden pasa antes del cambio; el de tope falla en `NotEmpty`).
+
+**Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 1784 y Simulation 8614 en verde; `TerrainUploadPumpColourTests` 15/15 (incluye 0 B en 600 fotogramas con fotogramas de mips); lentas de `View` y `Terrain` sin casos; `comprobar-premisas.ps1` sin hallazgos; `dotnet format --verify-no-changes` limpio; 0 warnings. Commits: `7f23d9bb` test, `08439013` feat bomba, `db28382d` feat adaptador y sonda.
+
+**CA-H037-2-5 (captura): NO HECHA.** El MCP de Godot no enlazó tras tres intentos con `run_project attach:true` y Godot lanzado en paralelo (`Bridge did not respond`); el juego a 288×162 arranca bien lanzado a mano. Queda para la revisión del usuario: ver el valle a `--resolution 288x162` con zoom máximo (`region_mip ≥ 4`) y comprobar que no sale blanco. La rama de código (`UpdateAllMaps` con mips tras `Build`) no cambia, y los mips de una obra se rebuscan por `RefreshColourMipmaps`.
+
+**CA-H037-2-6 (medida)**: `production/informes/rendimiento/rendimiento-subida-037-2-2026-12-19.md`. p99 de todos los fotogramas ≈ 1,09 ms (≤ 2 ms), con la máquina cargada y con la limitación allí anotada (la sonda mide el coste de un fotograma de mips, no la cadencia). La principal debe remedir en reposo.
 
 ## Revisión de código
-(La escribe `/revisar-codigo` tras el filtro sin modelo.)
+Pasada propia tras el filtro (premisas sin hallazgos, batería rápida en verde); sin subagentes.
+- **Bomba** (`TerrainUploadPump.cs`): la política vive en `Presentation`; `IsMipmapFrameDue` es pequeña, sin números de diseño (topes de `UploadLimits`). Cuenta fotogramas de trozos solo si suben trozos y se reinicia al no haber mips pendientes y en `Clear`. Sin reservas.
+- **Adaptador** (`Terrain3DView.cs`): el color sube con `generate_mipmaps = false`; regiones pendientes en un `Dictionary` dimensionado en `CreateRegions` y lote fijo `_refreshBatch` (sin reservas en `RefreshColourMipmaps`; `foreach` sobre el diccionario no reserva). Antigüedad = orden de la primera escritura; desempate por índice. `Build` limpia los pendientes tras `UpdateAllMaps`. Presentación pura, sin estado de simulación. Menor: `PickOldestStale` es O(regiones × regionsMax), irrelevante con tope 1 y ≤ 64 regiones.
+- **Sonda**: parada con `HasPendingWork`, series por tipo y mips pendientes al final. Menor, ya anotado: `MipmapFrameEveryChunkFrames = 8` duplica el intervalo de `data/` como protocolo de medida (la sonda no recibe los topes; pasarlos exigiría tocar `ValleyView.cs`).
+- **Para el especialista** (`godot-csharp-specialist`, grupo de la subida): comprobar que `update_maps(color, false, true)` solo recorre regiones con `edited` y que bajar la marca tras cada refresco no pierde la subida de la altura pendiente.
+- Veredicto: aprobada con los dos menores.
 
 ## Dependencias
 - Depende de: [037-1](historia-037-1-planificador-sin-recorrer-todos-los-sucios.md) (topes en datos, `DirtyCount`) y [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md) (Implementada).

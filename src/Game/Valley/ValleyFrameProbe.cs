@@ -43,6 +43,8 @@ public sealed class ValleyFrameProbe : IDisposable
     private const int FramesPerWheelStep = 10;
     private const int FramesPerRoutePhase = MeasuredFrames / 2;
     private const int HeightSamples = 12;
+    // Protocol of the measurement: one timed mipmap frame per this many chunk frames (the interval of data/ is 8).
+    private const int MipmapFrameEveryChunkFrames = 8;
     private const double MillisecondsPerSecond = 1000.0;
     private const int AllocationPhases = 3;
     private const string ForwardKey = "KeyW";
@@ -57,7 +59,11 @@ public sealed class ValleyFrameProbe : IDisposable
     private readonly float[] _heights = new float[HeightSamples];
     private ValleyProbeSetup? _setup;
     private double[] _uploadFrameMs = [];
+    private double[] _chunkFrameMs = [];
+    private double[] _mipmapFrameMs = [];
     private int _uploadFrameCount;
+    private int _chunkFrameCount;
+    private int _mipmapFrameCount;
     private int _idleFrames;
     private int _warmUpFrames;
     private int _frame;
@@ -244,25 +250,55 @@ public sealed class ValleyFrameProbe : IDisposable
             }
         }
 
-        _uploadFrameMs = new double[(side * side) + 1];
+        // At most one chunk frame per chunk and, between chunk frames, a mipmap frame: twice the chunks bounds both.
+        _uploadFrameMs = new double[2 * side * side];
+        _chunkFrameMs = new double[2 * side * side];
+        _mipmapFrameMs = new double[2 * side * side];
         _phase = Phase.Uploads;
     }
 
     private void MeasureUploads()
     {
         var setup = _setup!;
-        var focus = setup.Focus;
-        var start = Stopwatch.GetTimestamp();
-        var uploaded = setup.Pump.UploadFrame(in focus, setup.Target);
-        var elapsed = Stopwatch.GetElapsedTime(start);
-        if (uploaded > 0)
+        if (!setup.Pump.HasPendingWork)
         {
-            _uploadFrameMs[_uploadFrameCount++] = elapsed.TotalMilliseconds;
+            PrintUploads();
+            _phase = Phase.Done;
             return;
         }
 
-        PrintUploads();
-        _phase = Phase.Done;
+        var focus = setup.Focus;
+        var start = Stopwatch.GetTimestamp();
+        var uploaded = setup.Pump.UploadFrame(in focus, setup.Target);
+        var elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        _uploadFrameMs[_uploadFrameCount++] = elapsedMs;
+        if (uploaded > 0)
+        {
+            _chunkFrameMs[_chunkFrameCount++] = elapsedMs;
+            MeasureMipmapFrameEvery(setup);
+        }
+        else
+        {
+            _mipmapFrameMs[_mipmapFrameCount++] = elapsedMs;
+        }
+    }
+
+    // The pump of the valley (the live one) shares the terrain with this probe and rebuilds the pending mipmaps as soon as
+    // it sees them, so the probe's own pump seldom spends a frame on them. The cost of such a frame is timed here, by
+    // calling the port for one region after every few chunk frames: the cost, not the cadence (story 037-2, CA-H037-2-6).
+    private void MeasureMipmapFrameEvery(ValleyProbeSetup setup)
+    {
+        if (setup.Target is not ITerrainColourTarget { HasStaleColourMipmaps: true } colours
+            || _chunkFrameCount % MipmapFrameEveryChunkFrames != 0)
+        {
+            return;
+        }
+
+        var start = Stopwatch.GetTimestamp();
+        colours.RefreshColourMipmaps(1);
+        var elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        _uploadFrameMs[_uploadFrameCount++] = elapsedMs;
+        _mipmapFrameMs[_mipmapFrameCount++] = elapsedMs;
     }
 
     private void PrintRoute()
@@ -296,10 +332,24 @@ public sealed class ValleyFrameProbe : IDisposable
 
     private void PrintUploads()
     {
-        var times = _uploadFrameMs.AsSpan(0, _uploadFrameCount);
+        PrintUploadSeries("UploadFrame, all frames", _uploadFrameMs.AsSpan(0, _uploadFrameCount));
+        PrintUploadSeries("UploadFrame, chunk frames", _chunkFrameMs.AsSpan(0, _chunkFrameCount));
+        PrintUploadSeries("UploadFrame, mipmap frames", _mipmapFrameMs.AsSpan(0, _mipmapFrameCount));
+        var stale = (_setup!.Target as ITerrainColourTarget)?.HasStaleColourMipmaps;
+        GD.Print($"probe: colour mipmaps stale at the end: {stale?.ToString() ?? "no colour"}");
+    }
+
+    private static void PrintUploadSeries(string label, ReadOnlySpan<double> times)
+    {
+        if (times.IsEmpty)
+        {
+            GD.Print($"probe: {label}: no frames");
+            return;
+        }
+
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
-            $"probe: UploadFrame over {_uploadFrameCount} frames of a region dirty at once: first {times[0]:F3} ms, p50 {Percentile(times, 0.50):F3} ms, p99 {Percentile(times, 0.99):F3} ms, max {Percentile(times, 1.0):F3} ms"));
+            $"probe: {label} over {times.Length} frames of a region dirty at once: first {times[0]:F3} ms, p50 {Percentile(times, 0.50):F3} ms, p99 {Percentile(times, 0.99):F3} ms, max {Percentile(times, 1.0):F3} ms"));
     }
 
     private static string Verdict(bool met) => met ? "met" : "NOT met";

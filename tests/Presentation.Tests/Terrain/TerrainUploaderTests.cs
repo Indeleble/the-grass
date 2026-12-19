@@ -103,5 +103,11 @@ public sealed class TerrainUploaderTests : IDisposable
         }
 
         public void CommitUploads() => Calls.Add("commit");
+
+        public bool HasStaleColourMipmaps => false;
+
+        public void RefreshColourMipmaps(int regionsMax)
+        {
+        }
     }
 }
