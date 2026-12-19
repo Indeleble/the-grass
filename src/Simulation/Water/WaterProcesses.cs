@@ -84,11 +84,19 @@ internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
 /// <summary>Water a system asks to put back in a cell, out of what it withdrew and has not returned.</summary>
 public readonly record struct WaterReturn(CellIndex Cell, int System, long Requester, int Units);
 
+/// <summary>A transfer the close of a step left out, with the text id of why (historia 049).</summary>
+public readonly record struct WaterTransferRejection(WaterTransfer Transfer, string DiagnosticId)
+{
+    /// <summary>Another transfer of the same source, system and requester went to another destination.</summary>
+    public const string SourceRepeated = "water.transfer_source_repeated";
+}
+
 /// <summary>
 /// The withdrawals, transfers, deposits and returns the other systems ask for; subphase 2a closes them into the input
 /// of its step, in canonical order whatever the order of arrival (ADR-0002 D3; ADR-0020 D7). Two requests with the
-/// same key add up; two transfers with the same source, system and requester but other destinations are rejected when
-/// the step closes them. Kept and closed with the canonical number of each system (<see cref="WaterLedger"/>).
+/// same key add up; of two transfers with the same source, system and requester but other destinations, the step keeps
+/// the first by destination and notes the other in <see cref="RejectedTransfers"/> (historia 049).
+/// Kept and closed with the canonical number of each system (<see cref="WaterLedger"/>).
 /// </summary>
 public sealed class WaterRequests
 {
@@ -99,6 +107,12 @@ public sealed class WaterRequests
     private readonly List<WaterReturn> _returns = [];
 
     internal WaterRequests(WaterLedger ledger) => _ledger = ledger;
+
+    /// <summary>
+    /// The transfers the last close left out, in canonical order. A diagnostic, like the count of rejected commands:
+    /// it is neither saved nor hashed.
+    /// </summary>
+    public IReadOnlyList<WaterTransferRejection> RejectedTransfers { get; private set; } = [];
 
     public void Withdraw(WaterWithdrawal withdrawal)
     {
@@ -130,7 +144,7 @@ public sealed class WaterRequests
     /// </summary>
     internal (WaterWithdrawal[] Withdrawals, WaterTransfer[] Transfers, WaterDeposit[] Deposits) Close()
     {
-        var closed = (Withdrawals(), Transfers(), Deposits([.. _deposits, .. Granted()]));
+        var closed = (Withdrawals(), OneDestinationPerKey(Transfers()), Deposits([.. _deposits, .. Granted()]));
         _withdrawals.Clear();
         _transfers.Clear();
         _deposits.Clear();
@@ -138,6 +152,30 @@ public sealed class WaterRequests
 
         return closed;
     }
+
+    // The input keeps one transfer per source, system and requester. The first by destination goes, so that which is
+    // left out does not depend on who asked first; the rest are only noted, and touch neither the ledger nor the water.
+    private WaterTransfer[] OneDestinationPerKey(WaterTransfer[] transfers)
+    {
+        var kept = new List<WaterTransfer>(transfers.Length);
+        var rejected = new List<WaterTransferRejection>();
+        foreach (var move in transfers)
+        {
+            if (kept.Count > 0 && SameKey(kept[^1], move))
+            {
+                rejected.Add(new WaterTransferRejection(move, WaterTransferRejection.SourceRepeated));
+                continue;
+            }
+
+            kept.Add(move);
+        }
+
+        RejectedTransfers = rejected;
+        return [.. kept];
+    }
+
+    private static bool SameKey(WaterTransfer first, WaterTransfer second) =>
+        first.Source == second.Source && first.System == second.System && first.Requester == second.Requester;
 
     // In canonical order, so that who is cut when a balance is not enough does not depend on who asked first.
     private List<WaterDeposit> Granted()
