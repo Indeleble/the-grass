@@ -26,7 +26,7 @@ Depende de: 006, 024, 024a (hechas). Registro: `hallazgos-abiertos.md` (r354). A
 
 ## Evidencias
 
-**Fallo inicial** (commit `test(hidrologia-049)` 0f980bdc, con solo la firma vacía de 953bbdfb):
+**Fallo inicial** (commit `test(hidrologia-049)` «dos traslados desde la misma celda…», con solo la firma vacía del commit anterior):
 `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~WaterRepeatedTransferTests" -m:1`
 ```
 Con error WaterRepeatedTransferTests.SecondDestination_IsRejectedWithItsDiagnostic_AndTheStepRuns
