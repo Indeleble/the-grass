@@ -323,6 +323,11 @@ public sealed class WaterProcesses
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(cellStates);
         ArgumentNullException.ThrowIfNull(moisture);
+        if (sources.MountedBed.Count != sources.Terrain.Shape.CellCount)
+        {
+            throw new ArgumentException("The mounted bed is not of the grid of the terrain.", nameof(sources));
+        }
+
         CellStates = cellStates;
         Requests = new WaterRequests(water.Ledger);
 
