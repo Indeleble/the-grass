@@ -32,6 +32,7 @@ public sealed class RegionMirror
     private readonly HashSet<int> _hasOccupancy = [];
     private readonly HashSet<int> _hasLock = [];
     private readonly HashSet<int> _hasColumn = [];
+    private readonly List<int> _outside = [];
     private readonly Dictionary<int, (ChunkVersions Versions, CapturedChunk Chunk)> _taken = [];
 
     /// <param name="fillDepths">How many fills deep a column may be: the layers the replica has for them.</param>
@@ -109,18 +110,35 @@ public sealed class RegionMirror
 
     // The publisher forgot what it sent for a chunk outside the region it built the publication with, and sends it
     // again when the chunk comes back; the relief is sent for the whole map and is never forgotten.
+    // It runs on every publication, so with nothing held it leaves before reserving anything.
     private void ForgetOutside(ImmutableArray<int> region)
     {
-        var outside = _hasColumn.Where(chunk => !region.Contains(chunk))
-            .Concat(_hasOccupancy.Where(chunk => !region.Contains(chunk)))
-            .Concat(_hasLock.Where(chunk => !region.Contains(chunk)))
-            .ToArray();
-        foreach (var chunk in outside)
+        if (_hasColumn.Count + _hasOccupancy.Count + _hasLock.Count == 0)
+        {
+            return;
+        }
+
+        _outside.Clear();
+        CollectOutside(_hasColumn, region);
+        CollectOutside(_hasOccupancy, region);
+        CollectOutside(_hasLock, region);
+        foreach (var chunk in _outside)
         {
             _hasColumn.Remove(chunk);
             _hasOccupancy.Remove(chunk);
             _hasLock.Remove(chunk);
             _taken.Remove(chunk);
+        }
+    }
+
+    private void CollectOutside(HashSet<int> held, ImmutableArray<int> region)
+    {
+        foreach (var chunk in held)
+        {
+            if (!region.AsSpan().Contains(chunk))
+            {
+                _outside.Add(chunk);
+            }
         }
     }
 
