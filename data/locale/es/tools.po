@@ -15,3 +15,95 @@ msgstr "Terreno"
 #. Mark of a tool that has an unconfirmed plan, shown next to its icon.
 msgid "tools.selector.pending_plan"
 msgstr "Plano pendiente"
+
+#. Names of the sub-tools in the panel.
+msgid "tools.sub.draw"
+msgstr "Trazar"
+
+msgid "tools.sub.edit"
+msgstr "Editar"
+
+msgid "tools.sub.path"
+msgstr "Sendero"
+
+msgid "tools.sub.footbridge"
+msgstr "Pasarela"
+
+msgid "tools.sub.level"
+msgstr "Nivelar"
+
+msgid "tools.sub.excavate"
+msgstr "Excavar"
+
+msgid "tools.sub.fill"
+msgstr "Rellenar"
+
+msgid "tools.sub.sloped_plane"
+msgstr "Plano inclinado"
+
+msgid "tools.sub.terrace"
+msgstr "Terraza"
+
+msgid "tools.sub.wall"
+msgstr "Muro"
+
+#. Buttons of the panel.
+msgid "tools.action.confirm"
+msgstr "Confirmar"
+
+msgid "tools.action.discard"
+msgstr "Descartar"
+
+msgid "tools.action.undo"
+msgstr "Deshacer"
+
+msgid "tools.action.redo"
+msgstr "Rehacer"
+
+#. Counts shown with the confirm button. 'count' is the number of parts that cannot be built.
+msgid "tools.confirm.problems"
+msgstr "{count, plural, one {{count, number} problema} other {{count, number} problemas}}"
+
+#. 'count' is the number of parts with a warning.
+msgid "tools.confirm.warnings"
+msgstr "{count, plural, one {{count, number} aviso} other {{count, number} avisos}}"
+
+#. Why a control is disabled.
+msgid "tools.disabled.undo"
+msgstr "No hay nada que deshacer"
+
+msgid "tools.disabled.redo"
+msgstr "No hay nada que rehacer"
+
+msgid "tools.disabled.discard"
+msgstr "No hay plano que descartar"
+
+#. State of the plan summary.
+msgid "tools.status.calculating"
+msgstr "Calculando…"
+
+msgid "tools.status.query_failed"
+msgstr "No se pudo comprobar el plano"
+
+#. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
+msgid "tools.summary.cost.road_work"
+msgstr "Trabajo: {amount, number} h"
+
+msgid "tools.summary.cost.road_wood"
+msgstr "Madera: necesita {amount, number} m³"
+
+msgid "tools.summary.cost.other"
+msgstr "{item}: necesita {amount, number}"
+
+#. Dialog for discarding the plan.
+msgid "tools.discard.title"
+msgstr "Descartar plano"
+
+msgid "tools.discard.question"
+msgstr "Se perderá el plano que has dibujado."
+
+msgid "tools.discard.confirm"
+msgstr "Descartar"
+
+msgid "tools.discard.keep"
+msgstr "Conservar plano"
