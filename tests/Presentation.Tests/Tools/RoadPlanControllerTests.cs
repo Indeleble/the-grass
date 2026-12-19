@@ -188,6 +188,23 @@ public class RoadPlanControllerTests
         Assert.Null(withoutRules.View);
     }
 
+    // CA-H033-3
+    [Fact]
+    public void WithNoRoadTypes_TheControllerHasNoTool_LikeWithNoRules()
+    {
+        var withoutTypes = NewController(new TestRules { Types = [] });
+        Publish(7);
+        Draw();
+
+        withoutTypes.Frame();
+        withoutTypes.Confirm();
+        withoutTypes.Frame();
+
+        Assert.Null(withoutTypes.View);
+        Assert.Equal(ConfirmationResult.QueryFailed, withoutTypes.Outcome!.Result);
+        Assert.Empty(_inbox.Submitted);
+    }
+
     // CA-H025-4
     [Fact]
     public void Confirm_WithNoCapturePossible_IsAFailedQuery_AndSendsNothing()
@@ -393,7 +410,7 @@ public class RoadPlanControllerTests
 
         public RoadElevationRules Elevation => throw new NotSupportedException();
 
-        public ImmutableArray<RoadTypeLimits> Types { get; } = [new RoadTypeLimits(0, 1500, 4000)];
+        public ImmutableArray<RoadTypeLimits> Types { get; init; } = [new RoadTypeLimits(0, 1500, 4000)];
 
         public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
     }
