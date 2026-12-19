@@ -23,9 +23,9 @@ Depende de: 038 (alimenta el espejo). Antes de render 026 (lámina). Registro: `
 
 ## Evidencias
 - **Fallo inicial** (commit `ee1bf9c2`, firmas que compilan: `CeilingAt` y `SurfaceAt` en el puerto, dobles adaptados): `CaH038b2_RightDrag_WithHigherWaterNextDoor_GrabsTheGround` falla con `Assert.Equal() Failure: Values are not within tolerance 1 · Expected: 900 · Actual: 875,22` (agarra un punto flotando a 10 m) y `CaH038b2_OrbitMark_WithHigherWaterNextDoor_IsOnTheGround` con `Expected: 0 · Actual: 10`.
-- **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation.Tests 1875/1875, Simulation.Tests 8752/8752; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos.
+- **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation.Tests 1876/1876, Simulation.Tests 8752/8752; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos.
 - **Capturas**: PENDIENTES de revisión del usuario (orilla con agua más alta en el trozo vecino: agarrar, orbitar y hacer zoom sobre la orilla).
-- Nota sobre la rueda (CA-H038b-2): no hay test propio. Probé uno (rueda con techo vecino frente a tierra seca) y no discrimina: el techo del rig altera la altura del pivote en ambas escenas. La rueda comparte `GroundUnder` con el arrastre y la órbita, que sí lo cubren.
+- Rueda (CA-H038b-2): `CaH038b2_Wheel_WithHigherWaterNextDoor_ZoomsTowardsTheGroundNotTheSurface` (commit `a7fb2ef6`) compara dos escenas con el mismo techo de 10 m, una con `SurfaceAt` nulo y otra con `SurfaceAt` de 10. Mutación comprobada: con `GroundUnder` usando `CeilingAt` cae (`Assert.NotEqual() Failure: Values are equal`, ambos con PivotX 2005,38); revertida, pasa. El intento anterior (tierra seca frente a techo vecino) no discriminaba porque el techo del rig alteraba el pivote.
 - Decisión: `WaterCeilingMirror.SurfaceAt` devuelve siempre null (no hay agua por celda); mientras tanto el cursor coge el suelo también sobre el agua (regla 1 queda a la espera del agua por celda).
 
 ## Revisión de código
