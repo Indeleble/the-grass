@@ -11,6 +11,11 @@
       "regions_per_frame_max": 2,
       "uploads_per_frame_max": 32,
 
+      // The colour mipmaps of a region are rebuilt apart from its chunks (037-2): one frame in this many, with mipmaps
+      // pending, goes to them, and it rebuilds the mipmaps of at most so many regions. Provisional, fixed by the measure.
+      "colour_mipmap_interval_frames": 8,
+      "colour_mipmap_regions_per_frame_max": 1,
+
       // The frame budget of the valley on screen (019c): the median frame rate it must reach and the slowest frame, at the
       // 99th percentile, it may take. The frame as a whole, not only the uploads.
       "frame_rate_median_min_hz": 60,

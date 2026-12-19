@@ -15,7 +15,7 @@ public class UploadSchedulerTests
     private const float ChunkSide = 32f;
 
     private static readonly UploadLayout Layout = new(ChunksPerSide, ChunksPerSide, RegionSide, ChunkSide);
-    private static readonly UploadLimits Limits = new(2, 32);
+    private static readonly UploadLimits Limits = new(2, 32, 8, 1);
 
     // The pivot is the centre of chunk (0, 0).
     private static readonly WorldPoint Pivot = new(16, 16);
@@ -178,7 +178,7 @@ public class UploadSchedulerTests
     [InlineData(2, -5)]
     public void Constructor_ALimitOfZeroOrLess_Throws(int regions, int uploads)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new UploadScheduler(new(regions, uploads), Layout));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new UploadScheduler(new(regions, uploads, 8, 1), Layout));
     }
 
     [Theory]
@@ -270,12 +270,127 @@ public class UploadSchedulerTests
         Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
     }
 
+    // CA-H037-1-2: eight batches' worth of ranks at most for the first frame, wherever the pivot is.
+    [Theory]
+    [InlineData(1024f, 1024f)]
+    [InlineData(0f, 1024f)]
+    [InlineData(2047f, 2047f)]
+    [InlineData(-5000f, 1024f)]
+    [InlineData(9000f, 9000f)]
+    public void NextBatch_FirstFrameOfARegionOf4096DirtyChunks_RanksAtMostEightBatchesWorth(float pivotX, float pivotZ)
+    {
+        var scheduler = BigRegionScheduler();
+
+        _ = scheduler.NextBatch(new(new(pivotX, pivotZ), Nowhere, Nowhere)).Length;
+
+        var cap = 8L * Limits.UploadsPerFrameMax;
+        Assert.True(scheduler.RankEvaluations <= cap, $"Expected <= {cap} rank evaluations, actual {scheduler.RankEvaluations}");
+    }
+
+    [Fact]
+    public void NextBatch_ScatteredDirtyChunks_NeverRanksMoreThanOncePerDirtyChunk()
+    {
+        var scheduler = new UploadScheduler(Limits, new(BigRegionSide, BigRegionSide, BigRegionSide, ChunkSide));
+        var dirty = Enumerable.Range(0, BigRegionSide * BigRegionSide).Where(chunk => chunk % 37 == 0).ToArray();
+        foreach (var chunk in dirty)
+        {
+            scheduler.MarkDirty(chunk);
+        }
+
+        _ = scheduler.NextBatch(Focus()).Length;
+
+        Assert.True(scheduler.RankEvaluations <= dirty.Length, $"{scheduler.RankEvaluations} ranks for {dirty.Length} dirty chunks");
+    }
+
+    // CA-H037-1-3
+    [Fact]
+    public void NextBatch_ARegionOf4096DirtyChunks_EmptiesInExactlyTheFramesTheCapAsks()
+    {
+        var scheduler = BigRegionScheduler();
+        var frames = 0;
+        var sent = new HashSet<int>();
+
+        for (var batch = scheduler.NextBatch(Focus()); batch.Length > 0; batch = scheduler.NextBatch(Focus()))
+        {
+            frames++;
+            foreach (var chunk in batch)
+            {
+                Assert.True(sent.Add(chunk), $"chunk {chunk} left twice");
+            }
+        }
+
+        Assert.Equal(BigRegionSide * BigRegionSide / Limits.UploadsPerFrameMax, frames);
+        Assert.Equal(BigRegionSide * BigRegionSide, sent.Count);
+        Assert.Equal(0, scheduler.DirtyCount);
+    }
+
+    [Fact]
+    public void NextBatch_DirtyChunksInSeveralRegions_EmptyWithinTheBoundOfBothCaps()
+    {
+        var regions = new[] { 0, 1, 2, 4, 8 };
+        foreach (var region in regions)
+        {
+            MarkInRegion(region, 20);
+        }
+
+        var frames = 0;
+        while (_scheduler.NextBatch(Focus()).Length > 0)
+        {
+            frames++;
+        }
+
+        var bound = ((regions.Length * 20) + Limits.UploadsPerFrameMax - 1) / Limits.UploadsPerFrameMax
+            + ((regions.Length + Limits.RegionsPerFrameMax - 1) / Limits.RegionsPerFrameMax);
+        Assert.InRange(frames, 1, bound);
+    }
+
+    [Fact]
+    public void DirtyCount_FollowsEveryChunkMarkedAndSent()
+    {
+        MarkInRegion(0, 40);
+        _scheduler.MarkDirty(IndexOf(0, 0));
+        Assert.Equal(40, _scheduler.DirtyCount);
+
+        var remaining = 40;
+        while (_scheduler.NextBatch(Focus()).Length > 0)
+        {
+            Assert.True(_scheduler.DirtyCount < remaining);
+            remaining = _scheduler.DirtyCount;
+        }
+
+        Assert.Equal(0, _scheduler.DirtyCount);
+    }
+
+    [Fact]
+    public void DirtyCount_AfterEachBatch_IsWhatIsLeft()
+    {
+        MarkInRegion(0, 50);
+
+        var batch = _scheduler.NextBatch(Focus());
+
+        Assert.Equal(50 - batch.Length, _scheduler.DirtyCount);
+    }
+
+    [Fact]
+    public void NextBatch_ARegionOf4096DirtyChunksWithTheBoxOverAPart_AllocatesNothingOnceWarm()
+    {
+        var scheduler = BigRegionScheduler();
+        var focus = new UploadFocus(new(1000, 1000), new(900, 900), new(1500, 1500));
+        _ = scheduler.NextBatch(focus).Length;
+        _ = scheduler.NextBatch(focus).Length;
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _ = scheduler.NextBatch(focus).Length;
+
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+    }
+
     // A region cut short by the east edge must not read on into the first chunks of the next row.
     [Fact]
     public void NextBatch_ARegionCutByTheEastEdge_DoesNotTakeChunksOfTheNextRow()
     {
         const int chunksPerSide = 125;
-        var scheduler = new UploadScheduler(new(1, 32), new(chunksPerSide, chunksPerSide, 64, ChunkSide));
+        var scheduler = new UploadScheduler(new(1, 32, 8, 1), new(chunksPerSide, chunksPerSide, 64, ChunkSide));
         var eastEdge = chunksPerSide - 1;
         scheduler.MarkDirty(eastEdge);
         scheduler.MarkDirty(chunksPerSide);

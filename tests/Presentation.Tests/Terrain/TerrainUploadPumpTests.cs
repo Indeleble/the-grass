@@ -19,7 +19,7 @@ public class TerrainUploadPumpTests
     private static readonly LayerId Heights = new(1);
     private static readonly LayerId Other = new(2);
     private static readonly UploadLayout Layout = new(ChunksPerSide, ChunksPerSide, RegionSide, 32f);
-    private static readonly UploadLimits Limits = new(2, 32);
+    private static readonly UploadLimits Limits = new(2, 32, 8, 1);
     private static readonly UploadFocus Focus = new(new(16, 16), new(0, 0), new(100_000, 100_000));
 
     private readonly FakeGrid<int> _grid = new(Heights, ChunkCount);

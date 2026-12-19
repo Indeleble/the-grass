@@ -73,7 +73,7 @@ public sealed class CameraControllerTests
     public void UploadFocus_FedToTheScheduler_UploadsFirstWhatIsInViewNearTheNewPivot()
     {
         const int chunksPerSide = 125;
-        var scheduler = new UploadScheduler(new UploadLimits(25, 32), new UploadLayout(chunksPerSide, chunksPerSide, 5, 32));
+        var scheduler = new UploadScheduler(new UploadLimits(25, 32, 8, 1), new UploadLayout(chunksPerSide, chunksPerSide, 5, 32));
         _controller.Rig.FlyTo(3500, 3500, reduceMotion: true);
         _controller.Tick(TimeSpan.Zero);
         var nearOrigin = (10 * chunksPerSide) + 10;

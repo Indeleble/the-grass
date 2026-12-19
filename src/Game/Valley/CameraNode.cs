@@ -57,6 +57,13 @@ public partial class CameraNode : Camera3D
     /// <summary>What the render uploads first: the pivot and the ground in view (valid once <see cref="Attach"/> has run).</summary>
     public UploadFocus UploadFocus => _controller!.UploadFocus;
 
+    /// <summary>
+    /// Presses or releases a physical key of the camera straight into the controller, as the player's keyboard would but
+    /// with no event of the engine. Only the probe of the frame budget calls it (story 035).
+    /// </summary>
+    public void ProbeKey(string physicalKey, bool down) =>
+        _controller!.KeyChanged(new KeyPress(physicalKey, string.Empty), down);
+
     public override void _Process(double delta)
     {
         if (_controller is not { } controller)
