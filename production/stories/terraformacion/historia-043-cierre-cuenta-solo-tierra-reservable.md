@@ -18,6 +18,9 @@ Producción: 1 (`src/Simulation/World/Terraforming/EarthReservations.cs`; recont
   - `AvailableEarth_CountsWholeUnitsOfEachLot`: `Expected: 20000000 / Actual: 20000399`.
   - `Cancel_WhenTheOnlyEarthIsInAWetStockpile_LeavesAStepForWantOfEarthAndNothingWaits`: `Assert.Contains() Failure: Filter not matched in collection` (ningún escalón `NoEarth`).
 - **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"`: 8678 pasan, 0 fallan; lenta `Category=Slow&FullyQualifiedName~World`: 1/1; `dotnet format --verify-no-changes` OK; build sin warnings; `comprobar-premisas.ps1` sin hallazgos.
+- **Cierre de M1 (revisión previa)**: el cruce con agua afirmaba poco (1aceeefd cambió «Cancelled + sin Fill» por «escalón NoEarth + nada en `WaitingForEarth`» porque, con el cierre ya contado solo con tierra reservable, el cierre sí crea rellenos y el orden no termina hasta aplicarlos; las aserciones antiguas describían el comportamiento previo). El test `Cancel_WhenTheOnlyEarthIsInAWetStockpile_LeavesAStepForWantOfEarthAndNothingWaits` (256c39ba) ahora aplica los cortes del cierre, comprueba `Reserve(fill) == 1` con reserva presente, aplica los rellenos y espera `WorkOrderState.Cancelled`.
+  - **Fallo inicial de M1** (mutación: `AvailableEarthCm3` restaurada a la suma antigua, sin revertir el test): `CancelClosingTests` 1 falla de 21, `Assert.Contains() Failure: Filter not matched in collection` (con la suma antigua cuenta tierra mojada y no deja escalón `NoEarth`, así que no se llega a `Reserve`/`Cancelled`). Mutación revertida con `git checkout`.
+  - **Verde final de M1**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CancelClosingTests" -m:1`: 21/21 (el test llega a `Cancelled`).
 - **Hash**: no medido con SimCli (lo hace la principal). `AvailableEarthCm3` solo lo llama `CancelWorkOrderHandler.Close`, así que una partida sin cancelaciones no cambia.
 
 ## Revisión de código
@@ -26,6 +29,7 @@ Una pasada (sesión que implementó, tras el filtro sin modelo: premisas sin hal
 - Datos: ningún valor nuevo; la unidad (400 cm³) ya era la constante de `Reserve`.
 - Duplicación: `AvailableEarthCm3` y `Reserve` comparten ahora `CandidatesFor`, así que no pueden volver a divergir.
 - Riesgo residual: lo comprometido solo cuenta si su acopio es fuente y el lote existe, igual que en `Reserve` (intencionado). El redondeo por lote de H4 sigue en la 045.
+- Revisión independiente (`previa-r362-terraformacion-043.md`): **M1 cerrado** (test de cruce con agua con aplicación del cierre, reserva de rellenos y `Cancelled`, comprobado por mutación) y **m1 cerrado** (comentario de `AvailableEarthCm3` al día, f4018992).
 - Pendiente para el revisor independiente: medir el hash con SimCli (solo cambia al cancelar).
 
 ## Decisiones propias
