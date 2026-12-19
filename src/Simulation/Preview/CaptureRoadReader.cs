@@ -57,7 +57,20 @@ public sealed class CaptureRoadReader : IRoadNetworkReader
         var section = _roads.Section(id);
 
         return _roads.Node(section.Start).Position == _roads.Node(section.End).Position
-            && _roads.Axis(id).Span.ToArray().Distinct().Count() < 2;
+            && !HasTwoDistinctPoints(_roads.Axis(id).Span);
+    }
+
+    private static bool HasTwoDistinctPoints(ReadOnlySpan<Mm2> axis)
+    {
+        foreach (var position in axis)
+        {
+            if (position != axis[0])
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // A stroke has two points at least: a published axis with fewer distinct ones (a section that never got its
