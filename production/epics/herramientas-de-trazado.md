@@ -76,8 +76,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 029 | [La réplica olvida lo que el publicador ya olvidó](../stories/herramientas-de-trazado/historia-029-la-replica-olvida-lo-que-el-publicador-olvido.md) | Simulation + Presentation | Integración | Hecha | 028 |
 | 030 | [Tope de rellenos de la columna y margen de la región, en datos](../stories/herramientas-de-trazado/historia-030-tope-de-la-columna-y-margen-de-la-region-en-datos.md) | Base | Datos | Hecha | — |
 | 031 | [Topes de la captura y Build sin excepciones](../stories/herramientas-de-trazado/historia-031-topes-de-la-captura-y-build-sin-excepciones.md) | Simulation + Presentation | Integración | Hecha | 028, 029, 030 |
-| 032 | [Reevaluar el plano solo si cambia la captura](../stories/herramientas-de-trazado/historia-032-reevaluar-el-plano-solo-si-cambia-la-captura.md) | Presentation | Lógica | Lista | 031 |
-| 033 | [Limpieza de los lectores de la captura](../stories/herramientas-de-trazado/historia-033-limpieza-de-los-lectores-de-la-captura.md) | Presentation + Simulation | Lógica | Lista | 032 |
+| 032 | [Reevaluar el plano solo si cambia la captura](../stories/herramientas-de-trazado/historia-032-reevaluar-el-plano-solo-si-cambia-la-captura.md) | Presentation | Lógica | Implementada | 031 |
+| 033 | [Limpieza de los lectores de la captura](../stories/herramientas-de-trazado/historia-033-limpieza-de-los-lectores-de-la-captura.md) | Presentation + Simulation | Lógica | Implementada | 032 |
 | 034 | [Las dos claves de la región, obligatorias en el registro](../stories/herramientas-de-trazado/historia-034-claves-de-la-region-obligatorias-en-el-registro.md) | Base | Lógica | Lista | 030, 031 (hechas) |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Lista | 007, 018b-1; montaje 019a-2, 019b, 020b; caminos 010c |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Lista | 010 |
