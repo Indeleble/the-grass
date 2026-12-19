@@ -63,7 +63,7 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 019b | [La obra de un camino llega a construido](../stories/montaje/historia-019b-obra-de-caminos-hasta-construido.md) | Integración | Hecha | normal | 019a-2, 033 |
 | 019c | [Uso, barro, rejilla de rutas, agua de sitio y rescate](../stories/montaje/historia-019c-uso-barro-rejilla-y-rescate-en-la-raiz.md) (partida en 019c-1 y 019c-2; la 019c-1, a su vez, en 019c-1a y 019c-1b) | — | Partida | — | — |
 | 019c-1 | [Uso, barro, agua de sitio y rejilla de rutas en la raíz](../stories/montaje/historia-019c-1-uso-barro-agua-de-sitio-y-rejilla-en-la-raiz.md) (partida en 019c-1a y 019c-1b el 2026-12-18) | — | Partida | — | — |
-| 019c-1a | [El uso y el barro del suelo, en la raíz](../stories/montaje/historia-019c-1a-uso-y-barro-en-la-raiz.md) | Integración | Bloqueada (caminos 021b; 019a-2) | normal | caminos 021b; 019a-2 |
+| 019c-1a | [El uso y el barro del suelo, en la raíz](../stories/montaje/historia-019c-1a-uso-y-barro-en-la-raiz.md) | Integración | Lista | normal | caminos 021b; 019a-2 |
 | 019c-1b | [Agua de sitio, rejilla y cierre del día de los caminos, en la raíz](../stories/montaje/historia-019c-1b-agua-de-sitio-rejilla-y-dia-en-la-raiz.md) | Integración | Bloqueada (019c-1a, 019b, 035) | normal | 019c-1a; 019b; 035 |
 | 019c-2 | [El rescate de caminos en la raíz](../stories/montaje/historia-019c-2-rescate-en-la-raiz.md) | Integración | Bloqueada (019c-1b; caminos 020 Lista) | normal | 019c-1b; caminos 020 |
 | 020 | [La terraformación en la raíz](../stories/montaje/historia-020-terraformacion-en-la-raiz.md) (partida en 020a y 020b) | — | Partida | — | — |

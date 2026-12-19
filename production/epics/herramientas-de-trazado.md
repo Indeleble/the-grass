@@ -68,7 +68,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 017b ★ | [Panel de la herramienta, con sus textos](../stories/herramientas-de-trazado/historia-017b-panel-de-la-herramienta.md) | Game | UI | Implementada (capturas por revisar; faltan la conversión `PreviewResult → PlanSummary` y 4 capturas con datos, en 018b-1) | 011, 012, 017a |
 | 018 | [Trazar y confirmar un camino en el valle](../stories/herramientas-de-trazado/historia-018-trazar-y-confirmar-un-camino-en-el-valle.md) | Game | UI | Partida | en 018a y 018b |
 | 018a | [Trazar y dibujar el plano de un camino](../stories/herramientas-de-trazado/historia-018a-dibujar-el-plano-de-un-camino.md) | Game | UI | Partida | en 018a-1 y 018a-2 |
-| 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Lista | 017b, render 019b; arreglos 028–031 |
+| 018a-1 ★ | [Trazar el plano en el valle](../stories/herramientas-de-trazado/historia-018a-1-trazar-el-plano-en-el-valle.md) | Game | UI | Implementada (captura CA-H018a1-3 pendiente) | 017b, render 019b; arreglos 028–031 |
+| 018a-2a | [Modelo de marcas del plano (clase y texto de cada parte, sin Godot)](../stories/herramientas-de-trazado/historia-018a-2a-modelo-de-marcas-del-plano.md) | Presentation | Lógica | Lista | 018a-1 |
 | 018a-2 ★ | [La validez del plano, a la vista](../stories/herramientas-de-trazado/historia-018a-2-validez-del-plano-a-la-vista.md) | Game | UI | Lista | 018a-1 |
 | 018b | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-confirmar-y-seguir-la-orden.md) | Game | UI | Partida | en 018b-1 y 018b-2 |
 | 018b-1 ★ | [La consulta del plano, en vivo en el valle](../stories/herramientas-de-trazado/historia-018b-1-consulta-en-vivo-en-el-valle.md) | Game | UI | Lista | 013b, 018a-2, 024, 025, render 029; arreglos 028–031 y 035 |

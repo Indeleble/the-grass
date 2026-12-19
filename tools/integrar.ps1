@@ -6,6 +6,8 @@
 #       [-PermitirFuera]        merges files outside the session's claims (after asking the user)
 #       [-SinEvidencias]        merges although a story marked Implementada lacks its evidence or its
 #                               code review (tools/comprobar-historia.ps1); only after asking the user
+#       [-SinRevision]          merges without the approved independent review previa-<session>.md
+#                               (rule of 2026-12-19); only after asking the user
 # Exit code: 0 integrated, 1 stopped before changing anything, 2 merged but a later step failed.
 # ASCII only: Windows PowerShell 5.1 reads a script without BOM as ANSI.
 
@@ -18,6 +20,7 @@ param(
     [switch]$Comprobar,
     [switch]$PermitirFuera,
     [switch]$SinEvidencias,
+    [switch]$SinRevision,
     [string]$Raiz = ''
 )
 
@@ -84,6 +87,27 @@ function Test-Evidencias {
     $texto = $salida -join "`n"
     if (-not $SinEvidencias) { Stop-SinCambios "historias sin evidencias o sin revision de codigo:`n$texto" }
     Write-Host "AVISO, permitido: $texto"
+}
+
+# Rule of 2026-12-19: no branch is merged without an independent review of its diff whose verdict is
+# approved and with no open findings. The review report lives in production/informes/revisiones/ as
+# previa-<session>.md (on main already, or on the branch). A branch made only of review reports is exempt.
+function Test-RevisionPrevia {
+    param([string[]]$Archivos)
+    $soloRevisiones = @($Archivos | Where-Object { $_ -notlike 'production/informes/revisiones/*' }).Count -eq 0
+    if ($soloRevisiones) { return }
+    $ruta = "production/informes/revisiones/previa-$Sesion.md"
+    $texto = (& git -C $Raiz show "${rama}:$ruta" 2>$null) -join "`n"
+    if ([string]::IsNullOrWhiteSpace($texto) -and (Test-Path -LiteralPath (Join-Path $Raiz $ruta))) {
+        $texto = [System.IO.File]::ReadAllText((Join-Path $Raiz $ruta))
+    }
+    $motivo = $null
+    if ([string]::IsNullOrWhiteSpace($texto)) { $motivo = "falta la revision independiente previa ($ruta)." }
+    elseif ($texto -notmatch '(?m)^\**Veredicto\**:\s*\**APROBADA') { $motivo = "$ruta no dice 'Veredicto: APROBADA'." }
+    elseif ($texto -match '(?m)^\**Hallazgos abiertos\**:\s*[1-9]') { $motivo = "$ruta tiene hallazgos abiertos." }
+    if ($null -eq $motivo) { return }
+    if (-not $SinRevision) { Stop-SinCambios $motivo }
+    Write-Host "AVISO, permitido: $motivo"
 }
 
 function Get-Pie {
@@ -175,6 +199,7 @@ Test-Previo
 $archivos = Get-ArchivosDeLaRama
 Test-Reclamos $archivos
 Test-Evidencias
+Test-RevisionPrevia $archivos
 $commits = @(& git -C $Raiz log --oneline "main..$rama").Count
 Write-Host "${rama}: $commits commits, $($archivos.Count) archivos."
 if ($Comprobar) { Write-Host 'Comprobacion superada; no se ha cambiado nada.'; exit 0 }
