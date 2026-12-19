@@ -48,7 +48,7 @@ public sealed class FloodStates
         ArgumentNullException.ThrowIfNull(bed);
         ArgumentNullException.ThrowIfNull(flood);
         ArgumentOutOfRangeException.ThrowIfNegative(flood.HysteresisM, nameof(flood));
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(flood.HysteresisM, flood.MarginM, nameof(flood));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(flood.HysteresisM, flood.MarginM, nameof(flood));
 
         var cells = banks.Shape.CellCount;
         _banks = banks;
