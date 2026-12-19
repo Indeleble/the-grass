@@ -330,7 +330,9 @@ internal sealed class RoadPlanElevation
         _nodes = new PlanNodeHeights(plan, topology, _rules.Elevation, ground, ImposedByTheNetwork);
     }
 
-    private int SpacingMm => Math.Max(1, _rules.MinNodeSpacingMm / SamplesPerSpacing);
+    private static int SpacingOf(IRoadRulesReader rules) => Math.Max(1, rules.MinNodeSpacingMm / SamplesPerSpacing);
+
+    private int SpacingMm => SpacingOf(_rules);
 
     public IEnumerable<HeightAdjustment> AdjustmentsOf(int section) => _nodes.AdjustmentsOf(section);
 
@@ -431,26 +433,40 @@ internal sealed class RoadPlanElevation
             return stop.HeightTenthMm;
         }
 
-        var id = new RoadSectionId(stop.EntityId);
-        var existing = _roads.Section(id);
-        if (existing.ProfileMode != RoadProfileMode.FollowTerrain)
-        {
-            return stop.HeightTenthMm;
-        }
-
-        var axis = _roads.Axis(id);
-        var length = TerrainFollowingProfile.LengthsOf(axis.Span)[^1];
-        var profile = Profile(
-            axis.Span, [(0L, _roads.Node(existing.Start).HeightTenthMm), (length, _roads.Node(existing.End).HeightTenthMm)]);
-
-        return profile.HeightAt(RoadPlanTopology.ClosestOn(axis, stop.Position).LengthAlongMm);
+        return HeightOnSection(_roads, _rules, _ground, new RoadSectionId(stop.EntityId), stop.Position)
+            ?? stop.HeightTenthMm;
     }
 
-    private TerrainFollowingProfile Profile(ReadOnlySpan<Mm2> axis, IEnumerable<(long At, int? Height)> imposed)
+    /// <summary>The height of the profile of a section that follows the terrain at the point of its axis closest
+    /// to the given one; null on a fixed grade, whose height is the linear one between its nodes.</summary>
+    internal static int? HeightOnSection(
+        IRoadNetworkReader roads, IRoadRulesReader rules, GroundSurface ground, RoadSectionId id, Mm2 at)
     {
-        var profile = TerrainFollowingProfile.Of(_ground, axis, SpacingMm, _rules.Elevation.SmoothingLengthMm);
+        var existing = roads.Section(id);
+        if (existing.ProfileMode != RoadProfileMode.FollowTerrain)
+        {
+            return null;
+        }
+
+        var axis = roads.Axis(id);
+        var length = TerrainFollowingProfile.LengthsOf(axis.Span)[^1];
+        var profile = Profile(
+            ground, rules, axis.Span,
+            [(0L, roads.Node(existing.Start).HeightTenthMm), (length, roads.Node(existing.End).HeightTenthMm)]);
+
+        return profile.HeightAt(RoadPlanTopology.ClosestOn(axis, at).LengthAlongMm);
+    }
+
+    private TerrainFollowingProfile Profile(ReadOnlySpan<Mm2> axis, IEnumerable<(long At, int? Height)> imposed) =>
+        Profile(_ground, _rules, axis, imposed);
+
+    private static TerrainFollowingProfile Profile(
+        GroundSurface ground, IRoadRulesReader rules, ReadOnlySpan<Mm2> axis, IEnumerable<(long At, int? Height)> imposed)
+    {
+        var profile = TerrainFollowingProfile.Of(
+            ground, axis, SpacingOf(rules), rules.Elevation.SmoothingLengthMm);
         var pins = imposed.Where(pin => pin.Height is not null).Select(pin => new ProfilePin(pin.At, pin.Height!.Value));
-        profile.Pin([.. pins], _rules.Elevation.JunctionRampMm);
+        profile.Pin([.. pins], rules.Elevation.JunctionRampMm);
 
         return profile;
     }

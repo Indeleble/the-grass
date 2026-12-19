@@ -230,7 +230,7 @@ public sealed class MoveNodeHandler(
 
 /// <summary>Applies <see cref="SplitSectionCommand"/>: the section ends as split and its two parts, in the
 /// condition it had, share a new node.</summary>
-public sealed class SplitSectionHandler(RoadNetwork network, IRoadRulesReader rules)
+public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terrain, IRoadRulesReader rules)
     : ICommandHandler<SplitSectionCommand>
 {
     public CommandResult Validate(in SplitSectionCommand command, in CommandContext context)
@@ -259,7 +259,8 @@ public sealed class SplitSectionHandler(RoadNetwork network, IRoadRulesReader ru
         var section = network.Section(command.Section);
         var axis = network.Axis(command.Section);
         var cut = RoadPlanTopology.ClosestOn(axis, command.At);
-        var node = network.AddNode(cut.Position, HeightAt(section, axis, cut.LengthAlongMm));
+        var node = network.AddNode(
+            cut.Position, HeightAt(command.Section, section, axis, cut.Position, cut.LengthAlongMm));
 
         // [PREGUNTA: aplicada la recomendada] As when a plan cuts a road, the parts keep the chords of the axis.
         var vertices = axis.ToArray();
@@ -288,9 +289,13 @@ public sealed class SplitSectionHandler(RoadNetwork network, IRoadRulesReader ru
         return new(section.Road, start, end, section.TypeId, section.WidthMm, section.PlanMode, section.ProfileMode, stroke);
     }
 
-    private int HeightAt(RoadSection section, ReadOnlyMemory<Mm2> axis, long along) => HeightAt(
-        section, network.Node(section.Start).HeightTenthMm, network.Node(section.End).HeightTenthMm,
-        along, AlongOf(axis, axis.Span[^1]));
+    // Following the terrain, the profile gives the height, as when the section was planned; on a fixed grade, the
+    // line between its nodes does.
+    private int HeightAt(RoadSectionId id, RoadSection section, ReadOnlyMemory<Mm2> axis, Mm2 at, long along) =>
+        RoadPlanElevation.HeightOnSection(network, rules, new GroundSurface(terrain), id, at)
+        ?? HeightAt(
+            section, network.Node(section.Start).HeightTenthMm, network.Node(section.End).HeightTenthMm,
+            along, AlongOf(axis, axis.Span[^1]));
 
     // On the surface of the road, and leaving both parts as long as two nodes must be apart.
     private bool CanCutAt(RoadSectionId id, Mm2 at)

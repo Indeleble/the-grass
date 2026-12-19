@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -128,6 +129,36 @@ public sealed class SessionRoadsTests
 
         Assert.DoesNotContain("roads", session.AbsentSystems);
         Assert.DoesNotContain("roads", new SessionPorts().AbsentSystems);
+    }
+
+    // CA-H031-1 in a real session: the split handler of the root reads the ground, so the new node keeps the profile.
+    [Fact]
+    public void SplitSection_OnASectionFollowingTheTerrain_TheNodeOfTheSessionTakesTheHeightOfTheProfile()
+    {
+        const int peakX = 33_000; // the centre of a cell, where the fixture samples the relief
+        var session = GameSession.Build(SessionFixture.RequestOverRelief(
+            (x, _) => Math.Max(0, 3 * Elevation.UnitsPerMetre - (Math.Abs(x - peakX) * 3 * Elevation.UnitsPerMetre / 10_000))));
+        var network = session.Roads.Network;
+        var (west, east) = (network.AddNode(new(12_000, RoadZ), Ground), network.AddNode(new(52_000, RoadZ), Ground));
+        var stroke = new Stroke([new(new(12_000, RoadZ)), new(new(52_000, RoadZ))], [default(Primitive)]);
+        var section = network.AddSection(new(
+            network.AddRoad(), west, east, 0, RoadWidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, stroke));
+        network.Transition(section, RoadSectionState.UnderConstruction);
+        network.Transition(section, RoadSectionState.Built);
+
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(new SplitSectionCommand(section, new(peakX, RoadZ)));
+        SessionFixture.Run(session, 1);
+
+        var nodes = new List<RoadNodeId>();
+        foreach (var id in network.NodeIds)
+        {
+            nodes.Add(id);
+        }
+
+        Assert.Equal(3, nodes.Count);
+        var node = nodes.Single(id => id != west && id != east);
+        Assert.InRange(
+            network.Node(node).HeightTenthMm, Ground + (2 * Elevation.UnitsPerMetre), Ground + (3 * Elevation.UnitsPerMetre));
     }
 
     // What a player does: look at the plan and confirm what was seen, then let the step that applies it go by.
