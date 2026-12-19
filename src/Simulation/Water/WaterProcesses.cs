@@ -84,6 +84,13 @@ internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
 /// <summary>Water a system asks to put back in a cell, out of what it withdrew and has not returned.</summary>
 public readonly record struct WaterReturn(CellIndex Cell, int System, long Requester, int Units);
 
+/// <summary>A transfer the close of a step left out, with the text id of why (historia 049).</summary>
+public readonly record struct WaterTransferRejection(WaterTransfer Transfer, string DiagnosticId)
+{
+    /// <summary>Another transfer of the same source, system and requester went to another destination.</summary>
+    public const string SourceRepeated = "water.transfer_source_repeated";
+}
+
 /// <summary>
 /// The withdrawals, transfers, deposits and returns the other systems ask for; subphase 2a closes them into the input
 /// of its step, in canonical order whatever the order of arrival (ADR-0002 D3; ADR-0020 D7). Two requests with the
@@ -99,6 +106,12 @@ public sealed class WaterRequests
     private readonly List<WaterReturn> _returns = [];
 
     internal WaterRequests(WaterLedger ledger) => _ledger = ledger;
+
+    /// <summary>
+    /// The transfers the last close left out, in canonical order. A diagnostic, like the count of rejected commands:
+    /// it is neither saved nor hashed.
+    /// </summary>
+    public IReadOnlyList<WaterTransferRejection> RejectedTransfers { get; private set; } = [];
 
     public void Withdraw(WaterWithdrawal withdrawal)
     {
