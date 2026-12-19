@@ -26,17 +26,18 @@ Después de la 043 (mismo archivo `EarthReservations.cs`). Registro: `hallazgos-
 **Fallo inicial**
 - CA-H045-1 (`9a03a10a`, test): `Reserve_WithTheCommittedEarthSplitInTwoCuts_AddsItUpBeforeTruncating` falla en `Assert.NotNull` (`Reserve` devuelve `null` con dos comprometidos de 600 cm³ y reserva de 3 unidades); `AvailableEarth_WithCommittedEarthSplitInTwoCuts_IsWhatReserveCanTake` falla en `Assert.Equal`: esperado 1200, real 800. El caso de menos de una unidad ya pasaba (guarda, no fallo).
 - CA-H045-2 (`84bcda66`, test): `Take_OfEarthTheCutDoesNotKeep_FailsWithANamedError` falla en `Assert.Throws`: esperado `InvalidOperationException`, real `IndexOutOfRangeException`.
-- CA-H045-3 y CA-H045-4: sin empezar (ver «Archivos»).
+- CA-H045-3 y CA-H045-4: sin empezar (ver «Archivos»); van a la 045b.
+- Hallazgos de la revisión previa (`dca8f8ba`, test): R1 `Reserve_WithSeveralLotsAndCuts_DrawsInTheOrderOfTheCuts` falla en `Assert.Equal`: fuentes esperadas (corte 2, 400), (corte 2, 400) y reales (corte 2, 400), (corte 3, 400); R2 `Reserve_WithCommittedAndFreeEarthOfOneLot_AddsThemUpBeforeTruncating` falla en `Assert.NotNull` (`Reserve` devuelve `null` con 600 comprometidos + 200 libres y 2 unidades); R3 `Take_MoreThanTheCutKeeps_FailsWithANamedErrorAndKeepsTheRecords` falla en `Assert.Throws` (no se lanza nada). R4 es refactor, sin test nuevo.
 
-**Implementación**: `1c83b140` (H4) y `905b97f6` (M1), cada una después de su test.
+**Implementación**: `1c83b140` (H4) y `905b97f6` (M1), cada una después de su test. Revisión previa: R1 y R2 `a8843a9e`, R3 `8764a18d`, R4 (refactor aparte) `Return` con `IndexOfRecord`.
 
-**Verde final** (sobre el estado de la rama, parcial): `dotnet test TheGrass.sln --filter "Category!=Slow"` 8706 correctas, 0 con error; lentas `World` 1 y `Session` 30 correctas; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sobre `src/Simulation/World/Terraforming`: sin hallazgos. Hash no medido con SimCli (indicación de la tarea); los casos con múltiplos de 400 cm³ y un solo corte por sitio y variante dan los mismos candidatos y fuentes que antes.
+**Verde final** (sobre el estado de la rama, parcial, tras R1-R4): `dotnet test TheGrass.sln --filter "Category!=Slow"` 8709 correctas (Simulation) y 1870 (Presentation), 0 con error; lentas `World` 1 y `Session` 30 correctas; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sobre `src/Simulation/World/Terraforming`: sin hallazgos. Hash no medido con SimCli (indicación de la tarea); los casos con múltiplos de 400 cm³ y un solo corte por sitio y variante dan los mismos candidatos y fuentes que antes.
 
 ## Revisión de código
 Autorrevisión de CA-1 y CA-2 (la independiente la reparte la principal).
-- `EarthReservations`: los comprometidos se unen por sitio y variante (`Joined`) y las fuentes se sacan de sus piezas por cm³ exactos (`SourcesOf`), así `Take` nunca resta de un registro más de lo que tiene y la suma de fuentes sigue siendo unidades × 400. `AvailableEarthCm3` y `Reserve` comparten `CandidatesFor`, y un test lo exige con comprometidos. El comprometido ya va delante del libre y el orden entre cortes se conserva.
-- Posible refactor aparte (no hecho): `CommittedEarth.Return` repite el bucle que ahora es `IndexOfRecord`.
-- Pendiente de la revisión independiente: que un comprometido y un libre del mismo sitio y variante sigan sin unirse (decisión consciente: conserva «lo del encargo, primero»).
+- `EarthReservations`: los comprometidos se unen por sitio y variante (`Joined`) y las fuentes se sacan de sus piezas por cm³ exactos (`SourcesOf`), así `Take` nunca resta de un registro más de lo que tiene y la suma de fuentes sigue siendo unidades × 400. `AvailableEarthCm3` y `Reserve` comparten `CandidatesFor`, y un test lo exige con comprometidos. El comprometido ya va delante del libre.
+- Tras la revisión previa (R1-R4): el orden entre cortes se conserva de verdad (R1): un candidato por pieza, en el orden de los cortes, con las unidades que completa la suma corrida de su sitio y variante (`KeptCandidates`); `SourcesOf` saca los cm³ de las piezas del grupo desde su desplazamiento y `Merged` une fuentes contiguas del mismo corte. R2: el libre del mismo sitio y variante completa la unidad del comprometido con un candidato extra de como mucho 1 unidad, colocado tras los cortes; el libre conserva su sitio con sus unidades enteras, así que sin comprometido nada cambia. R3: `Take` calcula todos los cortes antes de escribir y falla con «keeps less…» si un registro tiene menos de lo que se toma, sin dejar nada a medias. R4: `Return` usa `IndexOfRecord`.
+- Decisión aplicada: R1 por la vía conservadora, sin hash nuevo (el orden de `main` en partidas normales); el hash no se ha medido con SimCli.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación; refactors en commits aparte.
