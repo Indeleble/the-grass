@@ -90,7 +90,7 @@ Informe: `2026-12-19-terraformacion-revision-independiente.md`. 0 serios, 4 medi
 Informe: `2026-12-19-hidrologia-revision-independiente.md`. 1 serio, 1 medio, 6 menores.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| S1 | Al cargar, el solver (CPU y GPU) sigue con el lecho generado, sin las ediciones del guardado; la partida cargada diverge en cuanto el agua pasa por una celda editada | serio | hidrología 048 (bloquea 047, 033b, 034b) | Abierto (Lista) |
+| S1 | Al cargar, el solver (CPU y GPU) sigue con el lecho generado, sin las ediciones del guardado; la partida cargada diverge en cuanto el agua pasa por una celda editada | serio | hidrología 048 (bloquea 047, 033b, 034b) | Cerrado por 048 (integrada 2026-12-19; hash del día 1 sin cambio, dos ejecuciones: b8dd4e089ab7259d / 85298827815ebb70). Queda sin test de GPU de la carga con obras |
 | M1 | Dos traslados desde la misma celda con otro destino tumban el paso y dejan descontadas las devoluciones (latente) | medio | hidrología 049 (antes de acequias y riego) | Abierto (Lista) |
 | m1, m2 (parte barata) | Resto por cara sin validar al cargar; reservas por paso en el resumen y las llegadas | menor | hidrología 050 (limpieza) | Abierto (Lista) |
 | m3, m4, m5 | Hueco del acuífero por celda; agua superficial fuera de `WaterState`; resumen congelado de trozos quietos | menor | criterios CA-H032b-R1, CA-H036-R1 y CA-H032a-R1 | Abierto (criterios escritos) |
