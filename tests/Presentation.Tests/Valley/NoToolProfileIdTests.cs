@@ -10,7 +10,8 @@ namespace TheGrass.Presentation.Tests.Valley;
 /// <summary>CA-H039-3: the profile of «no tool» is written in one place, so the camera and the selector cannot disagree.</summary>
 public sealed class NoToolProfileIdTests
 {
-    private const string Literal = "no_tool";
+    // Not a const: the scan below looks for constants and must not find the test's own.
+    private static readonly string Literal = "no_tool";
 
     [Fact]
     public void TheNoToolProfileId_IsDeclaredOnlyOnce()
@@ -29,5 +30,5 @@ public sealed class NoToolProfileIdTests
 
     [Fact]
     public void TheSharedConstant_IsPublicSoTheCameraCanUseIt() =>
-        Assert.Equal(Literal, ToolSelector.NoToolProfileId);
+        Assert.Equal(ToolSelector.NoToolProfileId, Literal);
 }
