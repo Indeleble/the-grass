@@ -12,7 +12,7 @@ public class PlanSummaryTests
     private const long Step = 7;
 
     [Fact]
-    public void Of_ASuccessfulAnswer_CountsNotBuildableAsProblemsAndAdjustedOrReasonedAsWarnings()
+    public void Of_ASuccessfulAnswer_CountsNotBuildableAsProblemsAndReasonedBuildableAsWarnings()
     {
         var evaluation = new PlanEvaluation();
         evaluation.AddPart(PlanPartClass.Buildable);
@@ -24,8 +24,23 @@ public class PlanSummaryTests
         var summary = PlanSummary.Of(PreviewResult.Success(PlanId, Version, Step, evaluation));
 
         Assert.Equal(2, summary.Problems);
-        Assert.Equal(2, summary.Warnings);
+        Assert.Equal(1, summary.Warnings);
         Assert.False(summary.QueryFailed);
+    }
+
+    // Rule 3 of the spec: "adjusted" and "buildable with a warning" are different states; only the second warns.
+    [Fact]
+    public void Of_APathOfThreeAdjustedParts_ShowsNoWarnings()
+    {
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(PlanPartClass.Adjusted, new PlanReason("adjusted"));
+        evaluation.AddPart(PlanPartClass.Adjusted, new PlanReason("adjusted"));
+        evaluation.AddPart(PlanPartClass.Adjusted, new PlanReason("adjusted"));
+
+        var summary = PlanSummary.Of(PreviewResult.Success(PlanId, Version, Step, evaluation));
+
+        Assert.Equal(0, summary.Warnings);
+        Assert.Equal(0, summary.Problems);
     }
 
     [Fact]

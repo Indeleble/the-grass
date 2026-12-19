@@ -423,8 +423,10 @@ public class CaptureBuilderTests
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.Null(outcome.Error);
-        // What is left is the capture itself (its list and enumerators), far below one copy of one layer per chunk.
-        Assert.True(allocated < fillCountOfAChunk * 4, $"Reserved {allocated} bytes.");
+        // What is left is the capture itself (its list and enumerators): 1600 bytes measured, with a margin of about 100.
+        // Tight on purpose: the delegates and iterators of the old Where/ToArray in Build (about 250 bytes) must fail it.
+        const int CaptureItselfBound = 1700;
+        Assert.True(allocated < CaptureItselfBound, $"Reserved {allocated} bytes, one copy of a fill count is {fillCountOfAChunk}.");
     }
 
     // CA-H035-4
