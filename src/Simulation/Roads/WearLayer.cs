@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
@@ -38,7 +40,7 @@ public interface IWearWater
 /// The wear of the ground, one entry per cell walked on (ADR-0014). It knows nothing of roads: the ground under one
 /// wears too, and shows its path when the road is gone.
 /// </summary>
-public sealed class WearLayer(PathWearRule rule, IWearWater water) : IHashableState
+public sealed class WearLayer(PathWearRule rule, IWearWater water) : ISavableState
 {
     private readonly List<Site> _sites = [];
 
@@ -112,6 +114,51 @@ public sealed class WearLayer(PathWearRule rule, IWearWater water) : IHashableSt
             writer.Write(site.Traversals);
             writer.Write(site.HasPath);
         }
+    }
+
+    public int StateVersion => 1;
+
+    public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
+
+    public void ImportState(ICanonicalReader reader, int savedStateVersion, ILoadContext context)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
+        var sites = ReadSites(reader);
+
+        // Last, so that a load that fails changes nothing.
+        _sites.Clear();
+        _rows.Clear();
+        foreach (var site in sites)
+        {
+            _rows.Add(site.Cell, _sites.Count);
+            _sites.Add(site);
+        }
+    }
+
+    // The rows are filled by the import: nothing is left to rebuild.
+    public void RebuildDerived(ILoadContext context)
+    {
+    }
+
+    private static Site[] ReadSites(ICanonicalReader reader)
+    {
+        var sites = new Site[reader.ReadCount()];
+        var previous = -1;
+        for (var row = 0; row < sites.Length; row++)
+        {
+            var site = new Site(reader.ReadInt32(), reader.ReadInt64(), reader.ReadInt32(), reader.ReadBoolean());
+            if (site.Cell <= previous || site.Use < 0 || site.Traversals < 0)
+            {
+                throw new InvalidDataException(
+                    $"The wear cannot be loaded: the site of cell {site.Cell} is out of order or negative.");
+            }
+
+            sites[row] = site;
+            previous = site.Cell;
+        }
+
+        return sites;
     }
 
     private Site AtDayClose(Site site)
