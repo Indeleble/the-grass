@@ -164,9 +164,12 @@ public sealed class WaterRequests
                 tooLarge);
             var deposits = Deposits(_deposits, _ => overflowed++);
             var granted = Granted(deposits, () => overflowed++);
+
+            // Granted only grants what fits beside the deposits of its cell, so this merge leaves nothing out.
+            var arriving = Deposits([.. deposits, .. granted], _ => overflowed++);
             OverflowedRequests = overflowed;
 
-            return (withdrawals, transfers, Deposits([.. deposits, .. granted], _ => overflowed++));
+            return (withdrawals, transfers, arriving);
         }
         finally
         {
