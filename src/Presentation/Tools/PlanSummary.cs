@@ -31,7 +31,7 @@ public sealed record PlanSummary(int Problems, int Warnings, IReadOnlyList<CostL
             QueryFailed: false);
     }
 
-    // A part that is adjusted, or that is buildable but carries a reason, warns without blocking.
-    private static bool IsWarning(PlanPart part) =>
-        part.Class == PlanPartClass.Adjusted || (part.Class == PlanPartClass.Buildable && !part.Reasons.IsEmpty);
+    // Only a buildable part with a reason warns: "adjusted" is a state of its own (rule 3 of the spec). The notes of the
+    // evaluation have no part and do not count. A part with both causes comes with the class the evaluator gave it.
+    private static bool IsWarning(PlanPart part) => part.Class == PlanPartClass.Buildable && !part.Reasons.IsEmpty;
 }

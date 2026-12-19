@@ -107,7 +107,7 @@ public sealed class CaptureBuilder
         }
 
         var capture = new WorldCapture(
-            _step, _shape, needed.Select(_replica.Take), new CapturedObjects(_roads, _earthworks));
+            _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks));
 
         return new(capture, null);
     }

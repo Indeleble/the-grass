@@ -143,7 +143,7 @@ public sealed class PlanConfirmation(
 
         var seen = SeenOf(plan.Version);
         var parts = PartsOf(seen, PlanPartClass.NotBuildable);
-        parts = parts.Count > 0 ? parts : PartsOf(seen, PlanPartClass.Adjusted);
+        parts = parts.Count > 0 ? parts : WarnedPartsOf(seen);
         if (parts.Count == 0)
         {
             return null;
@@ -216,6 +216,14 @@ public sealed class PlanConfirmation(
         seen?.Evaluation is { } evaluation
             ? [.. Enumerable.Range(0, evaluation.Parts.Count).Where(i => evaluation.Parts[i].Class == partClass)]
             : [];
+
+    // The same parts the summary counts as warnings: buildable with a reason.
+    private static List<int> WarnedPartsOf(PreviewResult? seen) =>
+        seen?.Evaluation is { } evaluation
+            ? [.. Enumerable.Range(0, evaluation.Parts.Count).Where(i => IsWarned(evaluation.Parts[i]))]
+            : [];
+
+    private static bool IsWarned(PlanPart part) => part.Class == PlanPartClass.Buildable && !part.Reasons.IsEmpty;
 
     private static Mm2? StartOf(AssembledRoadPlan assembled, int part) =>
         part < assembled.SectionStarts.Length ? assembled.SectionStarts[part] : null;
