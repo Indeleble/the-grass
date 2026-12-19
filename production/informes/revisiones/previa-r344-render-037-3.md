@@ -64,5 +64,12 @@
 ## Recuento
 0 serios, 0 medios y 3 menores, todos con arreglo de pocas líneas en la propia rama. El 2 y el 3 son de tests: se escriben primero y se comprueba que el 2 falla sin refrescos. El 1 es una línea del adaptador.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+## Repaso
+> **Revisor**: sesión r349-repaso-r344 (Opus, solo lectura) · **Fecha**: 2026-12-19 · **Commits**: `a73761d5` test, `e20c0b6b` fix, `14039ff0` ficha. Sin compilar ni pasar tests, solo lectura.
+- **1. Cerrado.** `CreateTerrain` vuelve a llamar a `_stale.Clear()` (`Terrain3DView.cs:213`), después de `_regions.Clear()` y antes de cualquier llamada que pueda fallar. No hay otro camino de reconstrucción: el único que crea regiones es `Build`, que hace `CreateTerrain` → `CreateRegions` (cola nueva con el tamaño de la malla) → `Commit(UpdateAllMaps)` → `_stale.Clear()`.
+- **2. Cerrado.** `Assert.InRange(target.Refreshes, 1, 147)`. Con la firma vacía (`MarkWritten` sin anotar), `HasStaleColourMipmaps` nunca es cierto, no hay fotogramas de mipmaps y `Refreshes` vale 0: el test falla, como anota el Fallo inicial. La cota alta de 147 es holgada, pero las otras dos aserciones ya la acotan. `Refreshes` cuenta regiones, con tope de 1 por fotograma, así que no puede pasar del número de fotogramas de mipmaps. Esos fotogramas no pasan de `frames − 128` (hacen falta 128 de trozos para 4096 a 32), y con `frames ≤ 147` eso da ≤ 19. La aserción solo aporta su cota baja, y eso es lo que se pedía. No es un defecto.
+- **3. Cerrado.** `RegionModel` activa la marca en `UploadChunk` y en `UploadColours`, la quita en `CommitUploads` y lanza en `RefreshColourMipmaps` si sigue activa. Hago la mutación por lectura: si la bomba llamase a `RefreshColourMipmaps` después del bucle de trozos y antes de `CommitUploads`, el test de las 3 regiones se pondría rojo. Ese test escribe trozos en todos los fotogramas, y su primer fotograma de mipmaps lanzaría `InvalidOperationException`. Al de 4096 le pasaría lo mismo en su primer fotograma de mipmaps durante el vaciado. Con la bomba actual, el fotograma de mipmaps vuelve antes de escribir y la marca está a `false`, así que no lanza en falso. El test directo `RegionModel_RefreshBetweenWriteAndCommit_Throws` cubre los dos sentidos.
+- **Sin defectos nuevos.** `Clear_ThenWrites_WaitsInTheNewOrder` usa el `Clear()` público que ya existía. El fix va en un commit aparte del test, y la ficha recoge los tres arreglos, el Fallo inicial y el verde nuevo (Presentation 1864).
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
