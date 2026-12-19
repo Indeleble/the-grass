@@ -66,18 +66,18 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 019b-2 | Conversión de datos y controlador de la cámara | Lógica | Hecha | 0011, 0017, 0029 | P-S |
 | 019b-3 | La cámara en pantalla | Visual | Hecha | 0011, 0017, 0029 | P-T, P-S |
 | 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Hecha | 0017 | P-T |
-| 019c | Presupuesto de fotograma del valle | Integración | Implementada (CA-6 pendiente del usuario; abre la 031) | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
+| 019c | Presupuesto de fotograma del valle | Integración | Hecha | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
 | 031 | Subida del terreno con miles de trozos sucios (abierta por el CA-H019c-5) | Lógica | Implementada (CA-H031-4: p99 3,7–4,6 ms en reposo, abierto; decide el usuario) | 0017 | — |
-| 032 | Foco de la subida con la cámara (antes que la 020) | Lógica | Implementada | 0017 | P-S |
-| 033 | Reloj y cámara sin asignaciones por fotograma | Lógica | Implementada | 0002, 0017 | P-S |
-| 034 | Teclas de la cámara con un campo de texto enfocado | Lógica | Implementada | 0011, 0017 | P-S |
+| 032 | Foco de la subida con la cámara (antes que la 020) | Lógica | Hecha | 0017 | P-S |
+| 033 | Reloj y cámara sin asignaciones por fotograma | Lógica | Hecha | 0002, 0017 | P-S |
+| 034 | Teclas de la cámara con un campo de texto enfocado | Lógica | Hecha | 0011, 0017 | P-S |
 | 035 | Sonda sin asignaciones propias | Integración | Lista (mejor tras la 033) | 0017 | P-S |
 | 036 | Refactor de `Terrain3DView`, `UploadLayout` compartido y pico vertical | Integración | Bloqueada (028b-2) | 0017 | P-T, P-S |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
 | 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
 | 023 | Pintar los caminos en el valle (índice de 023a a 023c) | Visual | Partida | 0017 | P-T, P-S |
-| 023a | Puerto y tope de teselas de camino | Lógica | Implementada | 0017, 0007, 0011 | P-V |
+| 023a | Puerto y tope de teselas de camino | Lógica | Hecha | 0017, 0007, 0011 | P-V |
 | 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 028b-2; 027 Implementada) | 0017 | P-T, P-S (concedido, D128) |
 | 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b-3; 029 Implementada y herramientas 013a Hecha) | 0017, 0010 | P-S (concedido, D128) |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
@@ -86,7 +86,7 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019a) | Visual | Hecha | 0017 | P-T |
 | 028a | Colores por sustrato: paleta y puerto | Lógica | Hecha | 0017, 0010 | — |
 | 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
-| 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Implementada | 0017 | P-T |
+| 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Hecha | 0017 | P-T |
 | 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Implementada (capturas por revisar; CA-H028b-6 p99 de subida ≈ 7 ms frente a 2 ms, abre arreglo con la 031) | 0017 | P-T, P-S |
 | 029 | `ViewMirror` tolera capas que no replica | Lógica | Hecha | 0010, 0011 | — |
 | 030 | Subida del terreno sin asignaciones (antes que la 019a) | Integración | Hecha | 0017 | P-T |

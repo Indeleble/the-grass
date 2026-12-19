@@ -1,7 +1,7 @@
 # Historia 023a: Puerto y tope por fotograma de las teselas de camino
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-18, rama `sesion/r282-render-023a`; pendiente de `/story-done`). Antes Lista (022 Hecha el 2026-12-18; 019c integrada). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios comprobables, ADR y especificación aprobados, 5 archivos de producción recontados (`TerrainUploadPump` existe como modelo en `src/Presentation/View/`). Solo P-V (ya en uso, sin concesión nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: vigente]`). Sin hash montado ni soak ni captura. Pasa a Lista al integrarse la 022
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -76,3 +76,6 @@ Una pasada, tras `comprobar-premisas.ps1` y la batería rápida. Veredicto: apro
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es la 023b)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min); 028b-2 y 031 quedan Implementada (p99 de subida por encima de 2 ms; arreglo decidido: repartir entre fotogramas). Limites de 019c (60 Hz, 25 ms) y medida en el editor confirmados por el usuario el 2026-12-18.

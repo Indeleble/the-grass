@@ -1,7 +1,7 @@
 # Historia 019c: Presupuesto de fotograma del valle
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (sesión sesion/r279-render-019c, 2026-12-18; pendiente de CA-H019c-6, revisión del usuario). Antes: Lista (019b-3 Implementada e integrada el 2026-12-18; medir también el doble cálculo de `Projection` por fotograma que anotó su revisión). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios comprobables, enlaces aprobados, 5 archivos de producción recontados (`ValleyView.cs` ya existe por la 019a; `ValleyFrameProbe.cs` nuevo). Permisos: P-S concedido (D128); P-V (`data/game/terrain_view/`) ya en uso por la 015b Hecha, sin concesión explícita nueva en D127–D130 `[PREGUNTA: aplicada la recomendada: P-V vigente]`. Sin hash montado (datos de presentación fuera del hash; sin soak). Pide medición y captura/informe de rendimiento revisado por el usuario (CA-H019c-6)
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -84,3 +84,6 @@ Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `ValleyFr
 1. `ValleyView.ProbeSetupOf` rehace el `UploadLayout` que `TerrainUploader.UploadLayoutOf` calcula en privado — Consecuencia: si cambia el cálculo del layout, la sonda de CA-H019c-5 mediría otra cosa sin avisar — Propuesta: deuda (disparador: la historia de arreglo de `UploadFrame`, que tocará `TerrainUploader`; ahí exponerlo).
 2. CA-H019c-5 no separa ordenación de subida dentro de `UploadFrame` (primer fotograma ≈ 100 ms, resto ≈ 8 ms; 2 ms de tope) — Consecuencia: la historia de arreglo no sabe dónde atacar sin otra medida — Propuesta: abrir historia de arreglo que mida esa separación primero.
 3. El hilo principal asigna 183–240 B por fotograma moviendo la cámara — Consecuencia: contra la regla de no reservar memoria por fotograma, aunque pequeño — Propuesta: medir con la sonda tras localizar el origen (no es `Terrain3DView`; sospecha de `CameraNode`/`Projection`).
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min); 028b-2 y 031 quedan Implementada (p99 de subida por encima de 2 ms; arreglo decidido: repartir entre fotogramas). Limites de 019c (60 Hz, 25 ms) y medida en el editor confirmados por el usuario el 2026-12-18.

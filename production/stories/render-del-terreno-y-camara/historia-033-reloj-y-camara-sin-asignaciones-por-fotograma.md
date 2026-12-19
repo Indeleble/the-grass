@@ -1,7 +1,7 @@
 # Historia 033: Reloj y cámara sin asignaciones por fotograma
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (3 archivos de producción, contados contra `main` en `ba1dad43` el 2026-12-18). Abierta por la revisión independiente de render (r295, hallazgos 8 y 10). **Módulo**: `StepClock.cs` es de `src/Presentation/Time/` (módulo bucle-y-hash, historias 017–021) y la cámara es de esta épica; se hace aquí porque nace de la revisión de render y la mide la sonda de la 019c `[PREGUNTA: aplicada la recomendada: una sola historia en esta épica, con aviso a la principal por si prefiere mover la mitad del reloj a bucle-y-hash]`
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -76,3 +76,6 @@ Sugerencia: el reloj sigue reservando un `ClockStretch` por paso hasta que la pi
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min); 028b-2 y 031 quedan Implementada (p99 de subida por encima de 2 ms; arreglo decidido: repartir entre fotogramas). Limites de 019c (60 Hz, 25 ms) y medida en el editor confirmados por el usuario el 2026-12-18.

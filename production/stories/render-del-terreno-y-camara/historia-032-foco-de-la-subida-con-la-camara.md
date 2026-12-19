@@ -1,7 +1,7 @@
 # Historia 032: Foco de la subida con la cámara
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (4 archivos de producción, contados contra `main` en `ba1dad43` el 2026-12-18; sin ADR por aprobar). Va antes de la [020](historia-020-faldon-niebla-y-capturas.md). Abierta por la revisión independiente de render (r295, hallazgo 6)
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -76,3 +76,6 @@ Sugerencia: con un relieve muy alto la caja sobre el plano del pivote puede qued
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: orden de subida)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min); 028b-2 y 031 quedan Implementada (p99 de subida por encima de 2 ms; arreglo decidido: repartir entre fotogramas). Limites de 019c (60 Hz, 25 ms) y medida en el editor confirmados por el usuario el 2026-12-18.
