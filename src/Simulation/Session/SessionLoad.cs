@@ -29,7 +29,7 @@ public static class SessionLoad
     /// <param name="request">
     /// What the host hands for the game of a header: its mods and the valley of its seed (ADR-0029 D2, D15).
     /// </param>
-    /// <param name="decisions">What the player chooses if the mods differ; without it any difference refuses.</param>
+    /// <param name="decisions">What the player chooses if the mods differ, and whether to enter with a different <c>data/</c>; without it any difference in mods or data refuses the load.</param>
     public static SessionLoadResult Load(
         Stream save, Func<SaveHeader, SessionRequest> request, ContentAliasTable aliases,
         ILoadDecisions? decisions = null)
@@ -131,9 +131,26 @@ public static class SessionLoad
             };
         }
 
+        if (!ModSetCheck.AcceptData(file.Header, request.Content, report, decisions ?? RefusesEverything.Instance))
+        {
+            return new LoadResult(
+                LoadStatus.DataDiffers, file,
+                $"The data of the save ({file.Header.DataHash}) is not that of this run ({request.Content.Hash}).");
+        }
+
         var used = report.LoadSet.Select(mod => mod.Id).ToHashSet(StringComparer.Ordinal);
         request = request with { Mods = [.. request.Mods.Where(mod => used.Contains(mod.Id))] };
         return null;
+    }
+
+    // Stands for the player when the host gives no way to ask: a difference is then a refusal.
+    private sealed class RefusesEverything : ILoadDecisions
+    {
+        public static readonly RefusesEverything Instance = new();
+
+        public bool EnterWithModDifferences(ModSetReport report) => false;
+
+        public bool EnterWithChangedData(string savedHash, string currentHash) => false;
     }
 
     // The order of the request is not that of the player, so it is compared in the order of the save. A loaded mod

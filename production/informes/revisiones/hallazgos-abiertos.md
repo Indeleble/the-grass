@@ -108,7 +108,7 @@ Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 
 | m7, m9 | Mover nodo de pasarela terminada; `adjusted_height` con cota vieja | menor (latente) | criterios CA-H010d-R1 y R2 | Abierto (criterios escritos) |
 | m2, m3 | Coste por paso de `RoadWorkProcess` y `RoadFootprints.At` | menor | disparador de TD-463 y TD-469 (medir antes de tocar) | Abierto (apuntado) |
 | m1 | Deuda colgada de historias cerradas: reapuntar TD-465, 466, 477, 480, 496; cerrar TD-468 | contabilidad | la principal, registro de deuda | Abierto |
-| m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | a confirmar con la herramienta | Abierto |
+| m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | decidido por el usuario (2026-12-19): la herramienta reajusta la curva antes de enviar el comando; se recoge en la historia de la herramienta de mover nodo | Decidido, falta historia |
 | m11 | `ConnectivitySectors.ForEachCell` reserva un cierre por llamada | menor | descartado (motivo en el informe) | Descartado |
 
 ## Revisión independiente retroactiva de generación del mapa (r358, 2026-12-19)
@@ -138,7 +138,7 @@ Informe: `2026-12-19-render-hecho-revision-independiente.md`. 0 serios, 2 medios
 Informe: `2026-12-19-montaje-guardado-revision-independiente.md`. 0 serios, 2 medios, 6 menores. Los bloqueantes de las revisiones del 2026-12-12 están cerrados en el código.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| M1 | Cargar con otro `data/` entra sin aviso: `ModSetCheck.AcceptData` solo lo llaman los tests (`SessionLoad.cs:119-137`) | medio | montaje 036 | Abierto (Lista) |
+| M1 | Cargar con otro `data/` entra sin aviso: `ModSetCheck.AcceptData` solo lo llaman los tests (`SessionLoad.cs:119-137`) | medio | montaje 036 | Cerrado por montaje 036 (integrada 2026-12-19; el texto del rechazo y el decisor del host quedan en TD-525) |
 | M2 | La composición de la partida (río apagado, puertos ausentes) no se guarda: `--no-river` vuelve a tener río al cargar | medio | criterio CA-GUA015-R1 en guardado-y-carga 015 | Abierto (criterio escrito) |
 | m1, m2, m3, m4 | Carga que lanza en vez de «dañado»; puerto muerto `RoadFootprints`; neutros de terraformación sin declarar; sin manejador por comando | menor | montaje 037 (limpieza; partir si pasa de 5 archivos) | Abierto (Lista) |
 | m5 | La raíz crece por encima de los umbrales de tamaño (`GameSession` 312 líneas, constructor de 80) | menor (calidad) | TD-521 (refactor; disparador: montar 019c-1a) | Apuntado en la deuda |
