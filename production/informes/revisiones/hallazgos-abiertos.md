@@ -41,8 +41,8 @@
 | CA-H028b-6 (render) | p99 ≈ 7 ms con color y mipmaps | 037-2 | Implementada (p99 ≈ 1,09 ms con carga, cumple; remedir en reposo; captura CA-H037-2-5 pendiente: el MCP no enlazó; el usuario no ha visto la valle sin blanco a mip alto) |
 | Cadencia real de los mips en la sonda | La bomba viva de `ValleyView` refresca los mips a la vez que la de la sonda, que mide el coste llamándola cada 8 fotogramas | pendiente: historia pequeña en `ValleyView.cs` | Abierto (menor; la principal la escribe tras la 018a-1) |
 | Pasada `godot-csharp-specialist` del grupo de la subida (render 032-037) | Pregunta de la 037-2: ¿bajar la marca `edited` tras cada refresco pierde una subida de altura pendiente? | r341 (2026-12-19) | Cerrada: no, hoy no se pierde (todo fotograma de trozos acaba en `CommitUploads`; `_pending` vacío al refrescar mipmaps). Detalle y hallazgos en `2026-12-19-render-subida-revision-independiente.md` |
-| r341 medio (037-2) | La cola de regiones obsoletas (`Terrain3DView.cs:163-204`) está en Game sin test; CA-H037-2-3 y CA-H037-2-4 sin test | 037-3 | Abierto (historia escrita) |
-| r341 menor (037-2) | `RefreshColourMipmaps` baja `edited` sin comprobar `_pending` vacío | 037-3 | Abierto (historia escrita) |
+| r341 medio (037-2) | La cola de regiones obsoletas (`Terrain3DView.cs:163-204`) está en Game sin test; CA-H037-2-3 y CA-H037-2-4 sin test | 037-3 | Cerrado: 037-3 Implementada e integrada (cola en Presentation con 10 tests) |
+| r341 menor (037-2) | `RefreshColourMipmaps` baja `edited` sin comprobar `_pending` vacío | 037-3 | Cerrado en 037-3 (excepción si quedan escrituras; comprobar en la sonda en reposo que no salta) |
 
 ## Revisión del especialista `godot-csharp-specialist` sobre herramientas 028-033 (2026-12-19)
 Informe: `2026-12-19-herramientas-028-033-especialista.md`.
@@ -65,6 +65,13 @@ Informe: `2026-12-19-herramientas-revision-independiente.md`. Veredicto: 019, 03
 | 15 | El selector de herramientas no cambia sus textos al cambiar de idioma (el panel sí) | menor | con el hallazgo 11 de r295 (disparador: el selector de idioma) | Abierto |
 | 16 | Comprobar si una columna es demasiado profunda copia el trozo, dos veces por trozo (≈ 50 KB por fotograma al dibujar; viene de la 031) | menor | limpieza junto a la 018b-1 | Abierto |
 | 17 | El trazo de terreno usa el espaciado de nodos de los caminos; no hay valor propio en `data/` | menor | deuda: primera historia que haga funcionar el terreno | Abierto |
+
+## Revisión previa de r343 (herramientas 018b-1a; 2026-12-19)
+Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arreglan en ella; aquí queda lo que sale de la rama.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| r343-a | `RoadPlanEvaluator.cs:112` da a cada parte la clase más alta de sus razones (`Adjusted` sobre `Buildable`): una parte con razón de aviso y de ajuste sale `Adjusted` y su aviso no se cuenta; choca con la regla 3 de la especificación (con aviso > ajustada). Anterior a la rama | medio | pendiente: historia pequeña en el evaluador (caminos / herramientas), a escribir antes de repartir trabajo nuevo de ese módulo | Abierto (historia sin escribir: la principal la escribe al integrar r343) |
+| r343-b | ¿Cuentan como «N avisos» las notas del modelo («intransitable ahora»)? Aplicada: no | decisión | 018b-1b (confirmar al verlo en pantalla) | Abierto (`[PREGUNTA: aplicada la recomendada]`) |
 
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |

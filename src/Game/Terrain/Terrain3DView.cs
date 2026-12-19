@@ -53,10 +53,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
     private readonly Dictionary<Vector2I, RegionImage> _regions = [];
     private readonly HashSet<Vector2I> _pending = [];
-    // Regions whose colour was written without mipmaps, each with the order in which it first waited.
-    private readonly Dictionary<Vector2I, long> _staleSince = [];
-    private Vector2I[] _refreshBatch = [];
-    private long _staleCounter;
+    // Regions whose colour was written without mipmaps; the line decides which goes first (story 037-3).
+    private StaleRegionQueue _stale = new(0);
+    private int[] _refreshBatch = [];
     private readonly int[] _scratchBlock = new int[ChunkSideCells * ChunkSideCells];
     private readonly float[] _scratchHeights = new float[ChunkSideCells * ChunkSideCells];
     private readonly byte[] _scratchBytes = new byte[ChunkSideCells * ChunkSideCells * sizeof(float)];
@@ -98,7 +97,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
         // The build rebuilds every level of every map, so no mipmap waits after it.
         Commit(UpdateAllMaps);
-        _staleSince.Clear();
+        _stale.Clear();
     }
 
     public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
@@ -131,7 +130,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         WriteChunkColours(chunkIndex, colours);
     }
 
-    public bool HasStaleColourMipmaps => _staleSince.Count > 0;
+    public bool HasStaleColourMipmaps => _stale.Count > 0;
 
     public void RefreshColourMipmaps(int regionsMax)
     {
@@ -140,7 +139,13 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             throw new InvalidOperationException("The terrain view has not been built.");
         }
 
-        var count = PickOldestStale(regionsMax);
+        // Lowering "edited" below would drop the heights and colours written but not yet committed (review r341, finding 2).
+        if (_pending.Count > 0)
+        {
+            throw new InvalidOperationException("Chunks were written and not committed: call CommitUploads before RefreshColourMipmaps.");
+        }
+
+        var count = _stale.PickOldest(regionsMax, _refreshBatch);
         if (count == 0)
         {
             return;
@@ -148,60 +153,20 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 
         for (var n = 0; n < count; n++)
         {
-            _regions[_refreshBatch[n]].Region.Set(EditedProperty, true);
+            _regions[LocationOf(_refreshBatch[n])].Region.Set(EditedProperty, true);
         }
 
         _data.Call(UpdateMapsMethod, UpdateColourMipmaps);
         for (var n = 0; n < count; n++)
         {
-            var location = _refreshBatch[n];
-            _regions[location].Region.Set(EditedProperty, false);
-            _staleSince.Remove(location);
+            _regions[LocationOf(_refreshBatch[n])].Region.Set(EditedProperty, false);
+            _stale.MarkRefreshed(_refreshBatch[n]);
         }
     }
-
-    // The regions that have waited longest, the lower index first among equals; no allocation: the batch is a fixed array.
-    private int PickOldestStale(int regionsMax)
-    {
-        var count = 0;
-        while (count < regionsMax && count < _staleSince.Count)
-        {
-            var found = false;
-            var oldest = default(Vector2I);
-            var oldestSince = 0L;
-            foreach (var (location, since) in _staleSince)
-            {
-                if (IsInBatch(location, count) || (found && !IsOlder(location, since, oldest, oldestSince)))
-                {
-                    continue;
-                }
-
-                (found, oldest, oldestSince) = (true, location, since);
-            }
-
-            _refreshBatch[count++] = oldest;
-        }
-
-        return count;
-    }
-
-    private bool IsInBatch(Vector2I location, int count)
-    {
-        for (var n = 0; n < count; n++)
-        {
-            if (_refreshBatch[n] == location)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool IsOlder(Vector2I location, long since, Vector2I other, long otherSince) =>
-        since != otherSince ? since < otherSince : RegionIndex(location) < RegionIndex(other);
 
     private int RegionIndex(Vector2I location) => (location.Y * _grid!.RegionsX) + location.X;
+
+    private Vector2I LocationOf(int regionIndex) => new(regionIndex % _grid!.RegionsX, regionIndex / _grid.RegionsX);
 
     // The colour map goes to the card only in the frames that wrote colour.
     public void CommitUploads() => Commit(UpdateHeightMap, _coloursWritten ? UpdateColourMap : null);
@@ -243,8 +208,9 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _terrain?.Free();
         _regions.Clear();
         _pending.Clear();
-        _staleSince.Clear();
         _coloursWritten = false;
+        // A failed rebuild must not leave the old regions' indices waiting for a refresh.
+        _stale.Clear();
 
         var terrain = ClassDB.Instantiate(NodeClass).As<Node>();
         // The assets live in memory, never in a file: the engine warns on exit unless it is told so.
@@ -291,8 +257,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private void CreateRegions(TerrainRenderGrid grid)
     {
         // Sized once, so the frames of mipmaps never allocate.
-        _refreshBatch = new Vector2I[grid.RegionsX * grid.RegionsZ];
-        _staleSince.EnsureCapacity(_refreshBatch.Length);
+        _stale = new StaleRegionQueue(grid.RegionsX * grid.RegionsZ);
+        _refreshBatch = new int[grid.RegionsX * grid.RegionsZ];
         for (var z = 0; z < grid.RegionsZ; z++)
         {
             for (var x = 0; x < grid.RegionsX; x++)
@@ -378,9 +344,6 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         target.Region.Set(EditedProperty, true);
         _pending.Add(location);
         _coloursWritten = true;
-        if (_staleSince.TryAdd(location, _staleCounter))
-        {
-            _staleCounter++;
-        }
+        _stale.MarkWritten(RegionIndex(location));
     }
 }
