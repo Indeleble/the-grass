@@ -1,5 +1,6 @@
 using System.Linq;
 using TheGrass.Presentation.Tests.Camera;
+using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using Xunit;
 
@@ -14,7 +15,8 @@ public class GroundSectionTests
     private readonly CameraFixtures.EditableRelief _relief = new(MapSizeM, (x, _) => x * 0.5);
     private readonly GroundSection _section;
 
-    public GroundSectionTests() => _section = new GroundSection(_relief.Sampler, CameraFixtures.Layout(MapSizeM));
+    public GroundSectionTests() =>
+        _section = new GroundSection(_relief.Sampler, CameraFixtures.Layout(MapSizeM), new TextKey("site.ground.height"));
 
     [Fact]
     public void TheLine_IsTheHeightOfTheGroundOfTheCell()
