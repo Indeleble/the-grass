@@ -17,11 +17,11 @@ Depende de: 021, 011, 019b-3 (hechas). Antes de render 026 (lámina). Registro: 
 
 ## Evidencias
 - **Fallo inicial** (`83934f70`, test con la firma opcional ya compilando): `ValleyTerrainFeedTests.Frame_APublicationWithWater_ReachesTheWaterMirrorOfTheCamera` falla por aserción: `Assert.Equal() Failure: Values differ · Expected: 0,000500000024 · Actual: null`.
-- **Verde final** (`65cce58b`):
+- **Verde final** (`5d14eda4`, tras el refactor de la previa: `CameraNode.Attach` pide `IWaterSurfaceView`; con `main` fusionado):
   ```
   dotnet test TheGrass.sln --filter "Category!=Slow" -m:1
-  Presentation.Tests: Correctas, 1873 superadas, 0 con error
-  Simulation.Tests:   Correctas, 8748 superadas, 0 con error
+  Presentation.Tests: Correctas, 1873 superadas, 0 con error (Camera: 248, ValleyTerrainFeed: 9)
+  Simulation.Tests:   Correctas, 8752 superadas, 0 con error
   dotnet build src/Game: 0 advertencias · dotnet format --verify-no-changes: limpio
   comprobar-premisas (src/Presentation/View, src/Game/Valley): sin hallazgos
   ```
