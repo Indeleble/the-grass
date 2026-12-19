@@ -7,6 +7,7 @@
 ## Criterios de aceptación
 - [ ] CA-H050-1 (m1): al cargar, el resto por cara se valida (|r| < 2^30) (`WaterSaving.cs:150`, `WaterState.LoadFrom`); una sección corrupta da «guardado dañado» y no `OverflowException` tardío en `FaceCarry`. Test con sección corrupta, antes.
 - [ ] CA-H050-2 (m2, parte barata): `WaterChunkSummarizer` reutiliza el arreglo `ChunkWater[ChunkCount]` en vez de clonarlo cada paso (`:61`) y no crea un cierre por trozo activo (`:73`); las llegadas (`ArrivalsByCell`, `WaterSources.cs:120-135`) se calculan una sola vez por paso. Test de reservas por paso (patrón del proyecto) y resultado idéntico.
+- [ ] CA-H050-4 (menor previo de la revisión r376, 2026-12-19): si dos peticiones de la misma clave suman más que el máximo de un entero, el cierre de `WaterRequests` lanza un error de desbordamiento antes de vaciar sus listas, así que el paso falla en cada paso siguiente; y si ocurre en los depósitos, cada reintento vuelve a descontar las devoluciones del libro. Test primero: el desbordamiento rechaza la petición (o satura con diagnóstico) sin tumbar el paso ni tocar el libro. Probablemente son 1-2 archivos de `WaterProcesses.cs`; si con esto la 050 pasa de 5 archivos de producción, partir.
 - [ ] CA-H050-3: el hash no cambia (el estado no cambia, solo el coste).
 
 ## Archivos
