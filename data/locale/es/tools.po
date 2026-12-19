@@ -87,13 +87,13 @@ msgstr "No se pudo comprobar el plano"
 
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
-msgstr "Trabajo: {amount} h"
+msgstr "Trabajo: {amount, number} h"
 
 msgid "tools.summary.cost.road_wood"
-msgstr "Madera: necesita {amount} m³"
+msgstr "Madera: necesita {amount, number} m³"
 
 msgid "tools.summary.cost.other"
-msgstr "{item}: necesita {amount}"
+msgstr "{item}: necesita {amount, number}"
 
 #. Dialog for discarding the plan.
 msgid "tools.discard.title"

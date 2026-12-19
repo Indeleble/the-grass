@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
@@ -12,6 +13,9 @@ namespace TheGrass.Game.Tools;
 /// </summary>
 public partial class ToolSelectorBar : Control
 {
+    // Technical value: where the scene of the panel lives in the project.
+    private const string PanelScene = "res://Tools/ToolPanel.tscn";
+
     private static readonly TextKey RoadsKey = new("tools.selector.roads");
     private static readonly TextKey TerrainKey = new("tools.selector.terrain");
     private static readonly TextKey PendingPlanKey = new("tools.selector.pending_plan");
@@ -24,20 +28,31 @@ public partial class ToolSelectorBar : Control
     {
         _roads = new ToolSlot(GetNode<Control>("Panel/Row/Roads"), ToolKind.Roads);
         _terrain = new ToolSlot(GetNode<Control>("Panel/Row/Terrain"), ToolKind.Terrain);
+        _roads.Choose.Pressed += () => _selector?.Select(ToolKind.Roads);
+        _terrain.Choose.Pressed += () => _selector?.Select(ToolKind.Terrain);
+        Panel = GD.Load<PackedScene>(PanelScene).Instantiate<ToolPanel>();
+        AddChild(Panel);
         Visible = false;
     }
 
-    /// <summary>Starts showing the tools of a game; before this the bar is hidden.</summary>
+    /// <summary>The panel of the active tool, for whoever owns the plan to feed and listen to.</summary>
+    public ToolPanel Panel { get; private set; } = null!;
+
+    /// <summary>Starts showing the tools of a game; before this the bar is hidden. Once only.</summary>
     public void Attach(ToolSelector selector, ITextCatalogue catalogue)
     {
+        if (_selector is not null)
+        {
+            throw new InvalidOperationException("The selector bar is already attached.");
+        }
+
         _selector = selector;
+        Panel.Attach(selector, catalogue);
         _roads.Choose.Text = catalogue.Text(RoadsKey);
         _terrain.Choose.Text = catalogue.Text(TerrainKey);
         var pending = catalogue.Text(PendingPlanKey);
         _roads.PendingText.Text = pending;
         _terrain.PendingText.Text = pending;
-        _roads.Choose.Pressed += () => selector.Select(ToolKind.Roads);
-        _terrain.Choose.Pressed += () => selector.Select(ToolKind.Terrain);
         Visible = true;
     }
 
