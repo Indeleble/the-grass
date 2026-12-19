@@ -47,8 +47,31 @@ public sealed class CaptureRoadReader : IRoadNetworkReader
 
     public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => _roads.Axis(id.Value);
 
+    // A section with no length (its nodes coincide and its axis never got two distinct points) has no geometry to
+    // query and no stroke to read, so the query leaves it out instead of handing consumers a section they cannot read.
     public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
-        [.. _roads.SectionsNear(min, max).Select(id => new RoadSectionId(id))];
+        [.. _roads.SectionsNear(min, max).Where(id => !HasNoLength(id)).Select(id => new RoadSectionId(id))];
+
+    private bool HasNoLength(long id)
+    {
+        var section = _roads.Section(id);
+
+        return _roads.Node(section.Start).Position == _roads.Node(section.End).Position
+            && !HasTwoDistinctPoints(_roads.Axis(id).Span);
+    }
+
+    private static bool HasTwoDistinctPoints(ReadOnlySpan<Mm2> axis)
+    {
+        foreach (var position in axis)
+        {
+            if (position != axis[0])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // A stroke has two points at least: a published axis with fewer distinct ones (a section that never got its
     // samples) is read as the straight line between the nodes the section joins.

@@ -1,6 +1,6 @@
 # Historia 036: Eje degenerado en la lectura de la captura
 
-> **Épica**: herramientas-de-trazado · **Capa**: Simulation (Preview) · **Tipo**: Lógica · **Tamaño**: XS · **Estado**: Lista
+> **Épica**: herramientas-de-trazado · **Capa**: Simulation (Preview) · **Tipo**: Lógica · **Tamaño**: XS · **Estado**: Implementada
 > **Origen**: hallazgo medio de la sesión r312 (historia 035), registrado en `production/informes/revisiones/hallazgos-abiertos.md`.
 > **Depende de**: 033 (hecha en main).
 
@@ -18,6 +18,18 @@ Un archivo de producción: `src/Simulation/Preview/CaptureRoadReader.cs`. Test e
 
 ## Fallo inicial esperado
 `CaptureReadersTests`: con nodos coincidentes, la aserción «no lanza» falla con `ArgumentException`.
+
+## Evidencias
+- **Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SectionsNear_ASectionWhoseNodesCoincide"` — `CaptureReadersTests.SectionsNear_ASectionWhoseNodesCoincideAndHasNoAxisToSpeakOf_IsLeftOut_AndNeverThrows` (axisPoints 0 y 1) falla por aserción: `Expected: [RoadSectionId { Value = 11 }]` / `Actual: [10, 11]`. La consulta aún da el tramo degenerado, cuya lectura (`Section(10)`) lanza `ArgumentException` en `new Stroke`; quien consume (`RoadPlanTopology.Near`) llama a `Section` por cada id de la consulta.
+
+- **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow"` — 8609 pasan, 0 fallan; Preview 34/34; build sin warnings; `dotnet format --verify-no-changes` OK; `comprobar-premisas.ps1` sin hallazgos. Sin lentas en Preview.
+- **Criterios**: CA-H036-1/2 — `SectionsNear_ASectionWhoseNodesCoincide…` (axisPoints 0 y 1); CA-H036-3 — el mismo test (el tramo normal 11 se lee igual) y `Section_WithAnAxisOfLessThanTwoDistinctPoints…` y `RoadReader_*` existentes; CA-H036-4 — comentario en `SectionsNear`.
+- **Decisión**: se omite en `SectionsNear`, no en `Section`, porque el único consumidor (`RoadPlanTopology.Near`) llama a `Section` por cada id de la consulta; así no asume que todo tramo tiene trazo.
+
+## Revisión de código
+Una pasada, tras el filtro sin modelo (premisas sin hallazgos, rápidas en verde). Veredicto: sin defectos.
+- Un archivo de producción; sin Godot, sin azar ni valores de diseño; el hash no cambia.
+- Sugerencia menor (sin acción): `Section(id)` llamado directamente con un id degenerado sigue lanzando `ArgumentException`; hoy nadie lo hace porque los ids vienen de `SectionsNear`.
 
 ## Definición de hecho
 Build sin warnings y tests en verde. El historial muestra el test antes que la implementación. Cambia la simulación solo en lectura de la captura: el hash no cambia; basta el punto del día 1 12:00.

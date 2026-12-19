@@ -222,6 +222,36 @@ public sealed class CaptureReadersTests
         Assert.Single(stroke.Primitives.ToArray());
     }
 
+    // CA-H036-1, CA-H036-2 and CA-H036-3: a section with no length has no geometry to query, so the query leaves it
+    // out and still gives the normal ones.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void SectionsNear_ASectionWhoseNodesCoincideAndHasNoAxisToSpeakOf_IsLeftOut_AndNeverThrows(int axisPoints)
+    {
+        var (spot, far) = (new Mm2(5_000, 5_000), new Mm2(20_000, 5_000));
+        var roads = new PublishedRoadNetwork(
+            [new PublishedRoadNode(1, spot, 0), new PublishedRoadNode(2, spot, 0), new PublishedRoadNode(3, far, 0)],
+            [
+                new PublishedRoadSection(
+                    10, 1, 1, 2, 0, 2_000, PublishedRoadPlanMode.Straight, PublishedRoadProfileMode.FollowTerrain,
+                    PublishedRoadSectionState.Built, HasStarted: true, IsCut: false),
+                new PublishedRoadSection(
+                    11, 1, 2, 3, 0, 2_000, PublishedRoadPlanMode.Straight, PublishedRoadProfileMode.FollowTerrain,
+                    PublishedRoadSectionState.Built, HasStarted: true, IsCut: false),
+            ],
+            [Enumerable.Repeat(spot, axisPoints).ToArray(), [spot, far]],
+            (1, 1, 64_000, [[10, 11]]));
+        var capture = new WorldCapture(
+            CapturedStep, Shape, [], new CapturedObjects(roads, new PublishedEarthworks([], [], [], [], 0)));
+        var reader = new CaptureRoadReader(capture);
+
+        var near = reader.SectionsNear(new Mm2(0, 0), new Mm2(30_000, 10_000));
+
+        Assert.Equal([new RoadSectionId(11)], near);
+        Assert.Equal(2, reader.Section(new RoadSectionId(11)).Stroke.Points.Length);
+    }
+
     [Fact]
     public void Readers_OfferNoWater_AndNoReadingTheTaxationDoesNotUse()
     {
