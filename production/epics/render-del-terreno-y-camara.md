@@ -71,10 +71,10 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 032 | Foco de la subida con la cámara (antes que la 020) | Lógica | Hecha | 0017 | P-S |
 | 033 | Reloj y cámara sin asignaciones por fotograma | Lógica | Hecha | 0002, 0017 | P-S |
 | 034 | Teclas de la cámara con un campo de texto enfocado | Lógica | Hecha | 0011, 0017 | P-S |
-| 035 | Sonda sin asignaciones propias | Integración | Lista (mejor tras la 033) | 0017 | P-S |
+| 035 | Sonda sin asignaciones propias | Integración | Implementada | 0017 | P-S |
 | 036 | Refactor de `Terrain3DView`, `UploadLayout` compartido y pico vertical | Integración | Bloqueada (028b-2) | 0017 | P-T, P-S |
 | 037 | Subida repartida entre fotogramas (índice de 037-1 y 037-2; cierra CA-H031-4 y CA-H028b-6) | Lógica | Partida | 0017 | P-V, P-S, P-T |
-| 037-1 | Planificador sin recorrer todos los sucios y topes de mipmaps en datos | Lógica | Lista (en serie con la 035 por la sonda) | 0017, 0007 | P-V, P-S |
+| 037-1 | Planificador sin recorrer todos los sucios y topes de mipmaps en datos | Lógica | Implementada | 0017, 0007 | P-V, P-S |
 | 037-2 | Mipmaps de color repartidos entre fotogramas | Integración | Lista tras la 037-1 (en serie con la 036 por `Terrain3DView.cs` y con la 035 por la sonda) | 0017, 0007 | P-T, P-S |
 | 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |

@@ -28,7 +28,7 @@
 | 6 | Foco de la subida estático | medio | 032 (render) | En curso (Implementada) |
 | 7 | Teclas de la cámara con un campo de texto | medio | 034 (render) | En curso (Implementada) |
 | 8, 10 | Asignaciones de `StepClock.Frame`; `Effective`/`Clip` repetidos | medio | 033 (render) | En curso (Implementada) |
-| 9 | Asignaciones de la sonda | menor | 035 (render) | Abierto (en r310) |
+| 9 | Asignaciones de la sonda | menor | 035 (render) | Cerrado (035 Implementada, 2026-12-19: 48 B por fotograma, ni sonda ni cámara reservan; picos de 17-323 KB sin localizar, historia aparte por perfilar) |
 | 11 | Texto del reloj no se recompone al cambiar de idioma | menor (latente) | sugerencia de 027b | Abierto (sin historia: disparador = el selector de idioma) |
 | 12 | `RoadFieldTile.Generate` sin cota y con LINQ | medio | 023c (CA-H023c-6) | Abierto |
 | 13 | Duplicación en `Terrain3DView`/`UploadLayout` | menor | 036 | Abierto (Bloqueada) |
@@ -37,7 +37,7 @@
 ## Medidas abiertas de rendimiento (no son revisión, pero bloquean cerrar)
 | Criterio | Dato | Historia | Estado |
 |---|---|---|---|
-| CA-H031-4 (render) | p99 `UploadFrame` 3,7–4,6 ms con 4096 sucios | 037-1 | Abierto (en r310) |
+| CA-H031-4 (render) | p99 `UploadFrame` 3,7–4,6 ms con 4096 sucios | 037-1 | Implementada (p99 0,69 ms con carga, cumple; falta remedir en reposo y cerrar. Primer fotograma 4,3-5,9 ms, una vez por obra) |
 | CA-H028b-6 (render) | p99 ≈ 7 ms con color y mipmaps | 037-2 | Abierto |
 
 ## Revisión del especialista `godot-csharp-specialist` sobre herramientas 028-033 (2026-12-19)
