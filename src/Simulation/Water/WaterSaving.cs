@@ -122,7 +122,7 @@ internal sealed partial class WaterStateHashing : ISavableState
 
     // The solver is loaded in the import, on the bed it was built with; the terrain of the save, already rebuilt, tells
     // which cells it has to take again (historia 048).
-    public void RebuildDerived(ILoadContext context) => sources.LoadedBed.NoteLoad(sources.Terrain, sources.MountedBed);
+    public void RebuildDerived(ILoadContext context) => sources.LoadedBed.NoteLoad(sources.Terrain);
 
     private static WaterState ReadSheet(ICanonicalReader reader, GridShape shape)
     {
