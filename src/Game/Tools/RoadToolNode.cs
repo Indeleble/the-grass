@@ -1,9 +1,13 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Godot;
+using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
+using TheGrass.Simulation.Preview;
 
 namespace TheGrass.Game.Tools;
 
@@ -33,12 +37,25 @@ public sealed record RoadToolSetup(
 /// </summary>
 public partial class RoadToolNode : Node3D
 {
+    private static readonly TextKey CalculatingKey = new("tools.status.calculating");
+    private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
+
+    private static readonly Dictionary<PlanPartClass, TextKey> ClassKeys = new()
+    {
+        [PlanPartClass.Buildable] = new("tools.class.buildable"),
+        [PlanPartClass.Adjusted] = new("tools.class.adjusted"),
+        [PlanPartClass.NotBuildable] = new("tools.class.not_buildable"),
+    };
+
     private PlanDrawing _drawing = null!;
     private Camera3D _camera = null!;
     private TerrainPicker _picker = null!;
     private double _reachM;
     private ToolPlan _plan = null!;
     private RoadToolInput? _input;
+    private ITextCatalogue _catalogue = null!;
+    private PreviewResult? _result;
+    private bool _stale = true;
     private int _drawnVersion = -1;
 
     public override void _Ready()
@@ -51,20 +68,37 @@ public partial class RoadToolNode : Node3D
     public void Attach(RoadToolSetup world)
     {
         (_camera, _picker, _reachM, _plan) = (world.Camera, world.Picker, world.ReachM, world.Plan);
+        _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
+        _catalogue.LanguageChanged += () => _stale = true;
         _drawing.Attach(world.Ground, world.WidthM, world.SampleStepM);
         _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder);
     }
 
+    /// <summary>
+    /// What the preview answered for the plan; null while it calculates. An answer for another version of the plan
+    /// counts as none. The same entry the real query will use (story 018b-1).
+    /// </summary>
+    public void ShowResult(PreviewResult? result)
+    {
+        _result = result;
+        _stale = true;
+    }
+
     public override void _Process(double delta)
     {
-        if (_input is null || _drawnVersion == _plan.Version)
+        if (_input is null || (!_stale && _drawnVersion == _plan.Version))
         {
             return;
         }
 
-        _drawnVersion = _plan.Version;
-        _drawing.Redraw(_plan);
+        (_drawnVersion, _stale) = (_plan.Version, false);
+        _drawing.Redraw(_plan, MarksOfTheResult());
     }
+
+#if DEBUG
+    /// <summary>Shows a fixed answer over the plan as it is, for the captures: 'mixed', 'calculating' or 'failed'.</summary>
+    public void ShowSample(string name) => ShowResult(PreviewSamples.Of(name, _plan));
+#endif
 
     public override void _UnhandledInput(InputEvent @event)
     {
@@ -84,6 +118,36 @@ public partial class RoadToolNode : Node3D
         {
             GetViewport().SetInputAsHandled();
         }
+    }
+
+    // Without a current answer every part says "calculating"; with a failed one, that the plan could not be checked.
+    private PlanMarks MarksOfTheResult()
+    {
+        if (_result is not { Version: var version, Evaluation: { } evaluation } || version != _plan.Version)
+        {
+            return Unknown(_result is { Succeeded: false } ? QueryFailedKey : CalculatingKey);
+        }
+
+        var parts = new List<PartMark>(evaluation.Parts.Count);
+        foreach (var part in evaluation.Parts)
+        {
+            parts.Add(new PartMark(part.Class, TextOf(part)));
+        }
+
+        return new PlanMarks(parts, new PartMark(null, string.Empty));
+    }
+
+    private PlanMarks Unknown(TextKey status) => new([], new PartMark(null, _catalogue.Text(status)));
+
+    private string TextOf(PlanPart part)
+    {
+        var lines = new List<string> { _catalogue.Text(ClassKeys[part.Class]) };
+        foreach (var reason in part.Reasons)
+        {
+            lines.Add(_catalogue.Text(new TextKey("tools.reason." + reason.Code)));
+        }
+
+        return string.Join('\n', lines);
     }
 
     private System.Numerics.Vector3? GroundUnder(ScreenPoint point)
