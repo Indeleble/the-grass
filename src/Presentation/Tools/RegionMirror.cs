@@ -33,6 +33,10 @@ public sealed class RegionMirror
     private readonly HashSet<int> _hasLock = [];
     private readonly HashSet<int> _hasColumn = [];
     private readonly List<int> _outside = [];
+
+    // How many fill layers have reached the replica for each chunk, and which depth each fill layer is.
+    private readonly int[] _fillsArrived;
+    private readonly Dictionary<LayerId, int> _fillDepthOf;
     private readonly Dictionary<int, (ChunkVersions Versions, CapturedChunk Chunk)> _taken = [];
 
     /// <param name="fillDepths">How many fills deep a column may be: the layers the replica has for them.</param>
@@ -52,6 +56,8 @@ public sealed class RegionMirror
         _fills = [.. Enumerable.Range(0, fillDepths).Select(depth =>
             new MirrorLayer<ColumnFill>(TerrainViewLayers.ColumnFillAt(depth), chunks, ignoresOrigin: true))];
         _mirror = new ViewMirror([_relief, _occupancy, _columnLock, _topSubstrate, _topThickness, _bottomSubstrate, _bottomTop, _fillCount, .. _fills]);
+        _fillsArrived = new int[chunks];
+        _fillDepthOf = Enumerable.Range(0, fillDepths).ToDictionary(TerrainViewLayers.ColumnFillAt);
         _mirror.ChunkApplied += NoteArrival;
     }
 
@@ -85,8 +91,11 @@ public sealed class RegionMirror
     /// <summary>How many fills deep the columns of the replica may be.</summary>
     public int FillDepths => _fills.Length;
 
-    /// <summary>Whether a column of the chunk, which has arrived, holds more fills than the replica has layers for.</summary>
-    public bool IsTooDeep(int chunk) => _fillCount.Chunk(chunk).ToArray().Max() > _fills.Length;
+    /// <summary>Whether a column of the chunk, which has arrived, holds more fills than the layers that reached the
+    /// replica: it has no layer for them, or the publisher cut them (it publishes the real count and not more layers
+    /// than its cap, which the replica does not know).</summary>
+    public bool IsTooDeep(int chunk) =>
+        _fillCount.Chunk(chunk).ToArray().Max() > Math.Min(_fills.Length, _fillsArrived[chunk]);
 
     /// <summary>A copy of the chunk, or the one already taken if none of its layers changed since.</summary>
     /// <exception cref="InvalidOperationException">The chunk has not arrived or is too deep: the caller asks first.</exception>
@@ -128,6 +137,7 @@ public sealed class RegionMirror
             _hasOccupancy.Remove(chunk);
             _hasLock.Remove(chunk);
             _taken.Remove(chunk);
+            _fillsArrived[chunk] = 0;
         }
     }
 
@@ -159,6 +169,10 @@ public sealed class RegionMirror
         else if (layer == TerrainViewLayers.ColumnFillCount)
         {
             _hasColumn.Add(chunk);
+        }
+        else if (_fillDepthOf.TryGetValue(layer, out var depth))
+        {
+            _fillsArrived[chunk] = Math.Max(_fillsArrived[chunk], depth + 1);
         }
     }
 
