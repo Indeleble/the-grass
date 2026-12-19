@@ -1,7 +1,7 @@
 # Historia 018a-1: Trazar el plano de un camino en el valle
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 017b y a render 019b)
+> **Estado**: Lista (espera a 017b, a render 019b-3 y a 028–031)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -44,7 +44,7 @@ N/A — implementar contra los criterios de aceptación.
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
 ## Dependencias
-- Depende de: 017b y [render 019b](../render-del-terreno-y-camara/historia-019b-camara-en-el-valle.md); 011 (hecha); render 010, 016 y 018.
+- Depende de: 017b y [render 019b-3](../render-del-terreno-y-camara/historia-019b-3-camara-en-pantalla.md); 011 (hecha); render 010, 016 y 018; **A1/A2 hechas** (arreglos de la réplica de región: [028](historia-028-region-de-la-replica-no-pierde-trozos-de-version-vieja.md), [029](historia-029-la-replica-olvida-lo-que-el-publicador-olvido.md), [030](historia-030-tope-de-la-columna-y-margen-de-la-region-en-datos.md) y [031](historia-031-topes-de-la-captura-y-build-sin-excepciones.md); revisión r294).
 - En serie por `ValleyView.cs` con 017a, 018b-1 y render 019c, 020, 023b, 023c, 026 y 028b-2.
 - Desbloquea: 018a-2.
 

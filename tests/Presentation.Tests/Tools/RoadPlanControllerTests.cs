@@ -1,0 +1,473 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Presentation.Tests.View;
+using TheGrass.Presentation.Tools;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Loop;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+using static TheGrass.Presentation.Tests.View.ViewFakes;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+/// <summary>Story tools 025: the controller joins the rules, the capture, the query and the confirmation.</summary>
+public class RoadPlanControllerTests
+{
+    private const int ChunkSide = 16;
+    private const int Cells = ChunkSide * ChunkSide;
+    private const int Margin = 1;
+    private const int FillDepths = 2;
+    private const int AllChunks = 16;
+    private const double InsideChunkFive = 40;
+
+    private static readonly GridShape Shape = new(4 * ChunkSide, 4 * ChunkSide, ChunkSide);
+
+    private readonly PublisherRegistry _registry = new();
+    private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
+    private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
+    private readonly ScriptedEvaluator _evaluator = new();
+    private readonly FakeInbox _inbox = new();
+    private readonly List<DeferredExecutor> _executors = [];
+    private readonly RoadPlanController _controller;
+    private long _step;
+    private ushort _fillCount;
+    private HashSet<int>? _sent;
+
+    public RoadPlanControllerTests()
+    {
+        _registry.Register(new FakePublisher(PublishTheWorld));
+        _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
+        _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
+        _controller = NewController(new TestRules());
+    }
+
+    // CA-H025-2
+    [Fact]
+    public void ThePlanThatChanges_IsAskedWithTheLatestPublication_AndTheViewGetsItsAnswer()
+    {
+        Publish(7);
+        Publish(9);
+
+        Draw();
+        _controller.Frame();
+
+        var view = _controller.View!;
+        Assert.Equal((_plan.Version, 9L, true), (view.Version, view.CaptureStep, view.Succeeded));
+        Assert.Equal([9L], _evaluator.StepsRead);
+    }
+
+    // CA-H025-2: a stroke being drawn is part of what the view evaluates (debt of the review of 016).
+    [Fact]
+    public void TheStrokeInProgress_EntersTheEvaluatedPlan()
+    {
+        Publish(7);
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+        _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive);
+
+        _controller.Frame();
+
+        Assert.Equal([1], _evaluator.SectionsAsked);
+        Assert.NotNull(_controller.View);
+    }
+
+    // CA-H025-2: a new publication asks again, even if the plan did not change.
+    [Fact]
+    public void ANewPublication_AsksAgainWithItsStep()
+    {
+        Publish(7);
+        Draw();
+        _controller.Frame();
+
+        Publish(8);
+        _controller.PublicationApplied();
+        _controller.Frame();
+
+        Assert.Equal([7L, 8L], _evaluator.StepsRead);
+        Assert.Equal(8, _controller.View!.CaptureStep);
+    }
+
+    // CA-H032-4: what the plan reads did not change, so nothing is asked.
+    [Fact]
+    public void APublicationThatChangesNothingThePlanReads_AsksNothing()
+    {
+        Publish(7);
+        Draw();
+        _controller.Frame();
+
+        Publish(8, sent: []);
+        _controller.PublicationApplied();
+        _controller.Frame();
+
+        Assert.Equal([7L], _evaluator.StepsRead);
+    }
+
+    // CA-H032-4: the chunk that was missing arrives later, and that is a change.
+    [Fact]
+    public void AChunkThatArrivesAfterAFailedQuery_AsksAgain()
+    {
+        var withoutChunkSix = Enumerable.Range(0, AllChunks).Where(chunk => chunk != 6).ToHashSet();
+        Publish(7, withoutChunkSix);
+        Draw();
+        _controller.Frame();
+        Assert.False(_controller.View!.Succeeded);
+
+        Publish(8, sent: [6]);
+        _controller.PublicationApplied();
+        _controller.Frame();
+
+        Assert.True(_controller.View!.Succeeded);
+        Assert.Equal(8, _controller.View.CaptureStep);
+    }
+
+    // CA-H025-3
+    [Fact]
+    public void TheResultOfAnOlderVersion_IsNotDelivered()
+    {
+        var slow = NewController(new TestRules(), holdTheView: true);
+        var theView = _executors[^2];
+        Publish(7);
+        Draw();
+        slow.Frame();
+        var first = _plan.Version;
+        _plan.PlacePoint(InsideChunkFive + 20, InsideChunkFive);
+        slow.Frame();
+
+        theView.Finish();
+        slow.Frame();
+
+        Assert.Null(slow.View);
+
+        theView.Finish();
+        slow.Frame();
+
+        Assert.Equal(_plan.Version, slow.View!.Version);
+        Assert.NotEqual(first, slow.View.Version);
+    }
+
+    // CA-H025-4
+    [Fact]
+    public void Confirm_RevalidatesWithTheLatestPublication_AndSendsTheOrder()
+    {
+        Publish(7);
+        Draw();
+        _controller.Frame();
+        Publish(9);
+
+        _controller.Confirm();
+        _controller.Frame();
+
+        Assert.Equal([7L, 9L], _evaluator.StepsRead);
+        Assert.Equal(ConfirmationResult.Sent, _controller.Outcome!.Result);
+        Assert.Single(_inbox.Submitted);
+    }
+
+    // CA-H025-4
+    [Fact]
+    public void Confirm_WithNoRules_IsAFailedQuery_AndSendsNothing()
+    {
+        var withoutRules = NewController(rules: null);
+        Publish(7);
+        Draw();
+
+        withoutRules.Frame();
+        withoutRules.Confirm();
+        withoutRules.Frame();
+
+        Assert.Equal(ConfirmationResult.QueryFailed, withoutRules.Outcome!.Result);
+        Assert.Empty(_inbox.Submitted);
+        Assert.Null(withoutRules.View);
+    }
+
+    // CA-H033-3
+    [Fact]
+    public void WithNoRoadTypes_TheControllerHasNoTool_LikeWithNoRules()
+    {
+        var withoutTypes = NewController(new TestRules { Types = [] });
+        Publish(7);
+        Draw();
+
+        withoutTypes.Frame();
+        withoutTypes.Confirm();
+        withoutTypes.Frame();
+
+        Assert.Null(withoutTypes.View);
+        Assert.Equal(ConfirmationResult.QueryFailed, withoutTypes.Outcome!.Result);
+        Assert.Empty(_inbox.Submitted);
+    }
+
+    // CA-H025-4
+    [Fact]
+    public void Confirm_WithNoCapturePossible_IsAFailedQuery_AndSendsNothing()
+    {
+        Draw();
+        _controller.Frame();
+
+        _controller.Confirm();
+        _controller.Frame();
+
+        Assert.Equal(ConfirmationResult.QueryFailed, _controller.Outcome!.Result);
+        Assert.Empty(_inbox.Submitted);
+        Assert.False(_controller.View!.Succeeded);
+    }
+
+    // CA-H031-4
+    [Fact]
+    public void AColumnDeeperThanTheReplica_IsAFailedQueryInTheView_AndNeverThrows()
+    {
+        _fillCount = FillDepths + 1;
+        Publish(7);
+        Draw();
+
+        _controller.Frame();
+        _controller.Confirm();
+        _controller.Frame();
+
+        Assert.False(_controller.View!.Succeeded);
+        Assert.Equal(ConfirmationResult.QueryFailed, _controller.Outcome!.Result);
+        Assert.Empty(_inbox.Submitted);
+    }
+
+    // CA-H035-2: a stroke in progress far from the finished ones is declared, and the confirmation captures the same.
+    [Fact]
+    public void Confirm_WithAStrokeInProgressInOtherChunks_CapturesWhatWasDeclared()
+    {
+        Draw();
+        _plan.PlacePoint(InsideChunkFive + 100, InsideChunkFive + 100);
+        _plan.PlacePoint(InsideChunkFive + 110, InsideChunkFive + 100);
+        var declared = _controller.Declare(ViewInterest.None).ToolRegionChunks;
+        Publish(7, [.. declared]);
+        _controller.Frame();
+
+        _controller.Confirm();
+        _controller.Frame();
+
+        Assert.Equal(ConfirmationResult.Sent, _controller.Outcome!.Result);
+        Assert.Equal([7L, 7L], _evaluator.StepsRead);
+    }
+
+    // CA-H025-5
+    [Fact]
+    public void AFrameWithNothingNew_AllocatesNothing()
+    {
+        Publish(7);
+        Draw();
+        _controller.Frame();
+        _controller.Frame();
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var frame = 0; frame < 100; frame++)
+        {
+            _controller.Frame();
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    [Fact]
+    public void Declare_AsksTheReplicaForTheChunksOfThePlanAndItsMargin()
+    {
+        Draw();
+
+        var interest = _controller.Declare(ViewInterest.None);
+
+        Assert.Equal([0, 1, 2, 4, 5, 6, 8, 9, 10], interest.ToolRegionChunks);
+    }
+
+    // The controller asks first for the executor of the view and then for that of the revalidation.
+    private RoadPlanController NewController(IRoadRulesReader? rules, bool holdTheView = false)
+    {
+        var asked = 0;
+        var world = new RoadToolWorld(rules, capture => new StepReaders(capture.Step), Shape)
+        {
+            NewExecutor = () =>
+            {
+                var executor = new DeferredExecutor(held: holdTheView && asked++ == 0);
+                _executors.Add(executor);
+                return executor;
+            },
+            EvaluatorFor = _ => _evaluator,
+        };
+
+        return new RoadPlanController(_plan, _capture, new OrderTracker(_inbox), world);
+    }
+
+    private void Draw()
+    {
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+        _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive);
+        _plan.FinishStroke();
+    }
+
+    // Only the chunks of `sent` go in the publication (all of them by default).
+    private void Publish(long step, HashSet<int>? sent = null)
+    {
+        (_step, _sent) = (step, sent);
+
+        // The fake publishes every chunk, so the interest declares them all: the replica forgets what the region lacks.
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [.. Enumerable.Range(0, AllChunks)] });
+        _registry.Publish(ContextOf(step));
+        var publication = Take(_registry.View);
+        _capture.Apply(publication);
+        _registry.View.Release(publication);
+    }
+
+    private void PublishTheWorld(in PublishContext context, PublicationWriter writer)
+    {
+        for (var chunk = 0; chunk < AllChunks; chunk++)
+        {
+            if (_sent is not null && !_sent.Contains(chunk))
+            {
+                continue;
+            }
+
+            writer.AddChunk<int>(TerrainViewLayers.Relief, chunk, _step, Filled(100));
+            writer.AddRegionChunk<byte>(TerrainViewLayers.Occupancy, chunk, _step, Filled<byte>(2));
+            writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnLock, chunk, _step, Filled<byte>(0));
+            writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnTopSubstrate, chunk, _step, Filled<byte>(1));
+            writer.AddRegionChunk<int>(TerrainViewLayers.ColumnTopThickness, chunk, _step, Filled(7));
+            writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnBottomSubstrate, chunk, _step, Filled<byte>(2));
+            writer.AddRegionChunk<int>(TerrainViewLayers.ColumnBottomTop, chunk, _step, Filled(50));
+            writer.AddRegionChunk<ushort>(TerrainViewLayers.ColumnFillCount, chunk, _step, Filled(_fillCount));
+            writer.AddRegionChunk<ColumnFill>(
+                TerrainViewLayers.ColumnFillAt(0), chunk, _step, Filled(new ColumnFill(1, true, 40)));
+        }
+    }
+
+    private static T[] Filled<T>(T value) => Enumerable.Repeat(value, Cells).ToArray();
+
+    private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), Parameters, 0);
+
+    private static TerraformingParameters Parameters => new()
+    {
+        SegmentSizeM = 4,
+        TopLayerThicknessM = 1,
+        ExcavationWorkPerM3H = new Ratio(2, 1),
+        FillWorkPerM3H = new Ratio(1, 1),
+        OutcropRockWorkFactor = new Ratio(6, 1),
+        MassiveRockWorkFactor = new Ratio(12, 1),
+        RockWorkIncreasePerM = new Ratio(1, 10),
+        WallMaterials = [],
+        MaxBatterWidthM = 50,
+        StockpileCapacity = new Volume(2_000_000_000),
+        StockpilePreparation = new Duration(28_800_000),
+        UnderwaterHysteresisM = 0.02,
+        PlantRemoval = new Duration(3_600_000),
+        // The values of the base game (data/world/terraforming/terraforming.jsonc).
+        ColumnFillsDepthMax = 8,
+        ToolRegionMarginChunks = 1,
+    };
+
+    // Inline, or held until the test finishes it, to see answers that arrive late.
+    private sealed class DeferredExecutor(bool held) : IPreviewExecutor
+    {
+        private readonly InlinePreviewExecutor _inline = new();
+        private Func<PreviewResult>? _held;
+
+        public void Start(Func<PreviewResult> job)
+        {
+            if (held)
+            {
+                _held = job;
+                return;
+            }
+
+            _inline.Start(job);
+        }
+
+        public bool TryTake([NotNullWhen(true)] out PreviewResult? result) => _inline.TryTake(out result);
+
+        public void Finish()
+        {
+            if (_held is { } job)
+            {
+                _held = null;
+                _inline.Start(job);
+            }
+        }
+    }
+
+    private sealed class StepReaders(long step) : IWorldReaders
+    {
+        public long Step { get; } = step;
+
+        public IRoadNetworkReader Roads => throw new NotSupportedException();
+
+        public ITerrainReader Terrain => throw new NotSupportedException();
+    }
+
+    private sealed class ScriptedEvaluator : IPlanEvaluator<RoadPlan>
+    {
+        public List<long> StepsRead { get; } = [];
+
+        public List<int> SectionsAsked { get; } = [];
+
+        public void Evaluate(in RoadPlan plan, IWorldReaders world, PlanEvaluation result)
+        {
+            StepsRead.Add(((StepReaders)world).Step);
+            SectionsAsked.Add(plan.Sections.Length);
+            result.AddPart(PlanPartClass.Buildable);
+        }
+    }
+
+    private sealed class TestRules : IRoadRulesReader
+    {
+        public int MinNodeSpacingMm => 1000;
+
+        public int MaxRoadWidthMm => 4000;
+
+        public JunctionShape JunctionShape => throw new NotSupportedException();
+
+        public JunctionLimits JunctionLimits => throw new NotSupportedException();
+
+        public RoadElevationRules Elevation => throw new NotSupportedException();
+
+        public ImmutableArray<RoadTypeLimits> Types { get; init; } = [new RoadTypeLimits(0, 1500, 4000)];
+
+        public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
+    }
+
+    private sealed class FakeInbox : IPlayerCommandInbox
+    {
+        public List<object> Submitted { get; } = [];
+
+        public int QueuedCount => Submitted.Count;
+
+        public CommandTicket Submit<TCommand>(in TCommand command)
+            where TCommand : struct
+        {
+            Submitted.Add(command);
+            return new CommandTicket(CommandOrigin.Player, default, Submitted.Count);
+        }
+
+        public IPlayerCommandBatch BeginBatch() => throw new NotSupportedException();
+
+        public bool TryWithdraw(CommandTicket ticket) => true;
+    }
+
+    private sealed class NoAudit : IResourceAudit
+    {
+        public void Entered(LotVariant variant, long quantity)
+        {
+        }
+
+        public void Left(LotVariant variant, long quantity)
+        {
+        }
+
+        public void Restart(IEnumerable<Lot> held)
+        {
+        }
+
+        public IReadOnlyList<ConservationViolation> Check(ResourceSites sites) => [];
+    }
+}

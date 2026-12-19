@@ -19,7 +19,7 @@ public class TerrainUploadPumpTests
     private static readonly LayerId Heights = new(1);
     private static readonly LayerId Other = new(2);
     private static readonly UploadLayout Layout = new(ChunksPerSide, ChunksPerSide, RegionSide, 32f);
-    private static readonly UploadLimits Limits = new(2, 32);
+    private static readonly UploadLimits Limits = new(2, 32, 8, 1);
     private static readonly UploadFocus Focus = new(new(16, 16), new(0, 0), new(100_000, 100_000));
 
     private readonly FakeGrid<int> _grid = new(Heights, ChunkCount);
@@ -145,6 +145,43 @@ public class TerrainUploadPumpTests
 
         Assert.True(uploaded > 0);
         Assert.Equal(0, allocated);
+    }
+
+    // The measured scene of render 030: 2048 cells a side, 4 regions, 32 chunks edited per frame in 2 regions.
+    [Fact]
+    public void UploadFrame_TheMeasuredSceneOverSixHundredFrames_AllocatesNothingOutsideTheTarget()
+    {
+        const int chunksPerSide = 128;
+        const int regionSide = 64;
+        const int frames = 600;
+        var relief = new MirrorLayer<int>(Heights, chunksPerSide * chunksPerSide);
+        var pump = new TerrainUploadPump(relief, Limits, new(chunksPerSide, chunksPerSide, regionSide, 32f));
+        var silent = new SilentTarget();
+        MarkSixteenInEachOfTwoRegions(pump, frame: -1);
+        pump.UploadFrame(Focus, silent);
+
+        var uploaded = 0;
+        var allocated = 0L;
+        for (var frame = 0; frame < frames; frame++)
+        {
+            MarkSixteenInEachOfTwoRegions(pump, frame);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            uploaded += pump.UploadFrame(Focus, silent);
+            allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+
+        Assert.Equal(frames * Limits.UploadsPerFrameMax, uploaded);
+        Assert.Equal(0, allocated);
+
+        static void MarkSixteenInEachOfTwoRegions(TerrainUploadPump pump, int frame)
+        {
+            var row = (frame + regionSide) % regionSide * chunksPerSide;
+            for (var column = 0; column < 16; column++)
+            {
+                pump.OnChunkApplied(Heights, row + column);
+                pump.OnChunkApplied(Heights, row + column + regionSide);
+            }
+        }
     }
 
     [Fact]

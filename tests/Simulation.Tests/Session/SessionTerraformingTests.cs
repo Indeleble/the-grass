@@ -196,11 +196,11 @@ public sealed class SessionTerraformingTests
 
     // CA-MON020b-6
     [Fact]
-    public void RoadFootprints_AreTheAbsentOnesUntilTheyAreReplaced()
+    public void RoadFootprints_AreThoseOfTheRoadsOfTheRoot()
     {
         var session = GameSession.Build(SessionFixture.Request());
 
-        Assert.Same(AbsentRoadFootprints.Instance, session.RoadFootprints.Target);
+        Assert.Same(session.Roads.Footprints, session.RoadFootprints.Target);
     }
 
     // CA-MON020b-6: the automatic stockpile keeps off the roads of the reader put in afterwards.

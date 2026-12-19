@@ -34,14 +34,32 @@ public sealed record WorkOrderEvaluation(
 
 /// <summary>Whether an order can be built. It reads the ground, what stands on it and the other orders; never
 /// the water of the moment (terraforming, rule 14).</summary>
-public sealed class WorkOrderValidation(
-    ITerrainReader terrain,
-    IReadOnlyList<Substrate> substrates,
-    TerraformingParameters parameters,
-    WorkOrders orders,
-    ISurplusForecast forecast,
-    ClearingOfStores? clearing = null)
+public sealed class WorkOrderValidation
 {
+    private readonly ITerrainReader _terrain;
+    private readonly IReadOnlyList<Substrate> _substrates;
+    private readonly TerraformingParameters _parameters;
+    private readonly IWorkOrderSites _sites;
+    private readonly ISurplusForecast _forecast;
+    private readonly IStoreSites? _stores;
+
+    // Internal because the orders are read through a port that speaks of roads, which is internal. The state
+    // passes its orders and its stores; a capture passes what it has published.
+    internal WorkOrderValidation(
+        ITerrainReader terrain,
+        IReadOnlyList<Substrate> substrates,
+        TerraformingParameters parameters,
+        IWorkOrderSites sites,
+        ISurplusForecast forecast,
+        IStoreSites? stores = null)
+    {
+        _terrain = terrain;
+        _substrates = substrates;
+        _parameters = parameters;
+        _sites = sites;
+        _forecast = forecast;
+        _stores = stores;
+    }
 
     private const int CellSideCm = GridResolve.CellSizeMm / 10;
     private const int CmPerMetre = 100;
@@ -49,16 +67,19 @@ public sealed class WorkOrderValidation(
     // Area of a cell in cm² times the height of a unit of elevation in cm: units of measure, not balance.
     internal const int Cm3PerElevationUnit = CellSideCm * CellSideCm * CmPerMetre / Elevation.UnitsPerMetre;
 
-    internal GridShape Shape => terrain.Shape;
+    internal GridShape Shape => _terrain.Shape;
 
     // Shared with WallDemolition, whose orders are checked and cut like any other.
-    internal ITerrainReader Terrain => terrain;
+    internal ITerrainReader Terrain => _terrain;
 
-    internal IReadOnlyList<Substrate> Substrates => substrates;
+    internal IReadOnlyList<Substrate> Substrates => _substrates;
 
-    internal TerraformingParameters Parameters => parameters;
+    internal TerraformingParameters Parameters => _parameters;
 
-    internal WorkOrders Orders => orders;
+    // The demolition of a wall edits the orders of the state, which no capture has: a capture does not demolish
+    // walls, and its validation never asks for this.
+    internal WorkOrders Orders => _sites as WorkOrders
+        ?? throw new InvalidOperationException("This validation does not read the orders of the state.");
 
     public WorkOrderEvaluation Evaluate(
         ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls = default) =>
@@ -68,7 +89,7 @@ public sealed class WorkOrderValidation(
     /// counted over (rule 9a). The line has to be on the map.</summary>
     public Elevation HighestBase(ReadOnlySpan<TargetCell> area, in WallLine wall)
     {
-        var levelOf = WallPlan.LevelsAfter(terrain, area);
+        var levelOf = WallPlan.LevelsAfter(_terrain, area);
         return new Elevation(wall.Cells.Max(cell => levelOf(cell).Units));
     }
 
@@ -88,7 +109,7 @@ public sealed class WorkOrderValidation(
     /// which of its parts stand only thanks to another. None if the lines cannot be planned at all.</summary>
     internal StandingWall[] PlannedSectionsOf(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls) =>
         WhyNotPlanned(area, walls) == ReasonCode.None
-            ? [.. Sections(WallPlan.Of(terrain, parameters, area, walls))]
+            ? [.. Sections(WallPlan.Of(_terrain, _parameters, area, walls))]
             : [];
 
     private WorkOrderEvaluation Evaluate(
@@ -104,21 +125,21 @@ public sealed class WorkOrderValidation(
             return new WorkOrderEvaluation(unfit, [], [], []);
         }
 
-        var planned = WallPlan.Of(terrain, parameters, area, walls);
+        var planned = WallPlan.Of(_terrain, _parameters, area, walls);
         if (RejectionOfTooHigh(planned, area, walls) is { } tooHigh)
         {
             return tooHigh;
         }
 
-        StandingWall[] built = [.. StandingWalls.Finished(orders)];
-        var standing = new StandingWalls(terrain.Shape, built.Concat(Sections(planned)).Concat(ofOthers));
+        StandingWall[] built = [.. _sites.FinishedWalls()];
+        var standing = new StandingWalls(_terrain.Shape, built.Concat(Sections(planned)).Concat(ofOthers));
         var surface = WithLines(
-            TargetSurface.Of(terrain, substrates, parameters.MaxBatterWidthM, area, standing), walls);
+            TargetSurface.Of(_terrain, _substrates, _parameters.MaxBatterWidthM, area, standing), walls);
 
         // The walls of the order itself lose no support: it is built against them (rule 9).
         var reason = IsAnyWalled(walls, built)
             ? WorkOrderRejections.CellAlreadyWalled
-            : WhyNot(surface, new StandingWalls(terrain.Shape, built.Concat(ofOthers)), road, area);
+            : WhyNot(surface, new StandingWalls(_terrain.Shape, built.Concat(ofOthers)), road, area);
         if (reason != ReasonCode.None)
         {
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
@@ -129,7 +150,7 @@ public sealed class WorkOrderValidation(
             surface.Footprint.Cells,
             [
                 .. EmptyingsOf(surface.Footprint),
-                .. WallPlan.Segments(parameters, planned),
+                .. WallPlan.Segments(_parameters, planned),
                 .. SegmentsOf(OwnCells(surface, area, road), surface.Footprint),
             ],
             planned);
@@ -138,10 +159,10 @@ public sealed class WorkOrderValidation(
     // One per stockpile or storage the footprint treads on, before every other segment (rule 5). The ground
     // does not change in its cells; the work of carrying is not in data yet, so it takes no time.
     private IEnumerable<SegmentDefinition> EmptyingsOf(Footprint footprint) =>
-        (clearing?.StoresOn(footprint.Cells) ?? []).Select(store => new SegmentDefinition(
+        (_stores?.StoresOn(footprint.Cells) ?? []).Select(store => new SegmentDefinition(
             SegmentTask.Emptying,
             default,
-            [.. store.Cells.Select(cell => new TargetCell(cell, terrain.Surface(cell)))]));
+            [.. store.Cells.Select(cell => new TargetCell(cell, _terrain.Surface(cell)))]));
 
     // The faces of rock are held up like the built walls, by whoever digs, in every check of the ground (rule 9).
     private bool LosesRockSupport(TargetSurface surface, ReadOnlySpan<TargetCell> drawn)
@@ -158,9 +179,9 @@ public sealed class WorkOrderValidation(
             !levels.TryGetValue(face.Cell, out var level) || level > face.Base.Units;
 
         var faces = RockFaces.Standing(
-            terrain, substrates, surface.Cells.Where(cell => cell.Target != cell.Current).Select(cell => cell.Cell));
+            _terrain, _substrates, surface.Cells.Where(cell => cell.Target != cell.Current).Select(cell => cell.Cell));
 
-        return new StandingWalls(terrain.Shape, faces).LosesSupport(surface.Cells, IsLeftStanding);
+        return new StandingWalls(_terrain.Shape, faces).LosesSupport(surface.Cells, IsLeftStanding);
     }
 
     // Where the segments of a road meet, or two roads in their node, the batters give way to the earlier one,
@@ -177,8 +198,8 @@ public sealed class WorkOrderValidation(
         return
         [
             .. surface.Cells.Where(cell => drawn.Contains(cell.Cell)
-                ? !orders.IsPlannedByRoad(road, new TargetCell(cell.Cell, cell.Target))
-                : !orders.IsOfEarlierSegment(cell.Cell, road)),
+                ? !_sites.IsPlannedByRoad(road, new TargetCell(cell.Cell, cell.Target))
+                : !_sites.IsOfEarlierSegment(cell.Cell, road)),
         ];
     }
 
@@ -190,18 +211,18 @@ public sealed class WorkOrderValidation(
     {
         foreach (var (cell, _) in area)
         {
-            if (cell.Value >= terrain.Shape.CellCount)
+            if (cell.Value >= _terrain.Shape.CellCount)
             {
                 return WorkOrderRejections.NotOnMap;
             }
         }
 
-        if (WallPlan.ReachesOffTheMap(terrain.Shape, walls))
+        if (WallPlan.ReachesOffTheMap(_terrain.Shape, walls))
         {
             return WorkOrderRejections.NotOnMap;
         }
 
-        return walls.Any(wall => wall.Material >= parameters.WallMaterials.Count)
+        return walls.Any(wall => wall.Material >= _parameters.WallMaterials.Count)
             ? WorkOrderRejections.UnknownWallMaterial
             : ReasonCode.None;
     }
@@ -219,7 +240,7 @@ public sealed class WorkOrderValidation(
         : ReasonCode.None;
 
     private bool Holds(byte material, long heightUnits) =>
-        heightUnits <= WallMaterial.HeightUnits(parameters.WallMaterials[material], int.MaxValue);
+        heightUnits <= WallMaterial.HeightUnits(_parameters.WallMaterials[material], int.MaxValue);
 
     // Only a flat crown can ask for more here: the other heights are checked or cut to the maximum. It is told
     // before the ground is worked out, for the same reason as a height no material holds.
@@ -277,22 +298,22 @@ public sealed class WorkOrderValidation(
         TargetSurface surface, StandingWalls built, RoadSite road, ReadOnlySpan<TargetCell> drawn = default)
     {
         var footprint = surface.Footprint;
-        if (footprint.Cells.Any(cell => orders.IsOverlapped(cell, road)))
+        if (footprint.Cells.Any(cell => _sites.IsOverlapped(cell, road)))
         {
             return WorkOrderRejections.OverlapsWorkOrder;
         }
 
-        if (footprint.Cells.Any(cell => terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding)))
+        if (footprint.Cells.Any(cell => _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding)))
         {
             return WorkOrderRejections.BuildingInFootprint;
         }
 
-        if (surface.Cells.Any(cell => cell.Target != cell.Current && terrain.IsColumnLocked(cell.Cell)))
+        if (surface.Cells.Any(cell => cell.Target != cell.Current && _terrain.IsColumnLocked(cell.Cell)))
         {
             return WorkOrderRejections.HydraulicWork;
         }
 
-        if (built.LosesSupport(surface.Cells, wall => !orders.GoesWith(wall.Order, wall.Cell, road))
+        if (built.LosesSupport(surface.Cells, wall => !_sites.GoesWith(wall.Order, wall.Cell, road))
             || LosesRockSupport(surface, drawn))
         {
             return WorkOrderRejections.WallWithoutSupport;
@@ -306,16 +327,16 @@ public sealed class WorkOrderValidation(
         return footprint.TooSteep.Count > 0 ? WorkOrderRejections.SlopeTooSteep : ReasonCode.None;
     }
 
-    // Each cut also carries the preparation of the automatic stockpiles it is forecast to make (CA-69a).
+    // Each cut also carries the preparation of the automatic stockpiles it is _forecast to make (CA-69a).
     internal SegmentDefinition[] SegmentsOf(PlannedCell[] changed, Footprint footprint)
     {
-        var segments = SegmentPlan.Of(terrain.Shape, parameters, changed).Segments;
+        var segments = SegmentPlan.Of(_terrain.Shape, _parameters, changed).Segments;
         long[] cuts =
         [
             .. segments.Where(segment => segment.Kind == SegmentKind.Cut)
                 .Select(segment => VolumeOf(segment).CubicCentimetres),
         ];
-        var automatics = new Queue<int>(forecast.AutomaticsFor(cuts, footprint.Cells));
+        var automatics = new Queue<int>(_forecast.AutomaticsFor(cuts, footprint.Cells));
 
         return
         [
@@ -336,8 +357,8 @@ public sealed class WorkOrderValidation(
             : (SegmentTask.Fill, new SegmentQuantities { Fill = volume });
 
         // No plants: there is no vegetation to remove yet (story 024).
-        var work = SegmentWork.Of(parameters, quantities, plantRemovalWork: default).Milliseconds
-            + (stockpilesToPrepare * parameters.StockpilePreparation.Milliseconds);
+        var work = SegmentWork.Of(_parameters, quantities, plantRemovalWork: default).Milliseconds
+            + (stockpilesToPrepare * _parameters.StockpilePreparation.Milliseconds);
 
         return new SegmentDefinition(
             task,

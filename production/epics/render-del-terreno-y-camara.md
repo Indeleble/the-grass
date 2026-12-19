@@ -1,5 +1,5 @@
 # Épica: Render del terreno y cámara
-> **Capa**: Presentación · **Estado**: Lista · **Historias**: 37 ejecutables y 3 partidas (019, 023 y 028b, que quedan como índice); 029 añadida y 028b partida el 2026-12-17
+> **Capa**: Presentación · **Estado**: Lista · **Historias**: 38 ejecutables y 3 partidas (019, 023 y 028b, que quedan como índice); 029 añadida y 028b partida el 2026-12-17; 030 añadida el 2026-12-18; 031 añadida el 2026-12-18 (abierta por la medida de la 019c)
 > **Especificación**: `docs/10-sistemas/interfaz/camara-y-controles/especificacion.md` · **Módulo**: Presentación (`src/Presentation` sin Godot, `src/Game`)
 > **Pruebas**: `docs/10-sistemas/interfaz/camara-y-controles/pruebas.md` (estado: **borrador**)
 > **Manifiesto de control**: 2026-12-12b (las fichas anteriores conservan la versión con la que se escribieron) · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio. Historias creadas el 2026-12-11. 027 añadida, 019 y 023 partidas y 028a-028b añadidas el 2026-12-16.
@@ -56,33 +56,47 @@ Permisos: **P-C** `src/Presentation/Camera/` + `tests/Presentation.Tests/Camera/
 | 014 | Inicio, carga y vuelo | Lógica | Hecha | 0011 | P-C |
 | 015a | Datos de cámara | Datos | Hecha | 0017, 0007, 0029 | P-V |
 | 015b | Datos del terreno dibujado | Datos | Hecha | 0017, 0007, 0029 | P-V |
-| 016 | Adaptador de Terrain3D | Integración | Implementada | 0017 | P-T |
-| 017 | Subida por fotograma | Integración | Implementada | 0017, 0010 | P-T |
+| 016 | Adaptador de Terrain3D | Integración | Hecha | 0017 | P-T |
+| 017 | Subida por fotograma | Integración | Hecha | 0017, 0010 | P-T |
 | 018 | Entrada de Godot | Integración | Hecha | 0011 | P-I |
 | 019 | Escena del valle (índice de 019a a 019c) | Visual | Partida | 0011, 0017, 0019 | P-S |
-| 019a | El valle en pantalla (primer hito) | Visual | Bloqueada (remedición del p99 de la 017) | 0017, 0010, 0019, 0029 | P-S (concedido, D128) |
-| 019b | La cámara en el valle | Visual | Bloqueada (019a) | 0011, 0017, 0029 | P-T, P-S |
-| 019c | Presupuesto de fotograma del valle | Integración | Bloqueada (019b) | 0017, 0007, 0029 | P-V, P-S |
-| 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b, 028b-2) | 0017 | P-T, P-S |
+| 019a | El valle en pantalla (primer hito) | Visual | Hecha | 0017, 0010, 0019, 0029 | P-S (concedido, D128) |
+| 019b | La cámara en el valle (índice de 019b-1 a 019b-4) | Visual | Partida | 0011, 0017, 0029 | P-T, P-S |
+| 019b-1 | Umbrales de los gestos en datos | Datos | Hecha | 0011 | — |
+| 019b-2 | Conversión de datos y controlador de la cámara | Lógica | Hecha | 0011, 0017, 0029 | P-S |
+| 019b-3 | La cámara en pantalla | Visual | Hecha | 0011, 0017, 0029 | P-T, P-S |
+| 019b-4 | Recorte vertical del relieve con la cámara real | Visual | Hecha | 0017 | P-T |
+| 019c | Presupuesto de fotograma del valle | Integración | Hecha | 0017, 0007, 0029 | P-V, P-S (concedido, D128) |
+| 031 | Subida del terreno con miles de trozos sucios (abierta por el CA-H019c-5) | Lógica | Implementada (CA-H031-4: p99 3,7–4,6 ms en reposo, abierto; decide el usuario) | 0017 | — |
+| 032 | Foco de la subida con la cámara (antes que la 020) | Lógica | Hecha | 0017 | P-S |
+| 033 | Reloj y cámara sin asignaciones por fotograma | Lógica | Hecha | 0002, 0017 | P-S |
+| 034 | Teclas de la cámara con un campo de texto enfocado | Lógica | Hecha | 0011, 0017 | P-S |
+| 035 | Sonda sin asignaciones propias | Integración | Implementada | 0017 | P-S |
+| 036 | Refactor de `Terrain3DView`, `UploadLayout` compartido y pico vertical | Integración | Bloqueada (028b-2) | 0017 | P-T, P-S |
+| 037 | Subida repartida entre fotogramas (índice de 037-1 y 037-2; cierra CA-H031-4 y CA-H028b-6) | Lógica | Partida | 0017 | P-V, P-S, P-T |
+| 037-1 | Planificador sin recorrer todos los sucios y topes de mipmaps en datos | Lógica | Implementada | 0017, 0007 | P-V, P-S |
+| 037-2 | Mipmaps de color repartidos entre fotogramas | Integración | Lista tras la 037-1 (en serie con la 036 por `Terrain3DView.cs` y con la 035 por la sonda) | 0017, 0007 | P-T, P-S |
+| 020 | Faldón, niebla y capturas | Visual | Bloqueada (019b-3, 028b-2) | 0017 | P-T, P-S |
 | 021 | Cota del agua para la cámara | Lógica | Hecha | 0017, 0010 | P-C, `src/Simulation/Water/` |
-| 022 | Campo de distancias de los caminos | Lógica | Lista | 0017, 0010 | — |
+| 022 | Campo de distancias de los caminos | Lógica | Hecha | 0017, 0010 | P-V |
 | 023 | Pintar los caminos en el valle (índice de 023a a 023c) | Visual | Partida | 0017 | P-T, P-S |
-| 023a | Puerto y tope de teselas de camino | Lógica | Bloqueada (022) | 0017, 0007, 0011 | P-V |
-| 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 027, 028b-2) | 0017 | P-T, P-S |
-| 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b, 029, herramientas 013a) | 0017, 0010 | P-S |
+| 023a | Puerto y tope de teselas de camino | Lógica | Hecha | 0017, 0007, 0011 | P-V |
+| 023b | Caminos en el sombreador del terreno | Visual | Bloqueada (023a, 028b-2; 027 Implementada) | 0017 | P-T, P-S (concedido, D128) |
+| 023c | Los caminos de la partida en el valle | Visual | Bloqueada (023b, 019b-3; 029 Implementada y herramientas 013a Hecha) | 0017, 0010 | P-S (concedido, D128) |
 | 024 | Puente de la lámina del solver de GPU al render | Integración | Hecha | 0010, 0001 | P-G |
 | 025 | Datos del agua dibujada | Datos | Hecha | 0007, 0029, 0010 | P-D |
-| 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019b) | 0010, 0017, 0001 | P-W, P-S |
-| 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019a) | Visual | Implementada | 0017 | P-T |
-| 028a | Colores por sustrato: paleta y puerto | Lógica | Implementada | 0017, 0010 | — |
+| 026 | Superficie del agua: malla y sombreador | Visual | Bloqueada (019b-3; dibuja también en el paso 0, en pausa y tras un Load: CA-H026-9) | 0010, 0017, 0001 | P-W, P-S |
+| 027 | Media celda del terreno dibujado, en el sombreador (antes que la 019a) | Visual | Hecha | 0017 | P-T |
+| 028a | Colores por sustrato: paleta y puerto | Lógica | Hecha | 0017, 0010 | — |
 | 028b | Colores por sustrato: pintar el terreno (índice de 028b-1 y 028b-2) | Visual | Partida | 0017 | P-T, P-S |
-| 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Lista | 0017 | P-T |
-| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Bloqueada (019b, 028b-1) | 0017 | P-T, P-S |
-| 029 | `ViewMirror` tolera capas que no replica | Lógica | Implementada | 0010, 0011 | — |
+| 028b-1 | Colores por sustrato: puerto, rejilla y adaptador | Integración | Hecha | 0017 | P-T |
+| 028b-2 | Colores por sustrato, en el valle (antes que la 020) | Visual | Implementada (capturas por revisar; CA-H028b-6 p99 de subida ≈ 7 ms frente a 2 ms, abre arreglo con la 031) | 0017 | P-T, P-S |
+| 029 | `ViewMirror` tolera capas que no replica | Lógica | Hecha | 0010, 0011 | — |
+| 030 | Subida del terreno sin asignaciones (antes que la 019a) | Integración | Hecha | 0017 | P-T |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 
-**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b, 025 · `ValleyView.cs`: 019a → 019b, y después 019c, 028b-2, 020, 023b, 023c y 026 en serie · `Terrain3DView.cs`: 027, 019b, 028b-1 y 023b en serie · `terrain_surface.gdshader`: 027 → 028b-2 → 023b · `terrain_view.jsonc`, su esquema y su código en `Content`: 019c, 022, 023a y 028a en serie.
+**Archivos compartidos, en serie**: `CameraRig.cs`: 008 → 012 → 014 → 011 · `BaseGameContent.cs` (lo crea montaje 004): 006a, 006b, 015a, 015b, 025 · `ValleyView.cs`: 019a → 019b-3, y después 019c, 028b-2, 020, 023b, 023c y 026 en serie · `Terrain3DView.cs`: 027, 019b-4, 028b-1 y 023b en serie · `terrain_surface.gdshader`: 027 → 028b-2 → 023b · `terrain_view.jsonc`, su esquema y su código en `Content`: 019c, 022, 023a y 028a en serie.
 
 **Con la raíz de composición** (ADR-0029, `production/stories/montaje/`): 006a, 006b, 015a y 015b dependen de montaje 004; el valle real de la 019a usa montaje 010a y 013; el registro del publicador de la 021, el agua montada en `GameSession` (sin historia todavía).
 

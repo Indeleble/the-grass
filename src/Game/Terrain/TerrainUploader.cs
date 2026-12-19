@@ -21,7 +21,10 @@ public sealed class TerrainUploader : IDisposable
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(source);
         (_view, _mirror, _source) = (view, mirror, source);
-        _pump = new TerrainUploadPump(source.Relief, limits, UploadLayoutOf(source));
+        // With a colour feed the pump sends the substrate in sight next to its heights (story 028b-2).
+        _pump = source.Colours is { } colours
+            ? new TerrainUploadPump(source.Relief, limits, UploadLayoutOf(source), colours)
+            : new TerrainUploadPump(source.Relief, limits, UploadLayoutOf(source));
         _mirror.ChunkApplied += _pump.OnChunkApplied;
     }
 

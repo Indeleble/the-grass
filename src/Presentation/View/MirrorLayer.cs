@@ -8,16 +8,23 @@ public abstract class MirrorLayer
 {
     private readonly long[] _versions;
 
-    private protected MirrorLayer(LayerId id, int chunkCount)
+    private protected MirrorLayer(LayerId id, int chunkCount, bool ignoresOrigin)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(chunkCount);
         Id = id;
+        IgnoresOrigin = ignoresOrigin;
         _versions = new long[chunkCount];
     }
 
     public LayerId Id { get; }
 
     public int ChunkCount => _versions.Length;
+
+    /// <summary>
+    /// A region layer never travels in a full snapshot and the publisher sends its chunks with their edit version, which
+    /// may be older than the snapshot's origin: filtering them by origin would lose them for good.
+    /// </summary>
+    public bool IgnoresOrigin { get; }
 
     internal long VersionOf(int chunkIndex)
     {
@@ -49,8 +56,8 @@ public sealed class MirrorLayer<T> : MirrorLayer
 {
     private readonly T[] _values;
 
-    public MirrorLayer(LayerId id, int chunkCount)
-        : base(id, chunkCount) => _values = new T[chunkCount * ChunkDeltaSet.ValuesPerChunk];
+    public MirrorLayer(LayerId id, int chunkCount, bool ignoresOrigin = false)
+        : base(id, chunkCount, ignoresOrigin) => _values = new T[chunkCount * ChunkDeltaSet.ValuesPerChunk];
 
     public ReadOnlySpan<T> Chunk(int chunkIndex)
     {

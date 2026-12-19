@@ -22,6 +22,8 @@
 - [ ] CA-H020-2: la ficha muestra las secciones del modelo (019) con sus textos de `data/locale/en` y `data/locale/es`.
 - [ ] CA-H020-3: «volver» o un clic en el cielo la cierra; abrir una herramienta también.
 - [ ] CA-H020-4: captura a 1280×720 revisada por el usuario.
+- [ ] CA-H020-5 (de la revisión de la 019, 2026-12-19): la frase de la cota del suelo tiene su clave en `data/locale/en` y `data/locale/es` (argumento `height`, metros con 2 decimales) y la vista la pasa a `GroundSection` por constructor; `NoLiteralsInCodeTests` en verde.
+- [ ] CA-H020-6 (ídem): `SiteInspection.Selected` cierra la ficha aunque una herramienta se abra y se cierre sin lecturas entre medias (evento `Changed` en `ToolSelector` o lectura cada fotograma desde la vista). Cuenta como archivo de producción adicional: recuenta antes de pasarla a `Lista`.
 
 ## Archivos
 Producción: 5.

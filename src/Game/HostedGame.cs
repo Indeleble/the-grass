@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Content;
 using TheGrass.Presentation.Time;
+using TheGrass.Presentation.Tools;
+using TheGrass.Presentation.View;
 
 // One by one: these are all that Game may name of the simulation besides publications and commands.
 using GameSession = TheGrass.Simulation.Session.GameSession;
@@ -29,15 +31,27 @@ public sealed class HostedGame : IDisposable
 
     private const string SeedOption = "--seed";
 
-    private HostedGame(GameSession session, StepPlanner planner, HostServices host)
+    private HostedGame(
+        GameSession session, LoadedContent content, TerrainHeightLayout terrainLayout, StepPlanner planner, HostServices host)
     {
-        Session = session;
+        (Session, Content, TerrainLayout) = (session, content, terrainLayout);
+        var planning = session.RoadPlanning;
+        RoadWorld = new RoadToolWorld(planning.Rules, planning.ReadersOf, planning.Shape);
         Runner = new ThreadedSimulationRunner(session.World);
         var steps = new StepClock(planner, Runner, host.Time, session.Calendar);
         Clock = new GameClock(steps, Runner, host.CloseRenderThread ?? NoRenderThread);
     }
 
     public GameSession Session { get; }
+
+    /// <summary>The content the game was created with, presentation data included; nothing reads data/ again.</summary>
+    public LoadedContent Content { get; }
+
+    /// <summary>The map as the view draws it.</summary>
+    public TerrainHeightLayout TerrainLayout { get; }
+
+    /// <summary>What the roads tool evaluates a plan with: the rules of this game and the readers of a capture.</summary>
+    public RoadToolWorld RoadWorld { get; }
 
     public ThreadedSimulationRunner Runner { get; }
 
@@ -52,14 +66,14 @@ public sealed class HostedGame : IDisposable
         var loaded = BaseGameContent.LoadWithPresentation(dataFolder);
         var planner = new StepPlanner(
             TimeSettingsBootstrap.Settings(loaded), BaseGameContent.Time(loaded).WorldStepSeconds);
-        var created = SessionCreation.Create(
-            BaseGameContent.NewGame(loaded.Content, seed) with { WaterSolver = host.Water });
+        var request = BaseGameContent.NewGame(loaded.Content, seed) with { WaterSolver = host.Water };
+        var created = SessionCreation.Create(request);
         var session = created.Session
             ?? throw new InvalidOperationException($"No game was created: reason {created.Rejection}.");
 
         // A new game waits in pause once the valley has settled (ADR-0024 D5).
         planner.FinishSettling();
-        return new HostedGame(session, planner, host);
+        return new HostedGame(session, loaded, ValleyTerrainFeed.LayoutOf(request.MapSizeM), planner, host);
     }
 
     /// <returns>What follows '--seed' in the command line, or the seed of development.</returns>

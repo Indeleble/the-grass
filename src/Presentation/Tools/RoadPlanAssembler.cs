@@ -1,0 +1,40 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Roads;
+
+namespace TheGrass.Presentation.Tools;
+
+/// <summary>A roads plan as the owner reads it, with where each of its sections begins on the map.</summary>
+/// <param name="PlanModes">How each section was drawn, in the order of the sections (the command carries them).</param>
+/// <param name="SectionStarts">The first point of each section: where the view goes to show a part.</param>
+public sealed record AssembledRoadPlan(
+    RoadPlan Plan, ImmutableArray<RoadPlanMode> PlanModes, ImmutableArray<Mm2> SectionStarts);
+
+/// <summary>Turns the strokes of the plan of the tool into a roads plan of the simulation (ADR-0016 D2 and D3).</summary>
+/// <param name="widthMm">The width of a dirt road, from the data of the roads.</param>
+/// <param name="typeId">The id of the dirt road type, from the data of the roads.</param>
+public sealed class RoadPlanAssembler(int widthMm, int typeId)
+{
+    // A stroke of a single point is a start that was never continued: it draws no road.
+    private const int MinPointsOfASection = 2;
+
+    /// <summary>One section per stroke with a road in it, a polyline that follows the terrain.</summary>
+    public AssembledRoadPlan Assemble(IReadOnlyList<PlanStroke> strokes)
+    {
+        ArgumentNullException.ThrowIfNull(strokes);
+        var drawn = strokes.Where(stroke => stroke.Points.Count >= MinPointsOfASection).ToList();
+        var sections = drawn.Select(SectionOf).ToImmutableArray();
+        var modes = drawn.Select(_ => RoadPlanMode.Straight).ToImmutableArray();
+        return new(new RoadPlan(sections), modes, [.. drawn.Select(stroke => stroke.Points[0])]);
+    }
+
+    private RoadPlanSection SectionOf(PlanStroke stroke)
+    {
+        var points = stroke.Points.Select(point => new StrokePoint(point)).ToArray();
+        var lines = new Primitive[points.Length - 1];
+        return new RoadPlanSection(new Stroke(points, lines), widthMm, typeId, RoadProfileMode.FollowTerrain);
+    }
+}

@@ -1,0 +1,221 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Presentation.Tools;
+
+/// <summary>What the game gives the roads tool to evaluate a plan as the owner does (ADR-0016 D7 and D8).</summary>
+/// <param name="Rules">The rules the owner evaluates with; null if the game has none, and then nothing is evaluated.</param>
+/// <param name="ReadersOf">The readers of a capture.</param>
+/// <param name="Shape">The map, to know which chunks a plan touches.</param>
+public sealed record RoadToolWorld(
+    IRoadRulesReader? Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape)
+{
+    /// <summary>Where a query runs; each of the two queries of the tool asks for its own.</summary>
+    public Func<IPreviewExecutor> NewExecutor { get; init; } = () => new ThreadPreviewExecutor();
+
+    public Func<IRoadRulesReader, IPlanEvaluator<RoadPlan>> EvaluatorFor { get; init; } =
+        rules => new RoadPlanEvaluator(rules);
+}
+
+/// <summary>
+/// Joins what the roads tool needs to show and confirm a plan: it evaluates the plan of the tool against the capture
+/// of the latest publication, keeps only the answer of the plan it has now, and confirms through
+/// <see cref="PlanConfirmation"/> (stories tools 015b, 016 and 025). It belongs to the view thread.
+/// </summary>
+public sealed class RoadPlanController
+{
+    private readonly ToolPlan _plan;
+    private readonly CaptureBuilder _capture;
+    private readonly RoadToolWorld _world;
+
+    // Null if the game has no rules or no road types: nothing can be evaluated or sent.
+    private readonly RoadTool? _tool;
+
+    private long _askedVersion = -1;
+    private CaptureSignature _askedSignature;
+    private bool _stale;
+
+    // The chunks of the plan as the view sees it, kept for the version they were worked out for.
+    private int _chunksVersion = -1;
+    private ImmutableArray<int> _seenChunks = [];
+    private ConfirmationOutcome? _unavailable;
+
+    public RoadPlanController(ToolPlan plan, CaptureBuilder capture, OrderTracker orders, RoadToolWorld world)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(capture);
+        ArgumentNullException.ThrowIfNull(orders);
+        ArgumentNullException.ThrowIfNull(world);
+        (_plan, _capture, _world) = (plan, capture, world);
+        _tool = world.Rules is { Types.IsDefaultOrEmpty: false } rules ? ToolOf(rules, orders) : null;
+    }
+
+    public ToolPlan Plan => _plan;
+
+    /// <summary>The answer to the plan as it is now; null while it is not here or with no rules.</summary>
+    public PreviewResult? View =>
+        _tool?.Seen.Current is { } answer && answer.Version == _plan.Version ? answer : null;
+
+    /// <summary>What the last confirmation gave, until the player confirms again or changes the plan.</summary>
+    public ConfirmationOutcome? Outcome =>
+        _unavailable is { } failed && failed.PlanVersion == _plan.Version ? failed : _tool?.Confirmation.Outcome;
+
+    /// <summary>Called every frame: takes the answers and asks again only if the plan changed or the world did.</summary>
+    public void Frame()
+    {
+        if (_tool is null)
+        {
+            return;
+        }
+
+        _tool.Confirmation.Poll();
+        if (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged()))
+        {
+            Ask(_tool);
+        }
+
+        _stale = false;
+
+        _tool.Seen.Collect();
+    }
+
+    /// <summary>The view took a publication: what the plan is evaluated against may have changed.</summary>
+    public void PublicationApplied() => _stale = true;
+
+    public void Confirm()
+    {
+        if (_tool is null)
+        {
+            _plan.FinishStroke();
+            _unavailable = new ConfirmationOutcome(ConfirmationResult.QueryFailed, _plan.Version);
+            return;
+        }
+
+        _tool.Confirmation.Confirm();
+    }
+
+    public Mm2? NextProblem() => _tool?.Confirmation.NextProblem();
+
+    /// <returns><paramref name="current"/> with the chunks of the plan, so that the replica receives them.</returns>
+    public ViewInterest Declare(ViewInterest current) =>
+        _capture.Declare(SeenChunks().AsSpan(), current);
+
+    private RoadTool ToolOf(IRoadRulesReader rules, OrderTracker orders)
+    {
+        // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table (the dirt road), at its
+        // minimum width, until the tools offer the types]
+        var assembler = new RoadPlanAssembler(rules.Types[0].MinWidthMm, typeId: 0);
+        var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
+        var revalidation = new PreviewQuery<RoadPlan>(
+            new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
+        var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(ChunksOf(_plan.Strokes)));
+
+        return new RoadTool(assembler, seen, new PlanConfirmation(_plan, assembler, ports, orders));
+    }
+
+    private bool WhatItReadsChanged() => _capture.Signature(SeenChunks().AsSpan()) != _askedSignature;
+
+    private void Ask(RoadTool tool)
+    {
+        _askedVersion = _plan.Version;
+        var chunks = SeenChunks();
+        _askedSignature = _capture.Signature(chunks.AsSpan());
+        var assembled = tool.Assembler.Assemble(PlanConfirmation.StrokesSeen(_plan));
+        if (!assembled.Plan.Sections.IsEmpty)
+        {
+            tool.Seen.Request(PlanConfirmation.ToolId, _plan.Version, assembled.Plan, CaptureOf(chunks));
+        }
+    }
+
+    // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
+    private PreviewCapture CaptureOf(ImmutableArray<int> chunks)
+    {
+        var built = _capture.Build(chunks.AsSpan());
+        return built.Capture is { } capture
+            ? new PreviewCapture(_world.ReadersOf(capture), capture.Step)
+            : new PreviewCapture(new MissingReaders(built.Error ?? "No capture."), 0);
+    }
+
+    private ImmutableArray<int> SeenChunks()
+    {
+        if (_chunksVersion != _plan.Version)
+        {
+            _seenChunks = ChunksOf(PlanConfirmation.StrokesSeen(_plan));
+            _chunksVersion = _plan.Version;
+        }
+
+        return _seenChunks;
+    }
+
+    // The chunks the strokes pass through, also those in the middle of a long segment.
+    private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
+    {
+        var chunks = new SortedSet<int>();
+        var half = Math.Max(1, _world.Shape.ChunkSideCells * GridResolve.CellSizeMm / 2);
+        foreach (var stroke in strokes)
+        {
+            for (var index = 0; index < stroke.Points.Count; index++)
+            {
+                chunks.Add(ChunkOf(stroke.Points[index]));
+                if (index > 0)
+                {
+                    AddBetween(chunks, stroke.Points[index - 1], stroke.Points[index], half);
+                }
+            }
+        }
+
+        return [.. chunks];
+    }
+
+    private void AddBetween(SortedSet<int> chunks, Mm2 from, Mm2 to, int step)
+    {
+        var length = Math.Max(Math.Abs((long)to.X - from.X), Math.Abs((long)to.Z - from.Z));
+        var parts = (int)((length + step - 1) / step);
+        for (var part = 1; part < parts; part++)
+        {
+            chunks.Add(ChunkOf(new Mm2(
+                (int)(from.X + ((long)(to.X - from.X) * part / parts)),
+                (int)(from.Z + ((long)(to.Z - from.Z) * part / parts)))));
+        }
+    }
+
+    private int ChunkOf(Mm2 point)
+    {
+        var side = _world.Shape.ChunkSideCells * GridResolve.CellSizeMm;
+        var x = Math.Clamp(point.X / side, 0, _world.Shape.ChunksX - 1);
+        var z = Math.Clamp(point.Z / side, 0, _world.Shape.ChunksZ - 1);
+        return (z * _world.Shape.ChunksX) + x;
+    }
+
+    private sealed record RoadTool(RoadPlanAssembler Assembler, PreviewQuery<RoadPlan> Seen, PlanConfirmation Confirmation);
+
+    // What a query reads when there is no capture; the evaluator refuses it with the reason.
+    private sealed class MissingReaders(string reason) : IWorldReaders
+    {
+        public string Reason { get; } = reason;
+
+        public IRoadNetworkReader Roads => throw new InvalidOperationException(Reason);
+
+        public ITerrainReader Terrain => throw new InvalidOperationException(Reason);
+    }
+
+    // The failure of a query that has no capture is a state of the preview, whatever the evaluator reads.
+    private sealed class RequiresCapture(IPlanEvaluator<RoadPlan> inner) : IPlanEvaluator<RoadPlan>
+    {
+        public void Evaluate(in RoadPlan plan, IWorldReaders world, PlanEvaluation result)
+        {
+            if (world is MissingReaders missing)
+            {
+                throw new InvalidOperationException(missing.Reason);
+            }
+
+            inner.Evaluate(in plan, world, result);
+        }
+    }
+}

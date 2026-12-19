@@ -45,11 +45,12 @@ public static class SessionCreation
     internal static NewGameResult Create(NewGameRequest request, Func<SessionRequest, GameSession> mount)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var steps = Steps(request.Content);
+        GameSession? mounted = null;
+        var steps = Steps(request.Content, () => mounted!, request.River);
         var ports = PortsOf(request);
         var orchestrator = new CreationOrchestrator<GameSession>(
             steps,
-            terrain => mount(new SessionRequest(
+            terrain => mounted = mount(new SessionRequest(
                 request.Content, request.Seed, request.Mods, ports, terrain, request.DeferredDelaySteps)));
         var session = orchestrator.Create(new CreationRequest(request.Seed, request.MapSizeM));
         return new NewGameResult(session, steps.OfType<ValidationStep>().Single().Rejection);
@@ -66,11 +67,11 @@ public static class SessionCreation
         return request.Ports with { WaterSolver = request.River ? solver : SessionWater.WithoutRiver(solver) };
     }
 
-    internal static ICreationStep[] Steps(ContentSet content) =>
+    internal static ICreationStep[] Steps(ContentSet content, Func<GameSession> mounted, bool river) =>
     [
         new ValidationStep(content),
         new GenerationStep(content),
-        AbsentSettlementStep.Instance,
+        new SettlementStep(mounted, river),
         AbsentCampsiteStep.Instance,
         AbsentFoundersStep.Instance,
     ];

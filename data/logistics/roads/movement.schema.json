@@ -5,7 +5,8 @@
   "additionalProperties": false,
   "required": [
     "mud", "wading", "water_hysteresis_m", "paths", "max_vegetation_slowdown",
-    "footbridge", "max_terrain_adjustment_m", "smoothing_length_m", "rescue_max_radius_m"
+    "footbridge", "max_terrain_adjustment_m", "smoothing_length_m", "rescue_max_radius_m",
+    "site_water_cadence_steps"
   ],
   "properties": {
     "$schema": { "type": "string" },
@@ -66,6 +67,7 @@
     },
     "max_terrain_adjustment_m": { "type": "number", "minimum": 0, "maximum": 2, "x-class": "natural" },
     "smoothing_length_m": { "type": "number", "minimum": 2, "maximum": 30, "x-class": "natural" },
-    "rescue_max_radius_m": { "type": "number", "minimum": 5, "maximum": 100, "x-class": "natural" }
+    "rescue_max_radius_m": { "type": "number", "minimum": 5, "maximum": 100, "x-class": "natural" },
+    "site_water_cadence_steps": { "type": "integer", "minimum": 5, "maximum": 60, "x-class": "natural" }
   }
 }

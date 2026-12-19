@@ -15,11 +15,22 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "regions_per_frame_max", "uploads_per_frame_max", "substrate_colours"],
+        "required": ["id", "regions_per_frame_max", "uploads_per_frame_max", "colour_mipmap_interval_frames", "colour_mipmap_regions_per_frame_max", "road_field_cell_mm", "road_field_margin_mm", "frame_rate_median_min_hz", "frame_time_p99_max_ms", "road_built_colour", "road_in_works_colour", "road_pattern_step_mm", "road_edge_width_mm", "road_tiles_per_frame_max", "substrate_colours"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
           "regions_per_frame_max": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
           "uploads_per_frame_max": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "colour_mipmap_interval_frames": { "type": "integer", "minimum": 2, "maximum": 2147483647, "x-class": "natural" },
+          "colour_mipmap_regions_per_frame_max": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "road_field_cell_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "road_field_margin_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "frame_rate_median_min_hz": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "frame_time_p99_max_ms": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "road_built_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+          "road_in_works_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+          "road_pattern_step_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "road_edge_width_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
+          "road_tiles_per_frame_max": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
           "substrate_colours": {
             "type": "array",
             "items": {

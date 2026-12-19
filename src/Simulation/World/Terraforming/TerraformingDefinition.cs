@@ -47,6 +47,12 @@ public sealed record TerraformingParameters : IContentRecord
     /// <summary>Work to remove one plant. Roads, mining and gathering share it.</summary>
     public required Duration PlantRemoval { get; init; }
 
+    /// <summary>Deepest stack of fills the column of a chunk publishes.</summary>
+    public required int ColumnFillsDepthMax { get; init; }
+
+    /// <summary>Chunks of margin around a plan that the tool region covers.</summary>
+    public required int ToolRegionMarginChunks { get; init; }
+
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -68,6 +74,8 @@ public sealed record TerraformingParameters : IContentRecord
         writer.WriteInteger(StockpilePreparation.Milliseconds);
         writer.WriteDouble(UnderwaterHysteresisM);
         writer.WriteInteger(PlantRemoval.Milliseconds);
+        writer.WriteInteger(ColumnFillsDepthMax);
+        writer.WriteInteger(ToolRegionMarginChunks);
     }
 
     private static void Write(ContentHashWriter writer, WallMaterialParameters wall)

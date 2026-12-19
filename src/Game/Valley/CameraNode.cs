@@ -1,0 +1,183 @@
+using System;
+using System.Linq;
+using Godot;
+using TheGrass.Content;
+using TheGrass.Game.Input;
+using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Input;
+using TheGrass.Presentation.Time;
+using TheGrass.Presentation.View;
+
+namespace TheGrass.Game.Valley;
+
+/// <summary>
+/// The camera of the valley (story 019b-3): forwards the events of the input to the controller of <c>Presentation</c>
+/// and copies what it sees to the camera of the engine. No camera logic here (ADR-0011, ADR-0017 D6).
+/// </summary>
+public partial class CameraNode : Camera3D
+{
+    // The MVP has no tools, so the profile of the camera alone is the one in force (the same as the controller's).
+    private const string ProfileId = "no_tool";
+
+    private GodotInputAdapter _input = null!;
+    private PivotMarker _marker = null!;
+    private CameraController? _controller;
+
+    // The keys of the clock (story 026): resolved with the same controls as the camera's, and handed to the clock.
+    private ActionResolver _resolver = null!;
+    private InputProfile _profile = null!;
+    private TimeActions _timeActions = null!;
+
+    public override void _Ready()
+    {
+        _input = GetNode<GodotInputAdapter>("../Input");
+        _marker = GetNode<PivotMarker>("../PivotMarker");
+    }
+
+    /// <summary>The valley exists: the camera stands over its centre, as the data of the camera say, and listens.</summary>
+    public void Attach(TerrainHeightSampler ground, TerrainHeightLayout layout, HostedGame game)
+    {
+        var settings = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
+        var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
+        var side = layout.WidthCells * layout.CellSideMetres;
+        var size = GetViewport().GetVisibleRect().Size;
+        // The water is not published until the render story 026: until then the camera respects the ground only.
+        var world = new CameraWorld(
+            ground, layout, new WaterCeilingMirror(layout), side, new CameraViewport(settings.FieldOfViewDeg, (int)size.X, (int)size.Y));
+
+        _controller = new CameraController(settings, controls, world, new EngineRealTime());
+        _controller.Rig.FlyTo(side / 2, side / 2, reduceMotion: true);
+
+        _resolver = new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys);
+        _profile = controls.Catalogue.Profiles.Single(profile => profile.Id == ProfileId);
+        _timeActions = new TimeActions(game.Clock, TimeSettingsBootstrap.Settings(game.Content).Speeds.Count);
+        Subscribe();
+    }
+
+    /// <summary>What the render uploads first: the pivot and the ground in view (valid once <see cref="Attach"/> has run).</summary>
+    public UploadFocus UploadFocus => _controller!.UploadFocus;
+
+    /// <summary>
+    /// Presses or releases a physical key of the camera straight into the controller, as the player's keyboard would but
+    /// with no event of the engine. Only the probe of the frame budget calls it (story 035).
+    /// </summary>
+    public void ProbeKey(string physicalKey, bool down) =>
+        _controller!.KeyChanged(new KeyPress(physicalKey, string.Empty), down);
+
+    public override void _Process(double delta)
+    {
+        if (_controller is not { } controller)
+        {
+            return;
+        }
+
+        controller.Tick(TimeSpan.FromSeconds(delta));
+        CopyToEngine(controller);
+        ShowMarker(controller);
+    }
+
+    public override void _ExitTree() => Unsubscribe();
+
+    private void CopyToEngine(CameraController controller)
+    {
+        var projection = controller.Projection;
+        var view = projection.View;
+        var clip = controller.Clip;
+
+        // The columns of the basis are the right, the up and the back of the view.
+        var basis = new Basis(
+            new Vector3(view.M11, view.M21, view.M31),
+            new Vector3(view.M12, view.M22, view.M32),
+            new Vector3(view.M13, view.M23, view.M33));
+        Transform = new Transform3D(basis, new Vector3(projection.Position.X, projection.Position.Y, projection.Position.Z));
+        Fov = (float)controller.FieldOfViewDeg;
+        Near = (float)clip.NearM;
+        Far = (float)clip.FarM;
+    }
+
+    private void ShowMarker(CameraController controller)
+    {
+        if (controller.OrbitPoint is not { } point)
+        {
+            _marker.Hide();
+            return;
+        }
+
+        var depth = controller.Projection.DepthOf(point);
+        var metresPerPixel = (float)CameraProjection.MetresPerPixel(depth, controller.FieldOfViewDeg, controller.ViewHeightPx);
+        _marker.ShowAt(new Vector3(point.X, point.Y, point.Z), metresPerPixel);
+    }
+
+    private void Subscribe()
+    {
+        _input.KeyPressed += OnKeyPressed;
+        _input.KeyReleased += OnKeyReleased;
+        _input.ButtonPressed += OnButtonPressed;
+        _input.ButtonReleased += OnButtonReleased;
+        _input.PointerMoved += OnPointerMoved;
+        _input.WheelTurned += OnWheelTurned;
+        _input.FocusLost += OnFocusLost;
+        GetViewport().SizeChanged += OnViewportResized;
+    }
+
+    private void Unsubscribe()
+    {
+        if (_controller is null)
+        {
+            return;
+        }
+
+        _input.KeyPressed -= OnKeyPressed;
+        _input.KeyReleased -= OnKeyReleased;
+        _input.ButtonPressed -= OnButtonPressed;
+        _input.ButtonReleased -= OnButtonReleased;
+        _input.PointerMoved -= OnPointerMoved;
+        _input.WheelTurned -= OnWheelTurned;
+        _input.FocusLost -= OnFocusLost;
+        GetViewport().SizeChanged -= OnViewportResized;
+    }
+
+    // The adapter already drops the repeat events of a held key, so each press here is a real one.
+    private void OnKeyPressed(KeyPress press)
+    {
+        var textFieldFocused = _input.TextFieldHasFocus;
+        _controller!.KeyChanged(press, down: true, textFieldFocused);
+        if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
+        {
+            _timeActions.Handle(action, textFieldFocused);
+        }
+    }
+
+    private void OnKeyReleased(string physicalKey) =>
+        _controller!.KeyChanged(new KeyPress(physicalKey, string.Empty), down: false);
+
+    private void OnButtonPressed(PointerButton button, ScreenPoint point, KeyModifiers modifiers) =>
+        _controller!.ButtonChanged(button, point, modifiers, down: true, overInterface: GetViewport().GuiGetHoveredControl() is not null);
+
+    private void OnButtonReleased(PointerButton button, ScreenPoint point) =>
+        _controller!.ButtonChanged(button, point, KeyModifiers.None, down: false);
+
+    private void OnPointerMoved(ScreenPoint point) => _controller!.PointerMoved(point);
+
+    private void OnWheelTurned(float steps, KeyModifiers modifiers, ScreenPoint point)
+    {
+        _controller!.PointerMoved(point);
+        _controller.Wheel(steps, modifiers);
+    }
+
+    private void OnFocusLost() => _controller!.LoseFocus();
+
+    private void OnViewportResized()
+    {
+        var size = GetViewport().GetVisibleRect().Size;
+        _controller!.Resize((int)size.X, (int)size.Y);
+    }
+
+    // Nothing in the MVP conditions the actions of the clock: the one that resolves can act.
+    private sealed class AlwaysMet : IActionConditions
+    {
+        public static readonly AlwaysMet Instance = new();
+
+        public bool IsMet(string action) => true;
+    }
+}

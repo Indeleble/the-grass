@@ -46,4 +46,8 @@
   "max_terrain_adjustment_m": 0.5,
   "smoothing_length_m": 8,
   "rescue_max_radius_m": 20,
+
+  // Steps between two readings of the water sheet of the roads (rule 8). The specification lists it under
+  // hydrology (data/agua/), but only the roads read it, so it lives here with the rest of rule 8.
+  "site_water_cadence_steps": 15,
 }

@@ -49,6 +49,53 @@ public class TerrainRenderGridTests
         }
     }
 
+    [Theory]
+    [InlineData(RealMapCells, RealMapCells, 1024, 2048, 2048)]
+    [InlineData(80, 48, 64, 128, 64)]
+    public void EveryCellOfTheGrid_IsPainted_WithTheColourOfTheNearestMapCell(
+        int mapWidth, int mapHeight, int regionSizeCells, int gridWidth, int gridHeight)
+    {
+        var grid = new TerrainRenderGrid(LayoutOf(mapWidth, mapHeight), regionSizeCells);
+        var painted = new PaintColour[gridWidth * gridHeight];
+        var chunk = new PaintColour[ChunkSide * ChunkSide];
+        var block = new PaintColour[ChunkSide * ChunkSide];
+        var chunksX = mapWidth / ChunkSide;
+        for (var index = 0; index < chunksX * (mapHeight / ChunkSide); index++)
+        {
+            for (var cell = 0; cell < chunk.Length; cell++)
+            {
+                chunk[cell] = ColourOf((index % chunksX * ChunkSide) + (cell % ChunkSide), (index / chunksX * ChunkSide) + (cell / ChunkSide));
+            }
+
+            for (var n = 0; n < grid.BlockCountOf(index); n++)
+            {
+                var place = grid.BlockOf(index, n);
+                grid.FillColourBlock(index, in place, chunk, block);
+                for (var cell = 0; cell < block.Length; cell++)
+                {
+                    var x = (place.RegionX * regionSizeCells) + place.CellX + (cell % ChunkSide);
+                    var z = (place.RegionZ * regionSizeCells) + place.CellZ + (cell / ChunkSide);
+                    painted[(z * gridWidth) + x] = block[cell];
+                }
+            }
+        }
+
+        for (var z = 0; z < gridHeight; z++)
+        {
+            for (var x = 0; x < gridWidth; x++)
+            {
+                var expected = ColourOf(Math.Min(x, mapWidth - 1), Math.Min(z, mapHeight - 1));
+                if (painted[(z * gridWidth) + x] != expected)
+                {
+                    Assert.Fail($"Cell ({x}, {z}) is {painted[(z * gridWidth) + x]}, not {expected}.");
+                }
+            }
+        }
+    }
+
+    // Different for neighbouring cells, so a colour copied from the wrong place shows.
+    private static PaintColour ColourOf(int x, int z) => new((byte)(x % 251), (byte)(z % 241), (byte)((x + z) % 239));
+
     // The map is 5 × 3 chunks and the grid 8 × 4: three chunks of margin to the east and one to the south.
     [Theory]
     [InlineData(0, 1)]

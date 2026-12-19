@@ -1,13 +1,13 @@
 # Historia 026: Superficie del agua en el valle: malla y sombreador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a 019b; 024 y 025 hechas; permiso P-S para `src/Game/Valley/` concedido el 2026-12-17, D128)
+> **Estado**: Bloqueada (espera a 019b-3, que espera a 019b-2 y esta a 019b-1 y a 019a; 024 y 025 Hechas; permiso P-S concedido el 2026-12-17, D128). /story-readiness del 2026-12-17: 4 archivos de producción, criterio de «dibujar sin pasos» añadido
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-026-superficie-del-agua
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-15
+> **Última actualización**: 2026-12-17 (/story-readiness)
 
 ## Contexto
 **Condición previa**: carpeta `src/Game/Water/` aprobada (P-W, D123); usa la de la 019 (`src/Game/Valley/`, P-S, concedido el 2026-12-17, D128).
@@ -37,6 +37,7 @@
 - [ ] CA-H026-6: medida con marcas de `RenderingDevice.CaptureTimestamp`, en la vista media a 1080p, a 1x y sin tormenta: GPU del solver, del refresco (024) y de la superficie, por separado. **La suma no pasa de 4 ms** (`gpu_budget_ms_per_frame`, p99). `[PREGUNTA: aplicada la recomendada: si el que se pasa es solo el solver (TD-485, un paso entero en un fotograma), se anota y no bloquea esta historia; el refresco más la superficie tienen que quedar en ≤ 1,2 ms]`
 - [ ] CA-H026-7: sin textura de agua (gemela en el procesador, D80), la escena arranca y se ve el valle sin agua, sin errores; el aviso que ya da `SessionHost` sigue saliendo.
 - [ ] CA-H026-8: capturas (cerca, media, lejos y orilla) revisadas por el usuario.
+- [ ] CA-H026-9: **el agua se dibuja sin que corra ningún paso** (primer hito, D129). Con el reloj en pausa y el contador de pasos en 0 recién creada la partida (río ya asentado, generación 021b), se ve el río; tras pausar con pasos dados, sigue viéndose; y tras un `Load` sin pasos posteriores, se ve el agua guardada, también si el `Rid` de la textura es otro. Tres capturas con el número de paso anotado. Comprobado en el código (2026-12-17): `GpuWaterSurface` nace con `_changed = true` y `MarkChanged` se llama al cargar el estado (`GpuWaterSolver.cs:148, 307, 372`), y `SessionHost._Process` llama a `RefreshSurface()` cada fotograma aunque esté en pausa; lo que hay que probar es que la vista **vuelve a pedir** `GpuWaterPort.Surface` cuando cambia de partida, y que no espera a un paso para su primer dibujo.
 
 ## Notas de implementación
 - `WaterSurfaceView` (nodo): recibe de `ValleyView` el `Rid` de la textura, el tamaño del mapa y los datos de `BaseGameContent.WaterView`; crea el `Texture2Drd`, la malla y el material. No lee `data/` ni toma decisiones. Al salir del árbol o al cambiar de partida suelta el `Rid` antes de que se libere la textura (024).
@@ -47,7 +48,7 @@
 - Transparente, sin sombra propia, sin escribir profundidad y con prioridad de dibujo por debajo de las marcas (ADR-0019: el agua no tapa ninguna marca). Luz normal de la escena; los parámetros globales de cielo de ADR-0019 llegan con su épica.
 - La medida del viewport no incluye el cómputo (ADR-0019, SP-8): por eso CA-H026-6 usa marcas propias.
 - **Revisión del especialista (decisión del usuario, 2026-12-16):** además de `/revisar-codigo`, el sombreador, el material y el coste de GPU los revisa el agente `godot-shaders-specialist` (solo lectura: no edita), antes de pasar la historia a Implementada; su informe va a la sección `## Revisión de código`. Con el sombreador hecho, la sesión lo lanza con el agente `godot-shaders-specialist` pidiéndole: orilla, transparencia, orden de dibujo, coste por píxel y por vértice y riesgos en GPU modestas (GTX 1660).
-- **Para las capturas**: una partida nueva empieza con el valle **seco** (montaje 018), porque el asentamiento del agua al crear la partida no existe (generacion-del-mapa 021, TD-448). Hay que reanudar y esperar a que entre el río (tras ~300 pasos había más de 660 trozos activos). Anotar semilla y paso.
+- **Para las capturas**: desde generación 021a y 021b (Implementadas, integradas en `main` en 92144009) una partida nueva **empieza con el río lleno**, así que no hace falta reanudar para ver agua; CA-H026-5 (reanudar y pausar) usa la partida en curso. Anotar semilla y paso. Hash vigente del día 1 12:00: `b8dd4e089ab7259d`.
 
 ## Preguntas
 - `[PREGUNTA: aplicada la recomendada: MVP con un plano de color y transparencia por profundidad y orilla suave, SIN olas ni reflejos]`. La especificación aprobada pide además «lámina con reflejo», flujo legible, agua turbia en Inundado y lectura de noche (CA-27, tomas A a H). Quedan para la pasada de arte posterior, que no tiene historia; esta no cierra CA-27.
@@ -66,7 +67,7 @@
 - src/Game/Valley/ValleyView.cs (de la 019)
 - src/Game/Valley/Valley.tscn (de la 019)
 
-4 archivos de 6, sin contar los de test.
+4 archivos de producción, recontados el 2026-12-17 (`src/Game/Water/` aún no existe: P-W aprobado, D123).
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación.
@@ -77,10 +78,10 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/render-del-terreno-y-camara/historia-016-adaptador-de-terrain3d.md (implementada), production/stories/render-del-terreno-y-camara/historia-019b-camara-en-el-valle.md (la 019 está partida; hace falta el valle con cámara), production/stories/render-del-terreno-y-camara/historia-024-puente-de-la-lamina-al-render.md y production/stories/render-del-terreno-y-camara/historia-025-datos-del-agua-dibujada.md
+- Depende de: production/stories/render-del-terreno-y-camara/historia-016-adaptador-de-terrain3d.md (implementada), production/stories/render-del-terreno-y-camara/historia-019b-3-camara-en-pantalla.md (la 019 y la 019b están partidas; hace falta el valle con cámara en pantalla), production/stories/render-del-terreno-y-camara/historia-024-puente-de-la-lamina-al-render.md y production/stories/render-del-terreno-y-camara/historia-025-datos-del-agua-dibujada.md
 - Para el valle real hace falta el valle generado en la 019: con su relieve de prueba no hay agua.
 - Comparte `ValleyView.cs` con 019c, 020, 023b, 023c, 028b-2 y herramientas-de-trazado 018a-1 y 018b-1: en serie.
-- Mejoran el resultado sin bloquear: TD-485 (subpasos repartidos por fotograma) y production/stories/generacion-del-mapa/historia-021-asentamiento-del-agua.md (empezar con el agua asentada).
+- Mejora el resultado sin bloquear: TD-485 (subpasos repartidos por fotograma). El asentamiento del agua al crear (generación 021a y 021b) ya está en `main`.
 - Desbloquea: la pasada de arte del agua (sin historia)
 
 ## Definición de hecho (copiada de CLAUDE.md)

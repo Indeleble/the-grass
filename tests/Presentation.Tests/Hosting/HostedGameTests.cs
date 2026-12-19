@@ -6,7 +6,9 @@ using System.Threading;
 using TheGrass.Content;
 using TheGrass.Game;
 using TheGrass.Presentation.Tests.Time;
+using TheGrass.Presentation.View;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
@@ -47,6 +49,42 @@ public sealed class HostedGameTests
         game.Session.View.Release(publication);
         Assert.False(game.Runner.TryTakeResult(out _));
         Assert.Equal(0, game.Session.World.StepCount);
+    }
+
+    // CA-H019a-1: the content the game was created with, so that the view reads the presentation data from it.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Create_ExposesTheContentItWasCreatedWith()
+    {
+        using var game = Create();
+
+        Assert.NotNull(game.Content);
+        Assert.Equal(
+            BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(RepositoryData.Find())).UploadsPerFrameMax,
+            BaseGameContent.TerrainView(game.Content).UploadsPerFrameMax);
+    }
+
+    // The map the view draws: square, with the cells of the grid and the chunks of the publication.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Create_ExposesTheLayoutOfTheMapTheViewDraws()
+    {
+        using var game = Create();
+        var mapSizeM = Only<MapGenerationData>(game.Content.Content, MapGenerationBinding.Name).River.MapSizeM;
+        var cells = mapSizeM * 1_000 / GridResolve.CellSizeMm;
+
+        Assert.Equal(new TerrainHeightLayout(cells, cells, 16, GridResolve.CellSizeMm / 1_000f), game.TerrainLayout);
+    }
+
+    // CA-H025-1: the roads tool evaluates with the rules of the game, without reading data/ again.
+    [Trait("Category", "Slow")]
+    [Fact]
+    public void Create_ExposesTheRulesAndTheMapForTheRoadsTool()
+    {
+        using var game = Create();
+
+        Assert.Same(game.Session.RoadPlanning.Rules, game.RoadWorld.Rules);
+        Assert.Equal(game.Session.RoadPlanning.Shape, game.RoadWorld.Shape);
     }
 
     // CA-H007-1 and CA-H007-5: paused, the frames authorize nothing; resumed, the steps due at 1x are published.

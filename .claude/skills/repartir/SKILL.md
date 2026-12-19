@@ -12,6 +12,7 @@ model: sonnet
 Reparte trabajo entre sesiones en paralelo según `.claude/rules/sesiones.md`. Solo se ejecuta en la sesión principal: si `git branch --show-current` no es `main`, para y dilo.
 
 ## 1. Estado
+- **Hallazgos abiertos:** lee `production/informes/revisiones/hallazgos-abiertos.md`. Lo abierto (serio o medio) de un módulo va delante de trabajo nuevo de ese módulo, y una historia no se construye sobre un módulo con un hallazgo serio abierto (`.claude/rules/sesiones.md`, «Revisión independiente y agentes especialistas»).
 - Sesiones vivas y reclamos: `powershell -NoProfile -File "C:\GameDev\The Grass\tools\reclamos.ps1" -Accion listar`.
 - Ramas `sesion/*` sin integrar: `git branch --list "sesion/*"` y `git log --oneline main..<rama>` para cada una.
 - Qué toca en el proyecto: el mismo análisis que `/next-step` (fase, especificaciones sin revisar, preguntas, propagaciones pendientes). Mira también las «Acciones pendientes» de las especificaciones, la última entrada de cada `revisiones.md` que esté en NEEDS REVISION y la memoria.

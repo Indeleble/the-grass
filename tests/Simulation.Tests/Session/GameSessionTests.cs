@@ -46,7 +46,8 @@ public sealed class GameSessionTests
                 "resources.cancel_reservation", "resources.deliver", "resources.enter", "resources.enter_loose",
                 "resources.enter_transit", "resources.leave", "resources.pick_up", "resources.release_commitment",
                 "resources.remove_storage", "resources.reserve", "resources.set_storage_availability",
-                "terraforming.apply_segment", "terraforming.cancel", "terraforming.confirm",
+                "roads.build", "roads.cancel", "roads.delete_segment", "roads.dismantle", "roads.move_node",
+                "roads.split_section", "terraforming.apply_segment", "terraforming.cancel", "terraforming.confirm",
                 "terraforming.demolish_wall", "terraforming.empty_stockpile", "terraforming.place_stockpile",
                 "terraforming.prepare_stockpile", "terraforming.release_ended_order",
                 "terraforming.release_stalled_earth", "terraforming.reserve_earth", "terraforming.retire_stockpile",
@@ -182,8 +183,8 @@ public sealed class GameSessionTests
         Assert.Equal(
             [
                 "alerts", "attributes", "buildings", "campsite", "climate", "founders", "health", "logistics",
-                "needs_resources_bridge", "needs_water_source", "roads", "settlement", "settler_transport", "soil",
-                "soil_moisture", "storage", "work",
+                "needs_resources_bridge", "needs_water_source", "settler_transport", "soil",
+                "soil_moisture", "storage", "vegetation", "work",
             ],
             session.AbsentSystems);
         Assert.Empty(session.Mods);
@@ -294,9 +295,10 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "settlers.lifecycle",
-                "settlers.needs", "water", "world.terraforming.outcrops", "world.terraforming.sheet_requests",
-                "world.terraforming.stockpiles", "world.terraforming.work_orders", "world.terrain",
+                "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "roads.network",
+                "settlers.lifecycle", "settlers.needs", "water", "world.terraforming.outcrops",
+                "world.terraforming.sheet_requests", "world.terraforming.stockpiles",
+                "world.terraforming.work_orders", "world.terrain",
             ],
             session.World.SavableStates().Select(state => state.SystemId));
         Assert.NotNull(session.Saves.RequestSave(SaveMode.Frozen).Sections);

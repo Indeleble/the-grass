@@ -31,7 +31,12 @@ public sealed class StepClock
     private readonly List<ClockStretch> _stretches = [];
     private readonly List<StepResult> _published = [];
 
+    // Stretches that ended, kept to be reused, and the durations of the steps due: nothing is reserved per frame.
+    private readonly Stack<ClockStretch> _spare = new();
+    private readonly List<TimeSpan> _due = [];
+
     private long _nextStep = 1;
+    private long _lastPublishedStep;
     private TimeSpan _nextStart;
 
     /// <param name="stepCap">Most steps authorized and not finished; null for the one of ADR-0002 D8.</param>
@@ -58,10 +63,13 @@ public sealed class StepClock
         _guard = guard;
     }
 
+    /// <summary>The date at the last step published, with the state and the speed asked for.</summary>
+    public ClockReadout Readout => ClockReadout.Of(_calendar.DateAt(_lastPublishedStep), _planner);
+
     private bool IsRunning => _planner.Effective.Run == TimeRunState.Running;
 
     /// <summary>One frame: runs the steps due, publishes those ended and only then takes the inputs.</summary>
-    /// <returns>The results published in this frame, in step order.</returns>
+    /// <returns>The results published in this frame, in step order; valid until the next frame.</returns>
     public IReadOnlyList<StepResult> Frame(params TimeInput[] inputs)
     {
         ArgumentNullException.ThrowIfNull(inputs);
@@ -91,8 +99,13 @@ public sealed class StepClock
             Take(input, now);
         }
 
+        if (_published.Count > 0)
+        {
+            _lastPublishedStep = _published[^1].Step;
+        }
+
         _previousFrame = now;
-        return [.. _published];
+        return _published;
     }
 
     /// <summary>
@@ -159,7 +172,7 @@ public sealed class StepClock
         while (allowed-- > 0 && _nextStart <= now)
         {
             var duration = Ticks(_planner.BeginStep(SecondOfDay(_nextStep)));
-            var stretch = new ClockStretch(_nextStep, _nextStart, duration, _planner.EffectiveSpeed);
+            var stretch = NewStretch(_nextStep, _nextStart, duration, _planner.EffectiveSpeed);
             _stretches.Add(stretch);
             _nextStart += duration;
             _runner.Authorize(_nextStep++);
@@ -173,10 +186,73 @@ public sealed class StepClock
         }
     }
 
-    private bool IsHeldByAlert() => _stretches.Any(Pauses);
+    private ClockStretch NewStretch(long step, TimeSpan start, TimeSpan duration, Ratio speed)
+    {
+        if (!_spare.TryPop(out var stretch))
+        {
+            return new ClockStretch(step, start, duration, speed);
+        }
+
+        stretch.Reuse(step, start, duration, speed);
+        return stretch;
+    }
+
+    // The loops are written by hand: a lambda or a method group would reserve memory in every frame.
+    private bool IsHeldByAlert()
+    {
+        foreach (var stretch in _stretches)
+        {
+            if (Pauses(stretch))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private bool Pauses(ClockStretch stretch) =>
         stretch.Result is { HasNewCriticalAlert: true } && _autoPause?.WouldPause(stretch.Step) == true;
+
+    private int CountUnfinished()
+    {
+        var count = 0;
+        foreach (var stretch in _stretches)
+        {
+            if (stretch.Result is null)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private int IndexOfFirstUnfinished()
+    {
+        for (var index = 0; index < _stretches.Count; index++)
+        {
+            if (_stretches[index].Result is null)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    private ClockStretch? StretchOf(long step)
+    {
+        foreach (var stretch in _stretches)
+        {
+            if (stretch.Step == step)
+            {
+                return stretch;
+            }
+        }
+
+        return null;
+    }
 
     // Real time is lost, never steps: the clock jumps and the next step is the same it would have been.
     private int LoseTheBacklogBeyondTheCap(TimeSpan now)
@@ -187,20 +263,22 @@ public sealed class StepClock
         }
 
         var cap = _stepCap ?? CapFor(_planner.BeginStep(SecondOfDay(_nextStep)));
-        var allowed = Math.Max(0, cap - _stretches.Count(stretch => stretch.Result is null));
+        var allowed = Math.Max(0, cap - CountUnfinished());
 
-        var due = new Queue<TimeSpan>();
+        _due.Clear();
         var start = _nextStart;
-        var lost = TimeSpan.Zero;
         for (var step = _nextStep; start <= now; step++)
         {
             var duration = Ticks(_planner.BeginStep(SecondOfDay(step)));
-            due.Enqueue(duration);
+            _due.Add(duration);
             start += duration;
-            if (due.Count > Math.Max(allowed, 1))
-            {
-                lost += due.Dequeue();
-            }
+        }
+
+        // Of the steps due only the last ones fit the cap; the time of the earlier ones is lost.
+        var lost = TimeSpan.Zero;
+        for (var index = 0; index < _due.Count - Math.Max(allowed, 1); index++)
+        {
+            lost += _due[index];
         }
 
         _nextStart += lost;
@@ -221,6 +299,8 @@ public sealed class StepClock
             {
                 PublishAlerts(stretch, now);
             }
+
+            _spare.Push(stretch);
         }
     }
 
@@ -239,7 +319,7 @@ public sealed class StepClock
     {
         while (_runner.TryTakeResult(out var result))
         {
-            var stretch = _stretches.Find(candidate => candidate.Step == result.Step);
+            var stretch = StretchOf(result.Step);
             if (stretch is not null)
             {
                 stretch.Result = result;
@@ -313,15 +393,31 @@ public sealed class StepClock
         _nextStart = stretch.End;
     }
 
-    private bool IsLagging(TimeSpan now) => _stretches.Any(stretch => stretch.Result is null && stretch.End <= now);
+    private bool IsLagging(TimeSpan now)
+    {
+        foreach (var stretch in _stretches)
+        {
+            if (stretch.Result is null && stretch.End <= now)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private void DropUnfinished()
     {
         _runner.RevokeNotStarted();
-        var first = _stretches.FindIndex(stretch => stretch.Result is null);
+        var first = IndexOfFirstUnfinished();
         if (first >= 0)
         {
             _nextStep = _stretches[first].Step;
+            for (var index = first; index < _stretches.Count; index++)
+            {
+                _spare.Push(_stretches[index]);
+            }
+
             _stretches.RemoveRange(first, _stretches.Count - first);
         }
     }

@@ -10,7 +10,7 @@ public sealed class TerrainPublisher : IStatePublisher
     private readonly ITerrainReader _terrain;
     private readonly int[] _relief = new int[ChunkDeltaSet.ValuesPerChunk];
     private readonly byte[] _substrate = new byte[ChunkDeltaSet.ValuesPerChunk];
-    private readonly ColumnChunkSet _column = new();
+    private readonly ColumnChunkSet _column;
     private readonly GroundRulesChunkSet _groundRules;
 
     // The version of the column last sent for each chunk of the region, or NotSent: a column is sent again only when it
@@ -18,7 +18,8 @@ public sealed class TerrainPublisher : IStatePublisher
     private readonly long[] _columnSent;
     private const long NotSent = -1;
 
-    public TerrainPublisher(ITerrainReader terrain)
+    /// <param name="columnFillsDepthMax">The most fills deep that the column of a chunk publishes.</param>
+    public TerrainPublisher(ITerrainReader terrain, int columnFillsDepthMax)
     {
         ArgumentNullException.ThrowIfNull(terrain);
         var side = terrain.Shape.ChunkSideCells;
@@ -30,6 +31,7 @@ public sealed class TerrainPublisher : IStatePublisher
         }
 
         _terrain = terrain;
+        _column = new ColumnChunkSet(columnFillsDepthMax);
         _groundRules = new GroundRulesChunkSet(terrain);
         _columnSent = new long[terrain.Shape.ChunkCount];
         Array.Fill(_columnSent, NotSent);

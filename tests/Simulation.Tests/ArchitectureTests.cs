@@ -29,6 +29,43 @@ public partial class ArchitectureTests
     // They only read and mutate nothing.
     private const string PlanPreview = "TheGrass.Simulation.Preview.";
 
+    // What the capture of the preview is mounted from (herramientas 015b-3): the shape of the map, a chunk, a fill of
+    // a column, and the ids of the layers the region is published in. Plain values and ids, named one by one: none
+    // of them hands out working state.
+    private static readonly string[] MountsTheCapture =
+    [
+        "TheGrass.Simulation.World.Terrain.GridShape",
+        "TheGrass.Simulation.World.Terrain.TerrainChunk",
+        "TheGrass.Simulation.World.Terrain.ColumnFill",
+        "TheGrass.Simulation.World.Terrain.TerrainViewLayers",
+    ];
+
+    // What the view needs to confirm a roads plan (herramientas 016, ADR-0016 D7 and D8): it arms the command with its
+    // sections, their plan mode and profile mode, and evaluates with the evaluator of the owner. Values and a
+    // reader of rules only, named one by one: no other type of the roads.
+    private static readonly string[] ConfirmsARoadsPlan =
+    [
+        // The rules the owner evaluates with (herramientas 025): the evaluator of the view and that of the
+        // revalidation are built from the very reader the handlers of the commands use. It only reads.
+        "TheGrass.Simulation.Roads.IRoadRulesReader",
+
+        // The width of the road the tool draws is read from the limits of its type: a plain value.
+        "TheGrass.Simulation.Roads.RoadTypeLimits",
+
+        // The readers of the world an evaluator receives (ADR-0016 D8): the tool only implements the ones it hands
+        // to a query that has no capture, to refuse them. They read and mutate nothing.
+        "TheGrass.Simulation.Roads.IRoadNetworkReader",
+        "TheGrass.Simulation.World.Terrain.ITerrainReader",
+        "TheGrass.Simulation.Roads.BuildRoadCommand",
+        "TheGrass.Simulation.Roads.BuildRoadSection",
+        "TheGrass.Simulation.Roads.BuildRoads",
+        "TheGrass.Simulation.Roads.RoadPlan",
+        "TheGrass.Simulation.Roads.RoadPlanSection",
+        "TheGrass.Simulation.Roads.RoadPlanMode",
+        "TheGrass.Simulation.Roads.RoadProfileMode",
+        "TheGrass.Simulation.Roads.RoadPlanEvaluator",
+    ];
+
     // The step planner lives in Presentation and drives the runner (ADR-0002 D7 and D8). Named one by one:
     // none of these hands out working state.
     private static readonly string[] DrivesTheRunner =
@@ -37,6 +74,9 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.Loop.StepResult",
         "TheGrass.Simulation.Time.Calendar",
         "TheGrass.Simulation.Time.WorldDate",
+
+        // The season is a field of the date of a step: a plain value of four cases the clock on screen shows (027a).
+        "TheGrass.Simulation.Time.Season",
     ];
 
     // What a host needs to mount a game and run it (ADR-0029 D1 and D9). Only for Game, and one by one, so that
@@ -174,10 +214,7 @@ public partial class ArchitectureTests
             }
 
             var name = $"{metadata.GetString(reference.Namespace)}.{metadata.GetString(reference.Name)}";
-            if (!IsViewName(name) && !DrivesTheRunner.Contains(name)
-                && !name.StartsWith(SharedGeometry, StringComparison.Ordinal)
-                && !name.StartsWith(PlanPreview, StringComparison.Ordinal)
-                && !IsId(simulation.GetType(name, throwOnError: true)!))
+            if (!IsNamedByName(name) && !IsId(simulation.GetType(name, throwOnError: true)!))
             {
                 found.Add(name);
             }
@@ -185,6 +222,13 @@ public partial class ArchitectureTests
 
         return found;
     }
+
+    // What the view may name by its name: the views, the lists of types named one by one and the shared namespaces.
+    private static bool IsNamedByName(string name) =>
+        IsViewName(name) || DrivesTheRunner.Contains(name) || MountsTheCapture.Contains(name)
+        || ConfirmsARoadsPlan.Contains(name)
+        || name.StartsWith(SharedGeometry, StringComparison.Ordinal)
+        || name.StartsWith(PlanPreview, StringComparison.Ordinal);
 
     // An id names an entity without giving its state, and the publications carry them.
     private static bool IsId(Type type) =>

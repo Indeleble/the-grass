@@ -35,13 +35,13 @@ public sealed class SessionCreationTests
 
     // CA-MON023-1 and 3
     [Fact]
-    public void Steps_AreOnePerPhaseInOrder_AndTheThreeWithNoSystemAreNeutrals()
+    public void Steps_AreOnePerPhaseInOrder_AndTheTwoWithNoSystemAreNeutrals()
     {
-        var steps = SessionCreation.Steps(SessionFixture.Content);
+        var steps = SessionCreation.Steps(SessionFixture.Content, () => null!, river: true);
 
         Assert.Equal(Enum.GetValues<CreationPhase>(), steps.Select(step => step.Phase));
         Assert.Equal(
-            [typeof(AbsentSettlementStep), typeof(AbsentCampsiteStep), typeof(AbsentFoundersStep)],
+            [typeof(SettlementStep), typeof(AbsentCampsiteStep), typeof(AbsentFoundersStep)],
             steps.Skip(2).Select(step => step.GetType()));
     }
 
@@ -74,7 +74,7 @@ public sealed class SessionCreationTests
     [Fact]
     public void NeutralSteps_EndWellWithoutUsingTheContext()
     {
-        var steps = SessionCreation.Steps(SessionFixture.Content).Skip(2);
+        var steps = SessionCreation.Steps(SessionFixture.Content, () => null!, river: true).Skip(3);
 
         Assert.All(steps, step => Assert.Equal(CreationStepResult.Done, step.Run(new UntouchableContext())));
     }
@@ -82,11 +82,11 @@ public sealed class SessionCreationTests
     // CA-MON023-3
     [Trait("Category", "Slow")]
     [Fact]
-    public void AbsentSystems_ListsTheThreeStepsWithNoSystem()
+    public void AbsentSystems_ListsTheTwoStepsWithNoSystem()
     {
         var absent = First.Value.Session!.AbsentSystems;
 
-        Assert.Contains("settlement", absent);
+        Assert.DoesNotContain("settlement", absent);
         Assert.Contains("campsite", absent);
         Assert.Contains("founders", absent);
     }

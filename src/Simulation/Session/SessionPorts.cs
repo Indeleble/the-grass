@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Resources;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Water;
@@ -51,13 +52,15 @@ public sealed record SessionPorts
 
     public IRoadFootprintReader RoadFootprints { get; init; } = AbsentRoadFootprints.Instance;
 
+    public IRoadPlants RoadPlants { get; init; } = AbsentRoadPlants.Instance;
+
     public IExcavatedSoil ExcavatedSoilFor(IContentTable<ResourceDefinition> resources) =>
         ExcavatedSoil ?? new AbsentExcavatedSoil(resources);
 
     /// <summary>
     /// The systems a neutral stands for, in ordinal order, so that two runs can be compared knowing what world
-    /// each one was. Attributes and work have no port: their neutrals are processes; settlement, campsite and
-    /// founders have none either: theirs are creation steps.
+    /// each one was. Attributes and work have no port: their neutrals are processes; campsite and founders have
+    /// none either: theirs are creation steps.
     /// </summary>
     public IReadOnlyList<string> AbsentSystems =>
         new (string System, bool IsAbsent)[]
@@ -79,12 +82,11 @@ public sealed record SessionPorts
 
             // The drinking water of needs, not hydrology, which is mounted.
             ("needs_water_source", Water is AbsentWaterSource),
-            ("roads", RoadFootprints is AbsentRoadFootprints),
-            ("settlement", true),
             ("settler_transport", Movement is AbsentSettlerMovement),
             ("soil", ExcavatedSoil is null),
             ("soil_moisture", CellMoisture is AbsentCellMoisture),
             ("storage", Sources is AbsentNeedSources),
+            ("vegetation", RoadPlants is AbsentRoadPlants),
             ("work", true),
         }
         .Where(entry => entry.IsAbsent)

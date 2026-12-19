@@ -1,7 +1,7 @@
 # Historia 028b-1: Colores por sustrato: puerto, rejilla y adaptador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (espera a 027 y 028a)
+> **Estado**: Hecha (2026-12-19)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
@@ -47,11 +47,23 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Tipo**: Integración · **Exigido**: test xUnit antes que la implementación para CA-H028b1-1; captura de no regresión.
 **Fallo inicial** (lo rellena /dev-story):
+Con firmas que compilan (`FillColourBlock` vacío; `TerrainBuildSource.Colours` que siempre devuelve `null`), en `tests/Presentation.Tests`:
+- CA-H028b1-1 `TerrainRenderGridTests.EveryCellOfTheGrid_IsPainted_WithTheColourOfTheNearestMapCell` (2 casos, mapa real 2000 y 80 × 48): `Cell (1, 0) is PaintColour { Red = 0, Green = 0, Blue = 0 }, not PaintColour { Red = 1, Green = 0, Blue = 1 }.` (commit `dd3d887a`).
+- CA-H028b1-2 `TerrainBuildSourceTests.ASourceWithColours_CarriesTheFeedItWasGiven`: `Assert.Same() Failure: Values are not the same instance` (commit `310dbb15`); `ASourceWithoutColours_HasNoFeed` pasa antes y después (no regresión).
+- CA-H028b1-3 (adaptador) no se puede probar en xUnit sin el motor: su comportamiento sin paleta se comprueba con la captura, y la parte con paleta queda para 028b-2 (que la conecta). Es el límite de la historia tipo Integración.
 **Verde final** (lo rellena /dev-story):
+- `dotnet test TheGrass.sln --filter "Category!=Slow"` en el proyecto Presentation: 1628/1628 (incluye `Terrain3DIsolationTests`); `dotnet build` 0 warnings; `dotnet format --verify-no-changes` limpio; `tools/comprobar-premisas.ps1` sin hallazgos. Simulation no se ha tocado (hash igual). Commits: `dd3d887a` test, `b0f416e5` feat rejilla, `310dbb15` test, `b6c8482a` feat adaptador.
+- CA-H028b1-4, captura de no regresión: `production/informes/capturas/2026-12-18-render-028b-1-valle-semilla-1-sin-paleta.png` (Godot 4.7.2 con `--path` a este worktree, semilla 1, Debug, 1.152 × 648). **Qué debe mirar el usuario**: que es el mismo valle de `2026-12-18-render-019a-valle-semilla-1.png` (cauce con terrazas, relieve sombreado, plano gris de Terrain3D alrededor); está más alejada porque la cámara arranca cerca y se retiró con `Minus`. Sin paleta no hay color nuevo: debe verse igual que antes.
+
+## Revisión de código
+Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: TerrainRenderGrid.cs, TerrainBuildSource.cs, Terrain3DView.cs (filtro previo: `comprobar-premisas.ps1` sin hallazgos, batería rápida en verde)
+1. El camino de color del adaptador no se ha ejercido contra el motor (la partida aún no pasa paleta): `color_map` de la región, el tipo de mapa `2` y la opacidad `128` de una región en blanco son lo que dicen la extensión y el sombreador, no una medición — Consecuencia: si el motor crea el mapa de color vacío o con otro formato, `BlitRect` no escribiría nada o fallaría en la primera partida con paleta — Propuesta: comprobarlo en 028b-2 (captura con paleta); no hay corrección que hacer aquí.
+2. `Terrain3DView.cs` pasa de 260 a 295 líneas y `WriteColourBlock` repite la forma de `WriteBlock`; `WriteWholeColours` repite la conversión sustrato→color de la bomba — Consecuencia: ninguna hoy, es mantenimiento — Propuesta: deuda menor, extraer cuando entre un tercer tipo de mapa (control/agua).
+3. Sin sugerencias de arquitectura ni de determinismo: sin `Godot` en Presentation, sin números de diseño nuevos (los dos valores técnicos del motor llevan su comentario), sin asignación por fotograma (nombres `StringName` y listas de argumentos estáticos, como pide render 030), `UploadScheduler` intacto.
 
 ## Dependencias
 - Depende de: [027](historia-027-media-celda-del-terreno.md) y [028a](historia-028a-paleta-y-puerto-de-colores-por-sustrato.md). No necesita la escena.
-- Comparte `Terrain3DView.cs` con 019b y 023b: en serie.
+- Comparte `Terrain3DView.cs` con 019b-4 y 023b: en serie.
 - Desbloquea: [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md).
 
 ## Definición de hecho (copiada de CLAUDE.md)
@@ -59,3 +71,6 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-19 (cierre en lote) · **Evidencias**: 2026-12-19-bateria.md (commit c0f6c8e2), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2026-12-19, aprobado por el usuario: bateria completa PASS (22,9 min); 028b-2 y 031 quedan Implementada (p99 de subida por encima de 2 ms; arreglo decidido: repartir entre fotogramas). Limites de 019c (60 Hz, 25 ms) y medida en el editor confirmados por el usuario el 2026-12-18.

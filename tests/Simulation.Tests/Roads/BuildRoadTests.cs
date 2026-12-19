@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
@@ -336,6 +337,9 @@ public sealed class BuildRoadTests
         }
 
         public bool TryGetState(WorkOrderId order, out WorkOrderState state) => port.TryGetState(order, out state);
+
+        public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
+            port.TryGetFootprint(order, out footprint);
 
         public bool CanCancel(WorkOrderId order) => port.CanCancel(order);
 

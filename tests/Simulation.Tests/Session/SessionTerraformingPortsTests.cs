@@ -173,12 +173,12 @@ public sealed class SessionTerraformingPortsTests
 
     // CA-MON020a-5
     [Fact]
-    public void AbsentSystems_NameTheSoilTheRoadsAndTheLogistics()
+    public void AbsentSystems_NameTheSoilAndTheLogistics_ButNoLongerTheRoads()
     {
         var absent = new SessionPorts().AbsentSystems;
 
         Assert.Contains("soil", absent);
-        Assert.Contains("roads", absent);
+        Assert.DoesNotContain("roads", absent);
         Assert.Contains("logistics", absent);
     }
 
@@ -189,7 +189,6 @@ public sealed class SessionTerraformingPortsTests
         var double_ = new Present();
 
         Assert.DoesNotContain("soil", new SessionPorts { ExcavatedSoil = double_ }.AbsentSystems);
-        Assert.DoesNotContain("roads", new SessionPorts { RoadFootprints = double_ }.AbsentSystems);
         Assert.DoesNotContain("logistics", new SessionPorts { StockpileHaulage = double_ }.AbsentSystems);
     }
 

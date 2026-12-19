@@ -1,5 +1,5 @@
 # Épica: Generación del mapa
-> **Capa**: Base · **Estado**: Lista · **Historias**: 29 (18 hechas, 9 implementadas sin cerrar, 2 bloqueadas; contadas en las cabeceras el 2026-12-13)
+> **Capa**: Base · **Estado**: Lista · **Historias**: 33 (18 hechas, 9 implementadas sin cerrar, 6 bloqueadas; contadas en las cabeceras el 2026-12-13)
 > **Especificación**: `docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md` · **Módulo**: Generación (en `src/Simulation`, valores en `data/mundo/`)
 > **Manifiesto de control**: 2026-12-08b · Creada el 2026-12-10 por orden del usuario, sin informe de puerta de fase propio.
 
@@ -49,7 +49,10 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 018 | Entrega, hash y trozo suelto | Integración | Hecha | ADR-0009 |
 | 019 | Garantías sobre 100 semillas | Lógica | Hecha | ADR-0009 |
 | 020 | Volcado a la rejilla | Integración | Hecha | ADR-0009, ADR-0008 |
-| 021 | Asentamiento del agua | Integración | Bloqueada (hidrología) | ADR-0009, ADR-0001 |
+| 021 | Asentamiento del agua | Integración | Partida (2026-12-17) en 021a, 021b y 021c | ADR-0009, ADR-0001 |
+| 021a | Agua asentada en la raíz | Integración | Hecha | ADR-0009, ADR-0001, ADR-0024 |
+| 021b | Paso de asentamiento en la creación | Integración | Hecha | ADR-0024, ADR-0029 |
+| 021c | Días del solver en el asentamiento | Integración | Bloqueada (021b, día real del solver, medida con ventana) | ADR-0001, ADR-0009, ADR-0024 |
 | 022 | Barrido y tiempo | Integración | Bloqueada (SimCli, vista, 021) | ADR-0009 |
 | 023 | Comprobaciones de CA-12c, CA-12d y CA-05b | Lógica | Hecha | ADR-0009 |
 | 024 | Paredes de rambla sobre escarpe | Lógica | Hecha | ADR-0009 |
@@ -58,6 +61,10 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 027 | Ancho de rambla al borde exacto (D13) | Lógica | Hecha | ADR-0009 |
 | 028 | Escarpes oblicuos bajo la rambla | Lógica | Hecha | ADR-0009 |
 | 029 | Cauce sin celdas salientes | Lógica | Hecha | ADR-0009 |
+| 030 | Ramblas con trazado natural | Lógica | Bloqueada | ADR-0009 |
+| 031 | Meandro abandonado y charca con forma natural | Lógica | Bloqueada | ADR-0009 |
+| 032 | Garantías sobre 100 semillas y línea base del soak con formas naturales | Integración | Bloqueada | ADR-0009 |
+| 033 | Claves de forma natural de ramblas y meandros en `data/` | Datos | Bloqueada | ADR-0009 |
 
 ## Dependencias
 - Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).

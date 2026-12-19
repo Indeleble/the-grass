@@ -23,12 +23,6 @@ public class NoLiteralsInCodeTests
         // 'TextKey' itself and the catalogue's dump of its own keys: the string comes from the PO files.
         ("src/Presentation/Text/TextKey.cs", "value"),
         ("src/Presentation/Text/TextCatalogue.cs", "key"),
-
-        // Pending content: no story has written these texts in 'data/locale' yet (textos-traducibles 009).
-        ("src/Presentation/Text/WorldDateFormatter.cs", "\"ui.calendar.date\""),
-        ("src/Presentation/Text/WorldDateFormatter.cs", "\"ui.calendar.date_time\""),
-        ("src/Presentation/Text/WorldDateFormatter.cs", "\"ui.calendar.time\""),
-        ("src/Presentation/Text/WorldDateFormatter.cs", "\"ui.calendar.year\""),
     ];
 
     [Fact]

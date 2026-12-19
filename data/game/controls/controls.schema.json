@@ -18,9 +18,11 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "inputs", "contexts", "profiles", "actions", "bindings"],
+        "required": ["id", "drag_threshold_px", "double_click_interval_s", "inputs", "contexts", "profiles", "actions", "bindings"],
         "properties": {
           "id": { "$ref": "#/$defs/id" },
+          "drag_threshold_px": { "type": "number", "exclusiveMinimum": 0, "maximum": 64, "x-class": "natural" },
+          "double_click_interval_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "x-class": "natural", "x-flow": false },
           "inputs": {
             "description": "The inputs that exist: UI Events codes of the physical keys, and the mouse.",
             "type": "array",

@@ -10,6 +10,11 @@
     {
       "id": "default",
 
+      // Gestures: a press that moves less than the threshold is a click, and two clicks closer in time than
+      // the interval are a double click. Both are common-use defaults, to be confirmed by the user.
+      "drag_threshold_px": 6,
+      "double_click_interval_s": 0.35,
+
       // The inputs that exist: a binding to any other fails the load.
       "inputs": [
         "KeyA", "KeyB", "KeyC", "KeyD", "KeyE", "KeyF", "KeyG", "KeyH", "KeyI", "KeyJ", "KeyK", "KeyL", "KeyM",
@@ -31,9 +36,21 @@
         { "id": "camera", "level": 2 },
       ],
 
-      // Contexts that act together. Selection joins 'no_tool' when its system adds it.
+      // Contexts that act together. Selection joins 'no_tool' when its system adds it. Each sub-tool has its
+      // own profile; for now they keep global and camera, so that the camera and the clock answer with any
+      // tool, and the contexts of the tools join them when their actions exist.
       "profiles": [
         { "id": "no_tool", "contexts": ["global", "camera"] },
+        { "id": "roads_draw", "contexts": ["global", "camera"] },
+        { "id": "roads_edit", "contexts": ["global", "camera"] },
+        { "id": "roads_path", "contexts": ["global", "camera"] },
+        { "id": "roads_footbridge", "contexts": ["global", "camera"] },
+        { "id": "terrain_level", "contexts": ["global", "camera"] },
+        { "id": "terrain_excavate", "contexts": ["global", "camera"] },
+        { "id": "terrain_fill", "contexts": ["global", "camera"] },
+        { "id": "terrain_sloped_plane", "contexts": ["global", "camera"] },
+        { "id": "terrain_terrace", "contexts": ["global", "camera"] },
+        { "id": "terrain_wall", "contexts": ["global", "camera"] },
       ],
 
       "actions": [

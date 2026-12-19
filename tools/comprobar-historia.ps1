@@ -79,6 +79,16 @@ if ($Epica) {
     }
 }
 
+if (-not $Ruta -and -not $Rama -and -not $Epica) {
+    Write-Host 'ERROR: indica -Ruta <historia.md>, -Rama sesion/<nombre> o -Epica <epica>; sin ellos no se comprueba nada.'
+    exit 1
+}
+# With -Rama, 0 stories is normal (the branch changes none); integrar.ps1 relies on that.
+if ($historias.Count -eq 0 -and -not $Rama) {
+    Write-Host 'ERROR: 0 historias encontradas con esos parametros (revisa la ruta o la epica).'
+    exit 1
+}
+
 $total = 0
 foreach ($h in $historias) {
     $problemas = @(Get-Problemas $h[1])

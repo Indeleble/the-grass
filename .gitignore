@@ -23,3 +23,6 @@ prototypes/*/godot/addons/terrain_3d/
 
 # godot-mcp-runtime working files (bridge state, screenshots)
 .mcp/
+
+# Cost log written by tools/lanzar-sesion.ps1 on every launch (decision 2026-12-18)
+production/informes/metricas/uso-de-sesiones.csv

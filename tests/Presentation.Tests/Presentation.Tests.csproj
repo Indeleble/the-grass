@@ -26,6 +26,15 @@
   <!-- The engine-free classes of 'Game' are compiled in: this project must never reference Godot, and 'Game' does. -->
   <ItemGroup>
     <Compile Include="..\..\src\Game\HostedGame.cs" Link="Linked\HostedGame.cs" />
+    <Compile Include="..\..\src\Game\Terrain\TerrainBuildSource.cs" Link="Linked\TerrainBuildSource.cs" />
+    <Compile Include="..\..\src\Game\Terrain\ITerrainView.cs" Link="Linked\ITerrainView.cs" />
+    <Compile Include="..\..\src\Game\Terrain\TerrainUploader.cs" Link="Linked\TerrainUploader.cs" />
+    <Compile Include="..\..\src\Game\Valley\SubstratePaletteConversion.cs" Link="Linked\SubstratePaletteConversion.cs" />
+    <Compile Include="..\..\src\Game\Valley\CameraDataConversion.cs" Link="Linked\CameraDataConversion.cs" />
+    <Compile Include="..\..\src\Game\Valley\ControlsDataConversion.cs" Link="Linked\ControlsDataConversion.cs" />
+    <Compile Include="..\..\src\Game\Valley\ClockTextGate.cs" Link="Linked\ClockTextGate.cs" />
+    <Compile Include="..\..\src\Game\Valley\CameraActions.cs" Link="Linked\CameraActions.cs" />
+    <Compile Include="..\..\src\Game\Valley\CameraController.cs" Link="Linked\CameraController.cs" />
     <Compile Include="..\..\src\Game\TimeSettingsBootstrap.cs" Link="Linked\TimeSettingsBootstrap.cs" />
     <Compile Include="..\Simulation.Tests\Content\DataCopy.cs" Link="Linked\DataCopy.cs" />
     <Compile Include="..\..\src\Game\Text\TextBootstrap.cs" Link="Linked\TextBootstrap.cs" />

@@ -32,4 +32,7 @@
   "stockpile_preparation_h": 8,
   "underwater_hysteresis_m": 0.02,
   "plant_removal_h": 1, // Per plant. Shared by roads, mining and gathering.
+  // Provisional (user, 2026-12-18): the tool region published for the plan tools.
+  "column_fills_depth_max": 8, // Deepest stack of fills a published column holds.
+  "tool_region_margin_chunks": 1, // Chunks around the plan that are published.
 }

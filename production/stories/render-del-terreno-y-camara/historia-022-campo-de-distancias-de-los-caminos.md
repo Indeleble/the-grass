@@ -1,7 +1,7 @@
 # Historia 022: El campo de distancias de los caminos, por teselas
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Lista (espera a herramientas-de-trazado 013a)
+> **Estado**: Hecha (2026-12-18)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -45,7 +45,18 @@ Subir la tesela y el sombreador (023); el fantasma y el plano sin confirmar (her
 N/A — implementar contra los criterios de aceptación.
 
 ## Evidencias
-**Exigido**: test xUnit escrito antes que la implementación. **Fallo inicial**: — · **Verde final**: —
+**Exigido**: test xUnit escrito antes que la implementación.
+**Fallo inicial**: con las firmas ya compilando (commit dbb81b83), `RoadFieldTests` falla por aserción: `Generate_OnTheAxis_IsNegativeByHalfTheWidth` «Expected: -1500, Actual: 0»; `Generate_BuiltAndInWorksSideBySide…` «Expected: Built, Actual: None»; `KindOf_…` «Expected: InWorks, Actual: None»; `Update_AddedSection_MarksOnlyItsChunks` «Expected: [3], Actual: [-288001]»; y `BaseData_TerrainView_HasTheResolutionAndTheMarginOfTheRoadField` con 0 en lugar de 500.
+**Verde final**: tras el commit del feat: 30 tests de `RoadFieldTests` y 10 de `TerrainViewDataTests` en verde; rápidas de Presentation (1560) y de Simulation (8499) en verde; lentas de Content (371) en verde; `comprobar-premisas` sin hallazgos. `dotnet format --verify-no-changes` solo señala `tests/Presentation.Tests/Hosting/HostedGameTests.cs` (orden de usings, ya estaba, no es de esta historia). Sin soak ni captura (N/A).
+
+**Decisiones aplicadas** `[PREGUNTA: aplicada la recomendada …]`: (1) el esquema `terrain_view` sigue en `schema_version` 1 y añade dos campos obligatorios, `road_field_cell_mm` (500) y `road_field_margin_mm` (2000): los datos de presentación no se han publicado y siguen la serie 015b, 019c, 023a; sin migración. (2) «Construido» = Built, Cut, BeingReplaced y Dismantling; «en obra» = UnderConstruction y Blocked con obra empezada. (3) Las muestras están en las esquinas de las celdas, bordes incluidos, así que dos teselas vecinas repiten el borde por construcción; en empate de distancia gana el camino construido. (4) El lado del trozo (32 m) lo pone quien llama, desde el mapa, no los datos. (5) Una tesela con todo en el margen no se genera.
+
+## Revisión de código
+Fecha: 2026-12-18 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `RoadFieldTile.cs`, `RoadFieldTracker.cs`, `terrain_view.jsonc` y su esquema, `TerrainViewBinding.cs`, `RoadFieldTests.cs`, `TerrainViewDataTests.cs`
+Una pasada, tras el filtro sin modelo (premisas sin hallazgos, rápidas en verde). TDD: test dbb81b83 antes que el feat. Sin Godot ni Simulation tocada; ningún número de diseño en el código.
+1. `RoadFieldSection.DrawnIn` (el adaptador desde `PublishedRoadNetwork`) no tiene test: el constructor de la red es interno y solo `Simulation.Tests` lo alcanza. — Consecuencia: un cambio en cómo se copia el eje pasaría sin aviso hasta la 023. — Propuesta: cubrirlo en la 023, que ya monta una red publicada de verdad.
+2. `ReachWith` falla con un eje vacío y `Update` con Ids repetidos (`ToDictionary`). — Consecuencia: ninguna hoy, la red publicada da ejes de al menos dos puntos e Ids únicos. — Propuesta: sin cambios; es un invariante de la publicación.
+3. `Generate` recorre todos los tramos cercanos por muestra (sin rejilla espacial). — Consecuencia: ninguna con los tamaños actuales (65×65 muestras por trozo); medirlo en la 023 si crece. — Propuesta: sin cambios.
 
 ## Dependencias
 - Depende solo de: herramientas-de-trazado [013a](../herramientas-de-trazado/historia-013a-red-publicada-tipo-y-publicador.md) (tipo y publicador de la red; no espera a 013b). Los datos del terreno dibujado (015b de esta épica) ya están hechos.
@@ -56,3 +67,6 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es la 023)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-18 (cierre en lote) · **Evidencias**: 2026-12-18-bateria.md (commit 346b2e8a), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote 2026-12-18 por orden del usuario (Cierra todo): capturas pendientes (016, 017, 027, 019a, 019b-3, 019b-4) aceptadas por el usuario; bateria 2026-12-18 PASS

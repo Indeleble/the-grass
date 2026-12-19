@@ -7,10 +7,12 @@ using TheGrass.Presentation.View;
 namespace TheGrass.Game.Terrain;
 
 /// <summary>
-/// The Terrain3D adapter (ADR-0017 D1-D4): one height point per cell centre, written straight into the image of each
-/// region and sent to the card once per commit. The extension is reached by name, so no engine type leaks out.
+/// The Terrain3D adapter (ADR-0017 D1-D4): one height point and one colour per cell centre, written straight into the
+/// images of each region and sent to the card once per commit. The ground texture is white, so the colour map is what
+/// shows: a build without colours leaves the engine's blank white map. The extension is reached by name, so no engine
+/// type leaks out.
 /// </summary>
-public sealed partial class Terrain3DView : Node3D, ITerrainView
+public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColourTarget
 {
     private const string NodeClass = "Terrain3D";
     private const string TextureClass = "Terrain3DTextureAsset";
@@ -21,16 +23,31 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
     // Terrain3D's enum values: no collision, the height map and every map type (ADR-0017 D1, D3, D4).
     private const int CollisionDisabled = 0;
     private const int HeightMapType = 0;
+    private const int ColourMapType = 2;
     private const int AllMapTypes = 3;
+
+    // The alpha the engine gives a blank colour map: its roughness, 0.5 (a technical value of the extension).
+    private const byte BlankRoughness = 128;
+    private const int BytesPerColour = 4;
 
     // A universal unit conversion: the relief is in 0.1 mm (ADR-0008 D2).
     private const float ElevationUnitsPerMetre = 10_000f;
 
-    // A technical size: the smallest texture the engine accepts for a smooth ground.
+    // A technical size: the smallest texture the engine accepts for a smooth ground. Terrain3D needs one in its list,
+    // but the shader multiplies the colour map by it: white is the neutral factor, so the ground shows the colours of
+    // data/ untouched (story 028b-2, review r295 finding 1).
     private const int PlainTextureSide = 16;
 
-    // Placeholder ground until the substrate colours of data/game/terrain_view are wired (a later story).
-    private static readonly Color PlainGround = new(0.55f, 0.52f, 0.45f);
+    // Kept for the life of the game: a name or an argument list built per call allocates (96 B a name, 144 B the
+    // list), which was 3.5 KB of garbage per frame of uploads (measured in render 030; now 0 B).
+    private static readonly StringName EditedProperty = "edited";
+    private static readonly StringName ColourMapProperty = "color_map";
+    private static readonly StringName UpdateMapsMethod = "update_maps";
+    // The colour map is written at its full size only: its smaller levels must be rebuilt, or the shader, which reads
+    // them from far away (region_mip >= 4), draws the blank white of the engine (story 028b-2, seen at 288 × 162).
+    private static readonly Variant[] UpdateColourMap = [ColourMapType, false, true];
+    private static readonly Variant[] UpdateHeightMap = [HeightMapType, false, false];
+    private static readonly Variant[] UpdateAllMaps = [AllMapTypes, false, true];
 
     private readonly Dictionary<Vector2I, RegionImage> _regions = [];
     private readonly HashSet<Vector2I> _pending = [];
@@ -39,12 +56,17 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
     private readonly byte[] _scratchBytes = new byte[ChunkSideCells * ChunkSideCells * sizeof(float)];
     private readonly Image _scratch = Image.CreateEmpty(ChunkSideCells, ChunkSideCells, false, Image.Format.Rf);
 
+    private readonly PaintColour[] _scratchPaint = new PaintColour[ChunkSideCells * ChunkSideCells];
+    private readonly byte[] _scratchColourBytes = new byte[ChunkSideCells * ChunkSideCells * BytesPerColour];
+    private readonly Image _scratchColours = Image.CreateEmpty(ChunkSideCells, ChunkSideCells, false, Image.Format.Rgba8);
+
+    private bool _coloursWritten;
     private GodotObject? _terrain;
     private GodotObject? _data;
     private TerrainRenderGrid? _grid;
 
     /// <summary>Wraps what the loop of one region needs: the engine object and its height image.</summary>
-    private readonly record struct RegionImage(GodotObject Region, Image Heights);
+    private readonly record struct RegionImage(GodotObject Region, Image Heights, Image Colours);
 
     public void Build(TerrainBuildSource source)
     {
@@ -63,7 +85,12 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
             WriteChunk(chunk, source.Relief.Chunk(chunk));
         }
 
-        Commit(AllMapTypes);
+        if (source.Colours is { } colours)
+        {
+            WriteWholeColours(colours);
+        }
+
+        Commit(UpdateAllMaps);
     }
 
     public void UploadChunk(int chunkIndex, ReadOnlySpan<int> heights)
@@ -81,24 +108,46 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         WriteChunk(chunkIndex, heights);
     }
 
-    public void CommitUploads() => Commit(HeightMapType);
+    public void UploadColours(int chunkIndex, ReadOnlySpan<PaintColour> colours)
+    {
+        if (_data is null)
+        {
+            throw new InvalidOperationException("The terrain view has not been built.");
+        }
 
-    private void Commit(int mapType)
+        if (colours.Length != _scratchPaint.Length)
+        {
+            throw new ArgumentException($"A chunk has {_scratchPaint.Length} colours, not {colours.Length}.", nameof(colours));
+        }
+
+        WriteChunkColours(chunkIndex, colours);
+    }
+
+    // The colour map goes to the card only in the frames that wrote colour.
+    public void CommitUploads() => Commit(UpdateHeightMap, _coloursWritten ? UpdateColourMap : null);
+
+    private void Commit(Variant[] updateArguments, Variant[]? alsoUpdate = null)
     {
         if (_pending.Count == 0 || _data is null)
         {
             return;
         }
 
-        _data.Call("update_maps", mapType, false, false);
+        _data.Call(UpdateMapsMethod, updateArguments);
+        if (alsoUpdate is not null)
+        {
+            _data.Call(UpdateMapsMethod, alsoUpdate);
+        }
+
         // The engine sends every region flagged as edited and never lowers the flag: left up, each commit would send
         // again every region touched since the build.
         foreach (var location in _pending)
         {
-            _regions[location].Region.Set("edited", false);
+            _regions[location].Region.Set(EditedProperty, false);
         }
 
         _pending.Clear();
+        _coloursWritten = false;
     }
 
     private static void ValidateSource(TerrainBuildSource source)
@@ -114,6 +163,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         _terrain?.Free();
         _regions.Clear();
         _pending.Clear();
+        _coloursWritten = false;
 
         var terrain = ClassDB.Instantiate(NodeClass).As<Node>();
         // The assets live in memory, never in a file: the engine warns on exit unless it is told so.
@@ -149,7 +199,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         terrain.Get("material").As<GodotObject>().Set("show_checkered", false);
 
         var plain = Image.CreateEmpty(PlainTextureSide, PlainTextureSide, true, Image.Format.Rgba8);
-        plain.Fill(PlainGround);
+        plain.Fill(Colors.White);
         plain.GenerateMipmaps();
 
         var texture = ClassDB.Instantiate(TextureClass).As<Resource>();
@@ -165,7 +215,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
             {
                 var location = new Vector2I(x, z);
                 var region = _data!.Call("add_region_blank", location, false).As<GodotObject>();
-                _regions[location] = new RegionImage(region, region.Get("height_map").As<Image>());
+                _regions[location] = new RegionImage(region, region.Get("height_map").As<Image>(), region.Get(ColourMapProperty).As<Image>());
             }
         }
     }
@@ -194,7 +244,55 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView
         var location = new Vector2I(block.RegionX, block.RegionZ);
         var target = _regions[location];
         target.Heights.BlitRect(_scratch, new Rect2I(0, 0, ChunkSideCells, ChunkSideCells), new Vector2I(block.CellX, block.CellZ));
-        target.Region.Set("edited", true);
+        target.Region.Set(EditedProperty, true);
         _pending.Add(location);
+    }
+
+    private void WriteWholeColours(TerrainColourFeed feed)
+    {
+        var colours = new PaintColour[_scratchPaint.Length];
+        for (var chunk = 0; chunk < feed.Substrate.ChunkCount; chunk++)
+        {
+            var substrates = feed.Substrate.Chunk(chunk);
+            for (var cell = 0; cell < colours.Length; cell++)
+            {
+                colours[cell] = feed.Palette.ColourOf(substrates[cell]);
+            }
+
+            WriteChunkColours(chunk, colours);
+        }
+    }
+
+    private void WriteChunkColours(int chunkIndex, ReadOnlySpan<PaintColour> colours)
+    {
+        var grid = _grid!;
+        for (var ordinal = 0; ordinal < grid.BlockCountOf(chunkIndex); ordinal++)
+        {
+            var block = grid.BlockOf(chunkIndex, ordinal);
+            grid.FillColourBlock(chunkIndex, in block, colours, _scratchPaint);
+            WriteColourBlock(in block);
+        }
+    }
+
+    private void WriteColourBlock(in RenderBlock block)
+    {
+        for (var cell = 0; cell < _scratchPaint.Length; cell++)
+        {
+            var colour = _scratchPaint[cell];
+            var offset = cell * BytesPerColour;
+            _scratchColourBytes[offset] = colour.Red;
+            _scratchColourBytes[offset + 1] = colour.Green;
+            _scratchColourBytes[offset + 2] = colour.Blue;
+            _scratchColourBytes[offset + 3] = BlankRoughness;
+        }
+
+        _scratchColours.SetData(ChunkSideCells, ChunkSideCells, false, Image.Format.Rgba8, _scratchColourBytes);
+
+        var location = new Vector2I(block.RegionX, block.RegionZ);
+        var target = _regions[location];
+        target.Colours.BlitRect(_scratchColours, new Rect2I(0, 0, ChunkSideCells, ChunkSideCells), new Vector2I(block.CellX, block.CellZ));
+        target.Region.Set(EditedProperty, true);
+        _pending.Add(location);
+        _coloursWritten = true;
     }
 }

@@ -12,6 +12,7 @@ config_version=5
 
 config/name="The Grass"
 config/features=PackedStringArray("4.7", "C#")
+run/main_scene="res://Valley/Valley.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="The Grass"
 

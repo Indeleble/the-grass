@@ -4,6 +4,7 @@ using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Water;
@@ -78,6 +79,9 @@ internal sealed class SessionTerraforming
         RoadWorkOrders = new RoadWorkOrders(_validation, Orders, CancelHandler());
         _sheetRequests = new StockpileSheetRequests(
             Stockpiles, _terrain.Shape, water, game.Calendar, game.Request.DeferredDelaySteps);
+
+        // The storages are empty until their owner exists: the port that answers for them is still the absent one.
+        Publisher = new EarthworksPublisher(Orders, Stockpiles, () => []);
     }
 
     public WorkOrders Orders { get; }
@@ -88,6 +92,9 @@ internal sealed class SessionTerraforming
 
     /// <summary>For whoever mounts the roads, which order their earthworks through it.</summary>
     public IRoadWorkOrders RoadWorkOrders { get; }
+
+    /// <summary>The orders, walls and stockpiles for whoever reads them. Nothing here is hashed or saved.</summary>
+    public IStatePublisher Publisher { get; }
 
     /// <summary>What goes into the hash and the save.</summary>
     public IReadOnlyList<ISavableState> States => [Orders, Stockpiles, Outcrops, _sheetRequests];

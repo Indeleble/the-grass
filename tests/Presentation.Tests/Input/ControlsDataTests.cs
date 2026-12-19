@@ -75,6 +75,71 @@ public sealed class ControlsDataTests : IDisposable
         Assert.Equal(before, BaseGameContent.Load(_copy.FullName).Hash);
     }
 
+    // CA-H019b-8a
+    [Fact]
+    public void BaseData_Controls_CarryTheGestureThresholds()
+    {
+        var data = LoadBase();
+
+        Assert.Equal(6m, data.DragThresholdPx);
+        Assert.Equal(0.35m, data.DoubleClickIntervalS);
+    }
+
+    // CA-H019b-8b
+    [Theory]
+    [InlineData("\"drag_threshold_px\": 6", "\"drag_threshold_px\": 0", "drag_threshold_px")]
+    [InlineData("\"double_click_interval_s\": 0.35", "\"double_click_interval_s\": -1", "double_click_interval_s")]
+    [InlineData("\"drag_threshold_px\": 6,", "", "drag_threshold_px")]
+    [InlineData("\"double_click_interval_s\": 0.35,", "", "double_click_interval_s")]
+    public void Load_ThresholdNotPositiveOrMissing_FailsNamingTheField(string from, string to, string field)
+    {
+        Rewrite(from, to);
+
+        var failure = Assert.Throws<ContentLoadException>(() => BaseGameContent.LoadWithPresentation(_copy.FullName));
+
+        Assert.All(failure.Errors, error => Assert.Equal(ControlsBinding.DataPath, error.File));
+        Assert.Contains(failure.Errors, error => error.Reason.Contains(field, StringComparison.Ordinal)
+            || error.Key.Contains(field, StringComparison.Ordinal));
+    }
+
+    // CA-H019b-8c
+    [Fact]
+    public void GestureThresholds_StayOutOfTheHashOfTheData()
+    {
+        var before = BaseGameContent.Load(RepositoryData.Find()).Hash;
+        Rewrite("\"drag_threshold_px\": 6", "\"drag_threshold_px\": 9");
+
+        Assert.Equal(before, BaseGameContent.Load(_copy.FullName).Hash);
+    }
+
+    // CA-H017a0-2
+    [Fact]
+    public void Load_DuplicateProfileId_FailsNamingTheProfile()
+    {
+        Rewrite(
+            "{ \"id\": \"no_tool\", \"contexts\": [\"global\", \"camera\"] },",
+            "{ \"id\": \"no_tool\", \"contexts\": [\"global\", \"camera\"] },\n        { \"id\": \"no_tool\", \"contexts\": [\"global\"] },");
+
+        var failure = Assert.Throws<ContentLoadException>(() => BaseGameContent.LoadWithPresentation(_copy.FullName));
+
+        Assert.All(failure.Errors, error => Assert.Equal(ControlsBinding.DataPath, error.File));
+        Assert.Contains(failure.Errors, error => error.Reason.Contains("no_tool", StringComparison.Ordinal)
+            || error.Key.Contains("no_tool", StringComparison.Ordinal));
+    }
+
+    // CA-H017a0-2
+    [Fact]
+    public void Load_ProfileWithUnknownContext_FailsNamingTheProfile()
+    {
+        Rewrite("{ \"id\": \"no_tool\", \"contexts\": [\"global\", \"camera\"] }", "{ \"id\": \"no_tool\", \"contexts\": [\"global\", \"ghost\"] }");
+
+        var failure = Assert.Throws<ContentLoadException>(() => BaseGameContent.LoadWithPresentation(_copy.FullName));
+
+        Assert.All(failure.Errors, error => Assert.Equal(ControlsBinding.DataPath, error.File));
+        Assert.Contains(failure.Errors, error => error.Reason.Contains("no_tool", StringComparison.Ordinal)
+            || error.Key.Contains("no_tool", StringComparison.Ordinal));
+    }
+
     private static ControlsData LoadBase() =>
         BaseGameContent.Controls(BaseGameContent.LoadWithPresentation(RepositoryData.Find()));
 

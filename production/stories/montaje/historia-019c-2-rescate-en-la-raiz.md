@@ -1,14 +1,14 @@
 # Historia 019c-2: El rescate de caminos en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`)
-> **Estado**: Bloqueada (espera a 019c-1 y caminos 020)
+> **Estado**: Bloqueada (espera a 019c-1b y caminos 020, Lista). /story-readiness del 2026-12-18 contra `main` en 10f30d6c: criterios, enlaces y 4 archivos en orden; el recuento se repasa contra lo que entregue caminos 020
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: sesion/dev-montaje-019c-2
 > **Sesión**: normal
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-17
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobado), regla 8
@@ -26,11 +26,11 @@
 - [ ] CA-MON019c2-3: `ISettlerPositions` tiene un neutro documentado en la propia clase (no hay a quién rescatar), sustituible desde `SessionPorts` y anotado en `AbsentSystems`; un test lo sustituye por un doble con un colono atrapado y el rescate emite su comando.
 
 ## Hash montado
-Sin colonos atrapados no debe cambiar el hash por día: se compara con la línea base renovada tras la 019c-1. Si la comparación incluye la cabecera (lista de ausentes), se renueva **con OK del usuario**.
+Sin colonos atrapados no debe cambiar el hash por día: se compara con la línea base renovada tras la 019c-1b. Si la comparación incluye la cabecera (lista de ausentes), se renueva **con OK del usuario**.
 
 ## Notas de implementación
 - Comandos, handler y proceso se añaden por `SessionRoads` y `SessionCommands`, sin tocar `GameSession.cs` ni `SessionStates.cs`.
-- Si `RescueProcess` (o como lo llame caminos 020) declara aristas con procesos que no existen, se aplica lo mismo que en la 019c-1 y su archivo es el 5.º. Con más, se para y se consulta.
+- Si `RescueProcess` (o como lo llame caminos 020) declara aristas con procesos que no existen, se aplica lo mismo que en la 019c-1b y su archivo es el 5.º. Con más, se para y se consulta.
 
 ## Fuera de alcance
 - Colonos andando. Pasarelas. Vista del rescate.
@@ -51,7 +51,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [019c-1](historia-019c-1-uso-barro-agua-de-sitio-y-rejilla-en-la-raiz.md) y [caminos 020](../caminos/historia-020-rescate.md).
+- Depende de: [019c-1b](historia-019c-1b-agua-de-sitio-rejilla-y-dia-en-la-raiz.md) (partida de la 019c-1; comparte `SessionRoads.cs` y `SessionPorts.cs`: en serie) y [caminos 020](../caminos/historia-020-rescate.md).
 - Desbloquea: Ninguna en la ruta hacia ver un camino construido (fuera de la ruta crítica).
 
 ## Definición de hecho (copiada de CLAUDE.md)

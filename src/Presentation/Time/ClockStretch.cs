@@ -10,7 +10,7 @@ internal sealed class ClockStretch(long step, TimeSpan start, TimeSpan duration,
     // Latency is only bounded from this speed up (partida/tiempo, rule 11: long stretches).
     private static readonly Ratio ReferenceSpeed = new(1, 1);
 
-    public long Step { get; } = step;
+    public long Step { get; private set; } = step;
 
     public TimeSpan Start { get; private set; } = start;
 
@@ -26,6 +26,17 @@ internal sealed class ClockStretch(long step, TimeSpan start, TimeSpan duration,
     public bool IsLong => HeldAt is not null || Speed < ReferenceSpeed;
 
     public StepResult? Result { get; set; }
+
+    /// <summary>Makes a stretch of the pool a new one: the clock reuses them so that a step reserves no memory.</summary>
+    public void Reuse(long step, TimeSpan start, TimeSpan duration, Ratio speed)
+    {
+        Step = step;
+        Start = start;
+        Duration = duration;
+        Speed = speed;
+        HeldAt = null;
+        Result = null;
+    }
 
     /// <summary>Keeps the fraction done and gives what is left the new duration.</summary>
     public void Rescale(TimeSpan now, TimeSpan duration, Ratio speed)

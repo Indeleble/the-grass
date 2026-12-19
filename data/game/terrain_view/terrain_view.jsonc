@@ -11,6 +11,29 @@
       "regions_per_frame_max": 2,
       "uploads_per_frame_max": 32,
 
+      // The colour mipmaps of a region are rebuilt apart from its chunks (037-2): one frame in this many, with mipmaps
+      // pending, goes to them, and it rebuilds the mipmaps of at most so many regions. Provisional, fixed by the measure.
+      "colour_mipmap_interval_frames": 8,
+      "colour_mipmap_regions_per_frame_max": 1,
+
+      // The frame budget of the valley on screen (019c): the median frame rate it must reach and the slowest frame, at the
+      // 99th percentile, it may take. The frame as a whole, not only the uploads.
+      "frame_rate_median_min_hz": 60,
+      "frame_time_p99_max_ms": 25,
+
+      // The road field (022): the distance between two samples, and how far from the edge of a road it keeps its
+      // distance. A chunk must hold a whole number of cells.
+      "road_field_cell_mm": 500,
+      "road_field_margin_mm": 2000,
+
+      // How the roads are painted on the terrain (023): the colour of a built road and of one in works, the step of the
+      // pattern along them, the width of their edge, and most road tiles one frame uploads (ADR-0017 D7, provisional).
+      "road_built_colour": "#8a847a",
+      "road_in_works_colour": "#b89a5c",
+      "road_pattern_step_mm": 1000,
+      "road_edge_width_mm": 150,
+      "road_tiles_per_frame_max": 2,
+
       // One colour per substrate of world/substrates, as #rrggbb.
       "substrate_colours": [
         { "substrate": "rock", "colour": "#7d7a75" },

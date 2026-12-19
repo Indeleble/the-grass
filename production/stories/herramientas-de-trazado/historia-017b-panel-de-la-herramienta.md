@@ -1,13 +1,13 @@
 # Historia 017b: El panel de la herramienta, con sus textos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (espera a 017a)
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
 > **Rama**: sesion/dev-herramientas-017b
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-18
 
 ## Contexto
 **Origen**: segunda mitad de la [017](historia-017-selector-y-panel-de-herramientas.md) (D114).
@@ -49,8 +49,35 @@ N/A — implementar contra los criterios de aceptación.
 ## Evidencias
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
+**Fallo inicial** (lo comprobable sin Godot, CA-H017b-5; commit `test(herramientas-017b)` antes del `feat`): `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolPanelTexts"` sin los `.po`: 30 casos en rojo por `Assert.False(string.IsNullOrWhiteSpace(text))`, p. ej. «'tools.confirm.problems' has no text in 'en'.» (y `Assert.Contains("plural", …)` en las dos de plurales).
+
+**Verde final** (2026-12-19, rama sobre `ee4e98e9`): rápidas `Category!=Slow`: Presentation.Tests 1754 y Simulation.Tests 8598, 0 errores; lentas `Category=Slow&FullyQualifiedName~Content`: 381 correctas; `tools/comprobar-premisas.ps1`: sin hallazgos; build sin warnings y `dotnet format --verify-no-changes` limpio. Primera pasada de rápidas: falló `Game_NamesNoWorkingStateOfTheSimulation` porque el panel nombraba `TheGrass.Simulation.Preview`; se arregló con el resumen neutro (ver «Decisiones propias»).
+
+**Capturas** (1280×720, MCP de Godot con `attach`, español; `production/informes/capturas/`):
+- `2026-12-19-herramientas-017b-panel-cerrado.png`: sin herramienta, solo la barra de abajo; el panel no se ve (CA-H017b-1).
+- `2026-12-19-herramientas-017b-panel-caminos.png`: Caminos activo: Trazar/Editar/Sendero/Pasarela, «Confirmar» activo, «Deshacer», «Rehacer» y «Descartar» desactivados con su motivo bajo los botones (CA-H017b-1 y -2).
+- `2026-12-19-herramientas-017b-panel-terreno.png`: Terreno activo con sus seis subherramientas.
+- **PENDIENTES** (nadie alimenta aún el panel con un plano ni con resultados, 018b-1): captura con un resultado inyectado (costes, «N problemas», «N avisos»), con «Calculando…», con la consulta fallida y con el diálogo de descartar abierto (el botón está desactivado sin plano). El usuario debe mirarlas cuando 018b-1 conecte el modelo, o pedir una captura con el estado inyectado a mano.
+
+**Qué debe mirar el usuario en las capturas**: que el panel a la derecha, centrado en vertical, no tape lo importante del valle; que los motivos desactivados se leen; que seis botones de Terreno caben sin desbordar a 1280×720.
+
+## Decisiones propias
+- **Resumen neutro en `Game`** `[PREGUNTA: aplicada la recomendada]`: `Game` no puede nombrar `TheGrass.Simulation.Preview` (`Game_NamesNoWorkingStateOfTheSimulation`), así que el panel recibe un `ToolPanelState` con un `PlanSummary` (problemas, avisos, costes `CostLine(ItemId, Amount)`, consulta fallida), no el `PreviewResult`. **Falta** la conversión `PreviewResult → PlanSummary` (contar partes `NotBuildable`, partes con aviso y copiar `Evaluation.Costs`), que debe vivir en `src/Presentation/Tools` con test (reservado a otra sesión); propuesta: añadirla en 018b-1, que es quien entrega el `PreviewResult`. Hasta entonces CA-H017b-3 está cumplido solo en lo visual del panel, no en su lectura del `PreviewResult`.
+- Costes con texto propio: `road_work` (ms → h) y `road_wood` (cm³ → m³), con una línea genérica `tools.summary.cost.other` para otros ids; las conversiones son unidades universales, con comentario.
+- Diálogo de descartar: capa a pantalla completa que detiene el ratón (contexto exclusivo) y `IsDialogOpen` para que quien lea las teclas las ignore; las teclas del juego aún no las bloquea (no existe entrada de herramientas conectada).
+- Sin tests de `ToolPanel` (necesita Godot y `Game` no se enlaza a `Presentation.Tests`); el único test es el de claves. Los tests de `Presentation.Tests/Tools/*` los reclamaba otra sesión, por eso van en `Locale/`.
+
+## Revisión de código
+Una pasada (2026-12-19, misma sesión, tras el filtro sin modelo: premisas sin hallazgos y batería rápida verde). **Aprobada con menores.**
+- Arquitectura: el panel solo lee `ToolSelector` y el estado que le dan, y manda `SelectSubTool`; las acciones salen como eventos; textos por claves `tools.*`; `_Process` solo rehace textos y costes si cambia la instancia del estado, el idioma o la herramienta; nodos cacheados en `_Ready`.
+- Corregidas las menores de 017a: `Attach` solo una vez (lanza si se repite) y los manejadores de los botones se suscriben en `_Ready`; el panel no pone colores en la escena (solo el velo del diálogo).
+- Menor 1: la lista de subherramientas por herramienta duplica la de `ToolSelector` (privada); si se añade una, hay que tocar ambas. Mejor exponerla desde `ToolSelector`.
+- Menor 2: `Redraw` usa `First(...)` por botón al cambiar el texto (10 búsquedas, solo al cambiar el estado); sin impacto.
+- Menor 3: sin test de lo que necesita Godot; la verificación visual está en las capturas.
+- Sin hallazgos de determinismo, datos ni TDD (el commit `test` va antes del primer `feat`).
+
 ## Dependencias
-- Depende de: 017a; 011 y 012 (hechas). Textos en serie con 018a-2, 018b-2, 020 y 021b-2.
+- Depende de: 017a; 011 y 012 (hechas). Comparte `ToolSelectorBar.cs`, `tools.po` con 017a: en serie después de ella. Textos en serie con 018a-2, 018b-2, 020 y 021b-2.
 - Desbloquea: 018a-1.
 
 ## Definición de hecho (copiada de CLAUDE.md)
