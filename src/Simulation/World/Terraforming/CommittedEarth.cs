@@ -104,9 +104,16 @@ public static class CommittedEarth
     /// <summary>Takes out of the records of the cuts what a fill has just reserved of them.</summary>
     internal static void Take(Segments segments, in EarthReservation reservation)
     {
+        // Every cut is worked out before any is written, so a broken invariant leaves the records as they were.
+        var rebuilt = new SortedDictionary<long, ImmutableArray<EarthSource>.Builder>();
         foreach (var taken in reservation.Sources.Where(source => source.Cut != default))
         {
-            var records = segments.CommittedOf(taken.Cut).ToBuilder();
+            if (!rebuilt.TryGetValue(taken.Cut.Value, out var records))
+            {
+                records = segments.CommittedOf(taken.Cut).ToBuilder();
+                rebuilt[taken.Cut.Value] = records;
+            }
+
             var at = IndexOfRecord(records, taken);
             if (at == records.Count)
             {
@@ -115,6 +122,12 @@ public static class CommittedEarth
             }
 
             var left = records[at].Quantity - taken.Quantity;
+            if (left < 0)
+            {
+                throw new InvalidOperationException(
+                    $"Cut {taken.Cut.Value} keeps less earth at site {taken.Site.Value} than the reservation takes.");
+            }
+
             if (left == 0)
             {
                 records.RemoveAt(at);
@@ -123,8 +136,11 @@ public static class CommittedEarth
             {
                 records[at] = records[at] with { Quantity = left };
             }
+        }
 
-            segments.Keep(taken.Cut, records.ToImmutable());
+        foreach (var (cut, records) in rebuilt)
+        {
+            segments.Keep(new SegmentId(cut), records.ToImmutable());
         }
     }
 
