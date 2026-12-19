@@ -10,17 +10,76 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.Water;
 
 /// <summary>What subphase 2a reads to close the input of a step, besides the requests of the other systems.</summary>
-/// <param name="Terrain">The effective bed of the edited cells.</param>
-/// <param name="TerrainChanges">The cells phase 1 changed, published at its close.</param>
-/// <param name="Rain">The storm of the climate.</param>
-/// <param name="River">The water the river brings in each step.</param>
-/// <param name="Boundary">Where that water enters and where the river leaves the map.</param>
-public sealed record WaterInputSources(
-    ITerrainReader Terrain,
-    TerrainChangeSet TerrainChanges,
-    IRainSource Rain,
-    RiverInflow River,
-    RiverBoundary Boundary);
+/// <param name="terrain">The effective bed of the edited cells.</param>
+/// <param name="terrainChanges">The cells phase 1 changed, published at its close.</param>
+/// <param name="rain">The storm of the climate.</param>
+/// <param name="river">The water the river brings in each step.</param>
+/// <param name="boundary">Where that water enters and where the river leaves the map.</param>
+/// <param name="mountedBed">The effective bed of every cell the solver was built on, kept until the first input.</param>
+// A class, not a record: a positional record would keep the mounted bed for the whole game (m2 of the review of 048).
+public sealed class WaterInputSources(
+    ITerrainReader terrain,
+    TerrainChangeSet terrainChanges,
+    IRainSource rain,
+    RiverInflow river,
+    RiverBoundary boundary,
+    IReadOnlyList<Elevation> mountedBed)
+{
+    public ITerrainReader Terrain { get; } = terrain;
+
+    public TerrainChangeSet TerrainChanges { get; } = terrainChanges;
+
+    public IRainSource Rain { get; } = rain;
+
+    public RiverInflow River { get; } = river;
+
+    public RiverBoundary Boundary { get; } = boundary;
+
+    /// <summary>The cells a load left for the first input to send again.</summary>
+    internal LoadedBedEdits LoadedBed { get; } = new(mountedBed);
+}
+
+/// <summary>
+/// The cells whose effective bed a load found away from the one the solver was built on: the solver is mounted on the
+/// valley of the seed before the save is read, so the works of the save reach it as the edits of the first input
+/// after the load (historia 048; ADR-0029 criterion 4). The mounted bed is let go at that first input: it is 4 bytes
+/// a cell (16 MB at 4 km) and a load only enters a session that has not stepped.
+/// </summary>
+internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
+{
+    private IReadOnlyList<Elevation>? _mountedBed = mountedBed;
+    private CellIndex[] _pending = [];
+
+    /// <summary>Whether the mounted bed has one elevation per cell of <paramref name="shape"/>.</summary>
+    public bool IsOf(GridShape shape) => _mountedBed?.Count == shape.CellCount;
+
+    // Ascending by cell, so that the input is the same whatever the map.
+    public void NoteLoad(ITerrainReader terrain)
+    {
+        var mounted = _mountedBed
+            ?? throw new InvalidOperationException("A load enters a water that has not stepped yet.");
+        var cells = new List<CellIndex>();
+        for (var cell = 0; cell < mounted.Count; cell++)
+        {
+            var index = new CellIndex(cell);
+            if (terrain.Effective(index) != mounted[cell])
+            {
+                cells.Add(index);
+            }
+        }
+
+        _pending = [.. cells];
+    }
+
+    /// <summary>The cells noted by the last load, once; the mounted bed is no longer needed after it.</summary>
+    public CellIndex[] Take()
+    {
+        _mountedBed = null;
+        var pending = _pending;
+        _pending = [];
+        return pending;
+    }
+}
 
 /// <summary>Water a system asks to put back in a cell, out of what it withdrew and has not returned.</summary>
 public readonly record struct WaterReturn(CellIndex Cell, int System, long Requester, int Units);
@@ -283,6 +342,11 @@ public sealed class WaterProcesses
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(cellStates);
         ArgumentNullException.ThrowIfNull(moisture);
+        if (!sources.LoadedBed.IsOf(sources.Terrain.Shape))
+        {
+            throw new ArgumentException("The mounted bed is not of the grid of the terrain.", nameof(sources));
+        }
+
         CellStates = cellStates;
         Requests = new WaterRequests(water.Ledger);
 
@@ -333,11 +397,21 @@ public sealed class WaterProcesses
             };
         }
 
-        // A set published by an earlier step was already used by it.
-        private IReadOnlyList<BedElevationEdit> EditsOf(long step) =>
-            sources.TerrainChanges.Step == step
-                ? WaterElevationEdits.From(sources.Terrain, sources.TerrainChanges.ChangedCells)
-                : [];
+        // A set published by an earlier step was already used by it. What a load left goes with the first one.
+        private IReadOnlyList<BedElevationEdit> EditsOf(long step)
+        {
+            var resent = sources.LoadedBed.Take();
+            var changed = sources.TerrainChanges.Step == step
+                ? sources.TerrainChanges.ChangedCells
+                : ReadOnlySpan<CellIndex>.Empty;
+
+            if (resent.Length == 0)
+            {
+                return changed.IsEmpty ? [] : WaterElevationEdits.From(sources.Terrain, changed);
+            }
+
+            return WaterElevationEdits.From(sources.Terrain, [.. resent, .. changed]);
+        }
     }
 
     // 2b: the step k, planned with the summary of k − R. The queue to the main thread is attended inline here, as in
