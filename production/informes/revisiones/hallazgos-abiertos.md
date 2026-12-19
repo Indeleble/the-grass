@@ -77,9 +77,9 @@ Informe: `previa-r343-herramientas-018b-1a.md`. Los hallazgos de la rama se arre
 Informe: `2026-12-19-terraformacion-revision-independiente.md`. 0 serios, 4 medios, 9 menores. Decisión del usuario: los menores se apuntan y se valora arreglarlos.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| H1 | Muro hecho sin material (modo de validación) devuelve piedra al demolerlo | medio | terraformación 042 | Abierto (Lista) |
+| H1 | Muro hecho sin material (modo de validación) devuelve piedra al demolerlo | medio | terraformación 042 | Implementada e integrada (2026-12-19). Pendiente de redacción, con el usuario y `/propagate-design-change`: la regla 9 de la especificación (`especificacion.md:167`), CA-94a y CA-106 dicen que la piedra recuperada va al acopio más cercano; desde la 042 se queda libre en el almacén de donde salió su reserva; la ficha `historia-032-2-ejecutar-la-bajada.md:26` manda usar `StockpileSurplus.Recover`, que ya no existe. Se redacta junto con el cruce H3 |
 | H2 | El cierre al cancelar cuenta tierra de acopios mojados que luego no puede reservar | medio | terraformación 043 | Abierto (Lista) |
-| H3 | Nadie consume lo reservado: el relleno o muro terminado lo deja apartado en el acopio (latente, nadie emite `reserve_earth`) | medio (latente) | criterio en la primera historia de obras que emita `terraforming.reserve_earth` (puerto primero, práctica 6); mientras, no emitirlo en validación | Abierto (sin historia de obras todavía; recordar al crearla) |
+| H3 | Nadie consume lo reservado: el relleno o muro terminado lo deja apartado en el acopio (latente, nadie emite `reserve_earth`) | medio (latente) | criterio en la primera historia de obras que emita `terraforming.reserve_earth` (puerto primero, práctica 6); mientras, no emitirlo en validación | Abierto (sin historia de obras todavía; recordar al crearla). Añadido por la previa de r356: cuando las obras gasten la reserva del muro, demolerlo debe devolver al acopio lo gastado (la 042 solo libera la reserva); si no, esa piedra se perderá |
 | — | `LiveOutcrops.Cut` sin conectar: el volumen vivo del afloramiento no baja | medio | terraformación 044 | Abierto (Lista) |
 | H4, M1, M2, M3 | Redondeo por lote, `while` sin tope, umbral duplicado, carga de muros sin validar | menor | terraformación 045 (limpieza) | Abierto (Lista) |
 | H5, H6 | Procesos que recorren todos los tramos cada paso; vaciado sin sitio reintentado entero | menor | disparador de TD-463 / historia 023 (medir antes de tocar) | Abierto (apuntado) |
@@ -95,6 +95,43 @@ Informe: `2026-12-19-hidrologia-revision-independiente.md`. 1 serio, 1 medio, 6 
 | m1, m2 (parte barata) | Resto por cara sin validar al cargar; reservas por paso en el resumen y las llegadas | menor | hidrología 050 (limpieza) | Abierto (Lista) |
 | m3, m4, m5 | Hueco del acuífero por celda; agua superficial fuera de `WaterState`; resumen congelado de trozos quietos | menor | criterios CA-H032b-R1, CA-H036-R1 y CA-H032a-R1 | Abierto (criterios escritos) |
 | m6 | `TryTakeSummary` sin tope y `RequestSheet` de un paso pasado | menor | descartado (motivo en el informe) | Descartado |
+
+## Revisión independiente retroactiva de caminos desde la 003 (r357, 2026-12-19)
+Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 menores.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| M1 | Una T o una X sobre un tramo En reemplazo se pierde al terminar la obra nueva (`RoadPlanEvaluator.cs:240-246`) | medio | caminos 030 | Abierto (Lista) |
+| M2 | Dividir un tramo que sigue el terreno pone el nodo a cota lineal, fuera del perfil (`EditRoadHandlers.cs:262,280-293`; TD-480) | medio | caminos 031 | Abierto (Lista) |
+| m5, m6, m8 | Carga de la red sin validar; `RemoveSection` sin uso; separación al dividir | menor | caminos 032 (limpieza) | Abierto (Lista) |
+| m4 | `ChangedThisStep` no siempre ascendente | menor (latente) | criterio CA-H029e-R1 | Abierto (criterio escrito) |
+| m7, m9 | Mover nodo de pasarela terminada; `adjusted_height` con cota vieja | menor (latente) | criterios CA-H010d-R1 y R2 | Abierto (criterios escritos) |
+| m2, m3 | Coste por paso de `RoadWorkProcess` y `RoadFootprints.At` | menor | disparador de TD-463 y TD-469 (medir antes de tocar) | Abierto (apuntado) |
+| m1 | Deuda colgada de historias cerradas: reapuntar TD-465, 466, 477, 480, 496; cerrar TD-468 | contabilidad | la principal, registro de deuda | Abierto |
+| m10 | Mover un nodo conserva las flechas de los arcos: ¿la herramienta reajusta la curva antes del comando? | decisión | a confirmar con la herramienta | Abierto |
+| m11 | `ConnectivitySectors.ForEachCell` reserva un cierre por llamada | menor | descartado (motivo en el informe) | Descartado |
+
+## Revisión independiente retroactiva de generación del mapa (r358, 2026-12-19)
+Informe: `2026-12-19-generacion-revision-independiente.md`. 0 serios, 1 medio, 10 menores. Su riesgo está en los datos que no son los base (mods), no en el determinismo, que resiste.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| M1 | Las garantías nunca se comprueban con datos fuera de los base (CA-23 sin test): un mod con otros `niveles_terraza`, ramblas o meandros generaría valles sin red | medio | generación 034 (con m6, m7 y m8 como criterios) | Abierto (Lista) |
+| m1, m2 | Punto de inicio devuelve el ancla sin avisar; paso de las polilíneas a mano | menor | generación 035 (limpieza) | Abierto (Lista) |
+| m4, m5 | Trozo rehecho incompleto y sin uso; la partida no recibe el punto de inicio, formas, plantas ni polilíneas | menor | TD-518 y TD-517 (con disparador) | Apuntado en la deuda |
+| m6, m7, m8 | Perpendiculares, hash de referencia y vecinas del cauce solo en `valle-1` | menor | criterios de la 034 | Abierto (Lista) |
+| m3, m9, m10 | Constantes de ajuste de la rejilla; memoria a 8 km (D19); faltas sin diagnóstico | menor | descartados (motivo en el informe); m3: nombrarlas en ADR-0009 D14 la próxima vez que se toque | Descartado |
+| nota 030 | El tallado de las ramblas (`DryStreams.cs:88`) y la máscara del ruido (`NoiseMask.cs:65`) miden por el segmento recto: la 030 debe cambiar los dos a la vez | nota | generación 030 (Bloqueada) | Apuntado |
+
+## Revisión independiente retroactiva del render hecho (r363, 2026-12-19)
+Informe: `2026-12-19-render-hecho-revision-independiente.md`. 0 serios, 2 medios, 8 menores.
+| # | Hallazgo | Gravedad | Historia | Estado |
+|---|---|---|---|---|
+| 1 | La cota del agua de la cámara no la alimenta nadie (`CameraNode.cs:44-46`): «nunca bajo el agua» no actúa en el juego | medio | render 038 (antes o junto a render 026) | Abierto (Lista) |
+| 2 | `GroundUnder` elige el suelo contra el techo conservador del agua (3×3 trozos), no la superficie bajo el cursor (latente hasta el 1) | medio | render 038 | Abierto (Lista) |
+| 3, 4, 8 | Desplazamiento por bordes sin foco; `LineOfSight` a 1 m fijo y más allá del borde; `"no_tool"` duplicado | menor | render 039 (limpieza) | Abierto (Lista) |
+| 6, 10 | `Free()` inmediato del nodo anterior; dos clases `TerrainRenderGridTests` | menor | criterios CA-H036-R1 y R2 | Abierto (criterios escritos) |
+| 5 | Cuatro alturas del sombreador por el camino lento (`terrain_surface.gdshader:548-551`) | menor | medir con la sonda antes de decidir; descartar si no se nota | Abierto (apuntado) |
+| 7 | Valores de diseño de la marca de la órbita en el código (`PivotMarker.cs:10-12`) | menor | TD-519 (deuda: llevarlos a `data/` con la historia de colores de la interfaz) | Apuntado en la deuda |
+| 9 | Segunda instantánea completa tras `Built` no reconstruye | menor (latente) | descartado hasta que exista la carga en sesión | Descartado |
 
 ## Otros pendientes que salieron de sesiones (no son revisión)
 | Asunto | Historia | Estado |

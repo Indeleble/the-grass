@@ -65,6 +65,8 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 031 | Meandro abandonado y charca con forma natural | Lógica | Bloqueada | ADR-0009 |
 | 032 | Garantías sobre 100 semillas y línea base del soak con formas naturales | Integración | Bloqueada | ADR-0009 |
 | 033 | Claves de forma natural de ramblas y meandros en `data/` | Datos | Bloqueada | ADR-0009 |
+| 034 | [Matriz de extremos reducida de las garantías del valle (M1 de la revisión r358)](../stories/generacion-del-mapa/historia-034-matriz-de-extremos-reducida.md) | Lógica | Lista | ADR-0009 |
+| 035 | [Limpieza de la generación: punto de inicio y paso de las polilíneas (m1 y m2 de r358)](../stories/generacion-del-mapa/historia-035-limpieza-de-la-generacion.md) | Lógica | Lista | ADR-0009 |
 
 ## Dependencias
 - Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).

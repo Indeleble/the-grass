@@ -116,23 +116,6 @@ public sealed class StockpileSurplus(
         return new SurplusDeposit([.. filled.Select(stockpiles.OccupancyOf)], claiming.Committed);
     }
 
-    /// <summary>Leaves in the stockpiles the material of what is taken down in a cell.</summary>
-    /// <returns>The edits that close the stockpiles that received it.</returns>
-    public IReadOnlyList<TerrainEdit> Recover(
-        string resourceId, long quantity, CellIndex from, IStorageSites storage)
-    {
-        ArgumentNullException.ThrowIfNull(storage);
-        var filled = new SortedSet<StockpileId>();
-        foreach (var (target, share) in Spread(quantity, placement.CentreOf([from]), storage))
-        {
-            stockpiles.TryGet(target, out var stockpile);
-            storage.Enter(stockpile.Site, Lot.Create(materials.Resources, resourceId, share));
-            filled.Add(target);
-        }
-
-        return [.. filled.Select(stockpiles.OccupancyOf)];
-    }
-
     // The stockpiles that take an amount and how much each, the nearest first. Lazy on purpose: the room of the
     // next one is only known once the share before it is in.
     private IEnumerable<(StockpileId Target, long Quantity)> Spread(
