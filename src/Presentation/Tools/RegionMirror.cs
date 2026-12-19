@@ -111,7 +111,7 @@ public sealed class RegionMirror
 
     /// <summary>As <see cref="Take"/>, for a caller that has already checked that the chunk has arrived and is not too
     /// deep: the depth is checked once per chunk, not again here.</summary>
-    public CapturedChunk TakeChecked(int chunk)
+    internal CapturedChunk TakeChecked(int chunk)
     {
         var versions = VersionsOf(chunk);
         if (_taken.TryGetValue(chunk, out var known) && known.Versions == versions)
