@@ -138,6 +138,9 @@ msgstr "It runs along an existing road and reuses it"
 msgid "tools.reason.unfinished_road"
 msgstr "The road it joins is not finished yet"
 
+msgid "tools.reason.road_being_replaced"
+msgstr "The road it joins is going to be replaced"
+
 msgid "tools.reason.off_map"
 msgstr "It leaves the map"
 

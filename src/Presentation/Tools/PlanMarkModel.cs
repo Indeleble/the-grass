@@ -48,6 +48,7 @@ public sealed class PlanMarkModel(ToolPlan plan)
         [RoadPlanReasons.JoinedNode] = new("tools.reason.joined_node"),
         [RoadPlanReasons.ReusedRoad] = new("tools.reason.reused_road"),
         [RoadPlanReasons.UnfinishedRoad] = new("tools.reason.unfinished_road"),
+        [RoadPlanReasons.RoadBeingReplaced] = new("tools.reason.road_being_replaced"),
         [RoadPlanReasons.OffMap] = new("tools.reason.off_map"),
     };
 

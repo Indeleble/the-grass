@@ -101,7 +101,7 @@ Informe: `2026-12-19-hidrologia-revision-independiente.md`. 1 serio, 1 medio, 6 
 Informe: `2026-12-19-caminos-revision-independiente.md`. 0 serios, 2 medios, 11 menores.
 | # | Hallazgo | Gravedad | Historia | Estado |
 |---|---|---|---|---|
-| M1 | Una T o una X sobre un tramo En reemplazo se pierde al terminar la obra nueva (`RoadPlanEvaluator.cs:240-246`) | medio | caminos 030 | Abierto (Lista) |
+| M1 | Una T o una X sobre un tramo En reemplazo se pierde al terminar la obra nueva (`RoadPlanEvaluator.cs:240-246`) | medio | caminos 030 | Cerrado por 030 (integrada 2026-12-19, tras revisión previa que añadió el caso del nodo B y el código `road_being_replaced`; glosario al día) |
 | M2 | Dividir un tramo que sigue el terreno pone el nodo a cota lineal, fuera del perfil (`EditRoadHandlers.cs:262,280-293`; TD-480) | medio | caminos 031 | Abierto (Lista) |
 | m5, m6, m8 | Carga de la red sin validar; `RemoveSection` sin uso; separación al dividir | menor | caminos 032 (limpieza) | Abierto (Lista) |
 | m4 | `ChangedThisStep` no siempre ascendente | menor (latente) | criterio CA-H029e-R1 | Abierto (criterio escrito) |
