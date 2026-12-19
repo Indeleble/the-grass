@@ -236,14 +236,40 @@ internal sealed partial class RoadPlanChecks
         || point.X > (long)_shape.WidthCells * GridResolve.CellSizeMm
         || point.Z > (long)_shape.HeightCells * GridResolve.CellSizeMm;
 
-    // A T or an X on a section whose works are not over is not built (D78).
-    private IEnumerable<ClassedReason> CutsOfUnfinishedRoads(int section, int stop) =>
-        new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] }
-            .Where(end => end.Kind == RoadStopKind.OnSection)
-            .Select(end => _roads.Section(new RoadSectionId(end.EntityId)))
-            .Where(cut => cut.Condition.State is RoadSectionState.ConfirmedNotStarted
+    // A T or an X on a section whose works are not over, or that is waiting to be replaced, is not built
+    // (D78): splitting it would leave the parts waiting for the replacement and the new road without its junction.
+    private IEnumerable<ClassedReason> CutsOfUnfinishedRoads(int section, int stop)
+    {
+        var ends = new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] };
+        var cuts = ends.Where(end => end.Kind == RoadStopKind.OnSection)
+            .Select(end => _roads.Section(new RoadSectionId(end.EntityId)));
+
+        return cuts.Where(cut => cut.Condition.State is RoadSectionState.ConfirmedNotStarted
                 or RoadSectionState.UnderConstruction or RoadSectionState.Blocked)
-            .Select(cut => ClassedReason.NotBuildable(RoadPlanReasons.UnfinishedRoad, cut.Id.Value));
+            .Select(cut => ClassedReason.NotBuildable(RoadPlanReasons.UnfinishedRoad, cut.Id.Value))
+            .Concat(JoinsOfReplacedRoads(cuts, ends));
+    }
+
+    // A junction on a section being replaced, or at a node where it is the only live section, is left
+    // without its road once the replacement ends the works (D78).
+    private IEnumerable<ClassedReason> JoinsOfReplacedRoads(IEnumerable<RoadSection> cuts, RoadStop[] ends) =>
+        cuts.Where(IsBeingReplaced)
+            .Concat(ends.Where(end => end.Kind == RoadStopKind.ExistingNode).SelectMany(OnlyReplacedAt))
+            .DistinctBy(replaced => replaced.Id)
+            .Select(replaced => ClassedReason.NotBuildable(RoadPlanReasons.RoadBeingReplaced, replaced.Id.Value));
+
+    private static bool IsBeingReplaced(RoadSection road) => road.Condition.State == RoadSectionState.BeingReplaced;
+
+    private IEnumerable<RoadSection> OnlyReplacedAt(RoadStop node)
+    {
+        var id = new RoadNodeId(node.EntityId);
+        var live = _roads.SectionsNear(new(node.Position.X - 1, node.Position.Z - 1), new(node.Position.X + 1, node.Position.Z + 1))
+            .Select(_roads.Section)
+            .Where(road => road.Start == id || road.End == id)
+            .ToList();
+
+        return live.All(IsBeingReplaced) ? live : [];
+    }
 
     private StripSource StripSourceOf(int section) => new(
         _topology[section].Axis.AsMemory(),
@@ -266,7 +292,9 @@ internal sealed partial class RoadPlanChecks
 
         if (_reused[section][stop] is { } reused)
         {
-            return [ClassedReason.Adjusted(RoadPlanReasons.ReusedRoad, reused.Value)];
+            return _roads.Section(reused) is { } road && IsBeingReplaced(road)
+                ? [ClassedReason.NotBuildable(RoadPlanReasons.RoadBeingReplaced, reused.Value)]
+                : [ClassedReason.Adjusted(RoadPlanReasons.ReusedRoad, reused.Value)];
         }
 
         return Ring(section, stop).Concat(Overlaps(section, stop)).Concat(CutsOfUnfinishedRoads(section, stop));

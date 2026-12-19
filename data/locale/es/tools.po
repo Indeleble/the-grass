@@ -138,6 +138,9 @@ msgstr "Sigue un camino existente y lo reutiliza"
 msgid "tools.reason.unfinished_road"
 msgstr "El camino al que se une aún no está terminado"
 
+msgid "tools.reason.road_being_replaced"
+msgstr "El camino al que se une va a ser sustituido"
+
 msgid "tools.reason.off_map"
 msgstr "Sale del mapa"
 
