@@ -55,7 +55,9 @@ Captura (CA-H018a-5): no intentada, porque el código aún no está aprobado. Qu
 ## Evidencias
 **Exigido**: presentación pura: captura con godot-mcp-runtime revisada por el usuario (excepción TDD de CLAUDE.md).
 
-**Verde**: build sin warnings, `dotnet format` limpio, batería rápida en verde, lentas de `Content` y `Session` en verde, `comprobar-premisas` sin hallazgos. Los textos en/es tienen su propio test (commits `test` antes de `feat`).
+**Fallo inicial**: N/A para el dibujo (presentación pura, se verifica con captura). Los textos y el modelo sí tienen test previo: `test(herramientas-018a-2)` de los `.po` (falta la clave de cada motivo/clase) y `test(herramientas-018a-2a)` de `PlanMarkModelTests` (ver su ficha).
+
+**Verde final**: build sin warnings, `dotnet format` limpio, batería rápida en verde, lentas de `Content` y `Session` en verde, `comprobar-premisas` sin hallazgos. Los textos en/es tienen su propio test (commits `test` antes de `feat`).
 
 **Captura CA-H018a-5: PENDIENTE** (el puente del MCP no enlaza desde worktrees; no se da por hecha). Qué debe mirar el usuario, llamando a `ShowSample` con `mixed`, `calculating` y `failed` sobre un plano de varios trazos: «mixed»: parte construible azul lisa, con problema roja con aspas, con aviso ámbar con rayas, cada una con su texto de clase y motivo encima; «calculating»: gris con puntos y «calculando»; «failed»: gris con puntos y el texto de consulta fallida. Que el texto se lea sin depender del color y cambie al cambiar de idioma.
 
