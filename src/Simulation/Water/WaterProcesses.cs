@@ -89,6 +89,9 @@ public readonly record struct WaterTransferRejection(WaterTransfer Transfer, str
 {
     /// <summary>Another transfer of the same source, system and requester went to another destination.</summary>
     public const string SourceRepeated = "water.transfer_source_repeated";
+
+    /// <summary>Its units, added to those of the same key, do not fit in an int (historia 050).</summary>
+    public const string UnitsOverflow = "water.transfer_units_overflow";
 }
 
 /// <summary>
@@ -113,6 +116,12 @@ public sealed class WaterRequests
     /// it is neither saved nor hashed.
     /// </summary>
     public IReadOnlyList<WaterTransferRejection> RejectedTransfers { get; private set; } = [];
+
+    /// <summary>
+    /// The withdrawals, deposits and returns the last close left out because their units, added to those of the same
+    /// key, did not fit in an int (historia 050). A diagnostic, neither saved nor hashed.
+    /// </summary>
+    public int OverflowedRequests { get; private set; }
 
     public void Withdraw(WaterWithdrawal withdrawal)
     {
