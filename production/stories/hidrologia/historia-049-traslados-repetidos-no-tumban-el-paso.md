@@ -38,24 +38,32 @@ Con error: 5, Superado: 0, Total: 5
 ```
 El paso cae en `WaterStepInput.Transfers` por la clave repetida, tras haber cerrado ya las devoluciones.
 
-Corrección del test (80425b1f, antes del `fix`): el primero que queda es el de menor índice de destino; los nombres de las celdas del test estaban al revés.
+Corrección del test (5a1628f9, antes del `fix`): el primero que queda es el de menor índice de destino; los nombres de las celdas del test estaban al revés.
 
-**Verde final** (tras el `fix` fdab3e01):
-- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TheGrass.Simulation.Tests.Water.Water" -m:1`: 207/207.
-- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Simulation 8690/8690, Presentation 1870/1870.
+Test de tres destinos (84de24b7, m3 de la revisión previa): `ThreeDestinations_KeepTheLowest_AndRejectTheOtherTwo`, tres órdenes de llegada. Pasa con el código del `fix`; comprobado por mutación y revertido: si el filtro solo rechaza tras un aceptado (`&& rejected.Count == 0`), cae 3/3 con `ArgumentException: Transfers is not in canonical order at position 1`; si el orden canónico pone el destino al revés, cae 3/3 con `Assert.Equal` (queda el de mayor destino).
+
+**Verde final** (tras el `fix` f62234aa y los arreglos de la revisión previa):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~TheGrass.Simulation.Tests.Water.Water" -m:1`: 210/210.
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` (con `main` fusionado): Simulation 8693/8693, Presentation 1870/1870.
 - Lentas: `Category=Slow&(FullyQualifiedName~.Water.|FullyQualifiedName~.Session)`: 51/51.
 - `dotnet format TheGrass.sln --verify-no-changes`: sin cambios. Build sin warnings.
 - `tools/comprobar-premisas.ps1 -Ruta src/Simulation/Water/WaterProcesses.cs`: sin hallazgos.
 - Hash con SimCli: no medido en la sesión (lo mide la principal).
 
 ## Revisión de código
-Fecha: 2026-12-19 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `WaterProcesses.cs` (autorrevisión; falta la independiente previa a integrar)
+Fecha: 2026-12-19 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `WaterProcesses.cs` (autorrevisión; independiente previa abajo)
 1. Nadie lee todavía `RejectedTransfers` — Consecuencia: un sistema que repite traslados sin querer solo se ve en tests — Propuesta: al montar acequias o riego, volcarlo al diagnóstico de SimCli o a `RejectionCounters` (historia del montaje).
 2. `OneDestinationPerKey` reserva dos listas por cierre aunque no haya traslados — Consecuencia: basura pequeña una vez por paso, no en un bucle interno — Propuesta: si un perfil lo señala, devolver `[]` sin reservar cuando no hay rechazos.
 3. Lo mismo podría pasar con retiradas o devoluciones — Consecuencia: ninguna; sus claves de fusión y de `WaterStepInput` coinciden (celda, sistema, solicitante), así que se suman y no se repiten — Propuesta: nada.
+
+Revisión independiente previa (`production/informes/revisiones/previa-r372-hidrologia-049.md`, CON DEFECTOS, 3 menores), arreglos en la rama el 2026-12-19:
+- m1, la ficha citaba hashes reescritos: ahora cita `5a1628f9` y `f62234aa`, los de la rama.
+- m2, línea de 185 caracteres en el resumen de `WaterRequests`: partida (d1cad2e6, `style`, sin cambio de comportamiento; `dotnet format` limpio).
+- m3, sin test de tres traslados de la misma clave: `ThreeDestinations_KeepTheLowest_AndRejectTheOtherTwo` (84de24b7), con mutación anotada en Evidencias.
+Pendiente: repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (pendiente de la principal: día 1, semilla 1; el hash sin repeticiones no debería cambiar)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
-- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración. (autorrevisión hecha; falta la independiente)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración. (autorrevisión hecha; independiente hecha y sus 3 menores arreglados, falta su repaso)
