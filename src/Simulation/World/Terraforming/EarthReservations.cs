@@ -37,7 +37,11 @@ public sealed class EarthReservations(
     // An amount of one lot: for earth in units of thickness over a cell, for a wall in the amount of the lot, with
     // no substrate nor soil to tell.
     private readonly record struct Candidate(
-        SiteId Site, LotVariant Variant, byte Substrate, bool HasSoil, long Units, SegmentId Cut = default);
+        SiteId Site, LotVariant Variant, byte Substrate, bool HasSoil, long Units, SegmentId Cut = default)
+    {
+        // For earth: what each cut keeps of the lot, in cubic centimetres (the default cut for free earth).
+        public ImmutableArray<EarthSource> Pieces { get; init; } = [];
+    }
 
     internal ExcavatedMaterials Materials => materials;
 
@@ -72,9 +76,7 @@ public sealed class EarthReservations(
         var bareForBottom = Math.Min(bareHave, bareNeed);
         var soil = Draw(candidates.Where(one => one.HasSoil), soilForTop + bareNeed - bareForBottom);
         var bare = Draw(candidates.Where(one => !one.HasSoil), bareForBottom + soilNeed - soilForTop);
-        var sources = soil.Concat(bare)
-            .Select(one => new EarthSource(one.Site, one.Variant, one.Units * CubicCentimetresPerUnit, one.Cut))
-            .ToImmutableArray();
+        var sources = soil.Concat(bare).SelectMany(SourcesOf).ToImmutableArray();
         SetAside(sources, storage, group);
         return new EarthReservation(Lay(fill, new Heap(soil), new Heap(bare), soilForTop, bareForBottom), sources);
     }
@@ -155,15 +157,16 @@ public sealed class EarthReservations(
         var sources = placement.SourcesNear(centre)
             .Select(id => (Lots: stockpiles.LotsOf(id), Site: SiteOf(id)))
             .ToList();
-        var candidates = new List<Candidate>();
+        var pieces = new List<Candidate>();
         foreach (var kept in committed.Where(kept => kept.Variant.ResourceId == earth))
         {
-            candidates.AddRange(sources
+            pieces.AddRange(sources
                 .Where(source => source.Site == kept.Site)
                 .SelectMany(source => source.Lots.Where(lot => lot.Variant == kept.Variant))
-                .Select(lot => CandidateOf(kept.Site, lot, kept.Quantity) with { Cut = kept.Cut }));
+                .Select(lot => CandidateOf(kept.Site, lot, kept.Quantity) with { Pieces = [kept] }));
         }
 
+        var candidates = Joined(pieces);
         foreach (var (lots, site) in sources)
         {
             candidates.AddRange(lots
@@ -175,6 +178,49 @@ public sealed class EarthReservations(
         }
 
         return candidates;
+    }
+
+    // What several cuts keep of one lot is one candidate: the units are counted on the sum, not cut by cut, so that
+    // two halves make a whole one. A candidate of less than a unit is no source.
+    private static List<Candidate> Joined(List<Candidate> pieces)
+    {
+        var joined = new List<Candidate>();
+        foreach (var piece in pieces)
+        {
+            var at = joined.FindIndex(one => one.Site == piece.Site && one.Variant == piece.Variant);
+            if (at < 0)
+            {
+                joined.Add(piece);
+            }
+            else
+            {
+                joined[at] = joined[at] with { Pieces = joined[at].Pieces.AddRange(piece.Pieces) };
+            }
+        }
+
+        return
+        [
+            .. joined
+                .Select(one => one with { Units = one.Pieces.Sum(part => part.Quantity) / CubicCentimetresPerUnit })
+                .Where(one => one.Units > 0),
+        ];
+    }
+
+    // The units drawn of a candidate, in cubic centimetres, taken from its pieces in order.
+    private static IEnumerable<EarthSource> SourcesOf(Candidate drawn)
+    {
+        var left = drawn.Units * CubicCentimetresPerUnit;
+        foreach (var piece in drawn.Pieces)
+        {
+            if (left == 0)
+            {
+                yield break;
+            }
+
+            var taken = Math.Min(left, piece.Quantity);
+            yield return piece with { Quantity = taken };
+            left -= taken;
+        }
     }
 
     private SiteId SiteOf(StockpileId id)
@@ -192,7 +238,10 @@ public sealed class EarthReservations(
             lot.Variant,
             checked((byte)substrate),
             values["soil"] == "with",
-            quantity / CubicCentimetresPerUnit);
+            quantity / CubicCentimetresPerUnit)
+        {
+            Pieces = [new EarthSource(site, lot.Variant, quantity)],
+        };
     }
 
     private static List<Candidate> Draw(IEnumerable<Candidate> candidates, long units)

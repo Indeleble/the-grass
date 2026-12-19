@@ -314,7 +314,7 @@ public class EarthReservationTests
 
         Assert.Equal(1_200, available);
         Assert.NotNull(game.ReserveDirect(Cell(20, 20), (int)(available / 400), kept));
-        Assert.Null(game.ReserveDirect(Cell(21, 20), 1, kept));
+        Assert.Null(game.ReserveDirect(Cell(21, 20), 1, []));
     }
 
     [Fact]
