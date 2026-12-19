@@ -43,5 +43,20 @@ Sesión de solo lectura r330. Diff `main...sesion/r324-herramientas-018a-2` (11 
 - El límite de superficies de `ImmediateMesh` con muchos trazos: ya pasaba en la 018a-1 (una superficie por trazo).
 - La captura CA-H018a-5 pendiente no cuenta como hallazgo: solo la puede revisar el usuario.
 
+## Repaso (r333, 2026-12-19)
+Solo lectura de `fa6a60b5..sesion/r324-herramientas-018a-2` (`bd2c7a37`..`945e0573`). No he compilado: lo he razonado con `Godot.NET.Sdk/4.7.2` (`Sdk.props:12`, `Sdk.targets:19-21`) y con `TheGrass.sln`.
+1. **Cerrado.** `PlanMarkModel.cs:84` exige `Version == _plan.Version`, igual que `CurrentEvaluation`. El test `AFailureForAnotherVersionOfThePlan_SaysCalculating_NotFailed` va antes (`bd2c7a37`) y la ficha anota su fallo con la aserción.
+2. **Cerrado.** `TOOLS` solo existe en `Debug`, y en `Debug` Presentation tiene `DEBUG`. En `ExportDebug`, `ExportRelease` y `Release` del proyecto suelto, `ShowSample` no se compila. Hay un defecto que sigue la misma pista: el N1.
+3. **Cerrado.** Las UV van con `u` a lo largo y `v` de través (`PlanDrawing.cs:97-98`), así que `y % 4 < 2` da rayas a lo largo del trazo. Se distinguen de los puntos de «desconocida» y de las aspas de «no construible», y el texto sigue encima. Falta la captura (la ve el usuario).
+4. **Cerrado.** `## Evidencias` de la 018a-2 anota `ecc2fabb` y `3632ac66` con `git bisect skip`.
+5. **Cerrado.** `## Bloqueo` queda como histórico y `## Archivos` lista `PlanMarkSamples.cs`. El recuento lo recojo en N2.
+6. **Cerrado con el test.** El arreglo pedido eran el test cruzado y una constante con nombre en las muestras, y están las dos cosas. `TheModelAndTheAssemblerAgreeOnWhichStrokesAreParts` usa el `RoadPlanAssembler` real con un trazo de un punto terminado y otro en curso, y falla si el ensamblador pasa a 1 o a 3. Por eso no exijo hacer pública la constante del ensamblador: queda como mejora opcional para la principal, porque toca `src/Simulation/Preview/` y esas rutas no están reclamadas.
+
+Nuevos:
+- N1. **Menor**, `src/Presentation/Tools/PlanMarkSamples.cs:1` (`#if DEBUG`), con `RoadToolNode.cs:91` y `PlanMarkModelTests.cs:172`. En `TheGrass.sln`, la configuración `Release` compila Game como `Debug` (`A72E76E0….Release = Debug`) y Presentation como `Release`. Con `dotnet build TheGrass.sln -c Release`, Game tiene `TOOLS` pero Presentation no tiene `PlanMarkSamples`, y eso da CS0103. El test nuevo también lo usa sin guarda: `dotnet test -c Release` no compila Presentation.Tests. Ningún script del repositorio compila en Release, así que la batería no lo ve. Lo he razonado con el mapeo de la solución, sin compilar. Arreglo de una línea: quitar `#if DEBUG`/`#endif` de `PlanMarkSamples.cs`. Es puro y sin Godot, y la entrada sigue cerrada por `#if TOOLS` en Game. Después, ajustar el comentario de `RoadToolNode.cs:92` y la frase «solo `#if DEBUG`» de la ficha 018a-2.
+- N2. **Menor**, ficha 018a-2, `## Archivos`: dice «Producción: 5» y lista 6 rutas. Arreglo: poner 6 y anotar que `PlanMarkModel.cs` es de la 018a-2a y aquí solo lo toca el arreglo 1.
+- Descartado: `e025cf17` mezcla el arreglo 1 (conducta) con el cambio de nombre de la constante (refactor). Separarlos exige reescribir la historia, y eso está prohibido. El refactor son 3 líneas sin cambio de conducta y lo cubren los tests. La principal puede fusionar con `--squash` si quiere.
+- Sin defectos: el comentario de `PlanDrawing.cs:31-32` coincide con las tramas, y el test cruzado con el ensamblador no depende ni de `TOOLS` ni de `DEBUG`.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
+Hallazgos abiertos: 2
