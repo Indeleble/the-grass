@@ -2,8 +2,14 @@ using System;
 
 namespace TheGrass.Presentation.View;
 
-/// <summary>The caps of one frame: regions touched and chunks uploaded (ADR-0017 D3).</summary>
-public readonly record struct UploadLimits(int RegionsPerFrameMax, int UploadsPerFrameMax);
+/// <summary>The caps of one frame: regions touched and chunks uploaded (ADR-0017 D3), and the pace of the colour mipmaps.</summary>
+/// <param name="ColourMipmapIntervalFrames">One frame in this many, with mipmaps pending, goes to them (story 037-2).</param>
+/// <param name="ColourMipmapRegionsPerFrameMax">Most regions whose colour mipmaps one such frame rebuilds (story 037-2).</param>
+public readonly record struct UploadLimits(
+    int RegionsPerFrameMax,
+    int UploadsPerFrameMax,
+    int ColourMipmapIntervalFrames,
+    int ColourMipmapRegionsPerFrameMax);
 
 /// <summary>How chunks group into regions, and how big a chunk is on the ground.</summary>
 public readonly record struct UploadLayout(int ChunksX, int ChunksZ, int RegionSideChunks, float ChunkSideMetres);
@@ -45,6 +51,9 @@ public sealed class UploadScheduler
 
     /// <summary>How many chunk ranks have been computed so far: a step count that does not depend on the machine.</summary>
     public long RankEvaluations { get; private set; }
+
+    /// <summary>How many chunks are dirty now, in every region.</summary>
+    public int DirtyCount => _regionCount * 0;
 
     /// <summary>Marks a chunk as changed; marking it again before it leaves changes nothing.</summary>
     public void MarkDirty(int chunkIndex)

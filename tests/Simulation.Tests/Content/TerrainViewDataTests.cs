@@ -68,6 +68,49 @@ public sealed class TerrainViewDataTests : IDisposable
         Assert.Contains(cap, error.Key + error.Reason, StringComparison.Ordinal);
     }
 
+    // CA-H037-1-5
+    [Fact]
+    public void BaseData_TerrainView_HasThePaceOfTheColourMipmaps()
+    {
+        var view = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
+
+        Assert.Equal(8, view.ColourMipmapIntervalFrames);
+        Assert.Equal(1, view.ColourMipmapRegionsPerFrameMax);
+    }
+
+    // CA-H037-1-5
+    [Fact]
+    public void Load_ColourMipmapIntervalChangedInData_IsWhatTheViewReads()
+    {
+        var copy = Directory.CreateTempSubdirectory("thegrass-data-copy-");
+        try
+        {
+            CopyFolder(DataFolderTests.Find(), copy.FullName);
+            var path = Path.Combine(copy.FullName, TerrainViewBinding.DataPath);
+            File.WriteAllText(path, File.ReadAllText(path).Replace("\"colour_mipmap_interval_frames\": 8", "\"colour_mipmap_interval_frames\": 5", StringComparison.Ordinal));
+
+            var view = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(copy.FullName));
+
+            Assert.Equal(5, view.ColourMipmapIntervalFrames);
+        }
+        finally
+        {
+            copy.Delete(recursive: true);
+        }
+    }
+
+    // CA-H037-1-5: an interval of 1 would send every frame to the mipmaps, and none to the chunks.
+    [Theory]
+    [InlineData("colour_mipmap_interval_frames", 1)]
+    [InlineData("colour_mipmap_interval_frames", 0)]
+    [InlineData("colour_mipmap_regions_per_frame_max", 0)]
+    public void Load_ColourMipmapPaceBelowItsMinimum_IsRejectedNamingIt(string name, int value)
+    {
+        var error = Assert.Single(Failure(Write(mipmapOverride: (name, value))).Errors);
+
+        Assert.Equal(name, error.Key.Split('.').Last());
+    }
+
     // CA-H023a-5
     [Fact]
     public void BaseData_TerrainView_HasTheRoadDrawing()
@@ -176,7 +219,7 @@ public sealed class TerrainViewDataTests : IDisposable
     private static string Colours(System.Collections.Generic.IEnumerable<string> ids) =>
         string.Join(",", ids.Select(id => $$"""{ "substrate": "{{id}}", "colour": "#808080" }"""));
 
-    private string Write(string? colours = null, string? zeroed = null, string? missing = null, string? badColour = null)
+    private string Write(string? colours = null, string? zeroed = null, string? missing = null, string? badColour = null, (string Name, int Value)? mipmapOverride = null)
     {
         string Budget(string name, int value) =>
             name == missing ? string.Empty : $"\"{name}\": {(zeroed == name ? 0 : value)},";
@@ -208,12 +251,29 @@ public sealed class TerrainViewDataTests : IDisposable
                   {{Budget("road_pattern_step_mm", 1000)}}
                   {{Budget("road_edge_width_mm", 150)}}
                   {{Budget("road_tiles_per_frame_max", 2)}}
+                  {{MipmapPace(mipmapOverride)}}
                   "substrate_colours": [{{colours ?? Colours(Substrates)}}]
                 }
               ]
             }
             """);
         return path;
+    }
+
+    private static string MipmapPace((string Name, int Value)? pace) =>
+        pace is { } set ? $"\"{set.Name}\": {set.Value}," : string.Empty;
+
+    private static void CopyFolder(string from, string to)
+    {
+        foreach (var directory in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
+        {
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, directory)));
+        }
+
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            File.Copy(file, Path.Combine(to, Path.GetRelativePath(from, file)));
+        }
     }
 
     private void Copy(string relative)

@@ -87,7 +87,7 @@ public partial class ValleyView : Node3D
         var layout = game.TerrainLayout;
         var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief, out var substrate);
         var view = BaseGameContent.TerrainView(game.Content);
-        var limits = new UploadLimits(view.RegionsPerFrameMax, view.UploadsPerFrameMax);
+        var limits = new UploadLimits(view.RegionsPerFrameMax, view.UploadsPerFrameMax, view.ColourMipmapIntervalFrames, view.ColourMipmapRegionsPerFrameMax);
         var colours = new TerrainColourFeed(
             substrate, SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds), _terrain);
 

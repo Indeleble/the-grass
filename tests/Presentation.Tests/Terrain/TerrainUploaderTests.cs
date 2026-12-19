@@ -19,7 +19,7 @@ public sealed class TerrainUploaderTests : IDisposable
     private static readonly LayerId Relief = new(1);
     private static readonly LayerId Substrate = new(2);
     private static readonly TerrainHeightLayout Layout = new(32, 32, ChunkSide, 2f);
-    private static readonly UploadLimits Limits = new(2, 32);
+    private static readonly UploadLimits Limits = new(2, 32, 8, 1);
     private static readonly UploadFocus Focus = new(new(16, 16), new(0, 0), new(64, 64));
     private static readonly PaintColour Clay = new(160, 96, 63);
     private static readonly PaintColour Rock = new(125, 122, 117);
