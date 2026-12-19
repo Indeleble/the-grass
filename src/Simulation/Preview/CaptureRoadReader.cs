@@ -41,7 +41,7 @@ public sealed class CaptureRoadReader : IRoadNetworkReader
             section.WidthMm,
             (RoadPlanMode)section.PlanMode,
             (RoadProfileMode)section.ProfileMode,
-            PolylineOf(_roads.Axis(id.Value).Span),
+            PolylineOf(_roads.Axis(id.Value).Span, section),
             new RoadSectionCondition(StateOf(section.State), section.HasStarted, section.IsCut));
     }
 
@@ -50,7 +50,9 @@ public sealed class CaptureRoadReader : IRoadNetworkReader
     public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
         [.. _roads.SectionsNear(min, max).Select(id => new RoadSectionId(id))];
 
-    private static Stroke PolylineOf(ReadOnlySpan<Mm2> axis)
+    // A stroke has two points at least: a published axis with fewer distinct ones (a section that never got its
+    // samples) is read as the straight line between the nodes the section joins.
+    private Stroke PolylineOf(ReadOnlySpan<Mm2> axis, PublishedRoadSection section)
     {
         var points = new List<StrokePoint>(axis.Length);
         foreach (var position in axis)
@@ -59,6 +61,11 @@ public sealed class CaptureRoadReader : IRoadNetworkReader
             {
                 points.Add(new StrokePoint(position));
             }
+        }
+
+        if (points.Count < 2)
+        {
+            points = [new(_roads.Node(section.Start).Position), new(_roads.Node(section.End).Position)];
         }
 
         return new Stroke(points.ToArray(), new Primitive[points.Count - 1]);

@@ -34,7 +34,7 @@ public sealed class RoadPlanController
     private readonly CaptureBuilder _capture;
     private readonly RoadToolWorld _world;
 
-    // Null if the game has no rules: nothing can be evaluated or sent.
+    // Null if the game has no rules or no road types: nothing can be evaluated or sent.
     private readonly RoadTool? _tool;
 
     private long _askedVersion = -1;
@@ -53,7 +53,7 @@ public sealed class RoadPlanController
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
         (_plan, _capture, _world) = (plan, capture, world);
-        _tool = world.Rules is { } rules ? ToolOf(rules, orders) : null;
+        _tool = world.Rules is { Types.IsDefaultOrEmpty: false } rules ? ToolOf(rules, orders) : null;
     }
 
     public ToolPlan Plan => _plan;
