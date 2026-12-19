@@ -11,7 +11,8 @@ public sealed record WaterViewParameters(
     double DeepColourDepthM,
     double ShallowOpacity,
     double DeepOpacity,
-    double EdgeFadeDepthM);
+    double EdgeFadeDepthM,
+    double SolverGpuBudgetMsPerFrame);
 
 /// <summary>What the presentation needs to draw the water.</summary>
 /// <param name="VisibleMinDepthM">The least depth that is seen as water, owned by hydrology.</param>
@@ -42,7 +43,8 @@ public static class WaterViewBinding
             Number(values, "deep_colour_depth_m"),
             Number(values, "shallow_opacity"),
             Number(values, "deep_opacity"),
-            Number(values, "edge_fade_depth_m"));
+            Number(values, "edge_fade_depth_m"),
+            Number(values, "solver_gpu_budget_ms_per_frame"));
     }
 
     // Read as decimal so that '0.1' is exactly that text and not a nearby binary value, then widened.

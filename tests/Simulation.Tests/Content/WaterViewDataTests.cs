@@ -4,6 +4,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using TheGrass.Content;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Content;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
@@ -25,8 +27,51 @@ public sealed class WaterViewDataTests : IDisposable
 
         Assert.Equal(
             new WaterViewParameters(
-                new TerrainColour(0x6f, 0x9a, 0xa0), new TerrainColour(0x12, 0x33, 0x3d), 1.5, 0.45, 0.9, 0.05),
+                new TerrainColour(0x6f, 0x9a, 0xa0), new TerrainColour(0x12, 0x33, 0x3d), 1.5, 0.45, 0.9, 0.05, 2.8),
             view.Parameters);
+    }
+
+    // The cap of D123 for the refresh and the surface; it is a decision of the design, not a datum of the water.
+    private const decimal RefreshAndSurfaceCapMs = 1.2m;
+
+    // CA-HID046-7
+    [Fact]
+    public void BaseData_SolverBudget_PlusTheRefreshCap_FitsTheBudgetOfTheWater()
+    {
+        var loaded = BaseGameContent.LoadWithPresentation(DataFolderTests.Find());
+        var solverMs = BaseGameContent.WaterView(loaded).Parameters.SolverGpuBudgetMsPerFrame;
+        var core = (IContentTable<WaterCoreParameters>)loaded.Content.Tables[WaterCoreBinding.Name];
+        var waterMs = core.Get(core.IdOf(WaterCoreBinding.Name)).GpuBudgetMsPerFrame;
+
+        // Decimal, so that 2.8 + 1.2 is exactly 4 and not a nearby binary value.
+        var total = Ratio.ParseDecimal(((decimal)solverMs + RefreshAndSurfaceCapMs).ToString(CultureInfo.InvariantCulture));
+
+        Assert.True(total <= waterMs, $"{total} ms is over the {waterMs} ms of the water");
+    }
+
+    // CA-HID046-7: absent or not positive, rejected naming the key.
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    public void Load_SolverBudgetNotPositive_IsRejectedNamingIt(string written)
+    {
+        var error = Assert.Single(Assert.Throws<ContentLoadException>(
+            () => LoaderOf("solver_gpu_budget_ms_per_frame", written).LoadWithMods()).Errors);
+
+        Assert.Equal("solver_gpu_budget_ms_per_frame", error.Key.Split('.', '/').Last());
+    }
+
+    // CA-HID046-7
+    [Fact]
+    public void Load_SolverBudgetAbsent_IsRejectedNamingIt()
+    {
+        var loader = LoaderOf("edge_fade_depth_m", "0.05");
+        Replace(WaterViewBinding.DataPath, ",\"solver_gpu_budget_ms_per_frame\": 2.8", "");
+
+        var errors = Assert.Throws<ContentLoadException>(() => loader.LoadWithMods()).Errors;
+
+        Assert.Contains(errors, error => error.Reason.Contains("solver_gpu_budget_ms_per_frame", StringComparison.Ordinal)
+            || error.Key.EndsWith("solver_gpu_budget_ms_per_frame", StringComparison.Ordinal));
     }
 
     // CA-H025-2
@@ -139,6 +184,7 @@ public sealed class WaterViewDataTests : IDisposable
             ["shallow_opacity"] = "0.45",
             ["deep_opacity"] = "0.9",
             ["edge_fade_depth_m"] = "0.05",
+            ["solver_gpu_budget_ms_per_frame"] = "2.8",
         };
         values[field] = written;
         var fields = string.Join(",", values.Select(pair => $"\"{pair.Key}\": {pair.Value}"));
