@@ -199,8 +199,9 @@ public sealed class BankElevation
                         continue;
                     }
 
+                    // A span, not an ArraySegment: the latter would take AddRange(IEnumerable) and be boxed by zone.
                     var zone = (int)((z * _columns) + x);
-                    into.AddRange(new ArraySegment<ChannelBankPoint>(
+                    into.AddRange(new ReadOnlySpan<ChannelBankPoint>(
                         _sorted, _firstOfZone[zone], _firstOfZone[zone + 1] - _firstOfZone[zone]));
                 }
             }
