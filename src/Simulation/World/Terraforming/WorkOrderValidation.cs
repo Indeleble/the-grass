@@ -76,8 +76,8 @@ public sealed class WorkOrderValidation
 
     internal TerraformingParameters Parameters => _parameters;
 
-    // The demolition of a wall edits the orders of the state, which no capture has; until a capture can
-    // demolish (story 015b-2) it is asked of a validation over the state only.
+    // The demolition of a wall edits the orders of the state, which no capture has: a capture does not demolish
+    // walls, and its validation never asks for this.
     internal WorkOrders Orders => _sites as WorkOrders
         ?? throw new InvalidOperationException("This validation does not read the orders of the state.");
 
