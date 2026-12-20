@@ -235,3 +235,16 @@ Informe: `previa-r467-destino-s7.md` (rama `sesion/r467-destino-s7`, sin integra
 | M3 | E18: propagaciones ya aplicadas; la fila apunta a OH5 y falta ADR-0016 E2 | medio | arreglo en r467 | Cerrado (r467 + repaso r472) |
 | M4 | G8 dice «sin TR»: existe TR-ohid-003 (ADR-0020 D6) | medio | arreglo en r467 | Cerrado (r467 + repaso r472) |
 | m1-m7 | OH10 debe citar E16; G5 usa G1/G4 mal; G13 debe citar la decisión del usuario; E11 describe un formato sustituido; E4 sobre `conducto_no_admitido`; OH5/OH7 «pendiente del glosario» ya resuelto; orden de OH13/OH14 | menor | arreglo en r467 | Cerrado (r467 + repaso r472) |
+
+## Previa de caminos 040 (r473, 2026-12-20)
+Informe: `previa-r464-caminos-040.md` (rama `sesion/r464-caminos-040`, sin integrar: se arregla en la rama).
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| M1 | La partición de la simulación corre en `_Process` (hilo principal) sin guardia; si lanza, el error se repite cada fotograma y el plano deja de dibujarse (el evaluador la corre dentro de `PreviewQuery`, que captura el fallo) | medio | arreglo en r464 con test | Abierto |
+| M2 | `PlanMarkModel` añade una tercera copia de la configuración del ensamblador (TD-527): si el controlador cambia de tipo o anchura, se colorearía una geometría distinta de la evaluada | medio | historia Lista de unificación (≤ 5 archivos, escrita por la principal) + descarte con motivo en la rama | Historia 058 (Bloqueada hasta integrar la 040); descarte en r464 con motivo | Abierto |
+| m1 | El orden de gravedad sale del enum; la ficha pone Desconocida como la menos grave | menor | decidir en r464 y corregir ficha o código | Abierto |
+| m2 | El triangulador lanza con contornos vacíos | menor | arreglo en r464 con test | Abierto |
+| m3 | El test de propiedad no cubre aristas partidas (el caso del valle) | menor | arreglo en r464 | Abierto |
+| m4 | `AddVertex` toma la posición local del nodo como si fuera del mundo | menor | arreglo en r464 con test | Abierto |
+| m5 | Cada clic reconstruye la malla dos veces enteras | menor | arreglo o descarte con motivo | Abierto |
+| m6 | Las plazas de los cruces no tienen puntos interiores: pueden hundirse o flotar en una ladera | menor | arreglo (puntos interiores) o descarte con motivo y captura en «qué debe mirar» | Abierto |
