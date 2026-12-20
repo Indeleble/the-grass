@@ -59,7 +59,7 @@ El imán al propio plano (043: `ToolOptions.Magnet` no se lee en ningún sitio);
 
 **Implementación**: `d9b2a40b`. `RoadPlanGraph.RingEdges` (las piezas de `min_ring` 1 y 2 con eje de 2 puntos o más, como `PlanEdge`; `Edges` igual que antes); `RoadPlanPieces.Of` las pasa al `Of` interno (parámetro nuevo, vacío por defecto) y `Partition` las dibuja con `AddStrip(…, isOfARing: true)` y `SegmentId` `ProvisionalId(set.Edges.Count + k)`, sin pasar por `PlanJunctionSet` (extremos en escuadra, nunca «bajo una plataforma»); `IsUnderOnePlatform` exige `Pieces is not null`.
 
-**Verde final** (en `9dfaee8d`): batería rápida y lentas como en la 066 (misma rama): Presentation **2025 correctas**; Simulation 8883 + el generador de la 039 arreglado en `9dfaee8d`; `Roads` 753 correctas; lentas `Roads|Geometry` 27 y `Tools` 4 correctas. Hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00): el juego no construye caminos en el día 1 y `Edges` no cambia.
+**Verde final** (en `9dfaee8d`): batería rápida y lentas como en la 066 (misma rama): Presentation **2025 correctas**; Simulation 8883 + el generador de la 039 arreglado en `9dfaee8d`; `Roads` 753 correctas; lentas `Roads|Geometry` 27 y `Tools` 4 correctas. Hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00, `85298827815ebb70` a las 24:00): el juego no construye caminos en el día 1 y `Edges` no cambia.
 
 ## Revisión de código
 Autorrevisión tras el filtro sin modelo (premisas sin hallazgos; batería rápida arriba). La independiente previa a integrar la reparte la principal.
