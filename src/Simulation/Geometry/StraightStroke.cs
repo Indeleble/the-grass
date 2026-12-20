@@ -19,7 +19,8 @@ public enum StraightVertex
 
     /// <summary>
     /// A turn so slight that the arc of the minimum radius would have a sagitta under the tolerance: the kink is
-    /// already within the tolerance of a curve of that radius, needs no arc and is built as drawn.
+    /// already within the tolerance of a curve of that radius, needs no arc and is built as drawn. Only with legs
+    /// of twice the reach of that arc at least: on shorter ones it is a kink, and it is rejected.
     /// </summary>
     Gentle,
 
@@ -65,9 +66,9 @@ public static class StraightStroke
             return StraightVertex.Aligned;
         }
 
-        if (IsGentle(corner, limits.Curve))
+        if (IsGentleTurn(corner, limits.Curve))
         {
-            return StraightVertex.Gentle;
+            return LeavesRoomForItsArc(corner, limits.Curve.MinRadiusMm) ? StraightVertex.Gentle : StraightVertex.Kink;
         }
 
         JunctionBranch[] branches = [new(0, corner.Before, widthMm), new(1, corner.After, widthMm)];
@@ -98,7 +99,7 @@ public static class StraightStroke
     // The arc of radius R through a turn θ has a sagitta of R (1 - cos θ/2), under the tolerance t when
     // cos θ > k / R² with k = 2 (R - t)² - R². With cos θ = a·b / |a||b|, squared to stay in integers. A turn of a
     // right angle or more is never gentle: its sagitta is 0.29 R at least, far over any tolerance of data/.
-    private static bool IsGentle(StraightCorner corner, CurveLimits curve)
+    private static bool IsGentleTurn(StraightCorner corner, CurveLimits curve)
     {
         var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
         var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
@@ -119,6 +120,20 @@ public static class StraightStroke
 
         return UInt256.Product((UInt128)(k * arriving.LengthSquared), (UInt128)(k * leaving.LengthSquared))
             .IsLessThan(UInt256.Product(cosine, cosine));
+    }
+
+    // A gentle turn is within the tolerance of its arc only if that arc fits: it reaches R tan(θ/2) along each leg,
+    // across / (lengths + along) times R. Each turn claims half of each leg at most, so that the slight turns of a
+    // chain of short legs, which add up to a curve tighter than R, never pass for one (previa r457 m5).
+    private static bool LeavesRoomForItsArc(StraightCorner corner, int radiusMm)
+    {
+        var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
+        var across = Int128.Abs(((Int128)arriving.X * leaving.Z) - ((Int128)arriving.Z * leaving.X));
+        var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
+        var lengths = (Int128)Exact.Root((UInt128)(arriving.LengthSquared * leaving.LengthSquared));
+        var shorter = Math.Min(arriving.Length(), leaving.Length());
+
+        return 2 * radiusMm * across <= shorter * (lengths + along);
     }
 
     private static List<Mm2> Distinct(ReadOnlySpan<Mm2> points)
@@ -146,8 +161,10 @@ public static class StraightStroke
         return fillets;
     }
 
+    // A gentle turn without room is a kink, but never rounded: its arc would have a sagitta under the tolerance,
+    // which the grid makes a line marked as adjusted (previa r457 S1). It is left as drawn, and rejected.
     private static Fillet? FilletOf(StraightCorner corner, int widthMm, StraightStrokeLimits limits) =>
-        Classify(corner, widthMm, limits) == StraightVertex.Kink
+        Classify(corner, widthMm, limits) == StraightVertex.Kink && !IsGentleTurn(corner, limits.Curve)
             ? Fillet.Round(corner.Before, corner.At, corner.After, limits.Curve.MinRadiusMm)
             : null;
 
