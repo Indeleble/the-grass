@@ -354,6 +354,9 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `fraccion_trabajo_desmantelar_pasarela` | `footbridge_dismantling_work_fraction` | C |
 | `nivel_pozo_seco_frac` (de obras hidráulicas) | `dry_well_level_fraction` | E |
 | `apertura_media` (de obras hidráulicas) | `half_opening_fraction` | E |
+| `perdida_local_conducto` (de obras hidráulicas; ADR-0020, anterior a ADR-0026) | `conduit_local_loss` | E |
+| `altura_conducto_m` (de obras hidráulicas; ADR-0020) | `conduit_height_m` | E |
+| `perdida_compuerta` (de obras hidráulicas; ADR-0020) | `gate_loss` | E |
 | `velocidad_base_m_s` (de transporte de colonos) | `base_speed_m_s` | C |
 
 **Senderos, tiempos, trabajo y materiales**
