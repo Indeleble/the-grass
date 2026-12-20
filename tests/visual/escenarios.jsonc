@@ -10,6 +10,8 @@
   "image_tolerance": { "channel_threshold": 8, "max_differing_percent": 0.5 },
   // Frames held before the steps and before the capture, besides waiting for the preview and the cut.
   "settle_frames": 30,
+  // The most frames a scenario waits for the preview and the cut; past it, the state is recorded as it is.
+  "max_wait_frames": 600,
   "cameras": {
     "top": { "distance_m": 120, "yaw_deg": 0, "pitch_deg": 90 },
     "perspective": { "distance_m": 160, "yaw_deg": 30, "pitch_deg": 40 },

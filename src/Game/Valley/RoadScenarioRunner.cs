@@ -129,15 +129,18 @@ public partial class RoadScenarioRunner : Node
         }
     }
 
-    // The camera is held still for the frames that settle a scenario, and for as long as the preview and the cut work.
+    // The camera is held still for the frames that settle a scenario, and while the preview and the cut work, up to a
+    // limit: with the clock paused a preview may never answer, and the parts are then recorded as unknown.
     private static IEnumerable<bool> Settle(RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario)
     {
-        for (var frame = 0; frame < set.SettleFrames || world.Marks.IsCutting || world.Feed.IsCalculating; frame++)
+        for (var frame = 0; frame < set.SettleFrames || (IsWorking(world) && frame < set.MaxWaitFrames); frame++)
         {
             Hold(world, scenario);
             yield return true;
         }
     }
+
+    private static bool IsWorking(RoadScenarioSetup world) => world.Marks.IsCutting || world.Feed.IsCalculating;
 
     private static IEnumerable<bool> Do(ScenarioStep step, RoadScenarioSetup world, RoadScenario scenario)
     {
@@ -218,6 +221,7 @@ public partial class RoadScenarioRunner : Node
         _anyDiffers |= numbers.Count > 0 || image.Differs;
         var verdict = numbers.Count > 0 || image.Differs ? "differs" : "OK";
         _summary.Add($"- {scenario.Id}: {verdict}, {image.Text}" + (numbers.Count > 0 ? "; " + string.Join("; ", numbers) : string.Empty));
+        GD.Print($"road scenarios: {scenario.Id} {verdict}");
     }
 
     private IReadOnlyList<string> NumberMismatches(RoadScenario scenario, PlanStateSnapshot state)

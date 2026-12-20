@@ -107,6 +107,8 @@ internal sealed class RoadScenarioReader
         var tolerance = Tolerance(root);
         var settleFrames = Integer(root, "settle_frames", "settle_frames") ?? 0;
         Check(settleFrames >= 0, "settle_frames must not be negative");
+        var maxWaitFrames = Integer(root, "max_wait_frames", "max_wait_frames") ?? 0;
+        Check(maxWaitFrames > 0, "max_wait_frames must be positive");
         var cameras = Cameras(root);
         var scenarios = Scenarios(root, cameras);
         if (_problems.Count > 0)
@@ -114,7 +116,7 @@ internal sealed class RoadScenarioReader
             throw new FormatException(string.Join(Environment.NewLine, _problems));
         }
 
-        return new RoadScenarioSet(seed, tolerance, settleFrames, 0, scenarios);
+        return new RoadScenarioSet(seed, tolerance, settleFrames, maxWaitFrames, scenarios);
     }
 
     private ImageTolerance Tolerance(JsonElement root)
