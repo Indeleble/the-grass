@@ -50,5 +50,14 @@ Diff repasado: `b296883e` (solo `triage-2026-12-20.md`). Filtro: `tools/validar-
 
 Sin hallazgos nuevos.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Último repaso (r497-repaso-docs2, Opus, 2026-12-20)
+Diff repasado: `bc451fd8` (solo líneas de H-GEO y H-HASH en `triage-2026-12-20.md`). Filtro: `tools/validar-docs.ps1` 1072 archivos, 0 errores, 0 avisos.
+
+| # | Estado | Comprobación |
+|---|---|---|
+| m3 | corregido | H-GEO nombra 4: `StrokeFitting.cs`, `Biarc.cs`, `Simplification.cs` (TD-171, `deuda-tecnica.md:180`) y `PathFootprint.cs`. H-HASH nombra 3: `DeferredDayState.cs`, `SimulationStep.cs` (TD-311, `deuda-tecnica.md:317`) y `SimulationWorld.cs`, y `src/Simulation/Hashing/StateHasher.cs` como 4.º condicional. Las 8 rutas existen (Glob). Ambas ≤ 5. |
+
+Sin hallazgos nuevos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
