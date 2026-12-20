@@ -105,8 +105,9 @@
         { "do": "finish" },
       ],
     },
-    // [PREGUNTA: aplicada la recomendada — a hillside is assumed near the corner opposite the start; to be moved
-    // after the first run if the ground there is flat]
+    // [PREGUNTA: aplicada la recomendada — a hillside is assumed near the corner opposite the start. NOT confirmed:
+    // the captures of 2026-12-20 show no visible slope there and there is no height map to check it without the game;
+    // to be moved onto a known hillside (CA-H064-2 stays open for it)]
     {
       "id": "crossing_on_slope",
       "camera": "perspective",
