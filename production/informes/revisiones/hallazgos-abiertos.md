@@ -207,3 +207,13 @@ Informe: `previa-r434-caminos-038.md` (rama `sesion/r434-caminos-038`, sin integ
 | m1 | Pendientes (quiebro pegado a una unión, 1 m entre dos quiebros de 90° solapa piezas) sin destino | menor | decisión del usuario + historia o criterio | Cerrado (r434; repasos r452, r454 y r456 APROBADA) |
 | m2 | `AssertPartition` no comprueba que las piezas no se alejen de las bandas; el test del borde repite el algoritmo de producción | menor | arreglo en la rama r434 | Cerrado (r434; repasos r452, r454 y r456 APROBADA) |
 | m3 | Falta test de las calles existentes de un vecino que se funde con una unión nueva | menor | arreglo en la rama r434 o descarte con motivo | Cerrado (r434; repasos r452, r454 y r456 APROBADA) |
+
+## Previa de caminos 039 (r458, 2026-12-20)
+Informe: `previa-r457-caminos-039.md` (rama `sesion/r457-caminos-039`, sin integrar: se arregla en la rama antes de integrar).
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| S1 | Un quiebro de ~1,5°-1,7° (tramos de 20 m, radio 3 m) se «redondea» con una curva de flecha 0 marcada como ajustada y el evaluador la rechaza con `min_radius`: la flecha se trunca hacia cero (`ArcFromTangent.cs:190`, `Biarc.cs:124`) y `StraightStroke.cs:103` la acepta sin comprobar. Entrada: `(0;0) → (20 000;0) → (39 993;524)` | serio | arreglo en la rama r457 | Abierto |
+| M1 | El test de propiedad nunca pasa el trazo redondeado por el evaluador y solo genera ángulos de 45° y empujones de mm: no podía ver S1 | medio | arreglo en la rama r457 | Abierto |
+| m1 | Un clic alineado a 2-3 m de una esquina de 90° le quita el sitio al arco y la esquina sale rechazada (cumple la letra de CA-H039-3, no su espíritu) | menor | arreglo o descarte con motivo | Abierto |
+| m2 | El test de CA-8 no exige que el motivo del rechazo sea `overlap` | menor | arreglo en la rama r457 | Abierto |
+| m3 | `Classify` tiene 5 parámetros (la regla pide 4) sin justificación en la ficha | menor | arreglo o justificación escrita | Abierto |
