@@ -6,4 +6,11 @@ namespace TheGrass.Simulation.Loop;
 public interface IStepPublisher
 {
     void Publish(in StepContext context);
+
+    /// <summary>
+    /// Publishes the last step again between two steps, for a view that changed its interest in a pause. Returns false
+    /// if there was nothing to publish; a publisher that cannot do it publishes nothing. It belongs to the simulation
+    /// thread.
+    /// </summary>
+    bool PublishBetweenSteps() => false;
 }

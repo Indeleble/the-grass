@@ -1,7 +1,8 @@
 # Historia 018: Volver a publicar entre pasos cuando cambia el interés de la vista (en pausa)
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Lista (recontar archivos contra `main` al empezar; máximo 5)
+> **Estado**: En curso
+> **Rama**: sesion/r503-publicacion-018
 > **Capa**: Simulación (publicación) · **Tipo**: Lógica · **Estimación**: S-M
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-20
@@ -24,6 +25,16 @@ La capa activada en pausa de otras herramientas (misma vía, historia propia si 
 
 ## Dependencias
 - Depende de: 018b-1b integrada (es su primer consumidor; la captura CA-H018b1-4 espera a esta).
+
+## Evidencias
+**Fallo inicial** (firmas sin comportamiento: `BetweenStepsView` solo reenvía, `SimulationWorld.PublishBetweenSteps` devuelve false):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BetweenStepsViewTests" -m:1` → Con error 4, Superado 2:
+  - `InAPause_ANewInterest_IsPublishedWithItsChunksWithoutRunningAStep`: `Assert.Single() Failure: The collection was empty`
+  - `TwoInterestsInARow_GiveOnePublicationWithTheLast`: `Assert.Single() Failure: The collection was empty`
+  - `WithoutAChangeOfInterest_NothingIsPublished`: `Assert.Equal() Failure: Expected: 1 Actual: 0` (peticiones al ejecutor)
+  - `WithTheThreadedRunner_TheViewThreadNeverPublishes`: `Assert.Single() Failure: The collection was empty`
+  - Pasan ya (guardas de CA-2, sin publicación de más): `WithTimeRunning_ANewInterest_IsPublishedOnlyByTheNextStep`, `APauseAfterTheStepThatPublishedTheInterest_PublishesNothingAgain`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PausedRoadToolFeedTests" -m:1` → Con error 1: `Chunks 7686, 7687, 7688, 7811, 7812, 7813, 7936, 7937, 7938 have not arrived from the publication.` (el fallo de la previa r490, con la partida real en pausa).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
