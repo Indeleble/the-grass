@@ -48,6 +48,7 @@ public partial class PlanDrawing : MeshInstance3D
     private TerrainHeightSampler _ground = null!;
     private int _maxEdgeMm;
     private int _labelsUsed;
+    private Vector2 _originM;
 
     public override void _Ready()
     {
@@ -85,7 +86,10 @@ public partial class PlanDrawing : MeshInstance3D
         var mesh = PlanPieceMesh.Of(pieces, _maxEdgeMm);
 
         // The metres of the mesh are relative to its origin, so the node stands there and float keeps its precision.
-        Position = new Vector3(mesh.Origin.X / MillimetresPerMetre, 0, mesh.Origin.Z / MillimetresPerMetre);
+        // The origin is a point of the map, so it is the global position: the height and the pattern are read at
+        // world points wherever the parents of the node stand (review m4); the parents are never turned.
+        _originM = new Vector2(mesh.Origin.X / MillimetresPerMetre, mesh.Origin.Z / MillimetresPerMetre);
+        GlobalPosition = new Vector3(_originM.X, 0, _originM.Y);
         _mesh.ClearSurfaces();
         foreach (var part in mesh.Parts)
         {
@@ -125,7 +129,7 @@ public partial class PlanDrawing : MeshInstance3D
     // The pattern is laid in metres of the map, so neighbouring pieces continue it without a seam.
     private void AddVertex(System.Numerics.Vector2 metres)
     {
-        var (x, z) = (Position.X + metres.X, Position.Z + metres.Y);
+        var (x, z) = (_originM.X + metres.X, _originM.Y + metres.Y);
         _mesh.SurfaceSetUV(new Vector2(x / PatternTileM, z / PatternTileM));
         _mesh.SurfaceAddVertex(new Vector3(metres.X, _ground.HeightAt(new WorldPoint(x, z)) + LiftOverGroundM, metres.Y));
     }
