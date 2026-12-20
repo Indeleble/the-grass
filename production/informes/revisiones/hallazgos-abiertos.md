@@ -272,6 +272,6 @@ Informe: `previa-r459-caminos-057.md` (rama `sesion/r459-caminos-057`, sin integ
 Informe: `previa-r485-caminos-062.md` (rama `sesion/r485-caminos-062`, sin integrar).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| M1 | Dos tests lentos de la 059 (`PlanTriangulationSpeedTests.cs:85` y `:120`) exigen 2 ms del fotograma a un trabajo que ya corre en el trabajador; con carga dan 2,1-2,3 ms y dejan roja la batería completa | medio | arreglo en r485: que midan el trabajador contra D7 (p95 < 100 ms) e impriman la cifra | Abierto |
-| m2 | `PreviewWorker.Run` y `ThreadPreviewExecutor.Start` (`:102`, `:221`) no protegen el trabajo: una excepción mata el hilo y cierra el juego (hoy los clientes capturan todo) | menor | arreglo en r485 con test | Abierto |
-| m3 | Nadie apaga el hilo con la partida; `Join` sin tiempo máximo; carril «calculando» tras `Dispose`; fuga de `CancellationTokenSource` | menor | historia 063 (Bloqueada hasta integrar la 062); ficha 062 deja CA-H062-4 `[x]` solo para herramienta y ejecutor | Historia 063 |
+| M1 | Dos tests lentos de la 059 (`PlanTriangulationSpeedTests.cs:85` y `:120`) exigen 2 ms del fotograma a un trabajo que ya corre en el trabajador; con carga dan 2,1-2,3 ms y dejan roja la batería completa | medio | arreglo en r485: que midan el trabajador contra D7 (p95 < 100 ms) e impriman la cifra | Cerrado en r485 (db63e13d) |
+| m2 | `PreviewWorker.Run` y `ThreadPreviewExecutor.Start` (`:102`, `:221`) no protegen el trabajo: una excepción mata el hilo y cierra el juego (hoy los clientes capturan todo) | menor | arreglo en r485 con test | Cerrado en r485 (d11f45e0) |
+| m3 | Nadie apaga el hilo con la partida; `Join` sin tiempo máximo; carril «calculando» tras `Dispose`; fuga de `CancellationTokenSource` | menor | historia 063 (Bloqueada hasta integrar la 062); ficha 062 deja CA-H062-4 `[x]` solo para herramienta y ejecutor | Historia 063 (Lista) |

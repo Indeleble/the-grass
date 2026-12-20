@@ -1,7 +1,7 @@
 # Historia 063: El hilo de trabajo del plano tiene dueño y se apaga con la partida
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a la integración de la 062)
+> **Estado**: Lista (062 integrada el 2026-12-20)
 > **Capa**: Presentación / Game
 > **Tipo**: Lógica + UI
 > **Estimación**: S
