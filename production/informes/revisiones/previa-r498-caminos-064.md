@@ -5,6 +5,8 @@ Filtro sin modelo: `comprobar-premisas.ps1 -Ruta src/Presentation/Tools` y `-Rut
 
 **Repaso 1** (2026-12-20): solo lo cambiado tras la revisión, `aabb63b1..eb2dbccf` (13 commits, sin contar la fusión de `main`). Filtro de nuevo: premisas sin hallazgos en las dos rutas; `validar-docs.ps1`: 1074 archivos, 0 errores, 0 avisos. Sin compilar (verde de la ficha: Simulation 8858, Presentation 2022). Cada `test(...)` va antes de su `fix`/`feat` y el Fallo inicial anota aserciones; el renombrado `Text`→`Detail` va en `refactor` aparte.
 
+**Repaso 2** (2026-12-20): solo `3b885387` (test) y `fa65a962` (fix), hallazgo 8. Sin compilar (verde de la ficha: Presentation 2025, Simulation 8858). Test antes que el arreglo.
+
 ## Lo que está bien
 - **Solo desarrollo**: `RoadScenarioRunner.cs` entero y los tres bloques de `ValleyView.cs` van bajo `#if TOOLS` (Godot.NET.Sdk solo lo define en Debug/editor; ExportDebug y ExportRelease no). Sin el argumento no se crea el nodo; el único cambio fuera de `#if` es sacar `ground` y `roadTool` a variables, sin efecto.
 - **Atajo de la pausa (punto 7)**: no existe en la rama. El reloj solo se toca en `RoadScenarioRunner.cs:82` (`Clock.Pause()`), dentro del modo de escenarios: ni hash ni estado de una partida normal cambian.
@@ -24,7 +26,7 @@ Filtro sin modelo: `comprobar-premisas.ps1 -Ruta src/Presentation/Tools` y `-Rut
 5. **Menor — CORREGIDO (`ba6370ec`, `2ab3f86f`).** `--road-scenario=<id>` filtra; id desconocido = `FormatException` en `_Ready` → salida 2. Las salidas 0/1/2 coinciden ya con el comentario de la línea 10 de `tools/captura-caminos.ps1`, que no hace falta tocar.
 6. **Menor — CORREGIDO (`065501a7`).** README al día (salidas, argumentos, resumen real, script).
 7. **Menor — CORREGIDO (`7905b65b`, `eb2dbccf`) por la segunda vía del arreglo.** CA-H064-2 `[ ]` con la ladera sin confirmar; `bend_030` anotado como caso frontera (regla inclusiva).
-8. **Menor — ABIERTO (nuevo).** `RoadScenarioRunner.cs:69`: `_Ready` solo captura `FormatException` e `IOException`. Cualquier otra al leer o preparar (p. ej. `UnauthorizedAccessException` al leer `escenarios.jsonc`, que no es `IOException`) la registra Godot y deja `_set = null` y `_finished = false`: `_Process` (`:89`) vuelve sin hacer nada cada fotograma y el juego no sale nunca; `captura-caminos.ps1:65` (`Start-Process -Wait`, sin tope) espera para siempre. Lo mismo si `Attach` lanza antes de comprobar la semilla. **Arreglo**: en `_Ready` y en `Attach`, capturar `Exception` (con `CA1031` justificado, como en `_Process`) y llamar a `Fail`. Test: no hace falta uno nuevo si la lógica sigue en `Fail`; anotar en la ficha la prueba a mano (p. ej. `escenarios.jsonc` de solo lectura sin permiso de lectura) o descartarlo con motivo.
+8. **Menor — CORREGIDO (`3b885387` test, `fa65a962` fix).** `RoadScenarioSet.TryLoad` (`RoadScenarioSet.cs:107-120`) captura cualquier `Exception` (`CA1031` justificado) y devuelve su mensaje; `_Ready` (`RoadScenarioRunner.cs:64-69`) lo pasa a `Fail` (`PushError` + `_finished` + `Quit(2)`); `Attach` (`:73-91`) en `try/catch (Exception)` con `Fail` y la excepción entera en el error. El test `TryLoad_WhateverTheReadThrows_…` fallaba en `3b885387` por `Assert.Null(thrown)` con `UnauthorizedAccessException` (la firma capturaba solo `FormatException`/`IOException`): falla por la aserción que dice. Nada se traga: el mensaje sale en el error de Godot y la salida es 2. Lo que queda antes de `TryLoad` en `_Ready` (`:59-62`: `GlobalizePath`, `Options.Parse`, `Path.Combine`, `Time`) no lanza con entradas reales (`Parse` solo indexa con límites comprobados); y si el valle no llega a llamar a `Attach`, lo corta el tope de `captura-caminos.ps1` (`ee24c016`). Prueba real en Godot anotada en la ficha (salida 2).
 
 ## Observaciones (no son hallazgos)
 - Una excepción dentro de los manejadores de entrada de la herramienta (los eventos de `ParseInputEvent` se despachan fuera del `try` del ejecutor) no se marca `error`; el escenario sigue y lo atrapa la imagen o `esperado/`. Sin referencia aprobada no puede dar OK, así que no hay OK falso.
@@ -35,5 +37,5 @@ Filtro sin modelo: `comprobar-premisas.ps1 -Ruta src/Presentation/Tools` y `-Rut
 - Defectos candidatos del juego que la ejecución encontró (ficha, «Defectos candidatos»): trazo cerrado sobre su inicio que desaparece (`complex_figure_eight` 0 piezas, lazo de `complex_loop_chords`) y hueco sin relleno en el cruce triple de `complex_grid` (como la 065). Necesitan ficha o un criterio en la 065 tras la revisión del usuario.
 - Al llegar la 018 (vista previa en pausa): llenar `esperado/` con clases y motivos y volver a marcar CA-H064-3.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
