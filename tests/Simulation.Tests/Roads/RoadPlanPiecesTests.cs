@@ -232,6 +232,29 @@ public sealed class RoadPlanPiecesTests
         Assert.Equal(CompoundJunction.ProvisionalId(1), Assert.Single(before.Pieces, piece => piece.Kind == RoadPieceKind.Junction).Id);
     }
 
+    // CA-H038-11: a footbridge between two roads is a strip of its own kind, with no platform of its own.
+    [Fact]
+    public void FootbridgeBetweenTwoRoads_IsAFootbridgeStrip()
+    {
+        const int Deck = 1;
+        var rules = new RoadPlanRules(
+            Rules.MaxRoadWidthMm, Rules.JunctionShape, Rules.JunctionLimits, Rules.Elevation, Rules.Types, Rules.SurfaceWorkPerM2)
+        {
+            Footbridge = new(Deck, MaxPierHeightMm: 8_000, MaxPierSpacingMm: 3_000, MinClearanceMm: 2_000, default!),
+        };
+        var plan = Plan(
+            Road(Wide, M(60, 100), M(80, 100)),
+            Road(Path, M(80, 100), M(100, 100)) with { TypeId = Deck },
+            Road(Wide, M(100, 100), M(120, 100)));
+
+        var pieces = RoadPlanPieces.Of(plan, new PieceTestNetwork(), rules);
+
+        var footbridge = Assert.Single(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Footbridge);
+        Assert.Equal(1, footbridge.Section);
+        Assert.DoesNotContain(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
+        AssertPartition(pieces, Drawn(plan));
+    }
+
     private static ulong Hash(params RoadPieces[] parts) => RoadPieces.CanonicalHash(Rules.JunctionShape.ToleranceMm, parts);
 
     private static RoadPlan Transformed(RoadPlan plan, Func<Mm2, Mm2> move) => Plan([.. plan.Sections.Select(section =>
