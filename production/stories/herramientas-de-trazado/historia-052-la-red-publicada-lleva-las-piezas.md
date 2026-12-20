@@ -30,7 +30,7 @@ El recuento anterior (4-5, contra `0f66c30e`) olvidaba tres cosas que el código
 - La carga **sí** pasa por un punto común (`RebuildDerived`, `RoadNetwork.Saving.cs:75`), pero está en `Saving.cs`: una línea allí, así que `Saving.cs` cuenta siempre.
 - `PublishedRoadNetwork` (`Publication/`) ya referencia `Roads`, pero las piezas por trozo con su canónico y las aristas del borde piden un tipo publicado y un índice por trozo: un archivo nuevo (`PublishedRoadPieces.cs`).
 Total: `RoadNetworkPieces.cs` (nuevo), `RoadNetwork.cs`, `RoadNetwork.Saving.cs`, `SessionRoads.cs`, `RoadNetworkPublisher.cs`, `PublishedRoadNetwork.cs`, `PublishedRoadPieces.cs` (nuevo) = **7**. Se parte: 052a (4) + 052b (3). Los CA conservan su numeración `CA-H052-n`.
-Choques: `RoadNetwork.cs` también lo toca la 060 (`Split`): **060 antes que 052a**. Ninguna rama abierta (018b-1b, 058) toca `Simulation/Roads/RoadNetwork*` ni `Publication/`.
+Choques: la 060 está descartada y ya no hay orden con la 052a. Ninguna rama abierta (018b-1b, 058) toca `Simulation/Roads/RoadNetwork*` ni `Publication/`.
 
 ## Archivos (recuento anterior, superado por el de arriba)
 Producción: 4 (5 si la carga no pasa ya por un punto común de reconstrucción), recontados contra `0f66c30e`.

@@ -34,7 +34,7 @@ Publicarlas por trozo (052b); usarlas en el campo de distancias (023c); la cota;
 **Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción que falla (práctica 7) y **Verde final**.
 
 ## Dependencias
-- Depende de: 038; 013a y 013b (Hechas); **060 integrada** (ambas tocan `RoadNetwork.cs`: `Split` mantiene las piezas y el encargo). Antes de `Lista` definitiva: revisión de criterios de `qa-tester` (núcleo de caminos, regla «Revisión independiente y agentes especialistas» 2).
+- Depende de: 038; 013a y 013b (Hechas); no espera a ninguna otra historia (la 060 está descartada). Antes de `Lista` definitiva: revisión de criterios de `qa-tester` (núcleo de caminos, regla «Revisión independiente y agentes especialistas» 2).
 - Desbloquea: 052b.
 
 ## Definición de hecho (copiada de CLAUDE.md)

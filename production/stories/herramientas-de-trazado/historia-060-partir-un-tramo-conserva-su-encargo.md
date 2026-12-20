@@ -1,12 +1,15 @@
 # Historia 060: Partir un tramo conserva su encargo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: Descartada
 > **Capa**: Simulación
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-20
+
+## Motivo
+Descartada el 2026-12-20 (decisión del usuario y la principal, tras el repaso final de r497, `previa-r494-recuento-fichas.md`): la premisa de TD-496 quedó obsoleta con la 010b-3 (regla D78). Ningún camino parte hoy un tramo con encargo vivo: `RoadPlanEvaluator.cs:226-238` lo rechaza con `UnfinishedRoad`, y lo refuerzan `BuildRoadHandler.cs:41-43` y `EditRoadHandlers.cs:243-250`. `BuildRoadTests.cs:136-160` ya cubre la regresión. El texto original sigue debajo, solo como historial.
 
 ## Contexto
 **Origen**: deuda TD-496 (disparador cumplido: su historia, caminos 011, está Hecha) confirmada por la previa de la 057 (`production/informes/revisiones/previa-r459-caminos-057.md`). `RoadNetwork.Split` no pasa el encargo (la obra en curso) a las dos partes: partir un tramo con un encargo vivo lo pierde y la obra no se puede cancelar. Es un defecto de estado de la partida (guardado y hash).
