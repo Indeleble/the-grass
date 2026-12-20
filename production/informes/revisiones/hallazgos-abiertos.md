@@ -248,3 +248,4 @@ Informe: `previa-r464-caminos-040.md` (rama `sesion/r464-caminos-040`, sin integ
 | m4 | `AddVertex` toma la posición local del nodo como si fuera del mundo | menor | arreglo en r464 con test | Abierto |
 | m5 | Cada clic reconstruye la malla dos veces enteras | menor | arreglo o descarte con motivo | Historia 059 (Bloqueada hasta integrar la 040) | Abierto |
 | m6 | Las plazas de los cruces no tienen puntos interiores: pueden hundirse o flotar en una ladera | menor | arreglo (puntos interiores) o descarte con motivo y captura en «qué debe mirar» | Abierto |
+| r1 (repaso de r464) | El test del corte que falla (`PlanMarkModelTests.cs:322-336`) no comprueba el «una vez por versión» ni el reintento: la segunda lectura sale de la caché del modelo | menor | arreglo solo de test en r464 | Abierto |
