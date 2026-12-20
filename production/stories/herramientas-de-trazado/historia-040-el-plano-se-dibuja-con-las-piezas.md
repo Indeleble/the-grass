@@ -1,7 +1,7 @@
 # Historia 040: El plano se dibuja con las piezas de la simulación
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 038 y 039)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: UI (lógica en Presentation con test; dibujo con captura)
 > **Estimación**: M

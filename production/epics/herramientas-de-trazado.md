@@ -86,8 +86,8 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 035 | [Cruces de la réplica y la captura (tres correcciones y sus tests)](../stories/herramientas-de-trazado/historia-035-cruces-de-la-replica-y-la-captura.md) | Presentation | Lógica | Hecha | 028–033 (en main) |
 | 036 | [Eje degenerado en la lectura de la captura](../stories/herramientas-de-trazado/historia-036-eje-degenerado-en-la-lectura-de-la-captura.md) | Simulation | Lógica | Implementada | 033 |
 | 038 | [Las piezas de un plano de caminos (tramos, quiebros y uniones)](../stories/herramientas-de-trazado/historia-038-piezas-de-un-plano-de-caminos.md) | Simulation | Lógica | Implementada | — (en serie con 039 por `RoadPlanEvaluator.cs`) |
-| 039 | [Los quiebros del modo recto se redondean con el radio mínimo](../stories/herramientas-de-trazado/historia-039-quiebros-redondeados-con-el-radio-minimo.md) | Simulation + Presentation | Lógica | Lista | — |
-| 040 | [El plano se dibuja con las piezas de la simulación](../stories/herramientas-de-trazado/historia-040-el-plano-se-dibuja-con-las-piezas.md) | Presentation + Game | UI | Bloqueada (038, 039) | 038, 039 |
+| 039 | [Los quiebros del modo recto se redondean con el radio mínimo](../stories/herramientas-de-trazado/historia-039-quiebros-redondeados-con-el-radio-minimo.md) | Simulation + Presentation | Lógica | Implementada | — |
+| 040 | [El plano se dibuja con las piezas de la simulación](../stories/herramientas-de-trazado/historia-040-el-plano-se-dibuja-con-las-piezas.md) | Presentation + Game | UI | Lista | 038, 039 |
 | 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Bloqueada (039, 040) | 039, 040 |
 | 042 | [Los parámetros del imán y de las guías, en datos](../stories/herramientas-de-trazado/historia-042-parametros-del-trazado-en-datos.md) | Content (datos) | Datos | Lista | — |
 | 043 | [El imán: punto resuelto y anclas a nodos y tramos](../stories/herramientas-de-trazado/historia-043-iman-punto-resuelto-y-anclas.md) | Presentation | Lógica | Bloqueada (042, 050) | 042, 050 |
