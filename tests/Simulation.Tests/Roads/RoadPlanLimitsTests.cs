@@ -172,27 +172,46 @@ public sealed class RoadPlanLimitsTests
         Assert.All(part.Reasons, reason => Assert.Equal(RoadPlanReasons.MinRadius, reason.Code));
     }
 
-    // CA-H039-8: a kink closer to a junction than the cut of the junction plus the reach of its arc is rejected
-    // with the minimum radius. The strip between them keeps a millimetre at least: with none the junction is
-    // already an overlap, so the threshold is a millimetre past the sum.
+    // CA-H039-8: a kink closer to a junction than the cut of the junction plus the reach of its arc is rejected,
+    // not absorbed. Its platform has no room before the arc, so the junction itself is not built (`overlap`); the
+    // line between them keeps a millimetre at least, so the threshold is a millimetre past the sum.
     [Theory]
-    [InlineData(1, false)]
-    [InlineData(0, true)]
-    [InlineData(-1, true)]
-    [InlineData(-2_000, true)]
-    public void KinkCloserToAJunctionThanTheirCuts_IsRejected(int offsetMm, bool rejected)
+    [InlineData(90, 1, false)]
+    [InlineData(90, 0, true)]
+    [InlineData(90, -1, true)]
+    [InlineData(90, -2_000, true)]
+    [InlineData(45, 1, false)]
+    [InlineData(45, 0, true)]
+    [InlineData(45, -1, true)]
+    public void KinkCloserToAJunctionThanTheirCuts_IsRejected(int turnDegrees, int offsetMm, bool rejected)
     {
         var node = new Mm2(100_000, 100_000);
-        var away = (int)CutOfATee(node) + StraightStrokeTests.ReachOfARightTurn() + offsetMm;
-        Mm2[] branch = [node, new(node.X, node.Z + away), new(node.X + 30_000, node.Z + away)];
-        var road = new RoadPlanSection(StraightStroke.Round(branch, Wide, StrokeLimits)!.Stroke, Wide);
-        var plan = new RoadPlan([Straight(Wide), road]);
+        var away = (int)CutOfATee(node) + ReachSouthThen(node, turnDegrees) + offsetMm;
+        var road = new RoadPlanSection(StraightStroke.Round(SouthThen(node, away, turnDegrees), Wide, StrokeLimits)!.Stroke, Wide);
 
-        var part = Evaluate(plan).Parts[1];
+        var part = Evaluate(new RoadPlan([Straight(Wide), road])).Parts[1];
 
-        var reasons = string.Join(", ", part.Reasons.Select(reason => $"{reason.Code} {string.Join(" ", reason.Parameters)}"));
-        Assert.True(rejected == part.Reasons.Any(reason => reason.Code == RoadPlanReasons.MinRadius), reasons);
-        Assert.True(rejected || part.Class == PlanPartClass.Buildable, reasons);
+        var reasons = string.Join(", ", part.Reasons.Select(reason => reason.Code));
+        Assert.True((rejected ? PlanPartClass.NotBuildable : PlanPartClass.Buildable) == part.Class, reasons);
+        Assert.All(part.Reasons, reason => Assert.Contains(reason.Code, new[] { JunctionLimits.OverlapReason, RoadPlanReasons.MinRadius }));
+    }
+
+    // From the node south for that distance, then turning that many degrees towards the east, for 30 m.
+    private static Mm2[] SouthThen(Mm2 node, int awayMm, int turnDegrees)
+    {
+        var radians = turnDegrees * Math.PI / 180;
+        var kink = new Mm2(node.X, node.Z + awayMm);
+
+        return [node, kink, new(kink.X + (int)Math.Round(30_000 * Math.Sin(radians)), kink.Z + (int)Math.Round(30_000 * Math.Cos(radians)))];
+    }
+
+    // How far from the kink its arc starts.
+    private static int ReachSouthThen(Mm2 node, int turnDegrees)
+    {
+        const int Far = 50_000;
+        var stroke = StraightStroke.Round(SouthThen(node, Far, turnDegrees), Wide, StrokeLimits)!.Stroke;
+
+        return node.Z + Far - stroke.Points[1].Position.Z;
     }
 
     // The cut of the branch to the south of a T of three wide roads, long and straight.
