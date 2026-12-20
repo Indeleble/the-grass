@@ -306,6 +306,35 @@ public sealed class RoadNetworkSavingTests
         return [whole, parts[0]];
     }
 
+    // CA-H057-4: a save from before story 057 holds the parts of a stroke that turned back as they were split then,
+    // with the vertex of the way back out of place; it loads as it was saved, byte for byte, and nothing redoes it.
+    [Fact]
+    public void ASaveWithAStrokeSplitBeforeStory057_LoadsAsItWasSaved()
+    {
+        var network = Empty();
+        var road = network.AddRoad();
+        Mm2[] points = [new(80_000, 100_000), new(100_000, 100_000), new(110_000, 100_000), new(104_000, 100_000), new(104_000, 120_000)];
+        var (start, end) = (network.AddNode(points[0], 0), network.AddNode(points[^1], 0));
+        var split = network.AddSection(Draft(road, start, end, points));
+        network.Transition(split, State.UnderConstruction);
+        network.Transition(split, State.Built);
+        var cut = network.AddNode(new(107_000, 100_000), 0);
+        network.Split(split,
+        [
+            Draft(road, start, cut, [points[0], points[1], points[3], new(107_000, 100_000)]),
+            Draft(road, cut, end, [new(107_000, 100_000), points[2], points[4]]),
+        ]);
+
+        var loaded = Loaded(network);
+
+        Assert.Equal(Hashed(network), Hashed(loaded));
+        Assert.All(network.SectionIds, id => Assert.Equal(network.Axis(id).ToArray(), loaded.Axis(id).ToArray()));
+    }
+
+    private static RoadSectionDraft Draft(RoadId road, RoadNodeId start, RoadNodeId end, Mm2[] points) => new(
+        road, start, end, 0, WidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
+        new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]));
+
     private static RoadNetwork Empty() => RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types);
 
     private static byte[] Hashed(RoadNetwork network)
