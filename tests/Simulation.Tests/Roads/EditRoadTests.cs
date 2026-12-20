@@ -409,6 +409,21 @@ public sealed class EditRoadTests
         Assert.Equal(Ground + 1_000, game.Network.Node(new RoadNodeId(outcome.ResultValue)).HeightTenthMm);
     }
 
+    // CA-H057-3: on a fixed grade that ends where it first passed, C→A→B→F with F between C and A, the length of
+    // the section is the one walked, 50 m, not the 10 m to where its end is first passed.
+    [Fact]
+    public void SplitSection_OnAFixedGradeThatEndsWhereItFirstPassed_TheNodeTakesTheHeightOfTheWalkedLength()
+    {
+        var game = new Game();
+        Mm2[] stroke = [new(80_000, 100_000), Centre, new(110_000, 100_000), new(90_000, 100_000)];
+        var divided = game.Laid(stroke, RoadProfileMode.FixedGrade, endHeight: Ground + 5_000);
+
+        var outcome = game.Send(new SplitSectionCommand(divided, new(105_000, 100_000)));
+
+        Assert.True(outcome.Applied);
+        Assert.Equal(Ground + 2_500, game.Network.Node(new RoadNodeId(outcome.ResultValue)).HeightTenthMm);
+    }
+
     // The ridge of 3 m the review found: a section of 40 m with both ends on the same height crosses it.
     private static readonly Func<int, int, int> Ridge =
         (x, _) => Math.Max(0, 3 * Metre - (Math.Abs(x - 80_000) * 3 * Metre / 10_000));
@@ -892,12 +907,17 @@ public sealed class EditRoadTests
         }
 
         // A built section straight between each two points, on a road of its own.
-        public RoadSectionId Laid(params Mm2[] points)
+        public RoadSectionId Laid(
+            Mm2[] points, RoadProfileMode profile = RoadProfileMode.FollowTerrain, int endHeight = Ground)
         {
-            var stroke = new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]);
+            int? HeightOf(int i) =>
+                profile != RoadProfileMode.FixedGrade ? null : i == 0 ? Ground : i == points.Length - 1 ? endHeight : null;
+            var stroke = new Stroke(
+                [.. points.Select((point, i) => new StrokePoint(point, default, HeightOf(i)))],
+                new Primitive[points.Length - 1]);
             var id = Network.AddSection(new(
-                Network.AddRoad(), Node(points[0]), Node(points[^1]), 0, Width, RoadPlanMode.Straight,
-                RoadProfileMode.FollowTerrain, stroke));
+                Network.AddRoad(), Node(points[0]), Node(points[^1], endHeight), 0, Width, RoadPlanMode.Straight,
+                profile, stroke));
             Network.Transition(id, RoadSectionState.UnderConstruction);
             Network.Transition(id, RoadSectionState.Built);
             return id;
