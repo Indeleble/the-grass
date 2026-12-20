@@ -33,29 +33,28 @@ public partial class RoadScenarioRunner : Node
 {
     private const string Flag = "--road-scenarios";
     private const string OutOption = "--road-scenarios-out";
+    private const string ApproveFlag = "--road-scenarios-approve";
 
-    // Technical values: where the check lives in the repository, and how the summary and the exit tell the result.
+    // Technical values: where the check lives in the repository.
     private const string ScenariosFile = "tests/visual/escenarios.jsonc";
     private const string ReferencesFolder = "tests/visual/referencias";
     private const string ExpectedFolder = "tests/visual/esperado";
     private const string DefaultOutFolder = "production/informes/capturas/auto";
     private const string SummaryFile = "resumen.md";
-    private const int ExitMatches = 0;
-    private const int ExitDiffers = 1;
-    private const int ExitCannotRun = 2;
 
     // Runs after every other node, so that the fixed camera is the one drawn and the one the clicks are cast through.
     private const int AfterEveryNode = int.MaxValue;
 
-    private readonly List<string> _matching = [];
-    private readonly List<string> _unreferenced = [];
-    private readonly List<string> _differing = [];
     private string _root = string.Empty;
     private string _out = string.Empty;
+    private bool _approve;
     private RoadScenarioSet? _set;
     private RoadScenarioSetup? _world;
-    private IEnumerator<bool>? _play;
-    private bool _anyDiffers;
+    private RoadScenarioReport? _report;
+    private int _next;
+    private RoadScenario? _playing;
+    private IEnumerator<bool>? _frames;
+    private bool _finished;
 
     public static bool IsRequested() =>
         Array.IndexOf(OS.GetCmdlineArgs(), Flag) >= 0 || Array.IndexOf(OS.GetCmdlineUserArgs(), Flag) >= 0;
@@ -65,6 +64,7 @@ public partial class RoadScenarioRunner : Node
         ProcessPriority = AfterEveryNode;
         _root = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", ".."));
         _out = Path.Combine(_root, OptionAfter(OutOption) ?? Path.Combine(DefaultOutFolder, Time.GetDateStringFromSystem()));
+        _approve = Arguments().Contains(ApproveFlag);
         try
         {
             _set = RoadScenarioSet.Read(File.ReadAllText(Path.Combine(_root, ScenariosFile)));
@@ -80,7 +80,7 @@ public partial class RoadScenarioRunner : Node
     {
         _world = world;
         world.Game.Clock.Pause();
-        var seed = HostedGame.SeedFrom([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]);
+        var seed = HostedGame.SeedFrom([.. Arguments()]);
         if (_set is not null && seed != _set.Seed)
         {
             Fail($"road scenarios: the game runs with seed '{seed}', the scenarios ask for '{_set.Seed}' (--seed)");
@@ -89,50 +89,79 @@ public partial class RoadScenarioRunner : Node
 
     public override void _Process(double delta)
     {
-        if (_set is null || _world is null || !_world.TerrainBuilt())
+        if (_finished || _set is null || _world is null || !_world.TerrainBuilt())
         {
             return;
         }
 
-        _play ??= Play(_set, _world).GetEnumerator();
-        if (!_play.MoveNext())
+        try
         {
-            Finish();
+            Advance(_set, _world);
+        }
+#pragma warning disable CA1031 // Whatever a scenario throws, it is told as failed and the next one is played (finding 1).
+        catch (Exception error)
+#pragma warning restore CA1031
+        {
+            GD.PushError($"road scenarios: {_playing?.Id}: {error}");
+            _report?.Add(_playing?.Id ?? string.Empty, ScenarioVerdict.Failed, error.Message);
+            _frames = null;
         }
     }
 
-    // One element per frame: the scenarios are played as a sequence of frames, never inside a single one.
-    private IEnumerable<bool> Play(RoadScenarioSet set, RoadScenarioSetup world)
+    // One frame of one scenario at a time: the scenarios are played as a sequence of frames, never inside a single one.
+    private void Advance(RoadScenarioSet set, RoadScenarioSetup world)
     {
-        Directory.CreateDirectory(_out);
-        world.Selector.Select(ToolKind.Roads);
-        foreach (var scenario in set.Scenarios)
+        if (_report is null)
         {
-            world.Feed.Discard();
-            foreach (var frame in Settle(set, world, scenario))
-            {
-                yield return frame;
-            }
-
-            foreach (var step in scenario.Steps)
-            {
-                foreach (var frame in Do(step, world, scenario))
-                {
-                    yield return frame;
-                }
-            }
-
-            foreach (var frame in Settle(set, world, scenario))
-            {
-                yield return frame;
-            }
-
-            Record(set, world, scenario);
+            _report = new RoadScenarioReport([.. set.Scenarios.Select(scenario => scenario.Id)], _approve);
+            Directory.CreateDirectory(_out);
+            world.Selector.Select(ToolKind.Roads);
         }
+
+        if (_frames is null)
+        {
+            if (_next == set.Scenarios.Count)
+            {
+                Finish();
+                return;
+            }
+
+            _playing = set.Scenarios[_next++];
+            _frames = Play(set, world, _playing).GetEnumerator();
+        }
+
+        if (!_frames.MoveNext())
+        {
+            _frames = null;
+        }
+    }
+
+    private IEnumerable<bool> Play(RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario)
+    {
+        world.Feed.Discard();
+        foreach (var frame in Settle(set, world, scenario))
+        {
+            yield return frame;
+        }
+
+        foreach (var step in scenario.Steps)
+        {
+            foreach (var frame in Do(step, world, scenario))
+            {
+                yield return frame;
+            }
+        }
+
+        foreach (var frame in Settle(set, world, scenario))
+        {
+            yield return frame;
+        }
+
+        Record(set, world, scenario, timedOut: IsWorking(world));
     }
 
     // The camera is held still for the frames that settle a scenario, and while the preview and the cut work, up to a
-    // limit: with the clock paused a preview may never answer, and the parts are then recorded as unknown.
+    // limit: past it the scenario is a timeout (finding 2), never a match.
     private static IEnumerable<bool> Settle(RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario)
     {
         for (var frame = 0; frame < set.SettleFrames || (IsWorking(world) && frame < set.MaxWaitFrames); frame++)
@@ -210,28 +239,28 @@ public partial class RoadScenarioRunner : Node
     private static Vector3 GroundPoint(RoadScenarioSetup world, double x, double z) =>
         new((float)x, world.Ground.HeightAt(new WorldPoint((float)x, (float)z)), (float)z);
 
-    private void Record(RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario)
+    private void Record(RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario, bool timedOut)
     {
         var state = PlanStateDump.Of(world.Marks.Marks, world.Marks.Pieces, world.Marks.PiecesFailure);
         File.WriteAllText(Path.Combine(_out, scenario.Id + ".json"), PlanStateDump.ToJson(state));
+        var image = Capture(set.Tolerance, scenario.Id);
+        var numbers = NumberMismatches(scenario, state);
+        var verdict = RoadScenarioReport.Worst(
+            image.Verdict,
+            numbers.Count > 0 ? ScenarioVerdict.Differs : ScenarioVerdict.Matches,
+            timedOut ? ScenarioVerdict.TimedOut : ScenarioVerdict.Matches);
+        var detail = string.Join("; ", [image.Text, .. numbers, .. timedOut ? [$"still working after {set.MaxWaitFrames} frames"] : Array.Empty<string>()]);
+        _report!.Add(scenario.Id, verdict, detail);
+        GD.Print($"road scenarios: {scenario.Id} {verdict}: {detail}");
+    }
+
+    private (ScenarioVerdict Verdict, string Text) Capture(ImageTolerance tolerance, string name)
+    {
         var capture = GetViewport().GetTexture().GetImage();
         capture.Convert(Image.Format.Rgba8);
-        capture.SavePng(Path.Combine(_out, scenario.Id + ".png"));
-
-        var numbers = NumberMismatches(scenario, state);
-        var image = ImageVerdict(set.Tolerance, scenario, capture);
-        var differs = numbers.Count > 0 || image.Differs;
-        _anyDiffers |= differs;
-        if (differs)
-        {
-            _differing.Add($"- {scenario.Id}: differs, {image.Text}" + (numbers.Count > 0 ? "; " + string.Join("; ", numbers) : string.Empty));
-        }
-        else
-        {
-            (image.HasReference ? _matching : _unreferenced).Add(image.HasReference ? $"{scenario.Id} ({image.Text})" : scenario.Id);
-        }
-
-        GD.Print($"road scenarios: {scenario.Id} {(differs ? "differs" : "OK")}");
+        var path = Path.Combine(_out, name + ".png");
+        capture.SavePng(path);
+        return ImageVerdict(tolerance, name, capture, path);
     }
 
     private IReadOnlyList<string> NumberMismatches(RoadScenario scenario, PlanStateSnapshot state)
@@ -240,51 +269,57 @@ public partial class RoadScenarioRunner : Node
         return File.Exists(expected) ? PlanStateDump.Mismatches(state, File.ReadAllText(expected)) : [];
     }
 
-    // A scenario without an approved reference does not fail: its capture waits for the user (CA-H064-6).
-    private (bool Differs, bool HasReference, string Text) ImageVerdict(ImageTolerance tolerance, RoadScenario scenario, Image capture)
+    // A capture without an approved reference is not a match (finding 3); with approval it becomes the reference.
+    private (ScenarioVerdict Verdict, string Text) ImageVerdict(ImageTolerance tolerance, string name, Image capture, string capturePath)
     {
-        var path = Path.Combine(_root, ReferencesFolder, scenario.Id + ".png");
+        var path = Path.Combine(_root, ReferencesFolder, name + ".png");
         if (!File.Exists(path))
         {
-            return (false, false, "no reference");
+            if (_approve)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.Copy(capturePath, path);
+            }
+
+            return (ScenarioVerdict.NoReference, "no reference");
         }
 
-        var reference = Image.LoadFromFile(path);
+        var reference = Image.LoadFromFile(path) ?? throw new InvalidDataException($"{path} is not an image");
         reference.Convert(Image.Format.Rgba8);
         var percent = ImageDifference.PercentDiffering(RgbaOf(reference), RgbaOf(capture), tolerance.ChannelThreshold);
         var differs = !tolerance.Accepts(percent);
         if (differs)
         {
-            File.Copy(path, Path.Combine(_out, scenario.Id + ".reference.png"), overwrite: true);
+            File.Copy(path, Path.Combine(_out, name + ".reference.png"), overwrite: true);
         }
 
-        return (differs, true, percent.ToString("0.###", CultureInfo.InvariantCulture) + " % of pixels differ");
+        return (differs ? ScenarioVerdict.Differs : ScenarioVerdict.Matches, percent.ToString("0.###", CultureInfo.InvariantCulture) + " % of pixels differ");
     }
 
     private static RgbaImage RgbaOf(Image image) => new(image.GetWidth(), image.GetHeight(), image.GetData());
 
-    // At most 15 lines while few differ (CA-H064-4): the matching and the unreferenced scenarios go on one line each,
-    // and only one that differs takes a line of its own.
+    // The game always quits, with the exit of the report, even if the summary cannot be written (finding 1).
     private void Finish()
     {
-        var clock = _world!.Game.Clock.Readout.Date;
-        var lines = new List<string>
+        _finished = true;
+        var exit = _report!.ExitCode;
+        try
         {
-            $"# Road scenarios: {(_anyDiffers ? "differs" : "OK")} (day {clock.Day} {clock.Hour:00}:{clock.Minute:00}, paused)",
-        };
-        AddGroup(lines, "OK", _matching);
-        AddGroup(lines, "OK, no reference yet", _unreferenced);
-        lines.AddRange(_differing);
-        File.WriteAllLines(Path.Combine(_out, SummaryFile), lines);
-        GD.Print($"road scenarios: {(_anyDiffers ? "differs" : "OK")}, summary in {Path.Combine(_out, SummaryFile)}");
-        GetTree().Quit(_anyDiffers ? ExitDiffers : ExitMatches);
-    }
-
-    private static void AddGroup(List<string> lines, string verdict, List<string> scenarios)
-    {
-        if (scenarios.Count > 0)
+            var clock = _world!.Game.Clock.Readout.Date;
+            var lines = _report.Lines($"day {clock.Day} {clock.Hour:00}:{clock.Minute:00}, paused");
+            File.WriteAllLines(Path.Combine(_out, SummaryFile), lines);
+            GD.Print($"{lines[0]}; summary in {Path.Combine(_out, SummaryFile)}");
+        }
+#pragma warning disable CA1031 // A summary that cannot be written still ends the run, as one that cannot run.
+        catch (Exception error)
+#pragma warning restore CA1031
         {
-            lines.Add($"- {verdict} ({scenarios.Count}): {string.Join(", ", scenarios)}");
+            GD.PushError($"road scenarios: cannot write the summary: {error.Message}");
+            exit = RoadScenarioReport.ExitCannotRun;
+        }
+        finally
+        {
+            GetTree().Quit(exit);
         }
     }
 
@@ -292,12 +327,15 @@ public partial class RoadScenarioRunner : Node
     {
         GD.PushError(problem);
         _set = null;
-        GetTree().Quit(ExitCannotRun);
+        _finished = true;
+        GetTree().Quit(RoadScenarioReport.ExitCannotRun);
     }
+
+    private static List<string> Arguments() => [.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()];
 
     private static string? OptionAfter(string option)
     {
-        var arguments = OS.GetCmdlineArgs().Concat(OS.GetCmdlineUserArgs()).ToList();
+        var arguments = Arguments();
         var at = arguments.IndexOf(option);
         return at >= 0 && at + 1 < arguments.Count ? arguments[at + 1] : null;
     }

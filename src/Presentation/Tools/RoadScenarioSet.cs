@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -106,20 +107,60 @@ public sealed class RoadScenarioReport
     public const int ExitCannotRun = 2;
 
     private readonly IReadOnlyList<string> _ids;
+    private readonly bool _approve;
+    private readonly List<(string Id, ScenarioVerdict Verdict, string Detail)> _played = [];
 
     public RoadScenarioReport(IReadOnlyList<string> scenarioIds, bool approve)
     {
         ArgumentNullException.ThrowIfNull(scenarioIds);
         _ids = scenarioIds;
+        _approve = approve;
     }
 
-    public int ExitCode => _ids.Count * 0;
+    public int ExitCode =>
+        NotPlayed.Count > 0 || Any(ScenarioVerdict.Failed) ? ExitCannotRun
+        : Any(ScenarioVerdict.Differs) || Any(ScenarioVerdict.TimedOut) || (!_approve && Any(ScenarioVerdict.NoReference)) ? ExitFails
+        : ExitMatches;
 
-    public static ScenarioVerdict Worst(params ScenarioVerdict[] verdicts) => ScenarioVerdict.Matches;
+    private List<string> NotPlayed => [.. _ids.Where(id => !_played.Exists(played => played.Id == id))];
 
-    public void Add(string id, ScenarioVerdict verdict, string detail) => _ = _ids;
+    public static ScenarioVerdict Worst(params ScenarioVerdict[] verdicts) =>
+        verdicts is { Length: > 0 } ? verdicts.Max() : ScenarioVerdict.Matches;
 
-    public IReadOnlyList<string> Lines(string context) => _ids.Count < 0 ? _ids : [string.Empty];
+    public void Add(string id, ScenarioVerdict verdict, string detail) => _played.Add((id, verdict, detail));
+
+    // At most 15 lines while few differ or fail: the scenarios that share a verdict go on one line, and only one that
+    // differs or fails takes a line of its own, with its detail.
+    public IReadOnlyList<string> Lines(string context)
+    {
+        var lines = new List<string> { $"# Road scenarios: {Headline} ({context})" };
+        lines.AddRange(_played.Where(p => p.Verdict == ScenarioVerdict.Failed).Select(p => $"- {p.Id}: error, {p.Detail}"));
+        lines.AddRange(_played.Where(p => p.Verdict == ScenarioVerdict.Differs).Select(p => $"- {p.Id}: differs, {p.Detail}"));
+        AddGroup(lines, "NOT PLAYED", NotPlayed);
+        AddGroup(lines, "TIMEOUT, the preview or the cut still working", IdsOf(ScenarioVerdict.TimedOut));
+        AddGroup(lines, _approve ? "NO REFERENCE, approved now" : "NO REFERENCE", IdsOf(ScenarioVerdict.NoReference));
+        AddGroup(lines, "OK", [.. _played.Where(p => p.Verdict == ScenarioVerdict.Matches).Select(p => $"{p.Id} ({p.Detail})")]);
+        return lines;
+    }
+
+    private string Headline => ExitCode switch
+    {
+        ExitMatches => "OK",
+        ExitFails => "FAILED",
+        _ => "CANNOT RUN",
+    };
+
+    private bool Any(ScenarioVerdict verdict) => _played.Exists(played => played.Verdict == verdict);
+
+    private List<string> IdsOf(ScenarioVerdict verdict) => [.. _played.Where(p => p.Verdict == verdict).Select(p => p.Id)];
+
+    private static void AddGroup(List<string> lines, string verdict, List<string> items)
+    {
+        if (items.Count > 0)
+        {
+            lines.Add($"- {verdict} ({items.Count}): {string.Join(", ", items)}");
+        }
+    }
 }
 
 /// <summary>Reads the file of the scenarios and gathers every problem, each with the place it is at.</summary>
