@@ -112,6 +112,7 @@ public class RoadToolFeedTests
         Draw();
         _feed.Frame(toolOpen: true);
         PublishAndTake();
+        AnswerTheQueryBeforeTheRegion();
         _executor.Finish();
 
         Assert.True(_feed.Frame(toolOpen: true));
@@ -247,9 +248,18 @@ public class RoadToolFeedTests
         Draw();
         _feed.Frame(toolOpen: true);
         PublishAndTake();
+        AnswerTheQueryBeforeTheRegion();
         _executor.Finish();
         _feed.Frame(toolOpen: true);
-        Assert.NotNull(_feed.Result);
+        Assert.True(_feed.Result!.Succeeded);
+    }
+
+    // The plan was asked about before its region arrived, so that answer fails; the frame that takes it asks again.
+    private void AnswerTheQueryBeforeTheRegion()
+    {
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+        Assert.False(_feed.Result!.Succeeded);
     }
 
     private void Draw()
