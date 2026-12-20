@@ -60,6 +60,12 @@ public interface IRoadRulesReader
     /// <summary>`build_hours_per_m2` of each road type, by type id.</summary>
     ImmutableArray<Duration> SurfaceWorkPerM2 { get; }
 
+    /// <summary>
+    /// The limits a straight stroke of that type is rounded with (ADR-0016 D3): the only place they are built, so the
+    /// tool colours what the evaluator checks and the command builds (ADR-0017 D9).
+    /// </summary>
+    StraightStrokeLimits StrokeLimitsOf(int typeId) => default;
+
     /// <summary>The footbridges, if the game has them.</summary>
     RoadFootbridgeRules? Footbridge => null;
 
