@@ -169,14 +169,18 @@ public sealed class RoadPlanPiecesTests
     public void StrokesWithNeighboursInLineOrTurningBack_NeverThrowAndBuildAsPlanned()
     {
         var random = new Random(434);
+        var crossingThemselves = 0;
         for (var trial = 0; trial < 400; trial++)
         {
             var points = GridStroke(random);
+            var label = string.Join(" → ", points);
             var plan = Plan(Road(Wide, points));
             var network = new PieceTestNetwork();
             if (RoadPlanTopology.Resolve(plan, network, Rules).Single().Stops.Length > 2)
             {
                 // A stroke that crosses itself has a node there (066): it is no section with two nodes.
+                AssertDrawsAndEvaluates(plan, label);
+                crossingThemselves++;
                 continue;
             }
 
@@ -185,9 +189,16 @@ public sealed class RoadPlanPiecesTests
             var planned = Hash(Of(plan));
             var built = Hash(RoadPlanPieces.OfNetwork(network, network.All, Rules));
 
-            Assert.True(planned == built, $"Plan and network differ for {string.Join(" → ", points)}");
+            Assert.True(planned == built, $"Plan and network differ for {label}");
         }
+
+        Assert.InRange(crossingThemselves, MinCrossingThemselves, MaxCrossingThemselves);
     }
+
+    // Previa r506 M1: of the 400 strokes of the grid, some cross themselves (the code of 066 and 067 is tried) and
+    // at most a quarter, so 300 or more are still built and compared with the network.
+    internal const int MinCrossingThemselves = 1;
+    internal const int MaxCrossingThemselves = 100;
 
     // Points of a 5 × 5 grid of 10 m, one in four nudged by up to 3 mm, none equal to the one before and the
     // ends apart, so the stroke is a section with two nodes.
@@ -617,6 +628,21 @@ public sealed class RoadPlanPiecesTests
         RoadPlanPieces.Of(plan, network ?? new PieceTestNetwork(), Rules);
 
     internal static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
+
+    // Previa r506 M1: a stroke of a generator that crosses itself is no section with two nodes to build and
+    // compare, but its pieces and its evaluation still go through the code of 066 and 067 without throwing, and
+    // its contours are simple (their overlap is accepted: the plan is not buildable).
+    internal static void AssertDrawsAndEvaluates(RoadPlan plan, string label)
+    {
+        var pieces = Record.Exception(() => Of(plan));
+        Assert.True(pieces is null, $"Pieces throw for {label}: {pieces}");
+        var contours = Record.Exception(() => AssertNoEdgesMeet(Of(plan), (_, _) => true));
+        Assert.True(contours is null, $"Contours not simple for {label}: {contours?.Message}");
+        var evaluation = new PlanEvaluation();
+        var evaluating = Record.Exception(() =>
+            new RoadPlanEvaluator(Rules).Evaluate(plan, new RoadTestWorld(new PieceTestNetwork(), TestTerrain.Flat), evaluation));
+        Assert.True(evaluating is null, $"Evaluation throws for {label}: {evaluating}");
+    }
 
     // A polyline of straight lines through the points.
     internal static RoadPlanSection Road(int widthMm, params Mm2[] points) =>
