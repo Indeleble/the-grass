@@ -22,7 +22,8 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
     // per frame for the geometry of the plan), here in the test only, until it moves to data/]
     private const double BudgetMs = 2;
 
-    // Medians of several runs, after a warm one, so one slow run does not decide.
+    // Medians of several runs, after a warm one, so one slow run does not decide. The measures of time go with the
+    // slow tests, which run alone: under the whole fast suite in parallel a click of 1 ms was measured over 2 ms.
     private const int Runs = 7;
 
     // Technical tolerance of the measure: a cost that grows linearly stays near 1 (noise and the crossing, which does
@@ -55,6 +56,7 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
     // whole into ears with nothing kept, costs per vertex about what the same plan twice as long costs: the search of
     // the ears does not walk the whole ring for each triangle (story 040 did, and its cost per vertex doubled).
     [Fact]
+    [Trait("Category", "Slow")]
     public void CuttingTheWholePlan_CostsTheSamePerVertex_WhenThePlanIsTwiceAsLong()
     {
         var (shorter, longer) = (CostPerVertex(Plan600M(), "600 m"), CostPerVertex(Plan1200M(), "1200 m"));
@@ -64,6 +66,7 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
 
     // CA-H059-3: a click that adds a point to the end of the plan of 600 m triangulates it within the budget.
     [Fact]
+    [Trait("Category", "Slow")]
     public void AClickOnThePlanOf600M_IsTriangulatedWithinTheBudget()
     {
         var before = PlanPieceMeshTests.PiecesOf(WideMm, Plan600M());
