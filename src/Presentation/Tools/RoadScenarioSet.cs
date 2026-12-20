@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -56,6 +58,232 @@ public sealed record RoadScenarioSet(
     public static RoadScenarioSet Read(string jsonc)
     {
         ArgumentNullException.ThrowIfNull(jsonc);
-        return new RoadScenarioSet(string.Empty, new ImageTolerance(0, 0), 0, []);
+        try
+        {
+            using var document = JsonDocument.Parse(jsonc, JsoncOptions);
+            return new RoadScenarioReader().Read(document.RootElement);
+        }
+        catch (JsonException error)
+        {
+            throw new FormatException($"The scenarios are not valid JSONC: {error.Message}", error);
+        }
+    }
+
+    private static readonly JsonDocumentOptions JsoncOptions = new()
+    {
+        CommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
+}
+
+/// <summary>Reads the file of the scenarios and gathers every problem, each with the place it is at.</summary>
+internal sealed class RoadScenarioReader
+{
+    // Technical values: the range of a channel of RGBA8 and the whole of a percentage.
+    private const int MaxChannel = 255;
+    private const double WholePercent = 100;
+    private const double StraightDownDeg = 90;
+
+    private static readonly Regex IdShape = new("^[a-z0-9_]+$", RegexOptions.CultureInvariant);
+
+    private static readonly Dictionary<string, ScenarioStepKind> StepKinds = new(StringComparer.Ordinal)
+    {
+        ["click"] = ScenarioStepKind.Click,
+        ["double_click"] = ScenarioStepKind.DoubleClick,
+        ["click_screen"] = ScenarioStepKind.ClickScreen,
+        ["finish"] = ScenarioStepKind.Finish,
+        ["undo"] = ScenarioStepKind.Undo,
+        ["discard"] = ScenarioStepKind.Discard,
+        ["wait"] = ScenarioStepKind.Wait,
+    };
+
+    private readonly List<string> _problems = [];
+
+    public RoadScenarioSet Read(JsonElement root)
+    {
+        var seed = Text(root, "seed", "seed") ?? string.Empty;
+        var tolerance = Tolerance(root);
+        var settleFrames = Integer(root, "settle_frames", "settle_frames") ?? 0;
+        Check(settleFrames >= 0, "settle_frames must not be negative");
+        var cameras = Cameras(root);
+        var scenarios = Scenarios(root, cameras);
+        if (_problems.Count > 0)
+        {
+            throw new FormatException(string.Join(Environment.NewLine, _problems));
+        }
+
+        return new RoadScenarioSet(seed, tolerance, settleFrames, scenarios);
+    }
+
+    private ImageTolerance Tolerance(JsonElement root)
+    {
+        if (Member(root, "image_tolerance", "image_tolerance") is not { } section)
+        {
+            return new ImageTolerance(0, 0);
+        }
+
+        var threshold = Integer(section, "channel_threshold", "image_tolerance") ?? 0;
+        var percent = Number(section, "max_differing_percent", "image_tolerance") ?? 0;
+        Check(threshold is >= 0 and <= MaxChannel, "image_tolerance: channel_threshold must be 0 to 255");
+        Check(percent is >= 0 and <= WholePercent, "image_tolerance: max_differing_percent must be 0 to 100");
+        return new ImageTolerance(threshold, percent);
+    }
+
+    private Dictionary<string, ScenarioCamera> Cameras(JsonElement root)
+    {
+        var cameras = new Dictionary<string, ScenarioCamera>(StringComparer.Ordinal);
+        if (Member(root, "cameras", "cameras") is not { ValueKind: JsonValueKind.Object } section)
+        {
+            return cameras;
+        }
+
+        foreach (var camera in section.EnumerateObject())
+        {
+            var place = $"cameras.{camera.Name}";
+            var distance = Number(camera.Value, "distance_m", place) ?? 0;
+            var yaw = Number(camera.Value, "yaw_deg", place) ?? 0;
+            var pitch = Number(camera.Value, "pitch_deg", place) ?? 0;
+            Check(distance > 0, $"{place}: distance_m must be positive");
+            Check(pitch is > 0 and <= StraightDownDeg, $"{place}: pitch_deg must be above 0 and at most 90");
+            cameras[camera.Name] = new ScenarioCamera(camera.Name, distance, yaw, pitch);
+        }
+
+        return cameras;
+    }
+
+    private List<RoadScenario> Scenarios(JsonElement root, Dictionary<string, ScenarioCamera> cameras)
+    {
+        var scenarios = new List<RoadScenario>();
+        if (Member(root, "scenarios", "scenarios") is not { ValueKind: JsonValueKind.Array } section)
+        {
+            return scenarios;
+        }
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var index = 0;
+        foreach (var element in section.EnumerateArray())
+        {
+            var scenario = Scenario(element, $"scenarios[{index++}]", cameras);
+            Check(scenario is null || ids.Add(scenario.Id), $"duplicate scenario id '{scenario?.Id}'");
+            if (scenario is not null)
+            {
+                scenarios.Add(scenario);
+            }
+        }
+
+        return scenarios;
+    }
+
+    private RoadScenario? Scenario(JsonElement element, string place, Dictionary<string, ScenarioCamera> cameras)
+    {
+        var id = Text(element, "id", place) ?? string.Empty;
+        Check(IdShape.IsMatch(id), $"{place}: '{id}' is not a valid id (lowercase letters, digits and '_')");
+        place = $"{place} '{id}'";
+        var cameraId = Text(element, "camera", place) ?? string.Empty;
+        var known = cameras.TryGetValue(cameraId, out var camera);
+        Check(known, $"{place}: unknown camera '{cameraId}'");
+        var pivot = Pair(element, "pivot", place);
+        var steps = Steps(element, place);
+        return known && pivot is { } at ? new RoadScenario(id, camera!, at.A, at.B, steps) : null;
+    }
+
+    private List<ScenarioStep> Steps(JsonElement element, string place)
+    {
+        var steps = new List<ScenarioStep>();
+        if (Member(element, "steps", place) is { ValueKind: JsonValueKind.Array } section)
+        {
+            var index = 0;
+            foreach (var step in section.EnumerateArray())
+            {
+                if (Step(step, $"{place} steps[{index++}]") is { } read)
+                {
+                    steps.Add(read);
+                }
+            }
+        }
+
+        Check(steps.Count > 0, $"{place}: steps must not be empty");
+        return steps;
+    }
+
+    private ScenarioStep? Step(JsonElement element, string place)
+    {
+        var name = Text(element, "do", place) ?? string.Empty;
+        if (!StepKinds.TryGetValue(name, out var kind))
+        {
+            Check(false, $"{place}: unknown step '{name}'");
+            return null;
+        }
+
+        if (kind == ScenarioStepKind.Wait)
+        {
+            var frames = Integer(element, "frames", place) ?? 0;
+            Check(frames > 0, $"{place}: frames must be positive");
+            return new ScenarioStep(kind, Frames: frames);
+        }
+
+        if (kind is ScenarioStepKind.Click or ScenarioStepKind.DoubleClick or ScenarioStepKind.ClickScreen)
+        {
+            return Pair(element, "at", place) is { } at ? new ScenarioStep(kind, at.A, at.B) : null;
+        }
+
+        return new ScenarioStep(kind);
+    }
+
+    private (double A, double B)? Pair(JsonElement element, string name, string place)
+    {
+        if (Member(element, name, place) is not { } pair)
+        {
+            return null;
+        }
+
+        var isPair = pair.ValueKind == JsonValueKind.Array && pair.GetArrayLength() == 2
+            && pair[0].ValueKind == JsonValueKind.Number && pair[1].ValueKind == JsonValueKind.Number;
+        Check(isPair, $"{place}: '{name}' must be two numbers");
+        return isPair ? (pair[0].GetDouble(), pair[1].GetDouble()) : null;
+    }
+
+    private string? Text(JsonElement element, string name, string place)
+    {
+        var value = Member(element, name, place);
+        var text = value is { ValueKind: JsonValueKind.String } ? value.Value.GetString() : null;
+        Check(value is null || !string.IsNullOrWhiteSpace(text), $"{place}: {name} must not be empty");
+        return text;
+    }
+
+    private int? Integer(JsonElement element, string name, string place)
+    {
+        var value = Member(element, name, place);
+        int whole = 0;
+        var valid = value is { ValueKind: JsonValueKind.Number } && value.Value.TryGetInt32(out whole);
+        Check(value is null || valid, $"{place}: {name} must be a whole number");
+        return valid ? whole : null;
+    }
+
+    private double? Number(JsonElement element, string name, string place)
+    {
+        var value = Member(element, name, place);
+        var valid = value is { ValueKind: JsonValueKind.Number };
+        Check(value is null || valid, $"{place}: {name} must be a number");
+        return valid ? value!.Value.GetDouble() : null;
+    }
+
+    private JsonElement? Member(JsonElement element, string name, string place)
+    {
+        if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value))
+        {
+            return value;
+        }
+
+        Check(false, place == name ? $"missing '{name}'" : $"{place}: missing '{name}'");
+        return null;
+    }
+
+    private void Check(bool holds, string problem)
+    {
+        if (!holds)
+        {
+            _problems.Add(problem);
+        }
     }
 }
