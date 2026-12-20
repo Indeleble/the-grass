@@ -68,5 +68,10 @@ Alcance: `git diff 0cba02ac~1 a3d6dea1` (8 commits). No he compilado. Doy por bu
 - Por qué importa: la 040 llamará a `Of` mientras se dibuja, y el resultado no puede depender del runtime (ADR-0021).
 - Arreglo: `if (chord == 0) return true;` (una vuelta atrás es un quiebro), y un test con ese trazo que no lance.
 
+## Repaso 2 (r454, 2026-12-20, Opus, solo lectura, sin compilar)
+- **n1: cerrado.** `98a267c8` (test) antes de `ba33148c` (fix); el commit solo toca `RoadPlanPieces.cs:291-298` y la ficha añade evidencias. Sin el fix los dos tests lanzan en .NET 8 (`(int)NaN` → `int.MinValue` → `ChordCount`), el destino es `net8.0`. Con él, B es quiebro: `JunctionBuilder` da null, las tiras quedan con extremo recto en B (rectángulos normales, solapados como el propio trazo, que el evaluador ya marca `overlap`) y plano y red siguen el mismo camino, así que el hash coincide. `Mm2` es entero: `before == after` equivale a `chord == 0`; con vecinos casi iguales la cuerda es ≥ 1 mm y no hay división por cero. `validar-docs.ps1`: 0 errores.
+- **n2 (menor, nuevo): una vuelta atrás de 180° sobre la misma recta sin volver al mismo punto no es quiebro.** `RoadPlanPieces.cs:300-310` y `:404-406`. Trazo (80; 100)→(100; 100)→(110; 100)→(105; 100)→(105; 120), habitual con rejilla: en B, `off = 0`, `sagitta = 0`, `ChordCount = 1`, `Turns` da falso. B queda dentro de una tira; en `Beside` las dos direcciones suman (0; 0), `length = 0` y `GeoRound.ToInt32(NaN)` lanza `ArgumentOutOfRangeException`. Casi en línea (desvío de pocos mm), `length` es diminuto y sale un pico enorme en el borde. La ficha dice que este caso «ya es quiebro con este arreglo»; no lo es.
+  - Arreglo propuesto: en `Turns`, quiebro si el eje retrocede, `(at − before)·(after − at) < 0` (incluye `before == after`); un vértice de arco a dos cuerdas gira como mucho 90° (semicírculo), producto ≥ 0. Test con ese trazo, plano y red.
+
 Veredicto: CON DEFECTOS
 Hallazgos abiertos: 1
