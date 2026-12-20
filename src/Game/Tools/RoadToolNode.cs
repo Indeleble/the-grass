@@ -17,8 +17,8 @@ namespace TheGrass.Game.Tools;
 /// <param name="Selector">Says whether the roads tool is the active one.</param>
 /// <param name="Plan">The plan of the roads tool.</param>
 /// <param name="Ground">The relief the plan is drawn on.</param>
-/// <param name="WidthM">The width of the strip.</param>
-/// <param name="SampleStepM">The distance between the samples of the strip along a stroke.</param>
+/// <param name="Marks">What the drawing shows of <paramref name="Plan"/>, with the rules of the roads its pieces are cut with.</param>
+/// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
 public sealed record RoadToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -26,7 +26,7 @@ public sealed record RoadToolSetup(
     ToolSelector Selector,
     ToolPlan Plan,
     TerrainHeightSampler Ground,
-    float WidthM,
+    PlanMarkModel Marks,
     float SampleStepM);
 
 /// <summary>
@@ -59,8 +59,8 @@ public partial class RoadToolNode : Node3D
         (_camera, _picker, _reachM, _plan) = (world.Camera, world.Picker, world.ReachM, world.Plan);
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
         _catalogue.LanguageChanged += () => _languageChanged = true;
-        _marks = new PlanMarkModel(world.Plan);
-        _drawing.Attach(world.Ground, world.WidthM, world.SampleStepM, _catalogue);
+        _marks = world.Marks;
+        _drawing.Attach(world.Ground, world.SampleStepM, _catalogue);
         _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder);
     }
 
@@ -70,7 +70,8 @@ public partial class RoadToolNode : Node3D
     /// </summary>
     public void ShowResult(PreviewResult? result) => _marks.Show(result);
 
-    // The model gives the same list while nothing changes, so drawing again is a reference comparison.
+    // The model gives the same list while nothing changes, and rebuilds its pieces with it, so drawing again is a
+    // reference comparison.
     public override void _Process(double delta)
     {
         if (_input is null)
@@ -85,7 +86,7 @@ public partial class RoadToolNode : Node3D
         }
 
         (_drawnMarks, _languageChanged) = (marks, false);
-        _drawing.Redraw(marks);
+        _drawing.Redraw(marks, _marks.Pieces);
     }
 
 #if TOOLS

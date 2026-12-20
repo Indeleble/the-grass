@@ -18,9 +18,6 @@ public partial class ValleyView : Node3D
     // Technical value: the side of a drawn region (ADR-0017 D1; the measured one, 2 × 2 regions for the real map).
     private const int RegionSizeCells = 1024;
 
-    // Technical value: the unit of the widths of the roads data.
-    private const float MillimetresPerMetre = 1000f;
-
     // Technical value: where the scene of the selector lives in the project.
     private const string ToolBarScene = "res://Tools/ToolSelectorBar.tscn";
 
@@ -127,16 +124,15 @@ public partial class ValleyView : Node3D
         return new ToolSelector(roadsPlan, new ToolPlan(spacingMm), profiles);
     }
 
-    // The strip has the width of the first type of road, as the controller of the plan does (until the tools offer types).
+    // The plan is drawn with the pieces the rules of the roads cut it into (story 040), split at the side of a cell.
     private RoadToolSetup RoadToolSetupOf(
         HostedGame game, TerrainHeightSampler ground, TerrainHeightLayout layout, ToolSelector selector, ToolPlan plan)
     {
         var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
-        var widthMm = game.Session.RoadPlanning.Rules.Types[0].MinWidthMm;
         var picker = new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg);
+        var marks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules);
         return new RoadToolSetup(
-            _camera, picker, camera.ViewDistanceM, selector, plan, ground,
-            widthMm / MillimetresPerMetre, (float)layout.CellSideMetres);
+            _camera, picker, camera.ViewDistanceM, selector, plan, ground, marks, (float)layout.CellSideMetres);
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;
