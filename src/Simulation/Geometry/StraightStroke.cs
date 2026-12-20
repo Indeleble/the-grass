@@ -14,6 +14,12 @@ public enum StraightVertex
     /// <summary>No further off the chord of its neighbours than the tolerance, and between them.</summary>
     Aligned,
 
+    /// <summary>
+    /// A turn so slight that the arc of the minimum radius would have a sagitta under the tolerance: the kink is
+    /// already within the tolerance of a curve of that radius, needs no arc and is built as drawn.
+    /// </summary>
+    Gentle,
+
     /// <summary>A turn with branches closer than the minimum angle of a junction: never rounded.</summary>
     TooSharp,
 
@@ -43,6 +49,7 @@ public static class StraightStroke
 
         var fillets = FilletsOf(distinct, widthMm, limits);
         DropOverlapping(distinct, fillets);
+        RoundWhatTheArcsBend(distinct, fillets, widthMm, limits);
 
         return Built(distinct, fillets);
     }
@@ -53,6 +60,11 @@ public static class StraightStroke
         if (IsAligned(before, at, after, limits.Curve.ToleranceMm))
         {
             return StraightVertex.Aligned;
+        }
+
+        if (IsGentle(before, at, after, limits.Curve))
+        {
+            return StraightVertex.Gentle;
         }
 
         JunctionBranch[] branches = [new(0, before, widthMm), new(1, after, widthMm)];
@@ -77,6 +89,32 @@ public static class StraightStroke
 
         return !UInt256.Product((UInt128)((Int128)toleranceMm * toleranceMm), (UInt128)chord.LengthSquared)
             .IsLessThan(offSquared);
+    }
+
+    // The arc of radius R through a turn θ has a sagitta of R (1 - cos θ/2), under the tolerance t when
+    // cos θ > k / R² with k = 2 (R - t)² - R². With cos θ = a·b / |a||b|, squared to stay in integers. A turn of a
+    // right angle or more is never gentle: its sagitta is 0.29 R at least, far over any tolerance of data/.
+    private static bool IsGentle(Mm2 before, Mm2 at, Mm2 after, CurveLimits curve)
+    {
+        var (arriving, leaving) = (Leg.Between(before, at), Leg.Between(at, after));
+        var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
+        if (along <= 0)
+        {
+            return false;
+        }
+
+        var radiusSquared = (Int128)curve.MinRadiusMm * curve.MinRadiusMm;
+        var flatter = (Int128)(curve.MinRadiusMm - curve.ToleranceMm);
+        var k = (2 * flatter * flatter) - radiusSquared;
+        if (k <= 0)
+        {
+            return true;
+        }
+
+        var cosine = (UInt128)(along * radiusSquared);
+
+        return UInt256.Product((UInt128)(k * arriving.LengthSquared), (UInt128)(k * leaving.LengthSquared))
+            .IsLessThan(UInt256.Product(cosine, cosine));
     }
 
     private static List<Mm2> Distinct(ReadOnlySpan<Mm2> points)
@@ -105,6 +143,40 @@ public static class StraightStroke
         }
 
         return fillets;
+    }
+
+    // An arc moves the neighbour of the next point from the click to its own end, on the grid, and the turn there
+    // changes by a fraction of a millimetre: a gentle point can become a kink. The evaluator measures it against
+    // the neighbours it is built with, so it is measured again against them, and rounded if it now turns enough.
+    private static void RoundWhatTheArcsBend(List<Mm2> points, Fillet?[] fillets, int widthMm, StraightStrokeLimits limits)
+    {
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            for (var i = 1; i < points.Count - 1; i++)
+            {
+                if (fillets[i] is null && RemeasuredFillet(points, fillets, i, widthMm, limits) is { } fillet)
+                {
+                    fillets[i] = fillet;
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    // Only when an arc took the place of a neighbour: otherwise the point was already measured against it.
+    private static Fillet? RemeasuredFillet(
+        List<Mm2> points, Fillet?[] fillets, int i, int widthMm, StraightStrokeLimits limits)
+    {
+        var (before, at, after) = (fillets[i - 1]?.Arc.End ?? points[i - 1], points[i], fillets[i + 1]?.Start ?? points[i + 1]);
+        if (before == at || after == at || (before, after) == (points[i - 1], points[i + 1]))
+        {
+            return null;
+        }
+
+        return Classify(before, at, after, widthMm, limits) == StraightVertex.Kink
+            ? Fillet.Round(before, at, after, limits.Curve.MinRadiusMm)
+            : null;
     }
 
     // Two arcs on one leg must end and start in that order, or at the same point. Neither is kept otherwise:
