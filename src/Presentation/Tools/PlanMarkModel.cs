@@ -250,11 +250,7 @@ public sealed class PlanMarkModel
     private sealed class PieceCutter(IRoadRulesReader rules)
     {
         // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table, as the controller does]
-        private readonly RoadPlanAssembler _assembler = new(
-            rules.Types[0].MinWidthMm,
-            typeId: 0,
-            new StraightStrokeLimits(
-                new CurveLimits(rules.Types[0].MinCurveRadiusMm, rules.JunctionShape.ToleranceMm), rules.JunctionLimits));
+        private readonly RoadPlanAssembler _assembler = new(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
 
         // A failure is a state of the drawing (no pieces, the marks still drawn), told once per version, never a crash
         // of the worker nor an error every frame. A cancellation is no failure: the lane gives nothing for it.

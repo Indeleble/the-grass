@@ -120,10 +120,8 @@ public sealed class RoadPlanController
     {
         // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table (the dirt road), at its
         // minimum width, until the tools offer the types]
-        // The limits the evaluator checks the kinks with (RoadPlanLimits), read from the same rules.
-        var limits = new StraightStrokeLimits(
-            new CurveLimits(rules.Types[0].MinCurveRadiusMm, rules.JunctionShape.ToleranceMm), rules.JunctionLimits);
-        var assembler = new RoadPlanAssembler(rules.Types[0].MinWidthMm, typeId: 0, limits);
+        // The limits the evaluator checks the kinks with, from the rules themselves.
+        var assembler = new RoadPlanAssembler(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
         var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
         var revalidation = new PreviewQuery<RoadPlan>(
             new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
