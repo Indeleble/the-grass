@@ -50,6 +50,37 @@ public class RoadScenarioSetTests
     }
 
     [Fact]
+    public void TryLoad_WhateverTheReadThrows_TellsTheProblemInsteadOfThrowing()
+    {
+        (RoadScenarioSet? Set, string? Problem) loaded = default;
+
+        var thrown = Record.Exception(() => loaded = RoadScenarioSet.TryLoad(
+            () => throw new UnauthorizedAccessException("access denied"), only: null));
+
+        Assert.Null(thrown);
+        Assert.Null(loaded.Set);
+        Assert.Contains("access denied", loaded.Problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryLoad_AValidFile_GivesTheSetWithoutProblem()
+    {
+        var (set, problem) = RoadScenarioSet.TryLoad(() => Valid, only: "bend_90");
+
+        Assert.Null(problem);
+        Assert.Equal("bend_90", Assert.Single(set!.Scenarios).Id);
+    }
+
+    [Fact]
+    public void TryLoad_AnUnknownScenario_IsAProblem()
+    {
+        var (set, problem) = RoadScenarioSet.TryLoad(() => Valid, only: "nope");
+
+        Assert.Null(set);
+        Assert.Contains("nope", problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AScenario_TakesItsCameraFromTheNamedOne()
     {
         var scenario = Assert.Single(RoadScenarioSet.Read(Valid).Scenarios);

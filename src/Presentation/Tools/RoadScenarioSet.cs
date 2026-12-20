@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -99,6 +100,21 @@ public sealed record RoadScenarioSet(
         catch (JsonException error)
         {
             throw new FormatException($"The scenarios are not valid JSONC: {error.Message}", error);
+        }
+    }
+
+    /// <summary>Reads the set with <paramref name="readText"/> and keeps only <paramref name="only"/> if given; tells the problem instead of throwing.</summary>
+    public static (RoadScenarioSet? Set, string? Problem) TryLoad(Func<string> readText, string? only)
+    {
+        ArgumentNullException.ThrowIfNull(readText);
+        try
+        {
+            var set = Read(readText());
+            return (only is null ? set : set.Only(only), null);
+        }
+        catch (Exception error) when (error is FormatException or IOException)
+        {
+            return (null, error.Message);
         }
     }
 
