@@ -225,6 +225,12 @@ if ((Test-Path -LiteralPath $comprobadorEpicas) -and @($archivos | Where-Object 
     if ($salidaEpicas -match 'sin desfases') { Write-Host 'comprobar-epicas: sin desfases.' }
     else { Write-Host "AVISO: comprobar-epicas (actualiza la tabla de la epica y vuelve a pasarlo):`n$salidaEpicas" }
 }
+$comprobadorSpikes = Join-Path $Raiz 'tools\comprobar-spikes.ps1'
+if ((Test-Path -LiteralPath $comprobadorSpikes) -and @($archivos | Where-Object { $_ -match '^(prototypes/|docs/30-investigacion/|production/epics/)' }).Count -gt 0) {
+    $salidaSpikes = (& powershell -NoProfile -File $comprobadorSpikes 2>&1) -join "`n"
+    if ($salidaSpikes -match ': 0 hallazgo') { Write-Host 'comprobar-spikes: sin hallazgos.' }
+    else { Write-Host "AVISO: comprobar-spikes (un spike no esta cerrado hasta que su Destino llega a una historia):`n$salidaSpikes" }
+}
 $comprobadorDeuda = Join-Path $Raiz 'tools\comprobar-deuda.ps1'
 if ((Test-Path -LiteralPath $comprobadorDeuda) -and @($archivos | Where-Object { $_ -match '^(src|tools|tests|data)/' }).Count -gt 0) {
     # The files are already merged, so name them instead of asking for the branch. Warn only: the principal decides which debts are due.
