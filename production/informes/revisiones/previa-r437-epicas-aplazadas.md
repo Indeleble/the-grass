@@ -34,9 +34,19 @@
    - **Escenario:** al escribir las historias se planifica de nuevo la conectividad incremental, que ya está hecha, porque «Lo que ya existe» no la nombra.
    - **Arreglo:** en «Lo que ya existe», separar «primitivas y coste del paso: geometría 016» y «conectividad incremental por sectores y zonas: caminos 019 (Hecha)», y quitar la conectividad de la visión o dejar solo lo que falta de ella.
 
+## Repaso (r441-repaso-r437, 2026-12-20, sobre `8f7211be`)
+- **Hallazgo 1: corregido.** OH8 propone `data/water/hydraulic_works/` (no creada; `data/water/` tiene solo `core` y `hydrology`) con `[PREGUNTA]` de permiso. OH5 y OH7 usan `conduit_local_loss`, `conduit_height_m` y `gate_loss`, que quedan como `[PREGUNTA]` para el glosario. `ditch_depth_m` y `half_opening_fraction` ya están en el glosario (`:323`, `:356`). En el archivo no queda `data/agua`. `perdida_`, `altura_conducto` y `apertura_media` aparecen solo como cita «(ADR-0020: …)», como pedía el arreglo.
+- **Hallazgo 2: corregido.** Comprobé la tabla «Lo que ya existe» contra las fuentes:
+  - Geometría 016 está `Hecha` (`Routing/StepCost.cs` existe).
+  - Caminos 012 (F1) y 016 (rejilla de rutas) están `Hecha (2026-12-16)`.
+  - Caminos 019 está `Hecha (2026-12-16)`: es la conectividad incremental por sectores y zonas y «no hay ruta» sin buscar (ADR-0014 D5, `Roads/ConnectivitySectors.cs` y `ConnectivityZones.cs`).
+  - La conectividad ya no figura en el alcance: la visión dice que «usa la conectividad ya hecha». Tampoco está en ninguna fila RT.
+- **Defectos nuevos:** ninguno. En el worktree de la rama, `validar-docs.ps1` da 0 errores y 0 avisos (1061 archivos). `comprobar-spikes.ps1` da los mismos 10 hallazgos previos y ninguno nuevo.
+
 ## Para la principal (fuera de la rama; no son hallazgos de esta rama)
+- Fijar en el glosario `conduit_local_loss`, `conduit_height_m` y `gate_loss` (pregunta abierta de obras hidráulicas).
 - `adr-0014…md:540` sigue listando la 9c como abierta, y `spike-acequias-libres.md:215` sigue con la `[PREGUNTA]` de las soleras. Los dos están cerrados (R25; pregunta 8). Las épicas lo señalan (RT5, OH9). Hay que corregirlos en modo admin.
 - Quedan 10 avisos de `comprobar-spikes.ps1` que ya existían (fichas sin `## Destino`). Las épicas nuevas ya preparan la fila de destino de cada spike.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
