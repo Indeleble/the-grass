@@ -48,7 +48,11 @@ public sealed record PlanMesh(
 public static class PlanPieceMesh
 {
     /// <param name="maxEdgeMm">Longer edges are split so the drawing can follow the relief.</param>
-    public static PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm)
+    public static PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm) => Of(pieces, maxEdgeMm, EarCutting.Of);
+
+    /// <param name="earsOf">The triangles of a ring, three of its positions each.</param>
+    internal static PlanMesh Of(
+        PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, ImmutableArray<int>> earsOf)
     {
         ArgumentNullException.ThrowIfNull(pieces);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxEdgeMm);
@@ -57,13 +61,76 @@ public static class PlanPieceMesh
             return PlanMesh.Empty;
         }
 
-        var builder = new PlanMeshBuilder(pieces, maxEdgeMm);
+        var builder = new PlanMeshBuilder(pieces, maxEdgeMm, earsOf);
         foreach (var piece in pieces.Pieces)
         {
             builder.Add(piece);
         }
 
         return builder.ToMesh();
+    }
+}
+
+/// <summary>
+/// The mesh of the pieces, with the triangles of each piece kept while its geometry does not change (story 059): the
+/// answer of the preview, which only gives the classes, and a click that changes one piece cut no other into ears.
+/// </summary>
+public sealed class PlanMeshCache
+{
+    private Dictionary<PlanRing, ImmutableArray<int>> _kept = [];
+    private Dictionary<PlanRing, ImmutableArray<int>> _used = [];
+
+    /// <summary>How many rings of pieces have been cut into ears.</summary>
+    public int Triangulations { get; private set; }
+
+    /// <inheritdoc cref="PlanPieceMesh.Of(PlanPieceSet, int)"/>
+    public PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm)
+    {
+        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, EarsOf);
+
+        // Only the rings of the last mesh are kept, so a long drawing does not make the cache grow.
+        (_kept, _used) = (_used, _kept);
+        _used.Clear();
+        return mesh;
+    }
+
+    private ImmutableArray<int> EarsOf(ImmutableArray<PlanPointMm> ring)
+    {
+        var key = new PlanRing(ring);
+        if (!_used.TryGetValue(key, out var ears))
+        {
+            if (!_kept.TryGetValue(key, out ears))
+            {
+                ears = EarCutting.Of(ring);
+                Triangulations++;
+            }
+
+            _used[key] = ears;
+        }
+
+        return ears;
+    }
+}
+
+/// <summary>A ring of a piece by its points, equal to another with the same points in the same order.</summary>
+internal readonly struct PlanRing(ImmutableArray<PlanPointMm> points) : IEquatable<PlanRing>
+{
+    private readonly ImmutableArray<PlanPointMm> _points = points;
+
+    public bool Equals(PlanRing other) => _points.AsSpan().SequenceEqual(other._points.AsSpan());
+
+    public override bool Equals(object? obj) => obj is PlanRing other && Equals(other);
+
+    // Only a key of the cache, in memory: the hash is never saved nor compared between runs.
+    public override int GetHashCode()
+    {
+        var hash = default(HashCode);
+        foreach (var point in _points)
+        {
+            hash.Add(point);
+        }
+
+        return hash.ToHashCode();
     }
 }
 
@@ -90,10 +157,11 @@ internal sealed class PlanMeshBuilder
     private readonly List<int>[] _triangles;
     private readonly List<int>[] _lines;
     private readonly List<int> _ring = [];
+    private readonly Func<ImmutableArray<PlanPointMm>, ImmutableArray<int>> _earsOf;
 
-    public PlanMeshBuilder(PlanPieceSet pieces, int maxEdgeMm)
+    public PlanMeshBuilder(PlanPieceSet pieces, int maxEdgeMm, Func<ImmutableArray<PlanPointMm>, ImmutableArray<int>> earsOf)
     {
-        (_pieces, _maxEdgeMm) = (pieces, maxEdgeMm);
+        (_pieces, _maxEdgeMm, _earsOf) = (pieces, maxEdgeMm, earsOf);
         _ofVertex = new int[pieces.Vertices.Length];
         Array.Fill(_ofVertex, -1);
         foreach (var edge in pieces.Border)
@@ -114,7 +182,17 @@ internal sealed class PlanMeshBuilder
             AddEdge(piece.Contour[index], piece.Contour[(index + 1) % piece.Contour.Length], lines);
         }
 
-        EarCutting.Cut(_vertices, _ring, _triangles[(int)piece.Class]);
+        var points = ImmutableArray.CreateBuilder<PlanPointMm>(_ring.Count);
+        foreach (var vertex in _ring)
+        {
+            points.Add(_vertices[vertex]);
+        }
+
+        var triangles = _triangles[(int)piece.Class];
+        foreach (var position in _earsOf(points.MoveToImmutable()))
+        {
+            triangles.Add(_ring[position]);
+        }
     }
 
     public PlanMesh ToMesh()
@@ -211,82 +289,275 @@ internal sealed class PlanMeshBuilder
 /// </summary>
 internal static class EarCutting
 {
-    /// <param name="ring">The polygon by vertex index, in either turn; it is consumed.</param>
-    /// <param name="triangles">Gets three indices per triangle, anticlockwise.</param>
-    public static void Cut(IReadOnlyList<PlanPointMm> vertices, List<int> ring, List<int> triangles)
+    /// <param name="ring">The polygon by its points, in either turn.</param>
+    /// <returns>Three positions of the ring per triangle, anticlockwise.</returns>
+    public static ImmutableArray<int> Of(ImmutableArray<PlanPointMm> ring) =>
+        ring.Length < 3 ? [] : new EarCutter(ring).Cut();
+
+    public static long SquaredDistance(PlanPointMm a, PlanPointMm b) =>
+        ((long)(a.X - b.X) * (a.X - b.X)) + ((long)(a.Z - b.Z) * (a.Z - b.Z));
+
+    public static bool IsInsideOrOn(PlanPointMm a, PlanPointMm b, PlanPointMm c, PlanPointMm point) =>
+        Cross(a, b, point) >= 0 && Cross(b, c, point) >= 0 && Cross(c, a, point) >= 0;
+
+    public static long Cross(PlanPointMm origin, PlanPointMm a, PlanPointMm b) =>
+        ((long)(a.X - origin.X) * (b.Z - origin.Z)) - ((long)(a.Z - origin.Z) * (b.X - origin.X));
+}
+
+/// <summary>
+/// One cut by ears (story 059): it always takes the ear with the shortest new side, the first one in the ring on a tie,
+/// so the triangles stay as short as the split edges let them and follow the relief, instead of fanning out from one
+/// corner across the whole piece. Those are the ears of story 040, found without walking the whole ring for each
+/// triangle: the ears wait sorted by (side, position), and a corner is looked at again only when one of its neighbours
+/// is cut or the vertex that kept it from being an ear is.
+/// </summary>
+internal sealed class EarCutter
+{
+    // By position in the ring, turned anticlockwise; a cut position has no neighbours (-1).
+    private readonly PlanPointMm[] _points;
+    private readonly int[] _ofPosition;
+    private readonly int[] _previous;
+    private readonly int[] _next;
+
+    // The new side of each ear while it is one (-1 otherwise), and the vertex inside the triangle of each corner
+    // that is not one, with the corners each vertex keeps from being ears.
+    private readonly long[] _side;
+    private readonly int[] _blocker;
+    private readonly List<int>?[] _blocks;
+    private readonly PriorityQueue<int, (long Side, int At)> _ears = new();
+    private readonly PlanPointGrid _grid;
+    private int _left;
+    private int _anyLeft;
+
+    public EarCutter(ImmutableArray<PlanPointMm> ring)
     {
-        if (DoubleArea(vertices, ring) < 0)
+        var count = ring.Length;
+        var reversed = DoubleArea(ring) < 0;
+        (_ofPosition, _points, _previous, _next) = (new int[count], new PlanPointMm[count], new int[count], new int[count]);
+        for (var at = 0; at < count; at++)
         {
-            ring.Reverse();
+            _ofPosition[at] = reversed ? count - 1 - at : at;
+            _points[at] = ring[_ofPosition[at]];
+            (_previous[at], _next[at]) = ((at + count - 1) % count, (at + 1) % count);
+        }
+
+        (_side, _blocker, _blocks) = (new long[count], new int[count], new List<int>?[count]);
+        Array.Fill(_side, -1);
+        _grid = new PlanPointGrid(_points);
+        _left = count;
+    }
+
+    public ImmutableArray<int> Cut()
+    {
+        for (var at = 0; at < _points.Length; at++)
+        {
+            Look(at);
         }
 
         // A polygon that is not simple has no ear at some point: what is left of it is not drawn, never a loop.
-        while (ring.Count > 3 && ShortestEar(vertices, ring) is var at && at >= 0)
+        var triangles = ImmutableArray.CreateBuilder<int>(3 * (_points.Length - 2));
+        while (_left > 3 && TryShortestEar(out var at))
         {
-            triangles.AddRange([ring[(at + ring.Count - 1) % ring.Count], ring[at], ring[(at + 1) % ring.Count]]);
-            ring.RemoveAt(at);
+            AddTriangle(triangles, _previous[at]);
+            CutOff(at);
         }
 
-        if (ring.Count == 3 && Cross(vertices[ring[0]], vertices[ring[1]], vertices[ring[2]]) > 0)
+        if (_left == 3)
         {
-            triangles.AddRange(ring);
-        }
-    }
-
-    // The ear with the shortest new side, the first one on a tie: the triangles stay as short as the split edges
-    // let them, so they follow the relief, instead of fanning out from one corner across the whole piece.
-    private static int ShortestEar(IReadOnlyList<PlanPointMm> vertices, List<int> ring)
-    {
-        var (best, bestLength) = (-1, long.MaxValue);
-        for (var at = 0; at < ring.Count; at++)
-        {
-            var (previous, next) = ((at + ring.Count - 1) % ring.Count, (at + 1) % ring.Count);
-            var length = SquaredDistance(vertices[ring[previous]], vertices[ring[next]]);
-            if (length < bestLength && IsEar(vertices, ring, previous, at, next))
+            var first = Math.Min(_anyLeft, Math.Min(_next[_anyLeft], _previous[_anyLeft]));
+            if (EarCutting.Cross(_points[first], _points[_next[first]], _points[_previous[first]]) > 0)
             {
-                (best, bestLength) = (at, length);
+                AddTriangle(triangles, first);
             }
         }
 
-        return best;
+        return triangles.ToImmutable();
     }
 
-    private static long SquaredDistance(PlanPointMm a, PlanPointMm b) =>
-        ((long)(a.X - b.X) * (a.X - b.X)) + ((long)(a.Z - b.Z) * (a.Z - b.Z));
-
-    private static bool IsEar(IReadOnlyList<PlanPointMm> vertices, List<int> ring, int previous, int at, int next)
+    private void AddTriangle(ImmutableArray<int>.Builder triangles, int first)
     {
-        var (a, b, c) = (vertices[ring[previous]], vertices[ring[at]], vertices[ring[next]]);
-        if (Cross(a, b, c) <= 0)
-        {
-            return false;
-        }
+        triangles.Add(_ofPosition[first]);
+        triangles.Add(_ofPosition[_next[first]]);
+        triangles.Add(_ofPosition[_next[_next[first]]]);
+    }
 
-        for (var index = 0; index < ring.Count; index++)
+    private void CutOff(int at)
+    {
+        var (previous, next) = (_previous[at], _next[at]);
+        (_next[previous], _previous[next], _previous[at], _next[at]) = (next, previous, -1, -1);
+        (_left, _anyLeft) = (_left - 1, next);
+        Forget(at);
+        _grid.Remove(at);
+        Look(previous);
+        Look(next);
+        foreach (var corner in _blocks[at] ?? [])
         {
-            if (index != previous && index != at && index != next && IsInsideOrOn(a, b, c, vertices[ring[index]]))
+            if (_blocker[corner] == at && _next[corner] >= 0)
             {
-                return false;
+                Look(corner);
             }
         }
 
-        return true;
+        _blocks[at] = null;
     }
 
-    private static bool IsInsideOrOn(PlanPointMm a, PlanPointMm b, PlanPointMm c, PlanPointMm point) =>
-        Cross(a, b, point) >= 0 && Cross(b, c, point) >= 0 && Cross(c, a, point) >= 0;
+    private void Look(int at)
+    {
+        Forget(at);
+        var (previous, next) = (_previous[at], _next[at]);
+        var (a, b, c) = (_points[previous], _points[at], _points[next]);
+        if (EarCutting.Cross(a, b, c) <= 0)
+        {
+            return;
+        }
 
-    private static long Cross(PlanPointMm origin, PlanPointMm a, PlanPointMm b) =>
-        ((long)(a.X - origin.X) * (b.Z - origin.Z)) - ((long)(a.Z - origin.Z) * (b.X - origin.X));
+        var blocker = _grid.FirstIn(a, b, c, (previous, at, next));
+        if (blocker >= 0)
+        {
+            _blocker[at] = blocker;
+            (_blocks[blocker] ??= []).Add(at);
+            return;
+        }
 
-    private static long DoubleArea(IReadOnlyList<PlanPointMm> vertices, List<int> ring)
+        _side[at] = EarCutting.SquaredDistance(a, c);
+        _ears.Enqueue(at, (_side[at], at));
+    }
+
+    // A corner that stopped being an ear stays in the queue until it reaches the front, and is dropped there.
+    private void Forget(int at) => (_blocker[at], _side[at]) = (-1, -1);
+
+    private bool TryShortestEar(out int at)
+    {
+        while (_ears.TryPeek(out at, out var key))
+        {
+            if (_side[at] == key.Side)
+            {
+                return true;
+            }
+
+            _ears.Dequeue();
+        }
+
+        return false;
+    }
+
+    private static long DoubleArea(ImmutableArray<PlanPointMm> ring)
     {
         var area = 0L;
-        for (var index = 0; index < ring.Count; index++)
+        for (var index = 0; index < ring.Length; index++)
         {
-            area += Cross(default, vertices[ring[index]], vertices[ring[(index + 1) % ring.Count]]);
+            area += EarCutting.Cross(default, ring[index], ring[(index + 1) % ring.Length]);
         }
 
         return area;
     }
+}
+
+/// <summary>
+/// The vertices of a ring in square cells about as long as its edges, so the vertices inside a small triangle are
+/// found among those of a few cells, not among all of them.
+/// </summary>
+internal sealed class PlanPointGrid
+{
+    // Technical value: at most this many cells per vertex, so a ring of long edges spread far apart stays small.
+    private const int CellsPerVertex = 4;
+
+    private readonly PlanPointMm[] _points;
+    private readonly long _minX;
+    private readonly long _minZ;
+    private readonly long _cellMm;
+    private readonly int _columns;
+    private readonly int[] _first;
+    private readonly int[] _after;
+    private readonly int[] _before;
+    private readonly int[] _cellOf;
+
+    public PlanPointGrid(PlanPointMm[] points)
+    {
+        _points = points;
+        (_minX, _minZ) = (points.Min(point => (long)point.X), points.Min(point => (long)point.Z));
+        var (width, depth) = (points.Max(point => (long)point.X) - _minX, points.Max(point => (long)point.Z) - _minZ);
+        _cellMm = CellOf(points, width, depth);
+        _columns = (int)(width / _cellMm) + 1;
+        _first = new int[_columns * ((int)(depth / _cellMm) + 1)];
+        Array.Fill(_first, -1);
+        (_after, _before, _cellOf) = (new int[points.Length], new int[points.Length], new int[points.Length]);
+        for (var at = 0; at < points.Length; at++)
+        {
+            _cellOf[at] = Cell(ColumnOf(points[at].X), RowOf(points[at].Z));
+            (_after[at], _before[at]) = (_first[_cellOf[at]], -1);
+            if (_first[_cellOf[at]] >= 0)
+            {
+                _before[_first[_cellOf[at]]] = at;
+            }
+
+            _first[_cellOf[at]] = at;
+        }
+    }
+
+    /// <returns>The first vertex inside or on the triangle that is none of its corners, or -1.</returns>
+    public int FirstIn(PlanPointMm a, PlanPointMm b, PlanPointMm c, (int A, int B, int C) corners)
+    {
+        var (lowColumn, highColumn) = (ColumnOf(Math.Min(a.X, Math.Min(b.X, c.X))), ColumnOf(Math.Max(a.X, Math.Max(b.X, c.X))));
+        var (lowRow, highRow) = (RowOf(Math.Min(a.Z, Math.Min(b.Z, c.Z))), RowOf(Math.Max(a.Z, Math.Max(b.Z, c.Z))));
+        for (var row = lowRow; row <= highRow; row++)
+        {
+            for (var column = lowColumn; column <= highColumn; column++)
+            {
+                for (var at = _first[Cell(column, row)]; at >= 0; at = _after[at])
+                {
+                    if (at != corners.A && at != corners.B && at != corners.C && EarCutting.IsInsideOrOn(a, b, c, _points[at]))
+                    {
+                        return at;
+                    }
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    public void Remove(int at)
+    {
+        var (before, after) = (_before[at], _after[at]);
+        if (before >= 0)
+        {
+            _after[before] = after;
+        }
+        else
+        {
+            _first[_cellOf[at]] = after;
+        }
+
+        if (after >= 0)
+        {
+            _before[after] = before;
+        }
+    }
+
+    // The mean edge of the ring, measured along its longer axis, doubled until the cells are few enough.
+    private static long CellOf(PlanPointMm[] points, long width, long depth)
+    {
+        var edges = 0L;
+        for (var at = 0; at < points.Length; at++)
+        {
+            var (from, to) = (points[at], points[(at + 1) % points.Length]);
+            edges += Math.Max(Math.Abs((long)to.X - from.X), Math.Abs((long)to.Z - from.Z));
+        }
+
+        // Divided instead of multiplied, so the count of cells of a ring across the whole map cannot overflow.
+        var (cell, most) = (Math.Max(1, edges / points.Length), (long)CellsPerVertex * points.Length);
+        while ((width / cell) + 1 > most / ((depth / cell) + 1))
+        {
+            cell *= 2;
+        }
+
+        return cell;
+    }
+
+    private int ColumnOf(int x) => (int)((x - _minX) / _cellMm);
+
+    private int RowOf(int z) => (int)((z - _minZ) / _cellMm);
+
+    private int Cell(int column, int row) => (row * _columns) + column;
 }

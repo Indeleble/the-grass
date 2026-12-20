@@ -44,6 +44,8 @@ public partial class PlanDrawing : MeshInstance3D
     private readonly List<Label3D> _labels = [];
     private readonly StandardMaterial3D[] _materials = new StandardMaterial3D[4];
     private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
+    private readonly PlanMeshCache _pieceMeshes = new();
+    private PlanPieceSet? _drawnPieces;
     private ITextCatalogue _catalogue = null!;
     private TerrainHeightSampler _ground = null!;
     private int _maxEdgeMm;
@@ -83,18 +85,11 @@ public partial class PlanDrawing : MeshInstance3D
     /// </summary>
     public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces)
     {
-        var mesh = PlanPieceMesh.Of(pieces, _maxEdgeMm);
-
-        // The metres of the mesh are relative to its origin, so the node stands there and float keeps its precision.
-        // The origin is a point of the map, so it is the global position: the height and the pattern are read at
-        // world points wherever the parents of the node stand (review m4); the parents are never turned.
-        _originM = new Vector2(mesh.Origin.X / MillimetresPerMetre, mesh.Origin.Z / MillimetresPerMetre);
-        GlobalPosition = new Vector3(_originM.X, 0, _originM.Y);
-        _mesh.ClearSurfaces();
-        foreach (var part in mesh.Parts)
+        // The model gives the same pieces while the plan and the answer do not change (a change of language): then
+        // only the texts are drawn again, and the ground is not sampled again.
+        if (!ReferenceEquals(pieces, _drawnPieces))
         {
-            DrawSurface(mesh, part.Triangles, Mesh.PrimitiveType.Triangles, _materials[MaterialIndexOf(part.Class)]);
-            DrawSurface(mesh, part.BorderLines, Mesh.PrimitiveType.Lines, _borders[MaterialIndexOf(part.Class)]);
+            DrawPieces(pieces);
         }
 
         foreach (var label in _labels)
@@ -106,6 +101,25 @@ public partial class PlanDrawing : MeshInstance3D
         foreach (var mark in marks)
         {
             ShowLabel(mark);
+        }
+    }
+
+    // The triangles of each piece come from the cache while its geometry does not change (story 059).
+    private void DrawPieces(PlanPieceSet pieces)
+    {
+        _drawnPieces = pieces;
+        var mesh = _pieceMeshes.Of(pieces, _maxEdgeMm);
+
+        // The metres of the mesh are relative to its origin, so the node stands there and float keeps its precision.
+        // The origin is a point of the map, so it is the global position: the height and the pattern are read at
+        // world points wherever the parents of the node stand (review m4); the parents are never turned.
+        _originM = new Vector2(mesh.Origin.X / MillimetresPerMetre, mesh.Origin.Z / MillimetresPerMetre);
+        GlobalPosition = new Vector3(_originM.X, 0, _originM.Y);
+        _mesh.ClearSurfaces();
+        foreach (var part in mesh.Parts)
+        {
+            DrawSurface(mesh, part.Triangles, Mesh.PrimitiveType.Triangles, _materials[MaterialIndexOf(part.Class)]);
+            DrawSurface(mesh, part.BorderLines, Mesh.PrimitiveType.Lines, _borders[MaterialIndexOf(part.Class)]);
         }
     }
 

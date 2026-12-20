@@ -390,7 +390,7 @@ public class PlanPieceMeshTests
     private static double Length(IEnumerable<(PlanPointMm, PlanPointMm)> segments) => segments.Sum(Distance);
 
     // The strokes of the property test of story 039: 3 to 6 points on a grid of 5 × 5 at 10 m, one in four moved.
-    private static Mm2[] GridStroke(Random random)
+    internal static Mm2[] GridStroke(Random random)
     {
         var points = new List<Mm2>();
         var count = random.Next(3, 7);
