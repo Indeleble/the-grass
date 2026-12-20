@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terraforming;
@@ -161,7 +162,10 @@ internal sealed class PlanJunctionSet
     private void AddSplitRoad(NearSection near, List<RoadStop> along)
     {
         var whole = along.Count == 2;
-        var lengths = along.Select(stop => RoadPlanTopology.ClosestOn(near.Axis, PositionOf(stop)).LengthAlongMm).ToArray();
+
+        // The ends of the section are those of its axis, even where it passes by them again.
+        var lengths = along.Select((stop, i) => i == 0 ? 0L : i == along.Count - 1 ? long.MaxValue
+            : RoadPlanTopology.ClosestOn(near.Axis, PositionOf(stop)).LengthAlongMm).ToArray();
         for (var i = 0; i + 1 < along.Count; i++)
         {
             var id = whole ? near.Section.Id.Value : PartId(near.Section.Id.Value, i);
@@ -177,15 +181,23 @@ internal sealed class PlanJunctionSet
     private static long PartId(long sectionId, int part) =>
         checked(CompoundJunction.ProvisionalId(int.MaxValue) + 1 + (sectionId << PartBits) + part);
 
-    // The vertices of an axis strictly between two points along it, with those points at its ends.
+    // The vertices of an axis strictly between two points along it, with those points at its ends. Each vertex
+    // is placed by walking the axis, not by the closest point to it: a stroke that comes back onto itself would
+    // put a vertex where it first passed.
     private static Mm2[] SubAxis(ReadOnlyMemory<Mm2> axis, Mm2 from, long fromMm, Mm2 to, long toMm)
     {
-        var inner = axis.ToArray().Where(vertex =>
+        var vertices = axis.ToArray();
+        var inner = new List<Mm2>();
+        double travelled = 0;
+        for (var i = 1; i < vertices.Length; i++)
         {
-            var along = RoadPlanTopology.ClosestOn(axis, vertex).LengthAlongMm;
-
-            return along > fromMm && along < toMm;
-        });
+            travelled += DetMath.Sqrt(Predicates.Dot(vertices[i - 1], vertices[i], vertices[i]));
+            var along = GeoRound.ToInt32(travelled);
+            if (i < vertices.Length - 1 && along > fromMm && along < toMm)
+            {
+                inner.Add(vertices[i]);
+            }
+        }
 
         return [from, .. inner, to];
     }
