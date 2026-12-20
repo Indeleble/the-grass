@@ -44,14 +44,23 @@ La capa activada en pausa de otras herramientas (misma vía, historia propia si 
 - `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 2025/2025, Simulation 8877/8877. Lentas de lo tocado (Loop, Publicacion, Publication: 4/4; Hosting: 9/9). `dotnet build src/Game` sin warnings; `dotnet format --verify-no-changes` limpio.
 - Hash: `dotnet run --project tools/SimCli -- --seed 1 --days 1` → `day=1 12:00 step=360 total=b8dd4e089ab7259d`, `24:00 step=1080 total=85298827815ebb70` (sin cambios).
 
+**Arreglos de la previa (r504, M1 y m2)**
+- Fallo inicial (`dac59a27`, `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BetweenStepsViewTests" -m:1` → Con error 3, Superado 6):
+  - `ARequestThatThrows_IsThrownOnce_AndTheViewThenGoesOnDelivering`: `Assert.Null() Failure: Value is not null … InvalidOperationException: A publisher failed.` (el segundo `TryTakeNext` relanzaba).
+  - `AfterARequestThatThrew_TheNextStepPublishesTheInterest`: `Assert.Null() Failure` con la misma excepción (la vista no volvía a entregar el paso 2).
+  - `TheWorldsPublicationBetweenSteps_IsNotPublic`: `Assert.False() Failure: Expected False, Actual True`.
+- Verde final (`a60998bb` fix, `bbb5203a` espera del test, `fix` del hilo propio): la clase 9/9; `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 2025/2025, Simulation 8880/8880; `PausedRoadToolFeedTests` 1/1 (9 s); `dotnet format --verify-no-changes` limpio. Hash del día 1 sin cambios (`b8dd4e089ab7259d` / `85298827815ebb70`).
+- Encontrado al pasar la batería: con el grupo de hilos saturado (la solución a la vez que SimCli), `APauseAfterTheStepThatPublishedTheInterest…` y `ARequestThatThrows…` agotaron la paciencia de 30 s: la petición, que bloquea mientras espera al hilo de la simulación, iba en `Task.Run` y no llegaba a ejecutarse. Ahora va en un hilo propio (`TaskCreationOptions.LongRunning`). Sin test nuevo que falle antes: la saturación del grupo no se reproduce de forma determinista en un test; lo cubren los nueve de la clase pasados con carga.
+
 ## Archivos
-Producción (5): `src/Simulation/Loop/IStepPublisher.cs` (miembro por defecto `PublishBetweenSteps`), `src/Simulation/Loop/SimulationStep.cs`, `src/Simulation/Loop/SimulationWorld.cs` (`PublishBetweenSteps` público, solo hilo de la simulación), `src/Simulation/Publication/BetweenStepsView.cs` (nuevo), `src/Game/Valley/ValleyView.cs` (cableado). Tests: `tests/Simulation.Tests/Publicacion/BetweenStepsViewTests.cs`, `tests/Presentation.Tests/Hosting/PausedRoadToolFeedTests.cs`. Sin tocar `GameSession.cs` (reclamado por r323).
+Producción (5): `src/Simulation/Loop/IStepPublisher.cs` (miembro por defecto `PublishBetweenSteps`), `src/Simulation/Loop/SimulationStep.cs`, `src/Simulation/Loop/SimulationWorld.cs` (`PublishBetweenSteps` interno, solo hilo de la simulación), `src/Simulation/Publication/BetweenStepsView.cs` (nuevo), `src/Game/Valley/ValleyView.cs` (cableado). Tests: `tests/Simulation.Tests/Publicacion/BetweenStepsViewTests.cs`, `tests/Presentation.Tests/Hosting/PausedRoadToolFeedTests.cs`. Sin tocar `GameSession.cs` (reclamado por r323).
 
 ## Decisiones propias
 - [PREGUNTA: aplicada la recomendada] El gancho es un decorador de la vista (`BetweenStepsView`), no la sesión: la sesión está reclamada y el anfitrión es quien sabe si el tiempo está parado (`Clock.Readout.IsPaused`). Se monta en `ValleyView.RoadToolFeedOf`, igual que lo monta el test de CA-6.
-- [PREGUNTA: aplicada la recomendada] La espera de `RunBetweenSteps` va al grupo de hilos (`Task.Run`), no al hilo principal: en pausa puede quedar un paso en curso que espera al hilo de render (TD-484, `ArchitectureTests.Game_NeverWaitsForTheSimulation`). La publicación llega uno o dos fotogramas después.
+- [PREGUNTA: aplicada la recomendada] La espera de `RunBetweenSteps` va a un hilo propio (`LongRunning`; antes `Task.Run`), no al hilo principal: en pausa puede quedar un paso en curso que espera al hilo de render (TD-484, `ArchitectureTests.Game_NeverWaitsForTheSimulation`). La publicación llega uno o dos fotogramas después.
 - Los cambios de interés se juntan hasta que se sirve la petición en curso; con el tiempo en marcha la marca se conserva y, al pausar, `PublisherRegistry.PublishBetweenSteps` decide (no publica si el último paso ya llevaba ese interés).
-- Un fallo de la petición se relanza en el siguiente `TryTakeNext` del hilo de la vista.
+- Un fallo de la petición se relanza **una sola vez** en el siguiente `TryTakeNext` del hilo de la vista, como hace `ThreadedSimulationRunner` con quien pidió; después la vista sigue entregando (previa M1).
+- [PREGUNTA: aplicada la recomendada] Tras un fallo, el interés no se vuelve a pedir en la misma pausa: un publicador que falla siempre lanzaría en cada fotograma. Se vuelve a pedir al declarar otro interés, y con el tiempo en marcha lo publica el paso siguiente (test `AfterARequestThatThrew_TheNextStepPublishesTheInterest`).
 
 ## Pendiente
 - `tests/visual/esperado/` (CA-6, segunda parte): sin rellenar. `tools/captura-caminos.ps1` no pudo jugar los escenarios en este worktree: Godot no carga Terrain3D (`ERROR: Cannot get class 'Terrain3D'`, `Terrain3DView.cs:215`; la extensión no está importada aquí) y el juego se cortó a los 15 min (salida 2). Hay que pasarlo en `main` o tras importar el proyecto en el editor y apuntar `parts` y `reasons` de lo que salga; la captura la revisa el usuario.
@@ -63,6 +72,13 @@ Autorrevisión (filtro sin modelo: `comprobar-premisas.ps1` y batería rápida; 
 - Menor (aceptado): con el ejecutor en línea, la petición corre en otro hilo; quien pase pasos debe esperar `Publishing` antes (documentado en la clase; hoy solo lo usan los tests).
 - Menor (TD-361, ya registrada): la publicación entre pasos repite el `Step` de la anterior; ahora ocurre de verdad en pausa. Las réplicas actuales lo aceptan (tests de RoadToolFeed y ValleyTerrainFeed en verde).
 - Veredicto: sin defectos abiertos; pendiente la revisión independiente previa a integrar.
+
+Revisión independiente previa (r504, `production/informes/revisiones/previa-r503-publicacion-018.md`: CON DEFECTOS, 3) y arreglos en la rama:
+- **M1 (medio), arreglado** (`dac59a27` test → `a60998bb` fix): `BetweenStepsView` repone `Publishing` antes de relanzar, así que el fallo se lanza una vez y la vista no queda rota. Decisión sobre el interés perdido en «Decisiones propias».
+- **m2 (menor), arreglado** (mismos commits): `SimulationWorld.PublishBetweenSteps` es `internal`; lo vigila `TheWorldsPublicationBetweenSteps_IsNotPublic`. Nadie de fuera de `Simulation` lo llamaba.
+- **m3 (menor), descartado**. Motivo: llevar la composición de `RoadToolFeed` a `HostedGame` (`src/Game/HostedGame.cs`) suma un sexto archivo de producción a una historia que ya tiene 5, por encima del presupuesto de la práctica 1 de épica (≤ 5). El riesgo queda acotado: el test de CA-6 monta la vista como `ValleyView.RoadToolFeedOf` (comentario «Composed as ValleyView composes it»), y la captura de CA-6 (pendiente) prueba el montaje real. Si se quiere, va como historia aparte de `HostedGame`.
+- Además (no estaba en la previa): la petición va en un hilo propio, no en el grupo de hilos (ver Evidencias).
+- Pendiente del revisor: repasar solo lo cambiado (`BetweenStepsView.cs`, `SimulationWorld.cs:56`, los tres tests nuevos) y actualizar la previa.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
