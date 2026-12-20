@@ -28,5 +28,16 @@
 ## Propuestas a la principal (punto 4 del encargo)
 - `/propagate-design-change` por G7: **no hace falta** (hallazgo 2). TR de G8: **ya existe** (hallazgo 4). Glosario: correcto que no hace falta nada; falta quitar el «pendiente» de OH5 y OH7 (hallazgo 10).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 11
+Veredicto (previa): CON DEFECTOS, 11 abiertos
+
+## Repaso
+> **Revisor**: r472-repaso-r467 (solo lectura, Opus) · **Fecha**: 2026-12-20 · **Diff**: arreglos `9d621c5a`, `713e48b8`, `e7a7bb75` (solo `spike-compuerta.md`, `spike-esquina-canales.md`, ambos `borrador`, y `obras-hidraulicas.md`). Ningún documento aprobado ni esta previa en `main...sesion/r467-destino-s7`.
+- Filtro: `comprobar-spikes.ps1` 0 hallazgos; `validar-docs.ps1` 0 errores, 0 avisos (worktree de la rama, `e7a7bb75`).
+- 1 cerrado: ADR-0020:442-445 confirma el Courant como oscilación del depósito (`factor_cfl_2d`, `theta_difusion`); historia 031 de hidrología `Hecha` (TR-agua-024, `core.jsonc`). G9 = A, G10 = D con motivo, OH14 quitada, OH13 sin el Courant.
+- 2 cerrado: G7 ancla en `especificacion.md` y `pruebas.md` (CA-11 :23, CA-47 :59) y `revisiones.md:9-15`; B sin condición.
+- 3 cerrado: E18 = N/A con `revisiones.md:24-28`, `extension.md:153` y agua-nucleo §8 (cabecera :22-26). ADR-0016 E2: la propagación está en su nota del 2026-12-03 (`adr-0016:341`, «La diagonal sigue apagada», `L_k`) y la de ADR-0008 D4 en `adr-0008:457`; «ya citan ADR-0020» es cierto y basta para una fila N/A: no se exige ancla aparte.
+- 4 cerrado: G8 = N/A; TR-ohid-003 en `requisitos-tecnicos.md:101` (nota) y `:382` (fila).
+- 5-11 cerrados: OH10 cita E16; G5 nombra «Métricas y criterios»; G13 cita la decisión del usuario y `especificacion.md:175`; E11 TF/TFx; E4 con D5; OH5 y OH7 sin «pendiente» (`glosario:356-359`), y la `[PREGUNTA]` de nombres retirada; OH13 tras OH12.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
