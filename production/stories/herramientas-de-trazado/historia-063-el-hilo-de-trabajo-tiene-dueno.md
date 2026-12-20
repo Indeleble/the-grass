@@ -1,39 +1,64 @@
 # Historia 063: El hilo de trabajo del plano tiene dueño y se apaga con la partida
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (062 integrada el 2026-12-20)
+> **Estado**: Lista (062 integrada el 2026-12-20; criterios revisados por r507)
 > **Capa**: Presentación / Game
 > **Tipo**: Lógica + UI
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-20
+> **Última actualización**: 2026-12-20 (r507: archivos recontados, líneas corregidas, criterios con entradas)
 
 ## Contexto
 **Origen**: hallazgo m3 de la previa de la 062 (`production/informes/revisiones/previa-r485-caminos-062.md`). La 062 lleva el corte y la triangulación del plano a un hilo propio (`PreviewWorker`), pero nadie lo crea ni lo desecha con la partida: `PreviewWorker.Shared` es estático, de fondo, y muere con el proceso. La parada limpia está probada en el ejecutor, no en el juego.
+**Quién usa hoy `PreviewWorker.Shared`** (recontado por r507 contra `main`):
+- `ThreadPreviewExecutor()`, `ThreadPreviewExecutor.cs:234-237`: lo usa `RoadPlanController.NewExecutor`, `RoadPlanController.cs:20`, que se crea en `ValleyView.cs:148`;
+- `PlanMarkModel`, `PlanMarkModel.cs:74-81`, si no recibe trabajador: se crea en `ValleyView.cs:166`;
+- `PlanDrawing`, `PlanDrawing.cs:50`, en la inicialización de un campo: la crea `RoadToolNode.cs:53`.
+
 **ADR**: ADR-0016 D7 y su nota del 2026-12-20. **Ensamblado**: Game y Presentation.
 
 ## Criterios de aceptación
-- [ ] CA-H063-1: `ValleyView` (o la raíz de composición de la partida) crea el trabajador, se lo reparte a `RoadToolNode` y lo desecha en `_ExitTree`; `PreviewWorker.Shared` deja de usarse en el juego (queda solo para herramientas sin partida, si procede).
-- [ ] CA-H063-2: `Join` con tiempo máximo: cerrar la partida no puede colgarse si hay una validación en vuelo (`ThreadPreviewExecutor.cs`, hallazgo del revisor `:94`). Test con un trabajo que no termina.
-- [ ] CA-H063-3: tras `Dispose` el carril no queda «calculando» para siempre, y pedir trabajo a un trabajador desechado no lanza (`ThreadPreviewExecutor.cs:181` antes de `:183`). Test.
-- [ ] CA-H063-4: un `CancellationTokenSource` enlazado por partida cerrada a mitad de corte se libera (sin fuga). Test.
-- [ ] CA-H063-5 (captura): abrir y cerrar la partida varias veces con la herramienta en uso; sin hilos huérfanos (anotar el recuento de hilos antes y después).
+- [ ] CA-H063-1: `ValleyView` crea un `PreviewWorker`, se lo da a `RoadPlanController` (`NewExecutor`), a `PlanMarkModel` y, a través de `RoadToolNode`, a `PlanDrawing`, y lo desecha en `_ExitTree` (`ValleyView.cs:97-101`). `PreviewWorker.Shared` deja de usarse en `src/Game`.
+  - Se comprueba en la revisión, con un Grep de `PreviewWorker.Shared` sobre `src/Game` que no da nada (hoy da `PlanDrawing.cs:50`).
+  - No lleva test xUnit, porque es presentación con Godot.
+  - `[PREGUNTA: aplicada la recomendada: Shared se queda para los constructores por defecto de Presentation que usan los tests y SimCli]`
+- [ ] CA-H063-2: `PreviewWorker.Dispose` espera al hilo con un tiempo máximo (hoy `_thread.Join()` no lo tiene, `ThreadPreviewExecutor.cs:94`).
+  - Test: un trabajo que espera un `ManualResetEventSlim` que nadie señala y no mira el token. `Dispose` vuelve antes de 1 s y el hilo queda abandonado, pero es de fondo.
+  - El tiempo máximo es un valor técnico (constante con comentario) que el test puede bajar.
+  - Aserción que falla hoy: `Dispose` no vuelve; el test lo lanza en una tarea y espera 1 s.
+- [ ] CA-H063-3: tras `Dispose` del trabajador, un `PreviewLane` no se queda «calculando» para siempre y no lanza.
+  - Hoy `Post` lanza `ObjectDisposedException` (`ThreadPreviewExecutor.cs:73`) desde `Start` (`:198`), que se llama desde `TryCollect` (`:179`) al arrancar la petición que esperaba. Y si `Dispose` vacía la cola (`:89`), el trabajo nunca escribe `_done`, así que `IsCalculating` (`:148`) se queda en verdadero.
+  - Test (a): petición 1 en curso (bloqueada en un evento) y petición 2 en espera; se desecha el trabajador y se suelta el evento. `TryCollect` no lanza e `IsCalculating` pasa a falso en la siguiente llamada.
+  - Test (b): `Request` sobre un trabajador ya desechado no lanza y deja `IsCalculating` en falso.
+- [ ] CA-H063-4: el `CancellationTokenSource` enlazado de la petición en curso (`ThreadPreviewExecutor.cs:195`) se desecha cuando su dueño se cierra. Hoy solo se desecha en `TryCollect` (`:174`).
+  - Test: un trabajo guarda su token y se bloquea; se cierra la lane (`PreviewLane.Dispose`, nombre provisional) y se suelta el trabajo.
+  - Aserción: el token está cancelado y `token.WaitHandle` lanza `ObjectDisposedException` (la fuente está desechada).
+  - `PlanMarkModel` y `PlanDrawing` cierran sus lanes al cerrarse ellos.
+- [ ] CA-H063-5: crear y desechar 10 `PreviewWorker` seguidos deja todos con `IsAlive` falso (`ThreadPreviewExecutor.cs:64`). Test xUnit, que sustituye al recuento manual de hilos.
+  - **Pendiente del usuario (no es hallazgo)**: en el juego, abrir y cerrar la partida 3 veces con la herramienta de caminos en uso y comprobar en el depurador que no queda ningún hilo «Preview worker» (`ThreadName`, `:40`) de partidas cerradas. Una sesión sin ventana lo anota en la ficha como pendiente.
 
 ## Archivos
-Producción: 3-4 (a recontar contra `main`).
-- src/Presentation/Tools/ThreadPreviewExecutor.cs
-- src/Game/Valley/ValleyView.cs
-- src/Game/Tools/RoadToolNode.cs
-- src/Presentation/Tools/PlanMarkModel.cs si hace falta
+Producción: 5, recontados contra `main` (r507). Es el tope: si sale uno más, se para.
+- src/Presentation/Tools/ThreadPreviewExecutor.cs (`Join` con tiempo máximo, `Post` sobre desechado, `PreviewLane.Dispose`)
+- src/Presentation/Tools/PlanMarkModel.cs (cierra su lane; ya recibe el trabajador, `:74`)
+- src/Game/Valley/ValleyView.cs (crea, reparte y desecha el trabajador)
+- src/Game/Tools/RoadToolNode.cs (recibe el trabajador y se lo da a `PlanDrawing`)
+- src/Game/Tools/PlanDrawing.cs (recibe el trabajador en vez de `PreviewWorker.Shared`, y cierra su lane en `_ExitTree`, `:86`)
+`RoadPlanController.cs` no cambia: `NewExecutor` es `init` (`:20`) y lo fija `ValleyView`.
 
 ## Fuera de alcance
 Cancelar la validación de la vista previa (los evaluadores no reciben token).
 
+## Evidencias
+**Exigido**: test xUnit antes que la implementación en CA-H063-2 a 5, con **Fallo inicial** (la aserción que falla) y **Verde final**. CA-H063-1 se comprueba con el Grep de la revisión. El recuento de hilos en el juego queda pendiente del usuario.
+
 ## Dependencias
-- Depende de: 062 integrada. En serie por `ValleyView.cs` con render 020, 023b, 023c y 026.
+- Depende de: 062 integrada.
+- En serie por `ValleyView.cs` con render 020, 023b, 023c y 026.
+- En serie con la 065 solo si esta acaba tocando `PlanMarkModel.cs`. Tras la revisión r507 no lo necesita: el fallo del corte ya llega a `PiecesFailure` por `PlanMarkModel.cs:257-269`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia lo visible: el recuento de hilos queda pendiente del usuario.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
