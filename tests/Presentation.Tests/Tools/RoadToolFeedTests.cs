@@ -233,19 +233,19 @@ public class RoadToolFeedTests
         Assert.Null(_feed.Summary);
     }
 
-    // CA-H018b1-6: with the tool closed the panel acts on no plan, and shows none.
+    // CA-H018b1-6: with the tool closed the panel acts on no plan, and shows none, nor the counts of its answer.
     [Fact]
-    public void WithTheToolClosed_ThePanelShowsNoPlan_AndUndoDoesNothing()
+    public void WithTheToolClosed_ThePanelShowsNoPlanNorItsSummary_AndUndoDoesNothing()
     {
-        StartTheValley();
-        Draw();
-        _feed.Frame(toolOpen: true);
+        AnsweredPlan();
+        Assert.NotNull(_feed.Summary);
 
         Assert.True(_feed.Frame(toolOpen: false));
         _feed.Undo();
         _feed.Discard();
 
         Assert.Equal((false, false), (_feed.HasPlan, _feed.CanUndo));
+        Assert.Null(_feed.Summary);
         Assert.Equal(PlanState.Planned, _plan.State);
     }
 
