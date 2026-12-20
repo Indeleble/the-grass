@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 using System.Threading.Tasks;
 using TheGrass.Simulation.Loop;
 
@@ -8,7 +9,7 @@ namespace TheGrass.Simulation.Publication;
 /// <summary>
 /// The view of a hosted game: when its interest changes while time is stopped, the last step is published again
 /// between steps, so that a paused game answers what the view asks for (ADR-0024 D5, publicación 018). It belongs to
-/// the view thread, which never waits for the simulation: the request is waited for on the thread pool, because a step
+/// the view thread, which never waits for the simulation: the request is waited for on a thread of its own, because a step
 /// still in progress in a pause may be waiting for the render thread, which is the view's (TD-484). With the inline
 /// runner the caller waits for <see cref="Publishing"/> before it runs a step.
 /// </summary>
@@ -78,7 +79,12 @@ public sealed class BetweenStepsView : ISimulationView
         }
 
         _isUnpublished = false;
-        Publishing = Task.Run(() => _runner.RunBetweenSteps(_world.PublishBetweenSteps));
+        // Its own thread, not the pool: the wait blocks, and a busy pool would hold the answer back for seconds.
+        Publishing = Task.Factory.StartNew(
+            () => _runner.RunBetweenSteps(_world.PublishBetweenSteps),
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
     }
 
     // Once, as the threaded runner does to whoever asked: the view then goes on delivering. The interest is not asked
