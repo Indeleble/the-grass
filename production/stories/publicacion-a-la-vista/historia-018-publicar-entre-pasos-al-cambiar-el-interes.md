@@ -17,7 +17,7 @@
 - [ ] CA-H018pv-4: dos cambios de interés seguidos en pausa dan una sola publicación con el último; sin cambio de interés no hay publicación.
 - [ ] CA-H018pv-5: hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00, `85298827815ebb70` a las 24:00); `TD-359` se cierra.
 - [ ] CA-H018pv-7 (previa r490, 2026-12-20): la publicación entre pasos lleva los TROZOS de la región nueva, no solo el estado: hoy `PublicationWriter.cs:109` los descarta entre pasos y `TerrainPublisher.PublishColumn` (`:118`) los da por enviados, así que, si se publicara por ese camino, la región se daría por servida sin sus trozos y el plano saldría «No se pudo comprobar» para siempre (el controlador de la 018b-1b da la región por llegada si viene en la publicación). Test: tras cambiar el interés en pausa, el doble de vista recibe los trozos y no solo el estado; las columnas no se marcan como enviadas si no se escribieron. Añade `PublicationWriter.cs` y `TerrainPublisher.cs` a los archivos candidatos.
-- [ ] CA-H018pv-6 (para la 018b-1b): con la partida recién creada y en pausa, `RoadToolFeed` recibe los trozos de su región (test de integración con la sesión real y sin avanzar pasos).
+- [ ] CA-H018pv-6 (para la 018b-1b): con la partida recién creada y en pausa, `RoadToolFeed` recibe los trozos de su región (test de integración con la sesión real y sin avanzar pasos). Y llenar `tests/visual/esperado/` de la 064 con la clase y los motivos de cada escenario, que hoy salen `Unknown` en pausa (previa r499).
 
 ## Fuera de alcance
 La capa activada en pausa de otras herramientas (misma vía, historia propia si se necesita).

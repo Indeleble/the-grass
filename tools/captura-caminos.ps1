@@ -7,7 +7,7 @@
 #   tools\captura-caminos.ps1 -Escenario bend_060  solo uno
 #   tools\captura-caminos.ps1 -Aprobar bend_060,cross_90   promueve esas capturas (de la ultima ejecucion) a referencia
 #   tools\captura-caminos.ps1 -AprobarTodo         promueve todas (solo tras revisarlas)
-# Salida: 0 todo bien, 1 algun escenario difiere o falta referencia, 2 no se pudo ejecutar.
+# Salida: 0 todo bien, 1 algun escenario difiere o no tiene referencia, 2 no se pudo ejecutar.
 param(
     [string]$Escenario = "",
     [string[]]$Aprobar = @(),
