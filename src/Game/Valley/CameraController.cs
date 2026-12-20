@@ -3,6 +3,7 @@ using System.Numerics;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Time;
+using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Valley;
@@ -14,9 +15,6 @@ public sealed record CameraWorld(
 /// <summary>Joins the keys, the pointer and the wheel to the rig of the camera; the nodes of Godot only forward events.</summary>
 public sealed class CameraController
 {
-    // The MVP has no tools: the profile of the camera alone is always the one in force (a tool will change it).
-    private const string ProfileId = "no_tool";
-
     private readonly CameraSettings _settings;
     private readonly CameraActions _actions;
     private readonly GestureRecognizer _recognizer;
@@ -38,7 +36,7 @@ public sealed class CameraController
         _settings = settings;
         _mapSizeM = world.MapSizeM;
         _viewport = world.Viewport with { FieldOfViewDeg = settings.FieldOfViewDeg };
-        _actions = new CameraActions(controls, ProfileId);
+        _actions = new CameraActions(controls, ToolSelector.NoToolProfileId);
         _recognizer = new GestureRecognizer(controls.Gestures, time, _actions);
 
         var limits = new CameraConstraints(settings, world.Ground, world.Water, world.MapSizeM);
@@ -116,6 +114,9 @@ public sealed class CameraController
         _gestures.Handle(_recognizer.Move(point), _viewport);
     }
 
+    /// <summary>The pointer left the window: with no known position the edges cannot scroll.</summary>
+    public void PointerLeft() => _cursor = null;
+
     /// <summary>The wheel zooms towards the point under the cursor, or under the centre of the view if the cursor was never seen.</summary>
     public void Wheel(float steps, KeyModifiers modifiers)
     {
@@ -130,6 +131,7 @@ public sealed class CameraController
     {
         _actions.ReleaseAll();
         _zoomSteps = 0;
+        PointerLeft();
         _gestures.Handle(_recognizer.LoseFocus(), _viewport);
     }
 

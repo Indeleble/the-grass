@@ -30,7 +30,8 @@ public enum BackTrigger
 /// <summary>Which tool and sub-tool are active, and with them which input profile (rules 2, 7 and 9).</summary>
 public sealed class ToolSelector
 {
-    private const string NoToolProfileId = "no_tool";
+    /// <summary>The input profile when no tool is open; the camera alone listens with it.</summary>
+    public const string NoToolProfileId = "no_tool";
 
     private static readonly SubTool[] RoadSubTools = [SubTool.Draw, SubTool.Edit, SubTool.Path, SubTool.Footbridge];
 
