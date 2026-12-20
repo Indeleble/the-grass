@@ -8,6 +8,9 @@ namespace TheGrass.Simulation.Geometry;
 /// <param name="Junctions">The narrowest angle two branches may make, also at a kink of one stroke.</param>
 public readonly record struct StraightStrokeLimits(CurveLimits Curve, JunctionLimits Junctions);
 
+/// <summary>A vertex of a straight stroke and the points before and after it.</summary>
+public readonly record struct StraightCorner(Mm2 Before, Mm2 At, Mm2 After);
+
 /// <summary>What a vertex between two lines of a straight stroke is.</summary>
 public enum StraightVertex
 {
@@ -55,27 +58,28 @@ public static class StraightStroke
     }
 
     /// <summary>What the vertex between two lines is, for a road that wide.</summary>
-    public static StraightVertex Classify(Mm2 before, Mm2 at, Mm2 after, int widthMm, StraightStrokeLimits limits)
+    public static StraightVertex Classify(StraightCorner corner, int widthMm, StraightStrokeLimits limits)
     {
-        if (IsAligned(before, at, after, limits.Curve.ToleranceMm))
+        if (IsAligned(corner, limits.Curve.ToleranceMm))
         {
             return StraightVertex.Aligned;
         }
 
-        if (IsGentle(before, at, after, limits.Curve))
+        if (IsGentle(corner, limits.Curve))
         {
             return StraightVertex.Gentle;
         }
 
-        JunctionBranch[] branches = [new(0, before, widthMm), new(1, after, widthMm)];
+        JunctionBranch[] branches = [new(0, corner.Before, widthMm), new(1, corner.After, widthMm)];
 
-        return limits.Junctions.CheckAngles(at, branches) is null ? StraightVertex.Kink : StraightVertex.TooSharp;
+        return limits.Junctions.CheckAngles(corner.At, branches) is null ? StraightVertex.Kink : StraightVertex.TooSharp;
     }
 
     // Off the chord of its neighbours by the tolerance at most, |chord × offset| <= tolerance |chord|, and on the
     // way from one to the other rather than past it.
-    private static bool IsAligned(Mm2 before, Mm2 at, Mm2 after, int toleranceMm)
+    private static bool IsAligned(StraightCorner corner, int toleranceMm)
     {
+        var (before, at, after) = corner;
         var (arriving, leaving) = (Leg.Between(before, at), Leg.Between(at, after));
         if (((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z) <= 0)
         {
@@ -94,9 +98,9 @@ public static class StraightStroke
     // The arc of radius R through a turn θ has a sagitta of R (1 - cos θ/2), under the tolerance t when
     // cos θ > k / R² with k = 2 (R - t)² - R². With cos θ = a·b / |a||b|, squared to stay in integers. A turn of a
     // right angle or more is never gentle: its sagitta is 0.29 R at least, far over any tolerance of data/.
-    private static bool IsGentle(Mm2 before, Mm2 at, Mm2 after, CurveLimits curve)
+    private static bool IsGentle(StraightCorner corner, CurveLimits curve)
     {
-        var (arriving, leaving) = (Leg.Between(before, at), Leg.Between(at, after));
+        var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
         var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
         if (along <= 0)
         {
@@ -136,14 +140,16 @@ public static class StraightStroke
         var fillets = new Fillet?[points.Count];
         for (var i = 1; i < points.Count - 1; i++)
         {
-            if (Classify(points[i - 1], points[i], points[i + 1], widthMm, limits) == StraightVertex.Kink)
-            {
-                fillets[i] = Fillet.Round(points[i - 1], points[i], points[i + 1], limits.Curve.MinRadiusMm);
-            }
+            fillets[i] = FilletOf(new(points[i - 1], points[i], points[i + 1]), widthMm, limits);
         }
 
         return fillets;
     }
+
+    private static Fillet? FilletOf(StraightCorner corner, int widthMm, StraightStrokeLimits limits) =>
+        Classify(corner, widthMm, limits) == StraightVertex.Kink
+            ? Fillet.Round(corner.Before, corner.At, corner.After, limits.Curve.MinRadiusMm)
+            : null;
 
     // An arc moves the neighbour of the next point from the click to its own end, on the grid, and the turn there
     // changes by a fraction of a millimetre: a gentle point can become a kink. The evaluator measures it against
@@ -155,7 +161,12 @@ public static class StraightStroke
             changed = false;
             for (var i = 1; i < points.Count - 1; i++)
             {
-                if (fillets[i] is null && RemeasuredFillet(points, fillets, i, widthMm, limits) is { } fillet)
+                var built = BuiltCorner(points, fillets, i);
+
+                // Only when an arc took the place of a neighbour: otherwise the point was already measured.
+                if (fillets[i] is null && built != new StraightCorner(points[i - 1], points[i], points[i + 1])
+                    && built.Before != built.At && built.After != built.At
+                    && FilletOf(built, widthMm, limits) is { } fillet)
                 {
                     fillets[i] = fillet;
                     changed = true;
@@ -164,20 +175,9 @@ public static class StraightStroke
         }
     }
 
-    // Only when an arc took the place of a neighbour: otherwise the point was already measured against it.
-    private static Fillet? RemeasuredFillet(
-        List<Mm2> points, Fillet?[] fillets, int i, int widthMm, StraightStrokeLimits limits)
-    {
-        var (before, at, after) = (fillets[i - 1]?.Arc.End ?? points[i - 1], points[i], fillets[i + 1]?.Start ?? points[i + 1]);
-        if (before == at || after == at || (before, after) == (points[i - 1], points[i + 1]))
-        {
-            return null;
-        }
-
-        return Classify(before, at, after, widthMm, limits) == StraightVertex.Kink
-            ? Fillet.Round(before, at, after, limits.Curve.MinRadiusMm)
-            : null;
-    }
+    // The vertex between the lines it is built with: from the end of the arc before, to the start of the next.
+    private static StraightCorner BuiltCorner(List<Mm2> points, Fillet?[] fillets, int i) =>
+        new(fillets[i - 1]?.Arc.End ?? points[i - 1], points[i], fillets[i + 1]?.Start ?? points[i + 1]);
 
     // Two arcs on one leg must end and start in that order, or at the same point. Neither is kept otherwise:
     // dropping one would round a kink the other leaves too close.

@@ -217,7 +217,7 @@ public sealed class RoadPlanLimitsTests
             // A rounded kink leaves the axis (CA-H039-6): a kink whose click is still there kept no arc.
             var kept = rounded.Stroke.Points.ToArray().Select(point => point.Position).ToHashSet();
             var unrounded = Enumerable.Range(1, points.Length - 2).Count(i => kept.Contains(points[i])
-                && StraightStroke.Classify(points[i - 1], points[i], points[i + 1], Wide, limits) is StraightVertex.Kink or StraightVertex.TooSharp);
+                && StraightStroke.Classify(new(points[i - 1], points[i], points[i + 1]), Wide, limits) is StraightVertex.Kink or StraightVertex.TooSharp);
             var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
             var blocking = part.Reasons.Count(reason => reason.Code is RoadPlanReasons.MinRadius or JunctionLimits.AngleReason);
             Assert.True(unrounded > 0 == blocking > 0, $"{unrounded} kinks without an arc, {blocking} blocking: {label}");

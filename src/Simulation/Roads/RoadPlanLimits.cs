@@ -78,7 +78,7 @@ public static class RoadPlanLimits
             }
 
             var vertex = StraightStroke.Classify(
-                points[i].Position, points[i + 1].Position, points[i + 2].Position, section.WidthMm, limits);
+                new(points[i].Position, points[i + 1].Position, points[i + 2].Position), section.WidthMm, limits);
             if (vertex == StraightVertex.TooSharp)
             {
                 reasons.Add(ClassedReason.NotBuildable(JunctionLimits.AngleReason, i, i + 1));

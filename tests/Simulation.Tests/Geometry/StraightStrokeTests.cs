@@ -67,7 +67,7 @@ public sealed class StraightStrokeTests
 
         var rounded = StraightStroke.Round(points, Wide, Limits)!;
 
-        Assert.Equal(StraightVertex.Aligned, StraightStroke.Classify(points[0], points[1], points[2], Wide, Limits));
+        Assert.Equal(StraightVertex.Aligned, StraightStroke.Classify(new(points[0], points[1], points[2]), Wide, Limits));
         AssertLeftAsDrawn(points, rounded);
     }
 
@@ -82,7 +82,7 @@ public sealed class StraightStrokeTests
         var kink = new Mm2(100_000, 100_000 + (2 * ToleranceMm));
         Mm2[] points = [new(kink.X - legMm, 100_000), kink, new(kink.X + legMm, 100_000)];
 
-        var vertex = StraightStroke.Classify(points[0], points[1], points[2], Wide, Limits);
+        var vertex = StraightStroke.Classify(new(points[0], points[1], points[2]), Wide, Limits);
 
         Assert.NotEqual(StraightVertex.Aligned, vertex);
         Assert.Equal(isKink, vertex == StraightVertex.Kink);
@@ -112,7 +112,7 @@ public sealed class StraightStrokeTests
     [Fact]
     public void PointInLineThatTurnsBack_IsTooSharp()
     {
-        var vertex = StraightStroke.Classify(new(80_000, 100_000), new(120_000, 100_000), new(100_000, 100_000), Wide, Limits);
+        var vertex = StraightStroke.Classify(new(new(80_000, 100_000), new(120_000, 100_000), new(100_000, 100_000)), Wide, Limits);
 
         Assert.Equal(StraightVertex.TooSharp, vertex);
     }
@@ -133,7 +133,7 @@ public sealed class StraightStrokeTests
 
         Assert.Equal(rounded, stroke.Stroke.Primitives.ToArray().Any(primitive => primitive.SagittaMm != 0));
         var expected = rounded ? StraightVertex.Kink : StraightVertex.TooSharp;
-        Assert.Equal(expected, StraightStroke.Classify(points[0], points[1], points[2], widthMm, Limits));
+        Assert.Equal(expected, StraightStroke.Classify(new(points[0], points[1], points[2]), widthMm, Limits));
     }
 
     // CA-H039-3: a kink whose legs are shorter than the reach of its arc stays a kink.
