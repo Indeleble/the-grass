@@ -230,8 +230,8 @@ S1, M1, m2, m3 cerrados en la rama r457; m1 descartado con motivo. Quedan dos me
 Informe: `previa-r467-destino-s7.md` (rama `sesion/r467-destino-s7`, sin integrar; se arregla en la rama). Todo es texto, 3 archivos.
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| M1 | G9, G10, OH13, OH14 dan por pendiente lo ya cerrado en la nota de ADR-0020 del 2026-12-04 (S-7f, S-7g); G10 la contradice | medio | arreglo en r467: G9 → A (hidrología), G10 → D, quitar OH14 y el Courant de OH13 | Abierto |
-| M2 | G7 propone `/propagate-design-change` ya hecho el 2026-12-03 | medio | arreglo en r467 (quitar la propuesta) | Abierto |
-| M3 | E18: propagaciones ya aplicadas; la fila apunta a OH5 y falta ADR-0016 E2 | medio | arreglo en r467 | Abierto |
-| M4 | G8 dice «sin TR»: existe TR-ohid-003 (ADR-0020 D6) | medio | arreglo en r467 | Abierto |
-| m1-m7 | OH10 debe citar E16; G5 usa G1/G4 mal; G13 debe citar la decisión del usuario; E11 describe un formato sustituido; E4 sobre `conducto_no_admitido`; OH5/OH7 «pendiente del glosario» ya resuelto; orden de OH13/OH14 | menor | arreglo en r467 | Abierto |
+| M1 | G9, G10, OH13, OH14 dan por pendiente lo ya cerrado en la nota de ADR-0020 del 2026-12-04 (S-7f, S-7g); G10 la contradice | medio | arreglo en r467: G9 → A (hidrología), G10 → D, quitar OH14 y el Courant de OH13 | Cerrado (r467 + repaso r472) |
+| M2 | G7 propone `/propagate-design-change` ya hecho el 2026-12-03 | medio | arreglo en r467 (quitar la propuesta) | Cerrado (r467 + repaso r472) |
+| M3 | E18: propagaciones ya aplicadas; la fila apunta a OH5 y falta ADR-0016 E2 | medio | arreglo en r467 | Cerrado (r467 + repaso r472) |
+| M4 | G8 dice «sin TR»: existe TR-ohid-003 (ADR-0020 D6) | medio | arreglo en r467 | Cerrado (r467 + repaso r472) |
+| m1-m7 | OH10 debe citar E16; G5 usa G1/G4 mal; G13 debe citar la decisión del usuario; E11 describe un formato sustituido; E4 sobre `conducto_no_admitido`; OH5/OH7 «pendiente del glosario» ya resuelto; orden de OH13/OH14 | menor | arreglo en r467 | Cerrado (r467 + repaso r472) |
