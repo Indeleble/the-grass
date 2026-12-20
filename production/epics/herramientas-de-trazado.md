@@ -104,6 +104,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 054 | [El valor escrito de una guía (J y su campo de texto)](../stories/herramientas-de-trazado/historia-054-valor-escrito-de-una-guia.md) | Game | UI | Bloqueada (053); no prioritaria | 053 |
 | 055 | [Enter termina el trazo aunque un botón tenga el foco (M1 de la retro de interfaz)](../stories/herramientas-de-trazado/historia-055-enter-con-un-boton-enfocado.md) | Game | UI | Lista | — |
 | 056 | [Cálculo incremental de las piezas del plano (M4 de la previa de la 038: 4,5 ms con 18 uniones)](../stories/herramientas-de-trazado/historia-056-calculo-incremental-de-las-piezas.md) | Simulation | Lógica | Bloqueada (038) | 038 |
+| 057 | [Un trazo que vuelve sobre sí mismo no pierde vértices al construirse (aviso de la 038)](../stories/herramientas-de-trazado/historia-057-trazo-que-vuelve-sobre-si-mismo-en-la-red.md) | Simulation | Lógica | Bloqueada (038) | 038 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Lista | 007, 018b-1; montaje 019a-2, 019b, 020b; caminos 010c |
 | 019 | [Consultar un sitio: modelo de la ficha](../stories/herramientas-de-trazado/historia-019-consultar-un-sitio-modelo-de-la-ficha.md) | Presentation | Lógica | Hecha | 010 |
 | 020 | [Ficha del sitio en pantalla](../stories/herramientas-de-trazado/historia-020-ficha-del-sitio-en-pantalla.md) | Game | UI | Lista | 017a, 019; render 018, 019 |
