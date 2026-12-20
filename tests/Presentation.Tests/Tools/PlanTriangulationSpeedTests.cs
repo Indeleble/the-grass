@@ -25,6 +25,10 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
     // Medians of several runs, after a warm one, so one slow run does not decide.
     private const int Runs = 7;
 
+    // Technical tolerance of the measure: a cost that grows linearly stays near 1 (noise and the crossing, which does
+    // not double, aside); one that walks the ring for each ear doubles with it.
+    private const double GrowthPerVertex = 1.5;
+
     // CA-H059-1: over the strokes of the property test of story 040 (fixed seed), every piece is cut into the very
     // triangles, in the very order, that the cut of story 040 gave; the tie between two ears as short is explicit.
     [Fact]
@@ -47,18 +51,15 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         Assert.True(compared > 1_000, $"Only {compared} pieces compared");
     }
 
-    // CA-H059-1 and 3: the plan of 600 m the session of story 040 measured (160 ms per triangulation, twice per click),
-    // cut whole into ears with nothing kept, within the budget of a frame.
+    // CA-H059-1: the plan of 600 m the session of story 040 measured (160 ms per triangulation, twice per click), cut
+    // whole into ears with nothing kept, costs per vertex about what the same plan twice as long costs: the search of
+    // the ears does not walk the whole ring for each triangle (story 040 did, and its cost per vertex doubled).
     [Fact]
-    public void TheWholePlanOf600M_IsTriangulatedWithinTheBudget()
+    public void CuttingTheWholePlan_CostsTheSamePerVertex_WhenThePlanIsTwiceAsLong()
     {
-        var pieces = PlanPieceMeshTests.PiecesOf(WideMm, Plan600M());
+        var (shorter, longer) = (CostPerVertex(Plan600M(), "600 m"), CostPerVertex(Plan1200M(), "1200 m"));
 
-        var median = MedianMs(() => new PlanMeshCache().Of(pieces, CellMm));
-
-        var vertices = PlanPieceMesh.Of(pieces, CellMm).VerticesMm.Length;
-        output.WriteLine($"Plan of 600 m: {pieces.Pieces.Length} pieces, {vertices} vertices, {median:F2} ms");
-        Assert.True(median < BudgetMs, $"{median:F2} ms for {vertices} vertices, over {BudgetMs} ms");
+        Assert.True(longer < shorter * GrowthPerVertex, $"Per vertex {longer:F5} ms against {shorter:F5} ms: it grows with the plan");
     }
 
     // CA-H059-3: a click that adds a point to the end of the plan of 600 m triangulates it within the budget.
@@ -89,6 +90,27 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         [new(100_000, 100_000), new(250_000, 100_000), new(379_904, 175_000), new(509_808, 100_000), new(659_808, 100_000)],
         [new(175_000, 80_000), new(175_000, 120_000)],
     ];
+
+    // The same zigzag with eight sides, and the same crossing.
+    private static Mm2[][] Plan1200M() =>
+    [
+        [
+            new(100_000, 100_000), new(250_000, 100_000), new(379_904, 175_000), new(509_808, 100_000), new(659_808, 100_000),
+            new(789_712, 175_000), new(919_616, 100_000), new(1_069_616, 100_000), new(1_199_520, 175_000),
+        ],
+        [new(175_000, 80_000), new(175_000, 120_000)],
+    ];
+
+    private double CostPerVertex(Mm2[][] strokes, string name)
+    {
+        var pieces = PlanPieceMeshTests.PiecesOf(WideMm, strokes);
+        var vertices = PlanPieceMesh.Of(pieces, CellMm).VerticesMm.Length;
+
+        var median = MedianMs(() => new PlanMeshCache().Of(pieces, CellMm));
+
+        output.WriteLine($"Plan of {name}: {pieces.Pieces.Length} pieces, {vertices} vertices, {median:F2} ms");
+        return median / vertices;
+    }
 
     private static double MedianMs(Action run) => MedianMs(() =>
     {
