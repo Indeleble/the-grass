@@ -332,8 +332,19 @@ public class PlanMarkModelTests
 
         Assert.Empty(model.Pieces.Pieces);
         Assert.NotNull(model.PiecesFailure);
-        Assert.Equal(calls, rules.Calls);
         Assert.Single(model.Marks);
+
+        // Showing again marks the model stale, so the read reaches the cutter: the same version is not cut again.
+        model.Show(null);
+        _ = model.Pieces;
+        Assert.Equal(calls, rules.Calls);
+
+        // A new version of the plan is cut again: the failure is not kept for ever.
+        plan.PlacePoint(80, 130);
+        plan.PlacePoint(120, 130);
+        model.Show(null);
+        _ = model.Pieces;
+        Assert.True(rules.Calls > calls);
     }
 
     [Fact]
