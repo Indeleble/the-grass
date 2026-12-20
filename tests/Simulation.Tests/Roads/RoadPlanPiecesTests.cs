@@ -67,6 +67,31 @@ public sealed class RoadPlanPiecesTests
         Assert.DoesNotContain(positions, point => point.X < 80_000);
     }
 
+    // CA-H038-3: a bend of a stroke is a node of two branches, and no contour crosses itself (the inner edge
+    // of caminomal2.png folded back).
+    [Theory]
+    [InlineData(Path, 30)]
+    [InlineData(Path, 45)]
+    [InlineData(Path, 90)]
+    [InlineData(Path, 135)]
+    [InlineData(Wide, 30)]
+    [InlineData(Wide, 45)]
+    [InlineData(Wide, 90)]
+    [InlineData(Wide, 135)]
+    public void BendOfAStroke_IsABendPieceBetweenTwoStrips(int widthMm, int turnDeg)
+    {
+        var turn = turnDeg * Math.PI / 180;
+        var plan = Plan(Road(widthMm, M(80, 100), M(100, 100), M(100 + (20 * Math.Cos(turn)), 100 + (20 * Math.Sin(turn)))));
+
+        var pieces = Of(plan);
+
+        Assert.Equal(
+            [RoadPieceKind.Strip, RoadPieceKind.Strip, RoadPieceKind.Bend],
+            pieces.Pieces.Select(piece => piece.Kind).ToArray());
+        Assert.All(pieces.Pieces, piece => Assert.Equal(0, piece.Section));
+        AssertPartition(pieces, Drawn(plan));
+    }
+
     internal static RoadPieces Of(RoadPlan plan, IRoadNetworkReader? network = null) =>
         RoadPlanPieces.Of(plan, network ?? new PieceTestNetwork(), Rules);
 
