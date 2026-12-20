@@ -1,6 +1,6 @@
 # Historia 039b: La línea de visión corta en el borde del mapa y deriva su paso de la celda
 
-> **Épica**: render-del-terreno-y-camara · **Estado**: Bloqueada (espera la integración de la 039) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: render-del-terreno-y-camara · **Estado**: Lista · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: criterio CA-H039-2 (menor 4 de `2026-12-19-render-hecho-revision-independiente.md`, r363), que la 039 no pudo hacer: con el código actual tocaba 7 archivos de producción en total (recuento de la sesión r423). `LineOfSight` (`:20`, `:45-54`) recorre a 1 m fijo y no corta en el borde del mapa.
 > **Especificación**: `interfaz/camara-y-controles` (aprobada) · **ADR**: ADR-0017 (aprobado)
 
