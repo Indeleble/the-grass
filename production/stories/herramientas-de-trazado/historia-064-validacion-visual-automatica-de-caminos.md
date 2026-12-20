@@ -73,6 +73,13 @@ Tomar capturas desde un worktree con el MCP (no se enlaza); capturas de otras he
 - `complex_grid`: donde se cruzan casi en un punto los trazos 1, 3 y la diagonal (≈ 975, 980) queda un hueco sin relleno y las calzadas se cortan; mismo tipo de fallo que el triángulo de `caminosmal4.png` (historia 065).
 - `complex_snail`: las vueltas a 2,5 m se dibujan sin solaparse en la cenital; no reproduce el triángulo a simple vista: lo juzga el usuario.
 
+**Hallazgo de la previa r499 (`_Ready` solo capturaba `FormatException` e `IOException`; con otra excepción, o si `Attach` lanzaba, el juego no salía nunca)** (2026-12-20):
+- Fallo inicial (`3b885387`, `RoadScenarioSetTests.TryLoad_WhateverTheReadThrows_TellsTheProblemInsteadOfThrowing`): `Assert.Null() Failure: Value is not null … System.UnauthorizedAccessException: access denied` (la firma `RoadScenarioSet.TryLoad` ya existía y solo capturaba esas dos).
+- Arreglo: `TryLoad` captura cualquier `Exception` y devuelve el problema; `_Ready` lo usa y llama a `Fail` (salida 2); `Attach` va en `try/catch` y también llama a `Fail`. `CA1031` justificado en ambos.
+- Verde final: `RoadScenario*`: 40 correctas; solución rápida (`Category!=Slow`): Presentation.Tests 2025 y Simulation.Tests 8858 correctas, 0 errores; build sin warnings.
+- Ejecución real en Godot con el caso forzado (`tests/visual/escenarios.jsonc` sustituido por una carpeta, lo que da `UnauthorizedAccessException`): `ERROR: road scenarios: cannot read tests/visual/escenarios.jsonc: Access to the path … is denied`, salida **2**, el juego se cierra (antes se quedaba abierto). Archivo restaurado después. Nota: el proyecto de Godot es `src/Game`, no la raíz del worktree.
+- Pendiente de la principal: `tools/captura-caminos.ps1` pasa `--path $proyecto` en un `ArgumentList` de matriz sin comillas; con la ruta con espacios (`C:\GameDev\The Grass\…`) Godot sale con «Invalid project path specified: "C:\GameDev\The»; hay que entrecomillar el argumento.
+
 ## Revisión de código
 Autorrevisión (2026-12-20, sesión r498, tras el filtro sin modelo: premisas sin hallazgos y batería rápida verde). La revisión independiente previa a integrar la reparte la principal. **Un defecto encontrado y arreglado** (`b2508a0b`): el resumen tenía una línea por escenario y con 15 superaba las 15 líneas de CA-H064-4; ahora agrupa los OK y los sin referencia en una línea cada uno y solo lo que difiere ocupa línea propia.
 - Arquitectura: el ejecutor solo inyecta entrada (`Input.ParseInputEvent`) y usa las mismas entradas que el panel (`RoadToolFeed.Undo/Discard`); no escribe estado. Todo bajo `#if TOOLS`: el juego exportado no lo lleva. `Presentation` sigue sin Godot.

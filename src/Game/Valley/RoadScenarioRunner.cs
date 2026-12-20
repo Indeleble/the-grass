@@ -61,26 +61,32 @@ public partial class RoadScenarioRunner : Node
         var options = RoadScenarioOptions.Parse(Arguments());
         _out = Path.Combine(_root, options.Out ?? Path.Combine(DefaultOutFolder, Time.GetDateStringFromSystem()));
         _approve = options.Approve;
-        try
+        var (set, problem) = RoadScenarioSet.TryLoad(() => File.ReadAllText(Path.Combine(_root, ScenariosFile)), options.Only);
+        _set = set;
+        if (problem is not null)
         {
-            var set = RoadScenarioSet.Read(File.ReadAllText(Path.Combine(_root, ScenariosFile)));
-            _set = options.Only is { } only ? set.Only(only) : set;
-        }
-        catch (Exception error) when (error is FormatException or IOException)
-        {
-            Fail($"road scenarios: cannot read {ScenariosFile}: {error.Message}");
+            Fail($"road scenarios: cannot read {ScenariosFile}: {problem}");
         }
     }
 
     /// <summary>The valley exists: the clock stops at its start (06:00) and the roads tool is taken.</summary>
     public void Attach(RoadScenarioSetup world)
     {
-        _world = world;
-        world.Game.Clock.Pause();
-        var seed = HostedGame.SeedFrom([.. Arguments()]);
-        if (_set is not null && seed != _set.Seed)
+        try
         {
-            Fail($"road scenarios: the game runs with seed '{seed}', the scenarios ask for '{_set.Seed}' (--seed)");
+            _world = world;
+            world.Game.Clock.Pause();
+            var seed = HostedGame.SeedFrom([.. Arguments()]);
+            if (_set is not null && seed != _set.Seed)
+            {
+                Fail($"road scenarios: the game runs with seed '{seed}', the scenarios ask for '{_set.Seed}' (--seed)");
+            }
+        }
+#pragma warning disable CA1031 // If the runner cannot attach, the game still quits, with the exit of "cannot run".
+        catch (Exception error)
+#pragma warning restore CA1031
+        {
+            Fail($"road scenarios: cannot attach to the valley: {error}");
         }
     }
 

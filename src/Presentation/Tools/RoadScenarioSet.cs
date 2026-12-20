@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -112,7 +111,9 @@ public sealed record RoadScenarioSet(
             var set = Read(readText());
             return (only is null ? set : set.Only(only), null);
         }
-        catch (Exception error) when (error is FormatException or IOException)
+#pragma warning disable CA1031 // Whatever the read throws (access, path, format), the run tells it and ends instead of hanging.
+        catch (Exception error)
+#pragma warning restore CA1031
         {
             return (null, error.Message);
         }
