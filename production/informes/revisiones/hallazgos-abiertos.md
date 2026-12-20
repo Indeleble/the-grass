@@ -241,7 +241,7 @@ Informe: `previa-r464-caminos-040.md` (rama `sesion/r464-caminos-040`, sin integ
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
 | M1 | La partición de la simulación corre en `_Process` (hilo principal) sin guardia; si lanza, el error se repite cada fotograma y el plano deja de dibujarse (el evaluador la corre dentro de `PreviewQuery`, que captura el fallo) | medio | arreglo en r464 con test | Abierto |
-| M2 | `PlanMarkModel` añade una tercera copia de la configuración del ensamblador (TD-527): si el controlador cambia de tipo o anchura, se colorearía una geometría distinta de la evaluada | medio | historia Lista de unificación (≤ 5 archivos, escrita por la principal) + descarte con motivo en la rama | Historia 058 (Lista); descartado en r464 con motivo | Abierto |
+| M2 | `PlanMarkModel` añade una tercera copia de la configuración del ensamblador (TD-527): si el controlador cambia de tipo o anchura, se colorearía una geometría distinta de la evaluada | medio | historia Lista de unificación (≤ 5 archivos, escrita por la principal) + descarte con motivo en la rama | Historia 058 (Lista); descartado en r464 con motivo | Cerrado en la 058 (r491, integrada) |
 | m1 | El orden de gravedad sale del enum; la ficha pone Desconocida como la menos grave | menor | decidir en r464 y corregir ficha o código | Abierto |
 | m2 | El triangulador lanza con contornos vacíos | menor | arreglo en r464 con test | Abierto |
 | m3 | El test de propiedad no cubre aristas partidas (el caso del valle) | menor | arreglo en r464 | Abierto |
