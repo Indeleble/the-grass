@@ -225,6 +225,12 @@ if ((Test-Path -LiteralPath $comprobadorEpicas) -and @($archivos | Where-Object 
     if ($salidaEpicas -match 'sin desfases') { Write-Host 'comprobar-epicas: sin desfases.' }
     else { Write-Host "AVISO: comprobar-epicas (actualiza la tabla de la epica y vuelve a pasarlo):`n$salidaEpicas" }
 }
+$comprobadorDeuda = Join-Path $Raiz 'tools\comprobar-deuda.ps1'
+if ((Test-Path -LiteralPath $comprobadorDeuda) -and @($archivos | Where-Object { $_ -match '^(src|tools|tests|data)/' }).Count -gt 0) {
+    # The files are already merged, so name them instead of asking for the branch. Warn only: the principal decides which debts are due.
+    $salidaDeuda = (& powershell -NoProfile -File $comprobadorDeuda -Archivos ($archivos -join ',') 2>&1) -join "`n"
+    if ($salidaDeuda -notmatch 'no toca archivos|sin archivos') { Write-Host "AVISO: $salidaDeuda" }
+}
 if (@($archivos | Where-Object { $_ -match '^src/ModApi/|modapi-surface' }).Count -gt 0) {
     Write-Host 'AVISO: toca ModApi; pasa tools/comprobar-superficie-modapi.ps1.'
 }
