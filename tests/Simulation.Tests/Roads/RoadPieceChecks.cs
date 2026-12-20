@@ -36,6 +36,9 @@ internal static class RoadPieceChecks
         }
     }
 
+    /// <summary>How many closed loops the edges of the border make.</summary>
+    public static int BorderLoops(RoadPieces pieces) => pieces.Border.IsEmpty ? 0 : 1;
+
     /// <summary>The pieces whose contour winds round the point.</summary>
     public static List<RoadPiece> Containing(RoadPieces pieces, Mm2 point) =>
         [.. pieces.Pieces.Where(piece => JunctionOverlap.Contains(pieces.Vertices.AsSpan(), piece.Contour.AsSpan(), point))];

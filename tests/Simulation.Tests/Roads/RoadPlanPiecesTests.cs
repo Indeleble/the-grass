@@ -7,6 +7,7 @@ using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
+using Xunit.Sdk;
 using static TheGrass.Simulation.Tests.Roads.RoadPieceChecks;
 
 namespace TheGrass.Simulation.Tests.Roads;
@@ -33,6 +34,21 @@ public sealed class RoadPlanPiecesTests
             pieces.Pieces.Select(piece => (piece.Kind, piece.Section)).OrderBy(pair => pair).ToArray());
         Assert.All(pieces.Pieces, piece => Assert.False(piece.ChangesExisting));
         AssertPartition(pieces, Drawn(plan));
+        Assert.Equal(1, BorderLoops(pieces));
+    }
+
+    // I9 (previa r434 m2): the check of the partition rejects a piece that strays far from the roads, even when it
+    // crosses no other one.
+    [Fact]
+    public void PartitionCheck_RejectsAPieceFarFromTheRoads()
+    {
+        var plan = PrototypeCase("t90");
+        var pieces = Of(plan);
+
+        var corner = pieces.Vertices.IndexOf(M(80, 98));
+        var astray = pieces with { Vertices = pieces.Vertices.SetItem(corner, M(60, 80)) };
+
+        Assert.ThrowsAny<XunitException>(() => AssertPartition(astray, Drawn(plan)));
     }
 
     // CA-H038-5 (TD-245): a section with a junction at both ends has a single strip.
@@ -142,6 +158,7 @@ public sealed class RoadPlanPiecesTests
         Assert.Equal(4, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
         Assert.Empty(Containing(pieces, M(100, 100)));
         AssertPartition(pieces, Drawn(plan));
+        Assert.Equal(2, BorderLoops(pieces));
     }
 
     // CA-H038-4 (ADR-0017 D9): the parts of a road of the network the plan splits, and its junction, change it.
