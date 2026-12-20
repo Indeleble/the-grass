@@ -202,7 +202,7 @@ public sealed class RoadPlanLimitsTests
     {
         var random = new Random(457);
         int[] radii = [3_000, 5_000, 8_000, 15_000];
-        for (var trial = 0; trial < 600; trial++)
+        for (var trial = 0; trial < 2_000; trial++)
         {
             var rules = RulesWithRadius(radii[random.Next(radii.Length)]);
             var limits = LimitsOf(rules);
@@ -214,12 +214,13 @@ public sealed class RoadPlanLimitsTests
             Assert.Equal(points[0], rounded.Stroke.Points[0].Position);
             Assert.Equal(points[^1], rounded.Stroke.Points[^1].Position);
             AssertNoAdjustedLine(rounded, label);
-            var arcs = Enumerable.Range(0, rounded.Stroke.Primitives.Length).Count(rounded.IsAdjusted);
-            var kinks = Enumerable.Range(1, points.Length - 2).Count(i =>
-                StraightStroke.Classify(points[i - 1], points[i], points[i + 1], Wide, limits) is StraightVertex.Kink or StraightVertex.TooSharp);
+            // A rounded kink leaves the axis (CA-H039-6): a kink whose click is still there kept no arc.
+            var kept = rounded.Stroke.Points.ToArray().Select(point => point.Position).ToHashSet();
+            var unrounded = Enumerable.Range(1, points.Length - 2).Count(i => kept.Contains(points[i])
+                && StraightStroke.Classify(points[i - 1], points[i], points[i + 1], Wide, limits) is StraightVertex.Kink or StraightVertex.TooSharp);
             var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
-            var blocking = part.Reasons.Where(reason => reason.Code is RoadPlanReasons.MinRadius or JunctionLimits.AngleReason).ToList();
-            Assert.True(kinks > arcs == blocking.Count > 0, $"{kinks} kinks, {arcs} arcs, {blocking.Count} blocking: {label}");
+            var blocking = part.Reasons.Count(reason => reason.Code is RoadPlanReasons.MinRadius or JunctionLimits.AngleReason);
+            Assert.True(unrounded > 0 == blocking > 0, $"{unrounded} kinks without an arc, {blocking} blocking: {label}");
         }
     }
 
@@ -243,6 +244,20 @@ public sealed class RoadPlanLimitsTests
         new RoadPlanEvaluator(RoadRulesOfData.Rules).Evaluate(new RoadPlan([section]), new RoadTestWorld(network, TestTerrain.Flat), evaluation);
 
         Assert.Equal(PlanPartClass.NotBuildable, Assert.Single(evaluation.Parts).Class);
+    }
+
+    // Found by the property with 20 000 strokes: a gentle point of 1.8° (radius 8 m, sagitta 0.99 mm) between two
+    // rounded kinks. The arcs move its neighbours onto the grid and it turns enough to be a kink: it is rounded too.
+    [Fact]
+    public void GentlePointNextToAnArc_IsMeasuredAgainstTheArc()
+    {
+        var rules = RulesWithRadius(8_000);
+        Mm2[] points = [new(100_000, 100_000), new(107_966, 100_000), new(108_238, 108_213), new(108_282, 133_186), new(110_503, 170_139)];
+
+        var rounded = StraightStroke.Round(points, Wide, LimitsOf(rules))!;
+
+        var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
+        Assert.Equal(PlanPartClass.Buildable, part.Class);
     }
 
     private static void AssertNoAdjustedLine(FittedStroke rounded, string label)
