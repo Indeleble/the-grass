@@ -198,4 +198,22 @@ Lectura: la descarga de golpe es una ola de 17 veces el caudal base cerca del ve
 - [PREGUNTA] Hardware objetivo (R-04).
 - [PREGUNTA: aplicada la recomendada] R_h se mantiene en 20 pasos.
 - [PREGUNTA: aplicada la recomendada] Spike corto sobre el error de n = 4 con D4: causa del crecimiento con n y E_libre dentro del cubo.
-- [PREGUNTA] R de ADR-0001/0002 con el render en el dispositivo principal: R = 3 pierde un 25 % a 50x en este banco; R = 8 no.
+- R de ADR-0001/0002 con el render en el dispositivo principal (antes `[PREGUNTA]`): **decidido por el usuario el 2026-12-01, R = 8** (ADR-0001, nota del 2026-12-01; fila W10).
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Adoptado por el usuario al decidir ADR-0013 (2026-12-01). Historias de `production/stories/hidrologia/` salvo que se diga otra cosa. Los dos «criterios de validación pendientes» de ADR-0013 (W11, W12) van al bloque «Pendiente» de la épica de hidrología (abierta), filas HP2 y HP3; el spike corto propuesto aquí no se hizo y 037 solo acota el error (CA-28c).
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| W1 | Núcleo de humedad entero en la GPU, idéntico bit a bit a la gemela | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D1 | hidrologia | 020 (gemela), 039a, 039b, 039c (Lista) | A |
+| W2 | Calendario A1 con R_h = 20 pasos; coste 0,9–1,5 ms por subpaso | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D2 | hidrologia | 022 | A |
+| W3 | Calendario A2 | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D2 | — | ninguna | D (motivo: descartado por medida: pierde tiempo real y picos de 8,7 ms) |
+| W4 | Dos tablas Q16 φ y ψ en lugar de e^−x | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D5 (línea 146) | hidrologia | 019 | A |
+| W5 | n = 4 subpasos por día natural; se quita la salida n ≈ 16 | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D5 (línea 149) | hidrologia | 020, 022 | A |
+| W6 | Error de la evaporación libre con 10 y 15 días por estación: excepción documentada | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D5 (línea 150) | hidrologia | 037 (CA-28c, Lista) | A |
+| W7 | Vertido de la lluvia pendiente fundido en la entrada de lluvia del agua, no como despacho aparte | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D4 (línea 140) | hidrologia | 018, 032b (Lista) | A |
+| W8 | Descarga del acuífero repartida en cada paso del día siguiente (D6) | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D6 (línea 155) | hidrologia | 023 | A |
+| W9 | La foto de H nunca se lee de forma bloqueante | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D8 (línea 164) | hidrologia | 034a, 034b, 039b (Lista) | A |
+| W10 | R de 3 a 8 pasos (hallazgo para ADR-0001) | `docs/40-decisiones/adr-0001-metodo-del-agua.md` nota del 2026-12-01; `data/water/core/core.jsonc` (`read_delay_steps`) | hidrologia | 001 | A |
+| W11 | Recarga bajo lámina sobre grava con n = 4 un 8–9 % baja (arena −4 %, limo −1 %): riesgo aceptado, criterio de validación pendiente | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D4 «Riesgo aceptado» (línea 141) | hidrologia | ninguna todavía (fila HP2 del bloque «Pendiente») | B (epica aplazada: hidrologia — épica abierta, fila pendiente HP2) |
+| W12 | Confirmar la causa del error de la evaporación libre con n = 4 (redondeo en múltiplos de 4.096 f) y medirla integrada dentro del cubo (D12) | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D5 «Pendiente, no bloquea» (línea 150) | hidrologia | ninguna todavía (fila HP3 del bloque «Pendiente») | B (epica aplazada: hidrologia — épica abierta, fila pendiente HP3) |

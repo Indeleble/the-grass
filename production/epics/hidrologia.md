@@ -128,6 +128,15 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | CA-28b (valle entero) | Excluido: es una medida sin umbral que fija el spike R-04 (TD-435) |
 | CA-33, parte de `tormentas_por_estacion` | Excluido hasta que el parámetro exista en `data/` (es de clima; TD-436). `dias_pico_crecida` es de la historia 011 |
 
+## Pendiente
+Criterios de validación de ADR que salen de los `## Destino` de los spikes (sesión r439, 2026-12-20) y no tienen historia todavía. `/create-stories` los convierte en criterio de una historia o en historia propia.
+
+| Id | Pendiente | Decisión o fuente (ruta:ancla) | Spike (Destino) | Disparador |
+|---|---|---|---|---|
+| HP1 | Medir con el remedio (θ 0,9 y `factor_cfl_2d` 0,7) y R = 8 las tormentas repartidas en 1 y 3 h (pico ≤ 5 % frente a la 2D de 2 m, que sigue de referencia) y la tormenta a 4 km en la GPU; con el resultado, el usuario decide si la referencia pasa a la 2D de 0,5 m | `docs/40-decisiones/adr-0001-metodo-del-agua.md` «Criterios de validación» y nota del 2026-12-04 (decisión del usuario) | S-7g `spike-remedio-agua` (M6) | Antes de cerrar la épica (gemela completa) |
+| HP2 | Recarga bajo lámina sobre grava con n = 4: un 8–9 % por debajo de la referencia (arena −4 %, limo −1 %); riesgo aceptado, se mide como criterio de validación | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D4 «Riesgo aceptado» | SP-7b `spike-humedad-acuifero-b` (W11) | Antes de cerrar la épica, con 037 |
+| HP3 | Error de la evaporación libre con n = 4 y 10 o 15 días por estación (0,032 y 0,026): confirmar la causa (redondeo del lateral y de la percolación en múltiplos de 4.096 f) y medir la evaporación libre integrada dentro del cubo (D12); 037 solo acota el error (CA-28c) | `docs/40-decisiones/adr-0013-humedad-y-acuifero.md` D5 «Pendiente, no bloquea» | SP-7b `spike-humedad-acuifero-b` (W12) | Antes de cerrar la épica, con 037 |
+
 ## Dependencias
 - Rejilla del terreno (hecha), bucle y hash, azar, números exactos, guardado (Base). Generación 015 (mapa estático del agua) para 009, 023 y 026.
 - Desbloquea: generación del mapa 021 (con 009 y 010), recursos 013 y 014, caminos (profundidad por celda), terraformación (bajo agua), suelo y vegetación.
