@@ -14,22 +14,24 @@
 **Ensamblado**: Simulation.
 
 ## Criterios de aceptación
-- [ ] CA-H060-1: partir un tramo que tiene un encargo vivo deja el encargo repartido entre las dos partes (o referido a la parte que corresponde), con el mismo total de obra pendiente; cancelar el encargo después de partir libera ambas partes. Test que falle por aserción antes de la implementación.
-- [ ] CA-H060-2: ninguna de las dos partes puede quedar con un encargo huérfano ni duplicar la reserva de materiales; conservación de recursos intacta.
+- [ ] CA-H060-1: partir (por `BuildRoadHandler.SplitRoads`, con el tramo en `ConfirmedNotStarted` o `UnderConstruction`) un tramo con encargo vivo deja a **las dos partes con `WorkOrderOf` igual al del tramo partido**; `CancelRoadCommand` sobre el camino cancela el encargo una sola vez y deja ambas partes `Cancelled`. Test que falla hoy por la aserción `WorkOrderOf(parte) == encargo` (hoy `null`).
+- [ ] CA-H060-2: tras partir, la huella del encargo (`RoadFootprints`) y la obra pendiente se cuentan una vez, no una por parte; el total es el de antes de partir y la conservación de recursos queda intacta. Test con la huella antes y después de partir.
 - [ ] CA-H060-3: guardar y cargar tras partir un tramo con encargo da el mismo estado y el mismo hash que sin recargar. Un guardado anterior carga igual (test de compatibilidad).
 - [ ] CA-H060-4: el hash del día 1 (SimCli) no cambia en la partida base.
 
 ## Archivos
-Producción: 2-3 (a recontar contra `main`).
-- src/Simulation/Roads/RoadNetwork.cs (`Split` pasa el encargo)
-- el archivo del encargo/obra que lo posee (a localizar con `tools/contexto-historia.ps1 011`)
-- src/Simulation/Roads/EditRoadHandlers.cs si el reparto lo exige
+Producción: 2, recontados contra `main` (r494, 2026-12-20; la 057 ya está integrada).
+- src/Simulation/Roads/RoadNetwork.cs (`Split`, línea 230: copia `_replacements` a las partes pero no `_workOrders`; el encargo está en esa columna y `Insert` la deja en `default`, línea 343). El guardado ya escribe y lee la columna (`RoadNetwork.Saving.cs:71`, `RoadNetwork.cs:291`): no cambia.
+- src/Simulation/Roads/RoadFootprints.cs (línea 56: la huella sale del encargo de la sección; si las dos partes comparten encargo, la huella se cuenta dos veces: CA-H060-2). Solo si el test del criterio lo demuestra; si no, la ficha queda en 1 archivo.
+
+Diseño aplicado `[PREGUNTA: aplicada la recomendada: ambas partes refieren el mismo encargo, que sigue siendo uno solo]`: `CancelRoadHandler` y `Cancel` de `EditRoadHandlers.cs` ya toleran el encargo compartido (el primer `Cancel` lo cancela; el segundo ve `CanCancel` falso y `CanGiveUpOrder` lo admite si está `Cancelled`). **No se toca `EditRoadHandlers.cs`**; la dependencia con la 057 queda satisfecha.
 
 ## Fuera de alcance
 La partición por índice (057), la rampa y la separación (061).
 
 ## Dependencias
-- Depende de: 057 integrada (comparte `EditRoadHandlers.cs`).
+- Depende de: 057 (integrada; ya no comparte archivos).
+- **Va antes que la 052a** (ambas tocan `RoadNetwork.cs`, `Split`). Sin choque con 058 ni 018b-1b.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
