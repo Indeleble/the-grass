@@ -1,7 +1,7 @@
 # Historia 058: Los límites del trazo recto se construyen en un solo sitio
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a la integración de la 040)
+> **Estado**: Lista
 > **Capa**: Presentación (con un miembro nuevo en el lector de reglas de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S

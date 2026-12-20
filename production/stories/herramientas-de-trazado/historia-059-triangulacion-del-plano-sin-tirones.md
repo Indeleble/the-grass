@@ -1,7 +1,7 @@
 # Historia 059: La triangulación del plano no produce tirones en trazos largos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a la integración de la 040)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica (medida con test) + UI
 > **Estimación**: M
