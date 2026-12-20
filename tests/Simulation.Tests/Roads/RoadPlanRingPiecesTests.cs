@@ -60,23 +60,28 @@ public sealed class RoadPlanRingPiecesTests
         AssertAxisCovered(plan, pieces);
         AssertNoEdgesMeet(pieces, (first, second) => IsOfARing(first, loop) || IsOfARing(second, loop));
         Assert.Equal([1], MinRings(plan));
+        Assert.Equal([0, 1, 0], PieceRings(plan));
     }
 
-    // CA-H067-3: three crossings 3, 4 and 5 m apart fuse into one compound junction.
-    [Fact]
-    public void ThreeCrossingsCloseTogether_LeaveNoHole()
+    // CA-H067-3: three crossings 3, 4 and 5 m apart fuse into one compound junction, which has pieces. Scaled to
+    // 1.8, 2.4 and 3 m it has none (Pieces is null), and its inner strips are drawn.
+    [Theory]
+    [InlineData(1_000)]
+    [InlineData(600)]
+    public void ThreeCrossingsCloseTogether_LeaveNoHole(int scalePerMille)
     {
+        Mm2 Scaled(int x, int z) => new(18_000 + ((x - 18_000) * scalePerMille / 1_000), z * scalePerMille / 1_000);
         var plan = RoadPlanPiecesTests.Plan(
             RoadPlanPiecesTests.Road(Width, new(0, 0), new(40_000, 0)),
             RoadPlanPiecesTests.Road(Width, new(18_000, -20_000), new(18_000, 20_000)),
-            RoadPlanPiecesTests.Road(Width, new(9_000, -16_000), new(30_000, 12_000)));
+            RoadPlanPiecesTests.Road(Width, Scaled(9_000, -16_000), Scaled(30_000, 12_000)));
 
         var pieces = RoadPlanPiecesTests.Of(plan);
 
         var strips = pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip);
         var hasPlatform = pieces.Pieces.Any(piece => piece.Kind == RoadPieceKind.Junction);
         Assert.Equal(hasPlatform ? 6 : 9, strips);
-        Mm2[] triangle = [new(19_500, 0), new(18_000, -2_000), new(19_500, -2_000), new(19_000, -1_333)];
+        Mm2[] triangle = [Scaled(19_500, 0), Scaled(18_000, -2_000), Scaled(19_500, -2_000), Scaled(19_000, -1_333)];
         Assert.All(triangle, point => Assert.True(IsCovered(pieces, point), $"{point} is in no piece"));
         AssertAxisCovered(plan, pieces);
         AssertNoEdgesMeet(pieces, (_, _) => !hasPlatform);
@@ -100,7 +105,9 @@ public sealed class RoadPlanRingPiecesTests
         AssertSquareEnd(pieces, Crossing, new(40_000, 20_000));
         AssertAxisCovered(plan, pieces);
         AssertNoEdgesMeet(pieces, (_, _) => true);
-        Assert.Equal([1, 2, 2], MinRings(plan));
+        // One part per section, with each reason once: the pieces S→X, X→X and X→S are told apart in the graph.
+        Assert.Equal([1, 2], MinRings(plan));
+        Assert.Equal([2, 1, 2], PieceRings(plan));
     }
 
     private static RoadPlan Plan(params Mm2[] points) => RoadPlanPiecesTests.Plan(RoadPlanPiecesTests.Road(Width, points));
@@ -126,6 +133,15 @@ public sealed class RoadPlanRingPiecesTests
             .Where(reason => reason.Code == RoadPlanReasons.MinRing)
             .Select(reason => (int)reason.Parameters[0])
             .Order()];
+
+    // The min_ring of each piece of the plan in its order, or zero.
+    private static int[] PieceRings(RoadPlan plan)
+    {
+        var graph = new RoadPlanGraph(plan, new PieceTestNetwork(), Rules);
+
+        return [.. graph.Pieces.Select(piece => graph.Ring(piece.Section, piece.Stop)
+            .Select(reason => (int)reason.Reason.Parameters[0]).SingleOrDefault())];
+    }
 
     private static PlanEvaluation Evaluate(RoadPlan plan)
     {
