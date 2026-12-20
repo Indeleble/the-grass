@@ -225,3 +225,13 @@ S1, M1, m2, m3 cerrados en la rama r457; m1 descartado con motivo. Quedan dos me
 | m4 | La propiedad `Random(457)` compara el trazo entero, no cada vértice (un rechazo de más queda tapado por uno correcto) y clasifica contra los clics vecinos, no contra los extremos de arcos ya construidos | menor | arreglo en la rama r457 | Abierto |
 | m5 | Un quiebro suave se decide solo por el ángulo, sin mirar si los tramos alcanzan para el arco: los desvíos pequeños se suman (2,9° a 50 mm del final de otro arco; en órdenes de mod, tramos de 100 mm a 2,9° forman una curva de radio mínimo) | menor | arreglo (tramos que alcancen) o descarte con motivo + deuda en `StraightStroke.cs` | Abierto |
 | m6 (repaso 2 de r457) | Un clic suave en el punto exacto donde empieza el arco del quiebro vecino se acepta construible sin sitio (`StraightStroke.cs:185`, `RoadPlanLimits.cs:75`); anterior a la 039, casi imposible con la herramienta | menor | **Descartado con motivo** (decisión de la principal, 2026-12-20): hueco previo al cambio, solo alcanzable al milímetro o por órdenes de mod; anotado como TD-529 con archivos exactos | Cerrado (descarte) |
+
+## Previa de los Destino de S-7 y S-7e (r469, 2026-12-20)
+Informe: `previa-r467-destino-s7.md` (rama `sesion/r467-destino-s7`, sin integrar; se arregla en la rama). Todo es texto, 3 archivos.
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| M1 | G9, G10, OH13, OH14 dan por pendiente lo ya cerrado en la nota de ADR-0020 del 2026-12-04 (S-7f, S-7g); G10 la contradice | medio | arreglo en r467: G9 → A (hidrología), G10 → D, quitar OH14 y el Courant de OH13 | Abierto |
+| M2 | G7 propone `/propagate-design-change` ya hecho el 2026-12-03 | medio | arreglo en r467 (quitar la propuesta) | Abierto |
+| M3 | E18: propagaciones ya aplicadas; la fila apunta a OH5 y falta ADR-0016 E2 | medio | arreglo en r467 | Abierto |
+| M4 | G8 dice «sin TR»: existe TR-ohid-003 (ADR-0020 D6) | medio | arreglo en r467 | Abierto |
+| m1-m7 | OH10 debe citar E16; G5 usa G1/G4 mal; G13 debe citar la decisión del usuario; E11 describe un formato sustituido; E4 sobre `conducto_no_admitido`; OH5/OH7 «pendiente del glosario» ya resuelto; orden de OH13/OH14 | menor | arreglo en r467 | Abierto |
