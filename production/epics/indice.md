@@ -26,6 +26,10 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Pasarelas](pasarelas.md) | Funcionalidad | logistica/caminos | 8 | 0 | 0 | 5 | 3 | Aplazada (salen de caminos, 2026-12-16) |
 | [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 62 | 47 | 0 | 7 | 4 | Congelada (recorte del 2026-12-16) |
 | [Muros editables](muros-editables.md) | Funcionalidad | mundo/terraformacion | 10 | 0 | 0 | 10 | 0 | Aplazada (salen de terraformación, 2026-12-16) |
+| [Obras hidráulicas](obras-hidraulicas.md) | Núcleo | agua/obras-hidraulicas | 0 | 0 | 0 | 0 | 0 | Aplazada (H5 de la auditoría de spikes, 2026-12-20) |
+| [Render de instancias](render-de-instancias.md) | Presentación | transversal (ADR-0018) | 0 | 0 | 0 | 0 | 0 | Aplazada (H6; recursos 017 y 018 la esperan) |
+| [Luz y entorno](luz-y-entorno.md) | Presentación | interfaz/ciclo-de-luz | 0 | 0 | 0 | 0 | 0 | Aplazada (H6) |
+| [Rutas y transporte de colonos](rutas-y-transporte-de-colonos.md) | Núcleo | colonos/transporte (ADR-0014, 0028) | 0 | 0 | 0 | 0 | 0 | Aplazada (H7; MVP sin colonos, D129) |
 | [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 26 | 1 | 4 | 2 | Lista |
 | [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 23 | 10 | 0 | 8 | 5 | Lista |
 | **Total** | | | **582** | **467** | **3** | **69** | **36** | |
@@ -62,7 +66,7 @@ El orden 1 a 8 es el de la cabecera de cada épica; las demás van detrás.
 | 21 | montaje | 4, 5, 7, 8, 11, 12, 14; 18, 19 y 20 para conectar sus sistemas | 012: ADR del puente |
 | 22 | herramientas-de-trazado | 17, 20 | 002 a 006 (muros): esperan la herramienta de terreno, sin historias |
 
-Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
+Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR); las espera la épica aplazada [obras-hidraulicas](obras-hidraulicas.md). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
 Entre historias hay cruces que no siguen el orden de las épicas:
 - numeros-exactos: 001 → 013 → 012 → 002 a 010 → 011 (la 003 depende de la 012).
@@ -112,7 +116,7 @@ Confirmadas por el usuario el 2026-12-04 (incluida la tanda de las tres últimas
 - `[PREGUNTA: aplicada la recomendada: las reservas se separan de entidades 011 en la 017]`
 - `[decisión del usuario, 2026-12-07: el coste del paso va en geometria-compartida 016 junto a sus primitivas, no en la épica de rutas]`
 - `[PREGUNTA: aplicada la recomendada: el dibujo de montones tiene historias en recursos-y-materiales (017 y 018) hasta que exista la épica de render de instancias]`
-- Lo que piden ADR-0019 y ADR-0028 no tiene historia: sus épicas (luz y entorno; trabajo, logística y necesidades) no existen.
+- Lo que piden ADR-0019 y ADR-0028 no tiene historia: su épica de luz y entorno existe desde 2026-12-20 como aplazada ([luz-y-entorno](luz-y-entorno.md)); la de trabajo, logística y necesidades sigue sin existir.
 - Revisión del qa-tester: **NOT ASSESSED** (sesión sin subagentes).
 
 ## Siguiente paso

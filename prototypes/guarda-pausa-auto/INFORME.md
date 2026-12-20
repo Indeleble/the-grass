@@ -40,3 +40,12 @@ Los dos mecanismos funcionan con los valores probados. El prototipo no dice nada
 ## Siguiente paso
 
 `/quick-design` sobre `docs/10-sistemas/partida/tiempo`, para pasar los valores a la especificación. El código de producción se escribe de cero con TDD, sin copiar nada de este prototipo.
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Especificación: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 9. Historias de `production/stories/bucle-y-hash/`. La histéresis de los avisos críticos no sale de aquí (el prototipo la quitó a propósito; la decidió el usuario el 2026-11-24, `partida/tiempo/especificacion.md:102`, y es de `interfaz/avisos`, regla 13).
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| G1 | Guarda contra el reflejo: tras una pausa automática, el teclado no reanuda durante `guarda_reanudar_tras_pausa_auto_ms` = 500 (solo teclado, no ratón) | `partida/tiempo/especificacion.md:108-112` (regla 9); `data/game/time/presentation.jsonc` (`resume_guard_ms`) | bucle-y-hash | 019 | A |
+| G2 | Enfriamiento de la pausa automática: `enfriamiento_pausa_auto_dias` = 2 | `partida/tiempo/especificacion.md` regla 9; `presentation.jsonc` (`auto_pause_cooldown_days`) | bucle-y-hash | 018 | A |
+| G3 | Dudas sin medir: si 500 ms y 2 días son óptimos con otros jugadores | — | bucle-y-hash | ninguna | D (motivo: el prototipo solo confirma la regla; los valores viven en `data/` y se ajustan en playtest, sin historia propia) |
