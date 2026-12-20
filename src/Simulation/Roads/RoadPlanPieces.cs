@@ -28,7 +28,10 @@ public readonly record struct RoadPieceEdge(int From, int To);
 
 /// <summary>One polygon of a partition, which refers to the shared vertices by index.</summary>
 /// <param name="Id">The node of a junction (the lowest of a fused one); the section of a strip or a bend.</param>
-/// <param name="Index">Which of the strips or bends of its section it is, from its start; zero for a junction.</param>
+/// <param name="Index">
+/// Which of the strips of its section it is, from zero at its start, or of the bends of its stroke, from one; zero
+/// for a junction or a node of two branches.
+/// </param>
 /// <param name="Contour">Anticlockwise from its lowest vertex by (z, x).</param>
 /// <param name="Section">The section of the plan it belongs to (the first one for a junction), or -1.</param>
 /// <param name="ChangesExisting">It is or takes part of a road of the network the plan changes (ADR-0017 D9).</param>
@@ -75,7 +78,7 @@ public static class RoadPlanPieces
         ArgumentNullException.ThrowIfNull(rules);
         var graph = new RoadPlanGraph(plan, roads, rules);
 
-        return Of(new PlanJunctionSet(roads, rules, graph.Stops, graph.Edges));
+        return Of(new PlanJunctionSet(roads, rules, graph.Stops, graph.Edges), graph.Plan.Sections);
     }
 
     /// <summary>
@@ -93,9 +96,9 @@ public static class RoadPlanPieces
     }
 
     /// <summary>The pieces of the junctions a plan makes or changes and of the roads that reach them.</summary>
-    internal static RoadPieces Of(PlanJunctionSet set)
+    internal static RoadPieces Of(PlanJunctionSet set, IReadOnlyList<RoadPlanSection> planSections)
     {
-        var partition = new PiecePartition(set);
+        var partition = new PiecePartition(set, planSections);
         var planNodes = set.Nodes.Take(set.PlanNodeCount).ToHashSet();
         foreach (var junction in set.Junctions.Where(junction => junction.NodeIds.ToArray().Any(id => planNodes.Contains(set.NodeOf(id)))))
         {
@@ -117,16 +120,23 @@ public static class RoadPlanPieces
 /// </summary>
 internal sealed class PiecePartition
 {
+    // Technical values: the two branches of a bend, towards the start of its road and towards its end.
+    private const long BehindABend = 0;
+    private const long AheadOfABend = 1;
+
     private readonly PlanJunctionSet _set;
+    private readonly IReadOnlyList<RoadPlanSection> _planSections;
     private readonly SharedVertexList _vertices = new();
     private readonly List<RoadPiece> _pieces = [];
 
     // Only looked up, never walked.
     private readonly Dictionary<RoadStop, CompoundJunction> _junctionOf = [];
 
-    public PiecePartition(PlanJunctionSet set)
+    /// <param name="planSections">The sections of the plan, whose strokes say where they bend.</param>
+    public PiecePartition(PlanJunctionSet set, IReadOnlyList<RoadPlanSection> planSections)
     {
         _set = set;
+        _planSections = planSections;
         foreach (var junction in set.Junctions)
         {
             foreach (var id in junction.NodeIds)
@@ -156,20 +166,77 @@ internal sealed class PiecePartition
         }
     }
 
+    /// <summary>
+    /// The strips of a road and the bends of its stroke between them: a point of the stroke where two of its
+    /// lines or arcs meet is a node of two branches (CA-H038-3).
+    /// </summary>
     public void AddStrip(JunctionEdge edge)
     {
-        var start = CutAt(edge.From, edge.SegmentId);
-        var end = CutAt(edge.To, edge.SegmentId);
-
-        // A road between two nodes of one fused junction lies under its platform.
-        if (start is not null && end is not null && _junctionOf[edge.From] == _junctionOf[edge.To])
+        var axis = edge.Axis.ToArray();
+        var bends = BendsOf(edge, axis);
+        var drawn = bends.Select((vertex, i) => AddBend(edge, axis, vertex, i)).ToList();
+        var from = 0;
+        for (var part = 0; part <= bends.Count; part++)
         {
-            return;
+            var to = part < bends.Count ? bends[part] : axis.Length - 1;
+            var start = part == 0 ? CutAt(edge.From, edge.SegmentId) : BranchOf(drawn[part - 1], AheadOfABend);
+            var end = part == bends.Count ? CutAt(edge.To, edge.SegmentId) : BranchOf(drawn[part], BehindABend);
+            if (bends.Count > 0 || !IsUnderOnePlatform(edge, start, end))
+            {
+                var ring = StripRing(axis.AsSpan(from, to - from + 1), edge.WidthMm, start, end);
+                _pieces.Add(new(RoadPieceKind.Strip, edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, edge.Section < 0));
+            }
+
+            from = to;
+        }
+    }
+
+    // A road between two nodes of one fused junction lies under its platform.
+    private bool IsUnderOnePlatform(JunctionEdge edge, BranchCut? start, BranchCut? end) =>
+        start is not null && end is not null && _junctionOf[edge.From] == _junctionOf[edge.To];
+
+    // The vertices of the axis that are points of the stroke between two of its lines or arcs.
+    private List<int> BendsOf(JunctionEdge edge, Mm2[] axis)
+    {
+        var stroke = edge.Section >= 0 ? _planSections[edge.Section].Stroke : _set.Roads.Section(new(edge.ExistingId)).Stroke;
+
+        // Only looked up, never walked.
+        var points = stroke.Points[1..^1].ToArray().Select(point => point.Position).ToHashSet();
+
+        return [.. Enumerable.Range(1, Math.Max(0, axis.Length - 2)).Where(vertex => points.Contains(axis[vertex]))];
+    }
+
+    // Bends are numbered from one along their road, so that none takes the place of a node of two branches.
+    private JunctionPieces? AddBend(JunctionEdge edge, Mm2[] axis, int vertex, int ordinal)
+    {
+        JunctionBranch[] branches =
+        [
+            new(BehindABend, axis[vertex - 1], edge.WidthMm),
+            new(AheadOfABend, axis[vertex + 1], edge.WidthMm),
+        ];
+        var bend = JunctionBuilder.Build(edge.SegmentId, axis[vertex], branches, _set.Rules.JunctionShape);
+        var platforms = bend?.Pieces.ToArray().Where(piece => piece.Kind == JunctionPieceKind.Platform) ?? [];
+        foreach (var platform in platforms)
+        {
+            var ring = platform.Contour.ToArray().Select(index => bend!.Vertices[index]).ToList();
+            _pieces.Add(new(
+                RoadPieceKind.Bend, edge.SegmentId, ordinal + 1, [.. _vertices.Contour(ring)], edge.Section, edge.Section < 0));
         }
 
-        var ring = StripRing(edge.Axis.Span, edge.WidthMm, start, end);
-        _pieces.Add(new(
-            RoadPieceKind.Strip, edge.SegmentId, 0, [.. _vertices.Contour(ring)], edge.Section, edge.Section < 0));
+        return bend;
+    }
+
+    private static BranchCut? BranchOf(JunctionPieces? bend, long segmentId)
+    {
+        foreach (var branch in bend is null ? [] : bend.Branches)
+        {
+            if (branch.Axis.SegmentId == segmentId)
+            {
+                return branch;
+            }
+        }
+
+        return null;
     }
 
     public RoadPieces ToPieces()
