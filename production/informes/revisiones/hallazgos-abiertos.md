@@ -281,5 +281,5 @@ Informe: `previa-r489-caminos-018b-1b.md` (rama `sesion/r490-previa-r489`, sin i
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
 | M1 | Con el juego en pausa la región de la herramienta nunca llega: nadie vuelve a publicar entre pasos al cambiar el interés (TD-359); todo plano sale «No se pudo comprobar» hasta poner el tiempo en marcha | medio | historia 018 de publicacion-a-la-vista (Lista); la ficha 018b-1b anota la dependencia y la captura se toma con el tiempo en marcha | Historia 018 |
-| M2 | Falso «No se pudo comprobar el plano» cada vez que el plano entra en trozos aún no declarados (`RoadToolFeed.cs:81-89`, test que lo da por bueno `RoadToolFeedTests.cs:270-275`) | medio | arreglo en r489 con `RoadPlanController.cs` | Abierto |
-| m3 | Con Terreno activo el panel muestra los recuentos del plano de caminos | menor | arreglo en r489 | Abierto |
+| M2 | Falso «No se pudo comprobar el plano» cada vez que el plano entra en trozos aún no declarados (`RoadToolFeed.cs:81-89`, test que lo da por bueno `RoadToolFeedTests.cs:270-275`) | medio | arreglo en r489 con `RoadPlanController.cs` | Cerrado en r489 (a8330609) |
+| m3 | Con Terreno activo el panel muestra los recuentos del plano de caminos | menor | arreglo en r489 | Cerrado en r489 (bdad8aa9) |
