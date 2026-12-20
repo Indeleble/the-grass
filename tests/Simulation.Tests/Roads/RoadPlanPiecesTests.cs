@@ -112,6 +112,31 @@ public sealed class RoadPlanPiecesTests
         AssertPartition(pieces, Drawn(plan));
     }
 
+    // Previa r434 n1: a stroke that turns back exactly onto its previous point, C→A→B→A→D, turns at B, whatever
+    // the runtime: its two neighbours there are the same point.
+    [Fact]
+    public void StrokeTurningBackOntoItsPreviousPoint_BendsWhereItTurns()
+    {
+        var pieces = Of(TurningBack());
+
+        Assert.Equal(3, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Strip));
+    }
+
+    // CA-H038-12 with previa r434 n1: built, the stroke that turns back gives the pieces of its plan.
+    [Fact]
+    public void NetworkOfAStrokeTurningBack_GivesThePiecesOfThePlan()
+    {
+        var network = new PieceTestNetwork();
+        network.Add(Wide, [.. TurningBack().Sections[0].Stroke.Points.ToArray().Select(point => point.Position)]);
+
+        var built = RoadPlanPieces.OfNetwork(network, network.All, Rules);
+
+        Assert.Equal(Hash(Of(TurningBack())), Hash(built));
+    }
+
+    private static RoadPlan TurningBack() =>
+        Plan(Road(Wide, M(80, 100), M(100, 100), M(110, 100), M(100, 100), M(100, 120)));
+
     // CA-H038-2 (I9): the zigzag of caminomal2.png with a path across its first section.
     [Fact]
     public void ZigzagOfCaminomal2_IsAPartition()
