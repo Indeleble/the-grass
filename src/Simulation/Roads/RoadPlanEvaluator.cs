@@ -190,8 +190,7 @@ internal sealed partial class RoadPlanChecks
 
         reasons.AddRange(_junctions.ReasonsOf(section));
         reasons.AddRange(FootbridgeReasonsOf(section));
-        reasons.AddRange(RoadPlanLimits.ReasonsOf(
-            _asked.Sections[section], _plan.Sections[section], _rules.Types[_plan.Sections[section].TypeId]));
+        reasons.AddRange(RoadPlanLimits.ReasonsOf(_asked.Sections[section], _plan.Sections[section], _rules));
         var reused = _reused[section].Select(road => road is not null).ToList();
         reasons.AddRange(_elevation.FaultsOf(section, _plan.Sections[section], topology, reused)
             .Select(fault => ClassedReason.NotBuildable(fault.Code, fault.FromMm, fault.ToMm)));

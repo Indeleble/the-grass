@@ -31,23 +31,70 @@ public static class RoadPlanLimits
         return evaluation.Parts.All(part => part.Class != PlanPartClass.NotBuildable);
     }
 
-    // The fitting of the geometry already opens a tight curve (rule 2): the evaluator only checks its stroke.
+    /// <summary>
+    /// The limits a straight stroke of that type is rounded with: its minimum radius, the geometric tolerance
+    /// and the angles of a junction (ADR-0016 D3).
+    /// </summary>
+    public static StraightStrokeLimits StrokeLimitsOf(IRoadRulesReader rules, int typeId)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        return new(
+            new CurveLimits(rules.Types[typeId].MinCurveRadiusMm, rules.JunctionShape.ToleranceMm), rules.JunctionLimits);
+    }
+
+    // The fitting of the geometry already opens a tight curve (rule 2): the evaluator checks its stroke. A kink
+    // between two lines is a curve of radius 0, or a junction angle when its branches are too close (CU-05).
     internal static IEnumerable<ClassedReason> ReasonsOf(
-        RoadPlanSection asked, RoadPlanSection used, RoadTypeLimits limits)
+        RoadPlanSection asked, RoadPlanSection used, IRoadRulesReader rules)
     {
         if (used.WidthMm != asked.WidthMm)
         {
             yield return ClassedReason.Adjusted(RoadPlanReasons.AdjustedWidth, asked.WidthMm, used.WidthMm);
         }
 
+        var minRadiusMm = rules.Types[used.TypeId].MinCurveRadiusMm;
         var stroke = used.Stroke;
         for (var i = 0; i < stroke.Primitives.Length; i++)
         {
             var (start, end) = (stroke.Points[i].Position, stroke.Points[i + 1].Position);
-            if (!ArcRadius.IsAtLeast(start, end, stroke.Primitives[i].SagittaMm, limits.MinCurveRadiusMm))
+            if (!ArcRadius.IsAtLeast(start, end, stroke.Primitives[i].SagittaMm, minRadiusMm))
             {
-                yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, limits.MinCurveRadiusMm);
+                yield return ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, minRadiusMm);
             }
         }
+
+        foreach (var reason in KinkReasonsOf(used, StrokeLimitsOf(rules, used.TypeId)))
+        {
+            yield return reason;
+        }
     }
+
+    private static List<ClassedReason> KinkReasonsOf(RoadPlanSection section, StraightStrokeLimits limits)
+    {
+        var points = section.Stroke.Points;
+        var primitives = section.Stroke.Primitives;
+        var reasons = new List<ClassedReason>();
+        for (var i = 0; i + 1 < primitives.Length; i++)
+        {
+            if (primitives[i].SagittaMm != 0 || primitives[i + 1].SagittaMm != 0)
+            {
+                continue;
+            }
+
+            var vertex = StraightStroke.Classify(
+                points[i].Position, points[i + 1].Position, points[i + 2].Position, section.WidthMm, limits);
+            if (vertex == StraightVertex.TooSharp)
+            {
+                reasons.Add(ClassedReason.NotBuildable(JunctionLimits.AngleReason, i, i + 1));
+            }
+            else if (vertex == StraightVertex.Kink)
+            {
+                reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.MinRadius, i, limits.Curve.MinRadiusMm));
+            }
+        }
+
+        return reasons;
+    }
+
 }
