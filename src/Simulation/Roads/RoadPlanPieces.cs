@@ -181,7 +181,7 @@ internal sealed class PiecePartition
             var to = part < bends.Count ? bends[part] : axis.Length - 1;
             var start = part == 0 ? CutAt(edge.From, edge.SegmentId) : BranchOf(drawn[part - 1], AheadOfABend);
             var end = part == bends.Count ? CutAt(edge.To, edge.SegmentId) : BranchOf(drawn[part], BehindABend);
-            if (bends.Count > 0 || !IsUnderOnePlatform(edge, start, end))
+            if (bends.Count > 0 || !IsUnderOnePlatform(edge))
             {
                 var ring = StripRing(axis.AsSpan(from, to - from + 1), edge.WidthMm, start, end);
                 _pieces.Add(new(RoadPieceKind.Strip, edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, edge.Section < 0));
@@ -192,8 +192,8 @@ internal sealed class PiecePartition
     }
 
     // A road between two nodes of one fused junction lies under its platform.
-    private bool IsUnderOnePlatform(JunctionEdge edge, BranchCut? start, BranchCut? end) =>
-        start is not null && end is not null && _junctionOf[edge.From] == _junctionOf[edge.To];
+    private bool IsUnderOnePlatform(JunctionEdge edge) =>
+        _junctionOf.TryGetValue(edge.From, out var start) && _junctionOf.TryGetValue(edge.To, out var end) && start == end;
 
     // The vertices of the axis that are points of the stroke between two of its lines or arcs.
     private List<int> BendsOf(JunctionEdge edge, Mm2[] axis)
