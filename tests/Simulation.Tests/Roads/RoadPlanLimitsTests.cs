@@ -214,13 +214,10 @@ public sealed class RoadPlanLimitsTests
             Assert.Equal(points[0], rounded.Stroke.Points[0].Position);
             Assert.Equal(points[^1], rounded.Stroke.Points[^1].Position);
             AssertNoAdjustedLine(rounded, label);
-            // A rounded kink leaves the axis (CA-H039-6): a kink whose click is still there kept no arc.
-            var kept = rounded.Stroke.Points.ToArray().Select(point => point.Position).ToHashSet();
-            var unrounded = Enumerable.Range(1, points.Length - 2).Count(i => kept.Contains(points[i])
-                && StraightStroke.Classify(new(points[i - 1], points[i], points[i + 1]), Wide, limits) is StraightVertex.Kink or StraightVertex.TooSharp);
             var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
             var blocking = part.Reasons.Count(reason => reason.Code is RoadPlanReasons.MinRadius or JunctionLimits.AngleReason);
-            Assert.True(unrounded > 0 == blocking > 0, $"{unrounded} kinks without an arc, {blocking} blocking: {label}");
+            var unrounded = KinksLeftWithoutAnArc(points, rounded.Stroke, limits);
+            Assert.True(unrounded == blocking, $"{unrounded} kinks without an arc, {blocking} blocking: {label}");
         }
     }
 
@@ -258,6 +255,63 @@ public sealed class RoadPlanLimitsTests
 
         var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
         Assert.Equal(PlanPartClass.Buildable, part.Class);
+    }
+
+    // Previa r457 m4: a rounded kink leaves the axis (CA-H039-6), so a click still in the rounded stroke kept no
+    // arc. It is a kink left unrounded if it turns too much against the points it is built with, one per vertex.
+    private static int KinksLeftWithoutAnArc(Mm2[] clicks, Stroke rounded, StraightStrokeLimits limits)
+    {
+        var built = rounded.Points.ToArray().Select(point => point.Position).ToList();
+        var count = 0;
+        foreach (var click in clicks[1..^1])
+        {
+            var at = built.IndexOf(click);
+            if (at > 0 && at < built.Count - 1
+                && StraightStroke.Classify(new(built[at - 1], click, built[at + 1]), Wide, limits) is StraightVertex.Kink or StraightVertex.TooSharp)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    // Previa r457 m5: a gentle turn needs no arc only while each leg holds half of what the arc of the minimum
+    // radius would reach, R·tan(θ/2). Turning (24 990; 1 000), tan(θ/2) = 1/50 and the reach is 60 mm at 3 m: a
+    // leg of 120 mm is the threshold, one of 119 mm leaves a kink without room for its arc, rejected.
+    [Theory]
+    [InlineData(120, PlanPartClass.Buildable)]
+    [InlineData(119, PlanPartClass.NotBuildable)]
+    public void GentleKink_NeedsHalfALegForWhatItsArcReaches(int legMm, PlanPartClass expected)
+    {
+        Mm2[] points = [new(100_000 - legMm, 100_000), new(100_000, 100_000), new(124_990, 101_000)];
+
+        var vertex = StraightStroke.Classify(new(points[0], points[1], points[2]), Wide, StrokeLimits);
+        var part = Single(new RoadPlanSection(StraightStroke.Round(points, Wide, StrokeLimits)!.Stroke, Wide));
+
+        Assert.Equal(expected == PlanPartClass.Buildable ? StraightVertex.Gentle : StraightVertex.Kink, vertex);
+        Assert.Equal(expected, part.Class);
+        Assert.All(part.Reasons, reason => Assert.Equal(RoadPlanReasons.MinRadius, reason.Code));
+    }
+
+    // Previa r457 m5: legs of 200 mm turning 1° each make a curve of 11.5 m, under a minimum radius of 15 m, though
+    // every turn alone is under the tolerance (1.3° at 15 m). The small turns add up, so they are rejected.
+    [Fact]
+    public void ChainOfGentleKinks_TighterThanTheMinimumRadius_IsRejected()
+    {
+        var rules = RulesWithRadius(15_000);
+        var points = new List<Mm2> { new(100_000, 100_000) };
+        for (var leg = 1; leg <= 20; leg++)
+        {
+            var radians = (leg - 1) * Math.PI / 180;
+            var last = points[^1];
+            points.Add(new(last.X + (int)Math.Round(200 * Math.Cos(radians)), last.Z + (int)Math.Round(200 * Math.Sin(radians))));
+        }
+
+        var rounded = StraightStroke.Round([.. points], Wide, LimitsOf(rules))!;
+
+        var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
+        Assert.Equal(PlanPartClass.NotBuildable, part.Class);
     }
 
     private static void AssertNoAdjustedLine(FittedStroke rounded, string label)
