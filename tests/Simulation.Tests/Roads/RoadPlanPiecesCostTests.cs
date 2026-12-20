@@ -25,6 +25,30 @@ public sealed class RoadPlanPiecesCostTests(ITestOutputHelper output)
             .Select(i => RoadPlanPiecesTests.M(100 + (i * 25.6), 100 + (i % 2 * 4.5)))
             .ToArray();
         var plan = RoadPlanPiecesTests.Plan(RoadPlanPiecesTests.Road(4_000, points));
+        var pieces = Measured(plan);
+
+        Assert.Equal(38, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
+    }
+
+    // Previa r434 M4: the costs that grow with the junctions. A street of 1 km crossed every 50 m by 17 paths of
+    // 20 m, and two tees 8 m apart that fuse into one junction: 19 nodes on the street, 57 in all, 18 junctions.
+    [Fact]
+    public void PiecesOfAStreetOf1KmWithItsCrossingsAndAFusedJunction_AreMeasured()
+    {
+        var sections = Enumerable.Range(0, 17)
+            .Select(i => RoadPlanPiecesTests.Road(1_500, RoadPlanPiecesTests.M(150 + (i * 50), 90), RoadPlanPiecesTests.M(150 + (i * 50), 110)))
+            .Prepend(RoadPlanPiecesTests.Road(4_000, RoadPlanPiecesTests.M(100, 100), RoadPlanPiecesTests.M(1_100, 100)))
+            .Append(RoadPlanPiecesTests.Road(4_000, RoadPlanPiecesTests.M(1_021, 100), RoadPlanPiecesTests.M(1_021, 80)))
+            .Append(RoadPlanPiecesTests.Road(4_000, RoadPlanPiecesTests.M(1_029, 100), RoadPlanPiecesTests.M(1_029, 120)));
+        var plan = RoadPlanPiecesTests.Plan([.. sections]);
+
+        var pieces = Measured(plan);
+
+        Assert.Equal(18, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Junction));
+    }
+
+    private RoadPieces Measured(RoadPlan plan)
+    {
         for (var i = 0; i < Warmups; i++)
         {
             _ = RoadPlanPiecesTests.Of(plan);
@@ -41,6 +65,7 @@ public sealed class RoadPlanPiecesCostTests(ITestOutputHelper output)
 
         Array.Sort(times);
         output.WriteLine($"pieces: {pieces.Pieces.Length}; p50 {times[Runs / 2]:F3} ms; p95 {times[(int)(Runs * Percentile)]:F3} ms");
-        Assert.Equal(38, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Bend));
+
+        return pieces;
     }
 }
