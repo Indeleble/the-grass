@@ -262,8 +262,8 @@ Informe: `previa-r478-caminos-059.md` (rama `sesion/r478-caminos-059`, sin integ
 Informe: `previa-r459-caminos-057.md` (rama `sesion/r459-caminos-057`, sin integrar).
 | # | Hallazgo | Gravedad | Cierre | Estado |
 |---|---|---|---|---|
-| M1 | `RoadPlanTopology.cs:204`: la edición y el plano dan alturas distintas al mismo punto (C→A→B→F en rasante fija, partir en (105;100): Ground+2500 contra Ground+12500) | medio | arreglo en r459 (+1 archivo, 4 en total) | Abierto |
-| m1 | `RoadPlanJunctions.cs:102`: `BuiltStops` cambia lo que ve el evaluador sin test dirigido | menor | arreglo en r459 | Abierto |
+| M1 | `RoadPlanTopology.cs:204`: la edición y el plano dan alturas distintas al mismo punto (C→A→B→F en rasante fija, partir en (105;100): Ground+2500 contra Ground+12500) | medio | arreglo en r459 (+1 archivo, 4 en total) | Cerrado (a5a7aa8a, APROBADA) |
+| m1 | `RoadPlanJunctions.cs:102`: `BuiltStops` cambia lo que ve el evaluador sin test dirigido | menor | arreglo en r459 | Cerrado (a6e40f57, APROBADA) |
 | m2 | `RoadPlanRamps.cs:54-55`: una pieza que acaba donde su tramo ya pasó se queda sin rampa (latente) | menor | historia 061 | Historia 061 (Bloqueada hasta integrar la 057) | Abierto |
-| m3 | `RoadPlanEvaluator.cs`: el control de separación cuenta paradas en las que la construcción ya no pone nodo (anterior a la rama) | menor | historia 061 | Abierto |
+| m3 | `RoadPlanEvaluator.cs`: el control de separación cuenta paradas en las que la construcción ya no pone nodo (anterior a la rama) | menor | historia 061 | Historia 061 | Abierto |
 | d2 (previa r478) | CA-H059-3 queda PARCIAL: el peor clic de 600 m cuesta 0,93 ms con la máquina libre, 1,8-2,1 ms en uso normal, 2,5 ms con 12 de 24 hilos ocupados | decisión | **Decidido por el usuario (2026-12-20): hacer ya una historia de hilos** → historia 062 (Bloqueada: `[PREGUNTA]` de arquitectura sobre el ADR de hilos). Los tests `Slow` del clic pueden fallar con la máquina cargada hasta entonces | Historia 062 |

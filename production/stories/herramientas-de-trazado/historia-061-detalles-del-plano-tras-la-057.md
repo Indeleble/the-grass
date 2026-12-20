@@ -1,7 +1,7 @@
 # Historia 061: Tres detalles del plano que dejó la 057
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a la integración de la 057)
+> **Estado**: Lista
 > **Capa**: Simulación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -19,13 +19,15 @@
 - [ ] CA-H061-1: una pieza cuya parada cae donde su tramo ya pasó recibe su rampa por la misma regla que el resto, situada por índice (`AxisWalk`); test que falla antes.
 - [ ] CA-H061-2: el control de separación del evaluador solo cuenta las paradas en las que la construcción pone nodo; un plano construible por la construcción no se rechaza por separación; test con el caso del revisor.
 - [ ] CA-H061-3: el ángulo de una rama en arco se decide con la tangente del arco y no con su primera cuerda, igual que en la malla de la unión; test en el límite (ángulo justo en el umbral y 1 mm/1 grado por debajo, según la unidad del límite).
+- [ ] CA-H061-5 (deuda TD-468, EXACTA de esfuerzo S, del revisor de la 057): el plano busca solapes y cruces entre tramos del mismo plano (`RoadPlanTopology.cs`) con el mismo criterio que la construcción; test con dos tramos del plano que se cruzan sin unión.
 - [ ] CA-H061-4: el hash del día 1 (SimCli) no cambia en la partida base; el test de propiedad de la 057 sigue en verde.
 
 ## Archivos
-Producción: 3 (a recontar contra `main`).
+Producción: 4 (a recontar contra `main`; si salen más de 5, partir).
 - src/Simulation/Roads/RoadPlanRamps.cs
 - src/Simulation/Roads/RoadPlanEvaluator.cs (con la deuda TD-493 EXACTA de esfuerzo M: leer su disparador y decir en el informe si se cumple; no pagarla aquí)
 - src/Simulation/Roads/RoadPlanJunctions.cs
+- src/Simulation/Roads/RoadPlanTopology.cs (TD-468)
 
 ## Fuera de alcance
 El largo en rasante fija y la partición por índice (057), el encargo al partir (060), el área contada dos veces (TD-493).

@@ -1,7 +1,7 @@
 # Historia 060: Partir un tramo conserva su encargo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a la integración de la 057)
+> **Estado**: Lista
 > **Capa**: Simulación
 > **Tipo**: Lógica
 > **Estimación**: S
