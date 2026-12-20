@@ -1,11 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace TheGrass.Presentation.Tools;
 
-/// <summary>Where the jobs of the preview run, one after another.</summary>
+/// <summary>Where the jobs of the preview run, one after another (ADR-0016 D7 and its note of 2026-12-20).</summary>
 public interface IPreviewWorker
 {
     /// <summary>Cancelled when the worker stops.</summary>
@@ -29,68 +29,196 @@ public sealed class InlinePreviewWorker : IPreviewWorker
     }
 }
 
-/// <summary>The worker of the preview.</summary>
+/// <summary>
+/// One thread of its own, not the shared pool, for every job of the preview: the validation of the plans and the cut
+/// and the triangles of the plan drawn share it and its queue (story 062). Disposing it cancels the job that runs,
+/// drops those that wait and ends the thread.
+/// </summary>
 public sealed class PreviewWorker : IPreviewWorker, IDisposable
 {
+    // Technical value: the name the debugger and the profiler show.
+    private const string ThreadName = "Preview worker";
+
     private static readonly Lazy<PreviewWorker> SharedWorker = new(() => new PreviewWorker());
 
+    private readonly Queue<Action> _jobs = new();
+    private readonly CancellationTokenSource _stop = new();
+    private readonly CancellationToken _stopping;
+    private readonly Thread _thread;
+    private bool _stopped;
+
+    public PreviewWorker()
+    {
+        _stopping = _stop.Token;
+
+        // A background thread: a game that ends without closing its tools is not kept alive by it.
+        _thread = new Thread(Run) { IsBackground = true, Name = ThreadName };
+        _thread.Start();
+    }
+
+    /// <summary>The worker of the tools of the game, started the first time it is asked for.</summary>
     public static PreviewWorker Shared => SharedWorker.Value;
 
-    private readonly int _threadId = -1;
+    public int ThreadId => _thread.ManagedThreadId;
 
-    public int ThreadId => _threadId;
+    public bool IsAlive => _thread.IsAlive;
 
-    public bool IsAlive => _threadId != 0;
+    public CancellationToken Stopping => _stopping;
 
-    public CancellationToken Stopping => CancellationToken.None;
-
-    public void Post(Action job) => _ = Task.Run(job);
+    public void Post(Action job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        lock (_jobs)
+        {
+            ObjectDisposedException.ThrowIf(_stopped, this);
+            _jobs.Enqueue(job);
+            Monitor.Pulse(_jobs);
+        }
+    }
 
     public void Dispose()
     {
-    }
-}
+        lock (_jobs)
+        {
+            if (_stopped)
+            {
+                return;
+            }
 
-/// <summary>A lane of jobs of one client of the worker.</summary>
-public sealed class PreviewLane<T>(IPreviewWorker worker)
-    where T : class
-{
-    private T? _done;
+            _stopped = true;
+            _jobs.Clear();
+            Monitor.Pulse(_jobs);
+        }
 
-    public bool IsCalculating => false;
-
-    public void Request(long version, Func<CancellationToken, T> job) =>
-        worker.Post(() => Volatile.Write(ref _done, job(CancellationToken.None)));
-
-    public bool TryCollect([NotNullWhen(true)] out T? result)
-    {
-        result = Interlocked.Exchange(ref _done, null);
-        return result is not null;
+        _stop.Cancel();
+        _thread.Join();
+        _stop.Dispose();
     }
 
-    public void Cancel()
+    private void Run()
     {
+        while (Next() is { } job)
+        {
+            job();
+        }
+    }
+
+    private Action? Next()
+    {
+        lock (_jobs)
+        {
+            while (_jobs.Count == 0 && !_stopped)
+            {
+                Monitor.Wait(_jobs);
+            }
+
+            return _stopped ? null : _jobs.Dequeue();
+        }
     }
 }
 
 /// <summary>
-/// Runs the job in a worker thread and leaves its result in a slot that the view takes in its frame. The job reads
-/// an immutable capture, so nothing here touches the main thread.
+/// The jobs of one client of the worker (ADR-0016 D7): one runs and one waits, a new request replaces the one that
+/// waits and cancels the one that runs, and the result of a version that a newer request superseded is never given.
+/// The result is left in a slot that the view takes in its frame. It belongs to the view thread.
 /// </summary>
-public sealed class ThreadPreviewExecutor : IPreviewExecutor
+public sealed class PreviewLane<T>(IPreviewWorker worker)
+    where T : class
+{
+    private long _asked = -1;
+    private (long Version, Func<CancellationToken, T> Job)? _waiting;
+    private CancellationTokenSource? _running;
+    private Done? _done;
+
+    public bool IsCalculating => _running is not null || _waiting is not null;
+
+    /// <param name="job">Checks its token between its pieces; a cancelled or failed job gives nothing.</param>
+    public void Request(long version, Func<CancellationToken, T> job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        _asked = version;
+        if (_running is not null)
+        {
+            _waiting = (version, job);
+            _running.Cancel();
+            return;
+        }
+
+        Start(version, job);
+    }
+
+    /// <summary>Takes the result that ended and starts the request that waited; true only for the version asked last.</summary>
+    public bool TryCollect([NotNullWhen(true)] out T? result)
+    {
+        result = null;
+        if (Interlocked.Exchange(ref _done, null) is not { } done)
+        {
+            return false;
+        }
+
+        _running?.Dispose();
+        _running = null;
+        if (_waiting is { } next)
+        {
+            _waiting = null;
+            Start(next.Version, next.Job);
+        }
+
+        result = done.Version == _asked ? done.Result : null;
+        return result is not null;
+    }
+
+    /// <summary>Drops the request that waits and cancels the one that runs: nothing asked so far will be given.</summary>
+    public void Cancel()
+    {
+        (_asked, _waiting) = (-1, null);
+        _running?.Cancel();
+    }
+
+    private void Start(long version, Func<CancellationToken, T> job)
+    {
+        var running = CancellationTokenSource.CreateLinkedTokenSource(worker.Stopping);
+        _running = running;
+        var token = running.Token;
+        worker.Post(() => Volatile.Write(ref _done, new Done(version, Run(job, token))));
+    }
+
+    // In the worker: a failure must not end its thread, and the client gives its own failures a text before this.
+    private static T? Run(Func<CancellationToken, T> job, CancellationToken token)
+    {
+        try
+        {
+            return token.IsCancellationRequested ? null : job(token);
+        }
+#pragma warning disable CA1031 // A job that fails or is cancelled gives nothing; the worker goes on with the next.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return null;
+        }
+    }
+
+    private sealed record Done(long Version, T? Result);
+}
+
+/// <summary>
+/// Runs the job in the worker of the preview and leaves its result in a slot that the view takes in its frame. The
+/// job reads an immutable capture, so nothing here touches the main thread.
+/// </summary>
+public sealed class ThreadPreviewExecutor(IPreviewWorker worker) : IPreviewExecutor
 {
     private PreviewResult? _done;
 
+    /// <summary>On the worker the tools of the game share.</summary>
     public ThreadPreviewExecutor()
+        : this(PreviewWorker.Shared)
     {
     }
-
-    public ThreadPreviewExecutor(IPreviewWorker worker) => _ = worker;
 
     public void Start(Func<PreviewResult> job)
     {
         ArgumentNullException.ThrowIfNull(job);
-        _ = Task.Run(() => Volatile.Write(ref _done, job()));
+        worker.Post(() => Volatile.Write(ref _done, job()));
     }
 
     public bool TryTake([NotNullWhen(true)] out PreviewResult? result)
