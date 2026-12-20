@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -112,11 +113,12 @@ public sealed class RoadPlanLimitsTests
         Assert.Equal(confirmable, RoadPlanLimits.IsConfirmable(evaluation));
     }
 
-    // Story 039, CA-H039-3: a kink between two lines is a curve of radius 0 (rule 2), unless its point is aligned.
+    // Story 039, CA-H039-3: a kink between two lines is a curve of radius 0 (rule 2), unless its point is aligned or
+    // turns so little that the arc of the minimum radius would be within the tolerance of it (previa r457 S1).
     [Theory]
     [InlineData(100_000, 100_000, 120_000, true)]
     [InlineData(100_001, 120_000, 100_000, false)]
-    [InlineData(100_002, 120_000, 100_000, true)]
+    [InlineData(100_002, 120_000, 100_000, false)]
     public void KinkBetweenTwoLines_IsTooTightACurve(int kinkZ, int endX, int endZ, bool isKink)
     {
         var part = Single(Polyline(Width, new(80_000, 100_000), new(100_000, kinkZ), new(endX, endZ)));
@@ -172,6 +174,122 @@ public sealed class RoadPlanLimitsTests
         Assert.All(part.Reasons, reason => Assert.Equal(RoadPlanReasons.MinRadius, reason.Code));
     }
 
+    // Previa r457 S1: turns of 1.0° to 3.0°, by tenths, between legs of 20 m: what the rounding gives always builds,
+    // and no part it marks as adjusted is a line.
+    [Fact]
+    public void GentleKinks_RoundToWhatTheEvaluatorBuilds()
+    {
+        for (var tenths = 10; tenths <= 30; tenths++)
+        {
+            var radians = tenths * Math.PI / 1_800;
+            Mm2[] points = [new(0, 0), new(20_000, 0), new(20_000 + (int)Math.Round(20_000 * Math.Cos(radians)), (int)Math.Round(20_000 * Math.Sin(radians)))];
+            var rounded = StraightStroke.Round(points, Wide, StrokeLimits)!;
+
+            var part = Single(new RoadPlanSection(rounded.Stroke, Wide));
+
+            var reasons = string.Join(", ", part.Reasons.Select(reason => reason.Code));
+            Assert.True(part.Class == PlanPartClass.Buildable, $"{tenths / 10.0}°: {reasons}");
+            AssertNoAdjustedLine(rounded, $"{tenths / 10.0}°");
+        }
+    }
+
+    // Previa r457 M1: the rounding and the evaluator agree. Strokes of 3 to 5 points, legs of 2 to 40 m and turns of
+    // any angle to the tenth of a degree (half of them under 5°, to the hundredth: a hand-drawn straight road), with
+    // radii of 3 to 15 m. The evaluator rejects with min_radius or junction_angle exactly when the rounding left a
+    // kink without its arc; the ends stay and no part marked as adjusted is a line.
+    [Fact]
+    public void RoundedStrokes_AreRejectedExactlyWhereAKinkKeptNoArc()
+    {
+        var random = new Random(457);
+        int[] radii = [3_000, 5_000, 8_000, 15_000];
+        for (var trial = 0; trial < 600; trial++)
+        {
+            var rules = RulesWithRadius(radii[random.Next(radii.Length)]);
+            var limits = LimitsOf(rules);
+            var points = RandomStroke(random);
+            var label = $"R {rules.Types[0].MinCurveRadiusMm}: {string.Join(" → ", points)}";
+
+            var rounded = StraightStroke.Round(points, Wide, limits)!;
+
+            Assert.Equal(points[0], rounded.Stroke.Points[0].Position);
+            Assert.Equal(points[^1], rounded.Stroke.Points[^1].Position);
+            AssertNoAdjustedLine(rounded, label);
+            var arcs = Enumerable.Range(0, rounded.Stroke.Primitives.Length).Count(rounded.IsAdjusted);
+            var kinks = Enumerable.Range(1, points.Length - 2).Count(i =>
+                StraightStroke.Classify(points[i - 1], points[i], points[i + 1], Wide, limits) is StraightVertex.Kink or StraightVertex.TooSharp);
+            var part = Assert.Single(Evaluate(new RoadPlan([new RoadPlanSection(rounded.Stroke, Wide)]), rules).Parts);
+            var blocking = part.Reasons.Where(reason => reason.Code is RoadPlanReasons.MinRadius or JunctionLimits.AngleReason).ToList();
+            Assert.True(kinks > arcs == blocking.Count > 0, $"{kinks} kinks, {arcs} arcs, {blocking.Count} blocking: {label}");
+        }
+    }
+
+    // Previa r457 (decision of the main session): a kink right on a node of the network is rejected like any kink
+    // pressed against a junction. As an order of a mod draws it, it is a curve of radius 0; rounded by the tool, it
+    // leaves the node and its road overlaps the one there.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void KinkOnANodeOfTheNetwork_IsRejected(bool rounded)
+    {
+        var node = new Mm2(100_000, 100_000);
+        var network = new RoadTestNetwork();
+        network.AddSection(new(100_000, 60_000), 0, node, 0, Wide, RoadProfileMode.FollowTerrain);
+        Mm2[] points = [new(70_000, 100_000), node, new(130_000, 100_000 + 30_000)];
+        var section = rounded
+            ? new RoadPlanSection(StraightStroke.Round(points, Wide, StrokeLimits)!.Stroke, Wide)
+            : Polyline(Wide, points);
+
+        var evaluation = new PlanEvaluation();
+        new RoadPlanEvaluator(RoadRulesOfData.Rules).Evaluate(new RoadPlan([section]), new RoadTestWorld(network, TestTerrain.Flat), evaluation);
+
+        Assert.Equal(PlanPartClass.NotBuildable, Assert.Single(evaluation.Parts).Class);
+    }
+
+    private static void AssertNoAdjustedLine(FittedStroke rounded, string label)
+    {
+        for (var i = 0; i < rounded.Stroke.Primitives.Length; i++)
+        {
+            Assert.False(rounded.IsAdjusted(i) && rounded.Stroke.Primitives[i].SagittaMm == 0, $"Part {i} is a line marked as adjusted: {label}");
+        }
+    }
+
+    // Strokes of 3 points turn any way; longer ones keep their heading within a right angle of the first, so that
+    // they never cross themselves (a crossing is a junction of its own, with its own angle).
+    private static Mm2[] RandomStroke(Random random)
+    {
+        var count = random.Next(3, 6);
+        var points = new List<Mm2> { new(100_000, 100_000) };
+        var heading = 0.0;
+        while (points.Count < count)
+        {
+            var turn = random.Next(2) == 0 ? random.Next(-500, 501) / 100.0 : random.Next(-1_800, 1_801) / 10.0;
+            if (points.Count > 1 && count > 3)
+            {
+                turn = Math.Clamp(heading + turn, -89.9, 89.9) - heading;
+            }
+
+            heading = points.Count > 1 ? heading + turn : 0;
+            var radians = heading * Math.PI / 180;
+            var leg = random.Next(2_000, 40_001);
+            var last = points[^1];
+            points.Add(new(last.X + (int)Math.Round(leg * Math.Cos(radians)), last.Z + (int)Math.Round(leg * Math.Sin(radians))));
+        }
+
+        return [.. points];
+    }
+
+    private static RoadPlanRules RulesWithRadius(int radiusMm)
+    {
+        var rules = RoadRulesOfData.Rules;
+
+        return new(
+            rules.MaxRoadWidthMm, rules.JunctionShape, rules.JunctionLimits, rules.Elevation,
+            [.. rules.Types.Select(type => type with { MinCurveRadiusMm = radiusMm })], rules.SurfaceWorkPerM2);
+    }
+
+    private static StraightStrokeLimits LimitsOf(RoadPlanRules rules) => new(
+        new CurveLimits(rules.Types[0].MinCurveRadiusMm, rules.JunctionShape.ToleranceMm), rules.JunctionLimits);
+
     // CA-H039-8: a kink closer to a junction than the cut of the junction plus the reach of its arc is rejected,
     // not absorbed. Its platform has no room before the arc, so the junction itself is not built (`overlap`); the
     // line between them keeps a millimetre at least, so the threshold is a millimetre past the sum.
@@ -193,7 +311,7 @@ public sealed class RoadPlanLimitsTests
 
         var reasons = string.Join(", ", part.Reasons.Select(reason => reason.Code));
         Assert.True((rejected ? PlanPartClass.NotBuildable : PlanPartClass.Buildable) == part.Class, reasons);
-        Assert.All(part.Reasons, reason => Assert.Contains(reason.Code, new[] { JunctionLimits.OverlapReason, RoadPlanReasons.MinRadius }));
+        Assert.All(part.Reasons, reason => Assert.Equal(JunctionLimits.OverlapReason, reason.Code));
     }
 
     // From the node south for that distance, then turning that many degrees towards the east, for 30 m.
@@ -252,10 +370,10 @@ public sealed class RoadPlanLimitsTests
 
     private static PlanPart Single(RoadPlanSection section) => Assert.Single(Evaluate(new([section])).Parts);
 
-    private static PlanEvaluation Evaluate(RoadPlan plan)
+    private static PlanEvaluation Evaluate(RoadPlan plan, RoadPlanRules? rules = null)
     {
         var evaluation = new PlanEvaluation();
-        new RoadPlanEvaluator(RoadRulesOfData.Rules).Evaluate(
+        new RoadPlanEvaluator(rules ?? RoadRulesOfData.Rules).Evaluate(
             plan, new RoadTestWorld(new RoadTestNetwork(), TestTerrain.Flat), evaluation);
 
         return evaluation;

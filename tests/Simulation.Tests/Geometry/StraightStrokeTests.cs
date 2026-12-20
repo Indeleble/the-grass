@@ -59,23 +59,53 @@ public sealed class StraightStrokeTests
         Assert.Equal(points[1].X, stroke.Points[2].Position.X);
     }
 
-    // CA-H039-2: a point at the tolerance from the chord of its neighbours is aligned; at twice, a kink.
-    [Theory]
-    [InlineData(1, false)]
-    [InlineData(2, true)]
-    public void PointOffTheChord_IsAKinkOnlyBeyondTheTolerance(int tolerances, bool isKink)
+    // CA-H039-2: a point at the tolerance from the chord of its neighbours is aligned, and adds neither arc nor mark.
+    [Fact]
+    public void PointAtTheToleranceOffTheChord_IsAligned()
     {
-        Mm2[] points = [new(80_000, 100_000), new(100_000, 100_000 + (tolerances * ToleranceMm)), new(120_000, 100_000)];
+        Mm2[] points = [new(80_000, 100_000), new(100_000, 100_000 + ToleranceMm), new(120_000, 100_000)];
 
         var rounded = StraightStroke.Round(points, Wide, Limits)!;
 
-        var adjusted = Enumerable.Range(0, rounded.Stroke.Primitives.Length).Any(rounded.IsAdjusted);
-        Assert.Equal(isKink, adjusted);
-        Assert.Equal(isKink ? StraightVertex.Kink : StraightVertex.Aligned, StraightStroke.Classify(points[0], points[1], points[2], Wide, Limits));
+        Assert.Equal(StraightVertex.Aligned, StraightStroke.Classify(points[0], points[1], points[2], Wide, Limits));
+        AssertLeftAsDrawn(points, rounded);
+    }
+
+    // CA-H039-2 and previa r457 S1: at twice the tolerance the point is a kink when its legs are short (20 mm, a turn
+    // of about 11°); with legs of 20 m it turns so little that the arc of the minimum radius would be a fraction of a
+    // millimetre off it, so it needs no arc either.
+    [Theory]
+    [InlineData(20, true)]
+    [InlineData(20_000, false)]
+    public void PointAtTwiceTheTolerance_IsAKinkOnlyWhenItTurnsEnough(int legMm, bool isKink)
+    {
+        var kink = new Mm2(100_000, 100_000 + (2 * ToleranceMm));
+        Mm2[] points = [new(kink.X - legMm, 100_000), kink, new(kink.X + legMm, 100_000)];
+
+        var vertex = StraightStroke.Classify(points[0], points[1], points[2], Wide, Limits);
+
+        Assert.NotEqual(StraightVertex.Aligned, vertex);
+        Assert.Equal(isKink, vertex == StraightVertex.Kink);
         if (!isKink)
         {
-            Assert.Equal(points, rounded.Stroke.Points.ToArray().Select(point => point.Position));
+            AssertLeftAsDrawn(points, StraightStroke.Round(points, Wide, Limits)!);
         }
+    }
+
+    // Previa r457 S1: a hand click 26 cm off a straight road of 20 m legs turns 1.5°; the arc of 3 m would be 0.3 mm off
+    // the kink, under the tolerance. No arc, no mark: never a line marked as adjusted.
+    [Fact]
+    public void GentleKink_IsLeftAsDrawn()
+    {
+        Mm2[] points = [new(0, 0), new(20_000, 0), new(39_993, 524)];
+
+        AssertLeftAsDrawn(points, StraightStroke.Round(points, Wide, Limits)!);
+    }
+
+    private static void AssertLeftAsDrawn(Mm2[] points, FittedStroke rounded)
+    {
+        Assert.Equal(points, rounded.Stroke.Points.ToArray().Select(point => point.Position));
+        Assert.DoesNotContain(true, Enumerable.Range(0, rounded.Stroke.Primitives.Length).Select(rounded.IsAdjusted));
     }
 
     // A point in line but beyond the next one turns the way back: it is no aligned point.
