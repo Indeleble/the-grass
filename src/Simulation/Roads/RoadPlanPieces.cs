@@ -255,8 +255,7 @@ internal sealed class PiecePartition
     public void AddStrip(JunctionEdge edge, bool isOfARing = false)
     {
         var axis = edge.Axis.ToArray();
-        var bends = BendsOf(edge, axis);
-        var drawn = bends.Select((vertex, i) => AddBend(edge, axis, vertex, i)).ToList();
+        var (bends, drawn) = SplitsOf(edge, axis, isOfARing);
         var from = 0;
         for (var part = 0; part <= bends.Count; part++)
         {
@@ -271,6 +270,23 @@ internal sealed class PiecePartition
 
             from = to;
         }
+    }
+
+    // The vertices of the axis where its strip is cut, with the bend drawn at each one.
+    private (List<int> At, List<JunctionPieces?> Bends) SplitsOf(JunctionEdge edge, Mm2[] axis, bool isOfARing)
+    {
+        var at = BendsOf(edge, axis);
+        var bends = at.Select((vertex, i) => AddBend(edge, axis, vertex, i)).ToList();
+        if (isOfARing && at.Count == 0 && axis.Length > 2)
+        {
+            // A ring comes back to where it starts: as one strip square at both ends, on one node or on two close
+            // together, it would cross itself there. It is cut square in two at its middle vertex, with no bend
+            // between the halves.
+            at.Add(axis.Length / 2);
+            bends.Add(null);
+        }
+
+        return (at, bends);
     }
 
     // A road between two nodes of one fused junction lies under its platform, if it has one.
