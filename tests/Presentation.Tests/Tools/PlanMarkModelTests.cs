@@ -316,6 +316,55 @@ public class PlanMarkModelTests
         Assert.NotSame(first, model.Pieces);
     }
 
+    // Review M1: the cut runs on the main thread, as the preview runs its evaluator: a failure is a state of the
+    // drawing, never an exception every frame. It is cut once per version, and the marks are still drawn.
+    [Fact]
+    public void AFailingCut_GivesNoPiecesAndItsFailure_OncePerVersion_AndTheMarksStay()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)]);
+        var rules = new FailingPieceRules();
+        var model = new PlanMarkModel(plan, rules);
+        model.Show(null);
+
+        var thrown = Record.Exception(() => model.Pieces);
+        Assert.Null(thrown);
+        var calls = rules.Calls;
+
+        Assert.Empty(model.Pieces.Pieces);
+        Assert.NotNull(model.PiecesFailure);
+        Assert.Equal(calls, rules.Calls);
+        Assert.Single(model.Marks);
+    }
+
+    [Fact]
+    public void AGoodCut_HasNoFailure()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)]);
+        var model = new PlanMarkModel(plan, new PieceRules());
+        model.Show(null);
+
+        Assert.NotEmpty(model.Pieces.Pieces);
+        Assert.Null(model.PiecesFailure);
+    }
+
+    // Review m1 (regression of the decision of the card): a branch with no part does not lower the junction, so the
+    // roads built of story 046 (section -1) will not make every junction unknown.
+    [Fact]
+    public void ABranchWithNoPart_DoesNotLowerTheJunction()
+    {
+        var plan = PlanOfMetres([(80, 100), (120, 100)], [(100, 80), (100, 120)]);
+        var model = new PlanMarkModel(plan, new PieceRules());
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(PlanPartClass.Adjusted);
+
+        model.Show(Success(plan, evaluation));
+
+        var junction = SimulationPieces(plan).Pieces
+            .Select((piece, index) => (piece.Kind, model.Pieces.Pieces[index].Class))
+            .Single(piece => piece.Kind == RoadPieceKind.Junction);
+        Assert.Equal(PlanMarkClass.Adjusted, junction.Class);
+    }
+
     private static RoadPieces SimulationPieces(ToolPlan plan)
     {
         var assembled = new RoadPlanAssembler(new PieceRules().Types[0].MinWidthMm, 0, TestStrokeLimits.Dirt)

@@ -95,6 +95,12 @@ public sealed class PlanMarkModel(ToolPlan plan, IRoadRulesReader? rules = null)
         }
     }
 
+    /// <summary>
+    /// Why the plan could not be cut into pieces in its version, or null. The same text while the version does not
+    /// change, so it is told once.
+    /// </summary>
+    public string? PiecesFailure => _cutter?.Failure;
+
     private void Refresh()
     {
         if (!_stale && _builtVersion == _plan.Version)
@@ -193,6 +199,9 @@ public sealed class PlanMarkModel(ToolPlan plan, IRoadRulesReader? rules = null)
 
         private int _cutVersion = -1;
         private Cut _cut = Cut.Empty;
+
+        /// <summary>Why the last cut failed, or null.</summary>
+        public string? Failure { get; private set; }
 
         public PlanPieceSet Classed(ToolPlan plan, PlanEvaluation? evaluation)
         {

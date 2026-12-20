@@ -188,10 +188,26 @@ public class PlanPieceMeshTests
 
                 checkedPieces++;
                 AssertPartition(alone, mesh, exact: true, string.Join(" → ", points));
+
+                // Review m3: the valley always splits the edges at a cell, and the rounding of the split points on
+                // the inner side of a sharp kink must not leave a ring that is not drawn whole.
+                AssertPartition(alone, PlanPieceMesh.Of(alone, CellMm), exact: false, string.Join(" → ", points));
             }
         }
 
         Assert.True(skipped * 10 < checkedPieces, $"{skipped} pieces skipped of {checkedPieces + skipped}");
+    }
+
+    // Review m2: pieces with no vertex draw nothing and do not throw.
+    [Fact]
+    public void PiecesWithEmptyContours_DrawNothing()
+    {
+        var pieces = new PlanPieceSet([], [new PlanPiece(PlanMarkClass.Buildable, [])], []);
+
+        var drawn = Record.Exception(() => PlanPieceMesh.Of(pieces, CellMm));
+
+        Assert.Null(drawn);
+        Assert.Empty(PlanPieceMesh.Of(pieces, CellMm).Parts);
     }
 
     internal static Mm2[][] Scenario(string name) => name switch
@@ -426,4 +442,37 @@ internal sealed class PieceRules : IRoadRulesReader
     public ImmutableArray<RoadTypeLimits> Types => [new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, NarrowWidthMm, 4_000)];
 
     public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
+}
+
+/// <summary>
+/// The rules of <see cref="PieceRules"/>, but the spacing of the nodes, which only the cut reads, throws: a geometry
+/// the topology cannot take (review M1).
+/// </summary>
+internal sealed class FailingPieceRules : IRoadRulesReader
+{
+    private readonly PieceRules _rules = new();
+
+    /// <summary>How many times the cut asked for the spacing.</summary>
+    public int Calls { get; private set; }
+
+    public int MinNodeSpacingMm
+    {
+        get
+        {
+            Calls++;
+            throw new InvalidOperationException("The topology cannot take this plan.");
+        }
+    }
+
+    public int MaxRoadWidthMm => _rules.MaxRoadWidthMm;
+
+    public JunctionShape JunctionShape => _rules.JunctionShape;
+
+    public JunctionLimits JunctionLimits => _rules.JunctionLimits;
+
+    public RoadElevationRules Elevation => _rules.Elevation;
+
+    public ImmutableArray<RoadTypeLimits> Types => _rules.Types;
+
+    public ImmutableArray<Duration> SurfaceWorkPerM2 => _rules.SurfaceWorkPerM2;
 }
