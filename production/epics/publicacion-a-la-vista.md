@@ -48,6 +48,7 @@ TR-agua-005, agua-006, panel-001, panel-002, zonas-010, camara-004, ctrans-005 y
 | 015 | [Refresco limitado](../stories/publicacion-a-la-vista/historia-015-refresco-limitado.md) | Lógica | Hecha | 0010 |
 | 016 | [Tope de subidas al render](../stories/publicacion-a-la-vista/historia-016-tope-de-subidas-al-render.md) | Lógica | Hecha | 0017, 0010 |
 | 017 | [Bit de tablero en el marco del colono](../stories/publicacion-a-la-vista/historia-017-bit-de-tablero-en-el-marco-del-colono.md) | Lógica | Bloqueada (007) | 0010, 0014, 0018 |
+| 018 | [Volver a publicar entre pasos al cambiar el interés de la vista (en pausa)](../stories/publicacion-a-la-vista/historia-018-publicar-entre-pasos-al-cambiar-el-interes.md) | Lógica | Lista | 018b-1b (herramientas), TD-359 |
 
 Sin historia (esperan a otra épica): contenido de las rutas de colonos (ADR-0014; colonos/transporte); islas vivas con su huella (caminos), cota máxima del agua por trozo (agua) y estado visual de las plantas (vegetación), de la nota de ADR-0010 del 2026-12-07; publicador de capas por código (aplazado por ADR-0021 D7); criterio 3 de ADR-0010 (vegetación) y criterio 10 (agua).
 
