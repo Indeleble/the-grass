@@ -152,7 +152,7 @@ public class PlanMarkModelTests
         var model = new PlanMarkModel(plan);
         model.Show(null);
 
-        var assembled = new RoadPlanAssembler(1000, 1).Assemble([.. PlanConfirmation.StrokesSeen(plan)]);
+        var assembled = new RoadPlanAssembler(1000, 1, TestStrokeLimits.Dirt).Assemble([.. PlanConfirmation.StrokesSeen(plan)]);
 
         Assert.Equal(assembled.Plan.Sections.Length, model.Marks.Count);
     }

@@ -66,6 +66,24 @@ public class RoadPlanControllerTests
         Assert.Equal([9L], _evaluator.StepsRead);
     }
 
+    // Story 039, CA-H039-5: the controller rounds the plan it asks about with the radius of the type.
+    [Fact]
+    public void TheAskedPlan_HasItsKinksRoundedWithTheRadiusOfTheType()
+    {
+        Publish(7);
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+        _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive);
+        _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive + 10);
+        _plan.FinishStroke();
+
+        _controller.Frame();
+
+        var stroke = Assert.Single(Assert.Single(_evaluator.PlansAsked).Sections).Stroke;
+        var arc = Assert.Single(Enumerable.Range(0, stroke.Primitives.Length), i => stroke.Primitives[i].SagittaMm != 0);
+        Assert.True(ArcRadius.IsAtLeast(
+            stroke.Points[arc].Position, stroke.Points[arc + 1].Position, stroke.Primitives[arc].SagittaMm, TestStrokeLimits.MinRadiusMm));
+    }
+
     // CA-H025-2: a stroke being drawn is part of what the view evaluates (debt of the review of 016).
     [Fact]
     public void TheStrokeInProgress_EntersTheEvaluatedPlan()
@@ -411,10 +429,13 @@ public class RoadPlanControllerTests
 
         public List<int> SectionsAsked { get; } = [];
 
+        public List<RoadPlan> PlansAsked { get; } = [];
+
         public void Evaluate(in RoadPlan plan, IWorldReaders world, PlanEvaluation result)
         {
             StepsRead.Add(((StepReaders)world).Step);
             SectionsAsked.Add(plan.Sections.Length);
+            PlansAsked.Add(plan);
             result.AddPart(PlanPartClass.Buildable);
         }
     }
@@ -425,13 +446,13 @@ public class RoadPlanControllerTests
 
         public int MaxRoadWidthMm => 4000;
 
-        public JunctionShape JunctionShape => throw new NotSupportedException();
+        public JunctionShape JunctionShape => new(1_000, 4_000, TestStrokeLimits.ToleranceMm);
 
-        public JunctionLimits JunctionLimits => throw new NotSupportedException();
+        public JunctionLimits JunctionLimits => TestStrokeLimits.Junctions;
 
         public RoadElevationRules Elevation => throw new NotSupportedException();
 
-        public ImmutableArray<RoadTypeLimits> Types { get; init; } = [new RoadTypeLimits(0, 1500, 4000)];
+        public ImmutableArray<RoadTypeLimits> Types { get; init; } = [new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, 1500, 4000)];
 
         public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
     }

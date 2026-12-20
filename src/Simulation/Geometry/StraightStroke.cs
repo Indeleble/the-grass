@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+
+namespace TheGrass.Simulation.Geometry;
+
+/// <summary>The limits of a straight stroke, taken from data/ and converted by the caller.</summary>
+/// <param name="Curve">The minimum radius of the type of road and the geometric tolerance.</param>
+/// <param name="Junctions">The narrowest angle two branches may make, also at a kink of one stroke.</param>
+public readonly record struct StraightStrokeLimits(CurveLimits Curve, JunctionLimits Junctions);
+
+/// <summary>A vertex of a straight stroke and the points before and after it.</summary>
+public readonly record struct StraightCorner(Mm2 Before, Mm2 At, Mm2 After);
+
+/// <summary>What a vertex between two lines of a straight stroke is.</summary>
+public enum StraightVertex
+{
+    /// <summary>No further off the chord of its neighbours than the tolerance, and between them.</summary>
+    Aligned,
+
+    /// <summary>
+    /// A turn so slight that the arc of the minimum radius would have a sagitta under the tolerance: the kink is
+    /// already within the tolerance of a curve of that radius, needs no arc and is built as drawn. Only with legs
+    /// of twice the reach of that arc at least: on shorter ones it is a kink, and it is rejected.
+    /// </summary>
+    Gentle,
+
+    /// <summary>A turn with branches closer than the minimum angle of a junction: never rounded.</summary>
+    TooSharp,
+
+    /// <summary>A turn that the minimum radius rounds, if it has room.</summary>
+    Kink,
+}
+
+/// <summary>Rounds the kinks of a straight stroke with the minimum radius (roads rule 2; ADR-0016 D3).</summary>
+public static class StraightStroke
+{
+    /// <summary>
+    /// The stroke through the points with an arc of the minimum radius at each kink, marked as adjusted, or null
+    /// when the points draw none. Its ends never move.
+    /// </summary>
+    /// <remarks>
+    /// [PREGUNTA: aplicada la recomendada] A kink with no room for its arc, or two whose arcs would overlap, is
+    /// left as drawn and not dropped as in a free stroke: each click is a node the player put. The evaluator
+    /// then rejects it with the minimum radius.
+    /// </remarks>
+    public static FittedStroke? Round(ReadOnlySpan<Mm2> points, int widthMm, StraightStrokeLimits limits)
+    {
+        var distinct = Distinct(points);
+        if (distinct.Count < 2)
+        {
+            return null;
+        }
+
+        var fillets = FilletsOf(distinct, widthMm, limits);
+        DropOverlapping(distinct, fillets);
+        RoundWhatTheArcsBend(distinct, fillets, widthMm, limits);
+
+        return Built(distinct, fillets);
+    }
+
+    /// <summary>What the vertex between two lines is, for a road that wide.</summary>
+    public static StraightVertex Classify(StraightCorner corner, int widthMm, StraightStrokeLimits limits)
+    {
+        if (IsAligned(corner, limits.Curve.ToleranceMm))
+        {
+            return StraightVertex.Aligned;
+        }
+
+        if (IsGentleTurn(corner, limits.Curve))
+        {
+            return LeavesRoomForItsArc(corner, limits.Curve.MinRadiusMm) ? StraightVertex.Gentle : StraightVertex.Kink;
+        }
+
+        JunctionBranch[] branches = [new(0, corner.Before, widthMm), new(1, corner.After, widthMm)];
+
+        return limits.Junctions.CheckAngles(corner.At, branches) is null ? StraightVertex.Kink : StraightVertex.TooSharp;
+    }
+
+    // Off the chord of its neighbours by the tolerance at most, |chord × offset| <= tolerance |chord|, and on the
+    // way from one to the other rather than past it.
+    private static bool IsAligned(StraightCorner corner, int toleranceMm)
+    {
+        var (before, at, after) = corner;
+        var (arriving, leaving) = (Leg.Between(before, at), Leg.Between(at, after));
+        if (((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z) <= 0)
+        {
+            return false;
+        }
+
+        var chord = Leg.Between(before, after);
+        var across = ((Int128)chord.X * arriving.Z) - ((Int128)chord.Z * arriving.X);
+
+        var offSquared = UInt256.Product((UInt128)Int128.Abs(across), (UInt128)Int128.Abs(across));
+
+        return !UInt256.Product((UInt128)((Int128)toleranceMm * toleranceMm), (UInt128)chord.LengthSquared)
+            .IsLessThan(offSquared);
+    }
+
+    // The arc of radius R through a turn θ has a sagitta of R (1 - cos θ/2), under the tolerance t when
+    // cos θ > k / R² with k = 2 (R - t)² - R². With cos θ = a·b / |a||b|, squared to stay in integers. A turn of a
+    // right angle or more is never gentle: its sagitta is 0.29 R at least, far over any tolerance of data/.
+    private static bool IsGentleTurn(StraightCorner corner, CurveLimits curve)
+    {
+        var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
+        var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
+        if (along <= 0)
+        {
+            return false;
+        }
+
+        var radiusSquared = (Int128)curve.MinRadiusMm * curve.MinRadiusMm;
+        var flatter = (Int128)(curve.MinRadiusMm - curve.ToleranceMm);
+        var k = (2 * flatter * flatter) - radiusSquared;
+        if (k <= 0)
+        {
+            return true;
+        }
+
+        var cosine = (UInt128)(along * radiusSquared);
+
+        return UInt256.Product((UInt128)(k * arriving.LengthSquared), (UInt128)(k * leaving.LengthSquared))
+            .IsLessThan(UInt256.Product(cosine, cosine));
+    }
+
+    // A gentle turn is within the tolerance of its arc only if that arc fits: it reaches R tan(θ/2) along each leg,
+    // across / (lengths + along) times R. Each turn claims half of each leg at most, so that the slight turns of a
+    // chain of short legs, which add up to a curve tighter than R, never pass for one (previa r457 m5).
+    private static bool LeavesRoomForItsArc(StraightCorner corner, int radiusMm)
+    {
+        var (arriving, leaving) = (Leg.Between(corner.Before, corner.At), Leg.Between(corner.At, corner.After));
+        var across = Int128.Abs(((Int128)arriving.X * leaving.Z) - ((Int128)arriving.Z * leaving.X));
+        var along = ((Int128)arriving.X * leaving.X) + ((Int128)arriving.Z * leaving.Z);
+        var lengths = (Int128)Exact.Root((UInt128)(arriving.LengthSquared * leaving.LengthSquared));
+        var shorter = Math.Min(arriving.Length(), leaving.Length());
+
+        return 2 * radiusMm * across <= shorter * (lengths + along);
+    }
+
+    private static List<Mm2> Distinct(ReadOnlySpan<Mm2> points)
+    {
+        var distinct = new List<Mm2>();
+        foreach (var point in points)
+        {
+            if (distinct.Count == 0 || distinct[^1] != point)
+            {
+                distinct.Add(point);
+            }
+        }
+
+        return distinct;
+    }
+
+    private static Fillet?[] FilletsOf(List<Mm2> points, int widthMm, StraightStrokeLimits limits)
+    {
+        var fillets = new Fillet?[points.Count];
+        for (var i = 1; i < points.Count - 1; i++)
+        {
+            fillets[i] = FilletOf(new(points[i - 1], points[i], points[i + 1]), widthMm, limits);
+        }
+
+        return fillets;
+    }
+
+    // A gentle turn without room is a kink, but never rounded: its arc would have a sagitta under the tolerance,
+    // which the grid makes a line marked as adjusted (previa r457 S1). It is left as drawn, and rejected.
+    private static Fillet? FilletOf(StraightCorner corner, int widthMm, StraightStrokeLimits limits) =>
+        Classify(corner, widthMm, limits) == StraightVertex.Kink && !IsGentleTurn(corner, limits.Curve)
+            ? Fillet.Round(corner.Before, corner.At, corner.After, limits.Curve.MinRadiusMm)
+            : null;
+
+    // An arc moves the neighbour of the next point from the click to its own end, on the grid, and the turn there
+    // changes by a fraction of a millimetre: a gentle point can become a kink. The evaluator measures it against
+    // the neighbours it is built with, so it is measured again against them, and rounded if it now turns enough.
+    private static void RoundWhatTheArcsBend(List<Mm2> points, Fillet?[] fillets, int widthMm, StraightStrokeLimits limits)
+    {
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            for (var i = 1; i < points.Count - 1; i++)
+            {
+                var built = BuiltCorner(points, fillets, i);
+
+                // Only when an arc took the place of a neighbour: otherwise the point was already measured.
+                if (fillets[i] is null && built != new StraightCorner(points[i - 1], points[i], points[i + 1])
+                    && built.Before != built.At && built.After != built.At
+                    && FilletOf(built, widthMm, limits) is { } fillet)
+                {
+                    fillets[i] = fillet;
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    // The vertex between the lines it is built with: from the end of the arc before, to the start of the next.
+    private static StraightCorner BuiltCorner(List<Mm2> points, Fillet?[] fillets, int i) =>
+        new(fillets[i - 1]?.Arc.End ?? points[i - 1], points[i], fillets[i + 1]?.Start ?? points[i + 1]);
+
+    // Two arcs on one leg must end and start in that order, or at the same point. Neither is kept otherwise:
+    // dropping one would round a kink the other leaves too close.
+    private static void DropOverlapping(List<Mm2> points, Fillet?[] fillets)
+    {
+        for (var i = 1; i < points.Count - 2; i++)
+        {
+            if (fillets[i] is { } first && fillets[i + 1] is { } second
+                && !AreInOrder(first.Arc.End, second.Start, Leg.Between(points[i], points[i + 1])))
+            {
+                (fillets[i], fillets[i + 1]) = (null, null);
+            }
+        }
+    }
+
+    private static bool AreInOrder(Mm2 end, Mm2 start, Leg leg)
+    {
+        var between = Leg.Between(end, start);
+
+        return end == start || ((Int128)between.X * leg.X) + ((Int128)between.Z * leg.Z) > 0;
+    }
+
+    private static FittedStroke Built(List<Mm2> points, Fillet?[] fillets)
+    {
+        var parts = new List<FittedPart>();
+        var position = points[0];
+        for (var i = 1; i < points.Count; i++)
+        {
+            var (to, arc) = fillets[i] is { } fillet ? (fillet.Start, fillet.Arc) : (points[i], (FittedPart?)null);
+            if (to != position)
+            {
+                parts.Add(new FittedPart(to, default, false));
+            }
+
+            if (arc is { } part)
+            {
+                parts.Add(part);
+            }
+
+            position = arc?.End ?? to;
+        }
+
+        return Assembled(points[0], parts);
+    }
+
+    private static FittedStroke Assembled(Mm2 start, List<FittedPart> parts)
+    {
+        var points = new StrokePoint[parts.Count + 1];
+        var primitives = new Primitive[parts.Count];
+        var adjusted = new bool[parts.Count];
+        points[0] = new StrokePoint(start);
+        for (var i = 0; i < parts.Count; i++)
+        {
+            points[i + 1] = new StrokePoint(parts[i].End);
+            primitives[i] = parts[i].Primitive;
+            adjusted[i] = parts[i].IsAdjusted;
+        }
+
+        return new FittedStroke(new Stroke(points, primitives), adjusted);
+    }
+}
