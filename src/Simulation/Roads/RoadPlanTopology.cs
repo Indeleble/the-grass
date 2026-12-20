@@ -464,11 +464,10 @@ internal sealed class RoadPlanGraph
 
         Stops = [.. Topology.SelectMany(section => section.Stops)];
 
-        // A ring of fewer than three nodes is no junction: min_ring already rejects it.
-        Edges = [.. Pieces.Where(piece => Piece(piece.Section, piece.Stop).Length >= 2 && !Ring(piece.Section, piece.Stop).Any())
-            .Select(piece => new PlanEdge(
-                piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })),
-                Piece(piece.Section, piece.Stop), Plan.Sections[piece.Section].WidthMm))];
+        // A ring of fewer than three nodes is no junction: min_ring already rejects it, but it is still drawn.
+        var drawn = Pieces.Where(piece => Piece(piece.Section, piece.Stop).Length >= 2).ToList();
+        Edges = [.. drawn.Where(piece => !Ring(piece.Section, piece.Stop).Any()).Select(EdgeOf)];
+        RingEdges = [.. drawn.Where(piece => Ring(piece.Section, piece.Stop).Any()).Select(EdgeOf)];
     }
 
     /// <summary>The plan as it was asked for.</summary>
@@ -493,6 +492,9 @@ internal sealed class RoadPlanGraph
 
     /// <summary>The pieces a junction is made of, between normalised stops.</summary>
     public IReadOnlyList<PlanEdge> Edges { get; }
+
+    /// <summary>The pieces with a ring of fewer than three nodes, which no junction is made of, to be drawn.</summary>
+    public IReadOnlyList<PlanEdge> RingEdges { get; }
 
     public ReadOnlyMemory<Mm2> Piece(int section, int stop)
     {
@@ -527,6 +529,10 @@ internal sealed class RoadPlanGraph
     private static bool IsNew(RoadStop stop) => stop.Kind != RoadStopKind.ExistingNode;
 
     private static RoadStop Normal(RoadStop stop) => RoadPlanJunctions.Normal(stop);
+
+    private PlanEdge EdgeOf((int Section, int Stop) piece) => new(
+        piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })),
+        Piece(piece.Section, piece.Stop), Plan.Sections[piece.Section].WidthMm);
 
     private IEnumerable<(int Section, int Stop)> NonReusedPieces()
     {
