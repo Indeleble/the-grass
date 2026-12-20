@@ -247,7 +247,7 @@ Se aplica cuando un texto no cabe en su control aun con **+40 %** (especificaci�
 - **Año muy grande (partida de miles de años):** el número se muestra completo; el popover se ensancha o el texto se ajusta en dos líneas antes de recortarse.
 - **Cambio de idioma con el popover abierto:** se recompone al instante con los mismos valores.
 - **Tiempo Detenido** (creación): no hay indicador ni popover.
-- **Estación o día fuera de lo conocido** (dato corrupto): `⟦clave⟧` y diagnóstico (especificación, regla 4); nunca vacío.
+- **Estación o día fuera de lo conocido** (dato corrupto): `[[clave]]` y diagnóstico (especificación, regla 4); nunca vacío.
 
 ---
 
@@ -268,7 +268,7 @@ No hay fórmulas propias. La del pseudoidioma es de la especificación (F única
 
 ## Casos límite
 Los de cada pieza están en su sección. Generales:
-1. **Texto ausente en el idioma activo:** el de respaldo, sin marca (regla 4). Si falta también en inglés, `⟦clave⟧`; nunca vacío.
+1. **Texto ausente en el idioma activo:** el de respaldo, sin marca (regla 4). Si falta también en inglés, `[[clave]]`; nunca vacío.
 2. **Idioma con textos más cortos que el inglés:** nada que hacer; los controles no se estrechan para eso.
 3. **Pseudoidioma:** solo en pruebas y en una captura revisada por el usuario; no aparece en el selector.
 

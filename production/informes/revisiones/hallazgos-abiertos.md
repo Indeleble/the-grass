@@ -217,3 +217,10 @@ Informe: `previa-r457-caminos-039.md` (rama `sesion/r457-caminos-039`, sin integ
 | m1 | Un clic alineado a 2-3 m de una esquina de 90° le quita el sitio al arco y la esquina sale rechazada (cumple la letra de CA-H039-3, no su espíritu) | menor | arreglo o descarte con motivo | Abierto |
 | m2 | El test de CA-8 no exige que el motivo del rechazo sea `overlap` | menor | arreglo en la rama r457 | Abierto |
 | m3 | `Classify` tiene 5 parámetros (la regla pide 4) sin justificación en la ficha | menor | arreglo o justificación escrita | Abierto |
+
+### Repaso de caminos 039 (r461, 2026-12-20)
+S1, M1, m2, m3 cerrados en la rama r457; m1 descartado con motivo. Quedan dos menores, a arreglar en la rama r457 antes de integrar.
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| m4 | La propiedad `Random(457)` compara el trazo entero, no cada vértice (un rechazo de más queda tapado por uno correcto) y clasifica contra los clics vecinos, no contra los extremos de arcos ya construidos | menor | arreglo en la rama r457 | Abierto |
+| m5 | Un quiebro suave se decide solo por el ángulo, sin mirar si los tramos alcanzan para el arco: los desvíos pequeños se suman (2,9° a 50 mm del final de otro arco; en órdenes de mod, tramos de 100 mm a 2,9° forman una curva de radio mínimo) | menor | arreglo (tramos que alcancen) o descarte con motivo + deuda en `StraightStroke.cs` | Abierto |

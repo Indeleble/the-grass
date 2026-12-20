@@ -15,7 +15,7 @@ relacionados: [./especificacion.md]
 | CA-03 | GIVEN un primer arranque sin ajuste y el idioma del sistema `es` WHEN arranca el juego THEN usa `es` sin preguntar; con un idioma del sistema que el juego no tiene usa `en` | Regla 3; caso 14 | automático |
 | CA-04 | GIVEN el idioma del sistema `es-MX` WHEN se elige el idioma por defecto THEN se usa `es`; con `pt_BR` y un idioma `pt-BR` instalado se usa `pt-BR`, y con solo `pt` se usa `pt` (el código de carpeta `pt_BR` se normaliza a `pt-BR`) | Regla 3 | automático |
 | CA-05 | GIVEN una clave ausente, vacía o `#, fuzzy` en `es` y presente en `en` WHEN se muestra THEN sale el texto en inglés sin marca y hay un diagnóstico | Regla 4; caso 1 | automático |
-| CA-06 | GIVEN una clave ausente en `es` y en `en` WHEN se muestra THEN sale `⟦clave⟧`, hay un diagnóstico y no se lanza ninguna excepción | Regla 4; caso 2 | automático |
+| CA-06 | GIVEN una clave ausente en `es` y en `en` WHEN se muestra THEN sale `[[clave]]`, hay un diagnóstico y no se lanza ninguna excepción | Regla 4; caso 2 | automático |
 | CA-07 | GIVEN dos idiomas cuyos `language.fallback` forman un ciclo WHEN arranca el juego THEN ambos se rechazan, no salen en el selector y el motivo aparece en el diagnóstico | Caso 3 | automático |
 | CA-08 | GIVEN dos mods que definen el mismo idioma WHEN se cargan THEN se funden por clave y gana el último en el orden de carga | Caso 5 | automático |
 | CA-09 | GIVEN un mod que cambia el nombre de un recurso sin repetir su género WHEN se compone una frase con él THEN usa el género anterior y la fila del mod muestra una advertencia con el detalle | Regla 14; caso 6 | automático + captura |

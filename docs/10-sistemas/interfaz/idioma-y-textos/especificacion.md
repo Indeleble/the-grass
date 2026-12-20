@@ -42,7 +42,7 @@ No aplica: subsistema transversal. El jugador no lo nota cuando funciona: lee la
 1. **Idiomas del MVP (D, I3):** inglés (`en`, referencia y respaldo) y español (`es`). Un mod de datos puede añadir idiomas (ADR-0027 D6); el juego no distingue los suyos de los de un mod en la interfaz.
 2. **Elegir idioma (D).** Un selector **Idioma** en Opciones, sección **Juego** (`partida/opciones-y-mods`). Lista los idiomas instalados, cada uno **escrito en su propio nombre** («English», «Español»; el nombre sale del archivo del idioma). El cambio es **inmediato**, sin reiniciar (T7), se guarda en el archivo de ajustes del jugador (por instalación, no en la partida) y no cambia el resultado de la simulación (ni el hash de estado ni el de datos). El botón **Restablecer** de la sección Juego devuelve el idioma al de la regla 3 (el del sistema, o inglés) y borra el ajuste guardado (decisión del usuario, 2026-12-06, pregunta 9).
 3. **Idioma por defecto (D).** Si el ajuste no existe (primer arranque), se usa el idioma del sistema si el juego lo tiene; si no, inglés. **No hay pregunta de idioma al arrancar.** Orden de coincidencia: primero **exacta con región** (`pt_BR` si existe), después **por idioma sin región** (`es_MX` → `es`), después inglés (decisión del usuario, 2026-12-06, pregunta 10). El código de la carpeta de un idioma se normaliza a BCP 47 (`pt_BR` → `pt-BR`) antes de crear su cultura (spike de motor, 2026-12-06).
-4. **Texto que falta (D).** Una clave con `msgstr` vacío o marcada `#, fuzzy` cuenta como ausente (ADR-0027 D3). Si el idioma activo no tiene la clave, se muestra el texto en el siguiente idioma de respaldo y, en último caso, en inglés, **sin marca visible**. El hueco queda en el diagnóstico y en el gestor de mods si es de un mod. Si falta también en inglés, se muestra `⟦clave⟧` y se anota un diagnóstico; nunca texto vacío ni excepción.
+4. **Texto que falta (D).** Una clave con `msgstr` vacío o marcada `#, fuzzy` cuenta como ausente (ADR-0027 D3). Si el idioma activo no tiene la clave, se muestra el texto en el siguiente idioma de respaldo y, en último caso, en inglés, **sin marca visible**. El hueco queda en el diagnóstico y en el gestor de mods si es de un mod. Si falta también en inglés, se muestra `[[clave]]` y se anota un diagnóstico; nunca texto vacío ni excepción.
 5. **Variante y trato (D).** Inglés **británico** (colour, metre, centre). Español **neutro, con tuteo al jugador** («Elige una opción»), sin regionalismos.
 6. **Estilo común** (decisión del usuario, 2026-12-06):
    - Mayúscula solo inicial en etiquetas, botones, títulos y encabezados («Opciones del juego», no «Opciones Del Juego»).
@@ -74,7 +74,7 @@ Cada texto pasa por esta resolución, en este orden, hasta que una clave existe 
 | 1 | Idioma activo | Paso 2 |
 | 2 | Su idioma de respaldo declarado (`language.fallback`), si lo hay | Paso 3 |
 | 3 | Inglés (`en`) | Paso 4 |
-| 4 | `⟦clave⟧` y diagnóstico | — |
+| 4 | `[[clave]]` y diagnóstico | — |
 
 El idioma activo cambia por una acción del jugador (regla 2) o al cargar el ajuste (regla 3 o 15). El cambio recompone las pantallas abiertas, el historial de avisos y los textos de la lista de colonos al instante, conservando el foco y el desplazamiento.
 
@@ -109,7 +109,7 @@ La longitud del pseudotexto se define con aritmética entera (el cociente con de
 
 ## Casos límite
 1. **Si falta una clave en el idioma activo y existe en inglés:** se muestra la del inglés, sin marca; diagnóstico (regla 4).
-2. **Si falta también en inglés:** `⟦clave⟧` y diagnóstico; nunca vacío ni excepción (regla 4).
+2. **Si falta también en inglés:** `[[clave]]` y diagnóstico; nunca vacío ni excepción (regla 4).
 3. **Si el `language.fallback` de un idioma forma un ciclo (A → B → A):** el idioma de **el mod que cierra el ciclo** se marca con error y su aportación al respaldo se ignora; **los idiomas del juego base nunca se rechazan por culpa de un mod**. Si el ciclo está solo en idiomas del juego base, es un error de datos del juego. El motivo aparece en el diagnóstico y en la fila del mod (decisión del usuario, 2026-12-06, pregunta 11).
 4. **Si un archivo de idioma no tiene nombre o cabecera válidos:** ese idioma no se ofrece; advertencia en el gestor de mods.
 5. **Si dos mods definen el mismo idioma:** se funden por clave y gana el último en el orden de carga (T5).
