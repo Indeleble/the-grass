@@ -13,7 +13,8 @@ namespace TheGrass.Game.Tools;
 /// into, as triangles that do not overlap, so the transparency is constant, with one border per edge outside, resting
 /// on the relief. Each piece has the pattern and the colour of the class of its part, and each part a text over it
 /// with its class and its reasons, so validity is never only a colour. It is rebuilt only when the plan or what it
-/// shows changes, never every frame.
+/// shows changes, never every frame. The triangles are worked out in the worker of the preview (story 062) and taken
+/// in the frame; while they come, the last mesh stays drawn.
 /// </summary>
 public partial class PlanDrawing : MeshInstance3D
 {
@@ -44,8 +45,11 @@ public partial class PlanDrawing : MeshInstance3D
     private readonly List<Label3D> _labels = [];
     private readonly StandardMaterial3D[] _materials = new StandardMaterial3D[4];
     private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
+    // Only the jobs of the lane use the cache, one after another.
     private readonly PlanMeshCache _pieceMeshes = new();
+    private readonly PreviewLane<PlanMesh> _meshes = new(PreviewWorker.Shared);
     private PlanPieceSet? _drawnPieces;
+    private long _meshAsked;
     private ITextCatalogue _catalogue = null!;
     private TerrainHeightSampler _ground = null!;
     private int _maxEdgeMm;
@@ -69,6 +73,17 @@ public partial class PlanDrawing : MeshInstance3D
         CastShadow = ShadowCastingSetting.Off;
     }
 
+    public override void _Process(double delta)
+    {
+        if (_meshes.TryCollect(out var mesh))
+        {
+            DrawMesh(mesh);
+        }
+    }
+
+    // Closing the tool or the game: what is asked is dropped, and what runs is cancelled between its pieces.
+    public override void _ExitTree() => _meshes.Cancel();
+
     /// <param name="ground">The relief the plan rests on.</param>
     /// <param name="stepM">The longest edge of a triangle, so the plan follows the slope.</param>
     /// <param name="catalogue">Gives the text of each key of a mark.</param>
@@ -89,7 +104,7 @@ public partial class PlanDrawing : MeshInstance3D
         // only the texts are drawn again, and the ground is not sampled again.
         if (!ReferenceEquals(pieces, _drawnPieces))
         {
-            DrawPieces(pieces);
+            AskForTheMesh(pieces);
         }
 
         foreach (var label in _labels)
@@ -105,10 +120,15 @@ public partial class PlanDrawing : MeshInstance3D
     }
 
     // The triangles of each piece come from the cache while its geometry does not change (story 059).
-    private void DrawPieces(PlanPieceSet pieces)
+    private void AskForTheMesh(PlanPieceSet pieces)
     {
         _drawnPieces = pieces;
-        var mesh = _pieceMeshes.Of(pieces, _maxEdgeMm);
+        var (cache, maxEdgeMm) = (_pieceMeshes, _maxEdgeMm);
+        _meshes.Request(++_meshAsked, cancel => cache.OfCancellable(pieces, maxEdgeMm, cancel));
+    }
+
+    private void DrawMesh(PlanMesh mesh)
+    {
 
         // The metres of the mesh are relative to its origin, so the node stands there and float keeps its precision.
         // The origin is a point of the map, so it is the global position: the height and the pattern are read at
