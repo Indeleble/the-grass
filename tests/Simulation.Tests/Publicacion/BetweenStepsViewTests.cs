@@ -126,6 +126,53 @@ public sealed class BetweenStepsViewTests : IDisposable
         Assert.Equal(0, game.World.StepCount);
     }
 
+    // Review M1 of the preview: what a request threw is thrown once, and the view then goes on delivering.
+    [Fact]
+    public void ARequestThatThrows_IsThrownOnce_AndTheViewThenGoesOnDelivering()
+    {
+        _runner.FailsNext = true;
+        _view.SetInterest(RegionOf(3));
+        TakeAll();
+        Assert.True(((IAsyncResult)_view.Publishing).AsyncWaitHandle.WaitOne(Patience));
+
+        Assert.Throws<InvalidOperationException>(() => _view.TryTakeNext(out _));
+        var again = Record.Exception(() => TakeAll());
+
+        Assert.Null(again);
+        Assert.Equal(1, _runner.BetweenSteps);
+    }
+
+    // Review M1 of the preview: a failed request leaves the interest to the next step once time runs.
+    [Fact]
+    public void AfterARequestThatThrew_TheNextStepPublishesTheInterest()
+    {
+        _runner.FailsNext = true;
+        _view.SetInterest(RegionOf(3));
+        TakeAll();
+        Assert.True(((IAsyncResult)_view.Publishing).AsyncWaitHandle.WaitOne(Patience));
+        Assert.Throws<InvalidOperationException>(() => _view.TryTakeNext(out _));
+
+        _isTimeStopped = false;
+        _runner.Authorize(2);
+        List<Taken> taken = [];
+        var failure = Record.Exception(() => taken = TakeAll());
+
+        Assert.Null(failure);
+        var publication = Assert.Single(taken);
+        Assert.Equal((2L, [3]), (publication.Step, publication.ToolRegionChunks.ToArray()));
+    }
+
+    // Review m2 of the preview: its contract is of the simulation thread alone, so the view cannot call it.
+    [Fact]
+    public void TheWorldsPublicationBetweenSteps_IsNotPublic()
+    {
+        var method = typeof(SimulationWorld).GetMethod(
+            nameof(SimulationWorld.PublishBetweenSteps),
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+
+        Assert.False(method!.IsPublic);
+    }
+
     private static ViewInterest RegionOf(int chunk) => new([], NeedsFullSnapshot: false)
     {
         ToolRegionChunks = [chunk],
@@ -178,6 +225,9 @@ public sealed class BetweenStepsViewTests : IDisposable
     {
         public int BetweenSteps { get; private set; }
 
+        // The next request throws, as a publisher that fails would.
+        public bool FailsNext { get; set; }
+
         public void Authorize(long upToStep) => inner.Authorize(upToStep);
 
         public void RevokeNotStarted() => inner.RevokeNotStarted();
@@ -189,6 +239,12 @@ public sealed class BetweenStepsViewTests : IDisposable
         public T RunBetweenSteps<T>(Func<T> action)
         {
             BetweenSteps++;
+            if (FailsNext)
+            {
+                FailsNext = false;
+                throw new InvalidOperationException("A publisher failed.");
+            }
+
             return inner.RunBetweenSteps(action);
         }
     }
