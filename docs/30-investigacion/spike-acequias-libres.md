@@ -212,7 +212,7 @@ La GPU no es igual bit a bit a la gemela (D11, `pow` frente a `Cbrt`), como en S
 ## Preguntas abiertas
 - [PREGUNTA: aplicada la recomendada — `L_min` de EMf = 1,414 m; criterio A1-T; criterio A2-R.]
 - [PREGUNTA: aplicada la recomendada — `radio_curva_min_acequia_m` = 2 m para los dos tipos, rango 2–50 m; el diseño puede subirlo por aspecto.]
-- [PREGUNTA] Una acequia con tramos de pendiente distinta (soleras fijadas por el jugador en puntos intermedios): ¿un trazo o varios? Con U el largo se reparte por trazo; la solera ya sigue los `L_k`, así que no cambia el agua, pero sí lo que guarda el estado.
+- Una acequia con tramos de pendiente distinta (soleras fijadas por el jugador en puntos intermedios): ¿un trazo o varios? **Decidido por el usuario (2026-12-03, pregunta 8 de ADR-0020): un solo trazo**; las soleras fijadas son la altura de sus puntos de control y F1 corre entre ellas (ADR-0020 D2, «Un trazo se reparte entero»). Tramos de tipo (ancho) distinto sí son trazos distintos.
 
 ## Pendiente (fuera de la lista cerrada)
 1. Aislar por qué los largos desiguales (EM) desbordan con el paso grande (¿el almacenamiento de celda frente al largo de cara en el esquema local-inercial?). No hace falta para elegir U.
@@ -220,3 +220,17 @@ La GPU no es igual bit a bit a la gemela (D11, `pow` frente a `Cbrt`), como en S
 3. Radios por debajo de 2 m y trazos que se tocan a sí mismos (validación de la herramienta: `cara_con_canal`).
 4. La llegada con w = 1 m en la carga aislada (+20 %, arranque en seco con R = 8): Pendiente 4 de S-7b, sigue igual.
 5. Promover a la base de spikes `sim/Libre.cs` (trazo en mm, recorrido E2 con ida y vuelta, repartos) como pieza de catálogo (propuesta para la principal).
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Adoptado por el usuario al aprobar ADR-0020 (2026-12-03). Las filas B van a la épica aplazada `production/epics/obras-hidraulicas.md` (filas OH).
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| C1 | Reparto U: `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm por trazo, sin largo mínimo ni fusión; regla de ida y vuelta en E2 | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D2 (línea 102) | geometria-compartida | 014 (Hecha) | A |
+| C2 | El trazo canónico es estado de la acequia; el comando lleva trazo y lista de caras y la simulación comprueba que salen del trazo | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D2 | obras-hidraulicas | ninguna todavía (OH2) | B (epica aplazada: obras-hidraulicas, fila OH2) |
+| C3 | Derivar del trazo toda la tabla de caras (recomendación literal de S-7c) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D1 «Estado y hash» (pregunta 6) | obras-hidraulicas | ninguna | D (motivo: el usuario eligió que la tabla de caras sea estado, alineada con ADR-0008 D9 y ADR-0012 D4; solo la cadena se deriva) |
+| C4 | `radio_curva_min_acequia_m` = 2 m para los dos tipos, rango 2–50 m, en `data/` por tipo | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D2 «Radio mínimo» (pregunta 7) y D10 | obras-hidraulicas | ninguna todavía (OH8) | B (epica aplazada: obras-hidraulicas, fila OH8) |
+| C5 | Soleras fijadas en puntos intermedios: un solo trazo (antes `[PREGUNTA]`) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D2 «Un trazo se reparte entero» (pregunta 8) | obras-hidraulicas | ninguna todavía (OH9, dentro de OH2) | B (epica aplazada: obras-hidraulicas, fila OH9) |
+| C6 | Largo de cara en cm (9 bits) en el registro de la GPU | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D3 | obras-hidraulicas | ninguna todavía (OH3) | B (epica aplazada: obras-hidraulicas, fila OH3) |
+| C7 | Uniones de dos acequias con agua y acequia que nace de otra, sin medir (Pendiente 2) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D1 («sin medir con agua») | obras-hidraulicas | ninguna todavía (OH11) | B (epica aplazada: obras-hidraulicas, fila OH11) |
+| C8 | Opciones UP, EM, EMf y S | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` «Alternativas consideradas», largo de la cara | — | ninguna | D (motivo: descartadas por medida: desbordan o almacenan de más) |

@@ -152,3 +152,14 @@ ms por subpaso (mediana de 3 pasadas) y sobrecoste frente a N en el mismo grupo.
 2. TFx a 8 km y con el render (S-9).
 3. La gemela con menos ruido (más pasadas, o hilos fijados) para separar PF de PFc.
 4. Promover a la base de spikes el modo 4 con el bit «extendida» (propuesta para la principal).
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Adoptado por el usuario el 2026-12-03 (nota «S-7d, núcleo TFx» de ADR-0020). Las filas B van a la épica aplazada `production/epics/obras-hidraulicas.md`.
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| X1 | TFx: bit «extendida» en la marca del trozo; sin él, solo los enlaces E y S; se recalcula en cada `ChannelEdit` que crea o quita una celda extendida | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` nota «2026-12-03: S-7d, núcleo TFx» (línea 417) | obras-hidraulicas | ninguna todavía (OH3) | B (epica aplazada: obras-hidraulicas, fila OH3) |
+| X2 | La historia de acequias deja de estar bloqueada por la carga de estrés | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` nota «S-7d» | geometria-compartida | 014 (Hecha, desbloqueada) | A |
+| X3 | Repetir en la historia la medida sin acequias (+0,6 puntos sobre TF, margen 0,5) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` nota «S-7d» | obras-hidraulicas | ninguna todavía (OH3) | B (epica aplazada: obras-hidraulicas, fila OH3) |
+| X4 | Gemela con activación por celda (PFc) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` nota «S-7d» (medida, «recomendada por coherencia») | obras-hidraulicas | ninguna todavía (OH3, gemela) | B (epica aplazada: obras-hidraulicas, fila OH3) `[PREGUNTA: aplicada la recomendada: PFc, como dice la nota; la nota la mide sin adoptarla de forma explícita]` |
+| X5 | TFs (memoria compartida), TFd (despacho por listas) y empaquetado más estrecho | — | — | ninguna | D (motivo: descartadas por medida: TFs no gana, TFd +21–39 %, el empaquetado no ayuda) |

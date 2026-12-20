@@ -206,3 +206,14 @@ Escala como a 4 km (N es 4,0 veces el de 4 km: lineal con las celdas). A 8 km el
 4. Llegada con w = 1 m en la carga aislada (+20 % con SC* y SCp): arranque en seco con R = 8 (Pendiente 5 de S-7).
 5. Bajar el coste con N = 2.000 (TF +10,7 %): menos trabajo por cara con canal (p. ej. leer el registro de la vecina solo si tiene zanja). No medido.
 6. Promover a la base de spikes: `sim/Empaquetado.cs` (cuantización y formatos) y los modos 3/4 del núcleo de la GPU (propuesta para la principal).
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Adoptado por el usuario al aprobar ADR-0020 (2026-12-03), salvo la carga de estrés, que pasó a criterio ≤ 10 % y la cumplió S-7d. Las filas B van a la épica aplazada `production/epics/obras-hidraulicas.md`.
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| K1 | Búfer TF en la GPU (registro empaquetado por trozo con máscara y marca «tiene canales»); PF de recambio si editar sale caro; el trozo sin marca ejecuta el núcleo sin canales; la gemela lleva la misma marca | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D3 (pregunta 2) | obras-hidraulicas | ninguna todavía (OH3) | B (epica aplazada: obras-hidraulicas, fila OH3) |
+| K2 | Carga de estrés (2.000 acequias) con criterio ≤ 10 % (la recomendada era «dato») | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D3 (pregunta 1) y nota «S-7d» | obras-hidraulicas | ninguna todavía (OH3) | B (epica aplazada: obras-hidraulicas, fila OH3) |
+| K3 | Planificador SCp global: `maxChannelDepth` en el resumen y N = máx(N₁, N₂) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` D4 | obras-hidraulicas | ninguna todavía (OH4) | B (epica aplazada: obras-hidraulicas, fila OH4) |
+| K4 | Coste de un `ChannelEdit` con TF y coste con activación dispersa y render (Pendientes 1 y 2) | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` «Compatibilidad con el motor», «Qué probar», y «Riesgos» (criterio 5) | obras-hidraulicas | ninguna todavía; sin fila OH propia `[PREGUNTA: aplicada la recomendada: entra como criterio de OH3]` | B (epica aplazada: obras-hidraulicas, fila OH3) |
+| K5 | Opciones S7 sin marca, P sin marca, denso y planificador SC* | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` «Alternativas consideradas», D3 y D4 | — | ninguna | D (motivo: descartadas por medida: +7 a +61 % o +26–41 % de subpasos) |
