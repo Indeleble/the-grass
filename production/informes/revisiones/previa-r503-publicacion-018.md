@@ -33,5 +33,17 @@ Arreglo: relanzar una vez (devolver `Publishing` a `Task.CompletedTask` antes de
 - CA-6, segunda parte (`tests/visual/esperado/` y captura de la 018b-1b): necesita Terrain3D importado o pasarse en `main`. La ficha ya lo anota y la historia sigue `Implementada`.
 - TD-359 se cierra al integrar (lo hace la principal).
 
+## Repaso de los arreglos (r511-previa-018, Opus, 2026-12-20)
+Solo lo cambiado desde `aa9e6dea`: `dac59a27` y `a8b1d031` (test) → `a60998bb` (fix), `bbb5203a` (test), `d511882d` (fix del hilo propio), `80f29e5a` (ficha). Sin compilar: la ficha declara el verde (Presentation 2025, Simulation 8880) y el hash del día 1 sin cambios.
+- **M1: cerrado.** `ThrowWhatTheLastRequestThrew` (`BetweenStepsView.cs:92-97`) repone `Publishing` antes de `GetResult()`, así que el fallo se relanza una sola vez. `ARequestThatThrows_IsThrownOnce…` cubre el primer lanzamiento, el segundo `TryTakeNext` sin excepción y `BetweenSteps == 1` (no vuelve a pedir). `AfterARequestThatThrew_TheNextStepPublishesTheInterest` cubre que la vista vuelve a entregar con el tiempo en marcha. Los fallos iniciales anotados son de aserción.
+- **m2: cerrado.** `SimulationWorld.cs:56` es `internal`. Lo vigila `TheWorldsPublicationBetweenSteps_IsNotPublic`.
+- **m3: el descarte es válido.** Moverlo a `HostedGame` sería el sexto archivo de producción, por encima del tope de 5 de la práctica 1 de épica. El riesgo queda acotado por el test de CA-6 y por la captura pendiente.
+- **La decisión «tras un fallo no se vuelve a pedir en la misma pausa» es razonable.** Así se evita lanzar en cada fotograma, y la vista no queda muerta. Un `SetInterest` con otra referencia vuelve a subir `_isUnpublished` (`:64`), también si llega con la petición en curso, y con el tiempo en marcha el paso siguiente publica. En el fotograma en que se relanza, `_view.TryTakeNext` no se llama, pero la publicación sigue en la cola y se entrega en el siguiente: nada se pierde.
+- **Hilo propio (`d511882d`): correcto.** Nunca hay más de una petición a la vez, porque solo se crea con `Publishing.IsCompleted` (`:69`), así que nada se duplica. El hilo de `LongRunning` es de fondo y no retiene el proceso. Al cerrar, `ThreadedSimulationRunner.Dispose` rechaza lo pendiente con `ObjectDisposedException` y el hilo termina: no queda ningún hilo colgado. `Game` sigue sin esperar: `GetResult()` solo se llama con la tarea completada. El coste es un hilo por cambio de interés en pausa, con los cambios agrupados, y es aceptable.
+
+### m4 (menor), nuevo: el cambio a hilo propio no tiene test, y sí se puede probar de forma determinista
+`d511882d` es un `fix` sin `test` delante. La ficha dice que «la saturación del grupo no se reproduce de forma determinista», pero lo que hay que proteger es la opción, no la saturación, y la opción sí se comprueba. Escenario: alguien vuelve a poner `Task.Run` y los nueve tests siguen en verde con la máquina libre. Con carga vuelven los agotamientos de 30 s que la sesión ya vio, y nada señala la causa.
+Arreglo: un test que, tras declarar un interés en pausa y llamar a `TryTakeNext`, compruebe `Assert.Equal(TaskCreationOptions.LongRunning, _view.Publishing.CreationOptions & TaskCreationOptions.LongRunning)`. Falla con `Task.Run`. Se anota en la ficha como fallo inicial: se ve volviendo a `Task.Run` o escribiéndolo en un commit `test` que siga al fix y explicando el orden. El comentario de `Finishes` («a starved thread pool runs the request inline») ya no describe el caso y conviene ajustarlo de paso.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 1
