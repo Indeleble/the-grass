@@ -99,7 +99,22 @@ public sealed class PreviewWorker : IPreviewWorker, IDisposable
     {
         while (Next() is { } job)
         {
+            RunGuarded(job);
+        }
+    }
+
+    // A job must not throw (Post), but one that does must not end the thread: an exception out of a thread of its own
+    // ends the process, the game with it. Its clients give their failures a state before this; here it is dropped.
+    private static void RunGuarded(Action job)
+    {
+        try
+        {
             job();
+        }
+#pragma warning disable CA1031 // The last guard of the thread: whatever a job throws, the next one runs.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
         }
     }
 
@@ -207,6 +222,12 @@ public sealed class PreviewLane<T>(IPreviewWorker worker)
 /// </summary>
 public sealed class ThreadPreviewExecutor(IPreviewWorker worker) : IPreviewExecutor
 {
+    // Technical values of a job that threw: the executor does not know what it was asked. No plan asked has an empty
+    // id (PreviewQuery.Request refuses it), so this failure is never the current answer; it only frees the client.
+    private const string UnknownPlan = "";
+    private const long UnknownVersion = -1;
+    private const long UnknownStep = -1;
+
     private PreviewResult? _done;
 
     /// <summary>On the worker the tools of the game share.</summary>
@@ -218,12 +239,29 @@ public sealed class ThreadPreviewExecutor(IPreviewWorker worker) : IPreviewExecu
     public void Start(Func<PreviewResult> job)
     {
         ArgumentNullException.ThrowIfNull(job);
-        worker.Post(() => Volatile.Write(ref _done, job()));
+        worker.Post(() => Volatile.Write(ref _done, Run(job)));
     }
 
     public bool TryTake([NotNullWhen(true)] out PreviewResult? result)
     {
         result = Interlocked.Exchange(ref _done, null);
         return result is not null;
+    }
+
+    // In the worker: a job that throws breaks its contract, but it is given as a failure, not lost, so the client that
+    // waits for it is not left calculating for ever.
+    private static PreviewResult Run(Func<PreviewResult> job)
+    {
+        try
+        {
+            return job();
+        }
+#pragma warning disable CA1031 // A failed job is a state of the preview, never a crash of the game.
+        catch (Exception exception)
+#pragma warning restore CA1031
+        {
+            var error = string.IsNullOrEmpty(exception.Message) ? exception.GetType().Name : exception.Message;
+            return PreviewResult.Failure(UnknownPlan, UnknownVersion, UnknownStep, error);
+        }
     }
 }
