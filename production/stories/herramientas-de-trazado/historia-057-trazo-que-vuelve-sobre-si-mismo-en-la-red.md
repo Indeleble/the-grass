@@ -1,6 +1,6 @@
 # Historia 057: Un trazo que vuelve sobre sí mismo no pierde vértices al construirse
 
-> **Épica**: herramientas-de-trazado · **Estado**: Bloqueada (038 integrada) · **Capa**: Núcleo (caminos, sin Godot) · **Tipo**: Lógica · **Estimación**: S-M (Opus; cambia el estado de la partida y su hash)
+> **Épica**: herramientas-de-trazado · **Estado**: Lista · **Capa**: Núcleo (caminos, sin Godot) · **Tipo**: Lógica · **Estimación**: S-M (Opus; cambia el estado de la partida y su hash)
 > **Origen**: aviso de la sesión r434 al arreglar n2 de `production/informes/revisiones/previa-r434-caminos-038.md`. El test de propiedad de la 038 (400 trazos, `Random(434)`) halló que `RoadPlanJunctions.SubAxis` y `AddSplitRoad` situaban un punto por el vértice **más cercano del eje**, y en un trazo que vuelve sobre sí mismo la red perdía vértices (arreglado en la 038 solo para las piezas del plano). El mismo patrón sigue en `BuildRoadHandler.cs:150-164`, `EditRoadHandlers.cs:267-268` y `RoadPlanJunctions.NodesAlong`.
 > **Especificación**: `interfaz/herramientas-de-trazado` (aprobada), `logistica/caminos` (aprobada) · **ADR**: ADR-0016 (aprobado)
 
