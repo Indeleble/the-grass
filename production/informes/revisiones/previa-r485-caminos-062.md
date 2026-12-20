@@ -40,8 +40,13 @@ Diff `db63e13d~1..8dcc6d15` (4 commits): 1 archivo de producción (`ThreadPrevie
 
 **m4 (menor) — dos «Decisiones propias» de la ficha quedaron desfasadas por los arreglos.** `historia-062-…md:57`: «Medida de la 059 con el mínimo de las pasadas … Sigue en rojo con carga; la principal decide si esa prueba pasa a medir el trabajador con otro listón o se retira». Tras M1 ya no se usa el mínimo (`MinimumMs` borrado), no está en rojo y la decisión está aplicada (mide el trabajador contra D7). `:56` («Propuesta: una historia pequeña (2 archivos)») ya tiene destino: historia 063. Escenario: `/story-done` o la principal leen una [PREGUNTA] abierta que pide decidir algo ya hecho, y la contradicción con «Arreglos de la previa» confunde el cierre de CA-H059-3. Arreglo (solo la ficha): reescribir `:57` como aplicada (p95 en el trabajador contra D7, `db63e13d`; queda para la principal solo si CA-H059-3 se cierra con esto) y en `:56` remitir a la 063. La línea histórica de Evidencias (`:47`, rojo con el nombre antiguo) puede quedarse: es la medida de partida y la cita M1.
 
-## Resultado
-M1 y m2 corregidos; m3 aceptado como historia 063. Queda m4, una corrección de dos líneas en la ficha; tras ella basta un repaso de la ficha.
+## Repaso de m4 (r488-repaso-r485, Opus, solo lectura)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+`67a33231` (solo la ficha, 2 líneas). **m4, comprobado → CORREGIDO.** `historia-062-…md:57` reescrita como decisión aplicada: `db63e13d`, las dos lentas miden al trabajador contra `WorkerBudgetMs = 100` de ADR-0016 D7, el fotograma lo cubre `…CostsTheFrameLessThanTheBudget` contra los 2 ms de D6, y CA-H059-3 queda cerrada por decisión de la principal (2026-12-20); sin [PREGUNTA] ni mención al mínimo ni al rojo. `:56` ya no propone una historia nueva: remite a la 063 (`Lista`, en `main`), coherente con `:22` y `:72`.
+- Observación descartada (motivo: es el registro cronológico del arreglo, anterior a la decisión, y `:57` la recoge): `:51` («Arreglos de la previa», M1) sigue diciendo «CA-H059-3 queda para la principal».
+
+## Resultado
+M1, m2 y m4 corregidos; m3 aceptado como historia 063. Nada abierto en la rama.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
