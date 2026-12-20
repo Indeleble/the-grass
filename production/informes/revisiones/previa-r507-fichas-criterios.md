@@ -48,5 +48,20 @@
 ## Sin hallazgo
 - Las fichas no se contradicen entre sí fuera de lo anterior: la 065 CA-4 y la 067 CA-3 se remiten bien, y la 052a no choca por archivo con la cadena 066-067.
 
+## Repaso de los arreglos (r509, 2026-12-20, solo `99573700`, sin compilar)
+- **S1 cerrado.** `PlanMesh` es un record de `PlanPieceMesh.cs:39`, y solo se construye en `:42` y `:225`. Así que `Failure` no añade archivos. `OfCancellable` (`:95`) es el que llama `PlanDrawing.cs:132`, `DrawMesh` está en `:135-149`, y el texto y la regla «avisar al cambiar» copian `RoadToolNode.cs:95-102`. La 063 y la 065 van en serie en las dos fichas.
+- **M1 cerrado.** C→A cruza X (100;80)→(100;120) en E (100;100), y B→E solo toca X en E. Test (a): `ClosestOn` da `To` = 20 m (`RoadPlanRamps.cs:55`); a unos 88 m, `along > to` y se devuelve el perfil (`:63`). Falla por la razón dicha. `ResolveEnd` (`RoadPlanTopology.cs:172-178`, `:181`) e `IsTheEnd` (`:147`) son exactos, y el (b) tiene su guarda.
+- **M2 cerrado, recontado.** El paso 4 añade D y parte A(30–70) en 36. Se rehacen las uniones de sus extremos: la U2 30/36 entera (el extremo libre de D no da pieza) y, por la A 36–70 nueva, la X de 70. Tiras: A 0–30, A 36–70, B, D, C norte, C sur y A 70–100, que son 7. A 30–36 queda bajo la plataforma. Plataformas: 2. **Total: 9.** F no se toca.
+- **m1 cerrado.** `AssertNoEdgesMeet(RoadPieces, Func<RoadPiece, RoadPiece, bool>)` es público en r505 (`RoadPieceChecks.cs:44`).
+- **m2, m3 y m4 cerrados**, como se pedía. m3: `_thread.Join()` en `:94`, y `RoadPlanController.cs:16-20` y `HostedGame.cs:39` son correctos.
+
+### Nuevo
+- **M3 · medio · 065, «Archivos» (recuento).** La razón nueva también necesita `PlanMarkModel.cs`, así que son 6 archivos, no 5.
+  - Cada razón se convierte en texto con `ReasonKeys` (`PlanMarkModel.cs:41-59`). Una razón que falte en ese diccionario se muestra con `tools.reason.unknown` (`:32`).
+  - Escenario: la sesión añade `self_overlap` a `RoadPlanReasons.cs` y a los `.po`. La marca del plano muestra «razón desconocida» y la clave `tools.reason.self_overlap` no se usa nunca. Para que se vea, hay que tocar `PlanMarkModel.cs`, que la ficha deja fuera expresamente («no ve la triangulación»).
+  - Con eso son 6 archivos de producción, por encima del tope de 5 que fija la propia ficha.
+  - Arreglo: aplicar ya el partido que prevé la ficha. La 065a (simulación y su razón) lleva `RoadPlanPieces.cs`, `RoadPlanEvaluator.cs`, `RoadPlanReasons.cs` y `PlanMarkModel.cs` (`ReasonKeys`), más los `.po`. La 065b (presentación) lleva `PlanPieceMesh.cs` y `PlanDrawing.cs`.
+  - Hay que recolocar el orden con la 063. Las dos tocan `PlanMarkModel.cs` y `PlanDrawing.cs`, así que siguen en serie.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 7
+Hallazgos abiertos: 1
