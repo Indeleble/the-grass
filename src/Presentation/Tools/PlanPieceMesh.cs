@@ -81,6 +81,9 @@ public sealed class PlanMeshCache
     private Dictionary<PlanRing, ImmutableArray<int>> _kept = [];
     private Dictionary<PlanRing, ImmutableArray<int>> _used = [];
 
+    // Of the mesh being built: the cache is used by one job at a time.
+    private CancellationToken _cancel;
+
     /// <summary>How many rings of pieces have been cut into ears.</summary>
     public int Triangulations { get; private set; }
 
@@ -93,11 +96,8 @@ public sealed class PlanMeshCache
     {
         // Each piece has one ring: the check before its ears is the one between the pieces. A cancelled mesh keeps
         // the rings it already cut among those of the last one, and they are still the ears of those rings.
-        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, ring =>
-        {
-            cancel.ThrowIfCancellationRequested();
-            return EarsOf(ring);
-        });
+        _cancel = cancel;
+        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, EarsOf);
 
         // Only the rings of the last mesh are kept, so a long drawing does not make the cache grow.
         (_kept, _used) = (_used, _kept);
@@ -107,6 +107,7 @@ public sealed class PlanMeshCache
 
     private ImmutableArray<int> EarsOf(ImmutableArray<PlanPointMm> ring)
     {
+        _cancel.ThrowIfCancellationRequested();
         var key = new PlanRing(ring);
         if (!_used.TryGetValue(key, out var ears))
         {
