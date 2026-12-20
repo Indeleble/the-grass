@@ -18,14 +18,17 @@ public sealed class StraightStrokeLimitsSourceTests
 {
     private const string OnlyBuilder = "src/Simulation/Roads/RoadPlan.cs";
 
-    // Every way of writing a construction: 'new X(', 'X name = new(' and a member 'X Name(...) => new(' or '{ return new('.
-    private static readonly Regex Construction = new(
-        @"\bnew\s+StraightStrokeLimits\s*\(|\bStraightStrokeLimits\??\s+\w+\s*=\s*new\s*\(" +
-        @"|\bStraightStrokeLimits\s+\w+\s*\([^)]*\)\s*(?:=>|\{\s*return)\s*new\s*\(");
+    // After a declaration 'X name': optional method parameters, an optional '{ get; }' or '{ get; init; }', and then
+    // '=>', '=', '{ return' or '{ get =>' followed by a target-typed 'new('.
+    private const string DeclaredAndBuilt =
+        @"\??\s+\w+\s*(?:\([^)]*\)\s*)?(?:\{\s*get\s*;\s*(?:init\s*;\s*)?\}\s*)?" +
+        @"(?:=>|=|\{\s*return\b|\{\s*get\s*=>)\s*new\s*\(";
+
+    private static readonly Regex Construction = ConstructionOf("StraightStrokeLimits");
 
     // Every StraightStrokeLimits is built with a CurveLimits, so this also sees a target-typed 'new(...)' passed as an
     // argument, which no declaration of StraightStrokeLimits names.
-    private static readonly Regex CurveConstruction = new("(?!)");
+    private static readonly Regex CurveConstruction = ConstructionOf("CurveLimits");
 
     private static readonly string Root = Directory.GetParent(DataFolderTests.Find())!.FullName;
 
@@ -74,6 +77,9 @@ public sealed class StraightStrokeLimitsSourceTests
     [Fact]
     public void CurveLimits_AreBuiltOnlyByTheRulesReader() =>
         Assert.Equal([OnlyBuilder], SourceFilesMatching(CurveConstruction));
+
+    // 'new Type(' or a member of the type that returns or is initialised with 'new('.
+    private static Regex ConstructionOf(string type) => new($@"\bnew\s+{type}\s*\(|\b{type}{DeclaredAndBuilt}");
 
     private static bool IsLimitsConstruction(string source) =>
         Construction.IsMatch(source) || CurveConstruction.IsMatch(source);
