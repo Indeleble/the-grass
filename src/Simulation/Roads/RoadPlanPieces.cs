@@ -222,7 +222,7 @@ internal sealed class PiecePartition
             if (bends.Count > 0 || !IsUnderOnePlatform(edge))
             {
                 var ring = StripRing(axis.AsSpan(from, to - from + 1), edge.WidthMm, start, end);
-                _pieces.Add(new(RoadPieceKind.Strip, edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, edge.Section < 0));
+                _pieces.Add(new(KindOf(edge), edge.SegmentId, part, [.. _vertices.Contour(ring)], edge.Section, edge.Section < 0));
             }
 
             from = to;
@@ -232,6 +232,17 @@ internal sealed class PiecePartition
     // A road between two nodes of one fused junction lies under its platform.
     private bool IsUnderOnePlatform(JunctionEdge edge) =>
         _junctionOf.TryGetValue(edge.From, out var start) && _junctionOf.TryGetValue(edge.To, out var end) && start == end;
+
+    // [PREGUNTA: aplicada la recomendada] A footbridge is a strip with no platform of its own, so that the
+    // partition has no hole; its deck and pillars are those of ADR-0018 (CA-H038-11).
+    private RoadPieceKind KindOf(JunctionEdge edge)
+    {
+        var isDeck = edge.Section >= 0
+            ? _planSections[edge.Section].IsDeck
+            : _set.Roads.Section(new(edge.ExistingId)).TypeId == _set.Rules.Footbridge?.TypeId;
+
+        return isDeck ? RoadPieceKind.Footbridge : RoadPieceKind.Strip;
+    }
 
     // The vertices of the axis that are points of the stroke between two of its lines or arcs.
     private List<int> BendsOf(JunctionEdge edge, Mm2[] axis)
