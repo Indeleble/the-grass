@@ -1,0 +1,344 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Presentation.Tools;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Roads;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+/// <summary>Story 040 (CA-H040-2 and 3): the triangles of the pieces of the plan and their one border.</summary>
+public class PlanPieceMeshTests
+{
+    // No edge is split: the triangles must then cover each contour exactly, in whole square millimetres.
+    private const int Unsplit = int.MaxValue;
+
+    // The step the valley splits long edges with, to follow the relief: its cell.
+    private const int CellMm = 1_000;
+
+    private const int WideMm = 4_000;
+    private const int NarrowMm = 1_500;
+
+    public static TheoryData<string> Polygons => [.. ShapedContours.Keys];
+
+    // Convex, concave, with points in line and closed like the inner side of a sharp kink.
+    private static Dictionary<string, PlanPointMm[]> ShapedContours => new()
+    {
+        ["square"] = [new(0, 0), new(4_000, 0), new(4_000, 4_000), new(0, 4_000)],
+        ["l"] = [new(0, 0), new(6_000, 0), new(6_000, 2_000), new(2_000, 2_000), new(2_000, 6_000), new(0, 6_000)],
+        ["u"] =
+        [
+            new(0, 0), new(6_000, 0), new(6_000, 6_000), new(4_000, 6_000), new(4_000, 2_000), new(2_000, 2_000),
+            new(2_000, 6_000), new(0, 6_000),
+        ],
+        ["in_line"] = [new(0, 0), new(1_000, 0), new(2_000, 0), new(3_000, 0), new(3_000, 1_000), new(1_500, 1_000), new(0, 1_000)],
+        ["closed_kink"] = [new(0, 0), new(10_000, 300), new(0, 600), new(9_000, 300)],
+        ["comb"] =
+        [
+            new(0, 0), new(9_000, 0), new(9_000, 5_000), new(8_000, 5_000), new(7_500, 1_000), new(6_000, 5_000),
+            new(5_000, 1_000), new(4_000, 5_000), new(3_000, 1_000), new(2_000, 5_000), new(0, 5_000),
+        ],
+    };
+
+    // CA-H040-2: the triangles of a contour cover exactly its area and none overlaps another.
+    [Theory]
+    [MemberData(nameof(Polygons))]
+    public void AContour_IsCoveredExactlyByTrianglesThatDoNotOverlap(string name)
+    {
+        var contour = ShapedContours[name];
+        var pieces = new PlanPieceSet(
+            [.. contour], [new PlanPiece(PlanMarkClass.Buildable, [.. Enumerable.Range(0, contour.Length)])], []);
+
+        var mesh = PlanPieceMesh.Of(pieces, Unsplit);
+
+        AssertPartition(pieces, mesh, exact: true);
+    }
+
+    // CA-H040-2 and 5 over the pieces of the simulation (038) on the rounded strokes (039).
+    [Theory]
+    [InlineData("crossing")]
+    [InlineData("t_junction")]
+    [InlineData("caminomal2")]
+    [InlineData("kinks")]
+    public void ThePiecesOfAPlan_AreCoveredByTrianglesThatDoNotOverlap(string name)
+    {
+        var pieces = PiecesOf(WideMm, Scenario(name));
+
+        AssertPartition(pieces, PlanPieceMesh.Of(pieces, Unsplit), exact: true);
+        AssertPartition(pieces, PlanPieceMesh.Of(pieces, CellMm), exact: false);
+    }
+
+    // CA-H040-3: the border is drawn once per edge only one piece has, and never between two neighbours.
+    [Theory]
+    [InlineData("crossing", Unsplit)]
+    [InlineData("t_junction", Unsplit)]
+    [InlineData("caminomal2", Unsplit)]
+    [InlineData("caminomal2", CellMm)]
+    public void TheBorder_IsDrawnOncePerEdgeOutside_AndNeverBetweenNeighbours(string name, int maxEdgeMm)
+    {
+        var pieces = PiecesOf(WideMm, Scenario(name));
+
+        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm);
+
+        var drawn = mesh.Parts.SelectMany(part => Segments(mesh, part.BorderLines)).ToList();
+        Assert.Equal(drawn.Count, drawn.Distinct().Count());
+        var border = pieces.Border.Select(edge => Key(pieces.Vertices[edge.From], pieces.Vertices[edge.To])).ToHashSet();
+        if (maxEdgeMm == Unsplit)
+        {
+            Assert.Equal(Sorted(border), Sorted(drawn));
+        }
+
+        Assert.Equal(Length(border), Length(drawn), Length(border) / 1e6);
+        Assert.DoesNotContain(drawn, segment => InnerEdges(pieces).Contains(segment));
+    }
+
+    // CA-H040-2: a split edge is split the same way in the two pieces that share it, so they share their vertices.
+    [Fact]
+    public void ASplitEdge_IsSharedByItsTwoPieces()
+    {
+        var pieces = PiecesOf(WideMm, Scenario("crossing"));
+
+        var mesh = PlanPieceMesh.Of(pieces, CellMm);
+
+        Assert.Equal(mesh.VerticesMm.Length, mesh.VerticesMm.Distinct().Count());
+        var used = mesh.Parts.SelectMany(part => part.Triangles).ToHashSet();
+        Assert.Equal(mesh.VerticesMm.Length, used.Count);
+        Assert.All(Segments(mesh, mesh.Parts.SelectMany(part => part.Triangles).ToImmutableArray(), triangles: true),
+            segment => Assert.True(Distance(segment) <= CellMm + 1, $"Edge {segment} is longer than a cell"));
+    }
+
+    // Decision D-1 of the user: a free end ends straight across the road, with no point beyond the node.
+    [Fact]
+    public void AFreeEnd_EndsStraight()
+    {
+        var pieces = PiecesOf(NarrowMm, [[new(80_000, 100_000), new(100_000, 100_000)]]);
+
+        var mesh = PlanPieceMesh.Of(pieces, CellMm);
+
+        Assert.NotEmpty(mesh.VerticesMm);
+        Assert.Equal(80_000, mesh.VerticesMm.Min(vertex => vertex.X));
+        var end = mesh.VerticesMm.Where(vertex => vertex.X == 80_000).Select(vertex => vertex.Z).ToList();
+        Assert.Equal([100_000 - (NarrowMm / 2), 100_000 + (NarrowMm / 2)], [end.Min(), end.Max()]);
+    }
+
+    // The metres are measured from the origin of the mesh, so far from the corner of the map they keep their precision.
+    [Fact]
+    public void TheMetres_AreRelativeToTheOrigin()
+    {
+        var pieces = PiecesOf(WideMm, Scenario("t_junction"));
+
+        var mesh = PlanPieceMesh.Of(pieces, CellMm);
+
+        Assert.Equal(mesh.VerticesMm.Length, mesh.Metres.Length);
+        for (var index = 0; index < mesh.Metres.Length; index++)
+        {
+            Assert.Equal((mesh.VerticesMm[index].X - mesh.Origin.X) / 1000f, mesh.Metres[index].X, 1e-3f);
+            Assert.Equal((mesh.VerticesMm[index].Z - mesh.Origin.Z) / 1000f, mesh.Metres[index].Y, 1e-3f);
+        }
+    }
+
+    // Property (fixed seed): the strokes of the property test of story 039 partition exactly and do not overlap.
+    [Fact]
+    public void GridStrokes_ArePartitionedExactly_WithoutOverlaps()
+    {
+        var random = new Random(39);
+        for (var trial = 0; trial < 400; trial++)
+        {
+            var points = GridStroke(random);
+            var pieces = PiecesOf(WideMm, [points]);
+
+            AssertPartition(pieces, PlanPieceMesh.Of(pieces, Unsplit), exact: true, string.Join(" → ", points));
+        }
+    }
+
+    internal static Mm2[][] Scenario(string name) => name switch
+    {
+        "crossing" => [[new(80_000, 100_000), new(120_000, 100_000)], [new(100_000, 80_000), new(100_000, 120_000)]],
+        "t_junction" => [[new(80_000, 100_000), new(120_000, 100_000)], [new(100_000, 100_000), new(100_000, 120_000)]],
+        "kinks" => [[new(80_000, 100_000), new(100_000, 100_000), new(100_000, 120_000), new(85_000, 125_000)]],
+
+        // CA-H038-2: the zigzag of caminomal2.png, with turns of 30°, 60°, 90° and 150°, and a stroke that crosses it.
+        "caminomal2" =>
+        [
+            [
+                new(80_000, 100_000), new(120_000, 100_000), new(137_320, 110_000), new(154_640, 100_000),
+                new(164_640, 117_320), new(164_640, 97_320),
+            ],
+            [new(95_000, 91_340), new(105_000, 108_660)],
+        ],
+        _ => throw new ArgumentOutOfRangeException(nameof(name)),
+    };
+
+    // The pieces the simulation gives for the strokes, rounded as the tool rounds them, with no network around.
+    internal static PlanPieceSet PiecesOf(int widthMm, Mm2[][] strokes)
+    {
+        var plan = new RoadPlanAssembler(widthMm, 0, TestStrokeLimits.Dirt)
+            .Assemble([.. strokes.Select(stroke => new PlanStroke(stroke))]).Plan;
+        var pieces = RoadPlanPieces.Of(plan, new NoNetwork(), new PieceRules());
+
+        return new PlanPieceSet(
+            [.. pieces.Vertices.Select(vertex => new PlanPointMm(vertex.X, vertex.Z))],
+            [.. pieces.Pieces.Select(piece => new PlanPiece(PlanMarkClass.Unknown, piece.Contour))],
+            [.. pieces.Border.Select(edge => new PlanEdge(edge.From, edge.To))]);
+    }
+
+    internal static void AssertPartition(PlanPieceSet pieces, PlanMesh mesh, bool exact, string label = "")
+    {
+        var triangles = TrianglesOf(mesh);
+        Assert.All(triangles, triangle => Assert.True(DoubleArea(triangle) > 0, $"Flat or turned triangle {label}"));
+
+        var expected = pieces.Pieces.Sum(piece => DoubleArea([.. piece.Contour.Select(index => pieces.Vertices[index])]));
+        var covered = triangles.Sum(DoubleArea);
+        if (exact)
+        {
+            Assert.True(expected == covered, $"Covered {covered} of {expected} (twice the mm²) {label}");
+        }
+        else
+        {
+            Assert.InRange(covered, expected - (2 * Perimeter(pieces)), expected + (2 * Perimeter(pieces)));
+        }
+
+        for (var first = 0; first < triangles.Count; first++)
+        {
+            for (var second = first + 1; second < triangles.Count; second++)
+            {
+                Assert.False(Overlap(triangles[first], triangles[second]), $"Triangles {first} and {second} overlap {label}");
+            }
+        }
+    }
+
+    private static List<PlanPointMm[]> TrianglesOf(PlanMesh mesh)
+    {
+        var triangles = new List<PlanPointMm[]>();
+        foreach (var part in mesh.Parts)
+        {
+            for (var index = 0; index < part.Triangles.Length; index += 3)
+            {
+                triangles.Add([.. part.Triangles.Skip(index).Take(3).Select(vertex => mesh.VerticesMm[vertex])]);
+            }
+        }
+
+        return triangles;
+    }
+
+    private static long Cross(PlanPointMm origin, PlanPointMm a, PlanPointMm b) =>
+        ((long)(a.X - origin.X) * (b.Z - origin.Z)) - ((long)(a.Z - origin.Z) * (b.X - origin.X));
+
+    private static long DoubleArea(PlanPointMm[] polygon) =>
+        Enumerable.Range(0, polygon.Length).Sum(index => Cross(default, polygon[index], polygon[(index + 1) % polygon.Length]));
+
+    // Two anticlockwise triangles share no inner point when an edge of one leaves the other wholly outside it.
+    private static bool Overlap(PlanPointMm[] first, PlanPointMm[] second) =>
+        !Separates(first, second) && !Separates(second, first);
+
+    private static bool Separates(PlanPointMm[] triangle, PlanPointMm[] other) =>
+        Enumerable.Range(0, 3).Any(edge => other.All(point => Cross(triangle[edge], triangle[(edge + 1) % 3], point) <= 0));
+
+    private static long Perimeter(PlanPieceSet pieces) =>
+        pieces.Pieces.Sum(piece => (long)Enumerable.Range(0, piece.Contour.Length).Sum(index => Distance(
+            Key(pieces.Vertices[piece.Contour[index]], pieces.Vertices[piece.Contour[(index + 1) % piece.Contour.Length]]))));
+
+    private static HashSet<(PlanPointMm, PlanPointMm)> InnerEdges(PlanPieceSet pieces)
+    {
+        var count = new Dictionary<(PlanPointMm, PlanPointMm), int>();
+        foreach (var piece in pieces.Pieces)
+        {
+            for (var index = 0; index < piece.Contour.Length; index++)
+            {
+                var key = Key(pieces.Vertices[piece.Contour[index]], pieces.Vertices[piece.Contour[(index + 1) % piece.Contour.Length]]);
+                count[key] = count.GetValueOrDefault(key) + 1;
+            }
+        }
+
+        return [.. count.Where(pair => pair.Value > 1).Select(pair => pair.Key)];
+    }
+
+    private static IEnumerable<(PlanPointMm, PlanPointMm)> Segments(PlanMesh mesh, ImmutableArray<int> indices, bool triangles = false)
+    {
+        if (!triangles)
+        {
+            for (var index = 0; index < indices.Length; index += 2)
+            {
+                yield return Key(mesh.VerticesMm[indices[index]], mesh.VerticesMm[indices[index + 1]]);
+            }
+
+            yield break;
+        }
+
+        for (var index = 0; index < indices.Length; index += 3)
+        {
+            for (var corner = 0; corner < 3; corner++)
+            {
+                yield return Key(mesh.VerticesMm[indices[index + corner]], mesh.VerticesMm[indices[index + ((corner + 1) % 3)]]);
+            }
+        }
+    }
+
+    private static (PlanPointMm, PlanPointMm) Key(PlanPointMm a, PlanPointMm b) =>
+        (a.X, a.Z).CompareTo((b.X, b.Z)) <= 0 ? (a, b) : (b, a);
+
+    private static double Distance((PlanPointMm A, PlanPointMm B) segment) =>
+        Math.Sqrt(Math.Pow(segment.A.X - segment.B.X, 2) + Math.Pow(segment.A.Z - segment.B.Z, 2));
+
+    private static List<(int, int, int, int)> Sorted(IEnumerable<(PlanPointMm A, PlanPointMm B)> segments) =>
+        [.. segments.Select(segment => (segment.A.X, segment.A.Z, segment.B.X, segment.B.Z)).Order()];
+
+    private static double Length(IEnumerable<(PlanPointMm, PlanPointMm)> segments) => segments.Sum(Distance);
+
+    // The strokes of the property test of story 039: 3 to 6 points on a grid of 5 × 5 at 10 m, one in four moved.
+    private static Mm2[] GridStroke(Random random)
+    {
+        var points = new List<Mm2>();
+        var count = random.Next(3, 7);
+        while (points.Count < count)
+        {
+            var point = new Mm2(80_000 + (10_000 * random.Next(5)), 80_000 + (10_000 * random.Next(5)));
+            if (random.Next(4) == 0)
+            {
+                point = new(point.X + random.Next(-3, 4), point.Z + random.Next(-3, 4));
+            }
+
+            if ((points.Count == 0 || points[^1] != point) && (points.Count < count - 1 || points[0] != point))
+            {
+                points.Add(point);
+            }
+        }
+
+        return [.. points];
+    }
+}
+
+/// <summary>A network with no roads: the plan of story 040 joins nothing built (046).</summary>
+internal sealed class NoNetwork : IRoadNetworkReader
+{
+    public RoadNode Node(RoadNodeId id) => throw new NotSupportedException();
+
+    public RoadSection Section(RoadSectionId id) => throw new NotSupportedException();
+
+    public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => throw new NotSupportedException();
+
+    public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) => [];
+}
+
+/// <summary>The rules of the dirt road of data/ the pieces need: the shape and the limits of a junction.</summary>
+internal sealed class PieceRules : IRoadRulesReader
+{
+    private const int NarrowWidthMm = 1_500;
+
+    public int MinNodeSpacingMm => TestStrokeLimits.Junctions.MinNodeSpacingMm;
+
+    public int MaxRoadWidthMm => 4_000;
+
+    public JunctionShape JunctionShape => new(1_000, 4_000, TestStrokeLimits.ToleranceMm);
+
+    public JunctionLimits JunctionLimits => TestStrokeLimits.Junctions;
+
+    public RoadElevationRules Elevation => throw new NotSupportedException();
+
+    public ImmutableArray<RoadTypeLimits> Types => [new RoadTypeLimits(TestStrokeLimits.MinRadiusMm, NarrowWidthMm, 4_000)];
+
+    public ImmutableArray<Duration> SurfaceWorkPerM2 => [];
+}
