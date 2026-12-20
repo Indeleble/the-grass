@@ -257,3 +257,12 @@ Informe: `previa-r478-caminos-059.md` (rama `sesion/r478-caminos-059`, sin integ
 | M1 | El test de CA-3 mide un clic favorable (20 m colineales al final); un clic que crea un tramo recto de 600 m vuelve a cortar ~1200 vértices sin caché: unos 2 ms, en o por encima del presupuesto | medio | arreglo en r478: añadir ese peor clic al test y anotar la medida; si pasa de 2 ms, CA-3 queda parcial y lo decide el usuario | Abierto |
 | m1 | El test de equivalencia deja fuera las piezas con vértices repetidos | menor | arreglo en r478 | Abierto |
 | d1 | Dónde vive el presupuesto de 2 ms | decisión | Decidido por la principal: constante del test citando ADR-0016 D6; texto de CA-H059-3 corregido | Cerrado |
+
+## Previa de caminos 057 (r481, 2026-12-20)
+Informe: `previa-r459-caminos-057.md` (rama `sesion/r459-caminos-057`, sin integrar).
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| M1 | `RoadPlanTopology.cs:204`: la edición y el plano dan alturas distintas al mismo punto (C→A→B→F en rasante fija, partir en (105;100): Ground+2500 contra Ground+12500) | medio | arreglo en r459 (+1 archivo, 4 en total) | Abierto |
+| m1 | `RoadPlanJunctions.cs:102`: `BuiltStops` cambia lo que ve el evaluador sin test dirigido | menor | arreglo en r459 | Abierto |
+| m2 | `RoadPlanRamps.cs:54-55`: una pieza que acaba donde su tramo ya pasó se queda sin rampa (latente) | menor | historia 061 | Historia 061 (Bloqueada hasta integrar la 057) | Abierto |
+| m3 | `RoadPlanEvaluator.cs`: el control de separación cuenta paradas en las que la construcción ya no pone nodo (anterior a la rama) | menor | historia 061 | Abierto |
