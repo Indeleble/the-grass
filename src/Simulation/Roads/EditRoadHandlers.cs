@@ -274,8 +274,6 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
         return node.Value;
     }
 
-    private static long AlongOf(ReadOnlyMemory<Mm2> axis, Mm2 point) => AxisWalk.AlongOf(axis, point);
-
     private static int HeightAt(RoadSection section, int startHeight, int endHeight, long along, long length) =>
         Exact.ToGrid(startHeight + Exact.Rounded((Int128)((long)endHeight - startHeight) * along, length));
 
@@ -293,7 +291,7 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
         RoadPlanElevation.HeightOnSection(network, rules, new GroundSurface(terrain), id, at)
         ?? HeightAt(
             section, network.Node(section.Start).HeightTenthMm, network.Node(section.End).HeightTenthMm,
-            along, AlongOf(axis, axis.Span[^1]));
+            along, AxisWalk.LengthOf(axis.Span));
 
     // On the surface of the road, and leaving both parts as long as two nodes must be apart.
     private bool CanCutAt(RoadSectionId id, Mm2 at)

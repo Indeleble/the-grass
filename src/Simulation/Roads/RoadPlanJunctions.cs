@@ -26,19 +26,34 @@ internal static class AxisWalk
     /// </summary>
     public static Mm2[] Between(ReadOnlySpan<Mm2> axis, Mm2 from, long fromMm, Mm2 to, long toMm)
     {
+        var lengths = LengthsOf(axis);
         var inner = new List<Mm2>();
-        double travelled = 0;
         for (var i = 1; i < axis.Length - 1; i++)
         {
-            travelled += DetMath.Sqrt(Predicates.Dot(axis[i - 1], axis[i], axis[i]));
-            var along = GeoRound.ToInt32(travelled);
-            if (along > fromMm && along < toMm)
+            if (lengths[i] > fromMm && lengths[i] < toMm)
             {
                 inner.Add(axis[i]);
             }
         }
 
         return [from, .. inner, to];
+    }
+
+    /// <summary>The length of the whole axis, walked: its end may lie where it passed before.</summary>
+    public static long LengthOf(ReadOnlySpan<Mm2> axis) => LengthsOf(axis)[^1];
+
+    // The length along of each vertex, by its index.
+    private static long[] LengthsOf(ReadOnlySpan<Mm2> axis)
+    {
+        var lengths = new long[axis.Length];
+        double travelled = 0;
+        for (var i = 1; i < axis.Length; i++)
+        {
+            travelled += DetMath.Sqrt(Predicates.Dot(axis[i - 1], axis[i], axis[i]));
+            lengths[i] = GeoRound.ToInt32(travelled);
+        }
+
+        return lengths;
     }
 }
 
