@@ -39,5 +39,23 @@ Diff repasado: `17b2c82f` (fichas 060 y 052a). Filtro: `tools/validar-docs.ps1` 
 
 Sin hallazgos nuevos.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+## Último repaso (r497-repaso-docs2, Opus, 2026-12-20)
+Diff repasado: `6bb66ebd` (ficha 060: CA-H060-5 y «Archivos»). Filtro: `tools/validar-docs.ps1` 1072 archivos, 0 errores, 0 avisos.
+
+| # | Estado | Comprobación |
+|---|---|---|
+| M1 | corregido en el texto, pero ver S1 | Los hechos de CA-H060-5 son ciertos: `RoadNetwork.Split` (`RoadNetwork.cs:230-252`) copia solo `_replacements` (`:248`), `Insert` pone `_workOrders` a `default` (`:343`), `RememberWorkOrder` (`:114-118`) es la única escritura y `RoadWorkProgress.cs:33-55` pasa a `Built` sin borrarla. (c) es cierto: `EditRoadHandlers.cs:246-249` da `NotEditable` a todo lo que no es `Built`/`Cut`, y `CanCutAt` (`:297-306`) solo mira la geometría. (a) y (b) son ciertos hoy y siguen siéndolo si `RoadNetwork.Split` no cambia. Hoy `BuildRoadHandler.Split` (`BuildRoadHandler.cs:147-165`) **no** llama a `RememberWorkOrder`: solo `network.Split` (`:164`). |
+| S1 | **serio, abierto (nuevo)** | **La ficha ya no describe un defecto alcanzable.** Ningún camino parte un tramo con encargo vivo. Por `BuildRoadHandler`: `RoadPlanEvaluator.CutsOfUnfinishedRoads` (`RoadPlanEvaluator.cs:226-238`, llamado en `:287`) marca `NotBuildable`/`UnfinishedRoad` toda T o X sobre un tramo `ConfirmedNotStarted`, `UnderConstruction` o `Blocked` (D78). `RoadPlanLimits.IsConfirmable` (`RoadPlanLimits.cs:27-32`) lo rechaza en `BuildRoadHandler.Validate` (`BuildRoadHandler.cs:41-43`), y lo prueba `BuildRoadTests.cs:136-160` (`Build_CuttingAnUnfinishedSection_IsNotBuildable`, hash sin cambios). Por edición: `EditRoadHandlers.cs:243-250` (mismo D78). Esa comprobación entró con 010b-3 (`2b8af84d`, 2026-12-14), después del origen de TD-496 (010b-2): el defecto de TD-496 (`deuda-tecnica.md:502`) quedó cerrado entonces sin que se anotara. Escenarios: (1) **CA-H060-1 no se puede probar**: el plan que corta un tramo en obra se rechaza y no llega a `Apply`, así que el test no puede fallar «por la aserción `WorkOrderOf(parte) == encargo`»; el único fallo posible es `NotBuildable`. (2) **El arreglo propuesto añade un defecto**: los únicos tramos que llegan a `BuildRoadHandler.Split` son `Built`/`Cut`, y con la regla de CA-H060-5 («si `WorkOrderOf(id)` no es `null`») copiaría su encargo **terminado** a las partes de toda T sobre un camino construido. Eso es justo lo que (a) y (b) quieren evitar en la edición: cambia la columna guardada y hasheada (`RoadNetwork.cs:291`) y `RoadFootprints.cs:56` les da huella si `TryGetFootprint` aún la guarda. Además, CA-H060-1 (solo en obra) y CA-H060-5 (con cualquier encargo no nulo) se contradicen. (3) CA-H060-2/3 parten de un estado que no existe. **Arreglo propuesto**: retirar la 060 (o dejarla en un único test de regresión de que partir un tramo en obra sigue rechazado por las dos vías, sin código de producción), y pasar TD-496 a «Cerrada: inalcanzable desde 010b-3 (D78, `RoadPlanEvaluator.cs:226-238`, `EditRoadHandlers.cs:243-250`)». Quitar la 060 del orden «060 → 052a». Si se quiere red de seguridad, se aserta en `RoadNetwork.Split` que el encargo del tramo es nulo o está terminado, en lugar de copiarlo. |
+| Recuento | correcto en sí, sin objeto | Si la 060 siguiera, serían 1-2 archivos (`BuildRoadHandler.cs` y, si acaso, `RoadFootprints.cs`), y no tocaría `RoadNetwork.cs`. Por eso tampoco se sostiene «va antes que la 052a porque ambas tocan `RoadNetwork.cs`»: con la ficha nueva ya no lo comparten, aunque las dos tocan `BuildRoadHandler.cs` si la 052a lo toca. Se resuelve con S1. |
+
+## Repaso final (r497-repaso-docs2, Opus, 2026-12-20)
+Diff repasado: `90f3a8d6` (fichas 052, 052a y 060). Filtro: `tools/validar-docs.ps1` en el worktree de la rama: 1074 archivos, 0 errores, 0 avisos.
+
+| # | Estado | Comprobación |
+|---|---|---|
+| S1 | corregido | La 060 pasa a `Estado: Descartada`, con `## Motivo` (TD-496 inalcanzable desde 010b-3/D78, con las citas `RoadPlanEvaluator.cs:226-238`, `BuildRoadHandler.cs:41-43`, `EditRoadHandlers.cs:243-250` y `BuildRoadTests.cs:136-160`). El resto de la ficha queda intacto: el diff solo cambia la cabecera y añade el motivo. Se quita el orden «060 → 052a» de la 052 (`:33`) y de la 052a (`:37`). Grep de «060» en 052, 052a, 052b, 061, 063, 065 y el triage: no queda ninguna dependencia. La única mención restante es la 061 `:34`, en «Fuera de alcance», y es correcta. |
+
+Para la principal (fuera de la rama): pasar TD-496 a «Cerrada: inalcanzable desde 010b-3» en `deuda-tecnica.md` y marcar la 060 como descartada en la tabla de la épica.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
