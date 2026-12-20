@@ -3,6 +3,7 @@ using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Tests.Geometry;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Roads;
@@ -110,6 +111,110 @@ public sealed class RoadPlanLimitsTests
 
         Assert.Equal(confirmable, RoadPlanLimits.IsConfirmable(evaluation));
     }
+
+    // Story 039, CA-H039-3: a kink between two lines is a curve of radius 0 (rule 2), unless its point is aligned.
+    [Theory]
+    [InlineData(100_000, 100_000, 120_000, true)]
+    [InlineData(100_001, 120_000, 100_000, false)]
+    [InlineData(100_002, 120_000, 100_000, true)]
+    public void KinkBetweenTwoLines_IsTooTightACurve(int kinkZ, int endX, int endZ, bool isKink)
+    {
+        var part = Single(Polyline(Width, new(80_000, 100_000), new(100_000, kinkZ), new(endX, endZ)));
+
+        if (isKink)
+        {
+            Assert.Equal(PlanPartClass.NotBuildable, part.Class);
+            var reason = Assert.Single(part.Reasons);
+            Assert.Equal(RoadPlanReasons.MinRadius, reason.Code);
+            Assert.Equal([0, MinRadiusMm], reason.Parameters);
+        }
+        else
+        {
+            Assert.Equal(PlanPartClass.Buildable, part.Class);
+        }
+    }
+
+    // CA-H039-4 (CU-05): first the angle. A kink of 170° is a junction angle, not a radius; rounded, 90° and 45°
+    // have neither.
+    [Fact]
+    public void KinkOf170Degrees_IsANarrowJunctionAngle()
+    {
+        var part = Single(Polyline(Wide, StraightStrokeTests.Turning(170, legMm: 60_000)));
+
+        Assert.Equal(PlanPartClass.NotBuildable, part.Class);
+        Assert.Equal([JunctionLimits.AngleReason], part.Reasons.Select(reason => reason.Code));
+    }
+
+    [Theory]
+    [InlineData(90)]
+    [InlineData(45)]
+    public void RoundedKink_HasNeitherAngleNorRadiusToBlockIt(int turnDegrees)
+    {
+        var rounded = StraightStroke.Round(StraightStrokeTests.Turning(turnDegrees), Wide, StrokeLimits)!.Stroke;
+
+        var part = Single(new RoadPlanSection(rounded, Wide));
+
+        Assert.Equal(PlanPartClass.Buildable, part.Class);
+    }
+
+    // CA-H039-8: two right turns closer than the sum of the reaches of their arcs are left as drawn and rejected.
+    [Theory]
+    [InlineData(0, PlanPartClass.Buildable)]
+    [InlineData(-1, PlanPartClass.NotBuildable)]
+    public void TwoKinksCloserThanTheirCuts_AreRejected(int offsetMm, PlanPartClass expected)
+    {
+        var apart = (2 * StraightStrokeTests.ReachOfARightTurn()) + offsetMm;
+        Mm2[] points = [new(80_000, 100_000), new(100_000, 100_000), new(100_000, 100_000 + apart), new(120_000, 100_000 + apart)];
+
+        var part = Single(new RoadPlanSection(StraightStroke.Round(points, Wide, StrokeLimits)!.Stroke, Wide));
+
+        Assert.Equal(expected, part.Class);
+        Assert.All(part.Reasons, reason => Assert.Equal(RoadPlanReasons.MinRadius, reason.Code));
+    }
+
+    // CA-H039-8: a kink closer to a junction than the cut of the junction plus the reach of its arc is rejected
+    // with the minimum radius. The strip between them keeps a millimetre at least: with none the junction is
+    // already an overlap, so the threshold is a millimetre past the sum.
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(0, true)]
+    [InlineData(-1, true)]
+    [InlineData(-2_000, true)]
+    public void KinkCloserToAJunctionThanTheirCuts_IsRejected(int offsetMm, bool rejected)
+    {
+        var node = new Mm2(100_000, 100_000);
+        var away = (int)CutOfATee(node) + StraightStrokeTests.ReachOfARightTurn() + offsetMm;
+        Mm2[] branch = [node, new(node.X, node.Z + away), new(node.X + 30_000, node.Z + away)];
+        var road = new RoadPlanSection(StraightStroke.Round(branch, Wide, StrokeLimits)!.Stroke, Wide);
+        var plan = new RoadPlan([Straight(Wide), road]);
+
+        var part = Evaluate(plan).Parts[1];
+
+        var reasons = string.Join(", ", part.Reasons.Select(reason => $"{reason.Code} {string.Join(" ", reason.Parameters)}"));
+        Assert.True(rejected == part.Reasons.Any(reason => reason.Code == RoadPlanReasons.MinRadius), reasons);
+        Assert.True(rejected || part.Class == PlanPartClass.Buildable, reasons);
+    }
+
+    // The cut of the branch to the south of a T of three wide roads, long and straight.
+    private static long CutOfATee(Mm2 node)
+    {
+        JunctionBranch[] branches =
+        [
+            new(0, node with { X = node.X - 20_000 }, Wide), new(1, node with { X = node.X + 20_000 }, Wide),
+            new(2, node with { Z = node.Z + 20_000 }, Wide),
+        ];
+        var tee = JunctionBuilder.Build(0, node, branches, RoadRulesOfData.Rules.JunctionShape)!;
+
+        return tee.Branches.ToArray().Single(branch => branch.Axis.SegmentId == 2).Cut;
+    }
+
+    private const int Wide = 4_000;
+
+    private static StraightStrokeLimits StrokeLimits => new(
+        new CurveLimits(MinRadiusMm, RoadRulesOfData.Rules.JunctionShape.ToleranceMm), RoadRulesOfData.Rules.JunctionLimits);
+
+    private static RoadPlanSection Polyline(int widthMm, params Mm2[] points) => new(
+        new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]), widthMm);
 
     private static void AssertFittedWithoutTightArcs(Mm2[] samples)
     {
