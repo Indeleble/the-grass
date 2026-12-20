@@ -91,8 +91,13 @@ public sealed class PlanMeshCache
     /// <param name="cancel">Checked between the pieces, in the worker of the preview (story 062).</param>
     public PlanMesh OfCancellable(PlanPieceSet pieces, int maxEdgeMm, CancellationToken cancel)
     {
-        _ = cancel;
-        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, EarsOf);
+        // Each piece has one ring: the check before its ears is the one between the pieces. A cancelled mesh keeps
+        // the rings it already cut among those of the last one, and they are still the ears of those rings.
+        var mesh = PlanPieceMesh.Of(pieces, maxEdgeMm, ring =>
+        {
+            cancel.ThrowIfCancellationRequested();
+            return EarsOf(ring);
+        });
 
         // Only the rings of the last mesh are kept, so a long drawing does not make the cache grow.
         (_kept, _used) = (_used, _kept);
