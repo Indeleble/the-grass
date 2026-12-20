@@ -258,6 +258,55 @@ public sealed class RoadPlanPiecesTests
             pieces, new([M(60, 100), M(77, 100)], Wide), new([M(80, 100), M(100, 100)], Path), new([M(103, 100), M(120, 100)], Wide));
     }
 
+    // CA-H038-12: the network the plan of caminomal2.png leaves gives the pieces of the plan, under its own
+    // identifiers.
+    [Fact]
+    public void NetworkOfTheConfirmedPlan_GivesThePiecesOfThePlan()
+    {
+        var (network, sections) = Caminomal2Built();
+
+        var pieces = RoadPlanPieces.OfNetwork(network, network.All, Rules);
+
+        Assert.Equal(Hash(Of(Caminomal2())), Hash(pieces));
+        var crossing = Assert.Single(pieces.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
+        Assert.Equal(network.Section(sections[0]).End.Value, crossing.Id);
+        Assert.Equal(
+            sections.Select(id => id.Value).Order(),
+            pieces.Pieces.Where(piece => piece.Kind == RoadPieceKind.Strip).Select(piece => piece.Id).Distinct().Order());
+        Assert.All(pieces.Pieces, piece => Assert.Equal((-1, false), (piece.Section, piece.ChangesExisting)));
+    }
+
+    // CA-H038-12: asked for in two sets that share the crossing, the network gives the same pieces, and the
+    // junction they share the same in both.
+    [Fact]
+    public void NetworkAskedInTwoSets_GivesTheSamePiecesAsAtOnce()
+    {
+        var (network, sections) = Caminomal2Built();
+
+        var first = RoadPlanPieces.OfNetwork(network, [sections[0], sections[2]], Rules);
+        var second = RoadPlanPieces.OfNetwork(network, [sections[1], sections[3]], Rules);
+
+        Assert.Equal(Hash(RoadPlanPieces.OfNetwork(network, network.All, Rules)), Hash(first, second));
+        var shared = Assert.Single(first.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
+        Assert.Equal(PositionsOf(first, shared), PositionsOf(second, Assert.Single(second.Pieces, piece => piece.Kind == RoadPieceKind.Junction)));
+        Assert.DoesNotContain(first.Pieces, piece => piece.Kind == RoadPieceKind.Bend);
+    }
+
+    // The sections the plan of CA-H038-2 leaves once built: the zigzag and the path, both split at the crossing.
+    private static (PieceTestNetwork Network, RoadSectionId[] Sections) Caminomal2Built()
+    {
+        var network = new PieceTestNetwork();
+        RoadSectionId[] sections =
+        [
+            network.Add(Wide, M(80, 100), M(100, 100)),
+            network.Add(Wide, M(100, 100), M(120, 100), M(137.32, 110), M(154.64, 100), M(164.64, 117.32), M(164.64, 97.32)),
+            network.Add(Path, M(95, 91.34), M(100, 100)),
+            network.Add(Path, M(100, 100), M(105, 108.66)),
+        ];
+
+        return (network, sections);
+    }
+
     private static ulong Hash(params RoadPieces[] parts) => RoadPieces.CanonicalHash(Rules.JunctionShape.ToleranceMm, parts);
 
     private static RoadPlan Transformed(RoadPlan plan, Func<Mm2, Mm2> move) => Plan([.. plan.Sections.Select(section =>
