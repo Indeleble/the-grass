@@ -45,5 +45,19 @@
 - **`_blocks[at] ?? []`:** reserva una lista por vértice cortado, solo al reconstruir y nunca por fotograma. Se descarta como hallazgo (cubierto por la opción de optimizar de M1).
 - **Ficha honesta:** captura PENDIENTE con lo que debe mirar el usuario. El intermitente ajeno está anotado y las desviaciones están explicadas.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto (previa): CON DEFECTOS
+Hallazgos abiertos (previa): 2
+
+## Repaso (r483-repaso-r478, 2026-12-20; solo `f99fdecc` y `cd6f3e4b`, leyendo, sin compilar)
+- **M1, cerrado.** `AClickThatDrawsAStraightStrokeOf600M_…` (`PlanTriangulationSpeedTests.cs:84-101`) es `Slow`. Crea `after` fuera del cronómetro y usa una caché nueva en cada pasada, con solo `Empty` antes. Así mide la malla entera de un tramo recto nuevo sin nada guardado, que es el peor clic que describía M1. Hace una pasada de calentamiento y toma la mediana de 7. Su aserción es `median < BudgetMs`, y `BudgetMs = 2` cita ADR-0016 D6 y la decisión de la principal (`:21-23`). Las cifras de la ficha cuadran con el código: 1208 vértices que imprime el test, la tabla libre/12/24 hilos y las pasadas en uso normal.
+- **m1, cerrado.** `RingOf` da un índice por posición, y `PlanMeshBuilder` deduplica por índice, no por punto. Por eso `VerticesMm` conserva el punto repetido y el oráculo de la 040 corta el mismo anillo. `GridStrokes_…` ya no filtra. `RingsWithAPointTwice_…` cubre una pieza pellizcada, una muesca y un espolón de ida y vuelta por pieza (semilla 39). Puede fallar de verdad: la ficha anota la mutación de `FirstIn` (excluir por punto), que lo hace fallar en «pinched» mientras `GridStrokes_…` sigue pasando.
+- **Ficha.** CA-H059-3 está `[ ]` PARCIAL, con una tabla honesta y las dos opciones del usuario: (a) aceptar con la máquina libre, (b) la historia de hilos. Es una decisión pendiente, no un defecto de código, y no cuenta como hallazgo. Para pulir al cerrar, no es un hallazgo: el punto «Margen del clic» de Desviaciones y la línea del clic en Verde final conservan cifras de una pasada anterior (0,99 y 1,87 ms). No se contradicen con la tabla, que las abarca (favorable 1,1-2,1 ms).
+- **Intermitencia.** Sí, los tres tests `Slow` de tiempo pueden fallar en la batería completa. xUnit ejecuta en paralelo las clases del ensamblado, y con otra sesión compilando a la vez ya se han medido 2,04-2,07 ms.
+- **Propuesta sin rebajar el listón**, para la historia que resuelva CA-3, no para esta rama:
+  - (1) Poner las clases de medida en una `[Collection]` con `DisableParallelization = true`, para que no compitan con los tests del propio ensamblado.
+  - (2) Medir el tiempo de CPU del hilo en vez del reloj de pared, o tomar el **mínimo** de N pasadas en lugar de la mediana: la carga ajena solo suma tiempo.
+  - (3) Si sigue habiendo ruido, añadir una medida base del mismo run (un corte de referencia fijo) y exigir a la vez la razón y el absoluto.
+  - (1) y (2) mantienen los 2 ms absolutos.
+
+Veredicto: APROBADA
+Hallazgos abiertos: 0
