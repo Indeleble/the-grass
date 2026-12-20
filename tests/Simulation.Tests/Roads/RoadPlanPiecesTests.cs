@@ -295,6 +295,100 @@ public sealed class RoadPlanPiecesTests
         Assert.DoesNotContain(first.Pieces, piece => piece.Kind == RoadPieceKind.Bend);
     }
 
+    // CA-H038-12 (U2; previa r434 M1): three tees 8 m apart fuse into one junction of five branches through the
+    // middle one; asked for from either end, the network gives that junction whole.
+    [Fact]
+    public void ThreeTeesFusedThroughTheMiddle_GiveTheSameJunctionWhicheverSetIsAsked()
+    {
+        var network = new PieceTestNetwork();
+        RoadSectionId[] street =
+        [
+            network.Add(Wide, M(80, 100), M(100, 100)),
+            network.Add(Wide, M(100, 100), M(108, 100)),
+            network.Add(Wide, M(108, 100), M(116, 100)),
+            network.Add(Wide, M(116, 100), M(136, 100)),
+        ];
+        RoadSectionId[] spurs = [.. Enumerable.Range(0, 3).Select(i => network.Add(Wide, M(100 + (8 * i), 100), M(100 + (8 * i), 80)))];
+
+        var west = RoadPlanPieces.OfNetwork(network, [spurs[0], street[0], street[1]], Rules);
+        var east = RoadPlanPieces.OfNetwork(network, [spurs[2], street[3]], Rules);
+        var middle = RoadPlanPieces.OfNetwork(network, [spurs[1], street[2]], Rules);
+
+        var whole = RoadPlanPieces.OfNetwork(network, network.All, Rules);
+        var junction = Assert.Single(whole.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
+        foreach (var part in new[] { west, east, middle })
+        {
+            var same = Assert.Single(part.Pieces, piece => piece.Kind == RoadPieceKind.Junction);
+            Assert.Equal((junction.Id, PositionsOf(whole, junction)), (same.Id, PositionsOf(part, same)));
+        }
+
+        Assert.Equal(Hash(whole), Hash(west, east, middle));
+    }
+
+    // CA-H038-12 (previa r434 M2): an arc split by a path and built keeps its chords as the points of its stroke;
+    // they are not bends, so the network gives the pieces of the plan.
+    [Fact]
+    public void NetworkOfASplitArc_GivesThePiecesOfThePlan()
+    {
+        var arc = new RoadPlanSection(
+            new Stroke([new(M(80, 100)), new(M(120, 100))], [new Primitive(2_000)]), Wide);
+        var axis = RoadPlanTopology.SampleAxis(arc.Stroke);
+        var middle = axis.Length / 2;
+        var crossing = axis[middle];
+        var plan = Plan(arc, Road(Path, crossing with { Z = 90_000 }, crossing with { Z = 110_000 }));
+        var network = new PieceTestNetwork();
+        network.Add(Wide, axis[..(middle + 1)]);
+        network.Add(Wide, axis[middle..]);
+        network.Add(Path, crossing with { Z = 90_000 }, crossing);
+        network.Add(Path, crossing, crossing with { Z = 110_000 });
+
+        var built = RoadPlanPieces.OfNetwork(network, network.All, Rules);
+
+        Assert.DoesNotContain(built.Pieces, piece => piece.Kind == RoadPieceKind.Bend);
+        Assert.Equal(Hash(Of(plan)), Hash(built));
+    }
+
+    // CA-H038-9 with a network (previa r434 M3): the parts of a road of the network the plan splits keep their
+    // identifiers when a far section is added at the end of the plan.
+    [Fact]
+    public void FarSectionAddedAtTheEnd_LeavesThePartsOfASplitRoadAsTheyWere()
+    {
+        var network = new PieceTestNetwork();
+        network.Add(Wide, M(60, 100), M(140, 100));
+        var plan = Plan(Road(Wide, M(100, 80), M(100, 120)));
+        var before = Of(plan, network);
+
+        var after = Of(Plan([.. plan.Sections, Road(Wide, M(300, 300), M(340, 300))]), network);
+
+        foreach (var piece in before.Pieces.Where(piece => piece.Section < 0))
+        {
+            var same = Assert.Single(after.Pieces, other => (other.Kind, other.Id, other.Index) == (piece.Kind, piece.Id, piece.Index));
+            Assert.Equal(PositionsOf(before, piece), PositionsOf(after, same));
+        }
+    }
+
+    // ADR-0017 D9 (previa r434 m3): a new tee 8 m from a tee of the network fuses with it, and the strips of the
+    // network that reach the fused platform come with the plan, marked as changing it.
+    [Fact]
+    public void NewTeeFusedWithATeeOfTheNetwork_BringsItsStripsMarked()
+    {
+        var network = new PieceTestNetwork();
+        network.Add(Wide, M(70, 100), M(104, 100));
+        network.Add(Wide, M(104, 100), M(130, 100));
+        network.Add(Wide, M(104, 100), M(104, 120));
+        var plan = Plan(Road(Wide, M(96, 100), M(96, 80)));
+
+        var pieces = Of(plan, network);
+
+        var existing = pieces.Pieces.Where(piece => piece.Kind == RoadPieceKind.Strip && piece.Section < 0).ToList();
+        // (70; 100) to the new node, and the two other branches of the old tee; the part between both nodes lies
+        // under the fused platform.
+        Assert.Equal(3, existing.Count);
+        Assert.All(existing, piece => Assert.True(piece.ChangesExisting));
+        AssertPartition(
+            pieces, [.. Drawn(plan), new([M(70, 100), M(130, 100)], Wide), new([M(104, 100), M(104, 120)], Wide)]);
+    }
+
     // The sections the plan of CA-H038-2 leaves once built: the zigzag and the path, both split at the crossing.
     private static (PieceTestNetwork Network, RoadSectionId[] Sections) Caminomal2Built()
     {
