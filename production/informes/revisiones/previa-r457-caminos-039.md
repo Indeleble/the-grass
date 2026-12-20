@@ -1,0 +1,62 @@
+# Revisión previa: sesion/r457-caminos-039 (historia 039, quiebros redondeados con el radio mínimo)
+
+> **Revisor**: r458-previa-r457 (solo lectura) · **Fecha**: 2026-12-20 · **Diff**: `main...sesion/r457-caminos-039` (10 commits, `8aafda50..403f6460`)
+
+## Filtro sin modelo
+- `comprobar-premisas.ps1` en `src/Simulation/Geometry`, `src/Simulation/Roads` y `src/Presentation/Tools`: sin hallazgos.
+- `validar-docs.ps1`: 1063 archivos, 0 errores, 0 avisos.
+- Batería: no se ha repetido. Vale el verde de la ficha (Simulation 8836, Presentation 1884).
+- Una sola comprobación ejecutada (permitida por el prompt): una sonda C# contra el `TheGrass.Simulation.dll` ya compilado de la rama. Llama a `StraightStroke.Round` y a `StraightStroke.Classify` sobre el trazo (0;0) → (20 000;0) → 20 m más allá con desvíos de 1,0° a 3,0°. Resultado en el hallazgo S1.
+
+## Hallazgos
+
+**S1 (serio) — Un quiebro de desvío pequeño se «redondea» con flecha 0, y el evaluador rechaza ese mismo resultado con `min_radius`.** `src/Simulation/Geometry/StraightStroke.cs:103` acepta cualquier `Fillet.Round`. Pero `ArcFromTangent.Sagitta` trunca hacia cero (`ArcFromTangent.cs:190`) y `Biarc.Arc` divide a la mitad (`Biarc.cs:124-125`), así que con una flecha real menor de 0,5 mm la «curva» sale con flecha 0. Esa parte se marca `IsAdjusted`. El clic sale del eje y quedan dos vértices nuevos, S y E, a unos 50 mm del quiebro, cada uno con la mitad del desvío. `RoadPlanLimits.KinkReasonsOf` (`RoadPlanLimits.cs:68`) ve allí tres rectas seguidas, y S queda a unos 4·flecha de la cuerda: más de 1 mm, así que es `Kink` y da **No construible `min_radius`**.
+- Medido con la sonda, radio 3 m, tolerancia 1 mm, tramos de 20 m: con 1,5°, 1,6° y 1,7° las flechas salen `[0,0,0]` y queda 1 quiebro para el evaluador. Con 1,0-1,4° el resultado es alineado y no se rechaza; desde 1,8° la flecha sale 1 y el resultado es correcto.
+- Entrada concreta: `(0;0) → (20 000;0) → (39 993;524)`, 1,5°.
+- Por qué es serio: un clic a mano en una carretera «recta» se aparta unos 26-30 cm cada 20 m, y eso basta para caer en esa franja. La herramienta dice «ajustada» y el evaluador «curva demasiado cerrada». La regla 2 y CA-H039-1/3 dicen que la herramienta la abre, y el evaluador solo rechaza lo que la herramienta no pudo redondear.
+- Arreglo sugerido, en `StraightStroke.cs`, sin números nuevos: no aceptar un arco de flecha 0 cuyos vértices nuevos no sean `Aligned` con `Classify`, y seguir agrandando el radio (o probar con el siguiente). La alternativa es tratar ese quiebro como alineado y dejar el clic.
+- Test antes: la entrada de 1,5° (o un barrido de 1,0° a 3,0° con paso de 0,1°). Aserción: `RoadPlanLimits` no da `min_radius` sobre `Round(puntos)`, y ninguna parte marcada como ajustada tiene flecha 0.
+
+**M1 (medio) — El test de propiedad no es vacuo, pero no puede ver S1.** `tests/Simulation.Tests/Geometry/StraightStrokeTests.cs:159-237`.
+- Sí genera casos degenerados: vuelta exacta, colineales hacia delante, tramos de 1 a 4 mm y dos giros de 135° cuyos alcances (2 × 7,2 m) no caben en una diagonal de 14,1 m. Sus aserciones pueden fallar: un lanzamiento o un hash I7 distinto.
+- Pero la rejilla de 10 m solo produce desvíos múltiplos de 45° más los desvíos minúsculos de los empujones de 3 mm. Nunca cae en la franja de 1 a 3°.
+- Y nunca evalúa el trazo redondeado: falta la propiedad que une las dos mitades de la historia, «`RoadPlanLimits.ReasonsOf(Round(p))` solo da `min_radius` o `junction_angle` en los quiebros que `Round` dejó sin redondear». Tampoco comprueba que los extremos no se mueven.
+- Arreglo: añadir esa propiedad, con desvíos aleatorios de grano fino (por ejemplo, el punto final girado de 0 a 180° con paso de 0,1°) además de la rejilla.
+
+**m1 (menor) — Un punto alineado justo antes de un quiebro le quita el sitio al arco.** `StraightStroke.cs:103` y `Biarc.cs:45`: el sitio es solo el tramo hasta el clic vecino, aunque ese clic esté alineado.
+- Escenario: `(0;0) → (17 500;0)` (alineado) `→ (20 000;0) → (20 000;20 000)`. El tramo de 2,5 m es menor que el alcance de 3 m del giro de 90°, así que el quiebro queda sin redondear y sale `min_radius`.
+- Lo permite la herramienta: la separación mínima entre clics es de 2 m, y el alcance es de 3 m a 90° y de 5,2 m a 120°.
+- Cumple la letra de CA-H039-3 («tramos más cortos que el alcance»), pero no el espíritu de la regla 2: en la recta hay sitio.
+- Opciones: que el sitio cruce los vértices `Aligned` (el arco se traga el clic alineado, que está a menos de la tolerancia de la recta), o descartarlo con el motivo escrito («cada clic es un nodo»).
+
+**m2 (menor) — El test de CA-8 no fija el motivo del rechazo.** `tests/Simulation.Tests/Roads/RoadPlanLimitsTests.cs:196` acepta `overlap` o `min_radius` en cualquier fila. Hoy el motivo es `overlap` (está en la ficha); si cambiara en silencio, el test no lo vería. Basta con exigir `overlap` en las filas rechazadas.
+
+**m3 (menor) — `StraightStroke.Classify` tiene 5 parámetros** (`StraightStroke.cs:51`). El umbral de `.claude/rules/codigo.md` es 4, y la excepción no está justificada en la revisión de la ficha. Hay que justificarla en «Revisión de código» o agrupar `widthMm` con los límites.
+
+## Comprobado sin hallazgo
+- **(1) Redondeo:**
+  - Los extremos no se mueven: `Distinct` conserva el primero y el último, y `Built` empieza en `points[0]`. Un arco que llega al extremo empieza en él.
+  - Todo se decide con enteros (`Int128` y `UInt256`); los flotantes solo están en los tests.
+  - Si el arco no cabe, el quiebro se queda como polilínea y se rechaza.
+  - `DropOverlapping` quita los dos arcos que se pisan. Si hay tres quiebros seguidos, el resultado depende del orden, pero siempre queda alguno sin arco y se rechaza, así que la clase es coherente.
+  - Puntos repetidos: se descartan.
+- **(2) Orden:** primero el ángulo (`Classify` → `JunctionLimits.CheckAngles`, la misma función de las uniones, con su apertura por la tolerancia), después el sitio. 180° exactos y la vuelta corta dan `TooSharp`; 0° hacia delante, `Aligned`. Hay tests en el límite (150° y 160° admitidos; 155° y 170° no).
+- **(3) Evaluador:** una recta seguida de otra recta sin arco da `min_radius` (parte `i`) o `junction_angle` (`i`, `i+1`).
+- **(4) Decisiones aplicadas:**
+  - Dos quiebros juntos: ninguno se redondea y se rechazan con `min_radius`. Se acepta en el umbral (0) y se rechaza 1 mm por debajo.
+  - CA-8, quiebro pegado a una unión: se cumple en espíritu. Se rechaza y no se absorbe en la unión, sin números nuevos. El umbral es corte + alcance + 1 mm (se acepta) frente a corte + alcance (se rechaza), probado a 90° y 45°, con 1 mm y 2 m por debajo.
+  - «Ajustada» vía `AdjustedParts`: aceptable, porque mostrarla es de la 041.
+- **(6) Proceso:**
+  - TDD: cada `test(...)` va antes de su `feat(...)`. Lo que no tiene fallo inicial (CA-8 y la propiedad) está declarado en la ficha.
+  - 5 archivos de producción, como permite la ficha.
+  - Sin números de diseño: el radio sale de `Types[TypeId]`.
+  - El hash de la partida no cambia (día 1 12:00 `b8dd4e089ab7259d`).
+
+## Observaciones para la principal (no cuentan como hallazgos)
+- **I6:** `pruebas.md:293` no fija ninguna tolerancia; dice «radio ≥ mínimo, un quiebro se redondea con ese radio». El «± tolerancia» viene de la redacción de CA-H039-1. No hace falta tocar `pruebas.md`: basta con corregir CA-H039-1 en la ficha, con la medida que usa el test (flecha a ≤ 1 mm de la del radio mínimo, y radio ≥ mínimo). La medida es correcta.
+- **`StraightStrokeLimits` repetido** (`RoadPlanController.cs:114` y `RoadPlanLimits.cs:35-39`): es aceptable en esta rama, porque unificarlo exige un sexto archivo (`RoadPlan.cs`). Se propone una deuda EXACTA en esos dos archivos, con este disparador: que la 051 toque el controlador. El riesgo es que la herramienta redondee con unos límites y el evaluador mida con otros.
+- `[PREGUNTA]` **Quiebro sobre un nodo existente:** un vértice interior que cae justo en un nodo de la red (por ejemplo, en una orden de un mod) se redondea y sale del nodo, o se rechaza con `min_radius` si no cabe; en `main` era una unión. La herramienta no tiene imán, así que hoy solo pasa en las órdenes. Coincide con la decisión de CA-8 (quiebro a distancia 0 de una unión), pero conviene confirmarlo.
+- Fuera de alcance, ya existía antes de la rama: el evaluador no mira los quiebros entre una recta y un arco, ni entre dos arcos, que no son tangentes. Solo pueden llegar en las órdenes de mods.
+
+Veredicto: CON DEFECTOS
+Hallazgos abiertos: 5
