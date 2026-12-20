@@ -370,6 +370,32 @@ public sealed class EditRoadTests
         Assert.Equal(untouched, game.HashOf(other));
     }
 
+    // CA-H057-2: a stroke that comes back onto itself, C→A→B→A→D or C→A→B→E→D with E between A and B, split
+    // where it passes twice keeps every vertex in its two parts, where the stroke walks.
+    [Theory]
+    [MemberData(nameof(TurningBackCuts))]
+    public void SplitSection_WhereAStrokeTurnsBackOntoItself_KeepsEveryVertexInItsParts(Mm2[] stroke, Mm2 cut)
+    {
+        var game = new Game();
+        var divided = game.Laid(stroke);
+
+        var outcome = game.Send(new SplitSectionCommand(divided, cut));
+
+        Assert.True(outcome.Applied);
+        var parts = game.Network.SectionIds.Where(id => id.Value > divided.Value).Select(game.Network.Axis).ToList();
+        Assert.Equal(2, parts.Count);
+        Assert.Equal([.. stroke[..2], cut, .. stroke[2..]], [.. parts[0].ToArray(), .. parts[1].ToArray()[1..]]);
+    }
+
+    public static TheoryData<Mm2[], Mm2> TurningBackCuts => new()
+    {
+        { [new(80_000, 100_000), Centre, new(110_000, 100_000), Centre, new(100_000, 120_000)], new(105_000, 100_000) },
+        {
+            [new(80_000, 100_000), Centre, new(110_000, 100_000), new(104_000, 100_000), new(104_000, 120_000)],
+            new(107_000, 100_000)
+        },
+    };
+
     // CA-H031-2: on a fixed grade the height of the section there is the linear one.
     [Fact]
     public void SplitSection_OnAFixedGrade_TheNodeTakesTheLinearHeight()
@@ -860,6 +886,18 @@ public sealed class EditRoadTests
             RoadNodeId start, RoadNodeId end, RoadProfileMode profile = RoadProfileMode.FollowTerrain, int typeId = 0)
         {
             var id = Network.AddSection(Draft(this, Network.AddRoad(), start, end, profile, typeId));
+            Network.Transition(id, RoadSectionState.UnderConstruction);
+            Network.Transition(id, RoadSectionState.Built);
+            return id;
+        }
+
+        // A built section straight between each two points, on a road of its own.
+        public RoadSectionId Laid(params Mm2[] points)
+        {
+            var stroke = new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]);
+            var id = Network.AddSection(new(
+                Network.AddRoad(), Node(points[0]), Node(points[^1]), 0, Width, RoadPlanMode.Straight,
+                RoadProfileMode.FollowTerrain, stroke));
             Network.Transition(id, RoadSectionState.UnderConstruction);
             Network.Transition(id, RoadSectionState.Built);
             return id;
