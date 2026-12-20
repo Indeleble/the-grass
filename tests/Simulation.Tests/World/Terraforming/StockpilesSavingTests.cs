@@ -243,8 +243,13 @@ public sealed class StockpilesSavingTests
             () => outcrops.ImportState(new CanonicalReader(saved), version, new Context()));
     }
 
-    private static Stockpiles New() => new(
-        new ResourceState(ResourceFixtures.Catalogue()).Sites,
+    private static Stockpiles New() => New(new RecordedClosures());
+
+    private static Stockpiles New(RecordedClosures closures) => New(new ResourceState(ResourceFixtures.Catalogue()), closures);
+
+    private static Stockpiles New(ResourceState resources, RecordedClosures closures) => new(
+        resources.Sites,
+        closures,
         TerraformingSamples.Parameters,
         visibleMinDepthM: 0.05);
 

@@ -345,7 +345,7 @@ public class RoadPlanControllerTests
 
     private static T[] Filled<T>(T value) => Enumerable.Repeat(value, Cells).ToArray();
 
-    private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), Parameters, 0);
+    private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), new NoClosures(), Parameters, 0);
 
     private static TerraformingParameters Parameters => new()
     {
@@ -452,6 +452,14 @@ public class RoadPlanControllerTests
         public IPlayerCommandBatch BeginBatch() => throw new NotSupportedException();
 
         public bool TryWithdraw(CommandTicket ticket) => true;
+    }
+
+    // Nothing here is loaded.
+    private sealed class NoClosures : ILoadedWalkingClosures
+    {
+        public void CloseToWalkingOnLoad(ReadOnlySpan<CellIndex> cells)
+        {
+        }
     }
 
     private sealed class NoAudit : IResourceAudit

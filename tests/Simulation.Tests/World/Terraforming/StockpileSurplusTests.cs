@@ -293,7 +293,7 @@ public class StockpileSurplusTests
         {
             _terrain = Flat(top);
             _resources = new ResourceState(SurplusDoubles.Catalogue, _audit);
-            Stockpiles = new Stockpiles(Sites, TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+            Stockpiles = new Stockpiles(Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
             var types = new CommandTypeRegistry();
             StockpileCommands.Register(types, new LotVariantCodec(SurplusDoubles.Catalogue));
             ApplySegment.Register(types);

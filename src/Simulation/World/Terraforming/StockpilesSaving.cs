@@ -33,9 +33,8 @@ public sealed partial class Stockpiles : ISavableState
         Restore(rows);
     }
 
-    public void RebuildDerived(ILoadContext context)
-    {
-    }
+    // What a stockpile holds closes its cells (OccupancyOf); the bit is not saved, being derived (ADR-0008 D10).
+    public void RebuildDerived(ILoadContext context) => _closures.CloseToWalkingOnLoad([.. ClosedCells()]);
 
     private SavedRows CopyRows()
     {
