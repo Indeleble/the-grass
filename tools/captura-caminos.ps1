@@ -14,7 +14,8 @@ param(
     [switch]$AprobarTodo,
     [switch]$SinCompilar,
     [string]$Resolucion = "1280x720",
-    [string]$Semilla = "development"
+    [string]$Semilla = "development",
+    [int]$TopeMinutos = 15
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,12 +35,14 @@ if ($Aprobar.Count -gt 0 -or $AprobarTodo) {
     if (-not (Test-Path $carpeta)) { Write-Host "No existe la carpeta de la ultima ejecucion: $carpeta"; exit 2 }
     New-Item -ItemType Directory -Force $referencias | Out-Null
     $ids = if ($AprobarTodo) {
-        Get-ChildItem $carpeta -Filter "*.png" | Where-Object { $_.Name -notmatch '\.reference\.png$' } | ForEach-Object { $_.BaseName }
+        Get-ChildItem $carpeta -Filter "*.png" | Where-Object { $_.Name -notmatch "\.(reference|game)\.png$" } | ForEach-Object { $_.BaseName }
     } else { $Aprobar }
     foreach ($id in $ids) {
         $origen = Join-Path $carpeta "$id.png"
         if (-not (Test-Path $origen)) { Write-Host "No existe la captura $id en $carpeta"; exit 2 }
         Copy-Item $origen (Join-Path $referencias "$id.png") -Force
+        $segunda = Join-Path $carpeta "$id.game.png"
+        if (Test-Path $segunda) { Copy-Item $segunda (Join-Path $referencias "$id.game.png") -Force }
         Write-Host "Aprobada: $id"
     }
     exit 0
@@ -62,9 +65,14 @@ $salida = Join-Path $autoDir (Get-Date -Format "yyyy-MM-dd-HHmmss")
 New-Item -ItemType Directory -Force $salida | Out-Null
 $args = @("--path", $proyecto, "--resolution", $Resolucion, "--", "--road-scenarios", "--seed", $Semilla, "--road-scenarios-out", $salida)
 if ($Escenario -ne "") { $args += "--road-scenario=$Escenario" }
-$p = Start-Process -FilePath $godot -ArgumentList $args -PassThru -Wait `
+$p = Start-Process -FilePath $godot -ArgumentList $args -PassThru `
     -RedirectStandardOutput (Join-Path $salida "godot-salida.txt") -RedirectStandardError (Join-Path $salida "godot-error.txt")
 Set-Content -Path $ultima -Value $salida -NoNewline
+if (-not $p.WaitForExit($TopeMinutos * 60 * 1000)) {
+    Stop-Process -Id $p.Id -Force
+    Write-Host "El juego no termino en $TopeMinutos minutos: cortado (salida 2). Carpeta: $salida"
+    exit 2
+}
 
 $resumen = Join-Path $salida "resumen.md"
 if (Test-Path $resumen) { Get-Content $resumen | Select-Object -First 15 } else { Write-Host "El juego no escribio resumen.md (mira $salida\godot-error.txt)." }
