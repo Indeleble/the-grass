@@ -156,7 +156,7 @@ public partial class RoadScenarioRunner : Node
 
         var timedOut = IsWorking(world);
         var first = Capture(set.Tolerance, scenario.Id);
-        var second = (Verdict: ScenarioVerdict.Matches, Text: string.Empty);
+        var second = (Verdict: ScenarioVerdict.Matches, Detail: string.Empty);
         if (scenario.SecondCamera is { } camera)
         {
             for (var frame = 0; frame < set.SettleFrames; frame++)
@@ -166,7 +166,7 @@ public partial class RoadScenarioRunner : Node
             }
 
             second = Capture(set.Tolerance, $"{scenario.Id}.{camera.Id}");
-            second.Text = $"{camera.Id}: {second.Text}";
+            second.Detail = $"{camera.Id}: {second.Detail}";
         }
 
         Record(set, world, scenario, timedOut, [first, second]);
@@ -254,7 +254,7 @@ public partial class RoadScenarioRunner : Node
         new((float)x, world.Ground.HeightAt(new WorldPoint((float)x, (float)z)), (float)z);
 
     private void Record(
-        RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario, bool timedOut, (ScenarioVerdict Verdict, string Text)[] images)
+        RoadScenarioSet set, RoadScenarioSetup world, RoadScenario scenario, bool timedOut, (ScenarioVerdict Verdict, string Detail)[] images)
     {
         var state = PlanStateDump.Of(world.Marks.Marks, world.Marks.Pieces, world.Marks.PiecesFailure);
         File.WriteAllText(Path.Combine(_out, scenario.Id + ".json"), PlanStateDump.ToJson(state));
@@ -264,12 +264,12 @@ public partial class RoadScenarioRunner : Node
             numbers.Count > 0 ? ScenarioVerdict.Differs : ScenarioVerdict.Matches,
             timedOut ? ScenarioVerdict.TimedOut : ScenarioVerdict.Matches]);
         string[] wait = timedOut ? [$"still working after {set.MaxWaitFrames} frames"] : [];
-        var detail = string.Join("; ", [.. images.Select(image => image.Text).Where(text => text.Length > 0), .. numbers, .. wait]);
+        var detail = string.Join("; ", [.. images.Select(image => image.Detail).Where(text => text.Length > 0), .. numbers, .. wait]);
         _report!.Add(scenario.Id, verdict, detail);
         GD.Print($"road scenarios: {scenario.Id} {verdict}: {detail}");
     }
 
-    private (ScenarioVerdict Verdict, string Text) Capture(ImageTolerance tolerance, string name)
+    private (ScenarioVerdict Verdict, string Detail) Capture(ImageTolerance tolerance, string name)
     {
         var capture = GetViewport().GetTexture().GetImage();
         capture.Convert(Image.Format.Rgba8);
@@ -285,7 +285,7 @@ public partial class RoadScenarioRunner : Node
     }
 
     // A capture without an approved reference is not a match (finding 3); with approval it becomes the reference.
-    private (ScenarioVerdict Verdict, string Text) ImageVerdict(ImageTolerance tolerance, string name, Image capture, string capturePath)
+    private (ScenarioVerdict Verdict, string Detail) ImageVerdict(ImageTolerance tolerance, string name, Image capture, string capturePath)
     {
         var path = Path.Combine(_root, ReferencesFolder, name + ".png");
         if (!File.Exists(path))
