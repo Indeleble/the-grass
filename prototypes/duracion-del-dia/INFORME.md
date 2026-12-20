@@ -89,3 +89,17 @@ Valores orientativos para la especificación de `partida/tiempo`. Llegan a `data
 - [PREGUNTA] Qué velocidades ofrece el juego (el prototipo usó 1x, 3x, 10x, 25x y 50x) y si la más alta basta para que las generaciones se vean.
 - [PREGUNTA] Si el paso de la simulación del agua coincide con el día de juego o lleva su propio paso (afecta a hidrología y al spike R-04).
 - [PREGUNTA] El prototipo no midió lo que puede durar una partida en horas reales; hará falta para fijar el alcance de las generaciones.
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Especificación: `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada); ADR-0002. Historias de `production/stories/bucle-y-hash/` salvo que se diga otra cosa.
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| T1 | Duración del día a 1x: 4 min en el prototipo; 600 s por decisión del usuario del 2026-11-30 (tras `vida-de-un-colono`) | `partida/tiempo/especificacion.md:83` (regla 6, `duracion_dia_real_s`); `data/game/time/presentation.jsonc` (`day_real_s`) | bucle-y-hash | 014, 015 | A |
+| T2 | 15 días por estación, año de 60 | `partida/tiempo/especificacion.md:57` (regla 2); `data/game/time/time.jsonc` (`days_per_season`) | bucle-y-hash | 002, 003 | A |
+| T3 | Noche acelerada y trabajo «algo reducido»: el día a 1x se reparte en franjas con peso; solo a 1x. La `[PREGUNTA]` de cuánto se reduce el trabajo la cierran los pesos propuestos de la regla 6 | `partida/tiempo/especificacion.md:82-87` (regla 6, F1); `data/game/time/day_bands.jsonc` | bucle-y-hash | 014, 015 | A |
+| T4 | Velocidades: el prototipo probó 1x–50x; quedan pausa, 0,1x, 0,25x, 1x, 5x y 50x | `partida/tiempo/especificacion.md:88` (regla 7); `presentation.jsonc` (`speeds`) | bucle-y-hash | 014, 015 | A |
+| T5 | Edad y crecimiento acoplados al calendario (un año de vida por año de calendario) | `partida/tiempo/especificacion.md:81` (regla 5); `colonos/ciclo-de-vida` | ciclo-de-vida | 006 | A |
+| T6 | Hidrología pasa de 90 a 15 días por estación sin cambiar los totales por estación (tasas lentas × `factor_calendario`) | `partida/tiempo/especificacion.md:73-79` (reglas 3-4, invariante); `agua/hidrologia/especificacion.md` | bucle-y-hash; hidrologia | bucle-y-hash 003; hidrología 037 (CA-28, Lista) | A |
+| T7 | `[PREGUNTA]` del paso del agua frente al día de juego: el agua es un proceso por paso de la fase 2 | ADR-0002 (fases); ADR-0001, nota del 2026-11-30 | bucle-y-hash; hidrologia | bucle-y-hash 007; hidrología 015 | A |
+| T8 | `[PREGUNTA]` duración de una partida en horas reales y objetivo de coste de la velocidad máxima: el usuario la aplazó hasta medir rendimiento | `partida/tiempo/especificacion.md:538` (pregunta abierta 3) | bucle-y-hash | ninguna: se responde con un spike de rendimiento, no con una historia | D (motivo: no es una decisión del prototipo, que no la midió; sigue abierta como pregunta 3 de la especificación) |
