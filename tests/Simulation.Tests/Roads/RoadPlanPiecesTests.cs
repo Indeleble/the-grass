@@ -48,7 +48,8 @@ public sealed class RoadPlanPiecesTests
         var corner = pieces.Vertices.IndexOf(M(80, 98));
         var astray = pieces with { Vertices = pieces.Vertices.SetItem(corner, M(60, 80)) };
 
-        Assert.ThrowsAny<XunitException>(() => AssertPartition(astray, Drawn(plan)));
+        var failure = Assert.ThrowsAny<XunitException>(() => AssertPartition(astray, Drawn(plan)));
+        Assert.Contains("far from every road", failure.Message, StringComparison.Ordinal);
     }
 
     // CA-H038-5 (TD-245): a section with a junction at both ends has a single strip.

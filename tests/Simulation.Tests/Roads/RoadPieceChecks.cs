@@ -30,14 +30,25 @@ internal static class RoadPieceChecks
         Assert.Equal(edges.Count, edges.Distinct().Count());
         AssertNoEdgesMeet(pieces, edges);
         AssertBorder(pieces, edges);
+        AssertNearTheRoads(pieces, roads);
         foreach (var road in roads)
         {
             AssertBandCovered(pieces, road);
         }
     }
 
-    /// <summary>How many closed loops the edges of the border make.</summary>
-    public static int BorderLoops(RoadPieces pieces) => pieces.Border.IsEmpty ? 0 : 1;
+    /// <summary>How many closed loops the edges of the border make, joined at the vertices they share.</summary>
+    public static int BorderLoops(RoadPieces pieces)
+    {
+        var label = Enumerable.Range(0, pieces.Vertices.Length).ToArray();
+        int Root(int vertex) => label[vertex] == vertex ? vertex : label[vertex] = Root(label[vertex]);
+        foreach (var edge in pieces.Border)
+        {
+            label[Root(edge.From)] = Root(edge.To);
+        }
+
+        return pieces.Border.SelectMany(edge => new[] { edge.From, edge.To }).Select(Root).Distinct().Count();
+    }
 
     /// <summary>The pieces whose contour winds round the point.</summary>
     public static List<RoadPiece> Containing(RoadPieces pieces, Mm2 point) =>
@@ -84,12 +95,32 @@ internal static class RoadPieceChecks
         }
     }
 
+    // Every edge of the border is an edge of a piece, and the border closes: as many edges leave each vertex as
+    // reach it.
     private static void AssertBorder(RoadPieces pieces, List<RoadPieceEdge> edges)
     {
-        var present = edges.ToHashSet();
-        var expected = edges.Where(edge => !present.Contains(new(edge.To, edge.From))).ToList();
+        Assert.Subset(edges.ToHashSet(), pieces.Border.ToHashSet());
+        Assert.NotEmpty(pieces.Border);
+        var leaving = pieces.Border.GroupBy(edge => edge.From).Select(group => (group.Key, group.Count())).Order();
+        var reaching = pieces.Border.GroupBy(edge => edge.To).Select(group => (group.Key, group.Count())).Order();
+        Assert.Equal(leaving, reaching);
+    }
 
-        Assert.Equal(expected, pieces.Border);
+    // No vertex further from every road than its half width, the longest tangent and the corner radius a
+    // junction may reach out along it.
+    private static void AssertNearTheRoads(RoadPieces pieces, DrawnRoad[] roads)
+    {
+        var shape = RoadRulesOfData.Rules.JunctionShape;
+        foreach (var vertex in pieces.Vertices)
+        {
+            var near = roads.Any(road => Enumerable.Range(0, road.Points.Length - 1).Any(k =>
+            {
+                var reach = (road.WidthMm / 2.0) + shape.MaxTangentMm + shape.CornerRadiusMm;
+
+                return SquaredDistanceToSegment(vertex, road.Points[k], road.Points[k + 1]) <= reach * reach;
+            }));
+            Assert.True(near, $"{vertex} is far from every road");
+        }
     }
 
     // Every sample of the band is inside exactly one piece, or on the border between two.
