@@ -10,14 +10,17 @@ namespace TheGrass.Presentation.Tests.Valley;
 /// <summary>CA-H039-3: the profile of «no tool» is written in one place, so the camera and the selector cannot disagree.</summary>
 public sealed class NoToolProfileIdTests
 {
-    // Not a const: the scan below looks for constants and must not find the test's own.
-    private static readonly string Literal = "no_tool";
+    private const string Literal = "no_tool";
+
+    // CameraController is compiled into the test assembly, so the scan must skip the tests' own types.
+    private const string TestsNamespace = "TheGrass.Presentation.Tests";
 
     [Fact]
     public void TheNoToolProfileId_IsDeclaredOnlyOnce()
     {
         var declarations = new[] { typeof(CameraController).Assembly, typeof(ToolSelector).Assembly }
             .SelectMany(assembly => assembly.GetTypes())
+            .Where(type => type.FullName?.StartsWith(TestsNamespace, StringComparison.Ordinal) != true)
             .SelectMany(type => type.GetFields(
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
             .Where(field => field.IsLiteral && field.FieldType == typeof(string)

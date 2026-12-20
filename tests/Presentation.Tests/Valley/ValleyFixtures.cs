@@ -9,7 +9,7 @@ namespace TheGrass.Presentation.Tests.Valley;
 /// <summary>The real data of the camera and the controls, as the game loads them.</summary>
 internal static class ValleyFixtures
 {
-    public static readonly string Profile = ToolSelector.NoToolProfileId;
+    public const string Profile = ToolSelector.NoToolProfileId;
 
     public static ControlsData ControlsData { get; } =
         BaseGameContent.Controls(BaseGameContent.LoadWithPresentation(RepositoryData.Find()));
