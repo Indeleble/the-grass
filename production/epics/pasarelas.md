@@ -27,6 +27,13 @@ Las historias siguen en `production/stories/caminos/` (sus enlaces no se mueven)
 | 010d | La pasarela al construir | Integración | Bloqueada (024a, 024b, 024c, 018, 010c) | 0003, 0016, 0014 | P-R |
 | — | [Montaje 031: las pasarelas en la raíz](../stories/montaje/historia-031-pasarelas-en-la-raiz.md) (es de la épica de montaje; no cuenta en el recuento de esta) | Integración | Bloqueada (épica aplazada; 018, 029c, 029d, 029e, 010d, montaje 019c) | 0029, 0012, 0014, 0016 | — |
 
+## Pendiente
+Decisiones o propuestas que la alimentan y todavía no tienen historia (`.claude/rules/spikes.md`).
+
+| Id | Pendiente | Decisión o fuente (ruta:ancla) | Spike (Destino) | Disparador |
+|---|---|---|---|---|
+| PA1 | `[PREGUNTA]` Guías de alineación en la herramienta Pasarela: «propuesta sin probar» en la especificación; no hay prueba ni decisión del usuario. Se adopta, se prueba o se descarta con su motivo | `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md`, regla 11 (línea 239) | `prototypes/alineacion-trazado/INFORME.md`, `## Destino`, fila L15a | Primera historia de presentación de la herramienta Pasarela (H8 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`) |
+
 ## Orden
 029a → 029b → 029e → 018 → 010d; 029c, 029d, 029f y 029g son independientes entre sí (029c y 029d antes de la 010d).
 
