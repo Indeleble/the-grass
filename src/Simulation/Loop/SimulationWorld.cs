@@ -53,7 +53,7 @@ public sealed class SimulationWorld : ISteppedWorld
     /// state (ADR-0024 D5). Only for the simulation thread: the others go through
     /// <see cref="ISimulationRunner.RunBetweenSteps"/>. Returns false if there was nothing to publish.
     /// </summary>
-    public bool PublishBetweenSteps() => _step.PublishBetweenSteps();
+    internal bool PublishBetweenSteps() => _step.PublishBetweenSteps();
 
     /// <summary>
     /// Every state of the world, in ordinal order of the system ids. Throws

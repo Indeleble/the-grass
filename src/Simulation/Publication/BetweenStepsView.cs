@@ -45,7 +45,7 @@ public sealed class BetweenStepsView : ISimulationView
 
     /// <summary>
     /// Asks first for the publication of an interest that changed in a pause, if none is on its way: interests declared
-    /// meanwhile go in one publication, of the last of them. What the last request threw is thrown here.
+    /// meanwhile go in one publication, of the last of them. What the last request threw is thrown here, once.
     /// </summary>
     public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
     {
@@ -71,7 +71,7 @@ public sealed class BetweenStepsView : ISimulationView
             return;
         }
 
-        Publishing.GetAwaiter().GetResult();
+        ThrowWhatTheLastRequestThrew();
         if (!_isUnpublished || !_isTimeStopped())
         {
             return;
@@ -79,5 +79,14 @@ public sealed class BetweenStepsView : ISimulationView
 
         _isUnpublished = false;
         Publishing = Task.Run(() => _runner.RunBetweenSteps(_world.PublishBetweenSteps));
+    }
+
+    // Once, as the threaded runner does to whoever asked: the view then goes on delivering. The interest is not asked
+    // for again in the pause, so a publisher that keeps failing does not throw every frame; the next step publishes it.
+    private void ThrowWhatTheLastRequestThrew()
+    {
+        var finished = Publishing;
+        Publishing = Task.CompletedTask;
+        finished.GetAwaiter().GetResult();
     }
 }
