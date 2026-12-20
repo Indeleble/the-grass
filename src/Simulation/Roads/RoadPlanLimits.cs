@@ -31,14 +31,9 @@ public static class RoadPlanLimits
         return evaluation.Parts.All(part => part.Class != PlanPartClass.NotBuildable);
     }
 
-    /// <summary>
-    /// The limits a straight stroke of that type is rounded with: its minimum radius, the geometric tolerance
-    /// and the angles of a junction (ADR-0016 D3).
-    /// </summary>
-    public static StraightStrokeLimits StrokeLimitsOf(IRoadRulesReader rules, int typeId)
+    // The limits a straight stroke of that type is rounded with (ADR-0016 D3); the tool reads the same ones.
+    private static StraightStrokeLimits StrokeLimitsOf(IRoadRulesReader rules, int typeId)
     {
-        ArgumentNullException.ThrowIfNull(rules);
-
         return new(
             new CurveLimits(rules.Types[typeId].MinCurveRadiusMm, rules.JunctionShape.ToleranceMm), rules.JunctionLimits);
     }
