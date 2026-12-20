@@ -1,7 +1,8 @@
 # Historia 059: La triangulación del plano no produce tirones en trazos largos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r478-caminos-059
 > **Capa**: Presentación
 > **Tipo**: Lógica (medida con test) + UI
 > **Estimación**: M
@@ -30,6 +31,17 @@ Hilos: si hace falta mover la triangulación fuera del hilo principal, es otra h
 
 ## Dependencias
 - Depende de: 040 integrada. En serie con la 058 por `PlanMarkModel.cs`.
+
+## Evidencias
+### Fallo inicial
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMeshCacheTests|FullyQualifiedName~PlanTriangulationSpeedTests" -m:1`, con la firma `PlanMeshCache` sin caché (cuenta todas las piezas y llama a `PlanPieceMesh.Of`) y el corte de la 040 sin tocar:
+- `TheSamePieces_WithOtherClasses_AreNotTriangulatedAgain` (CA-2): `Assert.Equal()` línea 26: esperado 5, real 10.
+- `OneChangedPiece_IsTheOnlyOneTriangulatedAgain` (CA-2): `Assert.Equal()` línea 50: esperado 6, real 10.
+- `TheWholePlanOf600M_IsTriangulatedWithinTheBudget` (CA-1/3): `Assert.True()`: `86,86 ms for 1340 vertices, over 2 ms`.
+- `AClickOnThePlanOf600M_IsTriangulatedWithinTheBudget` (CA-3): `Assert.True()`: `89,28 ms per click, over 2 ms`.
+- `GridStrokes_AreCutIntoTheSameEars_AsStory040` (CA-1) pasa: es la red de equivalencia contra una copia del corte de la 040 (el oráculo), no puede fallar antes del cambio.
+
+**Línea base:** 160 ms por triangulación, dos por clic (sesión r464, plano de 600 m, 6 piezas, 1858 vértices, prueba temporal descartada). El plano del test es una reconstrucción (zigzag de 4 lados de 150 m con giros de 30° y un cruce en el primero, aristas a 1 m): 5 piezas, 1340 vértices, 87 ms por triangulación.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

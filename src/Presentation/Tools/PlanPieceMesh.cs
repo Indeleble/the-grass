@@ -68,6 +68,23 @@ public static class PlanPieceMesh
 }
 
 /// <summary>
+/// The mesh of the pieces, kept piece by piece while the geometry of each does not change (story 059).
+/// </summary>
+public sealed class PlanMeshCache
+{
+    /// <summary>How many pieces have been cut into ears.</summary>
+    public int Triangulations { get; private set; }
+
+    /// <inheritdoc cref="PlanPieceMesh.Of"/>
+    public PlanMesh Of(PlanPieceSet pieces, int maxEdgeMm)
+    {
+        ArgumentNullException.ThrowIfNull(pieces);
+        Triangulations += pieces.Pieces.Length;
+        return PlanPieceMesh.Of(pieces, maxEdgeMm);
+    }
+}
+
+/// <summary>
 /// The mesh as its pieces are added: each contour with its long edges split, the same way for the two pieces that
 /// share an edge, and cut into ears in whole millimetres, so the triangles cover it exactly.
 /// </summary>

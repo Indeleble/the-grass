@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using TheGrass.Presentation.Tools;
+using TheGrass.Simulation.Geometry;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+/// <summary>
+/// Story 059 (CA-H059-1 and 3): the ears are found without walking the whole contour for each triangle, and they are
+/// the same ears the cut of story 040 found.
+/// </summary>
+public class PlanTriangulationSpeedTests(ITestOutputHelper output)
+{
+    private const int Unsplit = int.MaxValue;
+    private const int CellMm = 1_000;
+    private const int WideMm = 4_000;
+
+    // [PREGUNTA: aplicada la recomendada — data/ has no budget for the plan yet: the one of ADR-0016 D6 (≤ 2 ms of CPU
+    // per frame for the geometry of the plan), here in the test only, until it moves to data/]
+    private const double BudgetMs = 2;
+
+    // Medians of several runs, after a warm one, so one slow run does not decide.
+    private const int Runs = 7;
+
+    // CA-H059-1: over the strokes of the property test of story 040 (fixed seed), every piece is cut into the very
+    // triangles, in the very order, that the cut of story 040 gave; the tie between two ears as short is explicit.
+    [Fact]
+    public void GridStrokes_AreCutIntoTheSameEars_AsStory040()
+    {
+        var random = new Random(39);
+        var compared = 0;
+        for (var trial = 0; trial < 400; trial++)
+        {
+            var points = PlanPieceMeshTests.GridStroke(random);
+            var pieces = PlanPieceMeshTests.PiecesOf(WideMm, [points]);
+            foreach (var piece in pieces.Pieces.Where(piece => piece.Contour.Distinct().Count() == piece.Contour.Length))
+            {
+                var alone = pieces with { Pieces = [piece] };
+                compared += AssertSameEars(PlanPieceMesh.Of(alone, Unsplit), string.Join(" → ", points));
+                compared += AssertSameEars(PlanPieceMesh.Of(alone, CellMm), string.Join(" → ", points));
+            }
+        }
+
+        Assert.True(compared > 1_000, $"Only {compared} pieces compared");
+    }
+
+    // CA-H059-1 and 3: the plan of 600 m the session of story 040 measured (160 ms per triangulation, twice per click),
+    // cut whole into ears with nothing kept, within the budget of a frame.
+    [Fact]
+    public void TheWholePlanOf600M_IsTriangulatedWithinTheBudget()
+    {
+        var pieces = PlanPieceMeshTests.PiecesOf(WideMm, Plan600M());
+
+        var median = MedianMs(() => new PlanMeshCache().Of(pieces, CellMm));
+
+        var vertices = PlanPieceMesh.Of(pieces, CellMm).VerticesMm.Length;
+        output.WriteLine($"Plan of 600 m: {pieces.Pieces.Length} pieces, {vertices} vertices, {median:F2} ms");
+        Assert.True(median < BudgetMs, $"{median:F2} ms for {vertices} vertices, over {BudgetMs} ms");
+    }
+
+    // CA-H059-3: a click that adds a point to the end of the plan of 600 m triangulates it within the budget.
+    [Fact]
+    public void AClickOnThePlanOf600M_IsTriangulatedWithinTheBudget()
+    {
+        var before = PlanPieceMeshTests.PiecesOf(WideMm, Plan600M());
+        var strokes = Plan600M();
+        strokes[0] = [.. strokes[0], new Mm2(strokes[0][^1].X + 20_000, strokes[0][^1].Z)];
+        var after = PlanPieceMeshTests.PiecesOf(WideMm, strokes);
+
+        var median = MedianMs(() =>
+        {
+            var cache = new PlanMeshCache();
+            cache.Of(before, CellMm);
+            var start = Stopwatch.GetTimestamp();
+            cache.Of(after, CellMm);
+            return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        });
+
+        output.WriteLine($"A click on the plan of 600 m: {median:F2} ms");
+        Assert.True(median < BudgetMs, $"{median:F2} ms per click, over {BudgetMs} ms");
+    }
+
+    // A zigzag of four sides of 150 m with turns of 30°, and a road that crosses its first side.
+    private static Mm2[][] Plan600M() =>
+    [
+        [new(100_000, 100_000), new(250_000, 100_000), new(379_904, 175_000), new(509_808, 100_000), new(659_808, 100_000)],
+        [new(175_000, 80_000), new(175_000, 120_000)],
+    ];
+
+    private static double MedianMs(Action run) => MedianMs(() =>
+    {
+        var start = Stopwatch.GetTimestamp();
+        run();
+        return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    });
+
+    private static double MedianMs(Func<double> run)
+    {
+        run();
+        var times = Enumerable.Range(0, Runs).Select(_ => run()).Order().ToList();
+        return times[Runs / 2];
+    }
+
+    // The mesh of one piece has its vertices in the order of its ring: the ring the cut of story 040 is run on.
+    private static int AssertSameEars(PlanMesh mesh, string label)
+    {
+        var expected = Story040EarCutting.Cut(mesh.VerticesMm);
+        var actual = mesh.Parts.SelectMany(part => part.Triangles).ToList();
+        Assert.True(expected.SequenceEqual(actual), $"Other ears than story 040 for {label}");
+        return 1;
+    }
+
+    /// <summary>The cut of story 040 as it was (`PlanPieceMesh.cs` at 516c23ec), the reference of the new one.</summary>
+    private static class Story040EarCutting
+    {
+        public static List<int> Cut(IReadOnlyList<PlanPointMm> vertices)
+        {
+            var (ring, triangles) = (Enumerable.Range(0, vertices.Count).ToList(), new List<int>());
+            if (DoubleArea(vertices, ring) < 0)
+            {
+                ring.Reverse();
+            }
+
+            while (ring.Count > 3 && ShortestEar(vertices, ring) is var at && at >= 0)
+            {
+                triangles.AddRange([ring[(at + ring.Count - 1) % ring.Count], ring[at], ring[(at + 1) % ring.Count]]);
+                ring.RemoveAt(at);
+            }
+
+            if (ring.Count == 3 && Cross(vertices[ring[0]], vertices[ring[1]], vertices[ring[2]]) > 0)
+            {
+                triangles.AddRange(ring);
+            }
+
+            return triangles;
+        }
+
+        private static int ShortestEar(IReadOnlyList<PlanPointMm> vertices, List<int> ring)
+        {
+            var (best, bestLength) = (-1, long.MaxValue);
+            for (var at = 0; at < ring.Count; at++)
+            {
+                var (previous, next) = ((at + ring.Count - 1) % ring.Count, (at + 1) % ring.Count);
+                var length = SquaredDistance(vertices[ring[previous]], vertices[ring[next]]);
+                if (length < bestLength && IsEar(vertices, ring, previous, at, next))
+                {
+                    (best, bestLength) = (at, length);
+                }
+            }
+
+            return best;
+        }
+
+        private static long SquaredDistance(PlanPointMm a, PlanPointMm b) =>
+            ((long)(a.X - b.X) * (a.X - b.X)) + ((long)(a.Z - b.Z) * (a.Z - b.Z));
+
+        private static bool IsEar(IReadOnlyList<PlanPointMm> vertices, List<int> ring, int previous, int at, int next)
+        {
+            var (a, b, c) = (vertices[ring[previous]], vertices[ring[at]], vertices[ring[next]]);
+            if (Cross(a, b, c) <= 0)
+            {
+                return false;
+            }
+
+            for (var index = 0; index < ring.Count; index++)
+            {
+                if (index != previous && index != at && index != next && IsInsideOrOn(a, b, c, vertices[ring[index]]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool IsInsideOrOn(PlanPointMm a, PlanPointMm b, PlanPointMm c, PlanPointMm point) =>
+            Cross(a, b, point) >= 0 && Cross(b, c, point) >= 0 && Cross(c, a, point) >= 0;
+
+        private static long Cross(PlanPointMm origin, PlanPointMm a, PlanPointMm b) =>
+            ((long)(a.X - origin.X) * (b.Z - origin.Z)) - ((long)(a.Z - origin.Z) * (b.X - origin.X));
+
+        private static long DoubleArea(IReadOnlyList<PlanPointMm> vertices, List<int> ring)
+        {
+            var area = 0L;
+            for (var index = 0; index < ring.Count; index++)
+            {
+                area += Cross(default, vertices[ring[index]], vertices[ring[(index + 1) % ring.Count]]);
+            }
+
+            return area;
+        }
+    }
+}
