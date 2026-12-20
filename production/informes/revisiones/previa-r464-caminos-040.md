@@ -62,5 +62,19 @@ Arreglo: añadir a «Qué debe mirar» un cruce en ladera. Si se ve, una histori
 ## Para cerrar
 Arreglar M1, m2, m3 y m4 en la rama, con el test antes. Para M2 y m1 decide la principal, con el motivo escrito. m5 y m6 se arreglan o se descartan con su motivo. Después, repaso de lo cambiado.
 
+Veredicto (previa): CON DEFECTOS · 8 abiertos
+
+## Repaso
+> **Revisor**: r475-repaso-r464 (solo lectura, Opus) · **Fecha**: 2026-12-20 · Commits `bf25de7a`, `f743f71e`, `6d7e9fef`, `a3d53c87`, `78b60141` y la ficha. Sin compilar (verde de la ficha: Simulation 8846, Presentation 1914).
+- **M1 cerrado en el código.** `PieceCutter.Classed` guarda `_cutVersion` también cuando falla, así que no vuelve a cortar en cada fotograma y sí lo intenta de nuevo con la siguiente versión del plano. `CutOf` pone `Failure = null` antes de cortar. El texto del fallo sigue la misma regla que `PreviewQuery.DescriptionOf`. `RoadToolNode` avisa con `PushWarning` solo cuando cambia el texto, y lo vuelve a avisar si el fallo reaparece después de un corte bueno. Las etiquetas se siguen dibujando. El fallo inicial es una aserción real (`Assert.Null` con la excepción de `FailingPieceRules`).
+- **r1 · menor · `PlanMarkModelTests.cs:322-336`: el test no comprueba el «una vez por versión» ni el reintento.** La segunda lectura de `model.Pieces` vuelve por la caché de `Refresh` (`_builtVersion`) y no llega al cortador: `Assert.Equal(calls, rules.Calls)` pasaría igual si `PieceCutter` cortara cada vez. Arreglo: llamar a `model.Show(...)` con la misma versión (marca `_stale`) y comprobar que `Calls` no cambia. Después, cambiar el plano y comprobar que `Calls` sube, es decir, que no se queda roto para siempre.
+- **m2 cerrado.** `ToMesh` devuelve `PlanMesh.Empty` si no hay vértices. El fallo inicial es real (`Sequence contains no elements`).
+- **m3 cerrado.** La propiedad repite cada pieza con `CellMm` y `exact: false`. La ficha dice que pasó a la primera, que era un hueco de cobertura y que no lleva `Slow`: aceptado.
+- **m4 cerrado.** El origen va en `GlobalPosition` y la altura y las UV se leen en `_originM + metros`, así que los padres trasladados ya no afectan. Un giro o una escala de los padres seguiría afectando a los vértices, pero no se da: `Valley.tscn` no tiene transformación, `ValleyView` añade `RoadToolNode` sin moverlo y `RoadToolNode` hace lo mismo con `PlanDrawing`. El comentario de `PlanDrawing.cs` lo dice. Se comprueba en la captura pendiente.
+- **m1 cerrado.** El enum va `Unknown=0 < Buildable < Adjusted < NotBuildable`. `PartsOf` junta la sección de la unión y las de sus ramas, y `Max` ignora las ramas que dan Desconocida (sección -1 en la 046, o una parte sin respuesta). La ficha lo explica con el orden real, y `ABranchWithNoPart_DoesNotLowerTheJunction` falla si se invierte el orden. La confirmación del orden queda para la principal.
+- **m5 descarte aceptado.** El motivo («por clic, nunca por fotograma») no contradice la historia de rendimiento: la ficha da los ~320 ms por clic y propone una historia `Lista` con archivos concretos.
+- **m6 descarte creíble.** Añadir puntos interiores sin dejar vértices colgados exige otro algoritmo (Steiner conforme). El caso queda en «Qué debe mirar» (un cruce en ladera) para la captura.
+- **M2 descarte aceptado.** Pasa a la historia 058 (TD-527), ya en `main` (`08f206f6`).
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 8
+Hallazgos abiertos: 1
