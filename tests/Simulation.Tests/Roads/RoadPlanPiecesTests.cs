@@ -159,6 +159,116 @@ public sealed class RoadPlanPiecesTests
         AssertPartition(pieces, [.. Drawn(plan), new([M(60, 100), M(140, 100)], Wide)]);
     }
 
+    // CA-H038-7 (I7): two builds give one hash, and another plan another one.
+    [Fact]
+    public void Hash_IsTheSameForTwoBuildsAndTellsPlansApart()
+    {
+        var first = Hash(Of(Caminomal2()));
+
+        Assert.Equal(first, Hash(Of(Caminomal2())));
+        Assert.NotEqual(first, Hash(Of(PrototypeCase("t90"))));
+        Assert.NotEqual(Hash(Of(PrototypeCase("t90"))), Hash(Of(PrototypeCase("t30"))));
+    }
+
+    // CA-H038-7 (I8): the zigzag and the path in either order give the same hash; only the provisional
+    // identifiers may differ.
+    [Fact]
+    public void Hash_DoesNotDependOnTheOrderOfTheSections()
+    {
+        var plan = Caminomal2();
+
+        var reversed = Of(Plan([.. plan.Sections.Reverse()]));
+
+        Assert.Equal(Hash(Of(plan)), Hash(reversed));
+    }
+
+    // CA-H038-7 (I10): moved to (3900; 3900) the pieces are the same once moved back.
+    [Fact]
+    public void Translation_GivesTheSamePiecesOnceUndone()
+    {
+        var (dx, dz) = (3_800_000, 3_800_000);
+        var moved = Of(Transformed(Caminomal2(), point => new(point.X + dx, point.Z + dz)));
+
+        var back = moved with { Vertices = [.. moved.Vertices.Select(point => new Mm2(point.X - dx, point.Z - dz))] };
+
+        Assert.Equal(Hash(Of(Caminomal2())), Hash(back));
+    }
+
+    // CA-H038-7 (I10): turned 17° or 90° round (100; 100), the same topology and the same geometry once
+    // turned back, within geometric_tolerance_m.
+    [Theory]
+    [InlineData(17)]
+    [InlineData(90)]
+    public void Rotation_GivesTheSamePiecesOnceUndone(int degrees)
+    {
+        var turn = degrees * Math.PI / 180;
+        var turned = Of(Transformed(Caminomal2(), point => Turned(point, turn)));
+
+        var back = turned with { Vertices = [.. turned.Vertices.Select(point => Turned(point, -turn))] };
+
+        // [PREGUNTA: aplicada la recomendada] Off a right angle the turned plan is not the same plan: its nodes are
+        // rounded to the grid, a tolerance away, before the pieces are drawn and rounded back. Measured: 2 mm.
+        var rounds = degrees % 90 == 0 ? 1 : 2;
+        AssertSameWithin(Of(Caminomal2()), back, rounds * Rules.JunctionShape.ToleranceMm);
+    }
+
+    // CA-H038-9 (ADR-0016 D4): a far section added at the end of the plan leaves the pieces there were as they
+    // were, and a fused junction takes the lowest identifier of its nodes.
+    [Fact]
+    public void FarSectionAddedAtTheEnd_LeavesThePiecesThereWere()
+    {
+        var plan = PrototypeCase("lateral");
+        var before = Of(plan);
+
+        var after = Of(Plan([.. plan.Sections, Road(Wide, M(300, 300), M(340, 300))]));
+
+        foreach (var piece in before.Pieces)
+        {
+            var same = Assert.Single(after.Pieces, other => (other.Kind, other.Id, other.Index) == (piece.Kind, piece.Id, piece.Index));
+            Assert.Equal(PositionsOf(before, piece), PositionsOf(after, same));
+        }
+
+        // The nodes of the plan, in its order: (70; 100), (96; 100), (104; 100)...
+        Assert.Equal(CompoundJunction.ProvisionalId(1), Assert.Single(before.Pieces, piece => piece.Kind == RoadPieceKind.Junction).Id);
+    }
+
+    private static ulong Hash(params RoadPieces[] parts) => RoadPieces.CanonicalHash(Rules.JunctionShape.ToleranceMm, parts);
+
+    private static RoadPlan Transformed(RoadPlan plan, Func<Mm2, Mm2> move) => Plan([.. plan.Sections.Select(section =>
+        Road(section.WidthMm, [.. section.Stroke.Points.ToArray().Select(point => move(point.Position))]))]);
+
+    private static Mm2 Turned(Mm2 point, double radians)
+    {
+        var (x, z) = (point.X - 100_000.0, point.Z - 100_000.0);
+        var (cos, sin) = (Math.Cos(radians), Math.Sin(radians));
+
+        return new((int)Math.Round(100_000 + (x * cos) - (z * sin)), (int)Math.Round(100_000 + (x * sin) + (z * cos)));
+    }
+
+    // Each piece matched by kind and nearest first vertex, with every vertex within the tolerance, starting at
+    // whichever of its vertices fits best: turning back may change which one is lowest.
+    private static void AssertSameWithin(RoadPieces expected, RoadPieces actual, int toleranceMm)
+    {
+        Assert.Equal(expected.Vertices.Length, actual.Vertices.Length);
+        Assert.Equal(expected.Pieces.Select(piece => piece.Kind).Order(), actual.Pieces.Select(piece => piece.Kind).Order());
+        foreach (var piece in expected.Pieces)
+        {
+            var positions = PositionsOf(expected, piece);
+            var best = actual.Pieces.Where(other => other.Kind == piece.Kind && other.Contour.Length == piece.Contour.Length)
+                .Select(other => Deviation(positions, PositionsOf(actual, other)))
+                .DefaultIfEmpty(double.MaxValue)
+                .Min();
+            Assert.True(best <= toleranceMm, $"{piece.Kind} {piece.Id}/{piece.Index} is {best:F2} mm off");
+        }
+    }
+
+    // On each axis, as a coordinate is said to be within ± the tolerance: rounding a turned point to the grid and
+    // back may move it a millimetre on both.
+    private static double Deviation(Mm2[] expected, Mm2[] actual) => Enumerable.Range(0, actual.Length)
+        .Min(shift => expected.Select((point, i) => OffBy(point, actual[(i + shift) % actual.Length])).Max());
+
+    private static int OffBy(Mm2 expected, Mm2 actual) => Math.Max(Math.Abs(expected.X - actual.X), Math.Abs(expected.Z - actual.Z));
+
     // A zigzag 4 m wide by (80; 100) to (164.64; 97.32), whose sections run at 0°, 30°, -30°, 60° and -90°, and a
     // path 1.5 m wide across the middle of its first one at 60° (CA-H038-2).
     internal static RoadPlan Caminomal2() => Plan(
