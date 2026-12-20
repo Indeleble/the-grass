@@ -48,7 +48,19 @@ public static class ImageDifference
     {
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
-        return 0;
+        RejectWrongSize(a, nameof(a));
+        RejectWrongSize(b, nameof(b));
+        return a.Width == b.Width && a.Height == b.Height
+            ? PercentDiffering(a.Pixels.Span, b.Pixels.Span, channelThreshold)
+            : WholeImagePercent;
+    }
+
+    private static void RejectWrongSize(RgbaImage image, string name)
+    {
+        if (image.Width < 0 || image.Height < 0 || image.Pixels.Length != (long)image.Width * image.Height * ChannelsPerPixel)
+        {
+            throw new ArgumentException($"{image.Pixels.Length} bytes are not {image.Width}x{image.Height} RGBA pixels.", name);
+        }
     }
 
     private static bool Differs(ReadOnlySpan<byte> pixelA, ReadOnlySpan<byte> pixelB, int channelThreshold)

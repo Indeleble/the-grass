@@ -251,7 +251,7 @@ public partial class RoadScenarioRunner : Node
 
         var reference = Image.LoadFromFile(path);
         reference.Convert(Image.Format.Rgba8);
-        var percent = ImageDifference.PercentDiffering(reference.GetData(), capture.GetData(), tolerance.ChannelThreshold);
+        var percent = ImageDifference.PercentDiffering(RgbaOf(reference), RgbaOf(capture), tolerance.ChannelThreshold);
         var differs = !tolerance.Accepts(percent);
         if (differs)
         {
@@ -260,6 +260,8 @@ public partial class RoadScenarioRunner : Node
 
         return (differs, true, percent.ToString("0.###", CultureInfo.InvariantCulture) + " % of pixels differ");
     }
+
+    private static RgbaImage RgbaOf(Image image) => new(image.GetWidth(), image.GetHeight(), image.GetData());
 
     // At most 15 lines while few differ (CA-H064-4): the matching and the unreferenced scenarios go on one line each,
     // and only one that differs takes a line of its own.
