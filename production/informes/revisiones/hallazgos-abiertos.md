@@ -246,5 +246,5 @@ Informe: `previa-r464-caminos-040.md` (rama `sesion/r464-caminos-040`, sin integ
 | m2 | El triangulador lanza con contornos vacíos | menor | arreglo en r464 con test | Abierto |
 | m3 | El test de propiedad no cubre aristas partidas (el caso del valle) | menor | arreglo en r464 | Abierto |
 | m4 | `AddVertex` toma la posición local del nodo como si fuera del mundo | menor | arreglo en r464 con test | Abierto |
-| m5 | Cada clic reconstruye la malla dos veces enteras | menor | arreglo o descarte con motivo | Abierto |
+| m5 | Cada clic reconstruye la malla dos veces enteras | menor | arreglo o descarte con motivo | Historia 059 (Bloqueada hasta integrar la 040) | Abierto |
 | m6 | Las plazas de los cruces no tienen puntos interiores: pueden hundirse o flotar en una ladera | menor | arreglo (puntos interiores) o descarte con motivo y captura en «qué debe mirar» | Abierto |

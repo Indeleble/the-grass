@@ -16,6 +16,7 @@
 ## Criterios de aceptación
 - [ ] CA-H058-1: un único miembro de `IRoadRulesReader` (en `RoadPlan.cs`) entrega los `StraightStrokeLimits` de un tipo de camino; lo implementa la simulación sobre las reglas de `data/`. Test: para cada tipo de camino de `data/`, el valor es el mismo que el que ya usaba `RoadPlanLimits`.
 - [ ] CA-H058-2: el controlador, el ensamblador y `PlanMarkModel` obtienen los límites de ese miembro y no construyen ninguno por su cuenta. Test de arquitectura o de búsqueda que falle si `new StraightStrokeLimits(` aparece fuera del implementador.
+- [ ] CA-H058-4 (deuda TD-369, disparador cumplido por la 040): los tests de arquitectura de `tests/Simulation.Tests/ArchitectureTests.cs` y de `tests/Simulation.Tests/Architecture/` quedan en un solo sitio, en un commit `refactor` aparte, sin cambiar ninguna aserción.
 - [ ] CA-H058-3: ninguna regla de comportamiento cambia: los tests de 039 y 040 pasan sin tocarlos; el hash del día 1 no cambia.
 
 ## Archivos
