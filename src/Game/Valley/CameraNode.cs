@@ -6,6 +6,7 @@ using TheGrass.Game.Input;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Time;
+using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Valley;
@@ -16,9 +17,6 @@ namespace TheGrass.Game.Valley;
 /// </summary>
 public partial class CameraNode : Camera3D
 {
-    // The MVP has no tools, so the profile of the camera alone is the one in force (the same as the controller's).
-    private const string ProfileId = "no_tool";
-
     private GodotInputAdapter _input = null!;
     private PivotMarker _marker = null!;
     private CameraController? _controller;
@@ -49,7 +47,7 @@ public partial class CameraNode : Camera3D
         _controller.Rig.FlyTo(side / 2, side / 2, reduceMotion: true);
 
         _resolver = new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys);
-        _profile = controls.Catalogue.Profiles.Single(profile => profile.Id == ProfileId);
+        _profile = controls.Catalogue.Profiles.Single(profile => profile.Id == ToolSelector.NoToolProfileId);
         _timeActions = new TimeActions(game.Clock, TimeSettingsBootstrap.Settings(game.Content).Speeds.Count);
         Subscribe();
     }
@@ -117,6 +115,7 @@ public partial class CameraNode : Camera3D
         _input.PointerMoved += OnPointerMoved;
         _input.WheelTurned += OnWheelTurned;
         _input.FocusLost += OnFocusLost;
+        _input.PointerLeft += OnPointerLeft;
         GetViewport().SizeChanged += OnViewportResized;
     }
 
@@ -134,6 +133,7 @@ public partial class CameraNode : Camera3D
         _input.PointerMoved -= OnPointerMoved;
         _input.WheelTurned -= OnWheelTurned;
         _input.FocusLost -= OnFocusLost;
+        _input.PointerLeft -= OnPointerLeft;
         GetViewport().SizeChanged -= OnViewportResized;
     }
 
@@ -166,6 +166,8 @@ public partial class CameraNode : Camera3D
     }
 
     private void OnFocusLost() => _controller!.LoseFocus();
+
+    private void OnPointerLeft() => _controller!.PointerLeft();
 
     private void OnViewportResized()
     {

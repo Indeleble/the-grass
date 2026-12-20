@@ -161,6 +161,49 @@ public sealed class CameraControllerTests
         Assert.Equal(2000, Desired.PivotZ);
     }
 
+    private static CameraController WithEdgeScroll()
+    {
+        var world = new CameraWorld(
+            CameraFixtures.Relief(MapSizeM, (_, _) => 0), CameraFixtures.Layout(MapSizeM), new Dry(), MapSizeM, View);
+        return new CameraController(
+            CameraFixtures.Initial with { EdgeScroll = true }, ValleyFixtures.Controls, world, new ManualTime());
+    }
+
+    [Fact]
+    public void LoseFocus_WithTheCursorAtTheEdge_StopsTheEdgeScroll()
+    {
+        var controller = WithEdgeScroll();
+        controller.PointerMoved(new ScreenPoint(0, 450));
+        controller.LoseFocus();
+
+        controller.Tick(Second);
+
+        Assert.Equal(2000, controller.Rig.Desired.PivotX);
+    }
+
+    [Fact]
+    public void PointerLeft_WithTheCursorAtTheEdge_StopsTheEdgeScroll()
+    {
+        var controller = WithEdgeScroll();
+        controller.PointerMoved(new ScreenPoint(0, 450));
+        controller.PointerLeft();
+
+        controller.Tick(Second);
+
+        Assert.Equal(2000, controller.Rig.Desired.PivotX);
+    }
+
+    [Fact]
+    public void Tick_WithTheCursorAtTheEdge_StillScrolls()
+    {
+        var controller = WithEdgeScroll();
+        controller.PointerMoved(new ScreenPoint(0, 450));
+
+        controller.Tick(Second);
+
+        Assert.NotEqual(2000, controller.Rig.Desired.PivotX);
+    }
+
     [Fact]
     public void Tick_ZoomKey_ComesCloser()
     {
