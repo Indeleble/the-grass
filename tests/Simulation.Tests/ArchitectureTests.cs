@@ -66,6 +66,23 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.Roads.RoadPlanEvaluator",
     ];
 
+    // What the view needs to draw the plan with the pieces of the simulation (herramientas 040, ADR-0016 D4 and
+    // ADR-0017 D9): the same pure function the evaluator takes its junctions from, and the values it gives. Named
+    // one by one: none of them hands out working state.
+    private static readonly string[] DrawsThePieces =
+    [
+        "TheGrass.Simulation.Roads.RoadPlanPieces",
+        "TheGrass.Simulation.Roads.RoadPieces",
+        "TheGrass.Simulation.Roads.RoadPiece",
+        "TheGrass.Simulation.Roads.RoadPieceEdge",
+        "TheGrass.Simulation.Roads.RoadPieceKind",
+
+        // They only appear in the signature of IRoadNetworkReader, which the empty reader of the plan implements
+        // until story 046 gives it the real one; they are values, with no working state.
+        "TheGrass.Simulation.Roads.RoadNode",
+        "TheGrass.Simulation.Roads.RoadSection",
+    ];
+
     // The step planner lives in Presentation and drives the runner (ADR-0002 D7 and D8). Named one by one:
     // none of these hands out working state.
     private static readonly string[] DrivesTheRunner =
@@ -226,7 +243,7 @@ public partial class ArchitectureTests
     // What the view may name by its name: the views, the lists of types named one by one and the shared namespaces.
     private static bool IsNamedByName(string name) =>
         IsViewName(name) || DrivesTheRunner.Contains(name) || MountsTheCapture.Contains(name)
-        || ConfirmsARoadsPlan.Contains(name)
+        || ConfirmsARoadsPlan.Contains(name) || DrawsThePieces.Contains(name)
         || name.StartsWith(SharedGeometry, StringComparison.Ordinal)
         || name.StartsWith(PlanPreview, StringComparison.Ordinal);
 

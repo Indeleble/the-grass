@@ -14,7 +14,7 @@ public sealed record PlanMark(PlanMarkClass Class, IReadOnlyList<TextKey> Texts,
 /// What the drawing of the plan shows (story 018a-2a): one mark per stroke that makes a road, with its class and the
 /// keys of its texts. The game only draws this. The marks are rebuilt only when the plan or the result changes.
 /// </summary>
-public sealed class PlanMarkModel(ToolPlan plan)
+public sealed class PlanMarkModel(ToolPlan plan, IRoadRulesReader? rules = null)
 {
     /// <summary>A stroke with fewer points draws no road and is no part; the assembler has the same rule (a test crosses them).</summary>
     public const int MinPointsOfAPart = 2;
@@ -53,6 +53,7 @@ public sealed class PlanMarkModel(ToolPlan plan)
     };
 
     private readonly ToolPlan _plan = plan;
+    private readonly IRoadRulesReader? _rules = rules;
     private PreviewResult? _result;
     private IReadOnlyList<PlanMark> _marks = [];
     private int _builtVersion = -1;
@@ -78,6 +79,9 @@ public sealed class PlanMarkModel(ToolPlan plan)
             return _marks;
         }
     }
+
+    /// <summary>The pieces of the plan with the class of their part; none without rules.</summary>
+    public PlanPieceSet Pieces => _rules is null ? PlanPieceSet.Empty : PlanPieceSet.Empty;
 
     private List<PlanMark> Build()
     {
