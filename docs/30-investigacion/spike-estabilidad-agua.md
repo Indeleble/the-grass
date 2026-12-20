@@ -222,3 +222,15 @@ Ninguno nuevo: son notas a ADR-0001 y ADR-0020, más dos parámetros en datos (`
 2. **Coste a 8 km y en la tormenta** con Rα (subpasos) y θ (por subpaso); θ en memoria compartida si K8 importa.
 3. Variante `th_h` (θ solo con lámina ≥ h): programada, sin medir. Solo hace falta si la tormenta de S-4 muestra que θ cambia la lámina fina.
 4. Otras máquinas (D11).
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Adoptado por el usuario el 2026-12-04 tras S-7g (notas de ADR-0001 y ADR-0020 de esa fecha). Historias de `production/stories/hidrologia/` salvo que se diga otra cosa.
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| E1 | Rα: el planificador de superficie usa `α_sup = α · factor_cfl_2d`; 0,8 el 2026-12-04, **0,7** desde el 2026-12-12 (D12: la opción 2 de esta ficha, con más margen) | `docs/40-decisiones/adr-0001-metodo-del-agua.md` notas del 2026-12-04 y del 2026-12-12; `data/water/core/core.jsonc` (`cfl_surface_factor`) | hidrologia | 001, 003, 031 | A |
+| E2 | Rθ: difusión θ = 0,9 en el caudal de superficie, no en el canal | `docs/40-decisiones/adr-0001-metodo-del-agua.md` nota del 2026-12-04; `core.jsonc` (`diffusion_theta`) | hidrologia | 001, 004 (gemela), 029b (GPU) | A |
+| E3 | TR de estabilidad del núcleo (antes `[PREGUNTA]`) | `docs/20-arquitectura/requisitos-tecnicos.md:452` (TR-agua-024, resuelto) | hidrologia | 001, 003, 031 | A |
+| E4 | El Courant > 1 al reabrir una compuerta era la oscilación del depósito; SCp del canal no cambia | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` nota «2026-12-04: S-7f y S-7g» | obras-hidraulicas | ninguna todavía (OH7) | B (epica aplazada: obras-hidraulicas, fila OH7) |
+| E5 | Aceptar K8 (+4,4 % por subpaso con 2.000 acequias) y K9 (+13–24 % de subpasos) | `docs/40-decisiones/adr-0001-metodo-del-agua.md` nota del 2026-12-04, «Coste aceptado» | hidrologia | ninguna (coste aceptado) | N/A |
+| E6 | Remedios CL, CF, CV y CE | `docs/40-decisiones/adr-0001-metodo-del-agua.md` nota del 2026-12-04 | — | ninguna | D (motivo: descartados por medida: no bajan el pico o cambian el caudal y vierten agua al campo) |

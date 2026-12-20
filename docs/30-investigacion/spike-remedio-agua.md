@@ -206,3 +206,14 @@ Ninguno nuevo: las notas de arriba y un parámetro en datos (`factor_cfl_2d`, `t
 2. La tormenta con R = 8 y α 0,85 (a0) incumple frente a `int` en la cara de 992 m (pico 47 min tarde): revisar con la revalidación de R = 8 de ADR-0001.
 3. Tormenta repartida en horas (S9 de S-4) y tormenta a 4 km con el remedio, en la GPU.
 4. Otras máquinas (D11).
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Adoptado por el usuario el 2026-12-04 (notas de ADR-0001 y ADR-0020). Historias de `production/stories/hidrologia/` salvo que se diga otra cosa. **Sin fila, para la principal:** la segunda nota de ADR-0001 del 2026-12-04 dice que la referencia de las tormentas repartidas (1 y 3 h) «se revisa al programar el agua, cuando se midan con el remedio»; ninguna historia de hidrología lo lleva (las del solver, 029–029f, están hechas). No hay épica aplazada que encaje, así que queda como hallazgo en el informe de la sesión r439.
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| M1 | Mantener el remedio de S-7f (`factor_cfl_2d` + θ en la superficie), validado aquí | `docs/40-decisiones/adr-0001-metodo-del-agua.md` nota del 2026-12-04; `data/water/core/core.jsonc` | hidrologia | 001, 004, 029b, 031 | A |
+| M2 | Variante `th_h` (θ solo con lámina ≥ h) | `docs/40-decisiones/adr-0001-metodo-del-agua.md` nota del 2026-12-04 | — | ninguna | D (motivo: no abarata ni cambia el resultado; el parámetro sobra) |
+| M3 | La tormenta de S-4 se valida frente a la 2D de 0,5 m en coma flotante, no frente a `int` | `docs/40-decisiones/adr-0001-metodo-del-agua.md` nota del 2026-12-04, «Validación» | hidrologia | ninguna (criterio de validación del spike, ya aplicado: IoU 0,93 a 1 h) | N/A |
+| M4 | Aceptar la IoU 0,86 de la meseta del hidrograma | `docs/40-decisiones/adr-0001-metodo-del-agua.md` nota del 2026-12-04, «Hidrograma» | hidrologia | ninguna (desviación aceptada) | N/A |
+| M5 | C3KF y compuerta GR con el remedio: Courant ≤ 0,97, t50 = 59 min, caudal punta 0,94 m³/s | `docs/40-decisiones/adr-0020-canales-y-obras-hidraulicas.md` nota «2026-12-04: S-7f y S-7g» | obras-hidraulicas | ninguna todavía (OH5, OH7) | B (epica aplazada: obras-hidraulicas, filas OH5 y OH7) |

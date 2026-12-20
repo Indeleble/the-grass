@@ -180,3 +180,17 @@ Recomendación (la decisión es del usuario), por los datos:
 Autorrevisión (sin agentes: el encargo no los pide y la sesión va sin subagentes).
 - ¿Medición justa? Sí para lo funcional: la misma batería, los mismos mods y los mismos datos en los tres contextos, desde un único script; las opciones de carga se prueban en el mismo proceso en orden fijo (primero las aisladas; `LoadFrom` al final, porque contamina `Default`). Límite: los tiempos de M6 y M8 se tomaron con otra sesión posiblemente midiendo; por eso M8 compara recuentos y no tiempos. El límite de M8 (la mediana medida justo antes) es a propósito el caso más sensible; con un límite holgado el reloj cortaría menos, pero no sería más determinista.
 - ¿La conclusión se sigue de los datos? Sí: C es la única que pasa M1 en ED y EXP; el no determinismo del corte por reloj se ve en los propios recuentos. La recomendación del corte por operaciones añade una propuesta de diseño (T3) que el spike midió solo con un mod que llama a la API; su hueco (bucles sin llamadas) está dicho.
+
+## Destino
+Escrita el 2026-12-20 (sesión r439, `.claude/rules/spikes.md`). Adoptado por el usuario al aprobar ADR-0021 (2026-12-03).
+
+| Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
+|---|---|---|---|---|---|
+| P1 | Contexto C: un `AssemblyLoadContext` coleccionable por mod que comparte solo `ModApi`; `LoadFile` descartado | `docs/40-decisiones/adr-0021-modapi-y-mods.md` D3 (línea 120) | registro-de-contenido | 015 (Lista, vertical slice) | A |
+| P2 | Mod de código que solo referencia `ModApi`, fase 4 y comandos con emisor `mod:<id>`; excepción aislada con comandos retenidos | `docs/40-decisiones/adr-0021-modapi-y-mods.md` D7 y D8 | bucle-y-hash; comandos | bucle-y-hash 023, 024; comandos 011 | A |
+| P3 | Corte por presupuesto de operaciones (descarta y emite `fallo_de_mod`); el reloj solo se mide y se muestra en el gestor | `docs/40-decisiones/adr-0021-modapi-y-mods.md` D8 (línea 243) | bucle-y-hash | 025 (Lista, vertical slice) | A |
+| P4 | `.pck`: `replace_files = false`, `res://mods/<id>/`, rutas ajenas y scripts rechazados (antes `[PREGUNTA]`) | `docs/40-decisiones/adr-0021-modapi-y-mods.md` D10 (línea 258) | registro-de-contenido | 017 (Lista, vertical slice) | A |
+| P5 | Capas de datos (añadir, sustituir, parchear RFC 7396) con JsonSchema.Net; mismo resultado en consola, editor y exportado | ADR-0007; `docs/40-decisiones/adr-0021-modapi-y-mods.md` D2 | registro-de-contenido | 008, 013 (Lista) | A |
+| P6 | Runtime: .NET 8 de referencia; no se fija el del editor; comparación de hash editor/SimCli como ruta crítica (antes `[PREGUNTA]`) | `docs/40-decisiones/adr-0021-modapi-y-mods.md` D11 (línea 270) | registro-de-contenido | 015 (cita D11) | A |
+| P7 | El test de carga exige el exportado o un contexto no por defecto (antes `[PREGUNTA]`) | `docs/40-decisiones/adr-0021-modapi-y-mods.md` D13 | registro-de-contenido | 015 (CA-RC015-3 y ruta crítica del exportado) | A |
+| P8 | Corte por reloj con descarte y mods en proceso aparte | `docs/40-decisiones/adr-0021-modapi-y-mods.md` «Alternativas consideradas» | — | ninguna | D (motivo: el reloj no es determinista; el proceso aparte no se midió y es caro) |
