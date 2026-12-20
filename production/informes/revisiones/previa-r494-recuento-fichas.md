@@ -25,8 +25,19 @@
 
 **Aviso cruzado** (no es defecto de esta rama): la propuesta H-RED del triage r493 (`previa-r493-triage-deuda.md`, M1) también toca `RoadNetwork.cs` y TD-468. El orden 060 → 052a de esta rama tiene que prevalecer sobre H-RED.
 
-## Veredicto
+## Veredicto (primera pasada)
 El recuento es correcto en todas las afirmaciones comprobadas y la partición deja las dos fichas dentro del tope. Quedan un criterio sin cubrir en la 060 y dos precisiones de texto.
 
+## Repaso de los arreglos (r496-repaso-docs, Opus, 2026-12-20)
+Diff repasado: `17b2c82f` (fichas 060 y 052a). Filtro: `tools/validar-docs.ps1` 0 errores, 0 avisos (en el worktree del revisor, sobre `main`).
+
+| # | Estado | Comprobación |
+|---|---|---|
+| M1 | **abierto (premisa falsa)** | CA-H060-5 dice que copiar el encargo en `Split` es inocuo al partir por edición «porque el encargo de un tramo construido o cortado es `default`». **No es cierto en el código**: `RoadNetwork.RememberWorkOrder` (`RoadNetwork.cs:114-118`) es la única escritura de `_workOrders` aparte de `Insert` (`:343`), nada la borra, y `RoadWorkProgress.Advance` (`RoadWorkProgress.cs:33-55`) pasa el tramo a `Built` sin tocarla. Un tramo construido por `BuildRoadHandler.cs:184` o `EditRoadHandlers.cs:210` sigue con su encargo `Finished`. Escenario: si la 060 copia `_workOrders` en `Split`, `SplitSectionCommand` sobre ese tramo deja las partes con `WorkOrderOf == <encargo terminado>`, no `default`. El test (a) falla, el (b) falla (cambia la columna guardada y hasheada, `RoadNetwork.cs:291`) y `RoadFootprints.cs:56` les da huella si `TryGetFootprint` aún la guarda para un encargo terminado. Además, el test (c) cita el mecanismo equivocado: un tramo con encargo vivo (`ConfirmedNotStarted`/`UnderConstruction`) lo rechaza el filtro de estado de `SplitSectionHandler.Validate` (`EditRoadHandlers.cs:246-249`, `NotEditable`), no `CanCutAt`/`NotBuildable`. `CanCutAt` (`:297-306`) solo mira la geometría (dentro del firme y separación de nodos). El rechazo es cierto, pero el test tiene que esperar `NotEditable`. Arreglo: decidir que la copia va solo en `BuildRoadHandler.SplitRoads` (o solo con el estado `ConfirmedNotStarted`/`UnderConstruction`), y no al partir por edición, que conserva hoy `default` en las partes. Así los tests (a) y (b) se sostienen. En (c), poner `EditRoadRejections.NotEditable`. |
+| m1 | corregido | CA-H060-1 dice «todas las partes (pueden ser más de dos)» y cancela todas. Sería mejor que el test use un trazo con dos cortes (3 partes), pero el criterio ya lo cubre. |
+| m2 | descartado con motivo | La 052a sigue `Lista`, pero el estado impone, como primer paso, la revisión de criterios de `qa-tester` antes del primer test. Se cumple el fin de la regla 2 (criterios revisados antes de implementar), y el formato «Lista (…)» ya se usa en otras fichas (065). Confirmación para la principal: la regla dice «antes de `Lista`»; si quiere la letra, la revisión se hace al repartir. |
+
+Sin hallazgos nuevos.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 1

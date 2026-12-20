@@ -34,8 +34,21 @@ Todos los archivos citados por las 6 historias propuestas existen.
 
 Sin choques entre H-GEO, H-GUARDADO, H-HASH y H-TEXTOS: sus archivos no se solapan entre sí ni con las demás.
 
-## Veredicto
+## Veredicto (primera pasada)
 Las clasificaciones de la muestra son correctas. Los defectos están en dónde acaba cada deuda (destinos duplicados y choques de archivos), no en el diagnóstico. Se arreglan editando el informe o como instrucción explícita a la principal en «Para la principal».
 
+## Repaso de los arreglos (r496-repaso-docs, Opus, 2026-12-20)
+Diff repasado: `b296883e` (solo `triage-2026-12-20.md`). Filtro: `tools/validar-docs.ps1` 0 errores, 0 avisos (ejecutado en el worktree del revisor, sobre `main`; la rama solo cambia ese informe, sin enlaces nuevos). Las 23 rutas de las listas nuevas existen (Glob).
+
+| # | Estado | Comprobación |
+|---|---|---|
+| M1 | corregido | TD-468 sale de H-RED (fila y lista 2), con destino CA-H061-5. H-RED queda ordenada después de la 060 y la 052a, «no se construye sobre una rama sin integrar». |
+| M2 | corregido | TD-459 se queda en la 025. H-TERRA = 458 + 460 (462 si cabe), y se avisa de que no va en paralelo con la 025 (comparten `WorkOrders.cs`). |
+| m1 | corregido | Lista 3 y «Propuesta de cambio del registro»: TD-372 pasa a H-GUARDADO y la principal cambia el destino de la 015. |
+| m2 | corregido | Se propone cambiar el archivo de TD-465 y TD-466 a `src/Simulation/Roads/RoadNetwork.cs`. |
+| m3 | **abierto** | Las listas son ya de rutas, pero en dos casos no coinciden con los archivos del registro: **H-GEO** omite `src/Simulation/Geometry/Simplification.cs`, que TD-171 nombra (`deuda-tecnica.md:180`: `StrokeFitting.cs`, `Biarc.cs` y `Simplification.cs`); y **H-HASH** omite `src/Simulation/Loop/SimulationStep.cs`, de TD-311 (`deuda-tecnica.md:317`), y deja «`StateHasher` por confirmar» (existe: `src/Simulation/Hashing/StateHasher.cs`). Escenario: la principal escribe H-GEO con 3 archivos y la medida de TD-171 sobre `Simplification` no tiene dónde caer; o H-HASH sin `SimulationStep.cs` y TD-311 («mismo tiempo que el paso») no se puede pagar. Arreglo: añadir esas rutas (H-GEO: 4; H-HASH: 3 o 4 con `StateHasher.cs`), todas ≤ 5. |
+
+Sin hallazgos nuevos.
+
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+Hallazgos abiertos: 1
