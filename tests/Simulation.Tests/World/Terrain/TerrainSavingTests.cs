@@ -246,6 +246,16 @@ public class TerrainSavingTests
         Assert.Empty(grid.ChangeRecorder.Changes.TouchedChunks.ToArray());
     }
 
+    // Revision of CA-H013-1: a damaged save is rejected as such, so that the load names its section.
+    [Fact]
+    public void ACellOffTheMapClosedOnALoad_IsRejectedAsDamaged()
+    {
+        var grid = new TerrainGrid(Valley());
+
+        Assert.Throws<InvalidDataException>(
+            () => ((ILoadedWalkingClosures)grid).CloseToWalkingOnLoad([new CellIndex(Cells)]));
+    }
+
     [Fact]
     public void Export_OfUneditedTerrain_HasNoChunks()
     {

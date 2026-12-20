@@ -66,6 +66,16 @@ public sealed class StockpilesSavingTests
         Assert.Equal([new CellIndex(11), new CellIndex(12)], closures.Closed);
     }
 
+    // Revision of CA-H013-1: a stockpile whose site the save of resources lacks is a damaged save.
+    [Fact]
+    public void A_load_of_a_stockpile_whose_site_is_not_there_is_rejected_as_damaged()
+    {
+        var stockpiles = New();
+        stockpiles.Add([new CellIndex(12)], new SiteId(99));
+
+        Assert.Throws<InvalidDataException>(() => Import(New(), Export(stockpiles)));
+    }
+
     [Fact]
     public void The_next_stockpile_gets_the_id_it_would_have_got()
     {
