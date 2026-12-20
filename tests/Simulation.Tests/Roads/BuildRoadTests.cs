@@ -304,6 +304,29 @@ public sealed class BuildRoadTests
         Assert.Equal(read, game.PartsOf(existing, stroke[0]).Select(axis => string.Join(" ", axis)));
     }
 
+    // CA-H057-3 with the review of 057 (m1): a plan that starts with the magnet on a road at P, follows it to Q
+    // and leaves it there reuses the road from P to Q, so the build splits it only at Q; the junctions of the plan
+    // read the same two parts, and no junction at P. Before 7a605da7 they read a cut at P the network never got.
+    [Fact]
+    public void Build_OfAPlanThatFollowsARoadFromItsMagnetAndLeavesIt_SplitsItOnlyWhereItLeaves()
+    {
+        var game = new Game();
+        var road = game.Lay(new(40_000, 100_000), new(160_000, 100_000));
+        var onRoad = new Anchor(AnchorKind.Segment, road.Value);
+        var leaving = new StrokePoint(new(110_000, 100_000), onRoad);
+        var plan = Plan(
+            new(new Stroke([new(new(80_000, 100_000), onRoad), leaving], [default(Primitive)]), Width),
+            new(new Stroke([leaving, new(new(110_000, 130_000))], [default(Primitive)]), Width));
+        var read = game.PartsRead(plan, road).ToList();
+        Assert.True(RoadPlanLimits.IsConfirmable(game.Preview(plan)));
+
+        game.Apply(plan);
+
+        var built = game.PartsOf(road, new(40_000, 100_000)).Select(axis => string.Join(" ", axis)).ToList();
+        Assert.Equal(2, built.Count);
+        Assert.Equal(built, read);
+    }
+
     // CA-H057-3, the class of defect: strokes of 3 to 6 points of a 5 × 5 grid of 10 m, with lines that go on
     // ahead or turn back, each one laid as it is drawn and reversed, cut by a plan between two columns of the grid
     // so that no cut falls on a vertex. Built, without their cuts the parts are the stroke, vertex by vertex, in
