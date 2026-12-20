@@ -304,6 +304,63 @@ public sealed class BuildRoadTests
         Assert.Equal(read, game.PartsOf(existing, stroke[0]).Select(axis => string.Join(" ", axis)));
     }
 
+    // CA-H057-3, the class of defect: strokes of 3 to 6 points of a 5 × 5 grid of 10 m, with lines that go on
+    // ahead or turn back, each one laid as it is drawn and reversed, cut by a plan between two columns of the grid
+    // so that no cut falls on a vertex. Built, without their cuts the parts are the stroke, vertex by vertex, in
+    // integers; and where the plan can be confirmed they are what it read before.
+    [Fact]
+    public void Build_AcrossStrokesInLineOrTurningBack_KeepsTheStrokeAsThePlanReadIt()
+    {
+        var random = new Random(457);
+        var compared = 0;
+        for (var trial = 0; trial < 150; trial++)
+        {
+            var points = GridStroke(random);
+            var x = 85_000 + (10_000 * random.Next(4));
+            foreach (var stroke in new[] { points, [.. points.Reverse()] })
+            {
+                var game = new Game();
+                var existing = game.Lay(stroke);
+                var plan = Plan(Along(new(x, 60_000), new(x, 140_000)));
+                var read = game.PartsRead(plan, existing).ToList();
+                var isConfirmable = RoadPlanLimits.IsConfirmable(game.Preview(plan));
+
+                game.Apply(plan);
+
+                var parts = game.PartsOf(existing, stroke[0]).ToList();
+                var cuts = parts.Skip(1).Select(axis => axis[0]).ToHashSet();
+                var built = parts.Select(axis => string.Join(" ", axis)).ToList();
+                var case_ = $"{string.Join(" → ", stroke)} cut at x = {x}: built {string.Join(" | ", built)}";
+                Assert.True(stroke.SequenceEqual(Joined(parts).Where(point => !cuts.Contains(point))), case_);
+                if (isConfirmable && parts.Count > 1)
+                {
+                    Assert.True(read.SequenceEqual(built), $"{case_}; read {string.Join(" | ", read)}");
+                    compared++;
+                }
+            }
+        }
+
+        // Not an empty check: a good share of the strokes are cut by a plan that can be confirmed.
+        Assert.InRange(compared, 30, 300);
+    }
+
+    // None equal to the one before and the ends apart, so that the stroke is a section with two nodes.
+    private static Mm2[] GridStroke(Random random)
+    {
+        var points = new List<Mm2>();
+        var count = random.Next(3, 7);
+        while (points.Count < count)
+        {
+            var point = M(80 + (10 * random.Next(5)), 80 + (10 * random.Next(5)));
+            if ((points.Count == 0 || points[^1] != point) && (points.Count < count - 1 || points[0] != point))
+            {
+                points.Add(point);
+            }
+        }
+
+        return [.. points];
+    }
+
     public static TheoryData<Mm2[], Mm2> TurningBackCuts => new()
     {
         { [M(80, 100), M(100, 100), M(110, 100), M(100, 100), M(100, 120)], M(105, 100) },
