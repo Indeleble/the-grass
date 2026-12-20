@@ -6,8 +6,14 @@ using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
 using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Content;
+
+/// <summary>The size of the region of an open tool and of its columns, without naming the simulation's records.</summary>
+/// <param name="MarginChunks">How many chunks around the plan are published.</param>
+/// <param name="ColumnFillDepths">How many fills deep a published column may be.</param>
+public sealed record ToolRegionData(int MarginChunks, int ColumnFillDepths);
 
 /// <summary>The data of the base game and every check on it, listed only here (ADR-0029 D1).</summary>
 public static class BaseGameContent
@@ -77,6 +83,14 @@ public static class BaseGameContent
         ArgumentNullException.ThrowIfNull(loaded);
         var layouts = Presentation<KeyboardLayoutData>(loaded, KeyboardLayoutBinding.Name);
         return [.. Enumerable.Range(0, layouts.Count).Select(layouts.Get)];
+    }
+
+    /// <returns>What the replica of a tool's region needs, read from the same parameters the publisher reads.</returns>
+    public static ToolRegionData ToolRegion(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var terraforming = Only<TerraformingParameters>(loaded.Content, TerraformingBinding.Name);
+        return new ToolRegionData(terraforming.ToolRegionMarginChunks, terraforming.ColumnFillsDepthMax);
     }
 
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>

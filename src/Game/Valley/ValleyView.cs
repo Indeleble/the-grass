@@ -32,6 +32,7 @@ public partial class ValleyView : Node3D
     private ClockLabel _clockLabel = null!;
     private ToolSelectorBar _toolBar = null!;
     private RoadToolNode _roadTool = null!;
+    private RoadToolSession? _roadSession;
 
     public override void _Ready()
     {
@@ -74,6 +75,7 @@ public partial class ValleyView : Node3D
         // because it only orders the uploads.
         _focus = _camera.UploadFocus;
         var uploaded = _feed.Frame(in _focus);
+        _roadSession?.Frame();
         if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
         {
             GetTree().Quit();
@@ -103,17 +105,30 @@ public partial class ValleyView : Node3D
 
         _uploader = new TerrainUploader(_terrain, mirror, source, limits);
         var water = new WaterCeilingMirror(layout);
-        _feed = new ValleyTerrainFeed(game.Session.View, mirror, new UploaderDraw(_uploader), water);
+        var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
+
+        // The valley takes the publications through the tool, built first so that its replica gets the full snapshot.
+        var roadsFeed = RoadToolFeedOf(game, roadsPlan);
+        _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water);
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
         _camera.Attach(new TerrainHeightSampler(relief, layout), water, layout, game);
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
-        var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
         var selector = ToolSelectorOf(game, roadsPlan);
         _toolBar.Attach(selector, _texts.Catalogue);
         _roadTool.Attach(RoadToolSetupOf(game, new TerrainHeightSampler(relief, layout), layout, selector, roadsPlan));
+        _roadSession = new RoadToolSession(roadsFeed, selector, _roadTool, _toolBar.Panel);
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
+    }
+
+    // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/).
+    private static RoadToolFeed RoadToolFeedOf(HostedGame game, ToolPlan plan)
+    {
+        var region = BaseGameContent.ToolRegion(game.Content);
+        var capture = new CaptureBuilder(game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths);
+        var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), game.RoadWorld);
+        return new RoadToolFeed(game.Session.View, capture, controller);
     }
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
