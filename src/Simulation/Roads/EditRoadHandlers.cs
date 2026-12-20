@@ -262,21 +262,19 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
         var node = network.AddNode(
             cut.Position, HeightAt(command.Section, section, axis, cut.Position, cut.LengthAlongMm));
 
-        // [PREGUNTA: aplicada la recomendada] As when a plan cuts a road, the parts keep the chords of the axis.
-        var vertices = axis.ToArray();
-        var before = vertices.Where(vertex => AlongOf(axis, vertex) < cut.LengthAlongMm && vertex != cut.Position);
-        var after = vertices.Where(vertex => AlongOf(axis, vertex) > cut.LengthAlongMm && vertex != cut.Position);
+        // [PREGUNTA: aplicada la recomendada] As when a plan cuts a road, the parts keep the chords of the axis,
+        // and its vertices go to them by walking it.
+        var span = axis.Span;
         network.Split(command.Section,
         [
-            PartOf(section, section.Start, node, [.. before, cut.Position]),
-            PartOf(section, node, section.End, [cut.Position, .. after]),
+            PartOf(section, section.Start, node, AxisWalk.Between(span, span[0], 0, cut.Position, cut.LengthAlongMm)),
+            PartOf(section, node, section.End, AxisWalk.Between(span, cut.Position, cut.LengthAlongMm, span[^1], long.MaxValue)),
         ]);
 
         return node.Value;
     }
 
-    private static long AlongOf(ReadOnlyMemory<Mm2> axis, Mm2 point) =>
-        RoadPlanTopology.ClosestOn(axis, point).LengthAlongMm;
+    private static long AlongOf(ReadOnlyMemory<Mm2> axis, Mm2 point) => AxisWalk.AlongOf(axis, point);
 
     private static int HeightAt(RoadSection section, int startHeight, int endHeight, long along, long length) =>
         Exact.ToGrid(startHeight + Exact.Rounded((Int128)((long)endHeight - startHeight) * along, length));
