@@ -99,7 +99,7 @@ internal sealed class PlanJunctionSet
         _nodes = planStops.Select(RoadPlanJunctions.Normal).Distinct().ToList();
         PlanNodeCount = _nodes.Count;
         var sections = new SortedDictionary<long, NearSection>();
-        var neighbours = AddExistingRoads(planStops, sections);
+        var neighbours = AddExistingRoads(BuiltStops(planStops, plan), sections);
         _newIds = _nodes.Where(node => node.Kind != RoadStopKind.ExistingNode)
             .Select((node, i) => (node, CompoundJunction.ProvisionalId(i)))
             .ToDictionary(pair => pair.node, pair => pair.Item2);
@@ -139,6 +139,16 @@ internal sealed class PlanJunctionSet
     // A normalised existing node keeps only its id.
     public Mm2 PositionOf(RoadStop stop) =>
         stop.Kind == RoadStopKind.ExistingNode ? _roads.Node(new RoadNodeId(stop.EntityId)).Position : stop.Position;
+
+    // A stop that only pieces reusing a road reach splits nothing: the build makes its nodes at the ends of the
+    // pieces it lays (BuildRoadHandler).
+    private static List<RoadStop> BuiltStops(IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
+    {
+        // Only looked up, never walked.
+        var ends = plan.SelectMany(edge => new[] { edge.From, edge.To }).ToHashSet();
+
+        return [.. planStops.Where(stop => stop.Kind != RoadStopKind.OnSection || ends.Contains(RoadPlanJunctions.Normal(stop)))];
+    }
 
     // The roads of the network at the nodes of the plan, split where the plan adds a node on them. Returns the
     // nodes at their other end, which a new junction may fuse with.
