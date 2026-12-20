@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
 using Xunit;
@@ -20,7 +21,17 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
 
     // The budget of ADR-0016 D6, ≤ 2 ms of CPU per frame for the geometry of the plan. Decided by the main session
     // (2026-12-20): it lives here, in the test only, while data/ has no budget for the plan.
-    private const double BudgetMs = 2;
+    internal const double BudgetMs = 2;
+
+    // The objective of ADR-0016 D7 for the thread of the preview, percentile 95 < 100 ms per query (provisional,
+    // decision of the user of 2026-12-02). Since story 062 the triangulation of a click runs there, not in the frame:
+    // the 2 ms of the frame are checked by PlanMarkModelWorkerTests. It lives here, in the test only, as BudgetMs.
+    internal const double WorkerBudgetMs = 100;
+    private const double WorkerPercentile = 0.95;
+    private const int WorkerRuns = 20;
+
+    // Only a limit so a broken worker fails instead of hanging; no measure waits for it.
+    private static readonly TimeSpan WorkerDeadline = TimeSpan.FromSeconds(60);
 
     // Medians of several runs, after a warm one, so one slow run does not decide. The measures of time go with the
     // slow tests, which run alone: under the whole fast suite in parallel a click of 1 ms was measured over 2 ms.
@@ -79,25 +90,19 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
     }
 
     // CA-H059-3, the worst click: with nothing drawn yet, a straight stroke of 600 m makes a new band of some 1200
-    // vertices split at 1 m that no ring of the cache holds, so the whole of it is cut into ears.
+    // vertices split at 1 m that no ring of the cache holds, so the whole of it is cut into ears. Measured in the worker
+    // of the preview, where story 062 runs it.
     [Fact]
     [Trait("Category", "Slow")]
-    public void AClickThatDrawsAStraightStrokeOf600M_IsTriangulatedWithinTheBudget()
+    public void AClickThatDrawsAStraightStrokeOf600M_IsTriangulatedInTheWorker_WithinItsObjective()
     {
         var after = PlanPieceMeshTests.PiecesOf(WideMm, [[new(100_000, 100_000), new(700_000, 100_000)]]);
 
-        var median = MedianMs(() =>
-        {
-            var cache = new PlanMeshCache();
-            cache.Of(PlanPieceSet.Empty, CellMm);
-            var start = Stopwatch.GetTimestamp();
-            cache.Of(after, CellMm);
-            return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        });
+        var percentile = PercentileOnTheWorkerMs(() => ClickMs(PlanPieceSet.Empty, after));
 
         var vertices = PlanPieceMesh.Of(after, CellMm).VerticesMm.Length;
-        output.WriteLine($"The worst click, a straight stroke of 600 m ({vertices} vertices): {median:F2} ms");
-        Assert.True(median < BudgetMs, $"{median:F2} ms for the worst click, over {BudgetMs} ms");
+        output.WriteLine($"The worst click, a straight stroke of 600 m ({vertices} vertices), in the worker: {percentile:F2} ms (percentile 95 of {WorkerRuns})");
+        Assert.True(percentile < WorkerBudgetMs, $"{percentile:F2} ms for the worst click in the worker, over {WorkerBudgetMs} ms");
     }
 
     // CA-H059-1: the plan of 600 m the session of story 040 measured (160 ms per triangulation, twice per click), cut
@@ -112,27 +117,54 @@ public class PlanTriangulationSpeedTests(ITestOutputHelper output)
         Assert.True(longer < shorter * GrowthPerVertex, $"Per vertex {longer:F5} ms against {shorter:F5} ms: it grows with the plan");
     }
 
-    // CA-H059-3: a click that adds a point to the end of the plan of 600 m triangulates it within the budget.
+    // CA-H059-3: a click that adds a point to the end of the plan of 600 m triangulates it within the objective of the
+    // worker. Since story 062 this runs in the worker, not in the frame (review of story 062, M1): against the 2 ms of
+    // the frame it failed under load (2.1-2.7 ms) for a cost the frame no longer pays. The figure is still written,
+    // so a drift shows.
     [Fact]
     [Trait("Category", "Slow")]
-    public void AClickOnThePlanOf600M_IsTriangulatedWithinTheBudget()
+    public void AClickOnThePlanOf600M_IsTriangulatedInTheWorker_WithinItsObjective()
     {
         var before = PlanPieceMeshTests.PiecesOf(WideMm, Plan600M());
         var strokes = Plan600M();
         strokes[0] = [.. strokes[0], new Mm2(strokes[0][^1].X + 20_000, strokes[0][^1].Z)];
         var after = PlanPieceMeshTests.PiecesOf(WideMm, strokes);
 
-        var median = MedianMs(() =>
-        {
-            var cache = new PlanMeshCache();
-            cache.Of(before, CellMm);
-            var start = Stopwatch.GetTimestamp();
-            cache.Of(after, CellMm);
-            return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        });
+        var percentile = PercentileOnTheWorkerMs(() => ClickMs(before, after));
 
-        output.WriteLine($"A click on the plan of 600 m: {median:F2} ms");
-        Assert.True(median < BudgetMs, $"{median:F2} ms per click, over {BudgetMs} ms");
+        output.WriteLine($"A click on the plan of 600 m, in the worker: {percentile:F2} ms (percentile 95 of {WorkerRuns})");
+        Assert.True(percentile < WorkerBudgetMs, $"{percentile:F2} ms per click in the worker, over {WorkerBudgetMs} ms");
+    }
+
+    // The click alone: the cache already holds the plan before it.
+    private static double ClickMs(PlanPieceSet before, PlanPieceSet after)
+    {
+        var cache = new PlanMeshCache();
+        cache.Of(before, CellMm);
+        var start = Stopwatch.GetTimestamp();
+        cache.Of(after, CellMm);
+        return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    }
+
+    // Each run is a job of a real worker of the preview, after a warm one; the percentile of ADR-0016 D7.
+    private static double PercentileOnTheWorkerMs(Func<double> run)
+    {
+        using var worker = new PreviewWorker();
+        var times = new double[WorkerRuns + 1];
+        using var done = new CountdownEvent(times.Length);
+        for (var at = 0; at < times.Length; at++)
+        {
+            var index = at;
+            worker.Post(() =>
+            {
+                times[index] = run();
+                done.Signal();
+            });
+        }
+
+        Assert.True(done.Wait(WorkerDeadline, TestContext.Current.CancellationToken), "The worker did not end the runs");
+        var measured = times.Skip(1).Order().ToList();
+        return measured[(int)Math.Ceiling(WorkerPercentile * WorkerRuns) - 1];
     }
 
     // A zigzag of four sides of 150 m with turns of 30°, and a road that crosses its first side.
