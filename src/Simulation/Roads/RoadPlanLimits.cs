@@ -31,13 +31,6 @@ public static class RoadPlanLimits
         return evaluation.Parts.All(part => part.Class != PlanPartClass.NotBuildable);
     }
 
-    // The limits a straight stroke of that type is rounded with (ADR-0016 D3); the tool reads the same ones.
-    private static StraightStrokeLimits StrokeLimitsOf(IRoadRulesReader rules, int typeId)
-    {
-        return new(
-            new CurveLimits(rules.Types[typeId].MinCurveRadiusMm, rules.JunctionShape.ToleranceMm), rules.JunctionLimits);
-    }
-
     // The fitting of the geometry already opens a tight curve (rule 2): the evaluator checks its stroke. A kink
     // between two lines is a curve of radius 0, or a junction angle when its branches are too close (CU-05).
     internal static IEnumerable<ClassedReason> ReasonsOf(
@@ -59,7 +52,7 @@ public static class RoadPlanLimits
             }
         }
 
-        foreach (var reason in KinkReasonsOf(used, StrokeLimitsOf(rules, used.TypeId)))
+        foreach (var reason in KinkReasonsOf(used, rules.StrokeLimitsOf(used.TypeId)))
         {
             yield return reason;
         }
