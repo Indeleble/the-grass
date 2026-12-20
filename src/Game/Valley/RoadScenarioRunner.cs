@@ -47,7 +47,9 @@ public partial class RoadScenarioRunner : Node
     // Runs after every other node, so that the fixed camera is the one drawn and the one the clicks are cast through.
     private const int AfterEveryNode = int.MaxValue;
 
-    private readonly List<string> _summary = [];
+    private readonly List<string> _matching = [];
+    private readonly List<string> _unreferenced = [];
+    private readonly List<string> _differing = [];
     private string _root = string.Empty;
     private string _out = string.Empty;
     private RoadScenarioSet? _set;
@@ -218,10 +220,18 @@ public partial class RoadScenarioRunner : Node
 
         var numbers = NumberMismatches(scenario, state);
         var image = ImageVerdict(set.Tolerance, scenario, capture);
-        _anyDiffers |= numbers.Count > 0 || image.Differs;
-        var verdict = numbers.Count > 0 || image.Differs ? "differs" : "OK";
-        _summary.Add($"- {scenario.Id}: {verdict}, {image.Text}" + (numbers.Count > 0 ? "; " + string.Join("; ", numbers) : string.Empty));
-        GD.Print($"road scenarios: {scenario.Id} {verdict}");
+        var differs = numbers.Count > 0 || image.Differs;
+        _anyDiffers |= differs;
+        if (differs)
+        {
+            _differing.Add($"- {scenario.Id}: differs, {image.Text}" + (numbers.Count > 0 ? "; " + string.Join("; ", numbers) : string.Empty));
+        }
+        else
+        {
+            (image.HasReference ? _matching : _unreferenced).Add(image.HasReference ? $"{scenario.Id} ({image.Text})" : scenario.Id);
+        }
+
+        GD.Print($"road scenarios: {scenario.Id} {(differs ? "differs" : "OK")}");
     }
 
     private IReadOnlyList<string> NumberMismatches(RoadScenario scenario, PlanStateSnapshot state)
@@ -231,12 +241,12 @@ public partial class RoadScenarioRunner : Node
     }
 
     // A scenario without an approved reference does not fail: its capture waits for the user (CA-H064-6).
-    private (bool Differs, string Text) ImageVerdict(ImageTolerance tolerance, RoadScenario scenario, Image capture)
+    private (bool Differs, bool HasReference, string Text) ImageVerdict(ImageTolerance tolerance, RoadScenario scenario, Image capture)
     {
         var path = Path.Combine(_root, ReferencesFolder, scenario.Id + ".png");
         if (!File.Exists(path))
         {
-            return (false, "no reference");
+            return (false, false, "no reference");
         }
 
         var reference = Image.LoadFromFile(path);
@@ -248,17 +258,32 @@ public partial class RoadScenarioRunner : Node
             File.Copy(path, Path.Combine(_out, scenario.Id + ".reference.png"), overwrite: true);
         }
 
-        return (differs, percent.ToString("0.###", CultureInfo.InvariantCulture) + " % of pixels differ");
+        return (differs, true, percent.ToString("0.###", CultureInfo.InvariantCulture) + " % of pixels differ");
     }
 
+    // At most 15 lines while few differ (CA-H064-4): the matching and the unreferenced scenarios go on one line each,
+    // and only one that differs takes a line of its own.
     private void Finish()
     {
-        var clock = _world!.Game.Clock.Readout;
-        var lines = new List<string> { $"# Road scenarios: {(_anyDiffers ? "differs" : "OK")} (clock {clock.Date}, paused {clock.IsPaused})" };
-        lines.AddRange(_summary);
+        var clock = _world!.Game.Clock.Readout.Date;
+        var lines = new List<string>
+        {
+            $"# Road scenarios: {(_anyDiffers ? "differs" : "OK")} (day {clock.Day} {clock.Hour:00}:{clock.Minute:00}, paused)",
+        };
+        AddGroup(lines, "OK", _matching);
+        AddGroup(lines, "OK, no reference yet", _unreferenced);
+        lines.AddRange(_differing);
         File.WriteAllLines(Path.Combine(_out, SummaryFile), lines);
         GD.Print($"road scenarios: {(_anyDiffers ? "differs" : "OK")}, summary in {Path.Combine(_out, SummaryFile)}");
         GetTree().Quit(_anyDiffers ? ExitDiffers : ExitMatches);
+    }
+
+    private static void AddGroup(List<string> lines, string verdict, List<string> scenarios)
+    {
+        if (scenarios.Count > 0)
+        {
+            lines.Add($"- {verdict} ({scenarios.Count}): {string.Join(", ", scenarios)}");
+        }
     }
 
     private void Fail(string problem)
