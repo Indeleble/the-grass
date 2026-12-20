@@ -60,7 +60,7 @@ public sealed class RoadToolFeed : ISimulationView
         }
 
         _capture.Apply(publication);
-        _controller.PublicationApplied();
+        _controller.PublicationApplied(publication.ToolRegionChunks);
         return true;
     }
 
@@ -78,14 +78,15 @@ public sealed class RoadToolFeed : ISimulationView
     public bool Frame(bool toolOpen)
     {
         _open = toolOpen;
-        if (toolOpen)
-        {
-            _controller.Frame();
-        }
-
+        // The region of the plan as it is now is declared before asking, so that the query waits for its chunks.
         if (_declared is { } declared)
         {
             Declare(declared);
+        }
+
+        if (toolOpen)
+        {
+            _controller.Frame();
         }
 
         return TakeWhatIsShown();

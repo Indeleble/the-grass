@@ -32,6 +32,9 @@ public class RoadPlanControllerTests
 
     private static readonly GridShape Shape = new(4 * ChunkSide, 4 * ChunkSide, ChunkSide);
 
+    // The region every publication of these tests is built for: the fake publishes every chunk.
+    private static readonly ImmutableArray<int> AllChunksRegion = [.. Enumerable.Range(0, AllChunks)];
+
     private readonly PublisherRegistry _registry = new();
     private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
     private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
@@ -107,7 +110,7 @@ public class RoadPlanControllerTests
         _controller.Frame();
 
         Publish(8);
-        _controller.PublicationApplied();
+        _controller.PublicationApplied(AllChunksRegion);
         _controller.Frame();
 
         Assert.Equal([7L, 8L], _evaluator.StepsRead);
@@ -123,7 +126,7 @@ public class RoadPlanControllerTests
         _controller.Frame();
 
         Publish(8, sent: []);
-        _controller.PublicationApplied();
+        _controller.PublicationApplied(AllChunksRegion);
         _controller.Frame();
 
         Assert.Equal([7L], _evaluator.StepsRead);
@@ -140,7 +143,7 @@ public class RoadPlanControllerTests
         Assert.False(_controller.View!.Succeeded);
 
         Publish(8, sent: [6]);
-        _controller.PublicationApplied();
+        _controller.PublicationApplied(AllChunksRegion);
         _controller.Frame();
 
         Assert.True(_controller.View!.Succeeded);
@@ -264,6 +267,7 @@ public class RoadPlanControllerTests
         _plan.PlacePoint(InsideChunkFive + 110, InsideChunkFive + 100);
         var declared = _controller.Declare(ViewInterest.None).ToolRegionChunks;
         Publish(7, [.. declared]);
+        _controller.PublicationApplied(AllChunksRegion);
         _controller.Frame();
 
         _controller.Confirm();
@@ -332,7 +336,7 @@ public class RoadPlanControllerTests
         (_step, _sent) = (step, sent);
 
         // The fake publishes every chunk, so the interest declares them all: the replica forgets what the region lacks.
-        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = [.. Enumerable.Range(0, AllChunks)] });
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = AllChunksRegion });
         _registry.Publish(ContextOf(step));
         var publication = Take(_registry.View);
         _capture.Apply(publication);

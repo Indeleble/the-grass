@@ -41,6 +41,9 @@ public sealed class RoadPlanController
     private CaptureSignature _askedSignature;
     private bool _stale;
 
+    // The region the last publication taken was built for: chunks outside it may not have arrived yet.
+    private ImmutableArray<int> _servedRegion = [];
+
     // The chunks of the plan as the view sees it, kept for the version they were worked out for.
     private int _chunksVersion = -1;
     private ImmutableArray<int> _seenChunks = [];
@@ -66,7 +69,9 @@ public sealed class RoadPlanController
     public ConfirmationOutcome? Outcome =>
         _unavailable is { } failed && failed.PlanVersion == _plan.Version ? failed : _tool?.Confirmation.Outcome;
 
-    /// <summary>Called every frame: takes the answers and asks again only if the plan changed or the world did.</summary>
+    /// <summary>Called every frame, after <see cref="Declare"/>: takes the answers and asks again only if the plan
+    /// changed or the world did. While the declared region has not arrived it asks nothing, so the plan calculates
+    /// instead of failing over chunks that are on their way.</summary>
     public void Frame()
     {
         if (_tool is null)
@@ -75,7 +80,7 @@ public sealed class RoadPlanController
         }
 
         _tool.Confirmation.Poll();
-        if (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged()))
+        if (RegionArrived() && (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask(_tool);
         }
@@ -86,7 +91,12 @@ public sealed class RoadPlanController
     }
 
     /// <summary>The view took a publication: what the plan is evaluated against may have changed.</summary>
-    public void PublicationApplied() => _stale = true;
+    /// <param name="builtFor">The region of the tool the publication was built for.</param>
+    public void PublicationApplied(ImmutableArray<int> builtFor)
+    {
+        _servedRegion = builtFor.IsDefault ? [] : builtFor;
+        _stale = true;
+    }
 
     public void Confirm()
     {
@@ -120,6 +130,26 @@ public sealed class RoadPlanController
         var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(ChunksOf(_plan.Strokes)));
 
         return new RoadTool(assembler, seen, new PlanConfirmation(_plan, assembler, ports, orders));
+    }
+
+    // Both regions are sorted, so a single pass tells whether every declared chunk was in the one served.
+    private bool RegionArrived()
+    {
+        var served = 0;
+        foreach (var chunk in _capture.Region)
+        {
+            while (served < _servedRegion.Length && _servedRegion[served] < chunk)
+            {
+                served++;
+            }
+
+            if (served == _servedRegion.Length || _servedRegion[served] != chunk)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private bool WhatItReadsChanged() => _capture.Signature(SeenChunks().AsSpan()) != _askedSignature;
