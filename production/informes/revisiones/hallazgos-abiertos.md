@@ -195,3 +195,15 @@ Informe: `retro-nucleo-2026-12-20.md` (numeros-exactos, rejilla-del-terreno, geo
 |---|---|---|---|---|
 | S1 | El bit `NoWalking` no entra en el hash ni en el guardado de la rejilla; tras cargar, las celdas de un montón lleno quedan abiertas (rejilla 010 y 011, terraformación 010a) | serio | rejilla-del-terreno 013 (`Lista`, cierra TD-390) | Abierto |
 | m1 | `StepGeometry.cs:33-34` copia a mano el lado de la celda (2000 mm) en vez de `GridResolve.CellSizeMm` (TD-142) | menor | agrupado con la próxima historia de geometría que toque `StepGeometry` (TD-142, disparador cumplido) | Abierto |
+
+## Previa de caminos 038 (r447, 2026-12-20)
+Informe: `previa-r434-caminos-038.md` (rama `sesion/r434-caminos-038`, sin integrar: se arregla en la rama antes de integrar).
+| # | Hallazgo | Gravedad | Cierre | Estado |
+|---|---|---|---|---|
+| M1 | `OfNetwork` solo añade los vecinos directos de los extremos pedidos: tres T a 8 m dan una unión compuesta distinta según el conjunto de tramos (rompe CA-12) | medio | arreglo en la rama r434 | Abierto |
+| M2 | Los quiebros se reconocen como puntos del trazo; un tramo partido se guarda con sus cuerdas (`BuildRoadHandler.cs:81`) y en un arco cada vértice es quiebro: plano y red construida dan hashes distintos (base de la 052) | medio | arreglo en la rama r434 | Abierto |
+| M3 | Los ids provisionales de un tramo existente partido dependen del número de aristas del plano: añadir un trazo al final los cambia (CA-9 con red) | medio | arreglo en la rama r434 | Abierto |
+| M4 | La medida de coste de CA-10 usa 2 uniones y 38 quiebros: no mide la fusión de uniones ni el recorrido de aristas; p95 ≈ 2 ms; no necesita `Slow` | medio | arreglo en la rama r434 | Abierto |
+| m1 | Pendientes (quiebro pegado a una unión, 1 m entre dos quiebros de 90° solapa piezas) sin destino | menor | decisión del usuario + historia o criterio | Abierto |
+| m2 | `AssertPartition` no comprueba que las piezas no se alejen de las bandas; el test del borde repite el algoritmo de producción | menor | arreglo en la rama r434 | Abierto |
+| m3 | Falta test de las calles existentes de un vecino que se funde con una unión nueva | menor | arreglo en la rama r434 o descarte con motivo | Abierto |
