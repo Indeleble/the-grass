@@ -46,6 +46,7 @@ public partial class RoadToolNode : Node3D
     private ITextCatalogue _catalogue = null!;
     private IReadOnlyList<PlanMark>? _drawnMarks;
     private bool _languageChanged;
+    private string? _reportedFailure;
 
     public override void _Ready()
     {
@@ -87,6 +88,18 @@ public partial class RoadToolNode : Node3D
 
         (_drawnMarks, _languageChanged) = (marks, false);
         _drawing.Redraw(marks, _marks.Pieces);
+        ReportCutFailure(_marks.PiecesFailure);
+    }
+
+    // Told when it changes, not every redraw: the marks are still drawn without their pieces.
+    private void ReportCutFailure(string? failure)
+    {
+        if (failure is not null && failure != _reportedFailure)
+        {
+            GD.PushWarning($"The plan could not be cut into pieces: {failure}");
+        }
+
+        _reportedFailure = failure;
     }
 
 #if TOOLS

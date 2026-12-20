@@ -226,7 +226,25 @@ public sealed class PlanMarkModel(ToolPlan plan, IRoadRulesReader? rules = null)
             return _cut.Set with { Pieces = pieces.MoveToImmutable() };
         }
 
+        // Cut on the main thread, while the preview runs the same graph and junctions on its own: a failure is a
+        // state of the drawing (no pieces, the marks still drawn), told once per version, never a crash every frame.
         private Cut CutOf(ToolPlan plan)
+        {
+            Failure = null;
+            try
+            {
+                return CutOrThrow(plan);
+            }
+#pragma warning disable CA1031 // Any failure of the cut is a state of the drawing, as a failure of an evaluator is one of the preview.
+            catch (Exception exception)
+#pragma warning restore CA1031
+            {
+                Failure = string.IsNullOrEmpty(exception.Message) ? exception.GetType().Name : exception.Message;
+                return Cut.Empty;
+            }
+        }
+
+        private Cut CutOrThrow(ToolPlan plan)
         {
             var assembled = _assembler.Assemble(PlanConfirmation.StrokesSeen(plan));
             var pieces = RoadPlanPieces.Of(assembled.Plan, EmptyNetwork.Instance, rules);
